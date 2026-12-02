@@ -4,10 +4,10 @@
   "spec": "docs/features/P0-F04-test-harness.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "BLOCKED",
+    "verdict": "READY",
     "report": "docs/evidence/P0-F04/readiness-review.md",
     "open_blocker": 0,
-    "open_major": 1
+    "open_major": 0
   },
   "tests": {
     "verdict": "PLANNED",

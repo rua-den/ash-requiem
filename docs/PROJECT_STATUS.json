@@ -102,12 +102,14 @@
       "notes": "All ten cases, both physical sessions, Windows export, scope review and DoD passed. Required delivery CI is tracked against the PR and main commits."
     },
     "P0-F04": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P0-F04-test-harness.md",
-      "blockers": [
-        "P0-F04-B01: verify the designated owner push triggers GitHub Actions before READY."
-      ],
-      "notes": "Owner accepted ADR-0007 and designated rua-den for the QA branch. Harness and QA workflow work wait for READY."
+      "blockers": [],
+      "notes": "ADR-0007 accepted. The rua-den Actions push preflight passed and the independent readiness review has zero open BLOCKER or MAJOR findings. Implementation and candidate proof are pending.",
+      "gate_evidence": "docs/evidence/P0-F04/gate.json",
+      "review_evidence": [
+        "docs/evidence/P0-F04/readiness-review.md"
+      ]
     },
     "P0-F05": {
       "status": "PLANNED"
@@ -266,6 +268,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "Codex",
-    "reason": "Record owner acceptance of ADR-0007 and the outstanding Actions preflight."
+    "reason": "Close the P0-F04 readiness gate after the owner approval and verified Actions push."
   }
 }

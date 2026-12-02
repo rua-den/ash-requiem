@@ -1,14 +1,14 @@
 # P0-F04 — Test harness
 
 - **Phase:** P0
-- **Status:** BLOCKED
+- **Status:** READY
 - **Planning baseline:** `e7222c41ea67df21cc368b943e6b582f7cb6d5f8`
 - **Dependencies:** P0-F02 and P0-F03, both PASS
 - **Referenced decisions:** ADR-0001 through ADR-0005. [ADR-0007](../decisions/ADR-0007-p0-f04-isolated-harness-ci.md) is owner-accepted.
 - **Gate:** [P0-F04 gate](../evidence/P0-F04/gate.json)
 - **Readiness review:** [Draft assessment](../evidence/P0-F04/readiness-review.md)
 - **Builder:** unassigned until implementation authorization
-- **Reviewer:** independent Advisor Sol 6.2 High for this draft. Final readiness sign-off follows the owner decision.
+- **Reviewer:** independent Advisor Sol 6.2 High for the packet. Codex verified owner acceptance and the remote push preflight.
 - **Updated:** 2026-12-02 ICT
 
 ## 1. Outcome
@@ -20,9 +20,9 @@ A failing Godot test reliably fails the existing local check command. The same c
 - [x] P0-F02 and P0-F03 are PASS at the planning baseline.
 - [x] Catalog acceptance, proposed paths, state ownership, test IDs, proof and rollback are specified below.
 - [x] Owner accepted ADR-0007 and designated `rua-den` to publish the QA workflow.
-- [ ] Verify by an actual push that the designated credential triggers Actions.
+- [x] Verified the designated credential triggers Actions on a GitHub push.
 - [x] Verified the governance-valid, closure-only P0-F05 handoff in a synthetic validator scenario.
-- [ ] Complete the readiness review and synchronize the gate, spec and status to READY.
+- [x] Independent review findings are closed and the gate, spec and status agree on READY.
 
 Governance is governance-only, Bootstrap Smoke does not invoke the runner, and the previous Milo QA workflow pins P0-F03. ADR-0007 authorizes the exact branch-only workflow path. The authorized base must already exist before a protected workflow update. Limit the hosted proof to the two test outcomes.
 
@@ -88,4 +88,4 @@ The expected red QA run is evidence for T05. The gate's `remote_ci` tracks requi
 
 ## 10. Handoff
 
-The P0-F03 merge is green on [Governance](https://github.com/rua-den/ash-requiem/actions/runs/46864249787) and [Windows/Linux Bootstrap Smoke](https://github.com/rua-den/ash-requiem/actions/runs/46864249828). This is a local readiness draft. The P0-F05 path and status transition are verified. Next, verify the owner's push against the existing Governance workflow. Finish the READY packet, then seed the isolated QA branch from the accepted READY base before later workflow implementation.
+The P0-F03 merge is green on [Governance](https://github.com/rua-den/ash-requiem/actions/runs/46864249787) and [Windows/Linux Bootstrap Smoke](https://github.com/rua-den/ash-requiem/actions/runs/46864249828). This is a local readiness draft. The P0-F05 path and status transition are verified. ADR-0007 is accepted and the publisher preflight passed. Seed the isolated QA branch at the accepted READY base. Implementation starts from that base and remains scoped to the runner and fixtures, with the authorized workflow on the separate QA branch.
