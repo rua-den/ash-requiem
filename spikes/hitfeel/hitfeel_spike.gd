@@ -621,12 +621,14 @@ func _advance_receiver_reactions(delta: float) -> void:
 		var root_node: Node3D = receiver["root"] as Node3D
 		var base_position: Vector3 = receiver["base_position"]
 		var peak_position: Vector3 = receiver["reaction_to"]
-		if progress <= 0.5:
-			var outward: float = progress * 2.0
+		if progress < 0.4:
+			var outward: float = progress / 0.4
 			var outward_smooth: float = outward * outward * (3.0 - 2.0 * outward)
 			root_node.position = base_position.lerp(peak_position, outward_smooth)
+		elif progress <= 0.6:
+			root_node.position = peak_position
 		else:
-			var returning: float = (progress - 0.5) * 2.0
+			var returning: float = (progress - 0.6) / 0.4
 			var return_smooth: float = returning * returning * (3.0 - 2.0 * returning)
 			root_node.position = peak_position.lerp(base_position, return_smooth)
 		receiver["max_reaction_offset"] = maxf(
