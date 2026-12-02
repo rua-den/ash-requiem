@@ -180,12 +180,11 @@
       "status": "PLANNED"
     },
     "P1-F03": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P1-F03-one-hit-feel-and-hit-query-spike.md",
-      "blockers": [
-        "Full P1-F03 readiness packet/gate has not yet been completed and reviewed."
-      ],
-      "notes": "Selected as the next dependency-safe feature because its only catalog dependency P0-F04 is PASS and the owner prioritized reaching the first attack/hit-feel experiment. No implementation has started."
+      "gate_evidence": "docs/evidence/P1-F03/gate.json",
+      "blockers": [],
+      "notes": "Full one-hit-feel readiness packet locked. Dependency P0-F04 PASS. Disposable scope only; simulation-time attack phases, swept sphere query, receiver-level registry, local hitstop/presentation separation, 11-case proof and manual hit-feel validation defined. Implementation has not started."
     },
     "P1-F04": {
       "status": "PLANNED"
@@ -329,6 +328,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Closed P1-F01 PASS on final authorized evidence and handed active execution to dependency-safe P1-F03 BLOCKED readiness."
+    "reason": "Completed P1-F03 readiness packet and cold self-review; feature is READY for disposable one-hit-feel implementation."
   }
 }
