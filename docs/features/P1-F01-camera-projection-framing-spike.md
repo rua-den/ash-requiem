@@ -1,7 +1,7 @@
 # P1-F01 — Camera projection and framing spike
 
 - **Phase:** P1
-- **Status:** TESTING
+- **Status:** PASS
 - **Owner/builder:** OpenAI GPT-5.6 Sol
 - **Reviewer:** SELF-REVIEW / Advisor cold readiness review
 - **Dependencies:** P0-F06 PASS; P0 phase PASS
@@ -447,7 +447,7 @@ P1-F01 PASS requires:
 - Review/scope/DoD: `docs/evidence/P1-F01/review-report.md`
 - Decision brief: `docs/evidence/P1-F01/camera-decision-brief.md`
 - Candidate commit: `896079c5469d38f2c6a54fb0c984a401324de1ab`
-- Remote CI: pending candidate
+- Remote CI: Governance `46924999102` PASS; permanent Linux/Windows `46924999217` PASS; final authorized feature QA `46925922079` PASS.
 
 ## 16. Work log and handoff
 
@@ -470,3 +470,12 @@ The automated probe covers the six locked scenarios, eight base camera variants,
 Initial isolated QA found a warning-as-error parse defect in the probe. The typed repair then exposed an impossible occlusion fixture: the original large blocker intersected the camera ray inside the locked 5 m minimum boom, so the camera could not also remain 0.35 m in front of the hit plane. The final candidate `896079c5469d38f2c6a54fb0c984a401324de1ab` types yaw deltas explicitly and uses a smaller blocker farther along the same fixed baseline ray; it does not weaken the boom minimum or buffer.
 
 ADR-0012 supersedes the old candidate pin for final acceptance evidence. P1-F01 is TESTING until the fresh authorized QA ref proves the exact repaired candidate.
+
+
+## 19. Completion — 2026-12-02
+
+Final candidate `896079c5469d38f2c6a54fb0c984a401324de1ab` passes P1-F01-T01 through T10.
+
+Final evidence uses ADR-0012-authorized QA run `46925922079` from a prior authorization base. The automated matrix passes twice with identical metrics, matched 1280×720 capture evidence covers all still variants and more than two S06 loops, full scope/provenance review passes, and the camera decision brief recommends ORTHO / FIXED / DYNAMIC / BOOM_SHORTEN for P1-F05 synthesis.
+
+P1-F01 is PASS. No production camera code is created by this closure.

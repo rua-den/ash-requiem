@@ -10,7 +10,7 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "PASS",
     "report": "docs/evidence/P1-F01/test-report.md",
     "required_case_ids": [
       "P1-F01-T01",
@@ -26,13 +26,21 @@
     ],
     "passed_case_ids": [
       "P1-F01-T01",
+      "P1-F01-T02",
+      "P1-F01-T03",
+      "P1-F01-T04",
+      "P1-F01-T05",
+      "P1-F01-T06",
+      "P1-F01-T07",
+      "P1-F01-T08",
+      "P1-F01-T09",
       "P1-F01-T10"
     ]
   },
   "manual_validation": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "PASS",
     "report": "docs/evidence/P1-F01/playtest-report.md",
-    "reason": "Final ADR-0012-authorized exact-candidate A/B capture review pending."
+    "reason": "Two-order visual A/B review completed on exact-candidate authorized 1280x720 captures; selected direction has no unresolved visual stop-condition."
   },
   "scope_audit": {
     "verdict": "PASS",
@@ -40,18 +48,18 @@
     "candidate_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab"
   },
   "review": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "PASS",
     "report": "docs/evidence/P1-F01/review-report.md",
     "reviewed_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab",
     "open_blocker": 0,
-    "open_major": 1
+    "open_major": 0
   },
   "dod": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "COMPLETE",
     "report": "docs/evidence/P1-F01/review-report.md"
   },
   "remote_ci": {
-    "verdict": "PENDING_AT_PUSH",
-    "run_url": null
+    "verdict": "PASS",
+    "run_url": "https://github.com/rua-den/ash-requiem/actions/runs/46924999217"
   }
 }
