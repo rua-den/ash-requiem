@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F04",
   "spec": "docs/features/P0-F04-test-harness.md",
-  "candidate_commit": null,
+  "candidate_commit": "363bc903c85b7ab715263e7f304b8292be850b19",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F04/readiness-review.md",
@@ -10,8 +10,8 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
-    "report": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F04/test-report.md",
     "required_case_ids": [
       "P0-F04-T01",
       "P0-F04-T02",
@@ -20,31 +20,38 @@
       "P0-F04-T05",
       "P0-F04-T06"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P0-F04-T01",
+      "P0-F04-T02",
+      "P0-F04-T03",
+      "P0-F04-T04",
+      "P0-F04-T05",
+      "P0-F04-T06"
+    ]
   },
   "manual_validation": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reason": "Reproduce success, intentional failure and restored default through the canonical wrapper and inspect both CI job results."
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F04/operational-smoke-report.md",
+    "reason": "Canonical local positive, intentional failure and restored defaults reproduced; both hosted job outcomes were independently verified on the same candidate."
   },
   "scope_audit": {
-    "verdict": "PLANNED",
-    "report": null,
-    "candidate_commit": null
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F04/review-report.md",
+    "candidate_commit": "363bc903c85b7ab715263e7f304b8292be850b19"
   },
   "review": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reviewed_commit": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F04/review-report.md",
+    "reviewed_commit": "363bc903c85b7ab715263e7f304b8292be850b19",
     "open_blocker": 0,
     "open_major": 0
   },
   "dod": {
-    "verdict": "PLANNED",
-    "report": null
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P0-F04/review-report.md"
   },
   "remote_ci": {
-    "verdict": "NOT_RUN",
+    "verdict": "PENDING_AT_PUSH",
     "run_url": null
   }
 }

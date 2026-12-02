@@ -1,7 +1,7 @@
 # P0-F05 — Provenance enforcement hardening
 
 - **Phase:** P0
-- **Status:** PLANNED
+- **Status:** BLOCKED
 - **Dependencies:** P0-F01
 - **Referenced ADRs:** ADR-0001, ADR-0004
 - **Gate evidence:** `docs/evidence/P0-F05/gate.json`
