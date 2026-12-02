@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/integration/deterministic_smoke.gd" id="1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fixture"]
+
+[node name="DeterministicSmoke" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_fixture")

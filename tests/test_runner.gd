@@ -1,0 +1,93 @@
+extends SceneTree
+
+const DEFAULT_SEED := 20261202
+const SMOKE_ID := "deterministic_smoke"
+const FAILURE_ID := "intentional_failure"
+const SMOKE_SCENE := "res://tests/integration/deterministic_smoke.tscn"
+const FAILURE_SCRIPT := "res://tests/unit/intentional_failure.gd"
+
+var _results: Array[Dictionary] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	await _run_smoke()
+	if OS.get_environment("AR_TEST_INCLUDE_FAILURE") == "1":
+		_run_intentional_failure()
+	_emit_summary()
+
+
+func _run_smoke() -> void:
+	if not ResourceLoader.exists(SMOKE_SCENE):
+		_results.append(_failure(SMOKE_ID, "fixture_missing", "required scene %s was not found" % SMOKE_SCENE))
+		return
+	var packed := load(SMOKE_SCENE) as PackedScene
+	if packed == null:
+		_results.append(_failure(SMOKE_ID, "fixture_malformed", "scene %s did not load as PackedScene" % SMOKE_SCENE))
+		return
+	var fixture := packed.instantiate()
+	if fixture == null or not fixture.has_method("run_fixture"):
+		if fixture != null:
+			fixture.free()
+		_results.append(_failure(SMOKE_ID, "fixture_malformed", "scene must instantiate a node with run_fixture(seed)"))
+		return
+	root.add_child(fixture)
+	await process_frame
+	var result: Variant = fixture.run_fixture(DEFAULT_SEED)
+	fixture.queue_free()
+	await process_frame
+	if is_instance_valid(fixture):
+		_results.append(_failure(SMOKE_ID, "cleanup_failed", "fixture remained alive after queue_free and one process frame"))
+	elif not _valid_result(result, SMOKE_ID):
+		_results.append(_failure(SMOKE_ID, "malformed_result", "fixture result must include status, assertions, and failures"))
+	else:
+		_results.append(result)
+
+
+func _run_intentional_failure() -> void:
+	if not ResourceLoader.exists(FAILURE_SCRIPT):
+		_results.append(_failure(FAILURE_ID, "fixture_missing", "required script %s was not found" % FAILURE_SCRIPT))
+		return
+	var script := load(FAILURE_SCRIPT) as Script
+	if script == null:
+		_results.append(_failure(FAILURE_ID, "fixture_malformed", "script %s did not load" % FAILURE_SCRIPT))
+		return
+	var fixture: Variant = script.new()
+	if fixture == null or not is_instance_valid(fixture) or not fixture.has_method("run_fixture"):
+		_results.append(_failure(FAILURE_ID, "fixture_malformed", "script must provide run_fixture()"))
+		return
+	var result: Variant = fixture.run_fixture()
+	if not _valid_result(result, FAILURE_ID):
+		_results.append(_failure(FAILURE_ID, "malformed_result", "fixture result must include status, assertions, and failures"))
+	else:
+		_results.append(result)
+
+
+func _valid_result(result: Variant, expected_id: String) -> bool:
+	return result is Dictionary and result.get("id") == expected_id \
+		and result.get("status") in ["PASS", "FAIL"] \
+		and result.get("assertions") is int and result.get("assertions") > 0 \
+		and result.get("failures") is Array \
+		and result.get("failures").size() <= result.get("assertions") \
+		and ((result.get("status") == "PASS" and result.get("failures").is_empty()) \
+		or (result.get("status") == "FAIL" and not result.get("failures").is_empty()))
+
+
+func _failure(fixture_id: String, code: String, message: String) -> Dictionary:
+	return {"id": fixture_id, "status": "FAIL", "assertions": 1, "failures": [{"code": code, "message": message}]}
+
+
+func _emit_summary() -> void:
+	var passed := 0
+	var failed := 0
+	for result in _results:
+		if result["status"] == "PASS":
+			passed += 1
+		else:
+			failed += 1
+	var status := "PASS" if failed == 0 and not _results.is_empty() else "FAIL"
+	print("AR_TEST_SUMMARY %s" % JSON.stringify({"status": status, "passed": passed, "failed": failed, "results": _results}))
+	quit(0 if status == "PASS" else 1)
