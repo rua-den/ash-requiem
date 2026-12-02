@@ -124,3 +124,8 @@ All blocking findings were fixed and retested before PASS.
 - **Overall verdict: PASS**
 - **Scope-audit verdict: PASS**
 - **DoD verdict: COMPLETE**
+
+
+## Delivery-head verification
+
+The completion head is documentation-only after the reviewed candidate. Required PR Governance and permanent Linux/Windows CI must pass on this head before merge; after merge, the same required workflows must pass on main. This note does not change the reviewed candidate or any acceptance verdict.
