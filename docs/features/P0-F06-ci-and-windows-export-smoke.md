@@ -1,7 +1,7 @@
 # P0-F06 — CI and Windows export smoke
 
 - **Phase:** P0
-- **Status:** IN_PROGRESS
+- **Status:** TESTING
 - **Planning baseline:** `517b99a10122669909d1a1a977d0cfb12a33b5a1`
 - **Dependencies:** P0-F02 PASS, P0-F04 PASS, P0-F05 PASS
 - **Catalog:** P0-F06 — CI and Windows export smoke
@@ -293,3 +293,10 @@ Next legal action after the accepted READY base is on main: seed the isolated QA
 Implementation starts from accepted READY base `44bf0d14678c8857488f66b1c0357464e06816f1`, which already contains owner-accepted ADR-0009. The product change adds the permanent P0-F06 runtime/Windows workflow, removes the historical path-filtered P0-F02 bootstrap workflow after absorbing its smoke behavior, and adds the durable local-equivalence section to `docs/EXECUTION_PROTOCOL.md`.
 
 The existing Governance workflow, canonical scripts, project settings, export preset, fixtures, gameplay paths and third-party/provenance policy are unchanged. The isolated controlled-failure workflow remains branch-only and is not part of the product candidate.
+
+
+## 13. Candidate freeze and premerge proof — 2026-12-02
+
+Product candidate `9edc5b48e4c94d19523ced117a371f8349f07c39` is frozen. PR Governance and permanent Linux/Windows CI are green on the candidate, and isolated QA run 46897224856 provides marker-verified expected-red proof. T02, T03 and T05–T08 pass. T01/T04 remain pending only for completion-head/main delivery observations.
+
+No candidate code/workflow change is permitted after this freeze except a reviewed fix followed by full rerun. Evidence/status commits may follow without changing the frozen product behavior.

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F06",
   "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
-  "candidate_commit": null,
+  "candidate_commit": "9edc5b48e4c94d19523ced117a371f8349f07c39",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F06/readiness-review.md",
@@ -10,7 +10,7 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
+    "verdict": "IN_PROGRESS",
     "report": "docs/evidence/P0-F06/test-report.md",
     "required_case_ids": [
       "P0-F06-T01",
@@ -22,17 +22,24 @@
       "P0-F06-T07",
       "P0-F06-T08"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P0-F06-T02",
+      "P0-F06-T03",
+      "P0-F06-T05",
+      "P0-F06-T06",
+      "P0-F06-T07",
+      "P0-F06-T08"
+    ]
   },
   "manual_validation": {
-    "verdict": "PLANNED",
+    "verdict": "IN_PROGRESS",
     "report": "docs/evidence/P0-F06/operational-smoke-report.md",
-    "reason": "Non-player-facing tooling feature; hosted and shell operational validation is still mandatory."
+    "reason": "PR and expected-red operational proof pass; main-push observation remains pending."
   },
   "scope_audit": {
-    "verdict": "PLANNED",
+    "verdict": "PENDING",
     "report": null,
-    "candidate_commit": null
+    "candidate_commit": "9edc5b48e4c94d19523ced117a371f8349f07c39"
   },
   "review": {
     "verdict": "PLANNED",
@@ -46,7 +53,7 @@
     "report": null
   },
   "remote_ci": {
-    "verdict": "NOT_RUN",
+    "verdict": "PENDING_AT_PUSH",
     "run_url": null
   }
 }
