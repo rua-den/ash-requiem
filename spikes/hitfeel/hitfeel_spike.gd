@@ -712,10 +712,10 @@ func _build_scene() -> void:
 	_camera.size = 8.0
 	_camera.near = 0.05
 	_camera.far = 100.0
-	_camera.current = true
-	_camera.global_position = _camera_base_position
 	add_child(_camera)
+	_camera.global_position = _camera_base_position
 	_camera.look_at(Vector3(0.0, 0.9, 0.0), Vector3.UP)
+	_camera.current = true
 
 	var canvas := CanvasLayer.new()
 	canvas.name = "HitFeelHUD"
