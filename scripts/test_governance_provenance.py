@@ -366,7 +366,7 @@ def run_qa_negative() -> int:
             (root / "external/duplicate.py").write_text("print('x')\n", encoding="utf-8")
             rows.append(row)
             _write_manifest(root, rows)
-        case("duplicate-id", duplicate, {"PROV_RECORD_DUPLICATE", "PROV_HEADER_MISMATCH"})
+        case("duplicate-id", duplicate, {"PROV_RECORD_DUPLICATE"})
 
         def malformed(root: Path) -> None:
             rows = _read_manifest(root)
