@@ -1,0 +1,12 @@
+# Godot generated state
+.godot/
+.import/
+
+# Local builds and tool downloads
+build/
+.local-tools/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.tmp
