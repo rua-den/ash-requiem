@@ -6,6 +6,7 @@ from governance_config import *
 from governance_io import TextReader,fs_reader
 from governance_gate import validate_feature_gate
 from governance_status import adr_text_is_accepted,validate_status
+from governance_provenance import ref_has_provenance_scanner,validate_provenance_ref
 
 def git_output(args:list[str])->str|None:
     try: result=subprocess.run(['git',*args],cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
@@ -95,6 +96,7 @@ def validate_ref_range(base_ref:str,head_ref:str,errors:list[str])->None:
     commits=parse_paths(git_output(['rev-list','--reverse',f'{base_ref}..{head_ref}']))
     previous_ref=base_ref; previous_status=load_status_from_ref(base_ref)
     if previous_status is None: errors.append(f"cannot load docs/PROJECT_STATUS.json from base ref {base_ref}"); return
+    activated=ref_has_provenance_scanner(base_ref); last_scanned=None
     for commit in commits:
         current=load_status_from_ref(commit)
         if current is None: errors.append(f"cannot load docs/PROJECT_STATUS.json from commit {commit}"); previous_ref=commit; continue
@@ -103,4 +105,10 @@ def validate_ref_range(base_ref:str,head_ref:str,errors:list[str])->None:
         patterns=authorization_patterns_at_ref(base_ref,active) if isinstance(active,str) else set()
         validate_change_policy(previous_status,current,changed,errors,reader_for_ref(previous_ref),reader,patterns,f"commit {commit[:12]}")
         validate_remote_commit_message(commit,previous_status,errors)
+        scanner_now=ref_has_provenance_scanner(commit)
+        if activated or scanner_now:
+            validate_provenance_ref(commit,errors); activated=True; last_scanned=commit
         previous_ref,previous_status=commit,current
+    head_sha=(git_output(['rev-parse',head_ref]) or '').strip()
+    if activated and head_sha and last_scanned!=head_sha:
+        validate_provenance_ref(head_ref,errors)

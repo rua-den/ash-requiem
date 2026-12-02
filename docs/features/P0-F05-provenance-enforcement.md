@@ -1,7 +1,7 @@
 # P0-F05 — Provenance enforcement hardening
 
 - **Phase:** P0
-- **Status:** READY
+- **Status:** PASS
 - **Planning baseline:** `b95a304d9ade45bf1b170d7853f07003fe2d6c16`
 - **Formal dependency:** P0-F01 PASS
 - **Available verification baseline:** P0-F02, P0-F03 and P0-F04 PASS. Their existing checks are regression inputs.
@@ -92,3 +92,54 @@ The negative driver creates independent disposable Git snapshots of the candidat
 ## 9. Next legal action
 
 Review ADR-0008 and the proposed intake/CI proof boundaries. After owner acceptance, record the accepted authorization in a prior docs-only base, complete readiness review, and synchronize spec, status and gate to READY before changing any validator, fixture or workflow.
+
+
+## 10. Implementation work log — 2026-12-02
+
+Implementation begins from accepted READY base `27d972ab7cc85d6e0035c39e9db77bd5dd1557f9`, where ADR-0008 is already owner-accepted and `rua-den` is the designated QA publisher.
+
+The implementation adds one standard-library provenance module, routes the existing all/staged/range validators through matching snapshots, retires the old disk-only manifest scan, extends the existing history walk after provenance activation, migrates the legacy asset rejection test, and adds focused synthetic regression/QA coverage. The same commit registers the existing scoped project-owned source baseline in `docs/asset_manifest.csv` and adds first-party ledger records.
+
+No third-party payload, policy exception, gameplay file, Godot setting, permanent CI workflow, plugin, or external scanner dependency is introduced. The isolated QA workflow remains a later separate branch-only proof under ADR-0008 and must not enter product history.
+
+
+## 11. Candidate freeze and hosted proof — 2026-12-02
+
+Product candidate `88b11f1c6e084a1ce011a6512f5970ded9dd2d24` is frozen for acceptance testing. Product Governance run 46876204704 passed. Isolated QA revision `2c00acd556694b394ec614ef78392adbac187c74` pinned this exact SHA: clean job succeeded; negative job failed by design only after all planned controls and `AR_P0_F05_NEGATIVE_VERIFIED` passed. Canonical positive controls for approved intake, repaired staged state and clean range also passed.
+
+T01–T09 are recorded in `docs/evidence/P0-F05/test-report.md`. T10 remains pending on a verified Godot environment. The feature is TESTING, not PASS; the expected-red QA run is evidence and never substitutes for required green product delivery CI.
+
+
+## 12. Worktree/index review fix and refreeze — 2026-12-02
+
+Advisor accepted @milo's source-review finding that the first implementation used index mode/existence for tracked entries during working-tree validation. Candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` fixes this by deriving tracked working-tree presence and file type from the actual filesystem while retaining the index snapshot independently.
+
+The final QA run 46876808968 proves unstaged tracked deletion is `PROV_ACTIVE_MISSING` under `--all` while `--staged` remains clean, and unstaged regular→symlink mutation is `PROV_PATH_INVALID` under `--all` while the index retains its regular-file view. Product Governance reran successfully with 30 tests. T01–T09 are PASS; T10 remains pending.
+
+
+## 13. Final record-contract tightening and refreeze — 2026-12-02
+
+Advisor semantic review identified two fail-closed details already required by §5 but not mechanically explicit: an APPROVED source reference must be an http(s) URL or a present canonical repository path, and commercial/modification/attribution treatment must use explicit boolean values. Candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` implements these validations and adds canonical negative controls.
+
+Product Governance run 46877534670 passed on the exact candidate. Final isolated QA run 46877619597 pins the same SHA: clean job succeeds and the expected-red job verifies the complete matrix, including invalid source-reference and attribution-treatment cases, before emitting `AR_P0_F05_NEGATIVE_VERIFIED`. T01–T09 remain PASS. T10 and final review/DoD remain pending.
+
+
+## 14. Independent cold-review invalidation — 2026-12-02
+
+A fresh cold review invalidated candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` before closure. Reproduced fail-closed gaps were: project-owned records accepting missing kind/unknown feature IDs, provenance metadata symlinks being followed from the working tree, local proof/source symlink modes not being rejected, notice-required licenses being able to declare no notice, notice sections with no actual notice text, prefix-colliding manifest IDs, ambiguous source versions, and incomplete/conflicting active ledger fields.
+
+The fix hardens only ADR-0008-authorized provenance code/tests. It rejects unsafe metadata/proof modes before reads, requires stable IDs and pinned-looking versions, validates project-owned baseline metadata/ledger binding, enforces known notice obligations, requires actual notice body text, and strengthens manifest↔ledger consistency. The previous candidate and all prior T01–T10 evidence are superseded; the full matrix must rerun on a new frozen SHA.
+
+
+## 15. Fail-closed candidate refreeze — 2026-12-02
+
+Candidate `4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f` closes the independently reproduced fail-closed gaps and is frozen for a complete acceptance rerun. Product Governance run 46884901849 passed on this exact SHA with canonical validation and 35 Python regression tests.
+
+All prior candidate test claims are superseded. The isolated provenance QA pair, canonical positive/negative controls, strict Godot T10, scope audit, final review and DoD must be regenerated against this exact candidate before PASS.
+
+
+## 16. Completion — 2026-12-02
+
+Final candidate `4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f` passes P0-F05-T01 through T10, Product Governance, the marker-verified hosted negative matrix, strict verified-Godot regression, full scope audit and DoD. Review has zero open BLOCKER/MAJOR/MINOR. P0-F05 is PASS.
+
+The closure commit is documentation-only and hands active execution to P0-F06 as BLOCKED. It does not add or modify any P0-F06 permanent workflow.
