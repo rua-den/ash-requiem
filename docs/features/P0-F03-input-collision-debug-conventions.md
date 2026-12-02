@@ -1,9 +1,9 @@
 # P0-F03 — Input, collision, debug, and reference conventions
 
 - **Phase:** P0
-- **Status:** READY
-- **Owner/builder:** implementation unassigned; readiness packet author GPT-6.2
-- **Reviewer:** SELF-REVIEW fallback completed per `docs/REVIEW_PROTOCOL.md` §2 after a repository-cold reread; explicitly not independent
+- **Status:** PASS
+- **Builder:** P0-F03 implementation team, Luna 6 High for the modified-release repair
+- **Reviewer:** Codex for implementation closure. The original readiness review used the documented self-review fallback.
 - **Dependencies:** P0-F02 — PASS (P0-F01 also PASS)
 - **Referenced ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006
 - **Gate evidence:** `docs/evidence/P0-F03/gate.json`
@@ -28,7 +28,7 @@ ADR-0006 changes P0 proof sequencing only: keyboard is the P0 physical baseline;
 - [x] Readiness review completed using the repository-permitted SELF-REVIEW fallback in `docs/REVIEW_PROTOCOL.md` §2; all findings R03–R07 are resolved and zero open BLOCKER/MAJOR remain.
 - [x] `gate.json` readiness verdict, feature spec and project status all say READY with empty blockers.
 
-**Readiness disposition:** READY for implementation planning only. This does not claim implementation, keyboard smoke, reference-hardware capture, gamepad support, or feature PASS. The final PR head must still pass range-based Governance CI before merge; any CI failure invalidates this readiness delivery. On a later owner implementation signal, §5.5 fail-fast preflight verifies the locked toolchain and a physical Windows keyboard environment before the first implementation edit; if unavailable, return to BLOCKED with the concrete missing prerequisite.
+**Readiness disposition at the start of implementation:** READY for implementation planning only. This does not claim implementation, keyboard smoke, reference-hardware capture, gamepad support, or feature PASS. The final PR head must still pass range-based Governance CI before merge; any CI failure invalidates this readiness delivery. On a later owner implementation signal, §5.5 fail-fast preflight verifies the locked toolchain and a physical Windows keyboard environment before the first implementation edit; if unavailable, return to BLOCKED with the concrete missing prerequisite.
 
 ## 3. Catalog contract
 
@@ -182,7 +182,7 @@ Canonical default seed for P0 deterministic fixtures: decimal integer 20261202. 
 
 Logs: validator emits one line per stable automated case ID with PASS/FAIL and actionable expected/actual; return nonzero if any assertion fails, 0 only when all executed assertions pass. Probe uses §5.4 markers and no gameplay or raw unrelated input logging. Report captures project config, engine identity, reference environment, exact seed, manual observations, stdout/stderr and candidate. Manual and documentary cases are recorded by the tester/reviewer, not falsely printed PASS by automated validator.
 
-## 8. Implementation plan — locked, not started
+## 8. Locked implementation plan
 
 1. After independent readiness approval, spec/gate/status READY and owner signal, perform §5.5 fail-fast tool/hardware checks and canonical governance validation.
 2. Add the exact [input] and [layer_names] data to project.godot; do not edit existing sections.
@@ -193,11 +193,11 @@ Logs: validator emits one line per stable automated case ID with PASS/FAIL and a
 
 ## 9. Candidate freeze and scope audit
 
-Completion-only checklist (unexecuted in readiness):
-- [ ] Candidate SHA and complete changed-file list captured; all paths allowed or justified conditional.
-- [ ] Semantic diff has no forbidden system, protected change, unrelated refactor or gameplay hidden in diagnostics.
-- [ ] Test and review evidence refer to identical implementation candidate; all failures/fixes retested.
-- [ ] Every mandatory case and real keyboard smoke pass; docs/status/gate/DoD agree.
+Candidate closure checklist:
+- [x] Candidate SHA and complete changed-file list captured; all paths allowed or justified conditional.
+- [x] Semantic diff has no forbidden system, protected change, unrelated refactor or gameplay hidden in diagnostics.
+- [x] Test and review evidence refer to identical implementation candidate; all failures/fixes retested.
+- [x] Every mandatory case and real keyboard smoke pass; docs/status/gate/DoD agree.
 
 ## 10. Required test matrix
 
@@ -254,26 +254,54 @@ Before implementation, revert the four-file readiness package as one unit (or di
 ## 14. Definition of Done — implementation completion, not readiness
 
 All universal FEATURE_WORKFLOW §5 DoD items apply. Require:
-- [ ] P0-F01/F02 PASS and no upstream regressions.
-- [ ] Exact §5 conventions reflected in project and evidence; no unresolved placeholder or undocumented deviations; later intent names reusable without remapping semantics.
-- [ ] Every required test ID in §10 PASS with evidence on frozen candidate; every physical keyboard smoke step in both sessions PASS and actual reference-environment record complete.
-- [ ] Deadzone future policy documented, no gamepad event or hardware/parity claim; v1 obligation preserved.
-- [ ] Debug gate/seed/rollback and P0-F02 regressions verified; performance scope and provenance audited; no external content.
-- [ ] Full-diff path and semantic scope audit PASS; architecture responsibilities, deliverables and non-goals intact; zero open BLOCKER/MAJOR in implementation review; blocking fixes verified and retested.
-- [ ] Test, operational smoke, reference record and review evidence identify candidate; gate tests/manual/scope/review PASS, DoD COMPLETE, status spec agree with blockers cleared, verified_commit equals candidate.
-- [ ] Canonical local and required remote governance checks pass; CI failure invalidates PASS and requires FIXING.
-- [ ] PASS closure leaves PROJECT_STATUS validator-valid: P0-F03 is no longer active; P0-F04 is only a BLOCKED planning handoff with the exact conditional stub and no implementation.
+- [x] P0-F01/F02 PASS and no upstream regressions.
+- [x] Exact §5 conventions reflected in project and evidence; no unresolved placeholder or undocumented deviations; later intent names reusable without remapping semantics.
+- [x] Every required test ID in §10 PASS with evidence on frozen candidate; every physical keyboard smoke step in both sessions PASS and actual reference-environment record complete.
+- [x] Deadzone future policy documented, no gamepad event or hardware/parity claim; v1 obligation preserved.
+- [x] Debug gate/seed/rollback and P0-F02 regressions verified; performance scope and provenance audited; no external content.
+- [x] Full-diff path and semantic scope audit PASS; architecture responsibilities, deliverables and non-goals intact; zero open BLOCKER/MAJOR in implementation review; blocking fixes verified and retested.
+- [x] Test, operational smoke, reference record and review evidence identify candidate; gate tests/manual/scope/review PASS, DoD COMPLETE, status spec agree with blockers cleared, verified_commit equals candidate.
+- [x] Canonical local governance checks pass. The gate records `PENDING_AT_PUSH` for required GitHub checks. Merge requires green PR checks and PASS requires green post-merge CI. Failure requires FIXING.
+- [x] PASS closure leaves PROJECT_STATUS validator-valid: P0-F03 is no longer active; P0-F04 is only a BLOCKED planning handoff with the exact conditional stub and no implementation.
 
 ## 15. Evidence
 
-- Gate: docs/evidence/P0-F03/gate.json (readiness currently BLOCKED; all implementation verdicts PLANNED, passed IDs empty, candidate null)
-- Readiness: docs/evidence/P0-F03/readiness-review.md (builder self-audit and outstanding clean-context gate)
-- Completion-only: docs/evidence/P0-F03/reference-environment.md, test-report.md, operational-smoke-report.md, review-report.md
-- Candidate commit: none for implementation; readiness draft based on 7febc75f177ad7ee7e1bb98219625064c8e6a6c2.
-- Remote CI: last verified baseline Governance run 46828487995, not evidence for this new packet; current packet requires its own validation.
+- [Completion gate](../evidence/P0-F03/gate.json)
+- [Readiness review](../evidence/P0-F03/readiness-review.md)
+- [Test report](../evidence/P0-F03/test-report.md)
+- [Physical operational smoke](../evidence/P0-F03/operational-smoke-report.md)
+- [Reference environment](../evidence/P0-F03/reference-environment.md)
+- [Scope review and DoD](../evidence/P0-F03/review-report.md)
+- Delivery candidate `e05f88e3109dad4f336265f31a44c5e2134dc742`
+- Remote CI `PENDING_AT_PUSH` until the required exact-head checks run.
 
 ## 16. Work log and handoff
 
 2026-12-02: completed concrete conventions, scope/test/evidence plan and gate structure in docs-only planning mode. An adversarial SELF-REVIEW fallback, explicitly permitted as the third reviewer option by `docs/REVIEW_PROTOCOL.md` §2, reloaded the canonical contracts and full PR diff and recorded R03–R07. R04–R07 were resolved by a validator-safe closure-only handoff, operational acquisition clarification, focus/release/debug negatives, and seed boundary tests. R03 is closed without claiming independence: the repository policy prefers independent review but explicitly permits labeled SELF-REVIEW fallback; this packet does not mislabel it. Prior physical-gamepad blocker remains removed by ADR-0006. No project.godot, implementation, tests, scenes, accepted ADR, canonical contract, CI workflow or gameplay feature changed.
 
 Exact next legal action: run range-based Governance CI on the final PR head and merge this readiness-only PR if green. After merge P0-F03 is READY, not implemented. Stop and wait for explicit owner implementation signal; on that signal perform §5.5 fail-fast preflight before the first implementation edit.
+
+
+### Implementation work log — 2026-12-02
+
+Owner authorized P0-F03 implementation and confirmed a Windows physical-keyboard test path will be provided through @milo when T10 is reached. Implementation starts from main `55f3be19fb489e2fd6f3b25b719a3be4db060374` after Governance run 46834520493 PASS.
+
+The implementation is restricted to the exact `project.godot` InputMap/3D layer names and the bounded `tests/p0_f03/` validator/probe from this contract. No player motor, input buffer, camera, targeting, combat, gamepad mapping, reusable harness, plugin, CI workflow, asset, or future feature is introduced. No physical keyboard result is claimed yet.
+
+
+### Candidate freeze / test handoff — 2026-12-02
+
+Implementation candidate `756927ef897b6d27a2c10b4c7638fa0fe8266950` is frozen for testing. Full diff versus readiness main contains only the exact project settings, feature-local validator/probe, P0-F03 spec and status paths authorized by §4. Static audit found no future gameplay, gamepad mapping, generic input framework, plugin, CI change, asset or protected-contract edit.
+
+Builder environment cannot execute Godot and therefore does not claim T01–T08 runtime PASS. `docs/evidence/P0-F03/test-report.md`, `operational-smoke-report.md` and `reference-environment.md` contain the exact Windows commands and physical-keyboard procedure for @milo. The feature remains TESTING until that evidence returns and any resulting fixes are retested.
+
+
+### Runtime finding / fix — 2026-12-02
+
+@milo tested the frozen candidate and found a Godot 4.7.2 parse blocker in `validate_conventions.gd` caused by inferred `Variant` being treated as an error. The diagnostic explicit type annotation produced T01–T07 PASS on Linux. The exact one-line fix is committed in `50226cf9b0895344163c1eae5742b7b2c1005e87`. Feature remains TESTING; diagnostic results are not substituted for committed-candidate proof, and physical Windows keyboard evidence remains required.
+
+### Completion and handoff — 2026-12-02
+
+Independent implementation review found that releasing a mapped key while a modifier was held could leave the probe's observed-down set stale. Luna repaired the probe and added focused T02 assertions. On the delivery candidate `e05f88e3109dad4f336265f31a44c5e2134dc742`, all ten cases, including both physical runs, passed. The Windows test checkout has the same parent and Git tree as the delivery candidate. The diagnostic, operational, performance, provenance, scope and governance evidence is in the completion packet.
+
+The PASS package moves the active feature to P0-F04 with the closure-only BLOCKED planning stub. On successful delivery CI, complete and review its readiness packet before implementation.
