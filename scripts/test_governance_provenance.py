@@ -282,6 +282,18 @@ def run_qa_negative() -> int:
     with tempfile.TemporaryDirectory(prefix="ar-p0-f05-qa-") as tmp:
         parent = Path(tmp)
 
+        try:
+            root, _ = _copy_candidate(parent, "positive-approved-intake")
+            _add_approved_material(root, "external/allowed.py", "QA-ALLOW-SOURCE", license_name="MIT", attribution="YES")
+            _add_approved_material(root, "external/allowed.png", "QA-ALLOW-ASSET", license_name="CC0-1.0")
+            rc, payload, stderr = _validator(root, "--all")
+            if rc != 0 or payload.get("ok") is not True:
+                raise AssertionError(f"approved synthetic intake did not pass: {payload.get('errors')} {stderr}")
+            print("AR_P0_F05_POSITIVE_CASE approved-intake PASS")
+        except Exception as exc:
+            failures.append(f"positive-approved-intake: {exc}")
+            print(f"AR_P0_F05_POSITIVE_CASE approved-intake FAIL {exc}", file=sys.stderr)
+
         def case(name: str, mutate, expected: set[str], args: tuple[str, ...] = ("--all",)) -> None:
             try:
                 root, _ = _copy_candidate(parent, name)
@@ -406,6 +418,11 @@ def run_qa_negative() -> int:
             _write_manifest(root, rows)
             _expect_reject(root, ("--staged",), {"PROV_LICENSE_UNKNOWN"}, "staged-snapshot")
             print("AR_P0_F05_NEGATIVE_CASE staged-snapshot PASS codes=PROV_LICENSE_UNKNOWN")
+            _git(root, "add", provenance.MANIFEST_PATH)
+            rc, payload, stderr = _validator(root, "--staged")
+            if rc != 0 or payload.get("ok") is not True:
+                raise AssertionError(f"repaired staged snapshot did not pass: {payload.get('errors')} {stderr}")
+            print("AR_P0_F05_POSITIVE_CASE staged-repair PASS")
         except Exception as exc:
             failures.append(f"staged-snapshot: {exc}")
             print(f"AR_P0_F05_NEGATIVE_CASE staged-snapshot FAIL {exc}", file=sys.stderr)
@@ -425,6 +442,21 @@ def run_qa_negative() -> int:
         except Exception as exc:
             failures.append(f"range-unsafe-then-removed: {exc}")
             print(f"AR_P0_F05_NEGATIVE_CASE range-unsafe-then-removed FAIL {exc}", file=sys.stderr)
+
+        try:
+            root, base = _copy_candidate(parent, "range-clean-approved")
+            _add_approved_material(root, "external/range_ok.py", "QA-RANGE-OK", license_name="MIT")
+            _git(root, "add", "-A")
+            commit = _git(root, "commit", "-m", "test(P0-F05): add approved range fixture")
+            if commit.returncode != 0:
+                raise AssertionError(f"clean range commit failed: {commit.stderr}")
+            rc, payload, stderr = _validator(root, "--base-ref", base)
+            if rc != 0 or payload.get("ok") is not True:
+                raise AssertionError(f"clean approved range did not pass: {payload.get('errors')} {stderr}")
+            print("AR_P0_F05_POSITIVE_CASE clean-range PASS")
+        except Exception as exc:
+            failures.append(f"range-clean-approved: {exc}")
+            print(f"AR_P0_F05_POSITIVE_CASE clean-range FAIL {exc}", file=sys.stderr)
 
         try:
             root, _ = _copy_candidate(parent, "inactive-present")
