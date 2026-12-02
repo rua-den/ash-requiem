@@ -108,3 +108,15 @@ Dependencies pass, the scope is disposable and isolated, scenarios/metrics/manua
 ## Exact next legal action
 
 Land this docs-only READY packet and require Governance/P0-F06 permanent CI green. Then set P1 to IN_PROGRESS and implement only the listed spike + manifest files.
+
+
+## Post-readiness final-evidence authorization
+
+The implementation stayed inside the original disposable spike boundary, but feature-specific evidence required an isolated protected workflow. ADR-0011 authorized the initial attempt; those attempts found real candidate defects. ADR-0012 now authorizes a fresh final QA ref pinned to repaired candidate `896079c5469d38f2c6a54fb0c984a401324de1ab`.
+
+This does not change the feature outcome, dependency, production architecture, proof burden, or non-goals. The readiness verdict remains **READY** with zero open BLOCKER/MAJOR.
+
+
+## ADR-0012 publication note
+
+This documentation-only descendant contains ADR-0012 unchanged and is the eligible seed for the final isolated QA ref once product PR Governance passes. It does not change the P1-F01 candidate or implementation scope.

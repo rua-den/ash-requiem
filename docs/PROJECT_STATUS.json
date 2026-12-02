@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P1",
-  "active_feature": "P1-F01",
+  "active_feature": "P1-F03",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -16,10 +16,10 @@
       "verified_commit": "0e517909fcd08ba568111ba1a640324d61349c14"
     },
     "P1": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 readiness packet is complete; P0 phase is PASS. No P1 spike implementation has started in this docs-only transition."
+      "notes": "P1-F01 camera spike PASS. Active handoff is P1-F03 BLOCKED for its own readiness; P1-F02 remains PLANNED and will still be required before P1-F05 synthesis."
     },
     "P2": {
       "status": "PLANNED",
@@ -159,17 +159,33 @@
       "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
     },
     "P1-F01": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
       "gate_evidence": "docs/evidence/P1-F01/gate.json",
       "blockers": [],
-      "notes": "Disposable camera comparison scope, six scenarios, eight base variants, automated metrics/jitter guardrails, manual A/B rubric, provenance and rollback are locked. Implementation has not started."
+      "notes": "Final candidate 896079c5469d38f2c6a54fb0c984a401324de1ab passed T01-T10. Exact Governance/P0 regression CI and ADR-0012-authorized 56x2 deterministic probe plus 1280x720 A/B captures pass. Evidence direction: ORTHO/FIXED/DYNAMIC/BOOM_SHORTEN; binding ADR remains P1-F05.",
+      "test_evidence": [
+        "docs/evidence/P1-F01/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P1-F01/playtest-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P1-F01/readiness-review.md",
+        "docs/evidence/P1-F01/review-report.md"
+      ],
+      "verified_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab"
     },
     "P1-F02": {
       "status": "PLANNED"
     },
     "P1-F03": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P1-F03-one-hit-feel-and-hit-query-spike.md",
+      "blockers": [
+        "Full P1-F03 readiness packet/gate has not yet been completed and reviewed."
+      ],
+      "notes": "Selected as the next dependency-safe feature because its only catalog dependency P0-F04 is PASS and the owner prioritized reaching the first attack/hit-feel experiment. No implementation has started."
     },
     "P1-F04": {
       "status": "PLANNED"
@@ -313,6 +329,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Completed P1-F01 cold readiness review after P0 PASS; P1 and P1-F01 moved to READY with no implementation yet."
+    "reason": "Closed P1-F01 PASS on final authorized evidence and handed active execution to dependency-safe P1-F03 BLOCKED readiness."
   }
 }
