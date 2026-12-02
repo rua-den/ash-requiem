@@ -1,0 +1,149 @@
+name: P0-F03 isolated Windows QA
+on:
+  push:
+    branches: ["milo/qa-p0-f03-windows-a8359b9"]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  GODOT_EXPECTED_VERSION: 4.7.2.stable.official.ed1daf0bf
+  GODOT_WINDOWS_ARCHIVE: Godot_v4.7.2-stable_win64.exe.zip
+  GODOT_TEMPLATE_ARCHIVE: Godot_v4.7.2-stable_export_templates.tpz
+  GODOT_SUMS: SHA512-SUMS.txt
+
+jobs:
+  windows-export:
+    name: Windows export and launch smoke
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: a8359b9860f5f51d9a606ab36251deaf1efa1951
+          persist-credentials: false
+
+      - name: Download and verify Godot and templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $toolDir = Join-Path $env:RUNNER_TEMP "godot"
+          New-Item -ItemType Directory -Path $toolDir -Force | Out-Null
+          Push-Location $toolDir
+          foreach ($name in @($env:GODOT_WINDOWS_ARCHIVE, $env:GODOT_TEMPLATE_ARCHIVE, $env:GODOT_SUMS)) {
+            & curl.exe -fL --retry 3 --retry-delay 5 -o $name "$env:GODOT_RELEASE_BASE/$name"
+            if ($LASTEXITCODE -ne 0) { throw "download failed: $name" }
+          }
+          $sumLines = Get-Content $env:GODOT_SUMS
+          foreach ($name in @($env:GODOT_WINDOWS_ARCHIVE, $env:GODOT_TEMPLATE_ARCHIVE)) {
+            $line = $sumLines | Where-Object { $_ -match "  $([regex]::Escape($name))$" } | Select-Object -First 1
+            if (-not $line) { throw "missing SHA-512 entry for $name" }
+            $expected = ($line -split "\s+")[0].ToLowerInvariant()
+            $actual = (Get-FileHash $name -Algorithm SHA512).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) { throw "SHA-512 mismatch for $name" }
+          }
+          Expand-Archive -Path $env:GODOT_WINDOWS_ARCHIVE -DestinationPath (Join-Path $toolDir "editor") -Force
+          $godot = Get-ChildItem (Join-Path $toolDir "editor") -Filter "*_console.exe" | Select-Object -First 1
+          if (-not $godot) { throw "Godot console executable not found" }
+          $version = (& $godot.FullName --version).Trim()
+          if ($version -ne $env:GODOT_EXPECTED_VERSION) { throw "unexpected Godot version: $version" }
+          "GODOT_BIN=$($godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $version | Set-Content (Join-Path $env:GITHUB_WORKSPACE "godot-windows-version.log")
+
+          $extractDir = Join-Path $toolDir "templates-extract"
+          New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+          & 7z.exe x $env:GODOT_TEMPLATE_ARCHIVE "templates/windows_debug_x86_64.exe" "templates/windows_release_x86_64.exe" "templates/version.txt" "-o$extractDir" -y | Out-Host
+          if ($LASTEXITCODE -gt 1) { throw "template extraction failed with exit code $LASTEXITCODE" }
+          $templateDir = Join-Path $env:APPDATA "Godot\export_templates\4.7.2.stable"
+          New-Item -ItemType Directory -Path $templateDir -Force | Out-Null
+          Copy-Item (Join-Path $extractDir "templates\*") $templateDir -Force
+          foreach ($required in @("windows_debug_x86_64.exe", "windows_release_x86_64.exe", "version.txt")) {
+            if (-not (Test-Path (Join-Path $templateDir $required))) { throw "missing installed template: $required" }
+          }
+          Pop-Location
+
+      - name: Import and export Windows development build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Remove-Item .godot -Recurse -Force -ErrorAction SilentlyContinue
+          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --editor --quit 2>&1 | Tee-Object windows-import.log
+          if ($LASTEXITCODE -ne 0) { throw "Godot import failed with exit code $LASTEXITCODE" }
+          New-Item -ItemType Directory -Path "build/windows" -Force | Out-Null
+          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --export-debug "Windows Development" "build/windows/ASH_REQUIEM.exe" 2>&1 | Tee-Object windows-export.log
+          if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path "build/windows/ASH_REQUIEM.exe")) { throw "exported executable missing" }
+          $importExportText = (Get-Content windows-import.log, windows-export.log -Raw -ErrorAction SilentlyContinue) -join "`n"
+          if ($importExportText -match "ERROR:|WARNING:") { throw "unexpected Godot warning/error during import or export" }
+          if ($importExportText -match "res://docs/") { throw "governance docs leaked into the exported package" }
+
+      - name: Launch exported build outside the editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $console = Get-ChildItem "build/windows" -Filter "*.console.exe" | Select-Object -First 1
+          $program = if ($console) { $console.FullName } else { (Resolve-Path "build/windows/ASH_REQUIEM.exe").Path }
+          $stdoutPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stdout.log"
+          $stderrPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stderr.log"
+          $arguments = @("--rendering-driver", "d3d12", "--audio-driver", "Dummy", "--", "--smoke-test")
+          $process = Start-Process -FilePath $program -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+          if (-not $process.WaitForExit(30000)) {
+            $process.Kill($true)
+            throw "exported build did not exit within 30 seconds"
+          }
+          $stdout = Get-Content $stdoutPath -Raw -ErrorAction SilentlyContinue
+          $stderr = Get-Content $stderrPath -Raw -ErrorAction SilentlyContinue
+          Write-Host $stdout
+          if ($stderr) { Write-Host $stderr }
+          if ($process.ExitCode -ne 0) { throw "exported build exited with $($process.ExitCode)" }
+          if ($stdout -notmatch "ASH_REQUIEM_BOOTSTRAP_READY") { throw "startup marker missing" }
+          if ($stdout -notmatch "ASH_REQUIEM_BOOTSTRAP_FRAME_READY") { throw "frame marker missing" }
+          if (($stdout + $stderr) -match "ERROR:|WARNING:") { throw "unexpected Godot warning/error during exported-build launch" }
+
+      - name: Verify exact checkout and run P0-F03 convention validator
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "a8359b9860f5f51d9a606ab36251deaf1efa1951") { throw "Wrong checkout: $actual" }
+          Write-Host "ASH_QA_TARGET_SHA=$actual"
+          & $env:GODOT_BIN --headless --path . --script res://tests/p0_f03/validate_conventions.gd 2>&1 | Tee-Object windows-conventions.log
+          if ($LASTEXITCODE -ne 0) { throw "validator failed with $LASTEXITCODE" }
+          $log = Get-Content windows-conventions.log -Raw
+          if ($log -notmatch "AR_P0_F03_AUTOMATED_SUMMARY PASS cases=7" -or $log -match "ERROR:|WARNING:") { throw "validator result missing or unclean" }
+          1..7 | ForEach-Object {
+            $case = "P0-F03-T{0:D2} PASS" -f $_
+            if ($log -notmatch [regex]::Escape($case)) { throw "Missing $case" }
+          }
+
+      - name: Verify disabled debug-probe launches
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($mode in @("none", "master", "input")) {
+            $flags = @()
+            if ($mode -eq "master") { $flags = @("--ar-debug") }
+            if ($mode -eq "input") { $flags = @("--ar-debug-input") }
+            $argsList = @("--headless", "--path", ".", "res://tests/p0_f03/keyboard_probe.tscn", "--") + $flags
+            & $env:GODOT_BIN @argsList 2>&1 | Tee-Object "windows-probe-$mode.log"
+            $rc = $LASTEXITCODE
+            $log = Get-Content "windows-probe-$mode.log" -Raw
+            if ($rc -ne 2 -or $log -notmatch "AR_P0_F03_PROBE_DISABLED" -or $log -match "AR_P0_F03_INPUT|AR_P0_F03_PROBE_READY|ERROR:|WARNING:") {
+              throw "Unexpected probe result: $mode exit $rc"
+            }
+            Write-Host "ASH_QA_DISABLED_PROBE $mode exit=$rc"
+          }
+
+      - name: Upload Windows build and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f03-windows-qa-${{ github.sha }}
+          path: |
+            build/windows/**
+            godot-windows-version.log
+            windows-*.log
+          retention-days: 3
+          if-no-files-found: error
