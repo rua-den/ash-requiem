@@ -75,6 +75,7 @@ var _hitstop_started_count: int = 0
 var _camera_impulse_remaining: float = 0.0
 var _camera_impulse_elapsed: float = 0.0
 var _camera_impulse_started_count: int = 0
+var _max_camera_impulse_offset_observed: float = 0.0
 
 var _last_sweep_sample_count: int = 0
 var _last_query_center := Vector3.ZERO
@@ -220,6 +221,7 @@ func start_attack() -> bool:
 	_hitstop_pause_steps = 0
 	_hitstop_started_count = 0
 	_camera_impulse_started_count = 0
+	_max_camera_impulse_offset_observed = 0.0
 	_sweep_overflow_detected = false
 	_emit_phase_marker()
 	_apply_attack_pose(0.0)
@@ -292,6 +294,8 @@ func get_contract_snapshot() -> Dictionary:
 		"hitstop_seconds": HITSTOP_SECONDS,
 		"camera_impulse_seconds": CAMERA_IMPULSE_SECONDS,
 		"camera_impulse_amplitude": CAMERA_IMPULSE_AMPLITUDE,
+		"target_reaction_seconds": TARGET_REACTION_SECONDS,
+		"target_reaction_distance": TARGET_REACTION_DISTANCE,
 		"engine_time_scale": Engine.time_scale,
 	}
 
@@ -317,6 +321,7 @@ func get_snapshot() -> Dictionary:
 		"hitstop_started_count": _hitstop_started_count,
 		"camera_impulse_remaining": snappedf(_camera_impulse_remaining, 0.000001),
 		"camera_impulse_started_count": _camera_impulse_started_count,
+		"max_camera_impulse_offset_observed": snappedf(_max_camera_impulse_offset_observed, 0.000001),
 		"last_sweep_sample_count": _last_sweep_sample_count,
 		"last_query_center": _vec3_array(_last_query_center),
 		"last_raw_candidate_count": _last_raw_candidate_count,
@@ -577,7 +582,13 @@ func _advance_feedback(delta: float) -> void:
 		var progress: float = clampf(_camera_impulse_elapsed / CAMERA_IMPULSE_SECONDS, 0.0, 1.0)
 		var envelope: float = 1.0 - progress
 		var offset: float = sin(progress * PI * 4.0) * envelope * CAMERA_IMPULSE_AMPLITUDE
-		_camera.global_position = _camera_base_position + Vector3(0.0, offset * 0.25, offset)
+		var impulse_direction := Vector3(0.0, 0.25, 1.0).normalized()
+		var impulse_vector: Vector3 = impulse_direction * offset
+		_camera.global_position = _camera_base_position + impulse_vector
+		_max_camera_impulse_offset_observed = maxf(
+			_max_camera_impulse_offset_observed,
+			impulse_vector.length()
+		)
 	else:
 		_camera.global_position = _camera_base_position
 
@@ -676,6 +687,7 @@ func _reset_transient_state() -> void:
 	_camera_impulse_remaining = 0.0
 	_camera_impulse_elapsed = 0.0
 	_camera_impulse_started_count = 0
+	_max_camera_impulse_offset_observed = 0.0
 	_last_sweep_sample_count = 0
 	_last_query_center = Vector3.ZERO
 	_last_raw_candidate_count = 0
