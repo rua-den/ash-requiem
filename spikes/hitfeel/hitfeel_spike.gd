@@ -81,6 +81,8 @@ var _last_raw_candidate_count: int = 0
 var _last_unique_candidate_count: int = 0
 var _max_raw_candidate_count: int = 0
 var _max_unique_candidate_count: int = 0
+var _last_distinct_collider_count: int = 0
+var _max_distinct_collider_count: int = 0
 var _sweep_overflow_detected: bool = false
 
 var _attacker: Node3D
@@ -91,7 +93,6 @@ var _hud: Label
 var _query_shape: SphereShape3D
 var _query_debug_nodes: Array[MeshInstance3D] = []
 var _receivers: Dictionary = {}
-var _hurtbox_to_receiver: Dictionary = {}
 
 
 func _ready() -> void:
@@ -212,6 +213,11 @@ func start_attack() -> bool:
 	_last_unique_candidate_count = 0
 	_max_raw_candidate_count = 0
 	_max_unique_candidate_count = 0
+	_last_distinct_collider_count = 0
+	_max_distinct_collider_count = 0
+	_hitstop_pause_steps = 0
+	_hitstop_started_count = 0
+	_camera_impulse_started_count = 0
 	_sweep_overflow_detected = false
 	_emit_phase_marker()
 	_apply_attack_pose(0.0)
@@ -313,6 +319,8 @@ func get_snapshot() -> Dictionary:
 		"last_unique_candidate_count": _last_unique_candidate_count,
 		"max_raw_candidate_count": _max_raw_candidate_count,
 		"max_unique_candidate_count": _max_unique_candidate_count,
+		"last_distinct_collider_count": _last_distinct_collider_count,
+		"max_distinct_collider_count": _max_distinct_collider_count,
 		"sweep_overflow_detected": _sweep_overflow_detected,
 		"engine_time_scale": Engine.time_scale,
 	}
@@ -340,6 +348,31 @@ func probe_query_receivers(from_point: Vector3, to_point: Vector3, swept: bool) 
 	var result: Dictionary = _collect_query_receivers(from_point, to_point, swept, false)
 	var ids: Array[String] = result["ids"]
 	return ids
+
+
+func probe_apply_swept_attack(from_point: Vector3, to_point: Vector3) -> bool:
+	if not _probe_mode or _phase != PHASE_IDLE:
+		return false
+	_attack_instance_id = _next_attack_instance_id
+	_next_attack_instance_id += 1
+	_hit_registry.clear()
+	_hit_events.clear()
+	_accepted_hit_count = 0
+	_last_attack_outcome = "PENDING"
+	_action_time = ACTIVE_START
+	_phase = PHASE_ACTIVE
+	_last_sweep_sample_count = 0
+	_last_raw_candidate_count = 0
+	_last_unique_candidate_count = 0
+	_last_distinct_collider_count = 0
+	_max_raw_candidate_count = 0
+	_max_unique_candidate_count = 0
+	_max_distinct_collider_count = 0
+	_sweep_overflow_detected = false
+	_run_swept_query(from_point, to_point)
+	_phase = PHASE_IDLE
+	_last_attack_outcome = "HIT" if _accepted_hit_count > 0 else "WHIFF"
+	return true
 
 
 func _phase_for_time(time_value: float) -> String:
@@ -386,8 +419,10 @@ func _run_swept_query(from_point: Vector3, to_point: Vector3) -> void:
 	_last_sweep_sample_count = int(result["sample_count"])
 	_last_raw_candidate_count = int(result["raw_candidate_count"])
 	_last_unique_candidate_count = ids.size()
+	_last_distinct_collider_count = int(result["distinct_collider_count"])
 	_max_raw_candidate_count = maxi(_max_raw_candidate_count, _last_raw_candidate_count)
 	_max_unique_candidate_count = maxi(_max_unique_candidate_count, _last_unique_candidate_count)
+	_max_distinct_collider_count = maxi(_max_distinct_collider_count, _last_distinct_collider_count)
 
 	for receiver_id in ids:
 		if _hit_registry.has(receiver_id):
@@ -400,6 +435,7 @@ func _run_swept_query(from_point: Vector3, to_point: Vector3) -> void:
 		"sample_count": _last_sweep_sample_count,
 		"raw_candidates": _last_raw_candidate_count,
 		"unique_candidates": _last_unique_candidate_count,
+		"distinct_colliders": _last_distinct_collider_count,
 		"accepted_total": _accepted_hit_count,
 	}))
 
@@ -420,6 +456,7 @@ func _collect_query_receivers(
 		_update_query_debug(points)
 
 	var first_samples: Dictionary = {}
+	var distinct_colliders: Dictionary = {}
 	var raw_candidate_count: int = 0
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 
@@ -437,6 +474,7 @@ func _collect_query_receivers(
 			var collider: Object = hit.get("collider") as Object
 			if collider == null:
 				continue
+			distinct_colliders[collider.get_instance_id()] = true
 			var receiver_id: String = String(collider.get_meta("receiver_id", ""))
 			if receiver_id.is_empty():
 				continue
@@ -453,6 +491,7 @@ func _collect_query_receivers(
 		"first_samples": first_samples,
 		"sample_count": points.size(),
 		"raw_candidate_count": raw_candidate_count,
+		"distinct_collider_count": distinct_colliders.size(),
 	}
 
 
@@ -521,7 +560,10 @@ func _accept_hit(receiver_id: String, sample_index: int) -> void:
 
 func _advance_feedback(delta: float) -> void:
 	if _hitstop_remaining > 0.0:
-		_hitstop_remaining = maxf(0.0, _hitstop_remaining - delta)
+		if _hitstop_remaining <= delta + 0.0000001:
+			_hitstop_remaining = 0.0
+		else:
+			_hitstop_remaining -= delta
 
 	if _camera_impulse_remaining > 0.0:
 		_camera_impulse_remaining = maxf(0.0, _camera_impulse_remaining - delta)
@@ -620,6 +662,8 @@ func _reset_transient_state() -> void:
 	_last_unique_candidate_count = 0
 	_max_raw_candidate_count = 0
 	_max_unique_candidate_count = 0
+	_last_distinct_collider_count = 0
+	_max_distinct_collider_count = 0
 	_sweep_overflow_detected = false
 	_set_query_debug_visible(false)
 	if _camera != null:
@@ -763,7 +807,6 @@ func _create_receiver(
 		area.add_child(collision_shape)
 		root_node.add_child(area)
 		hurtboxes.append(area)
-		_hurtbox_to_receiver[area.get_instance_id()] = receiver_id
 
 	_receivers[receiver_id] = {
 		"id": receiver_id,
