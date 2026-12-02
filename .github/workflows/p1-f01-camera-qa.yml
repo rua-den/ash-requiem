@@ -1,0 +1,365 @@
+name: P1-F01 Camera Evidence QA
+
+on:
+  push:
+    branches: [qa/p1-f01-camera]
+
+permissions:
+  contents: read
+
+env:
+  PRODUCT_SHA: 092f5001ca6fb1ff2df953fece6672663b54e423
+  QA_BASE_SHA: ba3fd035bb08e57d87df8a4cc7204484f7b7efe5
+  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  GODOT_EXPECTED_VERSION: 4.7.2.stable.official.ed1daf0bf
+  GODOT_LINUX_ARCHIVE: Godot_v4.7.2-stable_linux.x86_64.zip
+  GODOT_WINDOWS_ARCHIVE: Godot_v4.7.2-stable_win64.exe.zip
+  GODOT_SUMS: SHA512-SUMS.txt
+
+jobs:
+  linux-probe:
+    name: Exact candidate 56-case probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout authorized QA ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Verify QA range and governance
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "$QA_BASE_SHA^{commit}"
+          mapfile -t changed < <(git diff --name-only "$QA_BASE_SHA"..HEAD)
+          if [[ "${#changed[@]}" -ne 1 || "${changed[0]}" != ".github/workflows/p1-f01-camera-qa.yml" ]]; then
+            printf 'Unexpected QA range files:\n' >&2
+            printf '  %s\n' "${changed[@]}" >&2
+            exit 2
+          fi
+          python scripts/run_checks.py --governance-only --base-ref "$QA_BASE_SHA" 2>&1 | tee p1-f01-qa-governance.log
+
+      - name: Checkout exact frozen product candidate
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          fetch-depth: 0
+          path: product
+
+      - name: Verify candidate identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C product rev-parse HEAD)"
+          test "$actual" = "$PRODUCT_SHA"
+          printf '%s\n' "$actual" | tee p1-f01-product-sha.log
+
+      - name: Download and verify Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 --retry-delay 5 -O "$GODOT_RELEASE_BASE/$GODOT_LINUX_ARCHIVE"
+          curl -fL --retry 3 --retry-delay 5 -O "$GODOT_RELEASE_BASE/$GODOT_SUMS"
+          grep "  $GODOT_LINUX_ARCHIVE$" "$GODOT_SUMS" > selected-sha512.txt
+          sha512sum -c selected-sha512.txt
+          unzip -q "$GODOT_LINUX_ARCHIVE"
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          version="$(./Godot_v4.7.2-stable_linux.x86_64 --version)"
+          test "$version" = "$GODOT_EXPECTED_VERSION"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          printf '%s\n' "$version" | tee "$GITHUB_WORKSPACE/p1-f01-godot-version.log"
+
+      - name: Run camera probe twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/p1-f01-home-a" "$RUNNER_TEMP/p1-f01-home-b"
+          (
+            export HOME="$RUNNER_TEMP/p1-f01-home-a"
+            export XDG_DATA_HOME="$HOME/.local/share"
+            export XDG_CONFIG_HOME="$HOME/.config"
+            export XDG_CACHE_HOME="$HOME/.cache"
+            "$GODOT_BIN" --headless --path product --script res://spikes/camera/camera_probe.gd
+          ) 2>&1 | tee p1-f01-probe-a.log
+          (
+            export HOME="$RUNNER_TEMP/p1-f01-home-b"
+            export XDG_DATA_HOME="$HOME/.local/share"
+            export XDG_CONFIG_HOME="$HOME/.config"
+            export XDG_CACHE_HOME="$HOME/.cache"
+            "$GODOT_BIN" --headless --path product --script res://spikes/camera/camera_probe.gd
+          ) 2>&1 | tee p1-f01-probe-b.log
+
+      - name: Verify deterministic probe evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          prefix = "AR_P1_F01_CAMERA_METRIC "
+          yaw = "AR_P1_F01_YAW_EXTREMES PASS negative=-12.00 positive=12.00"
+          summary = "AR_P1_F01_AUTOMATED_SUMMARY PASS cases=56"
+
+          def load(path):
+              text = Path(path).read_text(encoding="utf-8", errors="replace")
+              metrics = []
+              for line in text.splitlines():
+                  if line.startswith(prefix):
+                      metrics.append(json.loads(line[len(prefix):]))
+              if len(metrics) != 56:
+                  raise SystemExit(f"{path}: expected 56 metric records, got {len(metrics)}")
+              if yaw not in text:
+                  raise SystemExit(f"{path}: missing yaw-extremes marker")
+              if summary not in text:
+                  raise SystemExit(f"{path}: missing PASS summary")
+              return metrics, text
+
+          a, text_a = load("p1-f01-probe-a.log")
+          b, text_b = load("p1-f01-probe-b.log")
+          if a != b:
+              for i, (left, right) in enumerate(zip(a, b)):
+                  if left != right:
+                      raise SystemExit(f"cross-process metric mismatch at index {i}: {left['scenario']} {left['variant']}")
+              raise SystemExit("cross-process metric mismatch")
+          if "ERROR:" in text_a or "ERROR:" in text_b or "WARNING:" in text_a or "WARNING:" in text_b:
+              raise SystemExit("unexpected Godot ERROR/WARNING in probe logs")
+
+          projections = {}
+          for row in a:
+              projection = row["camera_parameters"]["projection"]
+              framing = row["camera_parameters"]["framing_mode"]
+              yaw_mode = row["camera_parameters"]["yaw_mode"]
+              key = f"{projection}/{yaw_mode}/{framing}"
+              item = projections.setdefault(key, {
+                  "cases": 0,
+                  "player_on_screen_mean": 0.0,
+                  "subject_on_screen_mean": 0.0,
+                  "player_safe_mean": 0.0,
+                  "subject_safe_mean": 0.0,
+                  "max_position_delta": 0.0,
+                  "max_yaw_step_deg": 0.0,
+              })
+              item["cases"] += 1
+              item["player_on_screen_mean"] += row["player_on_screen_ratio"]
+              item["subject_on_screen_mean"] += row["subject_on_screen_ratio"]
+              item["player_safe_mean"] += row["player_safe_ratio"]
+              item["subject_safe_mean"] += row["subject_safe_ratio"]
+              item["max_position_delta"] = max(item["max_position_delta"], row["max_position_delta"])
+              item["max_yaw_step_deg"] = max(item["max_yaw_step_deg"], row["max_yaw_step_deg"])
+
+          for item in projections.values():
+              n = item["cases"]
+              for field in ("player_on_screen_mean", "subject_on_screen_mean", "player_safe_mean", "subject_safe_mean"):
+                  item[field] = round(item[field] / n, 6)
+
+          aggregate = {
+              "candidate": "092f5001ca6fb1ff2df953fece6672663b54e423",
+              "godot": "4.7.2.stable.official.ed1daf0bf",
+              "records": 56,
+              "cross_process_equal": True,
+              "families": projections,
+          }
+          Path("p1-f01-aggregate.json").write_text(json.dumps(aggregate, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          with Path("p1-f01-metrics.jsonl").open("w", encoding="utf-8") as out:
+              for row in a:
+                  out.write(json.dumps(row, sort_keys=True) + "\n")
+          print("AR_P1_F01_QA_VERIFIED PASS records=56 cross_process_equal=true")
+          PY
+
+      - name: Upload probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-f01-probe-${{ github.run_id }}
+          path: |
+            p1-f01-qa-governance.log
+            p1-f01-product-sha.log
+            p1-f01-godot-version.log
+            p1-f01-probe-a.log
+            p1-f01-probe-b.log
+            p1-f01-metrics.jsonl
+            p1-f01-aggregate.json
+          retention-days: 3
+          if-no-files-found: error
+
+  windows-capture:
+    name: Matched Windows camera captures
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact frozen product candidate
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+
+      - name: Verify target SHA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $actual = (git -C product rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRODUCT_SHA) { throw "candidate SHA mismatch: $actual != $env:PRODUCT_SHA" }
+          $actual | Set-Content p1-f01-windows-product-sha.log
+
+      - name: Download and verify Godot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $toolDir = Join-Path $env:RUNNER_TEMP "godot"
+          New-Item -ItemType Directory -Path $toolDir -Force | Out-Null
+          Push-Location $toolDir
+          foreach ($name in @($env:GODOT_WINDOWS_ARCHIVE, $env:GODOT_SUMS)) {
+            & curl.exe -fL --retry 3 --retry-delay 5 -o $name "$env:GODOT_RELEASE_BASE/$name"
+            if ($LASTEXITCODE -ne 0) { throw "download failed: $name" }
+          }
+          $line = Get-Content $env:GODOT_SUMS | Where-Object { $_ -match "  $([regex]::Escape($env:GODOT_WINDOWS_ARCHIVE))$" } | Select-Object -First 1
+          if (-not $line) { throw "missing SHA-512 entry" }
+          $expected = ($line -split "\s+")[0].ToLowerInvariant()
+          $actual = (Get-FileHash $env:GODOT_WINDOWS_ARCHIVE -Algorithm SHA512).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "SHA-512 mismatch" }
+          Expand-Archive -Path $env:GODOT_WINDOWS_ARCHIVE -DestinationPath (Join-Path $toolDir "editor") -Force
+          $godot = Get-ChildItem (Join-Path $toolDir "editor") -Filter "*_console.exe" | Select-Object -First 1
+          if (-not $godot) { throw "Godot console executable not found" }
+          $version = (& $godot.FullName --version).Trim()
+          if ($version -ne $env:GODOT_EXPECTED_VERSION) { throw "unexpected Godot version: $version" }
+          "GODOT_BIN=$($godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $version | Set-Content (Join-Path $env:GITHUB_WORKSPACE "p1-f01-windows-godot-version.log")
+          Pop-Location
+
+      - name: Create temporary capture driver
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          @'
+          extends SceneTree
+
+          const SPIKE_SCENE := preload("res://spikes/camera/camera_spike.tscn")
+          const STEP := 1.0 / 60.0
+          const OCCLUSION_OFF := "OFF"
+          const OCCLUSION_BOOM := "BOOM_SHORTEN"
+
+          func _initialize() -> void:
+              call_deferred("_run")
+
+          func _save_capture(spike, label: String) -> int:
+              spike._update_hud()
+              await process_frame
+              await process_frame
+              var image := root.get_viewport().get_texture().get_image()
+              if image.is_empty():
+                  push_error("P1-F01 capture returned empty image: %s" % label)
+                  return 0
+              var out_dir := ProjectSettings.globalize_path("res://p1-f01-captures")
+              var err := image.save_png(out_dir.path_join(label + ".png"))
+              if err != OK:
+                  push_error("P1-F01 capture save failed: %s err=%s" % [label, err])
+                  return 0
+              return 1
+
+          func _run() -> void:
+              var out_dir := ProjectSettings.globalize_path("res://p1-f01-captures")
+              DirAccess.make_dir_recursive_absolute(out_dir)
+              var spike = SPIKE_SCENE.instantiate()
+              root.add_child(spike)
+              await process_frame
+              await physics_frame
+              spike.set_physics_process(false)
+              spike.set_motion_paused(true)
+
+              var stills := 0
+              var motion_frames := 0
+              for scenario_id in spike.get_scenario_ids():
+                  for variant in spike.get_base_variants():
+                      spike.set_variant(
+                          String(variant["projection"]),
+                          String(variant["yaw_mode"]),
+                          String(variant["framing_mode"]),
+                          String(variant.get("occlusion_mode", OCCLUSION_OFF))
+                      )
+                      spike.set_scenario(String(scenario_id))
+                      spike.set_motion_paused(true)
+                      for _step in range(60):
+                          spike.step_simulation(STEP)
+                      var label := "%s--%s" % [scenario_id, spike.get_variant_id().replace("/", "-")]
+                      stills += await _save_capture(spike, label)
+
+                      if String(scenario_id) == "CAM-S05-OCCLUSION":
+                          spike.set_variant(
+                              String(variant["projection"]),
+                              String(variant["yaw_mode"]),
+                              String(variant["framing_mode"]),
+                              OCCLUSION_BOOM
+                          )
+                          spike.set_scenario(String(scenario_id))
+                          spike.set_motion_paused(true)
+                          for _step in range(60):
+                              spike.step_simulation(STEP)
+                          label = "%s--%s" % [scenario_id, spike.get_variant_id().replace("/", "-")]
+                          stills += await _save_capture(spike, label)
+
+                      if String(scenario_id) == "CAM-S06-MOTION":
+                          spike.set_variant(
+                              String(variant["projection"]),
+                              String(variant["yaw_mode"]),
+                              String(variant["framing_mode"]),
+                              OCCLUSION_OFF
+                          )
+                          spike.set_scenario(String(scenario_id))
+                          spike.set_motion_paused(false)
+                          for frame_index in range(9):
+                              for _step in range(30):
+                                  spike.step_simulation(STEP)
+                              label = "%s--%s--M%02d" % [scenario_id, spike.get_variant_id().replace("/", "-"), frame_index]
+                              motion_frames += await _save_capture(spike, label)
+
+              spike.queue_free()
+              await process_frame
+              if stills != 56 or motion_frames != 72:
+                  push_error("P1-F01 capture count mismatch stills=%d motion=%d" % [stills, motion_frames])
+                  quit(1)
+                  return
+              print("AR_P1_F01_CAPTURE_SUMMARY PASS stills=%d motion_frames=%d" % [stills, motion_frames])
+              quit(0)
+          '@ | Set-Content -Path "product/qa_capture.gd" -Encoding utf8
+
+      - name: Attempt matched captures
+        id: capture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Push-Location product
+          & $env:GODOT_BIN --path . --script res://qa_capture.gd --rendering-driver d3d12 --audio-driver Dummy --resolution 1280x720 2>&1 | Tee-Object ../p1-f01-capture.log
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) {
+            "AR_P1_F01_CAPTURE_UNAVAILABLE exit=$code" | Tee-Object p1-f01-capture-unavailable.log
+            exit 0
+          }
+          if (-not (Select-String -Path p1-f01-capture.log -Pattern "AR_P1_F01_CAPTURE_SUMMARY PASS stills=56 motion_frames=72" -Quiet)) {
+            "AR_P1_F01_CAPTURE_UNAVAILABLE missing_summary" | Tee-Object p1-f01-capture-unavailable.log
+            exit 0
+          }
+          "capture_available=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload capture evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-f01-captures-${{ github.run_id }}
+          path: |
+            p1-f01-windows-product-sha.log
+            p1-f01-windows-godot-version.log
+            p1-f01-capture.log
+            p1-f01-capture-unavailable.log
+            product/p1-f01-captures/**
+          retention-days: 3
+          if-no-files-found: warn
