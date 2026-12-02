@@ -6,57 +6,23 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P0",
-  "active_feature": "P0-F01",
+  "active_feature": "P0-F02",
   "phases": {
-    "P0": {
-      "status": "IN_PROGRESS",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P1": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P2": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P3": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P4": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P5": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P6": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_comit": null
-    },
-    "P7": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    }
+    "P0": { "status": "IN_PROGRESS", "gate_evidence": [], "verified_commit": null },
+    "P1": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P2": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P3": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P4": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P5": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P6": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P7": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null }
   },
   "features": {
     "P0-F01": {
-      "status": "REVIEW",
+      "status": "PASS",
       "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
       "gate_evidence": "docs/evidence/P0-F01/gate.json",
-      "test_evidence": [
-        "docs/evidence/P0-F01/test-report.md"
-      ],
+      "test_evidence": ["docs/evidence/P0-F01/test-report.md"],
       "review_evidence": [
         "docs/evidence/P0-F01/review-report.md",
         "docs/PLAN_REVIEW.md"
@@ -66,171 +32,72 @@
       "blockers": []
     },
     "P0-F02": {
-      "status": "PLANNED"
+      "status": "READY",
+      "spec": "docs/features/P0-F02-clean-godot-bootstrap.md",
+      "gate_evidence": "docs/evidence/P0-F02/gate.json",
+      "test_evidence": [],
+      "review_evidence": ["docs/evidence/P0-F02/readiness-review.md"],
+      "playtest_evidence": [],
+      "verified_commit": null,
+      "blockers": []
     },
-    "P0-F03": {
-      "status": "PLANNED"
-    },
-    "P0-F04": {
-      "status": "PLANNED"
-    },
-    "P0-F05": {
-      "status": "PLANNED"
-    },
-    "P0-F06": {
-      "status": "PLANNED"
-    },
-    "P1-F01": {
-      "status": "PLANNED"
-    },
-    "P1-F02": {
-      "status": "PLANNED"
-    },
-    "P1-F03": {
-      "status": "PLANNED"
-    },
-    "P1-F04": {
-      "status": "PLANNED"
-    },
-    "P1-F05": {
-      "status": "PLANNED"
-    },
-    "P2-F01": {
-      "status": "PLANNED"
-    },
-    "P2-F02": {
-      "status": "PLANNED"
-    },
-    "P2-F03": {
-      "status": "PLANNED"
-    },
-    "P2-F04": {
-      "status": "PLANNED"
-    },
-    "P2-F05": {
-      "status": "PLANNED"
-    },
-    "P2-F06": {
-      "status": "PLANNED"
-    },
-    "P2-F07": {
-      "status": "PLANNED"
-    },
-    "P2-F08": {
-      "status": "PLANNED"
-    },
-    "P2-F09": {
-      "status": "PLANNED"
-    },
-    "P2-F10": {
-      "status": "PLANNED"
-    },
-    "P2-F11": {
-      "status": "PLANNED"
-    },
-    "P3-F01": {
-      "status": "PLANNED"
-    },
-    "P3-F02": {
-      "status": "PLANNED"
-    },
-    "P3-F03": {
-      "status": "PLANNED"
-    },
-    "P3-F04": {
-      "status": "PLANNED"
-    },
-    "P3-F05": {
-      "status": "PLANNED"
-    },
-    "P3-F06": {
-      "status": "PLANNED"
-    },
-    "P3-F07": {
-      "status": "PLANNED"
-    },
-    "P3-F08": {
-      "status": "PLANNED"
-    },
-    "P4-F01": {
-      "status": "PLANNED"
-    },
-    "P4-F02": {
-      "status": "PLANNED"
-    },
-    "P4-F03": {
-      "status": "PLANNED"
-    },
-    "P4-F04": {
-      "status": "PLANNED"
-    },
-    "P4-F05": {
-      "status": "PLANNED"
-    },
-    "P4-F06": {
-      "status": "PLANNED"
-    },
-    "P5-F01": {
-      "status": "PLANNED"
-    },
-    "P5-F02": {
-      "status": "PLANNED"
-    },
-    "P5-F03": {
-      "status": "PLANNED"
-    },
-    "P5-F04": {
-      "status": "PLANNED"
-    },
-    "P5-F05": {
-      "status": "PLANNED"
-    },
-    "P5-F06": {
-      "status": "PLANNED"
-    },
-    "P5-F07": {
-      "status": "PLANNED"
-    },
-    "P6-F01": {
-      "status": "PLANNED"
-    },
-    "P6-F02": {
-      "status": "PLANNED"
-    },
-    "P6-F03": {
-      "status": "PLANNED"
-    },
-    "P6-F04": {
-      "status": "PLANNED"
-    },
-    "P6-F05": {
-      "status": "PLANNED"
-    },
-    "P6-F06": {
-      "status": "PLANNED"
-    },
-    "P7-F01": {
-      "status": "PLANNED"
-    },
-    "P7-F02": {
-      "status": "PLANNED"
-    },
-    "P7-F03": {
-      "status": "PLANNED"
-    },
-    "P7-F04": {
-      "status": "PLANNED"
-    },
-    "P7-F05": {
-      "status": "PLANNED"
-    },
-    "P7-F06": {
-      "status": "PLANNED"
-    }
+    "P0-F03": { "status": "PLANNED" },
+    "P0-F04": { "status": "PLANNED" },
+    "P0-F05": { "status": "PLANNED" },
+    "P0-F06": { "status": "PLANNED" },
+    "P1-F01": { "status": "PLANNED" },
+    "P1-F02": { "status": "PLANNED" },
+    "P1-F03": { "status": "PLANNED" },
+    "P1-F04": { "status": "PLANNED" },
+    "P1-F05": { "status": "PLANNED" },
+    "P2-F01": { "status": "PLANNED" },
+    "P2-F02": { "status": "PLANNED" },
+    "P2-F03": { "status": "PLANNED" },
+    "P2-F04": { "status": "PLANNED" },
+    "P2-F05": { "status": "PLANNED" },
+    "P2-F06": { "status": "PLANNED" },
+    "P2-F07": { "status": "PLANNED" },
+    "P2-F08": { "status": "PLANNED" },
+    "P2-F09": { "status": "PLANNED" },
+    "P2-F10": { "status": "PLANNED" },
+    "P2-F11": { "status": "PLANNED" },
+    "P3-F01": { "status": "PLANNED" },
+    "P3-F02": { "status": "PLANNED" },
+    "P3-F03": { "status": "PLANNED" },
+    "P3-F04": { "status": "PLANNED" },
+    "P3-F05": { "status": "PLANNED" },
+    "P3-F06": { "status": "PLANNED" },
+    "P3-F07": { "status": "PLANNED" },
+    "P3-F08": { "status": "PLANNED" },
+    "P4-F01": { "status": "PLANNED" },
+    "P4-F02": { "status": "PLANNED" },
+    "P4-F03": { "status": "PLANNED" },
+    "P4-F04": { "status": "PLANNED" },
+    "P4-F05": { "status": "PLANNED" },
+    "P4-F06": { "status": "PLANNED" },
+    "P5-F01": { "status": "PLANNED" },
+    "P5-F02": { "status": "PLANNED" },
+    "P5-F03": { "status": "PLANNED" },
+    "P5-F04": { "status": "PLANNED" },
+    "P5-F05": { "status": "PLANNED" },
+    "P5-F06": { "status": "PLANNED" },
+    "P5-F07": { "status": "PLANNED" },
+    "P6-F01": { "status": "PLANNED" },
+    "P6-F02": { "status": "PLANNED" },
+    "P6-F03": { "status": "PLANNED" },
+    "P6-F04": { "status": "PLANNED" },
+    "P6-F05": { "status": "PLANNED" },
+    "P6-F06": { "status": "PLANNED" },
+    "P7-F01": { "status": "PLANNED" },
+    "P7-F02": { "status": "PLANNED" },
+    "P7-F03": { "status": "PLANNED" },
+    "P7-F04": { "status": "PLANNED" },
+    "P7-F05": { "status": "PLANNED" },
+    "P7-F06": { "status": "PLANNED" }
   },
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Pro",
-    "reason": "Governance hardening candidate tested and reviewed; P0-F01 remains in REVIEW pending remote CI and owner closure signal."
+    "reason": "Final two-pass documentation review closed P0-F01 after successful remote CI and approved P0-F02 as READY for the clean Godot bootstrap. No gameplay code has started."
   }
 }

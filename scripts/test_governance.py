@@ -15,13 +15,21 @@ class CoreGovernanceTests(unittest.TestCase):
  def test_unknown_feature(self):
   s=copy.deepcopy(self.base); s['features']['P9-F99']={'status':'PLANNED'}; self.assertTrue(any('feature keys mismatch' in x for x in self.validate(s)))
  def test_dependency(self):
-  s=copy.deepcopy(self.base); s['features']['P0-F02']={'status':'READY','spec':'docs/features/P0-F02-clean-godot-bootstrap.md','gate_evidence':'docs/evidence/P0-F01/gate.json'}; s['active_feature']='P0-F02'; self.assertTrue(any('dependency P0-F01' in x for x in self.validate(s)))
+  s=copy.deepcopy(self.base)
+  s['features']['P0-F01']['status']='REVIEW'
+  s['features']['P0-F02']={'status':'READY','spec':'docs/features/P0-F02-clean-godot-bootstrap.md','gate_evidence':'docs/evidence/P0-F02/gate.json'}
+  s['active_feature']='P0-F02'
+  self.assertTrue(any('dependency P0-F01' in x for x in self.validate(s)))
  def test_ready_needs_gate(self):
   s=copy.deepcopy(self.base); del s['features']['P0-F01']['gate_evidence']; self.assertTrue(any('requires gate_evidence' in x for x in self.validate(s)))
  def test_phase_pass_requires_features(self):
   s=copy.deepcopy(self.base); s['phases']['P0']={'status':'PASS','gate_evidence':['docs/INDEX.md'],'verified_commit':'1234567'}; self.assertTrue(any('P0 PASS requires' in x for x in self.validate(s)))
  def test_one_active(self):
-  s=copy.deepcopy(self.base); s['features']['P0-F02']={'status':'IN_PROGRESS','spec':'docs/features/P0-F02-clean-godot-bootstrap.md','gate_evidence':'docs/evidence/P0-F01/gate.json'}; self.assertTrue(any('only one execution-active' in x for x in self.validate(s)))
+  s=copy.deepcopy(self.base)
+  s['features']['P0-F01']['status']='REVIEW'
+  s['features']['P0-F02']={'status':'IN_PROGRESS','spec':'docs/features/P0-F02-clean-godot-bootstrap.md','gate_evidence':'docs/evidence/P0-F02/gate.json'}
+  s['active_feature']='P0-F02'
+  self.assertTrue(any('only one execution-active' in x for x in self.validate(s)))
  def test_deferred_needs_accepted_adr(self):
   s=copy.deepcopy(self.base); s['features']['P0-F02']={'status':'DEFERRED','defer_adr':'docs/INDEX.md'}; self.assertTrue(any('not owner-accepted' in x for x in self.validate(s)))
  def test_required_file_deletion(self):

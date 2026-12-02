@@ -1,65 +1,96 @@
 # ASH REQUIEM
 
-A dark-fantasy 2.5D stylish action game built with Godot 4. The v1 milestone is a narrow Combat Lab combining:
+A dark-fantasy 2.5D stylish action game built with Godot 4.
 
-- Bastion-like battlefield readability;
-- Devil May Cry-like expressive ground/aerial offense;
-- Onimusha 3-like precision defense, Issen, and risky soul absorption.
+Its combat direction combines:
+
+- **Bastion:** readable spatial combat and restrained isometric presentation.
+- **Devil May Cry:** expressive offense, launchers, aerial routes, authored cancels, and style.
+- **Onimusha 3:** precision defense, True/Deflect/Chain Issen, and deliberate soul absorption.
 
 ## Current state
 
-The repository is still **documentation/governance only**. No Godot or gameplay implementation is authorized yet. Active work is `P0-F01 — Governance and goal lock`.
+- `P0-F01 — Governance and goal lock`: **PASS**
+- `P0-F02 — Clean Godot bootstrap`: **READY**
+- Active feature: `P0-F02`
+- Godot/gameplay implementation: **not started**
 
-## Goal lock
+The repository is ready for the first narrow implementation feature. The next legal work is only a clean Godot 4.7.2 bootstrap: project settings, one primitive diagnostic scene, startup smoke, and Windows development export proof. Player, input conventions, combat, camera systems, enemies, animation systems, UI, audio, style, and souls remain prohibited.
 
-Build a replayable 5–10 minute Windows Combat Lab with one character, one weapon, two normal enemy archetypes, one elite, and three waves. It must prove readable spatial combat, grounded/aerial expression, deliberate precision defense, manual soul risk/reward, style mastery, deterministic behavior, and stable Windows execution.
+## Immutable v1 goal
 
-Campaign, loot/progression, roguelite, multiplayer, ports, multiple characters, second production weapon, generic framework, and final-art production remain out of scope before P7 PASS.
+Build a replayable 5–10 minute Windows Combat Lab vertical slice where one character, one weapon, two normal enemy archetypes, and one elite demonstrate:
 
-## Start here
+1. readable 2.5D battlefield control;
+2. satisfying ground and aerial offense;
+3. distinct guard, Perfect Guard, True Issen, Deflect Issen, and Chain Issen decisions;
+4. manual soul absorption with combat risk;
+5. style mastery that rewards variety and precision;
+6. deterministic, debuggable combat behavior;
+7. stable Windows play at the accepted performance gate.
+
+The prototype is not an open world, campaign, loot ARPG, roguelite, multiplayer game, mobile/web project, multi-character roster, multi-weapon production, generic combat framework, or final-content production.
+
+## Required session read order
 
 1. `AGENTS.md` or `CLAUDE.md`
 2. `docs/INDEX.md`
-3. charter/gameplay contract/plan review/status
-4. `docs/FEATURE_WORKFLOW.md`
-5. `docs/GOVERNANCE_ENFORCEMENT.md`
-6. roadmap/catalog
-7. active feature spec, `gate.json`, ADRs, and evidence
+3. `docs/PROJECT_CHARTER.md`
+4. `docs/GAMEPLAY_CONTRACT.md`
+5. `docs/PLAN_REVIEW.md`
+6. `docs/PROJECT_STATUS.json`
+7. `docs/FEATURE_WORKFLOW.md`
+8. `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md`
+9. the active feature spec
+10. referenced accepted ADRs
+11. `docs/EXECUTION_PROTOCOL.md`
 
 ## Feature gates
 
-Every feature uses:
+Every feature has three contracts:
 
-- **Definition of Ready** before code;
-- **Scope Contract** during implementation;
-- **Definition of Done** before PASS;
-- machine-readable `docs/evidence/<feature-id>/gate.json` for identity and verdict checks;
-- mandatory clean-context semantic review for scope/evidence quality and player-facing judgment.
+- **Definition of Ready:** proves the feature is dependency-safe, testable, scoped, and reviewed before implementation.
+- **Scope Contract:** defines outcome, deliverables, allowed/conditional/forbidden paths, non-goals, architecture touch points, and change budget.
+- **Definition of Done:** defines all required behavior, tests, playtest, review, provenance, evidence, and CI before PASS.
 
 Canonical loop:
 
-> Read plan → verify readiness → lock scope → implement narrowly → freeze candidate → test → review → fix/retest → audit DoD → deliver once → verify CI → PASS.
+> Read plan → verify readiness → lock scope → implement narrowly → freeze candidate → test → review → fix → retest → rereview → audit DoD → deliver once → verify CI → PASS.
 
-Logical states do not require one commit each. Gate-backed batched delivery is supported.
+Logical workflow states are not reasons to push. Work locally and normally deliver one completed feature or approved documentation package in one batched push.
 
-## Protected changes
+## Repository policy
 
-After P0-F01 PASS, protected contracts can change only under an owner-accepted ADR already present in the push base. Same-push ADR approval cannot authorize protected changes. Accepted ADRs are immutable and are superseded by new ADRs.
+- This is a clean project, not a fork of the GDQuest demo.
+- GDQuest code may be consulted under MIT and selectively reimplemented or imported with attribution; GDQuest art is excluded.
+- Axis is black-box inspiration only. No code, scene, animation, asset, or unidentified data may be copied.
+- Unknown or ambiguous license means reject.
+- No third-party file enters without manifest, provenance, and license proof.
+- The repository currently grants no project-wide reuse license.
 
-## Third-party policy
+## Install versioned hooks
 
-This is not a GDQuest fork. GDQuest excluded art is prohibited. Axis is black-box inspiration only. Unknown/ambiguous license means reject. External files require manifest, provenance, and notices before entry.
-
-## Hooks
+Git Bash, Linux, or macOS:
 
 ```bash
 bash scripts/install-hooks.sh
 ```
 
-or PowerShell:
+PowerShell:
 
 ```powershell
 ./scripts/install-hooks.ps1
 ```
 
-Governance CI validates every commit in the pushed range, not only the final tree.
+## High-level roadmap
+
+- **P0:** governance, clean Godot bootstrap, conventions, test harness, provenance, CI/export smoke.
+- **P1:** disposable camera/targeting, one-hit/animation/motion, and Issen spikes.
+- **P2:** production combat core based on accepted spike decisions.
+- **P3:** ground combat.
+- **P4:** bounded aerial combat.
+- **P5:** Issen, posture, and souls.
+- **P6:** style, feedback, second enemy, and performance.
+- **P7:** complete Combat Lab vertical slice.
+
+See `docs/ROADMAP.md`, `docs/FEATURE_CATALOG.md`, `docs/FEATURE_WORKFLOW.md`, and `docs/features/P0-F02-clean-godot-bootstrap.md`.

@@ -1,80 +1,91 @@
 # P0-F02 — Clean Godot bootstrap
 
 - **Phase:** P0
-- **Status:** PLANNED
-- **Owner/builder:** unassigned
-- **Reviewer:** independent/clean-context reviewer
-- **Dependencies:** `P0-F01`
-- **Referenced ADRs:** `ADR-0001`, `ADR-0002`, `ADR-0003`
-- **Created:** 2026-12-02
+- **Status:** READY
+- **Owner/builder:** next authorized implementation agent
+- **Reviewer:** Advisor strict pass plus main adversarial pass
+- **Dependencies:** `P0-F01` — PASS
+- **Referenced ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0004
+- **Gate evidence:** `docs/evidence/P0-F02/gate.json`
+- **Readiness evidence:** `docs/evidence/P0-F02/readiness-review.md`
 - **Last updated:** 2026-12-02
 
-## 1. Outcome and purpose
+## 1. Outcome
 
-### Intended outcome
+A clean clone becomes a minimal original Godot project that:
 
-A clean clone opens in Godot 4.7.2 stable, imports without errors, launches a project-owned primitive diagnostic scene, runs headlessly, and produces a launchable Windows development export—without importing any demo project tree or beginning gameplay architecture.
+- opens with Godot 4.7.2 stable;
+- imports without actionable engine errors;
+- launches one project-owned primitive diagnostic scene;
+- runs through a bounded headless smoke;
+- builds and launches a Windows development export;
+- contains no copied demo tree and no gameplay architecture.
 
-### Why now
-
-This is the first legal implementation feature after governance. It proves the engine/toolchain/export foundation before input, tests, camera, or combat work begins.
-
-### Acceptance summary
-
-The repository becomes a minimal, original, legally clean Godot project with locked engine settings, one diagnostic scene, and verified startup/export behavior. No player or gameplay system exists.
+This feature proves only the engine/toolchain/export foundation.
 
 ## 2. Definition of Ready
 
-- [ ] `P0-F01` is PASS.
-- [ ] Godot 4.7.2 stable and matching export templates are available.
-- [ ] `GODOT_BIN` is documented/resolved on the builder machine.
-- [ ] Reference Windows test environment is available for export launch smoke.
-- [x] Catalog contract is reconciled below.
+- [x] P0-F01 is PASS.
+- [x] Godot 4.7.2 stable is an official available release.
+- [x] Matching standard export templates are officially available.
+- [x] The `GODOT_BIN` resolution and version-verification contract is documented below.
+- [x] Windows x86_64 is identified as the reference export/launch environment.
+- [x] Catalog contract is reconciled.
 - [x] Outcome, scope, paths, non-goals, architecture, tests, provenance, rollback, and DoD are defined.
-- [x] No external asset/plugin is required.
-- [ ] Clean-context readiness review has zero open BLOCKER/MAJOR.
-- [ ] Spec and `PROJECT_STATUS.json` both say READY.
+- [x] No external runtime asset or plugin is required.
+- [x] Clean-context readiness review has zero open BLOCKER or MAJOR findings.
+- [x] Spec and `PROJECT_STATUS.json` both say READY.
 
-### Readiness review
+**Readiness verdict:** READY
 
-- **Reviewer:** pending
-- **Review date:** pending
-- **Verdict:** BLOCKED by dependency (`P0-F01` not PASS)
-- **Open findings:** dependency only; no implementation authorized
-- **Evidence/report:** pending
+READY authorizes only this feature’s implementation. It does not authorize gameplay work. The owner must still issue the implementation signal.
 
-## 3. Catalog contract
+## 3. Toolchain contract
 
-- **Deliverables:** new Godot 4.7.2 project, Forward+ configuration, Jolt physics, 60 Hz baseline, primitive bootstrap scene, Windows development export preset, repository ignore/text settings, no copied demo tree.
-- **Mandatory proof:** editor import smoke, headless startup, clean-cache repeat, Windows development export launch, captured engine version, provenance scan.
-- **PASS when:** project opens without error, launches its primitive diagnostic scene, exports/launches on Windows, and contains no undeclared third-party content or gameplay implementation.
+Use the official standard GDScript release, not the .NET build.
+
+- Version: Godot `4.7.2-stable`
+- Expected identity: `4.7.2.stable.official.ed1daf0bf`
+- Windows editor artifact: `Godot_v4.7.2-stable_win64.exe.zip`
+- Export-template artifact: `Godot_v4.7.2-stable_export_templates.tpz`
+- Checksum source: official `SHA512-SUMS.txt`
+- Template directory: `%APPDATA%\Godot\export_templates\4.7.2.stable\`
+
+Before the first repository edit, the builder must:
+
+1. obtain the official files outside tracked repository content;
+2. verify them against the official checksum list;
+3. set `GODOT_BIN` to the absolute extracted editor path;
+4. run `"%GODOT_BIN%" --version` and confirm the expected identity;
+5. verify the matching template directory and `version.txt`;
+6. stop and mark the feature BLOCKED if any check fails.
+
+Engine binaries, template archives, installed templates, and `.godot/` cache must not be committed.
 
 ## 4. Scope Contract
 
-### 4.1 In-scope behavior
+### In-scope behavior
 
-- Godot recognizes the repository as an original 4.7.2 project.
-- Project launches one clearly visible diagnostic scene.
-- Debug startup logs engine version and one deterministic startup marker.
+- Godot recognizes the repository as a new 4.7.2 project.
+- The project launches one visibly diagnostic scene made from Godot-native/project-owned primitives.
+- Startup logs the exact engine version and `ASH_REQUIEM_BOOTSTRAP_READY`.
 - Headless import/startup exits successfully.
-- Removing generated `.godot/` cache and repeating import/startup succeeds.
-- Windows development export builds and launches outside the editor.
+- Deleting `.godot/` and repeating import/startup succeeds.
+- A Windows development export builds and launches outside the editor.
 - Project closes normally without startup/runtime errors.
 
-### 4.2 Concrete deliverables
+### Concrete deliverables
 
 - `project.godot` created from scratch.
-- `export_presets.cfg` with Windows development preset.
-- `.gitignore` and `.gitattributes` suitable for Godot text resources.
+- `export_presets.cfg` containing one Windows development preset.
+- `.gitignore` and `.gitattributes` suitable for Godot text resources and untracked local tooling/cache.
 - One main diagnostic scene under `bootstrap/`.
-- Minimal bootstrap script only when required for bounded startup marker/quit behavior.
+- Minimal bootstrap script only for startup marker and bounded smoke exit when necessary.
 - Godot-native primitive mesh/material/light/camera/environment resources.
-- Any persistent project-owned icon/asset registered in manifest.
-- P0-F02 test/review evidence and status updates.
+- Manifest/provenance rows for any persistent project-owned asset.
+- P0-F02 evidence and truthful status updates.
 
-### 4.3 Path contract
-
-#### Allowed paths
+### Allowed paths
 
 - `project.godot`
 - `export_presets.cfg`
@@ -89,76 +100,53 @@ The repository becomes a minimal, original, legally clean Godot project with loc
 - `docs/provenance.md`
 - `THIRD_PARTY_NOTICES.md`
 
-#### Conditional paths
+### Conditional paths
 
-| Path/glob | Allowed only when | Required evidence/approval |
+| Path/glob | Allowed only when | Required proof |
 |---|---|---|
-| `.github/workflows/**` | Minimal change is required to execute bootstrap smoke without implementing P0-F06 | Spec update, readiness acknowledgement, review explanation |
-| `scripts/run_checks.py` | Existing wrapper cannot invoke an already-defined bootstrap smoke | Spec update and regression proof; no test-framework implementation |
-| `README.md` | Only to document exact bootstrap/open/run command | Review confirms no scope expansion |
+| `.github/workflows/**` | a bounded bootstrap smoke cannot otherwise be recorded, without implementing P0-F06 | spec/work-log update and review justification |
+| `scripts/run_checks.py` | existing wrapper cannot invoke an already-defined bootstrap smoke | regression proof; no P0-F04 test framework |
+| `README.md` | exact open/run command must be documented | scope review confirms no expansion |
 
-#### Forbidden paths/subsystems
+### Forbidden paths and subsystems
 
 - `game/**`
 - `spikes/**`
 - `addons/**`
 - `third_party/**`
-- `tests/**` except existing governance tests; P0-F04 owns the Godot test harness
+- new `tests/**` harness work; P0-F04 owns it
 - player/controller/input/combat/camera-system/enemy/animation/UI/audio/style/soul code
 - copied GDQuest project/player/shared/enemy/level/model/texture/icon files
 - Axis material
-- external plugins and asset packs
+- external plugin or asset pack
 
-### 4.4 Explicit non-goals
+### Explicit non-goals
 
-- No player controller or playable character.
-- No input-map conventions beyond unavoidable engine defaults; P0-F03 owns input.
+- No playable character or player controller.
+- No stable input-map convention; P0-F03 owns it.
 - No combat camera or targeting.
-- No collision-layer convention beyond minimal diagnostic scene needs; P0-F03 owns conventions.
-- No test framework; P0-F04 owns it.
-- No production folder architecture.
-- No arena, enemy, animation, UI, audio, style, soul, or gameplay resource.
-- No optimization or final performance target.
-- No final art, branding package, or content.
+- No collision-layer convention beyond minimal diagnostic needs; P0-F03 owns it.
+- No reusable test framework; P0-F04 owns it.
+- No production folder architecture or service/autoload layer.
+- No arena, enemy, animation system, UI, audio, style, soul, final art, or optimization pass.
 
-### 4.5 Change budget
+### Change budget
 
-- One diagnostic scene.
-- Zero runtime autoloads unless a readiness-review-approved necessity is demonstrated.
-- Zero external runtime dependencies.
-- Zero generic systems/frameworks.
-- Zero gameplay actions.
-- Minimal scripts only for startup observability/bounded headless smoke.
+- one diagnostic scene;
+- zero external runtime dependencies;
+- zero generic systems/frameworks;
+- zero gameplay actions;
+- zero autoloads unless a reviewed, unavoidable bootstrap need is demonstrated;
+- minimal script surface for startup observability and bounded smoke behavior only.
 
-### 4.6 Architecture touch points
+## 5. Architecture and state ownership
 
-| Component/path | Responsibility changed | Why it belongs here | New dependency/interface |
-|---|---|---|---|
-| `project.godot` | Engine/project settings | Bootstrap source of truth | Godot 4.7.2 |
-| `bootstrap/**` | Diagnostic launch scene | Proves startup only | Godot-native nodes/resources |
-| `export_presets.cfg` | Windows development export | Required bootstrap proof | Matching export templates |
-| repository root text settings | Ignore/merge-friendly project files | Foundation hygiene | Git only |
+- `project.godot` owns locked engine/project settings.
+- `bootstrap/**` owns only diagnostic presentation and optional bounded smoke exit.
+- `export_presets.cfg` owns the Windows development export preset.
+- The bootstrap scene must not become the future player, arena, UI root, service root, or combat composition root.
 
-### 4.7 Scope-change rule
-
-- A wording/setting clarification inside this outcome may update the spec before implementation continues.
-- A new shared helper/path requires spec update and readiness acknowledgement.
-- Any player, input convention, test framework, production architecture, plugin, external asset, or gameplay behavior is material/out-of-scope and must not be added in P0-F02.
-
-## 5. Preconditions and environment
-
-- Dependency: P0-F01 PASS.
-- Godot: exactly 4.7.2 stable.
-- Export templates: matching 4.7.2 stable.
-- Renderer: Forward+.
-- Physics engine: Jolt.
-- Physics baseline: 60 Hz.
-- Development FPS cap: 60 unless a documented bootstrap diagnostic reason requires otherwise.
-- Windows environment capable of launching exported development build.
-
-## 6. Design and behavior contract
-
-Required configuration:
+Required settings:
 
 - project name `ASH REQUIEM`;
 - main scene under `bootstrap/`;
@@ -170,104 +158,65 @@ Required configuration:
 - no network/service dependency;
 - deterministic startup without editor-only state.
 
-The diagnostic scene must visibly prove successful rendering but must not resemble a gameplay arena. It should contain only simple project-owned/Godot-native primitives, light, camera, and environment.
+## 6. Data, provenance, and cleanup
 
-## 7. State ownership
+- Prefer text Godot resources where practical.
+- Ignore generated `.godot/` and local tool downloads.
+- Do not commit generated import cache.
+- Register every committed image/audio/model/font/icon before commit.
+- Use project-owned or Godot-native content only.
+- No GDQuest or Axis file may enter the tree.
 
-The bootstrap scene owns only diagnostic presentation and optional bounded smoke-exit behavior. It must not become the future player, arena, UI, service root, or combat composition root.
+Rollback removes bootstrap project/export/root text files and returns to the governance-only repository. Later features may depend on the locked engine/toolchain settings, not on diagnostic-scene implementation details.
 
-## 8. Data contract
+## 7. Implementation sequence
 
-- Prefer text-based Godot resources where practical.
-- Ignore generated `.godot/` cache.
-- Track source/import files required by the project; do not manually commit generated import cache.
-- Register every committed image/audio/model/font/icon in `asset_manifest.csv` before commit.
-- Use project-owned or Godot-native data only.
-
-## 9. Edge and failure cases
-
-- wrong Godot version;
-- missing export templates;
-- clean clone without `.godot` cache;
-- repository path containing spaces;
-- missing/corrupt main scene;
-- headless renderer startup;
-- export to directory outside repository;
-- launch exported build outside editor;
-- no editor metadata present;
-- undeclared asset accidentally added;
-- unexpected warnings/errors in startup logs.
-
-## 10. Debug and observability
-
-Debug startup records:
-
-- exact engine version;
-- one clear `ASH_REQUIEM_BOOTSTRAP_READY` marker;
-- actionable error when main scene/config is invalid.
-
-Do not add a persistent debug framework in this feature.
-
-## 11. Implementation plan
-
-1. Verify toolchain and templates.
-2. Create blank project from scratch.
-3. Apply engine/project settings.
+1. Run the fail-fast toolchain verification.
+2. Create a blank project from scratch.
+3. Apply the locked project settings.
 4. Create one primitive diagnostic scene.
-5. Add minimal startup marker/bounded smoke behavior only if needed.
-6. Add Windows development export preset.
-7. Add ignore/attribute files.
-8. Register persistent project-owned assets if any.
-9. Freeze candidate and audit full diff against path contract.
-10. Run static, headless, clean-cache, editor, export, and launch smoke.
-11. Review for copied/undeclared/gameplay material.
-12. Complete DoD/evidence before PASS.
+5. Add only the minimal startup marker/bounded smoke behavior needed.
+6. Add the Windows development export preset.
+7. Add Git ignore/attribute rules.
+8. Register any persistent project-owned assets.
+9. Freeze the candidate and audit the full diff.
+10. Run static, headless, clean-cache, editor, export-build, and export-launch smoke.
+11. Review for copied, undeclared, or gameplay material.
+12. Complete evidence and DoD before PASS.
 
-## 12. Candidate freeze and scope audit
+## 8. Candidate freeze and scope audit
 
 - [ ] Feature additions frozen.
 - [ ] Candidate identity recorded.
 - [ ] Complete changed-file list captured.
-- [ ] Every changed path allowed or conditionally justified.
-- [ ] Forbidden paths/subsystems untouched.
-- [ ] No player/input/test-framework/gameplay code exists.
-- [ ] No external/copy-derived material exists.
+- [ ] Every path is allowed or conditionally justified.
+- [ ] Forbidden paths/subsystems are untouched.
+- [ ] No player, input convention, test framework, or gameplay code exists.
+- [ ] No external or copy-derived material exists.
 
-## 13. Automated test matrix
+## 9. Test matrix
 
-| Case ID | Acceptance/DoD item | Layer | Setup/action | Expected result | Evidence |
-|---|---|---|---|---|---|
-| P0-F02-T01 | Locked project settings | static | inspect `project.godot` | version/renderer/physics/tick/cap/main-scene values match spec | test report |
-| P0-F02-T02 | Clean import | smoke | clean clone/cache, headless editor import/quit | exit 0; no engine error | log |
-| P0-F02-T03 | Main scene startup | smoke | run main scene headlessly with bounded exit | startup marker; exit 0 | log |
-| P0-F02-T04 | Windows export build | build | export development preset | artifact produced; no export error | build log/artifact |
-| P0-F02-T05 | Provenance/scope | governance | scan tracked files/manifest/full diff | no undeclared/prohibited material or forbidden path | report |
-| P0-F02-T06 | Cache independence | smoke | remove `.godot/`, repeat import/startup | exit 0; same startup marker | log |
-| P0-F02-T07 | Export launch | operational | launch exported build outside editor | scene renders, marker/log valid, normal close | smoke report |
-| P0-F02-T08 | Path with spaces | smoke | run/import from path containing spaces where environment permits | no path-dependent failure | log or justified N/A |
+| Case ID | Requirement | Setup/action | Expected result |
+|---|---|---|---|
+| P0-F02-T01 | Locked settings | inspect `project.godot` | version/renderer/physics/tick/cap/main scene match spec |
+| P0-F02-T02 | Clean import | clean clone/cache; headless editor import/quit | exit 0; no engine error |
+| P0-F02-T03 | Main scene startup | run main scene headlessly with bounded exit | marker present; exit 0 |
+| P0-F02-T04 | Windows export build | export development preset | artifact produced; no export error |
+| P0-F02-T05 | Provenance and scope | scan tracked files, manifest, and full diff | no undeclared/prohibited material or forbidden path |
+| P0-F02-T06 | Cache independence | remove `.godot/`; repeat import/startup | exit 0; same marker |
+| P0-F02-T07 | Export launch | launch exported build outside editor | scene starts, marker/log valid, normal close |
+| P0-F02-T08 | Path with spaces | import/run from a path containing spaces where environment permits | no path-dependent failure, or justified N/A |
 
-## 14. Manual operational smoke
+## 10. Manual operational smoke
 
-- Open in Godot 4.7.2 stable.
-- Confirm no import errors/warnings requiring action.
+- Open with Godot 4.7.2 stable.
+- Confirm no actionable import errors or warnings.
 - Run the diagnostic scene and verify primitive rendering.
-- Launch exported Windows build outside editor.
-- Verify startup marker/log and normal close.
+- Launch the exported Windows build outside the editor.
+- Verify startup marker and normal close.
 - Confirm no player movement, input, combat, arena, or future-phase system exists.
 
-## 15. Performance/resource budget
-
-The diagnostic scene should have negligible cost. Capture obvious startup/frame/log anomalies only. Do not set or optimize final combat thresholds.
-
-## 16. Provenance
-
-All persistent files must be project-owned or Godot-native. No GDQuest or Axis file. No external plugin/asset pack.
-
-## 17. Rollback
-
-Remove bootstrap project/export/root text files and return to the governance-only repository. No later feature may depend on bootstrap diagnostic implementation details beyond locked engine/toolchain settings.
-
-## 18. Definition of Done
+## 11. Definition of Done
 
 ### Universal
 
@@ -275,47 +224,36 @@ Remove bootstrap project/export/root text files and return to the governance-onl
 - [ ] Intended outcome demonstrated.
 - [ ] Every deliverable complete.
 - [ ] Full diff passes path/scope audit.
-- [ ] Non-goals/forbidden scope absent.
-- [ ] All P0-F02 mandatory tests pass.
+- [ ] Non-goals and forbidden scope remain absent.
+- [ ] All P0-F02 tests pass.
 - [ ] Manual editor/export operational smoke passes.
 - [ ] Architecture remains diagnostic-only.
 - [ ] Startup observability exists.
-- [ ] Provenance/manifest/notices pass.
-- [ ] Test/review evidence identifies reviewed candidate.
-- [ ] Zero open BLOCKER/MAJOR.
-- [ ] Fixes, if any, retested and verified.
-- [ ] Status/docs/handoff synchronized.
-- [ ] Governance and required remote CI pass.
+- [ ] Provenance, manifest, and notices pass.
+- [ ] Test/review evidence identifies the reviewed candidate.
+- [ ] Zero open BLOCKER or MAJOR findings.
+- [ ] Fixes, if any, are retested and verified.
+- [ ] Status, docs, evidence, and handoff are synchronized.
+- [ ] Required governance and remote CI pass.
 
 ### Feature-specific
 
 - [ ] Project was created from scratch.
-- [ ] Exact Godot 4.7.2 stable captured.
-- [ ] Forward+ and Jolt configured.
-- [ ] 60 Hz baseline and development cap configured.
+- [ ] Exact Godot 4.7.2 identity was captured.
+- [ ] Forward+ and Jolt are configured.
+- [ ] 60 Hz baseline and development cap are configured.
 - [ ] Primitive main scene launches.
 - [ ] Headless clean-cache smoke passes.
 - [ ] Windows development export builds and launches.
-- [ ] No gameplay system, test framework, plugin, or external asset introduced.
+- [ ] No gameplay system, test framework, plugin, or external asset was introduced.
 
-## 19. Evidence
+## 12. Evidence and handoff
 
+- Readiness review: `docs/evidence/P0-F02/readiness-review.md`
+- Machine gate: `docs/evidence/P0-F02/gate.json`
 - Test report: pending
 - Operational smoke report: pending
-- Review report: pending
-- Scope-audit evidence: pending
-- Candidate/tested commit: pending
-- Remote CI: pending
+- Implementation review: pending
+- Candidate: pending
 
-## 20. Review sign-off
-
-Pending readiness review after P0-F01 PASS. Implementation is currently prohibited.
-
-## 21. Work log
-
-### 2026-12-02 — Documentation preparation
-
-- **Task mode/state:** planning; PLANNED
-- **Changes:** expanded P0-F02 into a complete readiness/scope/DoD contract.
-- **Risk/blocker:** P0-F01 is not PASS.
-- **Exact next action:** close P0-F01 honestly, then perform P0-F02 readiness review; do not code before READY.
+P0-F02 is READY but not started. The exact next action is the fail-fast toolchain check after the owner instructs the agent to begin implementation.

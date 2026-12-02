@@ -36,7 +36,7 @@
   "manual_validation": {
     "verdict": "NOT_REQUIRED",
     "report": null,
-    "reason": "P0-F01 is governance-only; two cold-read contract reviews replace gameplay playtesting."
+    "reason": "P0-F01 is governance-only; two contract-first whole-repository reviews replace gameplay playtesting."
   },
   "scope_audit": {
     "verdict": "PASS",
@@ -55,7 +55,10 @@
     "report": "docs/evidence/P0-F01/review-report.md"
   },
   "remote_ci": {
-    "verdict": "PENDING_AT_PUSH",
-    "run_url": null
+    "verdict": "PASS",
+    "run_url": "https://github.com/rua-den/ash-requiem/actions/runs/46815529996",
+    "validated_head": "567f1dc54cd7f1c5ec374005fb1d9b65dc72bfe4",
+    "validated_base": "8293fd2ec3b8d001fea451ad9eb7fd59f974478e",
+    "regression_tests": 25
   }
 }
