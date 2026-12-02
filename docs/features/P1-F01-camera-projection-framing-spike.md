@@ -1,11 +1,11 @@
 # P1-F01 — Camera projection and framing spike
 
 - **Phase:** P1
-- **Status:** IN_PROGRESS
+- **Status:** TESTING
 - **Owner/builder:** OpenAI GPT-5.6 Sol
 - **Reviewer:** SELF-REVIEW / Advisor cold readiness review
 - **Dependencies:** P0-F06 PASS; P0 phase PASS
-- **Referenced ADRs:** none required to start the disposable spike; the evidence feeds the later P1 binding ADR set
+- **Referenced ADRs:** ADR-0011 (superseded for final evidence execution) and ADR-0012 (final isolated QA authorization); the evidence feeds the later P1 binding ADR set
 - **Gate evidence:** `docs/evidence/P1-F01/gate.json`
 - **Created:** 2026-12-02 ICT
 - **Last updated:** 2026-12-02 ICT
@@ -109,7 +109,7 @@ Provenance:
 
 ### Conditional paths
 
-None planned.
+- `.github/workflows/p1-f01-camera-qa.yml` only on the ADR-0012-authorized `qa/p1-f01-camera-final` ref. It is evidence transport, never product history.
 
 A protected or canonical path outside the list requires stopping for a new readiness decision and, where applicable, a prior owner-accepted ADR.
 
@@ -117,7 +117,7 @@ A protected or canonical path outside the list requires stopping for a new readi
 
 - `game/**`;
 - `project.godot`, `export_presets.cfg`;
-- `.github/workflows/**`;
+- `.github/workflows/**` except the single branch-only ADR-0012 QA path above;
 - governance scripts/tests/hooks;
 - P0/P2+ production test harness changes;
 - targeting/soft-lock/hard-lock implementation;
@@ -355,7 +355,7 @@ Before TESTING:
 | P1-F01-T06 | launcher-height readability data | headless + capture | S04 across both projections | valid player/airborne screen metrics + matched captures |
 | P1-F01-T07 | occlusion/collision direction | headless + capture | S05 OFF vs BOOM_SHORTEN | valid hit/distance metrics, no penetration, matched captures |
 | P1-F01-T08 | jitter/determinism | headless | settle + 120 rest frames; repeat run | rest jitter thresholds + identical metric hashes PASS |
-| P1-F01-T09 | manual readability/comfort | manual A/B | rubric below, AB then BA order | complete rubric, no stop-condition violation, decision evidence |
+| P1-F01-T09 | manual readability/comfort | manual A/B | rubric below, AB then BA order | complete rubric; variant-level stop failures recorded as rejection evidence; selected direction has no stop-condition failure; decision evidence |
 | P1-F01-T10 | P0 regression/handoff | regression/review | canonical checks + bootstrap/conventions + full diff | P0 remains PASS; no production/spike dependency |
 
 ## 11. Manual validation
@@ -446,7 +446,7 @@ P1-F01 PASS requires:
 - Manual validation: `docs/evidence/P1-F01/playtest-report.md`
 - Review/scope/DoD: `docs/evidence/P1-F01/review-report.md`
 - Decision brief: `docs/evidence/P1-F01/camera-decision-brief.md`
-- Candidate commit: pending implementation
+- Candidate commit: `896079c5469d38f2c6a54fb0c984a401324de1ab`
 - Remote CI: pending candidate
 
 ## 16. Work log and handoff
@@ -463,3 +463,10 @@ Implementation starts from accepted READY base `68f5cc082e180a8c1c6f2c5fe3b9cb57
 The implementation is confined to `spikes/camera/**` plus the three reserved PROJECT_OWNED manifest rows and feature status/work-log metadata. It creates no production camera, targeting, motor, combat, InputMap, project setting, workflow, plugin, external asset, or dependency from production code to the spike.
 
 The automated probe covers the six locked scenarios, eight base camera variants, S05 boom-shortening variants, deterministic repeated metrics, finite-value checks, screen/frame-bound data, rest jitter, limited-yaw clamp/rate, camera-step guardrail and occlusion margin. Manual A/B evidence remains mandatory before PASS.
+
+
+## 18. Fix/retest and final evidence authorization — 2026-12-02
+
+Initial isolated QA found a warning-as-error parse defect in the probe. The typed repair then exposed an impossible occlusion fixture: the original large blocker intersected the camera ray inside the locked 5 m minimum boom, so the camera could not also remain 0.35 m in front of the hit plane. The final candidate `896079c5469d38f2c6a54fb0c984a401324de1ab` types yaw deltas explicitly and uses a smaller blocker farther along the same fixed baseline ray; it does not weaken the boom minimum or buffer.
+
+ADR-0012 supersedes the old candidate pin for final acceptance evidence. P1-F01 is TESTING until the fresh authorized QA ref proves the exact repaired candidate.

@@ -159,11 +159,11 @@
       "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
     },
     "P1-F01": {
-      "status": "IN_PROGRESS",
+      "status": "TESTING",
       "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
       "gate_evidence": "docs/evidence/P1-F01/gate.json",
       "blockers": [],
-      "notes": "Disposable camera comparison scene/controller/probe and project-owned provenance rows are being implemented under spikes/camera only. Manual A/B evidence and candidate review remain pending."
+      "notes": "Repaired candidate 896079c5469d38f2c6a54fb0c984a401324de1ab frozen after probe typing and occlusion-fixture fixes. ADR-0012 authorizes one fresh final QA ref pinned to this exact SHA. Feature remains TESTING until final probe/capture review closes T02-T09."
     },
     "P1-F02": {
       "status": "PLANNED"
@@ -313,6 +313,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Started P1-F01 disposable camera spike implementation from the accepted READY base."
+    "reason": "Reauthorized final P1-F01 isolated QA on exact repaired candidate via ADR-0012; feature remains TESTING."
   }
 }
