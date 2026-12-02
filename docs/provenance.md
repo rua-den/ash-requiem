@@ -52,3 +52,38 @@ Status:
 ## Future records
 
 Add one record before or in the same commit as any direct third-party code or nontrivial external asset. Reference its stable manifest ID and exact local paths. Never replace this ledger with a chat statement.
+
+
+## PROV-0003 — Project-owned bootstrap primitive
+
+- **Manifest ID:** `AR-PO-0001`, `AR-PO-0002`
+- **Feature:** `P0-F02`
+- **Kind:** project-owned Godot bootstrap script and primitive scene
+- **Local paths:** `bootstrap/bootstrap.gd`; `bootstrap/main.tscn`
+- **Original author:** ASH REQUIEM project
+- **Authoritative source:** this repository
+- **Source version/commit:** first-party repository history
+- **License and proof:** `PROJECT_OWNED`; repository owner declaration and project history
+- **What was used:** original bootstrap script and a built-in Godot primitive scene created for ASH REQUIEM.
+- **What was deliberately excluded:** external art, third-party source, imported models/textures/audio, and any GDQuest/Axis material.
+- **Modifications:** maintained only by project feature work.
+- **Required notices:** none.
+- **Reviewer and date:** P0-F05 provenance baseline review, 2026-12-02.
+- **Status:** `PROJECT_OWNED`
+
+## PROV-0004 — P0-F05 provenance enforcement source
+
+- **Manifest ID:** `AR-PO-0022`, `AR-PO-0023`
+- **Feature:** `P0-F05`
+- **Kind:** project-owned Python governance source and regression/QA driver
+- **Local paths:** `scripts/governance_provenance.py`; `scripts/test_governance_provenance.py`
+- **Original author:** ASH REQUIEM project
+- **Authoritative source:** this repository
+- **Source version/commit:** P0-F05 implementation history
+- **License and proof:** `PROJECT_OWNED`; repository owner declaration and project history
+- **What was used:** original standard-library-only provenance snapshot validation and synthetic QA controls.
+- **What was deliberately excluded:** external scanner libraries, license databases, copied third-party code, and network-based legal classification.
+- **Modifications:** feature-scoped project maintenance only.
+- **Required notices:** none.
+- **Reviewer and date:** P0-F05 implementation review, 2026-12-02.
+- **Status:** `PROJECT_OWNED`

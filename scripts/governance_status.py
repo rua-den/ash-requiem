@@ -1,5 +1,5 @@
 from __future__ import annotations
-import csv,re
+import re
 from pathlib import Path
 from typing import Any
 from governance_config import *
@@ -110,37 +110,6 @@ def validate_status(status:dict[str,Any],errors:list[str],warnings:list[str],rea
         ae=features.get(af); ast=ae.get('status') if isinstance(ae,dict) else None
         if ast not in {'READY','IN_PROGRESS','TESTING','REVIEW','FIXING','BLOCKED'}: errors.append(f"active_feature {af} has non-active status {ast!r}")
         if active and af not in active: errors.append(f"execution-active feature {active[0]} is not active_feature {af}")
-def validate_asset_manifest(errors:list[str])->None:
-    path=ROOT/'docs/asset_manifest.csv'
-    if not path.is_file(): errors.append('missing docs/asset_manifest.csv'); return
-    required={"id","local_path","kind","title","author","source_url","source_version","license","license_proof","commercial_use","modification_allowed","attribution_required","share_alike_or_copyleft","imported_or_created_date","feature_id","status","notes"}
-    with path.open('r',encoding='utf-8',newline='') as h: reader=csv.DictReader(h); fields=set(reader.fieldnames or []); rows=list(reader)
-    if fields!=required: errors.append(f"asset_manifest.csv columns mismatch: missing={sorted(required-fields)}, extra={sorted(fields-required)}"); return
-    ids=set(); paths=set()
-    for n,row in enumerate(rows,2):
-        iid=row.get('id','').strip(); local=row.get('local_path','').strip().replace('\\','/'); st=row.get('status','').strip()
-        if not iid: errors.append(f"asset_manifest.csv:{n} missing id")
-        elif iid in ids: errors.append(f"asset_manifest.csv:{n} duplicate id {iid}")
-        ids.add(iid)
-        if local in paths and local: errors.append(f"asset_manifest.csv:{n} duplicate local_path {local}")
-        if local: paths.add(local)
-        if st not in {'APPROVED','PROJECT_OWNED','REJECTED','REMOVED'}: errors.append(f"asset_manifest.csv:{n} invalid status {st!r}"); continue
-        exists=bool(local) and (ROOT/local).is_file()
-        if st in {'APPROVED','PROJECT_OWNED'}:
-            if not exists: errors.append(f"asset_manifest.csv:{n} active item path does not exist: {local!r}")
-            for field in ('title','author','license','imported_or_created_date','feature_id'):
-                if not row.get(field,'').strip(): errors.append(f"asset_manifest.csv:{n} active item missing {field}")
-            if st=='APPROVED':
-                for field in ('source_url','license_proof','commercial_use','modification_allowed'):
-                    if not row.get(field,'').strip(): errors.append(f"asset_manifest.csv:{n} approved item missing {field}")
-                if row.get('commercial_use','').strip().upper() not in {'YES','TRUE'}: errors.append(f"asset_manifest.csv:{n} approved item is not confirmed for commercial use")
-        elif exists: errors.append(f"asset_manifest.csv:{n} {st} item still exists: {local}")
-    excluded={'.git','.godot','docs','.github'}
-    for p in ROOT.rglob('*'):
-        if not p.is_file() or p.suffix.lower() not in ASSET_EXTENSIONS: continue
-        rel=p.relative_to(ROOT).as_posix()
-        if p.relative_to(ROOT).parts[0] in excluded or rel.endswith('.import'): continue
-        if rel not in paths: errors.append(f"asset-like file is missing from asset_manifest.csv: {rel}")
 def validate_spike_isolation(errors:list[str])->None:
     for base_name in ('game','addons'):
         base=ROOT/base_name

@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 import validate_project as v
 import governance_status as status_module
+import governance_provenance as provenance_module
 import validate_commit_message as cm
 class CoreGovernanceTests(unittest.TestCase):
  @classmethod
@@ -38,14 +39,16 @@ class CoreGovernanceTests(unittest.TestCase):
    with patch.object(status_module,'ROOT',Path(tmp)),patch.object(status_module,'REQUIRED_FILES',{'critical.txt'}): status_module.validate_required_files(e)
    self.assertEqual(e,['missing required file: critical.txt'])
  def test_asset_rejection(self):
-  headers=['id','local_path','kind','title','author','source_url','source_version','license','license_proof','commercial_use','modification_allowed','attribution_required','share_alike_or_copyleft','imported_or_created_date','feature_id','status','notes']
+  headers=provenance_module.MANIFEST_FIELDS
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp); (root/'docs').mkdir(); (root/'external').mkdir(); (root/'external/x.png').write_bytes(b'x')
-   with (root/'docs/asset_manifest.csv').open('w',newline='') as h:
-    w=csv.DictWriter(h,fieldnames=headers); w.writeheader(); w.writerow({'id':'x','local_path':'external/x.png','kind':'texture','title':'x','author':'u','source_url':'x','source_version':'1','license':'Unknown','license_proof':'','commercial_use':'NO','modification_allowed':'','attribution_required':'','share_alike_or_copyleft':'','imported_or_created_date':'2026-12-02','feature_id':'P0-F01','status':'APPROVED','notes':''})
+   (root/'docs/provenance.md').write_text('# test ledger\n',encoding='utf-8')
+   (root/'THIRD_PARTY_NOTICES.md').write_text('# notices\n',encoding='utf-8')
+   with (root/'docs/asset_manifest.csv').open('w',newline='',encoding='utf-8') as h:
+    w=csv.DictWriter(h,fieldnames=headers); w.writeheader(); w.writerow({'id':'x','local_path':'external/x.png','kind':'texture','title':'x','author':'u','source_url':'https://example.invalid/x','source_version':'1','license':'Unknown','license_proof':'','commercial_use':'NO','modification_allowed':'NO','attribution_required':'NO','share_alike_or_copyleft':'','imported_or_created_date':'2026-12-02','feature_id':'P0-F05','status':'APPROVED','notes':''})
    e=[]
-   with patch.object(status_module,'ROOT',root): status_module.validate_asset_manifest(e)
-   self.assertTrue(any('missing license_proof' in x for x in e)); self.assertTrue(any('not confirmed' in x for x in e))
+   with patch.object(provenance_module,'ROOT',root): provenance_module.validate_provenance_worktree(e)
+   self.assertTrue(any('PROV_LICENSE_UNKNOWN' in x for x in e)); self.assertTrue(any('PROV_PROOF_MISSING' in x for x in e)); self.assertTrue(any('PROV_LICENSE_RESTRICTED' in x for x in e))
  def test_spike_isolation(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp); (root/'game').mkdir(); (root/'game/bad.gd').write_text('preload("res://spikes/x.gd")')

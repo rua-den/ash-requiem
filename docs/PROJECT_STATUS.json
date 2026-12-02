@@ -120,10 +120,10 @@
       ]
     },
     "P0-F05": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [],
-      "notes": "ADR-0008 accepted after Advisor review; rua-den designated QA workflow publisher. Readiness has zero open BLOCKER/MAJOR. No protected implementation has started.",
+      "notes": "Protected provenance implementation started from accepted ADR-0008 base. Snapshot-aware all/index/range scanner, project-owned baseline registration and regression/QA driver are being implemented; no completion PASS claimed.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
         "docs/evidence/P0-F05/readiness-review.md"
@@ -283,6 +283,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Owner authorized Advisor to decide ADR-0008; Advisor approved the bounded protected-path/QA design, designated rua-den publisher, and synchronized P0-F05 to READY."
+    "reason": "Started P0-F05 protected implementation from the prior accepted ADR-0008 READY base."
   }
 }
