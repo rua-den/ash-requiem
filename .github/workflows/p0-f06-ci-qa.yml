@@ -10,6 +10,7 @@ permissions:
 
 env:
   READY_BASE: 44bf0d14678c8857488f66b1c0357464e06816f1
+  PRODUCT_BASE: ab38fdbe0025f66576f93d18ece04297c973710d
   PRODUCT_SHA: 5cc20b6cc123f629f057e67965776f7cd284fecc
   GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
   GODOT_EXPECTED_VERSION: 4.7.2.stable.official.ed1daf0bf
@@ -79,7 +80,7 @@ jobs:
         run: |
           set +e
           mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
-          python scripts/run_checks.py --all --require-godot --base-ref "$READY_BASE" 2>&1 | tee p0-f06-negative.log
+          python scripts/run_checks.py --all --require-godot --base-ref "$PRODUCT_BASE" 2>&1 | tee p0-f06-negative.log
           rc=${PIPESTATUS[0]}
           set -e
           test "$rc" -eq 1 || exit 2
