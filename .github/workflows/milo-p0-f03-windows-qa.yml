@@ -135,6 +135,33 @@ jobs:
             }
             Write-Host "ASH_QA_DISABLED_PROBE $mode exit=$rc"
           }
+          # Each child deliberately exited 2; do not propagate the expected code.
+          exit 0
+
+      - name: Repeat clean-cache smoke and a clean checkout at a path with spaces
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $project = (Get-Location).Path
+          $spaceDir = Join-Path $env:RUNNER_TEMP "Ash QA Spaces"
+          $archive = Join-Path $env:RUNNER_TEMP "ash-qa-checkout.zip"
+          git archive --format=zip -o $archive HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git archive failed" }
+          Expand-Archive -Path $archive -DestinationPath $spaceDir -Force
+          Remove-Item (Join-Path $project ".godot") -Recurse -Force
+          foreach ($entry in @(@{ path=$project; id="clean-cache" }, @{ path=$spaceDir; id="path-with-spaces" })) {
+            $p = $entry.path
+            $id = $entry.id
+            & $env:GODOT_BIN --headless --path $p --editor --quit 2>&1 | Tee-Object "windows-$id-import.log"
+            if ($LASTEXITCODE -ne 0) { throw "$id import failed" }
+            & $env:GODOT_BIN --headless --path $p -- --smoke-test 2>&1 | Tee-Object "windows-$id-bootstrap.log"
+            if ($LASTEXITCODE -ne 0) { throw "$id bootstrap failed" }
+            $joined = (Get-Content "windows-$id-import.log", "windows-$id-bootstrap.log" -Raw) -join [Environment]::NewLine
+            if ($joined -match "ERROR:|WARNING:" -or $joined -notmatch "ASH_REQUIEM_BOOTSTRAP_READY" -or $joined -notmatch "ASH_REQUIEM_BOOTSTRAP_FRAME_READY") {
+              throw "$id logs missing required markers or contain errors"
+            }
+            Write-Host "ASH_QA_BOOTSTRAP $id PASS"
+          }
 
       - name: Upload Windows build and logs
         if: always()
