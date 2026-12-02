@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  PRODUCT_SHA: e84dcc1de834b17b6baa2ceee778bb53e58f764b
+  PRODUCT_SHA: 896079c5469d38f2c6a54fb0c984a401324de1ab
   QA_BASE_SHA: ba3fd035bb08e57d87df8a4cc7204484f7b7efe5
   GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
   GODOT_EXPECTED_VERSION: 4.7.2.stable.official.ed1daf0bf
@@ -162,7 +162,7 @@ jobs:
                   item[field] = round(item[field] / n, 6)
 
           aggregate = {
-              "candidate": "e84dcc1de834b17b6baa2ceee778bb53e58f764b",
+              "candidate": "896079c5469d38f2c6a54fb0c984a401324de1ab",
               "godot": "4.7.2.stable.official.ed1daf0bf",
               "records": 56,
               "cross_process_equal": True,
