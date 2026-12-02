@@ -342,7 +342,6 @@ A feature-local orthographic debug camera may use the P1-F01 evidence direction 
 - `P`: toggle presentation ON/OFF;
 - `R`: reset current scenario/counters;
 - `[` / `]`: change manual scenario;
-- `Space`: pause scripted receiver motion where applicable;
 - `F1`: toggle debug HUD/query visualization.
 
 No InputMap changes.
@@ -576,3 +575,8 @@ Implementation starts from accepted READY main `2076668d9b63086c3ce3bc708f7f8c95
 The product change is confined to `spikes/hitfeel/**`, AR-PO-0027..0029, and feature-local status/work-log metadata. It adds no production action runner, input buffer, motor, target selector, production camera, project setting, permanent workflow, plugin, external asset or P1-F02/P1-F04/P2 behavior.
 
 The first implementation exposes the locked 0.10/0.10/0.20 simulation-time phase model, 0.90 m displacement, bounded sampled swept sphere, receiver-level hit registry, target reaction, local 50 ms hitstop, deterministic camera impulse and presentation ON/OFF. The feature probe implements T01–T08 only; T09–T11 remain external/manual/regression gates as specified.
+
+
+### Manual-control clarification
+
+The final spike has no continuously scripted manual receiver-motion scenario, so no `Space` pause toggle is present. HIT-S03 is an automated high-speed query fixture rather than a visual motion loop. This removes a no-op control without changing the catalog outcome, mandatory proof, scenario set, or implementation boundary.
