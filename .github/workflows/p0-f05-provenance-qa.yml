@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  PRODUCT_SHA: a455e596fda15ede84e1a7a87fe9df8ebb3466a1
+  PRODUCT_SHA: 92de0a7ee3817d9799541863cb0566e9226ab30e
   READY_BASE: 27d972ab7cc85d6e0035c39e9db77bd5dd1557f9
 
 jobs:
