@@ -16,7 +16,7 @@ static func debug_flags_enabled(user_args: PackedStringArray, debug_build: bool)
 
 
 static func process_key_event(event: InputEventKey, observed_down: Dictionary) -> String:
-	if event.echo or _has_unbound_modifier(event):
+	if event.echo or (event.pressed and _has_unbound_modifier(event)):
 		return ""
 	var action_name := _action_for_event(event)
 	if action_name == &"":
@@ -34,7 +34,7 @@ static func process_key_event(event: InputEventKey, observed_down: Dictionary) -
 
 static func _action_for_event(event: InputEventKey) -> StringName:
 	for action_name in ACTION_NAMES:
-		if InputMap.event_is_action(event, action_name, true):
+		if InputMap.event_is_action(event, action_name, event.pressed):
 			return action_name
 	return &""
 

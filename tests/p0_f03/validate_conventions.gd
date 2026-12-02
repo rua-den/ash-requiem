@@ -133,6 +133,22 @@ func _test_binding_behavior() -> Array:
 	observed_down.clear()
 	if not KeyboardProbe.process_key_event(_make_key_event(KEY_W, false), observed_down).is_empty():
 		issues.append("probe emitted unmatched release after focus-epoch reset")
+	var post_reset_marker := KeyboardProbe.process_key_event(_make_key_event(KEY_W, true), observed_down)
+	if post_reset_marker != "move_up DOWN":
+		issues.append("probe press marker after focus reset expected=move_up DOWN actual=%s" % post_reset_marker)
+	var shifted_release := _make_key_event(KEY_W, false)
+	shifted_release.shift_pressed = true
+	var release_marker := KeyboardProbe.process_key_event(shifted_release, observed_down)
+	if release_marker != "move_up UP":
+		issues.append("probe release marker expected=move_up UP actual=%s" % release_marker)
+	if not KeyboardProbe.process_key_event(shifted_release, observed_down).is_empty():
+		issues.append("probe emitted unmatched modified release")
+	var next_press_marker := KeyboardProbe.process_key_event(_make_key_event(KEY_W, true), observed_down)
+	if next_press_marker != "move_up DOWN":
+		issues.append("probe did not accept clean press after modified release: %s" % next_press_marker)
+	var next_release_marker := KeyboardProbe.process_key_event(_make_key_event(KEY_W, false), observed_down)
+	if next_release_marker != "move_up UP":
+		issues.append("probe did not release next clean press: %s" % next_release_marker)
 	return issues
 
 
