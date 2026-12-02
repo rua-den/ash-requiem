@@ -2,9 +2,48 @@
 
 **Status:** protected
 
-Review is a product and correctness gate, not a style ritual. A reviewer must determine whether the feature proves its acceptance contract without introducing drift, hidden debt, legal risk, or regressions.
+Review is a product, scope, and correctness gate—not a style ritual. A reviewer determines whether a feature was ready to start, stayed inside its Scope Contract, proves its acceptance contract, satisfies Definition of Done, and introduces no hidden drift, debt, legal risk, or regression.
 
-## 1. Reviewer independence
+## 1. Review stages
+
+Every feature has two distinct review stages.
+
+### Stage A — Readiness review
+
+Occurs before implementation.
+
+Purpose:
+
+- validate Definition of Ready;
+- remove ambiguity before code;
+- approve outcome, scope, paths, non-goals, architecture touch points, test plan, playtest, provenance, rollback, and DoD.
+
+Verdicts:
+
+- `READY`: zero open BLOCKER/MAJOR; implementation may start.
+- `CHANGES_REQUIRED`: feature remains PLANNED.
+- `BLOCKED`: missing dependency, decision, legal proof, tool, or testability.
+
+### Stage B — Implementation/DoD review
+
+Occurs after the candidate is frozen and mandatory tests pass.
+
+Purpose:
+
+- reproduce acceptance;
+- audit full diff against scope;
+- inspect correctness, architecture, tests, evidence, performance, provenance, and handoff;
+- verify every universal and feature-specific DoD item.
+
+Verdicts:
+
+- `PASS`
+- `CHANGES_REQUIRED`
+- `BLOCKED`
+
+A conditional PASS is forbidden.
+
+## 2. Reviewer independence
 
 Preferred order:
 
@@ -14,145 +53,221 @@ Preferred order:
 
 The builder may explain decisions but may not suppress or close findings without evidence.
 
-## 2. Required review inputs
+## 3. Required review inputs
 
 The reviewer reads:
 
 - `PROJECT_CHARTER.md`;
 - `GAMEPLAY_CONTRACT.md`;
+- `PLAN_REVIEW.md`;
+- `FEATURE_WORKFLOW.md`;
 - `PROJECT_STATUS.json`;
-- active feature spec;
+- catalog entry and active feature spec;
 - relevant accepted ADRs;
 - `ARCHITECTURE.md`;
-- test report and manual playtest report;
-- changed code/data/assets;
-- direct and affected tests;
+- test/playtest/benchmark/provenance evidence;
+- complete changed-file list and full diff;
 - previous open findings.
 
-Reviewing only the diff without the feature contract is invalid.
+Reviewing only selected files or only the diff without the contract is invalid.
 
-## 3. Review dimensions
+## 4. Readiness review checklist
 
-### 3.1 Goal and scope
+The reviewer verifies:
 
-- Does the change advance the active feature?
-- Did it add future-phase behavior, speculative abstraction, content, or unrelated cleanup?
-- Does it preserve explicit non-goals?
-- Is the status truthful?
+- dependencies are PASS;
+- feature is the next legal step;
+- intended outcome is observable;
+- acceptance summary is demonstrable;
+- catalog requirements are reconciled;
+- in-scope behavior and deliverables are complete;
+- allowed/conditional/forbidden paths are precise;
+- non-goals and change budget block obvious drift;
+- architecture/state ownership is explicit;
+- test IDs cover required scenarios;
+- manual playtest/smoke is defined where needed;
+- performance/provenance/rollback are defined;
+- DoD is complete;
+- no placeholder, contradiction, hidden future dependency, or untestable criterion remains.
 
-### 3.2 Gameplay contract
+Any missing mandatory item is at least MAJOR.
 
-- Does behavior preserve player intent, readability, authored commitment, and the offense/precision balance?
+## 5. Implementation review dimensions
+
+### 5.1 Goal and scope
+
+- Does the change advance only the active feature?
+- Did implementation start from a valid READY packet?
+- Does every changed path fit allowed or justified conditional scope?
+- Did forbidden paths or future-phase behavior appear?
+- Were non-goals preserved?
+- Was the spec changed after implementation to excuse accidental work?
+- Is status truthful?
+
+### 5.2 Gameplay contract
+
+- Does behavior preserve player intent, readability, authored commitment, and offense/precision balance?
 - Are timing and target rules explicit?
 - Does a shortcut undermine later required behavior?
 - Are failure states understandable?
 
-### 3.3 Correctness and edge cases
+### 5.3 Correctness and edge cases
 
 - Are state transitions complete?
-- What happens on interruption, target death, scene reset, pause/hitstop, invalid data, and repeated input?
-- Are boundaries tested?
+- What happens on interruption, target death, scene reset, pause/hitstop, invalid data, repeated input, and boundary cases?
 - Could one attack double-hit?
 - Is deterministic behavior preserved?
+- Is cleanup complete after failure or restart?
 
-### 3.4 Architecture
+### 5.4 Architecture
 
 - Is responsibility placed in the correct component?
 - Did code couple combat to art hierarchy, UI, or spike code?
 - Is authoritative state singular and inspectable?
 - Was a generic framework introduced without current need?
 - Are dependencies and signals clear?
+- Does P2 preserve an end-to-end vertical thread?
 
-### 3.5 Testing and evidence
+### 5.5 Tests and evidence
 
+- Does every required test ID have a result?
 - Do tests prove acceptance rather than implementation details only?
 - Are mandatory manual qualities actually playtested?
-- Is the tested commit the reviewed commit?
-- Are failures, seeds, environments, and tolerances recorded?
-- Is any test flaky, skipped, or weakened?
+- Is the tested candidate the reviewed candidate?
+- Are failures, seeds, environments, tolerances, fixes, and limitations recorded?
+- Is any mandatory test flaky, skipped, weakened, or stale?
 
-### 3.6 Performance
+### 5.6 Performance
 
 - Is expensive work bounded and justified?
 - Are per-frame searches, allocations, physics queries, and debug work controlled?
-- Is performance evidence required for this feature present?
+- Is required evidence present?
 - Are optimizations evidence-driven rather than speculative?
 
-### 3.7 Legal and provenance
+### 5.7 Legal and provenance
 
-- Is every new external file registered before use?
-- Do license terms allow intended commercial use?
-- Are notices and source references preserved?
-- Did GDQuest art or Axis material enter the repository?
+- Is every new external/project-owned file registered before use?
+- Do terms allow intended commercial use?
+- Are notices/source references preserved?
+- Did excluded GDQuest art or Axis material enter the repository?
 
-### 3.8 Operability and handoff
+### 5.8 Operability and handoff
 
-- Can the next agent understand state and next action?
+- Can the next agent understand current state and next action?
 - Are debug tools adequate?
 - Are errors actionable?
-- Are docs and status synchronized with behavior?
+- Are docs/status/evidence synchronized with behavior?
 
-## 4. Finding severity
+### 5.9 Definition of Done
+
+For every universal and feature-specific DoD item, the reviewer records:
+
+- supporting evidence;
+- PASS/FAIL/N/A;
+- justification for N/A;
+- stale or missing proof.
+
+A general “looks good” cannot replace this audit.
+
+## 6. Full-diff scope audit
+
+The reviewer must compare the complete diff with the path contract.
+
+For every changed path, classify:
+
+- `ALLOWED`
+- `CONDITIONAL_JUSTIFIED`
+- `OUT_OF_SCOPE`
+- `FORBIDDEN`
+
+The review report must list all conditional/out-of-scope/forbidden paths and resolution.
+
+Semantic drift inside an allowed directory still counts as scope drift. Examples:
+
+- player logic hidden under `bootstrap/`;
+- future soul code hidden in a generic combat utility;
+- unrelated refactor inside an allowed shared file;
+- framework hooks with no current acceptance consumer.
+
+Until machine support exists, this manual audit is mandatory.
+
+## 7. Finding severity
 
 ### BLOCKER
 
 Use when the feature cannot safely pass, including:
 
 - illegal or unknown-license material;
-- contradiction with protected goal or accepted ADR;
+- contradiction with protected goal/ADR;
 - data loss/corruption/security concern;
-- fundamentally wrong combat authority/state model;
-- no reliable way to test the acceptance criterion;
+- fundamentally wrong authority/state model;
+- no reliable way to test acceptance;
 - feature marked PASS without mandatory proof;
-- production dependency on disposable spike code.
+- production dependency on disposable spike code;
+- material scope change without owner-accepted ADR.
 
 ### MAJOR
 
 Use for:
 
-- unmet acceptance criterion;
+- unmet acceptance or DoD item;
+- implementation before readiness;
+- out-of-scope or forbidden-path change;
 - likely player-visible correctness defect;
 - serious regression risk;
 - missing mandatory automated/manual test;
-- important architecture-boundary violation;
+- important architecture violation;
 - accidental Issen/target/hit behavior in required scenarios;
 - reproducible stuck state;
+- stale or mismatched evidence;
 - significant undocumented scope expansion.
 
 ### MINOR
 
 Use for bounded issues that do not invalidate the feature:
 
-- maintainability defect with low immediate risk;
-- unclear naming or documentation;
+- low-risk maintainability defect;
+- unclear naming/documentation;
 - missing non-mandatory edge test;
 - small tuning/readability issue outside gate limits.
 
-MINOR findings must be resolved, explicitly accepted into known issues, or tracked before phase PASS.
+MINOR findings must be resolved, explicitly accepted as known issues, or tracked before phase PASS.
 
 ### NOTE
 
-Use for observations, questions, or future ideas. Notes do not authorize scope expansion.
+Observation, question, or future idea. Notes do not authorize scope expansion.
 
-## 5. Review procedure
+## 8. Review procedure
 
-1. Verify feature ID, state, dependencies, and reviewed commit.
-2. Reproduce the primary acceptance scenario.
-3. Run or inspect mandatory automated tests.
-4. Execute high-risk negative and boundary scenarios.
-5. Inspect implementation and data ownership.
-6. Inspect provenance and changed assets.
-7. Compare changed files with allowed feature scope.
-8. Write findings with reproduction, expected/actual behavior, risk, and required resolution.
-9. Issue verdict: `PASS`, `CHANGES_REQUIRED`, or `BLOCKED`.
-10. Record exact commit and evidence links.
+### Readiness review
 
-## 6. Finding format
+1. Verify feature ID, dependency order, and status.
+2. Reconcile catalog, spec, ADRs, architecture, tests, and provenance.
+3. Audit Scope Contract and DoD completeness.
+4. Challenge ambiguity and hidden future work.
+5. Issue readiness verdict and findings.
+6. Set READY only when blocking findings are closed.
+
+### Implementation review
+
+1. Verify feature ID, candidate, and evidence identity.
+2. Reproduce primary acceptance scenario.
+3. Run/inspect mandatory automated tests.
+4. Execute high-risk negative/boundary scenarios.
+5. Audit full diff against scope/path contract.
+6. Inspect implementation/data ownership.
+7. Inspect provenance and changed assets.
+8. Audit every DoD item.
+9. Write findings with expected/actual/risk/resolution.
+10. Issue verdict and recommended next state.
+
+## 9. Finding format
 
 ```text
 ID: <feature-id>-R<number>
 Severity: BLOCKER | MAJOR | MINOR | NOTE
-Area: scope | gameplay | correctness | architecture | tests | performance | provenance | handoff
+Stage: READINESS | IMPLEMENTATION | FIX_VERIFICATION | PHASE_GATE
+Area: readiness | scope | gameplay | correctness | architecture | tests | performance | provenance | handoff | DoD
 Location: file/path:line or scenario
 Expected:
 Actual:
@@ -160,61 +275,72 @@ Reproduction/evidence:
 Risk:
 Required resolution:
 Status: OPEN | FIXED_PENDING_RETEST | VERIFIED | ACCEPTED_KNOWN_ISSUE
-Verified commit:
+Verified candidate/commit:
 ```
 
-## 7. Review verdict rules
+## 10. Verdict rules
 
-- `PASS`: zero open BLOCKER/MAJOR; mandatory evidence valid; acceptance met.
-- `CHANGES_REQUIRED`: at least one fixable BLOCKER/MAJOR or stale/missing evidence.
-- `BLOCKED`: cannot proceed safely without a decision, dependency, legal proof, or test capability.
+### Readiness
 
-The reviewer cannot grant a conditional PASS.
+- `READY`: zero open BLOCKER/MAJOR; packet complete.
+- `CHANGES_REQUIRED`: fixable ambiguity/incompleteness.
+- `BLOCKED`: external dependency/decision/proof missing.
 
-## 8. Fix verification
+### Implementation
+
+- `PASS`: zero open BLOCKER/MAJOR; mandatory evidence and DoD valid.
+- `CHANGES_REQUIRED`: fixable blocking finding or stale/missing evidence.
+- `BLOCKED`: cannot proceed safely without external resolution.
+
+Reviewer cannot grant conditional PASS.
+
+## 11. Fix verification
 
 A finding closes only when:
 
 - root cause is addressed;
 - regression coverage is added where feasible;
 - direct and affected tests pass;
-- reviewer verifies on the fix commit;
-- report records `VERIFIED` and commit.
+- evidence is refreshed;
+- reviewer verifies on the fix candidate;
+- report records `VERIFIED`.
 
 A code change alone is `FIXED_PENDING_RETEST`, not closed.
 
-## 9. Feature-specific review emphasis
+## 12. Feature-specific emphasis
 
-- **P0:** instructions are unambiguous, validator cannot be trivially bypassed, legal policy is conservative.
-- **P1:** comparison is fair, spike shortcuts are isolated, decisions cite evidence rather than taste.
-- **P2:** state ownership, timing authority, testability, deterministic boundaries.
+- **P0:** instructions unambiguous, readiness/scope/DoD process usable, validator not trivially bypassed, legal policy conservative.
+- **P1:** fair comparison, licensed/project-owned placeholder motion, spike shortcuts isolated, decisions evidence-based.
+- **P2:** end-to-end vertical thread, state ownership, timing authority, testability, deterministic boundaries.
 - **P3:** responsiveness, commitment, target stability, multi-enemy fairness.
 - **P4:** height readability, camera behavior, target continuity, anti-infinite rules.
 - **P5:** accidental-trigger resistance, risk/reward distinction, legal Chain Issen targets, offense remains relevant.
 - **P6:** style anti-exploit behavior, presentation does not hide mechanics, measured performance.
 - **P7:** integration, reset cleanliness, package behavior, full goal acceptance.
 
-## 10. Phase review
+## 13. Phase review
 
-A phase review additionally checks:
+Phase review additionally checks:
 
-- features work together, not only independently;
-- earlier phase invariants remain true;
-- tuning changes did not invalidate old evidence;
-- architecture has not drifted through repeated small exceptions;
-- backlog has not leaked into production;
+- features work together;
+- earlier invariants remain true;
+- tuning did not invalidate old evidence;
+- architecture did not drift through repeated exceptions;
+- backlog did not leak into production;
 - known MINOR issues are honestly tracked;
-- provenance remains complete.
+- provenance remains complete;
+- phase gate DoD is fully evidenced.
 
-## 11. Review anti-patterns
+## 14. Review anti-patterns
 
 Invalid review behavior includes:
 
-- “looks good” without scenarios;
-- reviewing tests but not behavior;
-- reviewing behavior but not scope/license;
-- accepting a missing test because implementation seems simple;
+- “looks good” without scenarios/DoD audit;
+- reviewing selected files but not full diff;
+- reviewing tests but not behavior/scope;
+- accepting missing proof because implementation seems simple;
 - downgrading findings to obtain PASS;
-- comparing only against another game rather than this project's contract;
-- suggesting future features as if they were current defects;
-- approving a different commit from the one tested.
+- changing scope after the fact to fit the diff;
+- suggesting future features as current defects;
+- approving a different candidate from the one tested;
+- claiming manual scope/semantic checks are automated when they are not.

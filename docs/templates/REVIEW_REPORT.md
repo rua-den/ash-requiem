@@ -1,66 +1,146 @@
 # <FEATURE-ID> Review Report
 
 - **Feature:**
+- **Review stage:** READINESS | IMPLEMENTATION | FIX_VERIFICATION | PHASE_GATE
 - **Review type:** INDEPENDENT | HUMAN | SELF-REVIEW
-- **Reviewed commit:**
+- **Reviewed candidate/commit:**
 - **Date/time:**
 - **Reviewer:**
+- **Catalog entry:**
 - **Feature spec:**
 - **Test report:**
+- **Playtest/benchmark evidence:**
 - **Referenced ADRs:**
 
-## Review scope
+## 1. Review scope
 
-List code, data, scenes, assets, docs, tests, and evidence reviewed.
+List code, data, scenes, assets, docs, tests, evidence, and the complete changed-file range reviewed.
 
-## Acceptance reproduction
+- Base/candidate range:
+- Complete changed-file list:
+- Areas intentionally not reviewed and why:
 
-Describe the primary scenario reproduced and its result.
+## 2. Readiness review
 
-## Checklist
+Complete for READINESS reviews; otherwise confirm the reviewed implementation began from an accepted READY packet.
 
-### Goal and scope
+- [ ] Dependencies are PASS.
+- [ ] Feature is the next legal dependency-safe step.
+- [ ] Intended outcome and acceptance summary are observable.
+- [ ] Catalog contract is reconciled.
+- [ ] In-scope behavior and deliverables are complete.
+- [ ] Allowed, conditional, and forbidden paths are precise.
+- [ ] Explicit non-goals and change budget are defined.
+- [ ] Architecture/state ownership is defined.
+- [ ] Test IDs and manual playtest/smoke are defined.
+- [ ] Performance/provenance/rollback are defined.
+- [ ] Universal and feature-specific DoD are complete.
+- [ ] No placeholder, contradiction, hidden dependency, or untestable criterion remains.
+
+- **Readiness verdict:** READY | CHANGES_REQUIRED | BLOCKED | NOT_APPLICABLE
+
+## 3. Acceptance reproduction
+
+Describe the primary acceptance scenario reproduced, exact steps, observed result, and supporting artifact.
+
+## 4. Full-diff scope audit
+
+| Changed path | Classification | Feature-spec basis / justification | Resolution |
+|---|---|---|---|
+| | ALLOWED / CONDITIONAL_JUSTIFIED / OUT_OF_SCOPE / FORBIDDEN | | |
+
+### Semantic scope audit
+
+- [ ] No future-phase behavior is hidden inside an allowed directory.
+- [ ] No unrelated refactor or cleanup is bundled.
+- [ ] No speculative framework or unused extension point was added.
+- [ ] Explicit non-goals remain absent.
+- [ ] Scope was not rewritten after implementation to fit the diff.
+
+- **Scope-audit verdict:** PASS | FAIL
+
+## 5. Implementation review checklist
+
+### Goal and gameplay
 
 - [ ] Change advances only the active feature.
 - [ ] Protected goal/non-goals remain intact.
-- [ ] No hidden future-phase implementation or speculative framework was added.
+- [ ] Behavior matches feature and gameplay contracts.
+- [ ] Player intent, timing, feedback, and failure behavior are understandable where relevant.
 - [ ] Status and handoff are truthful.
 
-### Gameplay and correctness
+### Correctness and cleanup
 
-- [ ] Behavior matches feature and gameplay contracts.
-- [ ] State ownership is clear.
+- [ ] State ownership is clear and singular.
 - [ ] Boundaries, interruption, invalidation, cleanup, and reset are handled.
 - [ ] Timing is simulation-time based where required.
-- [ ] Player intent and failure behavior are understandable.
+- [ ] Repeated/held/mash input is defined where relevant.
+- [ ] Multi-entity and target-death cases are covered where relevant.
 
 ### Architecture
 
 - [ ] Architecture boundaries are preserved.
-- [ ] Production code has no spike dependency.
-- [ ] Combat logic is independent of presentation and art hierarchy.
-- [ ] No unjustified global state or abstraction was introduced.
+- [ ] Production has no spike dependency.
+- [ ] Combat logic is independent of presentation/art hierarchy.
+- [ ] No unjustified global state, plugin, framework, or abstraction was introduced.
+- [ ] P2 work preserves an end-to-end vertical thread where applicable.
 
 ### Tests and evidence
 
-- [ ] Mandatory tests are present and meaningful.
-- [ ] Required manual playtest exists.
-- [ ] Tested and reviewed commits match.
-- [ ] No hidden flaky, skipped, or weakened mandatory test exists.
+- [ ] Every mandatory test ID has a recorded result.
+- [ ] Tests prove acceptance and critical invariants.
+- [ ] Required manual playtest/smoke exists.
+- [ ] Tested and reviewed candidates match.
+- [ ] No hidden flaky, skipped, weakened, or stale mandatory test exists.
+- [ ] Failures/fixes/retests are recorded.
 
 ### Performance and provenance
 
-- [ ] Required measurements are present.
-- [ ] New external material is documented and allowed.
+- [ ] Required measurements are present or validly not required.
+- [ ] New external/project-owned material is documented and allowed.
 - [ ] Required notices are present.
-- [ ] No GDQuest excluded art or Axis material was imported.
+- [ ] No excluded GDQuest art or Axis material was imported.
 
-## Findings
+## 6. Definition of Done audit
+
+### Universal DoD
+
+| DoD item | Evidence | Result | Notes |
+|---|---|---|---|
+| Dependencies remain PASS | | PASS/FAIL | |
+| Intended outcome demonstrated | | PASS/FAIL | |
+| In-scope behavior/deliverables complete | | PASS/FAIL | |
+| Full diff passes scope audit | | PASS/FAIL | |
+| Non-goals/forbidden scope absent | | PASS/FAIL | |
+| Mandatory automated tests pass | | PASS/FAIL | |
+| Required manual validation passes | | PASS/FAIL/N/A | |
+| Affected regressions pass | | PASS/FAIL | |
+| Architecture/state ownership correct | | PASS/FAIL | |
+| Required observability present | | PASS/FAIL/N/A | |
+| Required performance evidence passes | | PASS/FAIL/N/A | |
+| Provenance/notices complete | | PASS/FAIL | |
+| Docs/status/handoff synchronized | | PASS/FAIL | |
+| Evidence identifies reviewed candidate | | PASS/FAIL | |
+| Zero open BLOCKER/MAJOR | | PASS/FAIL | |
+| Blocking fixes retested and verified | | PASS/FAIL/N/A | |
+| Governance/project checks pass | | PASS/FAIL | |
+| Required remote CI passes | | PASS/FAIL/PENDING | |
+
+### Feature-specific DoD
+
+| Item | Evidence | Result | Notes |
+|---|---|---|---|
+| | | PASS/FAIL | |
+
+- **DoD verdict:** COMPLETE | INCOMPLETE | BLOCKED
+
+## 7. Findings
 
 ### <FEATURE-ID>-R01 — Finding title
 
 - **Severity:** BLOCKER | MAJOR | MINOR | NOTE
-- **Area:** scope | gameplay | correctness | architecture | tests | performance | provenance | handoff
+- **Stage:** READINESS | IMPLEMENTATION | FIX_VERIFICATION | PHASE_GATE
+- **Area:** readiness | scope | gameplay | correctness | architecture | tests | performance | provenance | handoff | DoD
 - **Location/scenario:**
 - **Expected:**
 - **Actual:**
@@ -68,30 +148,33 @@ Describe the primary scenario reproduced and its result.
 - **Risk:**
 - **Required resolution:**
 - **Status:** OPEN | FIXED_PENDING_RETEST | VERIFIED | ACCEPTED_KNOWN_ISSUE
-- **Verified commit:**
+- **Verified candidate/commit:**
 
-Duplicate the section for each finding.
+Duplicate for each finding.
 
-## Previous-finding verification
+## 8. Previous-finding verification
 
-| Finding | Fix commit | Regression evidence | Status |
-|---|---|---|---|
-| | | | |
+| Finding | Fix candidate | Regression evidence | Reviewer verification | Status |
+|---|---|---|---|---|
+| | | | | |
 
-## Drift assessment
+## 9. Drift assessment
 
 - New backlog ideas discovered:
-- Files outside allowed scope:
+- Out-of-scope/conditional paths:
 - Canonical-plan changes:
 - ADR required:
+- Evidence that scope stayed narrow:
 
-## Verdict
+## 10. Verdict
 
 A review cannot issue conditional PASS.
 
 - **Open BLOCKER count:**
 - **Open MAJOR count:**
 - **Open MINOR count:**
-- **Verdict:** PASS | CHANGES_REQUIRED | BLOCKED
-- **Recommended next state:** PASS | FIXING | BLOCKED
+- **Scope-audit verdict:** PASS | FAIL
+- **DoD verdict:** COMPLETE | INCOMPLETE | BLOCKED
+- **Overall verdict:** READY | PASS | CHANGES_REQUIRED | BLOCKED
+- **Recommended next state:** READY | PASS | FIXING | BLOCKED | PLANNED
 - **Rationale:**
