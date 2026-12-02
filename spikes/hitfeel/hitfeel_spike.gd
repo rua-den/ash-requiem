@@ -253,7 +253,8 @@ func step_simulation(delta: float) -> void:
 
 	_action_time = next_time
 	_apply_attack_pose(_action_time)
-	_advance_receiver_reactions(delta)
+	if _hitstop_remaining <= 0.0:
+		_advance_receiver_reactions(delta)
 
 	var next_phase: String = _phase_for_time(_action_time)
 	if next_phase != _phase:
