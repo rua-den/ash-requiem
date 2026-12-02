@@ -5,18 +5,19 @@
     "revision": 1,
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
-  "active_phase": "P0",
-  "active_feature": "P0-F06",
+  "active_phase": "P1",
+  "active_feature": "P1-F01",
   "phases": {
     "P0": {
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "gate_evidence": [],
       "verified_commit": null
     },
     "P1": {
-      "status": "PLANNED",
+      "status": "BLOCKED",
       "gate_evidence": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "notes": "P0-F06 is complete and P0 integrated phase review is being closed. P1-F01 is selected only for readiness; no P1 spike implementation has started."
     },
     "P2": {
       "status": "PLANNED",
@@ -138,20 +139,30 @@
       "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
     },
     "P0-F06": {
-      "status": "FIXING",
+      "status": "PASS",
       "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
       "gate_evidence": "docs/evidence/P0-F06/gate.json",
       "blockers": [],
-      "notes": "Permanent CI is green on main, but the P0 closure exposed a state-dependent governance regression test. ADR-0010 authorizes only the test repair. Previous frozen candidate is superseded for final closure until full CI/QA reruns.",
+      "notes": "Final candidate 5cc20b6cc123f629f057e67965776f7cd284fecc passes T01-T08 after ADR-0010 regression repair. Final PR/main Governance, permanent Linux/Windows CI and marker-verified controlled-failure QA pass; scope review and DoD complete.",
       "test_evidence": [
         "docs/evidence/P0-F06/test-report.md"
       ],
       "playtest_evidence": [
         "docs/evidence/P0-F06/operational-smoke-report.md"
-      ]
+      ],
+      "review_evidence": [
+        "docs/evidence/P0-F06/readiness-review.md",
+        "docs/evidence/P0-F06/review-report.md"
+      ],
+      "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
     },
     "P1-F01": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
+      "blockers": [
+        "P1-F01 readiness packet/gate, stable A/B scenarios/metrics and readiness review are incomplete."
+      ],
+      "notes": "Next feature selected for readiness only after P0 phase closure. No spike implementation has started."
     },
     "P1-F02": {
       "status": "PLANNED"
@@ -301,6 +312,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "P0 phase-gate closure exposed a state-dependent governance regression test; P0-F06 returned to FIXING under narrow ADR-0010 before final closure."
+    "reason": "Closed P0-F06 PASS on refreshed candidate after ADR-0010 fix and final PR/QA/main proof; moved P0 to REVIEW and selected P1-F01 BLOCKED/readiness."
   }
 }
