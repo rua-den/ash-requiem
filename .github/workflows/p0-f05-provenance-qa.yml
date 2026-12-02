@@ -51,13 +51,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tar --exclude='./p0-f05-candidate.tgz' --exclude='./.godot' --exclude='./build' -czf p0-f05-candidate.tgz .
+          tar -C "$GITHUB_WORKSPACE" --exclude='./.godot' --exclude='./build' -czf "$RUNNER_TEMP/p0-f05-candidate.tgz" .
 
       - name: Upload exact candidate checkout
         uses: actions/upload-artifact@v4
         with:
           name: p0-f05-candidate-${{ github.run_id }}
-          path: p0-f05-candidate.tgz
+          path: ${{ runner.temp }}/p0-f05-candidate.tgz
           retention-days: 3
           if-no-files-found: error
 
