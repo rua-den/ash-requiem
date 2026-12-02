@@ -264,7 +264,7 @@ func _apply_radial_deadzone(raw: Vector2) -> Vector2:
 
 
 func _expect_setting(issues: Array, key: String, expected: Variant) -> void:
-	var actual := ProjectSettings.get_setting(key, null)
+	var actual: Variant = ProjectSettings.get_setting(key, null)
 	if actual != expected:
 		issues.append("%s expected=%s actual=%s" % [key, expected, actual])
 
