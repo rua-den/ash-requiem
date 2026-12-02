@@ -31,11 +31,8 @@ def find_godot() -> str | None:
         if path:
             return str(path)
     for candidate in (
-        "godot4",
-        "godot",
-        "Godot_v4.7.2-stable_win64.exe",
-        "Godot_v4.7.2-stable_mono_win64.exe",
-        "godot.exe",
+        "godot4", "godot", "Godot_v4.7.2-stable_win64.exe",
+        "Godot_v4.7.2-stable_mono_win64.exe", "godot.exe",
     ):
         path = shutil.which(candidate)
         if path:
@@ -46,14 +43,22 @@ def find_godot() -> str | None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all", action="store_true", help="run all available checks (default)")
-    parser.add_argument("--staged", action="store_true", help="include staged transition/protected-file validation")
+    change_mode = parser.add_mutually_exclusive_group()
+    change_mode.add_argument("--staged", action="store_true", help="validate staged transitions and protected diffs")
+    change_mode.add_argument("--base-ref", help="validate every commit and protected diff from BASE_REF to HEAD")
     parser.add_argument("--governance-only", action="store_true", help="skip Godot checks even when a project exists")
     parser.add_argument("--require-godot", action="store_true", help="fail when project.godot exists but Godot is unavailable")
     args = parser.parse_args()
 
-    ok = True
-    validator_command = [sys.executable, "scripts/validate_project.py", "--staged" if args.staged else "--all"]
-    ok = run(validator_command, "governance validation") and ok
+    validator_command = [sys.executable, "scripts/validate_project.py"]
+    if args.staged:
+        validator_command.append("--staged")
+    elif args.base_ref:
+        validator_command.extend(["--base-ref", args.base_ref])
+    else:
+        validator_command.append("--all")
+
+    ok = run(validator_command, "governance validation")
     ok = run(
         [sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py", "-v"],
         "governance regression tests",
@@ -67,9 +72,7 @@ def main() -> int:
 
     godot = find_godot()
     if godot is None:
-        message = (
-            "Godot project exists but no executable was found. Set GODOT_BIN to the locked Godot binary."
-        )
+        message = "Godot project exists but no executable was found. Set GODOT_BIN to the locked Godot binary."
         if args.require_godot or os.environ.get("CI"):
             print(message, file=sys.stderr)
             return 1

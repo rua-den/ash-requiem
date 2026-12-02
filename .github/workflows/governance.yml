@@ -24,5 +24,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Resolve governance base
+        id: base
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          base_ref="$PR_BASE_SHA"
+          if [[ -z "$base_ref" ]]; then
+            base_ref="$PUSH_BEFORE_SHA"
+          fi
+          if [[ -n "$base_ref" && ! "$base_ref" =~ ^0+$ ]]; then
+            echo "base_ref=$base_ref" >> "$GITHUB_OUTPUT"
+            echo "Using governance base: $base_ref"
+          else
+            echo "base_ref=" >> "$GITHUB_OUTPUT"
+            echo "No usable base ref (initial push or manual dispatch); running full-tree validation only."
+          fi
+
       - name: Validate governance and regression tests
-        run: python scripts/run_checks.py --governance-only
+        shell: bash
+        env:
+          BASE_REF: ${{ steps.base.outputs.base_ref }}
+        run: |
+          if [[ -n "$BASE_REF" ]]; then
+            python scripts/run_checks.py --governance-only --base-ref "$BASE_REF"
+          else
+            python scripts/run_checks.py --governance-only
+          fi
