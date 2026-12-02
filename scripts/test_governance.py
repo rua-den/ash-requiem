@@ -84,7 +84,10 @@ class GovernanceValidatorTests(unittest.TestCase):
 
     def test_deferred_requires_accepted_adr(self) -> None:
         status = copy.deepcopy(self.baseline)
-        status["features"]["P0-F02"] = {"status": "DEFERRED", "defer_adr": "docs/INDEX.md"}
+        status["features"]["P0-F02"] = {
+            "status": "DEFERRED",
+            "defer_adr": "docs/INDEX.md",
+        }
         errors = self.validate(status)
         self.assertTrue(any("not owner-accepted" in value for value in errors), errors)
 
@@ -95,6 +98,24 @@ class GovernanceValidatorTests(unittest.TestCase):
             self.assertFalse(validator.adr_is_accepted(path))
             path.write_text("- **Status:** ACCEPTED\n- Decision: ACCEPTED\n", encoding="utf-8")
             self.assertTrue(validator.adr_is_accepted(path))
+
+    def test_enforcement_files_are_required(self) -> None:
+        critical = {
+            ".github/workflows/governance.yml",
+            ".githooks/pre-commit",
+            ".githooks/commit-msg",
+            ".githooks/pre-push",
+            "scripts/validate_project.py",
+            "scripts/validate_commit_message.py",
+            "scripts/test_governance.py",
+            "scripts/run_checks.py",
+            "scripts/install-hooks.sh",
+            "scripts/install-hooks.ps1",
+        }
+        self.assertTrue(critical.issubset(validator.REQUIRED_FILES))
+
+    def test_staged_diff_includes_deletions(self) -> None:
+        self.assertIn("D", validator.STAGED_DIFF_FILTER)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ STATUS_PATH = ROOT / "docs" / "PROJECT_STATUS.json"
 GOAL_ID = "AR-CLV1"
 GOAL_REVISION = 1
 GOAL_STATEMENT = (
-    "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one "
+    "Build a replayable 5\u201310 minute Windows Combat Lab vertical slice where one "
     "playable character with one weapon fights two normal enemy archetypes and one "
     "elite across a three-wave arena encounter, proving readable 2.5D spatial combat, "
     "expressive ground/aerial offense, precision Issen defense, risky manual soul "
@@ -26,20 +26,14 @@ GOAL_STATEMENT = (
 )
 
 FEATURE_STATUSES = {
-    "PLANNED",
-    "READY",
-    "IN_PROGRESS",
-    "TESTING",
-    "REVIEW",
-    "FIXING",
-    "PASS",
-    "BLOCKED",
-    "DEFERRED",
+    "PLANNED", "READY", "IN_PROGRESS", "TESTING", "REVIEW", "FIXING",
+    "PASS", "BLOCKED", "DEFERRED",
 }
 PHASE_STATUSES = {"PLANNED", "READY", "IN_PROGRESS", "REVIEW", "PASS", "BLOCKED", "DEFERRED"}
 EXECUTION_ACTIVE = {"IN_PROGRESS", "TESTING", "REVIEW", "FIXING"}
 STARTABLE_OR_LATER = {"READY", "IN_PROGRESS", "TESTING", "REVIEW", "FIXING", "PASS"}
 COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
+STAGED_DIFF_FILTER = "ACMRD"
 
 PHASE_FEATURES: dict[str, list[str]] = {
     "P0": ["P0-F01", "P0-F02", "P0-F03", "P0-F04", "P0-F05", "P0-F06"],
@@ -122,9 +116,7 @@ FEATURE_DEPENDENCIES: dict[str, list[str]] = {
 MANUAL_EVIDENCE_FEATURES = {
     "P1-F01", "P1-F02", "P1-F03", "P1-F04",
     "P2-F02", "P2-F03", "P2-F04", "P2-F09",
-    *PHASE_FEATURES["P3"],
-    *PHASE_FEATURES["P4"],
-    *PHASE_FEATURES["P5"],
+    *PHASE_FEATURES["P3"], *PHASE_FEATURES["P4"], *PHASE_FEATURES["P5"],
     "P6-F03", "P6-F04", "P6-F05", "P6-F06",
     "P7-F02", "P7-F03", "P7-F04", "P7-F05", "P7-F06",
 }
@@ -181,6 +173,17 @@ REQUIRED_FILES = {
     "AGENTS.md",
     "CLAUDE.md",
     "THIRD_PARTY_NOTICES.md",
+    ".github/pull_request_template.md",
+    ".github/workflows/governance.yml",
+    ".githooks/pre-commit",
+    ".githooks/commit-msg",
+    ".githooks/pre-push",
+    "scripts/validate_project.py",
+    "scripts/validate_commit_message.py",
+    "scripts/test_governance.py",
+    "scripts/run_checks.py",
+    "scripts/install-hooks.sh",
+    "scripts/install-hooks.ps1",
     "docs/INDEX.md",
     "docs/PROJECT_CHARTER.md",
     "docs/GAMEPLAY_CONTRACT.md",
@@ -192,8 +195,14 @@ REQUIRED_FILES = {
     "docs/REVIEW_PROTOCOL.md",
     "docs/THIRD_PARTY_POLICY.md",
     "docs/PROJECT_STATUS.json",
+    "docs/BACKLOG.md",
     "docs/provenance.md",
     "docs/asset_manifest.csv",
+    "docs/decisions/README.md",
+    "docs/decisions/ADR-0001-governance-and-clean-project.md",
+    "docs/features/README.md",
+    "docs/features/P0-F01-governance-and-goal-lock.md",
+    "docs/templates/ADR.md",
     "docs/templates/FEATURE_SPEC.md",
     "docs/templates/TEST_REPORT.md",
     "docs/templates/REVIEW_REPORT.md",
@@ -264,7 +273,7 @@ def validate_catalog(errors: list[str]) -> None:
     expected_features = set(FEATURE_DEPENDENCIES)
     catalog_ids = extract_markdown_ids(
         ROOT / "docs" / "FEATURE_CATALOG.md",
-        re.compile(r"^##\s+(P\d-F\d{2})\s+—", re.MULTILINE),
+        re.compile(r"^##\s+(P\d-F\d{2})\s+\u2014", re.MULTILINE),
         errors,
     )
     missing = sorted(expected_features - catalog_ids)
@@ -276,7 +285,7 @@ def validate_catalog(errors: list[str]) -> None:
 
     roadmap_ids = extract_markdown_ids(
         ROOT / "docs" / "ROADMAP.md",
-        re.compile(r"^##\s+(P\d)\s+—", re.MULTILINE),
+        re.compile(r"^##\s+(P\d)\s+\u2014", re.MULTILINE),
         errors,
     )
     expected_phases = set(PHASE_FEATURES)
@@ -285,6 +294,16 @@ def validate_catalog(errors: list[str]) -> None:
             "ROADMAP.md phase IDs mismatch: "
             f"missing={sorted(expected_phases - roadmap_ids)}, extra={sorted(roadmap_ids - expected_phases)}"
         )
+
+
+def adr_is_accepted(path: Path) -> bool:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    status_ok = bool(re.search(r"^- \*\*Status:\*\*\s+ACCEPTED\s*$", text, re.MULTILINE))
+    owner_ok = bool(re.search(r"^- Decision:\s+ACCEPTED\s*$", text, re.MULTILINE))
+    return status_ok and owner_ok
 
 
 def validate_status(status: dict[str, Any], errors: list[str], warnings: list[str]) -> None:
@@ -298,7 +317,9 @@ def validate_status(status: dict[str, Any], errors: list[str], warnings: list[st
         if goal.get("id") != GOAL_ID:
             errors.append(f"goal_lock.id must remain {GOAL_ID}")
         if goal.get("revision") != GOAL_REVISION:
-            errors.append(f"goal_lock.revision must remain {GOAL_REVISION} unless an accepted scope ADR updates validator")
+            errors.append(
+                f"goal_lock.revision must remain {GOAL_REVISION} unless an accepted scope ADR updates validator"
+            )
         if goal.get("statement") != GOAL_STATEMENT:
             errors.append("goal_lock.statement differs from the protected AR-CLV1 statement")
 
@@ -336,15 +357,19 @@ def validate_status(status: dict[str, Any], errors: list[str], warnings: list[st
             continue
         if index > 0 and phase_status in {"READY", "IN_PROGRESS", "REVIEW", "PASS"}:
             previous = phase_order[index - 1]
-            previous_status = phases.get(previous, {}).get("status") if isinstance(phases.get(previous), dict) else None
+            previous_entry = phases.get(previous)
+            previous_status = previous_entry.get("status") if isinstance(previous_entry, dict) else None
             if previous_status != "PASS":
                 errors.append(f"{phase_id} cannot be {phase_status} before {previous} is PASS")
 
         if phase_status == "PASS":
             for feature_id in PHASE_FEATURES[phase_id]:
-                feature_status = features.get(feature_id, {}).get("status") if isinstance(features.get(feature_id), dict) else None
+                feature_entry = features.get(feature_id)
+                feature_status = feature_entry.get("status") if isinstance(feature_entry, dict) else None
                 if feature_status not in {"PASS", "DEFERRED"}:
-                    errors.append(f"{phase_id} PASS requires {feature_id} PASS or DEFERRED, found {feature_status!r}")
+                    errors.append(
+                        f"{phase_id} PASS requires {feature_id} PASS or DEFERRED, found {feature_status!r}"
+                    )
             evidence = entry.get("gate_evidence")
             if not isinstance(evidence, list) or not evidence:
                 errors.append(f"{phase_id} PASS requires gate_evidence")
@@ -370,16 +395,19 @@ def validate_status(status: dict[str, Any], errors: list[str], warnings: list[st
             errors.append(f"{feature_id} has invalid feature status {feature_status!r}")
             continue
         phase_id = feature_id.split("-")[0]
-        phase_status = phases.get(phase_id, {}).get("status") if isinstance(phases.get(phase_id), dict) else None
+        phase_entry = phases.get(phase_id)
+        phase_status = phase_entry.get("status") if isinstance(phase_entry, dict) else None
 
         if feature_status in EXECUTION_ACTIVE:
             active_entries.append(feature_id)
         if feature_status in STARTABLE_OR_LATER:
             for dependency in expected_deps:
-                dependency_status = features.get(dependency, {}).get("status") if isinstance(features.get(dependency), dict) else None
+                dep_entry = features.get(dependency)
+                dependency_status = dep_entry.get("status") if isinstance(dep_entry, dict) else None
                 if dependency_status != "PASS":
                     errors.append(
-                        f"{feature_id} cannot be {feature_status}; dependency {dependency} is {dependency_status!r}, not PASS"
+                        f"{feature_id} cannot be {feature_status}; dependency {dependency} "
+                        f"is {dependency_status!r}, not PASS"
                     )
             if phase_status not in {"READY", "IN_PROGRESS", "REVIEW", "PASS"}:
                 errors.append(f"{feature_id} is {feature_status} while phase {phase_id} is {phase_status!r}")
@@ -394,7 +422,8 @@ def validate_status(status: dict[str, Any], errors: list[str], warnings: list[st
                 spec_status = read_spec_status(spec, errors)
                 if spec_status is not None and spec_status != feature_status:
                     errors.append(
-                        f"{feature_id} status mismatch: PROJECT_STATUS={feature_status}, spec={spec_status} ({spec})"
+                        f"{feature_id} status mismatch: PROJECT_STATUS={feature_status}, "
+                        f"spec={spec_status} ({spec})"
                     )
 
         if feature_status == "PASS":
@@ -434,21 +463,12 @@ def validate_status(status: dict[str, Any], errors: list[str], warnings: list[st
         expected_phase = active_feature.split("-")[0]
         if active_phase != expected_phase:
             errors.append(f"active_feature {active_feature} does not belong to active_phase {active_phase}")
-        active_status = features.get(active_feature, {}).get("status") if isinstance(features.get(active_feature), dict) else None
+        active_entry = features.get(active_feature)
+        active_status = active_entry.get("status") if isinstance(active_entry, dict) else None
         if active_status not in {"READY", "IN_PROGRESS", "TESTING", "REVIEW", "FIXING", "BLOCKED"}:
             errors.append(f"active_feature {active_feature} has non-active status {active_status!r}")
         if active_entries and active_feature not in active_entries:
             errors.append(f"execution-active feature {active_entries[0]} is not active_feature {active_feature}")
-
-
-def adr_is_accepted(path: Path) -> bool:
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return False
-    status_ok = bool(re.search(r"^- \*\*Status:\*\*\s+ACCEPTED\s*$", text, re.MULTILINE))
-    owner_ok = bool(re.search(r"^- Decision:\s+ACCEPTED\s*$", text, re.MULTILINE))
-    return status_ok and owner_ok
 
 
 def validate_asset_manifest(errors: list[str]) -> None:
@@ -462,14 +482,14 @@ def validate_asset_manifest(errors: list[str]) -> None:
         "attribution_required", "share_alike_or_copyleft", "imported_or_created_date",
         "feature_id", "status", "notes",
     }
-    rows: list[dict[str, str]] = []
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
-        if reader.fieldnames is None or set(reader.fieldnames) != required_columns:
+        fieldnames = set(reader.fieldnames or [])
+        if fieldnames != required_columns:
             errors.append(
                 "asset_manifest.csv columns mismatch: "
-                f"missing={sorted(required_columns - set(reader.fieldnames or []))}, "
-                f"extra={sorted(set(reader.fieldnames or []) - required_columns)}"
+                f"missing={sorted(required_columns - fieldnames)}, "
+                f"extra={sorted(fieldnames - required_columns)}"
             )
             return
         rows = list(reader)
@@ -496,7 +516,9 @@ def validate_asset_manifest(errors: list[str]) -> None:
         file_exists = bool(local_path) and (ROOT / local_path).is_file()
         if item_status in {"APPROVED", "PROJECT_OWNED"}:
             if not file_exists:
-                errors.append(f"asset_manifest.csv:{row_number} active item path does not exist: {local_path!r}")
+                errors.append(
+                    f"asset_manifest.csv:{row_number} active item path does not exist: {local_path!r}"
+                )
             for field in ("title", "author", "license", "imported_or_created_date", "feature_id"):
                 if not row.get(field, "").strip():
                     errors.append(f"asset_manifest.csv:{row_number} active item missing {field}")
@@ -505,7 +527,9 @@ def validate_asset_manifest(errors: list[str]) -> None:
                     if not row.get(field, "").strip():
                         errors.append(f"asset_manifest.csv:{row_number} approved item missing {field}")
                 if row.get("commercial_use", "").strip().upper() not in {"YES", "TRUE"}:
-                    errors.append(f"asset_manifest.csv:{row_number} approved item is not confirmed for commercial use")
+                    errors.append(
+                        f"asset_manifest.csv:{row_number} approved item is not confirmed for commercial use"
+                    )
         elif file_exists:
             errors.append(f"asset_manifest.csv:{row_number} {item_status} item still exists: {local_path}")
 
@@ -514,9 +538,8 @@ def validate_asset_manifest(errors: list[str]) -> None:
         if not candidate.is_file() or candidate.suffix.lower() not in ASSET_EXTENSIONS:
             continue
         relative = candidate.relative_to(ROOT).as_posix()
-        if candidate.parts[len(ROOT.parts)] in excluded_roots:
-            continue
-        if relative.endswith(".import"):
+        top = candidate.relative_to(ROOT).parts[0]
+        if top in excluded_roots or relative.endswith(".import"):
             continue
         if relative not in known_paths:
             errors.append(f"asset-like file is missing from asset_manifest.csv: {relative}")
@@ -524,10 +547,11 @@ def validate_asset_manifest(errors: list[str]) -> None:
     third_party_root = ROOT / "third_party"
     if third_party_root.is_dir():
         for candidate in third_party_root.rglob("*"):
-            if candidate.is_file():
-                relative = candidate.relative_to(ROOT).as_posix()
-                if relative not in known_paths and candidate.name.lower() not in {"readme.md", "license", "license.md"}:
-                    errors.append(f"third_party file is missing from asset_manifest.csv: {relative}")
+            if not candidate.is_file():
+                continue
+            relative = candidate.relative_to(ROOT).as_posix()
+            if relative not in known_paths and candidate.name.lower() not in {"readme.md", "license", "license.md"}:
+                errors.append(f"third_party file is missing from asset_manifest.csv: {relative}")
 
 
 def validate_spike_isolation(errors: list[str]) -> None:
@@ -554,13 +578,11 @@ def git_output(args: list[str]) -> str | None:
         )
     except OSError:
         return None
-    if result.returncode != 0:
-        return None
-    return result.stdout
+    return result.stdout if result.returncode == 0 else None
 
 
 def staged_files() -> list[str]:
-    output = git_output(["diff", "--cached", "--name-only", "--diff-filter=ACMR"])
+    output = git_output(["diff", "--cached", "--name-only", f"--diff-filter={STAGED_DIFF_FILTER}"])
     return [line.strip().replace("\\", "/") for line in (output or "").splitlines() if line.strip()]
 
 
@@ -620,11 +642,14 @@ def validate_staged_policy(status: dict[str, Any], errors: list[str]) -> None:
     protected_changed = sorted(set(changed).intersection(PROTECTED_PATHS))
     if not protected_changed:
         return
-    adr_paths = [value for value in changed if re.fullmatch(r"docs/decisions/ADR-\d{4}-.+\.md", value)]
+    adr_paths = [
+        value for value in changed
+        if re.fullmatch(r"docs/decisions/ADR-\d{4}-.+\.md", value) and (ROOT / value).is_file()
+    ]
     accepted = [value for value in adr_paths if adr_is_accepted(ROOT / value)]
     if not accepted:
         errors.append(
-            "protected files changed without a new/updated owner-accepted ADR: "
+            "protected files changed or deleted without a new/updated owner-accepted ADR: "
             + ", ".join(protected_changed)
         )
 
@@ -653,7 +678,6 @@ def main() -> int:
 
     errors: list[str] = []
     warnings: list[str] = []
-
     validate_required_files(errors)
     validate_catalog(errors)
     status = read_json(STATUS_PATH, errors)
