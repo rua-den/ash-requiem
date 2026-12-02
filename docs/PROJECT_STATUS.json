@@ -123,9 +123,13 @@
       "status": "BLOCKED",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [
-        "P0-F05-B01: Complete and review the provenance enforcement readiness packet."
+        "P0-F05-B01: Owner approval of ADR-0008 and QA publisher designation are pending. Complete final readiness review before setting READY."
       ],
-      "notes": "Closure-only planning handoff from P0-F04."
+      "notes": "The readiness draft records the exact protected paths, ten planned cases, isolated hosted proof and closure-only P0-F06 handoff. ADR-0008 remains PROPOSED.",
+      "gate_evidence": "docs/evidence/P0-F05/gate.json",
+      "review_evidence": [
+        "docs/evidence/P0-F05/readiness-review.md"
+      ]
     },
     "P0-F06": {
       "status": "PLANNED"
@@ -281,6 +285,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "Codex",
-    "reason": "Record P0-F04 verified candidate and DoD, and hand off planning to P0-F05."
+    "reason": "Publish the P0-F05 readiness draft and record the outstanding owner decision."
   }
 }
