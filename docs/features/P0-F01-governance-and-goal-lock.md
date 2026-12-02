@@ -66,11 +66,11 @@ Bootstrap exception: owner approved the Combat Lab and documentation-only scope 
 - [x] Remote range validates commit subjects and every commit’s state/policy.
 - [x] P0-F01/P0-F05 provenance ownership is explicit.
 - [x] No Godot/gameplay file is introduced.
-- [ ] Final candidate test report identifies the candidate and all required IDs pass.
-- [ ] Two clean-context reviews have zero open BLOCKER/MAJOR.
+- [x] Final candidate test report identifies the candidate and all required IDs pass.
+- [x] Two clean-context reviews have zero open BLOCKER/MAJOR.
 - [ ] Remote CI for the delivered range succeeds.
-- [ ] Gate/evidence/status are synchronized for owner decision.
+- [x] Gate/evidence/status are synchronized for owner decision.
 
 ## Exact next action
 
-Freeze the governance candidate, create evidence tied to its SHA, push candidate plus evidence once, verify remote CI, conduct two clean-context reviews, and report to the owner. Do not start P0-F02 implementation.
+Candidate `4f282633ea59f0a621b46f6273b640ab1f0dd6f1` is frozen, locally tested, and reviewed twice. Push candidate plus evidence once, verify remote CI, and report to the owner. Do not start P0-F02 implementation.

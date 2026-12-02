@@ -2,6 +2,11 @@
 
 Current feature state: `REVIEW`.
 
-Authoritative gate: `gate.json`.
+- Candidate: `4f282633ea59f0a621b46f6273b640ab1f0dd6f1`
+- Machine gate: `gate.json`
+- Readiness review: `readiness-review.md`
+- Test report: `test-report.md`
+- Whole-repository two-pass review: `review-report.md`
+- Remote CI: pending for the batched candidate-plus-evidence push
 
-The previous test/review reports are historical and must be replaced by reports tied to the new governance-hardening candidate before PASS. No old green run or old review verdict may be reused as completion evidence for changed governance code.
+Historical reports and CI observations were replaced or explicitly marked historical. P0-F01 remains in REVIEW until remote CI succeeds and the owner decides whether to close the docs/governance gate.

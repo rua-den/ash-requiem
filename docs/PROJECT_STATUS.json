@@ -3,7 +3,7 @@
   "goal_lock": {
     "id": "AR-CLV1",
     "revision": 1,
-    "statement": "Build a replayable 5\u201310 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
+    "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P0",
   "active_feature": "P0-F01",
@@ -41,7 +41,7 @@
     "P6": {
       "status": "PLANNED",
       "gate_evidence": [],
-      "verified_commit": null
+      "verified_comit": null
     },
     "P7": {
       "status": "PLANNED",
@@ -62,7 +62,7 @@
         "docs/PLAN_REVIEW.md"
       ],
       "playtest_evidence": [],
-      "verified_commit": null,
+      "verified_commit": "4f282633ea59f0a621b46f6273b640ab1f0dd6f1",
       "blockers": []
     },
     "P0-F02": {
@@ -231,6 +231,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Pro",
-    "reason": "Governance hardening candidate prepared; P0-F01 remains in REVIEW pending candidate evidence, CI, and two-pass review."
+    "reason": "Governance hardening candidate tested and reviewed; P0-F01 remains in REVIEW pending remote CI and owner closure signal."
   }
 }
