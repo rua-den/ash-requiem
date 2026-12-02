@@ -10,7 +10,7 @@ permissions:
 
 env:
   READY_BASE: 44bf0d14678c8857488f66b1c0357464e06816f1
-  PRODUCT_SHA: 9edc5b48e4c94d19523ced117a371f8349f07c39
+  PRODUCT_SHA: 5cc20b6cc123f629f057e67965776f7cd284fecc
   GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
   GODOT_EXPECTED_VERSION: 4.7.2.stable.official.ed1daf0bf
   GODOT_LINUX_ARCHIVE: Godot_v4.7.2-stable_linux.x86_64.zip
