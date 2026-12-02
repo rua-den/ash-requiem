@@ -24,7 +24,10 @@ class CoreGovernanceTests(unittest.TestCase):
  def test_ready_needs_gate(self):
   s=copy.deepcopy(self.base); del s['features']['P0-F01']['gate_evidence']; self.assertTrue(any('requires gate_evidence' in x for x in self.validate(s)))
  def test_phase_pass_requires_features(self):
-  s=copy.deepcopy(self.base); s['phases']['P0']={'status':'PASS','gate_evidence':['docs/INDEX.md'],'verified_commit':'1234567'}; self.assertTrue(any('P0 PASS requires' in x for x in self.validate(s)))
+  s=copy.deepcopy(self.base)
+  s['features']['P0-F06']['status']='PLANNED'
+  s['phases']['P0']={'status':'PASS','gate_evidence':['docs/INDEX.md'],'verified_commit':'1234567'}
+  self.assertTrue(any('P0 PASS requires P0-F06 PASS or DEFERRED' in x for x in self.validate(s)))
  def test_one_active(self):
   s=copy.deepcopy(self.base)
   s['features']['P0-F01']['status']='REVIEW'
