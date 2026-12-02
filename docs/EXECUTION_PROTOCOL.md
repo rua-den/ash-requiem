@@ -260,3 +260,47 @@ When drift is detected:
 6. add missing tests/evidence;
 7. obtain ADR when required;
 8. resume only after readiness/governance pass.
+
+
+## 18. P0-F06 local/CI equivalence
+
+P0-F06 defines the permanent minimum runtime/build CI contract. The existing Governance workflow remains the dedicated protected-policy/range signal. The permanent P0-F06 workflow adds exact-head Linux project checks and Windows development export/launch on every pull request and main push.
+
+With a usable base commit:
+
+```bash
+python scripts/run_checks.py --governance-only --base-ref <base>
+```
+
+With `GODOT_BIN` pointing to checksum-verified Godot `4.7.2.stable.official.ed1daf0bf`:
+
+```bash
+python scripts/run_checks.py --all --require-godot --base-ref <base>
+"$GODOT_BIN" --headless --path . -- --smoke-test
+"$GODOT_BIN" --headless --path . --script res://tests/p0_f03/validate_conventions.gd
+```
+
+The portable full check must pass governance, Python regressions, editor import, and the default P0-F04 harness. The bounded commands must print both bootstrap READY markers and the P0-F03 seven-case PASS summary. Unexpected Godot `ERROR:` or `WARNING:` invalidates the proof.
+
+Controlled negative proof is intentionally separate from normal delivery CI and must use only the existing opt-in fixture:
+
+```bash
+AR_TEST_INCLUDE_FAILURE=1 python scripts/run_checks.py --all --require-godot --base-ref <base>
+```
+
+The expected result is wrapper exit 1 because the default fixture passes and exactly one `intentional_failure_sentinel` fails with `expected 7, observed 6`. Setup/import/governance failure is not a valid negative proof.
+
+Windows local equivalence uses the same verified Godot editor/export templates and existing preset as hosted CI:
+
+```powershell
+& $env:GODOT_BIN --headless --path . --editor --quit
+& $env:GODOT_BIN --headless --path . --export-debug "Windows Development" "build/windows/ASH_REQUIEM.exe"
+```
+
+Launch `build/windows/ASH_REQUIEM.console.exe` when present, otherwise `ASH_REQUIEM.exe`, with:
+
+```text
+--rendering-driver d3d12 --audio-driver Dummy -- --smoke-test
+```
+
+Require exit 0, both bootstrap READY markers, and no unexpected Godot warning/error. P0-F06 CI artifacts are diagnostic only, retained for 3 days, and never committed back to the repository.

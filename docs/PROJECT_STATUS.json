@@ -138,11 +138,17 @@
       "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
     },
     "P0-F06": {
-      "status": "READY",
+      "status": "TESTING",
       "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
       "gate_evidence": "docs/evidence/P0-F06/gate.json",
       "blockers": [],
-      "notes": "ADR-0009 owner-accepted; cold SELF-REVIEW closed with zero BLOCKER/MAJOR. Permanent/QA CI scope, target-SHA semantics, negative proof and rollback are locked. Implementation may start only from the accepted READY base."
+      "notes": "Frozen product candidate 9edc5b48e4c94d19523ced117a371f8349f07c39. PR Governance, permanent Linux/Windows CI and marker-verified negative QA pass premerge; T01/T04 await completion-head/main delivery observations.",
+      "test_evidence": [
+        "docs/evidence/P0-F06/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F06/operational-smoke-report.md"
+      ]
     },
     "P1-F01": {
       "status": "PLANNED"
@@ -295,6 +301,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Owner instructed the agent to take over the P0-F06 cold review and continue; ADR-0009 accepted, readiness self-review passed, and P0-F06 moved to READY pending delivery of this docs-only base."
+    "reason": "Froze P0-F06 candidate after green PR Governance/Linux/Windows CI and verified expected-red QA; main delivery proof remains pending."
   }
 }
