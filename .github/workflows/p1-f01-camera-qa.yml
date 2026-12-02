@@ -250,11 +250,11 @@ jobs:
           func _initialize() -> void:
               call_deferred("_run")
 
-          func _save_capture(spike, label: String) -> int:
+          func _save_capture(viewport: SubViewport, spike, label: String) -> int:
               spike._update_hud()
               await process_frame
               await process_frame
-              var image := root.get_viewport().get_texture().get_image()
+              var image := viewport.get_texture().get_image()
               if image.is_empty():
                   push_error("P1-F01 capture returned empty image: %s" % label)
                   return 0
@@ -268,8 +268,14 @@ jobs:
           func _run() -> void:
               var out_dir := ProjectSettings.globalize_path("res://p1-f01-captures")
               DirAccess.make_dir_recursive_absolute(out_dir)
+              var viewport := SubViewport.new()
+              viewport.name = "CaptureViewport"
+              viewport.size = Vector2i(1280, 720)
+              viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+              viewport.own_world_3d = true
+              root.add_child(viewport)
               var spike = SPIKE_SCENE.instantiate()
-              root.add_child(spike)
+              viewport.add_child(spike)
               await process_frame
               await physics_frame
               spike.set_physics_process(false)
@@ -290,7 +296,7 @@ jobs:
                       for _step in range(60):
                           spike.step_simulation(STEP)
                       var label := "%s--%s" % [scenario_id, spike.get_variant_id().replace("/", "-")]
-                      stills += await _save_capture(spike, label)
+                      stills += await _save_capture(viewport, spike, label)
 
                       if String(scenario_id) == "CAM-S05-OCCLUSION":
                           spike.set_variant(
@@ -304,7 +310,7 @@ jobs:
                           for _step in range(60):
                               spike.step_simulation(STEP)
                           label = "%s--%s" % [scenario_id, spike.get_variant_id().replace("/", "-")]
-                          stills += await _save_capture(spike, label)
+                          stills += await _save_capture(viewport, spike, label)
 
                       if String(scenario_id) == "CAM-S06-MOTION":
                           spike.set_variant(
@@ -315,19 +321,20 @@ jobs:
                           )
                           spike.set_scenario(String(scenario_id))
                           spike.set_motion_paused(false)
-                          for frame_index in range(9):
+                          for frame_index in range(18):
                               for _step in range(30):
                                   spike.step_simulation(STEP)
                               label = "%s--%s--M%02d" % [scenario_id, spike.get_variant_id().replace("/", "-"), frame_index]
-                              motion_frames += await _save_capture(spike, label)
+                              motion_frames += await _save_capture(viewport, spike, label)
 
               spike.queue_free()
+              viewport.queue_free()
               await process_frame
-              if stills != 56 or motion_frames != 72:
+              if stills != 56 or motion_frames != 144:
                   push_error("P1-F01 capture count mismatch stills=%d motion=%d" % [stills, motion_frames])
                   quit(1)
                   return
-              print("AR_P1_F01_CAPTURE_SUMMARY PASS stills=%d motion_frames=%d" % [stills, motion_frames])
+              print("AR_P1_F01_CAPTURE_SUMMARY PASS stills=%d motion_frames=%d viewport=1280x720" % [stills, motion_frames])
               quit(0)
           '@ | Set-Content -Path "product/qa_capture.gd" -Encoding utf8
 
@@ -344,7 +351,7 @@ jobs:
             "AR_P1_F01_CAPTURE_UNAVAILABLE exit=$code" | Tee-Object p1-f01-capture-unavailable.log
             exit 0
           }
-          if (-not (Select-String -Path p1-f01-capture.log -Pattern "AR_P1_F01_CAPTURE_SUMMARY PASS stills=56 motion_frames=72" -Quiet)) {
+          if (-not (Select-String -Path p1-f01-capture.log -Pattern "AR_P1_F01_CAPTURE_SUMMARY PASS stills=56 motion_frames=144 viewport=1280x720" -Quiet)) {
             "AR_P1_F01_CAPTURE_UNAVAILABLE missing_summary" | Tee-Object p1-f01-capture-unavailable.log
             exit 0
           }
