@@ -8,6 +8,7 @@ on:
       - export_presets.cfg
       - .gitignore
       - .gitattributes
+      - docs/.gdignore
       - bootstrap/**
       - .github/workflows/p0-f02-bootstrap.yml
   workflow_dispatch:
@@ -53,10 +54,11 @@ jobs:
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
           printf '%s\n' "$version" | tee "$GITHUB_WORKSPACE/godot-linux-version.log"
 
-      - name: Validate locked project settings
+      - name: Validate locked project settings and scope
         shell: python
         run: |
           from pathlib import Path
+
           text = Path("project.godot").read_text(encoding="utf-8")
           required = [
               'config/name="ASH REQUIEM"',
@@ -69,6 +71,7 @@ jobs:
           missing = [item for item in required if item not in text]
           if missing:
               raise SystemExit(f"missing locked settings: {missing}")
+
           preset = Path("export_presets.cfg").read_text(encoding="utf-8")
           preset_required = [
               'name="Windows Development"',
@@ -79,6 +82,10 @@ jobs:
           preset_missing = [item for item in preset_required if item not in preset]
           if preset_missing:
               raise SystemExit(f"missing Windows preset settings: {preset_missing}")
+
+          if not Path("docs/.gdignore").is_file():
+              raise SystemExit("docs/.gdignore is required to keep governance files out of Godot imports and exports")
+
           forbidden = [Path("game"), Path("spikes"), Path("addons"), Path("third_party")]
           present = [str(path) for path in forbidden if path.exists()]
           if present:
@@ -93,6 +100,10 @@ jobs:
           "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee linux-smoke.log
           grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-smoke.log
           grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-smoke.log
+          if grep -E "ERROR:|WARNING:" linux-import.log linux-smoke.log; then
+            echo "Unexpected Godot warning/error in initial smoke" >&2
+            exit 1
+          fi
 
       - name: Cache independence smoke
         shell: bash
@@ -103,6 +114,10 @@ jobs:
           "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee linux-clean-smoke.log
           grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-clean-smoke.log
           grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-clean-smoke.log
+          if grep -E "ERROR:|WARNING:" linux-clean-import.log linux-clean-smoke.log; then
+            echo "Unexpected Godot warning/error after cache removal" >&2
+            exit 1
+          fi
 
       - name: Path-with-spaces smoke
         shell: bash
@@ -115,6 +130,10 @@ jobs:
           "$GODOT_BIN" --headless --path "$target" -- --smoke-test 2>&1 | tee linux-spaces-smoke.log
           grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-spaces-smoke.log
           grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-spaces-smoke.log
+          if grep -E "ERROR:|WARNING:" linux-spaces-import.log linux-spaces-smoke.log; then
+            echo "Unexpected Godot warning/error in path-with-spaces smoke" >&2
+            exit 1
+          fi
 
       - name: Upload Linux smoke logs
         if: always()
@@ -185,6 +204,9 @@ jobs:
           & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --export-debug "Windows Development" "build/windows/ASH_REQUIEM.exe" 2>&1 | Tee-Object windows-export.log
           if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
           if (-not (Test-Path "build/windows/ASH_REQUIEM.exe")) { throw "exported executable missing" }
+          $importExportText = (Get-Content windows-import.log, windows-export.log -Raw -ErrorAction SilentlyContinue) -join "`n"
+          if ($importExportText -match "ERROR:|WARNING:") { throw "unexpected Godot warning/error during import or export" }
+          if ($importExportText -match "res://docs/") { throw "governance docs leaked into the exported package" }
 
       - name: Launch exported build outside the editor
         shell: pwsh
@@ -194,7 +216,8 @@ jobs:
           $program = if ($console) { $console.FullName } else { (Resolve-Path "build/windows/ASH_REQUIEM.exe").Path }
           $stdoutPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stdout.log"
           $stderrPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stderr.log"
-          $process = Start-Process -FilePath $program -ArgumentList "--", "--smoke-test" -PassThru -NoNewWindow -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+          $arguments = @("--rendering-driver", "d3d12", "--audio-driver", "Dummy", "--", "--smoke-test")
+          $process = Start-Process -FilePath $program -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
           if (-not $process.WaitForExit(30000)) {
             $process.Kill($true)
             throw "exported build did not exit within 30 seconds"
@@ -206,6 +229,7 @@ jobs:
           if ($process.ExitCode -ne 0) { throw "exported build exited with $($process.ExitCode)" }
           if ($stdout -notmatch "ASH_REQUIEM_BOOTSTRAP_READY") { throw "startup marker missing" }
           if ($stdout -notmatch "ASH_REQUIEM_BOOTSTRAP_FRAME_READY") { throw "frame marker missing" }
+          if (($stdout + $stderr) -match "ERROR:|WARNING:") { throw "unexpected Godot warning/error during exported-build launch" }
 
       - name: Upload Windows build and logs
         if: always()
