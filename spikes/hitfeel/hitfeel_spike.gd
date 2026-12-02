@@ -77,6 +77,7 @@ var _camera_impulse_elapsed: float = 0.0
 var _camera_impulse_started_count: int = 0
 
 var _last_sweep_sample_count: int = 0
+var _last_query_center := Vector3.ZERO
 var _last_raw_candidate_count: int = 0
 var _last_unique_candidate_count: int = 0
 var _max_raw_candidate_count: int = 0
@@ -209,6 +210,7 @@ func start_attack() -> bool:
 	_action_time = 0.0
 	_phase = PHASE_STARTUP
 	_last_sweep_sample_count = 0
+	_last_query_center = Vector3.ZERO
 	_last_raw_candidate_count = 0
 	_last_unique_candidate_count = 0
 	_max_raw_candidate_count = 0
@@ -316,6 +318,7 @@ func get_snapshot() -> Dictionary:
 		"camera_impulse_remaining": snappedf(_camera_impulse_remaining, 0.000001),
 		"camera_impulse_started_count": _camera_impulse_started_count,
 		"last_sweep_sample_count": _last_sweep_sample_count,
+		"last_query_center": _vec3_array(_last_query_center),
 		"last_raw_candidate_count": _last_raw_candidate_count,
 		"last_unique_candidate_count": _last_unique_candidate_count,
 		"max_raw_candidate_count": _max_raw_candidate_count,
@@ -363,6 +366,7 @@ func probe_apply_swept_attack(from_point: Vector3, to_point: Vector3) -> bool:
 	_action_time = ACTIVE_START
 	_phase = PHASE_ACTIVE
 	_last_sweep_sample_count = 0
+	_last_query_center = Vector3.ZERO
 	_last_raw_candidate_count = 0
 	_last_unique_candidate_count = 0
 	_last_distinct_collider_count = 0
@@ -418,6 +422,7 @@ func _run_swept_query(from_point: Vector3, to_point: Vector3) -> void:
 	var ids: Array[String] = result["ids"]
 	var first_samples: Dictionary = result["first_samples"]
 	_last_sweep_sample_count = int(result["sample_count"])
+	_last_query_center = to_point
 	_last_raw_candidate_count = int(result["raw_candidate_count"])
 	_last_unique_candidate_count = ids.size()
 	_last_distinct_collider_count = int(result["distinct_collider_count"])
@@ -659,6 +664,7 @@ func _reset_transient_state() -> void:
 	_camera_impulse_elapsed = 0.0
 	_camera_impulse_started_count = 0
 	_last_sweep_sample_count = 0
+	_last_query_center = Vector3.ZERO
 	_last_raw_candidate_count = 0
 	_last_unique_candidate_count = 0
 	_max_raw_candidate_count = 0
@@ -880,7 +886,7 @@ func _update_hud() -> void:
 	registry_ids.sort()
 	var primary: Dictionary = get_receiver_snapshot("primary")
 	var secondary: Dictionary = get_receiver_snapshot("secondary")
-	_hud.text = "P1-F03 ONE-HIT-FEEL SPIKE\nScenario: %s\n%s\nPresentation: %s   Phase: %s   action_t=%0.3f\nAttack instance: %d   registry: %s   accepted hits: %d   last: %s\nSweep samples: %d   raw candidates: %d   unique: %d\nHitstop: %0.3f   pause steps: %d   Camera impulse: %0.3f\nPrimary hits/reactions: %d/%d   Secondary: %d/%d\n\nJ attack   P presentation   [/] scenario   R reset   F1 debug" % [
+	_hud.text = "P1-F03 ONE-HIT-FEEL SPIKE\nScenario: %s\n%s\nPresentation: %s   Phase: %s   action_t=%0.3f\nAttack instance: %d   registry: %s   accepted hits: %d   last: %s\nSweep samples: %d   query center: %0.2f,%0.2f,%0.2f   raw: %d   unique: %d\nHitstop: %0.3f   pause steps: %d   Camera impulse: %0.3f / amp %0.2f\nPrimary hits/reactions: %d/%d   Secondary: %d/%d\n\nJ attack   P presentation   [/] scenario   R reset   F1 debug" % [
 		get_scenario_id(),
 		String(SCENARIO_HELP[get_scenario_id()]),
 		"ON" if _presentation_enabled else "OFF",
@@ -891,11 +897,15 @@ func _update_hud() -> void:
 		_accepted_hit_count,
 		_last_attack_outcome,
 		_last_sweep_sample_count,
+		_last_query_center.x,
+		_last_query_center.y,
+		_last_query_center.z,
 		_last_raw_candidate_count,
 		_last_unique_candidate_count,
 		_hitstop_remaining,
 		_hitstop_pause_steps,
 		_camera_impulse_remaining,
+		CAMERA_IMPULSE_AMPLITUDE,
 		int(primary.get("logical_hits", 0)),
 		int(primary.get("reaction_count", 0)),
 		int(secondary.get("logical_hits", 0)),
