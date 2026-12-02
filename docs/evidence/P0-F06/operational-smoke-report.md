@@ -1,40 +1,42 @@
 # P0-F06 Operational Smoke Report
 
 - **Candidate:** `9edc5b48e4c94d19523ced117a371f8349f07c39`
-- **Status:** PREMERGE_PASS / MAIN_PENDING
+- **Delivered main merge:** `605893028ec4233e82ab6db82b6a2736ed25fc0c`
+- **Status:** PASS
 - **Date:** 2026-12-02 ICT
 - **Player-facing playtest:** not applicable
-- **Permanent PR CI:** https://github.com/rua-den/ash-requiem/actions/runs/46896895719
+- **Candidate permanent CI:** https://github.com/rua-den/ash-requiem/actions/runs/46896895719
 - **Controlled-failure QA:** https://github.com/rua-den/ash-requiem/actions/runs/46897224856
+- **Main permanent CI:** https://github.com/rua-den/ash-requiem/actions/runs/46898200793
 
-## Permanent CI observation
+## Candidate operation
 
-Both permanent jobs ran from exact PR head `9edc5b48e4c94d19523ced117a371f8349f07c39`.
+Both permanent CI jobs checked out exact candidate `9edc5b48e4c94d19523ced117a371f8349f07c39`.
 
-### Linux
+Linux reproduced the canonical full local-equivalent path on verified Godot 4.7.2 and passed governance, 35 Python tests, P0-F04 harness, P0-F02 bootstrap and P0-F03 convention regression.
 
-The job verified the official Godot archive and exact version, ran the canonical full wrapper against the accepted READY base, reproduced the bounded bootstrap and P0-F03 convention checks, and retained diagnostics for 3 days. All stages succeeded.
+Windows checksum-verified the official editor/templates, clean-imported, exported the existing Windows Development preset and launched the exported build outside the editor with both bootstrap markers.
 
-### Windows
+Captured Godot logs contain no unexpected `ERROR:` or `WARNING:`. A 7-Zip archive-probing warning occurred in the tool extraction step only and is not a Godot diagnostic.
 
-The job checksum-verified the official Windows editor and export templates, clean-imported the project, exported the existing `Windows Development` preset and launched the exported build outside the editor. It exited 0 and emitted both bootstrap READY markers. Captured Godot logs contain no `ERROR:` or `WARNING:`.
+## Controlled negative operation
 
-A 7-Zip archive-probing warning occurred during tool extraction only; the archive hashes and required extracted template files were verified and the subsequent Godot stages succeeded.
+The isolated QA branch pinned the same product candidate. With only `AR_TEST_INCLUDE_FAILURE=1` changed at invocation time, the canonical wrapper failed exactly at the intentional fixture, emitted the exact expected summary and then `AR_P0_F06_NEGATIVE_VERIFIED`. This proves the normal hosted path blocks a real test failure without contaminating permanent CI.
 
-## Controlled negative observation
+## Main operation
 
-The isolated QA job used the same candidate with step-local `AR_TEST_INCLUDE_FAILURE=1`. It failed only after proving the default fixture PASS, the intentional sentinel FAIL and wrapper exit 1, then emitted `AR_P0_F06_NEGATIVE_VERIFIED`. The red conclusion is required proof rather than product CI.
+Merge commit `605893028ec4233e82ab6db82b6a2736ed25fc0c` triggered permanent CI with no path filter:
+
+- main Governance 46898200826 PASS;
+- P0-F06 CI 46898200793 PASS;
+- Linux exact-main check PASS;
+- Windows exact-main export/launch PASS;
+- artifacts retained for 3 days.
+
+This closes the mandatory main-push observation.
 
 ## Product/QA history audit
 
-Product candidate changed only:
+Product history contains the permanent P0-F06 workflow, the retirement of historical P0-F02 workflow, local-equivalence docs and evidence/status only. The controlled-failure workflow remains isolated on `qa/p0-f06-ci` and never entered the product branch or main.
 
-- historical `.github/workflows/p0-f02-bootstrap.yml` → permanent `.github/workflows/p0-f06-ci.yml`;
-- `docs/EXECUTION_PROTOCOL.md`;
-- P0-F06 spec/status work-log metadata.
-
-The QA workflow exists only on `qa/p0-f06-ci` and is absent from the product candidate.
-
-## Remaining operational step
-
-After merge, inspect exact main merge SHA in both unchanged Governance and permanent P0-F06 CI. T01/T04 and final feature/phase completion remain pending until those jobs are green.
+**Operational verdict: PASS**

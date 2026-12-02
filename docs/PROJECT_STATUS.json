@@ -5,18 +5,19 @@
     "revision": 1,
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
-  "active_phase": "P0",
-  "active_feature": "P0-F06",
+  "active_phase": "P1",
+  "active_feature": "P1-F01",
   "phases": {
     "P0": {
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "gate_evidence": [],
       "verified_commit": null
     },
     "P1": {
-      "status": "PLANNED",
+      "status": "BLOCKED",
       "gate_evidence": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "notes": "P0 feature completion is being closed through the P0 phase gate. P1-F01 is selected only for readiness; no P1 spike implementation has started."
     },
     "P2": {
       "status": "PLANNED",
@@ -138,20 +139,30 @@
       "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
     },
     "P0-F06": {
-      "status": "TESTING",
+      "status": "PASS",
       "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
       "gate_evidence": "docs/evidence/P0-F06/gate.json",
       "blockers": [],
-      "notes": "Frozen product candidate 9edc5b48e4c94d19523ced117a371f8349f07c39. PR Governance, permanent Linux/Windows CI and marker-verified negative QA pass premerge; T01/T04 await completion-head/main delivery observations.",
+      "notes": "Final candidate 9edc5b48e4c94d19523ced117a371f8349f07c39 passes T01-T08. PR/completion/main Governance and permanent Linux/Windows CI are green; marker-verified controlled-failure QA passes; review and DoD complete.",
       "test_evidence": [
         "docs/evidence/P0-F06/test-report.md"
       ],
       "playtest_evidence": [
         "docs/evidence/P0-F06/operational-smoke-report.md"
-      ]
+      ],
+      "review_evidence": [
+        "docs/evidence/P0-F06/readiness-review.md",
+        "docs/evidence/P0-F06/review-report.md"
+      ],
+      "verified_commit": "9edc5b48e4c94d19523ced117a371f8349f07c39"
     },
     "P1-F01": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
+      "blockers": [
+        "P1-F01 readiness packet/gate, stable scenarios/metrics and cold readiness review are not yet complete."
+      ],
+      "notes": "Selected as the next feature only for readiness after P0 phase closure. No spike implementation has started."
     },
     "P1-F02": {
       "status": "PLANNED"
@@ -301,6 +312,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Froze P0-F06 candidate after green PR Governance/Linux/Windows CI and verified expected-red QA; main delivery proof remains pending."
+    "reason": "Closed P0-F06 PASS after candidate/main permanent CI and controlled-failure proof; moved P0 to phase REVIEW and selected P1-F01 as BLOCKED/readiness only."
   }
 }

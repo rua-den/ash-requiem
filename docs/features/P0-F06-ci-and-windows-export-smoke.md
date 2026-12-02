@@ -1,7 +1,7 @@
 # P0-F06 — CI and Windows export smoke
 
 - **Phase:** P0
-- **Status:** TESTING
+- **Status:** PASS
 - **Planning baseline:** `517b99a10122669909d1a1a977d0cfb12a33b5a1`
 - **Dependencies:** P0-F02 PASS, P0-F04 PASS, P0-F05 PASS
 - **Catalog:** P0-F06 — CI and Windows export smoke
@@ -300,3 +300,10 @@ The existing Governance workflow, canonical scripts, project settings, export pr
 Product candidate `9edc5b48e4c94d19523ced117a371f8349f07c39` is frozen. PR Governance and permanent Linux/Windows CI are green on the candidate, and isolated QA run 46897224856 provides marker-verified expected-red proof. T02, T03 and T05–T08 pass. T01/T04 remain pending only for completion-head/main delivery observations.
 
 No candidate code/workflow change is permitted after this freeze except a reviewed fix followed by full rerun. Evidence/status commits may follow without changing the frozen product behavior.
+
+
+## 14. Completion — 2026-12-02
+
+Frozen product candidate `9edc5b48e4c94d19523ced117a371f8349f07c39` passes P0-F06-T01 through T08. It was delivered by merge commit `605893028ec4233e82ab6db82b6a2736ed25fc0c`, which then passed unchanged Governance and permanent Linux/Windows CI on main. Full scope review and DoD are PASS with zero open BLOCKER/MAJOR/MINOR.
+
+P0-F06 is complete. This closure performs no P1 spike implementation; it moves P0 into phase review and opens P1-F01 only as BLOCKED/readiness work.
