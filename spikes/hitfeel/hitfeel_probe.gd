@@ -113,11 +113,23 @@ func _case_t03_repeat_100(spike) -> void:
 	spike.set_presentation_enabled(false)
 	await physics_frame
 
-	for _index in range(100):
+	for attack_index in range(100):
 		spike.prepare_repeat()
 		await physics_frame
-		var steps: int = _run_attack_to_idle(spike, 64)
-		_expect(steps > 0, "T03 attack failed to complete during 100-hit soak")
+		var before_start: Dictionary = spike.get_snapshot()
+		var before_registry: Array = before_start["registry"]
+		if attack_index > 0:
+			_expect(before_registry == ["primary"], "T03 prepare_repeat cleared prior instance registry before new attack")
+		_expect(spike.start_attack(), "T03 attack start rejected during 100-hit soak")
+		var after_start: Dictionary = spike.get_snapshot()
+		var after_registry: Array = after_start["registry"]
+		_expect(after_registry.is_empty(), "T03 new attack instance did not clear receiver registry")
+		var steps: int = 0
+		while not spike.is_idle() and steps < 64:
+			spike.step_simulation(STEP)
+			steps += 1
+		_expect(spike.is_idle(), "T03 attack failed to complete during 100-hit soak")
+		_expect(steps > 0, "T03 attack used zero simulation steps")
 
 	var events: Array[Dictionary] = spike.get_hit_events()
 	var unique_instances: Dictionary = {}
