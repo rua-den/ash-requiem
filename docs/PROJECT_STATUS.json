@@ -105,9 +105,9 @@
       "status": "BLOCKED",
       "spec": "docs/features/P0-F04-test-harness.md",
       "blockers": [
-        "P0-F04-B01: complete the test harness readiness packet, gate, and readiness review."
+        "P0-F04-B01: verify the designated owner push triggers GitHub Actions before READY."
       ],
-      "notes": "Closure-only planning handoff after P0-F03. Complete readiness before implementation."
+      "notes": "Owner accepted ADR-0007 and designated rua-den for the QA branch. Harness and QA workflow work wait for READY."
     },
     "P0-F05": {
       "status": "PLANNED"
@@ -266,6 +266,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "Codex",
-    "reason": "Record the verified P0-F03 candidate and DoD, and hand off planning to P0-F04."
+    "reason": "Record owner acceptance of ADR-0007 and the outstanding Actions preflight."
   }
 }
