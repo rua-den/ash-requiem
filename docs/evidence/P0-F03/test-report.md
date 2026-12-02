@@ -1,7 +1,7 @@
 # P0-F03 Test Report — candidate testing handoff
 
 - **Feature:** P0-F03 — Input, collision, debug, and reference conventions
-- **Candidate:** `756927ef897b6d27a2c10b4c7638fa0fe8266950`
+- **Candidate:** `50226cf9b0895344163c1eae5742b7b2c1005e87`
 - **Date:** 2026-12-02
 - **Report status:** IN_PROGRESS
 - **Builder:** OpenAI GPT-5.6 Sol
@@ -342,3 +342,16 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 ````
 
 </details>
+
+
+## Fix candidate after Milo finding
+
+Milo's Linux run on the original frozen candidate `756927ef897b6d27a2c10b4c7638fa0fe8266950` found a real parse blocker at `validate_conventions.gd:267`: Godot 4.7.2 treats Variant inference there as a warning promoted to a parse error. The diagnostic one-line explicit type annotation made T01–T07 pass in Milo's isolated copy.
+
+The same one-line fix is now committed as implementation candidate `50226cf9b0895344163c1eae5742b7b2c1005e87`:
+
+```gdscript
+var actual: Variant = ProjectSettings.get_setting(key, null)
+```
+
+No acceptance case is promoted to PASS from the diagnostic copy. The committed fix candidate must be rerun. Linux evidence already established governance, clean import/bootstrap, disabled probe exits, enabled probe readiness, clean-cache/path-with-spaces behavior, official template checksum, and Windows cross-export on the preceding candidate; all affected runtime checks must be repeated or explicitly confirmed against the fix candidate before closure. Physical Windows launch/reference capture and T10 remain mandatory.

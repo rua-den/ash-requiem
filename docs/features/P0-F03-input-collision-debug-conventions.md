@@ -269,7 +269,7 @@ All universal FEATURE_WORKFLOW §5 DoD items apply. Require:
 - Gate: docs/evidence/P0-F03/gate.json (readiness READY; candidate frozen; tests/manual/review/DoD are not yet PASS)
 - Readiness: docs/evidence/P0-F03/readiness-review.md (READY via repository-permitted SELF-REVIEW fallback; zero open BLOCKER/MAJOR)
 - Completion-only: docs/evidence/P0-F03/reference-environment.md, test-report.md, operational-smoke-report.md, review-report.md
-- Candidate commit: `756927ef897b6d27a2c10b4c7638fa0fe8266950` (frozen implementation candidate; evidence-only handoff commit may follow).
+- Candidate commit: `50226cf9b0895344163c1eae5742b7b2c1005e87` (fix candidate after Milo runtime parse finding; retest pending).
 - Remote CI: readiness merge Governance run 46834520493 PASS on `55f3be19fb489e2fd6f3b25b719a3be4db060374`; implementation candidate requires fresh validation.
 
 ## 16. Work log and handoff
@@ -291,3 +291,8 @@ The implementation is restricted to the exact `project.godot` InputMap/3D layer 
 Implementation candidate `756927ef897b6d27a2c10b4c7638fa0fe8266950` is frozen for testing. Full diff versus readiness main contains only the exact project settings, feature-local validator/probe, P0-F03 spec and status paths authorized by §4. Static audit found no future gameplay, gamepad mapping, generic input framework, plugin, CI change, asset or protected-contract edit.
 
 Builder environment cannot execute Godot and therefore does not claim T01–T08 runtime PASS. `docs/evidence/P0-F03/test-report.md`, `operational-smoke-report.md` and `reference-environment.md` contain the exact Windows commands and physical-keyboard procedure for @milo. The feature remains TESTING until that evidence returns and any resulting fixes are retested.
+
+
+### Runtime finding / fix — 2026-12-02
+
+@milo tested the frozen candidate and found a Godot 4.7.2 parse blocker in `validate_conventions.gd` caused by inferred `Variant` being treated as an error. The diagnostic explicit type annotation produced T01–T07 PASS on Linux. The exact one-line fix is committed in `50226cf9b0895344163c1eae5742b7b2c1005e87`. Feature remains TESTING; diagnostic results are not substituted for committed-candidate proof, and physical Windows keyboard evidence remains required.

@@ -98,7 +98,7 @@
       ],
       "verified_commit": null,
       "blockers": [],
-      "notes": "Implementation candidate 756927ef897b6d27a2c10b4c7638fa0fe8266950 frozen. Static scope audit is clean; Godot/runtime and physical Windows keyboard proof are pending @milo. No gamepad parity or implementation is claimed."
+      "notes": "Milo found a real parse blocker on candidate 756927ef; exact one-line Variant annotation fix committed as 50226cf9b0895344163c1eae5742b7b2c1005e87. Committed candidate retest and physical Windows T10 remain pending; no PASS claimed."
     },
     "P0-F04": {
       "status": "PLANNED"
@@ -260,6 +260,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Frozen P0-F03 implementation candidate and moved to TESTING; prepared Windows/runtime evidence handoff without claiming PASS."
+    "reason": "Recorded Milo runtime failure and committed the exact validator Variant-typing fix; P0-F03 remains TESTING pending retest and Windows physical evidence."
   }
 }
