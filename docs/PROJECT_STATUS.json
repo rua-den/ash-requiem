@@ -8,58 +8,24 @@
   "active_phase": "P0",
   "active_feature": "P0-F01",
   "phases": {
-    "P0": {
-      "status": "IN_PROGRESS",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P1": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P2": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P3": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P4": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P5": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P6": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P7": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    }
+    "P0": { "status": "IN_PROGRESS", "gate_evidence": [], "verified_commit": null },
+    "P1": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P2": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P3": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P4": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P5": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P6": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
+    "P7": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null }
   },
   "features": {
     "P0-F01": {
-      "status": "REVIEW",
+      "status": "FIXING",
       "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
-      "test_evidence": [
-        "docs/evidence/P0-F01/test-report.md"
-      ],
-      "review_evidence": [],
+      "test_evidence": ["docs/evidence/P0-F01/test-report.md"],
+      "review_evidence": ["docs/evidence/P0-F01/review-report.md"],
       "playtest_evidence": [],
       "verified_commit": null,
-      "blockers": []
+      "blockers": ["P0-F01-R04: remote CI must validate base-to-head transitions and protected-file diffs"]
     },
     "P0-F02": { "status": "PLANNED" },
     "P0-F03": { "status": "PLANNED" },
@@ -119,6 +85,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Pro",
-    "reason": "P0-F01 automated testing passed; entering formal review"
+    "reason": "P0-F01 review found remote base-diff enforcement gap; entering FIXING"
   }
 }
