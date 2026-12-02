@@ -1,20 +1,13 @@
-name: P0-F02 Bootstrap Smoke
+name: P0-F06 Runtime and Windows CI
 
 on:
   push:
     branches: [main]
-    paths:
-      - project.godot
-      - export_presets.cfg
-      - .gitignore
-      - .gitattributes
-      - docs/.gdignore
-      - bootstrap/**
-      - .github/workflows/p0-f02-bootstrap.yml
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: p0-f02-bootstrap-${{ github.ref }}
+  group: p0-f06-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -30,12 +23,46 @@ env:
 
 jobs:
   linux-headless:
-    name: Linux import and headless smoke
+    name: Linux headless project checks
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout exact product target
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Resolve target and base
+        id: refs
+        shell: bash
+        env:
+          TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$TARGET_SHA"
+          base_ref="$PR_BASE_SHA"
+          if [[ -z "$base_ref" ]]; then
+            base_ref="$PUSH_BEFORE_SHA"
+          fi
+          if [[ -n "$base_ref" && ! "$base_ref" =~ ^0+$ ]]; then
+            git cat-file -e "$base_ref^{commit}"
+            echo "base_ref=$base_ref" >> "$GITHUB_OUTPUT"
+            echo "Using base: $base_ref"
+          else
+            echo "base_ref=" >> "$GITHUB_OUTPUT"
+            echo "No usable base; full-tree validation only."
+          fi
+          echo "target_sha=$actual" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$actual" | tee p0-f06-target-sha.log
 
       - name: Download and verify Godot
         shell: bash
@@ -52,107 +79,98 @@ jobs:
           version="$(./Godot_v4.7.2-stable_linux.x86_64 --version)"
           test "$version" = "$GODOT_EXPECTED_VERSION"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
-          printf '%s\n' "$version" | tee "$GITHUB_WORKSPACE/godot-linux-version.log"
+          printf '%s\n' "$version" | tee "$GITHUB_WORKSPACE/p0-f06-linux-version.log"
 
-      - name: Validate locked project settings and scope
-        shell: python
-        run: |
-          from pathlib import Path
-
-          text = Path("project.godot").read_text(encoding="utf-8")
-          required = [
-              'config/name="ASH REQUIEM"',
-              'run/main_scene="res://bootstrap/main.tscn"',
-              'run/max_fps=60',
-              'common/physics_ticks_per_second=60',
-              '3d/physics_engine="Jolt Physics"',
-              'renderer/rendering_method="forward_plus"',
-          ]
-          missing = [item for item in required if item not in text]
-          if missing:
-              raise SystemExit(f"missing locked settings: {missing}")
-
-          preset = Path("export_presets.cfg").read_text(encoding="utf-8")
-          preset_required = [
-              'name="Windows Development"',
-              'platform="Windows Desktop"',
-              'export_path="build/windows/ASH_REQUIEM.exe"',
-              'binary_format/architecture="x86_64"',
-          ]
-          preset_missing = [item for item in preset_required if item not in preset]
-          if preset_missing:
-              raise SystemExit(f"missing Windows preset settings: {preset_missing}")
-
-          if not Path("docs/.gdignore").is_file():
-              raise SystemExit("docs/.gdignore is required to keep governance files out of Godot imports and exports")
-
-          forbidden = [Path("game"), Path("spikes"), Path("addons"), Path("third_party")]
-          present = [str(path) for path in forbidden if path.exists()]
-          if present:
-              raise SystemExit(f"forbidden P0-F02 paths exist: {present}")
-
-      - name: Clean import and startup smoke
+      - name: Run canonical full checks
         shell: bash
+        env:
+          BASE_REF: ${{ steps.refs.outputs.base_ref }}
+          HOME: ${{ runner.temp }}/p0-f06-home
+          XDG_DATA_HOME: ${{ runner.temp }}/p0-f06-home/.local/share
+          XDG_CONFIG_HOME: ${{ runner.temp }}/p0-f06-home/.config
+          XDG_CACHE_HOME: ${{ runner.temp }}/p0-f06-home/.cache
         run: |
           set -euo pipefail
-          rm -rf .godot
-          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --editor --quit 2>&1 | tee linux-import.log
-          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee linux-smoke.log
-          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-smoke.log
-          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-smoke.log
-          if grep -E "ERROR:|WARNING:" linux-import.log linux-smoke.log; then
-            echo "Unexpected Godot warning/error in initial smoke" >&2
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          if [[ -n "$BASE_REF" ]]; then
+            python scripts/run_checks.py --all --require-godot --base-ref "$BASE_REF" 2>&1 | tee p0-f06-run-checks.log
+          else
+            python scripts/run_checks.py --all --require-godot 2>&1 | tee p0-f06-run-checks.log
+          fi
+          if grep -E "ERROR:|WARNING:" p0-f06-run-checks.log; then
+            echo "Unexpected Godot ERROR/WARNING in canonical wrapper" >&2
             exit 1
           fi
 
-      - name: Cache independence smoke
+      - name: Run bounded bootstrap regression
         shell: bash
+        env:
+          HOME: ${{ runner.temp }}/p0-f06-home
+          XDG_DATA_HOME: ${{ runner.temp }}/p0-f06-home/.local/share
+          XDG_CONFIG_HOME: ${{ runner.temp }}/p0-f06-home/.config
+          XDG_CACHE_HOME: ${{ runner.temp }}/p0-f06-home/.cache
         run: |
           set -euo pipefail
-          rm -rf .godot
-          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --editor --quit 2>&1 | tee linux-clean-import.log
-          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee linux-clean-smoke.log
-          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-clean-smoke.log
-          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-clean-smoke.log
-          if grep -E "ERROR:|WARNING:" linux-clean-import.log linux-clean-smoke.log; then
-            echo "Unexpected Godot warning/error after cache removal" >&2
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee p0-f06-bootstrap.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" p0-f06-bootstrap.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" p0-f06-bootstrap.log
+          if grep -E "ERROR:|WARNING:" p0-f06-bootstrap.log; then
+            echo "Unexpected Godot ERROR/WARNING in bootstrap regression" >&2
             exit 1
           fi
 
-      - name: Path-with-spaces smoke
+      - name: Run P0-F03 convention regression
         shell: bash
+        env:
+          HOME: ${{ runner.temp }}/p0-f06-home
+          XDG_DATA_HOME: ${{ runner.temp }}/p0-f06-home/.local/share
+          XDG_CONFIG_HOME: ${{ runner.temp }}/p0-f06-home/.config
+          XDG_CACHE_HOME: ${{ runner.temp }}/p0-f06-home/.cache
         run: |
           set -euo pipefail
-          target="$RUNNER_TEMP/ash requiem bootstrap"
-          mkdir -p "$target"
-          rsync -a --exclude .git --exclude .godot --exclude build "$GITHUB_WORKSPACE/" "$target/"
-          "$GODOT_BIN" --headless --path "$target" --editor --quit 2>&1 | tee linux-spaces-import.log
-          "$GODOT_BIN" --headless --path "$target" -- --smoke-test 2>&1 | tee linux-spaces-smoke.log
-          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-spaces-smoke.log
-          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-spaces-smoke.log
-          if grep -E "ERROR:|WARNING:" linux-spaces-import.log linux-spaces-smoke.log; then
-            echo "Unexpected Godot warning/error in path-with-spaces smoke" >&2
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --script res://tests/p0_f03/validate_conventions.gd 2>&1 | tee p0-f06-p0-f03.log
+          for case_id in P0-F03-T01 P0-F03-T02 P0-F03-T03 P0-F03-T04 P0-F03-T05 P0-F03-T06 P0-F03-T07; do
+            grep -F "$case_id PASS" p0-f06-p0-f03.log
+          done
+          grep -F "AR_P0_F03_AUTOMATED_SUMMARY PASS cases=7" p0-f06-p0-f03.log
+          if grep -E "ERROR:|WARNING:" p0-f06-p0-f03.log; then
+            echo "Unexpected Godot ERROR/WARNING in P0-F03 regression" >&2
             exit 1
           fi
 
-      - name: Upload Linux smoke logs
+      - name: Upload Linux CI logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p0-f02-linux-smoke-${{ github.sha }}
+          name: p0-f06-linux-${{ github.run_id }}
           path: |
-            godot-linux-version.log
-            linux-*.log
+            p0-f06-target-sha.log
+            p0-f06-linux-version.log
+            p0-f06-run-checks.log
+            p0-f06-bootstrap.log
+            p0-f06-p0-f03.log
           retention-days: 3
           if-no-files-found: error
 
   windows-export:
-    name: Windows export and launch smoke
+    name: Windows development export and launch
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout
+      - name: Checkout exact product target
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Verify target SHA
+        shell: pwsh
+        env:
+          TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:TARGET_SHA) { throw "target SHA mismatch: $actual != $env:TARGET_SHA" }
+          $actual | Set-Content p0-f06-windows-target-sha.log
 
       - name: Download and verify Godot and templates
         shell: pwsh
@@ -179,15 +197,15 @@ jobs:
           $version = (& $godot.FullName --version).Trim()
           if ($version -ne $env:GODOT_EXPECTED_VERSION) { throw "unexpected Godot version: $version" }
           "GODOT_BIN=$($godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $version | Set-Content (Join-Path $env:GITHUB_WORKSPACE "godot-windows-version.log")
+          $version | Set-Content (Join-Path $env:GITHUB_WORKSPACE "p0-f06-windows-version.log")
 
           $extractDir = Join-Path $toolDir "templates-extract"
           New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
           & 7z.exe x $env:GODOT_TEMPLATE_ARCHIVE "templates/windows_debug_x86_64.exe" "templates/windows_release_x86_64.exe" "templates/version.txt" "-o$extractDir" -y | Out-Host
           if ($LASTEXITCODE -gt 1) { throw "template extraction failed with exit code $LASTEXITCODE" }
-          $templateDir = Join-Path $env:APPDATA "Godot\export_templates\4.7.2.stable"
+          $templateDir = Join-Path $env:APPDATA "Godot/export_templates/4.7.2.stable"
           New-Item -ItemType Directory -Path $templateDir -Force | Out-Null
-          Copy-Item (Join-Path $extractDir "templates\*") $templateDir -Force
+          Copy-Item (Join-Path $extractDir "templates/*") $templateDir -Force
           foreach ($required in @("windows_debug_x86_64.exe", "windows_release_x86_64.exe", "version.txt")) {
             if (-not (Test-Path (Join-Path $templateDir $required))) { throw "missing installed template: $required" }
           }
@@ -198,15 +216,15 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           Remove-Item .godot -Recurse -Force -ErrorAction SilentlyContinue
-          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --editor --quit 2>&1 | Tee-Object windows-import.log
+          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --editor --quit 2>&1 | Tee-Object p0-f06-windows-import.log
           if ($LASTEXITCODE -ne 0) { throw "Godot import failed with exit code $LASTEXITCODE" }
           New-Item -ItemType Directory -Path "build/windows" -Force | Out-Null
-          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --export-debug "Windows Development" "build/windows/ASH_REQUIEM.exe" 2>&1 | Tee-Object windows-export.log
+          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --export-debug "Windows Development" "build/windows/ASH_REQUIEM.exe" 2>&1 | Tee-Object p0-f06-windows-export.log
           if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
           if (-not (Test-Path "build/windows/ASH_REQUIEM.exe")) { throw "exported executable missing" }
-          $importExportText = (Get-Content windows-import.log, windows-export.log -Raw -ErrorAction SilentlyContinue) -join "`n"
-          if ($importExportText -match "ERROR:|WARNING:") { throw "unexpected Godot warning/error during import or export" }
-          if ($importExportText -match "res://docs/") { throw "governance docs leaked into the exported package" }
+          $text = (Get-Content p0-f06-windows-import.log, p0-f06-windows-export.log -Raw -ErrorAction SilentlyContinue) -join [Environment]::NewLine
+          if ($text -match "ERROR:|WARNING:") { throw "unexpected Godot warning/error during import or export" }
+          if ($text -match "res://docs/") { throw "governance docs leaked into the exported package" }
 
       - name: Launch exported build outside the editor
         shell: pwsh
@@ -214,8 +232,8 @@ jobs:
           $ErrorActionPreference = "Stop"
           $console = Get-ChildItem "build/windows" -Filter "*.console.exe" | Select-Object -First 1
           $program = if ($console) { $console.FullName } else { (Resolve-Path "build/windows/ASH_REQUIEM.exe").Path }
-          $stdoutPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stdout.log"
-          $stderrPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stderr.log"
+          $stdoutPath = Join-Path $env:GITHUB_WORKSPACE "p0-f06-windows-launch-stdout.log"
+          $stderrPath = Join-Path $env:GITHUB_WORKSPACE "p0-f06-windows-launch-stderr.log"
           $arguments = @("--rendering-driver", "d3d12", "--audio-driver", "Dummy", "--", "--smoke-test")
           $process = Start-Process -FilePath $program -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
           if (-not $process.WaitForExit(30000)) {
@@ -235,10 +253,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p0-f02-windows-smoke-${{ github.sha }}
+          name: p0-f06-windows-${{ github.run_id }}
           path: |
             build/windows/**
-            godot-windows-version.log
-            windows-*.log
+            p0-f06-windows-*.log
           retention-days: 3
           if-no-files-found: error

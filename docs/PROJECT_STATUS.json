@@ -138,11 +138,11 @@
       "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
     },
     "P0-F06": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
       "gate_evidence": "docs/evidence/P0-F06/gate.json",
       "blockers": [],
-      "notes": "ADR-0009 owner-accepted; cold SELF-REVIEW closed with zero BLOCKER/MAJOR. Permanent/QA CI scope, target-SHA semantics, negative proof and rollback are locked. Implementation may start only from the accepted READY base."
+      "notes": "Protected P0-F06 implementation started from accepted ADR-0009 READY base 44bf0d14678c8857488f66b1c0357464e06816f1. Permanent exact-head Linux/Windows CI and local equivalents are being implemented; historical P0-F02 workflow is retired. No PASS claimed."
     },
     "P1-F01": {
       "status": "PLANNED"
@@ -295,6 +295,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Owner instructed the agent to take over the P0-F06 cold review and continue; ADR-0009 accepted, readiness self-review passed, and P0-F06 moved to READY pending delivery of this docs-only base."
+    "reason": "Started P0-F06 protected implementation from the accepted READY base."
   }
 }
