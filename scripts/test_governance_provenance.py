@@ -255,6 +255,44 @@ class ProvenanceUnitTests(unittest.TestCase):
                     provenance.validate_provenance_worktree(errors)
                 self.assertTrue(any(expected in item for item in errors), errors)
 
+    def test_worktree_presence_and_type_are_independent_from_index(self) -> None:
+        with self._archive_root() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "scripts").mkdir()
+            tracked = root / "scripts/owned.py"
+            tracked.write_text("print('owned')\n", encoding="utf-8")
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            row = _row("OWNED-WT", "scripts/owned.py", license_name="PROJECT_OWNED", status="PROJECT_OWNED")
+            row["author"] = "ASH REQUIEM project"
+            row["source_url"] = ""
+            row["source_version"] = ""
+            row["license_proof"] = ""
+            _write_manifest(root, [row])
+            _seed_repo(root)
+
+            tracked.unlink()
+            work_errors: list[str] = []
+            index_errors: list[str] = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(work_errors)
+                provenance.validate_provenance_index(index_errors)
+            self.assertTrue(any("PROV_ACTIVE_MISSING" in item for item in work_errors), work_errors)
+            self.assertEqual(index_errors, [])
+
+            checkout = _git(root, "checkout", "--", "scripts/owned.py")
+            self.assertEqual(checkout.returncode, 0, checkout.stderr)
+            tracked.unlink()
+            tracked.symlink_to("../docs/provenance.md")
+            work_errors = []
+            index_errors = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(work_errors)
+                provenance.validate_provenance_index(index_errors)
+            self.assertTrue(any("PROV_PATH_INVALID" in item for item in work_errors), work_errors)
+            self.assertEqual(index_errors, [])
+
     def test_unregistered_inactive_duplicate_and_path_rejected(self) -> None:
         with self._archive_root() as tmp:
             root = Path(tmp)
@@ -463,6 +501,35 @@ def run_qa_negative() -> int:
         except Exception as exc:
             failures.append(f"range-clean-approved: {exc}")
             print(f"AR_P0_F05_POSITIVE_CASE clean-range FAIL {exc}", file=sys.stderr)
+
+        try:
+            root, _ = _copy_candidate(parent, "worktree-delete-vs-index")
+            tracked = root / "tests/unit/intentional_failure.gd"
+            tracked.unlink()
+            _expect_reject(root, ("--all",), {"PROV_ACTIVE_MISSING"}, "worktree-delete-vs-index")
+            rc, payload, stderr = _validator(root, "--staged")
+            if rc != 0 or payload.get("ok") is not True:
+                raise AssertionError(f"index snapshot changed after unstaged deletion: {payload.get('errors')} {stderr}")
+            print("AR_P0_F05_NEGATIVE_CASE worktree-delete PASS codes=PROV_ACTIVE_MISSING")
+            print("AR_P0_F05_POSITIVE_CASE index-retains-deleted PASS")
+        except Exception as exc:
+            failures.append(f"worktree-delete-vs-index: {exc}")
+            print(f"AR_P0_F05_NEGATIVE_CASE worktree-delete-vs-index FAIL {exc}", file=sys.stderr)
+
+        try:
+            root, _ = _copy_candidate(parent, "worktree-symlink-vs-index")
+            tracked = root / "tests/unit/intentional_failure.gd"
+            tracked.unlink()
+            tracked.symlink_to("../../bootstrap/bootstrap.gd")
+            _expect_reject(root, ("--all",), {"PROV_PATH_INVALID"}, "worktree-symlink-vs-index")
+            rc, payload, stderr = _validator(root, "--staged")
+            if rc != 0 or payload.get("ok") is not True:
+                raise AssertionError(f"index snapshot changed after unstaged type mutation: {payload.get('errors')} {stderr}")
+            print("AR_P0_F05_NEGATIVE_CASE worktree-symlink PASS codes=PROV_PATH_INVALID")
+            print("AR_P0_F05_POSITIVE_CASE index-retains-regular-type PASS")
+        except Exception as exc:
+            failures.append(f"worktree-symlink-vs-index: {exc}")
+            print(f"AR_P0_F05_NEGATIVE_CASE worktree-symlink-vs-index FAIL {exc}", file=sys.stderr)
 
         try:
             root, _ = _copy_candidate(parent, "inactive-present")
