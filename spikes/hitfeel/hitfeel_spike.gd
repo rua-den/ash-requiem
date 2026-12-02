@@ -349,6 +349,7 @@ func get_receiver_snapshot(receiver_id: String) -> Dictionary:
 		"logical_hits": int(receiver["logical_hits"]),
 		"reaction_count": int(receiver["reaction_count"]),
 		"reaction_active": bool(receiver["reaction_active"]),
+		"max_reaction_offset": snappedf(float(receiver["max_reaction_offset"]), 0.000001),
 		"position": _vec3_array(root_node.global_position),
 	}
 
@@ -628,6 +629,10 @@ func _advance_receiver_reactions(delta: float) -> void:
 			var returning: float = (progress - 0.5) * 2.0
 			var return_smooth: float = returning * returning * (3.0 - 2.0 * returning)
 			root_node.position = peak_position.lerp(base_position, return_smooth)
+		receiver["max_reaction_offset"] = maxf(
+			float(receiver["max_reaction_offset"]),
+			root_node.position.distance_to(base_position)
+		)
 		if reaction_time >= TARGET_REACTION_SECONDS - 0.000001:
 			root_node.position = base_position
 			receiver["reaction_active"] = false
@@ -668,6 +673,7 @@ func _apply_scenario_positions() -> void:
 		root_node.position = base_position
 		receiver["reaction_time"] = 0.0
 		receiver["reaction_active"] = false
+		receiver["max_reaction_offset"] = 0.0
 		receiver["reaction_from"] = root_node.position
 		receiver["reaction_to"] = root_node.position
 		receiver["flash_remaining"] = 0.0
@@ -861,6 +867,7 @@ func _create_receiver(
 		"logical_hits": 0,
 		"reaction_count": 0,
 		"reaction_time": 0.0,
+		"max_reaction_offset": 0.0,
 		"reaction_active": false,
 		"reaction_from": position_value,
 		"reaction_to": position_value,
