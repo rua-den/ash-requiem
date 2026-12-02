@@ -68,8 +68,13 @@ class GovernanceValidatorTests(unittest.TestCase):
 
     def test_feature_pass_requires_evidence(self) -> None:
         status = copy.deepcopy(self.baseline)
-        status["features"]["P0-F01"]["status"] = "PASS"
-        status["features"]["P0-F01"]["verified_commit"] = "1234567"
+        entry = status["features"]["P0-F01"]
+        entry["status"] = "PASS"
+        entry["test_evidence"] = []
+        entry["review_evidence"] = []
+        entry["playtest_evidence"] = []
+        entry["verified_commit"] = "1234567"
+        entry["blockers"] = []
         errors = self.validate(status)
         self.assertTrue(any("test_evidence" in value for value in errors), errors)
         self.assertTrue(any("review_evidence" in value for value in errors), errors)
@@ -149,12 +154,7 @@ class GovernanceValidatorTests(unittest.TestCase):
         current["features"]["P0-F01"]["status"] = "PASS"
         errors: list[str] = []
         validator.validate_change_policy(
-            base,
-            current,
-            ["AGENTS.md"],
-            errors,
-            lambda _path: None,
-            "test change",
+            base, current, ["AGENTS.md"], errors, lambda _path: None, "test change"
         )
         self.assertTrue(any("owner-accepted ADR" in value for value in errors), errors)
 
@@ -173,13 +173,12 @@ class GovernanceValidatorTests(unittest.TestCase):
         base["features"]["P0-F01"]["status"] = "PASS"
         current["features"]["P0-F01"]["status"] = "PASS"
         adr = "docs/decisions/ADR-9999-change-policy.md"
-        changed = ["AGENTS.md", adr]
         accepted_text = "- **Status:** ACCEPTED\n- Decision: ACCEPTED\n"
         errors: list[str] = []
         validator.validate_change_policy(
             base,
             current,
-            changed,
+            ["AGENTS.md", adr],
             errors,
             lambda path: accepted_text if path == adr else None,
             "remote commit",
