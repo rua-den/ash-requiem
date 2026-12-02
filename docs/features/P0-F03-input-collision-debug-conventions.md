@@ -1,7 +1,7 @@
 # P0-F03 — Input, collision, debug, and reference conventions
 
 - **Phase:** P0
-- **Status:** PLANNED
+- **Status:** BLOCKED
 - **Owner/builder:** unassigned
 - **Reviewer:** pending clean-context readiness review
 - **Dependencies:** `P0-F02` — PASS
@@ -31,7 +31,7 @@ The missing physical gamepad is therefore no longer a blocker.
 
 ## Planning state
 
-P0-F03 is `PLANNED`, not `BLOCKED`: its dependency has passed and the hardware blocker was removed by ADR-0006, but the full readiness packet and clean-context readiness review are still incomplete.
+The physical-gamepad blocker is removed by ADR-0006. P0-F03 remains `BLOCKED` only because the repository validator requires the selected active feature to be active/blocked rather than `PLANNED`, while its full readiness packet and clean-context readiness review are still incomplete.
 
 Implementation must not begin until the packet resolves exact action names, keyboard bindings, analog deadzone policy for later gamepad support, collision-layer names/bits, debug flags, reference resolution/environment, seed convention, tests, rollback, evidence, and DoD; then the machine gate, spec, and project status must move together to `READY`.
 
@@ -70,7 +70,7 @@ Implementation must not begin until the packet resolves exact action names, keyb
 - `P0-F03-R02`: define stable P0-F03 test IDs and keyboard operational-smoke procedure.
 - `P0-F03-R03`: create the machine-readable gate/readiness evidence and complete independent clean-context readiness review with zero open BLOCKER/MAJOR.
 
-These are planning tasks, not external blockers.
+These are the only remaining blockers. None requires gamepad hardware.
 
 ## Exact next action
 

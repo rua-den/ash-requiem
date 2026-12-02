@@ -83,10 +83,12 @@
       "blockers": []
     },
     "P0-F03": {
-      "status": "PLANNED",
+      "status": "BLOCKED",
       "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
-      "blockers": [],
-      "notes": "ADR-0006 removes the physical-gamepad blocker for P0-F03. Keyboard is the P0 physical input baseline; gamepad parity/hardware smoke is deferred to the first production input/controller feature. Readiness packet/review still required before implementation."
+      "blockers": [
+        "P0-F03-B02: complete the full keyboard-first readiness packet, machine gate, and clean-context readiness review before implementation"
+      ],
+      "notes": "ADR-0006 removed the physical-gamepad blocker. Keyboard is the P0 physical input baseline; gamepad parity/hardware smoke is deferred to the first production input/controller feature."
     },
     "P0-F04": {
       "status": "PLANNED"
@@ -248,6 +250,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Owner selected a keyboard-first P0-F03 baseline. ADR-0006 removed the physical-gamepad blocker; P0-F03 returned to PLANNED pending completion of its readiness packet and review. No input/gameplay implementation has started."
+    "reason": "Owner selected a keyboard-first P0-F03 baseline. ADR-0006 removed the physical-gamepad blocker. P0-F03 remains BLOCKED only until its keyboard-first readiness packet and review are complete; no input/gameplay implementation has started."
   }
 }
