@@ -9,15 +9,17 @@
   "active_feature": "P1-F01",
   "phases": {
     "P0": {
-      "status": "REVIEW",
-      "gate_evidence": [],
-      "verified_commit": null
+      "status": "PASS",
+      "gate_evidence": [
+        "docs/evidence/P0/phase-gate-report.md"
+      ],
+      "verified_commit": "0e517909fcd08ba568111ba1a640324d61349c14"
     },
     "P1": {
       "status": "BLOCKED",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P0-F06 is complete and P0 integrated phase review is being closed. P1-F01 is selected only for readiness; no P1 spike implementation has started."
+      "notes": "P0 phase PASS. P1-F01 is selected only for readiness; its feature gate/scenarios/metrics/review remain incomplete, so P1 implementation is not legal yet."
     },
     "P2": {
       "status": "PLANNED",
@@ -312,6 +314,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Closed P0-F06 PASS on refreshed candidate after ADR-0010 fix and final PR/QA/main proof; moved P0 to REVIEW and selected P1-F01 BLOCKED/readiness."
+    "reason": "P0 integrated phase review passed on final delivered main after the ADR-0010 regression repair; P1-F01 remains BLOCKED pending its own readiness packet."
   }
 }
