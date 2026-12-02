@@ -193,7 +193,7 @@ func reset_lab(clear_history: bool = true) -> void:
 
 
 func prepare_repeat() -> void:
-	_reset_transient_state()
+	_reset_transient_state(false)
 	_apply_scenario_positions()
 	_apply_attack_pose(0.0)
 	_apply_receiver_materials()
@@ -682,13 +682,14 @@ func _apply_scenario_positions() -> void:
 		_receivers[receiver_id] = receiver
 
 
-func _reset_transient_state() -> void:
+func _reset_transient_state(clear_instance_state: bool = true) -> void:
 	_phase = PHASE_IDLE
 	_action_time = 0.0
-	_attack_instance_id = 0
-	_hit_registry.clear()
-	_accepted_hit_count = 0
-	_last_attack_outcome = "NONE"
+	if clear_instance_state:
+		_attack_instance_id = 0
+		_hit_registry.clear()
+		_accepted_hit_count = 0
+		_last_attack_outcome = "NONE"
 	_hitstop_remaining = 0.0
 	_hitstop_pause_steps = 0
 	_hitstop_started_count = 0
