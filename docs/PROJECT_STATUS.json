@@ -16,10 +16,10 @@
       "verified_commit": "0e517909fcd08ba568111ba1a640324d61349c14"
     },
     "P1": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 readiness packet is complete; P0 phase is PASS. No P1 spike implementation has started in this docs-only transition."
+      "notes": "P1-F01 disposable camera spike implementation has started from the accepted READY base. No production camera/targeting/motor/combat implementation is allowed."
     },
     "P2": {
       "status": "PLANNED",
@@ -159,11 +159,11 @@
       "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
     },
     "P1-F01": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
       "gate_evidence": "docs/evidence/P1-F01/gate.json",
       "blockers": [],
-      "notes": "Disposable camera comparison scope, six scenarios, eight base variants, automated metrics/jitter guardrails, manual A/B rubric, provenance and rollback are locked. Implementation has not started."
+      "notes": "Disposable camera comparison scene/controller/probe and project-owned provenance rows are being implemented under spikes/camera only. Manual A/B evidence and candidate review remain pending."
     },
     "P1-F02": {
       "status": "PLANNED"
@@ -313,6 +313,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Completed P1-F01 cold readiness review after P0 PASS; P1 and P1-F01 moved to READY with no implementation yet."
+    "reason": "Started P1-F01 disposable camera spike implementation from the accepted READY base."
   }
 }
