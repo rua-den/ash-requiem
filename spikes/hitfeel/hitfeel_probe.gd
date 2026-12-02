@@ -220,6 +220,11 @@ func _case_t06_hit_whiff(spike) -> void:
 	_expect(String(hit_snapshot["last_attack_outcome"]) == "HIT", "T06 normal contact outcome != HIT")
 	_expect(int(hit_snapshot["hitstop_started_count"]) == 1, "T06 hit did not start exactly one hitstop")
 	_expect(int(hit_snapshot["camera_impulse_started_count"]) == 1, "T06 hit did not start exactly one camera impulse")
+	var hit_primary: Dictionary = spike.get_receiver_snapshot("primary")
+	_expect(float(hit_primary["max_reaction_offset"]) >= 0.399, "T06 target reaction never reached ~0.40m peak")
+	_expect(float(hit_primary["max_reaction_offset"]) <= 0.400001, "T06 target reaction exceeded 0.40m bound")
+	var hit_position: Array = hit_primary["position"]
+	_expect(_near(float(hit_position[0]), 0.10), "T06 target did not return to deterministic base X after reaction")
 
 	spike.set_scenario("HIT-S02-WHIFF")
 	spike.set_presentation_enabled(true)
@@ -231,6 +236,8 @@ func _case_t06_hit_whiff(spike) -> void:
 	_expect(String(whiff_snapshot["last_attack_outcome"]) == "WHIFF", "T06 whiff outcome != WHIFF")
 	_expect(int(whiff_snapshot["hitstop_started_count"]) == 0, "T06 whiff started hitstop")
 	_expect(int(whiff_snapshot["camera_impulse_started_count"]) == 0, "T06 whiff started camera impulse")
+	var whiff_primary: Dictionary = spike.get_receiver_snapshot("primary")
+	_expect(_near(float(whiff_primary["max_reaction_offset"]), 0.0), "T06 whiff moved target reaction")
 
 	_result_summary["hit_whiff"] = {
 		"hit_events": hit_events.size(),
@@ -273,7 +280,24 @@ func _case_t08_presentation_clock(spike) -> void:
 	spike.set_scenario("HIT-S06-PRESENTATION")
 	spike.set_presentation_enabled(true)
 	await physics_frame
-	var on_steps: int = _run_attack_to_idle(spike, 64)
+	_expect(spike.start_attack(), "T08 presentation ON attack did not start")
+	var on_steps: int = 0
+	var hitstop_seen := false
+	var hitstop_position: Array = []
+	while not spike.is_idle() and on_steps < 64:
+		spike.step_simulation(STEP)
+		on_steps += 1
+		var loop_snapshot: Dictionary = spike.get_snapshot()
+		if float(loop_snapshot["hitstop_remaining"]) > 0.0:
+			var during_hitstop: Dictionary = spike.get_receiver_snapshot("primary")
+			var current_position: Array = during_hitstop["position"]
+			if not hitstop_seen:
+				hitstop_position = current_position.duplicate()
+				hitstop_seen = true
+			else:
+				_expect(current_position == hitstop_position, "T08 receiver reaction advanced during local hitstop")
+	_expect(spike.is_idle(), "T08 presentation ON attack did not return to IDLE")
+	_expect(hitstop_seen, "T08 presentation ON never entered local hitstop")
 	var on_events: Array[Dictionary] = spike.get_hit_events()
 	var on_snapshot: Dictionary = spike.get_snapshot()
 	_expect(on_events.size() == 1, "T08 presentation ON expected one hit")
