@@ -34,7 +34,8 @@ class GovernanceValidatorTests(unittest.TestCase):
             path = Path(tmp) / "bad.json"
             path.write_text("{not valid", encoding="utf-8")
             errors: list[str] = []
-            self.assertIsNone(validator.read_json(path, errors))
+            with patch.object(validator, "ROOT", Path(tmp)):
+                self.assertIsNone(validator.read_json(path, errors))
             self.assertTrue(any("invalid JSON" in value for value in errors), errors)
 
     def test_goal_statement_is_hard_locked(self) -> None:
