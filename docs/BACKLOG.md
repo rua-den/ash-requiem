@@ -1,0 +1,42 @@
+# Backlog and Parking Lot
+
+This file stores useful ideas that are **not authorized work** for the active Combat Lab v1 scope. Adding an item here does not make it planned, approved, or dependency-safe.
+
+## Rules
+
+- Do not implement a backlog item while working on another feature.
+- Do not prepare speculative architecture for a backlog item.
+- Do not add its data fields, UI hooks, content pipeline, or dependencies “for later.”
+- After P7, the owner may choose a next milestone through an ADR.
+- Rejected ideas remain useful evidence and should not be repeatedly reintroduced without new information.
+
+## Post-v1 candidate areas
+
+| ID | Idea | Why parked | Unlock condition |
+|---|---|---|---|
+| BL-001 | Second production weapon and weapon switching | Multiplies animation, input, balance, and style complexity before one weapon is proven | P7 PASS plus owner-approved milestone ADR |
+| BL-002 | Narrative campaign, dialogue, and cinematics | Does not help prove combat identity | P7 PASS plus narrative-slice ADR |
+| BL-003 | Hub or world exploration | Expands level/content scope prematurely | P7 PASS and validated product direction |
+| BL-004 | Skill tree and permanent progression | Could hide weak combat behind stats | Combat identity proven; progression ADR |
+| BL-005 | Loot, inventory, crafting, economy | Moves project toward loot ARPG scope | Explicit owner decision after v1 |
+| BL-006 | Roguelite procedural runs/metaprogression | Requires encounter/content systems outside Combat Lab goal | Explicit post-v1 milestone |
+| BL-007 | Multiplayer/co-op/PvP | Fundamentally changes authority, timing, camera, and architecture | Separate product/architecture decision |
+| BL-008 | Mobile/web/console ports | Input/performance/certification distraction during core proof | Stable PC slice and port ADR |
+| BL-009 | Multiple playable characters | Duplicates moveset, animation, balance, and progression work | Post-v1 character roadmap |
+| BL-010 | Full boss production | Elite is sufficient to prove posture/Issen v1 interaction | Accepted content milestone |
+| BL-011 | Final art, voice, soundtrack, localization | Placeholder clarity is enough for mechanical proof | Production-art milestone after v1 |
+| BL-012 | Reusable combat framework/plugin | Speculative generalization would slow the game | Only after multiple proven in-project use cases |
+
+## Idea template
+
+```text
+ID: BL-###
+Title:
+Problem/opportunity:
+Why it is outside current scope:
+Evidence or source:
+Dependencies:
+Risks:
+Potential unlock condition:
+Owner note:
+```
