@@ -159,11 +159,21 @@
       "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
     },
     "P1-F01": {
-      "status": "IN_PROGRESS",
+      "status": "TESTING",
       "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
       "gate_evidence": "docs/evidence/P1-F01/gate.json",
       "blockers": [],
-      "notes": "Disposable camera comparison scene/controller/probe and project-owned provenance rows are being implemented under spikes/camera only. Manual A/B evidence and candidate review remain pending."
+      "notes": "Candidate 092f5001ca6fb1ff2df953fece6672663b54e423 frozen after visibility/HUD/yaw-probe cold-review fixes. Governance and permanent Linux/Windows CI pass; T01/T10 pass. Exact 56-case camera probe and final manual A/B rubric remain pending, so no camera winner or feature PASS is claimed.",
+      "test_evidence": [
+        "docs/evidence/P1-F01/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P1-F01/playtest-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P1-F01/readiness-review.md",
+        "docs/evidence/P1-F01/review-report.md"
+      ]
     },
     "P1-F02": {
       "status": "PLANNED"
@@ -313,6 +323,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Started P1-F01 disposable camera spike implementation from the accepted READY base."
+    "reason": "Froze P1-F01 implementation candidate after cold-review fixes and moved feature to TESTING with truthful partial evidence."
   }
 }

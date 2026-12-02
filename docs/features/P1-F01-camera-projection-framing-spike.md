@@ -1,7 +1,7 @@
 # P1-F01 — Camera projection and framing spike
 
 - **Phase:** P1
-- **Status:** IN_PROGRESS
+- **Status:** TESTING
 - **Owner/builder:** OpenAI GPT-5.6 Sol
 - **Reviewer:** SELF-REVIEW / Advisor cold readiness review
 - **Dependencies:** P0-F06 PASS; P0 phase PASS
@@ -446,8 +446,8 @@ P1-F01 PASS requires:
 - Manual validation: `docs/evidence/P1-F01/playtest-report.md`
 - Review/scope/DoD: `docs/evidence/P1-F01/review-report.md`
 - Decision brief: `docs/evidence/P1-F01/camera-decision-brief.md`
-- Candidate commit: pending implementation
-- Remote CI: pending candidate
+- Candidate commit: `092f5001ca6fb1ff2df953fece6672663b54e423`
+- Remote CI: Governance `46919915989` PASS; permanent Linux/Windows run `46919916159` PASS.
 
 ## 16. Work log and handoff
 
@@ -463,3 +463,10 @@ Implementation starts from accepted READY base `68f5cc082e180a8c1c6f2c5fe3b9cb57
 The implementation is confined to `spikes/camera/**` plus the three reserved PROJECT_OWNED manifest rows and feature status/work-log metadata. It creates no production camera, targeting, motor, combat, InputMap, project setting, workflow, plugin, external asset, or dependency from production code to the spike.
 
 The automated probe covers the six locked scenarios, eight base camera variants, S05 boom-shortening variants, deterministic repeated metrics, finite-value checks, screen/frame-bound data, rest jitter, limited-yaw clamp/rate, camera-step guardrail and occlusion margin. Manual A/B evidence remains mandatory before PASS.
+
+
+## 18. Candidate freeze and cold-review fixes — 2026-12-02
+
+Implementation candidate `092f5001ca6fb1ff2df953fece6672663b54e423` is frozen as one commit from the accepted READY base. Before freeze, cold review fixed three evidence-quality gaps: unlit debug geometry, incomplete live HUD/scene guidance, and missing explicit two-direction limited-yaw clamp/rate exercise.
+
+Exact candidate Governance and P0-F06 Linux/Windows regressions pass. P1-F01 is TESTING: T01 and T10 are PASS, while the exact 56-case camera probe and final two-order manual A/B rubric remain mandatory.
