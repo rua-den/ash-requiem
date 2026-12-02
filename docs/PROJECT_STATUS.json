@@ -8,21 +8,55 @@
   "active_phase": "P0",
   "active_feature": "P0-F03",
   "phases": {
-    "P0": { "status": "IN_PROGRESS", "gate_evidence": [], "verified_commit": null },
-    "P1": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
-    "P2": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
-    "P3": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
-    "P4": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
-    "P5": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
-    "P6": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null },
-    "P7": { "status": "PLANNED", "gate_evidence": [], "verified_commit": null }
+    "P0": {
+      "status": "IN_PROGRESS",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P1": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P2": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P3": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P4": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P5": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P6": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P7": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    }
   },
   "features": {
     "P0-F01": {
       "status": "PASS",
       "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
       "gate_evidence": "docs/evidence/P0-F01/gate.json",
-      "test_evidence": ["docs/evidence/P0-F01/test-report.md"],
+      "test_evidence": [
+        "docs/evidence/P0-F01/test-report.md"
+      ],
       "review_evidence": [
         "docs/evidence/P0-F01/review-report.md",
         "docs/PLAN_REVIEW.md"
@@ -35,80 +69,185 @@
       "status": "PASS",
       "spec": "docs/features/P0-F02-clean-godot-bootstrap.md",
       "gate_evidence": "docs/evidence/P0-F02/gate.json",
-      "test_evidence": ["docs/evidence/P0-F02/test-report.md"],
+      "test_evidence": [
+        "docs/evidence/P0-F02/test-report.md"
+      ],
       "review_evidence": [
         "docs/evidence/P0-F02/readiness-review.md",
         "docs/evidence/P0-F02/review-report.md"
       ],
-      "playtest_evidence": ["docs/evidence/P0-F02/operational-smoke-report.md"],
+      "playtest_evidence": [
+        "docs/evidence/P0-F02/operational-smoke-report.md"
+      ],
       "verified_commit": "b11a7e97202015f92300e22b0db2b2e73fee938a",
       "blockers": []
     },
     "P0-F03": {
-      "status": "BLOCKED",
+      "status": "PLANNED",
       "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
-      "blockers": [
-        "P0-F03-B01: a standard physical gamepad and accessible Windows reference machine are not yet recorded for mandatory controller smoke",
-        "P0-F03-B02: the complete readiness packet and independent readiness review are not yet complete"
-      ],
-      "notes": "No P0-F03 implementation is authorized while these blockers remain."
+      "blockers": [],
+      "notes": "ADR-0006 removes the physical-gamepad blocker for P0-F03. Keyboard is the P0 physical input baseline; gamepad parity/hardware smoke is deferred to the first production input/controller feature. Readiness packet/review still required before implementation."
     },
-    "P0-F04": { "status": "PLANNED" },
-    "P0-F05": { "status": "PLANNED" },
-    "P0-F06": { "status": "PLANNED" },
-    "P1-F01": { "status": "PLANNED" },
-    "P1-F02": { "status": "PLANNED" },
-    "P1-F03": { "status": "PLANNED" },
-    "P1-F04": { "status": "PLANNED" },
-    "P1-F05": { "status": "PLANNED" },
-    "P2-F01": { "status": "PLANNED" },
-    "P2-F02": { "status": "PLANNED" },
-    "P2-F03": { "status": "PLANNED" },
-    "P2-F04": { "status": "PLANNED" },
-    "P2-F05": { "status": "PLANNED" },
-    "P2-F06": { "status": "PLANNED" },
-    "P2-F07": { "status": "PLANNED" },
-    "P2-F08": { "status": "PLANNED" },
-    "P2-F09": { "status": "PLANNED" },
-    "P2-F10": { "status": "PLANNED" },
-    "P2-F11": { "status": "PLANNED" },
-    "P3-F01": { "status": "PLANNED" },
-    "P3-F02": { "status": "PLANNED" },
-    "P3-F03": { "status": "PLANNED" },
-    "P3-F04": { "status": "PLANNED" },
-    "P3-F05": { "status": "PLANNED" },
-    "P3-F06": { "status": "PLANNED" },
-    "P3-F07": { "status": "PLANNED" },
-    "P3-F08": { "status": "PLANNED" },
-    "P4-F01": { "status": "PLANNED" },
-    "P4-F02": { "status": "PLANNED" },
-    "P4-F03": { "status": "PLANNED" },
-    "P4-F04": { "status": "PLANNED" },
-    "P4-F05": { "status": "PLANNED" },
-    "P4-F06": { "status": "PLANNED" },
-    "P5-F01": { "status": "PLANNED" },
-    "P5-F02": { "status": "PLANNED" },
-    "P5-F03": { "status": "PLANNED" },
-    "P5-F04": { "status": "PLANNED" },
-    "P5-F05": { "status": "PLANNED" },
-    "P5-F06": { "status": "PLANNED" },
-    "P5-F07": { "status": "PLANNED" },
-    "P6-F01": { "status": "PLANNED" },
-    "P6-F02": { "status": "PLANNED" },
-    "P6-F03": { "status": "PLANNED" },
-    "P6-F04": { "status": "PLANNED" },
-    "P6-F05": { "status": "PLANNED" },
-    "P6-F06": { "status": "PLANNED" },
-    "P7-F01": { "status": "PLANNED" },
-    "P7-F02": { "status": "PLANNED" },
-    "P7-F03": { "status": "PLANNED" },
-    "P7-F04": { "status": "PLANNED" },
-    "P7-F05": { "status": "PLANNED" },
-    "P7-F06": { "status": "PLANNED" }
+    "P0-F04": {
+      "status": "PLANNED"
+    },
+    "P0-F05": {
+      "status": "PLANNED"
+    },
+    "P0-F06": {
+      "status": "PLANNED"
+    },
+    "P1-F01": {
+      "status": "PLANNED"
+    },
+    "P1-F02": {
+      "status": "PLANNED"
+    },
+    "P1-F03": {
+      "status": "PLANNED"
+    },
+    "P1-F04": {
+      "status": "PLANNED"
+    },
+    "P1-F05": {
+      "status": "PLANNED"
+    },
+    "P2-F01": {
+      "status": "PLANNED"
+    },
+    "P2-F02": {
+      "status": "PLANNED"
+    },
+    "P2-F03": {
+      "status": "PLANNED"
+    },
+    "P2-F04": {
+      "status": "PLANNED"
+    },
+    "P2-F05": {
+      "status": "PLANNED"
+    },
+    "P2-F06": {
+      "status": "PLANNED"
+    },
+    "P2-F07": {
+      "status": "PLANNED"
+    },
+    "P2-F08": {
+      "status": "PLANNED"
+    },
+    "P2-F09": {
+      "status": "PLANNED"
+    },
+    "P2-F10": {
+      "status": "PLANNED"
+    },
+    "P2-F11": {
+      "status": "PLANNED"
+    },
+    "P3-F01": {
+      "status": "PLANNED"
+    },
+    "P3-F02": {
+      "status": "PLANNED"
+    },
+    "P3-F03": {
+      "status": "PLANNED"
+    },
+    "P3-F04": {
+      "status": "PLANNED"
+    },
+    "P3-F05": {
+      "status": "PLANNED"
+    },
+    "P3-F06": {
+      "status": "PLANNED"
+    },
+    "P3-F07": {
+      "status": "PLANNED"
+    },
+    "P3-F08": {
+      "status": "PLANNED"
+    },
+    "P4-F01": {
+      "status": "PLANNED"
+    },
+    "P4-F02": {
+      "status": "PLANNED"
+    },
+    "P4-F03": {
+      "status": "PLANNED"
+    },
+    "P4-F04": {
+      "status": "PLANNED"
+    },
+    "P4-F05": {
+      "status": "PLANNED"
+    },
+    "P4-F06": {
+      "status": "PLANNED"
+    },
+    "P5-F01": {
+      "status": "PLANNED"
+    },
+    "P5-F02": {
+      "status": "PLANNED"
+    },
+    "P5-F03": {
+      "status": "PLANNED"
+    },
+    "P5-F04": {
+      "status": "PLANNED"
+    },
+    "P5-F05": {
+      "status": "PLANNED"
+    },
+    "P5-F06": {
+      "status": "PLANNED"
+    },
+    "P5-F07": {
+      "status": "PLANNED"
+    },
+    "P6-F01": {
+      "status": "PLANNED"
+    },
+    "P6-F02": {
+      "status": "PLANNED"
+    },
+    "P6-F03": {
+      "status": "PLANNED"
+    },
+    "P6-F04": {
+      "status": "PLANNED"
+    },
+    "P6-F05": {
+      "status": "PLANNED"
+    },
+    "P6-F06": {
+      "status": "PLANNED"
+    },
+    "P7-F01": {
+      "status": "PLANNED"
+    },
+    "P7-F02": {
+      "status": "PLANNED"
+    },
+    "P7-F03": {
+      "status": "PLANNED"
+    },
+    "P7-F04": {
+      "status": "PLANNED"
+    },
+    "P7-F05": {
+      "status": "PLANNED"
+    },
+    "P7-F06": {
+      "status": "PLANNED"
+    }
   },
   "last_updated": {
     "date": "2026-12-02",
-    "by": "OpenAI GPT-5.6 Pro",
-    "reason": "P0-F02 passed after full Linux/Windows smoke, review fixes, clean retest, scope audit, and evidence synchronization. P0-F03 is the next active feature but is blocked pending a physical gamepad/reference-machine record and readiness review."
+    "by": "OpenAI GPT-5.6 Sol",
+    "reason": "Owner selected a keyboard-first P0-F03 baseline. ADR-0006 removed the physical-gamepad blocker; P0-F03 returned to PLANNED pending completion of its readiness packet and review. No input/gameplay implementation has started."
   }
 }

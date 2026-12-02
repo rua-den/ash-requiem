@@ -1,62 +1,77 @@
 # P0-F03 — Input, collision, debug, and reference conventions
 
 - **Phase:** P0
-- **Status:** BLOCKED
+- **Status:** PLANNED
 - **Owner/builder:** unassigned
 - **Reviewer:** pending clean-context readiness review
 - **Dependencies:** `P0-F02` — PASS
-- **Referenced ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0004
+- **Referenced ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0006
 - **Created:** 2026-12-02
 - **Last updated:** 2026-12-02
 
 ## Outcome
 
-Define and verify the stable conventions that later camera, targeting, movement, combat, debug, and test features may reference without redefining input names, collision layers, display baseline, deterministic seed policy, or reference hardware records.
+Define and verify the stable conventions that later camera, targeting, movement, combat, debug, and test features may reference without redefining input names, collision layers, display baseline, deterministic seed policy, or reference-environment records.
 
 No gameplay behavior is implemented by this feature.
 
-## Current blocker
+## Owner sequencing decision
 
-The catalog requires controller smoke on at least one standard physical gamepad mapping and a reference test-machine record. No specific physical gamepad/reference Windows machine has yet been identified as available evidence for this feature.
+ADR-0006 records the owner's keyboard-first direction for P0-F03.
 
-Implementation must not begin until:
+For this feature:
 
-1. the reference Windows machine and controller are identified;
-2. the manual controller-smoke procedure is executable;
-3. the complete feature packet resolves exact action names, bindings, deadzones, collision-layer names/bits, debug flags, reference resolution, seed convention, tests, and DoD;
-4. an independent readiness review reports zero open BLOCKER/MAJOR;
-5. the machine gate and project status move together to `READY`.
+- keyboard is the required physical input device;
+- action names must remain device-neutral;
+- no P0-F03 PASS claim may imply physical gamepad support or parity;
+- standard gamepad bindings/parity/hardware smoke are deferred to the first production input/controller feature;
+- the v1 standard-gamepad requirement remains intact.
+
+The missing physical gamepad is therefore no longer a blocker.
+
+## Planning state
+
+P0-F03 is `PLANNED`, not `BLOCKED`: its dependency has passed and the hardware blocker was removed by ADR-0006, but the full readiness packet and clean-context readiness review are still incomplete.
+
+Implementation must not begin until the packet resolves exact action names, keyboard bindings, analog deadzone policy for later gamepad support, collision-layer names/bits, debug flags, reference resolution/environment, seed convention, tests, rollback, evidence, and DoD; then the machine gate, spec, and project status must move together to `READY`.
 
 ## Catalog contract
 
-- **Deliverables:** stable keyboard/gamepad action names; deadzone policy; collision-layer table; debug-build flags; reference resolution; reference test-machine record; deterministic seed convention.
-- **Mandatory proof:** automated input-map presence test; collision-layer validation; controller smoke on at least one standard gamepad mapping; documentation review.
-- **PASS when:** later features can refer to named actions and layers without redefining them.
+- **Deliverables:** stable device-neutral action names with keyboard bindings for the P0 baseline; deadzone policy for later analog bindings; collision-layer table; debug-build flags; reference resolution; reference test-machine record; deterministic seed convention.
+- **Mandatory proof:** automated keyboard input-map presence/binding test; collision-layer validation; keyboard operational smoke; documentation review.
+- **Deferred proof:** standard gamepad parity and physical gamepad smoke move to the first production input/controller feature and may not be claimed here.
+- **PASS when:** later features can refer to named actions and layers without redefining them, and later gamepad support can bind to those same actions without renaming gameplay intent.
 
 ## Preliminary scope boundary
 
 ### In scope when READY
 
-- `project.godot` input-map and collision-layer names only.
-- Documentation for input semantics, bindings, deadzones, collision masks, debug settings, resolution baseline, deterministic seeds, and reference environment.
+- `project.godot` input-map and collision-layer names/bindings only.
+- Keyboard bindings for the accepted P0 action set.
+- Device-neutral action semantics that allow later gamepad parity.
+- Documentation for input semantics, keyboard bindings, later analog deadzones, collision masks, debug settings, resolution baseline, deterministic seeds, and reference environment.
 - Bounded validation scripts/tests required to prove these conventions without implementing the P0-F04 general test harness.
 - P0-F03 evidence and status.
 
 ### Explicit non-goals
 
 - No player motor.
-- No combat action execution.
+- No combat action execution or input buffering.
 - No camera/target-selection policy decision.
 - No enemy, hitbox, hurtbox, animation, UI, audio, style, soul, or arena behavior.
 - No rebinding UI.
 - No final accessibility settings.
-- No synthetic claim that a virtual mapping equals a physical controller smoke.
+- No physical gamepad support claim in P0-F03.
+- No synthetic/virtual gamepad result presented as hardware evidence.
 
-## Blockers
+## Remaining readiness work
 
-- `P0-F03-B01`: standard physical gamepad model and accessible Windows reference machine are not yet recorded.
-- `P0-F03-B02`: full readiness packet and independent readiness review have not yet been completed.
+- `P0-F03-R01`: complete the full Scope Contract with exact action names, keyboard bindings, collision-layer table, debug flags, reference resolution/environment, and seed policy.
+- `P0-F03-R02`: define stable P0-F03 test IDs and keyboard operational-smoke procedure.
+- `P0-F03-R03`: create the machine-readable gate/readiness evidence and complete independent clean-context readiness review with zero open BLOCKER/MAJOR.
+
+These are planning tasks, not external blockers.
 
 ## Exact next action
 
-Record the available Windows test machine and standard controller, then complete and review the full P0-F03 Scope Contract, test matrix, operational controller-smoke script, and machine gate. Do not edit input or collision settings while this feature is BLOCKED.
+Complete and review the P0-F03 readiness packet using keyboard as the P0 physical input baseline. Do not edit input or collision settings until spec, gate, readiness review, and `PROJECT_STATUS.json` all say `READY`.

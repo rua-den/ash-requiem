@@ -39,11 +39,11 @@ Every implementation unit has a stable feature ID. Feature IDs are never reused.
 
 **Depends on:** `P0-F02`
 
-**Deliverables:** stable action names for keyboard/gamepad; deadzone policy; collision-layer table; debug-build flags; reference resolution; reference test machine record; deterministic seed convention.
+**Deliverables:** stable device-neutral action names with keyboard bindings for the P0 baseline; deadzone policy for later analog bindings; collision-layer table; debug-build flags; reference resolution; reference test-machine record; deterministic seed convention.
 
-**Mandatory proof:** automated input-map presence test; collision-layer validation; controller smoke on at least one standard gamepad mapping; documentation review.
+**Mandatory proof:** automated input-map presence/binding test for the keyboard baseline; collision-layer validation; keyboard operational smoke; documentation review. Physical gamepad parity/hardware smoke is deferred to the first production input/controller feature under ADR-0006.
 
-**PASS when:** later features can refer to named actions and layers without redefining them.
+**PASS when:** later features can refer to named actions and layers without redefining them, while gamepad support can be added to the same actions without renaming gameplay intent.
 
 ## P0-F04 — Test harness
 
