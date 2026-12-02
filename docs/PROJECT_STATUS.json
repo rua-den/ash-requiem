@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P0",
-  "active_feature": "P0-F05",
+  "active_feature": "P0-F06",
   "phases": {
     "P0": {
       "status": "IN_PROGRESS",
@@ -120,23 +120,30 @@
       ]
     },
     "P0-F05": {
-      "status": "TESTING",
+      "status": "PASS",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [],
-      "notes": "Fail-closed candidate 4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f frozen after cold-review fixes. Product Governance 46884901849 PASS with 35 tests; full isolated QA/T10/review evidence is rerunning.",
+      "notes": "Final candidate 4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f passed T01-T10, 35 Python regressions, marker-verified hosted QA, strict Godot regressions, full scope review and DoD. Completion-head/main Governance are delivery checks.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
-        "docs/evidence/P0-F05/readiness-review.md"
+        "docs/evidence/P0-F05/readiness-review.md",
+        "docs/evidence/P0-F05/review-report.md"
       ],
       "test_evidence": [
         "docs/evidence/P0-F05/test-report.md"
       ],
       "playtest_evidence": [
         "docs/evidence/P0-F05/operational-smoke-report.md"
-      ]
+      ],
+      "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
     },
     "P0-F06": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
+      "blockers": [
+        "P0-F06 readiness packet/gate and exact protected CI workflow authorization have not yet been reviewed and accepted."
+      ],
+      "notes": "Documentation-only handoff from P0-F05. No P0-F06 implementation or permanent workflow change has started."
     },
     "P1-F01": {
       "status": "PLANNED"
@@ -289,6 +296,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Refroze P0-F05 on the fail-closed fix candidate after Product Governance passed; all prior acceptance evidence is superseded and must rerun."
+    "reason": "Closed P0-F05 PASS after final fail-closed fixes, full hosted QA/T10, scope review and DoD; handed active execution to P0-F06 BLOCKED for its own readiness."
   }
 }

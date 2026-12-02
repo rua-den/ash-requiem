@@ -1,42 +1,35 @@
 # P0-F05 Operational Smoke Report
 
-- **Candidate:** `5b6aea213b9362afe0674ad7d564c74b62b997fe`
-- **Status:** PENDING_T10
+- **Candidate:** `4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f`
+- **Status:** PASS
 - **Date:** 2026-12-02
 - **Player-facing playtest:** not applicable
+- **Hosted QA:** https://github.com/rua-den/ash-requiem/actions/runs/46885098475
 
-## Provenance behavior and hosted inspection
+## Provenance operator reproduction
 
-Final isolated QA run [46877619597](https://github.com/rua-den/ash-requiem/actions/runs/46877619597) pins exact product candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` through QA revision `f54cdd97b500844f48da915971a49351bc995b7d`.
+The final hosted run pins exact candidate `4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f` and reproduces all three operational directions through the canonical validator:
 
-Observed:
+- **accept:** fully documented synthetic permitted intake succeeds;
+- **reject:** unsafe license/proof/path/header/ledger/notice/project-owned/metadata variants fail with exact stable diagnostics;
+- **remove:** inactive-present fails, removal succeeds, while an unsafe earlier commit remains visible to range validation.
 
-- clean product job succeeded;
-- expected-red job emitted all planned positive/negative markers, then `AR_P0_F05_NEGATIVE_VERIFIED`, then intentionally exited 1;
-- setup/diagnostic mismatch would exit 2 and cannot qualify;
-- approved intake, repaired staged state, clean range, worktree/index separation, source-reference validity and explicit attribution treatment are all exercised by the canonical validator;
-- raw evidence artifacts are `15602215406` and `15600192858`.
+The expected-red job emitted `AR_P0_F05_NEGATIVE_VERIFIED` before intentional exit 1. Infrastructure/assertion mismatch cannot qualify.
 
-Earlier QA failures were retained as fix/retest history and are not counted as acceptance evidence.
+## Strict Godot regression
 
-## T10 Godot regression
+The clean job verified Godot `4.7.2.stable.official.ed1daf0bf` and ran on writable isolated HOME/XDG paths.
 
-A superseded-candidate Linux run with official Godot 4.7.2 functionally passed governance, P0-F04 harness, bounded bootstrap and P0-F03 convention validation, but editor import emitted:
+Observed PASS:
 
-`ERROR: Could not create ObjectDB Snapshots directory`
+- 35 Python governance/provenance regressions;
+- P0-F04 default harness: one passing deterministic case, zero failures;
+- P0-F02 bootstrap: both READY markers;
+- P0-F03 convention validator: T01–T07 PASS, summary `PASS cases=7`;
+- no literal Godot `ERROR:` or `WARNING:` in canonical wrapper/bootstrap/P0-F03 logs.
 
-Therefore it is not strict T10 proof.
+The previous ObjectDB snapshot-directory diagnostic came from a superseded cloud environment/candidate and is not used as final evidence.
 
-The exact candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` requires a fresh run on an environment with writable Godot user-data/profiler paths:
+## Operational verdict
 
-```text
-python scripts/validate_project.py --all --json
-python scripts/validate_project.py --base-ref 27d972ab7cc85d6e0035c39e9db77bd5dd1557f9 --json
-python scripts/run_checks.py --all --require-godot
-GODOT_BIN --headless --path . -- --smoke-test
-GODOT_BIN --headless --path . --script res://tests/p0_f03/validate_conventions.gd
-```
-
-Expected: 30 Python regressions PASS, P0-F04 default harness PASS, both P0-F02 bootstrap markers, P0-F03 T01–T07 plus summary PASS, and zero unexpected Godot ERROR/WARNING.
-
-**Operational verdict:** PENDING T10.
+**PASS.** Provenance accept/reject/removal behavior and all affected Godot regressions were reproduced against the exact final candidate.
