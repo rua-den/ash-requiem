@@ -1,15 +1,15 @@
 # P0-F05 — Provenance enforcement hardening
 
 - **Phase:** P0
-- **Status:** BLOCKED
-- **Planning baseline:** `5c8b76af9a6240fae192bafdbe5ec44b525e0e31`
+- **Status:** READY
+- **Planning baseline:** `b95a304d9ade45bf1b170d7853f07003fe2d6c16`
 - **Formal dependency:** P0-F01 PASS
 - **Available verification baseline:** P0-F02, P0-F03 and P0-F04 PASS. Their existing checks are regression inputs.
-- **Referenced ADRs:** ADR-0001 and ADR-0004. [ADR-0008](../decisions/ADR-0008-p0-f05-provenance-validator-and-qa.md) is proposed.
+- **Referenced ADRs:** ADR-0001 and ADR-0004. [ADR-0008](../decisions/ADR-0008-p0-f05-provenance-validator-and-qa.md) is ACCEPTED.
 - **Gate:** [P0-F05 gate](../evidence/P0-F05/gate.json)
 - **Readiness review:** [Draft assessment and baseline probes](../evidence/P0-F05/readiness-review.md)
-- **Builder:** unassigned until READY and implementation authorization
-- **Reviewer:** planning self-review for this draft. Final readiness review is pending.
+- **Builder:** OpenAI GPT-5.6 Sol
+- **Reviewer:** Advisor self-review against canonical governance and ADR-0007 precedent; explicitly not an independent external reviewer.
 - **Updated:** 2026-12-02 ICT
 
 ## 1. Outcome and catalog contract
@@ -21,8 +21,8 @@ The existing governance entry points accept the documented project-owned bootstr
 - [x] P0-F01 PASS. Working Godot/bootstrap, conventions and local harness regressions are available.
 - [x] Baseline gaps were reproduced using a disposable synthetic tree.
 - [x] Proposed path contract, snapshot rules, proof matrix, provenance boundaries and next-feature handoff are recorded.
-- [ ] Owner accepts ADR-0008 for the exact protected paths and designates a workflow-write publisher for the isolated QA ref.
-- [ ] Final readiness review closes remaining findings and synchronizes this spec, gate and status to READY.
+- [x] Owner accepted ADR-0008 for the exact protected paths and designated `rua-den` as workflow-write publisher for the isolated QA ref.
+- [x] Final readiness review closes remaining findings and synchronizes this spec, gate and status to READY.
 
 ## 3. Scope Contract
 

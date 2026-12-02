@@ -120,12 +120,10 @@
       ]
     },
     "P0-F05": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
-      "blockers": [
-        "P0-F05-B01: Owner approval of ADR-0008 and QA publisher designation are pending. Complete final readiness review before setting READY."
-      ],
-      "notes": "The readiness draft records the exact protected paths, ten planned cases, isolated hosted proof and closure-only P0-F06 handoff. ADR-0008 remains PROPOSED.",
+      "blockers": [],
+      "notes": "ADR-0008 accepted after Advisor review; rua-den designated QA workflow publisher. Readiness has zero open BLOCKER/MAJOR. No protected implementation has started.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
         "docs/evidence/P0-F05/readiness-review.md"
@@ -284,7 +282,7 @@
   },
   "last_updated": {
     "date": "2026-12-02",
-    "by": "Codex",
-    "reason": "Publish the P0-F05 readiness draft and record the outstanding owner decision."
+    "by": "OpenAI GPT-5.6 Sol",
+    "reason": "Owner authorized Advisor to decide ADR-0008; Advisor approved the bounded protected-path/QA design, designated rua-den publisher, and synchronized P0-F05 to READY."
   }
 }

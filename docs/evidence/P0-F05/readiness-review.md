@@ -1,25 +1,71 @@
-# P0-F05 draft readiness review
+# P0-F05 readiness review
 
-- **Feature state:** BLOCKED
-- **Readiness verdict:** BLOCKED
-- **Method:** Planning self-review against current policy, protected patterns, implementation and read-only probes. Final clean-context readiness review is pending.
-- **Baseline:** `5c8b76af9a6240fae192bafdbe5ec44b525e0e31`
+- **Feature state:** READY
+- **Readiness verdict:** READY
+- **Method:** Advisor self-review against the current canonical repository contracts, protected-path rules, prior P0-F04 isolated-QA precedent and the full P0-F05 readiness packet. This is not labeled as an independent external review.
+- **Baseline:** `b95a304d9ade45bf1b170d7853f07003fe2d6c16`
 - **Implementation candidate:** none
+- **Owner authorization:** ADR-0008 ACCEPTED; workflow publisher `rua-den`
+
+## Readiness question
+
+Is P0-F05 sufficiently bounded and authorized to harden provenance enforcement without weakening policy, broadening CI scope, importing third-party material, or modifying protected paths outside a prior owner-approved checkpoint?
+
+## Advisor decision
+
+**APPROVE.** ADR-0008 is narrow enough to accept and P0-F05 is READY for implementation after this docs-only acceptance base lands on main.
+
+## Findings
 
 | Finding | Severity | Disposition |
 | --- | --- | --- |
-| P0-F05-R01 | MAJOR | **OPEN.** No accepted ADR at the base targets P0-F05's protected Python or QA paths. The [one exact authorization draft](../../decisions/ADR-0008-p0-f05-provenance-validator-and-qa.md) is ready for owner decision and publisher designation. |
-| P0-F05-R02 | NOTE | **REPRODUCED.** Current checker accepts an APPROVED synthetic asset with `license=Unknown` and affirmative rights, misses an unregistered `.gd`, and ignores missing ledger/notice records. These are concrete future regression controls. No repository source or data was introduced for the probe. |
-| P0-F05-R03 | NOTE | **VERIFIED FOR PLANNING.** P0-F06 can be active BLOCKED with a matching new spec and blocker. The path and status are outside protected patterns. The real P0-F05 PASS still requires its completion gate and the reviewed one-commit handoff. |
+| P0-F05-R01 | MAJOR | **CLOSED.** ADR-0008 is owner-accepted before protected implementation. Exact authorized paths are listed. `rua-den` is designated publisher, and prior P0-F04 QA demonstrated a push-triggered workflow-write path. |
+| P0-F05-R02 | NOTE | **REPRODUCED / TEST INPUT.** Baseline accepts unsafe synthetic cases (unknown license with affirmative rights, unregistered Godot source, absent ledger/notice consistency). These remain mandatory negative controls; they are not product imports. |
+| P0-F05-R03 | NOTE | **VERIFIED.** P0-F06 closure handoff can be documentation-only and BLOCKED; protected P0-F05 code must be delivered before the active-feature switch. |
 
-## Baseline checks
+## Authorization audit
 
-- `python scripts/validate_project.py --all` passed. `python scripts/run_checks.py --governance-only` passed all 25 regression tests at the planning base.
-- A disposable synthetic tree confirmed the gaps noted in R02 using the actual baseline `validate_asset_manifest` function. Its old result was an empty error list despite the unsafe inputs.
-- The actual protected-path matcher identifies all seven proposed paths as protected, including both new Python filenames matched by existing patterns. It excludes the manifest, provenance ledger, notices, feature specs and status. No existing accepted ADR authorizes P0-F05.
-- The validator and approved P0-F04 handoff leave P0-F05 active and BLOCKED, with P0-F01/F02/F03/F04 all PASS. A synthetic gated P0-F05 PASS with P0-F06 active BLOCKED and a matching spec passed. The exact protected candidate passes while P0-F05 is active under a synthetic prior authorization. Combining the protected edit with the P0-F06 activation in the same commit was rejected. Keep the product candidate and closure metadata in separate commits. The planning packet retains the formal P0-F01 dependency and uses the available Godot and harness work for regression.
-- Existing product Governance invokes the canonical wrapper and will use the hardened validator on the finished product. It has no deliberate-failure lane today. Prior P0-F04 QA demonstrates the isolated branch pattern, with authorization scoped to P0-F04 only.
+- ADR-0004 explicitly assigns production provenance hardening to P0-F05 and requires accepted-base authorization for protected files.
+- ADR-0008 authorizes only the provenance routing/checker/test paths plus one QA-only workflow path. It grants no license exception, policy change, gameplay change, external payload, permanent CI, or main-branch workflow change.
+- The QA workflow is restricted to `qa/p0-f05-provenance`; it must not enter the product branch or main.
+- The negative job is valid only when the driver verifies exact expected rejection diagnostics, emits `AR_P0_F05_NEGATIVE_VERIFIED`, and then exits 1. Infrastructure/setup mismatch exits 2 and cannot satisfy evidence.
+- Product Governance remains separately required to pass. An expected red QA job is evidence, not a product-delivery check.
+- The accepted ADR must already exist in the base of each protected product/QA update. This readiness delivery therefore contains documentation only.
 
-## Readiness checkpoint
+## Scope and test audit
 
-Check the proposed scanner boundaries, same-snapshot policy and exact CI evidence in the [spec](../../features/P0-F05-provenance-enforcement.md). The readiness gate lists ten planned cases. Obtain owner acceptance and publisher designation, verify the accepted authorization before any protected edit, and complete final readiness review before setting READY. This is planning evidence only.
+The proposed product implementation is limited to:
+
+- `scripts/validate_project.py`
+- `scripts/governance_status.py`
+- `scripts/governance_history.py`
+- `scripts/governance_provenance.py`
+- `scripts/test_governance.py`
+- `scripts/test_governance_provenance.py`
+- provenance metadata records required to register the existing first-party baseline
+- feature-local evidence/status
+
+The separate QA-only branch may change only `.github/workflows/p0-f05-provenance-qa.yml`.
+
+The ten stable cases P0-F05-T01..T10 cover clean baseline, permitted synthetic intake, missing/unknown license/proof, restricted/review-required terms, unregistered material, header/ledger/notice mismatch, malformed/path/symlink/ignored-path controls, index/range snapshot correctness, inactive-file removal, hosted positive/negative proof and prior-feature regressions.
+
+## Residual risks
+
+- Provenance automation cannot prove authorship or legal sufficiency; human review remains authoritative for declarations and custom/disputed terms.
+- Range checking must not be bypassed by later removal of an unsafe intermediate commit.
+- Working-tree, staged-index and commit-history snapshots must never mix metadata from one snapshot with files from another.
+- A branch-only QA workflow must never be merged into the product history.
+
+These risks are explicitly covered by the spec and test matrix and do not block implementation.
+
+## Finding counts
+
+- Open BLOCKER: 0
+- Open MAJOR: 0
+- Open MINOR: 0
+
+**Readiness verdict: READY**
+
+## Exact next action
+
+Land this documentation-only acceptance/readiness package and require its Governance CI to pass. Only after that commit is present in the base may P0-F05 modify the protected Python paths or publish the isolated QA workflow. Implement the product candidate first while P0-F05 remains active, freeze it, then perform the QA proof and completion review.

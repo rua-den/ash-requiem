@@ -4,10 +4,10 @@
   "spec": "docs/features/P0-F05-provenance-enforcement.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "BLOCKED",
+    "verdict": "READY",
     "report": "docs/evidence/P0-F05/readiness-review.md",
     "open_blocker": 0,
-    "open_major": 1
+    "open_major": 0
   },
   "tests": {
     "verdict": "PLANNED",

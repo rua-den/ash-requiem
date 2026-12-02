@@ -1,6 +1,6 @@
 # ADR-0008 — Authorize P0-F05 provenance validator and isolated CI proof
 
-- **Status:** PROPOSED
+- **Status:** ACCEPTED
 - **Date:** 2026-12-02
 - **Owner/authority:** repository owner
 - **Feature/phase:** P0-F05 / P0
@@ -19,7 +19,7 @@ P0-F05 owns production provenance hardening under ADR-0004 and the catalog. At `
 - **Run a new advisory scan separately.** Leaves canonical hooks and Governance able to pass unsafe intake. Does not meet the catalog.
 - **Modify the permanent CI workflow to inject a deliberate failure.** Mixes P0-F05 evidence with normal product checks and advances P0-F06 scope. The existing positive path can exercise the hardened validator without this change.
 
-## Proposed decision
+## Decision
 
 Authorize only the listed Python paths for the snapshot-aware provenance check, replacement of the old disk-only scan, and its tests. The status-module and history-module changes are limited to wiring this checker. Keep existing CLI, baseline and feature-policy behavior outside provenance. Product-owned bootstrap and scoped code records ship atomically with the scanner. Keep the current manifest schema, policy and notice obligations. This authorization grants no import, licensing or policy exception.
 
@@ -45,7 +45,7 @@ Run the local matrix, observe real hosted success and verified failure, and audi
 
 ## Owner acceptance
 
-- Decision: PENDING
-- Accepted by: pending
-- Date: pending
-- Reference: pending
+- Decision: ACCEPTED
+- Accepted by: repository owner (GitHub `rua-den`)
+- Date: 2026-12-02 ICT
+- Reference: Explicit owner instruction in the P0-F05 readiness session to have Advisor independently check whether ADR-0008 should be approved and, if sound, approve it and continue. Advisor review found zero BLOCKER/MAJOR against ADR-0004, the protected-path rule, and the accepted ADR-0007 branch-only QA precedent. The owner-designated workflow publisher is `rua-den`.
