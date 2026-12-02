@@ -1,14 +1,14 @@
 # P0-F04 — Test harness
 
 - **Phase:** P0
-- **Status:** READY
+- **Status:** PASS
 - **Planning baseline:** `e7222c41ea67df21cc368b943e6b582f7cb6d5f8`
 - **Dependencies:** P0-F02 and P0-F03, both PASS
 - **Referenced decisions:** ADR-0001 through ADR-0005. [ADR-0007](../decisions/ADR-0007-p0-f04-isolated-harness-ci.md) is owner-accepted.
 - **Gate:** [P0-F04 gate](../evidence/P0-F04/gate.json)
-- **Readiness review:** [Draft assessment](../evidence/P0-F04/readiness-review.md)
-- **Builder:** unassigned until implementation authorization
-- **Reviewer:** independent Advisor Sol 6.2 High for the packet. Codex verified owner acceptance and the remote push preflight.
+- **Readiness review:** [Readiness verdict](../evidence/P0-F04/readiness-review.md)
+- **Builder:** Luna 6 High
+- **Reviewer:** Advisor Sol 6.2 High for readiness and Codex lead review for implementation and delivery.
 - **Updated:** 2026-12-02 ICT
 
 ## 1. Outcome
@@ -32,7 +32,7 @@ At gated P0-F04 PASS, switch `active_feature` to P0-F05, set its JSON entry to B
 
 Deliver a headless runner, assertion and report format, deterministic test scene support, exit codes, unit and integration directory conventions, one passing fixture and one intentionally failing fixture. CI must observe both outcomes. The normal command must produce a machine-readable summary, and the failing fixture must start disabled.
 
-## 4. Proposed scope
+## 4. Scope Contract
 
 | Path | Purpose |
 | --- | --- |
@@ -86,6 +86,12 @@ Both dependencies pass, all six cases pass, CI proves both conclusions on the fr
 
 The expected red QA run is evidence for T05. The gate's `remote_ci` tracks required Governance delivery checks on the product PR and `main`, using `PENDING_AT_PUSH` only while the required delivery runs await verification. A harness-only change does not trigger the path-filtered Bootstrap workflow on push. T06 uses the pinned local bootstrap and convention regression commands above.
 
-## 10. Handoff
+## 10. Completion and handoff
 
-The P0-F03 merge is green on [Governance](https://github.com/rua-den/ash-requiem/actions/runs/46864249787) and [Windows/Linux Bootstrap Smoke](https://github.com/rua-den/ash-requiem/actions/runs/46864249828). This is a local readiness draft. The P0-F05 path and status transition are verified. ADR-0007 is accepted and the publisher preflight passed. Seed the isolated QA branch at the accepted READY base. Implementation starts from that base and remains scoped to the runner and fixtures, with the authorized workflow on the separate QA branch.
+- **Product candidate:** `363bc903c85b7ab715263e7f304b8292be850b19`
+- **QA workflow revision:** `ddb067e29638457cb481d91017bdf9cea017d689`
+- [Test evidence](../evidence/P0-F04/test-report.md)
+- [Operational evidence](../evidence/P0-F04/operational-smoke-report.md)
+- [Scope, review and DoD](../evidence/P0-F04/review-report.md)
+
+The owner-approved implementation was tested through the existing Python wrapper. P0-F04 ran the complete local matrix and both verified outcomes in isolated hosted QA. The closure snapshots the exact product candidate and hands P0-F05 to planning as BLOCKED. Verify required Governance on the delivery PR and main, then complete P0-F05's readiness packet before implementation.
