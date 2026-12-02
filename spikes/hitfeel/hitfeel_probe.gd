@@ -76,6 +76,7 @@ func _case_t02_phase_timing(spike) -> void:
 	spike.set_presentation_enabled(false)
 	await physics_frame
 	_expect(spike.start_attack(), "T02 attack did not start")
+	_expect(not spike.start_attack(), "T02 attack re-entered while STARTUP was active")
 
 	var counts := {
 		"STARTUP": 0,
@@ -148,7 +149,7 @@ func _case_t04_receiver_identity(spike) -> void:
 	var dual_snapshot: Dictionary = spike.get_snapshot()
 	_expect(dual_events.size() == 1, "T04 dual-hurtbox receiver should get one logical hit")
 	_expect(int(dual_primary["logical_hits"]) == 1, "T04 dual-hurtbox primary hit count != 1")
-	_expect(int(dual_snapshot["max_raw_candidate_count"]) >= 2, "T04 dual-hurtbox query did not observe multiple raw colliders")
+	_expect(int(dual_snapshot["max_distinct_collider_count"]) >= 2, "T04 dual-hurtbox query did not observe two distinct colliders")
 
 	spike.set_scenario("HIT-S05-TWO-RECEIVERS")
 	spike.set_presentation_enabled(false)
@@ -163,6 +164,7 @@ func _case_t04_receiver_identity(spike) -> void:
 	_result_summary["receiver_identity"] = {
 		"dual_events": dual_events.size(),
 		"dual_raw_candidates": int(dual_snapshot["max_raw_candidate_count"]),
+		"dual_distinct_colliders": int(dual_snapshot["max_distinct_collider_count"]),
 		"two_receiver_events": two_events.size(),
 	}
 	_finish_case("P1-F03-T04", before)
@@ -180,9 +182,20 @@ func _case_t05_high_speed(spike) -> void:
 	var swept_ids: Array[String] = spike.probe_query_receivers(from_point, to_point, true)
 	_expect(endpoint_ids.is_empty(), "T05 endpoint-only negative control unexpectedly hit: %s" % endpoint_ids)
 	_expect(swept_ids == ["primary"], "T05 swept query did not catch exactly primary: %s" % swept_ids)
+	_expect(spike.probe_apply_swept_attack(from_point, to_point), "T05 probe sweep attack could not start")
+	var events: Array[Dictionary] = spike.get_hit_events()
+	var snapshot: Dictionary = spike.get_snapshot()
+	var primary: Dictionary = spike.get_receiver_snapshot("primary")
+	_expect(events.size() == 1, "T05 high-speed swept attack should emit exactly one hit")
+	_expect(int(primary["logical_hits"]) == 1, "T05 high-speed swept attack should damage primary once")
+	_expect(int(snapshot["accepted_hit_count"]) == 1, "T05 high-speed registry accepted count != 1")
+	_expect(int(snapshot["last_sweep_sample_count"]) == 17, "T05 4m sweep should use exactly 17 sample points")
+	_expect(not bool(snapshot["sweep_overflow_detected"]), "T05 exact 4m sweep incorrectly overflowed locked sample bound")
 	_result_summary["high_speed"] = {
 		"endpoint_ids": endpoint_ids,
 		"swept_ids": swept_ids,
+		"logical_events": events.size(),
+		"sample_points": int(snapshot["last_sweep_sample_count"]),
 	}
 	_finish_case("P1-F03-T05", before)
 
