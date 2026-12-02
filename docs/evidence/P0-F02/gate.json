@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F02",
   "spec": "docs/features/P0-F02-clean-godot-bootstrap.md",
-  "candidate_commit": null,
+  "candidate_commit": "b11a7e97202015f92300e22b0db2b2e73fee938a",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F02/readiness-review.md",
@@ -10,8 +10,8 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
-    "report": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F02/test-report.md",
     "required_case_ids": [
       "P0-F02-T01",
       "P0-F02-T02",
@@ -22,31 +22,40 @@
       "P0-F02-T07",
       "P0-F02-T08"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P0-F02-T01",
+      "P0-F02-T02",
+      "P0-F02-T03",
+      "P0-F02-T04",
+      "P0-F02-T05",
+      "P0-F02-T06",
+      "P0-F02-T07",
+      "P0-F02-T08"
+    ]
   },
   "manual_validation": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reason": "Editor rendering and Windows exported-build launch are mandatory during P0-F02 testing."
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F02/operational-smoke-report.md",
+    "reason": "Cross-platform operational smoke includes non-headless Windows export launch outside the editor."
   },
   "scope_audit": {
-    "verdict": "PLANNED",
-    "report": null,
-    "candidate_commit": null
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F02/review-report.md",
+    "candidate_commit": "b11a7e97202015f92300e22b0db2b2e73fee938a"
   },
   "review": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reviewed_commit": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F02/review-report.md",
+    "reviewed_commit": "b11a7e97202015f92300e22b0db2b2e73fee938a",
     "open_blocker": 0,
     "open_major": 0
   },
   "dod": {
-    "verdict": "PLANNED",
-    "report": null
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P0-F02/review-report.md"
   },
   "remote_ci": {
-    "verdict": "NOT_RUN",
-    "run_url": null
+    "verdict": "PASS",
+    "run_url": "https://github.com/rua-den/ash-requiem/actions/runs/46826217267"
   }
 }
