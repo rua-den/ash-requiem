@@ -133,14 +133,18 @@ def _worktree_snapshot(errors: list[str]) -> Snapshot | None:
         paths: dict[str, str] = {}
         for path in _split_z(candidates.stdout):
             path = path.replace("\\", "/")
-            if path in modes:
-                paths[path] = modes[path]
-                continue
             target = ROOT / path
+            if not os.path.lexists(target):
+                continue
             try:
-                paths[path] = "120000" if target.is_symlink() else "100644"
+                if path in modes and modes[path] == "160000":
+                    paths[path] = "160000"
+                elif target.is_symlink():
+                    paths[path] = "120000"
+                elif target.is_file():
+                    paths[path] = "100644"
             except OSError:
-                paths[path] = "000000"
+                continue
         return Snapshot("working tree", paths, _fs_reader)
 
     if (ROOT / ".git").exists():
