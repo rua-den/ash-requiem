@@ -1,5 +1,7 @@
 # P0-F01 Evidence Index
 
-Current feature state: `TESTING`.
+Current feature state: `REVIEW`.
 
-This directory will contain the test and review reports for the governance-and-goal-lock feature. Evidence must identify the exact commit tested and reviewed. It must not be used to mark the feature PASS until the clean-checkout CI run, negative governance suite, and clean-context review are complete.
+Authoritative gate: `gate.json`.
+
+The previous test/review reports are historical and must be replaced by reports tied to the new governance-hardening candidate before PASS. No old green run or old review verdict may be reused as completion evidence for changed governance code.

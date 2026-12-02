@@ -1,123 +1,89 @@
 # Documentation Index
 
-This directory is the source of truth for ASH REQUIEM planning, execution, testing, review, and project state.
+This directory is the source of truth for ASH REQUIEM planning, execution, testing, review, and state.
 
 ## Required session read order
 
-1. [`PROJECT_CHARTER.md`](PROJECT_CHARTER.md) — immutable goal, non-goals, scope lock, success definition.
-2. [`GAMEPLAY_CONTRACT.md`](GAMEPLAY_CONTRACT.md) — how Bastion, Devil May Cry, and Onimusha 3 combine.
-3. [`PLAN_REVIEW.md`](PLAN_REVIEW.md) — latest binding plan review and technical/delivery clarifications.
-4. [`PROJECT_STATUS.json`](PROJECT_STATUS.json) — current phase, active feature, evidence state.
-5. [`FEATURE_WORKFLOW.md`](FEATURE_WORKFLOW.md) — Definition of Ready, Scope Contract, end-to-end flow, and Definition of Done.
-6. [`ROADMAP.md`](ROADMAP.md) — phase order and phase gates.
-7. [`FEATURE_CATALOG.md`](FEATURE_CATALOG.md) — stable feature IDs, dependencies, deliverables, proof, high-level PASS conditions.
-8. Active feature spec under [`features/`](features/README.md).
-9. Accepted decisions under [`decisions/`](decisions/README.md).
-10. [`ARCHITECTURE.md`](ARCHITECTURE.md), [`EXECUTION_PROTOCOL.md`](EXECUTION_PROTOCOL.md), [`TEST_STRATEGY.md`](TEST_STRATEGY.md), [`REVIEW_PROTOCOL.md`](REVIEW_PROTOCOL.md), and [`THIRD_PARTY_POLICY.md`](THIRD_PARTY_POLICY.md) as relevant.
+1. `PROJECT_CHARTER.md`
+2. `GAMEPLAY_CONTRACT.md`
+3. `PLAN_REVIEW.md`
+4. `PROJECT_STATUS.json`
+5. `FEATURE_WORKFLOW.md`
+6. `GOVERNANCE_ENFORCEMENT.md`
+7. `ROADMAP.md` and `FEATURE_CATALOG.md`
+8. active feature spec and gate JSON
+9. accepted ADRs referenced by the feature
+10. `ARCHITECTURE.md`, `EXECUTION_PROTOCOL.md`, `TEST_STRATEGY.md`, `REVIEW_PROTOCOL.md`, and `THIRD_PARTY_POLICY.md`
 
-Codex project setup can use [`CODEX_PROJECT_INSTRUCTION.md`](CODEX_PROJECT_INSTRUCTION.md). Repository agents must still follow `AGENTS.md`.
+`CODEX_PROJECT_INSTRUCTION.md` may be copied into Codex project settings, but repository agents still follow `AGENTS.md`.
 
 ## Canonical documents
 
-| File | Purpose | Change protection |
-|---|---|---|
-| `PROJECT_CHARTER.md` | Goal, scope, non-goals, success definition | ADR required |
-| `GAMEPLAY_CONTRACT.md` | Combat pillars and design conflicts | ADR required |
-| `PLAN_REVIEW.md` | Latest reviewed plan clarifications | ADR required for binding changes |
-| `FEATURE_WORKFLOW.md` | DoR, Scope Contract, DoD, feature lifecycle | ADR required for binding changes |
-| `ROADMAP.md` | Ordered phases and gate criteria | ADR required |
-| `FEATURE_CATALOG.md` | Feature IDs, dependencies, deliverables, proof | ADR required for scope changes |
-| `ARCHITECTURE.md` | Production boundaries and forbidden patterns | ADR required |
-| `THIRD_PARTY_POLICY.md` | License and provenance policy | ADR required |
-| `EXECUTION_PROTOCOL.md` | State machine, delivery, exceptions, handoff | ADR required |
-| `TEST_STRATEGY.md` | Required testing layers and invariants | ADR required for weakening |
-| `REVIEW_PROTOCOL.md` | Readiness, implementation, scope, and DoD review | ADR required for weakening |
-| `PROJECT_STATUS.json` | Current machine-readable state | Validator-controlled |
-
-## Working documents
-
-| Location | Purpose |
+| File | Authority |
 |---|---|
-| `features/` | Implementation-ready feature contracts and work logs |
-| `evidence/` | Test, playtest, review, benchmark, and phase-gate evidence |
-| `decisions/` | Architecture Decision Records |
-| `templates/` | Required formats for feature packets and evidence |
-| `BACKLOG.md` | Ideas intentionally excluded from active scope |
-| `provenance.md` | Third-party source history and imported-code notes |
-| `asset_manifest.csv` | Machine-checkable third-party/project-owned asset ledger |
+| `PROJECT_CHARTER.md` | Product goal, scope, non-goals, success |
+| `GAMEPLAY_CONTRACT.md` | Combat identity and protected relationships |
+| accepted ADRs | Owner-approved decisions |
+| `PLAN_REVIEW.md` | Latest reviewed plan clarifications |
+| `ROADMAP.md` / `FEATURE_CATALOG.md` | Phase order, dependencies, feature outcomes |
+| active feature spec | Implementation scope contract |
+| `ARCHITECTURE.md` | State/responsibility boundaries |
+| `FEATURE_WORKFLOW.md` | DoR, Scope Contract, DoD lifecycle |
+| `GOVERNANCE_ENFORCEMENT.md` | Machine gate, protected-change, CI-range rules |
+| execution/test/review/provenance policies | Operational proof and review rules |
+| `PROJECT_STATUS.json` | Current machine-readable state |
 
-## Feature packet summary
+## Feature packet
 
-Each feature must have:
+Every feature at READY or later has:
 
 - catalog entry;
 - complete feature spec;
 - project-status entry;
+- `docs/evidence/<feature-id>/gate.json`;
+- readiness review;
 - referenced accepted ADRs;
-- test evidence;
-- playtest/operational evidence when required;
-- review evidence;
+- test and required manual-validation evidence;
+- scope/implementation review;
 - exact handoff.
 
-### Definition of Ready
-
-No code before dependencies PASS, complete scope/test/DoD contract, and readiness review with zero open BLOCKER/MAJOR.
-
-### Scope Contract
-
-Every spec defines outcome, in-scope behavior, deliverables, allowed/conditional/forbidden paths, non-goals, change budget, architecture touch points, and scope-change rules.
-
-### Definition of Done
-
-PASS requires universal DoD plus every catalog/spec/ADR-specific criterion, complete evidence, scope audit, zero open BLOCKER/MAJOR, and required checks.
-
-See `FEATURE_WORKFLOW.md` for the authoritative rules.
+Chat history is not authoritative.
 
 ## Status vocabulary
 
-- `PLANNED` — catalogued or spec in progress; Definition of Ready incomplete.
-- `READY` — dependencies and readiness review complete; implementation may start.
-- `IN_PROGRESS` — implementation within locked scope.
-- `TESTING` — candidate frozen and mandatory proof running.
-- `REVIEW` — mandatory testing passed; full diff and DoD under review.
-- `FIXING` — blocking findings being addressed.
-- `PASS` — complete DoD, evidence, review, and required checks.
-- `BLOCKED` — cannot proceed safely.
-- `DEFERRED` — removed only through owner-accepted ADR.
+- `PLANNED`: packet incomplete or dependency unavailable.
+- `READY`: dependency-safe packet and readiness gate approved.
+- `IN_PROGRESS`: implementation inside locked scope.
+- `TESTING`: candidate frozen and proof running.
+- `REVIEW`: mandatory testing passed; full diff/DoD under review.
+- `FIXING`: blocking finding being addressed.
+- `PASS`: machine gate, evidence, DoD, review, and checks complete.
+- `BLOCKED`: cannot proceed safely.
+- `DEFERRED`: removed only through owner-accepted ADR.
 
-State changes are logical workflow markers. Do not push each state change. Follow `EXECUTION_PROTOCOL.md`.
+Logical stages do not require one commit each. See the enforcement contract for gate-backed batched PASS transitions.
 
-## Evidence naming
+## Automated versus manual enforcement
 
-```text
-docs/evidence/<feature-id>/test-report.md
-docs/evidence/<feature-id>/review-report.md
-docs/evidence/<feature-id>/playtest-report.md
-docs/evidence/<feature-id>/benchmark.json
-docs/evidence/<phase-id>/gate-report.md
-```
+Automated:
 
-Evidence must identify the tested/reviewed candidate and remain current after fixes.
+- hard goal and exact feature/phase IDs;
+- dependencies and active-feature rules;
+- gate-file readiness/completion verdicts;
+- required test IDs versus passed IDs;
+- candidate identity and report markers;
+- protected-file authorization and accepted-ADR immutability;
+- per-commit range validation and commit messages;
+- required files, provenance fields, and spike isolation.
 
-## Current automation boundary
-
-The validator currently enforces goal lock, feature/phase dependencies, transitions, evidence-path existence for PASS, provenance, required files, protected changes, and production-to-spike isolation.
-
-These remain mandatory manual review gates until machine support is added:
+Manual and mandatory:
 
 - semantic full-diff scope audit;
-- confirmation every DoD item has valid evidence;
-- detection of future-phase behavior hidden inside allowed directories;
-- subjective judgment of feel/readability/fairness.
+- hidden future-phase behavior in allowed paths;
+- real evidence quality rather than truthful-looking JSON;
+- player feel, camera comfort, readability, fairness, and tuning;
+- owner/repository-administration trust outside file contents.
 
-Never describe a manual gate as automated.
+## Protected changes
 
-## Goal-change rule
-
-A new idea does not modify the plan by itself. Add it to `BACKLOG.md`. To alter a protected document:
-
-1. write an ADR;
-2. explain alternatives, tradeoffs, scope/test impact, migration, and rollback;
-3. obtain explicit owner acceptance;
-4. update every affected canonical file and status coherently;
-5. rerun governance and review.
+After P0-F01 PASS, an authorizing ADR must be accepted in the push base, target the active feature, and list the authorized path patterns. Same-push ADR approval is invalid. Accepted ADR files are immutable and are superseded by new ADRs.

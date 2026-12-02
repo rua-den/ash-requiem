@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "feature_id": "P0-F01",
+  "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
+  "candidate_commit": null,
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P0-F01/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PLANNED",
+    "report": null,
+    "required_case_ids": [
+      "P0-F01-T01",
+      "P0-F01-T02",
+      "P0-F01-T03",
+      "P0-F01-T04",
+      "P0-F01-T05",
+      "P0-F01-T06",
+      "P0-F01-T07",
+      "P0-F01-T08"
+    ],
+    "passed_case_ids": []
+  },
+  "manual_validation": {
+    "verdict": "NOT_REQUIRED",
+    "report": null,
+    "reason": "P0-F01 is a governance-only feature; cold-read review replaces gameplay playtest."
+  },
+  "scope_audit": {
+    "verdict": "PLANNED",
+    "report": null,
+    "candidate_commit": null
+  },
+  "review": {
+    "verdict": "PLANNED",
+    "report": null,
+    "reviewed_commit": null,
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "PLANNED",
+    "report": null
+  },
+  "remote_ci": {
+    "verdict": "NOT_RUN",
+    "run_url": null
+  }
+}

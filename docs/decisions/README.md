@@ -1,73 +1,50 @@
 # Architecture and Product Decision Records
 
-ADRs record decisions affecting protected scope, gameplay relationships, architecture boundaries, workflow, engine/dependency choices, licensing policy, feature readiness/scope/DoD, or multiple downstream features.
+ADRs record protected product, workflow, architecture, toolchain, and licensing decisions.
 
-## Current accepted ADRs
+## Status
 
-| ADR | Decision |
-|---|---|
-| `ADR-0001-governance-and-clean-project.md` | Clean original project, governance bootstrap, conservative third-party policy |
-| `ADR-0002-batched-delivery.md` | Direct-main batched delivery; no state-only pushes |
-| `ADR-0003-feature-contract-workflow.md` | Canonical Definition of Ready, Scope Contract, and Definition of Done |
+- `PROPOSED`: not authoritative.
+- `ACCEPTED`: owner-approved and authoritative.
+- `REJECTED`: considered but not chosen.
+- `SUPERSEDED`: retained unchanged; a newer ADR replaces it.
+- `DEPRECATED`: retained unchanged but no longer applicable.
 
-## Status values
+## Acceptance record
 
-- `PROPOSED` — under review; not authoritative.
-- `ACCEPTED` — authoritative from its acceptance commit onward.
-- `REJECTED` — considered and not chosen; retained to prevent repeated debate without new evidence.
-- `SUPERSEDED` — replaced by another ADR; link both directions.
-- `DEPRECATED` — no longer applicable but not replaced by one decision.
+An accepted ADR includes:
 
-Only `ACCEPTED` ADRs authorize protected changes.
+- `Status: ACCEPTED`;
+- `Decision: ACCEPTED`;
+- non-placeholder `Accepted by` or `Accepted/rejected by` owner record;
+- date and evidence/reference.
 
-## Filename
+After P0-F01 PASS, file content alone is not enough to authorize a protected change in the same push.
+
+## Protected-change authorization
+
+An ADR intended to authorize protected file changes additionally declares:
 
 ```text
-ADR-0001-short-kebab-title.md
+- **Authorized feature:** Px-Fyy
+- **Authorized paths:** `exact/path`; `narrow/glob/**`
 ```
 
-Numbers are never reused.
+The ADR must already exist and be accepted in the **base commit of the push or staged change**. An ADR added or accepted in the same push cannot authorize that push. This forces an owner-visible checkpoint.
 
-## Required content
+Accepted ADR files are immutable after the bootstrap. Correct or supersede them with a new ADR; do not edit history.
 
-Every ADR includes:
+## When mandatory
 
-- status/date;
-- owner/decision authority;
-- feature/phase context;
-- problem/evidence;
-- decision drivers;
-- considered options;
-- decision;
-- consequences/tradeoffs;
-- affected documents/code/features;
-- test/migration impact;
-- rollback/supersession plan;
-- owner acceptance record.
+Use an ADR for:
 
-Use `docs/templates/ADR.md`.
-
-## When an ADR is mandatory
-
-- change to `PROJECT_CHARTER.md` or v1 non-goals;
-- change to a protected gameplay relationship;
-- phase/feature removal, reordering, dependency change, or deferral;
-- material expansion of a feature Scope Contract;
-- weakening/removal of Definition of Ready, Definition of Done, test, review, or provenance gates;
-- camera/targeting/Issen production decision after P1;
-- engine version or renderer/physics change;
-- authoritative combat timing, action state, hit query, or hitstop model change;
-- new global state/service-locator policy;
-- third-party license-policy exception;
-- production dependency or architecture boundary with broad downstream effect;
+- product goal/non-goal changes;
+- phase/feature removal, reordering, deferral, or material scope boundary;
+- engine/renderer/physics decision;
+- camera, targeting, Issen, combat clock, hit query, or hitstop architecture;
+- global-state policy;
+- protected workflow/test/review weakening;
+- third-party policy exception;
 - post-P7 scope unlock.
 
-Clarification or a minor implementation adjustment inside the accepted outcome/architecture boundary may update the feature spec without an ADR, but must be documented before implementation continues and acknowledged in readiness/review evidence.
-
-## Evidence rule
-
-P1 decision ADRs must cite exact spike candidate/commit and evidence report. Preference alone is insufficient.
-
-## Acceptance rule
-
-An AI agent may draft and recommend an ADR. Protected scope/process changes require explicit repository-owner acceptance recorded in the ADR. Technical ADRs already delegated by the owner may be accepted through formal review, but may not contradict the charter.
+An AI may draft/recommend an ADR. It may not invent owner approval.

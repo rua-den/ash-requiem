@@ -1,3 +1,3 @@
-# Final CI Observation
+# Historical Remote-Enforcement Observation
 
-The remote-enforcement implementation is under final verification. This file intentionally triggers the Governance workflow so the workflow must resolve a push base SHA and execute the canonical runner with `--base-ref` on a clean checkout.
+Remote base-to-head enforcement was proven in earlier governance runs. This file is historical only and is not completion evidence for the current governance-hardening candidate. The new candidate requires its own range-based CI run and gate update.
