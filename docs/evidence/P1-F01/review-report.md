@@ -129,3 +129,6 @@ All blocking findings were fixed and retested before PASS.
 ## Delivery-head verification
 
 The completion head is documentation-only after the reviewed candidate. Required PR Governance and permanent Linux/Windows CI must pass on this head before merge; after merge, the same required workflows must pass on main. This note does not change the reviewed candidate or any acceptance verdict.
+
+
+Delivery PR #14 exists only to obtain fresh pull-request checks on the completed evidence package after GitHub did not emit a synchronize run for the previous delivery ref update. It does not change the reviewed candidate, scope, or verdict.
