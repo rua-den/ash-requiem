@@ -1,40 +1,38 @@
 # P0-F06 Operational Smoke Report
 
-- **Candidate:** `9edc5b48e4c94d19523ced117a371f8349f07c39`
-- **Status:** PREMERGE_PASS / MAIN_PENDING
+- **Final candidate:** `5cc20b6cc123f629f057e67965776f7cd284fecc`
+- **Delivered main merge:** `0e517909fcd08ba568111ba1a640324d61349c14`
+- **Status:** PASS
 - **Date:** 2026-12-02 ICT
 - **Player-facing playtest:** not applicable
-- **Permanent PR CI:** https://github.com/rua-den/ash-requiem/actions/runs/46896895719
-- **Controlled-failure QA:** https://github.com/rua-den/ash-requiem/actions/runs/46897224856
 
-## Permanent CI observation
+## Permanent candidate operation
 
-Both permanent jobs ran from exact PR head `9edc5b48e4c94d19523ced117a371f8349f07c39`.
+Final candidate PR runs 46900165179 and 46900165222 passed. Both P0-F06 permanent jobs checked out exact `5cc20b6cc123f629f057e67965776f7cd284fecc`.
 
-### Linux
+Linux passed governance, the repaired full regression suite, Godot import, default P0-F04 harness, bounded bootstrap and P0-F03 conventions on locked Godot 4.7.2.
 
-The job verified the official Godot archive and exact version, ran the canonical full wrapper against the accepted READY base, reproduced the bounded bootstrap and P0-F03 convention checks, and retained diagnostics for 3 days. All stages succeeded.
+Windows checksum-verified the official editor/templates, clean-imported, exported the existing Windows Development preset and launched the executable outside the editor with both READY markers.
 
-### Windows
+## Controlled failure operation
 
-The job checksum-verified the official Windows editor and export templates, clean-imported the project, exported the existing `Windows Development` preset and launched the exported build outside the editor. It exited 0 and emitted both bootstrap READY markers. Captured Godot logs contain no `ERROR:` or `WARNING:`.
+Final isolated QA 46900692968 validated the exact candidate from ADR-0010 base. It accepted only the intended wrapper exit 1 with prior governance/Python/import PASS and exact sentinel payload, emitted `AR_P0_F06_NEGATIVE_VERIFIED`, then remained red by design.
 
-A 7-Zip archive-probing warning occurred during tool extraction only; the archive hashes and required extracted template files were verified and the subsequent Godot stages succeeded.
+The earlier invalid QA attempt 46900486446 emitted no qualifying marker because product range validation correctly rejected a base that predated ADR-0010.
 
-## Controlled negative observation
+## Main operation
 
-The isolated QA job used the same candidate with step-local `AR_TEST_INCLUDE_FAILURE=1`. It failed only after proving the default fixture PASS, the intentional sentinel FAIL and wrapper exit 1, then emitted `AR_P0_F06_NEGATIVE_VERIFIED`. The red conclusion is required proof rather than product CI.
+Final main merge `0e517909fcd08ba568111ba1a640324d61349c14` triggered:
 
-## Product/QA history audit
+- Governance 46900922078 — PASS;
+- permanent P0-F06 CI 46900922433 — PASS;
+- exact-main Linux runtime/tests — PASS;
+- exact-main Windows export/launch — PASS.
 
-Product candidate changed only:
+No unexpected Godot error/warning appears in the captured runtime/import/export/launch logs.
 
-- historical `.github/workflows/p0-f02-bootstrap.yml` → permanent `.github/workflows/p0-f06-ci.yml`;
-- `docs/EXECUTION_PROTOCOL.md`;
-- P0-F06 spec/status work-log metadata.
+## Product/QA history
 
-The QA workflow exists only on `qa/p0-f06-ci` and is absent from the product candidate.
+Product history contains the permanent CI, durable execution docs, ADR-0010 and its one-test regression repair, plus feature evidence/status. The controlled-failure workflow remains isolated on `qa/p0-f06-ci`.
 
-## Remaining operational step
-
-After merge, inspect exact main merge SHA in both unchanged Governance and permanent P0-F06 CI. T01/T04 and final feature/phase completion remain pending until those jobs are green.
+**Operational verdict: PASS**

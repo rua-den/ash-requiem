@@ -1,7 +1,7 @@
 # P0-F06 — CI and Windows export smoke
 
 - **Phase:** P0
-- **Status:** FIXING
+- **Status:** PASS
 - **Planning baseline:** `517b99a10122669909d1a1a977d0cfb12a33b5a1`
 - **Dependencies:** P0-F02 PASS, P0-F04 PASS, P0-F05 PASS
 - **Catalog:** P0-F06 — CI and Windows export smoke
@@ -307,3 +307,10 @@ No candidate code/workflow change is permitted after this freeze except a review
 The first P0 closure attempt correctly failed required Governance because `test_phase_pass_requires_features` relied on the live P0 status still containing a non-PASS feature. With P0-F06 ready to close, that hidden assumption becomes false and the negative test no longer constructs an invalid phase state.
 
 The permanent workflow/runtime implementation remains valid and green, but the final candidate is invalidated until the protected regression test is repaired under ADR-0010 and all candidate/QA/main checks are refreshed. No acceptance criterion is weakened.
+
+
+## 16. Final candidate and completion — 2026-12-02
+
+ADR-0010 repaired the state-dependent phase-pass negative regression without changing production validation. Final candidate `5cc20b6cc123f629f057e67965776f7cd284fecc` passed Governance, permanent Linux/Windows CI and marker-verified controlled-failure QA. Merge `0e517909fcd08ba568111ba1a640324d61349c14` then passed required main Governance and permanent CI.
+
+P0-F06-T01–T08, scope audit and DoD are PASS with zero open BLOCKER/MAJOR/MINOR. P0-F06 is complete. The handoff selects P1-F01 only as BLOCKED/readiness; no spike implementation is included.

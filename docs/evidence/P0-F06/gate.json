@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F06",
   "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
-  "candidate_commit": "9edc5b48e4c94d19523ced117a371f8349f07c39",
+  "candidate_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F06/readiness-review.md",
@@ -10,7 +10,7 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "PASS",
     "report": "docs/evidence/P0-F06/test-report.md",
     "required_case_ids": [
       "P0-F06-T01",
@@ -23,8 +23,10 @@
       "P0-F06-T08"
     ],
     "passed_case_ids": [
+      "P0-F06-T01",
       "P0-F06-T02",
       "P0-F06-T03",
+      "P0-F06-T04",
       "P0-F06-T05",
       "P0-F06-T06",
       "P0-F06-T07",
@@ -32,28 +34,28 @@
     ]
   },
   "manual_validation": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "PASS",
     "report": "docs/evidence/P0-F06/operational-smoke-report.md",
-    "reason": "PR and expected-red operational proof pass; main-push observation remains pending."
+    "reason": "Final candidate and actual main Linux/Windows CI plus marker-verified controlled failure all passed."
   },
   "scope_audit": {
-    "verdict": "PENDING",
-    "report": null,
-    "candidate_commit": "9edc5b48e4c94d19523ced117a371f8349f07c39"
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F06/review-report.md",
+    "candidate_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
   },
   "review": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reviewed_commit": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F06/review-report.md",
+    "reviewed_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc",
     "open_blocker": 0,
     "open_major": 0
   },
   "dod": {
-    "verdict": "PLANNED",
-    "report": null
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P0-F06/review-report.md"
   },
   "remote_ci": {
-    "verdict": "PENDING_AT_PUSH",
-    "run_url": null
+    "verdict": "PASS",
+    "run_url": "https://github.com/rua-den/ash-requiem/actions/runs/46900922433"
   }
 }
