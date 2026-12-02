@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F05",
   "spec": "docs/features/P0-F05-provenance-enforcement.md",
-  "candidate_commit": null,
+  "candidate_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F05/readiness-review.md",
@@ -29,12 +29,12 @@
   "manual_validation": {
     "verdict": "PENDING",
     "report": "docs/evidence/P0-F05/operational-smoke-report.md",
-    "reason": "Previous candidate invalidated by cold review; hosted provenance proof and strict Godot T10 must rerun on the fixed candidate."
+    "reason": "Fixed candidate frozen; provenance operational proof and strict Godot T10 are rerunning on the exact candidate."
   },
   "scope_audit": {
     "verdict": "PENDING",
     "report": null,
-    "candidate_commit": null
+    "candidate_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
   },
   "review": {
     "verdict": "PLANNED",

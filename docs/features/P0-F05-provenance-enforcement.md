@@ -1,7 +1,7 @@
 # P0-F05 — Provenance enforcement hardening
 
 - **Phase:** P0
-- **Status:** FIXING
+- **Status:** TESTING
 - **Planning baseline:** `b95a304d9ade45bf1b170d7853f07003fe2d6c16`
 - **Formal dependency:** P0-F01 PASS
 - **Available verification baseline:** P0-F02, P0-F03 and P0-F04 PASS. Their existing checks are regression inputs.
@@ -129,3 +129,10 @@ Product Governance run 46877534670 passed on the exact candidate. Final isolated
 A fresh independent review invalidated candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` before closure. Reproduced fail-closed gaps were: project-owned records accepting missing kind/unknown feature IDs, provenance metadata symlinks being followed from the working tree, local proof/source symlink modes not being rejected, notice-required licenses being able to declare no notice, notice sections with no actual notice text, prefix-colliding manifest IDs, ambiguous source versions, and incomplete/conflicting active ledger fields.
 
 The fix hardens only ADR-0008-authorized provenance code/tests. It rejects unsafe metadata/proof modes before reads, requires stable IDs and pinned-looking versions, validates project-owned baseline metadata/ledger binding, enforces known notice obligations, requires actual notice body text, and strengthens manifest↔ledger consistency. The previous candidate and all prior T01–T10 evidence are superseded; the full matrix must rerun on a new frozen SHA.
+
+
+## 15. Fail-closed candidate refreeze — 2026-12-02
+
+Candidate `4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f` closes the independently reproduced fail-closed gaps and is frozen for a complete acceptance rerun. Product Governance run 46884901849 passed on this exact SHA with canonical validation and 35 Python regression tests.
+
+All prior candidate test claims are superseded. The isolated provenance QA pair, canonical positive/negative controls, strict Godot T10, scope audit, final review and DoD must be regenerated against this exact candidate before PASS.

@@ -120,10 +120,10 @@
       ]
     },
     "P0-F05": {
-      "status": "FIXING",
+      "status": "TESTING",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [],
-      "notes": "Independent cold review invalidated candidate 5b6aea213b9362afe0674ad7d564c74b62b997fe. Fail-closed metadata/notice/project-owned/ledger gaps are being fixed; all acceptance evidence must rerun on a new candidate.",
+      "notes": "Fail-closed candidate 4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f frozen after cold-review fixes. Product Governance 46884901849 PASS with 35 tests; full isolated QA/T10/review evidence is rerunning.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
         "docs/evidence/P0-F05/readiness-review.md"
@@ -289,6 +289,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Cold review reproduced additional P0-F05 fail-closed gaps and moved the feature back to FIXING before closure."
+    "reason": "Refroze P0-F05 on the fail-closed fix candidate after Product Governance passed; all prior acceptance evidence is superseded and must rerun."
   }
 }
