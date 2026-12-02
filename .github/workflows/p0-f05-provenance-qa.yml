@@ -47,6 +47,20 @@ jobs:
           set -euo pipefail
           python scripts/run_checks.py --governance-only --base-ref "$READY_BASE" 2>&1 | tee p0-f05-clean.log
 
+      - name: Pack exact candidate checkout for independent T10
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar --exclude='./p0-f05-candidate.tgz' --exclude='./.godot' --exclude='./build' -czf p0-f05-candidate.tgz .
+
+      - name: Upload exact candidate checkout
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f05-candidate-${{ github.run_id }}
+          path: p0-f05-candidate.tgz
+          retention-days: 3
+          if-no-files-found: error
+
       - name: Upload clean evidence
         if: always()
         uses: actions/upload-artifact@v4
