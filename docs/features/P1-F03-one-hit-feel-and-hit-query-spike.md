@@ -271,6 +271,8 @@ One accepted hit creates an immutable feature-local result record containing:
 
 The dummy tracks logical hit count and reaction count. A hit applies one deterministic **0.40 m** receiver reaction displacement along +X for the manual fixture; this is disposable evidence, not production knockback tuning.
 
+The receiver reaches the 0.40 m reaction peak halfway through the 0.120 s reaction and returns to its deterministic base position by the end, so repeated manual hits remain visually comparable without accumulating dummy drift.
+
 No health system is introduced.
 
 ## 6. Feedback-clock experiment
