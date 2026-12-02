@@ -108,3 +108,19 @@ Dependencies pass, the scope is disposable and isolated, scenarios/metrics/manua
 ## Exact next legal action
 
 Land this docs-only READY packet and require Governance/P0-F06 permanent CI green. Then set P1 to IN_PROGRESS and implement only the listed spike + manifest files.
+
+
+## Post-readiness evidence-transport review — ADR-0011
+
+After candidate freeze, exact automated evidence could not be executed in the current model compute because the pinned Godot runtime was unavailable there. The alternative of modifying product code or permanent CI only to run the spike would violate the frozen scope.
+
+Owner accepted ADR-0011 to authorize one branch-only QA workflow. Cold review confirms:
+
+- product candidate `092f5001ca6fb1ff2df953fece6672663b54e423` remains unchanged;
+- only `.github/workflows/p1-f01-camera-qa.yml` is conditionally authorized;
+- the workflow exists only on `qa/p1-f01-camera`;
+- permanent Governance/P0-F06 CI remain unchanged;
+- QA pins the exact candidate and exact Godot version;
+- QA evidence does not replace human camera readability/comfort judgment.
+
+This clarification leaves the original readiness outcome **READY** with zero open BLOCKER/MAJOR and supplies a legal path to complete T02-T09 evidence.

@@ -5,7 +5,7 @@
 - **Owner/builder:** OpenAI GPT-5.6 Sol
 - **Reviewer:** SELF-REVIEW / Advisor cold readiness review
 - **Dependencies:** P0-F06 PASS; P0 phase PASS
-- **Referenced ADRs:** none required to start the disposable spike; the evidence feeds the later P1 binding ADR set
+- **Referenced ADRs:** ADR-0011 authorizes only the isolated branch-only QA evidence workflow; the evidence feeds the later P1 binding ADR set
 - **Gate evidence:** `docs/evidence/P1-F01/gate.json`
 - **Created:** 2026-12-02 ICT
 - **Last updated:** 2026-12-02 ICT
@@ -109,7 +109,7 @@ Provenance:
 
 ### Conditional paths
 
-None planned.
+- `.github/workflows/p1-f01-camera-qa.yml` — authorized by ADR-0011 **only** on `qa/p1-f01-camera` for exact-candidate automated probe/capture evidence. It must never enter the product branch or main.
 
 A protected or canonical path outside the list requires stopping for a new readiness decision and, where applicable, a prior owner-accepted ADR.
 
@@ -117,7 +117,7 @@ A protected or canonical path outside the list requires stopping for a new readi
 
 - `game/**`;
 - `project.godot`, `export_presets.cfg`;
-- `.github/workflows/**`;
+- `.github/workflows/**` except the single ADR-0011 branch-only QA path above;
 - governance scripts/tests/hooks;
 - P0/P2+ production test harness changes;
 - targeting/soft-lock/hard-lock implementation;
@@ -142,7 +142,8 @@ A protected or canonical path outside the list requires stopping for a new readi
 - one README;
 - three project-owned manifest rows;
 - primitive meshes/material colors only;
-- no autoload, plugin, shader, external dependency or production interface.
+- no autoload, plugin, shader, external dependency or production interface;
+- one branch-only QA workflow for evidence transport under ADR-0011; zero product/permanent workflow changes.
 
 ### Architecture touch points
 
@@ -470,3 +471,10 @@ The automated probe covers the six locked scenarios, eight base camera variants,
 Implementation candidate `092f5001ca6fb1ff2df953fece6672663b54e423` is frozen as one commit from the accepted READY base. Before freeze, cold review fixed three evidence-quality gaps: unlit debug geometry, incomplete live HUD/scene guidance, and missing explicit two-direction limited-yaw clamp/rate exercise.
 
 Exact candidate Governance and P0-F06 Linux/Windows regressions pass. P1-F01 is TESTING: T01 and T10 are PASS, while the exact 56-case camera probe and final two-order manual A/B rubric remain mandatory.
+
+
+## 19. QA evidence authorization — 2026-12-02
+
+ADR-0011 authorizes one isolated workflow at `.github/workflows/p1-f01-camera-qa.yml` on ref `qa/p1-f01-camera` only. This is a material scope clarification for evidence transport, not a candidate implementation change. The frozen product candidate remains `092f5001ca6fb1ff2df953fece6672663b54e423`.
+
+The QA proof must run the exact camera probe twice, compare all 56 metric records across separate Godot processes, verify the yaw-extreme marker and exact engine version, and retain bounded logs/captures. The QA workflow is forbidden from product history and cannot alter the camera decision or manual score by itself.

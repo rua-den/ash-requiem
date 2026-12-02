@@ -163,7 +163,7 @@
       "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
       "gate_evidence": "docs/evidence/P1-F01/gate.json",
       "blockers": [],
-      "notes": "Candidate 092f5001ca6fb1ff2df953fece6672663b54e423 frozen after visibility/HUD/yaw-probe cold-review fixes. Governance and permanent Linux/Windows CI pass; T01/T10 pass. Exact 56-case camera probe and final manual A/B rubric remain pending, so no camera winner or feature PASS is claimed.",
+      "notes": "Candidate 092f5001ca6fb1ff2df953fece6672663b54e423 remains frozen. Governance and permanent Linux/Windows CI pass; T01/T10 pass. ADR-0011 now authorizes one isolated qa/p1-f01-camera workflow to run the exact 56-case probe twice and collect matched evidence without changing product history.",
       "test_evidence": [
         "docs/evidence/P1-F01/test-report.md"
       ],
@@ -323,6 +323,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Froze P1-F01 implementation candidate after cold-review fixes and moved feature to TESTING with truthful partial evidence."
+    "reason": "Owner authorized isolated P1-F01 QA evidence collection via ADR-0011; product candidate remains frozen and feature stays TESTING."
   }
 }

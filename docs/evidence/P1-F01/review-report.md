@@ -67,3 +67,11 @@ No changed production file can import the spike because no production file chang
 **CHANGES_REQUIRED / EVIDENCE_PENDING**
 
 Implementation scope is clean and the code findings above are fixed. P1-F01 must remain TESTING until the mandatory automated and manual evidence is complete.
+
+
+## R04 — evidence execution environment
+
+- Severity: MAJOR acceptance-evidence gap, not a product-code defect.
+- Finding: the frozen candidate's feature-specific probe is not part of permanent CI, and the current model compute cannot obtain the pinned Godot binary directly.
+- Resolution: owner-accepted ADR-0011 authorizes one QA-only workflow on `qa/p1-f01-camera`, pinned to the frozen candidate. Product/permanent workflow history remains unchanged.
+- Status: IN VERIFICATION until the hosted probe/capture evidence is recorded.
