@@ -1,0 +1,101 @@
+name: P0-F05 Provenance QA
+
+on:
+  push:
+    branches:
+      - qa/p0-f05-provenance
+
+permissions:
+  contents: read
+
+env:
+  PRODUCT_SHA: a455e596fda15ede84e1a7a87fe9df8ebb3466a1
+  READY_BASE: 27d972ab7cc85d6e0035c39e9db77bd5dd1557f9
+
+jobs:
+  clean-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout QA revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate QA range
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python scripts/validate_project.py --base-ref "$READY_BASE"
+
+      - name: Checkout product candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          fetch-depth: 0
+
+      - name: Verify product SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+
+      - name: Run clean candidate governance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/run_checks.py --governance-only --base-ref "$READY_BASE" 2>&1 | tee p0-f05-clean.log
+
+      - name: Upload clean evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f05-clean-${{ github.run_id }}
+          path: p0-f05-clean.log
+
+  isolated-negative-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout QA revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate QA range
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python scripts/validate_project.py --base-ref "$READY_BASE"
+
+      - name: Checkout product candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          fetch-depth: 0
+
+      - name: Verify product SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+
+      - name: Verify isolated negative controls
+        shell: bash
+        run: |
+          set +e
+          python scripts/test_governance_provenance.py --qa-negative 2>&1 | tee p0-f05-negative.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          grep -q '^AR_P0_F05_NEGATIVE_VERIFIED$' p0-f05-negative.log || exit 2
+          test "$rc" -eq 1 || exit 2
+          exit 1
+
+      - name: Upload negative evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f05-negative-${{ github.run_id }}
+          path: p0-f05-negative.log
