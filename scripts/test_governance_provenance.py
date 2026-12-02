@@ -357,6 +357,24 @@ def run_qa_negative() -> int:
             lambda root: _add_approved_material(root, "external/proof.png", "QA-PROOF", proof=""),
             {"PROV_PROOF_MISSING"},
         )
+
+        def invalid_source(root: Path) -> None:
+            row = _add_approved_material(root, "external/source.png", "QA-SOURCE-REF")
+            rows = _read_manifest(root)
+            for item in rows:
+                if item["id"] == row["id"]:
+                    item["source_url"] = "missing/upstream/source"
+            _write_manifest(root, rows)
+        case("source-reference-invalid", invalid_source, {"PROV_RECORD_INVALID", "PROV_LEDGER_MISMATCH"})
+
+        def invalid_attribution(root: Path) -> None:
+            row = _add_approved_material(root, "external/attr.png", "QA-ATTR")
+            rows = _read_manifest(root)
+            for item in rows:
+                if item["id"] == row["id"]:
+                    item["attribution_required"] = "MAYBE"
+            _write_manifest(root, rows)
+        case("attribution-treatment-invalid", invalid_attribution, {"PROV_RECORD_INVALID"})
         case(
             "license-nc",
             lambda root: _add_approved_material(root, "external/nc.png", "QA-NC", license_name="CC-BY-NC-4.0"),
