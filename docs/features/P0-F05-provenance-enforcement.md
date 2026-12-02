@@ -115,3 +115,10 @@ T01–T09 are recorded in `docs/evidence/P0-F05/test-report.md`. T10 remains pen
 Advisor accepted @milo's source-review finding that the first implementation used index mode/existence for tracked entries during working-tree validation. Candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` fixes this by deriving tracked working-tree presence and file type from the actual filesystem while retaining the index snapshot independently.
 
 The final QA run 46876808968 proves unstaged tracked deletion is `PROV_ACTIVE_MISSING` under `--all` while `--staged` remains clean, and unstaged regular→symlink mutation is `PROV_PATH_INVALID` under `--all` while the index retains its regular-file view. Product Governance reran successfully with 30 tests. T01–T09 are PASS; T10 remains pending.
+
+
+## 13. Final record-contract tightening and refreeze — 2026-12-02
+
+Advisor semantic review identified two fail-closed details already required by §5 but not mechanically explicit: an APPROVED source reference must be an http(s) URL or a present canonical repository path, and commercial/modification/attribution treatment must use explicit boolean values. Candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` implements these validations and adds canonical negative controls.
+
+Product Governance run 46877534670 passed on the exact candidate. Final isolated QA run 46877619597 pins the same SHA: clean job succeeds and the expected-red job verifies the complete matrix, including invalid source-reference and attribution-treatment cases, before emitting `AR_P0_F05_NEGATIVE_VERIFIED`. T01–T09 remain PASS. T10 and final review/DoD remain pending.

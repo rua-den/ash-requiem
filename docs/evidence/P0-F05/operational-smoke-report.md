@@ -1,29 +1,33 @@
 # P0-F05 Operational Smoke Report
 
-- **Candidate:** `569d7d03775bd5066a3dbf8004b153eb735f0e5b`
+- **Candidate:** `5b6aea213b9362afe0674ad7d564c74b62b997fe`
 - **Status:** PENDING_T10
 - **Date:** 2026-12-02
 - **Player-facing playtest:** not applicable
 
 ## Provenance behavior and hosted inspection
 
-The final isolated run [46876808968](https://github.com/rua-den/ash-requiem/actions/runs/46876808968) was inspected against product candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` and QA revision `fefb5dae072f58426cb80afc89c45a5a8da970c2`.
+Final isolated QA run [46877619597](https://github.com/rua-den/ash-requiem/actions/runs/46877619597) pins exact product candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` through QA revision `f54cdd97b500844f48da915971a49351bc995b7d`.
 
-- clean job succeeded;
-- expected-red job emitted every planned positive/negative marker, then `AR_P0_F05_NEGATIVE_VERIFIED`, then propagated exit 1;
-- no infrastructure/setup failure was accepted as negative proof;
-- snapshot separation now explicitly proves worktree deletion/symlink behavior differs from the unchanged index;
-- raw logs are retained in artifacts `15602195005` and `15600506957`.
+Observed:
+
+- clean product job succeeded;
+- expected-red job emitted all planned positive/negative markers, then `AR_P0_F05_NEGATIVE_VERIFIED`, then intentionally exited 1;
+- setup/diagnostic mismatch would exit 2 and cannot qualify;
+- approved intake, repaired staged state, clean range, worktree/index separation, source-reference validity and explicit attribution treatment are all exercised by the canonical validator;
+- raw evidence artifacts are `15602215406` and `15600192858`.
+
+Earlier QA failures were retained as fix/retest history and are not counted as acceptance evidence.
 
 ## T10 Godot regression
 
-@milo ran an earlier candidate/current-pre-fix head on Linux with official Godot 4.7.2. Governance, range validation, P0-F04 harness, bounded bootstrap and P0-F03 convention validator all functionally passed, but editor import printed:
+A superseded-candidate Linux run with official Godot 4.7.2 functionally passed governance, P0-F04 harness, bounded bootstrap and P0-F03 convention validation, but editor import emitted:
 
 `ERROR: Could not create ObjectDB Snapshots directory`
 
-The direct bootstrap and P0-F03 runs did not emit that error. Because T10 requires no unexpected Godot ERROR/WARNING, that environment result is retained as diagnostic evidence only, not PASS.
+Therefore it is not strict T10 proof.
 
-A fresh handoff requests exact candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` on an environment with writable Godot user-data/profiler paths. Required commands are:
+The exact candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` requires a fresh run on an environment with writable Godot user-data/profiler paths:
 
 ```text
 python scripts/validate_project.py --all --json

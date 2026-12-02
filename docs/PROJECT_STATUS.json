@@ -123,7 +123,7 @@
       "status": "TESTING",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [],
-      "notes": "Candidate 569d7d03775bd5066a3dbf8004b153eb735f0e5b frozen after worktree/index snapshot fix. T01-T09 PASS with final hosted QA; strict Godot T10 and final review/DoD remain pending.",
+      "notes": "Final product candidate 5b6aea213b9362afe0674ad7d564c74b62b997fe frozen. T01-T09 PASS through Product Governance 46877534670 and isolated QA 46877619597; strict Godot T10 and final review/DoD remain pending.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
         "docs/evidence/P0-F05/readiness-review.md"
@@ -289,6 +289,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Accepted and fixed Milo worktree/index snapshot finding, reran product Governance and full isolated QA, and refroze P0-F05 in TESTING pending strict T10."
+    "reason": "Refroze P0-F05 after Advisor record-contract tightening; final hosted provenance proof passes T01-T09, T10 remains pending."
   }
 }
