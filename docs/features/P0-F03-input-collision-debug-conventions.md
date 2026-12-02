@@ -1,7 +1,7 @@
 # P0-F03 — Input, collision, debug, and reference conventions
 
 - **Phase:** P0
-- **Status:** READY
+- **Status:** IN_PROGRESS
 - **Owner/builder:** implementation unassigned; readiness packet author GPT-6.2
 - **Reviewer:** SELF-REVIEW fallback completed per `docs/REVIEW_PROTOCOL.md` §2 after a repository-cold reread; explicitly not independent
 - **Dependencies:** P0-F02 — PASS (P0-F01 also PASS)
@@ -266,14 +266,21 @@ All universal FEATURE_WORKFLOW §5 DoD items apply. Require:
 
 ## 15. Evidence
 
-- Gate: docs/evidence/P0-F03/gate.json (readiness currently BLOCKED; all implementation verdicts PLANNED, passed IDs empty, candidate null)
-- Readiness: docs/evidence/P0-F03/readiness-review.md (builder self-audit and outstanding clean-context gate)
+- Gate: docs/evidence/P0-F03/gate.json (readiness READY; implementation/completion verdicts remain unclaimed until testing)
+- Readiness: docs/evidence/P0-F03/readiness-review.md (READY via repository-permitted SELF-REVIEW fallback; zero open BLOCKER/MAJOR)
 - Completion-only: docs/evidence/P0-F03/reference-environment.md, test-report.md, operational-smoke-report.md, review-report.md
-- Candidate commit: none for implementation; readiness draft based on 7febc75f177ad7ee7e1bb98219625064c8e6a6c2.
-- Remote CI: last verified baseline Governance run 46828487995, not evidence for this new packet; current packet requires its own validation.
+- Candidate commit: implementation candidate will be frozen after the narrow settings/diagnostic diff is created.
+- Remote CI: readiness merge Governance run 46834520493 PASS on `55f3be19fb489e2fd6f3b25b719a3be4db060374`; implementation candidate requires fresh validation.
 
 ## 16. Work log and handoff
 
 2026-12-02: completed concrete conventions, scope/test/evidence plan and gate structure in docs-only planning mode. An adversarial SELF-REVIEW fallback, explicitly permitted as the third reviewer option by `docs/REVIEW_PROTOCOL.md` §2, reloaded the canonical contracts and full PR diff and recorded R03–R07. R04–R07 were resolved by a validator-safe closure-only handoff, operational acquisition clarification, focus/release/debug negatives, and seed boundary tests. R03 is closed without claiming independence: the repository policy prefers independent review but explicitly permits labeled SELF-REVIEW fallback; this packet does not mislabel it. Prior physical-gamepad blocker remains removed by ADR-0006. No project.godot, implementation, tests, scenes, accepted ADR, canonical contract, CI workflow or gameplay feature changed.
 
 Exact next legal action: run range-based Governance CI on the final PR head and merge this readiness-only PR if green. After merge P0-F03 is READY, not implemented. Stop and wait for explicit owner implementation signal; on that signal perform §5.5 fail-fast preflight before the first implementation edit.
+
+
+### Implementation work log — 2026-12-02
+
+Owner authorized P0-F03 implementation and confirmed a Windows physical-keyboard test path will be provided through @milo when T10 is reached. Implementation starts from main `55f3be19fb489e2fd6f3b25b719a3be4db060374` after Governance run 46834520493 PASS.
+
+The implementation is restricted to the exact `project.godot` InputMap/3D layer names and the bounded `tests/p0_f03/` validator/probe from this contract. No player motor, input buffer, camera, targeting, combat, gamepad mapping, reusable harness, plugin, CI workflow, asset, or future feature is introduced. No physical keyboard result is claimed yet.

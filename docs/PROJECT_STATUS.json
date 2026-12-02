@@ -83,7 +83,7 @@
       "blockers": []
     },
     "P0-F03": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
       "gate_evidence": "docs/evidence/P0-F03/gate.json",
       "test_evidence": [],
@@ -93,7 +93,7 @@
       "playtest_evidence": [],
       "verified_commit": null,
       "blockers": [],
-      "notes": "ADR-0006 keyboard-first readiness packet is complete. SELF-REVIEW fallback under REVIEW_PROTOCOL §2 closed R03-R07 with zero open BLOCKER/MAJOR. No implementation, physical keyboard smoke, reference-machine capture, or gamepad proof has started."
+      "notes": "P0-F03 implementation authorized. Exact project InputMap/3D collision names and feature-local validator/probe are being added. Windows physical-keyboard smoke remains unclaimed and will be handed to @milo at T10."
     },
     "P0-F04": {
       "status": "PLANNED"
@@ -255,6 +255,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "P0-F03 keyboard-first readiness packet reviewed with the repository-permitted SELF-REVIEW fallback; R03-R07 resolved, gate/spec/status synchronized to READY. No implementation."
+    "reason": "Started narrow P0-F03 implementation from READY packet after owner authorization; no physical hardware proof claimed."
   }
 }
