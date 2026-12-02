@@ -108,3 +108,10 @@ No third-party payload, policy exception, gameplay file, Godot setting, permanen
 Product candidate `88b11f1c6e084a1ce011a6512f5970ded9dd2d24` is frozen for acceptance testing. Product Governance run 46876204704 passed. Isolated QA revision `2c00acd556694b394ec614ef78392adbac187c74` pinned this exact SHA: clean job succeeded; negative job failed by design only after all planned controls and `AR_P0_F05_NEGATIVE_VERIFIED` passed. Canonical positive controls for approved intake, repaired staged state and clean range also passed.
 
 T01–T09 are recorded in `docs/evidence/P0-F05/test-report.md`. T10 remains pending on a verified Godot environment. The feature is TESTING, not PASS; the expected-red QA run is evidence and never substitutes for required green product delivery CI.
+
+
+## 12. Worktree/index review fix and refreeze — 2026-12-02
+
+Advisor accepted @milo's source-review finding that the first implementation used index mode/existence for tracked entries during working-tree validation. Candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` fixes this by deriving tracked working-tree presence and file type from the actual filesystem while retaining the index snapshot independently.
+
+The final QA run 46876808968 proves unstaged tracked deletion is `PROV_ACTIVE_MISSING` under `--all` while `--staged` remains clean, and unstaged regular→symlink mutation is `PROV_PATH_INVALID` under `--all` while the index retains its regular-file view. Product Governance reran successfully with 30 tests. T01–T09 are PASS; T10 remains pending.

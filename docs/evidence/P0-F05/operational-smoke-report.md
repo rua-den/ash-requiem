@@ -1,29 +1,29 @@
 # P0-F05 Operational Smoke Report
 
-- **Candidate:** `88b11f1c6e084a1ce011a6512f5970ded9dd2d24`
-- **Status:** IN_PROGRESS
+- **Candidate:** `569d7d03775bd5066a3dbf8004b153eb735f0e5b`
+- **Status:** PENDING_T10
 - **Date:** 2026-12-02
 - **Player-facing playtest:** not applicable
-- **Purpose:** reproduce provenance accept/reject/removal behavior and inspect hosted proof; preserve prior Godot regressions.
 
-## Provenance operational proof
+## Provenance behavior and hosted inspection
 
-The final isolated QA run [46876225673](https://github.com/rua-den/ash-requiem/actions/runs/46876225673) was inspected against its pinned candidate and QA workflow revision.
+The final isolated run [46876808968](https://github.com/rua-den/ash-requiem/actions/runs/46876808968) was inspected against product candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` and QA revision `fefb5dae072f58426cb80afc89c45a5a8da970c2`.
 
-Observed:
+- clean job succeeded;
+- expected-red job emitted every planned positive/negative marker, then `AR_P0_F05_NEGATIVE_VERIFIED`, then propagated exit 1;
+- no infrastructure/setup failure was accepted as negative proof;
+- snapshot separation now explicitly proves worktree deletion/symlink behavior differs from the unchanged index;
+- raw logs are retained in artifacts `15602195005` and `15600506957`.
 
-- clean product job succeeded after validating the QA range and exact product SHA;
-- expected-red job failed with exit 1 only after emitting `AR_P0_F05_NEGATIVE_VERIFIED`;
-- setup/diagnostic mismatch would have exited 2 and omitted the marker;
-- canonical approved intake, repaired staged snapshot and clean range controls passed;
-- rejection/removal families emitted their intended stable `PROV_*` diagnostics;
-- raw clean and negative logs are retained as GitHub artifacts.
+## T10 Godot regression
 
-Earlier QA attempts were not counted: one exposed an over-specified duplicate expectation and one exposed an incomplete staged ledger repair. Both were fixture/test-driver defects; the scanner correctly rejected the inconsistent state. The candidate was amended and the complete hosted proof rerun.
+@milo ran an earlier candidate/current-pre-fix head on Linux with official Godot 4.7.2. Governance, range validation, P0-F04 harness, bounded bootstrap and P0-F03 convention validator all functionally passed, but editor import printed:
 
-## Candidate-specific Godot regression
+`ERROR: Could not create ObjectDB Snapshots directory`
 
-**PENDING.** @milo has been handed exact candidate `88b11f1c6e084a1ce011a6512f5970ded9dd2d24` and the following required commands:
+The direct bootstrap and P0-F03 runs did not emit that error. Because T10 requires no unexpected Godot ERROR/WARNING, that environment result is retained as diagnostic evidence only, not PASS.
+
+A fresh handoff requests exact candidate `569d7d03775bd5066a3dbf8004b153eb735f0e5b` on an environment with writable Godot user-data/profiler paths. Required commands are:
 
 ```text
 python scripts/validate_project.py --all --json
@@ -33,6 +33,6 @@ GODOT_BIN --headless --path . -- --smoke-test
 GODOT_BIN --headless --path . --script res://tests/p0_f03/validate_conventions.gd
 ```
 
-Required markers are both P0-F02 bootstrap markers, P0-F03 T01–T07 plus `AR_P0_F03_AUTOMATED_SUMMARY PASS cases=7`, and the P0-F04 default harness PASS summary with no unexpected Godot ERROR/WARNING.
+Expected: 30 Python regressions PASS, P0-F04 default harness PASS, both P0-F02 bootstrap markers, P0-F03 T01–T07 plus summary PASS, and zero unexpected Godot ERROR/WARNING.
 
-**Operational verdict:** PENDING T10. No final manual/operational PASS is claimed yet.
+**Operational verdict:** PENDING T10.

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F05",
   "spec": "docs/features/P0-F05-provenance-enforcement.md",
-  "candidate_commit": "88b11f1c6e084a1ce011a6512f5970ded9dd2d24",
+  "candidate_commit": "569d7d03775bd5066a3dbf8004b153eb735f0e5b",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F05/readiness-review.md",
@@ -39,12 +39,12 @@
   "manual_validation": {
     "verdict": "PENDING",
     "report": "docs/evidence/P0-F05/operational-smoke-report.md",
-    "reason": "Hosted provenance accept/reject/removal proof is complete; candidate-specific Godot regression T10 remains pending."
+    "reason": "Provenance operational proof is complete; strict candidate-specific Godot T10 remains pending."
   },
   "scope_audit": {
     "verdict": "PENDING",
     "report": null,
-    "candidate_commit": "88b11f1c6e084a1ce011a6512f5970ded9dd2d24"
+    "candidate_commit": "569d7d03775bd5066a3dbf8004b153eb735f0e5b"
   },
   "review": {
     "verdict": "PLANNED",
