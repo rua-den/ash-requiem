@@ -606,12 +606,19 @@ func _advance_receiver_reactions(delta: float) -> void:
 		)
 		receiver["reaction_time"] = reaction_time
 		var progress: float = clampf(reaction_time / TARGET_REACTION_SECONDS, 0.0, 1.0)
-		var smooth: float = progress * progress * (3.0 - 2.0 * progress)
 		var root_node: Node3D = receiver["root"] as Node3D
-		var from_position: Vector3 = receiver["reaction_from"]
-		var to_position: Vector3 = receiver["reaction_to"]
-		root_node.position = from_position.lerp(to_position, smooth)
+		var base_position: Vector3 = receiver["base_position"]
+		var peak_position: Vector3 = receiver["reaction_to"]
+		if progress <= 0.5:
+			var outward: float = progress * 2.0
+			var outward_smooth: float = outward * outward * (3.0 - 2.0 * outward)
+			root_node.position = base_position.lerp(peak_position, outward_smooth)
+		else:
+			var returning: float = (progress - 0.5) * 2.0
+			var return_smooth: float = returning * returning * (3.0 - 2.0 * returning)
+			root_node.position = peak_position.lerp(base_position, return_smooth)
 		if reaction_time >= TARGET_REACTION_SECONDS - 0.000001:
+			root_node.position = base_position
 			receiver["reaction_active"] = false
 		_receivers[receiver_id] = receiver
 
