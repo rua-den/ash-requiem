@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P0",
-  "active_feature": "P0-F03",
+  "active_feature": "P0-F04",
   "phases": {
     "P0": {
       "status": "IN_PROGRESS",
@@ -83,25 +83,31 @@
       "blockers": []
     },
     "P0-F03": {
-      "status": "TESTING",
+      "status": "PASS",
       "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
       "gate_evidence": "docs/evidence/P0-F03/gate.json",
       "test_evidence": [
         "docs/evidence/P0-F03/test-report.md"
       ],
       "review_evidence": [
-        "docs/evidence/P0-F03/readiness-review.md"
+        "docs/evidence/P0-F03/readiness-review.md",
+        "docs/evidence/P0-F03/review-report.md"
       ],
       "playtest_evidence": [
         "docs/evidence/P0-F03/operational-smoke-report.md",
         "docs/evidence/P0-F03/reference-environment.md"
       ],
-      "verified_commit": null,
+      "verified_commit": "e05f88e3109dad4f336265f31a44c5e2134dc742",
       "blockers": [],
-      "notes": "Milo found a real parse blocker on candidate 756927ef; exact one-line Variant annotation fix committed as 50226cf9b0895344163c1eae5742b7b2c1005e87. Committed candidate retest and physical Windows T10 remain pending; no PASS claimed."
+      "notes": "All ten cases, both physical sessions, Windows export, scope review and DoD passed. Required delivery CI is tracked against the PR and main commits."
     },
     "P0-F04": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P0-F04-test-harness.md",
+      "blockers": [
+        "P0-F04-B01: complete the test harness readiness packet, gate, and readiness review."
+      ],
+      "notes": "Closure-only planning handoff after P0-F03. Complete readiness before implementation."
     },
     "P0-F05": {
       "status": "PLANNED"
@@ -259,7 +265,7 @@
   },
   "last_updated": {
     "date": "2026-12-02",
-    "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Recorded Milo runtime failure and committed the exact validator Variant-typing fix; P0-F03 remains TESTING pending retest and Windows physical evidence."
+    "by": "Codex",
+    "reason": "Record the verified P0-F03 candidate and DoD, and hand off planning to P0-F04."
   }
 }

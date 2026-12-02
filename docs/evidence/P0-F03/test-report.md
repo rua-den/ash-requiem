@@ -1,11 +1,11 @@
-# P0-F03 Test Report — candidate testing handoff
+# P0-F03 test report
 
 - **Feature:** P0-F03 — Input, collision, debug, and reference conventions
-- **Candidate:** `50226cf9b0895344163c1eae5742b7b2c1005e87`
+- **Candidate:** `e05f88e3109dad4f336265f31a44c5e2134dc742`
 - **Date:** 2026-12-02
-- **Report status:** IN_PROGRESS
+- **Report status:** PASS
 - **Builder:** OpenAI GPT-5.6 Sol
-- **Runtime tester:** pending @milo Windows session
+- **Runtime testers:** Milo QA, repository owner and Codex
 - **Engine required:** `4.7.2.stable.official.ed1daf0bf`
 
 ## Candidate freeze
@@ -24,18 +24,18 @@ Preliminary full-diff audit: ALLOWED. No `game/`, `spikes/`, `addons/`, plugin, 
 
 | Case | Current result | Required proof |
 |---|---|---|
-| P0-F03-T01 | PENDING_RUNTIME | Exact 14-action InputMap and physical-key configuration |
-| P0-F03-T02 | PENDING_RUNTIME | Mapping positive/negative, modifiers, logical-only key, unmatched release |
-| P0-F03-T03 | PENDING_RUNTIME | Deadzones and radial-policy boundary fixture |
-| P0-F03-T04 | PENDING_RUNTIME | Exact 3D collision names/bits; 2D and layers 8–32 untouched |
-| P0-F03-T05 | PENDING_RUNTIME | Debug flag truth table plus disabled/enabled launches |
-| P0-F03-T06 | PENDING_RUNTIME | Locked Godot/display/renderer/physics/export configuration |
-| P0-F03-T07 | PENDING_RUNTIME | Deterministic seed repeat/reset/negative boundaries |
-| P0-F03-T08 | PENDING_RUNTIME | P0-F02 clean import/bootstrap/path-with-spaces/Windows export regression |
-| P0-F03-T09 | PARTIAL | Static scope audit complete; canonical governance and final review still required |
-| P0-F03-T10 | PENDING_PHYSICAL_WINDOWS | Two real physical-keyboard smoke sessions |
+| P0-F03-T01 | PASS | Exact 14-action InputMap and physical-key configuration |
+| P0-F03-T02 | PASS | Mapping positive/negative, modifiers, logical-only key, unmatched release |
+| P0-F03-T03 | PASS | Deadzones and radial-policy boundary fixture |
+| P0-F03-T04 | PASS | Exact 3D collision names/bits; 2D and layers 8–32 untouched |
+| P0-F03-T05 | PASS | Debug flag truth table plus disabled/enabled launches |
+| P0-F03-T06 | PASS | Locked Godot/display/renderer/physics/export configuration |
+| P0-F03-T07 | PASS | Deterministic seed repeat/reset/negative boundaries |
+| P0-F03-T08 | PASS | P0-F02 clean import/bootstrap/path-with-spaces/Windows export regression |
+| P0-F03-T09 | PASS | Full path and semantic audit, canonical checks and final review |
+| P0-F03-T10 | PASS | Two real physical-keyboard smoke sessions |
 
-No case is counted PASS until its required command/evidence is captured against this candidate or an explicitly recorded fix candidate.
+Current-candidate results are summarized in the final Windows retest below. Earlier runtime reports are retained for the history of both fixes.
 
 ## Commands for the Windows tester
 
@@ -355,3 +355,18 @@ var actual: Variant = ProjectSettings.get_setting(key, null)
 ```
 
 No acceptance case is promoted to PASS from the diagnostic copy. The committed fix candidate must be rerun. Linux evidence already established governance, clean import/bootstrap, disabled probe exits, enabled probe readiness, clean-cache/path-with-spaces behavior, official template checksum, and Windows cross-export on the preceding candidate; all affected runtime checks must be repeated or explicitly confirmed against the fix candidate before closure. Physical Windows launch/reference capture and T10 remain mandatory.
+
+## Repair candidate and final Windows retest
+
+- **Delivery candidate:** `e05f88e3109dad4f336265f31a44c5e2134dc742`.
+- **Tested checkout:** `97ad25d4c49fd7e2e764859a5c9361874924b4af`, with the same parent and Git tree `b2ebd4799baad9e13cabca856e61eb79f1045438` as the delivery candidate. The tree diff is empty.
+- **Report status:** PASS.
+- **Runtime:** Windows x64 and SHA-512-verified official Godot `4.7.2.stable.official.ed1daf0bf`. All 35 installed templates matched the verified archive.
+- **T01–T07:** The added T02 regression failed on the original probe on the missing modified UP and next clean DOWN. All seven cases pass on the repair, `AR_P0_F03_AUTOMATED_SUMMARY PASS cases=7`, exit 0. The deterministic default seed is `20261202` and alternate seed is `20261203`.
+- **T05:** Three foreground-capable disabled invocations with neither flag or either flag alone printed `AR_P0_F03_PROBE_DISABLED`, exited 2, and emitted no input, ready or reset markers. An enabled non-headless launch printed READY. The validator exercised the release-build predicate.
+- **T06:** The complete Windows reference record and fresh 30-second idle baseline passed. See [reference evidence](reference-environment.md).
+- **T08:** Fresh candidate archive, regenerated cache and separate checkout in a path with spaces passed. Windows Development export and external Vulkan Forward+ launch passed with both bootstrap markers, exit 0, and warning/error-free logs. No `res://docs/` appeared in export output. Executable SHA-256 `56C4170A45CA6104F0F1B5930ED4FB05D6251C4DDCE4E70975C2B81543F110EE`.
+- **T09:** `python scripts/validate_project.py --all`, `python scripts/run_checks.py --all --require-godot`, `python scripts/run_checks.py --base-ref 55f3be19fb489e2fd6f3b25b719a3be4db060374 --require-godot`, and `git diff --check` verify the snapshot and full range. On Windows use `PYTHONUTF8=1` for Git subprocess output. The final [review](review-report.md) records path, semantic and provenance review.
+- **T10:** The replacement A and B physical sessions passed every required step in the [operational report](operational-smoke-report.md). Post-T10 bounded default bootstrap passed on the candidate with Vulkan Forward+, both markers, and exit 0.
+
+The earlier [hosted Windows result](https://github.com/rua-den/ash-requiem/actions/runs/46842279147) and [physical proof](https://github.com/rua-den/ash-requiem/pull/2#issuecomment-7341301708) are retained for the original PR head. The results above apply to the repaired delivery tree.

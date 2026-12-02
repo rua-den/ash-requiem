@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F03",
   "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
-  "candidate_commit": "50226cf9b0895344163c1eae5742b7b2c1005e87",
+  "candidate_commit": "e05f88e3109dad4f336265f31a44c5e2134dc742",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F03/readiness-review.md",
@@ -10,7 +10,7 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "IN_PROGRESS",
+    "verdict": "PASS",
     "report": "docs/evidence/P0-F03/test-report.md",
     "required_case_ids": [
       "P0-F03-T01",
@@ -24,31 +24,42 @@
       "P0-F03-T09",
       "P0-F03-T10"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P0-F03-T01",
+      "P0-F03-T02",
+      "P0-F03-T03",
+      "P0-F03-T04",
+      "P0-F03-T05",
+      "P0-F03-T06",
+      "P0-F03-T07",
+      "P0-F03-T08",
+      "P0-F03-T09",
+      "P0-F03-T10"
+    ]
   },
   "manual_validation": {
-    "verdict": "PENDING",
+    "verdict": "PASS",
     "report": "docs/evidence/P0-F03/operational-smoke-report.md",
-    "reason": "Committed fix candidate 50226cf9b0895344163c1eae5742b7b2c1005e87 requires runtime retest plus physical Windows keyboard smoke; no PASS claimed."
+    "reason": "Both physical Windows keyboard sessions and follow-up bootstrap passed on the verified candidate tree."
   },
   "scope_audit": {
-    "verdict": "PENDING_FINAL_REVIEW",
-    "report": null,
-    "candidate_commit": "50226cf9b0895344163c1eae5742b7b2c1005e87"
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F03/review-report.md",
+    "candidate_commit": "e05f88e3109dad4f336265f31a44c5e2134dc742"
   },
   "review": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reviewed_commit": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P0-F03/review-report.md",
+    "reviewed_commit": "e05f88e3109dad4f336265f31a44c5e2134dc742",
     "open_blocker": 0,
     "open_major": 0
   },
   "dod": {
-    "verdict": "PLANNED",
-    "report": null
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P0-F03/review-report.md"
   },
   "remote_ci": {
-    "verdict": "NOT_RUN",
+    "verdict": "PENDING_AT_PUSH",
     "run_url": null
   }
 }
