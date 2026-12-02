@@ -83,17 +83,22 @@
       "blockers": []
     },
     "P0-F03": {
-      "status": "IN_PROGRESS",
+      "status": "TESTING",
       "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
       "gate_evidence": "docs/evidence/P0-F03/gate.json",
-      "test_evidence": [],
+      "test_evidence": [
+        "docs/evidence/P0-F03/test-report.md"
+      ],
       "review_evidence": [
         "docs/evidence/P0-F03/readiness-review.md"
       ],
-      "playtest_evidence": [],
+      "playtest_evidence": [
+        "docs/evidence/P0-F03/operational-smoke-report.md",
+        "docs/evidence/P0-F03/reference-environment.md"
+      ],
       "verified_commit": null,
       "blockers": [],
-      "notes": "P0-F03 implementation authorized. Exact project InputMap/3D collision names and feature-local validator/probe are being added. Windows physical-keyboard smoke remains unclaimed and will be handed to @milo at T10."
+      "notes": "Implementation candidate 756927ef897b6d27a2c10b4c7638fa0fe8266950 frozen. Static scope audit is clean; Godot/runtime and physical Windows keyboard proof are pending @milo. No gamepad parity or implementation is claimed."
     },
     "P0-F04": {
       "status": "PLANNED"
@@ -255,6 +260,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Started narrow P0-F03 implementation from READY packet after owner authorization; no physical hardware proof claimed."
+    "reason": "Frozen P0-F03 implementation candidate and moved to TESTING; prepared Windows/runtime evidence handoff without claiming PASS."
   }
 }

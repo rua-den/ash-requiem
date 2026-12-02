@@ -1,7 +1,7 @@
 # P0-F03 — Input, collision, debug, and reference conventions
 
 - **Phase:** P0
-- **Status:** IN_PROGRESS
+- **Status:** TESTING
 - **Owner/builder:** implementation unassigned; readiness packet author GPT-6.2
 - **Reviewer:** SELF-REVIEW fallback completed per `docs/REVIEW_PROTOCOL.md` §2 after a repository-cold reread; explicitly not independent
 - **Dependencies:** P0-F02 — PASS (P0-F01 also PASS)
@@ -194,8 +194,8 @@ Logs: validator emits one line per stable automated case ID with PASS/FAIL and a
 ## 9. Candidate freeze and scope audit
 
 Completion-only checklist (unexecuted in readiness):
-- [ ] Candidate SHA and complete changed-file list captured; all paths allowed or justified conditional.
-- [ ] Semantic diff has no forbidden system, protected change, unrelated refactor or gameplay hidden in diagnostics.
+- [x] Candidate SHA and complete changed-file list captured; all paths allowed or justified conditional.
+- [x] Semantic diff has no forbidden system, protected change, unrelated refactor or gameplay hidden in diagnostics.
 - [ ] Test and review evidence refer to identical implementation candidate; all failures/fixes retested.
 - [ ] Every mandatory case and real keyboard smoke pass; docs/status/gate/DoD agree.
 
@@ -266,10 +266,10 @@ All universal FEATURE_WORKFLOW §5 DoD items apply. Require:
 
 ## 15. Evidence
 
-- Gate: docs/evidence/P0-F03/gate.json (readiness READY; implementation/completion verdicts remain unclaimed until testing)
+- Gate: docs/evidence/P0-F03/gate.json (readiness READY; candidate frozen; tests/manual/review/DoD are not yet PASS)
 - Readiness: docs/evidence/P0-F03/readiness-review.md (READY via repository-permitted SELF-REVIEW fallback; zero open BLOCKER/MAJOR)
 - Completion-only: docs/evidence/P0-F03/reference-environment.md, test-report.md, operational-smoke-report.md, review-report.md
-- Candidate commit: implementation candidate will be frozen after the narrow settings/diagnostic diff is created.
+- Candidate commit: `756927ef897b6d27a2c10b4c7638fa0fe8266950` (frozen implementation candidate; evidence-only handoff commit may follow).
 - Remote CI: readiness merge Governance run 46834520493 PASS on `55f3be19fb489e2fd6f3b25b719a3be4db060374`; implementation candidate requires fresh validation.
 
 ## 16. Work log and handoff
@@ -284,3 +284,10 @@ Exact next legal action: run range-based Governance CI on the final PR head and 
 Owner authorized P0-F03 implementation and confirmed a Windows physical-keyboard test path will be provided through @milo when T10 is reached. Implementation starts from main `55f3be19fb489e2fd6f3b25b719a3be4db060374` after Governance run 46834520493 PASS.
 
 The implementation is restricted to the exact `project.godot` InputMap/3D layer names and the bounded `tests/p0_f03/` validator/probe from this contract. No player motor, input buffer, camera, targeting, combat, gamepad mapping, reusable harness, plugin, CI workflow, asset, or future feature is introduced. No physical keyboard result is claimed yet.
+
+
+### Candidate freeze / test handoff — 2026-12-02
+
+Implementation candidate `756927ef897b6d27a2c10b4c7638fa0fe8266950` is frozen for testing. Full diff versus readiness main contains only the exact project settings, feature-local validator/probe, P0-F03 spec and status paths authorized by §4. Static audit found no future gameplay, gamepad mapping, generic input framework, plugin, CI change, asset or protected-contract edit.
+
+Builder environment cannot execute Godot and therefore does not claim T01–T08 runtime PASS. `docs/evidence/P0-F03/test-report.md`, `operational-smoke-report.md` and `reference-environment.md` contain the exact Windows commands and physical-keyboard procedure for @milo. The feature remains TESTING until that evidence returns and any resulting fixes are retested.

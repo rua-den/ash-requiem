@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F03",
   "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
-  "candidate_commit": null,
+  "candidate_commit": "756927ef897b6d27a2c10b4c7638fa0fe8266950",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F03/readiness-review.md",
@@ -10,8 +10,8 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
-    "report": null,
+    "verdict": "IN_PROGRESS",
+    "report": "docs/evidence/P0-F03/test-report.md",
     "required_case_ids": [
       "P0-F03-T01",
       "P0-F03-T02",
@@ -27,14 +27,14 @@
     "passed_case_ids": []
   },
   "manual_validation": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reason": null
+    "verdict": "PENDING",
+    "report": "docs/evidence/P0-F03/operational-smoke-report.md",
+    "reason": "Physical Windows keyboard smoke is the next required proof; no PASS is claimed yet."
   },
   "scope_audit": {
-    "verdict": "PLANNED",
+    "verdict": "PENDING_FINAL_REVIEW",
     "report": null,
-    "candidate_commit": null
+    "candidate_commit": "756927ef897b6d27a2c10b4c7638fa0fe8266950"
   },
   "review": {
     "verdict": "PLANNED",
