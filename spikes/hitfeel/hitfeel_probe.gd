@@ -63,6 +63,8 @@ func _case_t01_contract(spike) -> void:
 	_expect(int(contract["max_sweep_points"]) == 17, "T01 sweep-point cap mismatch")
 	_expect(int(contract["max_query_results"]) == 16, "T01 query-result cap mismatch")
 	_expect(int(contract["hurtbox_mask"]) == 16, "T01 enemy_hurtbox mask mismatch")
+	_expect(String(ProjectSettings.get_setting("layer_names/3d_physics/layer_5", "")) == "enemy_hurtbox", "T01 project collision layer 5 is not enemy_hurtbox")
+	_expect(InputMap.has_action("attack"), "T01 project attack action is missing")
 	_expect(_near(float(contract["hitstop_seconds"]), 0.050), "T01 hitstop mismatch")
 	_expect(_near(float(contract["engine_time_scale"]), 1.0), "T01 global time scale must remain 1")
 	_expect(spike.get_scenario_ids().size() == 7, "T01 scenario count mismatch")
@@ -109,6 +111,7 @@ func _case_t03_repeat_100(spike) -> void:
 
 	for _index in range(100):
 		spike.prepare_repeat()
+		await physics_frame
 		var steps: int = _run_attack_to_idle(spike, 64)
 		_expect(steps > 0, "T03 attack failed to complete during 100-hit soak")
 
