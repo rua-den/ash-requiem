@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Regression tests for the governance validator."""
+"""Regression tests for the ASH REQUIEM governance layer."""
 
 from __future__ import annotations
 
 import copy
+import csv
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import validate_commit_message as commit_validator
 import validate_project as validator
 
 
@@ -25,6 +28,14 @@ class GovernanceValidatorTests(unittest.TestCase):
 
     def test_baseline_status_is_valid(self) -> None:
         self.assertEqual(self.validate(copy.deepcopy(self.baseline)), [])
+
+    def test_malformed_json_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text("{not valid", encoding="utf-8")
+            errors: list[str] = []
+            self.assertIsNone(validator.read_json(path, errors))
+            self.assertTrue(any("invalid JSON" in value for value in errors), errors)
 
     def test_goal_statement_is_hard_locked(self) -> None:
         status = copy.deepcopy(self.baseline)
@@ -114,8 +125,106 @@ class GovernanceValidatorTests(unittest.TestCase):
         }
         self.assertTrue(critical.issubset(validator.REQUIRED_FILES))
 
+    def test_missing_required_file_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            errors: list[str] = []
+            with patch.object(validator, "ROOT", root), patch.object(
+                validator, "REQUIRED_FILES", {"critical.txt"}
+            ):
+                validator.validate_required_files(errors)
+            self.assertEqual(errors, ["missing required file: critical.txt"])
+
     def test_staged_diff_includes_deletions(self) -> None:
         self.assertIn("D", validator.STAGED_DIFF_FILTER)
+
+    def test_protected_change_requires_accepted_adr_after_bootstrap(self) -> None:
+        status = copy.deepcopy(self.baseline)
+        status["features"]["P0-F01"]["status"] = "PASS"
+        errors: list[str] = []
+        with patch.object(validator, "staged_files", return_value=["AGENTS.md"]), patch.object(
+            validator, "load_head_status", return_value=None
+        ):
+            validator.validate_staged_policy(status, errors)
+        self.assertTrue(any("owner-accepted ADR" in value for value in errors), errors)
+
+    def test_invalid_asset_provenance_is_rejected(self) -> None:
+        headers = [
+            "id", "local_path", "kind", "title", "author", "source_url", "source_version",
+            "license", "license_proof", "commercial_use", "modification_allowed",
+            "attribution_required", "share_alike_or_copyleft", "imported_or_created_date",
+            "feature_id", "status", "notes",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "external").mkdir()
+            (root / "external" / "unsafe.png").write_bytes(b"not-a-real-png")
+            with (root / "docs" / "asset_manifest.csv").open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=headers)
+                writer.writeheader()
+                writer.writerow({
+                    "id": "ASSET-1",
+                    "local_path": "external/unsafe.png",
+                    "kind": "texture",
+                    "title": "Unsafe",
+                    "author": "Unknown",
+                    "source_url": "https://example.invalid/unsafe",
+                    "source_version": "1",
+                    "license": "Unknown",
+                    "license_proof": "",
+                    "commercial_use": "NO",
+                    "modification_allowed": "",
+                    "attribution_required": "UNKNOWN",
+                    "share_alike_or_copyleft": "UNKNOWN",
+                    "imported_or_created_date": "2026-12-02",
+                    "feature_id": "P0-F01",
+                    "status": "APPROVED",
+                    "notes": "negative fixture",
+                })
+            errors: list[str] = []
+            with patch.object(validator, "ROOT", root):
+                validator.validate_asset_manifest(errors)
+            self.assertTrue(any("missing license_proof" in value for value in errors), errors)
+            self.assertTrue(any("not confirmed for commercial use" in value for value in errors), errors)
+
+    def test_production_to_spike_reference_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "game").mkdir()
+            (root / "game" / "bad.gd").write_text(
+                'const SPIKE = preload("res://spikes/test.gd")\n', encoding="utf-8"
+            )
+            errors: list[str] = []
+            with patch.object(validator, "ROOT", root):
+                validator.validate_spike_isolation(errors)
+            self.assertTrue(any("disposable spike code" in value for value in errors), errors)
+
+    def test_commit_message_policy(self) -> None:
+        features = set(validator.FEATURE_DEPENDENCIES)
+        self.assertTrue(
+            commit_validator.is_valid_message(
+                "feat(P2-F05): add combat action validation", features, False
+            )
+        )
+        self.assertFalse(
+            commit_validator.is_valid_message(
+                "feat(P9-F99): invent an unknown feature", features, False
+            )
+        )
+        self.assertFalse(
+            commit_validator.is_valid_message("update things", features, False)
+        )
+        self.assertTrue(
+            commit_validator.is_valid_message(
+                "docs(governance): bootstrap repository rules", features, True
+            )
+        )
+        self.assertFalse(
+            commit_validator.is_valid_message(
+                "docs(governance): bypass a passed bootstrap", features, False
+            )
+        )
 
 
 if __name__ == "__main__":
