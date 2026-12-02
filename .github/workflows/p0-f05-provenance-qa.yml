@@ -15,7 +15,7 @@ env:
 jobs:
   clean-candidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout QA revision
         uses: actions/checkout@v4
@@ -47,7 +47,93 @@ jobs:
           set -euo pipefail
           python scripts/run_checks.py --governance-only --base-ref "$READY_BASE" 2>&1 | tee p0-f05-clean.log
 
+      - name: Download and verify Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          release="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          archive="Godot_v4.7.2-stable_linux.x86_64.zip"
+          sums="SHA512-SUMS.txt"
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 --retry-delay 5 -O "$release/$archive"
+          curl -fL --retry 3 --retry-delay 5 -O "$release/$sums"
+          grep "  $archive$" "$sums" > selected-sha512.txt
+          sha512sum -c selected-sha512.txt
+          unzip -q "$archive"
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          version="$(./Godot_v4.7.2-stable_linux.x86_64 --version)"
+          test "$version" = "4.7.2.stable.official.ed1daf0bf"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          printf '%s\n' "$version" | tee "$GITHUB_WORKSPACE/p0-f05-t10-godot-version.log"
+
+      - name: Run strict T10 wrapper
+        shell: bash
+        env:
+          HOME: ${{ runner.temp }}/p0-f05-home
+          XDG_DATA_HOME: ${{ runner.temp }}/p0-f05-home/.local/share
+          XDG_CONFIG_HOME: ${{ runner.temp }}/p0-f05-home/.config
+          XDG_CACHE_HOME: ${{ runner.temp }}/p0-f05-home/.cache
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          python scripts/validate_project.py --all --json 2>&1 | tee p0-f05-t10-governance-all.log
+          python scripts/validate_project.py --base-ref "$READY_BASE" --json 2>&1 | tee p0-f05-t10-governance-range.log
+          python scripts/run_checks.py --all --require-godot 2>&1 | tee p0-f05-t10-run-checks.log
+          if grep -E "ERROR:|WARNING:" p0-f05-t10-run-checks.log; then
+            echo "Unexpected Godot ERROR/WARNING in canonical wrapper" >&2
+            exit 1
+          fi
+
+      - name: Run bounded bootstrap T10
+        shell: bash
+        env:
+          HOME: ${{ runner.temp }}/p0-f05-home
+          XDG_DATA_HOME: ${{ runner.temp }}/p0-f05-home/.local/share
+          XDG_CONFIG_HOME: ${{ runner.temp }}/p0-f05-home/.config
+          XDG_CACHE_HOME: ${{ runner.temp }}/p0-f05-home/.cache
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee p0-f05-t10-bootstrap.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" p0-f05-t10-bootstrap.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" p0-f05-t10-bootstrap.log
+          if grep -E "ERROR:|WARNING:" p0-f05-t10-bootstrap.log; then
+            echo "Unexpected Godot ERROR/WARNING in bounded bootstrap" >&2
+            exit 1
+          fi
+
+      - name: Run P0-F03 convention regression T10
+        shell: bash
+        env:
+          HOME: ${{ runner.temp }}/p0-f05-home
+          XDG_DATA_HOME: ${{ runner.temp }}/p0-f05-home/.local/share
+          XDG_CONFIG_HOME: ${{ runner.temp }}/p0-f05-home/.config
+          XDG_CACHE_HOME: ${{ runner.temp }}/p0-f05-home/.cache
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --script res://tests/p0_f03/validate_conventions.gd 2>&1 | tee p0-f05-t10-p0-f03.log
+          for case_id in P0-F03-T01 P0-F03-T02 P0-F03-T03 P0-F03-T04 P0-F03-T05 P0-F03-T06 P0-F03-T07; do
+            grep -F "$case_id PASS" p0-f05-t10-p0-f03.log
+          done
+          grep -F "AR_P0_F03_AUTOMATED_SUMMARY PASS cases=7" p0-f05-t10-p0-f03.log
+          if grep -E "ERROR:|WARNING:" p0-f05-t10-p0-f03.log; then
+            echo "Unexpected Godot ERROR/WARNING in P0-F03 regression" >&2
+            exit 1
+          fi
+
+      - name: Upload T10 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f05-t10-${{ github.run_id }}
+          path: |
+            p0-f05-t10-*.log
+          retention-days: 3
+          if-no-files-found: error
+
       - name: Pack exact candidate checkout for independent T10
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
