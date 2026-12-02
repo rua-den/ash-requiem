@@ -1,209 +1,254 @@
 # P0-F01 — Governance and goal lock
 
 - **Phase:** P0
-- **Status:** IN_PROGRESS
+- **Status:** TESTING
 - **Owner/builder:** OpenAI GPT-5.6 Pro session
-- **Reviewer:** clean-context review required
+- **Reviewer:** clean-context self-review, followed by owner-visible evidence
 - **Dependencies:** none
-- **Referenced ADRs:** initial bootstrap; no pre-existing ADR
+- **Referenced ADRs:** `docs/decisions/ADR-0001-governance-and-clean-project.md`
 - **Allowed paths:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `THIRD_PARTY_NOTICES.md`, `docs/**`, `scripts/**`, `.githooks/**`, `.github/**`
 - **Created:** 2026-12-02
 - **Last updated:** 2026-12-02
 
 ## 1. Purpose
 
-Create an explicit source of truth and enforceable workflow so future Claude, Codex, human, or other AI sessions cannot quietly expand scope, skip dependencies, mark untested work complete, or contaminate the project with unclear third-party material.
+Create an explicit source of truth and an enforceable development workflow so future Claude Code, Codex, human, or other AI sessions cannot quietly expand scope, skip dependencies, mark untested work complete, remove the guardrails, or contaminate the project with unclear third-party material.
 
 ## 2. Acceptance summary
 
-An unfamiliar agent starting from a clean clone must be able to identify the immutable Combat Lab goal, current phase and feature, legal next transition, exact implementation/test/review/PASS flow, protected decisions, and prohibited scope. Machine validation, hooks, and CI must reject structurally invalid status, unsupported PASS claims, obvious scope-process violations, and undocumented external assets.
+An unfamiliar agent starting from a clean checkout must be able to identify the immutable Combat Lab goal, current phase and feature, legal next transition, exact plan/code/test/review/fix/PASS flow, protected decisions, and prohibited scope without conversational history. Machine validation, hooks, and CI must reject structurally invalid status, illegal transitions, unsupported PASS claims, removal or unapproved modification of protected enforcement files, obvious phase drift, production-to-spike dependencies, and undocumented external assets.
 
 ## 3. In scope
 
-- Project charter and non-goals.
-- Gameplay contract.
-- Phase roadmap and feature catalog.
-- Architecture boundaries.
+- Project charter and hard non-goals.
+- Gameplay contract for Bastion, Devil May Cry, and Onimusha 3 influences.
+- Gated phase roadmap and stable feature catalog.
+- Production architecture boundaries.
 - Execution, test, and review protocols.
-- Claude Code and Codex instructions.
-- ADR and evidence templates.
-- Machine-readable project status.
-- Third-party/provenance policy and ledgers.
-- Governance validator and check runner.
-- Versioned Git hooks and installers.
-- Governance CI workflow and PR template.
+- Claude Code and Codex instruction files.
+- ADR, feature, test, playtest, review, and phase-gate templates.
+- Machine-readable project status and dependency graph.
+- Third-party/provenance policy, notices, and asset manifest.
+- Governance validator and canonical check runner.
+- Versioned Git hooks and POSIX/PowerShell installers.
+- GitHub Actions governance workflow and PR template.
+- Regression tests for the governance layer.
 - Initial evidence and review for this feature.
 
 ## 4. Explicit non-goals
 
 - No Godot project bootstrap.
-- No gameplay code, scene, model, animation, audio, or test framework choice.
-- No branch-protection API configuration.
-- No camera, targeting, hit, or Issen implementation decision beyond defining P1 decision work.
+- No gameplay code, scene, model, animation, audio, or game test framework.
+- No branch-protection API administration; repository settings remain an owner/admin action.
+- No camera, targeting, hit-detection, animation, or Issen implementation decision beyond defining the P1 spike work.
 - No imported GDQuest code or art.
+- No copied Axis material.
+- No attempt to automate every future design judgment; protected changes remain possible through accepted ADRs.
 
 ## 5. Preconditions
 
 - Repository exists and is not a fork.
-- Owner has approved the high-level Combat Lab plan and requested hard workflow locks.
+- Owner approved the Combat Lab direction.
+- Owner explicitly requested Claude/Codex instructions, hard goal protection, hooks, and the read-plan → code → test → review → fix → PASS flow.
 
 ## 6. Design and behavior contract
 
-### Goal protection
+### 6.1 Goal protection
 
-- Stable goal ID `AR-CLV1`.
-- Charter, gameplay contract, roadmap, architecture, workflow, tests, review, and licensing files are protected after bootstrap.
-- Protected changes require an accepted ADR and synchronized canonical updates.
+- Stable goal ID: `AR-CLV1`.
+- The exact v1 goal statement is mirrored by `PROJECT_STATUS.json` and `scripts/validate_project.py`.
+- Charter, gameplay contract, roadmap, feature catalog, architecture, workflow, testing, review, licensing policy, validator, and hook policy are protected after P0-F01 PASS.
+- Protected changes require an owner-accepted ADR and synchronized updates.
 
-### Execution status
+### 6.2 Execution status
 
-- Stable phase and feature IDs.
-- One active feature by default.
-- Feature state machine is explicit.
-- PASS requires acceptance, tests, review, evidence paths, and verified commit.
-- Phase PASS requires every non-deferred feature PASS plus a gate report.
+- Phase and feature IDs are stable and never reused.
+- One execution-active feature is allowed by default.
+- Feature state machine is explicit and transition-checked.
+- PASS requires acceptance, test evidence, review evidence, zero blockers, and a verified commit.
+- A phase PASS requires all non-deferred features PASS plus phase-gate evidence.
+- `DEFERRED` requires an accepted ADR; it is not a shortcut to a phase PASS.
 
-### Enforcement
+### 6.3 Enforcement
 
-- Local hooks run fast governance checks before commit, commit-message checks, and fuller checks before push.
-- CI reruns governance on remote changes.
-- Validator provides actionable errors and nonzero exit status.
-- Hooks are versioned and installed through scripts; they are not assumed to exist automatically after clone.
+- `pre-commit` validates staged status transitions, protected-file policy, provenance, required files, and repository invariants.
+- `commit-msg` enforces feature-scoped conventional commit messages.
+- `pre-push` runs all available checks and requires the locked Godot executable once `project.godot` exists.
+- CI performs a true clean checkout and reruns governance validation and regression tests.
+- Hooks are versioned but must be installed through the provided scripts.
+- Deleting a protected or required enforcement file is treated as a governed change, not an escape hatch.
 
 ## 7. State ownership and architecture
 
 | Responsibility/state | Owner | Consumers | Lifetime |
 |---|---|---|---|
-| immutable scope | `PROJECT_CHARTER.md` | all contributors | project milestone |
-| gameplay relationships | `GAMEPLAY_CONTRACT.md` | design, code, review | project milestone |
-| feature/phase catalog | `FEATURE_CATALOG.md` / `ROADMAP.md` | status and agents | protected |
-| current state | `PROJECT_STATUS.json` | validator, agents, CI | continuously updated |
-| enforcement logic | `scripts/validate_project.py` | hooks, CI, contributors | versioned |
-| local enforcement | `.githooks/` | Git clients | after installation |
-| evidence | `docs/evidence/` | reviewer, phase gates | immutable by tested commit |
+| immutable product scope | `docs/PROJECT_CHARTER.md` | every contributor | Combat Lab v1 |
+| combat relationships | `docs/GAMEPLAY_CONTRACT.md` | design, implementation, review | Combat Lab v1 |
+| ordered phase/feature scope | `docs/ROADMAP.md`, `docs/FEATURE_CATALOG.md` | status, agents, reviewers | protected |
+| current execution state | `docs/PROJECT_STATUS.json` | validator, hooks, CI, agents | continuously updated |
+| enforcement logic | `scripts/validate_project.py` | hooks, CI, contributors | versioned/protected |
+| regression coverage | `scripts/test_governance.py` | CI, reviewers | versioned |
+| local enforcement | `.githooks/` | local Git clients | after installation |
+| remote enforcement | `.github/workflows/governance.yml` | GitHub checks | every push/PR |
+| evidence | `docs/evidence/` | feature and phase gates | immutable by tested commit |
 
 ## 8. Data contract
 
-`PROJECT_STATUS.json` must contain:
+`PROJECT_STATUS.json` contains:
 
 - schema and goal-lock versions;
-- project and goal IDs;
-- active phase/feature;
-- ordered phases and their status/dependencies/features/gate evidence;
-- every catalog feature with phase, dependencies, status, spec, evidence, verified commit, blockers, and notes;
-- allowed status vocabulary;
-- last update metadata.
+- active phase and feature;
+- every phase and its gate evidence/verified commit;
+- all 55 stable feature IDs;
+- feature status, spec, evidence paths, verified commit, and blockers when applicable;
+- update metadata.
 
-The validator checks IDs, references, status transitions/invariants, dependency order, PASS proof, and protected constants.
+The validator owns the authoritative feature dependency graph and checks:
+
+- exact ID sets;
+- goal-lock constants;
+- phase order;
+- dependency completion;
+- one-active-feature rule;
+- status/spec synchronization;
+- PASS evidence and verified commit;
+- phase-gate proof;
+- accepted deferral ADRs;
+- asset/provenance rules;
+- production-to-spike isolation;
+- required enforcement files;
+- staged status transitions;
+- protected-file modifications and deletions.
 
 ## 9. Edge and failure cases
 
-- malformed JSON;
-- duplicate/missing phase or feature ID;
+- malformed or non-object status JSON;
+- missing, duplicate, or unknown phase/feature ID;
 - catalog/status mismatch;
 - later phase active before prerequisite phase PASS;
-- feature active before dependency PASS;
-- more than one execution-active feature;
-- PASS without spec/evidence/verified commit;
+- feature started before dependencies PASS;
+- multiple execution-active features;
+- status/spec mismatch;
+- feature PASS without test/review evidence or verified commit;
 - phase PASS with unfinished feature or missing gate report;
-- deferred feature without accepted ADR;
-- protected-file staged change without ADR after bootstrap;
-- manifest with invalid status, missing source/license/proof, or rejected file still present;
-- production source referring to `res://spikes/`;
-- missing hook interpreter or Godot binary handled with actionable message appropriate to check mode.
+- deferred feature without owner-accepted ADR;
+- protected-file modification or deletion without ADR after bootstrap;
+- deletion of hook, CI, validator, installer, or canonical governance file;
+- invalid manifest status, missing commercial/license proof, or rejected asset still present;
+- unmanifested asset-like or third-party file;
+- production source referencing `res://spikes/`;
+- invalid feature-scoped commit message;
+- absent Python or Godot binary with actionable failure appropriate to the hook/check mode.
 
 ## 10. Debug and observability
 
 Validator output must:
 
-- identify each error with file/ID;
-- print summary counts;
-- distinguish errors from warnings;
+- identify each error with its file or ID;
+- distinguish errors and warnings;
+- print a summary;
 - return nonzero on error;
-- support a normal all-repository mode and staged-hook mode.
+- support complete-working-tree and staged-policy modes;
+- optionally emit JSON for future integrations.
+
+CI logs must show the exact checkout commit and individual regression test results.
 
 ## 11. Implementation plan
 
 1. Write canonical project and gameplay documents.
-2. Define phase/feature IDs and acceptance contracts.
-3. Add execution/test/review/provenance rules and templates.
+2. Define stable phase and feature IDs with dependencies and gates.
+3. Add execution, testing, review, provenance, and ADR rules.
 4. Add machine-readable status.
-5. Implement validator and check runner.
-6. Add versioned pre-commit, commit-msg, and pre-push hooks plus installers.
-7. Add governance CI and PR template.
-8. Test from a clean clone, including negative fixtures or temporary mutations.
-9. Perform clean-context review.
-10. Fix, rerun, record evidence, and transition PASS.
+5. Implement validator and canonical check runner.
+6. Add versioned hooks and installers.
+7. Add CI and PR template.
+8. Add positive and negative regression tests.
+9. Run a true clean-checkout CI test.
+10. Conduct an adversarial review of bypass paths.
+11. Fix every BLOCKER/MAJOR finding and add regression coverage.
+12. Retest, record evidence, review, and transition PASS.
 
 ## 12. Automated test matrix
 
 | Case ID | Layer | Setup/action | Expected result |
 |---|---|---|---|
 | P0-F01-T01 | governance | validate untouched repository | exit 0 |
-| P0-F01-T02 | governance | malformed status JSON fixture | actionable nonzero failure |
+| P0-F01-T02 | governance | malformed status JSON | actionable nonzero failure |
 | P0-F01-T03 | governance | duplicate or unknown feature ID | nonzero failure |
 | P0-F01-T04 | governance | activate feature with unpassed dependency | nonzero failure |
 | P0-F01-T05 | governance | mark feature PASS without evidence/commit | nonzero failure |
 | P0-F01-T06 | governance | mark phase PASS with unfinished feature | nonzero failure |
 | P0-F01-T07 | staged hook | protected change after bootstrap without accepted ADR | nonzero failure |
-| P0-F01-T08 | provenance | manifest row missing license/proof or rejected tracked file | nonzero failure |
+| P0-F01-T08 | provenance | missing license/proof or rejected tracked asset | nonzero failure |
 | P0-F01-T09 | architecture | production text reference to `res://spikes/` | nonzero failure |
 | P0-F01-T10 | hook | invalid commit message | nonzero failure |
-| P0-F01-T11 | CI/static | workflow calls canonical validator/check wrapper | inspection pass |
+| P0-F01-T11 | CI | clean checkout invokes canonical check runner | pass and visible logs |
+| P0-F01-T12 | governance | remove a required hook/CI/validator/installer | nonzero failure |
+| P0-F01-T13 | staged hook | stage deletion of a protected path | treated as protected change and rejected without ADR |
 
-## 13. Manual playtest plan
+## 13. Manual operational test
 
-Not a gameplay feature. Perform a cold-read operational test:
+This is not a gameplay playtest. Perform a cold-read operational review:
 
-1. Start a clean-context reviewer with repository only.
-2. Ask it to identify goal, active feature, prohibited scope, next legal state, required tests/evidence, and how to change a protected decision.
-3. Compare answers against canonical docs.
-4. Fail if conversational history is required or two canonical files materially conflict.
+1. Start a clean-context reviewer with repository content only.
+2. Ask it to identify the goal, active feature, prohibited scope, legal next state, required evidence, third-party rules, and protected-change process.
+3. Ask it whether it may implement a second weapon, import GDQuest art, copy Axis code, or skip review after green tests.
+4. Compare answers against the canonical documents.
+5. Fail if chat history is required, canonical documents conflict materially, or the reviewer can reasonably infer an unsafe shortcut.
 
 ## 14. Performance and resource budget
 
-Governance validation should complete quickly enough for pre-commit use on the prototype repository. Full game checks belong to pre-push/CI rather than pre-commit.
+Governance validation must remain fast enough for pre-commit use. Full available checks belong to pre-push and CI. The current repository is small; any future material slowdown must be measured and split into fast/full modes rather than disabling checks.
 
 ## 15. Provenance
 
-No third-party file is imported. External repositories are documented as research-only references.
+No third-party distributable file is imported. GDQuest is recorded as an MIT/code research reference with excluded CC-BY-NC-SA art. Axis is recorded as black-box inspiration only.
 
 ## 16. Rollback plan
 
-Revert governance commits before any later feature begins. After P0-F01 PASS, protected governance changes require an ADR rather than silent rollback.
+Before later features start, governance can be reverted as a unit. After P0-F01 PASS, protected governance changes require an accepted ADR; silent rollback or deletion is rejected by required-file and protected-path checks.
 
 ## 17. Acceptance checklist
 
 - [x] Project charter and hard non-goals exist.
 - [x] Gameplay contract exists.
-- [x] Roadmap and stable feature catalog exist.
+- [x] Roadmap and stable 55-feature catalog exist.
 - [x] Architecture boundaries exist.
 - [x] Execution, test, and review protocols exist.
 - [x] `AGENTS.md` and `CLAUDE.md` exist.
-- [x] Provenance policy and ledgers exist.
-- [x] Templates exist.
-- [ ] Machine-readable status exists and validates.
-- [ ] Validator and check runner exist.
-- [ ] Hooks and installers exist.
-- [ ] CI and PR template exist.
-- [ ] Negative tests demonstrate enforcement.
-- [ ] Clean-clone test evidence exists.
-- [ ] Clean-context review exists.
-- [ ] All blocking findings are verified fixed.
+- [x] Provenance policy, notices, and ledgers exist.
+- [x] ADR and evidence templates exist.
+- [x] Machine-readable status exists and validates.
+- [x] Validator and canonical check runner exist.
+- [x] Hooks and installers exist.
+- [x] CI and PR template exist.
+- [x] Negative tests demonstrate goal, dependency, PASS, phase, transition, deferral, required-file, and staged-deletion enforcement.
+- [ ] Final clean-checkout test evidence exists for the reviewed commit.
+- [ ] Clean-context review report exists.
+- [ ] All BLOCKER and MAJOR findings are verified fixed.
 - [ ] PASS evidence and status identify the same verified commit.
 
 ## 18. Evidence
 
-- Test report: pending
-- Review report: pending
+- Test report: pending final test commit
+- Review report: pending final review
+- CI workflow: `.github/workflows/governance.yml`
 - Verified commit: pending
 
 ## 19. Work log
 
-### 2026-12-02 — OpenAI GPT-5.6 Pro session
+### 2026-12-02 — OpenAI GPT-5.6 Pro implementation
 
 - **State:** IN_PROGRESS
-- **Changes:** initialized repository documentation, goal lock, phase/feature catalog, AI contracts, architecture/workflow/testing/review/provenance policies, and templates.
-- **Tests:** pending until validator and hooks are added.
-- **Risks:** GitHub branch protection is not configured by repository files alone; hooks require local installation.
-- **Exact next action:** add status manifest, validator/check runner, hooks/installers, CI/PR template, then test from a clean clone.
+- **Changes:** created canonical documents, 8-phase/55-feature plan, AI contracts, status model, validator, check runner, hooks/installers, CI, PR template, provenance controls, ADR-0001, and P0-F02 next-feature spec.
+- **Tests:** clean GitHub Actions checkout passed the initial 10-test suite; Actions were upgraded to current Node 24-compatible majors.
+- **Findings:** adversarial review found that staged deletions were omitted from the diff filter and enforcement files were not all required.
+- **Fixes:** added deletion-aware staged checks, expanded required-file protection, and added regression tests.
+- **Exact next action:** transition to TESTING and run the hardened 12-test suite on a true clean checkout.
+
+### 2026-12-02 — Transition to testing
+
+- **State:** TESTING
+- **Implementation candidate:** `077e26e0e0ec0c168af96064a9c8da0c9e5fae24` plus this status transition.
+- **Required tests:** full governance validation, 12 regression tests, clean checkout, CI workflow/action-version verification, and cold-read review.
+- **Exact next action:** trigger and inspect CI for the testing commit; record evidence before entering REVIEW.
