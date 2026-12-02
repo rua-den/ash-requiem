@@ -1,7 +1,7 @@
 # P0-F05 — Provenance enforcement hardening
 
 - **Phase:** P0
-- **Status:** TESTING
+- **Status:** FIXING
 - **Planning baseline:** `b95a304d9ade45bf1b170d7853f07003fe2d6c16`
 - **Formal dependency:** P0-F01 PASS
 - **Available verification baseline:** P0-F02, P0-F03 and P0-F04 PASS. Their existing checks are regression inputs.
@@ -122,3 +122,10 @@ The final QA run 46876808968 proves unstaged tracked deletion is `PROV_ACTIVE_MI
 Advisor semantic review identified two fail-closed details already required by §5 but not mechanically explicit: an APPROVED source reference must be an http(s) URL or a present canonical repository path, and commercial/modification/attribution treatment must use explicit boolean values. Candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` implements these validations and adds canonical negative controls.
 
 Product Governance run 46877534670 passed on the exact candidate. Final isolated QA run 46877619597 pins the same SHA: clean job succeeds and the expected-red job verifies the complete matrix, including invalid source-reference and attribution-treatment cases, before emitting `AR_P0_F05_NEGATIVE_VERIFIED`. T01–T09 remain PASS. T10 and final review/DoD remain pending.
+
+
+## 14. Independent cold-review invalidation — 2026-12-02
+
+A fresh independent review invalidated candidate `5b6aea213b9362afe0674ad7d564c74b62b997fe` before closure. Reproduced fail-closed gaps were: project-owned records accepting missing kind/unknown feature IDs, provenance metadata symlinks being followed from the working tree, local proof/source symlink modes not being rejected, notice-required licenses being able to declare no notice, notice sections with no actual notice text, prefix-colliding manifest IDs, ambiguous source versions, and incomplete/conflicting active ledger fields.
+
+The fix hardens only ADR-0008-authorized provenance code/tests. It rejects unsafe metadata/proof modes before reads, requires stable IDs and pinned-looking versions, validates project-owned baseline metadata/ledger binding, enforces known notice obligations, requires actual notice body text, and strengthens manifest↔ledger consistency. The previous candidate and all prior T01–T10 evidence are superseded; the full matrix must rerun on a new frozen SHA.

@@ -99,7 +99,7 @@ def _add_approved_material(
     *,
     license_name: str = "MIT",
     proof: str = "https://example.invalid/license",
-    attribution: str = "NO",
+    attribution: str | None = None,
     header_id: str | None = None,
     ledger_override: str | None = None,
     notice_good: bool = True,
@@ -117,6 +117,8 @@ def _add_approved_material(
         target.write_bytes(b"synthetic-qa")
         kind = "asset"
     rows = _read_manifest(root)
+    if attribution is None:
+        attribution = "YES" if provenance._license_requires_notice(license_name) else "NO"
     row = _row(
         item_id,
         rel,
@@ -293,6 +295,151 @@ class ProvenanceUnitTests(unittest.TestCase):
             self.assertTrue(any("PROV_PATH_INVALID" in item for item in work_errors), work_errors)
             self.assertEqual(index_errors, [])
 
+    def test_project_owned_requires_kind_feature_and_bootstrap_ledger(self) -> None:
+        with self._archive_root() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "bootstrap").mkdir()
+            (root / "bootstrap/bootstrap.gd").write_text("extends Node\n", encoding="utf-8")
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            row = _row("OWNED-BAD", "bootstrap/bootstrap.gd", kind="", license_name="PROJECT_OWNED", status="PROJECT_OWNED")
+            row["author"] = "ASH REQUIEM project"
+            row["source_url"] = ""
+            row["source_version"] = ""
+            row["license_proof"] = ""
+            row["feature_id"] = "P9-F99"
+            _write_manifest(root, [row])
+            errors: list[str] = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            joined = "\n".join(errors)
+            self.assertIn("PROV_RECORD_INVALID", joined)
+            self.assertIn("PROV_LEDGER_MISMATCH", joined)
+
+    def test_metadata_and_local_proof_symlinks_are_rejected(self) -> None:
+        with self._archive_root() as tmp, self._archive_root() as outside_tmp:
+            root = Path(tmp)
+            outside = Path(outside_tmp)
+            (root / "docs").mkdir()
+            (root / "external").mkdir()
+            (root / "external/x.png").write_bytes(b"x")
+            outside_manifest = outside / "manifest.csv"
+            row = _row("QA-META", "external/x.png", kind="asset", license_name="CC0-1.0", status="APPROVED")
+            with outside_manifest.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=provenance.MANIFEST_FIELDS)
+                writer.writeheader(); writer.writerow(row)
+            (root / provenance.MANIFEST_PATH).symlink_to(outside_manifest)
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            errors: list[str] = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            self.assertTrue(any("PROV_PATH_INVALID docs/asset_manifest.csv" in item for item in errors), errors)
+
+        with self._archive_root() as tmp, self._archive_root() as outside_tmp:
+            root = Path(tmp)
+            outside = Path(outside_tmp)
+            (root / "docs").mkdir()
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            _write_manifest(root, [])
+            proof = root / "docs/proof.txt"
+            outside_proof = outside / "proof.txt"
+            outside_proof.write_text("MIT", encoding="utf-8")
+            proof.symlink_to(outside_proof)
+            _add_approved_material(root, "external/x.png", "QA-PROOF-LINK", license_name="CC0-1.0", proof="docs/proof.txt")
+            errors = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            self.assertTrue(any("PROV_PATH_INVALID" in item and "QA-PROOF-LINK" in item for item in errors), errors)
+
+    def test_notice_obligation_and_actual_text_are_required(self) -> None:
+        with self._archive_root() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            _write_manifest(root, [])
+            _add_approved_material(root, "external/mit.py", "QA-MIT-NOTICE", license_name="MIT", attribution="NO")
+            errors: list[str] = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            self.assertTrue(any("PROV_NOTICE_MISMATCH" in item for item in errors), errors)
+
+        with self._archive_root() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            _write_manifest(root, [])
+            row = _add_approved_material(root, "external/ccby.png", "QA-NOTICE-TEXT", license_name="CC-BY-4.0", attribution="YES")
+            (root / provenance.NOTICES_PATH).write_text(
+                f"# notices\n\n## QA notice {row['id']}\n- Manifest ID: {row['id']}\n",
+                encoding="utf-8",
+            )
+            errors = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            self.assertTrue(any("PROV_NOTICE_MISMATCH" in item for item in errors), errors)
+
+    def test_exact_manifest_id_and_pinned_source_metadata(self) -> None:
+        with self._archive_root() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text(
+                "# notices\n\n## other\n- Manifest ID: QA-ID-EXTRA\n- Wrong block text.\n",
+                encoding="utf-8",
+            )
+            _write_manifest(root, [])
+            row = _add_approved_material(root, "external/id.png", "QA-ID", license_name="CC-BY-4.0", attribution="YES")
+            # Replace the correct notice with a prefix-collision-only block.
+            (root / provenance.NOTICES_PATH).write_text(
+                "# notices\n\n## other\n- Manifest ID: QA-ID-EXTRA\n- Wrong block text.\n",
+                encoding="utf-8",
+            )
+            rows = _read_manifest(root)
+            rows[-1]["source_url"] = "https://"
+            rows[-1]["source_version"] = "latest"
+            _write_manifest(root, rows)
+            errors: list[str] = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            joined = "\n".join(errors)
+            self.assertIn("PROV_NOTICE_MISMATCH", joined)
+            self.assertIn("PROV_RECORD_INVALID", joined)
+
+    def test_approved_ledger_requires_status_author_modifications_and_notice_treatment(self) -> None:
+        with self._archive_root() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / provenance.LEDGER_PATH).write_text("# ledger\n", encoding="utf-8")
+            (root / provenance.NOTICES_PATH).write_text("# notices\n", encoding="utf-8")
+            _write_manifest(root, [])
+            _add_approved_material(
+                root,
+                "external/ledger_fields.py",
+                "QA-LEDGER-FIELDS",
+                license_name="MIT",
+                attribution="YES",
+                ledger_override=(
+                    "\n## QA bad ledger\n"
+                    "- Manifest ID: QA-LEDGER-FIELDS\n"
+                    "- Local paths: external/ledger_fields.py\n"
+                    "- Original author: WRONG\n"
+                    "- Authoritative source: https://example.invalid/source\n"
+                    "- Source version/commit: 1.0\n"
+                    "- License and proof: MIT https://example.invalid/license\n"
+                    "- Required notices: none\n"
+                    "- Status: REJECTED\n"
+                ),
+            )
+            errors: list[str] = []
+            with patch.object(provenance, "ROOT", root):
+                provenance.validate_provenance_worktree(errors)
+            self.assertTrue(any("PROV_LEDGER_MISMATCH" in item for item in errors), errors)
+
     def test_unregistered_inactive_duplicate_and_path_rejected(self) -> None:
         with self._archive_root() as tmp:
             root = Path(tmp)
@@ -358,6 +505,20 @@ def run_qa_negative() -> int:
             {"PROV_PROOF_MISSING"},
         )
 
+        case(
+            "mit-notice-required",
+            lambda root: _add_approved_material(root, "external/mit_notice.py", "QA-MIT-NOTICE", license_name="MIT", attribution="NO"),
+            {"PROV_NOTICE_MISMATCH"},
+        )
+
+        def notice_text_missing(root: Path) -> None:
+            row = _add_approved_material(root, "external/notice_text.png", "QA-NOTICE-TEXT", license_name="CC-BY-4.0", attribution="YES")
+            (root / provenance.NOTICES_PATH).write_text(
+                f"# notices\n\n## QA notice {row['id']}\n- Manifest ID: {row['id']}\n",
+                encoding="utf-8",
+            )
+        case("notice-text-missing", notice_text_missing, {"PROV_NOTICE_MISMATCH"})
+
         def invalid_source(root: Path) -> None:
             row = _add_approved_material(root, "external/source.png", "QA-SOURCE-REF")
             rows = _read_manifest(root)
@@ -374,7 +535,49 @@ def run_qa_negative() -> int:
                 if item["id"] == row["id"]:
                     item["attribution_required"] = "MAYBE"
             _write_manifest(root, rows)
-        case("attribution-treatment-invalid", invalid_attribution, {"PROV_RECORD_INVALID"})
+        case("attribution-treatment-invalid", invalid_attribution, {"PROV_RECORD_INVALID", "PROV_NOTICE_MISMATCH"})
+        def unpinned_version(root: Path) -> None:
+            row = _add_approved_material(root, "external/version.png", "QA-VERSION", license_name="CC0-1.0")
+            rows = _read_manifest(root)
+            for item in rows:
+                if item["id"] == row["id"]:
+                    item["source_version"] = "latest"
+            _write_manifest(root, rows)
+        case("source-version-unpinned", unpinned_version, {"PROV_LEDGER_MISMATCH", "PROV_RECORD_INVALID"})
+
+        def local_proof_symlink(root: Path) -> None:
+            outside = root.parent / "outside-proof.txt"
+            outside.write_text("MIT", encoding="utf-8")
+            proof = root / "docs/qa-proof.txt"
+            proof.symlink_to(outside)
+            _add_approved_material(root, "external/proof_link.png", "QA-PROOF-LINK", license_name="CC0-1.0", proof="docs/qa-proof.txt")
+        case("local-proof-symlink", local_proof_symlink, {"PROV_PATH_INVALID"})
+
+        def metadata_symlink(root: Path) -> None:
+            outside = root.parent / "outside-notices.md"
+            outside.write_text("# outside notices\n", encoding="utf-8")
+            path = root / provenance.NOTICES_PATH
+            path.unlink()
+            path.symlink_to(outside)
+        case("metadata-symlink", metadata_symlink, {"PROV_PATH_INVALID"})
+
+        def project_owned_malformed(root: Path) -> None:
+            rows = _read_manifest(root)
+            rows[0]["kind"] = ""
+            rows[0]["feature_id"] = "P9-F99"
+            _write_manifest(root, rows)
+        case("project-owned-malformed", project_owned_malformed, {"PROV_RECORD_INVALID"})
+
+        def bootstrap_ledger_missing(root: Path) -> None:
+            ledger = root / provenance.LEDGER_PATH
+            text = ledger.read_text(encoding="utf-8")
+            start = text.find("## PROV-0003")
+            end = text.find("## PROV-0004")
+            if start < 0 or end < 0:
+                raise AssertionError("bootstrap ledger blocks not found")
+            ledger.write_text(text[:start] + text[end:], encoding="utf-8")
+        case("bootstrap-ledger-missing", bootstrap_ledger_missing, {"PROV_LEDGER_MISMATCH"})
+
         case(
             "license-nc",
             lambda root: _add_approved_material(root, "external/nc.png", "QA-NC", license_name="CC-BY-NC-4.0"),
@@ -465,8 +668,8 @@ def run_qa_negative() -> int:
 
         try:
             root, _ = _copy_candidate(parent, "staged-snapshot")
-            _add_approved_material(root, "external/staged.png", "QA-STAGED", license_name="Unknown")
-            _git(root, "add", "external/staged.png", provenance.MANIFEST_PATH, provenance.LEDGER_PATH)
+            _add_approved_material(root, "external/staged.png", "QA-STAGED", license_name="Unknown", attribution="YES")
+            _git(root, "add", "external/staged.png", provenance.MANIFEST_PATH, provenance.LEDGER_PATH, provenance.NOTICES_PATH)
             rows = _read_manifest(root)
             for row in rows:
                 if row["id"] == "QA-STAGED":

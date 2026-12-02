@@ -8,6 +8,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable
+from urllib.parse import urlsplit
 
 from governance_config import ASSET_EXTENSIONS, FEATURE_DEPENDENCIES, ROOT
 
@@ -45,6 +46,14 @@ RESTRICTED_LICENSE_MARKERS = (
     "NODERIVATIVES", "NO-DERIVATIVES", "CC-BY-ND", "CC BY-ND",
 )
 ARCHIVE_EXCLUDED_DIRS = {".git", ".godot", "build", "dist", "__pycache__"}
+REGULAR_MODES = {"100644", "100755"}
+PROJECT_OWNED_LEDGER_PATHS = {"bootstrap/bootstrap.gd", "bootstrap/main.tscn"}
+MANIFEST_ID_RE = re.compile(r"^[A-Za-z0-9_.:-]+$")
+UNPINNED_VERSION_RE = re.compile(r"(?i)(?:^|[^A-Za-z0-9])(?:latest|current|head|main|master|trunk|default|unpinned|unknown|none|n/?a)(?:$|[^A-Za-z0-9])")
+NOTICE_REQUIRED_LICENSES = {
+    "MIT", "BSD-2-CLAUSE", "BSD-3-CLAUSE", "APACHE-2.0", "ZLIB", "ISC",
+    "CC-BY-4.0", "CC BY 4.0", "OFL-1.1", "SIL OPEN FONT LICENSE 1.1",
+}
 
 TextReader = Callable[[str], str | None]
 
@@ -215,12 +224,49 @@ def _explicit_bool(value: str) -> bool:
     return value.strip().upper() in {"YES", "NO", "TRUE", "FALSE"}
 
 
+def _is_http_url(value: str) -> bool:
+    if any(ch.isspace() for ch in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        return False
+    return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
+
+
+def _is_regular_snapshot_path(snapshot: Snapshot, path: str) -> bool:
+    return snapshot.paths.get(path) in REGULAR_MODES
+
+
+def _read_metadata(snapshot: Snapshot, path: str, errors: list[str]) -> str | None:
+    mode = snapshot.paths.get(path)
+    if mode is None:
+        _add(errors, "PROV_SNAPSHOT_UNREADABLE", path, f"missing from {snapshot.label}")
+        return None
+    if mode not in REGULAR_MODES:
+        _add(errors, "PROV_PATH_INVALID", path, f"metadata path uses unsupported mode {mode}")
+        return None
+    text = snapshot.reader(path)
+    if text is None:
+        _add(errors, "PROV_SNAPSHOT_UNREADABLE", path, f"cannot read UTF-8 content from {snapshot.label}")
+    return text
+
+
 def _validate_source_reference(snapshot: Snapshot, item_id: str, value: str, errors: list[str]) -> None:
+    if _is_http_url(value):
+        return
     if re.match(r"^https?://", value, re.IGNORECASE):
+        _add(errors, "PROV_RECORD_INVALID", item_id, f"source_url is not a valid http(s) URL: {value!r}")
         return
     path = _canonical_repo_path(value)
     if path is None or path not in snapshot.paths:
         _add(errors, "PROV_RECORD_INVALID", item_id, f"source_url must be an http(s) URL or present canonical repository path: {value!r}")
+    elif not _is_regular_snapshot_path(snapshot, path):
+        _add(errors, "PROV_PATH_INVALID", item_id, f"local source reference uses unsupported mode {snapshot.paths.get(path)}: {path}")
+
+
+def _license_requires_notice(value: str) -> bool:
+    return value.strip().upper() in NOTICE_REQUIRED_LICENSES
 
 
 def _license_class(value: str) -> str:
@@ -237,9 +283,8 @@ def _license_class(value: str) -> str:
 
 
 def _parse_manifest(snapshot: Snapshot, errors: list[str]) -> list[dict[str, str]]:
-    text = snapshot.reader(MANIFEST_PATH)
+    text = _read_metadata(snapshot, MANIFEST_PATH, errors)
     if text is None:
-        _add(errors, "PROV_SNAPSHOT_UNREADABLE", MANIFEST_PATH, f"missing from {snapshot.label}")
         return []
     try:
         reader = csv.DictReader(io.StringIO(text))
@@ -259,22 +304,31 @@ def _parse_manifest(snapshot: Snapshot, errors: list[str]) -> list[dict[str, str
     return [{key: (row.get(key) or "").strip() for key in MANIFEST_FIELDS} for row in rows]
 
 
-def _ledger_block(text: str, item_id: str) -> str | None:
-    blocks = re.split(r"(?m)^##\s+", text)
-    marker = re.compile(rf"(?im)Manifest ID[^\n]*\b{re.escape(item_id)}\b")
-    for block in blocks:
-        if marker.search(block):
-            return block
+def _block_for_manifest_id(text: str, item_id: str) -> str | None:
+    for block in re.split(r"(?m)^##\s+", text):
+        for line in block.splitlines():
+            if not re.search(r"(?i)Manifest ID", line):
+                continue
+            _, sep, tail = line.partition(":")
+            if sep and item_id in re.findall(r"[A-Za-z0-9_.:-]+", tail):
+                return block
     return None
+
+
+def _ledger_block(text: str, item_id: str) -> str | None:
+    return _block_for_manifest_id(text, item_id)
 
 
 def _notice_block(text: str, item_id: str) -> str | None:
-    blocks = re.split(r"(?m)^##\s+", text)
-    marker = re.compile(rf"(?im)Manifest ID[^\n]*\b{re.escape(item_id)}\b")
-    for block in blocks:
-        if marker.search(block):
-            return block
-    return None
+    return _block_for_manifest_id(text, item_id)
+
+
+def _ledger_field_value(block: str, label: str) -> str | None:
+    match = re.search(
+        rf"(?im)^\s*-\s*(?:\*\*)?{re.escape(label)}:(?:\*\*)?\s*(.*?)\s*$",
+        block,
+    )
+    return match.group(1).strip() if match else None
 
 
 def _validate_approved_relations(
@@ -290,15 +344,34 @@ def _validate_approved_relations(
     if block is None:
         _add(errors, "PROV_LEDGER_MISMATCH", item_id, f"no active ledger record for {local_path}")
     else:
-        for field in ("local_path", "source_url", "source_version", "license", "license_proof"):
+        for field in ("local_path", "author", "source_url", "source_version", "license", "license_proof"):
             value = row[field]
             if value and value not in block:
                 _add(errors, "PROV_LEDGER_MISMATCH", item_id, f"ledger does not match {field}={value!r}")
+        ledger_status = _ledger_field_value(block, "Status")
+        if ledger_status is None or ledger_status.strip("`* ").upper() != "APPROVED":
+            _add(errors, "PROV_LEDGER_MISMATCH", item_id, "ledger status must be APPROVED")
+        modifications = _ledger_field_value(block, "Modifications")
+        if not modifications:
+            _add(errors, "PROV_LEDGER_MISMATCH", item_id, "ledger is missing a non-empty Modifications field")
+        required_notices = _ledger_field_value(block, "Required notices")
+        if not required_notices:
+            _add(errors, "PROV_LEDGER_MISMATCH", item_id, "ledger is missing a non-empty Required notices field")
+        elif _truthy(row["attribution_required"]) and required_notices.strip("`* .").lower() in {"none", "no", "n/a", "not required"}:
+            _add(errors, "PROV_LEDGER_MISMATCH", item_id, "ledger contradicts required notice treatment")
 
     if _truthy(row["attribution_required"]):
         notice = _notice_block(notices, item_id)
-        if notice is None or len(notice.strip().splitlines()) < 2:
-            _add(errors, "PROV_NOTICE_MISMATCH", item_id, "required notice text is absent")
+        if notice is None:
+            _add(errors, "PROV_NOTICE_MISMATCH", item_id, "required notice section is absent")
+        else:
+            lines = [line.strip() for line in notice.splitlines()]
+            body = [
+                line for line in lines[1:]
+                if line and not re.search(r"(?i)Manifest ID", line)
+            ]
+            if not body:
+                _add(errors, "PROV_NOTICE_MISMATCH", item_id, "required notice section has no actual notice text")
 
     suffix = PurePosixPath(local_path.lower()).suffix
     if suffix in DIRECT_CODE_EXTENSIONS:
@@ -314,14 +387,8 @@ def _validate_approved_relations(
 
 def _validate_snapshot(snapshot: Snapshot, errors: list[str]) -> None:
     rows = _parse_manifest(snapshot, errors)
-    ledger = snapshot.reader(LEDGER_PATH)
-    notices = snapshot.reader(NOTICES_PATH)
-    if ledger is None:
-        _add(errors, "PROV_SNAPSHOT_UNREADABLE", LEDGER_PATH, f"missing from {snapshot.label}")
-        ledger = ""
-    if notices is None:
-        _add(errors, "PROV_SNAPSHOT_UNREADABLE", NOTICES_PATH, f"missing from {snapshot.label}")
-        notices = ""
+    ledger = _read_metadata(snapshot, LEDGER_PATH, errors) or ""
+    notices = _read_metadata(snapshot, NOTICES_PATH, errors) or ""
 
     ids: set[str] = set()
     manifest_paths: set[str] = set()
@@ -333,6 +400,8 @@ def _validate_snapshot(snapshot: Snapshot, errors: list[str]) -> None:
 
         if not item_id:
             _add(errors, "PROV_RECORD_INVALID", f"{MANIFEST_PATH}:{index}", "missing id")
+        elif not MANIFEST_ID_RE.fullmatch(item_id):
+            _add(errors, "PROV_RECORD_INVALID", item_id, "manifest id must use only letters, digits, dot, underscore, colon or hyphen")
         elif item_id in ids:
             _add(errors, "PROV_RECORD_DUPLICATE", item_id, "duplicate manifest id")
         ids.add(item_id)
@@ -359,13 +428,19 @@ def _validate_snapshot(snapshot: Snapshot, errors: list[str]) -> None:
         if status in INACTIVE_STATUSES and present:
             _add(errors, "PROV_INACTIVE_PRESENT", item_id, f"{status} path is still present: {local_path}")
 
-        for field in ("title", "author", "imported_or_created_date", "feature_id"):
+        for field in ("kind", "title", "author", "imported_or_created_date", "feature_id"):
             if status in ACTIVE_STATUSES and not row[field]:
                 _add(errors, "PROV_RECORD_INVALID", item_id, f"active record missing {field}")
+        if status in ACTIVE_STATUSES and row["feature_id"] and row["feature_id"] not in FEATURE_DEPENDENCIES:
+            _add(errors, "PROV_RECORD_INVALID", item_id, f"unknown feature_id {row['feature_id']!r}")
 
         if status == "PROJECT_OWNED":
             if row["license"] != "PROJECT_OWNED":
                 _add(errors, "PROV_RECORD_INVALID", item_id, "PROJECT_OWNED record must use license PROJECT_OWNED")
+            if local_path in PROJECT_OWNED_LEDGER_PATHS:
+                block = _ledger_block(ledger, item_id)
+                if block is None or local_path not in block or "PROJECT_OWNED" not in block:
+                    _add(errors, "PROV_LEDGER_MISMATCH", item_id, f"project-owned bootstrap ledger does not match {local_path}")
             continue
 
         if status != "APPROVED":
@@ -374,10 +449,10 @@ def _validate_snapshot(snapshot: Snapshot, errors: list[str]) -> None:
         for field in ("source_url", "source_version"):
             if not row[field]:
                 _add(errors, "PROV_RECORD_INVALID", item_id, f"approved record missing {field}")
+        if row["source_version"] and UNPINNED_VERSION_RE.search(row["source_version"]):
+            _add(errors, "PROV_RECORD_INVALID", item_id, f"source_version is not pinned: {row['source_version']!r}")
         if row["source_url"]:
             _validate_source_reference(snapshot, item_id, row["source_url"], errors)
-        if row["feature_id"] not in FEATURE_DEPENDENCIES:
-            _add(errors, "PROV_RECORD_INVALID", item_id, f"unknown feature_id {row['feature_id']!r}")
         for field in ("commercial_use", "modification_allowed", "attribution_required"):
             if not _explicit_bool(row[field]):
                 _add(errors, "PROV_RECORD_INVALID", item_id, f"{field} must explicitly be YES/NO or TRUE/FALSE")
@@ -392,15 +467,24 @@ def _validate_snapshot(snapshot: Snapshot, errors: list[str]) -> None:
         elif license_kind == "unknown":
             _add(errors, "PROV_LICENSE_UNKNOWN", item_id, f"license is not in the machine allow-list: {row['license']}")
 
+        if _license_requires_notice(row["license"]) and not _truthy(row["attribution_required"]):
+            _add(errors, "PROV_NOTICE_MISMATCH", item_id, f"{row['license']} requires retained attribution/notice treatment")
+
         proof = row["license_proof"]
         if not proof:
             _add(errors, "PROV_PROOF_MISSING", item_id, "approved record has no license proof")
-        elif not re.match(r"^https?://", proof, re.IGNORECASE):
+        elif _is_http_url(proof):
+            pass
+        elif re.match(r"^https?://", proof, re.IGNORECASE):
+            _add(errors, "PROV_PROOF_MISSING", item_id, f"license proof URL is invalid: {proof!r}")
+        else:
             proof_path = _canonical_repo_path(proof)
             if proof_path is None:
                 _add(errors, "PROV_PATH_INVALID", item_id, f"invalid license_proof path {proof!r}")
             elif proof_path not in snapshot.paths:
                 _add(errors, "PROV_PROOF_MISSING", item_id, f"local license proof is absent: {proof_path}")
+            elif not _is_regular_snapshot_path(snapshot, proof_path):
+                _add(errors, "PROV_PATH_INVALID", item_id, f"local license proof uses unsupported mode {snapshot.paths.get(proof_path)}: {proof_path}")
 
         if not _truthy(row["commercial_use"]) or not _truthy(row["modification_allowed"]):
             _add(errors, "PROV_LICENSE_RESTRICTED", item_id, "commercial use and modification must both be affirmatively allowed")

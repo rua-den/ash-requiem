@@ -120,10 +120,10 @@
       ]
     },
     "P0-F05": {
-      "status": "TESTING",
+      "status": "FIXING",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [],
-      "notes": "Final product candidate 5b6aea213b9362afe0674ad7d564c74b62b997fe frozen. T01-T09 PASS through Product Governance 46877534670 and isolated QA 46877619597; strict Godot T10 and final review/DoD remain pending.",
+      "notes": "Independent cold review invalidated candidate 5b6aea213b9362afe0674ad7d564c74b62b997fe. Fail-closed metadata/notice/project-owned/ledger gaps are being fixed; all acceptance evidence must rerun on a new candidate.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
         "docs/evidence/P0-F05/readiness-review.md"
@@ -289,6 +289,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Refroze P0-F05 after Advisor record-contract tightening; final hosted provenance proof passes T01-T09, T10 remains pending."
+    "reason": "Cold review reproduced additional P0-F05 fail-closed gaps and moved the feature back to FIXING before closure."
   }
 }
