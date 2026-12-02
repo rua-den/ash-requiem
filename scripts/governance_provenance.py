@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
-from governance_config import ASSET_EXTENSIONS, ROOT
+from governance_config import ASSET_EXTENSIONS, FEATURE_DEPENDENCIES, ROOT
 
 MANIFEST_PATH = "docs/asset_manifest.csv"
 LEDGER_PATH = "docs/provenance.md"
@@ -211,6 +211,18 @@ def _truthy(value: str) -> bool:
     return value.strip().upper() in {"YES", "TRUE"}
 
 
+def _explicit_bool(value: str) -> bool:
+    return value.strip().upper() in {"YES", "NO", "TRUE", "FALSE"}
+
+
+def _validate_source_reference(snapshot: Snapshot, item_id: str, value: str, errors: list[str]) -> None:
+    if re.match(r"^https?://", value, re.IGNORECASE):
+        return
+    path = _canonical_repo_path(value)
+    if path is None or path not in snapshot.paths:
+        _add(errors, "PROV_RECORD_INVALID", item_id, f"source_url must be an http(s) URL or present canonical repository path: {value!r}")
+
+
 def _license_class(value: str) -> str:
     normalized = value.strip().upper()
     if not normalized:
@@ -362,6 +374,13 @@ def _validate_snapshot(snapshot: Snapshot, errors: list[str]) -> None:
         for field in ("source_url", "source_version"):
             if not row[field]:
                 _add(errors, "PROV_RECORD_INVALID", item_id, f"approved record missing {field}")
+        if row["source_url"]:
+            _validate_source_reference(snapshot, item_id, row["source_url"], errors)
+        if row["feature_id"] not in FEATURE_DEPENDENCIES:
+            _add(errors, "PROV_RECORD_INVALID", item_id, f"unknown feature_id {row['feature_id']!r}")
+        for field in ("commercial_use", "modification_allowed", "attribution_required"):
+            if not _explicit_bool(row[field]):
+                _add(errors, "PROV_RECORD_INVALID", item_id, f"{field} must explicitly be YES/NO or TRUE/FALSE")
 
         license_kind = _license_class(row["license"])
         if license_kind == "missing":
