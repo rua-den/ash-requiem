@@ -120,13 +120,19 @@
       ]
     },
     "P0-F05": {
-      "status": "IN_PROGRESS",
+      "status": "TESTING",
       "spec": "docs/features/P0-F05-provenance-enforcement.md",
       "blockers": [],
-      "notes": "Protected provenance implementation started from accepted ADR-0008 base. Snapshot-aware all/index/range scanner, project-owned baseline registration and regression/QA driver are being implemented; no completion PASS claimed.",
+      "notes": "Product candidate 88b11f1c6e084a1ce011a6512f5970ded9dd2d24 frozen. T01-T09 PASS through product Governance and isolated QA; T10 Godot regressions plus final review/DoD remain pending. No final PASS claimed.",
       "gate_evidence": "docs/evidence/P0-F05/gate.json",
       "review_evidence": [
         "docs/evidence/P0-F05/readiness-review.md"
+      ],
+      "test_evidence": [
+        "docs/evidence/P0-F05/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F05/operational-smoke-report.md"
       ]
     },
     "P0-F06": {
@@ -283,6 +289,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Started P0-F05 protected implementation from the prior accepted ADR-0008 READY base."
+    "reason": "Frozen P0-F05 candidate after verified hosted positive/negative provenance proof and moved feature to TESTING; T10 remains pending."
   }
 }

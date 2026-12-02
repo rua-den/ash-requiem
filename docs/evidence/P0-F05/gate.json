@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P0-F05",
   "spec": "docs/features/P0-F05-provenance-enforcement.md",
-  "candidate_commit": null,
+  "candidate_commit": "88b11f1c6e084a1ce011a6512f5970ded9dd2d24",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P0-F05/readiness-review.md",
@@ -10,8 +10,8 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
-    "report": null,
+    "verdict": "IN_PROGRESS",
+    "report": "docs/evidence/P0-F05/test-report.md",
     "required_case_ids": [
       "P0-F05-T01",
       "P0-F05-T02",
@@ -24,17 +24,27 @@
       "P0-F05-T09",
       "P0-F05-T10"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P0-F05-T01",
+      "P0-F05-T02",
+      "P0-F05-T03",
+      "P0-F05-T04",
+      "P0-F05-T05",
+      "P0-F05-T06",
+      "P0-F05-T07",
+      "P0-F05-T08",
+      "P0-F05-T09"
+    ]
   },
   "manual_validation": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reason": "Reproduce positive intake, verified rejections and removal checks locally, and inspect matching hosted proof."
+    "verdict": "PENDING",
+    "report": "docs/evidence/P0-F05/operational-smoke-report.md",
+    "reason": "Hosted provenance accept/reject/removal proof is complete; candidate-specific Godot regression T10 remains pending."
   },
   "scope_audit": {
-    "verdict": "PLANNED",
+    "verdict": "PENDING",
     "report": null,
-    "candidate_commit": null
+    "candidate_commit": "88b11f1c6e084a1ce011a6512f5970ded9dd2d24"
   },
   "review": {
     "verdict": "PLANNED",

@@ -1,7 +1,7 @@
 # P0-F05 — Provenance enforcement hardening
 
 - **Phase:** P0
-- **Status:** IN_PROGRESS
+- **Status:** TESTING
 - **Planning baseline:** `b95a304d9ade45bf1b170d7853f07003fe2d6c16`
 - **Formal dependency:** P0-F01 PASS
 - **Available verification baseline:** P0-F02, P0-F03 and P0-F04 PASS. Their existing checks are regression inputs.
@@ -101,3 +101,10 @@ Implementation begins from accepted READY base `27d972ab7cc85d6e0035c39e9db77bd5
 The implementation adds one standard-library provenance module, routes the existing all/staged/range validators through matching snapshots, retires the old disk-only manifest scan, extends the existing history walk after provenance activation, migrates the legacy asset rejection test, and adds focused synthetic regression/QA coverage. The same commit registers the existing scoped project-owned source baseline in `docs/asset_manifest.csv` and adds first-party ledger records.
 
 No third-party payload, policy exception, gameplay file, Godot setting, permanent CI workflow, plugin, or external scanner dependency is introduced. The isolated QA workflow remains a later separate branch-only proof under ADR-0008 and must not enter product history.
+
+
+## 11. Candidate freeze and hosted proof — 2026-12-02
+
+Product candidate `88b11f1c6e084a1ce011a6512f5970ded9dd2d24` is frozen for acceptance testing. Product Governance run 46876204704 passed. Isolated QA revision `2c00acd556694b394ec614ef78392adbac187c74` pinned this exact SHA: clean job succeeded; negative job failed by design only after all planned controls and `AR_P0_F05_NEGATIVE_VERIFIED` passed. Canonical positive controls for approved intake, repaired staged state and clean range also passed.
+
+T01–T09 are recorded in `docs/evidence/P0-F05/test-report.md`. T10 remains pending on a verified Godot environment. The feature is TESTING, not PASS; the expected-red QA run is evidence and never substitutes for required green product delivery CI.
