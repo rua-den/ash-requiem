@@ -51,9 +51,11 @@
   },
   "features": {
     "P0-F01": {
-      "status": "TESTING",
+      "status": "REVIEW",
       "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
-      "test_evidence": [],
+      "test_evidence": [
+        "docs/evidence/P0-F01/test-report.md"
+      ],
       "review_evidence": [],
       "playtest_evidence": [],
       "verified_commit": null,
@@ -117,6 +119,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Pro",
-    "reason": "P0-F01 implementation complete; entering hardened governance testing"
+    "reason": "P0-F01 automated testing passed; entering formal review"
   }
 }

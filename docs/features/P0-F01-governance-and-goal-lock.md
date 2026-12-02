@@ -1,7 +1,7 @@
 # P0-F01 — Governance and goal lock
 
 - **Phase:** P0
-- **Status:** TESTING
+- **Status:** REVIEW
 - **Owner/builder:** OpenAI GPT-5.6 Pro session
 - **Reviewer:** clean-context self-review, followed by owner-visible evidence
 - **Dependencies:** none
@@ -222,18 +222,19 @@ Before later features start, governance can be reverted as a unit. After P0-F01 
 - [x] Validator and canonical check runner exist.
 - [x] Hooks and installers exist.
 - [x] CI and PR template exist.
-- [x] Negative tests demonstrate goal, dependency, PASS, phase, transition, deferral, required-file, and staged-deletion enforcement.
-- [ ] Final clean-checkout test evidence exists for the reviewed commit.
+- [x] Negative tests demonstrate goal, dependency, PASS, phase, transition, deferral, required-file, staged-deletion, provenance, spike-isolation, and commit-message enforcement.
+- [x] Final clean-checkout test evidence exists for the tested implementation commit.
 - [ ] Clean-context review report exists.
 - [ ] All BLOCKER and MAJOR findings are verified fixed.
 - [ ] PASS evidence and status identify the same verified commit.
 
 ## 18. Evidence
 
-- Test report: pending final test commit
-- Review report: pending final review
+- Test report: `docs/evidence/P0-F01/test-report.md`
+- Review report: pending formal review
 - CI workflow: `.github/workflows/governance.yml`
-- Verified commit: pending
+- Tested implementation commit: `f2577b31502b84c6f23ed4b5c795814183ff30bb`
+- Final verified commit: pending review
 
 ## 19. Work log
 
@@ -241,14 +242,20 @@ Before later features start, governance can be reverted as a unit. After P0-F01 
 
 - **State:** IN_PROGRESS
 - **Changes:** created canonical documents, 8-phase/55-feature plan, AI contracts, status model, validator, check runner, hooks/installers, CI, PR template, provenance controls, ADR-0001, and P0-F02 next-feature spec.
-- **Tests:** clean GitHub Actions checkout passed the initial 10-test suite; Actions were upgraded to current Node 24-compatible majors.
-- **Findings:** adversarial review found that staged deletions were omitted from the diff filter and enforcement files were not all required.
-- **Fixes:** added deletion-aware staged checks, expanded required-file protection, and added regression tests.
-- **Exact next action:** transition to TESTING and run the hardened 12-test suite on a true clean checkout.
+- **Tests:** clean GitHub Actions checkout passed the initial suite; Actions were upgraded to current Node 24-compatible majors.
+- **Findings:** adversarial review found staged deletion, required-file, and negative-coverage gaps.
+- **Fixes:** added deletion-aware checks, expanded required-file protection, and raised regression coverage to 18 cases.
 
-### 2026-12-02 — Transition to testing
+### 2026-12-02 — Testing complete
 
 - **State:** TESTING
-- **Implementation candidate:** `077e26e0e0ec0c168af96064a9c8da0c9e5fae24` plus this status transition.
-- **Required tests:** full governance validation, 12 regression tests, clean checkout, CI workflow/action-version verification, and cold-read review.
-- **Exact next action:** trigger and inspect CI for the testing commit; record evidence before entering REVIEW.
+- **Tested implementation commit:** `f2577b31502b84c6f23ed4b5c795814183ff30bb`
+- **Result:** governance validation PASS; 18/18 regression tests PASS on a true clean GitHub Actions checkout.
+- **Evidence:** `docs/evidence/P0-F01/test-report.md`, workflow run `46800482824`.
+- **Known limitation:** branch-protection/ruleset configuration remains an owner/admin repository-setting action.
+
+### 2026-12-02 — Entering review
+
+- **State:** REVIEW
+- **Review focus:** cold-read handoff clarity, canonical-document consistency, bypass resistance, scope boundary, provenance safety, and truthfulness of evidence/status.
+- **Exact next action:** write formal review report, resolve any blocking findings, rerun affected checks, then make a dedicated PASS transition.
