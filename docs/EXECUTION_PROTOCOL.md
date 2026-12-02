@@ -2,132 +2,134 @@
 
 **Status:** protected workflow
 
-This protocol operationalizes the owner's preferred flow and is mandatory for human and AI contributors.
+This protocol implements the owner’s preferred development loop while minimizing noisy commits, unnecessary CI runs, and long-term direction drift.
 
-## 1. One active feature
+## 1. Core rule
 
-Only one feature may be in `IN_PROGRESS`, `TESTING`, `REVIEW`, or `FIXING` at a time unless the owner explicitly authorizes independent parallel work and the status file records non-overlapping file scopes.
+Only one feature may be execution-active by default. Parallel work requires explicit owner authorization, non-overlapping file scope, and an integration plan.
 
-Default behavior is single-feature flow. Parallelism must never cross a shared combat subsystem without an integration plan.
+A feature’s logical state does not have to be committed or pushed every time it changes.
 
-## 2. Feature state machine
+## 2. State machine
 
 ```text
 PLANNED
-  ↓ specification complete + dependencies PASS
+  ↓ dependencies PASS + complete spec
 READY
   ↓ work begins
 IN_PROGRESS
-  ↓ implementation scope complete
+  ↓ implementation is testable
 TESTING
-  ↓ required tests pass
+  ↓ mandatory tests pass
 REVIEW
-  ├─ no blocking findings → PASS
+  ├─ no BLOCKER/MAJOR → PASS preparation
   └─ findings → FIXING → TESTING → REVIEW
 ```
 
 Exceptional states:
 
-- `BLOCKED`: work cannot proceed because a dependency, decision, tool, legal proof, or testability requirement is missing.
-- `DEFERRED`: feature is intentionally removed from the current phase through an accepted ADR. Deferral cannot be used merely to make a phase pass.
+- `BLOCKED`: a dependency, decision, legal proof, tool, or testability requirement is missing.
+- `DEFERRED`: removed from the current phase only through an owner-accepted ADR.
 
-Forbidden transitions include:
+Forbidden transitions include direct implementation-to-PASS jumps, PASS with unresolved blocking findings, and later-phase production work before dependency gates pass.
 
-- `PLANNED → IN_PROGRESS`;
-- `READY → PASS`;
-- `IN_PROGRESS → PASS`;
-- `TESTING → PASS` without review;
-- `REVIEW → PASS` with unresolved `BLOCKER` or `MAJOR` findings;
-- any later-phase feature starting while a required earlier phase is not `PASS`.
+## 3. Determine task mode
 
-## 3. Step A — Read and select
+Before editing, determine what the user requested.
 
-Before work:
+### Planning/review mode
 
-1. Read `AGENTS.md` or `CLAUDE.md`.
-2. Read the charter, gameplay contract, roadmap, current status, active feature spec, relevant ADRs, and architecture boundaries.
-3. Run governance validation.
-4. Confirm every dependency is `PASS`.
-5. Confirm the feature is the active feature or formally activate it.
-6. Inspect current code and tests before proposing implementation.
-7. Restate the feature's purpose, non-goals, acceptance criteria, expected file scope, test plan, and review focus.
+- Inspect plans, status, evidence, risks, and contradictions.
+- Update documentation or governance only when requested.
+- Do not write gameplay code.
+- Do not silently activate a production feature.
 
-Do not begin implementation when the feature spec contains unresolved placeholders or contradictory requirements.
+### Implementation mode
 
-## 4. Step B — Lock the feature specification
+- Confirm the single active feature.
+- Confirm every dependency is `PASS`.
+- Confirm the feature spec is complete and unambiguous.
+- Implement only the accepted scope.
 
-Copy `docs/templates/FEATURE_SPEC.md` into `docs/features/<feature-id>-<slug>.md` if it does not already exist.
+## 4. Read and restate
 
-The spec must define:
+Read:
 
-- purpose and user-visible outcome;
-- dependencies and referenced ADRs;
-- in-scope behavior;
-- explicit non-goals;
-- architecture touch points;
-- data and state ownership;
-- failure and edge cases;
-- debug/observability needs;
-- automated test matrix;
-- manual playtest script when applicable;
-- acceptance checklist;
-- allowed file/directory scope;
-- rollback strategy;
-- work log.
+1. `AGENTS.md` or `CLAUDE.md`;
+2. charter and gameplay contract;
+3. plan review;
+4. current status;
+5. roadmap and feature catalog;
+6. active feature spec;
+7. referenced accepted ADRs;
+8. architecture, test, review, and provenance rules.
 
-A spec becomes locked for implementation when its status is `READY`. Material scope changes after that point require returning the feature to `READY`, documenting the reason, and reviewing the revised spec before continuing.
+Run:
 
-## 5. Step C — Implement narrowly
+```bash
+python scripts/validate_project.py --all
+```
 
-Move the feature to `IN_PROGRESS` and implement only what its acceptance contract requires.
+Before implementation, restate:
+
+- feature ID and intended user-visible outcome;
+- dependencies;
+- in-scope and explicit non-goals;
+- expected file scope;
+- automated tests;
+- manual playtest when required;
+- review focus and material risks.
+
+## 5. Lock the feature spec
+
+Create or complete `docs/features/<feature-id>-<slug>.md` from the template.
+
+The spec must define purpose, dependencies, behavior, non-goals, architecture touch points, state ownership, edge cases, observability, tests, playtest script, acceptance checklist, file scope, rollback, and work log.
+
+A feature may become `READY` only when placeholders and contradictions are resolved.
+
+Material scope changes after `READY` require a documented spec revision. Protected direction changes require an accepted ADR.
+
+## 6. Implement narrowly
+
+Move logically to `IN_PROGRESS` and implement only the active feature.
 
 Rules:
 
-- Keep commits coherent and tagged with the feature ID.
-- Add tests alongside implementation.
-- Preserve debug visibility for stateful combat behavior.
-- Record surprising constraints and decisions in the work log.
-- Add out-of-scope ideas to `docs/BACKLOG.md`.
-- Do not silently modify canonical design documents to match an implementation shortcut.
-- Do not import new external material without provenance first.
+- keep a working vertical thread instead of building disconnected framework layers;
+- add tests with implementation;
+- preserve debug visibility for stateful behavior;
+- record surprising constraints and decisions;
+- put future ideas in `docs/BACKLOG.md`;
+- do not alter canonical documents to disguise an implementation shortcut;
+- do not add external material before provenance approval.
 
-When implementation reveals a genuine architectural decision not covered by accepted docs, stop and write an ADR instead of burying the decision in code.
+When an uncovered architectural decision is material, stop and write an ADR rather than burying the decision in code.
 
-## 6. Step D — Test
+## 7. Test
 
-Move the feature to `TESTING` only when implementation scope is complete enough to test against every criterion.
+Move logically to `TESTING` when all planned behavior can be exercised.
 
 Run, as applicable:
 
 1. governance validation;
-2. unit tests;
-3. integration tests;
-4. deterministic scenario tests;
-5. regression tests;
-6. headless import/startup smoke;
-7. render-rate or timing matrix;
-8. performance checks;
-9. manual playtest script;
-10. Windows export smoke.
+2. unit and integration tests;
+3. deterministic scenario and regression tests;
+4. headless import/startup smoke;
+5. render-rate/timing matrix;
+6. performance checks;
+7. manual playtest script;
+8. Windows export smoke at its specified gate.
 
-Create `docs/evidence/<feature-id>/test-report.md` from the template and record:
+Automated tests prove invariants. They do not prove that combat feels good. Camera, targeting, timing, readability, and game-feel features require recorded human playtest evidence.
 
-- tested commit;
-- environment and engine version;
-- exact commands;
-- test counts and outcomes;
-- manual steps and observations;
-- logs/artifacts;
-- known limitations;
-- failed checks and resulting fixes.
+Record exact commands, environment, results, failures, fixes, limitations, and artifacts under `docs/evidence/<feature-id>/`.
 
-A failing test returns the feature to `IN_PROGRESS` or `FIXING`, depending on whether formal review has begun.
+## 8. Review
 
-## 7. Step E — Review
+Move logically to `REVIEW` only after mandatory tests pass.
 
-Move the feature to `REVIEW` after all mandatory tests pass.
-
-The reviewer must compare the implementation against:
+Review against:
 
 - feature spec;
 - charter and gameplay contract;
@@ -135,167 +137,130 @@ The reviewer must compare the implementation against:
 - architecture boundaries;
 - test strategy;
 - third-party policy;
-- file-scope and non-goal constraints.
+- allowed scope and non-goals.
 
-Review must classify findings:
+Classify findings:
 
-- `BLOCKER`: unsafe, illegal, corrupting, fundamentally wrong, untestable, or contradicts a protected contract.
-- `MAJOR`: acceptance failure, likely regression, serious architecture violation, or missing mandatory test/evidence.
+- `BLOCKER`: unsafe, illegal, corrupting, fundamentally wrong, or untestable.
+- `MAJOR`: acceptance failure, likely regression, serious architecture breach, or missing mandatory proof.
 - `MINOR`: bounded quality issue that does not invalidate acceptance.
-- `NOTE`: observation or future suggestion.
+- `NOTE`: observation or future idea.
 
-Create `docs/evidence/<feature-id>/review-report.md`.
+Builder and reviewer should be separate sessions when possible. A self-review must use a fresh context and be labeled `SELF-REVIEW`.
 
-Builder and reviewer should be separate agents/sessions. If not, use a clean-context pass and label it `SELF-REVIEW`.
+## 9. Fix and retest
 
-## 8. Step F — Fix and retest
-
-Any `BLOCKER` or `MAJOR` finding moves the feature to `FIXING`.
+Any `BLOCKER` or `MAJOR` moves the feature to `FIXING`.
 
 For every blocking finding:
 
-1. record the root cause;
-2. add or update a regression test where technically feasible;
-3. implement the smallest correct fix;
+1. record root cause;
+2. add/update a regression test when feasible;
+3. make the smallest correct fix;
 4. rerun the direct test;
-5. rerun all affected suites;
-6. rerun governance validation;
-7. update the test report;
+5. rerun affected suites;
+6. rerun governance;
+7. update evidence;
 8. return to `REVIEW`.
 
-Do not close findings by reclassifying them without evidence. Do not weaken acceptance criteria solely to make a fix unnecessary.
+Do not weaken acceptance criteria merely to close a finding.
 
-## 9. Step G — Mark feature PASS
+## 10. Batched delivery policy
 
-A feature may become `PASS` only after:
+The owner permits direct pushes to `main`.
 
-- all acceptance checkboxes are complete;
-- mandatory automated tests pass;
-- mandatory manual evidence exists;
-- review exists;
-- no unresolved `BLOCKER` or `MAJOR` remains;
-- evidence identifies the same verified commit;
-- status records evidence paths and verified commit;
-- full validator passes.
+The normal delivery flow is:
 
-The PASS transition should be a dedicated status/evidence change after the verified implementation commit. This avoids a status file claiming to have tested its own not-yet-existing commit.
+1. work locally without intermediate pushes;
+2. create or amend a local candidate commit;
+3. test and review the candidate;
+4. fix and amend/squash locally;
+5. update evidence and truthful status;
+6. run all available checks;
+7. push once.
 
-## 10. Phase gate flow
+Rules:
 
-When every phase feature is `PASS`:
+- Do not push merely to record `IN_PROGRESS`, `TESTING`, `REVIEW`, or `FIXING`.
+- Never create one commit per file or per state transition.
+- Prefer one atomic commit per completed feature or approved documentation package.
+- If evidence must reference an exact tested candidate SHA, two local commits may be pushed together once: candidate, then evidence/status.
+- CI should normally run once per delivered feature/package.
+- An accidental superseding push should cancel the older CI run where supported.
+- If CI fails, inspect logs, fix locally, rerun checks, then make the smallest follow-up push.
 
-1. create `docs/evidence/<phase-id>/gate-report.md`;
-2. rerun required phase scenarios from the roadmap;
-3. rerun all earlier regressions required by the test strategy;
-4. perform a phase-level review for cohesion, scope drift, architecture, provenance, and unresolved risks;
-5. fix and repeat if necessary;
-6. record the gate's verified commit;
-7. mark the phase `PASS`;
-8. set the first dependency-safe feature of the next phase to `READY`.
-
-A phase gate is not a summary of feature reports. It verifies integration and continued compliance with the product goal.
-
-## 11. BLOCKED behavior
-
-Mark a feature `BLOCKED` when progress requires something not safely inferable. The blocker record must include:
-
-- what is missing;
-- why guessing is unsafe;
-- evidence already gathered;
-- smallest decision or dependency needed;
-- impact on downstream features;
-- safe work, if any, that remains inside the active feature.
-
-Do not switch to unrelated future work unless the owner updates the active feature/status.
-
-## 12. DEFERRED behavior
-
-Deferral requires an accepted ADR stating:
-
-- why the feature is no longer required for the current goal;
-- how its acceptance value is replaced or intentionally removed;
-- downstream dependency updates;
-- roadmap and status updates;
-- owner approval.
-
-A phase cannot pass with an unexplained deferred feature.
-
-## 13. Worktree and branch discipline
-
-Recommended branch per feature:
-
-```text
-feature/<feature-id>-<slug>
-spike/<feature-id>-<slug>
-fix/<feature-id>-<slug>
-docs/<feature-id>-<slug>
-```
-
-Keep one working tree or isolated worktree per concurrent feature. Do not let multiple agents edit the same status entry or canonical plan simultaneously.
-
-## 14. Commit discipline
-
-Format:
+Commit format:
 
 ```text
 type(Px-Fyy): imperative summary
 ```
 
-Allowed common types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `perf`, `build`, `ci`, `revert`.
+## 11. PASS
 
-A feature normally has separable commits for implementation, tests/fixes, and PASS evidence. Avoid giant mixed commits containing future-phase work.
+A feature may be marked `PASS` only when:
 
-## 15. Protected-file change rule
+- all acceptance criteria are complete;
+- mandatory automated tests pass;
+- mandatory playtest evidence exists;
+- review exists;
+- no unresolved `BLOCKER` or `MAJOR` remains;
+- fixes are retested;
+- evidence and status agree;
+- governance and project checks pass.
 
-Changes to protected canonical files require:
+A screenshot, video, verbal assurance, or single successful run is not sufficient.
 
-- at least one new or updated accepted ADR in the same staged change;
-- owner-approved status in that ADR;
-- updates to affected validator constants and feature/status data;
-- clean governance validation.
+## 12. Phase gates
 
-P0-F01 bootstrap is the one initial exception. After P0-F01 PASS, hooks enforce this rule.
+When all phase features pass:
 
-Protected files include:
+1. run the roadmap’s integration scenarios;
+2. rerun required earlier regressions;
+3. review cohesion, scope drift, architecture, provenance, and risk;
+4. fix and repeat if necessary;
+5. create the phase gate report;
+6. mark the phase PASS;
+7. set the first dependency-safe next feature READY.
 
-- `docs/PROJECT_CHARTER.md`;
-- `docs/GAMEPLAY_CONTRACT.md`;
-- `docs/ROADMAP.md`;
-- `docs/FEATURE_CATALOG.md`;
-- `docs/ARCHITECTURE.md`;
-- `docs/EXECUTION_PROTOCOL.md`;
-- `docs/TEST_STRATEGY.md`;
-- `docs/REVIEW_PROTOCOL.md`;
-- `docs/THIRD_PARTY_POLICY.md`;
-- governance portions of `AGENTS.md`, `CLAUDE.md`, hooks, validator, and status schema.
+A phase gate validates the integrated product, not merely the existence of feature reports.
 
-## 16. Session handoff
+## 13. BLOCKED and DEFERRED
 
-At the end of every session, append to the active feature work log:
+A blocker record must state what is missing, why guessing is unsafe, evidence gathered, smallest required decision, downstream impact, and any safe remaining work.
+
+Deferral requires an owner-accepted ADR describing why the feature is no longer required, how its value is replaced or removed, dependency changes, and roadmap/status updates.
+
+## 14. Protected changes
+
+Protected goals, gameplay pillars, phase gates, architecture boundaries, licensing policy, and PASS rules change only through an owner-accepted ADR with synchronized updates and clean governance validation.
+
+An AI may propose an ADR. It may not approve one for the owner.
+
+## 15. Handoff
+
+At session end record:
 
 ```text
-Date/time:
-Agent/session:
 Feature/state:
-Verified or last-tested commit:
+Candidate or tested commit:
 Files changed:
-Commands/tests and outcomes:
+Commands/tests and results:
 Review findings/fixes:
-Current risks/blockers:
+Risks/blockers:
 Exact next action:
 ```
 
-A future agent must be able to continue without reconstructing intent from chat history.
+Unfinished work may remain local. Do not create a CI run merely to publish a handoff.
 
-## 17. Recovery from drift
+## 16. Drift recovery
 
-If drift is detected:
+When drift is detected:
 
-1. stop new implementation;
-2. identify the last honestly passed feature/phase;
-3. compare changed files against active scope;
+1. stop implementation;
+2. identify the last honest PASS;
+3. compare changes with active scope;
 4. move unapproved ideas to backlog or revert them;
 5. restore truthful status;
 6. add missing tests/evidence;
-7. review whether an ADR is required;
-8. continue only after governance validation passes.
+7. write an ADR if required;
+8. resume only after governance passes.

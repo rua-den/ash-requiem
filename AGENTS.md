@@ -1,164 +1,146 @@
 # AGENTS.md — ASH REQUIEM Agent Contract
 
-This is the canonical repository instruction file for Codex and other coding agents. It applies to the entire repository unless a deeper `AGENTS.md` explicitly narrows behavior without weakening these rules.
+This is the canonical repository instruction for Codex and other coding agents. It applies to the whole repository unless a deeper `AGENTS.md` narrows behavior without weakening these rules.
 
 ## 1. Mission lock
 
-Build **ASH REQUIEM Combat Lab v1**: a replayable 5–10 minute Windows vertical slice proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky soul absorption, and stable deterministic behavior.
+Build **ASH REQUIEM Combat Lab v1** only: a replayable 5–10 minute Windows 2.5D stylish-action vertical slice proving readable spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, and deterministic behavior.
 
-Do not expand the project into a campaign, open world, loot ARPG, multiplayer game, mobile game, procedural-content project, multi-character roster, or multi-weapon production before `P7` passes and a scope-unlock ADR is accepted.
+Do not expand into a campaign, open world, loot ARPG, roguelite, multiplayer game, mobile/web project, multi-character roster, multi-weapon production, generic combat SDK, or final-art production before `P7` passes and a scope-unlock ADR is accepted.
 
 ## 2. Authority order
 
-When instructions conflict, follow this order:
+When instructions conflict, follow:
 
 1. `docs/PROJECT_CHARTER.md`
 2. `docs/GAMEPLAY_CONTRACT.md`
-3. accepted ADRs in `docs/decisions/`
-4. `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md`
-5. the active feature specification under `docs/features/`
-6. `docs/ARCHITECTURE.md`
-7. `docs/EXECUTION_PROTOCOL.md`, `docs/TEST_STRATEGY.md`, and `docs/REVIEW_PROTOCOL.md`
-8. this file and `CLAUDE.md`
-9. local implementation preference
+3. accepted ADRs under `docs/decisions/`
+4. `docs/PLAN_REVIEW.md`
+5. `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md`
+6. active feature specification under `docs/features/`
+7. `docs/ARCHITECTURE.md`
+8. `docs/EXECUTION_PROTOCOL.md`, `docs/TEST_STRATEGY.md`, `docs/REVIEW_PROTOCOL.md`
+9. this file and `CLAUDE.md`
+10. local implementation preference
 
-Never silently reinterpret a higher-authority document. Propose an ADR instead.
+Never silently reinterpret a higher-authority document. Propose an ADR.
 
-## 3. Required startup sequence
+## 3. Session startup
 
-Before modifying code or data:
+Before changing files:
 
-1. Read `docs/INDEX.md`.
-2. Read `docs/PROJECT_CHARTER.md` and `docs/GAMEPLAY_CONTRACT.md`.
-3. Read `docs/PROJECT_STATUS.json`.
-4. Identify the single active feature and its dependencies.
-5. Read its feature spec and all accepted ADRs it references.
-6. Run `python scripts/validate_project.py --all`.
-7. Confirm the feature is `READY`, `IN_PROGRESS`, `TESTING`, `REVIEW`, or `FIXING` and every dependency is `PASS`.
-8. State the exact feature ID, acceptance criteria, files expected to change, and tests to run before coding.
+1. Determine whether the user requested planning/review or implementation.
+2. Read `docs/INDEX.md`.
+3. Read the charter, gameplay contract, plan review, current status, roadmap, active feature spec, and referenced ADRs.
+4. Run `python scripts/validate_project.py --all`.
+5. Confirm dependencies and allowed file scope.
+6. State the active feature, acceptance criteria, expected files, test plan, and material risks.
 
-If no feature is active, do not choose a later feature opportunistically. Prepare or activate the next dependency-safe feature through the status workflow.
+When the user says “plan”, “review”, or “do not code”, do not write gameplay code.
 
-## 4. Mandatory execution loop
+## 4. One active feature
 
-Every feature follows this state machine:
+Only one feature may be execution-active by default. Work only on that feature. Do not implement future-phase systems “while already here”, perform unrelated refactors, or introduce generic abstractions without a current acceptance criterion.
 
-`PLANNED → READY → IN_PROGRESS → TESTING → REVIEW → FIXING (if needed) → TESTING → REVIEW → PASS`
+Useful but out-of-scope ideas go to `docs/BACKLOG.md`, not code.
 
-`BLOCKED` and `DEFERRED` are exceptional states documented in `docs/EXECUTION_PROTOCOL.md`.
+## 5. Mandatory loop
 
-The required work loop is:
+`PLANNED → READY → IN_PROGRESS → TESTING → REVIEW → FIXING → TESTING → REVIEW → PASS`
 
-> Read plan → lock feature spec → implement only that feature → test → review → fix every blocking finding → retest → rereview → record evidence → mark PASS.
+Required flow:
 
-A feature is not done because it looks good, runs once, has a video, or an agent says it is done.
+> Read plan → lock the feature spec → implement narrowly → test → review → fix BLOCKER/MAJOR findings → retest → rereview → record evidence → PASS.
 
-## 5. PASS rules
+Logical state changes are working-state metadata. They are not reasons to push.
 
-A feature may become `PASS` only when all of the following are true:
+## 6. Delivery and Git policy
 
-- Every acceptance criterion in its feature spec is checked.
-- All mandatory automated tests pass.
-- Required manual playtests are recorded when the feature concerns game feel, camera, targeting, readability, or timing.
-- A review report exists and has zero unresolved `BLOCKER` or `MAJOR` findings.
-- All review fixes have been retested.
-- Evidence paths and the verified commit are recorded in `docs/PROJECT_STATUS.json`.
-- `python scripts/validate_project.py --all` passes.
-- `python scripts/run_checks.py --all` passes when the Godot project exists.
+The owner permits direct pushes to `main`.
 
-A phase may become `PASS` only after every non-deferred feature in that phase is `PASS` and the phase gate report passes.
+- Do not push intermediate `IN_PROGRESS`, `TESTING`, `REVIEW`, or `FIXING` states merely to record progress.
+- Work locally; amend or squash noisy commits before delivery.
+- Normally push once per completed feature or approved documentation package.
+- Prefer one atomic commit. Two local commits in one push are allowed only when evidence must reference the exact tested candidate SHA.
+- Run all available checks before push.
+- Never create one commit per file or per state transition.
+- Commit format: `type(Px-Fyy): imperative summary`.
+- If CI fails, inspect it, fix locally, rerun checks, then make the smallest follow-up push.
 
-## 6. Scope discipline
+A session handoff may be written without pushing when work is unfinished.
 
-While working on one feature:
+## 7. PASS rules
 
-- Do not implement future-phase features “while already here.”
-- Do not perform unrelated refactors.
-- Do not create generic frameworks without a current acceptance criterion requiring them.
-- Do not add content, UI, systems, or dependencies that are not needed by the active feature.
-- Do not change protected goals, phase gates, gameplay pillars, camera/targeting/Issen decisions, or licensing policy without an accepted ADR.
-- Keep disposable spike code under `spikes/`; production code must not depend on spike code.
-- Prefer the smallest change that proves the current requirement and remains testable.
+A feature may become `PASS` only when:
 
-If a useful idea is out of scope, add it to `docs/BACKLOG.md` with rationale. Do not code it.
+- every acceptance criterion is satisfied;
+- mandatory automated tests pass;
+- required manual playtest evidence exists for camera, targeting, timing, readability, or game feel;
+- a review report exists;
+- no unresolved `BLOCKER` or `MAJOR` finding remains;
+- all fixes are retested;
+- evidence/status are synchronized;
+- governance and project checks pass.
 
-## 7. Architecture boundaries
+A screenshot, video, verbal claim, or single successful run is not sufficient evidence.
 
-Follow `docs/ARCHITECTURE.md`. In particular:
+A phase may pass only after all non-deferred features pass and the phase gate report passes.
 
-- Input collection, motor, action execution, targeting, animation driving, hit detection, and presentation feedback remain separate responsibilities.
-- Combat logic must not depend on a specific model, animation asset, or scene art hierarchy.
+## 8. Architecture discipline
+
+Follow `docs/ARCHITECTURE.md` and the accepted P1 ADRs.
+
+- Keep input collection, motor, action execution, targeting, animation driving, hit detection, enemy coordination, and presentation separate.
+- P1 spike code stays under `spikes/`; production code cannot depend on it.
+- P2 grows as a working playable vertical thread, not as a framework-first rewrite.
 - Combat timing is time-based, not render-frame-count based.
-- Use attack-instance IDs and a per-attack hit registry.
-- Do not use `await animation_finished` as the authoritative combat state machine.
-- Do not use global time scale as the production hitstop solution.
-- Avoid global singletons for player combat, style, targeting, and enemy coordination unless an accepted ADR proves the need.
-- Favor composition over inheritance-heavy or plugin-like abstractions.
+- Animation presents action state; animation completion does not own combat state.
+- Use attack-instance IDs and a per-instance hit registry.
+- Do not use global time scale as the final hitstop implementation.
+- Do not hide target/timing defects with excessive magnetism, huge windows, or camera cuts.
+- Prefer composition and the smallest design required by the active feature.
 
-## 8. Source and asset policy
+## 9. Third-party policy
 
-- This repository is not a fork of the GDQuest demo.
-- GDQuest source code, Godot-generated scenes, and shaders may be used only under the MIT terms recorded in `docs/THIRD_PARTY_POLICY.md`.
-- Do not copy GDQuest models, textures, UI art, or other CC-BY-NC-SA assets.
-- Axis is black-box reference only. Never copy its code, scenes, animations, assets, or unidentified numeric data.
-- No external file enters the repository until `docs/asset_manifest.csv` contains its source, author, license, proof URL, allowed use, and local path.
-- Unknown or ambiguous license means **do not use**.
-- Preserve required notices in `THIRD_PARTY_NOTICES.md`.
+- This repository is not a GDQuest fork.
+- GDQuest code may be used only under documented MIT terms; GDQuest art is excluded.
+- Axis is black-box inspiration only. Never copy its code, scenes, animations, assets, or unidentified values.
+- Unknown or ambiguous license means reject.
+- Before adding an external file, update `docs/asset_manifest.csv`, `docs/provenance.md`, and `THIRD_PARTY_NOTICES.md`.
 
-## 9. Testing and review behavior
+## 10. Testing and review
 
-- Write or update tests with the implementation, not afterward.
-- A bug fix requires a regression test when technically feasible.
+- Add tests with implementation, not afterward.
+- Add a regression test for a bug when technically feasible.
+- Automated tests prove invariants; they do not replace human judgment about feel.
 - Game-feel claims require repeatable playtest scenarios and recorded observations.
-- Builder and reviewer should be separate agents or sessions when possible.
-- If the same agent reviews its own work, start a clean-context review pass and label the report `SELF-REVIEW`; do not soften findings.
-- Review against the feature spec and project contracts, not merely coding style.
-
-## 10. Branches and commits
-
-Preferred branch forms:
-
-- `feature/P3-F01-ground-light-chain`
-- `spike/P1-F01-camera-ab`
-- `fix/P3-F04-dodge-regression`
-- `docs/P0-F01-governance`
-
-Commit format:
-
-`type(Px-Fyy): imperative summary`
-
-Examples:
-
-- `feat(P2-F05): add combat action validation`
-- `test(P3-F04): cover dodge invulnerability boundaries`
-- `fix(P5-F02): reject Issen during active attack frames`
-- `docs(P0-F01): lock execution protocol`
-
-Governance bootstrap commits may use `docs(governance): ...`.
+- Review against the feature spec, charter, gameplay contract, ADRs, architecture, scope, and provenance.
+- Classify findings as `BLOCKER`, `MAJOR`, `MINOR`, or `NOTE`.
+- Builder and reviewer should be separate sessions when possible. Self-review must use a clean-context pass and be labeled `SELF-REVIEW`.
 
 ## 11. Stop conditions
 
-Stop implementation and mark the feature `BLOCKED` when:
+Stop and mark `BLOCKED` when:
 
-- a prerequisite is not `PASS`;
-- the requested behavior contradicts the charter or an accepted ADR;
-- a required asset has unclear licensing;
-- test infrastructure cannot observe the acceptance criterion;
-- the change would require hidden future-phase work;
-- the feature spec is ambiguous enough that two materially different implementations would both appear valid.
+- a dependency is not `PASS`;
+- the request contradicts a protected goal or accepted ADR;
+- required material has unclear licensing;
+- the acceptance criterion cannot be observed or tested;
+- the change requires hidden future-phase work;
+- two materially different implementations both satisfy an ambiguous spec.
 
-Document the blocker and the smallest decision needed. Do not bypass it with assumptions.
+Do not bypass these conditions with guesses.
 
-## 12. Completion handoff
+## 12. Handoff
 
-At the end of every work session, update the feature work log with:
+At the end of a session report:
 
-- feature ID and status;
-- commit tested;
+- feature ID and state;
+- tested commit or current candidate;
 - files changed;
-- tests run and results;
+- commands/tests and results;
 - review findings and fixes;
-- remaining risks;
+- known risks/blockers;
 - exact next action.
 
-Never leave a feature marked `IN_PROGRESS` without a clear handoff note.
+Never claim completion without evidence and never leave the next agent dependent on chat history.

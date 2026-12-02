@@ -1,81 +1,115 @@
 # P0-F01 — Governance and goal lock
 
 - **Phase:** P0
-- **Status:** TESTING
+- **Status:** REVIEW
 - **Owner/builder:** OpenAI GPT-5.6 Pro
 - **Reviewer:** clean-context self-review with owner-visible evidence
 - **Dependencies:** none
-- **Referenced ADRs:** `docs/decisions/ADR-0001-governance-and-clean-project.md`
+- **Referenced ADRs:** `docs/decisions/ADR-0001-governance-and-clean-project.md`, `docs/decisions/ADR-0002-batched-delivery.md`
 - **Allowed paths:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `THIRD_PARTY_NOTICES.md`, `docs/**`, `scripts/**`, `.githooks/**`, `.github/**`
 - **Created:** 2026-12-02
 - **Last updated:** 2026-12-02
 
-## Purpose and PASS contract
+## Purpose
 
-P0-F01 creates the source of truth and enforcement layer. A clean checkout must identify the immutable Combat Lab goal, active phase/feature, legal transition, required evidence, prohibited scope, protected-change path, and third-party rules without chat history.
+Create a repository source of truth and an enforceable workflow so future Claude Code, Codex, human, or other AI sessions cannot quietly expand scope, skip dependencies, claim untested completion, remove guardrails, or import unclear third-party material.
 
-Local hooks and remote CI must reject invalid status, illegal transitions, unsupported PASS claims, missing enforcement files, unapproved protected modifications/deletions, unsafe provenance, and production dependencies on disposable spikes.
+## Acceptance contract
 
-## Scope
+A clean checkout must reveal, without chat history:
 
-In scope: canonical planning and gameplay contracts; 8 phases and 55 features; Claude/Codex instructions; machine status; ADR/evidence templates; validator, check runner, hooks, installers, CI, PR template, provenance controls, tests, and evidence.
+- immutable Combat Lab goal and prohibited scope;
+- current phase and active feature;
+- legal dependencies and state transitions;
+- exact plan → code → test → review → fix → PASS flow;
+- architecture and provenance boundaries;
+- how protected decisions change;
+- how work is batched to avoid noisy pushes and repeated CI runs.
 
-Out of scope: Godot/gameplay code, production combat decisions, GDQuest/Axis file import, GitHub branch-protection administration, and speculative future systems.
+Machine validation, hooks, and CI must reject invalid status, illegal transitions, unsupported PASS claims, missing enforcement files, unsafe provenance, production dependencies on disposable spikes, and unapproved protected changes once governance is locked.
+
+## In scope
+
+- Charter, gameplay contract, reviewed plan, roadmap, feature catalog.
+- Architecture, execution, test, review, and third-party policies.
+- `AGENTS.md`, `CLAUDE.md`, and Codex project instruction.
+- Machine-readable status, feature/phase dependency graph, templates.
+- Validator, check runner, hooks/installers, CI, and PR template.
+- Positive and negative governance regression tests.
+- Evidence and ADRs for the initial workflow.
+- Batched-delivery policy: no state-only pushes; normally one push per feature/package.
+
+## Explicit non-goals
+
+- No Godot project bootstrap.
+- No player, camera, combat, enemy, scene, animation, audio, or gameplay code.
+- No final camera, targeting, hit-detection, animation, Issen, or soul-system decision.
+- No imported GDQuest or Axis file.
+- No branch-protection administration through this feature.
+- No reduction of test/review quality merely to reduce CI runs.
 
 ## Locked rules
 
-- Goal ID is `AR-CLV1`.
-- One execution-active feature is allowed by default.
-- Flow is `PLANNED → READY → IN_PROGRESS → TESTING → REVIEW → FIXING → TESTING → REVIEW → PASS`.
-- Feature PASS requires test evidence, review evidence, zero blockers, and a verified commit.
+- Goal ID remains `AR-CLV1`.
+- Eight phases and stable feature IDs remain the v1 dependency map.
+- One execution-active feature is the default.
+- Logical flow is `PLANNED → READY → IN_PROGRESS → TESTING → REVIEW → FIXING → TESTING → REVIEW → PASS`.
+- State changes do not require pushes.
+- Direct `main` push is permitted after local checks and review.
+- Normally one push per completed feature/package; one atomic commit preferred.
+- Feature PASS requires acceptance, tests, review, evidence, zero blockers, and a verified candidate/commit.
 - Phase PASS requires all non-deferred features and a gate report.
-- Deferral and protected-plan changes require owner-accepted ADRs.
+- Protected changes and deferrals require owner-accepted ADRs.
 - Unknown license means reject; GDQuest art is excluded; Axis is black-box reference only.
-- Production source may not depend on `res://spikes/`.
+- Production may not depend on `res://spikes/`.
 
-## Authority map
+## Review findings incorporated
 
-| State | Authority |
-|---|---|
-| goal/non-goals | `docs/PROJECT_CHARTER.md` |
-| gameplay relationships | `docs/GAMEPLAY_CONTRACT.md` |
-| ordered scope/gates | `docs/ROADMAP.md`, `docs/FEATURE_CATALOG.md` |
-| current state | `docs/PROJECT_STATUS.json` |
-| enforcement | `scripts/validate_project.py`, `scripts/validate_commit_message.py` |
-| local checks | `.githooks/` after installer |
-| remote checks | `.github/workflows/governance.yml` |
-| proof | `docs/evidence/` |
+1. Frequent state commits/pushes caused avoidable CI runs.
+2. The eight-phase direction is sound and remains unchanged.
+3. Fifty-five feature IDs are acceptance units, not push units.
+4. P1 must treat animation provenance and attack-motion ownership as first-class spike evidence.
+5. P2 must grow as a playable vertical thread, not a framework-first build.
+6. Automated invariants and subjective playtest evidence must remain distinct.
+7. Full Windows export/performance work belongs at defined feature/phase gates, not every docs push.
 
-## Required negative coverage
-
-Malformed JSON; unknown IDs; unmet dependencies; multiple active features; status/spec mismatch; unsupported feature/phase PASS; illegal transition; unsupported deferral; protected edit/deletion without ADR; missing enforcement file; unsafe provenance; production-to-spike dependency; invalid commit scope; and local hooks bypassed before push/PR.
-
-## Remote enforcement fix under test
-
-Review finding `P0-F01-R04` showed that the first CI version checked only the final tree. The fix now accepts `--base-ref`, verifies ancestry, walks every commit in `base..HEAD`, validates each transition and changed path including deletions, reads changed ADRs at that commit, enforces protected-file policy after P0-F01 PASS, and receives PR-base or push-before SHA from Actions.
+See `docs/PLAN_REVIEW.md` and ADR-0002.
 
 ## Acceptance checklist
 
-- [x] Canonical docs, Claude/Codex instructions, status model, templates, hooks, installers, CI, and provenance controls exist.
-- [x] Initial clean checkout passed 18/18 tests.
-- [x] Formal review report exists.
-- [x] Remote range enforcement is implemented.
-- [ ] Workflow log proves base SHA use.
-- [ ] Expanded clean-checkout suite passes.
-- [ ] `P0-F01-R04` is VERIFIED.
-- [ ] Final evidence records the verified commit.
-- [ ] PASS transition activates P0-F02 as READY.
+- [x] Goal/non-goals and gameplay identity are explicit.
+- [x] Eight-phase roadmap and stable feature catalog exist.
+- [x] Claude/Codex repository instructions exist.
+- [x] Codex project instruction is below 8,000 characters.
+- [x] Machine-readable status and validator exist.
+- [x] Hooks, installers, CI, and regression tests exist.
+- [x] Provenance policy and ledgers exist.
+- [x] Protected-change ADR process exists.
+- [x] Batched delivery and one-push policy are documented consistently.
+- [x] Plan review explicitly addresses animation, framework risk, automation limits, and gate-cost control.
+- [ ] Current reviewed package passes remote governance CI.
+- [ ] Final owner-visible review has no unresolved BLOCKER or MAJOR finding.
+- [ ] PASS status and evidence are synchronized.
 
 ## Evidence
 
-- Test report: `docs/evidence/P0-F01/test-report.md`
-- Review report: `docs/evidence/P0-F01/review-report.md`
-- Initial tested commit: `f2577b31502b84c6f23ed4b5c795814183ff30bb`
-- Remote-enforcement implementation: `bb6872ea20a258f1e4515f247fc503302ea00eae`
-- Final verified commit: pending
+- Test evidence: `docs/evidence/P0-F01/test-report.md`
+- Review evidence: `docs/evidence/P0-F01/review-report.md`
+- Latest plan review: `docs/PLAN_REVIEW.md`
+- Current delivery package: one documentation/governance commit; no gameplay code
 
 ## Work log
 
-### 2026-12-02 — TESTING
+### 2026-12-02 — Initial governance
 
-Formal review moved the feature through FIXING after finding missing remote base-diff enforcement. The implementation now validates commit ranges and protected diffs remotely. CI must show `--base-ref`, pass the expanded suite, and then the feature returns to REVIEW.
+Created canonical documents, status model, validator, hooks, CI, provenance policy, tests, and evidence.
+
+### 2026-12-02 — Plan and delivery review
+
+- Kept the eight-phase product plan.
+- Added explicit animation and vertical-thread safeguards.
+- Replaced state-by-state pushing with batched delivery.
+- Added a Codex project instruction under the requested character limit.
+- Added CI concurrency cancellation.
+- Moved feature to `REVIEW`.
+- Exact next action: verify the single batched commit in CI and obtain owner acceptance before starting `P0-F02`.

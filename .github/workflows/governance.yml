@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -40,7 +44,7 @@ jobs:
             echo "Using governance base: $base_ref"
           else
             echo "base_ref=" >> "$GITHUB_OUTPUT"
-            echo "No usable base ref (initial push or manual dispatch); running full-tree validation only."
+            echo "No usable base ref; running full-tree validation only."
           fi
 
       - name: Validate governance and regression tests

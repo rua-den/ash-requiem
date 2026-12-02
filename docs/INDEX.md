@@ -5,15 +5,17 @@ This directory is the source of truth for ASH REQUIEM planning, execution, testi
 ## Read order for every work session
 
 1. [`PROJECT_CHARTER.md`](PROJECT_CHARTER.md) — immutable goal, non-goals, scope lock, success definition.
-2. [`GAMEPLAY_CONTRACT.md`](GAMEPLAY_CONTRACT.md) — what the combat must feel like and how the three inspirations combine.
-3. [`PROJECT_STATUS.json`](PROJECT_STATUS.json) — current phase, active feature, dependency and evidence state.
-4. [`ROADMAP.md`](ROADMAP.md) — phase order and phase gates.
-5. [`FEATURE_CATALOG.md`](FEATURE_CATALOG.md) — fixed feature IDs, dependencies, outputs, tests, and acceptance criteria.
-6. Active feature spec under [`features/`](features/README.md).
-7. Accepted decisions under [`decisions/`](decisions/README.md).
-8. [`EXECUTION_PROTOCOL.md`](EXECUTION_PROTOCOL.md) — exact read/code/test/review/fix/PASS workflow.
-9. [`TEST_STRATEGY.md`](TEST_STRATEGY.md) and [`REVIEW_PROTOCOL.md`](REVIEW_PROTOCOL.md).
-10. [`ARCHITECTURE.md`](ARCHITECTURE.md), when changing implementation structure.
+2. [`GAMEPLAY_CONTRACT.md`](GAMEPLAY_CONTRACT.md) — how Bastion, Devil May Cry, and Onimusha 3 combine.
+3. [`PLAN_REVIEW.md`](PLAN_REVIEW.md) — latest binding review and delivery clarifications.
+4. [`PROJECT_STATUS.json`](PROJECT_STATUS.json) — current phase, active feature, evidence state.
+5. [`ROADMAP.md`](ROADMAP.md) — phase order and gates.
+6. [`FEATURE_CATALOG.md`](FEATURE_CATALOG.md) — stable feature IDs and acceptance boundaries.
+7. Active feature spec under [`features/`](features/README.md).
+8. Accepted decisions under [`decisions/`](decisions/README.md).
+9. [`EXECUTION_PROTOCOL.md`](EXECUTION_PROTOCOL.md) — plan/code/test/review/fix/PASS and batched delivery.
+10. [`TEST_STRATEGY.md`](TEST_STRATEGY.md), [`REVIEW_PROTOCOL.md`](REVIEW_PROTOCOL.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md) as relevant.
+
+Codex project setup can use [`CODEX_PROJECT_INSTRUCTION.md`](CODEX_PROJECT_INSTRUCTION.md). Repository agents still must follow `AGENTS.md`.
 
 ## Canonical documents
 
@@ -21,12 +23,13 @@ This directory is the source of truth for ASH REQUIEM planning, execution, testi
 |---|---|---|
 | `PROJECT_CHARTER.md` | Goal, scope, non-goals, success definition | ADR required |
 | `GAMEPLAY_CONTRACT.md` | Combat pillars and design conflicts | ADR required |
+| `PLAN_REVIEW.md` | Latest reviewed plan clarifications | ADR required when changing binding policy |
 | `ROADMAP.md` | Ordered phases and gate criteria | ADR required |
 | `FEATURE_CATALOG.md` | Feature IDs, dependencies, acceptance contracts | ADR required for scope changes |
-| `ARCHITECTURE.md` | Production boundaries and forbidden patterns | ADR required for boundary changes |
+| `ARCHITECTURE.md` | Production boundaries and forbidden patterns | ADR required |
 | `THIRD_PARTY_POLICY.md` | License and provenance policy | ADR required |
-| `EXECUTION_PROTOCOL.md` | State machine and PASS workflow | ADR required |
-| `PROJECT_STATUS.json` | Current machine-readable execution state | Validator-controlled |
+| `EXECUTION_PROTOCOL.md` | State machine, PASS workflow, push policy | ADR required |
+| `PROJECT_STATUS.json` | Current machine-readable state | Validator-controlled |
 
 ## Working documents
 
@@ -42,19 +45,19 @@ This directory is the source of truth for ASH REQUIEM planning, execution, testi
 
 ## Status vocabulary
 
-- `PLANNED` — catalogued but not ready to start.
-- `READY` — dependencies passed and specification is complete.
-- `IN_PROGRESS` — implementation is underway.
-- `TESTING` — implementation is frozen except for test-driven fixes.
+- `PLANNED` — catalogued but not ready.
+- `READY` — dependencies passed and specification complete.
+- `IN_PROGRESS` — implementation underway.
+- `TESTING` — implementation frozen except for test-driven fixes.
 - `REVIEW` — under formal review.
-- `FIXING` — blocking review findings are being addressed.
-- `PASS` — acceptance, tests, review, and evidence all complete.
-- `BLOCKED` — cannot proceed without an explicit dependency or decision.
-- `DEFERRED` — removed from the current phase only through an accepted ADR.
+- `FIXING` — blocking findings being addressed.
+- `PASS` — acceptance, tests, review, and evidence complete.
+- `BLOCKED` — cannot proceed safely.
+- `DEFERRED` — removed only through an accepted ADR.
+
+State changes are logical workflow markers. Do not push each state change. Follow the batching policy in `EXECUTION_PROTOCOL.md`.
 
 ## Evidence naming
-
-Use stable paths so agents can find proof:
 
 ```text
 docs/evidence/<feature-id>/test-report.md
@@ -64,14 +67,14 @@ docs/evidence/<feature-id>/benchmark.json
 docs/evidence/<phase-id>/gate-report.md
 ```
 
-Evidence must identify the exact commit tested.
+Evidence must identify the tested candidate or verified commit according to the feature’s delivery method.
 
 ## Goal-change rule
 
 A new idea does not modify the plan by itself. Add it to `BACKLOG.md`. To alter a protected document:
 
 1. write an ADR;
-2. explain the problem, alternatives, tradeoffs, scope impact, migration, and rollback;
+2. explain alternatives, tradeoffs, scope/test impact, migration, and rollback;
 3. obtain explicit owner acceptance;
-4. update every affected canonical file and the status manifest in the same change;
-5. rerun all governance checks.
+4. update affected canonical files and status coherently;
+5. rerun governance and review.
