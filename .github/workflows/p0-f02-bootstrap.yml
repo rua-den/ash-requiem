@@ -1,0 +1,220 @@
+name: P0-F02 Bootstrap Smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - project.godot
+      - export_presets.cfg
+      - .gitignore
+      - .gitattributes
+      - bootstrap/**
+      - .github/workflows/p0-f02-bootstrap.yml
+  workflow_dispatch:
+
+concurrency:
+  group: p0-f02-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_RELEASE_BASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  GODOT_EXPECTED_VERSION: 4.7.2.stable.official.ed1daf0bf
+  GODOT_LINUX_ARCHIVE: Godot_v4.7.2-stable_linux.x86_64.zip
+  GODOT_WINDOWS_ARCHIVE: Godot_v4.7.2-stable_win64.exe.zip
+  GODOT_TEMPLATE_ARCHIVE: Godot_v4.7.2-stable_export_templates.tpz
+  GODOT_SUMS: SHA512-SUMS.txt
+
+jobs:
+  linux-headless:
+    name: Linux import and headless smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download and verify Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 --retry-delay 5 -O "$GODOT_RELEASE_BASE/$GODOT_LINUX_ARCHIVE"
+          curl -fL --retry 3 --retry-delay 5 -O "$GODOT_RELEASE_BASE/$GODOT_SUMS"
+          grep "  $GODOT_LINUX_ARCHIVE$" "$GODOT_SUMS" > selected-sha512.txt
+          sha512sum -c selected-sha512.txt
+          unzip -q "$GODOT_LINUX_ARCHIVE"
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          version="$(./Godot_v4.7.2-stable_linux.x86_64 --version)"
+          test "$version" = "$GODOT_EXPECTED_VERSION"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          printf '%s\n' "$version" | tee "$GITHUB_WORKSPACE/godot-linux-version.log"
+
+      - name: Validate locked project settings
+        shell: python
+        run: |
+          from pathlib import Path
+          text = Path("project.godot").read_text(encoding="utf-8")
+          required = [
+              'config/name="ASH REQUIEM"',
+              'run/main_scene="res://bootstrap/main.tscn"',
+              'run/max_fps=60',
+              'common/physics_ticks_per_second=60',
+              '3d/physics_engine="Jolt Physics"',
+              'renderer/rendering_method="forward_plus"',
+          ]
+          missing = [item for item in required if item not in text]
+          if missing:
+              raise SystemExit(f"missing locked settings: {missing}")
+          preset = Path("export_presets.cfg").read_text(encoding="utf-8")
+          preset_required = [
+              'name="Windows Development"',
+              'platform="Windows Desktop"',
+              'export_path="build/windows/ASH_REQUIEM.exe"',
+              'binary_format/architecture="x86_64"',
+          ]
+          preset_missing = [item for item in preset_required if item not in preset]
+          if preset_missing:
+              raise SystemExit(f"missing Windows preset settings: {preset_missing}")
+          forbidden = [Path("game"), Path("spikes"), Path("addons"), Path("third_party")]
+          present = [str(path) for path in forbidden if path.exists()]
+          if present:
+              raise SystemExit(f"forbidden P0-F02 paths exist: {present}")
+
+      - name: Clean import and startup smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .godot
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --editor --quit 2>&1 | tee linux-import.log
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee linux-smoke.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-smoke.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-smoke.log
+
+      - name: Cache independence smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .godot
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --editor --quit 2>&1 | tee linux-clean-import.log
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" -- --smoke-test 2>&1 | tee linux-clean-smoke.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-clean-smoke.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-clean-smoke.log
+
+      - name: Path-with-spaces smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/ash requiem bootstrap"
+          mkdir -p "$target"
+          rsync -a --exclude .git --exclude .godot --exclude build "$GITHUB_WORKSPACE/" "$target/"
+          "$GODOT_BIN" --headless --path "$target" --editor --quit 2>&1 | tee linux-spaces-import.log
+          "$GODOT_BIN" --headless --path "$target" -- --smoke-test 2>&1 | tee linux-spaces-smoke.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_READY" linux-spaces-smoke.log
+          grep -F "ASH_REQUIEM_BOOTSTRAP_FRAME_READY" linux-spaces-smoke.log
+
+      - name: Upload Linux smoke logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f02-linux-smoke-${{ github.sha }}
+          path: |
+            godot-linux-version.log
+            linux-*.log
+          retention-days: 3
+          if-no-files-found: error
+
+  windows-export:
+    name: Windows export and launch smoke
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download and verify Godot and templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $toolDir = Join-Path $env:RUNNER_TEMP "godot"
+          New-Item -ItemType Directory -Path $toolDir -Force | Out-Null
+          Push-Location $toolDir
+          foreach ($name in @($env:GODOT_WINDOWS_ARCHIVE, $env:GODOT_TEMPLATE_ARCHIVE, $env:GODOT_SUMS)) {
+            & curl.exe -fL --retry 3 --retry-delay 5 -o $name "$env:GODOT_RELEASE_BASE/$name"
+            if ($LASTEXITCODE -ne 0) { throw "download failed: $name" }
+          }
+          $sumLines = Get-Content $env:GODOT_SUMS
+          foreach ($name in @($env:GODOT_WINDOWS_ARCHIVE, $env:GODOT_TEMPLATE_ARCHIVE)) {
+            $line = $sumLines | Where-Object { $_ -match "  $([regex]::Escape($name))$" } | Select-Object -First 1
+            if (-not $line) { throw "missing SHA-512 entry for $name" }
+            $expected = ($line -split "\s+")[0].ToLowerInvariant()
+            $actual = (Get-FileHash $name -Algorithm SHA512).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) { throw "SHA-512 mismatch for $name" }
+          }
+          Expand-Archive -Path $env:GODOT_WINDOWS_ARCHIVE -DestinationPath (Join-Path $toolDir "editor") -Force
+          $godot = Get-ChildItem (Join-Path $toolDir "editor") -Filter "*_console.exe" | Select-Object -First 1
+          if (-not $godot) { throw "Godot console executable not found" }
+          $version = (& $godot.FullName --version).Trim()
+          if ($version -ne $env:GODOT_EXPECTED_VERSION) { throw "unexpected Godot version: $version" }
+          "GODOT_BIN=$($godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $version | Set-Content (Join-Path $env:GITHUB_WORKSPACE "godot-windows-version.log")
+
+          $extractDir = Join-Path $toolDir "templates-extract"
+          New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+          & 7z.exe x $env:GODOT_TEMPLATE_ARCHIVE "templates/windows_debug_x86_64.exe" "templates/windows_release_x86_64.exe" "templates/version.txt" "-o$extractDir" -y | Out-Host
+          if ($LASTEXITCODE -gt 1) { throw "template extraction failed with exit code $LASTEXITCODE" }
+          $templateDir = Join-Path $env:APPDATA "Godot\export_templates\4.7.2.stable"
+          New-Item -ItemType Directory -Path $templateDir -Force | Out-Null
+          Copy-Item (Join-Path $extractDir "templates\*") $templateDir -Force
+          foreach ($required in @("windows_debug_x86_64.exe", "windows_release_x86_64.exe", "version.txt")) {
+            if (-not (Test-Path (Join-Path $templateDir $required))) { throw "missing installed template: $required" }
+          }
+          Pop-Location
+
+      - name: Import and export Windows development build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Remove-Item .godot -Recurse -Force -ErrorAction SilentlyContinue
+          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --editor --quit 2>&1 | Tee-Object windows-import.log
+          if ($LASTEXITCODE -ne 0) { throw "Godot import failed with exit code $LASTEXITCODE" }
+          New-Item -ItemType Directory -Path "build/windows" -Force | Out-Null
+          & $env:GODOT_BIN --headless --path $env:GITHUB_WORKSPACE --export-debug "Windows Development" "build/windows/ASH_REQUIEM.exe" 2>&1 | Tee-Object windows-export.log
+          if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path "build/windows/ASH_REQUIEM.exe")) { throw "exported executable missing" }
+
+      - name: Launch exported build outside the editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $console = Get-ChildItem "build/windows" -Filter "*.console.exe" | Select-Object -First 1
+          $program = if ($console) { $console.FullName } else { (Resolve-Path "build/windows/ASH_REQUIEM.exe").Path }
+          $stdoutPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stdout.log"
+          $stderrPath = Join-Path $env:GITHUB_WORKSPACE "windows-launch-stderr.log"
+          $process = Start-Process -FilePath $program -ArgumentList "--", "--smoke-test" -PassThru -NoNewWindow -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+          if (-not $process.WaitForExit(30000)) {
+            $process.Kill($true)
+            throw "exported build did not exit within 30 seconds"
+          }
+          $stdout = Get-Content $stdoutPath -Raw -ErrorAction SilentlyContinue
+          $stderr = Get-Content $stderrPath -Raw -ErrorAction SilentlyContinue
+          Write-Host $stdout
+          if ($stderr) { Write-Host $stderr }
+          if ($process.ExitCode -ne 0) { throw "exported build exited with $($process.ExitCode)" }
+          if ($stdout -notmatch "ASH_REQUIEM_BOOTSTRAP_READY") { throw "startup marker missing" }
+          if ($stdout -notmatch "ASH_REQUIEM_BOOTSTRAP_FRAME_READY") { throw "frame marker missing" }
+
+      - name: Upload Windows build and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f02-windows-smoke-${{ github.sha }}
+          path: |
+            build/windows/**
+            godot-windows-version.log
+            windows-*.log
+          retention-days: 3
+          if-no-files-found: error

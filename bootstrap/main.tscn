@@ -1,0 +1,91 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://bootstrap/bootstrap.gd" id="1_script"]
+
+[sub_resource type="Environment" id="Environment_bootstrap"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.026, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.34, 0.4, 0.52, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.075, 0.09, 0.12, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Material_ground")
+size = Vector3(12, 0.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="Material_ash"]
+albedo_color = Color(0.72, 0.75, 0.8, 1)
+metallic = 0.15
+roughness = 0.58
+
+[sub_resource type="CapsuleMesh" id="Mesh_capsule"]
+material = SubResource("Material_ash")
+radius = 0.72
+height = 2.4
+
+[sub_resource type="StandardMaterial3D" id="Material_ember"]
+albedo_color = Color(0.76, 0.16, 0.07, 1)
+emission_enabled = true
+emission = Color(0.32, 0.025, 0.006, 1)
+emission_energy_multiplier = 1.8
+roughness = 0.42
+
+[sub_resource type="SphereMesh" id="Mesh_sphere"]
+material = SubResource("Material_ember")
+radius = 0.82
+height = 1.64
+
+[sub_resource type="StandardMaterial3D" id="Material_steel"]
+albedo_color = Color(0.16, 0.22, 0.31, 1)
+metallic = 0.62
+roughness = 0.28
+
+[sub_resource type="CylinderMesh" id="Mesh_cylinder"]
+material = SubResource("Material_steel")
+top_radius = 0.66
+bottom_radius = 0.9
+height = 2.0
+
+[node name="Bootstrap" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_bootstrap")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-58, -32, 0)
+light_color = Color(1, 0.86, 0.72, 1)
+light_energy = 1.45
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+position = Vector3(-3.5, 2.8, 2.4)
+light_color = Color(0.26, 0.42, 0.78, 1)
+light_energy = 4.0
+omni_range = 9.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(7.4, 5.4, 8.6)
+current = true
+fov = 48.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("Mesh_ground")
+
+[node name="AshForm" type="MeshInstance3D" parent="."]
+position = Vector3(-2.3, 1.2, 0.25)
+mesh = SubResource("Mesh_capsule")
+
+[node name="EmberCore" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.82, -0.55)
+mesh = SubResource("Mesh_sphere")
+
+[node name="SteelMarker" type="MeshInstance3D" parent="."]
+position = Vector3(2.35, 1.0, 0.35)
+mesh = SubResource("Mesh_cylinder")
