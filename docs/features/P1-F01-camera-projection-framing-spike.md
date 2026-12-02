@@ -1,7 +1,7 @@
 # P1-F01 — Camera projection and framing spike
 
 - **Phase:** P1
-- **Status:** READY
+- **Status:** IN_PROGRESS
 - **Owner/builder:** OpenAI GPT-5.6 Sol
 - **Reviewer:** SELF-REVIEW / Advisor cold readiness review
 - **Dependencies:** P0-F06 PASS; P0 phase PASS
@@ -454,3 +454,12 @@ P1-F01 PASS requires:
 2026-12-02: P0 phase PASS. P1-F01 readiness packet locks disposable scope, candidate experiment parameters, six scenarios, eight base variants, metric format, manual rubric, provenance, rollback and test matrix. No implementation has begun in this packet.
 
 **Next legal action after this READY packet lands and Governance passes:** implement only the allowed spike/manifest scope, freeze one candidate, then run automated and manual evidence before any camera decision is treated as binding.
+
+
+## 17. Implementation start — 2026-12-02
+
+Implementation starts from accepted READY base `68f5cc082e180a8c1c6f2c5fe3b9cb57a682d196`.
+
+The implementation is confined to `spikes/camera/**` plus the three reserved PROJECT_OWNED manifest rows and feature status/work-log metadata. It creates no production camera, targeting, motor, combat, InputMap, project setting, workflow, plugin, external asset, or dependency from production code to the spike.
+
+The automated probe covers the six locked scenarios, eight base camera variants, S05 boom-shortening variants, deterministic repeated metrics, finite-value checks, screen/frame-bound data, rest jitter, limited-yaw clamp/rate, camera-step guardrail and occlusion margin. Manual A/B evidence remains mandatory before PASS.
