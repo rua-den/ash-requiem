@@ -418,7 +418,13 @@ def run_qa_negative() -> int:
             _write_manifest(root, rows)
             _expect_reject(root, ("--staged",), {"PROV_LICENSE_UNKNOWN"}, "staged-snapshot")
             print("AR_P0_F05_NEGATIVE_CASE staged-snapshot PASS codes=PROV_LICENSE_UNKNOWN")
-            _git(root, "add", provenance.MANIFEST_PATH)
+            ledger_path = root / provenance.LEDGER_PATH
+            ledger_text = ledger_path.read_text(encoding="utf-8").replace(
+                "Unknown https://example.invalid/license",
+                "MIT https://example.invalid/license",
+            )
+            ledger_path.write_text(ledger_text, encoding="utf-8")
+            _git(root, "add", provenance.MANIFEST_PATH, provenance.LEDGER_PATH)
             rc, payload, stderr = _validator(root, "--staged")
             if rc != 0 or payload.get("ok") is not True:
                 raise AssertionError(f"repaired staged snapshot did not pass: {payload.get('errors')} {stderr}")
