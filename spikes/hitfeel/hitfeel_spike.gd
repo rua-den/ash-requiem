@@ -631,14 +631,20 @@ func _set_scenario_internal(scenario_id: String, clear_history: bool) -> void:
 func _apply_scenario_positions() -> void:
 	_set_receiver_enabled("primary", true)
 	_set_receiver_enabled("secondary", false)
+	_set_receiver_hurtbox_count("primary", 1)
+	_set_receiver_hurtbox_count("secondary", 1)
 
 	match get_scenario_id():
 		"HIT-S02-WHIFF":
 			_set_receiver_base_position("primary", PRIMARY_WHIFF)
+		"HIT-S04-DUAL-HURTBOX":
+			_set_receiver_base_position("primary", PRIMARY_NORMAL)
+			_set_receiver_hurtbox_count("primary", 2)
 		"HIT-S05-TWO-RECEIVERS":
 			_set_receiver_base_position("primary", PRIMARY_TWO)
 			_set_receiver_base_position("secondary", SECONDARY_TWO)
 			_set_receiver_enabled("secondary", true)
+			_set_receiver_hurtbox_count("secondary", 1)
 		_:
 			_set_receiver_base_position("primary", PRIMARY_NORMAL)
 			_set_receiver_base_position("secondary", SECONDARY_TWO)
@@ -700,6 +706,16 @@ func _set_receiver_enabled(receiver_id: String, enabled: bool) -> void:
 		area.collision_layer = HURTBOX_MASK if enabled else 0
 	receiver["enabled"] = enabled
 	_receivers[receiver_id] = receiver
+
+
+func _set_receiver_hurtbox_count(receiver_id: String, active_count: int) -> void:
+	var receiver: Dictionary = _receivers[receiver_id]
+	var enabled: bool = bool(receiver["enabled"])
+	var hurtboxes: Array = receiver["hurtboxes"]
+	var clamped_count: int = clampi(active_count, 0, hurtboxes.size())
+	for index in range(hurtboxes.size()):
+		var area: Area3D = hurtboxes[index] as Area3D
+		area.collision_layer = HURTBOX_MASK if enabled and index < clamped_count else 0
 
 
 func _build_scene() -> void:
