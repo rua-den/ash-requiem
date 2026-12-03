@@ -126,3 +126,61 @@ Agents must never claim these checks are automated.
 `P0-F05` owns production hardening against the real Godot tree: project-owned asset intake, unknown-file rejection, direct-source reuse records, notice consistency, allow/reject fixtures, and proof that local/CI checks block unsafe material.
 
 Existing policy files created during P0-F01 are foundations, not evidence that P0-F05 is already complete.
+
+## 10. Individually scoped maintenance authorization (ADR-0013 / ADR-0014)
+
+ADR-0013 and ADR-0014 represent **one** immutable maintenance grant, not two permissions. It is tied to the exact authorization base `c94475aa0cc10e4a92aa577d5b6443638cbfdcdf`, repository ID `1479629739`, source `codex/skill-auth-bootstrap`, destination `main`, and exactly the three paths named in those ADRs. The P1-F03 header is a legacy lookup key, not gameplay authorization. The first authorized integration consumes the grant. No Skill or gameplay changes, accepted ADR edits, CI/hook changes, extra files, or rollback authority are included. Existing product decisions retain only their own permissions. Historical branch-only QA paths never become ordinary product permissions; the immutable historical QA wrapper and its independently pinned product candidate are separate objects. The ADR-0011 diagnostic repins cannot authorize final evidence. Replaying recognized historical deliveries is not permission to publish new QA work under an already closed feature. For a multi-commit QA replay, validate each wrapper against its own parent, exact commit and product pin; eligible grants still come only from the outer range base.
+
+### Prior-base and local checks
+
+The checker retains individually scoped records rather than pooling restricted path patterns. It reads authorization only from the range base, validates every commit and the complete changed-path set (including changes later reverted), and refuses unreadable Git evidence. It protects the exact owner-accepted ADR-0013 despite its legacy noncanonical decision line. Local `--staged` checks on the named maintenance branch are **provisional authoring eligibility only**. Stage from the exact accepted base and freeze one atomic candidate commit. Local `--all` and manual dispatch are non-authorizing tree checks; a hosted PR/main push must use exactly one canonical `--base-ref SHA` or `--base-ref=SHA` with a nonzero full SHA and optionally one `--json`. Reject abbreviated options, mixed spellings, duplicate options, empty values and other modes; the unchanged CLI dispatcher otherwise accepts abbreviations and can skip history. A local `--base-ref` maintenance check without trusted PR/push context fails closed. The original base checker must separately accept the exact scope, and independent review must inspect its full diff.
+
+For later separately accepted maintenance decisions, explicitly name the scope with the following header fields (example syntax, not authorization):
+
+```text
+- **Authorization kind:** maintenance
+- **Authorized feature:** Px-Fyy
+- **Authorized paths:** `exact/path`; `another/exact/path`
+- **Authorized repository:** 1479629739
+- **Authorized source ref:** refs/heads/codex/unique-maintenance-ref
+- **Authorized destination ref:** refs/heads/main
+- **Authorization planning base:** <full planning SHA>
+```
+
+Publish the accepted ADR alone as a direct commit on the declared planning base. The resulting authorization base must be verified on main. The checker binds the new grant to its immutable ADR path and blob, the publication base, exact paths and unique source. No reused source or overlapping authorization base, ambiguous fields, wildcard maintenance paths, or unsupported kinds are accepted. New ordinary feature-path authorization records explicitly declare `Authorization kind: feature` alongside their authorized feature and paths (the older examples in the decision guide require this additional field for new grants). Validate new or newly accepted declarations in the staged index and at each publishing commit, even if the delivery changes no protected files. An accepted maintenance grant must be a new file published alone on its declared planning base. The introducing first-parent commit must have exactly that planning parent and contain the exact accepted ADR blob that is present at the evaluated ref. A previously added proposal cannot be accepted in place as a maintenance grant, and a two-parent merge cannot serve as its publication, even when its tree matches a valid side-parent publication. Every merge is checked against its actual resulting publication history, independently of the effective delta optimization. Later unrelated commits and merges may retain a valid direct publication unchanged. Invalid or ambiguous declarations must be refused before publication; prospective grants never authorize the publishing range. Additional kinds or restrictions require a separate decision rather than silently dropping restrictions. This representation is not itself an authorization for the future Skill package.
+
+### Trusted PR, approval, and integration evidence
+
+No new workflow permission is granted. The existing GitHub Actions event file and repository/ref/SHA environment are checked against the public repository's read-only REST records. Both runtime exact-head and Governance synthetic-merge checkouts must bind the same PR number, repository ID, source/destination, prior base and exact head; verify the synthetic merge's parent and tree identity independently. Missing context, unavailable API, stale base/head, unrelated PR, wrong fork/ref, duplicate or closed delivery, and unknown merge mapping deny. The proposed release route is a **merge commit preserving the reviewed candidate**, never squash/rebase, direct push, or force push. Main integration validates exact before/after and the matching merged PR. The full source-ref PR history (including closed PRs) must contain exactly that one delivery, not merely an open PR; a later PR or changed base cannot reuse the grant.
+
+For **bootstrap PR #19 only**, the owner accepted a single-owner clarification in [decision record #7374257365](https://github.com/rua-den/ash-requiem/pull/19#issuecomment-7374257365). The checker binds that record's authenticated owner ID, unedited body hash and PR identity; it is not candidate approval. An independent AI Advisor in a separate session must review the full exact-head diff, scope, tests, historical compatibility and integration security, with zero open BLOCKER/MAJOR. The owner may transport its complete report through the same GitHub account, but must verify the actual independent session and report, not a builder self-review. The complete PR comment includes one marker with the following fields (placeholders are examples only):
+
+```text
+AR_ADVISOR_REVIEW {"grant":"ADR-0013/0014","repo":1479629739,"pr":19,"base":"<full authorization base>","head":"<full reviewed head>","advisor_session":"<ChatGPT conversation/share URL or Codex thread URI>","verdict":"PASS","scope_audit":"PASS","open_blocker":0,"open_major":0}
+```
+
+After checking the actual separate session, complete review and diff, the owner explicitly confirms them in a new, later unedited PR comment, with the SHA-256 of the entire Advisor comment body as returned by GitHub's API (UTF-8, no normalization):
+
+```text
+AR_OWNER_APPROVAL {"grant":"ADR-0013/0014","repo":1479629739,"pr":19,"base":"<full authorization base>","head":"<full reviewed head>","decision_id":7374257365,"advisor_comment_id":<report comment ID>,"advisor_session":"<same session URI>","advisor_report_sha256":"<64 hex digits>","independent":true,"full_diff_reviewed":true}
+```
+
+These are separate records, not two markers in one comment. Only one current-head report and approval pair is accepted; missing, edited, duplicate, non-PASS or mismatched evidence denies release. A new head requires new evidence. The receipt's `review` field identifies the Advisor comment for this PR. CI authenticates owner identity, chronology, binding and report bytes; it cannot independently prove the AI's session provenance or the report's quality. The owner explicitly bears that external trust obligation. The builder may not generate its own independent approval or post an owner approval absent explicit exact-head authorization. This exception is limited to this unspent bootstrap and does not extend to future grants. Future single-owner mechanisms need their own explicit authorization.
+
+For other maintenance deliveries, the distinct-account review route remains in force.
+
+The independent reviewer must submit an exact-head GitHub APPROVED review from a distinct human GitHub account, not the owner/PR author or a bot. The body must include one line with these fields (replace placeholders with real IDs/SHAs):
+
+```text
+AR_INDEPENDENT_REVIEW {"grant":"ADR-0013/0014","repo":1479629739,"pr":<number>,"base":"<full authorization base>","head":"<full reviewed head>"}
+```
+
+After independent review and the owner reviews the full diff, the authenticated owner must make a new, unedited PR conversation comment referencing that exact review and reviewer:
+
+```text
+AR_OWNER_APPROVAL {"grant":"ADR-0013/0014","repo":1479629739,"pr":<number>,"base":"<full authorization base>","head":"<full reviewed head>","review_id":<review ID>,"reviewer_id":<GitHub user ID>}
+```
+
+For a later maintenance grant, use the reported `ADR-path@blob-SHA` identity instead of `ADR-0013/0014`. A dismissed/stale review, owner comment edit, wrong identity, duplicate or mismatched binding cannot approve. For both attestation routes, GitHub REST timestamps must be valid UTC seconds, with review before owner approval and both strictly before the merged PR's `merged_at` at main integration. Missing, malformed, equal-second or late approval chronology denies the receipt; a post-merge approval cannot certify a past integration. Re-run the required CI on the exact unchanged, non-draft PR after attestations. Outside the explicitly authorized single-owner route above, a review or approval under the same account cannot impersonate two roles. Candidate text or local mock evidence cannot establish approval. The checker emits `AR_AUTH_RECEIPT` with the exact repository, grant, PR, base, head, checked-out commit, independent review ID and owner comment ID only on verified hosted delivery. Attach the actual PR, review/owner comment URLs, both CI runs, and final integrated main SHA and main-run receipt to the PR after integration. The remote merged-PR mapping and immutable Git history, not the candidate's receipt text, are authoritative for one-use prevention. Candidate review, local tests, exact-head CI and the post-integration receipt are separate mandatory evidence. If the hosted read-only route or exact-head approval is unavailable, stop without release.
+
+The repository's administrative trust boundary still applies: green checks are not owner permission or an enforcement of branch protection. The owner must enforce the external release gate; no branch protection, workflow permission, or workflow changes belong to this bootstrap. Independent implementation review and real hosted CI are mandatory before merge. Obtain a separate prior-base owner decision for the six Skills only after this bootstrap's verified integration.
