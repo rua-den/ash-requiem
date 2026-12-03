@@ -1,6 +1,6 @@
 # ADR-0013 — Bind administrative authorization before integrating repository Skills
 
-- **Status:** PROPOSED
+- **Status:** ACCEPTED
 - **Date:** 2026-12-03
 - **Owner/authority:** repository owner
 - **Feature/phase:** governance maintenance during the P1 pause
@@ -45,8 +45,8 @@ If the bootstrap fails review, leave it unmerged. If an integrated revision need
 
 ## Owner acceptance
 
-- Decision: PENDING
-- Accepted/rejected by: pending
-- Date: pending
-- Commit/reference: pending
+- Decision: ACCEPTED — single three-path authorization bootstrap only; separate prior-base ADR required for the Skill package.
+- Accepted/rejected by: repository owner `rua-den` (GitHub user ID 26972759), explicit instruction recorded on behalf of the owner by ChatGPT.
+- Date: 2026-12-03 ICT
+- Commit/reference: reviewed proposal `b1cba24c6e2ae6686a1b29c7463d7173ce274818`; [owner decision record](https://github.com/rua-den/ash-requiem/pull/17#issuecomment-7366817253).
 - Proposed approval wording: “I accept ADR-0013 at [full reviewed commit] for the single three-path authorization bootstrap on `codex/skill-auth-bootstrap` into `main`. Require a separate prior-base ADR for the Skill package.”
