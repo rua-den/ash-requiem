@@ -1,48 +1,47 @@
-# ADR-0013 — Authorize bounded AI Development Skill System maintenance
+# ADR-0013 — Bind administrative authorization before integrating repository Skills
 
 - **Status:** PROPOSED
 - **Date:** 2026-12-03
 - **Owner/authority:** repository owner
-- **Feature/phase:** P1-F03 / P1 (administrative maintenance while gameplay paused; not a new feature)
+- **Feature/phase:** governance maintenance during the P1 pause
 - **Authorized feature:** P1-F03
-- **Authorized paths:** `AGENTS.md`; `CLAUDE.md`; `docs/INDEX.md`; `docs/CODEX_PROJECT_INSTRUCTION.md`; `docs/FEATURE_WORKFLOW.md`; `docs/GOVERNANCE_ENFORCEMENT.md`; `docs/EXECUTION_PROTOCOL.md`; `docs/REVIEW_PROTOCOL.md`; `docs/AI_SKILL_SYSTEM_AUDIT.md`; `docs/skills/**`; `.agents/skills/**`; `.claude/skills/**`; `scripts/governance_config.py`; `scripts/governance_gate.py`; `scripts/governance_status.py`; `scripts/governance_history.py`; `scripts/validate_project.py`; `scripts/validate_skills.py`; `scripts/sync_skills.py`; `scripts/test_governance.py`; `scripts/test_governance_hardening.py`; `scripts/test_governance_skills.py`
-- **Supersedes:** none; a narrow administrative exception to active-feature implementation paths only if owner accepts
-- **Superseded by:** none
+- **Authorized paths:** `scripts/governance_history.py`; `scripts/test_governance_hardening.py`; `docs/GOVERNANCE_ENFORCEMENT.md`
+- **Proposed maintenance ref:** `codex/skill-auth-bootstrap` → `main`, one reviewed PR
+- **Supersedes:** none of the existing product or QA decisions
 
-## Context and problem
+## Decision requested
 
-See [Repository Audit and Requirements](../AI_SKILL_SYSTEM_AUDIT.md), pinned main 2076668d9b63086c3ce3bc708f7f8c950eca0235 and draft gameplay PR #16 at 35b05fff54bae1675fecd9bf6fe6ba1311a463fb. The owner requested an AI Development Skill System before continuing gameplay. The canonical protected entry points and validator cannot be changed under existing authorizations; P1-F03 explicitly excludes governance/CI edits. Prior owner acceptance of a concrete administrative exception is necessary.
+Approve a **one-delivery administrative exception** to the active-feature-only rule in the enforcement contract. Its purpose is to make the existing protected-path checker understand a separately authorized maintenance delivery. The three header paths are the complete bootstrap scope. All are already registered or documentation. This decision requires a separate owner decision before implementing the six Skills and their protected integration.
 
-## Constraints
+The old checker requires the current active feature in the header. P1-F03 is the lookup key solely for bootstrapping the new rule. Authority would come from the owner's acceptance of this exception. The hit-feel spec grants no such authority. If the owner declines to use the legacy key for these three paths, this proposal stays blocked. The owner can reject it without changing any feature state.
 
-AR-CLV1 goal, charter, gameplay contract, feature dependencies/IDs, roadmap, accepted ADRs, test obligations and platform remain unchanged. No Godot/gameplay, source asset, CI workflow, hooks, branch protection, project settings, status, feature-spec or gameplay PR edits. No new product feature ID, no claim that the Skill System is a completed gameplay feature, no scope bypass via skill code. Only the exact maintenance paths listed above may be used; broad directories are limited to the described Skill/adapter/evidence contents. Do not weaken any existing gate or authorize unrelated work. Any substantive invalidation/recovery policy choice not fully specified in this proposal requires a separate owner decision.
+**Why revise the earlier proposal?** The existing checker collects path patterns across accepted ADRs for a feature. It cannot distinguish the proposed maintenance PR from the gameplay PR, expire the grant, or honor a historical QA ref and product candidate. Giving it a long list of entry points and validators would leave a reusable grant. New Python tools also require provenance rows in a manifest already touched by PR #16. The revised bootstrap has three exact paths, uses existing modules and keeps the two PRs independent. [Audit and validation evidence](../AI_SKILL_SYSTEM_AUDIT.md)
 
-## Options
+## Publication and trust boundary
 
-A. Keep all procedures in entry points: no additional machinery, but repetition and context cost remain.
-B. Maintain independent per-client skills: discovery convenient but stale copy risk and duplicated policy.
-C. One canonical repository Skill source with generated or packaged adapters, existing validator/runner, explicit entry point bootstrap: best balance of portability and drift resistance. Prefer C, pending explicit acceptance.
+1. The owner reviews the exact proposal, records acceptance, identity, date and durable reference in an ADR-only authorization change. PR #17's audit may already be in the base. Verify that the accepted ADR is on `main` and that its own checks passed. Start the named bootstrap branch from that exact remote base. Same-push acceptance is insufficient.
+2. Before changing the protected checker, lock the three paths, scope and regression cases, record the accepted base and obtain independent readiness review. Only the named PR to main can carry this bootstrap. The existing checker enforces the prior base and paths. An independent reviewer and owner must verify the source/destination refs, package purpose, complete diff and first delivery. If trusted PR identity or owner review cannot be obtained, stop.
+3. In the existing history validator, keep each accepted grant and its restrictions together. Support scoped administrative authority independently of gameplay status for future **explicitly accepted** maintenance records. Verify exact authorized paths, trusted source and destination, authorizing base, and single delivery. For restricted records, missing or ambiguous context must deny protected writes. A local staged check can guide a developer. A local branch name alone cannot establish remote eligibility. Validate the same reviewed delivery across a PR head, the hosted test-merge ref and its main integration. A later push must not reuse the consumed grant. Scope any recognition of supersession to the decision it actually replaces.
+   - Local staged checks verify the prior-base grant, staged paths and branch and report provisional authoring eligibility. This lets an installed pre-commit hook create the candidate. It confers no merge authority.
+   - For a PR, capture GitHub's same-repository ID, PR number, source and destination refs, base SHA and reviewed head SHA. Check both the exact head used by runtime CI and the synthetic merge used by Governance. The independent reviewer and the repository owner must attest to the exact head through identifiable GitHub review or owner decision records. A head or base change requires renewed verification. This package uses the named PR only.
+   - At main integration reconcile the push before/after SHAs with that same merged PR, reviewed head and resulting integration SHA using GitHub records. On a later delivery consult the first integration record to reject reuse. Store the receipt on the PR, including URLs and object IDs. Candidate code or text in a commit cannot establish the owner identity. Where trusted read access, merge mapping or the existing required CI cannot support that check, leave release blocked and seek a narrower decision. This ADR authorizes no new workflow permissions.
+4. Validate historical branch-only QA restrictions against their immutable text, including both path spellings and candidate labels. Apply restrictions to the appropriate path: ADR-0007 describes its QA ref in prose; ADR-0008/0009 contain both product and QA-only paths. Preserve ordinary product permissions while limiting the historical QA paths. Check the intended product snapshot separately from a QA-wrapper commit. Existing accepted ADRs stay immutable. Preserve authorized historic deliveries and existing ordinary feature decisions. If trusted context cannot distinguish an old restricted grant or the intended delivery, stop and record the case for owner adjudication. Never widen a grant to make a check pass.
+5. Cover the permitted route and refusals for unsupported/ambiguous fields, wrong scope/ref/candidate, same-push approval, repeated or unreviewed delivery, and an unrelated gameplay PR. Verify protection with the base implementation as well as the proposed implementation so the patch cannot attest to itself. The original checker is broader during this bootstrap. Require full owner-reviewed diff, independent review, positive/negative regressions and exact candidate CI. Do not merge on a green check alone.
+6. After the bootstrap lands, verify its main run and one-use boundary. Obtain a **second, prior-base** owner-accepted ADR for the Skill package using the new maintenance mechanism. The second ADR must name its known planning base, PR boundary, files, proof and expiry. After acceptance record the resulting remote authorization-base SHA in the delivery receipt. The header on this ADR cannot authorize that package. No stage changes the gameplay status or branch.
 
-## Proposed decision
+## Skill package to put before the second decision
 
-Allow a separate Skill System maintenance branch/PR while P1-F03 gameplay is paused. P1-F03 remains the active feature for the existing machine authorization key; it is not redefined and its spec's gameplay path contract remains unchanged. The exception applies only to this administrative package, not P1-F03 implementation. Require an accepted ADR present in the PR/push base before the authorized protected edits.
+Deliver the six procedures listed in the audit at `.agents/skills/<name>/SKILL.md`, byte-checked Claude Code adapters, one deterministic upload archive per Skill and an explicit read-by-path fallback. Keep the index in `docs/skills/INDEX.md`. Use the existing project validator, test discovery, repository hooks and CI. Start with the existing registered modules and tests. If a new tracked source file would simplify the implementation, the **second** decision must name it, its non-conflicting manifest rows and scope before work begins. Keep archives as build outputs and compare extracted contents with the frozen canonical source.
 
-Implement six CORE procedures from the audit; add at most the evidence-supported domain procedures (P1-F03 combined combat evidence; asset intake if independently justified); defer future domains until ready. Canonical .agents/skills, generated Claude copies, per-skill ChatGPT export instructions, tool-neutral fallback. All policy facts remain in existing authoritative docs and status. Skills define procedures only. Prefer simple validation and existing unittest/CI integration. Audit and strengthen deterministic evidence identity and references where backwards-compatible without weakening or relabeling historical evidence. Reproduce any proposed governance bug with a positive/negative fixture first. A05 (PASS invalidation) requires specific recovery semantics and separate approval before any transition-policy change; A06 (branch-only ADR scope) must not broaden old permissions. If compatibility or design cannot be proven, keep finding open and seek a narrower ADR rather than inventing approval. Do not modify CI workflows or branch protection.
+The second decision should enumerate any needed changes to agent entry points, index, validator, tests, protected patterns and evidence paths after reviewing the actual bootstrap. It should specify forward evidence compatibility for manual, DoD and phase reports. Existing immutable historical attestations need individual compatibility checks. Do not relax the new rule globally. Require a defined decision for CI invalidation and dependent recovery before changing transitions. A phase has no FIXING state today. Record release conclusions against exact candidate, PR and integrated main runs.
 
-## Consequences and migration
+QA can host the current timing experiment as a reference. Asset intake already has a policy and a validator. Defer standalone domain Skills until repeated use demonstrates an advantage over those procedures. Game design, gameplay implementation, project status, existing accepted ADR files, workflows, hooks, branch protection, dependencies and product evidence are outside the bootstrap. New CI infrastructure requires a separate decision.
 
-- Positive: smaller context, repeatable handoff, early detection of drift, no independent per-tool policy source.
-- Cost: adapter synchronization and maintenance, client-dependent loading, required real review/testing. Skills are instructions, never proof of actual behavior or permission.
-- Publication order: land owner-accepted ADR in a standalone base commit (after its own governance/review); branch from that exact base; perform scoped work with actual checkout; tests and independent review before merge; verify required CI; retain exact evidence. Do not place protected changes in the same authorization push.
-- Do not edit PR #16 or overlap its seven paths. Recheck base and owner state before starting. Audit findings involving product status/CI/branch settings are separate owner actions, not license to edit those files.
+## Acceptance, rollback and handoff
 
-## Validation and readiness
+Bootstrap completion requires reviewed scope, regressions, replay of applicable historical behavior, zero open BLOCKER/MAJOR, verified candidate and main CI, and proof the grant cannot be reused. A missing prerequisite leaves the package BLOCKED. Skill System acceptance also requires all six procedures, index/adapters/exports, installed-client and fallback evidence as specified in the audit, synchronization validation, independent review and remaining governance decisions. Keep the Skill System NOT READY while these are outstanding.
 
-Use the audit S01–S12 matrix, real local canonical checks, positive/negative tests, existing permanent CI, actual Codex/Claude/ChatGPT discovery or explicit fallback tests, and independent clean-context reviewer. Require exact candidate, no unresolved BLOCKER/MAJOR, proof of no regression or unauthorized product change and repository owner merge conditions. If any required step is missing, leave the Skill System NOT READY. No automatic advancement of gameplay.
-
-## Rollback
-
-Revert only the authorized maintenance package with review and required authorization; preserve accepted ADR history and existing gameplay branches/status. Disable generated adapters if a tool cannot load safely; keep canonical bootstrap and all existing gates effective. Supersede accepted decisions with a new ADR if needed.
+If the bootstrap fails review, leave it unmerged. If an integrated revision needs rollback, obtain prior authorization for a narrowly reviewed revert retaining the previous protective behavior. The one-use exception confers no rollback or later implementation rights. Preserve accepted decisions and supersede them through a new owner record when necessary.
 
 ## Owner acceptance
 
@@ -50,4 +49,4 @@ Revert only the authorized maintenance package with review and required authoriz
 - Accepted/rejected by: pending
 - Date: pending
 - Commit/reference: pending
-- Notes: This proposal does not authorize protected changes. The owner's explicit acceptance of this concrete decision is required before the separate authorization-base delivery.
+- Proposed approval wording: “I accept ADR-0013 at [full reviewed commit] for the single three-path authorization bootstrap on `codex/skill-auth-bootstrap` into `main`. Require a separate prior-base ADR for the Skill package.”
