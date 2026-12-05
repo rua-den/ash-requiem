@@ -19,7 +19,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 is BLOCKED pending readiness and is required before P1-F05 synthesis."
+      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 is READY for the disposable targeting spike under ADR-0022 and is required before P1-F05 synthesis."
     },
     "P2": {
       "status": "PLANNED",
@@ -177,9 +177,11 @@
       "verified_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab"
     },
     "P1-F02": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P1-F02-manual-direction-soft-and-hard-targeting-spike.md",
-      "blockers": ["Complete the P1-F02 readiness packet and independent readiness review."]
+      "gate_evidence": "docs/evidence/P1-F02/gate.json",
+      "blockers": [],
+      "notes": "ADR-0022 accepted on the prior base. Independent Stage A review confirmed READY with zero open blocking findings."
     },
     "P1-F03": {
       "status": "PASS",
