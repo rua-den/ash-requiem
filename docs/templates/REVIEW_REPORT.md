@@ -57,7 +57,7 @@ Describe the primary acceptance scenario reproduced, exact steps, observed resul
 - [ ] Explicit non-goals remain absent.
 - [ ] Scope was not rewritten after implementation to fit the diff.
 
-- **Scope-audit verdict:** PASS | FAIL
+Record the scope-audit verdict once in the final verdict section.
 
 ## 5. Implementation review checklist
 
@@ -132,7 +132,7 @@ Describe the primary acceptance scenario reproduced, exact steps, observed resul
 |---|---|---|---|
 | | | PASS/FAIL | |
 
-- **DoD verdict:** COMPLETE | INCOMPLETE | BLOCKED
+Record the DoD verdict once in the final verdict section.
 
 ## 7. Findings
 
@@ -178,3 +178,9 @@ A review cannot issue conditional PASS.
 - **Overall verdict:** READY | PASS | CHANGES_REQUIRED | BLOCKED
 - **Recommended next state:** READY | PASS | FIXING | BLOCKED | PLANNED
 - **Rationale:**
+
+## Forward evidence identity (ADR-0015)
+
+Use exact feature/phase ID without a title suffix and full lowercase 40-hex candidate commit, not an abbreviated hash, branch or build nickname. Complete each canonical field exactly once as `- **Field:** value`; do not duplicate verdict fields in prose or examples. Store the report under its canonical `docs/evidence/<ID>/` directory, link it from the gate and corresponding status evidence. Record actual evidence and keep raw logs; a valid format is not proof of test execution.
+
+For new reports put feature and reviewed candidate in the preamble; overall/scope/DoD verdicts and open BLOCKER/MAJOR counts belong in `## 10. Verdict`. A separately linked scope or DoD report uses the same section name and exact feature/candidate. Comments and examples cannot supply a required field.

@@ -3,8 +3,8 @@ import re
 from pathlib import Path
 from typing import Any
 from governance_config import *
-from governance_io import TextReader,fs_reader,reader_path_exists,path_label
-from governance_gate import validate_feature_gate
+from governance_io import TextReader,fs_reader,reader_path_exists,path_label,as_snapshot,SnapshotReader
+from governance_gate import validate_feature_gate, validate_phase_evidence
 
 def read_spec_status(path:str,errors:list[str],reader:TextReader=fs_reader)->str|None:
     text=reader(path)
@@ -17,18 +17,27 @@ def require_evidence_paths(feature_id:str,entry:dict[str,Any],key:str,errors:lis
     if not isinstance(values,list) or not values: errors.append(f"{feature_id} PASS requires non-empty {key}"); return
     for value in values:
         if not reader_path_exists(reader,value): errors.append(f"{feature_id} references missing {key} file: {value!r}")
-def validate_required_files(errors:list[str])->None:
-    for value in sorted(REQUIRED_FILES):
-        if not (ROOT/value).is_file(): errors.append(f"missing required file: {value}")
-def extract_markdown_ids(path:Path,pattern:re.Pattern[str],errors:list[str])->set[str]:
-    try: text=path.read_text(encoding='utf-8')
-    except FileNotFoundError: errors.append(f"missing canonical file: {path_label(path)}"); return set()
+def validate_required_files(errors:list[str], reader:TextReader|None=None, skills_required:bool=True)->None:
+    required = REQUIRED_FILES if skills_required else REQUIRED_FILES - SKILL_FILES - SKILL_TOOL_FILES
+    for value in sorted(required):
+        present = (ROOT/value).is_file() if reader is None else reader_path_exists(reader, value)
+        if not present: errors.append(f"missing required file: {value}")
+
+def extract_markdown_ids(path:Path,pattern:re.Pattern[str],errors:list[str],reader:TextReader|None=None)->set[str]:
+    if reader is not None:
+        text=reader(path.relative_to(ROOT).as_posix())
+    else:
+        try: text=path.read_text(encoding='utf-8')
+        except (FileNotFoundError,UnicodeDecodeError): text=None
+    if text is None:
+        errors.append(f"missing canonical file: {path_label(path)}"); return set()
     return set(pattern.findall(text))
-def validate_catalog(errors:list[str])->None:
-    catalog=extract_markdown_ids(ROOT/'docs/FEATURE_CATALOG.md',re.compile(r"^##\s+(P\d-F\d{2})\s+—",re.MULTILINE),errors)
+
+def validate_catalog(errors:list[str],reader:TextReader|None=None)->None:
+    catalog=extract_markdown_ids(ROOT/'docs/FEATURE_CATALOG.md',re.compile(r"^##\s+(P\d-F\d{2})\s+—",re.MULTILINE),errors,reader)
     expected=set(FEATURE_DEPENDENCIES)
     if catalog!=expected: errors.append(f"FEATURE_CATALOG.md IDs mismatch: missing={sorted(expected-catalog)}, extra={sorted(catalog-expected)}")
-    roadmap=extract_markdown_ids(ROOT/'docs/ROADMAP.md',re.compile(r"^##\s+(P\d)\s+—",re.MULTILINE),errors)
+    roadmap=extract_markdown_ids(ROOT/'docs/ROADMAP.md',re.compile(r"^##\s+(P\d)\s+—",re.MULTILINE),errors,reader)
     phases=set(PHASE_FEATURES)
     if roadmap!=phases: errors.append(f"ROADMAP.md phase IDs mismatch: missing={sorted(phases-roadmap)}, extra={sorted(roadmap-phases)}")
 def adr_text_is_accepted(text:str|None)->bool:
@@ -38,6 +47,7 @@ def adr_text_is_accepted(text:str|None)->bool:
     owner=re.search(r"^- (?:Accepted by|Accepted/rejected by):\s+(.+?)\s*$",text,re.MULTILINE)
     return status and decision and bool(owner and owner.group(1).strip().lower() not in {'pending','unassigned','none'})
 def validate_status(status:dict[str,Any],errors:list[str],warnings:list[str],reader:TextReader=fs_reader)->None:
+    reader = as_snapshot(reader)
     if status.get('schema_version')!=1: errors.append('PROJECT_STATUS.json schema_version must be 1')
     goal=status.get('goal_lock')
     if not isinstance(goal,dict): errors.append('PROJECT_STATUS.json goal_lock must be an object')
@@ -69,6 +79,7 @@ def validate_status(status:dict[str,Any],errors:list[str],warnings:list[str],rea
                 for path in gate:
                     if not reader_path_exists(reader,path): errors.append(f"{pid} references missing gate evidence: {path!r}")
             if not isinstance(entry.get('verified_commit'),str) or not COMMIT_RE.fullmatch(entry.get('verified_commit','')): errors.append(f"{pid} PASS requires a verified_commit SHA")
+            validate_phase_evidence(pid, entry, features, reader, errors)
         if st=='BLOCKED' and not entry.get('notes'): warnings.append(f"{pid} is BLOCKED without explanatory notes")
     active=[]
     for fid,deps in FEATURE_DEPENDENCIES.items():
@@ -110,7 +121,17 @@ def validate_status(status:dict[str,Any],errors:list[str],warnings:list[str],rea
         ae=features.get(af); ast=ae.get('status') if isinstance(ae,dict) else None
         if ast not in {'READY','IN_PROGRESS','TESTING','REVIEW','FIXING','BLOCKED'}: errors.append(f"active_feature {af} has non-active status {ast!r}")
         if active and af not in active: errors.append(f"execution-active feature {active[0]} is not active_feature {af}")
-def validate_spike_isolation(errors:list[str])->None:
+def validate_spike_isolation(errors:list[str],reader:SnapshotReader|None=None)->None:
+    # Index and committed ranges must not inspect mutable working-copy files.
+    if reader is not None and reader.kind != 'worktree':
+        paths=(p for p in reader.modes if p.startswith(('game/','addons/')) and Path(p).suffix.lower() in {'.gd','.tscn','.tres','.gdshader','.cs'})
+        for path in paths:
+            text=reader(path)
+            if text is None:
+                errors.append(f"production snapshot file unreadable: {path}")
+            elif 'res://spikes/' in text or re.search(r'(?:^|[\"\'])\.\.?/spikes/',text):
+                errors.append(f"production file references disposable spike code: {path}")
+        return
     for base_name in ('game','addons'):
         base=ROOT/base_name
         if not base.is_dir(): continue

@@ -87,3 +87,7 @@ Manual and mandatory:
 ## Protected changes
 
 After P0-F01 PASS, an authorizing ADR must be accepted in the push base, target the active feature, and list the authorized path patterns. Same-push ADR approval is invalid. Accepted ADR files are immutable and are superseded by new ADRs.
+
+## Repository development Skills (ADR-0015)
+
+Use [skills/INDEX.md](skills/INDEX.md) for task routing and explicit exact-ref fallback. The six procedures supplement, never replace, the canonical startup read sequence, authority order, readiness/DoD checks, and full-diff review. Start with `ash-governance`; use development, QA, independent review, release gate and handoff only for their respective authorized roles. Missing native selection is not a waiver: read the canonical Skill from the verified repository ref and execute the permitted steps. Check live CI and all quarantine issues before scheduling or releasing. No gameplay restart while the separate Skill delivery is incomplete.

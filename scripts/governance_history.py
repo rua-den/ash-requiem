@@ -15,10 +15,11 @@ from urllib.request import urlopen
 
 import validate_commit_message as commit_policy
 from governance_config import *
-from governance_io import TextReader, fs_reader
+from governance_io import TextReader, fs_reader, SnapshotReader, SnapshotError
 from governance_gate import validate_feature_gate
 from governance_status import adr_text_is_accepted, validate_status as _validate_status
 from governance_provenance import ref_has_provenance_scanner, validate_provenance_ref
+from governance_skills import installed_required, validate_skill_snapshot
 
 REPOSITORY = 'rua-den/ash-requiem'
 REPOSITORY_ID = 1479629739
@@ -150,8 +151,8 @@ def text_from_ref(ref: str, path: str) -> str | None:
     return git_output(['show', f'{ref}:{path}'])
 
 
-def reader_for_ref(ref: str) -> TextReader:
-    return lambda path: text_from_ref(ref, path)
+def reader_for_ref(ref: str, previous: str | None = None) -> SnapshotReader:
+    return SnapshotReader(ROOT, 'ref' if ref else 'index', commit_oid(ref) if ref else None, previous)
 
 
 def load_status_from_ref(ref: str) -> dict[str, Any] | None:
@@ -163,7 +164,7 @@ def load_status_from_ref(ref: str) -> dict[str, Any] | None:
 
 
 def path_is_protected(path: str) -> bool:
-    return any(fnmatch.fnmatchcase(path, p) for p in PROTECTED_PATTERNS)
+    return skill_protected(path) or any(fnmatch.fnmatchcase(path, p) for p in PROTECTED_PATTERNS)
 
 
 def bootstrap_is_locked(status: dict[str, Any] | None) -> bool:
@@ -353,15 +354,19 @@ def canonical_range_cli(args: list[str]) -> bool:
     return base is not None
 
 
-def validate_status(status, errors, warnings, reader=fs_reader):
-    # validate_project.py has an unchanged --all fallback on missing bases.
-    # In the actual hosted checkout, a PR/push must invoke range validation.
-    if (reader is fs_reader and Path(sys.argv[0]).name == 'validate_project.py' and
+def validate_hosted_range_cli(errors):
+    # Keep the same fail-closed command guard for every CLI snapshot mode.
+    if (Path(sys.argv[0]).name == 'validate_project.py' and
             os.environ.get('GITHUB_ACTIONS') == 'true' and
             (hosted_workspace() or not os.environ.get('GITHUB_WORKSPACE')) and
             os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch'):
         if not canonical_range_cli(sys.argv[1:]):
             errors.append('authorization: hosted PR/push is missing a usable range base')
+
+
+def validate_status(status, errors, warnings, reader=fs_reader):
+    if reader is fs_reader:
+        validate_hosted_range_cli(errors)
     return _validate_status(status, errors, warnings, reader)
 
 
@@ -678,7 +683,7 @@ def scoped_patterns(grants: tuple[Grant, ...], feature: str, changed: set[str], 
         return set(qa[0].paths)
     # Ordinary grants retain only their own eligible path permissions. A
     # restricted QA/maintenance grant is never added to this list.
-    return {p for p in protected if any(fnmatch.fnmatchcase(p, pattern)
+    return {p for p in protected if not skill_protected(p) and any(fnmatch.fnmatchcase(p, pattern)
                                       for g in ordinary for pattern in g.paths)}
 
 def validate_transitions(old:dict[str,Any],new:dict[str,Any],errors:list[str],reader:TextReader=fs_reader)->None:
@@ -735,13 +740,15 @@ def validate_staged_policy(status: dict[str, Any], errors: list[str]) -> None:
         previous = load_status_from_ref(base)
         current = load_status_from_ref('')
         require(previous is not None and current is not None, 'staged or prior status unavailable')
-        reader = reader_for_ref('')
+        reader = reader_for_ref('', base)
+        prior_reader = reader_for_ref(base)
         validate_status(current, errors, [], reader)
+        validate_skill_snapshot(reader, errors, installed_required(reader, prior_reader))
         if any(ADR_PATH_RE.fullmatch(p) for p in changed):
             grants_at_ref('')  # Reject invalid prospective grants before acceptance.
         patterns = scoped_patterns(grants_at_ref(base), current.get('active_feature'), set(changed), base, base, reader, True)
         validate_change_policy(previous, current, changed, errors, reader_for_ref(base), reader, patterns, 'staged change')
-    except (Denied, KeyError, TypeError, AttributeError) as exc:
+    except (Denied, SnapshotError, KeyError, TypeError, AttributeError, OSError, UnicodeError) as exc:
         errors.append('staged authorization denied: ' + str(exc))
 
 
@@ -805,8 +812,10 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
         for commit, parent, changed, is_merge in deltas:
             previous, current = load_status_from_ref(parent), load_status_from_ref(commit)
             require(previous is not None and current is not None, 'commit status unavailable')
-            reader = reader_for_ref(commit)
+            reader = reader_for_ref(commit, parent)
+            prior_reader = reader_for_ref(parent)
             validate_status(current, errors, [], reader)
+            validate_skill_snapshot(reader, errors, installed_required(reader, prior_reader))
             # The effective delta may be empty for an identical-tree merge.
             # Its actual first-parent publication history must still be valid.
             if is_merge or any(ADR_PATH_RE.fullmatch(p) for p in changed):
@@ -818,7 +827,10 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
             if activated or ref_has_provenance_scanner(commit):
                 validate_provenance_ref(commit, errors)
                 activated = True
+        if not commits:
+            reader = reader_for_ref(head)
+            validate_skill_snapshot(reader, errors, installed_required(reader))
         if activated and not commits:
             validate_provenance_ref(head, errors)
-    except (Denied, KeyError, TypeError, AttributeError, OSError) as exc:
+    except (Denied, SnapshotError, KeyError, TypeError, AttributeError, OSError, UnicodeError) as exc:
         errors.append('range authorization denied: ' + str(exc))
