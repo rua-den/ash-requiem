@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "feature_id": "P1-F04",
+  "spec": "docs/features/P1-F04-issen-input-and-timing-spike.md",
+  "candidate_commit": null,
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P1-F04/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PLANNED",
+    "report": "docs/evidence/P1-F04/test-report.md",
+    "required_case_ids": [
+      "P1-F04-T01",
+      "P1-F04-T02",
+      "P1-F04-T03",
+      "P1-F04-T04",
+      "P1-F04-T05",
+      "P1-F04-T06",
+      "P1-F04-T07",
+      "P1-F04-T08",
+      "P1-F04-T09",
+      "P1-F04-T10",
+      "P1-F04-T11"
+    ],
+    "passed_case_ids": []
+  },
+  "manual_validation": {
+    "verdict": "PLANNED",
+    "report": "docs/evidence/P1-F04/playtest-report.md",
+    "reason": "Review telegraph, timing and outcome clarity in a real rendered session."
+  },
+  "scope_audit": {
+    "verdict": "PLANNED",
+    "report": null,
+    "candidate_commit": null
+  },
+  "review": {
+    "verdict": "PLANNED",
+    "report": null,
+    "reviewed_commit": null,
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "PLANNED",
+    "report": null
+  },
+  "remote_ci": {
+    "verdict": "NOT_RUN",
+    "run_url": null
+  }
+}

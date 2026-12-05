@@ -19,7 +19,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 camera and P1-F03 hit-feel spikes are PASS. The active handoff is P1-F04 BLOCKED for readiness. P1-F02 remains PLANNED and is required before P1-F05 synthesis."
+      "notes": "P1-F01 camera and P1-F03 hit-feel spikes are PASS. P1-F04 readiness is complete. P1-F02 remains PLANNED and is required before P1-F05 synthesis."
     },
     "P2": {
       "status": "PLANNED",
@@ -191,9 +191,11 @@
       "verified_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373"
     },
     "P1-F04": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P1-F04-issen-input-and-timing-spike.md",
-      "blockers": ["The P1-F04 readiness packet and independent readiness review are pending."]
+      "gate_evidence": "docs/evidence/P1-F04/gate.json",
+      "blockers": [],
+      "notes": "Independent readiness review accepted the disposable Issen spike, its timing comparison and scripted input plan."
     },
     "P1-F05": {
       "status": "PLANNED"
