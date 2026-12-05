@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P1",
-  "active_feature": "P1-F04",
+  "active_feature": "P1-F02",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -19,7 +19,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 camera and P1-F03 hit-feel spikes are PASS. P1-F04 readiness is complete. P1-F02 remains PLANNED and is required before P1-F05 synthesis."
+      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 is BLOCKED pending readiness and is required before P1-F05 synthesis."
     },
     "P2": {
       "status": "PLANNED",
@@ -177,7 +177,9 @@
       "verified_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab"
     },
     "P1-F02": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P1-F02-manual-direction-soft-and-hard-targeting-spike.md",
+      "blockers": ["Complete the P1-F02 readiness packet and independent readiness review."]
     },
     "P1-F03": {
       "status": "PASS",
@@ -191,11 +193,15 @@
       "verified_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373"
     },
     "P1-F04": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P1-F04-issen-input-and-timing-spike.md",
       "gate_evidence": "docs/evidence/P1-F04/gate.json",
       "blockers": [],
-      "notes": "Independent readiness review accepted the disposable Issen spike, its timing comparison and scripted input plan."
+      "notes": "ADR-0021 records Issen timing and per-overhead True eligibility. T01–T11 and independent review passed. The next planning handoff is P1-F02.",
+      "test_evidence": ["docs/evidence/P1-F04/test-report.md"],
+      "playtest_evidence": ["docs/evidence/P1-F04/playtest-report.md"],
+      "review_evidence": ["docs/evidence/P1-F04/review-report.md"],
+      "verified_commit": "3b14a2e3216113d0081f9f4efa5b4949a867902f"
     },
     "P1-F05": {
       "status": "PLANNED"

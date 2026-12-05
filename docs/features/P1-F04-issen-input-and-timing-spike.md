@@ -1,7 +1,7 @@
 # P1-F04 — Issen input and timing spike
 
 - **Phase:** P1
-- **Status:** READY
+- **Status:** PASS
 - **Dependency:** P1-F03 PASS
 - **Planning base:** `9e576e0aed1b0f05e0f213cd2255bf2d17f68b89`
 - **References:** [Gameplay contract §5](../GAMEPLAY_CONTRACT.md#5-defensive-expression-contract), [catalog](../FEATURE_CATALOG.md#p1-f04--issen-input-and-timing-spike), [ADR-0018](../decisions/ADR-0018-p1-f03-hit-and-feedback.md), [ADR-0020](../decisions/ADR-0020-pr16-closure-handoff.md), [ADR-0021](../decisions/ADR-0021-p1-f04-issen-activation-and-timing.md)
@@ -77,3 +77,7 @@ The manual report records actual observations from playback of the timed sequenc
 Record exact candidate identity, required and passed IDs, raw log and media hashes, engine version, observed cadence, findings and replay commands. Test/report paths are `test-report.md`, `playtest-report.md`, `review-report.md`, `decision-brief.md` and `gate.json` under `docs/evidence/P1-F04/`. A rules step is bounded to one player and one overhead, a single follow-up slot and a bounded diagnostic history. No engine time-scale writes, per-tick resource creation or unbounded scanning. Record unexpected timings and regressions.
 
 Rollback by reverting the scoped feature delivery with follow-up status and dependency repair through governance. Once accepted, supersede the decision ADR explicitly. Before PASS require all T01–T11, exact independent review and scope/DoD PASS, valid manifest and checkout, recorded visual evidence and the owner-accepted decision ADR selecting eligibility, timing basis/range, feedback and integration limits. Required CI must be green. Implementation may proceed locally after the READY review, synchronized READY status/spec/gate, and validator pass.
+
+## 9. Completion and handoff
+
+The exact product candidate is `3b14a2e3216113d0081f9f4efa5b4949a867902f`. The regression blocked all 36 phase-shifted 5 Hz trials while preserving deliberate True after one ordinary attack. The [test report](../evidence/P1-F04/test-report.md), [playtest report](../evidence/P1-F04/playtest-report.md) and [independent review](../evidence/P1-F04/review-report.md) close T01–T11 and R01. The next planning step is the [P1-F02 readiness packet](P1-F02-manual-direction-soft-and-hard-targeting-spike.md) before P1-F05 synthesis.
