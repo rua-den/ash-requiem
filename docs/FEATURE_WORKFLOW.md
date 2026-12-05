@@ -326,14 +326,7 @@ Push once. Remote CI validates the delivered commit range.
 
 If CI passes, delivery is confirmed.
 
-If CI fails:
-
-- claimed PASS is invalid;
-- record the failure;
-- return to `FIXING`;
-- repair locally;
-- rerun checks;
-- make the smallest verified follow-up push.
+Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
 
 Never ignore a failed required check because local tests passed.
 
@@ -436,3 +429,13 @@ Definition of Done result:
 Risks/blockers:
 Exact next action:
 ```
+
+## ADR-0015 evidence and operational closure
+
+New PASS records use the canonical exact-identity templates and explicit mandatory case results. Evidence and status must resolve at the same exact snapshot. Prior unchanged historical tuples are preserved, not a source for new completion claims. Use the QA/review/release Skills in [the Skill index](skills/INDEX.md) and the separately owner-approved CI quarantine/recovery policy in ADR-0015 section 6. A repository-wide pause blocks ordinary feature starts and releases, including transitive dependents. Only a separately authorized recovery may proceed; never rewrite historical PASS solely to clear the operational gate.
+
+For forward completion, a `NOT_REQUIRED` manual result must be explicitly permitted by the actual feature spec. In its `## 11. Manual validation` (or `## Manual validation`) section record `- **Manual validation:** NOT_REQUIRED` and a nonempty `- **Manual justification:** <specific machine-verifiability reason>`; gate reason must match. A mandatory manual feature, physical operational smoke, or explicit human/manual Layer E test case cannot be waived by that marker. Use PASS with actual required manual case evidence instead. New status evidence lists contain exactly the distinct role reports in the gate: test, review/scope/DoD, manual and canonical gate. Put supplementary artifact references in the appropriate report, not as unrelated status links. Legacy exact tuples retain their approved historical supplements.
+
+Manual-case classification follows the declared `Case ID` and `Layer` headers, not fixed column positions. Use a complete, unique case matrix for forward completion. Both the current six-column template and the earlier case/layer/setup/expected layout are supported; any designated Layer E (including combined layers), explicit manual, physical or playtest case needs a matching PASS row in the manual report. A malformed or incomplete case matrix cannot justify a waiver.
+
+Forward manual-case proof must be nonempty, visible and cover exactly the gate's required case IDs. A raw ID hidden in a comment/fence or mentioned outside a case row is not a declared case. Named or inline-formatted Layer E, combined codes (including comma-separated codes), and explicit human/manual/physical/playtest layers require manual PASS coverage. Machine-only cases with an explicit consistent opt-out remain eligible for NOT_REQUIRED.

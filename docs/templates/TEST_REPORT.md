@@ -134,3 +134,9 @@ A known limitation cannot hide an unmet mandatory acceptance or DoD item.
 - **Verdict:** PASS | FAIL | STALE
 - **Next state recommendation:** REVIEW | FIXING | BLOCKED
 - **Notes:**
+
+## Forward evidence identity (ADR-0015)
+
+Use exact feature/phase ID without a title suffix and full lowercase 40-hex candidate commit, not an abbreviated hash, branch or build nickname. Complete each canonical field exactly once as `- **Field:** value`; do not duplicate verdict fields in prose or examples. Store the report under its canonical `docs/evidence/<ID>/` directory, link it from the gate and corresponding status evidence. Record actual evidence and keep raw logs; a valid format is not proof of test execution.
+
+For new reports, the identity/status fields belong before the first section and the single final Verdict belongs in `## 15. Verdict`. Comments, examples, and other sections cannot establish a verdict. Link supplementary logs from this report, not as unrelated status test evidence.

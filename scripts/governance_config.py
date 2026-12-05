@@ -54,3 +54,20 @@ ASSET_EXTENSIONS = {".glb",".gltf",".fbx",".obj",".dae",".png",".jpg",".jpeg",".
 REQUIRED_FILES = {
  "README.md","AGENTS.md","CLAUDE.md","THIRD_PARTY_NOTICES.md",".github/pull_request_template.md",".github/workflows/governance.yml",".githooks/pre-commit",".githooks/commit-msg",".githooks/pre-push","scripts/validate_project.py","scripts/governance_config.py","scripts/governance_io.py","scripts/governance_gate.py","scripts/governance_status.py","scripts/governance_history.py","scripts/validate_commit_message.py","scripts/test_governance.py","scripts/test_governance_hardening.py","scripts/run_checks.py","scripts/install-hooks.sh","scripts/install-hooks.ps1","docs/INDEX.md","docs/PROJECT_CHARTER.md","docs/GAMEPLAY_CONTRACT.md","docs/PLAN_REVIEW.md","docs/CODEX_PROJECT_INSTRUCTION.md","docs/ROADMAP.md","docs/FEATURE_CATALOG.md","docs/ARCHITECTURE.md","docs/FEATURE_WORKFLOW.md","docs/GOVERNANCE_ENFORCEMENT.md","docs/EXECUTION_PROTOCOL.md","docs/TEST_STRATEGY.md","docs/REVIEW_PROTOCOL.md","docs/THIRD_PARTY_POLICY.md","docs/PROJECT_STATUS.json","docs/BACKLOG.md","docs/provenance.md","docs/asset_manifest.csv","docs/decisions/README.md","docs/decisions/ADR-0001-governance-and-clean-project.md","docs/decisions/ADR-0002-batched-delivery.md","docs/decisions/ADR-0003-feature-contract-workflow.md","docs/decisions/ADR-0004-governance-hardening-and-scope-boundary.md","docs/features/README.md","docs/features/P0-F01-governance-and-goal-lock.md","docs/features/P0-F02-clean-godot-bootstrap.md","docs/features/P0-F05-provenance-enforcement.md","docs/templates/ADR.md","docs/templates/FEATURE_SPEC.md","docs/templates/FEATURE_GATE.json","docs/templates/TEST_REPORT.md","docs/templates/REVIEW_REPORT.md","docs/templates/PLAYTEST_REPORT.md","docs/templates/PHASE_GATE_REPORT.md",
 }
+
+# ADR-0015: exact, maintenance-only procedure inventory. These roots must not
+# be authorized by an old ordinary feature wildcard.
+SKILL_NAMES = ('ash-governance', 'ash-feature-development', 'ash-quality-assurance',
+               'ash-independent-review', 'ash-release-gate', 'ash-handoff')
+SKILL_ROOTS = ('.agents/skills', '.claude/skills', 'docs/skills')
+SKILL_FILES = frozenset({f'{root}/{name}/SKILL.md' for root in SKILL_ROOTS[:2] for name in SKILL_NAMES}
+                        | {'docs/skills/INDEX.md'})
+SKILL_TOOL_FILES = frozenset({'scripts/governance_skills.py', 'scripts/test_governance_skills.py'})
+SKILL_AUTH_BASE = 'ab7dac833690c72c1437ee64aeff53aaa265f981'
+REQUIRED_FILES.update(SKILL_FILES | SKILL_TOOL_FILES)
+PROTECTED_PATTERNS.update({root + '/**' for root in SKILL_ROOTS} | set(SKILL_ROOTS) | SKILL_TOOL_FILES)
+
+
+def skill_protected(path: str) -> bool:
+    lower = path.casefold()
+    return lower in SKILL_TOOL_FILES or any(lower == root or lower.startswith(root + '/') for root in SKILL_ROOTS)

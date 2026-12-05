@@ -26,6 +26,7 @@ After P0-F01 PASS, file content alone is not enough to authorize a protected cha
 An ADR intended to authorize protected file changes additionally declares:
 
 ```text
+- **Authorization kind:** feature
 - **Authorized feature:** Px-Fyy
 - **Authorized paths:** `exact/path`; `narrow/glob/**`
 ```
@@ -48,3 +49,7 @@ Use an ADR for:
 - post-P7 scope unlock.
 
 An AI may draft/recommend an ADR. It may not invent owner approval.
+
+## One-use maintenance publication
+
+A new maintenance declaration uses `Authorization kind: maintenance`, exact `Authorized feature` and semicolon-separated exact backticked `Authorized paths` (no wildcard), `Authorized repository` numeric ID, `Authorized source ref` and `Authorized destination ref` full refs, and `Authorization planning base` full SHA. See ADR-0015 for a reviewed example. Record explicit owner acceptance of the exact proposal, publish the new accepted ADR alone as a direct one-parent commit on its planning base, verify main CI, then create the unused authorized source at that actual publication SHA. Never merge a proposal file into main as publication or accept it in place. The grant is not reusable or rollback authority. Existing distinct-account review, owner attestation, exact-head checks and actual main receipts are mandatory.

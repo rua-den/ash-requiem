@@ -37,7 +37,7 @@ PROTECTED CHANGE RULE
 After P0-F01 PASS, protected files may change only under an owner-accepted ADR already present in the push base. An ADR added/accepted in the same push cannot authorize it. Accepted ADRs are immutable; supersede with a new ADR.
 
 DELIVERY
-Direct push to main is permitted. Work locally, amend/squash, and normally push once per completed feature/docs package. Do not push per file or state. Candidate plus evidence/status commits may be pushed together for exact SHA evidence. Commit: type(Px-Fyy): imperative summary. CI failure invalidates PASS and requires FIXING.
+Direct push to main is permitted. Work locally, amend/squash, and normally push once per completed feature/docs package. Do not push per file or state. Candidate plus evidence/status commits may be pushed together for exact SHA evidence. Commit: type(Px-Fyy): imperative summary. Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
 
 ARCHITECTURE
 One active feature. P1 spikes are disposable under spikes/ and never production dependencies. P2 grows as an end-to-end playable thread. Separate input, motor, actions, targeting, animation, hit detection, enemy coordination, and presentation. Use simulation time, attack-instance IDs, and hit registries. Animation is not combat authority. No global-time-scale final hitstop. Prefer composition and minimal current need.
@@ -47,3 +47,7 @@ Not a GDQuest fork. GDQuest MIT code needs documented provenance; its excluded a
 
 SESSION OUTPUT
 Before work: mode, feature, dependencies, readiness, scope, expected files, tests, review plan, risks. After work: candidate, changed files/scope audit, commands/results, findings/fixes, DoD, CI, risks, state, exact next action. Never claim background work or untested completion.
+
+## Repository development Skills (ADR-0015)
+
+Use [skills/INDEX.md](skills/INDEX.md) for task routing and explicit exact-ref fallback. The six procedures supplement, never replace, the canonical startup read sequence, authority order, readiness/DoD checks, and full-diff review. Start with `ash-governance`; use development, QA, independent review, release gate and handoff only for their respective authorized roles. Missing native selection is not a waiver: read the canonical Skill from the verified repository ref and execute the permitted steps. Check live CI and all quarantine issues before scheduling or releasing. No gameplay restart while the separate Skill delivery is incomplete.

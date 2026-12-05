@@ -175,7 +175,7 @@ Rules:
 - If evidence must reference an exact candidate SHA, candidate plus evidence/status commits may be pushed together once.
 - CI should normally run once per delivered feature/package.
 - A superseded CI run should be cancelled where supported.
-- Remote CI failure invalidates PASS and requires a verified follow-up fix.
+- Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
 
 Commit format:
 
@@ -304,3 +304,7 @@ Launch `build/windows/ASH_REQUIEM.console.exe` when present, otherwise `ASH_REQU
 ```
 
 Require exit 0, both bootstrap READY markers, and no unexpected Godot warning/error. P0-F06 CI artifacts are diagnostic only, retained for 3 days, and never committed back to the repository.
+
+## Operational recovery and handoff (ADR-0015)
+
+At startup, readiness, handoff and release enumerate open `AR-CI-QUARANTINE <full-integrated-SHA>` issues across all pages, inspect relevant closed incidents and actual required main/PR CI. Unknown/missing/stale runs or incomplete trusted reads block ordinary work. Preserve historical status and evidence. Record affected integration/candidate/run/attempt, failure, actor/time, dependency closure, original evidence and effective BLOCKED state in the incident, link the PR or commit, and append recovery records. Infrastructure-only unchanged-SHA recovery requires independent cause verification, all required reruns and receipts, then recorded owner clearance. Any code/evidence change requires a new scoped prior-base owner decision; freeze the actual repair, independently review it and verify integration/main CI before clearance. Do not alter the transition tables. Use the six procedures in [the Skill index](skills/INDEX.md), with exact ref and durable handoff; no unsupported background execution or gameplay while paused.

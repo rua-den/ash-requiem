@@ -112,7 +112,7 @@ The owner permits direct pushes to `main`.
 - Prefer one atomic commit; candidate plus evidence/status commits may be pushed together when exact SHA evidence requires it.
 - Run all available checks before push.
 - Commit format: `type(Px-Fyy): imperative summary`.
-- CI failure invalidates PASS and returns work to FIXING.
+- Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
 
 ## Architecture and third-party boundaries
 
@@ -131,3 +131,7 @@ The owner permits direct pushes to `main`.
 Review the full diff against scope and DoD. Classify findings as BLOCKER, MAJOR, MINOR, or NOTE. Prefer a separate clean-context reviewer; self-review must be labeled.
 
 End every session with feature/state, readiness/DoD result, candidate SHA, changed-file scope audit, commands/results, findings/fixes, blockers, and exact next legal action. Never rely on chat history for handoff.
+
+## Repository development Skills (ADR-0015)
+
+Use [docs/skills/INDEX.md](docs/skills/INDEX.md) for task routing and explicit exact-ref fallback. The six procedures supplement, never replace, the canonical startup read sequence, authority order, readiness/DoD checks, and full-diff review. Start with `ash-governance`; use development, QA, independent review, release gate and handoff only for their respective authorized roles. Missing native selection is not a waiver: read the canonical Skill from the verified repository ref and execute the permitted steps. Check live CI and all quarantine issues before scheduling or releasing. No gameplay restart while the separate Skill delivery is incomplete.
