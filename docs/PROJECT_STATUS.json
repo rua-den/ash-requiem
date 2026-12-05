@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P1",
-  "active_feature": "P1-F03",
+  "active_feature": "P1-F04",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -19,7 +19,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 camera spike PASS. Active handoff is P1-F03 BLOCKED for its own readiness; P1-F02 remains PLANNED and will still be required before P1-F05 synthesis."
+      "notes": "P1-F01 camera and P1-F03 hit-feel spikes are PASS. The active handoff is P1-F04 BLOCKED for readiness. P1-F02 remains PLANNED and is required before P1-F05 synthesis."
     },
     "P2": {
       "status": "PLANNED",
@@ -180,14 +180,20 @@
       "status": "PLANNED"
     },
     "P1-F03": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P1-F03-one-hit-feel-and-hit-query-spike.md",
       "gate_evidence": "docs/evidence/P1-F03/gate.json",
       "blockers": [],
-      "notes": "Full one-hit-feel readiness packet locked. Dependency P0-F04 PASS. Disposable scope only; simulation-time attack phases, swept sphere query, receiver-level registry, local hitstop/presentation separation, 11-case proof and manual hit-feel validation defined. Implementation has not started."
+      "notes": "Disposable one-hit-feel candidate passed T01-T11. ADR-0018 records the gameplay decision, ADR-0019 the exact-runtime T10 evidence, and ADR-0020 the P1-F04 planning handoff.",
+      "test_evidence": ["docs/evidence/P1-F03/test-report.md"],
+      "playtest_evidence": ["docs/evidence/P1-F03/playtest-report.md"],
+      "review_evidence": ["docs/evidence/P1-F03/review-report.md"],
+      "verified_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373"
     },
     "P1-F04": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P1-F04-issen-input-and-timing-spike.md",
+      "blockers": ["The P1-F04 readiness packet and independent readiness review are pending."]
     },
     "P1-F05": {
       "status": "PLANNED"
@@ -328,6 +334,6 @@
   "last_updated": {
     "date": "2026-12-02",
     "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Completed P1-F03 readiness packet and cold self-review; feature is READY for disposable one-hit-feel implementation."
+    "reason": "Started P1-F03 disposable one-hit-feel implementation from the accepted READY base."
   }
 }
