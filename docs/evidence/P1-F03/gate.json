@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P1-F03",
   "spec": "docs/features/P1-F03-one-hit-feel-and-hit-query-spike.md",
-  "candidate_commit": null,
+  "candidate_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P1-F03/readiness-review.md",
@@ -10,7 +10,7 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
+    "verdict": "PASS",
     "report": "docs/evidence/P1-F03/test-report.md",
     "required_case_ids": [
       "P1-F03-T01",
@@ -25,31 +25,43 @@
       "P1-F03-T10",
       "P1-F03-T11"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P1-F03-T01",
+      "P1-F03-T02",
+      "P1-F03-T03",
+      "P1-F03-T04",
+      "P1-F03-T05",
+      "P1-F03-T06",
+      "P1-F03-T07",
+      "P1-F03-T08",
+      "P1-F03-T09",
+      "P1-F03-T10",
+      "P1-F03-T11"
+    ]
   },
   "manual_validation": {
-    "verdict": "PLANNED",
+    "verdict": "PASS",
     "report": "docs/evidence/P1-F03/playtest-report.md",
-    "reason": "One-hit feel, commitment and presentation readability require manual validation."
+    "reason": "ADR-0019 requires the owner observation, scripted runtime input and an independent rendered visual review."
   },
   "scope_audit": {
-    "verdict": "PLANNED",
-    "report": null,
-    "candidate_commit": null
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F03/review-report.md",
+    "candidate_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373"
   },
   "review": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reviewed_commit": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F03/review-report.md",
+    "reviewed_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373",
     "open_blocker": 0,
     "open_major": 0
   },
   "dod": {
-    "verdict": "PLANNED",
-    "report": null
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P1-F03/review-report.md"
   },
   "remote_ci": {
-    "verdict": "NOT_RUN",
+    "verdict": "PENDING_AT_PUSH",
     "run_url": null
   }
 }

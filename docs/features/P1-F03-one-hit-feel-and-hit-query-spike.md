@@ -1,12 +1,12 @@
 # P1-F03 — One-hit-feel and hit-query spike
 
 - **Phase:** P1
-- **Status:** READY
+- **Status:** PASS
 - **Owner/builder:** OpenAI GPT-5.6 Sol
 - **Reviewer:** SELF-REVIEW / Advisor cold readiness review
 - **Dependencies:** P0-F04 PASS
 - **Selected after:** P1-F01 PASS; P1-F02 remains PLANNED and is still required by P1-F05
-- **Referenced ADRs:** none required to implement the disposable spike; completion must produce an owner-accepted P1-F03 decision ADR before PASS
+- **Referenced ADRs:** [ADR-0018](../decisions/ADR-0018-p1-f03-hit-and-feedback.md) records the gameplay decision. [ADR-0019](../decisions/ADR-0019-p1-f03-t10-scripted-input-review.md) governs the one-time T10 proof. [ADR-0020](../decisions/ADR-0020-pr16-closure-handoff.md) governs the closure handoff for PR #16.
 - **Gate evidence:** `docs/evidence/P1-F03/gate.json`
 - **Created:** 2026-12-02 ICT
 - **Last updated:** 2026-12-02 ICT
@@ -128,6 +128,8 @@ Expected project-owned manifest rows:
 ### Conditional completion path
 
 A P1-F03 decision ADR under `docs/decisions/` may be added **only after evidence exists and the repository owner explicitly accepts the concrete decision**. The AI may draft/recommend it but may not self-accept it.
+
+[ADR-0020](../decisions/ADR-0020-pr16-closure-handoff.md) allows `docs/features/P1-F04-issen-input-and-timing-spike.md` in the PASS delivery only. The matching project status names P1-F04 as the active planning item in BLOCKED state pending its own readiness packet and review.
 
 ### Not authorized now
 
@@ -271,6 +273,8 @@ One accepted hit creates an immutable feature-local result record containing:
 
 The dummy tracks logical hit count and reaction count. A hit applies one deterministic **0.40 m** receiver reaction displacement along +X for the manual fixture; this is disposable evidence, not production knockback tuning.
 
+The receiver eases outward during the first 40% of the 0.120 s reaction, holds the exact 0.40 m peak through the middle 20%, then returns during the final 40%. This guarantees the fixed-step simulation physically reaches the locked peak and makes repeated manual hits visually comparable without accumulating dummy drift.
+
 No health system is introduced.
 
 ## 6. Feedback-clock experiment
@@ -342,7 +346,6 @@ A feature-local orthographic debug camera may use the P1-F01 evidence direction 
 - `P`: toggle presentation ON/OFF;
 - `R`: reset current scenario/counters;
 - `[` / `]`: change manual scenario;
-- `Space`: pause scripted receiver motion where applicable;
 - `F1`: toggle debug HUD/query visualization.
 
 No InputMap changes.
@@ -372,7 +375,9 @@ Automated/diagnostic output:
 - `AR_P1_F03_QUERY <json>`;
 - `AR_P1_F03_HIT <json>`;
 - `AR_P1_F03_CASE <case-id> PASS`;
-- final `AR_P1_F03_AUTOMATED_SUMMARY PASS cases=11`.
+- final per-process `AR_P1_F03_PROBE_SUMMARY PASS cases=8` for T01–T08.
+
+T09 is closed only by an external 30/60/120 multi-process comparison marker such as `AR_P1_F03_RENDER_MATRIX PASS caps=30,60,120`. T10 requires the playtest report and ADR-0019 visual review. T11 requires canonical regression and review. The feature probe reports T01–T08.
 
 Output must include candidate, engine version and render-cap tag in the evidence report.
 
@@ -403,7 +408,7 @@ World geometry and receiver IDs are deterministic; no randomness is required.
 | P1-F03-T07 | authored displacement/reset | execute/reset/repeat | attacker reaches exactly 0.90 m authored displacement; reset restores deterministic origin/state |
 | P1-F03-T08 | presentation/local hitstop | same logical hit ON vs OFF | accepted hit/result identical; ON locally pauses attack/reaction for 3 feedback steps; OFF does not; `Engine.time_scale == 1.0` |
 | P1-F03-T09 | render-rate matrix | exact candidate at 30/60/120 render caps, physics 60 | phase simulation times, instance/hit results and deterministic result hash identical |
-| P1-F03-T10 | manual one-hit feel | human A/B presentation ON/OFF, hit/whiff, at least 20 hits and 10 whiffs | hit and whiff immediately distinguishable; attack commitment readable; presentation improves impact without hiding timing/query defects; no stuck state |
+| P1-F03-T10 | manual one-hit feel | ADR-0019 owner observation, scripted input recording with 20 hits ON, 20 OFF and 10 whiffs, plus independent visual review | hit and whiff immediately distinguishable; attack commitment readable; presentation improves impact while preserving timing/query readability; no stuck state |
 | P1-F03-T11 | affected regression/review | canonical checks + full diff | P0 remains PASS; P1-F01 remains PASS; no production dependency on spike |
 
 All eleven IDs are mandatory.
@@ -436,6 +441,8 @@ If feature-specific hosted execution requires a protected workflow, stop and obt
 
 Required on the final candidate with Godot `4.7.2.stable.official.ed1daf0bf`.
 
+For PR #16, [ADR-0019](../decisions/ADR-0019-p1-f03-t10-scripted-input-review.md) defines the evidence route. Preserve the owner's observed feel and the limits of their recollection. Inject the keyboard sequence below through the normal runtime input route with probe mode disabled. Record the visible result and matching case log, including hit legality, whiff feedback, re-entry and reset invariants, and both debug scenarios. Bind the runtime, fixture, media and log to the exact candidate. An independent reviewer must inspect both presentation modes and give an explicit verdict for each rubric dimension below. The playtest report contains the owner's observation, scripted trace and reviewer observations. All three are required for T10 PASS under ADR-0019.
+
 Procedure:
 
 1. Run HIT-S01 presentation ON for at least 20 hits.
@@ -446,7 +453,7 @@ Procedure:
 6. Reset repeatedly and confirm no stuck registry/hitstop/camera offset.
 7. Inspect HIT-S03/HIT-S04 debug visualization at least once.
 
-Score 1–5:
+Record a visual observation and a verdict for each dimension:
 
 - attack commitment/readability;
 - hit-versus-whiff clarity;
@@ -471,7 +478,7 @@ The manual review may tune **presentation-only numeric values inside this spike*
 Diagnostic limits:
 
 - hit queries run only in ACTIVE;
-- maximum 16 sweep samples per physics step;
+- maximum **17** sweep sample points per physics step (16 intervals, enough for the locked 4.0 m / 0.25 m high-speed fixture including both endpoints);
 - maximum 16 raw colliders per sample;
 - no scene-tree enemy search per frame;
 - no external resource/node allocation per hit;
@@ -555,3 +562,31 @@ After this READY packet lands and Governance passes:
 7. PASS only after the ADR and complete gate are valid.
 
 No P1-F02, P1-F04 or P2 implementation is authorized by this packet.
+
+
+## 18. Readiness clarification before implementation — 2026-12-02
+
+Before the first spike code edit, review caught one observability wording defect: the original generic automated-summary marker said `cases=11` even though T10 is manual and T11 is external regression/review. The proof burden is unchanged. The feature probe may claim only T01–T08; T09 requires a real 30/60/120 multi-process matrix, T10 human evidence, and T11 canonical regression/scope review.
+
+
+### Sweep-bound clarification
+
+The locked 4.0 m high-speed path at ≤0.25 m spacing requires 16 intervals and 17 sampled points when both endpoints are included. The sample-point cap is therefore 17, while the raw collider-result cap remains 16. This fixes an arithmetic contradiction without changing scenario distance, spacing tolerance, query family, or proof burden.
+
+
+## 19. Implementation start — 2026-12-02
+
+Implementation starts from accepted READY main `2076668d9b63086c3ce3bc708f7f8c950eca0235`.
+
+The product change is confined to `spikes/hitfeel/**`, AR-PO-0027..0029, and feature-local status/work-log metadata. It adds no production action runner, input buffer, motor, target selector, production camera, project setting, permanent workflow, plugin, external asset or P1-F02/P1-F04/P2 behavior.
+
+The first implementation exposes the locked 0.10/0.10/0.20 simulation-time phase model, 0.90 m displacement, bounded sampled swept sphere, receiver-level hit registry, target reaction, local 50 ms hitstop, deterministic camera impulse and presentation ON/OFF. The feature probe implements T01–T08 only; T09–T11 remain external/manual/regression gates as specified.
+
+
+### Manual-control clarification
+
+The final spike has no continuously scripted manual receiver-motion scenario, so no `Space` pause toggle is present. HIT-S03 is an automated high-speed query fixture rather than a visual motion loop. This removes a no-op control without changing the catalog outcome, mandatory proof, scenario set, or implementation boundary.
+
+## 20. Completion and handoff — 2026-12-05
+
+Product candidate `18656758b7d3a2d4cfc03cb2a9986dc033b58373` passed T01–T11. The owner accepted ADR-0018. T10 used the ADR-0019 route and includes the owner's observation, the scripted keyboard run and the independent rendered review. The [completion gate](../evidence/P1-F03/gate.json) binds the exact tested candidate and its test, playtest and review reports. ADR-0020 records the P1-F04 BLOCKED planning handoff. The next work is a dependency-safe P1-F04 readiness packet and review.
