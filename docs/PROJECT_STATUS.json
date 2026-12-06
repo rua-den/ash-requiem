@@ -313,9 +313,11 @@
       "playtest_evidence": ["docs/evidence/P2-F06/playtest-report.md"]
     },
     "P2-F07": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F07-animation-driver-and-normalized-windows.md",
-      "blockers": ["Verify exact P2-F06 integrated main CI and complete independent P2-F07 Stage A."]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F07/gate.json",
+      "notes": "Independent Stage A verified the presentation boundary and the evidence plan."
     },
     "P2-F08": {
       "status": "PLANNED"
