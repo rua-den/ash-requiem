@@ -1,8 +1,8 @@
-# P2-F07 readiness handoff
+# P2-F07 delivery handoff
 
-- **State:** READY after independent Stage A on draft `e6ce27ead6fca0c463427ce8da40ed20fec41542`. No product implementation yet.
-- **Verified base:** P2-F06 merged in [PR #35](https://github.com/rua-den/ash-requiem/pull/35) at `b5729f87c6826b9903ac2c3d5ba001fd0b2cc32e` with delivery-identical tree. [PR Governance](https://github.com/rua-den/ash-requiem/actions/runs/47672811767), [PR Runtime/Windows](https://github.com/rua-den/ash-requiem/actions/runs/47672812158), [main Governance](https://github.com/rua-den/ash-requiem/actions/runs/47672989066) and [main Runtime/Windows](https://github.com/rua-den/ash-requiem/actions/runs/47672989246) passed for their exact commits.
-- **P2-F06 result:** Candidate `989b387c3240d15cf5c59d129f723b0169758ca6` passed T01–T08 and independent Stage B with zero open BLOCKER/MAJOR. Exact T06 retest 30.002/60.005/120.020 FPS with six steady seconds each. The initial failed run remains archived. [P2-F06 evidence](../P2-F06/handoff.md)
-- **Windows:** Prior action lab replay showed movement and logical actions via real collector callbacks. Human-input and dummy-hit proof remain pending.
-- **Scope:** Only planning files in this draft. `python scripts/validate_project.py --all` passed on exact main base.
-- **Next legal action:** Verify synchronized readiness and assign only the approved code and fixture paths to Luna. Freeze and verify the resulting product before Stage B.
+- **State:** All required product cases PASS, independent Stage B PASS, scope PASS and DoD COMPLETE. Review tracks one nonblocking EOF formatting MINOR P2-F07-M01 for Phase P2. Exact CI gates release.
+- **Base:** `b5729f87c6826b9903ac2c3d5ba001fd0b2cc32e`. P2-F06 T06 retest and PR #35 completed. [Prior integrated evidence](../P2-F06/handoff.md)
+- **Product:** `2f56b5631de6b2106c04bdd63e770928c3abbccb`, tree `3356d97f93a683a103d4095f419d8e4b3f937d26`. Synchronized readiness `11196415244eef3815acd4d3eff3db51d98ac15f`.
+- **Verification:** T01–T04 passed 26 assertions; T05 114 governance tests, eight test groups, seven convention cases and native Windows bootstrap; T06 independent movie/telemetry PASS. [Test report](test-report.md) · [Independent review](review-report.md)
+- **Windows artifact:** `D:/stu/repo/ash/ash-requiem-artifacts/P2-F07/2f56b5631de6b2106c04bdd63e770928c3abbccb/action-lab/ASH-Requiem-P2-F07.exe`. Scripted movement and authored swing poses verified. No dummy-hit or physical-keyboard control-feel proof.
+- **Next legal action:** Verify independent metadata review and exact PR checks. Merge and confirm exact main checks before starting P2-F08.

@@ -1,6 +1,6 @@
 # P2-F07 — Animation driver and normalized windows
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F05 and P2-F06 PASS.
 - **Base:** `b5729f87c6826b9903ac2c3d5ba001fd0b2cc32e`
 - **Gate:** [gate.json](../evidence/P2-F07/gate.json)
