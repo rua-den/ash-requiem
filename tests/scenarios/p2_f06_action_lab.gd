@@ -16,47 +16,47 @@ var log_file: FileAccess
 var _previous_accumulated_input := true
 
 func _ready() -> void:
+	process_physics_priority = 20
 	_parse_options()
 	_previous_accumulated_input = Input.use_accumulated_input
-	log_path = "user://p2_f06_action_lab_%s.jsonl" % _log_name()
-	log_file = FileAccess.open(log_path, FileAccess.WRITE)
-	if log_file == null:
-		push_error("P2-F06 unable to open log: %s" % log_path)
-		get_tree().quit(2)
-		return
 	if replay:
+		log_path = "user://p2_f06_action_lab_%s.jsonl" % _log_name()
+		log_file = FileAccess.open(log_path, FileAccess.WRITE)
+		if log_file == null:
+			push_error("P2-F06 unable to open log: %s" % log_path)
+			get_tree().quit(2)
+			return
 		Input.use_accumulated_input = false
-	# The lab owns callback order in both modes: input, player, trace.
-	player.set_physics_process(false)
 	if rig != null and rig.has_method("bind_anchors"):
-		rig.bind_anchors(player)
-	_emit({"event": "begin", "marker": LOG_PREFIX, "replay": replay, "physics_hz": Engine.physics_ticks_per_second, "ticks": TOTAL_TICKS, "log_path": log_path, "actual_log_path": ProjectSettings.globalize_path(log_path), "route": "Input.parse_input_event->collector->player->trace"})
-	_update_readout({"action_id": "", "phase": "neutral", "elapsed_seconds": 0.0, "instance_id": 0, "queued_destination": "", "last_decision": {"reason": "begin"}})
+		rig.bind_anchors(player.motor)
+	if replay:
+		get_tree().physics_frame.connect(_on_physics_frame)
+		_emit({"event": "begin", "marker": LOG_PREFIX, "replay": true, "physics_hz": Engine.physics_ticks_per_second, "ticks": TOTAL_TICKS, "log_path": log_path, "actual_log_path": ProjectSettings.globalize_path(log_path), "route": "SceneTree.physics_frame->Input.parse_input_event->player callback->trace"})
 
 func _physics_process(_delta: float) -> void:
-	if physics_tick >= TOTAL_TICKS:
+	if replay and physics_tick >= TOTAL_TICKS:
 		_finish()
 		return
 	physics_tick += 1
-	if replay:
-		_inject_tick_input(physics_tick)
-	player.call("_physics_process", DT)
-	if rig != null and rig.has_method("step_camera"):
-		rig.step_camera(DT)
 	var state: Dictionary = player.action_runner.snapshot() if player.get("action_runner") != null else {"action_id": "", "phase": "neutral", "elapsed_seconds": 0.0, "instance_id": 0, "queued_destination": "", "last_decision": {}}
 	_update_readout(state)
 	_emit({"event": "physics", "tick": physics_tick, "timestamp_usec": Time.get_ticks_usec(), "player": _vec(player.global_position), "motor_position": _vec(player.motor.global_position), "action_id": String(state.get("action_id", "")), "phase": String(state.get("phase", "neutral")), "elapsed_seconds": state.get("elapsed_seconds", 0.0), "instance_id": int(state.get("instance_id", 0)), "queued_destination": String(state.get("queued_destination", "")), "decision": _json_safe(state.get("last_decision", {})), "input_edges": player.collector.peek_edges().size()})
-	if physics_tick >= TOTAL_TICKS:
+	if replay and physics_tick >= TOTAL_TICKS:
 		_finish()
 
 func _process(delta: float) -> void:
 	render_frame += 1
-	_emit({"event": "render", "frame": render_frame, "timestamp_usec": Time.get_ticks_usec(), "frame_delta": delta, "physics_tick": physics_tick, "player": _vec(player.global_position)})
+	if replay:
+		_emit({"event": "render", "frame": render_frame, "timestamp_usec": Time.get_ticks_usec(), "frame_delta": delta, "physics_tick": physics_tick, "player": _vec(player.global_position)})
+
+func _on_physics_frame() -> void:
+	if replay and physics_tick < TOTAL_TICKS:
+		_inject_tick_input(physics_tick + 1)
 
 func _finish() -> void:
 	if log_file == null:
 		return
-	_emit({"event": "done", "marker": LOG_PREFIX, "tick": TOTAL_TICKS, "status": "PASS", "log_path": log_path})
+	_emit({"event": "done", "marker": LOG_PREFIX, "tick": TOTAL_TICKS, "status": "PASS", "log_path": log_path, "actual_log_path": ProjectSettings.globalize_path(log_path)})
 	log_file.flush()
 	log_file.close()
 	log_file = null
@@ -65,12 +65,19 @@ func _finish() -> void:
 	get_tree().quit(0)
 
 func _parse_options() -> void:
-	for argument in OS.get_cmdline_args():
+	for argument in _all_args():
 		if argument == "--p2-f06-replay":
 			replay = true
 
+func _all_args() -> PackedStringArray:
+	var result := OS.get_cmdline_args()
+	for argument in OS.get_cmdline_user_args():
+		if not result.has(argument):
+			result.append(argument)
+	return result
+
 func _log_name() -> String:
-	for argument in OS.get_cmdline_args():
+	for argument in _all_args():
 		if argument.begins_with("--p2-f06-log-name="):
 			var value := argument.trim_prefix("--p2-f06-log-name=")
 			var safe := ""
@@ -95,7 +102,7 @@ func _parse_key(keycode: int, pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 func _update_readout(state: Dictionary) -> void:
-	readout.text = "ASH REQUIEM — P2-F06 ACTION LAB\nWASD move   J attack   K heavy attack   R reset\nTICK %d / %d   POS %s\nACTION %s   PHASE %s   ELAPSED %.3f   INSTANCE %d\nQUEUE %s\nLAST %s" % [physics_tick, TOTAL_TICKS, _vec(player.motor.global_position), String(state.get("action_id", "NEUTRAL")), String(state.get("phase", "neutral")), float(state.get("elapsed_seconds", 0.0)), int(state.get("instance_id", 0)), String(state.get("queued_destination", "")), str(state.get("last_decision", {}))]
+	readout.text = "ASH REQUIEM — P2-F06 ACTION LAB\nWASD move   J attack   K heavy attack\nTICK %d%s   POS %s\nACTION %s   PHASE %s   ELAPSED %.3f   INSTANCE %d\nQUEUE %s\nLAST %s" % [physics_tick, " / %d" % TOTAL_TICKS if replay else "", _vec(player.motor.global_position), String(state.get("action_id", "NEUTRAL")), String(state.get("phase", "neutral")), float(state.get("elapsed_seconds", 0.0)), int(state.get("instance_id", 0)), String(state.get("queued_destination", "")), str(state.get("last_decision", {}))]
 
 func _emit(row: Dictionary) -> void:
 	if log_file != null:
