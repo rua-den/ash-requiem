@@ -3,6 +3,7 @@ extends RefCounted
 
 const TICKS_PER_SECOND := 60
 const MAX_EDGE_AGE_TICKS := 8
+const TIME_EPSILON := 1e-9
 
 var actions: Array[CombatAction] = []
 var animation_library: AnimationLibrary
@@ -42,16 +43,15 @@ func step(simulation_tick: int, grounded: bool, collector: Node, target_availabl
 	if current_action != null:
 		elapsed_ticks += 1
 		if _at_or_after_end():
-			if not _resolve_queue(simulation_tick, grounded, target_available):
+			var queued_started := _resolve_queue(simulation_tick, grounded, target_available)
+			if not queued_started:
 				current_action = null
 				current_action_id = &""
 				elapsed_ticks = 0
 				queued_destination = &""
-				last_decision = {"action": &"", "decision": "natural_end", "reason": "completed", "sequence": -1}
-				# Continue below so a new press on the terminal tick can start the opener.
-			else:
-				return snapshot()
-	_process_owned_edges(simulation_tick, grounded, target_available, collector)
+				if last_decision.get("decision") != "drop":
+					last_decision = {"action": &"", "decision": "natural_end", "reason": "completed", "sequence": -1}
+	_process_owned_edges(simulation_tick, grounded, target_available, collector, current_action != null and last_decision.get("reason") == "queued_follow_up")
 	return snapshot()
 
 func reset(reason := "reset") -> void:
@@ -79,26 +79,26 @@ func snapshot() -> Dictionary:
 		startup_end = current_action.startup_seconds
 		active_end = startup_end + current_action.active_seconds
 		total = active_end + current_action.recovery_seconds
-		var t := Vector2(float(elapsed_ticks) / TICKS_PER_SECOND, 0.0).x
-		if t < startup_end and current_action.startup_seconds > 0.0:
+		var t := float(elapsed_ticks) / float(TICKS_PER_SECOND)
+		if t < startup_end - TIME_EPSILON and current_action.startup_seconds > 0.0:
 			phase = "startup"
-		elif t < active_end:
+		elif t < active_end - TIME_EPSILON:
 			phase = "active"
-		elif t < total and current_action.recovery_seconds > 0.0:
+		elif t < total - TIME_EPSILON and current_action.recovery_seconds > 0.0:
 			phase = "recovery"
 		else:
 			phase = "terminal"
 	return {"action_id": current_action_id, "phase": phase, "elapsed_seconds": float(elapsed_ticks) / TICKS_PER_SECOND, "action_time_bounds": {"startup_end": startup_end, "active_end": active_end, "total": total}, "instance_id": instance_id if current_action != null else 0, "queued_destination": queued_destination, "destination_constraint": current_action.destination_constraint if current_action != null else CombatAction.DestinationConstraint.PRESERVE, "last_decision": last_decision.duplicate(true)}
 
-func _process_owned_edges(simulation_tick: int, grounded: bool, target_available: bool, collector: Node) -> void:
-	var accepted := false
+func _process_owned_edges(simulation_tick: int, grounded: bool, target_available: bool, collector: Node, already_accepted := false) -> void:
+	var accepted := already_accepted
 	for pending in collector.peek_edges():
 		if pending["edge"] != "pressed" or pending["action"] not in ["attack", "heavy_attack"]:
 			continue
 		var collector_tick := int(collector.get("collector_tick"))
 		if int(pending["tick"]) < collector_tick - MAX_EDGE_AGE_TICKS or int(pending["tick"]) > collector_tick:
 			continue
-		var edge: Dictionary = collector.consume_edge(StringName(pending["action"]), "pressed", collector_tick - MAX_EDGE_AGE_TICKS, collector_tick)
+		var edge: Dictionary = collector.consume_edge(StringName(pending["action"]), "pressed", int(pending["tick"]), int(pending["tick"]))
 		if edge.is_empty():
 			continue
 		if _process_edge(edge, grounded, target_available, accepted):
@@ -126,7 +126,7 @@ func _process_edge(edge: Dictionary, grounded: bool, target_available: bool, alr
 			if _in_window(current_action.queue_windows) and _eligible(candidate, grounded, target_available):
 				queued_destination = destination
 				last_decision = {"action": action, "decision": "queue", "reason": "authored_follow_up", "sequence": sequence}
-				return true
+				return false
 		last_decision = {"action": action, "decision": "reject", "reason": "queue_ineligible", "sequence": sequence}
 		return false
 	elif action == &"heavy_attack":
@@ -163,7 +163,9 @@ func _start(action: CombatAction) -> void:
 	instance_id += 1
 
 func _at_or_after_end() -> bool:
-	return float(elapsed_ticks) / TICKS_PER_SECOND >= current_action.startup_seconds + current_action.active_seconds + current_action.recovery_seconds - 1e-9
+	var t := float(elapsed_ticks) / float(TICKS_PER_SECOND)
+	var total := float(current_action.startup_seconds) + float(current_action.active_seconds) + float(current_action.recovery_seconds)
+	return t >= total - 1e-9
 
 func _in_window(windows: Array[Vector2]) -> bool:
 	var t := Vector2(float(elapsed_ticks) / TICKS_PER_SECOND, 0.0).x
