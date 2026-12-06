@@ -1,0 +1,894 @@
+BASELINE: CLEAN MAIN
+Candidate: bc007a18ecd921b9e80564b3b01a4c17914e0543
+Original log SHA-256: 895c9a99f652f8dae5316b7a887165918285a20fb8cbf4271ac1f419e4b5ed30
+
+Governance validation PASSED.
+test_asset_rejection (test_governance.CoreGovernanceTests.test_asset_rejection) ... ok
+test_baseline (test_governance.CoreGovernanceTests.test_baseline) ... ok
+test_commit_messages (test_governance.CoreGovernanceTests.test_commit_messages) ... ok
+test_deferred_needs_accepted_adr (test_governance.CoreGovernanceTests.test_deferred_needs_accepted_adr) ... ok
+test_dependency (test_governance.CoreGovernanceTests.test_dependency) ... ok
+test_goal_lock (test_governance.CoreGovernanceTests.test_goal_lock) ... ok
+test_malformed_json (test_governance.CoreGovernanceTests.test_malformed_json) ... ok
+test_one_active (test_governance.CoreGovernanceTests.test_one_active) ... ok
+test_phase_pass_requires_features (test_governance.CoreGovernanceTests.test_phase_pass_requires_features) ... ok
+test_ready_needs_gate (test_governance.CoreGovernanceTests.test_ready_needs_gate) ... ok
+test_required_file_deletion (test_governance.CoreGovernanceTests.test_required_file_deletion) ... ok
+test_spike_isolation (test_governance.CoreGovernanceTests.test_spike_isolation) ... ok
+test_unknown_feature (test_governance.CoreGovernanceTests.test_unknown_feature) ... ok
+test_accepted_adr_immutable (test_governance_hardening.HardeningTests.test_accepted_adr_immutable) ... ok
+test_authorization_parser (test_governance_hardening.HardeningTests.test_authorization_parser) ... ok
+test_batched_pass_invalid (test_governance_hardening.HardeningTests.test_batched_pass_invalid) ... ok
+test_batched_pass_valid (test_governance_hardening.HardeningTests.test_batched_pass_valid) ... ok
+test_completion_gate_valid (test_governance_hardening.HardeningTests.test_completion_gate_valid) ... ok
+test_contracts_required_and_protected (test_governance_hardening.HardeningTests.test_contracts_required_and_protected) ... ok
+test_failed_review (test_governance_hardening.HardeningTests.test_failed_review) ... ok
+test_missing_passed_case (test_governance_hardening.HardeningTests.test_missing_passed_case) ... ok
+test_owner_record_required (test_governance_hardening.HardeningTests.test_owner_record_required) ... ok
+test_preexisting_authorization (test_governance_hardening.HardeningTests.test_preexisting_authorization) ... ok
+test_remote_commit_message_checked (test_governance_hardening.HardeningTests.test_remote_commit_message_checked) ... ok
+test_same_push_adr_cannot_authorize (test_governance_hardening.HardeningTests.test_same_push_adr_cannot_authorize) ... ok
+test_accepted_product_ranges_preserve_original_scope (test_governance_hardening.HistoricalProductRangeTests.test_accepted_product_ranges_preserve_original_scope) ... ok
+test_future_explicit_maintenance_prior_base_and_unknown_fields (test_governance_hardening.HistoricalProductRangeTests.test_future_explicit_maintenance_prior_base_and_unknown_fields) ... ok
+test_invalid_adr_publication_denied_and_valid_prior_base_usable (test_governance_hardening.HistoricalProductRangeTests.test_invalid_adr_publication_denied_and_valid_prior_base_usable) ... ok
+test_published_qa_multicommit_range (test_governance_hardening.HistoricalProductRangeTests.test_published_qa_multicommit_range) ... ok
+test_direct_maintenance_publication_survives_later_unrelated_range_and_merge (test_governance_hardening.MaintenancePublicationTests.test_direct_maintenance_publication_survives_later_unrelated_range_and_merge) ... ok
+test_maintenance_proposal_cannot_be_accepted_in_place (test_governance_hardening.MaintenancePublicationTests.test_maintenance_proposal_cannot_be_accepted_in_place) ... ok
+test_maintenance_publication_must_be_direct_not_identical_tree_merge (test_governance_hardening.MaintenancePublicationTests.test_maintenance_publication_must_be_direct_not_identical_tree_merge) ... ok
+test_environment_overlay_preserves_inherited_empty_git_config (test_governance_hardening.ScopedGrantTests.test_environment_overlay_preserves_inherited_empty_git_config) ... ok
+test_git_read_failure_not_empty_scope (test_governance_hardening.ScopedGrantTests.test_git_read_failure_not_empty_scope) ... ok
+test_historical_qa_is_not_ordinary_permission (test_governance_hardening.ScopedGrantTests.test_historical_qa_is_not_ordinary_permission) ... ok
+test_historical_qa_replay_exact_wrapper_and_product_identity (test_governance_hardening.ScopedGrantTests.test_historical_qa_replay_exact_wrapper_and_product_identity) ... ok
+test_historical_qa_wrong_branch_and_missing_api_fail_closed (test_governance_hardening.ScopedGrantTests.test_historical_qa_wrong_branch_and_missing_api_fail_closed) ... ok
+test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory (test_governance_hardening.ScopedGrantTests.test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory) ... ok
+test_hosted_range_requires_exactly_one_full_nonzero_base (test_governance_hardening.ScopedGrantTests.test_hosted_range_requires_exactly_one_full_nonzero_base) ... ok
+test_malformed_and_ambiguous_path_fields_denied (test_governance_hardening.ScopedGrantTests.test_malformed_and_ambiguous_path_fields_denied) ... ok
+test_no_bootstrap_before_compatible_authorization (test_governance_hardening.ScopedGrantTests.test_no_bootstrap_before_compatible_authorization) ... ok
+test_one_bootstrap_grant_and_exact_immutable_records (test_governance_hardening.ScopedGrantTests.test_one_bootstrap_grant_and_exact_immutable_records) ... ok
+test_real_cli_mixed_base_spellings_cannot_skip_history (test_governance_hardening.ScopedGrantTests.test_real_cli_mixed_base_spellings_cannot_skip_history) ... ok
+test_staged_authoring_only_on_named_branch_exact_scope (test_governance_hardening.ScopedGrantTests.test_staged_authoring_only_on_named_branch_exact_scope) ... ok
+test_changed_head_needs_new_review (test_governance_hardening.SingleOwnerAttestationTests.test_changed_head_needs_new_review) ... ok
+test_combined_duplicate_and_early_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_combined_duplicate_and_early_approval_denied) ... ok
+test_dispatch_is_limited_to_bootstrap_pr19 (test_governance_hardening.SingleOwnerAttestationTests.test_dispatch_is_limited_to_bootstrap_pr19) ... ok
+test_edited_report_or_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_edited_report_or_approval_denied) ... ok
+test_main_integration_and_replay_use_same_single_owner_records (test_governance_hardening.SingleOwnerAttestationTests.test_main_integration_and_replay_use_same_single_owner_records) ... ok
+test_malformed_duplicate_keys_and_boolean_counts_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_duplicate_keys_and_boolean_counts_denied) ... ok
+test_malformed_json_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_json_denied) ... ok
+test_policy_is_not_candidate_approval (test_governance_hardening.SingleOwnerAttestationTests.test_policy_is_not_candidate_approval) ... ok
+test_policy_missing_altered_or_edited_denied (test_governance_hardening.SingleOwnerAttestationTests.test_policy_missing_altered_or_edited_denied) ... ok
+test_positive_distinct_records_same_transport (test_governance_hardening.SingleOwnerAttestationTests.test_positive_distinct_records_same_transport) ... ok
+test_report_only_or_owner_only_denied (test_governance_hardening.SingleOwnerAttestationTests.test_report_only_or_owner_only_denied) ... ok
+test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.SingleOwnerAttestationTests.test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_unidentifiable_or_nonpass_advisor_denied (test_governance_hardening.SingleOwnerAttestationTests.test_unidentifiable_or_nonpass_advisor_denied) ... ok
+test_wrong_hash_session_or_independence_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_hash_session_or_independence_denied) ... ok
+test_wrong_owner_or_bot_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_owner_or_bot_denied) ... ok
+test_actual_git_range_exact_head_merge_and_same_push_denial (test_governance_hardening.TrustedDeliveryTests.test_actual_git_range_exact_head_merge_and_same_push_denial) ... ok
+test_ambiguous_attestation_and_unknown_context_denied (test_governance_hardening.TrustedDeliveryTests.test_ambiguous_attestation_and_unknown_context_denied) ... ok
+test_dismissed_review_and_edited_owner_comment_denied (test_governance_hardening.TrustedDeliveryTests.test_dismissed_review_and_edited_owner_comment_denied) ... ok
+test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.TrustedDeliveryTests.test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_exact_pr_head_and_synthetic_merge_both_accepted (test_governance_hardening.TrustedDeliveryTests.test_exact_pr_head_and_synthetic_merge_both_accepted) ... ok
+test_head_or_main_moved_denied (test_governance_hardening.TrustedDeliveryTests.test_head_or_main_moved_denied) ... ok
+test_main_integration_accepted_only_with_exact_merge_mapping (test_governance_hardening.TrustedDeliveryTests.test_main_integration_accepted_only_with_exact_merge_mapping) ... ok
+test_marker_rejects_duplicate_keys_and_wrong_types (test_governance_hardening.TrustedDeliveryTests.test_marker_rejects_duplicate_keys_and_wrong_types) ... ok
+test_missing_stale_or_same_account_attestation_denied (test_governance_hardening.TrustedDeliveryTests.test_missing_stale_or_same_account_attestation_denied) ... ok
+test_replay_or_multiple_prs_denied (test_governance_hardening.TrustedDeliveryTests.test_replay_or_multiple_prs_denied) ... ok
+test_unavailable_api_and_incomplete_pagination_denied (test_governance_hardening.TrustedDeliveryTests.test_unavailable_api_and_incomplete_pagination_denied) ... ok
+test_wrong_head_base_and_synthetic_tree_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_head_base_and_synthetic_tree_denied) ... ok
+test_wrong_source_repo_and_gameplay_pr_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_source_repo_and_gameplay_pr_denied) ... ok
+test_approved_ledger_requires_status_author_modifications_and_notice_treatment (test_governance_provenance.ProvenanceUnitTests.test_approved_ledger_requires_status_author_modifications_and_notice_treatment) ... ok
+test_approved_source_and_asset_pass (test_governance_provenance.ProvenanceUnitTests.test_approved_source_and_asset_pass) ... ok
+test_exact_manifest_id_and_pinned_source_metadata (test_governance_provenance.ProvenanceUnitTests.test_exact_manifest_id_and_pinned_source_metadata) ... ok
+test_fail_closed_license_classes (test_governance_provenance.ProvenanceUnitTests.test_fail_closed_license_classes) ... ok
+test_metadata_and_local_proof_symlinks_are_rejected (test_governance_provenance.ProvenanceUnitTests.test_metadata_and_local_proof_symlinks_are_rejected) ... ok
+test_notice_obligation_and_actual_text_are_required (test_governance_provenance.ProvenanceUnitTests.test_notice_obligation_and_actual_text_are_required) ... ok
+test_project_owned_archive_passes (test_governance_provenance.ProvenanceUnitTests.test_project_owned_archive_passes) ... ok
+test_project_owned_requires_kind_feature_and_bootstrap_ledger (test_governance_provenance.ProvenanceUnitTests.test_project_owned_requires_kind_feature_and_bootstrap_ledger) ... ok
+test_unregistered_inactive_duplicate_and_path_rejected (test_governance_provenance.ProvenanceUnitTests.test_unregistered_inactive_duplicate_and_path_rejected) ... ok
+test_worktree_presence_and_type_are_independent_from_index (test_governance_provenance.ProvenanceUnitTests.test_worktree_presence_and_type_are_independent_from_index) ... ok
+test_actual_phase_template_accepts_populated_report (test_governance_skills.EvidenceTests.test_actual_phase_template_accepts_populated_report) ... ok
+test_annotated_visible_conflicting_verdict (test_governance_skills.EvidenceTests.test_annotated_visible_conflicting_verdict) ... ok
+test_code_sample_is_not_mandatory_test_evidence (test_governance_skills.EvidenceTests.test_code_sample_is_not_mandatory_test_evidence) ... ok
+test_exact_legacy_witnesses_and_current (test_governance_skills.EvidenceTests.test_exact_legacy_witnesses_and_current) ... ok
+test_explicit_manual_mode_supplementary_refs_and_placeholders (test_governance_skills.EvidenceTests.test_explicit_manual_mode_supplementary_refs_and_placeholders) ... ok
+test_inline_backticks_do_not_open_evidence_fences (test_governance_skills.EvidenceTests.test_inline_backticks_do_not_open_evidence_fences) ... ok
+test_mandatory_real_spec_cannot_be_waived (test_governance_skills.EvidenceTests.test_mandatory_real_spec_cannot_be_waived) ... ok
+test_manual_case_header_layout_and_coverage (test_governance_skills.EvidenceTests.test_manual_case_header_layout_and_coverage) ... ok
+test_nested_fields_and_raw_html_proof_profile (test_governance_skills.EvidenceTests.test_nested_fields_and_raw_html_proof_profile) ... ok
+test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence (test_governance_skills.EvidenceTests.test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence) ... ok
+test_phase_findings_verdict_and_member_ancestry (test_governance_skills.EvidenceTests.test_phase_findings_verdict_and_member_ancestry) ... ok
+test_real_p1_f03_matrix_ignores_supplementary_case_reference (test_governance_skills.EvidenceTests.test_real_p1_f03_matrix_ignores_supplementary_case_reference) ... ok
+test_review_findings_must_match_final_counts (test_governance_skills.EvidenceTests.test_review_findings_must_match_final_counts) ... ok
+test_strict_forward_identity_verdict_and_cases (test_governance_skills.EvidenceTests.test_strict_forward_identity_verdict_and_cases) ... ok
+test_unrelated_manual_or_dod_link_rejected (test_governance_skills.EvidenceTests.test_unrelated_manual_or_dod_link_rejected) ... ok
+test_verdict_in_comment_or_rejected_example_and_extra_role (test_governance_skills.EvidenceTests.test_verdict_in_comment_or_rejected_example_and_extra_role) ... ok
+test_visible_markdown_comments_preserve_evidence (test_governance_skills.EvidenceTests.test_visible_markdown_comments_preserve_evidence) ... ok
+test_wrapped_report_fields_and_link_definitions (test_governance_skills.EvidenceTests.test_wrapped_report_fields_and_link_definitions) ... ok
+test_staged_and_historical_range_do_not_mix_worktree (test_governance_skills.PublicCLITests.test_staged_and_historical_range_do_not_mix_worktree) ... ok
+test_comment_only_required_section (test_governance_skills.SkillTests.test_comment_only_required_section) ... ok
+test_exact_git_index_ref_and_export (test_governance_skills.SkillTests.test_exact_git_index_ref_and_export) ... ok
+test_heading_missing_duplicate_fenced (test_governance_skills.SkillTests.test_heading_missing_duplicate_fenced) ... ok
+test_invalid_archive_inventory_mode_and_bytes (test_governance_skills.SkillTests.test_invalid_archive_inventory_mode_and_bytes) ... ok
+test_metadata_duplicate_and_wrong_name (test_governance_skills.SkillTests.test_metadata_duplicate_and_wrong_name) ... ok
+test_non_ascii_heading_separator_rejected (test_governance_skills.SkillTests.test_non_ascii_heading_separator_rejected) ... ok
+test_ordinary_grant_cannot_modify_skill (test_governance_skills.SkillTests.test_ordinary_grant_cannot_modify_skill) ... ok
+test_placeholder_only_required_sections (test_governance_skills.SkillTests.test_placeholder_only_required_sections) ... ok
+test_reference_definition_only_required_section (test_governance_skills.SkillTests.test_reference_definition_only_required_section) ... ok
+test_review_integrity_requires_no_edits_and_unchanged_body (test_governance_skills.SkillTests.test_review_integrity_requires_no_edits_and_unchanged_body) ... ok
+test_routing_index_invalid_in_all_snapshots (test_governance_skills.SkillTests.test_routing_index_invalid_in_all_snapshots) ... ok
+test_unsafe_reference_or_resource (test_governance_skills.SkillTests.test_unsafe_reference_or_resource) ... ok
+test_worktree_inventory_and_parity (test_governance_skills.SkillTests.test_worktree_inventory_and_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 18.814s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (18 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | P1F04IssenRules[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | P1F02TargetingRules[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AR_TEST_SUMMARY {"failed":0,"passed":2,"results":[{"assertions":3,"failures":[],"id":"deterministic_smoke","positions":[-0.7694,-0.0518,-0.6671],"seed":20261202,"status":"PASS","steps":3},{"assertions":74,"cases":[{"assertions":42,"failures":[],"id":"P2-F01-T01","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T02","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T03","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T04","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T05","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T06","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T07","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T08","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T09","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"failures":[],"id":"p2_f01_input_probe","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"status":"PASS"}
+
+== governance validation ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python scripts/validate_project.py --all
+PASSED: governance validation
+
+== governance regression tests ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -m unittest discover -s scripts -p test_*.py -v
+PASSED: governance regression tests
+
+== Godot headless import/startup smoke ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-requiem --editor --quit
+PASSED: Godot headless import/startup smoke
+
+== Godot automated tests ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-requiem --script res://tests/test_runner.gd
+PASSED: Godot automated tests
+
+
+EXCLUDED RUNTIME ATTEMPT: UID CACHE WARNINGS
+Candidate: 33721980cb24f9270b18730ef4f6da954c20c2bb
+Original log SHA-256: a7214922670936fcfdc5ea896b52e27db383285933f507ebe16b3c8a27f2cf92
+
+Governance validation PASSED.
+test_asset_rejection (test_governance.CoreGovernanceTests.test_asset_rejection) ... ok
+test_baseline (test_governance.CoreGovernanceTests.test_baseline) ... ok
+test_commit_messages (test_governance.CoreGovernanceTests.test_commit_messages) ... ok
+test_deferred_needs_accepted_adr (test_governance.CoreGovernanceTests.test_deferred_needs_accepted_adr) ... ok
+test_dependency (test_governance.CoreGovernanceTests.test_dependency) ... ok
+test_goal_lock (test_governance.CoreGovernanceTests.test_goal_lock) ... ok
+test_malformed_json (test_governance.CoreGovernanceTests.test_malformed_json) ... ok
+test_one_active (test_governance.CoreGovernanceTests.test_one_active) ... ok
+test_phase_pass_requires_features (test_governance.CoreGovernanceTests.test_phase_pass_requires_features) ... ok
+test_ready_needs_gate (test_governance.CoreGovernanceTests.test_ready_needs_gate) ... ok
+test_required_file_deletion (test_governance.CoreGovernanceTests.test_required_file_deletion) ... ok
+test_spike_isolation (test_governance.CoreGovernanceTests.test_spike_isolation) ... ok
+test_unknown_feature (test_governance.CoreGovernanceTests.test_unknown_feature) ... ok
+test_accepted_adr_immutable (test_governance_hardening.HardeningTests.test_accepted_adr_immutable) ... ok
+test_authorization_parser (test_governance_hardening.HardeningTests.test_authorization_parser) ... ok
+test_batched_pass_invalid (test_governance_hardening.HardeningTests.test_batched_pass_invalid) ... ok
+test_batched_pass_valid (test_governance_hardening.HardeningTests.test_batched_pass_valid) ... ok
+test_completion_gate_valid (test_governance_hardening.HardeningTests.test_completion_gate_valid) ... ok
+test_contracts_required_and_protected (test_governance_hardening.HardeningTests.test_contracts_required_and_protected) ... ok
+test_failed_review (test_governance_hardening.HardeningTests.test_failed_review) ... ok
+test_missing_passed_case (test_governance_hardening.HardeningTests.test_missing_passed_case) ... ok
+test_owner_record_required (test_governance_hardening.HardeningTests.test_owner_record_required) ... ok
+test_preexisting_authorization (test_governance_hardening.HardeningTests.test_preexisting_authorization) ... ok
+test_remote_commit_message_checked (test_governance_hardening.HardeningTests.test_remote_commit_message_checked) ... ok
+test_same_push_adr_cannot_authorize (test_governance_hardening.HardeningTests.test_same_push_adr_cannot_authorize) ... ok
+test_accepted_product_ranges_preserve_original_scope (test_governance_hardening.HistoricalProductRangeTests.test_accepted_product_ranges_preserve_original_scope) ... ok
+test_future_explicit_maintenance_prior_base_and_unknown_fields (test_governance_hardening.HistoricalProductRangeTests.test_future_explicit_maintenance_prior_base_and_unknown_fields) ... ok
+test_invalid_adr_publication_denied_and_valid_prior_base_usable (test_governance_hardening.HistoricalProductRangeTests.test_invalid_adr_publication_denied_and_valid_prior_base_usable) ... ok
+test_published_qa_multicommit_range (test_governance_hardening.HistoricalProductRangeTests.test_published_qa_multicommit_range) ... ok
+test_direct_maintenance_publication_survives_later_unrelated_range_and_merge (test_governance_hardening.MaintenancePublicationTests.test_direct_maintenance_publication_survives_later_unrelated_range_and_merge) ... ok
+test_maintenance_proposal_cannot_be_accepted_in_place (test_governance_hardening.MaintenancePublicationTests.test_maintenance_proposal_cannot_be_accepted_in_place) ... ok
+test_maintenance_publication_must_be_direct_not_identical_tree_merge (test_governance_hardening.MaintenancePublicationTests.test_maintenance_publication_must_be_direct_not_identical_tree_merge) ... ok
+test_environment_overlay_preserves_inherited_empty_git_config (test_governance_hardening.ScopedGrantTests.test_environment_overlay_preserves_inherited_empty_git_config) ... ok
+test_git_read_failure_not_empty_scope (test_governance_hardening.ScopedGrantTests.test_git_read_failure_not_empty_scope) ... ok
+test_historical_qa_is_not_ordinary_permission (test_governance_hardening.ScopedGrantTests.test_historical_qa_is_not_ordinary_permission) ... ok
+test_historical_qa_replay_exact_wrapper_and_product_identity (test_governance_hardening.ScopedGrantTests.test_historical_qa_replay_exact_wrapper_and_product_identity) ... ok
+test_historical_qa_wrong_branch_and_missing_api_fail_closed (test_governance_hardening.ScopedGrantTests.test_historical_qa_wrong_branch_and_missing_api_fail_closed) ... ok
+test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory (test_governance_hardening.ScopedGrantTests.test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory) ... ok
+test_hosted_range_requires_exactly_one_full_nonzero_base (test_governance_hardening.ScopedGrantTests.test_hosted_range_requires_exactly_one_full_nonzero_base) ... ok
+test_malformed_and_ambiguous_path_fields_denied (test_governance_hardening.ScopedGrantTests.test_malformed_and_ambiguous_path_fields_denied) ... ok
+test_no_bootstrap_before_compatible_authorization (test_governance_hardening.ScopedGrantTests.test_no_bootstrap_before_compatible_authorization) ... ok
+test_one_bootstrap_grant_and_exact_immutable_records (test_governance_hardening.ScopedGrantTests.test_one_bootstrap_grant_and_exact_immutable_records) ... ok
+test_real_cli_mixed_base_spellings_cannot_skip_history (test_governance_hardening.ScopedGrantTests.test_real_cli_mixed_base_spellings_cannot_skip_history) ... ok
+test_staged_authoring_only_on_named_branch_exact_scope (test_governance_hardening.ScopedGrantTests.test_staged_authoring_only_on_named_branch_exact_scope) ... ok
+test_changed_head_needs_new_review (test_governance_hardening.SingleOwnerAttestationTests.test_changed_head_needs_new_review) ... ok
+test_combined_duplicate_and_early_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_combined_duplicate_and_early_approval_denied) ... ok
+test_dispatch_is_limited_to_bootstrap_pr19 (test_governance_hardening.SingleOwnerAttestationTests.test_dispatch_is_limited_to_bootstrap_pr19) ... ok
+test_edited_report_or_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_edited_report_or_approval_denied) ... ok
+test_main_integration_and_replay_use_same_single_owner_records (test_governance_hardening.SingleOwnerAttestationTests.test_main_integration_and_replay_use_same_single_owner_records) ... ok
+test_malformed_duplicate_keys_and_boolean_counts_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_duplicate_keys_and_boolean_counts_denied) ... ok
+test_malformed_json_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_json_denied) ... ok
+test_policy_is_not_candidate_approval (test_governance_hardening.SingleOwnerAttestationTests.test_policy_is_not_candidate_approval) ... ok
+test_policy_missing_altered_or_edited_denied (test_governance_hardening.SingleOwnerAttestationTests.test_policy_missing_altered_or_edited_denied) ... ok
+test_positive_distinct_records_same_transport (test_governance_hardening.SingleOwnerAttestationTests.test_positive_distinct_records_same_transport) ... ok
+test_report_only_or_owner_only_denied (test_governance_hardening.SingleOwnerAttestationTests.test_report_only_or_owner_only_denied) ... ok
+test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.SingleOwnerAttestationTests.test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_unidentifiable_or_nonpass_advisor_denied (test_governance_hardening.SingleOwnerAttestationTests.test_unidentifiable_or_nonpass_advisor_denied) ... ok
+test_wrong_hash_session_or_independence_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_hash_session_or_independence_denied) ... ok
+test_wrong_owner_or_bot_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_owner_or_bot_denied) ... ok
+test_actual_git_range_exact_head_merge_and_same_push_denial (test_governance_hardening.TrustedDeliveryTests.test_actual_git_range_exact_head_merge_and_same_push_denial) ... ok
+test_ambiguous_attestation_and_unknown_context_denied (test_governance_hardening.TrustedDeliveryTests.test_ambiguous_attestation_and_unknown_context_denied) ... ok
+test_dismissed_review_and_edited_owner_comment_denied (test_governance_hardening.TrustedDeliveryTests.test_dismissed_review_and_edited_owner_comment_denied) ... ok
+test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.TrustedDeliveryTests.test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_exact_pr_head_and_synthetic_merge_both_accepted (test_governance_hardening.TrustedDeliveryTests.test_exact_pr_head_and_synthetic_merge_both_accepted) ... ok
+test_head_or_main_moved_denied (test_governance_hardening.TrustedDeliveryTests.test_head_or_main_moved_denied) ... ok
+test_main_integration_accepted_only_with_exact_merge_mapping (test_governance_hardening.TrustedDeliveryTests.test_main_integration_accepted_only_with_exact_merge_mapping) ... ok
+test_marker_rejects_duplicate_keys_and_wrong_types (test_governance_hardening.TrustedDeliveryTests.test_marker_rejects_duplicate_keys_and_wrong_types) ... ok
+test_missing_stale_or_same_account_attestation_denied (test_governance_hardening.TrustedDeliveryTests.test_missing_stale_or_same_account_attestation_denied) ... ok
+test_replay_or_multiple_prs_denied (test_governance_hardening.TrustedDeliveryTests.test_replay_or_multiple_prs_denied) ... ok
+test_unavailable_api_and_incomplete_pagination_denied (test_governance_hardening.TrustedDeliveryTests.test_unavailable_api_and_incomplete_pagination_denied) ... ok
+test_wrong_head_base_and_synthetic_tree_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_head_base_and_synthetic_tree_denied) ... ok
+test_wrong_source_repo_and_gameplay_pr_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_source_repo_and_gameplay_pr_denied) ... ok
+test_approved_ledger_requires_status_author_modifications_and_notice_treatment (test_governance_provenance.ProvenanceUnitTests.test_approved_ledger_requires_status_author_modifications_and_notice_treatment) ... ok
+test_approved_source_and_asset_pass (test_governance_provenance.ProvenanceUnitTests.test_approved_source_and_asset_pass) ... ok
+test_exact_manifest_id_and_pinned_source_metadata (test_governance_provenance.ProvenanceUnitTests.test_exact_manifest_id_and_pinned_source_metadata) ... ok
+test_fail_closed_license_classes (test_governance_provenance.ProvenanceUnitTests.test_fail_closed_license_classes) ... ok
+test_metadata_and_local_proof_symlinks_are_rejected (test_governance_provenance.ProvenanceUnitTests.test_metadata_and_local_proof_symlinks_are_rejected) ... ok
+test_notice_obligation_and_actual_text_are_required (test_governance_provenance.ProvenanceUnitTests.test_notice_obligation_and_actual_text_are_required) ... ok
+test_project_owned_archive_passes (test_governance_provenance.ProvenanceUnitTests.test_project_owned_archive_passes) ... ok
+test_project_owned_requires_kind_feature_and_bootstrap_ledger (test_governance_provenance.ProvenanceUnitTests.test_project_owned_requires_kind_feature_and_bootstrap_ledger) ... ok
+test_unregistered_inactive_duplicate_and_path_rejected (test_governance_provenance.ProvenanceUnitTests.test_unregistered_inactive_duplicate_and_path_rejected) ... ok
+test_worktree_presence_and_type_are_independent_from_index (test_governance_provenance.ProvenanceUnitTests.test_worktree_presence_and_type_are_independent_from_index) ... ok
+test_actual_phase_template_accepts_populated_report (test_governance_skills.EvidenceTests.test_actual_phase_template_accepts_populated_report) ... ok
+test_annotated_visible_conflicting_verdict (test_governance_skills.EvidenceTests.test_annotated_visible_conflicting_verdict) ... ok
+test_code_sample_is_not_mandatory_test_evidence (test_governance_skills.EvidenceTests.test_code_sample_is_not_mandatory_test_evidence) ... ok
+test_exact_legacy_witnesses_and_current (test_governance_skills.EvidenceTests.test_exact_legacy_witnesses_and_current) ... ok
+test_explicit_manual_mode_supplementary_refs_and_placeholders (test_governance_skills.EvidenceTests.test_explicit_manual_mode_supplementary_refs_and_placeholders) ... ok
+test_inline_backticks_do_not_open_evidence_fences (test_governance_skills.EvidenceTests.test_inline_backticks_do_not_open_evidence_fences) ... ok
+test_mandatory_real_spec_cannot_be_waived (test_governance_skills.EvidenceTests.test_mandatory_real_spec_cannot_be_waived) ... ok
+test_manual_case_header_layout_and_coverage (test_governance_skills.EvidenceTests.test_manual_case_header_layout_and_coverage) ... ok
+test_nested_fields_and_raw_html_proof_profile (test_governance_skills.EvidenceTests.test_nested_fields_and_raw_html_proof_profile) ... ok
+test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence (test_governance_skills.EvidenceTests.test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence) ... ok
+test_phase_findings_verdict_and_member_ancestry (test_governance_skills.EvidenceTests.test_phase_findings_verdict_and_member_ancestry) ... ok
+test_real_p1_f03_matrix_ignores_supplementary_case_reference (test_governance_skills.EvidenceTests.test_real_p1_f03_matrix_ignores_supplementary_case_reference) ... ok
+test_review_findings_must_match_final_counts (test_governance_skills.EvidenceTests.test_review_findings_must_match_final_counts) ... ok
+test_strict_forward_identity_verdict_and_cases (test_governance_skills.EvidenceTests.test_strict_forward_identity_verdict_and_cases) ... ok
+test_unrelated_manual_or_dod_link_rejected (test_governance_skills.EvidenceTests.test_unrelated_manual_or_dod_link_rejected) ... ok
+test_verdict_in_comment_or_rejected_example_and_extra_role (test_governance_skills.EvidenceTests.test_verdict_in_comment_or_rejected_example_and_extra_role) ... ok
+test_visible_markdown_comments_preserve_evidence (test_governance_skills.EvidenceTests.test_visible_markdown_comments_preserve_evidence) ... ok
+test_wrapped_report_fields_and_link_definitions (test_governance_skills.EvidenceTests.test_wrapped_report_fields_and_link_definitions) ... ok
+test_staged_and_historical_range_do_not_mix_worktree (test_governance_skills.PublicCLITests.test_staged_and_historical_range_do_not_mix_worktree) ... ok
+test_comment_only_required_section (test_governance_skills.SkillTests.test_comment_only_required_section) ... ok
+test_exact_git_index_ref_and_export (test_governance_skills.SkillTests.test_exact_git_index_ref_and_export) ... ok
+test_heading_missing_duplicate_fenced (test_governance_skills.SkillTests.test_heading_missing_duplicate_fenced) ... ok
+test_invalid_archive_inventory_mode_and_bytes (test_governance_skills.SkillTests.test_invalid_archive_inventory_mode_and_bytes) ... ok
+test_metadata_duplicate_and_wrong_name (test_governance_skills.SkillTests.test_metadata_duplicate_and_wrong_name) ... ok
+test_non_ascii_heading_separator_rejected (test_governance_skills.SkillTests.test_non_ascii_heading_separator_rejected) ... ok
+test_ordinary_grant_cannot_modify_skill (test_governance_skills.SkillTests.test_ordinary_grant_cannot_modify_skill) ... ok
+test_placeholder_only_required_sections (test_governance_skills.SkillTests.test_placeholder_only_required_sections) ... ok
+test_reference_definition_only_required_section (test_governance_skills.SkillTests.test_reference_definition_only_required_section) ... ok
+test_review_integrity_requires_no_edits_and_unchanged_body (test_governance_skills.SkillTests.test_review_integrity_requires_no_edits_and_unchanged_body) ... ok
+test_routing_index_invalid_in_all_snapshots (test_governance_skills.SkillTests.test_routing_index_invalid_in_all_snapshots) ... ok
+test_unsafe_reference_or_resource (test_governance_skills.SkillTests.test_unsafe_reference_or_resource) ... ok
+test_worktree_inventory_and_parity (test_governance_skills.SkillTests.test_worktree_inventory_and_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 17.307s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+WARNING: Missing .uid file for path "res://bootstrap/bootstrap.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://game/player/player_input.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/camera/camera_probe.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/camera/camera_spike.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/hitfeel/hitfeel_probe.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/hitfeel/hitfeel_spike.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/issen/issen_probe.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/issen/issen_rules.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/issen/issen_spike.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/targeting/targeting_probe.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/targeting/targeting_rules.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://spikes/targeting/targeting_spike.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/integration/deterministic_smoke.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/integration/p2_f01_input_probe.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/p0_f03/keyboard_probe.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/p0_f03/validate_conventions.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/unit/intentional_failure.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+WARNING: Missing .uid file for path "res://tests/test_runner.gd". The file was re-created from cache.
+     at: _process_file_system (editor/file_system/editor_file_system.cpp:1391)
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AR_TEST_SUMMARY {"failed":0,"passed":2,"results":[{"assertions":3,"failures":[],"id":"deterministic_smoke","positions":[-0.7694,-0.0518,-0.6671],"seed":20261202,"status":"PASS","steps":3},{"assertions":74,"cases":[{"assertions":42,"failures":[],"id":"P2-F01-T01","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T02","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T03","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T04","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T05","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T06","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T07","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T08","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T09","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"failures":[],"id":"p2_f01_input_probe","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"status":"PASS"}
+
+== governance validation ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python scripts/validate_project.py --base-ref bc007a18ecd921b9e80564b3b01a4c17914e0543
+PASSED: governance validation
+
+== governance regression tests ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -m unittest discover -s scripts -p test_*.py -v
+PASSED: governance regression tests
+
+== Godot headless import/startup smoke ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-requiem --editor --quit
+PASSED: Godot headless import/startup smoke
+
+== Godot automated tests ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-requiem --script res://tests/test_runner.gd
+PASSED: Godot automated tests
+
+
+CLEAN DETACHED CANDIDATE RERUN
+Candidate: 33721980cb24f9270b18730ef4f6da954c20c2bb
+Original log SHA-256: e8fa49bf05ec822fbcc3fcd415d7eea2f0d397eca28bb46b8d90c1da42c0e282
+
+Governance validation PASSED.
+test_asset_rejection (test_governance.CoreGovernanceTests.test_asset_rejection) ... ok
+test_baseline (test_governance.CoreGovernanceTests.test_baseline) ... ok
+test_commit_messages (test_governance.CoreGovernanceTests.test_commit_messages) ... ok
+test_deferred_needs_accepted_adr (test_governance.CoreGovernanceTests.test_deferred_needs_accepted_adr) ... ok
+test_dependency (test_governance.CoreGovernanceTests.test_dependency) ... ok
+test_goal_lock (test_governance.CoreGovernanceTests.test_goal_lock) ... ok
+test_malformed_json (test_governance.CoreGovernanceTests.test_malformed_json) ... ok
+test_one_active (test_governance.CoreGovernanceTests.test_one_active) ... ok
+test_phase_pass_requires_features (test_governance.CoreGovernanceTests.test_phase_pass_requires_features) ... ok
+test_ready_needs_gate (test_governance.CoreGovernanceTests.test_ready_needs_gate) ... ok
+test_required_file_deletion (test_governance.CoreGovernanceTests.test_required_file_deletion) ... ok
+test_spike_isolation (test_governance.CoreGovernanceTests.test_spike_isolation) ... ok
+test_unknown_feature (test_governance.CoreGovernanceTests.test_unknown_feature) ... ok
+test_accepted_adr_immutable (test_governance_hardening.HardeningTests.test_accepted_adr_immutable) ... ok
+test_authorization_parser (test_governance_hardening.HardeningTests.test_authorization_parser) ... ok
+test_batched_pass_invalid (test_governance_hardening.HardeningTests.test_batched_pass_invalid) ... ok
+test_batched_pass_valid (test_governance_hardening.HardeningTests.test_batched_pass_valid) ... ok
+test_completion_gate_valid (test_governance_hardening.HardeningTests.test_completion_gate_valid) ... ok
+test_contracts_required_and_protected (test_governance_hardening.HardeningTests.test_contracts_required_and_protected) ... ok
+test_failed_review (test_governance_hardening.HardeningTests.test_failed_review) ... ok
+test_missing_passed_case (test_governance_hardening.HardeningTests.test_missing_passed_case) ... ok
+test_owner_record_required (test_governance_hardening.HardeningTests.test_owner_record_required) ... ok
+test_preexisting_authorization (test_governance_hardening.HardeningTests.test_preexisting_authorization) ... ok
+test_remote_commit_message_checked (test_governance_hardening.HardeningTests.test_remote_commit_message_checked) ... ok
+test_same_push_adr_cannot_authorize (test_governance_hardening.HardeningTests.test_same_push_adr_cannot_authorize) ... ok
+test_accepted_product_ranges_preserve_original_scope (test_governance_hardening.HistoricalProductRangeTests.test_accepted_product_ranges_preserve_original_scope) ... ok
+test_future_explicit_maintenance_prior_base_and_unknown_fields (test_governance_hardening.HistoricalProductRangeTests.test_future_explicit_maintenance_prior_base_and_unknown_fields) ... ok
+test_invalid_adr_publication_denied_and_valid_prior_base_usable (test_governance_hardening.HistoricalProductRangeTests.test_invalid_adr_publication_denied_and_valid_prior_base_usable) ... ok
+test_published_qa_multicommit_range (test_governance_hardening.HistoricalProductRangeTests.test_published_qa_multicommit_range) ... ok
+test_direct_maintenance_publication_survives_later_unrelated_range_and_merge (test_governance_hardening.MaintenancePublicationTests.test_direct_maintenance_publication_survives_later_unrelated_range_and_merge) ... ok
+test_maintenance_proposal_cannot_be_accepted_in_place (test_governance_hardening.MaintenancePublicationTests.test_maintenance_proposal_cannot_be_accepted_in_place) ... ok
+test_maintenance_publication_must_be_direct_not_identical_tree_merge (test_governance_hardening.MaintenancePublicationTests.test_maintenance_publication_must_be_direct_not_identical_tree_merge) ... ok
+test_environment_overlay_preserves_inherited_empty_git_config (test_governance_hardening.ScopedGrantTests.test_environment_overlay_preserves_inherited_empty_git_config) ... ok
+test_git_read_failure_not_empty_scope (test_governance_hardening.ScopedGrantTests.test_git_read_failure_not_empty_scope) ... ok
+test_historical_qa_is_not_ordinary_permission (test_governance_hardening.ScopedGrantTests.test_historical_qa_is_not_ordinary_permission) ... ok
+test_historical_qa_replay_exact_wrapper_and_product_identity (test_governance_hardening.ScopedGrantTests.test_historical_qa_replay_exact_wrapper_and_product_identity) ... ok
+test_historical_qa_wrong_branch_and_missing_api_fail_closed (test_governance_hardening.ScopedGrantTests.test_historical_qa_wrong_branch_and_missing_api_fail_closed) ... ok
+test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory (test_governance_hardening.ScopedGrantTests.test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory) ... ok
+test_hosted_range_requires_exactly_one_full_nonzero_base (test_governance_hardening.ScopedGrantTests.test_hosted_range_requires_exactly_one_full_nonzero_base) ... ok
+test_malformed_and_ambiguous_path_fields_denied (test_governance_hardening.ScopedGrantTests.test_malformed_and_ambiguous_path_fields_denied) ... ok
+test_no_bootstrap_before_compatible_authorization (test_governance_hardening.ScopedGrantTests.test_no_bootstrap_before_compatible_authorization) ... ok
+test_one_bootstrap_grant_and_exact_immutable_records (test_governance_hardening.ScopedGrantTests.test_one_bootstrap_grant_and_exact_immutable_records) ... ok
+test_real_cli_mixed_base_spellings_cannot_skip_history (test_governance_hardening.ScopedGrantTests.test_real_cli_mixed_base_spellings_cannot_skip_history) ... ok
+test_staged_authoring_only_on_named_branch_exact_scope (test_governance_hardening.ScopedGrantTests.test_staged_authoring_only_on_named_branch_exact_scope) ... ok
+test_changed_head_needs_new_review (test_governance_hardening.SingleOwnerAttestationTests.test_changed_head_needs_new_review) ... ok
+test_combined_duplicate_and_early_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_combined_duplicate_and_early_approval_denied) ... ok
+test_dispatch_is_limited_to_bootstrap_pr19 (test_governance_hardening.SingleOwnerAttestationTests.test_dispatch_is_limited_to_bootstrap_pr19) ... ok
+test_edited_report_or_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_edited_report_or_approval_denied) ... ok
+test_main_integration_and_replay_use_same_single_owner_records (test_governance_hardening.SingleOwnerAttestationTests.test_main_integration_and_replay_use_same_single_owner_records) ... ok
+test_malformed_duplicate_keys_and_boolean_counts_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_duplicate_keys_and_boolean_counts_denied) ... ok
+test_malformed_json_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_json_denied) ... ok
+test_policy_is_not_candidate_approval (test_governance_hardening.SingleOwnerAttestationTests.test_policy_is_not_candidate_approval) ... ok
+test_policy_missing_altered_or_edited_denied (test_governance_hardening.SingleOwnerAttestationTests.test_policy_missing_altered_or_edited_denied) ... ok
+test_positive_distinct_records_same_transport (test_governance_hardening.SingleOwnerAttestationTests.test_positive_distinct_records_same_transport) ... ok
+test_report_only_or_owner_only_denied (test_governance_hardening.SingleOwnerAttestationTests.test_report_only_or_owner_only_denied) ... ok
+test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.SingleOwnerAttestationTests.test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_unidentifiable_or_nonpass_advisor_denied (test_governance_hardening.SingleOwnerAttestationTests.test_unidentifiable_or_nonpass_advisor_denied) ... ok
+test_wrong_hash_session_or_independence_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_hash_session_or_independence_denied) ... ok
+test_wrong_owner_or_bot_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_owner_or_bot_denied) ... ok
+test_actual_git_range_exact_head_merge_and_same_push_denial (test_governance_hardening.TrustedDeliveryTests.test_actual_git_range_exact_head_merge_and_same_push_denial) ... ok
+test_ambiguous_attestation_and_unknown_context_denied (test_governance_hardening.TrustedDeliveryTests.test_ambiguous_attestation_and_unknown_context_denied) ... ok
+test_dismissed_review_and_edited_owner_comment_denied (test_governance_hardening.TrustedDeliveryTests.test_dismissed_review_and_edited_owner_comment_denied) ... ok
+test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.TrustedDeliveryTests.test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_exact_pr_head_and_synthetic_merge_both_accepted (test_governance_hardening.TrustedDeliveryTests.test_exact_pr_head_and_synthetic_merge_both_accepted) ... ok
+test_head_or_main_moved_denied (test_governance_hardening.TrustedDeliveryTests.test_head_or_main_moved_denied) ... ok
+test_main_integration_accepted_only_with_exact_merge_mapping (test_governance_hardening.TrustedDeliveryTests.test_main_integration_accepted_only_with_exact_merge_mapping) ... ok
+test_marker_rejects_duplicate_keys_and_wrong_types (test_governance_hardening.TrustedDeliveryTests.test_marker_rejects_duplicate_keys_and_wrong_types) ... ok
+test_missing_stale_or_same_account_attestation_denied (test_governance_hardening.TrustedDeliveryTests.test_missing_stale_or_same_account_attestation_denied) ... ok
+test_replay_or_multiple_prs_denied (test_governance_hardening.TrustedDeliveryTests.test_replay_or_multiple_prs_denied) ... ok
+test_unavailable_api_and_incomplete_pagination_denied (test_governance_hardening.TrustedDeliveryTests.test_unavailable_api_and_incomplete_pagination_denied) ... ok
+test_wrong_head_base_and_synthetic_tree_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_head_base_and_synthetic_tree_denied) ... ok
+test_wrong_source_repo_and_gameplay_pr_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_source_repo_and_gameplay_pr_denied) ... ok
+test_approved_ledger_requires_status_author_modifications_and_notice_treatment (test_governance_provenance.ProvenanceUnitTests.test_approved_ledger_requires_status_author_modifications_and_notice_treatment) ... ok
+test_approved_source_and_asset_pass (test_governance_provenance.ProvenanceUnitTests.test_approved_source_and_asset_pass) ... ok
+test_exact_manifest_id_and_pinned_source_metadata (test_governance_provenance.ProvenanceUnitTests.test_exact_manifest_id_and_pinned_source_metadata) ... ok
+test_fail_closed_license_classes (test_governance_provenance.ProvenanceUnitTests.test_fail_closed_license_classes) ... ok
+test_metadata_and_local_proof_symlinks_are_rejected (test_governance_provenance.ProvenanceUnitTests.test_metadata_and_local_proof_symlinks_are_rejected) ... ok
+test_notice_obligation_and_actual_text_are_required (test_governance_provenance.ProvenanceUnitTests.test_notice_obligation_and_actual_text_are_required) ... ok
+test_project_owned_archive_passes (test_governance_provenance.ProvenanceUnitTests.test_project_owned_archive_passes) ... ok
+test_project_owned_requires_kind_feature_and_bootstrap_ledger (test_governance_provenance.ProvenanceUnitTests.test_project_owned_requires_kind_feature_and_bootstrap_ledger) ... ok
+test_unregistered_inactive_duplicate_and_path_rejected (test_governance_provenance.ProvenanceUnitTests.test_unregistered_inactive_duplicate_and_path_rejected) ... ok
+test_worktree_presence_and_type_are_independent_from_index (test_governance_provenance.ProvenanceUnitTests.test_worktree_presence_and_type_are_independent_from_index) ... ok
+test_actual_phase_template_accepts_populated_report (test_governance_skills.EvidenceTests.test_actual_phase_template_accepts_populated_report) ... ok
+test_annotated_visible_conflicting_verdict (test_governance_skills.EvidenceTests.test_annotated_visible_conflicting_verdict) ... ok
+test_code_sample_is_not_mandatory_test_evidence (test_governance_skills.EvidenceTests.test_code_sample_is_not_mandatory_test_evidence) ... ok
+test_exact_legacy_witnesses_and_current (test_governance_skills.EvidenceTests.test_exact_legacy_witnesses_and_current) ... ok
+test_explicit_manual_mode_supplementary_refs_and_placeholders (test_governance_skills.EvidenceTests.test_explicit_manual_mode_supplementary_refs_and_placeholders) ... ok
+test_inline_backticks_do_not_open_evidence_fences (test_governance_skills.EvidenceTests.test_inline_backticks_do_not_open_evidence_fences) ... ok
+test_mandatory_real_spec_cannot_be_waived (test_governance_skills.EvidenceTests.test_mandatory_real_spec_cannot_be_waived) ... ok
+test_manual_case_header_layout_and_coverage (test_governance_skills.EvidenceTests.test_manual_case_header_layout_and_coverage) ... ok
+test_nested_fields_and_raw_html_proof_profile (test_governance_skills.EvidenceTests.test_nested_fields_and_raw_html_proof_profile) ... ok
+test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence (test_governance_skills.EvidenceTests.test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence) ... ok
+test_phase_findings_verdict_and_member_ancestry (test_governance_skills.EvidenceTests.test_phase_findings_verdict_and_member_ancestry) ... ok
+test_real_p1_f03_matrix_ignores_supplementary_case_reference (test_governance_skills.EvidenceTests.test_real_p1_f03_matrix_ignores_supplementary_case_reference) ... ok
+test_review_findings_must_match_final_counts (test_governance_skills.EvidenceTests.test_review_findings_must_match_final_counts) ... ok
+test_strict_forward_identity_verdict_and_cases (test_governance_skills.EvidenceTests.test_strict_forward_identity_verdict_and_cases) ... ok
+test_unrelated_manual_or_dod_link_rejected (test_governance_skills.EvidenceTests.test_unrelated_manual_or_dod_link_rejected) ... ok
+test_verdict_in_comment_or_rejected_example_and_extra_role (test_governance_skills.EvidenceTests.test_verdict_in_comment_or_rejected_example_and_extra_role) ... ok
+test_visible_markdown_comments_preserve_evidence (test_governance_skills.EvidenceTests.test_visible_markdown_comments_preserve_evidence) ... ok
+test_wrapped_report_fields_and_link_definitions (test_governance_skills.EvidenceTests.test_wrapped_report_fields_and_link_definitions) ... ok
+test_staged_and_historical_range_do_not_mix_worktree (test_governance_skills.PublicCLITests.test_staged_and_historical_range_do_not_mix_worktree) ... ok
+test_comment_only_required_section (test_governance_skills.SkillTests.test_comment_only_required_section) ... ok
+test_exact_git_index_ref_and_export (test_governance_skills.SkillTests.test_exact_git_index_ref_and_export) ... ok
+test_heading_missing_duplicate_fenced (test_governance_skills.SkillTests.test_heading_missing_duplicate_fenced) ... ok
+test_invalid_archive_inventory_mode_and_bytes (test_governance_skills.SkillTests.test_invalid_archive_inventory_mode_and_bytes) ... ok
+test_metadata_duplicate_and_wrong_name (test_governance_skills.SkillTests.test_metadata_duplicate_and_wrong_name) ... ok
+test_non_ascii_heading_separator_rejected (test_governance_skills.SkillTests.test_non_ascii_heading_separator_rejected) ... ok
+test_ordinary_grant_cannot_modify_skill (test_governance_skills.SkillTests.test_ordinary_grant_cannot_modify_skill) ... ok
+test_placeholder_only_required_sections (test_governance_skills.SkillTests.test_placeholder_only_required_sections) ... ok
+test_reference_definition_only_required_section (test_governance_skills.SkillTests.test_reference_definition_only_required_section) ... ok
+test_review_integrity_requires_no_edits_and_unchanged_body (test_governance_skills.SkillTests.test_review_integrity_requires_no_edits_and_unchanged_body) ... ok
+test_routing_index_invalid_in_all_snapshots (test_governance_skills.SkillTests.test_routing_index_invalid_in_all_snapshots) ... ok
+test_unsafe_reference_or_resource (test_governance_skills.SkillTests.test_unsafe_reference_or_resource) ... ok
+test_worktree_inventory_and_parity (test_governance_skills.SkillTests.test_worktree_inventory_and_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 17.231s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (18 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | P1F04IssenRules[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | P1F02TargetingRules[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AR_TEST_SUMMARY {"failed":0,"passed":2,"results":[{"assertions":3,"failures":[],"id":"deterministic_smoke","positions":[-0.7694,-0.0518,-0.6671],"seed":20261202,"status":"PASS","steps":3},{"assertions":74,"cases":[{"assertions":42,"failures":[],"id":"P2-F01-T01","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T02","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T03","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T04","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T05","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T06","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T07","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T08","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T09","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"failures":[],"id":"p2_f01_input_probe","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"status":"PASS"}
+
+== governance validation ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python scripts/validate_project.py --base-ref bc007a18ecd921b9e80564b3b01a4c17914e0543
+PASSED: governance validation
+
+== governance regression tests ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -m unittest discover -s scripts -p test_*.py -v
+PASSED: governance regression tests
+
+== Godot headless import/startup smoke ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --editor --quit
+PASSED: Godot headless import/startup smoke
+
+== Godot automated tests ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --script res://tests/test_runner.gd
+PASSED: Godot automated tests
+
+CLEAN REPLACEMENT CANDIDATE VALIDATION
+Candidate: 74c641c74299180fe25fa5b0343de7e62e7b8637
+Original log SHA-256: 8a944a52e7791ada304457ae2c8a7e6a5e9adeba8073a4b89410a0c9c640323c
+
+Governance validation PASSED.
+test_asset_rejection (test_governance.CoreGovernanceTests.test_asset_rejection) ... ok
+test_baseline (test_governance.CoreGovernanceTests.test_baseline) ... ok
+test_commit_messages (test_governance.CoreGovernanceTests.test_commit_messages) ... ok
+test_deferred_needs_accepted_adr (test_governance.CoreGovernanceTests.test_deferred_needs_accepted_adr) ... ok
+test_dependency (test_governance.CoreGovernanceTests.test_dependency) ... ok
+test_goal_lock (test_governance.CoreGovernanceTests.test_goal_lock) ... ok
+test_malformed_json (test_governance.CoreGovernanceTests.test_malformed_json) ... ok
+test_one_active (test_governance.CoreGovernanceTests.test_one_active) ... ok
+test_phase_pass_requires_features (test_governance.CoreGovernanceTests.test_phase_pass_requires_features) ... ok
+test_ready_needs_gate (test_governance.CoreGovernanceTests.test_ready_needs_gate) ... ok
+test_required_file_deletion (test_governance.CoreGovernanceTests.test_required_file_deletion) ... ok
+test_spike_isolation (test_governance.CoreGovernanceTests.test_spike_isolation) ... ok
+test_unknown_feature (test_governance.CoreGovernanceTests.test_unknown_feature) ... ok
+test_accepted_adr_immutable (test_governance_hardening.HardeningTests.test_accepted_adr_immutable) ... ok
+test_authorization_parser (test_governance_hardening.HardeningTests.test_authorization_parser) ... ok
+test_batched_pass_invalid (test_governance_hardening.HardeningTests.test_batched_pass_invalid) ... ok
+test_batched_pass_valid (test_governance_hardening.HardeningTests.test_batched_pass_valid) ... ok
+test_completion_gate_valid (test_governance_hardening.HardeningTests.test_completion_gate_valid) ... ok
+test_contracts_required_and_protected (test_governance_hardening.HardeningTests.test_contracts_required_and_protected) ... ok
+test_failed_review (test_governance_hardening.HardeningTests.test_failed_review) ... ok
+test_missing_passed_case (test_governance_hardening.HardeningTests.test_missing_passed_case) ... ok
+test_owner_record_required (test_governance_hardening.HardeningTests.test_owner_record_required) ... ok
+test_preexisting_authorization (test_governance_hardening.HardeningTests.test_preexisting_authorization) ... ok
+test_remote_commit_message_checked (test_governance_hardening.HardeningTests.test_remote_commit_message_checked) ... ok
+test_same_push_adr_cannot_authorize (test_governance_hardening.HardeningTests.test_same_push_adr_cannot_authorize) ... ok
+test_accepted_product_ranges_preserve_original_scope (test_governance_hardening.HistoricalProductRangeTests.test_accepted_product_ranges_preserve_original_scope) ... ok
+test_future_explicit_maintenance_prior_base_and_unknown_fields (test_governance_hardening.HistoricalProductRangeTests.test_future_explicit_maintenance_prior_base_and_unknown_fields) ... ok
+test_invalid_adr_publication_denied_and_valid_prior_base_usable (test_governance_hardening.HistoricalProductRangeTests.test_invalid_adr_publication_denied_and_valid_prior_base_usable) ... ok
+test_published_qa_multicommit_range (test_governance_hardening.HistoricalProductRangeTests.test_published_qa_multicommit_range) ... ok
+test_direct_maintenance_publication_survives_later_unrelated_range_and_merge (test_governance_hardening.MaintenancePublicationTests.test_direct_maintenance_publication_survives_later_unrelated_range_and_merge) ... ok
+test_maintenance_proposal_cannot_be_accepted_in_place (test_governance_hardening.MaintenancePublicationTests.test_maintenance_proposal_cannot_be_accepted_in_place) ... ok
+test_maintenance_publication_must_be_direct_not_identical_tree_merge (test_governance_hardening.MaintenancePublicationTests.test_maintenance_publication_must_be_direct_not_identical_tree_merge) ... ok
+test_environment_overlay_preserves_inherited_empty_git_config (test_governance_hardening.ScopedGrantTests.test_environment_overlay_preserves_inherited_empty_git_config) ... ok
+test_git_read_failure_not_empty_scope (test_governance_hardening.ScopedGrantTests.test_git_read_failure_not_empty_scope) ... ok
+test_historical_qa_is_not_ordinary_permission (test_governance_hardening.ScopedGrantTests.test_historical_qa_is_not_ordinary_permission) ... ok
+test_historical_qa_replay_exact_wrapper_and_product_identity (test_governance_hardening.ScopedGrantTests.test_historical_qa_replay_exact_wrapper_and_product_identity) ... ok
+test_historical_qa_wrong_branch_and_missing_api_fail_closed (test_governance_hardening.ScopedGrantTests.test_historical_qa_wrong_branch_and_missing_api_fail_closed) ... ok
+test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory (test_governance_hardening.ScopedGrantTests.test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory) ... ok
+test_hosted_range_requires_exactly_one_full_nonzero_base (test_governance_hardening.ScopedGrantTests.test_hosted_range_requires_exactly_one_full_nonzero_base) ... ok
+test_malformed_and_ambiguous_path_fields_denied (test_governance_hardening.ScopedGrantTests.test_malformed_and_ambiguous_path_fields_denied) ... ok
+test_no_bootstrap_before_compatible_authorization (test_governance_hardening.ScopedGrantTests.test_no_bootstrap_before_compatible_authorization) ... ok
+test_one_bootstrap_grant_and_exact_immutable_records (test_governance_hardening.ScopedGrantTests.test_one_bootstrap_grant_and_exact_immutable_records) ... ok
+test_real_cli_mixed_base_spellings_cannot_skip_history (test_governance_hardening.ScopedGrantTests.test_real_cli_mixed_base_spellings_cannot_skip_history) ... ok
+test_staged_authoring_only_on_named_branch_exact_scope (test_governance_hardening.ScopedGrantTests.test_staged_authoring_only_on_named_branch_exact_scope) ... ok
+test_changed_head_needs_new_review (test_governance_hardening.SingleOwnerAttestationTests.test_changed_head_needs_new_review) ... ok
+test_combined_duplicate_and_early_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_combined_duplicate_and_early_approval_denied) ... ok
+test_dispatch_is_limited_to_bootstrap_pr19 (test_governance_hardening.SingleOwnerAttestationTests.test_dispatch_is_limited_to_bootstrap_pr19) ... ok
+test_edited_report_or_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_edited_report_or_approval_denied) ... ok
+test_main_integration_and_replay_use_same_single_owner_records (test_governance_hardening.SingleOwnerAttestationTests.test_main_integration_and_replay_use_same_single_owner_records) ... ok
+test_malformed_duplicate_keys_and_boolean_counts_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_duplicate_keys_and_boolean_counts_denied) ... ok
+test_malformed_json_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_json_denied) ... ok
+test_policy_is_not_candidate_approval (test_governance_hardening.SingleOwnerAttestationTests.test_policy_is_not_candidate_approval) ... ok
+test_policy_missing_altered_or_edited_denied (test_governance_hardening.SingleOwnerAttestationTests.test_policy_missing_altered_or_edited_denied) ... ok
+test_positive_distinct_records_same_transport (test_governance_hardening.SingleOwnerAttestationTests.test_positive_distinct_records_same_transport) ... ok
+test_report_only_or_owner_only_denied (test_governance_hardening.SingleOwnerAttestationTests.test_report_only_or_owner_only_denied) ... ok
+test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.SingleOwnerAttestationTests.test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_unidentifiable_or_nonpass_advisor_denied (test_governance_hardening.SingleOwnerAttestationTests.test_unidentifiable_or_nonpass_advisor_denied) ... ok
+test_wrong_hash_session_or_independence_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_hash_session_or_independence_denied) ... ok
+test_wrong_owner_or_bot_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_owner_or_bot_denied) ... ok
+test_actual_git_range_exact_head_merge_and_same_push_denial (test_governance_hardening.TrustedDeliveryTests.test_actual_git_range_exact_head_merge_and_same_push_denial) ... ok
+test_ambiguous_attestation_and_unknown_context_denied (test_governance_hardening.TrustedDeliveryTests.test_ambiguous_attestation_and_unknown_context_denied) ... ok
+test_dismissed_review_and_edited_owner_comment_denied (test_governance_hardening.TrustedDeliveryTests.test_dismissed_review_and_edited_owner_comment_denied) ... ok
+test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.TrustedDeliveryTests.test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_exact_pr_head_and_synthetic_merge_both_accepted (test_governance_hardening.TrustedDeliveryTests.test_exact_pr_head_and_synthetic_merge_both_accepted) ... ok
+test_head_or_main_moved_denied (test_governance_hardening.TrustedDeliveryTests.test_head_or_main_moved_denied) ... ok
+test_main_integration_accepted_only_with_exact_merge_mapping (test_governance_hardening.TrustedDeliveryTests.test_main_integration_accepted_only_with_exact_merge_mapping) ... ok
+test_marker_rejects_duplicate_keys_and_wrong_types (test_governance_hardening.TrustedDeliveryTests.test_marker_rejects_duplicate_keys_and_wrong_types) ... ok
+test_missing_stale_or_same_account_attestation_denied (test_governance_hardening.TrustedDeliveryTests.test_missing_stale_or_same_account_attestation_denied) ... ok
+test_replay_or_multiple_prs_denied (test_governance_hardening.TrustedDeliveryTests.test_replay_or_multiple_prs_denied) ... ok
+test_unavailable_api_and_incomplete_pagination_denied (test_governance_hardening.TrustedDeliveryTests.test_unavailable_api_and_incomplete_pagination_denied) ... ok
+test_wrong_head_base_and_synthetic_tree_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_head_base_and_synthetic_tree_denied) ... ok
+test_wrong_source_repo_and_gameplay_pr_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_source_repo_and_gameplay_pr_denied) ... ok
+test_approved_ledger_requires_status_author_modifications_and_notice_treatment (test_governance_provenance.ProvenanceUnitTests.test_approved_ledger_requires_status_author_modifications_and_notice_treatment) ... ok
+test_approved_source_and_asset_pass (test_governance_provenance.ProvenanceUnitTests.test_approved_source_and_asset_pass) ... ok
+test_exact_manifest_id_and_pinned_source_metadata (test_governance_provenance.ProvenanceUnitTests.test_exact_manifest_id_and_pinned_source_metadata) ... ok
+test_fail_closed_license_classes (test_governance_provenance.ProvenanceUnitTests.test_fail_closed_license_classes) ... ok
+test_metadata_and_local_proof_symlinks_are_rejected (test_governance_provenance.ProvenanceUnitTests.test_metadata_and_local_proof_symlinks_are_rejected) ... ok
+test_notice_obligation_and_actual_text_are_required (test_governance_provenance.ProvenanceUnitTests.test_notice_obligation_and_actual_text_are_required) ... ok
+test_project_owned_archive_passes (test_governance_provenance.ProvenanceUnitTests.test_project_owned_archive_passes) ... ok
+test_project_owned_requires_kind_feature_and_bootstrap_ledger (test_governance_provenance.ProvenanceUnitTests.test_project_owned_requires_kind_feature_and_bootstrap_ledger) ... ok
+test_unregistered_inactive_duplicate_and_path_rejected (test_governance_provenance.ProvenanceUnitTests.test_unregistered_inactive_duplicate_and_path_rejected) ... ok
+test_worktree_presence_and_type_are_independent_from_index (test_governance_provenance.ProvenanceUnitTests.test_worktree_presence_and_type_are_independent_from_index) ... ok
+test_actual_phase_template_accepts_populated_report (test_governance_skills.EvidenceTests.test_actual_phase_template_accepts_populated_report) ... ok
+test_annotated_visible_conflicting_verdict (test_governance_skills.EvidenceTests.test_annotated_visible_conflicting_verdict) ... ok
+test_code_sample_is_not_mandatory_test_evidence (test_governance_skills.EvidenceTests.test_code_sample_is_not_mandatory_test_evidence) ... ok
+test_exact_legacy_witnesses_and_current (test_governance_skills.EvidenceTests.test_exact_legacy_witnesses_and_current) ... ok
+test_explicit_manual_mode_supplementary_refs_and_placeholders (test_governance_skills.EvidenceTests.test_explicit_manual_mode_supplementary_refs_and_placeholders) ... ok
+test_inline_backticks_do_not_open_evidence_fences (test_governance_skills.EvidenceTests.test_inline_backticks_do_not_open_evidence_fences) ... ok
+test_mandatory_real_spec_cannot_be_waived (test_governance_skills.EvidenceTests.test_mandatory_real_spec_cannot_be_waived) ... ok
+test_manual_case_header_layout_and_coverage (test_governance_skills.EvidenceTests.test_manual_case_header_layout_and_coverage) ... ok
+test_nested_fields_and_raw_html_proof_profile (test_governance_skills.EvidenceTests.test_nested_fields_and_raw_html_proof_profile) ... ok
+test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence (test_governance_skills.EvidenceTests.test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence) ... ok
+test_phase_findings_verdict_and_member_ancestry (test_governance_skills.EvidenceTests.test_phase_findings_verdict_and_member_ancestry) ... ok
+test_real_p1_f03_matrix_ignores_supplementary_case_reference (test_governance_skills.EvidenceTests.test_real_p1_f03_matrix_ignores_supplementary_case_reference) ... ok
+test_review_findings_must_match_final_counts (test_governance_skills.EvidenceTests.test_review_findings_must_match_final_counts) ... ok
+test_strict_forward_identity_verdict_and_cases (test_governance_skills.EvidenceTests.test_strict_forward_identity_verdict_and_cases) ... ok
+test_unrelated_manual_or_dod_link_rejected (test_governance_skills.EvidenceTests.test_unrelated_manual_or_dod_link_rejected) ... ok
+test_verdict_in_comment_or_rejected_example_and_extra_role (test_governance_skills.EvidenceTests.test_verdict_in_comment_or_rejected_example_and_extra_role) ... ok
+test_visible_markdown_comments_preserve_evidence (test_governance_skills.EvidenceTests.test_visible_markdown_comments_preserve_evidence) ... ok
+test_wrapped_report_fields_and_link_definitions (test_governance_skills.EvidenceTests.test_wrapped_report_fields_and_link_definitions) ... ok
+test_staged_and_historical_range_do_not_mix_worktree (test_governance_skills.PublicCLITests.test_staged_and_historical_range_do_not_mix_worktree) ... ok
+test_comment_only_required_section (test_governance_skills.SkillTests.test_comment_only_required_section) ... ok
+test_exact_git_index_ref_and_export (test_governance_skills.SkillTests.test_exact_git_index_ref_and_export) ... ok
+test_heading_missing_duplicate_fenced (test_governance_skills.SkillTests.test_heading_missing_duplicate_fenced) ... ok
+test_invalid_archive_inventory_mode_and_bytes (test_governance_skills.SkillTests.test_invalid_archive_inventory_mode_and_bytes) ... ok
+test_metadata_duplicate_and_wrong_name (test_governance_skills.SkillTests.test_metadata_duplicate_and_wrong_name) ... ok
+test_non_ascii_heading_separator_rejected (test_governance_skills.SkillTests.test_non_ascii_heading_separator_rejected) ... ok
+test_ordinary_grant_cannot_modify_skill (test_governance_skills.SkillTests.test_ordinary_grant_cannot_modify_skill) ... ok
+test_placeholder_only_required_sections (test_governance_skills.SkillTests.test_placeholder_only_required_sections) ... ok
+test_reference_definition_only_required_section (test_governance_skills.SkillTests.test_reference_definition_only_required_section) ... ok
+test_review_integrity_requires_no_edits_and_unchanged_body (test_governance_skills.SkillTests.test_review_integrity_requires_no_edits_and_unchanged_body) ... ok
+test_routing_index_invalid_in_all_snapshots (test_governance_skills.SkillTests.test_routing_index_invalid_in_all_snapshots) ... ok
+test_unsafe_reference_or_resource (test_governance_skills.SkillTests.test_unsafe_reference_or_resource) ... ok
+test_worktree_inventory_and_parity (test_governance_skills.SkillTests.test_worktree_inventory_and_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 17.387s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AR_TEST_SUMMARY {"failed":0,"passed":2,"results":[{"assertions":3,"failures":[],"id":"deterministic_smoke","positions":[-0.7694,-0.0518,-0.6671],"seed":20261202,"status":"PASS","steps":3},{"assertions":74,"cases":[{"assertions":42,"failures":[],"id":"P2-F01-T01","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T02","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T03","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T04","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T05","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T06","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T07","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T08","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T09","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"failures":[],"id":"p2_f01_input_probe","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"status":"PASS"}
+
+== governance validation ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python scripts/validate_project.py --base-ref bc007a18ecd921b9e80564b3b01a4c17914e0543
+PASSED: governance validation
+
+== governance regression tests ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -m unittest discover -s scripts -p test_*.py -v
+PASSED: governance regression tests
+
+== Godot headless import/startup smoke ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --editor --quit
+PASSED: Godot headless import/startup smoke
+
+== Godot automated tests ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --script res://tests/test_runner.gd
+PASSED: Godot automated tests
+
+EXACT REMOTE CANDIDATE VALIDATION
+Candidate: 74d0320690226a29cbaf9254e15be937309d556e
+Original log SHA-256: be6fbfd151f54f207919a8b903e8abdcd78472ca29bcd786a3faafa04e668bbc
+
+Governance validation PASSED.
+test_asset_rejection (test_governance.CoreGovernanceTests.test_asset_rejection) ... ok
+test_baseline (test_governance.CoreGovernanceTests.test_baseline) ... ok
+test_commit_messages (test_governance.CoreGovernanceTests.test_commit_messages) ... ok
+test_deferred_needs_accepted_adr (test_governance.CoreGovernanceTests.test_deferred_needs_accepted_adr) ... ok
+test_dependency (test_governance.CoreGovernanceTests.test_dependency) ... ok
+test_goal_lock (test_governance.CoreGovernanceTests.test_goal_lock) ... ok
+test_malformed_json (test_governance.CoreGovernanceTests.test_malformed_json) ... ok
+test_one_active (test_governance.CoreGovernanceTests.test_one_active) ... ok
+test_phase_pass_requires_features (test_governance.CoreGovernanceTests.test_phase_pass_requires_features) ... ok
+test_ready_needs_gate (test_governance.CoreGovernanceTests.test_ready_needs_gate) ... ok
+test_required_file_deletion (test_governance.CoreGovernanceTests.test_required_file_deletion) ... ok
+test_spike_isolation (test_governance.CoreGovernanceTests.test_spike_isolation) ... ok
+test_unknown_feature (test_governance.CoreGovernanceTests.test_unknown_feature) ... ok
+test_accepted_adr_immutable (test_governance_hardening.HardeningTests.test_accepted_adr_immutable) ... ok
+test_authorization_parser (test_governance_hardening.HardeningTests.test_authorization_parser) ... ok
+test_batched_pass_invalid (test_governance_hardening.HardeningTests.test_batched_pass_invalid) ... ok
+test_batched_pass_valid (test_governance_hardening.HardeningTests.test_batched_pass_valid) ... ok
+test_completion_gate_valid (test_governance_hardening.HardeningTests.test_completion_gate_valid) ... ok
+test_contracts_required_and_protected (test_governance_hardening.HardeningTests.test_contracts_required_and_protected) ... ok
+test_failed_review (test_governance_hardening.HardeningTests.test_failed_review) ... ok
+test_missing_passed_case (test_governance_hardening.HardeningTests.test_missing_passed_case) ... ok
+test_owner_record_required (test_governance_hardening.HardeningTests.test_owner_record_required) ... ok
+test_preexisting_authorization (test_governance_hardening.HardeningTests.test_preexisting_authorization) ... ok
+test_remote_commit_message_checked (test_governance_hardening.HardeningTests.test_remote_commit_message_checked) ... ok
+test_same_push_adr_cannot_authorize (test_governance_hardening.HardeningTests.test_same_push_adr_cannot_authorize) ... ok
+test_accepted_product_ranges_preserve_original_scope (test_governance_hardening.HistoricalProductRangeTests.test_accepted_product_ranges_preserve_original_scope) ... ok
+test_future_explicit_maintenance_prior_base_and_unknown_fields (test_governance_hardening.HistoricalProductRangeTests.test_future_explicit_maintenance_prior_base_and_unknown_fields) ... ok
+test_invalid_adr_publication_denied_and_valid_prior_base_usable (test_governance_hardening.HistoricalProductRangeTests.test_invalid_adr_publication_denied_and_valid_prior_base_usable) ... ok
+test_published_qa_multicommit_range (test_governance_hardening.HistoricalProductRangeTests.test_published_qa_multicommit_range) ... ok
+test_direct_maintenance_publication_survives_later_unrelated_range_and_merge (test_governance_hardening.MaintenancePublicationTests.test_direct_maintenance_publication_survives_later_unrelated_range_and_merge) ... ok
+test_maintenance_proposal_cannot_be_accepted_in_place (test_governance_hardening.MaintenancePublicationTests.test_maintenance_proposal_cannot_be_accepted_in_place) ... ok
+test_maintenance_publication_must_be_direct_not_identical_tree_merge (test_governance_hardening.MaintenancePublicationTests.test_maintenance_publication_must_be_direct_not_identical_tree_merge) ... ok
+test_environment_overlay_preserves_inherited_empty_git_config (test_governance_hardening.ScopedGrantTests.test_environment_overlay_preserves_inherited_empty_git_config) ... ok
+test_git_read_failure_not_empty_scope (test_governance_hardening.ScopedGrantTests.test_git_read_failure_not_empty_scope) ... ok
+test_historical_qa_is_not_ordinary_permission (test_governance_hardening.ScopedGrantTests.test_historical_qa_is_not_ordinary_permission) ... ok
+test_historical_qa_replay_exact_wrapper_and_product_identity (test_governance_hardening.ScopedGrantTests.test_historical_qa_replay_exact_wrapper_and_product_identity) ... ok
+test_historical_qa_wrong_branch_and_missing_api_fail_closed (test_governance_hardening.ScopedGrantTests.test_historical_qa_wrong_branch_and_missing_api_fail_closed) ... ok
+test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory (test_governance_hardening.ScopedGrantTests.test_hosted_missing_base_ref_fails_closed_but_local_full_tree_is_advisory) ... ok
+test_hosted_range_requires_exactly_one_full_nonzero_base (test_governance_hardening.ScopedGrantTests.test_hosted_range_requires_exactly_one_full_nonzero_base) ... ok
+test_malformed_and_ambiguous_path_fields_denied (test_governance_hardening.ScopedGrantTests.test_malformed_and_ambiguous_path_fields_denied) ... ok
+test_no_bootstrap_before_compatible_authorization (test_governance_hardening.ScopedGrantTests.test_no_bootstrap_before_compatible_authorization) ... ok
+test_one_bootstrap_grant_and_exact_immutable_records (test_governance_hardening.ScopedGrantTests.test_one_bootstrap_grant_and_exact_immutable_records) ... ok
+test_real_cli_mixed_base_spellings_cannot_skip_history (test_governance_hardening.ScopedGrantTests.test_real_cli_mixed_base_spellings_cannot_skip_history) ... ok
+test_staged_authoring_only_on_named_branch_exact_scope (test_governance_hardening.ScopedGrantTests.test_staged_authoring_only_on_named_branch_exact_scope) ... ok
+test_changed_head_needs_new_review (test_governance_hardening.SingleOwnerAttestationTests.test_changed_head_needs_new_review) ... ok
+test_combined_duplicate_and_early_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_combined_duplicate_and_early_approval_denied) ... ok
+test_dispatch_is_limited_to_bootstrap_pr19 (test_governance_hardening.SingleOwnerAttestationTests.test_dispatch_is_limited_to_bootstrap_pr19) ... ok
+test_edited_report_or_approval_denied (test_governance_hardening.SingleOwnerAttestationTests.test_edited_report_or_approval_denied) ... ok
+test_main_integration_and_replay_use_same_single_owner_records (test_governance_hardening.SingleOwnerAttestationTests.test_main_integration_and_replay_use_same_single_owner_records) ... ok
+test_malformed_duplicate_keys_and_boolean_counts_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_duplicate_keys_and_boolean_counts_denied) ... ok
+test_malformed_json_denied (test_governance_hardening.SingleOwnerAttestationTests.test_malformed_json_denied) ... ok
+test_policy_is_not_candidate_approval (test_governance_hardening.SingleOwnerAttestationTests.test_policy_is_not_candidate_approval) ... ok
+test_policy_missing_altered_or_edited_denied (test_governance_hardening.SingleOwnerAttestationTests.test_policy_missing_altered_or_edited_denied) ... ok
+test_positive_distinct_records_same_transport (test_governance_hardening.SingleOwnerAttestationTests.test_positive_distinct_records_same_transport) ... ok
+test_report_only_or_owner_only_denied (test_governance_hardening.SingleOwnerAttestationTests.test_report_only_or_owner_only_denied) ... ok
+test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.SingleOwnerAttestationTests.test_single_owner_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_unidentifiable_or_nonpass_advisor_denied (test_governance_hardening.SingleOwnerAttestationTests.test_unidentifiable_or_nonpass_advisor_denied) ... ok
+test_wrong_hash_session_or_independence_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_hash_session_or_independence_denied) ... ok
+test_wrong_owner_or_bot_denied (test_governance_hardening.SingleOwnerAttestationTests.test_wrong_owner_or_bot_denied) ... ok
+test_actual_git_range_exact_head_merge_and_same_push_denial (test_governance_hardening.TrustedDeliveryTests.test_actual_git_range_exact_head_merge_and_same_push_denial) ... ok
+test_ambiguous_attestation_and_unknown_context_denied (test_governance_hardening.TrustedDeliveryTests.test_ambiguous_attestation_and_unknown_context_denied) ... ok
+test_dismissed_review_and_edited_owner_comment_denied (test_governance_hardening.TrustedDeliveryTests.test_dismissed_review_and_edited_owner_comment_denied) ... ok
+test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology (test_governance_hardening.TrustedDeliveryTests.test_distinct_account_integration_rejects_missing_late_or_ambiguous_chronology) ... ok
+test_exact_pr_head_and_synthetic_merge_both_accepted (test_governance_hardening.TrustedDeliveryTests.test_exact_pr_head_and_synthetic_merge_both_accepted) ... ok
+test_head_or_main_moved_denied (test_governance_hardening.TrustedDeliveryTests.test_head_or_main_moved_denied) ... ok
+test_main_integration_accepted_only_with_exact_merge_mapping (test_governance_hardening.TrustedDeliveryTests.test_main_integration_accepted_only_with_exact_merge_mapping) ... ok
+test_marker_rejects_duplicate_keys_and_wrong_types (test_governance_hardening.TrustedDeliveryTests.test_marker_rejects_duplicate_keys_and_wrong_types) ... ok
+test_missing_stale_or_same_account_attestation_denied (test_governance_hardening.TrustedDeliveryTests.test_missing_stale_or_same_account_attestation_denied) ... ok
+test_replay_or_multiple_prs_denied (test_governance_hardening.TrustedDeliveryTests.test_replay_or_multiple_prs_denied) ... ok
+test_unavailable_api_and_incomplete_pagination_denied (test_governance_hardening.TrustedDeliveryTests.test_unavailable_api_and_incomplete_pagination_denied) ... ok
+test_wrong_head_base_and_synthetic_tree_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_head_base_and_synthetic_tree_denied) ... ok
+test_wrong_source_repo_and_gameplay_pr_denied (test_governance_hardening.TrustedDeliveryTests.test_wrong_source_repo_and_gameplay_pr_denied) ... ok
+test_approved_ledger_requires_status_author_modifications_and_notice_treatment (test_governance_provenance.ProvenanceUnitTests.test_approved_ledger_requires_status_author_modifications_and_notice_treatment) ... ok
+test_approved_source_and_asset_pass (test_governance_provenance.ProvenanceUnitTests.test_approved_source_and_asset_pass) ... ok
+test_exact_manifest_id_and_pinned_source_metadata (test_governance_provenance.ProvenanceUnitTests.test_exact_manifest_id_and_pinned_source_metadata) ... ok
+test_fail_closed_license_classes (test_governance_provenance.ProvenanceUnitTests.test_fail_closed_license_classes) ... ok
+test_metadata_and_local_proof_symlinks_are_rejected (test_governance_provenance.ProvenanceUnitTests.test_metadata_and_local_proof_symlinks_are_rejected) ... ok
+test_notice_obligation_and_actual_text_are_required (test_governance_provenance.ProvenanceUnitTests.test_notice_obligation_and_actual_text_are_required) ... ok
+test_project_owned_archive_passes (test_governance_provenance.ProvenanceUnitTests.test_project_owned_archive_passes) ... ok
+test_project_owned_requires_kind_feature_and_bootstrap_ledger (test_governance_provenance.ProvenanceUnitTests.test_project_owned_requires_kind_feature_and_bootstrap_ledger) ... ok
+test_unregistered_inactive_duplicate_and_path_rejected (test_governance_provenance.ProvenanceUnitTests.test_unregistered_inactive_duplicate_and_path_rejected) ... ok
+test_worktree_presence_and_type_are_independent_from_index (test_governance_provenance.ProvenanceUnitTests.test_worktree_presence_and_type_are_independent_from_index) ... ok
+test_actual_phase_template_accepts_populated_report (test_governance_skills.EvidenceTests.test_actual_phase_template_accepts_populated_report) ... ok
+test_annotated_visible_conflicting_verdict (test_governance_skills.EvidenceTests.test_annotated_visible_conflicting_verdict) ... ok
+test_code_sample_is_not_mandatory_test_evidence (test_governance_skills.EvidenceTests.test_code_sample_is_not_mandatory_test_evidence) ... ok
+test_exact_legacy_witnesses_and_current (test_governance_skills.EvidenceTests.test_exact_legacy_witnesses_and_current) ... ok
+test_explicit_manual_mode_supplementary_refs_and_placeholders (test_governance_skills.EvidenceTests.test_explicit_manual_mode_supplementary_refs_and_placeholders) ... ok
+test_inline_backticks_do_not_open_evidence_fences (test_governance_skills.EvidenceTests.test_inline_backticks_do_not_open_evidence_fences) ... ok
+test_mandatory_real_spec_cannot_be_waived (test_governance_skills.EvidenceTests.test_mandatory_real_spec_cannot_be_waived) ... ok
+test_manual_case_header_layout_and_coverage (test_governance_skills.EvidenceTests.test_manual_case_header_layout_and_coverage) ... ok
+test_nested_fields_and_raw_html_proof_profile (test_governance_skills.EvidenceTests.test_nested_fields_and_raw_html_proof_profile) ... ok
+test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence (test_governance_skills.EvidenceTests.test_non_ascii_fence_suffix_cannot_supply_or_hide_evidence) ... ok
+test_phase_findings_verdict_and_member_ancestry (test_governance_skills.EvidenceTests.test_phase_findings_verdict_and_member_ancestry) ... ok
+test_real_p1_f03_matrix_ignores_supplementary_case_reference (test_governance_skills.EvidenceTests.test_real_p1_f03_matrix_ignores_supplementary_case_reference) ... ok
+test_review_findings_must_match_final_counts (test_governance_skills.EvidenceTests.test_review_findings_must_match_final_counts) ... ok
+test_strict_forward_identity_verdict_and_cases (test_governance_skills.EvidenceTests.test_strict_forward_identity_verdict_and_cases) ... ok
+test_unrelated_manual_or_dod_link_rejected (test_governance_skills.EvidenceTests.test_unrelated_manual_or_dod_link_rejected) ... ok
+test_verdict_in_comment_or_rejected_example_and_extra_role (test_governance_skills.EvidenceTests.test_verdict_in_comment_or_rejected_example_and_extra_role) ... ok
+test_visible_markdown_comments_preserve_evidence (test_governance_skills.EvidenceTests.test_visible_markdown_comments_preserve_evidence) ... ok
+test_wrapped_report_fields_and_link_definitions (test_governance_skills.EvidenceTests.test_wrapped_report_fields_and_link_definitions) ... ok
+test_staged_and_historical_range_do_not_mix_worktree (test_governance_skills.PublicCLITests.test_staged_and_historical_range_do_not_mix_worktree) ... ok
+test_comment_only_required_section (test_governance_skills.SkillTests.test_comment_only_required_section) ... ok
+test_exact_git_index_ref_and_export (test_governance_skills.SkillTests.test_exact_git_index_ref_and_export) ... ok
+test_heading_missing_duplicate_fenced (test_governance_skills.SkillTests.test_heading_missing_duplicate_fenced) ... ok
+test_invalid_archive_inventory_mode_and_bytes (test_governance_skills.SkillTests.test_invalid_archive_inventory_mode_and_bytes) ... ok
+test_metadata_duplicate_and_wrong_name (test_governance_skills.SkillTests.test_metadata_duplicate_and_wrong_name) ... ok
+test_non_ascii_heading_separator_rejected (test_governance_skills.SkillTests.test_non_ascii_heading_separator_rejected) ... ok
+test_ordinary_grant_cannot_modify_skill (test_governance_skills.SkillTests.test_ordinary_grant_cannot_modify_skill) ... ok
+test_placeholder_only_required_sections (test_governance_skills.SkillTests.test_placeholder_only_required_sections) ... ok
+test_reference_definition_only_required_section (test_governance_skills.SkillTests.test_reference_definition_only_required_section) ... ok
+test_review_integrity_requires_no_edits_and_unchanged_body (test_governance_skills.SkillTests.test_review_integrity_requires_no_edits_and_unchanged_body) ... ok
+test_routing_index_invalid_in_all_snapshots (test_governance_skills.SkillTests.test_routing_index_invalid_in_all_snapshots) ... ok
+test_unsafe_reference_or_resource (test_governance_skills.SkillTests.test_unsafe_reference_or_resource) ... ok
+test_worktree_inventory_and_parity (test_governance_skills.SkillTests.test_worktree_inventory_and_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 18.293s
+
+OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AR_TEST_SUMMARY {"failed":0,"passed":2,"results":[{"assertions":3,"failures":[],"id":"deterministic_smoke","positions":[-0.7694,-0.0518,-0.6671],"seed":20261202,"status":"PASS","steps":3},{"assertions":74,"cases":[{"assertions":42,"failures":[],"id":"P2-F01-T01","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T02","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T03","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T04","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T05","status":"PASS","trace":{}},{"assertions":3,"failures":[],"id":"P2-F01-T06","status":"PASS","trace":{}},{"assertions":4,"failures":[],"id":"P2-F01-T07","status":"PASS","trace":{}},{"assertions":7,"failures":[],"id":"P2-F01-T08","status":"PASS","trace":{}},{"assertions":2,"failures":[],"id":"P2-F01-T09","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"failures":[],"id":"p2_f01_input_probe","status":"PASS","trace":{"edges":[{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, -1.0)","edge":"pressed","sequence":0,"tick":0},{"action":"attack","device_id":1,"device_kind":"gamepad","direction":"(0.0, -1.0)","edge":"pressed","sequence":1,"tick":1},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.6875, 0.0)","edge":"pressed","sequence":2,"tick":2},{"action":"move_right","device_id":1,"device_kind":"gamepad","direction":"(0.0, 0.0)","edge":"released","sequence":3,"tick":2},{"action":"move_up","device_id":0,"device_kind":"keyboard","direction":"(0.0, 0.0)","edge":"released","sequence":4,"tick":2}],"samples":[{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":0},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":1},{"device":{"id":1,"kind":"gamepad"},"direction":"(0.6875, 0.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, -1.0)","tick":2},{"device":{"id":0,"kind":"keyboard"},"direction":"(0.0, 0.0)","tick":2}]}}],"status":"PASS"}
+
+== governance validation ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python scripts/validate_project.py --base-ref bc007a18ecd921b9e80564b3b01a4c17914e0543
+PASSED: governance validation
+
+== governance regression tests ==
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -m unittest discover -s scripts -p test_*.py -v
+PASSED: governance regression tests
+
+== Godot headless import/startup smoke ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --editor --quit
+PASSED: Godot headless import/startup smoke
+
+== Godot automated tests ==
+$ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --script res://tests/test_runner.gd
+PASSED: Godot automated tests
+
+=== ADR-0026 Windows capability witness ===
+Native Windows 11 Enterprise 26300, Standard PS/2 Keyboard and HID Keyboard Device both PnP status OK.
+NVIDIA RTX A1000 Laptop GPU driver 32.0.15.9672. Godot v4.7.2.stable.official.ed1daf0bf, Vulkan 1.4.329, Forward+.
+The preflight used the unchanged camera spike on the local pre-publication planning tree at 3058a19bd06d95b4fe75dca278dc3c7075c0980d (product tree identical to bc007a18ecd921b9e80564b3b01a4c17914e0543).
+Three native runs: Godot --path . --resolution 1280x720 --disable-vsync --max-fps CAP --audio-driver Dummy --print-fps --quit-after CAP_TIMES_38 res://spikes/camera/camera_spike.tscn
+After five one-second print samples, 30 steady samples per cap:
+  30: min 30, median 30, max 30, 30/30 within 15%
+  60: min 60, median 60, max 60, 30/30 within 15%
+ 120: min 118, median 120, max 120, 30/30 within 15%
+Raw output and summary: local station %TEMP%/ash-p2-f02-render-preflight-20261206-175132/{fps-30.log,fps-60.log,fps-120.log,fps-summary.json}.
+Separate capture on publication worktree (same spike): Godot --path . --resolution 1280x720 --disable-vsync --audio-driver Dummy --write-movie keyboard-route-capture.avi --fixed-fps 60 --quit-after 120 res://spikes/camera/camera_spike.tscn
+Movie mode 1280x720 @ 60 FPS; 120 frames; loop exit 0. AVI 7246660 bytes, sha256 ca666e3a426ce182ad2954d3cfab94be6af442f020e4f687609376175fef00e2.
+Game Bar Microsoft.XboxGamingOverlay 7.326.11042.0 and Microsoft.ScreenSketch 11.2609.15.0 installed.
+This preflight establishes station capability. T11, T12 and T14 on the motor remain PLANNED.

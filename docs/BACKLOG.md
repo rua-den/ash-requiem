@@ -10,6 +10,10 @@ This file stores useful ideas that are **not authorized work** for the active Co
 - After P7, the owner may choose a next milestone through an ADR.
 - Rejected ideas remain useful evidence and should not be repeatedly reintroduced without new information.
 
+## Deferred mandatory v1 proof
+
+The physical standard-gamepad procedure reserved as P2-F02-T13 is now mandatory at [P7-F04](FEATURE_CATALOG.md#p7-f04--windows-build-and-packaging) under [ADR-0026](decisions/ADR-0026-p2-f02-keyboard-first-controller-proof.md). Run the [original controller procedure](https://github.com/rua-den/ash-requiem/blob/7868db07f9406696e64a0dec8224a1a16498f15d/docs/evidence/P2-F02/manual-validation-plan.md#4-t13--physical-standard-gamepad-on-windows) on the exact packaged Windows candidate and retain the observations, logs and recording before P7-F04 PASS. This is a v1 acceptance obligation.
+
 ## Post-v1 candidate areas
 
 | ID | Idea | Why parked | Unlock condition |
