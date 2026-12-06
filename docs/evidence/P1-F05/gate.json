@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "feature_id": "P1-F05",
+  "spec": "docs/features/P1-F05-spike-synthesis-and-production-boundary.md",
+  "candidate_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8",
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P1-F05/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F05/test-report.md",
+    "required_case_ids": [
+      "P1-F05-T01",
+      "P1-F05-T02",
+      "P1-F05-T03",
+      "P1-F05-T04",
+      "P1-F05-T05",
+      "P1-F05-T06"
+    ],
+    "passed_case_ids": [
+      "P1-F05-T01",
+      "P1-F05-T02",
+      "P1-F05-T03",
+      "P1-F05-T04",
+      "P1-F05-T05",
+      "P1-F05-T06"
+    ]
+  },
+  "manual_validation": {
+    "verdict": "NOT_REQUIRED",
+    "report": null,
+    "reason": "This documentation-only synthesis creates no new interactive behavior. It cross-reviews the four accepted native playtest reports and reruns existing locked headless runtime checks."
+  },
+  "scope_audit": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F05/review-report.md",
+    "candidate_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8"
+  },
+  "review": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F05/review-report.md",
+    "reviewed_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P1-F05/review-report.md"
+  },
+  "remote_ci": {
+    "verdict": "PENDING_AT_PUSH",
+    "run_url": null
+  }
+}

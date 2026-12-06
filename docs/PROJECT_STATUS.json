@@ -5,8 +5,8 @@
     "revision": 1,
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
-  "active_phase": "P1",
-  "active_feature": "P1-F05",
+  "active_phase": "P2",
+  "active_feature": "P2-F01",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -16,15 +16,18 @@
       "verified_commit": "0e517909fcd08ba568111ba1a640324d61349c14"
     },
     "P1": {
-      "status": "IN_PROGRESS",
-      "gate_evidence": [],
-      "verified_commit": null,
-      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 targeting comparison passed with ADR-0023. All four spikes are PASS. P1-F05 plans synthesis after verified integration."
+      "status": "PASS",
+      "gate_evidence": [
+        "docs/evidence/P1/phase-gate-report.md"
+      ],
+      "verified_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8",
+      "notes": "The four spikes and synthesis meet the P1 exit gate under the accepted design ADRs."
     },
     "P2": {
-      "status": "PLANNED",
+      "status": "BLOCKED",
       "gate_evidence": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "notes": "Planning handoff. P2-F01 requires its own readiness before execution."
     },
     "P3": {
       "status": "PLANNED",
@@ -210,12 +213,26 @@
       "verified_commit": "3b14a2e3216113d0081f9f4efa5b4949a867902f"
     },
     "P1-F05": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "spec": "docs/features/P1-F05-spike-synthesis-and-production-boundary.md",
-      "blockers": ["Verify P1-F02 integrated main CI and complete the P1-F05 synthesis readiness packet and independent readiness review."]
+      "gate_evidence": "docs/evidence/P1-F05/gate.json",
+      "blockers": [],
+      "notes": "T01–T06 and independent review are bound to the exact four-spike synthesis. The phase gate records all five witnesses.",
+      "test_evidence": [
+        "docs/evidence/P1-F05/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P1-F05/review-report.md"
+      ],
+      "verified_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8"
     },
     "P2-F01": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F01-timestamped-input-collector-and-buffer.md",
+      "blockers": [
+        "Finalize the P2-F01 scope, acceptance matrix and independent readiness review."
+      ],
+      "notes": "Planning only. Preserve the accepted P1 production boundary and catalog dependencies."
     },
     "P2-F02": {
       "status": "PLANNED"
@@ -350,6 +367,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "Codex",
-    "reason": "Recorded verified P1-F02 completion and the P1-F05 BLOCKED planning handoff. Required CI gates are tracked by the delivery receipt."
+    "reason": "Recorded P1-F05 synthesis, P1 phase closure and bounded P2-F01 planning handoff under ADR-0024."
   }
 }
