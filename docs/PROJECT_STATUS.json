@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F01",
+  "active_feature": "P2-F02",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -27,7 +27,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P2-F01 is authorized for execution after independent readiness on accepted ADR-0025."
+      "notes": "P2-F01 collector passed. P2-F02 is BLOCKED for separate readiness and mandatory physical controller proof."
     },
     "P3": {
       "status": "PLANNED",
@@ -227,14 +227,26 @@
       "verified_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8"
     },
     "P2-F01": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P2-F01-timestamped-input-collector-and-buffer.md",
       "blockers": [],
-      "notes": "Independent Stage A READY under published ADR-0025. Physical controller proof remains mandatory at P2-F02.",
-      "gate_evidence": "docs/evidence/P2-F01/gate.json"
+      "notes": "Exact input collector candidate passed T01–T10 and independent review. ADR-0025 assigns physical controller proof to P2-F02.",
+      "gate_evidence": "docs/evidence/P2-F01/gate.json",
+      "verified_commit": "21738502229feb1611081b32de75217f8cc0deb5",
+      "test_evidence": [
+        "docs/evidence/P2-F01/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P2-F01/review-report.md"
+      ]
     },
     "P2-F02": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
+      "blockers": [
+        "Complete motor readiness and arrange the standard physical controller Windows proof required by ADR-0025."
+      ],
+      "notes": "Planning handoff. A failed or unavailable physical controller smoke blocks P2-F02 PASS."
     },
     "P2-F03": {
       "status": "PLANNED"
@@ -366,6 +378,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "Codex",
-    "reason": "Recorded P2-F01 READY and started the P2 phase under accepted ADR-0025."
+    "reason": "Recorded P2-F01 completion evidence and bounded P2-F02 planning handoff under ADR-0025."
   }
 }

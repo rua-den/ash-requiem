@@ -1,7 +1,7 @@
 # P2-F01 — Timestamped input collector and buffer
 
 - **Phase:** P2
-- **Status:** READY
+- **Status:** PASS
 - **Depends on:** P1-F05
 - **Planning base:** `af25cb29b7155331c8c601a990d3492a9332e373`
 - **Authority:** [ADR-0025](../decisions/ADR-0025-p2-f01-input-parity-and-delivery.md), accepted on `24809933817c76b328f48d04c0d23e4bc7c2fd57`
@@ -64,3 +64,7 @@ Native scripted replay checks the real Windows runtime and event pipeline. Physi
 Record deterministic flags, toolchain and platform, full candidate SHA and tree, per-case assertions, raw exit codes and logs, repeat traces and native export launch result. Check no unbounded input storage, allocation proportional to accepted events, bounded scanning and deterministic reset. The production component and fixture are project-owned. Track intentional local failures and fixes. Independent product review inspects all source, runner, convention and InputMap changes, checks device lifecycle, edge ordering and authority, and verifies the exact final evidence/status range. The builder is Luna medium after READY; Advisor and QA remain separate.
 
 Before delivery discard or replace the isolated candidate. After delivery follow governance for narrowly authorized rollback of the feature paths and metadata, retaining original proof and blocking dependent release until validated. Finish only with the complete gate, tests, scope and review PASS, zero BLOCKER/MAJOR, DoD complete and exact required PR and integrated main CI. Hand P2-F02 a BLOCKED planning stub carrying the real-controller gate and separate readiness.
+
+## 7. Completion and handoff
+
+The exact product candidate `21738502229feb1611081b32de75217f8cc0deb5` passed T01–T10 and independent review. See the [test report](../evidence/P2-F01/test-report.md) and [independent review](../evidence/P2-F01/review-report.md). Required PR and integrated main CI govern delivery. [P2-F02](P2-F02-camera-relative-player-motor.md) is BLOCKED for its own readiness and retains the physical controller gate from ADR-0025.
