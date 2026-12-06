@@ -1,6 +1,6 @@
 # P2-F05 — CombatAction resource and validator
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependency:** P1-F05 PASS at `e02fb59815809d27b564b4d87e2ed824094d48e8`.
 - **Planning base:** `1185f41380c935dc5c98182d684cec096ae0a41b`.
 - **Decisions:** ADR-0018 for timing and hit policy, ADR-0023 for targeting bounds, ADR-0024 for synthesis.
