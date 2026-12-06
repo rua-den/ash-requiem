@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "feature_id": "P1-F02",
+  "spec": "docs/features/P1-F02-manual-direction-soft-and-hard-targeting-spike.md",
+  "candidate_commit": "51c0b85661a9bcf432f22a3870e23d17520f5593",
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P1-F02/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F02/test-report.md",
+    "required_case_ids": [
+      "P1-F02-T01",
+      "P1-F02-T02",
+      "P1-F02-T03",
+      "P1-F02-T04",
+      "P1-F02-T05",
+      "P1-F02-T06",
+      "P1-F02-T07",
+      "P1-F02-T08",
+      "P1-F02-T09",
+      "P1-F02-T10"
+    ],
+    "passed_case_ids": [
+      "P1-F02-T01",
+      "P1-F02-T02",
+      "P1-F02-T03",
+      "P1-F02-T04",
+      "P1-F02-T05",
+      "P1-F02-T06",
+      "P1-F02-T07",
+      "P1-F02-T08",
+      "P1-F02-T09",
+      "P1-F02-T10"
+    ]
+  },
+  "manual_validation": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F02/playtest-report.md",
+    "reason": "Native fixed-script targeting intent comparisons with independent actual-frame observation."
+  },
+  "scope_audit": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F02/review-report.md",
+    "candidate_commit": "51c0b85661a9bcf432f22a3870e23d17520f5593"
+  },
+  "review": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F02/review-report.md",
+    "reviewed_commit": "51c0b85661a9bcf432f22a3870e23d17520f5593",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P1-F02/review-report.md"
+  },
+  "remote_ci": {
+    "verdict": "PENDING_AT_PUSH",
+    "run_url": null
+  }
+}
