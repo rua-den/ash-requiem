@@ -1,0 +1,117 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://tests/scenarios/p2_f02_motor_lab.gd" id="2_lab"]
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(80, 0.2, 80)
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(80, 0.2, 80)
+[sub_resource type="BoxMesh" id="WallMesh"]
+size = Vector3(0.2, 2.0, 8.0)
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(0.2, 2.0, 8.0)
+[sub_resource type="BoxMesh" id="RampMesh"]
+size = Vector3(4, 0.25, 6)
+[sub_resource type="BoxShape3D" id="RampShape"]
+size = Vector3(4, 0.25, 6)
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.08, 0.1, 0.15, 1)
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.25, 0.12, 0.2, 1)
+[sub_resource type="Environment" id="Environment_lab"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.026, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.35, 0.38, 0.5, 1)
+ambient_light_energy = 0.8
+
+[node name="P2F02MotorLab" type="Node3D"]
+script = ExtResource("2_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lab")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+position = Vector3(0, -0.1, 0)
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+material_override = SubResource("FloorMaterial")
+position = Vector3(0, -0.1, 0)
+
+[node name="CornerWall" type="StaticBody3D" parent="."]
+collision_layer = 1
+position = Vector3(3, 1, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CornerWall"]
+shape = SubResource("WallShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CornerWall"]
+mesh = SubResource("WallMesh")
+material_override = SubResource("WallMaterial")
+
+[node name="Wall" type="StaticBody3D" parent="."]
+collision_layer = 1
+position = Vector3(3, 1, 4)
+rotation_degrees = Vector3(0, 90, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall"]
+shape = SubResource("WallShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall"]
+mesh = SubResource("WallMesh")
+material_override = SubResource("WallMaterial")
+[node name="WalkableRamp" type="StaticBody3D" parent="."]
+collision_layer = 1
+rotation_degrees = Vector3(0, 0, -20)
+position = Vector3(-5, 0.7, -1)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WalkableRamp"]
+shape = SubResource("RampShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WalkableRamp"]
+mesh = SubResource("RampMesh")
+material_override = SubResource("FloorMaterial")
+
+[node name="SteepRamp" type="StaticBody3D" parent="."]
+collision_layer = 1
+rotation_degrees = Vector3(0, 0, -50)
+position = Vector3(5, 1.0, -5)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SteepRamp"]
+shape = SubResource("RampShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SteepRamp"]
+mesh = SubResource("RampMesh")
+material_override = SubResource("WallMaterial")
+
+[node name="Ledge" type="StaticBody3D" parent="."]
+collision_layer = 1
+position = Vector3(-8.84, 1.375, -1)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge"]
+shape = SubResource("RampShape")
+scale = Vector3(0.4, 1, 0.5)
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ledge"]
+mesh = SubResource("RampMesh")
+material_override = SubResource("WallMaterial")
+scale = Vector3(0.4, 1, 0.5)
+[node name="Player" parent="." instance=ExtResource("1_player")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(11.36, 20.59, 11.36)
+projection = 1
+rotation_degrees = Vector3(-52, 45, 0)
+size = 14.0
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+light_energy = 1.2
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="Panel" type="Panel" parent="CanvasLayer"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 430.0
+offset_bottom = 290.0
+[node name="Status" type="Label" parent="CanvasLayer/Panel"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 400.0
+offset_bottom = 220.0
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
