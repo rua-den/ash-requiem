@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "feature_id": "P2-F01",
+  "spec": "docs/features/P2-F01-timestamped-input-collector-and-buffer.md",
+  "candidate_commit": null,
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P2-F01/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PLANNED",
+    "report": null,
+    "required_case_ids": [
+      "P2-F01-T01",
+      "P2-F01-T02",
+      "P2-F01-T03",
+      "P2-F01-T04",
+      "P2-F01-T05",
+      "P2-F01-T06",
+      "P2-F01-T07",
+      "P2-F01-T08",
+      "P2-F01-T09",
+      "P2-F01-T10"
+    ],
+    "passed_case_ids": []
+  },
+  "manual_validation": {
+    "verdict": "NOT_REQUIRED",
+    "report": null,
+    "reason": "P2-F01 proves timestamp, buffering and logical keyboard/gamepad parity with injected Godot events through the normal production input route, including a native Windows replay. ADR-0025 assigns physical controller smoke and deadzone playtest to P2-F02 before its PASS."
+  },
+  "scope_audit": {
+    "verdict": "PLANNED",
+    "report": null,
+    "candidate_commit": null
+  },
+  "review": {
+    "verdict": "PLANNED",
+    "report": null,
+    "reviewed_commit": null,
+    "open_blocker": null,
+    "open_major": null
+  },
+  "dod": {
+    "verdict": "PLANNED",
+    "report": null
+  },
+  "remote_ci": {
+    "verdict": "NOT_RUN",
+    "run_url": null
+  }
+}
