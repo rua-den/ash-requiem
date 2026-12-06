@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F06",
+  "active_feature": "P2-F07",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -302,14 +302,20 @@
       "review_evidence": ["docs/evidence/P2-F05/review-report.md"]
     },
     "P2-F06": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P2-F06-action-runner-and-authored-transitions.md",
       "blockers": [],
       "gate_evidence": "docs/evidence/P2-F06/gate.json",
-      "notes": "Independent Stage A verified the fixed-step runner, collector, native replay and visual evidence contracts."
+      "notes": "Exact native retest closed T06. All eight cases and independent Stage B passed on the frozen candidate.",
+      "verified_commit": "989b387c3240d15cf5c59d129f723b0169758ca6",
+      "test_evidence": ["docs/evidence/P2-F06/test-report.md"],
+      "review_evidence": ["docs/evidence/P2-F06/review-report.md"],
+      "playtest_evidence": ["docs/evidence/P2-F06/playtest-report.md"]
     },
     "P2-F07": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F07-animation-driver-and-normalized-windows.md",
+      "blockers": ["Verify exact P2-F06 integrated main CI and complete independent P2-F07 Stage A."]
     },
     "P2-F08": {
       "status": "PLANNED"

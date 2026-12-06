@@ -1,7 +1,7 @@
 # P2-F06 — Action runner and authored transitions
 
 - **Phase:** P2
-- **Status:** READY
+- **Status:** PASS
 - **Base:** `9d8950b9c49fa795215328f55224a753ef8f9404`
 - **Dependencies:** P2-F01 and P2-F05 PASS.
 - **Decisions:** ADR-0018 for authoritative phase timing and attack identity, ADR-0025 for collector authority.
