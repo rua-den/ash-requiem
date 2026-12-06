@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "feature_id": "P2-F05",
+  "spec": "docs/features/P2-F05-combat-action-resource-and-validator.md",
+  "candidate_commit": "688d8255abfc0af9d18d5081d2b0c516c269fae2",
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P2-F05/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F05/test-report.md",
+    "required_case_ids": [
+      "P2-F05-T01",
+      "P2-F05-T02",
+      "P2-F05-T03",
+      "P2-F05-T04",
+      "P2-F05-T05",
+      "P2-F05-T06",
+      "P2-F05-T07"
+    ],
+    "passed_case_ids": [
+      "P2-F05-T01",
+      "P2-F05-T02",
+      "P2-F05-T03",
+      "P2-F05-T04",
+      "P2-F05-T05",
+      "P2-F05-T06",
+      "P2-F05-T07"
+    ]
+  },
+  "manual_validation": {
+    "verdict": "NOT_REQUIRED",
+    "report": null,
+    "reason": "Serialized data and deterministic validator results are machine-verifiable. This feature adds no input experience or visual presentation. Windows export and bounded launch remain automated acceptance in T07."
+  },
+  "scope_audit": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F05/review-report.md",
+    "candidate_commit": "688d8255abfc0af9d18d5081d2b0c516c269fae2"
+  },
+  "review": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F05/review-report.md",
+    "reviewed_commit": "688d8255abfc0af9d18d5081d2b0c516c269fae2",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P2-F05/review-report.md"
+  },
+  "remote_ci": {
+    "verdict": "PENDING_AT_PUSH",
+    "run_url": null
+  }
+}
