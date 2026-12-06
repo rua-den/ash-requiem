@@ -3,10 +3,12 @@ extends Node
 const VALID_FIXTURE := "res://tests/fixtures/p2_f05/combat_action_valid.tres"
 var _failures: Array[Dictionary] = []
 var _assertions := 0
+var _case_assertions: Dictionary = {}
 
 func run_fixture(_seed: int) -> Dictionary:
 	_failures.clear()
 	_assertions = 0
+	_case_assertions.clear()
 	_run_t01()
 	_run_t02()
 	_run_t03()
@@ -14,13 +16,12 @@ func run_fixture(_seed: int) -> Dictionary:
 	_run_t05()
 	_run_t06()
 	var cases: Array[Dictionary] = []
-	var case_assertions := {"P2-F05-T01": 8, "P2-F05-T02": 7, "P2-F05-T03": 10, "P2-F05-T04": 8, "P2-F05-T05": 7, "P2-F05-T06": 17}
 	for case_id in ["P2-F05-T01", "P2-F05-T02", "P2-F05-T03", "P2-F05-T04", "P2-F05-T05", "P2-F05-T06"]:
 		var case_failures: Array[Dictionary] = []
 		for failure in _failures:
 			if failure["code"] == case_id:
 				case_failures.append(failure)
-		cases.append({"id": case_id, "status": "PASS" if case_failures.is_empty() else "FAIL", "assertions": case_assertions[case_id], "failures": case_failures})
+		cases.append({"id": case_id, "status": "PASS" if case_failures.is_empty() else "FAIL", "assertions": _case_assertions.get(case_id, 0), "failures": case_failures})
 	return {"id": "p2_f05_combat_action_probe", "status": "PASS" if _failures.is_empty() else "FAIL", "assertions": _assertions, "failures": _failures, "cases": cases}
 
 func _run_t01() -> void:
@@ -35,23 +36,29 @@ func _run_t01() -> void:
 	_check("P2-F05-T01", action.hit_windows == [Vector2(0.25, 0.35)] and action.queue_windows == [Vector2(0.5, 0.7)] and action.turn_windows == [Vector2(0.1, 0.6)], "all authored windows deserialize")
 	_check("P2-F05-T01", action.follow_up_ids == [&"followup"] and action.cancels[0][&"destination_id"] == &"followup", "transitions deserialize")
 	_check("P2-F05-T01", action.movement_distance_m == 1.5 and action.movement_curve != null, "movement data deserializes")
+	_check("P2-F05-T01", action.movement_curve.point_count == 2 and action.movement_curve.get_point_position(0) == Vector2.ZERO and action.movement_curve.get_point_position(1) == Vector2.ONE and action.movement_curve.get_point_left_mode(1) == Curve.TANGENT_LINEAR and action.movement_curve.get_point_right_mode(0) == Curve.TANGENT_LINEAR, "curve points and modes deserialize")
 	_check("P2-F05-T01", action.target_policy == CombatAction.TargetPolicy.REQUIRED and action.max_correction_degrees == 15.0, "targeting data deserializes")
+	_check("P2-F05-T01", action.cancels.size() == 1 and action.cancels[0][&"window"] == Vector2(0.5, 0.7), "cancel window deserializes")
 	_check("P2-F05-T01", action.payload.size() == 7 and action.payload[&"damage"] == 12.0 and action.payload[&"poise_damage"] == 4.0 and action.payload[&"hitstun_seconds"] == 0.25 and action.payload[&"knockback_speed_mps"] == 3.0 and action.payload[&"hitstop_seconds"] == 0.08 and action.payload[&"launch_velocity_mps"] == Vector3(1, -2, 0.5) and action.payload[&"style_event"] == &"clean_hit", "all payload entries deserialize")
 	_check("P2-F05-T01", action.tags == [&"grounded", &"light"] and action.source_constraint == CombatAction.SourceConstraint.GROUND and action.destination_constraint == CombatAction.DestinationConstraint.PRESERVE and not action.multi_hit and action.hit_reset_policy == CombatAction.HitResetPolicy.NONE and errors.is_empty(), "tags constraints policy and validation deserialize")
 
 func _run_t02() -> void:
 	var validator := CombatActionValidator.new()
 	var blank := _valid_action(&" ", &"missing")
-	var first := _valid_action(&"dup", &"ok")
-	var second := _valid_action(&"dup", &"missing")
+	var empty_binding := _valid_action(&"empty_binding", &"")
+	var whitespace_binding := _valid_action(&"whitespace_binding", &" ")
+	var first := _valid_action(&"dup", &"missing_earlier")
+	var second := _valid_action(&"dup", &"ok")
 	var errors := validator.validate([null], _library([&"ok"]))
 	_check("P2-F05-T02", _has(errors, &"action", "null"), "null entry diagnostic")
 	errors = validator.validate([blank], _library([&"ok"]))
 	_check("P2-F05-T02", _has(errors, &"action_id", "nonblank"), "whitespace identity diagnostic")
 	_check("P2-F05-T02", _has(errors, &"animation_key", "present"), "missing binding diagnostic")
+	errors = validator.validate([empty_binding, whitespace_binding], _library([&"ok"]))
+	_check("P2-F05-T02", _has(errors, &"animation_key", "nonblank"), "empty binding diagnostic")
+	_check("P2-F05-T02", errors.size() >= 2 and errors[1]["field"] == &"animation_key" and errors[1]["reason"] == "must be nonblank", "whitespace binding diagnostic follows empty binding")
 	errors = validator.validate([first, second], _library([&"ok"]))
-	_check("P2-F05-T02", errors.size() >= 3 and errors[0]["field"] == &"action_id" and errors[1]["field"] == &"action_id" and errors[2]["field"] == &"animation_key", "identity fields follow action order")
-	_check("P2-F05-T02", errors[0]["action_index"] == 0 and errors[2]["action_index"] == 1, "duplicate IDs diagnose both entries")
+	_check("P2-F05-T02", errors.size() >= 2 and errors[0]["action_index"] == 0 and errors[0]["field"] == &"animation_key" and errors[1]["action_index"] == 1 and errors[1]["field"] == &"action_id", "earlier binding precedes later duplicate")
 	_check("P2-F05-T02", _has(errors, &"animation_key", "present"), "unresolved duplicate binding diagnostic")
 	var reference := _valid_action(&"ref", &"ok")
 	reference.follow_up_ids = [&"dup"]
@@ -210,5 +217,6 @@ func _has(errors: Array[Dictionary], field: StringName, reason_part: String) -> 
 
 func _check(case_id: String, condition: bool, message: String) -> void:
 	_assertions += 1
+	_case_assertions[case_id] = _case_assertions.get(case_id, 0) + 1
 	if not condition:
 		_failures.append({"code": case_id, "message": message})

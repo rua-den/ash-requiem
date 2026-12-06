@@ -24,7 +24,7 @@ func validate(actions: Array[CombatAction], animations: AnimationLibrary) -> Arr
 		var id := action.action_id
 		if _blank(id):
 			_add(errors, i, id, &"action_id", "must be nonblank")
-		elif counts.get(id, 0) > 1:
+		elif counts.get(id, 0) > 1 and ids.get(id, -1) != i:
 			_add(errors, i, id, &"action_id", "must be unique")
 		_validate_action(errors, ids, counts, animations, i, action)
 	return errors
@@ -45,10 +45,11 @@ func _validate_action(errors: Array[Dictionary], ids: Dictionary, counts: Dictio
 	if not is_finite(total):
 		_add(errors, index, id, &"recovery_seconds", "total action duration must be finite")
 	_validate_intervals(errors, index, id, &"hit_windows", action.hit_windows, action.startup_seconds, action.startup_seconds + action.active_seconds, true)
+	_validate_multihit(errors, index, id, action)
 	_validate_intervals(errors, index, id, &"queue_windows", action.queue_windows, 0.0, total, false)
-	_validate_intervals(errors, index, id, &"turn_windows", action.turn_windows, 0.0, total, false)
 	if action.queue_windows.size() > 1:
 		_add(errors, index, id, &"queue_windows", "may contain at most one interval")
+	_validate_intervals(errors, index, id, &"turn_windows", action.turn_windows, 0.0, total, false)
 	if action.turn_windows.size() > 1:
 		_add(errors, index, id, &"turn_windows", "may contain at most one interval")
 	_validate_followups(errors, index, id, ids, counts, action)
@@ -66,7 +67,6 @@ func _validate_action(errors: Array[Dictionary], ids: Dictionary, counts: Dictio
 		_add(errors, index, id, &"source_constraint", "has an invalid enum value")
 	if action.destination_constraint < CombatAction.DestinationConstraint.PRESERVE or action.destination_constraint > CombatAction.DestinationConstraint.AIR:
 		_add(errors, index, id, &"destination_constraint", "has an invalid enum value")
-	_validate_multihit(errors, index, id, action)
 
 func _validate_intervals(errors: Array[Dictionary], index: int, id: StringName, field: StringName, intervals: Array[Vector2], lower: float, upper: float, require_order: bool) -> void:
 	var bounds := Vector2(lower, upper)
@@ -187,6 +187,8 @@ func _validate_tags(errors: Array[Dictionary], index: int, id: StringName, value
 		seen[tag] = true
 
 func _validate_multihit(errors: Array[Dictionary], index: int, id: StringName, action: CombatAction) -> void:
+	if action.multi_hit and action.hit_windows.size() < 2:
+		_add(errors, index, id, &"multi_hit", "requires at least two hit windows")
 	if not action.multi_hit and action.hit_reset_policy != CombatAction.HitResetPolicy.NONE:
 		_add(errors, index, id, &"hit_reset_policy", "reset requires multi_hit enablement")
 	if action.hit_reset_policy != CombatAction.HitResetPolicy.NONE and action.hit_reset_policy != CombatAction.HitResetPolicy.RESET_PER_WINDOW:
@@ -194,8 +196,6 @@ func _validate_multihit(errors: Array[Dictionary], index: int, id: StringName, a
 	if action.multi_hit:
 		if action.hit_reset_policy != CombatAction.HitResetPolicy.RESET_PER_WINDOW:
 			_add(errors, index, id, &"hit_reset_policy", "multi_hit requires reset per window")
-		if action.hit_windows.size() < 2:
-			_add(errors, index, id, &"multi_hit", "requires at least two hit windows")
 		for n in range(1, action.hit_windows.size()):
 			if action.hit_windows[n].x <= action.hit_windows[n - 1].y:
 				_add(errors, index, id, StringName("hit_windows[%d]" % n), "multi-hit windows must be separated")
