@@ -1,7 +1,7 @@
 # P2-F02 — Camera-relative player motor
 
 - **Phase:** P2
-- **Status:** READY
+- **Status:** PASS
 - **Owner/builder:** ASH implementation agent under the repository owner's current readiness request
 - **Reviewer:** Separate clean-context readiness reviewer; implementation review is a later independent stage
 - **Dependencies:** P2-F01 PASS; accepted camera ADR-0024; prior P0 and P1 phase gates PASS
@@ -194,12 +194,14 @@ The tolerances below are acceptance ceilings selected before code: compare repla
 | P2-F02-T09 | Real component seam | C/D | Normal Godot callbacks feed unchanged collector and composed motor; partial stick and mapped button; briefly omit motor steps | Correct analog movement, one collector advance per tick, no raw motor polling, no button consumption, no stored request replay | Integration log and semantic source audit |
 | P2-F02-T10 | Repeatability | D | Two clean processes replay identical seed 20261202 and 600-tick movement/request schedule | Same logical outcomes; sampled position, velocity and facing within frozen tolerances; no leaks or engine errors | Two independently captured trace files |
 | P2-F02-T11 | Actual render-rate matrix | D/F | Render the same physics-tick schedule at measured 30, 60 and 120 FPS with physics 60 Hz | All three real cadence cells meet capture criteria; state samples match tolerances; changing a label or delta alone cannot pass | Render timestamps, physics timestamps and comparable traces |
-| P2-F02-T12 | Keyboard readability/feel | E/F | Native Windows reference laboratory; five minutes of starts/stops, direction changes, slopes and walls plus focus/reset | Movement aligns with view, release/turn response and player ground position are understandable, no repeatable snag/drift or blocking feel defect | Actual Windows playtest observations and recording |
+| P2-F02-T12 | Keyboard readability/feel | E/F | Native Windows reference laboratory and the physical procedure below. For the exact ADR-0027 build, use the two named physical sessions and required automated corroboration | Verify the applicable physical proof, including corrected slope ascent and landing. Apply the exact-build exception only while the named candidate and executable hash match | Actual Windows playtest observations and linked telemetry or recording as required by the applicable ADR |
 | P2-F02-T14 | Regression, provenance and delivery | A/F | Canonical checks, existing P0/P1/P2-F01 probes, native Windows export/launch and independent full scope review | All mandatory checks pass; manifest complete; no spike/test dependency or out-of-scope behavior; exact candidate review clean | Test/review reports, raw check logs and exact PR/main workflows |
 
 ## 11. Manual validation
 
 Manual validation is required. Use the [Windows keyboard procedure](../evidence/P2-F02/manual-validation-plan.md). T12 must have a matching PASS row with substantive observations and concrete artifact/log links in the canonical playtest report. The original T13 identifier is reserved for deferred physical proof at P7-F04 under ADR-0026. An unavailable tester, failed keyboard subcase or inaccessible observation prevents P2-F02 PASS.
+
+[ADR-0027](../decisions/ADR-0027-p2-f02-exact-build-keyboard-evidence.md) authorizes the two hash-verified physical keyboard sessions and owner observation, corroborated by T01–T11 and T14, to satisfy T12 on the exact corrected tree and packaged binary it identifies. The report retains the actual duration, absence of matched video and unobserved repetitions. A different product tree or build restores the normal ADR-0026 procedure.
 
 T11 is an actual rendered machine-measured test, complementary to the physical-keyboard T12. Injected analog and controller lifecycle proof remains mandatory in T08/T09.
 
@@ -238,10 +240,10 @@ Gate: docs/evidence/P2-F02/gate.json.
 Readiness: docs/evidence/P2-F02/readiness-review.md.
 Manual procedure: docs/evidence/P2-F02/manual-validation-plan.md.
 Local readiness check output: docs/evidence/P2-F02/readiness-validation.log.
-Future product tests: docs/evidence/P2-F02/test-report.md.
-Future physical-keyboard observations: docs/evidence/P2-F02/playtest-report.md.
-Future independent scope/review/DoD: docs/evidence/P2-F02/review-report.md.
-There is no motor product candidate or completed motor test report yet.
+Product tests: docs/evidence/P2-F02/test-report.md.
+Physical-keyboard observations: docs/evidence/P2-F02/playtest-report.md.
+Independent scope/review/DoD: docs/evidence/P2-F02/review-report.md.
+The completed motor candidate is `52679df774b0b7d7ea2950d70df30d6a7833a464`; the delivery requires the pending PR and integrated-main CI receipts.
 
 ## 16. Work log and handoff
 

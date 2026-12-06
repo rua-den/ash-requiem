@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "P2-F02",
   "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
-  "candidate_commit": null,
+  "candidate_commit": "52679df774b0b7d7ea2950d70df30d6a7833a464",
   "readiness": {
     "verdict": "READY",
     "report": "docs/evidence/P2-F02/readiness-review.md",
@@ -10,8 +10,8 @@
     "open_major": 0
   },
   "tests": {
-    "verdict": "PLANNED",
-    "report": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F02/test-report.md",
     "required_case_ids": [
       "P2-F02-T01",
       "P2-F02-T02",
@@ -27,31 +27,45 @@
       "P2-F02-T12",
       "P2-F02-T14"
     ],
-    "passed_case_ids": []
+    "passed_case_ids": [
+      "P2-F02-T01",
+      "P2-F02-T02",
+      "P2-F02-T03",
+      "P2-F02-T04",
+      "P2-F02-T05",
+      "P2-F02-T06",
+      "P2-F02-T07",
+      "P2-F02-T08",
+      "P2-F02-T09",
+      "P2-F02-T10",
+      "P2-F02-T11",
+      "P2-F02-T12",
+      "P2-F02-T14"
+    ]
   },
   "manual_validation": {
-    "verdict": "PLANNED",
-    "report": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F02/playtest-report.md",
     "reason": null
   },
   "scope_audit": {
-    "verdict": "PLANNED",
-    "report": null,
-    "candidate_commit": null
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F02/review-report.md",
+    "candidate_commit": "52679df774b0b7d7ea2950d70df30d6a7833a464"
   },
   "review": {
-    "verdict": "PLANNED",
-    "report": null,
-    "reviewed_commit": null,
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F02/review-report.md",
+    "reviewed_commit": "52679df774b0b7d7ea2950d70df30d6a7833a464",
     "open_blocker": 0,
     "open_major": 0
   },
   "dod": {
-    "verdict": "PLANNED",
-    "report": null
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P2-F02/review-report.md"
   },
   "remote_ci": {
-    "verdict": "NOT_RUN",
+    "verdict": "PENDING_AT_PUSH",
     "run_url": null
   }
 }

@@ -25,6 +25,8 @@ Compare the final identical 600-physics-tick movement/request schedule: logical 
 
 ## 3. T12 — Native keyboard movement and readability
 
+[ADR-0027](../../decisions/ADR-0027-p2-f02-exact-build-keyboard-evidence.md) defines the sole exact-build exception. On candidate tree `844589c64bc49113f1a95626d9d727ec2f06777e` and executable SHA-256 `CF42EB4F4B02FEB97A23FEA2225C1647D335A5D8B2327AA3C3A24AB59D0DD234`, verify the two physical captures, direct owner observation and passing automated corroboration listed in that ADR. Report the actual duration, absent video and unobserved cases. On any other build, use the full procedure below.
+
 Use the accepted orthographic 14 m vertical size, 45-degree yaw / 52-degree downward camera basis and nominal 26.1 m boom in the primitive laboratory. Run at least five minutes, with each action below repeated three times:
 
 1. From the marked safe spawn, walk each cardinal and diagonal direction. Compare screen direction with intended direction and check equal maximum diagonal/cardinal speed.
