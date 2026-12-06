@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F04",
+  "active_feature": "P2-F05",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -275,14 +275,27 @@
       ]
     },
     "P2-F04": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P2-F04-production-target-selector.md",
       "blockers": [],
-      "notes": "Independent Stage A approved the scoped selector packet after P2-F03 integrated CI passed.",
-      "gate_evidence": "docs/evidence/P2-F04/gate.json"
+      "notes": "All eight cases passed on the independently reviewed native selector candidate.",
+      "gate_evidence": "docs/evidence/P2-F04/gate.json",
+      "verified_commit": "82892a0dd69711dbd73deb8a0df00cb14a259602",
+      "test_evidence": [
+        "docs/evidence/P2-F04/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P2-F04/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P2-F04/playtest-report.md"
+      ]
     },
     "P2-F05": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F05-combat-action-resource-and-validator.md",
+      "blockers": ["Complete the separate P2-F05 readiness packet and independent review."],
+      "notes": "Planning handoff only."
     },
     "P2-F06": {
       "status": "PLANNED"

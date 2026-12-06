@@ -1,7 +1,7 @@
 # P2-F04 — Production target selector
 
 - **Phase:** P2
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F02 PASS, P2-F03 PASS and [ADR-0023](../decisions/ADR-0023-p1-f02-targeting-policy.md)
 - **Planning base:** `20e0b04d42df286f81103c4f5adf545993e910bc`
 - **Last updated:** 2026-12-06 ICT
@@ -37,7 +37,7 @@ Change budget is two production scripts, one two-file lab, one probe and one run
 
 | Case ID | Layer | Setup/action | Expected |
 | --- | --- | --- | --- |
-| P2-F04-T01 | B/C | Manual, neutral, diagonal and conflicting input through the collector seam | Raw aim and release fallback remain usable, no target in Manual and no positional correction |
+| P2-F04-T01 | B/C | Drive Manual mode, neutral, diagonal and conflicting input through the collector seam | Raw aim and release fallback remain usable, no target in Manual and no positional correction |
 | P2-F04-T02 | B/C | Score candidates inside, at and outside angle/range/height thresholds, reverse candidate order, exercise exact and epsilon ties | ADR-0023 scores and eligibility match, true maximum governs the tie band, finite correction stays ≤15° |
 | P2-F04-T03 | C/D | Use the exact P2-F03 viewport and world LOS with off-screen/behind and obstructed/clear actors, then remove, disable and mark actors dead | No illegal target or stale lock, immediate legal soft fallback and reason, at most one world ray per candidate |
 | P2-F04-T04 | C/D | Competing leads for five and six ticks with changed challenger, interruption and rapid intent jitter | Expected winner sequence on every tick, no churn or stale streak across gaps, repeats or changes |
@@ -49,5 +49,7 @@ Change budget is two production scripts, one two-file lab, one probe and one run
 For T07, a builder runs a bounded native scripted recording using normal collector key/joypad events and the production scene. An independent reviewer inspects the gameplay video and matching telemetry, including the five-tick retained incumbent, sixth-tick selection, manual raw aim, lost lock and fresh acquire. This follows the [P1-F02 visual and scripted input proof](../evidence/P1-F02/test-report.md). The observer's judgment supplies the Layer E result. The scripted input path and fixed-rate recording are documented separately from physical input and actual T06 cadence. Store artifact hashes and paths under `D:/stu/repo/ash/ash-requiem-artifacts/P2-F04/<candidate>`.
 
 ## Delivery and rollback
+
+At completion, the project status may designate P2-F05 BLOCKED and link its planning stub. That handoff grants no implementation scope.
 
 Use exact frozen product commit and tree, 1280×720 Windows Forward+, fixture seed and bounded trace. Verify normal bootstrap, then stage a byte-identical lab copy with adjacent `override.cfg` selecting the native scenario. Run project governance, smoke, input, motor, camera, conventions and P1 probes. Verify one-feature scope, no spike references, recorded project-owned source, the eight cases and T07 visual judgment. Require independent code/DoD review with zero open BLOCKER/MAJOR and green required PR/main CI. Roll back the selector, candidate class, scenario, probe/runner registration and manifest additions together to the P2-F03 integrated base.
