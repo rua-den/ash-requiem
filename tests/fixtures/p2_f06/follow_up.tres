@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+action_id = &"follow_up"
+animation_key = &"follow_up_anim"
+startup_seconds = 0.05
+active_seconds = 0.1
+recovery_seconds = 0.05

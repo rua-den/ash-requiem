@@ -9,6 +9,7 @@ const MOTOR_PROBE_SCRIPT := "res://tests/integration/p2_f02_motor_probe.gd"
 const CAMERA_PROBE_SCRIPT := "res://tests/integration/p2_f03_camera_probe.gd"
 const TARGETING_PROBE_SCRIPT := "res://tests/integration/p2_f04_targeting_probe.gd"
 const COMBAT_ACTION_PROBE_SCRIPT := "res://tests/unit/p2_f05_combat_action_probe.gd"
+const ACTION_RUNNER_PROBE_SCRIPT := "res://tests/integration/p2_f06_action_probe.gd"
 const FAILURE_SCRIPT := "res://tests/unit/intentional_failure.gd"
 
 var _results: Array[Dictionary] = []
@@ -19,6 +20,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if "--p2-f06-replay" in OS.get_cmdline_args():
+		var log_name := "p2-f06-replay"
+		for argument in OS.get_cmdline_args():
+			if String(argument).begins_with("--p2-f06-log-name="):
+				log_name = String(argument).trim_prefix("--p2-f06-log-name=")
+		print("P2_F06_REPLAY %s" % log_name)
 	await _run_smoke()
 	if OS.get_environment("AR_TEST_INCLUDE_FAILURE") == "1":
 		_run_intentional_failure()
@@ -55,6 +62,26 @@ func _run_smoke() -> void:
 	await _run_camera_probe()
 	await _run_targeting_probe()
 	await _run_combat_action_probe()
+	await _run_action_runner_probe()
+
+func _run_action_runner_probe() -> void:
+	if not ResourceLoader.exists(ACTION_RUNNER_PROBE_SCRIPT):
+		_results.append(_failure("p2_f06_action_probe", "fixture_missing", "required script %s was not found" % ACTION_RUNNER_PROBE_SCRIPT))
+		return
+	var script := load(ACTION_RUNNER_PROBE_SCRIPT) as Script
+	var fixture: Variant = script.new() if script != null else null
+	if fixture == null or not fixture.has_method("run_fixture"):
+		_results.append(_failure("p2_f06_action_probe", "fixture_malformed", "script must provide run_fixture(seed)"))
+		return
+	root.add_child(fixture)
+	await process_frame
+	var result: Variant = await fixture.run_fixture(DEFAULT_SEED)
+	fixture.queue_free()
+	await process_frame
+	if not _valid_result(result, "p2_f06_action_probe"):
+		_results.append(_failure("p2_f06_action_probe", "malformed_result", "fixture result must include status, assertions, and failures"))
+	else:
+		_results.append(result)
 
 func _run_combat_action_probe() -> void:
 	if not ResourceLoader.exists(COMBAT_ACTION_PROBE_SCRIPT):
