@@ -275,12 +275,11 @@
       ]
     },
     "P2-F04": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F04-production-target-selector.md",
-      "blockers": [
-        "Verify integrated P2-F03 CI and complete independent selector readiness before implementation."
-      ],
-      "notes": "Separate planning handoff for the production selector and the camera viewport/world LOS seam."
+      "blockers": [],
+      "notes": "Independent Stage A approved the scoped selector packet after P2-F03 integrated CI passed.",
+      "gate_evidence": "docs/evidence/P2-F04/gate.json"
     },
     "P2-F05": {
       "status": "PLANNED"
