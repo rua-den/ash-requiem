@@ -31,7 +31,7 @@ func reset_player() -> void:
 	collector.reset_input()
 	motor.reset_motion()
 	if action_runner != null:
-		action_runner.reset("player_reset")
+		action_runner.reset("player_reset", collector)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:

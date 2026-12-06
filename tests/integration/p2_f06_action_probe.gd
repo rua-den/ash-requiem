@@ -164,6 +164,18 @@ func _run_t04() -> void:
 	for tick in range(13, 25): phases["runner"].step(tick, true, phases["collector"])
 	phases["runner"].interrupt("recovery_interrupt", phases["collector"])
 	_check("P2-F06-T04", phases["runner"].snapshot()["last_decision"]["reason"] == "recovery_interrupt" and phases["runner"].instance_id == 3, "interrupt cleanup is shared across startup active and recovery")
+	var direct_reset := _setup()
+	_press(direct_reset["collector"], 74)
+	direct_reset["runner"].step(0, true, direct_reset["collector"])
+	_press(direct_reset["collector"], 74)
+	_press(direct_reset["collector"], 68)
+	direct_reset["runner"].reset("direct_reset", direct_reset["collector"])
+	var neutral_after_reset: Dictionary = direct_reset["runner"].step(1, true, direct_reset["collector"])
+	_check("P2-F06-T04", neutral_after_reset["action_id"] == &"" and not direct_reset["collector"].peek_edges().any(func(edge: Dictionary) -> bool: return edge["edge"] == "pressed" and edge["action"] in ["attack", "heavy_attack"]), "direct reset discards retained owned presses")
+	_check("P2-F06-T04", direct_reset["collector"].peek_edges().any(func(edge: Dictionary) -> bool: return edge["action"] == "move_right" and edge["edge"] == "pressed"), "direct reset preserves unrelated collector edges")
+	_press(direct_reset["collector"], 74)
+	var fresh_after_reset: Dictionary = direct_reset["runner"].step(2, true, direct_reset["collector"])
+	_check("P2-F06-T04", fresh_after_reset["action_id"] == &"opener" and fresh_after_reset["instance_id"] == 2, "fresh press advances the monotonic session instance after reset")
 
 func _run_t05() -> void:
 	var setup := _setup()

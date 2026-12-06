@@ -54,15 +54,18 @@ func step(simulation_tick: int, grounded: bool, collector: Node, target_availabl
 	_process_owned_edges(simulation_tick, grounded, target_available, collector, current_action != null and last_decision.get("reason") == "queued_follow_up")
 	return snapshot()
 
-func reset(reason := "reset") -> void:
+func reset(reason := "reset", collector: Node = null) -> void:
 	current_action = null
 	current_action_id = &""
 	elapsed_ticks = 0
 	queued_destination = &""
 	last_decision = {"action": &"", "decision": "reset", "reason": reason, "sequence": -1}
+	_discard_owned_edges(collector)
 
 func interrupt(reason := "interrupted", collector: Node = null) -> void:
-	reset(reason)
+	reset(reason, collector)
+
+func _discard_owned_edges(collector: Node) -> void:
 	if collector != null and collector.has_method("consume_edge"):
 		while true:
 			var attack: Dictionary = collector.consume_edge(&"attack", "pressed", -2147483647, 2147483647)
