@@ -19,7 +19,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 targeting comparison passed with ADR-0023. All four spikes are PASS. P1-F05 plans synthesis after verified integration."
+      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 targeting comparison passed with ADR-0023. All four spikes are PASS. P1-F05 synthesis is READY under accepted ADR-0024."
     },
     "P2": {
       "status": "PLANNED",
@@ -210,9 +210,11 @@
       "verified_commit": "3b14a2e3216113d0081f9f4efa5b4949a867902f"
     },
     "P1-F05": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P1-F05-spike-synthesis-and-production-boundary.md",
-      "blockers": ["Verify P1-F02 integrated main CI and complete the P1-F05 synthesis readiness packet and independent readiness review."]
+      "gate_evidence": "docs/evidence/P1-F05/gate.json",
+      "blockers": [],
+      "notes": "Independent Stage A confirmed READY on the published ADR-0024 prior base."
     },
     "P2-F01": {
       "status": "PLANNED"
@@ -350,6 +352,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "Codex",
-    "reason": "Recorded verified P1-F02 completion and the P1-F05 BLOCKED planning handoff. Required CI gates are tracked by the delivery receipt."
+    "reason": "Recorded independently reviewed P1-F05 readiness under published ADR-0024."
   }
 }
