@@ -27,7 +27,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P2-F01 collector passed. P2-F02 is BLOCKED for separate readiness and mandatory physical controller proof."
+      "notes": "P2-F01 passed with verified integrated-main CI. P2-F02 readiness is being reviewed; required Windows physical controller proof remains a completion gate."
     },
     "P3": {
       "status": "PLANNED",
@@ -244,9 +244,13 @@
       "status": "BLOCKED",
       "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
       "blockers": [
-        "Complete motor readiness and arrange the standard physical controller Windows proof required by ADR-0025."
+        "Complete independent P2-F02 readiness and confirm an available native Windows physical-controller QA route."
       ],
-      "notes": "Planning handoff. A failed or unavailable physical controller smoke blocks P2-F02 PASS."
+      "notes": "Motor readiness packet prepared after both PR #29 integrated-main workflows passed and quarantine discovery cleared. No motor code before READY. Actual physical Windows controller proof remains mandatory before PASS under ADR-0025.",
+      "gate_evidence": "docs/evidence/P2-F02/gate.json",
+      "review_evidence": [
+        "docs/evidence/P2-F02/readiness-review.md"
+      ]
     },
     "P2-F03": {
       "status": "PLANNED"
@@ -377,7 +381,7 @@
   },
   "last_updated": {
     "date": "2026-12-06",
-    "by": "Codex",
-    "reason": "Recorded P2-F01 completion evidence and bounded P2-F02 planning handoff under ADR-0025."
+    "by": "ASH implementation agent",
+    "reason": "Prepared the P2-F02 motor readiness packet without gameplay code; preserved mandatory Windows physical-controller proof."
   }
 }
