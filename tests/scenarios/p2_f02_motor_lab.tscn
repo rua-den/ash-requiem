@@ -63,7 +63,7 @@ material_override = SubResource("WallMaterial")
 [node name="WalkableRamp" type="StaticBody3D" parent="."]
 collision_layer = 1
 rotation_degrees = Vector3(0, 0, -20)
-position = Vector3(-5, 0.7, -1)
+position = Vector3(-5, 0.55, -1)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WalkableRamp"]
 shape = SubResource("RampShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="WalkableRamp"]
@@ -82,14 +82,14 @@ material_override = SubResource("WallMaterial")
 
 [node name="Ledge" type="StaticBody3D" parent="."]
 collision_layer = 1
-position = Vector3(-8.84, 1.375, -1)
+position = Vector3(-8.80, 1.21, -1)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge"]
 shape = SubResource("RampShape")
-scale = Vector3(0.4, 1, 0.5)
+scale = Vector3(1, 1, 0.5)
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ledge"]
 mesh = SubResource("RampMesh")
 material_override = SubResource("WallMaterial")
-scale = Vector3(0.4, 1, 0.5)
+scale = Vector3(1, 1, 0.5)
 [node name="Player" parent="." instance=ExtResource("1_player")]
 
 [node name="Camera3D" type="Camera3D" parent="."]
