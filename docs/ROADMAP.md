@@ -43,7 +43,7 @@ Create a clean, legally safe, testable Godot project and a process that future h
 - Project opens and imports without errors in the locked engine version.
 - Headless project smoke passes.
 - Test runner can return pass/fail to the shell.
-- Keyboard input has validated bindings and stable device-neutral action names; standard gamepad parity/hardware proof is deferred to the first production input/controller feature under ADR-0006.
+- Keyboard input has validated bindings and stable device-neutral action names. ADR-0006 deferred controller proof from P0. P2-F01 passed functional keyboard/gamepad parity under ADR-0025. ADR-0026 requires physical Windows keyboard proof in P2-F02 and physical standard-gamepad proof on the packaged P7-F04 candidate before P7 PASS.
 - Collision layers are documented and validated.
 - A Windows development export launches.
 - Hooks and CI run governance validation.

@@ -27,7 +27,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P2-F01 passed with verified integrated-main CI. P2-F02 readiness design and fix review are complete; availability of its Windows physical-controller QA route remains BLOCKED."
+      "notes": "P2-F01 passed with verified integrated-main CI. P2-F02 is preparing keyboard-first readiness under ADR-0026. Physical standard-gamepad proof is mandatory at P7-F04."
     },
     "P3": {
       "status": "PLANNED",
@@ -244,9 +244,9 @@
       "status": "BLOCKED",
       "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
       "blockers": [
-        "Confirm the available native Windows physical-controller QA route, tester/capture capability and rendered-rate route; independently verify that availability before READY."
+        "Independently verify the Windows keyboard tester/capture route and measured 30/60/120 FPS preflight before READY."
       ],
-      "notes": "Independent P2-F02 review verified the scope and specification fixes with 0 open MAJOR and 1 operational BLOCKER. No motor code before READY. Actual physical Windows controller proof remains mandatory before PASS under ADR-0025.",
+      "notes": "Awaiting independent Stage A review on the ADR-0026 authorization base. Native Windows keyboard proof is mandatory before P2-F02 PASS.",
       "gate_evidence": "docs/evidence/P2-F02/gate.json",
       "review_evidence": [
         "docs/evidence/P2-F02/readiness-review.md"
@@ -382,6 +382,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "ASH implementation agent",
-    "reason": "Recorded independent P2-F02 readiness fix verification; retained the unconfirmed Windows/controller QA route as the sole readiness blocker and preserved physical proof before PASS."
+    "reason": "Refreshed the P2-F02 readiness packet for keyboard-first proof following accepted ADR-0026 publication."
   }
 }

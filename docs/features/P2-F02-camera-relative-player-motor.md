@@ -5,8 +5,8 @@
 - **Owner/builder:** ASH implementation agent under the repository owner's current readiness request
 - **Reviewer:** Separate clean-context readiness reviewer; implementation review is a later independent stage
 - **Dependencies:** P2-F01 PASS; accepted camera ADR-0024; prior P0 and P1 phase gates PASS
-- **Referenced ADRs:** ADR-0024 camera basis; ADR-0025 physical Windows controller proof; ADR-0015 operational CI quarantine
-- **Planning base:** bc007a18ecd921b9e80564b3b01a4c17914e0543
+- **Referenced ADRs:** ADR-0024 camera basis; ADR-0025 input parity; ADR-0026 keyboard-first proof and controller validation at P7-F04; ADR-0015 operational CI quarantine
+- **Planning base:** ecb1152c85ba886f21b5e4f33861fae5df1f0752
 - **Gate evidence:** docs/evidence/P2-F02/gate.json
 - **Created:** 2026-12-06
 - **Last updated:** 2026-12-06
@@ -17,19 +17,19 @@ One primitive production player can move on the ground in the direction shown by
 
 This is the next motor step in the P2 vertical thread. The interactive motor laboratory demonstrates movement and observability through the real production components. It does not claim a playable combat encounter or production camera completion.
 
-Sources: [catalog](../FEATURE_CATALOG.md#p2-f02--player-motor), [production boundary](../evidence/P1-F05/production-boundary.md#4-production-ownership-and-proof), [ADR-0024](../decisions/ADR-0024-p1-f05-camera-and-synthesis.md), [ADR-0025](../decisions/ADR-0025-p2-f01-input-parity-and-delivery.md), and [collector contract](P2-F01-timestamped-input-collector-and-buffer.md).
+Sources: [catalog](../FEATURE_CATALOG.md#p2-f02--player-motor), [production boundary](../evidence/P1-F05/production-boundary.md#4-production-ownership-and-proof), [ADR-0024](../decisions/ADR-0024-p1-f05-camera-and-synthesis.md), [ADR-0025](../decisions/ADR-0025-p2-f01-input-parity-and-delivery.md), [ADR-0026](../decisions/ADR-0026-p2-f02-keyboard-first-controller-proof.md), and [collector contract](P2-F01-timestamped-input-collector-and-buffer.md).
 
 ## 2. Definition of Ready
 
 - [x] P2-F01, P0 and P1 are PASS at the planning base.
-- [x] Both required main workflows passed on the integrated PR #29 SHA; complete live issue enumeration found no open CI quarantine.
+- [x] Both required main workflows passed for integrated PR #29 and accepted ADR-0026 publication; complete live issue enumeration found no open CI quarantine.
 - [x] Outcome, catalog acceptance, scope, ownership, tests, manual procedure, performance, provenance and rollback are specified below.
 - [x] Locked Godot 4.7.2 is available in the current Linux execution environment; baseline governance, 114 Python regressions, import and existing input/runtime tests pass.
-- [ ] Operational QA route confirmed for native Windows rendered tests and a real standard gamepad; record tester, available hardware and execution route in the readiness report.
+- [ ] Review the recorded native Windows keyboard, capture and measured render route and the planned human tester assignment.
 - [ ] Independent readiness review has zero open BLOCKER or MAJOR.
 - [ ] Gate readiness is READY, and this spec and project status both say READY before the first motor implementation edit.
 
-Actual completed physical-controller evidence is required before PASS, not before motor code. Readiness requires an executable route to obtain that evidence. The historical P2-F01 native Windows inventory found no connected joypads; that observation neither proves present hardware availability nor substitutes for the later physical test. Do not declare hardware confirmed from chat memory or from hosted Windows export CI.
+ADR-0026 requires the actual native Windows human keyboard playtest before P2-F02 PASS. The full physical controller procedure is mandatory on the exact packaged candidate at P7-F04. P2-F02 retains injected analog, deadzone and device-lifecycle testing.
 
 Routine feature-local spec, gate, evidence, status and project-owned manifest edits use the ordinary feature workflow. No new ADR is needed merely for these updates. Changes to a protected file or accepted camera, proof, state-ownership or dependency decision require the applicable separately accepted prior-base authority.
 
@@ -37,7 +37,7 @@ Routine feature-local spec, gate, evidence, status and project-owned manifest ed
 
 Deliver camera-relative ground movement, acceleration/deceleration, facing rules, gravity/grounding, slope policy, attack-motion interface and local debug visualization.
 
-Mandatory proof includes movement vectors, actual rendered frame-rate matrix, wall/corner cases, attack-motion handoff and gamepad deadzone playtest. Locomotion must be stable and contain no combat-action branching. ADR-0025 additionally requires physical Windows controller connection, actual motor/deadzone behavior, a mapped button press and release observed through P2-F01, and disconnect cleanup before P2-F02 PASS.
+Mandatory proof includes movement vectors, actual rendered frame-rate matrix, wall/corner cases, attack-motion handoff and injected gamepad analog/deadzone/disconnect/fallback tests; and the physical Windows keyboard playtest. Locomotion must be stable and contain no combat-action branching.
 
 ## 4. Scope Contract
 
@@ -54,7 +54,7 @@ Provide a primitive motor laboratory, automated fixture, measured render-rate re
 | docs/features/P2-F02-camera-relative-player-motor.md | Readiness and feature evidence | This scope, acceptance, work log and handoff |
 | docs/evidence/P2-F02/gate.json | Readiness and feature evidence | Honest planned/READY/completion verdicts and mandatory case IDs |
 | docs/evidence/P2-F02/readiness-review.md | Readiness evidence | Exact base, operational proof, independent verdict and unresolved prerequisites |
-| docs/evidence/P2-F02/manual-validation-plan.md | Readiness and feature evidence | Reproducible Windows and physical-controller procedure |
+| docs/evidence/P2-F02/manual-validation-plan.md | Readiness and feature evidence | Reproducible Windows keyboard procedure and deferred controller reference |
 | docs/evidence/P2-F02/readiness-validation.log | Readiness evidence | Actual local baseline/check output, with no motor test claims |
 | docs/PROJECT_STATUS.json | Scope-limited metadata | P2-F02 lifecycle/evidence, matching P2 note and last_updated; completion-only next-feature handoff below |
 | game/player/player_motor.gd | Implementation after READY | One CharacterBody3D motor owning physical state |
@@ -66,13 +66,13 @@ Provide a primitive motor laboratory, automated fixture, measured render-rate re
 | tests/test_runner.gd | Conditional implementation | Add the awaited motor fixture while retaining existing smoke and input suites |
 | docs/asset_manifest.csv | Conditional implementation | Append original project-owned rows for the six new scene/script paths; retain existing rows |
 | docs/evidence/P2-F02/test-report.md | Completion evidence | Exact candidate, complete case results, raw artifact links and regressions |
-| docs/evidence/P2-F02/playtest-report.md | Completion evidence | Actual manual observations and physical controller records |
+| docs/evidence/P2-F02/playtest-report.md | Completion evidence | Actual native Windows keyboard observations |
 | docs/evidence/P2-F02/review-report.md | Completion evidence | Independent scope, implementation and DoD review |
 | docs/features/P2-F03-production-combat-camera.md | Conditional at P2-F02 completion only | BLOCKED next-feature planning stub referencing ADR-0024 and separate readiness; no camera implementation |
 
 The completion-only P2-F03 handoff is limited to its BLOCKED status, matching spec path, blocker and next readiness action when P2-F02 genuinely passes. The status validator requires an execution-active or BLOCKED active feature, so do not leave a PASS feature as active or activate the next feature early. P2 remains IN_PROGRESS. This conditional handoff is not part of the current readiness delivery.
 
-The current readiness package contains only the first six paths. Capture/build/video artifacts remain outside tracked source and are linked from reports by durable locations and hashes. No broad directory grant is implied.
+The readiness refresh contains the first six paths plus the ADR-0026-authorized catalog and roadmap updates and the bounded deferred-proof entry in the backlog. Capture/build/video artifacts remain outside tracked source and are linked from reports by durable locations and hashes. No broad directory grant is implied.
 
 ### Forbidden paths and non-goals
 
@@ -155,7 +155,7 @@ A fixture may omit stepping the motor briefly while the collector continues to t
 
 Required boundaries include neutral/cardinal/diagonal/opposite and partial analog intent, changing supplied basis, degeneracy/nonfinite input, zero and maximum velocity, reversing, wall head-on/glancing/corner contact, slope-limit controls, ledge fall/landing, transient request end and invalid request, focus loss, reset while moving/falling/overridden, disconnect with and without a surviving device, fresh reconnect, repeated spawn/free and actual varying render cadence.
 
-Out-of-envelope requests fail visibly. Failed hardware, unavailable target cadence or a missing manual observer is missing proof and cannot be a PASS result.
+Out-of-envelope requests fail visibly. Unavailable target cadence or a missing keyboard playtest observer is missing proof and cannot be a PASS result.
 
 ## 7. Debug and observability
 
@@ -170,7 +170,7 @@ Observe button edges without consuming them or executing combat. Captures contai
 3. Add grounding/slope and wall/corner fixtures, gravity/fall/landing checks and the one-step request seam.
 4. Integrate reset/focus/disconnect lifecycle through the existing collector; prove no button consumption and no duplicate stepping.
 5. Register the awaited fixture with the existing runner and add the opt-in rendered/manual laboratory.
-6. Freeze the product candidate, run all required automated and actual rendered cases, then obtain native Windows and physical-controller observations.
+6. Freeze the product candidate, run all required automated and actual rendered cases, then obtain native Windows keyboard observations.
 7. Complete independent full-diff review, fix/retest findings, synchronize gate/status/evidence and deliver only under the ordinary completion policy.
 
 ## 9. Candidate freeze and scope audit
@@ -195,14 +195,13 @@ The tolerances below are acceptance ceilings selected before code: compare repla
 | P2-F02-T10 | Repeatability | D | Two clean processes replay identical seed 20261202 and 600-tick movement/request schedule | Same logical outcomes; sampled position, velocity and facing within frozen tolerances; no leaks or engine errors | Two independently captured trace files |
 | P2-F02-T11 | Actual render-rate matrix | D/F | Render the same physics-tick schedule at measured 30, 60 and 120 FPS with physics 60 Hz | All three real cadence cells meet capture criteria; state samples match tolerances; changing a label or delta alone cannot pass | Render timestamps, physics timestamps and comparable traces |
 | P2-F02-T12 | Keyboard readability/feel | E/F | Native Windows reference laboratory; five minutes of starts/stops, direction changes, slopes and walls plus focus/reset | Movement aligns with view, release/turn response and player ground position are understandable, no repeatable snag/drift or blocking feel defect | Actual Windows playtest observations and recording |
-| P2-F02-T13 | Physical controller gate | E/F | Real Windows standard gamepad through P2-F01 and motor; connection, analog/deadzone, mapped button, disconnect/fallback/reconnect procedure | Every physical subcase observed and passed; injected/native replay or hosted CI cannot substitute | Named tester/device/build, video and collector/motor logs |
 | P2-F02-T14 | Regression, provenance and delivery | A/F | Canonical checks, existing P0/P1/P2-F01 probes, native Windows export/launch and independent full scope review | All mandatory checks pass; manifest complete; no spike/test dependency or out-of-scope behavior; exact candidate review clean | Test/review reports, raw check logs and exact PR/main workflows |
 
 ## 11. Manual validation
 
-Manual validation is required. Use the [complete Windows and controller procedure](../evidence/P2-F02/manual-validation-plan.md). T12 and T13 must each have a matching PASS row with substantive observations and concrete artifact/log links in the canonical playtest report. A missing device, unavailable tester, failed physical subcase or inaccessible observation prevents P2-F02 PASS.
+Manual validation is required. Use the [Windows keyboard procedure](../evidence/P2-F02/manual-validation-plan.md). T12 must have a matching PASS row with substantive observations and concrete artifact/log links in the canonical playtest report. The original T13 identifier is reserved for deferred physical proof at P7-F04 under ADR-0026. An unavailable tester, failed keyboard subcase or inaccessible observation prevents P2-F02 PASS.
 
-T11 is an actual rendered machine-measured test, complementary to T12/T13. Neither its logs nor P2-F01 injected replay prove controller ergonomics or real device transport.
+T11 is an actual rendered machine-measured test, complementary to the physical-keyboard T12. Injected analog and controller lifecycle proof remains mandatory in T08/T09.
 
 ## 12. Performance and provenance
 
@@ -220,7 +219,7 @@ Before delivery, retain evidence and discard or repair the isolated candidate wi
 
 Every universal DoD item in FEATURE_WORKFLOW remains mandatory. Additionally:
 
-- All fourteen declared cases pass on the exact product candidate, including T12/T13 physical/manual proof.
+- All thirteen required cases pass on the exact product candidate, including T12 physical-keyboard proof.
 - Movement preserves camera-relative direction, analog magnitude, bounded acceleration/facing, stable slopes, gravity and world collision.
 - The motion request has no action branching, double movement, sticky lifetime or forbidden caller dependency.
 - P2-F01 intent/edge semantics and all earlier required regressions remain intact.
@@ -240,7 +239,7 @@ Readiness: docs/evidence/P2-F02/readiness-review.md.
 Manual procedure: docs/evidence/P2-F02/manual-validation-plan.md.
 Local readiness check output: docs/evidence/P2-F02/readiness-validation.log.
 Future product tests: docs/evidence/P2-F02/test-report.md.
-Future human/physical observations: docs/evidence/P2-F02/playtest-report.md.
+Future physical-keyboard observations: docs/evidence/P2-F02/playtest-report.md.
 Future independent scope/review/DoD: docs/evidence/P2-F02/review-report.md.
 There is no motor product candidate or completed motor test report yet.
 
@@ -251,3 +250,5 @@ There is no motor product candidate or completed motor test report yet.
 The builder completed the planning packet from the existing BLOCKED stub. Source-level cross-check confirmed routine feature metadata is not a protected-path change; no new ADR is proposed. Independent Stage A on 33721980cb24f9270b18730ef4f6da954c20c2bb found an operational route blocker (RA01), a grounded/airborne precedence conflict (RA02 MAJOR), and analog target/cap wording (RA03 MINOR). This revision clarifies request exit/rejection, ledge departure, disconnect inertia, focus/reset priority and landing; it adds their combined T04/T06/T08 expectations and the T02 full-to-partial example. Independent fix verification on 74c641c74299180fe25fa5b0343de7e62e7b8637 closed RA02/RA03 with scope audit PASS and no further specification defect. Readiness remains BLOCKED solely by RA01 until the available Windows/physical-controller QA route is confirmed and reviewed. Product tests remain PLANNED and no gameplay implementation has started.
 
 Publication identity: the authorized GitHub connection created 74d0320690226a29cbaf9254e15be937309d556e with exactly the reviewed tree and planning parent; only Git author/committer metadata differs from local 74c641c74299180fe25fa5b0343de7e62e7b8637. The independent reviewer explicitly verified that identity and retained the same BLOCKED disposition. The full wrapper also passed on the exact remote candidate. Original logs keep their actual tested identities.
+
+ADR-0026 subsequently published alone on main at ecb1152c85ba886f21b5e4f33861fae5df1f0752 and passed both required workflows. The refreshed keyboard-first proof, Windows preflight and planned tester assignment are recorded in the readiness evidence for independent review.

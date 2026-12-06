@@ -41,7 +41,7 @@ Every implementation unit has a stable feature ID. Feature IDs are never reused.
 
 **Deliverables:** stable device-neutral action names with keyboard bindings for the P0 baseline; deadzone policy for later analog bindings; collision-layer table; debug-build flags; reference resolution; reference test-machine record; deterministic seed convention.
 
-**Mandatory proof:** automated input-map presence/binding test for the keyboard baseline; collision-layer validation; keyboard operational smoke; documentation review. Physical gamepad parity/hardware smoke is deferred to the first production input/controller feature under ADR-0006.
+**Mandatory proof:** automated input-map presence/binding test for the keyboard baseline; collision-layer validation; keyboard operational smoke; documentation review. ADR-0006 deferred controller proof from P0. P2-F01 passed functional keyboard/gamepad parity under ADR-0025. ADR-0026 places physical Windows standard-gamepad proof at P7-F04.
 
 **PASS when:** later features can refer to named actions and layers without redefining them, while gamepad support can be added to the same actions without renaming gameplay intent.
 
@@ -145,7 +145,7 @@ Every implementation unit has a stable feature ID. Feature IDs are never reused.
 
 **Deliverables:** camera-relative ground movement, acceleration/deceleration, facing rules, gravity/grounding, slope policy, attack-motion interface, and debug visualization.
 
-**Mandatory proof:** movement-vector tests; frame-rate matrix; wall/corner cases; attack-motion handoff; gamepad deadzone playtest.
+**Mandatory proof:** movement-vector tests; frame-rate matrix; wall/corner cases; attack-motion handoff; injected analog deadzone, disconnect and fallback; native Windows physical-keyboard playtest (ADR-0026).
 
 **PASS when:** locomotion is stable and contains no combat-action branching.
 
@@ -555,7 +555,7 @@ Every implementation unit has a stable feature ID. Feature IDs are never reused.
 
 **Deliverables:** development/release presets as approved, settings defaults, input prompts, version metadata, distributable folder/archive, notices.
 
-**Mandatory proof:** clean-machine launch; keyboard/gamepad smoke; settings persistence; notices present; no debug-only dependency.
+**Mandatory proof:** clean-machine launch and keyboard smoke; actual Windows standard-gamepad proof on the exact packaged candidate under ADR-0026, including connection/identity, neutral drift and deadzone, partial/full cardinal and diagonal movement, mapped press/release, disconnect cleanup and keyboard fallback, reconnect and reset; human observations and logs/video; settings persistence; notices present; no debug-only dependency.
 
 **PASS when:** the accepted package can be tested without the editor.
 

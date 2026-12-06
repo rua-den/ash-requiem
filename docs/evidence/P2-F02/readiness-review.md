@@ -98,7 +98,7 @@ Reviewer /root/motor_stage_a_review independently read the remote commit and exp
 
 The exact remote candidate was fetched into the validation checkout and the complete canonical wrapper rerun. It exited 0 with 114 Python regressions, locked Godot import, deterministic smoke and 74 P2-F01 assertions PASS, with zero ERROR/WARNING. The newly appended raw log has SHA-256 be6fbfd151f54f207919a8b903e8abdcd78472ca29bcd786a3faafa04e668bbc. The final evidence commit descends directly from this reviewed remote candidate and records this transport and validation without changing the motor contract or manual plan.
 
-## Verdict
+## Historical verdict before ADR-0026
 
 - **Open BLOCKER count:** 1
 - **Open MAJOR count:** 0
@@ -106,8 +106,23 @@ The exact remote candidate was fetched into the validation checkout and the comp
 
 Documentation scope audit is PASS and no MINOR remains open. P2-F02 product DoD and all motor acceptance cases remain unexecuted. The named operational route is the only remaining readiness blocker.
 
-## Exact next action
+## Historical handoff before ADR-0026
 
 Obtain attributable confirmation of the available Windows execution route, a standard physical gamepad, responsible tester or concrete assignment, ability to capture logs/recording and a feasible 30/60/120 rendered-test route. Review that evidence against RA01, then synchronize spec/status/gate to READY only if all readiness prerequisites pass. No new ADR is required for the currently scoped ordinary readiness package. Motor implementation may begin only after READY.
 
 On the later frozen motor candidate, actual Windows keyboard/manual and physical-controller tests must pass before P2-F02 PASS. An unavailable or failed controller test remains blocking under ADR-0025. This report supplies no motor, rendered-rate or physical-controller result.
+
+## ADR-0026 keyboard-first Stage A refresh
+
+- **Authorization base:** `ecb1152c85ba886f21b5e4f33861fae5df1f0752`, sole parent `bc007a18ecd921b9e80564b3b01a4c17914e0543`. The standalone ADR publication passed [Governance](https://github.com/rua-den/ash-requiem/actions/runs/47641070420) and [Runtime and Windows](https://github.com/rua-den/ash-requiem/actions/runs/47641070467). The open issue inventory had no CI quarantine.
+- **RA01 current operational route:** This Codex Windows station runs Windows 11 Enterprise build 26300 and enumerates a working Standard PS/2 Keyboard and HID Keyboard Device. Godot 4.7.2.stable.official.ed1daf0bf rendered at 1280×720 on NVIDIA RTX A1000 Laptop GPU, driver 32.0.15.9672, Vulkan 1.4.329 and Forward+. With VSync disabled for the run, the camera fixture reported median 30/60/120 FPS respectively and 30 of 30 sampled seconds within 15% at each cap. Source logs and capture command/output are identified in the validation log. This measures capability before motor code.
+- **Planned manual assignment:** Repository owner `rua-den`, using the physical keyboard on the available Windows station for the five-minute T12 on the frozen product. Codex stages the exact build and lab, initializes the candidate's motor log and prepares capture. Windows Game Bar 7.326.11042.0 and Snipping Tool 11.2609.15.0 are available for recording the actual session. A separate 120-frame AVI from native Godot verified local recording output, independently of the FPS samples.
+- **Proof transfer:** P2-F02 retains required T01–T12 and T14 and the same design, tuning and tolerances. T13 remains reserved, with the full physical controller procedure mandatory at P7-F04. No motor case has been run.
+
+## Current verdict
+
+- **Readiness verdict:** BLOCKED pending independent review of the refreshed packet and operational route
+- **Open BLOCKER count:** 1
+- **Open MAJOR count:** 0
+
+Verify the proposed RA01 closure on the accepted base and update the three READY markers only after independent Stage A concurs. Then hand the implementation to the requested coding agent and preserve the real T12 for the frozen product.

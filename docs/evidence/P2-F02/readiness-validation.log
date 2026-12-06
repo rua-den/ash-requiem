@@ -877,3 +877,18 @@ PASSED: Godot headless import/startup smoke
 == Godot automated tests ==
 $ /usr/local/bin/godot4 --headless --path /workspace/scratch/f1b4c5229841/ash-p2-f02-checks --script res://tests/test_runner.gd
 PASSED: Godot automated tests
+
+=== ADR-0026 Windows capability witness ===
+Native Windows 11 Enterprise 26300, Standard PS/2 Keyboard and HID Keyboard Device both PnP status OK.
+NVIDIA RTX A1000 Laptop GPU driver 32.0.15.9672. Godot v4.7.2.stable.official.ed1daf0bf, Vulkan 1.4.329, Forward+.
+The preflight used the unchanged camera spike on the local pre-publication planning tree at 3058a19bd06d95b4fe75dca278dc3c7075c0980d (product tree identical to bc007a18ecd921b9e80564b3b01a4c17914e0543).
+Three native runs: Godot --path . --resolution 1280x720 --disable-vsync --max-fps CAP --audio-driver Dummy --print-fps --quit-after CAP_TIMES_38 res://spikes/camera/camera_spike.tscn
+After five one-second print samples, 30 steady samples per cap:
+  30: min 30, median 30, max 30, 30/30 within 15%
+  60: min 60, median 60, max 60, 30/30 within 15%
+ 120: min 118, median 120, max 120, 30/30 within 15%
+Raw output and summary: local station %TEMP%/ash-p2-f02-render-preflight-20261206-175132/{fps-30.log,fps-60.log,fps-120.log,fps-summary.json}.
+Separate capture on publication worktree (same spike): Godot --path . --resolution 1280x720 --disable-vsync --audio-driver Dummy --write-movie keyboard-route-capture.avi --fixed-fps 60 --quit-after 120 res://spikes/camera/camera_spike.tscn
+Movie mode 1280x720 @ 60 FPS; 120 frames; loop exit 0. AVI 7246660 bytes, sha256 ca666e3a426ce182ad2954d3cfab94be6af442f020e4f687609376175fef00e2.
+Game Bar Microsoft.XboxGamingOverlay 7.326.11042.0 and Microsoft.ScreenSketch 11.2609.15.0 installed.
+This preflight establishes station capability. T11, T12 and T14 on the motor remain PLANNED.
