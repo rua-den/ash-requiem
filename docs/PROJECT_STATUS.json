@@ -258,12 +258,11 @@
       ]
     },
     "P2-F03": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F03-production-combat-camera.md",
-      "blockers": [
-        "Confirm integrated P2-F02 CI and complete independent P2-F03 camera readiness before implementation."
-      ],
-      "notes": "Planning-only handoff under ADR-0024."
+      "blockers": [],
+      "notes": "Independent Stage A approved camera readiness under ADR-0024 on the verified P2-F02 integration.",
+      "gate_evidence": "docs/evidence/P2-F03/gate.json"
     },
     "P2-F04": {
       "status": "PLANNED"

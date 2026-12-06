@@ -1,0 +1,169 @@
+class_name AshCombatCamera
+extends Node3D
+
+const ORTHO_SIZE := 14.0
+const BASE_YAW_DEG := 45.0
+const PITCH_DEG := 52.0
+const NOMINAL_BOOM := 26.1
+const FOCUS_RESPONSE := 8.0
+const MAX_ORDINARY_STEP := 0.25
+const MIN_BOOM_DISTANCE := 5.0
+const HIT_BUFFER := 0.35
+const HIT_DISTANCE_TOLERANCE := 0.0001
+const SUPPORTED_HIT_DISTANCE := MIN_BOOM_DISTANCE + HIT_BUFFER
+const WORLD_MASK := 1
+
+@onready var camera: Camera3D = $Camera3D
+var _player_anchor: Node3D
+var _subject_anchor: Node3D
+var _arena_floor_y := 0.0
+var _focus_current := Vector3.ZERO
+var _requested_focus := Vector3.ZERO
+var _camera_position := Vector3.ZERO
+var _initialized := false
+var _verified_pose := false
+var _has_verified_display_ever := false
+var _boom_distance := NOMINAL_BOOM
+var _unsupported_reason := ""
+var _last_hit_distance := NOMINAL_BOOM
+var _last_clearance := NOMINAL_BOOM
+var _last_occlusion_hit := false
+var _last_delta := 0.0
+
+func _ready() -> void:
+	process_physics_priority = 10
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = ORTHO_SIZE
+	camera.current = true
+
+func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_floor_y: float = 0.0) -> void:
+	_player_anchor = player_anchor
+	_subject_anchor = relevant_subject
+	_arena_floor_y = arena_floor_y
+	reset_pose()
+
+func clear_subject() -> void:
+	_subject_anchor = null
+
+func reset_pose() -> void:
+	var preserve_display := _has_verified_display_ever
+	var focus := _desired_focus()
+	_requested_focus = focus
+	if not preserve_display:
+		_focus_current = focus
+		_boom_distance = NOMINAL_BOOM
+		_camera_position = _nominal_position(focus)
+	global_position = _camera_position
+	_set_fixed_basis()
+	_initialized = true
+	_verified_pose = false
+	_unsupported_reason = "unverified_until_first_ray"
+	_last_hit_distance = NOMINAL_BOOM
+	_last_clearance = NOMINAL_BOOM
+	_last_occlusion_hit = false
+
+func _physics_process(delta: float) -> void:
+	step_camera(delta)
+
+func step_camera(delta: float) -> Dictionary:
+	if not is_finite(delta) or delta <= 0.0:
+		_verified_pose = false
+		_unsupported_reason = "invalid_camera_step"
+		return get_camera_snapshot()
+	if not _has_valid_player():
+		_verified_pose = false
+		_unsupported_reason = "missing_player_anchor"
+		return get_camera_snapshot()
+	_last_delta = delta
+	if not _initialized:
+		reset_pose()
+	var target_focus := _desired_focus()
+	var candidate_focus := _bounded_focus(_focus_current, target_focus, delta)
+	_requested_focus = target_focus
+	var direction := _boom_direction()
+	var nominal := candidate_focus + direction * NOMINAL_BOOM
+	var ray := PhysicsRayQueryParameters3D.create(candidate_focus, nominal)
+	ray.collision_mask = WORLD_MASK
+	ray.collide_with_areas = false
+	ray.collide_with_bodies = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	_last_occlusion_hit = not hit.is_empty()
+	_last_hit_distance = NOMINAL_BOOM
+	_last_clearance = NOMINAL_BOOM
+	_unsupported_reason = ""
+	var desired_boom := NOMINAL_BOOM
+	if not hit.is_empty():
+		_last_hit_distance = candidate_focus.distance_to(hit["position"])
+		_last_clearance = _last_hit_distance - HIT_BUFFER
+		if _last_hit_distance < SUPPORTED_HIT_DISTANCE - HIT_DISTANCE_TOLERANCE:
+			_unsupported_reason = "world_hit_inside_supported_envelope"
+			return get_camera_snapshot()
+		desired_boom = MIN_BOOM_DISTANCE if _last_hit_distance <= SUPPORTED_HIT_DISTANCE + HIT_DISTANCE_TOLERANCE else clampf(_last_clearance, MIN_BOOM_DISTANCE, NOMINAL_BOOM)
+	_focus_current = candidate_focus
+	var moving_inward := desired_boom < _boom_distance
+	if moving_inward and _last_occlusion_hit:
+		_boom_distance = desired_boom
+	else:
+		var focus_only_origin := _focus_current + direction * _boom_distance
+		var residual := maxf(0.0, MAX_ORDINARY_STEP - focus_only_origin.distance_to(_camera_position))
+		_boom_distance = move_toward(_boom_distance, desired_boom, residual)
+	_camera_position = _focus_current + direction * _boom_distance
+	global_position = _camera_position
+	_set_fixed_basis()
+	_verified_pose = true
+	_has_verified_display_ever = true
+	return get_camera_snapshot()
+
+func get_camera_snapshot() -> Dictionary:
+	return {"position": _camera_position, "focus": _focus_current, "requested_focus": _requested_focus, "requested_boom": NOMINAL_BOOM, "actual_boom": _boom_distance, "first_hit_distance": _last_hit_distance, "clearance": _focus_current.distance_to(_camera_position) if not _last_occlusion_hit else _last_hit_distance - _boom_distance, "occlusion_hit": _last_occlusion_hit, "unsupported_reason": _unsupported_reason, "pose_valid": _verified_pose and _unsupported_reason.is_empty(), "display_verified_ever": _has_verified_display_ever, "yaw_deg": BASE_YAW_DEG, "pitch_deg": PITCH_DEG, "ortho_size": ORTHO_SIZE, "last_delta": _last_delta}
+
+func get_diagnostics() -> Dictionary:
+	return get_camera_snapshot()
+
+func is_layout_supported() -> bool:
+	return _unsupported_reason.is_empty()
+
+func get_viewport_observation(world_position: Vector3) -> Dictionary:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var behind := camera.is_position_behind(world_position)
+	var pixel := camera.unproject_position(world_position) if not behind else Vector2(-1.0, -1.0)
+	var normalized := Vector2(pixel.x / viewport_size.x if viewport_size.x > 0.0 else -1.0, pixel.y / viewport_size.y if viewport_size.y > 0.0 else -1.0)
+	var on_screen := not behind and normalized.x >= 0.0 and normalized.x <= 1.0 and normalized.y >= 0.0 and normalized.y <= 1.0
+	return {"pixel": pixel, "normalized": normalized, "behind": behind, "on_screen": on_screen, "safe": on_screen and normalized.x >= 0.08 and normalized.x <= 0.92 and normalized.y >= 0.08 and normalized.y <= 0.92}
+
+func _has_valid_player() -> bool:
+	return is_instance_valid(_player_anchor) and _player_anchor.is_inside_tree() and _player_anchor.global_position.is_finite()
+
+func _desired_focus() -> Vector3:
+	if not _has_valid_player():
+		return _focus_current
+	var player := _player_anchor.global_position
+	var focus := player
+	var subject_height := 0.0
+	if is_instance_valid(_subject_anchor) and _subject_anchor.is_inside_tree() and _subject_anchor.global_position.is_finite():
+		var subject := _subject_anchor.global_position
+		focus = player.lerp(subject, 0.4)
+		subject_height = maxf(0.0, subject.y - _arena_floor_y)
+	focus.y = _arena_floor_y + clampf(1.2 + 0.35 * subject_height, 1.2, 2.6)
+	return focus
+
+func _nominal_position(focus: Vector3) -> Vector3:
+	return focus + _boom_direction() * NOMINAL_BOOM
+
+func _boom_direction() -> Vector3:
+	var yaw := deg_to_rad(BASE_YAW_DEG)
+	var pitch := deg_to_rad(PITCH_DEG)
+	return Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)).normalized()
+
+func _set_fixed_basis() -> void:
+	camera.global_rotation = Vector3(-deg_to_rad(PITCH_DEG), deg_to_rad(BASE_YAW_DEG), 0.0)
+
+func _bounded_focus(current: Vector3, target: Vector3, delta: float) -> Vector3:
+	var response := 1.0 - exp(-FOCUS_RESPONSE * delta)
+	return _bounded_point(current, current.lerp(target, response))
+
+func _bounded_point(current: Vector3, target: Vector3) -> Vector3:
+	var difference := target - current
+	if difference.length() <= MAX_ORDINARY_STEP:
+		return target
+	return current + difference.normalized() * MAX_ORDINARY_STEP
