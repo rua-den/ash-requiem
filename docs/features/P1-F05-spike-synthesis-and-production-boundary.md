@@ -1,7 +1,7 @@
 # P1-F05 — Spike synthesis and production boundary
 
 - **Phase:** P1
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P1-F01, P1-F02, P1-F03 and P1-F04 PASS
 - **Planning base:** `a662978e5e374e7776b89d1d289a95360c5715a6` (proposal)
 - **Accepted authority base:** `66191c0798d850cf1cd55c2ec5f9fe7a161e5010`
@@ -21,7 +21,7 @@ Provide one decision and implementation-boundary record usable by P2 feature aut
 
 The four witnesses are ancestors of the planning base. The validator passed on that snapshot. Both required [Governance](https://github.com/rua-den/ash-requiem/actions/runs/47585846395) and [Runtime/Windows](https://github.com/rua-den/ash-requiem/actions/runs/47585846415) main runs passed for PR #27's integration, and the open quarantine listing was empty.
 
-The active feature and scope review is Stage A. The independent Advisor reviews this spec, gate draft and [proposed ADR-0024](../decisions/ADR-0024-p1-f05-camera-and-synthesis.md) on an exact snapshot. Readiness requires the approved ADR published by itself on main, successful required CI on that authority, a recheck of its exact published form and zero open BLOCKER/MAJOR. Then synchronize spec, status and gate to READY. The authority to edit project status follows the repository's ash-governance rule. The validator separately enforces legal transitions and evidence.
+During Stage A, the independent Advisor reviewed this spec, gate draft and [ADR-0024](../decisions/ADR-0024-p1-f05-camera-and-synthesis.md) on an exact snapshot. Readiness requires the approved ADR published by itself on main, successful required CI on that authority, a recheck of its exact published form and zero open BLOCKER/MAJOR. Then synchronize spec, status and gate to READY. The authority to edit project status follows the repository's ash-governance rule. The validator separately enforces legal transitions and evidence.
 
 ## 2. Scope contract
 
@@ -70,4 +70,6 @@ No runtime or asset changes are in scope. Preserve previously accepted performan
 
 Freeze the docs synthesis candidate independently of its completion metadata. The P1-F05 test/review evidence identifies that exact candidate. For a batched P1 closure, the phase report uses a verified synthesis commit that contains all five required witness commits in its ancestry. Verify staged and committed full-range grammar before publishing. Required PR CI is an integration gate and exact integrated-main CI is required before confirming feature/phase PASS. Put P2 and P2-F01 in BLOCKED planning at handoff with their own readiness work pending.
 
-Stage A confirmed READY on the accepted prior base. The next authorized action is the docs-only synthesis and candidate freeze.
+Stage A confirmed READY on the accepted prior base. The synthesis candidate `e02fb59815809d27b564b4d87e2ed824094d48e8` completed T01–T06 and independent review with zero open BLOCKER or MAJOR findings.
+
+See the [synthesis](../evidence/P1-F05/production-boundary.md), [test report](../evidence/P1-F05/test-report.md), [independent review](../evidence/P1-F05/review-report.md) and [P1 phase gate](../evidence/P1/phase-gate-report.md). Required PR and integrated main CI govern delivery. The bounded handoff is [P2-F01 BLOCKED for readiness](P2-F01-timestamped-input-collector-and-buffer.md).
