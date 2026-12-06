@@ -1,7 +1,7 @@
 # P1-F02 — Manual direction, soft and hard targeting spike
 
 - **Phase:** P1
-- **Status:** READY
+- **Status:** PASS
 - **Dependency:** P1-F01 PASS
 - **Planning base:** `f91c373bb61d04d9c8a32b124726b2ea21e09347`
 - **References:** [Catalog](../FEATURE_CATALOG.md#p1-f02--targeting-intent-spike), [Gameplay contract](../GAMEPLAY_CONTRACT.md), [P1-F01 camera evidence](../evidence/P1-F01/camera-decision-brief.md), [ADR-0006](../decisions/ADR-0006-keyboard-first-p0-f03.md), [ADR-0015](../decisions/ADR-0015-skill-system-delivery.md)
@@ -78,3 +78,8 @@ Check actual three-target count and ray budget across the same render-cap sequen
 Require the universal DoD, exact candidate/tree, T01–T10 and substantive recorded manual observations, scope/provenance audit, independent PASS with zero BLOCKER/MAJOR, reviewed fixes and replays as needed, and required PR and integrated main CI. Freeze a local experimental candidate after READY. Bind its trial logs and decision brief to that SHA/tree. Bring the evidence-backed targeting ADR to the owner with the chosen scoring factors, persistence, hard-lock policy, off-screen/LOS behavior and maximum correction. ADR-0022 covers the matching P1-F05 BLOCKED handoff as part of P1-F02 completion. Publish the accepted decision separately on main and verify both required workflows. Rebase the approved P1-F02 readiness/product commits on that new main, freeze the delivery product SHA/tree and rerun T01–T10 including new rendered proof and independent review on that identity. Bind completion reports to the new product SHA and check the entire PR head including the evidence/status commit. P1-F05 receives a matching BLOCKED planning stub in that evidence/status commit. Run required PR CI, integrate when the gate passes and verify exact main CI.
 
 Evidence lives at `docs/evidence/P1-F02/`: `gate.json`, `readiness-review.md`, `test-report.md`, `playtest-report.md`, `review-report.md`, `decision-brief.md`. Raw logs/media stay outside the product tree and are linked from exact-candidate reports. Advisor confirmed READY after publication of ADR-0022 and both required main workflows. The next action is the scoped disposable implementation and local trial freeze.
+## 9. Completion and handoff
+
+The accepted policy is [ADR-0023](../decisions/ADR-0023-p1-f02-targeting-policy.md), published before the delivery range on `6ff292a74583e489fbed151cf905fbc57c4ea98b`. The rebased product `51c0b85661a9bcf432f22a3870e23d17520f5593` / tree `8f64d18ce109ae9a606ada133ad612578aeaaff3` passed T01–T10, native keyboard and joypad replay, real-time cadence and independent review with zero open blocking findings. See the [test report](../evidence/P1-F02/test-report.md), [playtest report](../evidence/P1-F02/playtest-report.md), [implementation review](../evidence/P1-F02/review-report.md) and [decision brief](../evidence/P1-F02/decision-brief.md).
+
+The batched delivery requires green PR and exact integrated-main CI. P1-F05 receives a [BLOCKED planning stub](P1-F05-spike-synthesis-and-production-boundary.md) with its own readiness review still pending.

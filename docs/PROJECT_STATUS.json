@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P1",
-  "active_feature": "P1-F02",
+  "active_feature": "P1-F05",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -19,7 +19,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 is READY for the disposable targeting spike under ADR-0022 and is required before P1-F05 synthesis."
+      "notes": "P1-F01 camera, P1-F03 hit-feel and P1-F04 Issen spikes are PASS. P1-F02 targeting comparison passed with ADR-0023. All four spikes are PASS. P1-F05 plans synthesis after verified integration."
     },
     "P2": {
       "status": "PLANNED",
@@ -177,11 +177,15 @@
       "verified_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab"
     },
     "P1-F02": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P1-F02-manual-direction-soft-and-hard-targeting-spike.md",
       "gate_evidence": "docs/evidence/P1-F02/gate.json",
       "blockers": [],
-      "notes": "ADR-0022 accepted on the prior base. Independent Stage A review confirmed READY with zero open blocking findings."
+      "notes": "ADR-0023 records bounded soft aim and explicit hard lock. The exact rebased product passed T01–T10 and independent scope, implementation and visual review.",
+      "test_evidence": ["docs/evidence/P1-F02/test-report.md"],
+      "playtest_evidence": ["docs/evidence/P1-F02/playtest-report.md"],
+      "review_evidence": ["docs/evidence/P1-F02/review-report.md"],
+      "verified_commit": "51c0b85661a9bcf432f22a3870e23d17520f5593"
     },
     "P1-F03": {
       "status": "PASS",
@@ -206,7 +210,9 @@
       "verified_commit": "3b14a2e3216113d0081f9f4efa5b4949a867902f"
     },
     "P1-F05": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P1-F05-spike-synthesis-and-production-boundary.md",
+      "blockers": ["Verify P1-F02 integrated main CI and complete the P1-F05 synthesis readiness packet and independent readiness review."]
     },
     "P2-F01": {
       "status": "PLANNED"
@@ -342,8 +348,8 @@
     }
   },
   "last_updated": {
-    "date": "2026-12-02",
-    "by": "OpenAI GPT-5.6 Sol",
-    "reason": "Started P1-F03 disposable one-hit-feel implementation from the accepted READY base."
+    "date": "2026-12-06",
+    "by": "Codex",
+    "reason": "Recorded verified P1-F02 completion and the P1-F05 BLOCKED planning handoff. Required CI gates are tracked by the delivery receipt."
   }
 }
