@@ -10,6 +10,7 @@ const CAMERA_PROBE_SCRIPT := "res://tests/integration/p2_f03_camera_probe.gd"
 const TARGETING_PROBE_SCRIPT := "res://tests/integration/p2_f04_targeting_probe.gd"
 const COMBAT_ACTION_PROBE_SCRIPT := "res://tests/unit/p2_f05_combat_action_probe.gd"
 const ACTION_RUNNER_PROBE_SCRIPT := "res://tests/integration/p2_f06_action_probe.gd"
+const ANIMATION_PROBE_SCRIPT := "res://tests/integration/p2_f07_animation_probe.gd"
 const FAILURE_SCRIPT := "res://tests/unit/intentional_failure.gd"
 
 var _results: Array[Dictionary] = []
@@ -63,6 +64,26 @@ func _run_smoke() -> void:
 	await _run_targeting_probe()
 	await _run_combat_action_probe()
 	await _run_action_runner_probe()
+	await _run_animation_probe()
+
+func _run_animation_probe() -> void:
+	if not ResourceLoader.exists(ANIMATION_PROBE_SCRIPT):
+		_results.append(_failure("p2_f07_animation_probe", "fixture_missing", "required script %s was not found" % ANIMATION_PROBE_SCRIPT))
+		return
+	var script := load(ANIMATION_PROBE_SCRIPT) as Script
+	var fixture: Variant = script.new() if script != null else null
+	if fixture == null or not fixture.has_method("run_fixture"):
+		_results.append(_failure("p2_f07_animation_probe", "fixture_malformed", "script must provide run_fixture(seed)"))
+		return
+	root.add_child(fixture)
+	await process_frame
+	var result: Variant = await fixture.run_fixture(DEFAULT_SEED)
+	fixture.queue_free()
+	await process_frame
+	if not _valid_result(result, "p2_f07_animation_probe"):
+		_results.append(_failure("p2_f07_animation_probe", "malformed_result", "fixture result must include status, assertions, and failures"))
+	else:
+		_results.append(result)
 
 func _run_action_runner_probe() -> void:
 	if not ResourceLoader.exists(ACTION_RUNNER_PROBE_SCRIPT):

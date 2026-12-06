@@ -1,0 +1,81 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenarios/p2_f06_action_lab.tscn" id="1_base"]
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle_anim"
+length = 1.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/SwingMarker:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {"times": PackedFloat32Array(0, 1), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]}
+[sub_resource type="Animation" id="Animation_move"]
+resource_name = "move_anim"
+length = 1.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/SwingMarker:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.5, 1), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector3(0, -0.25, 0), Vector3(0, 0.25, 0), Vector3(0, -0.25, 0)]}
+[sub_resource type="Animation" id="Animation_opener"]
+resource_name = "opener_anim"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/SwingMarker:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.4), "transitions": PackedFloat32Array(1, 1, 1, 1), "update": 0, "values": [Vector3(0, 0, 0), Vector3(0, 0, 1.1), Vector3(0, 0, -0.9), Vector3(0, 0, 0)]}
+[sub_resource type="Animation" id="Animation_follow"]
+resource_name = "follow_up_anim"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/SwingMarker:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.1, 0.2), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector3(0, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, 0)]}
+[sub_resource type="Animation" id="Animation_cancel"]
+resource_name = "cancel_anim"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/SwingMarker:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.1, 0.2), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector3(0, 0, 0), Vector3(0, 0, -1.2), Vector3(0, 0, 0)]}
+[sub_resource type="AnimationLibrary" id="ActionLibrary"]
+_data = {&"cancel_anim": SubResource("Animation_cancel"), &"follow_up_anim": SubResource("Animation_follow"), &"idle_anim": SubResource("Animation_idle"), &"move_anim": SubResource("Animation_move"), &"opener_anim": SubResource("Animation_opener")}
+[sub_resource type="BoxMesh" id="SwingMesh"]
+size = Vector3(0.16, 0.16, 1.8)
+[sub_resource type="StandardMaterial3D" id="SwingMaterial"]
+albedo_color = Color(0.95, 0.72, 0.18, 1)
+emission_enabled = true
+emission = Color(0.5, 0.22, 0.02, 1)
+emission_energy_multiplier = 2.0
+
+[node name="P2F07AnimationLab" instance=ExtResource("1_base")]
+
+[editable path="Player"]
+[node name="Player" parent="."]
+action_animation_library = SubResource("ActionLibrary")
+action_animation_player_path = NodePath("AnimationPlayer")
+
+[node name="AnimationPlayer" parent="Player"]
+root_node = NodePath("..")
+libraries = {&"": SubResource("ActionLibrary")}
+
+[node name="SwingMarker" type="MeshInstance3D" parent="Player/Motor"]
+position = Vector3(0.9, 1.0, 0)
+mesh = SubResource("SwingMesh")
+material_override = SubResource("SwingMaterial")
