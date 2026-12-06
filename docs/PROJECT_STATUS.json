@@ -27,7 +27,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P2-F01 passed with verified integrated-main CI. P2-F02 readiness is being reviewed; required Windows physical controller proof remains a completion gate."
+      "notes": "P2-F01 passed with verified integrated-main CI. P2-F02 readiness design and fix review are complete; availability of its Windows physical-controller QA route remains BLOCKED."
     },
     "P3": {
       "status": "PLANNED",
@@ -244,9 +244,9 @@
       "status": "BLOCKED",
       "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
       "blockers": [
-        "Complete independent P2-F02 readiness and confirm an available native Windows physical-controller QA route."
+        "Confirm the available native Windows physical-controller QA route, tester/capture capability and rendered-rate route; independently verify that availability before READY."
       ],
-      "notes": "Motor readiness packet prepared after both PR #29 integrated-main workflows passed and quarantine discovery cleared. No motor code before READY. Actual physical Windows controller proof remains mandatory before PASS under ADR-0025.",
+      "notes": "Independent P2-F02 review verified the scope and specification fixes with 0 open MAJOR and 1 operational BLOCKER. No motor code before READY. Actual physical Windows controller proof remains mandatory before PASS under ADR-0025.",
       "gate_evidence": "docs/evidence/P2-F02/gate.json",
       "review_evidence": [
         "docs/evidence/P2-F02/readiness-review.md"
@@ -382,6 +382,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "ASH implementation agent",
-    "reason": "Prepared the P2-F02 motor readiness packet without gameplay code; preserved mandatory Windows physical-controller proof."
+    "reason": "Recorded independent P2-F02 readiness fix verification; retained the unconfirmed Windows/controller QA route as the sole readiness blocker and preserved physical proof before PASS."
   }
 }

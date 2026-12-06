@@ -7,7 +7,7 @@
     "verdict": "BLOCKED",
     "report": "docs/evidence/P2-F02/readiness-review.md",
     "open_blocker": 1,
-    "open_major": 1
+    "open_major": 0
   },
   "tests": {
     "verdict": "PLANNED",

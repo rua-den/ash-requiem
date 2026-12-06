@@ -2,10 +2,14 @@
 
 - **Feature:** P2-F02
 - **Review stage:** READINESS
-- **Report status:** Initial independent review recorded; consolidated fixes awaiting exact-candidate verification
+- **Report status:** Independent Stage A and fix verification complete; operational availability remains BLOCKED
 - **Planning base:** bc007a18ecd921b9e80564b3b01a4c17914e0543
 - **Planning tree:** 4a5741705575a26cfefdd80bcc8fb226bd7643d0
 - **Date:** 2026-12-06 ICT
+- **Reviewed replacement candidate:** 74d0320690226a29cbaf9254e15be937309d556e
+- **Previously reviewed local candidate:** 74c641c74299180fe25fa5b0343de7e62e7b8637
+- **Reviewed replacement tree:** 268a7017712738d7266eaa6a1f8a730c0e49d4e2
+- **Independent reviewer:** /root/motor_stage_a_review
 
 ## Verified starting point
 
@@ -61,25 +65,49 @@ Expected: an available native Windows/rendered/manual controller test route is r
 ### P2-F02-RA02 — Grounded/airborne lifecycle and request precedence conflicted
 
 - **Severity:** MAJOR
-- **Status:** FIXED_PENDING_RETEST
+- **Status:** VERIFIED
 
 The initial spec simultaneously required airborne momentum preservation, unconditional velocity clearing after override omission and unconditional disconnect braking. It also allowed rejected airborne requests to fall back to ordinary intent, contradicting no air steering.
 
 The consolidated fix defines explicit precedence: focus/reset safety clearing first; collision/landing resolution; ordinary airborne momentum; then grounded request exit and intent. A valid request departing a ledge preserves resolved velocity/facing until collision/landing. Grounded omission or rejected replacement clears prior override velocity before ordinary acceleration. Disconnect clears input while falling without deleting physical inertia. Landing clears departure momentum. T04/T06/T08 now combine these boundaries, and the physical disconnect stop bound is explicitly grounded.
 
-This is a specification correction within the existing scope, not a gameplay fix or claim of motor tests. A replacement exact-candidate independent review must verify closure.
+Independent fix verification closed RA02 on 74c641c74299180fe25fa5b0343de7e62e7b8637. This is a specification correction within the existing scope, not a gameplay fix or claim of motor tests.
 
 ### P2-F02-RA03 — Analog target speed versus transient cap
 
 - **Severity:** MINOR
-- **Status:** FIXED_PENDING_RETEST
+- **Status:** VERIFIED
 
-The initial table called 5 times input magnitude a maximum, which conflicted with bounded deceleration after a smaller nonzero input. The fix distinguishes the desired/steady-state target from the absolute 5 m/s locomotion cap. T02 explicitly checks a 5 m/s full-input state reduced to magnitude 0.25: the next 60 Hz tick is 4.5 m/s under 30 m/s squared convergence, tending to 1.25 m/s. Independent verification remains required.
+The initial table called 5 times input magnitude a maximum, which conflicted with bounded deceleration after a smaller nonzero input. The fix distinguishes the desired/steady-state target from the absolute 5 m/s locomotion cap. T02 explicitly checks a 5 m/s full-input state reduced to magnitude 0.25: the next 60 Hz tick is 4.5 m/s under 30 m/s squared convergence, tending to 1.25 m/s. Independent fix verification closed RA03 on the same replacement candidate.
+
+## Final independent fix verification
+
+Reviewer /root/motor_stage_a_review independently verified the replacement candidate 74c641c74299180fe25fa5b0343de7e62e7b8637 and tree 268a7017712738d7266eaa6a1f8a730c0e49d4e2 against the unchanged planning base. The scoped consistency reviewer independently agreed. The complete six-file range remains allowed; no gameplay, protected-path edit, external material or future-feature implementation is present. RA02 and RA03 are VERIFIED, with no further specification defects identified.
+
+Both reviewer validator modes and diff checks passed. The exact replacement-candidate full wrapper exited 0 with 114 Python regressions, locked Godot import, deterministic smoke and 74 P2-F01 assertions PASS, and no ERROR/WARNING. The original raw log SHA-256 is 8a944a52e7791ada304457ae2c8a7e6a5e9adeba8073a4b89410a0c9c640323c and is preserved in readiness-validation.log. The reviewer verified original log-byte preservation and hashes for the earlier baseline, excluded warning attempt and clean rerun.
+
+Live refresh confirmed main remains bc007a18ecd921b9e80564b3b01a4c17914e0543, both required main workflows are successful and complete open-issue pagination remains free of quarantine. The historical incident clearance remains valid.
+
+The evidence-recording commit changes only finding dispositions, gate/status/work-log metadata and the preserved validation log; the reviewed motor design and manual plan remain unchanged. No physical availability confirmation was received. That outstanding resource question is retained as RA01 rather than inferred from prior Windows automation.
+
+## Publication identity verification
+
+The CLI push route had no Git credentials. The existing authorized GitHub connection created remote candidate 74d0320690226a29cbaf9254e15be937309d556e with the same exact tree 268a7017712738d7266eaa6a1f8a730c0e49d4e2, sole parent bc007a18ecd921b9e80564b3b01a4c17914e0543 and commit message as the previously reviewed local candidate. GitHub author/committer metadata changed the commit SHA; no file content or mode changed.
+
+Reviewer /root/motor_stage_a_review independently read the remote commit and explicitly verified this identity change. The review applies to 74d0320690226a29cbaf9254e15be937309d556e with RA02/RA03 VERIFIED, RA01 OPEN, scope PASS and readiness BLOCKED (1 BLOCKER, 0 MAJOR, 0 MINOR). Original logs retain their actual original tested SHAs.
+
+The exact remote candidate was fetched into the validation checkout and the complete canonical wrapper rerun. It exited 0 with 114 Python regressions, locked Godot import, deterministic smoke and 74 P2-F01 assertions PASS, with zero ERROR/WARNING. The newly appended raw log has SHA-256 be6fbfd151f54f207919a8b903e8abdcd78472ca29bcd786a3faafa04e668bbc. The final evidence commit descends directly from this reviewed remote candidate and records this transport and validation without changing the motor contract or manual plan.
 
 ## Verdict
 
 - **Open BLOCKER count:** 1
-- **Open MAJOR count:** 1
+- **Open MAJOR count:** 0
 - **Readiness verdict:** BLOCKED
 
-The consolidated documentation correction has not yet received exact-candidate independent verification. RA01 remains an external operational prerequisite. No product candidate exists and no P2-F02 acceptance test has been marked PASS.
+Documentation scope audit is PASS and no MINOR remains open. P2-F02 product DoD and all motor acceptance cases remain unexecuted. The named operational route is the only remaining readiness blocker.
+
+## Exact next action
+
+Obtain attributable confirmation of the available Windows execution route, a standard physical gamepad, responsible tester or concrete assignment, ability to capture logs/recording and a feasible 30/60/120 rendered-test route. Review that evidence against RA01, then synchronize spec/status/gate to READY only if all readiness prerequisites pass. No new ADR is required for the currently scoped ordinary readiness package. Motor implementation may begin only after READY.
+
+On the later frozen motor candidate, actual Windows keyboard/manual and physical-controller tests must pass before P2-F02 PASS. An unavailable or failed controller test remains blocking under ADR-0025. This report supplies no motor, rendered-rate or physical-controller result.
