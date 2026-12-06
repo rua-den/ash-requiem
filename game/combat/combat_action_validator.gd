@@ -10,6 +10,12 @@ func validate(actions: Array[CombatAction], animations: AnimationLibrary) -> Arr
 	if animations == null:
 		_add(errors, -1, &"", &"context", "animation library is required")
 	var ids: Dictionary = {}
+	var counts: Dictionary = {}
+	for i in actions.size():
+		var action := actions[i]
+		if action != null and not _blank(action.action_id):
+			counts[action.action_id] = counts.get(action.action_id, 0) + 1
+			if not ids.has(action.action_id): ids[action.action_id] = i
 	for i in actions.size():
 		var action := actions[i]
 		if action == null:
@@ -18,18 +24,12 @@ func validate(actions: Array[CombatAction], animations: AnimationLibrary) -> Arr
 		var id := action.action_id
 		if _blank(id):
 			_add(errors, i, id, &"action_id", "must be nonblank")
-		elif ids.has(id):
+		elif counts.get(id, 0) > 1:
 			_add(errors, i, id, &"action_id", "must be unique")
-		else:
-			ids[id] = i
-	for i in actions.size():
-		var action := actions[i]
-		if action == null:
-			continue
-		_validate_action(errors, actions, ids, animations, i, action)
+		_validate_action(errors, ids, counts, animations, i, action)
 	return errors
 
-func _validate_action(errors: Array[Dictionary], actions: Array[CombatAction], ids: Dictionary, animations: AnimationLibrary, index: int, action: CombatAction) -> void:
+func _validate_action(errors: Array[Dictionary], ids: Dictionary, counts: Dictionary, animations: AnimationLibrary, index: int, action: CombatAction) -> void:
 	var id := action.action_id
 	if _blank(action.animation_key):
 		_add(errors, index, id, &"animation_key", "must be nonblank")
@@ -51,8 +51,8 @@ func _validate_action(errors: Array[Dictionary], actions: Array[CombatAction], i
 		_add(errors, index, id, &"queue_windows", "may contain at most one interval")
 	if action.turn_windows.size() > 1:
 		_add(errors, index, id, &"turn_windows", "may contain at most one interval")
-	_validate_followups(errors, index, id, ids, action)
-	_validate_cancels(errors, index, id, ids, action)
+	_validate_followups(errors, index, id, ids, counts, action)
+	_validate_cancels(errors, index, id, ids, counts, action)
 	if not _finite_nonnegative(action.movement_distance_m):
 		_add(errors, index, id, &"movement_distance_m", "must be finite and nonnegative")
 	_validate_curve(errors, index, id, action)
@@ -88,7 +88,7 @@ func _validate_intervals(errors: Array[Dictionary], index: int, id: StringName, 
 				_add(errors, index, id, field_name, "windows must not overlap")
 		previous = interval
 
-func _validate_followups(errors: Array[Dictionary], index: int, id: StringName, ids: Dictionary, action: CombatAction) -> void:
+func _validate_followups(errors: Array[Dictionary], index: int, id: StringName, ids: Dictionary, counts: Dictionary, action: CombatAction) -> void:
 	var seen: Dictionary = {}
 	for n in action.follow_up_ids.size():
 		var destination: StringName = action.follow_up_ids[n]
@@ -99,13 +99,13 @@ func _validate_followups(errors: Array[Dictionary], index: int, id: StringName, 
 			_add(errors, index, id, field, "destination must be unique")
 		elif destination == id:
 			_add(errors, index, id, field, "self transitions are not allowed")
-		elif not ids.has(destination):
+		elif not ids.has(destination) or counts.get(destination, 0) > 1:
 			_add(errors, index, id, field, "destination action is unresolved")
 		seen[destination] = true
 	if not action.follow_up_ids.is_empty() and action.queue_windows.is_empty():
 		_add(errors, index, id, &"follow_up_ids", "requires a queue window")
 
-func _validate_cancels(errors: Array[Dictionary], index: int, id: StringName, ids: Dictionary, action: CombatAction) -> void:
+func _validate_cancels(errors: Array[Dictionary], index: int, id: StringName, ids: Dictionary, counts: Dictionary, action: CombatAction) -> void:
 	var seen: Dictionary = {}
 	for n in action.cancels.size():
 		var row: Dictionary = action.cancels[n]
@@ -123,7 +123,7 @@ func _validate_cancels(errors: Array[Dictionary], index: int, id: StringName, id
 			_add(errors, index, id, field, "destination must be unique")
 		elif destination == id:
 			_add(errors, index, id, field, "self transitions are not allowed")
-		elif not ids.has(destination):
+		elif not ids.has(destination) or counts.get(destination, 0) > 1:
 			_add(errors, index, id, field, "destination action is unresolved")
 		seen[destination] = true
 		_validate_intervals(errors, index, id, field, [row[&"window"]], 0.0, action.startup_seconds + action.active_seconds + action.recovery_seconds, false)
@@ -171,7 +171,7 @@ func _validate_payload(errors: Array[Dictionary], index: int, id: StringName, da
 		elif key == &"style_event":
 			if not (value is StringName):
 				_add(errors, index, id, &"payload", "style_event must be StringName")
-			elif not _blank(value) and String(value).strip_edges().is_empty():
+			elif value != &"" and String(value).strip_edges().is_empty():
 				_add(errors, index, id, &"payload", "style_event must not be whitespace-only")
 		elif not _finite_nonnegative_number(value):
 			_add(errors, index, id, &"payload", "%s must be a nonnegative finite number" % key)
@@ -210,7 +210,7 @@ func _finite_nonnegative_number(value: Variant) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and is_finite(float(value)) and float(value) >= 0.0
 
 func _blank(value: StringName) -> bool:
-	return value == &""
+	return value == &"" or String(value).strip_edges().is_empty()
 
 func _add(errors: Array[Dictionary], action_index: int, id: StringName, field: StringName, reason: String) -> void:
 	errors.append({"action_index": action_index, "action_id": id, "field": field, "reason": reason})
