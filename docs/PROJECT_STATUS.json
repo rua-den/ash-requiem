@@ -302,9 +302,11 @@
       "review_evidence": ["docs/evidence/P2-F05/review-report.md"]
     },
     "P2-F06": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F06-action-runner-and-authored-transitions.md",
-      "blockers": ["Verify exact P2-F05 integrated main CI and complete independent P2-F06 Stage A."]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F06/gate.json",
+      "notes": "Independent Stage A verified the fixed-step runner, collector, native replay and visual evidence contracts."
     },
     "P2-F07": {
       "status": "PLANNED"
