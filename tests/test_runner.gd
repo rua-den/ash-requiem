@@ -6,6 +6,7 @@ const FAILURE_ID := "intentional_failure"
 const SMOKE_SCENE := "res://tests/integration/deterministic_smoke.tscn"
 const INPUT_PROBE_SCRIPT := "res://tests/integration/p2_f01_input_probe.gd"
 const MOTOR_PROBE_SCRIPT := "res://tests/integration/p2_f02_motor_probe.gd"
+const CAMERA_PROBE_SCRIPT := "res://tests/integration/p2_f03_camera_probe.gd"
 const FAILURE_SCRIPT := "res://tests/unit/intentional_failure.gd"
 
 var _results: Array[Dictionary] = []
@@ -49,6 +50,26 @@ func _run_smoke() -> void:
 		_results.append(result)
 	await _run_input_probe()
 	await _run_motor_probe()
+	await _run_camera_probe()
+
+func _run_camera_probe() -> void:
+	if not ResourceLoader.exists(CAMERA_PROBE_SCRIPT):
+		_results.append(_failure("p2_f03_camera_probe", "fixture_missing", "required script %s was not found" % CAMERA_PROBE_SCRIPT))
+		return
+	var script := load(CAMERA_PROBE_SCRIPT) as Script
+	var fixture: Variant = script.new() if script != null else null
+	if fixture == null or not fixture.has_method("run_fixture"):
+		_results.append(_failure("p2_f03_camera_probe", "fixture_malformed", "script must provide run_fixture(seed)"))
+		return
+	root.add_child(fixture)
+	await process_frame
+	var result: Variant = await fixture.run_fixture(DEFAULT_SEED)
+	fixture.queue_free()
+	await process_frame
+	if not _valid_result(result, "p2_f03_camera_probe"):
+		_results.append(_failure("p2_f03_camera_probe", "malformed_result", "fixture result must include status, assertions, and failures"))
+	else:
+		_results.append(result)
 
 func _run_motor_probe() -> void:
 	if not ResourceLoader.exists(MOTOR_PROBE_SCRIPT):

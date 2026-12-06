@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F03",
+  "active_feature": "P2-F04",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -27,7 +27,7 @@
       "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "P2-F02 passed its independently reviewed exact-build motor gate under ADR-0027. P2-F03 is blocked for separate camera readiness and confirmation of integrated P2-F02 CI. Physical standard-gamepad proof remains mandatory at P7-F04."
+      "notes": "P2-F03 camera completion is independently verified under ADR-0028. P2-F04 selector readiness starts after integrated P2-F03 CI. Physical standard-gamepad proof remains mandatory at P7-F04."
     },
     "P3": {
       "status": "PLANNED",
@@ -258,15 +258,29 @@
       ]
     },
     "P2-F03": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "spec": "docs/features/P2-F03-production-combat-camera.md",
-      "blockers": [
-        "Confirm integrated P2-F02 CI and complete independent P2-F03 camera readiness before implementation."
+      "blockers": [],
+      "notes": "All nine cases passed on the exact independently reviewed camera candidate. ADR-0028 applies to its native visual evidence.",
+      "gate_evidence": "docs/evidence/P2-F03/gate.json",
+      "verified_commit": "63d3c60741526df5d3658731d27ef926ff1d99fb",
+      "test_evidence": [
+        "docs/evidence/P2-F03/test-report.md"
       ],
-      "notes": "Planning-only handoff under ADR-0024."
+      "review_evidence": [
+        "docs/evidence/P2-F03/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P2-F03/playtest-report.md"
+      ]
     },
     "P2-F04": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F04-production-target-selector.md",
+      "blockers": [
+        "Verify integrated P2-F03 CI and complete independent selector readiness before implementation."
+      ],
+      "notes": "Separate planning handoff for the production selector and the camera viewport/world LOS seam."
     },
     "P2-F05": {
       "status": "PLANNED"
@@ -392,6 +406,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "ASH implementation agent",
-    "reason": "Recorded independently verified P2-F02 completion under ADR-0027 and the bounded P2-F03 planning handoff."
+    "reason": "Record verified P2-F03 completion under ADR-0028 and the bounded P2-F04 planning handoff."
   }
 }

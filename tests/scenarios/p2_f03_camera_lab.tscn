@@ -1,0 +1,106 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://game/camera/combat_camera.tscn" id="2_camera"]
+[ext_resource type="Script" path="res://tests/scenarios/p2_f03_camera_lab.gd" id="3_lab"]
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(18, 0.2, 14)
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(18, 0.2, 14)
+[sub_resource type="BoxMesh" id="SubjectMesh"]
+size = Vector3(0.8, 1.8, 0.8)
+[sub_resource type="BoxMesh" id="BlockerMesh"]
+size = Vector3(4, 4, 4)
+[sub_resource type="BoxShape3D" id="BlockerShape"]
+size = Vector3(4, 4, 4)
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.06, 0.08, 0.12, 1)
+[sub_resource type="StandardMaterial3D" id="SubjectMaterial"]
+albedo_color = Color(0.8, 0.22, 0.25, 1)
+[sub_resource type="StandardMaterial3D" id="BlockerMaterial"]
+albedo_color = Color(0.85, 0.65, 0.12, 1)
+[sub_resource type="BoxMesh" id="RailMesh"]
+size = Vector3(18, 0.8, 0.2)
+[sub_resource type="BoxShape3D" id="RailShape"]
+size = Vector3(18, 0.8, 0.2)
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.026, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.35, 0.38, 0.5, 1)
+ambient_light_energy = 0.8
+
+[node name="P2F03CameraLab" type="Node3D"]
+script = ExtResource("3_lab")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("FloorShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("FloorMesh")
+material_override = SubResource("FloorMaterial")
+[node name="BoundaryRails" type="StaticBody3D" parent="."]
+collision_layer = 1
+[node name="NorthShape" type="CollisionShape3D" parent="BoundaryRails"]
+position = Vector3(0, 0.4, -6.9)
+shape = SubResource("RailShape")
+[node name="NorthMesh" type="MeshInstance3D" parent="BoundaryRails"]
+position = Vector3(0, 0.4, -6.9)
+mesh = SubResource("RailMesh")
+[node name="SouthShape" type="CollisionShape3D" parent="BoundaryRails"]
+position = Vector3(0, 0.4, 6.9)
+shape = SubResource("RailShape")
+[node name="SouthMesh" type="MeshInstance3D" parent="BoundaryRails"]
+position = Vector3(0, 0.4, 6.9)
+mesh = SubResource("RailMesh")
+[node name="EastShape" type="CollisionShape3D" parent="BoundaryRails"]
+position = Vector3(8.9, 0.4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("RailShape")
+[node name="EastMesh" type="MeshInstance3D" parent="BoundaryRails"]
+position = Vector3(8.9, 0.4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("RailMesh")
+[node name="WestShape" type="CollisionShape3D" parent="BoundaryRails"]
+position = Vector3(-8.9, 0.4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("RailShape")
+[node name="WestMesh" type="MeshInstance3D" parent="BoundaryRails"]
+position = Vector3(-8.9, 0.4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("RailMesh")
+[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Subject" type="Node3D" parent="."]
+position = Vector3(2, 0.9, -2)
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Subject"]
+mesh = SubResource("SubjectMesh")
+material_override = SubResource("SubjectMaterial")
+[node name="OcclusionBlocker" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+position = Vector3(5.5, 9.0, 6.3)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OcclusionBlocker"]
+shape = SubResource("BlockerShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="OcclusionBlocker"]
+mesh = SubResource("BlockerMesh")
+material_override = SubResource("BlockerMaterial")
+[node name="CombatCamera" parent="." instance=ExtResource("2_camera")]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+light_energy = 1.2
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="Panel" type="Panel" parent="CanvasLayer"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 520.0
+offset_bottom = 210.0
+[node name="Status" type="Label" parent="CanvasLayer/Panel"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 480.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
