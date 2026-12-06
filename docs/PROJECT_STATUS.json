@@ -241,12 +241,10 @@
       ]
     },
     "P2-F02": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
-      "blockers": [
-        "Independently verify the Windows keyboard tester/capture route and measured 30/60/120 FPS preflight before READY."
-      ],
-      "notes": "Awaiting independent Stage A review on the ADR-0026 authorization base. Native Windows keyboard proof is mandatory before P2-F02 PASS.",
+      "blockers": [],
+      "notes": "Independent Stage A verified the keyboard-first ADR-0026 readiness packet. Native Windows keyboard proof is mandatory before P2-F02 PASS.",
       "gate_evidence": "docs/evidence/P2-F02/gate.json",
       "review_evidence": [
         "docs/evidence/P2-F02/readiness-review.md"
@@ -382,6 +380,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "ASH implementation agent",
-    "reason": "Refreshed the P2-F02 readiness packet for keyboard-first proof following accepted ADR-0026 publication."
+    "reason": "Recorded independent READY for the P2-F02 keyboard-first packet on the accepted ADR-0026 publication base."
   }
 }

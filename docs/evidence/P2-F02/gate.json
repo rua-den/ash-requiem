@@ -4,9 +4,9 @@
   "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "BLOCKED",
+    "verdict": "READY",
     "report": "docs/evidence/P2-F02/readiness-review.md",
-    "open_blocker": 1,
+    "open_blocker": 0,
     "open_major": 0
   },
   "tests": {

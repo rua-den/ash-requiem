@@ -119,10 +119,13 @@ On the later frozen motor candidate, actual Windows keyboard/manual and physical
 - **Planned manual assignment:** Repository owner `rua-den`, using the physical keyboard on the available Windows station for the five-minute T12 on the frozen product. Codex stages the exact build and lab, initializes the candidate's motor log and prepares capture. Windows Game Bar 7.326.11042.0 and Snipping Tool 11.2609.15.0 are available for recording the actual session. A separate 120-frame AVI from native Godot verified local recording output, independently of the FPS samples.
 - **Proof transfer:** P2-F02 retains required T01–T12 and T14 and the same design, tuning and tolerances. T13 remains reserved, with the full physical controller procedure mandatory at P7-F04. No motor case has been run.
 
-## Current verdict
+## Verdict
 
-- **Readiness verdict:** BLOCKED pending independent review of the refreshed packet and operational route
-- **Open BLOCKER count:** 1
+- **Independent reviewer:** `/root/readiness_review`
+- **Reviewed candidate:** `cb4e05c84198fc95e5ae8d8e5e7f11a1c9207240`, tree `820b976f9bcc7a8340d1752d2ed305d15342c5b9`
+- **Readiness verdict:** READY
+- **Open BLOCKER count:** 0
 - **Open MAJOR count:** 0
+- **Open MINOR count:** 0
 
-Verify the proposed RA01 closure on the accepted base and update the three READY markers only after independent Stage A concurs. Then hand the implementation to the requested coding agent and preserve the real T12 for the frozen product.
+Independent Stage A verified the complete documentation range, exact 13-case declaration, sole manual T12, unchanged motor contract and tolerances, deferred T13 destination and native Windows operational route. RA01 is VERIFIED on the authorization base. Worktree, staged and exact range governance validation passed. The READY metadata records that decision; all product cases remain PLANNED. The builder may now implement the exact P2-F02 scope and must retain the actual physical keyboard T12 for the frozen product.

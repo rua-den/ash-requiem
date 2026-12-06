@@ -1,7 +1,7 @@
 # P2-F02 — Camera-relative player motor
 
 - **Phase:** P2
-- **Status:** BLOCKED
+- **Status:** READY
 - **Owner/builder:** ASH implementation agent under the repository owner's current readiness request
 - **Reviewer:** Separate clean-context readiness reviewer; implementation review is a later independent stage
 - **Dependencies:** P2-F01 PASS; accepted camera ADR-0024; prior P0 and P1 phase gates PASS
@@ -25,9 +25,9 @@ Sources: [catalog](../FEATURE_CATALOG.md#p2-f02--player-motor), [production boun
 - [x] Both required main workflows passed for integrated PR #29 and accepted ADR-0026 publication; complete live issue enumeration found no open CI quarantine.
 - [x] Outcome, catalog acceptance, scope, ownership, tests, manual procedure, performance, provenance and rollback are specified below.
 - [x] Locked Godot 4.7.2 is available in the current Linux execution environment; baseline governance, 114 Python regressions, import and existing input/runtime tests pass.
-- [ ] Review the recorded native Windows keyboard, capture and measured render route and the planned human tester assignment.
-- [ ] Independent readiness review has zero open BLOCKER or MAJOR.
-- [ ] Gate readiness is READY, and this spec and project status both say READY before the first motor implementation edit.
+- [x] Independent review verified the native Windows keyboard, capture and measured render route and the planned human tester assignment.
+- [x] Independent readiness review has zero open BLOCKER or MAJOR.
+- [x] Gate readiness, this spec and project status say READY before the first motor implementation edit.
 
 ADR-0026 requires the actual native Windows human keyboard playtest before P2-F02 PASS. The full physical controller procedure is mandatory on the exact packaged candidate at P7-F04. P2-F02 retains injected analog, deadzone and device-lifecycle testing.
 
