@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F01",
+  "active_feature": "P2-F02",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -24,10 +24,10 @@
       "notes": "The four spikes and synthesis meet the P1 exit gate under the accepted design ADRs."
     },
     "P2": {
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null,
-      "notes": "Planning handoff. P2-F01 requires its own readiness before execution."
+      "notes": "P2-F01 collector passed. P2-F02 is BLOCKED for separate readiness and mandatory physical controller proof."
     },
     "P3": {
       "status": "PLANNED",
@@ -227,15 +227,26 @@
       "verified_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8"
     },
     "P2-F01": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "spec": "docs/features/P2-F01-timestamped-input-collector-and-buffer.md",
-      "blockers": [
-        "Finalize the P2-F01 scope, acceptance matrix and independent readiness review."
+      "blockers": [],
+      "notes": "Exact input collector candidate passed T01–T10 and independent review. ADR-0025 assigns physical controller proof to P2-F02.",
+      "gate_evidence": "docs/evidence/P2-F01/gate.json",
+      "verified_commit": "21738502229feb1611081b32de75217f8cc0deb5",
+      "test_evidence": [
+        "docs/evidence/P2-F01/test-report.md"
       ],
-      "notes": "Planning only. Preserve the accepted P1 production boundary and catalog dependencies."
+      "review_evidence": [
+        "docs/evidence/P2-F01/review-report.md"
+      ]
     },
     "P2-F02": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
+      "blockers": [
+        "Complete motor readiness and arrange the standard physical controller Windows proof required by ADR-0025."
+      ],
+      "notes": "Planning handoff. A failed or unavailable physical controller smoke blocks P2-F02 PASS."
     },
     "P2-F03": {
       "status": "PLANNED"
@@ -367,6 +378,6 @@
   "last_updated": {
     "date": "2026-12-06",
     "by": "Codex",
-    "reason": "Recorded P1-F05 synthesis, P1 phase closure and bounded P2-F01 planning handoff under ADR-0024."
+    "reason": "Recorded P2-F01 completion evidence and bounded P2-F02 planning handoff under ADR-0025."
   }
 }

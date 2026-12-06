@@ -79,10 +79,11 @@ func _test_input_map() -> Array:
 		if not is_equal_approx(actual_deadzone, float(expected["deadzone"])):
 			issues.append("%s deadzone expected=%s actual=%s" % [action_name, expected["deadzone"], actual_deadzone])
 		var events := InputMap.action_get_events(action_name)
-		if events.size() != 1:
-			issues.append("%s expected exactly one event, found %d" % [action_name, events.size()])
+		var key_events := events.filter(func(candidate: InputEvent) -> bool: return candidate is InputEventKey)
+		if key_events.size() != 1:
+			issues.append("%s expected exactly one physical keyboard event, found %d" % [action_name, key_events.size()])
 			continue
-		var event := events[0]
+		var event: InputEvent = key_events[0]
 		if not (event is InputEventKey):
 			issues.append("%s event must be InputEventKey" % action_name)
 			continue
