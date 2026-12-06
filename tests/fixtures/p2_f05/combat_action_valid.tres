@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CombatAction" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+
+[sub_resource type="Curve" id="Curve_valid"]
+_data = [Vector2(0, 0), 0.0, 1.0, 1, 1, Vector2(1, 1), 1.0, 0.0, 1, 1]
+point_count = 2
+
+[resource]
+script = ExtResource("1_action")
+action_id = &"slash"
+animation_key = &"slash_anim"
+startup_seconds = 0.2
+active_seconds = 0.4
+recovery_seconds = 0.3
+hit_windows = Array[Vector2]([Vector2(0.25, 0.35)])
+queue_windows = Array[Vector2]([Vector2(0.5, 0.7)])
+turn_windows = Array[Vector2]([Vector2(0.1, 0.6)])
+follow_up_ids = Array[StringName]([&"followup"])
+cancels = Array[Dictionary]([{"destination_id": &"followup", "window": Vector2(0.5, 0.7)}])
+movement_distance_m = 1.5
+movement_curve = SubResource("Curve_valid")
+target_policy = 1
+max_correction_degrees = 15.0
+payload = {"damage": 12.0, "poise_damage": 4.0, "hitstun_seconds": 0.25, "knockback_speed_mps": 3.0, "hitstop_seconds": 0.08, "launch_velocity_mps": Vector3(1, -2, 0.5), "style_event": &"clean_hit"}
+tags = Array[StringName]([&"grounded", &"light"])
+source_constraint = 1
+destination_constraint = 0
+multi_hit = false
+hit_reset_policy = 0
