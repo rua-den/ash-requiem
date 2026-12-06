@@ -1,0 +1,72 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://game/camera/combat_camera.tscn" id="2_camera"]
+[ext_resource type="Script" path="res://tests/scenarios/p2_f06_action_lab.gd" id="3_lab"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/opener.tres" id="4_opener"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/follow_up.tres" id="5_follow"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/cancel.tres" id="6_cancel"]
+
+[sub_resource type="Animation" id="Animation_opener"]
+resource_name = "opener_anim"
+length = 0.4
+[sub_resource type="Animation" id="Animation_follow"]
+resource_name = "follow_up_anim"
+length = 0.2
+[sub_resource type="Animation" id="Animation_cancel"]
+resource_name = "cancel_anim"
+length = 0.2
+[sub_resource type="AnimationLibrary" id="ActionLibrary"]
+_data = {&"cancel_anim": SubResource("Animation_cancel"), &"follow_up_anim": SubResource("Animation_follow"), &"opener_anim": SubResource("Animation_opener")}
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(18, 0.2, 14)
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(18, 0.2, 14)
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.055, 0.075, 0.11, 1)
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.026, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.35, 0.38, 0.5, 1)
+ambient_light_energy = 0.8
+
+[node name="P2F06ActionLab" type="Node3D"]
+script = ExtResource("3_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("FloorShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("FloorMesh")
+material_override = SubResource("FloorMaterial")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+action_set = Array[ExtResource("4_opener")]([ExtResource("4_opener"), ExtResource("5_follow"), ExtResource("6_cancel")])
+action_animation_library = SubResource("ActionLibrary")
+action_opener_id = &"opener"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Player"]
+libraries = {&"": SubResource("ActionLibrary")}
+
+[node name="CombatCamera" parent="." instance=ExtResource("2_camera")]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+light_energy = 1.2
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="Readout" type="Label" parent="CanvasLayer"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 760.0
+offset_bottom = 240.0
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "ASH REQUIEM — P2-F06 ACTION LAB"

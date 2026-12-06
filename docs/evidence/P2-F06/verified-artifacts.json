@@ -1,0 +1,148 @@
+{
+  "candidate": "989b387c3240d15cf5c59d129f723b0169758ca6",
+  "tree": "0a7a3f87d94085e85840c8cc05380fc192cc5cc9",
+  "archive": "D:\\stu\\repo\\ash\\ash-requiem-artifacts\\P2-F06\\989b387c3240d15cf5c59d129f723b0169758ca6",
+  "windows_executable_sha256": "928a7dcca1f35001460d749ae7139c423277b22c59ab8e83f9c09ab7e3b88725",
+  "cases": {
+    "P2-F06-T01": "PASS",
+    "P2-F06-T02": "PASS",
+    "P2-F06-T03": "PASS",
+    "P2-F06-T04": "PASS",
+    "P2-F06-T05": "PASS",
+    "P2-F06-T06": "PASS",
+    "P2-F06-T07": "PASS",
+    "P2-F06-T08": "PASS"
+  },
+  "files": {
+    "runner.log": {
+      "size_bytes": 5023,
+      "sha256": "dbad276aa8382f1a3c2b3c7dd978118bc2f86dd5b7edd7274277eeb6f6047658"
+    },
+    "godot-import.log": {
+      "size_bytes": 3406,
+      "sha256": "99af11a809c5639d75013d070030cebf304bcf08af70453c249c71af63022e60"
+    },
+    "run-checks.log": {
+      "size_bytes": 23618,
+      "sha256": "703daadeaf33d14f8a98c2380a07f8f53b6fa806e17b9be864220d018d17e339"
+    },
+    "conventions.log": {
+      "size_bytes": 236,
+      "sha256": "988758574d4d32e436669817da3420498851147f49222eb6c815a9a0f3a72587"
+    },
+    "windows-export.log": {
+      "size_bytes": 12479,
+      "sha256": "13bd66e68d2bda9186c1a44fa2bf70563d90509572ab2d0561dad7b15186ec2e"
+    },
+    "windows-smoke.log": {
+      "size_bytes": 249,
+      "sha256": "778e5078d79eec179f7eeb611e7edae7d39ae3debdc1a92d35bae09ba59a8f11"
+    },
+    "native-30.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "native-60.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "native-120.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "trace-30.jsonl": {
+      "size_bytes": 210830,
+      "sha256": "9995366374039f8a201062fa0ce616f3bb936490d390bfb37f8fa40e1c7be91e"
+    },
+    "trace-60.jsonl": {
+      "size_bytes": 240614,
+      "sha256": "8ea5319e91028d144417082a22fb15ce267bfc45cd43ea366bc9f383cab54424"
+    },
+    "trace-120.jsonl": {
+      "size_bytes": 293184,
+      "sha256": "9031ed246f869738da0e304c4b94626ec6b838ee64467edcc15d432621eb4257"
+    },
+    "replay-comparison.json": {
+      "size_bytes": 1344,
+      "sha256": "cea6b0b17ae63c3b8283c3e6061f5341c15314d910541fc7ce860c166aeadc62"
+    },
+    "action-replay.avi": {
+      "size_bytes": 21793382,
+      "sha256": "5fb1350b1dbce4a3945c0e84877bbac8a1624d19aa3c26a77ff63ad6b3c0a72d"
+    },
+    "action-replay.jsonl": {
+      "size_bytes": 249052,
+      "sha256": "20574c819c4354cecd04d7d47e2f419f8e430b4ca300d03f3fe87ed61f4dc408"
+    },
+    "action-replay.log": {
+      "size_bytes": 786,
+      "sha256": "40f9913bd62bf24060c11b021e282c03580477a63cca84eb8d5718bb5702cc68"
+    },
+    "interactive-bounded-smoke.log": {
+      "size_bytes": 135,
+      "sha256": "26fb04d23633827908fc9deabc41ffc0e90d8c25d7b87634639ba994016e98b2"
+    },
+    "windows-sha256.txt": {
+      "size_bytes": 66,
+      "sha256": "98842bc33e2a94b4327701d4adb58d3efa8e5aea2274865224efb16d1375cc89"
+    },
+    "windows/ASH-Requiem-P2-F06.exe": {
+      "size_bytes": 103388520,
+      "sha256": "928a7dcca1f35001460d749ae7139c423277b22c59ab8e83f9c09ab7e3b88725"
+    },
+    "windows/ASH-Requiem-P2-F06.console.exe": {
+      "size_bytes": 50176,
+      "sha256": "4713fefc9bbe042da13a38724297710e810bcda3166dfa405c3efecf8db3cdec"
+    },
+    "action-lab/ASH-Requiem-P2-F06.exe": {
+      "size_bytes": 103388520,
+      "sha256": "928a7dcca1f35001460d749ae7139c423277b22c59ab8e83f9c09ab7e3b88725"
+    },
+    "action-lab/ASH-Requiem-P2-F06.console.exe": {
+      "size_bytes": 50176,
+      "sha256": "4713fefc9bbe042da13a38724297710e810bcda3166dfa405c3efecf8db3cdec"
+    },
+    "action-lab/override.cfg": {
+      "size_bytes": 78,
+      "sha256": "4b2f11bce9ac28c43e932db49a64e5ff0c351904b469ae92f18013e48921262b"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/native-120.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/native-30.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/native-60.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/replay-comparison.json": {
+      "size_bytes": 1229,
+      "sha256": "61a20e9f0738c271930d9e227a29f9bc0373184baac5e3ebdbc416c8bb9c4614"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/trace-120.jsonl": {
+      "size_bytes": 317799,
+      "sha256": "4d138bcf47e42230932367f76f0432c4a76019adac7d8d26e13c6848986342eb"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/trace-30.jsonl": {
+      "size_bytes": 214889,
+      "sha256": "20f1556841e9ce0c9a326015926da95229205e53faa579fa4d1b5b80eafffdce"
+    },
+    "t06-retest-2026-12-06T16-21-35-557Z/trace-60.jsonl": {
+      "size_bytes": 247743,
+      "sha256": "6d453df46c87db9e0da183be4d51e983b811d3bbbff3a5e48443bce4736dd1a1"
+    }
+  },
+  "t06_attempts": {
+    "initial": {
+      "verdict": "FAIL",
+      "comparison": "replay-comparison.json"
+    },
+    "retest": {
+      "verdict": "PASS",
+      "comparison": "t06-retest-2026-12-06T16-21-35-557Z/replay-comparison.json"
+    }
+  }
+}

@@ -3,25 +3,40 @@ extends Node3D
 @onready var collector: Node = $PlayerInput
 @onready var motor: AshPlayerMotor = $Motor
 
+@export var action_set: Array[CombatAction] = []
+@export var action_animation_library: AnimationLibrary
+@export var action_opener_id: StringName = &""
+
+var action_runner: ActionRunner
+
 var physics_tick := 0
 var camera_right := Vector3(0.7071068, 0.0, -0.7071068)
 var camera_back := Vector3(0.7071068, 0.0, 0.7071068)
 
 func _ready() -> void:
 	collector.auto_advance = false
+	if not action_set.is_empty() or action_animation_library != null or action_opener_id != &"":
+		action_runner = ActionRunner.new()
+		action_runner.configure(action_set, action_animation_library, action_opener_id)
 
 func _physics_process(delta: float) -> void:
 	physics_tick += 1
 	collector.advance_collector_ticks()
 	motor.step_motor(delta, physics_tick, collector.get_direction(), camera_right, camera_back)
+	if action_runner != null:
+		action_runner.step(physics_tick, motor.is_on_floor(), collector)
 
 func reset_player() -> void:
 	physics_tick = maxi(physics_tick, motor.last_step_tick)
 	collector.reset_input()
 	motor.reset_motion()
+	if action_runner != null:
+		action_runner.reset("player_reset", collector)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if is_physics_processing() and has_node("Motor"):
 			motor.velocity.x = 0.0
 			motor.velocity.z = 0.0
+			if action_runner != null:
+				action_runner.interrupt("focus_lost", collector)
