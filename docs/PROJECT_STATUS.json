@@ -292,10 +292,11 @@
       ]
     },
     "P2-F05": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F05-combat-action-resource-and-validator.md",
-      "blockers": ["Complete the separate P2-F05 readiness packet and independent review."],
-      "notes": "Planning handoff only."
+      "blockers": [],
+      "notes": "Independent Stage A verified the authored data and validator contract after P2-F04 main CI passed.",
+      "gate_evidence": "docs/evidence/P2-F05/gate.json"
     },
     "P2-F06": {
       "status": "PLANNED"

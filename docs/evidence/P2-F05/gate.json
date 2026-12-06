@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "feature_id": "P2-F05",
+  "spec": "docs/features/P2-F05-combat-action-resource-and-validator.md",
+  "candidate_commit": null,
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P2-F05/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PLANNED",
+    "report": null,
+    "required_case_ids": [
+      "P2-F05-T01",
+      "P2-F05-T02",
+      "P2-F05-T03",
+      "P2-F05-T04",
+      "P2-F05-T05",
+      "P2-F05-T06",
+      "P2-F05-T07"
+    ],
+    "passed_case_ids": []
+  },
+  "manual_validation": {
+    "verdict": "PLANNED",
+    "report": null,
+    "reason": null
+  },
+  "scope_audit": {
+    "verdict": "PLANNED",
+    "report": null,
+    "candidate_commit": null
+  },
+  "review": {
+    "verdict": "PLANNED",
+    "report": null,
+    "reviewed_commit": null,
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "PLANNED",
+    "report": null
+  },
+  "remote_ci": {
+    "verdict": "NOT_RUN",
+    "run_url": null
+  }
+}
