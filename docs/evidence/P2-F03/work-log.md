@@ -2,11 +2,12 @@
 
 - **Working state** — Testing and review. The feature passed Stage A readiness. The completion gate has no PASS verdict.
 - **Integrated dependency** — P2-F02 PASS at `cac60564bbc395b9c0caab660d02419e787b277c`. [Governance CI](https://github.com/rua-den/ash-requiem/actions/runs/47650675105) and [Windows and runtime CI](https://github.com/rua-den/ash-requiem/actions/runs/47650675058) passed.
-- **Frozen candidate** — `dcdc54380aa913dc716b45a10fad816d77592d12`, tree `aa819dfb48e9bf044089d9941b152be4857e1666`.
+- **First frozen candidate** — `dcdc54380aa913dc716b45a10fad816d77592d12`, tree `aa819dfb48e9bf044089d9941b152be4857e1666`.
+- **Replacement candidate** — `13b59c4080f1ae703d3a0f08fa04d079112e7bb0`, tree `f90d71af38f91e7fc9c7cd6d508a50f9c206cfe7`.
 - **Independent code review** — `/root/camera_product_review` re-reviewed the exact candidate against the integrated base. Both MAJOR findings closed after fixing the lab's duplicate physics update and preserving the shortened boom during reset and recovery. Zero open BLOCKER or MAJOR code findings. Final evidence and DoD review pending.
 - **Scope** — The implementation commit touches only the production rig script and scene, the integration probe, the lab script and scene, the test runner and the project-owned asset inventory. No production dependency on a spike or test fixture. Motor, input, bootstrap, export settings and CI files match the integrated base.
 
-## Verification
+## Original candidate verification
 
 `python scripts/validate_project.py --staged`, `python scripts/validate_project.py --all`, and `git diff --check cac6056..HEAD` passed. Godot 4.7.2 headless import and runner passed with four suites and zero failures. Camera, motor, input and smoke reported 25, 40, 74 and 3 assertions. The P0 conventions and P1 camera, targeting, hitfeel and Issen probes passed 7, 56, 10, 8 and 7 cases respectively.
 
@@ -16,6 +17,26 @@ Native Vulkan Forward+ ran at 1280×720 in three separate Windows processes usin
 
 Both Motion routes and the settled segments of all six layouts met the projected-anchor rules. Static metrics were assessed after 30 setup ticks following intentional fixture teleports. Motion metrics included all ticks. The Occlusion layout recorded 240 supported hits, a minimum boom of 6.19647 m and 0.35 m minimum clearance. No ordinary-motion violation or unsupported result in the accepted layouts. The largest raw ordinary step was 0.250001281 m in Air, within the comparison's 0.00001 m floating-point allowance. The independent reviewer verified the package hashes, bootstrap, native traces, cadence, layout setup boundary and clearance. This supplies automated T06 and T07 evidence for final review.
 
+## Manual attempt on the original candidate
+
+The owner drove all six layouts on `dcdc543` in a 61.68-second native input session with 3,703 physics ticks. Raw evidence is `p2_f03_camera_lab_manual-t08-dcdc543-202730.jsonl` and `manual-t08-dcdc543-202730-summary.json` in the candidate artifact directory. SHA-256 of the JSONL is `0aabe70d4c7955603423cac42821e01778296e5ffbc01c5740acbcc292d556ba`. Yaw stayed fixed. All 109 supported hits preserved at least 0.35 m clearance. Walking in Occlusion reached geometry closer than 5.35 m on 105 ticks. The player fell below the finite floor in Spread and Occlusion. In Occlusion the player fell to Y = −13.05 m and was out of frame for 31 ticks. The owner reported that the video was unsaved. This is a diagnostic attempt, with T08 still open.
+
+## Replacement candidate verification
+
+The scene-only correction encloses the floor with solid 0.8 m rails below the camera ray and raises the Occlusion blocker above the minimum supported cast distance. The independent reviewer confirmed that the diff stays within the fixture scope and that the positive 52° pitch puts a 7 m lower face at least 5.58 m from the ray origin at maximum focus height. The source preflight records 1,800 ticks, 240 Occlusion hits, minimum hit distance 8.154416 m, 0.35 m supported clearance and zero invalid ticks.
+
+Exact `--all` and `--staged` governance validation, Godot import, full test runner, P0 conventions, P1 camera/targeting/hitfeel/Issen, Windows export and standalone bootstrap passed. Windows artifact folder is `D:/stu/repo/ash/ash-requiem-artifacts/P2-F03/13b59c4`. The two Windows copies match SHA-256 `1ECFC1F747DB21A87D66DFAD5D4479683A71C696E25BE1D30896D2701C799BA6`.
+
+An external headless harness ran the production movement solver on the exact detached candidate against all four rails and on diagonal travel in Occlusion. Each route advanced valid motor ticks, reached the boundary, remained within the floor with player Y about 0.901 m and produced supported camera states. The harness source and raw `p2_f03_boundary_check_detached.log` are in the artifact folder.
+
+The first two Vulkan Forward+ replay sets produced matching physics states, with the 120 FPS cap averaging 113.97 and 113.33 FPS. Raw failed comparisons are retained in `replay-attempt-1` and `replay-attempt-2`. A third exact-binary run raised only the lab process priority to Windows `AboveNormal`. At 1280×720 with VSync disabled, the measured mean cadence was 30.000, 60.002 and 120.006 FPS. Each trace has 1,800 matching 60 Hz physics ticks with zero decoded divergence in focus, position, angles, boom, clearance and projected anchors. The native Occlusion layout recorded 240 supported hits, a 7.804416 m minimum boom and 0.35 m minimum clearance. The existing comparator and an independent review verified T07. The launch command and observed process priorities accompany the successful traces in the candidate artifact folder.
+
+The independent agent attempted keyboard input twice through the Windows Computer Use skill. The selected exact lab window and its telemetry were available, but the helper stalled without advancing the route. The retained Center-only smoke log is `p2_f03_camera_lab_agent-13b59c4-204447.jsonl` (SHA-256 `2fd2f08cdad46cc63a9b7792e3c81a97f126b200cde909f1ad79109603f4cde1`). It supplies startup evidence only.
+
+The exact Windows executable exported a separate 1280×720 movie at a fixed 60 FPS with 1,800 frames. `native-agent-route-13b59c4.avi` has SHA-256 `66602fada45c64f31211dc93c9bd24d2a8b8071da47ca67820090c934e7d7fb5` and the matching `p2_f03_camera_lab_visual-replay-13b59c4.jsonl` has SHA-256 `44893cea63cc8cf1eb9a18388ee08a86999b48fccfb1307d067240b519439a80`. Ten extracted frames and their timeline, telemetry references and hashes are in `visual-review-frames`. This movie is visual evidence from the built-in route. The actual native cadence measurement is the separate priority replay above.
+
+Independent visual review by `/root/camera_lab_recovery` found both silhouettes readable and within frame across the six sampled layouts and the crossing. The player-only sample showed just the player. The boundary rails mark floor edges and the HUD did not cover the actors in the reviewed samples. The before/after Occlusion frames and matching telemetry show maintained framing, supported inward shortening and bounded outward recovery. The observations concern the rendered replay and captured samples.
+
 ## Remaining acceptance
 
-Complete the T08 Windows human playtest. T08 needs 1280×720 video, fixture telemetry and the owner's observations about framing, movement, airborne readability and obstruction recovery. Have the independent reviewer reconcile the final evidence with the exact candidate before closing the gate and delivering for CI. Keep the movement-plus-dummy attack playtest for the build that contains both the production action and hit paths.
+T08 under the current specification needs the owner's 1280×720 video, fixture telemetry and observations on the replacement candidate. Proposed ADR-0028 at `0c66c168d69d83e95d6fbc013f2efa5da092bf77` would instead use the exact-build movie, telemetry, boundary harness and independent visual inspection. `/root/camera_product_review` reviewed that exact proposal. It requires an exact owner decision and standalone publication on main before any change to feature acceptance. The DoD reviewer must reconcile approved evidence with the exact candidate before closing the gate and delivering for CI. Keep the movement-plus-dummy attack playtest for the build that contains both the production action and hit paths.
