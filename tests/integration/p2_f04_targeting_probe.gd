@@ -106,13 +106,22 @@ func run_fixture(_seed: int) -> Dictionary:
 	_check(failures, "P2-F04-T03", int(duplicate_ids["selected_id"]) != 1 and String(_row(duplicate_ids, 1).get("global_reason", "")) == "duplicate_stable_id", "duplicate stable ID excluded selected=%d" % int(duplicate_ids["selected_id"]))
 	assertions += 1
 	c.stable_id = 3
+	c.position = Vector3.INF
+	var invalid_position: Dictionary = selector.step_selection(13, Vector3(0.0, 0.0, -1.0))
+	var invalid_row := _row(invalid_position, 3)
+	var invalid_distance := float(invalid_row.get("distance", NAN))
+	var invalid_angle := float(invalid_row.get("angle", NAN))
+	var invalid_score := float(invalid_row.get("score", NAN))
+	_check(failures, "P2-F04-T03", String(invalid_row.get("global_reason", "")) == "invalid_position" and invalid_distance < INF and invalid_distance > -INF and invalid_angle < INF and invalid_angle > -INF and invalid_score < INF and invalid_score > -INF, "nonfinite candidate has finite diagnostics")
+	assertions += 1
+	c.position = Vector3(-1.69, 0.9, -3.63)
 	a.enabled = false
-	var fallback: Dictionary = selector.step_selection(13, Vector3(0.0, 0.0, -1.0))
+	var fallback: Dictionary = selector.step_selection(14, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T03", int(fallback["selected_id"]) != 1 and (String(fallback["reason"]).contains("fallback") or String(fallback["reason"]).contains("loss")), "disabled incumbent immediately falls back id=%d reason=%s" % [int(fallback["selected_id"]), String(fallback["reason"])])
 	assertions += 1
 	a.enabled = true
 	b.enabled = false
-	var fresh: Dictionary = selector.step_selection(14, Vector3(1.69, 0.0, -3.63))
+	var fresh: Dictionary = selector.step_selection(15, Vector3(1.69, 0.0, -3.63))
 	_check(failures, "P2-F04-T03", int(fresh["selected_id"]) == 1, "legal candidate recovers id=%d reason=%s" % [int(fresh["selected_id"]), String(fresh["reason"])])
 	assertions += 1
 	b.enabled = true

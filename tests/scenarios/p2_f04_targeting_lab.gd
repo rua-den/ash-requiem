@@ -115,16 +115,22 @@ func _apply_replay_route() -> void:
 		candidates[1].position.z += cos(float(tick) * 0.035) * 0.35
 		candidates[2].position.x += sin(float(tick) * 0.03) * 0.4
 	if tick == 240:
-		blocker.global_position = motor.global_position.lerp($TargetC.global_position, 0.5)
+		var locked_id := int(last_selection.get("locked_id", 0))
+		var locked_actor: Node3D = $TargetA
+		for candidate in candidates:
+			if int(candidate.get("stable_id")) == locked_id: locked_actor = candidate
+		blocker.global_position = motor.global_position.lerp(locked_actor.global_position, 0.5)
 		blocker.collision_layer = 1
 		blocker.visible = true
-		_emit({"event":"marker", "marker":"expected_lock_los_block", "tick":tick, "target_id":303})
+		_emit({"event":"marker", "marker":"expected_lock_los_block", "tick":tick, "locked_id":locked_id})
 	if tick == 280:
 		blocker.collision_layer = 0
 		blocker.visible = false
 		_emit({"event":"marker", "marker":"expected_lock_los_clear", "tick":tick})
 	if tick == 300: _inject_key(KEY_Q, true)
 	if tick == 301: _inject_key(KEY_Q, false)
+	if tick == 330: _inject_key(KEY_Q, true)
+	if tick == 331: _inject_key(KEY_Q, false)
 	if tick == 360: selector.set_manual_mode(true)
 
 func _consume_target_edges() -> Array[StringName]:

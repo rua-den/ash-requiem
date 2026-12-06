@@ -70,7 +70,10 @@ script = ExtResource("5_candidate")
 stable_id = 101
 [node name="Label" type="Label3D" parent="TargetA"]
 text = "A / 101"
-position = Vector3(0, 1.4, 0)
+position = Vector3(0, 2.0, 0)
+billboard = 1
+pixel_size = 0.02
+outline_size = 8
 [node name="Mesh" type="MeshInstance3D" parent="TargetA"]
 mesh = SubResource("TargetMesh")
 material_override = SubResource("TargetMaterial")
@@ -80,7 +83,10 @@ script = ExtResource("5_candidate")
 stable_id = 202
 [node name="Label" type="Label3D" parent="TargetB"]
 text = "B / 202"
-position = Vector3(0, 1.4, 0)
+position = Vector3(0, 2.0, 0)
+billboard = 1
+pixel_size = 0.02
+outline_size = 8
 [node name="Mesh" type="MeshInstance3D" parent="TargetB"]
 mesh = SubResource("TargetMesh")
 material_override = SubResource("TargetMaterial")
@@ -90,7 +96,10 @@ script = ExtResource("5_candidate")
 stable_id = 303
 [node name="Label" type="Label3D" parent="TargetC"]
 text = "C / 303"
-position = Vector3(0, 1.4, 0)
+position = Vector3(0, 2.0, 0)
+billboard = 1
+pixel_size = 0.02
+outline_size = 8
 [node name="Mesh" type="MeshInstance3D" parent="TargetC"]
 mesh = SubResource("TargetMesh")
 material_override = SubResource("TargetMaterial")
@@ -114,7 +123,7 @@ light_energy = 1.2
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 560.0
-offset_bottom = 170.0
+offset_bottom = 235.0
 [node name="Status" type="Label" parent="CanvasLayer/Panel"]
 offset_left = 16.0
 offset_top = 16.0

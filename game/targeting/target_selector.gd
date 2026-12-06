@@ -160,7 +160,7 @@ func _publish(snapshot: Dictionary) -> Dictionary:
 	_emitted_locked = int(snapshot["locked_id"])
 	_emitted_mode = String(snapshot["mode"])
 	_emitted_reason = String(snapshot["reason"])
-	return snapshot
+	return snapshot.duplicate(true)
 
 func _observe_candidates(raw_aim: Vector3) -> Array[Dictionary]:
 	var observations: Array[Dictionary] = []
@@ -179,7 +179,7 @@ func _observe_candidates(raw_aim: Vector3) -> Array[Dictionary]:
 			duplicate_ids.append(int(candidate_id))
 	duplicate_ids.sort()
 	for duplicate_id in duplicate_ids:
-		observations.append({"id": duplicate_id, "score": -INF, "angle": 180.0, "distance": INF, "bearing": Vector3.FORWARD, "soft_eligible": false, "globally_eligible": false, "soft_reason": "duplicate_stable_id", "global_reason": "duplicate_stable_id"})
+		observations.append({"id": duplicate_id, "score": -1.0, "angle": 180.0, "distance": 0.0, "bearing": Vector3.FORWARD, "soft_eligible": false, "globally_eligible": false, "soft_reason": "duplicate_stable_id", "global_reason": "duplicate_stable_id"})
 	for candidate in _roster:
 		if not is_instance_valid(candidate):
 			continue
@@ -192,18 +192,20 @@ func _observe_candidates(raw_aim: Vector3) -> Array[Dictionary]:
 			continue
 		ids[id] = true
 		var position: Vector3 = candidate.global_position if candidate is Node3D else Vector3.INF
-		var live := bool(candidate.get("alive")) and bool(candidate.get("enabled")) and position.is_finite() and candidate.is_inside_tree()
+		var finite_position := position.is_finite()
+		var live := bool(candidate.get("alive")) and bool(candidate.get("enabled")) and finite_position and candidate.is_inside_tree()
 		var global_reason := "eligible"
 		var soft_reason := "eligible"
-		var bearing := _bearing_to(position)
-		var distance := _horizontal_distance(position)
-		var angle := rad_to_deg(_angle_between(raw_aim, bearing))
+		var bearing := _bearing_to(position) if finite_position else Vector3.FORWARD
+		var distance := _horizontal_distance(position) if finite_position else 0.0
+		var angle := rad_to_deg(_angle_between(raw_aim, bearing)) if finite_position else 180.0
 		var viewport: Dictionary = _camera.get_viewport_observation(position) if live and is_instance_valid(_camera) and _camera.has_method("get_viewport_observation") else {"on_screen": false, "behind": true}
 		var los := false
 		if live and is_instance_valid(_origin) and _origin.is_inside_tree() and _origin.global_position.is_finite() and is_instance_valid(_camera) and bool(viewport.get("on_screen", false)) and not bool(viewport.get("behind", false)) and distance <= MAX_RANGE and absf(position.y - _origin.global_position.y) <= MAX_HEIGHT_DELTA:
 			_ray_count += 1
 			los = _has_line_of_sight(position)
-		if not live: global_reason = "dead_or_disabled"
+		if not finite_position: global_reason = "invalid_position"
+		elif not live: global_reason = "dead_or_disabled"
 		elif bool(viewport.get("behind", false)): global_reason = "behind_camera"
 		elif not bool(viewport.get("on_screen", false)): global_reason = "off_screen"
 		elif distance > MAX_RANGE: global_reason = "out_of_range"
@@ -213,7 +215,7 @@ func _observe_candidates(raw_aim: Vector3) -> Array[Dictionary]:
 		if not globally_eligible: soft_reason = global_reason
 		elif angle > MAX_CONE_DEG: soft_reason = "outside_intent_cone"
 		var soft_eligible := globally_eligible and angle <= MAX_CONE_DEG
-		var score := 0.75 * (1.0 - angle / MAX_CONE_DEG) + 0.25 * (1.0 - distance / MAX_RANGE) if globally_eligible else -INF
+		var score := 0.75 * (1.0 - angle / MAX_CONE_DEG) + 0.25 * (1.0 - distance / MAX_RANGE) if globally_eligible else -1.0
 		observations.append({"id": id, "score": score, "angle": angle, "distance": distance, "bearing": bearing, "soft_eligible": soft_eligible, "globally_eligible": globally_eligible, "soft_reason": soft_reason, "global_reason": global_reason})
 	return observations
 
