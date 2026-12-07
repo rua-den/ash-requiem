@@ -7,7 +7,6 @@ extends Node
 @export var enabled := true
 
 var health := 100.0
-var accepted_events: Array[Dictionary] = []
 var hit_count := 0
 var last_event: Dictionary = {}
 
@@ -16,7 +15,6 @@ func _ready() -> void:
 
 func reset_health() -> void:
 	health = maxf(max_health, 0.0)
-	accepted_events.clear()
 	hit_count = 0
 	last_event = {}
 
@@ -34,10 +32,6 @@ func apply_damage(payload: Dictionary) -> Dictionary:
 	event["health_before"] = before
 	event["health_after"] = health
 	event.make_read_only()
-	accepted_events.clear()
-	accepted_events.append(event)
 	hit_count += 1
 	last_event = event
-	var result := event.duplicate(true)
-	result.make_read_only()
-	return result
+	return event

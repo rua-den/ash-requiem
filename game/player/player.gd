@@ -34,12 +34,7 @@ func _physics_process(delta: float) -> void:
 	if action_runner != null:
 		var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector)
 		if melee_hitbox != null:
-			var action_id: StringName = snapshot.get("action_id", &"")
-			var action: CombatAction
-			for candidate in action_set:
-				if candidate != null and candidate.action_id == action_id:
-					action = candidate
-					break
+			var action: CombatAction = action_runner.current_action
 			melee_hitbox.step_hit(action, snapshot, motor.global_position, motor.facing)
 	if animation_driver != null:
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))

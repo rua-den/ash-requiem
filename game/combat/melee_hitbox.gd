@@ -39,8 +39,10 @@ func reset() -> void:
 func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector3, facing: Vector3, space_state: PhysicsDirectSpaceState3D = null) -> Array[Dictionary]:
 	last_events.clear()
 	last_sample_count = 0
+	last_query_result_count = 0
 	last_reason = "inactive"
 	if not enabled or action == null or not motor_position.is_finite():
+		_has_last_center = false
 		return last_events.duplicate()
 	var instance := int(snapshot.get("instance_id", 0))
 	if instance <= 0:
@@ -67,7 +69,7 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 	var window := int(open[0])
 	var new_window := window != _window_index
 	if new_window:
-		if action.multi_hit and action.hit_reset_policy == CombatAction.HitResetPolicy.RESET_PER_WINDOW:
+		if window > _window_index and action.multi_hit and action.hit_reset_policy == CombatAction.HitResetPolicy.RESET_PER_WINDOW:
 			accepted_receiver_ids.clear()
 		_window_index = window
 		_has_last_center = false
@@ -75,8 +77,7 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 	last_debug_sphere = center
 	if attacker_receiver_id <= 0 or attacker_team <= 0:
 		last_reason = "invalid_attacker_identity"
-		_last_center = motor_position
-		_has_last_center = true
+		_has_last_center = false
 		return last_events.duplicate()
 	var from := _last_center if _has_last_center else motor_position
 	var travel := from.distance_to(motor_position)
@@ -93,8 +94,7 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 		space_state = get_world_3d().direct_space_state if get_world_3d() != null else null
 	if space_state == null:
 		last_reason = "missing_space_state"
-		_last_center = motor_position
-		_has_last_center = true
+		_has_last_center = false
 		return last_events.duplicate()
 	var candidates: Dictionary = {}
 	var resolved_count := 0
@@ -117,7 +117,8 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 			return []
 		for result in results:
 			var collider: Object = result.get("collider")
-			var receiver: HitReceiver = collider.get_hit_receiver() if collider != null and collider.has_method("get_hit_receiver") else (collider.get_node_or_null("../HitReceiver") as HitReceiver if collider is Node else null)
+			var hurtbox := collider as Hurtbox
+			var receiver: HitReceiver = hurtbox.get_hit_receiver() if hurtbox != null else null
 			if receiver == null or receiver.receiver_id <= 0 or receiver.team_id <= 0 or not receiver.is_alive():
 				continue
 			resolved_count += 1
