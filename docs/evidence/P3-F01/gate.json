@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "feature_id": "P3-F01",
+  "spec": "docs/features/P3-F01-light-ground-chain.md",
+  "candidate_commit": "2589f184ba55767f303d542c00a0e7852f35600d",
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P3-F01/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P3-F01/test-report.md",
+    "required_case_ids": [
+      "P3-F01-T01",
+      "P3-F01-T02",
+      "P3-F01-T03",
+      "P3-F01-T04",
+      "P3-F01-T05",
+      "P3-F01-T06",
+      "P3-F01-T07"
+    ],
+    "passed_case_ids": [
+      "P3-F01-T01",
+      "P3-F01-T02",
+      "P3-F01-T03",
+      "P3-F01-T04",
+      "P3-F01-T05",
+      "P3-F01-T06",
+      "P3-F01-T07"
+    ]
+  },
+  "manual_validation": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P3-F01/playtest-report.md",
+    "reason": null
+  },
+  "scope_audit": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P3-F01/review-report.md",
+    "candidate_commit": "2589f184ba55767f303d542c00a0e7852f35600d"
+  },
+  "review": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P3-F01/review-report.md",
+    "reviewed_commit": "2589f184ba55767f303d542c00a0e7852f35600d",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P3-F01/review-report.md"
+  },
+  "remote_ci": {
+    "verdict": "PENDING_AT_PUSH",
+    "run_url": null
+  }
+}
