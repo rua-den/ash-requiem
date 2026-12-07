@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://tests/scenarios/p2_f10_combat_debug_lab.tscn" id="1_base"]
 [ext_resource type="Script" path="res://tests/scenarios/p3_f01_light_chain_lab.gd" id="2_lab"]
@@ -6,6 +6,35 @@
 [ext_resource type="Resource" path="res://game/combat/light_chain/light_follow.tres" id="4_follow"]
 [ext_resource type="Resource" path="res://game/combat/light_chain/light_finish.tres" id="5_finish"]
 [ext_resource type="Resource" path="res://game/combat/light_chain/light_chain_animations.tres" id="6_anims"]
+
+[sub_resource type="BoxMesh" id="ArmUpperMesh"]
+size = Vector3(0.5, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="ArmLowerMesh"]
+size = Vector3(0.7, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="HandMesh"]
+size = Vector3(0.22, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="GripMesh"]
+size = Vector3(0.28, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BladeMesh"]
+size = Vector3(1.65, 0.1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="ArmMaterial"]
+shading_mode = 0
+albedo_color = Color(0.16, 0.19, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="HandMaterial"]
+shading_mode = 0
+albedo_color = Color(0.58, 0.38, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="BladeMaterial"]
+shading_mode = 0
+albedo_color = Color(0.82, 0.88, 0.95, 1)
+metallic = 0.65
+roughness = 0.22
 
 [node name="P3F01LightChainLab" instance=ExtResource("1_base")]
 script = ExtResource("2_lab")
@@ -21,3 +50,37 @@ target_camera_path = NodePath("../CombatCamera")
 
 [node name="AnimationPlayer" parent="Player"]
 libraries = {&"": ExtResource("6_anims")}
+
+[node name="SwingMarker" parent="Player/Motor" index="2"]
+visible = false
+
+[node name="ArmRig" type="Node3D" parent="Player/Motor"]
+position = Vector3(0.16, 0.5, -0.16)
+
+[node name="UpperArm" type="MeshInstance3D" parent="Player/Motor/ArmRig"]
+position = Vector3(0.24, 0, 0)
+mesh = SubResource("ArmUpperMesh")
+material_override = SubResource("ArmMaterial")
+
+[node name="Forearm" type="Node3D" parent="Player/Motor/ArmRig"]
+position = Vector3(0.48, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Player/Motor/ArmRig/Forearm"]
+position = Vector3(0.32, 0, 0)
+mesh = SubResource("ArmLowerMesh")
+material_override = SubResource("ArmMaterial")
+
+[node name="Hand" type="MeshInstance3D" parent="Player/Motor/ArmRig/Forearm"]
+position = Vector3(0.68, 0, 0)
+mesh = SubResource("HandMesh")
+material_override = SubResource("HandMaterial")
+
+[node name="Grip" type="MeshInstance3D" parent="Player/Motor/ArmRig/Forearm"]
+position = Vector3(0.82, 0, 0)
+mesh = SubResource("GripMesh")
+material_override = SubResource("HandMaterial")
+
+[node name="Blade" type="MeshInstance3D" parent="Player/Motor/ArmRig/Forearm"]
+position = Vector3(1.72, 0, 0)
+mesh = SubResource("BladeMesh")
+material_override = SubResource("BladeMaterial")
