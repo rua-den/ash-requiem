@@ -394,9 +394,9 @@
       ]
     },
     "P3-F01": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P3-F01-light-ground-chain.md",
-      "blockers": ["Independent Stage A refresh on the accepted ADR-0029 base."],
+      "blockers": [],
       "gate_evidence": "docs/evidence/P3-F01/gate.json"
     },
     "P3-F02": {
