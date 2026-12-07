@@ -24,7 +24,7 @@ func run_fixture(_seed: int) -> Dictionary:
 func _run_t01() -> void:
 	var setup := await _setup(Vector3.ZERO)
 	var hitbox: MeleeHitbox = setup.hitbox
-	_add_hurtbox(setup.root, setup.receiver, Vector3.ZERO)
+	_add_hurtbox(setup.root, Vector3.ZERO)
 	await get_tree().physics_frame
 	var first := hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	var trace_events: Array = hitbox.snapshot()["last_events"]
@@ -63,7 +63,7 @@ func _run_t02() -> void:
 	miss.root.free()
 	var saturated := await _setup(Vector3.ZERO)
 	for index in 15:
-		_add_hurtbox(saturated.root, saturated.receiver, Vector3.ZERO).name = "SaturatedHurtbox%d" % index
+		_add_hurtbox(saturated.root, Vector3.ZERO).name = "SaturatedHurtbox%d" % index
 	var saturated_result: Array[Dictionary] = saturated.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T02", saturated_result.is_empty() and saturated.hitbox.last_reason == "query_saturated" and saturated.receiver.health == 100.0, "sixteen query results reject the whole tick without partial damage")
 	saturated.root.free()
@@ -99,13 +99,28 @@ func _run_t03() -> void:
 	var r100 := _add_target(ordered.root, 100, 2, Vector3.ZERO)
 	var r_self := _add_target(ordered.root, 1, 2, Vector3.ZERO)
 	var r_ally := _add_target(ordered.root, 103, 1, Vector3.ZERO)
-	_add_hurtbox(ordered.root, null, Vector3.ZERO).receiver_path = NodePath("../MissingReceiver")
+	_add_hurtbox(ordered.root, Vector3.ZERO).receiver_path = NodePath("../MissingReceiver")
+	var r_zero := _add_target(ordered.root, 0, 2, Vector3.ZERO)
+	var r_team_zero := _add_target(ordered.root, 104, 0, Vector3.ZERO)
+	var r_disabled := _add_target(ordered.root, 105, 2, Vector3.ZERO)
+	r_disabled.enabled = false
+	var disabled_hurtbox := _find_hurtbox(ordered.root, r102)
+	disabled_hurtbox.enabled = false
 	var ordered_events: Array[Dictionary] = ordered.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	var ordered_ids: Array[int] = []
 	for event in ordered_events:
 		ordered_ids.append(int(event["receiver_id"]))
-	_check("P2-F08-T03", ordered_ids == [100, 101, 102] and r100.health == 90.0 and r102.health == 90.0 and r_self.health == 100.0 and r_ally.health == 100.0, "reversed insertion resolves distinct opponents in sorted ID order with self and ally filters")
+	_check("P2-F08-T03", ordered_ids == [100, 101] and r100.health == 90.0 and r102.health == 100.0 and r_self.health == 100.0 and r_ally.health == 100.0 and r_zero.health == 100.0 and r_team_zero.health == 100.0 and r_disabled.health == 100.0, "reversed insertion resolves valid targets while filtering self ally invalid and disabled identities")
 	ordered.root.free()
+	var contrasting := await _setup(Vector3.ZERO)
+	var c100 := _add_target(contrasting.root, 100, 2, Vector3.ZERO)
+	var c102 := _add_target(contrasting.root, 102, 2, Vector3.ZERO)
+	var contrasting_events: Array[Dictionary] = contrasting.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var contrasting_ids: Array[int] = []
+	for event in contrasting_events:
+		contrasting_ids.append(int(event["receiver_id"]))
+	_check("P2-F08-T03", contrasting_ids == [100, 101, 102] and c100.health == 90.0 and c102.health == 90.0, "contrasting insertion order preserves the same stable target order")
+	contrasting.root.free()
 	var ambiguous := await _setup(Vector3.ZERO)
 	var duplicate_a := _add_target(ambiguous.root, 201, 2, Vector3.ZERO)
 	var duplicate_b := _add_target(ambiguous.root, 201, 2, Vector3.ZERO)
@@ -117,31 +132,36 @@ func _run_t03() -> void:
 func _run_t04() -> void:
 	var setup := await _setup(Vector3.ZERO)
 	var action: CombatAction = OPENER.duplicate()
-	action.hit_windows = [Vector2(0.1, 0.15), Vector2(0.2, 0.25)]
+	action.active_seconds = 0.2
+	action.hit_windows = [Vector2(0.1, 0.15), Vector2(0.16, 0.2)]
 	action.multi_hit = true
 	action.hit_reset_policy = CombatAction.HitResetPolicy.RESET_PER_WINDOW
 	var hitbox: MeleeHitbox = setup.hitbox
 	var before := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.099999}, Vector3(0, 0, 1), Vector3.FORWARD)
 	var first := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
-	var closed := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
-	var second := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
-	_check("P2-F08-T04", before.is_empty() and first.size() == 1 and closed.is_empty(), "before/exact boundary and inactive authored window behavior")
-	var second_repeat := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var first_repeat := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var exact_end := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.15}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var exact_end_samples := hitbox.last_sample_count
+	var second := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var second_repeat := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T04", before.is_empty() and first.size() == 1 and first_repeat.is_empty() and exact_end.is_empty() and exact_end_samples == 0, "before/exact-start/repeated and exact-end boundaries do not query outside windows")
 	_check("P2-F08-T04", second.size() == 1 and second_repeat.is_empty() and setup.receiver.hit_count == 2, "multi-hit reset re-hits exactly once in each separated window")
 	var ordinary: CombatAction = OPENER.duplicate()
-	ordinary.hit_windows = [Vector2(0.1, 0.15), Vector2(0.2, 0.25)]
+	ordinary.active_seconds = 0.2
+	ordinary.hit_windows = [Vector2(0.1, 0.15), Vector2(0.16, 0.2)]
 	ordinary.multi_hit = false
 	var ordinary_first := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	var ordinary_second := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T04", ordinary_first.size() == 1 and ordinary_second.is_empty(), "ordinary instances do not re-hit across authored windows")
 	setup.hurtbox.position = Vector3(5, 0, 0)
 	var late_action: CombatAction = OPENER.duplicate()
-	late_action.hit_windows = [Vector2(0.1, 0.15), Vector2(0.2, 0.25)]
+	late_action.active_seconds = 0.2
+	late_action.hit_windows = [Vector2(0.1, 0.15), Vector2(0.16, 0.2)]
 	await get_tree().physics_frame
 	var late_closed := hitbox.step_hit(late_action, {"instance_id": 3, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	setup.hurtbox.position = Vector3.ZERO
 	await get_tree().physics_frame
-	var late_after := hitbox.step_hit(late_action, {"instance_id": 3, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var late_after := hitbox.step_hit(late_action, {"instance_id": 3, "elapsed_seconds": 0.15}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T04", late_closed.is_empty() and late_after.is_empty(), "target entering after a closed window cannot bridge an inactive sample closed=%d after=%d reason=%s" % [late_closed.size(), late_after.size(), hitbox.last_reason])
 	setup.root.free()
 
@@ -179,7 +199,7 @@ func _setup(hurt_position: Vector3) -> Dictionary:
 	await get_tree().physics_frame
 	return {"root": root, "receiver": receiver, "hurtbox": hurtbox, "hitbox": hitbox}
 
-func _add_hurtbox(root: Node3D, receiver: HitReceiver, position: Vector3) -> Hurtbox:
+func _add_hurtbox(root: Node3D, position: Vector3) -> Hurtbox:
 	var hurtbox := HURTBOX_SCRIPT.new() as Hurtbox
 	hurtbox.name = "HurtboxExtra"
 	hurtbox.receiver_path = NodePath("../HitReceiver")
@@ -191,6 +211,12 @@ func _add_hurtbox(root: Node3D, receiver: HitReceiver, position: Vector3) -> Hur
 	hurtbox.add_child(shape)
 	hurtbox.position = position
 	return hurtbox
+
+func _find_hurtbox(root: Node3D, receiver: HitReceiver) -> Hurtbox:
+	for child in root.get_children():
+		if child is Hurtbox and (child as Hurtbox).get_hit_receiver() == receiver:
+			return child as Hurtbox
+	return null
 
 func _add_target(root: Node3D, receiver_id: int, team_id: int, position: Vector3) -> HitReceiver:
 	var receiver := RECEIVER_SCRIPT.new() as HitReceiver
