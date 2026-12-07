@@ -414,7 +414,7 @@
       "status": "BLOCKED",
       "spec": "docs/features/P3-F02-heavy-or-delayed-branch.md",
       "blockers": [
-        "Verify exact P3-F01 main CI and complete independent P3-F02 Stage A."
+        "Complete and independently review P3-F02 Stage A."
       ]
     },
     "P3-F03": {
