@@ -1,7 +1,62 @@
 # P3-F02 — Heavy or delayed branch
 
-- **Status:** BLOCKED
-- **Dependencies:** P3-F01.
-- **Blocker:** Verify exact P3-F01 main CI and complete independent P3-F02 Stage A.
+- **Status:** READY
+- **Dependencies:** P3-F01 PASS, including the delivered SwordArc maintenance baseline.
+- **Readiness evidence:** [Independent Stage A](../evidence/P3-F02/readiness-review.md) · [Gate](../evidence/P3-F02/gate.json)
 
-The [catalog](../FEATURE_CATALOG.md#p3-f02--heavy-or-delayed-branch) establishes scope. [P3-F01 handoff](../evidence/P3-F01/handoff.md)
+## Outcome and baseline
+
+From grounded `light_follow`, the player can press K to trade the regular J finisher for one heavier, slower strike. The choice is intentional, readable and repeatable against dummy 101 using the existing Windows development lab setup. The light route remains available on J/J/J. This covers the catalog's authored transition, timing, interruption and meaningful branch distinction. [Catalog](../FEATURE_CATALOG.md#p3-f02--heavy-or-delayed-branch) · [Gameplay contract](../GAMEPLAY_CONTRACT.md) · [Timing and feedback ADR](../decisions/ADR-0018-p1-f03-hit-and-feedback.md)
+
+The baseline is integrated main `2f079796b52fa6f9a7b9842624345ea160ad06d9`, tree `aaf599ef05b7cddfafa17f49bd37158268cca220`. PR #46 retained the exact reviewed SwordArc tree. Both workflows emitted the matching ADR-0031 receipt. The one-use maintenance grant is consumed. This packet uses existing interfaces and ordinary feature paths. [PR #46 integration receipt](https://github.com/rua-den/ash-requiem/pull/46#issuecomment-7481362938) · [Governance](https://github.com/rua-den/ash-requiem/actions/runs/47815510425) · [Runtime and Windows](https://github.com/rua-den/ash-requiem/actions/runs/47815510352)
+
+## Timing and input contract
+
+- The sole new transition is `light_follow → heavy_finish` on an eligible pressed edge for existing `heavy_attack` (K on the Windows keyboard). It opens at elapsed **0.250 s inclusive** and closes at **0.350 s exclusive** in the current action. At 60 Hz this means local action ticks 15–20, with tick 14 early and 21 late. Local hitstop pauses elapsed action ticks. Use the collector's existing freshness rules, with legality evaluated when the runner consumes the edge. Keep collector order, freshness and edge consumption.
+- A legal J reserves `light_finish` using the existing window and starts it at natural completion. A legal K starts `heavy_finish` immediately. K wins when both edges are processed in the same runner step in either sequence order, and clears a J reservation from an earlier step. J first can reserve before K clears it. K first starts heavy and the same-step guard consumes and rejects J. An ineligible K leaves a valid J reservation intact. A queued light finisher already started at natural completion owns that step. K never extends or replaces a started finisher. Use the started action/instance and queue state as the outcome. A later rejected edge may overwrite the diagnostic `last_decision` in a mixed step.
+- Require the existing grounded source constraint and live selected-target eligibility on K consumption. The heavy action is terminal. Neutral K, K during opener or either finisher, early/late K, key echo, held K and repeated presses after a successful K cannot start another heavy. Early consumed K does not become a buffered request for the window. Use a separate case for a fresh K press consumed just after hitstop. Test loss of grounding and target eligibility, plus target invalidation after heavy startup. A committed heavy with no valid contact finishes as a whiff, with no stale damage or queued successor.
+- Author `heavy_finish` with **0.200 s startup, 0.100 s active, 0.300 s recovery**, hit window **[0.200, 0.300) s**, and **24 damage**. Use **0.100 s local hitstop** on accepted contact and a visibly distinct, sustained reaction in the existing dummy presentation. Compare light finisher startup/recovery **0.100/0.200 s**, damage **16** and **0.050 s** local hitstop. Use the existing hit query, per-instance registry, target correction bound of 15° and turn window [0.000, 0.050) s. Keep movement distance, hitstun, knockback, poise and launch at zero. Use one distinct hit event ID for debug observation through the existing payload. No score changes.
+- Under the baseline replay schedule, W is down on ticks 5–19, J edges occur at 30 and 49, and the last J or K edge is at 76 with one-tick releases. Light starts 30/57/84 and lands at 36/63/90 for 10/12/16 damage, three held steps per contact and neutral at 111 with 62 health. Heavy starts 30/57/76 and lands at 36/63/88 for 10/12/24 damage. Heavy holds ticks 89–94 and returns to neutral at 118 with 54 health. T02 maps follow local ticks 14/15/20/21 to physics ticks 74/75/80/81 in this fixed fixture. Asynchronous human timing is evaluated from the recorded local action clock.
+
+## Scope and ownership
+
+Only the readiness spec, feature status and P3-F02 readiness evidence are in scope for Stage A. The following paths are the proposed maximum for a later implementation delivery after READY.
+
+| Path | Deliverable |
+| --- | --- |
+| `game/combat/light_chain/heavy_finish.tres` | One grounded terminal CombatAction resource |
+| `game/combat/light_chain/heavy_finish_animation.tres` | One original, 0.600 s heavy clip on the established SwordArc rig |
+| `tests/scenarios/p3_f02_heavy_branch_lab.tscn`, `tests/scenarios/p3_f02_heavy_branch_lab.gd` | One opt-in inherited P3-F01 lab. Before child readiness, copy the existing follow resource and animation library for this lab only. Add the single authored cancel to the copy and the heavy clip to the library copy. Give the player and AnimationPlayer the same lab library. Reuse reset, target, receiver, export and debug paths. |
+| `tests/integration/p3_f02_heavy_branch_probe.gd`, `tests/test_runner.gd` | One integration probe and its registration in the existing runner |
+| `docs/asset_manifest.csv` | Add provenance for new persistent project-owned content and fixtures according to the existing manifest |
+| `docs/features/P3-F02-heavy-or-delayed-branch.md`, `docs/PROJECT_STATUS.json`, `docs/evidence/P3-F02/{gate.json,readiness-review.md,test-report.md,playtest-report.md,review-report.md,handoff.md}` | Feature evidence and status |
+
+Conditional paths are `tests/scenarios/p3_f02_heavy_branch_lab.gd.uid` and `tests/integration/p3_f02_heavy_branch_probe.gd.uid`, only when generated for the two new scripts. Record generated sidecars in the scope audit. All other paths are outside the contract. In particular, keep original P3-F01 resources, clips, scene, wiring and evidence intact. Keep ActionRunner, CombatAction schema and validator, input mappings, player, hitbox, receiver, selector, motor, camera, clocks, export configuration, earlier scenes and governance unchanged. If an existing interface cannot meet this contract, return to Stage A and obtain any required prior-base decision before touching a protected path or subsystem.
+
+The collector remains the input authority. ActionRunner owns edge arbitration, transition timing and instance identity. Existing targeting provides eligibility. The hitbox and receiver own accepted damage, de-duplication and local feedback. The animation driver and lab only present and observe state. Budget is one move, one transition, one clip, one opt-in lab and one probe. No additional per-tick queries, no new runtime dependency, no new movement, cancel framework, content import, future-phase mechanic or changes to the default Windows entry point.
+
+## Required test matrix
+
+| Case ID | Acceptance/DoD item | Layer | Setup/action | Expected | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| P3-F02-T01 | Distinct branch and regression control | B/C | Validate the authored data and isolated wiring, then drive J/J/J and J/J/K into the same live dummy through real collector edges. Run the P3-F01 control as well. | Match the specified start/contact/hold/recovery trace, 62 vs 54 HP, unique action instances, one hit per instance, distinct event/reaction and no change to the light route. | Runner log and both route traces |
+| P3-F02-T02 | Half-open timing and edge semantics | B/C | Use fresh K at local ticks 14/15/20/21 in separate resets. Probe neutral, opener, finishers, an edge held across the opening, echo, release, fresh repress, mashing and an edge during local hitstop. | Only valid consumed press edges on local ticks 15–20 enter heavy. Record collector and action clocks and show no delayed start from a rejected or stale edge. | Runner log and boundary trace with press and consumption ticks |
+| P3-F02-T03 | Priority, interruption and cleanup | C | Submit J then K and K then J on the same eligible step. Try K after an earlier J reservation, ineligible K with pending J, and K on the queued-light start step. Repeat with target death/removal before K, loss of grounding, target removal before contact after heavy starts, focus loss before a reserved light resolves and during heavy, and reset after an accepted hit. | One start per step, legal K clears the reservation, ineligible K does not, no ghost hits or retained queue/hold/edges on interruption, normal clean replay after reset. | Runner log with ordered edge sequence, per-step instance, queue, target, hit and reset snapshots |
+| P3-F02-T04 | Intentional Windows selection and readability | E | Independent human runs the normal branch lab from the exact Windows development export and compares both routes with overlay on and off. | Demonstrate the manual rubric below with input timing and readable commitment, reaction and reset. | `playtest-report.md`, native footage and matched input/action trace |
+| P3-F02-T05 | Native determinism and full regression | A/D/F | Run governance, the full strict Godot wrapper, conventions, import, Windows development export, standalone bootstrap and explicit branch-lab launch. Replay the light and heavy schedules separately at 30/60/120 render with fixed 60 Hz physics. | All existing groups plus the new probe pass. Each route has 480 authoritative rows per cap, matching across caps. Light authoritative outcomes match the exact P3-F01 baseline. Require mean and five consecutive one-second bins within ±10% per cap. No exit, import or launch errors. | Raw strict/Windows logs, traces and comparison, build hash and exact PR/main CI receipts |
+
+## Manual validation
+
+Use the reference Windows setup, the project-locked Godot editor and matching export templates. Record OS, renderer, inputs, resolution, exact candidate commit/tree and binary hash. Export with the existing Windows Development preset, smoke-test the shipped bootstrap, then launch the new scene explicitly from that exported binary. Keep diagnostic replay separate from normal human play.
+
+At dummy 101, reset with R and demonstrate at least three successful J/J/J and three successful J/J/K attempts, with at least one of each while the overlay is hidden. Also show one attempted late K and one reset after beginning a heavy. For each attempt record the consumed input and action/reaction timing, outcome and which input was human. Judge whether a visible wind-up and recovery communicate the heavier commitment, the hit reaction is distinguishable, K selects the intended route, and normal play and reset remain legible without diagnostic output. Stop and record the failure if inputs accidentally select heavy, traces disagree with the visible result, or the reviewer cannot distinguish the two routes. Software replays supply cadence and timing evidence alongside the human attempts.
+
+## Rollback, evidence and DoD
+
+While unmerged, discard the feature candidate and use the verified P3-F01 baseline build and lab. After integration, use that same verified build for playtest rollback. Any tracked revert follows the applicable review and delivery rules. The separate scene and its local resource copies keep the original lab and default startup usable without the heavy branch. Keep evidence and prior failures available after rollback.
+
+Store raw outputs outside the product diff and link them with exact commit/tree, artifact hashes, commands, environment and verdicts in the P3-F02 reports. The gate must name T01–T05 individually, with test, manual and review evidence bound to the frozen implementation candidate. DoD requires all five cases PASS, a complete allowed-path audit, matching light regression, native human observations, provenance, exact candidate Stage B with zero open BLOCKER/MAJOR and required PR/main workflows. A Stage A approval only closes readiness. The implementation candidate and its results are pending.
+
+### Handoff
+
+PR #47 carries the READY packet and independent Stage A record. The reviewer checked the published scope, windows and edge ordering against existing runner behavior, eligibility, Windows proof feasibility and rollback. Implementation is a separate task.

@@ -411,11 +411,10 @@
       ]
     },
     "P3-F02": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P3-F02-heavy-or-delayed-branch.md",
-      "blockers": [
-        "Verify exact P3-F01 main CI and complete independent P3-F02 Stage A."
-      ]
+      "gate_evidence": "docs/evidence/P3-F02/gate.json",
+      "blockers": []
     },
     "P3-F03": {
       "status": "PLANNED"
