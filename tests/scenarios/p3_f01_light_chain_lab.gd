@@ -83,6 +83,7 @@ func _update_f10_state() -> void:
 		if overlay_label != null: overlay_label.text = overlay.last_label
 
 func _update_readout(state: Dictionary) -> void:
+	_update_f10_state()
 	var event: Dictionary = dummy_receiver.last_event if dummy_receiver != null else {}
 	var hit_state: Dictionary = player.melee_hitbox.snapshot() if player.melee_hitbox != null else {}
 	var action_id := String(state.get("action_id", "NEUTRAL"))

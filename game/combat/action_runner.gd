@@ -40,10 +40,11 @@ func step(simulation_tick: int, grounded: bool, collector: Node, target_availabl
 	if not _configured or collector == null:
 		last_decision.reason = "not_configured"
 		return snapshot()
+	var queued_started := false
 	if current_action != null:
 		elapsed_ticks += 1
 		if _at_or_after_end():
-			var queued_started := _resolve_queue(simulation_tick, grounded, target_available)
+			queued_started = _resolve_queue(simulation_tick, grounded, target_available)
 			if not queued_started:
 				current_action = null
 				current_action_id = &""
@@ -51,7 +52,7 @@ func step(simulation_tick: int, grounded: bool, collector: Node, target_availabl
 				queued_destination = &""
 				if last_decision.get("decision") != "drop":
 					last_decision = {"action": &"", "decision": "natural_end", "reason": "completed", "sequence": -1}
-	_process_owned_edges(simulation_tick, grounded, target_available, collector, current_action != null and last_decision.get("reason") == "queued_follow_up")
+	_process_owned_edges(simulation_tick, grounded, target_available, collector, queued_started)
 	return snapshot()
 
 func reset(reason := "reset", collector: Node = null) -> void:

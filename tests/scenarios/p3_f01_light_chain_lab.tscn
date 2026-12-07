@@ -18,3 +18,6 @@ target_selector_path = NodePath("../TargetSelector")
 target_candidate_path = NodePath("../Dummy")
 target_receiver_path = NodePath("../Dummy/HitReceiver")
 target_camera_path = NodePath("../CombatCamera")
+
+[node name="AnimationPlayer" parent="Player"]
+libraries = {&"": ExtResource("6_anims")}
