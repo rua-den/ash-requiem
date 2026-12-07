@@ -423,7 +423,9 @@
       "status": "PLANNED"
     },
     "P3-F04": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P3-F04-dodge.md",
+      "blockers": ["Complete and independently review P3-F04 Stage A.", "Start after P3-F02 PASS, or by an owner lane.start record with non-overlapping hub_claims."]
     },
     "P3-F05": {
       "status": "PLANNED"
@@ -514,8 +516,8 @@
     }
   },
   "last_updated": {
-    "date": "2026-12-07",
-    "by": "Claude Code governance maintenance (ADR-0032)",
-    "reason": "Migrate the single active_feature to the ADR-0032 active_features lane list with the cap of three. No feature status changes; P3-F02 remains READY."
+    "date": "2026-12-08",
+    "by": "Claude Code planning (P3-F04 Stage A draft)",
+    "reason": "Add the P3-F04 dodge readiness packet as BLOCKED pending independent Stage A review and the lane decision. No other feature changes."
   }
 }
