@@ -112,6 +112,14 @@ func _run_t03() -> void:
 		ordered_ids.append(int(event["receiver_id"]))
 	_check("P2-F08-T03", ordered_ids == [100, 101] and r100.health == 90.0 and r102.health == 100.0 and r_self.health == 100.0 and r_ally.health == 100.0 and r_zero.health == 100.0 and r_team_zero.health == 100.0 and r_disabled.health == 100.0, "reversed insertion resolves valid targets while filtering self ally invalid and disabled identities")
 	ordered.root.free()
+	var ordered_all := await _setup(Vector3.ZERO)
+	_add_target(ordered_all.root, 102, 2, Vector3.ZERO)
+	_add_target(ordered_all.root, 100, 2, Vector3.ZERO)
+	var ordered_all_events: Array[Dictionary] = ordered_all.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var ordered_all_ids: Array[int] = []
+	for event in ordered_all_events:
+		ordered_all_ids.append(int(event["receiver_id"]))
+	ordered_all.root.free()
 	var contrasting := await _setup(Vector3.ZERO)
 	var c100 := _add_target(contrasting.root, 100, 2, Vector3.ZERO)
 	var c102 := _add_target(contrasting.root, 102, 2, Vector3.ZERO)
@@ -119,7 +127,7 @@ func _run_t03() -> void:
 	var contrasting_ids: Array[int] = []
 	for event in contrasting_events:
 		contrasting_ids.append(int(event["receiver_id"]))
-	_check("P2-F08-T03", contrasting_ids == [100, 101, 102] and c100.health == 90.0 and c102.health == 90.0, "contrasting insertion order preserves the same stable target order")
+	_check("P2-F08-T03", ordered_all_ids == [100, 101, 102] and contrasting_ids == ordered_all_ids and c100.health == 90.0 and c102.health == 90.0, "contrasting insertion orders preserve the same stable target order")
 	contrasting.root.free()
 	var ambiguous := await _setup(Vector3.ZERO)
 	var duplicate_a := _add_target(ambiguous.root, 201, 2, Vector3.ZERO)
@@ -151,8 +159,10 @@ func _run_t04() -> void:
 	ordinary.hit_windows = [Vector2(0.1, 0.15), Vector2(0.16, 0.2)]
 	ordinary.multi_hit = false
 	var ordinary_first := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
-	var ordinary_second := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
-	_check("P2-F08-T04", ordinary_first.size() == 1 and ordinary_second.is_empty(), "ordinary instances do not re-hit across authored windows")
+	var ordinary_second := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var ordinary_second_samples := hitbox.last_sample_count
+	var ordinary_repeat := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T04", ordinary_first.size() == 1 and ordinary_second.size() == 0 and ordinary_second_samples > 0 and ordinary_repeat.is_empty(), "ordinary instances do not re-hit across authored windows after a real open-window query")
 	setup.hurtbox.position = Vector3(5, 0, 0)
 	var late_action: CombatAction = OPENER.duplicate()
 	late_action.active_seconds = 0.2
