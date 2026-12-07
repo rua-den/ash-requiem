@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P3",
-  "active_feature": "P3-F01",
+  "active_feature": "P3-F02",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -32,7 +32,7 @@
       "notes": "Integrated combat core verified on exact Windows and headless suite. P2-F07-M01 accepted as formatting-only. Physical standard-gamepad proof remains assigned to P7-F04."
     },
     "P3": {
-      "status": "READY",
+      "status": "IN_PROGRESS",
       "gate_evidence": [],
       "verified_commit": null
     },
@@ -394,13 +394,28 @@
       ]
     },
     "P3-F01": {
-      "status": "READY",
+      "status": "PASS",
       "spec": "docs/features/P3-F01-light-ground-chain.md",
       "blockers": [],
-      "gate_evidence": "docs/evidence/P3-F01/gate.json"
+      "gate_evidence": "docs/evidence/P3-F01/gate.json",
+      "verified_commit": "2589f184ba55767f303d542c00a0e7852f35600d",
+      "notes": "T01–T07, exact native three-hit chain, independent responsiveness observations and Stage B passed.",
+      "test_evidence": [
+        "docs/evidence/P3-F01/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P3-F01/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P3-F01/playtest-report.md"
+      ]
     },
     "P3-F02": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P3-F02-heavy-or-delayed-branch.md",
+      "blockers": [
+        "Verify exact P3-F01 main CI and complete independent P3-F02 Stage A."
+      ]
     },
     "P3-F03": {
       "status": "PLANNED"

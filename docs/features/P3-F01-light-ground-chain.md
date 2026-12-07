@@ -1,6 +1,6 @@
 # P3-F01 — Light ground chain
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F11 and Phase P2 PASS.
 - **Base:** `bf869f648a3dafaa1c4051d43a9bc43437b47903`
 - **Scope amendment:** [ADR-0029](../decisions/ADR-0029-p3-f01-queued-action-runner-correction.md)
