@@ -1,6 +1,6 @@
 # P2-F08 — Hit system
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F05 and P2-F06 PASS. P2-F07 is integrated and supplies the sampled window helper and visible fixture base.
 - **Base:** `a850ae7f981c36d77b7233af0316638d5b058a0b`
 - **Gate:** [gate.json](../evidence/P2-F08/gate.json)
