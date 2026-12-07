@@ -9,6 +9,7 @@ extends Node3D
 @export var action_animation_player_path: NodePath = NodePath("")
 
 var action_runner: ActionRunner
+@onready var melee_hitbox: MeleeHitbox = get_node_or_null("MeleeHitbox") as MeleeHitbox
 var animation_driver: PlayerAnimationDriver
 
 var physics_tick := 0
@@ -31,7 +32,10 @@ func _physics_process(delta: float) -> void:
 	collector.advance_collector_ticks()
 	motor.step_motor(delta, physics_tick, collector.get_direction(), camera_right, camera_back)
 	if action_runner != null:
-		action_runner.step(physics_tick, motor.is_on_floor(), collector)
+		var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector)
+		if melee_hitbox != null:
+			var action: CombatAction = action_runner.current_action
+			melee_hitbox.step_hit(action, snapshot, motor.global_position, motor.facing)
 	if animation_driver != null:
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
@@ -44,6 +48,8 @@ func reset_player() -> void:
 	motor.reset_motion()
 	if action_runner != null:
 		action_runner.reset("player_reset", collector)
+	if melee_hitbox != null:
+		melee_hitbox.reset()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:

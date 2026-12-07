@@ -1,0 +1,58 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenarios/p2_f07_animation_lab.tscn" id="1_base"]
+[ext_resource type="Script" path="res://tests/scenarios/p2_f08_hit_lab.gd" id="2_lab"]
+[ext_resource type="Script" path="res://game/combat/melee_hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="5_receiver"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f08/dummy_opener.tres" id="6_opener"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/follow_up.tres" id="7_follow"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/cancel.tres" id="8_cancel"]
+
+[sub_resource type="SphereShape3D" id="Sphere_hurt"]
+radius = 0.3
+[sub_resource type="SphereMesh" id="DebugSphereMesh"]
+radius = 0.25
+height = 0.5
+[sub_resource type="StandardMaterial3D" id="DebugSphereMaterial"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.95, 0.3, 0.12, 0.35)
+[sub_resource type="BoxMesh" id="DummyMesh"]
+size = Vector3(0.8, 1.8, 0.8)
+[sub_resource type="StandardMaterial3D" id="DummyMaterial"]
+albedo_color = Color(0.8, 0.22, 0.25, 1)
+
+[node name="P2F08HitLab" instance=ExtResource("1_base")]
+script = ExtResource("2_lab")
+
+[node name="Player" parent="." index="0"]
+action_set = Array[ExtResource("6_opener")]([ExtResource("6_opener"), ExtResource("7_follow"), ExtResource("8_cancel")])
+action_opener_id = &"opener"
+
+[node name="MeleeHitbox" type="Node3D" parent="Player"]
+script = ExtResource("3_hitbox")
+attacker_receiver_id = 1
+attacker_team = 1
+
+[node name="Dummy" type="Node3D" parent="."]
+position = Vector3(-1.6, 0.9, -1.6)
+[node name="Mesh" type="MeshInstance3D" parent="Dummy"]
+mesh = SubResource("DummyMesh")
+material_override = SubResource("DummyMaterial")
+[node name="Hurtbox" type="Area3D" parent="Dummy"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+receiver_path = NodePath("../HitReceiver")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Dummy/Hurtbox"]
+shape = SubResource("Sphere_hurt")
+[node name="HitReceiver" type="Node" parent="Dummy"]
+script = ExtResource("5_receiver")
+receiver_id = 101
+team_id = 2
+max_health = 100.0
+
+[node name="DebugSphere" type="MeshInstance3D" parent="."]
+mesh = SubResource("DebugSphereMesh")
+material_override = SubResource("DebugSphereMaterial")

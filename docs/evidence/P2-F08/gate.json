@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "feature_id": "P2-F08",
+  "spec": "docs/features/P2-F08-hit-system.md",
+  "candidate_commit": "d8e2bf319a0c61edf1cc2f28d73a3c64bd87c274",
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P2-F08/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F08/test-report.md",
+    "required_case_ids": [
+      "P2-F08-T01",
+      "P2-F08-T02",
+      "P2-F08-T03",
+      "P2-F08-T04",
+      "P2-F08-T05",
+      "P2-F08-T06",
+      "P2-F08-T07",
+      "P2-F08-T08"
+    ],
+    "passed_case_ids": [
+      "P2-F08-T01",
+      "P2-F08-T02",
+      "P2-F08-T03",
+      "P2-F08-T04",
+      "P2-F08-T05",
+      "P2-F08-T06",
+      "P2-F08-T07",
+      "P2-F08-T08"
+    ]
+  },
+  "manual_validation": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F08/playtest-report.md",
+    "reason": null
+  },
+  "scope_audit": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F08/review-report.md",
+    "candidate_commit": "d8e2bf319a0c61edf1cc2f28d73a3c64bd87c274"
+  },
+  "review": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P2-F08/review-report.md",
+    "reviewed_commit": "d8e2bf319a0c61edf1cc2f28d73a3c64bd87c274",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "dod": {
+    "verdict": "COMPLETE",
+    "report": "docs/evidence/P2-F08/review-report.md"
+  },
+  "remote_ci": {
+    "verdict": "PENDING_AT_PUSH",
+    "run_url": null
+  }
+}

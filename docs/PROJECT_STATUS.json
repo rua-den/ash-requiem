@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F08",
+  "active_feature": "P2-F09",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -324,12 +324,28 @@
       "playtest_evidence": ["docs/evidence/P2-F07/playtest-report.md"]
     },
     "P2-F08": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "spec": "docs/features/P2-F08-hit-system.md",
-      "blockers": ["Verify exact P2-F07 integrated main CI and complete independent P2-F08 Stage A."]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F08/gate.json",
+      "verified_commit": "d8e2bf319a0c61edf1cc2f28d73a3c64bd87c274",
+      "notes": "T01–T08, exact native Windows hit, independent Stage B, scope and DoD passed.",
+      "test_evidence": [
+        "docs/evidence/P2-F08/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P2-F08/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P2-F08/playtest-report.md"
+      ]
     },
     "P2-F09": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F09-local-hitstop-and-combat-clocks.md",
+      "blockers": [
+        "Verify both P2-F08 integrated main workflows and complete independent P2-F09 Stage A."
+      ]
     },
     "P2-F10": {
       "status": "PLANNED"
