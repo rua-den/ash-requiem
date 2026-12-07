@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+action_id = &"opener"
+animation_key = &"opener_anim"
+startup_seconds = 0.1
+active_seconds = 0.1
+recovery_seconds = 0.2
+hit_windows = Array[Vector2]([Vector2(0.1, 0.2)])
+payload = {&"damage": 10.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.0, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.0, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &""}

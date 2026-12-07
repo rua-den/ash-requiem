@@ -1,0 +1,44 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenarios/p2_f07_animation_lab.tscn" id="1_base"]
+[ext_resource type="Script" path="res://tests/scenarios/p2_f08_hit_lab.gd" id="2_lab"]
+[ext_resource type="Script" path="res://game/combat/melee_hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="5_receiver"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f08/dummy_opener.tres" id="6_opener"]
+
+[sub_resource type="SphereShape3D" id="Sphere_hurt"]
+radius = 0.3
+[sub_resource type="Animation" id="Animation_opener"]
+resource_name = "opener_anim"
+length = 0.4
+[sub_resource type="AnimationLibrary" id="ActionLibrary"]
+_data = {&"opener_anim": SubResource("Animation_opener")}
+
+[node name="P2F08HitLab" instance=ExtResource("1_base")]
+script = ExtResource("2_lab")
+
+[node name="Player" parent="." index="0"]
+action_set = Array[ExtResource("6_opener")]([ExtResource("6_opener")])
+action_animation_library = SubResource("ActionLibrary")
+action_opener_id = &"opener"
+
+[node name="MeleeHitbox" type="Node3D" parent="Player"]
+script = ExtResource("3_hitbox")
+attacker_receiver_id = 1
+attacker_team = 1
+
+[node name="Dummy" type="Node3D" parent="."]
+position = Vector3(-1.6, 0.9, -1.6)
+[node name="Hurtbox" type="Area3D" parent="Dummy"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+receiver_path = NodePath("../HitReceiver")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Dummy/Hurtbox"]
+shape = SubResource("Sphere_hurt")
+[node name="HitReceiver" type="Node" parent="Dummy"]
+script = ExtResource("5_receiver")
+receiver_id = 101
+team_id = 2
+max_health = 100.0

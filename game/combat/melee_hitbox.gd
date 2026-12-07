@@ -1,0 +1,158 @@
+class_name MeleeHitbox
+extends Node3D
+
+const MAX_REGISTRY := 64
+const MAX_TRAVEL := 4.0
+const MAX_SAMPLE_SPACING := 0.25
+const MAX_QUERY_RESULTS := 16
+const HITBOX_RADIUS := 0.25
+const HITBOX_FORWARD := 1.0
+const TIME_EPSILON := 1e-9
+
+@export var collision_mask := 1 << 4
+@export var attacker_receiver_id: int = 0
+@export var attacker_team: int = 0
+@export var enabled := true
+
+var accepted_receiver_ids: Dictionary = {}
+var last_sample_count := 0
+var last_query_result_count := 0
+var last_reason := "idle"
+var last_debug_sphere := Vector3.ZERO
+var last_events: Array[Dictionary] = []
+var _instance_id := 0
+var _window_index := -1
+var _last_center := Vector3.ZERO
+var _has_last_center := false
+var _latched_facing := Vector3.FORWARD
+
+func reset() -> void:
+	accepted_receiver_ids.clear()
+	last_sample_count = 0
+	last_query_result_count = 0
+	last_reason = "reset"
+	last_events.clear()
+	_has_last_center = false
+	_instance_id = 0
+	_window_index = -1
+
+func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector3, facing: Vector3, space_state: PhysicsDirectSpaceState3D = null) -> Array[Dictionary]:
+	last_events.clear()
+	last_sample_count = 0
+	last_reason = "inactive"
+	if not enabled or action == null or not motor_position.is_finite():
+		return last_events.duplicate()
+	var instance := int(snapshot.get("instance_id", 0))
+	if instance <= 0:
+		_has_last_center = false
+		return last_events.duplicate()
+	var elapsed := float(snapshot.get("elapsed_seconds", NAN))
+	var planar := Vector3(facing.x, 0.0, facing.z)
+	if not planar.is_finite() or planar.length_squared() < 0.000001:
+		planar = Vector3.FORWARD
+	else:
+		planar = planar.normalized()
+	var new_instance := instance != _instance_id
+	if new_instance:
+		accepted_receiver_ids.clear()
+		_instance_id = instance
+		_window_index = -1
+		_has_last_center = false
+		_latched_facing = planar
+	var sampled := ActionWindows.sample(action, elapsed)
+	var open: Array = sampled["open_hit_window_indices"]
+	if open.is_empty():
+		_has_last_center = false
+		return last_events.duplicate()
+	var window := int(open[0])
+	var new_window := window != _window_index
+	if new_window:
+		if action.multi_hit and action.hit_reset_policy == CombatAction.HitResetPolicy.RESET_PER_WINDOW:
+			accepted_receiver_ids.clear()
+		_window_index = window
+		_has_last_center = false
+	var center := motor_position + _latched_facing * HITBOX_FORWARD
+	last_debug_sphere = center
+	if attacker_receiver_id <= 0 or attacker_team <= 0:
+		last_reason = "invalid_attacker_identity"
+		_last_center = motor_position
+		_has_last_center = true
+		return last_events.duplicate()
+	var from := _last_center if _has_last_center else motor_position
+	var travel := from.distance_to(motor_position)
+	if not is_finite(travel) or travel > MAX_TRAVEL + TIME_EPSILON:
+		last_reason = "travel_out_of_bounds"
+		_has_last_center = false
+		return last_events.duplicate()
+	var count := ceili(travel / MAX_SAMPLE_SPACING) + 1
+	if count > 17:
+		last_reason = "sample_count_out_of_bounds"
+		_has_last_center = false
+		return last_events.duplicate()
+	if space_state == null:
+		space_state = get_world_3d().direct_space_state if get_world_3d() != null else null
+	if space_state == null:
+		last_reason = "missing_space_state"
+		_last_center = motor_position
+		_has_last_center = true
+		return last_events.duplicate()
+	var candidates: Dictionary = {}
+	var resolved_count := 0
+	for index in count:
+		var query_center := from.lerp(motor_position, float(index) / float(count - 1)) if count > 1 else motor_position
+		var shape := SphereShape3D.new()
+		shape.radius = HITBOX_RADIUS
+		var params := PhysicsShapeQueryParameters3D.new()
+		params.shape = shape
+		params.transform = Transform3D(Basis.IDENTITY, query_center + _latched_facing * HITBOX_FORWARD)
+		params.collision_mask = collision_mask
+		params.collide_with_areas = true
+		params.collide_with_bodies = false
+		var results := space_state.intersect_shape(params, MAX_QUERY_RESULTS)
+		last_query_result_count += results.size()
+		last_sample_count += 1
+		if results.size() >= MAX_QUERY_RESULTS:
+			last_reason = "query_saturated"
+			_has_last_center = false
+			return []
+		for result in results:
+			var collider: Object = result.get("collider")
+			var receiver: HitReceiver = collider.get_hit_receiver() if collider != null and collider.has_method("get_hit_receiver") else (collider.get_node_or_null("../HitReceiver") as HitReceiver if collider is Node else null)
+			if receiver == null or receiver.receiver_id <= 0 or receiver.team_id <= 0 or not receiver.is_alive():
+				continue
+			resolved_count += 1
+			if receiver.receiver_id == attacker_receiver_id or receiver.team_id == attacker_team:
+				continue
+			if candidates.has(receiver.receiver_id) and candidates[receiver.receiver_id] != receiver:
+				last_reason = "ambiguous_receiver_id"
+				_has_last_center = false
+				return []
+			candidates[receiver.receiver_id] = receiver
+	var ids: Array[int] = []
+	for receiver_id in candidates.keys():
+		var id := int(receiver_id)
+		if not accepted_receiver_ids.has(id):
+			ids.append(id)
+	ids.sort()
+	if accepted_receiver_ids.size() + ids.size() > MAX_REGISTRY:
+		last_reason = "registry_overflow"
+		_has_last_center = false
+		return []
+	for receiver_id in ids:
+		var payload := action.payload.duplicate(true)
+		payload["attack_instance"] = instance
+		payload["receiver_id"] = receiver_id
+		payload["window_index"] = window
+		payload["latched_direction"] = _latched_facing
+		payload.make_read_only()
+		var event: Dictionary = (candidates[receiver_id] as HitReceiver).apply_damage(payload)
+		if not event.is_empty():
+			accepted_receiver_ids[receiver_id] = true
+			last_events.append(event)
+	last_reason = "hit" if not last_events.is_empty() else ("no_receiver" if resolved_count == 0 else "no_overlap")
+	_last_center = motor_position
+	_has_last_center = true
+	return last_events.duplicate()
+
+func snapshot() -> Dictionary:
+	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(true), "instance_id": _instance_id, "window_index": _window_index}
