@@ -4,8 +4,8 @@
   "spec": "docs/features/P3-F01-light-ground-chain.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "READY",
-    "report": "docs/evidence/P3-F01/readiness-review.md",
+    "verdict": "PLANNED",
+    "report": null,
     "open_blocker": 0,
     "open_major": 0
   },
