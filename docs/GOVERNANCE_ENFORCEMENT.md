@@ -74,7 +74,7 @@ A delivered commit may transition from `READY`, `IN_PROGRESS`, `TESTING`, `REVIE
 
 After `P0-F01` is PASS:
 
-- protected files may change only for the current active feature;
+- protected files may change only for a feature listed in `active_features`, and a grant serves only its own lane;
 - authorization must come from an owner-accepted ADR that already existed in the **base commit of the push or staged change**;
 - an ADR added or marked accepted in the same push cannot authorize that push;
 - accepted ADR files are immutable; corrections or supersession require a new ADR;
@@ -98,7 +98,8 @@ Deleting a protected file is treated the same as editing it.
 CI validates every commit from the push/PR base to `HEAD`:
 
 - status/dependency correctness at each commit;
-- legal or gate-backed batced transitions;
+- legal or gate-backed batched transitions;
+- lane cap, owned-path overlap, hub claims and one-lane-per-change (ADR-0032);
 - protected-file authorization;
 - accepted-ADR immutability;
 - commit-message policy;
@@ -187,6 +188,8 @@ The repository's administrative trust boundary still applies: green checks are n
 
 ## ADR-0015 Skill and forward evidence enforcement
 
+Use [skills/INDEX.md](skills/INDEX.md) for task routing and explicit exact-ref fallback. The six procedures supplement the canonical startup read set, authority order, readiness/DoD checks and full-diff review, and never replace them. Start with `ash-governance`. Use the development, QA, independent review, release gate and handoff procedures only in their own authorized roles. A missing native selection is not a waiver: read the canonical Skill from the verified repository ref and execute the permitted steps. Check live CI and all quarantine issues before scheduling or releasing. No gameplay restart while the separate Skill delivery is incomplete. This paragraph is the single copy of the rule; other documents link here.
+
 The six canonical `.agents/skills/<name>/SKILL.md` files, their byte-identical `.claude/skills` adapters and `docs/skills/INDEX.md` are protected; an ordinary feature path grant cannot authorize their changes. The exact maintenance grant and existing trusted delivery/one-use checks still apply. Validate inventory, regular modes, metadata, required headings, safe references and byte parity independently in worktree, index and committed snapshots. Exports derive from exact Git blobs, not working-copy normalization. See [Skills index](skills/INDEX.md).
 
 For new completion evidence use the canonical templates, one exact feature/phase ID, full candidate SHA, unique explicit verdict fields, complete mandatory case table, canonical evidence paths, matching status links, manual evidence where required and consistent phase member inventory. Legacy replay recognizes the independently inventoried exact tuples only on verified historical refs; later snapshots may carry forward unchanged current tuples, not restore older variants. Missing, conflicting, stale, substituted or edited proof blocks closure. Static checks do not prove actual execution, human judgment, native Skill behavior or remote identity. Independent review verifies raw evidence and candidate-to-delivery product diff.
@@ -206,3 +209,33 @@ Preserve Markdown block boundaries when ignoring fenced/indented examples or sta
 The forward evidence format deliberately supports a restricted top-level Markdown profile, not arbitrary rendered GFM. Reports, Skill routing and Skill sections reject raw HTML (including literal `<pre>`/`<textarea>` blocks), visible blockquotes, nested list containers, indented standalone code and multiline inline code. Use top-level fenced examples or complete same-line code spans for literal output, top-level bullets for fields, and contiguous pipe tables for case results. Normal links/reference definitions remain supported. A backtick fence's info string cannot contain backticks; a complete same-line span remains inline text, and an unbalanced span is rejected in proof mode. Only ASCII space or tab may follow a closing fence; Unicode whitespace does not end the code block. Non-Markdown line separators are unsupported in proof mode rather than being normalized into line breaks. Reference-definition-shaped paragraphs (including wrapped metadata) cannot satisfy a required Skill section; place substantive instructions in a separate blank-delimited paragraph. Multiple placeholder-only lines, paragraphs or list items (including simple formatting) cannot collectively satisfy a required section; at least one nonplaceholder instruction must remain. Semantic content quality still requires review. Indented continuation rows of an already-real table remain counted; no indentation or literal block can supply a positive header or verdict. Feature-spec narrative may retain simple quoted/sublists of plain prose and existing inline notation; these cannot supply evidence fields, headings or case rows. Use the actual report identity in template titles, replacing placeholders. This is a fail-closed syntax choice, not a general-purpose Markdown renderer. Historical exact-tuple compatibility is unchanged.
 
 Forward feature review discovers rendered top-level ATX and Setext headings before enforcing the canonical Findings section; noncanonical or duplicate Findings headings and finding fields outside that section cannot supply or hide proof. Skill packages require exactly the six canonical level-two ATX headings, including rejection of extra rendered variants. Forward readiness and completion obtain required IDs from the visible declaration matrix, not prose or supplementary regression references; historical exact evidence replay retains its original lexical check. A manual PASS requires substantive actual observations, not explicit non-results, and a concrete Artifact/log reference: use a relative file path or HTTP(S) artifact URL, optionally a single inline link or code span. Empty links, bare labels and unresolved reference links do not prove a destination in this profile. The independent reviewer must still inspect the actual artifact and observation.
+
+## 11. Parallel lanes and risk tiers (ADR-0032)
+
+Machine-checked by `validate_lanes` and `validate_lane_ownership` (`scripts/governance_status.py`) and by `validate_lane_block` (`scripts/governance_gate.py`):
+
+- `active_features` is a non-empty, duplicate-free list within `min(MAX_PARALLEL_LANES, max_parallel_lanes)`. Every entry belongs to `active_phase` and has an active status. Every execution-active feature is listed. The legacy scalar `active_feature` is read as a one-item list, and both keys at once are an error.
+- With more than one lane:
+  - every lane's dependencies are PASS;
+  - every lane gate has `lane.owned_paths`, `lane.hub_claims` and an owner `lane.start` record;
+  - owned paths are exact files or `dir/**` without `.` or `..` segments;
+  - owned paths never cover a hub file or a protected path, even through a glob;
+  - owned paths never overlap, compared case-insensitively;
+  - each hub file is claimed by at most one lane.
+- At commit or staged time, lanes come from the prior status. The changed set must be one of these, otherwise it is rejected:
+  - exactly one lane's allowance. That lane edits only its own status entry, and widening a running lane needs a new owner start record.
+  - status bookkeeping only;
+  - planning-only work, never touching another running lane's docs or evidence;
+  - an ADR-only publication;
+  - a Tier L patch: a spec-declared `.tres`, `.tscn` or `.res` file of a PASS, non-running feature, outside every lane, with no embedded GDScript, and with a patch record.
+
+  Protected paths additionally keep the prior-base grant rule. Grants are looked up only for listed lanes, and they never cover an unclaimed hub.
+- `adr_text_is_accepted` accepts `- **Decision:** ACCEPTED` only for ADR-0032 and later. Earlier ADRs keep their recorded acceptance state, so the superseded ADR-0030 is not revived.
+
+Not machine-checked, so review must verify them:
+
+- that a lane's work semantically belongs to its feature;
+- rebase-and-retest after each integration;
+- authoritative replay identity for Tier L;
+- the owner identity behind a start record.
+

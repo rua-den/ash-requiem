@@ -3,6 +3,17 @@
   "feature_id": "Px-Fyy",
   "spec": "docs/features/Px-Fyy-slug.md",
   "candidate_commit": null,
+  "lane": {
+    "owned_paths": [
+      "game/<feature-area>/**"
+    ],
+    "hub_claims": [],
+    "start": {
+      "approved_by": null,
+      "date": null,
+      "reference": null
+    }
+  },
   "readiness": {
     "verdict": "PLANNED",
     "report": "docs/evidence/Px-Fyy/readiness-review.md",

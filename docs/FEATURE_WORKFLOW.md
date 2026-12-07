@@ -206,7 +206,8 @@ Output:
 - chosen feature ID;
 - dependency check;
 - exact reason it is next;
-- confirmation no later-phase work is being activated.
+- confirmation no later-phase work is being activated;
+- if other lanes are active, its disjoint `owned_paths`, any `hub_claims` and the owner start record required by [EXECUTION_PROTOCOL §1](EXECUTION_PROTOCOL.md#1-lanes-and-risk-tiers).
 
 ## Step 1 — Build the feature packet
 
@@ -326,7 +327,7 @@ Push once. Remote CI validates the delivered commit range.
 
 If CI passes, delivery is confirmed.
 
-Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
+CI failure before or after integration follows the single rule in [GOVERNANCE_ENFORCEMENT §3](GOVERNANCE_ENFORCEMENT.md#3-pass-enforcement). Unknown or unavailable evidence is not PASS.
 
 Never ignore a failed required check because local tests passed.
 
@@ -337,7 +338,9 @@ After PASS:
 - freeze feature evidence;
 - update status and handoff;
 - leave future ideas in backlog;
-- select only the next dependency-safe feature;
+- remove it from `active_features` and release its hub claims;
+- tell the other lanes to rebase and retest on the new main;
+- select only dependency-safe features of the active phase, within the lane cap;
 - write/complete its spec and readiness review before implementation.
 
 ## 5. Universal Definition of Done

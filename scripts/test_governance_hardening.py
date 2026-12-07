@@ -795,4 +795,58 @@ class MaintenancePublicationTests(unittest.TestCase):
   self.assertEqual(grant.base,published)
   self.assertEqual(grant.decision_blob,h.blob_identity(self.accepted))
 
+class ParallelLaneHistoryTests(unittest.TestCase):
+ """ADR-0032: grants resolve against active lanes and never cross lanes."""
+ ADR = 'docs/decisions/ADR-0032-parallel-lanes-and-risk-tiers.md'
+
+ def publication(self):
+  out = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%H', '--', self.ADR], cwd=h.ROOT,
+                       capture_output=True, text=True, check=True).stdout.split()
+  self.assertEqual(len(out), 1)
+  return out[0]
+
+ def test_adr_0032_registers_one_exact_maintenance_grant(self):
+  commit = self.publication()
+  grants = [g for g in h.grants_at_ref(commit) if g.kind == 'maintenance' and self.ADR in str(g)]
+  self.assertEqual(len(grants), 1)
+  grant = grants[0]
+  self.assertEqual((grant.feature, grant.source, grant.base), ('P3-F02', 'codex/governance-parallel-lanes-impl', commit))
+  self.assertEqual(len(grant.paths), 17)
+  self.assertNotIn('docs/PROJECT_CHARTER.md', grant.paths)
+  self.assertNotIn('docs/GAMEPLAY_CONTRACT.md', grant.paths)
+  self.assertFalse(any(p.startswith(('.agents/', '.claude/', 'docs/skills/')) for p in grant.paths))
+  # The relaxed parser must not revive the superseded ADR-0030 grant.
+  self.assertFalse(any('ADR-0030' in str(g) for g in h.grants_at_ref(commit)))
+
+ def test_scoped_patterns_accepts_lane_list_without_substring_match(self):
+  grants = (h.Grant('fixture-a', 'P3-F03', frozenset({'docs/ARCHITECTURE.md'})),)
+  with patch.object(h, 'hosted_workspace', return_value=False), patch.object(h, 'branch_name', return_value='lane-a'):
+   self.assertEqual(h.scoped_patterns(grants, ['P3-F02', 'P3-F03'], {'docs/ARCHITECTURE.md'}, 'b', 'h', lambda _: None, True),
+                    {'docs/ARCHITECTURE.md'})
+   self.assertEqual(h.scoped_patterns(grants, 'P3-F0', {'docs/ARCHITECTURE.md'}, 'b', 'h', lambda _: None, True), set())
+
+ def test_lane_grant_patterns_only_for_listed_lanes(self):
+  grants = (h.Grant('a', 'P3-F03', frozenset({'docs/ARCHITECTURE.md'})), h.Grant('b', 'P2-F01', frozenset({'AGENTS.md'})))
+  self.assertEqual(h.lane_grant_patterns(grants, {'active_features': ['P3-F02', 'P3-F03']}), {'P3-F03': {'docs/ARCHITECTURE.md'}})
+  self.assertEqual(h.lane_grant_patterns(grants, {'active_feature': 'P2-F01'}), {'P2-F01': {'AGENTS.md'}})
+
+ def test_change_policy_judges_lanes_from_prior_status(self):
+  gate = lambda fid, owned: json.dumps({'schema_version': 1, 'feature_id': fid, 'lane': {'owned_paths': owned, 'hub_claims': [],
+                                        'start': {'approved_by': 'owner', 'date': '2026-12-08', 'reference': 'note'}}})
+  files = {'docs/evidence/P3-F02/gate.json': gate('P3-F02', ['game/combat/heavy/**']),
+           'docs/evidence/P3-F03/gate.json': gate('P3-F03', ['game/combat/dash/**'])}
+  prior = {'active_phase': 'P3', 'active_features': ['P3-F02', 'P3-F03'], 'features': {
+   'P0-F01': {'status': 'PASS'},
+   'P3-F02': {'status': 'IN_PROGRESS', 'gate_evidence': 'docs/evidence/P3-F02/gate.json'},
+   'P3-F03': {'status': 'IN_PROGRESS', 'gate_evidence': 'docs/evidence/P3-F03/gate.json'}}}
+  widened = copy.deepcopy(prior)
+  errors = []
+  h.validate_change_policy(prior, widened, ['game/combat/heavy/a.gd', 'game/combat/dash/b.gd'], errors,
+                           files.get, files.get, set(), 'fixture')
+  self.assertTrue(any('spans lanes' in e for e in errors))
+  errors = []
+  h.validate_change_policy(prior, widened, ['game/combat/heavy/a.gd'], errors, files.get, files.get, set(), 'fixture')
+  self.assertEqual(errors, [])
+
+
 if __name__=='__main__': unittest.main(verbosity=2)

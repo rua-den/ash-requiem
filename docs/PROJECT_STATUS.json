@@ -6,7 +6,10 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P3",
-  "active_feature": "P3-F02",
+  "active_features": [
+    "P3-F02"
+  ],
+  "max_parallel_lanes": 3,
   "phases": {
     "P0": {
       "status": "PASS",
@@ -511,8 +514,8 @@
     }
   },
   "last_updated": {
-    "date": "2026-12-06",
-    "by": "ASH implementation agent",
-    "reason": "Record verified P2-F03 completion under ADR-0028 and the bounded P2-F04 planning handoff."
+    "date": "2026-12-07",
+    "by": "Claude Code governance maintenance (ADR-0032)",
+    "reason": "Migrate the single active_feature to the ADR-0032 active_features lane list with the cap of three. No feature status changes; P3-F02 remains READY."
   }
 }

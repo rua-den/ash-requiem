@@ -4,9 +4,39 @@
 
 `docs/FEATURE_WORKFLOW.md` is the canonical definition of feature readiness, scope contract, and Definition of Done. This protocol defines state transitions, delivery behavior, exceptions, and handoff.
 
-## 1. Core rule
+## 1. Lanes and risk tiers
 
-Only one feature may be execution-active by default. Parallel work requires explicit owner authorization, non-overlapping scope, separate evidence, and an integration plan.
+ADR-0032 allows bounded parallel work. Every rule below is machine-checked unless it is marked otherwise.
+
+- `PROJECT_STATUS.json.active_features` lists up to `MAX_PARALLEL_LANES` (3) features. The optional `max_parallel_lanes` field can only lower that cap.
+- Every lane belongs to `active_phase`, so no feature of a later phase starts before its phase may begin.
+- Every lane meets the full Definition of Ready on its own. With more than one lane, every lane's dependencies must be PASS, even while that lane is BLOCKED.
+- When more than one lane is listed, each lane's `gate.json` carries a `lane` object:
+  - `owned_paths`: exact files or `dir/**`. A lane may not own a protected path or a shared hub file, including through a directory glob that contains one. Owned paths may not overlap between lanes, compared case-insensitively.
+  - `hub_claims`: shared hub files from `SHARED_HUB_FILES`. Each hub file is held by at most one lane.
+  - `start`: the owner start record (`approved_by`, `date`, `reference`). An agent never writes it on the owner's behalf.
+- A single delivered change must fit exactly one lane. That lane's allowance is:
+  - its owned paths and claimed hubs (generated `.uid` sidecars follow their file);
+  - its own spec and evidence;
+  - the shared ledgers (`PROJECT_STATUS.json`, `docs/asset_manifest.csv`);
+  - its own ADR grants.
+
+  Within `PROJECT_STATUS.json`, a lane may change only its own feature entry. The prior status decides which lanes exist, so a change cannot add a lane or widen its own lane and use that in the same commit. Changing a running lane's `owned_paths` or `hub_claims` requires a new owner start record (new date or reference).
+- Planning-only changes are allowed outside lanes. They touch only ledgers plus specs and evidence of active-phase features that are not other running parallel lanes. This is how a readiness packet or a new lane start is prepared. A change that only adds ADR files under `docs/decisions/` is also allowed; the ADR publication rules still apply.
+- Integrate lanes one at a time. After each integration, every other lane rebases, re-freezes, reruns its required tests and regressions, and names the post-rebase candidate in its evidence. This rebase-and-retest discipline is a review duty, not a parsed check.
+- Risk tiers:
+  - **Tier L:** presentation or tuning data of a PASS feature that is not a running lane. A Tier L change:
+    - adds one `docs/evidence/<feature-id>/patches/<record>.md`;
+    - changes only `.tres`, `.tscn` or `.res` files that the feature's spec declares, with brace lists expanded;
+    - touches no hub and no file owned by a running lane;
+    - embeds no GDScript source;
+    - changes no status entry.
+
+    The feature's deterministic replay must reproduce identical authoritative state. No ADR is needed. Replay identity and visual review are reviewed evidence.
+  - **Tier F:** any new behaviour or code. Use the full flow in this protocol.
+  - **Tier G:** protected paths. These need a prior-base ADR (§15).
+
+With a single lane and no `lane` object, the legacy single-feature behaviour applies unchanged.
 
 A feature’s logical state does not have to be committed or pushed every time it changes.
 
@@ -43,7 +73,7 @@ Forbidden transitions include implementation before READY, direct implementation
 
 ### Implementation
 
-- Confirm one active feature.
+- Confirm the feature is a listed lane in `active_features`.
 - Confirm dependencies are PASS.
 - Confirm Definition of Ready and readiness review pass.
 - Implement only accepted scope.
@@ -155,7 +185,7 @@ Do not weaken criteria to close a finding.
 
 ## 11. Batched delivery
 
-The owner permits direct pushes to `main`.
+With a single lane, the owner permits direct pushes to `main`. With several lanes, each lane delivers through its own branch and PR, and lanes integrate one at a time (§1).
 
 Normal flow:
 
@@ -175,7 +205,7 @@ Rules:
 - If evidence must reference an exact candidate SHA, candidate plus evidence/status commits may be pushed together once.
 - CI should normally run once per delivered feature/package.
 - A superseded CI run should be cancelled where supported.
-- Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
+- CI failure before or after integration follows the single rule in [GOVERNANCE_ENFORCEMENT §3](GOVERNANCE_ENFORCEMENT.md#3-pass-enforcement). Unknown or unavailable evidence is not PASS.
 
 Commit format:
 
@@ -185,19 +215,7 @@ type(Px-Fyy): imperative summary
 
 ## 12. PASS
 
-A feature may become PASS only after the full DoD audit in `FEATURE_WORKFLOW.md` passes.
-
-PASS is invalid when any of these is true:
-
-- mandatory checkbox is incomplete;
-- full diff was not scope-audited;
-- a non-goal or forbidden path was implemented;
-- mandatory test/playtest is missing, skipped, flaky, stale, or failing;
-- evidence points to another candidate;
-- BLOCKER/MAJOR remains open;
-- fix was not retested/reviewed;
-- provenance is incomplete;
-- required local or remote check fails.
+A feature may become PASS only after the full DoD audit in [FEATURE_WORKFLOW §5](FEATURE_WORKFLOW.md#5-universal-definition-of-done) passes. That section is the only DoD list.
 
 ## 13. Phase gates
 
@@ -209,7 +227,7 @@ When all non-deferred phase features pass:
 4. fix and repeat when required;
 5. create phase gate report;
 6. mark phase PASS;
-7. select only the next dependency-safe feature;
+7. select only dependency-safe features of the next phase as lanes;
 8. complete its feature packet and readiness review before code.
 
 ## 14. BLOCKED and DEFERRED

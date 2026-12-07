@@ -58,6 +58,13 @@ List future-phase and known scope traps.
 
 List tempting nearby work that must remain absent.
 
+### Lane ownership (ADR-0032)
+
+- Owned paths (exact files or `dir/**`; no hub or protected paths):
+- Hub claims (from `SHARED_HUB_FILES`; prefer one-line registrations):
+- Other active lanes and why their paths do not overlap:
+- Owner start record (required when another lane is active):
+
 ### Change budget
 
 State complexity/dependency/query/allocation/content boundaries.

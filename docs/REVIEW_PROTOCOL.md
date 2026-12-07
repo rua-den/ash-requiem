@@ -96,7 +96,8 @@ Any missing mandatory item is at least MAJOR.
 
 ### 5.1 Goal and scope
 
-- Does the change advance only the active feature?
+- Does the change advance only its own lane's feature, and nothing that belongs to another lane or a later phase?
+- With parallel lanes, was the candidate rebased on the latest integrated main and fully retested, with evidence naming the post-rebase SHA?
 - Did implementation start from a valid READY packet?
 - Does every changed path fit allowed or justified conditional scope?
 - Did forbidden paths or future-phase behavior appear?
@@ -189,7 +190,16 @@ Semantic drift inside an allowed directory still counts as scope drift. Examples
 - unrelated refactor inside an allowed shared file;
 - framework hooks with no current acceptance consumer.
 
-Until machine support exists, this manual audit is mandatory.
+Lane ownership (ADR-0032) is machine-checked only at path level. This manual audit stays mandatory.
+
+### Tier L patch review
+
+For a Tier L patch, the reviewer confirms all of the following, or reclassifies the change as Tier F:
+
+- the patch record names the PASS feature, the changed presentation or data files and the reason;
+- the feature's existing deterministic replay shows identical authoritative state at every tick of every required render cap, compared with the last PASS baseline;
+- the visual change is inspected in native footage;
+- no timing, hitbox, motor, input, action or targeting data changed.
 
 ## 7. Finding severity
 

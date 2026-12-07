@@ -17,7 +17,7 @@ import validate_commit_message as commit_policy
 from governance_config import *
 from governance_io import TextReader, fs_reader, SnapshotReader, SnapshotError
 from governance_gate import validate_feature_gate
-from governance_status import adr_text_is_accepted, validate_status as _validate_status
+from governance_status import adr_text_is_accepted, active_features_of, validate_lane_ownership, validate_status as _validate_status
 from governance_provenance import ref_has_provenance_scanner, validate_provenance_ref
 from governance_skills import installed_required, validate_skill_snapshot
 
@@ -180,7 +180,7 @@ def blob_identity(text: str) -> str:
 def accepted_for_history(path: str, text: str | None) -> bool:
     # ADR-0013's owner acceptance line has an explanatory suffix; preserve its
     # exact accepted blob even though the old status predicate misses it.
-    return bool(text and (adr_text_is_accepted(text) or
+    return bool(text and (adr_text_is_accepted(text, path) or
                 (path == 'docs/decisions/ADR-0013-ai-development-skill-system.md' and
                  blob_identity(text) == LEGACY['ADR-0013-ai-development-skill-system.md'])))
 
@@ -205,8 +205,8 @@ def path_tokens(value: str) -> frozenset[str]:
     return frozenset(tokens)
 
 
-def parse_adr_authorization(text: str | None) -> tuple[str | None, set[str]]:
-    if not adr_text_is_accepted(text):
+def parse_adr_authorization(text: str | None, path: str | None = None) -> tuple[str | None, set[str]]:
+    if not adr_text_is_accepted(text, path):
         return None, set()
     try:
         f = fields(text or '')
@@ -259,7 +259,7 @@ def grants_at_ref(ref: str) -> tuple[Grant, ...]:
         f = fields(text)
         if not f:
             continue  # Accepted decision without a path grant.
-        feature, paths = parse_adr_authorization(text)
+        feature, paths = parse_adr_authorization(text, path)
         if name in LEGACY:
             require(digest == LEGACY[name], 'immutable historical ADR identity mismatch: ' + path)
             key = name[:8]
@@ -634,7 +634,7 @@ def local_qa_preflight(grant: Grant, base: str, head: str, reader: TextReader, s
         # authorized by the replay table. Only an active prior feature with its
         # actual remote QA base may provisionally author the recorded pin.
         current = load_status_from_ref(remote_ref('main'))
-        require(current and current.get('active_feature') == grant.feature and tip == base and
+        require(current and grant.feature in active_features_of(current) and tip == base and
                 pin == grant.candidate, 'historical QA grant no longer active or wrong pin/base')
     else:
         require(QA_HISTORY.get(grant.identity, {}).get(head) == pin and parents(head) == [base],
@@ -647,9 +647,12 @@ def local_qa_preflight(grant: Grant, base: str, head: str, reader: TextReader, s
     require(product['sha'] == pin, 'QA product candidate missing')
 
 
-def scoped_patterns(grants: tuple[Grant, ...], feature: str, changed: set[str], base: str,
+def scoped_patterns(grants: tuple[Grant, ...], features: str | Iterable[str], changed: set[str], base: str,
                     head: str, reader: TextReader, staged: bool = False,
                     qa_delivery: tuple[str, str] | None = None) -> set[str]:
+    # ADR-0032: grants resolve against every active lane. Lane ownership then
+    # binds the change to exactly one lane, so no lane can use another's grant.
+    features = {features} if isinstance(features, str) or features is None else set(features)
     protected = {p for p in changed if path_is_protected(p)}
     source = branch_name().strip() if not hosted_workspace() else ''
     if hosted_workspace() and os.environ.get('GITHUB_EVENT_NAME') == 'pull_request':
@@ -659,7 +662,7 @@ def scoped_patterns(grants: tuple[Grant, ...], feature: str, changed: set[str], 
     if named:
         require(len(named) == 1 and named[0].base == base and changed <= named[0].paths,
                 'maintenance source may not reuse grant or carry other paths')
-    ordinary = [g for g in grants if g.kind == 'feature' and g.feature == feature]
+    ordinary = [g for g in grants if g.kind == 'feature' and g.feature in features]
     restricted = [g for g in grants if g.kind != 'feature' and changed & g.paths]
     # Maintenance paths can overlap historical ordinary product grants. Only a
     # grant on its authorized base/source can override the active-feature rule;
@@ -674,7 +677,7 @@ def scoped_patterns(grants: tuple[Grant, ...], feature: str, changed: set[str], 
         else:
             maintenance_delivery(grant, base, head)
         return set(grant.paths)
-    qa = [g for g in restricted if g.kind == 'qa' and g.feature == feature and g.source == branch_name().strip()]
+    qa = [g for g in restricted if g.kind == 'qa' and g.feature in features and g.source == branch_name().strip()]
     if qa:
         require(len(qa) == 1 and changed == qa[0].paths, 'ambiguous or mixed QA scope')
         require(not hosted_workspace(), 'QA preflight must verify actual remote tip locally before publishing')
@@ -716,8 +719,17 @@ def validate_accepted_adr_immutability(changed: Iterable[str], previous_reader: 
                 errors.append(f'{label}: accepted ADR is immutable; supersede it with a new ADR: {path}')
 
 
+def lane_grant_patterns(grants: Iterable[Grant] | None, status: dict[str, Any] | None) -> dict[str, set[str]]:
+    lanes = set(active_features_of(status))
+    result: dict[str, set[str]] = {}
+    for grant in grants or ():
+        if grant.feature in lanes:
+            result.setdefault(grant.feature, set()).update(grant.paths)
+    return result
+
+
 def validate_change_policy(previous_status, current_status, changed, errors, previous_reader,
-                           current_reader, authorization_patterns, label):
+                           current_reader, authorization_patterns, label, grants=None):
     if previous_status is None:
         errors.append(f'{label}: previous status unavailable')
         return
@@ -728,7 +740,11 @@ def validate_change_policy(previous_status, current_status, changed, errors, pre
     protected = sorted(p for p in changed if path_is_protected(p))
     unauthorized = [p for p in protected if p not in authorization_patterns]
     if unauthorized:
-        errors.append(f"{label}: protected files changed without a pre-existing owner-accepted ADR authorized for {current_status.get('active_feature')}: " + ', '.join(unauthorized))
+        errors.append(f"{label}: protected files changed without a pre-existing owner-accepted ADR authorized for {active_features_of(current_status)}: " + ', '.join(unauthorized))
+    # ADR-0032: lane ownership is judged against the lanes of the prior status,
+    # so a change cannot widen its own lane or add a lane to escape the check.
+    validate_lane_ownership(previous_status, changed, previous_reader, lane_grant_patterns(grants, previous_status), errors, label,
+                            current_status, current_reader)
 
 
 def validate_staged_policy(status: dict[str, Any], errors: list[str]) -> None:
@@ -746,8 +762,9 @@ def validate_staged_policy(status: dict[str, Any], errors: list[str]) -> None:
         validate_skill_snapshot(reader, errors, installed_required(reader, prior_reader))
         if any(ADR_PATH_RE.fullmatch(p) for p in changed):
             grants_at_ref('')  # Reject invalid prospective grants before acceptance.
-        patterns = scoped_patterns(grants_at_ref(base), current.get('active_feature'), set(changed), base, base, reader, True)
-        validate_change_policy(previous, current, changed, errors, reader_for_ref(base), reader, patterns, 'staged change')
+        base_grants = grants_at_ref(base)
+        patterns = scoped_patterns(base_grants, active_features_of(current), set(changed), base, base, reader, True)
+        validate_change_policy(previous, current, changed, errors, reader_for_ref(base), reader, patterns, 'staged change', base_grants)
     except (Denied, SnapshotError, KeyError, TypeError, AttributeError, OSError, UnicodeError) as exc:
         errors.append('staged authorization denied: ' + str(exc))
 
@@ -796,7 +813,7 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
             changed = set(changed_files_for_commit(parent, commit))
             deltas.append((commit, parent, changed, len(ps) > 1))
         all_changed = set().union(*(d[2] for d in deltas)) if deltas else set()
-        active = base_status.get('active_feature')
+        active = active_features_of(base_status)
         global_patterns = None
         source = branch_name().strip() if not hosted_workspace() else ''
         if hosted_workspace() and os.environ.get('GITHUB_EVENT_NAME') == 'pull_request':
@@ -821,8 +838,8 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
             if is_merge or any(ADR_PATH_RE.fullmatch(p) for p in changed):
                 grants_at_ref(commit)  # Validate publication; authority remains grants_at_ref(base).
             patterns = global_patterns if global_patterns is not None else scoped_patterns(
-                grants, current.get('active_feature'), changed, base, head, reader, qa_delivery=(parent, commit))
-            validate_change_policy(previous, current, sorted(changed), errors, reader_for_ref(parent), reader, patterns, f'commit {commit[:12]}')
+                grants, active_features_of(current), changed, base, head, reader, qa_delivery=(parent, commit))
+            validate_change_policy(previous, current, sorted(changed), errors, reader_for_ref(parent), reader, patterns, f'commit {commit[:12]}', grants)
             validate_remote_commit_message(commit, previous, errors)
             if activated or ref_has_provenance_scanner(commit):
                 validate_provenance_ref(commit, errors)

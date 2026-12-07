@@ -3,10 +3,43 @@ import html
 import re
 from urllib.parse import urlsplit
 from typing import Any
-from governance_config import COMMIT_RE, MANUAL_EVIDENCE_FEATURES, SPEC_TEST_ID_RE
+import fnmatch
+from governance_config import (COMMIT_RE, MANUAL_EVIDENCE_FEATURES, SPEC_TEST_ID_RE, SHARED_HUB_FILES,
+                               LANE_PATH_RE, PROTECTED_PATTERNS, skill_protected)
 from governance_io import TextReader, fs_reader, parse_json_text, reader_path_exists, report_contains
 
 def spec_test_ids(path:str,reader:TextReader)->set[str]: return set(SPEC_TEST_ID_RE.findall(reader(path) or ''))
+def lane_path_protected(path:str)->bool:
+    if not path.endswith('/**'):
+        return skill_protected(path) or any(fnmatch.fnmatchcase(path,p) for p in PROTECTED_PATTERNS)
+    root=path[:-3]
+    return (skill_protected(root) or any(fnmatch.fnmatchcase(root+'/x',p) or p==root or p.startswith(root+'/')
+                                        for p in PROTECTED_PATTERNS))
+def validate_lane_block(feature_id:str,gate:Any,errors:list[str],multi_lane:bool)->dict[str,Any]|None:
+    """ADR-0032 lane metadata. Optional while one lane runs; mandatory per lane when several run."""
+    lane=gate.get('lane') if isinstance(gate,dict) else None
+    if lane is None:
+        if multi_lane: errors.append(f"{feature_id} runs in parallel and its gate requires a lane object")
+        return None
+    if not isinstance(lane,dict): errors.append(f"{feature_id} gate lane must be an object"); return None
+    owned=lane.get('owned_paths'); claims=lane.get('hub_claims',[]); start=lane.get('start')
+    if not isinstance(owned,list) or not owned or not all(isinstance(x,str) for x in owned):
+        errors.append(f"{feature_id} lane.owned_paths must be a non-empty string list"); owned=[]
+    for path in owned:
+        root=path[:-3] if path.endswith('/**') else path
+        hubs=[h for h in SHARED_HUB_FILES if h.casefold()==root.casefold() or (path.endswith('/**') and h.casefold().startswith(root.casefold()+'/'))]
+        if not LANE_PATH_RE.fullmatch(path) or any(part in ('.','..') for part in path.split('/')): errors.append(f"{feature_id} lane path must be an exact file or dir/**: {path!r}")
+        elif hubs: errors.append(f"{feature_id} lane may not own shared hub file {', '.join(sorted(hubs))} (via {path}); use hub_claims")
+        elif lane_path_protected(path): errors.append(f"{feature_id} lane may not own protected path {path}")
+    if not isinstance(claims,list) or not all(isinstance(x,str) for x in claims) or len(set(claims))!=len(claims):
+        errors.append(f"{feature_id} lane.hub_claims must be a unique string list"); claims=[]
+    for path in claims:
+        if path not in SHARED_HUB_FILES: errors.append(f"{feature_id} lane hub claim is not a shared hub file: {path!r}")
+    if multi_lane:
+        if not isinstance(start,dict) or not all(isinstance(start.get(k),str) and start.get(k).strip() and start.get(k).strip().lower() not in {'pending','none','unassigned'} for k in ('approved_by','date','reference')):
+            errors.append(f"{feature_id} parallel lane requires an owner start record (approved_by, date, reference)")
+    return {'owned_paths':list(owned),'hub_claims':list(claims)}
+
 def validate_feature_gate(feature_id:str,entry:dict[str,Any],errors:list[str],reader:TextReader=fs_reader,require_completion:bool=False)->None:
     gate_path=entry.get('gate_evidence')
     if not isinstance(gate_path,str) or not gate_path: errors.append(f"{feature_id} requires gate_evidence for READY or later"); return

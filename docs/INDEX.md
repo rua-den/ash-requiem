@@ -2,20 +2,28 @@
 
 This directory is the source of truth for ASH REQUIEM planning, execution, testing, review, and state.
 
-## Required session read order
+## Startup read set
 
-1. `PROJECT_CHARTER.md`
+Read these at the start of every session (ADR-0032):
+
+1. `PROJECT_CHARTER.md`, the goal lock and non-goals
 2. `GAMEPLAY_CONTRACT.md`
-3. `PLAN_REVIEW.md`
-4. `PROJECT_STATUS.json`
-5. `FEATURE_WORKFLOW.md`
-6. `GOVERNANCE_ENFORCEMENT.md`
-7. `ROADMAP.md` and `FEATURE_CATALOG.md`
-8. active feature spec and gate JSON
-9. accepted ADRs referenced by the feature
-10. `ARCHITECTURE.md`, `EXECUTION_PROTOCOL.md`, `TEST_STRATEGY.md`, `REVIEW_PROTOCOL.md`, and `THIRD_PARTY_POLICY.md`
+3. `PROJECT_STATUS.json`: active phase, `active_features` lanes, blockers
+4. `FEATURE_WORKFLOW.md`
+5. for each lane you work on, its feature spec, its `gate.json` and the ADRs it references
 
-`CODEX_PROJECT_INSTRUCTION.md` may be copied into Codex project settings, but repository agents still follow `AGENTS.md`.
+Read the remaining canonical documents when the task touches their topic:
+
+| Topic | Document |
+| --- | --- |
+| process or governance | `GOVERNANCE_ENFORCEMENT.md`, `EXECUTION_PROTOCOL.md` |
+| phases and dependencies | `ROADMAP.md`, `FEATURE_CATALOG.md` |
+| code structure | `ARCHITECTURE.md` |
+| tests and evidence | `TEST_STRATEGY.md` |
+| reviews | `REVIEW_PROTOCOL.md` |
+| third-party material | `THIRD_PARTY_POLICY.md` |
+
+The authority order lives only in [AGENTS.md](../AGENTS.md#authority-order). `CODEX_PROJECT_INSTRUCTION.md` may be copied into Codex project settings, but repository agents still follow `AGENTS.md`.
 
 ## Canonical documents
 
@@ -68,7 +76,7 @@ Logical stages do not require one commit each. See the enforcement contract for 
 Automated:
 
 - hard goal and exact feature/phase IDs;
-- dependencies and active-feature rules;
+- dependencies, phase order and parallel-lane rules (cap, owned paths, hub claims);
 - gate-file readiness/completion verdicts;
 - required test IDs versus passed IDs;
 - candidate identity and report markers;
@@ -86,8 +94,8 @@ Manual and mandatory:
 
 ## Protected changes
 
-After P0-F01 PASS, an authorizing ADR must be accepted in the push base, target the active feature, and list the authorized path patterns. Same-push ADR approval is invalid. Accepted ADR files are immutable and are superseded by new ADRs.
+See [GOVERNANCE_ENFORCEMENT §5](GOVERNANCE_ENFORCEMENT.md#5-protected-changes-after-p0-f01).
 
 ## Repository development Skills (ADR-0015)
 
-Use [skills/INDEX.md](skills/INDEX.md) for task routing and explicit exact-ref fallback. The six procedures supplement, never replace, the canonical startup read sequence, authority order, readiness/DoD checks, and full-diff review. Start with `ash-governance`; use development, QA, independent review, release gate and handoff only for their respective authorized roles. Missing native selection is not a waiver: read the canonical Skill from the verified repository ref and execute the permitted steps. Check live CI and all quarantine issues before scheduling or releasing. No gameplay restart while the separate Skill delivery is incomplete.
+See the [Skills index](skills/INDEX.md) and [GOVERNANCE_ENFORCEMENT, ADR-0015 section](GOVERNANCE_ENFORCEMENT.md#adr-0015-skill-and-forward-evidence-enforcement).

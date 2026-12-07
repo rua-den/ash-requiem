@@ -71,3 +71,31 @@ PROTECTED_PATTERNS.update({root + '/**' for root in SKILL_ROOTS} | set(SKILL_ROO
 def skill_protected(path: str) -> bool:
     lower = path.casefold()
     return lower in SKILL_TOOL_FILES or any(lower == root or lower.startswith(root + '/') for root in SKILL_ROOTS)
+
+# ADR-0032: bounded parallel lanes inside the active phase. The status file may
+# only lower this cap. Hub files are edited by at most one lane at a time, by
+# claim; owned lane paths may not include hubs or protected paths.
+MAX_PARALLEL_LANES = 3
+SHARED_HUB_FILES = frozenset({
+    'game/player/player.gd', 'game/combat/action_runner.gd', 'game/player/player_motor.gd',
+    'game/player/player_input.gd', 'tests/test_runner.gd', 'project.godot',
+})
+LANE_SHARED_LEDGERS = frozenset({'docs/PROJECT_STATUS.json', 'docs/asset_manifest.csv'})
+LANE_PATH_RE = re.compile(r'[A-Za-z0-9_.@-]+(?:/[A-Za-z0-9_.@-]+)*(?:/\*\*)?')
+
+
+def lane_path_overlaps(a: str, b: str) -> bool:
+    """Owned lane paths are exact files or `dir/**`, so overlap is decidable."""
+    da, db = a.endswith('/**'), b.endswith('/**')
+    pa, pb = a[:-3] if da else a, b[:-3] if db else b
+    if da and db:
+        return pa == pb or pa.startswith(pb + '/') or pb.startswith(pa + '/')
+    if da:
+        return pb.startswith(pa + '/')
+    if db:
+        return pa.startswith(pb + '/')
+    return pa == pb
+
+
+def lane_path_covers(pattern: str, path: str) -> bool:
+    return path.startswith(pattern[:-3] + '/') if pattern.endswith('/**') else path == pattern

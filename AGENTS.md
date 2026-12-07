@@ -1,12 +1,23 @@
 # AGENTS.md — ASH REQUIEM Agent Contract
 
-This is the canonical repository instruction for Codex and other coding agents.
+The single entry point for Codex, Claude Code and other coding agents. `CLAUDE.md` and `docs/CODEX_PROJECT_INSTRUCTION.md` point here. Each rule below lives in one canonical document; this file states it briefly and links there.
 
 ## Mission lock
 
-Build **ASH REQUIEM Combat Lab v1** only: a replayable 5–10 minute Windows 2.5D stylish-action vertical slice proving readable spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior.
+Build **ASH REQUIEM Combat Lab v1** only: a replayable 5–10 minute Windows 2.5D stylish-action vertical slice. It must prove readable spatial combat, expressive ground and aerial offense, precision Issen defense, risky manual soul absorption, style mastery and deterministic behavior. The exact goal text is locked as `AR-CLV1` in the [charter](docs/PROJECT_CHARTER.md) and is machine-checked.
 
-Before P7 PASS, do not expand into campaign/open world, loot or progression, roguelite systems, multiplayer, mobile/web/console work, multiple characters, a second production weapon, a generic combat framework, or final-art production.
+Before P7 PASS, do not build any of the following:
+
+- campaign or open world;
+- loot or progression;
+- roguelite systems;
+- multiplayer;
+- mobile, web or console work;
+- multiple characters or a second production weapon;
+- a generic combat framework;
+- final-art production.
+
+Useful extras go to `docs/BACKLOG.md`.
 
 ## Authority order
 
@@ -19,119 +30,112 @@ Before P7 PASS, do not expand into campaign/open world, loot or progression, rog
 7. `docs/ARCHITECTURE.md`
 8. `docs/FEATURE_WORKFLOW.md`
 9. `docs/GOVERNANCE_ENFORCEMENT.md`
-10. execution, test, review, and provenance policies
-11. this file and `CLAUDE.md`
+10. execution, test, review and provenance policies
+11. this file
 12. local preference
 
-Never silently reinterpret a higher-authority document.
+This is the only authority list. Never silently reinterpret a higher-authority document.
 
 ## Session startup
 
-Before editing:
+1. Decide the mode. In **planning/review** mode ("plan", "review", "docs first", "do not code") you write no Godot or gameplay code. In **implementation** mode you work on one lane.
+2. Read the startup set in [docs/INDEX.md](docs/INDEX.md#startup-read-set). Read other documents only when the task touches their topic.
+3. Run `python scripts/validate_project.py --all`.
+4. For Tier F or Tier G work, report before editing:
+   - mode;
+   - lane/feature and dependencies;
+   - readiness result;
+   - scope and path contract;
+   - expected files and tests;
+   - review plan;
+   - risks.
 
-1. Determine planning/review versus implementation mode.
-2. Read `docs/INDEX.md` and its required sequence.
-3. Read the active feature packet: catalog, spec, status, gate JSON, ADRs, and evidence.
-4. Run `python scripts/validate_project.py --all`.
-5. Report task mode, feature/dependencies, Definition of Ready, scope contract, expected paths, tests, review plan, and risks.
-
-“Plan”, “review”, “docs first”, or “do not code” means no Godot/gameplay implementation.
+   Tier L patches and read-only sessions skip this report.
 
 ## No code before READY
 
-Implementation begins only when:
+Implementation on a feature begins only when all of these hold:
 
-- dependencies are PASS;
-- spec and status both say READY;
+- its dependencies are PASS;
+- its spec and status say READY;
 - `gate.json` has readiness verdict READY;
-- scope, paths, non-goals, architecture, tests, playtest, provenance, rollback, and DoD are complete;
-- readiness review has zero open BLOCKER/MAJOR.
+- its scope, tests and DoD are complete;
+- its readiness review has zero open BLOCKER/MAJOR.
 
-If any item is missing, remain in planning/review mode.
+If anything is missing, stay in planning mode. Full Definition of Ready: [FEATURE_WORKFLOW §2](docs/FEATURE_WORKFLOW.md#2-definition-of-ready).
 
-## One feature, one scope contract
+## Parallel lanes (ADR-0032)
 
-Only one feature is execution-active by default. Before editing, restate:
+- At most **3** features run at once. The status file can only lower that number. All of them belong to the **active phase**, so later-phase work never starts early.
+- Each lane declares `owned_paths` in its `gate.json`. Lanes may not overlap. A delivery must stay inside exactly one lane, plus its own spec, its own evidence and the shared ledgers.
+- Shared hub files (`player.gd`, `action_runner.gd`, motor, input, `tests/test_runner.gd`, `project.godot`) can be edited only by the one lane that holds the `hub_claims` entry.
+- A second or third lane needs an owner start record. An agent never writes it on the owner's behalf.
+- Integrate one lane at a time. The other lanes then rebase, re-freeze and retest, and their evidence names the post-rebase SHA.
 
-- intended outcome;
-- in-scope behaviors/deliverables;
-- allowed, conditional, and forbidden paths;
-- explicit non-goals and change budget;
-- architecture/state ownership;
-- required test IDs, validation, evidence, and DoD.
+The validator enforces all of these rules. Details: [EXECUTION_PROTOCOL §1](docs/EXECUTION_PROTOCOL.md#1-lanes-and-risk-tiers) and [GOVERNANCE_ENFORCEMENT §11](docs/GOVERNANCE_ENFORCEMENT.md#11-parallel-lanes-and-risk-tiers-adr-0032).
 
-No future-phase work, unrelated cleanup, or speculative abstraction. Put useful extra ideas in `docs/BACKLOG.md`.
+## Risk tiers
 
-## Mandatory loop
+| Tier | What | Gate |
+| --- | --- | --- |
+| L | Presentation or tuning data of a PASS feature, with no change to authoritative combat state | Patch record, identical authoritative replay, visual review, CI. No ADR. |
+| F | New behaviour or code | Full DoR → DoD loop below |
+| G | Protected paths (goal, contracts, governance) | Prior-base owner-accepted ADR |
+
+## Mandatory loop (Tier F)
 
 > Read plan → verify readiness → lock scope → implement narrowly → freeze candidate → test → review → fix BLOCKER/MAJOR → retest → rereview → audit DoD → record evidence → deliver once → verify CI → PASS.
 
-Logical states are working metadata, not reasons to push. A batched direct-to-PASS transition is legal only with a valid completion gate.
+The Definition of Done is defined only in [FEATURE_WORKFLOW §5](docs/FEATURE_WORKFLOW.md#5-universal-definition-of-done). A screenshot, video, confident explanation, one good run, stale evidence or a hidden skipped test is not completion.
 
-## Definition of Done
+Before editing, restate the lane's outcome and its allowed, conditional and forbidden paths, its non-goals and its change budget. Then follow these rules:
 
-PASS requires:
+- No future-phase work, unrelated cleanup or speculative abstraction.
+- Freeze the candidate before formal testing.
+- Audit the complete diff, including semantic drift inside allowed paths.
 
-- dependencies remain PASS;
-- intended outcome demonstrated;
-- all in-scope work complete and non-goals absent;
-- complete diff passes path and semantic scope audit;
-- all required test IDs pass;
-- required manual validation and regressions pass;
-- architecture/state ownership, observability, performance, and provenance requirements pass;
-- test/review evidence identifies the candidate;
-- scope audit PASS;
-- review PASS with zero open BLOCKER/MAJOR;
-- fixes retested and verified;
-- DoD COMPLETE;
-- docs/status/handoff synchronized;
-- governance/project checks pass;
-- required remote CI does not fail.
-
-A screenshot, video, confident explanation, one successful run, stale evidence, or hidden skipped test is not completion.
-
-## Scope changes
-
-- **Clarification:** refine wording without changing outcome, dependency, paths, proof, or architecture. Update spec/work log first.
-- **Minor adjustment:** implementation detail inside the same accepted outcome/boundary. Update spec/tests/review and obtain readiness acknowledgement.
-- **Material change:** behavior, dependency, phase, protected architecture, path boundary, proof burden, non-goal, license, platform, or content scope. Stop and obtain owner-accepted ADR.
-
-Never rewrite scope after implementation to excuse drift.
+Scope changes are classified as clarification, minor adjustment or material change, as defined in [FEATURE_WORKFLOW §3.8](docs/FEATURE_WORKFLOW.md#38-scope-change-classification). A material change stops work until an owner-accepted ADR exists. Never rewrite scope after implementation to excuse drift.
 
 ## Protected changes
 
-After P0-F01 PASS, a protected change requires an owner-accepted ADR already present in the base commit of the push. An ADR added in the same push cannot authorize that push. Accepted ADRs are immutable and are superseded by new ADRs.
+After P0-F01 PASS, a protected path changes only under an owner-accepted ADR that is already in the base commit. An ADR in the same push cannot authorize that push. Accepted ADRs are immutable. An AI may draft an ADR but never accept it. Rules: [GOVERNANCE_ENFORCEMENT §5](docs/GOVERNANCE_ENFORCEMENT.md#5-protected-changes-after-p0-f01).
 
 ## Delivery
 
-The owner permits direct pushes to `main`.
-
-- Work locally; amend/squash noisy commits.
-- Do not push state-only or per-file commits.
-- Normally push once per completed feature/docs package.
-- Prefer one atomic commit; candidate plus evidence/status commits may be pushed together when exact SHA evidence requires it.
-- Run all available checks before push.
+- Work locally and squash noisy commits.
+- Do not push state-only, per-file or intermediate commits.
+- Prefer one atomic commit per completed feature or documentation package. When exact SHA evidence requires it, the candidate commit and its evidence/status commit may be pushed together once.
+- Run every available check before delivery.
 - Commit format: `type(Px-Fyy): imperative summary`.
-- Before integration, failed required CI blocks release and returns the unmerged candidate to its legal fixing/retest loop. After integration, follow ADR-0015 section 6: quarantine the exact integrated SHA, block ordinary starts/releases and dependents, preserve historical status/evidence, and require independently verified recovery plus recorded owner clearance. Only proven infrastructure-only recovery on the unchanged SHA may use an identical-SHA rerun without a follow-up push; code/evidence repair requires a fresh prior-base owner decision and reviewed delivery. Unknown or unavailable evidence is not PASS.
+- With one lane, the owner allows direct pushes to `main`. With several lanes, each lane uses its own branch and a PR, integrated one at a time.
+- CI failure and quarantine handling: [GOVERNANCE_ENFORCEMENT §3](docs/GOVERNANCE_ENFORCEMENT.md#3-pass-enforcement). Unknown or unavailable evidence is not PASS.
 
 ## Architecture and third-party boundaries
 
-- P1 spike code stays under `spikes/`; production cannot depend on it.
-- P2 grows as an end-to-end playable thread, not a framework-first rewrite.
-- Separate input, motor, actions, targeting, animation, hit detection, enemy coordination, and presentation.
-- Use simulation time, attack-instance IDs, and per-instance hit registries.
+- P1 spike code stays under `spikes/`. Production code may not depend on it.
+- Production grows as an end-to-end playable thread, not a framework-first rewrite.
+- Keep these separate: input, motor, actions, targeting, animation, hit detection, enemy coordination and presentation.
+- Use simulation time, attack-instance IDs and per-instance hit registries.
 - Animation is presentation, not authoritative combat state.
 - No global-time-scale final hitstop.
-- This is not a GDQuest fork; excluded GDQuest art is prohibited.
+- This is not a GDQuest fork, and GDQuest art is prohibited.
 - Axis is black-box inspiration only.
-- Unknown or ambiguous license means reject.
+- An unknown or ambiguous license means reject.
 
 ## Review and handoff
 
-Review the full diff against scope and DoD. Classify findings as BLOCKER, MAJOR, MINOR, or NOTE. Prefer a separate clean-context reviewer; self-review must be labeled.
+- Review the full diff against scope and DoD. Classify findings as BLOCKER, MAJOR, MINOR or NOTE.
+- Prefer a separate clean-context reviewer. Label any self-review as self-review.
+- End every session with:
+  - feature/lane and state;
+  - candidate SHA;
+  - changed-file scope audit;
+  - commands and results;
+  - findings and fixes;
+  - blockers;
+  - the exact next legal action.
+- Never rely on chat history for handoff.
 
-End every session with feature/state, readiness/DoD result, candidate SHA, changed-file scope audit, commands/results, findings/fixes, blockers, and exact next legal action. Never rely on chat history for handoff.
+## Repository Skills
 
-## Repository development Skills (ADR-0015)
-
-Use [docs/skills/INDEX.md](docs/skills/INDEX.md) for task routing and explicit exact-ref fallback. The six procedures supplement, never replace, the canonical startup read sequence, authority order, readiness/DoD checks, and full-diff review. Start with `ash-governance`; use development, QA, independent review, release gate and handoff only for their respective authorized roles. Missing native selection is not a waiver: read the canonical Skill from the verified repository ref and execute the permitted steps. Check live CI and all quarantine issues before scheduling or releasing. No gameplay restart while the separate Skill delivery is incomplete.
+Six repository Skills (ADR-0015) supplement this contract and never replace it. Start with `ash-governance`. Routing, fallback and CI-quarantine checks: [docs/skills/INDEX.md](docs/skills/INDEX.md) and [GOVERNANCE_ENFORCEMENT, ADR-0015 section](docs/GOVERNANCE_ENFORCEMENT.md#adr-0015-skill-and-forward-evidence-enforcement).
