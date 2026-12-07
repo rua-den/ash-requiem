@@ -1,6 +1,6 @@
 # P2-F10 — Combat debug overlay and telemetry
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F01 through P2-F09 PASS.
 - **Base:** `0757847844e302ae8a8b0bfd440015e5691c066b`
 - **Gate:** [gate.json](../evidence/P2-F10/gate.json)
