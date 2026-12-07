@@ -1,0 +1,290 @@
+{
+  "candidate": "77de5b88791a7e44eac49981d6d5e9801c68adc6",
+  "tree": "e1cf3ada27d92090ed192e3b2ba7757abd2b1dd8",
+  "archive": "D:/stu/repo/ash/ash-requiem-artifacts/P2-F10/77de5b88791a7e44eac49981d6d5e9801c68adc6",
+  "windows_executable_sha256": "77f5442e3aa406c56aca2837499da68284e6b5b680fa4197fec0401b75d6e479",
+  "windows_release_executable_sha256": "95f7b6cd73f33ae96cf23edc744f14ca7d415aa85daf9da37675fca7810ac542",
+  "replay_caps": [
+    {
+      "cap": 30,
+      "measured_fps": 28.903,
+      "wall_seconds": 7.162,
+      "one_second_frame_counts": [
+        21,
+        32,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "steady_seconds": 6,
+      "action_hit_trace_sha256": "942d3e3a9c3fa685ea6e4c3fb4e449b2b287e212216cc81907bb853c5d07fe7d",
+      "combat_trace_sha256": "e5f6c7bec0332f900f823abef0d946455e01e0de0442122fe99a5399c77592bf",
+      "pass": true
+    },
+    {
+      "cap": 60,
+      "measured_fps": 60.001,
+      "wall_seconds": 6.983,
+      "one_second_frame_counts": [
+        60,
+        61,
+        60,
+        60,
+        60,
+        60
+      ],
+      "steady_seconds": 6,
+      "action_hit_trace_sha256": "942d3e3a9c3fa685ea6e4c3fb4e449b2b287e212216cc81907bb853c5d07fe7d",
+      "combat_trace_sha256": "e5f6c7bec0332f900f823abef0d946455e01e0de0442122fe99a5399c77592bf",
+      "pass": true,
+      "witness": "d3d12-idle-60-1"
+    },
+    {
+      "cap": 120,
+      "measured_fps": 120.037,
+      "wall_seconds": 6.989,
+      "one_second_frame_counts": [
+        121,
+        120,
+        120,
+        120,
+        119,
+        121
+      ],
+      "steady_seconds": 6,
+      "action_hit_trace_sha256": "942d3e3a9c3fa685ea6e4c3fb4e449b2b287e212216cc81907bb853c5d07fe7d",
+      "combat_trace_sha256": "e5f6c7bec0332f900f823abef0d946455e01e0de0442122fe99a5399c77592bf",
+      "pass": true,
+      "witness": "cadence-recovery-120-3"
+    }
+  ],
+  "cases": {
+    "P2-F10-T01": "PASS",
+    "P2-F10-T02": "PASS",
+    "P2-F10-T03": "PASS",
+    "P2-F10-T04": "PASS",
+    "P2-F10-T05": "PASS",
+    "P2-F10-T06": "PASS",
+    "P2-F10-T07": "PASS"
+  },
+  "witness_frames": [
+    {
+      "tick": 1,
+      "frame": 0,
+      "payload_sha256": "0fc0af27b88c32e33492886807d2d945e827d13cda303cdde10ed9c4ddaaa95d",
+      "observation": "Overlay hidden while the interactive scene stays visible."
+    },
+    {
+      "tick": 2,
+      "frame": 1,
+      "payload_sha256": "bd0a47b4809c442b5ddd990c53657eda0283dc0f0e6fcb9954747774b519362a",
+      "observation": "F1 opens readable telemetry. Tick, seed, state, windows, score, hits and counters are visible."
+    },
+    {
+      "tick": 20,
+      "frame": 19,
+      "payload_sha256": "20db115f89587d3df8416b35ff04df8b2c417244fb619da4f7d634261a4ffed5",
+      "observation": "Approach by WASD. Target 101, soft mode, score 0.9588900171, health 100."
+    },
+    {
+      "tick": 30,
+      "frame": 29,
+      "payload_sha256": "9c012a292508ef81021a6bb771a1151639e7acfc775b08c78f29e53d6a754eef",
+      "observation": "Opener startup on instance 1. Target 101, score 0.9651400149."
+    },
+    {
+      "tick": 36,
+      "frame": 35,
+      "payload_sha256": "58134975cc9bd5e91862a520834d94f6eebbbc115f93d6b5b79732c82e5173bd",
+      "observation": "First and only hit. Instance 1, hit window 0, receiver 101, registry 1, health 90."
+    },
+    {
+      "tick": 38,
+      "frame": 37,
+      "payload_sha256": "077551746e80f530c3363057fbc5ee2f3719e584636fb53c518826a8557107ad",
+      "observation": "Both hold counters show 2. Elapsed stays at 0.100 and health remains 90."
+    },
+    {
+      "tick": 40,
+      "frame": 39,
+      "payload_sha256": "c4cdf9c3959e1b70542339db492b2c923109fb3f28318e502f537dd69caf7122",
+      "observation": "Local holds clear and action resumes at elapsed 0.117."
+    },
+    {
+      "tick": 60,
+      "frame": 59,
+      "payload_sha256": "ddfa8e01de45b4342876ea0d58e58066e4733f64dd03f1d57514ce028e1c491b",
+      "observation": "Labeled synthetic precision fixture displays OPEN at its inclusive start."
+    },
+    {
+      "tick": 65,
+      "frame": 64,
+      "payload_sha256": "f044020b9b71aad2f373819df359f8f18f53024724c86f8a75353fc7029f0689",
+      "observation": "Precision becomes CLOSED at exclusive end 65."
+    },
+    {
+      "tick": 75,
+      "frame": 74,
+      "payload_sha256": "dcf691ac7ff8e82070940c02a179c56e865c21196d58062db27ef0c2c7ae9d7a",
+      "observation": "F1 hides the display while player and dummy remain visible."
+    },
+    {
+      "tick": 480,
+      "frame": 479,
+      "payload_sha256": "ea83fd3be781e69d11787f7523b4f8d9c3e5e2342cb7148fe8cac502ebd4d402",
+      "observation": "Scene remains visible. Trace ends at health 90, hits 1, registry [101]."
+    }
+  ],
+  "files": {
+    "runner.log": {
+      "size_bytes": 6411,
+      "sha256": "f9dfe711a6f4b1a1bf295e8350f3743e6e29f499fe65ca19437b056c3d37dbf8"
+    },
+    "run-checks.log": {
+      "size_bytes": 24651,
+      "sha256": "d023a8006de6fb94d831b5b4928a19bd9fd6b4c28d2602c5d497ca353bd6b230"
+    },
+    "conventions.log": {
+      "size_bytes": 236,
+      "sha256": "988758574d4d32e436669817da3420498851147f49222eb6c815a9a0f3a72587"
+    },
+    "godot-import.log": {
+      "size_bytes": 4325,
+      "sha256": "c384a9eb21293761c544867dd8ef2f8dd23dff82ae7d8fe8accc84cd0044c18a"
+    },
+    "windows-export.log": {
+      "size_bytes": 16941,
+      "sha256": "43f4a9e608fe790753cca865e0f3b731182b7a185e5736e54d04bca9c680e1ed"
+    },
+    "windows-smoke.log": {
+      "size_bytes": 249,
+      "sha256": "778e5078d79eec179f7eeb611e7edae7d39ae3debdc1a92d35bae09ba59a8f11"
+    },
+    "native-30.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "native-60.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "native-120.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "trace-30.jsonl": {
+      "size_bytes": 1798256,
+      "sha256": "956d7b172f35c27276c410bf1edd203cd438c055961d9ba557cdb2571e180df0"
+    },
+    "trace-60.jsonl": {
+      "size_bytes": 1844680,
+      "sha256": "e080e49f9b6e21ae0998a7bde73d1dd3922db27a358a2c5e0bd6d4aa15b2c47a"
+    },
+    "trace-120.jsonl": {
+      "size_bytes": 1933816,
+      "sha256": "76f6eb32f6e9a7b2e00ac1c389f1672af3e2b5d98d44811bf06be65bcb822fed"
+    },
+    "trace-off.jsonl": {
+      "size_bytes": 1839941,
+      "sha256": "6d31a294007d204a1380b7328173f9872994d1c97469fe0f340a20cc503f92f4"
+    },
+    "native-off.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "replay-comparison.json": {
+      "size_bytes": 1862,
+      "sha256": "6bb3aab5f8af5c802abb6f94edff19f3bcb89295385bf6662d2bf32f345e9895"
+    },
+    "windows-release-export.log": {
+      "size_bytes": 16941,
+      "sha256": "43f4a9e608fe790753cca865e0f3b731182b7a185e5736e54d04bca9c680e1ed"
+    },
+    "windows-release-proof.log": {
+      "size_bytes": 697,
+      "sha256": "0bd84e870d9f9ab4ae064d4d5e0c89def60b3ede5ea47cff649cdf0bdd5f993d"
+    },
+    "windows-release-smoke.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "windows-release-proof.json": {
+      "size_bytes": 520,
+      "sha256": "f4091ecf26381e31b0ef07588b9c04f407d47a33ee1813ea4ed22f6dff74989d"
+    },
+    "windows-release-sha256.txt": {
+      "size_bytes": 66,
+      "sha256": "b710c8550e075391b9cb5ee4cfc9ba0d853634e58e4c91d623dcf7b255864848"
+    },
+    "cadence-recovery-attempts.json": {
+      "size_bytes": 2948,
+      "sha256": "75295517b5b3b0902772b27d6141ac2a893ea1726e02cb6ee98169f2f0697cdd"
+    },
+    "d3d12-final-attempts.json": {
+      "size_bytes": 973,
+      "sha256": "2bddaff7e464e2d00a48067cb2f6fb7187e021d807611e009e56abc63880ec7a"
+    },
+    "d3d12-idle-attempts.json": {
+      "size_bytes": 471,
+      "sha256": "5c65932a687552381f218bfed098f3196fb3fc23f7904d47b3d1eaa0cbced404"
+    },
+    "rejected-first-cadence/replay-comparison.json": {
+      "size_bytes": 1582,
+      "sha256": "fb73038318e02574a45ec4686e39ea056d75d83d525c5324ffd3a7ca49d34696"
+    },
+    "rejected-second-cadence/replay-comparison.json": {
+      "size_bytes": 1833,
+      "sha256": "f794572335916b01e32c6f0cd588802da9c98db76b5fe798975c1533a77f2286"
+    },
+    "vulkan-cadence/replay-comparison.json": {
+      "size_bytes": 1616,
+      "sha256": "e25281389c71b85c5a33907ef2ccf445f7958481066f8c34a2d88bd6aa7e64ad"
+    },
+    "diagnostic-f09-cadence.json": {
+      "size_bytes": 372,
+      "sha256": "b5ddae1f74409a6898e4ef160a381e9164cf05f93ce0b19233712bfd4ef31d76"
+    },
+    "release-lab/override.cfg": {
+      "size_bytes": 84,
+      "sha256": "92912d98f830f7dcacad6a2532c280ee46f48902a09f4796f3ff4ada8ebe5c4c"
+    },
+    "release-lab/ASH-Requiem-P2-F10.exe": {
+      "size_bytes": 109593632,
+      "sha256": "95f7b6cd73f33ae96cf23edc744f14ca7d415aa85daf9da37675fca7810ac542"
+    },
+    "debug-replay.avi": {
+      "size_bytes": 13469722,
+      "sha256": "032c3a8c6b764c8ed1346782edf846ae42fb4525830a6a841a6782bca9cad038"
+    },
+    "debug-replay.jsonl": {
+      "size_bytes": 1847220,
+      "sha256": "87a0354285d9f75c50e69bde026ff81feab1ed85309e0ce481dd2b54826b4ddb"
+    },
+    "debug-replay.log": {
+      "size_bytes": 784,
+      "sha256": "cc54def5de0195981ffc69ce4de875757f449bab0931cbef3661411dec42b78a"
+    },
+    "interactive-bounded-smoke.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "source.zip": {
+      "size_bytes": 866467,
+      "sha256": "6a21c8e20c48ee8bdeb2d607bfde6695fdd9512703e0cf3ffa5c52181d7c17bf"
+    },
+    "hit-lab/override.cfg": {
+      "size_bytes": 84,
+      "sha256": "92912d98f830f7dcacad6a2532c280ee46f48902a09f4796f3ff4ada8ebe5c4c"
+    },
+    "hit-lab/ASH-Requiem-P2-F10.exe": {
+      "size_bytes": 103501856,
+      "sha256": "77f5442e3aa406c56aca2837499da68284e6b5b680fa4197fec0401b75d6e479"
+    },
+    "hit-lab/ASH-Requiem-P2-F10.console.exe": {
+      "size_bytes": 50176,
+      "sha256": "4713fefc9bbe042da13a38724297710e810bcda3166dfa405c3efecf8db3cdec"
+    }
+  }
+}

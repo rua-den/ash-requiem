@@ -6,7 +6,7 @@
     "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
   },
   "active_phase": "P2",
-  "active_feature": "P2-F10",
+  "active_feature": "P2-F11",
   "phases": {
     "P0": {
       "status": "PASS",
@@ -358,14 +358,28 @@
       ]
     },
     "P2-F10": {
-      "status": "BLOCKED",
+      "status": "PASS",
       "spec": "docs/features/P2-F10-combat-debug-overlay-and-telemetry.md",
-      "blockers": [
-        "Verify both P2-F09 integrated main workflows and complete independent P2-F10 Stage A."
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F10/gate.json",
+      "verified_commit": "77de5b88791a7e44eac49981d6d5e9801c68adc6",
+      "notes": "T01–T07, exact native Windows development and release overlay, independent Stage B, scope and DoD passed.",
+      "test_evidence": [
+        "docs/evidence/P2-F10/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P2-F10/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P2-F10/playtest-report.md"
       ]
     },
     "P2-F11": {
-      "status": "PLANNED"
+      "status": "BLOCKED",
+      "spec": "docs/features/P2-F11-production-core-automated-tests.md",
+      "blockers": [
+        "Verify both P2-F10 integrated main workflows and complete independent P2-F11 Stage A."
+      ]
     },
     "P3-F01": {
       "status": "PLANNED"
