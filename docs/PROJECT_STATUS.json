@@ -32,7 +32,7 @@
       "notes": "Integrated combat core verified on exact Windows and headless suite. P2-F07-M01 accepted as formatting-only. Physical standard-gamepad proof remains assigned to P7-F04."
     },
     "P3": {
-      "status": "PLANNED",
+      "status": "READY",
       "gate_evidence": [],
       "verified_commit": null
     },
@@ -394,11 +394,10 @@
       ]
     },
     "P3-F01": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P3-F01-light-ground-chain.md",
-      "blockers": [
-        "Verify exact P2-F11 main CI, close Phase P2 independently, and complete P3-F01 Stage A."
-      ]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P3-F01/gate.json"
     },
     "P3-F02": {
       "status": "PLANNED"

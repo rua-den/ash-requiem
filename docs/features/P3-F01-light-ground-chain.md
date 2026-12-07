@@ -1,9 +1,8 @@
 # P3-F01 — Light ground chain
 
-- **Status:** BLOCKED
+- **Status:** READY
 - **Dependencies:** P2-F11 and Phase P2 PASS.
 - **Base:** `1fd5f058bbbb2ebf173c5be144da9a65cce7d22b`
-- **Blocker:** Independent Stage A and synchronized READY.
 - **Gate:** [gate.json](../evidence/P3-F01/gate.json)
 
 ## Outcome and authority
@@ -28,7 +27,7 @@ Budget three authored attacks, one animation library, one opt-in wiring point, o
 ## Gameplay contract
 
 - Three grounded attacks, `light_opener` (10 damage), `light_follow` (12), and `light_finish` (16). All have 0.100 s startup, 0.100 s active and 0.200 s recovery. Hit window is [0.10,0.20); opener and continuation queue [0.25,0.35) with one authored successor, finisher has no successor. Use 50 ms local hitstop on each accepted contact. Authored style events identify each distinct hit; no score, rank, combo multiplier or new event bus. Opener remains usable without a target. Continuation and finisher require current live eligible target, revalidated when the queued transition resolves. Death or removal of target before transition drops the reservation. Focus interrupt and R reset clear queued input and stale hit/hold state through existing APIs. Presses outside authored windows are rejected as consumed edges, and held/echo, mash and finisher cannot silently queue a further hit.
-- Use the existing selector in soft mode and existing health/targetability. Opt-in only when matching scene dependencies are present; existing player call paths keep their prior behavior. The selected live dummy at action start can correct the hitbox facing at most the authored maximum and 15 degrees. Require an authored turn window containing elapsed zero ([0.0,0.05) for these fixtures). Pass horizontal corrected direction to the hitbox once on new instance; later ticks preserve the hitbox latch and never apply cumulative turns or motor displacement. Use raw facing when no eligible target. Use camera/world existing checks. There is no positional magnetism or lock-on API change.
+- Use the existing selector in soft mode and existing health/targetability. Opt-in only when matching scene dependencies are present; existing player call paths keep their prior behavior. The selected live dummy at action start can correct the hitbox facing once, capped at the smaller of the authored maximum and 15 degrees. Require an authored turn window containing elapsed zero ([0.0,0.05) for these fixtures). Pass horizontal corrected direction to the hitbox once on new instance; later ticks preserve the hitbox latch and never apply cumulative turns or motor displacement. Use raw facing when no eligible target. Use camera/world existing checks. There is no positional magnetism or lock-on API change.
 - Use existing animation driver and actual authored keys. Provide distinguishable opener/continuation/finisher swing poses and an observable temporary target reaction driven by accepted damage and receiver reaction time. Readout names the current step, queue decision, instance, receiver health, last damage, and last accepted style event. Presentation reads simulation state. The Windows lab may show a passive color/pose reaction and a fixed marker for target selection. Gameplay runs with diagnostic presentation hidden. Optional reset in this lab restores dummy health and player spawn for repeatable attempts via the existing reset seam. No change to shipping key mappings.
 
 ## Required tests
