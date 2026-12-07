@@ -375,11 +375,10 @@
       ]
     },
     "P2-F11": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F11-production-core-automated-tests.md",
-      "blockers": [
-        "Verify both P2-F10 integrated main workflows and complete independent P2-F11 Stage A."
-      ]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F11/gate.json"
     },
     "P3-F01": {
       "status": "PLANNED"

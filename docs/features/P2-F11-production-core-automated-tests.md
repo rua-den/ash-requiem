@@ -1,9 +1,8 @@
 # P2-F11 — Production-core automated tests
 
-- **Status:** BLOCKED
+- **Status:** READY
 - **Dependencies:** P2-F01 through P2-F10 PASS.
 - **Base:** `a1917c82acf00dfe90bbf37701aa7208eceac979`
-- **Blocker:** Independent Stage A and synchronized READY.
 - **Gate:** [gate.json](../evidence/P2-F11/gate.json)
 
 ## Outcome and authority

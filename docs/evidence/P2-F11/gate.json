@@ -4,7 +4,7 @@
   "spec": "docs/features/P2-F11-production-core-automated-tests.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "BLOCKED",
+    "verdict": "READY",
     "report": "docs/evidence/P2-F11/readiness-review.md",
     "open_blocker": 0,
     "open_major": 0
