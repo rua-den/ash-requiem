@@ -4,7 +4,7 @@
   "spec": "docs/features/P2-F10-combat-debug-overlay-and-telemetry.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "BLOCKED",
+    "verdict": "READY",
     "report": "docs/evidence/P2-F10/readiness-review.md",
     "open_blocker": 0,
     "open_major": 0
