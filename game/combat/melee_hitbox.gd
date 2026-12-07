@@ -1,6 +1,7 @@
 class_name MeleeHitbox
 extends Node3D
 
+const LOCAL_HITSTOP_SCRIPT := preload("res://game/combat/local_hitstop.gd")
 const MAX_REGISTRY := 64
 const MAX_TRAVEL := 4.0
 const MAX_SAMPLE_SPACING := 0.25
@@ -20,6 +21,8 @@ var last_query_result_count := 0
 var last_reason := "idle"
 var last_debug_sphere := Vector3.ZERO
 var last_events: Array[Dictionary] = []
+var feedback_enabled := true
+var local_hitstop := LOCAL_HITSTOP_SCRIPT.new()
 var _instance_id := 0
 var _window_index := -1
 var _last_center := Vector3.ZERO
@@ -35,6 +38,20 @@ func reset() -> void:
 	_has_last_center = false
 	_instance_id = 0
 	_window_index = -1
+	local_hitstop.reset()
+
+func is_feedback_held(current_tick: int = Engine.get_physics_frames()) -> bool:
+	return feedback_enabled and local_hitstop.is_held(current_tick)
+
+func feedback_remaining_ticks(current_tick: int = Engine.get_physics_frames()) -> int:
+	return local_hitstop.remaining_ticks(current_tick) if feedback_enabled else 0
+
+func skip_held_step() -> void:
+	last_events.clear()
+	last_sample_count = 0
+	last_query_result_count = 0
+	last_reason = "held"
+	_has_last_center = false
 
 func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector3, facing: Vector3, space_state: PhysicsDirectSpaceState3D = null) -> Array[Dictionary]:
 	last_events.clear()
@@ -150,10 +167,13 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 		if not event.is_empty():
 			accepted_receiver_ids[receiver_id] = true
 			last_events.append(event)
+			if feedback_enabled:
+				local_hitstop.request(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
+				(candidates[receiver_id] as HitReceiver).request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
 	last_reason = "hit" if not last_events.is_empty() else ("no_receiver" if resolved_count == 0 else "no_overlap")
 	_last_center = motor_position
 	_has_last_center = true
 	return last_events.duplicate()
 
 func snapshot() -> Dictionary:
-	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(), "instance_id": _instance_id, "window_index": _window_index}
+	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(), "instance_id": _instance_id, "window_index": _window_index, "feedback_held": is_feedback_held(), "feedback_remaining_ticks": feedback_remaining_ticks()}
