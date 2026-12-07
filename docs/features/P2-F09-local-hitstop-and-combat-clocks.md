@@ -1,6 +1,6 @@
 # P2-F09 — Local hitstop and combat clocks
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F06, P2-F07 and P2-F08 PASS on verified main.
 - **Base:** `75d484e910b1ece9c5a163f91b423e0ea5801e5b`
 - **Gate:** [gate.json](../evidence/P2-F09/gate.json)
