@@ -1,8 +1,8 @@
 # P3-F02 — Heavy or delayed branch
 
-- **Status:** BLOCKED
+- **Status:** READY
 - **Dependencies:** P3-F01 PASS, including the delivered SwordArc maintenance baseline.
-- **Readiness blocker:** Independent Stage A review of the exact PR #47 packet. Record the reviewed base, head and tree. Spec, status and gate move to READY together after a READY verdict with zero open BLOCKER or MAJOR findings.
+- **Readiness evidence:** [Independent Stage A](../evidence/P3-F02/readiness-review.md) · [Gate](../evidence/P3-F02/gate.json)
 
 ## Outcome and baseline
 
@@ -37,7 +37,7 @@ The collector remains the input authority. ActionRunner owns edge arbitration, t
 
 ## Required test matrix
 
-| Case ID | Acceptance | Layer | Setup and action | Expected | Evidence |
+| Case ID | Acceptance/DoD item | Layer | Setup/action | Expected | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | P3-F02-T01 | Distinct branch and regression control | B/C | Validate the authored data and isolated wiring, then drive J/J/J and J/J/K into the same live dummy through real collector edges. Run the P3-F01 control as well. | Match the specified start/contact/hold/recovery trace, 62 vs 54 HP, unique action instances, one hit per instance, distinct event/reaction and no change to the light route. | Runner log and both route traces |
 | P3-F02-T02 | Half-open timing and edge semantics | B/C | Use fresh K at local ticks 14/15/20/21 in separate resets. Probe neutral, opener, finishers, an edge held across the opening, echo, release, fresh repress, mashing and an edge during local hitstop. | Only valid consumed press edges on local ticks 15–20 enter heavy. Record collector and action clocks and show no delayed start from a rejected or stale edge. | Runner log and boundary trace with press and consumption ticks |
@@ -59,4 +59,4 @@ Store raw outputs outside the product diff and link them with exact commit/tree,
 
 ### Handoff
 
-PR #47 is the readiness packet. The current tracked state is BLOCKED. Independent Stage A reviews this exact published scope, the windows and edge ordering against existing runner behavior, eligibility, Windows proof feasibility and rollback. After a READY verdict, record the review and synchronize spec, status and gate. Implementation is a separate task.
+PR #47 carries the READY packet and independent Stage A record. The reviewer checked the published scope, windows and edge ordering against existing runner behavior, eligibility, Windows proof feasibility and rollback. Implementation is a separate task.
