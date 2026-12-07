@@ -24,10 +24,12 @@
       "notes": "The four spikes and synthesis meet the P1 exit gate under the accepted design ADRs."
     },
     "P2": {
-      "status": "IN_PROGRESS",
-      "gate_evidence": [],
-      "verified_commit": null,
-      "notes": "P2-F03 camera completion is independently verified under ADR-0028. P2-F04 selector readiness starts after integrated P2-F03 CI. Physical standard-gamepad proof remains mandatory at P7-F04."
+      "status": "PASS",
+      "gate_evidence": [
+        "docs/evidence/P2/phase-gate-report.md"
+      ],
+      "verified_commit": "a976df7fd12e882ff8761e085bcb96f2b58563ad",
+      "notes": "Integrated combat core verified on exact Windows and headless suite. P2-F07-M01 accepted as formatting-only. Physical standard-gamepad proof remains assigned to P7-F04."
     },
     "P3": {
       "status": "PLANNED",
