@@ -156,4 +156,4 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 	return last_events.duplicate()
 
 func snapshot() -> Dictionary:
-	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(true), "instance_id": _instance_id, "window_index": _window_index}
+	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(), "instance_id": _instance_id, "window_index": _window_index}

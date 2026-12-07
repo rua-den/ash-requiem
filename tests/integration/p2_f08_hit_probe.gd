@@ -4,6 +4,7 @@ const HITBOX_SCRIPT := preload("res://game/combat/melee_hitbox.gd")
 const HURTBOX_SCRIPT := preload("res://game/combat/hurtbox.gd")
 const RECEIVER_SCRIPT := preload("res://game/combat/hit_receiver.gd")
 const OPENER := preload("res://tests/fixtures/p2_f08/dummy_opener.tres")
+const LAB_SCENE := preload("res://tests/scenarios/p2_f08_hit_lab.tscn")
 
 var _failures: Array[Dictionary] = []
 var _assertions := 0
@@ -26,9 +27,11 @@ func _run_t01() -> void:
 	_add_hurtbox(setup.root, setup.receiver, Vector3.ZERO)
 	await get_tree().physics_frame
 	var first := hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var trace_events: Array = hitbox.snapshot()["last_events"]
 	var repeat := hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T01", first.size() == 1 and setup.receiver.health == 90.0 and hitbox.last_query_result_count >= 2, "two hurtboxes resolve one authored damage event")
 	_check("P2-F08-T01", repeat.is_empty() and setup.receiver.hit_count == 1 and setup.receiver.last_event["attack_instance"] == 1, "same instance deduplicates repeated samples and freezes last event")
+	_check("P2-F08-T01", trace_events.size() == 1 and trace_events[0].is_read_only(), "snapshot exposes ordered immutable per-tick events")
 	var fresh := hitbox.step_hit(OPENER, {"instance_id": 2, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T01", fresh.size() == 1 and fresh[0]["attack_instance"] == 2, "new instance clears registry")
 	setup.root.free()
@@ -41,6 +44,8 @@ func _run_t02() -> void:
 	_check("P2-F08-T02", first.is_empty() and crossing.size() == 1 and hitbox.last_sample_count <= 17, "four metre crossing is sampled within bounds")
 	var invalid := hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(INF, 0, 0), Vector3.RIGHT)
 	_check("P2-F08-T02", invalid.is_empty() and hitbox.last_reason != "hit", "nonfinite movement fails closed")
+	var no_bridge := hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(2, 0, 0), Vector3.RIGHT)
+	_check("P2-F08-T02", no_bridge.is_empty() and hitbox.last_sample_count == 1, "invalid movement invalidates the previous sweep anchor")
 	setup.root.free()
 	var reverse := await _setup(Vector3.ZERO)
 	var reverse_hitbox: MeleeHitbox = reverse.hitbox
@@ -56,6 +61,12 @@ func _run_t02() -> void:
 	var too_far := miss_hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(7, 0, 0), Vector3.RIGHT)
 	_check("P2-F08-T02", too_far.is_empty() and miss_hitbox.last_reason == "travel_out_of_bounds", "travel beyond four metres fails closed")
 	miss.root.free()
+	var saturated := await _setup(Vector3.ZERO)
+	for index in 15:
+		_add_hurtbox(saturated.root, saturated.receiver, Vector3.ZERO).name = "SaturatedHurtbox%d" % index
+	var saturated_result: Array[Dictionary] = saturated.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T02", saturated_result.is_empty() and saturated.hitbox.last_reason == "query_saturated" and saturated.receiver.health == 100.0, "sixteen query results reject the whole tick without partial damage")
+	saturated.root.free()
 
 func _run_t03() -> void:
 	var setup := await _setup(Vector3.ZERO)
@@ -83,6 +94,25 @@ func _run_t03() -> void:
 	var dead := hitbox.step_hit(OPENER, {"instance_id": 4, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T03", dead.is_empty() and setup.receiver.hit_count == 1, "dead receiver is ignored")
 	setup.root.free()
+	var ordered := await _setup(Vector3.ZERO)
+	var r102 := _add_target(ordered.root, 102, 2, Vector3.ZERO)
+	var r100 := _add_target(ordered.root, 100, 2, Vector3.ZERO)
+	var r_self := _add_target(ordered.root, 1, 2, Vector3.ZERO)
+	var r_ally := _add_target(ordered.root, 103, 1, Vector3.ZERO)
+	_add_hurtbox(ordered.root, null, Vector3.ZERO).receiver_path = NodePath("../MissingReceiver")
+	var ordered_events: Array[Dictionary] = ordered.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var ordered_ids: Array[int] = []
+	for event in ordered_events:
+		ordered_ids.append(int(event["receiver_id"]))
+	_check("P2-F08-T03", ordered_ids == [100, 101, 102] and r100.health == 90.0 and r102.health == 90.0 and r_self.health == 100.0 and r_ally.health == 100.0, "reversed insertion resolves distinct opponents in sorted ID order with self and ally filters")
+	ordered.root.free()
+	var ambiguous := await _setup(Vector3.ZERO)
+	var duplicate_a := _add_target(ambiguous.root, 201, 2, Vector3.ZERO)
+	var duplicate_b := _add_target(ambiguous.root, 201, 2, Vector3.ZERO)
+	var valid_other := _add_target(ambiguous.root, 202, 2, Vector3.ZERO)
+	var ambiguous_events: Array[Dictionary] = ambiguous.hitbox.step_hit(OPENER, {"instance_id": 1, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T03", ambiguous_events.is_empty() and ambiguous.hitbox.last_reason == "ambiguous_receiver_id" and duplicate_a.health == 100.0 and duplicate_b.health == 100.0 and valid_other.health == 100.0, "duplicate eligible identity rejects the entire tick")
+	ambiguous.root.free()
 
 func _run_t04() -> void:
 	var setup := await _setup(Vector3.ZERO)
@@ -96,7 +126,23 @@ func _run_t04() -> void:
 	var closed := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
 	var second := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T04", before.is_empty() and first.size() == 1 and closed.is_empty(), "before/exact boundary and inactive authored window behavior")
-	_check("P2-F08-T04", second.size() == 1 and setup.receiver.hit_count == 2, "multi-hit reset re-hits only in later window")
+	var second_repeat := hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T04", second.size() == 1 and second_repeat.is_empty() and setup.receiver.hit_count == 2, "multi-hit reset re-hits exactly once in each separated window")
+	var ordinary: CombatAction = OPENER.duplicate()
+	ordinary.hit_windows = [Vector2(0.1, 0.15), Vector2(0.2, 0.25)]
+	ordinary.multi_hit = false
+	var ordinary_first := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	var ordinary_second := hitbox.step_hit(ordinary, {"instance_id": 2, "elapsed_seconds": 0.2}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T04", ordinary_first.size() == 1 and ordinary_second.is_empty(), "ordinary instances do not re-hit across authored windows")
+	setup.hurtbox.position = Vector3(5, 0, 0)
+	var late_action: CombatAction = OPENER.duplicate()
+	late_action.hit_windows = [Vector2(0.1, 0.15), Vector2(0.2, 0.25)]
+	await get_tree().physics_frame
+	var late_closed := hitbox.step_hit(late_action, {"instance_id": 3, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
+	setup.hurtbox.position = Vector3.ZERO
+	await get_tree().physics_frame
+	var late_after := hitbox.step_hit(late_action, {"instance_id": 3, "elapsed_seconds": 0.16}, Vector3(0, 0, 1), Vector3.FORWARD)
+	_check("P2-F08-T04", late_closed.is_empty() and late_after.is_empty(), "target entering after a closed window cannot bridge an inactive sample closed=%d after=%d reason=%s" % [late_closed.size(), late_after.size(), hitbox.last_reason])
 	setup.root.free()
 
 func _run_t05() -> void:
@@ -111,6 +157,11 @@ func _run_t05() -> void:
 	var after := hitbox.step_hit(OPENER, {"instance_id": 2, "elapsed_seconds": 0.1}, Vector3(0, 0, 1), Vector3.FORWARD)
 	_check("P2-F08-T05", after.size() == 1 and hitbox.snapshot()["registry_size"] == 1, "reset enables fresh replay")
 	setup.root.free()
+	var debug_on := await _run_lab_variant(true)
+	var debug_off := await _run_lab_variant(false)
+	var fresh := await _run_lab_variant(false)
+	_check("P2-F08-T05", debug_on["health"] == 90.0 and debug_off["health"] == 90.0 and debug_on["hits"] == 1 and debug_off["hits"] == 1, "real lab collector J route has identical damage with debug on or off")
+	_check("P2-F08-T05", debug_on["moved"] and fresh["health"] == 90.0 and fresh["hits"] == 1, "fresh native-tree restart repeats movement and one hit")
 
 func _setup(hurt_position: Vector3) -> Dictionary:
 	var root := Node3D.new(); add_child(root)
@@ -140,6 +191,48 @@ func _add_hurtbox(root: Node3D, receiver: HitReceiver, position: Vector3) -> Hur
 	hurtbox.add_child(shape)
 	hurtbox.position = position
 	return hurtbox
+
+func _add_target(root: Node3D, receiver_id: int, team_id: int, position: Vector3) -> HitReceiver:
+	var receiver := RECEIVER_SCRIPT.new() as HitReceiver
+	receiver.name = "Receiver%d_%d" % [receiver_id, root.get_child_count()]
+	receiver.receiver_id = receiver_id
+	receiver.team_id = team_id
+	receiver.max_health = 100.0
+	root.add_child(receiver)
+	var hurtbox := HURTBOX_SCRIPT.new() as Hurtbox
+	hurtbox.name = "Hurtbox%d_%d" % [receiver_id, root.get_child_count()]
+	hurtbox.receiver_path = NodePath("../%s" % receiver.name)
+	hurtbox.collision_layer = 1 << 4
+	hurtbox.collision_mask = 0
+	root.add_child(hurtbox)
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new(); sphere.radius = 0.3; shape.shape = sphere
+	hurtbox.add_child(shape)
+	hurtbox.position = position
+	return receiver
+
+func _run_lab_variant(debug_visible: bool) -> Dictionary:
+	var lab := LAB_SCENE.instantiate()
+	add_child(lab)
+	(lab.get_node("DebugSphere") as Node3D).visible = debug_visible
+	var player := lab.get_node("Player")
+	var collector: Node = player.get_node("PlayerInput")
+	var move_press := InputEventKey.new(); move_press.physical_keycode = KEY_W; move_press.pressed = true
+	collector.accept_input_event(move_press)
+	for _index in 15:
+		await get_tree().physics_frame
+	var move_release := InputEventKey.new(); move_release.physical_keycode = KEY_W; move_release.pressed = false
+	collector.accept_input_event(move_release)
+	var attack_press := InputEventKey.new(); attack_press.physical_keycode = KEY_J; attack_press.pressed = true
+	collector.accept_input_event(attack_press)
+	for _index in 45:
+		await get_tree().physics_frame
+	var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver")
+	var result := {"health": receiver.health, "hits": receiver.hit_count, "moved": player.motor.global_position.length() > 0.01}
+	lab.free()
+	await get_tree().physics_frame
+	return result
+
 
 func _check(case_id: String, condition: bool, message: String) -> void:
 	_assertions += 1; _case_assertions[case_id] = _case_assertions.get(case_id, 0) + 1
