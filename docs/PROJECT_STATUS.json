@@ -324,9 +324,11 @@
       "playtest_evidence": ["docs/evidence/P2-F07/playtest-report.md"]
     },
     "P2-F08": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F08-hit-system.md",
-      "blockers": ["Verify exact P2-F07 integrated main CI and complete independent P2-F08 Stage A."]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F08/gate.json",
+      "notes": "Independent Stage A verified the bounded swept hit, filtered damage and native dummy proof contract."
     },
     "P2-F09": {
       "status": "PLANNED"
