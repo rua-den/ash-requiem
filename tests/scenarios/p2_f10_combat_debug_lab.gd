@@ -18,8 +18,8 @@ var selector_snapshot: Dictionary = {}
 var precision_source_available := false
 var release_proof := false
 var overlay_off := false
+var f10_replay_requested := false
 var release_attempts := {"f1": 0, "reset": 0}
-var release_results := {"f1_toggled": 0, "reset_applied": 0}
 var release_movement_seen := false
 var release_proof_done := false
 var release_proof_tag := ""
@@ -36,7 +36,7 @@ func _parse_options() -> void:
 		if text == "--p2-f10-release-proof": release_proof = true
 		if text == "--p2-f10-overlay-off": overlay_off = true
 		if text.begins_with("--p2-f10-log-name="): release_proof_tag = _safe_tag(text.trim_prefix("--p2-f10-log-name="))
-		if text == "--p2-f10-replay": replay = true
+		if text == "--p2-f10-replay": f10_replay_requested = true
 		if text == "--p2-f10-replay" or text == "--p2-f09-replay" or text == "--p2-f06-replay": replay = true
 	if release_proof and OS.is_debug_build():
 		release_proof = false
@@ -46,6 +46,7 @@ func _parse_options() -> void:
 		return
 	precision_source_available = true
 	super._parse_options()
+	if OS.is_debug_build() and f10_replay_requested: replay = true
 	# F10 is opt-in and release identity, never command-line identity.
 	if not OS.is_debug_build(): overlay_visible = false
 
@@ -144,6 +145,7 @@ func _update_readout(state: Dictionary) -> void:
 func _emit(row: Dictionary) -> void:
 	var enriched := row.duplicate(true)
 	enriched["feature_id"] = "P2-F10"
+	enriched["overlay_feature_id"] = "P2-F10"
 	if row.get("event") == "begin":
 		enriched["seed"] = TEST_SEED
 		enriched["overlay_initially_hidden"] = true
@@ -184,7 +186,7 @@ func _finish_release_proof() -> void:
 	release_proof_done = true
 	var tag := release_proof_tag if not release_proof_tag.is_empty() else "run"
 	var path := "user://p2_f10_release_proof_%s.json" % tag
-	var proof := {"tag": tag, "feature_id": "P2-F10", "build_identity": "release" if not OS.is_debug_build() else "debug", "runtime_debug_build": OS.is_debug_build(), "attempts": release_attempts, "results": release_results, "overlay_visible_ticks": overlay_visible_ticks, "overlay_visible": overlay.visible if overlay != null else false, "overlay_sample_count": overlay.sample_count if overlay != null else -1, "readout_visible": readout.visible if readout != null else false, "debug_sphere_visible": debug_sphere.visible if debug_sphere != null else false, "reaction_marker_visible": reaction_marker.visible if reaction_marker != null else false, "layer_ever_visible": release_layer_ever, "markers_ever_visible": release_marker_ever, "readout_ever_visible": release_readout_ever, "writer_ever_opened": release_writer_ever, "telemetry_emitted": log_file != null, "health": dummy_receiver.health, "hit_count": dummy_receiver.hit_count, "movement_seen": release_movement_seen, "bounded_tick": physics_tick, "status": "PASS" if not OS.is_debug_build() and int(release_attempts.get("f1", 0)) >= 1 and int(release_attempts.get("reset", 0)) >= 1 and overlay_visible_ticks == 0 and (overlay.sample_count if overlay != null else 0) == 0 and not release_layer_ever and not release_marker_ever and not release_readout_ever and not release_writer_ever and release_movement_seen and dummy_receiver.health == 90.0 and dummy_receiver.hit_count == 1 else "FAIL"}
+	var proof := {"tag": tag, "feature_id": "P2-F10", "build_identity": "release" if not OS.is_debug_build() else "debug", "runtime_debug_build": OS.is_debug_build(), "attempts": release_attempts, "overlay_visible_ticks": overlay_visible_ticks, "overlay_visible": overlay.visible if overlay != null else false, "overlay_sample_count": overlay.sample_count if overlay != null else -1, "readout_visible": readout.visible if readout != null else false, "debug_sphere_visible": debug_sphere.visible if debug_sphere != null else false, "reaction_marker_visible": reaction_marker.visible if reaction_marker != null else false, "layer_ever_visible": release_layer_ever, "markers_ever_visible": release_marker_ever, "readout_ever_visible": release_readout_ever, "writer_ever_opened": release_writer_ever, "telemetry_emitted": log_file != null, "health": dummy_receiver.health, "hit_count": dummy_receiver.hit_count, "movement_seen": release_movement_seen, "bounded_tick": physics_tick, "status": "PASS" if not OS.is_debug_build() and int(release_attempts.get("f1", 0)) >= 1 and int(release_attempts.get("reset", 0)) >= 1 and overlay_visible_ticks == 0 and (overlay.sample_count if overlay != null else 0) == 0 and not release_layer_ever and not release_marker_ever and not release_readout_ever and not release_writer_ever and release_movement_seen and dummy_receiver.health == 90.0 and dummy_receiver.hit_count == 1 else "FAIL"}
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(proof))
