@@ -4,7 +4,7 @@
   "spec": "docs/features/P2-F09-local-hitstop-and-combat-clocks.md",
   "candidate_commit": null,
   "readiness": {
-    "verdict": "BLOCKED",
+    "verdict": "READY",
     "report": "docs/evidence/P2-F09/readiness-review.md",
     "open_blocker": 0,
     "open_major": 0

@@ -341,11 +341,11 @@
       ]
     },
     "P2-F09": {
-      "status": "BLOCKED",
+      "status": "READY",
       "spec": "docs/features/P2-F09-local-hitstop-and-combat-clocks.md",
-      "blockers": [
-        "Verify both P2-F08 integrated main workflows and complete independent P2-F09 Stage A."
-      ]
+      "blockers": [],
+      "gate_evidence": "docs/evidence/P2-F09/gate.json",
+      "notes": "Independent Stage A verified the shared fixed feedback clock, participant-local hold and exact software-input proof contract."
     },
     "P2-F10": {
       "status": "PLANNED"

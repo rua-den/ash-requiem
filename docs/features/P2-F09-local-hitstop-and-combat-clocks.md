@@ -1,9 +1,8 @@
 # P2-F09 — Local hitstop and combat clocks
 
-- **Status:** BLOCKED
+- **Status:** READY
 - **Dependencies:** P2-F06, P2-F07 and P2-F08 PASS on verified main.
 - **Base:** `75d484e910b1ece9c5a163f91b423e0ea5801e5b`
-- **Blocker:** Independent Stage A review and synchronized READY.
 - **Gate:** [gate.json](../evidence/P2-F09/gate.json)
 
 ## Outcome and authority
@@ -27,7 +26,7 @@ All other paths are outside the contract. One clock value per participant, no ex
 
 ## Runtime contract
 
-- Use a shared monotonically advancing fixed feedback tick from the 60 Hz physics frame and independent participant deadlines. On an accepted event during tick N with authored duration D, schedule the next ceil(D × 60) whole ticks, beginning at N+1. Keep the boundary stable for exact 0.05 s, which holds three subsequent ticks. Zero, negative or nonfinite durations do not request feedback. Guard integer conversion for finite overflow. Query the deadline against the same tick regardless of participant process order. Later positive requests extend to the maximum requested end tick, never add durations. Same-tick requests commute. Remaining ticks use the current feedback tick; expiry clears the hold before the first resumed action/target step.
+- Use a shared monotonically advancing fixed feedback tick from Godot's Engine.get_physics_frames() at 60 Hz and independent participant deadlines. On an accepted event during tick N with authored duration D, schedule the next ceil(D × 60) whole ticks, beginning at N+1. Keep the boundary stable for exact 0.05 s, which holds three subsequent ticks. Zero, negative or nonfinite durations do not request feedback. Guard integer conversion for finite overflow. Query the deadline against the same tick regardless of participant process order. Later positive requests extend to the maximum requested end tick, never add durations. Same-tick requests commute. Remaining ticks use the current feedback tick; expiry clears the hold before the first resumed action/target step.
 - The hitbox schedules once per accepted receiver event, after immutable damage acceptance. Use the actual target object already resolved by the existing query. The attacker owns its local clock through the melee hitbox; each receiver owns its own clock. Duplicate/rejected hits, disabled feedback and zero-duration payloads schedule no hold. An unrelated receiver is unaffected. Optional feedback changes timing only and leaves the accepted hit identities, payload and damage intact. The passive receiver exposes a local reaction tick count and hold state; no new gameplay reaction is authored.
 - For a held attacker tick, advance the collector once and preserve original edge timestamps and normally expiring input. Skip the attack runner step, attack query and the attack animation update. The existing movement motor continues its independent step; hitstop holds the attack pose and clock. The receiver's local reaction tick does not advance on held ticks. Camera and HUD continue on existing clocks; the lab readout shows elapsed action time, collector tick, camera/HUD progression, target reaction tick and both holds. The lab may animate a diagnostic marker using the target reaction clock. Production never sets global engine time scale or changes process modes.
 - Resume the same action, instance, elapsed simulation time and registry. Invalidate only the hitbox's sweep anchor after each skipped query so resumed movement cannot bridge frozen travel. Preserve ordinary opt-out gameplay when no hold is scheduled. Reset and focus interruption clear the attacker hold and stale sweep history along the existing reset/interrupt pathways. Resetting target health clears its own hold and reaction tick. The lab reset resets both participants.
