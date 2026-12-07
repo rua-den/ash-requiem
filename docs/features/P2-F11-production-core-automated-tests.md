@@ -1,6 +1,6 @@
 # P2-F11 — Production-core automated tests
 
-- **Status:** READY
+- **Status:** PASS
 - **Dependencies:** P2-F01 through P2-F10 PASS.
 - **Base:** `a1917c82acf00dfe90bbf37701aa7208eceac979`
 - **Gate:** [gate.json](../evidence/P2-F11/gate.json)
@@ -16,6 +16,7 @@ The canonical headless runner checks the production combat core through reusable
 | `tests/integration/p2_f11_core_probe.gd`, matching generated UID | Single integrated probe over the existing F10 lab and production participants |
 | `tests/test_runner.gd` | Register P2-F11 in the existing canonical runner, preserve prior fixtures and failure propagation |
 | `docs/asset_manifest.csv` | Append provenance for the project-owned new probe |
+| `docs/features/P3-F01-light-ground-chain.md` | Conditional metadata-only BLOCKED handoff required when F11 ceases to be active. Phase closure remains separate. |
 | This spec, `docs/PROJECT_STATUS.json`, `docs/evidence/P2-F11/{gate.json,readiness-review.md,test-report.md,playtest-report.md,review-report.md,verified-artifacts.json,handoff.md}` | Scope, coverage map and exact evidence |
 
 One probe and no new runtime fixture or gameplay scene. No production, previous-probe, engine, export, workflow, governance script or protected-file changes in the candidate. A disposable QA copy may change the F09 lab opener's authored dummy damage from 10 to 9, only for the controlled regression, outside tracked Git state. Do not add a shipping fault switch. Existing F10 lab, F04 selector and earlier probes remain source owners. Production isolation and all P2 exit scenarios are mapped in the report. Phase-P2 closure and P3-F01 start remain separately gated.
