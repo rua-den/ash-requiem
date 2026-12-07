@@ -1,0 +1,8 @@
+# P2-F09 delivery handoff
+
+- **State:** T01–T07, independent Stage B, scope audit and local DoD complete. Required remote CI governs delivery.
+- **Verified base:** `75d484e910b1ece9c5a163f91b423e0ea5801e5b`, P2-F08 [PR #37](https://github.com/rua-den/ash-requiem/pull/37). [Main Governance](https://github.com/rua-den/ash-requiem/actions/runs/47747943777) and [main Runtime/Windows](https://github.com/rua-den/ash-requiem/actions/runs/47747943725) passed. No open CI quarantine. P2-F07-M01 remains recorded for phase closure.
+- **Frozen candidate:** `7a0b7a0f209814b70a972b78f1fc57cda0d1c3d0`, tree `b58e267fc5929d8bc4c3c3e4844f59e60948de88`. Independent Stage A READY and Stage B PASS. [Scope and findings](review-report.md)
+- **Verification:** Exact local wrapper and all seven cases passed. 30/60/120 runs measured 30.031 / 59.908 / 116.514 FPS and matched all 480 authoritative ticks. [Exact tests](test-report.md)
+- **Windows:** `D:/stu/repo/ash/ash-requiem-artifacts/P2-F09/7a0b7a0f209814b70a972b78f1fc57cda0d1c3d0/hit-lab/ASH-Requiem-P2-F09.exe`, with `override.cfg` beside it. WASD moves, J attacks and R resets both participant clocks and dummy health. Native software replay hit at tick 36, applied 10 damage and paused the attacker and target on ticks 37–39. Motion and pose resumed at tick 40. The same EXE with feedback disabled preserved the accepted event. The video is software input proof. Physical control feel remains separate. [Visual verification](playtest-report.md)
+- **Next legal action:** Check both exact PR-head workflows, merge after green, confirm both exact main workflows, and store their IDs in `delivery-ci.json` beside the build. P2-F10 stays queued for separate readiness.

@@ -1,0 +1,29 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenarios/p2_f08_hit_lab.tscn" id="1_base"]
+[ext_resource type="Script" path="res://tests/scenarios/p2_f09_hitstop_lab.gd" id="2_lab"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f09/hitstop_opener.tres" id="3_opener"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/follow_up.tres" id="4_follow"]
+[ext_resource type="Resource" path="res://tests/fixtures/p2_f06/cancel.tres" id="5_cancel"]
+
+[sub_resource type="BoxMesh" id="ReactionMarkerMesh"]
+size = Vector3(0.5, 0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="ReactionMarkerMaterial"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.1, 0.7, 1, 1)
+emission_energy_multiplier = 2.0
+
+[node name="P2F09HitstopLab" instance=ExtResource("1_base")]
+script = ExtResource("2_lab")
+
+[node name="Player" parent="." index="0"]
+action_set = Array[ExtResource("3_opener")]([ExtResource("3_opener"), ExtResource("4_follow"), ExtResource("5_cancel")])
+action_opener_id = &"opener"
+
+[node name="ReactionMarker" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 2.05, -1.6)
+mesh = SubResource("ReactionMarkerMesh")
+material_override = SubResource("ReactionMarkerMaterial")

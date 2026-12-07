@@ -1,0 +1,207 @@
+{
+  "candidate": "7a0b7a0f209814b70a972b78f1fc57cda0d1c3d0",
+  "tree": "b58e267fc5929d8bc4c3c3e4844f59e60948de88",
+  "archive": "D:/stu/repo/ash/ash-requiem-artifacts/P2-F09/7a0b7a0f209814b70a972b78f1fc57cda0d1c3d0",
+  "windows_executable_sha256": "3e101638fa448d0c80b36188219c8da8d29701b2d98b1106499d40d1d7c6ff43",
+  "replay_caps": [
+    {
+      "cap": 30,
+      "measured_fps": 30.031,
+      "wall_seconds": 6.959,
+      "one_second_frame_counts": [
+        31,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "steady_seconds": 6,
+      "action_hit_trace_sha256": "104fc00fdb316478735f2e5bc98c492306044848f412b56762e5bd1ecf32ee84",
+      "pass": true
+    },
+    {
+      "cap": 60,
+      "measured_fps": 59.908,
+      "wall_seconds": 6.994,
+      "one_second_frame_counts": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "steady_seconds": 6,
+      "action_hit_trace_sha256": "104fc00fdb316478735f2e5bc98c492306044848f412b56762e5bd1ecf32ee84",
+      "pass": true
+    },
+    {
+      "cap": 120,
+      "measured_fps": 116.514,
+      "wall_seconds": 6.986,
+      "one_second_frame_counts": [
+        119,
+        116,
+        118,
+        114,
+        117,
+        116
+      ],
+      "steady_seconds": 6,
+      "action_hit_trace_sha256": "104fc00fdb316478735f2e5bc98c492306044848f412b56762e5bd1ecf32ee84",
+      "pass": true
+    }
+  ],
+  "cases": {
+    "P2-F09-T01": "PASS",
+    "P2-F09-T02": "PASS",
+    "P2-F09-T03": "PASS",
+    "P2-F09-T04": "PASS",
+    "P2-F09-T05": "PASS",
+    "P2-F09-T06": "PASS",
+    "P2-F09-T07": "PASS"
+  },
+  "witness_frames": [
+    {
+      "tick": 20,
+      "frame": 19,
+      "observation": "Player approaches stationary red dummy. Cyan target marker, HUD and camera visible. Health 100, hits 0.",
+      "payload_sha256": "f5d99b12c67afe6a21691b0b1f10fce110d2531cf0134dfc844a3ba63c0c5a3d"
+    },
+    {
+      "tick": 30,
+      "frame": 29,
+      "observation": "Opener startup, instance 1. Yellow swing and cyan target reaction markers are distinct.",
+      "payload_sha256": "e6317d9a27e35ea22e66a9944102f428f85ca8ce71372d4c58a053e3ac891807"
+    },
+    {
+      "tick": 36,
+      "frame": 35,
+      "observation": "Opener active at 0.100 s, receiver 101 takes 10 damage. Health 90, hits 1.",
+      "payload_sha256": "47d22b31f475efb7c7d54796486552ee4c874e0af5117e69638a8f25270e6ce2"
+    },
+    {
+      "tick": 39,
+      "frame": 38,
+      "observation": "Last held tick. From ticks 37–39 the swing and target rotations are identical, while camera, motor, input and HUD update.",
+      "payload_sha256": "51e1fa61f0e2ea6825dfa27a6739078db43ace93a76ed3c74ab5ff4663bbda2e"
+    },
+    {
+      "tick": 40,
+      "frame": 39,
+      "observation": "Both holds end. Action resumes at 0.1167 s; both markers advance and health stays 90.",
+      "payload_sha256": "16af0974fea018050c09c922cd8204b362edc840c71fd698c624046d73482ec7"
+    },
+    {
+      "tick": 45,
+      "frame": 44,
+      "observation": "Same instance reaches recovery. No duplicate damage.",
+      "payload_sha256": "1e1ce4679674cfb3e9290f3ef6ffaded32bafb2d218b15f45c6bec2003390c84"
+    },
+    {
+      "tick": 480,
+      "frame": 479,
+      "observation": "Neutral final state with health 90 and hits 1.",
+      "payload_sha256": "f1f20fec8e068aab9d72c76f630a2a37b0e2e59f2288a984ddb3d8e462a078d6"
+    }
+  ],
+  "files": {
+    "runner.log": {
+      "size_bytes": 6125,
+      "sha256": "1041ab0d1e5c961e0419d19303d36ed139b32330c0a54fb3cb8eb1b67489af51"
+    },
+    "run-checks.log": {
+      "size_bytes": 24367,
+      "sha256": "42ae623dcadd8898f4bc41b8780d651a4d98ffbd44ca32117561643cbf9c9fb8"
+    },
+    "conventions.log": {
+      "size_bytes": 236,
+      "sha256": "988758574d4d32e436669817da3420498851147f49222eb6c815a9a0f3a72587"
+    },
+    "godot-import.log": {
+      "size_bytes": 4130,
+      "sha256": "97437492333b86a0978ce06e51b4eca3063c8257f7ceda844f792fa889d06add"
+    },
+    "windows-export.log": {
+      "size_bytes": 16013,
+      "sha256": "bd7ce1b17ab0a4da2e4bcdd1f4bb568d970811ef15a46facf69ddd0760a040a2"
+    },
+    "windows-smoke.log": {
+      "size_bytes": 249,
+      "sha256": "778e5078d79eec179f7eeb611e7edae7d39ae3debdc1a92d35bae09ba59a8f11"
+    },
+    "native-30.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "native-60.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "native-120.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "trace-30.jsonl": {
+      "size_bytes": 572745,
+      "sha256": "4d63229e073b27ac3c180d96cc7558a08aad15df2cf822c8b0cd52309acea9ba"
+    },
+    "trace-60.jsonl": {
+      "size_bytes": 611637,
+      "sha256": "43bca2a656a59aebd809b06cc7b73be080717808785a3df5a4865243ee26928d"
+    },
+    "trace-120.jsonl": {
+      "size_bytes": 687520,
+      "sha256": "eb8efc61d07b2c9f9f5bf8d0981961193f6789c0c8fc9d43624719e558ce86b1"
+    },
+    "trace-off.jsonl": {
+      "size_bytes": 610721,
+      "sha256": "069f36f0aa28f70dacdaaf1e0047987f7fe137283ce9d155b46da4b1924ea6ce"
+    },
+    "native-off.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "replay-comparison.json": {
+      "size_bytes": 1370,
+      "sha256": "d5d637623d4b328e1376a078090994ee525746240da609410dbd288d252f3e89"
+    },
+    "transition-check.json": {
+      "size_bytes": 979,
+      "sha256": "769113656e49d4754d790f20095af87af72426be180cb41087ec6a4e39eebfcb"
+    },
+    "hitstop-replay.avi": {
+      "size_bytes": 26671150,
+      "sha256": "4307dc07201b4110050f851742c751f90e1cfde13d6d77447ee57dff78d90b58"
+    },
+    "hitstop-replay.jsonl": {
+      "size_bytes": 613044,
+      "sha256": "081562c909a323f61f4b03b8d2927602f46f33c41193ce049950951c54ae05bd"
+    },
+    "hitstop-replay.log": {
+      "size_bytes": 787,
+      "sha256": "e4ea90f0adb50680bb1cda22eaab9e814fb2385cc5aebafe3e84d00276f0c4df"
+    },
+    "interactive-bounded-smoke.log": {
+      "size_bytes": 154,
+      "sha256": "c25c3e745779e45a7d72e2f9f2acf417ffdf09c4710f424098958d02f889e734"
+    },
+    "source.zip": {
+      "size_bytes": 841319,
+      "sha256": "e043800e8b04886da81aa5014cba37dfa2711c2c5f7c1f1d856f92009836dfa5"
+    },
+    "hit-lab/override.cfg": {
+      "size_bytes": 79,
+      "sha256": "136099e245fc8185cada8752816697fd368505bed965ca2faceefe8bdfafe36b"
+    },
+    "hit-lab/ASH-Requiem-P2-F09.exe": {
+      "size_bytes": 103472384,
+      "sha256": "3e101638fa448d0c80b36188219c8da8d29701b2d98b1106499d40d1d7c6ff43"
+    },
+    "hit-lab/ASH-Requiem-P2-F09.console.exe": {
+      "size_bytes": 50176,
+      "sha256": "4713fefc9bbe042da13a38724297710e810bcda3166dfa405c3efecf8db3cdec"
+    }
+  }
+}

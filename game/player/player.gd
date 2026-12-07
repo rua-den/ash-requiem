@@ -32,11 +32,15 @@ func _physics_process(delta: float) -> void:
 	collector.advance_collector_ticks()
 	motor.step_motor(delta, physics_tick, collector.get_direction(), camera_right, camera_back)
 	if action_runner != null:
-		var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector)
-		if melee_hitbox != null:
-			var action: CombatAction = action_runner.current_action
-			melee_hitbox.step_hit(action, snapshot, motor.global_position, motor.facing)
-	if animation_driver != null:
+		var held := melee_hitbox != null and melee_hitbox.is_feedback_held()
+		if held:
+			melee_hitbox.skip_held_step()
+		else:
+			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector)
+			if melee_hitbox != null:
+				var action: CombatAction = action_runner.current_action
+				melee_hitbox.step_hit(action, snapshot, motor.global_position, motor.facing)
+	if animation_driver != null and (melee_hitbox == null or not melee_hitbox.is_feedback_held()):
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
 static func horizontal_speed(velocity: Vector3) -> float:
@@ -58,3 +62,5 @@ func _notification(what: int) -> void:
 			motor.velocity.z = 0.0
 			if action_runner != null:
 				action_runner.interrupt("focus_lost", collector)
+			if melee_hitbox != null:
+				melee_hitbox.reset()
