@@ -207,6 +207,7 @@ class TrustedDeliveryTests(unittest.TestCase):
   self.base = h.BOOTSTRAP_BASE
   self.head = 'b'*40
   self.merge = 'c'*40
+  self.event_merge = 'e'*40
   self.tree = 'd'*40
   self.grant = h.Grant('ADR-fixture','P1-F03',h.BOOTSTRAP_PATHS,'maintenance',h.BOOTSTRAP_REF,self.base)
   repo = {'id': h.REPOSITORY_ID, 'full_name': h.REPOSITORY}
@@ -226,10 +227,16 @@ class TrustedDeliveryTests(unittest.TestCase):
   self.ref_head = self.head
   self.synthetic_parents = [self.base,self.head]
   self.synthetic_tree = self.tree
+  self.live_synthetic_parents = None
+  self.live_synthetic_tree = None
 
  def get(self,path,query=None):
   if path == '/pulls/'+str(self.pr['number']): return self.pr
-  if path == '/git/commits/'+self.merge: return {'sha':self.merge,'parents':[{'sha':x} for x in self.synthetic_parents],'tree':{'sha':self.synthetic_tree}}
+  if path in ('/git/commits/'+self.merge, '/git/commits/'+self.event_merge):
+   sha = path.rsplit('/', 1)[-1]
+   parents = self.live_synthetic_parents if sha == self.merge and self.live_synthetic_parents is not None else self.synthetic_parents
+   tree = self.live_synthetic_tree if sha == self.merge and self.live_synthetic_tree is not None else self.synthetic_tree
+   return {'sha':sha,'parents':[{'sha':x} for x in parents],'tree':{'sha':tree}}
   raise h.Denied('unexpected read '+path)
 
  def get_list(self,path,query=None):
@@ -241,7 +248,7 @@ class TrustedDeliveryTests(unittest.TestCase):
   if path == '/commits/'+self.merge+'/pulls': return self.mapping
   raise h.Denied('unexpected list '+path)
 
- def run_delivery(self, checkout=None, mode='pull_request', base=None):
+ def run_delivery(self, checkout=None, mode='pull_request', base=None, event_sha=None):
   if mode == 'push':
    context = {'ref':'refs/heads/main','before':self.base,'after':self.merge,'forced':False}
    ref = 'refs/heads/main'
@@ -255,7 +262,7 @@ class TrustedDeliveryTests(unittest.TestCase):
    stack.enter_context(patch.object(h,'parents',side_effect=lambda sha: [self.base] if sha == self.head else self.synthetic_parents))
    stack.enter_context(patch.object(h,'tree_oid',side_effect=lambda sha: self.tree if sha == self.head else self.synthetic_tree))
    stack.enter_context(patch.object(h,'remote_ref',side_effect=lambda ref: self.ref_main if ref == 'main' else self.ref_head))
-   stack.enter_context(github_env({'GITHUB_SHA':self.merge,'GITHUB_REF':ref}))
+   stack.enter_context(github_env({'GITHUB_SHA':event_sha or self.merge,'GITHUB_REF':ref}))
    # Never emit mock receipt markers into real hosted CI evidence.
    with redirect_stderr(io.StringIO()):
     h.maintenance_delivery(self.grant, base or self.base, checkout or self.head)
@@ -263,6 +270,19 @@ class TrustedDeliveryTests(unittest.TestCase):
  def test_exact_pr_head_and_synthetic_merge_both_accepted(self):
   self.run_delivery(self.head)
   self.run_delivery(self.merge)
+
+ def test_solo_advisor_denies_regenerated_merge_with_alternate_tree_or_parents(self):
+  self.grant = h.Grant('ADR-fixture','P1-F03',h.BOOTSTRAP_PATHS,'maintenance',h.BOOTSTRAP_REF,
+                       self.base,review_mode='solo-advisor')
+  self.pr['number'] = 50
+  self.event['number'] = 50
+  self.event['pull_request'] = copy.deepcopy(self.pr)
+  self.history = self.mapping = [{'number':50}]
+  self.live_synthetic_tree = 'f'*40
+  with self.assertRaises(h.Denied): self.run_delivery(self.head, event_sha=self.event_merge)
+  self.live_synthetic_tree = None
+  self.live_synthetic_parents = [self.head, self.base]
+  with self.assertRaises(h.Denied): self.run_delivery(self.event_merge, event_sha=self.event_merge)
 
  def test_main_integration_accepted_only_with_exact_merge_mapping(self):
   self.pr.update(state='closed',merged=True,merged_at='2026-12-03T12:00:00Z')
@@ -523,6 +543,133 @@ class SingleOwnerAttestationTests(unittest.TestCase):
    pr['number']=99
    with self.assertRaises(h.Denied): h.attestations(pr,grant,grant.base,self.binding['head'])
 
+class SoloAdvisorAttestationTests(unittest.TestCase):
+ def test_bootstrap_activation_rejects_publication_without_preserving_merge(self):
+  self.assertFalse(h.solo_bootstrap_integrated(h.SOLO_BOOTSTRAP_PUBLICATION))
+
+ def test_bootstrap_activation_requires_authoritative_single_merged_pr(self):
+  pub=h.SOLO_BOOTSTRAP_PUBLICATION; candidate='c'*40; merge='m'*40; tree='t'*40
+  authorized=set(h.BOOTSTRAP_PATHS)|{'docs/GOVERNANCE_ENFORCEMENT.md'}
+  pr={'number':50,'state':'closed','merged':True,'merge_commit_sha':merge,
+      'base':{'ref':'main','sha':pub,'repo':{'id':h.REPOSITORY_ID,'full_name':h.REPOSITORY}},
+      'head':{'ref':h.SOLO_BOOTSTRAP_REF,'sha':candidate,'repo':{'id':h.REPOSITORY_ID,'full_name':h.REPOSITORY}},
+      'merged_at':'2026-12-10T12:00:00Z'}
+  with patch.object(h,'commit_oid',return_value='planning'), patch.object(h,'text_from_ref',side_effect=['adr','solo_bootstrap_integrated']), \
+       patch.object(h,'blob_identity',return_value=h.SOLO_BOOTSTRAP_BLOB), patch.object(h,'parse_adr_authorization',return_value=('P3-F02',authorized)), \
+       patch.object(h,'git_required',return_value=merge+'\n'), patch.object(h,'parents',side_effect=[[pub,candidate],[pub]]), \
+       patch.object(h,'changed_files_between',return_value=sorted(authorized)), patch.object(h,'tree_oid',return_value=tree), \
+       patch.object(h,'api_list',return_value=[{'number':50}]), patch.object(h,'api',side_effect=[pr,{'sha':merge,'parents':[{'sha':pub},{'sha':candidate}],'tree':{'sha':tree}}]), \
+       patch.object(h,'attestations',return_value=(1,2)):
+   self.assertTrue(h.solo_bootstrap_integrated('planning'))
+
+  bad=dict(pr); bad['number']=51
+  bad['state']='open'; bad['merged']=False
+  with patch.object(h,'commit_oid',return_value='planning'), patch.object(h,'text_from_ref',side_effect=['adr','solo_bootstrap_integrated']), \
+       patch.object(h,'blob_identity',return_value=h.SOLO_BOOTSTRAP_BLOB), patch.object(h,'parse_adr_authorization',return_value=('P3-F02',authorized)), \
+       patch.object(h,'git_required',return_value=merge+'\n'), patch.object(h,'parents',side_effect=[[pub,candidate],[pub]]), \
+       patch.object(h,'changed_files_between',return_value=sorted(authorized)), patch.object(h,'tree_oid',side_effect=['bad-tree',tree]), \
+       patch.object(h,'api_list',return_value=[{'number':51}]), patch.object(h,'api',return_value=bad):
+   self.assertFalse(h.solo_bootstrap_integrated('planning'))
+
+ def test_explicit_future_mode_accepts_two_owner_records_without_bootstrap_policy(self):
+  binding={'grant':'ADR-0035@'+'a'*40,'repo':h.REPOSITORY_ID,'pr':99,'base':'b'*40,'head':'c'*40,'tree':'d'*40}
+  session='https://chatgpt.com/c/12345678-1234-1234-1234-123456789abc'
+  payload='## Scope\nExact candidate and paths.\n## Checks\nRegression and CI checks.\n## Findings\nNo open findings.'
+  report_data={**binding,'advisor_session':session,'advisor_artifact_sha256':h.body_hash(payload),'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-09T09:00:00Z','review_finished_at':'2026-12-09T09:30:00Z','verdict':'PASS','scope_audit':'PASS','open_blocker':0,'open_major':0}
+  report_body='AR_ADVISOR_REVIEW '+json.dumps(report_data)+'\n'+h.ADVISOR_ARTIFACT_BEGIN+'\n'+payload+'\n'+h.ADVISOR_ARTIFACT_END
+  report={'id':100,'user':{'id':h.OWNER_ID,'type':'User'},'author_association':'OWNER','created_at':'2026-12-09T10:00:00Z','updated_at':'2026-12-09T10:00:00Z','body':report_body}
+  approval_data={**binding,'advisor_comment_id':100,'advisor_session':session,'advisor_artifact_sha256':h.body_hash(payload),'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-09T09:00:00Z','review_finished_at':'2026-12-09T09:30:00Z','advisor_report_sha256':h.body_hash(report_body),'independent':True,'full_diff_reviewed':True}
+  approval={**report,'id':101,'created_at':'2026-12-09T11:00:00Z','updated_at':'2026-12-09T11:00:00Z','body':'AR_OWNER_APPROVAL '+json.dumps(approval_data)}
+  self.assertEqual(h.solo_advisor_attestations([report,approval],binding),(100,101))
+
+ def test_solo_route_rejects_missing_binding(self):
+  self.assertRaises(h.Denied, h.solo_advisor_attestations, [], {'grant':'x','repo':h.REPOSITORY_ID,'pr':1,'base':'b'*40,'head':'c'*40})
+
+ def test_artifact_mode_requires_exact_digest_reviewer_and_model(self):
+  binding={'grant':'ADR-0035@'+'a'*40,'repo':h.REPOSITORY_ID,'pr':99,'base':'b'*40,'head':'c'*40,'tree':'d'*40}
+  payload='## Scope\nExact candidate and paths.\n## Checks\nRegression checks.\n## Findings\nNo open findings.\n'+'complete independent review artifact '*4
+  data={**binding,'advisor_artifact_sha256':h.body_hash(payload),'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-09T09:00:00Z','review_finished_at':'2026-12-09T09:30:00Z','verdict':'PASS','scope_audit':'PASS','open_blocker':0,'open_major':0}
+  body='AR_ADVISOR_REVIEW '+json.dumps(data)+'\n'+h.ADVISOR_ARTIFACT_BEGIN+'\n'+payload+'\n'+h.ADVISOR_ARTIFACT_END
+  report={'id':100,'user':{'id':h.OWNER_ID,'type':'User'},'author_association':'OWNER','created_at':'2026-12-09T10:00:00Z','updated_at':'2026-12-09T10:00:00Z','body':body}
+  approval_data={**binding,'advisor_comment_id':100,'advisor_artifact_sha256':data['advisor_artifact_sha256'],'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-09T09:00:00Z','review_finished_at':'2026-12-09T09:30:00Z','advisor_report_sha256':h.body_hash(body),'independent':True,'full_diff_reviewed':True}
+  approval={**report,'id':101,'created_at':'2026-12-09T11:00:00Z','updated_at':'2026-12-09T11:00:00Z','body':'AR_OWNER_APPROVAL '+json.dumps(approval_data)}
+  self.assertEqual(h.solo_advisor_attestations([report,approval],binding),(100,101))
+  bad=copy.deepcopy(report); bad['body']=body.replace(data['advisor_artifact_sha256'],'0'*64)
+  with self.assertRaises(h.Denied): h.solo_advisor_attestations([bad,approval],binding)
+  empty='## Scope\n## Checks\n## Findings'
+  maldata={**data,'advisor_artifact_sha256':h.body_hash(empty)}
+  malbody=('padding outside artifact '*20)+'\nAR_ADVISOR_REVIEW '+json.dumps(maldata)+'\n'+h.ADVISOR_ARTIFACT_BEGIN+'\n'+empty+'\n'+h.ADVISOR_ARTIFACT_END
+  mal=copy.deepcopy(report); mal['body']=malbody
+  malapproval_data={**approval_data,'advisor_artifact_sha256':h.body_hash(empty),'advisor_report_sha256':h.body_hash(malbody)}
+  malapproval=copy.deepcopy(approval); malapproval['body']='AR_OWNER_APPROVAL '+json.dumps(malapproval_data)
+  with self.assertRaises(h.Denied): h.solo_advisor_attestations([mal,malapproval],binding)
+
+ def test_edited_current_head_duplicate_is_denied(self):
+  binding={'grant':'ADR-0035@'+'a'*40,'repo':h.REPOSITORY_ID,'pr':99,'base':'b'*40,'head':'c'*40,'tree':'d'*40}
+  session='https://chatgpt.com/c/12345678-1234-1234-1234-123456789abc'
+  payload='## Scope\nExact candidate.\n## Checks\nAll checks.\n## Findings\nNo findings.\nreview evidence '*15
+  data={**binding,'advisor_session':session,'advisor_artifact_sha256':h.body_hash(payload),'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-09T09:00:00Z','review_finished_at':'2026-12-09T09:30:00Z','verdict':'PASS','scope_audit':'PASS','open_blocker':0,'open_major':0}
+  body='AR_ADVISOR_REVIEW '+json.dumps(data)+'\n'+h.ADVISOR_ARTIFACT_BEGIN+'\n'+payload+'\n'+h.ADVISOR_ARTIFACT_END
+  report={'id':100,'user':{'id':h.OWNER_ID,'type':'User'},'author_association':'OWNER','created_at':'2026-12-09T10:00:00Z','updated_at':'2026-12-09T10:00:00Z','body':body}
+  approval_data={**binding,'advisor_comment_id':100,'advisor_session':session,'advisor_artifact_sha256':h.body_hash(payload),'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-09T09:00:00Z','review_finished_at':'2026-12-09T09:30:00Z','advisor_report_sha256':h.body_hash(body),'independent':True,'full_diff_reviewed':True}
+  approval={**report,'id':101,'created_at':'2026-12-09T11:00:00Z','updated_at':'2026-12-09T11:00:00Z','body':'AR_OWNER_APPROVAL '+json.dumps(approval_data)}
+  edited=copy.deepcopy(report); edited['id']=102; edited['updated_at']='2026-12-09T10:30:00Z'
+  with self.assertRaises(h.Denied): h.solo_advisor_attestations([report,approval,edited],binding)
+
+ def test_solo_bootstrap_trusted_delivery_matrix(self):
+  delivery=TrustedDeliveryTests();delivery.setUp()
+  delivery.base=h.SOLO_BOOTSTRAP_PUBLICATION
+  delivery.ref_main=delivery.base
+  delivery.synthetic_parents=[delivery.base,delivery.head]
+  delivery.grant=h.Grant(h.SOLO_BOOTSTRAP_PATH+'@'+h.SOLO_BOOTSTRAP_BLOB,'P3-F02',
+                         frozenset({
+                          'scripts/governance_status.py','scripts/governance_history.py',
+                          'scripts/test_governance.py','scripts/test_governance_hardening.py',
+                          'docs/GOVERNANCE_ENFORCEMENT.md','docs/REVIEW_PROTOCOL.md',
+                          '.agents/skills/ash-release-gate/SKILL.md',
+                          '.claude/skills/ash-release-gate/SKILL.md',
+                          'docs/evidence/maintenance/ci48-governance-repair.md'}),
+                         'maintenance',h.SOLO_BOOTSTRAP_REF,delivery.base,review_mode='solo-advisor',
+                         decision_path=h.SOLO_BOOTSTRAP_PATH,decision_blob=h.SOLO_BOOTSTRAP_BLOB)
+  delivery.pr['number']=99
+  delivery.pr['head']['ref']=h.SOLO_BOOTSTRAP_REF
+  delivery.pr['base']['sha']=delivery.base
+  delivery.history=delivery.mapping=[{'number':99}]
+  delivery.event={'number':99,'pull_request':copy.deepcopy(delivery.pr)}
+  delivery.event_merge='e'*40
+  binding={'grant':delivery.grant.identity,'repo':h.REPOSITORY_ID,'pr':99,
+           'base':delivery.base,'head':delivery.head,'tree':delivery.tree}
+  session='https://chatgpt.com/c/12345678-1234-1234-1234-123456789abc'
+  report_payload='## Scope\nExact candidate and paths.\n## Checks\nRegression and delivery checks.\n## Findings\nNo open findings.\n'+'Independent exact candidate review with full diff and delivery audit. '*4
+  report_data={**binding,'advisor_session':session,'advisor_artifact_sha256':h.body_hash(report_payload),'reviewer':'independent-sol','model':'gpt-6.2-sol','review_started_at':'2026-12-03T09:00:00Z','review_finished_at':'2026-12-03T09:30:00Z',
+               'verdict':'PASS','scope_audit':'PASS','open_blocker':0,'open_major':0}
+  report={'id':100,'user':{'id':h.OWNER_ID,'type':'User'},'author_association':'OWNER',
+          'created_at':'2026-12-03T10:00:00Z','updated_at':'2026-12-03T10:00:00Z',
+          'body':'AR_ADVISOR_REVIEW '+json.dumps(report_data)+'\n'+h.ADVISOR_ARTIFACT_BEGIN+'\n'+report_payload+'\n'+h.ADVISOR_ARTIFACT_END}
+  approval_data={**binding,'advisor_comment_id':100,'advisor_session':session,'advisor_artifact_sha256':h.body_hash(report_payload),'reviewer':'independent-sol',
+                'model':'gpt-6.2-sol','review_started_at':'2026-12-03T09:00:00Z','review_finished_at':'2026-12-03T09:30:00Z','advisor_report_sha256':h.body_hash(report['body']),
+                'independent':True,'full_diff_reviewed':True}
+  approval={**report,'id':101,'created_at':'2026-12-03T11:00:00Z',
+            'updated_at':'2026-12-03T11:00:00Z','body':'AR_OWNER_APPROVAL '+json.dumps(approval_data)}
+  delivery.comments=[report,approval]
+  with patch.object(h,'SINGLE_OWNER_DECISION_HASH',h.body_hash('fixture owner policy')):
+   delivery.run_delivery(delivery.head,event_sha=delivery.event_merge)
+   delivery.run_delivery(delivery.event_merge,event_sha=delivery.event_merge)
+   delivery.pr.update(state='closed',merged=True,merged_at='2026-12-03T12:00:00Z')
+   delivery.ref_main=delivery.merge
+   delivery.run_delivery(delivery.merge,'push')
+   with self.assertRaises(h.Denied): delivery.run_delivery(delivery.merge,'push',base='e'*40)
+   delivery.history.append({'number':100})
+   with self.assertRaises(h.Denied): delivery.run_delivery(delivery.head)
+   delivery.history.pop()
+   delivery.ref_head='e'*40
+   with self.assertRaises(h.Denied): delivery.run_delivery(delivery.head)
+  with patch.object(h,'hosted_workspace',return_value=False),patch.object(h,'branch_name',return_value=h.SOLO_BOOTSTRAP_REF), \
+       patch.object(h,'maintenance_delivery'):
+   with self.assertRaises(h.Denied):
+    h.scoped_patterns((delivery.grant,),['P3-F02'],set(delivery.grant.paths)|{'docs/PROJECT_STATUS.json'},
+                      delivery.base,delivery.head,lambda _:None)
+
 
 class HistoricalProductRangeTests(unittest.TestCase):
  def test_published_qa_multicommit_range(self):
@@ -705,6 +852,87 @@ class HistoricalProductRangeTests(unittest.TestCase):
     git('add',path);git('commit','--no-verify','-m','docs(P1-F03): disposable ambiguous ADR')
     with self.assertRaises(h.Denied):h.grants_at_ref(git('rev-parse','HEAD'))
 
+ def test_future_solo_mode_defaults_human_and_denies_before_bootstrap_merge(self):
+  import governance_provenance as provenance
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)/'fixture'; subprocess.run(['git','clone','--quiet','--no-hardlinks','--no-checkout',str(h.ROOT),str(root)],check=True,capture_output=True)
+   source_head=subprocess.check_output(['git','-C',str(h.ROOT),'rev-parse','HEAD'],text=True,encoding='utf-8').strip()
+   def git(*args): return subprocess.check_output(['git','-C',str(root),*args],text=True,encoding='utf-8',stderr=subprocess.PIPE).strip()
+   git('checkout','--detach',h.BOOTSTRAP_BASE); git('config','user.name','fixture'); git('config','user.email','fixture@example.invalid')
+   path='docs/decisions/ADR-9018-solo-fixture.md'
+   body='\n'.join(['# Solo fixture','- **Status:** ACCEPTED','- Decision: ACCEPTED','- Accepted by: owner','- **Authorization kind:** maintenance','- **Authorized feature:** P1-F03','- **Authorized paths:** `docs/INDEX.md`','- **Authorized repository:** '+str(h.REPOSITORY_ID),'- **Authorized source ref:** refs/heads/codex/solo-fixture','- **Authorized destination ref:** refs/heads/main','- **Authorization planning base:** '+h.BOOTSTRAP_BASE,'- **Authorized review mode:** solo-advisor',''])
+   (root/path).write_text(body,encoding='utf-8'); git('add',path)
+   with patch.object(h,'ROOT',root),patch.object(provenance,'ROOT',root),patch.object(h,'hosted_workspace',return_value=False),patch.object(h,'branch_name',return_value='fixture-publication'):
+    errors=[]; h.validate_staged_policy({},errors); self.assertTrue(any('solo-advisor' in e or 'bootstrap' in e for e in errors),errors)
+   git('checkout','--detach',h.SOLO_BOOTSTRAP_PUBLICATION);git('reset','--hard',h.SOLO_BOOTSTRAP_PUBLICATION)
+   authorized={
+    'scripts/governance_status.py','scripts/governance_history.py','scripts/test_governance.py',
+    'scripts/test_governance_hardening.py','docs/GOVERNANCE_ENFORCEMENT.md','docs/REVIEW_PROTOCOL.md',
+    '.agents/skills/ash-release-gate/SKILL.md','.claude/skills/ash-release-gate/SKILL.md',
+    'docs/evidence/maintenance/ci48-governance-repair.md'}
+   for authorized_path in authorized:
+    data=subprocess.run(['git','-C',str(h.ROOT),'show',f'{source_head}:{authorized_path}'],check=True,capture_output=True).stdout
+    target=root/authorized_path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+   git('add','--',*sorted(authorized));git('commit','--no-verify','-m','docs(P3-F02): disposable preserving repair candidate')
+   candidate=git('rev-parse','HEAD')
+   self.assertEqual(git('show','-s','--format=%P',candidate).split(),[h.SOLO_BOOTSTRAP_PUBLICATION])
+   candidate_tree=git('rev-parse',candidate+'^{tree}')
+   integrated=git('commit-tree',candidate_tree,'-p',h.SOLO_BOOTSTRAP_PUBLICATION,'-p',candidate,
+                  '-m','Merge disposable ADR-0035 candidate preserving reviewed tree')
+   self.assertEqual(git('show','-s','--format=%P',integrated).split(),[h.SOLO_BOOTSTRAP_PUBLICATION,candidate])
+   git('checkout','--detach',integrated)
+   git('reset','--hard',integrated)
+   future='docs/decisions/ADR-9020-future-solo-fixture.md'
+   future_body='\n'.join(['# Future solo fixture','- **Status:** ACCEPTED','- Decision: ACCEPTED','- Accepted by: owner',
+       '- **Authorization kind:** maintenance','- **Authorized feature:** P1-F03','- **Authorized paths:** `docs/INDEX.md`',
+       '- **Authorized repository:** '+str(h.REPOSITORY_ID),'- **Authorized source ref:** refs/heads/codex/future-solo-fixture',
+       '- **Authorized destination ref:** refs/heads/main','- **Authorization planning base:** '+integrated,
+       '- **Authorized review mode:** solo-advisor',''])
+   (root/future).write_text(future_body,encoding='utf-8');git('add',future);git('commit','--no-verify','-m','docs(P1-F03): disposable future solo grant')
+   published=git('rev-parse','HEAD')
+   pr_number=97; repo={'id':h.REPOSITORY_ID,'full_name':h.REPOSITORY}
+   grant_identity=h.SOLO_BOOTSTRAP_PATH+'@'+h.SOLO_BOOTSTRAP_BLOB
+   binding={'grant':grant_identity,'repo':h.REPOSITORY_ID,'pr':pr_number,
+            'base':h.SOLO_BOOTSTRAP_PUBLICATION,'head':candidate,'tree':candidate_tree}
+   artifact='# Scope\nExact nine-path candidate and preserving integration reviewed.\n\n# Checks\nPublic activation, merge parents, tree and provider receipt checked.\n\n# Findings\nNo BLOCKER or MAJOR findings.'
+   report_data={**binding,'advisor_artifact_sha256':h.body_hash(artifact),'reviewer':'fixture-independent-sol',
+                'model':'gpt-6.2-sol','review_started_at':'2026-12-03T10:00:00Z',
+                'review_finished_at':'2026-12-03T10:30:00Z','verdict':'PASS','scope_audit':'PASS',
+                'open_blocker':0,'open_major':0}
+   report_body=('Independent fixture report with exact diff, scope, activation and integration evidence. '*3+
+                '\nAR_ADVISOR_REVIEW '+json.dumps(report_data)+'\n'+h.ADVISOR_ARTIFACT_BEGIN+'\n'+artifact+'\n'+h.ADVISOR_ARTIFACT_END)
+   report={'id':100,'user':{'id':h.OWNER_ID,'type':'User'},'author_association':'OWNER',
+           'created_at':'2026-12-03T10:45:00Z','updated_at':'2026-12-03T10:45:00Z','body':report_body}
+   approval_data={**binding,'advisor_comment_id':100,'advisor_artifact_sha256':h.body_hash(artifact),
+                  'reviewer':'fixture-independent-sol','model':'gpt-6.2-sol',
+                  'review_started_at':'2026-12-03T10:00:00Z','review_finished_at':'2026-12-03T10:30:00Z',
+                  'advisor_report_sha256':h.body_hash(report_body),'independent':True,'full_diff_reviewed':True}
+   approval={'id':101,'user':{'id':h.OWNER_ID,'type':'User'},'author_association':'OWNER',
+             'created_at':'2026-12-03T11:00:00Z','updated_at':'2026-12-03T11:00:00Z',
+             'body':'AR_OWNER_APPROVAL '+json.dumps(approval_data)}
+   pr={'number':pr_number,'state':'closed','merged':True,'draft':False,'merged_at':'2026-12-03T12:00:00Z',
+       'merge_commit_sha':integrated,'base':{'ref':'main','sha':h.SOLO_BOOTSTRAP_PUBLICATION,'repo':repo},
+       'head':{'ref':h.SOLO_BOOTSTRAP_REF,'sha':candidate,'repo':repo}}
+   def provider_api(path,query=None):
+    if path=='/pulls/'+str(pr_number): return pr
+    if path=='/git/commits/'+integrated:
+     return {'sha':integrated,'parents':[{'sha':h.SOLO_BOOTSTRAP_PUBLICATION},{'sha':candidate}],
+             'tree':{'sha':candidate_tree}}
+    raise AssertionError('unexpected provider API '+path)
+   def provider_list(path,query=None):
+    if path=='/pulls': return [{'number':pr_number}]
+    if path=='/commits/'+integrated+'/pulls': return [{'number':pr_number}]
+    if path=='/issues/'+str(pr_number)+'/comments': return [report,approval]
+    raise AssertionError('unexpected provider list '+path)
+   with patch.object(h,'ROOT',root),patch.object(provenance,'ROOT',root), \
+        patch.object(h,'api',side_effect=provider_api),patch.object(h,'api_list',side_effect=provider_list):
+    grants=h.grants_at_ref(published)
+   grant=next(g for g in grants if g.identity.startswith(future+'@'))
+   self.assertEqual((grant.review_mode,grant.base,grant.source),('solo-advisor',published,'codex/future-solo-fixture'))
+   with patch.object(h,'ROOT',root),patch.object(provenance,'ROOT',root), \
+        patch.object(h,'api',side_effect=provider_api),patch.object(h,'api_list',side_effect=lambda path,query=None: [] if path=='/commits/'+integrated+'/pulls' else provider_list(path,query)):
+    self.assertFalse(h.solo_bootstrap_integrated(integrated))
+
 
 class MaintenancePublicationTests(unittest.TestCase):
  def setUp(self):
@@ -829,6 +1057,74 @@ class ParallelLaneHistoryTests(unittest.TestCase):
   grants = (h.Grant('a', 'P3-F03', frozenset({'docs/ARCHITECTURE.md'})), h.Grant('b', 'P2-F01', frozenset({'AGENTS.md'})))
   self.assertEqual(h.lane_grant_patterns(grants, {'active_features': ['P3-F02', 'P3-F03']}), {'P3-F03': {'docs/ARCHITECTURE.md'}})
   self.assertEqual(h.lane_grant_patterns(grants, {'active_feature': 'P2-F01'}), {'P2-F01': {'AGENTS.md'}})
+
+ def test_lane_grant_patterns_require_exact_qualified_grant_identity(self):
+  shared=frozenset({'game/combat/shared/**'})
+  grants=(h.Grant('docs/decisions/ADR-a@'+'1'*40,'P3-F02',shared,'maintenance'),
+          h.Grant('docs/decisions/ADR-b@'+'2'*40,'P3-F03',shared,'maintenance'))
+  status={'active_features':['P3-F02','P3-F03']}
+  self.assertEqual(h.lane_grant_patterns(grants,status,{'docs/decisions/ADR-a@'+'1'*40}),{'P3-F02':set(shared)})
+
+ def test_split_ledger_range_unions_changed_entries(self):
+  with patch.object(h,'load_status_from_ref',side_effect=[{'features':{'P3-F02':{'status':'READY'}}}, {'features':{'P3-F02':{'status':'IN_PROGRESS'}}},
+                                                          {'features':{'P3-F02':{'status':'IN_PROGRESS'}}}, {'features':{'P3-F02':{'status':'IN_PROGRESS'},'P3-F03':{'status':'IN_PROGRESS'}}}]):
+   deltas=[('c1','p1',{'docs/PROJECT_STATUS.json'},False),('c2','p2',{'docs/PROJECT_STATUS.json'},False)]
+   self.assertEqual(h.changed_entries_across_range(deltas),{'P3-F02','P3-F03'})
+
+ def _validate_mock_range(self, commits, statuses, changes, grant=None, source='fixture-source', base='base'):
+  base_id=base if len(base)==40 else 'a'*40
+  commit_ids=[commit if len(commit)==40 else (chr(ord('b')+i)+'0'*39) for i,commit in enumerate(commits)]
+  refs={base_id:statuses[0]}
+  for commit,status in zip(commit_ids,statuses[1:]): refs[commit]=status
+  parents={commit:([base_id] if i == 0 else [commit_ids[i-1]]) for i,commit in enumerate(commit_ids)}
+  head=commit_ids[-1]
+  grants=() if grant is None else (grant,)
+  def required(args):
+   if args[:2] == ['rev-list','--reverse']:
+    return '\n'.join(commit_ids)
+   raise AssertionError(f'unexpected git command: {args}')
+  def fake_run(*args,**kwargs): return SimpleNamespace(returncode=0)
+  with patch.object(h,'commit_oid',side_effect=lambda ref: ref), \
+       patch.object(h,'git_required',side_effect=required), \
+       patch.object(h,'parents',side_effect=lambda ref: parents[ref]), \
+       patch.object(h,'changed_files_for_commit',side_effect=lambda parent,commit: changes[commits[commit_ids.index(commit)]]), \
+       patch.object(h,'load_status_from_ref',side_effect=lambda ref: refs[ref]), \
+       patch.object(h,'grants_at_ref',return_value=grants), \
+       patch.object(h,'validate_status'),patch.object(h,'validate_skill_snapshot'), \
+       patch.object(h,'installed_required',return_value=set()), \
+       patch.object(h,'validate_remote_commit_message'),patch.object(h,'ref_has_provenance_scanner',return_value=False), \
+       patch.object(status_module,'load_lanes',return_value={}),patch.object(h,'reader_for_ref',return_value=lambda _:None), \
+       patch.object(h,'hosted_workspace',return_value=False), \
+       patch.object(h,'branch_name',return_value=source),patch.object(h.subprocess,'run',side_effect=fake_run):
+   errors=[];h.validate_ref_range(base_id,head,errors);return errors
+
+ def test_public_range_accepts_single_ledger_entry_but_denies_two_entries_one_commit(self):
+  def status(f02='READY',f03='READY'):
+   return {'active_phase':'P3','active_features':['P3-F02','P3-F03'],
+           'features':{'P0-F01':{'status':'PASS'},'P3-F02':{'status':f02},'P3-F03':{'status':f03}}}
+  one=self._validate_mock_range(['c1'],[status(),status('IN_PROGRESS')],
+                                {'c1':{'docs/PROJECT_STATUS.json'}})
+  self.assertEqual(one,[])
+  two=self._validate_mock_range(['c1'],[status(),status('IN_PROGRESS','IN_PROGRESS')],
+                                {'c1':{'docs/PROJECT_STATUS.json'}})
+  self.assertTrue(any('shared-ledger bookkeeping may change only one feature entry' in e for e in two),two)
+
+ def test_public_range_denies_split_two_entry_ledger_and_wrong_grant_base_or_source(self):
+  def status(f02='READY',f03='READY'):
+   return {'active_phase':'P3','active_features':['P3-F02','P3-F03'],
+           'features':{'P0-F01':{'status':'PASS'},'P3-F02':{'status':f02},'P3-F03':{'status':f03}}}
+  split=self._validate_mock_range(['c1','c2'],[status(),status('IN_PROGRESS'),status('IN_PROGRESS','IN_PROGRESS')],
+                                  {'c1':{'docs/PROJECT_STATUS.json'},'c2':{'docs/PROJECT_STATUS.json'}})
+  self.assertTrue(any('shared-ledger bookkeeping may change only one feature entry' in e for e in split),split)
+  ordinary={'game/ordinary/outside.gd'}
+  stale=h.Grant('ADR-stale','P3-F02',frozenset(ordinary),'maintenance','fixture-source','other-base')
+  wrong_base=self._validate_mock_range(['c3'],[status(),status()],{'c3':ordinary},stale)
+  self.assertEqual(wrong_base,['range authorization denied: named maintenance range does not match its unspent grant'])
+  wrong_source=h.Grant('ADR-source','P3-F02',frozenset(ordinary),'maintenance','other-source','other-base')
+  wrong_source_errors=self._validate_mock_range(['c4'],[status(),status()],{'c4':ordinary},wrong_source)
+  self.assertEqual(len(wrong_source_errors),1)
+  self.assertIn('spans lanes or falls outside every active lane',wrong_source_errors[0])
+  self.assertTrue(wrong_source_errors[0].endswith('game/ordinary/outside.gd'),wrong_source_errors)
 
  def test_change_policy_judges_lanes_from_prior_status(self):
   gate = lambda fid, owned: json.dumps({'schema_version': 1, 'feature_id': fid, 'lane': {'owned_paths': owned, 'hub_claims': [],

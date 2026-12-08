@@ -192,6 +192,8 @@ Semantic drift inside an allowed directory still counts as scope drift. Examples
 
 Lane ownership (ADR-0032) is machine-checked only at path level. This manual audit stays mandatory.
 
+For an explicitly owner-accepted maintenance grant, the default human route requires a distinct eligible GitHub `APPROVED` PullRequestReview and separate owner comment; REST identity/body/time must be reconciled with the authenticated GraphQL PullRequestReview node at attestation and immediately pre-merge, including null `lastEditedAt`, false `includesCreatedEdit` and zero edits. The only alternate route is the exact `- **Authorized review mode:** solo-advisor` header on a newly published maintenance ADR. Solo uses two separate owner-authenticated REST IssueComments, advisor report then owner approval, and both comment IDs must be reconciled with authenticated GraphQL IssueComment nodes with matching author/body/timestamps, null `lastEditedAt`, false `includesCreatedEdit` and zero `userContentEdits.totalCount`; markers bind grant, repository, PR, base, head, candidate tree and advisor session or reviewer/artifact SHA-256. Unknown, duplicate, historical or feature-grant uses are rejected. ADR-0035's bootstrap is one-use and does not relax scope, prior-base, review-integrity, CI, merge or grant-consumption gates.
+
 ### Tier L patch review
 
 For a Tier L patch, the reviewer confirms all of the following, or reclassifies the change as Tier F:

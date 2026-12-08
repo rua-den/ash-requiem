@@ -51,7 +51,8 @@ def adr_relaxed(path:str|None)->bool:
     return bool(m) and int(m.group(1))>=RELAXED_ADR_FROM
 def adr_text_is_accepted(text:str|None,path:str|None=None)->bool:
     if not text: return False
-    status=bool(re.search(r"^- \*\*Status:\*\*\s+ACCEPTED\s*$",text,re.MULTILINE))
+    status_re=r"^- (?:Status:|\*\*Status:\*\*)\s+ACCEPTED\s*$" if adr_relaxed(path) else r"^- \*\*Status:\*\*\s+ACCEPTED\s*$"
+    status=bool(re.search(status_re,text,re.MULTILINE))
     decision_re=r"^- (?:Decision:|\*\*Decision:\*\*)\s+ACCEPTED\s*$" if adr_relaxed(path) else r"^- Decision:\s+ACCEPTED\s*$"
     decision=bool(re.search(decision_re,text,re.MULTILINE))
     owner=re.search(r"^- (?:Accepted by|Accepted/rejected by):\s+(.+?)\s*$",text,re.MULTILINE)
@@ -177,6 +178,15 @@ def validate_lanes(status:dict[str,Any],features:dict[str,Any],active:list[str],
             claimed={h.casefold() for h in owned[a]['hub_claims']}
             for hub in owned[b]['hub_claims']:
                 if hub.casefold() in claimed: errors.append(f"hub file {hub} is claimed by both {a} and {b}")
+    known_features=set(FEATURE_DEPENDENCIES)
+    for fid in ids:
+        for other in known_features:
+            if fid == other: continue
+            for claim in owned[fid].get('owned_paths',[]):
+                for reserved in reserved_feature_path(other,status):
+                    root=reserved.rstrip('/')
+                    if lane_path_overlaps(claim.casefold(), (root+'/**').casefold() if reserved.endswith('/') else root.casefold()):
+                        errors.append(f"{fid} lane may not claim reserved path for {other}: {claim} / {reserved}")
 def _norm(path:str)->str:
     return (path[:-4] if path.endswith('.uid') else path).casefold()
 def lane_owns(lane:dict[str,Any]|None,path:str)->bool:
@@ -185,6 +195,11 @@ def lane_owns(lane:dict[str,Any]|None,path:str)->bool:
     if target in {h.casefold() for h in SHARED_HUB_FILES}:
         return target in {h.casefold() for h in lane.get('hub_claims',[])}
     return any(lane_path_covers(p.casefold(),target) for p in lane.get('owned_paths',[]))
+def reserved_feature_path(fid:str,status:dict[str,Any])->set[str]:
+    """Every lane reserves its own spec and evidence tree for classification."""
+    entry=(status.get('features') or {}).get(fid)
+    spec=entry.get('spec') if isinstance(entry,dict) else None
+    return ({spec} if isinstance(spec,str) else set()) | {f'docs/evidence/{fid}/'}
 def lane_covers(fid:str,lane:dict[str,Any]|None,grant_patterns:set[str],path:str)->bool:
     folded=path.casefold()
     return (lane_owns(lane,path) or path in LANE_SHARED_LEDGERS
@@ -208,7 +223,16 @@ def validate_lane_ownership(status:dict[str,Any],changed:list[str]|set[str],read
     changed=sorted(changed)
     if not changed or is_adr_publication(changed): return None
     entries=changed_feature_entries(status,current_status) if current_status is not None else set()
-    fitting=[fid for fid in lanes if all(lane_covers(fid,owned.get(fid),grant_patterns.get(fid,set()),p) for p in changed)]
+    def fits(fid:str)->bool:
+        for p in changed:
+            if not lane_covers(fid,owned.get(fid),grant_patterns.get(fid,set()),p): return False
+            for other in FEATURE_DEPENDENCIES:
+                if other == fid: continue
+                if any(p.casefold()==r.casefold() or (r.endswith('/') and p.casefold().startswith(r.casefold()))
+                       for r in reserved_feature_path(other,status)):
+                    return False
+        return True
+    fitting=[fid for fid in lanes if fits(fid)]
     if len(fitting)>1 and not all(p in LANE_SHARED_LEDGERS for p in changed):
         errors.append(f"{label}: change is ambiguous between lanes {fitting}; deliver each lane separately"); return None
     if len(fitting)==1:
@@ -218,6 +242,8 @@ def validate_lane_ownership(status:dict[str,Any],changed:list[str]|set[str],read
         return fid
     phase=status.get('active_phase')
     if fitting:  # ledger-only integration bookkeeping
+        if len(entries)>1:
+            errors.append(f"{label}: shared-ledger bookkeeping may change only one feature entry, found: {sorted(entries)}")
         if any(f.split('-')[0]!=phase for f in entries): errors.append(f"{label}: status bookkeeping may change only active-phase entries")
         return None
     patch=tier_l_feature(status,changed,reader,current_reader,owned,errors,label)

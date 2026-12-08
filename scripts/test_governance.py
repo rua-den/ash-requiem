@@ -179,6 +179,34 @@ class LaneTests(unittest.TestCase):
   self.assertTrue(any('only its own PROJECT_STATUS entry' in x for x in e))
   lane,e=self.own(['docs/evidence/P3-F03/gate.json','docs/evidence/P3-F02/gate.json'],s,r); self.assertTrue(e)
   self.assertEqual(self.own(['docs/decisions/ADR-0033-next.md'],s,r),(None,[]))
+ def test_reserved_other_lane_spec_and_evidence_rejected(self):
+  s,r=self.three()
+  s['features']['P3-F02']['spec']='docs/features/P3-F02-heavy-or-delayed-branch.md'
+  s['features']['P3-F03']['spec']='docs/features/P3-F03-dash.md'
+  s['features']['P3-F04']['spec']='docs/features/P3-F04-guard.md'
+  files=dict(self.files)
+  files['docs/features/P3-F02-heavy-or-delayed-branch.md']='spec'
+  files['docs/features/P3-F03-dash.md']='spec'
+  files['docs/features/P3-F04-guard.md']='spec'
+  e=[]; status_module.validate_lane_ownership(s,['game/combat/dash/a.gd','docs/evidence/P3-F02/readiness.md'],files.get,{},e,'fixture')
+  self.assertTrue(e)
+  e=[]; status_module.validate_lane_ownership(s,['docs/evidence/P3-F02/readiness.md'],files.get,{},e,'fixture')
+  self.assertFalse(e)
+ def test_active_lane_cannot_claim_inactive_feature_reservations(self):
+  s,r=self.status(['P3-F02'],{'P3-F02':lane_gate('P3-F02',['game/combat/heavy/**','docs/evidence/P3-F05/**','docs/features/P3-F05-inactive.md'])})
+  s['features']['P3-F05']={'status':'PLANNED','spec':'docs/features/P3-F05-inactive.md'}
+  e=self.lanes(s,r)
+  self.assertTrue(any('reserved path for P3-F05' in x for x in e),e)
+  lane,errors=self.own(['game/combat/heavy/a.gd','docs/evidence/P3-F05/x.md'],s,r)
+  self.assertTrue(errors)
+ def test_shared_ledger_may_move_only_one_entry(self):
+  s,r=self.three(); cur=copy.deepcopy(s)
+  cur['features']['P3-F02']['status']='IN_PROGRESS'; cur['features']['P3-F03']['status']='IN_PROGRESS'
+  e=[]; status_module.validate_lane_ownership(s,['docs/PROJECT_STATUS.json'],r,{},e,'fixture',cur,r)
+  self.assertTrue(any('only one feature entry' in x for x in e))
+  cur=copy.deepcopy(s); cur['features']['P3-F02']['status']='IN_PROGRESS'; e=[]
+  status_module.validate_lane_ownership(s,['docs/PROJECT_STATUS.json'],r,{},e,'fixture',cur,r)
+  self.assertFalse(any('only one feature entry' in x for x in e))
  def test_widening_lane_needs_new_owner_start(self):
   s,r=self.three(); widened=dict(self.files)
   widened['docs/evidence/P3-F02/gate.json']=lane_gate('P3-F02',['game/combat/heavy/**','game/ui/**'],['game/player/player.gd'])
@@ -200,4 +228,9 @@ class LaneTests(unittest.TestCase):
   # No retroactive acceptance: ADR-0030 and path-less callers keep strict parsing.
   self.assertFalse(status_module.adr_text_is_accepted(text,'docs/decisions/ADR-0030-p3-f01-sword-arc-presentation.md'))
   self.assertFalse(status_module.adr_text_is_accepted(text))
+  for status in ('- Status: ACCEPTED','- **Status:** ACCEPTED'):
+   for decision in ('- Decision: ACCEPTED','- **Decision:** ACCEPTED'):
+    self.assertTrue(status_module.adr_text_is_accepted(status+'\n'+decision+'\n- Accepted by: repository owner','docs/decisions/ADR-0035-x.md'))
+  legacy='- Status: ACCEPTED\n- Decision: ACCEPTED\n- Accepted by: repository owner'
+  self.assertFalse(status_module.adr_text_is_accepted(legacy,'docs/decisions/ADR-0030-p3-f01-sword-arc-presentation.md'))
 if __name__=='__main__': unittest.main(verbosity=2)

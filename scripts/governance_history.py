@@ -17,7 +17,8 @@ import validate_commit_message as commit_policy
 from governance_config import *
 from governance_io import TextReader, fs_reader, SnapshotReader, SnapshotError
 from governance_gate import validate_feature_gate
-from governance_status import adr_text_is_accepted, active_features_of, validate_lane_ownership, validate_status as _validate_status
+from governance_status import (adr_text_is_accepted, active_features_of, changed_feature_entries,
+                               validate_lane_ownership, validate_status as _validate_status)
 from governance_provenance import ref_has_provenance_scanner, validate_provenance_ref
 from governance_skills import installed_required, validate_skill_snapshot
 
@@ -28,6 +29,10 @@ BOOTSTRAP_BASE = 'c94475aa0cc10e4a92aa577d5b6443638cbfdcdf'
 BOOTSTRAP_ID = 'ADR-0013/0014'
 BOOTSTRAP_REF = 'codex/skill-auth-bootstrap'
 BOOTSTRAP_PATHS = frozenset({'scripts/governance_history.py', 'scripts/test_governance_hardening.py', 'docs/GOVERNANCE_ENFORCEMENT.md'})
+SOLO_BOOTSTRAP_PATH = 'docs/decisions/ADR-0035-ci48-governance-repair.md'
+SOLO_BOOTSTRAP_BLOB = 'b7d9306fcbaa695166947bd349f0e08ebcd9474d'
+SOLO_BOOTSTRAP_PUBLICATION = 'a577ee904570198f27e56fadc7fdd93861d133da'
+SOLO_BOOTSTRAP_REF = 'codex/ci48-governance-repair'
 SHA = re.compile(r'[0-9a-f]{40}')
 # Pin immutable historical text, not just the ADR number. A proposed or altered
 # record cannot inherit the compatibility exception. QA paths never enter the
@@ -99,6 +104,7 @@ class Grant:
     candidate: str = ''
     decision_path: str = ''
     decision_blob: str = ''
+    review_mode: str = ''
 
 
 def require(condition: Any, message: str) -> None:
@@ -145,6 +151,13 @@ def changed_files_between(base: str, head: str) -> list[str]:
 
 def changed_files_for_commit(parent: str, commit: str) -> list[str]:
     return changed_files_between(parent, commit)
+
+def changed_entries_across_range(deltas: Iterable[tuple[str,str,set[str],bool]]) -> set[str]:
+    """Union status entries changed by every commit, including split ledgers."""
+    moved=set()
+    for commit, parent, _, _ in deltas:
+        moved.update(changed_feature_entries(load_status_from_ref(parent), load_status_from_ref(commit)))
+    return moved
 
 
 def text_from_ref(ref: str, path: str) -> str | None:
@@ -284,7 +297,7 @@ def grants_at_ref(ref: str) -> tuple[Grant, ...]:
             require(set(f) <= ordinary, 'unknown feature grant restriction: ' + path)
             grants.append(Grant(path, feature, frozenset(paths)))
         elif f.get('Authorization kind') == 'maintenance':
-            expected = ordinary | {'Authorized repository', 'Authorized source ref', 'Authorized destination ref', 'Authorization planning base'}
+            expected = ordinary | {'Authorized repository', 'Authorized source ref', 'Authorized destination ref', 'Authorization planning base', 'Authorized review mode'}
             require(set(f) <= expected and f.get('Authorized repository') == str(REPOSITORY_ID) and
                     f.get('Authorized destination ref') == 'refs/heads/main', 'unknown maintenance grant restriction: ' + path)
             source = f.get('Authorized source ref', '')
@@ -292,9 +305,18 @@ def grants_at_ref(ref: str) -> tuple[Grant, ...]:
                     '..' not in source and not source.endswith('/') and '//' not in source and
                     not any(c in p for p in paths for c in '*?['), 'maintenance requires exact paths and source')
             require(source != 'refs/heads/' + BOOTSTRAP_REF, 'bootstrap source is reserved and cannot be reissued')
-            base = authorization_base(path, oid(f.get('Authorization planning base')), ref)
+            planning_base = oid(f.get('Authorization planning base'))
+            base = authorization_base(path, planning_base, ref)
+            mode = f.get('Authorized review mode', '')
+            require(mode in {'', 'solo-advisor'}, 'unknown authorized review mode: ' + path)
+            if mode == 'solo-advisor':
+                require(path != SOLO_BOOTSTRAP_PATH or digest == SOLO_BOOTSTRAP_BLOB,
+                        'solo-advisor bootstrap grant must bind its immutable ADR-0035 blob')
+                require(solo_bootstrap_integrated(planning_base), 'solo-advisor requires an integrated ADR-0035 bootstrap')
+            if path == SOLO_BOOTSTRAP_PATH and digest == SOLO_BOOTSTRAP_BLOB:
+                mode = 'solo-advisor'
             grants.append(Grant(path + '@' + digest, feature, frozenset(paths), 'maintenance', source[11:], base,
-                                decision_path=path, decision_blob=digest))
+                                decision_path=path, decision_blob=digest, review_mode=mode))
         else:
             raise Denied('unsupported authorization kind: ' + path)
     ancestry = subprocess.run(['git', 'merge-base', '--is-ancestor', BOOTSTRAP_BASE, ref or 'HEAD'], cwd=ROOT,
@@ -308,6 +330,47 @@ def grants_at_ref(ref: str) -> tuple[Grant, ...]:
     require(len({g.source for g in maintenance}) == len(maintenance) and
             len({g.base for g in maintenance}) == len(maintenance), 'ambiguous or reused maintenance source/base')
     return tuple(grants)
+
+def solo_bootstrap_integrated(ref: str) -> bool:
+    """Require ADR-0035's exact preserving merge and nine-path candidate."""
+    try:
+        require(commit_oid(ref) != SOLO_BOOTSTRAP_PUBLICATION, 'ADR-0035 publication is not integrated')
+        adr=text_from_ref(SOLO_BOOTSTRAP_PUBLICATION, SOLO_BOOTSTRAP_PATH)
+        require(adr is not None and blob_identity(adr)==SOLO_BOOTSTRAP_BLOB, 'ADR-0035 blob is not immutable')
+        _, authorized=parse_adr_authorization(adr, SOLO_BOOTSTRAP_PATH)
+        for commit in git_required(['rev-list','--first-parent','--reverse',f'{SOLO_BOOTSTRAP_PUBLICATION}..{ref}']).splitlines():
+            ps=parents(commit)
+            if len(ps) != 2 or ps[0] != SOLO_BOOTSTRAP_PUBLICATION: continue
+            candidate=ps[1]
+            if parents(candidate) != [SOLO_BOOTSTRAP_PUBLICATION]: continue
+            if tree_oid(commit) != tree_oid(candidate): continue
+            if set(changed_files_between(SOLO_BOOTSTRAP_PUBLICATION,candidate)) != authorized: continue
+            code=text_from_ref(candidate,'scripts/governance_history.py') or ''
+            if 'solo_bootstrap_integrated' not in code: continue
+            # The local shape is necessary but not authoritative. Reconcile it
+            # with the one immutable GitHub delivery and its exact owner records.
+            history=api_list('/pulls', {'state':'all','head':'rua-den:'+SOLO_BOOTSTRAP_REF})
+            require(len(history)==1, 'ADR-0035 bootstrap source has missing or ambiguous PR history')
+            pr=api('/pulls/'+str(history[0].get('number')))
+            require(pr.get('state')=='closed' and pr.get('merged') is True and
+                    pr.get('merge_commit_sha')==commit, 'ADR-0035 bootstrap PR is not the exact preserving integration')
+            grant=Grant(SOLO_BOOTSTRAP_PATH+'@'+SOLO_BOOTSTRAP_BLOB, 'P3-F02', frozenset(authorized),
+                        'maintenance', SOLO_BOOTSTRAP_REF, SOLO_BOOTSTRAP_PUBLICATION,
+                        decision_path=SOLO_BOOTSTRAP_PATH, decision_blob=SOLO_BOOTSTRAP_BLOB,
+                        review_mode='solo-advisor')
+            require(pr_identity(pr, grant, SOLO_BOOTSTRAP_PUBLICATION, candidate)==pr.get('number') and
+                    pr.get('base',{}).get('repo',{}).get('id')==REPOSITORY_ID and
+                    pr.get('head',{}).get('repo',{}).get('id')==REPOSITORY_ID, 'ADR-0035 bootstrap PR binding mismatch')
+            mapped=api_list('/commits/'+commit+'/pulls')
+            require(len(mapped)==1 and mapped[0].get('number')==pr.get('number'), 'ADR-0035 integration commit has missing or ambiguous PR mapping')
+            remote=api('/git/commits/'+commit)
+            require(remote.get('sha')==commit and [p.get('sha') for p in remote.get('parents',[])]==[SOLO_BOOTSTRAP_PUBLICATION,candidate] and
+                    remote.get('tree',{}).get('sha')==tree_oid(candidate), 'ADR-0035 preserving integration receipt mismatch')
+            attestations(pr, grant, SOLO_BOOTSTRAP_PUBLICATION, candidate)
+            return True
+        return False
+    except Denied:
+        return False
 
 
 def parents(commit: str) -> list[str]:
@@ -432,6 +495,8 @@ SINGLE_OWNER_PR = 19
 SINGLE_OWNER_DECISION = 7374257365
 SINGLE_OWNER_DECISION_HASH = '9a62bb562d8cf95c2d10c5d156ca1b4aaa0fcbb5690c320863737d582b731c06'
 ADVISOR_SESSION = re.compile(r'(?:https://chatgpt\.com/(?:c|share)/|codex://threads/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+ADVISOR_ARTIFACT_BEGIN = 'AR_ADVISOR_ARTIFACT_BEGIN'
+ADVISOR_ARTIFACT_END = 'AR_ADVISOR_ARTIFACT_END'
 
 
 def body_hash(body: str) -> str:
@@ -517,11 +582,89 @@ def single_owner_attestations(comments: list, binding: dict, merged_at: str | No
     # Independence and review quality are externally verified by that owner.
     return report['id'], approval['id']
 
+def solo_advisor_attestations(comments: list, binding: dict, merged_at: str | None = None) -> tuple[int, int]:
+    """Owner-relayed independent review for an explicitly opted-in grant."""
+    reports, approvals = [], []
+    for comment in comments:
+        if comment.get('user', {}).get('id') != OWNER_ID:
+            continue
+        body = comment.get('body')
+        if not isinstance(body, str):
+            continue
+        markers = [(name, line) for name in ('AR_ADVISOR_REVIEW', 'AR_OWNER_APPROVAL')
+                   for line in body.splitlines() if line.startswith(name + ' ')]
+        if not markers:
+            continue
+        require(len(markers) == 1, 'combined or ambiguous advisor/owner record')
+        name, line = markers[0]
+        try: data = json.loads(line[len(name)+1:])
+        except ValueError as exc: raise Denied('malformed attestation marker') from exc
+        require(isinstance(data, dict) and marker(body, name, data), 'malformed attestation marker')
+        if data.get('head') != binding['head']:
+            oid(data.get('head')); continue
+        require(owner_record(comment), 'edited or untrusted owner attestation record')
+        if name == 'AR_ADVISOR_REVIEW':
+            session = data.get('advisor_session')
+            artifact = data.get('advisor_artifact_sha256')
+            reviewer, model = data.get('reviewer'), data.get('model')
+            require(isinstance(reviewer, str) and reviewer.strip() and model == 'gpt-6.2-sol',
+                    'advisor reviewer identity/model is missing or invalid')
+            started, finished = data.get('review_started_at'), data.get('review_finished_at')
+            started, finished = timestamp(started), timestamp(finished)
+            require(started <= finished < timestamp(comment['created_at']),
+                    'advisor review timestamps are missing or out of order')
+            begin_token=ADVISOR_ARTIFACT_BEGIN+'\n'; end_token='\n'+ADVISOR_ARTIFACT_END
+            require(body.count(begin_token)==1 and body.count(end_token)==1,
+                    'missing or duplicate advisor artifact delimiters')
+            begin=body.index(begin_token)+len(begin_token); end=body.index(end_token,begin)
+            require(end > begin and end+len(end_token)==len(body), 'empty or malformed advisor artifact')
+            artifact_bytes=body[begin:end].encode('utf-8')
+            require(isinstance(artifact, str) and re.fullmatch(r'[0-9a-f]{64}', artifact) and
+                    hashlib.sha256(artifact_bytes).hexdigest() == artifact,
+                    'missing or mismatched advisor review artifact')
+            artifact_text=artifact_bytes.decode('utf-8')
+            sections=list(re.finditer(r'(?im)^\s*#+\s*(Scope|Checks|Findings)\s*$', artifact_text))
+            require(len(sections)==3 and [m.group(1).casefold() for m in sections]==['scope','checks','findings'],
+                    'advisor review artifact lacks required structure')
+            for index,section in enumerate(sections):
+                stop=sections[index+1].start() if index+1 < len(sections) else len(artifact_text)
+                require(artifact_text[section.end():stop].strip(),
+                        'advisor review artifact contains an empty required section')
+            if session is not None:
+                require(isinstance(session, str) and ADVISOR_SESSION.fullmatch(session),
+                        'unidentifiable advisor session')
+            identity = {'advisor_artifact_sha256': artifact, 'reviewer': reviewer, 'model': model,
+                        'review_started_at': started, 'review_finished_at': finished}
+            if session is not None: identity['advisor_session'] = session
+            expected = {**binding, **identity, 'verdict': 'PASS',
+                        'scope_audit': 'PASS', 'open_blocker': 0, 'open_major': 0}
+            require(marker(body, name, expected) and len(body.replace(line, '').strip()) >= 100,
+                    'advisor report is incomplete, not PASS, or bound to another delivery')
+            reports.append((comment, identity))
+        else:
+            approvals.append(comment)
+    require(len(reports) == 1 and len(approvals) == 1,
+            'missing or ambiguous separate exact-head advisor report and owner attestation')
+    report, identity = reports[0]; approval = approvals[0]
+    expected = {**binding, 'advisor_comment_id': report['id'],
+                **identity, 'advisor_report_sha256': body_hash(report['body']),
+                'independent': True, 'full_diff_reviewed': True}
+    require(approval['id'] > report['id'] and timestamp(report['created_at']) < timestamp(approval['created_at']) and
+            marker(approval['body'], 'AR_OWNER_APPROVAL', expected),
+            'owner did not separately attest to the exact independent report and full diff')
+    if merged_at is not None:
+        require(timestamp(approval['created_at']) < timestamp(merged_at),
+                'advisor and owner attestations must predate the integration')
+    return report['id'], approval['id']
+
 
 def attestations(pr: dict, grant: Grant, base: str, candidate: str) -> tuple[int, int]:
     number = pr_identity(pr, grant, base, candidate)
     binding = {'grant': grant.identity, 'repo': REPOSITORY_ID, 'pr': number, 'base': base, 'head': candidate}
     merged_at = timestamp(pr.get('merged_at')) if pr.get('merged') is True else None
+    if grant.review_mode == 'solo-advisor':
+        return solo_advisor_attestations(api_list(f'/issues/{number}/comments'),
+                                         {**binding, 'tree': tree_oid(candidate)}, merged_at)
     if grant.identity == BOOTSTRAP_ID:
         require(number == SINGLE_OWNER_PR, 'bootstrap is bound to PR #19')
         return single_owner_attestations(api_list(f'/issues/{number}/comments'), binding, merged_at)
@@ -598,10 +741,24 @@ def maintenance_delivery(grant: Grant, base: str, head: str) -> None:
                 pr['state'] == 'open' and not pr['merged'] and not pr['draft'], 'wrong, draft, or already integrated PR')
         require(remote_ref('main') == base and remote_ref(grant.source) == candidate, 'moved source or destination; re-review required')
         synthetic = oid(os.environ.get('GITHUB_SHA'))
-        merge = api('/git/commits/' + synthetic)
-        require(os.environ.get('GITHUB_REF') == f'refs/pull/{number}/merge' and pr['merge_commit_sha'] == synthetic and
-                merge['sha'] == synthetic and [p['sha'] for p in merge['parents']] == [base, candidate] and
-                merge['tree']['sha'] == tree_oid(candidate), 'unverified synthetic governance merge')
+        require(os.environ.get('GITHUB_REF') == f'refs/pull/{number}/merge',
+                'unverified synthetic governance merge')
+        # GitHub can regenerate the live PR test merge after a reopen while
+        # the trusted event still carries the earlier merge in GITHUB_SHA.
+        # Only the explicitly authorized solo-advisor route may reconcile the
+        # two identities; ordinary human deliveries retain the historical
+        # single-object binding.
+        live_synthetic = oid(pr.get('merge_commit_sha'))
+        synthetic_objects = [(synthetic, api('/git/commits/' + synthetic))]
+        if grant.review_mode == 'solo-advisor':
+            synthetic_objects.append((live_synthetic, api('/git/commits/' + live_synthetic)))
+        else:
+            require(live_synthetic == synthetic, 'unverified synthetic governance merge')
+        for merge_sha, merge in synthetic_objects:
+            require(merge.get('sha') == merge_sha and
+                    [p.get('sha') for p in merge.get('parents', [])] == [base, candidate] and
+                    merge.get('tree', {}).get('sha') == tree_oid(candidate),
+                    'unverified synthetic governance merge')
         require(head in (candidate, synthetic), 'checkout differs from exact product head and verified test merge')
         if head == synthetic:
             require(parents(head) == [base, candidate] and tree_oid(head) == tree_oid(candidate), 'local synthetic merge mismatch')
@@ -649,7 +806,8 @@ def local_qa_preflight(grant: Grant, base: str, head: str, reader: TextReader, s
 
 def scoped_patterns(grants: tuple[Grant, ...], features: str | Iterable[str], changed: set[str], base: str,
                     head: str, reader: TextReader, staged: bool = False,
-                    qa_delivery: tuple[str, str] | None = None) -> set[str]:
+                    qa_delivery: tuple[str, str] | None = None,
+                    qualified_grants: set[str] | None = None) -> set[str]:
     # ADR-0032: grants resolve against every active lane. Lane ownership then
     # binds the change to exactly one lane, so no lane can use another's grant.
     features = {features} if isinstance(features, str) or features is None else set(features)
@@ -676,6 +834,7 @@ def scoped_patterns(grants: tuple[Grant, ...], features: str | Iterable[str], ch
             require(not hosted_workspace() and branch_name().strip() == grant.source, 'local authoring requires the named branch')
         else:
             maintenance_delivery(grant, base, head)
+        if qualified_grants is not None: qualified_grants.add(grant.identity)
         return set(grant.paths)
     qa = [g for g in restricted if g.kind == 'qa' and g.feature in features and g.source == branch_name().strip()]
     if qa:
@@ -683,6 +842,7 @@ def scoped_patterns(grants: tuple[Grant, ...], features: str | Iterable[str], ch
         require(not hosted_workspace(), 'QA preflight must verify actual remote tip locally before publishing')
         qa_base, qa_head = qa_delivery if qa_delivery is not None else (base, head)
         local_qa_preflight(qa[0], qa_base, qa_head, reader, staged)
+        if qualified_grants is not None: qualified_grants.add(qa[0].identity)
         return set(qa[0].paths)
     # Ordinary grants retain only their own eligible path permissions. A
     # restricted QA/maintenance grant is never added to this list.
@@ -719,17 +879,23 @@ def validate_accepted_adr_immutability(changed: Iterable[str], previous_reader: 
                 errors.append(f'{label}: accepted ADR is immutable; supersede it with a new ADR: {path}')
 
 
-def lane_grant_patterns(grants: Iterable[Grant] | None, status: dict[str, Any] | None) -> dict[str, set[str]]:
+def lane_grant_patterns(grants: Iterable[Grant] | None, status: dict[str, Any] | None,
+                        eligible: set[str] | None = None) -> dict[str, set[str]]:
     lanes = set(active_features_of(status))
     result: dict[str, set[str]] = {}
     for grant in grants or ():
         if grant.feature in lanes:
+            # A restricted grant contributes lane ownership only after the
+            # actual source/base/scope decision has qualified it.
+            if grant.kind != 'feature' and eligible is not None and grant.identity not in eligible:
+                continue
             result.setdefault(grant.feature, set()).update(grant.paths)
     return result
 
 
 def validate_change_policy(previous_status, current_status, changed, errors, previous_reader,
-                           current_reader, authorization_patterns, label, grants=None):
+                           current_reader, authorization_patterns, label, grants=None,
+                           eligible_grants: set[str] | None = None):
     if previous_status is None:
         errors.append(f'{label}: previous status unavailable')
         return
@@ -743,7 +909,8 @@ def validate_change_policy(previous_status, current_status, changed, errors, pre
         errors.append(f"{label}: protected files changed without a pre-existing owner-accepted ADR authorized for {active_features_of(current_status)}: " + ', '.join(unauthorized))
     # ADR-0032: lane ownership is judged against the lanes of the prior status,
     # so a change cannot widen its own lane or add a lane to escape the check.
-    validate_lane_ownership(previous_status, changed, previous_reader, lane_grant_patterns(grants, previous_status), errors, label,
+    validate_lane_ownership(previous_status, changed, previous_reader, lane_grant_patterns(grants, previous_status,
+                                eligible_grants), errors, label,
                             current_status, current_reader)
 
 
@@ -763,8 +930,10 @@ def validate_staged_policy(status: dict[str, Any], errors: list[str]) -> None:
         if any(ADR_PATH_RE.fullmatch(p) for p in changed):
             grants_at_ref('')  # Reject invalid prospective grants before acceptance.
         base_grants = grants_at_ref(base)
-        patterns = scoped_patterns(base_grants, active_features_of(current), set(changed), base, base, reader, True)
-        validate_change_policy(previous, current, changed, errors, reader_for_ref(base), reader, patterns, 'staged change', base_grants)
+        qualified=set()
+        patterns = scoped_patterns(base_grants, active_features_of(current), set(changed), base, base, reader, True,
+                                   qualified_grants=qualified)
+        validate_change_policy(previous, current, changed, errors, reader_for_ref(base), reader, patterns, 'staged change', base_grants, qualified)
     except (Denied, SnapshotError, KeyError, TypeError, AttributeError, OSError, UnicodeError) as exc:
         errors.append('staged authorization denied: ' + str(exc))
 
@@ -813,6 +982,10 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
             changed = set(changed_files_for_commit(parent, commit))
             deltas.append((commit, parent, changed, len(ps) > 1))
         all_changed = set().union(*(d[2] for d in deltas)) if deltas else set()
+        if all_changed and all_changed <= LANE_SHARED_LEDGERS:
+            moved=changed_entries_across_range(deltas)
+            if len(moved)>1:
+                errors.append(f'range: shared-ledger bookkeeping may change only one feature entry, found: {sorted(moved)}')
         active = active_features_of(base_status)
         global_patterns = None
         source = branch_name().strip() if not hosted_workspace() else ''
@@ -823,8 +996,10 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
         if named:
             require(len(named) == 1 and all_changed == named[0].paths and base == named[0].base,
                     'named maintenance range does not match its unspent grant')
+        qualified_global=set()
         if named or any(g.kind == 'maintenance' and g.base == base and all_changed & g.paths for g in grants):
-            global_patterns = scoped_patterns(grants, active, all_changed, base, head, reader_for_ref(head))
+            global_patterns = scoped_patterns(grants, active, all_changed, base, head, reader_for_ref(head),
+                                              qualified_grants=qualified_global)
         activated = ref_has_provenance_scanner(base)
         for commit, parent, changed, is_merge in deltas:
             previous, current = load_status_from_ref(parent), load_status_from_ref(commit)
@@ -837,9 +1012,14 @@ def validate_ref_range(base_ref: str, head_ref: str, errors: list[str]) -> None:
             # Its actual first-parent publication history must still be valid.
             if is_merge or any(ADR_PATH_RE.fullmatch(p) for p in changed):
                 grants_at_ref(commit)  # Validate publication; authority remains grants_at_ref(base).
-            patterns = global_patterns if global_patterns is not None else scoped_patterns(
-                grants, active_features_of(current), changed, base, head, reader, qa_delivery=(parent, commit))
-            validate_change_policy(previous, current, sorted(changed), errors, reader_for_ref(parent), reader, patterns, f'commit {commit[:12]}', grants)
+            if global_patterns is not None:
+                patterns=global_patterns; eligible=qualified_global
+            else:
+                qualified=set()
+                patterns = scoped_patterns(grants, active_features_of(current), changed, base, head, reader,
+                                           qa_delivery=(parent, commit), qualified_grants=qualified)
+                eligible=qualified
+            validate_change_policy(previous, current, sorted(changed), errors, reader_for_ref(parent), reader, patterns, f'commit {commit[:12]}', grants, eligible)
             validate_remote_commit_message(commit, previous, errors)
             if activated or ref_has_provenance_scanner(commit):
                 validate_provenance_ref(commit, errors)
