@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Non-headless contact sheets of the sword clips from the real combat camera setup.
-#   godot --path . --script res://tests/playtest/weapon_screens.gd -- <out_dir> [zoom_size]
+#   godot --path . --script res://tests/tools/capture/weapon_screens.gd -- <out_dir> [zoom_size]
 # Each PNG shows several poses of one clip side by side (one player per time slice).
 
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"

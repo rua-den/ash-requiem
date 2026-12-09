@@ -3,7 +3,7 @@ extends SceneTree
 # Weapon framework smoke: instant switch, cooldown, switch-cancel combo carry, charge hold, legacy path.
 #   godot --headless --path . --script res://tests/playtest/weapon_switch_smoke.gd
 
-const STUB := preload("res://tests/playtest/issen_stub_enemy.gd")
+const STUB := preload("res://tests/playtest/support/issen_stub_enemy.gd")
 const KEY_J := 74
 const KEY_K := 75
 const KEY_SWITCH := KEY_TAB

@@ -12,7 +12,7 @@ const LIFETIME_FRAMES := 6
 const SPARK_AMOUNTS := [14, 18, 20, 36, 70]
 const SPARKS_PER_AMOUNT := 4
 const ASH_BURSTS := 4
-const BODY_SHADER := preload("res://game/vfx/ash_body.gdshader")
+const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 
 var _frames := 0
 

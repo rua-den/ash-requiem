@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Windowed kill-hitch profiler (not a smoke).
-#   godot --path . --resolution 1280x720 --script res://tests/playtest/enemy_kill_profile.gd -- [kills]
+#   godot --path . --resolution 1280x720 --script res://tests/tools/diagnostics/enemy_kill_profile.gd -- [kills]
 # Kills grunts one by one via HitReceiver.apply_damage and prints the worst frame time around each kill.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"

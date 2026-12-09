@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Windowed in-game screenshots: playtest arena, loadout [katana, <weapon>], Tab-switch, real attacks.
-#   godot --path . --script res://tests/playtest/weapon_content_ingame.gd -- <out_dir> <weapon_id> [zoom]
+#   godot --path . --script res://tests/tools/capture/weapon_content_ingame.gd -- <out_dir> <weapon_id> [zoom]
 
 var _player: Node3D
 var _arena: Node

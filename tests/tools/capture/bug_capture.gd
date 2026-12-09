@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Windowed capture for visual bug hunting. Usage:
-#   godot --path . --script res://tests/playtest/bug_capture.gd -- <out_dir>
+#   godot --path . --script res://tests/tools/capture/bug_capture.gd -- <out_dir>
 
 var _out := ""
 var _arena: Node

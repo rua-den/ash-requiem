@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Non-headless visual capture of the real arena (PLAY mode).
-#   godot --path . --resolution 1280x720 --script res://tests/playtest/visual_capture.gd -- <out_dir> [wait_seconds] [x,z]
+#   godot --path . --resolution 1280x720 --script res://tests/tools/capture/visual_capture.gd -- <out_dir> [wait_seconds] [x,z]
 # Writes visual_full.png, visual_close.png (centre crop, 2x) and prints the FPS after warmup.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"

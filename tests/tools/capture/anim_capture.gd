@@ -2,7 +2,7 @@ extends SceneTree
 
 # Windowed capture of walk cycles (player, grunt, elite) from the game's 45 deg yaw / 52 deg pitch
 # orthographic camera. Writes contact sheets of 6 frames (0.1 s apart) per subject.
-#   godot --path . --resolution 1280x720 --script res://tests/playtest/anim_capture.gd -- <out_dir> [ortho_size]
+#   godot --path . --resolution 1280x720 --script res://tests/tools/capture/anim_capture.gd -- <out_dir> [ortho_size]
 
 const KEY_W := 87
 const GRUNT := preload("res://game/enemy/grunt.tscn")

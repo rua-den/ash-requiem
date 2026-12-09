@@ -4,7 +4,7 @@ extends Node3D
 ## Each row is one unshaded quad using ash_bar.gdshader (billboards itself, ignores depth).
 ## Lives outside "Body" so the body material override never touches it.
 
-const BAR_SHADER := preload("res://game/vfx/ash_bar.gdshader")
+const BAR_SHADER := preload("res://game/vfx/shaders/ash_bar.gdshader")
 const IDLE_HIDE_SECONDS := 3.0
 const FADE_SPEED := 4.0
 const CHIP_DELAY := 0.35

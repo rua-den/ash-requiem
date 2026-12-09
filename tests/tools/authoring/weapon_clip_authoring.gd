@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Authoring script for game/combat/moveset/player_animations.tres (sword clips).
-# Run: godot --headless --path . --script res://tests/playtest/weapon_clip_authoring.gd
+# Run: godot --headless --path . --script res://tests/tools/authoring/weapon_clip_authoring.gd
 # Poses are degrees; see game/player/weapon_presenter.gd for the unit conventions.
 # Row: [time, arm(yaw, elev, roll), forearm(yaw, elev), wrist(yaw, elev, roll), shoulder offset, lean, curve]
 # Every clip starts and ends on the rest pose so recovery returns to rest and chains do not pop.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Authoring tool: builds the primitive character body scenes and saves them as PackedScenes.
-##   godot --headless --path . --script res://game/characters/tools/build_models.gd
+##   godot --headless --path . --script res://tests/tools/authoring/build_character_models.gd
 ## Models face -Z, feet at y = -0.85, shoulder line at y = 0.5 (same frame as the ronin Body).
 
 const RIM_SHADER := "res://game/vfx/shaders/character_rim.gdshader"

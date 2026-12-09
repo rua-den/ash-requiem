@@ -1,6 +1,6 @@
 extends SceneTree
 # Windowed (non-headless) check of fullscreen toggling. Run without --headless:
-#   godot --path . --script res://tests/playtest/fullscreen_window_check.gd
+#   godot --path . --script res://tests/tools/diagnostics/fullscreen_window_check.gd
 var fails := 0
 func _ok(c: bool, label: String) -> void:
 	print(("PASS " if c else "FAIL ") + label)

@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Windowed capture of hit sparks, enemy bars and the ash death in the real arena.
-#   godot --path . --resolution 1280x720 --script res://tests/playtest/enemy_fx_capture.gd -- <out_dir>
+#   godot --path . --resolution 1280x720 --script res://tests/tools/capture/enemy_fx_capture.gd -- <out_dir>
 # Writes fx_spark.png, fx_bars.png, fx_death_a.png, fx_death_b.png, fx_death_c.png.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"

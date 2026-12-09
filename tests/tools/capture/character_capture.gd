@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Windowed capture of the playable characters (Training mode so all are unlocked).
-#   godot --path . --resolution 1280x720 --script res://tests/playtest/character_capture.gd -- <out_dir>
+#   godot --path . --resolution 1280x720 --script res://tests/tools/capture/character_capture.gd -- <out_dir>
 # Writes char_game_<id>.png (real game camera, cropped + enlarged), char_lineup_{idle,walk,back}.png,
 # char_<id>_ability_*.png and char_select_{training,play}.png.
 

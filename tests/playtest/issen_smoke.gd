@@ -3,7 +3,7 @@ extends SceneTree
 # Issen + hit reliability smoke. Run:
 #   godot --headless --path . --script res://tests/playtest/issen_smoke.gd
 
-const STUB := preload("res://tests/playtest/issen_stub_enemy.gd")
+const STUB := preload("res://tests/playtest/support/issen_stub_enemy.gd")
 const KEY_J := 74
 const KEY_F := 70
 const KEY_L := 76

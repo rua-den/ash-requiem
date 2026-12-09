@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Non-headless contact sheets of a weapon's rig + clips on the real player rig and combat camera.
-#   godot --path . --script res://tests/playtest/weapon_content_capture.gd -- <out_dir> <weapon_id> [zoom] [clip_filter] [spacing]
+#   godot --path . --script res://tests/tools/capture/weapon_content_capture.gd -- <out_dir> <weapon_id> [zoom] [clip_filter] [spacing]
 # Mounts the rig under Motor/ArmRig/Forearm/Sword (built-in sword meshes hidden), the offhand rig under
 # Motor/OffhandMount, replaces the animation library and saves one PNG per clip.
 

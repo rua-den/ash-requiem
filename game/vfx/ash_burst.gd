@@ -5,7 +5,7 @@ extends Node3D
 
 const LIFETIME := 2.0
 const MARK_SIZE := 1.9
-const ASH_SHADER := preload("res://game/vfx/ash_mark.gdshader")
+const ASH_SHADER := preload("res://game/vfx/shaders/ash_mark.gdshader")
 
 static var _pool: Array = []
 static var _ash_mesh: QuadMesh

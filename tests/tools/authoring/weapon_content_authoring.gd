@@ -2,7 +2,7 @@ extends SceneTree
 
 # Authoring script for the three non-katana weapons. Regenerates every data file under
 #   game/weapons/{gauntlets,twin_blades,chain_whip}/ (actions, clips, rig scenes, trail style, WeaponDef).
-# Run: godot --headless --path . --script res://tests/playtest/weapon_content_authoring.gd [-- gauntlets|twin_blades|chain_whip]
+# Run: godot --headless --path . --script res://tests/tools/authoring/weapon_content_authoring.gd [-- gauntlets|twin_blades|chain_whip]
 # Clip rows: [t, arm(yaw, elev, roll), forearm(yaw, elev), wrist(yaw, elev, roll), shoulder offset, lean, curve]
 # (degrees, see game/player/weapon_presenter.gd). Left-arm rows use the same units; the left arm is a
 # mirrored copy of the right arm hierarchy so the same pose reads symmetrically.
