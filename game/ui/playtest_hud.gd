@@ -92,6 +92,7 @@ class HpBar extends Control:
 			var tip_x := iw * f
 			draw_line(Vector2(inset + slant * 0.8 + tip_x, inset), Vector2(inset + slant * 0.2 + tip_x, inset + ih), Color(1.0, 0.85, 0.6, 0.9), 2.0)
 
+var dodge_pips: DodgePips
 var hp_bar: HpBar
 var hp_label: Label
 var info_label: Label
@@ -105,6 +106,38 @@ var death_overlay: ColorRect
 var _center_time := 0.0
 var _center_total := 1.0
 var _hint: Label
+
+## Dodge charges as small diamonds; shakes red when a dodge is refused.
+class DodgePips extends Control:
+	var charges := 3
+	var max_charges := 3
+	var _deny := 0.0
+	func _init() -> void:
+		custom_minimum_size = Vector2(120, 16)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func set_charges(c: int, m: int) -> void:
+		if c != charges or m != max_charges:
+			charges = c
+			max_charges = m
+			queue_redraw()
+	func deny() -> void:
+		_deny = 0.45
+	func _process(delta: float) -> void:
+		if _deny > 0.0:
+			_deny = maxf(_deny - delta, 0.0)
+			queue_redraw()
+	func _draw() -> void:
+		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
+		for i in max_charges:
+			var c := Vector2(8 + i * 20 + shake, 8)
+			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0), c + Vector2(0, 6), c + Vector2(-6, 0)])
+			var full := i < charges
+			var col := Color(0.95, 0.55, 0.22) if full else Color(0.35, 0.33, 0.36, 0.8)
+			if _deny > 0.0 and not full:
+				col = Color(0.95, 0.12, 0.1)
+			draw_colored_polygon(pts, col)
+			pts.append(pts[0])
+			draw_polyline(pts, Color(0.08, 0.04, 0.03, 0.9), 1.5)
 
 func _label(parent: Node, size: int, color: Color, serif := true) -> Label:
 	var l := Label.new()
@@ -153,6 +186,8 @@ func _ready() -> void:
 	hp_bar = HpBar.new()
 	top.add_child(hp_bar)
 	hp_label = _label(top, 13, MUTED)
+	dodge_pips = DodgePips.new()
+	top.add_child(dodge_pips)
 	info_label = _label(top, 15, INK)
 	state_label = _label(top, 11, Color(MUTED, 0.65))
 
@@ -258,3 +293,10 @@ func set_stats(s: Dictionary) -> void:
 	var wave_text := "TRAINING" if s.get("training", false) else "WAVE %d" % int(s.get("wave", 0))
 	info_label.text = "%s     FOES %d     SLAIN %d     %02d:%02d" % [wave_text, int(s.get("enemies_left", 0)), int(s.get("kills", 0)), int(t) / 60, int(t) % 60]
 	state_label.text = String(s.get("state", "")).to_upper()
+	if dodge_pips != null and s.has("dodge_charges"):
+		dodge_pips.set_charges(int(s["dodge_charges"]), int(s.get("dodge_max", 3)))
+
+## Called when the player presses dodge with no charge left.
+func dodge_denied() -> void:
+	if dodge_pips != null:
+		dodge_pips.deny()

@@ -473,7 +473,7 @@ func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot
 			return
 	if _player == null or not _player.has_method("receive_enemy_attack"):
 		return
-	var result := String(_player.receive_enemy_attack({"damage": dmg, "attacker_position": global_position, "attacker_id": stable_id, "unblockable": unblockable}))
+	var result := String(_player.receive_enemy_attack({"damage": dmg, "attacker_position": global_position, "attacker_id": stable_id, "unblockable": unblockable, "attack": "elite_" + get_state_label()}))
 	last_attack_result = result
 	if result == "hit":
 		attacks_landed += 1

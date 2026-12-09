@@ -420,7 +420,7 @@ func _strike(target: Variant, dist: float) -> void:
 		return
 	if not _player.has_method("receive_enemy_attack"):
 		return
-	var result := String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id}))
+	var result := String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
 	last_attack_result = result
 	if result == "hit":
 		attacks_landed += 1

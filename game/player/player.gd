@@ -3,12 +3,14 @@ extends Node3D
 signal damaged(result: Dictionary)
 signal died
 signal issen_performed(kind: String, target: Node)
+## Emitted when a dodge press is refused; reason is "no_charge" (economy spent / lockout).
+signal dodge_denied(reason: String)
 
 const DODGE_TICKS := 18
 const DODGE_INVULN_TICKS := 9
-const DODGE_MAX_IN_WINDOW := 2
+const DODGE_MAX_IN_WINDOW := 3
 const DODGE_WINDOW_TICKS := 72
-const DODGE_LOCKOUT_TICKS := 48
+const DODGE_LOCKOUT_TICKS := 30
 const DODGE_SPEED := 8.0
 const DODGE_COOLDOWN_TICKS := 9
 const DASH_WINDOW_TICKS := 9
@@ -101,6 +103,7 @@ var _guard_facing := Vector3.ZERO
 var _hit_instance_id := -1
 var _dodge_starts: Array[int] = []
 var _dodge_lockout_until := 0
+var _denied_press_tick := -1000
 var _dodge_buffer_tick := -1000
 var _dash_lock_until := 0
 var _lunge_instance := -1
@@ -420,7 +423,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		var away := motor.global_position - attacker_position if attacker_position.is_finite() else -motor.facing
 		away.y = 0.0
 		_knock_dir = away.normalized() if away.length_squared() > 0.000001 else -motor.facing
-	var result := {"outcome": outcome, "damage": applied, "raw_damage": damage, "attacker_id": int(attack.get("attacker_id", 0)), "attacker_position": attacker_position, "health": health, "max_health": max_health, "tick": physics_tick}
+	var result := {"outcome": outcome, "damage": applied, "raw_damage": damage, "attacker_id": int(attack.get("attacker_id", 0)), "attack": String(attack.get("attack", "")), "unblockable": unblockable, "attacker_position": attacker_position, "health": health, "max_health": max_health, "tick": physics_tick}
 	damaged.emit(result)
 	if outcome == "hit" and health <= 0.0:
 		_dead = true
@@ -523,6 +526,15 @@ func _pull_dodge_buffer() -> bool:
 		fresh = true
 	return fresh
 
+## Emits dodge_denied once per press when a buffered dodge cannot start for lack of charges.
+func _check_dodge_denied() -> void:
+	if _dead or _dodge_left > 0 or not _dodge_buffered() or _dodge_charges() > 0:
+		return
+	if _denied_press_tick == _last_dodge_press_tick:
+		return
+	_denied_press_tick = _last_dodge_press_tick
+	dodge_denied.emit("no_charge")
+
 func _dodge_buffered() -> bool:
 	return physics_tick - _dodge_buffer_tick <= INPUT_BUFFER_TICKS
 
@@ -600,6 +612,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		else:
 			return _dodge_step()
 	elif grounded:
+		_check_dodge_denied()
 		if _dodge_buffered() and _dodge_allowed():
 			_dodge_buffer_tick = -1000
 			_start_dodge(dir)
@@ -711,7 +724,7 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges()}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": DODGE_MAX_IN_WINDOW}
 
 # ---------------------------------------------------------------- issen
 

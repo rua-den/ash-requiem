@@ -80,6 +80,10 @@ func _ready() -> void:
 		player.connect("damaged", _on_player_damaged)
 	if player.has_signal("died"):
 		player.connect("died", _on_player_died)
+	if player.has_signal("dodge_denied"):
+		player.connect("dodge_denied", func(_r: String) -> void:
+			if hud != null and hud.has_method("dodge_denied"):
+				hud.dodge_denied())
 	logger = PlaytestLogger.new(self)
 	add_child(logger)
 	logger.bind_player(player)
@@ -146,6 +150,10 @@ func _process(_delta: float) -> void:
 		stats["max_hp"] = max_hp if max_hp != null else 1.0
 		if player.has_method("get_state_label"):
 			stats["state"] = player.get_state_label()
+		if player.has_method("get_feedback_state"):
+			var fb: Dictionary = player.get_feedback_state()
+			stats["dodge_charges"] = int(fb.get("dodge_charges", 0))
+			stats["dodge_max"] = int(fb.get("dodge_max", 3))
 	hud.set_stats(stats)
 
 func _start_next_wave() -> void:
