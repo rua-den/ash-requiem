@@ -112,9 +112,9 @@ func _run() -> void:
 	for ev in InputMap.action_get_events(&"character_ability"):
 		if ev is InputEventKey and (ev as InputEventKey).physical_keycode == KEY_U:
 			has_key = true
-		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_LEFT_SHOULDER:
+		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_Y:
 			has_pad = true
-	_check(has_key and has_pad, "ability bound to U and L1")
+	_check(has_key and has_pad, "ability bound to U and pad Y")
 
 	# ---- TRAINING: apply each character
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING

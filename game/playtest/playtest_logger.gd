@@ -104,10 +104,16 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or event.echo:
 		return
 	var action := ""
-	for item in InputMap.get_actions():
-		if not String(item).begins_with("ui_") and InputMap.event_is_action(event, item, true):
-			action = String(item)
+	# Prefer the actions the game actually uses (InputSettings list) over legacy ones sharing a key.
+	for a in InputSettings.ACTIONS:
+		if InputMap.has_action(a[0]) and InputMap.event_is_action(event, a[0], true):
+			action = String(a[0])
 			break
+	if action == "":
+		for item in InputMap.get_actions():
+			if not String(item).begins_with("ui_") and InputMap.event_is_action(event, item, true):
+				action = String(item)
+				break
 	if action == "" and not LOGGED_KEYS.has(event.physical_keycode):
 		return
 	_write({"event": "key", "key": OS.get_keycode_string(event.physical_keycode), "action": action,

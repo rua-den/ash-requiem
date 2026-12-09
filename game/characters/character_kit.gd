@@ -21,7 +21,7 @@ var _scan_tick := 0
 var _hit_counts: Dictionary = {}
 var _alive: Dictionary = {}
 
-## Registers the runtime InputMap action (key U, pad L1) when missing.
+## Registers the runtime InputMap action (key U, pad Y) when missing.
 static func ensure_action() -> void:
 	if not InputMap.has_action(ACTION):
 		InputMap.add_action(ACTION, 0.5)
@@ -36,7 +36,7 @@ static func ensure_action() -> void:
 		InputMap.action_add_event(ACTION, key)
 	if not has_pad:
 		var pad := InputEventJoypadButton.new()
-		pad.button_index = JOY_BUTTON_LEFT_SHOULDER
+		pad.button_index = JOY_BUTTON_Y
 		InputMap.action_add_event(ACTION, pad)
 
 func _ready() -> void:
