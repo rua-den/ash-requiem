@@ -8,6 +8,8 @@ const TIME_EPSILON := 1e-9
 var actions: Array[CombatAction] = []
 var animation_library: AnimationLibrary
 var opener_id: StringName = &""
+## Optional: action started by a heavy_attack press from neutral (empty = disabled).
+var neutral_heavy_id: StringName = &""
 var validation_errors: Array[Dictionary] = []
 var current_action: CombatAction
 var current_action_id: StringName = &""
@@ -118,6 +120,9 @@ func _process_edge(edge: Dictionary, grounded: bool, target_available: bool, alr
 		if action == &"attack" and current_action == null and _eligible(_index.get(opener_id), grounded, target_available):
 			_start(_index[opener_id])
 			last_decision = {"action": action, "decision": "start", "reason": "opener", "sequence": sequence}
+		elif action == &"heavy_attack" and neutral_heavy_id != &"" and _eligible(_index.get(neutral_heavy_id), grounded, target_available):
+			_start(_index[neutral_heavy_id])
+			last_decision = {"action": action, "decision": "start", "reason": "neutral_heavy", "sequence": sequence}
 		else:
 			last_decision = {"action": action, "decision": "reject", "reason": "neutral_ineligible", "sequence": sequence}
 		return current_action != null
@@ -157,6 +162,19 @@ func _resolve_queue(_simulation_tick: int, grounded: bool, target_available: boo
 	last_decision = {"action": &"attack", "decision": "drop", "reason": "queued_destination_ineligible", "sequence": -1}
 	queued_destination = &""
 	return false
+
+func has_action(action_id: StringName) -> bool:
+	return _configured and _index.has(action_id)
+
+## Starts an action directly (used by the player for dash attacks). Replaces any current action.
+func force_start(action_id: StringName) -> bool:
+	var action: CombatAction = _index.get(action_id)
+	if not _configured or action == null:
+		return false
+	_start(action)
+	queued_destination = &""
+	last_decision = {"action": action_id, "decision": "start", "reason": "forced", "sequence": -1}
+	return true
 
 func _start(action: CombatAction) -> void:
 	if action == null:

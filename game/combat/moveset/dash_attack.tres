@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+
+[sub_resource type="Curve" id="Curve_linear"]
+_data = [Vector2(0, 0), 0.0, 1.0, 0, 1, Vector2(1, 1), 1.0, 0.0, 1, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("1_action")
+action_id = &"dash_attack"
+animation_key = &"heavy_finish_anim"
+startup_seconds = 0.1
+active_seconds = 0.3
+recovery_seconds = 0.25
+hit_windows = Array[Vector2]([Vector2(0.1, 0.4)])
+movement_distance_m = 3.0
+movement_curve = SubResource("Curve_linear")
+target_policy = 0
+payload = {&"damage": 20.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.0, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.1, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"dash_attack_hit"}
+tags = Array[StringName]([&"dash"])
+source_constraint = 1
+destination_constraint = 1

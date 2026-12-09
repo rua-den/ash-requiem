@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+action_id = &"heavy_neutral"
+animation_key = &"heavy_finish_anim"
+startup_seconds = 0.25
+active_seconds = 0.1
+recovery_seconds = 0.3
+hit_windows = Array[Vector2]([Vector2(0.25, 0.35)])
+turn_windows = Array[Vector2]([Vector2(0.0, 0.05)])
+target_policy = 0
+max_correction_degrees = 15.0
+payload = {&"damage": 24.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.0, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.1, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"heavy_neutral_hit"}
+source_constraint = 1
+destination_constraint = 1
