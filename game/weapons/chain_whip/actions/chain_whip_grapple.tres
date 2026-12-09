@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_jiduq"]
+
+[resource]
+script = ExtResource("1_jiduq")
+action_id = &"chain_whip_grapple"
+animation_key = &"chain_whip_grapple_anim"
+startup_seconds = 0.2
+active_seconds = 0.15
+recovery_seconds = 0.35
+hit_windows = Array[Vector2]([Vector2(0.2, 0.35)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 5.0,
+&"hitstop_seconds": 0.06,
+&"hitstun_seconds": 0.4,
+&"knockback_speed_mps": 0.0,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"chain_whip_heavy_grapple_hit"
+}
+tags = Array[StringName]([&"grapple"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_distance_samples = 6
+arc_radius = 0.5
+arc_min_distance = 1.8
+arc_max_distance = 5.0
+arc_half_angle_degrees = 12.0

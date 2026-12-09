@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_w2wvr"]
+
+[resource]
+script = ExtResource("1_w2wvr")
+action_id = &"chain_whip_light_1"
+animation_key = &"chain_whip_light_1_anim"
+startup_seconds = 0.1
+recovery_seconds = 0.25
+hit_windows = Array[Vector2]([Vector2(0.1, 0.2)])
+queue_windows = Array[Vector2]([Vector2(0.1, 0.34)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+follow_up_ids = Array[StringName]([&"chain_whip_light_2"])
+cancels = Array[Dictionary]([{
+"destination_id": &"chain_whip_heavy_spin",
+"window": Vector2(0.2, 0.4495)
+}])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 7.0,
+&"hitstop_seconds": 0.05,
+&"hitstun_seconds": 0.35,
+&"knockback_speed_mps": 1.0,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"chain_whip_light_1_hit"
+}
+tags = Array[StringName]([&"light"])
+source_constraint = 1
+destination_constraint = 1
+arc_angle_samples = 5
+arc_distance_samples = 7
+arc_radius = 0.4
+arc_min_distance = 1.5
+arc_max_distance = 4.8
+arc_half_angle_degrees = 25.0

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_v5jmy"]
+
+[resource]
+script = ExtResource("1_v5jmy")
+action_id = &"gauntlets_counter"
+animation_key = &"gauntlets_counter_anim"
+startup_seconds = 0.05
+recovery_seconds = 0.3
+hit_windows = Array[Vector2]([Vector2(0.05, 0.15)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 20.0,
+&"hitstop_seconds": 0.14,
+&"hitstun_seconds": 0.7,
+&"knockback_speed_mps": 5.0,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"gauntlets_heavy_counter_hit"
+}
+tags = Array[StringName]([&"heavy", &"counter"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 5
+arc_radius = 0.5
+arc_min_distance = 0.6
+arc_max_distance = 1.9
+arc_half_angle_degrees = 55.0

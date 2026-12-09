@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_4y3il"]
+
+[resource]
+script = ExtResource("1_4y3il")
+action_id = &"gauntlets_light_2"
+animation_key = &"gauntlets_light_2_anim"
+startup_seconds = 0.06
+active_seconds = 0.07
+recovery_seconds = 0.2
+hit_windows = Array[Vector2]([Vector2(0.06, 0.13)])
+queue_windows = Array[Vector2]([Vector2(0.06, 0.28)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+follow_up_ids = Array[StringName]([&"gauntlets_light_3"])
+cancels = Array[Dictionary]([{
+"destination_id": &"gauntlets_heavy_charge",
+"window": Vector2(0.13, 0.3295)
+}])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 6.0,
+&"hitstop_seconds": 0.04,
+&"hitstun_seconds": 0.4,
+&"knockback_speed_mps": 0.4,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"gauntlets_light_2_hit"
+}
+tags = Array[StringName]([&"light"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.04
+arc_angle_samples = 5
+arc_radius = 0.4
+arc_min_distance = 0.6
+arc_max_distance = 1.4
+arc_half_angle_degrees = 50.0

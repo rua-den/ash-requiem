@@ -1,0 +1,1903 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_hqf3j"]
+resource_name = "gauntlets_counter_anim"
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.1, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.6981317, -0.6981317), Vector3(0, 1.5707964, 0.034906585), Vector3(0, 1.6057029, 0.06981317), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.1, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, 0.06999999), Vector3(0.28, 0.5, -0.39000002), Vector3(0.28, 0.5, -0.41000003), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.1, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 2.0594885), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.05235988), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.1, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.1, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.20943952, 0, 0), Vector3(-0.2443461, 0, 0), Vector3(-0.2443461, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.1, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -0.62831855), Vector3(0, 0, 0.19198622), Vector3(0, 0, 0.23038346), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.2217305, -0.5235988), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.1), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.9198622), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_80jeh"]
+resource_name = "gauntlets_dash_attack_anim"
+length = 0.55
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.3089969, -0.6981317), Vector3(0, 1.0471976, 0.34906584), Vector3(0, 1.0471976, 0.34906584), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, 0.05), Vector3(0.28, 0.55, -0.25), Vector3(0.28, 0.55, -0.25), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.8849556), Vector3(0, 0, 1.5707964), Vector3(0, 0, 1.5707964), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.17453292, 0, 0), Vector3(-0.41887903, 0, 0), Vector3(-0.34906584, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -0.567232), Vector3(0, 0, 0.4537856), Vector3(0, 0, 0.4537856), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.0471976, 0.34906584), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.05, -0.2), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.5707964), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.7, 0, 0), Vector3(1.45, 0, 0), Vector3(1.4, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1.33, 1), Vector3(1, 2.1, 1), Vector3(1, 2.1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0), Vector3(0.41, -0.95, -0.2), Vector3(0.41, -0.95, -0.2), Vector3(0.41, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_0gems"]
+resource_name = "gauntlets_heavy_charge_anim"
+length = 0.33
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.5235988, -1.5358897), Vector3(0, 0.5235988, -1.5358897), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.23, 0.32, 0.10000001), Vector3(0.23, 0.32, 0.10000001), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.2217305), Vector3(0, 0, 1.2217305), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.38397244, 0, 0), Vector3(0.38397244, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -1.4835298), Vector3(0, 0, -1.4835298), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.5235988, -1.5358897), Vector3(0, 0.5235988, -1.5358897), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.05, -0.18, 0.15), Vector3(0.05, -0.18, 0.15), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.2217305), Vector3(0, 0, 1.2217305), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.35, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.1), Vector3(0.41, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_08is8"]
+resource_name = "gauntlets_heavy_dive_anim"
+length = 0.72
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.34906584, -1.6580628), Vector3(0, 0.20943952, 0.5235988), Vector3(0, 0.2617994, 0.5235988), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.23, 0.6, 0.10000001), Vector3(0.18, 0.6, 0.15), Vector3(0.18, 0.6, 0.15), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.3962634), Vector3(0, 0, 0.6981317), Vector3(0, 0, 0.6981317), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.4537856, 0, 0), Vector3(-0.5934119, 0, 0), Vector3(-0.5934119, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -1.6231562), Vector3(0, 0, 0.54454273), Vector3(0, 0, 0.5497787), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.34906584, -1.6580628), Vector3(0, 0.20943952, 0.5235988), Vector3(0, 0.2617994, 0.5235988), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.05, 0.1, 0.15), Vector3(0.1, 0.1, 0.2), Vector3(0.1, 0.1, 0.2), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.3962634), Vector3(0, 0, 0.6981317), Vector3(0, 0, 0.6981317), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.5, 0, 0), Vector3(1.15, 0, 0), Vector3(1.1, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 2.1, 1), Vector3(1, 2.1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, 0.05)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.5, 0, 0), Vector3(1, 0, 0), Vector3(0.95, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:scale")
+tracks/14/interp = 1
+tracks/14/loop_wrap = false
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1.88, 1), Vector3(1, 1.88, 1), Vector3(1, 1, 1)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = false
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.15), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_qko4t"]
+resource_name = "gauntlets_heavy_rise_2_anim"
+length = 0.58
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.6981317, -1.5358897), Vector3(0, 1.43117, 1.3962634), Vector3(0, 1.43117, 1.4660766), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.23, 0.32, 0.10000001), Vector3(0.28, 0.82, -0.27), Vector3(0.28, 0.82, -0.27), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.2217305), Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.41887903, 0, 0), Vector3(-0.38397244, 0, 0), Vector3(-0.27925268, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -1.4660766), Vector3(0, 0, 1.5393804), Vector3(0, 0, 1.6091936), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.6981317, -1.5358897), Vector3(0, 1.7104226, 1.3962634), Vector3(0, 1.7104226, 1.4660766), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.05, -0.18, 0.15), Vector3(0, 0.32, -0.22), Vector3(0, 0.32, -0.22), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.2217305), Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.5, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.15), Vector3(0.41, -0.95, 0.05)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.5, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:scale")
+tracks/14/interp = 1
+tracks/14/loop_wrap = false
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = false
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.15), Vector3(0.15, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_an80p"]
+resource_name = "gauntlets_heavy_rise_anim"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.13, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.6981317, -1.5358897), Vector3(0, 1.6057029, 1.2915436), Vector3(0, 1.6057029, 1.3613569), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.13, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.23, 0.32, 0.10000001), Vector3(0.28, 0.8, -0.3), Vector3(0.28, 0.8, -0.3), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.13, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.2217305), Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.13, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.13, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.38397244, 0, 0), Vector3(-0.34906584, 0, 0), Vector3(-0.2443461, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.13, 0.3, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -1.4660766), Vector3(0, 0, 1.452114), Vector3(0, 0, 1.5219271), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.0471976, -1.0471976), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, -0.05, 0.1), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.7, 0, 0), Vector3(0.3, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1.55, 1), Vector3(1, 1.22, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, -0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_kh3yk"]
+resource_name = "gauntlets_light_1_anim"
+length = 0.33
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 0.9075712, -0.7330383), Vector3(0, 1.6057029, 0.06981317), Vector3(0, 1.6406095, 0.10471976), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, 0.05), Vector3(0.28, 0.5, -0.35000002), Vector3(0.28, 0.5, -0.37), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 2.0594885), Vector3(0, 0, 0.05235988), Vector3(0, 0, 0.08726646), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.13962634, 0, 0), Vector3(-0.17453292, 0, 0), Vector3(-0.17453292, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -0.6422812), Vector3(0, 0, 0.23038346), Vector3(0, 0, 0.2687807), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_c0qqh"]
+resource_name = "gauntlets_light_2_anim"
+length = 0.33
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, -0.17453292, -0.13962634), Vector3(0, 2.0594885, 0.034906585), Vector3(0, 2.1991148, 0.034906585), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.05, 0, 0.08), Vector3(0.05, 0, -0.22), Vector3(0.05, 0, -0.22), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, -1.3089969, 0.31415927), Vector3(0, -1.4835298, 0.13962634), Vector3(0, -1.3962634, 0.13962634), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_6wony"]
+resource_name = "gauntlets_light_3_anim"
+length = 0.33
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.3613569, -1.3089969), Vector3(0, 1.6580628, 0.4886922), Vector3(0, 1.6755161, 0.55850536), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.38, 0.05), Vector3(0.28, 0.58, -0.37), Vector3(0.28, 0.58, -0.39000002), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 0.9599311), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.17453292, 0, 0), Vector3(-0.2443461, 0, 0), Vector3(-0.2443461, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -1.1728612), Vector3(0, 0, 0.65449846), Vector3(0, 0, 0.726057), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.33),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_yyv84"]
+resource_name = "gauntlets_light_4_anim"
+length = 0.48
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.0471976, -0.61086524), Vector3(0, 0.87266463, -0.87266463), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, 0.05), Vector3(0.28, 0.5, 0), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.9547688), Vector3(0, 0, 1.8151424), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.2443461, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.48),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -0.5061455), Vector3(0, 0, -0.7853982), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.0471976, -0.61086524), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.1), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.9547688), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.13, 0.24, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.8, 0, 0), Vector3(1.55, 0, 0), Vector3(1.5, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.13, 0.24, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1.33, 1), Vector3(1, 2.1, 1), Vector3(1, 2.1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.13, 0.24, 0.48),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_7p08q"]
+resource_name = "idle_anim"
+length = 1.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.2217305, -0.75049156), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.52, -0.05), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.010471975, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.6806784), Vector3(0, 0, -0.62831855), Vector3(0, 0, -0.6806784)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.80285144), Vector3(0, 1.2217305, -0.75049156), Vector3(0, 1.2217305, -0.80285144)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.02, 0), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 2
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 2
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.03, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 2
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 2
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_sb3r7"]
+resource_name = "move_anim"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.87266463), Vector3(0, 1.2217305, -0.715585), Vector3(0, 1.2217305, -0.87266463)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.54, -0.05), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.06981317, 0, 0), Vector3(-0.06981317, 0, 0), Vector3(-0.06981317, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.75049156), Vector3(0, 0, -0.5934119), Vector3(0, 0, -0.75049156)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1.2217305, -0.715585), Vector3(0, 1.2217305, -0.87266463), Vector3(0, 1.2217305, -0.715585)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.04, 0), Vector3(0, 0, 0), Vector3(0, 0.04, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293), Vector3(0, 0, 1.7453293)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 2
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 2
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.5, 0, 0), Vector3(-0.5, 0, 0), Vector3(0.5, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 2
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 2
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:rotation")
+tracks/13/interp = 2
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.5, 0, 0), Vector3(0.5, 0, 0), Vector3(-0.5, 0, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:scale")
+tracks/14/interp = 2
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:position")
+tracks/15/interp = 2
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.05)]
+}
+
+[resource]
+_data = {
+&"gauntlets_counter_anim": SubResource("Animation_hqf3j"),
+&"gauntlets_dash_attack_anim": SubResource("Animation_80jeh"),
+&"gauntlets_heavy_charge_anim": SubResource("Animation_0gems"),
+&"gauntlets_heavy_dive_anim": SubResource("Animation_08is8"),
+&"gauntlets_heavy_rise_2_anim": SubResource("Animation_qko4t"),
+&"gauntlets_heavy_rise_anim": SubResource("Animation_an80p"),
+&"gauntlets_light_1_anim": SubResource("Animation_kh3yk"),
+&"gauntlets_light_2_anim": SubResource("Animation_c0qqh"),
+&"gauntlets_light_3_anim": SubResource("Animation_6wony"),
+&"gauntlets_light_4_anim": SubResource("Animation_yyv84"),
+&"idle_anim": SubResource("Animation_7p08q"),
+&"move_anim": SubResource("Animation_sb3r7")
+}

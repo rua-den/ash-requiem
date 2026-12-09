@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_p6j1w"]
+
+[resource]
+script = ExtResource("1_p6j1w")
+action_id = &"twin_blades_heavy_orbit"
+animation_key = &"twin_blades_heavy_orbit_anim"
+startup_seconds = 0.2
+active_seconds = 0.7
+recovery_seconds = 0.35
+hit_windows = Array[Vector2]([Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 8.0,
+&"hitstop_seconds": 0.05,
+&"hitstun_seconds": 0.5,
+&"knockback_speed_mps": 3.0,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"twin_blades_heavy_orbit_hit"
+}
+tags = Array[StringName]([&"heavy"])
+source_constraint = 1
+destination_constraint = 1
+multi_hit = true
+hit_reset_policy = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 9
+arc_distance_samples = 5
+arc_radius = 0.6
+arc_min_distance = 1.5
+arc_max_distance = 4.0
+arc_half_angle_degrees = 180.0

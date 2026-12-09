@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_guqhv"]
+
+[sub_resource type="Curve" id="Curve_ivdbg"]
+_data = [Vector2(0, 0), 0.0, 1.0, 1, 1, Vector2(1, 1), 1.0, 0.0, 1, 1]
+point_count = 2
+
+[resource]
+script = ExtResource("1_guqhv")
+action_id = &"chain_whip_dash_attack"
+animation_key = &"chain_whip_dash_attack_anim"
+startup_seconds = 0.1
+active_seconds = 0.25
+recovery_seconds = 0.25
+hit_windows = Array[Vector2]([Vector2(0.1, 0.35)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+movement_distance_m = 2.5
+movement_curve = SubResource("Curve_ivdbg")
+max_correction_degrees = 15.0
+payload = {
+&"damage": 14.0,
+&"hitstop_seconds": 0.08,
+&"hitstun_seconds": 0.0,
+&"knockback_speed_mps": 4.0,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"chain_whip_dash_attack_hit"
+}
+tags = Array[StringName]([&"dash"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_distance_samples = 5
+arc_radius = 0.5
+arc_min_distance = 1.5
+arc_max_distance = 4.0
+arc_half_angle_degrees = 20.0
