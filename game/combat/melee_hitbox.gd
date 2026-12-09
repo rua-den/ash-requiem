@@ -46,6 +46,23 @@ func is_feedback_held(current_tick: int = Engine.get_physics_frames()) -> bool:
 func feedback_remaining_ticks(current_tick: int = Engine.get_physics_frames()) -> int:
 	return local_hitstop.remaining_ticks(current_tick) if feedback_enabled else 0
 
+## Local-space (facing = -Z rotated to latched facing) sample offsets and radius for an action.
+func sample_offsets(action: CombatAction, facing: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if action.arc_angle_samples <= 1 or action.arc_half_angle_degrees <= 0.0:
+		out.append(facing * HITBOX_FORWARD)
+		return out
+	var half := deg_to_rad(action.arc_half_angle_degrees)
+	var angles := action.arc_angle_samples
+	var dists := maxi(action.arc_distance_samples, 1)
+	for a in angles:
+		var angle := lerpf(-half, half, float(a) / float(angles - 1))
+		var dir := facing.rotated(Vector3.UP, angle)
+		for d in dists:
+			var dist := lerpf(action.arc_min_distance, action.arc_max_distance, float(d) / float(dists - 1)) if dists > 1 else action.arc_min_distance
+			out.append(dir * dist)
+	return out
+
 func skip_held_step() -> void:
 	last_events.clear()
 	last_sample_count = 0
@@ -115,23 +132,28 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 		return last_events.duplicate()
 	var candidates: Dictionary = {}
 	var resolved_count := 0
+	var offsets := sample_offsets(action, _latched_facing)
+	var sphere_radius := HITBOX_RADIUS if action.arc_angle_samples <= 1 or action.arc_half_angle_degrees <= 0.0 else action.arc_radius
 	for index in count:
 		var query_center := from.lerp(motor_position, float(index) / float(count - 1)) if count > 1 else motor_position
 		var shape := SphereShape3D.new()
-		shape.radius = HITBOX_RADIUS
-		var params := PhysicsShapeQueryParameters3D.new()
-		params.shape = shape
-		params.transform = Transform3D(Basis.IDENTITY, query_center + _latched_facing * HITBOX_FORWARD)
-		params.collision_mask = collision_mask
-		params.collide_with_areas = true
-		params.collide_with_bodies = false
-		var results := space_state.intersect_shape(params, MAX_QUERY_RESULTS)
-		last_query_result_count += results.size()
-		last_sample_count += 1
-		if results.size() >= MAX_QUERY_RESULTS:
-			last_reason = "query_saturated"
-			_has_last_center = false
-			return []
+		shape.radius = sphere_radius
+		var results: Array[Dictionary] = []
+		for offset in offsets:
+			var params := PhysicsShapeQueryParameters3D.new()
+			params.shape = shape
+			params.transform = Transform3D(Basis.IDENTITY, query_center + offset)
+			params.collision_mask = collision_mask
+			params.collide_with_areas = true
+			params.collide_with_bodies = false
+			var part := space_state.intersect_shape(params, MAX_QUERY_RESULTS)
+			last_query_result_count += part.size()
+			last_sample_count += 1
+			if part.size() >= MAX_QUERY_RESULTS:
+				last_reason = "query_saturated"
+				_has_last_center = false
+				return []
+			results.append_array(part)
 		for result in results:
 			var collider: Object = result.get("collider")
 			var hurtbox := collider as Hurtbox

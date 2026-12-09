@@ -41,3 +41,13 @@ enum HitResetPolicy { NONE, RESET_PER_WINDOW }
 @export var whiff_cancel_fraction: float = 0.7
 ## False = a whiffed instance cannot be dodge/guard-cancelled at all (must finish).
 @export var whiff_cancelable: bool = true
+
+## Arc-shaped hit query. arc_angle_samples <= 1 keeps the legacy single sphere (0.25m at 1.0m).
+## Otherwise spheres of arc_radius are sampled at arc_distance_samples distances between
+## arc_min_distance and arc_max_distance, across +/- arc_half_angle_degrees (arc_angle_samples steps).
+@export var arc_angle_samples: int = 1
+@export var arc_distance_samples: int = 3
+@export var arc_radius: float = 0.25
+@export var arc_min_distance: float = 1.0
+@export var arc_max_distance: float = 1.0
+@export var arc_half_angle_degrees: float = 0.0
