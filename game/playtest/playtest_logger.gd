@@ -37,6 +37,8 @@ func _init(p_arena: Node = null) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _ready() -> void:
+	if get_viewport() != null:
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	DirAccess.make_dir_recursive_absolute(log_dir)
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	_serial += 1
@@ -208,7 +210,14 @@ func _sample(player: Node) -> void:
 	_stats.fps_sum += fps
 	_stats.fps_samples += 1
 	var row := {"event": "sample", "fps": fps, "wave": int(arena.get("wave")), "live_grunts": (arena.get("grunts") as Array).size(),
-		"kills": int(arena.get("kills"))}
+		"kills": int(arena.get("kills")),
+		# Perf telemetry: script vs physics vs GPU time tells game cost from machine throttling.
+		"proc_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01),
+		"phys_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01),
+		"gpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()), 0.01) if get_viewport() != null else 0.0,
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"time_scale": Engine.time_scale}
 	if player != null and is_instance_valid(player):
 		row["hp"] = player.get("health")
 		row["state"] = _player_state()
