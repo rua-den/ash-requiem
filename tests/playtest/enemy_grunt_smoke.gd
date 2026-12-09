@@ -53,6 +53,10 @@ func _run() -> void:
 	_check(d1 < start_d - 1.0, "grunts approach (%.2f -> %.2f)" % [start_d, d1])
 	var max_att := 0
 	var seen_windup := false
+	var tele_ok := true
+	var telegraphed: Array = []
+	for g in grunts:
+		g.attack_telegraphed.connect(func(_g, _w): telegraphed.append(1))
 	for i in 600:
 		await _step(1)
 		var n := 0
@@ -61,8 +65,14 @@ func _run() -> void:
 				n += 1
 			if g.state == AshGrunt.State.WINDUP:
 				seen_windup = true
+			var tv: bool = g.get_node("Telegraph").visible
+			var want := g.state == AshGrunt.State.WINDUP or g.state == AshGrunt.State.ACTIVE
+			if tv != want:
+				tele_ok = false
 		max_att = maxi(max_att, n)
 	_check(seen_windup, "windup observed")
+	_check(tele_ok, "telegraph visible only during windup/active")
+	_check(telegraphed.size() >= 2 and is_equal_approx(AshGrunt.WINDUP_SECONDS, 0.7), "attack_telegraphed emitted (%d), windup 0.7" % telegraphed.size())
 	_check(max_att == 1, "max simultaneous attackers == 1 (got %d)" % max_att)
 	_check(player.calls.size() >= 2, "attacks reach player stub (%d calls)" % player.calls.size())
 	var ids := {}
@@ -82,8 +92,16 @@ func _run() -> void:
 	player.result = "hit"
 	var g0 := grunts[0]
 	var pos_before := g0.global_position
+	var hits: Array = []
+	g0.hit_taken.connect(func(_g, e): hits.append(e))
 	g0.get_node("HitReceiver").apply_damage({"damage": 10.0, "hitstun_seconds": 0.0, "knockback_speed_mps": 0.0})
 	await _step(2)
+	_check(hits.size() == 1 and float(hits[0].damage) == 10.0, "hit_taken emitted")
+	var nums := 0
+	for c in root3.get_children():
+		if c is AshDamageNumber:
+			nums += 1
+	_check(nums >= 1, "damage number spawned (%d)" % nums)
 	_check(g0.get_state_label() == "hitstun", "hit causes hitstun (%s)" % g0.get_state_label())
 	await _step(10)
 	_check(g0.global_position.distance_to(pos_before) > 0.05, "knockback moves grunt")

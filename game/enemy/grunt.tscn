@@ -1,8 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://game/enemy/grunt.gd" id="1_grunt"]
 [ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
+[ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
 
 [sub_resource type="CylinderMesh" id="GruntMesh"]
 top_radius = 0.45
@@ -12,12 +13,6 @@ height = 1.7
 albedo_color = Color(0.75, 0.2, 0.2, 1)
 [sub_resource type="SphereShape3D" id="HurtShape"]
 radius = 0.5
-[sub_resource type="BoxMesh" id="TelegraphMesh"]
-size = Vector3(0.3, 0.3, 0.3)
-[sub_resource type="StandardMaterial3D" id="TelegraphMaterial"]
-shading_mode = 0
-albedo_color = Color(1, 0.9, 0.1, 1)
-
 [node name="Grunt" type="Node3D"]
 script = ExtResource("1_grunt")
 
@@ -26,11 +21,9 @@ position = Vector3(0, 0.9, 0)
 mesh = SubResource("GruntMesh")
 material_override = SubResource("GruntMaterial")
 
-[node name="Telegraph" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2, 0)
+[node name="Telegraph" type="Node3D" parent="."]
 visible = false
-mesh = SubResource("TelegraphMesh")
-material_override = SubResource("TelegraphMaterial")
+script = ExtResource("4_telegraph")
 
 [node name="Hurtbox" type="Area3D" parent="."]
 position = Vector3(0, 0.9, 0)
