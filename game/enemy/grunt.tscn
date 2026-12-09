@@ -1,16 +1,132 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://game/enemy/grunt.gd" id="1_grunt"]
 [ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
 [ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
 
-[sub_resource type="CylinderMesh" id="GruntMesh"]
-top_radius = 0.45
-bottom_radius = 0.45
-height = 1.7
+[sub_resource type="BoxMesh" id="GruntMesh"]
+size = Vector3(0.66, 0.74, 0.5)
+
 [sub_resource type="StandardMaterial3D" id="GruntMaterial"]
-albedo_color = Color(0.75, 0.2, 0.2, 1)
+albedo_color = Color(0.6, 0.23, 0.16, 1)
+roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="mEye"]
+shading_mode = 0
+albedo_color = Color(1, 0.35, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.1, 1)
+emission_energy_multiplier = 4
+
+[sub_resource type="StandardMaterial3D" id="mGold"]
+albedo_color = Color(0.7, 0.5, 0.18, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.7, 0.35, 0.05, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="StandardMaterial3D" id="mWood"]
+albedo_color = Color(0.22, 0.13, 0.08, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="mSteel"]
+albedo_color = Color(0.6, 0.62, 0.68, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.4, 0.45, 0.55, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="mFlag"]
+albedo_color = Color(0.7, 0.08, 0.06, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.8, 0.1, 0.05, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mRope"]
+albedo_color = Color(0.5, 0.4, 0.25, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="M1"]
+size = Vector3(0.2, 0.55, 0.22)
+
+[sub_resource type="BoxMesh" id="M2"]
+size = Vector3(0.22, 0.1, 0.36)
+
+[sub_resource type="CylinderMesh" id="M3"]
+top_radius = 0.38
+bottom_radius = 0.56
+height = 0.36
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="M4"]
+size = Vector3(0.55, 0.62, 0.1)
+
+[sub_resource type="BoxMesh" id="M5"]
+size = Vector3(0.42, 0.15, 0.52)
+
+[sub_resource type="BoxMesh" id="M6"]
+size = Vector3(0.4, 0.12, 0.46)
+
+[sub_resource type="BoxMesh" id="M7"]
+size = Vector3(0.16, 0.42, 0.16)
+
+[sub_resource type="SphereMesh" id="M8"]
+radius = 0.18
+height = 0.36
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="M9"]
+top_radius = 0.03
+bottom_radius = 0.4
+height = 0.2
+radial_segments = 14
+rings = 1
+
+[sub_resource type="SphereMesh" id="M10"]
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[sub_resource type="TorusMesh" id="M11"]
+inner_radius = 0.385
+outer_radius = 0.415
+rings = 24
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="M12"]
+inner_radius = 0.275
+outer_radius = 0.325
+rings = 24
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="M13"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.7
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M14"]
+top_radius = 0
+bottom_radius = 0.065
+height = 0.4
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M15"]
+top_radius = 0.02
+bottom_radius = 0.02
+height = 1.3
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="M16"]
+size = Vector3(0.02, 0.7, 0.34)
+
 [sub_resource type="SphereShape3D" id="HurtShape"]
 radius = 0.5
 [node name="Grunt" type="Node3D"]
@@ -19,6 +135,7 @@ script = ExtResource("1_grunt")
 [node name="Mesh" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.9, 0)
 mesh = SubResource("GruntMesh")
+rotation_degrees = Vector3(-16, 0, 0)
 material_override = SubResource("GruntMaterial")
 
 [node name="Telegraph" type="Node3D" parent="."]
@@ -39,3 +156,129 @@ shape = SubResource("HurtShape")
 script = ExtResource("3_receiver")
 team_id = 2
 max_health = 60.0
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="LegL" type="MeshInstance3D" parent="Body"]
+position = Vector3(-0.2, 0.28, 0)
+mesh = SubResource("M1")
+material_override = SubResource("GruntMaterial")
+
+[node name="LegR" type="MeshInstance3D" parent="Body"]
+position = Vector3(0.2, 0.28, 0)
+mesh = SubResource("M1")
+material_override = SubResource("GruntMaterial")
+
+[node name="FootL" type="MeshInstance3D" parent="Body"]
+position = Vector3(-0.2, 0.05, -0.06)
+mesh = SubResource("M2")
+material_override = SubResource("GruntMaterial")
+
+[node name="FootR" type="MeshInstance3D" parent="Body"]
+position = Vector3(0.2, 0.05, -0.06)
+mesh = SubResource("M2")
+material_override = SubResource("GruntMaterial")
+
+[node name="Kusazuri" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("M3")
+material_override = SubResource("GruntMaterial")
+
+[node name="BackPlate" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 1, 0.3)
+rotation_degrees = Vector3(14, 0, 0)
+mesh = SubResource("M4")
+material_override = SubResource("GruntMaterial")
+
+[node name="PauldronL" type="MeshInstance3D" parent="Body"]
+position = Vector3(-0.46, 1.2, -0.08)
+rotation_degrees = Vector3(0, 0, 22)
+mesh = SubResource("M5")
+material_override = SubResource("GruntMaterial")
+
+[node name="PauldronR" type="MeshInstance3D" parent="Body"]
+position = Vector3(0.46, 1.2, -0.08)
+rotation_degrees = Vector3(0, 0, -22)
+mesh = SubResource("M5")
+material_override = SubResource("GruntMaterial")
+
+[node name="PauldronL2" type="MeshInstance3D" parent="Body"]
+position = Vector3(-0.5, 1.07, -0.08)
+rotation_degrees = Vector3(0, 0, 16)
+mesh = SubResource("M6")
+material_override = SubResource("GruntMaterial")
+
+[node name="PauldronR2" type="MeshInstance3D" parent="Body"]
+position = Vector3(0.5, 1.07, -0.08)
+rotation_degrees = Vector3(0, 0, -16)
+mesh = SubResource("M6")
+material_override = SubResource("GruntMaterial")
+
+[node name="ArmL" type="MeshInstance3D" parent="Body"]
+position = Vector3(-0.46, 0.9, -0.22)
+rotation_degrees = Vector3(-50, 0, 0)
+mesh = SubResource("M7")
+material_override = SubResource("GruntMaterial")
+
+[node name="ArmR" type="MeshInstance3D" parent="Body"]
+position = Vector3(0.46, 0.9, -0.22)
+rotation_degrees = Vector3(-50, 0, 0)
+mesh = SubResource("M7")
+material_override = SubResource("GruntMaterial")
+
+[node name="Head" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 1.3, -0.3)
+mesh = SubResource("M8")
+material_override = SubResource("GruntMaterial")
+
+[node name="Jingasa" type="MeshInstance3D" parent="Body"]
+position = Vector3(0, 1.5, -0.26)
+rotation_degrees = Vector3(18, 0, 0)
+mesh = SubResource("M9")
+material_override = SubResource("GruntMaterial")
+
+[node name="Accents" type="Node3D" parent="."]
+
+[node name="EyeL" type="MeshInstance3D" parent="Accents"]
+position = Vector3(-0.075, 1.32, -0.46)
+mesh = SubResource("M10")
+material_override = SubResource("mEye")
+
+[node name="EyeR" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0.075, 1.32, -0.46)
+mesh = SubResource("M10")
+material_override = SubResource("mEye")
+
+[node name="HatTrim" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0, 1.41, -0.2)
+rotation_degrees = Vector3(18, 0, 0)
+mesh = SubResource("M11")
+material_override = SubResource("mGold")
+
+[node name="Belt" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0, 0.78, 0)
+scale = Vector3(1, 1, 0.9)
+mesh = SubResource("M12")
+material_override = SubResource("mRope")
+
+[node name="SpearShaft" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0.46, 0.98, -0.78)
+rotation_degrees = Vector3(-80, 0, 0)
+mesh = SubResource("M13")
+material_override = SubResource("mWood")
+
+[node name="SpearBlade" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0.46, 1.16, -1.78)
+rotation_degrees = Vector3(-80, 0, 0)
+mesh = SubResource("M14")
+material_override = SubResource("mSteel")
+
+[node name="FlagPole" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0.18, 1.55, 0.38)
+mesh = SubResource("M15")
+material_override = SubResource("mWood")
+
+[node name="Flag" type="MeshInstance3D" parent="Accents"]
+position = Vector3(0.18, 1.8, 0.56)
+mesh = SubResource("M16")
+material_override = SubResource("mFlag")
