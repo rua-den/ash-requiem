@@ -59,6 +59,42 @@ func reset_input() -> void:
 func handle_focus_lost() -> void:
 	reset_input()
 
+## Rebuilds the held state from the physical devices. Events that arrive while the tree is paused never
+## reach this node, so a key released during the pause menu would otherwise stay "held" after Resume.
+## Pending edges are dropped on purpose: a key still down (e.g. the one that clicked Resume) must not fire.
+func resync_from_devices() -> void:
+	reset_input()
+	var pads := Input.get_connected_joypads()
+	for item in InputMap.get_actions():
+		var action := StringName(item)
+		if String(action).begins_with("ui_"):
+			continue
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventKey:
+				var code: int = (ev as InputEventKey).physical_keycode if (ev as InputEventKey).physical_keycode != 0 else (ev as InputEventKey).keycode
+				if code != 0 and Input.is_physical_key_pressed(code as Key):
+					var press := InputEventKey.new()
+					press.physical_keycode = code as Key
+					press.keycode = code as Key
+					press.pressed = true
+					_handle_key(press)
+			elif ev is InputEventJoypadButton:
+				for device in pads:
+					if Input.is_joy_button_pressed(device, (ev as InputEventJoypadButton).button_index):
+						var button := InputEventJoypadButton.new()
+						button.device = device
+						button.button_index = (ev as InputEventJoypadButton).button_index
+						button.pressed = true
+						_handle_button(button)
+	for device in pads:
+		for axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+			var motion := InputEventJoypadMotion.new()
+			motion.device = device
+			motion.axis = axis
+			motion.axis_value = Input.get_joy_axis(device, axis)
+			_handle_motion(motion)
+	_edges.clear()
+
 func get_held(action: StringName) -> bool:
 	return _held_sources.has(action) and not (_held_sources[action] as Dictionary).is_empty()
 

@@ -41,6 +41,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	InputSettings.apply_saved()
+	Engine.time_scale = 1.0
 	training = PlaytestSession.is_training()
 	_rng.randomize()
 	_build_world()
@@ -249,4 +250,5 @@ func _on_player_died() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("restart"):
 		get_tree().paused = false
+		Engine.time_scale = 1.0
 		get_tree().reload_current_scene()

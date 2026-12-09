@@ -111,6 +111,11 @@ func open(p_mode: int) -> void:
 	mode = p_mode
 	PlaytestSession.mode = p_mode
 	_build_cards()
+	if cards.is_empty():
+		status.text = "No fighters available."
+		visible = true
+		back_button.grab_focus.call_deferred()
+		return
 	var training := mode == PlaytestSession.Mode.TRAINING
 	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   FIGHTERS UNLOCK THROUGH THE STORY"
 	_hint.text = "%s / %s  choose     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
@@ -145,8 +150,9 @@ func _build_cards() -> void:
 		cards[i].focus_neighbor_right = cards[i].get_path_to(next)
 		cards[i].focus_neighbor_top = cards[i].get_path_to(back_button)
 		cards[i].focus_neighbor_bottom = cards[i].get_path_to(back_button)
-	back_button.focus_neighbor_bottom = back_button.get_path_to(cards[0])
-	back_button.focus_neighbor_top = back_button.get_path_to(cards[0])
+	if not cards.is_empty():
+		back_button.focus_neighbor_bottom = back_button.get_path_to(cards[0])
+		back_button.focus_neighbor_top = back_button.get_path_to(cards[0])
 
 func _build_card(def: CharacterDef) -> void:
 	var unlocked := CharacterRegistry.is_unlocked(def.id)

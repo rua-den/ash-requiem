@@ -19,6 +19,7 @@ func _ready() -> void:
 	InputSettings.apply_saved()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
+	Engine.time_scale = 1.0  # never inherit a slow-motion scale from the arena we just left
 	_build_background()
 	_build_menu()
 	controls_menu = ControlsMenu.new()
@@ -170,7 +171,8 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible:
 		return
-	var focused := get_viewport().gui_get_focus_owner() as Button
+	var vp := get_viewport()
+	var focused := vp.gui_get_focus_owner() as Button
 	if focused == null or not buttons.has(focused):
 		play_button.grab_focus()
 		return
@@ -182,7 +184,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		focused.pressed.emit()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	vp.set_input_as_handled()
 
 func _on_play() -> void:
 	open_character_select(PlaytestSession.Mode.PLAY)

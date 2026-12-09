@@ -5,6 +5,9 @@ extends Node
 # On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
 
 const LOG_DIR := "user://playtest_logs"
+## Tests point this elsewhere so scripted sessions never fill the owner's real log folder.
+static var log_dir := LOG_DIR
+static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
 const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_TAB: "Tab", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
 
@@ -34,9 +37,10 @@ func _init(p_arena: Node = null) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(LOG_DIR)
+	DirAccess.make_dir_recursive_absolute(log_dir)
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
-	log_path = "%s/session_%s.jsonl" % [LOG_DIR, stamp]
+	_serial += 1
+	log_path = "%s/session_%s%s.jsonl" % [log_dir, stamp, "" if _serial == 1 else "_%d" % _serial]
 	_file = FileAccess.open(log_path, FileAccess.WRITE)
 	_t0_usec = Time.get_ticks_usec()
 	var abs_path := ProjectSettings.globalize_path(log_path)

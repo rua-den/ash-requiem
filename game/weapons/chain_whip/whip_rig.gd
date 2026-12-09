@@ -74,7 +74,7 @@ func _solve() -> void:
 	var step := LINK_LEN * lerpf(0.3, 1.0, clampf(reach, 0.0, 1.0))
 	var positions: Array[Vector3] = []
 	for i in _links.size():
-		var t := float(i) / float(_links.size() - 1)
+		var t := float(i) / float(maxi(_links.size() - 1, 1))
 		yaw += curl * _weights[i] + wave * 0.12 * sin(t * 9.0 + _time * 3.0) * t
 		pitch -= droop * _weights[i]
 		var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, pitch)

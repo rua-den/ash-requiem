@@ -891,6 +891,13 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 	return true
 
 func _teardown_slots() -> void:
+	# Stop the clips first: they target the rig nodes that are about to be removed (else "couldn't resolve track" warnings).
+	var clip_player := get_node_or_null(action_animation_player_path) as AnimationPlayer
+	if clip_player != null:
+		clip_player.stop()
+		if clip_player.has_animation_library(&""):
+			clip_player.remove_animation_library(&"")  # _apply_library re-adds the new weapon's library
+		clip_player.clear_caches()
 	for slot in _slots:
 		if slot == null:
 			continue
@@ -899,7 +906,8 @@ func _teardown_slots() -> void:
 			if is_instance_valid(node):
 				if node is WeaponRig:
 					(node as WeaponRig).on_unequipped()
-				node.get_parent().remove_child(node)
+				if node.get_parent() != null:
+					node.get_parent().remove_child(node)
 				node.queue_free()
 	_slots.clear()
 	_active_slot = 0
@@ -980,8 +988,9 @@ func _apply_library(slot: Dictionary) -> void:
 	if player_node == null or def.animation_library == null:
 		return
 	if not player_node.has_animation_library(&"") or player_node.get_animation_library(&"") != def.animation_library:
-		player_node.stop()
+		# stop() on a player whose library was already removed raises "Animation not found" (the clip stays assigned).
 		if player_node.has_animation_library(&""):
+			player_node.stop()
 			player_node.remove_animation_library(&"")
 		player_node.add_animation_library(&"", def.animation_library)
 		player_node.clear_caches()
