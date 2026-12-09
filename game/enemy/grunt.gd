@@ -1,0 +1,323 @@
+class_name AshGrunt
+extends AshTargetCandidate
+
+signal died(grunt)
+
+const APPROACH_SPEED := 2.6
+const CIRCLE_SPEED := 1.6
+const ENGAGE_RANGE := 3.0
+const CIRCLE_RANGE := 2.6
+const ATTACK_START_RANGE := 1.6
+const CLOSE_RANGE := 1.4
+const ATTACK_RANGE := 1.8
+const ATTACK_CONE_DOT := 0.342 # cos(70 deg)
+const WINDUP_SECONDS := 0.55
+const ACTIVE_SECONDS := 0.1
+const RECOVERY_SECONDS := 0.6
+const ATTACK_DAMAGE := 12.0
+const PERFECT_GUARD_STAGGER := 1.2
+const DEFAULT_HITSTUN := 0.35
+const DEFAULT_KNOCKBACK := 3.0
+const SEPARATION_RADIUS := 1.2
+const DEATH_SECONDS := 0.5
+const CLOSE_TIMEOUT := 3.0
+const TURN_RATE := 10.0
+
+enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD }
+
+@onready var mesh: MeshInstance3D = $Mesh
+@onready var telegraph: MeshInstance3D = $Telegraph
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var receiver: HitReceiver = $HitReceiver
+
+var state: State = State.APPROACH
+var last_attack_result := ""
+var attacks_started := 0
+var attacks_landed := 0
+var _player: Node
+var _director: AshGruntDirector
+var _arena_radius := 12.0
+var _timer := 0.0
+var _seen_hits := 0
+var _knock_velocity := Vector3.ZERO
+var _has_token := false
+var _close_time := 0.0
+var _flash := 0.0
+var _material: StandardMaterial3D
+var _base_color := Color(0.75, 0.2, 0.2)
+var _death_time := 0.0
+var _strafe_sign := 1.0
+
+func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
+	_player = player
+	_director = director
+	stable_id = p_stable_id
+	_arena_radius = arena_radius
+	_strafe_sign = 1.0 if p_stable_id % 2 == 0 else -1.0
+	if receiver != null:
+		receiver.receiver_id = p_stable_id
+
+func _ready() -> void:
+	if receiver != null:
+		receiver.team_id = 2
+		if receiver.receiver_id <= 0:
+			receiver.receiver_id = stable_id
+		_seen_hits = receiver.hit_count
+	if mesh != null and mesh.material_override is StandardMaterial3D:
+		_material = (mesh.material_override as StandardMaterial3D).duplicate()
+		mesh.material_override = _material
+		_base_color = _material.albedo_color
+	if telegraph != null:
+		telegraph.visible = false
+
+func is_dead() -> bool:
+	return state == State.DEAD
+
+func get_state_label() -> String:
+	return String(State.keys()[state]).to_lower()
+
+func stagger(seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	_end_attack()
+	state = State.STAGGER
+	_timer = maxf(seconds, 0.0)
+	_flash = 0.0
+
+func _player_position() -> Variant:
+	if _player == null or not is_instance_valid(_player):
+		return null
+	var motor: Node = _player.get_node_or_null("Motor")
+	if motor == null and "motor" in _player:
+		motor = _player.get("motor")
+	if motor == null or not (motor is Node3D):
+		return null
+	return (motor as Node3D).global_position
+
+func _end_attack() -> void:
+	if _has_token and _director != null:
+		_director.release_token(self)
+	_has_token = false
+	_close_time = 0.0
+	if telegraph != null:
+		telegraph.visible = false
+
+func _physics_process(delta: float) -> void:
+	if state == State.DEAD:
+		_tick_death(delta)
+		return
+	if receiver != null and receiver.is_feedback_held():
+		return
+	if receiver != null and receiver.hit_count != _seen_hits:
+		_seen_hits = receiver.hit_count
+		_on_hit()
+		if state == State.DEAD:
+			return
+	_flash = maxf(_flash - delta, 0.0)
+	var target: Variant = _player_position()
+	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
+	var pos := global_position
+	var to_player := Vector3.ZERO
+	var dist := INF
+	if target != null:
+		to_player = Vector3((target as Vector3).x - pos.x, 0.0, (target as Vector3).z - pos.z)
+		dist = to_player.length()
+	var dir := to_player / dist if dist > 0.0001 and dist < INF else Vector3.ZERO
+	var move := Vector3.ZERO
+	match state:
+		State.APPROACH, State.CIRCLE, State.CLOSE:
+			if target == null or player_dead:
+				_end_attack()
+				state = State.CIRCLE
+			else:
+				move = _locomotion(delta, dir, dist)
+			_face(dir, delta)
+		State.WINDUP:
+			if _timer < WINDUP_SECONDS * 0.5:
+				_face(dir, delta)
+			_timer += delta
+			_update_telegraph(_timer / WINDUP_SECONDS)
+			if _timer >= WINDUP_SECONDS:
+				state = State.ACTIVE
+				_timer = 0.0
+				_strike(target, dist)
+		State.ACTIVE:
+			_timer += delta
+			if _timer >= ACTIVE_SECONDS:
+				state = State.RECOVERY
+				_timer = 0.0
+				if telegraph != null:
+					telegraph.visible = false
+		State.RECOVERY:
+			_timer += delta
+			if _timer >= RECOVERY_SECONDS:
+				_end_attack()
+				state = State.CIRCLE
+		State.HITSTUN, State.STAGGER:
+			_timer -= delta
+			if _timer <= 0.0:
+				state = State.CIRCLE
+	if state == State.HITSTUN:
+		move += _knock_velocity
+		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
+	move += _separation()
+	_move_clamped(move * delta)
+	_apply_visuals()
+
+func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
+	var move := Vector3.ZERO
+	if state == State.APPROACH:
+		move = dir * APPROACH_SPEED
+		if dist <= ENGAGE_RANGE:
+			state = State.CIRCLE
+	elif state == State.CIRCLE:
+		if dist > ENGAGE_RANGE + 1.0:
+			state = State.APPROACH
+		else:
+			var tangent := Vector3(-dir.z, 0.0, dir.x) * _strafe_sign
+			move = tangent * CIRCLE_SPEED
+			if dist < CIRCLE_RANGE - 0.3:
+				move -= dir * CIRCLE_SPEED
+			elif dist > CIRCLE_RANGE + 0.3:
+				move += dir * CIRCLE_SPEED
+			if _director == null or _director.request_token(self):
+				_has_token = _director != null
+				state = State.CLOSE
+				_close_time = 0.0
+	elif state == State.CLOSE:
+		_close_time += delta
+		if dist > CLOSE_RANGE:
+			move = dir * APPROACH_SPEED
+		if dist <= ATTACK_START_RANGE:
+			state = State.WINDUP
+			_timer = 0.0
+			attacks_started += 1
+		elif _close_time > CLOSE_TIMEOUT:
+			_end_attack()
+			state = State.CIRCLE
+	return move
+
+func _face(dir: Vector3, delta: float) -> void:
+	if dir.length_squared() < 0.0001:
+		return
+	var want := atan2(-dir.x, -dir.z)
+	rotation.y = lerp_angle(rotation.y, want, clampf(TURN_RATE * delta, 0.0, 1.0))
+
+func _strike(target: Variant, dist: float) -> void:
+	last_attack_result = "miss"
+	if target == null or dist > ATTACK_RANGE:
+		return
+	var to_p := Vector3((target as Vector3).x - global_position.x, 0.0, (target as Vector3).z - global_position.z)
+	var front := -global_transform.basis.z
+	front.y = 0.0
+	if to_p.length_squared() > 0.0001 and front.normalized().dot(to_p.normalized()) < ATTACK_CONE_DOT:
+		return
+	if not _player.has_method("receive_enemy_attack"):
+		return
+	var result := String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id}))
+	last_attack_result = result
+	if result == "hit":
+		attacks_landed += 1
+	elif result == "perfect_guard":
+		stagger(PERFECT_GUARD_STAGGER)
+
+func _on_hit() -> void:
+	var event := receiver.last_event
+	_end_attack()
+	_flash = 0.15
+	if receiver.health <= 0.0:
+		_die()
+		return
+	var stun := float(event.get("hitstun_seconds", 0.0))
+	if stun <= 0.0:
+		stun = DEFAULT_HITSTUN
+	var kb := float(event.get("knockback_speed_mps", 0.0))
+	if kb <= 0.0:
+		kb = DEFAULT_KNOCKBACK
+	var away := Vector3.ZERO
+	var target: Variant = _player_position()
+	if target != null:
+		away = global_position - (target as Vector3)
+		away.y = 0.0
+	if away.length_squared() < 0.0001:
+		away = global_transform.basis.z
+	_knock_velocity = away.normalized() * kb
+	state = State.HITSTUN
+	_timer = stun
+
+func _die() -> void:
+	state = State.DEAD
+	alive = false
+	_death_time = 0.0
+	_end_attack()
+	if _director != null:
+		_director.unregister(self)
+	if hurtbox != null:
+		hurtbox.enabled = false
+		hurtbox.set_deferred("monitorable", false)
+		hurtbox.collision_layer = 0
+	died.emit(self)
+
+func _tick_death(delta: float) -> void:
+	_death_time += delta
+	var k := clampf(_death_time / DEATH_SECONDS, 0.0, 1.0)
+	scale = Vector3.ONE * maxf(1.0 - k, 0.001)
+	if _material != null:
+		_material.albedo_color = Color(1, 1, 1)
+	if k >= 1.0:
+		queue_free()
+
+func _separation() -> Vector3:
+	var push := Vector3.ZERO
+	var parent := get_parent()
+	if parent == null:
+		return push
+	for sibling in parent.get_children():
+		if sibling == self or not (sibling is AshGrunt) or (sibling as AshGrunt).state == State.DEAD:
+			continue
+		var off := global_position - (sibling as Node3D).global_position
+		off.y = 0.0
+		var d := off.length()
+		if d < SEPARATION_RADIUS:
+			if d < 0.0001:
+				off = Vector3(1.0 if stable_id < (sibling as AshGrunt).stable_id else -1.0, 0.0, 0.0)
+				d = 1.0
+			push += off / d * (SEPARATION_RADIUS - d) * 3.0
+	return push
+
+func _move_clamped(step: Vector3) -> void:
+	var p := global_position + step
+	p.y = 0.0
+	var origin := Vector3.ZERO
+	if _arena_radius > 0.0 and Vector2(p.x, p.z).length() > _arena_radius:
+		var c := Vector2(p.x, p.z).normalized() * _arena_radius
+		p = Vector3(c.x, 0.0, c.y)
+	global_position = p + origin
+
+func _update_telegraph(progress: float) -> void:
+	if telegraph == null:
+		return
+	telegraph.visible = true
+	telegraph.position.y = 2.0 + 0.4 * clampf(progress, 0.0, 1.0)
+	var s := 0.6 + 0.6 * clampf(progress, 0.0, 1.0)
+	telegraph.scale = Vector3(s, s, s)
+
+func _apply_visuals() -> void:
+	if _material == null:
+		return
+	var color := _base_color
+	match state:
+		State.WINDUP:
+			var blink := 0.5 + 0.5 * sin(_timer * 40.0)
+			color = _base_color.lerp(Color(1.0, 0.9, 0.1), 0.5 + 0.5 * blink)
+		State.ACTIVE:
+			color = Color(1.0, 1.0, 1.0)
+		State.STAGGER:
+			color = Color(0.3, 0.5, 1.0)
+		State.HITSTUN:
+			color = _base_color.lerp(Color(1, 1, 1), 0.6)
+	if _flash > 0.0:
+		color = Color(1, 1, 1)
+	_material.albedo_color = color
+	if mesh != null:
+		mesh.position.y = 0.9 + (0.15 if state == State.WINDUP else 0.0)
