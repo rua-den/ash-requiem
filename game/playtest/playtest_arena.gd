@@ -21,6 +21,7 @@ var selector: AshTargetSelector
 var camera_rig: Node3D
 var hud: Node
 var pause_menu: Node
+var logger: PlaytestLogger
 var grunts: Array = []
 var wave := 0
 var kills := 0
@@ -72,6 +73,9 @@ func _ready() -> void:
 		player.connect("damaged", _on_player_damaged)
 	if player.has_signal("died"):
 		player.connect("died", _on_player_died)
+	logger = PlaytestLogger.new(self)
+	add_child(logger)
+	logger.bind_player(player)
 	ready_ok = true
 	_wave_timer = 0.5
 

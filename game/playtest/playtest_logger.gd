@@ -1,0 +1,195 @@
+class_name PlaytestLogger
+extends Node
+
+# Writes one JSONL file per arena session to user://playtest_logs/.
+# On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
+
+const LOG_DIR := "user://playtest_logs"
+const SAMPLE_INTERVAL := 1.0
+const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
+
+var arena: Node
+var log_path := ""
+var _file: FileAccess
+var _t0_usec := 0
+var _tick := 0
+var _sample_timer := 0.0
+var _last_player_state := ""
+var _last_decision_key := ""
+var _last_wave := 0
+var _last_paused := false
+var _grunt_states: Dictionary = {}
+var _grunt_hp: Dictionary = {}
+var _stats := {
+	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0},
+	"damage_taken": 0.0, "damage_dealt": 0.0, "hits_landed": 0,
+	"player_deaths": 0, "kills": 0, "max_wave": 0,
+	"actions_started": {}, "inputs_rejected": {}, "keys": 0,
+	"fps_min": 1000.0, "fps_sum": 0.0, "fps_samples": 0,
+}
+
+func _init(p_arena: Node = null) -> void:
+	arena = p_arena
+	name = "PlaytestLogger"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(LOG_DIR)
+	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	log_path = "%s/session_%s.jsonl" % [LOG_DIR, stamp]
+	_file = FileAccess.open(log_path, FileAccess.WRITE)
+	_t0_usec = Time.get_ticks_usec()
+	var abs_path := ProjectSettings.globalize_path(log_path)
+	print("PLAYTEST_LOG %s" % abs_path)
+	_write({"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
+		"log_path": abs_path, "godot": Engine.get_version_info().get("string", ""),
+		"os": OS.get_name(), "max_fps": Engine.max_fps, "physics_ticks": Engine.physics_ticks_per_second})
+
+func bind_player(player: Node) -> void:
+	if player.has_signal("damaged"):
+		player.connect("damaged", _on_player_damaged)
+	if player.has_signal("died"):
+		player.connect("died", _on_player_died)
+
+func _t() -> float:
+	return float(Time.get_ticks_usec() - _t0_usec) / 1000000.0
+
+func _write(row: Dictionary) -> void:
+	if _file == null:
+		return
+	row["t"] = snappedf(_t(), 0.001)
+	row["tick"] = _tick
+	_file.store_line(JSON.stringify(row))
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and not event.echo and LOGGED_KEYS.has(event.physical_keycode):
+		_write({"event": "key", "key": LOGGED_KEYS[event.physical_keycode], "down": event.pressed,
+			"player_state": _player_state()})
+		if event.pressed:
+			_stats.keys += 1
+
+func _process(_delta: float) -> void:
+	var paused := get_tree().paused
+	if paused != _last_paused:
+		_last_paused = paused
+		_write({"event": "pause" if paused else "resume"})
+
+func _physics_process(delta: float) -> void:
+	_tick += 1
+	if arena == null:
+		return
+	var player: Node = arena.get("player")
+	var wave := int(arena.get("wave"))
+	if wave != _last_wave:
+		_last_wave = wave
+		_stats.max_wave = maxi(_stats.max_wave, wave)
+		_write({"event": "wave_start", "wave": wave})
+	if player != null and is_instance_valid(player):
+		_poll_player(player)
+	_poll_grunts()
+	_sample_timer += delta
+	if _sample_timer >= SAMPLE_INTERVAL:
+		_sample_timer = 0.0
+		_sample(player)
+
+func _player_state() -> String:
+	var player: Node = arena.get("player") if arena != null else null
+	if player != null and is_instance_valid(player) and player.has_method("get_state_label"):
+		return player.get_state_label()
+	return ""
+
+func _poll_player(player: Node) -> void:
+	var state := _player_state()
+	if state != _last_player_state:
+		_write({"event": "player_state", "from": _last_player_state, "to": state})
+		if state.begins_with("attack:"):
+			var id := state.trim_prefix("attack:")
+			_stats.actions_started[id] = int(_stats.actions_started.get(id, 0)) + 1
+		_last_player_state = state
+	var runner: Variant = player.get("action_runner")
+	if runner != null:
+		var d: Dictionary = runner.last_decision
+		var key := "%s|%s|%s|%s" % [d.get("action", ""), d.get("decision", ""), d.get("reason", ""), d.get("sequence", -1)]
+		if key != _last_decision_key:
+			_last_decision_key = key
+			var decision := String(d.get("decision", ""))
+			if decision in ["start", "queue", "cancel", "reject", "drop"]:
+				_write({"event": "input_decision", "input": String(d.get("action", "")), "decision": decision,
+					"reason": String(d.get("reason", "")), "current_action": String(runner.current_action_id),
+					"elapsed": snappedf(float(runner.elapsed_ticks) / 60.0, 0.001)})
+				if decision in ["reject", "drop"]:
+					var r := String(d.get("reason", ""))
+					_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
+
+func _poll_grunts() -> void:
+	for g in arena.get("grunts"):
+		if not is_instance_valid(g):
+			continue
+		var id := int(g.get("stable_id"))
+		if not _grunt_states.has(id):
+			_write({"event": "grunt_spawn", "id": id, "pos": _v(g.global_position)})
+		var state: String = String(g.get_state_label()) if g.has_method("get_state_label") else ""
+		if _grunt_states.get(id, "") != state:
+			var row := {"event": "grunt_state", "id": id, "from": _grunt_states.get(id, ""), "to": state}
+			if state in ["recovery", "stagger"]:
+				row["attack_result"] = String(g.get("last_attack_result"))
+			_write(row)
+			_grunt_states[id] = state
+		var receiver: Node = g.get_node_or_null("HitReceiver")
+		if receiver != null:
+			var hp := float(receiver.health)
+			var prev := float(_grunt_hp.get(id, hp))
+			if hp < prev:
+				var ev: Dictionary = receiver.last_event
+				_stats.damage_dealt += prev - hp
+				_stats.hits_landed += 1
+				_write({"event": "hit_dealt", "grunt": id, "damage": snappedf(prev - hp, 0.01), "hp_after": snappedf(hp, 0.01),
+					"move": String(ev.get("style_event", "")), "player_action": _player_state()})
+				if hp <= 0.0:
+					_stats.kills += 1
+					_write({"event": "grunt_killed", "id": id})
+			_grunt_hp[id] = hp
+
+func _sample(player: Node) -> void:
+	var fps := Engine.get_frames_per_second()
+	_stats.fps_min = minf(_stats.fps_min, fps)
+	_stats.fps_sum += fps
+	_stats.fps_samples += 1
+	var row := {"event": "sample", "fps": fps, "wave": int(arena.get("wave")), "live_grunts": (arena.get("grunts") as Array).size(),
+		"kills": int(arena.get("kills"))}
+	if player != null and is_instance_valid(player):
+		row["hp"] = player.get("health")
+		row["state"] = _player_state()
+		var motor := player.get_node_or_null("Motor") as Node3D
+		if motor != null:
+			row["pos"] = _v(motor.global_position)
+	_write(row)
+	if _file != null:
+		_file.flush()
+
+func _on_player_damaged(result: Dictionary) -> void:
+	var outcome := String(result.get("outcome", ""))
+	if _stats.outcomes.has(outcome):
+		_stats.outcomes[outcome] += 1
+	_stats.damage_taken += float(result.get("damage", 0.0))
+	_write({"event": "player_damaged", "outcome": outcome, "damage": result.get("damage", 0.0),
+		"hp_after": result.get("health", 0.0), "attacker": result.get("attacker_id", 0), "state_before": _last_player_state})
+
+func _on_player_died() -> void:
+	_stats.player_deaths += 1
+	_write({"event": "player_died", "wave": int(arena.get("wave")), "kills": int(arena.get("kills"))})
+
+func _exit_tree() -> void:
+	if _file == null:
+		return
+	var summary := _stats.duplicate(true)
+	summary["fps_avg"] = snappedf(_stats.fps_sum / maxf(_stats.fps_samples, 1), 0.1)
+	summary.erase("fps_sum")
+	summary["duration_s"] = snappedf(_t(), 0.1)
+	_write({"event": "session_end", "summary": summary})
+	_file.flush()
+	_file.close()
+	_file = null
+
+static func _v(p: Vector3) -> Array:
+	return [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)]
