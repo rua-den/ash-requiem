@@ -14,7 +14,7 @@ const CLOSE_RANGE := 1.4
 const ATTACK_RANGE := 1.8
 const ATTACK_CONE_DOT := 0.342 # cos(70 deg)
 const WINDUP_SECONDS := 0.7
-const CUE_SECONDS := 0.15 # final "about to hit" window (perfect-guard cue)
+const CUE_SECONDS := 0.2 # final "about to hit" window (perfect-guard cue)
 const ACTIVE_SECONDS := 0.1
 const RECOVERY_SECONDS := 0.6
 const ATTACK_DAMAGE := 20.0
@@ -38,7 +38,7 @@ const TURN_RATE := 10.0
 
 enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK }
 
-@onready var mesh: MeshInstance3D = $Mesh
+@onready var mesh: MeshInstance3D = get_node_or_null("Mesh") as MeshInstance3D
 @onready var telegraph: Node3D = $Telegraph
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var receiver: HitReceiver = $HitReceiver
@@ -57,6 +57,8 @@ var _has_token := false
 var _close_time := 0.0
 var _flash := 0.0
 var _material: StandardMaterial3D
+var _body_rest_scale := Vector3.ONE
+var _mats: Array = [] # [{mat: StandardMaterial3D, base: Color}] for Mesh + Body parts
 var _base_color := Color(0.75, 0.2, 0.2)
 var _death_time := 0.0
 var _strafe_sign := 1.0
@@ -87,10 +89,7 @@ func _ready() -> void:
 		if receiver.receiver_id <= 0:
 			receiver.receiver_id = stable_id
 		_seen_hits = receiver.hit_count
-	if mesh != null and mesh.material_override is StandardMaterial3D:
-		_material = (mesh.material_override as StandardMaterial3D).duplicate()
-		mesh.material_override = _material
-		_base_color = _material.albedo_color
+	_collect_materials()
 	if telegraph != null:
 		telegraph.visible = false
 	_stagger_label = Label3D.new()
@@ -124,8 +123,59 @@ func _ready() -> void:
 	_armor_label.visible = false
 	add_child(_armor_label)
 
+func _collect_materials() -> void:
+	_mats.clear()
+	var parts: Array = []
+	if mesh != null:
+		parts.append(mesh)
+	var body := get_node_or_null("Body")
+	if body is Node3D:
+		_body_rest_scale = (body as Node3D).scale
+	if body != null:
+		for n in body.find_children("*", "MeshInstance3D", true, false):
+			parts.append(n)
+	for part in parts:
+		var mi := part as MeshInstance3D
+		var src: StandardMaterial3D = null
+		if mi.material_override is StandardMaterial3D:
+			src = mi.material_override as StandardMaterial3D
+		elif mi.mesh != null and mi.mesh.get_surface_count() > 0 and mi.mesh.surface_get_material(0) is StandardMaterial3D:
+			src = mi.mesh.surface_get_material(0) as StandardMaterial3D
+		var m: StandardMaterial3D = src.duplicate() if src != null else StandardMaterial3D.new()
+		mi.material_override = m
+		_mats.append({"mat": m, "base": m.albedo_color})
+	if not _mats.is_empty():
+		_material = _mats[0]["mat"]
+		_base_color = _mats[0]["base"]
+
 func is_dead() -> bool:
 	return state == State.DEAD
+
+## Threat snapshot for the player (perfect-guard / issen timing).
+func get_threat() -> Dictionary:
+	var out := {"threatening": false, "seconds_to_strike": -1.0, "in_cue": false, "unblockable": false, "position": global_position}
+	var secs := -1.0
+	if state == State.WINDUP:
+		secs = maxf(_windup_len - _timer, 0.0)
+		out["in_cue"] = secs <= CUE_SECONDS
+	elif state == State.LINK:
+		secs = maxf(STRING_LINK_SECONDS - _timer, 0.0) + STRING_WINDUP_SECONDS
+	elif state == State.ACTIVE and _is_string and _strike_idx == 1:
+		secs = maxf(ACTIVE_SECONDS - _timer, 0.0) + STRING_LINK_SECONDS + STRING_WINDUP_SECONDS
+	if secs >= 0.0:
+		out["threatening"] = true
+		out["seconds_to_strike"] = secs
+	return out
+
+## Issen (counter-slash) hit. kind "true" or "deflect"; payload {damage, posture}. Always interrupts.
+func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
+	if state == State.DEAD or receiver == null:
+		return {"killed": false, "posture_broken": false}
+	var ev := {"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind, "hitstun_seconds": 0.6, "knockback_speed_mps": HEAVY_KNOCKBACK}
+	receiver.apply_damage(ev)
+	_seen_hits = receiver.hit_count
+	_on_hit()
+	return {"killed": receiver.health <= 0.0, "posture_broken": false}
 
 func get_state_label() -> String:
 	if state == State.WINDUP:
@@ -339,8 +389,9 @@ func _strike(target: Variant, dist: float) -> void:
 func _on_hit() -> void:
 	var event := receiver.last_event
 	var style := String(event.get("style_event", ""))
-	var big := style.contains("heavy") or style.contains("dash_attack")
-	if _in_armor() and style.contains("light") and not big:
+	var issen := style.begins_with("issen")
+	var big := style.contains("heavy") or style.contains("dash_attack") or issen
+	if _in_armor() and not issen and style.contains("light") and not big:
 		_on_armored_hit(event)
 		return
 	_end_attack()
@@ -358,8 +409,10 @@ func _on_hit() -> void:
 	var fx_parent := get_parent()
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
 	var dead := receiver.health <= 0.0
+	if issen:
+		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
 	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if big else Color(1.0, 0.9, 0.4), 36 if big else 20, 8.0 if big else 6.0)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), big)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), big, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0))
 	hit_taken.emit(self, event)
 	if dead:
 		_die()
@@ -408,12 +461,13 @@ func _tick_death(delta: float) -> void:
 	scale = Vector3.ONE * maxf(1.0 + 0.25 * sin(k * PI) - k, 0.001)
 	if _stagger_label != null:
 		_stagger_label.visible = false
-	if _material != null:
-		_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_material.albedo_color = Color(1, 1, 1, 1.0 - k * k)
-		_material.emission_enabled = true
-		_material.emission = Color(1, 1, 1)
-		_material.emission_energy_multiplier = 4.0 * (1.0 - k)
+	for e in _mats:
+		var m: StandardMaterial3D = e["mat"]
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(1, 1, 1, 1.0 - k * k)
+		m.emission_enabled = true
+		m.emission = Color(1, 1, 1)
+		m.emission_energy_multiplier = 4.0 * (1.0 - k)
 	if k >= 1.0:
 		queue_free()
 
@@ -454,54 +508,69 @@ func _update_telegraph(progress: float) -> void:
 		telegraph.set_progress(progress, cue, armor)
 
 func _apply_visuals() -> void:
-	if _material == null:
+	if _mats.is_empty():
 		return
-	var color := _base_color
+	var tint := Color(1, 1, 1)
+	var tint_w := 0.0
 	var glow := Color(0, 0, 0)
 	var energy := 0.0
 	match state:
 		State.WINDUP:
 			var p := clampf(_timer / _windup_len, 0.0, 1.0)
 			if _timer >= _windup_len - CUE_SECONDS:
-				color = Color(1.0, 0.95, 0.6)
+				tint = Color(1.0, 0.95, 0.6)
+				tint_w = 1.0
 				glow = Color(1.0, 0.95, 0.5)
 				energy = 3.0
 			elif _in_armor():
-				color = ARMOR_COLOR.lerp(Color(1, 0.4, 0.3), 0.35)
+				tint = ARMOR_COLOR.lerp(Color(1, 0.4, 0.3), 0.35)
+				tint_w = 1.0
 				glow = Color(0.8, 0.88, 1.0)
 				energy = 2.2
 			else:
-				color = _base_color.lerp(Color(1.0, 0.1, 0.05), p)
+				tint = Color(1.0, 0.1, 0.05)
+				tint_w = p
 				glow = Color(1.0, 0.1, 0.05)
 				energy = 0.3 + 2.0 * p
 		State.ACTIVE:
-			color = Color(1.0, 1.0, 1.0)
+			tint = Color(1, 1, 1)
+			tint_w = 1.0
 			glow = Color(1, 1, 1)
 			energy = 4.0
 		State.STAGGER:
-			color = Color(0.3, 0.5, 1.0)
+			tint = Color(0.3, 0.5, 1.0)
+			tint_w = 1.0
 			glow = Color(0.2, 0.5, 1.0)
 			energy = 2.5
 		State.HITSTUN:
-			color = _base_color.lerp(Color(1, 1, 1), 0.6)
+			tint = Color(1, 1, 1)
+			tint_w = 0.6
 	if _armor_flash > 0.0:
-		color = ARMOR_COLOR.lerp(Color(1, 1, 1), 0.5)
+		tint = ARMOR_COLOR.lerp(Color(1, 1, 1), 0.5)
+		tint_w = 1.0
 		glow = Color(0.85, 0.92, 1.0)
 		energy = 4.5
 	if _flash > 0.0:
-		color = Color(1, 1, 1)
+		tint = Color(1, 1, 1)
+		tint_w = 1.0
 		glow = Color(1, 1, 1)
 		energy = 5.0
-	_material.albedo_color = color
-	_material.emission_enabled = true  # always on: toggling compiles a new shader variant mid-fight
-	_material.emission = glow
-	_material.emission_energy_multiplier = energy
+	for e in _mats:
+		var m: StandardMaterial3D = e["mat"]
+		m.albedo_color = (e["base"] as Color).lerp(tint, tint_w)
+		m.emission_enabled = true  # always on: toggling compiles a new shader variant mid-fight
+		m.emission = glow
+		m.emission_energy_multiplier = energy
 	if _stagger_label != null:
 		_stagger_label.visible = state == State.STAGGER
 	if _armor_label != null:
 		_armor_label.visible = _armor_flash > 0.0 or _in_armor()
+	var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
+	var sq := _punch_amount * sin(k * PI)
+	var squash := Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
 	if mesh != null:
 		mesh.position.y = 0.9 + (0.15 if state == State.WINDUP else 0.0)
-		var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
-		var sq := _punch_amount * sin(k * PI)
-		mesh.scale = Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
+		mesh.scale = squash
+	var body := get_node_or_null("Body") as Node3D
+	if body != null:
+		body.scale = _body_rest_scale * squash
