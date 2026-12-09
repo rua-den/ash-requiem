@@ -17,7 +17,13 @@ const WINDUP_SECONDS := 0.7
 const CUE_SECONDS := 0.15 # final "about to hit" window (perfect-guard cue)
 const ACTIVE_SECONDS := 0.1
 const RECOVERY_SECONDS := 0.6
-const ATTACK_DAMAGE := 12.0
+const ATTACK_DAMAGE := 20.0
+const ARMOR_SECONDS := 0.25 # final windup window: light hits do not interrupt
+const STRING_LINK_SECONDS := 0.15
+const STRING_WINDUP_SECONDS := 0.35
+const PUNISH_WINDUP_SECONDS := 0.5
+const PUNISH_RANGE := 2.5
+const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
 const PERFECT_GUARD_STAGGER := 1.2
 const DEFAULT_HITSTUN := 0.35
 const DEFAULT_KNOCKBACK := 3.0
@@ -30,7 +36,7 @@ const DEATH_SECONDS := 0.5
 const CLOSE_TIMEOUT := 3.0
 const TURN_RATE := 10.0
 
-enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD }
+enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK }
 
 @onready var mesh: MeshInstance3D = $Mesh
 @onready var telegraph: Node3D = $Telegraph
@@ -57,6 +63,14 @@ var _strafe_sign := 1.0
 var _punch := 0.0
 var _punch_amount := 0.0
 var _stagger_label: Label3D
+var _armor_label: Label3D
+var _armor_flash := 0.0
+var _windup_len := WINDUP_SECONDS
+var _strike_idx := 1
+var _is_string := false
+var last_windup_seconds := WINDUP_SECONDS
+var last_was_punish := false
+var last_was_string := false
 
 func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
 	_player = player
@@ -94,12 +108,40 @@ func _ready() -> void:
 	_stagger_label.render_priority = 11
 	_stagger_label.visible = false
 	add_child(_stagger_label)
+	_armor_label = Label3D.new()
+	_armor_label.text = "ARMOR"
+	_armor_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_armor_label.no_depth_test = true
+	_armor_label.shaded = false
+	_armor_label.double_sided = true
+	_armor_label.font_size = 80
+	_armor_label.pixel_size = 0.012
+	_armor_label.outline_size = 20
+	_armor_label.modulate = Color(0.85, 0.9, 1.0)
+	_armor_label.outline_modulate = Color(0.1, 0.12, 0.18)
+	_armor_label.position = Vector3(0, 3.2, 0)
+	_armor_label.render_priority = 11
+	_armor_label.visible = false
+	add_child(_armor_label)
 
 func is_dead() -> bool:
 	return state == State.DEAD
 
 func get_state_label() -> String:
+	if state == State.WINDUP:
+		if _strike_idx == 2:
+			return "windup2"
+		if _in_armor():
+			return "windup_armor"
+	elif state == State.ACTIVE and _strike_idx == 2:
+		return "active2"
 	return String(State.keys()[state]).to_lower()
+
+func _in_armor() -> bool:
+	return state == State.WINDUP and _timer >= _windup_len - _armor_len()
+
+func _armor_len() -> float:
+	return ARMOR_SECONDS if _strike_idx == 1 else CUE_SECONDS
 
 func stagger(seconds: float) -> void:
 	if state == State.DEAD:
@@ -124,6 +166,8 @@ func _end_attack() -> void:
 		_director.release_token(self)
 	_has_token = false
 	_close_time = 0.0
+	_strike_idx = 1
+	_is_string = false
 	if telegraph != null:
 		telegraph.visible = false
 
@@ -140,9 +184,11 @@ func _physics_process(delta: float) -> void:
 	if receiver != null and receiver.is_feedback_held():
 		_flash = maxf(_flash - delta, 0.0)
 		_punch = maxf(_punch - delta, 0.0)
+		_armor_flash = maxf(_armor_flash - delta, 0.0)
 		_apply_visuals()
 		return
 	_flash = maxf(_flash - delta, 0.0)
+	_armor_flash = maxf(_armor_flash - delta, 0.0)
 	_punch = maxf(_punch - delta, 0.0)
 	var target: Variant = _player_position()
 	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
@@ -163,11 +209,11 @@ func _physics_process(delta: float) -> void:
 				move = _locomotion(delta, dir, dist)
 			_face(dir, delta)
 		State.WINDUP:
-			if _timer < WINDUP_SECONDS * 0.5:
+			if _timer < _windup_len * 0.5:
 				_face(dir, delta)
 			_timer += delta
-			_update_telegraph(_timer / WINDUP_SECONDS)
-			if _timer >= WINDUP_SECONDS:
+			_update_telegraph(_timer / _windup_len)
+			if _timer >= _windup_len:
 				state = State.ACTIVE
 				_timer = 0.0
 				if telegraph != null and telegraph.has_method("set_strike"):
@@ -176,10 +222,24 @@ func _physics_process(delta: float) -> void:
 		State.ACTIVE:
 			_timer += delta
 			if _timer >= ACTIVE_SECONDS:
-				state = State.RECOVERY
 				_timer = 0.0
 				if telegraph != null:
 					telegraph.visible = false
+				if _is_string and _strike_idx == 1:
+					state = State.LINK
+				else:
+					state = State.RECOVERY
+		State.LINK:
+			_face(dir, delta)
+			_timer += delta
+			if _timer >= STRING_LINK_SECONDS:
+				_strike_idx = 2
+				_windup_len = STRING_WINDUP_SECONDS
+				last_windup_seconds = _windup_len
+				state = State.WINDUP
+				_timer = 0.0
+				_update_telegraph(0.0)
+				attack_telegraphed.emit(self, _windup_len)
 		State.RECOVERY:
 			_timer += delta
 			if _timer >= RECOVERY_SECONDS:
@@ -224,12 +284,33 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 			state = State.WINDUP
 			_timer = 0.0
 			attacks_started += 1
+			_strike_idx = 1
+			_is_string = _director != null and _director.get_wave() >= 2 and (attacks_started + stable_id) % 2 == 0
+			last_was_string = _is_string
+			last_was_punish = _player_is_committed(dist)
+			_windup_len = PUNISH_WINDUP_SECONDS if last_was_punish else WINDUP_SECONDS
+			last_windup_seconds = _windup_len
 			_update_telegraph(0.0)
-			attack_telegraphed.emit(self, WINDUP_SECONDS)
+			attack_telegraphed.emit(self, _windup_len)
 		elif _close_time > CLOSE_TIMEOUT:
 			_end_attack()
 			state = State.CIRCLE
 	return move
+
+func _player_is_committed(dist: float) -> bool:
+	if _player == null or dist > PUNISH_RANGE:
+		return false
+	if _player.has_method("get_state_label"):
+		var lbl := String(_player.get_state_label())
+		if lbl.begins_with("attack:") or lbl == "dodge":
+			return true
+	if _player.has_method("get_feedback_state"):
+		var fs: Dictionary = _player.get_feedback_state()
+		if bool(fs.get("committed", false)):
+			return true
+		if fs.has("dodge_charges") and int(fs["dodge_charges"]) <= 0:
+			return true
+	return false
 
 func _face(dir: Vector3, delta: float) -> void:
 	if dir.length_squared() < 0.0001:
@@ -257,10 +338,13 @@ func _strike(target: Variant, dist: float) -> void:
 
 func _on_hit() -> void:
 	var event := receiver.last_event
-	_end_attack()
-	_flash = HIT_FLASH_SECONDS
 	var style := String(event.get("style_event", ""))
 	var big := style.contains("heavy") or style.contains("dash_attack")
+	if _in_armor() and style.contains("light") and not big:
+		_on_armored_hit(event)
+		return
+	_end_attack()
+	_flash = HIT_FLASH_SECONDS
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
 	if target != null:
@@ -293,6 +377,16 @@ func _on_hit() -> void:
 	_knock_velocity = away * kb
 	state = State.HITSTUN
 	_timer = stun
+
+func _on_armored_hit(event: Dictionary) -> void:
+	_armor_flash = 0.25
+	_flash = 0.0
+	var fx_parent := get_parent()
+	AshHitSpark.spawn(fx_parent, global_position + Vector3(0, 1.1, 0), Vector3.UP, Color(0.75, 0.82, 0.95), 14, 5.0)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), false, ARMOR_COLOR)
+	hit_taken.emit(self, event)
+	if receiver.health <= 0.0:
+		_die()
 
 func _die() -> void:
 	state = State.DEAD
@@ -354,9 +448,10 @@ func _update_telegraph(progress: float) -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	var cue := _timer >= WINDUP_SECONDS - CUE_SECONDS
+	var cue := _timer >= _windup_len - CUE_SECONDS
+	var armor := _in_armor() and not cue
 	if telegraph.has_method("set_progress"):
-		telegraph.set_progress(progress, cue)
+		telegraph.set_progress(progress, cue, armor)
 
 func _apply_visuals() -> void:
 	if _material == null:
@@ -366,11 +461,15 @@ func _apply_visuals() -> void:
 	var energy := 0.0
 	match state:
 		State.WINDUP:
-			var p := clampf(_timer / WINDUP_SECONDS, 0.0, 1.0)
-			if _timer >= WINDUP_SECONDS - CUE_SECONDS:
+			var p := clampf(_timer / _windup_len, 0.0, 1.0)
+			if _timer >= _windup_len - CUE_SECONDS:
 				color = Color(1.0, 0.95, 0.6)
 				glow = Color(1.0, 0.95, 0.5)
 				energy = 3.0
+			elif _in_armor():
+				color = ARMOR_COLOR.lerp(Color(1, 0.4, 0.3), 0.35)
+				glow = Color(0.8, 0.88, 1.0)
+				energy = 2.2
 			else:
 				color = _base_color.lerp(Color(1.0, 0.1, 0.05), p)
 				glow = Color(1.0, 0.1, 0.05)
@@ -385,6 +484,10 @@ func _apply_visuals() -> void:
 			energy = 2.5
 		State.HITSTUN:
 			color = _base_color.lerp(Color(1, 1, 1), 0.6)
+	if _armor_flash > 0.0:
+		color = ARMOR_COLOR.lerp(Color(1, 1, 1), 0.5)
+		glow = Color(0.85, 0.92, 1.0)
+		energy = 4.5
 	if _flash > 0.0:
 		color = Color(1, 1, 1)
 		glow = Color(1, 1, 1)
@@ -395,6 +498,8 @@ func _apply_visuals() -> void:
 	_material.emission_energy_multiplier = energy
 	if _stagger_label != null:
 		_stagger_label.visible = state == State.STAGGER
+	if _armor_label != null:
+		_armor_label.visible = _armor_flash > 0.0 or _in_armor()
 	if mesh != null:
 		mesh.position.y = 0.9 + (0.15 if state == State.WINDUP else 0.0)
 		var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)

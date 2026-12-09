@@ -110,5 +110,108 @@ func _run() -> void:
 	_check(g0.is_dead() and _died == 1, "lethal damage -> dead + died emitted")
 	await _step(60)
 	_check(not is_instance_valid(g0), "dead grunt freed")
+	await _armor_tests()
+	await _string_tests()
+	await _wave3_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
+
+func _fresh(wave: int, count: int, first_id: int) -> Dictionary:
+	var r := Node3D.new()
+	root.add_child(r)
+	var pl := FakePlayer.new()
+	r.add_child(pl)
+	var dir := AshGruntDirector.new()
+	r.add_child(dir)
+	dir.set_wave(wave)
+	var gs: Array[AshGrunt] = []
+	for i in count:
+		var g: AshGrunt = GRUNT.instantiate()
+		r.add_child(g)
+		g.global_position = Vector3(2.2 + 0.1 * i, 0, 4.0 * i)
+		g.setup(pl, dir, first_id + i, 12.0)
+		gs.append(g)
+	return {"root": r, "player": pl, "dir": dir, "grunts": gs}
+
+func _wait_label(g: AshGrunt, label: String, frames: int) -> bool:
+	for i in frames:
+		await _step(1)
+		if g.get_state_label() == label:
+			return true
+		if g.is_dead():
+			return false
+	return false
+
+func _armor_tests() -> void:
+	_check(is_equal_approx(AshGrunt.ATTACK_DAMAGE, 20.0), "grunt damage 20")
+	var f := _fresh(1, 1, 101)
+	var g: AshGrunt = f.grunts[0]
+	var got: bool = await _wait_label(g, "windup_armor", 400)
+	_check(got, "windup_armor label reached")
+	var hp0: float = g.get_node("HitReceiver").health
+	g.get_node("HitReceiver").apply_damage({"damage": 5.0, "style_event": "light_1"})
+	await _step(2)
+	var hp1: float = g.get_node("HitReceiver").health
+	_check(hp1 < hp0 and g.state == AshGrunt.State.WINDUP, "light hit during armor: damage, no interrupt (%s)" % g.get_state_label())
+	f.root.queue_free()
+	var f2 := _fresh(1, 1, 101)
+	var g2: AshGrunt = f2.grunts[0]
+	got = await _wait_label(g2, "windup_armor", 400)
+	g2.get_node("HitReceiver").apply_damage({"damage": 5.0, "style_event": "heavy_1"})
+	await _step(2)
+	_check(got and g2.get_state_label() == "hitstun", "heavy hit during armor interrupts (%s)" % g2.get_state_label())
+	f2.root.queue_free()
+	var f3 := _fresh(1, 1, 101)
+	var g3: AshGrunt = f3.grunts[0]
+	var seen_early := false
+	for i in 400:
+		await _step(1)
+		if g3.state == AshGrunt.State.WINDUP and g3.get_state_label() != "windup_armor":
+			g3.get_node("HitReceiver").apply_damage({"damage": 5.0, "style_event": "light_1"})
+			await _step(2)
+			seen_early = g3.get_state_label() == "hitstun"
+			break
+	_check(seen_early, "light hit before armor window interrupts")
+	f3.root.queue_free()
+
+func _string_tests() -> void:
+	var f := _fresh(2, 1, 101)
+	var g: AshGrunt = f.grunts[0]
+	var pl: FakePlayer = f.player
+	var saw2 := false
+	var tele2a: Array = []
+	g.attack_telegraphed.connect(func(_g, _w): tele2a.append(1))
+	for i in 600:
+		await _step(1)
+		if g.get_state_label() == "windup2":
+			saw2 = true
+		if pl.calls.size() >= 2:
+			break
+	_check(pl.calls.size() >= 2 and saw2, "wave 2 string: 2 strikes (%d), windup2 seen" % pl.calls.size())
+	_check(tele2a.size() >= 2, "telegraph re-emitted for strike 2 (%d)" % tele2a.size())
+	_check(pl.calls.size() >= 2 and float(pl.calls[1].payload.damage) == 20.0, "strike 2 damage 20")
+	_check(pl.calls.size() >= 2 and pl.calls[1].t - pl.calls[0].t < 60, "strike gap short")
+	# perfect guard on strike 1 -> stagger, no strike 2
+	f.root.queue_free()
+	var f2 := _fresh(2, 1, 101)
+	var g2: AshGrunt = f2.grunts[0]
+	var pl2: FakePlayer = f2.player
+	pl2.result = "perfect_guard"
+	var stag := await _wait_label(g2, "stagger", 600)
+	await _step(90)
+	_check(stag and pl2.calls.size() == 1, "perfect_guard on strike 1 staggers, cancels string (%d calls)" % pl2.calls.size())
+	f2.root.queue_free()
+
+func _wave3_tests() -> void:
+	var f := _fresh(3, 3, 200)
+	var dir: AshGruntDirector = f.dir
+	_check(dir.max_attackers == 2, "wave 3 max_attackers 2")
+	var most := 0
+	for i in 900:
+		await _step(1)
+		most = maxi(most, dir.attacker_count())
+	_check(most == 2, "director allows 2 attackers at wave 3 (got %d)" % most)
+	var f2 := _fresh(2, 1, 1)
+	_check(f2.dir.max_attackers == 1, "wave 2 max_attackers 1")
+	f.root.queue_free()
+	f2.root.queue_free()

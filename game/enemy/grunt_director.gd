@@ -3,10 +3,20 @@ extends Node
 
 @export var max_attackers := 1
 @export var min_gap_seconds := 0.4
-@export var grunt_cooldown_seconds := 1.2
+@export var multi_attacker_gap_seconds := 0.6
+@export var grunt_cooldown_seconds := 1.0
 @export var request_memory_seconds := 0.25
 
 var _time := 0.0
+var _wave := 1
+var _last_grant_time := -100.0
+
+func set_wave(n: int) -> void:
+	_wave = maxi(n, 1)
+	max_attackers = 2 if _wave >= 3 else 1
+
+func get_wave() -> int:
+	return _wave
 var _holders: Array = []
 var _last_release_time := -100.0
 var _cooldown_until: Dictionary = {}
@@ -29,6 +39,8 @@ func request_token(grunt: Object) -> bool:
 		return false
 	if _time - _last_release_time < min_gap_seconds:
 		return false
+	if max_attackers > 1 and _time - _last_grant_time < multi_attacker_gap_seconds:
+		return false
 	if _time < float(_cooldown_until.get(id, -1.0)):
 		return false
 	# Fair rotation: the longest-waiting recent requester goes first.
@@ -44,6 +56,7 @@ func request_token(grunt: Object) -> bool:
 		if other_wait < my_wait or (other_wait == my_wait and other_id < id):
 			return false
 	_holders.append(grunt)
+	_last_grant_time = _time
 	_wait_since.erase(id)
 	return true
 
@@ -78,3 +91,4 @@ func reset() -> void:
 	_wait_since.clear()
 	_last_request.clear()
 	_last_release_time = -100.0
+	_last_grant_time = -100.0
