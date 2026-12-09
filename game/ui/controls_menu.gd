@@ -30,9 +30,10 @@ var _listening_action := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = AshUiTheme.make_theme()
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.025, 0.04, 0.96)
+	bg.color = Color(0.035, 0.03, 0.04, 0.96)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var center := CenterContainer.new()
@@ -43,9 +44,10 @@ func _ready() -> void:
 	outer.add_theme_constant_override("separation", 8)
 	center.add_child(outer)
 	var title := Label.new()
-	title.text = "CONTROLS & SETTINGS"
+	title.text = "C O N T R O L S   &   S E T T I N G S"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", AshUiTheme.INK)
 	outer.add_child(title)
 
 	var scroll := ScrollContainer.new()
@@ -79,7 +81,7 @@ func _ready() -> void:
 	_mode_opt.item_selected.connect(func(_i: int) -> void: _update_res_enabled())
 	_apply_button = _add_button(list, "Apply display settings", _on_apply_display)
 	_render_label = Label.new()
-	_render_label.modulate = Color(0.7, 0.8, 0.9)
+	_render_label.modulate = AshUiTheme.MUTED
 	list.add_child(_render_label)
 	_confirm_box = HBoxContainer.new()
 	_confirm_box.add_theme_constant_override("separation", 10)
@@ -102,7 +104,7 @@ func _ready() -> void:
 
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.modulate = Color(1.0, 0.85, 0.4)
+	_status.modulate = AshUiTheme.GOLD
 	outer.add_child(_status)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
@@ -117,7 +119,7 @@ func _section(parent: Node, text: String) -> void:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", 20)
-	l.modulate = Color(0.8, 0.85, 1.0)
+	l.modulate = AshUiTheme.EMBER
 	parent.add_child(l)
 
 func _add_button(parent: Node, text: String, cb: Callable) -> Button:

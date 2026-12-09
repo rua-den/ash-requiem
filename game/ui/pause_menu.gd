@@ -17,20 +17,39 @@ func _ready() -> void:
 	_root.visible = false
 	add_child(_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0.03, 0.02, 0.035, 0.74)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(260, 0)
-	box.add_theme_constant_override("separation", 10)
+	box.custom_minimum_size = Vector2(320, 0)
+	box.add_theme_constant_override("separation", 6)
 	center.add_child(box)
+	var kicker := Label.new()
+	kicker.text = AshUiTheme.spaced("combat lab")
+	kicker.add_theme_font_size_override("font_size", 13)
+	kicker.add_theme_color_override("font_color", AshUiTheme.EMBER)
+	box.add_child(kicker)
 	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "P A U S E D"
+	title.add_theme_font_override("font", AshUiTheme.serif())
+	title.add_theme_font_size_override("font_size", 52)
+	title.add_theme_color_override("font_color", AshUiTheme.INK)
+	title.add_theme_constant_override("outline_size", 2)
+	title.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.07, 0.8))
 	box.add_child(title)
+	var rule := ColorRect.new()
+	rule.color = Color(0.66, 0.39, 0.29, 0.7)
+	rule.custom_minimum_size = Vector2(220, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(rule)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap)
 	_resume = _btn(box, "Resume", resume)
 	_btn(box, "Restart", _restart)
 	_controls_button = _btn(box, "Controls", _on_controls)
@@ -45,7 +64,10 @@ func _ready() -> void:
 func _btn(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	_buttons.append(b)
-	b.text = text
+	b.text = text.to_upper()
+	b.custom_minimum_size = Vector2(0, 46)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	AshUiTheme.style_button(b)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
