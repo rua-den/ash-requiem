@@ -30,7 +30,11 @@ References: [PR #46](https://github.com/rua-den/ash-requiem/pull/46), [#47](http
 - Keep accepted ADRs and historical PASS tuples, receipts, failures and review records immutable. Do not retroactively apply this decision to PR #52, #55 or any already published grant.
 - No force pushes to main, disabling required checks, branch-protection bypass, or owner impersonation. No authorization for gameplay or repository-admin changes in this proposal.
 
-## 3. Proposed review routing
+## 3. Proposed review routing — policy-first activation
+
+The owner can adopt this review policy without first rewriting protected source or adding a new maintenance authorization mode. Upon independent review, explicit owner acceptance of this exact policy, its accepted publication on main, and successful required main CI, the rules in sections 3 and 4 become the standing operational review policy for new work. They supersede inconsistent reviewer-role and rereview requirements in ADR-0037 and the execution/review documents only within the stated scope. Sections 5 and 6 remain future implementation proposals, not active waivers. The current protected-delivery authorization, CI, quarantine, feature evidence and state-transition rules remain fully enforced.
+
+The existing gate schema and `scripts/governance_gate.py:validate_feature_gate` already validate the Stage A READY verdict, report presence, test inventory and zero blocking findings without requiring a distinct Stage A reviewer identity. Use the same report with an explicit SELF-REVIEW label. No validator change or skipped test is required for the initial review-policy pilot. Do not misrepresent a self-check as independent.
 
 Classify by the full semantic effect of the diff, not its size. Mixed or uncertain risk escalates to the highest applicable tier. Every PR has a concise scope, tests, risk class and actual review result.
 
@@ -48,7 +52,7 @@ For STANDARD, the author may record Stage A as SELF-REVIEW with concrete depende
 
 Keep logical states for truthful audit but batch their publication. Avoid a separate PR, push, or approval merely to record a state if the range validator can verify the same ordered readiness and implementation history. A READY packet must be present before its implementation commit; do not allow a final status edit to excuse earlier unready code.
 
-After freeze, run independent review and applicable CI in parallel when the trusted-delivery policy permits. Final approval binds the actual delivery head, scope and proof. A full initial review is mandatory for STANDARD/STRICT; no repeated full review for each minor follow-up if a delta review reconciles all changed paths, prior findings and affected tests to the final candidate. Escalate to full rereview on changed scope, contract, risk class, invalidated proof or uncertain impact. A review of a superseded SHA is not final approval.
+After freeze and completion of mandatory local tests, run independent review and applicable CI in parallel when the trusted-delivery policy permits. Final approval binds the actual delivery head, scope and proof. A full initial review is mandatory for STANDARD/STRICT; no repeated full review for each minor follow-up if a delta review reconciles all changed paths, prior findings and affected tests to the final candidate. Escalate to full rereview on changed scope, contract, risk class, invalidated proof or uncertain impact. A review of a superseded SHA is not final approval.
 
 MINOR findings may be tracked with owner or backlog issue and acceptance rationale without blocking merge if they do not affect any required case or DoD criterion. Resolve or explicitly disposition them before phase PASS. NOTE is not authorization.
 
@@ -93,7 +97,9 @@ For post-integration CI failure, keep the exact-SHA incident, original failure, 
 
 This section is a rollout plan, NOT an authorization grant. The exact file list and current base must be reviewed before any protected delivery; no automatic edit of all listed files.
 
-A. Review-routing and lifecycle first: align `AGENTS.md`, `docs/REVIEW_PROTOCOL.md`, `docs/EXECUTION_PROTOCOL.md`, `docs/FEATURE_WORKFLOW.md`, `docs/GOVERNANCE_ENFORCEMENT.md` and the affected validator/tests and repository skill adapters. Implement FAST/STANDARD/STRICT routing, readiness self-review for STANDARD, delta review and parallel review/CI where allowed. Preserve identical canonical/adaptor skill bytes. Keep existing authorization modes unchanged in this tranche.
+A. **Policy-first pilot:** Activate only sections 3 and 4 through the accepted standalone policy decision described above. For the next eligible STANDARD feature, use the existing readiness report, gate JSON, full independent implementation review, mandatory tests and CI. Do not modify protected files, status or gameplay as part of the policy publication. Compare its actual review cycle with the baseline. If a specific current gate rejects this path, report the exact conflict and keep that gate until a reviewed protected change resolves it; do not bypass it.
+
+A2. Documentation alignment after the pilot: align `AGENTS.md`, `docs/REVIEW_PROTOCOL.md`, `docs/EXECUTION_PROTOCOL.md`, `docs/FEATURE_WORKFLOW.md`, `docs/GOVERNANCE_ENFORCEMENT.md` and the affected validator/tests and repository skill adapters. Implement FAST/STANDARD/STRICT routing, readiness self-review for STANDARD, delta review and parallel review/CI where allowed. Preserve identical canonical/adaptor skill bytes. Keep existing authorization modes unchanged in this tranche.
 
 B. Authorization simplification: implement the new future-only maintenance mode in `scripts/governance_history.py` and its regression tests, update governance/review/release documents and paired release skill. No old grant reinterpretation. Test trusted hosted delivery under real required CI and preserve pre-existing checks until activation.
 
@@ -119,8 +125,8 @@ Collect baseline and after metrics for a small PR, a normal feature and a protec
 
 ## 9. Activation, rollback and current work
 
-Independent proposal review first. The owner accepts the exact reviewed revision and the exact initial protected path scope. Repin if main changes. Publish the accepted ADR alone from its actual planning base under the current governance rules; verify both main workflows and the registered grant before implementation. Do not merge this PROPOSED draft as if it were accepted, or accept an already published proposal in place as a maintenance grant.
+Independent proposal review first. Owner acceptance must identify the reviewed proposal commit and content. Repin and reconcile if main changes. The initial policy decision is an ordinary standalone ADR, not a maintenance grant; record the actual owner acceptance in its final accepted revision, independently verify that revision (including the acceptance-only delta), and publish under the current governance/CI rules. Verify both required main workflows. Only then may sections 3 and 4 be used for eligible new work. Do not merge a PROPOSED revision or treat this draft as path authorization.
 
-The implementation itself is STRICT and must pass the existing prior-base authorization, independent review, attestation and required PR/main CI. New behavior activates only after successful integration and verified main CI of its own delivery. Older grants and pending PRs retain their original authority; no retroactive waiver. If rollout fails, stop and use the existing scoped recovery process with an owner-approved new decision; never delete history, fake green status or bypass required checks.
+Protected documentation alignment and the later technical implementation remain STRICT. Before changing any protected path, obtain a separate accepted prior-base grant with the exact scoped paths and delivery mode; validate its registration and follow the existing independent review, attestation and required PR/main CI. The new maintenance mode, evidence/CI automation and quarantine changes activate only after their own verified implementation and main CI. Older grants and pending PRs retain their original authority; no retroactive waiver. If rollout fails, stop and use the existing scoped recovery process with an owner-approved new decision; never delete history, fake green status or bypass required checks.
 
 Until then, use ADR-0037 wherever it already applies, prepare Dash and Dodge readiness without changing their state, and finish P3-F02 under its current requirements. This proposal does not resolve PR #55 or declare P3-F02 PASS.
