@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://game/characters/kits/ronin_kit.gd" id="2_kit"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ronin"
+display_name = "RONIN"
+epithet = "Last Blade of the Fallen Clan"
+personality = "\"I kept the vow. The clan did not keep me.\""
+palette = PackedColorArray(0.1, 0.14, 0.26, 1, 0.62, 0.07, 0.09, 1, 0.62, 0.52, 0.3, 1)
+ability_name = ""
+ability_text = ""
+ability_cooldown = 0.0
+passive_name = "Stilled Breath"
+passive_text = "Issen slow-motion lasts three times longer. The world waits for the finishing cut."
+unlocked_by_default = true
+kit_script = ExtResource("2_kit")
