@@ -2,6 +2,7 @@ extends Node3D
 
 signal damaged(result: Dictionary)
 signal died
+signal issen_performed(kind: String, target: Node)
 
 const DODGE_TICKS := 18
 const DODGE_INVULN_TICKS := 9
@@ -22,6 +23,32 @@ const KNOCKBACK_SPEED := 4.0
 const KNOCKBACK_TICKS := 8
 const EDGE_WINDOW_TICKS := 8
 const DASH_ACTION_ID := &"dash_attack"
+const AIM_ASSIST_DEGREES := 60.0
+const AIM_ASSIST_RANGE := 3.0
+const LUNGE_BLOCK_RANGE := 1.2
+const LUNGE_LIGHT_M := 0.5
+const LUNGE_HEAVY_M := 0.8
+const ISSEN_RANGE := 3.5
+const ISSEN_TRUE_TICKS := 12
+const ISSEN_DEFLECT_TICKS := 9
+const ISSEN_BEHIND_M := 1.5
+const ISSEN_ARENA_RADIUS := 11.0
+const ISSEN_MASH_TICKS := 15
+const ISSEN_DEFLECT_WINDOW_TICKS := 21
+const SLOWMO_SCALE := 0.25
+const SLOWMO_REAL_SECONDS := 0.25
+const ISSEN_TRUE_PAYLOAD := {"damage": 60.0, "posture": 40.0}
+const ISSEN_DEFLECT_PAYLOAD := {"damage": 40.0, "posture": 50.0}
+## Per-action production tuning (applied to duplicated actions when combat_extras is on).
+## [arc_angle_samples, arc_radius, arc_min, arc_max, arc_half_angle_deg, knockback_mps, hitstun_s]
+const REACH_PROFILES := {
+	&"light_opener": [5, 0.45, 0.8, 2.0, 60.0, 0.6, 0.35],
+	&"light_follow": [5, 0.45, 0.8, 2.0, 60.0, 0.6, 0.35],
+	&"light_finish": [5, 0.45, 0.8, 2.0, 60.0, 3.5, 0.5],
+	&"heavy_neutral": [7, 0.5, 0.8, 2.1, 75.0, 5.0, -1.0],
+	&"heavy_finish": [11, 0.5, 0.8, 1.9, 135.0, 5.0, -1.0],
+	&"dash_attack": [3, 0.5, 0.8, 2.2, 20.0, 4.0, -1.0],
+}
 
 @onready var collector: Node = $PlayerInput
 @onready var motor: AshPlayerMotor = $Motor
@@ -76,9 +103,27 @@ var _dodge_starts: Array[int] = []
 var _dodge_lockout_until := 0
 var _dodge_buffer_tick := -1000
 var _dash_lock_until := 0
+var _lunge_instance := -1
+var _lunge_dir := Vector3.ZERO
+var _lunge_speed := 0.0
+var _issen_left := 0
+var _issen_total := 0
+var _issen_kind := ""
+var _issen_target: Node
+var _issen_from := Vector3.ZERO
+var _issen_to := Vector3.ZERO
+var _issen_face := Vector3.ZERO
+var _last_dodge_press_tick := -1000
+var _cue_state: Dictionary = {}
+var _deflect_until_tick := -1000
+var _deflect_target: Node
+var _slowmo_token := 0
+var _slowmo_active := false
 
 func _ready() -> void:
 	collector.auto_advance = false
+	if combat_extras:
+		_tune_actions_for_combat()
 	if not action_set.is_empty() or action_animation_library != null or action_opener_id != &"":
 		action_runner = ActionRunner.new()
 		action_runner.configure(action_set, action_animation_library, action_opener_id)
@@ -92,6 +137,31 @@ func _ready() -> void:
 		animation_driver.configure(animation_player, action_animation_library, action_set)
 	health = max_health
 	_configure_optional_targeting()
+
+func _exit_tree() -> void:
+	_restore_time_scale()
+
+## Duplicates actions (shared resources stay untouched for labs/tests) with arc reach + knockback.
+func _tune_actions_for_combat() -> void:
+	var tuned: Array[CombatAction] = []
+	for action in action_set:
+		var profile: Array = REACH_PROFILES.get(action.action_id, [])
+		if profile.is_empty():
+			tuned.append(action)
+			continue
+		var copy := action.duplicate() as CombatAction
+		copy.arc_angle_samples = int(profile[0])
+		copy.arc_radius = float(profile[1])
+		copy.arc_min_distance = float(profile[2])
+		copy.arc_max_distance = float(profile[3])
+		copy.arc_half_angle_degrees = float(profile[4])
+		var data := action.payload.duplicate()
+		data[&"knockback_speed_mps"] = float(profile[5])
+		if float(profile[6]) >= 0.0:
+			data[&"hitstun_seconds"] = float(profile[6])
+		copy.payload = data
+		tuned.append(copy)
+	action_set = tuned
 
 func _physics_process(delta: float) -> void:
 	physics_tick += 1
@@ -132,6 +202,7 @@ func reset_player() -> void:
 	health = max_health
 	_dead = false
 	_clear_combat_state()
+	_restore_time_scale()
 	if combat_extras and melee_hitbox != null:
 		melee_hitbox.reset()
 
@@ -231,6 +302,8 @@ func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3
 	if instance <= 0 or instance == _latched_facing_instance:
 		return raw
 	_latched_facing_instance = instance
+	if combat_extras:
+		return _combat_aim_and_lunge(action, instance, raw)
 	if action == null or not _target_available or action.max_correction_degrees <= 0.0 or not _turn_window_open(action, float(snapshot.get("elapsed_seconds", 0.0))):
 		return raw
 	var resolved := _target_snapshot.get("resolved_aim", raw) as Vector3
@@ -241,6 +314,44 @@ func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3
 		return resolved
 	var direction := signf(Vector3.UP.dot(raw.cross(resolved)))
 	return raw.rotated(Vector3.UP, direction * maximum).normalized() if not is_zero_approx(direction) else raw
+
+func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) -> Vector3:
+	_lunge_speed = 0.0
+	if action == null or action.action_id == DASH_ACTION_ID or action.movement_distance_m > 0.0:
+		return raw
+	var facing := raw
+	var best: Node3D = null
+	var best_d := INF
+	var near_block := false
+	var max_angle := deg_to_rad(AIM_ASSIST_DEGREES)
+	for candidate in _valid_candidates():
+		var c := candidate as Node3D
+		if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
+			continue
+		var to := c.global_position - motor.global_position
+		to.y = 0.0
+		var d := to.length()
+		if d < LUNGE_BLOCK_RANGE:
+			near_block = true
+		if d > AIM_ASSIST_RANGE or d < 0.05:
+			continue
+		if acos(clampf(raw.dot(to / d), -1.0, 1.0)) > max_angle:
+			continue
+		if d < best_d:
+			best_d = d
+			best = c
+	if best != null:
+		var dir := best.global_position - motor.global_position
+		dir.y = 0.0
+		facing = dir.normalized()
+		motor.facing = facing
+	var id := String(action.action_id)
+	var lunge := LUNGE_LIGHT_M if id.begins_with("light") else (LUNGE_HEAVY_M if id.begins_with("heavy") else 0.0)
+	if lunge > 0.0 and not near_block:
+		_lunge_instance = instance
+		_lunge_dir = facing
+		_lunge_speed = lunge / maxf(action.startup_seconds - 1.0 / 60.0, 0.02)
+	return facing
 
 func _turn_window_open(action: CombatAction, elapsed: float) -> bool:
 	var sampled := Vector2(elapsed, 0.0).x
@@ -269,6 +380,8 @@ func get_state_label() -> String:
 		return "dead"
 	if _hitstun_left > 0:
 		return "hitstun"
+	if _issen_left > 0:
+		return "issen"
 	if _dodge_left > 0:
 		return "dodge"
 	if _guarding:
@@ -285,10 +398,16 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	var damage := maxf(float(attack.get("damage", 0.0)), 0.0)
 	var attacker_position: Vector3 = attack.get("attacker_position", Vector3.INF) if attack.get("attacker_position") is Vector3 else Vector3.INF
 	var outcome := "hit"
-	if _dodge_left > 0 and _dodge_age <= DODGE_INVULN_TICKS:
+	var unblockable := bool(attack.get("unblockable", false))
+	if _issen_left > 0:
+		outcome = "invulnerable"
+	elif _dodge_left > 0 and _dodge_age <= DODGE_INVULN_TICKS:
 		outcome = "dodge"
-	elif _guarding and _is_frontal(attacker_position):
+	elif _guarding and not unblockable and _is_frontal(attacker_position):
 		outcome = "perfect_guard" if physics_tick - _guard_start_tick <= PERFECT_GUARD_TICKS else "guard"
+		if outcome == "perfect_guard":
+			_deflect_until_tick = physics_tick + ISSEN_DEFLECT_WINDOW_TICKS
+			_deflect_target = _find_attacker(attack, attacker_position)
 	elif _invuln_left > 0:
 		outcome = "invulnerable"
 	var applied := damage if outcome == "hit" else 0.0
@@ -307,6 +426,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		_dead = true
 		_hitstun_left = 0
 		_invuln_left = 0
+		_restore_time_scale()
 		died.emit()
 	return outcome
 
@@ -335,6 +455,11 @@ func _clear_combat_state() -> void:
 	_dodge_lockout_until = 0
 	_dodge_buffer_tick = -1000
 	_dash_lock_until = 0
+	_lunge_speed = 0.0
+	_issen_left = 0
+	_issen_target = null
+	_deflect_until_tick = -1000
+	_deflect_target = null
 
 func _runner_reset(reason: String) -> void:
 	if action_runner != null:
@@ -389,9 +514,14 @@ func _dodge_charges() -> int:
 func _dodge_allowed() -> bool:
 	return motor.is_on_floor() and _dodge_left == 0 and _hitstun_left == 0 and not _dead and physics_tick >= _dodge_ready_tick and _dodge_charges() > 0 and _can_interrupt_action()
 
-func _pull_dodge_buffer() -> void:
+## Returns true when at least one fresh dodge press was consumed this tick.
+func _pull_dodge_buffer() -> bool:
+	var fresh := false
 	while _consume_edge(&"dodge"):
 		_dodge_buffer_tick = physics_tick
+		_last_dodge_press_tick = physics_tick
+		fresh = true
+	return fresh
 
 func _dodge_buffered() -> bool:
 	return physics_tick - _dodge_buffer_tick <= INPUT_BUFFER_TICKS
@@ -402,6 +532,7 @@ func _physics_combat(delta: float) -> void:
 	var free := false
 	if _invuln_left > 0:
 		_invuln_left -= 1
+	_track_threat_cues()
 	if _dead:
 		collector.reset_input()
 		_runner_reset("dead")
@@ -415,7 +546,7 @@ func _physics_combat(delta: float) -> void:
 		request = {"velocity": _knock_dir * KNOCKBACK_SPEED if age < KNOCKBACK_TICKS else Vector3.ZERO}
 	else:
 		request = _decide_request(dir)
-		free = _dodge_left == 0 and not _guarding
+		free = _dodge_left == 0 and not _guarding and _issen_left == 0
 		if free and melee_hitbox != null and melee_hitbox.is_feedback_held():
 			request = {"velocity": Vector3.ZERO}
 	motor.step_motor(delta, physics_tick, collector.get_direction() if not _dead else Vector2.ZERO, camera_right, camera_back, request)
@@ -449,7 +580,18 @@ func _drain_edges() -> void:
 func _decide_request(dir: Vector3) -> Dictionary:
 	var grounded := motor.is_on_floor()
 	var tick := physics_tick
-	_pull_dodge_buffer()
+	var fresh_dodge := _pull_dodge_buffer()
+	if _issen_left > 0:
+		return _issen_step()
+	if _deflect_ready() and _consume_edge(&"attack"):
+		_start_issen("deflect", _deflect_target)
+		return _issen_step()
+	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed():
+		var threat := _issen_candidate()
+		if threat != null:
+			_dodge_buffer_tick = -1000
+			_start_issen("true", threat)
+			return _issen_step()
 	if _dodge_left > 0:
 		if _dash_available() and _consume_edge(&"attack"):
 			var carried := _dodge_dir
@@ -527,6 +669,8 @@ func _action_request(dir: Vector3) -> Dictionary:
 		return {}
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	if phase == "startup":
+		if _lunge_speed > 0.0 and action_runner.instance_id == _lunge_instance:
+			return {"velocity": _lunge_dir * _lunge_speed}
 		if dir == Vector3.ZERO:
 			return {"velocity": Vector3.ZERO}
 		return {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * STARTUP_STEER_FACTOR, "facing": dir}
@@ -567,4 +711,148 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"invulnerable": _invuln_left > 0 or dodge_invuln, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges()}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges()}
+
+# ---------------------------------------------------------------- issen
+
+func _threat_of(candidate: Node) -> Dictionary:
+	if not is_instance_valid(candidate) or not candidate.has_method("get_threat"):
+		return {}
+	var threat: Variant = candidate.call("get_threat")
+	return threat as Dictionary if threat is Dictionary else {}
+
+## Detects the tick each threat's cue window opens; a dodge press within 0.25s before it locks Issen out.
+func _track_threat_cues() -> void:
+	var seen: Dictionary = {}
+	for candidate in _valid_candidates():
+		var id := (candidate as Object).get_instance_id()
+		var threat := _threat_of(candidate)
+		if threat.is_empty():
+			continue
+		seen[id] = true
+		var state: Dictionary = _cue_state.get(id, {"in_cue": false, "locked": false})
+		if not bool(threat.get("threatening", false)):
+			state = {"in_cue": false, "locked": false}
+		else:
+			var in_cue := bool(threat.get("in_cue", false))
+			if in_cue and not bool(state["in_cue"]) and physics_tick - _last_dodge_press_tick <= ISSEN_MASH_TICKS:
+				state["locked"] = true
+			state["in_cue"] = in_cue
+		_cue_state[id] = state
+	for id in _cue_state.keys():
+		if not seen.has(id):
+			_cue_state.erase(id)
+
+func _issen_candidate() -> Node:
+	if _dead or _hitstun_left > 0 or not motor.is_on_floor():
+		return null
+	var best: Node = null
+	var best_t := INF
+	for candidate in _valid_candidates():
+		var threat := _threat_of(candidate)
+		if threat.is_empty() or not bool(threat.get("threatening", false)) or not bool(threat.get("in_cue", false)):
+			continue
+		var state: Dictionary = _cue_state.get((candidate as Object).get_instance_id(), {})
+		if bool(state.get("locked", false)):
+			continue
+		var pos: Vector3 = threat.get("position") if threat.get("position") is Vector3 else Vector3.INF
+		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > ISSEN_RANGE:
+			continue
+		var t := float(threat.get("seconds_to_strike", 0.0))
+		if t < best_t:
+			best_t = t
+			best = candidate
+	return best
+
+func _deflect_ready() -> bool:
+	return not _dead and _hitstun_left == 0 and _issen_left == 0 and physics_tick <= _deflect_until_tick and is_instance_valid(_deflect_target) and _deflect_target is Node3D
+
+func _issen_ready() -> bool:
+	if _dead or _hitstun_left > 0 or _issen_left > 0:
+		return false
+	if _deflect_ready():
+		return true
+	return _dodge_left == 0 and not is_committed() and _issen_candidate() != null
+
+func _find_attacker(attack: Dictionary, attacker_position: Vector3) -> Node:
+	var direct: Variant = attack.get("attacker")
+	if direct is Node and is_instance_valid(direct):
+		return direct
+	var id := int(attack.get("attacker_id", 0))
+	var best: Node = null
+	var best_d := INF
+	for candidate in _valid_candidates():
+		if id > 0 and int(candidate.get("stable_id")) == id:
+			return candidate
+		if attacker_position.is_finite() and candidate is Node3D:
+			var d := (candidate as Node3D).global_position.distance_to(attacker_position)
+			if d < best_d and d < 1.5:
+				best_d = d
+				best = candidate
+	return best
+
+func _start_issen(kind: String, target: Node) -> void:
+	_issen_kind = kind
+	_issen_target = target
+	_dodge_left = 0
+	_guarding = false
+	_deflect_until_tick = -1000
+	_runner_reset("issen")
+	var origin := motor.global_position
+	var enemy_pos := (target as Node3D).global_position if target is Node3D else origin + motor.facing
+	var through := enemy_pos - origin
+	through.y = 0.0
+	through = through.normalized() if through.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
+	_issen_from = origin
+	if kind == "true":
+		var dest := enemy_pos + through * ISSEN_BEHIND_M
+		var flat := Vector2(dest.x, dest.z)
+		if flat.length() > ISSEN_ARENA_RADIUS:
+			flat = flat.normalized() * ISSEN_ARENA_RADIUS
+		_issen_to = Vector3(flat.x, origin.y, flat.y)
+		_issen_total = ISSEN_TRUE_TICKS
+		_issen_face = -through
+	else:
+		var gap := Vector2(enemy_pos.x - origin.x, enemy_pos.z - origin.z).length()
+		_issen_to = origin + through * maxf(gap - 1.0, 0.0)
+		_issen_total = ISSEN_DEFLECT_TICKS
+		_issen_face = through
+	_issen_left = _issen_total
+	motor.facing = through
+
+func _issen_step() -> Dictionary:
+	_issen_left -= 1
+	var t := float(_issen_total - _issen_left) / float(_issen_total)
+	motor.global_position = _issen_from.lerp(_issen_to, t)
+	if _issen_left <= 0:
+		motor.facing = _issen_face
+		_finish_issen()
+	return {"velocity": Vector3.ZERO}
+
+func _finish_issen() -> void:
+	_issen_left = 0
+	_invuln_left = maxi(_invuln_left, 6)
+	var target := _issen_target
+	var kind := _issen_kind
+	_issen_target = null
+	if is_instance_valid(target) and target.has_method("receive_issen"):
+		target.call("receive_issen", kind, (ISSEN_TRUE_PAYLOAD if kind == "true" else ISSEN_DEFLECT_PAYLOAD).duplicate())
+	_start_slowmo()
+	issen_performed.emit(kind, target)
+
+func _start_slowmo() -> void:
+	if not is_inside_tree():
+		return
+	_slowmo_token += 1
+	var token := _slowmo_token
+	_slowmo_active = true
+	Engine.time_scale = SLOWMO_SCALE
+	get_tree().create_timer(SLOWMO_REAL_SECONDS, true, false, true).timeout.connect(func() -> void:
+		if token == _slowmo_token:
+			_restore_time_scale())
+
+func _restore_time_scale() -> void:
+	if _slowmo_active:
+		_slowmo_active = false
+		_slowmo_token += 1
+		Engine.time_scale = 1.0

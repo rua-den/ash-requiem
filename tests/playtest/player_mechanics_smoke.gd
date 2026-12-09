@@ -66,6 +66,13 @@ func _run() -> void:
 	_check(_player.health == 100.0 and not _player.is_dead(), "initial health")
 	_check(_player.action_runner != null and _player.action_runner.validation_errors.is_empty(), "moveset validates: %s" % str(_player.action_runner.validation_errors))
 	_check(_player.get_state_label() == "idle", "idle label: " + _player.get_state_label())
+	var tuned := {}
+	for action in _player.action_set:
+		tuned[action.action_id] = action
+	_check(float(tuned[&"light_opener"].payload[&"knockback_speed_mps"]) == 0.6 and float(tuned[&"light_opener"].payload[&"hitstun_seconds"]) == 0.35, "opener knockback 0.6 / hitstun 0.35")
+	_check(float(tuned[&"light_finish"].payload[&"knockback_speed_mps"]) == 3.5 and float(tuned[&"light_finish"].payload[&"hitstun_seconds"]) == 0.5, "finish knockback 3.5 / hitstun 0.5")
+	_check(float(tuned[&"heavy_neutral"].payload[&"knockback_speed_mps"]) == 5.0 and float(tuned[&"dash_attack"].payload[&"knockback_speed_mps"]) == 4.0, "heavy 5 / dash 4 knockback")
+	_check(tuned[&"light_opener"].arc_angle_samples > 1 and tuned[&"heavy_finish"].arc_half_angle_degrees == 135.0, "arc reach profiles applied")
 
 	# Light chain J J J (queue window is 0.10..0.40s of each 0.4s action; presses are buffered)
 	_key(KEY_J, true); _key(KEY_J, false)
