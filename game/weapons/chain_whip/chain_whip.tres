@@ -56,8 +56,8 @@ pose_overrides = {
 "w": Vector3(0, 0, 0)
 },
 "rest": {
-"a": Vector3(60, -52, 0),
-"f": Vector2(0, 52),
+"a": Vector3(48, -66, 0),
+"f": Vector2(0, 40),
 "lean": 0.0,
 "p": Vector3(0.28, 0.5, -0.05),
 "w": Vector3(0, 0, 0)

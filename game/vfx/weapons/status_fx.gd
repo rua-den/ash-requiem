@@ -24,8 +24,8 @@ func _init() -> void:
 	name = "StatusFx"
 
 func _ready() -> void:
-	_fire_mat = _unshaded_add(Color(1.0, 0.45, 0.08, 0.85))
-	_ice_mat = _unshaded_add(Color(0.55, 0.85, 1.0, 0.55))
+	_fire_mat = _unshaded_add(Color(1.0, 0.42, 0.07, 0.6))
+	_ice_mat = _unshaded_add(Color(0.42, 0.72, 1.0, 0.4))
 	var cone := CylinderMesh.new()
 	cone.top_radius = 0.0
 	cone.bottom_radius = 0.1
@@ -65,9 +65,9 @@ func _ready() -> void:
 	_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var shell_mat := ShaderMaterial.new()
 	shell_mat.shader = AURA_SHADER
-	shell_mat.set_shader_parameter("color", Color(0.55, 0.85, 1.0, 1.0))
-	shell_mat.set_shader_parameter("energy", 1.6)
-	shell_mat.set_shader_parameter("base_alpha", 0.16)
+	shell_mat.set_shader_parameter("color", Color(0.4, 0.7, 1.0, 1.0))
+	shell_mat.set_shader_parameter("energy", 0.9)
+	shell_mat.set_shader_parameter("base_alpha", 0.05)
 	shell_mat.set_shader_parameter("fresnel_power", 2.2)
 	shell_mat.set_shader_parameter("noise_scale", 3.5)
 	shell_mat.set_shader_parameter("scroll", Vector2(0.05, 0.15))
@@ -77,7 +77,7 @@ func _ready() -> void:
 	_embers = _make_particles(Color(1.0, 0.55, 0.12), 0.05, Vector3(0, 1.4, 0), 0.9, 16)
 	_embers.gravity = Vector3(0, 1.2, 0)
 	_embers.emitting = false
-	_mist = _make_particles(Color(0.7, 0.9, 1.0, 0.5), 0.16, Vector3(0, 0.25, 0), 1.2, 10)
+	_mist = _make_particles(Color(0.6, 0.82, 1.0, 0.25), 0.085, Vector3(0, 0.25, 0), 1.2, 10)
 	_mist.gravity = Vector3(0, -0.15, 0)
 	_mist.emitting = false
 

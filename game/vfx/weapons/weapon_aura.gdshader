@@ -11,6 +11,9 @@ uniform vec2 scroll = vec2(0.0, -0.6);
 uniform float breakup : hint_range(0.0, 1.0) = 0.6;
 uniform float seed = 0.0;
 uniform float intensity : hint_range(0.0, 2.0) = 1.0;
+// 0 = classic rim shell; 1 = soft glow ball (brightest facing the camera, smoothly fading to the silhouette).
+uniform float core_soft : hint_range(0.0, 1.0) = 0.0;
+uniform float core_power : hint_range(0.2, 6.0) = 1.6;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -33,7 +36,10 @@ void fragment() {
 	float fr = pow(1.0 - clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0), fresnel_power);
 	vec2 uv = UV * noise_scale + scroll * TIME + vec2(seed, seed * 1.7);
 	float n = vnoise(uv) * 0.65 + vnoise(uv * 2.3 + 7.1) * 0.35;
-	float a = (base_alpha + fr) * mix(1.0, n * 1.6, breakup);
+	float facing = clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
+	float core = pow(smoothstep(0.0, 1.0, facing), core_power);
+	float shell = mix(base_alpha + fr, core, core_soft);
+	float a = shell * mix(1.0, n * 1.6, breakup);
 	ALBEDO = color.rgb * energy;
 	ALPHA = clamp(a * color.a * intensity, 0.0, 1.0);
 }

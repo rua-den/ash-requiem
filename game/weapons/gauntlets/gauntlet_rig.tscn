@@ -7,12 +7,12 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sqnbg"]
 render_priority = 0
 shader = ExtResource("2_6rynd")
-shader_parameter/base_color = Color(0.96, 0.68, 0.22, 1)
-shader_parameter/rim_color = Color(1, 0.92, 0.65, 1)
+shader_parameter/base_color = Color(1, 0.9, 0.6, 1)
+shader_parameter/rim_color = Color(1, 0.48, 0.12, 1)
 shader_parameter/hot_color = Color(1, 1, 1, 1)
-shader_parameter/energy = 0.95
-shader_parameter/rim_power = 2.2
-shader_parameter/rim_strength = 0.8
+shader_parameter/energy = 1.25
+shader_parameter/rim_power = 1.7
+shader_parameter/rim_strength = 1.0
 shader_parameter/pulse_speed = null
 shader_parameter/pulse_amount = 0.1
 shader_parameter/phase = 0.0
@@ -43,10 +43,10 @@ size = Vector3(0.44, 0.05, 0.235)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pq1fl"]
 render_priority = 0
 shader = ExtResource("2_6rynd")
-shader_parameter/base_color = Color(0.9, 0.78, 0.5, 1)
-shader_parameter/rim_color = Color(1, 0.92, 0.65, 1)
+shader_parameter/base_color = Color(1, 0.88, 0.6, 1)
+shader_parameter/rim_color = Color(1, 0.55, 0.18, 1)
 shader_parameter/hot_color = Color(1, 1, 1, 1)
-shader_parameter/energy = 0.9
+shader_parameter/energy = 1.1
 shader_parameter/rim_power = 2.2
 shader_parameter/rim_strength = 0.7
 shader_parameter/pulse_speed = null
@@ -64,10 +64,10 @@ size = Vector3(0.36, 0.34, 0.36)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l42le"]
 render_priority = 0
 shader = ExtResource("2_6rynd")
-shader_parameter/base_color = Color(1, 0.92, 0.65, 1)
-shader_parameter/rim_color = Color(1, 1, 1, 1)
+shader_parameter/base_color = Color(1, 0.96, 0.82, 1)
+shader_parameter/rim_color = Color(1, 0.62, 0.22, 1)
 shader_parameter/hot_color = Color(1, 1, 1, 1)
-shader_parameter/energy = 1.5
+shader_parameter/energy = 1.6
 shader_parameter/rim_power = 1.8
 shader_parameter/rim_strength = 1.0
 shader_parameter/pulse_speed = null
@@ -110,14 +110,16 @@ size = Vector3(0.34, 0.025, 0.17)
 render_priority = 0
 shader = ExtResource("3_jh5o8")
 shader_parameter/color = Color(1, 0.85, 0.45, 1)
-shader_parameter/energy = 0.9
+shader_parameter/energy = 0.42
 shader_parameter/fresnel_power = 3.0
-shader_parameter/base_alpha = 0.025
+shader_parameter/base_alpha = 0.0
 shader_parameter/noise_scale = 3.0
 shader_parameter/scroll = Vector2(0.2, -0.3)
-shader_parameter/breakup = 0.5
+shader_parameter/breakup = 0.3
 shader_parameter/seed = 0.0
 shader_parameter/intensity = null
+shader_parameter/core_soft = 1.0
+shader_parameter/core_power = 2.6
 
 [sub_resource type="SphereMesh" id="SphereMesh_mhjlc"]
 radial_segments = 12

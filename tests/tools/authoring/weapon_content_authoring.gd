@@ -426,7 +426,7 @@ func _build_gauntlets() -> void:
 	greave_assembly(off, "R", 0.13)
 	var off_scene := save_scene(off, ROOT + dir + "/gauntlet_offhand_rig.tscn")
 	# poses
-	var rest := {"a": Vector3(70, -46, 0), "f": Vector2(0, 100), "w": Vector3.ZERO, "p": SH, "lean": 0.0}
+	var rest := {"a": Vector3(76, -34, 0), "f": Vector2(0, 108), "w": Vector3.ZERO, "p": SH, "lean": 0.0}
 	var guard := {"a": Vector3(82, -24, 0), "f": Vector2(0, 116), "w": Vector3.ZERO, "p": SH + Vector3(0, 0.02, -0.05), "lean": 4.0}
 	var clips := gauntlet_clips(rest)
 	var lib := save_library(clips, ["Motor/OffhandMount/GauntletRig/LArm", "Motor/OffhandMount/GauntletRig/LArm/LFore", "Motor/OffhandMount/GauntletRig/LArm/LFore/LHand"], ROOT + dir + "/gauntlets_animations.tres")
@@ -644,7 +644,7 @@ func _build_twin() -> void:
 	ice2.get_node("TrailTip").free()
 	oi.visible = false
 	var off_scene := save_scene(off, ROOT + dir + "/twin_offhand_rig.tscn")
-	var rest := {"a": Vector3(62, -38, 0), "f": Vector2(0, 62), "w": Vector3(0, 6, 0), "p": SH, "lean": 0.0}
+	var rest := {"a": Vector3(58, -60, 0), "f": Vector2(0, 24), "w": Vector3(30, -6, 0), "p": SH, "lean": 0.0}
 	var guard := {"a": Vector3(78, -20, 0), "f": Vector2(-14, 84), "w": Vector3(0, 12, 0), "p": SH + Vector3(0, 0.02, -0.05), "lean": 4.0}
 	var lp := ["Motor/OffhandMount/TwinRig/LArm", "Motor/OffhandMount/TwinRig/LArm/LFore", "Motor/OffhandMount/TwinRig/LArm/LFore/LHand"]
 	var lib := save_library(twin_clips(rest), lp, ROOT + dir + "/twin_blades_animations.tres")
@@ -787,7 +787,7 @@ func _build_whip() -> void:
 	rig.set("trail_base", NodePath("TrailBase"))
 	rig.set("trail_tip", NodePath("TrailTip"))
 	var rig_scene := save_scene(rig, ROOT + dir + "/whip_rig.tscn")
-	var rest := {"a": Vector3(60, -52, 0), "f": Vector2(0, 52), "w": Vector3.ZERO, "p": SH, "lean": 0.0}
+	var rest := {"a": Vector3(48, -66, 0), "f": Vector2(0, 40), "w": Vector3.ZERO, "p": SH, "lean": 0.0}
 	var guard := {"a": Vector3(80, -20, 0), "f": Vector2(0, 80), "w": Vector3.ZERO, "p": SH + Vector3(0, 0.02, -0.05), "lean": 4.0}
 	var lib := save_library(whip_clips(rest), [], ROOT + dir + "/chain_whip_animations.tres")
 	var specs := whip_specs()

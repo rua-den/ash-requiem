@@ -56,11 +56,11 @@ pose_overrides = {
 "w": Vector3(0, 12, 0)
 },
 "rest": {
-"a": Vector3(62, -38, 0),
-"f": Vector2(0, 62),
+"a": Vector3(58, -60, 0),
+"f": Vector2(0, 24),
 "lean": 0.0,
 "p": Vector3(0.28, 0.5, -0.05),
-"w": Vector3(0, 6, 0)
+"w": Vector3(30, -6, 0)
 }
 }
 trail = ExtResource("13_xvinp")
