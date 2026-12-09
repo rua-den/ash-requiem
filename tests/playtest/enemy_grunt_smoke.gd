@@ -113,6 +113,8 @@ func _run() -> void:
 	await _armor_tests()
 	await _string_tests()
 	await _wave3_tests()
+	await _threat_tests()
+	await _issen_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
 
@@ -215,3 +217,42 @@ func _wave3_tests() -> void:
 	_check(f2.dir.max_attackers == 1, "wave 2 max_attackers 1")
 	f.root.queue_free()
 	f2.root.queue_free()
+
+func _threat_tests() -> void:
+	_check(is_equal_approx(AshGrunt.CUE_SECONDS, 0.2), "grunt cue window 0.2s")
+	var f := _fresh(1, 1, 101)
+	var g: AshGrunt = f.grunts[0]
+	var idle: Dictionary = g.get_threat()
+	_check(not bool(idle.threatening) and float(idle.seconds_to_strike) < 0.0 and not bool(idle.in_cue) and not bool(idle.unblockable), "idle grunt: no threat")
+	var cue_early := false
+	var cue_ok := false
+	var checked := false
+	for i in 500:
+		await _step(1)
+		var t: Dictionary = g.get_threat()
+		if g.state == AshGrunt.State.WINDUP:
+			checked = true
+			var left: float = float(t.seconds_to_strike)
+			if bool(t.in_cue) and left > 0.2 + 0.02:
+				cue_early = true
+			if bool(t.in_cue) and left <= 0.2:
+				cue_ok = true
+			if not bool(t.threatening):
+				cue_early = true
+		if g.state == AshGrunt.State.ACTIVE:
+			break
+	_check(checked and cue_ok and not cue_early, "get_threat in_cue only in last 0.2s of windup")
+	f.root.queue_free()
+
+func _issen_tests() -> void:
+	var f := _fresh(1, 1, 101)
+	var g: AshGrunt = f.grunts[0]
+	var got: bool = await _wait_label(g, "windup_armor", 400)
+	var hp0: float = g.get_node("HitReceiver").health
+	var r: Dictionary = g.receive_issen("true", {"damage": 25.0, "posture": 40.0})
+	await _step(2)
+	_check(got and g.get_node("HitReceiver").health == hp0 - 25.0 and not bool(r.killed) and g.get_state_label() == "hitstun", "issen damages through armor and interrupts (%s)" % g.get_state_label())
+	var r2: Dictionary = g.receive_issen("deflect", {"damage": 500.0, "posture": 50.0})
+	await _step(2)
+	_check(bool(r2.killed) and g.is_dead(), "issen kills grunt")
+	f.root.queue_free()
