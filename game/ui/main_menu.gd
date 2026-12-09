@@ -9,6 +9,8 @@ const EMBER := Color("e08b68")
 var play_button: Button
 var buttons: Array[Button] = []
 var controls_menu: ControlsMenu
+var character_select: CharacterSelect
+var _pending_mode: int = PlaytestSession.Mode.PLAY
 var _box: VBoxContainer
 var _controls_button: Button
 var _footer: Label
@@ -23,6 +25,10 @@ func _ready() -> void:
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
 	add_child(controls_menu)
+	character_select = CharacterSelect.new()
+	character_select.confirmed.connect(_on_character_confirmed)
+	character_select.closed.connect(_on_select_closed)
+	add_child(character_select)
 	play_button.grab_focus.call_deferred()
 
 func _build_background() -> void:
@@ -162,7 +168,7 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	return b
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible:
+	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible:
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
 	if focused == null or not buttons.has(focused):
@@ -179,10 +185,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _on_play() -> void:
-	_start(PlaytestSession.Mode.PLAY)
+	open_character_select(PlaytestSession.Mode.PLAY)
 
 func _on_training() -> void:
-	_start(PlaytestSession.Mode.TRAINING)
+	open_character_select(PlaytestSession.Mode.TRAINING)
+
+## Fighter select for the chosen mode; confirming starts the session.
+func open_character_select(mode: int) -> void:
+	_pending_mode = mode
+	_box.visible = false
+	_footer.visible = false
+	character_select.open(mode)
+
+func _on_character_confirmed(_id: StringName) -> void:
+	_start(_pending_mode)
+
+func _on_select_closed() -> void:
+	_box.visible = true
+	_footer.visible = true
+	(play_button if _pending_mode == PlaytestSession.Mode.PLAY else buttons[1]).grab_focus()
 
 func _start(mode: int) -> void:
 	PlaytestSession.mode = mode

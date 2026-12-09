@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://game/characters/kits/kagari_kit.gd" id="2_kit"]
+[ext_resource type="PackedScene" path="res://game/characters/models/kagari_body.tscn" id="3_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"kagari"
+display_name = "KAGARI"
+epithet = "Shrine Maiden of the Cinder Torii"
+personality = "\"The fire took the shrine. It will not take the vow.\""
+palette = PackedColorArray(0.66, 0.07, 0.1, 1, 0.88, 0.84, 0.76, 1, 0.9, 0.68, 0.22, 1)
+ability_name = "Ofuda Ward"
+ability_text = "Press a ring of paper seals into the ground (3.2 m, 6 s). Enemies inside move and wind up at half speed."
+ability_cooldown = 9.0
+passive_name = "Purifying Parry"
+passive_text = "Perfect guards restore 10 HP and extend an active ward by 1.5 s."
+unlocked_by_default = false
+model_scene = ExtResource("3_model")
+kit_script = ExtResource("2_kit")
+sleeve_color = Color(0.6, 0.56, 0.48, 1)
+sleeve_rim = Color(1, 0.84, 0.62, 1)
+hand_color = Color(0.7, 0.55, 0.46, 1)

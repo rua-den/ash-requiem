@@ -1,0 +1,27 @@
+class_name CharacterDef
+extends Resource
+## Data sheet for one playable fighter. Pure data; behaviour lives in the kit script.
+
+@export var id: StringName = &""
+@export var display_name := ""
+@export var epithet := ""
+## One-line personality quote shown on the select screen.
+@export var personality := ""
+## Primary, secondary, accent (swatches on the select screen).
+@export var palette: PackedColorArray = PackedColorArray()
+@export var ability_name := ""
+@export_multiline var ability_text := ""
+@export var ability_cooldown := 0.0
+@export var passive_name := ""
+@export_multiline var passive_text := ""
+@export var unlocked_by_default := false
+## Replaces the ronin body parts under Motor/Body. Null keeps the ronin look.
+@export var model_scene: PackedScene
+@export var kit_script: Script
+## Right sword arm recolour (the ArmRig is shared). Alpha 0 keeps the original.
+@export var sleeve_color := Color(0, 0, 0, 0)
+@export var sleeve_rim := Color(1, 1, 1, 1)
+@export var hand_color := Color(0, 0, 0, 0)
+
+func has_ability() -> bool:
+	return ability_name != "" and ability_cooldown > 0.0
