@@ -49,8 +49,6 @@ var _lunge_hit_done := false
 var _patience := 0.0
 var _cone_tele: Node3D
 var _sweep_tele: Node3D
-var _bar: Node3D
-var _bar_fill: MeshInstance3D
 var _broke_this_hit := false
 
 func _init() -> void:
@@ -74,54 +72,19 @@ func _ready() -> void:
 	_stagger_label.text = "BREAK"
 	_stagger_label.modulate = Color(1.0, 0.8, 0.2)
 	_stagger_label.outline_modulate = Color(0.3, 0.05, 0.0)
-	_stagger_label.position = Vector3(0, 3.5, 0)
-	_armor_label.position = Vector3(0, 4.0, 0)
-	_build_posture_bar()
+	_stagger_label.position = Vector3(0, 4.15, 0)
+	_armor_label.position = Vector3(0, 4.7, 0)
 
-func _build_posture_bar() -> void:
-	_bar = Node3D.new()
-	_bar.name = "PostureBar"
-	_bar.position = Vector3(0, 3.1, 0)
+func _build_bar() -> void:
+	_bar = AshEnemyBar.new()
+	_bar.name = "PostureBar" # HP + posture rows
+	_bar.position = Vector3(0, 3.15, 0)
 	add_child(_bar)
-	var bg := MeshInstance3D.new()
-	var bgq := QuadMesh.new()
-	bgq.size = Vector2(1.3, 0.16)
-	bg.mesh = bgq
-	bg.material_override = _bar_mat(Color(0.05, 0.05, 0.08, 0.85), 1)
-	_bar.add_child(bg)
-	_bar_fill = MeshInstance3D.new()
-	var fq := QuadMesh.new()
-	fq.size = Vector2(1.2, 0.09)
-	_bar_fill.mesh = fq
-	_bar_fill.material_override = _bar_mat(Color(1.0, 0.8, 0.2), 2)
-	_bar_fill.position.z = 0.002
-	_bar.add_child(_bar_fill)
-	_update_bar()
-
-func _bar_mat(c: Color, prio: int) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.no_depth_test = true
-	m.render_priority = prio
-	m.albedo_color = c
-	return m
+	_bar.configure(2.1, 0.26, true, true)
 
 func _update_bar() -> void:
-	if _bar == null:
-		return
-	var f := clampf(posture / MAX_POSTURE, 0.0, 1.0)
-	_bar_fill.scale.x = maxf(f, 0.0001)
-	_bar_fill.position.x = -0.6 * (1.0 - f)
-	var col := Color(1.0, 0.8, 0.2).lerp(Color(1.0, 0.15, 0.1), f)
-	if state == State.STAGGER:
-		col = Color(1, 1, 1)
-	(_bar_fill.material_override as StandardMaterial3D).albedo_color = col
-	var vp := get_viewport()
-	var cam := vp.get_camera_3d() if vp != null else null
-	if cam != null and _bar.is_inside_tree():
-		_bar.global_basis = cam.global_basis
+	if _bar != null:
+		_bar.set_posture(posture / MAX_POSTURE, state == State.STAGGER)
 
 # ---- public contracts -------------------------------------------------------
 
@@ -243,6 +206,8 @@ func _on_hit() -> void:
 	elif was_broken:
 		num_color = Color(1.0, 0.75, 0.15, 1)
 	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, big or was_broken, num_color)
+	_update_hp_bar()
+	_update_bar()
 	hit_taken.emit(self, event)
 	if receiver.health <= 0.0:
 		_die()
@@ -280,8 +245,6 @@ func _in_armor() -> bool:
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_tick_death(delta)
-		if _bar != null:
-			_bar.visible = false
 		return
 	if receiver != null and receiver.hit_count != _seen_hits:
 		_seen_hits = receiver.hit_count
@@ -523,13 +486,14 @@ func _apply_visuals() -> void:
 		var p := clampf(_timer / _windup_len, 0.0, 1.0)
 		var cue := _timer >= _windup_len - ELITE_CUE_SECONDS
 		for e in _mats:
-			var m: StandardMaterial3D = e["mat"]
-			m.emission = SWEEP_COLOR
-			m.emission_energy_multiplier = 4.5 if cue else 0.6 + 2.4 * p
+			var m: ShaderMaterial = e["mat"]
+			m.set_shader_parameter(&"hit_glow", SWEEP_COLOR)
+			m.set_shader_parameter(&"hit_energy", 4.5 if cue else 0.6 + 2.4 * p)
 			if cue:
-				m.albedo_color = SWEEP_COLOR
+				m.set_shader_parameter(&"albedo", SWEEP_COLOR)
 	elif state == State.STAGGER and _flash <= 0.0:
 		for e in _mats:
-			var m: StandardMaterial3D = e["mat"]
-			m.emission = Color(1.0, 0.8, 0.2)
-			m.albedo_color = (e["base"] as Color).lerp(Color(1.0, 0.8, 0.2), 0.6)
+			var m: ShaderMaterial = e["mat"]
+			m.set_shader_parameter(&"hit_glow", Color(1.0, 0.8, 0.2))
+			m.set_shader_parameter(&"hit_energy", 0.35)
+			m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(Color(1.0, 0.8, 0.2), 0.2))
