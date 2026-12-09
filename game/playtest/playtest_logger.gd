@@ -21,7 +21,7 @@ var _last_paused := false
 var _grunt_states: Dictionary = {}
 var _grunt_hp: Dictionary = {}
 var _stats := {
-	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0},
+	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0, "invulnerable": 0},
 	"damage_taken": 0.0, "damage_dealt": 0.0, "hits_landed": 0,
 	"player_deaths": 0, "kills": 0, "max_wave": 0,
 	"actions_started": {}, "inputs_rejected": {}, "keys": 0,
