@@ -57,6 +57,10 @@ func _run() -> void:
 	_check(pressed, "grunt reached its cue window")
 	_check(issen_log == ["true"], "dodge in cue performed True Issen on a real grunt")
 	_check(not is_instance_valid(grunt) or grunt.is_dead() or grunt.get_node("HitReceiver").health < hp_before, "issen damaged/killed the grunt")
+	# The ronin passive "Stilled Breath" holds Issen slow-mo for 0.75 s real time.
+	var t0 := Time.get_ticks_msec()
+	while not is_equal_approx(Engine.time_scale, 1.0) and Time.get_ticks_msec() - t0 < 2000:
+		await process_frame
 	_check(is_equal_approx(Engine.time_scale, 1.0), "slow-mo restored (%.2f)" % Engine.time_scale)
 
 	# Elite wave: clear and force wave 3.

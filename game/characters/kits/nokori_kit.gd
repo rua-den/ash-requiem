@@ -68,8 +68,8 @@ func _activate() -> bool:
 	m.velocity = Vector3.ZERO
 	m.set("facing", -through)
 	# Brief blink invulnerability through the player's existing post-hit invuln counter.
-	if "_invuln_left" in player:
-		player.set("_invuln_left", maxi(int(player.get("_invuln_left")), BLINK_INVULN_TICKS))
+	if player.has_method("grant_invulnerability"):
+		player.call("grant_invulnerability", BLINK_INVULN_TICKS)
 	_set_mark(target)
 	return true
 

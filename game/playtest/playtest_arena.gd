@@ -23,6 +23,7 @@ var selector: AshTargetSelector
 var camera_rig: Node3D
 var hud: Node
 var pause_menu: Node
+var character_kit: Node
 var logger: PlaytestLogger
 var grunts: Array = []
 var wave := 0
@@ -94,6 +95,11 @@ func _ready() -> void:
 				hud.weapon_denied(reason))
 	if player.has_method("set_loadout"):
 		player.set_loadout(WeaponRegistry.load_loadout())
+	character_kit = CharacterRegistry.apply_to(player, CharacterRegistry.selected())
+	if character_kit != null:
+		character_kit.connect("ability_refused", func(_r: String) -> void:
+			if hud != null and hud.has_method("flash"):
+				hud.flash("NO TARGET", 0.6))
 	if pause_menu != null:
 		pause_menu.set("player", player)
 	logger = PlaytestLogger.new(self)
@@ -174,6 +180,8 @@ func _process(_delta: float) -> void:
 			for def in (loadout as WeaponLoadout).slots:
 				names.append(def.display_name if def != null else "")
 			stats["weapons"] = names
+	if character_kit != null and is_instance_valid(character_kit) and character_kit.has_method("get_hud_data"):
+		stats["ability"] = character_kit.get_hud_data()
 	hud.set_stats(stats)
 
 func _start_next_wave() -> void:

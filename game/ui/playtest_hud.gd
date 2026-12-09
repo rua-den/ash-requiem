@@ -94,6 +94,7 @@ class HpBar extends Control:
 
 var dodge_pips: DodgePips
 var weapon_slots: WeaponSlots
+var ability_badge: AbilityBadge
 var hp_bar: HpBar
 var hp_label: Label
 var info_label: Label
@@ -141,6 +142,36 @@ class DodgePips extends Control:
 			draw_polyline(pts, Color(0.08, 0.04, 0.03, 0.9), 1.5)
 
 ## Two-slot weapon indicator (bottom-left): active slot bright with an ember edge, switch-cancel flash, refusal shake.
+## Character ability: radial cooldown sweep, key hint and name. Hidden when the character has none.
+class AbilityBadge extends Control:
+	var data: Dictionary = {}
+	var _font: Font
+	func _init() -> void:
+		custom_minimum_size = Vector2(220, 62)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_font = ThemeDB.fallback_font
+	func set_data(d: Dictionary) -> void:
+		data = d
+		visible = bool(d.get("has_ability", false))
+		queue_redraw()
+	func _draw() -> void:
+		var c := Vector2(30, 31)
+		var r := 24.0
+		var ready := bool(data.get("ready", false))
+		var cd := clampf(float(data.get("cooldown_ratio", 0.0)), 0.0, 1.0)
+		var active := clampf(float(data.get("active_ratio", 0.0)), 0.0, 1.0)
+		draw_circle(c, r + 3.0, Color(0.06, 0.04, 0.04, 0.85))
+		draw_circle(c, r, Color(0.95, 0.55, 0.22, 0.95) if ready else Color(0.3, 0.27, 0.28, 0.9))
+		if cd > 0.0:
+			draw_arc(c, r * 0.5, -PI / 2.0, -PI / 2.0 + TAU * cd, 32, Color(0.05, 0.03, 0.03, 0.75), r, true)
+		if active > 0.0:
+			draw_arc(c, r + 5.0, -PI / 2.0, -PI / 2.0 + TAU * active, 40, Color(1.0, 0.85, 0.45), 3.0, true)
+		var key := String(data.get("key_hint", ""))
+		draw_string(_font, c + Vector2(-20, 7), key, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.08, 0.04, 0.03) if ready else Color(0.85, 0.82, 0.8))
+		draw_string(_font, Vector2(64, 26), String(data.get("ability_name", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 160, 14, Color(0.93, 0.88, 0.82))
+		var sub_text := "READY" if ready else "%.1fs" % float(data.get("cooldown_left", 0.0))
+		draw_string(_font, Vector2(64, 46), sub_text, HORIZONTAL_ALIGNMENT_LEFT, 160, 12, Color(0.95, 0.55, 0.22) if ready else Color(0.6, 0.57, 0.58))
+
 class WeaponSlots extends Control:
 	var names: Array[String] = ["", ""]
 	var active := 0
@@ -301,6 +332,15 @@ func _ready() -> void:
 	weapon_slots.offset_top = -74
 	weapon_slots.offset_right = 360
 	root.add_child(weapon_slots)
+	ability_badge = AbilityBadge.new()
+	ability_badge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	ability_badge.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ability_badge.offset_left = 370
+	ability_badge.offset_bottom = -12
+	ability_badge.offset_top = -74
+	ability_badge.offset_right = 590
+	ability_badge.visible = false
+	root.add_child(ability_badge)
 
 	controls_panel = PanelContainer.new()
 	controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -387,6 +427,8 @@ func set_stats(s: Dictionary) -> void:
 		for i in mini(raw.size(), 2):
 			names[i] = str(raw[i])
 		weapon_slots.set_weapons(names, int(s.get("weapon_slot", 0)), bool(s.get("switch_ready", false)), InputSettings.get_binding_text("weapon_switch"))
+	if ability_badge != null and s.has("ability"):
+		ability_badge.set_data(s["ability"])
 	if dodge_pips != null and s.has("dodge_charges"):
 		dodge_pips.set_charges(int(s["dodge_charges"]), int(s.get("dodge_max", 3)))
 

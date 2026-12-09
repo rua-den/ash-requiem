@@ -560,6 +560,19 @@ func is_committed() -> bool:
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	return phase == "startup" or phase == "active"
 
+## Returns one spent dodge charge (character passives). False when nothing was spent.
+func refund_dodge_charge() -> bool:
+	if _dodge_starts.is_empty():
+		return false
+	_dodge_starts.pop_back()
+	_dodge_lockout_until = 0
+	_dodge_ready_tick = mini(_dodge_ready_tick, physics_tick)
+	return true
+
+## Grants at least `ticks` of invulnerability (character abilities such as a blink).
+func grant_invulnerability(ticks: int) -> void:
+	_invuln_left = maxi(_invuln_left, ticks)
+
 func _dodge_charges() -> int:
 	if physics_tick < _dodge_lockout_until:
 		return 0
@@ -751,6 +764,8 @@ func _action_request(dir: Vector3) -> Dictionary:
 		return {}
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	if phase == "startup":
+		if _charge_frozen:
+			return {"velocity": Vector3.ZERO}
 		if _lunge_speed > 0.0 and action_runner.instance_id == _lunge_instance:
 			return {"velocity": _lunge_dir * _lunge_speed}
 		if dir == Vector3.ZERO:
