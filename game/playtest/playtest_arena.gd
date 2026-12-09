@@ -93,19 +93,6 @@ func _load_scene(path: String) -> PackedScene:
 	return load(path) as PackedScene
 
 func _build_world() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.012, 0.016, 0.026)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.35, 0.38, 0.5)
-	env.ambient_light_energy = 0.8
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-55, -35, 0)
-	light.light_energy = 1.2
-	add_child(light)
 	_add_box("Floor", Vector3(0, -0.1, 0), Vector3(FLOOR_SIZE, 0.2, FLOOR_SIZE), Color(0.08, 0.1, 0.15))
 	var half := FLOOR_SIZE * 0.5 - 0.1
 	var wall_color := Color(0.25, 0.22, 0.2)
@@ -113,6 +100,10 @@ func _build_world() -> void:
 	_add_box("WallS", Vector3(0, WALL_HEIGHT * 0.5, half), Vector3(FLOOR_SIZE, WALL_HEIGHT, 0.2), wall_color)
 	_add_box("WallE", Vector3(half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
 	_add_box("WallW", Vector3(-half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
+	AshArenaEnvironment.restyle_floor(get_node("Floor"))
+	for wall_name in ["WallN", "WallS", "WallE", "WallW"]:
+		AshArenaEnvironment.restyle_wall(get_node(wall_name))
+	AshArenaEnvironment.build(self)
 
 func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()

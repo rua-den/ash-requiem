@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=71 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://game/combat/combat_action.gd" id="2_action"]
@@ -12,6 +12,7 @@
 [ext_resource type="AnimationLibrary" path="res://game/combat/moveset/player_animations.tres" id="10_anims"]
 [ext_resource type="Script" path="res://game/player/weapon_presenter.gd" id="11_presenter"]
 [ext_resource type="Script" path="res://game/vfx/sword_trail.gd" id="12_trail"]
+[ext_resource type="Shader" path="res://game/vfx/shaders/character_rim.gdshader" id="rim_shader"]
 
 [sub_resource type="BoxMesh" id="ArmUpperMesh"]
 size = Vector3(0.38, 0.15, 0.15)
@@ -68,6 +69,160 @@ size = Vector3(1.2, 1.4, 0.08)
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.3, 0.6, 1, 0.4)
+
+[sub_resource type="ShaderMaterial" id="mHaori"]
+shader = ExtResource("rim_shader")
+shader_parameter/albedo = Color(0.1, 0.14, 0.26, 1)
+shader_parameter/rim_color = Color(0.45, 0.7, 1, 1)
+shader_parameter/rim_strength = 1.1
+shader_parameter/fill = 0.2
+shader_parameter/roughness = 0.7
+
+[sub_resource type="ShaderMaterial" id="mHakama"]
+shader = ExtResource("rim_shader")
+shader_parameter/albedo = Color(0.07, 0.09, 0.17, 1)
+shader_parameter/rim_color = Color(0.45, 0.7, 1, 1)
+shader_parameter/rim_strength = 1.1
+shader_parameter/fill = 0.25
+shader_parameter/roughness = 0.7
+
+[sub_resource type="ShaderMaterial" id="mSkin"]
+shader = ExtResource("rim_shader")
+shader_parameter/albedo = Color(0.62, 0.46, 0.36, 1)
+shader_parameter/rim_color = Color(0.7, 0.8, 1, 1)
+shader_parameter/rim_strength = 0.6
+shader_parameter/fill = 0.25
+shader_parameter/roughness = 0.7
+
+[sub_resource type="ShaderMaterial" id="mStraw"]
+shader = ExtResource("rim_shader")
+shader_parameter/albedo = Color(0.62, 0.52, 0.3, 1)
+shader_parameter/rim_color = Color(0.9, 0.9, 0.8, 1)
+shader_parameter/rim_strength = 0.8
+shader_parameter/fill = 0.3
+shader_parameter/roughness = 0.7
+
+[sub_resource type="ShaderMaterial" id="mRed"]
+shader = ExtResource("rim_shader")
+shader_parameter/albedo = Color(0.62, 0.07, 0.09, 1)
+shader_parameter/rim_color = Color(1, 0.45, 0.4, 1)
+shader_parameter/rim_strength = 0.9
+shader_parameter/fill = 0.3
+shader_parameter/roughness = 0.7
+
+[sub_resource type="ShaderMaterial" id="mDark"]
+shader = ExtResource("rim_shader")
+shader_parameter/albedo = Color(0.05, 0.06, 0.09, 1)
+shader_parameter/rim_color = Color(0.45, 0.7, 1, 1)
+shader_parameter/rim_strength = 1.3
+shader_parameter/fill = 0.25
+shader_parameter/roughness = 0.7
+
+[sub_resource type="BoxMesh" id="M1"]
+size = Vector3(0.15, 0.1, 0.34)
+
+[sub_resource type="CylinderMesh" id="M2"]
+top_radius = 0.07
+bottom_radius = 0.08
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M3"]
+top_radius = 0.23
+bottom_radius = 0.45
+height = 0.72
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="M4"]
+size = Vector3(0.03, 0.7, 0.5)
+
+[sub_resource type="CylinderMesh" id="M5"]
+top_radius = 0.27
+bottom_radius = 0.36
+height = 0.28
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M6"]
+top_radius = 0.28
+bottom_radius = 0.24
+height = 0.58
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="M7"]
+top_radius = 0.285
+bottom_radius = 0.285
+height = 0.1
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="M8"]
+size = Vector3(0.26, 0.08, 0.04)
+
+[sub_resource type="BoxMesh" id="M9"]
+size = Vector3(0.7, 0.13, 0.36)
+
+[sub_resource type="CylinderMesh" id="M10"]
+top_radius = 0.07
+bottom_radius = 0.08
+height = 0.12
+radial_segments = 10
+rings = 1
+
+[sub_resource type="SphereMesh" id="M11"]
+radius = 0.13
+height = 0.26
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="M12"]
+top_radius = 0.02
+bottom_radius = 0.48
+height = 0.17
+radial_segments = 24
+rings = 1
+
+[sub_resource type="SphereMesh" id="M13"]
+radius = 0.04
+height = 0.08
+radial_segments = 8
+rings = 4
+
+[sub_resource type="TorusMesh" id="M14"]
+inner_radius = 0.1
+outer_radius = 0.19
+rings = 24
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="M15"]
+size = Vector3(0.15, 0.03, 0.75)
+
+[sub_resource type="BoxMesh" id="M16"]
+size = Vector3(0.12, 0.03, 0.5)
+
+[sub_resource type="BoxMesh" id="M17"]
+size = Vector3(0.09, 0.42, 0.03)
+
+[sub_resource type="BoxMesh" id="M18"]
+size = Vector3(0.05, 0.05, 0.9)
+
+[sub_resource type="BoxMesh" id="M19"]
+size = Vector3(0.055, 0.055, 0.08)
+
+[sub_resource type="BoxMesh" id="M20"]
+size = Vector3(0.055, 0.055, 0.22)
+
+[sub_resource type="BoxMesh" id="M21"]
+size = Vector3(0.13, 0.34, 0.13)
+
+[sub_resource type="BoxMesh" id="M22"]
+size = Vector3(0.11, 0.3, 0.11)
+
+[sub_resource type="BoxMesh" id="M23"]
+size = Vector3(0.1, 0.1, 0.1)
 
 [node name="Player" instance=ExtResource("1_player")]
 action_set = Array[ExtResource("2_action")]([ExtResource("4_opener"), ExtResource("5_follow"), ExtResource("6_finish"), ExtResource("7_heavy"), ExtResource("8_heavy_neutral"), ExtResource("9_dash")])
@@ -151,3 +306,147 @@ script = ExtResource("11_presenter")
 
 [node name="SwordTrail" type="MeshInstance3D" parent="." index="5"]
 script = ExtResource("12_trail")
+
+[node name="MeshInstance3D" parent="Motor" index="1"]
+visible = false
+
+[node name="Body" type="Node3D" parent="Motor"]
+
+[node name="FootL" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.14, -0.85, -0.1)
+mesh = SubResource("M1")
+material_override = SubResource("mDark")
+
+[node name="FootR" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0.14, -0.85, -0.1)
+mesh = SubResource("M1")
+material_override = SubResource("mDark")
+
+[node name="ShinL" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.13, -0.72, 0)
+mesh = SubResource("M2")
+material_override = SubResource("mSkin")
+
+[node name="ShinR" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0.13, -0.72, 0)
+mesh = SubResource("M2")
+material_override = SubResource("mSkin")
+
+[node name="Hakama" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, -0.44, 0)
+scale = Vector3(1, 1, 0.85)
+mesh = SubResource("M3")
+material_override = SubResource("mHakama")
+
+[node name="HakamaFold" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, -0.44, -0.12)
+mesh = SubResource("M4")
+material_override = SubResource("mDark")
+
+[node name="HaoriSkirt" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, -0.12, 0)
+scale = Vector3(1, 1, 0.8)
+mesh = SubResource("M5")
+material_override = SubResource("mHaori")
+
+[node name="Torso" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.28, 0)
+scale = Vector3(1, 1, 0.78)
+mesh = SubResource("M6")
+material_override = SubResource("mHaori")
+
+[node name="Obi" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.08, 0)
+scale = Vector3(1, 1, 0.8)
+mesh = SubResource("M7")
+material_override = SubResource("mRed")
+
+[node name="Collar" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.56, -0.17)
+rotation_degrees = Vector3(-20, 0, 0)
+mesh = SubResource("M8")
+material_override = SubResource("mRed")
+
+[node name="Shoulders" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("M9")
+material_override = SubResource("mHaori")
+
+[node name="Neck" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("M10")
+material_override = SubResource("mSkin")
+
+[node name="Head" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.69, -0.01)
+mesh = SubResource("M11")
+material_override = SubResource("mSkin")
+
+[node name="Kasa" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.8, 0)
+mesh = SubResource("M12")
+material_override = SubResource("mStraw")
+
+[node name="KasaKnob" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("M13")
+material_override = SubResource("mDark")
+
+[node name="Scarf" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0, 0.55, 0.01)
+scale = Vector3(1, 1, 0.8)
+mesh = SubResource("M14")
+material_override = SubResource("mRed")
+
+[node name="ScarfTail" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.06, 0.5, 0.55)
+rotation_degrees = Vector3(-8, 10, 0)
+mesh = SubResource("M15")
+material_override = SubResource("mRed")
+
+[node name="ScarfTail2" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0.08, 0.47, 0.45)
+rotation_degrees = Vector3(-4, -14, 0)
+mesh = SubResource("M16")
+material_override = SubResource("mRed")
+
+[node name="SashTail" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(0.1, -0.12, 0.27)
+rotation_degrees = Vector3(8, 0, 6)
+mesh = SubResource("M17")
+material_override = SubResource("mRed")
+
+[node name="Saya" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.29, 0.1, 0.1)
+rotation_degrees = Vector3(0, 8, 0)
+mesh = SubResource("M18")
+material_override = SubResource("mDark")
+
+[node name="SayaTip" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.37, 0.1, 0.55)
+rotation_degrees = Vector3(0, 8, 0)
+mesh = SubResource("M19")
+material_override = SubResource("mRed")
+
+[node name="Tsuka" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.22, 0.1, -0.42)
+rotation_degrees = Vector3(0, 8, 0)
+mesh = SubResource("M20")
+material_override = SubResource("mRed")
+
+[node name="UpperArmL" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.34, 0.34, -0.02)
+rotation_degrees = Vector3(0, 0, 12)
+mesh = SubResource("M21")
+material_override = SubResource("mHaori")
+
+[node name="ForearmL" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.4, 0.12, -0.12)
+rotation_degrees = Vector3(-22, 0, 8)
+mesh = SubResource("M22")
+material_override = SubResource("mDark")
+
+[node name="HandL" type="MeshInstance3D" parent="Motor/Body"]
+position = Vector3(-0.42, -0.03, -0.2)
+mesh = SubResource("M23")
+material_override = SubResource("mSkin")
