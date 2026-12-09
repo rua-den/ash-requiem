@@ -1,47 +1,161 @@
 extends Control
+## Development menu presentation. Session routes and settings remain unchanged.
+
+const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
+const INK := Color("e8dfd4")
+const MUTED := Color("b3a7a1")
+const EMBER := Color("e08b68")
 
 var play_button: Button
 var buttons: Array[Button] = []
 var controls_menu: ControlsMenu
 var _box: VBoxContainer
 var _controls_button: Button
+var _footer: Label
 
 func _ready() -> void:
 	InputSettings.apply_saved()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
-	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.025, 0.04)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(360, 0)
-	box.add_theme_constant_override("separation", 12)
-	center.add_child(box)
-	_box = box
-	var title := Label.new()
-	title.text = "ASH REQUIEM — Playtest"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 32)
-	box.add_child(title)
-	play_button = _add_button(box, "Play", _on_play)
-	_add_button(box, "Training", _on_training)
-	_controls_button = _add_button(box, "Controls", _on_controls)
-	_add_button(box, "Quit", _on_quit)
+	_build_background()
+	_build_menu()
 	controls_menu = ControlsMenu.new()
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
 	add_child(controls_menu)
 	play_button.grab_focus.call_deferred()
 
-func _add_button(parent: Node, text: String, callback: Callable) -> Button:
+func _build_background() -> void:
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("101012")
+	_fullscreen(backdrop)
+	var art := TextureRect.new()
+	art.texture = BACKGROUND
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_fullscreen(art)
+	var wash := ColorRect.new()
+	wash.color = Color(0.035, 0.025, 0.035, 0.19)
+	_fullscreen(wash)
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.28, 0.56, 1.0])
+	gradient.colors = PackedColorArray([Color(0.035, 0.037, 0.052, 0.96), Color(0.035, 0.037, 0.052, 0.87), Color(0.035, 0.037, 0.052, 0.29), Color(0.035, 0.037, 0.052, 0.0)])
+	var fade := GradientTexture2D.new()
+	fade.gradient = gradient
+	fade.width = 512
+	fade.height = 2
+	fade.fill_from = Vector2(0.0, 0.5)
+	fade.fill_to = Vector2(1.0, 0.5)
+	var overlay := TextureRect.new()
+	overlay.texture = fade
+	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay.stretch_mode = TextureRect.STRETCH_SCALE
+	_fullscreen(overlay)
+
+func _fullscreen(node: Control) -> void:
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(node)
+	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _build_menu() -> void:
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+	column.anchor_left = 0.065
+	column.anchor_right = 0.395
+	column.anchor_top = 0.5
+	column.anchor_bottom = 0.5
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	column.offset_top = -255.0
+	column.offset_bottom = 255.0
+	column.add_theme_constant_override("separation", 5)
+	_box = column
+	var serif := SystemFont.new()
+	serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "Liberation Serif", "DejaVu Serif"])
+	_label(column, "C O M B A T   L A B", 15, EMBER)
+	var ash := _label(column, "ASH", 88, INK)
+	ash.add_theme_font_override("font", serif)
+	ash.add_theme_constant_override("outline_size", 2)
+	ash.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.07, 0.8))
+	var requiem := _label(column, "R E Q U I E M", 32, INK)
+	requiem.add_theme_font_override("font", serif)
+	var rule := ColorRect.new()
+	rule.color = Color(0.66, 0.39, 0.29, 0.7)
+	rule.custom_minimum_size = Vector2(260, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(rule)
+	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
+	_spacer(column, 26)
+	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
+	_add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
+	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode and screen shake.", _on_controls)
+	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
+	_footer = Label.new()
+	_footer.text = "DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT"
+	_footer.add_theme_font_size_override("font_size", 12)
+	_footer.add_theme_color_override("font_color", MUTED)
+	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_footer)
+	_footer.anchor_left = 0.065
+	_footer.anchor_top = 1.0
+	_footer.anchor_bottom = 1.0
+	_footer.offset_top = -40.0
+	_footer.offset_bottom = -16.0
+	_footer.offset_right = 530.0
+	# Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
+	for i in range(buttons.size()):
+		var button := buttons[i]
+		var previous := buttons[(i - 1 + buttons.size()) % buttons.size()]
+		var next := buttons[(i + 1) % buttons.size()]
+		button.focus_neighbor_top = button.get_path_to(previous)
+		button.focus_neighbor_bottom = button.get_path_to(next)
+		button.focus_previous = button.get_path_to(previous)
+		button.focus_next = button.get_path_to(next)
+
+func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+func _spacer(parent: Node, height: float) -> void:
+	var space := Control.new()
+	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	space.custom_minimum_size = Vector2(0.0, height)
+	parent.add_child(space)
+
+func _button_style(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.border_width_left = width
+	style.content_margin_left = 18.0
+	style.content_margin_right = 12.0
+	style.content_margin_top = 7.0
+	style.content_margin_bottom = 7.0
+	return style
+
+func _add_button(parent: Node, text: String, description: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 44)
+	b.tooltip_text = description
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 50)
 	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_color_override("font_color", MUTED)
+	b.add_theme_color_override("font_hover_color", INK)
+	b.add_theme_color_override("font_pressed_color", INK)
+	b.add_theme_color_override("font_focus_color", INK)
+	b.add_theme_stylebox_override("normal", _button_style(Color(0.08, 0.06, 0.07, 0.22), Color(0.45, 0.32, 0.29, 0.35), 1))
+	b.add_theme_stylebox_override("hover", _button_style(Color(0.26, 0.13, 0.12, 0.75), EMBER, 3))
+	b.add_theme_stylebox_override("pressed", _button_style(Color(0.36, 0.16, 0.12, 0.9), EMBER, 4))
+	b.add_theme_stylebox_override("focus", _button_style(Color(0.25, 0.12, 0.11, 0.38), EMBER, 3))
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	buttons.append(b)
@@ -51,7 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible:
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
-	if focused == null:
+	if focused == null or not buttons.has(focused):
 		play_button.grab_focus()
 		return
 	var idx := buttons.find(focused)
@@ -76,10 +190,12 @@ func _start(mode: int) -> void:
 
 func _on_controls() -> void:
 	_box.visible = false
+	_footer.visible = false
 	controls_menu.open()
 
 func _on_controls_closed() -> void:
 	_box.visible = true
+	_footer.visible = true
 	_controls_button.grab_focus()
 
 func _on_quit() -> void:

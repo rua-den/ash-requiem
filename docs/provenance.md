@@ -87,3 +87,12 @@ Add one record before or in the same commit as any direct third-party code or no
 - **Required notices:** none.
 - **Reviewer and date:** P0-F05 implementation review, 2026-12-02.
 - **Status:** `PROJECT_OWNED`
+
+## PROV-0005 — Cinematic development menu preview
+
+- **Manifest IDs:** `AR-PO-0103`, `AR-PO-0104`.
+- **Local paths:** `game/ui/main_menu.gd`, `game/ui/art/ash_menu_background.webp`.
+- **Origin:** original menu code written for ASH REQUIEM; background generated with ChatGPT/OpenAI image generation on 2026-12-09, generation ID `94460ad0-5869-44c9-9c84-a5d1ac1cebdc`. No supplied external reference or named artist imitation. No distributed font binary; uses OS font fallback.
+- **Provider terms:** [OpenAI Services Agreement §4.1](https://openai.com/policies/services-agreement/) and [Terms of Use, Content](https://openai.com/policies/terms-of-use/) assign provider rights in output to the applicable customer/user, to the extent allowed by law; output may not be unique. The owner explicitly requested use and publication of this generated background. PROJECT_OWNED denotes project-origin material for this preview, not a guarantee of copyright, exclusivity, or account-specific commercial clearance. Confirm applicable account rights before final commercial release.
+- **Derivation:** Pillow resize to 640×360 and WebP quality 15 for connector transfer. SHA-256 `1bc73efa44558a68791685e7dcfd90d16782a7f0b6eba57c3694e56a15444702`; verified Git blob `39b79060baa8e8d7301f0675a9acb8390d5948b6`. Higher-resolution source remains outside repository.
+- **Scope:** owner explicitly requested main integration for local playtesting. P7-F04 association in the manifest is the eventual menu/settings feature, not an early feature start, READY/PASS record or accepted ADR. Existing playtest UI is already on main. Preserve all session callbacks and combat code. No governance, status, CI or acceptance rule changes. This is a development preview outside the normal feature gate; validator, independent review and native Godot visual/shell smoke are pending. Do not treat it as a verified release.
