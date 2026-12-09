@@ -14,6 +14,8 @@ const SPAWN_RADIUS := 9.5
 const FIRST_STABLE_ID := 201
 const WAVE_DELAY := 2.0
 const MAX_ENEMIES := 5
+const ELITE_SCENE := "res://game/enemy/elite.tscn"
+const ELITE_EVERY := 3
 
 var player: Node3D
 var director: Node
@@ -33,6 +35,7 @@ var missing: Array[String] = []
 var _next_id := FIRST_STABLE_ID
 var _wave_timer := 0.0
 var _grunt_scene: PackedScene
+var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -43,6 +46,8 @@ func _ready() -> void:
 	add_child(AshVfxWarmup.new())
 	var player_scene := _load_scene(PLAYER_SCENE)
 	_grunt_scene = _load_scene(GRUNT_SCENE)
+	if ResourceLoader.exists(ELITE_SCENE):
+		_elite_scene = load(ELITE_SCENE) as PackedScene
 	var camera_scene := _load_scene(CAMERA_SCENE)
 	if camera_scene != null:
 		camera_rig = camera_scene.instantiate()
@@ -162,11 +167,18 @@ func _start_next_wave() -> void:
 		director.set_wave(wave)
 	if hud != null and hud.has_method("flash"):
 		hud.flash("WAVE %d" % wave)
-	for i in mini(wave, MAX_ENEMIES):
+	var grunt_count := mini(wave, MAX_ENEMIES)
+	# Every third wave brings an elite plus a lighter grunt escort.
+	if wave % ELITE_EVERY == 0 and _elite_scene != null:
+		if hud != null and hud.has_method("flash"):
+			hud.flash("WAVE %d — ELITE" % wave)
+		_spawn_grunt(_elite_scene)
+		grunt_count = maxi(grunt_count - 2, 0)
+	for i in grunt_count:
 		_spawn_grunt()
 
-func _spawn_grunt() -> void:
-	var grunt := _grunt_scene.instantiate()
+func _spawn_grunt(scene: PackedScene = null) -> void:
+	var grunt := (scene if scene != null else _grunt_scene).instantiate()
 	var player_pos := Vector3.ZERO
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if motor != null:
