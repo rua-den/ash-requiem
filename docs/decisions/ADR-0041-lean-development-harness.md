@@ -1,12 +1,23 @@
 # ADR-0041 — ASH Harness v2: Lean Development
 
-- **Status:** PROPOSED
+- **Status:** ACCEPTED
 - **Date:** 2026-12-09 ICT
 - **Planning baseline:** `83e7f5928ce88a586f5b9c965bbb821e929b26b9`
 - **Scope:** Development governance and delivery, not gameplay
-- **Owner decision:** Pending independent proposal review and explicit acceptance of the reviewed revision
+- Decision: ACCEPTED
+- Accepted by: Repository owner `rua-den` in the ChatGPT conversation, 2026-12-09 ICT
+- **Accepted proposal:** PR #56, head `7dfcc6f39317a9ad0b3c5736a396012bc5089669`, ADR blob `63d71490e9413def75a48b2dcdbd8c0040b31559`
+- **Publication review:** Author SELF-REVIEW; independent review expressly waived by the owner for this policy-only publication once
 
-This is a proposal only. It grants no path authorization, changes no active rule, and does not authorize gameplay, a merge, a waiver, or an owner attestation. The owner's direction to start this work is permission to prepare the proposal, not acceptance of an unseen final grant.
+This is an accepted policy decision, not a protected-file authorization grant. Sections 3 and 4 become effective only after the publication conditions in section 9 are met. Sections 5–8 describe future implementation and verification; they do not authorize protected edits or waive current gates.
+
+### Exact owner decision and one-time publication exception
+
+On 2026-12-09 ICT the repository owner explicitly stated:
+
+> Tao xác nhận duyệt ADR-0041 tại head 7dfcc6f39317a9ad0b3c5736a396012bc5089669. Cho phép ngoại lệ bỏ independent review riêng lần ban hành chính sách này, giữ nguyên các kiểm tra bắt buộc. Ghi nhận quyết định owner, chạy lại CI và merge main khi PASS.
+
+This explicit owner exception supersedes ADR-0037's governance/ADR independent-review requirement **only for publication of ADR-0041 through PR #56**, on the stated base, with the exact accepted proposal plus the acceptance record and its corresponding activation wording. The author verifies the acceptance-only delta and full one-file diff. Fresh required PR CI must pass on the accepted revision and required main CI must pass after integration. No independent review is claimed; no review record is fabricated. Any other substantive change or different base requires a new owner decision. The exception is exhausted by publication and grants no future waiver, including for the technical implementation, other ADRs, protected files, maintenance delivery, or pending PRs. Existing branch protection, tests, and CI quarantine remain intact.
 
 ## 1. Context and objective
 
@@ -32,7 +43,7 @@ References: [PR #46](https://github.com/rua-den/ash-requiem/pull/46), [#47](http
 
 ## 3. Proposed review routing — policy-first activation
 
-The owner can adopt this review policy without first rewriting protected source or adding a new maintenance authorization mode. Upon independent review, explicit owner acceptance of this exact policy, its accepted publication on main, and successful required main CI, the rules in sections 3 and 4 become the standing operational review policy for new work. They supersede inconsistent reviewer-role and rereview requirements in ADR-0037 and the execution/review documents only within the stated scope. Sections 5 and 6 remain future implementation proposals, not active waivers. The current protected-delivery authorization, CI, quarantine, feature evidence and state-transition rules remain fully enforced.
+The owner can adopt this review policy without first rewriting protected source or adding a new maintenance authorization mode. Upon the exact owner acceptance and one-time publication exception recorded above, author scope/acceptance-delta verification, accepted publication on main, and successful required main CI, the rules in sections 3 and 4 become the standing operational review policy for new work. They supersede inconsistent reviewer-role and rereview requirements in ADR-0037 and the execution/review documents only within the stated scope. Sections 5 and 6 remain future implementation proposals, not active waivers. The current protected-delivery authorization, CI, quarantine, feature evidence and state-transition rules remain fully enforced.
 
 The existing gate schema and `scripts/governance_gate.py:validate_feature_gate` already validate the Stage A READY verdict, report presence, test inventory and zero blocking findings without requiring a distinct Stage A reviewer identity. Use the same report with an explicit SELF-REVIEW label. No validator change or skipped test is required for the initial review-policy pilot. Do not misrepresent a self-check as independent.
 
@@ -125,7 +136,7 @@ Collect baseline and after metrics for a small PR, a normal feature and a protec
 
 ## 9. Activation, rollback and current work
 
-Independent proposal review first. Owner acceptance must identify the reviewed proposal commit and content. Repin and reconcile if main changes. The initial policy decision is an ordinary standalone ADR, not a maintenance grant; record the actual owner acceptance in its final accepted revision, independently verify that revision (including the acceptance-only delta), and publish under the current governance/CI rules. Verify both required main workflows. Only then may sections 3 and 4 be used for eligible new work. Do not merge a PROPOSED revision or treat this draft as path authorization.
+The exact owner decision above accepts the proposal at `7dfcc6f39317a9ad0b3c5736a396012bc5089669` and waives independent review solely for this one policy publication. The initial policy decision is an ordinary standalone ADR, not a maintenance grant. The author verifies that the final diff is limited to this ADR and the delta from the accepted proposal is limited to recording acceptance and its activation conditions. Recheck live base/head and fresh required PR CI before merge. If the base changes, obtain renewed explicit owner authority. Publish only after both required PR workflows pass, then verify both required main workflows. Only then may sections 3 and 4 be used for eligible new work. Do not merge a PROPOSED revision, bypass branch protection, or treat this policy decision as path authorization.
 
 Protected documentation alignment and the later technical implementation remain STRICT. Before changing any protected path, obtain a separate accepted prior-base grant with the exact scoped paths and delivery mode; validate its registration and follow the existing independent review, attestation and required PR/main CI. The new maintenance mode, evidence/CI automation and quarantine changes activate only after their own verified implementation and main CI. Older grants and pending PRs retain their original authority; no retroactive waiver. If rollout fails, stop and use the existing scoped recovery process with an owner-approved new decision; never delete history, fake green status or bypass required checks.
 
