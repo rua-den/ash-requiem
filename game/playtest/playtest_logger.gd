@@ -24,8 +24,8 @@ var _stats := {
 	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0, "invulnerable": 0},
 	"damage_taken": 0.0, "damage_dealt": 0.0, "hits_landed": 0,
 	"player_deaths": 0, "kills": 0, "max_wave": 0,
-	"actions_started": {}, "inputs_rejected": {}, "keys": 0,
-	"fps_min": 1000.0, "fps_sum": 0.0, "fps_samples": 0,
+	"actions_started": {}, "inputs_rejected": {}, "keys": 0, "actions_pressed": {},
+	"hitches": 0, "worst_frame_ms": 0.0, "fps_min": 1000.0, "fps_sum": 0.0, "fps_samples": 0,
 }
 
 func _init(p_arena: Node = null) -> void:
@@ -62,13 +62,28 @@ func _write(row: Dictionary) -> void:
 	_file.store_line(JSON.stringify(row))
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and not event.echo and LOGGED_KEYS.has(event.physical_keycode):
-		_write({"event": "key", "key": LOGGED_KEYS[event.physical_keycode], "down": event.pressed,
-			"player_state": _player_state()})
-		if event.pressed:
-			_stats.keys += 1
+	if not (event is InputEventKey) or event.echo:
+		return
+	var action := ""
+	for item in InputMap.get_actions():
+		if not String(item).begins_with("ui_") and InputMap.event_is_action(event, item, true):
+			action = String(item)
+			break
+	if action == "" and not LOGGED_KEYS.has(event.physical_keycode):
+		return
+	_write({"event": "key", "key": OS.get_keycode_string(event.physical_keycode), "action": action,
+		"down": event.pressed, "player_state": _player_state()})
+	if event.pressed:
+		_stats.keys += 1
+		if action != "":
+			_stats.actions_pressed[action] = int(_stats.actions_pressed.get(action, 0)) + 1
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if delta > 0.05 and _t() > 1.0:
+		_stats.hitches += 1
+		_stats.worst_frame_ms = maxf(_stats.worst_frame_ms, delta * 1000.0)
+		_write({"event": "hitch", "frame_ms": snappedf(delta * 1000.0, 0.1), "player_state": _player_state(),
+			"live_grunts": (arena.get("grunts") as Array).size() if arena != null else 0, "kills": int(arena.get("kills")) if arena != null else 0})
 	var paused := get_tree().paused
 	if paused != _last_paused:
 		_last_paused = paused

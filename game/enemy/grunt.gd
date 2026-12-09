@@ -390,7 +390,7 @@ func _apply_visuals() -> void:
 		glow = Color(1, 1, 1)
 		energy = 5.0
 	_material.albedo_color = color
-	_material.emission_enabled = energy > 0.0
+	_material.emission_enabled = true  # always on: toggling compiles a new shader variant mid-fight
 	_material.emission = glow
 	_material.emission_energy_multiplier = energy
 	if _stagger_label != null:

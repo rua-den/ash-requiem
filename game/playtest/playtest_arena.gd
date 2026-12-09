@@ -40,6 +40,7 @@ func _ready() -> void:
 	training = PlaytestSession.is_training()
 	_rng.randomize()
 	_build_world()
+	add_child(AshVfxWarmup.new())
 	var player_scene := _load_scene(PLAYER_SCENE)
 	_grunt_scene = _load_scene(GRUNT_SCENE)
 	var camera_scene := _load_scene(CAMERA_SCENE)
