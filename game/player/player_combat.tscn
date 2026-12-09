@@ -1,0 +1,107 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="2_action"]
+[ext_resource type="Script" path="res://game/combat/melee_hitbox.gd" id="3_hitbox"]
+[ext_resource type="Resource" path="res://game/combat/moveset/light_opener.tres" id="4_opener"]
+[ext_resource type="Resource" path="res://game/combat/moveset/light_follow.tres" id="5_follow"]
+[ext_resource type="Resource" path="res://game/combat/moveset/light_finish.tres" id="6_finish"]
+[ext_resource type="Resource" path="res://game/combat/moveset/heavy_finish.tres" id="7_heavy"]
+[ext_resource type="Resource" path="res://game/combat/moveset/heavy_neutral.tres" id="8_heavy_neutral"]
+[ext_resource type="Resource" path="res://game/combat/moveset/dash_attack.tres" id="9_dash"]
+[ext_resource type="AnimationLibrary" path="res://game/combat/moveset/player_animations.tres" id="10_anims"]
+
+[sub_resource type="BoxMesh" id="ArmUpperMesh"]
+size = Vector3(0.5, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="ArmLowerMesh"]
+size = Vector3(0.7, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="HandMesh"]
+size = Vector3(0.22, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="GripMesh"]
+size = Vector3(0.28, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BladeMesh"]
+size = Vector3(1.65, 0.1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="ArmMaterial"]
+shading_mode = 0
+albedo_color = Color(0.16, 0.19, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="HandMaterial"]
+shading_mode = 0
+albedo_color = Color(0.58, 0.38, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="BladeMaterial"]
+shading_mode = 0
+albedo_color = Color(0.82, 0.88, 0.95, 1)
+metallic = 0.65
+roughness = 0.22
+
+[sub_resource type="BoxMesh" id="ShieldMesh"]
+size = Vector3(1.2, 1.4, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="ShieldMaterial"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.6, 1, 0.4)
+
+[node name="Player" instance=ExtResource("1_player")]
+action_set = Array[ExtResource("2_action")]([ExtResource("4_opener"), ExtResource("5_follow"), ExtResource("6_finish"), ExtResource("7_heavy"), ExtResource("8_heavy_neutral"), ExtResource("9_dash")])
+action_animation_library = ExtResource("10_anims")
+action_opener_id = &"light_opener"
+action_animation_player_path = NodePath("AnimationPlayer")
+combat_extras = true
+neutral_heavy_id = &"heavy_neutral"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="2"]
+root_node = NodePath("..")
+libraries = {
+&"": ExtResource("10_anims")
+}
+
+[node name="MeleeHitbox" type="Node3D" parent="." index="3"]
+script = ExtResource("3_hitbox")
+attacker_receiver_id = 1
+attacker_team = 1
+
+[node name="ArmRig" type="Node3D" parent="Motor" index="2"]
+position = Vector3(0.16, 0.5, -0.16)
+
+[node name="UpperArm" type="MeshInstance3D" parent="Motor/ArmRig" index="0"]
+position = Vector3(0.24, 0, 0)
+mesh = SubResource("ArmUpperMesh")
+material_override = SubResource("ArmMaterial")
+
+[node name="Forearm" type="Node3D" parent="Motor/ArmRig" index="1"]
+position = Vector3(0.48, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Motor/ArmRig/Forearm" index="0"]
+position = Vector3(0.32, 0, 0)
+mesh = SubResource("ArmLowerMesh")
+material_override = SubResource("ArmMaterial")
+
+[node name="Hand" type="MeshInstance3D" parent="Motor/ArmRig/Forearm" index="1"]
+position = Vector3(0.68, 0, 0)
+mesh = SubResource("HandMesh")
+material_override = SubResource("HandMaterial")
+
+[node name="Grip" type="MeshInstance3D" parent="Motor/ArmRig/Forearm" index="2"]
+position = Vector3(0.82, 0, 0)
+mesh = SubResource("GripMesh")
+material_override = SubResource("HandMaterial")
+
+[node name="Blade" type="MeshInstance3D" parent="Motor/ArmRig/Forearm" index="3"]
+position = Vector3(1.72, 0, 0)
+mesh = SubResource("BladeMesh")
+material_override = SubResource("BladeMaterial")
+
+[node name="GuardShield" type="MeshInstance3D" parent="Motor" index="3"]
+visible = false
+position = Vector3(0, 0.2, -0.7)
+mesh = SubResource("ShieldMesh")
+material_override = SubResource("ShieldMaterial")
+
+[node name="SwingMarker" type="Node3D" parent="Motor" index="4"]

@@ -1,0 +1,171 @@
+extends SceneTree
+
+# Headless smoke for player_combat.tscn. Run:
+#   godot --headless --path . --script res://tests/playtest/player_mechanics_smoke.gd
+
+const KEY_J := 74
+const KEY_K := 75
+const KEY_F := 70
+const KEY_L := 76
+
+var _failures: Array[String] = []
+var _checks := 0
+var _player: Node3D
+var _died_count := 0
+var _damaged: Array[Dictionary] = []
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(label)
+		print("FAIL ", label)
+
+func _key(code: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.keycode = code as Key
+	event.pressed = pressed
+	_player.collector.accept_input_event(event)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func _pos() -> Vector3:
+	return _player.motor.global_position
+
+func _run() -> void:
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = 1
+	var floor_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(100, 1, 100)
+	floor_shape.shape = box
+	floor_body.add_child(floor_shape)
+	floor_body.position = Vector3(0, -0.5, 0)
+	root.add_child(floor_body)
+	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate()
+	root.add_child(_player)
+	_player.damaged.connect(func(result: Dictionary) -> void: _damaged.append(result))
+	_player.died.connect(func() -> void: _died_count += 1)
+	await _frames(8)
+	_check(_player.motor.is_on_floor(), "grounded")
+	_check(_player.health == 100.0 and not _player.is_dead(), "initial health")
+	_check(_player.action_runner != null and _player.action_runner.validation_errors.is_empty(), "moveset validates: %s" % str(_player.action_runner.validation_errors))
+	_check(_player.get_state_label() == "idle", "idle label: " + _player.get_state_label())
+
+	# Light chain J J J (queue window is 0.25..0.35s of each 0.4s action)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(2)
+	_check(_player.get_state_label() == "attack:light_opener", "light opener: " + _player.get_state_label())
+	await _frames(15)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(10)
+	_check(_player.get_state_label() == "attack:light_follow", "light follow: " + _player.get_state_label())
+	await _frames(13)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(14)
+	_check(_player.get_state_label() == "attack:light_finish", "light finish: " + _player.get_state_label())
+	await _frames(60)
+	_check(_player.get_state_label() == "idle", "back to idle: " + _player.get_state_label())
+
+	# Heavy branch from light_follow (J then J then K in the cancel window)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(17)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(10)
+	_check(_player.get_state_label() == "attack:light_follow", "follow before heavy: " + _player.get_state_label())
+	await _frames(13)
+	_key(KEY_K, true); _key(KEY_K, false)
+	await _frames(3)
+	_check(_player.get_state_label() == "attack:heavy_finish", "heavy branch: " + _player.get_state_label())
+	await _frames(60)
+
+	# Heavy from neutral
+	_key(KEY_K, true); _key(KEY_K, false)
+	await _frames(3)
+	_check(_player.get_state_label() == "attack:heavy_neutral", "heavy neutral: " + _player.get_state_label())
+	await _frames(60)
+
+	# Dodge
+	var before := _pos()
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(4)
+	_check(_player.is_dodging() and _player.get_state_label() == "dodge", "dodge state")
+	await _frames(8)
+	_check(before.distance_to(_pos()) > 0.8, "dodge moved %.2f" % before.distance_to(_pos()))
+	_check(_player.receive_enemy_attack({"damage": 10.0, "attacker_position": _pos() + Vector3(0, 0, -2), "attacker_id": 1}) == "dodge", "dodge iframes")
+	_check(_player.health == 100.0, "dodge no damage")
+	await _frames(30)
+	_check(not _player.is_dodging(), "dodge ended")
+
+	# Dash attack during dodge
+	await _frames(20)
+	before = _pos()
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(5)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(3)
+	_check(_player.get_state_label() == "attack:dash_attack", "dash attack from dodge: " + _player.get_state_label())
+	await _frames(30)
+	var dash_travel := before.distance_to(_pos())
+	_check(dash_travel > 3.0, "dash travel %.2f" % dash_travel)
+	await _frames(60)
+
+	# Dash attack just after dodge
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(22)
+	_check(not _player.is_dodging(), "dodge ended for post-dodge dash")
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(3)
+	_check(_player.get_state_label() == "attack:dash_attack", "post-dodge dash: " + _player.get_state_label())
+	await _frames(70)
+
+	# Guard
+	_key(KEY_L, true)
+	await _frames(20)
+	_check(_player.is_guarding() and _player.get_state_label() == "guard", "guarding")
+	var facing: Vector3 = _player.motor.facing
+	var front := {"damage": 10.0, "attacker_position": _pos() + facing * 2.0, "attacker_id": 2}
+	var back := {"damage": 10.0, "attacker_position": _pos() - facing * 2.0, "attacker_id": 2}
+	_check(_player.receive_enemy_attack(front) == "guard", "guard outcome")
+	_check(_player.health == 100.0, "guard zero damage")
+	_key(KEY_L, false)
+	await _frames(4)
+	_check(not _player.is_guarding(), "guard released")
+	# Perfect guard
+	_key(KEY_L, true)
+	await _frames(3)
+	_check(_player.receive_enemy_attack(front) == "perfect_guard", "perfect guard")
+	_check(_player.health == 100.0, "perfect guard zero damage")
+	# Back hit hurts
+	_check(_player.receive_enemy_attack(back) == "hit", "back hit")
+	_check(_player.health == 90.0, "hit reduces health: %s" % _player.health)
+	_check(_player.get_state_label() == "hitstun", "hitstun label")
+	_key(KEY_L, false)
+	await _frames(30)
+	_check(_player.get_state_label() == "idle", "recovered from hitstun: " + _player.get_state_label())
+
+	# reset restores health
+	_player.reset_player()
+	_check(_player.health == 100.0, "reset health")
+
+	# Death
+	_check(_player.receive_enemy_attack({"damage": 60.0, "attacker_position": _pos() + Vector3(0, 0, -2), "attacker_id": 3}) == "hit", "lethal 1")
+	await _frames(25)
+	_check(_died_count == 0, "not dead yet")
+	_check(_player.receive_enemy_attack({"damage": 60.0, "attacker_position": _pos() + Vector3(0, 0, -2), "attacker_id": 3}) == "hit", "lethal 2")
+	_check(_died_count == 1 and _player.is_dead() and _player.get_state_label() == "dead", "died signal")
+	_check(_player.receive_enemy_attack({"damage": 1.0, "attacker_position": _pos(), "attacker_id": 3}) == "ignored", "ignored when dead")
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(5)
+	_check(_player.get_state_label() == "dead", "no input when dead")
+	_player.reset_player()
+	_check(not _player.is_dead() and _player.health == 100.0, "reset revives")
+
+	_check(_damaged.size() >= 5, "damaged emitted %d" % _damaged.size())
+	print("PLAYER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	quit(1 if not _failures.is_empty() else 0)
