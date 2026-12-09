@@ -2,6 +2,8 @@ class_name AshGrunt
 extends AshTargetCandidate
 
 signal died(grunt)
+signal attack_telegraphed(grunt, windup_seconds)
+signal hit_taken(grunt, event: Dictionary)
 
 const APPROACH_SPEED := 2.6
 const CIRCLE_SPEED := 1.6
@@ -11,13 +13,18 @@ const ATTACK_START_RANGE := 1.6
 const CLOSE_RANGE := 1.4
 const ATTACK_RANGE := 1.8
 const ATTACK_CONE_DOT := 0.342 # cos(70 deg)
-const WINDUP_SECONDS := 0.55
+const WINDUP_SECONDS := 0.7
+const CUE_SECONDS := 0.15 # final "about to hit" window (perfect-guard cue)
 const ACTIVE_SECONDS := 0.1
 const RECOVERY_SECONDS := 0.6
 const ATTACK_DAMAGE := 12.0
 const PERFECT_GUARD_STAGGER := 1.2
 const DEFAULT_HITSTUN := 0.35
 const DEFAULT_KNOCKBACK := 3.0
+const HEAVY_KNOCKBACK := 5.0
+const DASH_KNOCKBACK := 5.5
+const HIT_FLASH_SECONDS := 0.08
+const PUNCH_SECONDS := 0.14
 const SEPARATION_RADIUS := 1.2
 const DEATH_SECONDS := 0.5
 const CLOSE_TIMEOUT := 3.0
@@ -26,7 +33,7 @@ const TURN_RATE := 10.0
 enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD }
 
 @onready var mesh: MeshInstance3D = $Mesh
-@onready var telegraph: MeshInstance3D = $Telegraph
+@onready var telegraph: Node3D = $Telegraph
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var receiver: HitReceiver = $HitReceiver
 
@@ -47,6 +54,9 @@ var _material: StandardMaterial3D
 var _base_color := Color(0.75, 0.2, 0.2)
 var _death_time := 0.0
 var _strafe_sign := 1.0
+var _punch := 0.0
+var _punch_amount := 0.0
+var _stagger_label: Label3D
 
 func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
 	_player = player
@@ -69,6 +79,21 @@ func _ready() -> void:
 		_base_color = _material.albedo_color
 	if telegraph != null:
 		telegraph.visible = false
+	_stagger_label = Label3D.new()
+	_stagger_label.text = "STAGGER"
+	_stagger_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_stagger_label.no_depth_test = true
+	_stagger_label.shaded = false
+	_stagger_label.double_sided = true
+	_stagger_label.font_size = 96
+	_stagger_label.pixel_size = 0.012
+	_stagger_label.outline_size = 24
+	_stagger_label.modulate = Color(0.35, 0.65, 1.0)
+	_stagger_label.outline_modulate = Color(0.0, 0.05, 0.3)
+	_stagger_label.position = Vector3(0, 2.6, 0)
+	_stagger_label.render_priority = 11
+	_stagger_label.visible = false
+	add_child(_stagger_label)
 
 func is_dead() -> bool:
 	return state == State.DEAD
@@ -106,14 +131,19 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_tick_death(delta)
 		return
-	if receiver != null and receiver.is_feedback_held():
-		return
+	# React on the hit frame even while hitstop holds the grunt (flash/sparks start now).
 	if receiver != null and receiver.hit_count != _seen_hits:
 		_seen_hits = receiver.hit_count
 		_on_hit()
 		if state == State.DEAD:
 			return
+	if receiver != null and receiver.is_feedback_held():
+		_flash = maxf(_flash - delta, 0.0)
+		_punch = maxf(_punch - delta, 0.0)
+		_apply_visuals()
+		return
 	_flash = maxf(_flash - delta, 0.0)
+	_punch = maxf(_punch - delta, 0.0)
 	var target: Variant = _player_position()
 	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
 	var pos := global_position
@@ -140,6 +170,8 @@ func _physics_process(delta: float) -> void:
 			if _timer >= WINDUP_SECONDS:
 				state = State.ACTIVE
 				_timer = 0.0
+				if telegraph != null and telegraph.has_method("set_strike"):
+					telegraph.set_strike()
 				_strike(target, dist)
 		State.ACTIVE:
 			_timer += delta
@@ -192,6 +224,8 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 			state = State.WINDUP
 			_timer = 0.0
 			attacks_started += 1
+			_update_telegraph(0.0)
+			attack_telegraphed.emit(self, WINDUP_SECONDS)
 		elif _close_time > CLOSE_TIMEOUT:
 			_end_attack()
 			state = State.CIRCLE
@@ -224,8 +258,26 @@ func _strike(target: Variant, dist: float) -> void:
 func _on_hit() -> void:
 	var event := receiver.last_event
 	_end_attack()
-	_flash = 0.15
-	if receiver.health <= 0.0:
+	_flash = HIT_FLASH_SECONDS
+	var style := String(event.get("style_event", ""))
+	var big := style.contains("heavy") or style.contains("dash_attack")
+	var away := Vector3.ZERO
+	var target: Variant = _player_position()
+	if target != null:
+		away = global_position - (target as Vector3)
+		away.y = 0.0
+	if away.length_squared() < 0.0001:
+		away = global_transform.basis.z
+	away = away.normalized()
+	_punch = PUNCH_SECONDS
+	_punch_amount = 0.45 if big else 0.28
+	var fx_parent := get_parent()
+	var hit_pos := global_position + Vector3(0, 1.1, 0)
+	var dead := receiver.health <= 0.0
+	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if big else Color(1.0, 0.9, 0.4), 36 if big else 20, 8.0 if big else 6.0)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), big)
+	hit_taken.emit(self, event)
+	if dead:
 		_die()
 		return
 	var stun := float(event.get("hitstun_seconds", 0.0))
@@ -234,14 +286,11 @@ func _on_hit() -> void:
 	var kb := float(event.get("knockback_speed_mps", 0.0))
 	if kb <= 0.0:
 		kb = DEFAULT_KNOCKBACK
-	var away := Vector3.ZERO
-	var target: Variant = _player_position()
-	if target != null:
-		away = global_position - (target as Vector3)
-		away.y = 0.0
-	if away.length_squared() < 0.0001:
-		away = global_transform.basis.z
-	_knock_velocity = away.normalized() * kb
+	if style.contains("dash_attack"):
+		kb = maxf(kb, DASH_KNOCKBACK)
+	elif style.contains("heavy"):
+		kb = maxf(kb, HEAVY_KNOCKBACK)
+	_knock_velocity = away * kb
 	state = State.HITSTUN
 	_timer = stun
 
@@ -250,6 +299,7 @@ func _die() -> void:
 	alive = false
 	_death_time = 0.0
 	_end_attack()
+	AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), Vector3.ZERO, Color(1.0, 0.8, 0.3), 60, 9.0, 0.18)
 	if _director != null:
 		_director.unregister(self)
 	if hurtbox != null:
@@ -261,9 +311,15 @@ func _die() -> void:
 func _tick_death(delta: float) -> void:
 	_death_time += delta
 	var k := clampf(_death_time / DEATH_SECONDS, 0.0, 1.0)
-	scale = Vector3.ONE * maxf(1.0 - k, 0.001)
+	scale = Vector3.ONE * maxf(1.0 + 0.25 * sin(k * PI) - k, 0.001)
+	if _stagger_label != null:
+		_stagger_label.visible = false
 	if _material != null:
-		_material.albedo_color = Color(1, 1, 1)
+		_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_material.albedo_color = Color(1, 1, 1, 1.0 - k * k)
+		_material.emission_enabled = true
+		_material.emission = Color(1, 1, 1)
+		_material.emission_energy_multiplier = 4.0 * (1.0 - k)
 	if k >= 1.0:
 		queue_free()
 
@@ -298,26 +354,49 @@ func _update_telegraph(progress: float) -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	telegraph.position.y = 2.0 + 0.4 * clampf(progress, 0.0, 1.0)
-	var s := 0.6 + 0.6 * clampf(progress, 0.0, 1.0)
-	telegraph.scale = Vector3(s, s, s)
+	var cue := _timer >= WINDUP_SECONDS - CUE_SECONDS
+	if telegraph.has_method("set_progress"):
+		telegraph.set_progress(progress, cue)
 
 func _apply_visuals() -> void:
 	if _material == null:
 		return
 	var color := _base_color
+	var glow := Color(0, 0, 0)
+	var energy := 0.0
 	match state:
 		State.WINDUP:
-			var blink := 0.5 + 0.5 * sin(_timer * 40.0)
-			color = _base_color.lerp(Color(1.0, 0.9, 0.1), 0.5 + 0.5 * blink)
+			var p := clampf(_timer / WINDUP_SECONDS, 0.0, 1.0)
+			if _timer >= WINDUP_SECONDS - CUE_SECONDS:
+				color = Color(1.0, 0.95, 0.6)
+				glow = Color(1.0, 0.95, 0.5)
+				energy = 3.0
+			else:
+				color = _base_color.lerp(Color(1.0, 0.1, 0.05), p)
+				glow = Color(1.0, 0.1, 0.05)
+				energy = 0.3 + 2.0 * p
 		State.ACTIVE:
 			color = Color(1.0, 1.0, 1.0)
+			glow = Color(1, 1, 1)
+			energy = 4.0
 		State.STAGGER:
 			color = Color(0.3, 0.5, 1.0)
+			glow = Color(0.2, 0.5, 1.0)
+			energy = 2.5
 		State.HITSTUN:
 			color = _base_color.lerp(Color(1, 1, 1), 0.6)
 	if _flash > 0.0:
 		color = Color(1, 1, 1)
+		glow = Color(1, 1, 1)
+		energy = 5.0
 	_material.albedo_color = color
+	_material.emission_enabled = energy > 0.0
+	_material.emission = glow
+	_material.emission_energy_multiplier = energy
+	if _stagger_label != null:
+		_stagger_label.visible = state == State.STAGGER
 	if mesh != null:
 		mesh.position.y = 0.9 + (0.15 if state == State.WINDUP else 0.0)
+		var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
+		var sq := _punch_amount * sin(k * PI)
+		mesh.scale = Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
