@@ -4,7 +4,10 @@ signal damaged(result: Dictionary)
 signal died
 
 const DODGE_TICKS := 18
-const DODGE_INVULN_TICKS := 12
+const DODGE_INVULN_TICKS := 9
+const DODGE_MAX_IN_WINDOW := 2
+const DODGE_WINDOW_TICKS := 72
+const DODGE_LOCKOUT_TICKS := 48
 const DODGE_SPEED := 8.0
 const DODGE_COOLDOWN_TICKS := 9
 const DASH_WINDOW_TICKS := 9
@@ -14,7 +17,7 @@ const POST_HIT_INVULN_TICKS := 24
 const INPUT_BUFFER_TICKS := 18
 const STARTUP_STEER_FACTOR := 0.3
 const GUARD_WALK_FACTOR := 0.35
-const RECOVERY_MOVE_CANCEL := 0.6
+const RECOVERY_MOVE_CANCEL := 0.8
 const KNOCKBACK_SPEED := 4.0
 const KNOCKBACK_TICKS := 8
 const EDGE_WINDOW_TICKS := 8
@@ -68,6 +71,11 @@ var _knock_dir := Vector3.ZERO
 var _dash_dir := Vector3.FORWARD
 var _invuln_left := 0
 var _guard_facing := Vector3.ZERO
+var _hit_instance_id := -1
+var _dodge_starts: Array[int] = []
+var _dodge_lockout_until := 0
+var _dodge_buffer_tick := -1000
+var _dash_lock_until := 0
 
 func _ready() -> void:
 	collector.auto_advance = false
@@ -322,6 +330,11 @@ func _clear_combat_state() -> void:
 	_invuln_left = 0
 	_guard_facing = Vector3.ZERO
 	_knock_dir = Vector3.ZERO
+	_hit_instance_id = -1
+	_dodge_starts.clear()
+	_dodge_lockout_until = 0
+	_dodge_buffer_tick = -1000
+	_dash_lock_until = 0
 
 func _runner_reset(reason: String) -> void:
 	if action_runner != null:
@@ -339,13 +352,49 @@ func _consume_edge(action: StringName) -> bool:
 	var tick := int(collector.get("collector_tick"))
 	return not collector.consume_edge(action, "pressed", tick - EDGE_WINDOW_TICKS, tick).is_empty()
 
-func _can_interrupt_action(allow_light_startup := false) -> bool:
+## Startup + active are committed. Recovery opens to dodge/guard at a hit or whiff cancel point.
+func _can_interrupt_action() -> bool:
 	if action_runner == null or action_runner.current_action == null:
 		return true
-	var phase := String(action_runner.snapshot().get("phase", "neutral"))
-	if allow_light_startup and phase == "startup" and String(action_runner.current_action_id).begins_with("light"):
+	var snap := action_runner.snapshot()
+	var phase := String(snap.get("phase", "neutral"))
+	if phase == "neutral" or phase == "terminal":
 		return true
-	return phase == "recovery" or phase == "terminal" or phase == "neutral"
+	if phase != "recovery":
+		return false
+	var action: CombatAction = action_runner.current_action
+	var elapsed := float(action_runner.elapsed_ticks) / float(ActionRunner.TICKS_PER_SECOND)
+	var active_end := action.startup_seconds + action.active_seconds
+	if _hit_instance_id == int(snap.get("instance_id", 0)):
+		return elapsed >= active_end + action.hit_cancel_delay - 1e-6
+	if not action.whiff_cancelable:
+		return false
+	return elapsed >= active_end + action.recovery_seconds * action.whiff_cancel_fraction - 1e-6
+
+func is_committed() -> bool:
+	if action_runner == null or action_runner.current_action == null:
+		return false
+	var phase := String(action_runner.snapshot().get("phase", "neutral"))
+	return phase == "startup" or phase == "active"
+
+func _dodge_charges() -> int:
+	if physics_tick < _dodge_lockout_until:
+		return 0
+	var used := 0
+	for start in _dodge_starts:
+		if physics_tick - start < DODGE_WINDOW_TICKS:
+			used += 1
+	return maxi(DODGE_MAX_IN_WINDOW - used, 0)
+
+func _dodge_allowed() -> bool:
+	return motor.is_on_floor() and _dodge_left == 0 and _hitstun_left == 0 and not _dead and physics_tick >= _dodge_ready_tick and _dodge_charges() > 0 and _can_interrupt_action()
+
+func _pull_dodge_buffer() -> void:
+	while _consume_edge(&"dodge"):
+		_dodge_buffer_tick = physics_tick
+
+func _dodge_buffered() -> bool:
+	return physics_tick - _dodge_buffer_tick <= INPUT_BUFFER_TICKS
 
 func _physics_combat(delta: float) -> void:
 	var dir := _world_direction()
@@ -359,6 +408,7 @@ func _physics_combat(delta: float) -> void:
 		request = {"velocity": Vector3.ZERO}
 	elif _hitstun_left > 0:
 		_drain_edges()
+		_dodge_buffer_tick = -1000
 		_runner_reset("hitstun")
 		var age := HITSTUN_TICKS - _hitstun_left
 		_hitstun_left -= 1
@@ -381,7 +431,11 @@ func _physics_combat(delta: float) -> void:
 			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector, _target_available)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
-				melee_hitbox.step_hit(action, snapshot, motor.global_position, _facing_for_instance(action, snapshot))
+				var events := melee_hitbox.step_hit(action, snapshot, motor.global_position, _facing_for_instance(action, snapshot))
+				if not events.is_empty():
+					_hit_instance_id = int(snapshot.get("instance_id", 0))
+					if action != null and action.action_id == DASH_ACTION_ID:
+						_dash_lock_until = 0
 	elif action_runner != null and not _dead and _hitstun_left == 0:
 		_runner_reset("busy")
 	if animation_driver != null and (melee_hitbox == null or not melee_hitbox.is_feedback_held()):
@@ -395,6 +449,7 @@ func _drain_edges() -> void:
 func _decide_request(dir: Vector3) -> Dictionary:
 	var grounded := motor.is_on_floor()
 	var tick := physics_tick
+	_pull_dodge_buffer()
 	if _dodge_left > 0:
 		if _dash_available() and _consume_edge(&"attack"):
 			var carried := _dodge_dir
@@ -403,7 +458,8 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		else:
 			return _dodge_step()
 	elif grounded:
-		if tick >= _dodge_ready_tick and _can_interrupt_action(true) and _consume_edge(&"dodge"):
+		if _dodge_buffered() and _dodge_allowed():
+			_dodge_buffer_tick = -1000
 			_start_dodge(dir)
 			return _dodge_step()
 		if tick - _dodge_end_tick <= DASH_WINDOW_TICKS and (action_runner == null or action_runner.current_action == null) and _dash_available() and _consume_edge(&"attack"):
@@ -425,13 +481,16 @@ func _decide_request(dir: Vector3) -> Dictionary:
 	return _action_request(dir)
 
 func _dash_available() -> bool:
-	return action_runner != null and action_runner.has_action(DASH_ACTION_ID)
+	return action_runner != null and action_runner.has_action(DASH_ACTION_ID) and physics_tick >= _dash_lock_until
 
 func _start_dodge(dir: Vector3) -> void:
 	_dodge_dir = dir.normalized() if dir.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
 	_dodge_left = DODGE_TICKS
 	_dodge_age = 0
 	_guarding = false
+	_dodge_starts.append(physics_tick)
+	while _dodge_starts.size() > DODGE_MAX_IN_WINDOW:
+		_dodge_starts.pop_front()
 	_runner_reset("dodge")
 
 func _dodge_step() -> Dictionary:
@@ -445,11 +504,15 @@ func _end_dodge() -> void:
 	_dodge_left = 0
 	_dodge_end_tick = physics_tick
 	_dodge_ready_tick = physics_tick + DODGE_COOLDOWN_TICKS
+	if _dodge_charges() == 0:
+		_dodge_lockout_until = physics_tick + DODGE_LOCKOUT_TICKS
 
 func _start_dash(dir: Vector3) -> void:
 	_dash_dir = dir.normalized() if dir.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
 	_runner_reset("dash")
 	action_runner.force_start(DASH_ACTION_ID)
+	var dash: CombatAction = action_runner.current_action
+	_dash_lock_until = physics_tick + int(ceil((dash.startup_seconds + dash.active_seconds + dash.recovery_seconds) * ActionRunner.TICKS_PER_SECOND))
 	motor.facing = _dash_dir
 
 func _action_request(dir: Vector3) -> Dictionary:
@@ -504,4 +567,4 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"invulnerable": _invuln_left > 0 or dodge_invuln, "buffered_input": buffered, "guard_facing": _guard_facing}
+	return {"invulnerable": _invuln_left > 0 or dodge_invuln, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges()}

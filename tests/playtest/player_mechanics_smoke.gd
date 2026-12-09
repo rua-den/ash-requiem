@@ -38,6 +38,15 @@ func _frames(count: int) -> void:
 func _pos() -> Vector3:
 	return _player.motor.global_position
 
+func _wait_dodge(max_frames: int) -> int:
+	var last := -1
+	for i in max_frames:
+		await physics_frame
+		if _player.is_dodging():
+			return last
+		last = _player.action_runner.elapsed_ticks if _player.action_runner.current_action != null else -1
+	return -2
+
 func _run() -> void:
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1
@@ -131,8 +140,8 @@ func _run() -> void:
 	_key(KEY_F, true); _key(KEY_F, false)
 	await _frames(4)
 	_check(_player.is_dodging() and _player.get_state_label() == "dodge", "dodge state")
-	await _frames(8)
-	_check(before.distance_to(_pos()) > 0.8, "dodge moved %.2f" % before.distance_to(_pos()))
+	await _frames(4)
+	_check(before.distance_to(_pos()) > 0.5, "dodge moved %.2f" % before.distance_to(_pos()))
 	_check(_player.receive_enemy_attack({"damage": 10.0, "attacker_position": _pos() + Vector3(0, 0, -2), "attacker_id": 1}) == "dodge", "dodge iframes")
 	_check(_player.health == 100.0, "dodge no damage")
 	await _frames(30)
@@ -159,6 +168,63 @@ func _run() -> void:
 	await _frames(3)
 	_check(_player.get_state_label() == "attack:dash_attack", "post-dodge dash: " + _player.get_state_label())
 	await _frames(70)
+
+	# Commit / cancel model
+	_player.reset_player()
+	await _frames(3)
+	# dodge during light startup + active is refused (committed)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(2)
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(3)
+	_check(not _player.is_dodging() and _player.get_feedback_state().committed, "no dodge in light startup")
+	await _frames(3)
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(1)
+	_check(not _player.is_dodging() and _player.get_state_label().begins_with("attack:"), "no dodge in light active")
+	# whiff: buffered dodge waits until 70% of recovery (active_end 12 ticks + 0.7*12 = 20.4)
+	var seen := await _wait_dodge(40)
+	_check(seen >= 19 and seen <= 23, "whiff dodge cancels at ~70%% recovery (elapsed %d)" % seen)
+	await _frames(30)
+	_player.reset_player()
+	await _frames(3)
+	# hit: dodge cancels at active_end + 0.05s (12 + 3 = 15 ticks)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(2)
+	_player._hit_instance_id = _player.action_runner.instance_id
+	_key(KEY_F, true); _key(KEY_F, false)
+	seen = await _wait_dodge(40)
+	_check(seen >= 14 and seen <= 17, "hit dodge cancels at active_end+0.05 (elapsed %d)" % seen)
+	await _frames(30)
+	_player.reset_player()
+	await _frames(3)
+	# heavy whiff cannot be dodge-cancelled; buffered press fires once it ends
+	_key(KEY_K, true); _key(KEY_K, false)
+	await _frames(30)
+	_check(_player.get_state_label() == "attack:heavy_neutral", "in heavy recovery: " + _player.get_state_label())
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(4)
+	_check(not _player.is_dodging() and not _player.get_feedback_state().cancel_ready, "heavy whiff not dodge-cancelable")
+	seen = await _wait_dodge(30)
+	_check(seen >= 0 and _player.action_runner.current_action == null or _player.is_dodging(), "buffered dodge fires after heavy ends")
+	await _frames(30)
+	_player.reset_player()
+	await _frames(3)
+	# economy: third dodge within 1.2s refused
+	_check(_player.get_feedback_state().dodge_charges == 2, "two charges")
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(30)
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(35)
+	_key(KEY_F, true); _key(KEY_F, false)
+	await _frames(4)
+	_check(not _player.is_dodging() and _player.get_feedback_state().dodge_charges == 0, "third dodge refused: " + str(_player.get_feedback_state()))
+	await _frames(25)
+	_check(not _player.is_dodging(), "buffered third dodge dropped/locked out")
+	await _frames(100)
+	_check(_player.get_feedback_state().dodge_charges == 2, "charges restored")
+	_player.reset_player()
+	await _frames(3)
 
 	# Guard
 	_key(KEY_L, true)
