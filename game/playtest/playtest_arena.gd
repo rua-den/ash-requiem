@@ -16,6 +16,8 @@ const WAVE_DELAY := 2.0
 const MAX_ENEMIES := 5
 const ELITE_SCENE := "res://game/enemy/elite.tscn"
 const ELITE_EVERY := 3
+const GRUNT_POOL := 6
+const ELITE_POOL := 1
 
 var player: Node3D
 var director: Node
@@ -38,6 +40,7 @@ var _wave_timer := 0.0
 var _grunt_scene: PackedScene
 var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
+var _pool: AshEnemyPool
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -71,6 +74,10 @@ func _ready() -> void:
 		add_child(director)
 	selector = AshTargetSelector.new()
 	add_child(selector)
+	_pool = AshEnemyPool.new(self)
+	_pool.prewarm(_grunt_scene, GRUNT_POOL)
+	if _elite_scene != null:
+		_pool.prewarm(_elite_scene, ELITE_POOL)
 	player = player_scene.instantiate()
 	add_child(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
@@ -206,7 +213,7 @@ func _start_next_wave() -> void:
 		_spawn_grunt()
 
 func _spawn_grunt(scene: PackedScene = null) -> void:
-	var grunt := (scene if scene != null else _grunt_scene).instantiate()
+	var grunt: Node = _pool.acquire(scene if scene != null else _grunt_scene)
 	var player_pos := Vector3.ZERO
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if motor != null:
@@ -217,12 +224,15 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 	var pos := Vector3(cos(angle) * SPAWN_RADIUS, 0.0, sin(angle) * SPAWN_RADIUS)
 	pos.x = clampf(pos.x, -SPAWN_RADIUS, SPAWN_RADIUS)
 	pos.z = clampf(pos.z, -SPAWN_RADIUS, SPAWN_RADIUS)
-	grunt.position = pos
-	add_child(grunt)
+	if grunt.has_method("unpark"):
+		grunt.unpark(pos)
+	else:
+		grunt.position = pos
+		add_child(grunt)
 	if grunt.has_method("setup"):
 		grunt.setup(player, director, _next_id, ARENA_RADIUS)
 	_next_id += 1
-	if grunt.has_signal("died"):
+	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
 	_refresh_candidates()

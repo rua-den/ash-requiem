@@ -72,6 +72,19 @@ func set_posture(ratio: float, broken: bool) -> void:
 	_posture_ratio = clampf(ratio, 0.0, 1.0)
 	_broken = broken
 
+## Back to the freshly configured look (full HP, hidden unless always_visible) for a recycled enemy.
+func reset() -> void:
+	_dead = false
+	_hp_ratio = 1.0
+	_chip = 1.0
+	_chip_hold = 0.0
+	_posture_ratio = 0.0
+	_broken = false
+	_idle = 0.0
+	_shown = always_visible
+	_alpha = 1.0 if always_visible else 0.0
+	_push()
+
 func set_dead() -> void:
 	_dead = true
 

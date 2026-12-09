@@ -76,6 +76,24 @@ func _ready() -> void:
 	_stagger_label.position = Vector3(0, 4.15, 0)
 	_armor_label.position = Vector3(0, 4.7, 0)
 
+func reset_for_reuse() -> void:
+	super.reset_for_reuse()
+	posture = 0.0
+	last_kind = ""
+	_posture_idle = 0.0
+	_kind = ""
+	_combo_idx = 1
+	_lunge_left = 0.0
+	_lunge_dir = Vector3.ZERO
+	_lunge_hit_done = false
+	_patience = 0.0
+	_broke_this_hit = false
+	telegraph = _cone_tele
+	_cone_tele.visible = false
+	_cone_tele.scale = Vector3.ONE
+	_sweep_tele.visible = false
+	_update_bar()
+
 func _build_bar() -> void:
 	_bar = AshEnemyBar.new()
 	_bar.name = "PostureBar" # HP + posture rows

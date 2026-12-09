@@ -173,8 +173,22 @@ static func shatter_burst(parent: Node, pos: Vector3, scale_factor := 1.0) -> vo
 		return
 	AshHitSpark.spawn(parent, pos, Vector3.UP, Color(0.7, 0.92, 1.0), int(34.0 * scale_factor), 9.0, 0.09)
 	AshHitSpark.spawn(parent, pos, Vector3.UP, Color(1.0, 0.7, 0.3), int(18.0 * scale_factor), 6.0, 0.08)
+	var steam := _acquire_steam(int(22.0 * scale_factor))
+	parent.add_child(steam)
+	steam.global_position = pos
+	steam.restart()
+	steam.emitting = true
+
+static var _steam_pool: Array = [] # pooled steam puffs (outside the tree), one build per puff ever
+
+static func _acquire_steam(amount: int) -> CPUParticles3D:
+	while not _steam_pool.is_empty():
+		var c: Variant = _steam_pool.pop_back()
+		if is_instance_valid(c) and not (c as Node).is_inside_tree():
+			(c as CPUParticles3D).amount = amount
+			return c
 	var steam := CPUParticles3D.new()
-	steam.amount = int(22.0 * scale_factor)
+	steam.amount = amount
 	steam.lifetime = 0.8
 	steam.one_shot = true
 	steam.explosiveness = 0.85
@@ -202,7 +216,25 @@ static func shatter_burst(parent: Node, pos: Vector3, scale_factor := 1.0) -> vo
 	ramp.set_color(0, Color(1, 1, 1, 0.65))
 	ramp.set_color(1, Color(0.8, 0.9, 1.0, 0.0))
 	steam.color_ramp = ramp
-	steam.finished.connect(steam.queue_free)
-	parent.add_child(steam)
-	steam.global_position = pos
-	steam.emitting = true
+	steam.finished.connect(_recycle_steam.bind(steam), CONNECT_DEFERRED)
+	return steam
+
+static func _recycle_steam(steam: CPUParticles3D) -> void:
+	if not is_instance_valid(steam) or _steam_pool.has(steam):
+		return
+	steam.emitting = false
+	var p := steam.get_parent()
+	if p != null:
+		p.remove_child(steam)
+	_steam_pool.append(steam)
+
+## Pre-builds `count` steam puffs so the first shatter does not allocate.
+static func prewarm_steam(count: int) -> void:
+	for i in count:
+		_steam_pool.append(_acquire_steam(22))
+
+## Returns every steam puff still under `node` to the pool (used when the hidden warmup holder goes away).
+static func reclaim_under(node: Node) -> void:
+	for c in node.get_children():
+		if c is CPUParticles3D and c.has_signal("finished") and c.lifetime == 0.8 and c.one_shot:
+			_recycle_steam(c)

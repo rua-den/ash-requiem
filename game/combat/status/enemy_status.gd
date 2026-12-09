@@ -145,6 +145,14 @@ func clear() -> void:
 		fx.set_burning(false)
 		fx.set_chilled(false)
 
+## Full reset for a recycled enemy (also forgets counters and external slows).
+func reset() -> void:
+	clear()
+	external_slows.clear()
+	shatter_count = 0
+	burn_damage_dealt = 0.0
+	_time = 0.0
+
 ## Called by the enemy after it survived a real (non-status) hit.
 func on_hit(event: Dictionary) -> void:
 	var p := profile_for(event)

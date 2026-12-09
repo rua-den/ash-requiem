@@ -82,6 +82,11 @@ var last_was_string := false
 var status: EnemyStatus
 var _yank_time := 0.0
 var _yank_vec := Vector3.ZERO
+## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
+var recycler := Callable()
+var _hurt_layer := 0
+var _vis_key: Array = []
+var _vis_status_prev := false
 
 func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
 	_player = player
@@ -98,6 +103,8 @@ func _ready() -> void:
 		if receiver.receiver_id <= 0:
 			receiver.receiver_id = stable_id
 		_seen_hits = receiver.hit_count
+	if hurtbox != null:
+		_hurt_layer = hurtbox.collision_layer
 	_collect_materials()
 	status = EnemyStatus.attach(self)
 	_build_bar()
@@ -153,6 +160,8 @@ func _collect_materials() -> void:
 	if accents != null:
 		for n in accents.find_children("*", "MeshInstance3D", true, false):
 			_convert_part(n as MeshInstance3D)
+			# Small trim pieces (eyes, belt, flag): their shadows are invisible but cost a shadow-pass draw each.
+			(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not _mats.is_empty():
 		_base_color = _mats[0]["base"]
 
@@ -586,7 +595,85 @@ func _tick_death(delta: float) -> void:
 	if mesh != null:
 		mesh.scale = sag
 	if k >= 1.0:
-		queue_free()
+		if recycler.is_valid():
+			recycler.call(self)
+		else:
+			queue_free()
+
+## Returns a finished/parked enemy to its freshly built state so the pool can hand it out again
+## without rebuilding ~50 nodes (spawn hitch). Subclasses extend this; call super first.
+func reset_for_reuse() -> void:
+	state = State.APPROACH
+	alive = true
+	last_attack_result = ""
+	attacks_started = 0
+	attacks_landed = 0
+	last_windup_seconds = WINDUP_SECONDS
+	last_was_punish = false
+	last_was_string = false
+	_timer = 0.0
+	_knock_velocity = Vector3.ZERO
+	_has_token = false
+	_close_time = 0.0
+	_flash = 0.0
+	_punch = 0.0
+	_punch_amount = 0.0
+	_armor_flash = 0.0
+	_death_time = 0.0
+	_windup_len = WINDUP_SECONDS
+	_strike_idx = 1
+	_is_string = false
+	_yank_time = 0.0
+	_yank_vec = Vector3.ZERO
+	_vis_key = []
+	_vis_status_prev = false
+	rotation = Vector3.ZERO
+	if receiver != null:
+		receiver.reset_health()
+		_seen_hits = 0
+	if hurtbox != null:
+		hurtbox.enabled = true
+		hurtbox.collision_layer = _hurt_layer
+		hurtbox.monitorable = true
+	if telegraph != null:
+		telegraph.visible = false
+	if _stagger_label != null:
+		_stagger_label.visible = false
+	if _armor_label != null:
+		_armor_label.visible = false
+	var body := get_node_or_null("Body") as Node3D
+	if body != null:
+		body.scale = _body_rest_scale
+	if mesh != null:
+		mesh.scale = Vector3.ONE
+	for e in _mats:
+		var m: ShaderMaterial = e["mat"]
+		m.set_shader_parameter(&"albedo", e["base"])
+		m.set_shader_parameter(&"hit_glow", Color(0, 0, 0))
+		m.set_shader_parameter(&"hit_energy", 0.0)
+	for m in _all_mats:
+		(m as ShaderMaterial).set_shader_parameter(&"dissolve", 0.0)
+	if status != null:
+		status.reset()
+	if _bar != null:
+		_bar.reset()
+
+## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
+func park() -> void:
+	state = State.DEAD
+	alive = false
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	if hurtbox != null:
+		hurtbox.enabled = false
+		hurtbox.collision_layer = 0
+		hurtbox.monitorable = false
+
+## Wakes a parked enemy at pos (call after reset_for_reuse).
+func unpark(pos: Vector3) -> void:
+	position = pos
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
 
 func _separation() -> Vector3:
 	var push := Vector3.ZERO
@@ -672,11 +759,17 @@ func _apply_visuals() -> void:
 		tint_w = 1.0
 		glow = Color(1, 1, 1)
 		energy = 5.0
-	for e in _mats:
-		var m: ShaderMaterial = e["mat"]
-		m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(tint, tint_w))
-		m.set_shader_parameter(&"hit_glow", glow)
-		m.set_shader_parameter(&"hit_energy", energy)
+	# Only push the uniforms when the look changed (or a status tint is being blended on top).
+	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
+	var key := [tint, tint_w, glow, energy]
+	if status_active or _vis_status_prev or key != _vis_key:
+		_vis_key = key
+		for e in _mats:
+			var m: ShaderMaterial = e["mat"]
+			m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(tint, tint_w))
+			m.set_shader_parameter(&"hit_glow", glow)
+			m.set_shader_parameter(&"hit_energy", energy)
+	_vis_status_prev = status_active
 	if _stagger_label != null:
 		_stagger_label.visible = state == State.STAGGER
 	if _armor_label != null:
