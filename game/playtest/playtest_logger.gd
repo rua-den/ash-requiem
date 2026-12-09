@@ -6,7 +6,7 @@ extends Node
 
 const LOG_DIR := "user://playtest_logs"
 const SAMPLE_INTERVAL := 1.0
-const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
+const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_TAB: "Tab", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
 
 var arena: Node
 var log_path := ""
@@ -54,6 +54,15 @@ func bind_player(player: Node) -> void:
 		player.connect("dodge_denied", _on_dodge_denied)
 	if player.has_signal("issen_performed"):
 		player.connect("issen_performed", _on_issen)
+	if player.has_signal("weapon_log"):
+		player.connect("weapon_log", _on_weapon_log)
+
+## weapon_switch{from,to,cancel,carry_step,player_state}, weapon_charge_release{weapon,level}, grapple{response,target}, loadout_set{slots}.
+func _on_weapon_log(event: String, data: Dictionary) -> void:
+	_stats.actions_started[event] = int(_stats.actions_started.get(event, 0)) + 1
+	var row := data.duplicate()
+	row["event"] = event
+	_write(row)
 
 func _on_dodge_denied(reason: String) -> void:
 	var r := "dodge_" + reason

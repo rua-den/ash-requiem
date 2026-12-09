@@ -84,6 +84,18 @@ func _ready() -> void:
 		player.connect("dodge_denied", func(_r: String) -> void:
 			if hud != null and hud.has_method("dodge_denied"):
 				hud.dodge_denied())
+	if player.has_signal("weapon_switched"):
+		player.connect("weapon_switched", func(_slot: int, _def: Variant, cancel: bool) -> void:
+			if hud != null and hud.has_method("weapon_switched"):
+				hud.weapon_switched(cancel))
+	if player.has_signal("weapon_switch_denied"):
+		player.connect("weapon_switch_denied", func(reason: String) -> void:
+			if hud != null and hud.has_method("weapon_denied"):
+				hud.weapon_denied(reason))
+	if player.has_method("set_loadout"):
+		player.set_loadout(WeaponRegistry.load_loadout())
+	if pause_menu != null:
+		pause_menu.set("player", player)
 	logger = PlaytestLogger.new(self)
 	add_child(logger)
 	logger.bind_player(player)
@@ -154,6 +166,14 @@ func _process(_delta: float) -> void:
 			var fb: Dictionary = player.get_feedback_state()
 			stats["dodge_charges"] = int(fb.get("dodge_charges", 0))
 			stats["dodge_max"] = int(fb.get("dodge_max", 3))
+			stats["weapon_slot"] = int(fb.get("weapon_slot", 0))
+			stats["switch_ready"] = bool(fb.get("switch_ready", false))
+		var loadout: Variant = player.get("weapon_loadout")
+		if loadout is WeaponLoadout:
+			var names: Array = []
+			for def in (loadout as WeaponLoadout).slots:
+				names.append(def.display_name if def != null else "")
+			stats["weapons"] = names
 	hud.set_stats(stats)
 
 func _start_next_wave() -> void:

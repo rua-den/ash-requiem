@@ -7,7 +7,7 @@ const EMBER := AshUiTheme.EMBER
 
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s target lock   |   %s restart   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("target_lock"), t.call("restart")]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s target lock   |   %s restart   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("weapon_switch"), t.call("target_lock"), t.call("restart")]
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -93,6 +93,7 @@ class HpBar extends Control:
 			draw_line(Vector2(inset + slant * 0.8 + tip_x, inset), Vector2(inset + slant * 0.2 + tip_x, inset + ih), Color(1.0, 0.85, 0.6, 0.9), 2.0)
 
 var dodge_pips: DodgePips
+var weapon_slots: WeaponSlots
 var hp_bar: HpBar
 var hp_label: Label
 var info_label: Label
@@ -138,6 +139,84 @@ class DodgePips extends Control:
 			draw_colored_polygon(pts, col)
 			pts.append(pts[0])
 			draw_polyline(pts, Color(0.08, 0.04, 0.03, 0.9), 1.5)
+
+## Two-slot weapon indicator (bottom-left): active slot bright with an ember edge, switch-cancel flash, refusal shake.
+class WeaponSlots extends Control:
+	var names: Array[String] = ["", ""]
+	var active := 0
+	var ready_to_switch := true
+	var key_text := ""
+	var _flash := 0.0
+	var _flash_text := "SWITCH"
+	var _deny := 0.0
+	var _pulse := [0.0, 0.0]
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(330, 62)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func set_weapons(new_names: Array[String], new_active: int, can_switch: bool, key: String) -> void:
+		if new_names != names or new_active != active or can_switch != ready_to_switch or key != key_text:
+			if new_active != active:
+				_pulse[new_active] = 0.35
+			names = new_names
+			active = new_active
+			ready_to_switch = can_switch
+			key_text = key
+			queue_redraw()
+
+	func flash(text: String) -> void:
+		_flash_text = text
+		_flash = 0.55
+
+	func deny(text: String) -> void:
+		_flash_text = text
+		_deny = 0.45
+
+	func _process(delta: float) -> void:
+		var dirty := false
+		for i in 2:
+			if _pulse[i] > 0.0:
+				_pulse[i] = maxf(_pulse[i] - delta, 0.0)
+				dirty = true
+		if _flash > 0.0:
+			_flash = maxf(_flash - delta, 0.0)
+			dirty = true
+		if _deny > 0.0:
+			_deny = maxf(_deny - delta, 0.0)
+			dirty = true
+		if dirty:
+			queue_redraw()
+
+	func _draw() -> void:
+		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
+		for i in 2:
+			var is_active := i == active
+			var x := 6.0 + i * 156.0 + (shake if not is_active else 0.0)
+			var w := 146.0
+			var h := 40.0 if is_active else 34.0
+			var y := 6.0 if is_active else 12.0
+			var slant := 7.0
+			var pts := PackedVector2Array([Vector2(x + slant, y), Vector2(x + w + slant, y), Vector2(x + w, y + h), Vector2(x, y + h)])
+			var fill := Color(0.16, 0.07, 0.05, 0.9) if is_active else Color(0.04, 0.035, 0.05, 0.7)
+			draw_colored_polygon(pts, fill)
+			var edge := Color(0.95, 0.55, 0.3, 1.0) if is_active else Color(0.45, 0.32, 0.29, 0.5)
+			if is_active and _pulse[i] > 0.0:
+				edge = edge.lerp(Color(1.0, 0.9, 0.6), _pulse[i] / 0.35)
+			if _deny > 0.0 and not is_active:
+				edge = Color(0.95, 0.12, 0.1)
+			var outline := pts.duplicate()
+			outline.append(pts[0])
+			draw_polyline(outline, edge, 2.0 if is_active else 1.0, true)
+			var text := names[i] if names[i] != "" else "NO WEAPON"
+			var col := Color(0.97, 0.9, 0.8) if is_active else Color(0.62, 0.57, 0.56, 0.85)
+			draw_string(AshUiTheme.serif(), Vector2(x + 14, y + h * 0.5 + 6), AshUiTheme.spaced(text) if text.length() <= 9 else text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, w - 18, 15 if is_active else 13, col)
+		if _flash > 0.0 or _deny > 0.0:
+			var a := clampf(maxf(_flash, _deny) / 0.3, 0.0, 1.0)
+			var tc := Color(1.0, 0.8, 0.45, a) if _deny <= 0.0 else Color(1.0, 0.3, 0.25, a)
+			draw_string(AshUiTheme.serif(), Vector2(8, 58), AshUiTheme.spaced(_flash_text), HORIZONTAL_ALIGNMENT_LEFT, 320, 13, tc)
+		elif key_text != "":
+			draw_string(AshUiTheme.serif(), Vector2(8, 58), "[%s] SWITCH" % key_text, HORIZONTAL_ALIGNMENT_LEFT, 320, 11, Color(0.7, 0.64, 0.6, 0.75 if ready_to_switch else 0.35))
 
 func _label(parent: Node, size: int, color: Color, serif := true) -> Label:
 	var l := Label.new()
@@ -214,11 +293,20 @@ func _ready() -> void:
 	stamp.text = "DEV PLAYTEST  /  Godot %s" % Engine.get_version_info().get("string", "")
 	_corner(stamp, true, 16, 10)
 
+	weapon_slots = WeaponSlots.new()
+	weapon_slots.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	weapon_slots.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	weapon_slots.offset_left = 20
+	weapon_slots.offset_bottom = -12
+	weapon_slots.offset_top = -74
+	weapon_slots.offset_right = 360
+	root.add_child(weapon_slots)
+
 	controls_panel = PanelContainer.new()
 	controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	controls_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	controls_panel.offset_left = 20
-	controls_panel.offset_bottom = -16
+	controls_panel.offset_bottom = -84
 	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	controls_panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
 	controls_panel.modulate = Color(1, 1, 1, 0.9)
@@ -293,6 +381,12 @@ func set_stats(s: Dictionary) -> void:
 	var wave_text := "TRAINING" if s.get("training", false) else "WAVE %d" % int(s.get("wave", 0))
 	info_label.text = "%s     FOES %d     SLAIN %d     %02d:%02d" % [wave_text, int(s.get("enemies_left", 0)), int(s.get("kills", 0)), int(t) / 60, int(t) % 60]
 	state_label.text = String(s.get("state", "")).to_upper()
+	if weapon_slots != null and s.has("weapons"):
+		var names: Array[String] = ["", ""]
+		var raw: Array = s["weapons"]
+		for i in mini(raw.size(), 2):
+			names[i] = str(raw[i])
+		weapon_slots.set_weapons(names, int(s.get("weapon_slot", 0)), bool(s.get("switch_ready", false)), InputSettings.get_binding_text("weapon_switch"))
 	if dodge_pips != null and s.has("dodge_charges"):
 		dodge_pips.set_charges(int(s["dodge_charges"]), int(s.get("dodge_max", 3)))
 
@@ -300,3 +394,13 @@ func set_stats(s: Dictionary) -> void:
 func dodge_denied() -> void:
 	if dodge_pips != null:
 		dodge_pips.deny()
+
+## Called when the player swaps weapons; cancel = switched out of a running action.
+func weapon_switched(cancel: bool) -> void:
+	if weapon_slots != null:
+		weapon_slots.flash("SWITCH CANCEL" if cancel else "SWITCH")
+
+## Called when the switch key is refused (reason "only_one_weapon").
+func weapon_denied(reason: String) -> void:
+	if weapon_slots != null:
+		weapon_slots.deny("ONLY ONE WEAPON" if reason == "only_one_weapon" else reason.to_upper())
