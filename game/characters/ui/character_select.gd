@@ -17,7 +17,7 @@ var mode: int = PlaytestSession.Mode.TRAINING
 var cards: Array[Button] = []
 var back_button: Button
 var status: Label
-var _serif: SystemFont
+var _serif: Font
 var _previews: Array[Node3D] = []
 var _time := 0.0
 var _title: Label
@@ -30,8 +30,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_serif = SystemFont.new()
-	_serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "Liberation Serif", "DejaVu Serif"])
+	_serif = AshUiTheme.serif()
 	var wash := ColorRect.new()
 	wash.color = Color(0.03, 0.025, 0.035, 0.9)
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
