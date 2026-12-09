@@ -191,7 +191,7 @@ func _refresh_candidates() -> void:
 		player.set_target_candidates(grunts)
 
 func _on_player_damaged(result: Variant = null) -> void:
-	if result is Dictionary and result.get("result", "") == "perfect_guard" and hud != null and hud.has_method("flash"):
+	if result is Dictionary and str(result.get("outcome", result.get("result", ""))) == "perfect_guard" and hud != null and hud.has_method("flash"):
 		hud.flash("PERFECT GUARD!", 0.9)
 
 func _on_player_died() -> void:

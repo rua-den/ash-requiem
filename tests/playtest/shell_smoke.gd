@@ -37,7 +37,7 @@ func _run() -> void:
 	else:
 		var arena := arena_scene.instantiate()
 		root.add_child(arena)
-		for i in 30:
+		for i in 60:
 			await physics_frame
 		if not arena_ok:
 			print("SHELL_SMOKE SKIP arena (player/grunt scenes missing; shell loaded only)")
