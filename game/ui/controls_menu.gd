@@ -196,7 +196,10 @@ static func how_to_text() -> String:
 		"%s dodge. Attack during or right after a dodge = dash attack." % f,
 		"Hold %s to guard (you auto-face the enemy)." % l,
 		"Tap %s right as the enemy flashes white = perfect guard, which staggers it." % l,
-		"A red zone on the floor is an enemy attack area.",
+		"ISSEN: press %s exactly as the enemy flashes white = True Issen (dash through and cut). Mashing early won't trigger it." % f,
+		"After a perfect guard, press %s quickly = Deflect Issen counter." % j,
+		"A red zone on the floor is an enemy attack area. A RED cue (!!) is unblockable: dodge or Issen it.",
+		"Elites have a posture bar: fill it to BREAK them; an Issen on a broken elite executes it.",
 		"Esc pauses.",
 	])
 

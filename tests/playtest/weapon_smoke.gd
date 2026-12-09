@@ -124,7 +124,7 @@ func _run() -> void:
 	_key(KEY_F, false)
 	await _frames(6)
 	_check(_player.get_state_label() == "dodge", "dodge state: " + _player.get_state_label())
-	var body := _player.get_node("Motor/MeshInstance3D") as Node3D
+	var body := (_player.get_node("Motor/Body") if _player.has_node("Motor/Body") else _player.get_node("Motor/MeshInstance3D")) as Node3D
 	_check(body.rotation.x < -0.2, "dodge leans body forward: %.2f" % body.rotation.x)
 	_check(_tip().z > _hand().z + 0.5, "dodge blade tucked behind hand")
 	await _frames(40)

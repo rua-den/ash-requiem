@@ -53,7 +53,7 @@ func _ready() -> void:
 	_arm = _player.get_node_or_null("Motor/ArmRig") as Node3D
 	_forearm = _player.get_node_or_null("Motor/ArmRig/Forearm") as Node3D
 	_sword = _player.get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
-	_body = _player.get_node_or_null("Motor/MeshInstance3D") as Node3D
+	_body = (_player.get_node_or_null("Motor/Body") if _player.has_node("Motor/Body") else _player.get_node_or_null("Motor/MeshInstance3D")) as Node3D
 	if _arm == null or _forearm == null or _sword == null:
 		set_physics_process(false)
 
@@ -63,7 +63,7 @@ func _read() -> Dictionary:
 		"arm_pos": _arm.position,
 		"fore_rot": _forearm.rotation,
 		"sword_rot": _sword.rotation,
-		"body_rot": _body.rotation if _body != null else Vector3.ZERO,
+		"body_rot": Vector3.ZERO,  # no clip animates the body; its rest pose is upright
 	}
 
 func _write(values: Dictionary) -> void:
