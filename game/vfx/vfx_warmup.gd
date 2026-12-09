@@ -7,10 +7,11 @@ extends Node3D
 # nodes back to the pools instead of freeing them.
 
 const HIDE_POS := Vector3(0.0, -3.0, 0.0)
-const LIFETIME_FRAMES := 6
+const LIFETIME_FRAMES := 8
 # Particle counts used by combat code (grunt/elite hits, issen, armor).
-const SPARK_AMOUNTS := [14, 18, 20, 36, 70]
-const SPARKS_PER_AMOUNT := 4
+# amount -> pooled nodes. 24/30/34 = character kits, 27/34/51 = shatter (grunt and elite scale).
+const SPARK_POOL := {14: 4, 18: 6, 20: 6, 24: 3, 27: 3, 30: 3, 34: 5, 36: 6, 51: 3, 70: 3}
+const STEAM_PUFFS := 4
 const ASH_BURSTS := 4
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 
@@ -18,9 +19,10 @@ var _frames := 0
 
 func _ready() -> void:
 	position = HIDE_POS
-	for amount in SPARK_AMOUNTS:
-		for i in SPARKS_PER_AMOUNT:
+	for amount in SPARK_POOL:
+		for i in int(SPARK_POOL[amount]):
 			AshHitSpark.spawn(self, Vector3.ZERO, Vector3.FORWARD, Color(1.0, 0.9, 0.4), amount, 6.0)
+	AshStatusFx.prewarm_steam(STEAM_PUFFS)
 	for i in ASH_BURSTS:
 		AshBurst.spawn(self, Vector3.ZERO)
 	# Glyph atlas: every digit at both damage-number sizes.
@@ -43,10 +45,72 @@ func _ready() -> void:
 	var bar := AshEnemyBar.new()
 	add_child(bar)
 	bar.configure(1.3, 0.2, true, true)
+	_warm_labels()
+	_warm_status_fx()
+	_warm_weapon_assets()
+	_warm_character_vfx()
+
+## Every Label3D look the enemies use (glyph atlas + outline variants): telegraph "!", "!!", STAGGER/BREAK/ARMOR.
+func _warm_labels() -> void:
+	for spec in [["!!", 160, 32], ["STAGGER BREAK", 96, 24], ["ARMOR", 80, 20]]:
+		var label := Label3D.new()
+		label.text = spec[0]
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.shaded = false
+		label.double_sided = true
+		label.font_size = spec[1]
+		label.pixel_size = 0.012
+		label.outline_size = spec[2]
+		label.render_priority = 11
+		add_child(label)
+
+## Burn flames/embers, frost shell shader, shards, mist: visible for a few frames so every pipeline compiles.
+func _warm_status_fx() -> void:
+	var fx := AshStatusFx.new()
+	add_child(fx)
+	fx.set_burning(true)
+	fx.set_chilled(true)
+	AshStatusFx.shatter_burst(self, Vector3.ZERO, 1.0) # renders one steam puff (pipeline) before it is pooled again
+
+## Weapon rigs (glow/aura shaders, particles) and swing-trail materials for every weapon in the build.
+func _warm_weapon_assets() -> void:
+	var trail_mesh := ImmediateMesh.new()
+	trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 4:
+		trail_mesh.surface_set_color(Color(1, 1, 1, 0.5))
+		trail_mesh.surface_add_vertex(Vector3(float(i), float(i % 2), 0.0))
+	trail_mesh.surface_end()
+	var trail_materials: Array = [SwordTrail._make_material()]
+	for id in WeaponRegistry.available_ids():
+		var def := WeaponRegistry.get_def(id)
+		if def == null:
+			continue
+		for scene in [def.rig_scene, def.offhand_rig_scene]:
+			if scene != null:
+				var rig := (scene as PackedScene).instantiate()
+				add_child(rig)
+		if def.trail != null and def.trail.material != null:
+			trail_materials.append(def.trail.material)
+	for mat in trail_materials:
+		var mi := MeshInstance3D.new()
+		mi.mesh = trail_mesh
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+## Cinder Step burst, crit reticle and the ward seal (they free/expire on their own or with this node).
+func _warm_character_vfx() -> void:
+	AshCinderBurst.spawn(self, Vector3.ZERO, Vector3(1.0, 0.0, 0.0))
+	var dummy := Node3D.new()
+	add_child(dummy)
+	AshCritMark.spawn(self, dummy, 0.3)
+	AshWardSeal.spawn(self, Vector3.ZERO, 3.2, 0.4)
 
 func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames >= LIFETIME_FRAMES:
 		AshHitSpark.reclaim_under(self)
 		AshBurst.reclaim_under(self)
+		AshStatusFx.reclaim_under(self)
 		queue_free()
