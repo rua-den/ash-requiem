@@ -35,6 +35,9 @@ const SEPARATION_RADIUS := 1.2
 const DEATH_SECONDS := 0.5
 const CLOSE_TIMEOUT := 3.0
 const TURN_RATE := 10.0
+const YANK_SECONDS := 0.2
+const YANK_DISTANCE := 1.2
+const YANK_STUN := 0.45
 
 enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK }
 
@@ -73,6 +76,9 @@ var _is_string := false
 var last_windup_seconds := WINDUP_SECONDS
 var last_was_punish := false
 var last_was_string := false
+var status: EnemyStatus
+var _yank_time := 0.0
+var _yank_vec := Vector3.ZERO
 
 func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
 	_player = player
@@ -90,6 +96,7 @@ func _ready() -> void:
 			receiver.receiver_id = stable_id
 		_seen_hits = receiver.hit_count
 	_collect_materials()
+	status = EnemyStatus.attach(self)
 	if telegraph != null:
 		telegraph.visible = false
 	_stagger_label = Label3D.new()
@@ -237,6 +244,8 @@ func _physics_process(delta: float) -> void:
 		_armor_flash = maxf(_armor_flash - delta, 0.0)
 		_apply_visuals()
 		return
+	if status != null:
+		delta *= status.speed_scale() # chill slows movement and windup timers alike
 	_flash = maxf(_flash - delta, 0.0)
 	_armor_flash = maxf(_armor_flash - delta, 0.0)
 	_punch = maxf(_punch - delta, 0.0)
@@ -302,7 +311,11 @@ func _physics_process(delta: float) -> void:
 	if state == State.HITSTUN:
 		move += _knock_velocity
 		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
-	move += _separation()
+	if _yank_time > 0.0:
+		_yank_time = maxf(_yank_time - delta, 0.0)
+		move += _yank_vec / YANK_SECONDS
+	else:
+		move += _separation()
 	_move_clamped(move * delta)
 	_apply_visuals()
 
@@ -389,6 +402,9 @@ func _strike(target: Variant, dist: float) -> void:
 func _on_hit() -> void:
 	var event := receiver.last_event
 	var style := String(event.get("style_event", ""))
+	if EnemyStatus.is_status_damage(style):
+		_on_status_damage(event)
+		return
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
 	if _in_armor() and not issen and style.contains("light") and not big:
@@ -417,6 +433,8 @@ func _on_hit() -> void:
 	if dead:
 		_die()
 		return
+	if status != null:
+		status.on_hit(event)
 	var stun := float(event.get("hitstun_seconds", 0.0))
 	if stun <= 0.0:
 		stun = DEFAULT_HITSTUN
@@ -428,8 +446,55 @@ func _on_hit() -> void:
 	elif style.contains("heavy"):
 		kb = maxf(kb, HEAVY_KNOCKBACK)
 	_knock_velocity = away * kb
+	if EnemyStatus.profile_for(event).has("grapple"):
+		_knock_velocity = Vector3.ZERO # pulled by the chain, not knocked away
 	state = State.HITSTUN
 	_timer = stun
+
+## Burn ticks and shatter damage: numbers and death only, no flinch, knockback or posture-break multiplier.
+func _on_status_damage(event: Dictionary) -> void:
+	var style := String(event.get("style_event", ""))
+	var shatter := style == EnemyStatus.SHATTER_STYLE
+	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), shatter, Color(0.7, 0.92, 1.0, 1) if shatter else Color(1.0, 0.5, 0.15, 1))
+	if shatter and has_method("add_posture"):
+		call("add_posture", float(event.get("posture_gain", 0.0)))
+	if receiver.health <= 0.0:
+		_die()
+
+func get_status() -> Dictionary:
+	return status.get_status() if status != null else {"burn_s": 0.0, "chill_s": 0.0, "slow": 0.0}
+
+## Chain-whip grapple. Returns the response the puller should play: &"yank" (this enemy moves itself
+## to YANK_DISTANCE in front of the puller) or &"anchor" (the puller moves instead).
+func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
+	if state == State.DEAD or puller == null:
+		return &"none"
+	var anchor: Vector3 = _puller_position(puller)
+	var dir := global_position - anchor
+	dir.y = 0.0
+	var latched: Variant = event.get("latched_direction", null)
+	if latched is Vector3 and (latched as Vector3).length_squared() > 0.0001:
+		dir = latched
+		dir.y = 0.0
+	if dir.length_squared() < 0.0001:
+		dir = -global_transform.basis.z
+	dir = dir.normalized()
+	var pull_m := float(EnemyStatus.profile_for(event).get("grapple", {}).get("pull_m", YANK_DISTANCE))
+	var goal := anchor + dir * pull_m
+	goal.y = 0.0
+	var step := goal - global_position
+	step.y = 0.0
+	_end_attack()
+	_yank_vec = step
+	_yank_time = YANK_SECONDS
+	state = State.HITSTUN
+	_timer = maxf(_timer, YANK_STUN)
+	_knock_velocity = Vector3.ZERO
+	return &"yank"
+
+func _puller_position(puller: Node3D) -> Vector3:
+	var motor := puller.get_node_or_null("Motor") as Node3D
+	return (motor if motor != null else puller).global_position
 
 func _on_armored_hit(event: Dictionary) -> void:
 	_armor_flash = 0.25
@@ -446,6 +511,8 @@ func _die() -> void:
 	alive = false
 	_death_time = 0.0
 	_end_attack()
+	if status != null:
+		status.clear()
 	AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 1.0, 0), Vector3.ZERO, Color(1.0, 0.8, 0.3), 60, 9.0, 0.18)
 	if _director != null:
 		_director.unregister(self)
@@ -574,3 +641,5 @@ func _apply_visuals() -> void:
 	var body := get_node_or_null("Body") as Node3D
 	if body != null:
 		body.scale = _body_rest_scale * squash
+	if status != null:
+		status.apply_tint(_mats)

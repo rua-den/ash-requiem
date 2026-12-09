@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_7y6aa"]
+
+[resource]
+script = ExtResource("1_7y6aa")
+action_id = &"gauntlets_heavy_rise_2"
+animation_key = &"gauntlets_heavy_rise_2_anim"
+startup_seconds = 0.1
+active_seconds = 0.14
+recovery_seconds = 0.34
+hit_windows = Array[Vector2]([Vector2(0.1, 0.24)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 30.0,
+&"hitstop_seconds": 0.12,
+&"hitstun_seconds": 0.7,
+&"knockback_speed_mps": 3.0,
+&"launch_velocity_mps": Vector3(0, 5.5, 0),
+&"poise_damage": 0.0,
+&"style_event": &"gauntlets_heavy_rise_2_hit"
+}
+tags = Array[StringName]([&"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 7
+arc_radius = 0.55
+arc_min_distance = 0.6
+arc_max_distance = 1.8
+arc_half_angle_degrees = 55.0

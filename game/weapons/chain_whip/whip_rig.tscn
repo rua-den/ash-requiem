@@ -1,0 +1,481 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/weapons/chain_whip/whip_rig.gd" id="1_nv4vt"]
+[ext_resource type="Shader" path="res://game/vfx/weapons/weapon_glow.gdshader" id="2_yw83f"]
+[ext_resource type="Shader" path="res://game/vfx/weapons/weapon_aura.gdshader" id="3_3is7u"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pmr7p"]
+render_priority = 0
+shader = ExtResource("2_yw83f")
+shader_parameter/base_color = Color(0.16, 0.1, 0.08, 1)
+shader_parameter/rim_color = Color(1, 0.45, 0.12, 1)
+shader_parameter/hot_color = Color(1, 1, 1, 1)
+shader_parameter/energy = 0.9
+shader_parameter/rim_power = 2.0
+shader_parameter/rim_strength = 0.9
+shader_parameter/pulse_speed = null
+shader_parameter/pulse_amount = 0.1
+shader_parameter/phase = 0.0
+shader_parameter/hot_mix = 0.0
+shader_parameter/flicker = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_erdtc"]
+size = Vector3(0.4, 0.09, 0.09)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2p2eu"]
+render_priority = 0
+shader = ExtResource("2_yw83f")
+shader_parameter/base_color = Color(0.6, 0.42, 0.16, 1)
+shader_parameter/rim_color = Color(1, 0.75, 0.35, 1)
+shader_parameter/hot_color = Color(1, 1, 1, 1)
+shader_parameter/energy = 1.1
+shader_parameter/rim_power = 2.0
+shader_parameter/rim_strength = 0.8
+shader_parameter/pulse_speed = null
+shader_parameter/pulse_amount = 0.1
+shader_parameter/phase = 0.0
+shader_parameter/hot_mix = 0.0
+shader_parameter/flicker = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_7s3nq"]
+size = Vector3(0.05, 0.14, 0.14)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6logn"]
+render_priority = 0
+shader = ExtResource("2_yw83f")
+shader_parameter/base_color = Color(1, 0.4, 0.08, 1)
+shader_parameter/rim_color = Color(1, 0.8, 0.4, 1)
+shader_parameter/hot_color = Color(1, 1, 1, 1)
+shader_parameter/energy = 2.4
+shader_parameter/rim_power = 1.5
+shader_parameter/rim_strength = 1.0
+shader_parameter/pulse_speed = null
+shader_parameter/pulse_amount = 0.2
+shader_parameter/phase = 0.0
+shader_parameter/hot_mix = 0.0
+shader_parameter/flicker = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_h7rck"]
+radius = 0.09
+height = 0.18
+radial_segments = 8
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fa47x"]
+render_priority = 0
+shader = ExtResource("2_yw83f")
+shader_parameter/base_color = Color(0.14, 0.15, 0.2, 1)
+shader_parameter/rim_color = Color(1, 0.4, 0.12, 1)
+shader_parameter/hot_color = Color(1, 1, 1, 1)
+shader_parameter/energy = 1.0
+shader_parameter/rim_power = 2.0
+shader_parameter/rim_strength = 1.0
+shader_parameter/pulse_speed = null
+shader_parameter/pulse_amount = 0.1
+shader_parameter/phase = 0.0
+shader_parameter/hot_mix = 0.0
+shader_parameter/flicker = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_l3vor"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5cv2b"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_diltg"]
+size = Vector3(0.07, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0s5iu"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20laq"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0jllc"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5mewu"]
+size = Vector3(0.07, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a8a73"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p5ppt"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yjo4g"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vm6hw"]
+size = Vector3(0.07, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_skdak"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_27br7"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mscfg"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rhenl"]
+size = Vector3(0.07, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vge44"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiur"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x5so3"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ltw3d"]
+size = Vector3(0.07, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a8vjm"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fvmsj"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gcomh"]
+size = Vector3(0.25, 0.07, 0.045)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bgt5h"]
+size = Vector3(0.07, 0.085, 0.085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d11hs"]
+size = Vector3(0.25, 0.045, 0.07)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_55sbd"]
+render_priority = 0
+shader = ExtResource("2_yw83f")
+shader_parameter/base_color = Color(0.86, 0.83, 0.72, 1)
+shader_parameter/rim_color = Color(1, 0.7, 0.3, 1)
+shader_parameter/hot_color = Color(1, 0.9, 0.7, 1)
+shader_parameter/energy = 1.3
+shader_parameter/rim_power = 1.8
+shader_parameter/rim_strength = 1.0
+shader_parameter/pulse_speed = null
+shader_parameter/pulse_amount = 0.1
+shader_parameter/phase = 0.0
+shader_parameter/hot_mix = 0.3
+shader_parameter/flicker = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_iookx"]
+size = Vector3(0.5, 0.035, 0.13)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_j0an1"]
+top_radius = 0.0
+bottom_radius = 0.065
+height = 0.24
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_asp2c"]
+top_radius = 0.0
+bottom_radius = 0.03
+height = 0.2
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rimte"]
+top_radius = 0.0
+bottom_radius = 0.03
+height = 0.2
+radial_segments = 4
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fhup7"]
+render_priority = 0
+shader = ExtResource("3_3is7u")
+shader_parameter/color = Color(1, 0.5, 0.15, 1)
+shader_parameter/energy = 1.5
+shader_parameter/fresnel_power = 2.0
+shader_parameter/base_alpha = 0.12
+shader_parameter/noise_scale = 3.0
+shader_parameter/scroll = Vector2(0.1, -0.5)
+shader_parameter/breakup = 0.5
+shader_parameter/seed = 0.0
+shader_parameter/intensity = null
+
+[sub_resource type="SphereMesh" id="SphereMesh_p5h8g"]
+radius = 0.26
+height = 0.52
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rv08"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.5, 0.12, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_5rv7j"]
+material = SubResource("StandardMaterial3D_8rv08")
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="Gradient_rda4o"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="WhipRig" type="Node3D" unique_id=378077873]
+script = ExtResource("1_nv4vt")
+trail_base = NodePath("TrailBase")
+trail_tip = NodePath("TrailTip")
+
+[node name="Handle" type="MeshInstance3D" parent="." unique_id=413109236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0, 0)
+material_override = SubResource("ShaderMaterial_pmr7p")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_erdtc")
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1143157261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+material_override = SubResource("ShaderMaterial_2p2eu")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7s3nq")
+
+[node name="Pommel" type="MeshInstance3D" parent="." unique_id=942300889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_h7rck")
+
+[node name="Chain" type="Node3D" parent="." unique_id=1912434144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
+
+[node name="Link00" type="Node3D" parent="Chain" unique_id=1347914851]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link00" unique_id=405682392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_l3vor")
+
+[node name="Link01" type="Node3D" parent="Chain" unique_id=1304992339]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link01" unique_id=991364668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5cv2b")
+
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link01" unique_id=206643288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_diltg")
+
+[node name="Link02" type="Node3D" parent="Chain" unique_id=1235340528]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link02" unique_id=1305669229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0s5iu")
+
+[node name="Link03" type="Node3D" parent="Chain" unique_id=585466782]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link03" unique_id=499158508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_20laq")
+
+[node name="Link04" type="Node3D" parent="Chain" unique_id=1501792049]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link04" unique_id=943126908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0jllc")
+
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link04" unique_id=1990016542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5mewu")
+
+[node name="Link05" type="Node3D" parent="Chain" unique_id=1380988764]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link05" unique_id=951189374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_a8a73")
+
+[node name="Link06" type="Node3D" parent="Chain" unique_id=278888082]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link06" unique_id=2044509183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_p5ppt")
+
+[node name="Link07" type="Node3D" parent="Chain" unique_id=441302590]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link07" unique_id=613349868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_yjo4g")
+
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link07" unique_id=1452743701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vm6hw")
+
+[node name="Link08" type="Node3D" parent="Chain" unique_id=753252613]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link08" unique_id=1250328782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_skdak")
+
+[node name="Link09" type="Node3D" parent="Chain" unique_id=1042520589]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link09" unique_id=1030406430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_27br7")
+
+[node name="Link10" type="Node3D" parent="Chain" unique_id=840267166]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link10" unique_id=1698296149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mscfg")
+
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link10" unique_id=744637568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rhenl")
+
+[node name="Link11" type="Node3D" parent="Chain" unique_id=1124779823]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link11" unique_id=36926616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vge44")
+
+[node name="Link12" type="Node3D" parent="Chain" unique_id=955496242]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link12" unique_id=1762568098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ceiur")
+
+[node name="Link13" type="Node3D" parent="Chain" unique_id=760453316]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link13" unique_id=1744577063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_x5so3")
+
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link13" unique_id=178814522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ltw3d")
+
+[node name="Link14" type="Node3D" parent="Chain" unique_id=1395610424]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link14" unique_id=1230937861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_a8vjm")
+
+[node name="Link15" type="Node3D" parent="Chain" unique_id=921445118]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link15" unique_id=630346123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fvmsj")
+
+[node name="Link16" type="Node3D" parent="Chain" unique_id=1183189399]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link16" unique_id=792131334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gcomh")
+
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link16" unique_id=308040541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_6logn")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bgt5h")
+
+[node name="Link17" type="Node3D" parent="Chain" unique_id=2083698961]
+
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link17" unique_id=1573253125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+material_override = SubResource("ShaderMaterial_fa47x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_d11hs")
+
+[node name="BoneTip" type="Node3D" parent="Chain/Link17" unique_id=1069138451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+
+[node name="Blade" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1995850683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 0)
+material_override = SubResource("ShaderMaterial_55sbd")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_iookx")
+
+[node name="Point" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1915738585]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1.9, 0.55, 0, 0)
+material_override = SubResource("ShaderMaterial_55sbd")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_j0an1")
+
+[node name="BarbL" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1388006727]
+transform = Transform3D(-0.70710677, 0.70710677, 0, 3.090862e-08, 3.090862e-08, 1, 0.70710677, 0.70710677, -4.371139e-08, 0.2, 0, -0.1)
+material_override = SubResource("ShaderMaterial_55sbd")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_asp2c")
+
+[node name="BarbR" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=702148300]
+transform = Transform3D(-0.70710677, 0.70710677, 0, 3.090862e-08, 3.090862e-08, -1, -0.70710677, -0.70710677, -4.371139e-08, 0.2, 0, 0.1)
+material_override = SubResource("ShaderMaterial_55sbd")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rimte")
+
+[node name="Glow" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=872203576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+material_override = SubResource("ShaderMaterial_fhup7")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_p5h8g")
+
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=650519470]
+cast_shadow = 0
+amount = 12
+lifetime = 0.9
+mesh = SubResource("SphereMesh_5rv7j")
+emission_shape = 3
+emission_box_extents = Vector3(0.1, 0.05, 0.1)
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, -1.5, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.9
+color_ramp = SubResource("Gradient_rda4o")
+
+[node name="TrailBase" type="Marker3D" parent="." unique_id=1740381136]
+
+[node name="TrailTip" type="Marker3D" parent="." unique_id=971907170]

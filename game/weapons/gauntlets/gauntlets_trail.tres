@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponTrailStyle" format=3]
+
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_trail_style.gd" id="1_haa2b"]
+
+[resource]
+script = ExtResource("1_haa2b")
+color_light = Color(1, 0.92, 0.6, 1)
+color_heavy = Color(1, 0.55, 0.15, 1)
+color_dash = Color(1, 1, 0.85, 1)
+width_inner = 0.2
+fade_s = 0.1

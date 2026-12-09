@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_srlc6"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_light_1.tres" id="2_dog7e"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_light_2.tres" id="3_3wml3"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_light_3.tres" id="4_6811f"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_light_4.tres" id="5_mpskv"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_heavy_charge.tres" id="6_1ak73"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_heavy_rise.tres" id="7_q4072"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_heavy_rise_2.tres" id="8_cki42"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_heavy_dive.tres" id="9_nhr7s"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_dash_attack.tres" id="10_0bjkf"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/actions/gauntlets_counter.tres" id="11_kwtod"]
+[ext_resource type="AnimationLibrary" path="res://game/weapons/gauntlets/gauntlets_animations.tres" id="12_5xbve"]
+[ext_resource type="PackedScene" path="res://game/weapons/gauntlets/gauntlet_offhand_rig.tscn" id="13_7ib0c"]
+[ext_resource type="PackedScene" path="res://game/weapons/gauntlets/gauntlet_rig.tscn" id="14_hkd4u"]
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_def.gd" id="15_0b2go"]
+[ext_resource type="Resource" path="res://game/weapons/gauntlets/gauntlets_trail.tres" id="16_lhq2u"]
+
+[resource]
+script = ExtResource("15_0b2go")
+id = &"gauntlets"
+display_name = "Radiant Fists"
+element = &"light"
+actions = Array[ExtResource("1_srlc6")]([ExtResource("2_dog7e"), ExtResource("3_3wml3"), ExtResource("4_6811f"), ExtResource("5_mpskv"), ExtResource("6_1ak73"), ExtResource("7_q4072"), ExtResource("8_cki42"), ExtResource("9_nhr7s"), ExtResource("10_0bjkf"), ExtResource("11_kwtod")])
+animation_library = ExtResource("12_5xbve")
+opener_id = &"gauntlets_light_1"
+neutral_heavy_id = &"gauntlets_heavy_charge"
+dash_action_id = &"gauntlets_dash_attack"
+light_chain = Array[StringName]([&"gauntlets_light_1", &"gauntlets_light_2", &"gauntlets_light_3", &"gauntlets_light_4"])
+reach_profiles = {
+&"gauntlets_counter": [5, 0.5, 0.6, 1.9, 55.0, 5.0, 0.7],
+&"gauntlets_dash_attack": [3, 0.5, 0.6, 1.8, 25.0, 4.5, -1.0],
+&"gauntlets_heavy_dive": [7, 0.6, 0.5, 1.7, 50.0, 6.0, 0.8],
+&"gauntlets_heavy_rise": [5, 0.5, 0.6, 1.6, 40.0, 2.0, 0.6],
+&"gauntlets_heavy_rise_2": [7, 0.55, 0.6, 1.8, 55.0, 3.0, 0.7],
+&"gauntlets_light_1": [3, 0.4, 0.6, 1.4, 30.0, 0.4, 0.4],
+&"gauntlets_light_2": [5, 0.4, 0.6, 1.4, 50.0, 0.4, 0.4],
+&"gauntlets_light_3": [3, 0.4, 0.6, 1.5, 30.0, 0.5, 0.4],
+&"gauntlets_light_4": [5, 0.45, 0.7, 1.6, 40.0, 3.5, 0.5]
+}
+charge_action_id = &"gauntlets_heavy_charge"
+charge_release_ids = Array[StringName]([&"gauntlets_heavy_rise", &"gauntlets_heavy_rise_2", &"gauntlets_heavy_dive"])
+charge_level_ticks = PackedInt32Array(0, 30, 60)
+issen_true_payload = {
+"damage": 50.0,
+"posture": 45.0,
+"style_event": "issen_true"
+}
+issen_deflect_payload = {
+"damage": 30.0,
+"posture": 45.0,
+"style_event": "issen_deflect"
+}
+issen_range_m = 2.5
+deflect_mode = &"counter_action"
+deflect_counter_action_id = &"gauntlets_counter"
+perfect_guard_ticks = 14
+guard_walk_factor = 0.45
+rig_scene = ExtResource("14_hkd4u")
+offhand_rig_scene = ExtResource("13_7ib0c")
+pose_overrides = {
+"guard": {
+"a": Vector3(82, -24, 0),
+"f": Vector2(0, 116),
+"lean": 4.0,
+"p": Vector3(0.28, 0.52, -0.1),
+"w": Vector3(0, 0, 0)
+},
+"rest": {
+"a": Vector3(70, -46, 0),
+"f": Vector2(0, 100),
+"lean": 0.0,
+"p": Vector3(0.28, 0.5, -0.05),
+"w": Vector3(0, 0, 0)
+}
+}
+trail = ExtResource("16_lhq2u")

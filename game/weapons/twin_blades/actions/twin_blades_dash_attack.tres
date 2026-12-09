@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_t1h8d"]
+
+[sub_resource type="Curve" id="Curve_l8eyp"]
+_data = [Vector2(0, 0), 0.0, 1.0, 1, 1, Vector2(1, 1), 1.0, 0.0, 1, 1]
+point_count = 2
+
+[resource]
+script = ExtResource("1_t1h8d")
+action_id = &"twin_blades_dash_attack"
+animation_key = &"twin_blades_dash_attack_anim"
+startup_seconds = 0.08
+active_seconds = 0.25
+recovery_seconds = 0.25
+hit_windows = Array[Vector2]([Vector2(0.08, 0.33)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+movement_distance_m = 3.2
+movement_curve = SubResource("Curve_l8eyp")
+max_correction_degrees = 15.0
+payload = {
+&"damage": 18.0,
+&"hitstop_seconds": 0.09,
+&"hitstun_seconds": 0.0,
+&"knockback_speed_mps": 4.0,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"twin_blades_dash_attack_hit"
+}
+tags = Array[StringName]([&"dash"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_radius = 0.5
+arc_max_distance = 2.6
+arc_half_angle_degrees = 20.0

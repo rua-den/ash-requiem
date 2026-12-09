@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_f2v1g"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_light_1.tres" id="2_ng50j"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_light_2.tres" id="3_xtvfl"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_light_3.tres" id="4_awu75"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_light_4.tres" id="5_eoit6"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_light_5.tres" id="6_2v11r"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_heavy_orbit.tres" id="7_gpy41"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/actions/twin_blades_dash_attack.tres" id="8_abfdw"]
+[ext_resource type="AnimationLibrary" path="res://game/weapons/twin_blades/twin_blades_animations.tres" id="9_fnti0"]
+[ext_resource type="PackedScene" path="res://game/weapons/twin_blades/twin_offhand_rig.tscn" id="10_1ka3h"]
+[ext_resource type="PackedScene" path="res://game/weapons/twin_blades/twin_rig.tscn" id="11_2vw8k"]
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_def.gd" id="12_4qbkh"]
+[ext_resource type="Resource" path="res://game/weapons/twin_blades/twin_blades_trail.tres" id="13_xvinp"]
+
+[resource]
+script = ExtResource("12_4qbkh")
+id = &"twin_blades"
+display_name = "Ember & Rime"
+element = &"fire_ice"
+actions = Array[ExtResource("1_f2v1g")]([ExtResource("2_ng50j"), ExtResource("3_xtvfl"), ExtResource("4_awu75"), ExtResource("5_eoit6"), ExtResource("6_2v11r"), ExtResource("7_gpy41"), ExtResource("8_abfdw")])
+animation_library = ExtResource("9_fnti0")
+opener_id = &"twin_blades_light_1"
+neutral_heavy_id = &"twin_blades_heavy_orbit"
+dash_action_id = &"twin_blades_dash_attack"
+light_chain = Array[StringName]([&"twin_blades_light_1", &"twin_blades_light_2", &"twin_blades_light_3", &"twin_blades_light_4", &"twin_blades_light_5"])
+reach_profiles = {
+&"twin_blades_dash_attack": [3, 0.5, 1.0, 2.6, 20.0, 4.0, -1.0],
+&"twin_blades_heavy_orbit": [9, 0.6, 1.5, 4.0, 180.0, 3.0, 0.5],
+&"twin_blades_light_1": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
+&"twin_blades_light_2": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
+&"twin_blades_light_3": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
+&"twin_blades_light_4": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
+&"twin_blades_light_5": [5, 0.45, 1.0, 2.4, 75.0, 0.6, 0.35]
+}
+charge_level_ticks = PackedInt32Array()
+issen_true_payload = {
+"damage": 60.0,
+"posture": 40.0,
+"style_event": "issen_true"
+}
+issen_deflect_payload = {
+"damage": 40.0,
+"posture": 50.0,
+"style_event": "issen_deflect"
+}
+rig_scene = ExtResource("11_2vw8k")
+offhand_rig_scene = ExtResource("10_1ka3h")
+pose_overrides = {
+"guard": {
+"a": Vector3(78, -20, 0),
+"f": Vector2(-14, 84),
+"lean": 4.0,
+"p": Vector3(0.28, 0.52, -0.1),
+"w": Vector3(0, 12, 0)
+},
+"rest": {
+"a": Vector3(62, -38, 0),
+"f": Vector2(0, 62),
+"lean": 0.0,
+"p": Vector3(0.28, 0.5, -0.05),
+"w": Vector3(0, 6, 0)
+}
+}
+trail = ExtResource("13_xvinp")

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_qhggq"]
+
+[resource]
+script = ExtResource("1_qhggq")
+action_id = &"twin_blades_light_1"
+animation_key = &"twin_blades_light_1_anim"
+startup_seconds = 0.07
+active_seconds = 0.07
+recovery_seconds = 0.2
+hit_windows = Array[Vector2]([Vector2(0.07, 0.14)])
+queue_windows = Array[Vector2]([Vector2(0.07, 0.26)])
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+follow_up_ids = Array[StringName]([&"twin_blades_light_2"])
+cancels = Array[Dictionary]([{
+"destination_id": &"twin_blades_heavy_orbit",
+"window": Vector2(0.14, 0.27)
+}])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 7.0,
+&"hitstop_seconds": 0.04,
+&"hitstun_seconds": 0.35,
+&"knockback_speed_mps": 0.6,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"twin_blades_light_1_hit"
+}
+tags = Array[StringName]([&"light"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.04
+arc_angle_samples = 5
+arc_radius = 0.45
+arc_max_distance = 2.4
+arc_half_angle_degrees = 60.0

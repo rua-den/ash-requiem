@@ -37,6 +37,7 @@ const LUNGE_HIT_RANGE := 2.0
 const ELITE_CUE_SECONDS := 0.2
 const PATIENCE_SECONDS := 1.2
 const SWEEP_COLOR := Color(1.0, 0.05, 0.05)
+const GRAPPLE_POSTURE := 10.0
 
 var posture := 0.0
 var last_kind := ""
@@ -180,6 +181,13 @@ func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	_on_hit()
 	return {"killed": receiver.health <= 0.0, "posture_broken": broken or _broke_this_hit, "execution": broken}
 
+## Chain-whip grapple: the elite is too heavy to yank, so the puller zips to it instead.
+func grapple_response(puller: Node3D, _event: Dictionary) -> StringName:
+	if state == State.DEAD or puller == null:
+		return &"none"
+	add_posture(GRAPPLE_POSTURE)
+	return &"anchor"
+
 func add_posture(amount: float) -> void:
 	if state == State.DEAD or state == State.STAGGER or amount <= 0.0:
 		return
@@ -207,6 +215,9 @@ func _exit_broken() -> void:
 func _on_hit() -> void:
 	var event := receiver.last_event
 	var style := String(event.get("style_event", ""))
+	if EnemyStatus.is_status_damage(style):
+		_on_status_damage(event) # burn / shatter: no break multiplier, flinch or posture-gain pipeline
+		return
 	var issen := style.begins_with("issen")
 	var execution := style == "issen_execute"
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
@@ -217,6 +228,8 @@ func _on_hit() -> void:
 		shown *= BREAK_DAMAGE_MULT
 	if not was_broken:
 		var gain := float(event.get("posture_gain", -1.0))
+		if gain < 0.0:
+			gain = EnemyStatus.posture_for_event(event)
 		if gain < 0.0:
 			gain = _posture_for_style(style)
 		add_posture(gain)
@@ -247,6 +260,8 @@ func _on_hit() -> void:
 	if receiver.health <= 0.0:
 		_die()
 		return
+	if status != null and not execution:
+		status.on_hit(event)
 	if execution:
 		_exit_broken()
 		state = State.RECOVERY
@@ -294,6 +309,8 @@ func _physics_process(delta: float) -> void:
 		_apply_visuals()
 		_update_bar()
 		return
+	if status != null:
+		delta *= status.speed_scale() # chill slows movement and windup timers alike
 	if state != State.STAGGER:
 		_posture_idle += delta
 		if _posture_idle > POSTURE_DECAY_DELAY:

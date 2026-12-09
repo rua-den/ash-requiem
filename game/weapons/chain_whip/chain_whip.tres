@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_w12lc"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/actions/chain_whip_light_1.tres" id="2_m44cx"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/actions/chain_whip_light_2.tres" id="3_ju5lg"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/actions/chain_whip_light_3.tres" id="4_iwo4a"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/actions/chain_whip_heavy_spin.tres" id="5_lol56"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/actions/chain_whip_grapple.tres" id="6_fripj"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/actions/chain_whip_dash_attack.tres" id="7_sct3p"]
+[ext_resource type="AnimationLibrary" path="res://game/weapons/chain_whip/chain_whip_animations.tres" id="8_31g1a"]
+[ext_resource type="PackedScene" path="res://game/weapons/chain_whip/whip_rig.tscn" id="9_g7o4l"]
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_def.gd" id="10_fi18n"]
+[ext_resource type="Resource" path="res://game/weapons/chain_whip/chain_whip_trail.tres" id="11_d304d"]
+
+[resource]
+script = ExtResource("10_fi18n")
+id = &"chain_whip"
+display_name = "Gravechain"
+actions = Array[ExtResource("1_w12lc")]([ExtResource("2_m44cx"), ExtResource("3_ju5lg"), ExtResource("4_iwo4a"), ExtResource("5_lol56"), ExtResource("6_fripj"), ExtResource("7_sct3p")])
+animation_library = ExtResource("8_31g1a")
+opener_id = &"chain_whip_light_1"
+neutral_heavy_id = &"chain_whip_grapple"
+dash_action_id = &"chain_whip_dash_attack"
+light_chain = Array[StringName]([&"chain_whip_light_1", &"chain_whip_light_2", &"chain_whip_light_3"])
+heavy_by_step = Array[StringName]([&"chain_whip_heavy_spin", &"chain_whip_heavy_spin", &"chain_whip_heavy_spin"])
+reach_profiles = {
+&"chain_whip_dash_attack": [3, 0.5, 1.5, 4.0, 20.0, 4.0, -1.0],
+&"chain_whip_grapple": [3, 0.5, 1.8, 5.0, 12.0, 0.0, 0.4],
+&"chain_whip_heavy_spin": [9, 0.6, 2.0, 3.5, 180.0, 6.5, 0.6],
+&"chain_whip_light_1": [5, 0.4, 1.5, 4.8, 25.0, 1.0, 0.35],
+&"chain_whip_light_2": [5, 0.4, 1.5, 4.8, 25.0, 1.0, 0.35],
+&"chain_whip_light_3": [5, 0.45, 1.5, 4.8, 25.0, 3.0, 0.5]
+}
+charge_level_ticks = PackedInt32Array()
+grapple_action_ids = Array[StringName]([&"chain_whip_grapple"])
+issen_true_payload = {
+"damage": 55.0,
+"posture": 40.0,
+"style_event": "issen_true"
+}
+issen_deflect_payload = {
+"damage": 35.0,
+"posture": 50.0,
+"style_event": "issen_deflect"
+}
+issen_range_m = 5.0
+perfect_guard_ticks = 8
+guard_chip = 0.35
+rig_scene = ExtResource("9_g7o4l")
+pose_overrides = {
+"guard": {
+"a": Vector3(80, -20, 0),
+"f": Vector2(0, 80),
+"lean": 4.0,
+"p": Vector3(0.28, 0.52, -0.1),
+"w": Vector3(0, 0, 0)
+},
+"rest": {
+"a": Vector3(60, -52, 0),
+"f": Vector2(0, 52),
+"lean": 0.0,
+"p": Vector3(0.28, 0.5, -0.05),
+"w": Vector3(0, 0, 0)
+}
+}
+trail = ExtResource("11_d304d")
