@@ -29,22 +29,95 @@ var _emitting := false
 var _fade := 0.0
 var _instance := -1
 var _color := COLOR_LIGHT
+var _style: WeaponTrailStyle
+var _inner := RIBBON_INNER
+var _fade_out := FADE_OUT_SECONDS
+var _default_material: StandardMaterial3D
+var _second: Ribbon
+
+## Second ribbon (offhand blade / other fist); same rules, own samples.
+class Ribbon extends RefCounted:
+	var node: MeshInstance3D
+	var mesh := ImmediateMesh.new()
+	var base: Node3D
+	var tip: Node3D
+	var bases: Array[Vector3] = []
+	var tips: Array[Vector3] = []
+	var fade := 0.0
+	var emitting := false
+	var instance := -1
 
 func _ready() -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	mesh = _mesh
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_default_material = _make_material()
+	material_override = _default_material
+	_player = get_parent()
+	_base = _player.get_node_or_null(base_path) as Node3D
+	_tip = _player.get_node_or_null(tip_path) as Node3D
+	visible = false
+
+static func _make_material() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.vertex_color_use_as_albedo = true
-	material_override = material
-	_player = get_parent()
-	_base = _player.get_node_or_null(base_path) as Node3D
-	_tip = _player.get_node_or_null(tip_path) as Node3D
+	return material
+
+## Restyles the ribbon for a weapon: colours, width, fade, material and the marker nodes inside its rig.
+## style/rig null = the katana defaults (Sword/BladeBase + Sword/BladeTip).
+func apply_style(style: WeaponTrailStyle, rig: WeaponRig) -> void:
+	_style = style
+	_inner = style.width_inner if style != null else RIBBON_INNER
+	_fade_out = maxf(style.fade_s, 0.01) if style != null else FADE_OUT_SECONDS
+	if _player == null:
+		_player = get_parent()
+	_clear_samples()
+	var base: Node3D = null
+	var tip: Node3D = null
+	if rig != null and not rig.trail_base.is_empty() and not rig.trail_tip.is_empty():
+		base = rig.get_node_or_null(rig.trail_base) as Node3D
+		tip = rig.get_node_or_null(rig.trail_tip) as Node3D
+	if base == null or tip == null:
+		base = _player.get_node_or_null(base_path) as Node3D
+		tip = _player.get_node_or_null(tip_path) as Node3D
+	_base = base
+	_tip = tip
+	material_override = style.material if style != null and style.material != null else _default_material
+	var want_second := style != null and style.secondary and rig != null and not rig.trail_base_2.is_empty() and not rig.trail_tip_2.is_empty()
+	if want_second:
+		if _second == null:
+			_second = Ribbon.new()
+			_second.node = MeshInstance3D.new()
+			_second.node.name = "Ribbon2"
+			_second.node.top_level = true
+			_second.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_second.node.mesh = _second.mesh
+			_second.node.visible = false
+			add_child(_second.node)
+		_second.node.material_override = material_override
+		_second.base = rig.get_node_or_null(rig.trail_base_2) as Node3D
+		_second.tip = rig.get_node_or_null(rig.trail_tip_2) as Node3D
+		_second.bases.clear()
+		_second.tips.clear()
+		_second.fade = 0.0
+		_second.node.visible = false
+	elif _second != null:
+		_second.base = null
+		_second.tip = null
+		_second.bases.clear()
+		_second.tips.clear()
+		_second.node.visible = false
+
+func _clear_samples() -> void:
+	_bases.clear()
+	_tips.clear()
+	_fade = 0.0
+	_emitting = false
 	visible = false
 
 func is_trail_visible() -> bool:
@@ -55,25 +128,37 @@ func _process(delta: float) -> void:
 		return
 	var state := _read_state()
 	var emitting: bool = state.emitting
-	if emitting:
-		if not _emitting or state.instance != _instance:
-			_bases.clear()
-			_tips.clear()
-		_instance = state.instance
-		_color = state.color
-		_fade = 1.0
-		_push_sample()
-	else:
-		_fade = maxf(_fade - delta / FADE_OUT_SECONDS, 0.0)
+	var primary := _advance(emitting, state, delta, _bases, _tips, _base, _tip, _fade, _emitting, _instance, self, _mesh)
+	_fade = primary.fade
 	_emitting = emitting
-	if _fade <= 0.0 or _bases.size() < 2:
-		if _fade <= 0.0 and not _bases.is_empty():
-			_bases.clear()
-			_tips.clear()
-		visible = false
-		return
-	visible = true
-	_rebuild()
+	_instance = state.instance
+	if emitting:
+		_color = state.color
+	if _second != null and _second.base != null and _second.tip != null:
+		var sec := _advance(emitting, state, delta, _second.bases, _second.tips, _second.base, _second.tip, _second.fade, _second.emitting, _second.instance, _second.node, _second.mesh)
+		_second.fade = sec.fade
+		_second.emitting = emitting
+		_second.instance = state.instance
+
+## One ribbon step: returns {"fade": new fade}. Arrays are mutated in place.
+func _advance(emitting: bool, state: Dictionary, delta: float, bases: Array[Vector3], tips: Array[Vector3], base: Node3D, tip: Node3D, fade: float, was_emitting: bool, instance: int, node: MeshInstance3D, target: ImmediateMesh) -> Dictionary:
+	if emitting:
+		if not was_emitting or state.instance != instance:
+			bases.clear()
+			tips.clear()
+		fade = 1.0
+		_push_sample(bases, tips, base, tip)
+	else:
+		fade = maxf(fade - delta / _fade_out, 0.0)
+	if fade <= 0.0 or bases.size() < 2:
+		if fade <= 0.0 and not bases.is_empty():
+			bases.clear()
+			tips.clear()
+		node.visible = false
+		return {"fade": fade}
+	node.visible = true
+	_rebuild(bases, tips, fade, target)
+	return {"fade": fade}
 
 func _read_state() -> Dictionary:
 	var result := {"emitting": false, "instance": -1, "color": _color}
@@ -86,21 +171,24 @@ func _read_state() -> Dictionary:
 	var active_end: float = active_start + action.active_seconds
 	result.emitting = elapsed >= active_start - LEAD_IN_SECONDS and elapsed < active_end
 	result.instance = runner.instance_id
-	var id := String(runner.current_action_id)
-	result.color = COLOR_DASH if id.begins_with("dash") else COLOR_HEAVY if id.begins_with("heavy") else COLOR_LIGHT
+	var role := WeaponDef.swing_role(action)
+	var c_dash := _style.color_dash if _style != null else COLOR_DASH
+	var c_heavy := _style.color_heavy if _style != null else COLOR_HEAVY
+	var c_light := _style.color_light if _style != null else COLOR_LIGHT
+	result.color = c_dash if role == &"dash" else c_heavy if role == &"heavy" else c_light
 	return result
 
-func _push_sample() -> void:
-	var tip_pos := _tip.global_position
+func _push_sample(bases: Array[Vector3], tips: Array[Vector3], base: Node3D, tip: Node3D) -> void:
+	var tip_pos := tip.global_position
 	# Ribbon covers only the outer blade so the arc reads as a slash, not a solid fan.
-	var base_pos := _base.global_position.lerp(tip_pos, RIBBON_INNER)
-	if not _bases.is_empty() and _bases[0].distance_to(base_pos) < MIN_SAMPLE_DELTA and _tips[0].distance_to(tip_pos) < MIN_SAMPLE_DELTA:
+	var base_pos := base.global_position.lerp(tip_pos, _inner)
+	if not bases.is_empty() and bases[0].distance_to(base_pos) < MIN_SAMPLE_DELTA and tips[0].distance_to(tip_pos) < MIN_SAMPLE_DELTA:
 		return
-	_bases.push_front(base_pos)
-	_tips.push_front(tip_pos)
-	if _bases.size() > MAX_SAMPLES:
-		_bases.pop_back()
-		_tips.pop_back()
+	bases.push_front(base_pos)
+	tips.push_front(tip_pos)
+	if bases.size() > MAX_SAMPLES:
+		bases.pop_back()
+		tips.pop_back()
 
 static func _spline(points: Array[Vector3], index: int, t: float) -> Vector3:
 	var p1 := points[index]
@@ -109,18 +197,18 @@ static func _spline(points: Array[Vector3], index: int, t: float) -> Vector3:
 	var p3 := points[mini(index + 2, points.size() - 1)]
 	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t)
 
-func _rebuild() -> void:
-	_mesh.clear_surfaces()
-	var count := _bases.size()
+func _rebuild(bases: Array[Vector3], tips: Array[Vector3], fade: float, target: ImmediateMesh) -> void:
+	target.clear_surfaces()
+	var count := bases.size()
 	var steps := (count - 1) * SUBDIVISIONS
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	target.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for step in steps + 1:
 		var index := mini(step / SUBDIVISIONS, count - 2)
 		var t := float(step - index * SUBDIVISIONS) / float(SUBDIVISIONS)
 		var u := float(step) / float(steps)
-		var alpha := pow(1.0 - u, 2.2) * 0.75 * _fade
-		_mesh.surface_set_color(Color(_color.r, _color.g, _color.b, alpha * 0.3))
-		_mesh.surface_add_vertex(_spline(_bases, index, t))
-		_mesh.surface_set_color(Color(_color.r, _color.g, _color.b, alpha))
-		_mesh.surface_add_vertex(_spline(_tips, index, t))
-	_mesh.surface_end()
+		var alpha := pow(1.0 - u, 2.2) * 0.75 * fade
+		target.surface_set_color(Color(_color.r, _color.g, _color.b, alpha * 0.3))
+		target.surface_add_vertex(_spline(bases, index, t))
+		target.surface_set_color(Color(_color.r, _color.g, _color.b, alpha))
+		target.surface_add_vertex(_spline(tips, index, t))
+	target.surface_end()

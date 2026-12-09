@@ -1,0 +1,109 @@
+class_name WeaponDef
+extends Resource
+## Everything the player needs to wield one weapon. See game/weapons/framework for the contract.
+
+const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"light", &"finish"]
+
+@export var id: StringName = &""
+@export var display_name := ""
+## none | light | fire_ice
+@export var element: StringName = &"none"
+@export var icon: Texture2D
+
+@export var actions: Array[CombatAction] = []
+## Must contain idle_anim and move_anim plus every action's animation_key.
+@export var animation_library: AnimationLibrary
+@export var opener_id: StringName = &""
+@export var neutral_heavy_id: StringName = &""
+@export var dash_action_id: StringName = &"dash_attack"
+@export var light_chain: Array[StringName] = []
+@export var heavy_by_step: Array[StringName] = []
+## action_id -> [arc_angle_samples, arc_radius, arc_min, arc_max, arc_half_angle_deg, knockback_mps, hitstun_s] (hitstun < 0 keeps the authored value).
+@export var reach_profiles: Dictionary = {}
+
+## Charge: charge_action_id freezes at the end of its startup while heavy is held; release starts charge_release_ids[level].
+@export var charge_action_id: StringName = &""
+@export var charge_release_ids: Array[StringName] = []
+@export var charge_level_ticks: PackedInt32Array = PackedInt32Array()
+
+## Grapple-tagged actions call candidate.grapple_response(player, event) on their first hit.
+@export var grapple_action_ids: Array[StringName] = []
+@export var grapple_zip_ticks := 10
+
+## Empty payloads fall back to the player defaults. Style strings must begin with "issen_".
+@export var issen_true_payload: Dictionary = {}
+@export var issen_deflect_payload: Dictionary = {}
+@export var issen_range_m := 3.5
+## issen | counter_action
+@export var deflect_mode: StringName = &"issen"
+@export var deflect_counter_action_id: StringName = &""
+@export var perfect_guard_ticks := 12
+## Fraction of an enemy hit's damage taken through a guard (never lethal).
+@export var guard_chip := 0.0
+@export var guard_walk_factor := 0.35
+
+## Null = the built-in katana meshes under Motor/ArmRig/Forearm/Sword.
+@export var rig_scene: PackedScene
+@export var offhand_rig_scene: PackedScene
+## Same format as WeaponPresenter.POSES; entries are merged over the defaults.
+@export var pose_overrides: Dictionary = {}
+@export var trail: WeaponTrailStyle
+
+## dash/heavy/charge/grapple/light/finish from the action tags, falling back to the id text.
+static func role_of(action: CombatAction) -> StringName:
+	if action == null:
+		return &""
+	for role in ROLES:
+		if action.tags.has(role):
+			return role
+	var text := String(action.action_id)
+	for role in [&"dash", &"heavy", &"light"]:
+		if text.contains(String(role)):
+			return role
+	return &""
+
+## Collapses roles to light / heavy / dash for lunge, armor and trail colour.
+static func swing_role(action: CombatAction) -> StringName:
+	var role := role_of(action)
+	if role == &"charge" or role == &"grapple":
+		return &"heavy"
+	if role == &"finish":
+		return &"light"
+	return role
+
+func find_action(action_id: StringName) -> CombatAction:
+	for action in actions:
+		if action != null and action.action_id == action_id:
+			return action
+	return null
+
+## Contract check used by tests; returns a list of problems (empty = ok).
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if id == &"":
+		problems.append("id is empty")
+	if animation_library == null:
+		problems.append("animation_library is null")
+	else:
+		for key in [&"idle_anim", &"move_anim"]:
+			if not animation_library.has_animation(key):
+				problems.append("library lacks %s" % key)
+		for action in actions:
+			if action != null and not animation_library.has_animation(action.animation_key):
+				problems.append("library lacks clip %s" % action.animation_key)
+	for ref in [opener_id, neutral_heavy_id, dash_action_id]:
+		if ref != &"" and find_action(ref) == null:
+			problems.append("unresolved action %s" % ref)
+	var refs: Array[StringName] = []
+	refs.append_array(light_chain)
+	refs.append_array(heavy_by_step)
+	refs.append_array(charge_release_ids)
+	refs.append_array(grapple_action_ids)
+	for ref in refs:
+		if find_action(ref) == null:
+			problems.append("unresolved action %s" % ref)
+	if charge_action_id != &"" and (find_action(charge_action_id) == null or charge_release_ids.is_empty() or charge_level_ticks.size() != charge_release_ids.size()):
+		problems.append("charge configuration inconsistent")
+	if deflect_mode == &"counter_action" and find_action(deflect_counter_action_id) == null:
+		problems.append("deflect counter action unresolved")
+	return problems

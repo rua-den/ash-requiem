@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="2_action"]
+[ext_resource type="Resource" path="res://game/combat/moveset/light_opener.tres" id="3_opener"]
+[ext_resource type="Resource" path="res://game/combat/moveset/light_follow.tres" id="4_follow"]
+[ext_resource type="Resource" path="res://game/combat/moveset/light_finish.tres" id="5_finish"]
+[ext_resource type="Resource" path="res://game/combat/moveset/heavy_finish.tres" id="6_heavy"]
+[ext_resource type="Resource" path="res://game/combat/moveset/heavy_neutral.tres" id="7_heavy_neutral"]
+[ext_resource type="Resource" path="res://game/combat/moveset/dash_attack.tres" id="8_dash"]
+[ext_resource type="AnimationLibrary" path="res://game/combat/moveset/player_animations.tres" id="9_anims"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"katana"
+display_name = "Katana"
+element = &"none"
+actions = Array[ExtResource("2_action")]([ExtResource("3_opener"), ExtResource("4_follow"), ExtResource("5_finish"), ExtResource("6_heavy"), ExtResource("7_heavy_neutral"), ExtResource("8_dash")])
+animation_library = ExtResource("9_anims")
+opener_id = &"light_opener"
+neutral_heavy_id = &"heavy_neutral"
+dash_action_id = &"dash_attack"
+light_chain = Array[StringName]([&"light_opener", &"light_follow", &"light_finish"])
+heavy_by_step = Array[StringName]([&"heavy_neutral", &"heavy_finish", &"heavy_finish", &"heavy_finish"])

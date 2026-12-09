@@ -20,6 +20,7 @@ const ACTIONS: Array = [
 	["heavy_attack", "Heavy Attack"],
 	["dodge", "Dodge / Dash"],
 	["guard", "Guard"],
+	["weapon_switch", "Switch Weapon"],
 	["target_lock", "Target Lock"],
 	["restart", "Restart"],
 ]

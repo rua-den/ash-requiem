@@ -33,6 +33,7 @@ var _body_owned_elsewhere := false
 ## Body lean computed by the presenter. When a Locomotion animator exists it merges this into the
 ## single Body.rotation write; otherwise the presenter writes the body itself.
 var body_rot_out := Vector3.ZERO
+var _poses: Dictionary = POSES.duplicate(true)
 var _mode := ""
 var _from := {}
 var _last := {}
@@ -94,6 +95,17 @@ static func override_pose_for(label: String) -> String:
 			return label
 	return ""
 
+## Merges per-weapon pose entries (same format as POSES) over the defaults; {} restores the defaults.
+func set_pose_overrides(overrides: Dictionary) -> void:
+	_poses = POSES.duplicate(true)
+	for key in overrides:
+		if _poses.has(key) and overrides[key] is Dictionary:
+			var merged: Dictionary = (_poses[key] as Dictionary).duplicate()
+			merged.merge(overrides[key], true)
+			_poses[key] = merged
+		else:
+			_poses[key] = overrides[key]
+
 func current_mode() -> String:
 	return _mode
 
@@ -108,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	var desired := animated
 	var override_name := override_pose_for(label)
 	if override_name != "":
-		desired = to_values(POSES[override_name])
+		desired = to_values(_poses[override_name])
 	if mode != _mode:
 		var leaving_override := override_pose_for(_mode) != ""
 		_from = _last if not _last.is_empty() else animated

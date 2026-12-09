@@ -1,0 +1,28 @@
+class_name WeaponRig
+extends Node3D
+## Base for every rig scene root. Paths are relative to the rig root. Subclasses override the hooks.
+
+@export var trail_base: NodePath
+@export var trail_tip: NodePath
+@export var trail_base_2: NodePath
+@export var trail_tip_2: NodePath
+
+func on_equipped(_player: Node) -> void:
+	pass
+
+func on_unequipped() -> void:
+	pass
+
+## Called every physics tick while the active action belongs to this weapon. phase: startup|active|recovery|neutral.
+func on_action(_action_id: StringName, _phase: String, _elapsed: float) -> void:
+	pass
+
+func on_hit(_event: Dictionary) -> void:
+	pass
+
+func on_charge(_level: int, _ratio: float) -> void:
+	pass
+
+## kind: "true" | "deflect" | "counter".
+func on_issen(_kind: String) -> void:
+	pass

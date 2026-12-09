@@ -5,6 +5,11 @@ var _resume: Button
 var _controls_button: Button
 var controls_menu: ControlsMenu
 var _box: Control
+var loadout_picker: LoadoutPicker
+## The arena player; a saved loadout is applied to it at once when it is idle, otherwise on Resume.
+var player: Node
+var _pending_loadout := false
+var _loadout_button: Button
 var _buttons: Array[Button] = []
 var enabled := true
 
@@ -52,6 +57,7 @@ func _ready() -> void:
 	box.add_child(gap)
 	_resume = _btn(box, "Resume", resume)
 	_btn(box, "Restart", _restart)
+	_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
 	_btn(box, "Main Menu", _menu)
 	_btn(box, "Quit", func(): get_tree().quit())
@@ -60,6 +66,11 @@ func _ready() -> void:
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
 	_root.add_child(controls_menu)
+	loadout_picker = LoadoutPicker.new()
+	loadout_picker.visible = false
+	loadout_picker.applied.connect(_on_loadout_applied)
+	loadout_picker.closed.connect(_on_loadout_closed)
+	_root.add_child(loadout_picker)
 
 func _btn(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
@@ -80,6 +91,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if is_open() and controls_menu.visible:
 		return  # the controls screen handles its own input; game stays paused
+	if is_open() and loadout_picker.visible:
+		return
 	if event.keycode == KEY_ESCAPE and enabled:
 		if is_open():
 			resume()
@@ -104,18 +117,41 @@ func _on_controls_closed() -> void:
 	_box.visible = true
 	_controls_button.grab_focus()
 
+func _on_loadout() -> void:
+	_box.visible = false
+	loadout_picker.open()
+
+func _on_loadout_closed() -> void:
+	_box.visible = true
+	_loadout_button.grab_focus()
+
+func _on_loadout_applied(_ids: Array) -> void:
+	_pending_loadout = true
+	if player != null and player.has_method("is_neutral") and player.is_neutral():
+		_apply_pending_loadout()
+
+func _apply_pending_loadout() -> void:
+	if not _pending_loadout:
+		return
+	_pending_loadout = false
+	if player != null and is_instance_valid(player) and player.has_method("set_loadout"):
+		player.set_loadout(WeaponRegistry.load_loadout())
+
 func open() -> void:
 	_root.visible = true
 	get_tree().paused = true
 	_resume.grab_focus()
 
 func resume() -> void:
+	_apply_pending_loadout()
 	controls_menu.visible = false
+	loadout_picker.visible = false
 	_box.visible = true
 	_root.visible = false
 	get_tree().paused = false
 
 func _restart() -> void:
+	_pending_loadout = false  # the reloaded arena reads the saved loadout itself
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
