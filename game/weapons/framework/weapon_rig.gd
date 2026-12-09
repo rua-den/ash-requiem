@@ -20,6 +20,10 @@ func on_action(_action_id: StringName, _phase: String, _elapsed: float) -> void:
 func on_hit(_event: Dictionary) -> void:
 	pass
 
+## A grapple connected: rigs with a chain/rope end it ON this node for the pull/zip.
+func on_grapple(_target: Node3D) -> void:
+	pass
+
 func on_charge(_level: int, _ratio: float) -> void:
 	pass
 

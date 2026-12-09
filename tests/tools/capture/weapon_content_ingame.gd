@@ -111,6 +111,8 @@ func _run() -> void:
 			_tap(KEY_K)
 			await _frames(14)
 			await _shot("2_grapple")
+			await _frames(5)
+			await _shot("2b_grapple")
 			await _frames(40)
 			_tap(KEY_J)
 			await _frames(2)

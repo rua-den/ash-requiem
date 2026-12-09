@@ -1235,6 +1235,8 @@ func _after_hit_events(action: CombatAction, snapshot: Dictionary, events: Array
 		return
 	var response := StringName(str(target.call("grapple_response", self, events[0])))
 	weapon_log.emit("grapple", {"response": String(response), "target": int(events[0].get("receiver_id", 0))})
+	if response != &"none" and target is Node3D:
+		_rigs_call("on_grapple", [target])
 	if response == &"anchor":
 		_start_zip(target, def.grapple_zip_ticks)
 

@@ -481,7 +481,7 @@ func _on_hit() -> void:
 	if issen:
 		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
 	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if big else Color(1.0, 0.9, 0.4), 36 if big else 20, 8.0 if big else 6.0)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), big, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0))
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), big, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:
@@ -509,7 +509,7 @@ func _on_hit() -> void:
 func _on_status_damage(event: Dictionary) -> void:
 	var style := String(event.get("style_event", ""))
 	var shatter := style == EnemyStatus.SHATTER_STYLE
-	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), shatter, Color(0.7, 0.92, 1.0, 1) if shatter else Color(1.0, 0.5, 0.15, 1))
+	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), shatter, Color(0.7, 0.92, 1.0, 1) if shatter else Color(1.0, 0.5, 0.15, 1), shatter)
 	if shatter and has_method("add_posture"):
 		call("add_posture", float(event.get("posture_gain", 0.0)))
 	if receiver.health <= 0.0:
