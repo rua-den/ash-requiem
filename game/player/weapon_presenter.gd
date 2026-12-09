@@ -28,6 +28,12 @@ var _arm: Node3D
 var _forearm: Node3D
 var _sword: Node3D
 var _body: Node3D
+var _body_owned_elsewhere := false
+
+## Body lean computed by the presenter. When a Locomotion animator exists it merges this into the
+## single Body.rotation write; otherwise the presenter writes the body itself.
+var body_rot_out := Vector3.ZERO
+var _poses: Dictionary = POSES.duplicate(true)
 var _mode := ""
 var _from := {}
 var _last := {}
@@ -54,6 +60,7 @@ func _ready() -> void:
 	_forearm = _player.get_node_or_null("Motor/ArmRig/Forearm") as Node3D
 	_sword = _player.get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
 	_body = (_player.get_node_or_null("Motor/Body") if _player.has_node("Motor/Body") else _player.get_node_or_null("Motor/MeshInstance3D")) as Node3D
+	_body_owned_elsewhere = _player.get_node_or_null("Locomotion") != null
 	if _arm == null or _forearm == null or _sword == null:
 		set_physics_process(false)
 
@@ -71,7 +78,8 @@ func _write(values: Dictionary) -> void:
 	_arm.position = values.arm_pos
 	_forearm.rotation = values.fore_rot
 	_sword.rotation = values.sword_rot
-	if _body != null:
+	body_rot_out = values.body_rot
+	if _body != null and not _body_owned_elsewhere:
 		_body.rotation = values.body_rot
 
 static func _mix(from: Dictionary, to: Dictionary, weight: float) -> Dictionary:
@@ -87,6 +95,17 @@ static func override_pose_for(label: String) -> String:
 			return label
 	return ""
 
+## Merges per-weapon pose entries (same format as POSES) over the defaults; {} restores the defaults.
+func set_pose_overrides(overrides: Dictionary) -> void:
+	_poses = POSES.duplicate(true)
+	for key in overrides:
+		if _poses.has(key) and overrides[key] is Dictionary:
+			var merged: Dictionary = (_poses[key] as Dictionary).duplicate()
+			merged.merge(overrides[key], true)
+			_poses[key] = merged
+		else:
+			_poses[key] = overrides[key]
+
 func current_mode() -> String:
 	return _mode
 
@@ -101,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	var desired := animated
 	var override_name := override_pose_for(label)
 	if override_name != "":
-		desired = to_values(POSES[override_name])
+		desired = to_values(_poses[override_name])
 	if mode != _mode:
 		var leaving_override := override_pose_for(_mode) != ""
 		_from = _last if not _last.is_empty() else animated

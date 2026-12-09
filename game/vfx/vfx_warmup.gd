@@ -1,57 +1,52 @@
 class_name AshVfxWarmup
 extends Node3D
 
-# Renders every combat VFX/material variant once, hidden under the arena floor,
-# so Godot compiles their shaders at load instead of mid-fight (first-kill hitch).
+# Builds and renders every combat VFX/material variant once, hidden under the arena floor, so
+# nothing is created or compiled mid-fight (kill hitch). Spark and ash-burst nodes are pooled:
+# this warmup fills the pools, renders each node once so its pipeline compiles, then hands the
+# nodes back to the pools instead of freeing them.
 
-const GRUNT_SCENE := "res://game/enemy/grunt.tscn"
 const HIDE_POS := Vector3(0.0, -3.0, 0.0)
 const LIFETIME_FRAMES := 6
+# Particle counts used by combat code (grunt/elite hits, issen, armor).
+const SPARK_AMOUNTS := [14, 18, 20, 36, 70]
+const SPARKS_PER_AMOUNT := 4
+const ASH_BURSTS := 4
+const BODY_SHADER := preload("res://game/vfx/ash_body.gdshader")
 
 var _frames := 0
 
 func _ready() -> void:
 	position = HIDE_POS
-	AshHitSpark.spawn(self, Vector3.ZERO, Vector3.FORWARD, Color(1.0, 0.9, 0.4), 20, 6.0)
-	AshHitSpark.spawn(self, Vector3.ZERO, Vector3.FORWARD, Color(1.0, 0.6, 0.15), 36, 8.0)
-	AshHitSpark.spawn(self, Vector3.ZERO, Vector3.ZERO, Color(1.0, 0.8, 0.3), 60, 9.0, 0.18)
-	AshDamageNumber.spawn(self, Vector3.ZERO, 10.0, false)
-	AshDamageNumber.spawn(self, Vector3.ZERO, 24.0, true)
+	for amount in SPARK_AMOUNTS:
+		for i in SPARKS_PER_AMOUNT:
+			AshHitSpark.spawn(self, Vector3.ZERO, Vector3.FORWARD, Color(1.0, 0.9, 0.4), amount, 6.0)
+	for i in ASH_BURSTS:
+		AshBurst.spawn(self, Vector3.ZERO)
+	# Glyph atlas: every digit at both damage-number sizes.
+	for big in [false, true]:
+		var n := AshDamageNumber.spawn(self, Vector3.ZERO, 10.0, big)
+		if n != null:
+			n.text = "0123456789"
 	var telegraph := AshAttackTelegraph.new()
 	add_child(telegraph)
 	telegraph.visible = true
 	telegraph.set_progress(0.5, false)
-	_add_grunt_material_variants()
-
-func _add_grunt_material_variants() -> void:
-	if not ResourceLoader.exists(GRUNT_SCENE):
-		return
-	var scene := load(GRUNT_SCENE) as PackedScene
-	var state := scene.get_state()
-	var source: StandardMaterial3D = null
-	for i in state.get_node_count():
-		for p in state.get_node_property_count(i):
-			if state.get_node_property_name(i, p) == "material_override" and state.get_node_property_value(i, p) is StandardMaterial3D:
-				source = state.get_node_property_value(i, p)
-				break
-		if source != null:
-			break
-	if source == null:
-		return
-	# Opaque + emission (alive) and alpha + emission (death fade).
-	for transparent in [false, true]:
-		var mat := source.duplicate() as StandardMaterial3D
-		mat.emission_enabled = true
-		mat.emission_energy_multiplier = 1.0
-		if transparent:
-			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mat.albedo_color.a = 0.5
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = BoxMesh.new()
-		mesh.material_override = mat
-		add_child(mesh)
+	# Enemy body shader (alive + mid-dissolve share one pipeline) and bar shader.
+	var mat := ShaderMaterial.new()
+	mat.shader = BODY_SHADER
+	mat.set_shader_parameter(&"dissolve", 0.4)
+	var body := MeshInstance3D.new()
+	body.mesh = BoxMesh.new()
+	body.material_override = mat
+	add_child(body)
+	var bar := AshEnemyBar.new()
+	add_child(bar)
+	bar.configure(1.3, 0.2, true, true)
 
 func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames >= LIFETIME_FRAMES:
+		AshHitSpark.reclaim_under(self)
+		AshBurst.reclaim_under(self)
 		queue_free()

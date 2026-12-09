@@ -30,9 +30,10 @@ var _listening_action := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = AshUiTheme.make_theme()
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.025, 0.04, 0.96)
+	bg.color = Color(0.035, 0.03, 0.04, 0.96)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var center := CenterContainer.new()
@@ -43,9 +44,10 @@ func _ready() -> void:
 	outer.add_theme_constant_override("separation", 8)
 	center.add_child(outer)
 	var title := Label.new()
-	title.text = "CONTROLS & SETTINGS"
+	title.text = "C O N T R O L S   &   S E T T I N G S"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", AshUiTheme.INK)
 	outer.add_child(title)
 
 	var scroll := ScrollContainer.new()
@@ -79,7 +81,7 @@ func _ready() -> void:
 	_mode_opt.item_selected.connect(func(_i: int) -> void: _update_res_enabled())
 	_apply_button = _add_button(list, "Apply display settings", _on_apply_display)
 	_render_label = Label.new()
-	_render_label.modulate = Color(0.7, 0.8, 0.9)
+	_render_label.modulate = AshUiTheme.MUTED
 	list.add_child(_render_label)
 	_confirm_box = HBoxContainer.new()
 	_confirm_box.add_theme_constant_override("separation", 10)
@@ -94,6 +96,10 @@ func _ready() -> void:
 	_section(list, "Settings")
 	_shake_button = _add_button(list, "", _toggle_shake)
 
+	_section(list, "Audio")
+	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
+		_add_volume(list, StringName(bus[0]), bus[1])
+
 	_section(list, "How to play")
 	_howto = Label.new()
 	_howto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -102,7 +108,7 @@ func _ready() -> void:
 
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.modulate = Color(1.0, 0.85, 0.4)
+	_status.modulate = AshUiTheme.GOLD
 	outer.add_child(_status)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
@@ -117,7 +123,7 @@ func _section(parent: Node, text: String) -> void:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", 20)
-	l.modulate = Color(0.8, 0.85, 1.0)
+	l.modulate = AshUiTheme.EMBER
 	parent.add_child(l)
 
 func _add_button(parent: Node, text: String, cb: Callable) -> Button:
@@ -129,6 +135,35 @@ func _add_button(parent: Node, text: String, cb: Callable) -> Button:
 	parent.add_child(b)
 	_focusables.append(b)
 	return b
+
+## Volume slider bound to AudioSettings (0..100 %), saved on change.
+func _add_volume(parent: Node, bus: StringName, label: String) -> HSlider:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(200, 0)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = 0
+	s.max_value = 100
+	s.step = 5
+	s.custom_minimum_size = Vector2(0, 32)
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.focus_mode = Control.FOCUS_ALL
+	s.value = roundf(AudioSettings.get_volume(bus) * 100.0)
+	row.add_child(s)
+	var pct := Label.new()
+	pct.custom_minimum_size = Vector2(52, 0)
+	pct.text = "%d%%" % int(s.value)
+	row.add_child(pct)
+	s.value_changed.connect(func(v: float) -> void:
+		AudioSettings.set_volume(bus, v / 100.0)
+		pct.text = "%d%%" % int(v))
+	_focusables.append(s)
+	return s
 
 func _add_option(parent: Node, label: String) -> OptionButton:
 	var row := HBoxContainer.new()

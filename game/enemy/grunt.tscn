@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
 [ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
+[ext_resource type="Script" path="res://game/animation/procedural_locomotion.gd" id="loco_script"]
 
 [sub_resource type="BoxMesh" id="GruntMesh"]
 size = Vector3(0.66, 0.74, 0.5)
@@ -282,3 +283,6 @@ material_override = SubResource("mWood")
 position = Vector3(0.18, 1.8, 0.56)
 mesh = SubResource("M16")
 material_override = SubResource("mFlag")
+
+[node name="Locomotion" type="Node" parent="."]
+script = ExtResource("loco_script")

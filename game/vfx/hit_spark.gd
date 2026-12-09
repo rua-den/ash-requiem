@@ -1,44 +1,106 @@
 class_name AshHitSpark
 extends CPUParticles3D
-## One-shot unshaded spark burst built entirely in code. Frees itself when done.
+## One-shot unshaded spark burst. Nodes are pooled per particle count: building a CPUParticles3D
+## (mesh/multimesh assignment) costs 10+ ms on the main thread, so it must never happen mid-fight.
+## The emitter is positioned BEFORE it starts emitting, otherwise the first burst is emitted at
+## the origin (the "yellow blobs in the arena centre" bug).
 
-static func spawn(parent: Node, pos: Vector3, direction: Vector3, color := Color(1.0, 0.85, 0.3), amount := 18, speed := 6.0, size := 0.14) -> AshHitSpark:
-	if parent == null or not is_instance_valid(parent):
-		return null
+const BASE_RADIUS := 0.14
+
+static var _pool: Dictionary = {} # amount -> Array[AshHitSpark] (outside the tree, ready to reuse)
+static var _mesh: SphereMesh
+static var _ramp: Gradient
+
+## World position captured at the moment emission started (test hook).
+var emit_origin := Vector3(INF, INF, INF)
+var _pooled := false
+
+static func _shared_mesh() -> SphereMesh:
+	if _mesh == null:
+		_mesh = SphereMesh.new()
+		_mesh.radius = BASE_RADIUS
+		_mesh.height = BASE_RADIUS * 2.0
+		_mesh.radial_segments = 6
+		_mesh.rings = 3
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		_mesh.material = mat
+		_ramp = Gradient.new()
+		_ramp.set_color(0, Color(1, 1, 1, 1))
+		_ramp.set_color(1, Color(1, 1, 1, 0.0))
+	return _mesh
+
+static func _make(amount: int) -> AshHitSpark:
 	var s := AshHitSpark.new()
+	s.emitting = false
 	s.amount = amount
 	s.lifetime = 0.4
 	s.one_shot = true
 	s.explosiveness = 1.0
 	s.local_coords = false
+	s.spread = 55.0
+	s.gravity = Vector3(0, -9.0, 0)
+	s.mesh = _shared_mesh()
+	s.color_ramp = _ramp
+	s.finished.connect(s.recycle, CONNECT_DEFERRED)
+	return s
+
+static func _acquire(amount: int) -> AshHitSpark:
+	var arr: Array = _pool.get(amount, [])
+	while not arr.is_empty():
+		var s: Variant = arr.pop_back()
+		if is_instance_valid(s) and not (s as Node).is_inside_tree():
+			(s as AshHitSpark)._pooled = false
+			return s
+	return _make(amount)
+
+## Pre-builds `count` nodes for `amount` so the first fight hit does not allocate.
+static func prewarm(amount: int, count: int) -> void:
+	var arr: Array = _pool.get(amount, [])
+	for i in count:
+		var s := _make(amount)
+		s._pooled = true
+		arr.append(s)
+	_pool[amount] = arr
+
+static func spawn(parent: Node, pos: Vector3, direction: Vector3, color := Color(1.0, 0.85, 0.3), amount := 18, speed := 6.0, size := 0.14) -> AshHitSpark:
+	if parent == null or not is_instance_valid(parent):
+		return null
+	var s := _acquire(amount)
+	s.emitting = false
 	var dir := direction
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector3.UP
 	dir.y = 0.5
 	s.direction = dir.normalized()
-	s.spread = 55.0
 	s.initial_velocity_min = speed * 0.5
 	s.initial_velocity_max = speed
-	s.gravity = Vector3(0, -9.0, 0)
-	s.scale_amount_min = 0.6
-	s.scale_amount_max = 1.2
-	var mesh := SphereMesh.new()
-	mesh.radius = size
-	mesh.height = size * 2.0
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = color
-	mat.vertex_color_use_as_albedo = true
-	mesh.material = mat
-	s.mesh = mesh
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1, 1, 1, 1))
-	ramp.set_color(1, Color(color.r, color.g, color.b, 0.0))
-	s.color_ramp = ramp
-	s.finished.connect(s.queue_free)
+	s.scale_amount_min = 0.6 * size / BASE_RADIUS
+	s.scale_amount_max = 1.2 * size / BASE_RADIUS
+	s.color = color
 	parent.add_child(s)
 	s.global_position = pos
+	s.emit_origin = s.global_position
+	s.restart()
 	s.emitting = true
 	return s
+
+## Stops, detaches and returns the node to the pool.
+func recycle() -> void:
+	if _pooled:
+		return
+	_pooled = true
+	emitting = false
+	var p := get_parent()
+	if p != null:
+		p.remove_child(self)
+	var arr: Array = _pool.get(amount, [])
+	arr.append(self)
+	_pool[amount] = arr
+
+## Recycles every pooled VFX node under `node` (used when a hidden warmup holder goes away).
+static func reclaim_under(node: Node) -> void:
+	for c in node.get_children():
+		if c is AshHitSpark:
+			(c as AshHitSpark).recycle()

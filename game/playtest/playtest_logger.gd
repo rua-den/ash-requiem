@@ -6,7 +6,7 @@ extends Node
 
 const LOG_DIR := "user://playtest_logs"
 const SAMPLE_INTERVAL := 1.0
-const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
+const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_TAB: "Tab", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
 
 var arena: Node
 var log_path := ""
@@ -50,6 +50,39 @@ func bind_player(player: Node) -> void:
 		player.connect("damaged", _on_player_damaged)
 	if player.has_signal("died"):
 		player.connect("died", _on_player_died)
+	if player.has_signal("dodge_denied"):
+		player.connect("dodge_denied", _on_dodge_denied)
+	if player.has_signal("issen_performed"):
+		player.connect("issen_performed", _on_issen)
+	if player.has_signal("weapon_log"):
+		player.connect("weapon_log", _on_weapon_log)
+
+## weapon_switch{from,to,cancel,carry_step,player_state}, weapon_charge_release{weapon,level}, grapple{response,target}, loadout_set{slots}.
+func _on_weapon_log(event: String, data: Dictionary) -> void:
+	_stats.actions_started[event] = int(_stats.actions_started.get(event, 0)) + 1
+	var row := data.duplicate()
+	row["event"] = event
+	_write(row)
+
+func _on_dodge_denied(reason: String) -> void:
+	var r := "dodge_" + reason
+	_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
+	_write({"event": "dodge_denied", "reason": reason})
+
+func _on_issen(kind: String, target: Node) -> void:
+	var tid := -1
+	var thp := -1.0
+	if target != null and is_instance_valid(target):
+		tid = int(target.get("stable_id")) if target.get("stable_id") != null else target.get_instance_id()
+		var hr: Variant = target.get("hit_receiver")
+		thp = float(target.get("health")) if target.get("health") != null else (float(hr.get("health")) if hr != null and hr.get("health") != null else -1.0)
+	var k := "issen_" + kind
+	_stats.actions_started[k] = int(_stats.actions_started.get(k, 0)) + 1
+	var tkind := "none"
+	if target != null and is_instance_valid(target):
+		var scr: Script = target.get_script()
+		tkind = String(scr.get_global_name()) if scr != null else target.get_class()
+	_write({"event": "issen", "kind": kind, "target": tid, "target_hp": thp, "target_kind": tkind})
 
 func _t() -> float:
 	return float(Time.get_ticks_usec() - _t0_usec) / 1000000.0
@@ -188,7 +221,13 @@ func _on_player_damaged(result: Dictionary) -> void:
 		_stats.outcomes[outcome] += 1
 	_stats.damage_taken += float(result.get("damage", 0.0))
 	_write({"event": "player_damaged", "outcome": outcome, "damage": result.get("damage", 0.0),
-		"hp_after": result.get("health", 0.0), "attacker": result.get("attacker_id", 0), "state_before": _last_player_state})
+		"hp_after": result.get("health", 0.0), "attacker": result.get("attacker_id", 0), "attack": result.get("attack", ""),
+		"unblockable": result.get("unblockable", false), "state_before": _last_player_state})
+	if String(result.get("outcome", "")) == "hit":
+		var by: Dictionary = _stats.get("damage_by_attack", {})
+		var k := String(result.get("attack", "?"))
+		by[k] = float(by.get(k, 0.0)) + float(result.get("damage", 0.0))
+		_stats["damage_by_attack"] = by
 
 func _on_player_died() -> void:
 	_stats.player_deaths += 1

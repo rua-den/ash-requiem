@@ -5,6 +5,11 @@ var _resume: Button
 var _controls_button: Button
 var controls_menu: ControlsMenu
 var _box: Control
+var loadout_picker: LoadoutPicker
+## The arena player; a saved loadout is applied to it at once when it is idle, otherwise on Resume.
+var player: Node
+var _pending_loadout := false
+var _loadout_button: Button
 var _buttons: Array[Button] = []
 var enabled := true
 
@@ -17,22 +22,42 @@ func _ready() -> void:
 	_root.visible = false
 	add_child(_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0.03, 0.02, 0.035, 0.74)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(260, 0)
-	box.add_theme_constant_override("separation", 10)
+	box.custom_minimum_size = Vector2(320, 0)
+	box.add_theme_constant_override("separation", 6)
 	center.add_child(box)
+	var kicker := Label.new()
+	kicker.text = AshUiTheme.spaced("combat lab")
+	kicker.add_theme_font_size_override("font_size", 13)
+	kicker.add_theme_color_override("font_color", AshUiTheme.EMBER)
+	box.add_child(kicker)
 	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "P A U S E D"
+	title.add_theme_font_override("font", AshUiTheme.serif())
+	title.add_theme_font_size_override("font_size", 52)
+	title.add_theme_color_override("font_color", AshUiTheme.INK)
+	title.add_theme_constant_override("outline_size", 2)
+	title.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.07, 0.8))
 	box.add_child(title)
+	var rule := ColorRect.new()
+	rule.color = Color(0.66, 0.39, 0.29, 0.7)
+	rule.custom_minimum_size = Vector2(220, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(rule)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap)
 	_resume = _btn(box, "Resume", resume)
 	_btn(box, "Restart", _restart)
+	_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
 	_btn(box, "Main Menu", _menu)
 	_btn(box, "Quit", func(): get_tree().quit())
@@ -41,11 +66,19 @@ func _ready() -> void:
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
 	_root.add_child(controls_menu)
+	loadout_picker = LoadoutPicker.new()
+	loadout_picker.visible = false
+	loadout_picker.applied.connect(_on_loadout_applied)
+	loadout_picker.closed.connect(_on_loadout_closed)
+	_root.add_child(loadout_picker)
 
 func _btn(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	_buttons.append(b)
-	b.text = text
+	b.text = text.to_upper()
+	b.custom_minimum_size = Vector2(0, 46)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	AshUiTheme.style_button(b)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -58,6 +91,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if is_open() and controls_menu.visible:
 		return  # the controls screen handles its own input; game stays paused
+	if is_open() and loadout_picker.visible:
+		return
 	if event.keycode == KEY_ESCAPE and enabled:
 		if is_open():
 			resume()
@@ -82,18 +117,41 @@ func _on_controls_closed() -> void:
 	_box.visible = true
 	_controls_button.grab_focus()
 
+func _on_loadout() -> void:
+	_box.visible = false
+	loadout_picker.open()
+
+func _on_loadout_closed() -> void:
+	_box.visible = true
+	_loadout_button.grab_focus()
+
+func _on_loadout_applied(_ids: Array) -> void:
+	_pending_loadout = true
+	if player != null and player.has_method("is_neutral") and player.is_neutral():
+		_apply_pending_loadout()
+
+func _apply_pending_loadout() -> void:
+	if not _pending_loadout:
+		return
+	_pending_loadout = false
+	if player != null and is_instance_valid(player) and player.has_method("set_loadout"):
+		player.set_loadout(WeaponRegistry.load_loadout())
+
 func open() -> void:
 	_root.visible = true
 	get_tree().paused = true
 	_resume.grab_focus()
 
 func resume() -> void:
+	_apply_pending_loadout()
 	controls_menu.visible = false
+	loadout_picker.visible = false
 	_box.visible = true
 	_root.visible = false
 	get_tree().paused = false
 
 func _restart() -> void:
+	_pending_loadout = false  # the reloaded arena reads the saved loadout itself
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

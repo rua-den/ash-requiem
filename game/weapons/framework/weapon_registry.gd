@@ -1,5 +1,6 @@
 class_name WeaponRegistry
 extends RefCounted
+## Weapon lookup, ownership and the persisted 2-slot loadout (user://loadout.cfg).
 
 const ALL := {
 	&"katana": "res://game/weapons/katana/katana.tres",
@@ -7,41 +8,87 @@ const ALL := {
 	&"twin_blades": "res://game/weapons/twin_blades/twin_blades.tres",
 	&"chain_whip": "res://game/weapons/chain_whip/chain_whip.tres",
 }
-const CONFIG_PATH := "user://loadout.cfg"
-const DEFAULT_IDS: Array[StringName] = [&"katana", &"gauntlets"]
+const DEFAULT_SLOTS: Array[StringName] = [&"katana", &"gauntlets"]
+const SECTION := "loadout"
+
+static var config_path := "user://loadout.cfg"
+## Tests may inject defs by id (checked before ALL).
+static var overrides: Dictionary = {}
+static var _cache: Dictionary = {}
+
+static func is_available(id: StringName) -> bool:
+	return overrides.has(id) or (ALL.has(id) and ResourceLoader.exists(String(ALL[id])))
 
 static func get_def(id: StringName) -> WeaponDef:
-	var path: String = ALL.get(id, "")
-	if path == "" or not ResourceLoader.exists(path):
+	if overrides.has(id):
+		return overrides[id] as WeaponDef
+	if not is_available(id):
 		return null
-	return load(path) as WeaponDef
+	if not _cache.has(id):
+		_cache[id] = load(String(ALL[id])) as WeaponDef
+	return _cache[id] as WeaponDef
 
+## Every weapon the player owns (all of them for now), available in this build or not.
 static func owned_ids() -> Array[StringName]:
 	var out: Array[StringName] = []
-	for id in ALL:
-		out.append(id)
+	for id in ALL.keys():
+		out.append(StringName(id))
+	for id in overrides.keys():
+		if not out.has(StringName(id)):
+			out.append(StringName(id))
 	return out
 
+## Owned weapons whose resources exist in this build (what the loadout picker offers).
+static func available_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id in owned_ids():
+		if is_available(id):
+			out.append(id)
+	return out
+
+static func clear_overrides() -> void:
+	overrides.clear()
+
 static func load_loadout() -> WeaponLoadout:
-	var ids: Array[StringName] = DEFAULT_IDS.duplicate()
+	var wanted: Array = DEFAULT_SLOTS.duplicate()
 	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) == OK:
-		var saved: Array = cfg.get_value("loadout", "slots", [])
-		if saved.size() == 2 and str(saved[0]) != str(saved[1]) and ALL.has(StringName(saved[0])) and ALL.has(StringName(saved[1])):
-			ids = [StringName(saved[0]), StringName(saved[1])]
-	var loadout := WeaponLoadout.new()
+	if cfg.load(config_path) == OK and cfg.has_section_key(SECTION, "slots"):
+		var saved: Variant = cfg.get_value(SECTION, "slots")
+		if saved is Array and (saved as Array).size() == 2 and str(saved[0]) != str(saved[1]):
+			wanted = [str(saved[0]), str(saved[1])]
+	return build_loadout(wanted)
+
+## Resolves ids into a loadout: unavailable or duplicate ids are replaced by the next available weapon.
+static func build_loadout(ids: Array) -> WeaponLoadout:
+	var chosen: Array[WeaponDef] = []
 	for id in ids:
-		var def := get_def(id)
-		if def != null:
-			loadout.slots.append(def)
+		_add_unique(chosen, get_def(StringName(str(id))))
+	for id in available_ids():
+		if chosen.size() >= 2:
+			break
+		_add_unique(chosen, get_def(id))
+	while chosen.size() < 2:
+		chosen.append(null)
+	var loadout := WeaponLoadout.new()
+	loadout.slots = chosen
 	return loadout
 
+static func _add_unique(list: Array[WeaponDef], def: WeaponDef) -> void:
+	if def == null:
+		return
+	for existing in list:
+		if existing.id == def.id:
+			return
+	list.append(def)
+
+## Persists two distinct, available weapon ids. Returns false (and writes nothing) otherwise.
 static func save_loadout(ids: Array) -> bool:
 	if ids.size() != 2 or str(ids[0]) == str(ids[1]):
 		return false
 	for id in ids:
-		if not ALL.has(StringName(id)):
+		if not is_available(StringName(str(id))):
 			return false
 	var cfg := ConfigFile.new()
-	cfg.set_value("loadout", "slots", [str(ids[0]), str(ids[1])])
-	return cfg.save(CONFIG_PATH) == OK
+	cfg.load(config_path)
+	cfg.set_value(SECTION, "slots", [str(ids[0]), str(ids[1])])
+	return cfg.save(config_path) == OK

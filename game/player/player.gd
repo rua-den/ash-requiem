@@ -3,12 +3,22 @@ extends Node3D
 signal damaged(result: Dictionary)
 signal died
 signal issen_performed(kind: String, target: Node)
+## Emitted when a dodge press is refused; reason is "no_charge" (economy spent / lockout).
+signal dodge_denied(reason: String)
+## slot = new active slot; cancel = switched out of a running action (switch-cancel).
+signal weapon_switched(slot: int, def: WeaponDef, cancel: bool)
+## The switch key was refused for a reason the HUD should show ("only_one_weapon").
+signal weapon_switch_denied(reason: String)
+signal loadout_changed(loadout: WeaponLoadout)
+signal charge_changed(level: int, ratio: float)
+## Structured events for the playtest logger: weapon_switch, weapon_charge_release, grapple, loadout_set.
+signal weapon_log(event: String, data: Dictionary)
 
 const DODGE_TICKS := 18
 const DODGE_INVULN_TICKS := 9
-const DODGE_MAX_IN_WINDOW := 2
+const DODGE_MAX_IN_WINDOW := 3
 const DODGE_WINDOW_TICKS := 72
-const DODGE_LOCKOUT_TICKS := 48
+const DODGE_LOCKOUT_TICKS := 30
 const DODGE_SPEED := 8.0
 const DODGE_COOLDOWN_TICKS := 9
 const DASH_WINDOW_TICKS := 9
@@ -23,6 +33,9 @@ const KNOCKBACK_SPEED := 4.0
 const KNOCKBACK_TICKS := 8
 const EDGE_WINDOW_TICKS := 8
 const DASH_ACTION_ID := &"dash_attack"
+const SWITCH_COOLDOWN_TICKS := 6
+const SWITCH_CARRY_TICKS := 24
+const BUILTIN_SWORD_MESHES: Array[String] = ["Grip", "Tsuba", "Blade", "BladeEdge"]
 const AIM_ASSIST_DEGREES := 60.0
 const AIM_ASSIST_RANGE := 3.0
 const LUNGE_BLOCK_RANGE := 1.2
@@ -65,6 +78,8 @@ const REACH_PROFILES := {
 ## Enables dodge / guard / dash attack / hitstun handling (player_combat.tscn). Labs leave this off.
 @export var combat_extras := false
 @export var neutral_heavy_id: StringName = &""
+## When set (see set_loadout) the player runs one ActionRunner per slot; null keeps the legacy single-moveset path.
+@export var weapon_loadout: WeaponLoadout
 
 var health := 100.0
 
@@ -101,6 +116,7 @@ var _guard_facing := Vector3.ZERO
 var _hit_instance_id := -1
 var _dodge_starts: Array[int] = []
 var _dodge_lockout_until := 0
+var _denied_press_tick := -1000
 var _dodge_buffer_tick := -1000
 var _dash_lock_until := 0
 var _lunge_instance := -1
@@ -119,6 +135,24 @@ var _deflect_until_tick := -1000
 var _deflect_target: Node
 var _slowmo_token := 0
 var _slowmo_active := false
+var _slots: Array = []  # aligned with weapon_loadout.slots: Dictionary {def, actions, runner, rig, offhand} or null
+var _active_slot := 0
+var _last_switch_tick := -1000
+var _switch_buffer_tick := -1000
+var _carry_step := 0
+var _carry_until := -1000
+var _carry_pending: StringName = &""
+var _charge_frozen := false
+var _charge_ticks := 0
+var _charge_level := 0
+var _grapple_instance := -1
+var _zip_left := 0
+var _zip_total := 0
+var _zip_from := Vector3.ZERO
+var _zip_to := Vector3.ZERO
+var _zip_target: Node
+var _swap_flick: CPUParticles3D
+var _offhand_mount: Node3D
 
 func _ready() -> void:
 	collector.auto_advance = false
@@ -137,15 +171,22 @@ func _ready() -> void:
 		animation_driver.configure(animation_player, action_animation_library, action_set)
 	health = max_health
 	_configure_optional_targeting()
+	if weapon_loadout != null and combat_extras:
+		var preset := weapon_loadout
+		weapon_loadout = null
+		set_loadout(preset)
 
 func _exit_tree() -> void:
 	_restore_time_scale()
 
 ## Duplicates actions (shared resources stay untouched for labs/tests) with arc reach + knockback.
 func _tune_actions_for_combat() -> void:
+	action_set = _tune_actions(action_set, {})
+
+func _tune_actions(source: Array[CombatAction], profiles: Dictionary) -> Array[CombatAction]:
 	var tuned: Array[CombatAction] = []
-	for action in action_set:
-		var profile: Array = REACH_PROFILES.get(action.action_id, [])
+	for action in source:
+		var profile: Array = profiles.get(action.action_id, REACH_PROFILES.get(action.action_id, []))
 		if profile.is_empty():
 			tuned.append(action)
 			continue
@@ -161,7 +202,7 @@ func _tune_actions_for_combat() -> void:
 			data[&"hitstun_seconds"] = float(profile[6])
 		copy.payload = data
 		tuned.append(copy)
-	action_set = tuned
+	return tuned
 
 func _physics_process(delta: float) -> void:
 	physics_tick += 1
@@ -190,6 +231,9 @@ func reset_player() -> void:
 	physics_tick = maxi(physics_tick, motor.last_step_tick)
 	collector.reset_input()
 	motor.reset_motion()
+	for slot in _slots:
+		if slot != null:
+			(slot.runner as ActionRunner).reset("player_reset")
 	if action_runner != null:
 		action_runner.reset("player_reset", collector)
 	if melee_hitbox != null:
@@ -317,7 +361,7 @@ func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3
 
 func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) -> Vector3:
 	_lunge_speed = 0.0
-	if action == null or action.action_id == DASH_ACTION_ID or action.movement_distance_m > 0.0:
+	if action == null or action.action_id == _dash_id() or action.movement_distance_m > 0.0:
 		return raw
 	var facing := raw
 	var best: Node3D = null
@@ -345,8 +389,8 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		dir.y = 0.0
 		facing = dir.normalized()
 		motor.facing = facing
-	var id := String(action.action_id)
-	var lunge := LUNGE_LIGHT_M if id.begins_with("light") else (LUNGE_HEAVY_M if id.begins_with("heavy") else 0.0)
+	var role := WeaponDef.swing_role(action)
+	var lunge := LUNGE_LIGHT_M if role == &"light" else (LUNGE_HEAVY_M if role == &"heavy" else 0.0)
 	if lunge > 0.0 and not near_block:
 		_lunge_instance = instance
 		_lunge_dir = facing
@@ -382,6 +426,8 @@ func get_state_label() -> String:
 		return "hitstun"
 	if _issen_left > 0:
 		return "issen"
+	if _zip_left > 0:
+		return "zip"
 	if _dodge_left > 0:
 		return "dodge"
 	if _guarding:
@@ -399,18 +445,23 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	var attacker_position: Vector3 = attack.get("attacker_position", Vector3.INF) if attack.get("attacker_position") is Vector3 else Vector3.INF
 	var outcome := "hit"
 	var unblockable := bool(attack.get("unblockable", false))
-	if _issen_left > 0:
+	if _issen_left > 0 or _zip_left > 0:
 		outcome = "invulnerable"
 	elif _dodge_left > 0 and _dodge_age <= DODGE_INVULN_TICKS:
 		outcome = "dodge"
 	elif _guarding and not unblockable and _is_frontal(attacker_position):
-		outcome = "perfect_guard" if physics_tick - _guard_start_tick <= PERFECT_GUARD_TICKS else "guard"
+		outcome = "perfect_guard" if physics_tick - _guard_start_tick <= _perfect_guard_ticks() else "guard"
 		if outcome == "perfect_guard":
 			_deflect_until_tick = physics_tick + ISSEN_DEFLECT_WINDOW_TICKS
 			_deflect_target = _find_attacker(attack, attacker_position)
 	elif _invuln_left > 0:
 		outcome = "invulnerable"
 	var applied := damage if outcome == "hit" else 0.0
+	if outcome == "guard":
+		var chip := _guard_chip_fraction()
+		if chip > 0.0 and health > 1.0:
+			applied = minf(damage * chip, health - 1.0)
+			health -= applied
 	if outcome == "hit":
 		health = maxf(health - damage, 0.0)
 		_clear_combat_state()
@@ -420,7 +471,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		var away := motor.global_position - attacker_position if attacker_position.is_finite() else -motor.facing
 		away.y = 0.0
 		_knock_dir = away.normalized() if away.length_squared() > 0.000001 else -motor.facing
-	var result := {"outcome": outcome, "damage": applied, "raw_damage": damage, "attacker_id": int(attack.get("attacker_id", 0)), "attacker_position": attacker_position, "health": health, "max_health": max_health, "tick": physics_tick}
+	var result := {"outcome": outcome, "damage": applied, "raw_damage": damage, "attacker_id": int(attack.get("attacker_id", 0)), "attack": String(attack.get("attack", "")), "unblockable": unblockable, "attacker_position": attacker_position, "health": health, "max_health": max_health, "tick": physics_tick}
 	damaged.emit(result)
 	if outcome == "hit" and health <= 0.0:
 		_dead = true
@@ -460,8 +511,15 @@ func _clear_combat_state() -> void:
 	_issen_target = null
 	_deflect_until_tick = -1000
 	_deflect_target = null
+	_zip_left = 0
+	_zip_target = null
+	_switch_buffer_tick = -1000
+	_carry_step = 0
+	_carry_pending = &""
+	_reset_charge_state()
 
 func _runner_reset(reason: String) -> void:
+	_reset_charge_state()
 	if action_runner != null:
 		action_runner.reset(reason, collector)
 	if melee_hitbox != null:
@@ -479,7 +537,7 @@ func _consume_edge(action: StringName) -> bool:
 
 ## Startup + active are committed. Recovery opens to dodge/guard at a hit or whiff cancel point.
 func _can_interrupt_action() -> bool:
-	if action_runner == null or action_runner.current_action == null:
+	if action_runner == null or action_runner.current_action == null or _charge_frozen:
 		return true
 	var snap := action_runner.snapshot()
 	var phase := String(snap.get("phase", "neutral"))
@@ -497,7 +555,7 @@ func _can_interrupt_action() -> bool:
 	return elapsed >= active_end + action.recovery_seconds * action.whiff_cancel_fraction - 1e-6
 
 func is_committed() -> bool:
-	if action_runner == null or action_runner.current_action == null:
+	if action_runner == null or action_runner.current_action == null or _charge_frozen:
 		return false
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	return phase == "startup" or phase == "active"
@@ -523,6 +581,15 @@ func _pull_dodge_buffer() -> bool:
 		fresh = true
 	return fresh
 
+## Emits dodge_denied once per press when a buffered dodge cannot start for lack of charges.
+func _check_dodge_denied() -> void:
+	if _dead or _dodge_left > 0 or not _dodge_buffered() or _dodge_charges() > 0:
+		return
+	if _denied_press_tick == _last_dodge_press_tick:
+		return
+	_denied_press_tick = _last_dodge_press_tick
+	dodge_denied.emit("no_charge")
+
 func _dodge_buffered() -> bool:
 	return physics_tick - _dodge_buffer_tick <= INPUT_BUFFER_TICKS
 
@@ -540,13 +607,14 @@ func _physics_combat(delta: float) -> void:
 	elif _hitstun_left > 0:
 		_drain_edges()
 		_dodge_buffer_tick = -1000
+		_switch_buffer_tick = -1000
 		_runner_reset("hitstun")
 		var age := HITSTUN_TICKS - _hitstun_left
 		_hitstun_left -= 1
 		request = {"velocity": _knock_dir * KNOCKBACK_SPEED if age < KNOCKBACK_TICKS else Vector3.ZERO}
 	else:
 		request = _decide_request(dir)
-		free = _dodge_left == 0 and not _guarding and _issen_left == 0
+		free = _dodge_left == 0 and not _guarding and _issen_left == 0 and _zip_left == 0
 		if free and melee_hitbox != null and melee_hitbox.is_feedback_held():
 			request = {"velocity": Vector3.ZERO}
 	motor.step_motor(delta, physics_tick, collector.get_direction() if not _dead else Vector2.ZERO, camera_right, camera_back, request)
@@ -559,21 +627,26 @@ func _physics_combat(delta: float) -> void:
 			action_runner.buffer_inputs(collector)
 			melee_hitbox.skip_held_step()
 		else:
+			_try_carry()
 			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector, _target_available)
+			if _def() != null:
+				snapshot = _step_charge(snapshot)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
 				var events := melee_hitbox.step_hit(action, snapshot, motor.global_position, _facing_for_instance(action, snapshot))
 				if not events.is_empty():
 					_hit_instance_id = int(snapshot.get("instance_id", 0))
-					if action != null and action.action_id == DASH_ACTION_ID:
+					if action != null and action.action_id == _dash_id():
 						_dash_lock_until = 0
+					_after_hit_events(action, snapshot, events)
+			_notify_rigs_action(snapshot)
 	elif action_runner != null and not _dead and _hitstun_left == 0:
 		_runner_reset("busy")
 	if animation_driver != null and (melee_hitbox == null or not melee_hitbox.is_feedback_held()):
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
 func _drain_edges() -> void:
-	for action in [&"dodge", &"attack", &"heavy_attack"]:
+	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch"]:
 		while _consume_edge(action):
 			pass
 
@@ -581,11 +654,19 @@ func _decide_request(dir: Vector3) -> Dictionary:
 	var grounded := motor.is_on_floor()
 	var tick := physics_tick
 	var fresh_dodge := _pull_dodge_buffer()
+	_pull_switch_buffer()
 	if _issen_left > 0:
 		return _issen_step()
+	if _zip_left > 0:
+		return _zip_step()
 	if _deflect_ready() and _consume_edge(&"attack"):
+		var def := _def()
+		if def != null and def.deflect_mode == &"counter_action" and action_runner != null and action_runner.has_action(def.deflect_counter_action_id):
+			_start_counter(def)
+			return _action_request(dir)
 		_start_issen("deflect", _deflect_target)
 		return _issen_step()
+	_step_switch()
 	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed():
 		var threat := _issen_candidate()
 		if threat != null:
@@ -600,6 +681,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		else:
 			return _dodge_step()
 	elif grounded:
+		_check_dodge_denied()
 		if _dodge_buffered() and _dodge_allowed():
 			_dodge_buffer_tick = -1000
 			_start_dodge(dir)
@@ -614,7 +696,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 			_guard_start_tick = tick
 			_runner_reset("guard")
 		_guard_facing = _guard_face_direction()
-		var guard_request := {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * GUARD_WALK_FACTOR}
+		var guard_request := {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * _guard_walk_factor()}
 		if _guard_facing != Vector3.ZERO:
 			guard_request["facing"] = _guard_facing
 		return guard_request
@@ -623,7 +705,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 	return _action_request(dir)
 
 func _dash_available() -> bool:
-	return action_runner != null and action_runner.has_action(DASH_ACTION_ID) and physics_tick >= _dash_lock_until
+	return action_runner != null and action_runner.has_action(_dash_id()) and physics_tick >= _dash_lock_until
 
 func _start_dodge(dir: Vector3) -> void:
 	_dodge_dir = dir.normalized() if dir.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
@@ -652,7 +734,7 @@ func _end_dodge() -> void:
 func _start_dash(dir: Vector3) -> void:
 	_dash_dir = dir.normalized() if dir.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
 	_runner_reset("dash")
-	action_runner.force_start(DASH_ACTION_ID)
+	action_runner.force_start(_dash_id())
 	var dash: CombatAction = action_runner.current_action
 	_dash_lock_until = physics_tick + int(ceil((dash.startup_seconds + dash.active_seconds + dash.recovery_seconds) * ActionRunner.TICKS_PER_SECOND))
 	motor.facing = _dash_dir
@@ -711,7 +793,467 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges()}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": DODGE_MAX_IN_WINDOW, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _switch_legal(), "charge_level": _charge_level}
+
+# ---------------------------------------------------------------- weapons
+
+func _def() -> WeaponDef:
+	if _slots.is_empty() or _active_slot < 0 or _active_slot >= _slots.size() or _slots[_active_slot] == null:
+		return null
+	return (_slots[_active_slot] as Dictionary).def as WeaponDef
+
+## True when nothing is in progress: safe moment to swap the whole loadout.
+func is_neutral() -> bool:
+	return not _dead and _hitstun_left == 0 and _dodge_left == 0 and _issen_left == 0 and _zip_left == 0 and not _guarding and (action_runner == null or action_runner.current_action == null)
+
+func active_weapon() -> WeaponDef:
+	return _def()
+
+func _slot_count() -> int:
+	var count := 0
+	for slot in _slots:
+		if slot != null:
+			count += 1
+	return count
+
+func _dash_id() -> StringName:
+	var def := _def()
+	return def.dash_action_id if def != null else DASH_ACTION_ID
+
+func _perfect_guard_ticks() -> int:
+	var def := _def()
+	return def.perfect_guard_ticks if def != null else PERFECT_GUARD_TICKS
+
+func _guard_chip_fraction() -> float:
+	var def := _def()
+	return def.guard_chip if def != null else 0.0
+
+func _guard_walk_factor() -> float:
+	var def := _def()
+	return def.guard_walk_factor if def != null else GUARD_WALK_FACTOR
+
+func _issen_range() -> float:
+	var def := _def()
+	return def.issen_range_m if def != null else ISSEN_RANGE
+
+func _issen_payload(kind: String) -> Dictionary:
+	var def := _def()
+	if def != null:
+		var custom: Dictionary = def.issen_true_payload if kind == "true" else def.issen_deflect_payload
+		if not custom.is_empty():
+			return custom.duplicate()
+	return (ISSEN_TRUE_PAYLOAD if kind == "true" else ISSEN_DEFLECT_PAYLOAD).duplicate()
+
+## Installs a loadout: builds one runner + tuned action list + rig per slot and activates loadout.active.
+## Returns false when the loadout has no weapon at all. Safe to call again (the old rigs are removed).
+func set_loadout(loadout: WeaponLoadout) -> bool:
+	if loadout == null:
+		return false
+	var first := -1
+	for i in loadout.slots.size():
+		if loadout.slots[i] != null:
+			first = i
+			break
+	if first < 0:
+		return false
+	_teardown_slots()
+	weapon_loadout = loadout
+	if loadout.active_def() == null:
+		loadout.active = first
+	for def in loadout.slots:
+		_slots.append(_build_slot(def) if def != null else null)
+	_active_slot = loadout.active
+	_ensure_swap_flick()
+	_runner_reset("loadout")
+	_hit_instance_id = -1
+	_latched_facing_instance = 0
+	_carry_step = 0
+	_carry_pending = &""
+	_switch_buffer_tick = -1000
+	_activate_slot(_active_slot)
+	loadout_changed.emit(loadout)
+	weapon_log.emit("loadout_set", {"slots": loadout.ids()})
+	return true
+
+func _teardown_slots() -> void:
+	for slot in _slots:
+		if slot == null:
+			continue
+		for key in ["rig", "offhand"]:
+			var node: Node = slot.get(key)
+			if is_instance_valid(node):
+				if node is WeaponRig:
+					(node as WeaponRig).on_unequipped()
+				node.get_parent().remove_child(node)
+				node.queue_free()
+	_slots.clear()
+	_active_slot = 0
+
+func _build_slot(def: WeaponDef) -> Dictionary:
+	var tuned := _tune_actions(def.actions, def.reach_profiles)
+	var runner := ActionRunner.new()
+	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
+	if not errors.is_empty():
+		push_warning("weapon %s action set invalid: %s" % [def.id, errors])
+	runner.neutral_heavy_id = def.neutral_heavy_id
+	runner.buffer_ticks = INPUT_BUFFER_TICKS
+	var slot := {"def": def, "actions": tuned, "runner": runner, "rig": null, "offhand": null}
+	var sword := get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
+	if def.rig_scene != null and sword != null:
+		var rig := def.rig_scene.instantiate() as Node3D
+		if rig != null:
+			rig.visible = false
+			sword.add_child(rig)
+			slot["rig"] = rig
+	if def.offhand_rig_scene != null:
+		var mount := _ensure_offhand_mount()
+		var off := def.offhand_rig_scene.instantiate() as Node3D
+		if mount != null and off != null:
+			off.visible = false
+			mount.add_child(off)
+			slot["offhand"] = off
+	return slot
+
+func _ensure_offhand_mount() -> Node3D:
+	if _offhand_mount != null and is_instance_valid(_offhand_mount):
+		return _offhand_mount
+	if motor == null:
+		return null
+	_offhand_mount = motor.get_node_or_null("OffhandMount") as Node3D
+	if _offhand_mount == null:
+		_offhand_mount = Node3D.new()
+		_offhand_mount.name = "OffhandMount"
+		_offhand_mount.position = Vector3(-0.28, 0.5, -0.05)
+		motor.add_child(_offhand_mount)
+	return _offhand_mount
+
+## Swaps every visual and the action runner to the given slot in the same tick.
+func _activate_slot(index: int) -> void:
+	var slot: Dictionary = _slots[index]
+	var def: WeaponDef = slot.def
+	_active_slot = index
+	action_runner = slot.runner
+	_apply_library(slot)
+	var sword := get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
+	if sword != null:
+		for mesh_name in BUILTIN_SWORD_MESHES:
+			var mesh := sword.get_node_or_null(mesh_name) as Node3D
+			if mesh != null:
+				mesh.visible = def.rig_scene == null
+	for i in _slots.size():
+		var other: Variant = _slots[i]
+		if other == null:
+			continue
+		for key in ["rig", "offhand"]:
+			var node: Node3D = (other as Dictionary).get(key) as Node3D
+			if node != null and is_instance_valid(node):
+				node.visible = i == index
+	var presenter := get_node_or_null("WeaponPresenter")
+	if presenter != null and presenter.has_method("set_pose_overrides"):
+		presenter.call("set_pose_overrides", def.pose_overrides)
+	var trail := get_node_or_null("SwordTrail") as SwordTrail
+	if trail != null:
+		trail.apply_style(def.trail, slot.get("rig") as WeaponRig)
+	for key in ["rig", "offhand"]:
+		var rig := slot.get(key) as WeaponRig
+		if rig != null:
+			rig.on_equipped(self)
+
+func _apply_library(slot: Dictionary) -> void:
+	var def: WeaponDef = slot.def
+	var player_node := get_node_or_null(action_animation_player_path) as AnimationPlayer
+	if player_node == null or def.animation_library == null:
+		return
+	if not player_node.has_animation_library(&"") or player_node.get_animation_library(&"") != def.animation_library:
+		player_node.stop()
+		if player_node.has_animation_library(&""):
+			player_node.remove_animation_library(&"")
+		player_node.add_animation_library(&"", def.animation_library)
+		player_node.clear_caches()
+	if animation_driver == null:
+		animation_driver = PlayerAnimationDriver.new()
+		add_child(animation_driver)
+	animation_driver.configure(player_node, def.animation_library, slot.actions)
+
+func _ensure_swap_flick() -> void:
+	if _swap_flick != null and is_instance_valid(_swap_flick):
+		return
+	var forearm := get_node_or_null("Motor/ArmRig/Forearm") as Node3D
+	if forearm == null:
+		return
+	_swap_flick = CPUParticles3D.new()
+	_swap_flick.name = "SwapFlick"
+	_swap_flick.position = Vector3(0.45, 0.0, 0.0)
+	_swap_flick.one_shot = true
+	_swap_flick.emitting = false
+	_swap_flick.amount = 14
+	_swap_flick.lifetime = 0.3
+	_swap_flick.explosiveness = 1.0
+	_swap_flick.direction = Vector3.UP
+	_swap_flick.spread = 75.0
+	_swap_flick.initial_velocity_min = 0.8
+	_swap_flick.initial_velocity_max = 2.4
+	_swap_flick.gravity = Vector3(0.0, -2.0, 0.0)
+	_swap_flick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.07, 0.07)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.vertex_color_use_as_albedo = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	quad.material = material
+	_swap_flick.mesh = quad
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.8, 0.35, 1.0))
+	ramp.set_color(1, Color(0.9, 0.2, 0.03, 0.0))
+	_swap_flick.color_ramp = ramp
+	forearm.add_child(_swap_flick)
+
+func _rigs_call(method: String, args: Array) -> void:
+	var slot: Variant = _slots[_active_slot] if _active_slot < _slots.size() else null
+	if slot == null:
+		return
+	for key in ["rig", "offhand"]:
+		var rig := (slot as Dictionary).get(key) as WeaponRig
+		if rig != null and is_instance_valid(rig):
+			rig.callv(method, args)
+
+func _notify_rigs_action(snapshot: Dictionary) -> void:
+	if _slots.is_empty():
+		return
+	_rigs_call("on_action", [StringName(snapshot.get("action_id", &"")), String(snapshot.get("phase", "neutral")), float(snapshot.get("elapsed_seconds", 0.0))])
+
+# --- switching
+
+func _pull_switch_buffer() -> void:
+	while _consume_edge(&"weapon_switch"):
+		if _slots.is_empty():
+			continue
+		if _slot_count() < 2:
+			weapon_switch_denied.emit("only_one_weapon")
+			continue
+		_switch_buffer_tick = physics_tick
+
+func _step_switch() -> void:
+	if physics_tick - _switch_buffer_tick > INPUT_BUFFER_TICKS:
+		return
+	if _switch_legal():
+		_switch_buffer_tick = -1000
+		_do_switch()
+
+## Neutral / moving / guarding / dodging are instant; recovery opens at a hit-cancel or whiff-cancel point.
+func _switch_legal() -> bool:
+	if _slot_count() < 2 or _dead or _hitstun_left > 0 or _issen_left > 0 or _zip_left > 0:
+		return false
+	if physics_tick - _last_switch_tick < SWITCH_COOLDOWN_TICKS:
+		return false
+	if melee_hitbox != null and melee_hitbox.is_feedback_held():
+		return false
+	if action_runner == null or action_runner.current_action == null or _charge_frozen:
+		return true
+	var snap := action_runner.snapshot()
+	var phase := String(snap.get("phase", "neutral"))
+	if phase == "neutral" or phase == "terminal":
+		return true
+	if phase != "recovery":
+		return false
+	var action: CombatAction = action_runner.current_action
+	if _hit_instance_id == int(snap.get("instance_id", 0)):
+		return _can_interrupt_action()
+	var role := WeaponDef.swing_role(action)
+	if role == &"heavy" or role == &"dash":
+		return false
+	return _can_interrupt_action()
+
+func _do_switch() -> void:
+	var from_index := _active_slot
+	var to_index := weapon_loadout.other() if weapon_loadout != null else _active_slot
+	if to_index == from_index or to_index >= _slots.size() or _slots[to_index] == null:
+		return
+	var old: Dictionary = _slots[from_index]
+	var incoming: Dictionary = _slots[to_index]
+	var old_runner: ActionRunner = old.runner
+	var new_runner: ActionRunner = incoming.runner
+	var cancel := old_runner.current_action != null
+	var carry := 0
+	var pending: StringName = &""
+	if cancel and _hit_instance_id == old_runner.instance_id:
+		var found: int = (old.def as WeaponDef).light_chain.find(old_runner.current_action_id)
+		if found >= 0:
+			carry = found + 1
+			pending = old_runner.get_buffered_action()
+	var state_before := get_state_label()
+	for key in ["rig", "offhand"]:
+		var rig := old.get(key) as WeaponRig
+		if rig != null:
+			rig.on_unequipped()
+	old_runner.reset("weapon_switch")
+	if melee_hitbox != null:
+		melee_hitbox.reset()
+	_reset_charge_state()
+	new_runner.instance_id = maxi(new_runner.instance_id, old_runner.instance_id)
+	new_runner.reset("weapon_switch")
+	_hit_instance_id = -1
+	_latched_facing_instance = 0
+	_lunge_speed = 0.0
+	if weapon_loadout != null:
+		weapon_loadout.active = to_index
+	_activate_slot(to_index)
+	_last_switch_tick = physics_tick
+	_switch_buffer_tick = -1000
+	_carry_step = carry
+	_carry_pending = pending
+	_carry_until = physics_tick + SWITCH_CARRY_TICKS
+	if _swap_flick != null:
+		_swap_flick.restart()
+		_swap_flick.emitting = true
+	weapon_switched.emit(to_index, incoming.def, cancel)
+	weapon_log.emit("weapon_switch", {"from": String((old.def as WeaponDef).id), "to": String((incoming.def as WeaponDef).id), "cancel": cancel, "carry_step": carry, "player_state": state_before})
+
+## After a switch-cancel, the next attack within SWITCH_CARRY_TICKS continues the combo on the new weapon.
+func _try_carry() -> void:
+	if _carry_step <= 0:
+		return
+	if physics_tick > _carry_until or action_runner == null or action_runner.current_action != null:
+		_carry_step = 0
+		_carry_pending = &""
+		return
+	var def := _def()
+	if def == null:
+		return
+	var kind := _carry_pending
+	_carry_pending = &""
+	if kind == &"":
+		for pending in collector.peek_edges():
+			if pending["edge"] == "pressed" and pending["action"] in ["attack", "heavy_attack"]:
+				var edge: Dictionary = collector.consume_edge(StringName(pending["action"]), "pressed", int(pending["tick"]), int(pending["tick"]))
+				if not edge.is_empty():
+					kind = StringName(edge["action"])
+					break
+	if kind == &"":
+		return
+	var target_id: StringName = &""
+	if kind == &"attack" and not def.light_chain.is_empty():
+		target_id = def.light_chain[mini(_carry_step, def.light_chain.size() - 1)]
+	elif kind == &"heavy_attack":
+		target_id = def.heavy_by_step[_carry_step] if _carry_step < def.heavy_by_step.size() else def.neutral_heavy_id
+	_carry_step = 0
+	if target_id != &"" and action_runner.has_action(target_id):
+		action_runner.force_start(target_id)
+
+# --- charge
+
+func _reset_charge_state() -> void:
+	var had := _charge_level != 0 or _charge_frozen or _charge_ticks != 0
+	_charge_frozen = false
+	_charge_ticks = 0
+	_charge_level = 0
+	if had:
+		charge_changed.emit(0, 0.0)
+		_rigs_call("on_charge", [0, 0.0])
+
+## Holds the charge action at the end of its startup while heavy is held; release starts the level's follow-up.
+func _step_charge(snapshot: Dictionary) -> Dictionary:
+	var def := _def()
+	if def == null or def.charge_action_id == &"" or action_runner == null:
+		return snapshot
+	if action_runner.current_action == null or action_runner.current_action_id != def.charge_action_id:
+		_reset_charge_state()
+		return snapshot
+	var hold_tick := maxi(ceili(action_runner.current_action.startup_seconds * float(ActionRunner.TICKS_PER_SECOND) - 1e-6) - 1, 0)
+	if action_runner.elapsed_ticks < hold_tick:
+		return snapshot
+	if collector.get_held(&"heavy_attack"):
+		action_runner.elapsed_ticks = hold_tick
+		_charge_frozen = true
+		_charge_ticks += 1
+		var thresholds := def.charge_level_ticks
+		var level := 0
+		for i in thresholds.size():
+			if _charge_ticks >= thresholds[i]:
+				level = i
+		var top := float(maxi(thresholds[thresholds.size() - 1], 1)) if thresholds.size() > 0 else 1.0
+		var ratio := clampf(float(_charge_ticks) / top, 0.0, 1.0)
+		_charge_level = level
+		charge_changed.emit(level, ratio)
+		_rigs_call("on_charge", [level, ratio])
+		return action_runner.snapshot()
+	var released_level := _charge_level
+	_reset_charge_state()
+	if def.charge_release_ids.is_empty():
+		return snapshot
+	var release_id := def.charge_release_ids[clampi(released_level, 0, def.charge_release_ids.size() - 1)]
+	if action_runner.force_start(release_id):
+		_hit_instance_id = -1
+		weapon_log.emit("weapon_charge_release", {"weapon": String(def.id), "level": released_level})
+		return action_runner.snapshot()
+	return snapshot
+
+# --- hit follow-ups: rig hooks and grapple
+
+func _after_hit_events(action: CombatAction, snapshot: Dictionary, events: Array[Dictionary]) -> void:
+	for event in events:
+		_rigs_call("on_hit", [event])
+	var def := _def()
+	if def == null or action == null:
+		return
+	var instance := int(snapshot.get("instance_id", 0))
+	if instance == _grapple_instance:
+		return
+	if not (action.tags.has(&"grapple") or def.grapple_action_ids.has(action.action_id)):
+		return
+	_grapple_instance = instance
+	var target := _find_candidate(int(events[0].get("receiver_id", 0)))
+	if target == null or not target.has_method("grapple_response"):
+		return
+	var response := StringName(str(target.call("grapple_response", self, events[0])))
+	weapon_log.emit("grapple", {"response": String(response), "target": int(events[0].get("receiver_id", 0))})
+	if response == &"anchor":
+		_start_zip(target, def.grapple_zip_ticks)
+
+func _start_zip(target: Node, ticks: int) -> void:
+	_runner_reset("zip")
+	_zip_target = target
+	var origin := motor.global_position
+	var to_target := (target as Node3D).global_position - origin if target is Node3D else _horizontal_facing(motor.facing)
+	to_target.y = 0.0
+	var gap := to_target.length()
+	var dir := to_target / gap if gap > 0.000001 else _horizontal_facing(motor.facing)
+	_zip_from = origin
+	_zip_to = origin + dir * maxf(gap - 1.0, 0.0)
+	_zip_total = maxi(ticks, 1)
+	_zip_left = _zip_total
+	motor.facing = dir
+
+func _zip_step() -> Dictionary:
+	_zip_left -= 1
+	var t := float(_zip_total - _zip_left) / float(_zip_total)
+	motor.global_position = _zip_from.lerp(_zip_to, t)
+	if _zip_left <= 0:
+		_zip_left = 0
+		_zip_target = null
+		_invuln_left = maxi(_invuln_left, 6)
+	return {"velocity": Vector3.ZERO}
+
+## Counter-action weapons answer a perfect guard with an attack instead of an Issen dash.
+func _start_counter(def: WeaponDef) -> void:
+	var target := _deflect_target
+	_guarding = false
+	_dodge_left = 0
+	_deflect_until_tick = -1000
+	_runner_reset("counter")
+	if is_instance_valid(target) and target is Node3D:
+		var to := (target as Node3D).global_position - motor.global_position
+		to.y = 0.0
+		if to.length_squared() > 0.000001:
+			motor.facing = to.normalized()
+	_latched_facing_instance = 0
+	action_runner.force_start(def.deflect_counter_action_id)
+	_rigs_call("on_issen", ["counter"])
+	weapon_log.emit("counter", {"weapon": String(def.id)})
 
 # ---------------------------------------------------------------- issen
 
@@ -756,7 +1298,7 @@ func _issen_candidate() -> Node:
 		if bool(state.get("locked", false)):
 			continue
 		var pos: Vector3 = threat.get("position") if threat.get("position") is Vector3 else Vector3.INF
-		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > ISSEN_RANGE:
+		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > _issen_range():
 			continue
 		var t := float(threat.get("seconds_to_strike", 0.0))
 		if t < best_t:
@@ -836,8 +1378,9 @@ func _finish_issen() -> void:
 	var kind := _issen_kind
 	_issen_target = null
 	if is_instance_valid(target) and target.has_method("receive_issen"):
-		target.call("receive_issen", kind, (ISSEN_TRUE_PAYLOAD if kind == "true" else ISSEN_DEFLECT_PAYLOAD).duplicate())
+		target.call("receive_issen", kind, _issen_payload(kind))
 	_start_slowmo()
+	_rigs_call("on_issen", [kind])
 	issen_performed.emit(kind, target)
 
 func _start_slowmo() -> void:
