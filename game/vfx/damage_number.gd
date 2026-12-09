@@ -6,7 +6,7 @@ const LIFETIME := 0.6
 var _age := 0.0
 var _rise := 1.6
 
-static func spawn(parent: Node, pos: Vector3, amount: float, big := false) -> AshDamageNumber:
+static func spawn(parent: Node, pos: Vector3, amount: float, big := false, color := Color(0, 0, 0, 0)) -> AshDamageNumber:
 	if parent == null or not is_instance_valid(parent):
 		return null
 	var n := AshDamageNumber.new()
@@ -22,6 +22,8 @@ static func spawn(parent: Node, pos: Vector3, amount: float, big := false) -> As
 	n.pixel_size = 0.014 if big else 0.01
 	n.outline_size = 24
 	n.modulate = Color(1.0, 0.55, 0.1) if big else Color(1.0, 1.0, 1.0)
+	if color.a > 0.0:
+		n.modulate = color
 	n.outline_modulate = Color(0.1, 0.05, 0.0, 1.0)
 	if big:
 		n._rise = 2.4

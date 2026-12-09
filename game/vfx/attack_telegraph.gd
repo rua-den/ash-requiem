@@ -5,6 +5,7 @@ extends Node3D
 
 const LOW_COLOR := Color(1.0, 0.1, 0.05)
 const CUE_COLOR := Color(1.0, 0.95, 0.5)
+const ARMOR_COLOR := Color(0.85, 0.92, 1.0) # armored window: light hits will not interrupt
 
 var _base: MeshInstance3D
 var _fill: MeshInstance3D
@@ -76,16 +77,16 @@ func _build() -> void:
 	add_child(_mark)
 
 ## progress 0..1 across the windup. cue = final "about to hit" phase.
-func set_progress(progress: float, cue: bool) -> void:
+func set_progress(progress: float, cue: bool, armor := false) -> void:
 	_build()
 	var p := clampf(progress, 0.0, 1.0)
 	var r := radius * maxf(p, 0.05)
 	_fill.scale = Vector3(r, 1.0, r)
-	var col := CUE_COLOR if cue else LOW_COLOR
+	var col := CUE_COLOR if cue else (ARMOR_COLOR if armor else LOW_COLOR)
 	_fill_mat.albedo_color = Color(col.r, col.g, col.b, 0.45 + 0.5 * p)
-	_base_mat.albedo_color = Color(col.r, col.g, col.b, 0.28 + (0.25 if cue else 0.0))
+	_base_mat.albedo_color = Color(col.r, col.g, col.b, 0.28 + (0.25 if (cue or armor) else 0.0))
 	_mark.modulate = col
-	_mark.outline_modulate = Color(0.5, 0.2, 0, 1) if cue else Color(0.25, 0, 0, 1)
+	_mark.outline_modulate = Color(0.5, 0.2, 0, 1) if cue else (Color(0.15, 0.2, 0.35, 1) if armor else Color(0.25, 0, 0, 1))
 	var pulse := 1.0 + (0.25 * sin(Time.get_ticks_msec() * 0.04) if cue else 0.0)
 	_mark.scale = Vector3.ONE * (1.0 + 0.3 * p) * pulse
 
