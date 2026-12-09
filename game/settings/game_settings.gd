@@ -142,6 +142,31 @@ static func set_fullscreen(on: bool) -> void:
 ## repeated calls do not re-center or flicker the window.
 static func apply() -> void:
 	apply_display()
+	_install_hotkey()
+
+## True when the game runs inside the editor's Game tab (F5 with "Embed Game" on).
+## Godot refuses window mode/size changes there ("Embedded window can't be resized").
+static func is_embedded_in_editor() -> bool:
+	return Engine.has_method("is_embedded_in_editor") and bool(Engine.call("is_embedded_in_editor"))
+
+const EMBEDDED_NOTE := "Running inside the Godot editor's Game tab: fullscreen and resolution can't change there.\nLaunch play.bat (standalone), or turn off \"Embed Game\" in the editor's Game tab, then press F11."
+
+## F11 / Alt+Enter toggles borderless fullscreen from anywhere; installed once.
+static func _install_hotkey() -> void:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return
+	var root := (loop as SceneTree).root
+	if root.has_meta("ar_fullscreen_hotkey"):
+		return
+	root.set_meta("ar_fullscreen_hotkey", true)
+	var node := preload("res://game/settings/fullscreen_hotkey.gd").new()
+	root.add_child.call_deferred(node)
+
+static func toggle_fullscreen() -> void:
+	var d := get_display()
+	var mode := MODE_WINDOWED if int(d["window_mode"]) != MODE_WINDOWED else MODE_BORDERLESS
+	set_display({"window_mode": mode})
 
 static var _applied_window_sig := ""
 
@@ -164,7 +189,7 @@ static func apply_display(force: bool = false) -> void:
 	_apply_window(int(d["window_mode"]), resolution())
 
 static func _apply_window(mode: int, res: Variant) -> void:
-	if _is_headless():
+	if _is_headless() or is_embedded_in_editor():
 		return
 	match mode:
 		MODE_BORDERLESS:
@@ -190,4 +215,6 @@ static func rendering_text() -> String:
 	var s := vp.scaling_3d_scale
 	if not is_equal_approx(s, 1.0):
 		t += " (3D %d%% = %d×%d)" % [roundi(s * 100.0), roundi(size.x * s), roundi(size.y * s)]
+	if is_embedded_in_editor():
+		t += "\n" + EMBEDDED_NOTE
 	return t
