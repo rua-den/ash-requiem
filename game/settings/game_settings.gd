@@ -1,9 +1,25 @@
 class_name GameSettings
 extends RefCounted
-## Non-input player settings (window mode, screen shake) stored in the same
-## config file as the key bindings (InputSettings.config_path).
+## Non-input player settings (display, screen shake) stored in the same config
+## file as the key bindings (InputSettings.config_path), section [game].
+##
+## Display keys: window_mode (0 windowed, 1 borderless fullscreen, 2 exclusive
+## fullscreen), resolution ("WxH" or "native", windowed only), render_scale
+## (3D scale 1.0/0.85/0.7), vsync (bool), max_fps (0 = unlimited).
 
 const SECTION := "game"
+const MODE_WINDOWED := 0
+const MODE_BORDERLESS := 1
+const MODE_EXCLUSIVE := 2
+const MODE_NAMES: Array[String] = ["Windowed", "Borderless fullscreen", "Exclusive fullscreen"]
+const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const RENDER_SCALES: Array[float] = [1.0, 0.85, 0.7]
+const FPS_OPTIONS: Array[int] = [30, 60, 120, 144, 0]  # 0 = unlimited
+const NATIVE := "native"
+const DEFAULT_FPS := 60
+
+## Tests set this to fake the screen size (Vector2i.ZERO = ask DisplayServer).
+static var screen_size_override := Vector2i.ZERO
 
 static func _load() -> ConfigFile:
 	var cfg := ConfigFile.new()
@@ -15,25 +31,163 @@ static func _store(key: String, value: Variant) -> void:
 	cfg.set_value(SECTION, key, value)
 	cfg.save(InputSettings.config_path)
 
+static func _is_headless() -> bool:
+	return DisplayServer.get_name() == "headless"
+
 static func screen_shake_enabled() -> bool:
 	return bool(_load().get_value(SECTION, "screen_shake", true))
 
 static func set_screen_shake_enabled(on: bool) -> void:
 	_store("screen_shake", on)
 
+# --- screen / resolution helpers ------------------------------------------
+
+static func screen_size() -> Vector2i:
+	if screen_size_override != Vector2i.ZERO:
+		return screen_size_override
+	if _is_headless():
+		return Vector2i(1920, 1080)
+	return DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+
+## Fixed resolutions that fit the screen (always at least 1280x720).
+static func available_resolutions(screen: Vector2i = Vector2i.ZERO) -> Array[Vector2i]:
+	if screen == Vector2i.ZERO:
+		screen = screen_size()
+	var out: Array[Vector2i] = []
+	for r in RESOLUTIONS:
+		if r.x <= screen.x and r.y <= screen.y:
+			out.append(r)
+	if out.is_empty():
+		out.append(RESOLUTIONS[0])
+	return out
+
+static func default_resolution(screen: Vector2i = Vector2i.ZERO) -> Vector2i:
+	if screen == Vector2i.ZERO:
+		screen = screen_size()
+	var pref := Vector2i(1600, 900)
+	if pref.x <= screen.x and pref.y <= screen.y:
+		return pref
+	return RESOLUTIONS[0]
+
+static func resolution_text(r: Vector2i) -> String:
+	return "%dx%d" % [r.x, r.y]
+
+# --- getters ---------------------------------------------------------------
+
+static func window_mode() -> int:
+	var cfg := _load()
+	if cfg.has_section_key(SECTION, "window_mode"):
+		return clampi(int(cfg.get_value(SECTION, "window_mode")), 0, 2)
+	# legacy bool
+	return MODE_BORDERLESS if bool(cfg.get_value(SECTION, "fullscreen", false)) else MODE_WINDOWED
+
+## "native" or a Vector2i (clamped to what fits the screen).
+static func resolution() -> Variant:
+	var v: Variant = _load().get_value(SECTION, "resolution", "")
+	var s := str(v)
+	if s == NATIVE:
+		return NATIVE
+	var parts := s.split("x")
+	if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+		var r := Vector2i(int(parts[0]), int(parts[1]))
+		if r in available_resolutions():
+			return r
+	return default_resolution()
+
+static func render_scale() -> float:
+	var f := float(_load().get_value(SECTION, "render_scale", 1.0))
+	for s in RENDER_SCALES:
+		if is_equal_approx(s, f):
+			return s
+	return 1.0
+
+static func vsync_enabled() -> bool:
+	return bool(_load().get_value(SECTION, "vsync", true))
+
+static func max_fps() -> int:
+	var f := int(_load().get_value(SECTION, "max_fps", DEFAULT_FPS))
+	return f if f in FPS_OPTIONS else DEFAULT_FPS
+
 static func is_fullscreen() -> bool:
-	return bool(_load().get_value(SECTION, "fullscreen", false))
+	return window_mode() != MODE_WINDOWED
+
+static func get_display() -> Dictionary:
+	var r: Variant = resolution()
+	return {
+		"window_mode": window_mode(),
+		"resolution": NATIVE if r is String else resolution_text(r as Vector2i),
+		"render_scale": render_scale(),
+		"vsync": vsync_enabled(),
+		"max_fps": max_fps(),
+	}
+
+# --- setters / apply -------------------------------------------------------
+
+## Persist (and optionally apply) a display dictionary (same shape as get_display()).
+static func set_display(d: Dictionary, apply_now: bool = true) -> void:
+	var cfg := _load()
+	for k in d:
+		cfg.set_value(SECTION, k, d[k])
+	if cfg.has_section_key(SECTION, "fullscreen"):
+		cfg.erase_section_key(SECTION, "fullscreen")
+	cfg.save(InputSettings.config_path)
+	if apply_now:
+		apply_display()
 
 static func set_fullscreen(on: bool) -> void:
-	_store("fullscreen", on)
-	_apply_window(on)
+	set_display({"window_mode": MODE_BORDERLESS if on else MODE_WINDOWED})
 
-## Called at startup: only forces fullscreen if the player chose it.
+## Called at startup (and repeatedly by menus): applies saved display settings.
+## Window mode/size are only touched when they differ from what is applied, so
+## repeated calls do not re-center or flicker the window.
 static func apply() -> void:
-	if is_fullscreen():
-		_apply_window(true)
+	apply_display()
 
-static func _apply_window(fullscreen: bool) -> void:
-	if DisplayServer.get_name() == "headless":
+static var _applied_window_sig := ""
+
+static func apply_display(force: bool = false) -> void:
+	var d := get_display()
+	Engine.max_fps = int(d["max_fps"])
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		var vp := (loop as SceneTree).root
+		var scale := float(d["render_scale"])
+		vp.scaling_3d_scale = scale
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if is_equal_approx(scale, 1.0) else Viewport.SCALING_3D_MODE_FSR
+	if _is_headless():
 		return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(d["vsync"]) else DisplayServer.VSYNC_DISABLED)
+	var sig := "%s|%s" % [d["window_mode"], d["resolution"]]
+	if sig == _applied_window_sig and not force:
+		return
+	_applied_window_sig = sig
+	_apply_window(int(d["window_mode"]), resolution())
+
+static func _apply_window(mode: int, res: Variant) -> void:
+	if _is_headless():
+		return
+	match mode:
+		MODE_BORDERLESS:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		MODE_EXCLUSIVE:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		_:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			var size: Vector2i = screen_size() if res is String else (res as Vector2i)
+			DisplayServer.window_set_size(size)
+			var screen := DisplayServer.window_get_current_screen()
+			var origin := DisplayServer.screen_get_position(screen)
+			DisplayServer.window_set_position(origin + (DisplayServer.screen_get_size(screen) - size) / 2)
+
+## Text for the menu, e.g. "Rendering 1920x1080 (3D 85% = 1632x918)".
+static func rendering_text() -> String:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return ""
+	var vp := (loop as SceneTree).root
+	var size := Vector2i(vp.get_visible_rect().size) if _is_headless() else DisplayServer.window_get_size()
+	var t := "Rendering %d×%d" % [size.x, size.y]
+	var s := vp.scaling_3d_scale
+	if not is_equal_approx(s, 1.0):
+		t += " (3D %d%% = %d×%d)" % [roundi(s * 100.0), roundi(size.x * s), roundi(size.y * s)]
+	return t

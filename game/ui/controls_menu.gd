@@ -1,6 +1,6 @@
 class_name ControlsMenu
 extends Control
-## Controls / settings screen: view and rebind keys, how to play, window mode,
+## Controls / settings screen: view and rebind keys, how to play, display options,
 ## screen shake. Built in code. Emits `closed` when the player goes back.
 
 signal closed
@@ -9,7 +9,20 @@ var _rows: Dictionary = {}  # action -> {key: Label, button: Button}
 var _focusables: Array[Control] = []
 var _status: Label
 var _howto: Label
-var _window_button: Button
+var _mode_opt: OptionButton
+var _res_opt: OptionButton
+var _scale_opt: OptionButton
+var _vsync_opt: OptionButton
+var _fps_opt: OptionButton
+var _apply_button: Button
+var _render_label: Label
+var _confirm_box: HBoxContainer
+var _confirm_label: Label
+var _keep_button: Button
+var _revert_button: Button
+var _confirm_left := 0.0
+var _previous_display: Dictionary = {}
+const CONFIRM_SECONDS := 10.0
 var _shake_button: Button
 var _reset_button: Button
 var _back_button: Button
@@ -38,6 +51,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(620, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	outer.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -48,8 +62,36 @@ func _ready() -> void:
 	for a in InputSettings.ACTIONS:
 		_add_row(list, a[0], a[1])
 
+	_section(list, "Display")
+	_mode_opt = _add_option(list, "Window mode")
+	for n in GameSettings.MODE_NAMES:
+		_mode_opt.add_item(n)
+	_res_opt = _add_option(list, "Resolution (windowed)")
+	_scale_opt = _add_option(list, "3D render scale")
+	for sc in GameSettings.RENDER_SCALES:
+		_scale_opt.add_item("%d%%" % roundi(sc * 100.0))
+	_vsync_opt = _add_option(list, "VSync")
+	_vsync_opt.add_item("On")
+	_vsync_opt.add_item("Off")
+	_fps_opt = _add_option(list, "Max FPS")
+	for f in GameSettings.FPS_OPTIONS:
+		_fps_opt.add_item("Unlimited" if f == 0 else str(f))
+	_mode_opt.item_selected.connect(func(_i: int) -> void: _update_res_enabled())
+	_apply_button = _add_button(list, "Apply display settings", _on_apply_display)
+	_render_label = Label.new()
+	_render_label.modulate = Color(0.7, 0.8, 0.9)
+	list.add_child(_render_label)
+	_confirm_box = HBoxContainer.new()
+	_confirm_box.add_theme_constant_override("separation", 10)
+	_confirm_box.visible = false
+	list.add_child(_confirm_box)
+	_confirm_label = Label.new()
+	_confirm_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm_box.add_child(_confirm_label)
+	_keep_button = _add_button(_confirm_box, "Keep", _on_keep)
+	_revert_button = _add_button(_confirm_box, "Revert", _on_revert)
+
 	_section(list, "Settings")
-	_window_button = _add_button(list, "", _toggle_window)
 	_shake_button = _add_button(list, "", _toggle_shake)
 
 	_section(list, "How to play")
@@ -88,6 +130,22 @@ func _add_button(parent: Node, text: String, cb: Callable) -> Button:
 	_focusables.append(b)
 	return b
 
+func _add_option(parent: Node, label: String) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(200, 0)
+	row.add_child(l)
+	var o := OptionButton.new()
+	o.custom_minimum_size = Vector2(0, 36)
+	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.focus_mode = Control.FOCUS_ALL
+	row.add_child(o)
+	_focusables.append(o)
+	return o
+
 func _add_row(parent: Node, action: String, friendly: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -123,7 +181,7 @@ func refresh() -> void:
 		var r: Dictionary = _rows[action]
 		(r["key"] as Label).text = InputSettings.get_binding_text(action)
 		(r["button"] as Button).text = "Press a key..." if action == _listening_action else "Rebind"
-	_window_button.text = "Window mode: %s (click to change)" % ("Fullscreen" if GameSettings.is_fullscreen() else "Windowed")
+	_refresh_display()
 	_shake_button.text = "Screen shake: %s (click to change)" % ("On" if GameSettings.screen_shake_enabled() else "Off")
 	_howto.text = how_to_text()
 
@@ -153,9 +211,89 @@ func _on_reset() -> void:
 	_status.text = "Bindings reset to defaults"
 	refresh()
 
-func _toggle_window() -> void:
-	GameSettings.set_fullscreen(not GameSettings.is_fullscreen())
-	refresh()
+## Fill the option buttons from saved settings.
+func _refresh_display() -> void:
+	var d := GameSettings.get_display()
+	_mode_opt.select(int(d["window_mode"]))
+	_res_opt.clear()
+	var native := GameSettings.screen_size()
+	var sel := 0
+	var cur: Variant = GameSettings.resolution()
+	var i := 0
+	for r in GameSettings.available_resolutions():
+		_res_opt.add_item(GameSettings.resolution_text(r))
+		if cur is Vector2i and cur == r:
+			sel = i
+		i += 1
+	_res_opt.add_item("Native (%s)" % GameSettings.resolution_text(native))
+	if cur is String:
+		sel = i
+	_res_opt.select(sel)
+	_scale_opt.select(maxi(GameSettings.RENDER_SCALES.find(float(d["render_scale"])), 0))
+	_vsync_opt.select(0 if bool(d["vsync"]) else 1)
+	_fps_opt.select(maxi(GameSettings.FPS_OPTIONS.find(int(d["max_fps"])), 0))
+	_update_res_enabled()
+	_render_label.text = GameSettings.rendering_text()
+
+func _update_res_enabled() -> void:
+	_res_opt.disabled = _mode_opt.selected != GameSettings.MODE_WINDOWED
+
+## Display dictionary described by the option buttons' current selection.
+func pending_display() -> Dictionary:
+	var res := GameSettings.NATIVE
+	var fixed := GameSettings.available_resolutions()
+	if _res_opt.selected < fixed.size():
+		res = GameSettings.resolution_text(fixed[_res_opt.selected])
+	return {
+		"window_mode": _mode_opt.selected,
+		"resolution": res,
+		"render_scale": GameSettings.RENDER_SCALES[_scale_opt.selected],
+		"vsync": _vsync_opt.selected == 0,
+		"max_fps": GameSettings.FPS_OPTIONS[_fps_opt.selected],
+	}
+
+func _on_apply_display() -> void:
+	var before := GameSettings.get_display()
+	var after := pending_display()
+	GameSettings.set_display(after)
+	var window_changed: bool = before["window_mode"] != after["window_mode"] or (after["window_mode"] == GameSettings.MODE_WINDOWED and before["resolution"] != after["resolution"])
+	if window_changed:
+		_previous_display = before
+		_confirm_left = CONFIRM_SECONDS
+		_confirm_box.visible = true
+		_update_confirm_text()
+		_keep_button.grab_focus.call_deferred()
+	_status.text = "Display settings applied"
+	_refresh_display()
+
+func _update_confirm_text() -> void:
+	_confirm_label.text = "Keep these settings? Reverting in %d s" % ceili(_confirm_left)
+
+func is_confirming() -> bool:
+	return _confirm_left > 0.0
+
+func _end_confirm() -> void:
+	_confirm_left = 0.0
+	_confirm_box.visible = false
+	_apply_button.grab_focus()
+
+func _on_keep() -> void:
+	_status.text = "Display settings kept"
+	_end_confirm()
+
+func _on_revert() -> void:
+	GameSettings.set_display(_previous_display)
+	_status.text = "Display settings reverted"
+	_end_confirm()
+	_refresh_display()
+
+func _process(delta: float) -> void:
+	if _confirm_left > 0.0:
+		_confirm_left -= delta
+		if _confirm_left <= 0.0:
+			_on_revert()
+		else:
+			_update_confirm_text()
 
 func _toggle_shake() -> void:
 	GameSettings.set_screen_shake_enabled(not GameSettings.screen_shake_enabled())
@@ -178,6 +316,10 @@ func _input(event: InputEvent) -> void:
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var key := event as InputEventKey
+	if is_confirming() and key.keycode == KEY_ESCAPE:
+		_on_revert()
+		get_viewport().set_input_as_handled()
+		return
 	if is_listening():
 		if key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE:
 			_listening_action = ""
@@ -197,7 +339,17 @@ func _input(event: InputEvent) -> void:
 	var focused := get_viewport().gui_get_focus_owner()
 	var idx := _focusables.find(focused)
 	if dir != 0 and not event.is_action_pressed("ui_up") and not event.is_action_pressed("ui_down"):
-		_focusables[(maxi(idx, 0) + dir + _focusables.size()) % _focusables.size()].grab_focus()
+		var n := _focusables.size()
+		var j := maxi(idx, 0)
+		for _t in n:
+			j = (j + dir + n) % n
+			var c := _focusables[j]
+			if c.is_visible_in_tree() and not (c is BaseButton and (c as BaseButton).disabled):
+				c.grab_focus()
+				break
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("attack") and focused is OptionButton and idx >= 0:
+		(focused as OptionButton).show_popup()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("attack") and focused is Button and idx >= 0:
 		(focused as Button).pressed.emit()
