@@ -149,7 +149,7 @@ static func apply() -> void:
 static func is_embedded_in_editor() -> bool:
 	return Engine.has_method("is_embedded_in_editor") and bool(Engine.call("is_embedded_in_editor"))
 
-const EMBEDDED_NOTE := "Running inside the Godot editor's Game tab: fullscreen and resolution can't change there.\nLaunch play.bat (standalone), or turn off \"Embed Game\" in the editor's Game tab, then press F11."
+const EMBEDDED_NOTE := "Running inside the Godot editor's Game tab: fullscreen and resolution can't change there.\nIn the editor's Game tab, untick \"Embed Game on Next Play\", press F5 again, then F11."
 
 ## F11 / Alt+Enter toggles borderless fullscreen from anywhere; installed once.
 static func _install_hotkey() -> void:
