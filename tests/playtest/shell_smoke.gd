@@ -26,6 +26,7 @@ func _run() -> void:
 		print("SHELL_SMOKE FAIL play not focused")
 	else:
 		print("SHELL_SMOKE PASS menu buttons=%d" % focusable)
+	fails += await _controls_checks(menu)
 	menu.queue_free()
 	await process_frame
 
@@ -50,3 +51,59 @@ func _run() -> void:
 		await process_frame
 	print("SHELL_SMOKE %s" % ("FAILED" if fails > 0 else "OK"))
 	quit(1 if fails > 0 else 0)
+
+func _controls_checks(menu: Node) -> int:
+	var fails := 0
+	InputSettings.config_path = "user://test_input_settings.cfg"
+	var cfg_abs := ProjectSettings.globalize_path(InputSettings.config_path)
+	if FileAccess.file_exists(InputSettings.config_path):
+		DirAccess.remove_absolute(cfg_abs)
+	InputSettings.apply_saved()
+	menu._on_controls()
+	await process_frame
+	if not menu.controls_menu.visible:
+		fails += 1
+		print("SHELL_SMOKE FAIL controls menu not visible")
+	var hud_scene := load("res://game/ui/playtest_hud.tscn") as PackedScene
+	var hud := hud_scene.instantiate()
+	root.add_child(hud)
+	await process_frame
+	await process_frame
+	var checks := {}
+	checks["default J"] = InputSettings.get_binding_text("attack") == "J"
+	menu.controls_menu._start_listening("attack")
+	menu.controls_menu.apply_rebind(KEY_U)
+	await process_frame
+	await process_frame
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_U
+	ev.pressed = true
+	checks["InputMap has U"] = InputMap.event_is_action(ev, "attack")
+	checks["binding text U"] = InputSettings.get_binding_text("attack") == "U"
+	checks["hud shows U"] = hud.controls_label.text.contains("U light")
+	checks["gamepad kept"] = InputMap.action_get_events("attack").size() >= 2
+	# conflict: heavy_attack -> U swaps with attack (which becomes K)
+	var swapped := InputSettings.set_binding("heavy_attack", KEY_U)
+	checks["conflict swap"] = swapped == "attack" and InputSettings.get_binding_text("attack") == "K" and InputSettings.get_binding_text("heavy_attack") == "U"
+	checks["config saved"] = FileAccess.file_exists(InputSettings.config_path)
+	InputSettings.reset_to_defaults()
+	await process_frame
+	await process_frame
+	checks["reset J"] = InputSettings.get_binding_text("attack") == "J" and InputSettings.get_binding_text("heavy_attack") == "K"
+	checks["hud shows J"] = hud.controls_label.text.contains("J light")
+	checks["shake default"] = GameSettings.screen_shake_enabled()
+	GameSettings.set_screen_shake_enabled(false)
+	checks["shake off"] = not GameSettings.screen_shake_enabled()
+	menu.controls_menu.close()
+	checks["menu restored"] = menu._box.visible
+	for name in checks:
+		if checks[name]:
+			print("SHELL_SMOKE PASS controls %s" % name)
+		else:
+			fails += 1
+			print("SHELL_SMOKE FAIL controls %s" % name)
+	hud.queue_free()
+	if FileAccess.file_exists(InputSettings.config_path):
+		DirAccess.remove_absolute(cfg_abs)
+	InputSettings.config_path = "user://input_settings.cfg"
+	return fails
