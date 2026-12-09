@@ -1,12 +1,13 @@
 extends Control
 
-const CONTROLS_TEXT := "WASD  move\nJ  light attack\nK  heavy (after 2nd light)\nF  dodge\nJ during/after dodge  dash attack\nL  guard (tap right before a hit = perfect guard)\nQ  target lock\nR  restart\nEsc  pause\nF1 / H  toggle controls panel"
-
 var play_button: Button
 var buttons: Array[Button] = []
-var controls_panel: PanelContainer
+var controls_menu: ControlsMenu
+var _box: VBoxContainer
+var _controls_button: Button
 
 func _ready() -> void:
+	InputSettings.apply_saved()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	var bg := ColorRect.new()
@@ -20,6 +21,7 @@ func _ready() -> void:
 	box.custom_minimum_size = Vector2(360, 0)
 	box.add_theme_constant_override("separation", 12)
 	center.add_child(box)
+	_box = box
 	var title := Label.new()
 	title.text = "ASH REQUIEM — Playtest"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -27,14 +29,12 @@ func _ready() -> void:
 	box.add_child(title)
 	play_button = _add_button(box, "Play", _on_play)
 	_add_button(box, "Training", _on_training)
-	_add_button(box, "Controls", _on_controls)
+	_controls_button = _add_button(box, "Controls", _on_controls)
 	_add_button(box, "Quit", _on_quit)
-	controls_panel = PanelContainer.new()
-	controls_panel.visible = false
-	var controls_label := Label.new()
-	controls_label.text = CONTROLS_TEXT
-	controls_panel.add_child(controls_label)
-	box.add_child(controls_panel)
+	controls_menu = ControlsMenu.new()
+	controls_menu.visible = false
+	controls_menu.closed.connect(_on_controls_closed)
+	add_child(controls_menu)
 	play_button.grab_focus.call_deferred()
 
 func _add_button(parent: Node, text: String, callback: Callable) -> Button:
@@ -48,20 +48,20 @@ func _add_button(parent: Node, text: String, callback: Callable) -> Button:
 	return b
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible:
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
 	if focused == null:
 		play_button.grab_focus()
 		return
 	var idx := buttons.find(focused)
-	match event.keycode:
-		KEY_W:
-			buttons[(idx - 1 + buttons.size()) % buttons.size()].grab_focus()
-		KEY_S:
-			buttons[(idx + 1) % buttons.size()].grab_focus()
-		KEY_J:
-			focused.pressed.emit()
+	var dir := InputSettings.nav_direction(event)
+	if dir != 0:
+		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
+	elif InputSettings.is_accept(event):
+		focused.pressed.emit()
+	else:
+		return
 	get_viewport().set_input_as_handled()
 
 func _on_play() -> void:
@@ -75,7 +75,12 @@ func _start(mode: int) -> void:
 	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
 
 func _on_controls() -> void:
-	controls_panel.visible = not controls_panel.visible
+	_box.visible = false
+	controls_menu.open()
+
+func _on_controls_closed() -> void:
+	_box.visible = true
+	_controls_button.grab_focus()
 
 func _on_quit() -> void:
 	get_tree().quit()

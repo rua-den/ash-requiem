@@ -1,6 +1,8 @@
 extends CanvasLayer
 
-const CONTROLS_TEXT := "WASD move   |   J light   |   K heavy (after 2nd light)\nF dodge   |   J during/after dodge = dash attack\nL guard (tap right before a hit = perfect guard)\nQ target lock   |   R restart   |   Esc pause   |   F1/H hide this"
+static func controls_text() -> String:
+	var t := InputSettings.get_binding_text
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\n%s target lock   |   %s restart   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("target_lock"), t.call("restart")]
 
 var hp_bar: ProgressBar
 var hp_label: Label
@@ -8,10 +10,14 @@ var info_label: Label
 var state_label: Label
 var center_label: Label
 var controls_panel: PanelContainer
+var controls_label: Label
+var death_label: Label
+var _shown_revision := -1
 var death_overlay: ColorRect
 var _center_time := 0.0
 
 func _ready() -> void:
+	InputSettings.apply_saved()
 	layer = 10
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -43,6 +49,15 @@ func _ready() -> void:
 	center_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(center_label)
 
+	var hint := Label.new()
+	hint.text = "F1: controls"
+	hint.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hint.offset_right = -12
+	hint.offset_top = 8
+	hint.modulate = Color(1, 1, 1, 0.6)
+	root.add_child(hint)
+
 	var stamp := Label.new()
 	stamp.text = "DEV PLAYTEST  |  Godot %s" % Engine.get_version_info().get("string", "")
 	stamp.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -59,9 +74,8 @@ func _ready() -> void:
 	controls_panel.offset_left = 12
 	controls_panel.offset_bottom = -8
 	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var cl := Label.new()
-	cl.text = CONTROLS_TEXT
-	controls_panel.add_child(cl)
+	controls_label = Label.new()
+	controls_panel.add_child(controls_label)
 	root.add_child(controls_panel)
 
 	death_overlay = ColorRect.new()
@@ -71,14 +85,21 @@ func _ready() -> void:
 	death_overlay.visible = false
 	root.add_child(death_overlay)
 	var dl := Label.new()
-	dl.text = "YOU DIED — R to restart"
+	death_label = dl
 	dl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	dl.add_theme_font_size_override("font_size", 56)
 	death_overlay.add_child(dl)
 
+func refresh_controls() -> void:
+	_shown_revision = InputSettings.revision
+	controls_label.text = controls_text()
+	death_label.text = "YOU DIED — %s to restart" % InputSettings.get_binding_text("restart")
+
 func _process(delta: float) -> void:
+	if _shown_revision != InputSettings.revision:
+		refresh_controls()
 	if _center_time > 0.0:
 		_center_time -= delta
 		if _center_time <= 0.0:
