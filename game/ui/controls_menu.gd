@@ -96,6 +96,10 @@ func _ready() -> void:
 	_section(list, "Settings")
 	_shake_button = _add_button(list, "", _toggle_shake)
 
+	_section(list, "Audio")
+	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
+		_add_volume(list, StringName(bus[0]), bus[1])
+
 	_section(list, "How to play")
 	_howto = Label.new()
 	_howto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -131,6 +135,35 @@ func _add_button(parent: Node, text: String, cb: Callable) -> Button:
 	parent.add_child(b)
 	_focusables.append(b)
 	return b
+
+## Volume slider bound to AudioSettings (0..100 %), saved on change.
+func _add_volume(parent: Node, bus: StringName, label: String) -> HSlider:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(200, 0)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = 0
+	s.max_value = 100
+	s.step = 5
+	s.custom_minimum_size = Vector2(0, 32)
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.focus_mode = Control.FOCUS_ALL
+	s.value = roundf(AudioSettings.get_volume(bus) * 100.0)
+	row.add_child(s)
+	var pct := Label.new()
+	pct.custom_minimum_size = Vector2(52, 0)
+	pct.text = "%d%%" % int(s.value)
+	row.add_child(pct)
+	s.value_changed.connect(func(v: float) -> void:
+		AudioSettings.set_volume(bus, v / 100.0)
+		pct.text = "%d%%" % int(v))
+	_focusables.append(s)
+	return s
 
 func _add_option(parent: Node, label: String) -> OptionButton:
 	var row := HBoxContainer.new()
