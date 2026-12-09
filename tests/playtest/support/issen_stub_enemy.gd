@@ -7,8 +7,11 @@ var in_cue := false
 var unblockable := false
 var seconds_to_strike := 0.2
 var issen_calls: Array = []
+## Status component, like real enemies, so speed-scale slows can be observed.
+var status: EnemyStatus
 
 func _ready() -> void:
+	status = EnemyStatus.attach(self)
 	var receiver := HitReceiver.new()
 	receiver.name = "HitReceiver"
 	receiver.receiver_id = stable_id

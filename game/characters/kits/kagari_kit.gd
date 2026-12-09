@@ -14,7 +14,7 @@ const PERFECT_GUARD_EXTEND := 1.5
 const FOOT_OFFSET := 0.9
 
 var ward: AshWardSeal
-var _slow_accum: Dictionary = {}
+const WARD_SLOW_SOURCE := &"kagari_ward"
 var _slowed: Dictionary = {}
 
 func _activate() -> bool:
@@ -42,34 +42,33 @@ func _tick(_delta: float) -> void:
 		var inside: bool = active and bool(e.get("alive")) and ward.contains_flat((e as Node3D).global_position)
 		if inside:
 			_slowed[id] = true
-			var acc := float(_slow_accum.get(id, 0.0)) + SLOW_FACTOR
-			var run := acc >= 1.0
-			if run:
-				acc -= 1.0
-			_slow_accum[id] = acc
-			e.set_physics_process(run)
+			_set_slow(e, SLOW_FACTOR)
 		elif _slowed.has(id):
 			_release_enemy(e, id)
 	for id in _slowed.keys():
 		if not seen.has(id):
 			_slowed.erase(id)
-			_slow_accum.erase(id)
+
+## Slows an enemy through its EnemyStatus speed scale (movement and windup timers),
+## so it keeps reacting to hits normally.
+func _set_slow(e: Node, scale: float) -> void:
+	var st: Variant = e.get("status")
+	if st != null and (st as Object).has_method("set_external_slow"):
+		st.set_external_slow(WARD_SLOW_SOURCE, scale)
 
 func is_slowed(enemy: Node) -> bool:
 	return _slowed.has((enemy as Object).get_instance_id())
 
 func _release_enemy(e: Node, id: int) -> void:
 	_slowed.erase(id)
-	_slow_accum.erase(id)
 	if is_instance_valid(e):
-		e.set_physics_process(true)
+		_set_slow(e, 1.0)
 
 func _release_all() -> void:
 	for e in _enemies:
 		if is_instance_valid(e) and _slowed.has((e as Object).get_instance_id()):
-			e.set_physics_process(true)
+			_set_slow(e, 1.0)
 	_slowed.clear()
-	_slow_accum.clear()
 
 func _on_player_damaged(result: Dictionary) -> void:
 	if String(result.get("outcome", "")) != "perfect_guard":

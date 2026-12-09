@@ -145,16 +145,12 @@ func _run() -> void:
 	_check(not kit.trigger_ability(), "no recast on cooldown")
 	await _frames(30)
 	_check(kit.cooldown_ratio() < 0.99 and kit.cooldown_left < kit.cooldown_total, "cooldown ticks down")
-	var ran := 0
-	for i in 60:
-		await physics_frame
-		if _stub.is_physics_processing():
-			ran += 1
+	await _frames(10)
 	_check(kit.is_slowed(_stub), "enemy inside ward slowed")
-	_check(ran >= 26 and ran <= 34, "slowed enemy runs ~half the ticks (%d/60)" % ran)
+	_check(is_equal_approx(_stub.status.speed_scale(), 0.5), "slowed enemy runs at half speed (scale %.2f)" % _stub.status.speed_scale())
 	_stub.global_position = Vector3(8, 0, 0)
 	await _frames(4)
-	_check(not kit.is_slowed(_stub) and _stub.is_physics_processing(), "enemy outside ward not slowed")
+	_check(not kit.is_slowed(_stub) and is_equal_approx(_stub.status.speed_scale(), 1.0), "enemy outside ward not slowed")
 	_stub.global_position = Vector3(1.5, 0, 0)
 	await _frames(3)
 	_check(kit.is_slowed(_stub), "enemy re-enters ward")
@@ -172,7 +168,7 @@ func _run() -> void:
 	# Ward expiry releases the enemy.
 	ward.remaining = 0.02
 	await _frames(6)
-	_check(not kit.ward_active() and not kit.is_slowed(_stub) and _stub.is_physics_processing(), "ward expiry releases enemy")
+	_check(not kit.ward_active() and not kit.is_slowed(_stub) and is_equal_approx(_stub.status.speed_scale(), 1.0), "ward expiry releases enemy")
 	_player.health = 100.0
 	_player.receive_enemy_attack({"damage": 5.0, "attacker_position": Vector3(0, 0, 5), "attacker_id": 601})
 	_check(_player.health < 100.0, "non-perfect-guard hit does not heal")

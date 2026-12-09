@@ -354,7 +354,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			focused.pressed.emit()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	# Confirming can change the scene; the select screen may already be out of the tree.
+	var vp := get_viewport() if is_inside_tree() else null
+	if vp != null:
+		vp.set_input_as_handled()
 
 class LockIcon extends Control:
 	func _draw() -> void:

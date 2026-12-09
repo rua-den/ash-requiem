@@ -87,10 +87,25 @@ func _ready() -> void:
 	if host.has_method("is_broken"):
 		fx.set_height_scale(1.5)
 
+## Extra slows from outside sources (e.g. a ward), keyed by source; the strongest wins.
+var external_slows: Dictionary = {}
+
+func set_external_slow(source: StringName, scale: float) -> void:
+	if scale >= 1.0:
+		external_slows.erase(source)
+	else:
+		external_slows[source] = clampf(scale, MIN_SPEED_SCALE, 1.0)
+
+func clear_external_slow(source: StringName) -> void:
+	external_slows.erase(source)
+
 func speed_scale() -> float:
-	if chill_left <= 0.0:
-		return 1.0
-	return maxf(1.0 - chill_slow, MIN_SPEED_SCALE)
+	var s := 1.0
+	if chill_left > 0.0:
+		s = maxf(1.0 - chill_slow, MIN_SPEED_SCALE)
+	for v in external_slows.values():
+		s = minf(s, float(v))
+	return s
 
 func is_burning() -> bool:
 	return burn_ticks_left > 0
