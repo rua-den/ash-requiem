@@ -46,7 +46,8 @@ func gmat(base: Color, rim: Color, energy := 1.4, hot := Color(1, 1, 1), hot_mix
 	m.set_shader_parameter("phase", phase)
 	return m
 
-func amat(color: Color, energy := 1.5, base_alpha := 0.12, fresnel := 2.0, noise := 5.0, scroll := Vector2(0.0, -0.6), breakup := 0.6, seed_value := 0.0) -> ShaderMaterial:
+## core_soft >= 0 switches the aura to a soft glowing core (core_power sets its falloff); -1 leaves the shader default.
+func amat(color: Color, energy := 1.5, base_alpha := 0.12, fresnel := 2.0, noise := 5.0, scroll := Vector2(0.0, -0.6), breakup := 0.6, seed_value := 0.0, core_soft := -1.0, core_power := 1.6) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = AURA_SHADER
 	m.set_shader_parameter("color", color)
@@ -57,6 +58,9 @@ func amat(color: Color, energy := 1.5, base_alpha := 0.12, fresnel := 2.0, noise
 	m.set_shader_parameter("scroll", scroll)
 	m.set_shader_parameter("breakup", breakup)
 	m.set_shader_parameter("seed", seed_value)
+	if core_soft >= 0.0:
+		m.set_shader_parameter("core_soft", core_soft)
+		m.set_shader_parameter("core_power", core_power)
 	return m
 
 func box(size: Vector3) -> BoxMesh:
@@ -354,9 +358,9 @@ const G_EMBER := Color(1.0, 0.42, 0.08)
 const G_DARK := Color(0.2, 0.2, 0.26)
 
 func fist_assembly(parent: Node3D, tag: String) -> void:
-	var body := gmat(G_BASE, G_RIM, 0.95, G_HOT, 0.0, 2.2, 0.8)
-	var plate := gmat(Color(0.9, 0.78, 0.5), G_RIM, 0.9, G_HOT, 0.0, 2.2, 0.7)
-	var hot := gmat(Color(1.0, 0.92, 0.65), G_HOT, 1.5, G_HOT, 0.5, 1.8, 1.0, 0.0, 0.2)
+	var body := gmat(Color(1.0, 0.9, 0.6), Color(1.0, 0.48, 0.12), 1.25, G_HOT, 0.0, 1.7, 1.0)
+	var plate := gmat(Color(1.0, 0.88, 0.6), Color(1.0, 0.55, 0.18), 1.1, G_HOT, 0.0, 2.2, 0.7)
+	var hot := gmat(Color(1.0, 0.96, 0.82), Color(1.0, 0.62, 0.22), 1.6, G_HOT, 0.5, 1.8, 1.0, 0.0, 0.2)
 	var ember := gmat(G_EMBER, Color(1.0, 0.8, 0.4), 2.2, G_HOT, 0.0, 1.5, 0.8, 0.2, 0.15)
 	mi(parent, "Vambrace", box(Vector3(0.46, 0.22, 0.22)), Vector3(-0.2, 0, 0), Vector3.ZERO, body)
 	mi(parent, "VambraceTrim", box(Vector3(0.44, 0.05, 0.235)), Vector3(-0.2, 0.0, 0), Vector3.ZERO, ember)
@@ -367,13 +371,13 @@ func fist_assembly(parent: Node3D, tag: String) -> void:
 		mi(parent, "Spike%d" % i, cone(0.055, 0.2), Vector3(0.62, 0.0, (float(i) - 1.0) * 0.12), Vector3(0, 0, -90), ember)
 	mi(parent, "WingL", box(Vector3(0.34, 0.025, 0.17)), Vector3(-0.12, 0.0, -0.22), Vector3(0, -22, 0), plate)
 	mi(parent, "WingR", box(Vector3(0.34, 0.025, 0.17)), Vector3(-0.12, 0.0, 0.22), Vector3(0, 22, 0), plate)
-	mi(parent, "Halo", sph(0.5), Vector3(0.3, 0, 0), Vector3.ZERO, amat(Color(1.0, 0.85, 0.45), 0.9, 0.025, 3.0, 3.0, Vector2(0.2, -0.3), 0.5))
+	mi(parent, "Halo", sph(0.5), Vector3(0.3, 0, 0), Vector3.ZERO, amat(Color(1.0, 0.85, 0.45), 0.42, 0.0, 3.0, 3.0, Vector2(0.2, -0.3), 0.3, 0.0, 1.0, 2.6))
 	marker(parent, "TrailBase", Vector3(0.05, 0, 0))
 	marker(parent, "TrailTip", Vector3(0.66, 0, 0))
 
 func greave_assembly(root: Node3D, side: String, x: float) -> void:
-	var body := gmat(G_BASE, G_RIM, 0.95, G_HOT, 0.0, 2.2, 0.8)
-	var hot := gmat(Color(1.0, 0.92, 0.65), G_HOT, 1.5, G_HOT, 0.5, 1.8, 1.0, 0.0, 0.2)
+	var body := gmat(Color(1.0, 0.9, 0.6), Color(1.0, 0.48, 0.12), 1.25, G_HOT, 0.0, 1.7, 1.0)
+	var hot := gmat(Color(1.0, 0.96, 0.82), Color(1.0, 0.62, 0.22), 1.6, G_HOT, 0.5, 1.8, 1.0, 0.0, 0.2)
 	var ember := gmat(G_EMBER, Color(1.0, 0.8, 0.4), 2.0, G_HOT, 0.0, 1.5, 0.8, 0.2, 0.15)
 	var pivot := n3(root, "Greave" + side, Vector3(x, -0.45, 0.0) - MOUNT)
 	mi(pivot, "Shin", box(Vector3(0.22, 0.34, 0.24)), Vector3(0, -0.24, 0), Vector3.ZERO, body)
@@ -381,8 +385,8 @@ func greave_assembly(root: Node3D, side: String, x: float) -> void:
 	mi(pivot, "Knee", box(Vector3(0.2, 0.12, 0.26)), Vector3(0, -0.04, -0.02), Vector3.ZERO, hot)
 	mi(pivot, "Boot", box(Vector3(0.24, 0.14, 0.4)), Vector3(0, -0.4, -0.07), Vector3.ZERO, hot)
 	mi(pivot, "ToeSpike", cone(0.06, 0.2), Vector3(0, -0.4, -0.34), Vector3(-90, 0, 0), ember)
-	mi(pivot, "FootGlow", cyl(0.3, 0.02, 14), Vector3(0, -0.43, -0.06), Vector3.ZERO, amat(Color(1.0, 0.85, 0.45), 1.6, 0.35, 0.6, 2.0, Vector2(0.1, 0.1), 0.2))
-	mi(pivot, "GreaveHalo", sph(0.32), Vector3(0, -0.3, -0.04), Vector3.ZERO, amat(Color(1.0, 0.85, 0.45), 0.9, 0.025, 3.0, 3.0, Vector2(0.2, -0.3), 0.5))
+	mi(pivot, "FootGlow", cyl(0.3, 0.02, 14), Vector3(0, -0.43, -0.06), Vector3.ZERO, amat(Color(1.0, 0.85, 0.45), 0.74, 0.0, 0.6, 2.0, Vector2(0.1, 0.1), 0.3, 0.0, 1.0, 2.6))
+	mi(pivot, "GreaveHalo", sph(0.32), Vector3(0, -0.3, -0.04), Vector3.ZERO, amat(Color(1.0, 0.85, 0.45), 0.42, 0.0, 3.0, 3.0, Vector2(0.2, -0.3), 0.3, 0.0, 1.0, 2.6))
 
 func leg(side: String, keys: Array) -> Array:
 	var base := "Motor/OffhandMount/GauntletRig/Greave" + side
@@ -565,7 +569,8 @@ func gauntlet_clips(rest: Dictionary) -> Dictionary:
 # TWIN BLADES: Ember & Rime
 # ==============================================================================================
 
-func fire_blade(parent: Node3D) -> void:
+## main_hand: the held blade is hotter (more sparks, softer shimmer); the orbiting copy stays lean.
+func fire_blade(parent: Node3D, main_hand := false) -> void:
 	var hilt := gmat(Color(0.22, 0.1, 0.07), Color(1.0, 0.5, 0.15), 0.9, Color.WHITE, 0.0, 2.0, 0.8)
 	var guard := gmat(Color(1.0, 0.5, 0.12), Color(1.0, 0.85, 0.45), 2.0, Color.WHITE, 0.0, 1.6, 1.0, 0.25, 0.2)
 	var blade := gmat(Color(1.0, 0.38, 0.06), Color(1.0, 0.8, 0.35), 2.0, Color(1.0, 0.95, 0.7), 0.85, 1.6, 1.0, 0.18, 0.15)
@@ -578,17 +583,17 @@ func fire_blade(parent: Node3D) -> void:
 		var x := 0.78 + float(i) * 0.26
 		mi(parent, "ToothL%d" % i, box(Vector3(0.16, 0.05, 0.08)), Vector3(x, 0, -0.14), Vector3(0, 35, 0), tooth)
 		mi(parent, "ToothR%d" % i, box(Vector3(0.16, 0.05, 0.08)), Vector3(x, 0, 0.14), Vector3(0, -35, 0), tooth)
-	var heat := mi(parent, "HeatShimmer", cyl(0.24, 1.3, 10), Vector3(0.95, 0.0, 0), Vector3(0, 0, 90), amat(Color(1.0, 0.5, 0.12), 1.0, 0.04, 2.0, 4.0, Vector2(0.0, -1.2), 0.9, 2.0))
-	particles(parent, "Sparks", Vector3(0.9, 0.05, 0), Color(1.0, 0.55, 0.12), 0.035, 14, 0.7, Vector3(0, 1.4, 0), Vector2(0.2, 0.8), Vector3(0.5, 0.04, 0.1))
+	var heat := mi(parent, "HeatShimmer", cyl(0.24, 1.3, 10), Vector3(0.95, 0.0, 0), Vector3(0, 0, 90), amat(Color(1.0, 0.5, 0.12), 1.0, 0.03 if main_hand else 0.04, 2.0, 4.0, Vector2(0.0, -1.2), 0.9, 2.0))
+	particles(parent, "Sparks", Vector3(0.9, 0.05, 0), Color(1.0, 0.55, 0.12), 0.035, 22 if main_hand else 14, 0.7, Vector3(0, 1.4, 0), Vector2(0.2, 0.8), Vector3(0.5, 0.04, 0.1))
 	marker(parent, "TrailBase", Vector3(0.38, 0, 0))
 	marker(parent, "TrailTip", Vector3(1.65, 0, 0))
 	heat.visible = true
 
 func ice_blade(parent: Node3D) -> void:
 	var hilt := gmat(Color(0.1, 0.13, 0.22), Color(0.6, 0.9, 1.0), 0.9, Color.WHITE, 0.0, 2.0, 0.8)
-	var guard := gmat(Color(0.65, 0.9, 1.0), Color(0.95, 1.0, 1.0), 1.7, Color.WHITE, 0.0, 1.6, 1.0, 0.05, 0.1)
-	var blade := gmat(Color(0.55, 0.85, 1.0), Color(0.95, 1.0, 1.0), 1.7, Color(0.95, 1.0, 1.0), 0.7, 1.4, 1.0, 0.04, 0.08)
-	var spine := gmat(Color(0.9, 1.0, 1.0), Color.WHITE, 2.6, Color.WHITE, 0.0, 1.5, 1.0)
+	var guard := gmat(Color(0.42, 0.7, 0.95), Color(0.78, 0.94, 1.0), 1.1, Color.WHITE, 0.0, 1.6, 1.0, 0.05, 0.1)
+	var blade := gmat(Color(0.38, 0.66, 0.92), Color(0.78, 0.94, 1.0), 1.1, Color(0.8, 0.95, 1.0), 0.7, 1.4, 1.0, 0.04, 0.08)
+	var spine := gmat(Color(0.62, 0.86, 1.0), Color(0.85, 0.97, 1.0), 1.5, Color(0.85, 0.97, 1.0), 0.0, 1.5, 1.0)
 	mi(parent, "Hilt", box(Vector3(0.32, 0.075, 0.075)), Vector3(0.1, 0, 0), Vector3.ZERO, hilt)
 	mi(parent, "Guard", box(Vector3(0.05, 0.05, 0.22)), Vector3(0.28, 0, 0), Vector3.ZERO, guard)
 	mi(parent, "Blade", box(Vector3(1.2, 0.04, 0.12)), Vector3(0.95, 0, 0), Vector3.ZERO, blade)
@@ -598,7 +603,7 @@ func ice_blade(parent: Node3D) -> void:
 		var x := 0.55 + float(i) * 0.24
 		mi(parent, "ShardL%d" % i, cone(0.045, 0.22 - 0.04 * float(i), 4), Vector3(x, 0, -0.1), Vector3(-90, 0, -70), guard)
 		mi(parent, "ShardR%d" % i, cone(0.045, 0.22 - 0.04 * float(i), 4), Vector3(x, 0, 0.1), Vector3(90, 0, -70), guard)
-	mi(parent, "FrostAura", cyl(0.22, 1.3, 10), Vector3(1.0, 0.0, 0), Vector3(0, 0, 90), amat(Color(0.65, 0.9, 1.0), 0.8, 0.03, 2.2, 3.0, Vector2(0.05, 0.25), 0.9, 5.0))
+	mi(parent, "FrostAura", cyl(0.22, 1.3, 10), Vector3(1.0, 0.0, 0), Vector3(0, 0, 90), amat(Color(0.65, 0.9, 1.0), 0.4, 0.015, 2.2, 3.0, Vector2(0.05, 0.25), 0.8, 5.0))
 	particles(parent, "Mist", Vector3(0.95, 0.0, 0), Color(0.75, 0.92, 1.0), 0.07, 10, 1.1, Vector3(0, -0.35, 0), Vector2(0.1, 0.4), Vector3(0.55, 0.04, 0.1))
 	marker(parent, "TrailBase", Vector3(0.4, 0, 0))
 	marker(parent, "TrailTip", Vector3(1.75, 0, 0))
@@ -609,7 +614,7 @@ func _build_twin() -> void:
 	rig.name = "TwinRig"
 	rig.set_script(load("res://game/weapons/twin_blades/twin_rig.gd"))
 	var fire := n3(rig, "Blade")
-	fire_blade(fire)
+	fire_blade(fire, true)
 	rig.set("trail_base", NodePath("Blade/TrailBase"))
 	rig.set("trail_tip", NodePath("Blade/TrailTip"))
 	rig.set("trail_base_2", NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailBase"))
@@ -818,11 +823,11 @@ func _build_whip() -> void:
 	d.rig_scene = rig_scene
 	d.pose_overrides = {"rest": rest, "guard": guard}
 	var trail := WeaponTrailStyle.new()
-	trail.color_light = Color(1.0, 0.55, 0.2)
+	trail.color_light = Color(1.0, 0.38, 0.08)
 	trail.color_heavy = Color(1.0, 0.35, 0.1)
 	trail.color_dash = Color(1.0, 0.8, 0.5)
-	trail.width_inner = 0.6
-	trail.fade_s = 0.14
+	trail.width_inner = 0.3
+	trail.fade_s = 0.3
 	trail.secondary = false
 	finish_def(dir, d, trail)
 
