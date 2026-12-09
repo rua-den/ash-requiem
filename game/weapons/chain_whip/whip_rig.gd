@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 4.0, 0.0)
 	RigGlow.set_mult(_glows, 1.0 + _flare)
 	if _sparks != null:
-		_sparks.amount_ratio = clampf(0.25 + reach * 0.75, 0.0, 1.0)
+		_sparks.emitting = reach > 0.4
 	_solve()
 
 func _solve() -> void:

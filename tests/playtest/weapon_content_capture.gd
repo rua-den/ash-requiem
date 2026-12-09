@@ -107,6 +107,7 @@ func _mount(player: Node3D, def: WeaponDef) -> void:
 	if def.offhand_rig_scene != null:
 		var mount := Node3D.new()
 		mount.name = "OffhandMount"
+		mount.position = Vector3(-0.28, 0.5, -0.05)
 		player.get_node("Motor").add_child(mount)
 		mount.add_child(def.offhand_rig_scene.instantiate())
 	var ap := player.get_node("AnimationPlayer") as AnimationPlayer

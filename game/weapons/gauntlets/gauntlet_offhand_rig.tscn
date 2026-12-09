@@ -350,181 +350,181 @@ height = 0.64
 radial_segments = 12
 rings = 6
 
-[node name="GauntletRig" type="Node3D" unique_id=1408133334]
+[node name="GauntletRig" type="Node3D" unique_id=2134083659]
 script = ExtResource("1_d4mfa")
 
-[node name="LArm" type="Node3D" parent="." unique_id=292320773]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.5, -0.05)
+[node name="LArm" type="Node3D" parent="." unique_id=127908464]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="UpperArm" type="MeshInstance3D" parent="LArm" unique_id=1916535205]
+[node name="UpperArm" type="MeshInstance3D" parent="LArm" unique_id=417365503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0, 0)
 material_override = SubResource("ShaderMaterial_qdtv8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_i1qu2")
 
-[node name="LFore" type="Node3D" parent="LArm" unique_id=1342049289]
+[node name="LFore" type="Node3D" parent="LArm" unique_id=1449460968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="LArm/LFore" unique_id=145394328]
+[node name="Mesh" type="MeshInstance3D" parent="LArm/LFore" unique_id=938840807]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0, 0)
 material_override = SubResource("ShaderMaterial_qdtv8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hc6e1")
 
-[node name="LHand" type="Node3D" parent="LArm/LFore" unique_id=1503399715]
+[node name="LHand" type="Node3D" parent="LArm/LFore" unique_id=1894040733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0)
 
-[node name="Vambrace" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=625430883]
+[node name="Vambrace" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1046544927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0)
 material_override = SubResource("ShaderMaterial_v125f")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_qin8v")
 
-[node name="VambraceTrim" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1746624647]
+[node name="VambraceTrim" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1407198080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0)
 material_override = SubResource("ShaderMaterial_pptgp")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_aal13")
 
-[node name="Cuff" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=413765696]
+[node name="Cuff" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=2106472967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0, 0)
 material_override = SubResource("ShaderMaterial_68gh8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vvvtv")
 
-[node name="Fist" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1555125245]
+[node name="Fist" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1213341469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0, 0)
 material_override = SubResource("ShaderMaterial_v125f")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_7t8u7")
 
-[node name="Knuckles" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1421454557]
+[node name="Knuckles" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1847847004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0, 0)
 material_override = SubResource("ShaderMaterial_nwuaq")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_v800b")
 
-[node name="Spike0" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=96607342]
+[node name="Spike0" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1295228129]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.62, 0, -0.12)
 material_override = SubResource("ShaderMaterial_pptgp")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_7ncpv")
 
-[node name="Spike1" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1124663096]
+[node name="Spike1" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=816894470]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.62, 0, 0)
 material_override = SubResource("ShaderMaterial_pptgp")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_ycwii")
 
-[node name="Spike2" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=756379814]
+[node name="Spike2" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1142316407]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.62, 0, 0.12)
 material_override = SubResource("ShaderMaterial_pptgp")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_kjh8d")
 
-[node name="WingL" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=1405455971]
+[node name="WingL" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=747334937]
 transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, -0.12, 0, -0.22)
 material_override = SubResource("ShaderMaterial_68gh8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_jtd14")
 
-[node name="WingR" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=827635501]
+[node name="WingR" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=221864793]
 transform = Transform3D(0.92718387, 0, 0.37460658, 0, 1, 0, -0.37460658, 0, 0.92718387, -0.12, 0, 0.22)
 material_override = SubResource("ShaderMaterial_68gh8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_pq7r2")
 
-[node name="Halo" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=845410796]
+[node name="Halo" type="MeshInstance3D" parent="LArm/LFore/LHand" unique_id=135527172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
 material_override = SubResource("ShaderMaterial_uyiua")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_7wl64")
 
-[node name="GreaveL" type="Node3D" parent="." unique_id=2059342814]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, -0.45, 0)
+[node name="GreaveL" type="Node3D" parent="." unique_id=930857740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.95, 0.05)
 
-[node name="Shin" type="MeshInstance3D" parent="GreaveL" unique_id=1200626930]
+[node name="Shin" type="MeshInstance3D" parent="GreaveL" unique_id=852027975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 material_override = SubResource("ShaderMaterial_pppbu")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_xep5l")
 
-[node name="ShinTrim" type="MeshInstance3D" parent="GreaveL" unique_id=1282324894]
+[node name="ShinTrim" type="MeshInstance3D" parent="GreaveL" unique_id=1922300648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 material_override = SubResource("ShaderMaterial_pvtyn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_6efca")
 
-[node name="Knee" type="MeshInstance3D" parent="GreaveL" unique_id=1511435158]
+[node name="Knee" type="MeshInstance3D" parent="GreaveL" unique_id=373149603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, -0.02)
 material_override = SubResource("ShaderMaterial_oovtn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_4aa6b")
 
-[node name="Boot" type="MeshInstance3D" parent="GreaveL" unique_id=562863527]
+[node name="Boot" type="MeshInstance3D" parent="GreaveL" unique_id=858428787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -0.07)
 material_override = SubResource("ShaderMaterial_oovtn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_wwiq3")
 
-[node name="ToeSpike" type="MeshInstance3D" parent="GreaveL" unique_id=2022978306]
+[node name="ToeSpike" type="MeshInstance3D" parent="GreaveL" unique_id=681392940]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.4, -0.34)
 material_override = SubResource("ShaderMaterial_pvtyn")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_0qsex")
 
-[node name="FootGlow" type="MeshInstance3D" parent="GreaveL" unique_id=228545840]
+[node name="FootGlow" type="MeshInstance3D" parent="GreaveL" unique_id=1294022751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.43, -0.06)
 material_override = SubResource("ShaderMaterial_a2skr")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_bf7j5")
 
-[node name="GreaveHalo" type="MeshInstance3D" parent="GreaveL" unique_id=1215106273]
+[node name="GreaveHalo" type="MeshInstance3D" parent="GreaveL" unique_id=171806988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.04)
 material_override = SubResource("ShaderMaterial_od1cf")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_bem88")
 
-[node name="GreaveR" type="Node3D" parent="." unique_id=1237629756]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -0.45, 0)
+[node name="GreaveR" type="Node3D" parent="." unique_id=2012784586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, -0.95, 0.05)
 
-[node name="Shin" type="MeshInstance3D" parent="GreaveR" unique_id=348537040]
+[node name="Shin" type="MeshInstance3D" parent="GreaveR" unique_id=1488419213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 material_override = SubResource("ShaderMaterial_d65k8")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_8khb1")
 
-[node name="ShinTrim" type="MeshInstance3D" parent="GreaveR" unique_id=298616977]
+[node name="ShinTrim" type="MeshInstance3D" parent="GreaveR" unique_id=1269647443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 material_override = SubResource("ShaderMaterial_wre8p")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_kwmwt")
 
-[node name="Knee" type="MeshInstance3D" parent="GreaveR" unique_id=1109205246]
+[node name="Knee" type="MeshInstance3D" parent="GreaveR" unique_id=48241099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, -0.02)
 material_override = SubResource("ShaderMaterial_c4ioo")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ixy2b")
 
-[node name="Boot" type="MeshInstance3D" parent="GreaveR" unique_id=423733515]
+[node name="Boot" type="MeshInstance3D" parent="GreaveR" unique_id=1630836343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -0.07)
 material_override = SubResource("ShaderMaterial_c4ioo")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_fj1uk")
 
-[node name="ToeSpike" type="MeshInstance3D" parent="GreaveR" unique_id=1336476487]
+[node name="ToeSpike" type="MeshInstance3D" parent="GreaveR" unique_id=1973617600]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.4, -0.34)
 material_override = SubResource("ShaderMaterial_wre8p")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_tr67k")
 
-[node name="FootGlow" type="MeshInstance3D" parent="GreaveR" unique_id=410472156]
+[node name="FootGlow" type="MeshInstance3D" parent="GreaveR" unique_id=999270915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.43, -0.06)
 material_override = SubResource("ShaderMaterial_xutct")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_brmud")
 
-[node name="GreaveHalo" type="MeshInstance3D" parent="GreaveR" unique_id=1546833528]
+[node name="GreaveHalo" type="MeshInstance3D" parent="GreaveR" unique_id=1049166593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.04)
 material_override = SubResource("ShaderMaterial_s6hqe")
 cast_shadow = 0

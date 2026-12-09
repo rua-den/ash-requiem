@@ -123,79 +123,79 @@ shader_parameter/intensity = null
 radial_segments = 12
 rings = 6
 
-[node name="GauntletRig" type="Node3D" unique_id=1369573028]
+[node name="GauntletRig" type="Node3D" unique_id=1759936875]
 script = ExtResource("1_efhns")
 trail_base = NodePath("TrailBase")
 trail_tip = NodePath("TrailTip")
 
-[node name="Vambrace" type="MeshInstance3D" parent="." unique_id=1954742412]
+[node name="Vambrace" type="MeshInstance3D" parent="." unique_id=1527708151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0)
 material_override = SubResource("ShaderMaterial_sqnbg")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_oncq6")
 
-[node name="VambraceTrim" type="MeshInstance3D" parent="." unique_id=295579642]
+[node name="VambraceTrim" type="MeshInstance3D" parent="." unique_id=2018760588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0)
 material_override = SubResource("ShaderMaterial_y4o1u")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_m0q6y")
 
-[node name="Cuff" type="MeshInstance3D" parent="." unique_id=489756697]
+[node name="Cuff" type="MeshInstance3D" parent="." unique_id=222942998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0, 0)
 material_override = SubResource("ShaderMaterial_pq1fl")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_xc5ok")
 
-[node name="Fist" type="MeshInstance3D" parent="." unique_id=1975074411]
+[node name="Fist" type="MeshInstance3D" parent="." unique_id=1182381146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0, 0)
 material_override = SubResource("ShaderMaterial_sqnbg")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_qyatf")
 
-[node name="Knuckles" type="MeshInstance3D" parent="." unique_id=1195296848]
+[node name="Knuckles" type="MeshInstance3D" parent="." unique_id=1057935036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0, 0)
 material_override = SubResource("ShaderMaterial_l42le")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_nkr48")
 
-[node name="Spike0" type="MeshInstance3D" parent="." unique_id=474154040]
+[node name="Spike0" type="MeshInstance3D" parent="." unique_id=80783474]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.62, 0, -0.12)
 material_override = SubResource("ShaderMaterial_y4o1u")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_c3hxg")
 
-[node name="Spike1" type="MeshInstance3D" parent="." unique_id=768190039]
+[node name="Spike1" type="MeshInstance3D" parent="." unique_id=1688767967]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.62, 0, 0)
 material_override = SubResource("ShaderMaterial_y4o1u")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_tt1xm")
 
-[node name="Spike2" type="MeshInstance3D" parent="." unique_id=1264153543]
+[node name="Spike2" type="MeshInstance3D" parent="." unique_id=185249695]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.62, 0, 0.12)
 material_override = SubResource("ShaderMaterial_y4o1u")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_gihgn")
 
-[node name="WingL" type="MeshInstance3D" parent="." unique_id=827895817]
+[node name="WingL" type="MeshInstance3D" parent="." unique_id=254998332]
 transform = Transform3D(0.92718387, 0, -0.37460658, 0, 1, 0, 0.37460658, 0, 0.92718387, -0.12, 0, -0.22)
 material_override = SubResource("ShaderMaterial_pq1fl")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_mlwhn")
 
-[node name="WingR" type="MeshInstance3D" parent="." unique_id=1057060804]
+[node name="WingR" type="MeshInstance3D" parent="." unique_id=431888562]
 transform = Transform3D(0.92718387, 0, 0.37460658, 0, 1, 0, -0.37460658, 0, 0.92718387, -0.12, 0, 0.22)
 material_override = SubResource("ShaderMaterial_pq1fl")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_b1gx7")
 
-[node name="Halo" type="MeshInstance3D" parent="." unique_id=1776323804]
+[node name="Halo" type="MeshInstance3D" parent="." unique_id=151396606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
 material_override = SubResource("ShaderMaterial_wkale")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_mhjlc")
 
-[node name="TrailBase" type="Marker3D" parent="." unique_id=1616626768]
+[node name="TrailBase" type="Marker3D" parent="." unique_id=1015610530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0, 0)
 
-[node name="TrailTip" type="Marker3D" parent="." unique_id=189493052]
+[node name="TrailTip" type="Marker3D" parent="." unique_id=199791847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0, 0)

@@ -195,13 +195,17 @@ func apply_tint(mats: Array) -> void:
 		return
 	var flick := 0.5 + 0.5 * sin(_time * 19.0) * sin(_time * 7.3)
 	for e in mats:
-		var m: StandardMaterial3D = e["mat"]
+		var m: ShaderMaterial = e["mat"]
+		var albedo: Color = m.get_shader_parameter(&"albedo")
+		var energy := float(m.get_shader_parameter(&"hit_energy"))
 		if chilled:
-			m.albedo_color = m.albedo_color.lerp(Color(0.55, 0.82, 1.0), 0.45)
-			if m.emission_energy_multiplier < 1.0:
-				m.emission = Color(0.3, 0.65, 1.0)
-				m.emission_energy_multiplier = 0.7
-		if burning and m.emission_energy_multiplier < 1.5:
-			m.emission = Color(1.0, 0.4, 0.08)
-			m.emission_energy_multiplier = 0.6 + 1.1 * flick
-			m.albedo_color = m.albedo_color.lerp(Color(1.0, 0.45, 0.2), 0.18)
+			albedo = albedo.lerp(Color(0.55, 0.82, 1.0), 0.45)
+			if energy < 1.0:
+				m.set_shader_parameter(&"hit_glow", Color(0.3, 0.65, 1.0))
+				m.set_shader_parameter(&"hit_energy", 0.7)
+				energy = 0.7
+		if burning and energy < 1.5:
+			m.set_shader_parameter(&"hit_glow", Color(1.0, 0.4, 0.08))
+			m.set_shader_parameter(&"hit_energy", 0.6 + 1.1 * flick)
+			albedo = albedo.lerp(Color(1.0, 0.45, 0.2), 0.18)
+		m.set_shader_parameter(&"albedo", albedo)

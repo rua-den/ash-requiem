@@ -98,7 +98,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.8, 1.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.52, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0.02, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -223,7 +223,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.25, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.54, -0.05), Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.54, -0.05)]
+"values": [Vector3(0, 0.04, 0), Vector3(0, 0, 0), Vector3(0, 0.04, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -347,7 +347,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.08, 0.2, 0.36, 0.58),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, 0.13000001), Vector3(-0.28, 0.5, -0.37), Vector3(-0.28, 0.5, -0.39000002), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.18), Vector3(0, 0, -0.32), Vector3(0, 0, -0.34), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -471,7 +471,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.12, 0.2, 0.9, 1.02, 1.25),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.23, 0.55, 0.09), Vector3(-0.28, 0.5, -0.25), Vector3(-0.28, 0.5, -0.23), Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0.05, 0.05, 0.14), Vector3(0, 0, -0.2), Vector3(0, 0, -0.18), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -679,7 +679,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.34),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -803,7 +803,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.045, 0.07, 0.14, 0.21, 0.34),
 "transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.52, 0.05), Vector3(-0.28, 0.5, 0.029999997), Vector3(-0.28, 0.5, -0.17), Vector3(-0.28, 0.5, -0.15), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0.02, 0.1), Vector3(0, 0, 0.08), Vector3(0, 0, -0.12), Vector3(0, 0, -0.1), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -927,7 +927,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.34),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1051,7 +1051,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.045, 0.07, 0.14, 0.21, 0.34),
 "transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.52, 0.05), Vector3(-0.28, 0.5, 0.029999997), Vector3(-0.28, 0.5, -0.17), Vector3(-0.28, 0.5, -0.15), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0.02, 0.1), Vector3(0, 0, 0.08), Vector3(0, 0, -0.12), Vector3(0, 0, -0.1), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1175,7 +1175,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.05, 0.09, 0.16, 0.26, 0.44),
 "transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.6, 0.05), Vector3(-0.28, 0.62, 0.029999997), Vector3(-0.28, 0.4, -0.25), Vector3(-0.28, 0.4, -0.23), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0.1, 0.1), Vector3(0, 0.12, 0.08), Vector3(0, -0.1, -0.2), Vector3(0, -0.1, -0.18), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false

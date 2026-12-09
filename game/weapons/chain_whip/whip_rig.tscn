@@ -223,246 +223,246 @@ rings = 3
 [sub_resource type="Gradient" id="Gradient_rda4o"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[node name="WhipRig" type="Node3D" unique_id=378077873]
+[node name="WhipRig" type="Node3D" unique_id=506527300]
 script = ExtResource("1_nv4vt")
 trail_base = NodePath("TrailBase")
 trail_tip = NodePath("TrailTip")
 
-[node name="Handle" type="MeshInstance3D" parent="." unique_id=413109236]
+[node name="Handle" type="MeshInstance3D" parent="." unique_id=1234975193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0, 0)
 material_override = SubResource("ShaderMaterial_pmr7p")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_erdtc")
 
-[node name="Ring" type="MeshInstance3D" parent="." unique_id=1143157261]
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1468323400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
 material_override = SubResource("ShaderMaterial_2p2eu")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_7s3nq")
 
-[node name="Pommel" type="MeshInstance3D" parent="." unique_id=942300889]
+[node name="Pommel" type="MeshInstance3D" parent="." unique_id=1347477055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_h7rck")
 
-[node name="Chain" type="Node3D" parent="." unique_id=1912434144]
+[node name="Chain" type="Node3D" parent="." unique_id=1069879206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
 
-[node name="Link00" type="Node3D" parent="Chain" unique_id=1347914851]
+[node name="Link00" type="Node3D" parent="Chain" unique_id=1862412074]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link00" unique_id=405682392]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link00" unique_id=1320301414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_l3vor")
 
-[node name="Link01" type="Node3D" parent="Chain" unique_id=1304992339]
+[node name="Link01" type="Node3D" parent="Chain" unique_id=1781361503]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link01" unique_id=991364668]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link01" unique_id=1698304728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5cv2b")
 
-[node name="Rune" type="MeshInstance3D" parent="Chain/Link01" unique_id=206643288]
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link01" unique_id=1728575222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_diltg")
 
-[node name="Link02" type="Node3D" parent="Chain" unique_id=1235340528]
+[node name="Link02" type="Node3D" parent="Chain" unique_id=1533467960]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link02" unique_id=1305669229]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link02" unique_id=383042557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_0s5iu")
 
-[node name="Link03" type="Node3D" parent="Chain" unique_id=585466782]
+[node name="Link03" type="Node3D" parent="Chain" unique_id=1245689253]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link03" unique_id=499158508]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link03" unique_id=388496252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_20laq")
 
-[node name="Link04" type="Node3D" parent="Chain" unique_id=1501792049]
+[node name="Link04" type="Node3D" parent="Chain" unique_id=1404291780]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link04" unique_id=943126908]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link04" unique_id=1499782395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_0jllc")
 
-[node name="Rune" type="MeshInstance3D" parent="Chain/Link04" unique_id=1990016542]
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link04" unique_id=920734230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5mewu")
 
-[node name="Link05" type="Node3D" parent="Chain" unique_id=1380988764]
+[node name="Link05" type="Node3D" parent="Chain" unique_id=186937543]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link05" unique_id=951189374]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link05" unique_id=1332882347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_a8a73")
 
-[node name="Link06" type="Node3D" parent="Chain" unique_id=278888082]
+[node name="Link06" type="Node3D" parent="Chain" unique_id=2097096481]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link06" unique_id=2044509183]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link06" unique_id=369476487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_p5ppt")
 
-[node name="Link07" type="Node3D" parent="Chain" unique_id=441302590]
+[node name="Link07" type="Node3D" parent="Chain" unique_id=1893533922]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link07" unique_id=613349868]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link07" unique_id=350759559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_yjo4g")
 
-[node name="Rune" type="MeshInstance3D" parent="Chain/Link07" unique_id=1452743701]
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link07" unique_id=919077171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vm6hw")
 
-[node name="Link08" type="Node3D" parent="Chain" unique_id=753252613]
+[node name="Link08" type="Node3D" parent="Chain" unique_id=1869532675]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link08" unique_id=1250328782]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link08" unique_id=1986626471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_skdak")
 
-[node name="Link09" type="Node3D" parent="Chain" unique_id=1042520589]
+[node name="Link09" type="Node3D" parent="Chain" unique_id=1454420194]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link09" unique_id=1030406430]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link09" unique_id=240006160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_27br7")
 
-[node name="Link10" type="Node3D" parent="Chain" unique_id=840267166]
+[node name="Link10" type="Node3D" parent="Chain" unique_id=436052132]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link10" unique_id=1698296149]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link10" unique_id=133723389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_mscfg")
 
-[node name="Rune" type="MeshInstance3D" parent="Chain/Link10" unique_id=744637568]
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link10" unique_id=752234898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_rhenl")
 
-[node name="Link11" type="Node3D" parent="Chain" unique_id=1124779823]
+[node name="Link11" type="Node3D" parent="Chain" unique_id=1215980457]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link11" unique_id=36926616]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link11" unique_id=182342978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vge44")
 
-[node name="Link12" type="Node3D" parent="Chain" unique_id=955496242]
+[node name="Link12" type="Node3D" parent="Chain" unique_id=1859092763]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link12" unique_id=1762568098]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link12" unique_id=1540515076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ceiur")
 
-[node name="Link13" type="Node3D" parent="Chain" unique_id=760453316]
+[node name="Link13" type="Node3D" parent="Chain" unique_id=845103290]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link13" unique_id=1744577063]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link13" unique_id=698951654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_x5so3")
 
-[node name="Rune" type="MeshInstance3D" parent="Chain/Link13" unique_id=178814522]
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link13" unique_id=1672785419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ltw3d")
 
-[node name="Link14" type="Node3D" parent="Chain" unique_id=1395610424]
+[node name="Link14" type="Node3D" parent="Chain" unique_id=952454061]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link14" unique_id=1230937861]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link14" unique_id=872907939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_a8vjm")
 
-[node name="Link15" type="Node3D" parent="Chain" unique_id=921445118]
+[node name="Link15" type="Node3D" parent="Chain" unique_id=2086200278]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link15" unique_id=630346123]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link15" unique_id=616082223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_fvmsj")
 
-[node name="Link16" type="Node3D" parent="Chain" unique_id=1183189399]
+[node name="Link16" type="Node3D" parent="Chain" unique_id=1390780083]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link16" unique_id=792131334]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link16" unique_id=1912063253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gcomh")
 
-[node name="Rune" type="MeshInstance3D" parent="Chain/Link16" unique_id=308040541]
+[node name="Rune" type="MeshInstance3D" parent="Chain/Link16" unique_id=1617364753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_6logn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_bgt5h")
 
-[node name="Link17" type="Node3D" parent="Chain" unique_id=2083698961]
+[node name="Link17" type="Node3D" parent="Chain" unique_id=1890949077]
 
-[node name="Mesh" type="MeshInstance3D" parent="Chain/Link17" unique_id=1573253125]
+[node name="Mesh" type="MeshInstance3D" parent="Chain/Link17" unique_id=402848472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
 material_override = SubResource("ShaderMaterial_fa47x")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_d11hs")
 
-[node name="BoneTip" type="Node3D" parent="Chain/Link17" unique_id=1069138451]
+[node name="BoneTip" type="Node3D" parent="Chain/Link17" unique_id=1710349900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
 
-[node name="Blade" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1995850683]
+[node name="Blade" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=761608551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 0)
 material_override = SubResource("ShaderMaterial_55sbd")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_iookx")
 
-[node name="Point" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1915738585]
+[node name="Point" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1330710744]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1.9, 0.55, 0, 0)
 material_override = SubResource("ShaderMaterial_55sbd")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_j0an1")
 
-[node name="BarbL" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1388006727]
+[node name="BarbL" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1864587246]
 transform = Transform3D(-0.70710677, 0.70710677, 0, 3.090862e-08, 3.090862e-08, 1, 0.70710677, 0.70710677, -4.371139e-08, 0.2, 0, -0.1)
 material_override = SubResource("ShaderMaterial_55sbd")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_asp2c")
 
-[node name="BarbR" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=702148300]
+[node name="BarbR" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=170872557]
 transform = Transform3D(-0.70710677, 0.70710677, 0, 3.090862e-08, 3.090862e-08, -1, -0.70710677, -0.70710677, -4.371139e-08, 0.2, 0, 0.1)
 material_override = SubResource("ShaderMaterial_55sbd")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_rimte")
 
-[node name="Glow" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=872203576]
+[node name="Glow" type="MeshInstance3D" parent="Chain/Link17/BoneTip" unique_id=1984597716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
 material_override = SubResource("ShaderMaterial_fhup7")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_p5h8g")
 
-[node name="Sparks" type="CPUParticles3D" parent="." unique_id=650519470]
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=1978463777]
 cast_shadow = 0
 amount = 12
 lifetime = 0.9
@@ -476,6 +476,6 @@ initial_velocity_min = 0.2
 initial_velocity_max = 0.9
 color_ramp = SubResource("Gradient_rda4o")
 
-[node name="TrailBase" type="Marker3D" parent="." unique_id=1740381136]
+[node name="TrailBase" type="Marker3D" parent="." unique_id=1065141294]
 
-[node name="TrailTip" type="Marker3D" parent="." unique_id=971907170]
+[node name="TrailTip" type="Marker3D" parent="." unique_id=834310855]

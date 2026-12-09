@@ -30,6 +30,7 @@ tags = Array[StringName]([&"light"])
 source_constraint = 1
 destination_constraint = 1
 arc_angle_samples = 5
+arc_distance_samples = 7
 arc_radius = 0.4
 arc_min_distance = 1.5
 arc_max_distance = 4.8

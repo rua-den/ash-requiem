@@ -11,7 +11,9 @@ const PRESENTER := preload("res://game/player/weapon_presenter.gd")
 const GLOW_SHADER := preload("res://game/vfx/weapons/weapon_glow.gdshader")
 const AURA_SHADER := preload("res://game/vfx/weapons/weapon_aura.gdshader")
 const SH := Vector3(0.28, 0.5, -0.05)
-const LSH := Vector3(-0.28, 0.5, -0.05)
+# The offhand mount sits on the left shoulder (Motor-local -0.28, 0.5, -0.05); rigs are authored relative to it.
+const LSH := Vector3.ZERO
+const MOUNT := Vector3(-0.28, 0.5, -0.05)
 const ROOT := "res://game/weapons/"
 
 var _only := ""
@@ -208,6 +210,7 @@ func act(dir: String, s: Dictionary) -> CombatAction:
 	var stun := 0.0
 	if not arc.is_empty():
 		a.arc_angle_samples = int(arc[0])
+		a.arc_distance_samples = int(s.get("ds", 3))
 		a.arc_radius = float(arc[1])
 		a.arc_min_distance = float(arc[2])
 		a.arc_max_distance = float(arc[3])
@@ -372,7 +375,7 @@ func greave_assembly(root: Node3D, side: String, x: float) -> void:
 	var body := gmat(G_BASE, G_RIM, 0.95, G_HOT, 0.0, 2.2, 0.8)
 	var hot := gmat(Color(1.0, 0.92, 0.65), G_HOT, 1.5, G_HOT, 0.5, 1.8, 1.0, 0.0, 0.2)
 	var ember := gmat(G_EMBER, Color(1.0, 0.8, 0.4), 2.0, G_HOT, 0.0, 1.5, 0.8, 0.2, 0.15)
-	var pivot := n3(root, "Greave" + side, Vector3(x, -0.45, 0.0))
+	var pivot := n3(root, "Greave" + side, Vector3(x, -0.45, 0.0) - MOUNT)
 	mi(pivot, "Shin", box(Vector3(0.22, 0.34, 0.24)), Vector3(0, -0.24, 0), Vector3.ZERO, body)
 	mi(pivot, "ShinTrim", box(Vector3(0.235, 0.05, 0.255)), Vector3(0, -0.12, 0), Vector3.ZERO, ember)
 	mi(pivot, "Knee", box(Vector3(0.2, 0.12, 0.26)), Vector3(0, -0.04, -0.02), Vector3.ZERO, hot)
@@ -384,6 +387,7 @@ func greave_assembly(root: Node3D, side: String, x: float) -> void:
 func leg(side: String, keys: Array) -> Array:
 	var base := "Motor/OffhandMount/GauntletRig/Greave" + side
 	var x := 0.13 if side == "R" else -0.13
+	var base_pos := Vector3(x, -0.45, 0.0) - MOUNT
 	var rot := []
 	var scl := []
 	var pos := []
@@ -391,7 +395,7 @@ func leg(side: String, keys: Array) -> Array:
 		var curve: float = k[4] if k.size() > 4 else 1.0
 		rot.append([k[0], Vector3(k[1], 0.0, 0.0), curve])
 		scl.append([k[0], Vector3(1.0, 1.0 + 1.1 * float(k[2]), 1.0), curve])
-		pos.append([k[0], Vector3(x, -0.45, k[3]), curve])
+		pos.append([k[0], base_pos + Vector3(0.0, 0.0, k[3]), curve])
 	return [[base + ":rotation", rot], [base + ":scale", scl], [base + ":position", pos]]
 
 func _build_gauntlets() -> void:
@@ -574,7 +578,7 @@ func fire_blade(parent: Node3D) -> void:
 		var x := 0.78 + float(i) * 0.26
 		mi(parent, "ToothL%d" % i, box(Vector3(0.16, 0.05, 0.08)), Vector3(x, 0, -0.14), Vector3(0, 35, 0), tooth)
 		mi(parent, "ToothR%d" % i, box(Vector3(0.16, 0.05, 0.08)), Vector3(x, 0, 0.14), Vector3(0, -35, 0), tooth)
-	var heat := mi(parent, "HeatShimmer", cyl(0.24, 1.3, 10), Vector3(0.95, 0.0, 0), Vector3(0, 0, 90), amat(Color(1.0, 0.5, 0.12), 1.6, 0.06, 1.6, 4.0, Vector2(0.0, -1.2), 0.9, 2.0))
+	var heat := mi(parent, "HeatShimmer", cyl(0.24, 1.3, 10), Vector3(0.95, 0.0, 0), Vector3(0, 0, 90), amat(Color(1.0, 0.5, 0.12), 1.0, 0.04, 2.0, 4.0, Vector2(0.0, -1.2), 0.9, 2.0))
 	particles(parent, "Sparks", Vector3(0.9, 0.05, 0), Color(1.0, 0.55, 0.12), 0.035, 14, 0.7, Vector3(0, 1.4, 0), Vector2(0.2, 0.8), Vector3(0.5, 0.04, 0.1))
 	marker(parent, "TrailBase", Vector3(0.38, 0, 0))
 	marker(parent, "TrailTip", Vector3(1.65, 0, 0))
@@ -594,7 +598,7 @@ func ice_blade(parent: Node3D) -> void:
 		var x := 0.55 + float(i) * 0.24
 		mi(parent, "ShardL%d" % i, cone(0.045, 0.22 - 0.04 * float(i), 4), Vector3(x, 0, -0.1), Vector3(-90, 0, -70), guard)
 		mi(parent, "ShardR%d" % i, cone(0.045, 0.22 - 0.04 * float(i), 4), Vector3(x, 0, 0.1), Vector3(90, 0, -70), guard)
-	mi(parent, "FrostAura", cyl(0.22, 1.3, 10), Vector3(1.0, 0.0, 0), Vector3(0, 0, 90), amat(Color(0.65, 0.9, 1.0), 1.4, 0.06, 1.6, 3.0, Vector2(0.05, 0.25), 0.9, 5.0))
+	mi(parent, "FrostAura", cyl(0.22, 1.3, 10), Vector3(1.0, 0.0, 0), Vector3(0, 0, 90), amat(Color(0.65, 0.9, 1.0), 0.8, 0.03, 2.2, 3.0, Vector2(0.05, 0.25), 0.9, 5.0))
 	particles(parent, "Mist", Vector3(0.95, 0.0, 0), Color(0.75, 0.92, 1.0), 0.07, 10, 1.1, Vector3(0, -0.35, 0), Vector2(0.1, 0.4), Vector3(0.55, 0.04, 0.1))
 	marker(parent, "TrailBase", Vector3(0.4, 0, 0))
 	marker(parent, "TrailTip", Vector3(1.75, 0, 0))
@@ -626,7 +630,7 @@ func _build_twin() -> void:
 	off.set("trail_base", NodePath("LArm/LFore/LHand/Blade/TrailBase"))
 	off.set("trail_tip", NodePath("LArm/LFore/LHand/Blade/TrailTip"))
 	# orbit pivot: both blades leave the hands and circle the player during the heavy
-	var pivot := n3(off, "OrbitPivot")
+	var pivot := n3(off, "OrbitPivot", Vector3(0.0, -0.5, 0.0) - MOUNT)
 	var of := n3(pivot, "OrbitFire", Vector3(2.4, 0, 0), Vector3(0, 90, 0))
 	var fire2 := n3(of, "Blade", Vector3(-0.9, 0, 0))
 	fire_blade(fire2)
@@ -690,7 +694,7 @@ func twin_specs() -> Array:
 			spec["queue"] = Vector2(0.07, 0.26)
 			spec["follow"] = [l[2]]
 		s.append(spec)
-	s.append({"id": "twin_blades_heavy_orbit", "su": 0.2, "ac": 0.7, "rc": 0.35, "windows": [Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)], "dmg": 8.0, "style": "twin_blades_heavy_orbit_hit", "tags": ["heavy"], "hitstop": 0.05,
+	s.append({"id": "twin_blades_heavy_orbit", "ds": 5, "su": 0.2, "ac": 0.7, "rc": 0.35, "windows": [Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)], "dmg": 8.0, "style": "twin_blades_heavy_orbit_hit", "tags": ["heavy"], "hitstop": 0.05,
 		"arc": [9, 0.6, 1.5, 4.0, 180.0, 3.0, 0.5], "multi": true, "whiff": false, "hcd": 0.1})
 	s.append({"id": "twin_blades_dash_attack", "su": 0.08, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.08, 0.33)], "dmg": 18.0, "style": "twin_blades_dash_attack_hit", "tags": ["dash"], "hitstop": 0.09,
 		"arc": [3, 0.5, 1.0, 2.6, 20.0, 4.0, -1.0], "move": 3.2, "whiff": false, "hcd": 0.1})
@@ -824,17 +828,17 @@ func _build_whip() -> void:
 
 func whip_specs() -> Array:
 	var s := []
-	s.append({"id": "chain_whip_light_1", "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_1_hit", "tags": ["light"], "hitstop": 0.05,
+	s.append({"id": "chain_whip_light_1", "ds": 7, "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_1_hit", "tags": ["light"], "hitstop": 0.05,
 		"arc": [5, 0.4, 1.5, 4.8, 25.0, 1.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_2"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
-	s.append({"id": "chain_whip_light_2", "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_2_hit", "tags": ["light"], "hitstop": 0.05,
+	s.append({"id": "chain_whip_light_2", "ds": 7, "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_2_hit", "tags": ["light"], "hitstop": 0.05,
 		"arc": [5, 0.4, 1.5, 4.8, 25.0, 1.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_3"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
-	s.append({"id": "chain_whip_light_3", "su": 0.12, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.12, 0.22)], "dmg": 10.0, "style": "chain_whip_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.07,
+	s.append({"id": "chain_whip_light_3", "ds": 7, "su": 0.12, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.12, 0.22)], "dmg": 10.0, "style": "chain_whip_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.07,
 		"arc": [5, 0.45, 1.5, 4.8, 25.0, 3.0, 0.5], "cancels": [["chain_whip_heavy_spin", Vector2(0.22, 0.52)]], "hcd": 0.06})
-	s.append({"id": "chain_whip_heavy_spin", "su": 0.25, "ac": 0.2, "rc": 0.4, "windows": [Vector2(0.25, 0.45)], "dmg": 12.0, "style": "chain_whip_heavy_spin_hit", "tags": ["heavy"], "hitstop": 0.1,
+	s.append({"id": "chain_whip_heavy_spin", "ds": 4, "su": 0.25, "ac": 0.2, "rc": 0.4, "windows": [Vector2(0.25, 0.45)], "dmg": 12.0, "style": "chain_whip_heavy_spin_hit", "tags": ["heavy"], "hitstop": 0.1,
 		"arc": [9, 0.6, 2.0, 3.5, 180.0, 6.5, 0.6], "whiff": false, "hcd": 0.1})
-	s.append({"id": "chain_whip_grapple", "su": 0.2, "ac": 0.15, "rc": 0.35, "windows": [Vector2(0.2, 0.35)], "dmg": 5.0, "style": "chain_whip_heavy_grapple_hit", "tags": ["grapple"], "hitstop": 0.06,
+	s.append({"id": "chain_whip_grapple", "ds": 6, "su": 0.2, "ac": 0.15, "rc": 0.35, "windows": [Vector2(0.2, 0.35)], "dmg": 5.0, "style": "chain_whip_heavy_grapple_hit", "tags": ["grapple"], "hitstop": 0.06,
 		"arc": [3, 0.5, 1.8, 5.0, 12.0, 0.0, 0.4], "whiff": false, "hcd": 0.1})
-	s.append({"id": "chain_whip_dash_attack", "su": 0.1, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.1, 0.35)], "dmg": 14.0, "style": "chain_whip_dash_attack_hit", "tags": ["dash"], "hitstop": 0.08,
+	s.append({"id": "chain_whip_dash_attack", "ds": 5, "su": 0.1, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.1, 0.35)], "dmg": 14.0, "style": "chain_whip_dash_attack_hit", "tags": ["dash"], "hitstop": 0.08,
 		"arc": [3, 0.5, 1.5, 4.0, 20.0, 4.0, -1.0], "move": 2.5, "whiff": false, "hcd": 0.1})
 	return s
 

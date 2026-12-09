@@ -353,8 +353,11 @@ func _physics_process(delta: float) -> void:
 		move += _knock_velocity
 		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
 	if _yank_time > 0.0:
-		_yank_time = maxf(_yank_time - delta, 0.0)
-		move += _yank_vec / YANK_SECONDS
+		var yank_dt := minf(delta, _yank_time)
+		_yank_time -= yank_dt
+		if _yank_time < 0.0001:
+			_yank_time = 0.0
+		move += _yank_vec / YANK_SECONDS * (yank_dt / maxf(delta, 0.0001))
 	else:
 		move += _separation()
 	_move_clamped(move * delta)

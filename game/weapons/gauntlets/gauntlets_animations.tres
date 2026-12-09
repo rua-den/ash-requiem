@@ -97,7 +97,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.45),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, 0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.1), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -221,7 +221,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.2, 0.55),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.55, -0.25), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0.05, -0.2), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -281,7 +281,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.08, 0.2, 0.34, 0.55),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, -0.05), Vector3(0.13, -0.45, -0.25), Vector3(0.13, -0.45, -0.25), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0), Vector3(0.41, -0.95, -0.2), Vector3(0.41, -0.95, -0.2), Vector3(0.41, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_0gems"]
@@ -381,7 +381,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.18, 0.23, 0.33),
 "transitions": PackedFloat32Array(1, 0.6, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.23, 0.32, 0.10000001), Vector3(-0.23, 0.32, 0.10000001), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0.05, -0.18, 0.15), Vector3(0.05, -0.18, 0.15), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -441,7 +441,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.18, 0.33),
 "transitions": PackedFloat32Array(1, 0.6, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0.05), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.1), Vector3(0.41, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_08is8"]
@@ -541,7 +541,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.23, 0.6, 0.10000001), Vector3(-0.18, 0.6, 0.15), Vector3(-0.18, 0.6, 0.15), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0.05, 0.1, 0.15), Vector3(0.1, 0.1, 0.2), Vector3(0.1, 0.1, 0.2), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -601,7 +601,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0.1), Vector3(0.13, -0.45, -0.2), Vector3(0.13, -0.45, -0.2), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, 0.05)]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
@@ -637,7 +637,7 @@ tracks/15/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.48, 0.72),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.13, -0.45, 0), Vector3(-0.13, -0.45, 0.1), Vector3(-0.13, -0.45, -0.15), Vector3(-0.13, -0.45, -0.15), Vector3(-0.13, -0.45, 0)]
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.15), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_qko4t"]
@@ -737,7 +737,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.06, 0.17, 0.36, 0.58),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.23, 0.32, 0.10000001), Vector3(-0.28, 0.82, -0.27), Vector3(-0.28, 0.82, -0.27), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0.05, -0.18, 0.15), Vector3(0, 0.32, -0.22), Vector3(0, 0.32, -0.22), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -797,7 +797,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.17, 0.58),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0.1), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.15), Vector3(0.41, -0.95, 0.05)]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
@@ -833,7 +833,7 @@ tracks/15/keys = {
 "times": PackedFloat32Array(0, 0.17, 0.58),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.13, -0.45, 0), Vector3(-0.13, -0.45, 0.1), Vector3(-0.13, -0.45, 0)]
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.15), Vector3(0.15, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_an80p"]
@@ -933,7 +933,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.45, 0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, -0.05, 0.1), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -993,7 +993,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.13, 0.4, 0.5),
 "transitions": PackedFloat32Array(1, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, -0.1), Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, -0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_kh3yk"]
@@ -1093,7 +1093,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.33),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1217,7 +1217,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.04, 0.09, 0.15, 0.33),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.33, 0.5, 0.029999997), Vector3(-0.23, 0.5, -0.27), Vector3(-0.23, 0.5, -0.27), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(-0.05, 0, 0.08), Vector3(0.05, 0, -0.22), Vector3(0.05, 0, -0.22), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1341,7 +1341,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.33),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1465,7 +1465,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.06, 0.48),
 "transitions": PackedFloat32Array(1, 0.6, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.5, 0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.1), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1525,7 +1525,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.06, 0.13, 0.24, 0.48),
 "transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, -0.05), Vector3(0.13, -0.45, -0.2), Vector3(0.13, -0.45, -0.2), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_7p08q"]
@@ -1626,7 +1626,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.8, 1.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.52, -0.05), Vector3(-0.28, 0.5, -0.05)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0.02, 0), Vector3(0, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1686,7 +1686,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.8, 1.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
 }
 
 [sub_resource type="Animation" id="Animation_sb3r7"]
@@ -1787,7 +1787,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.25, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.28, 0.54, -0.05), Vector3(-0.28, 0.5, -0.05), Vector3(-0.28, 0.54, -0.05)]
+"values": [Vector3(0, 0.04, 0), Vector3(0, 0, 0), Vector3(0, 0.04, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1847,7 +1847,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.25, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0), Vector3(0.13, -0.45, 0)]
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
@@ -1883,7 +1883,7 @@ tracks/15/keys = {
 "times": PackedFloat32Array(0, 0.25, 0.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.13, -0.45, 0), Vector3(-0.13, -0.45, 0), Vector3(-0.13, -0.45, 0)]
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.05)]
 }
 
 [resource]

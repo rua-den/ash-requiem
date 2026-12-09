@@ -102,9 +102,9 @@ size = Vector3(0.16, 0.05, 0.08)
 render_priority = 0
 shader = ExtResource("3_kr2dr")
 shader_parameter/color = Color(1, 0.5, 0.12, 1)
-shader_parameter/energy = 1.6
-shader_parameter/fresnel_power = 1.6
-shader_parameter/base_alpha = 0.06
+shader_parameter/energy = 1.0
+shader_parameter/fresnel_power = 2.0
+shader_parameter/base_alpha = 0.04
 shader_parameter/noise_scale = 4.0
 shader_parameter/scroll = Vector2(0, -1.2)
 shader_parameter/breakup = 0.9
@@ -135,82 +135,82 @@ rings = 3
 [sub_resource type="Gradient" id="Gradient_15742"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[node name="TwinRig" type="Node3D" unique_id=384839962]
+[node name="TwinRig" type="Node3D" unique_id=80402923]
 script = ExtResource("1_tbrce")
 trail_base = NodePath("Blade/TrailBase")
 trail_tip = NodePath("Blade/TrailTip")
 trail_base_2 = NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailBase")
 trail_tip_2 = NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailTip")
 
-[node name="Blade" type="Node3D" parent="." unique_id=1867519567]
+[node name="Blade" type="Node3D" parent="." unique_id=650692405]
 
-[node name="Hilt" type="MeshInstance3D" parent="Blade" unique_id=1097313261]
+[node name="Hilt" type="MeshInstance3D" parent="Blade" unique_id=1237864784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
 material_override = SubResource("ShaderMaterial_cy2qt")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_kimpg")
 
-[node name="Guard" type="MeshInstance3D" parent="Blade" unique_id=55342968]
+[node name="Guard" type="MeshInstance3D" parent="Blade" unique_id=1641444132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0, 0)
 material_override = SubResource("ShaderMaterial_cg5n3")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gr2g2")
 
-[node name="Blade" type="MeshInstance3D" parent="Blade" unique_id=167143018]
+[node name="Blade" type="MeshInstance3D" parent="Blade" unique_id=1119553258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0)
 material_override = SubResource("ShaderMaterial_r7ml3")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_u1okw")
 
-[node name="TipCap" type="MeshInstance3D" parent="Blade" unique_id=1387387205]
+[node name="TipCap" type="MeshInstance3D" parent="Blade" unique_id=65954822]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1.8, 1.57, 0, 0)
 material_override = SubResource("ShaderMaterial_r7ml3")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_mc10p")
 
-[node name="ToothL0" type="MeshInstance3D" parent="Blade" unique_id=231311173]
+[node name="ToothL0" type="MeshInstance3D" parent="Blade" unique_id=1301854730]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 0.78, 0, -0.14)
 material_override = SubResource("ShaderMaterial_s5tew")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_1f340")
 
-[node name="ToothR0" type="MeshInstance3D" parent="Blade" unique_id=720351254]
+[node name="ToothR0" type="MeshInstance3D" parent="Blade" unique_id=894931838]
 transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 0.78, 0, 0.14)
 material_override = SubResource("ShaderMaterial_s5tew")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hc1q0")
 
-[node name="ToothL1" type="MeshInstance3D" parent="Blade" unique_id=1543759641]
+[node name="ToothL1" type="MeshInstance3D" parent="Blade" unique_id=840655356]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 1.04, 0, -0.14)
 material_override = SubResource("ShaderMaterial_s5tew")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vlf1q")
 
-[node name="ToothR1" type="MeshInstance3D" parent="Blade" unique_id=1870341001]
+[node name="ToothR1" type="MeshInstance3D" parent="Blade" unique_id=39815720]
 transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 1.04, 0, 0.14)
 material_override = SubResource("ShaderMaterial_s5tew")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_mqycy")
 
-[node name="ToothL2" type="MeshInstance3D" parent="Blade" unique_id=1894275081]
+[node name="ToothL2" type="MeshInstance3D" parent="Blade" unique_id=77826888]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 1.3, 0, -0.14)
 material_override = SubResource("ShaderMaterial_s5tew")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vul2e")
 
-[node name="ToothR2" type="MeshInstance3D" parent="Blade" unique_id=1617861554]
+[node name="ToothR2" type="MeshInstance3D" parent="Blade" unique_id=2089282284]
 transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 1.3, 0, 0.14)
 material_override = SubResource("ShaderMaterial_s5tew")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_28x6d")
 
-[node name="HeatShimmer" type="MeshInstance3D" parent="Blade" unique_id=736474226]
+[node name="HeatShimmer" type="MeshInstance3D" parent="Blade" unique_id=1491096362]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.95, 0, 0)
 material_override = SubResource("ShaderMaterial_wl8s4")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_v5w51")
 
-[node name="Sparks" type="CPUParticles3D" parent="Blade" unique_id=2029216740]
+[node name="Sparks" type="CPUParticles3D" parent="Blade" unique_id=649880195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.05, 0)
 cast_shadow = 0
 amount = 14
@@ -225,8 +225,8 @@ initial_velocity_min = 0.2
 initial_velocity_max = 0.8
 color_ramp = SubResource("Gradient_15742")
 
-[node name="TrailBase" type="Marker3D" parent="Blade" unique_id=364946688]
+[node name="TrailBase" type="Marker3D" parent="Blade" unique_id=33245720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0, 0)
 
-[node name="TrailTip" type="Marker3D" parent="Blade" unique_id=1426672111]
+[node name="TrailTip" type="Marker3D" parent="Blade" unique_id=2021711179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, 0)
