@@ -16,3 +16,5 @@ max_correction_degrees = 15.0
 payload = {&"damage": 24.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.0, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.1, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"heavy_finish_hit"}
 source_constraint = 1
 destination_constraint = 1
+whiff_cancelable = false
+hit_cancel_delay = 0.1

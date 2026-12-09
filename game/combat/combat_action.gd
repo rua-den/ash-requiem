@@ -34,3 +34,10 @@ enum HitResetPolicy { NONE, RESET_PER_WINDOW }
 @export var destination_constraint: DestinationConstraint = DestinationConstraint.PRESERVE
 @export var multi_hit: bool = false
 @export var hit_reset_policy: HitResetPolicy = HitResetPolicy.NONE
+
+## Seconds after active ends (into recovery) before dodge/guard may cancel, when this instance landed a hit.
+@export var hit_cancel_delay: float = 0.05
+## Fraction of recovery that must elapse before dodge/guard may cancel a whiffed instance.
+@export var whiff_cancel_fraction: float = 0.7
+## False = a whiffed instance cannot be dodge/guard-cancelled at all (must finish).
+@export var whiff_cancelable: bool = true
