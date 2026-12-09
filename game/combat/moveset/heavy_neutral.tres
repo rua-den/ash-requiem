@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_action")
 action_id = &"heavy_neutral"
-animation_key = &"heavy_finish_anim"
+animation_key = &"heavy_neutral_anim"
 startup_seconds = 0.25
 active_seconds = 0.1
 recovery_seconds = 0.3

@@ -11,6 +11,7 @@ const SUBDIVISIONS := 3
 const FADE_OUT_SECONDS := 0.08
 const LEAD_IN_SECONDS := 0.02
 const MIN_SAMPLE_DELTA := 0.002
+const RIBBON_INNER := 0.45
 const COLOR_LIGHT := Color(0.72, 0.9, 1.0)
 const COLOR_HEAVY := Color(1.0, 0.52, 0.12)
 const COLOR_DASH := Color(0.15, 0.95, 1.0)
@@ -90,8 +91,9 @@ func _read_state() -> Dictionary:
 	return result
 
 func _push_sample() -> void:
-	var base_pos := _base.global_position
 	var tip_pos := _tip.global_position
+	# Ribbon covers only the outer blade so the arc reads as a slash, not a solid fan.
+	var base_pos := _base.global_position.lerp(tip_pos, RIBBON_INNER)
 	if not _bases.is_empty() and _bases[0].distance_to(base_pos) < MIN_SAMPLE_DELTA and _tips[0].distance_to(tip_pos) < MIN_SAMPLE_DELTA:
 		return
 	_bases.push_front(base_pos)
@@ -116,7 +118,7 @@ func _rebuild() -> void:
 		var index := mini(step / SUBDIVISIONS, count - 2)
 		var t := float(step - index * SUBDIVISIONS) / float(SUBDIVISIONS)
 		var u := float(step) / float(steps)
-		var alpha := pow(1.0 - u, 1.3) * 0.9 * _fade
+		var alpha := pow(1.0 - u, 2.2) * 0.75 * _fade
 		_mesh.surface_set_color(Color(_color.r, _color.g, _color.b, alpha * 0.3))
 		_mesh.surface_add_vertex(_spline(_bases, index, t))
 		_mesh.surface_set_color(Color(_color.r, _color.g, _color.b, alpha))

@@ -158,6 +158,8 @@ func _start_next_wave() -> void:
 		_spawn_grunt()
 		return
 	wave += 1
+	if director != null and director.has_method("set_wave"):
+		director.set_wave(wave)
 	if hud != null and hud.has_method("flash"):
 		hud.flash("WAVE %d" % wave)
 	for i in mini(wave, MAX_ENEMIES):

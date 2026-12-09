@@ -9,7 +9,7 @@ point_count = 2
 [resource]
 script = ExtResource("1_action")
 action_id = &"dash_attack"
-animation_key = &"heavy_finish_anim"
+animation_key = &"dash_attack_anim"
 startup_seconds = 0.1
 active_seconds = 0.3
 recovery_seconds = 0.25
