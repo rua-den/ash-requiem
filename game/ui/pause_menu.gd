@@ -89,6 +89,8 @@ func is_open() -> bool:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
+	# A button press below can change the scene and pull this node out of the tree; keep the viewport.
+	var vp := get_viewport()
 	if is_open() and controls_menu.visible:
 		return  # the controls screen handles its own input; game stays paused
 	if is_open() and loadout_picker.visible:
@@ -98,16 +100,16 @@ func _input(event: InputEvent) -> void:
 			resume()
 		else:
 			open()
-		get_viewport().set_input_as_handled()
+		vp.set_input_as_handled()
 	elif is_open():
-		var f := get_viewport().gui_get_focus_owner() as Button
+		var f := vp.gui_get_focus_owner() as Button
 		var dir := InputSettings.nav_direction(event)
 		if dir != 0 and f != null and not event.is_action_pressed("ui_up") and not event.is_action_pressed("ui_down"):
 			_buttons[(maxi(_buttons.find(f), 0) + dir + _buttons.size()) % _buttons.size()].grab_focus()
-			get_viewport().set_input_as_handled()
+			vp.set_input_as_handled()
 		elif event.is_action_pressed("attack") and f != null:
 			f.pressed.emit()
-			get_viewport().set_input_as_handled()
+			vp.set_input_as_handled()
 
 func _on_controls() -> void:
 	_box.visible = false
@@ -144,6 +146,10 @@ func open() -> void:
 
 func resume() -> void:
 	_apply_pending_loadout()
+	if player != null and is_instance_valid(player):
+		var collector: Variant = player.get("collector")
+		if collector is Node and (collector as Node).has_method("resync_from_devices"):
+			(collector as Node).call("resync_from_devices")
 	controls_menu.visible = false
 	loadout_picker.visible = false
 	_box.visible = true
@@ -153,8 +159,10 @@ func resume() -> void:
 func _restart() -> void:
 	_pending_loadout = false  # the reloaded arena reads the saved loadout itself
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
 
 func _menu() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
