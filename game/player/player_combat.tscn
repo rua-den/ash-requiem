@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://game/player/weapon_presenter.gd" id="11_presenter"]
 [ext_resource type="Script" path="res://game/vfx/sword_trail.gd" id="12_trail"]
 [ext_resource type="Shader" path="res://game/vfx/shaders/character_rim.gdshader" id="rim_shader"]
+[ext_resource type="Script" path="res://game/animation/procedural_locomotion.gd" id="loco_script"]
 
 [sub_resource type="BoxMesh" id="ArmUpperMesh"]
 size = Vector3(0.38, 0.15, 0.15)
@@ -303,6 +304,9 @@ material_override = SubResource("ShieldMaterial")
 
 [node name="WeaponPresenter" type="Node" parent="." index="4"]
 script = ExtResource("11_presenter")
+
+[node name="Locomotion" type="Node" parent="."]
+script = ExtResource("loco_script")
 
 [node name="SwordTrail" type="MeshInstance3D" parent="." index="5"]
 script = ExtResource("12_trail")
