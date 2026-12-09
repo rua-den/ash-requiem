@@ -54,10 +54,11 @@ var _broke_this_hit := false
 
 func _init() -> void:
 	_cone_tele = _make_tele("Telegraph", REACH, 70.0)
-	_sweep_tele = _make_tele("SweepTelegraph", SWEEP_RADIUS, 180.0)
+	_sweep_tele = _make_tele("SweepTelegraph", SWEEP_RADIUS, 180.0, true)
 
-func _make_tele(node_name: String, r: float, half_angle: float) -> Node3D:
+func _make_tele(node_name: String, r: float, half_angle: float, unblockable := false) -> Node3D:
 	var t := AshAttackTelegraph.new()
+	t.unblockable = unblockable
 	t.name = node_name
 	t.radius = r
 	t.half_angle_deg = half_angle
@@ -236,7 +237,7 @@ func _on_hit() -> void:
 		num_color = Color(1, 1, 1, 1)
 	elif was_broken:
 		num_color = Color(1.0, 0.75, 0.15, 1)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, big or was_broken, num_color)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, big or was_broken, num_color, issen)
 	_update_hp_bar()
 	_update_bar()
 	hit_taken.emit(self, event)

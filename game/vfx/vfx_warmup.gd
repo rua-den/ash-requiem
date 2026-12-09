@@ -26,8 +26,8 @@ func _ready() -> void:
 	for i in ASH_BURSTS:
 		AshBurst.spawn(self, Vector3.ZERO)
 	# Glyph atlas: every digit at both damage-number sizes.
-	for big in [false, true]:
-		var n := AshDamageNumber.spawn(self, Vector3.ZERO, 10.0, big)
+	for tier in 3:
+		var n := AshDamageNumber.spawn(self, Vector3.ZERO, 10.0, tier == 1, Color(0, 0, 0, 0), tier == 2)
 		if n != null:
 			n.text = "0123456789"
 	var telegraph := AshAttackTelegraph.new()

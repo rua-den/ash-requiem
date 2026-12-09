@@ -6,9 +6,9 @@ uniform vec4 stone_b : source_color = vec4(0.2, 0.195, 0.215, 1.0);
 uniform vec4 grout : source_color = vec4(0.055, 0.05, 0.06, 1.0);
 uniform vec4 puddle_tint : source_color = vec4(0.07, 0.075, 0.095, 1.0);
 uniform vec4 moss : source_color = vec4(0.1, 0.095, 0.105, 1.0);
-// engraved ritual circle (abstract glyphs, not real text) glowing faint ember
+// engraved ritual circle (abstract glyphs, not real text) dim ash-gold engraving (kept desaturated so enemy red telegraphs own the floor)
 uniform float glyph_strength : hint_range(0.0, 1.0) = 0.0;
-uniform vec4 glyph_color : source_color = vec4(1.0, 0.34, 0.12, 1.0);
+uniform vec4 glyph_color : source_color = vec4(0.78, 0.6, 0.32, 1.0);
 // outer ground: ragged broken edge (0 = disabled)
 uniform float edge_half = 0.0;
 uniform float tile_size = 2.0;
@@ -17,7 +17,7 @@ uniform float puddle_amount : hint_range(0.0, 1.0) = 0.45;
 uniform float moss_amount : hint_range(0.0, 1.0) = 0.25;
 uniform float ring_radius = 10.6;
 uniform float ring_strength : hint_range(0.0, 1.0) = 0.0;
-uniform vec4 ring_color : source_color = vec4(0.5, 0.1, 0.08, 1.0);
+uniform vec4 ring_color : source_color = vec4(0.46, 0.38, 0.24, 1.0);
 varying vec3 wpos;
 
 float sdbox(vec2 p, vec2 c, vec2 hs) {
@@ -98,7 +98,7 @@ void fragment() {
 	float r = length(wpos.xz);
 	float ring = (1.0 - smoothstep(0.03, 0.14, abs(r - ring_radius))) * ring_strength;
 	ring *= 0.55 + 0.45 * fbm(p * 6.0);
-	col = mix(col, ring_color.rgb, ring * 0.7);
+	col = mix(col, ring_color.rgb, ring * 0.5);
 	float glow = 0.0;
 	if (glyph_strength > 0.0) {
 		float a = atan(wpos.z, wpos.x);
@@ -115,8 +115,8 @@ void fragment() {
 		float eye = 1.0 - smoothstep(0.55, 0.6, r);
 		float mark = clamp(g + rings * 0.8 + spokes + petal * 0.9 + eye * 0.7, 0.0, 1.0);
 		mark *= 0.6 + 0.4 * fbm(p * 5.0);
-		float pulse = 0.65 + 0.35 * sin(TIME * 0.7 + r * 0.5);
-		col = mix(col, vec3(0.12, 0.07, 0.07), mark * 0.55 * glyph_strength);
+		float pulse = 0.8 + 0.2 * sin(TIME * 0.6 + r * 0.5);
+		col = mix(col, vec3(0.09, 0.085, 0.08), mark * 0.5 * glyph_strength);
 		glow = mark * pulse * glyph_strength;
 	}
 	float edge_e = 1.0;
@@ -130,5 +130,5 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.88, 0.7, n), 0.12, pud);
 	SPECULAR = mix(0.35, 0.9, pud);
-	EMISSION = ring_color.rgb * ring * 0.55 + puddle_tint.rgb * pud * 0.5 + glyph_color.rgb * glow * 0.3 + glyph_color.rgb * (1.0 - smoothstep(0.0, 0.6, edge_e)) * step(0.001, edge_half) * 0.25;
+	EMISSION = ring_color.rgb * ring * 0.2 + puddle_tint.rgb * pud * 0.5 + glyph_color.rgb * glow * 0.14 + glyph_color.rgb * (1.0 - smoothstep(0.0, 0.6, edge_e)) * step(0.001, edge_half) * 0.25;
 }

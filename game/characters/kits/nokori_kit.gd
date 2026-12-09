@@ -102,7 +102,7 @@ func _on_enemy_hit(enemy: Node, receiver: HitReceiver, event: Dictionary) -> voi
 	crits += 1
 	var pos := (enemy as Node3D).global_position
 	AshHitSpark.spawn(fx_parent(), pos + Vector3(0, 1.1, 0), Vector3.ZERO, Color(1.0, 0.18, 0.14), 34, 8.0, 0.1)
-	AshDamageNumber.spawn(fx_parent(), pos + Vector3(0, 3.0, 0), bonus, true, Color(1.0, 0.25, 0.2))
+	AshDamageNumber.spawn(fx_parent(), pos + Vector3(0, 3.0, 0), bonus, true, Color(1.0, 0.25, 0.2), true)
 
 func _on_enemy_killed(_enemy: Node) -> void:
 	if _clock - _last_dodge_start <= REFUND_WINDOW and refund_dodge_charge():
