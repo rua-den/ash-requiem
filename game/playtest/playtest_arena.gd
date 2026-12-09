@@ -1,0 +1,205 @@
+extends Node3D
+
+const PLAYER_SCENE := "res://game/player/player_combat.tscn"
+const GRUNT_SCENE := "res://game/enemy/grunt.tscn"
+const DIRECTOR_SCRIPT := "res://game/enemy/grunt_director.gd"
+const CAMERA_SCENE := "res://game/camera/combat_camera.tscn"
+const HUD_SCENE := "res://game/ui/playtest_hud.tscn"
+const PAUSE_SCRIPT := "res://game/ui/pause_menu.gd"
+
+const FLOOR_SIZE := 24.0
+const WALL_HEIGHT := 0.8
+const ARENA_RADIUS := 11.0
+const SPAWN_RADIUS := 9.5
+const FIRST_STABLE_ID := 201
+const WAVE_DELAY := 2.0
+const MAX_ENEMIES := 5
+
+var player: Node3D
+var director: Node
+var selector: AshTargetSelector
+var camera_rig: Node3D
+var hud: Node
+var pause_menu: Node
+var grunts: Array = []
+var wave := 0
+var kills := 0
+var elapsed := 0.0
+var dead := false
+var training := false
+var ready_ok := false
+var missing: Array[String] = []
+var _next_id := FIRST_STABLE_ID
+var _wave_timer := 0.0
+var _grunt_scene: PackedScene
+var _rng := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	training = PlaytestSession.is_training()
+	_rng.randomize()
+	_build_world()
+	var player_scene := _load_scene(PLAYER_SCENE)
+	_grunt_scene = _load_scene(GRUNT_SCENE)
+	var camera_scene := _load_scene(CAMERA_SCENE)
+	if camera_scene != null:
+		camera_rig = camera_scene.instantiate()
+		add_child(camera_rig)
+	var hud_scene := _load_scene(HUD_SCENE)
+	if hud_scene != null:
+		hud = hud_scene.instantiate()
+		add_child(hud)
+	var pause_script := load(PAUSE_SCRIPT) as GDScript
+	if pause_script != null:
+		pause_menu = pause_script.new()
+		add_child(pause_menu)
+	if player_scene == null or _grunt_scene == null:
+		push_warning("PlaytestArena: missing scene(s): %s" % ", ".join(missing))
+		return
+	if ResourceLoader.exists(DIRECTOR_SCRIPT):
+		var director_script := load(DIRECTOR_SCRIPT) as GDScript
+		director = director_script.new()
+		add_child(director)
+	selector = AshTargetSelector.new()
+	add_child(selector)
+	player = player_scene.instantiate()
+	add_child(player)
+	var motor := player.get_node_or_null("Motor") as Node3D
+	if camera_rig != null and camera_rig.has_method("bind_anchors") and motor != null:
+		camera_rig.bind_anchors(motor, null, 0.0)
+	if player.has_method("configure_targeting"):
+		player.configure_targeting(selector, camera_rig, grunts)
+	if player.has_signal("damaged"):
+		player.connect("damaged", _on_player_damaged)
+	if player.has_signal("died"):
+		player.connect("died", _on_player_died)
+	ready_ok = true
+	_wave_timer = 0.5
+
+func _load_scene(path: String) -> PackedScene:
+	if not ResourceLoader.exists(path):
+		missing.append(path)
+		return null
+	return load(path) as PackedScene
+
+func _build_world() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.012, 0.016, 0.026)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.35, 0.38, 0.5)
+	env.ambient_light_energy = 0.8
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-55, -35, 0)
+	light.light_energy = 1.2
+	add_child(light)
+	_add_box("Floor", Vector3(0, -0.1, 0), Vector3(FLOOR_SIZE, 0.2, FLOOR_SIZE), Color(0.08, 0.1, 0.15))
+	var half := FLOOR_SIZE * 0.5 - 0.1
+	var wall_color := Color(0.25, 0.22, 0.2)
+	_add_box("WallN", Vector3(0, WALL_HEIGHT * 0.5, -half), Vector3(FLOOR_SIZE, WALL_HEIGHT, 0.2), wall_color)
+	_add_box("WallS", Vector3(0, WALL_HEIGHT * 0.5, half), Vector3(FLOOR_SIZE, WALL_HEIGHT, 0.2), wall_color)
+	_add_box("WallE", Vector3(half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
+	_add_box("WallW", Vector3(-half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
+
+func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
+	var body := StaticBody3D.new()
+	body.name = box_name
+	body.collision_layer = 1
+	body.position = pos
+	var shape := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	shape.shape = bs
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mesh.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mesh.material_override = mat
+	body.add_child(mesh)
+	add_child(body)
+
+func _physics_process(delta: float) -> void:
+	if not ready_ok or dead:
+		return
+	elapsed += delta
+	if grunts.is_empty():
+		_wave_timer -= delta
+		if _wave_timer <= 0.0:
+			_start_next_wave()
+
+func _process(_delta: float) -> void:
+	if hud == null or not hud.has_method("set_stats"):
+		return
+	var stats := {"training": training, "wave": wave, "kills": kills, "time": elapsed,
+		"enemies_left": grunts.size(), "hp": 0.0, "max_hp": 1.0, "state": "(no player)"}
+	if player != null:
+		var hp: Variant = player.get("health")
+		var max_hp: Variant = player.get("max_health")
+		stats["hp"] = hp if hp != null else 0.0
+		stats["max_hp"] = max_hp if max_hp != null else 1.0
+		if player.has_method("get_state_label"):
+			stats["state"] = player.get_state_label()
+	hud.set_stats(stats)
+
+func _start_next_wave() -> void:
+	if training:
+		wave = 1
+		_spawn_grunt()
+		return
+	wave += 1
+	if hud != null and hud.has_method("flash"):
+		hud.flash("WAVE %d" % wave)
+	for i in mini(wave, MAX_ENEMIES):
+		_spawn_grunt()
+
+func _spawn_grunt() -> void:
+	var grunt := _grunt_scene.instantiate()
+	var player_pos := Vector3.ZERO
+	var motor := player.get_node_or_null("Motor") as Node3D
+	if motor != null:
+		player_pos = motor.global_position
+	var away := Vector2(-player_pos.x, -player_pos.z)
+	var base_angle := away.angle() if away.length() > 1.0 else _rng.randf() * TAU
+	var angle := base_angle + _rng.randf_range(-0.9, 0.9)
+	var pos := Vector3(cos(angle) * SPAWN_RADIUS, 0.0, sin(angle) * SPAWN_RADIUS)
+	pos.x = clampf(pos.x, -SPAWN_RADIUS, SPAWN_RADIUS)
+	pos.z = clampf(pos.z, -SPAWN_RADIUS, SPAWN_RADIUS)
+	grunt.position = pos
+	add_child(grunt)
+	if grunt.has_method("setup"):
+		grunt.setup(player, director, _next_id, ARENA_RADIUS)
+	_next_id += 1
+	if grunt.has_signal("died"):
+		grunt.connect("died", _on_grunt_died)
+	grunts.append(grunt)
+	_refresh_candidates()
+
+func _on_grunt_died(grunt: Node) -> void:
+	grunts.erase(grunt)
+	kills += 1
+	_refresh_candidates()
+	if grunts.is_empty():
+		_wave_timer = WAVE_DELAY
+
+func _refresh_candidates() -> void:
+	if player != null and player.has_method("set_target_candidates"):
+		player.set_target_candidates(grunts)
+
+func _on_player_damaged(result: Variant = null) -> void:
+	if result is Dictionary and result.get("result", "") == "perfect_guard" and hud != null and hud.has_method("flash"):
+		hud.flash("PERFECT GUARD!", 0.9)
+
+func _on_player_died() -> void:
+	dead = true
+	if hud != null and hud.has_method("show_death"):
+		hud.show_death()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		get_tree().paused = false
+		get_tree().reload_current_scene()
