@@ -7,6 +7,7 @@ const KEY_J := 74
 const KEY_K := 75
 const KEY_F := 70
 const KEY_L := 76
+const KEY_W := 87
 
 var _failures: Array[String] = []
 var _checks := 0
@@ -57,7 +58,7 @@ func _run() -> void:
 	_check(_player.action_runner != null and _player.action_runner.validation_errors.is_empty(), "moveset validates: %s" % str(_player.action_runner.validation_errors))
 	_check(_player.get_state_label() == "idle", "idle label: " + _player.get_state_label())
 
-	# Light chain J J J (queue window is 0.25..0.35s of each 0.4s action)
+	# Light chain J J J (queue window is 0.10..0.40s of each 0.4s action; presses are buffered)
 	_key(KEY_J, true); _key(KEY_J, false)
 	await _frames(2)
 	_check(_player.get_state_label() == "attack:light_opener", "light opener: " + _player.get_state_label())
@@ -89,6 +90,41 @@ func _run() -> void:
 	await _frames(3)
 	_check(_player.get_state_label() == "attack:heavy_neutral", "heavy neutral: " + _player.get_state_label())
 	await _frames(60)
+
+	# Buffering: J mashed early (during startup) continues the chain.
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(2)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(1)
+	_check(_player.get_feedback_state().buffered_input == "attack", "buffered_input reported: " + str(_player.get_feedback_state()))
+	await _frames(14)
+	_check(_player.get_state_label() == "attack:light_follow", "early J mash continues chain: " + _player.get_state_label())
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(15)
+	_check(_player.get_state_label() == "attack:light_finish", "mash reaches finish: " + _player.get_state_label())
+	await _frames(60)
+	# K from opener works (cancels once the active phase ended).
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(4)
+	_key(KEY_K, true); _key(KEY_K, false)
+	await _frames(14)
+	_check(_player.get_state_label() == "attack:heavy_finish", "K from opener: " + _player.get_state_label())
+	await _frames(70)
+	# J right after an action ends starts a new opener immediately; K after heavy_neutral then J chains on.
+	_key(KEY_K, true); _key(KEY_K, false)
+	await _frames(25)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(20)
+	_check(_player.get_state_label() == "attack:light_opener", "J buffered through heavy_neutral starts opener: " + _player.get_state_label())
+	await _frames(60)
+	# Steering during startup only (30% speed), rooted while active.
+	var steer_from := _pos()
+	_key(KEY_W, true)
+	_key(KEY_J, true); _key(KEY_J, false)
+	await _frames(5)
+	_check(_player.get_state_label() == "attack:light_opener" and steer_from.distance_to(_pos()) > 0.02, "startup steering %.3f" % steer_from.distance_to(_pos()))
+	_key(KEY_W, false)
+	await _frames(70)
 
 	# Dodge
 	var before := _pos()
@@ -149,13 +185,54 @@ func _run() -> void:
 	await _frames(30)
 	_check(_player.get_state_label() == "idle", "recovered from hitstun: " + _player.get_state_label())
 
+	# Guard faces the enemy while moving away, slow walk allowed.
+	_player.reset_player()
+	await _frames(3)
+	var foe := AshTargetCandidate.new()
+	foe.stable_id = 77
+	root.add_child(foe)
+	foe.global_position = _pos() + Vector3(0, 0, 6)
+	_player.set_target_candidates([foe])
+	var guard_from := _pos()
+	_key(KEY_L, true)
+	_key(KEY_W, true)
+	await _frames(40)
+	var to_foe: Vector3 = (foe.global_position - _pos()); to_foe.y = 0.0
+	to_foe = to_foe.normalized()
+	_check(_player.is_guarding(), "guarding while moving")
+	_check(_player.motor.facing.dot(to_foe) > 0.95, "guard faces enemy: %s vs %s" % [_player.motor.facing, to_foe])
+	var walked := guard_from.distance_to(_pos())
+	_check(walked > 0.5 and walked < 1.6, "guard slow walk %.2f" % walked)
+	_check(_player.get_feedback_state().guard_facing.dot(to_foe) > 0.95, "feedback guard_facing")
+	_check(_player.receive_enemy_attack({"damage": 10.0, "attacker_position": foe.global_position, "attacker_id": 77}) == "guard", "guard holds while walking away")
+	_key(KEY_W, false)
+	_key(KEY_L, false)
+	foe.queue_free()
+	_player.set_target_candidates([])
+	await _frames(4)
+
+	# Post-hit invulnerability
+	_player.reset_player()
+	await _frames(3)
+	var hit_pos := _pos() + Vector3(0, 0, -2)
+	_check(_player.receive_enemy_attack({"damage": 10.0, "attacker_position": hit_pos, "attacker_id": 5}) == "hit", "iframe setup hit")
+	await _frames(17)
+	_check(_player.get_state_label() != "hitstun" and _player.get_feedback_state().invulnerable, "invulnerable after hitstun ends")
+	_check(_player.receive_enemy_attack({"damage": 10.0, "attacker_position": hit_pos, "attacker_id": 5}) == "invulnerable", "i-frame blocks hit")
+	_check(_player.health == 90.0, "i-frame no damage %s" % _player.health)
+	await _frames(30)
+	_check(not _player.get_feedback_state().invulnerable, "i-frames expire")
+	_check(_player.receive_enemy_attack({"damage": 10.0, "attacker_position": hit_pos, "attacker_id": 5}) == "hit", "hit lands after i-frames")
+	await _frames(45)
+	_player.reset_player()
+
 	# reset restores health
 	_player.reset_player()
 	_check(_player.health == 100.0, "reset health")
 
 	# Death
 	_check(_player.receive_enemy_attack({"damage": 60.0, "attacker_position": _pos() + Vector3(0, 0, -2), "attacker_id": 3}) == "hit", "lethal 1")
-	await _frames(25)
+	await _frames(45)
 	_check(_died_count == 0, "not dead yet")
 	_check(_player.receive_enemy_attack({"damage": 60.0, "attacker_position": _pos() + Vector3(0, 0, -2), "attacker_id": 3}) == "hit", "lethal 2")
 	_check(_died_count == 1 and _player.is_dead() and _player.get_state_label() == "dead", "died signal")

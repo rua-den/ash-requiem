@@ -8,8 +8,13 @@ const DODGE_INVULN_TICKS := 12
 const DODGE_SPEED := 8.0
 const DODGE_COOLDOWN_TICKS := 9
 const DASH_WINDOW_TICKS := 9
-const PERFECT_GUARD_TICKS := 9
-const HITSTUN_TICKS := 18
+const PERFECT_GUARD_TICKS := 12
+const HITSTUN_TICKS := 15
+const POST_HIT_INVULN_TICKS := 24
+const INPUT_BUFFER_TICKS := 18
+const STARTUP_STEER_FACTOR := 0.3
+const GUARD_WALK_FACTOR := 0.35
+const RECOVERY_MOVE_CANCEL := 0.6
 const KNOCKBACK_SPEED := 4.0
 const KNOCKBACK_TICKS := 8
 const EDGE_WINDOW_TICKS := 8
@@ -61,6 +66,8 @@ var _guard_start_tick := -1000
 var _hitstun_left := 0
 var _knock_dir := Vector3.ZERO
 var _dash_dir := Vector3.FORWARD
+var _invuln_left := 0
+var _guard_facing := Vector3.ZERO
 
 func _ready() -> void:
 	collector.auto_advance = false
@@ -68,6 +75,8 @@ func _ready() -> void:
 		action_runner = ActionRunner.new()
 		action_runner.configure(action_set, action_animation_library, action_opener_id)
 		action_runner.neutral_heavy_id = neutral_heavy_id
+		if combat_extras:
+			action_runner.buffer_ticks = INPUT_BUFFER_TICKS
 	var animation_player := get_node_or_null(action_animation_player_path) as AnimationPlayer
 	if animation_player != null and action_animation_library != null:
 		animation_driver = PlayerAnimationDriver.new()
@@ -272,12 +281,15 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		outcome = "dodge"
 	elif _guarding and _is_frontal(attacker_position):
 		outcome = "perfect_guard" if physics_tick - _guard_start_tick <= PERFECT_GUARD_TICKS else "guard"
+	elif _invuln_left > 0:
+		outcome = "invulnerable"
 	var applied := damage if outcome == "hit" else 0.0
 	if outcome == "hit":
 		health = maxf(health - damage, 0.0)
 		_clear_combat_state()
 		_runner_reset("hit")
 		_hitstun_left = HITSTUN_TICKS
+		_invuln_left = HITSTUN_TICKS + POST_HIT_INVULN_TICKS
 		var away := motor.global_position - attacker_position if attacker_position.is_finite() else -motor.facing
 		away.y = 0.0
 		_knock_dir = away.normalized() if away.length_squared() > 0.000001 else -motor.facing
@@ -286,6 +298,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	if outcome == "hit" and health <= 0.0:
 		_dead = true
 		_hitstun_left = 0
+		_invuln_left = 0
 		died.emit()
 	return outcome
 
@@ -306,6 +319,8 @@ func _clear_combat_state() -> void:
 	_guarding = false
 	_guard_start_tick = -1000
 	_hitstun_left = 0
+	_invuln_left = 0
+	_guard_facing = Vector3.ZERO
 	_knock_dir = Vector3.ZERO
 
 func _runner_reset(reason: String) -> void:
@@ -324,16 +339,20 @@ func _consume_edge(action: StringName) -> bool:
 	var tick := int(collector.get("collector_tick"))
 	return not collector.consume_edge(action, "pressed", tick - EDGE_WINDOW_TICKS, tick).is_empty()
 
-func _can_interrupt_action() -> bool:
+func _can_interrupt_action(allow_light_startup := false) -> bool:
 	if action_runner == null or action_runner.current_action == null:
 		return true
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
+	if allow_light_startup and phase == "startup" and String(action_runner.current_action_id).begins_with("light"):
+		return true
 	return phase == "recovery" or phase == "terminal" or phase == "neutral"
 
 func _physics_combat(delta: float) -> void:
 	var dir := _world_direction()
 	var request: Dictionary = {}
 	var free := false
+	if _invuln_left > 0:
+		_invuln_left -= 1
 	if _dead:
 		collector.reset_input()
 		_runner_reset("dead")
@@ -356,6 +375,7 @@ func _physics_combat(delta: float) -> void:
 	_target_available = _step_optional_targeting() if not _dead else false
 	if free and action_runner != null:
 		if melee_hitbox != null and melee_hitbox.is_feedback_held():
+			action_runner.buffer_inputs(collector)
 			melee_hitbox.skip_held_step()
 		else:
 			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector, _target_available)
@@ -383,7 +403,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		else:
 			return _dodge_step()
 	elif grounded:
-		if tick >= _dodge_ready_tick and _can_interrupt_action() and _consume_edge(&"dodge"):
+		if tick >= _dodge_ready_tick and _can_interrupt_action(true) and _consume_edge(&"dodge"):
 			_start_dodge(dir)
 			return _dodge_step()
 		if tick - _dodge_end_tick <= DASH_WINDOW_TICKS and (action_runner == null or action_runner.current_action == null) and _dash_available() and _consume_edge(&"attack"):
@@ -395,8 +415,13 @@ func _decide_request(dir: Vector3) -> Dictionary:
 			_guarding = true
 			_guard_start_tick = tick
 			_runner_reset("guard")
-		return {"velocity": Vector3.ZERO, "facing": dir}
+		_guard_facing = _guard_face_direction()
+		var guard_request := {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * GUARD_WALK_FACTOR}
+		if _guard_facing != Vector3.ZERO:
+			guard_request["facing"] = _guard_facing
+		return guard_request
 	_guarding = false
+	_guard_facing = Vector3.ZERO
 	return _action_request(dir)
 
 func _dash_available() -> bool:
@@ -438,6 +463,45 @@ func _action_request(dir: Vector3) -> Dictionary:
 			return {"velocity": _dash_dir * (action.movement_distance_m / span), "facing": _dash_dir}
 		return {}
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
-	if phase == "startup" or phase == "active":
-		return {"velocity": Vector3.ZERO, "facing": dir}
+	if phase == "startup":
+		if dir == Vector3.ZERO:
+			return {"velocity": Vector3.ZERO}
+		return {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * STARTUP_STEER_FACTOR, "facing": dir}
+	if phase == "active":
+		return {"velocity": Vector3.ZERO}
+	if phase == "recovery" and dir != Vector3.ZERO and action_runner.buffer_ticks > 0 and action_runner.get_buffered_action() == &"":
+		var rec_start := action.startup_seconds + action.active_seconds
+		if elapsed >= rec_start + action.recovery_seconds * RECOVERY_MOVE_CANCEL:
+			action_runner.reset("move_cancel", collector)
 	return {}
+
+## Current target if live, otherwise the nearest live candidate; ZERO when none.
+func _guard_face_direction() -> Vector3:
+	var best: Node3D = null
+	var selected_id := int(_target_snapshot.get("selected_id", 0))
+	if selected_id > 0:
+		var picked := _find_candidate(selected_id) as Node3D
+		if picked != null and bool(picked.get("alive")) and bool(picked.get("enabled")):
+			best = picked
+	if best == null:
+		var best_d := INF
+		for candidate in _valid_candidates():
+			var c := candidate as Node3D
+			if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
+				continue
+			var d := c.global_position.distance_squared_to(motor.global_position)
+			if d < best_d:
+				best_d = d
+				best = c
+	if best == null:
+		return Vector3.ZERO
+	var to := best.global_position - motor.global_position
+	to.y = 0.0
+	return to.normalized() if to.length_squared() > 0.000001 else Vector3.ZERO
+
+func get_feedback_state() -> Dictionary:
+	var dodge_invuln := _dodge_left > 0 and _dodge_age <= DODGE_INVULN_TICKS
+	var buffered := ""
+	if action_runner != null:
+		buffered = String(action_runner.get_buffered_action())
+	return {"invulnerable": _invuln_left > 0 or dodge_invuln, "buffered_input": buffered, "guard_facing": _guard_facing}

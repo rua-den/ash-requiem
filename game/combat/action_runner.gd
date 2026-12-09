@@ -10,6 +10,9 @@ var animation_library: AnimationLibrary
 var opener_id: StringName = &""
 ## Optional: action started by a heavy_attack press from neutral (empty = disabled).
 var neutral_heavy_id: StringName = &""
+## Input buffering (0 = legacy edge-window behaviour). When > 0 an attack/heavy press is remembered for
+## this many collector ticks (latest press wins) and fires at the earliest legal moment.
+var buffer_ticks := 0
 var validation_errors: Array[Dictionary] = []
 var current_action: CombatAction
 var current_action_id: StringName = &""
@@ -18,6 +21,9 @@ var instance_id := 0
 var queued_destination: StringName = &""
 var last_decision: Dictionary = {"action": &"", "decision": "neutral", "reason": "idle", "sequence": -1}
 var _index: Dictionary = {}
+var _buffered_action: StringName = &""
+var _buffered_tick := 0
+var _buffered_sequence := -1
 var _configured := false
 
 func configure(action_set: Array[CombatAction], library: AnimationLibrary, opener: StringName) -> Array[Dictionary]:
@@ -42,6 +48,8 @@ func step(simulation_tick: int, grounded: bool, collector: Node, target_availabl
 	if not _configured or collector == null:
 		last_decision.reason = "not_configured"
 		return snapshot()
+	if buffer_ticks > 0:
+		return _step_buffered(simulation_tick, grounded, collector, target_available)
 	var queued_started := false
 	if current_action != null:
 		elapsed_ticks += 1
@@ -62,6 +70,7 @@ func reset(reason := "reset", collector: Node = null) -> void:
 	current_action_id = &""
 	elapsed_ticks = 0
 	queued_destination = &""
+	_buffered_action = &""
 	last_decision = {"action": &"", "decision": "reset", "reason": reason, "sequence": -1}
 	_discard_owned_edges(collector)
 
@@ -161,6 +170,84 @@ func _resolve_queue(_simulation_tick: int, grounded: bool, target_available: boo
 		return true
 	last_decision = {"action": &"attack", "decision": "drop", "reason": "queued_destination_ineligible", "sequence": -1}
 	queued_destination = &""
+	return false
+
+func get_buffered_action() -> StringName:
+	return _buffered_action
+
+## Pulls fresh attack/heavy presses out of the collector into the buffer (latest press wins).
+func buffer_inputs(collector: Node) -> void:
+	if buffer_ticks <= 0 or collector == null:
+		return
+	var collector_tick := int(collector.get("collector_tick"))
+	for pending in collector.peek_edges():
+		if pending["edge"] != "pressed" or pending["action"] not in ["attack", "heavy_attack"]:
+			continue
+		var edge: Dictionary = collector.consume_edge(StringName(pending["action"]), "pressed", int(pending["tick"]), int(pending["tick"]))
+		if edge.is_empty():
+			continue
+		if int(edge["sequence"]) > _buffered_sequence:
+			_buffered_action = StringName(edge["action"])
+			_buffered_tick = int(edge["tick"])
+			_buffered_sequence = int(edge["sequence"])
+	if _buffered_action != &"" and collector_tick - _buffered_tick > buffer_ticks:
+		last_decision = {"action": _buffered_action, "decision": "drop", "reason": "buffer_expired", "sequence": _buffered_sequence}
+		_buffered_action = &""
+
+func _step_buffered(_simulation_tick: int, grounded: bool, collector: Node, target_available: bool) -> Dictionary:
+	if current_action != null:
+		elapsed_ticks += 1
+		if _at_or_after_end():
+			current_action = null
+			current_action_id = &""
+			elapsed_ticks = 0
+			queued_destination = &""
+			last_decision = {"action": &"", "decision": "natural_end", "reason": "completed", "sequence": -1}
+	buffer_inputs(collector)
+	if _buffered_action != &"":
+		_fire_buffered(grounded, target_available)
+	return snapshot()
+
+func _fire_buffered(grounded: bool, target_available: bool) -> void:
+	var action := _buffered_action
+	var sequence := _buffered_sequence
+	if current_action == null:
+		if action == &"attack" and _eligible(_index.get(opener_id), grounded, target_available):
+			_start(_index[opener_id])
+			last_decision = {"action": action, "decision": "start", "reason": "opener", "sequence": sequence}
+		elif action == &"heavy_attack" and neutral_heavy_id != &"" and _eligible(_index.get(neutral_heavy_id), grounded, target_available):
+			_start(_index[neutral_heavy_id])
+			last_decision = {"action": action, "decision": "start", "reason": "neutral_heavy", "sequence": sequence}
+		else:
+			last_decision = {"action": action, "decision": "reject", "reason": "neutral_ineligible", "sequence": sequence}
+		_buffered_action = &""
+		return
+	var t := float(elapsed_ticks) / TICKS_PER_SECOND
+	var active_end := current_action.startup_seconds + current_action.active_seconds
+	if t < active_end - TIME_EPSILON:
+		return
+	if action == &"attack":
+		for destination in current_action.follow_up_ids:
+			var candidate: CombatAction = _index.get(destination)
+			if _after_window_start(current_action.queue_windows, t) and _eligible(candidate, grounded, target_available):
+				_start(candidate)
+				last_decision = {"action": action, "decision": "start", "reason": "buffered_follow_up", "sequence": sequence}
+				_buffered_action = &""
+				return
+	elif action == &"heavy_attack":
+		for row in current_action.cancels:
+			var candidate: CombatAction = _index.get(row[&"destination_id"])
+			if t >= (row[&"window"] as Vector2).x - TIME_EPSILON and _eligible(candidate, grounded, target_available):
+				_start(candidate)
+				last_decision = {"action": action, "decision": "cancel", "reason": "buffered_cancel", "sequence": sequence}
+				_buffered_action = &""
+				return
+	# no legal transition from this action: stay buffered until it ends (then fires from neutral).
+
+func _after_window_start(windows: Array[Vector2], t: float) -> bool:
+	for window in windows:
+		if t >= window.x - TIME_EPSILON:
+			return true
 	return false
 
 func has_action(action_id: StringName) -> bool:
