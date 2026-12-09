@@ -16,6 +16,7 @@ const HITSTOP_PROBE_SCRIPT := "res://tests/integration/p2_f09_hitstop_probe.gd"
 const COMBAT_DEBUG_PROBE_SCRIPT := "res://tests/integration/p2_f10_combat_debug_probe.gd"
 const COMBAT_CORE_PROBE_SCRIPT := "res://tests/integration/p2_f11_core_probe.gd"
 const LIGHT_CHAIN_PROBE_SCRIPT := "res://tests/integration/p3_f01_light_chain_probe.gd"
+const HEAVY_BRANCH_PROBE_SCRIPT := "res://tests/integration/p3_f02_heavy_branch_probe.gd"
 const FAILURE_SCRIPT := "res://tests/unit/intentional_failure.gd"
 
 var _results: Array[Dictionary] = []
@@ -75,6 +76,21 @@ func _run_smoke() -> void:
 	await _run_combat_debug_probe()
 	await _run_combat_core_probe()
 	await _run_light_chain_probe()
+	await _run_heavy_branch_probe()
+
+func _run_heavy_branch_probe() -> void:
+	if not ResourceLoader.exists(HEAVY_BRANCH_PROBE_SCRIPT):
+		_results.append(_failure("p3_f02_heavy_branch_probe", "fixture_missing", "required script %s was not found" % HEAVY_BRANCH_PROBE_SCRIPT)); return
+	var script := load(HEAVY_BRANCH_PROBE_SCRIPT) as Script
+	var fixture: Variant = script.new() if script != null else null
+	if fixture == null or not fixture.has_method("run_fixture"):
+		_results.append(_failure("p3_f02_heavy_branch_probe", "fixture_malformed", "script must provide run_fixture(seed)")); return
+	root.add_child(fixture); await process_frame
+	var result: Variant = await fixture.run_fixture(DEFAULT_SEED)
+	fixture.queue_free(); await process_frame
+	if not _valid_result(result, "p3_f02_heavy_branch_probe"):
+		_results.append(_failure("p3_f02_heavy_branch_probe", "malformed_result", "fixture result must include status, assertions, and failures"))
+	else: _results.append(result)
 
 func _run_light_chain_probe() -> void:
 	if not ResourceLoader.exists(LIGHT_CHAIN_PROBE_SCRIPT):

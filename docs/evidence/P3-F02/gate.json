@@ -2,6 +2,18 @@
   "schema_version": 1,
   "feature_id": "P3-F02",
   "spec": "docs/features/P3-F02-heavy-or-delayed-branch.md",
+  "lane": {
+    "owned_paths": [
+      "game/combat/light_chain/heavy_finish.tres",
+      "game/combat/light_chain/heavy_finish_animation.tres",
+      "tests/integration/p3_f02_heavy_branch_probe.gd",
+      "tests/scenarios/p3_f02_heavy_branch_lab.gd",
+      "tests/scenarios/p3_f02_heavy_branch_lab.tscn"
+    ],
+    "hub_claims": [
+      "tests/test_runner.gd"
+    ]
+  },
   "candidate_commit": null,
   "readiness": {
     "verdict": "READY",
