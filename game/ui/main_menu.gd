@@ -77,8 +77,7 @@ func _build_menu() -> void:
 	column.offset_bottom = 255.0
 	column.add_theme_constant_override("separation", 5)
 	_box = column
-	var serif := SystemFont.new()
-	serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "Liberation Serif", "DejaVu Serif"])
+	var serif: Font = AshUiTheme.serif()
 	_label(column, "C O M B A T   L A B", 15, EMBER)
 	var ash := _label(column, "ASH", 88, INK)
 	ash.add_theme_font_override("font", serif)

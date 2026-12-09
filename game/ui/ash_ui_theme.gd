@@ -11,12 +11,17 @@ const GOLD := Color("d9b36a")
 const PANEL := Color(0.04, 0.035, 0.05, 0.72)
 const PANEL_EDGE := Color(0.45, 0.32, 0.29, 0.45)
 
-static var _serif: SystemFont
+static var _serif: FontVariation
 
-static func serif() -> SystemFont:
+## Serif with LINING figures (Georgia's old-style numerals make "1" read as "r" in HUD numbers).
+## Cambria is first because it ships lining figures; "lnum" is requested for fonts that support it.
+static func serif() -> Font:
 	if _serif == null:
-		_serif = SystemFont.new()
-		_serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "Liberation Serif", "DejaVu Serif"])
+		var base := SystemFont.new()
+		base.font_names = PackedStringArray(["Cambria", "Times New Roman", "Liberation Serif", "DejaVu Serif", "Georgia"])
+		_serif = FontVariation.new()
+		_serif.base_font = base
+		_serif.opentype_features = {"lnum": 1}
 	return _serif
 
 ## Wide-spaced uppercase for a "small caps" look.

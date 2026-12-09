@@ -9,7 +9,7 @@ extends WeaponRig
 
 const LINKS := 18
 const LINK_LEN := 0.27
-const TRAIL_BACK := 3
+const TRAIL_BACK := 5
 
 @export var reach := 0.12
 @export var curl := 0.0

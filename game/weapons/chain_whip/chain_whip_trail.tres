@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_7bod4")
-color_light = Color(1, 0.55, 0.2, 1)
+color_light = Color(1, 0.38, 0.08, 1)
 color_heavy = Color(1, 0.35, 0.1, 1)
 color_dash = Color(1, 0.8, 0.5, 1)
-width_inner = 0.6
-fade_s = 0.14
+width_inner = 0.3
+fade_s = 0.3

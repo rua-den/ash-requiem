@@ -153,12 +153,17 @@ func _build_kagari() -> Node3D:
 		var tail := _pivot(breathe, "SwayBowTail" + ("L" if side < 0.0 else "R"), Vector3(side * 0.07, 0.0, 0.3))
 		_mesh(tail, "Tail", _box(Vector3(0.1, 0.6, 0.02)), crimson, Vector3(0, -0.3, 0.01), Vector3(0, 0, 0))
 		_mesh(tail, "TailEnd", _box(Vector3(0.1, 0.05, 0.022)), gold, Vector3(0, -0.57, 0.01))
-	# Detached sleeves.
+	# Detached furisode sleeves: a tapered upper panel, a nested swaying hem layer (own Sway pivot so
+	# it lags the shoulder), crimson lining and trim. Wide in Z, thin in X, flaring toward the hem.
 	for side in [-1.0, 1.0]:
-		var sleeve := _pivot(breathe, "SwaySleeve" + ("L" if side < 0.0 else "R"), Vector3(side * 0.34, 0.47, 0.0), Vector3(0, 0, -side * 12))
-		_mesh(sleeve, "Sleeve", _box(Vector3(0.12, 0.55, 0.36)), ivory, Vector3(side * 0.06, -0.27, 0.04))
-		_mesh(sleeve, "SleeveTrim", _box(Vector3(0.125, 0.045, 0.37)), crimson, Vector3(side * 0.06, -0.54, 0.04))
-		_mesh(sleeve, "SleeveEdge", _box(Vector3(0.02, 0.5, 0.37)), crimson, Vector3(side * 0.125, -0.27, 0.04))
+		var tag := "L" if side < 0.0 else "R"
+		var sleeve := _pivot(breathe, "SwaySleeve" + tag, Vector3(side * 0.34, 0.47, 0.0), Vector3(0, 0, -side * 12))
+		_mesh(sleeve, "Sleeve", _cyl(0.07, 0.15, 0.34, 14), ivory, Vector3(side * 0.05, -0.17, 0.03), Vector3(0, 0, side * 3), Vector3(0.55, 1.0, 1.25))
+		_mesh(sleeve, "SleeveEdge", _cyl(0.012, 0.03, 0.33, 6), crimson, Vector3(side * 0.095, -0.17, 0.03), Vector3(0, 0, side * 3), Vector3(0.7, 1.0, 2.6))
+		var hem := _pivot(sleeve, "SwaySleeveHem" + tag, Vector3(side * 0.05, -0.33, 0.03), Vector3(0, 0, side * 4))
+		_mesh(hem, "SleeveLayer", _cyl(0.15, 0.2, 0.3, 14), cream, Vector3(side * 0.005, -0.15, 0.0), Vector3(0, 0, -side * 2), Vector3(0.5, 1.0, 1.3))
+		_mesh(hem, "SleeveLining", _cyl(0.17, 0.215, 0.07, 14), crimson, Vector3(side * 0.005, -0.285, 0.0), Vector3(0, 0, -side * 2), Vector3(0.5, 1.0, 1.3))
+		_mesh(hem, "SleeveTrim", _cyl(0.205, 0.21, 0.02, 14), gold, Vector3(side * 0.005, -0.31, 0.0), Vector3(0, 0, -side * 2), Vector3(0.5, 1.0, 1.3))
 	_mesh(breathe, "HandL", _sphere(0.05, 10), skin, Vector3(-0.37, -0.08, -0.14))
 	# Head, long hair, ribbons, bells.
 	_mesh(breathe, "Neck", _cyl(0.06, 0.07, 0.12, 10), skin, Vector3(0, 0.6, 0))
