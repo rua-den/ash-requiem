@@ -1,0 +1,506 @@
+name: P3-F02 Windows evidence QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      operator_session:
+        description: Codex agent session operating the native QA harness
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native:
+    name: Native Windows ${{ matrix.case }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [T04, T05]
+    env:
+      EVIDENCE_CASE: ${{ matrix.case }}
+      OPERATOR_SESSION: ${{ inputs.operator_session }}
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify and unpack exact CI artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          @'
+          """Fetch immutable Windows CI archives without re-exporting the executable."""
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import subprocess
+          import zipfile
+
+          BUILDS = {
+              "candidate": ("16241524981", "50d072186bd57344f7a00f6f8639de6075ff403e",
+                            "e4ac883adfcce0553c979f7cc8a023ef4d693059086e98ba45f6361f4712e4b2",
+                            "2f1b88ba5fc6ac2f2bf5829b8eb0a4b26ff21950e71eb6b0ea3bb7cf03643a6a"),
+              "baseline": ("16055969943", "2f079796b52fa6f9a7b9842624345ea160ad06d9",
+                           "b64908f92c6472b3018ea06425d62e0a1777dd2422cc973e63517421aaaa5804",
+                           "9d5af4ed022d81cfd3e37389417b427eccda1e69c13f68c0f2a5004e9cd96339"),
+          }
+
+          def digest(path):
+              with path.open("rb") as file:
+                  return hashlib.file_digest(file, "sha256").hexdigest()
+
+          evidence = Path("evidence")
+          evidence.mkdir(exist_ok=True)
+          operator_session = os.environ.get("OPERATOR_SESSION", "")
+          if not re.fullmatch(r"codex://threads/[0-9a-f-]{36}", operator_session):
+              raise RuntimeError("a real Codex operator session URI is required")
+          entries = {}
+          for name in ("candidate", "baseline") if os.environ["EVIDENCE_CASE"] == "T05" else ("candidate",):
+              artifact, source, archive_hash, exe_hash = BUILDS[name]
+              archive_path = Path(f"{name}.zip")
+              endpoint = f"repos/rua-den/ash-requiem/actions/artifacts/{artifact}/zip"
+              with archive_path.open("wb") as output:
+                  subprocess.run(["gh", "api", endpoint], stdout=output, check=True)
+              if digest(archive_path) != archive_hash:
+                  raise RuntimeError(f"{name} archive SHA-256 mismatch")
+              with zipfile.ZipFile(archive_path) as archive:
+                  target = archive.read("p0-f06-windows-target-sha.log").decode("utf-8-sig").strip()
+                  if target != source:
+                      raise RuntimeError(f"{name} source SHA mismatch")
+                  directory = evidence / name
+                  directory.mkdir()
+                  executable = directory / "ASH_REQUIEM.exe"
+                  executable.write_bytes(archive.read("build/windows/ASH_REQUIEM.exe"))
+                  if digest(executable) != exe_hash:
+                      raise RuntimeError(f"{name} executable SHA-256 mismatch")
+                  for filename in archive.namelist():
+                      if filename.startswith("p0-f06-windows-") and filename.endswith(".log"):
+                          (directory / Path(filename).name).write_bytes(archive.read(filename))
+                  bootstrap = (directory / "p0-f06-windows-launch-stdout.log").read_text(
+                      encoding="utf-8-sig", errors="replace")
+                  if not all(marker in bootstrap for marker in
+                             ("D3D12", "ASH_REQUIEM_BOOTSTRAP_READY", "ASH_REQUIEM_BOOTSTRAP_FRAME_READY")):
+                      raise RuntimeError(f"{name} native CI bootstrap proof is incomplete")
+              entries[name] = {"artifact_id": artifact, "source_sha": source,
+                               "archive_sha256": archive_hash, "exe_sha256": exe_hash}
+          (evidence / "run-identity.json").write_text(json.dumps({
+              "builds": entries, "candidate_tree": "b79326477815c474f485b62fdb7084b29a0b90b9",
+              "os": platform.platform(), "dispatcher": os.environ["GITHUB_TRIGGERING_ACTOR"],
+              "operator_session": operator_session,
+              "run": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "qa_commit": os.environ["GITHUB_SHA"],
+              "input_method": "agent-operated Windows scan-code keyboard events for T04",
+          }, indent=2), encoding="utf-8")
+          '@ | Set-Content prepare.py -Encoding utf8
+          python prepare.py
+      - name: Run native case and record raw data
+        shell: pwsh
+        run: |
+          @'
+          """Run exact Windows development exports and retain raw native evidence."""
+          from datetime import datetime, timezone
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          ROOT = Path("evidence").resolve()
+          DATA = Path(os.environ["APPDATA"]) / "Godot" / "app_userdata" / "ASH REQUIEM"
+          HEAVY_LAB = "res://tests/scenarios/p3_f02_heavy_branch_lab.tscn"
+          LIGHT_LAB = "res://tests/scenarios/p3_f01_light_chain_lab.tscn"
+
+          def read_rows(path):
+              return [json.loads(line) for line in path.read_text(encoding="utf-8-sig").splitlines()]
+
+          def fail_unless(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+
+          def record(path, row):
+              with path.open("a", encoding="utf-8") as output:
+                  output.write(json.dumps(row) + "\n")
+
+          def args(exe, lab, cap, *flags):
+              return [str(exe), lab, "--rendering-driver", "d3d12", "--audio-driver", "Dummy",
+                      "--resolution", "1280x720", "--position", "0,0", "--disable-vsync",
+                      "--max-fps", str(cap), "--", *flags]
+
+          def launch(exe, lab, cap, run_dir, *flags):
+              run_dir.mkdir()
+              command = args(exe, lab, cap, *flags)
+              (run_dir / "command.json").write_text(json.dumps(command), encoding="utf-8")
+              with (run_dir / "game.log").open("wb") as output:
+                  return subprocess.Popen(command, cwd=exe.parent, stdout=output, stderr=subprocess.STDOUT)
+
+          def normalize(rows):
+              ignored = {"timestamp_usec", "overlay_label", "overlay_snapshot"}
+              return [{k: v for k, v in row.items() if k not in ignored and not k.startswith("p3_f02_")}
+                      for row in rows]
+
+          def replay_matrix():
+              suites = {
+                  "baseline": ("baseline", LIGHT_LAB, "--p3-f01-replay", "--p3-f01-log-name="),
+                  "light": ("candidate", HEAVY_LAB, "--p3-f02-light-replay", "--p3-f02-log-name="),
+                  "heavy": ("candidate", HEAVY_LAB, "--p3-f02-replay", "--p3-f02-log-name="),
+              }
+              states, results = {}, []
+              result_path = ROOT / "replay-comparison.json"
+              for cap in (30, 60, 120):
+                  for route, (build, lab, flag, tag_flag) in suites.items():
+                      tag = f"t05-{route}-{cap}"
+                      folder = ROOT / tag
+                      raw = DATA / f"p2_f06_action_lab_{tag}.jsonl"
+                      raw.unlink(missing_ok=True)
+                      with launch(ROOT / build / "ASH_REQUIEM.exe", lab, cap, folder, flag, tag_flag + tag) as game:
+                          try:
+                              exit_code = game.wait(timeout=30)
+                          finally:
+                              if game.poll() is None:
+                                  game.kill()
+                          fail_unless(exit_code == 0, f"{tag} launch exited {exit_code}")
+                      trace = folder / "trace.jsonl"
+                      shutil.copyfile(raw, trace)
+                      log = (folder / "game.log").read_text(errors="replace")
+                      fail_unless("D3D12" in log and "ERROR:" not in log, f"{tag} renderer or runtime error")
+                      events = read_rows(trace)
+                      physics = [row for row in events if row["event"] == "physics"]
+                      ticks = [row["tick"] for row in physics]
+                      fail_unless(ticks == list(range(1, 481)), f"{tag} physics rows")
+                      fail_unless(events[0]["physics_hz"] == 60 and events[-1]["status"] == "PASS",
+                                  f"{tag} trace boundary or physics rate")
+                      render = [row["timestamp_usec"] for row in events if row["event"] == "render"]
+                      offsets = [time - render[0] for time in render]
+                      bins = [sum(i * 1_000_000 <= time < (i + 1) * 1_000_000 for time in offsets)
+                              for i in range(offsets[-1] // 1_000_000)]
+                      mean = (len(render) - 1) * 1_000_000 / offsets[-1]
+                      stable = any(all(abs(fps - cap) <= cap * .1 for fps in bins[i:i+5])
+                                   for i in range(len(bins) - 4))
+                      heavy = route == "heavy"
+                      starts = [row["tick"] for i, row in enumerate(physics)
+                                if row["action_id"] and (not i or row["instance_id"] != physics[i-1]["instance_id"])]
+                      hits = [row["tick"] for i, row in enumerate(physics)
+                              if i and row["hit_count"] > physics[i-1]["hit_count"]]
+                      holds = [row["tick"] for row in physics if row["attacker_held"]]
+                      neutral = next(row["tick"] for row in physics if row["tick"] > hits[-1] and not row["action_id"])
+                      hp = physics[-1]["health"]
+                      expected = ([30, 57, 76], [36, 63, 88], 118, 54) if heavy else (
+                                  [30, 57, 84], [36, 63, 90], 111, 62)
+                      fail_unless((starts, hits, neutral, hp) == expected, f"{tag} gameplay timing")
+                      expected_holds = [tick for start, length in zip(hits, (3, 3, 6 if heavy else 3))
+                                        for tick in range(start + 1, start + length + 1)]
+                      fail_unless(holds == expected_holds, f"{tag} hitstop")
+                      states[route, cap] = normalize(physics)
+                      results.append({"route": route, "cap": cap, "mean_fps": mean, "bins": bins,
+                                      "cadence_pass": abs(mean - cap) <= cap * .1 and stable,
+                                      "rows": len(physics), "started": starts, "hits": hits,
+                                      "held": holds, "neutral": neutral, "health": hp,
+                                      "trace_sha256": hashlib.sha256(trace.read_bytes()).hexdigest()})
+                      result_path.write_text(json.dumps({"runs": results}, indent=2), encoding="utf-8")
+              cross_cap = all(states[route, cap] == states[route, 30] for route in suites for cap in (60, 120))
+              baseline = all(states["light", cap] == states["baseline", cap] for cap in (30, 60, 120))
+              result_path.write_text(json.dumps({"runs": results, "cross_cap": cross_cap,
+                                                "light_matches_baseline": baseline}, indent=2), encoding="utf-8")
+              fail_unless(cross_cap and baseline and all(row["cadence_pass"] for row in results),
+                          "T05 cadence or authoritative comparison failed")
+
+          def manual_capture():
+              import ctypes
+              from ctypes import wintypes
+              import re
+              import threading
+              import time
+
+              ffmpeg = shutil.which("ffmpeg")
+              fail_unless(ffmpeg, "T04 requires native video capture on the runner")
+              win = ctypes.WinDLL("user32", use_last_error=True)
+              callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+              win.GetForegroundWindow.restype = wintypes.HWND
+              win.SetForegroundWindow.argtypes = [wintypes.HWND]
+              win.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+              win.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+              win.IsWindowVisible.argtypes = [wintypes.HWND]
+              class KeyInput(ctypes.Structure):
+                  _fields_ = [("virtual_key", wintypes.WORD), ("scan", wintypes.WORD),
+                              ("flags", wintypes.DWORD), ("time", wintypes.DWORD),
+                              ("extra", ctypes.c_size_t)]
+
+              class MouseInput(ctypes.Structure):
+                  _fields_ = [("x", wintypes.LONG), ("y", wintypes.LONG), ("data", wintypes.DWORD),
+                              ("flags", wintypes.DWORD), ("time", wintypes.DWORD), ("extra", ctypes.c_size_t)]
+
+              class InputData(ctypes.Union):
+                  _fields_ = [("keyboard", KeyInput), ("mouse", MouseInput)]
+
+              class Input(ctypes.Structure):
+                  _fields_ = [("kind", wintypes.DWORD), ("data", InputData)]
+
+              win.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int]
+              win.SendInput.restype = wintypes.UINT
+              win.EnumWindows.argtypes = [callback_type, wintypes.LPARAM]
+              win.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+              win.PostMessageW.restype = wintypes.BOOL
+              scans = {"W": 0x11, "J": 0x24, "K": 0x25, "R": 0x13, "F1": 0x3B}
+
+              def find_window(pid):
+                  matches = []
+                  @callback_type
+                  def visit(hwnd, _):
+                      owner = wintypes.DWORD()
+                      win.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+                      title = ctypes.create_unicode_buffer(512)
+                      if owner.value == pid and win.IsWindowVisible(hwnd) and win.GetWindowTextW(hwnd, title, 512):
+                          matches.append((hwnd, title.value))
+                      return True
+                  win.EnumWindows(visit, 0)
+                  return matches[0] if matches else None
+
+              def get_rows_while_writing(raw):
+                  if not raw.exists():
+                      return []
+                  with raw.open("rb") as stream:
+                      stream.seek(max(0, raw.stat().st_size - 256_000))
+                      lines = stream.read().split(b"\n")
+                  result = []
+                  for line in lines[1:-1]:
+                      try:
+                          result.append(json.loads(line))
+                      except (ValueError, UnicodeError):
+                          continue
+                  return result
+
+              frame_pattern = re.compile(
+                  r"\bn:\s*(\d+).*?\bpts_time:(\S+).*?\bstdev:\[([0-9.]+)"
+              )
+
+              def frame_info(line, captured_ns):
+                  match = frame_pattern.search(line)
+                  if match is None:
+                      return None
+                  index, pts, luma_sd = match.groups()
+                  return {"frame": int(index), "pts_seconds": float(pts),
+                          "observed_ns": captured_ns, "luma_sd": float(luma_sd)}
+
+              def preflight(title, folder):
+                  command = [ffmpeg, "-hide_banner", "-f", "gdigrab", "-framerate", "60",
+                             "-draw_mouse", "0", "-i", "title=" + title, "-vf", "format=yuv420p,showinfo",
+                             "-frames:v", "12", "-f", "null", "NUL"]
+                  result = subprocess.run(command, capture_output=True, timeout=12)
+                  diagnostics = result.stderr.decode(errors="replace")
+                  (folder / "preflight.log").write_text(diagnostics, encoding="utf-8")
+                  frames = [row for line in diagnostics.splitlines()
+                            if (row := frame_info(line, 0)) is not None]
+                  fail_unless(result.returncode == 0 and len(frames) >= 8 and
+                              sum(row["luma_sd"] > 3 for row in frames) >= 8,
+                              "native capture preflight returned no usable game content")
+
+              def one_attempt(case, number, hidden, correction):
+                  tag = f"t04-{case}-{number}"
+                  folder = ROOT / tag
+                  raw = DATA / f"p3_f02_human_{tag}.jsonl"
+                  raw.unlink(missing_ok=True)
+                  game = launch(ROOT / "candidate" / "ASH_REQUIEM.exe", HEAVY_LAB, 60, folder,
+                                "--p3-f02-human-capture", "--p3-f02-log-name=" + tag)
+                  video = None
+                  capture_thread = None
+                  capture_frames = []
+                  try:
+                      deadline = time.monotonic() + 15
+                      while time.monotonic() < deadline:
+                          window = find_window(game.pid)
+                          if window and raw.exists() and raw.stat().st_size > 1_000:
+                              break
+                          fail_unless(game.poll() is None, f"{tag} game exited before a visible window")
+                          time.sleep(.10)
+                      else:
+                          raise RuntimeError(f"{tag} interactive game window or live telemetry unavailable")
+                      hwnd, title = window
+                      win.SetForegroundWindow(hwnd)
+                      time.sleep(.1)
+                      fail_unless(win.GetForegroundWindow() == hwnd, f"{tag} game cannot get keyboard focus")
+
+                      if case == "light" and number == 1:
+                          preflight(title, folder)
+
+                      def key(name, hold=.033, launch_time=None):
+                          if launch_time is not None:
+                              time.sleep(max(0, launch_time - time.monotonic()))
+                          fail_unless(win.GetForegroundWindow() == hwnd, f"{tag} keyboard focus was lost")
+                          for down in (True, False):
+                              record(folder / "keys.jsonl", {"key": name, "pressed": down,
+                                     "utc": datetime.now(timezone.utc).isoformat(),
+                                     "monotonic_ns": time.monotonic_ns()})
+                              event = Input(1, InputData(keyboard=KeyInput(
+                                  0, scans[name], 0x0008 | (0 if down else 0x0002), 0, 0)))
+                              count = win.SendInput(1, ctypes.byref(event), ctypes.sizeof(Input))
+                              fail_unless(count == 1, f"{tag} Windows input injection failed")
+                              if down:
+                                  time.sleep(hold)
+
+                      latest = next((row for row in reversed(get_rows_while_writing(raw))
+                                     if row.get("event") == "physics"), None)
+                      fail_unless(latest is not None, f"{tag} unavailable overlay state")
+                      if latest["p3_f02_overlay_visible"] == hidden:
+                          key("F1")
+                          time.sleep(.25)
+
+                      capture_command = [ffmpeg, "-y", "-hide_banner", "-f", "gdigrab", "-framerate", "60",
+                                         "-draw_mouse", "0", "-i", "title=" + title, "-vf", "format=yuv420p,showinfo", "-c:v", "libx264",
+                                         "-preset", "ultrafast", "-fps_mode", "passthrough",
+                                         str(folder / "capture.mp4")]
+                      (folder / "capture-command.json").write_text(json.dumps(capture_command), encoding="utf-8")
+                      video = subprocess.Popen(capture_command, stdin=subprocess.PIPE,
+                                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+                      def capture_frames_and_log():
+                          with (folder / "capture.log").open("wb") as raw_log:
+                              for raw_line in video.stderr:
+                                  observed = time.monotonic_ns()
+                                  raw_log.write(raw_line)
+                                  frame = frame_info(raw_line.decode(errors="replace"), observed)
+                                  if frame is not None:
+                                      capture_frames.append(frame)
+                                      record(folder / "video-frames.jsonl", frame)
+
+                      capture_thread = threading.Thread(target=capture_frames_and_log, daemon=True)
+                      capture_thread.start()
+                      frame_deadline = time.monotonic() + 8
+                      while len(capture_frames) < 8 and video.poll() is None and time.monotonic() < frame_deadline:
+                          time.sleep(.05)
+                      fail_unless(len(capture_frames) >= 8 and
+                                  sum(frame["luma_sd"] > 3 for frame in capture_frames) >= 8,
+                                  f"{tag} capture did not produce usable starting frames")
+                      record(folder / "keys.jsonl", {"event": "capture-running",
+                             "utc": datetime.now(timezone.utc).isoformat(), "monotonic_ns": time.monotonic_ns()})
+                      key("R")
+                      time.sleep(.22)
+                      key("W", hold=.25)
+                      time.sleep(.16)
+                      origin = time.monotonic()
+                      key("J", launch_time=origin)
+                      key("J", launch_time=origin + .317 + correction)
+                      third = .867 if case == "late" else .767
+                      key("J" if case == "light" else "K", launch_time=origin + third + correction)
+                      if case == "reset":
+                          key("R", launch_time=origin + .88 + correction)
+                      time.sleep(.92)
+                      video.stdin.write(b"q\n")
+                      video.stdin.flush()
+                      video.wait(timeout=10)
+                      capture_thread.join(timeout=5)
+                      fail_unless(video.returncode == 0 and (folder / "capture.mp4").stat().st_size > 10_000,
+                                  f"{tag} capture failed")
+                      fail_unless(win.PostMessageW(hwnd, 0x0010, 0, 0), f"{tag} could not close game cleanly")
+                      fail_unless(game.wait(timeout=8) == 0, f"{tag} game exit failed")
+                      log = (folder / "game.log").read_text(errors="replace")
+                      fail_unless("D3D12" in log and "ERROR:" not in log, f"{tag} renderer or runtime error")
+                  finally:
+                      for child in (video, game):
+                          if child is not None and child.poll() is None:
+                              child.kill()
+                              child.wait(timeout=5)
+                      if capture_thread is not None:
+                          capture_thread.join(timeout=5)
+                      if raw.exists():
+                          shutil.copyfile(raw, folder / "trace.jsonl")
+
+                  rows = read_rows(folder / "trace.jsonl")
+                  inputs = [r for r in rows if r["event"] == "input" and r["pressed"]]
+                  sent = [r for r in read_rows(folder / "keys.jsonl") if r.get("pressed")]
+                  fail_unless([r["key"] for r in sent] == [r["key"] for r in inputs],
+                              f"{tag} Windows input trace sequence mismatch")
+                  sync = []
+                  for sender, received in zip(sent, inputs):
+                      if sender["monotonic_ns"] < capture_frames[0]["observed_ns"]:
+                          continue
+                      frame = min(capture_frames, key=lambda row: abs(
+                          row["observed_ns"] - sender["monotonic_ns"]))
+                      delay_ms = abs(frame["observed_ns"] - sender["monotonic_ns"]) / 1e6
+                      fail_unless(delay_ms <= 100, f"{tag} missing video sync near {sender['key']}")
+                      sync.append({"key": sender["key"], "sender_ns": sender["monotonic_ns"],
+                                   "godot_usec": received["timestamp_usec"], "physics_tick": received["physics_tick"],
+                                   "frame": frame["frame"], "pts_seconds": frame["pts_seconds"],
+                                   "observation_delta_ms": delay_ms})
+                  fail_unless(sum(r["key"] in ("J", "K") for r in sync) == 3, f"{tag} missing attack synchronization")
+                  (folder / "video-input-alignment.json").write_text(json.dumps(sync, indent=2), encoding="utf-8")
+                  first = next(r for r in inputs if r["key"] == "J")
+                  physics = [r for r in rows if r["event"] == "physics" and r["tick"] >= first["physics_tick"]]
+                  started = [r for i, r in enumerate(physics) if r["action_id"] and
+                             (i == 0 or r["instance_id"] != physics[i-1]["instance_id"])]
+                  actions = [r["action_id"] for r in started]
+                  display_matches = all(r["p3_f02_overlay_visible"] != hidden and
+                                        r["p3_f02_readout_visible"] != hidden for r in physics)
+                  if case in ("light", "heavy"):
+                      is_heavy = case == "heavy"
+                      terminal = "heavy_finish" if is_heavy else "light_finish"
+                      expected_health = 54 if is_heavy else 62
+                      ok = (actions == ["light_opener", "light_follow", terminal] and
+                            physics[-1]["health"] == expected_health and physics[-1]["hit_count"] == 3 and
+                            not physics[-1]["action_id"])
+                  elif case == "late":
+                      late = next(r for r in inputs if r["key"] == "K")
+                      fail_unless("heavy_finish" not in actions, "late attempt selected Heavy")
+                      consumed = next((r for r in physics if r["tick"] > late["physics_tick"] and
+                                       r["decision"].get("action") == "heavy_attack"), None)
+                      ok = (actions == ["light_opener", "light_follow"] and
+                            late["elapsed"] >= (.35 - 1/60 - 1e-6) and consumed is not None and
+                            consumed["tick"] <= late["physics_tick"] + 3 and
+                            consumed["action_id"] == "light_follow" and consumed["elapsed"] >= .35 - 1e-6 and
+                            consumed["decision"].get("reason") == "cancel_ineligible")
+                  else:
+                      reset = [r for r in inputs if r["key"] == "R"][-1]
+                      before = next((r for r in physics if r["tick"] == reset["physics_tick"]), None)
+                      after = next((r for r in physics if r["tick"] > reset["physics_tick"]), None)
+                      ok = (before is not None and before["action_id"] == "heavy_finish" and
+                            after is not None and not after["action_id"] and after["health"] == 100 and
+                            after["hit_count"] == 0 and not after["queued_destination"] and
+                            physics[-1]["health"] == 100 and not physics[-1]["action_id"])
+                  result = {"tag": tag, "case": case, "hidden": hidden, "actions": actions,
+                            "health": physics[-1]["health"], "passed": ok and display_matches}
+                  record(ROOT / "t04-attempts.jsonl", result)
+                  return result["passed"]
+
+              for case, count in (("light", 3), ("heavy", 3), ("late", 1), ("reset", 1)):
+                  passed = 0
+                  for attempt in range(1, 10):
+                      if one_attempt(case, attempt, passed != 1, (0, -.015, .015)[(attempt - 1) % 3]):
+                          passed += 1
+                          if passed == count:
+                              break
+                  fail_unless(passed == count, f"T04 insufficient qualifying {case} attempts")
+              print("Keyboard and telemetry checks passed. Independent video interpretation is pending.")
+
+          if __name__ == "__main__":
+              try:
+                  if os.environ["EVIDENCE_CASE"] == "T05":
+                      replay_matrix()
+                  else:
+                      manual_capture()
+              finally:
+                  manifest = {}
+                  for file in sorted(ROOT.rglob("*")):
+                      if file.is_file():
+                          with file.open("rb") as stream:
+                              manifest[file.relative_to(ROOT).as_posix()] = hashlib.file_digest(
+                                  stream, "sha256").hexdigest()
+                  (ROOT / "sha256.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          '@ | Set-Content run.py -Encoding utf8
+          python run.py
+      - name: Retain builds, telemetry, video, and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3-f02-${{ matrix.case }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
