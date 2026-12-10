@@ -31,6 +31,7 @@ var _rumble_slider: HSlider
 var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
+var _listening_pad := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -230,11 +231,16 @@ func _add_row(parent: Node, action: String, friendly: String) -> void:
 	name_label.custom_minimum_size = Vector2(200, 0)
 	row.add_child(name_label)
 	var key_label := Label.new()
-	key_label.custom_minimum_size = Vector2(120, 0)
+	key_label.custom_minimum_size = Vector2(70, 0)
 	row.add_child(key_label)
 	var btn := _add_button(row, "Rebind", _start_listening.bind(action))
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rows[action] = {"key": key_label, "button": btn}
+	var pad_label := Label.new()
+	pad_label.custom_minimum_size = Vector2(100, 0)
+	pad_label.modulate = AshUiTheme.MUTED
+	row.add_child(pad_label)
+	var pad_btn := _add_button(row, "Pad", _start_listening.bind(action, true))
+	_rows[action] = {"key": key_label, "button": btn, "pad": pad_label, "pad_button": pad_btn}
 
 func is_listening() -> bool:
 	return _listening_action != ""
@@ -255,7 +261,13 @@ func refresh() -> void:
 	for action in _rows:
 		var r: Dictionary = _rows[action]
 		(r["key"] as Label).text = InputSettings.get_binding_text(action)
-		(r["button"] as Button).text = "Press a key..." if action == _listening_action else "Rebind"
+		var key_wait: bool = action == _listening_action and not _listening_pad
+		var pad_wait: bool = action == _listening_action and _listening_pad
+		(r["button"] as Button).text = "Press a key..." if key_wait else "Rebind"
+		(r["pad"] as Label).text = InputSettings.get_pad_text(action)
+		var pad_button := r["pad_button"] as Button
+		pad_button.text = "Press..." if pad_wait else "Pad"
+		pad_button.disabled = not InputSettings.is_pad_rebindable(action)
 	_refresh_display()
 	shake_slider.set_value_no_signal(GameSettings.shake_percent())
 	_effects_opt.select(GameSettings.effects_level())
@@ -286,9 +298,10 @@ static func how_to_text() -> String:
 		"Esc pauses.",
 	])
 
-func _start_listening(action: String) -> void:
+func _start_listening(action: String, pad := false) -> void:
 	_listening_action = action
-	_status.text = "Press a key for %s (Esc cancels)" % InputSettings.friendly_name(action)
+	_listening_pad = pad
+	_status.text = "Press a %s for %s (Esc cancels)" % ["gamepad button" if pad else "key", InputSettings.friendly_name(action)]
 	refresh()
 
 func _on_reset() -> void:
@@ -389,20 +402,40 @@ func _toggle_rumble() -> void:
 	GameSettings.set_rumble_enabled(not GameSettings.rumble_enabled())
 	refresh()
 
-## Apply a captured key to the action being rebound (also used by tests).
+## Apply a captured key to the action being rebound (also used by tests). A key that another
+## action already uses is rejected with an inline message; nothing changes.
 func apply_rebind(keycode: int) -> void:
 	var action := _listening_action
 	_listening_action = ""
-	var swapped := InputSettings.set_binding(action, keycode)
+	_listening_pad = false
 	var key_name := OS.get_keycode_string(keycode)
-	if swapped != "":
-		_status.text = "%s was also on %s: swapped, %s is now %s" % [key_name, InputSettings.friendly_name(swapped), InputSettings.friendly_name(swapped), InputSettings.get_binding_text(swapped)]
+	var owner := InputSettings.set_binding(action, keycode)
+	if owner != "":
+		_status.text = "%s is already bound to %s" % [key_name, InputSettings.friendly_name(owner)]
 	else:
 		_status.text = "%s is now %s" % [InputSettings.friendly_name(action), key_name]
 	refresh()
 	(_rows[action]["button"] as Button).grab_focus()
 
+## Gamepad counterpart of apply_rebind().
+func apply_pad_rebind(button: int) -> void:
+	var action := _listening_action
+	_listening_action = ""
+	_listening_pad = false
+	var pad_name := InputSettings.pad_text("b%d" % button)
+	var owner := InputSettings.set_pad_binding(action, button)
+	if owner != "":
+		_status.text = "%s is already bound to %s" % [pad_name, InputSettings.friendly_name(owner)]
+	else:
+		_status.text = "%s is now %s" % [InputSettings.friendly_name(action), pad_name]
+	refresh()
+	(_rows[action]["pad_button"] as Button).grab_focus()
+
 func _input(event: InputEvent) -> void:
+	if visible and is_listening() and _listening_pad and event is InputEventJoypadButton and event.pressed:
+		apply_pad_rebind((event as InputEventJoypadButton).button_index)
+		get_viewport().set_input_as_handled()
+		return
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var key := event as InputEventKey
@@ -413,11 +446,12 @@ func _input(event: InputEvent) -> void:
 	if is_listening():
 		if key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE:
 			_listening_action = ""
+			_listening_pad = false
 			_status.text = "Rebind cancelled"
 			refresh()
 		else:
 			var kc: int = key.physical_keycode if key.physical_keycode != 0 else key.keycode
-			if kc != 0:
+			if kc != 0 and not _listening_pad:
 				apply_rebind(kc)
 		get_viewport().set_input_as_handled()
 		return

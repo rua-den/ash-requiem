@@ -82,9 +82,9 @@ func _controls_checks(menu: Node) -> int:
 	checks["binding text U"] = InputSettings.get_binding_text("attack") == "U"
 	checks["hud shows U"] = hud.controls_label.text.contains("U light")
 	checks["gamepad kept"] = InputMap.action_get_events("attack").size() >= 2
-	# conflict: heavy_attack -> U swaps with attack (which becomes K)
-	var swapped := InputSettings.set_binding("heavy_attack", KEY_U)
-	checks["conflict swap"] = swapped == "attack" and InputSettings.get_binding_text("attack") == "K" and InputSettings.get_binding_text("heavy_attack") == "U"
+	# conflict: heavy_attack -> U is rejected (attack keeps U, heavy_attack keeps K)
+	var rejected := InputSettings.set_binding("heavy_attack", KEY_U)
+	checks["conflict rejected"] = rejected == "attack" and InputSettings.get_binding_text("attack") == "U" and InputSettings.get_binding_text("heavy_attack") == "K"
 	checks["config saved"] = FileAccess.file_exists(InputSettings.config_path)
 	InputSettings.reset_to_defaults()
 	await process_frame

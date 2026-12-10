@@ -1,13 +1,15 @@
 class_name InputSettings
 extends RefCounted
-## Keyboard rebinding on top of the project InputMap. Only the keyboard event of
-## each action is replaced; gamepad events are kept.
+## Keyboard and gamepad-button rebinding on top of the project InputMap. Only the keyboard
+## (or the joypad button) event of an action is replaced. A key or pad input can belong to one
+## action only: conflicting assignments are rejected, never swapped.
 
 static var config_path := "user://input_settings.cfg"
 ## Bumped whenever bindings change so UI can refresh live key names.
 static var revision := 0
 
 const SECTION := "keys"
+const PAD_SECTION := "pad"
 
 ## Actions shown in the controls screen (action, friendly name).
 ## target_switch is not in this build. Gamepad: jump = L3, launcher = RT, slam = LT (analog triggers, not rebindable here).
@@ -31,6 +33,9 @@ const ACTIONS: Array = [
 ]
 
 static var _defaults: Dictionary = {}
+static var _pad_defaults: Dictionary = {}
+## Actions whose saved binding was dropped on the last apply_saved() because it duplicated another one.
+static var last_load_conflicts: Array[String] = []
 
 static func tracked_actions() -> Array[String]:
 	var out: Array[String] = []
@@ -49,6 +54,7 @@ static func _ensure_defaults() -> void:
 		return
 	for action in tracked_actions():
 		_defaults[action] = current_key(action)
+		_pad_defaults[action] = current_pad(action)
 
 static func current_key(action: String) -> int:
 	if not InputMap.has_action(action):
@@ -82,14 +88,114 @@ static func _set_event(action: String, keycode: int) -> void:
 	nk.physical_keycode = keycode as Key
 	InputMap.action_add_event(action, nk)
 
-## Load saved overrides and apply them (safe to call repeatedly).
+## Gamepad input id of a joypad event: "b<button>" for buttons, "a<axis><+|->" for axes/triggers,
+## "" otherwise. Used for display, persistence and duplicate detection.
+static func pad_id(ev: InputEvent) -> String:
+	if ev is InputEventJoypadButton:
+		return "b%d" % (ev as InputEventJoypadButton).button_index
+	if ev is InputEventJoypadMotion:
+		var m := ev as InputEventJoypadMotion
+		return "a%d%s" % [m.axis, "+" if m.axis_value > 0.0 else "-"]
+	return ""
+
+static func current_pad(action: String) -> String:
+	if not InputMap.has_action(action):
+		return ""
+	for ev in InputMap.action_get_events(action):
+		var id := pad_id(ev)
+		if id != "":
+			return id
+	return ""
+
+static func default_pad(action: String) -> String:
+	_ensure_defaults()
+	return String(_pad_defaults.get(action, ""))
+
+## Only button bindings can be remapped; stick and trigger axes are fixed.
+static func is_pad_rebindable(action: String) -> bool:
+	return default_pad(action).begins_with("b")
+
+static func pad_text(id: String) -> String:
+	if id == "":
+		return "(none)"
+	if id.begins_with("b"):
+		var names := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3", "LB", "RB", "Up", "Down", "Left", "Right"]
+		var idx := int(id.substr(1))
+		return "Pad " + (String(names[idx]) if idx < names.size() else "Btn %d" % idx)
+	var axes := {"a4+": "LT", "a5+": "RT", "a0-": "Stick Left", "a0+": "Stick Right", "a1-": "Stick Up", "a1+": "Stick Down"}
+	return "Pad " + String(axes.get(id, id))
+
+static func get_pad_text(action: String) -> String:
+	return pad_text(current_pad(action))
+
+static func _set_pad_event(action: String, id: String) -> void:
+	if not InputMap.has_action(action) or not id.begins_with("b"):
+		return
+	for ev in InputMap.action_get_events(action).duplicate():
+		if ev is InputEventJoypadButton:
+			InputMap.action_erase_event(action, ev)
+	var nb := InputEventJoypadButton.new()
+	nb.button_index = int(id.substr(1)) as JoyButton
+	InputMap.action_add_event(action, nb)
+
+## Another tracked action already using this key, or "" when it is free.
+static func key_conflict(action: String, keycode: int) -> String:
+	for other in tracked_actions():
+		if other != action and current_key(other) == keycode:
+			return other
+	return ""
+
+static func pad_conflict(action: String, id: String) -> String:
+	for other in tracked_actions():
+		if other != action and current_pad(other) == id:
+			return other
+	return ""
+
+## Drops saved overrides that duplicate another action's effective binding (the action falls back
+## to its default, a warning is logged). Returns the effective map; `dropped` collects action names.
+static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Array[String], kind: String) -> Dictionary:
+	var effective := defaults.duplicate()
+	for action in saved:
+		effective[action] = saved[action]
+	for _pass in saved.size() + 1:
+		var changed := false
+		for action in saved:
+			if effective[action] == defaults[action]:
+				continue
+			for other in effective:
+				if other != action and effective[other] == effective[action]:
+					push_warning("InputSettings: saved %s binding for '%s' duplicates '%s'; using the default" % [kind, action, other])
+					print("InputSettings: duplicate %s binding for '%s' (also '%s'), reset to default" % [kind, action, other])
+					effective[action] = defaults[action]
+					if not dropped.has(action):
+						dropped.append(action)
+					changed = true
+					break
+		if not changed:
+			break
+	return effective
+
+## Load saved overrides and apply them (safe to call repeatedly). Duplicate bindings in the file
+## are rejected per action: the default is restored (see last_load_conflicts).
 static func apply_saved() -> void:
 	_ensure_defaults()
+	last_load_conflicts = []
 	var cfg := ConfigFile.new()
+	var saved_keys := {}
+	var saved_pads := {}
 	if cfg.load(config_path) == OK:
 		for action in tracked_actions():
 			if cfg.has_section_key(SECTION, action):
-				_set_event(action, int(cfg.get_value(SECTION, action)))
+				saved_keys[action] = int(cfg.get_value(SECTION, action))
+			if cfg.has_section_key(PAD_SECTION, action) and String(cfg.get_value(PAD_SECTION, action)).begins_with("b"):
+				saved_pads[action] = String(cfg.get_value(PAD_SECTION, action))
+	var keys := _resolve_saved(saved_keys, _defaults, last_load_conflicts, "key")
+	var pads := _resolve_saved(saved_pads, _pad_defaults, last_load_conflicts, "gamepad")
+	for action in tracked_actions():
+		if saved_keys.has(action):
+			_set_event(action, int(keys[action]))
+		if saved_pads.has(action):
+			_set_pad_event(action, String(pads[action]))
 	GameSettings.apply()
 	revision += 1
 
@@ -97,37 +203,52 @@ static func save() -> void:
 	_ensure_defaults()
 	var cfg := ConfigFile.new()
 	cfg.load(config_path)  # keep the game section
-	if cfg.has_section(SECTION):
-		cfg.erase_section(SECTION)
+	for section in [SECTION, PAD_SECTION]:
+		if cfg.has_section(section):
+			cfg.erase_section(section)
 	for action in tracked_actions():
 		var kc := current_key(action)
 		if kc != default_key(action):
 			cfg.set_value(SECTION, action, kc)
+		var pad := current_pad(action)
+		if pad != default_pad(action):
+			cfg.set_value(PAD_SECTION, action, pad)
 	cfg.save(config_path)
 
-## Rebind an action. If another tracked action already uses the key, the two
-## swap. Returns the swapped action name, or "" if there was no conflict.
+## Rebind an action's key. Rejected (nothing changes) when another tracked action already uses it:
+## returns that action's name, or "" on success.
 static func set_binding(action: String, keycode: int) -> String:
 	_ensure_defaults()
-	var old := current_key(action)
-	if old == keycode:
+	if current_key(action) == keycode:
 		return ""
-	var swapped := ""
-	for other in tracked_actions():
-		if other != action and current_key(other) == keycode:
-			swapped = other
-			break
+	var owner := key_conflict(action, keycode)
+	if owner != "":
+		return owner
 	_set_event(action, keycode)
-	if swapped != "":
-		_set_event(swapped, old)
 	save()
 	revision += 1
-	return swapped
+	return ""
+
+## Rebind an action's gamepad button; same rejection rule as set_binding().
+static func set_pad_binding(action: String, button: int) -> String:
+	_ensure_defaults()
+	var id := "b%d" % button
+	if current_pad(action) == id:
+		return ""
+	var owner := pad_conflict(action, id)
+	if owner != "":
+		return owner
+	_set_pad_event(action, id)
+	save()
+	revision += 1
+	return ""
 
 static func reset_to_defaults() -> void:
 	_ensure_defaults()
 	for action in tracked_actions():
 		_set_event(action, int(_defaults[action]))
+		if String(_pad_defaults[action]).begins_with("b"):
+			_set_pad_event(action, String(_pad_defaults[action]))
 	save()
 	revision += 1
 

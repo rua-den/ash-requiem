@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASH REQUIEM - Skill Tree (mockup)</title>
+<style>
+:root {
+	--ash: #0b0909;
+	--ash2: #151010;
+	--soot: #241a18;
+	--bone: #e8dfd0;
+	--bone-dim: #a89d90;
+	--ember: #ff7a2a;
+	--ember-dim: #9a4a1c;
+	--crimson: #8c1d1d;
+	--crimson-deep: #4a0f12;
+	--edge: #d4453b;
+	--vigil: #cfc7b6;
+	--pyre: #ff8f3a;
+	--serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+	background:
+		radial-gradient(ellipse at 50% 110%, rgba(140, 40, 20, .35), transparent 55%),
+		radial-gradient(ellipse at 50% -10%, rgba(255, 122, 42, .07), transparent 50%),
+		linear-gradient(#0a0808, #120c0c);
+	color: var(--bone);
+	font-family: var(--serif);
+	overflow: hidden;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	user-select: none;
+}
+#grain { position: fixed; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay; z-index: 5; }
+#embers { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+#embers i {
+	position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%;
+	background: var(--ember); box-shadow: 0 0 6px 2px rgba(255, 122, 42, .7); opacity: 0;
+	animation: rise linear infinite;
+}
+@keyframes rise {
+	0% { transform: translate(0, 0); opacity: 0; }
+	10% { opacity: .9; }
+	100% { transform: translate(var(--dx), -105vh); opacity: 0; }
+}
+
+header {
+	position: relative; z-index: 2;
+	display: flex; align-items: center; gap: 24px;
+	padding: 12px 28px;
+	border-bottom: 1px solid #3a2724;
+	background: linear-gradient(#1a1211, rgba(20, 14, 13, .6));
+}
+header h1 { margin: 0; font-weight: 400; font-size: clamp(18px, 1.9vw, 30px); letter-spacing: .32em; color: var(--bone); white-space: nowrap; }
+header h1 small { display: block; font-size: .42em; letter-spacing: .3em; color: var(--ember); margin-top: 2px; }
+.spacer { flex: 1; }
+#cinders {
+	display: flex; align-items: center; gap: 10px;
+	padding: 6px 18px; border: 1px solid var(--ember-dim); border-radius: 2px;
+	background: rgba(20, 10, 8, .8); box-shadow: inset 0 0 18px rgba(255, 90, 20, .12);
+}
+#cinders svg { width: 26px; height: 26px; }
+#cinders .num { font-size: clamp(22px, 2.2vw, 34px); color: var(--bone); min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+#cinders .lbl { font-size: 11px; letter-spacing: .28em; color: var(--ember); text-transform: uppercase; }
+#cinders.flash { animation: flash .5s; }
+#cinders.deny { animation: deny .45s; }
+@keyframes flash { 30% { box-shadow: 0 0 26px 4px rgba(255, 140, 50, .8); } }
+@keyframes deny { 25%, 75% { border-color: #ff3b30; box-shadow: 0 0 16px 2px rgba(255, 40, 30, .7); transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+#owned { font-size: 13px; letter-spacing: .2em; color: var(--bone-dim); text-transform: uppercase; }
+button.ui {
+	font-family: var(--serif); font-size: 13px; letter-spacing: .24em; text-transform: uppercase;
+	color: var(--bone); background: linear-gradient(#2a1614, #1a0d0c);
+	border: 1px solid #6b2a24; padding: 9px 18px; cursor: pointer; border-radius: 2px;
+}
+button.ui:hover, button.ui:focus-visible { border-color: var(--ember); color: #fff; box-shadow: 0 0 12px rgba(255, 122, 42, .4); outline: none; }
+
+main { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr clamp(300px, 24vw, 420px); min-height: 0; }
+#treeWrap { min-width: 0; min-height: 0; padding: 6px 10px 0 20px; }
+#tree { width: 100%; height: 100%; display: block; }
+
+/* tree svg */
+.arch { fill: rgba(30, 18, 16, .35); stroke: #3a2926; stroke-width: 1.5; }
+.bTitle { font-family: var(--serif); font-size: 26px; letter-spacing: .38em; text-anchor: middle; }
+.bSub { font-family: var(--serif); font-size: 12.5px; letter-spacing: .14em; text-anchor: middle; fill: var(--bone-dim); text-transform: uppercase; }
+.bCount { font-family: var(--serif); font-size: 12px; letter-spacing: .2em; text-anchor: middle; fill: #7d6f66; }
+.link { fill: none; stroke-width: 3; stroke-linecap: round; }
+.link.locked { stroke: #2d2321; }
+.link.avail { stroke: var(--ember-dim); stroke-dasharray: 3 7; }
+.link.owned { stroke: var(--ember); filter: url(#glow); }
+
+.node { cursor: pointer; outline: none; }
+.node .body { fill: #130d0c; stroke: #3a2f2c; stroke-width: 2.5; transition: fill .2s, stroke .2s; }
+.node .halo { fill: none; stroke: none; }
+.node .ico { stroke: var(--bone); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .32; }
+.node .nm, .node .co { paint-order: stroke; stroke: #0b0909; stroke-width: 4px; stroke-linejoin: round; }
+.node .nm { font-family: var(--serif); font-size: 13.5px; text-anchor: middle; fill: #6e625b; }
+.node .co { font-family: var(--serif); font-size: 12px; text-anchor: middle; fill: #5b4f48; letter-spacing: .1em; }
+.node.avail .body { fill: #231009; stroke: var(--ember); filter: url(#glow); }
+.node.avail .halo { stroke: var(--ember); stroke-width: 1.5; opacity: .6; animation: pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.node.avail .ico { opacity: .95; stroke: #ffd9b0; }
+.node.avail .nm { fill: var(--bone); }
+.node.avail .co { fill: var(--ember); }
+.node.avail.poor .body { stroke: var(--ember-dim); filter: none; }
+.node.avail.poor .halo { animation: none; opacity: .25; }
+.node.avail.poor .ico { opacity: .6; }
+.node.avail.poor .co { fill: #b0603a; }
+.node.owned .body { fill: url(#ownedFill); stroke: #ffb06a; filter: url(#glow); }
+.node.owned .ico { opacity: 1; stroke: var(--bone); stroke-width: 1.9; }
+.node.owned .nm { fill: var(--bone); }
+.node.owned .co { fill: #e0a070; }
+.node:hover .body, .node:focus-visible .body { stroke: #fff2dc; }
+.node.sel .halo { stroke: var(--bone); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .9; animation: none; }
+.node.cap .body { stroke-width: 3.2; }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: .65; } 50% { transform: scale(1.14); opacity: .15; } }
+.node.pop .body { animation: pop .5s; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.node .body { transform-box: fill-box; transform-origin: center; }
+
+/* side panel */
+aside {
+	position: relative; margin: 10px 22px 10px 8px; padding: 22px 24px;
+	border: 1px solid #4a302b; border-radius: 2px;
+	background: linear-gradient(180deg, rgba(34, 20, 18, .92), rgba(16, 10, 10, .92));
+	box-shadow: inset 0 0 40px rgba(0, 0, 0, .6), 0 0 30px rgba(0, 0, 0, .5);
+	overflow: auto; display: flex; flex-direction: column; gap: 12px;
+}
+aside::before, aside::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--ember-dim); }
+aside::before { top: 5px; left: 5px; border-right: 0; border-bottom: 0; }
+aside::after { bottom: 5px; right: 5px; border-left: 0; border-top: 0; }
+.tag { font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; }
+#pName { margin: 0; font-weight: 400; font-size: clamp(22px, 1.9vw, 32px); line-height: 1.15; color: var(--bone); }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chip { font-size: 11px; letter-spacing: .22em; padding: 3px 10px; border: 1px solid; text-transform: uppercase; }
+.chip.locked { color: #8a7c72; border-color: #4a3d38; }
+.chip.avail { color: var(--ember); border-color: var(--ember); }
+.chip.owned { color: #ffd9b0; border-color: #ffb06a; background: rgba(140, 29, 29, .5); }
+.cost { display: flex; align-items: center; gap: 7px; font-size: 19px; color: var(--bone); }
+.cost svg { width: 18px; height: 18px; }
+.cost.short { color: #ff6a55; }
+.sect { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--ember); border-top: 1px solid #3a2926; padding-top: 10px; }
+#pEffect { margin: 0; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.5; color: var(--bone); }
+#pGuard { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--bone-dim); font-style: italic; }
+ul#pReq { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.7; }
+ul#pReq li::before { content: "\2715"; display: inline-block; width: 1.5em; color: #8a3a32; }
+ul#pReq li.ok::before { content: "\2713"; color: var(--ember); }
+ul#pReq li.ok { color: var(--bone); }
+ul#pReq li { color: var(--bone-dim); }
+#pBuy { margin-top: auto; width: 100%; padding: 13px; }
+#pBuy[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; border-color: #4a3d38; color: var(--bone-dim); }
+#pHint { color: var(--bone-dim); font-size: 14.5px; line-height: 1.55; }
+
+footer {
+	position: relative; z-index: 2; display: flex; gap: 26px; align-items: center; justify-content: center;
+	padding: 8px 20px 10px; font-size: 12px; letter-spacing: .18em; color: var(--bone-dim); text-transform: uppercase;
+	border-top: 1px solid #2d211f;
+}
+footer span { display: inline-flex; align-items: center; gap: 8px; }
+footer svg { width: 18px; height: 18px; }
+footer .note { color: #6e625b; letter-spacing: .1em; text-transform: none; }
+
+@media (max-height: 760px) {
+	header { padding: 8px 22px; }
+	aside { padding: 16px 20px; gap: 9px; }
+	footer { padding: 5px 16px 7px; }
+}
+</style>
+</head>
+<body>
+
+<svg id="grain" width="100%" height="100%" aria-hidden="true"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+<div id="embers" aria-hidden="true"></div>
+
+<!-- icon sprites: 24x24 grid, stroke only -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<defs>
+		<symbol id="cinder" viewBox="0 0 24 24"><path d="M12 2 C14 7 19 9 19 15 A7 7 0 0 1 5 15 C5 11 8 10 9 6 C10 8 11 9 12 2Z" fill="#ff7a2a" stroke="#ffd9b0" stroke-width="1"/><path d="M12 11 C13 14 15 14 15 16.5 A3 3 0 0 1 9 16.5 C9 14.5 11 14 12 11Z" fill="#ffd9b0"/></symbol>
+
+		<!-- Edge -->
+		<symbol id="i-honed" viewBox="0 0 24 24"><path d="M5 19 L17 7 L19 5 L19 9 L9 19 Z"/><path d="M4 20 L8 16 M3 17 L7 21"/><path d="M16 4 L20 8"/></symbol>
+		<symbol id="i-haste" viewBox="0 0 24 24"><path d="M4 6 L10 12 L4 18"/><path d="M11 6 L17 12 L11 18"/><path d="M19 8 V16"/></symbol>
+		<symbol id="i-draw" viewBox="0 0 24 24"><path d="M7 3 Q20 12 7 21"/><path d="M7 3 L7 21"/><path d="M3 12 H21 M17 8.5 L21 12 L17 15.5"/></symbol>
+		<symbol id="i-twin" viewBox="0 0 24 24"><path d="M5 19 L18 6 M15 4 L20 9"/><path d="M19 19 L6 6 M4 9 L9 4"/><path d="M5 19 l-2 2 M19 19 l2 2"/></symbol>
+		<symbol id="i-launch" viewBox="0 0 24 24"><path d="M12 21 V5 M6.5 10.5 L12 5 L17.5 10.5"/><path d="M5 21 H19"/><path d="M8 17 H16"/></symbol>
+		<symbol id="i-variety" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.2"/><path d="M14 11 L17.5 4.5 L21 11 Z"/><rect x="4" y="14" width="7" height="7"/><path d="M14 16 L17.5 20 L21 16"/></symbol>
+		<symbol id="i-air" viewBox="0 0 24 24"><path d="M3 15 Q9 3 21 5 Q14 7 14 11 Q18 9 21 11 Q13 17 3 15Z"/><path d="M3 15 L1.5 21"/></symbol>
+		<symbol id="i-fist" viewBox="0 0 24 24"><path d="M6 10 H18 V17 A3 3 0 0 1 15 20 H9 A3 3 0 0 1 6 17 Z"/><path d="M6 10 V7.5 A1.6 1.6 0 0 1 9.2 7.5 M9.2 7.5 V6 A1.6 1.6 0 0 1 12.4 6 V7 M12.4 7 A1.6 1.6 0 0 1 15.6 7 M15.6 7.5 A1.6 1.6 0 0 1 18 8.4 V10"/><path d="M9 14 H15"/></symbol>
+		<symbol id="i-chain" viewBox="0 0 24 24"><rect x="2.5" y="9" width="11" height="6" rx="3"/><rect x="10.5" y="9" width="11" height="6" rx="3"/><path d="M12 2 V5 M7 4 L8.5 6.5 M17 4 L15.5 6.5 M12 19 V22"/></symbol>
+
+		<!-- Vigil -->
+		<symbol id="i-guard" viewBox="0 0 24 24"><path d="M12 3 L20 6 V12 C20 17 16 20 12 21.5 C8 20 4 17 4 12 V6 Z"/></symbol>
+		<symbol id="i-margin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 V6.5 M12 12 L16 14.5"/><path d="M12 2.5 V4 M21.5 12 H20"/></symbol>
+		<symbol id="i-skin" viewBox="0 0 24 24"><path d="M12 3 C14 8 18 9.5 18 14.5 A6 6 0 0 1 6 14.5 C6 11 8.5 10 9.5 6.5 C10.5 8.5 11.5 8.5 12 3Z"/><path d="M12 13 C13 15 14 15.5 14 17 A2 2 0 0 1 10 17 C10 15.5 11.5 15 12 13Z"/></symbol>
+		<symbol id="i-reach" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/><path d="M12 1.5 V5 M12 19 V22.5 M1.5 12 H5 M19 12 H22.5"/></symbol>
+		<symbol id="i-chip" viewBox="0 0 24 24"><path d="M12 3 L20 6 V12 C20 17 16 20 12 21.5 C8 20 4 17 4 12 V6 Z"/><path d="M12 7.5 L10 11 L13.5 12.5 L11 17"/></symbol>
+		<symbol id="i-breath" viewBox="0 0 24 24"><path d="M6.5 3 H17.5 M6.5 21 H17.5"/><path d="M8 3 V7 L12 12 L16 7 V3"/><path d="M8 21 V17 L12 12 L16 17 V21"/><path d="M10 18.5 H14"/></symbol>
+		<symbol id="i-echo" viewBox="0 0 24 24"><path d="M4 12 L12 4 L20 12"/><path d="M7 17 L12 12 L17 17"/><path d="M9.5 21 L12 18.5 L14.5 21"/></symbol>
+		<symbol id="i-stand" viewBox="0 0 24 24"><path d="M12 20.5 C4 15 3 9.5 7 6.5 C9.5 4.7 11.5 6 12 8 C12.5 6 14.5 4.7 17 6.5 C21 9.5 20 15 12 20.5Z"/><path d="M12 10 V16 M9 13 H15"/></symbol>
+		<symbol id="i-vow" viewBox="0 0 24 24"><path d="M12 3 L20 6 V12 C20 17 16 20 12 21.5 C8 20 4 17 4 12 V6 Z"/><path d="M12 6.5 V17 M9 9.5 H15"/><path d="M10.5 17 L12 18.8 L13.5 17"/></symbol>
+
+		<!-- Pyre -->
+		<symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 12 V6.5 A1.2 1.2 0 0 1 9.4 6.5 V11 M9.4 11 V4.5 A1.2 1.2 0 0 1 11.8 4.5 V11 M11.8 11 V4.8 A1.2 1.2 0 0 1 14.2 4.8 V11 M14.2 11 V6.5 A1.2 1.2 0 0 1 16.6 6.5 V14"/><path d="M16.6 14 C16.6 18 14.6 21 11.2 21 C8.4 21 6.6 19 6 16.6 L4.8 13.6 A1.2 1.2 0 0 1 7 12.6 L8.4 15"/></symbol>
+		<symbol id="i-rite" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6 L18 16.5 H6 Z"/><circle cx="12" cy="13" r="1.3"/></symbol>
+		<symbol id="i-harvest" viewBox="0 0 24 24"><path d="M12 2.5 V12"/><path d="M12 12 A5 5 0 0 1 2.5 14 M12 12 A5 5 0 0 0 21.5 14"/><path d="M2.5 14 L1.5 10.5 M2.5 14 L5.5 12.5 M21.5 14 L22.5 10.5 M21.5 14 L18.5 12.5"/><circle cx="12" cy="19.5" r="1.4"/></symbol>
+		<symbol id="i-rich" viewBox="0 0 24 24"><path d="M12 3 C17 10 18.5 13 18.5 15.5 A6.5 6.5 0 0 1 5.5 15.5 C5.5 13 7 10 12 3Z"/><path d="M9.2 15.5 A2.8 2.8 0 0 0 12 18.3"/></symbol>
+		<symbol id="i-coals" viewBox="0 0 24 24"><circle cx="7" cy="15" r="2.4"/><circle cx="12" cy="11.5" r="3"/><circle cx="17" cy="15" r="2.4"/><path d="M3.5 20 H20.5"/><path d="M12 3.5 C13 5.5 14 5.5 14 7 M9 5 C9.6 6 10 6 10 7"/></symbol>
+		<symbol id="i-hold" viewBox="0 0 24 24"><path d="M8 3.5 H16"/><path d="M9 3.5 C4.5 8 5.5 18 12 20.5 C18.5 18 19.5 8 15 3.5"/><path d="M9.5 13 H14.5"/><path d="M12 9 V13"/></symbol>
+		<symbol id="i-rhythm" viewBox="0 0 24 24"><path d="M4 9 H19 M15.5 5.5 L19 9 L15.5 12.5"/><path d="M20 16 H5 M8.5 12.5 L5 16 L8.5 19.5"/></symbol>
+		<symbol id="i-pressure" viewBox="0 0 24 24"><path d="M3.5 18 A9 9 0 0 1 20.5 18"/><path d="M12 18 L16.5 9.5"/><circle cx="12" cy="18" r="1.6"/><path d="M5 12 L6.5 13 M12 6.5 V8.5 M19 12 L17.5 13"/></symbol>
+		<symbol id="i-pyre" viewBox="0 0 24 24"><path d="M3.5 20.5 L20.5 16.5 M3.5 16.5 L20.5 20.5"/><path d="M12 2.5 C13.8 6.5 17 8 17 11.5 A5 5 0 0 1 7 11.5 C7 9 9.5 8 12 2.5Z"/><path d="M12 10 C12.8 11.8 13.6 12.2 13.6 13.3 A1.6 1.6 0 0 1 10.4 13.3 C10.4 12.2 11.5 11.8 12 10Z"/></symbol>
+
+		<radialGradient id="ownedFill" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#a8301f"/><stop offset=".6" stop-color="#5e1514"/><stop offset="1" stop-color="#2a0b0b"/></radialGradient>
+		<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+	</defs>
+</svg>
+
+<header>
+	<h1>SKILL TREE<small>ASH REQUIEM &middot; MOCKUP, DUMMY DATA</small></h1>
+	<div class="spacer"></div>
+	<div id="owned"></div>
+	<div id="cinders"><svg><use href="#cinder"/></svg><div><div class="lbl">Cinders</div></div><div class="num" id="cNum">0</div></div>
+	<button class="ui" id="reset" title="Free respec: refunds every node (mockup: restores the starting Cinders)">Reset</button>
+</header>
+
+<main>
+	<div id="treeWrap"><svg id="tree" viewBox="0 0 1060 712" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Skill tree"></svg></div>
+	<aside id="panel" aria-live="polite">
+		<div id="pBody"></div>
+	</aside>
+</main>
+
+<footer>
+	<span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#130d0c" stroke="#3a2f2c" stroke-width="2.5"/></svg>Locked</span>
+	<span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#231009" stroke="#ff7a2a" stroke-width="2.5"/></svg>Available</span>
+	<span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#5e1514" stroke="#ffb06a" stroke-width="2.5"/></svg>Owned</span>
+	<span class="note">Hover to inspect &middot; click an available node to buy it &middot; Tab / Enter works too &middot; nothing is saved</span>
+</footer>
+
+<script>
+(function () {
+	"use strict";
+	var START_CINDERS = 260;
+	var COSTS = [10, 20, 35, 50, 70, 120];
+
+	var BRANCHES = {
+		edge:  { name: "EDGE",  sub: "Offense, air, weapons", color: "#d4453b", cx: 180 },
+		vigil: { name: "VIGIL", sub: "Guard, Issen, survival", color: "#cfc7b6", cx: 530 },
+		pyre:  { name: "PYRE",  sub: "Souls and style",        color: "#ff8f3a", cx: 880 }
+	};
+
+	// col: -1 / 0 / 1 offset from the branch axis. tier 1..6 -> row 0..5.
+	var NODES = [
+		// Edge
+		{ id: "e1", b: "edge", t: 1, col: 0,  n: "Honed Edge",     icon: "honed",   fx: "Light attacks deal +4% damage.", gr: "Damage budget: 4 of 12 percent used by this node.", req: [] },
+		{ id: "e2", b: "edge", t: 2, col: -1, n: "Opener Haste",   icon: "haste",   fx: "The first light attack of a chain starts 1 tick sooner.", gr: "Later lights keep their authored startup and cancels.", req: ["e1"] },
+		{ id: "e3", b: "edge", t: 2, col: 1,  n: "Steady Draw",    icon: "draw",    w: "Bow", fx: "Bow: the full-draw hold window lasts 3 ticks longer.", gr: "No damage change. Inert when the bow is not equipped.", req: ["e1"] },
+		{ id: "e4", b: "edge", t: 3, col: -1, n: "Twin Cadence",   icon: "twin",    w: "Twin Blades", fx: "Twin Blades: the third light of a chain gains +0.1 m reach.", gr: "Reach only. Hit count and damage are unchanged.", req: ["e2"] },
+		{ id: "e5", b: "edge", t: 3, col: 1,  n: "Launcher Reach", icon: "launch",  w: "Katana", fx: "Katana: the launcher arc is +0.2 m wider.", gr: "Juggle decay and launch height are unchanged.", req: ["e3"] },
+		{ id: "e6", b: "edge", t: 4, col: 0,  n: "Variety Edge",   icon: "variety", fx: "Style variety bonus per distinct move rises by +0.01.", gr: "Still diminishing; the farm penalty applies as before.", req: ["e4", "e5"] },
+		{ id: "e7", b: "edge", t: 5, col: -1, n: "Air Appetite",   icon: "air",     fx: "+1 aerial action budget.", gr: "Kept inside the contract limit. Juggle decay is unchanged.", req: ["e6"] },
+		{ id: "e8", b: "edge", t: 5, col: 1,  n: "Charged Fist",   icon: "fist",    w: "Gauntlets", fx: "Gauntlets: charge level 2 is reached 4 ticks sooner.", gr: "Maximum charge level and its cost are unchanged.", req: ["e6"] },
+		{ id: "e9", b: "edge", t: 6, col: 0,  n: "Ruinous Chain",  icon: "chain",   cap: true, fx: "Capstone. A full ground, air and slam route grants a one-time fixed style bonus, once per combo.", gr: "Fixed value, once per combo: cannot be farmed.", req: ["e7", "e8"] },
+		// Vigil
+		{ id: "v1", b: "vigil", t: 1, col: 0,  n: "Steady Guard",     icon: "guard",  fx: "Walking speed while guarding +0.05.", gr: "Guard still blocks nothing it did not block before.", req: [] },
+		{ id: "v2", b: "vigil", t: 2, col: -1, n: "Thin Margin",      icon: "margin", fx: "Perfect guard window +1 tick.", gr: "Window budget: 1 of 2 ticks. It stays a skill test.", req: ["v1"] },
+		{ id: "v3", b: "vigil", t: 2, col: 1,  n: "Ember Skin",       icon: "skin",   fx: "Invulnerability after taking a hit lasts 2 ticks longer.", gr: "Does not apply to unblockable (!!) attacks.", req: ["v1"] },
+		{ id: "v4", b: "vigil", t: 3, col: -1, n: "Reach of Resolve", icon: "reach",  fx: "Issen range +0.3 m.", gr: "The Issen risk is unchanged: a miss is still punished.", req: ["v2"] },
+		{ id: "v5", b: "vigil", t: 3, col: 1,  n: "Chip Ward",        icon: "chip",   fx: "Chip damage taken while guarding -5 percentage points.", gr: "Never reduces damage to zero.", req: ["v3"] },
+		{ id: "v6", b: "vigil", t: 4, col: 0,  n: "Longer Breath",    icon: "breath", fx: "Issen slow-motion lasts +0.1 s of real time.", gr: "Stacks with Ser Ashcroft's Stilled Breath; +0.5 s total cap.", req: ["v4", "v5"] },
+		{ id: "v7", b: "vigil", t: 5, col: -1, n: "Deflect Echo",     icon: "echo",   fx: "Deflect Issen follow-up window +1 tick.", gr: "Window budget: 2 of 2 ticks, shared with Thin Margin.", req: ["v6"] },
+		{ id: "v8", b: "vigil", t: 5, col: 1,  n: "Last Stand",       icon: "stand",  fx: "Below 25% HP, the first perfect guard of a wave restores 5 HP.", gr: "Once per wave. Kagari's Purifying Parry still adds its own 10 HP.", req: ["v6"] },
+		{ id: "v9", b: "vigil", t: 6, col: 0,  n: "Unbroken Vow",     icon: "vow",    cap: true, fx: "Capstone. A True Issen on an elite adds posture damage equal to a Deflect Issen.", gr: "Never bypasses elite rules or the posture break requirement.", req: ["v7", "v8"] },
+		// Pyre
+		{ id: "p1", b: "pyre", t: 1, col: 0,  n: "Open Hand",     icon: "hand",     fx: "Soul absorb range +0.2 m.", gr: "Absorption stays manual: no vacuum.", req: [] },
+		{ id: "p2", b: "pyre", t: 2, col: -1, n: "Quicker Rite",  icon: "rite",     fx: "Absorb commit time -3 ticks.", gr: "Still a commitment: interruptible and stationary.", req: ["p1"] },
+		{ id: "p3", b: "pyre", t: 2, col: 1,  n: "Grave Harvest", icon: "harvest",  w: "Gravechain", fx: "Gravechain: souls from enemies killed after a chain pull live 60 ticks longer.", gr: "Inert without the Gravechain. No effect on Cinder income.", req: ["p1"] },
+		{ id: "p4", b: "pyre", t: 3, col: -1, n: "Richer Souls",  icon: "rich",     fx: "Healing per soul value +0.5.", gr: "The per-absorb healing cap is unchanged.", req: ["p2"] },
+		{ id: "p5", b: "pyre", t: 3, col: 1,  n: "Slow Embers",   icon: "coals",    fx: "Style rank decay waits 20 ticks longer.", gr: "Rank still falls when you stop attacking.", req: ["p3"] },
+		{ id: "p6", b: "pyre", t: 4, col: 0,  n: "Greater Hold",  icon: "hold",     fx: "One absorb can take +1 soul (maximum 4).", gr: "More commitment per absorb, not more income.", req: ["p4", "p5"] },
+		{ id: "p7", b: "pyre", t: 5, col: -1, n: "Weapon Rhythm", icon: "rhythm",   fx: "Switching weapons inside a combo window counts as a distinct move for style variety.", gr: "Counts once per window; the farm penalty still applies.", req: ["p6"] },
+		{ id: "p8", b: "pyre", t: 5, col: 1,  n: "Pressure Reward", icon: "pressure", fx: "Style pressure cap +0.05.", gr: "Pressure still needs a live enemy threat.", req: ["p6"] },
+		{ id: "p9", b: "pyre", t: 6, col: 0,  n: "Pyre Ledger",   icon: "pyre",     cap: true, fx: "Capstone. Souls from an Issen kill heal as an elite soul, once per wave.", gr: "Heal only. Cinder income never changes.", req: ["p7", "p8"] }
+	];
+
+	var byId = {};
+	NODES.forEach(function (n) {
+		n.cost = COSTS[n.t - 1];
+		n.x = BRANCHES[n.b].cx + n.col * 78;
+		n.y = 182 + (n.t - 1) * 92;
+		byId[n.id] = n;
+	});
+
+	var owned = {};
+	var cinders = START_CINDERS;
+	var pinned = null;
+	var hover = null;
+
+	var NS = "http://www.w3.org/2000/svg";
+	function el(tag, attrs, parent, text) {
+		var e = document.createElementNS(NS, tag);
+		for (var k in attrs) e.setAttribute(k, attrs[k]);
+		if (text != null) e.textContent = text;
+		if (parent) parent.appendChild(e);
+		return e;
+	}
+
+	var svg = document.getElementById("tree");
+	var gArch = el("g", {}, svg), gLinks = el("g", {}, svg), gNodes = el("g", {}, svg);
+	var linkEls = [], nodeEls = {}, countEls = {};
+
+	Object.keys(BRANCHES).forEach(function (key) {
+		var b = BRANCHES[key], cx = b.cx;
+		el("path", { "class": "arch", d: "M" + (cx - 158) + " 702 V150 Q" + (cx - 158) + " 76 " + cx + " 18 Q" + (cx + 158) + " 76 " + (cx + 158) + " 150 V702 Z" }, gArch);
+		var t = el("text", { "class": "bTitle", x: cx, y: 94, fill: b.color }, gArch, b.name);
+		t.setAttribute("style", "text-shadow:0 0 8px " + b.color);
+		el("text", { "class": "bSub", x: cx, y: 117 }, gArch, b.sub);
+		countEls[key] = el("text", { "class": "bCount", x: cx, y: 134 }, gArch, "");
+	});
+
+	NODES.forEach(function (n) {
+		n.req.forEach(function (r) {
+			var p = byId[r];
+			var d = p.x === n.x ? "M" + p.x + " " + p.y + " L" + n.x + " " + n.y
+				: "M" + p.x + " " + p.y + " C" + p.x + " " + (p.y + 48) + " " + n.x + " " + (n.y - 48) + " " + n.x + " " + n.y;
+			linkEls.push({ el: el("path", { "class": "link locked", d: d }, gLinks), from: p, to: n });
+		});
+	});
+
+	NODES.forEach(function (n) {
+		var g = el("g", { "class": "node locked" + (n.cap ? " cap" : ""), tabindex: "0", role: "button", transform: "translate(" + n.x + "," + n.y + ")", "data-id": n.id }, gNodes);
+		var r = n.cap ? 31 : 27;
+		el("circle", { "class": "halo", r: r + 7 }, g);
+		if (n.cap) {
+			var pts = [];
+			for (var i = 0; i < 8; i++) { var a = Math.PI / 8 + i * Math.PI / 4; pts.push((Math.cos(a) * (r + 4)).toFixed(1) + "," + (Math.sin(a) * (r + 4)).toFixed(1)); }
+			el("polygon", { "class": "body", points: pts.join(" ") }, g);
+		} else {
+			el("circle", { "class": "body", r: r }, g);
+		}
+		var s = n.cap ? 38 : 32;
+		var u = el("use", { "class": "ico", href: "#i-" + n.icon, x: -s / 2, y: -s / 2, width: s, height: s }, g);
+		n.nameEl = el("text", { "class": "nm", y: r + 19 }, g, n.n);
+		n.costEl = el("text", { "class": "co", y: r + 34 }, g, "");
+		n.g = g;
+		g.addEventListener("mouseenter", function () { hover = n.id; panel(); });
+		g.addEventListener("mouseleave", function () { hover = null; panel(); });
+		g.addEventListener("focus", function () { hover = n.id; panel(); });
+		g.addEventListener("blur", function () { hover = null; panel(); });
+		g.addEventListener("click", function () { activate(n.id); });
+		g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(n.id); } });
+		nodeEls[n.id] = g;
+	});
+
+	function state(n) {
+		if (owned[n.id]) return "owned";
+		return n.req.every(function (r) { return owned[r]; }) ? "avail" : "locked";
+	}
+
+	function activate(id) {
+		var n = byId[id];
+		pinned = id;
+		var st = state(n);
+		if (st === "avail") {
+			if (cinders >= n.cost) {
+				cinders -= n.cost;
+				owned[id] = true;
+				render();
+				n.g.classList.add("pop");
+				setTimeout(function () { n.g.classList.remove("pop"); }, 520);
+				pulse("flash");
+				return;
+			}
+			pulse("deny");
+		}
+		render();
+	}
+
+	function pulse(cls) {
+		var c = document.getElementById("cinders");
+		c.classList.remove("flash", "deny");
+		void c.offsetWidth;
+		c.classList.add(cls);
+	}
+
+	function render() {
+		document.getElementById("cNum").textContent = cinders;
+		var total = 0;
+		var perBranch = { edge: 0, vigil: 0, pyre: 0 };
+		NODES.forEach(function (n) {
+			var st = state(n);
+			if (st === "owned") { total++; perBranch[n.b]++; }
+			var poor = st === "avail" && cinders < n.cost;
+			n.g.setAttribute("class", "node " + st + (poor ? " poor" : "") + (n.cap ? " cap" : "") + (pinned === n.id ? " sel" : ""));
+			n.g.setAttribute("aria-label", n.n + ", " + st + ", cost " + n.cost + " Cinders");
+			n.costEl.textContent = st === "owned" ? "OWNED" : n.cost + " CINDERS";
+		});
+		Object.keys(countEls).forEach(function (k) { countEls[k].textContent = perBranch[k] + " / 9"; });
+		document.getElementById("owned").textContent = "Nodes " + total + " / " + NODES.length;
+		linkEls.forEach(function (l) {
+			var cls = owned[l.from.id] && owned[l.to.id] ? "owned" : (owned[l.from.id] ? "avail" : "locked");
+			l.el.setAttribute("class", "link " + cls);
+		});
+		panel();
+	}
+
+	function panel() {
+		var id = hover || pinned;
+		var box = document.getElementById("pBody");
+		if (!id) {
+			box.innerHTML = '<div class="tag" style="color:var(--ember)">Inspect a sigil</div>' +
+				'<h2 id="pName" style="margin:8px 0 14px">Three paths, nine sigils each</h2>' +
+				'<p id="pHint"><b style="color:#d4453b">EDGE</b> sharpens offense, air play and the five weapons.<br><br>' +
+				'<b style="color:#cfc7b6">VIGIL</b> hardens guard and Issen without widening the windows beyond the contract.<br><br>' +
+				'<b style="color:#ff8f3a">PYRE</b> deepens soul absorption and style.<br><br>' +
+				'Spend Cinders earned from absorbed souls. A node needs every prerequisite it lists. Respec is free.</p>';
+			return;
+		}
+		var n = byId[id], st = state(n), b = BRANCHES[n.b];
+		var short = st === "avail" && cinders < n.cost;
+		var reqs = n.req.map(function (r) { return '<li class="' + (owned[r] ? "ok" : "") + '">' + byId[r].n + "</li>"; }).join("");
+		var btn;
+		if (st === "owned") btn = '<button class="ui" id="pBuy" disabled>Owned</button>';
+		else if (st === "locked") btn = '<button class="ui" id="pBuy" disabled>Locked</button>';
+		else if (short) btn = '<button class="ui" id="pBuy" disabled>Need ' + (n.cost - cinders) + ' more Cinders</button>';
+		else btn = '<button class="ui" id="pBuy">Spend ' + n.cost + ' Cinders</button>';
+		box.innerHTML =
+			'<div class="tag" style="color:' + b.color + '">' + b.name + ' &middot; Tier ' + n.t + (n.cap ? ' &middot; Capstone' : '') + (n.w ? ' &middot; ' + n.w : '') + '</div>' +
+			'<h2 id="pName">' + n.n + '</h2>' +
+			'<div class="row"><span class="chip ' + st + '">' + (st === "avail" ? "Available" : st) + '</span>' +
+			'<span class="cost' + (short ? " short" : "") + '"><svg><use href="#cinder"/></svg>' + n.cost + ' Cinders</span></div>' +
+			'<div class="sect">Effect</div><p id="pEffect">' + n.fx + '</p>' +
+			'<div class="sect">Requires</div>' + (n.req.length ? '<ul id="pReq">' + reqs + '</ul>' : '<p id="pEffect" style="color:var(--bone-dim)">Nothing: this is the root of its branch.</p>') +
+			'<div class="sect">Guardrail</div><p id="pGuard">' + n.gr + '</p>' + btn;
+		var buy = document.getElementById("pBuy");
+		if (buy && !buy.disabled) buy.addEventListener("click", function () { activate(id); });
+	}
+
+	document.getElementById("reset").addEventListener("click", function () {
+		owned = {};
+		cinders = START_CINDERS;
+		pinned = null;
+		hover = null;
+		render();
+		pulse("flash");
+	});
+
+	// drifting embers
+	var em = document.getElementById("embers");
+	for (var i = 0; i < 26; i++) {
+		var s = document.createElement("i");
+		s.style.left = (Math.random() * 100) + "%";
+		s.style.setProperty("--dx", ((Math.random() - 0.5) * 160) + "px");
+		s.style.animationDuration = (9 + Math.random() * 13) + "s";
+		s.style.animationDelay = (-Math.random() * 20) + "s";
+		var sz = 2 + Math.random() * 2.5;
+		s.style.width = s.style.height = sz + "px";
+		em.appendChild(s);
+	}
+
+	render();
+})();
+</script>
+</body>
+</html>

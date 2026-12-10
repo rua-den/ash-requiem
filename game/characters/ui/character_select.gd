@@ -180,7 +180,7 @@ func _build_card(def: CharacterDef) -> void:
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	holder.custom_minimum_size = Vector2(0, 110)
+	holder.custom_minimum_size = Vector2(0, 170)
 	box.add_child(holder)
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
@@ -221,7 +221,7 @@ func _build_card(def: CharacterDef) -> void:
 	var text := VBoxContainer.new()
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_constant_override("separation", 3)
-	text.custom_minimum_size = Vector2(0, 285)
+	text.custom_minimum_size = Vector2(0, 240)
 	box.add_child(text)
 	var name_label := _label(text, def.display_name, 34, INK if unlocked else MUTED)
 	name_label.add_theme_font_override("font", _serif)
@@ -293,6 +293,7 @@ func _build_preview(vp: SubViewport, def: CharacterDef) -> Node3D:
 	pivot.add_child(player)
 	CharacterRegistry.apply_visual(player, def)
 	_pose_rest(player)
+	_start_idle(player)
 	for hidden in ["SwordTrail", "Motor/GuardShield"]:
 		var n := player.get_node_or_null(hidden) as Node3D
 		if n != null:
@@ -304,10 +305,20 @@ func _build_preview(vp: SubViewport, def: CharacterDef) -> Node3D:
 	var cam := Camera3D.new()
 	cam.fov = 26.0
 	world.add_child(cam)
-	cam.position = Vector3(0.0, 0.75, -5.6)
-	cam.look_at_from_position(cam.position, Vector3(0, 0.05, 0), Vector3.UP)
+	cam.position = Vector3(0.0, 0.6, -10.0)
+	cam.look_at_from_position(cam.position, Vector3(0, 0.3, 0), Vector3.UP)
 	cam.current = true
 	return pivot
+
+## The preview player is process-disabled, so its rigged body would stay in the bind (T) pose.
+## Let only the AnimationPlayer run; SkeletalAnimator already queued the idle clip in setup().
+func _start_idle(player: Node) -> void:
+	for node in player.find_children("*", "AnimationPlayer", true, false):
+		var anim := node as AnimationPlayer
+		anim.process_mode = Node.PROCESS_MODE_ALWAYS
+		if anim.has_animation(SkeletalAnimator.IDLE):
+			anim.get_animation(SkeletalAnimator.IDLE).loop_mode = Animation.LOOP_LINEAR
+			anim.play(SkeletalAnimator.IDLE)
 
 func _pose_rest(player: Node) -> void:
 	var values := WeaponPresenter.to_values(WeaponPresenter.POSES["rest"])
