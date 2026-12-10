@@ -535,11 +535,11 @@ const PAD_NAMES := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "L
 	9: "LB", 10: "RB", 11: "D-Up", 12: "D-Down", 13: "D-Left", 14: "D-Right"}
 
 static func absorb_prompt_text() -> String:
-	return "Hold [%s] Absorb Soul" % action_label("absorb_souls")
+	return "Press [%s] Absorb Souls" % action_label("absorb_souls")
 
 static func controls_hint_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   Hold %s Absorb souls" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls")]
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls")]
 
 ## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
 func bind_souls(director: Node, player: Node) -> void:
