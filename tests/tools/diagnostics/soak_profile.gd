@@ -4,6 +4,7 @@ extends SceneTree
 #   godot --path . --resolution 1600x900 --script res://tests/tools/diagnostics/soak_profile.gd -- [character] [weapon_a] [weapon_b] [seconds] [mode] [flags: noswitch,noability,detail]
 # character: ronin|kagari|nokori (default ronin); weapons default katana+gauntlets; seconds default 180;
 # mode: play (waves, default) or training (one grunt at a time).
+# Flags fxlow|fxnormal|fxhigh force the visual quality preset (AshEnvQuality); noaa disables MSAA/FXAA.
 # A scripted bot walks to the nearest enemy, chains attacks, dodges, guards, switches weapon and
 # fires the character ability. Every 5 s it prints fps/node/object/draw/process counts; every frame
 # over 33 ms is logged with what changed that frame (spawn, kill, node delta).
@@ -72,6 +73,9 @@ func _run() -> void:
 	_do_ability = not flags.contains("noability")
 	_detail = flags.contains("detail") # buckets per exact action id instead of state class
 	_probe_flags = flags
+	for lv in 3: # "fxlow" / "fxnormal" / "fxhigh": force the environment quality preset
+		if flags.contains(["fxlow", "fxnormal", "fxhigh"][lv]):
+			AshEnvQuality.forced_level = lv
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING if mode == "training" else PlaytestSession.Mode.PLAY
 	CharacterRegistry.select(StringName(character))
 	WeaponRegistry.save_loadout([wa, wb])
@@ -87,6 +91,9 @@ func _run() -> void:
 		await process_frame
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	_apply_probe_flags()
+	if flags.contains("noaa"):
+		root.msaa_3d = Viewport.MSAA_DISABLED
+		root.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	_last_nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	_t = 0.0
 	while _t < _duration:

@@ -18,6 +18,8 @@ static var _rng := RandomNumberGenerator.new()
 
 static func build(root: Node3D) -> void:
 	_rng.seed = 20261210
+	if root.is_inside_tree():
+		AshEnvQuality.apply_aa(root.get_viewport())
 	_add_environment(root)
 	_add_sky(root)
 	_add_lights(root)
@@ -45,6 +47,8 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("ring_strength", 0.35)
 			m.set_shader_parameter("glyph_strength", 1.0)
 			m.set_shader_parameter("puddle_amount", 0.5)
+			m.set_shader_parameter("crack_glow", 0.6 * float(AshEnvQuality.preset()["ember_cracks"]))
+			m.set_shader_parameter("dust_amount", 0.55)
 		"wall":
 			m.set_shader_parameter("tile_size", 0.9)
 			m.set_shader_parameter("stone_a", Color(0.27, 0.265, 0.28))
@@ -59,6 +63,9 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("edge_half", 18.5)
 			m.set_shader_parameter("moss_amount", 0.6)
 			m.set_shader_parameter("puddle_amount", 0.3)
+			m.set_shader_parameter("crack_glow", 0.7 * float(AshEnvQuality.preset()["ember_cracks"]))
+			m.set_shader_parameter("crack_scale", 0.4)
+			m.set_shader_parameter("dust_amount", 0.7)
 		"prop":
 			m.set_shader_parameter("tile_size", 0.7)
 			m.set_shader_parameter("stone_a", Color(0.31, 0.3, 0.32))
@@ -112,38 +119,68 @@ static func _first_mesh(body: Node) -> MeshInstance3D:
 # ---------------------------------------------------------------- environment
 
 static func _add_environment(root: Node3D) -> void:
+	var q := AshEnvQuality.preset()
 	var env := Environment.new()
 	# the sky is a canvas layer drawn behind the 3D world (see _add_sky)
 	env.background_mode = Environment.BG_CANVAS
 	env.background_canvas_max_layer = -1
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.52, 0.53, 0.58)
+	env.ambient_light_color = Color(0.52, 0.53, 0.58)  # cold blue-grey night fill
 	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
-	env.glow_enabled = true
+	env.glow_enabled = bool(q["glow"])
 	env.glow_intensity = 0.8
 	env.glow_strength = 1.0
-	env.glow_bloom = 0.03
+	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.ssao_enabled = true
+	env.ssao_enabled = bool(q["ssao"])
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 2.2
 	env.ssao_power = 1.6
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.22, 0.21, 0.26)
+	env.fog_light_color = Color(0.2, 0.2, 0.26)
 	env.fog_density = 0.004
-	env.volumetric_fog_enabled = false
-	# grade: desaturated ash with a firm contrast curve; crimson/ember stay readable
+	env.fog_sky_affect = 0.0
+	if bool(q["volumetric_fog"]):
+		# light ash-smoke haze: lamps and the ember kicker catch it, the arena stays readable
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = 0.012
+		env.volumetric_fog_albedo = Color(0.55, 0.52, 0.55)
+		env.volumetric_fog_emission = Color(0.05, 0.03, 0.03)
+		env.volumetric_fog_emission_energy = 0.4
+		env.volumetric_fog_length = 40.0
+		env.volumetric_fog_anisotropy = 0.45
+		env.volumetric_fog_ambient_inject = 0.0
+	else:
+		env.volumetric_fog_enabled = false
+	# grade: desaturated ash, firm contrast, cold-blue shadows and ash-gold highlights
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.14
-	env.adjustment_saturation = 0.84
+	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 0.86
 	env.adjustment_brightness = 1.0
+	env.adjustment_color_correction = grade_curve()
 	var we := WorldEnvironment.new()
 	we.name = "ArenaEnvironment"
 	we.environment = env
 	root.add_child(we)
+
+static var _grade: GradientTexture1D
+
+## Procedural per-channel colour curve (1D LUT): lifted blue in the shadows, warm gold in the
+## highlights. The red channel stays near identity so red telegraphs keep their punch.
+static func grade_curve() -> GradientTexture1D:
+	if _grade == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.2, 0.5, 0.8, 1.0])
+		g.colors = PackedColorArray([
+			Color(0.0, 0.004, 0.02), Color(0.19, 0.2, 0.235), Color(0.5, 0.497, 0.49),
+			Color(0.81, 0.78, 0.72), Color(1.0, 0.97, 0.88)])
+		_grade = GradientTexture1D.new()
+		_grade.gradient = g
+		_grade.width = 64
+	return _grade
 
 static func _add_sky(root: Node3D) -> void:
 	var layer := CanvasLayer.new()
@@ -163,15 +200,26 @@ static func _add_lights(root: Node3D) -> void:
 	moon.shadow_opacity = 0.85
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	moon.directional_shadow_max_distance = 40.0
+	moon.light_volumetric_fog_energy = 1.0
 	root.add_child(moon)
 	# faint crimson-ember kicker from the far side so shadows are not dead flat
 	var fill := DirectionalLight3D.new()
 	fill.name = "EmberFill"
 	fill.rotation_degrees = Vector3(-30, 150, 0)
 	fill.light_color = Color(1.0, 0.42, 0.28)
-	fill.light_energy = 0.22
+	fill.light_energy = 0.3
 	fill.light_specular = 0.0
+	fill.light_volumetric_fog_energy = 0.6
 	root.add_child(fill)
+	# cold rim from behind the fighters (screen-top side): separates silhouettes from the floor
+	var rim := DirectionalLight3D.new()
+	rim.name = "RimLight"
+	rim.rotation_degrees = Vector3(-18, 225, 0)
+	rim.light_color = Color(0.55, 0.68, 1.0)
+	rim.light_energy = 0.35
+	rim.light_specular = 1.0
+	rim.light_volumetric_fog_energy = 0.0
+	root.add_child(rim)
 
 static func _add_outer_ground(root: Node3D) -> void:
 	var m := MeshInstance3D.new()
@@ -576,7 +624,7 @@ static func _add_trees(root: Node3D) -> void:
 static func _particles(parent: Node3D, node_name: String, amount: int, lifetime: float, at: Vector3) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.name = node_name
-	p.amount = amount
+	p.amount = AshEnvQuality.scaled(amount)
 	p.lifetime = lifetime
 	p.preprocess = lifetime
 	p.position = at
