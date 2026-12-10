@@ -138,7 +138,7 @@ func _process(_delta: float) -> void:
 ## Runs after the skeleton pose and again at the end of the frame: the arm chain the weapon
 ## rig is parented to is still driven by the legacy clips, so the hand bone has the last word.
 func _mount_weapons() -> void:
-	if _player == null or not is_instance_valid(_player):
+	if _player == null or not is_instance_valid(_player) or not is_inside_tree() or not _player.is_inside_tree():
 		return
 	if _sword == null or not is_instance_valid(_sword):
 		_sword = _player.get_node_or_null(SWORD_PATH) as Node3D

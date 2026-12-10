@@ -132,6 +132,11 @@ func _run() -> void:
 	player.motor.velocity = Vector3.ZERO
 	await _frames(20)
 	_check(animator.current_clip == SkeletalAnimator.IDLE, "stopped returns to idle (%s)" % animator.current_clip)
+	player.emit_signal("landed", 6.0)
+	await _frames(3)
+	_check(animator.current_clip == SkeletalAnimator.LAND, "landing plays Jump_Land (%s)" % animator.current_clip)
+	await _frames(30)
+	_check(animator.current_clip == SkeletalAnimator.IDLE, "landing returns to idle (%s)" % animator.current_clip)
 	_key(player, KEY_J, true)
 	_key(player, KEY_J, false)
 	var swing_clip := ""

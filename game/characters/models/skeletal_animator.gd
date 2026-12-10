@@ -21,6 +21,9 @@ const DEATH := "Death_A"
 const DODGE := "Dodge_Forward"
 const AIR_RISE := "Jump_Start"
 const AIR := "Jump_Idle"
+const LAND := "Jump_Land"
+const LAND_SECONDS := 0.3
+const LAND_MIN_FALL := 3.0
 
 ## Attack clip per action id: [clip, strike fraction (peak hand speed), end fraction (tail not played)].
 const SLICE_H := ["1H_Melee_Attack_Slice_Horizontal", 0.25, 0.65]
@@ -47,6 +50,7 @@ var _player: Node
 var _motor: Node
 var _instance_id := -1
 var _last_elapsed := -1.0
+var _land_left := 0.0
 
 func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	animation_player = player
@@ -57,11 +61,13 @@ func setup(player: AnimationPlayer, owner_player: Node) -> void:
 		if animation_player.has_animation(clip):
 			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	animation_player.playback_default_blend_time = BLEND_LOCOMOTION
+	if _player != null and _player.has_signal("landed"):
+		_player.connect("landed", _on_landed)
 	_play(IDLE, BLEND_LOCOMOTION, 1.0)
 
 ## Every clip name this animator can ask for.
 static func required_clips() -> Array[String]:
-	var clips: Array[String] = [IDLE, WALK, RUN, GUARD, HIT, DEATH, DODGE, AIR_RISE, AIR]
+	var clips: Array[String] = [IDLE, WALK, RUN, GUARD, HIT, DEATH, DODGE, AIR_RISE, AIR, LAND]
 	var specs: Array = LIGHT_CYCLE.duplicate()
 	specs.append_array(ACTION_CLIPS.values())
 	for spec in specs:
@@ -89,11 +95,16 @@ static func attack_spec(action_id: String) -> Array:
 		return LIGHT_CYCLE[(int(digits) - 1) % LIGHT_CYCLE.size()]
 	return SLICE_H
 
-func _physics_process(_delta: float) -> void:
+func _on_landed(fall_speed: float) -> void:
+	if absf(fall_speed) >= LAND_MIN_FALL:
+		_land_left = LAND_SECONDS
+
+func _physics_process(delta: float) -> void:
 	if animation_player == null or _player == null or not is_instance_valid(_player):
 		return
 	var label := String(_player.call("get_state_label"))
 	current_state = label
+	_land_left = maxf(_land_left - delta, 0.0)
 	var vel := Vector3.ZERO
 	if _motor != null and is_instance_valid(_motor):
 		vel = _motor.get("velocity")
@@ -114,9 +125,13 @@ func _physics_process(_delta: float) -> void:
 		"issen":
 			_play(STAB[0], BLEND_ATTACK, 2.0)
 		"zip", "air":
-			_play(AIR_RISE if label == "air" and vel.y > 1.0 else AIR, BLEND_LOCOMOTION, 1.0)
+			_land_left = 0.0
+			var rising := float(_player.call("vertical_velocity")) > 1.0 if _player.has_method("vertical_velocity") else vel.y > 1.0
+			_play(AIR_RISE if label == "air" and rising else AIR, BLEND_LOCOMOTION, 1.0)
 		_:
-			if speed > 0.1:
+			if _land_left > 0.0 and speed < WALK_BELOW:
+				_play(LAND, BLEND_REACT, 1.0)
+			elif speed > 0.1:
 				_play(WALK if speed < WALK_BELOW else RUN, BLEND_LOCOMOTION, clampf(speed / (1.6 if speed < WALK_BELOW else RUN_SPEED), 0.7, 1.4))
 			else:
 				_play(IDLE, BLEND_LOCOMOTION, 1.0)
