@@ -10,7 +10,7 @@ static var revision := 0
 const SECTION := "keys"
 
 ## Actions shown in the controls screen (action, friendly name).
-## launcher, slam, absorb_souls and target_switch are not in this build.
+## launcher, slam and target_switch are not in this build.
 const ACTIONS: Array = [
 	["move_up", "Move Up"],
 	["move_down", "Move Down"],
@@ -22,6 +22,7 @@ const ACTIONS: Array = [
 	["guard", "Guard"],
 	["weapon_switch", "Switch Weapon"],
 	["character_ability", "Character Ability"],
+	["absorb_souls", "Absorb Souls"],
 	["target_lock", "Target Lock"],
 	["restart", "Restart"],
 ]

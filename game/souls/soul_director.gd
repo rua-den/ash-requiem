@@ -1,0 +1,95 @@
+class_name AshSoulDirector
+extends Node
+## Glue between the arena, the player and AshSoulRules. Spawns pickups on enemy death, feeds the rules the
+## player's absorb input each physics tick, roots the player while absorbing and applies the reward.
+
+signal absorbed(souls: int, heal: float)
+signal absorb_started
+signal absorb_lost(reason: String)
+
+const TUNING_PATH := "res://game/souls/soul_tuning.tres"
+const EDGE_WINDOW_TICKS := 8
+
+var rules: AshSoulRules
+var player: Node
+var tick := 0
+var _pickups: Dictionary = {}
+
+func _init() -> void:
+	rules = AshSoulRules.new(load(TUNING_PATH) as AshSoulTuning)
+
+func bind_player(p_player: Node) -> void:
+	player = p_player
+	if player != null and player.has_signal("damaged"):
+		player.connect("damaged", _on_player_damaged)
+
+## Call from the arena's enemy-death listener.
+func on_enemy_died(enemy: Node3D) -> void:
+	rules.spawn(enemy.global_position, rules.value_for(enemy is AshElite), tick)
+	_sync_pickups()
+
+func _physics_process(_delta: float) -> void:
+	tick += 1
+	if player == null or not is_instance_valid(player):
+		return
+	var motor := player.get_node_or_null("Motor") as Node3D
+	var collector: Node = player.get("collector")
+	if motor == null or collector == null:
+		return
+	var now := int(collector.get("collector_tick"))
+	var pressed := false
+	while not collector.consume_edge(&"absorb_souls", "pressed", now - EDGE_WINDOW_TICKS, now).is_empty():
+		pressed = true
+	var held: bool = collector.get_held(&"absorb_souls")
+	var result := rules.step(tick, motor.global_position, pressed, held, _can_act(rules.absorbing))
+	match String(result["event"]):
+		"started":
+			absorb_started.emit()
+		"completed":
+			_apply_reward(float(result["heal"]))
+			absorbed.emit(int(result["souls"]), float(result["heal"]))
+		"released", "lost":
+			absorb_lost.emit(String(result["event"]))
+	_set_rooted(rules.absorbing)
+	_sync_pickups()
+
+func _can_act(was_absorbing: bool) -> bool:
+	if player == null or bool(player.call("is_dead")):
+		return false
+	if was_absorbing:
+		return true
+	var label := String(player.call("get_state_label"))
+	return label == "idle" or label == "move"
+
+func _on_player_damaged(result: Dictionary) -> void:
+	if String(result.get("outcome", "")) == "hit" and rules.interrupt():
+		_set_rooted(false)
+		absorb_lost.emit("hit")
+
+func _apply_reward(heal: float) -> void:
+	var hp := float(player.get("health"))
+	player.set("health", minf(hp + heal, float(player.get("max_health"))))
+
+func _set_rooted(value: bool) -> void:
+	if player != null and is_instance_valid(player):
+		player.set("absorbing", value)
+
+func _sync_pickups() -> void:
+	var live: Dictionary = {}
+	var progress := rules.absorb_progress(tick)
+	for soul in rules.souls:
+		var id := int(soul["id"])
+		live[id] = true
+		var pickup: AshSoulPickup = _pickups.get(id)
+		if pickup == null:
+			pickup = AshSoulPickup.new()
+			pickup.soul_id = id
+			add_child(pickup)
+			pickup.global_position = soul["pos"]
+			_pickups[id] = pickup
+		var left := float(int(soul["expire_tick"]) - tick) / float(maxi(rules.tuning.lifetime_ticks, 1))
+		pickup.present(left, progress, tick)
+	for id in _pickups.keys():
+		if not live.has(id):
+			(_pickups[id] as Node).queue_free()
+			_pickups.erase(id)

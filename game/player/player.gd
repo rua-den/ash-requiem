@@ -82,6 +82,8 @@ const REACH_PROFILES := {
 @export var weapon_loadout: WeaponLoadout
 
 var health := 100.0
+## Set by the soul director while a manual absorb is committed: rooted, no dodge/guard/attack.
+var absorbing := false
 
 var action_runner: ActionRunner
 @onready var melee_hitbox: MeleeHitbox = get_node_or_null("MeleeHitbox") as MeleeHitbox
@@ -625,6 +627,10 @@ func _physics_combat(delta: float) -> void:
 		var age := HITSTUN_TICKS - _hitstun_left
 		_hitstun_left -= 1
 		request = {"velocity": _knock_dir * KNOCKBACK_SPEED if age < KNOCKBACK_TICKS else Vector3.ZERO}
+	elif absorbing:
+		_drain_edges()
+		_dodge_buffer_tick = -1000
+		request = {"velocity": Vector3.ZERO}
 	else:
 		request = _decide_request(dir)
 		free = _dodge_left == 0 and not _guarding and _issen_left == 0 and _zip_left == 0

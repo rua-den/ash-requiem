@@ -27,6 +27,7 @@ var hud: Node
 var pause_menu: Node
 var character_kit: Node
 var logger: PlaytestLogger
+var souls: AshSoulDirector
 var grunts: Array = []
 var wave := 0
 var kills := 0
@@ -113,6 +114,9 @@ func _ready() -> void:
 	logger = PlaytestLogger.new(self)
 	add_child(logger)
 	logger.bind_player(player)
+	souls = AshSoulDirector.new()
+	add_child(souls)
+	souls.bind_player(player)
 	ready_ok = true
 	_wave_timer = 0.5
 
@@ -240,6 +244,8 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 func _on_grunt_died(grunt: Node) -> void:
 	grunts.erase(grunt)
 	kills += 1
+	if souls != null and grunt is Node3D:
+		souls.on_enemy_died(grunt)
 	_refresh_candidates()
 	if grunts.is_empty():
 		_wave_timer = WAVE_DELAY
