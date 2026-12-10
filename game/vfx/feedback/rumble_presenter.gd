@@ -74,7 +74,7 @@ static func hit_kind(event: Dictionary) -> StringName:
 	var move := String(event.get("style_event", ""))
 	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
 		return &""
-	if move.contains("heavy") or move.contains("finisher") or bool(event.get("finisher", false)):
+	if move.contains("heavy") or move.contains("finisher") or move.begins_with("slam") or bool(event.get("finisher", false)):
 		return &"hit_heavy"
 	return &"hit_light"
 
