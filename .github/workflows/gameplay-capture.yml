@@ -1,0 +1,73 @@
+name: Gameplay Capture
+on:
+  push:
+    branches: [experiment/gameplay-capture]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool imagemagick mesa-vulkan-drivers
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+          echo "GODOT_BIN=/tmp/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Import project
+        run: |
+          python scripts/validate_project.py
+          "$GODOT_BIN" --headless --editor --import --path .
+      - name: Capture real game windows
+        run: |
+          mkdir -p captures
+          git rev-parse HEAD > captures/commit.txt
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash -euxo pipefail <<'BASH'
+          export LIBGL_ALWAYS_SOFTWARE=1
+          launch() {
+            "$GODOT_BIN" --path . --resolution 1920x1080 --position 0,0 "$@" >> captures/godot.log 2>&1 &
+            pid=$!
+            win=$(timeout 90 xdotool search --sync --onlyvisible --pid "$pid" | head -1)
+            xdotool windowfocus "$win"
+            sleep 8
+            kill -0 "$pid"
+          }
+          snap() { import -window "$win" "captures/$1.png"; }
+          launch
+          snap 01-menu
+          xdotool key Return
+          sleep 3
+          snap 02-selection
+          kill "$pid"
+          wait "$pid" || true
+          launch res://game/playtest/playtest_arena.tscn
+          snap 03-arena
+          xdotool keydown d
+          sleep 0.4
+          xdotool key f
+          sleep 0.1
+          snap 04-dash-attempt
+          xdotool keyup d
+          xdotool key j
+          sleep 0.15
+          snap 05-sword-attempt
+          xdotool key o
+          sleep 0.25
+          snap 06-launcher-attempt
+          xdotool key i
+          sleep 0.25
+          snap 07-slam-attempt
+          kill "$pid"
+          wait "$pid" || true
+          BASH
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ash-gameplay-capture
+          path: captures/
+          if-no-files-found: warn
