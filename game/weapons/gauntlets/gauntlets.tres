@@ -21,6 +21,8 @@
 script = ExtResource("15_0b2go")
 id = &"gauntlets"
 display_name = "Radiant Fists"
+epithet = "Hands of the Last Sun"
+lore = "Forged from the gilded gloves of a martyred paladin, they still burn with a dying radiance. Each blow is a prayer thrown hard enough to break stone."
 element = &"light"
 actions = Array[ExtResource("1_srlc6")]([ExtResource("2_dog7e"), ExtResource("3_3wml3"), ExtResource("4_6811f"), ExtResource("5_mpskv"), ExtResource("6_1ak73"), ExtResource("7_q4072"), ExtResource("8_cki42"), ExtResource("9_nhr7s"), ExtResource("10_0bjkf"), ExtResource("11_kwtod")])
 animation_library = ExtResource("12_5xbve")

@@ -5,6 +5,7 @@ extends Resource
 @export var id: StringName = &""
 @export var display_name := ""
 @export var epithet := ""
+@export_multiline var lore := ""
 ## One-line personality quote shown on the select screen.
 @export var personality := ""
 ## Primary, secondary, accent (swatches on the select screen).
@@ -15,6 +16,14 @@ extends Resource
 @export var passive_name := ""
 @export_multiline var passive_text := ""
 @export var unlocked_by_default := false
+## Baseline combat numbers shown on the stats sheet. They mirror the player constants
+## (player.gd: max_health, DODGE_*, PERFECT_GUARD_TICKS; player_motor.gd: LOCOMOTION_SPEED); no behaviour reads them yet.
+@export var max_health := 100.0
+@export var move_speed_mps := 5.0
+@export var dodge_distance_m := 2.4
+@export var dodge_invuln_ticks := 9
+@export var dodge_charges := 3
+@export var perfect_guard_ticks := 12
 ## Replaces the ronin body parts under Motor/Body. Null keeps the ronin look.
 @export var model_scene: PackedScene
 @export var kit_script: Script
