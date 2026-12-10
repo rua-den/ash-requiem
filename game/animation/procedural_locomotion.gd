@@ -411,7 +411,7 @@ func _physics_process(delta: float) -> void:
 		_o("Belt", Vector3(skirt * 0.5, 0, skirt_roll * 0.5))
 
 	# Weapon presenter owns the sword arm; its body lean is merged here so there is one Body writer.
-	if kind == Kind.PLAYER and _body != null:
+	if kind == Kind.PLAYER and _body != null and not _body.has_meta(&"skeletal_model"):
 		var lean := Vector3.ZERO
 		if _presenter != null and _presenter.get("body_rot_out") is Vector3:
 			lean = _presenter.get("body_rot_out")

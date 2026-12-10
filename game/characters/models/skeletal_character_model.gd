@@ -1,0 +1,154 @@
+class_name SkeletalCharacterModel
+extends Node3D
+## A rigged glTF body that replaces the primitive body under Motor/Body. Presentation only:
+## it recolours materials, hides the pack's own props, mounts the player's weapon rig on the
+## hand bone through a BoneAttachment3D and lets SkeletalAnimator play the clips. It never
+## writes combat state.
+
+const SHADER := preload("res://game/characters/models/skeletal_character.gdshader")
+const BODY_META := &"skeletal_model"
+const ARM_MESHES: Array[String] = ["Motor/ArmRig/UpperArm", "Motor/ArmRig/Forearm/Mesh", "Motor/ArmRig/Forearm/Hand"]
+const SWORD_PATH := "Motor/ArmRig/Forearm/Sword"
+const OFFHAND_PATH := "Motor/OffhandMount"
+
+@export var model: PackedScene
+## Uniform scale; the KayKit rigs are ~1.45 m tall, the capsule is 1.8 m.
+@export var model_scale := 1.25
+## Multiplies the pack texture so the palette stays dark and ashen.
+@export var tint := Color(1, 1, 1, 1)
+@export var rim_color := Color(1.0, 0.55, 0.25, 1)
+@export var rim_strength := 0.55
+## Ember glow added to meshes whose name contains "Eyes".
+@export var eye_glow := Color(1.0, 0.5, 0.15, 1)
+@export var hand_bone := "handslot.r"
+@export var offhand_bone := "handslot.l"
+## Where the sword origin (the grip) sits in the hand slot frame, and how it is turned.
+## The slot's +Y runs along a held blade; the sword rig's blade runs along its +X.
+@export var grip_rotation_degrees := Vector3(0, 0, 90)
+@export var grip_position := Vector3(0, -0.2, 0)
+
+var visual: Node3D
+var skeleton: Skeleton3D
+var animation_player: AnimationPlayer
+var hand_attachment: BoneAttachment3D
+var offhand_attachment: BoneAttachment3D
+var animator: SkeletalAnimator
+var _player: Node
+var _sword: Node3D
+var _grip: Transform3D
+var _hidden_arm: Array[MeshInstance3D] = []
+
+func _ready() -> void:
+	process_priority = 1000
+	if model == null:
+		return
+	visual = Node3D.new()
+	visual.name = "Visual"
+	visual.scale = Vector3.ONE * model_scale
+	visual.rotation.y = PI  # glTF faces +Z; the game faces -Z
+	visual.position.y = -0.9  # feet on the floor under the capsule centre
+	add_child(visual)
+	var instance := model.instantiate() as Node3D
+	visual.add_child(instance)
+	skeleton = instance.find_child("Skeleton3D", true, false) as Skeleton3D
+	animation_player = instance.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if skeleton == null or animation_player == null:
+		push_warning("SkeletalCharacterModel: model has no Skeleton3D/AnimationPlayer")
+		return
+	_hide_props()
+	_apply_materials(visual)
+	hand_attachment = _attach(hand_bone, "HandRight")
+	offhand_attachment = _attach(offhand_bone, "HandLeft")
+	_grip = Transform3D(Basis.from_euler(grip_rotation_degrees * (PI / 180.0)), grip_position)
+	_player = _find_player()
+	var body := get_parent()
+	if body != null:
+		body.set_meta(BODY_META, true)
+		if body is Node3D:
+			(body as Node3D).rotation = Vector3.ZERO
+	if _player != null:
+		_sword = _player.get_node_or_null(SWORD_PATH) as Node3D
+		for path in ARM_MESHES:
+			var mesh := _player.get_node_or_null(path) as MeshInstance3D
+			if mesh != null and mesh.visible:
+				mesh.visible = false
+				_hidden_arm.append(mesh)
+	animator = SkeletalAnimator.new()
+	animator.name = "SkeletalAnimator"
+	add_child(animator)
+	animator.setup(animation_player, _player)
+	skeleton.skeleton_updated.connect(_mount_weapons)
+
+func _exit_tree() -> void:
+	for mesh in _hidden_arm:
+		if is_instance_valid(mesh):
+			mesh.visible = true
+	_hidden_arm.clear()
+	var body := get_parent()
+	if body != null and body.has_meta(BODY_META):
+		body.remove_meta(BODY_META)
+
+func _find_player() -> Node:
+	var n := get_parent()
+	while n != null and not n.has_method("get_state_label"):
+		n = n.get_parent()
+	return n
+
+func _attach(bone: String, node_name: String) -> BoneAttachment3D:
+	if skeleton.find_bone(bone) < 0:
+		return null
+	var attachment := BoneAttachment3D.new()
+	attachment.name = node_name
+	attachment.bone_name = bone
+	skeleton.add_child(attachment)
+	return attachment
+
+## The pack ships swords, shields and crossbows parented to the hand slots; the player's own
+## weapon rig replaces them.
+func _hide_props() -> void:
+	for child in skeleton.get_children():
+		if child is BoneAttachment3D and String(child.name).begins_with("handslot"):
+			for prop in child.get_children():
+				if prop is Node3D:
+					(prop as Node3D).visible = false
+
+func _apply_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var glow := String(mi.name).contains("Eyes")
+		for s in mi.mesh.get_surface_count():
+			var base := mi.get_active_material(s) as StandardMaterial3D
+			if base == null:
+				continue
+			var m := ShaderMaterial.new()
+			m.shader = SHADER
+			m.set_shader_parameter("albedo_texture", base.albedo_texture)
+			m.set_shader_parameter("tint", Color(1, 1, 1, 1) if glow else tint)
+			m.set_shader_parameter("rim_color", rim_color)
+			m.set_shader_parameter("rim_strength", rim_strength)
+			if glow:
+				m.set_shader_parameter("glow", eye_glow * 1.6)
+			mi.set_surface_override_material(s, m)
+	for c in node.get_children():
+		_apply_materials(c)
+
+func _process(_delta: float) -> void:
+	_mount_weapons()
+
+## Runs after the skeleton pose and again at the end of the frame: the arm chain the weapon
+## rig is parented to is still driven by the legacy clips, so the hand bone has the last word.
+func _mount_weapons() -> void:
+	if _player == null or not is_instance_valid(_player) or not is_inside_tree() or not _player.is_inside_tree():
+		return
+	if _sword == null or not is_instance_valid(_sword):
+		_sword = _player.get_node_or_null(SWORD_PATH) as Node3D
+	if _sword != null and hand_attachment != null:
+		_sword.global_transform = _hand_transform(hand_attachment, _grip)
+	var off := _player.get_node_or_null(OFFHAND_PATH) as Node3D
+	if off != null and offhand_attachment != null:
+		off.global_transform = _hand_transform(offhand_attachment, _grip)
+
+static func _hand_transform(attachment: Node3D, grip: Transform3D) -> Transform3D:
+	var t := attachment.global_transform
+	t.basis = t.basis.orthonormalized()  # keep the weapon at its native size
+	return t * grip
