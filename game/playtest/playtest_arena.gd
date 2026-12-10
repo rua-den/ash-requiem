@@ -18,6 +18,9 @@ const ELITE_SCENE := "res://game/enemy/elite.tscn"
 const ELITE_EVERY := 3
 const GRUNT_POOL := 6
 const ELITE_POOL := 1
+const CASTER_SCENE := "res://game/enemy/caster/caster.tscn"
+const CASTER_POOL := 2
+const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 var player: Node3D
 var director: Node
@@ -43,18 +46,35 @@ var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
 var _pool: AshEnemyPool
 var style_meter := StyleMeter.new()
+## Combat Lab encounter (default non-training mode); null in training and endless mode.
+var encounter: AshEncounterDef
+var runner: AshEncounterRunner
+var stats := AshRunStats.new()
+var results: AshResultsScreen
+var finished := false
+## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
+var caster_scene_path := CASTER_SCENE
+var _caster_scene: PackedScene
+var _last_summary: Dictionary = {}
 
 func _ready() -> void:
 	InputSettings.apply_saved()
 	Engine.time_scale = 1.0
 	training = PlaytestSession.is_training()
-	_rng.randomize()
+	if PlaytestSession.fixed_seed >= 0:
+		_rng.seed = PlaytestSession.fixed_seed
+	else:
+		_rng.randomize()
+	if not training and not PlaytestSession.endless and ResourceLoader.exists(ENCOUNTER_PATH):
+		encounter = load(ENCOUNTER_PATH) as AshEncounterDef
 	_build_world()
 	add_child(AshVfxWarmup.new())
 	var player_scene := _load_scene(PLAYER_SCENE)
 	_grunt_scene = _load_scene(GRUNT_SCENE)
 	if ResourceLoader.exists(ELITE_SCENE):
 		_elite_scene = load(ELITE_SCENE) as PackedScene
+	if ResourceLoader.exists(caster_scene_path):
+		_caster_scene = load(caster_scene_path) as PackedScene
 	var camera_scene := _load_scene(CAMERA_SCENE)
 	if camera_scene != null:
 		camera_rig = camera_scene.instantiate()
@@ -80,7 +100,9 @@ func _ready() -> void:
 	_pool.prewarm(_grunt_scene, GRUNT_POOL)
 	if _elite_scene != null:
 		_pool.prewarm(_elite_scene, ELITE_POOL)
-	player = player_scene.instantiate()
+	if _caster_scene != null and encounter != null:
+		_pool.prewarm(_caster_scene, CASTER_POOL)
+	player =player_scene.instantiate()
 	add_child(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if camera_rig != null and camera_rig.has_method("bind_anchors") and motor != null:
@@ -119,6 +141,14 @@ func _ready() -> void:
 	add_child(souls)
 	souls.bind_player(player)
 	_style_bind_player()
+	results = AshResultsScreen.new()
+	results.restart_requested.connect(restart)
+	results.menu_requested.connect(_to_menu)
+	add_child(results)
+	if encounter != null:
+		runner = AshEncounterRunner.new(encounter)
+		runner.wave_started.connect(_on_runner_wave_started)
+		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
 
@@ -162,10 +192,14 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> vo
 	add_child(body)
 
 func _physics_process(delta: float) -> void:
-	if not ready_ok or dead:
+	if not ready_ok or dead or finished:
 		return
 	elapsed += delta
 	style_meter.advance(1)
+	if runner != null:
+		for kind in runner.advance(delta, grunts.size()):
+			_spawn_grunt(_scene_for(kind))
+		return
 	if grunts.is_empty():
 		_wave_timer -= delta
 		if _wave_timer <= 0.0:
@@ -221,6 +255,46 @@ func _start_next_wave() -> void:
 	for i in grunt_count:
 		_spawn_grunt()
 
+## Encounter kind -> scene. Missing caster/elite scenes fall back to grunts.
+func _scene_for(kind: StringName) -> PackedScene:
+	var scene: PackedScene = null
+	match kind:
+		&"caster":
+			scene = _caster_scene
+		&"elite":
+			scene = _elite_scene
+	return scene if scene != null else _grunt_scene
+
+func _on_runner_wave_started(index: int, title: String) -> void:
+	wave = index + 1
+	if director != null and director.has_method("set_wave"):
+		director.set_wave(wave)
+	if hud != null and hud.has_method("flash"):
+		hud.flash(title)
+
+func _on_encounter_completed() -> void:
+	_finish("VICTORY")
+
+func _finish(outcome: String) -> void:
+	if finished:
+		return
+	finished = true
+	stats.observe_style(style_meter.snapshot())
+	_last_summary = stats.summary(elapsed, outcome)
+	if results != null:
+		results.show_results(_last_summary)
+
+## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
+func restart() -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
+
+func _to_menu() -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
+
 func _spawn_grunt(scene: PackedScene = null) -> void:
 	var grunt: Node = _pool.acquire(scene if scene != null else _grunt_scene)
 	var player_pos := Vector3.ZERO
@@ -250,10 +324,11 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 func _on_grunt_died(grunt: Node) -> void:
 	grunts.erase(grunt)
 	kills += 1
+	stats.on_kill()
 	if souls != null and grunt is Node3D:
 		souls.on_enemy_died(grunt)
 	_refresh_candidates()
-	if grunts.is_empty():
+	if grunts.is_empty() and runner == null:
 		_wave_timer = WAVE_DELAY
 
 func _refresh_candidates() -> void:
@@ -261,19 +336,22 @@ func _refresh_candidates() -> void:
 		player.set_target_candidates(grunts)
 
 func _on_player_damaged(result: Variant = null) -> void:
+	if result is Dictionary:
+		stats.on_damaged(result)
 	if result is Dictionary and str(result.get("outcome", result.get("result", ""))) == "perfect_guard" and hud != null and hud.has_method("flash"):
 		hud.flash("PERFECT GUARD!", 0.9)
 
 func _on_player_died() -> void:
 	dead = true
-	if hud != null and hud.has_method("show_death"):
-		hud.show_death()
+	if training:
+		if hud != null and hud.has_method("show_death"):
+			hud.show_death()
+		return
+	_finish("DEFEAT")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("restart"):
-		get_tree().paused = false
-		Engine.time_scale = 1.0
-		get_tree().reload_current_scene()
+		restart()
 
 ## Style hookup: read-only listeners that feed combat events into the StyleMeter.
 func _style_bind_player() -> void:
@@ -296,9 +374,12 @@ func _style_on_damaged(result: Dictionary) -> void:
 			style_meter.record(&"dodge")
 		"perfect_guard":
 			style_meter.record(&"perfect_guard")
+	stats.observe_style(style_meter.snapshot())
 
 func _style_on_issen(kind: String, _target: Node) -> void:
 	style_meter.record(StringName("issen_" + kind))
+	stats.on_issen(kind)
+	stats.observe_style(style_meter.snapshot())
 
 func _style_on_hit(_enemy: Variant, event: Dictionary) -> void:
 	var move := String(event.get("style_event", ""))
@@ -306,6 +387,8 @@ func _style_on_hit(_enemy: Variant, event: Dictionary) -> void:
 	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
 		return
 	style_meter.record(&"hit", StringName(move))
+	stats.observe_style(style_meter.snapshot())
 
 func _style_on_died(_enemy: Variant = null) -> void:
 	style_meter.record(&"kill")
+	stats.observe_style(style_meter.snapshot())
