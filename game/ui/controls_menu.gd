@@ -24,6 +24,9 @@ var _confirm_left := 0.0
 var _previous_display: Dictionary = {}
 const CONFIRM_SECONDS := 10.0
 var _shake_button: Button
+var _rumble_button: Button
+var _rumble_slider: HSlider
+var _effects_button: Button
 var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
@@ -95,6 +98,9 @@ func _ready() -> void:
 
 	_section(list, "Settings")
 	_shake_button = _add_button(list, "", _toggle_shake)
+	_rumble_button = _add_button(list, "", _toggle_rumble)
+	_rumble_slider = _add_percent_slider(list, "Rumble intensity", GameSettings.rumble_percent(), GameSettings.set_rumble_percent)
+	_effects_button = _add_button(list, "", _cycle_effects)
 
 	_section(list, "Audio")
 	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
@@ -165,6 +171,34 @@ func _add_volume(parent: Node, bus: StringName, label: String) -> HSlider:
 	_focusables.append(s)
 	return s
 
+func _add_percent_slider(parent: Node, label: String, value: int, setter: Callable) -> HSlider:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(200, 0)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = 0
+	s.max_value = 100
+	s.step = 10
+	s.custom_minimum_size = Vector2(0, 32)
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.focus_mode = Control.FOCUS_ALL
+	s.value = value
+	row.add_child(s)
+	var pct := Label.new()
+	pct.custom_minimum_size = Vector2(52, 0)
+	pct.text = "%d%%" % int(s.value)
+	row.add_child(pct)
+	s.value_changed.connect(func(v: float) -> void:
+		setter.call(int(v))
+		pct.text = "%d%%" % int(v))
+	_focusables.append(s)
+	return s
+
 func _add_option(parent: Node, label: String) -> OptionButton:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -218,6 +252,9 @@ func refresh() -> void:
 		(r["button"] as Button).text = "Press a key..." if action == _listening_action else "Rebind"
 	_refresh_display()
 	_shake_button.text = "Screen shake: %s (click to change)" % ("On" if GameSettings.screen_shake_enabled() else "Off")
+	_rumble_button.text = "Gamepad rumble: %s (click to change)" % ("On" if GameSettings.rumble_enabled() else "Off")
+	_rumble_slider.set_value_no_signal(GameSettings.rumble_percent())
+	_effects_button.text = "Effects level: %s (click to change)" % GameSettings.EFFECTS_NAMES[GameSettings.effects_level()]
 	_howto.text = how_to_text()
 
 static func how_to_text() -> String:
@@ -338,6 +375,14 @@ func _process(delta: float) -> void:
 
 func _toggle_shake() -> void:
 	GameSettings.set_screen_shake_enabled(not GameSettings.screen_shake_enabled())
+	refresh()
+
+func _toggle_rumble() -> void:
+	GameSettings.set_rumble_enabled(not GameSettings.rumble_enabled())
+	refresh()
+
+func _cycle_effects() -> void:
+	GameSettings.set_effects_level((GameSettings.effects_level() + 1) % GameSettings.EFFECTS_NAMES.size())
 	refresh()
 
 ## Apply a captured key to the action being rebound (also used by tests).

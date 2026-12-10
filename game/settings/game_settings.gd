@@ -40,6 +40,32 @@ static func screen_shake_enabled() -> bool:
 static func set_screen_shake_enabled(on: bool) -> void:
 	_store("screen_shake", on)
 
+## Gamepad rumble: on/off plus intensity 0..100 % (default on, 100 %).
+static func rumble_enabled() -> bool:
+	return bool(_load().get_value(SECTION, "rumble", true))
+
+static func set_rumble_enabled(on: bool) -> void:
+	_store("rumble", on)
+
+static func rumble_percent() -> int:
+	return clampi(int(_load().get_value(SECTION, "rumble_percent", 100)), 0, 100)
+
+static func set_rumble_percent(p: int) -> void:
+	_store("rumble_percent", clampi(p, 0, 100))
+
+## Effects level: 0 Low, 1 Normal, 2 High. Scales presentation-only flashes.
+const EFFECTS_NAMES: Array[String] = ["Low", "Normal", "High"]
+const EFFECTS_SCALES: Array[float] = [0.5, 1.0, 1.5]
+
+static func effects_level() -> int:
+	return clampi(int(_load().get_value(SECTION, "effects_level", 1)), 0, 2)
+
+static func set_effects_level(level: int) -> void:
+	_store("effects_level", clampi(level, 0, 2))
+
+static func effects_scale() -> float:
+	return EFFECTS_SCALES[effects_level()]
+
 # --- screen / resolution helpers ------------------------------------------
 
 static func screen_size() -> Vector2i:

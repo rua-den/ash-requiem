@@ -107,6 +107,7 @@ var _shown_revision := -1
 var death_overlay: ColorRect
 var _center_time := 0.0
 var _center_total := 1.0
+var _center_peak := 1.0  # flash alpha ceiling, scaled by the effects level
 var _hint: Label
 var style_label: Label
 
@@ -381,7 +382,7 @@ func _process(delta: float) -> void:
 		var elapsed := _center_total - _center_time
 		var fade_in := clampf(elapsed / 0.18, 0.0, 1.0)
 		var fade_out := clampf(_center_time / 0.5, 0.0, 1.0)
-		center_label.modulate.a = fade_in * fade_out
+		center_label.modulate.a = fade_in * fade_out * _center_peak
 		var s := 1.0 + 0.08 * (1.0 - fade_in)
 		center_label.scale = Vector2(s, s)
 		if _center_time <= 0.0:
@@ -408,6 +409,9 @@ func flash(text: String, seconds: float = 1.8) -> void:
 	center_label.add_theme_color_override("font_color", col)
 	center_label.add_theme_color_override("font_outline_color", glow)
 	center_label.text = AshUiTheme.spaced(text) if text.length() <= 22 else text
+	var fx := GameSettings.effects_scale()
+	_center_peak = minf(fx, 1.0)
+	seconds = maxf(seconds * fx, minf(seconds, 0.6))
 	_center_time = seconds
 	_center_total = seconds
 
