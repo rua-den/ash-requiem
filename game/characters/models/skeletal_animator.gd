@@ -153,7 +153,7 @@ func _attack(label: String) -> void:
 	var strike_t := 0.0
 	if action != null:
 		total = action.startup_seconds + action.active_seconds + action.recovery_seconds
-		strike_t = action.startup_seconds + action.active_seconds * 0.5
+		strike_t = maxf(action.startup_seconds + action.active_seconds * 0.5, 0.001)
 	if total <= 0.0:
 		_play(clip, BLEND_ATTACK, 1.0)
 		return

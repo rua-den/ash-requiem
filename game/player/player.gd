@@ -242,13 +242,15 @@ func _scaled(action: CombatAction) -> CombatAction:
 	if action == null or is_equal_approx(damage_mult, 1.0):
 		return action
 	var key := action.get_instance_id()
-	if not _scaled_actions.has(key):
+	var entry: Array = _scaled_actions.get(key, [])
+	if entry.is_empty() or entry[0] != action:
 		var copy := action.duplicate() as CombatAction
 		var data := action.payload.duplicate()
 		data[&"damage"] = float(data.get(&"damage", 0.0)) * damage_mult
 		copy.payload = data
-		_scaled_actions[key] = copy
-	return _scaled_actions[key] as CombatAction
+		entry = [action, copy]
+		_scaled_actions[key] = entry
+	return entry[1] as CombatAction
 
 func _physics_process(delta: float) -> void:
 	physics_tick += 1

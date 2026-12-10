@@ -90,7 +90,7 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	var team := melee.attacker_team if melee != null else 0
 	for i in spec.arrows:
 		var yaw := (float(i) - float(spec.arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg)
-		var arrow := BowArrow.spawn(parent, origin, dir.rotated(Vector3.UP, yaw) * spec.speed_mps, spec, action.payload.duplicate(true), attacker_id, team, runner.instance_id, i)
+		var arrow := BowArrow.spawn(parent, origin, dir.rotated(Vector3.UP, yaw) * spec.speed_mps, spec, _scaled_payload(action), attacker_id, team, runner.instance_id, i)
 		arrow.hit.connect(_on_arrow_hit)
 	arrows_fired += spec.arrows
 	last_shot["arrows"] = spec.arrows
@@ -124,6 +124,7 @@ func _bash(action: CombatAction, spec: BowShotSpec, instance: int) -> bool:
 	flat = flat.normalized() if flat.length_squared() > 0.000001 else _aim_flat()
 	motor.facing = flat
 	var data := tuning.bash_payload.duplicate(true)
+	data["damage"] = float(data.get("damage", 0.0)) * _damage_mult()
 	data["attack_instance"] = instance
 	data["receiver_id"] = receiver.receiver_id
 	data["window_index"] = 0
@@ -170,3 +171,16 @@ static func solve_pitch(distance: float, dy: float, speed: float, gravity: float
 	if disc >= 0.0 and distance > 0.001:
 		pitch = atan((v2 - sqrt(disc)) / (gravity * distance))
 	return clampf(pitch, deg_to_rad(MIN_AIM_PITCH_DEG), max_pitch)
+
+## Outgoing payload with the character's damage multiplier (Player._scaled), as melee hits get.
+func _scaled_payload(action: CombatAction) -> Dictionary:
+	var scaled: CombatAction = action
+	if _p != null and _p.has_method("_scaled"):
+		scaled = _p.call("_scaled", action) as CombatAction
+	return scaled.payload.duplicate(true)
+
+func _damage_mult() -> float:
+	if _p == null:
+		return 1.0
+	var mult: Variant = _p.get("damage_mult")
+	return float(mult) if mult != null else 1.0

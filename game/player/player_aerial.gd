@@ -246,7 +246,7 @@ func _slam_shockwave(runner: ActionRunner) -> void:
 	var space := motor.get_world_3d().direct_space_state if motor.get_world_3d() != null else null
 	var events: Array[Dictionary] = []
 	if hitbox != null:
-		events = AshSlamShockwave.burst(space, motor.global_position, action, hitbox.attacker_receiver_id, hitbox.attacker_team, runner.instance_id)
+		events = AshSlamShockwave.burst(space, motor.global_position, _p._scaled(action), hitbox.attacker_receiver_id, hitbox.attacker_team, runner.instance_id)
 	last_slam_events = events
 	slams += 1
 	if not events.is_empty():
