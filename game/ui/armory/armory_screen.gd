@@ -271,6 +271,8 @@ func _show_character(def: CharacterDef) -> void:
 		anim_root = player.get_node_or_null("Motor/Body/" + CharacterRegistry.MODEL_NODE)
 	stage.show_pieces(pieces, false)
 	if anim_root != null:
+		# The preview player is disabled; let the model (skeleton animator, weapon mounting) still tick.
+		anim_root.process_mode = Node.PROCESS_MODE_ALWAYS
 		stage.play_idle(anim_root)
 	_fill_character(AshCharacterStats.for_character(def))
 

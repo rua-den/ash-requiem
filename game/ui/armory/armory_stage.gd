@@ -21,6 +21,8 @@ var yaw := 0.0
 var pitch := DEFAULT_PITCH
 var zoom := 1.0
 var base_distance := 3.0
+## Characters face -Z in game, so their default view looks from -Z; weapons keep +Z.
+var default_yaw := 0.0
 var spin := 0.0
 var _idle_time := SPIN_RESUME_SECONDS
 var _plinth: MeshInstance3D
@@ -93,6 +95,7 @@ func clear() -> void:
 ## Replaces the stage content. `upright` stands each piece's longest axis vertical (weapons).
 func show_pieces(pieces: Array[Node3D], upright: bool) -> void:
 	clear()
+	default_yaw = 0.0 if upright else PI
 	var wrappers: Array[Node3D] = []
 	var extents: Array[Vector3] = []
 	for piece in pieces:
@@ -188,7 +191,7 @@ func zoom_view(amount: float) -> void:
 	_apply_camera()
 
 func reset_view() -> void:
-	yaw = 0.0
+	yaw = default_yaw
 	pitch = DEFAULT_PITCH
 	zoom = 1.0
 	spin = 0.0

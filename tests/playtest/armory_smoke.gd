@@ -63,6 +63,8 @@ func _run() -> void:
 				if child is GridContainer and child.get_child_count() == keys.size() * 2 and child.get_child(1) is AshStatWidgets.RatingBar:
 					bars = child.get_child_count() / 2
 			_check(bars == 5, tag + ": 5 rating bars (got %d)" % bars)
+			if t == AshArmory.Tab.CHARACTERS and CharacterRegistry.get_def(id).model_scene != null:
+				_check(armory.stage.is_idle_playing(), tag + ": idle clip plays")
 			_check(armory.sheet.get_child_count() >= 6, tag + ": detail rows filled")
 
 	# Camera responds to drag / wheel, reset restores.
@@ -88,7 +90,7 @@ func _run() -> void:
 	key_r.keycode = KEY_R
 	key_r.pressed = true
 	armory._input(key_r)
-	_check(is_equal_approx(stage.zoom, 1.0) and is_equal_approx(stage.yaw, 0.0), "R resets the view")
+	_check(is_equal_approx(stage.zoom, 1.0) and is_equal_approx(stage.yaw, stage.default_yaw), "R resets the view")
 	var spin_before := stage.turntable.rotation.y
 	await create_timer(0.3).timeout
 	_check(not is_equal_approx(stage.turntable.rotation.y, spin_before), "turntable auto-rotates")
