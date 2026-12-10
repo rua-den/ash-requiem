@@ -55,12 +55,29 @@ def main(argv: list[str]) -> int:
             ok = ok and '"failed":0' in out
         failed += 0 if ok else 1
         print(f"{'PASS' if ok else 'FAIL'}  {name:<26} exit={code:<4} script_errors={errors:<3} {secs:5.1f}s", flush=True)
+        if not ok and name == "test_runner":
+            for failed_id, reasons in _runner_failures(out):
+                print(f"      runner FAIL {failed_id}: {reasons[:300]}")
         if not ok:
             lines = [l for l in out.splitlines() if "FAIL" in l or "SCRIPT ERROR" in l or "ERROR" in l]
             for line in lines[:6]:
                 print(f"      {line[:200]}")
     print(f"\n{len(jobs) - failed}/{len(jobs)} passed")
     return 1 if failed else 0
+
+
+def _runner_failures(out: str) -> list[tuple[str, str]]:
+    """Failing test ids and reasons from the runner's AR_TEST_SUMMARY JSON line."""
+    import json
+    for line in out.splitlines():
+        if "AR_TEST_SUMMARY" in line:
+            try:
+                data = json.loads(line.split("AR_TEST_SUMMARY", 1)[1].strip())
+            except ValueError:
+                return []
+            return [(str(r.get("id")), json.dumps(r.get("failures", []))) for r in data.get("results", [])
+                    if r.get("status") != "PASS"]
+    return []
 
 
 if __name__ == "__main__":
