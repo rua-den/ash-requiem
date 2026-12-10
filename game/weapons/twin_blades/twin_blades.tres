@@ -18,6 +18,8 @@
 script = ExtResource("12_4qbkh")
 id = &"twin_blades"
 display_name = "Ember & Rime"
+epithet = "Fire and Frost Entwined"
+lore = "Two cursed swords bound by a witch who could not choose between flame and winter. Together they dance, each leaving a wound the other envies."
 element = &"fire_ice"
 actions = Array[ExtResource("1_f2v1g")]([ExtResource("2_ng50j"), ExtResource("3_xtvfl"), ExtResource("4_awu75"), ExtResource("5_eoit6"), ExtResource("6_2v11r"), ExtResource("7_gpy41"), ExtResource("8_abfdw")])
 animation_library = ExtResource("9_fnti0")

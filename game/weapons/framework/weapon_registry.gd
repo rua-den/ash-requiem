@@ -7,6 +7,7 @@ const ALL := {
 	&"gauntlets": "res://game/weapons/gauntlets/gauntlets.tres",
 	&"twin_blades": "res://game/weapons/twin_blades/twin_blades.tres",
 	&"chain_whip": "res://game/weapons/chain_whip/chain_whip.tres",
+	&"bow": "res://game/weapons/bow/bow.tres",
 }
 const DEFAULT_SLOTS: Array[StringName] = [&"katana", &"gauntlets"]
 const SECTION := "loadout"

@@ -6,6 +6,8 @@ const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"li
 
 @export var id: StringName = &""
 @export var display_name := ""
+@export var epithet := ""
+@export_multiline var lore := ""
 ## none | light | fire_ice
 @export var element: StringName = &"none"
 @export var icon: Texture2D

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_act"]
+
+[resource]
+script = ExtResource("1_act")
+action_id = &"air_light_1"
+animation_key = &"bow_air_shot_anim"
+startup_seconds = 0.1
+active_seconds = 0.05
+recovery_seconds = 0.22
+turn_windows = Array[Vector2]([Vector2(0, 0.04)])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 5.0,
+&"hitstop_seconds": 0.02,
+&"hitstun_seconds": 0.3,
+&"knockback_speed_mps": 0.3,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"bow_air_shot_hit"
+}
+tags = Array[StringName]([&"aerial", &"air_chain"])
+source_constraint = 2
+destination_constraint = 0

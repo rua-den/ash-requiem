@@ -16,6 +16,8 @@
 script = ExtResource("10_fi18n")
 id = &"chain_whip"
 display_name = "Gravechain"
+epithet = "Chain of the Drowned Gallows"
+lore = "Pulled from the gallows pit, its links still drag whatever they once hanged. It reaches far and lets nothing walk away."
 actions = Array[ExtResource("1_w12lc")]([ExtResource("2_m44cx"), ExtResource("3_ju5lg"), ExtResource("4_iwo4a"), ExtResource("5_lol56"), ExtResource("6_fripj"), ExtResource("7_sct3p")])
 animation_library = ExtResource("8_31g1a")
 opener_id = &"chain_whip_light_1"

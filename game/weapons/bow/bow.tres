@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_act"]
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_def.gd" id="2_def"]
+[ext_resource type="AnimationLibrary" path="res://game/weapons/bow/bow_animations.tres" id="3_anims"]
+[ext_resource type="PackedScene" path="res://game/weapons/bow/bow_rig.tscn" id="4_rig"]
+[ext_resource type="Resource" path="res://game/weapons/bow/bow_trail.tres" id="5_trail"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/bow_light.tres" id="a0"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/bow_heavy_draw.tres" id="a1"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/bow_heavy_1.tres" id="a2"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/bow_heavy_2.tres" id="a3"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/bow_heavy_3.tres" id="a4"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/bow_dash_attack.tres" id="a5"]
+[ext_resource type="Resource" path="res://game/combat/moveset/bow/air_light_1.tres" id="a6"]
+
+[resource]
+script = ExtResource("2_def")
+id = &"bow"
+display_name = "Ashen Longbow"
+element = &"none"
+actions = Array[ExtResource("1_act")]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5"), ExtResource("a6")])
+animation_library = ExtResource("3_anims")
+opener_id = &"bow_light"
+neutral_heavy_id = &"bow_heavy_draw"
+dash_action_id = &"bow_dash_attack"
+light_chain = Array[StringName]([&"bow_light"])
+charge_action_id = &"bow_heavy_draw"
+charge_release_ids = Array[StringName]([&"bow_heavy_1", &"bow_heavy_2", &"bow_heavy_3"])
+charge_level_ticks = PackedInt32Array(0, 24, 54)
+issen_range_m = 3.0
+perfect_guard_ticks = 12
+guard_walk_factor = 0.5
+rig_scene = ExtResource("4_rig")
+trail = ExtResource("5_trail")

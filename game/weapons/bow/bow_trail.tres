@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponTrailStyle" format=3]
+
+[ext_resource type="Script" path="res://game/weapons/framework/weapon_trail_style.gd" id="1_bowtrail"]
+
+[resource]
+script = ExtResource("1_bowtrail")
+color_light = Color(1, 0.55, 0.16, 1)
+color_heavy = Color(1, 0.8, 0.4, 1)
+color_dash = Color(1, 0.7, 0.3, 1)
+width_inner = 0.3
+fade_s = 0.08
