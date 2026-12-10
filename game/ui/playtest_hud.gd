@@ -8,7 +8,7 @@ const GOLD_SOUL := Color("f3d9a0")
 
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s target lock   |   %s restart   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("restart")]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s target lock   |   %s restart   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("restart")]
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -534,7 +534,7 @@ static func absorb_prompt_text() -> String:
 
 static func controls_hint_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Launch   |   Hold %s Absorb souls" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("launcher"), action_label("absorb_souls")]
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   Hold %s Absorb souls" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls")]
 
 ## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
 func bind_souls(director: Node, player: Node) -> void:

@@ -273,6 +273,7 @@ static func how_to_text() -> String:
 		"Light chain: %s %s %s." % [j, j, j],
 		"%s heavy attack, after a light or from neutral." % k,
 		"%s dodge. Attack during or right after a dodge = dash attack." % f,
+		"%s jump (tap = hop, hold = full jump; one jump). Attack, slam and the air chain work in the air." % InputSettings.get_binding_text("jump"),
 		"Hold %s to guard (you auto-face the enemy)." % l,
 		"Tap %s right as the enemy flashes white = perfect guard, which staggers it." % l,
 		"ISSEN: press %s exactly as the enemy flashes white = True Issen (dash through and cut). Mashing early won't trigger it." % f,
