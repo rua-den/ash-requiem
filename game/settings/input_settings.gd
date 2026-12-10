@@ -10,7 +10,7 @@ static var revision := 0
 const SECTION := "keys"
 
 ## Actions shown in the controls screen (action, friendly name).
-## target_switch is not in this build. Gamepad: launcher = RT, slam = LT (analog triggers, not rebindable here).
+## target_switch is not in this build. Gamepad: jump = L3, launcher = RT, slam = LT (analog triggers, not rebindable here).
 const ACTIONS: Array = [
 	["move_up", "Move Up"],
 	["move_down", "Move Down"],
@@ -18,6 +18,7 @@ const ACTIONS: Array = [
 	["move_right", "Move Right"],
 	["attack", "Light Attack"],
 	["heavy_attack", "Heavy Attack"],
+	["jump", "Jump"],
 	["launcher", "Launcher"],
 	["slam", "Air Slam"],
 	["dodge", "Dodge / Dash"],

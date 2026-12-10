@@ -15,6 +15,8 @@ signal charge_changed(level: int, ratio: float)
 signal weapon_log(event: String, data: Dictionary)
 ## Aerial moves for logging / style wiring: launcher, follow_jump, slam_start, slam_land.
 signal aerial_event(kind: StringName, data: Dictionary)
+## Emitted on touchdown after any air time (jump, launch, knock); fall_speed is the downward speed at impact (m/s).
+signal landed(fall_speed: float)
 
 const DODGE_TICKS := 18
 const DODGE_INVULN_TICKS := 9
@@ -426,6 +428,16 @@ func is_dead() -> bool:
 func is_guarding() -> bool:
 	return _guarding
 
+## Presentation hooks (read-only): true from a dedicated jump until landing.
+func is_jumping() -> bool:
+	return _aerial != null and _aerial.jumping
+
+func is_airborne() -> bool:
+	return _aerial != null and _aerial.airborne
+
+func vertical_velocity() -> float:
+	return motor.velocity.y
+
 func is_dodging() -> bool:
 	return _dodge_left > 0
 
@@ -685,7 +697,7 @@ func _physics_combat(delta: float) -> void:
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
 func _drain_edges() -> void:
-	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch"]:
+	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch", &"jump"]:
 		while _consume_edge(action):
 			pass
 

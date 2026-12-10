@@ -1,8 +1,8 @@
 extends Node
 
 const CollectorScript := preload("res://game/player/player_input.gd")
-const ACTIONS := [&"move_up", &"move_down", &"move_left", &"move_right", &"attack", &"heavy_attack", &"dodge", &"guard", &"launcher", &"slam", &"absorb_souls", &"target_lock", &"target_switch", &"restart"]
-const BUTTONS := {&"attack": JOY_BUTTON_A, &"heavy_attack": JOY_BUTTON_X, &"dodge": JOY_BUTTON_B, &"guard": JOY_BUTTON_LEFT_SHOULDER, &"absorb_souls": JOY_BUTTON_DPAD_UP, &"target_lock": JOY_BUTTON_RIGHT_STICK, &"target_switch": JOY_BUTTON_DPAD_RIGHT, &"restart": JOY_BUTTON_START}
+const ACTIONS := [&"move_up", &"move_down", &"move_left", &"move_right", &"attack", &"heavy_attack", &"dodge", &"guard", &"jump", &"launcher", &"slam", &"absorb_souls", &"target_lock", &"target_switch", &"restart"]
+const BUTTONS := {&"attack": JOY_BUTTON_A, &"heavy_attack": JOY_BUTTON_X, &"dodge": JOY_BUTTON_B, &"guard": JOY_BUTTON_LEFT_SHOULDER, &"jump": JOY_BUTTON_LEFT_STICK, &"absorb_souls": JOY_BUTTON_DPAD_UP, &"target_lock": JOY_BUTTON_RIGHT_STICK, &"target_switch": JOY_BUTTON_DPAD_RIGHT, &"restart": JOY_BUTTON_START}
 
 func run_fixture(_seed_value: int) -> Dictionary:
 	var collector := CollectorScript.new()
@@ -239,7 +239,7 @@ func _normalize_edges(edges: Array[Dictionary], base_tick: int) -> Array:
 	return normalized
 
 func _key_for_action(action: StringName) -> int:
-	return int({&"move_up": KEY_W, &"move_down": KEY_S, &"move_left": KEY_A, &"move_right": KEY_D, &"attack": KEY_J, &"heavy_attack": KEY_K, &"dodge": KEY_F, &"guard": KEY_L, &"launcher": KEY_O, &"slam": KEY_I, &"absorb_souls": KEY_C, &"target_lock": KEY_Q, &"target_switch": KEY_E, &"restart": KEY_R}[action])
+	return int({&"move_up": KEY_W, &"move_down": KEY_S, &"move_left": KEY_A, &"move_right": KEY_D, &"attack": KEY_J, &"heavy_attack": KEY_K, &"dodge": KEY_F, &"guard": KEY_L, &"jump": KEY_SPACE, &"launcher": KEY_O, &"slam": KEY_I, &"absorb_souls": KEY_C, &"target_lock": KEY_Q, &"target_switch": KEY_E, &"restart": KEY_R}[action])
 
 func _key_event(key: int, pressed: bool) -> InputEventKey:
 	var event := InputEventKey.new()
