@@ -26,6 +26,8 @@ const CONFIRM_SECONDS := 10.0
 var shake_slider: HSlider
 var _effects_opt: OptionButton
 var _numbers_button: Button
+var _rumble_button: Button
+var _rumble_slider: HSlider
 var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
@@ -102,6 +104,8 @@ func _ready() -> void:
 		_effects_opt.add_item(n)
 	_effects_opt.item_selected.connect(func(i: int) -> void: GameSettings.set_effects_level(i))
 	_numbers_button = _add_button(list, "", _toggle_numbers)
+	_rumble_button = _add_button(list, "", _toggle_rumble)
+	_rumble_slider = _add_slider(list, "Rumble intensity", GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)))
 
 	_section(list, "Audio")
 	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
@@ -256,6 +260,8 @@ func refresh() -> void:
 	shake_slider.set_value_no_signal(GameSettings.shake_percent())
 	_effects_opt.select(GameSettings.effects_level())
 	_numbers_button.text = "Damage numbers: %s (click to change)" % ("On" if GameSettings.damage_numbers_enabled() else "Off")
+	_rumble_button.text = "Gamepad rumble: %s (click to change)" % ("On" if GameSettings.rumble_enabled() else "Off")
+	_rumble_slider.set_value_no_signal(GameSettings.rumble_percent())
 	_howto.text = how_to_text()
 
 static func how_to_text() -> String:
@@ -376,6 +382,10 @@ func _process(delta: float) -> void:
 
 func _toggle_numbers() -> void:
 	GameSettings.set_damage_numbers_enabled(not GameSettings.damage_numbers_enabled())
+	refresh()
+
+func _toggle_rumble() -> void:
+	GameSettings.set_rumble_enabled(not GameSettings.rumble_enabled())
 	refresh()
 
 ## Apply a captured key to the action being rebound (also used by tests).

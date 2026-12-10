@@ -84,6 +84,19 @@ static func damage_numbers_enabled() -> bool:
 static func set_damage_numbers_enabled(on: bool) -> void:
 	_store("damage_numbers", on)
 
+## Gamepad rumble: on/off plus intensity 0..100 % (default on, 100 %).
+static func rumble_enabled() -> bool:
+	return bool(_cached("rumble", true))
+
+static func set_rumble_enabled(on: bool) -> void:
+	_store("rumble", on)
+
+static func rumble_percent() -> int:
+	return clampi(int(_cached("rumble_percent", 100)), 0, 100)
+
+static func set_rumble_percent(p: int) -> void:
+	_store("rumble_percent", clampi(p, 0, 100))
+
 # --- screen / resolution helpers ------------------------------------------
 
 static func screen_size() -> Vector2i:
