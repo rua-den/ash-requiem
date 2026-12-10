@@ -12,6 +12,14 @@ const HIT_BUFFER := 0.35
 const HIT_DISTANCE_TOLERANCE := 0.0001
 const SUPPORTED_HIT_DISTANCE := MIN_BOOM_DISTANCE + HIT_BUFFER
 const WORLD_MASK := 1
+const SHAKE_MAX_OFFSET := 0.35  # world units at 100 % and strength 1.0
+const SHAKE_DECAY := 4.0  # strength per second
+
+## Hit presentation asks for a shake here; the camera consumes it (presentation only).
+static var _pending_shake := 0.0
+
+static func request_shake(strength: float) -> void:
+	_pending_shake = maxf(_pending_shake, strength)
 
 @onready var camera: Camera3D = $Camera3D
 var _player_anchor: Node3D
@@ -29,12 +37,15 @@ var _last_hit_distance := NOMINAL_BOOM
 var _last_clearance := NOMINAL_BOOM
 var _last_occlusion_hit := false
 var _last_delta := 0.0
+var _shake := 0.0
+var _shake_time := 0.0
 
 func _ready() -> void:
 	process_physics_priority = 10
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = ORTHO_SIZE
 	camera.current = true
+	_pending_shake = 0.0
 
 func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_floor_y: float = 0.0) -> void:
 	_player_anchor = player_anchor
@@ -64,6 +75,26 @@ func reset_pose() -> void:
 
 func _physics_process(delta: float) -> void:
 	step_camera(delta)
+	apply_shake(delta)
+
+## Screen shake as a view-only offset on the camera (never touches the rig pose or combat state).
+func apply_shake(delta: float) -> void:
+	var percent := GameSettings.shake_percent()
+	if percent <= 0:
+		_pending_shake = 0.0
+		_shake = 0.0
+	else:
+		_shake = maxf(_shake, _pending_shake)
+		_pending_shake = 0.0
+	if _shake <= 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		return
+	_shake_time += delta
+	var amp := _shake * _shake * SHAKE_MAX_OFFSET * float(percent) / 100.0
+	camera.h_offset = amp * sin(_shake_time * 71.0)
+	camera.v_offset = amp * sin(_shake_time * 83.0 + 1.3)
+	_shake = maxf(_shake - SHAKE_DECAY * delta, 0.0)
 
 func step_camera(delta: float) -> Dictionary:
 	if not is_finite(delta) or delta <= 0.0:

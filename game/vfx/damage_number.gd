@@ -30,7 +30,7 @@ static func number_font() -> Font:
 
 ## crit = bonus hit (largest, bold, pop). big = heavy/broken hit.
 static func spawn(parent: Node, pos: Vector3, amount: float, big := false, color := Color(0, 0, 0, 0), crit := false) -> AshDamageNumber:
-	if parent == null or not is_instance_valid(parent):
+	if parent == null or not is_instance_valid(parent) or not GameSettings.damage_numbers_enabled():
 		return null
 	var now := Time.get_ticks_msec()
 	if now - _last_spawn_ms <= STACK_WINDOW_MS:

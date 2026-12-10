@@ -67,6 +67,8 @@ static func prewarm(amount: int, count: int) -> void:
 static func spawn(parent: Node, pos: Vector3, direction: Vector3, color := Color(1.0, 0.85, 0.3), amount := 18, speed := 6.0, size := 0.14) -> AshHitSpark:
 	if parent == null or not is_instance_valid(parent):
 		return null
+	AshCombatCamera.request_shake(clampf(float(amount) / 70.0, 0.15, 1.0))
+	amount = maxi(int(round(float(amount) * GameSettings.effects_scale())), 4)
 	var s := _acquire(amount)
 	s.emitting = false
 	var dir := direction

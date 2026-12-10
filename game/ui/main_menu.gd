@@ -95,7 +95,8 @@ func _build_menu() -> void:
 	_spacer(column, 26)
 	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
 	_add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
-	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode and screen shake.", _on_controls)
+	_add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
+	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
 	_footer.text = "DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT"
@@ -186,10 +187,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	vp.set_input_as_handled()
 
 func _on_play() -> void:
+	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.PLAY)
 
 func _on_training() -> void:
+	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.TRAINING)
+
+func _on_endless() -> void:
+	PlaytestSession.endless = true
+	open_character_select(PlaytestSession.Mode.PLAY)
 
 ## Fighter select for the chosen mode; confirming starts the session.
 func open_character_select(mode: int) -> void:
@@ -204,7 +211,7 @@ func _on_character_confirmed(_id: StringName) -> void:
 func _on_select_closed() -> void:
 	_box.visible = true
 	_footer.visible = true
-	(play_button if _pending_mode == PlaytestSession.Mode.PLAY else buttons[1]).grab_focus()
+	(buttons[2] if PlaytestSession.endless else (play_button if _pending_mode == PlaytestSession.Mode.PLAY else buttons[1])).grab_focus()
 
 func _start(mode: int) -> void:
 	PlaytestSession.mode = mode
