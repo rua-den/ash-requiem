@@ -4,11 +4,13 @@ extends RefCounted
 ## Local space is the weapon mount's: +X is the aim direction, limbs run along Y, the string sits behind
 ## the grip (-X). Swap this file to replace the bow art; BowRig only calls build(), set_pull() and set_glow().
 
-const HALF_LENGTH := 0.58
-const BELLY := 0.17
-const STRING_WIDTH := 0.007
+const HALF_LENGTH := 0.74
+const BELLY := 0.22
+const STRING_WIDTH := 0.011
+const THICKNESS := 2.4  # extra depth of the limbs so the bow reads chunky from every side
 const MODEL := "res://game/weapons/third_party/quaternius_medieval_weapons/Bow_Evil.obj"
 const MODEL_HALF := 2.84  # half the limb span of the mesh, in mesh units
+const WIDTH := 1.35  # extra limb width in the bow plane
 const MODEL_TIP_X := 0.75  # x of the mesh's limb tips (the string line)
 
 var root := Node3D.new()
@@ -33,8 +35,8 @@ static func build() -> AshBowMesh:
 		var nock := MeshInstance3D.new()
 		nock.name = "Nock"
 		var sphere := SphereMesh.new()
-		sphere.radius = 0.024
-		sphere.height = 0.048
+		sphere.radius = 0.04
+		sphere.height = 0.08
 		sphere.radial_segments = 8
 		sphere.rings = 4
 		nock.mesh = sphere
@@ -67,8 +69,8 @@ static func _body() -> MeshInstance3D:
 		return node
 	var s := HALF_LENGTH / MODEL_HALF
 	node.mesh = mesh
-	node.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * s), Vector3(_limb_point(1.0).x + MODEL_TIP_X * s, 0.0, 0.0))
-	var spec := {"steel": Color(0.2, 0.19, 0.21), "rim": Color(1.0, 0.45, 0.12), "accent": Color(0.4, 0.2, 0.08), "wood": Color(0.08, 0.05, 0.045), "rim_strength": 0.7, "kind_map": {"Red": &"wood"}}
+	node.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(s * WIDTH, s, s * THICKNESS)), Vector3(_limb_point(1.0).x + MODEL_TIP_X * s * WIDTH, 0.0, 0.0))
+	var spec := {"steel": Color(0.52, 0.48, 0.5), "edge_dark": 0.6, "metallic": 0.35, "rim": Color(1.0, 0.45, 0.12), "accent": Color(0.6, 0.32, 0.12), "wood": Color(0.3, 0.17, 0.11), "rim_strength": 1.0, "kind_map": {"Black": &"wood", "Red": &"accent"}}
 	var cache := {}
 	for i in mesh.get_surface_count():
 		var base := mesh.surface_get_material(i)
@@ -83,9 +85,9 @@ static func _grip_wrap() -> MeshInstance3D:
 	var grip := MeshInstance3D.new()
 	grip.name = "Grip"
 	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.04
-	wrap.bottom_radius = 0.04
-	wrap.height = 0.17
+	wrap.top_radius = 0.065
+	wrap.bottom_radius = 0.065
+	wrap.height = 0.24
 	wrap.radial_segments = 8
 	wrap.rings = 1
 	grip.mesh = wrap

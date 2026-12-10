@@ -5,6 +5,7 @@ extends RefCounted
 ## and recolours every surface to the ash / ember palette. Presentation only.
 ##
 ## spec keys: mesh (res path), grip_y / tip_y (mesh units along the mesh's Y axis), length (m, grip to tip),
+## width / thick (extra cross-section multipliers, on top of girth), pitch (degrees, tilts the whole blade up about the grip), edge_dark, metallic, rim_power,
 ## roll (degrees about the long axis), kind_map, gem_heat, girth (width/thickness multiplier), offset (Vector3, rig space), steel / rim / heat / accent / wood (Color),
 ## heat_amount, rim_strength.
 
@@ -27,9 +28,12 @@ static func build(spec: Dictionary) -> Node3D:
 	var s := length / maxf(tip_y - grip_y, 0.001)
 	var roll := deg_to_rad(float(spec.get("roll", 0.0)))
 	var girth := float(spec.get("girth", 1.0))
+	var width := float(spec.get("width", 1.0)) * girth
+	var thick := float(spec.get("thick", 1.0)) * girth
+	var pitch := deg_to_rad(float(spec.get("pitch", 0.0)))
 	var offset: Vector3 = spec.get("offset", Vector3.ZERO)
 	# Rz(-90 deg) turns the mesh +Y onto +X; the roll then spins it about X.
-	var basis := Basis(Vector3.RIGHT, roll) * Basis(Vector3.BACK, -PI * 0.5) * Basis.from_scale(Vector3(1.0, girth, girth) * s)
+	var basis := Basis(Vector3.BACK, pitch) * Basis(Vector3.RIGHT, roll) * Basis(Vector3.BACK, -PI * 0.5) * Basis.from_scale(Vector3(width * s, s, thick * s))
 	var node := MeshInstance3D.new()
 	node.name = "Mesh"
 	node.mesh = mesh
@@ -44,7 +48,7 @@ static func build(spec: Dictionary) -> Node3D:
 	root.add_child(node)
 	var tip := Marker3D.new()
 	tip.name = TIP_NAME
-	tip.position = offset + Vector3(length, 0.0, 0.0)
+	tip.position = offset + Vector3(cos(pitch), sin(pitch), 0.0) * length
 	root.add_child(tip)
 	return root
 
@@ -95,11 +99,14 @@ static func make_material(kind: StringName, spec: Dictionary, grip_y: float, tip
 	m.set_shader_parameter("rim_color", rim)
 	m.set_shader_parameter("heat_color", spec.get("heat", rim))
 	m.set_shader_parameter("rim_strength", float(spec.get("rim_strength", 0.9)))
+	m.set_shader_parameter("rim_power", float(spec.get("rim_power", 2.4)))
 	m.set_shader_parameter("heat_from", lerpf(grip_y, tip_y, 0.35))
 	m.set_shader_parameter("heat_to", tip_y)
 	match kind:
 		&"steel":
 			m.set_shader_parameter("albedo", steel)
+			m.set_shader_parameter("edge_dark", float(spec.get("edge_dark", 0.0)))
+			m.set_shader_parameter("metallic", float(spec.get("metallic", 0.55)))
 			m.set_shader_parameter("heat_amount", float(spec.get("heat_amount", 0.0)))
 		&"wood":
 			m.set_shader_parameter("albedo", spec.get("wood", Color(0.1, 0.06, 0.045)))

@@ -99,15 +99,49 @@ func _weapon_views(player: Node, args: PackedStringArray) -> void:
 			player.get_node("Motor").global_position = Vector3(0, 0.9, 0)
 			await _secs(0.5)
 			await _view_shot(player, "weaponview_%s_%s_idle" % [id, weapon])
+			await _side_shot(player, "weaponside_%s_%s_idle" % [id, weapon])
+			await _game_shot(player, "gameplay_%s_%s_idle" % [id, weapon])
 			_key(player, KEY_J, true)
 			_key(player, KEY_J, false)
 			await _secs(0.16)
 			await _view_shot(player, "weaponview_%s_%s_swing" % [id, weapon])
+			await _game_shot(player, "gameplay_%s_%s_swing" % [id, weapon])
 			await _secs(1.0)
 
 func _view_shot(player: Node, file: String) -> void:
 	var motor := player.get_node("Motor") as Node3D
 	_cam.look_at_from_position(motor.global_position + Vector3(3.2, 1.6, -5.2), motor.global_position + Vector3(0, 0.45, 0))
+	await RenderingServer.frame_post_draw
+	root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, file])
+	print("SAVED ", file)
+
+## The combat camera's pose (orthographic, size 14, yaw 45, pitch 52, boom 26.1), cropped around the player
+## and doubled so the weapon is judged at the size the player actually sees it.
+func _game_shot(player: Node, file: String) -> void:
+	var motor := player.get_node("Motor") as Node3D
+	var focus := motor.global_position + Vector3(0, 0.3, 0)
+	var yaw := deg_to_rad(45.0)
+	var pitch := deg_to_rad(52.0)
+	var boom := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)).normalized() * 26.1
+	var saved_fov := _cam.fov
+	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_cam.size = 14.0
+	_cam.global_position = focus + boom
+	_cam.global_rotation = Vector3(-pitch, yaw, 0.0)
+	await RenderingServer.frame_post_draw
+	var img := root.get_viewport().get_texture().get_image()
+	var c := img.get_size() / 2
+	var crop := img.get_region(Rect2i(c.x - 160, c.y - 120, 320, 240))
+	crop.resize(960, 720, Image.INTERPOLATE_LANCZOS)
+	crop.save_png("%s/%s.png" % [_out, file])
+	_cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_cam.fov = saved_fov
+	print("SAVED ", file)
+
+## Low view along the combat camera heading (yaw 45), for judging how the weapon is held.
+func _side_shot(player: Node, file: String) -> void:
+	var motor := player.get_node("Motor") as Node3D
+	_cam.look_at_from_position(motor.global_position + Vector3(4.0, 1.1, 4.0), motor.global_position + Vector3(0, 0.3, 0))
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, file])
 	print("SAVED ", file)
