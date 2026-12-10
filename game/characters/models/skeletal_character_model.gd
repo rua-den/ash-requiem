@@ -10,6 +10,11 @@ const BODY_META := &"skeletal_model"
 const ARM_MESHES: Array[String] = ["Motor/ArmRig/UpperArm", "Motor/ArmRig/Forearm/Mesh", "Motor/ArmRig/Forearm/Hand"]
 const SWORD_PATH := "Motor/ArmRig/Forearm/Sword"
 const OFFHAND_PATH := "Motor/OffhandMount"
+## Offhand rigs hang their weapon on this node (the end of a procedural arm chain); it is snapped to the
+## left hand bone while the rest of the offhand mount (greaves, orbit blades) stays on the body.
+const OFFHAND_HAND := "LHand"
+## Procedural left-arm meshes hidden while a rigged body is worn.
+const OFFHAND_ARM_MESHES: Array[String] = ["UpperArm", "Mesh"]
 
 @export var model: PackedScene
 ## Uniform scale; the KayKit rigs are ~1.45 m tall, the capsule is 1.8 m.
@@ -37,6 +42,7 @@ var _player: Node
 var _sword: Node3D
 var _grip: Transform3D
 var _hidden_arm: Array[MeshInstance3D] = []
+var _offhand_hand: Node3D
 
 func _ready() -> void:
 	process_priority = 1000
@@ -144,9 +150,26 @@ func _mount_weapons() -> void:
 		_sword = _player.get_node_or_null(SWORD_PATH) as Node3D
 	if _sword != null and hand_attachment != null:
 		_sword.global_transform = _hand_transform(hand_attachment, _grip)
+	if offhand_attachment == null:
+		return
+	if _offhand_hand == null or not is_instance_valid(_offhand_hand) or not _offhand_hand.is_inside_tree():
+		_offhand_hand = _find_offhand_hand()
+	if _offhand_hand != null:
+		_offhand_hand.global_transform = _hand_transform(offhand_attachment, _grip)
+
+func _find_offhand_hand() -> Node3D:
 	var off := _player.get_node_or_null(OFFHAND_PATH) as Node3D
-	if off != null and offhand_attachment != null:
-		off.global_transform = _hand_transform(offhand_attachment, _grip)
+	if off == null:
+		return null
+	var hand := off.find_child(OFFHAND_HAND, true, false) as Node3D
+	if hand == null:
+		return null
+	for arm in off.find_children("*", "MeshInstance3D", true, false):
+		var mesh := arm as MeshInstance3D
+		var parent := String(mesh.get_parent().name)
+		if mesh.visible and OFFHAND_ARM_MESHES.has(String(mesh.name)) and (parent == "LArm" or parent == "LFore"):
+			mesh.visible = false
+	return hand
 
 static func _hand_transform(attachment: Node3D, grip: Transform3D) -> Transform3D:
 	var t := attachment.global_transform

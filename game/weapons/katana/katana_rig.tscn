@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/weapons/katana/katana_rig.gd" id="1_katana"]
+
+[node name="KatanaRig" type="Node3D"]
+script = ExtResource("1_katana")
+trail_base = NodePath("TrailBase")
+trail_tip = NodePath("TrailTip")
+
+[node name="TrailBase" type="Marker3D" parent="."]
+
+[node name="TrailTip" type="Marker3D" parent="."]

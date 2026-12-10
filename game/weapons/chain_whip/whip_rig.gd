@@ -15,6 +15,27 @@ const GRAB_FADE := 0.15
 const GRAB_HEIGHT := 1.0 # aim at the target's chest, not its feet
 const GRAB_SAG := 0.12 # slack in the pinned chain (fraction of its length)
 
+## Chain links are oval torus rings (alternately turned 90 degrees) of dark steel; the head is the CC0
+## Quaternius scythe blade. The chain solver below is untouched: it only moves the Link nodes.
+const LINK_RING := 0.062
+const LINK_TUBE := 0.03
+const LINK_STRETCH := 1.55
+const HEAD_SPEC := {
+	"mesh": "res://game/weapons/third_party/quaternius_medieval_weapons/Scythe.obj",
+	"grip_y": -1.0,
+	"tip_y": 3.4,
+	"length": 0.5,
+	"roll": -90.0,
+	"girth": 1.25,
+	"steel": Color(0.17, 0.18, 0.22),
+	"rim": Color(1.0, 0.45, 0.12),
+	"heat": Color(1.0, 0.3, 0.05),
+	"heat_amount": 0.9,
+	"rim_strength": 1.0,
+	"wood": Color(0.1, 0.06, 0.05),
+}
+const HAND_SPEC := {"steel": Color(0.24, 0.25, 0.3), "rim": Color(1.0, 0.45, 0.12), "rim_strength": 0.45, "wood": Color(0.1, 0.06, 0.05), "accent": Color(0.4, 0.2, 0.08)}
+
 @export var reach := 0.12
 @export var curl := 0.0
 @export var droop := 0.0
@@ -33,6 +54,7 @@ var _grab: Node3D
 var _grab_left := 0.0
 
 func _ready() -> void:
+	_restyle()
 	var chain := get_node_or_null("Chain") as Node3D
 	if chain != null:
 		for i in LINKS:
@@ -53,6 +75,69 @@ func _ready() -> void:
 	_glows = RigGlow.collect(self)
 	_solve()
 
+## Swaps the procedural boxes for the ring links, the leather grip and the scythe head. Nodes the solver and the
+## clips address (Chain/LinkNN, BoneTip, TrailBase/TrailTip) keep their names.
+func _restyle() -> void:
+	var steel := AshWeaponModel.make_material(&"steel", HAND_SPEC, 0.0, 1.0)
+	steel.set_shader_parameter("energy", 1.0)
+	var ring := TorusMesh.new()
+	ring.inner_radius = LINK_RING - LINK_TUBE
+	ring.outer_radius = LINK_RING + LINK_TUBE
+	ring.rings = 12
+	ring.ring_segments = 5
+	var chain := get_node_or_null("Chain") as Node3D
+	for i in LINKS:
+		var link := chain.get_node_or_null("Link%02d" % i) as Node3D if chain != null else null
+		if link == null:
+			continue
+		var rune := link.get_node_or_null("Rune")
+		if rune != null:
+			link.remove_child(rune)
+			rune.queue_free()
+		var mesh := link.get_node_or_null("Mesh") as MeshInstance3D
+		if mesh != null:
+			mesh.mesh = ring
+			mesh.material_override = steel
+			mesh.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * float(i % 2)) * Basis.from_scale(Vector3(LINK_STRETCH, 1.0, 1.0)), Vector3(LINK_LEN * 0.5, 0.0, 0.0))
+	_restyle_handle(steel)
+	var tip := get_node_or_null("Chain/Link%02d/BoneTip" % (LINKS - 1)) as Node3D
+	if tip != null:
+		for child in tip.get_children():
+			if child is MeshInstance3D and child.name != &"Glow":
+				tip.remove_child(child)
+				child.queue_free()
+		var head := AshWeaponModel.build(HEAD_SPEC)
+		head.name = "Head"
+		tip.add_child(head)
+		var glow := tip.get_node_or_null("Glow") as Node3D
+		if glow != null:
+			glow.scale = Vector3.ONE * 0.5
+
+func _restyle_handle(steel: ShaderMaterial) -> void:
+	var grip := get_node_or_null("Handle") as MeshInstance3D
+	if grip != null:
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.035
+		cyl.bottom_radius = 0.035
+		cyl.height = 0.4
+		cyl.radial_segments = 8
+		grip.mesh = cyl
+		grip.rotation = Vector3(0.0, 0.0, PI * 0.5)
+		grip.material_override = AshWeaponModel.make_material(&"wood", HAND_SPEC, 0.0, 1.0)
+	var ring := get_node_or_null("Ring") as MeshInstance3D
+	if ring != null:
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.04
+		torus.outer_radius = 0.075
+		torus.rings = 12
+		torus.ring_segments = 5
+		ring.mesh = torus
+		ring.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+		ring.material_override = AshWeaponModel.make_material(&"accent", HAND_SPEC, 0.0, 1.0)
+	var pommel := get_node_or_null("Pommel") as MeshInstance3D
+	if pommel != null:
+		pommel.material_override = steel
+
 func on_action(_action_id: StringName, phase: String, _elapsed: float) -> void:
 	if phase == "active":
 		_flare = maxf(_flare, 0.5)
@@ -72,6 +157,7 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 4.0, 0.0)
 	_grab_left = maxf(_grab_left - delta, 0.0)
 	RigGlow.set_mult(_glows, 1.0 + _flare)
+	AshWeaponModel.set_energy(self, 1.0 + _flare)
 	if _sparks != null:
 		_sparks.emitting = reach > 0.4
 	_solve()
