@@ -4,6 +4,10 @@ extends RefCounted
 ## art; BowArrow only calls attach(). The model points down -Z (the node's forward).
 
 const SHAFT_LENGTH := 0.8
+## CC0 Quaternius arrow (nock at z 0, head at z 2.69): turned to the node's -Z and scaled to SHAFT_LENGTH.
+const MODEL := "res://game/weapons/third_party/quaternius_medieval_weapons/Arrow.obj"
+const MODEL_LENGTH := 2.73
+const MODEL_MID := 1.325
 static var _mesh: ArrayMesh
 static var _materials: Dictionary = {}
 
@@ -12,8 +16,17 @@ static func attach(arrow: Node3D, glow := 1.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Model"
 	var mesh_node := MeshInstance3D.new()
-	mesh_node.mesh = _arrow_mesh()
-	mesh_node.material_override = _material(&"wood")
+	var model := AshWeaponModel.load_mesh(MODEL)
+	if model != null:
+		var s := SHAFT_LENGTH / MODEL_LENGTH
+		mesh_node.mesh = model
+		mesh_node.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * s), Vector3(0.0, 0.0, MODEL_MID * s))
+		for i in model.get_surface_count():
+			var base := model.surface_get_material(i)
+			mesh_node.set_surface_override_material(i, _material(&"fletch" if base != null and base.resource_name == "Red" else (&"steel" if base != null and base.resource_name.contains("Steel") else &"wood")))
+	else:
+		mesh_node.mesh = _arrow_mesh()
+		mesh_node.material_override = _material(&"wood")
 	mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mesh_node)
 	var tip := MeshInstance3D.new()
@@ -41,6 +54,13 @@ static func _material(kind: StringName) -> StandardMaterial3D:
 		mat.emission_enabled = true
 		mat.emission = Color(1.0, 0.4, 0.08)
 		mat.emission_energy_multiplier = 2.5
+	elif kind == &"fletch":
+		mat.albedo_color = Color(0.9, 0.3, 0.08)
+		mat.emission_enabled = true
+		mat.emission = Color(0.9, 0.25, 0.05)
+		mat.emission_energy_multiplier = 0.8
+	elif kind == &"steel":
+		mat.albedo_color = Color(0.32, 0.34, 0.4)
 	else:
 		mat.albedo_color = Color(0.2, 0.13, 0.09)
 	_materials[kind] = mat

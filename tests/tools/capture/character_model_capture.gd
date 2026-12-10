@@ -3,6 +3,9 @@ extends SceneTree
 # Windowed capture of the rigged character models: idle, mid-swing, run and guard per character.
 #   godot --path . --resolution 1280x720 --script res://tests/tools/capture/character_model_capture.gd -- <out_dir>
 # Writes charmodel_<id>_{idle,swing,run,guard}.png.
+# Weapon mode (shows each weapon held by each character, close up):
+#   ... character_model_capture.gd -- <out_dir> weapons [weapon_ids,comma] [character_ids,comma]
+# Writes weaponview_<character>_<weapon>_{idle,swing}.png.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
 const KEY_W := 87
@@ -55,6 +58,10 @@ func _run() -> void:
 	_cam.fov = 38.0
 	_arena.add_child(_cam)
 	_cam.make_current()
+	if args.size() > 1 and args[1] == "weapons":
+		await _weapon_views(player, args)
+		quit(0)
+		return
 	for id in CharacterRegistry.ids():
 		CharacterRegistry.apply_to(player, id)
 		player.reset_player()
@@ -77,3 +84,30 @@ func _run() -> void:
 		await _shot(player, "%s_guard" % id)
 		_key(player, KEY_F, false)
 	quit(0)
+
+func _weapon_views(player: Node, args: PackedStringArray) -> void:
+	var weapons: Array = Array(args[2].split(",")) if args.size() > 2 and args[2] != "" else Array(WeaponRegistry.available_ids())
+	var characters: Array = Array(args[3].split(",")) if args.size() > 3 and args[3] != "" else Array(CharacterRegistry.ids())
+	_cam.fov = 36.0
+	for layer in _arena.find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).visible = false
+	for id in characters:
+		CharacterRegistry.apply_to(player, StringName(id))
+		for weapon in weapons:
+			player.set_loadout(WeaponRegistry.build_loadout([StringName(weapon)]))
+			player.reset_player()
+			player.get_node("Motor").global_position = Vector3(0, 0.9, 0)
+			await _secs(0.5)
+			await _view_shot(player, "weaponview_%s_%s_idle" % [id, weapon])
+			_key(player, KEY_J, true)
+			_key(player, KEY_J, false)
+			await _secs(0.16)
+			await _view_shot(player, "weaponview_%s_%s_swing" % [id, weapon])
+			await _secs(1.0)
+
+func _view_shot(player: Node, file: String) -> void:
+	var motor := player.get_node("Motor") as Node3D
+	_cam.look_at_from_position(motor.global_position + Vector3(3.2, 1.6, -5.2), motor.global_position + Vector3(0, 0.45, 0))
+	await RenderingServer.frame_post_draw
+	root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, file])
+	print("SAVED ", file)

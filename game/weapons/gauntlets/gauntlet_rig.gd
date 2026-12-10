@@ -18,7 +18,25 @@ const LEVEL_TINT := [Color(1.0, 0.85, 0.45), Color(1.0, 0.58, 0.18), Color(1.0, 
 const LEVEL_SCALE := [1.0, 1.35, 1.8]
 const LEVEL_ENERGY := [0.0, 0.25, 0.7]
 
+## Armored fist built around the hand bone: no CC0 gauntlet exists in the approved packs, so it is composed
+## from primitives (flared vambrace, rounded back-of-hand shell, knuckle plate, ember studs) in the same
+## dark-steel shader as the CC0 blades. Greaves keep their nodes (the clips drive them) and get the same steel.
+const FIST_SPEC := {
+	"steel": Color(0.17, 0.18, 0.23),
+	"rim": Color(1.0, 0.55, 0.18),
+	"accent": Color(0.42, 0.22, 0.08),
+	"wood": Color(0.1, 0.06, 0.05),
+}
+const HAND_PARTS := ["Vambrace", "VambraceTrim", "Cuff", "Fist", "Knuckles", "Spike0", "Spike1", "Spike2", "WingL", "WingR"]
+const STEEL_PARTS := ["Shin", "Knee", "Boot"]
+const TRIM_PARTS := ["ShinTrim", "ToeSpike"]
+const HALO_RADIUS := 0.2
+const GREAVE_GLOW_SCALE := 0.55
+const FIST_CENTER := Vector3(0.28, 0.0, 0.0)
+const FIST_SCALE := 1.4
+
 func _ready() -> void:
+	_restyle()
 	_glows = RigGlow.collect(self)
 	for node in find_children("*Halo", "MeshInstance3D", true, false):
 		var halo := node as MeshInstance3D
@@ -28,6 +46,80 @@ func _ready() -> void:
 
 func on_equipped(_player: Node) -> void:
 	visible = true
+
+func _restyle() -> void:
+	var steel := AshWeaponModel.make_material(&"steel", FIST_SPEC, 0.0, 1.0)
+	var trim := AshWeaponModel.make_material(&"accent", FIST_SPEC, 0.0, 1.0)
+	var studs := AshWeaponModel.make_material(&"gem", FIST_SPEC, 0.0, 1.0)
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		var part := String(mesh_node.name)
+		if STEEL_PARTS.has(part):
+			mesh_node.material_override = steel
+		elif TRIM_PARTS.has(part):
+			mesh_node.material_override = trim
+	for glow in find_children("FootGlow", "MeshInstance3D", true, false):
+		(glow as Node3D).scale = Vector3.ONE * GREAVE_GLOW_SCALE
+	for glow in find_children("GreaveHalo", "MeshInstance3D", true, false):
+		var shell := (glow as MeshInstance3D).mesh as SphereMesh
+		if shell != null:
+			shell.radius *= GREAVE_GLOW_SCALE
+			shell.height *= GREAVE_GLOW_SCALE
+	for host in find_children("Halo", "MeshInstance3D", true, false):
+		var halo := host as MeshInstance3D
+		var sphere := SphereMesh.new()
+		sphere.radius = HALO_RADIUS
+		sphere.height = HALO_RADIUS * 2.0
+		sphere.radial_segments = 12
+		sphere.rings = 6
+		halo.mesh = sphere
+		halo.position = FIST_CENTER
+		var fist := Node3D.new()
+		fist.name = "FistModel"
+		fist.scale = Vector3.ONE * FIST_SCALE
+		fist.position = Vector3(0.06, 0.0, 0.0)
+		halo.get_parent().add_child(fist)
+		for old in HAND_PARTS:
+			var gone := halo.get_parent().get_node_or_null(old)
+			if gone != null:
+				halo.get_parent().remove_child(gone)
+				gone.queue_free()
+		_build_fist(fist, steel, trim, studs)
+
+func _build_fist(root: Node3D, steel: Material, trim: Material, studs: Material) -> void:
+	_add(root, "Vambrace", _cylinder(0.105, 0.135, 0.26, 10), Vector3(-0.1, 0.0, 0.0), Vector3(0, 0, PI * 0.5), trim)
+	_add(root, "Cuff", _cylinder(0.14, 0.14, 0.06, 10), Vector3(0.03, 0.0, 0.0), Vector3(0, 0, PI * 0.5), steel)
+	var shell := SphereMesh.new()
+	shell.radius = 0.17
+	shell.height = 0.34
+	shell.radial_segments = 10
+	shell.rings = 5
+	_add(root, "Shell", shell, Vector3(0.17, 0.0, 0.0), Vector3.ZERO, steel, Vector3(1.0, 0.9, 1.1))
+	var plate := BoxMesh.new()
+	plate.size = Vector3(0.1, 0.2, 0.3)
+	_add(root, "KnucklePlate", plate, Vector3(0.31, 0.0, 0.0), Vector3.ZERO, trim)
+	for i in 4:
+		var z := (float(i) - 1.5) * 0.075
+		_add(root, "Stud%d" % i, _cylinder(0.0, 0.034, 0.1, 6), Vector3(0.4, 0.0, z), Vector3(0, 0, -PI * 0.5), studs)
+
+func _cylinder(top: float, bottom: float, height: float, sides: int) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = height
+	c.radial_segments = sides
+	c.rings = 1
+	return c
+
+func _add(parent: Node3D, node_name: String, mesh: Mesh, pos: Vector3, rot: Vector3, material: Material, scl := Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.position = pos
+	mi.rotation = rot
+	mi.scale = scl
+	mi.material_override = material
+	parent.add_child(mi)
 
 ## Gold-white motes that only emit at max charge.
 func _make_sparks(halo: Node3D) -> CPUParticles3D:

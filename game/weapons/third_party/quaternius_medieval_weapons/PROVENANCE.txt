@@ -1,0 +1,12 @@
+Quaternius - LowPoly Medieval Weapons (September 2018)
+
+Author:   Quaternius (https://quaternius.com)
+Sources:  https://quaternius.com/packs/medievalweapons.html
+          https://opengameart.org/content/lowpoly-medieval-weapons
+          archive used: "Medieval Weapons Pack - Sept 2018.zip" from the OpenGameArt page above
+License:  CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/
+Verified: 2026-12-11. Both pages above state "CC0". The archive itself ships no license text file
+          (only Blends/, FBX/, OBJ/ and Preview.png), so this note records the page verification instead.
+
+Files here are the unmodified OBJ + MTL pairs for Arrow, Bow_Evil, Claymore, Dagger, Dagger_2 and Scythe.
+Recolouring and scaling happen at runtime (game/weapons/framework/weapon_model.gd).

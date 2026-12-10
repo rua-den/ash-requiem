@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-At the current P0 governance stage, ASH REQUIEM does not contain imported third-party source code, models, textures, animations, audio, fonts, or other distributable assets.
+ASH REQUIEM contains CC0 third-party 3D models only: the KayKit rigged characters and the Quaternius weapon meshes listed below. It contains no other imported third-party source code, textures, animations, audio or fonts.
 
 The project has inspected external references for planning purposes only:
 
@@ -17,3 +17,11 @@ Rigged, animated character models by Kay Lousberg (https://www.kaylousberg.com),
 - KayKit Character Pack: Skeletons 1.0, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 : `Skeleton_Rogue.glb` (Kagari) and `Skeleton_Warrior.glb` (Nokori) in `game/characters/models/third_party/kaykit_skeletons/`.
 
 The glTF files are unmodified; recolouring happens at runtime through Godot materials.
+
+## Quaternius LowPoly Medieval Weapons (CC0)
+
+Weapon meshes by Quaternius (https://quaternius.com), released under Creative Commons Zero (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. CC0 is stated on both https://quaternius.com/packs/medievalweapons.html and https://opengameart.org/content/lowpoly-medieval-weapons (verified 2026-12-11); the archive itself ships no license file, so `game/weapons/third_party/quaternius_medieval_weapons/PROVENANCE.txt` records that check. Per-file provenance is in `docs/asset_manifest.csv`.
+
+- LowPoly Medieval Weapons (Sept 2018), https://opengameart.org/content/lowpoly-medieval-weapons : `Claymore` (Katana), `Dagger` and `Dagger_2` (Ember & Rime), `Scythe` (Gravechain head), `Bow_Evil` and `Arrow` (Ashen Longbow), as OBJ + MTL in `game/weapons/third_party/quaternius_medieval_weapons/`.
+
+The files are unmodified; recolouring and scaling happen at runtime through Godot materials (`game/weapons/framework/weapon_model.gd`). The Radiant Fists gauntlets are built from Godot primitives and need no notice.

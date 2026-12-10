@@ -1,13 +1,15 @@
 class_name AshBowMesh
 extends RefCounted
-## Procedural Ashen Longbow model: dark-wood limbs, leather grip, ember nocks and an ember string.
+## Ashen Longbow model: CC0 recurve body, ember nocks and a procedural ember string.
 ## Local space is the weapon mount's: +X is the aim direction, limbs run along Y, the string sits behind
 ## the grip (-X). Swap this file to replace the bow art; BowRig only calls build(), set_pull() and set_glow().
 
 const HALF_LENGTH := 0.58
 const BELLY := 0.17
-const SEGMENTS := 14
 const STRING_WIDTH := 0.007
+const MODEL := "res://game/weapons/third_party/quaternius_medieval_weapons/Bow_Evil.obj"
+const MODEL_HALF := 2.84  # half the limb span of the mesh, in mesh units
+const MODEL_TIP_X := 0.75  # x of the mesh's limb tips (the string line)
 
 var root := Node3D.new()
 var string_mesh := ImmediateMesh.new()
@@ -19,27 +21,8 @@ var _pull := -1.0
 static func build() -> AshBowMesh:
 	var bow := AshBowMesh.new()
 	bow.root.name = "BowModel"
-	var limbs := MeshInstance3D.new()
-	limbs.name = "Limbs"
-	limbs.mesh = _limb_mesh()
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.13, 0.08, 0.055)
-	wood.roughness = 0.7
-	wood.emission_enabled = true
-	wood.emission = Color(0.35, 0.12, 0.03)
-	wood.emission_energy_multiplier = 0.25
-	limbs.material_override = wood
-	bow.root.add_child(limbs)
-	var grip := MeshInstance3D.new()
-	grip.name = "Grip"
-	var grip_mesh := BoxMesh.new()
-	grip_mesh.size = Vector3(0.07, 0.2, 0.07)
-	grip.mesh = grip_mesh
-	var leather := StandardMaterial3D.new()
-	leather.albedo_color = Color(0.3, 0.12, 0.07)
-	leather.roughness = 0.9
-	grip.material_override = leather
-	bow.root.add_child(grip)
+	bow.root.add_child(_body())
+	bow.root.add_child(_grip_wrap())
 	bow._nock_material = StandardMaterial3D.new()
 	bow._nock_material.albedo_color = Color(1.0, 0.5, 0.12)
 	bow._nock_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -73,31 +56,45 @@ static func build() -> AshBowMesh:
 	bow.set_pull(0.0)
 	return bow
 
+## The CC0 Quaternius "Bow_Evil" body (limbs + riser; its string is not modelled, the string below is
+## procedural so it can be drawn). The mesh's string side is +X; it is turned so the aim runs along +X and
+## scaled/shifted so its limb tips land on the same points as the string anchors (_limb_point(+-1)).
+static func _body() -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = "Limbs"
+	var mesh := AshWeaponModel.load_mesh(MODEL)
+	if mesh == null:
+		return node
+	var s := HALF_LENGTH / MODEL_HALF
+	node.mesh = mesh
+	node.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * s), Vector3(_limb_point(1.0).x + MODEL_TIP_X * s, 0.0, 0.0))
+	var spec := {"steel": Color(0.2, 0.19, 0.21), "rim": Color(1.0, 0.45, 0.12), "accent": Color(0.4, 0.2, 0.08), "wood": Color(0.08, 0.05, 0.045), "rim_strength": 0.7, "kind_map": {"Red": &"wood"}}
+	var cache := {}
+	for i in mesh.get_surface_count():
+		var base := mesh.surface_get_material(i)
+		var kind := AshWeaponModel.kind_for(base.resource_name if base != null else "", spec)
+		if not cache.has(kind):
+			cache[kind] = AshWeaponModel.make_material(kind, spec, 0.0, 1.0)
+		node.set_surface_override_material(i, cache[kind])
+	return node
+
+## Leather wrap over the riser so the hand has something to hold.
+static func _grip_wrap() -> MeshInstance3D:
+	var grip := MeshInstance3D.new()
+	grip.name = "Grip"
+	var wrap := CylinderMesh.new()
+	wrap.top_radius = 0.04
+	wrap.bottom_radius = 0.04
+	wrap.height = 0.17
+	wrap.radial_segments = 8
+	wrap.rings = 1
+	grip.mesh = wrap
+	grip.material_override = AshWeaponModel.make_material(&"wood", {"wood": Color(0.16, 0.07, 0.045)}, 0.0, 1.0)
+	return grip
+
 ## Point on the limb centreline for s in [-1, 1] (0 = grip).
 static func _limb_point(s: float) -> Vector3:
 	return Vector3(-BELLY * s * s, HALF_LENGTH * s, 0.0)
-
-static func _limb_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings: Array = []
-	for i in SEGMENTS + 1:
-		var s := lerpf(-1.0, 1.0, float(i) / float(SEGMENTS))
-		var centre := _limb_point(s)
-		var radius := lerpf(0.034, 0.011, absf(s))
-		var ring: Array[Vector3] = []
-		for corner in [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]:
-			ring.append(centre + Vector3(corner.x * radius * 0.8, 0.0, corner.y * radius))
-		rings.append(ring)
-	for i in SEGMENTS:
-		var a: Array = rings[i]
-		var b: Array = rings[i + 1]
-		for k in 4:
-			var k2 := (k + 1) % 4
-			for vertex in [a[k], b[k], b[k2], a[k], b[k2], a[k2]]:
-				st.add_vertex(vertex)
-	st.generate_normals()
-	return st.commit()
 
 ## Pulls the string back by `pull` metres (0 = rest). Rebuilds only when the value changes.
 func set_pull(pull: float) -> void:
@@ -122,5 +119,6 @@ func nock_position() -> Vector3:
 
 ## Emissive strength of nocks and string (charge build-up, hit flash).
 func set_glow(mult: float) -> void:
+	AshWeaponModel.set_energy(root, mult)
 	_nock_material.emission_energy_multiplier = 2.0 * mult
 	_string_material.emission_energy_multiplier = 1.6 * mult

@@ -1,0 +1,163 @@
+extends SceneTree
+
+# Weapon visuals (CC0 models): every weapon loads on every character, hangs on the hand bone, owns trail
+# markers that follow the swing, and references no missing resources.
+#   godot --headless --path . --script res://tests/playtest/weapon_visual_smoke.gd
+
+const KEY_J := 74
+const CFG := "user://weapon_visual_smoke.cfg"
+const MANIFEST := "res://docs/asset_manifest.csv"
+const THIRD_PARTY := "game/weapons/third_party/"
+const WEAPONS: Array[StringName] = [&"katana", &"gauntlets", &"twin_blades", &"chain_whip", &"bow"]
+## Weapons whose rig has a visible blade/fist that must travel with the swing.
+const SWINGS: Array[StringName] = [&"katana", &"gauntlets", &"twin_blades", &"chain_whip"]
+
+var _failures: Array[String] = []
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(label)
+		print("FAIL ", label)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func _key(player: Node, code: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.keycode = code as Key
+	event.pressed = pressed
+	player.collector.accept_input_event(event)
+
+func _run() -> void:
+	CharacterRegistry.config_path = CFG
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	_check_imported_files()
+	_check_arrow_visual()
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = 1
+	var floor_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(100, 1, 100)
+	floor_shape.shape = box
+	floor_body.add_child(floor_shape)
+	floor_body.position = Vector3(0, -0.5, 0)
+	root.add_child(floor_body)
+	var player := (load("res://game/player/player_combat.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(player)
+	await _frames(6)
+	for character in CharacterRegistry.ids():
+		CharacterRegistry.apply_to(player, character)
+		await _frames(4)
+		for weapon in WEAPONS:
+			await _check_weapon(player, character, weapon)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
+	print("WEAPON_VISUAL_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	quit(1 if not _failures.is_empty() else 0)
+
+## Every third-party row of the manifest exists and every mesh in it loads with surfaces.
+func _check_imported_files() -> void:
+	var file := FileAccess.open(MANIFEST, FileAccess.READ)
+	_check(file != null, "asset manifest readable")
+	if file == null:
+		return
+	var rows := 0
+	while not file.eof_reached():
+		var path := file.get_csv_line()[0]
+		if not path.begins_with(THIRD_PARTY):
+			continue
+		rows += 1
+		_check(FileAccess.file_exists("res://" + path), "manifest file exists: %s" % path)
+		if path.get_extension() == "obj" or path.get_extension() == "glb":
+			var mesh := AshWeaponModel.load_mesh("res://" + path)
+			_check(mesh != null and mesh.get_surface_count() > 0, "mesh loads: %s" % path)
+	_check(rows >= 8, "manifest lists the imported weapon files (%d)" % rows)
+
+func _check_arrow_visual() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var model := AshArrowVisual.attach(holder, 1.0)
+	var mesh_node := model.get_child(0) as MeshInstance3D
+	_check(mesh_node != null and mesh_node.mesh != null and mesh_node.mesh.get_surface_count() > 0, "arrow model has a mesh")
+	_check(mesh_node != null and mesh_node.mesh.resource_path.begins_with("res://" + THIRD_PARTY), "arrow uses the CC0 mesh")
+	holder.queue_free()
+
+func _meshes(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for found in node.find_children("*", "MeshInstance3D", true, false):
+		out.append(found as MeshInstance3D)
+	return out
+
+## No mesh without geometry, no surface without a material, no shader material without a shader.
+func _resources_ok(rig: Node) -> bool:
+	for mi in _meshes(rig):
+		if mi.mesh == null:
+			return false
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i)
+			if mat == null:
+				return false
+			if mat is ShaderMaterial and (mat as ShaderMaterial).shader == null:
+				return false
+	return true
+
+func _check_weapon(player: Node3D, character: StringName, weapon: StringName) -> void:
+	var tag := "%s/%s" % [character, weapon]
+	player.set_loadout(WeaponRegistry.build_loadout([weapon]))
+	player.reset_player()
+	player.get_node("Motor").global_position = Vector3.ZERO
+	await _frames(6)
+	var model := player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
+	var sword := player.get_node("Motor/ArmRig/Forearm/Sword") as Node3D
+	var rig: WeaponRig = null
+	for child in sword.get_children():
+		if child is WeaponRig and child.visible and not child.is_queued_for_deletion():
+			rig = child
+	_check(model != null and rig != null, "%s rig mounted on a rigged body" % tag)
+	if model == null or rig == null:
+		return
+	for builtin in ["Grip", "Tsuba", "Blade", "BladeEdge"]:
+		_check(not (sword.get_node(builtin) as Node3D).visible, "%s built-in %s hidden" % [tag, builtin])
+	_check(rig.visible and _meshes(rig).size() > 0 and _resources_ok(rig), "%s visual has meshes and materials (visible=%s meshes=%d ok=%s)" % [tag, rig.visible, _meshes(rig).size(), _resources_ok(rig)])
+	# Mounted on the hand bone (the mount runs in _process, so sample right after a process frame).
+	await process_frame
+	var grip := model.hand_attachment.global_transform.basis.orthonormalized() * model.grip_position
+	_check(sword.global_position.distance_to(model.hand_attachment.global_position + grip) < 0.02, "%s weapon follows the hand bone" % tag)
+	var off := player.get_node_or_null("Motor/OffhandMount") as Node3D
+	var live_off: Node3D = null
+	if off != null:
+		for child in off.get_children():
+			if child is WeaponRig and child.visible and not child.is_queued_for_deletion():
+				live_off = child
+	var off_hand := live_off.find_child("LHand", true, false) as Node3D if live_off != null else null
+	var def := WeaponRegistry.get_def(weapon)
+	if def.offhand_rig_scene != null:
+		_check(off_hand != null and model.offhand_attachment != null, "%s offhand rig present" % tag)
+		if off_hand != null and model.offhand_attachment != null:
+			var off_grip := model.offhand_attachment.global_transform.basis.orthonormalized() * model.grip_position
+			_check(off_hand.global_position.distance_to(model.offhand_attachment.global_position + off_grip) < 0.02, "%s offhand follows the left hand bone" % tag)
+			_check(_resources_ok(live_off), "%s offhand visual has meshes and materials" % tag)
+	# Trail markers: present, a real blade length apart, and carried by the swing.
+	var base := rig.get_node_or_null(rig.trail_base) as Node3D
+	var tip := rig.get_node_or_null(rig.trail_tip) as Node3D
+	_check(base != null and tip != null, "%s trail markers exist" % tag)
+	if base == null or tip == null:
+		return
+	_check(base.global_position.distance_to(tip.global_position) > 0.25, "%s trail markers span the weapon (%.2f m)" % [tag, base.global_position.distance_to(tip.global_position)])
+	if SWINGS.has(weapon):
+		var start := tip.global_position
+		var travelled := 0.0
+		_key(player, KEY_J, true)
+		_key(player, KEY_J, false)
+		for i in 24:
+			await physics_frame
+			travelled = maxf(travelled, tip.global_position.distance_to(start))
+		_check(travelled > 0.25, "%s tip moves with the swing (%.2f m)" % [tag, travelled])
+	await _frames(20)

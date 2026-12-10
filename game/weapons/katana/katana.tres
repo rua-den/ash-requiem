@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://game/combat/moveset/dash_attack.tres" id="8_dash"]
 [ext_resource type="AnimationLibrary" path="res://game/combat/moveset/player_animations.tres" id="9_anims"]
 
+[ext_resource type="PackedScene" path="res://game/weapons/katana/katana_rig.tscn" id="10_rig"]
+
 [resource]
 script = ExtResource("1_def")
 id = &"katana"
@@ -19,6 +21,7 @@ lore = "A knight-smith quenched this blade in the ash of a fallen citadel. It cu
 element = &"none"
 actions = Array[ExtResource("2_action")]([ExtResource("3_opener"), ExtResource("4_follow"), ExtResource("5_finish"), ExtResource("6_heavy"), ExtResource("7_heavy_neutral"), ExtResource("8_dash")])
 animation_library = ExtResource("9_anims")
+rig_scene = ExtResource("10_rig")
 opener_id = &"light_opener"
 neutral_heavy_id = &"heavy_neutral"
 dash_action_id = &"dash_attack"
