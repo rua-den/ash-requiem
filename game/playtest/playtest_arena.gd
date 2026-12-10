@@ -140,6 +140,8 @@ func _ready() -> void:
 	souls = AshSoulDirector.new()
 	add_child(souls)
 	souls.bind_player(player)
+	if hud != null and hud.has_method("bind_souls"):
+		hud.bind_souls(souls, player)
 	_style_bind_player()
 	results = AshResultsScreen.new()
 	results.restart_requested.connect(restart)
@@ -151,6 +153,17 @@ func _ready() -> void:
 		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
+	_show_intro()
+
+## Premise card once per session in the Combat Lab, then the controls strip; restarts go straight in.
+func _show_intro() -> void:
+	if hud == null or not hud.has_method("show_controls_hint"):
+		return
+	if encounter == null or PlaytestSession.intro_seen:
+		hud.show_controls_hint()
+		return
+	PlaytestSession.intro_seen = true
+	AshIntroCard.show_card(self).dismissed.connect(hud.show_controls_hint)
 
 func _load_scene(path: String) -> PackedScene:
 	if not ResourceLoader.exists(path):
