@@ -224,7 +224,7 @@ func _on_hit() -> void:
 		if gain < 0.0:
 			gain = EnemyStatus.posture_for_event(event)
 		if gain < 0.0:
-			gain = _posture_for_style(style)
+			gain = posture_for_style(style)
 		add_posture(gain)
 	_flash = HIT_FLASH_SECONDS
 	_punch = PUNCH_SECONDS
@@ -264,7 +264,8 @@ func _on_hit() -> void:
 		state = State.RECOVERY
 		_timer = 0.0
 
-func _posture_for_style(style: String) -> float:
+## Default posture gain for a player hit with no status profile (also read by the Armory stats).
+static func posture_for_style(style: String) -> float:
 	if style.contains("dash"):
 		return POSTURE_DASH
 	if style.contains("heavy"):

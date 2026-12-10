@@ -63,8 +63,11 @@ static func _reach_of(action: CombatAction) -> float:
 static func _posture_of(action: CombatAction) -> float:
 	if action == null:
 		return 0.0
-	var gain := EnemyStatus.posture_for_event({"style_event": String(action.payload.get(&"style_event", ""))})
-	return maxf(gain, 0.0) + _num(action, &"poise_damage")
+	var style := String(action.payload.get(&"style_event", ""))
+	var gain := EnemyStatus.posture_for_event({"style_event": style})
+	if gain < 0.0:
+		gain = AshElite.posture_for_style(style)
+	return gain + _num(action, &"poise_damage")
 
 static func _status_of(action: CombatAction) -> Dictionary:
 	var event := {"style_event": String(action.payload.get(&"style_event", ""))}

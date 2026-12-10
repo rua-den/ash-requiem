@@ -364,7 +364,7 @@ func _fill_weapon(stats: Dictionary) -> void:
 		["Damage", "light %.0f   heavy %.0f   finisher %.0f" % [float(dmg.get("light", 0.0)), float(dmg.get("heavy", 0.0)), float(dmg.get("finisher", 0.0))]],
 		["Light chain", "%d hits, %.0f damage, %.1f DPS" % [int(chain.get("hits", 0)), float(chain.get("damage_total", 0.0)), float(chain.get("dps", 0.0))]],
 		["Attack speed", "%d ticks (%d ms) to first hit" % [ticks, _ms(ticks)]],
-		["Reach", "light %.1f m   heavy %.1f m   max %.1f m   arc %.0f deg" % [float(reach.get("light_m", 0.0)), float(reach.get("heavy_m", 0.0)), float(reach.get("max_m", 0.0)), float(reach.get("arc_half_angle_deg", 0.0)) * 2.0]],
+		["Reach", "light %.1f m   heavy %.1f m   max %.1f m   %s" % [float(reach.get("light_m", 0.0)), float(reach.get("heavy_m", 0.0)), float(reach.get("max_m", 0.0)), ("arc %.0f deg" % (float(reach.get("arc_half_angle_deg", 0.0)) * 2.0)) if float(reach.get("arc_half_angle_deg", 0.0)) > 0.0 else "all-round"]],
 		["Posture", "light %.0f   heavy %.0f   finisher %.0f   chain %.0f" % [float(posture.get("light", 0.0)), float(posture.get("heavy", 0.0)), float(posture.get("finisher", 0.0)), float(posture.get("per_chain", 0.0))]],
 		["Statuses", ", ".join(status_text) if not status_text.is_empty() else "None"],
 		["Special", ", ".join(special_text) if not special_text.is_empty() else "None"],
