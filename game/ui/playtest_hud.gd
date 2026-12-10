@@ -518,8 +518,12 @@ static func action_label(action: String) -> String:
 	if InputMap.has_action(action):
 		for ev in InputMap.action_get_events(action):
 			if ev is InputEventJoypadButton:
-				return "%s / Pad %d" % [text, (ev as InputEventJoypadButton).button_index]
+				var idx := (ev as InputEventJoypadButton).button_index
+				return "%s / Pad %s" % [text, PAD_NAMES.get(idx, str(idx))]
 	return text
+
+const PAD_NAMES := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "LS", 8: "RS",
+	9: "LB", 10: "RB", 11: "D-Up", 12: "D-Down", 13: "D-Left", 14: "D-Right"}
 
 static func absorb_prompt_text() -> String:
 	return "Hold [%s] Absorb Soul" % action_label("absorb_souls")
