@@ -1,7 +1,8 @@
 class_name AshSoulDirector
 extends Node
 ## Glue between the arena, the player and AshSoulRules. Spawns pickups on enemy death, feeds the rules the
-## player's absorb input each physics tick, roots the player while absorbing and applies the reward.
+## player's absorb press each physics tick, roots the player during the short wind-up and credits each soul's
+## reward when it arrives.
 
 signal absorbed(souls: int, heal: float)
 signal absorb_started
@@ -45,13 +46,13 @@ func _physics_process(_delta: float) -> void:
 	match String(result["event"]):
 		"started":
 			absorb_started.emit()
-		"completed":
-			_apply_reward(float(result["heal"]))
-			absorbed.emit(int(result["souls"]), float(result["heal"]))
-		"released", "lost":
-			absorb_lost.emit(String(result["event"]))
+		"lost":
+			absorb_lost.emit("lost")
+	if int(result["souls"]) > 0:
+		_apply_reward(float(result["heal"]))
+		absorbed.emit(int(result["souls"]), float(result["heal"]))
 	_set_rooted(rules.absorbing)
-	_sync_pickups()
+	_sync_pickups(motor.global_position)
 
 func _can_act(was_absorbing: bool) -> bool:
 	if player == null or bool(player.call("is_dead")):
@@ -74,7 +75,7 @@ func _set_rooted(value: bool) -> void:
 	if player != null and is_instance_valid(player):
 		player.set("absorbing", value)
 
-func _sync_pickups() -> void:
+func _sync_pickups(target: Vector3 = Vector3.INF) -> void:
 	var live: Dictionary = {}
 	var progress := rules.absorb_progress(tick)
 	for soul in rules.souls:
@@ -88,7 +89,11 @@ func _sync_pickups() -> void:
 			pickup.global_position = soul["pos"]
 			_pickups[id] = pickup
 		var left := float(int(soul["expire_tick"]) - tick) / float(maxi(rules.tuning.lifetime_ticks, 1))
-		pickup.present(left, progress, tick)
+		var flight := rules.flight_progress(soul, tick)
+		if flight >= 0.0 and target != Vector3.INF:
+			pickup.fly(soul["pos"], target, flight, rules.tuning.flight_curve)
+		else:
+			pickup.present(left, progress, tick)
 	for id in _pickups.keys():
 		if not live.has(id):
 			(_pickups[id] as Node).queue_free()
