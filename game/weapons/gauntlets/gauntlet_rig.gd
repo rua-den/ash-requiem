@@ -22,7 +22,9 @@ const LEVEL_ENERGY := [0.0, 0.25, 0.7]
 ## from primitives (flared vambrace, rounded back-of-hand shell, knuckle plate, ember studs) in the same
 ## dark-steel shader as the CC0 blades. Greaves keep their nodes (the clips drive them) and get the same steel.
 const FIST_SPEC := {
-	"steel": Color(0.17, 0.18, 0.23),
+	"steel": Color(0.3, 0.32, 0.4),
+	"edge_dark": 0.6,
+	"metallic": 0.35,
 	"rim": Color(1.0, 0.55, 0.18),
 	"accent": Color(0.42, 0.22, 0.08),
 	"wood": Color(0.1, 0.06, 0.05),
@@ -30,10 +32,10 @@ const FIST_SPEC := {
 const HAND_PARTS := ["Vambrace", "VambraceTrim", "Cuff", "Fist", "Knuckles", "Spike0", "Spike1", "Spike2", "WingL", "WingR"]
 const STEEL_PARTS := ["Shin", "Knee", "Boot"]
 const TRIM_PARTS := ["ShinTrim", "ToeSpike"]
-const HALO_RADIUS := 0.2
+const HALO_RADIUS := 0.27
 const GREAVE_GLOW_SCALE := 0.55
-const FIST_CENTER := Vector3(0.28, 0.0, 0.0)
-const FIST_SCALE := 1.4
+const FIST_CENTER := Vector3(0.4, 0.0, 0.0)
+const FIST_SCALE := 2.1
 
 func _ready() -> void:
 	_restyle()

@@ -24,10 +24,13 @@ const HEAD_SPEC := {
 	"mesh": "res://game/weapons/third_party/quaternius_medieval_weapons/Scythe.obj",
 	"grip_y": -1.0,
 	"tip_y": 3.4,
-	"length": 0.5,
+	"length": 0.95,
 	"roll": -90.0,
-	"girth": 1.25,
-	"steel": Color(0.17, 0.18, 0.22),
+	"girth": 1.6,
+	"thick": 1.3,
+	"edge_dark": 0.6,
+	"metallic": 0.35,
+	"steel": Color(0.58, 0.6, 0.68),
 	"rim": Color(1.0, 0.45, 0.12),
 	"heat": Color(1.0, 0.3, 0.05),
 	"heat_amount": 0.9,
@@ -111,7 +114,7 @@ func _restyle() -> void:
 		tip.add_child(head)
 		var glow := tip.get_node_or_null("Glow") as Node3D
 		if glow != null:
-			glow.scale = Vector3.ONE * 0.5
+			glow.scale = Vector3.ONE * 0.9
 
 func _restyle_handle(steel: ShaderMaterial) -> void:
 	var grip := get_node_or_null("Handle") as MeshInstance3D
