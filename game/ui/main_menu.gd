@@ -10,9 +10,11 @@ var play_button: Button
 var buttons: Array[Button] = []
 var controls_menu: ControlsMenu
 var character_select: CharacterSelect
+var armory: AshArmory
 var _pending_mode: int = PlaytestSession.Mode.PLAY
 var _box: VBoxContainer
 var _controls_button: Button
+var _armory_button: Button
 var _footer: Label
 
 func _ready() -> void:
@@ -30,6 +32,9 @@ func _ready() -> void:
 	character_select.confirmed.connect(_on_character_confirmed)
 	character_select.closed.connect(_on_select_closed)
 	add_child(character_select)
+	armory = AshArmory.new()
+	armory.closed.connect(_on_armory_closed)
+	add_child(armory)
 	play_button.grab_focus.call_deferred()
 
 func _build_background() -> void:
@@ -73,8 +78,8 @@ func _build_menu() -> void:
 	column.anchor_top = 0.5
 	column.anchor_bottom = 0.5
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-	column.offset_top = -255.0
-	column.offset_bottom = 255.0
+	column.offset_top = -285.0
+	column.offset_bottom = 285.0
 	column.add_theme_constant_override("separation", 5)
 	_box = column
 	var serif: Font = AshUiTheme.serif()
@@ -96,6 +101,7 @@ func _build_menu() -> void:
 	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
 	_add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
 	_add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
+	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
@@ -169,7 +175,7 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	return b
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible:
+	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible or armory.visible:
 		return
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
@@ -216,6 +222,16 @@ func _on_select_closed() -> void:
 func _start(mode: int) -> void:
 	PlaytestSession.mode = mode
 	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
+
+func _on_armory() -> void:
+	_box.visible = false
+	_footer.visible = false
+	armory.open()
+
+func _on_armory_closed() -> void:
+	_box.visible = true
+	_footer.visible = true
+	_armory_button.grab_focus()
 
 func _on_controls() -> void:
 	_box.visible = false

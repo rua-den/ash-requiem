@@ -11,6 +11,7 @@ var _slot_buttons: Array[Button] = []
 var _confirm: Button
 var _back: Button
 var _hint: Label
+var _ratings_row: HBoxContainer
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -53,6 +54,10 @@ func _init() -> void:
 	AshUiTheme.style_button(_back)
 	_back.pressed.connect(_close)
 	box.add_child(_back)
+	_ratings_row = HBoxContainer.new()
+	_ratings_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ratings_row.add_theme_constant_override("separation", 24)
+	box.add_child(_ratings_row)
 
 func open() -> void:
 	var saved := WeaponRegistry.load_loadout()
@@ -79,10 +84,23 @@ func _refresh() -> void:
 		_slot_buttons[i].text = "SLOT %d   %s" % [i + 1, label]
 		_slot_buttons[i].disabled = pool.size() < 2
 	_confirm.disabled = not is_choice_valid()
+	_refresh_ratings()
 	if pool.size() < 2:
 		_hint.text = "Only one weapon is available in this build."
 	else:
 		_hint.text = "Select a slot to cycle its weapon. Two different weapons required."
+
+## Compact rating bars of the weapons currently in the two slots.
+func _refresh_ratings() -> void:
+	for child in _ratings_row.get_children():
+		_ratings_row.remove_child(child)
+		child.free()
+	for i in 2:
+		var def := WeaponRegistry.get_def(ids[i]) if ids[i] != &"" else null
+		if def == null:
+			continue
+		var stats := AshWeaponStats.for_weapon(def)
+		_ratings_row.add_child(AshStatWidgets.compact_ratings(String(stats["display_name"]), stats["ratings"], AshWeaponStats.RATING_KEYS))
 
 func is_choice_valid() -> bool:
 	return ids[0] != &"" and ids[1] != &"" and ids[0] != ids[1] and WeaponRegistry.is_available(ids[0]) and WeaponRegistry.is_available(ids[1])

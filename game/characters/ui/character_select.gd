@@ -180,7 +180,7 @@ func _build_card(def: CharacterDef) -> void:
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	holder.custom_minimum_size = Vector2(0, 170)
+	holder.custom_minimum_size = Vector2(0, 110)
 	box.add_child(holder)
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
@@ -213,6 +213,10 @@ func _build_card(def: CharacterDef) -> void:
 		tag.offset_top = 28.0
 		tag.offset_bottom = 52.0
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var rating_box := AshStatWidgets.compact_ratings("", AshCharacterStats.for_character(def)["ratings"], AshCharacterStats.RATING_KEYS)
+	rating_box.name = "Ratings"
+	rating_box.modulate = Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
+	box.add_child(rating_box)
 	var dim := Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
 	var text := VBoxContainer.new()
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
