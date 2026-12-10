@@ -42,6 +42,7 @@ var _grunt_scene: PackedScene
 var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
 var _pool: AshEnemyPool
+var style_meter := StyleMeter.new()
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -117,6 +118,7 @@ func _ready() -> void:
 	souls = AshSoulDirector.new()
 	add_child(souls)
 	souls.bind_player(player)
+	_style_bind_player()
 	ready_ok = true
 	_wave_timer = 0.5
 
@@ -163,6 +165,7 @@ func _physics_process(delta: float) -> void:
 	if not ready_ok or dead:
 		return
 	elapsed += delta
+	style_meter.advance(1)
 	if grunts.is_empty():
 		_wave_timer -= delta
 		if _wave_timer <= 0.0:
@@ -195,6 +198,8 @@ func _process(_delta: float) -> void:
 	if character_kit != null and is_instance_valid(character_kit) and character_kit.has_method("get_hud_data"):
 		stats["ability"] = character_kit.get_hud_data()
 	hud.set_stats(stats)
+	if hud.has_method("set_style"):
+		hud.set_style(style_meter.snapshot())
 
 func _start_next_wave() -> void:
 	if training:
@@ -239,6 +244,7 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
+	_style_bind_enemy(grunt)
 	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
@@ -268,3 +274,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		get_tree().reload_current_scene()
+
+## Style hookup: read-only listeners that feed combat events into the StyleMeter.
+func _style_bind_player() -> void:
+	if player.has_signal("damaged"):
+		player.connect("damaged", _style_on_damaged)
+	if player.has_signal("issen_performed"):
+		player.connect("issen_performed", _style_on_issen)
+
+func _style_bind_enemy(enemy: Node) -> void:
+	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _style_on_hit):
+		enemy.connect("hit_taken", _style_on_hit)
+	if enemy.has_signal("died") and not enemy.is_connected("died", _style_on_died):
+		enemy.connect("died", _style_on_died)
+
+func _style_on_damaged(result: Dictionary) -> void:
+	match String(result.get("outcome", "")):
+		"hit":
+			style_meter.record(&"damage_taken")
+		"dodge":
+			style_meter.record(&"dodge")
+		"perfect_guard":
+			style_meter.record(&"perfect_guard")
+
+func _style_on_issen(kind: String, _target: Node) -> void:
+	style_meter.record(StringName("issen_" + kind))
+
+func _style_on_hit(_enemy: Variant, event: Dictionary) -> void:
+	var move := String(event.get("style_event", ""))
+	# Issen strikes score through issen_performed; burn/shatter ticks are not player moves.
+	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
+		return
+	style_meter.record(&"hit", StringName(move))
+
+func _style_on_died(_enemy: Variant = null) -> void:
+	style_meter.record(&"kill")

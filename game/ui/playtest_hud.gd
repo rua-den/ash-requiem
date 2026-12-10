@@ -108,6 +108,7 @@ var death_overlay: ColorRect
 var _center_time := 0.0
 var _center_total := 1.0
 var _hint: Label
+var style_label: Label
 
 ## Dodge charges as small diamonds; shakes red when a dodge is refused.
 class DodgePips extends Control:
@@ -300,6 +301,7 @@ func _ready() -> void:
 	top.add_child(dodge_pips)
 	info_label = _label(top, 15, INK)
 	state_label = _label(top, 11, Color(MUTED, 0.65))
+	style_label = _label(top, 26, EMBER)
 
 	center_label = _label(root, 64, INK)
 	center_label.anchor_left = 0.0
@@ -446,3 +448,10 @@ func weapon_switched(cancel: bool) -> void:
 func weapon_denied(reason: String) -> void:
 	if weapon_slots != null:
 		weapon_slots.deny("ONLY ONE WEAPON" if reason == "only_one_weapon" else reason.to_upper())
+
+## Style readout (presentation only): rank letter, score and combo from StyleMeter.snapshot().
+func set_style(snap: Dictionary) -> void:
+	if style_label == null:
+		return
+	var combo := int(snap.get("combo", 0))
+	style_label.text = "%s   %d%s" % [String(snap.get("rank", "D")), int(snap.get("points", 0.0)), "   x%d" % combo if combo > 1 else ""]

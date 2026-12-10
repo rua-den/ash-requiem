@@ -1,0 +1,156 @@
+extends SceneTree
+
+# Style score model smoke (P6-F01). Run:
+#   godot --headless --path . --script res://tests/playtest/style_smoke.gd
+
+var _failures: Array[String] = []
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(label)
+		print("FAIL ", label)
+
+func _near(a: float, b: float) -> bool:
+	return absf(a - b) < 0.0001
+
+func _flat_config() -> StyleConfig:
+	# Neutral modifiers so event weights can be asserted exactly.
+	var c := StyleConfig.new()
+	c.novelty_repeat_penalty = 0.0
+	c.variety_per_distinct = 0.0
+	c.pressure_per_event = 0.0
+	return c
+
+func _sequence(m: StyleMeter) -> void:
+	m.record(&"hit", &"light_opener_hit")
+	m.advance(20)
+	m.record(&"hit", &"light_follow_hit")
+	m.advance(20)
+	m.record(&"issen_true")
+	m.advance(30)
+	m.record(&"dodge")
+	m.record(&"hit", &"heavy_finish_hit")
+	m.record(&"kill")
+	m.advance(40)
+	m.record(&"damage_taken")
+	m.advance(300)
+	m.record(&"perfect_guard")
+
+func _run() -> void:
+	var c := StyleConfig.new()
+	_check(c.rank_names.size() == c.rank_thresholds.size() and c.rank_names.size() == c.decay_per_second_by_rank.size(), "config tables line up")
+
+	# Event-to-score.
+	var m := StyleMeter.new(_flat_config())
+	m.record(&"hit", &"a")
+	_check(_near(m.points, 10.0), "hit scores its weight")
+	m.record(&"kill")
+	_check(_near(m.points, 35.0), "kill adds its weight")
+	m.record(&"issen_true")
+	_check(_near(m.points, 125.0), "true issen adds its weight")
+	_check(_near(m.totals["precision"], 90.0), "precision total tracks issen")
+	m.record(&"damage_taken")
+	_check(_near(m.points, 65.0) and m.combo == 0, "damage subtracts points and resets combo")
+	_check(m.record(&"bogus").is_empty() and _near(m.points, 65.0), "unknown event scores nothing")
+	m.reset()
+	m.record(&"damage_taken")
+	_check(_near(m.points, 0.0), "points never go negative")
+	var base := StyleMeter.new(_flat_config())
+	base.record(&"issen_true")
+	var dfl := StyleMeter.new(_flat_config())
+	dfl.record(&"issen_deflect")
+	var grd := StyleMeter.new(_flat_config())
+	grd.record(&"perfect_guard")
+	var plain := StyleMeter.new(_flat_config())
+	plain.record(&"hit", &"a")
+	_check(base.points > dfl.points and dfl.points > grd.points and grd.points > plain.points, "precision outscores a plain hit")
+
+	# Rank boundaries (inclusive thresholds).
+	for i in c.rank_thresholds.size():
+		var t: float = c.rank_thresholds[i]
+		_check(c.rank_index_for(t) == i, "rank %s at threshold" % c.rank_names[i])
+		if i > 0:
+			_check(c.rank_index_for(t - 0.01) == i - 1, "rank below %s threshold" % c.rank_names[i])
+	var r := StyleMeter.new(_flat_config())
+	_check(r.rank_name() == "D", "starts at D")
+	for i in 10:
+		r.record(&"hit", &"a")
+	_check(_near(r.points, 100.0) and r.rank_name() == "C", "exactly 100 points is rank C")
+	r.record(&"damage_taken")
+	_check(r.rank_name() == "D", "damage can drop a rank")
+	var cap := StyleMeter.new(_flat_config())
+	for i in 100:
+		cap.record(&"issen_chain")
+	_check(cap.points <= cap.config.max_points and cap.rank_name() == "SS", "score is capped at the top rank")
+
+	# Novelty: repeating one move scores less than varying.
+	var rep := StyleMeter.new()
+	var var_m := StyleMeter.new()
+	var moves: Array[StringName] = [&"light_opener_hit", &"light_follow_hit", &"light_finish_hit", &"heavy_neutral_hit", &"dash_attack_hit", &"heavy_finish_hit"]
+	for i in 6:
+		rep.record(&"hit", &"light_opener_hit")
+		rep.advance(10)
+		var_m.record(&"hit", moves[i])
+		var_m.advance(10)
+	_check(var_m.points > rep.points, "varied moves outscore one repeated move")
+	var first: Dictionary = rep.breakdown()[0]
+	var last: Dictionary = rep.breakdown()[5]
+	_check(float(last["novelty"]) < float(first["novelty"]) and float(last["novelty"]) >= rep.config.novelty_floor, "repeat novelty drops but respects the floor")
+	_check(float(var_m.breakdown()[5]["variety"]) > float(rep.breakdown()[5]["variety"]), "variety bonus grows with distinct moves")
+	_check(float(rep.breakdown()[5]["pressure"]) > float(rep.breakdown()[0]["pressure"]), "pressure grows with sustained events")
+
+	# Decay and the combo window.
+	var d := StyleMeter.new(_flat_config())
+	d.record(&"issen_true")
+	d.record(&"hit", &"a")
+	_check(d.combo == 2, "combo counts events")
+	var before := d.points
+	d.advance(d.config.decay_grace_ticks)
+	_check(_near(d.points, before), "no decay inside the grace window")
+	_check(d.combo == 2, "combo survives until its window closes")
+	d.advance(60)
+	_check(d.points < before and _near(d.totals["decayed"], before - d.points), "points decay after the grace window")
+	_check(d.combo == 0, "combo resets after the combo window")
+	d.advance(100000)
+	_check(_near(d.points, 0.0) and d.rank_name() == "D", "idle decay bottoms out at zero, rank D")
+	var step_a := StyleMeter.new(_flat_config())
+	var step_b := StyleMeter.new(_flat_config())
+	step_a.record(&"issen_true")
+	step_b.record(&"issen_true")
+	step_a.advance(300)
+	for i in 300:
+		step_b.advance(1)
+	_check(_near(step_a.points, step_b.points), "advance(n) equals n single ticks")
+
+	# Deterministic replay.
+	var a := StyleMeter.new()
+	var b := StyleMeter.new()
+	_sequence(a)
+	_sequence(b)
+	_check(_near(a.points, b.points) and a.rank_name() == b.rank_name() and a.combo == b.combo, "replay: same score, rank and combo")
+	_check(a.breakdown() == b.breakdown() and a.explain() == b.explain(), "replay: identical breakdown")
+	_check(a.snapshot() == b.snapshot(), "replay: identical snapshot")
+	a.reset()
+	_sequence(a)
+	_check(a.snapshot() == b.snapshot(), "reset then replay matches a fresh meter")
+
+	# Breakdown explains itself.
+	var rows := b.breakdown()
+	_check(rows.size() == 8 and rows[2]["event"] == &"issen_true" and bool(rows[2]["precision"]), "breakdown lists events with precision flag")
+	var sum := 0.0
+	for row in rows:
+		sum += float(row["delta"])
+	_check(_near(sum, float(b.totals["gained"]) - float(b.totals["lost"])), "breakdown deltas sum to gained minus lost")
+	_check(b.explain().contains("issen_true") and b.explain().contains("novelty"), "explain text names factors")
+	var capped := StyleMeter.new()
+	for i in 200:
+		capped.record(&"hit", &"a")
+	_check(capped.breakdown().size() == capped.config.log_limit, "breakdown log is bounded")
+
+	print("STYLE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	quit(1 if not _failures.is_empty() else 0)
