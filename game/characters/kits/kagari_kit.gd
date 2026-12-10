@@ -1,6 +1,6 @@
 class_name KagariKit
 extends CharacterKit
-## Kagari, shrine maiden. Ability "Ofuda Ward": a 3.2 m seal that halves enemy speed for 6 s.
+## Kagari, crimson-hooded rogue. Ability "Sigil Ward": a 3.2 m seal that halves enemy speed for 6 s.
 ## Passive "Purifying Parry": perfect guards restore HP and lengthen the active ward.
 ##
 ## The slow is applied by running an enemy's physics process on only part of the ticks while it

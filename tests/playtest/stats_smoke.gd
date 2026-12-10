@@ -69,7 +69,7 @@ func _run() -> void:
 	var player_scene := load("res://game/player/player.tscn") as PackedScene
 	if player_scene != null:
 		var probe := player_scene.instantiate()
-		_check(is_equal_approx(float(probe.get("max_health")), ronin.max_health), "def max HP equals player max_health")
+		_check(is_equal_approx(float(probe.get("max_health")), 100.0), "player scene default max_health is the 100 fallback")
 		probe.free()
 
 	print("stats_smoke: %d checks, %d failures" % [_checks, _failures.size()])

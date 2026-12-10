@@ -1,6 +1,6 @@
 class_name RoninKit
 extends CharacterKit
-## Ronin: no active ability. Passive "Stilled Breath": the Issen slow-motion lasts 3x longer.
+## Ronin: no active ability. Passive "Stilled Breath": the execution slow-motion lasts 3x longer.
 
 const BASE_SLOWMO_REAL_SECONDS := 0.25
 const EXTRA_SLOWMO_REAL_SECONDS := 0.5

@@ -2,6 +2,9 @@ class_name AshPlayerMotor
 extends CharacterBody3D
 
 const LOCOMOTION_SPEED := 5.0
+
+## Per-character run speed (Player.apply_character_stats); defaults to the constant.
+var locomotion_speed := LOCOMOTION_SPEED
 const LOCOMOTION_ACCELERATION := 30.0
 const BRAKE_ACCELERATION := 40.0
 const GRAVITY := 24.0
@@ -97,7 +100,7 @@ func step_motor(delta: float, tick: int, intent: Vector2, camera_right: Vector3,
 			if was_override:
 				velocity.x = 0.0
 				velocity.z = 0.0
-			var desired := direction * LOCOMOTION_SPEED
+			var desired := direction * locomotion_speed
 			var acceleration := BRAKE_ACCELERATION if direction == Vector3.ZERO else LOCOMOTION_ACCELERATION
 			var planar_velocity := Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, acceleration * delta)
 			velocity.x = planar_velocity.x
