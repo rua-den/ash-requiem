@@ -105,7 +105,7 @@ func _run() -> void:
 	# ---- PLAY: locked selection falls back to the ronin
 	var kit := CharacterRegistry.apply_to(_player, &"nokori")
 	_check(kit is RoninKit and kit.def.id == &"ronin", "PLAY apply_to(locked) falls back to ronin")
-	_check(_player.get_node_or_null("Motor/Body/CharModel") == null, "no model swap for ronin")
+	_check(_player.get_node_or_null("Motor/Body/CharModel") != null, "ronin uses the rigged model")
 	_check(InputMap.has_action(&"character_ability"), "character_ability action registered")
 	var has_key := false
 	var has_pad := false

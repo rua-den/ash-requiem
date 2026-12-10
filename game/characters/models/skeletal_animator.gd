@@ -1,0 +1,170 @@
+class_name SkeletalAnimator
+extends Node
+## Plays the rigged model's own clips from the player's state. Read-only: it samples
+## get_state_label(), the action runner snapshot and the motor velocity, and only ever writes
+## to the model's AnimationPlayer. Attack clips are re-timed so the clip's strike frame lands in
+## the middle of the CombatAction's active window and the swing ends with the action.
+
+const BLEND_LOCOMOTION := 0.15
+const BLEND_ATTACK := 0.1
+const BLEND_REACT := 0.1
+const RUN_SPEED := 5.0
+const WALK_BELOW := 2.2
+const LOOPED: Array[String] = ["Idle", "Walking_A", "Walking_B", "Walking_C", "Running_A", "Running_B", "Blocking", "Jump_Idle", "2H_Melee_Idle"]
+
+const IDLE := "Idle"
+const WALK := "Walking_A"
+const RUN := "Running_A"
+const GUARD := "Blocking"
+const HIT := "Hit_A"
+const DEATH := "Death_A"
+const DODGE := "Dodge_Forward"
+const AIR_RISE := "Jump_Start"
+const AIR := "Jump_Idle"
+
+## Attack clip per action id: [clip, strike fraction (peak hand speed), end fraction (tail not played)].
+const SLICE_H := ["1H_Melee_Attack_Slice_Horizontal", 0.25, 0.65]
+const SLICE_D := ["1H_Melee_Attack_Slice_Diagonal", 0.40, 0.80]
+const CHOP := ["1H_Melee_Attack_Chop", 0.56, 0.90]
+const STAB := ["1H_Melee_Attack_Stab", 0.25, 0.60]
+const HEAVY_CHOP := ["2H_Melee_Attack_Chop", 0.45, 0.85]
+const HEAVY_SPIN := ["2H_Melee_Attack_Spin", 0.49, 0.90]
+const SLICE_2H := ["2H_Melee_Attack_Slice", 0.36, 0.75]
+const SPINNING := ["2H_Melee_Attack_Spinning", 0.40, 0.95]
+const LIGHT_CYCLE := [SLICE_H, SLICE_D, CHOP, STAB]
+const ACTION_CLIPS := {
+	&"light_opener": SLICE_H, &"light_follow": SLICE_D, &"light_finish": CHOP,
+	&"heavy_neutral": HEAVY_CHOP, &"heavy_finish": HEAVY_SPIN, &"dash_attack": STAB,
+	&"launcher": SLICE_2H, &"slam": HEAVY_CHOP, &"air_light_1": SLICE_H, &"air_light_2": SLICE_D,
+	&"air_light_3": CHOP, &"air_finisher": SPINNING,
+}
+
+var animation_player: AnimationPlayer
+var current_clip := ""
+## Last state this animator resolved, for tests and capture tools.
+var current_state := ""
+var _player: Node
+var _motor: Node
+var _instance_id := -1
+var _last_elapsed := -1.0
+
+func setup(player: AnimationPlayer, owner_player: Node) -> void:
+	animation_player = player
+	_player = owner_player
+	_motor = owner_player.get("motor") as Node if owner_player != null else null
+	process_physics_priority = 1002
+	for clip in LOOPED:
+		if animation_player.has_animation(clip):
+			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	animation_player.playback_default_blend_time = BLEND_LOCOMOTION
+	_play(IDLE, BLEND_LOCOMOTION, 1.0)
+
+## Every clip name this animator can ask for.
+static func required_clips() -> Array[String]:
+	var clips: Array[String] = [IDLE, WALK, RUN, GUARD, HIT, DEATH, DODGE, AIR_RISE, AIR]
+	var specs: Array = LIGHT_CYCLE.duplicate()
+	specs.append_array(ACTION_CLIPS.values())
+	for spec in specs:
+		if not clips.has(spec[0]):
+			clips.append(spec[0])
+	return clips
+
+## Clip spec for any action id (katana, aerial and the other weapons' sets).
+static func attack_spec(action_id: String) -> Array:
+	var key := StringName(action_id)
+	if ACTION_CLIPS.has(key):
+		return ACTION_CLIPS[key]
+	if action_id.contains("dash") or action_id.contains("counter"):
+		return STAB
+	if action_id.contains("spin") or action_id.contains("orbit"):
+		return HEAVY_SPIN
+	if action_id.contains("heavy") or action_id.contains("charge") or action_id.contains("dive"):
+		return HEAVY_CHOP
+	var digits := ""
+	for i in range(action_id.length() - 1, -1, -1):
+		if action_id[i] < "0" or action_id[i] > "9":
+			break
+		digits = action_id[i] + digits
+	if digits != "":
+		return LIGHT_CYCLE[(int(digits) - 1) % LIGHT_CYCLE.size()]
+	return SLICE_H
+
+func _physics_process(_delta: float) -> void:
+	if animation_player == null or _player == null or not is_instance_valid(_player):
+		return
+	var label := String(_player.call("get_state_label"))
+	current_state = label
+	var vel := Vector3.ZERO
+	if _motor != null and is_instance_valid(_motor):
+		vel = _motor.get("velocity")
+	var speed := Vector2(vel.x, vel.z).length()
+	if label.begins_with("attack:") or label == "slam":
+		_attack(label)
+		return
+	_instance_id = -1
+	match label:
+		"dead":
+			_play(DEATH, BLEND_REACT, 1.0)
+		"hitstun":
+			_play(HIT, BLEND_REACT, 1.0)
+		"dodge":
+			_play(DODGE, 0.05, 1.0)
+		"guard":
+			_play(GUARD, BLEND_LOCOMOTION, 1.0)
+		"issen":
+			_play(STAB[0], BLEND_ATTACK, 2.0)
+		"zip", "air":
+			_play(AIR_RISE if label == "air" and vel.y > 1.0 else AIR, BLEND_LOCOMOTION, 1.0)
+		_:
+			if speed > 0.1:
+				_play(WALK if speed < WALK_BELOW else RUN, BLEND_LOCOMOTION, clampf(speed / (1.6 if speed < WALK_BELOW else RUN_SPEED), 0.7, 1.4))
+			else:
+				_play(IDLE, BLEND_LOCOMOTION, 1.0)
+
+func _attack(label: String) -> void:
+	var runner: Variant = _player.get("action_runner")
+	var action: CombatAction = runner.get("current_action") as CombatAction if runner != null else null
+	var action_id := label.substr(7) if label.begins_with("attack:") else "slam"
+	var spec := attack_spec(action_id)
+	var clip: String = spec[0]
+	if not animation_player.has_animation(clip):
+		_play(IDLE, BLEND_LOCOMOTION, 1.0)
+		return
+	var length := animation_player.get_animation(clip).length
+	var snap: Dictionary = runner.call("snapshot") if runner != null else {}
+	var elapsed := float(snap.get("elapsed_seconds", 0.0))
+	var instance := int(snap.get("instance_id", 0))
+	var total := 0.0
+	var strike_t := 0.0
+	if action != null:
+		total = action.startup_seconds + action.active_seconds + action.recovery_seconds
+		strike_t = action.startup_seconds + action.active_seconds * 0.5
+	if total <= 0.0:
+		_play(clip, BLEND_ATTACK, 1.0)
+		return
+	var strike: float = spec[1]
+	var end: float = spec[2]
+	var fresh := current_clip != clip or instance != _instance_id or elapsed < _last_elapsed
+	_instance_id = instance
+	var before := elapsed <= strike_t
+	var seg_clip := (strike * length) / strike_t if before else ((end - strike) * length) / maxf(total - strike_t, 0.001)
+	var target := strike * length * (elapsed / strike_t) if before else (strike + (end - strike) * ((elapsed - strike_t) / maxf(total - strike_t, 0.001))) * length
+	# Hitstop and any other stall freeze the runner's elapsed time; freeze the pose with it.
+	var advancing := elapsed > _last_elapsed
+	_last_elapsed = elapsed
+	if fresh:
+		_play(clip, BLEND_ATTACK, seg_clip, true)
+		animation_player.seek(clampf(target, 0.0, length), false)
+		return
+	animation_player.speed_scale = seg_clip if advancing else 0.0
+	if absf(animation_player.current_animation_position - target) > 0.06:
+		animation_player.seek(clampf(target, 0.0, length), false)
+
+func _play(clip: String, blend: float, speed: float, restart := false) -> void:
+	if not animation_player.has_animation(clip):
+		return
+	animation_player.speed_scale = speed
+	if current_clip == clip and not restart:
+		return  # looped clips keep running; one-shots (hit, death, jump start) hold their last frame
+	current_clip = clip
+	animation_player.play(clip, blend)

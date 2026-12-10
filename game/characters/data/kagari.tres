@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://game/characters/kits/kagari_kit.gd" id="2_kit"]
-[ext_resource type="PackedScene" path="res://game/characters/models/kagari_body.tscn" id="3_model"]
+[ext_resource type="PackedScene" path="res://game/characters/models/kagari_rigged.tscn" id="3_model"]
 
 [resource]
 script = ExtResource("1_def")
