@@ -6,6 +6,7 @@ const LOCOMOTION_ACCELERATION := 30.0
 const BRAKE_ACCELERATION := 40.0
 const GRAVITY := 24.0
 const FALL_SPEED := 35.0
+const AIR_ACCELERATION := 20.0
 const TURN_SPEED := TAU * 2.0
 const MAX_REQUEST_SPEED := 8.0
 const FLOOR_SNAP := 0.15
@@ -16,6 +17,15 @@ var last_step_tick := -1
 var last_step_reason := ""
 var step_count := 0
 var _override_active := false
+## Aerial hooks (set by the player each tick; defaults keep the ground behaviour unchanged).
+## Gravity multiplier (hang time = reduced gravity).
+var gravity_scale := 1.0
+## Planar velocity the body steers toward while airborne.
+var air_drift := Vector3.ZERO
+## Overrides vertical velocity while finite (slam dive). NAN = normal gravity.
+var vertical_override := NAN
+var _launch_pending := false
+var _launch_speed := 0.0
 
 func _ready() -> void:
 	up_direction = Vector3.UP
@@ -34,7 +44,16 @@ func reset_motion(reset_facing := Vector3.FORWARD, preserve_tick := true) -> voi
 	if not preserve_tick:
 		last_step_tick = -1
 	_override_active = false
+	gravity_scale = 1.0
+	air_drift = Vector3.ZERO
+	vertical_override = NAN
+	_launch_pending = false
 	last_step_reason = "reset"
+
+## Next step starts moving up at `speed` m/s even from the floor.
+func launch(speed: float) -> void:
+	_launch_pending = true
+	_launch_speed = speed
 
 func classify_slope(normal: Vector3) -> Dictionary:
 	if not normal.is_finite() or normal.length_squared() < 0.000001:
@@ -85,12 +104,24 @@ func step_motor(delta: float, tick: int, intent: Vector2, camera_right: Vector3,
 			velocity.z = planar_velocity.z
 			if direction != Vector3.ZERO:
 				facing = _turn_facing(facing, direction, TURN_SPEED * delta)
-	if is_on_floor():
+	var launching := _launch_pending
+	if launching:
+		_launch_pending = false
+		velocity.y = _launch_speed
+		floor_snap_length = 0.0
+	elif is_on_floor():
 		velocity.y = 0.0
 	else:
-		velocity.y = move_toward(velocity.y, -FALL_SPEED, GRAVITY * delta)
+		velocity.y = move_toward(velocity.y, -FALL_SPEED, GRAVITY * gravity_scale * delta)
+	if is_finite(vertical_override):
+		velocity.y = vertical_override
+	if not is_on_floor() or launching:
+		var planar := Vector3(velocity.x, 0.0, velocity.z).move_toward(air_drift, AIR_ACCELERATION * delta)
+		velocity.x = planar.x
+		velocity.z = planar.z
 	var was_floor := is_on_floor()
 	move_and_slide()
+	floor_snap_length = FLOOR_SNAP
 	if not was_floor and is_on_floor():
 		velocity.x = 0.0
 		velocity.z = 0.0

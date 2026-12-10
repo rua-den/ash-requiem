@@ -158,6 +158,9 @@ func _handle_button(event: InputEventJoypadButton) -> void:
 	_set_source(action, source, event.pressed, "gamepad", event.device, _selected_direction)
 
 func _handle_motion(event: InputEventJoypadMotion) -> void:
+	if event.axis == JOY_AXIS_TRIGGER_LEFT or event.axis == JOY_AXIS_TRIGGER_RIGHT:
+		_handle_trigger(event)
+		return
 	if event.axis < 0 or event.axis > 1:
 		return
 	var device_key := "joy:%d" % event.device
@@ -186,6 +189,15 @@ func _handle_motion(event: InputEventJoypadMotion) -> void:
 		_selected_device_id = event.device
 	elif _selected_device_kind == "gamepad" and _selected_device_id == event.device:
 		_set_fallback_direction()
+
+## Analog triggers (launcher / slam on a pad): pressed once past the action deadzone, released below it.
+func _handle_trigger(event: InputEventJoypadMotion) -> void:
+	var action := _action_for_event(event)
+	if action == &"":
+		return
+	var source := "joy:%d:trigger:%d" % [event.device, event.axis]
+	var pressed := absf(event.axis_value) >= InputMap.action_get_deadzone(action)
+	_set_source(action, source, pressed, "gamepad", event.device, _selected_direction)
 
 func _set_source(action: StringName, source: String, pressed: bool, kind: String, device_id: int, direction: Vector2) -> void:
 	var sources: Dictionary = _held_sources.get(action, {})

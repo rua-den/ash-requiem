@@ -117,6 +117,10 @@ func get_state_label() -> String:
 			return "dead"
 		State.STAGGER:
 			return "broken"
+		State.AIRBORNE:
+			return "airborne"
+		State.GETUP:
+			return "getup"
 		State.RECOVERY:
 			return "recovery"
 		State.WINDUP, State.ACTIVE, State.LINK:
@@ -171,7 +175,7 @@ func grapple_response(puller: Node3D, _event: Dictionary) -> StringName:
 	return &"anchor"
 
 func add_posture(amount: float) -> void:
-	if state == State.DEAD or state == State.STAGGER or amount <= 0.0:
+	if state == State.DEAD or state == State.STAGGER or state == State.AIRBORNE or state == State.GETUP or amount <= 0.0:
 		return
 	posture = minf(posture + amount, MAX_POSTURE)
 	_posture_idle = 0.0
@@ -185,6 +189,13 @@ func _enter_broken() -> void:
 	state = State.STAGGER
 	_timer = BREAK_SECONDS
 	_knock_velocity = Vector3.ZERO
+
+## Elites resist launches: only a posture-broken elite can be sent airborne.
+func _can_be_launched() -> bool:
+	return state == State.STAGGER
+
+func _air_exit() -> void:
+	_exit_broken()
 
 func _exit_broken() -> void:
 	posture = 0.0
@@ -246,6 +257,8 @@ func _on_hit() -> void:
 		return
 	if status != null and not execution:
 		status.on_hit(event)
+	if not execution and _air_hit(event, away):
+		return
 	if execution:
 		_exit_broken()
 		state = State.RECOVERY
@@ -293,6 +306,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if status != null:
 		delta *= status.speed_scale() # chill slows movement and windup timers alike
+	air.tick_timers(delta)
+	if state == State.AIRBORNE or state == State.GETUP:
+		_tick_air(delta)
+		_apply_visuals()
+		_update_bar()
+		return
 	if state != State.STAGGER:
 		_posture_idle += delta
 		if _posture_idle > POSTURE_DECAY_DELAY:

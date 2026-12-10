@@ -1,0 +1,237 @@
+class_name AshPlayerAerial
+extends RefCounted
+## Player-side aerial combat: launcher start, follow-jump, hang time per air hit, air drift, slam dive and landing
+## shockwave. Owned by player.gd (combat_extras only). Actions are CombatActions run by the ActionRunner; this
+## class only decides when to start them and feeds gravity/velocity hooks to the motor. Sim-tick based.
+
+const BUFFER_TICKS := 10
+const TICKS_PER_SECOND := 60
+## Motor origin height when standing on the ground (capsule centre).
+const STAND_HEIGHT := 0.9
+
+var tuning: AshAerialTuning
+var airborne := false
+var slam_active := false
+var hang_ticks := 0
+var air_hits := 0
+var slams := 0
+var follow_jumps := 0
+var launchers := 0
+var last_slam_events: Array[Dictionary] = []
+var _p: Object
+var _launcher_press_tick := -1000
+var _slam_press_tick := -1000
+var _launcher_instance := -1
+var _launcher_hit_tick := -1000
+var _marker: AshGroundMarker
+
+func _init(player: Object, p_tuning: AshAerialTuning = null) -> void:
+	_p = player
+	tuning = p_tuning if p_tuning != null else AshAerialTuning.shared()
+
+## Height of the player above standing height (0 on the ground).
+func height() -> float:
+	return maxf(_p.motor.global_position.y - STAND_HEIGHT, 0.0)
+
+func snapshot() -> Dictionary:
+	return {"airborne": airborne, "height": height(), "slam_active": slam_active, "hang_ticks": hang_ticks, "air_hits": air_hits, "air_budget": _budget()}
+
+func _budget() -> int:
+	var runner: ActionRunner = _p.action_runner
+	return runner.air_action_budget if runner != null else -1
+
+## Resets the per-tick motor hooks; the slam dive and hang gravity are re-derived from current state.
+func pre_tick() -> void:
+	var motor: AshPlayerMotor = _p.motor
+	motor.air_drift = Vector3.ZERO
+	motor.vertical_override = NAN
+	motor.gravity_scale = 1.0
+	if hang_ticks > 0:
+		hang_ticks -= 1
+		motor.gravity_scale = tuning.player_hang_gravity_scale
+	_apply_slam_override()
+
+func _apply_slam_override() -> void:
+	if not slam_active:
+		return
+	var runner: ActionRunner = _p.action_runner
+	if runner == null or runner.current_action_id != AshAerialMoveset.SLAM:
+		slam_active = false
+		return
+	var motor: AshPlayerMotor = _p.motor
+	var phase := String(runner.snapshot().get("phase", "neutral"))
+	if phase == "startup":
+		motor.vertical_override = 0.0
+	elif phase == "active":
+		motor.vertical_override = -tuning.slam_speed_mps
+	else:
+		slam_active = false
+
+func _pull_presses(tick: int) -> void:
+	var collector: Node = _p.collector
+	var latest := int(collector.get("collector_tick"))
+	while not collector.consume_edge(&"launcher", "pressed", latest - 8, latest).is_empty():
+		_launcher_press_tick = tick
+	while not collector.consume_edge(&"slam", "pressed", latest - 8, latest).is_empty():
+		_slam_press_tick = tick
+
+## Returns the motion request when aerial logic owns this tick (launcher start, follow-jump, anything airborne),
+## or null to let the ground logic (guard / action steering) run.
+func decide(dir: Vector3) -> Variant:
+	var runner: ActionRunner = _p.action_runner
+	if runner == null:
+		return null
+	var tick: int = _p.physics_tick
+	_pull_presses(tick)
+	var motor: AshPlayerMotor = _p.motor
+	if motor.is_on_floor():
+		_slam_press_tick = -1000
+		return _decide_grounded(runner, tick, dir)
+	_launcher_press_tick = -1000
+	return _decide_airborne(runner, tick, dir)
+
+func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
+	var fresh_press := tick - _launcher_press_tick <= BUFFER_TICKS
+	if runner.current_action_id == AshAerialMoveset.LAUNCHER and runner.instance_id == _launcher_instance:
+		if _p._hit_instance_id == runner.instance_id and not _hitstop_held():
+			var window := int(round(tuning.follow_jump_window_seconds * TICKS_PER_SECOND))
+			if tick - _launcher_hit_tick <= window and (fresh_press or _p.collector.get_held(&"launcher")):
+				_follow_jump()
+				return {}
+		return null
+	if not fresh_press or not runner.has_action(AshAerialMoveset.LAUNCHER) or not _p._can_interrupt_action():
+		return null
+	if _p._charge_frozen or _p.absorbing:
+		return null
+	_launcher_press_tick = -1000
+	_p._guarding = false
+	_p._runner_reset("launcher")
+	runner.force_start(AshAerialMoveset.LAUNCHER)
+	_launcher_instance = runner.instance_id
+	_launcher_hit_tick = -1000
+	_p._hit_instance_id = -1
+	launchers += 1
+	_p.aerial_event.emit(&"launcher", {"instance": _launcher_instance})
+	return _p._action_request(dir)
+
+func _follow_jump() -> void:
+	_p._runner_reset("follow_jump")
+	_p.motor.launch(tuning.follow_jump_velocity_mps)
+	follow_jumps += 1
+	_p.aerial_event.emit(&"follow_jump", {})
+
+func _decide_airborne(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
+	var motor: AshPlayerMotor = _p.motor
+	if slam_active:
+		_apply_slam_override()
+	elif tick - _slam_press_tick <= BUFFER_TICKS and _can_slam(runner):
+		_slam_press_tick = -1000
+		_p._runner_reset("slam")
+		runner.force_start(AshAerialMoveset.SLAM)
+		slam_active = true
+		hang_ticks = 0
+		motor.gravity_scale = 1.0
+		_apply_slam_override()
+		_p.aerial_event.emit(&"slam_start", {"height": height()})
+	if not slam_active:
+		var committed: bool = runner.current_action != null and String(runner.snapshot().get("phase", "neutral")) in ["startup", "active"]
+		motor.air_drift = dir * tuning.air_move_speed_mps * (0.3 if committed else 1.0)
+	return {}
+
+## Slam is a deliberate commit: allowed from neutral air or from any air action's recovery.
+func _can_slam(runner: ActionRunner) -> bool:
+	if not runner.has_action(AshAerialMoveset.SLAM) or height() < tuning.slam_min_height_m:
+		return false
+	if runner.current_action == null:
+		return true
+	return String(runner.snapshot().get("phase", "neutral")) in ["recovery", "terminal"]
+
+func _hitstop_held() -> bool:
+	var hitbox: MeleeHitbox = _p.melee_hitbox
+	return hitbox != null and hitbox.is_feedback_held()
+
+## Runs right after the motor step: takeoff / landing transitions, slam shockwave, ground marker.
+func after_motor_step() -> void:
+	var motor: AshPlayerMotor = _p.motor
+	var grounded := motor.is_on_floor()
+	if not grounded and not airborne:
+		_takeoff()
+	elif grounded and airborne:
+		_land()
+	if airborne:
+		if _marker == null:
+			_marker = AshGroundMarker.attach(_p as Node3D, tuning)
+		_marker.show_at(motor.global_position, height())
+
+func _takeoff() -> void:
+	airborne = true
+	air_hits = 0
+	hang_ticks = 0
+	_set_budget(tuning.player_max_air_actions)
+
+func _land() -> void:
+	var motor: AshPlayerMotor = _p.motor
+	var runner: ActionRunner = _p.action_runner
+	if slam_active and runner != null and runner.current_action_id == AshAerialMoveset.SLAM:
+		_slam_shockwave(runner)
+	slam_active = false
+	airborne = false
+	air_hits = 0
+	hang_ticks = 0
+	motor.gravity_scale = 1.0
+	motor.vertical_override = NAN
+	_set_budget(-1)
+	if _marker != null:
+		_marker.hide_marker()
+
+func _slam_shockwave(runner: ActionRunner) -> void:
+	var motor: AshPlayerMotor = _p.motor
+	var action := runner.current_action
+	var hitbox: MeleeHitbox = _p.melee_hitbox
+	var space := motor.get_world_3d().direct_space_state if motor.get_world_3d() != null else null
+	var events: Array[Dictionary] = []
+	if hitbox != null:
+		events = AshSlamShockwave.burst(space, motor.global_position, action, hitbox.attacker_receiver_id, hitbox.attacker_team, runner.instance_id)
+	last_slam_events = events
+	slams += 1
+	if not events.is_empty():
+		_p._hit_instance_id = runner.instance_id
+		_p._after_hit_events(action, runner.snapshot(), events)
+	runner.skip_to_recovery()
+	_p.aerial_event.emit(&"slam_land", {"hits": events.size(), "position": motor.global_position})
+
+func _set_budget(value: int) -> void:
+	if _p.action_runner != null:
+		(_p.action_runner as ActionRunner).air_action_budget = value
+	for slot in _p._slots:
+		if slot != null:
+			((slot as Dictionary).runner as ActionRunner).air_action_budget = value
+
+## Called with this tick's hit events of the running action.
+func on_hit_events(action: CombatAction, events: Array[Dictionary]) -> void:
+	if action == null or events.is_empty():
+		return
+	if action.tags.has(&"launcher"):
+		_launcher_hit_tick = _p.physics_tick
+	if not airborne or slam_active:
+		return
+	air_hits += 1
+	var scale := pow(tuning.player_hang_decay, float(air_hits - 1))
+	var hang := tuning.player_hang_seconds * scale
+	if hang < 0.1:
+		return
+	hang_ticks = int(round(hang * TICKS_PER_SECOND))
+	var motor: AshPlayerMotor = _p.motor
+	motor.velocity.y = maxf(motor.velocity.y, tuning.player_hit_pop_mps * scale)
+
+## Taking a hit / reset: drop slam and hang (gravity takes over).
+func reset_air_state() -> void:
+	slam_active = false
+	hang_ticks = 0
+	air_hits = 0
+	_launcher_press_tick = -1000
+	_slam_press_tick = -1000
+	var motor: AshPlayerMotor = _p.motor
+	if motor != null:
+		motor.gravity_scale = 1.0
+		motor.vertical_override = NAN

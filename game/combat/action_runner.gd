@@ -4,12 +4,19 @@ extends RefCounted
 const TICKS_PER_SECOND := 60
 const MAX_EDGE_AGE_TICKS := 8
 const TIME_EPSILON := 1e-9
+## Actions carrying this tag spend air_action_budget.
+const AIR_CHAIN_TAG := &"air_chain"
 
 var actions: Array[CombatAction] = []
 var animation_library: AnimationLibrary
 var opener_id: StringName = &""
 ## Optional: action started by a heavy_attack press from neutral (empty = disabled).
 var neutral_heavy_id: StringName = &""
+## Optional: neutral attack / heavy while airborne (empty = the ground ids, which are ground-only and so ineligible).
+var air_opener_id: StringName = &""
+var air_heavy_id: StringName = &""
+## Remaining actions tagged `air_chain` this air time (-1 = unlimited). The owner refills it on landing.
+var air_action_budget := -1
 ## Input buffering (0 = legacy edge-window behaviour). When > 0 an attack/heavy press is remembered for
 ## this many collector ticks (latest press wins) and fires at the earliest legal moment.
 var buffer_ticks := 0
@@ -126,11 +133,12 @@ func _process_edge(edge: Dictionary, grounded: bool, target_available: bool, alr
 		last_decision = {"action": action, "decision": "reject", "reason": "one_start_per_tick", "sequence": sequence}
 		return false
 	if current_action == null:
-		if action == &"attack" and current_action == null and _eligible(_index.get(opener_id), grounded, target_available):
-			_start(_index[opener_id])
+		var neutral_id := _neutral_id(action, grounded)
+		if action == &"attack" and _eligible(_index.get(neutral_id), grounded, target_available):
+			_start(_index[neutral_id])
 			last_decision = {"action": action, "decision": "start", "reason": "opener", "sequence": sequence}
-		elif action == &"heavy_attack" and neutral_heavy_id != &"" and _eligible(_index.get(neutral_heavy_id), grounded, target_available):
-			_start(_index[neutral_heavy_id])
+		elif action == &"heavy_attack" and neutral_id != &"" and _eligible(_index.get(neutral_id), grounded, target_available):
+			_start(_index[neutral_id])
 			last_decision = {"action": action, "decision": "start", "reason": "neutral_heavy", "sequence": sequence}
 		else:
 			last_decision = {"action": action, "decision": "reject", "reason": "neutral_ineligible", "sequence": sequence}
@@ -212,11 +220,12 @@ func _fire_buffered(grounded: bool, target_available: bool) -> void:
 	var action := _buffered_action
 	var sequence := _buffered_sequence
 	if current_action == null:
-		if action == &"attack" and _eligible(_index.get(opener_id), grounded, target_available):
-			_start(_index[opener_id])
+		var neutral_id := _neutral_id(action, grounded)
+		if action == &"attack" and _eligible(_index.get(neutral_id), grounded, target_available):
+			_start(_index[neutral_id])
 			last_decision = {"action": action, "decision": "start", "reason": "opener", "sequence": sequence}
-		elif action == &"heavy_attack" and neutral_heavy_id != &"" and _eligible(_index.get(neutral_heavy_id), grounded, target_available):
-			_start(_index[neutral_heavy_id])
+		elif action == &"heavy_attack" and neutral_id != &"" and _eligible(_index.get(neutral_id), grounded, target_available):
+			_start(_index[neutral_id])
 			last_decision = {"action": action, "decision": "start", "reason": "neutral_heavy", "sequence": sequence}
 		else:
 			last_decision = {"action": action, "decision": "reject", "reason": "neutral_ineligible", "sequence": sequence}
@@ -250,6 +259,24 @@ func _after_window_start(windows: Array[Vector2], t: float) -> bool:
 			return true
 	return false
 
+## Action a neutral attack / heavy press starts: the air ids while airborne (when authored), else the ground ids.
+func _neutral_id(action: StringName, grounded: bool) -> StringName:
+	if action == &"attack":
+		return opener_id if grounded or air_opener_id == &"" else air_opener_id
+	if action == &"heavy_attack":
+		return neutral_heavy_id if grounded or air_heavy_id == &"" else air_heavy_id
+	return &""
+
+## Jumps the running action to the start of its recovery (a slam that touched down early).
+func skip_to_recovery() -> bool:
+	if current_action == null:
+		return false
+	var active_end_tick := ceili((current_action.startup_seconds + current_action.active_seconds) * TICKS_PER_SECOND - 1e-6)
+	if elapsed_ticks >= active_end_tick:
+		return false
+	elapsed_ticks = active_end_tick
+	return true
+
 func has_action(action_id: StringName) -> bool:
 	return _configured and _index.has(action_id)
 
@@ -270,6 +297,8 @@ func _start(action: CombatAction) -> void:
 	current_action_id = action.action_id
 	elapsed_ticks = 0
 	instance_id += 1
+	if air_action_budget > 0 and action.tags.has(AIR_CHAIN_TAG):
+		air_action_budget -= 1
 
 func _at_or_after_end() -> bool:
 	var t := float(elapsed_ticks) / float(TICKS_PER_SECOND)
@@ -289,5 +318,7 @@ func _eligible(action: CombatAction, grounded: bool, target_available: bool) -> 
 	if action.source_constraint == CombatAction.SourceConstraint.GROUND and not grounded:
 		return false
 	if action.source_constraint == CombatAction.SourceConstraint.AIR and grounded:
+		return false
+	if air_action_budget == 0 and action.tags.has(AIR_CHAIN_TAG):
 		return false
 	return action.target_policy != CombatAction.TargetPolicy.REQUIRED or target_available

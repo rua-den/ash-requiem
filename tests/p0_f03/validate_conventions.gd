@@ -11,12 +11,14 @@ const ACTIONS := {
 	"heavy_attack": {"key": KEY_K, "deadzone": 0.50},
 	"dodge": {"key": KEY_F, "deadzone": 0.50},
 	"guard": {"key": KEY_L, "deadzone": 0.50},
-	"launcher": {"key": KEY_U, "deadzone": 0.50},
+	"launcher": {"key": KEY_O, "deadzone": 0.50},
 	"slam": {"key": KEY_I, "deadzone": 0.50},
 	"absorb_souls": {"key": KEY_C, "deadzone": 0.50},
 	"target_lock": {"key": KEY_Q, "deadzone": 0.50},
 	"target_switch": {"key": KEY_E, "deadzone": 0.50},
 	"restart": {"key": KEY_R, "deadzone": 0.50},
+	"weapon_switch": {"key": KEY_TAB, "deadzone": 0.50},
+	"character_ability": {"key": KEY_U, "deadzone": 0.50},
 }
 
 const COLLISION_LAYERS := {

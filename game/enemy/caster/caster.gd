@@ -18,7 +18,7 @@ const MUZZLE_HEIGHT := 1.1
 const ROBE_COLOR := Color(0.3, 0.26, 0.42)
 const ORB_COLOR := Color(0.8, 0.65, 1.0)
 
-enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD }
+enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, AIRBORNE, GETUP }
 
 @export var tuning: AshCasterTuning = preload("res://game/enemy/caster/caster_tuning.tres")
 
@@ -33,6 +33,9 @@ var attacks_landed := 0
 var bolts_fired := 0
 var last_bolt: AshCasterBolt
 var status: EnemyStatus
+## Launch / juggle / get-up state (aerial combat).
+var air := AshAirborneBody.new()
+var _air_knock := Vector3.ZERO
 ## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
 var recycler := Callable()
 var _player: Node
@@ -252,6 +255,14 @@ func _apply_visuals(delta: float) -> void:
 			energy = 2.5
 		State.HITSTUN:
 			tint_w = 0.6
+		State.AIRBORNE:
+			tint = Color(0.7, 0.85, 1.0)
+			tint_w = 0.45
+			glow = Color(0.5, 0.75, 1.0)
+			energy = 1.4
+		State.GETUP:
+			tint = Color(0.8, 0.8, 0.85)
+			tint_w = 0.3
 	if _flash > 0.0:
 		tint = Color(1, 1, 1)
 		tint_w = 1.0
@@ -376,6 +387,11 @@ func _physics_process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	_punch = maxf(_punch - delta, 0.0)
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	air.tick_timers(delta)
+	if state == State.AIRBORNE or state == State.GETUP:
+		_tick_air(delta)
+		_apply_visuals(delta)
+		return
 	var target: Variant = _player_position()
 	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
 	var pos := global_position
@@ -515,6 +531,8 @@ func _on_hit() -> void:
 		return
 	if status != null:
 		status.on_hit(event)
+	if _air_hit(event, away):
+		return
 	var stun := float(event.get("hitstun_seconds", 0.0))
 	if stun <= 0.0:
 		stun = tuning.default_hitstun
@@ -528,6 +546,55 @@ func _on_hit() -> void:
 		_knock_velocity = Vector3.ZERO
 	state = State.HITSTUN
 	_timer = stun
+
+# ---- aerial (launch / juggle / land / get-up) -------------------------------
+
+func is_airborne() -> bool:
+	return state == State.AIRBORNE
+
+func air_height() -> float:
+	return air.height
+
+## Routes a hit through the juggle rules. True when the body is now (or stays) in the air.
+func _air_hit(event: Dictionary, away: Vector3) -> bool:
+	var outcome := air.apply_event(event, state != State.DEAD)
+	if outcome == &"none":
+		return false
+	_end_attack()
+	var kb := float(event.get("knockback_speed_mps", 0.0))
+	if outcome == &"launched":
+		_air_knock = away * kb * 0.5
+	elif outcome == &"juggled":
+		_air_knock = _air_knock * 0.5 + away * kb * 0.15
+	state = State.AIRBORNE
+	_timer = 0.0
+	return true
+
+func _tick_air(delta: float) -> void:
+	if state == State.AIRBORNE:
+		var landed := air.step(delta)
+		_air_knock = _air_knock.move_toward(Vector3.ZERO, air.tuning.air_knock_decay * delta)
+		_move_clamped(_air_knock * delta)
+		_update_ground_marker()
+		if landed:
+			_air_knock = Vector3.ZERO
+			state = State.GETUP
+			AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 0.15, 0), Vector3.UP, Color(0.8, 0.75, 0.7), 16, 4.0)
+	elif air.getup_left <= 0.0:
+		_cooldown = maxf(_cooldown, 0.8)
+		state = State.REPOSITION
+		_update_ground_marker()
+	else:
+		_move_clamped(Vector3.ZERO)
+		_update_ground_marker()
+
+func _update_ground_marker() -> void:
+	if air.airborne:
+		AshGroundMarker.attach(self, air.tuning).show_at(global_position, air.height)
+	else:
+		var marker := get_node_or_null(AshGroundMarker.NODE_NAME) as AshGroundMarker
+		if marker != null:
+			marker.hide_marker()
 
 func _on_status_damage(event: Dictionary) -> void:
 	var style := String(event.get("style_event", ""))
@@ -556,6 +623,11 @@ func _die() -> void:
 	died.emit(self)
 
 func _tick_death(delta: float) -> void:
+	if air.airborne:
+		air.force_fall()
+		air.step(delta)
+		global_position.y = air.height
+		_update_ground_marker()
 	_death_time += delta
 	var k := clampf(_death_time / tuning.death_seconds, 0.0, 1.0)
 	if _stagger_label != null:
@@ -580,6 +652,9 @@ func reset_for_reuse() -> void:
 	_timer = 0.0
 	_cooldown = tuning.first_attack_delay
 	_knock_velocity = Vector3.ZERO
+	air.reset()
+	_air_knock = Vector3.ZERO
+	_update_ground_marker()
 	_flash = 0.0
 	_punch = 0.0
 	_punch_amount = 0.0
@@ -649,7 +724,7 @@ func _separation() -> Vector3:
 
 func _move_clamped(step: Vector3) -> void:
 	var p := global_position + step
-	p.y = 0.0
+	p.y = air.height
 	if _arena_radius > 0.0 and Vector2(p.x, p.z).length() > _arena_radius:
 		var c := Vector2(p.x, p.z).normalized() * _arena_radius
 		p = Vector3(c.x, 0.0, c.y)

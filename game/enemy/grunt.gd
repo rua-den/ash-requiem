@@ -41,7 +41,7 @@ const YANK_SECONDS := 0.2
 const YANK_DISTANCE := 1.2
 const YANK_STUN := 0.45
 
-enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK }
+enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK, AIRBORNE, GETUP }
 
 @onready var mesh: MeshInstance3D = get_node_or_null("Mesh") as MeshInstance3D
 @onready var telegraph: Node3D = $Telegraph
@@ -80,6 +80,9 @@ var last_windup_seconds := WINDUP_SECONDS
 var last_was_punish := false
 var last_was_string := false
 var status: EnemyStatus
+## Launch / juggle / get-up state (aerial combat). Elites only enter it through a posture break.
+var air := AshAirborneBody.new()
+var _air_knock := Vector3.ZERO
 var _yank_time := 0.0
 var _yank_vec := Vector3.ZERO
 ## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
@@ -299,6 +302,11 @@ func _physics_process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	_armor_flash = maxf(_armor_flash - delta, 0.0)
 	_punch = maxf(_punch - delta, 0.0)
+	air.tick_timers(delta)
+	if state == State.AIRBORNE or state == State.GETUP:
+		_tick_air(delta)
+		_apply_visuals()
+		return
 	var target: Variant = _player_position()
 	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
 	var pos := global_position
@@ -489,6 +497,8 @@ func _on_hit() -> void:
 		return
 	if status != null:
 		status.on_hit(event)
+	if _air_hit(event, away):
+		return
 	var stun := float(event.get("hitstun_seconds", 0.0))
 	if stun <= 0.0:
 		stun = DEFAULT_HITSTUN
@@ -504,6 +514,62 @@ func _on_hit() -> void:
 		_knock_velocity = Vector3.ZERO # pulled by the chain, not knocked away
 	state = State.HITSTUN
 	_timer = stun
+
+# ---- aerial (launch / juggle / land / get-up) -------------------------------
+
+func is_airborne() -> bool:
+	return state == State.AIRBORNE
+
+func air_height() -> float:
+	return air.height
+
+## Grunts launch freely; the elite overrides this with its posture break.
+func _can_be_launched() -> bool:
+	return state != State.DEAD
+
+## State entered when the get-up window ends.
+func _air_exit() -> void:
+	state = State.CIRCLE
+
+## Routes a hit through the juggle rules. True when the body is now (or stays) in the air.
+func _air_hit(event: Dictionary, away: Vector3) -> bool:
+	var outcome := air.apply_event(event, _can_be_launched())
+	if outcome == &"none":
+		return false
+	_end_attack()
+	var kb := float(event.get("knockback_speed_mps", 0.0))
+	if outcome == &"launched":
+		_air_knock = away * kb * 0.5
+	elif outcome == &"juggled":
+		_air_knock = _air_knock * 0.5 + away * kb * 0.15
+	state = State.AIRBORNE
+	_timer = 0.0
+	return true
+
+func _tick_air(delta: float) -> void:
+	if state == State.AIRBORNE:
+		var landed := air.step(delta)
+		_air_knock = _air_knock.move_toward(Vector3.ZERO, air.tuning.air_knock_decay * delta)
+		_move_clamped(_air_knock * delta)
+		_update_ground_marker()
+		if landed:
+			_air_knock = Vector3.ZERO
+			state = State.GETUP
+			AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 0.15, 0), Vector3.UP, Color(0.8, 0.75, 0.7), 16, 4.0)
+	elif air.getup_left <= 0.0:
+		_air_exit()
+		_update_ground_marker()
+	else:
+		_move_clamped(Vector3.ZERO)
+		_update_ground_marker()
+
+func _update_ground_marker() -> void:
+	if air.airborne:
+		AshGroundMarker.attach(self, air.tuning).show_at(global_position, air.height)
+	else:
+		var marker := get_node_or_null(AshGroundMarker.NODE_NAME) as AshGroundMarker
+		if marker != null:
+			marker.hide_marker()
 
 ## Burn ticks and shatter damage: numbers and death only, no flinch, knockback or posture-break multiplier.
 func _on_status_damage(event: Dictionary) -> void:
@@ -580,6 +646,11 @@ func _die() -> void:
 	died.emit(self)
 
 func _tick_death(delta: float) -> void:
+	if air.airborne:
+		air.force_fall()
+		air.step(delta)
+		global_position.y = air.height
+		_update_ground_marker()
 	_death_time += delta
 	var k := clampf(_death_time / DEATH_SECONDS, 0.0, 1.0)
 	if _stagger_label != null:
@@ -625,6 +696,9 @@ func reset_for_reuse() -> void:
 	_is_string = false
 	_yank_time = 0.0
 	_yank_vec = Vector3.ZERO
+	air.reset()
+	_air_knock = Vector3.ZERO
+	_update_ground_marker()
 	_vis_key = []
 	_vis_status_prev = false
 	rotation = Vector3.ZERO
@@ -695,7 +769,7 @@ func _separation() -> Vector3:
 
 func _move_clamped(step: Vector3) -> void:
 	var p := global_position + step
-	p.y = 0.0
+	p.y = air.height
 	var origin := Vector3.ZERO
 	if _arena_radius > 0.0 and Vector2(p.x, p.z).length() > _arena_radius:
 		var c := Vector2(p.x, p.z).normalized() * _arena_radius
@@ -749,6 +823,14 @@ func _apply_visuals() -> void:
 		State.HITSTUN:
 			tint = Color(1, 1, 1)
 			tint_w = 0.6
+		State.AIRBORNE:
+			tint = Color(0.7, 0.85, 1.0)
+			tint_w = 0.45
+			glow = Color(0.5, 0.75, 1.0)
+			energy = 1.4
+		State.GETUP:
+			tint = Color(0.8, 0.8, 0.85)
+			tint_w = 0.3
 	if _armor_flash > 0.0:
 		tint = ARMOR_COLOR.lerp(Color(1, 1, 1), 0.5)
 		tint_w = 1.0
