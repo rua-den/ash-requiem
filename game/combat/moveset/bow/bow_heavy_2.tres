@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_act"]
+
+[resource]
+script = ExtResource("1_act")
+action_id = &"bow_heavy_2"
+animation_key = &"bow_heavy_release_anim"
+startup_seconds = 0.05
+active_seconds = 0.05
+recovery_seconds = 0.3
+max_correction_degrees = 15.0
+payload = {
+&"damage": 26.0,
+&"hitstop_seconds": 0.07,
+&"hitstun_seconds": 0.6,
+&"knockback_speed_mps": 4.5,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 12.0,
+&"style_event": &"bow_heavy_2_hit"
+}
+tags = Array[StringName]([&"heavy"])
+source_constraint = 1
+destination_constraint = 1

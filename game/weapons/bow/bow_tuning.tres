@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="BowTuning" format=3]
+
+[ext_resource type="Script" path="res://game/weapons/bow/bow_tuning.gd" id="1_tun"]
+[ext_resource type="Script" path="res://game/weapons/bow/bow_shot_spec.gd" id="2_spec"]
+
+[sub_resource type="Resource" id="shot_0"]
+script = ExtResource("2_spec")
+fire_time_s = 0.12
+speed_mps = 26.0
+gravity_mps2 = 12.0
+pitch_deg = 3.0
+max_aim_pitch_deg = 25.0
+arrows = 1
+spread_deg = 0.0
+pierce = 1
+bash_range_m = 1.5
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 1.0
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("2_spec")
+fire_time_s = 0.05
+speed_mps = 30.0
+gravity_mps2 = 9.0
+pitch_deg = 2.0
+max_aim_pitch_deg = 25.0
+arrows = 1
+spread_deg = 0.0
+pierce = 1
+bash_range_m = 0.0
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 1.0
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("2_spec")
+fire_time_s = 0.05
+speed_mps = 36.0
+gravity_mps2 = 6.0
+pitch_deg = 1.5
+max_aim_pitch_deg = 25.0
+arrows = 1
+spread_deg = 0.0
+pierce = 1
+bash_range_m = 0.0
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 1.5
+
+[sub_resource type="Resource" id="shot_3"]
+script = ExtResource("2_spec")
+fire_time_s = 0.05
+speed_mps = 44.0
+gravity_mps2 = 3.0
+pitch_deg = 1.0
+max_aim_pitch_deg = 25.0
+arrows = 1
+spread_deg = 0.0
+pierce = 2
+bash_range_m = 0.0
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 2.0
+
+[sub_resource type="Resource" id="shot_4"]
+script = ExtResource("2_spec")
+fire_time_s = 0.1
+speed_mps = 26.0
+gravity_mps2 = 12.0
+pitch_deg = 3.0
+max_aim_pitch_deg = 25.0
+arrows = 1
+spread_deg = 0.0
+pierce = 1
+bash_range_m = 0.0
+hop_distance_m = 2.2
+hop_ticks = 12
+glow = 1.0
+
+[sub_resource type="Resource" id="shot_5"]
+script = ExtResource("2_spec")
+fire_time_s = 0.1
+speed_mps = 24.0
+gravity_mps2 = 14.0
+pitch_deg = -22.0
+max_aim_pitch_deg = 10.0
+arrows = 3
+spread_deg = 9.0
+pierce = 1
+bash_range_m = 0.0
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 1.0
+
+[resource]
+script = ExtResource("1_tun")
+shots = {
+&"bow_light": SubResource("shot_0"),
+&"bow_heavy_1": SubResource("shot_1"),
+&"bow_heavy_2": SubResource("shot_2"),
+&"bow_heavy_3": SubResource("shot_3"),
+&"bow_dash_attack": SubResource("shot_4"),
+&"air_light_1": SubResource("shot_5")
+}
+bash_payload = {
+&"damage": 4.0,
+&"hitstop_seconds": 0.05,
+&"hitstun_seconds": 0.35,
+&"knockback_speed_mps": 2.5,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 2.0,
+&"style_event": &"bow_light_bash_hit"
+}

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/weapons/bow/bow_rig.gd" id="1_bowrig"]
+
+[node name="BowRig" type="Node3D"]
+script = ExtResource("1_bowrig")
+trail_base = NodePath("TrailBase")
+trail_tip = NodePath("TrailTip")
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0.1, -0.5, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.07, 0.58, 0)

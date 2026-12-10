@@ -1,0 +1,546 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_1brbk"]
+resource_name = "bow_air_shot_anim"
+length = 0.37
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.1, 0.14, 0.26, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.57595867, -1.9198622), Vector3(0, 0.87266463, -0.6981317), Vector3(0, 1.5707964, -0.55850536), Vector3(0, 1.5707964, -0.55850536), Vector3(0, 1.5707964, -0.5235988), Vector3(0, -0.57595867, -1.9198622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.1, 0.14, 0.26, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.09), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.1, 0.14, 0.26, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0, 0.5235988), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.1, 0.14, 0.26, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.1, 0.14, 0.26, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.06981317, 0, 0), Vector3(-0.17453292, 0, 0), Vector3(-0.06981317, 0, 0), Vector3(-0.13962634, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.1, 0.14, 0.26, 0.37),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -0.61086524), Vector3(0, 0, -0.40142572), Vector3(0, 0, -0.40142572), Vector3(0, 0, -0.36651915), Vector3(0, 0, -1.977458)]
+}
+
+[sub_resource type="Animation" id="Animation_3lr0y"]
+resource_name = "bow_dash_anim"
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.14, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.57595867, -1.9198622), Vector3(0, 1.0471976, 0.34906584), Vector3(0, 1.5707964, 0.20943952), Vector3(0, 1.5707964, 0.20943952), Vector3(0, 1.5707964, 0.13962634), Vector3(0, -0.57595867, -1.9198622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.14, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.52, -0.05), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.09), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.14, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0, 0.17453292), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.14, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.14, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.20943952, 0, 0), Vector3(0.17453292, 0, 0), Vector3(0.10471976, 0, 0), Vector3(0.034906585, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.14, 0.24, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.977458), Vector3(0, 0, 0.4537856), Vector3(0, 0, 0.36651915), Vector3(0, 0, 0.36651915), Vector3(0, 0, 0.29670596), Vector3(0, 0, -1.977458)]
+}
+
+[sub_resource type="Animation" id="Animation_n35it"]
+resource_name = "bow_heavy_draw_anim"
+length = 0.33
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.15, 0.22, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.57595867, -1.9198622), Vector3(0, 0.87266463, -0.43633232), Vector3(0, 1.5707964, 0.06981317), Vector3(0, 1.5707964, 0.06981317), Vector3(0, 1.5707964, 0.06981317)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.15, 0.22, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.09), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.15)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.15, 0.22, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0, 0.43633232), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.15, 0.22, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.15, 0.22, 0.33),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(-0.10471976, 0, 0), Vector3(-0.10471976, 0, 0), Vector3(-0.10471976, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.15, 0.22, 0.33),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -0.34906584), Vector3(0, 0, 0.2268928), Vector3(0, 0, 0.2268928), Vector3(0, 0, 0.2268928)]
+}
+
+[sub_resource type="Animation" id="Animation_tykr4"]
+resource_name = "bow_heavy_release_anim"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.5707964, 0.06981317), Vector3(0, 1.5707964, 0.08726646), Vector3(0, 1.5707964, 0.06981317), Vector3(0, 0.87266463, -0.5235988), Vector3(0, -0.57595867, -1.9198622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.11), Vector3(0.28, 0.5, -0.07), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.5235988), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(-0.10471976, 0, 0), Vector3(0.10471976, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.28, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.2268928), Vector3(0, 0, 0.2443461), Vector3(0, 0, 0.2268928), Vector3(0, 0, -0.43633232), Vector3(0, 0, -1.977458)]
+}
+
+[sub_resource type="Animation" id="Animation_lf3gc"]
+resource_name = "bow_light_anim"
+length = 0.37
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.15, 0.24, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.57595867, -1.9198622), Vector3(0, 0.6981317, -0.5235988), Vector3(0, 1.5707964, 0.06981317), Vector3(0, 1.5707964, 0.06981317), Vector3(0, 1.5707964, 0.06981317), Vector3(0, -0.57595867, -1.9198622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.15, 0.24, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.1), Vector3(0.28, 0.5, -0.15), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.15, 0.24, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0, 0.5235988), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0, 0.034906585), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.15, 0.24, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.15, 0.24, 0.37),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.034906585, 0, 0), Vector3(-0.06981317, 0, 0), Vector3(0.034906585, 0, 0), Vector3(-0.034906585, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.15, 0.24, 0.37),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -0.4537856), Vector3(0, 0, 0.2268928), Vector3(0, 0, 0.2268928), Vector3(0, 0, 0.2268928), Vector3(0, 0, -1.977458)]
+}
+
+[sub_resource type="Animation" id="Animation_q26m5"]
+resource_name = "idle_anim"
+length = 1.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.57595867, -1.9198622), Vector3(0, -0.57595867, -1.8675023), Vector3(0, -0.57595867, -1.9198622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.518, -0.05), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, -0.6457718, -0.06981317), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.010471975, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -1.9250982), Vector3(0, 0, -1.977458)]
+}
+
+[sub_resource type="Animation" id="Animation_kebpp"]
+resource_name = "move_anim"
+length = 0.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.715585, -2.0071287), Vector3(0, -0.43633232, -1.8151424), Vector3(0, -0.715585, -2.0071287)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.28, 0.54, -0.05), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, -0.6457718, -0.06981317), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.08726646, 0, 0), Vector3(-0.08726646, 0, 0), Vector3(-0.08726646, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -2.0786872), Vector3(0, 0, -1.8587756), Vector3(0, 0, -2.0786872)]
+}
+
+[resource]
+_data = {
+&"bow_air_shot_anim": SubResource("Animation_1brbk"),
+&"bow_dash_anim": SubResource("Animation_3lr0y"),
+&"bow_heavy_draw_anim": SubResource("Animation_n35it"),
+&"bow_heavy_release_anim": SubResource("Animation_tykr4"),
+&"bow_light_anim": SubResource("Animation_lf3gc"),
+&"idle_anim": SubResource("Animation_q26m5"),
+&"move_anim": SubResource("Animation_kebpp")
+}
