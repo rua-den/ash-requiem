@@ -86,6 +86,13 @@ const REACH_PROFILES := {
 @export var weapon_loadout: WeaponLoadout
 
 var health := 100.0
+## Per-character stats (apply_character_stats). Defaults equal the DODGE_* / PERFECT_GUARD constants.
+var damage_mult := 1.0
+var dodge_speed := DODGE_SPEED
+var dodge_invuln_ticks := DODGE_INVULN_TICKS
+var dodge_max_in_window := DODGE_MAX_IN_WINDOW
+var perfect_guard_bonus_ticks := 0
+var _scaled_actions: Dictionary = {}
 ## Set by the soul director while a manual absorb is committed: rooted, no dodge/guard/attack.
 var absorbing := false
 
@@ -216,6 +223,33 @@ func _tune_actions(source: Array[CombatAction], profiles: Dictionary) -> Array[C
 		tuned.append(copy)
 	return tuned
 
+## Reads a CharacterDef's combat numbers (called by CharacterRegistry.apply_to at spawn).
+func apply_character_stats(def: CharacterDef) -> void:
+	if def == null:
+		return
+	max_health = def.max_health
+	health = max_health
+	motor.locomotion_speed = def.move_speed_mps
+	dodge_speed = def.dodge_distance_m / (float(DODGE_TICKS) / 60.0)
+	dodge_invuln_ticks = def.dodge_invuln_ticks
+	dodge_max_in_window = def.dodge_charges
+	perfect_guard_bonus_ticks = def.perfect_guard_ticks - PERFECT_GUARD_TICKS
+	damage_mult = def.damage_mult
+	_scaled_actions.clear()
+
+## Outgoing-damage multiplier: one cached payload copy per action (identity when damage_mult is 1).
+func _scaled(action: CombatAction) -> CombatAction:
+	if action == null or is_equal_approx(damage_mult, 1.0):
+		return action
+	var key := action.get_instance_id()
+	if not _scaled_actions.has(key):
+		var copy := action.duplicate() as CombatAction
+		var data := action.payload.duplicate()
+		data[&"damage"] = float(data.get(&"damage", 0.0)) * damage_mult
+		copy.payload = data
+		_scaled_actions[key] = copy
+	return _scaled_actions[key] as CombatAction
+
 func _physics_process(delta: float) -> void:
 	physics_tick += 1
 	collector.advance_collector_ticks()
@@ -232,7 +266,7 @@ func _physics_process(delta: float) -> void:
 			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector, _target_available)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
-				melee_hitbox.step_hit(action, snapshot, motor.global_position, _facing_for_instance(action, snapshot))
+				melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
 	if animation_driver != null and (melee_hitbox == null or not melee_hitbox.is_feedback_held()):
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
@@ -473,7 +507,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	var unblockable := bool(attack.get("unblockable", false))
 	if _issen_left > 0 or _zip_left > 0:
 		outcome = "invulnerable"
-	elif _dodge_left > 0 and _dodge_age <= DODGE_INVULN_TICKS:
+	elif _dodge_left > 0 and _dodge_age <= dodge_invuln_ticks:
 		outcome = "dodge"
 	elif _guarding and not unblockable and _is_frontal(attacker_position):
 		outcome = "perfect_guard" if physics_tick - _guard_start_tick <= _perfect_guard_ticks() else "guard"
@@ -608,7 +642,7 @@ func _dodge_charges() -> int:
 	for start in _dodge_starts:
 		if physics_tick - start < DODGE_WINDOW_TICKS:
 			used += 1
-	return maxi(DODGE_MAX_IN_WINDOW - used, 0)
+	return maxi(dodge_max_in_window - used, 0)
 
 func _dodge_allowed() -> bool:
 	return motor.is_on_floor() and _dodge_left == 0 and _hitstun_left == 0 and not _dead and physics_tick >= _dodge_ready_tick and _dodge_charges() > 0 and _can_interrupt_action()
@@ -682,7 +716,7 @@ func _physics_combat(delta: float) -> void:
 				snapshot = _step_charge(snapshot)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
-				var events := melee_hitbox.step_hit(action, snapshot, motor.global_position, _facing_for_instance(action, snapshot))
+				var events := melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
 				if not events.is_empty():
 					_hit_instance_id = int(snapshot.get("instance_id", 0))
 					if action != null and action.action_id == _dash_id():
@@ -751,7 +785,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 			_guard_start_tick = tick
 			_runner_reset("guard")
 		_guard_facing = _guard_face_direction()
-		var guard_request := {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * _guard_walk_factor()}
+		var guard_request := {"velocity": dir * motor.locomotion_speed * _guard_walk_factor()}
 		if _guard_facing != Vector3.ZERO:
 			guard_request["facing"] = _guard_facing
 		return guard_request
@@ -768,7 +802,7 @@ func _start_dodge(dir: Vector3) -> void:
 	_dodge_age = 0
 	_guarding = false
 	_dodge_starts.append(physics_tick)
-	while _dodge_starts.size() > DODGE_MAX_IN_WINDOW:
+	while _dodge_starts.size() > dodge_max_in_window:
 		_dodge_starts.pop_front()
 	_runner_reset("dodge")
 
@@ -777,7 +811,7 @@ func _dodge_step() -> Dictionary:
 	_dodge_left -= 1
 	if _dodge_left <= 0:
 		_end_dodge()
-	return {"velocity": _dodge_dir * DODGE_SPEED, "facing": _dodge_dir}
+	return {"velocity": _dodge_dir * dodge_speed, "facing": _dodge_dir}
 
 func _end_dodge() -> void:
 	_dodge_left = 0
@@ -812,7 +846,7 @@ func _action_request(dir: Vector3) -> Dictionary:
 			return {"velocity": _lunge_dir * _lunge_speed}
 		if dir == Vector3.ZERO:
 			return {"velocity": Vector3.ZERO}
-		return {"velocity": dir * AshPlayerMotor.LOCOMOTION_SPEED * STARTUP_STEER_FACTOR, "facing": dir}
+		return {"velocity": dir * motor.locomotion_speed * STARTUP_STEER_FACTOR, "facing": dir}
 	if phase == "active":
 		return {"velocity": Vector3.ZERO}
 	if phase == "recovery" and dir != Vector3.ZERO and action_runner.buffer_ticks > 0 and action_runner.get_buffered_action() == &"":
@@ -846,11 +880,11 @@ func _guard_face_direction() -> Vector3:
 	return to.normalized() if to.length_squared() > 0.000001 else Vector3.ZERO
 
 func get_feedback_state() -> Dictionary:
-	var dodge_invuln := _dodge_left > 0 and _dodge_age <= DODGE_INVULN_TICKS
+	var dodge_invuln := _dodge_left > 0 and _dodge_age <= dodge_invuln_ticks
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": DODGE_MAX_IN_WINDOW, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": dodge_max_in_window, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
 
 # ---------------------------------------------------------------- weapons
 
@@ -879,7 +913,7 @@ func _dash_id() -> StringName:
 
 func _perfect_guard_ticks() -> int:
 	var def := _def()
-	return def.perfect_guard_ticks if def != null else PERFECT_GUARD_TICKS
+	return (def.perfect_guard_ticks if def != null else PERFECT_GUARD_TICKS) + perfect_guard_bonus_ticks
 
 func _guard_chip_fraction() -> float:
 	var def := _def()

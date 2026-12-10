@@ -3,7 +3,7 @@ extends RefCounted
 ## Derived, read-only character sheet for the UI. Numbers come from CharacterDef (data/*.tres);
 ## ratings are 1..5, min-max normalised across the CharacterRegistry roster (flat metrics map to 3).
 ##
-## Keys of for_character(def): id, display_name, epithet, lore, personality, max_health, move_speed_mps,
+## Keys of for_character(def): id, display_name, epithet, lore, personality, max_health, move_speed_mps, damage_mult,
 ## dodge {distance_m, invuln_ticks, charges}, guard {perfect_ticks, perfect_seconds},
 ## ability {name, text, cooldown, has_ability}, passive {name, text}, ratings {vitality, mobility,
 ## defense, offense, complexity}.
@@ -14,7 +14,7 @@ const RATING_KEYS: Array[String] = ["vitality", "mobility", "defense", "offense"
 static func for_character(def: CharacterDef) -> Dictionary:
 	var out: Dictionary = {
 		"id": &"", "display_name": "", "epithet": "", "lore": "", "personality": "",
-		"max_health": 0.0, "move_speed_mps": 0.0,
+		"max_health": 0.0, "move_speed_mps": 0.0, "damage_mult": 1.0,
 		"dodge": {"distance_m": 0.0, "invuln_ticks": 0, "charges": 0},
 		"guard": {"perfect_ticks": 0, "perfect_seconds": 0.0},
 		"ability": {"name": "", "text": "", "cooldown": 0.0, "has_ability": false},
@@ -32,6 +32,7 @@ static func for_character(def: CharacterDef) -> Dictionary:
 	out["personality"] = def.personality
 	out["max_health"] = def.max_health
 	out["move_speed_mps"] = def.move_speed_mps
+	out["damage_mult"] = def.damage_mult
 	out["dodge"] = {"distance_m": def.dodge_distance_m, "invuln_ticks": def.dodge_invuln_ticks, "charges": def.dodge_charges}
 	out["guard"] = {"perfect_ticks": def.perfect_guard_ticks, "perfect_seconds": float(def.perfect_guard_ticks) / TICKS_PER_SECOND}
 	out["ability"] = {"name": def.ability_name, "text": def.ability_text, "cooldown": def.ability_cooldown, "has_ability": def.has_ability()}
@@ -54,7 +55,7 @@ static func _raw(def: CharacterDef) -> Dictionary:
 		"vitality": def.max_health,
 		"mobility": def.move_speed_mps + def.dodge_distance_m + 0.5 * float(def.dodge_charges) + 0.2 * float(def.dodge_invuln_ticks),
 		"defense": float(def.perfect_guard_ticks) + float(def.dodge_invuln_ticks) + (2.0 if def.passive_text.to_lower().contains("restore") else 0.0),
-		"offense": ability_rate + (1.0 if def.ability_text.to_lower().contains("damage") else 0.0),
+		"offense": ability_rate + 10.0 * (def.damage_mult - 1.0) + (1.0 if def.ability_text.to_lower().contains("damage") else 0.0),
 		"complexity": (2.0 if def.has_ability() else 0.0) + (1.0 if def.passive_name != "" else 0.0) + float(def.ability_text.length() + def.passive_text.length()) / 100.0,
 	}
 

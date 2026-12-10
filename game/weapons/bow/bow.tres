@@ -17,6 +17,8 @@
 script = ExtResource("2_def")
 id = &"bow"
 display_name = "Ashen Longbow"
+epithet = "Bow of the Cinder Vigil"
+lore = "Strung with the hair of a hanged sentinel, it still watches the burned walls. Every arrow flies true to a target the dead once marked."
 element = &"none"
 actions = Array[ExtResource("1_act")]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5"), ExtResource("a6")])
 animation_library = ExtResource("3_anims")

@@ -91,7 +91,7 @@ static func resolve_id(id: StringName) -> StringName:
 
 # ------------------------------------------------------------------ application
 
-## Swaps the body model, recolours the sword arm and attaches the kit. Returns the kit.
+## Applies combat stats, swaps the body model, recolours the sword arm and attaches the kit. Returns the kit.
 static func apply_to(player: Node, id: StringName = &"") -> CharacterKit:
 	var def := get_def(resolve_id(id if id != &"" else selected()))
 	if def == null:
@@ -101,6 +101,8 @@ static func apply_to(player: Node, id: StringName = &"") -> CharacterKit:
 		player.remove_child(old)
 		old.free()
 	apply_visual(player, def)
+	if player.has_method("apply_character_stats"):
+		player.call("apply_character_stats", def)
 	player.set_meta("character_id", def.id)
 	var kit: CharacterKit = def.kit_script.new() as CharacterKit if def.kit_script != null else CharacterKit.new()
 	kit.def = def

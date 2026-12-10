@@ -8,8 +8,8 @@
 script = ExtResource("1_def")
 id = &"nokori"
 display_name = "NOKORI"
-epithet = "Ash Wraith"
-lore = "What remains when a knight is ground to ash and refuses to lie down. It drifts between embers, hollow and hungry, taking only what the fire left behind."
+epithet = "The Horned Revenant"
+lore = "What remains when a warlord is ground to ash and refuses to lie down. It drifts between embers, hollow and hungry, taking only what the fire left behind."
 personality = "\"Nothing left to burn. Nothing left to lose.\""
 palette = PackedColorArray(0.09, 0.085, 0.11, 1, 0.9, 0.87, 0.8, 1, 1, 0.45, 0.12, 1)
 ability_name = "Cinder Step"
@@ -23,3 +23,11 @@ kit_script = ExtResource("2_kit")
 sleeve_color = Color(0.14, 0.13, 0.17, 1)
 sleeve_rim = Color(1, 0.5, 0.3, 1)
 hand_color = Color(0.05, 0.05, 0.07, 1)
+; Warrior: bruiser. Average survivability and mobility, +15% outgoing damage.
+max_health = 100.0
+move_speed_mps = 5.0
+dodge_distance_m = 2.4
+dodge_invuln_ticks = 9
+dodge_charges = 3
+perfect_guard_ticks = 12
+damage_mult = 1.15
