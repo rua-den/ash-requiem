@@ -30,15 +30,59 @@ static func _store(key: String, value: Variant) -> void:
 	var cfg := _load()
 	cfg.set_value(SECTION, key, value)
 	cfg.save(InputSettings.config_path)
+	reload()
 
 static func _is_headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
+## Cached read of the [game] section for per-hit presentation lookups (invalidated on every write).
+static var _cache: Dictionary = {}
+static var _cache_path := ""
+
+static func reload() -> void:
+	_cache = {}
+
+static func _cached(key: String, default: Variant) -> Variant:
+	if _cache_path != InputSettings.config_path:
+		_cache_path = InputSettings.config_path
+		_cache = {}
+	if not _cache.has(key):
+		_cache[key] = _load().get_value(SECTION, key, default)
+	return _cache[key]
+
+## Screen shake strength, 0..100 percent (legacy on/off bool maps to 100/0).
+static func shake_percent() -> int:
+	var legacy: bool = bool(_cached("screen_shake", true))
+	return clampi(int(_cached("shake_percent", 100 if legacy else 0)), 0, 100)
+
+static func set_shake_percent(percent: int) -> void:
+	_store("shake_percent", clampi(percent, 0, 100))
+
 static func screen_shake_enabled() -> bool:
-	return bool(_load().get_value(SECTION, "screen_shake", true))
+	return shake_percent() > 0
 
 static func set_screen_shake_enabled(on: bool) -> void:
 	_store("screen_shake", on)
+	set_shake_percent(100 if on else 0)
+
+const EFFECTS_NAMES: Array[String] = ["Low", "Normal", "High"]
+const EFFECTS_SCALES: Array[float] = [0.5, 1.0, 1.5]
+
+## Effects intensity index: 0 Low, 1 Normal, 2 High. Scales hit-spark particle counts.
+static func effects_level() -> int:
+	return clampi(int(_cached("effects_level", 1)), 0, 2)
+
+static func set_effects_level(level: int) -> void:
+	_store("effects_level", clampi(level, 0, 2))
+
+static func effects_scale() -> float:
+	return EFFECTS_SCALES[effects_level()]
+
+static func damage_numbers_enabled() -> bool:
+	return bool(_cached("damage_numbers", true))
+
+static func set_damage_numbers_enabled(on: bool) -> void:
+	_store("damage_numbers", on)
 
 # --- screen / resolution helpers ------------------------------------------
 
@@ -131,6 +175,7 @@ static func set_display(d: Dictionary, apply_now: bool = true) -> void:
 	if cfg.has_section_key(SECTION, "fullscreen"):
 		cfg.erase_section_key(SECTION, "fullscreen")
 	cfg.save(InputSettings.config_path)
+	reload()
 	if apply_now:
 		apply_display()
 
