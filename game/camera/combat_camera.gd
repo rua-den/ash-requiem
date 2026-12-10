@@ -53,6 +53,10 @@ func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_
 	_arena_floor_y = arena_floor_y
 	reset_pose()
 
+## Soft camera framing toward a locked enemy (no pose reset); null clears it.
+func set_subject(subject: Node3D) -> void:
+	_subject_anchor = subject
+
 func clear_subject() -> void:
 	_subject_anchor = null
 
