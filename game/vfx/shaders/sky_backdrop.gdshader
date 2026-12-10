@@ -53,6 +53,43 @@ void fragment() {
 	col += vec3(0.8, 0.35, 0.3) * halo * 0.65;
 	// clouds drift across the moon
 	col = mix(col, moon_col * 1.15, disc * (1.0 - cloud * 0.55));
+	// the capital burning on the horizon: smoke columns lit from below, fire glow, skyline
+	float base = horizon - 0.07;
+	if (uv.y > base - 0.42 && uv.y < base + 0.2) {
+		float ax = uv.x * aspect;
+		float cx = ax * 16.0;
+		float cid = floor(cx);
+		float h1 = hash(vec2(cid, 3.0));
+		float h2 = hash(vec2(cid, 9.0));
+		float bh = 0.02 + 0.04 * h1 + (h2 > 0.82 ? 0.05 : 0.0);
+		float roof = (h1 > 0.55) ? (0.5 - abs(fract(cx) - 0.5)) * 0.03 : 0.0;
+		float top = base + 0.01 - bh - roof;
+		float t = TIME;
+		float fire_col = step(0.62, h2);
+		float flick = 0.75 + 0.25 * sin(t * 5.0 + cid * 3.1) * sin(t * 3.3 + cid);
+		// smoke: slow rising columns
+		vec2 sp = vec2(ax * 3.2 + t * 0.012, uv.y * 2.2 - t * 0.035);
+		float sm = fbm(sp + fbm(sp * 1.6 - t * 0.01) * 0.7);
+		float above = smoothstep(base + 0.02, base - 0.38, uv.y);
+		float smoke = smoothstep(0.38, 0.72, sm) * above * (0.55 + 0.45 * smoothstep(0.0, 1.0, 1.0 - uv.x * 0.5));
+		float under = exp(-max(base - uv.y, 0.0) * 9.0);
+		vec3 smoke_col = mix(vec3(0.05, 0.045, 0.055), vec3(0.62, 0.22, 0.08), under * (0.5 + 0.5 * sm));
+		col = mix(col, smoke_col, smoke * 0.75);
+		// fire glow above burning roofs
+		float fh = max(top - uv.y, 0.0);
+		float fglow = fire_col * flick * exp(-fh * 26.0) * smoothstep(base - 0.06, base, uv.y + 0.02 + bh);
+		col += vec3(1.0, 0.42, 0.1) * fglow * 0.55;
+		col += vec3(1.0, 0.3, 0.06) * exp(-abs(uv.y - base) * 14.0) * 0.12 * (0.6 + 0.4 * sm);
+		// skyline silhouette with ember-lit edges and a few windows
+		float body = step(top, uv.y) * (1.0 - step(base + 0.2, uv.y));
+		vec3 city = vec3(0.028, 0.024, 0.034);
+		vec2 wcell = vec2(cx * 4.0, uv.y * 180.0);
+		float win = step(0.86, hash(floor(wcell) + cid)) * step(0.2, fract(wcell.x)) * step(0.2, fract(wcell.y));
+		city += vec3(1.0, 0.55, 0.18) * win * (0.35 + 0.4 * flick) * step(top + 0.006, uv.y);
+		float edge = (1.0 - smoothstep(0.0, 0.007, uv.y - top)) * (0.25 + 0.75 * fire_col);
+		city += vec3(1.0, 0.4, 0.1) * edge * flick * 0.8;
+		col = mix(col, city, body);
+	}
 	// mist sea below the horizon
 	float below = smoothstep(horizon - 0.04, horizon + 0.3, uv.y);
 	float mn = fbm(vec2(uv.x * aspect * 2.5 - TIME * 0.01, uv.y * 7.0));

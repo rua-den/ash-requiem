@@ -144,3 +144,4 @@ character_ability={
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.012, 0.016, 0.026, 1)
+anti_aliasing/quality/msaa_3d=1

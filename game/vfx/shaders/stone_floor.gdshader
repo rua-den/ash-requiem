@@ -18,6 +18,12 @@ uniform float moss_amount : hint_range(0.0, 1.0) = 0.25;
 uniform float ring_radius = 10.6;
 uniform float ring_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 ring_color : source_color = vec4(0.46, 0.38, 0.24, 1.0);
+// ember-lit fracture network and drifted ash dust (0 = off)
+uniform float crack_glow : hint_range(0.0, 2.0) = 0.0;
+uniform vec4 crack_color : source_color = vec4(1.0, 0.52, 0.14, 1.0);
+uniform float crack_scale = 0.32;
+uniform float dust_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 dust_color : source_color = vec4(0.5, 0.49, 0.5, 1.0);
 varying vec3 wpos;
 
 float sdbox(vec2 p, vec2 c, vec2 hs) {
@@ -64,6 +70,31 @@ float fbm(vec2 p) {
 	return v;
 }
 
+vec2 hash2(vec2 p) {
+	return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+}
+// distance to the nearest Voronoi cell border: thin jagged fracture lines
+float cell_edge(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 o = vec2(float(x), float(y));
+			vec2 r = o + hash2(i + o) - f;
+			float d = dot(r, r);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	return sqrt(d2) - sqrt(d1);
+}
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -100,6 +131,7 @@ void fragment() {
 	ring *= 0.55 + 0.45 * fbm(p * 6.0);
 	col = mix(col, ring_color.rgb, ring * 0.5);
 	float glow = 0.0;
+	float mark_v = 0.0;
 	if (glyph_strength > 0.0) {
 		float a = atan(wpos.z, wpos.x);
 		float cells = 28.0;
@@ -118,6 +150,7 @@ void fragment() {
 		float pulse = 0.8 + 0.2 * sin(TIME * 0.6 + r * 0.5);
 		col = mix(col, vec3(0.09, 0.085, 0.08), mark * 0.5 * glyph_strength);
 		glow = mark * pulse * glyph_strength;
+		mark_v = mark * glyph_strength;
 	}
 	float edge_e = 1.0;
 	if (edge_half > 0.0) {
@@ -127,8 +160,27 @@ void fragment() {
 		}
 		col *= 0.35 + 0.65 * smoothstep(0.0, 3.0, edge_e);
 	}
+	// ember cracks: wobbling Voronoi borders, kept off the engraved ritual marks and the
+	// open centre so the play floor stays readable; they flare toward the ruined rim.
+	float ember = 0.0;
+	if (crack_glow > 0.0) {
+		vec2 cp = p * crack_scale + (vec2(vnoise(p * 1.7), vnoise(p * 1.7 + 5.0)) - 0.5) * 0.5;
+		float ce = cell_edge(cp);
+		float line_m = 1.0 - smoothstep(0.012, 0.045, ce);
+		float rim_w = mix(0.08, 1.0, smoothstep(7.0, 14.0, r));
+		float live = smoothstep(0.55, 0.85, fbm(p * 0.45 + 31.0 + TIME * 0.05));
+		float breathe = 0.75 + 0.25 * sin(TIME * 1.3 + fbm(p * 0.8) * 6.0);
+		ember = line_m * live * rim_w * breathe * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0)) * crack_glow;
+		col = mix(col, grout.rgb * 0.6, line_m * 0.5 * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0)));
+	}
+	if (dust_amount > 0.0) {
+		float dn = fbm(p * 1.1 + 70.0);
+		float drift = smoothstep(0.5, 0.78, dn) * dust_amount;
+		float speck = step(0.93, hash(floor(p * 38.0))) * 0.18 * dust_amount;
+		col = mix(col, dust_color.rgb * (0.8 + 0.4 * n), clamp((drift * 0.5 + speck) * (1.0 - clamp(mark_v * 1.5, 0.0, 1.0)), 0.0, 0.7));
+	}
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.88, 0.7, n), 0.12, pud);
 	SPECULAR = mix(0.35, 0.9, pud);
-	EMISSION = ring_color.rgb * ring * 0.2 + puddle_tint.rgb * pud * 0.5 + glyph_color.rgb * glow * 0.14 + glyph_color.rgb * (1.0 - smoothstep(0.0, 0.6, edge_e)) * step(0.001, edge_half) * 0.25;
+	EMISSION = crack_color.rgb * ember * 0.9 + ring_color.rgb * ring * 0.2 + puddle_tint.rgb * pud * 0.5 + glyph_color.rgb * glow * 0.14 + glyph_color.rgb * (1.0 - smoothstep(0.0, 0.6, edge_e)) * step(0.001, edge_half) * 0.25;
 }

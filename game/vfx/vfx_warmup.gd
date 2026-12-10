@@ -49,6 +49,7 @@ func _ready() -> void:
 	_warm_status_fx()
 	_warm_weapon_assets()
 	_warm_character_vfx()
+	_warm_env_fx()
 
 ## Every Label3D look the enemies use (glyph atlas + outline variants): telegraph "!", "!!", STAGGER/BREAK/ARMOR.
 func _warm_labels() -> void:
@@ -106,6 +107,23 @@ func _warm_character_vfx() -> void:
 	add_child(dummy)
 	AshCritMark.spawn(self, dummy, 0.3)
 	AshWardSeal.spawn(self, Vector3.ZERO, 3.2, 0.4)
+
+## Stone/floor shader (ember cracks + dust variant), the soft additive ember quad and the grade LUT.
+func _warm_env_fx() -> void:
+	for kind in ["floor", "ground"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = BoxMesh.new()
+		mi.material_override = AshArenaEnvironment.make_stone(kind)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+	var p := GPUParticles3D.new()
+	p.amount = 4
+	p.lifetime = 1.0
+	p.process_material = ParticleProcessMaterial.new()
+	p.draw_pass_1 = AshArenaEnvironment._flake_quad(0.09, true, Color(2.6, 1.0, 0.3))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	AshArenaEnvironment.grade_curve()
 
 func _process(_delta: float) -> void:
 	_frames += 1
