@@ -1,0 +1,172 @@
+class_name BowShooter
+extends RefCounted
+## Gameplay half of the Ashen Longbow. Driven by BowRig.on_action (the weapon framework's per-tick hook), so
+## the player needs no bow code. When a bow action reaches its fire time it spawns BowArrow nodes (once per
+## attack instance), auto-aimed at the current target when there is one. Also runs the dash backstep hop and
+## the close-range bash of the light shot. Tick based; no presentation here.
+
+signal arrow_hit(event: Dictionary)
+
+const TICKS_PER_SECOND := 60
+const MIN_AIM_PITCH_DEG := -60.0
+
+var tuning: BowTuning
+var arrows_fired := 0
+var bashes := 0
+## Last shot, for tests and the playtest logger: {action, instance, arrows, aimed, pitch_deg, bash}.
+var last_shot: Dictionary = {}
+var _p: Node
+var _instance := 0
+var _fired := false
+var _hop_left := 0
+var _hop_step := Vector3.ZERO
+
+func _init(player: Node, p_tuning: BowTuning = null) -> void:
+	_p = player
+	tuning = p_tuning if p_tuning != null else BowTuning.shared()
+
+## Same arguments as WeaponRig.on_action.
+func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
+	var runner: ActionRunner = _p.get("action_runner") as ActionRunner
+	if runner == null or runner.current_action == null or phase == "neutral":
+		_instance = 0
+		_hop_left = 0
+		return
+	var spec := tuning.shot_for(action_id)
+	if spec == null:
+		return
+	if runner.instance_id != _instance:
+		_instance = runner.instance_id
+		_fired = false
+		_begin(spec)
+	_hop()
+	if not _fired and elapsed + 1e-6 >= spec.fire_time_s:
+		_fired = true
+		_fire(runner.current_action, spec)
+
+func _begin(spec: BowShotSpec) -> void:
+	_hop_left = 0
+	if spec.hop_ticks <= 0 or spec.hop_distance_m <= 0.0:
+		return
+	var aim := _aim_flat()
+	_p.motor.facing = aim
+	_hop_step = -aim * (spec.hop_distance_m / float(spec.hop_ticks))
+	_hop_left = spec.hop_ticks
+
+## Backstep: slides the body away from the aim direction, stopping at walls.
+func _hop() -> void:
+	if _hop_left <= 0:
+		return
+	_hop_left -= 1
+	var motor: CharacterBody3D = _p.motor
+	motor.move_and_collide(_hop_step)
+
+func _fire(action: CombatAction, spec: BowShotSpec) -> void:
+	var motor: CharacterBody3D = _p.motor
+	var runner: ActionRunner = _p.action_runner
+	last_shot = {"action": action.action_id, "instance": runner.instance_id, "arrows": 0, "aimed": false, "pitch_deg": 0.0, "bash": false}
+	if spec.bash_range_m > 0.0 and _bash(action, spec, runner.instance_id):
+		last_shot["bash"] = true
+		return
+	var target := _target()
+	var origin := motor.global_position + Vector3.UP * tuning.muzzle_up_m
+	var flat := _aim_flat()
+	var dir := flat
+	var pitch := deg_to_rad(spec.pitch_deg)
+	if target != null:
+		var point := _target_point(target)
+		var to := point - origin
+		var planar := Vector2(to.x, to.z).length()
+		if planar > 0.05:
+			flat = Vector3(to.x, 0.0, to.z) / planar
+			pitch = solve_pitch(planar, to.y, spec.speed_mps, spec.gravity_mps2, deg_to_rad(spec.max_aim_pitch_deg))
+			motor.facing = flat
+			last_shot["aimed"] = true
+	dir = Vector3(flat.x * cos(pitch), sin(pitch), flat.z * cos(pitch))
+	origin += flat * tuning.muzzle_forward_m
+	var parent := _p.get_parent() if _p.get_parent() != null else _p.get_tree().root
+	var melee: MeleeHitbox = _p.get("melee_hitbox") as MeleeHitbox
+	var attacker_id := melee.attacker_receiver_id if melee != null else 0
+	var team := melee.attacker_team if melee != null else 0
+	for i in spec.arrows:
+		var yaw := (float(i) - float(spec.arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg)
+		var arrow := BowArrow.spawn(parent, origin, dir.rotated(Vector3.UP, yaw) * spec.speed_mps, spec, action.payload.duplicate(true), attacker_id, team, runner.instance_id, i)
+		arrow.hit.connect(_on_arrow_hit)
+	arrows_fired += spec.arrows
+	last_shot["arrows"] = spec.arrows
+	last_shot["pitch_deg"] = rad_to_deg(pitch)
+	if _p.has_signal("weapon_log"):
+		_p.emit_signal("weapon_log", "bow_shot", {"action": String(action.action_id), "arrows": spec.arrows, "aimed": last_shot["aimed"]})
+
+func _on_arrow_hit(event: Dictionary, _receiver: HitReceiver) -> void:
+	arrow_hit.emit(event)
+
+## Weak melee bash on the nearest enemy inside the spec's range. False when nobody is that close.
+func _bash(action: CombatAction, spec: BowShotSpec, instance: int) -> bool:
+	var motor: CharacterBody3D = _p.motor
+	var best: Node3D = null
+	var best_d := spec.bash_range_m
+	for candidate in _p.call("_valid_candidates"):
+		var c := candidate as Node3D
+		if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
+			continue
+		var d := Vector2(c.global_position.x - motor.global_position.x, c.global_position.z - motor.global_position.z).length()
+		if d < best_d:
+			best_d = d
+			best = c
+	if best == null:
+		return false
+	var receiver := best.get_node_or_null("HitReceiver") as HitReceiver
+	if receiver == null or not receiver.is_alive():
+		return false
+	var flat := best.global_position - motor.global_position
+	flat.y = 0.0
+	flat = flat.normalized() if flat.length_squared() > 0.000001 else _aim_flat()
+	motor.facing = flat
+	var data := tuning.bash_payload.duplicate(true)
+	data["attack_instance"] = instance
+	data["receiver_id"] = receiver.receiver_id
+	data["window_index"] = 0
+	data["latched_direction"] = flat
+	data.make_read_only()
+	var event := receiver.apply_damage(data)
+	if event.is_empty():
+		return false
+	receiver.request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
+	bashes += 1
+	var events: Array[Dictionary] = [event]
+	_p.set("_hit_instance_id", instance)
+	_p.call("_after_hit_events", action, (_p.action_runner as ActionRunner).snapshot(), events)
+	return true
+
+func _target() -> Node3D:
+	if not bool(_p.get("_target_available")):
+		return null
+	var snapshot: Dictionary = _p.get("_target_snapshot")
+	return _p.call("_find_candidate", int(snapshot.get("selected_id", 0))) as Node3D
+
+func _target_point(target: Node3D) -> Vector3:
+	var hurtbox := target.get_node_or_null("Hurtbox") as Node3D
+	if hurtbox != null:
+		return hurtbox.global_position
+	return target.global_position + Vector3.UP * tuning.chest_height_m
+
+## Horizontal aim: toward the current target, else the facing.
+func _aim_flat() -> Vector3:
+	var motor: CharacterBody3D = _p.motor
+	var target := _target()
+	var dir: Vector3 = motor.facing
+	if target != null:
+		dir = target.global_position - motor.global_position
+	dir.y = 0.0
+	return dir.normalized() if dir.length_squared() > 0.000001 else Vector3.FORWARD
+
+## Lowest launch pitch (radians) that lands a projectile `dy` above the muzzle at horizontal `distance`.
+## Falls back to the 45-degree max-range angle when out of reach; clamped to [-60 deg, max_pitch].
+static func solve_pitch(distance: float, dy: float, speed: float, gravity: float, max_pitch: float) -> float:
+	var v2 := speed * speed
+	var disc := v2 * v2 - gravity * (gravity * distance * distance + 2.0 * dy * v2)
+	var pitch := PI * 0.25
+	if disc >= 0.0 and distance > 0.001:
+		pitch = atan((v2 - sqrt(disc)) / (gravity * distance))
+	return clampf(pitch, deg_to_rad(MIN_AIM_PITCH_DEG), max_pitch)

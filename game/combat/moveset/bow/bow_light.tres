@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_act"]
+
+[resource]
+script = ExtResource("1_act")
+action_id = &"bow_light"
+animation_key = &"bow_light_anim"
+startup_seconds = 0.12
+active_seconds = 0.05
+recovery_seconds = 0.2
+turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+cancels = Array[Dictionary]([{
+"destination_id": &"bow_heavy_draw",
+"window": Vector2(0.17, 0.3)
+}])
+max_correction_degrees = 15.0
+payload = {
+&"damage": 8.0,
+&"hitstop_seconds": 0.03,
+&"hitstun_seconds": 0.3,
+&"knockback_speed_mps": 0.5,
+&"launch_velocity_mps": Vector3(0, 0, 0),
+&"poise_damage": 0.0,
+&"style_event": &"bow_light_hit"
+}
+tags = Array[StringName]([&"light"])
+source_constraint = 1
+destination_constraint = 1
