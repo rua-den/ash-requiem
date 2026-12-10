@@ -110,6 +110,11 @@ func _physics_process(delta: float) -> void:
 		vel = _motor.get("velocity")
 	var speed := Vector2(vel.x, vel.z).length()
 	if label.begins_with("attack:") or label == "slam":
+		if _bow_equipped():
+			# Archery: the base pose holds still and SkeletalBowPose raises, draws and releases the arms.
+			_instance_id = -1
+			_play(IDLE, BLEND_ATTACK, 1.0)
+			return
 		_attack(label)
 		return
 	_instance_id = -1
@@ -135,6 +140,12 @@ func _physics_process(delta: float) -> void:
 				_play(WALK if speed < WALK_BELOW else RUN, BLEND_LOCOMOTION, clampf(speed / (1.6 if speed < WALK_BELOW else RUN_SPEED), 0.7, 1.4))
 			else:
 				_play(IDLE, BLEND_LOCOMOTION, 1.0)
+
+func _bow_equipped() -> bool:
+	if not _player.has_method("active_weapon"):
+		return false
+	var def: Variant = _player.call("active_weapon")
+	return def != null and StringName(def.get("id")) == &"bow"
 
 func _attack(label: String) -> void:
 	var runner: Variant = _player.get("action_runner")

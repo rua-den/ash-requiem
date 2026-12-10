@@ -130,6 +130,13 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	await process_frame
 	var grip := model.hand_attachment.global_transform.basis.orthonormalized() * model.grip_position
 	_check(sword.global_position.distance_to(model.hand_attachment.global_position + grip) < 0.02, "%s weapon follows the hand bone" % tag)
+	if weapon == &"bow":
+		_check(model.bow_pose != null, "%s archery pose available" % tag)
+		var bow_rig := rig as BowRig
+		_check(bow_rig != null and bow_rig.bow.arrow != null and not bow_rig.bow.arrow.visible, "%s arrow hidden until drawn" % tag)
+		bow_rig.bow.set_pull(0.3)
+		_check(bow_rig.bow.arrow.visible, "%s arrow nocked while drawn" % tag)
+		bow_rig.bow.set_pull(0.0)
 	var off := player.get_node_or_null("Motor/OffhandMount") as Node3D
 	var live_off: Node3D = null
 	if off != null:

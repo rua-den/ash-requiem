@@ -38,6 +38,8 @@ var animation_player: AnimationPlayer
 var hand_attachment: BoneAttachment3D
 var offhand_attachment: BoneAttachment3D
 var animator: SkeletalAnimator
+## Archery arm pose (IK over the clips); BowRig drives it while the bow is equipped. Null when the rig lacks arm bones.
+var bow_pose: SkeletalBowPose
 var _player: Node
 var _sword: Node3D
 var _grip: Transform3D
@@ -79,6 +81,13 @@ func _ready() -> void:
 			if mesh != null and mesh.visible:
 				mesh.visible = false
 				_hidden_arm.append(mesh)
+	var pose := SkeletalBowPose.new()
+	pose.name = "BowPose"
+	skeleton.add_child(pose)
+	if pose.is_usable():
+		bow_pose = pose
+	else:
+		pose.queue_free()
 	animator = SkeletalAnimator.new()
 	animator.name = "SkeletalAnimator"
 	add_child(animator)

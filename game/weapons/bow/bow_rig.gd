@@ -4,11 +4,21 @@ extends WeaponRig
 ## string draw from the charge/draw state and owns the BowShooter that fires the arrows from on_action.
 
 const MOUNT_OFFSET := Vector3(0.1, 0.0, 0.0)
-const DRAW_LIGHT_M := 0.22
-const DRAW_MAX_M := 0.36
+const DRAW_LIGHT_M := 0.2
+const DRAW_MAX_M := 0.3
 const DRAW_SPEED := 3.0
 const RELEASE_SPEED := 14.0
 const FLARE_DECAY := 5.0
+## Archery pose (rigged characters): how fast the arms come up / drop, the release kick and string twang.
+const RAISE_SPEED := 11.0
+const LOWER_SPEED := 4.5
+const RECOIL_DECAY := 4.5
+const TWANG_AMPLITUDE_M := 0.05
+const TWANG_DECAY := 14.0
+const TWANG_HZ := 9.0
+## Carried bow (arms down): points out to the character's left, tipped forward, limbs near vertical.
+const CARRY_YAW_DEG := 25.0  # swing from straight left toward the front
+const CARRY_TILT_DEG := 18.0  # top of the bow leans forward
 ## Presentation pose (world-aligned so the bow reads in profile whatever the hand clip does): limbs stay
 ## vertical, the string side faces the character. Idle holds the bow out to the side; drawing swings it
 ## round to the aim direction.
@@ -27,6 +37,14 @@ var _flare := 0.0
 var _charge_glow := 0.0
 var _drawn := 0.0
 var _side := 1.0
+var _model: SkeletalCharacterModel
+var _model_retry := 0
+var _draw_w := 0.0
+var _draw_target := 0.0
+var _recoil := 0.0
+var _twang := -1.0
+var _released := false
+var _slot_bone := -1
 
 func _ready() -> void:
 	process_priority = 2000  # after the character model has snapped the rig to the hand
@@ -41,6 +59,13 @@ func on_equipped(player: Node) -> void:
 	shooter.arrow_hit.connect(on_hit)
 
 func on_unequipped() -> void:
+	if _model != null and is_instance_valid(_model) and _model.bow_pose != null:
+		_model.bow_pose.set_state(0.0, 0.0, 0.0)
+	_draw_w = 0.0
+	_draw_target = 0.0
+	_recoil = 0.0
+	_twang = -1.0
+	_released = false
 	shooter = null
 	_pull_target = 0.0
 	_pull = 0.0
@@ -55,16 +80,33 @@ func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
 		shooter.on_action(action_id, phase, elapsed)
 	if phase == "neutral" or action_id == &"":
 		_pull_target = 0.0
+		_draw_target = 0.0
+		_released = false
 		return
 	var spec := shooter.tuning.shot_for(action_id) if shooter != null else null
 	if spec != null:
 		# Draw toward the fire moment, then let go.
-		_pull_target = DRAW_LIGHT_M * clampf(elapsed / maxf(spec.fire_time_s, 0.01), 0.0, 1.0) if elapsed < spec.fire_time_s else 0.0
-		if elapsed >= spec.fire_time_s:
+		_draw_target = 1.0
+		var before := elapsed < spec.fire_time_s
+		_pull_target = DRAW_LIGHT_M * clampf(elapsed / maxf(spec.fire_time_s, 0.01), 0.0, 1.0) if before else 0.0
+		if before:
+			_released = false
+		elif not _released:
+			_released = true
+			_release()
+		if not before:
 			_pull = 0.0
 			_flare = maxf(_flare, 0.5)
 	elif _charge_ratio <= 0.0 and String(action_id).ends_with("_draw"):
+		_draw_target = 1.0
+		_released = false
 		_pull_target = DRAW_LIGHT_M * clampf(elapsed / 0.18, 0.0, 1.0)
+
+## Presentation of letting go: the string twangs forward and the draw hand flings back.
+func _release() -> void:
+	_recoil = 1.0
+	_twang = 0.0
+	_pull = 0.0
 
 func on_hit(_event: Dictionary) -> void:
 	_flare = 1.2
@@ -72,6 +114,7 @@ func on_hit(_event: Dictionary) -> void:
 func on_charge(_level: int, ratio: float) -> void:
 	_charge_ratio = ratio
 	if ratio > 0.0:
+		_draw_target = 1.0
 		_pull_target = lerpf(DRAW_LIGHT_M, DRAW_MAX_M, ratio)
 	_charge_glow = ratio
 
@@ -81,10 +124,18 @@ func on_issen(_kind: String) -> void:
 func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * FLARE_DECAY, 0.0)
 	_pull = move_toward(_pull, _pull_target, delta * (DRAW_SPEED if _pull_target > _pull else RELEASE_SPEED))
+	if _twang >= 0.0:
+		_twang += delta
+		if _twang * TWANG_DECAY > 4.0:
+			_twang = -1.0
+	_recoil = maxf(_recoil - delta * RECOIL_DECAY, 0.0)
+	_draw_w = move_toward(_draw_w, _draw_target, delta * (RAISE_SPEED if _draw_target > _draw_w else LOWER_SPEED))
 	if bow != null:
-		bow.set_pull(snappedf(_pull, 0.004))
+		var shown := _pull + (sin(_twang * TAU * TWANG_HZ) * exp(-_twang * TWANG_DECAY) * TWANG_AMPLITUDE_M if _twang >= 0.0 else 0.0)
+		bow.set_pull(snappedf(shown, 0.004))
 		bow.set_glow(1.0 + _flare + _charge_glow * 1.2)
-		_pose_bow(delta)
+		if not _pose_on_model(delta):
+			_pose_bow(delta)
 
 func _pose_bow(delta: float) -> void:
 	var motor: Object = _player.get("motor") if _player != null and is_instance_valid(_player) else null
@@ -109,3 +160,43 @@ func _pose_bow(delta: float) -> void:
 	var up := z.cross(aim).normalized()
 	bow.root.global_basis = Basis(aim, up, z)
 	bow.root.global_position = global_position + aim * (IDLE_HOLD_OUT * (1.0 - _drawn)) + Vector3.UP * 0.05
+
+## Rigged characters: the bow sits in the left hand slot and SkeletalBowPose raises both arms. False when
+## the player has no such model (primitive body), so the world-aligned fallback pose runs instead.
+func _pose_on_model(delta: float) -> bool:
+	if _model == null or not is_instance_valid(_model):
+		_model = null
+		_model_retry -= 1
+		if _model_retry <= 0 and _player != null and is_instance_valid(_player):
+			_model_retry = 20
+			for node in _player.find_children("*", "Node3D", true, false):
+				if node is SkeletalCharacterModel and (node as SkeletalCharacterModel).bow_pose != null:
+					_model = node
+					_slot_bone = _model.skeleton.find_bone(_model.offhand_bone)
+					break
+	if _model == null or _slot_bone < 0:
+		return false
+	var skeleton := _model.skeleton
+	_model.bow_pose.set_state(_draw_w, _pull, _recoil)
+	# The pose node reports where it put the hand; with it idle the animated bone is the hand.
+	var local_slot := _model.bow_pose.grip if _model.bow_pose.draw > 0.001 else skeleton.get_bone_global_pose(_slot_bone)
+	var slot := skeleton.global_transform * local_slot
+	var forward := skeleton.global_basis * Vector3.BACK  # glTF +Z is the way the body faces
+	forward = forward.normalized()
+	var aim := (skeleton.global_basis * SkeletalBowPose.aim_dir()).normalized()
+	var left := (skeleton.global_basis * Vector3.RIGHT).normalized()
+	var flat_left := Vector3(left.x, 0.0, left.z).normalized()
+	var flat_fwd := Vector3(forward.x, 0.0, forward.z).normalized()
+	var carry_aim := (flat_left * cos(deg_to_rad(CARRY_YAW_DEG)) + flat_fwd * sin(deg_to_rad(CARRY_YAW_DEG))).normalized()
+	var carry_up := Vector3.UP.rotated(carry_aim.cross(Vector3.UP).normalized() * -1.0, deg_to_rad(CARRY_TILT_DEG))
+	var carry := _basis_from(carry_aim, carry_up)
+	var drawn := _basis_from(aim, Vector3.UP)
+	var t := smoothstep(0.0, 1.0, _draw_w)
+	bow.root.global_basis = Basis(carry.get_rotation_quaternion().slerp(drawn.get_rotation_quaternion(), t))
+	bow.root.global_position = slot.origin
+	return true
+
+static func _basis_from(aim: Vector3, up_hint: Vector3) -> Basis:
+	var z := aim.cross(up_hint).normalized()
+	var y := z.cross(aim).normalized()
+	return Basis(aim, y, z)

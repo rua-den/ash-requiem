@@ -1,0 +1,120 @@
+class_name SkeletalBowPose
+extends SkeletonModifier3D
+## Archery arm pose for the KayKit rigs. Presentation only: after the animation has posed the skeleton it
+## bends both arms (two-bone IK) so the left hand holds the bow out along the aim line and the right hand
+## draws the string back to the cheek. BowRig sets `draw` (0 = animation untouched, 1 = full pose), `pull_m`
+## (string draw in metres) and `recoil` (release kick); it reads back `grip` and `hand` to place the bow.
+## Everything below is in skeleton space (metres before the model scale): +Z is the way the character faces.
+
+const BONES := ["upperarm", "lowerarm", "wrist", "hand", "handslot"]
+## Where the bow grip sits relative to the left shoulder when the arm is raised to aim.
+const GRIP_OFFSET := Vector3(0.16, 0.14, 0.6)
+## Archer's stance: the chest turns so the bow shoulder leads, the head keeps looking down the aim line.
+const TWIST_DEG := 50.0
+const HEAD_COUNTER := 0.9
+## Aim line pitch in degrees (positive looks up) (the string rest distance comes from the bow model).
+const AIM_PITCH_DEG := 4.0
+## Elbow hints: the bow elbow stays up and out, the draw elbow flares out and back.
+const POLE_LEFT := Vector3(0.6, 0.8, 0.0)
+const POLE_RIGHT := Vector3(-0.8, 0.35, -1.0)
+## Release kick: the draw hand flings out and back, the bow arm dips (skeleton units at recoil 1).
+const RECOIL_RIGHT := Vector3(-0.1, 0.03, -0.13)
+const RECOIL_LEFT := Vector3(0.0, 0.05, -0.05)
+
+var draw := 0.0
+var pull_m := 0.0
+var recoil := 0.0
+## Last applied hand-slot transforms (skeleton space), for placing the bow and arrow.
+var grip := Transform3D.IDENTITY
+var hand := Transform3D.IDENTITY
+var _skeleton: Skeleton3D
+var _ids: Dictionary = {}  # "l"/"r" -> Array[int]
+var _ready_ok := false
+var _chest := -1
+var _head := -1
+
+func _ready() -> void:
+	_skeleton = get_parent() as Skeleton3D
+	if _skeleton == null:
+		return
+	for side in ["l", "r"]:
+		var ids: Array[int] = []
+		for b in BONES:
+			ids.append(_skeleton.find_bone("%s.%s" % [b, side]))
+		if ids.has(-1):
+			return
+		_ids[side] = ids
+	_chest = _skeleton.find_bone("chest")
+	_head = _skeleton.find_bone("head")
+	if _chest < 0 or _head < 0:
+		return
+	_ready_ok = true
+	active = false
+
+## True when the skeleton has the arm bones this pose needs.
+func is_usable() -> bool:
+	return _ready_ok
+
+## Unit direction of the aim line in skeleton space.
+static func aim_dir() -> Vector3:
+	var p := deg_to_rad(AIM_PITCH_DEG)
+	return Vector3(0.0, sin(p), cos(p))
+
+func set_state(p_draw: float, p_pull_m: float, p_recoil: float) -> void:
+	draw = clampf(p_draw, 0.0, 1.0)
+	pull_m = maxf(p_pull_m, 0.0)
+	recoil = clampf(p_recoil, 0.0, 1.0)
+	active = _ready_ok and draw > 0.001
+
+func _process_modification() -> void:
+	if not _ready_ok or draw <= 0.001:
+		return
+	var inv_scale := 1.0 / maxf(_skeleton.global_basis.get_scale().x, 0.001)
+	var twist := deg_to_rad(TWIST_DEG) * draw
+	var chest := _skeleton.get_bone_global_pose(_chest)
+	chest.basis = Basis(Vector3.UP, -twist) * chest.basis
+	_skeleton.set_bone_global_pose(_chest, chest)
+	var head := _skeleton.get_bone_global_pose(_head)
+	head.basis = Basis(Vector3.UP, twist * HEAD_COUNTER) * head.basis
+	_skeleton.set_bone_global_pose(_head, head)
+	var shoulder_l := _skeleton.get_bone_global_pose(_ids["l"][0]).origin
+	var aim := aim_dir()
+	var left_target := shoulder_l + GRIP_OFFSET + RECOIL_LEFT * recoil
+	var nock := left_target - aim * ((AshBowMesh.BELLY + pull_m) * inv_scale) + Vector3.UP * (AshBowMesh.NOCK_RISE * inv_scale)
+	var right_target := nock + RECOIL_RIGHT * recoil
+	grip = _solve("l", left_target, POLE_LEFT)
+	hand = _solve("r", right_target, POLE_RIGHT)
+
+## Two-bone IK that lands the hand slot on `target`; the forearm, wrist and hand turn rigidly with the elbow.
+func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
+	var ids: Array = _ids[side]
+	var anim: Array[Transform3D] = []
+	for id in ids:
+		anim.append(_skeleton.get_bone_global_pose(id))
+	var rest_up := _skeleton.get_bone_global_rest(ids[0])
+	var rest_low := _skeleton.get_bone_global_rest(ids[1])
+	var rest_end := _skeleton.get_bone_global_rest(ids[4])
+	var len_a := rest_low.origin.distance_to(rest_up.origin)
+	var len_b := rest_end.origin.distance_to(rest_low.origin)
+	var rest_dir_a := (rest_low.origin - rest_up.origin).normalized()
+	var rest_dir_b := (rest_end.origin - rest_low.origin).normalized()
+	var shoulder := anim[0].origin
+	var to_target := target - shoulder
+	var dist := clampf(to_target.length(), absf(len_a - len_b) + 0.01, len_a + len_b - 0.005)
+	var dir := to_target.normalized()
+	var along := (len_a * len_a - len_b * len_b + dist * dist) / (2.0 * dist)
+	var height := sqrt(maxf(len_a * len_a - along * along, 0.0))
+	var perp := pole - dir * pole.dot(dir)
+	perp = perp.normalized() if perp.length() > 0.0001 else Vector3.UP
+	var elbow := shoulder + dir * along + perp * height
+	var new_dir_a := (elbow - shoulder).normalized()
+	var new_dir_b := (shoulder + dir * dist - elbow).normalized()
+	var upper := Transform3D(Basis(Quaternion(rest_dir_a, new_dir_a)) * rest_up.basis, shoulder)
+	var lower := Transform3D(Basis(Quaternion(rest_dir_b, new_dir_b)) * rest_low.basis, elbow)
+	var inv_low := rest_low.affine_inverse()
+	var result: Array[Transform3D] = [upper, lower]
+	for i in range(2, 5):
+		result.append(lower * (inv_low * _skeleton.get_bone_global_rest(ids[i])))
+	for i in ids.size():
+		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], draw))
+	return anim[4].interpolate_with(result[4], draw)
