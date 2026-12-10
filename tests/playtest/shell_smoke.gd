@@ -72,19 +72,19 @@ func _controls_checks(menu: Node) -> int:
 	var checks := {}
 	checks["default J"] = InputSettings.get_binding_text("attack") == "J"
 	menu.controls_menu._start_listening("attack")
-	menu.controls_menu.apply_rebind(KEY_U)
+	menu.controls_menu.apply_rebind(KEY_Y)
 	await process_frame
 	await process_frame
 	var ev := InputEventKey.new()
-	ev.physical_keycode = KEY_U
+	ev.physical_keycode = KEY_Y
 	ev.pressed = true
-	checks["InputMap has U"] = InputMap.event_is_action(ev, "attack")
-	checks["binding text U"] = InputSettings.get_binding_text("attack") == "U"
-	checks["hud shows U"] = hud.controls_label.text.contains("U light")
+	checks["InputMap has Y"] = InputMap.event_is_action(ev, "attack")
+	checks["binding text Y"] = InputSettings.get_binding_text("attack") == "Y"
+	checks["hud shows Y"] = hud.controls_label.text.contains("Y light")
 	checks["gamepad kept"] = InputMap.action_get_events("attack").size() >= 2
-	# conflict: heavy_attack -> U is rejected (attack keeps U, heavy_attack keeps K)
-	var rejected := InputSettings.set_binding("heavy_attack", KEY_U)
-	checks["conflict rejected"] = rejected == "attack" and InputSettings.get_binding_text("attack") == "U" and InputSettings.get_binding_text("heavy_attack") == "K"
+	# conflict: heavy_attack -> U is rejected (attack keeps Y, heavy_attack keeps K)
+	var rejected := InputSettings.set_binding("heavy_attack", KEY_Y)
+	checks["conflict rejected"] = rejected == "attack" and InputSettings.get_binding_text("attack") == "Y" and InputSettings.get_binding_text("heavy_attack") == "K"
 	checks["config saved"] = FileAccess.file_exists(InputSettings.config_path)
 	InputSettings.reset_to_defaults()
 	await process_frame

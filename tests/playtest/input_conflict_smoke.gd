@@ -33,7 +33,7 @@ func _run() -> void:
 	var owner_name := InputSettings.set_binding("attack", KEY_Q)
 	_check(owner_name == "target_lock", "key conflict reports the owner (%s)" % owner_name)
 	_check(InputSettings.get_binding_text("attack") == "J" and InputSettings.get_binding_text("target_lock") == "Q", "rejected key changes nothing")
-	_check(InputSettings.set_binding("attack", KEY_P) == "" and InputSettings.get_binding_text("attack") == "P", "free key is accepted")
+	_check(InputSettings.set_binding("attack", KEY_Y) == "" and InputSettings.get_binding_text("attack") == "Y", "free key is accepted")
 
 	# Controls menu shows the inline message.
 	var menu := ControlsMenu.new()
@@ -41,8 +41,8 @@ func _run() -> void:
 	await process_frame
 	menu.open()
 	menu._start_listening("heavy_attack")
-	menu.apply_rebind(KEY_P)
-	_check(menu._status.text == "P is already bound to Light Attack", "inline message: " + menu._status.text)
+	menu.apply_rebind(KEY_Y)
+	_check(menu._status.text == "Y is already bound to Light Attack", "inline message: " + menu._status.text)
 	_check(InputSettings.get_binding_text("heavy_attack") == "K", "heavy attack kept its key")
 	menu._start_listening("heavy_attack", true)
 	menu.apply_pad_rebind(JOY_BUTTON_B)
