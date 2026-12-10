@@ -1,6 +1,6 @@
 class_name AshAtmosphereRig
 extends Node3D
-## Holds the weather particles (ash flakes, embers, maple leaves) and keeps the
+## Holds the weather particles (ash flakes, embers, char scraps) and keeps the
 ## emitters centred on what the camera sees. Particles use world coordinates, so
 ## only newly emitted ones follow; the rest drift where they were.
 

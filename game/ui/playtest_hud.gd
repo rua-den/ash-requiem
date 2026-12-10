@@ -393,6 +393,7 @@ func _ready() -> void:
 	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	controls_panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
 	controls_panel.modulate = Color(1, 1, 1, 0.9)
+	controls_panel.visible = false  # the wave-1 strip teaches the basics; F1/H opens the full list
 	controls_label = _label(controls_panel, 13, Color(INK, 0.88))
 	root.add_child(controls_panel)
 
@@ -448,6 +449,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F1 or event.keycode == KEY_H):
 		controls_panel.visible = not controls_panel.visible
+		if controls_panel.visible:
+			# the strip and the panel share the bottom-left; never draw both
+			_controls_hint_time = 0.0
+			controls_hint.modulate.a = 0.0
 
 func flash(text: String, seconds: float = 1.8) -> void:
 	var up := text.to_upper()
@@ -548,6 +553,8 @@ func bind_souls(director: Node, player: Node) -> void:
 		_souls.connect("absorb_lost", _on_soul_absorb_lost)
 
 func show_controls_hint() -> void:
+	if controls_panel.visible:
+		return
 	controls_hint.text = controls_hint_text()
 	_controls_hint_time = CONTROLS_HINT_SECONDS
 	controls_hint.modulate.a = 1.0

@@ -1,7 +1,8 @@
 class_name AshArenaEnvironment
 extends RefCounted
-## ASH REQUIEM: ruined shrine arena of a fallen clan under a blood moon. Cold ash-grey
-## stone, falling ash, embers and crimson maple leaves, warm lantern pools.
+## ASH REQUIEM: the burned gothic capital under a smoke-veiled ember moon. Cold ash-grey
+## stone, broken arches and buttresses, gallows, iron braziers, tattered war banners, dead trees,
+## falling ash and embers.
 ## Everything is built from primitives and shaders in code.
 ## All props sit outside the 24x24 play floor and have no collision.
 
@@ -24,12 +25,15 @@ static func build(root: Node3D) -> void:
 	_add_sky(root)
 	_add_lights(root)
 	_add_outer_ground(root)
-	_add_torii(root, Vector3(0, 0, -16.2), 0.0)
+	_add_gate_ruin(root, Vector3(0, 0, -16.2), 0.0)
 	_add_pillars(root)
-	_add_lanterns(root)
+	_add_buttresses(root)
+	_add_spires(root)
+	_add_braziers(root)
+	_add_gallows(root)
 	_add_banners(root)
 	_add_rubble(root)
-	_add_katanas(root)
+	_add_broken_swords(root)
 	_add_debris(root)
 	_add_trees(root)
 	_add_weather(root)
@@ -108,7 +112,20 @@ static func restyle_wall(body: Node3D) -> void:
 		chunk.position = along + local_out * off + Vector3(0, h * 0.5 - size.y * 0.5, 0)
 		chunk.rotation.y = _rng.randf_range(-0.02, 0.02)
 		body.add_child(chunk)
+		if h >= size.y - 0.01 and w > 1.3:
+			_add_merlons(chunk, bm.size, along_x, mat)
 		x += w + 0.02
+
+## Crenellations on a full-height wall chunk: alternating merlons along the top edge.
+static func _add_merlons(chunk: MeshInstance3D, csize: Vector3, along_x: bool, mat: Material) -> void:
+	var length := csize.x if along_x else csize.z
+	var n := int(length / 0.7)
+	for i in n:
+		if i % 2 == 1:
+			continue
+		var t := -length * 0.5 + (float(i) + 0.5) * (length / float(n))
+		var ms := Vector3(0.34, 0.3, 0.3) if along_x else Vector3(0.3, 0.3, 0.34)
+		_mesh(chunk, _box(ms), mat, Vector3(t, csize.y * 0.5 + 0.15, 0) if along_x else Vector3(0, csize.y * 0.5 + 0.15, t), Vector3.ZERO, false)
 
 static func _first_mesh(body: Node) -> MeshInstance3D:
 	for c in body.get_children():
@@ -271,31 +288,45 @@ static func _cyl(top: float, bottom: float, h: float, seg := 12) -> CylinderMesh
 
 # ---------------------------------------------------------------- props
 
-static func _add_torii(root: Node3D, at: Vector3, yaw_deg: float) -> void:
+## A broken gothic gate: two buttressed piers, a pointed arch whose right rib has collapsed,
+## tattered war banners inside the opening.
+static func _add_gate_ruin(root: Node3D, at: Vector3, yaw_deg: float) -> void:
 	var g := Node3D.new()
-	g.name = "Torii"
+	g.name = "GateRuin"
 	g.position = at
 	g.rotation_degrees.y = yaw_deg
 	root.add_child(g)
-	var lacquer := _lit(Color(0.42, 0.06, 0.05), 0.55)
-	var black := _lit(Color(0.05, 0.05, 0.06), 0.5)
 	var stone := make_stone("prop")
+	var iron := _lit(Color(0.05, 0.05, 0.06), 0.5)
+	var spring := 5.2
+	var span := 7.2
 	for sx in [-1.0, 1.0]:
-		var x: float = sx * 3.3
-		_mesh(g, _cyl(0.36, 0.42, 6.2, 14), lacquer, Vector3(x, 3.1, 0))
-		_mesh(g, _cyl(0.5, 0.5, 0.35, 14), black, Vector3(x, 0.17, 0))
-		_mesh(g, _box(Vector3(1.2, 0.4, 1.2)), stone, Vector3(x, -0.1, 0))
-		_mesh(g, _cyl(0.4, 0.4, 0.25, 14), black, Vector3(x, 5.2, 0))
-	_mesh(g, _box(Vector3(8.0, 0.32, 0.4)), lacquer, Vector3(0, 5.0, 0))   # nuki
-	_mesh(g, _box(Vector3(10.6, 0.34, 0.8)), black, Vector3(0, 6.35, 0))   # kasagi (lower)
-	_mesh(g, _box(Vector3(11.2, 0.22, 1.0)), black, Vector3(0, 6.62, 0), Vector3(0, 0, 0))
-	_mesh(g, _box(Vector3(2.2, 0.22, 1.0)), black, Vector3(-5.9, 6.78, 0), Vector3(0, 0, 14))
-	_mesh(g, _box(Vector3(2.2, 0.22, 1.0)), black, Vector3(5.9, 6.78, 0), Vector3(0, 0, -14))
-	_mesh(g, _box(Vector3(0.5, 1.1, 0.35)), lacquer, Vector3(0, 5.75, 0))   # gakuzuka
-	_add_shimenawa(g)
-	# red banners hanging inside the gate
-	_add_banner(g, Vector3(-1.6, 4.9, 0.1), 0.0, 1.0)
-	_add_banner(g, Vector3(1.6, 4.9, 0.1), 0.0, 1.0)
+		var x: float = sx * 3.9
+		_mesh(g, _box(Vector3(1.5, 0.5, 1.5)), stone, Vector3(x, 0.1, 0))
+		_mesh(g, _box(Vector3(1.1, spring, 1.1)), stone, Vector3(x, spring * 0.5 + 0.3, 0))
+		_mesh(g, _box(Vector3(0.7, 3.6, 1.0)), stone, Vector3(x + sx * 0.9, 1.9, 0.0))   # buttress
+		_mesh(g, _box(Vector3(0.5, 1.4, 0.8)), stone, Vector3(x + sx * 1.3, 0.9, 0.0))
+		_mesh(g, _cyl(0.0, 0.34, 0.9, 4), stone, Vector3(x + sx * 0.9, 4.15, 0), Vector3(0, 45, 0))   # pinnacle
+	# pointed arch: two arcs meeting at the apex; the right rib breaks off early
+	var y0 := spring + 0.3
+	for side in [-1.0, 1.0]:
+		var last := 1.04 if side < 0.0 else 0.55
+		var steps := 6
+		for i in steps:
+			var t0 := PI - last * float(i) / steps
+			var t1 := PI - last * float(i + 1) / steps
+			var m0 := Vector2(-side * (span * 0.5 + span * cos(t0)), y0 + span * sin(t0))
+			var m1 := Vector2(-side * (span * 0.5 + span * cos(t1)), y0 + span * sin(t1))
+			var mid := (m0 + m1) * 0.5
+			var ang := atan2(m1.y - m0.y, m1.x - m0.x)
+			_mesh(g, _box(Vector3(m0.distance_to(m1) * 1.06, 0.5, 0.8)), stone, Vector3(mid.x, mid.y, 0), Vector3(0, 0, rad_to_deg(ang)))
+	# fallen keystone and ribs on the ground
+	_mesh(g, _box(Vector3(1.6, 0.5, 0.8)), stone, Vector3(2.6, 0.25, 1.6), Vector3(4, 25, 8))
+	_mesh(g, _cyl(0.0, 0.34, 0.9, 4), stone, Vector3(-1.4, 0.2, 2.2), Vector3(0, 0, 80))
+	# iron crossbar between the piers for the banners
+	_mesh(g, _box(Vector3(span - 0.6, 0.1, 0.1)), iron, Vector3(0, 4.9, 0.1))
+	_add_banner(g, Vector3(-1.6, 4.85, 0.12), 0.0, 1.0)
+	_add_banner(g, Vector3(1.6, 4.85, 0.12), 0.0, 1.0)
 
 static func _add_pillars(root: Node3D) -> void:
 	var stone := make_stone("prop")
@@ -320,8 +351,9 @@ static func _add_pillars(root: Node3D) -> void:
 		else:
 			_mesh(g, _box(Vector3(0.7, 0.3, 0.6)), stone, Vector3(0.1, h + 0.4, 0), Vector3(8, 20, 22))
 
-static func _add_lanterns(root: Node3D) -> void:
-	var stone := make_stone("prop")
+static func _add_braziers(root: Node3D) -> void:
+	var iron := _lit(Color(0.045, 0.045, 0.05), 0.55)
+	iron.metallic = 0.5
 	var spots := [
 		Vector3(-8, 0, -13.2), Vector3(8, 0, -13.2), Vector3(13.2, 0, -7), Vector3(13.2, 0, 7),
 		Vector3(-13.2, 0, 6), Vector3(-13.2, 0, -6), Vector3(-6, 0, 13.2), Vector3(7, 0, 13.2),
@@ -329,28 +361,31 @@ static func _add_lanterns(root: Node3D) -> void:
 	var seed_i := 0
 	for p in spots:
 		var g := Node3D.new()
-		g.name = "StoneLantern"
+		g.name = "IronBrazier%d" % seed_i
 		g.position = p
 		root.add_child(g)
-		var win := ShaderMaterial.new()
-		win.shader = FLAME_SHADER
-		win.set_shader_parameter("seed", float(seed_i) * 1.7)
+		var fire := ShaderMaterial.new()
+		fire.shader = FLAME_SHADER
+		fire.set_shader_parameter("seed", float(seed_i) * 1.7)
 		seed_i += 1
-		_mesh(g, _box(Vector3(0.7, 0.22, 0.7)), stone, Vector3(0, 0.11, 0))
-		_mesh(g, _cyl(0.13, 0.16, 0.9, 8), stone, Vector3(0, 0.67, 0))
-		_mesh(g, _box(Vector3(0.62, 0.14, 0.62)), stone, Vector3(0, 1.19, 0))
-		_mesh(g, _box(Vector3(0.4, 0.38, 0.4)), stone, Vector3(0, 1.45, 0))
-		_mesh(g, _box(Vector3(0.28, 0.26, 0.46)), win, Vector3(0, 1.45, 0), Vector3.ZERO, false)
-		_mesh(g, _box(Vector3(0.46, 0.26, 0.28)), win, Vector3(0, 1.45, 0), Vector3.ZERO, false)
-		_mesh(g, _cyl(0.04, 0.58, 0.34, 4), stone, Vector3(0, 1.8, 0), Vector3(0, 45, 0))
-		_mesh(g, _cyl(0.0, 0.1, 0.14, 8), stone, Vector3(0, 2.04, 0))
+		# three splayed legs, bowl, rim
+		for k in 3:
+			var leg := Node3D.new()
+			leg.rotation_degrees.y = float(k) * 120.0 + 20.0
+			g.add_child(leg)
+			_mesh(leg, _cyl(0.03, 0.04, 1.2, 5), iron, Vector3(0.17, 0.58, 0), Vector3(0, 0, -9))
+		_mesh(g, _cyl(0.44, 0.2, 0.3, 10), iron, Vector3(0, 1.2, 0))
+		_mesh(g, _cyl(0.47, 0.47, 0.05, 10), iron, Vector3(0, 1.36, 0))
+		# fire: two crossed cones of flickering emissive glow
+		_mesh(g, _cyl(0.0, 0.26, 0.62, 6), fire, Vector3(0, 1.66, 0), Vector3.ZERO, false)
+		_mesh(g, _cyl(0.0, 0.17, 0.46, 5), fire, Vector3(0.09, 1.58, 0.05), Vector3(0, 30, 0), false)
 		var l := AshFlickerLight.new()
 		l.light_color = Color(1.0, 0.58, 0.28)
 		l.light_energy = 2.4
 		l.omni_range = 9.0
 		l.omni_attenuation = 1.3
 		l.shadow_enabled = false
-		l.position = Vector3(0, 1.55, 0)
+		l.position = Vector3(0, 1.7, 0)
 		g.add_child(l)
 		var pool := MeshInstance3D.new()
 		var pq := QuadMesh.new()
@@ -361,6 +396,78 @@ static func _add_lanterns(root: Node3D) -> void:
 		pool.position = Vector3(0, 0.03, 0)
 		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.add_child(pool)
+
+## Flying buttresses on the far (screen-top / left) sides: a tapering pier outside the wall
+## and a broken arched strut reaching toward it. Yaw makes +z point at the arena.
+static func _add_buttresses(root: Node3D) -> void:
+	var stone := make_stone("prop")
+	var spots := [
+		[Vector3(-14.6, 0, -9.2), 0.0, 6.0], [Vector3(-14.6, 0, -1.0), 0.0, 5.0], [Vector3(-14.6, 0, 8.0), 0.0, 5.6],
+		[Vector3(-8.0, 0, -14.6), 270.0, 6.4], [Vector3(2.0, 0, -14.8), 270.0, 5.2], [Vector3(10.0, 0, -14.6), 270.0, 5.8],
+	]
+	for s in spots:
+		var g := Node3D.new()
+		g.name = "Buttress%d" % g.get_instance_id()
+		g.position = s[0]
+		g.rotation_degrees.y = s[1]
+		root.add_child(g)
+		var h: float = s[2]
+		_mesh(g, _box(Vector3(0.9, 0.5, 0.9)), stone, Vector3(0, 0.15, 0))
+		_mesh(g, _box(Vector3(0.7, h, 0.7)), stone, Vector3(0, h * 0.5 + 0.4, 0))
+		_mesh(g, _box(Vector3(0.5, h * 0.4, 0.5)), stone, Vector3(0, h + 0.4 + h * 0.2, 0))
+		_mesh(g, _cyl(0.0, 0.32, 0.8, 4), stone, Vector3(0, h * 1.4 + 0.8, 0), Vector3(0, 45, 0))
+		var steps := 5
+		var r := 2.2
+		for i in steps:
+			var t0 := float(i) / steps * 1.15
+			var t1 := float(i + 1) / steps * 1.15
+			var m0 := Vector2(r * (1.0 - cos(t0)), h * 0.9 + r * sin(t0) * 0.75)
+			var m1 := Vector2(r * (1.0 - cos(t1)), h * 0.9 + r * sin(t1) * 0.75)
+			var mid := (m0 + m1) * 0.5
+			var ang := atan2(m1.y - m0.y, m1.x - m0.x)
+			_mesh(g, _box(Vector3(m0.distance_to(m1) * 1.08, 0.38, 0.4)), stone, Vector3(mid.x, mid.y, 0), Vector3(0, 0, rad_to_deg(ang)))
+
+## Broken stone spires far outside the floor: stepped shaft, steep cone or snapped top.
+static func _add_spires(root: Node3D) -> void:
+	var stone := make_stone("prop")
+	var spots := [
+		[Vector3(-17.6, 0, -12.0), 9.0, true], [Vector3(-12.0, 0, -17.6), 11.0, false], [Vector3(5.0, 0, -18.0), 8.0, true],
+		[Vector3(17.5, 0, -14.0), 10.0, false], [Vector3(-18.0, 0, 3.0), 7.0, true],
+	]
+	for s in spots:
+		var g := Node3D.new()
+		g.name = "Spire%d" % g.get_instance_id()
+		g.position = s[0]
+		root.add_child(g)
+		var h: float = s[1]
+		_mesh(g, _box(Vector3(2.2, 1.0, 2.2)), stone, Vector3(0, 0.5, 0))
+		_mesh(g, _box(Vector3(1.6, h, 1.6)), stone, Vector3(0, h * 0.5 + 1.0, 0))
+		_mesh(g, _box(Vector3(1.9, 0.3, 1.9)), stone, Vector3(0, h + 1.0, 0))
+		if s[2]:
+			_mesh(g, _cyl(0.0, 1.0, 4.0, 4), stone, Vector3(0, h + 3.1, 0), Vector3(0, 45, 0))
+		else:
+			_mesh(g, _box(Vector3(1.1, 0.8, 1.0)), stone, Vector3(0.1, h + 1.6, 0), Vector3(10, 20, 14))
+			_mesh(g, _cyl(0.0, 1.0, 3.2, 4), stone, Vector3(2.4, 0.9, 1.6), Vector3(0, 30, 80))
+
+## Gallows: post, beam, brace, hanging chain with an empty iron cage.
+static func _add_gallows(root: Node3D) -> void:
+	var wood := _lit(Color(0.06, 0.045, 0.04), 0.9)
+	var iron := _lit(Color(0.05, 0.05, 0.055), 0.5)
+	iron.metallic = 0.5
+	var ember := _lit(Color(0.2, 0.05, 0.02), 0.9, Color(1.0, 0.35, 0.1), 1.8)
+	for s in [[Vector3(-14.2, 0, -12.6), 20.0], [Vector3(14.6, 0, -9.6), 160.0], [Vector3(-12.4, 0, 13.4), -35.0]]:
+		var g := Node3D.new()
+		g.name = "Gallows%d" % g.get_instance_id()
+		g.position = s[0]
+		g.rotation_degrees.y = s[1]
+		root.add_child(g)
+		_mesh(g, _box(Vector3(0.3, 4.6, 0.3)), wood, Vector3(0, 2.3, 0))
+		_mesh(g, _box(Vector3(2.8, 0.26, 0.26)), wood, Vector3(1.3, 4.5, 0))
+		_mesh(g, _box(Vector3(1.0, 0.16, 0.16)), wood, Vector3(0.45, 3.95, 0), Vector3(0, 0, 45))
+		_mesh(g, _box(Vector3(1.6, 0.3, 1.6)), wood, Vector3(0, 0.1, 0))
+		_mesh(g, _cyl(0.014, 0.014, 1.5, 4), iron, Vector3(2.2, 3.75, 0))
+		_mesh(g, _cyl(0.2, 0.2, 0.7, 8), iron, Vector3(2.2, 2.7, 0), Vector3.ZERO, false)
+		_mesh(g, _box(Vector3(0.5, 0.025, 0.025)), ember, Vector3(2.2, 2.5, 0), Vector3.ZERO, false)
 
 static func _add_banner(parent: Node3D, pos: Vector3, yaw_deg: float, size_mul: float) -> void:
 	var h := 3.0 * size_mul
@@ -384,7 +491,8 @@ static func _add_banner(parent: Node3D, pos: Vector3, yaw_deg: float, size_mul: 
 	parent.add_child(mi)
 
 static func _add_banners(root: Node3D) -> void:
-	var wood := _lit(Color(0.12, 0.08, 0.06), 0.8)
+	var wood := _lit(Color(0.045, 0.04, 0.045), 0.55)
+	wood.metallic = 0.4
 	# [position, yaw facing the arena]
 	var spots := [
 		[Vector3(-3.5, 0, -13.8), 0.0], [Vector3(3.5, 0, -13.8), 0.0],
@@ -399,7 +507,7 @@ static func _add_banners(root: Node3D) -> void:
 		root.add_child(g)
 		_mesh(g, _cyl(0.06, 0.08, 4.6, 6), wood, Vector3(0, 2.3, 0))
 		_mesh(g, _box(Vector3(1.4, 0.07, 0.07)), wood, Vector3(0, 4.35, 0))
-		_mesh(g, _cyl(0.0, 0.12, 0.2, 6), _lit(Color(0.7, 0.55, 0.2), 0.4), Vector3(0, 4.7, 0))
+		_mesh(g, _cyl(0.0, 0.1, 0.5, 4), wood, Vector3(0, 4.85, 0), Vector3(0, 45, 0))   # spear finial
 		_add_banner(g, Vector3(0, 4.3, 0.04), 0.0, 1.0)
 
 static func _add_rubble(root: Node3D) -> void:
@@ -415,10 +523,10 @@ static func _add_rubble(root: Node3D) -> void:
 	for c in [Vector3(-12.9, 0, -12.9), Vector3(12.9, 0, -12.9), Vector3(12.9, 0, 12.9), Vector3(-12.9, 0, 12.9)]:
 		_mesh(root, _box(Vector3(1.4, 0.8, 1.4)), stone, c + Vector3(0, 0.2, 0), Vector3(6, 25, -8))
 
-# ---------------------------------------------------------------- shimenawa / helpers
+# ---------------------------------------------------------------- helpers
 
 static var _soft_tex: GradientTexture2D
-static var _leaf_tex: ImageTexture
+static var _scrap_tex: ImageTexture
 
 static func soft_dot() -> GradientTexture2D:
 	if _soft_tex == null:
@@ -434,24 +542,22 @@ static func soft_dot() -> GradientTexture2D:
 		_soft_tex.height = 64
 	return _soft_tex
 
-## Procedural five-lobed maple leaf silhouette (alpha cut), white so it can be tinted.
-static func leaf_texture() -> ImageTexture:
-	if _leaf_tex == null:
-		var n := 48
+## Procedural ragged-edged ash scrap (alpha cut), white so it can be tinted.
+static func scrap_texture() -> ImageTexture:
+	if _scrap_tex == null:
+		var n := 32
 		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 		for y in n:
 			for x in n:
-				var dx := (x + 0.5) / n - 0.5
+				var dx := ((x + 0.5) / n - 0.5) * 1.3
 				var dy := (y + 0.5) / n - 0.5
 				var r := sqrt(dx * dx + dy * dy)
 				var th := atan2(dy, dx)
-				var edge := 0.3 + 0.17 * pow(absf(cos(2.5 * (th + PI * 0.5))), 1.5)
-				var stalk := absf(dx) < 0.02 and dy > 0.0 and dy < 0.46
-				var a := 1.0 if (r < edge or stalk) else 0.0
-				var vein := 0.75 if absf(dx) < 0.012 else 1.0
-				img.set_pixel(x, y, Color(vein, vein, vein, a))
-		_leaf_tex = ImageTexture.create_from_image(img)
-	return _leaf_tex
+				var edge := 0.3 + 0.08 * sin(th * 5.0 + 1.0) + 0.06 * sin(th * 9.0)
+				var shade := 0.7 + 0.3 * absf(sin(dx * 30.0))
+				img.set_pixel(x, y, Color(shade, shade, shade, 1.0 if r < edge else 0.0))
+		_scrap_tex = ImageTexture.create_from_image(img)
+	return _scrap_tex
 
 static func _glow_material(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -462,41 +568,14 @@ static func _glow_material(color: Color) -> StandardMaterial3D:
 	m.albedo_texture = soft_dot()
 	return m
 
-static func _add_shimenawa(g: Node3D) -> void:
-	var rope_a := _lit(Color(0.6, 0.5, 0.32), 0.95)
-	var rope_b := _lit(Color(0.4, 0.32, 0.2), 0.95)
-	var paper := _lit(Color(0.86, 0.83, 0.76), 0.9, Color(0.9, 0.85, 0.75), 0.18)
-	var segs := 14
-	var half := 3.55
-	var prev := Vector3(-half, 4.62, 0.32)
-	for i in range(1, segs + 1):
-		var t := float(i) / segs
-		var x := lerpf(-half, half, t)
-		var y := 4.62 - 0.5 * sin(t * PI)
-		var cur := Vector3(x, y, 0.32)
-		var mid := (prev + cur) * 0.5
-		var seg_len := prev.distance_to(cur)
-		var ang := atan2(cur.y - prev.y, cur.x - prev.x)
-		_mesh(g, _cyl(0.085, 0.085, seg_len * 1.04, 6), rope_a if i % 2 == 0 else rope_b, mid, Vector3(0, 0, rad_to_deg(ang) + 90.0), false)
-		prev = cur
-	# shide: zigzag paper streamers hanging from the rope
-	for i in 6:
-		var t := (i + 0.5) / 6.0
-		var x := lerpf(-half, half, t)
-		var top := 4.62 - 0.5 * sin(t * PI) - 0.08
-		for k in 3:
-			var flip := 1.0 if k % 2 == 0 else -1.0
-			_mesh(g, _box(Vector3(0.24, 0.2, 0.012)), paper, Vector3(x + flip * 0.05, top - 0.14 - k * 0.19, 0.34), Vector3(0, 0, flip * 28.0), false)
-
 # ---------------------------------------------------------------- dressing
 
-static func _add_katanas(root: Node3D) -> void:
-	var blade := _lit(Color(0.72, 0.74, 0.8), 0.3)
+static func _add_broken_swords(root: Node3D) -> void:
+	var blade := _lit(Color(0.6, 0.62, 0.68), 0.35)
 	blade.metallic = 0.75
 	var wrap := _lit(Color(0.07, 0.06, 0.07), 0.8)
 	var guard := _lit(Color(0.16, 0.13, 0.1), 0.5)
 	guard.metallic = 0.6
-	var cloth := _lit(Color(0.5, 0.06, 0.07), 0.95, Color(0.5, 0.05, 0.05), 0.12)
 	var ember := _lit(Color(0.2, 0.05, 0.02), 0.9, Color(1.0, 0.35, 0.1), 2.2)
 	# [position, yaw, lean (deg), visible blade length]
 	var spots := [
@@ -508,18 +587,17 @@ static func _add_katanas(root: Node3D) -> void:
 	]
 	for s in spots:
 		var g := Node3D.new()
-		g.name = "BrokenKatana"
+		g.name = "BrokenSword%d" % g.get_instance_id()
 		g.position = s[0]
 		g.rotation_degrees = Vector3(0, s[1], s[2])
 		root.add_child(g)
 		var bl: float = s[3]
-		_mesh(g, _box(Vector3(0.04, bl, 0.012)), blade, Vector3(0, bl * 0.5 - 0.12, 0))
-		_mesh(g, _box(Vector3(0.04, 0.12, 0.012)), blade, Vector3(0.012, bl - 0.08, 0), Vector3(0, 0, -28))
+		_mesh(g, _box(Vector3(0.08, bl, 0.016)), blade, Vector3(0, bl * 0.5 - 0.12, 0))
+		_mesh(g, _box(Vector3(0.05, 0.14, 0.016)), blade, Vector3(0.012, bl - 0.08, 0), Vector3(0, 0, -28))
 		var top := bl - 0.12
-		_mesh(g, _cyl(0.085, 0.085, 0.014, 10), guard, Vector3(0, top + 0.04, 0))
-		_mesh(g, _box(Vector3(0.034, 0.3, 0.034)), wrap, Vector3(0, top + 0.2, 0))
-		_mesh(g, _box(Vector3(0.036, 0.04, 0.036)), cloth, Vector3(0, top + 0.2, 0))
-		_mesh(g, _box(Vector3(0.012, 0.32, 0.1)), cloth, Vector3(0.03, top + 0.0, 0.03), Vector3(8, 0, 12), false)
+		_mesh(g, _box(Vector3(0.44, 0.045, 0.05)), guard, Vector3(0, top + 0.03, 0))   # cross-guard
+		_mesh(g, _box(Vector3(0.04, 0.3, 0.04)), wrap, Vector3(0, top + 0.2, 0))
+		_mesh(g, _cyl(0.05, 0.05, 0.03, 8), guard, Vector3(0, top + 0.37, 0))   # pommel
 		# glowing cracks where it pierces the stone
 		_mesh(g, _box(Vector3(0.2, 0.012, 0.03)), ember, Vector3(0, -0.1, 0), Vector3(0, 30, 0), false)
 		_mesh(g, _box(Vector3(0.03, 0.012, 0.16)), ember, Vector3(0, -0.1, 0), Vector3(0, 30, 0), false)
@@ -531,7 +609,7 @@ static func _beam(parent: Node3D, length: float, pos: Vector3, rot: Vector3, mat
 
 static func _add_debris(root: Node3D) -> void:
 	var char_wood := _lit(Color(0.06, 0.05, 0.05), 0.95)
-	var tile := _lit(Color(0.1, 0.1, 0.115), 0.7)
+	var tile := _lit(Color(0.1, 0.1, 0.115), 0.7)   # slate shards
 	var ember := _lit(Color(0.2, 0.05, 0.02), 0.9, Color(1.0, 0.35, 0.1), 1.8)
 	var clusters := [
 		[Vector3(-14.0, 0, -2.0), 20.0], [Vector3(-8.5, 0, -14.2), -15.0], [Vector3(6.5, 0, -14.0), 40.0],
@@ -540,7 +618,7 @@ static func _add_debris(root: Node3D) -> void:
 	]
 	for c in clusters:
 		var g := Node3D.new()
-		g.name = "ShrineDebris"
+		g.name = "BurntTimber%d" % g.get_instance_id()
 		g.position = c[0]
 		g.rotation_degrees.y = c[1]
 		root.add_child(g)
@@ -552,20 +630,15 @@ static func _add_debris(root: Node3D) -> void:
 		_mesh(g, _cyl(0.18, 0.18, 1.4, 8), char_wood, Vector3(0.2, 0.18, -1.0), Vector3(0, 20, 90))
 
 static func _add_trees(root: Node3D) -> void:
-	# dead maples; only on the far (screen-top / left) sides so the camera never looks through them
-	var bark := _lit(Color(0.07, 0.055, 0.055), 0.95)
-	var leaf_mats: Array[StandardMaterial3D] = []
-	for col in [Color(0.34, 0.04, 0.06), Color(0.45, 0.07, 0.06), Color(0.26, 0.03, 0.05)]:
-		var lmat := _lit(col, 0.9, Color(0.6, 0.05, 0.05), 0.08)
-		lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		leaf_mats.append(lmat)
+	# dead leafless trees; only on the far (screen-top / left) sides so the camera never looks through them
+	var bark := _lit(Color(0.07, 0.065, 0.065), 0.95)
 	var spots := [
 		[Vector3(-15.2, 0, -6.5), 6.0], [Vector3(-13.6, 0, -14.8), 7.2], [Vector3(10.2, 0, -14.6), 5.4],
 		[Vector3(-16.4, 0, 5.5), 5.6], [Vector3(16.0, 0, -11.8), 6.4], [Vector3(-6.0, 0, -16.8), 5.0],
 	]
 	for s in spots:
 		var g := Node3D.new()
-		g.name = "DeadMaple"
+		g.name = "DeadTree%d" % g.get_instance_id()
 		g.position = s[0]
 		g.rotation_degrees.y = _rng.randf_range(0, 360)
 		root.add_child(g)
@@ -574,46 +647,45 @@ static func _add_trees(root: Node3D) -> void:
 		for i in 5:
 			var ang := float(i) / 5.0 * 360.0 + _rng.randf_range(-20, 20)
 			var tilt := _rng.randf_range(38, 62)
-			var bl := _rng.randf_range(1.2, 2.1)
+			var bl := _rng.randf_range(1.4, 2.3)
 			var arm := Node3D.new()
 			arm.position = Vector3(0, h * _rng.randf_range(0.8, 1.0), 0)
 			arm.rotation_degrees = Vector3(0, ang, tilt)
 			g.add_child(arm)
-			_mesh(arm, _cyl(0.05, 0.14, bl, 5), bark, Vector3(0, bl * 0.5, 0))
-			for k in 3:
-				var sm := SphereMesh.new()
-				sm.radius = 0.55
-				sm.height = 0.7
-				sm.radial_segments = 12
-				sm.rings = 6
-				var tuft := _mesh(arm, sm, leaf_mats[(i + k) % 3], Vector3(_rng.randf_range(-0.4, 0.4), bl + _rng.randf_range(-0.1, 0.5), _rng.randf_range(-0.4, 0.4)), Vector3(_rng.randf_range(-20, 20), 0, 0), false)
-				tuft.scale = Vector3(_rng.randf_range(1.0, 1.5), 0.55, _rng.randf_range(1.0, 1.4))
-	# fallen leaves on the ground (MultiMesh, one draw call)
+			_mesh(arm, _cyl(0.04, 0.14, bl, 5), bark, Vector3(0, bl * 0.5, 0))
+			for k in 2:
+				var twig := Node3D.new()
+				twig.position = Vector3(0, bl * _rng.randf_range(0.55, 0.9), 0)
+				twig.rotation_degrees = Vector3(_rng.randf_range(-40, 40), _rng.randf_range(0, 360), _rng.randf_range(30, 60) * (1.0 if k == 0 else -1.0))
+				arm.add_child(twig)
+				var tl := _rng.randf_range(0.6, 1.1)
+				_mesh(twig, _cyl(0.015, 0.05, tl, 4), bark, Vector3(0, tl * 0.5, 0), Vector3.ZERO, false)
+	# ash drifts on the ground (MultiMesh, one draw call): soft grey patches
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	var q := QuadMesh.new()
-	q.size = Vector2(0.2, 0.2)
+	q.size = Vector2(1.0, 1.0)
 	q.orientation = PlaneMesh.FACE_Y
 	mm.mesh = q
-	mm.instance_count = 100
-	for i in 100:
+	mm.instance_count = 60
+	for i in 60:
 		var a := _rng.randf() * TAU
 		var r := _rng.randf_range(10.6, 19.0)
-		if _rng.randf() < 0.2:
+		if _rng.randf() < 0.15:
 			r = _rng.randf_range(2.0, 11.0)
 		var pos := Vector3(cos(a) * r, 0.02 + _rng.randf() * 0.01, sin(a) * r)
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), pos))
-		mm.set_instance_color(i, Color(0.3, 0.035, 0.04).lerp(Color(0.5, 0.08, 0.05), _rng.randf()))
+		var sc := _rng.randf_range(0.7, 1.9)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc * 1.4, 1.0, sc)), pos))
+		mm.set_instance_color(i, Color(0.42, 0.42, 0.46, _rng.randf_range(0.18, 0.4)))
 	var fm := StandardMaterial3D.new()
-	fm.albedo_texture = leaf_texture()
+	fm.albedo_texture = soft_dot()
 	fm.vertex_color_use_as_albedo = true
-	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	fm.alpha_scissor_threshold = 0.5
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	fm.roughness = 1.0
 	var inst := MultiMeshInstance3D.new()
-	inst.name = "FallenLeaves"
+	inst.name = "AshDrifts"
 	inst.multimesh = mm
 	inst.material_override = fm
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -723,8 +795,8 @@ static func _add_weather(root: Node3D) -> void:
 	rm.color_ramp = _ramp([[0.0, Color(1, 0.75, 0.35, 0.0)], [0.2, Color(1, 0.55, 0.2, 1.0)], [1.0, Color(0.8, 0.2, 0.08, 0.0)]])
 	rise.process_material = rm
 	rise.draw_pass_1 = _flake_quad(0.07, true, Color(2.4, 0.85, 0.25))
-	# drifting crimson maple leaves
-	var leaves := _particles(rig, "RedLeaves", 18, 11.0, Vector3(0, 8, 0))
+	# dark charred scraps tumbling in the wind
+	var leaves := _particles(rig, "CharScraps", 18, 11.0, Vector3(0, 8, 0))
 	var lm := ParticleProcessMaterial.new()
 	lm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	lm.emission_box_extents = Vector3(19, 0.5, 19)
@@ -751,8 +823,8 @@ static func _add_weather(root: Node3D) -> void:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.alpha_scissor_threshold = 0.5
-	m.albedo_texture = leaf_texture()
-	m.albedo_color = Color(0.62, 0.07, 0.06)
+	m.albedo_texture = scrap_texture()
+	m.albedo_color = Color(0.09, 0.08, 0.085)
 	qm.material = m
 	leaves.draw_pass_1 = qm
 
