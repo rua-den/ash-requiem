@@ -9,6 +9,9 @@ var restart_button: Button
 var menu_button: Button
 var title_label: Label
 var rows: Dictionary = {}
+## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
+const INPUT_GRACE_SECONDS := 0.6
+var _shown_msec := 0
 
 func _init() -> void:
 	layer = 50
@@ -29,8 +32,16 @@ func show_results(stats: Dictionary) -> void:
 	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
 	_put("kills", str(int(stats.get("kills", 0))))
+	_shown_msec = Time.get_ticks_msec()
 	visible = true
 	restart_button.grab_focus.call_deferred()
+
+func accepting_input() -> bool:
+	return visible and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
+
+func _input(event: InputEvent) -> void:
+	if visible and not accepting_input() and (event.is_action_pressed("ui_accept") or event.is_action_pressed("attack") or event is InputEventMouseButton):
+		get_viewport().set_input_as_handled()
 
 func _put(key: String, value: String) -> void:
 	(rows[key] as Label).text = value
@@ -89,6 +100,8 @@ func _button(parent: Node, text: String, callback: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0, 44)
 	b.focus_mode = Control.FOCUS_ALL
 	AshUiTheme.style_button(b, 22)
-	b.pressed.connect(callback)
+	b.pressed.connect(func() -> void:
+		if accepting_input():
+			callback.call())
 	parent.add_child(b)
 	return b

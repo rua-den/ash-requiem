@@ -279,6 +279,9 @@ func _finish(outcome: String) -> void:
 	if finished:
 		return
 	finished = true
+	if player != null and player.get("collector") != null:
+		player.get("collector").set_process_input(false)  # no attack/jump presses reach combat after the run ends
+		player.get("collector").reset_input()
 	stats.observe_style(style_meter.snapshot())
 	_last_summary = stats.summary(elapsed, outcome)
 	if results != null:
