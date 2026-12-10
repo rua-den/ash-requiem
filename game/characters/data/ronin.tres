@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://game/characters/kits/ronin_kit.gd" id="2_kit"]
+[ext_resource type="PackedScene" path="res://game/characters/models/ronin_rigged.tscn" id="3_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -17,4 +18,5 @@ ability_cooldown = 0.0
 passive_name = "Stilled Breath"
 passive_text = "Issen slow-motion lasts three times longer. The world waits for the finishing cut."
 unlocked_by_default = true
+model_scene = ExtResource("3_model")
 kit_script = ExtResource("2_kit")
