@@ -2,7 +2,7 @@
 
 **Status:** protected scope catalog
 
-Every implementation unit has a stable feature ID. Feature IDs are never reused. Detailed work begins by copying `docs/templates/FEATURE_SPEC.md` into `docs/features/<feature-id>-<slug>.md` and resolving every placeholder before the feature becomes `READY`.
+Every implementation unit has a stable feature ID. Feature IDs are never reused. Each entry is the feature's whole spec; no separate packet is required.
 
 ## Catalog rules
 

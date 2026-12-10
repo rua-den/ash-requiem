@@ -31,19 +31,11 @@ Build a replayable 5–10 minute Windows Combat Lab vertical slice where one cha
 
 The prototype is not an open world, campaign, loot ARPG, roguelite, multiplayer game, mobile/web project, multi-character roster, multi-weapon production, generic combat framework, or final-content production.
 
-## Required session read order
+## Start here
 
-1. `AGENTS.md` or `CLAUDE.md`
-2. `docs/INDEX.md`
-3. `docs/PROJECT_CHARTER.md`
-4. `docs/GAMEPLAY_CONTRACT.md`
-5. `docs/PLAN_REVIEW.md`
-6. `docs/PROJECT_STATUS.json`
-7. `docs/FEATURE_WORKFLOW.md`
-8. `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md`
-9. the active feature spec
-10. referenced accepted ADRs
-11. `docs/EXECUTION_PROTOCOL.md`
+1. `AGENTS.md` (rules) and the `ash-dev` skill (how to work)
+2. `docs/PROJECT_STATUS.json` (current phase)
+3. `game/README.md` (where code lives)
 
 ## Feature gates
 
@@ -93,4 +85,4 @@ PowerShell:
 - **P6:** style, feedback, second enemy, and performance.
 - **P7:** complete Combat Lab vertical slice.
 
-See `docs/ROADMAP.md`, `docs/FEATURE_CATALOG.md`, `docs/FEATURE_WORKFLOW.md`, and `docs/features/P0-F02-clean-godot-bootstrap.md`.
+See `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md`.

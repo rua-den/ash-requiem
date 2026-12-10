@@ -22,7 +22,7 @@ Prefer:
 - clearly documented CC0/public-domain material;
 - commercially compatible assets with explicit attribution requirements.
 
-Project-owned primitives still receive an `asset_manifest.csv` row when they become persistent production placeholders, using `PROJECT_OWNED` as the license/source class.
+Project-owned primitives need no record.
 
 ## 3. GDQuest RoboBlast policy
 
@@ -124,38 +124,10 @@ Before adding a third-party item:
 2. Save the exact source URL and version/commit.
 3. Read the complete license/EULA.
 4. Confirm commercial game distribution, modification, platform distribution, and attribution rights.
-5. Add a row to `docs/asset_manifest.csv`.
-6. Add detailed provenance to `docs/provenance.md` when code or a nontrivial asset is involved.
-7. Add required notice text to `THIRD_PARTY_NOTICES.md`.
-8. Place the file only in the declared path.
-9. Run governance validation.
-10. Include license review in feature review.
+5. Add required notice text to `THIRD_PARTY_NOTICES.md` (source, license, author).
+6. Place the file under `game/` or `spikes/` only.
 
 Documentation must land before or in the same commit as the imported material, never later.
-
-## 7. Manifest fields
-
-`docs/asset_manifest.csv` records:
-
-- stable ID;
-- local path;
-- kind;
-- title/description;
-- author;
-- authoritative source URL;
-- source version/commit;
-- SPDX or exact license name;
-- license proof URL/path;
-- commercial use allowed;
-- modification allowed;
-- attribution required;
-- share-alike/coproyleft notes;
-- imported/created date;
-- importing feature;
-- status;
-- notes.
-
-Valid statuses are `APPROVED`, `PROJECT_OWNED`, `REJECTED`, and `REMOVED`. Only `APPROVED` and `PROJECT_OWNED` may correspond to active repository files.
 
 ## 8. Direct code reuse
 

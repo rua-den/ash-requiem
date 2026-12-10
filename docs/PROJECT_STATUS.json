@@ -1,521 +1,74 @@
 {
-  "schema_version": 1,
-  "goal_lock": {
-    "id": "AR-CLV1",
-    "revision": 1,
-    "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
-  },
+  "goal_id": "AR-CLV1",
   "active_phase": "P3",
   "active_features": [
     "P3-F02"
   ],
-  "max_parallel_lanes": 3,
   "phases": {
-    "P0": {
-      "status": "PASS",
-      "gate_evidence": [
-        "docs/evidence/P0/phase-gate-report.md"
-      ],
-      "verified_commit": "0e517909fcd08ba568111ba1a640324d61349c14"
-    },
-    "P1": {
-      "status": "PASS",
-      "gate_evidence": [
-        "docs/evidence/P1/phase-gate-report.md"
-      ],
-      "verified_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8",
-      "notes": "The four spikes and synthesis meet the P1 exit gate under the accepted design ADRs."
-    },
-    "P2": {
-      "status": "PASS",
-      "gate_evidence": [
-        "docs/evidence/P2/phase-gate-report.md"
-      ],
-      "verified_commit": "a976df7fd12e882ff8761e085bcb96f2b58563ad",
-      "notes": "Integrated combat core verified on exact Windows and headless suite. P2-F07-M01 accepted as formatting-only. Physical standard-gamepad proof remains assigned to P7-F04."
-    },
-    "P3": {
-      "status": "IN_PROGRESS",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P4": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P5": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P6": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    },
-    "P7": {
-      "status": "PLANNED",
-      "gate_evidence": [],
-      "verified_commit": null
-    }
+    "P0": "PASS",
+    "P1": "PASS",
+    "P2": "PASS",
+    "P3": "IN_PROGRESS",
+    "P4": "PLANNED",
+    "P5": "PLANNED",
+    "P6": "PLANNED",
+    "P7": "PLANNED"
   },
   "features": {
-    "P0-F01": {
-      "status": "PASS",
-      "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
-      "gate_evidence": "docs/evidence/P0-F01/gate.json",
-      "test_evidence": [
-        "docs/evidence/P0-F01/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P0-F01/review-report.md",
-        "docs/PLAN_REVIEW.md"
-      ],
-      "playtest_evidence": [],
-      "verified_commit": "4f282633ea59f0a621b46f6273b640ab1f0dd6f1",
-      "blockers": []
-    },
-    "P0-F02": {
-      "status": "PASS",
-      "spec": "docs/features/P0-F02-clean-godot-bootstrap.md",
-      "gate_evidence": "docs/evidence/P0-F02/gate.json",
-      "test_evidence": [
-        "docs/evidence/P0-F02/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P0-F02/readiness-review.md",
-        "docs/evidence/P0-F02/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P0-F02/operational-smoke-report.md"
-      ],
-      "verified_commit": "b11a7e97202015f92300e22b0db2b2e73fee938a",
-      "blockers": []
-    },
-    "P0-F03": {
-      "status": "PASS",
-      "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
-      "gate_evidence": "docs/evidence/P0-F03/gate.json",
-      "test_evidence": [
-        "docs/evidence/P0-F03/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P0-F03/readiness-review.md",
-        "docs/evidence/P0-F03/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P0-F03/operational-smoke-report.md",
-        "docs/evidence/P0-F03/reference-environment.md"
-      ],
-      "verified_commit": "e05f88e3109dad4f336265f31a44c5e2134dc742",
-      "blockers": [],
-      "notes": "All ten cases, both physical sessions, Windows export, scope review and DoD passed. Required delivery CI is tracked against the PR and main commits."
-    },
-    "P0-F04": {
-      "status": "PASS",
-      "spec": "docs/features/P0-F04-test-harness.md",
-      "blockers": [],
-      "notes": "All six cases, local and hosted harness proof, implementation review and DoD passed. Required product delivery Governance is recorded by the PR and main runs.",
-      "gate_evidence": "docs/evidence/P0-F04/gate.json",
-      "review_evidence": [
-        "docs/evidence/P0-F04/readiness-review.md",
-        "docs/evidence/P0-F04/review-report.md"
-      ],
-      "verified_commit": "363bc903c85b7ab715263e7f304b8292be850b19",
-      "test_evidence": [
-        "docs/evidence/P0-F04/test-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P0-F04/operational-smoke-report.md"
-      ]
-    },
-    "P0-F05": {
-      "status": "PASS",
-      "spec": "docs/features/P0-F05-provenance-enforcement.md",
-      "blockers": [],
-      "notes": "Final candidate 4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f passed T01-T10, 35 Python regressions, marker-verified hosted QA, strict Godot regressions, full scope review and DoD. Completion-head/main Governance are delivery checks.",
-      "gate_evidence": "docs/evidence/P0-F05/gate.json",
-      "review_evidence": [
-        "docs/evidence/P0-F05/readiness-review.md",
-        "docs/evidence/P0-F05/review-report.md"
-      ],
-      "test_evidence": [
-        "docs/evidence/P0-F05/test-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P0-F05/operational-smoke-report.md"
-      ],
-      "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
-    },
-    "P0-F06": {
-      "status": "PASS",
-      "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
-      "gate_evidence": "docs/evidence/P0-F06/gate.json",
-      "blockers": [],
-      "notes": "Final candidate 5cc20b6cc123f629f057e67965776f7cd284fecc passes T01-T08 after ADR-0010 regression repair. Final PR/main Governance, permanent Linux/Windows CI and marker-verified controlled-failure QA pass; scope review and DoD complete.",
-      "test_evidence": [
-        "docs/evidence/P0-F06/test-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P0-F06/operational-smoke-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P0-F06/readiness-review.md",
-        "docs/evidence/P0-F06/review-report.md"
-      ],
-      "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
-    },
-    "P1-F01": {
-      "status": "PASS",
-      "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
-      "gate_evidence": "docs/evidence/P1-F01/gate.json",
-      "blockers": [],
-      "notes": "Final candidate 896079c5469d38f2c6a54fb0c984a401324de1ab passed T01-T10. Exact Governance/P0 regression CI and ADR-0012-authorized 56x2 deterministic probe plus 1280x720 A/B captures pass. Evidence direction: ORTHO/FIXED/DYNAMIC/BOOM_SHORTEN; binding ADR remains P1-F05.",
-      "test_evidence": [
-        "docs/evidence/P1-F01/test-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P1-F01/playtest-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P1-F01/readiness-review.md",
-        "docs/evidence/P1-F01/review-report.md"
-      ],
-      "verified_commit": "896079c5469d38f2c6a54fb0c984a401324de1ab"
-    },
-    "P1-F02": {
-      "status": "PASS",
-      "spec": "docs/features/P1-F02-manual-direction-soft-and-hard-targeting-spike.md",
-      "gate_evidence": "docs/evidence/P1-F02/gate.json",
-      "blockers": [],
-      "notes": "ADR-0023 records bounded soft aim and explicit hard lock. The exact rebased product passed T01–T10 and independent scope, implementation and visual review.",
-      "test_evidence": ["docs/evidence/P1-F02/test-report.md"],
-      "playtest_evidence": ["docs/evidence/P1-F02/playtest-report.md"],
-      "review_evidence": ["docs/evidence/P1-F02/review-report.md"],
-      "verified_commit": "51c0b85661a9bcf432f22a3870e23d17520f5593"
-    },
-    "P1-F03": {
-      "status": "PASS",
-      "spec": "docs/features/P1-F03-one-hit-feel-and-hit-query-spike.md",
-      "gate_evidence": "docs/evidence/P1-F03/gate.json",
-      "blockers": [],
-      "notes": "Disposable one-hit-feel candidate passed T01-T11. ADR-0018 records the gameplay decision, ADR-0019 the exact-runtime T10 evidence, and ADR-0020 the P1-F04 planning handoff.",
-      "test_evidence": ["docs/evidence/P1-F03/test-report.md"],
-      "playtest_evidence": ["docs/evidence/P1-F03/playtest-report.md"],
-      "review_evidence": ["docs/evidence/P1-F03/review-report.md"],
-      "verified_commit": "18656758b7d3a2d4cfc03cb2a9986dc033b58373"
-    },
-    "P1-F04": {
-      "status": "PASS",
-      "spec": "docs/features/P1-F04-issen-input-and-timing-spike.md",
-      "gate_evidence": "docs/evidence/P1-F04/gate.json",
-      "blockers": [],
-      "notes": "ADR-0021 records Issen timing and per-overhead True eligibility. T01–T11 and independent review passed. The next planning handoff is P1-F02.",
-      "test_evidence": ["docs/evidence/P1-F04/test-report.md"],
-      "playtest_evidence": ["docs/evidence/P1-F04/playtest-report.md"],
-      "review_evidence": ["docs/evidence/P1-F04/review-report.md"],
-      "verified_commit": "3b14a2e3216113d0081f9f4efa5b4949a867902f"
-    },
-    "P1-F05": {
-      "status": "PASS",
-      "spec": "docs/features/P1-F05-spike-synthesis-and-production-boundary.md",
-      "gate_evidence": "docs/evidence/P1-F05/gate.json",
-      "blockers": [],
-      "notes": "T01–T06 and independent review are bound to the exact four-spike synthesis. The phase gate records all five witnesses.",
-      "test_evidence": [
-        "docs/evidence/P1-F05/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P1-F05/review-report.md"
-      ],
-      "verified_commit": "e02fb59815809d27b564b4d87e2ed824094d48e8"
-    },
-    "P2-F01": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F01-timestamped-input-collector-and-buffer.md",
-      "blockers": [],
-      "notes": "Exact input collector candidate passed T01–T10 and independent review. ADR-0025 assigns physical controller proof to P2-F02.",
-      "gate_evidence": "docs/evidence/P2-F01/gate.json",
-      "verified_commit": "21738502229feb1611081b32de75217f8cc0deb5",
-      "test_evidence": [
-        "docs/evidence/P2-F01/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F01/review-report.md"
-      ]
-    },
-    "P2-F02": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F02-camera-relative-player-motor.md",
-      "blockers": [],
-      "notes": "All thirteen cases passed on the reviewed corrected motor candidate. ADR-0027 applies to the exact physical keyboard build and captures.",
-      "gate_evidence": "docs/evidence/P2-F02/gate.json",
-      "verified_commit": "52679df774b0b7d7ea2950d70df30d6a7833a464",
-      "test_evidence": [
-        "docs/evidence/P2-F02/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F02/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F02/playtest-report.md"
-      ]
-    },
-    "P2-F03": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F03-production-combat-camera.md",
-      "blockers": [],
-      "notes": "All nine cases passed on the exact independently reviewed camera candidate. ADR-0028 applies to its native visual evidence.",
-      "gate_evidence": "docs/evidence/P2-F03/gate.json",
-      "verified_commit": "63d3c60741526df5d3658731d27ef926ff1d99fb",
-      "test_evidence": [
-        "docs/evidence/P2-F03/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F03/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F03/playtest-report.md"
-      ]
-    },
-    "P2-F04": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F04-production-target-selector.md",
-      "blockers": [],
-      "notes": "All eight cases passed on the independently reviewed native selector candidate.",
-      "gate_evidence": "docs/evidence/P2-F04/gate.json",
-      "verified_commit": "82892a0dd69711dbd73deb8a0df00cb14a259602",
-      "test_evidence": [
-        "docs/evidence/P2-F04/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F04/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F04/playtest-report.md"
-      ]
-    },
-    "P2-F05": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F05-combat-action-resource-and-validator.md",
-      "blockers": [],
-      "notes": "All seven required cases and independent Stage B passed on the verified candidate.",
-      "gate_evidence": "docs/evidence/P2-F05/gate.json",
-      "verified_commit": "688d8255abfc0af9d18d5081d2b0c516c269fae2",
-      "test_evidence": ["docs/evidence/P2-F05/test-report.md"],
-      "review_evidence": ["docs/evidence/P2-F05/review-report.md"]
-    },
-    "P2-F06": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F06-action-runner-and-authored-transitions.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P2-F06/gate.json",
-      "notes": "Exact native retest closed T06. All eight cases and independent Stage B passed on the frozen candidate.",
-      "verified_commit": "989b387c3240d15cf5c59d129f723b0169758ca6",
-      "test_evidence": ["docs/evidence/P2-F06/test-report.md"],
-      "review_evidence": ["docs/evidence/P2-F06/review-report.md"],
-      "playtest_evidence": ["docs/evidence/P2-F06/playtest-report.md"]
-    },
-    "P2-F07": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F07-animation-driver-and-normalized-windows.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P2-F07/gate.json",
-      "notes": "All six mandatory cases and independent Stage B passed. P2-F07-M01 is tracked for P2 closure.",
-      "verified_commit": "2f56b5631de6b2106c04bdd63e770928c3abbccb",
-      "test_evidence": ["docs/evidence/P2-F07/test-report.md"],
-      "review_evidence": ["docs/evidence/P2-F07/review-report.md"],
-      "playtest_evidence": ["docs/evidence/P2-F07/playtest-report.md"]
-    },
-    "P2-F08": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F08-hit-system.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P2-F08/gate.json",
-      "verified_commit": "d8e2bf319a0c61edf1cc2f28d73a3c64bd87c274",
-      "notes": "T01–T08, exact native Windows hit, independent Stage B, scope and DoD passed.",
-      "test_evidence": [
-        "docs/evidence/P2-F08/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F08/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F08/playtest-report.md"
-      ]
-    },
-    "P2-F09": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F09-local-hitstop-and-combat-clocks.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P2-F09/gate.json",
-      "verified_commit": "7a0b7a0f209814b70a972b78f1fc57cda0d1c3d0",
-      "notes": "T01–T07, exact native Windows hitstop, independent Stage B, scope and DoD passed.",
-      "test_evidence": [
-        "docs/evidence/P2-F09/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F09/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F09/playtest-report.md"
-      ]
-    },
-    "P2-F10": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F10-combat-debug-overlay-and-telemetry.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P2-F10/gate.json",
-      "verified_commit": "77de5b88791a7e44eac49981d6d5e9801c68adc6",
-      "notes": "T01–T07, exact native Windows development and release overlay, independent Stage B, scope and DoD passed.",
-      "test_evidence": [
-        "docs/evidence/P2-F10/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F10/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F10/playtest-report.md"
-      ]
-    },
-    "P2-F11": {
-      "status": "PASS",
-      "spec": "docs/features/P2-F11-production-core-automated-tests.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P2-F11/gate.json",
-      "verified_commit": "74c5273fd20b619a23b80e9af218cff06b93eb99",
-      "notes": "T01–T07, repeated canonical suites, controlled failure, exact native Windows replay and Stage B passed. Phase P2 closure is separate.",
-      "test_evidence": [
-        "docs/evidence/P2-F11/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P2-F11/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P2-F11/playtest-report.md"
-      ]
-    },
-    "P3-F01": {
-      "status": "PASS",
-      "spec": "docs/features/P3-F01-light-ground-chain.md",
-      "blockers": [],
-      "gate_evidence": "docs/evidence/P3-F01/gate.json",
-      "verified_commit": "2589f184ba55767f303d542c00a0e7852f35600d",
-      "notes": "T01–T07, exact native three-hit chain, independent responsiveness observations and Stage B passed.",
-      "test_evidence": [
-        "docs/evidence/P3-F01/test-report.md"
-      ],
-      "review_evidence": [
-        "docs/evidence/P3-F01/review-report.md"
-      ],
-      "playtest_evidence": [
-        "docs/evidence/P3-F01/playtest-report.md"
-      ]
-    },
-    "P3-F02": {
-      "status": "READY",
-      "spec": "docs/features/P3-F02-heavy-or-delayed-branch.md",
-      "gate_evidence": "docs/evidence/P3-F02/gate.json",
-      "blockers": []
-    },
-    "P3-F03": {
-      "status": "PLANNED"
-    },
-    "P3-F04": {
-      "status": "PLANNED"
-    },
-    "P3-F05": {
-      "status": "PLANNED"
-    },
-    "P3-F06": {
-      "status": "PLANNED"
-    },
-    "P3-F07": {
-      "status": "PLANNED"
-    },
-    "P3-F08": {
-      "status": "PLANNED"
-    },
-    "P4-F01": {
-      "status": "PLANNED"
-    },
-    "P4-F02": {
-      "status": "PLANNED"
-    },
-    "P4-F03": {
-      "status": "PLANNED"
-    },
-    "P4-F04": {
-      "status": "PLANNED"
-    },
-    "P4-F05": {
-      "status": "PLANNED"
-    },
-    "P4-F06": {
-      "status": "PLANNED"
-    },
-    "P5-F01": {
-      "status": "PLANNED"
-    },
-    "P5-F02": {
-      "status": "PLANNED"
-    },
-    "P5-F03": {
-      "status": "PLANNED"
-    },
-    "P5-F04": {
-      "status": "PLANNED"
-    },
-    "P5-F05": {
-      "status": "PLANNED"
-    },
-    "P5-F06": {
-      "status": "PLANNED"
-    },
-    "P5-F07": {
-      "status": "PLANNED"
-    },
-    "P6-F01": {
-      "status": "PLANNED"
-    },
-    "P6-F02": {
-      "status": "PLANNED"
-    },
-    "P6-F03": {
-      "status": "PLANNED"
-    },
-    "P6-F04": {
-      "status": "PLANNED"
-    },
-    "P6-F05": {
-      "status": "PLANNED"
-    },
-    "P6-F06": {
-      "status": "PLANNED"
-    },
-    "P7-F01": {
-      "status": "PLANNED"
-    },
-    "P7-F02": {
-      "status": "PLANNED"
-    },
-    "P7-F03": {
-      "status": "PLANNED"
-    },
-    "P7-F04": {
-      "status": "PLANNED"
-    },
-    "P7-F05": {
-      "status": "PLANNED"
-    },
-    "P7-F06": {
-      "status": "PLANNED"
-    }
-  },
-  "last_updated": {
-    "date": "2026-12-07",
-    "by": "Claude Code governance maintenance (ADR-0032)",
-    "reason": "Migrate the single active_feature to the ADR-0032 active_features lane list with the cap of three. No feature status changes; P3-F02 remains READY."
+    "P0-F01": "PASS",
+    "P0-F02": "PASS",
+    "P0-F03": "PASS",
+    "P0-F04": "PASS",
+    "P0-F05": "PASS",
+    "P0-F06": "PASS",
+    "P1-F01": "PASS",
+    "P1-F02": "PASS",
+    "P1-F03": "PASS",
+    "P1-F04": "PASS",
+    "P1-F05": "PASS",
+    "P2-F01": "PASS",
+    "P2-F02": "PASS",
+    "P2-F03": "PASS",
+    "P2-F04": "PASS",
+    "P2-F05": "PASS",
+    "P2-F06": "PASS",
+    "P2-F07": "PASS",
+    "P2-F08": "PASS",
+    "P2-F09": "PASS",
+    "P2-F10": "PASS",
+    "P2-F11": "PASS",
+    "P3-F01": "PASS",
+    "P3-F02": "READY",
+    "P3-F03": "PLANNED",
+    "P3-F04": "PLANNED",
+    "P3-F05": "PLANNED",
+    "P3-F06": "PLANNED",
+    "P3-F07": "PLANNED",
+    "P3-F08": "PLANNED",
+    "P4-F01": "PLANNED",
+    "P4-F02": "PLANNED",
+    "P4-F03": "PLANNED",
+    "P4-F04": "PLANNED",
+    "P4-F05": "PLANNED",
+    "P4-F06": "PLANNED",
+    "P5-F01": "PLANNED",
+    "P5-F02": "PLANNED",
+    "P5-F03": "PLANNED",
+    "P5-F04": "PLANNED",
+    "P5-F05": "PLANNED",
+    "P5-F06": "PLANNED",
+    "P5-F07": "PLANNED",
+    "P6-F01": "PLANNED",
+    "P6-F02": "PLANNED",
+    "P6-F03": "PLANNED",
+    "P6-F04": "PLANNED",
+    "P6-F05": "PLANNED",
+    "P6-F06": "PLANNED",
+    "P7-F01": "PLANNED",
+    "P7-F02": "PLANNED",
+    "P7-F03": "PLANNED",
+    "P7-F04": "PLANNED",
+    "P7-F05": "PLANNED",
+    "P7-F06": "PLANNED"
   }
 }
