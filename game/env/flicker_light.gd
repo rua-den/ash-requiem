@@ -1,6 +1,6 @@
 class_name AshFlickerLight
 extends OmniLight3D
-## Lantern light with cheap layered-sine flicker. No shadows, no allocations per frame.
+## Brazier light with cheap layered-sine flicker. No shadows, no allocations per frame.
 
 var base_energy := 2.0
 var amount := 0.18

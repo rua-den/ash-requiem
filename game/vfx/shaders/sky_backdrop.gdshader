@@ -1,8 +1,8 @@
 shader_type canvas_item;
-// Screen-space night sky behind the 3D arena: bruised grey-crimson clouds, blood moon,
-// low mist sea. Only visible where the ground ends (arena edge) because the camera is orthographic.
+// Screen-space night sky behind the 3D arena: bruised grey-crimson clouds, a sickly ember moon
+// veiled by smoke, a burning gothic skyline, low mist sea. Only visible where the ground ends (arena edge) because the camera is orthographic.
 uniform vec2 moon_pos = vec2(0.33, 0.15);
-uniform float moon_radius = 0.075;
+uniform float moon_radius = 0.048;
 uniform vec4 sky_top : source_color = vec4(0.06, 0.05, 0.075, 1.0);
 uniform vec4 sky_mid : source_color = vec4(0.2, 0.17, 0.21, 1.0);
 uniform vec4 glow_color : source_color = vec4(0.55, 0.14, 0.13, 1.0);
@@ -43,16 +43,19 @@ void fragment() {
 	// blood-red glow low on the horizon, strongest toward the moon side
 	float hg = exp(-pow((uv.y - horizon) * 5.0, 2.0)) * (0.55 + 0.45 * smoothstep(0.0, 1.0, uv.x));
 	col += glow_color.rgb * hg * 0.55 * (0.6 + 0.6 * c);
-	// moon
+	// moon: small, sickly ember-red, half swallowed by drifting smoke
 	vec2 md = (uv - moon_pos) * vec2(aspect, 1.0);
 	float d = length(md);
-	float disc = 1.0 - smoothstep(moon_radius - 0.003, moon_radius + 0.002, d);
-	float crater = fbm(md * 18.0 + 3.0);
-	vec3 moon_col = mix(vec3(0.95, 0.82, 0.76), vec3(0.72, 0.58, 0.56), smoothstep(0.35, 0.7, crater));
-	float halo = exp(-d * 7.0) * 0.5 + exp(-d * 2.6) * 0.18;
-	col += vec3(0.8, 0.35, 0.3) * halo * 0.65;
-	// clouds drift across the moon
-	col = mix(col, moon_col * 1.15, disc * (1.0 - cloud * 0.55));
+	float disc = 1.0 - smoothstep(moon_radius - 0.003, moon_radius + 0.003, d);
+	float crater = fbm(md * 22.0 + 3.0);
+	vec3 moon_col = mix(vec3(0.72, 0.3, 0.2), vec3(0.42, 0.14, 0.11), smoothstep(0.35, 0.7, crater));
+	float halo = exp(-d * 8.0) * 0.45 + exp(-d * 3.0) * 0.14;
+	col += vec3(0.7, 0.2, 0.12) * halo * 0.6;
+	vec2 vp = vec2(uv.x * aspect * 2.4 - TIME * 0.02, uv.y * 7.0 + TIME * 0.006);
+	float veil = smoothstep(0.38, 0.7, fbm(vp + fbm(vp * 1.7) * 0.8));
+	veil = clamp(veil * 0.85 + cloud * 0.3 + (1.0 - smoothstep(0.0, 0.1, abs(uv.y - moon_pos.y - 0.02))) * 0.25, 0.0, 0.92);
+	col = mix(col, moon_col, disc * (1.0 - veil));
+	col = mix(col, vec3(0.1, 0.07, 0.08), disc * veil * 0.35);
 	// the capital burning on the horizon: smoke columns lit from below, fire glow, skyline
 	float base = horizon - 0.07;
 	if (uv.y > base - 0.42 && uv.y < base + 0.2) {
@@ -62,7 +65,11 @@ void fragment() {
 		float h1 = hash(vec2(cid, 3.0));
 		float h2 = hash(vec2(cid, 9.0));
 		float bh = 0.02 + 0.04 * h1 + (h2 > 0.82 ? 0.05 : 0.0);
-		float roof = (h1 > 0.55) ? (0.5 - abs(fract(cx) - 0.5)) * 0.03 : 0.0;
+		// tall cells carry steep spires, mid cells crenellations, the rest stay flat or broken
+		float tri = 1.0 - abs(fract(cx) - 0.5) * 2.0;
+		float roof = (h1 > 0.7) ? pow(max(tri, 0.0), 2.2) * 0.075 : 0.0;
+		roof += (h1 > 0.3 && h1 <= 0.55) ? step(0.5, fract(cx * 3.0)) * 0.008 : 0.0;
+		roof -= (h2 > 0.9 && h1 <= 0.3) ? step(0.55, fract(cx * 1.7)) * 0.025 : 0.0;
 		float top = base + 0.01 - bh - roof;
 		float t = TIME;
 		float fire_col = step(0.62, h2);
