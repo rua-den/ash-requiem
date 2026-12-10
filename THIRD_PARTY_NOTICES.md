@@ -25,3 +25,7 @@ Weapon meshes by Quaternius (https://quaternius.com), released under Creative Co
 - LowPoly Medieval Weapons (Sept 2018), https://opengameart.org/content/lowpoly-medieval-weapons : `Claymore` (Katana), `Dagger` and `Dagger_2` (Ember & Rime), `Scythe` (Gravechain head), `Bow_Evil` and `Arrow` (Ashen Longbow), as OBJ + MTL in `game/weapons/third_party/quaternius_medieval_weapons/`.
 
 The files are unmodified; recolouring and scaling happen at runtime through Godot materials (`game/weapons/framework/weapon_model.gd`). The Radiant Fists gauntlets are built from Godot primitives and need no notice.
+
+## Quaternius Superhero + Universal Animation Library (CC0, alternative character, unused by the game)
+
+Superhero Male model and the UAL Standard animation clips by Quaternius (https://quaternius.com), released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Obtained through the Godot Asset Library entry "Quaternius_IK_Rigged" (asset 5235, CC0), repository https://codeberg.org/jamesonBradfield/Quaternius_IK_Rigged_with_animations at commit 5c4dae72e49ad4e5959571e00a25d3d872cacba5; its LICENSE file (CC0 1.0) ships as `game/characters/models/third_party/quaternius_superhero/LICENSE.txt`. The Universal Animation Library page (https://quaternius.com/packs/universalanimationlibrary.html) states CC0 for the Standard tier. Files are unmodified; per-file provenance is in `docs/asset_manifest.csv`. Used only by `game/characters/models/superhero_male_rigged.tscn`.
