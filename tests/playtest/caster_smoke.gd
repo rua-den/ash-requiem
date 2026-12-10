@@ -1,0 +1,193 @@
+extends SceneTree
+
+const CASTER := preload("res://game/enemy/caster/caster.tscn")
+
+class FakePlayer extends Node3D:
+	var calls: Array = []
+	var result := "hit"
+	var motor := Node3D.new()
+	func _init() -> void:
+		motor.name = "Motor"
+		add_child(motor)
+	func receive_enemy_attack(payload: Dictionary) -> String:
+		calls.append(payload)
+		return result
+	func is_dead() -> bool:
+		return false
+
+var _fail := 0
+
+func _check(ok: bool, msg: String) -> void:
+	print(("PASS " if ok else "FAIL ") + msg)
+	if not ok:
+		_fail += 1
+
+func _step(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _fresh(caster_pos: Vector3, id: int) -> Dictionary:
+	var r := Node3D.new()
+	root.add_child(r)
+	var pl := FakePlayer.new()
+	r.add_child(pl)
+	var dir := AshGruntDirector.new()
+	r.add_child(dir)
+	var c: AshCaster = CASTER.instantiate()
+	r.add_child(c)
+	c.global_position = caster_pos
+	c.setup(pl, dir, id, 14.0)
+	return {"root": r, "player": pl, "caster": c}
+
+func _wait_state(c: AshCaster, st: AshCaster.State, frames: int) -> bool:
+	for i in frames:
+		await _step(1)
+		if c.state == st:
+			return true
+	return false
+
+func _run() -> void:
+	await _kite_tests()
+	await _fire_tests()
+	await _guard_tests()
+	await _death_tests()
+	await _pool_tests()
+	print("SMOKE_RESULT fail=%d" % _fail)
+	quit(1 if _fail > 0 else 0)
+
+func _kite_tests() -> void:
+	var f := _fresh(Vector3(3, 0, 0), 101)
+	var c: AshCaster = f.caster
+	var d0 := c.global_position.distance_to(Vector3.ZERO)
+	await _step(40)
+	var d1 := c.global_position.distance_to(Vector3.ZERO)
+	_check(d1 > d0 + 1.0 and c.state == AshCaster.State.REPOSITION, "caster backs off when player is close (%.2f -> %.2f)" % [d0, d1])
+	_check(c.bolts_fired == 0, "no bolt before first-attack delay")
+	f.root.queue_free()
+	var f2 := _fresh(Vector3(13, 0, 0), 102)
+	var c2: AshCaster = f2.caster
+	await _step(40)
+	_check(c2.global_position.distance_to(Vector3.ZERO) < 13.0 - 0.5, "caster closes in when player is far")
+	f2.root.queue_free()
+
+func _fire_tests() -> void:
+	var f := _fresh(Vector3(7, 0, 0), 101)
+	var c: AshCaster = f.caster
+	var pl: FakePlayer = f.player
+	var tele: Array = []
+	c.attack_telegraphed.connect(func(_c, w): tele.append(w))
+	var got := await _wait_state(c, AshCaster.State.WINDUP, 200)
+	_check(got and tele.size() == 1 and is_equal_approx(tele[0], c.tuning.windup_seconds), "telegraph signal emitted at windup start")
+	_check(c.get_node("Telegraph").visible and c.bolts_fired == 0, "telegraph visible, no bolt during windup")
+	var th: Dictionary = c.get_threat()
+	_check(bool(th.threatening) and not bool(th.in_cue) and bool(th.ranged), "get_threat: threatening, not yet in cue")
+	await _step(int((c.tuning.windup_seconds - c.tuning.cue_seconds * 0.5) * 60.0))
+	_check(bool(c.get_threat().in_cue) and c.bolts_fired == 0, "in_cue just before firing")
+	await _step(10)
+	_check(c.bolts_fired == 1, "bolt fired after windup")
+	var hit := false
+	for i in 120:
+		await _step(1)
+		if pl.calls.size() > 0:
+			hit = true
+			break
+	_check(hit and is_equal_approx(float(pl.calls[0].damage), c.tuning.damage) and String(pl.calls[0].attack) == "caster_bolt", "bolt damages player")
+	await _step(2)
+	_check(not is_instance_valid(c.last_bolt), "bolt consumed on hit")
+	f.root.queue_free()
+	# dodge: bolt passes through i-frames and never hits twice
+	var f2 := _fresh(Vector3(7, 0, 0), 101)
+	var pl2: FakePlayer = f2.player
+	pl2.result = "dodge"
+	await _step(200)
+	_check(pl2.calls.size() == 1, "dodged bolt hits once only (%d)" % pl2.calls.size())
+	f2.root.queue_free()
+	# jump over: bolt flies under a high player
+	var f3 := _fresh(Vector3(7, 0, 0), 101)
+	var pl3: FakePlayer = f3.player
+	pl3.motor.global_position = Vector3(0, 3.0, 0)
+	await _step(200)
+	_check(pl3.calls.is_empty(), "bolt passes under an airborne player")
+	f3.root.queue_free()
+
+func _guard_tests() -> void:
+	var f := _fresh(Vector3(7, 0, 0), 101)
+	var pl: FakePlayer = f.player
+	var c: AshCaster = f.caster
+	pl.result = "guard"
+	for i in 200:
+		await _step(1)
+		if pl.calls.size() > 0:
+			break
+	await _step(2)
+	_check(pl.calls.size() == 1 and not is_instance_valid(c.last_bolt) and c.state != AshCaster.State.STAGGER, "guard blocks bolt, no stagger")
+	_check(pl.calls[0].has("attacker") and pl.calls[0].attacker == c, "bolt passes attacker for deflect")
+	f.root.queue_free()
+	var f2 := _fresh(Vector3(7, 0, 0), 101)
+	var pl2: FakePlayer = f2.player
+	var c2: AshCaster = f2.caster
+	pl2.result = "perfect_guard"
+	for i in 200:
+		await _step(1)
+		if pl2.calls.size() > 0:
+			break
+	await _step(2)
+	_check(c2.state == AshCaster.State.STAGGER, "perfect guard staggers caster (%s)" % c2.get_state_label())
+	f2.root.queue_free()
+	# Issen on a winding-up caster
+	var f3 := _fresh(Vector3(3, 0, 0), 101)
+	var c3: AshCaster = f3.caster
+	var got := await _wait_state(c3, AshCaster.State.WINDUP, 200)
+	var hp0: float = c3.get_node("HitReceiver").health
+	var r: Dictionary = c3.receive_issen("true", {"damage": 10.0, "posture": 20.0})
+	await _step(2)
+	_check(got and c3.get_node("HitReceiver").health == hp0 - 10.0 and not bool(r.killed) and c3.get_state_label() == "hitstun" and not c3.get_node("Telegraph").visible, "issen damages and interrupts windup (%s)" % c3.get_state_label())
+	f3.root.queue_free()
+
+func _death_tests() -> void:
+	var f := _fresh(Vector3(6, 0, 0), 101)
+	var c: AshCaster = f.caster
+	var died: Array = []
+	var hits: Array = []
+	c.died.connect(func(_c): died.append(1))
+	c.hit_taken.connect(func(_c, e): hits.append(e))
+	_check(c.get_status().has("burn_s"), "get_status shape")
+	c.get_node("HitReceiver").apply_damage({"damage": 10.0})
+	await _step(2)
+	_check(hits.size() == 1 and c.get_state_label() == "hitstun" and not c.is_dead(), "hit_taken + hitstun")
+	c.get_node("HitReceiver").apply_damage({"damage": 100.0})
+	await _step(2)
+	_check(c.is_dead() and died.size() == 1, "lethal damage -> dead + died emitted")
+	await _step(70)
+	_check(not is_instance_valid(c), "dead caster freed")
+	f.root.queue_free()
+
+func _pool_tests() -> void:
+	var r := Node3D.new()
+	root.add_child(r)
+	var pl := FakePlayer.new()
+	r.add_child(pl)
+	var dir := AshGruntDirector.new()
+	r.add_child(dir)
+	var pool := AshEnemyPool.new(r)
+	pool.prewarm(CASTER, 1)
+	_check(pool.free_count(CASTER) == 1, "pool prewarms caster")
+	var c: AshCaster = pool.acquire(CASTER)
+	c.setup(pl, dir, 201, 14.0)
+	c.unpark(Vector3(7, 0, 0))
+	await _step(1)
+	_check(c.visible and not c.is_dead() and pool.free_count(CASTER) == 0, "acquire + unpark wakes caster")
+	c.get_node("HitReceiver").apply_damage({"damage": 100.0})
+	await _step(70)
+	_check(c.is_dead() and pool.free_count(CASTER) == 1 and not c.visible, "dead caster returns to pool")
+	var c2: AshCaster = pool.acquire(CASTER)
+	c2.setup(pl, dir, 202, 14.0)
+	c2.unpark(Vector3(7, 0, 0))
+	await _step(1)
+	_check(c2 == c and not c2.is_dead() and c2.get_node("HitReceiver").health == c2.tuning.max_health and c2.get_node("Hurtbox").enabled, "reused caster is alive with full health")
+	var got := await _wait_state(c2, AshCaster.State.WINDUP, 200)
+	_check(got, "reused caster attacks again")
+	r.queue_free()

@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/enemy/caster/caster.gd" id="1_caster"]
+[ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
+
+[sub_resource type="SphereShape3D" id="HurtShape"]
+radius = 0.5
+
+[node name="Caster" type="Node3D"]
+script = ExtResource("1_caster")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+position = Vector3(0, 1.0, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_hurtbox")
+receiver_path = NodePath("../HitReceiver")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("HurtShape")
+
+[node name="HitReceiver" type="Node" parent="."]
+script = ExtResource("3_receiver")
+team_id = 2
+max_health = 30.0
