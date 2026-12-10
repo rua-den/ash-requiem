@@ -1,0 +1,252 @@
+extends SceneTree
+
+# Combat Lab encounter: wave script, results metrics, restart cleanliness, caster fallback.
+#   godot --headless --path . --script res://tests/playtest/encounter_smoke.gd
+
+const ARENA := "res://game/playtest/playtest_arena.tscn"
+const LAB := "res://game/playtest/encounter/combat_lab.tres"
+const GRUNT_PATH := "res://game/enemy/grunt.tscn"
+const SEED := 4242
+
+var _failures: Array[String] = []
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	print(("PASS " if condition else "FAIL ") + label)
+	if not condition:
+		_failures.append(label)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func _run() -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	PlaytestSession.fixed_seed = SEED
+	_test_runner()
+	_test_stats()
+	await _test_full_run()
+	await _test_defeat_zero_actions()
+	await _test_restart_soak()
+	await _test_caster_fallback()
+	PlaytestSession.fixed_seed = -1
+	print("ENCOUNTER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	quit(1 if not _failures.is_empty() else 0)
+
+func _new_arena(caster_path := "") -> Node:
+	var arena := (load(ARENA) as PackedScene).instantiate()
+	if caster_path != "":
+		arena.set("caster_scene_path", caster_path)
+	root.add_child(arena)
+	current_scene = arena
+	return arena
+
+func _wait_ready(arena: Node) -> void:
+	for i in 240:
+		await physics_frame
+		if bool(arena.get("ready_ok")):
+			break
+	var player: Node = arena.get("player")
+	player.set("max_health", 99999.0)
+	player.set("health", 99999.0)
+
+# --- pure wave logic ---------------------------------------------------------------------------
+
+func _test_runner() -> void:
+	var def := load(LAB) as AshEncounterDef
+	_check(def != null and def.waves.size() == 3, "combat_lab.tres loads with 3 waves")
+	var runner := AshEncounterRunner.new(def)
+	var started: Array[int] = []
+	var cleared: Array[int] = []
+	var done := [false]
+	runner.wave_started.connect(func(i: int, _t: String) -> void: started.append(i))
+	runner.wave_cleared.connect(func(i: int) -> void: cleared.append(i))
+	runner.completed.connect(func() -> void: done[0] = true)
+	var alive := 0
+	var spawned := {}
+	var since_spawn := 0
+	for tick in 60 * 120:
+		for kind in runner.advance(1.0 / 60.0, alive):
+			spawned[kind] = int(spawned.get(kind, 0)) + 1
+			alive += 1
+			since_spawn = 0
+		since_spawn += 1
+		if alive > 0 and since_spawn > 90:
+			alive = 0  # player kills everything 1.5 s after the last spawn
+		if runner.is_done():
+			break
+	_check(started == [0, 1, 2], "waves start in order %s" % str(started))
+	_check(cleared == [0, 1, 2], "waves clear in order %s" % str(cleared))
+	_check(done[0] and runner.is_done(), "completion fires after the last wave")
+	_check(int(spawned.get(&"grunt", 0)) == 9 and int(spawned.get(&"caster", 0)) == 2 and int(spawned.get(&"elite", 0)) == 1,
+		"spawn totals grunt 9 / caster 2 / elite 1 (%s)" % str(spawned))
+	# Previous-down group must not release while something is alive.
+	var r2 := AshEncounterRunner.new(def)
+	for i in 60:
+		r2.advance(1.0 / 60.0, 0)  # intro (0.5 s) -> wave 1 active, first spawn out at once
+	var out: Array[StringName] = []
+	for i in 60 * 6:
+		out.append_array(r2.advance(1.0 / 60.0, 1))  # something always alive
+	_check(out.size() <= 1, "no PREVIOUS_DOWN spawn while enemies are alive (%d extra)" % out.size())
+	var empty := AshEncounterRunner.new(AshEncounterDef.new())
+	_check(empty.is_done() and empty.advance(1.0, 0).is_empty(), "empty encounter is done and spawns nothing")
+
+# --- metrics -----------------------------------------------------------------------------------
+
+func _test_stats() -> void:
+	var s := AshRunStats.new()
+	var zero := s.summary(0.0, "DEFEAT")
+	_check(zero["rank"] == "D" and zero["max_combo"] == 0 and zero["issen_true"] == 0 and zero["issen_deflect"] == 0
+		and zero["issen_chain"] == 0 and zero["damage_taken"] == 0.0 and zero["kills"] == 0 and zero["time"] == 0.0,
+		"zero-action summary is all zeros / rank D")
+	s.observe_style({})
+	_check(s.best_rank == "D" and s.max_combo == 0, "empty style snapshot keeps defaults")
+	s.on_issen("true")
+	s.on_issen("true")
+	s.on_issen("deflect")
+	s.on_issen("chain")
+	s.on_issen("bogus")
+	s.on_damaged({"outcome": "hit", "damage": 10.0})
+	s.on_damaged({"outcome": "dodge", "damage": 0.0})
+	s.on_damaged({"outcome": "guard", "damage": 2.0})
+	s.on_damaged({"outcome": "hit", "damage": 5.5})
+	s.on_kill()
+	s.observe_style({"rank": "B", "rank_index": 2, "best_combo": 7})
+	s.observe_style({"rank": "C", "rank_index": 1, "best_combo": 3})
+	var sum := s.summary(61.0, "VICTORY")
+	_check(sum["issen_true"] == 2 and sum["issen_deflect"] == 1 and sum["issen_chain"] == 1, "issen counts by kind")
+	_check(is_equal_approx(sum["damage_taken"], 15.5) and sum["hits_taken"] == 2, "only hits count as damage taken")
+	_check(sum["rank"] == "B" and sum["max_combo"] == 7 and sum["kills"] == 1 and sum["time"] == 61.0, "highest rank / max combo retained")
+
+# --- full run through the real arena -------------------------------------------------------------
+
+func _kill_all(arena: Node) -> void:
+	for g in (arena.get("grunts") as Array).duplicate():
+		if is_instance_valid(g) and not g.is_dead():
+			g.call("_die")
+
+func _first_spawn_pos(arena: Node) -> Vector3:
+	for i in 600:
+		await physics_frame
+		var list: Array = arena.get("grunts")
+		if not list.is_empty():
+			return (list[0] as Node3D).global_position
+	return Vector3(INF, 0, INF)
+
+func _run_to_end(arena: Node, seen_paths: Dictionary = {}, max_frames := 9000) -> Array[int]:
+	var waves_seen: Array[int] = []
+	for i in max_frames:
+		await physics_frame
+		var w := int(arena.get("wave"))
+		if w > 0 and (waves_seen.is_empty() or waves_seen[-1] != w):
+			waves_seen.append(w)
+		for g in arena.get("grunts"):
+			seen_paths[(g as Node).scene_file_path] = true
+		_kill_all(arena)
+		if bool(arena.get("finished")):
+			break
+	return waves_seen
+
+func _test_full_run() -> void:
+	var arena := _new_arena()
+	await _wait_ready(arena)
+	_check(arena.get("encounter") != null and arena.get("runner") != null, "play mode uses the combat lab encounter")
+	var player: Node = arena.get("player")
+	player.damaged.emit({"outcome": "hit", "damage": 12.0})
+	player.damaged.emit({"outcome": "dodge", "damage": 0.0})
+	player.issen_performed.emit("true", null)
+	player.issen_performed.emit("deflect", null)
+	player.issen_performed.emit("chain", null)
+	player.issen_performed.emit("chain", null)
+	var waves: Array[int] = await _run_to_end(arena)
+	_check(waves == [1, 2, 3], "arena advances waves in order %s" % str(waves))
+	_check(bool(arena.get("finished")), "last wave cleared completes the encounter")
+	var results: AshResultsScreen = arena.get("results")
+	_check(results != null and results.visible, "results screen shown on completion")
+	_check(results.title_label.text.replace(" ", "") == "VICTORY", "results titled VICTORY (%s)" % results.title_label.text)
+	var sum: Dictionary = arena.get("_last_summary")
+	_check(sum["issen_true"] == 1 and sum["issen_deflect"] == 1 and sum["issen_chain"] == 2, "arena fed Issen counts")
+	_check(is_equal_approx(sum["damage_taken"], 12.0), "arena fed damage taken (%.1f)" % sum["damage_taken"])
+	_check(sum["kills"] == 12, "12 kills across three waves (%d)" % sum["kills"])
+	_check(sum["rank"] != "D" and sum["max_combo"] >= 1, "highest style and combo tracked (%s, %d)" % [sum["rank"], sum["max_combo"]])
+	_check(sum["time"] > 5.0, "clear time recorded (%.1f s)" % sum["time"])
+	_check(String(results.rows["kills"].text) == "12", "results screen shows kills")
+	arena.queue_free()
+	current_scene = null
+	await _frames(3)
+
+func _test_defeat_zero_actions() -> void:
+	var arena := _new_arena()
+	await _wait_ready(arena)
+	var player: Node = arena.get("player")
+	player.died.emit()
+	var results: AshResultsScreen = arena.get("results")
+	_check(results.visible and results.title_label.text.replace(" ", "") == "DEFEAT", "player death shows DEFEAT results")
+	var sum: Dictionary = arena.get("_last_summary")
+	_check(sum["rank"] == "D" and sum["max_combo"] == 0 and sum["kills"] == 0 and sum["damage_taken"] == 0.0
+		and sum["issen_true"] + sum["issen_deflect"] + sum["issen_chain"] == 0, "zero-action defeat reports zeros")
+	arena.queue_free()
+	current_scene = null
+	await _frames(3)
+
+# --- restart -------------------------------------------------------------------------------------
+
+func _test_restart_soak() -> void:
+	var arena := _new_arena()
+	await _wait_ready(arena)
+	var first_pos: Vector3 = await _first_spawn_pos(arena)
+	var baseline := root.get_child_count()
+	for round in 3:
+		# Dirty the run: kills, style, damage, wave progress.
+		var player: Node = arena.get("player")
+		player.issen_performed.emit("true", null)
+		player.damaged.emit({"outcome": "hit", "damage": 3.0})
+		_kill_all(arena)
+		await _frames(10)
+		var old := arena
+		(arena.get("results") as AshResultsScreen).restart_requested.emit()
+		for i in 30:
+			await physics_frame
+			if current_scene != null and current_scene != old and bool(current_scene.get("ready_ok")):
+				break
+		arena = current_scene
+		await _frames(2)
+		var tag := "restart %d" % (round + 1)
+		_check(not is_instance_valid(old) or old.is_queued_for_deletion(), "%s: old arena gone" % tag)
+		_check(arena != old and bool(arena.get("ready_ok")), "%s: fresh arena ready" % tag)
+		_check((arena.get("grunts") as Array).is_empty() and int(arena.get("kills")) == 0 and int(arena.get("wave")) == 0, "%s: no stale enemies/kills/wave" % tag)
+		var snap: Dictionary = (arena.get("style_meter") as StyleMeter).snapshot()
+		var stats: AshRunStats = arena.get("stats")
+		_check(snap["points"] == 0.0 and snap["combo"] == 0 and stats.issen["true"] == 0 and stats.damage_taken == 0.0 and stats.kills == 0, "%s: style and stats reset" % tag)
+		_check(not bool(arena.get("finished")) and not bool(arena.get("dead")) and not (arena.get("results") as AshResultsScreen).visible, "%s: not finished, results hidden" % tag)
+		_check(root.get_child_count() == baseline, "%s: root child count stable (%d vs %d)" % [tag, root.get_child_count(), baseline])
+		await _wait_ready(arena)
+		var pos: Vector3 = await _first_spawn_pos(arena)
+		_check(pos.distance_to(first_pos) < 0.5, "%s: seeded spawn position repeats (%s vs %s)" % [tag, str(pos), str(first_pos)])
+	arena.queue_free()
+	current_scene = null
+	await _frames(3)
+
+# --- caster fallback -----------------------------------------------------------------------------
+
+func _test_caster_fallback() -> void:
+	var arena := _new_arena("res://game/enemy/caster/__missing__.tscn")
+	await _wait_ready(arena)
+	var paths := {}
+	await _run_to_end(arena, paths)
+	_check(bool(arena.get("finished")), "run completes with the caster scene missing")
+	var sum: Dictionary = arena.get("_last_summary")
+	_check(sum["kills"] == 12, "casters replaced by grunts, still 12 enemies (%d)" % sum["kills"])
+	var ok := true
+	for p in paths.keys():
+		if p != GRUNT_PATH and not String(p).ends_with("elite.tscn"):
+			ok = false
+	_check(ok and paths.has(GRUNT_PATH), "only grunt/elite scenes spawned (%s)" % str(paths.keys()))
+	arena.queue_free()
+	current_scene = null
+	await _frames(3)

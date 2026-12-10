@@ -1,0 +1,94 @@
+class_name AshResultsScreen
+extends CanvasLayer
+## End-of-run overlay (VICTORY or DEFEAT). Built in code with the shared ink/ember theme.
+
+signal restart_requested
+signal menu_requested
+
+var restart_button: Button
+var menu_button: Button
+var title_label: Label
+var rows: Dictionary = {}
+
+func _init() -> void:
+	layer = 50
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+
+func show_results(stats: Dictionary) -> void:
+	_build_once()
+	var defeat := String(stats.get("outcome", "")) == "DEFEAT"
+	title_label.text = AshUiTheme.spaced(String(stats.get("outcome", "RESULTS")))
+	title_label.add_theme_color_override("font_color", AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD)
+	var t := float(stats.get("time", 0.0))
+	_put("rank", String(stats.get("rank", "D")))
+	_put("combo", str(int(stats.get("max_combo", 0))))
+	_put("true", str(int(stats.get("issen_true", 0))))
+	_put("deflect", str(int(stats.get("issen_deflect", 0))))
+	_put("chain", str(int(stats.get("issen_chain", 0))))
+	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
+	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
+	_put("kills", str(int(stats.get("kills", 0))))
+	visible = true
+	restart_button.grab_focus.call_deferred()
+
+func _put(key: String, value: String) -> void:
+	(rows[key] as Label).text = value
+
+func _build_once() -> void:
+	if restart_button != null:
+		return
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.015, 0.03, 0.82)
+	add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(420, 0)
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	title_label = Label.new()
+	title_label.add_theme_font_override("font", AshUiTheme.serif())
+	title_label.add_theme_font_size_override("font_size", 44)
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title_label)
+	for entry in [["rank", "HIGHEST STYLE"], ["combo", "MAX COMBO"], ["true", "TRUE ISSEN"],
+			["deflect", "DEFLECT ISSEN"], ["chain", "CHAIN ISSEN"], ["damage", "DAMAGE TAKEN"],
+			["time", "CLEAR TIME"], ["kills", "KILLS"]]:
+		var row := HBoxContainer.new()
+		box.add_child(row)
+		var name_label := Label.new()
+		name_label.text = entry[1]
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.add_theme_font_size_override("font_size", 18)
+		name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
+		row.add_child(name_label)
+		var value := Label.new()
+		value.add_theme_font_size_override("font_size", 22)
+		value.add_theme_color_override("font_color", AshUiTheme.INK)
+		row.add_child(value)
+		rows[entry[0]] = value
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 10)
+	box.add_child(gap)
+	restart_button = _button(box, "RESTART", func() -> void: restart_requested.emit())
+	menu_button = _button(box, "MAIN MENU", func() -> void: menu_requested.emit())
+	restart_button.focus_neighbor_bottom = restart_button.get_path_to(menu_button)
+	restart_button.focus_neighbor_top = restart_button.get_path_to(menu_button)
+	menu_button.focus_neighbor_bottom = menu_button.get_path_to(restart_button)
+	menu_button.focus_neighbor_top = menu_button.get_path_to(restart_button)
+
+func _button(parent: Node, text: String, callback: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 44)
+	b.focus_mode = Control.FOCUS_ALL
+	AshUiTheme.style_button(b, 22)
+	b.pressed.connect(callback)
+	parent.add_child(b)
+	return b

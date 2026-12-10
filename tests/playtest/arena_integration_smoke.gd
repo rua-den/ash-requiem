@@ -40,6 +40,7 @@ func _attack() -> void:
 
 func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = true  # wave-count assertions below describe the endless mode
 	_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	root.add_child(_arena)
 	await _frames(90)

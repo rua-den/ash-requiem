@@ -7,6 +7,10 @@ const MENU_SCENE := "res://game/ui/main_menu.tscn"
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
 
 static var mode: int = Mode.PLAY
+## PLAY runs the Combat Lab encounter unless this is set (endless waves).
+static var endless := false
+## Test mode: >= 0 seeds spawn positions deterministically.
+static var fixed_seed := -1
 
 static func is_training() -> bool:
 	return mode == Mode.TRAINING
