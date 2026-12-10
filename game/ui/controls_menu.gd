@@ -1,7 +1,7 @@
 class_name ControlsMenu
 extends Control
 ## Controls / settings screen: view and rebind keys, how to play, display options,
-## screen shake. Built in code. Emits `closed` when the player goes back.
+## camera shake / effects / damage numbers. Built in code. Emits `closed` when the player goes back.
 
 signal closed
 
@@ -23,10 +23,11 @@ var _revert_button: Button
 var _confirm_left := 0.0
 var _previous_display: Dictionary = {}
 const CONFIRM_SECONDS := 10.0
-var _shake_button: Button
+var shake_slider: HSlider
+var _effects_opt: OptionButton
+var _numbers_button: Button
 var _rumble_button: Button
 var _rumble_slider: HSlider
-var _effects_button: Button
 var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
@@ -97,10 +98,14 @@ func _ready() -> void:
 	_revert_button = _add_button(_confirm_box, "Revert", _on_revert)
 
 	_section(list, "Settings")
-	_shake_button = _add_button(list, "", _toggle_shake)
+	shake_slider = _add_slider(list, "Camera shake", GameSettings.shake_percent(), func(v: float) -> void: GameSettings.set_shake_percent(int(v)))
+	_effects_opt = _add_option(list, "Effects intensity")
+	for n in GameSettings.EFFECTS_NAMES:
+		_effects_opt.add_item(n)
+	_effects_opt.item_selected.connect(func(i: int) -> void: GameSettings.set_effects_level(i))
+	_numbers_button = _add_button(list, "", _toggle_numbers)
 	_rumble_button = _add_button(list, "", _toggle_rumble)
-	_rumble_slider = _add_percent_slider(list, "Rumble intensity", GameSettings.rumble_percent(), GameSettings.set_rumble_percent)
-	_effects_button = _add_button(list, "", _cycle_effects)
+	_rumble_slider = _add_slider(list, "Rumble intensity", GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)))
 
 	_section(list, "Audio")
 	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
@@ -171,7 +176,8 @@ func _add_volume(parent: Node, bus: StringName, label: String) -> HSlider:
 	_focusables.append(s)
 	return s
 
-func _add_percent_slider(parent: Node, label: String, value: int, setter: Callable) -> HSlider:
+## 0..100 % slider; `on_change` gets the new value (saved by the caller's setter).
+func _add_slider(parent: Node, label: String, value: int, on_change: Callable) -> HSlider:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
@@ -191,10 +197,10 @@ func _add_percent_slider(parent: Node, label: String, value: int, setter: Callab
 	row.add_child(s)
 	var pct := Label.new()
 	pct.custom_minimum_size = Vector2(52, 0)
-	pct.text = "%d%%" % int(s.value)
+	pct.text = "%d%%" % value
 	row.add_child(pct)
 	s.value_changed.connect(func(v: float) -> void:
-		setter.call(int(v))
+		on_change.call(v)
 		pct.text = "%d%%" % int(v))
 	_focusables.append(s)
 	return s
@@ -251,10 +257,11 @@ func refresh() -> void:
 		(r["key"] as Label).text = InputSettings.get_binding_text(action)
 		(r["button"] as Button).text = "Press a key..." if action == _listening_action else "Rebind"
 	_refresh_display()
-	_shake_button.text = "Screen shake: %s (click to change)" % ("On" if GameSettings.screen_shake_enabled() else "Off")
+	shake_slider.set_value_no_signal(GameSettings.shake_percent())
+	_effects_opt.select(GameSettings.effects_level())
+	_numbers_button.text = "Damage numbers: %s (click to change)" % ("On" if GameSettings.damage_numbers_enabled() else "Off")
 	_rumble_button.text = "Gamepad rumble: %s (click to change)" % ("On" if GameSettings.rumble_enabled() else "Off")
 	_rumble_slider.set_value_no_signal(GameSettings.rumble_percent())
-	_effects_button.text = "Effects level: %s (click to change)" % GameSettings.EFFECTS_NAMES[GameSettings.effects_level()]
 	_howto.text = how_to_text()
 
 static func how_to_text() -> String:
@@ -373,16 +380,12 @@ func _process(delta: float) -> void:
 		else:
 			_update_confirm_text()
 
-func _toggle_shake() -> void:
-	GameSettings.set_screen_shake_enabled(not GameSettings.screen_shake_enabled())
+func _toggle_numbers() -> void:
+	GameSettings.set_damage_numbers_enabled(not GameSettings.damage_numbers_enabled())
 	refresh()
 
 func _toggle_rumble() -> void:
 	GameSettings.set_rumble_enabled(not GameSettings.rumble_enabled())
-	refresh()
-
-func _cycle_effects() -> void:
-	GameSettings.set_effects_level((GameSettings.effects_level() + 1) % GameSettings.EFFECTS_NAMES.size())
 	refresh()
 
 ## Apply a captured key to the action being rebound (also used by tests).

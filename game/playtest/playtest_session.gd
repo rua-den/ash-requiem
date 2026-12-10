@@ -11,6 +11,8 @@ static var mode: int = Mode.PLAY
 static var endless := false
 ## Test mode: >= 0 seeds spawn positions deterministically.
 static var fixed_seed := -1
+## The premise card shows once per game session; restarts skip it.
+static var intro_seen := false
 
 static func is_training() -> bool:
 	return mode == Mode.TRAINING

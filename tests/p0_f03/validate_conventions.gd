@@ -238,10 +238,10 @@ func _test_reference_config() -> Array:
 		issues.append("export_presets.cfg missing or unreadable")
 	else:
 		for required_text in [
-			"name=\"Windows Development\"",
+			"name=\"Windows Release\"",
 			"platform=\"Windows Desktop\"",
 			"binary_format/architecture=\"x86_64\"",
-			"export_path=\"build/windows/ASH_REQUIEM.exe\"",
+			"export_path=\"build/windows/AshRequiem.exe\"",
 		]:
 			if not export_text.contains(required_text):
 				issues.append("export preset missing %s" % required_text)

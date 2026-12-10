@@ -33,7 +33,7 @@ func _run() -> void:
 	var pres := AshRumblePresenter.new()
 	root.add_child(pres)
 	pres.rumble_sink = func(_d: int, w: float, s: float, t: float) -> void: rumbles.append({"weak": w, "strong": s, "seconds": t})
-	pres.shake_sink = func(a: float, t: float) -> void: shakes.append({"amp": a, "seconds": t})
+	pres.shake_sink = func(a: float) -> void: shakes.append({"amp": a})
 	pres.bind(src, src)
 	pres.bind_enemy(enemy)
 
@@ -71,10 +71,6 @@ func _run() -> void:
 	src.damaged.emit({"outcome": "hit"})
 	_check(rumbles.is_empty(), "rumble off: no requests")
 	_check(not GameSettings.rumble_enabled() and GameSettings.rumble_percent() == 50, "settings persist")
-	GameSettings.set_screen_shake_enabled(false)
-	shakes.clear()
-	src.issen_performed.emit("true", null)
-	_check(shakes.is_empty(), "screen shake off: no impulse")
 
 	var hud := load("res://game/ui/playtest_hud.gd").new() as CanvasLayer
 	root.add_child(hud)

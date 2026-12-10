@@ -4,21 +4,20 @@ extends Node
 ## (player damaged / issen_performed, enemy hit_taken, soul director absorbed).
 ## Never writes combat state. Usage: add as a child and call bind(player, souls).
 
-## kind -> weak/strong motor 0..1, rumble seconds, camera shake amplitude (0 = none) and seconds.
+## kind -> weak/strong motor 0..1, rumble seconds, camera shake strength 0..1 (0 = none; AshCombatCamera applies the shake setting).
 const PROFILES := {
-	&"hit_light": {"weak": 0.25, "strong": 0.1, "seconds": 0.08, "shake": 0.0, "shake_seconds": 0.0},
-	&"hit_heavy": {"weak": 0.4, "strong": 0.7, "seconds": 0.18, "shake": 0.12, "shake_seconds": 0.14},
-	&"damaged": {"weak": 0.5, "strong": 0.5, "seconds": 0.2, "shake": 0.1, "shake_seconds": 0.12},
-	&"perfect_guard": {"weak": 0.6, "strong": 0.4, "seconds": 0.12, "shake": 0.14, "shake_seconds": 0.12},
-	&"issen": {"weak": 0.8, "strong": 1.0, "seconds": 0.15, "shake": 0.22, "shake_seconds": 0.16},
-	&"soul_absorbed": {"weak": 0.2, "strong": 0.0, "seconds": 0.12, "shake": 0.0, "shake_seconds": 0.0},
+	&"hit_light": {"weak": 0.25, "strong": 0.1, "seconds": 0.08, "shake": 0.0},
+	&"hit_heavy": {"weak": 0.4, "strong": 0.7, "seconds": 0.18, "shake": 0.45},
+	&"damaged": {"weak": 0.5, "strong": 0.5, "seconds": 0.2, "shake": 0.35},
+	&"perfect_guard": {"weak": 0.6, "strong": 0.4, "seconds": 0.12, "shake": 0.55},
+	&"issen": {"weak": 0.8, "strong": 1.0, "seconds": 0.15, "shake": 0.8},
+	&"soul_absorbed": {"weak": 0.2, "strong": 0.0, "seconds": 0.12, "shake": 0.0},
 }
 
 ## Tests inject sinks. rumble_sink(device: int, weak: float, strong: float, seconds: float);
-## shake_sink(amplitude: float, seconds: float). Empty = real hardware / combat camera.
+## shake_sink(strength: float). Empty = real hardware / combat camera.
 var rumble_sink := Callable()
 var shake_sink := Callable()
-var camera: Node  # optional; defaults to the viewport camera's parent rig
 
 func bind(player: Node, souls: Node) -> void:
 	if player != null:
@@ -87,9 +86,9 @@ func play(kind: StringName) -> void:
 	var rumble := rumble_request(kind)
 	if not rumble.is_empty():
 		_send_rumble(rumble)
-	var amp := float(p["shake"])
-	if amp > 0.0 and GameSettings.screen_shake_enabled():
-		_send_shake(amp, float(p["shake_seconds"]))
+	var strength := float(p["shake"])
+	if strength > 0.0:
+		_send_shake(strength)
 
 ## The rumble request for an event, or {} when rumble is off / zero intensity.
 static func rumble_request(kind: StringName) -> Dictionary:
@@ -108,13 +107,8 @@ func _send_rumble(r: Dictionary) -> void:
 	for device in Input.get_connected_joypads():
 		Input.start_joy_vibration(device, r["weak"], r["strong"], r["seconds"])
 
-func _send_shake(amplitude: float, seconds: float) -> void:
+func _send_shake(strength: float) -> void:
 	if shake_sink.is_valid():
-		shake_sink.call(amplitude, seconds)
-		return
-	var rig := camera
-	if rig == null and is_inside_tree():
-		var cam := get_viewport().get_camera_3d()
-		rig = cam.get_parent() if cam != null else null
-	if rig != null and rig.has_method("request_shake"):
-		rig.call("request_shake", amplitude, seconds)
+		shake_sink.call(strength)
+	else:
+		AshCombatCamera.request_shake(strength)
