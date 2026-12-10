@@ -4,6 +4,7 @@ extends CanvasLayer
 const INK := AshUiTheme.INK
 const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
+const GOLD_SOUL := Color("f3d9a0")
 
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
@@ -109,6 +110,31 @@ var _center_time := 0.0
 var _center_total := 1.0
 var _hint: Label
 var style_label: Label
+var absorb_prompt: Label
+var absorb_ring: AbsorbRing
+var controls_hint: Label
+var _souls: Node
+var _soul_player: Node
+var _controls_hint_time := 0.0
+var _absorb_flash := 0.0
+var _absorb_flash_label: Label
+const CONTROLS_HINT_SECONDS := 15.0
+const ABSORB_FLASH_SECONDS := 1.6
+
+## Radial progress for a soul absorb commit.
+class AbsorbRing extends Control:
+	var progress := 0.0
+	func _init() -> void:
+		custom_minimum_size = Vector2(72, 72)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func set_progress(p: float) -> void:
+		if not is_equal_approx(p, progress):
+			progress = p
+			queue_redraw()
+	func _draw() -> void:
+		var c := size * 0.5
+		draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.05, 0.03, 0.04, 0.8), 8.0, true)
+		draw_arc(c, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color(0.95, 0.75, 0.4), 6.0, true)
 
 ## Dodge charges as small diamonds; shakes red when a dodge is refused.
 class DodgePips extends Control:
@@ -263,6 +289,20 @@ func _label(parent: Node, size: int, color: Color, serif := true) -> Label:
 	parent.add_child(l)
 	return l
 
+## Full-width centred label; `from_top` px below the vertical centre (negative = above the bottom edge when `bottom`).
+func _centered_label(parent: Node, size: int, color: Color, from: float, bottom := false) -> Label:
+	var l := _label(parent, size, color)
+	l.anchor_left = 0.0
+	l.anchor_right = 1.0
+	l.anchor_top = 1.0 if bottom else 0.5
+	l.anchor_bottom = l.anchor_top
+	l.offset_left = 0.0
+	l.offset_right = 0.0
+	l.offset_top = from
+	l.offset_bottom = from + 30.0
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
 ## Pins a label to the top-right (or bottom-right) corner, right-aligned.
 func _corner(l: Label, bottom: bool, margin_x: float, margin_y: float) -> void:
 	l.anchor_left = 1.0
@@ -355,6 +395,21 @@ func _ready() -> void:
 	controls_label = _label(controls_panel, 13, Color(INK, 0.88))
 	root.add_child(controls_panel)
 
+	absorb_ring = AbsorbRing.new()
+	absorb_ring.set_anchors_preset(Control.PRESET_CENTER)
+	absorb_ring.offset_left = -36
+	absorb_ring.offset_right = 36
+	absorb_ring.offset_top = 70
+	absorb_ring.offset_bottom = 142
+	absorb_ring.visible = false
+	root.add_child(absorb_ring)
+	absorb_prompt = _centered_label(root, 20, GOLD_SOUL, 150)
+	absorb_prompt.visible = false
+	_absorb_flash_label = _centered_label(root, 28, GOLD_SOUL, 150)
+	_absorb_flash_label.modulate.a = 0.0
+	controls_hint = _centered_label(root, 15, INK, -110, true)
+	controls_hint.modulate.a = 0.0
+
 	death_overlay = ColorRect.new()
 	death_overlay.color = Color(0.12, 0.0, 0.0, 0.58)
 	death_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -374,6 +429,7 @@ func refresh_controls() -> void:
 	death_label.text = "YOU DIED\n%s to restart" % InputSettings.get_binding_text("restart")
 
 func _process(delta: float) -> void:
+	_update_soul_hints(delta)
 	if _shown_revision != InputSettings.revision:
 		refresh_controls()
 	if _center_time > 0.0:
@@ -455,3 +511,71 @@ func set_style(snap: Dictionary) -> void:
 		return
 	var combo := int(snap.get("combo", 0))
 	style_label.text = "%s   %d%s" % [String(snap.get("rank", "D")), int(snap.get("points", 0.0)), "   x%d" % combo if combo > 1 else ""]
+
+## Key label for an action: keyboard binding plus the gamepad button when one is bound.
+static func action_label(action: String) -> String:
+	var text := InputSettings.get_binding_text(action)
+	if InputMap.has_action(action):
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventJoypadButton:
+				return "%s / Pad %d" % [text, (ev as InputEventJoypadButton).button_index]
+	return text
+
+static func absorb_prompt_text() -> String:
+	return "Hold [%s] Absorb Soul" % action_label("absorb_souls")
+
+static func controls_hint_text() -> String:
+	var t := InputSettings.get_binding_text
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   Hold %s Absorb souls" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), action_label("absorb_souls")]
+
+## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
+func bind_souls(director: Node, player: Node) -> void:
+	if _souls != null and _souls.has_signal("absorbed") and _souls.is_connected("absorbed", _on_soul_absorbed):
+		_souls.disconnect("absorbed", _on_soul_absorbed)
+		_souls.disconnect("absorb_lost", _on_soul_absorb_lost)
+	_souls = director
+	_soul_player = player
+	if _souls != null:
+		_souls.connect("absorbed", _on_soul_absorbed)
+		_souls.connect("absorb_lost", _on_soul_absorb_lost)
+
+func show_controls_hint() -> void:
+	controls_hint.text = controls_hint_text()
+	_controls_hint_time = CONTROLS_HINT_SECONDS
+	controls_hint.modulate.a = 1.0
+
+func _on_soul_absorbed(_souls_taken: int, heal: float) -> void:
+	_show_absorb_result("Absorbed +%d HP" % int(round(heal)))
+
+func _on_soul_absorb_lost(_reason: String) -> void:
+	_show_absorb_result("Absorb broken")
+
+func _show_absorb_result(text: String) -> void:
+	_absorb_flash_label.text = text
+	_absorb_flash = ABSORB_FLASH_SECONDS
+	_absorb_flash_label.modulate.a = 1.0
+
+func _update_soul_hints(delta: float) -> void:
+	if _controls_hint_time > 0.0:
+		_controls_hint_time = maxf(_controls_hint_time - delta, 0.0)
+		controls_hint.modulate.a = clampf(_controls_hint_time / 2.0, 0.0, 1.0)
+	if _absorb_flash > 0.0:
+		_absorb_flash = maxf(_absorb_flash - delta, 0.0)
+		_absorb_flash_label.modulate.a = clampf(_absorb_flash / 0.5, 0.0, 1.0)
+	var near := false
+	var absorbing := false
+	var progress := 0.0
+	if _souls != null and is_instance_valid(_souls):
+		var rules = _souls.get("rules")
+		var anchor := _soul_player.get_node_or_null("Motor") as Node3D if _soul_player != null and is_instance_valid(_soul_player) else null
+		if anchor == null and _soul_player is Node3D:
+			anchor = _soul_player as Node3D
+		if rules != null and anchor != null:
+			absorbing = bool(rules.absorbing)
+			progress = float(rules.absorb_progress(int(_souls.get("tick"))))
+			near = not absorbing and not rules.souls_in_range(anchor.global_position).is_empty()
+	absorb_prompt.visible = near
+	if near:
+		absorb_prompt.text = absorb_prompt_text()
+	absorb_ring.visible = absorbing
+	absorb_ring.set_progress(progress)
