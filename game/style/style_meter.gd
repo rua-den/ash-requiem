@@ -18,6 +18,8 @@ var _event_ticks: Array[int] = []
 var _last_event_tick := 0
 var _combo_event_tick := 0
 var _log: Array[Dictionary] = []
+var _farm: Dictionary = {}
+var _last_active_tick := -1000000
 
 func _init(new_config: StyleConfig = null) -> void:
 	config = new_config if new_config != null else StyleConfig.new()
@@ -34,6 +36,8 @@ func reset() -> void:
 	_last_event_tick = 0
 	_combo_event_tick = 0
 	_log.clear()
+	_farm.clear()
+	_last_active_tick = -1000000
 
 func rank_name() -> String:
 	return config.rank_names[mini(rank_index, config.rank_names.size() - 1)]
@@ -51,8 +55,9 @@ func advance(ticks: int = 1) -> void:
 			totals["decayed"] += drain
 			rank_index = config.rank_index_for(points)
 
-## Records one combat event and returns its breakdown row. `move` names the attack for hit events.
-func record(event: StringName, move: StringName = &"") -> Dictionary:
+## Records one combat event and returns its breakdown row. `move` names the attack for hit events;
+## `target` (optional) identifies the victim for farming protection.
+func record(event: StringName, move: StringName = &"", target: StringName = &"") -> Dictionary:
 	if config.penalty_weights.has(event):
 		return _penalize(event)
 	var base := float(config.event_weights.get(event, 0.0))
@@ -75,7 +80,13 @@ func record(event: StringName, move: StringName = &"") -> Dictionary:
 		_event_ticks.pop_front()
 	var pressure := 1.0 + minf(config.pressure_per_event * _event_ticks.size(), config.pressure_cap)
 	_event_ticks.append(tick)
-	var gained := base * novelty * variety * pressure
+	var farm := _farm_factor(key, target)
+	var issen := 1.0
+	if config.issen_events.has(event) and tick - _last_active_tick > config.issen_active_window_ticks:
+		issen = config.issen_passive_scale
+	if config.active_events.has(event):
+		_last_active_tick = tick
+	var gained := base * novelty * variety * pressure * farm * issen
 	var precise := config.precision_events.has(event)
 	_apply_gain(gained, precise)
 	combo += 1
@@ -83,7 +94,7 @@ func record(event: StringName, move: StringName = &"") -> Dictionary:
 	_combo_event_tick = tick
 	_last_event_tick = tick
 	return _log_row({"event": event, "move": key, "base": base, "novelty": novelty, "variety": variety,
-		"pressure": pressure, "precision": precise, "delta": gained})
+		"pressure": pressure, "farm": farm, "issen": issen, "precision": precise, "delta": gained})
 
 func snapshot() -> Dictionary:
 	return {"points": points, "rank": rank_name(), "rank_index": rank_index, "combo": combo,
@@ -102,6 +113,17 @@ func explain() -> String:
 			float(row["base"]), float(row["novelty"]), float(row["variety"]), float(row["pressure"])])
 	return "\n".join(lines)
 
+## Diminishing returns for the same (target, move) inside the farm window. Records this occurrence.
+func _farm_factor(key: StringName, target: StringName) -> float:
+	var id := "%s|%s" % [String(target), String(key)]
+	var ticks: Array = _farm.get(id, [])
+	while not ticks.is_empty() and tick - int(ticks[0]) > config.farm_window_ticks:
+		ticks.pop_front()
+	var factor := maxf(1.0 - config.farm_step * ticks.size(), config.farm_floor)
+	ticks.append(tick)
+	_farm[id] = ticks
+	return factor
+
 func _apply_gain(amount: float, precise: bool) -> void:
 	points = minf(points + amount, config.max_points)
 	totals["gained"] += amount
@@ -111,13 +133,17 @@ func _apply_gain(amount: float, precise: bool) -> void:
 
 func _penalize(event: StringName) -> Dictionary:
 	var loss := minf(float(config.penalty_weights[event]), points)
+	var before := points
 	points -= loss
-	totals["lost"] += loss
+	if config.damage_rank_drop > 0:
+		var target_rank := maxi(config.rank_index_for(before) - config.damage_rank_drop, 0)
+		points = minf(points, config.band_point(target_rank, config.damage_keep_fraction))
+	totals["lost"] += before - points
 	rank_index = config.rank_index_for(points)
 	combo = 0
 	_last_event_tick = tick
 	return _log_row({"event": event, "move": event, "base": float(config.penalty_weights[event]),
-		"novelty": 1.0, "variety": 1.0, "pressure": 1.0, "precision": false, "delta": -loss})
+		"novelty": 1.0, "variety": 1.0, "pressure": 1.0, "farm": 1.0, "issen": 1.0, "precision": false, "delta": points - before})
 
 func _log_row(row: Dictionary) -> Dictionary:
 	row["tick"] = tick

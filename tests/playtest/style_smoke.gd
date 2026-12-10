@@ -24,7 +24,31 @@ func _flat_config() -> StyleConfig:
 	c.novelty_repeat_penalty = 0.0
 	c.variety_per_distinct = 0.0
 	c.pressure_per_event = 0.0
+	c.farm_step = 0.0
+	c.issen_passive_scale = 1.0
+	c.damage_rank_drop = 0
+	c.idle_accel_multiplier = 1.0
 	return c
+
+## Plays a varied, active script for `seconds`; returns the highest rank index reached.
+func _play_varied(m: StyleMeter, seconds: int) -> int:
+	var moves: Array[StringName] = [&"light_opener_hit", &"light_follow_hit", &"light_finish_hit", &"heavy_neutral_hit", &"dash_attack_hit", &"heavy_finish_hit"]
+	var targets: Array[StringName] = [&"a", &"b", &"c"]
+	var best := 0
+	for i in seconds * 4:
+		m.record(&"hit", moves[i % moves.size()], targets[(i / 2) % targets.size()])
+		m.advance(5)
+		if i % 4 == 1:
+			m.record(&"dodge")
+		elif i % 6 == 3:
+			m.record(&"issen_true")
+		elif i % 10 == 7:
+			m.record(&"perfect_guard")
+		elif i % 12 == 11:
+			m.record(&"kill")
+		m.advance(10)
+		best = maxi(best, m.rank_index)
+	return best
 
 func _sequence(m: StyleMeter) -> void:
 	m.record(&"hit", &"light_opener_hit")
@@ -151,6 +175,67 @@ func _run() -> void:
 	for i in 200:
 		capped.record(&"hit", &"a")
 	_check(capped.breakdown().size() == capped.config.log_limit, "breakdown log is bounded")
+
+	# P6-F02 anti-exploit proofs.
+	var top := StyleConfig.new().rank_names.size() - 1
+	var spam := StyleMeter.new()
+	var spam_best := 0
+	for i in 60 * 8:
+		spam.record(&"hit", &"light_opener_hit", &"dummy")
+		spam.advance(7)
+		spam_best = maxi(spam_best, spam.rank_index)
+	_check(spam_best < top - 1 and spam.rank_index < top, "single-move spam cannot sustain top rank")
+	var farm := StyleMeter.new()
+	var f0: Dictionary = farm.record(&"hit", &"m", &"dummy")
+	for i in 6:
+		farm.advance(20)
+		farm.record(&"hit", &"m", &"dummy")
+	var f1: Dictionary = farm.breakdown()[6]
+	_check(float(f1["farm"]) < float(f0["farm"]) and float(f1["farm"]) >= farm.config.farm_floor, "same target+move farming earns diminishing points")
+	farm.advance(farm.config.farm_window_ticks + 1)
+	_check(float(farm.record(&"hit", &"m", &"dummy")["farm"]) == 1.0, "farm penalty recovers after the window")
+	var other := StyleMeter.new()
+	other.record(&"hit", &"m", &"dummy")
+	other.record(&"hit", &"m", &"dummy2")
+	_check(float(other.breakdown()[1]["farm"]) == 1.0, "a different target is not farmed")
+
+	var varied := StyleMeter.new()
+	var varied_best := _play_varied(varied, 40)
+	_check(varied_best == top, "varied active play reaches top rank (best %d)" % varied_best)
+
+	var idle := StyleMeter.new()
+	_play_varied(idle, 40)
+	var idle_rank := idle.rank_index
+	idle.advance(60 * 15)
+	_check(idle.rank_index < idle_rank, "inactivity drops rank")
+	var idle_pts := idle.points
+	idle.advance(60 * 3)
+	var slow := StyleMeter.new(_flat_config())
+	slow.points = idle_pts
+	slow.rank_index = slow.config.rank_index_for(idle_pts)
+	slow.advance(60 * 3)
+	_check(idle.points <= slow.points, "long idle decays no slower than baseline")
+
+	var hurt := StyleMeter.new()
+	_play_varied(hurt, 40)
+	var hurt_rank := hurt.rank_index
+	hurt.record(&"damage_taken")
+	_check(hurt.rank_index < hurt_rank and hurt.combo == 0, "damage drops rank and resets combo")
+	hurt.reset()
+	_check(hurt.snapshot() == StyleMeter.new().snapshot() and hurt.record(&"hit", &"m", &"dummy")["farm"] == 1.0, "reset clears farm and decay state")
+
+	var passive := StyleMeter.new()
+	var active := StyleMeter.new()
+	for i in 10:
+		passive.advance(300)
+		passive.record(&"issen_true")
+	for i in 10:
+		active.advance(60)
+		active.record(&"hit", StringName("m%d" % i), &"a")
+		active.record(&"issen_true")
+		active.advance(60)
+		active.record(&"hit", StringName("n%d" % i), &"b")
+	_check(float(passive.breakdown()[9]["issen"]) < 1.0 and active.totals["gained"] > passive.totals["gained"], "passive issen waiting earns less than active varied play")
 
 	print("STYLE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)

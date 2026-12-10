@@ -44,8 +44,35 @@ extends Resource
 @export var decay_grace_ticks := 120
 @export var decay_per_second_by_rank: Array[float] = [4.0, 8.0, 14.0, 22.0, 32.0, 45.0]
 
+## Long idle: after `idle_accel_ticks` without any event, decay is multiplied by `idle_accel_multiplier`.
+@export var idle_accel_ticks := 420
+@export var idle_accel_multiplier := 2.5
+
+## Damage taken also drops ranks: points are capped `damage_rank_drop` ranks lower, `damage_keep_fraction`
+## of the way up that rank's band (so a hit costs a rank even on a high-in-band score).
+@export var damage_rank_drop := 1
+@export var damage_keep_fraction := 0.5
+
+## Farming protection: the same (target, move) inside the window earns less each time, down to the floor.
+@export var farm_window_ticks := 900
+@export var farm_step := 0.2
+@export var farm_floor := 0.1
+
+## Issen balance: Issen events earn `issen_passive_scale` of their value when no active event
+## (hit, kill, dodge) happened within `issen_active_window_ticks`, so waiting cannot beat varied play.
+@export var issen_events: Array[StringName] = [&"issen_true", &"issen_deflect", &"issen_chain"]
+@export var active_events: Array[StringName] = [&"hit", &"kill", &"dodge"]
+@export var issen_active_window_ticks := 240
+@export var issen_passive_scale := 0.4
+
 ## Number of breakdown rows kept for debug.
 @export var log_limit := 64
+
+## Highest points value that still sits `fraction` into the band of rank `index`.
+func band_point(index: int, fraction: float) -> float:
+	var lo: float = rank_thresholds[index]
+	var hi: float = rank_thresholds[index + 1] if index + 1 < rank_thresholds.size() else max_points
+	return lo + (hi - lo) * fraction
 
 func rank_index_for(points: float) -> int:
 	var index := 0
