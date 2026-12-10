@@ -60,13 +60,10 @@ func _run() -> void:
 	checks["no prompt without souls"] = not hud.absorb_prompt.visible and not hud.absorb_ring.visible
 	director.rules.spawn(Vector3(50, 0, 0), 1, 0)
 	hud._process(0.016)
-	checks["no prompt out of range"] = not hud.absorb_prompt.visible
-	director.rules.spawn(Vector3(1, 0, 0), 1, 0)
-	hud._process(0.016)
-	checks["prompt in range"] = hud.absorb_prompt.visible and hud.absorb_prompt.text.begins_with("Hold [") and hud.absorb_prompt.text.contains("Absorb Soul")
+	checks["prompt for a far soul (absorb has no range)"] = hud.absorb_prompt.visible and hud.absorb_prompt.text.begins_with("Press [") and hud.absorb_prompt.text.contains("Absorb Soul")
 	checks["prompt shows bound key"] = hud.absorb_prompt.text.contains(InputSettings.get_binding_text("absorb_souls"))
 	director.rules.begin_absorb(motor.global_position, 0, true, true)
-	director.tick = director.rules.tuning.absorb_commit_ticks / 2
+	director.tick = director.rules.tuning.absorb_startup_ticks / 2
 	hud._process(0.016)
 	checks["progress while absorbing"] = hud.absorb_ring.visible and hud.absorb_ring.progress > 0.4 and hud.absorb_ring.progress < 0.6 and not hud.absorb_prompt.visible
 	director.absorbed.emit(1, 7.0)
