@@ -717,7 +717,7 @@ func run_play_mode_checks() -> void:
 	var sel: Node = menu.get("character_select")
 	await _tap_esc()
 	await _frames(4)
-	_note("ESC closes the select screen back to the menu", not sel.visible and (menu.get("buttons") as Array).size() == 5)
+	_note("ESC closes the select screen back to the menu", not sel.visible and (menu.get("buttons") as Array).size() == 6)
 	CharacterRegistry.config_path = saved_path
 
 ## The arena scene opened on its own (F6 in the editor): no menu, default selection.

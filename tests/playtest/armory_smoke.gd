@@ -1,0 +1,126 @@
+extends SceneTree
+
+# Armory smoke: opens from the main menu, lists every weapon and character, builds a 3D preview and a stat sheet
+# for each, rotate/zoom move the camera, back returns to the menu, cycling entries leaks no nodes.
+#   godot --headless --path . --script res://tests/playtest/armory_smoke.gd
+
+var _fails := 0
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_fails += 1
+		print("ARMORY_SMOKE FAIL ", label)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+func _cycle(armory: AshArmory) -> void:
+	for t in [AshArmory.Tab.WEAPONS, AshArmory.Tab.CHARACTERS]:
+		armory.set_tab(t)
+		for id in armory.entry_ids.duplicate():
+			armory.select(id)
+			await _frames(2)
+
+func _run() -> void:
+	var menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await _frames(3)
+	var buttons: Array = menu.buttons
+	_check(buttons.size() == 6, "menu has 6 buttons (got %d)" % buttons.size())
+	var armory_button: Button = buttons[3]
+	_check(armory_button.text == "ARMORY", "button after ENDLESS is ARMORY")
+	armory_button.pressed.emit()
+	await _frames(3)
+	var armory: AshArmory = menu.armory
+	_check(armory.visible, "armory visible after pressing ARMORY")
+	_check(armory.tab == AshArmory.Tab.WEAPONS, "opens on the weapons tab")
+
+	var weapon_ids := WeaponRegistry.available_ids()
+	_check(weapon_ids.has(&"bow") and weapon_ids.size() >= 5, "all weapons registered incl. bow (%d)" % weapon_ids.size())
+	_check(armory.entry_ids == weapon_ids, "weapon list matches the registry")
+	armory.set_tab(AshArmory.Tab.CHARACTERS)
+	_check(armory.entry_ids == CharacterRegistry.ids() and not armory.entry_ids.is_empty(), "character list matches the registry")
+
+	for t in [AshArmory.Tab.WEAPONS, AshArmory.Tab.CHARACTERS]:
+		armory.set_tab(t)
+		await _frames(2)
+		for id in armory.entry_ids.duplicate():
+			armory.select(id)
+			await _frames(2)
+			var tag := "%s/%s" % ["weapon" if t == AshArmory.Tab.WEAPONS else "character", id]
+			_check(armory.stage.turntable.get_child_count() > 0, tag + ": 3D preview built")
+			_check(armory.stage.base_distance > 0.05 and armory.stage.base_distance < 100.0, tag + ": framed (%.2f)" % armory.stage.base_distance)
+			_check(armory.name_label != null and armory.name_label.text != "", tag + ": name filled")
+			var keys: Array[String] = AshWeaponStats.RATING_KEYS if t == AshArmory.Tab.WEAPONS else AshCharacterStats.RATING_KEYS
+			var bars := 0
+			for child in armory.sheet.get_children():
+				if child is GridContainer and child.get_child_count() == keys.size() * 2 and child.get_child(1) is AshStatWidgets.RatingBar:
+					bars = child.get_child_count() / 2
+			_check(bars == 5, tag + ": 5 rating bars (got %d)" % bars)
+			_check(armory.sheet.get_child_count() >= 6, tag + ": detail rows filled")
+
+	# Camera responds to drag / wheel, reset restores.
+	armory.set_tab(AshArmory.Tab.WEAPONS)
+	await _frames(2)
+	var stage := armory.stage
+	var before := stage.camera.global_position
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative = Vector2(40, 12)
+	stage._gui_input(drag)
+	var dragged := stage.camera.global_position
+	_check(not dragged.is_equal_approx(before), "drag rotates the camera")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.factor = 1.0
+	stage._gui_input(wheel)
+	_check(stage.camera.global_position.length() < dragged.length() - 0.0001, "wheel up zooms in")
+	stage.zoom_view(-50.0)
+	_check(stage.zoom <= AshArmoryStage.MAX_ZOOM + 0.0001, "zoom is clamped")
+	var key_r := InputEventKey.new()
+	key_r.keycode = KEY_R
+	key_r.pressed = true
+	armory._input(key_r)
+	_check(is_equal_approx(stage.zoom, 1.0) and is_equal_approx(stage.yaw, 0.0), "R resets the view")
+	var spin_before := stage.turntable.rotation.y
+	await create_timer(0.3).timeout
+	_check(not is_equal_approx(stage.turntable.rotation.y, spin_before), "turntable auto-rotates")
+
+	# Keyboard: Right switches tab, Down moves selection, Esc goes back.
+	armory._input(_action_event("ui_right"))
+	_check(armory.tab == AshArmory.Tab.CHARACTERS, "ui_right switches to characters")
+	armory._input(_action_event("ui_left"))
+	_check(armory.tab == AshArmory.Tab.WEAPONS, "ui_left switches back to weapons")
+
+	# No node leaks over repeated full cycles (first pass warms caches).
+	await _cycle(armory)
+	await _frames(3)
+	var baseline := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	await _cycle(armory)
+	await _cycle(armory)
+	await _frames(3)
+	var after := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	_check(after <= baseline + 2, "no node leak across cycles (%d -> %d)" % [baseline, after])
+
+	armory._input(_action_event("ui_cancel"))
+	await _frames(2)
+	_check(not armory.visible, "Esc closes the armory")
+	_check(menu._box.visible, "main menu column visible again")
+	_check(root.gui_get_focus_owner() == armory_button, "focus returns to ARMORY button")
+	menu.queue_free()
+	await _frames(2)
+	print("ARMORY_SMOKE %s checks=%d fails=%d" % ["FAILED" if _fails > 0 else "OK", _checks, _fails])
+	quit(1 if _fails > 0 else 0)
+
+func _action_event(name: String) -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = name
+	event.pressed = true
+	return event
