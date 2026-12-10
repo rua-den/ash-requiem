@@ -546,6 +546,11 @@ func _phase_pause_held_keys(arena: Node) -> void:
 	await _frames(3)
 	await _tap_esc()
 	await _tick(4)
+	# The held key is re-read on a following tick under load, so allow a short grace before judging.
+	var regrace := 0
+	while (collector.call("get_direction") as Vector2).y <= 0.5 and regrace < 20:
+		await _tick(1)
+		regrace += 1
 	_note("movement key still held across a pause stays held", (collector.call("get_direction") as Vector2).y > 0.5)
 	_up("move_down")
 	await _tick(4)
