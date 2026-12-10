@@ -11,6 +11,7 @@ const SCORE_TIE_EPSILON := 0.000001
 const LEAD_MARGIN := 0.10
 const LEAD_TICKS := 6
 const MAX_CORRECTION_DEG := 15.0
+const LOS_HEIGHT := 1.0
 
 var _origin: Node3D
 var _camera: Node
@@ -39,6 +40,16 @@ func configure(origin: Node3D, rig: Node, candidates: Array) -> void:
 		if candidate is Node:
 			_roster.append(candidate as Node)
 	reset_selection()
+
+## Swap the roster without dropping the current selection or hard lock (spawns and deaths happen mid-lock).
+func update_roster(candidates: Array) -> void:
+	_roster.clear()
+	for candidate in candidates:
+		if candidate is Node:
+			_roster.append(candidate as Node)
+
+func get_locked_id() -> int:
+	return _locked_id
 
 func set_manual_mode(enabled: bool) -> void:
 	_manual_mode = enabled
@@ -92,7 +103,7 @@ func step_selection(tick: int, raw_aim: Vector3, commands: Array[StringName] = [
 				explicit_reason = "explicit_release"
 				_last_reason = explicit_reason
 			elif not _lock_invalidated_this_step:
-				var acquire := _best_soft(observations)
+				var acquire := _best_lock(observations)
 				if not acquire.is_empty():
 					_locked_id = int(acquire["id"])
 					_selected_id = _locked_id
@@ -228,6 +239,19 @@ func _best_soft(observations: Array[Dictionary]) -> Dictionary:
 	eligible.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	return eligible[0]
 
+## Lock acquisition: best soft candidate in front, else the nearest globally valid enemy around the player.
+func _best_lock(observations: Array[Dictionary]) -> Dictionary:
+	var soft := _best_soft(observations)
+	if not soft.is_empty():
+		return soft
+	var nearest: Dictionary = {}
+	for item in observations:
+		if not bool(item["globally_eligible"]):
+			continue
+		if nearest.is_empty() or float(item["distance"]) < float(nearest["distance"]) or (is_equal_approx(float(item["distance"]), float(nearest["distance"])) and int(item["id"]) < int(nearest["id"])):
+			nearest = item
+	return nearest
+
 func _cycle_lock(observations: Array[Dictionary], current_id: int) -> Dictionary:
 	var eligible := observations.filter(func(item: Dictionary) -> bool: return bool(item["globally_eligible"]))
 	eligible.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
@@ -242,7 +266,9 @@ func _find_observation(observations: Array[Dictionary], id: int) -> Dictionary:
 
 func _has_line_of_sight(position: Vector3) -> bool:
 	if _origin == null or not _origin.is_inside_tree(): return false
-	var query := PhysicsRayQueryParameters3D.create(_origin.global_position, position)
+	# Chest height on both ends: origins sit on the floor, and a ray along the floor top reports the floor as blocking.
+	var lift := Vector3(0.0, LOS_HEIGHT, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(_origin.global_position + lift, position + lift)
 	query.collision_mask = 1
 	query.collide_with_areas = false
 	return _origin.get_world_3d().direct_space_state.intersect_ray(query).is_empty()

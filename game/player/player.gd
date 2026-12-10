@@ -112,6 +112,7 @@ var _target_receiver: HitReceiver
 var _target_snapshot: Dictionary = {}
 var _target_available := false
 var _latched_facing_instance := 0
+var _logged_lock_id := 0
 var _target_camera: Node
 var _target_candidates: Array = []
 var _target_roster_key := ""
@@ -362,7 +363,10 @@ func _sync_target_roster(force: bool) -> void:
 	if not force and key == _target_roster_key:
 		return
 	_target_roster_key = key
-	_target_selector.configure(motor, _target_camera, valid)
+	if force:
+		_target_selector.configure(motor, _target_camera, valid)
+	else:
+		_target_selector.update_roster(valid)
 
 func _find_candidate(stable_id: int) -> Node:
 	for candidate in _target_candidates:
@@ -374,7 +378,14 @@ func _step_optional_targeting() -> bool:
 	if _target_selector == null:
 		_target_snapshot = {}
 		return false
-	_target_snapshot = _target_selector.step_selection(physics_tick, motor.facing)
+	var commands: Array[StringName] = []
+	if not _dead:
+		while _consume_edge(&"target_lock"):
+			commands.append(&"target_lock")
+		while _consume_edge(&"target_switch"):
+			commands.append(&"target_switch")
+	_target_snapshot = _target_selector.step_selection(physics_tick, motor.facing, commands)
+	_log_lock_change(int(_target_snapshot.get("locked_id", 0)), String(_target_snapshot.get("reason", "")))
 	var selected_id := int(_target_snapshot.get("selected_id", 0))
 	if selected_id <= 0:
 		return false
@@ -387,6 +398,15 @@ func _step_optional_targeting() -> bool:
 		_target_snapshot = {}
 		return false
 	return true
+
+## Playtest event `target_lock`: state on/off/switch with the locked enemy id.
+func _log_lock_change(locked_id: int, reason: String) -> void:
+	if locked_id == _logged_lock_id:
+		return
+	var state := "on" if _logged_lock_id == 0 else ("off" if locked_id == 0 else "switch")
+	var data := {"state": state, "id": locked_id if locked_id > 0 else _logged_lock_id, "reason": reason}
+	_logged_lock_id = locked_id
+	weapon_log.emit("target_lock", data)
 
 func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3:
 	var raw := _horizontal_facing(motor.facing)
@@ -432,6 +452,9 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		if d < best_d:
 			best_d = d
 			best = c
+	var locked := _locked_candidate()
+	if locked != null:
+		best = locked
 	if best != null:
 		var dir := best.global_position - motor.global_position
 		dir.y = 0.0
@@ -444,6 +467,27 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		_lunge_dir = facing
 		_lunge_speed = lunge / maxf(action.startup_seconds - 1.0 / 60.0, 0.02)
 	return facing
+
+## Hard-locked live candidate, or null.
+func _locked_candidate() -> Node3D:
+	var locked_id := int(_target_snapshot.get("locked_id", 0))
+	if locked_id <= 0:
+		return null
+	var c := _find_candidate(locked_id) as Node3D
+	return c if c != null and bool(c.get("alive")) and bool(c.get("enabled")) else null
+
+## Direction for a released charge: held stick, else locked target, else current facing.
+func _release_facing() -> Vector3:
+	var dir := _world_direction()
+	if dir.length_squared() > 0.000001:
+		return dir.normalized()
+	var locked := _locked_candidate()
+	if locked != null:
+		var to := locked.global_position - motor.global_position
+		to.y = 0.0
+		if to.length_squared() > 0.000001:
+			return to.normalized()
+	return _horizontal_facing(motor.facing)
 
 func _turn_window_open(action: CombatAction, elapsed: float) -> bool:
 	var sampled := Vector2(elapsed, 0.0).x
@@ -843,7 +887,7 @@ func _action_request(dir: Vector3) -> Dictionary:
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	if phase == "startup":
 		if _charge_frozen:
-			return {"velocity": Vector3.ZERO}
+			return {"velocity": Vector3.ZERO, "facing": dir.normalized()} if dir != Vector3.ZERO else {"velocity": Vector3.ZERO}
 		if _lunge_speed > 0.0 and action_runner.instance_id == _lunge_instance:
 			return {"velocity": _lunge_dir * _lunge_speed}
 		if dir == Vector3.ZERO:
@@ -1289,6 +1333,9 @@ func _step_charge(snapshot: Dictionary) -> Dictionary:
 	if def.charge_release_ids.is_empty():
 		return snapshot
 	var release_id := def.charge_release_ids[clampi(released_level, 0, def.charge_release_ids.size() - 1)]
+	var release_dir := _release_facing()
+	motor.facing = release_dir
+	_dash_dir = release_dir # movement actions (the dive) travel along _dash_dir, which was left over from the last dodge
 	if action_runner.force_start(release_id):
 		_hit_instance_id = -1
 		weapon_log.emit("weapon_charge_release", {"weapon": String(def.id), "level": released_level})

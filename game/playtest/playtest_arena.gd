@@ -25,6 +25,7 @@ const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 var player: Node3D
 var director: Node
 var selector: AshTargetSelector
+var _target_marker: AshTargetMarker
 var camera_rig: Node3D
 var hud: Node
 var pause_menu: Node
@@ -109,6 +110,9 @@ func _ready() -> void:
 		camera_rig.bind_anchors(motor, null, 0.0)
 	if player.has_method("configure_targeting"):
 		player.configure_targeting(selector, camera_rig, grunts)
+		_target_marker = AshTargetMarker.new()
+		add_child(_target_marker)
+		_target_marker.bind(selector, camera_rig, func(id: int) -> Node3D: return _find_grunt(id))
 	if player.has_signal("damaged"):
 		player.connect("damaged", _on_player_damaged)
 	if player.has_signal("died"):
@@ -349,6 +353,12 @@ func _on_grunt_died(grunt: Node) -> void:
 	_refresh_candidates()
 	if grunts.is_empty() and runner == null:
 		_wave_timer = WAVE_DELAY
+
+func _find_grunt(stable_id: int) -> Node3D:
+	for g in grunts:
+		if is_instance_valid(g) and int(g.get("stable_id")) == stable_id:
+			return g as Node3D
+	return null
 
 func _refresh_candidates() -> void:
 	if player != null and player.has_method("set_target_candidates"):
