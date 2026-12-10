@@ -142,6 +142,9 @@ func _ready() -> void:
 	souls.bind_player(player)
 	if hud != null and hud.has_method("bind_souls"):
 		hud.bind_souls(souls, player)
+	var rumble := AshRumblePresenter.new()
+	add_child(rumble)
+	rumble.bind(player, souls)
 	_style_bind_player()
 	results = AshResultsScreen.new()
 	results.restart_requested.connect(restart)
