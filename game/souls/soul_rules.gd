@@ -27,8 +27,17 @@ func spawn(pos: Vector3, value: int, tick: int) -> int:
 	_next_id += 1
 	souls.append({"id": id, "pos": pos, "value": maxi(value, 1), "expire_tick": tick + tuning.lifetime_ticks,
 		"launch_tick": -1, "arrive_tick": -1})
+	# Cap live souls by evicting the oldest grounded one; souls in flight are owed
+	# to the player and the new soul is kept, so the cap may be exceeded briefly.
 	while souls.size() > tuning.max_live_souls:
-		souls.pop_front()
+		var evict := -1
+		for i in souls.size() - 1:
+			if int(souls[i]["arrive_tick"]) < 0:
+				evict = i
+				break
+		if evict < 0:
+			break
+		souls.remove_at(evict)
 	return id
 
 func value_for(is_elite: bool) -> int:

@@ -149,6 +149,23 @@ func _run() -> void:
 	_check(pulled == 8, "all 8 souls pulled (no per-absorb soul cap)")
 	_check(is_equal_approx(total, tu.max_heal_per_absorb), "heal capped at max_heal_per_absorb (%.1f)" % total)
 
+	# --- live-soul cap never drops a soul in flight
+	r = AshSoulRules.new(tu)
+	for i in tu.max_live_souls:
+		r.spawn(Vector3(30 + i, 0, 0), 1, 0)
+	var arrived := 0
+	var spawned_mid := false
+	for i in 400:
+		var cr := r.step(1 + i, Vector3.ZERO, i == 0, true, true)
+		arrived += int(cr["souls"])
+		if not spawned_mid and not r.absorbing and i > 0:
+			r.spawn(Vector3(2, 0, 0), 1, 1 + i)
+			spawned_mid = true
+		if arrived >= tu.max_live_souls:
+			break
+	_check(spawned_mid and arrived == tu.max_live_souls, "cap keeps in-flight souls (%d arrived)" % arrived)
+	_check(r.souls.size() == 1 and int(r.souls[0]["arrive_tick"]) < 0, "new soul stays grounded beside the pull")
+
 	# --- no absorb while the player cannot act
 	r = AshSoulRules.new(tu)
 	r.spawn(Vector3.ZERO, 1, 0)
