@@ -10,6 +10,7 @@ const TICKS_PER_SECOND := 60
 const STAND_HEIGHT := 0.9
 
 var tuning: AshAerialTuning
+var jump_tuning: AshJumpTuning
 var airborne := false
 var slam_active := false
 var hang_ticks := 0
@@ -17,6 +18,9 @@ var air_hits := 0
 var slams := 0
 var follow_jumps := 0
 var launchers := 0
+var jumps := 0
+## True from a dedicated jump until landing (presentation reads it; the air chain works the same either way).
+var jumping := false
 var last_slam_events: Array[Dictionary] = []
 var _p: Object
 var _launcher_press_tick := -1000
@@ -24,9 +28,15 @@ var _slam_press_tick := -1000
 var _launcher_instance := -1
 var _launcher_hit_tick := -1000
 var _marker: AshGroundMarker
+var _jump_press_tick := -1000
+var _jump_used := false
+var _jump_rising := false
+var _last_ground_tick := -1000
+var _last_vy := 0.0
 
-func _init(player: Object, p_tuning: AshAerialTuning = null) -> void:
+func _init(player: Object, p_tuning: AshAerialTuning = null, p_jump_tuning: AshJumpTuning = null) -> void:
 	_p = player
+	jump_tuning = p_jump_tuning if p_jump_tuning != null else AshJumpTuning.shared()
 	tuning = p_tuning if p_tuning != null else AshAerialTuning.shared()
 
 ## Height of the player above standing height (0 on the ground).
@@ -34,7 +44,7 @@ func height() -> float:
 	return maxf(_p.motor.global_position.y - STAND_HEIGHT, 0.0)
 
 func snapshot() -> Dictionary:
-	return {"airborne": airborne, "height": height(), "slam_active": slam_active, "hang_ticks": hang_ticks, "air_hits": air_hits, "air_budget": _budget()}
+	return {"airborne": airborne, "height": height(), "slam_active": slam_active, "hang_ticks": hang_ticks, "air_hits": air_hits, "air_budget": _budget(), "jumping": jumping, "vertical_velocity": _p.motor.velocity.y}
 
 func _budget() -> int:
 	var runner: ActionRunner = _p.action_runner
@@ -46,10 +56,22 @@ func pre_tick() -> void:
 	motor.air_drift = Vector3.ZERO
 	motor.vertical_override = NAN
 	motor.gravity_scale = 1.0
+	_apply_jump_release(motor)
 	if hang_ticks > 0:
 		hang_ticks -= 1
 		motor.gravity_scale = tuning.player_hang_gravity_scale
 	_apply_slam_override()
+
+## Variable height: releasing jump while still rising fast cuts the rise once.
+func _apply_jump_release(motor: AshPlayerMotor) -> void:
+	if not _jump_rising:
+		return
+	var cut := jump_tuning.release_cut_velocity_mps
+	if motor.velocity.y <= cut or air_hits > 0 or slam_active:
+		_jump_rising = false
+	elif not _p.collector.get_held(&"jump"):
+		motor.velocity.y = cut
+		_jump_rising = false
 
 func _apply_slam_override() -> void:
 	if not slam_active:
@@ -74,6 +96,8 @@ func _pull_presses(tick: int) -> void:
 		_launcher_press_tick = tick
 	while not collector.consume_edge(&"slam", "pressed", latest - 8, latest).is_empty():
 		_slam_press_tick = tick
+	while not collector.consume_edge(&"jump", "pressed", latest - 8, latest).is_empty():
+		_jump_press_tick = tick
 
 ## Returns the motion request when aerial logic owns this tick (launcher start, follow-jump, anything airborne),
 ## or null to let the ground logic (guard / action steering) run.
@@ -86,6 +110,8 @@ func decide(dir: Vector3) -> Variant:
 	var motor: AshPlayerMotor = _p.motor
 	if motor.is_on_floor():
 		_slam_press_tick = -1000
+		_last_ground_tick = tick
+		_jump_used = false
 		return _decide_grounded(runner, tick, dir)
 	_launcher_press_tick = -1000
 	return _decide_airborne(runner, tick, dir)
@@ -99,6 +125,9 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 				_follow_jump()
 				return {}
 		return null
+	if _jump_wanted(tick):
+		_start_jump(dir)
+		return {}
 	if not fresh_press or not runner.has_action(AshAerialMoveset.LAUNCHER) or not _p._can_interrupt_action():
 		return null
 	if _p._charge_frozen or _p.absorbing:
@@ -114,6 +143,26 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	_p.aerial_event.emit(&"launcher", {"instance": _launcher_instance})
 	return _p._action_request(dir)
 
+## Buffered jump press that may fire now: one jump per air time, never from startup/active frames, guard or absorb.
+func _jump_wanted(tick: int) -> bool:
+	if _jump_used or tick - _jump_press_tick > jump_tuning.buffer_ticks:
+		return false
+	if _p._charge_frozen or _p.absorbing or _p._guarding or _p.collector.get_held(&"guard") or slam_active:
+		return false
+	return _p._can_interrupt_action() and not _hitstop_held()
+
+func _start_jump(dir: Vector3) -> void:
+	var motor: AshPlayerMotor = _p.motor
+	_jump_press_tick = -1000
+	_jump_used = true
+	_jump_rising = true
+	jumping = true
+	jumps += 1
+	_p._runner_reset("jump")
+	motor.launch(jump_tuning.jump_velocity_mps)
+	motor.air_drift = dir * tuning.air_move_speed_mps
+	_p.aerial_event.emit(&"jump", {"coyote": not motor.is_on_floor()})
+
 func _follow_jump() -> void:
 	_p._runner_reset("follow_jump")
 	_p.motor.launch(tuning.follow_jump_velocity_mps)
@@ -122,6 +171,8 @@ func _follow_jump() -> void:
 
 func _decide_airborne(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	var motor: AshPlayerMotor = _p.motor
+	if not slam_active and tick - _last_ground_tick <= jump_tuning.coyote_ticks and motor.velocity.y <= 0.01 and _jump_wanted(tick):
+		_start_jump(dir)
 	if slam_active:
 		_apply_slam_override()
 	elif tick - _slam_press_tick <= BUFFER_TICKS and _can_slam(runner):
@@ -162,6 +213,7 @@ func after_motor_step() -> void:
 		if _marker == null:
 			_marker = AshGroundMarker.attach(_p as Node3D, tuning)
 		_marker.show_at(motor.global_position, height())
+	_last_vy = motor.velocity.y
 
 func _takeoff() -> void:
 	airborne = true
@@ -176,6 +228,8 @@ func _land() -> void:
 		_slam_shockwave(runner)
 	slam_active = false
 	airborne = false
+	jumping = false
+	_jump_rising = false
 	air_hits = 0
 	hang_ticks = 0
 	motor.gravity_scale = 1.0
@@ -183,6 +237,7 @@ func _land() -> void:
 	_set_budget(-1)
 	if _marker != null:
 		_marker.hide_marker()
+	_p.landed.emit(maxf(-_last_vy, 0.0))
 
 func _slam_shockwave(runner: ActionRunner) -> void:
 	var motor: AshPlayerMotor = _p.motor
@@ -231,6 +286,8 @@ func reset_air_state() -> void:
 	air_hits = 0
 	_launcher_press_tick = -1000
 	_slam_press_tick = -1000
+	jumping = false
+	_jump_rising = false
 	var motor: AshPlayerMotor = _p.motor
 	if motor != null:
 		motor.gravity_scale = 1.0

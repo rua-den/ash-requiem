@@ -11,6 +11,7 @@ const ACTIONS := {
 	"heavy_attack": {"key": KEY_K, "deadzone": 0.50},
 	"dodge": {"key": KEY_F, "deadzone": 0.50},
 	"guard": {"key": KEY_L, "deadzone": 0.50},
+	"jump": {"key": KEY_SPACE, "deadzone": 0.50},
 	"launcher": {"key": KEY_O, "deadzone": 0.50},
 	"slam": {"key": KEY_I, "deadzone": 0.50},
 	"absorb_souls": {"key": KEY_C, "deadzone": 0.50},
