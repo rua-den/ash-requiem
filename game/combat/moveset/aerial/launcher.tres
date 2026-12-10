@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+action_id = &"launcher"
+animation_key = &"heavy_neutral_anim"
+startup_seconds = 0.12
+active_seconds = 0.1
+recovery_seconds = 0.3
+hit_windows = Array[Vector2]([Vector2(0.12, 0.22)])
+turn_windows = Array[Vector2]([Vector2(0.0, 0.05)])
+target_policy = 0
+max_correction_degrees = 15.0
+payload = {&"damage": 12.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.35, &"knockback_speed_mps": 1.5, &"hitstop_seconds": 0.08, &"launch_velocity_mps": Vector3(0, 9, 0), &"style_event": &"launcher_hit"}
+tags = Array[StringName]([&"aerial", &"launcher"])
+source_constraint = 1
+destination_constraint = 0
+hit_cancel_delay = 0.05
+arc_angle_samples = 5
+arc_distance_samples = 3
+arc_radius = 0.5
+arc_min_distance = 0.8
+arc_max_distance = 1.9
+arc_half_angle_degrees = 60.0

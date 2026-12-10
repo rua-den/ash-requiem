@@ -10,7 +10,7 @@ static var revision := 0
 const SECTION := "keys"
 
 ## Actions shown in the controls screen (action, friendly name).
-## launcher, slam and target_switch are not in this build.
+## target_switch is not in this build. Gamepad: launcher = RT, slam = LT (analog triggers, not rebindable here).
 const ACTIONS: Array = [
 	["move_up", "Move Up"],
 	["move_down", "Move Down"],
@@ -18,6 +18,8 @@ const ACTIONS: Array = [
 	["move_right", "Move Right"],
 	["attack", "Light Attack"],
 	["heavy_attack", "Heavy Attack"],
+	["launcher", "Launcher"],
+	["slam", "Air Slam"],
 	["dodge", "Dodge / Dash"],
 	["guard", "Guard"],
 	["weapon_switch", "Switch Weapon"],

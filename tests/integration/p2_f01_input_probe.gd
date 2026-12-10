@@ -2,7 +2,7 @@ extends Node
 
 const CollectorScript := preload("res://game/player/player_input.gd")
 const ACTIONS := [&"move_up", &"move_down", &"move_left", &"move_right", &"attack", &"heavy_attack", &"dodge", &"guard", &"launcher", &"slam", &"absorb_souls", &"target_lock", &"target_switch", &"restart"]
-const BUTTONS := {&"attack": JOY_BUTTON_A, &"heavy_attack": JOY_BUTTON_X, &"dodge": JOY_BUTTON_B, &"guard": JOY_BUTTON_LEFT_SHOULDER, &"launcher": JOY_BUTTON_Y, &"slam": JOY_BUTTON_RIGHT_SHOULDER, &"absorb_souls": JOY_BUTTON_DPAD_UP, &"target_lock": JOY_BUTTON_RIGHT_STICK, &"target_switch": JOY_BUTTON_DPAD_RIGHT, &"restart": JOY_BUTTON_START}
+const BUTTONS := {&"attack": JOY_BUTTON_A, &"heavy_attack": JOY_BUTTON_X, &"dodge": JOY_BUTTON_B, &"guard": JOY_BUTTON_LEFT_SHOULDER, &"absorb_souls": JOY_BUTTON_DPAD_UP, &"target_lock": JOY_BUTTON_RIGHT_STICK, &"target_switch": JOY_BUTTON_DPAD_RIGHT, &"restart": JOY_BUTTON_START}
 
 func run_fixture(_seed_value: int) -> Dictionary:
 	var collector := CollectorScript.new()
@@ -40,7 +40,7 @@ func _run_case(case_id: String, collector: Node) -> Dictionary:
 			await _send(collector, _button_event(int(BUTTONS[action]), false, 1))
 			if collector.get_held(action):
 				failures.append(_fail(case_id, "gamepad_release", String(action)))
-		var axis_actions := [[JOY_AXIS_LEFT_X, 1.0, &"move_right"], [JOY_AXIS_LEFT_Y, -1.0, &"move_up"], [JOY_AXIS_LEFT_X, -1.0, &"move_left"], [JOY_AXIS_LEFT_Y, 1.0, &"move_down"]]
+		var axis_actions := [[JOY_AXIS_LEFT_X, 1.0, &"move_right"], [JOY_AXIS_LEFT_Y, -1.0, &"move_up"], [JOY_AXIS_LEFT_X, -1.0, &"move_left"], [JOY_AXIS_LEFT_Y, 1.0, &"move_down"], [JOY_AXIS_TRIGGER_RIGHT, 1.0, &"launcher"], [JOY_AXIS_TRIGGER_LEFT, 1.0, &"slam"]]
 		for item in axis_actions:
 			await _send(collector, _motion_event(item[0], item[1], 1))
 			assertions += 2
@@ -239,7 +239,7 @@ func _normalize_edges(edges: Array[Dictionary], base_tick: int) -> Array:
 	return normalized
 
 func _key_for_action(action: StringName) -> int:
-	return int({&"move_up": KEY_W, &"move_down": KEY_S, &"move_left": KEY_A, &"move_right": KEY_D, &"attack": KEY_J, &"heavy_attack": KEY_K, &"dodge": KEY_F, &"guard": KEY_L, &"launcher": KEY_U, &"slam": KEY_I, &"absorb_souls": KEY_C, &"target_lock": KEY_Q, &"target_switch": KEY_E, &"restart": KEY_R}[action])
+	return int({&"move_up": KEY_W, &"move_down": KEY_S, &"move_left": KEY_A, &"move_right": KEY_D, &"attack": KEY_J, &"heavy_attack": KEY_K, &"dodge": KEY_F, &"guard": KEY_L, &"launcher": KEY_O, &"slam": KEY_I, &"absorb_souls": KEY_C, &"target_lock": KEY_Q, &"target_switch": KEY_E, &"restart": KEY_R}[action])
 
 func _key_event(key: int, pressed: bool) -> InputEventKey:
 	var event := InputEventKey.new()

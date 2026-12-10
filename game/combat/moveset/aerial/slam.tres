@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CombatAction" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+action_id = &"slam"
+animation_key = &"heavy_finish_anim"
+startup_seconds = 0.1
+active_seconds = 0.6
+recovery_seconds = 0.4
+target_policy = 0
+max_correction_degrees = 0.0
+payload = {&"damage": 30.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.6, &"knockback_speed_mps": 5.0, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, -14, 0), &"style_event": &"slam_hit"}
+tags = Array[StringName]([&"aerial", &"slam"])
+source_constraint = 2
+destination_constraint = 1
+whiff_cancelable = false
+hit_cancel_delay = 0.15
+arc_max_distance = 3.0

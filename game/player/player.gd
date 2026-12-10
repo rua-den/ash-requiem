@@ -13,6 +13,8 @@ signal loadout_changed(loadout: WeaponLoadout)
 signal charge_changed(level: int, ratio: float)
 ## Structured events for the playtest logger: weapon_switch, weapon_charge_release, grapple, loadout_set.
 signal weapon_log(event: String, data: Dictionary)
+## Aerial moves for logging / style wiring: launcher, follow_jump, slam_start, slam_land.
+signal aerial_event(kind: StringName, data: Dictionary)
 
 const DODGE_TICKS := 18
 const DODGE_INVULN_TICKS := 9
@@ -86,6 +88,8 @@ var health := 100.0
 var absorbing := false
 
 var action_runner: ActionRunner
+## Launcher / air chain / slam logic (combat_extras only).
+var _aerial: AshPlayerAerial
 @onready var melee_hitbox: MeleeHitbox = get_node_or_null("MeleeHitbox") as MeleeHitbox
 var animation_driver: PlayerAnimationDriver
 @onready var _guard_shield: Node3D = get_node_or_null("Motor/GuardShield") as Node3D
@@ -160,10 +164,14 @@ func _ready() -> void:
 	collector.auto_advance = false
 	if combat_extras:
 		_tune_actions_for_combat()
+		if not action_set.is_empty():
+			action_set = AshAerialMoveset.augment(action_set, action_animation_library, action_opener_id, neutral_heavy_id)
+		_aerial = AshPlayerAerial.new(self)
 	if not action_set.is_empty() or action_animation_library != null or action_opener_id != &"":
 		action_runner = ActionRunner.new()
 		action_runner.configure(action_set, action_animation_library, action_opener_id)
 		action_runner.neutral_heavy_id = neutral_heavy_id
+		AshAerialMoveset.configure_runner(action_runner)
 		if combat_extras:
 			action_runner.buffer_ticks = INPUT_BUFFER_TICKS
 	var animation_player := get_node_or_null(action_animation_player_path) as AnimationPlayer
@@ -434,8 +442,12 @@ func get_state_label() -> String:
 		return "dodge"
 	if _guarding:
 		return "guard"
+	if _aerial != null and _aerial.slam_active:
+		return "slam"
 	if action_runner != null and action_runner.current_action != null:
 		return "attack:%s" % String(action_runner.current_action_id)
+	if _aerial != null and _aerial.airborne:
+		return "air"
 	return "move" if horizontal_speed(motor.velocity) > 0.1 else "idle"
 
 ## attack: {damage: float, attacker_position: Vector3, attacker_id: int}
@@ -515,6 +527,8 @@ func _clear_combat_state() -> void:
 	_deflect_target = null
 	_zip_left = 0
 	_zip_target = null
+	if _aerial != null:
+		_aerial.reset_air_state()
 	_switch_buffer_tick = -1000
 	_carry_step = 0
 	_carry_pending = &""
@@ -609,6 +623,8 @@ func _dodge_buffered() -> bool:
 	return physics_tick - _dodge_buffer_tick <= INPUT_BUFFER_TICKS
 
 func _physics_combat(delta: float) -> void:
+	if _aerial != null:
+		_aerial.pre_tick()
 	var dir := _world_direction()
 	var request: Dictionary = {}
 	var free := false
@@ -638,6 +654,8 @@ func _physics_combat(delta: float) -> void:
 			request = {"velocity": Vector3.ZERO}
 	motor.step_motor(delta, physics_tick, collector.get_direction() if not _dead else Vector2.ZERO, camera_right, camera_back, request)
 	motor.rotation.y = atan2(-motor.facing.x, -motor.facing.z)
+	if _aerial != null:
+		_aerial.after_motor_step()
 	if _guard_shield != null:
 		_guard_shield.visible = _guarding
 	_target_available = _step_optional_targeting() if not _dead else false
@@ -657,6 +675,8 @@ func _physics_combat(delta: float) -> void:
 					_hit_instance_id = int(snapshot.get("instance_id", 0))
 					if action != null and action.action_id == _dash_id():
 						_dash_lock_until = 0
+					if _aerial != null:
+						_aerial.on_hit_events(action, events)
 					_after_hit_events(action, snapshot, events)
 			_notify_rigs_action(snapshot)
 	elif action_runner != null and not _dead and _hitstun_left == 0:
@@ -708,6 +728,10 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		if tick - _dodge_end_tick <= DASH_WINDOW_TICKS and (action_runner == null or action_runner.current_action == null) and _dash_available() and _consume_edge(&"attack"):
 			_dodge_end_tick = -1000
 			_start_dash(dir if dir != Vector3.ZERO else _dodge_dir)
+	if _aerial != null:
+		var aerial_request: Variant = _aerial.decide(dir)
+		if aerial_request != null:
+			return aerial_request
 	var wants_guard: bool = grounded and bool(collector.get_held(&"guard")) and _can_interrupt_action()
 	if wants_guard:
 		if not _guarding:
@@ -814,7 +838,7 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": DODGE_MAX_IN_WINDOW, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _switch_legal(), "charge_level": _charge_level}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": DODGE_MAX_IN_WINDOW, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
 
 # ---------------------------------------------------------------- weapons
 
@@ -919,12 +943,13 @@ func _teardown_slots() -> void:
 	_active_slot = 0
 
 func _build_slot(def: WeaponDef) -> Dictionary:
-	var tuned := _tune_actions(def.actions, def.reach_profiles)
+	var tuned := AshAerialMoveset.augment(_tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id)
 	var runner := ActionRunner.new()
 	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
 	if not errors.is_empty():
 		push_warning("weapon %s action set invalid: %s" % [def.id, errors])
 	runner.neutral_heavy_id = def.neutral_heavy_id
+	AshAerialMoveset.configure_runner(runner)
 	runner.buffer_ticks = INPUT_BUFFER_TICKS
 	var slot := {"def": def, "actions": tuned, "runner": runner, "rig": null, "offhand": null}
 	var sword := get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
