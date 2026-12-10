@@ -102,7 +102,7 @@ func _ready() -> void:
 		_pool.prewarm(_elite_scene, ELITE_POOL)
 	if _caster_scene != null and encounter != null:
 		_pool.prewarm(_caster_scene, CASTER_POOL)
-	player =player_scene.instantiate()
+	player = player_scene.instantiate()
 	add_child(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if camera_rig != null and camera_rig.has_method("bind_anchors") and motor != null:
@@ -381,12 +381,15 @@ func _style_on_issen(kind: String, _target: Node) -> void:
 	stats.on_issen(kind)
 	stats.observe_style(style_meter.snapshot())
 
-func _style_on_hit(_enemy: Variant, event: Dictionary) -> void:
+func _style_on_hit(enemy: Variant, event: Dictionary) -> void:
 	var move := String(event.get("style_event", ""))
 	# Issen strikes score through issen_performed; burn/shatter ticks are not player moves.
 	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
 		return
-	style_meter.record(&"hit", StringName(move))
+	var target := &""
+	if enemy is Object and is_instance_valid(enemy):
+		target = StringName(str((enemy as Object).get_instance_id()))
+	style_meter.record(&"hit", StringName(move), target)
 	stats.observe_style(style_meter.snapshot())
 
 func _style_on_died(_enemy: Variant = null) -> void:
