@@ -5,6 +5,8 @@ extends Resource
 
 const FAMILY_KAYKIT := &"kaykit"
 const FAMILY_QUATERNIUS := &"quaternius"
+const BODY_MALE := &"male"
+const BODY_FEMALE := &"female"
 
 @export var id: StringName = &""
 @export var display_name := ""
@@ -12,6 +14,8 @@ const FAMILY_QUATERNIUS := &"quaternius"
 ## FAMILY_KAYKIT (chibi skeleton/knight rigs, SkeletalAnimator) or FAMILY_QUATERNIUS (realistic body, SuperheroAnimator).
 @export var model_family: StringName = FAMILY_QUATERNIUS
 @export var model_scene: PackedScene
+## Quaternius only: which body the scene builds, BODY_MALE or BODY_FEMALE (checked against the scene by SkinRegistry.validate).
+@export var body: StringName = BODY_MALE
 ## Quaternius only: AshArmorKit variant and optional palette override (see AshArmorKit.apply).
 @export var armor_variant: StringName = &"heavy_plate"
 @export var armor_palette: Dictionary = {}

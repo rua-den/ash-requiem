@@ -93,14 +93,14 @@ func _measure(tag: String, character: String, drawn: bool) -> void:
 		_check(nock.y > body.y + 0.2 and right_palm.y > body.y, "%s %s: string pulled up to face height" % [character, tag])
 
 func _run() -> void:
-	CharacterRegistry.config_path = "user://bow_grip_smoke.cfg"
+	IsolatedUserConfig.begin("bow_grip_smoke")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	root.add_child(_arena)
 	_arena.ready_ok = false
 	await _frames(12)
 	_player = _arena.player
-	for character in ["ronin", "warden"]:
+	for character in ["ronin", "warden", "kagari", "nokori"]:
 		CharacterRegistry.apply_to(_player, StringName(character))
 		_player.set_loadout(WeaponRegistry.build_loadout([&"bow"]))
 		_player.reset_player()
@@ -112,6 +112,6 @@ func _run() -> void:
 		await _measure("full draw", character, true)
 		_key(KEY_K, false)
 		await _frames(40)
-	DirAccess.remove_absolute("user://bow_grip_smoke.cfg")
+	IsolatedUserConfig.end()
 	print("BOW_GRIP_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)

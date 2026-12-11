@@ -9,6 +9,7 @@ id = &"warden_watch"
 display_name = "GATE WATCH"
 description = "Steel plate of the last gatekeeper."
 model_family = &"quaternius"
+body = &"male"
 model_scene = ExtResource("2_model")
 armor_variant = &"heavy_plate"
 armor_palette = {

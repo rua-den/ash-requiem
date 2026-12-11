@@ -22,6 +22,13 @@ func _frames(count: int) -> void:
 	for i in count:
 		await physics_frame
 
+## Rest-pose head height of the Quaternius skeleton in metres (feet at y 0 is checked by the capture sheet).
+func _rest_height(sk: Skeleton3D) -> float:
+	var top := 0.0
+	for i in sk.get_bone_count():
+		top = maxf(top, sk.get_bone_global_rest(i).origin.y)
+	return top
+
 func _run() -> void:
 	CharacterRegistry.config_path = CFG
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
@@ -33,11 +40,13 @@ func _run() -> void:
 	_check(errors.is_empty(), "skin data valid %s" % str(errors))
 	_check(SkinRegistry.all().size() == 7, "7 skins (%d)" % SkinRegistry.all().size())
 	var defaults := {&"ronin": &"ashcroft_plate", &"kagari": &"kagari_hood", &"nokori": &"nokori_ragged", &"warden": &"warden_watch"}
+	var bodies := {&"ronin": &"male", &"kagari": &"female", &"nokori": &"female", &"warden": &"male"}
 	var variants := {&"ronin": &"heavy_plate", &"kagari": &"light_hood", &"nokori": &"ragged_cloth", &"warden": &"heavy_plate"}
 	for def in CharacterRegistry.all():
 		var skin := SkinRegistry.get_skin(def.default_skin)
 		_check(def.default_skin == defaults[def.id] and skin != null, "%s default skin %s" % [def.id, def.default_skin])
 		_check(skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.armor_variant == variants[def.id] and skin.unlocked_by_default, "%s default is a realistic unlocked skin (%s)" % [def.id, skin.armor_variant])
+		_check(skin.body == bodies[def.id], "%s default body %s" % [def.id, skin.body])
 		_check(def.skins.size() == (1 if def.id == &"warden" else 2), "%s skin count %d" % [def.id, def.skins.size()])
 	_check(SkinRegistry.get_skin(&"nope") == null and not SkinRegistry.is_unlocked(&"nope"), "unknown skin")
 	# Broken data is caught.
@@ -112,6 +121,9 @@ func _run() -> void:
 			_check(model is SuperheroCharacterModel == realistic, "%s model family" % tag)
 			_check((model.animator is SuperheroAnimator) == realistic, "%s animator matches the family" % tag)
 			if realistic:
+				_check((model as SuperheroCharacterModel).body == skin.body, "%s body %s" % [tag, skin.body])
+				var rest_height := _rest_height(model.skeleton)
+				_check(rest_height > 1.4 and rest_height < 1.9, "%s body height %.2f m" % [tag, rest_height])
 				var armor := (model as SuperheroCharacterModel).armor
 				_check(armor != null and armor.get_meta("variant") == skin.armor_variant, "%s armour variant applied" % tag)
 			_check(model.hand_attachment != null and model.skeleton.find_bone(model.hand_bone) >= 0, "%s hand bone" % tag)

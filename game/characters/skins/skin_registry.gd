@@ -125,7 +125,10 @@ static func validate() -> Array[String]:
 			continue
 		var node := skin.model_scene.instantiate()
 		var superhero := node is SuperheroCharacterModel
+		var scene_body: StringName = (node as SuperheroCharacterModel).body if superhero else &""
 		node.free()
+		if superhero and scene_body != skin.body:
+			errors.append("skin %s: body %s does not match its scene (%s)" % [skin.id, skin.body, scene_body])
 		if superhero != (skin.model_family == SkinDef.FAMILY_QUATERNIUS):
 			errors.append("skin %s: scene does not match family %s" % [skin.id, skin.model_family])
 		if skin.model_family == SkinDef.FAMILY_QUATERNIUS and not AshArmorKit.variants().has(skin.armor_variant):

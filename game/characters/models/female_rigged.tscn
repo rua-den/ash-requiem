@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/characters/models/superhero_character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/quaternius_superhero_female/Superhero_Female_FullBody.gltf" id="2_body"]
+
+[node name="FemaleModel" type="Node3D"]
+script = ExtResource("1_model")
+body = &"female"
+model = ExtResource("2_body")
+model_scale = 1.0
+tint = Color(0.5, 0.48, 0.5, 1)
+rim_color = Color(0.55, 0.7, 1, 1)
+eye_glow = Color(0.6, 0.8, 1, 1)
+hand_bone = "hand_r"
+offhand_bone = "hand_l"
+grip_rotation_degrees = Vector3(90, 0, 90)
+grip_position = Vector3(0, 0.06, 0)

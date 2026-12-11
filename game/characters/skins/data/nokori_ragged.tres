@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkinDef" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://game/characters/skins/skin_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://game/characters/models/warden_rigged.tscn" id="2_model"]
+[ext_resource type="PackedScene" path="res://game/characters/models/female_rigged.tscn" id="2_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -9,6 +9,7 @@ id = &"nokori_ragged"
 display_name = "ASH RAGS"
 description = "Wind-torn cloth in ash grey and old bronze."
 model_family = &"quaternius"
+body = &"female"
 model_scene = ExtResource("2_model")
 armor_variant = &"ragged_cloth"
 armor_palette = {
