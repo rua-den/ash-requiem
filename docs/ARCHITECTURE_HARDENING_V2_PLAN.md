@@ -1,6 +1,6 @@
 # Architecture Hardening V2
 
-Status: IN PROGRESS. Baseline and code map are in place. The first targeting extraction is implemented and verified headless.
+Status: IN PROGRESS. Baseline and code map are in place. The roster and attack-aim extractions are implemented and verified headless.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
 
 ## Evidence and risks
@@ -30,7 +30,7 @@ Initial main-branch inspection (2026-12-11): player.gd 1602 lines, grunt.gd 883,
 ## Stage 2 — player extraction (serial, highest risk)
 Keep player.gd as composition root and compatibility facade. Extract one cohesive responsibility at a time, preserving call order and state ownership.
 1. Targeting/aim adapter: extract roster configuration, candidate lookup, selector snapshot and receiver validation in the first slice. Keep input edge consumption and synchronous lock event emission in the player at their original tick positions. Preserve the player façade used by the arena, bow, and lab scenes. Review facing and aim assist separately after the first slice passes.
-2. Dodge/defense: charge economy, invulnerability, guard and damage handling; keep shared transition ordering explicit.
+2. Dodge/defense: start with the charge history, cooldown, lockout and refund. Keep the dodge motion, invulnerability, guard and damage transitions in Player while reviewing their shared tick order.
 3. Issen: threat cues, eligibility, chain lifecycle.
 4. Weapon controller: slots, switching, carry, charge and rig notifications; isolate presentation adapter where appropriate.
 5. Aerial and ability coordination: only extract if baseline dependency audit confirms a clean seam.
@@ -41,7 +41,13 @@ Each extraction gets its own commit, focused tests and replay comparison. Do not
 - `game/player/player_targeting.gd` owns roster configuration, candidate lookup, the selector snapshot and receiver validation. The player still consumes lock edges, publishes lock changes before receiver validation and owns combat facing, lunge, and the availability flag used by the current tick.
 - `player.gd` decreased from 1,601 to 1,558 physical lines. The candidate passed 53 playtest smokes and 14 probes, including the existing bow, targeting and enemy-pool checks. Both 480-tick replays and all 24 production lock checkpoints match the baseline under the comparisons above. The pool smoke reports a 0.24 ms median against its existing 5 ms limit.
 - The Windows release build succeeded on retry and produced a Win64 executable. The initial build reported identical renderer cleanup errors at exit on the pinned baseline and candidate. Interactive Windows play and windowed FPS remain Stage 5 checks.
-- Aim assist, defense, Issen, weapon switching and later stages remain queued.
+
+### Attack-aim extraction
+
+- The player targeting adapter owns the attack-facing calculations, including legacy soft correction, live hard-lock priority, nearest eligible melee selection and the proximity rule that blocks lunge. Player owns the action latch, motor writes, lunge distance and startup timing.
+- `player.gd` is now 1,513 physical lines. The two 480-tick replays and the 24 production lock checkpoints match the pinned baseline. Three new production swing checkpoints match the pre-extraction player for soft aim with lunge, hard-lock priority and a nearby lunge blocker. Reproduce those checks with `ASH_TARGET_AIM_TRACE=1` on `target_lock_smoke.gd`.
+- The parallel smoke matrix exposed two fixture timing assumptions. The audio check now steps the newly started duck tween before sampling volume. The light-chain probe delivers synthetic input before the scheduled physics step and still asserts contact at ticks 36, 63 and 90.
+- Windows release export succeeded on retry. Defense and later extraction stages remain queued.
 
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
