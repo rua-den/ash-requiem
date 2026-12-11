@@ -4,6 +4,7 @@ extends SceneTree
 # and out of range, `target_lock` log event) plus the gauntlet charge-release direction fix.
 #   godot --headless --path . --script res://tests/playtest/target_lock_smoke.gd
 # Set ASH_TARGET_LOCK_TRACE=1 to emit TARGET_LOCK_TRACE JSON checkpoints for before/after comparison.
+# Set ASH_TARGET_AIM_TRACE=1 to also exercise and trace melee facing and startup lunge.
 
 const KEY_A := 65
 const KEY_K := 75
@@ -97,11 +98,12 @@ func _run() -> void:
 	root.add_child(_arena)
 	await _frames(60)
 	_player = _arena.get("player")
-	_player.weapon_log.connect(func(event: String, data: Dictionary) -> void:
+	var record_lock := func(event: String, data: Dictionary) -> void:
 		if event == "target_lock":
 			_events.append(data)
 			if _trace_enabled:
-				_trace({"event": event, "data": data}))
+				_trace({"event": event, "data": data})
+	_player.weapon_log.connect(record_lock)
 	var grunts: Array = _arena.get("grunts")
 	_check(grunts.size() >= 1, "arena spawned an enemy via the encounter director")
 	_arena.call("_spawn_grunt")
@@ -185,6 +187,9 @@ func _run() -> void:
 			off_logged = true
 	_check(off_logged, "log event target_lock off")
 	_trace_selection("death_clear")
+	_player.weapon_log.disconnect(record_lock)
+	if OS.get_environment("ASH_TARGET_AIM_TRACE") == "1":
+		await _melee_aim(a, b)
 	_arena.queue_free()
 	_player = null
 	await _frames(3)
@@ -192,6 +197,61 @@ func _run() -> void:
 	IsolatedUserConfig.end()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
+
+func _reset_melee_aim() -> void:
+	_player.reset_player()
+	_player.motor.global_position = Vector3.ZERO
+	_player.motor.facing = Vector3.FORWARD
+
+func _melee_aim(a: Node3D, b: Node3D) -> void:
+	_reset_melee_aim()
+	a.set("alive", true)
+	b.set("alive", true)
+	var offset := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(50.0)) * 2.2
+	_place(a, offset)
+	_place(b, Vector3(0, 0, -20))
+	await _frames(4)
+	await _trace_melee_swing("soft_aim_lunge", offset.normalized(), 0, true)
+
+	_reset_melee_aim()
+	_place(a, Vector3(0, 0, -20))
+	_place(b, Vector3(0, 0, -2.2))
+	await _frames(4)
+	_tap(_bound(&"target_lock"))
+	await _frames(2)
+	var locked_id := int(b.get("stable_id"))
+	_check(_locked() == locked_id, "melee probe acquired lock before adding competitor")
+	var locked_offset := Vector3(2.5, 0, -1.5)
+	_place(a, Vector3(0, 0, -2.0))
+	_place(b, locked_offset)
+	await _frames(2)
+	await _trace_melee_swing("hard_lock_overrides_soft", locked_offset.normalized(), locked_id, true)
+
+	_reset_melee_aim()
+	_place(a, offset)
+	_place(b, Vector3(0, 0, 0.8))
+	await _frames(4)
+	await _trace_melee_swing("near_blocker_suppresses_lunge", offset.normalized(), 0, false)
+
+func _trace_melee_swing(checkpoint: String, expected_facing: Vector3, expected_lock: int, should_lunge: bool) -> void:
+	var start: Vector3 = _player.motor.global_position
+	_tap(_bound(&"attack"))
+	await _frames(5)
+	var delta: Vector3 = _player.motor.global_position - start
+	var facing: Vector3 = _player.motor.facing
+	var action: StringName = _player.action_runner.current_action_id
+	var lunge_speed := float(_player.get("_lunge_speed"))
+	_check(action == &"light_opener", "%s starts a light swing (%s)" % [checkpoint, action])
+	_check(_locked() == expected_lock and facing.dot(expected_facing) > 0.99,
+		"%s keeps expected lock and facing (%d, %s)" % [checkpoint, _locked(), facing])
+	_check(lunge_speed > 0.0 and delta.dot(expected_facing) > 0.01 if should_lunge
+		else is_zero_approx(lunge_speed) and Vector2(delta.x, delta.z).length_squared() < 0.000001,
+		"%s startup movement matches lunge choice (speed %.3f, delta %s)" % [checkpoint, lunge_speed, delta])
+	print("TARGET_AIM_TRACE " + JSON.stringify({
+		"checkpoint": checkpoint, "tick": _player.get("physics_tick"), "action": action,
+		"instance": _player.action_runner.instance_id, "locked_id": _locked(),
+		"facing": _trace_vector(facing), "delta": _trace_vector(delta), "lunge_speed": lunge_speed,
+	}, "", true, true))
 
 func _new_gauntlet_player() -> void:
 	if _player != null and is_instance_valid(_player):
