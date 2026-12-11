@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Windowed preview of the Quaternius armor kit: each variant, Idle and Sword_Attack, front/side/back.
+# Windowed preview of the Quaternius armor kit: each variant, Idle, Sword_Attack and Sprint (played live so cloth sways), front/side/back.
 #   godot --path . --resolution 600x900 --script res://tests/tools/capture/armor_capture.gd -- <out_dir>
 # Writes armor_<variant>_<clip>_<angle>.png (plus armor_none_* for the bare body).
 
@@ -43,7 +43,7 @@ func _run() -> void:
 		await process_frame
 	var variants: Array[StringName] = [&"none"]
 	variants.append_array(AshArmorKit.variants())
-	var clips := {"Idle": 0.3, "Sword_Attack": 0.35}
+	var clips := {"Idle": 0.3, "Sword_Attack": 0.35, "Sprint": -1.0}
 	for variant in variants:
 		if variant == &"none":
 			AshArmorKit.clear(model.skeleton)
@@ -51,7 +51,11 @@ func _run() -> void:
 			AshArmorKit.apply(model.skeleton, variant)
 		for clip in clips.keys():
 			model.animation_player.play(clip)
-			model.animation_player.seek(clips[clip], true)
+			if clips[clip] >= 0.0:
+				model.animation_player.seek(clips[clip], true)
+			else:
+				for i in 40:
+					await process_frame
 			for angle in [0, 90, 180]:
 				model.rotation_degrees.y = angle
 				for i in 4:
