@@ -128,9 +128,9 @@ static func _grip_wrap() -> MeshInstance3D:
 	var grip := MeshInstance3D.new()
 	grip.name = "Grip"
 	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.085
-	wrap.bottom_radius = 0.085
-	wrap.height = 0.3
+	wrap.top_radius = 0.05
+	wrap.bottom_radius = 0.05
+	wrap.height = 0.2
 	wrap.radial_segments = 8
 	wrap.rings = 1
 	grip.mesh = wrap

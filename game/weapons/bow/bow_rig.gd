@@ -18,7 +18,7 @@ const TWANG_DECAY := 14.0
 const TWANG_HZ := 9.0
 ## Carried bow (arms down): points out to the character's left, tipped forward, limbs near vertical.
 const CARRY_YAW_DEG := 25.0  # swing from straight left toward the front
-const CARRY_TILT_DEG := 18.0  # top of the bow leans forward
+const CARRY_TILT_DEG := 8.0  # top of the bow leans forward (limbs stay near vertical)
 ## Presentation pose (world-aligned so the bow reads in profile whatever the hand clip does): limbs stay
 ## vertical, the string side faces the character. Idle holds the bow out to the side; drawing swings it
 ## round to the aim direction.
@@ -45,12 +45,16 @@ var _recoil := 0.0
 var _twang := -1.0
 var _released := false
 var _slot_bone := -1
+## Grip point in the hand-bone frame (skeleton units); zero when the slot bone already is the palm (KayKit).
+var _palm_local := Vector3.ZERO
 
 func _ready() -> void:
 	process_priority = 2000  # after the character model has snapped the rig to the hand
 	bow = AshBowMesh.build()
 	bow.root.position = MOUNT_OFFSET
 	add_child(bow.root)
+	# World-placed every frame from the hand bone, so the weapon mount moving after this node's update never drags it.
+	bow.root.top_level = true
 
 func on_equipped(player: Node) -> void:
 	_player = player
@@ -173,6 +177,7 @@ func _pose_on_model(delta: float) -> bool:
 				if node is SkeletalCharacterModel and (node as SkeletalCharacterModel).bow_pose != null:
 					_model = node
 					_slot_bone = _model.skeleton.find_bone(_model.offhand_bone)
+					_palm_local = SkeletalBowPose.palm_local(_model.skeleton, _slot_bone, "l") if _model.skeleton.find_bone("upperarm_l") >= 0 else Vector3.ZERO
 					break
 	if _model == null or _slot_bone < 0:
 		return false
@@ -181,6 +186,7 @@ func _pose_on_model(delta: float) -> bool:
 	# The pose node reports where it put the hand; with it idle the animated bone is the hand.
 	var local_slot := _model.bow_pose.grip if _model.bow_pose.draw > 0.001 else skeleton.get_bone_global_pose(_slot_bone)
 	var slot := skeleton.global_transform * local_slot
+	slot.origin = slot * _palm_local
 	var forward := skeleton.global_basis * Vector3.BACK  # glTF +Z is the way the body faces
 	forward = forward.normalized()
 	var aim := (skeleton.global_basis * SkeletalBowPose.aim_dir()).normalized()
@@ -188,8 +194,11 @@ func _pose_on_model(delta: float) -> bool:
 	var flat_left := Vector3(left.x, 0.0, left.z).normalized()
 	var flat_fwd := Vector3(forward.x, 0.0, forward.z).normalized()
 	var carry_aim := (flat_left * cos(deg_to_rad(CARRY_YAW_DEG)) + flat_fwd * sin(deg_to_rad(CARRY_YAW_DEG))).normalized()
-	var carry_up := Vector3.UP.rotated(carry_aim.cross(Vector3.UP).normalized() * -1.0, deg_to_rad(CARRY_TILT_DEG))
-	var carry := _basis_from(carry_aim, carry_up)
+	# Limbs vertical, leaning a few degrees toward the front: tilt about the aim axis, toward the body's forward side.
+	var lean := carry_aim.cross(Vector3.UP).normalized()
+	lean = lean if lean.dot(flat_fwd) >= 0.0 else -lean
+	var carry_up := (Vector3.UP * cos(deg_to_rad(CARRY_TILT_DEG)) + lean * sin(deg_to_rad(CARRY_TILT_DEG))).normalized()
+	var carry := Basis(carry_aim, carry_up, carry_aim.cross(carry_up).normalized())
 	var drawn := _basis_from(aim, Vector3.UP)
 	var t := smoothstep(0.0, 1.0, _draw_w)
 	bow.root.global_basis = Basis(carry.get_rotation_quaternion().slerp(drawn.get_rotation_quaternion(), t))

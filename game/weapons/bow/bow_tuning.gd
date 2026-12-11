@@ -23,5 +23,8 @@ static func shared() -> BowTuning:
 @export var muzzle_up_m := 0.3
 @export var muzzle_forward_m := 0.7
 
+## Multi-arrow volleys fan this fraction of their spread when a hard lock is held, so the lock converges them.
+@export var lock_spread_scale := 0.25
+
 func shot_for(action_id: StringName) -> BowShotSpec:
 	return shots.get(action_id) as BowShotSpec
