@@ -16,9 +16,14 @@ const ASH_BURSTS := 4
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 
 var _frames := 0
+var _saved_max_steps := 8
 
 func _ready() -> void:
 	position = HIDE_POS
+	# The scene load takes seconds, so the first frames would otherwise replay a burst of
+	# physics ticks on top of the shader compiles. Drop that debt while the warmup runs.
+	_saved_max_steps = Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = 1
 	for amount in SPARK_POOL:
 		for i in int(SPARK_POOL[amount]):
 			AshHitSpark.spawn(self, Vector3.ZERO, Vector3.FORWARD, Color(1.0, 0.9, 0.4), amount, 6.0)
@@ -125,9 +130,13 @@ func _warm_env_fx() -> void:
 	add_child(p)
 	AshArenaEnvironment.grade_curve()
 
+func _exit_tree() -> void:
+	Engine.max_physics_steps_per_frame = _saved_max_steps
+
 func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames >= LIFETIME_FRAMES:
+		Engine.max_physics_steps_per_frame = _saved_max_steps
 		AshHitSpark.reclaim_under(self)
 		AshBurst.reclaim_under(self)
 		AshStatusFx.reclaim_under(self)

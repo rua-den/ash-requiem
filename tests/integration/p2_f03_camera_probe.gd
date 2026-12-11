@@ -19,7 +19,7 @@ func run_fixture(_seed: int) -> Dictionary:
 
 	camera.bind_anchors(player)
 	var base: Dictionary = camera.get_camera_snapshot()
-	_check(failures, "P2-F03-T01", camera.camera.projection == Camera3D.PROJECTION_ORTHOGONAL and is_equal_approx(float(base["ortho_size"]), 14.0), "orthographic reset pose")
+	_check(failures, "P2-F03-T01", camera.camera.projection == Camera3D.PROJECTION_ORTHOGONAL and is_equal_approx(float(base["ortho_size"]), GameSettings.camera_zoom()), "orthographic reset pose")
 	assertions += 1
 	_check(failures, "P2-F03-T01", is_equal_approx(float(base["yaw_deg"]), 45.0) and is_equal_approx(float(base["pitch_deg"]), 52.0) and is_equal_approx(float(base["requested_boom"]), 26.1), "accepted basis and boom")
 	assertions += 1

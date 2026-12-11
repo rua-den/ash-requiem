@@ -30,7 +30,17 @@ const ACTIONS: Array = [
 	["absorb_souls", "Absorb Souls"],
 	["target_lock", "Target Lock"],
 	["restart", "Restart"],
+	["camera_zoom_in", "Camera Zoom In"],
+	["camera_zoom_out", "Camera Zoom Out"],
 ]
+
+const ZOOM_IN_ACTION := "camera_zoom_in"
+const ZOOM_OUT_ACTION := "camera_zoom_out"
+## Actions registered at runtime (kept out of project.godot): action -> [key, pad button].
+const RUNTIME_ACTIONS := {
+	"camera_zoom_in": [KEY_MINUS, JOY_BUTTON_DPAD_LEFT],
+	"camera_zoom_out": [KEY_EQUAL, JOY_BUTTON_BACK],
+}
 
 static var _defaults: Dictionary = {}
 static var _pad_defaults: Dictionary = {}
@@ -49,7 +59,21 @@ static func friendly_name(action: String) -> String:
 			return a[1]
 	return action
 
+## Adds the runtime-only actions (with their default key and pad button) when missing. Idempotent.
+static func register_runtime_actions() -> void:
+	for action in RUNTIME_ACTIONS:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		var k := InputEventKey.new()
+		k.physical_keycode = int(RUNTIME_ACTIONS[action][0]) as Key
+		InputMap.action_add_event(action, k)
+		var b := InputEventJoypadButton.new()
+		b.button_index = int(RUNTIME_ACTIONS[action][1]) as JoyButton
+		InputMap.action_add_event(action, b)
+
 static func _ensure_defaults() -> void:
+	register_runtime_actions()
 	if not _defaults.is_empty():
 		return
 	for action in tracked_actions():
