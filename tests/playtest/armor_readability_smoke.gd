@@ -86,6 +86,12 @@ func _check_leg_clearance(model: SuperheroCharacterModel, skin: SkinDef) -> void
 	for entry in guarded:
 		rest_push = maxf(rest_push, entry.push)
 	_check(rest_push < 0.12, "%s cloth hardly moves at rest (push %.3f)" % [tag, rest_push])
+	# At rest the front hem hangs close to the thigh (it used to sit about 9 cm in front of it).
+	var thigh_front := cloth.skeleton.get_bone_global_rest(cloth.skeleton.find_bone("thigh_l")).origin.z + 0.137
+	for entry in guarded:
+		if entry.plane > 0.0:
+			var hem := cloth.skeleton.get_bone_global_rest(entry.pelvis) * entry.hem_point
+			_check(hem.z - thigh_front <= 0.06, "%s front hem hangs close to the thigh at rest (%.3f m gap)" % [tag, hem.z - thigh_front])
 	var skeleton := model.skeleton
 	var swung := 0.0
 	for angle in [-70.0, 70.0]:

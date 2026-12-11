@@ -9,6 +9,8 @@ extends SceneTree
 # A sixth argument `cycle` writes <tag>_<class>_cycle.png: six frames of the run cycle from the side (top), the
 # rear three-quarter (middle) and the front three-quarter (bottom), tracking the hero. A sixth argument `poses` instead writes <tag>_<class>_poses.png: side and rear close-ups of the hero running,
 # mid light attack and mid dodge (cloth/tabard clipping check), plus the real game camera on the same moments.
+# A sixth argument `states` writes <tag>_<class>_states_{side,rear}_{a,b}.png: one row per state (a: idle, run, light
+# attack, heavy; b: dodge, guard, jump/land, hit), STATE_FRAMES frames each (cloth check).
 # Uses a throwaway config path, never the real user:// settings.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
@@ -72,6 +74,7 @@ func _run() -> void:
 	var extra_yaw := float(args[4]) if args.size() > 4 else 0.0
 	var pose_mode := args.size() > 5 and args[5] == "poses"
 	var cycle_mode := args.size() > 5 and args[5] == "cycle"
+	var states_mode := args.size() > 5 and args[5] == "states"
 	var focus_y := float(OS.get_environment("CAPTURE_Y")) if OS.get_environment("CAPTURE_Y") != "" else 0.8 # close-up centre height (m)
 	CharacterRegistry.config_path = "user://character_art_capture.cfg"
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
@@ -96,6 +99,13 @@ func _run() -> void:
 			await _capture_cycle(player, id, close_size if args.size() > 3 else 3.6, extra_yaw)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
 		print("SAVED cycle")
+		quit(0)
+		return
+	if states_mode:
+		for id in ids:
+			await _capture_states(player, id, close_size if args.size() > 3 else 6.2, extra_yaw)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
+		print("SAVED states")
 		quit(0)
 		return
 	if pose_mode:
@@ -259,3 +269,73 @@ func _capture_cycle(player: Node, id: StringName, size: float, extra_yaw: float)
 	await _frames(30)
 	sheet.save_png("%s/%s_%s_cycle.png" % [_out, _tag, id])
 	print("CYCLE ", id)
+
+const STATE_FRAMES := 6
+const STATE_CELL := Vector2i(300, 540) # ~2.1 m tall at the default size (width-keyed ortho: ~258 px per metre)
+## Rows of the states sheet: label, held direction, tapped action ("" none, "hit" = enemy strike from the front,
+## "guard" = held), frames waited after the tap before the first shot, physics frames between shots.
+const STATES := [
+	["idle", "", "", 0, 8],
+	["run", "move_up", "", 24, 5],
+	["attack", "", "attack", 1, 4],
+	["heavy", "", "heavy_attack", 1, 6],
+	["dodge", "move_right", "dodge", 1, 3],
+	["guard", "", "guard", 2, 6],
+	["jump", "", "jump", 1, 7],
+	["hit", "", "hit", 1, 4],
+]
+
+func _capture_states(player: Node, id: StringName, size: float, extra_yaw: float) -> void:
+	CharacterRegistry.apply_to(player, id)
+	await _frames(12)
+	var motor := player.get_node("Motor") as Node3D
+	var sheets: Array[Image] = []
+	for view in 2:
+		var sheet := Image.create(STATE_CELL.x * STATE_FRAMES, STATE_CELL.y * STATES.size(), false, Image.FORMAT_RGBA8)
+		sheet.fill(Color(0.05, 0.045, 0.055))
+		sheets.append(sheet)
+	var hidden := _hide_props(player)
+	for row in STATES.size():
+		var state: Array = STATES[row]
+		for action in ["move_up", "move_right", "attack", "dodge", "guard", "heavy_attack", "jump"]:
+			_key(action, false)
+		await _frames(50)
+		motor.global_position = Vector3(0.0, 0.1, 3.0)
+		await _frames(30)
+		if String(state[1]) != "":
+			_key(String(state[1]), true)
+			if String(state[0]) == "run":
+				await _frames(int(state[3]))
+		var tap := String(state[2])
+		if tap == "hit":
+			var face: Vector3 = motor.facing if motor.get("facing") is Vector3 else Vector3.FORWARD
+			player.receive_enemy_attack({"damage": 1.0, "attacker_position": motor.global_position + face * 2.0, "attacker_id": 1})
+		elif tap == "guard":
+			_key("guard", true)
+		elif tap != "":
+			_key(tap, true)
+			await _frames(2)
+			_key(tap, false)
+		if tap != "" and String(state[0]) != "run":
+			await _frames(int(state[3]))
+		for col in STATE_FRAMES:
+			var face2: Vector3 = motor.facing if motor.get("facing") is Vector3 else Vector3.FORWARD
+			var yaw := rad_to_deg(atan2(face2.x, face2.z))
+			for view in 2:
+				_aim(motor.global_position, size, yaw + (90.0 if view == 0 else 150.0) + extra_yaw)
+				var shot := await _grab()
+				var cell := _crop(shot, _cam, motor.global_position + Vector3(0, 0.95, 0), STATE_CELL)
+				sheets[view].blit_rect(cell, Rect2i(Vector2i.ZERO, STATE_CELL), Vector2i(col * STATE_CELL.x, row * STATE_CELL.y))
+			await _frames(int(state[4]))
+	for node in hidden:
+		if is_instance_valid(node):
+			node.visible = true
+	for action in ["move_up", "move_right", "attack", "dodge", "guard", "heavy_attack", "jump"]:
+		_key(action, false)
+	await _frames(30)
+	var half := STATES.size() / 2
+	for view in 2:
+		for part in 2:
+			var piece := sheets[view].get_region(Rect2i(0, part * half * STATE_CELL.y, STATE_CELL.x * STATE_FRAMES, half * STATE_CELL.y))
+			piece.save_png("%s/%s_%s_states_%s_%s.png" % [_out, _tag, id, "side" if view == 0 else "rear", "a" if part == 0 else "b"])
+	print("STATES ", id)
