@@ -50,6 +50,8 @@ enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER
 @onready var receiver: HitReceiver = $HitReceiver
 
 var state: State = State.APPROACH
+## Walk speed factor; the arena sets it from the Hastened Dead Vow (1.0 = authored speed).
+var speed_mult := 1.0
 var last_attack_result := ""
 var attacks_started := 0
 var attacks_landed := 0
@@ -355,7 +357,7 @@ func _physics_process(delta: float) -> void:
 				_end_attack()
 				state = State.CIRCLE
 			else:
-				move = _locomotion(delta, dir, dist)
+				move = _locomotion(delta, dir, dist) * speed_mult
 			_face(dir, delta)
 		State.WINDUP:
 			if _timer < _windup_len * 0.5:

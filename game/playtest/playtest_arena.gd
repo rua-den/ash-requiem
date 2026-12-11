@@ -378,13 +378,23 @@ func _start_next_wave() -> void:
 		hud.flash("WAVE %d" % wave)
 	var grunt_count := mini(wave, MAX_ENEMIES)
 	# Every third wave brings an elite plus a lighter grunt escort.
-	if wave % ELITE_EVERY == 0 and _elite_scene != null:
+	var vow_first := VowRun.first_elite_wave()  # Early Elite Vow: the first elite arrives in this wave
+	if (wave % ELITE_EVERY == 0 or (vow_first > 0 and wave == vow_first)) and _elite_scene != null:
 		if hud != null and hud.has_method("flash"):
 			hud.flash("WAVE %d — ELITE" % wave)
 		_spawn_grunt(_elite_scene)
 		grunt_count = maxi(grunt_count - 2, 0)
 	for i in grunt_count:
 		_spawn_grunt()
+
+## Early Elite Vow: the wave named by the Vow gets an elite unless the authored wave already has one.
+func _spawn_vow_elite(index: int) -> void:
+	if _elite_scene == null or VowRun.first_elite_wave() != index + 1:
+		return
+	for group in encounter.waves[index].groups:
+		if group.kind == &"elite":
+			return
+	_spawn_grunt(_elite_scene)
 
 ## Re-arms the once-per-wave skill rules (Last Stand, Pyre Ledger); both are off unless a skill sets them.
 func _begin_wave_rules() -> void:
@@ -410,6 +420,7 @@ func _on_runner_wave_started(index: int, title: String) -> void:
 		director.set_wave(wave)
 	if hud != null and hud.has_method("flash"):
 		hud.flash(title)
+	_spawn_vow_elite(index)
 
 func _on_encounter_completed() -> void:
 	_finish("VICTORY")
@@ -423,9 +434,25 @@ func _finish(outcome: String) -> void:
 		player.get("collector").reset_input()
 	stats.observe_style(style_meter.snapshot())
 	_last_summary = stats.summary(elapsed, outcome)
+	_note_vows()
 	_settle_economy(outcome == "VICTORY")
 	if results != null:
 		results.show_results(_last_summary)
+
+## Vows taken this run go into the summary and the loadout hash. With none (flag off, Training) nothing is added.
+func _note_vows() -> void:
+	var vow_ids := VowRun.ids()
+	if vow_ids.is_empty():
+		return
+	var slots: Array[String] = []
+	var loadout: Variant = player.get("weapon_loadout") if player != null else null
+	if loadout is WeaponLoadout:
+		for def in (loadout as WeaponLoadout).slots:
+			slots.append(String(def.id) if def != null else "")
+	var base := "%s|%s" % [CharacterRegistry.selected(), ",".join(slots)]
+	_last_summary["vows"] = vow_ids
+	_last_summary["vow_multiplier"] = VowRun.multiplier()
+	_last_summary["loadout_hash"] = VowRun.loadout_hash(base)
 
 ## Skill tree economy (flag-gated, never in Training): banks Cinders and Mastery into the saved profile and adds
 ## the report to the results summary. With the flag off nothing is read or written.
@@ -435,7 +462,7 @@ func _settle_economy(won: bool) -> void:
 	if not SkillRuntime.active():
 		return
 	var profile := SkillRuntime.current_profile()
-	var report := mastery.settle(profile, won, String(_last_summary.get("rank", "D")))
+	var report := mastery.settle(profile, won, String(_last_summary.get("rank", "D")), null, VowRun.multiplier())
 	if report.is_empty():
 		return
 	profile.save()
@@ -474,6 +501,7 @@ func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 		add_child(grunt)
 	if grunt.has_method("setup"):
 		grunt.setup(player, director, _next_id, ARENA_RADIUS)
+	grunt.set("speed_mult", VowRun.enemy_speed_mult())  # Hastened Dead Vow; 1.0 unless the tree flag, a Vow and a non-Training run
 	_next_id += 1
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)

@@ -40,7 +40,7 @@ static func style_config(base: StyleConfig) -> StyleConfig:
 static func _modified(key: StringName, base: Resource) -> Resource:
 	if not active() or base == null:
 		return base
-	var applied := SkillApplier.apply(enabled_only(current_profile()), [], {key: base})
+	var applied := SkillApplier.apply(enabled_only(current_profile()), VowRun.vows(), {key: base})
 	return applied.get(key, base) as Resource
 
 ## A copy of `source` that owns only the nodes of ENABLED_STYLES (a hand-edited file cannot switch on a Style that is not enabled).
@@ -86,7 +86,7 @@ static func character_def(base: CharacterDef) -> CharacterDef:
 static func weapon_def(base: WeaponDef) -> WeaponDef:
 	if not active() or base == null:
 		return base
-	var applied := SkillApplier.apply(enabled_only(current_profile()), [], {&"weapons": {base.id: base}})
+	var applied := SkillApplier.apply(enabled_only(current_profile()), VowRun.vows(), {&"weapons": {base.id: base}})
 	return (applied.get(&"weapons", {}) as Dictionary).get(base.id, base) as WeaponDef
 
 ## S3 (Vigil): Chain Issen follow-up window.

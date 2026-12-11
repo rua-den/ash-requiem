@@ -34,13 +34,14 @@ func show_results(stats: Dictionary) -> void:
 	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
 	_put("kills", str(int(stats.get("kills", 0))))
-	_show_economy(stats.get("economy", {}) as Dictionary)
+	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
 	restart_button.grab_focus.call_deferred()
 
 ## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
-func _show_economy(economy: Dictionary) -> void:
+## `vows` = the ids of the Vows taken this run (empty without any): shown with the multiplier they paid.
+func _show_economy(economy: Dictionary, vows: Array) -> void:
 	for child in economy_box.get_children():
 		economy_box.remove_child(child)
 		child.queue_free()
@@ -49,8 +50,17 @@ func _show_economy(economy: Dictionary) -> void:
 		return
 	var bank: Dictionary = economy.get("cinders", {})
 	_economy_row("CINDERS", "+%d" % int(bank.get("total", 0)), AshUiTheme.GOLD)
-	_economy_note("%d souls value, x%.2f style, %s" % [int(bank.get("base", 0)), float(bank.get("rank_permille", 1000)) / 1000.0,
+	var vow_permille := int(bank.get("vow_permille", 1000))
+	_economy_note("%d souls value, x%.2f style%s, %s" % [int(bank.get("base", 0)), float(bank.get("rank_permille", 1000)) / 1000.0,
+		", x%.2f vows" % (float(vow_permille) / 1000.0) if not vows.is_empty() else "",
 		"win" if int(bank.get("loss_permille", 1000)) >= 1000 else "loss pays half"])
+	if not vows.is_empty():
+		_economy_row("VOWS", "x%.2f" % (float(vow_permille) / 1000.0), AshUiTheme.EMBER)
+		var names: Array[String] = []
+		for id: Variant in vows:
+			var vow := VowSet.shared().find(StringName(id))
+			names.append(vow.display_name if vow != null else String(id))
+		_economy_note(", ".join(names))
 	var mastery: Dictionary = economy.get("mastery", {})
 	for style: StringName in SkillNode.STYLE_NAMES:
 		var entry: Dictionary = mastery.get(String(style), {})
