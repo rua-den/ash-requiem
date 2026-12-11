@@ -1,29 +1,29 @@
-# game/ — where things live
+# Game code map
 
-Start here instead of searching. Main scene: `ui/main_menu.tscn` → `playtest/playtest_arena.tscn`.
+The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](playtest/playtest_session.gd). Fighter selection confirms the roster entry, then the [arena](playtest/playtest_arena.tscn) composes the player, enemies, HUD, and encounter. The [gameplay contract](../docs/GAMEPLAY_CONTRACT.md) and [architecture boundaries](../docs/ARCHITECTURE.md) define the rules these modules implement.
 
-| Folder | What it owns | Entry points |
-|---|---|---|
-| `playtest/` | Arena composition, wave flow, session mode, JSONL playtest logger | `playtest_arena.gd`, `playtest_logger.gd` |
-| `player/` | Player controller (combat, dodge, guard, Issen, weapon slots), motor, input, presenter | `player.gd`, `player_combat.tscn` |
-| `combat/` | Engine-level combat: ActionRunner, CombatAction resources, hitbox/receiver, hitstop; `moveset/` = katana actions + clips; `status/` = burn/chill/grapple on enemies | `action_runner.gd`, `combat_action.gd`, `status/enemy_status.gd` |
-| `weapons/` | Weapon framework (`framework/`: WeaponDef, WeaponLoadout, WeaponRegistry, WeaponRig, trail style) and one folder per weapon: `katana`, `gauntlets`, `twin_blades`, `chain_whip` | `framework/weapon_registry.gd` |
-| `characters/` | Playable characters: defs in `data/`, ability/passive kits in `kits/`, models in `models/`, select screen in `ui/` | `character_registry.gd` |
-| `enemy/` | Grunt, Elite (posture, unblockables), director (who attacks) | `grunt.gd`, `elite.gd`, `grunt_director.gd` |
-| `animation/` | Procedural locomotion for player and enemies | `procedural_locomotion.gd` |
-| `vfx/` | Hit sparks, damage numbers, telegraphs, sword trail, enemy bars, ash death, warmup; `shaders/`; `weapons/` = weapon/status VFX | `vfx_warmup.gd` |
-| `env/` | Arena environment, sky backdrop, weather | `arena_environment.gd` |
-| `audio/` | Audio director (autoload `AudioDirector`), mixer, volume settings; rendered `sfx/` + `music/`; `tools/` = offline Python generator | `audio_director.gd` |
-| `ui/` | Main menu, pause, controls/settings, loadout picker, HUD, shared theme | `ash_ui_theme.gd`, `playtest_hud.gd` |
-| `settings/` | Rebindable input (`input_settings.gd`), display/fullscreen (`game_settings.gd`) | |
-| `camera/`, `targeting/`, `debug/` | Ortho combat camera, target selector, debug overlay | |
+| Area | Ownership and entry points |
+| --- | --- |
+| Arena and encounters | [Arena script](playtest/playtest_arena.gd) wires the session, spawns, and UI. [Encounter runner](playtest/encounter/encounter_runner.gd) advances waves from [encounter data](playtest/encounter/combat_lab.tres). [Logger](playtest/playtest_logger.gd) records playtest events. |
+| Player | [Player scene](player/player_combat.tscn) and [controller](player/player.gd) coordinate actions, defense, targeting, and weapon slots. [Input](player/player_input.gd), [motor](player/player_motor.gd), [aerial controller](player/player_aerial.gd), and [weapon presenter](player/weapon_presenter.gd) handle their respective parts. |
+| Combat | [ActionRunner](combat/action_runner.gd) executes [CombatAction](combat/combat_action.gd) resources. [Melee hitbox](combat/melee_hitbox.gd), [hit receiver](combat/hit_receiver.gd), and [enemy status](combat/status/enemy_status.gd) handle contact and effects. [Movesets](combat/moveset/) include katana, aerial, and bow actions. |
+| Weapons | [WeaponDef](weapons/framework/weapon_def.gd) holds action, animation, and rig references. [WeaponRegistry](weapons/framework/weapon_registry.gd) resolves weapon IDs and persisted two-slot loadouts. The content folders are [katana](weapons/katana/), [gauntlets](weapons/gauntlets/), [twin blades](weapons/twin_blades/), [chain whip](weapons/chain_whip/), and [bow](weapons/bow/). |
+| Fighters | [CharacterRegistry](characters/character_registry.gd) resolves and applies [fighter definitions](characters/data/), [kits](characters/kits/), and [skins](characters/skins/). The [selection screen](characters/ui/character_select.gd) uses the registry for roster access and previews. |
+| Enemies | [Grunt](enemy/grunt.gd), [elite](enemy/elite.gd), and [caster](enemy/caster/caster.gd) own their AI and combat state. [GruntDirector](enemy/grunt_director.gd) coordinates attack turns. [Enemy pool](enemy/enemy_pool.gd) prewarms and recycles instances. |
+| UI and settings | [Main menu script](ui/main_menu.gd), [controls menu](ui/controls_menu.gd), [HUD](ui/playtest_hud.gd), and [armory](ui/armory/) share the [UI theme](ui/ash_ui_theme.gd). [Input settings](settings/input_settings.gd) and [game settings](settings/game_settings.gd) own persisted options. |
+| Camera and targeting | [Combat camera](camera/combat_camera.gd) owns the orthographic view. [Target selector](targeting/target_selector.gd) scores candidates. The [debug overlay](debug/combat_debug_overlay.gd) exposes combat state. |
+| Presentation | [Animation](animation/) contains locomotion and guard posing. [VFX](vfx/) contains hit, weapon, and enemy feedback. [Environment](env/) owns the arena backdrop, lighting, and weather. [AudioDirector](audio/audio_director.gd) is an autoload. |
+| Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is behind [SkillTreeFlags](progression/skill_tree/skill_tree_flags.gd). |
 
-Tests and tools (outside `game/`):
+## Common changes
 
-- `tests/playtest/*_smoke.gd` — headless gameplay smokes; `support/` = shared fixtures.
-- `tests/tools/capture/` — windowed screenshot scripts (run without `--headless`).
-- `tests/tools/authoring/` — regenerate weapon clips/content and character models.
-- `tests/tools/diagnostics/` — profilers and one-off checks.
-- Run everything: `python scripts/run_smokes.py` (filter: `python scripts/run_smokes.py weapon`).
+Run the focused commands from the repository root with `GODOT_BIN` set to the Godot executable. Filters match substrings in smoke script names. The unfiltered command also runs the [test runner](../tests/test_runner.gd).
 
-Conventions: one owner per file per task; new content goes in its feature folder, never at a folder root; generated `.uid`/`.import` files are committed.
+| Change | Follow this path | Focused command |
+| --- | --- | --- |
+| Weapon | Author the weapon's `WeaponDef`, action resources, animation library, and rig as needed. Register the ID and resource path in `WeaponRegistry.ALL`. Check the content contract with `WeaponDef.validate()`. | `python scripts/run_smokes.py weapon loadout` (add `bow` for bow behavior) |
+| Fighter | Add the fighter definition under `characters/data/`, register it in `CharacterRegistry.DEFS`, and wire its stats, skin IDs, and optional kit script in the definition. | `python scripts/run_smokes.py character skin` |
+| Enemy | Start with an existing enemy scene and script. For scheduled enemies, wire its spawn kind to a scene in the arena and reference it in the encounter resource. For pooled enemies, follow the existing `park`, `reset_for_reuse`, `unpark`, and death recycling flow. | `python scripts/run_smokes.py encounter arena_integration enemy_pool` (add `enemy_grunt`, `elite`, or `caster` for the archetype) |
+| UI | Start at the owning screen and reuse `AshUiTheme`. Follow `InputSettings` or `GameSettings` for persisted settings and the arena for HUD wiring. | `python scripts/run_smokes.py shell options hud_hints` (add `armory` for the armory) |
+
+The [playtest smokes](../tests/playtest/) use shared [fixtures](../tests/playtest/support/). Normal PLAY arena smokes set `PlaytestSession.intro_seen = true` before loading the arena unless they exercise the intro. See also the [capture scripts](../tests/tools/capture/), [authoring tools](../tests/tools/authoring/), and [diagnostics](../tests/tools/diagnostics/).

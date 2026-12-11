@@ -1,88 +1,29 @@
 # ASH REQUIEM
 
-A dark-fantasy 2.5D stylish action game built with Godot 4.
+ASH REQUIEM Combat Lab is a Godot 4 playtest for a dark-fantasy 2.5D stylish action game. Its combat direction draws on Bastion's readable spatial combat, Devil May Cry's expressive ground and aerial offense, and Onimusha 3's precision Issen defense and deliberate soul absorption.
 
-Its combat direction combines:
+## Current build
 
-- **Bastion:** readable spatial combat and restrained isometric presentation.
-- **Devil May Cry:** expressive offense, launchers, aerial routes, authored cancels, and style.
-- **Onimusha 3:** precision defense, True/Deflect/Chain Issen, and deliberate soul absorption.
+The project starts at the main menu. **Enter the Lab**, **Training**, and **Endless** open fighter selection before loading the arena. **Armory** shows weapons and fighters, and **Controls & Settings** manages input and display options. See the [main menu scene](game/ui/main_menu.tscn) and [project settings](project.godot).
 
-## Current state
+Phase and feature status are tracked in [PROJECT_STATUS.json](docs/PROJECT_STATUS.json) for bookkeeping. The [project charter](docs/PROJECT_CHARTER.md) defines the Combat Lab v1 goal, and the [gameplay contract](docs/GAMEPLAY_CONTRACT.md) defines the combat behavior.
 
-- `P0-F01 — Governance and goal lock`: **PASS**
-- `P0-F02 — Clean Godot bootstrap`: **READY**
-- Active feature: `P0-F02`
-- Godot/gameplay implementation: **not started**
+## Run and verify
 
-The repository is ready for the first narrow implementation feature. The next legal work is only a clean Godot 4.7.2 bootstrap: project settings, one primitive diagnostic scene, startup smoke, and Windows development export proof. Player, input conventions, combat, camera systems, enemies, animation systems, UI, audio, style, and souls remain prohibited.
+Open `project.godot` in Godot 4.7.2 and run the project. From the repository root, use Python 3 and set `GODOT_BIN` to your Godot executable for the smoke and export scripts.
 
-## Immutable v1 goal
-
-Build a replayable 5–10 minute Windows Combat Lab vertical slice where one character, one weapon, two normal enemy archetypes, and one elite demonstrate:
-
-1. readable 2.5D battlefield control;
-2. satisfying ground and aerial offense;
-3. distinct guard, Perfect Guard, True Issen, Deflect Issen, and Chain Issen decisions;
-4. manual soul absorption with combat risk;
-5. style mastery that rewards variety and precision;
-6. deterministic, debuggable combat behavior;
-7. stable Windows play at the accepted performance gate.
-
-The prototype is not an open world, campaign, loot ARPG, roguelite, multiplayer game, mobile/web project, multi-character roster, multi-weapon production, generic combat framework, or final-content production.
-
-## Start here
-
-1. `AGENTS.md` (rules) and the `ash-dev` skill (how to work)
-2. `docs/PROJECT_STATUS.json` (current phase)
-3. `game/README.md` (where code lives)
-
-## Feature gates
-
-Every feature has three contracts:
-
-- **Definition of Ready:** proves the feature is dependency-safe, testable, scoped, and reviewed before implementation.
-- **Scope Contract:** defines outcome, deliverables, allowed/conditional/forbidden paths, non-goals, architecture touch points, and change budget.
-- **Definition of Done:** defines all required behavior, tests, playtest, review, provenance, evidence, and CI before PASS.
-
-Canonical loop:
-
-> Read plan → verify readiness → lock scope → implement narrowly → freeze candidate → test → review → fix → retest → rereview → audit DoD → deliver once → verify CI → PASS.
-
-Logical workflow states are not reasons to push. Work locally and normally deliver one completed feature or approved documentation package in one batched push.
-
-## Repository policy
-
-- This is a clean project, not a fork of the GDQuest demo.
-- GDQuest code may be consulted under MIT and selectively reimplemented or imported with attribution; GDQuest art is excluded.
-- Axis is black-box inspiration only. No code, scene, animation, asset, or unidentified data may be copied.
-- Unknown or ambiguous license means reject.
-- No third-party file enters without manifest, provenance, and license proof.
-- The repository currently grants no project-wide reuse license.
-
-## Install versioned hooks
-
-Git Bash, Linux, or macOS:
-
-```bash
-bash scripts/install-hooks.sh
+```sh
+python scripts/validate_project.py
+python scripts/run_smokes.py
 ```
 
-PowerShell:
+To build the Windows playtest package, install the matching Godot export templates and run `python scripts/build_windows.py`. It writes `build/windows/AshRequiem.exe` and a versioned Win64 zip under `build/`. See the [build script](scripts/build_windows.py).
 
-```powershell
-./scripts/install-hooks.ps1
-```
+## Work on the project
 
-## High-level roadmap
+- Repository instructions and development workflow are in [AGENTS.md](AGENTS.md).
+- Code ownership, entry points, and focused smoke commands are in the [game code map](game/README.md).
+- Feature scope and acceptance criteria are in the [feature catalog](docs/FEATURE_CATALOG.md) and [roadmap](docs/ROADMAP.md).
+- Asset provenance and licensing are tracked in the [third-party policy](docs/THIRD_PARTY_POLICY.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-- **P0:** governance, clean Godot bootstrap, conventions, test harness, provenance, CI/export smoke.
-- **P1:** disposable camera/targeting, one-hit/animation/motion, and Issen spikes.
-- **P2:** production combat core based on accepted spike decisions.
-- **P3:** ground combat.
-- **P4:** bounded aerial combat.
-- **P5:** Issen, posture, and souls.
-- **P6:** style, feedback, second enemy, and performance.
-- **P7:** complete Combat Lab vertical slice.
-
-See `docs/ROADMAP.md` and `docs/FEATURE_CATALOG.md`.
+The repository currently grants no project-wide reuse license.
