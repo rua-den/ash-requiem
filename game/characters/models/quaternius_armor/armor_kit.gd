@@ -49,8 +49,8 @@ const PIECES := {
 	&"harness": ["spine_03", false, LEATHER, &"torso", SWAY_NONE],
 	&"sash": ["spine_03", false, CLOTH, &"torso", SWAY_NONE],
 	&"mantle": ["spine_03", false, CLOTH, &"torso", SWAY_FREE, 0.5],
-	&"scarf_tail_back": ["spine_03", false, CLOTH, &"torso", SWAY_BACK],
-	&"scarf_tail_front": ["spine_03", false, CLOTH, &"torso", SWAY_FRONT],
+	&"scarf_tail_back": ["spine_03", false, CLOTH, &"torso", SWAY_BACK, 1.15], # own gain: a gain is also what keeps this out of the cape's attachment group
+	&"scarf_tail_front": ["spine_03", false, CLOTH, &"torso", SWAY_FRONT, 1.15],
 	&"fauld": ["pelvis", false, METAL, &"torso", SWAY_NONE],
 	&"skirt_plate": ["pelvis", false, METAL, &"torso", SWAY_NONE],
 	&"belt": ["pelvis", false, LEATHER, &"torso", SWAY_NONE],
@@ -69,7 +69,7 @@ const PIECES := {
 	&"cape_upper": ["spine_03", false, CLOTH, &"torso", SWAY_BACK],
 	&"cape_lower": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
 	&"cape_upper_ragged": ["spine_03", false, CLOTH, &"torso", SWAY_BACK],
-	&"cape_lower_ragged": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
+	&"cape_lower_ragged": ["pelvis", false, CLOTH, &"torso", SWAY_BACK, 1.1], # own gain: keeps it apart from loin_back
 	&"tabard_front": ["pelvis", false, CLOTH, &"torso", SWAY_FRONT],
 	&"tabard_back": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
 	&"sash_tail": ["pelvis", false, CLOTH, &"torso", SWAY_FRONT],
@@ -78,15 +78,36 @@ const PIECES := {
 }
 
 ## Pelvis-hung cloth that must keep clear of the legs (AshArmorCloth): piece -> [plane depth in rest space (+ front,
-## - back), top y, bottom y, sway power]. Keep in sync with the cape() / sway() calls in _build_piece.
+## - back), top y, bottom y, sway power]. Keep in sync with the cape() / sway() calls in _build_piece. The planes sit
+## about 1 cm in front of / behind the standing thigh, so at rest nothing is pushed and the hem hangs close to the legs.
 const LEG_CLEARANCE := {
-	&"tabard_front": [0.2, 1.03, 0.4, 1.3],
-	&"tabard_back": [-0.27, 1.0, 0.42, 1.3],
-	&"cape_lower": [-0.245, 1.2, 0.6, 1.4],
-	&"cape_lower_ragged": [-0.25, 1.2, 0.48, 1.4],
-	&"loin_front": [0.2, 1.0, 0.58, 1.3],
-	&"loin_back": [-0.2, 1.0, 0.56, 1.3],
+	&"tabard_front": [0.145, 1.03, 0.4, 1.3],
+	&"tabard_back": [-0.26, 1.0, 0.42, 1.3],
+	&"cape_lower": [-0.235, 1.1, 0.6, 1.4],
+	&"cape_lower_ragged": [-0.235, 1.1, 0.48, 1.4],
+	&"loin_front": [0.145, 1.0, 0.58, 1.3],
+	&"loin_back": [-0.23, 1.0, 0.56, 1.3],
 }
+
+## How strongly gravity pulls a piece's hem back to its rest hang when its bone tilts (0 = rigid with the bone,
+## 1 = always hangs straight); default 0.7. Capes and scarf tails hang freely, plumes and the mantle keep more shape.
+const HANG := {
+	&"helm_plume": 0.5,
+	&"hood_tail": 0.8,
+	&"mantle": 0.4,
+	&"scarf_tail_back": 0.85,
+	&"scarf_tail_front": 0.85,
+	&"cape_upper": 0.8,
+	&"cape_lower": 0.85,
+	&"cape_upper_ragged": 0.8,
+	&"cape_lower_ragged": 0.85,
+	&"tabard_front": 0.6,
+	&"tabard_back": 0.7,
+	&"sash_tail": 0.8,
+}
+
+## Lower piece -> upper piece whose hem it continues. The lower top edge follows the upper hem (AshArmorCloth.link_seam).
+const SEAMS := {&"cape_lower": &"cape_upper", &"cape_lower_ragged": &"cape_upper_ragged"}
 
 ## Variant data: piece list, palette per material kind, and body cover (bone -> strength).
 ## Value hierarchy: plate is the lightest, leather mid, cloth darkest; accent is the small bright detail.
@@ -155,6 +176,7 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", pa
 	var materials: Array[ShaderMaterial] = []
 	for kind in KINDS.size():
 		materials.append(_make_material(kind, data[KINDS[kind]], data["rim"]))
+	var piece_entries := {}
 	for group in _groups(data["pieces"]):
 		var sides: Array[float] = [1.0]
 		if group["sided"]:
@@ -184,7 +206,12 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", pa
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			attachment.add_child(instance)
 			if group["sway"] != SWAY_NONE:
-				cloth.add_piece(skeleton, attachment, instance, group["sway"], group["gain"], _clearance(group))
+				var entry := cloth.add_piece(skeleton, attachment, instance, group["sway"], group["gain"], _clearance(group), _hang(group))
+				for piece in group["pieces"]:
+					piece_entries[piece] = entry
+	for lower in SEAMS:
+		if piece_entries.has(lower) and piece_entries.has(SEAMS[lower]):
+			cloth.link_seam(piece_entries[lower], piece_entries[SEAMS[lower]])
 	_cover_body(skeleton, data["cover"], data["cloth"], data["leather"], data.get("under", {}), data["rim"])
 	return root
 
@@ -220,6 +247,13 @@ static func _clearance(group: Dictionary) -> Array:
 		if LEG_CLEARANCE.has(piece):
 			return LEG_CLEARANCE[piece]
 	return []
+
+## Gravity hang of a group (its first piece that has an entry in HANG).
+static func _hang(group: Dictionary) -> float:
+	for piece in group["pieces"]:
+		if HANG.has(piece):
+			return HANG[piece]
+	return 0.7
 
 ## Splits a piece list into attachment groups: same bone, fit region, sway mode and sway gain share one mesh.
 static func _groups(pieces: Array) -> Array[Dictionary]:
@@ -403,7 +437,8 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 			b.lathe(Vector3(0, 1.44, -0.01), Vector3(0, 1.89, -0.045), [Vector4(0.0, 0.2, 0.19, 0.7), Vector4(0.13, 0.15, 0.162, 0.0), Vector4(0.33, 0.126, 0.146, 0.0), Vector4(0.6, 0.132, 0.152, 0.0), Vector4(0.84, 0.098, 0.116, 0.0), Vector4(0.96, 0.05, 0.06, 0.0), Vector4(1.0, 0.006, 0.01, 0.0)], 14, true, 0.6, 2)
 		&"hood_tail":
 			b.sway(1.78, 1.42, 1.3)
-			b.cape(1.78, 1.42, -0.155, -0.215, 0.07, 0.1, 6, 6, false, 0.0)
+			# A broad, cupped drape that hugs the nape and flares to a ragged pennant end (never a thin edge-on strip).
+			b.cape(1.78, 1.38, -0.15, -0.205, 0.085, 0.135, 7, 8, true, 0.07, 0.0, 0.03, 1.0, 0, 0.05)
 		&"cowl":
 			b.lathe(Vector3(0, 1.45, -0.03), Vector3(0, 1.6, -0.03), [Vector4(0.0, 0.2, 0.15, 0.6), Vector4(0.2, 0.16, 0.125, 0.0), Vector4(0.6, 0.118, 0.1, 0.0), Vector4(1.0, 0.098, 0.092, 0.2)], 14, false)
 		&"scarf":
@@ -444,10 +479,10 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 			b.lathe(Vector3(0, 1.37, -0.01), Vector3(0, 1.56, -0.03), [Vector4(0.0, 0.27, 0.215, 0.8), Vector4(0.15, 0.245, 0.195, 0.2), Vector4(0.5, 0.2, 0.165, 0.0), Vector4(0.85, 0.14, 0.12, 0.0), Vector4(1.0, 0.105, 0.098, 0.2)], 14, false)
 		&"scarf_tail_back":
 			b.sway(1.56, 0.98, 1.2)
-			b.cape(1.56, 0.98, -0.12, -0.21, 0.045, 0.06, 8, 3, true, 0.07, 0.075, 0.02, 1.0, 2)
+			b.cape(1.56, 0.96, -0.12, -0.21, 0.07, 0.09, 8, 5, true, 0.09, 0.08, 0.035, 1.0, 2, 0.03)
 		&"scarf_tail_front":
 			b.sway(1.5, 1.08, 1.2)
-			b.cape(1.5, 1.0, 0.135, 0.19, 0.045, 0.055, 7, 3, true, 0.05, -0.075, 0.03, 1.0, 2)
+			b.cape(1.5, 1.0, 0.135, 0.185, 0.065, 0.08, 7, 5, true, 0.06, -0.08, 0.03, 1.0, 2, 0.025)
 		&"fauld":
 			b.lathe(Vector3(0, 0.84, -0.04), Vector3(0, 1.1, -0.03), [Vector4(0.0, 0.225, 0.175, 0.8), Vector4(0.12, 0.215, 0.168, 0.2), Vector4(0.5, 0.188, 0.148, 0.0), Vector4(0.85, 0.172, 0.132, 0.0), Vector4(1.0, 0.162, 0.124, 0.4)], 16, false)
 			b.lathe(Vector3(0, 0.9, -0.04), Vector3(0, 1.08, -0.03), [Vector4(0.0, 0.205, 0.158, 0.6), Vector4(0.2, 0.196, 0.152, 0.1), Vector4(1.0, 0.17, 0.13, 0.3)], 16, false)
@@ -485,33 +520,39 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"boot_cloth":
 			b.ellipsoid(Vector3(0.114, 0.05, 0.025), Vector3(0.052, 0.05, 0.14), 10, 6, 0.3)
 			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.17, -0.068), [Vector4(0.0, 0.062, 0.066, 0.4), Vector4(1.0, 0.056, 0.058, 0.5)], 10, false)
+		# The upper and lower cape are one cloth: same plane, width and fold at the seam (y = 1.1 / 1.08), the upper hem
+		# carries no trim band, soot runs over the whole length, and the lower top edge follows the upper hem at runtime.
 		&"cape_upper":
 			b.sway(1.5, 1.1, 1.4)
-			b.cape(1.5, 1.1, -0.17, -0.19, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6)
+			b.soot(1.5, 0.6, 1.4)
+			b.cape(1.5, 1.1, -0.17, -0.19, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, true)
 		&"cape_lower":
-			b.sway(1.2, 0.6, 1.4)
-			b.cape(1.2, 0.6, -0.2, -0.245, 0.2, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6)
+			b.sway(1.1, 0.6, 1.4)
+			b.soot(1.5, 0.6, 1.4)
+			b.cape(1.1, 0.6, -0.19, -0.23, 0.21, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, false, 1.0, 2.0)
 		&"cape_upper_ragged":
 			b.sway(1.5, 1.08, 1.4)
-			b.cape(1.5, 1.08, -0.17, -0.19, 0.18, 0.23, 6, 12, true, 0.04, 0.0, 0.0, 1.6)
+			b.soot(1.5, 0.48, 1.4)
+			b.cape(1.5, 1.08, -0.17, -0.19, 0.18, 0.22, 6, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, true)
 		&"cape_lower_ragged":
-			b.sway(1.2, 0.48, 1.4)
-			b.cape(1.2, 0.48, -0.2, -0.25, 0.21, 0.3, 7, 12, true, 0.08, 0.0, 0.0, 1.6)
+			b.sway(1.08, 0.48, 1.4)
+			b.soot(1.5, 0.48, 1.4)
+			b.cape(1.08, 0.48, -0.19, -0.235, 0.22, 0.3, 7, 12, true, 0.08, 0.0, 0.0, 1.6, 0, 0.0, false, 1.0, 2.0)
 		&"tabard_front":
 			b.sway(1.03, 0.4, 1.3)
-			b.cape(1.03, 0.4, 0.165, 0.2, 0.15, 0.19, 7, 8, false, 0.0, 0.0, 0.0, 0.6, 1)
+			b.cape(1.03, 0.4, 0.15, 0.13, 0.15, 0.19, 7, 8, false, 0.0, 0.0, 0.0, 0.6, 1, 0.03)
 		&"tabard_back":
 			b.sway(1.0, 0.42, 1.3)
-			b.cape(1.0, 0.42, -0.235, -0.27, 0.15, 0.19, 7, 8, false, 0.0, 0.0, 0.0, 0.6, 1)
+			b.cape(1.0, 0.42, -0.23, -0.255, 0.15, 0.19, 7, 8, false, 0.0, 0.0, 0.0, 0.6, 1, 0.03)
 		&"sash_tail":
 			b.sway(1.1, 0.5, 1.3)
 			b.cape(1.1, 0.5, 0.1, 0.13, 0.035, 0.045, 6, 2, true, 0.06, -0.16, 0.0, 0.8, 2)
 		&"loin_back":
 			b.sway(1.0, 0.56, 1.3)
-			b.cape(1.0, 0.56, -0.17, -0.2, 0.09, 0.12, 5, 5, true, 0.05)
+			b.cape(1.0, 0.56, -0.18, -0.21, 0.09, 0.12, 5, 5, true, 0.05)
 		&"loin_front":
 			b.sway(1.0, 0.58, 1.3)
-			b.cape(1.0, 0.58, 0.17, 0.2, 0.09, 0.11, 5, 5, true, 0.05)
+			b.cape(1.0, 0.58, 0.15, 0.135, 0.09, 0.11, 5, 5, true, 0.05)
 
 ## Belt pouches on both hips (x = +-`x`, centre height `y`).
 static func _pouches(b: _Builder, x: float, y: float) -> void:
@@ -629,11 +670,15 @@ class _Builder extends RefCounted:
 	var points := PackedVector3Array()
 	var edges := PackedFloat32Array()
 	var sways := PackedFloat32Array()
+	var soots := PackedFloat32Array() # cloth soot / scorch weight (UV.x); follows the sway weight unless soot() is set
 	var dirts := PackedFloat32Array()
 	var marks := PackedFloat32Array()
 	var sway_top := 0.0
 	var sway_bottom := 0.0
 	var sway_power := 1.0
+	var soot_top := 0.0
+	var soot_bottom := 0.0
+	var soot_power := 1.0
 	## Trim-stripe mask written to vertices added next (shader: cloth shows trim colour, see armor_kit.gdshader).
 	var mark_value := 0.0
 
@@ -642,6 +687,9 @@ class _Builder extends RefCounted:
 		sway_top = 0.0
 		sway_bottom = 0.0
 		sway_power = 1.0
+		soot_top = 0.0
+		soot_bottom = 0.0
+		soot_power = 1.0
 		mark_value = 0.0
 
 	## Ground dirt: strongest at the floor, fading out by the hips.
@@ -653,6 +701,17 @@ class _Builder extends RefCounted:
 		sway_top = top
 		sway_bottom = bottom
 		sway_power = power
+
+	## Soot / scorch ramp on its own span, so two pieces that continue each other (upper and lower cape) share one gradient.
+	func soot(top: float, bottom: float, power := 1.0) -> void:
+		soot_top = top
+		soot_bottom = bottom
+		soot_power = power
+
+	func _soot_weight(p: Vector3) -> float:
+		if soot_top == soot_bottom:
+			return _sway_weight(p)
+		return pow(clampf((soot_top - p.y) / (soot_top - soot_bottom), 0.0, 1.0), soot_power)
 
 	func _sway_weight(p: Vector3) -> float:
 		if sway_top == sway_bottom:
@@ -672,6 +731,7 @@ class _Builder extends RefCounted:
 		points.append_array([a, b, c])
 		edges.append_array([ea, eb, ec])
 		sways.append_array([_sway_weight(a), _sway_weight(b), _sway_weight(c)])
+		soots.append_array([_soot_weight(a), _soot_weight(b), _soot_weight(c)])
 		dirts.append_array([_dirt_weight(a), _dirt_weight(b), _dirt_weight(c)])
 		marks.append_array([mark_value, mark_value, mark_value])
 
@@ -742,16 +802,21 @@ class _Builder extends RefCounted:
 	## waves (`fold` scales them); a ragged hem is a smooth scallop (`hem` = scallop depth), never spikes. `cx` shifts
 	## the strip sideways, `bow` pushes its middle away from the body. The last row is a thin hem band (edge 0.5).
 	## `stripe`: 0 none, 1 centre stripe in trim colour, 2 whole strip in trim colour.
-	func cape(y0: float, y1: float, z0: float, z1: float, w0: float, w1: float, rows: int, cols: int, ragged: bool, hem: float, cx := 0.0, bow := 0.0, fold := 1.0, stripe := 0) -> void:
+	## `cup` bends the cross-section toward the body at both edges (a cupped ribbon keeps width from every side);
+	## `open_hem` leaves the last row plain (an interior seam, no trim band); `fold0` / `phase0` start the fold envelope
+	## and wave phase partway along, so a piece can continue another one's hem exactly.
+	func cape(y0: float, y1: float, z0: float, z1: float, w0: float, w1: float, rows: int, cols: int, ragged: bool, hem: float, cx := 0.0, bow := 0.0, fold := 1.0, stripe := 0, cup := 0.0, open_hem := false, fold0 := 0.0, phase0 := 0.0) -> void:
 		var grid: Array = []
 		var out_sign := 1.0 if z0 > 0.0 else -1.0
 		for r in rows + 1:
 			var t := 1.0 if r == rows else float(r) / float(rows - 1) * 0.93
 			var line: Array[Vector3] = []
+			var envelope := lerpf(fold0, 1.0, t)
 			for c in cols + 1:
 				var u := float(c) / float(cols) * 2.0 - 1.0
 				var y := lerpf(y0, y1, t)
-				var z := lerpf(z0, z1, t) + out_sign * (fold * (0.012 * t * sin(u * 3.3 + t * 2.0) + 0.011 * t * sin(u * 8.0 + 1.3) - 0.02 * (1.0 - u * u) * t) + bow * sin(PI * t))
+				var z := lerpf(z0, z1, t) + out_sign * (fold * (0.012 * envelope * sin(u * 3.3 + phase0 + t * 2.0) + 0.011 * envelope * sin(u * 8.0 + 1.3) - 0.02 * (1.0 - u * u) * envelope) + bow * sin(PI * t))
+				z -= out_sign * cup * u * u * smoothstep(0.0, 0.35, t)
 				if ragged:
 					y -= t * t * t * hem * (0.55 + 0.45 * sin(u * PI * 2.0 + 0.6))
 					u *= 1.0 - 0.08 * t
@@ -760,7 +825,7 @@ class _Builder extends RefCounted:
 		var inside := Vector3(cx, (y0 + y1) * 0.5, 1.0 if out_sign < 0.0 else -1.0)
 		for r in rows:
 			for c in cols:
-				var e := 0.5 if r == rows - 1 else 0.0
+				var e := 0.5 if r == rows - 1 and not open_hem else 0.0
 				var centre := (float(c) + 0.5) / float(cols) * 2.0 - 1.0
 				mark_value = 1.0 if stripe == 2 else (1.0 if stripe == 1 and absf(centre) < 0.2 else 0.0)
 				quad(grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c], inside, e)
@@ -821,5 +886,6 @@ class _Builder extends RefCounted:
 					normal = Vector3.UP
 				st.set_normal(normal)
 				st.set_color(Color(edges[i + k], sways[i + k], dirts[i + k], marks[i + k]))
+				st.set_uv(Vector2(soots[i + k], 0.0))
 				st.add_vertex(q)
 		return st.commit()

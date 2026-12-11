@@ -6,7 +6,7 @@ render_mode cull_disabled, diffuse_burley;
 //   2 leather matte grain, creases, stitched seams along the edges, burnished edges
 //   3 accent  muted gold / ember metal: brighter, a little self-lit so it reads as a small bright detail
 // Vertex COLOR (baked by AshArmorKit): r = rounded-edge mask, g = cloth hang weight (sway), b = ground-dirt mask
-// (rises from the boots up the legs and along low hems), a = trim-stripe mask. Cloth also sways (instance `sway`,
+// (rises from the boots up the legs and along low hems), a = trim-stripe mask. Cloth also sways (instance `sway` and `seam_shift`,
 // driven by AshArmorCloth). All noise is object space (bone-local), so it never swims under animation.
 uniform int kind : hint_range(0, 3) = 0;
 uniform vec4 base_color : source_color = vec4(0.22, 0.23, 0.26, 1.0);
@@ -19,8 +19,12 @@ uniform float desaturate : hint_range(0.0, 1.0) = 0.15;
 uniform float grime_amount : hint_range(0.0, 1.0) = 0.55;
 uniform float wear_amount : hint_range(0.0, 1.0) = 0.8;
 instance uniform vec3 sway = vec3(0.0);
+// Lower pieces of a two-part cloth: shift of the pinned top edge so it follows the upper piece's hem (weight fades down the piece).
+instance uniform vec3 seam_shift = vec3(0.0);
 uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
 uniform float rim_strength : hint_range(0.0, 4.0) = 0.55;
+// Cloth sheets are thin and often seen edge-on, where the Fresnel rim peaks: scale it down so streamers stay cloth coloured.
+uniform float cloth_rim_scale : hint_range(0.0, 1.0) = 0.3;
 // Readability lift: gamma-lifts the albedo (hue kept), tames metallic so plate does not mirror the dark arena
 // into a black blob, and adds a sky fill from above so every form gets a lit top and a darker underside.
 uniform float lift : hint_range(0.3, 1.0) = 0.88;
@@ -52,10 +56,11 @@ float vnoise(vec3 x) {
 void vertex() {
 	opos = VERTEX;
 	edge_mask = COLOR.r;
-	hang = COLOR.g;
+	hang = UV.x; // soot weight (equals the sway weight unless the piece sets its own span)
 	dirt = COLOR.b;
 	mark = COLOR.a;
-	VERTEX += sway * COLOR.g;
+	float pin = 1.0 - COLOR.g;
+	VERTEX += sway * COLOR.g + seam_shift * (pin * pin * pin);
 }
 
 void fragment() {
@@ -166,6 +171,9 @@ void fragment() {
 	}
 
 	float f = smoothstep(0.0, 1.0, pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power));
+	if (kind == 1) {
+		f *= cloth_rim_scale;
+	}
 	vec3 world_n = normalize((INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).xyz);
 	float sky = clamp(world_n.y * 0.5 + 0.5, 0.0, 1.0);
 	EMISSION = col * (0.1 + fill_strength * sky + self_lit) + rim_color.rgb * f * rim_strength + glow;

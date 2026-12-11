@@ -101,9 +101,8 @@ func _cloth_case(model: SuperheroRigged, variant: StringName) -> void:
 	model.animation_player.play("Idle")
 	model.animation_player.seek(0.0, true)
 	await _frames(2)
-	var forward := skeleton.global_transform.basis.z.normalized()
 	var peak := 0.0
-	var worst_forward := -1.0
+	var worst_into_body := -1.0
 	var finite := true
 	for step in 90:
 		model.position.z += 5.0 / 60.0
@@ -116,19 +115,82 @@ func _cloth_case(model: SuperheroRigged, variant: StringName) -> void:
 		peak = maxf(peak, cloth.max_offset())
 		for entry in cloth.entries:
 			finite = finite and entry.offset.is_finite()
-			var depth := entry.offset.dot(forward)
-			if entry.mode == AshArmorKit.SWAY_BACK:
-				worst_forward = maxf(worst_forward, depth)
-			elif entry.mode == AshArmorKit.SWAY_FRONT:
-				worst_forward = maxf(worst_forward, -depth)
+			# Front and back pieces never move into the body beyond what the pose allows (CLEARANCE upright).
+			worst_into_body = maxf(worst_into_body, cloth.body_depth(entry) - cloth.body_allowance(entry))
 	_check(finite, "%s cloth stays finite (no NaN)" % variant)
 	_check(peak > 0.03 and peak <= AshArmorCloth.MAX_OFFSET + 0.001, "%s cloth sways while running, bounded (peak %.3f)" % [variant, peak])
-	_check(worst_forward <= AshArmorCloth.CLEARANCE + 0.002, "%s cloth never swings into the legs on a stop (%.3f)" % [variant, worst_forward])
-	_check(cloth.max_offset() < 0.05, "%s cloth settles after the stop (%.3f)" % [variant, cloth.max_offset()])
+	_check(worst_into_body <= 0.002, "%s cloth never swings into the body on a stop (%.3f over)" % [variant, worst_into_body])
+	# Settled = at rest in its (leaning) pose: no spring velocity left and no drift over the next half second.
+	var before_settle: Array[Vector3] = []
+	for entry in cloth.entries:
+		before_settle.append(entry.offset)
+	var fastest := 0.0
+	for step in 30:
+		cloth.advance(1.0 / 60.0)
+		for entry in cloth.entries:
+			fastest = maxf(fastest, entry.velocity.length())
+	var drift := 0.0
+	for i in cloth.entries.size():
+		drift = maxf(drift, (cloth.entries[i].offset - before_settle[i]).length())
+	_check(fastest < 0.03 and drift < 0.01, "%s cloth settles after the stop (speed %.3f, drift %.3f)" % [variant, fastest, drift])
+	_check_seam_and_width(model, kit, cloth, variant)
+	await _check_lean(model, cloth, variant)
 	var param: Variant = (cloth.entries[0].instance as MeshInstance3D).get_instance_shader_parameter("sway")
 	_check(param is Vector3 and (param as Vector3).is_finite(), "%s publishes the sway uniform" % variant)
 	model.position = Vector3.ZERO
 	AshArmorKit.clear(skeleton)
+
+## Two-part capes continue each other (the lower top edge starts where the upper hem ends, no step), and the loose
+## streamers (hood tail, scarf tails) are broad enough not to read as spikes edge-on.
+func _check_seam_and_width(model: SuperheroRigged, kit: Node, cloth: AshArmorCloth, variant: StringName) -> void:
+	var skeleton := model.skeleton
+	for entry in cloth.entries:
+		if entry.seam_source != null:
+			var source := entry.seam_source
+			var upper := skeleton.get_bone_global_rest(source.bone) * source.hem_point
+			var lower := skeleton.get_bone_global_rest(entry.bone) * entry.top_point
+			_check(upper.distance_to(lower) < 0.01, "%s lower cape starts at the upper hem (gap %.3f)" % [variant, upper.distance_to(lower)])
+	for streamer in ["hood_tail", "scarf_tail_back", "scarf_tail_front"]:
+		var node := kit.get_node_or_null(streamer) as Node3D
+		if node == null:
+			continue
+		var box := (node.get_child(0) as MeshInstance3D).mesh.get_aabb()
+		_check(box.size.x >= 0.14, "%s %s is broad enough (%.2f m)" % [variant, streamer, box.size.x])
+
+## Leaning the spine well over must not hold the cape out rigidly: the hem moves toward its rest hang, stays bounded and
+## never goes into the body beyond what the pose allows.
+func _check_lean(model: SuperheroRigged, cloth: AshArmorCloth, variant: StringName) -> void:
+	var skeleton := model.skeleton
+	var spine := skeleton.find_bone("spine_03")
+	var cape: AshArmorCloth.Entry = null
+	for entry in cloth.entries:
+		if entry.attachment.name.begins_with("cape_upper") and entry.bone == spine:
+			cape = entry
+	if cape == null:
+		return
+	model.animation_player.stop()
+	var best := 9.0
+	var over := -1.0
+	for angle in [55.0, -55.0]:
+		skeleton.set_bone_pose_rotation(spine, Quaternion(Vector3.RIGHT, deg_to_rad(angle)))
+		await _frames(2)
+		for step in 90:
+			cloth.advance(1.0 / 60.0)
+		var attached := cape.attachment.global_transform
+		var rest_world := skeleton.global_transform.basis * skeleton.get_bone_global_rest(spine).basis
+		var rest_hem := attached * cape.top_point + rest_world * cape.arm
+		var rigid_hem := attached * cape.hem_point
+		var hung_hem := rigid_hem + cape.offset * cape.gain
+		if rigid_hem.distance_to(rest_hem) > 0.1:
+			best = minf(best, hung_hem.distance_to(rest_hem) / rigid_hem.distance_to(rest_hem))
+		over = maxf(over, cloth.body_depth(cape) - cloth.body_allowance(cape))
+		_check(cape.offset.is_finite() and cape.offset.length() <= AshArmorCloth.MAX_OFFSET + 0.001, "%s leaning cape stays bounded (%.3f)" % [variant, cape.offset.length()])
+		skeleton.reset_bone_pose(spine)
+		await _frames(2)
+		for step in 120:
+			cloth.advance(1.0 / 60.0)
+	_check(best <= 0.8, "%s leaning cape hangs toward its rest hang instead of staying rigid (ratio %.2f)" % [variant, best])
+	_check(over <= 0.002, "%s leaning cape stays out of the body (%.3f over)" % [variant, over])
 
 func _run() -> void:
 	var model := (load("res://game/characters/models/superhero_male_rigged.tscn") as PackedScene).instantiate() as SuperheroRigged
