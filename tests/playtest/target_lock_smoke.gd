@@ -3,6 +3,7 @@ extends SceneTree
 # Target lock end to end in the real playtest arena (lock acquires a spawned enemy, switch cycles, clears on death
 # and out of range, `target_lock` log event) plus the gauntlet charge-release direction fix.
 #   godot --headless --path . --script res://tests/playtest/target_lock_smoke.gd
+# Set ASH_TARGET_LOCK_TRACE=1 to emit TARGET_LOCK_TRACE JSON checkpoints for before/after comparison.
 
 const KEY_A := 65
 const KEY_K := 75
@@ -11,6 +12,7 @@ var _fail := 0
 var _arena: Node
 var _player: Node3D
 var _events: Array[Dictionary] = []
+var _trace_enabled: bool = OS.get_environment("ASH_TARGET_LOCK_TRACE") == "1"
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -47,6 +49,41 @@ func _bound(action: StringName) -> int:
 func _locked() -> int:
 	return int(_arena.get("selector").get_locked_id())
 
+func _trace_selection(checkpoint: String) -> void:
+	if not _trace_enabled:
+		return
+	var selection: Dictionary = _player.get("_target_snapshot")
+	var candidate_ids: Array[int] = []
+	for candidate: Dictionary in selection.get("candidates", []):
+		candidate_ids.append(int(candidate["id"]))
+	_trace({
+		"checkpoint": checkpoint,
+		"candidate_ids": candidate_ids,
+		"selected_id": selection.get("selected_id", 0),
+		"locked_id": _locked(),
+		"target_available": _player.get("_target_available"),
+		"mode": selection.get("mode", ""),
+		"reason": selection.get("reason", ""),
+		"resolved_aim": _trace_vector(selection.get("resolved_aim", Vector3.ZERO)),
+	})
+
+func _trace_release(checkpoint: String) -> void:
+	if not _trace_enabled:
+		return
+	_trace({
+		"checkpoint": checkpoint,
+		"action_id": _player.action_runner.current_action_id,
+		"facing": _trace_vector(_player.motor.facing),
+		"velocity_x": _player.motor.velocity.x,
+	})
+
+func _trace_vector(value: Vector3) -> Array[float]:
+	return [value.x, value.y, value.z]
+
+func _trace(row: Dictionary) -> void:
+	row["tick"] = _player.get("physics_tick")
+	print("TARGET_LOCK_TRACE " + JSON.stringify(row, "", true, true))
+
 func _place(g: Node3D, offset: Vector3) -> void:
 	g.global_position = _player.motor.global_position + offset
 	g.set_physics_process(false)
@@ -62,7 +99,9 @@ func _run() -> void:
 	_player = _arena.get("player")
 	_player.weapon_log.connect(func(event: String, data: Dictionary) -> void:
 		if event == "target_lock":
-			_events.append(data))
+			_events.append(data)
+			if _trace_enabled:
+				_trace({"event": event, "data": data}))
 	var grunts: Array = _arena.get("grunts")
 	_check(grunts.size() >= 1, "arena spawned an enemy via the encounter director")
 	_arena.call("_spawn_grunt")
@@ -77,12 +116,14 @@ func _run() -> void:
 	await _frames(4)
 	var arena_selector: AshTargetSelector = _arena.get("selector")
 	_check(arena_selector != null and _player.get("_target_selector") == arena_selector, "arena wires the selector into the player")
+	_trace_selection("soft_selection")
 	_tap(_bound(&"target_lock"))
 	await _frames(4)
 	var id_a := int(a.get("stable_id"))
 	var id_b := int(b.get("stable_id"))
 	_check(_locked() == id_a, "target_lock press hard-locks the nearest enemy (locked %d, nearest %d)" % [_locked(), id_a])
 	_check(_events.size() == 1 and _events[0].get("state") == "on" and int(_events[0].get("id", 0)) == id_a, "log event target_lock on with id %s" % str(_events))
+	_trace_selection("acquire")
 	var marker: Node3D = _arena.get("_target_marker")
 	await _frames(2)
 	_check(marker != null and marker.visible, "lock marker is visible on the locked enemy")
@@ -90,20 +131,25 @@ func _run() -> void:
 	_arena.call("_refresh_candidates")
 	await _frames(2)
 	_check(_locked() == id_a, "roster refresh keeps the lock")
+	_trace_selection("roster_refresh")
 	_tap(_bound(&"target_switch"))
 	await _frames(4)
 	_check(_locked() == id_b, "target_switch cycles to the other enemy (%d)" % _locked())
 	_check(_events.size() == 2 and _events[1].get("state") == "switch" and int(_events[1].get("id", 0)) == id_b, "log event target_lock switch")
+	_trace_selection("cycle")
 	_tap(_bound(&"target_switch"))
 	await _frames(4)
 	_check(_locked() == id_a, "target_switch cycles back")
+	_trace_selection("cycle_back")
 	# out of range clears the lock
 	_place(a, Vector3(0, 0, -30))
 	await _frames(4)
 	_check(_locked() == id_b, "lock moves to the other valid enemy when the target leaves range (%d)" % _locked())
+	_trace_selection("range_successor")
 	_place(b, Vector3(2, 0, -40))
 	await _frames(4)
 	_check(_locked() == 0, "lock clears when no enemy is left in range")
+	_trace_selection("range_clear")
 	_place(b, Vector3(2, 0, -4))
 	await _frames(2)
 	# release / reacquire
@@ -113,10 +159,12 @@ func _run() -> void:
 	_tap(_bound(&"target_lock"))
 	await _frames(4)
 	_check(before_off != 0 and _locked() == 0, "second press releases the lock")
+	_trace_selection("release")
 	_tap(_bound(&"target_lock"))
 	await _frames(4)
 	var cur := _locked()
 	_check(cur == id_b, "reacquire picks the enemy in range (%d)" % cur)
+	_trace_selection("reacquire")
 	# death transfers the lock to another valid enemy, logged as a switch
 	_place(a, Vector3(0, 0, -3))
 	await _frames(2)
@@ -125,6 +173,7 @@ func _run() -> void:
 	_check(_locked() == id_a, "lock transfers to the other enemy when the target dies (%d)" % _locked())
 	var last: Dictionary = _events[_events.size() - 1]
 	_check(last.get("state") == "switch" and last.get("reason") == "successor_after_death" and int(last.get("id", 0)) == id_a, "log event switch successor_after_death %s" % str(last))
+	_trace_selection("death_successor")
 	for g in _arena.get("grunts"):
 		if int(g.get("stable_id")) == id_a:
 			g.set("alive", false)
@@ -135,6 +184,7 @@ func _run() -> void:
 		if e.get("state") == "off":
 			off_logged = true
 	_check(off_logged, "log event target_lock off")
+	_trace_selection("death_clear")
 	_arena.queue_free()
 	_player = null
 	await _frames(3)
@@ -185,8 +235,11 @@ func _gauntlet_release() -> void:
 	_check(_player.action_runner.current_action_id == &"gauntlets_heavy_dive", "dive started on release (%s)" % _player.action_runner.current_action_id)
 	_check(_player.motor.facing.dot(Vector3.LEFT) > 0.95, "no stick: dive follows the current left facing %s" % str(_player.motor.facing))
 	_check(_player.motor.velocity.x < -1.0, "dive travels left, not along the stale right dash (vx %.2f)" % _player.motor.velocity.x)
+	_trace_release("gauntlet_dive_facing")
 	await _charge_release(40, false) # level 1 rise_2
 	_check(_player.motor.facing.dot(Vector3.LEFT) > 0.95, "rise release keeps left facing %s" % str(_player.motor.facing))
+	_trace_release("gauntlet_rise_facing")
 	await _charge_release(80, true) # stick held left
 	var left_world: Vector3 = (-_player.camera_right).normalized()
 	_check(_player.motor.facing.dot(left_world) > 0.95, "held stick: release goes along the stick %s vs %s" % [str(_player.motor.facing), str(left_world)])
+	_trace_release("gauntlet_dive_stick")
