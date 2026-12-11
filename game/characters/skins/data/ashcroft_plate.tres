@@ -13,16 +13,25 @@ body = &"male"
 model_scene = ExtResource("2_model")
 armor_variant = &"heavy_plate"
 armor_palette = {
-"metal": {
-"base": Color(0.17, 0.17, 0.2, 1),
-"trim": Color(0.74, 0.31, 0.1, 1),
-"wear": Color(0.62, 0.55, 0.5, 1)
+"accent": {
+"base": Color(0.9, 0.6, 0.22, 1),
+"trim": Color(0.85, 0.45, 0.15, 1),
+"wear": Color(0.92, 0.72, 0.42, 1)
 },
 "cloth": {
-"base": Color(0.3, 0.06, 0.05, 1),
-"trim": Color(0.55, 0.22, 0.08, 1)
+"base": Color(0.28, 0.06, 0.05, 1),
+"trim": Color(0.92, 0.42, 0.1, 1),
+"wear": Color(0.42, 0.3, 0.26, 1)
 },
-"rim": Color(1.0, 0.45, 0.15, 1)
+"leather": {
+"base": Color(0.2, 0.12, 0.08, 1)
+},
+"metal": {
+"base": Color(0.34, 0.33, 0.35, 1),
+"trim": Color(0.68, 0.3, 0.1, 1),
+"wear": Color(0.86, 0.82, 0.76, 1)
+},
+"rim": Color(1.0, 0.68, 0.38, 1)
 }
 swatches = PackedColorArray(0.11, 0.11, 0.13, 1, 0.3, 0.06, 0.05, 1, 0.6, 0.24, 0.08, 1)
 unlocked_by_default = true
