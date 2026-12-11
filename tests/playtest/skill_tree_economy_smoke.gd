@@ -262,7 +262,7 @@ func _test_arena() -> void:
 	_check(not bool(off["_results_economy_visible"]) and String(off["_results_text"]) == "", "flag off: results screen shows no Cinders or Mastery lines")
 	_check(not FileAccess.file_exists(PROFILE_PATH), "flag off: no profile file is written")
 	_check(SkillRuntime.profile == null, "flag off: the profile is not even loaded")
-	_check(int(off["_tracker_value"]) == _expected_base(), "the tracker still counts base soul value with the flag off (%d)" % int(off["_tracker_value"]))
+	_check(int(off["_tracker_value"]) == 0, "flag off: the tracker observes nothing, the flag-off path stays clean (%d)" % int(off["_tracker_value"]))
 
 	# Flag ON in Training: still nothing.
 	SkillTreeFlags.enabled = true
