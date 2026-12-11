@@ -26,7 +26,7 @@ var _grunt_hp: Dictionary = {}
 var _stats := {
 	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0, "invulnerable": 0},
 	"damage_taken": 0.0, "damage_dealt": 0.0, "hits_landed": 0,
-	"player_deaths": 0, "max_issen_chain": 0, "kills": 0, "max_wave": 0,
+	"player_deaths": 0, "player_falls": 0, "enemy_falls": 0, "max_issen_chain": 0, "kills": 0, "max_wave": 0,
 	"actions_started": {}, "inputs_rejected": {}, "keys": 0, "actions_pressed": {},
 	"hitches": 0, "worst_frame_ms": 0.0, "fps_min": 1000.0, "fps_sum": 0.0, "fps_samples": 0,
 }
@@ -95,6 +95,13 @@ func _on_issen(kind: String, target: Node) -> void:
 		var scr: Script = target.get_script()
 		tkind = String(scr.get_global_name()) if scr != null else target.get_class()
 	_write({"event": "issen", "kind": kind, "target": tid, "target_hp": thp, "target_kind": tkind})
+
+## Out-of-bounds recovery: who ("player"/"enemy"), where it fell, where the player was put back.
+func log_fall(who: String, from: Vector3, to: Vector3) -> void:
+	_stats["%s_falls" % who] = int(_stats.get("%s_falls" % who, 0)) + 1
+	_write({"event": "player_fell" if who == "player" else "enemy_fell",
+		"from": [snappedf(from.x, 0.01), snappedf(from.y, 0.01), snappedf(from.z, 0.01)],
+		"to": [snappedf(to.x, 0.01), snappedf(to.y, 0.01), snappedf(to.z, 0.01)]})
 
 func _t() -> float:
 	return float(Time.get_ticks_usec() - _t0_usec) / 1000000.0
