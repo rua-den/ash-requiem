@@ -1,0 +1,353 @@
+extends SceneTree
+
+# Skill tree S1: data validation, applier goldens, profile persistence, Cinder banking, Mastery gating, determinism.
+#   godot --headless --path . --script res://tests/playtest/skill_tree_smoke.gd
+# Writes only to a throwaway user:// file; the real user://skills.cfg is protected by UserConfig.
+
+const TMP := "user://skill_tree_smoke_profile.cfg"
+const WEAPON_PATHS: Dictionary = {
+	&"katana": "res://game/weapons/katana/katana.tres",
+	&"twin_blades": "res://game/weapons/twin_blades/twin_blades.tres",
+	&"gauntlets": "res://game/weapons/gauntlets/gauntlets.tres",
+	&"bow": "res://game/weapons/bow/bow.tres",
+	&"chain_whip": "res://game/weapons/chain_whip/chain_whip.tres",
+}
+
+var _failures: Array[String] = []
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(label)
+		print("FAIL ", label)
+
+func _tuning() -> Dictionary:
+	var weapons: Dictionary = {}
+	for id: StringName in WEAPON_PATHS:
+		weapons[id] = load(WEAPON_PATHS[id])
+	return {
+		&"soul": load("res://game/souls/soul_tuning.tres"),
+		&"style": StyleConfig.new(),
+		&"chain_issen": load("res://game/player/chain_issen_tuning.tres"),
+		&"aerial": load("res://game/combat/aerial/aerial_tuning.tres"),
+		&"character": load("res://game/characters/data/warden.tres"),
+		&"weapons": weapons,
+	}
+
+func _snap(res: Resource) -> Dictionary:
+	var out: Dictionary = {}
+	for prop in res.get_property_list():
+		if int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0:
+			out[prop["name"]] = var_to_str(res.get(prop["name"]))
+	return out
+
+func _snap_all(tuning: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for key: Variant in tuning:
+		if key == &"weapons":
+			for id: Variant in (tuning[key] as Dictionary):
+				out["weapon:%s" % id] = _snap((tuning[key] as Dictionary)[id])
+		else:
+			out[String(key)] = _snap(tuning[key])
+	return out
+
+func _flat(tuning: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for key: Variant in tuning:
+		if key == &"weapons":
+			for id: Variant in (tuning[key] as Dictionary):
+				out["weapon:%s" % id] = (tuning[key] as Dictionary)[id]
+		else:
+			out[String(key)] = tuning[key]
+	return out
+
+func _profile_with(tree: SkillTree, entries: Dictionary) -> SkillProfile:
+	var profile := SkillProfile.new()
+	for id: Variant in entries:
+		profile.unlocked[String(id)] = String(entries[id])
+	return profile
+
+## Resource keys (in _flat naming) an effect is allowed to touch.
+func _targets(effect: SkillEffect, node: SkillNode, flat: Dictionary) -> Array[String]:
+	var keys: Array[String] = []
+	match effect.target:
+		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN:
+			for k: String in flat:
+				if k.begins_with("weapon:"):
+					keys.append(k)
+		SkillEffect.Target.WEAPON:
+			keys.append("weapon:%s" % node.weapon)
+		_:
+			keys.append(String(effect.target_name()))
+	return keys
+
+func _expected(old: Variant, effect: SkillEffect) -> Variant:
+	var v := float(old) + effect.value if effect.op == SkillEffect.Op.ADD else float(old) * effect.value
+	if effect.value > 0.0 or (effect.op == SkillEffect.Op.MUL and effect.value > 1.0):
+		v = minf(v, effect.cap) if v >= float(old) else v
+		v = maxf(v, float(old)) if v < float(old) else v
+	else:
+		v = maxf(v, effect.cap) if v <= float(old) else v
+		v = minf(v, float(old)) if v > float(old) else v
+	return roundi(v) if typeof(old) == TYPE_INT else v
+
+func _run() -> void:
+	var tree := SkillTree.shared()
+	var vow_set := VowSet.shared()
+
+	# --- flag and data validation
+	_check(not SkillTreeFlags.enabled, "flag is off by default")
+	_check(SkillProfile.config_path == "user://skills.cfg", "default profile path")
+	var problems := SkillTreeValidator.validate(tree)
+	for p in problems:
+		print("PROBLEM ", p)
+	_check(problems.is_empty(), "tree validates with no problems")
+	var vow_problems := SkillTreeValidator.validate_vows(vow_set)
+	for p in vow_problems:
+		print("VOW PROBLEM ", p)
+	_check(vow_problems.is_empty(), "vows validate with no problems")
+	_check(tree.nodes.size() == 27, "27 nodes")
+	for style in SkillNode.Style.values():
+		_check(tree.nodes_of_style(style).size() == 9, "9 nodes in style %d" % style)
+	_check(tree.total_cost() == 1290, "tree costs 1290 Cinders in total (3 x 430)")
+	_check(vow_set.vows.size() == 5, "5 vows")
+	var pending: Array[String] = []
+	for node in tree.nodes:
+		if node.pending_field:
+			pending.append(String(node.id))
+	print("PENDING_NODES ", pending)
+	for node in tree.nodes:
+		if node.tier >= 2 and node.tier <= 4:
+			_check(node.has_fork() and node.effects.is_empty(), "%s has a fork" % node.id)
+		_check(node.cost == [10, 20, 35, 50, 70, 120][node.tier - 1], "%s tier cost" % node.id)
+
+	# --- validator rejects broken trees
+	_expect_rejected("unknown field", "unknown field", func(t: SkillTree) -> void:
+		t.find(&"edge_air_appetite").effects[0].field = &"not_a_real_field")
+	_expect_rejected("cycle", "cycle", func(t: SkillTree) -> void:
+		t.find(&"edge_honed_edge").requires = [&"edge_ruinous_chain"] as Array[StringName])
+	_expect_rejected("missing requirement", "missing requirement", func(t: SkillTree) -> void:
+		t.find(&"edge_air_appetite").requires = [&"ghost"] as Array[StringName])
+	_expect_rejected("damage budget", "damage", func(t: SkillTree) -> void:
+		t.find(&"edge_honed_edge").effects[0].value = 0.2)
+	_expect_rejected("window budget", "window", func(t: SkillTree) -> void:
+		t.find(&"vigil_deflect_echo").effects[0].value = 2.0)
+	_expect_rejected("fork equivalence", "fork power", func(t: SkillTree) -> void:
+		t.find(&"pyre_richer_souls").fork_b[0].power = 3.0)
+	_expect_rejected("missing cap", "cap is not set", func(t: SkillTree) -> void:
+		t.find(&"pyre_pressure_reward").effects[0].cap = INF)
+	_expect_rejected("tier cost", "cost", func(t: SkillTree) -> void:
+		t.find(&"pyre_greater_hold").cost = 40)
+	_expect_rejected("mastery rank", "mastery rank", func(t: SkillTree) -> void:
+		t.find(&"pyre_greater_hold").mastery_rank_required = 0)
+	_expect_rejected("stray target", "not an allowed target", func(t: SkillTree) -> void:
+		t.find(&"pyre_pressure_reward").effects[0].target = SkillEffect.Target.AERIAL
+		t.find(&"pyre_pressure_reward").effects[0].field = &"max_air_hits")
+	var easy := vow_set.duplicate(true) as VowSet
+	easy.vows[2].effects[0].value = 2.0
+	_check(_has(SkillTreeValidator.validate_vows(easy), "easier"), "validator rejects an easier Vow")
+	var rich := vow_set.duplicate(true) as VowSet
+	rich.vows[0].cinder_step = 0.9
+	_check(_has(SkillTreeValidator.validate_vows(rich), "cinder_step"), "validator rejects an oversized Vow step")
+
+	# --- applier goldens: each node alone changes exactly its field by exactly its value
+	var base := _tuning()
+	var base_snap := _snap_all(base)
+	var golden_effects := 0
+	for node in tree.nodes:
+		var variants: Array = [&"a", &"b"] if node.has_fork() else [&""]
+		for fork: StringName in variants:
+			var profile := _profile_with(tree, {node.id: fork})
+			var out := SkillApplier.apply(profile, [], base)
+			var out_flat := _flat(out)
+			var before_flat := _flat(base)
+			var after_snap := _snap_all(out)
+			var expected_change: Dictionary = {}
+			for effect in node.effects_for(fork):
+				if effect.pending_field:
+					continue
+				golden_effects += 1
+				var hit := false
+				for key in _targets(effect, node, out_flat):
+					var old: Variant = before_flat[key].get(effect.field)
+					var now: Variant = out_flat[key].get(effect.field)
+					if effect.index >= 0:
+						old = old[effect.index]
+						now = now[effect.index]
+					var want: Variant = _expected(old, effect)
+					_check(is_equal_approx(float(now), float(want)), "%s/%s %s.%s = %s expected %s" % [node.id, fork, key, effect.field, now, want])
+					if not is_equal_approx(float(old), float(now)):
+						hit = true
+					expected_change["%s|%s" % [key, effect.field]] = true
+				_check(hit, "%s/%s changes %s on at least one resource" % [node.id, fork, effect.field])
+			for key: String in after_snap:
+				for field: String in after_snap[key]:
+					if after_snap[key][field] != base_snap[key][field]:
+						_check(expected_change.has("%s|%s" % [key, field]), "%s/%s changed unexpected %s.%s" % [node.id, fork, key, field])
+	_check(golden_effects >= 25, "golden tests covered %d real effects" % golden_effects)
+	# pending nodes change nothing at all
+	for node in tree.nodes:
+		if node.pending_field and not node.has_fork() and node.effects[0].pending_field:
+			var out := SkillApplier.apply(_profile_with(tree, {node.id: &""}), [], base)
+			_check(_snap_all(out) == base_snap, "%s (pending) changes nothing" % node.id)
+
+	# --- inputs are never mutated, outputs are copies
+	var untouched := _snap_all(base)
+	var maxed := _profile_with(tree, _all_nodes(tree, &"a"))
+	var out_a := SkillApplier.apply(maxed, vow_set.vows, base)
+	_check(_snap_all(base) == untouched, "apply does not mutate the input resources")
+	_check(_snap_all(_tuning()) == untouched, "on-disk resources are unchanged")
+	_check(out_a[&"soul"] != base[&"soul"] and out_a[&"character"] != base[&"character"], "outputs are duplicates")
+	var shared_soul: AshSoulTuning = load("res://game/souls/soul_tuning.tres")
+	_check(shared_soul.heal_per_value == 6.0 and shared_soul.lifetime_ticks == 480, "shared soul tuning keeps its authored values")
+
+	# --- all three styles maxed stay inside the budgets (both fork choices)
+	for fork_choice: StringName in [&"a", &"b"]:
+		var m := SkillApplier.apply(_profile_with(tree, _all_nodes(tree, fork_choice)), [], base)
+		var ch: CharacterDef = m[&"character"]
+		var ch0: CharacterDef = base[&"character"]
+		_check(ch.damage_mult - ch0.damage_mult <= 0.12 + 0.000001, "maxed %s: damage budget" % fork_choice)
+		_check(ch.max_health - ch0.max_health <= 8.0, "maxed %s: health budget" % fork_choice)
+		var window := 0.0
+		for id: StringName in WEAPON_PATHS:
+			var w: WeaponDef = (m[&"weapons"] as Dictionary)[id]
+			var w0: WeaponDef = (base[&"weapons"] as Dictionary)[id]
+			window = maxf(window, float(w.perfect_guard_ticks - w0.perfect_guard_ticks))
+		window += float(ch.dodge_invuln_ticks - ch0.dodge_invuln_ticks)
+		window += float((m[&"chain_issen"] as AshChainIssenTuning).window_ticks - (base[&"chain_issen"] as AshChainIssenTuning).window_ticks)
+		_check(window <= 2.0, "maxed %s: window budget (%s ticks)" % [fork_choice, window])
+		_check((m[&"aerial"] as AshAerialTuning).player_max_air_actions - (base[&"aerial"] as AshAerialTuning).player_max_air_actions <= 1, "maxed %s: air budget" % fork_choice)
+
+	# --- vows
+	_check(vow_set.pick([&"no_mercy", &"no_mercy", &"fading_souls", &"hard_guard", &"early_elite", &"ghost"]).size() == 3, "at most 3 distinct known vows per run")
+	var all_vows := vow_set.pick([&"hastened_dead", &"fading_souls", &"no_mercy"])
+	_check(is_equal_approx(vow_set.multiplier(all_vows), 1.35), "vow multiplier is the sum of flat steps")
+	_check(vow_set.multiplier(vow_set.vows) <= 1.5, "vow multiplier capped at x1.5")
+	var three := vow_set.pick([&"fading_souls", &"no_mercy", &"hard_guard"])
+	var v_out := SkillApplier.apply(SkillProfile.new(), three, base)
+	_check((SkillApplier.apply(SkillProfile.new(), vow_set.vows, base)[&"soul"] as AshSoulTuning).heal_per_value == 6.0, "applier ignores vows beyond 3 (id order cut)")
+	_check((v_out[&"soul"] as AshSoulTuning).heal_per_value == 0.0 and (v_out[&"soul"] as AshSoulTuning).lifetime_ticks == 320, "vows apply tuning effects (no heal, faster fade)")
+	_check(is_equal_approx(float((v_out[&"weapons"] as Dictionary)[&"chain_whip"].guard_chip), 0.525), "Hard Guard raises guard chip")
+	var rules := SkillApplier.vow_rules(vow_set.vows)  # raw merge, not limited to 3
+	_check(rules.get(&"enemy_speed_mult") == 1.15 and rules.get(&"first_elite_wave") == 1.0, "vow rules merged")
+
+	# --- Cinder banking
+	_check(CinderBanking.bank(40, true, "B")["total"] == 40, "win, rank B: base")
+	_check(CinderBanking.bank(40, true, "S")["total"] == 50, "win, rank S x1.25")
+	_check(CinderBanking.bank(40, true, "A")["total"] == 44, "win, rank A x1.1")
+	_check(CinderBanking.bank(40, false, "B")["total"] == 20, "loss banks 50%")
+	_check(CinderBanking.bank(40, true, "B", 1.35)["total"] == 54, "vow multiplier applies")
+	_check(CinderBanking.bank(40, true, "B", 9.0)["total"] == 60, "vow multiplier clamps at x1.5")
+	_check(CinderBanking.bank(30, true, "A")["total"] == 33, "no float drift (30 x1.1)")
+	_check(CinderBanking.bank(-5, true, "S")["total"] == 0, "negative base banks nothing")
+	_check(CinderBanking.bank(5000, true, "S")["total"] == CinderBanking.RUN_CAP, "per-run cap")
+	var income_off := CinderBanking.bank(37, true, "A", 1.2)
+	SkillTreeFlags.enabled = true
+	var with_tree := SkillApplier.apply(maxed, vow_set.vows, base)
+	var income_on := CinderBanking.bank(37, true, "A", 1.2)
+	SkillTreeFlags.enabled = false
+	_check(income_off == income_on and (with_tree[&"soul"] as AshSoulTuning).grunt_value == (base[&"soul"] as AshSoulTuning).grunt_value, "Cinder income and base soul value are identical with and without the tree")
+	_check(SkillApplier.apply_if_enabled(maxed, [], base)[&"soul"] == base[&"soul"], "flag off returns the inputs untouched")
+
+	# --- profile: mastery gating, unlocking, respec, presets
+	var profile := SkillProfile.new()
+	profile.cinders = 2000
+	_check(profile.unlock(&"edge_variety_edge", &"a", tree) != "", "cannot skip prerequisites")
+	for step: Array in [[&"edge_honed_edge", &""], [&"edge_opener_haste", &"a"], [&"edge_steady_draw", &"b"], [&"edge_twin_cadence", &"a"], [&"edge_launcher_reach", &"b"]]:
+		_check(profile.unlock(step[0], step[1], tree) == "", "unlock %s" % step[0])
+	_check(profile.cinders == 2000 - 10 - 20 - 20 - 35 - 35, "cinders are spent")
+	_check(profile.unlock(&"edge_variety_edge", &"a", tree) == "needs edge mastery rank 1", "tier 4 needs mastery rank 1")
+	_check(profile.add_mastery_xp(SkillNode.Style.EDGE, 199, tree) == 0, "199 xp is still rank 0")
+	_check(profile.unlock(&"edge_variety_edge", &"a", tree) != "", "rank 0 still blocked")
+	_check(profile.add_mastery_xp(SkillNode.Style.EDGE, 1, tree) == 1, "200 xp reaches rank 1")
+	_check(profile.unlock(&"edge_variety_edge", &"", tree) == "choose fork a or b", "forked node needs a fork choice")
+	_check(profile.unlock(&"edge_variety_edge", &"a", tree) == "", "tier 4 opens at rank 1")
+	_check(profile.mastery_rank(SkillNode.Style.VIGIL, tree) == 0, "mastery is per style")
+	_check(profile.unlock(&"edge_air_appetite", &"", tree) == "needs edge mastery rank 2", "tier 5 needs rank 2")
+	profile.add_mastery_xp(SkillNode.Style.EDGE, 99999, tree)
+	_check(profile.mastery_rank(SkillNode.Style.EDGE, tree) == 3 and int(profile.mastery_xp["edge"]) == 1500, "mastery caps at rank 3")
+	_check(profile.unlock(&"edge_air_appetite", &"", tree) == "", "tier 5 opens at rank 2+")
+	_check(profile.unlock(&"edge_air_appetite", &"", tree) == "already owned", "no double buy")
+	_check(profile.set_fork(&"edge_variety_edge", &"b", tree) == "" and profile.fork_of(&"edge_variety_edge") == &"b", "fork switch is free")
+	var spent := profile.cinders
+	_check(profile.save_preset(&"warden", 0) and not profile.save_preset(&"warden", 3), "preset slots 0..2")
+	profile.respec(tree)
+	_check(profile.unlocked.is_empty() and profile.cinders == 2000, "respec refunds every Cinder")
+	_check(int(profile.mastery_xp["edge"]) == 1500, "respec keeps mastery")
+	var skipped := profile.load_preset(&"warden", 0, tree)
+	_check(skipped.is_empty() and profile.cinders == spent and profile.fork_of(&"edge_variety_edge") == &"b", "preset restores the build")
+
+	# --- persistence at a settable, throwaway path
+	var saved_path := SkillProfile.config_path
+	SkillProfile.config_path = TMP
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
+	_check(profile.save() == OK, "save to throwaway path")
+	var loaded := SkillProfile.load_profile()
+	_check(loaded.cinders == profile.cinders and loaded.unlocked == profile.unlocked and loaded.mastery_xp == profile.mastery_xp and loaded.presets == profile.presets, "profile round trip")
+	_check(SkillApplier.apply(loaded, [], base)[&"style"].variety_cap == SkillApplier.apply(profile, [], base)[&"style"].variety_cap, "loaded profile applies identically")
+	var bad_texts: Array[String] = [
+		"this is not a config file ][ ===",
+		"[skills]\nversion=99\ncinders=5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=1\ncinders=\"lots\"\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=1\ncinders=5\nunlocked=[1,2]\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=1\ncinders=5\nunlocked={ \"edge_honed_edge\": 3 }\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=1\ncinders=-5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"",
+	]
+	for text in bad_texts:
+		var f := FileAccess.open(TMP, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+		var empty := SkillProfile.load_profile()
+		_check(empty.cinders == 0 and empty.unlocked.is_empty() and empty.mastery_xp.is_empty() and empty.presets.is_empty(), "corrupt file loads empty: %s" % text.substr(0, 28).replace("\n", " "))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
+	_check(SkillProfile.load_profile().cinders == 0, "missing file loads empty")
+	var cheat := FileAccess.open(TMP, FileAccess.WRITE)
+	cheat.store_string("[skills]\nversion=1\ncinders=5\nunlocked={ \"pyre_pyre_ledger\": \"\", \"ghost\": \"\" }\nmastery_xp={}\npresets={}\n")
+	cheat.close()
+	_check(SkillProfile.load_profile().unlocked.is_empty(), "hand-edited unreachable nodes are dropped on load")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
+	SkillProfile.config_path = saved_path
+	# the real file is guarded in test mode
+	var blocked_before := UserConfig.blocked_count
+	_check(profile.save("user://skills.cfg") == ERR_UNAUTHORIZED and UserConfig.blocked_count == blocked_before + 1, "UserConfig refuses the real skills.cfg in test mode")
+
+	# --- determinism
+	var snapshot_1 := _snap_all(SkillApplier.apply(maxed, vow_set.vows, _tuning()))
+	var snapshot_2 := _snap_all(SkillApplier.apply(maxed, vow_set.vows, _tuning()))
+	_check(snapshot_1 == snapshot_2, "same inputs give identical outputs")
+	var reversed := SkillProfile.new()
+	var keys: Array = maxed.unlocked.keys()
+	keys.reverse()
+	for k in keys:
+		reversed.unlocked[k] = maxed.unlocked[k]
+	_check(_snap_all(SkillApplier.apply(reversed, vow_set.vows, _tuning())) == snapshot_1, "result does not depend on insertion order")
+	var rev_vows := vow_set.vows.duplicate()
+	rev_vows.reverse()
+	_check(_snap_all(SkillApplier.apply(maxed, rev_vows, _tuning())) == snapshot_1, "result does not depend on vow order")
+	_check(_snap_all(SkillApplier.apply(SkillProfile.new(), [], base)) == base_snap, "empty profile leaves tuning identical")
+
+	print("SKILL_TREE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	quit(1 if not _failures.is_empty() else 0)
+
+func _all_nodes(tree: SkillTree, fork: StringName) -> Dictionary:
+	var out: Dictionary = {}
+	for node in tree.nodes:
+		out[node.id] = fork if node.has_fork() else &""
+	return out
+
+func _has(problems: Array[String], needle: String) -> bool:
+	for p in problems:
+		if p.contains(needle):
+			return true
+	return false
+
+func _expect_rejected(label: String, needle: String, mutate: Callable) -> void:
+	var copy := SkillTree.shared().duplicate(true) as SkillTree
+	mutate.call(copy)
+	var found := SkillTreeValidator.validate(copy)
+	_check(_has(found, needle), "validator rejects: %s (%s)" % [label, str(found.slice(0, 2))])
