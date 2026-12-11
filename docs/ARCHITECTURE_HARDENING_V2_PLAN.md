@@ -1,6 +1,6 @@
 # Architecture Hardening V2
 
-Status: IN PROGRESS. Baseline and code map are in place. The targeting and dodge charge extractions are implemented.
+Status: IN PROGRESS. Baseline and code map are in place. The targeting, dodge charge and guard stance extractions are implemented.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
 
 ## Evidence and risks
@@ -54,7 +54,13 @@ Each extraction gets its own commit, focused tests and replay comparison. Do not
 - `game/player/player_dodge_economy.gd` owns the charge history, cooldown, lockout and refunds. The player still controls input, movement, invulnerability, guard and damage. Existing Nokori accessors and per-character tuning are preserved.
 - The 15 baseline checkpoints for charge boundaries, lockout, refund, resets and compatibility properties match the extracted version byte-for-byte. A separate 196-row gameplay trace matches the original for movement, invulnerability, charge recovery and the denied fourth press. Both 480-tick replays match.
 - The focused mechanics, fighter and defense smokes passed. The Win64 export succeeded. Gameplay on Windows and windowed FPS remain Stage 5 checks.
-- Guard, Issen and later extractions remain queued.
+
+### Guard stance extraction
+
+- `game/player/player_guard.gd` owns the active stance, start tick, facing, perfect-guard window check and movement request. Player decides guard eligibility and continues to order incoming hit outcomes, chip damage, Deflect setup, runner resets and signals.
+- Existing guard properties remain readable and writable, including guard cancellation from the aerial controller. Normal release clears facing, and full reset also clears the start tick.
+- The 267-row guard replay and 26 direct-event checkpoints match baseline `d3732b7`. They cover guard movement, perfect-guard timing, chip damage down to 1 HP, unblockable strikes, invulnerability priority and synchronous damage/death callbacks. Both 480-tick lab replays also match. The Win64 export succeeded.
+- Issen remains the next serial extraction. Start with Chain Issen bookkeeping while Player owns motion, hit application and signal order.
 
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
