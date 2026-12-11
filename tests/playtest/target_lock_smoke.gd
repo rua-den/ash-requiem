@@ -52,6 +52,8 @@ func _place(g: Node3D, offset: Vector3) -> void:
 	g.set_physics_process(false)
 
 func _run() -> void:
+	IsolatedUserConfig.begin("target_lock_smoke")
+	PlaytestSession.intro_seen = true
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.endless = true
 	_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
@@ -98,7 +100,12 @@ func _run() -> void:
 	# out of range clears the lock
 	_place(a, Vector3(0, 0, -30))
 	await _frames(4)
-	_check(_locked() != id_a, "lock clears when the target leaves range")
+	_check(_locked() == id_b, "lock moves to the other valid enemy when the target leaves range (%d)" % _locked())
+	_place(b, Vector3(2, 0, -40))
+	await _frames(4)
+	_check(_locked() == 0, "lock clears when no enemy is left in range")
+	_place(b, Vector3(2, 0, -4))
+	await _frames(2)
 	# release / reacquire
 	_tap(_bound(&"target_lock"))
 	await _frames(4)
@@ -110,11 +117,19 @@ func _run() -> void:
 	await _frames(4)
 	var cur := _locked()
 	_check(cur == id_b, "reacquire picks the enemy in range (%d)" % cur)
+	# death transfers the lock to another valid enemy, logged as a switch
+	_place(a, Vector3(0, 0, -3))
+	await _frames(2)
+	b.set("alive", false)
+	await _frames(4)
+	_check(_locked() == id_a, "lock transfers to the other enemy when the target dies (%d)" % _locked())
+	var last: Dictionary = _events[_events.size() - 1]
+	_check(last.get("state") == "switch" and last.get("reason") == "successor_after_death" and int(last.get("id", 0)) == id_a, "log event switch successor_after_death %s" % str(last))
 	for g in _arena.get("grunts"):
-		if int(g.get("stable_id")) == cur:
+		if int(g.get("stable_id")) == id_a:
 			g.set("alive", false)
 	await _frames(4)
-	_check(_locked() == 0, "lock clears when the target dies")
+	_check(_locked() == 0, "lock clears when the target dies and no other enemy is valid")
 	var off_logged := false
 	for e in _events:
 		if e.get("state") == "off":
@@ -124,6 +139,7 @@ func _run() -> void:
 	_player = null
 	await _frames(3)
 	await _gauntlet_release()
+	IsolatedUserConfig.end()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
 

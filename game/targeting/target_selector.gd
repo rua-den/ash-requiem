@@ -92,8 +92,15 @@ func step_selection(tick: int, raw_aim: Vector3, commands: Array[StringName] = [
 		_last_reason = "lock_lost_" + String(locked_observation.get("global_reason", "invalid"))
 		_locked_id = 0
 		_selected_id = 0
-		_lock_invalidated_this_step = true
 		_clear_lead()
+		# Auto-successor: keep the lock alive on the best other valid enemy (same scoring as acquire, id tie-break).
+		var successor := _best_lock(observations)
+		if successor.is_empty():
+			_lock_invalidated_this_step = true
+		else:
+			_locked_id = int(successor["id"])
+			_selected_id = _locked_id
+			_last_reason = "successor_after_death"
 	for command in commands:
 		if command == &"target_lock":
 			if _locked_id > 0:
