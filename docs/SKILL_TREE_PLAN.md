@@ -35,7 +35,7 @@ Non-goals: stat inflation, new weapons or moves, an item economy, networked or a
 Shared tree, weapon-agnostic by default; weapon-flavoured nodes only change that weapon's data and are inert when it is not equipped. Costs in Cinders: T1 10, T2 20, T3 35, T4 50, T5 70, T6 120. A node needs **all** its prerequisites. Every node is a single rank. Field names are targets to confirm against each tuning Resource in S1.
 
 ### Edge (offense, air, weapons)
-1. T1 Honed Edge (root): light hits +4% damage. Guardrail: damage budget 4 of 12.
+1. T1 Honed Edge (root): all damage +4% (implemented as the character damage multiplier). Guardrail: damage budget 4 of 12.
 2. T2 Opener Haste (needs 1): first light of a chain starts 1 tick sooner.
 3. T2 Steady Draw (needs 1), bow: full-draw hold window +3 ticks. Guardrail: no damage change.
 4. T3 Twin Cadence (needs 2), twin_blades: third light of a chain gains +0.1 m reach.

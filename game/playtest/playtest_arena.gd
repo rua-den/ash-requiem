@@ -272,7 +272,7 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	style_meter.advance(1)
-	if souls != null:
+	if souls != null and SkillRuntime.active():
 		mastery.observe_souls(souls.rules.souls, grunts.size())
 	if runner != null:
 		for kind in runner.advance(delta, grunts.size()):
