@@ -54,3 +54,4 @@ Owner next steps: playtest the build, send "đọc log" (logs in %APPDATA%/Godot
 
 ## Overnight log (autonomous, newest last)
 - 2026-12-11 23:50 merged lane N: Cinder banking + Mastery xp at run end, results lines (flag OFF, pixel-identical when off). Not done: Vows (multiplier fixed 1.0), farm penalty, xp numbers are consts in `mastery_tracker.gd` for the S5 tuning pass. In flight: tutorial (L), Edge (M), hero palette (P). Queue: `.agent-work/overnight_queue.md`.
+- 2026-12-12 00:05 merged lane M: Edge branch live behind the OFF flag (all 3 Styles now buyable/applied when on), replay regression (hash equal to main with empty profile), debug-only `ASH_SKILL_TREE_MAX=a|b` override. Known: Honed Edge buffs all damage (plan says light hits), `jump_smoke` fails by design under the max profile (air budget 7). In flight: tutorial (L), hero palette (P), Edge review, balance sim (Q).
