@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASH REQUIEM — Kế hoạch Skill Tree (Vow &amp; Temper)</title>
+<style>
+:root{--bg:#0b0909;--panel:#171010;--line:#3a2724;--bone:#e8dfd0;--dim:#a89d90;--ember:#ff7a2a;--crim:#8c1d1d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 120%,rgba(140,40,20,.3),transparent 55%),var(--bg);color:var(--bone);font:16px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+h1{letter-spacing:.3em;font-weight:400;font-size:28px;margin:0}h1 small{display:block;font-size:12px;color:var(--ember);letter-spacing:.3em;margin-top:6px}
+h2{margin:48px 0 12px;font-weight:400;letter-spacing:.18em;font-size:20px;color:var(--ember);border-bottom:1px solid var(--line);padding-bottom:6px;text-transform:uppercase}
+.badge{display:inline-block;border:1px solid var(--ember);color:var(--ember);padding:1px 10px;font-size:12px;letter-spacing:.15em;margin-left:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#1d1413;color:var(--dim);font-weight:400;letter-spacing:.1em;font-size:13px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);padding:14px 16px}.box h4{margin:0 0 6px;color:var(--bone);font-weight:400;letter-spacing:.1em}.box p{margin:4px 0;color:var(--dim);font-size:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}.flow span{background:var(--panel);border:1px solid var(--line);padding:8px 12px}.flow i{color:var(--ember);font-style:normal}
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+.style h3{margin:0;color:var(--c);letter-spacing:.3em;font-weight:400;font-size:22px}.style .sub{color:var(--dim);margin:0 0 10px;font-size:14px}
+.node{border-left:3px solid var(--c);background:var(--panel);padding:8px 12px;margin-bottom:8px}.node b{font-weight:400;color:var(--bone)}.node .req{float:right;font-size:12px;color:var(--dim)}.node p{margin:2px 0;color:var(--dim);font-size:14px}.node em{font-size:12px;color:var(--c);font-style:normal}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.fork div{background:var(--panel);border:1px solid var(--line);padding:10px 14px}.fork b{color:var(--ember)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.tl div{background:var(--panel);border-top:3px solid var(--ember);padding:10px 12px;font-size:14px}.tl b{display:block;color:var(--bone)}.tl span{color:var(--dim)}
+.ok{color:#9fd28f}.no{color:#e08a7a}code{background:#1d1413;padding:1px 5px;font-size:13px}
+ul{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
+</style></head><body><main>
+<h1>ASH REQUIEM<small>KẾ HOẠCH SKILL TREE — VOW &amp; TEMPER · ĐỀ XUẤT SAU V1 · 2026-12-11</small></h1>
+<p style="color:var(--dim)">Tổng hợp từ <code>SKILL_TREE_PLAN.md</code> và <code>SKILL_TREE_FUSION.md</code> kèm quyết định của owner. Chưa có dòng code nào; đây là bản để duyệt. Mockup tương tác cũ: <code>docs/skill_tree_mockup.html</code>.</p>
+
+<h2>1. Ý tưởng cốt lõi</h2>
+<p>Một cây kỹ năng chỉ đổi <b>con số và luật</b> của hệ thống đã có, không thêm đòn mới, không biến thành stat inflation. Tăng trưởng gắn với hành động mạo hiểm (hấp thụ linh hồn) và kỹ năng thật (Issen, đỡ), không phải cày.</p>
+<div class="flow"><span>Hấp thụ linh hồn</span><i>→</i><span>Cinders (cuối run)</span><i>→</i><span>Mua node</span><i>→</i><span>Mastery mở tier sâu</span><i>→</i><span>Vow tăng độ khó, tăng thu nhập</span></div>
+
+<h2>2. Mượn gì từ ba game</h2>
+<table><tr><th>Game</th><th>Lấy</th><th>Không lấy</th></tr>
+<tr><td><b>Onimusha 3</b></td><td>Linh hồn là kinh tế và nhiên liệu, phải liều mới hấp thụ được</td><td>Nhiều loại orb nhiều màu; sức mạnh khóa theo cấp vũ khí</td></tr>
+<tr><td><b>Devil May Cry</b></td><td>Style: cam kết một lối chơi, luyện thạo bằng cách dùng nó. Style rank chấm kỹ năng</td><td>Mua thêm đòn; cày Red Orb</td></tr>
+<tr><td><b>Bastion</b></td><td>Nâng cấp lưỡng phân (chọn A hoặc B), Idol tự nguyện thêm độ khó để lấy thưởng</td><td>Lên cấp tuyến tính không có lựa chọn; độ khó ẩn</td></tr></table>
+
+<h2>3. Bốn cơ chế <span class="badge">QUYẾT ĐỊNH CỦA OWNER</span></h2>
+<div class="grid4">
+<div class="box"><h4>① Cinders</h4><p>Chỉ nhận từ linh hồn hấp thụ chủ động, tính theo giá trị gốc. Cây không bao giờ đụng vào thu nhập (không có vòng tự nhân thu nhập). Thua vẫn giữ 50%. Style rank S ×1,25, A ×1,1.</p></div>
+<div class="box"><h4>② Ba Style mở cùng lúc</h4><p>Edge, Vigil, Pyre đều hoạt động. <b>Không</b> giới hạn 2/3. Sức mạnh bị chặn bằng ngân sách cứng và Mastery.</p></div>
+<div class="box"><h4>③ Mastery giữ lại</h4><p>Mỗi Style có thanh Mastery lấp đầy khi bạn làm đúng việc của Style đó (đa dạng/trên không, perfect guard/Issen, hấp thụ dưới áp lực). Rank 1–3 mở tier 4/5/6. Lưu vào profile, tăng chậm.</p></div>
+<div class="box"><h4>④ Temper A/B</h4><p>Mọi node tier 2–4 có hai biến thể cùng giá, chọn một. Respec miễn phí giữa các run.</p></div>
+<div class="box"><h4>⑤ Vow (làm trong M1.5)</h4><p>Tối đa 3 Vow trước run. Mỗi Vow cộng bước cố định vào hệ số Cinders, trần ×1,5. Vow chỉ làm game khó hơn, không bao giờ dễ hơn.</p></div>
+</div>
+
+<h2>4. Ví dụ Temper fork</h2>
+<p>Edge T3 · Launcher Reach (katana). Cùng giá 35 Cinders, khác phong cách chơi:</p>
+<div class="fork"><div><b>A — Tầm</b><br>Cung launcher +0,2 m. Dễ bắt quái ở xa.</div><div><b>B — Nhịp</b><br>Launcher khởi động nhanh hơn 2 tick. Ra đòn gắt hơn, tầm không đổi.</div></div>
+
+<h2>5. Vow (ví dụ, số liệu sẽ chỉnh sau)</h2>
+<table><tr><th>Vow</th><th>Hiệu ứng</th><th>Thưởng Cinders</th></tr>
+<tr><td>Hastened Dead</td><td>Quái nhanh hơn 15%</td><td>+0,1</td></tr>
+<tr><td>Fading Souls</td><td>Linh hồn tan nhanh hơn 50%</td><td>+0,1</td></tr>
+<tr><td>No Mercy</td><td>Không hồi máu từ linh hồn</td><td>+0,15</td></tr>
+<tr><td>Early Elite</td><td>Elite xuất hiện từ wave 1</td><td>+0,15</td></tr>
+<tr><td>Hard Guard</td><td>Sát thương chip khi đỡ +50%</td><td>+0,1</td></tr></table>
+<p style="color:var(--dim)">Vow lưu trong loadout hash của kết quả run để dữ liệu cân bằng gom đúng nhóm.</p>
+
+<h2>6. Ba Style — 27 node</h2>
+<p style="color:var(--dim)">Giá: T1 10 · T2 20 · T3 35 · T4 50 · T5 70 · T6 120 (một nhánh 430, cả cây 1290). Một run tốt kiếm khoảng 30–60 Cinders: nhánh đầu tiên mất ~8–12 run, cả cây ~30 run. Mọi node một rank. Node có nhiều ô "cần" thì cần đủ tất cả. Tier 2–4 mỗi node có thêm biến thể Temper B.</p>
+<div class="styles"><section class="style" style="--c:#d4453b"><h3>Edge</h3><p class="sub">Tấn công, trên không, vũ khí</p><div class="node" style="--c:#d4453b"><b>T1 · Honed Edge</b><span class="req">cần root</span><p>Đòn nhẹ +4% damage</p><em>10 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T2 · Opener Haste</b><span class="req">cần 1</span><p>Đòn nhẹ đầu chuỗi khởi động sớm 1 tick</p><em>20 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T2 · Steady Draw</b><span class="req">cần 1 · cung</span><p>Giữ kéo cung đầy +3 tick</p><em>20 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T3 · Twin Cadence</b><span class="req">cần 2 · twin</span><p>Đòn nhẹ thứ 3 +0,1 m tầm</p><em>35 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T3 · Launcher Reach</b><span class="req">cần 3 · katana</span><p>Cung launcher +0,2 m</p><em>35 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T4 · Variety Edge</b><span class="req">cần 4+5</span><p>Thưởng đa dạng style +0,01 mỗi đòn khác nhau</p><em>50 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T5 · Air Appetite</b><span class="req">cần 6</span><p>+1 ngân sách hành động trên không</p><em>70 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T5 · Charged Fist</b><span class="req">cần 6 · gauntlets</span><p>Charge cấp 2 nhanh hơn 4 tick</p><em>70 Cinders</em></div><div class="node" style="--c:#d4453b"><b>T6 · Ruinous Chain</b><span class="req">cần 7+8 · capstone</span><p>Đường ground→air→slam đủ bộ: thưởng style cố định, 1 lần/combo</p><em>120 Cinders</em></div></section><section class="style" style="--c:#cfc7b6"><h3>Vigil</h3><p class="sub">Đỡ, Issen, sống sót</p><div class="node" style="--c:#cfc7b6"><b>T1 · Steady Guard</b><span class="req">cần root</span><p>Tốc độ đi khi đỡ +0,05</p><em>10 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T2 · Thin Margin</b><span class="req">cần 1</span><p>Perfect guard +1 tick (ngân sách cửa sổ 1/2)</p><em>20 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T2 · Ember Skin</b><span class="req">cần 1</span><p>Bất tử sau khi dính đòn +2 tick</p><em>20 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T3 · Reach of Resolve</b><span class="req">cần 2</span><p>Tầm Issen +0,3 m</p><em>35 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T3 · Chip Ward</b><span class="req">cần 3</span><p>Sát thương chip khi đỡ -5 điểm %</p><em>35 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T4 · Longer Breath</b><span class="req">cần 4+5</span><p>Slow-mo Issen +0,1 s (trần +0,5 s cùng passive Ser Ashcroft)</p><em>50 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T5 · Deflect Echo</b><span class="req">cần 6</span><p>Cửa sổ hậu Deflect Issen +1 tick (ngân sách 2/2)</p><em>70 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T5 · Last Stand</b><span class="req">cần 6</span><p>Dưới 25% HP, perfect guard đầu mỗi wave hồi 5 HP</p><em>70 Cinders</em></div><div class="node" style="--c:#cfc7b6"><b>T6 · Unbroken Vow</b><span class="req">cần 7+8 · capstone</span><p>True Issen lên elite thêm posture bằng Deflect Issen</p><em>120 Cinders</em></div></section><section class="style" style="--c:#ff8f3a"><h3>Pyre</h3><p class="sub">Linh hồn và style</p><div class="node" style="--c:#ff8f3a"><b>T1 · Open Hand</b><span class="req">cần root</span><p>Tầm hấp thụ +0,2 m</p><em>10 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T2 · Quicker Rite</b><span class="req">cần 1</span><p>Thời gian hấp thụ -3 tick (vẫn bị ngắt được)</p><em>20 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T2 · Grave Harvest</b><span class="req">cần 1 · gravechain</span><p>Linh hồn sau chain pull tồn tại lâu hơn 60 tick</p><em>20 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T3 · Richer Souls</b><span class="req">cần 2</span><p>Hồi máu mỗi giá trị linh hồn +0,5</p><em>35 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T3 · Slow Embers</b><span class="req">cần 3</span><p>Style decay chậm hơn 20 tick</p><em>35 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T4 · Greater Hold</b><span class="req">cần 4+5</span><p>Hấp thụ tối đa +1 linh hồn (trần 4)</p><em>50 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T5 · Weapon Rhythm</b><span class="req">cần 6</span><p>Đổi vũ khí trong combo tính là đòn mới cho style</p><em>70 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T5 · Pressure Reward</b><span class="req">cần 6</span><p>Trần pressure +0,05</p><em>70 Cinders</em></div><div class="node" style="--c:#ff8f3a"><b>T6 · Pyre Ledger</b><span class="req">cần 7+8 · capstone</span><p>Linh hồn từ Issen kill hồi như elite, 1 lần/wave (chỉ hồi máu)</p><em>120 Cinders</em></div></section></div>
+
+<h2>7. Ngân sách chống power creep (cứng, có validator)</h2>
+<table><tr><th>Ràng buộc</th><th>Giới hạn</th></tr>
+<tr><td>Tổng damage từ cây</td><td class="ok">tối đa +12% (kế hoạch dùng +8%)</td></tr>
+<tr><td>Cửa sổ Issen + perfect guard + deflect</td><td class="ok">tổng cộng tối đa +2 tick</td></tr>
+<tr><td>Máu tối đa</td><td class="ok">tối đa +10%</td></tr>
+<tr><td>Chỉ số quái</td><td class="no">không node nào đổi</td></tr>
+<tr><td>Chi phí hợp đồng game (Issen mạo hiểm, hấp thụ thủ công và ngắt được, hủy đòn theo từng action)</td><td class="no">không node nào gỡ bỏ</td></tr>
+<tr><td>Biến thể A/B của một node</td><td>giá trị tương đương trong sai số; cộng cả hai vẫn không vượt ngân sách</td></tr>
+<tr><td>Cả ba Style đạt tối đa</td><td>validator phải chứng minh vẫn trong ngân sách</td></tr>
+<tr><td>Training mode và replay</td><td>bỏ qua cây, trừ khi loadout hash ghi khác (giữ determinism)</td></tr></table>
+
+<h2>8. Lộ trình triển khai</h2>
+<div class="tl">
+<div><b>S0 · Quyết định</b><span>ADR sửa charter/contract. ~0,5 ngày</span></div>
+<div><b>S1 · Dữ liệu</b><span>SkillNode (+fork, +style), Vow, validator, applier, lưu profile. ~2 ngày</span></div>
+<div><b>S2 · Pyre</b><span>Nhánh rủi ro thấp nhất (linh hồn, style) + màn hình. ~2 ngày</span></div>
+<div><b>S3 · Vigil</b><span>Đụng Issen/đỡ, cần review ash-review. ~2 ngày</span></div>
+<div><b>S4 · Edge</b><span>Đụng timing, trên không, từng vũ khí; chạy full regression replay. ~2 ngày</span></div>
+<div><b>S5 · Mastery + Vow</b><span>Thanh Mastery, 5 Vow, màn kết quả. ~2,5 ngày</span></div>
+<div><b>S6 · Tinh chỉnh</b><span>Cân theo log run thật, quyết định capstone. ~1–2 ngày</span></div>
+</div>
+<p style="color:var(--dim)">Tổng khoảng 10–12 ngày công có agent hỗ trợ (M1.5). Chia lane theo thư mục, mỗi nhánh một lane, một lane lo dữ liệu và UI.</p>
+
+<h2>9. Kiểm thử</h2>
+<ul><li>Validator: chu trình, thiếu prerequisite, vượt trần, field không tồn tại, ngân sách cửa sổ chung, cặp A/B lệch giá trị.</li>
+<li>Applier: mỗi node một mình đổi đúng một field đúng một lượng; cả cây tối đa vẫn trong ngân sách.</li>
+<li>Determinism: replay profile rỗng giống hệt hiện tại; một fixture profile cố định replay hai lần giống nhau.</li>
+<li>Cinders: thu nhập giống hệt có hay không có cây; Vow không làm dễ hơn.</li>
+<li>Lưu/tải/respec, file hỏng quay về profile rỗng.</li></ul>
+
+<h2>10. Rủi ro và điều cần theo dõi</h2>
+<ul><li>Mở cả ba Style cùng lúc nên ngân sách phải đúng ngay từ S1; nếu playtest thấy quá mạnh thì phải hạ số chứ không có slot để chặn.</li>
+<li>Hai biến thể Temper tăng gấp đôi số liệu phải cân bằng.</li>
+<li>Vow làm tăng thu nhập cho người giỏi; cần theo dõi log để không tạo vòng cày.</li>
+<li>Kế hoạch nằm ngoài phạm vi charter v1; chỉ bắt đầu sau khi v1 được nghiệm thu và có ADR.</li></ul>
+</main></body></html>
