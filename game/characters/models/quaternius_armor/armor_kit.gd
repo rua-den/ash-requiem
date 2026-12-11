@@ -58,18 +58,18 @@ const VARIANTS := {
 		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 0.9, "neck_01": 1.0, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "Head": 0.0},
 	},
 	&"light_hood": {
-		"pieces": [&"hood", &"pauldron_light", &"cuirass_light", &"wrap_arm", &"boot", &"cape_upper", &"cape_lower", &"hood_tail"],
+		"pieces": [&"hood", &"pauldron_light", &"cuirass_light", &"wrap_arm", &"wrap_leg", &"boot", &"cape_upper", &"cape_lower", &"hood_tail"],
 		"metal": {"base": Color(0.24, 0.22, 0.2), "trim": Color(0.35, 0.27, 0.16), "wear": Color(0.5, 0.46, 0.4), "metallic": 0.35, "rough": 0.7, "grime": 0.6, "wear_amount": 0.7},
 		"cloth": {"base": Color(0.13, 0.15, 0.14), "trim": Color(0.22, 0.2, 0.15), "wear": Color(0.3, 0.3, 0.27), "metallic": 0.0, "rough": 0.95, "grime": 0.55, "wear_amount": 0.25},
 		"rim": Color(1.0, 0.55, 0.25),
-		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "neck_01": 0.8, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "calf_l": 0.8, "calf_r": 0.8, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0},
+		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 1.0, "neck_01": 0.8, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0},
 	},
 	&"ragged_cloth": {
 		"pieces": [&"hood_ragged", &"mantle", &"wrap_arm", &"wrap_leg", &"boot_cloth", &"cape_upper_ragged", &"cape_lower_ragged", &"hood_tail", &"loin_back", &"loin_front"],
 		"metal": {"base": Color(0.2, 0.2, 0.19), "trim": Color(0.3, 0.26, 0.2), "wear": Color(0.45, 0.43, 0.4), "metallic": 0.3, "rough": 0.8, "grime": 0.7, "wear_amount": 0.5},
 		"cloth": {"base": Color(0.2, 0.17, 0.13), "trim": Color(0.3, 0.12, 0.08), "wear": Color(0.38, 0.34, 0.28), "metallic": 0.0, "rough": 1.0, "grime": 0.7, "wear_amount": 0.3},
 		"rim": Color(1.0, 0.45, 0.15),
-		"cover": {"spine_01": 0.9, "spine_02": 0.9, "spine_03": 0.9, "pelvis": 0.8, "neck_01": 0.7, "lowerarm_l": 0.9, "lowerarm_r": 0.9, "calf_l": 0.9, "calf_r": 0.9, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "thigh_l": 0.6, "thigh_r": 0.6},
+		"cover": {"spine_01": 0.9, "spine_02": 0.9, "spine_03": 0.9, "pelvis": 1.0, "neck_01": 0.7, "lowerarm_l": 0.9, "lowerarm_r": 0.9, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0},
 	},
 }
 
@@ -126,7 +126,7 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", pa
 			attachment.add_child(instance)
 			if info[4] != SWAY_NONE:
 				cloth.add_piece(skeleton, attachment, instance, info[4], 0.5 if piece == &"mantle" else 1.0)
-	_cover_body(skeleton, data["cover"], data["metal"], data["rim"])
+	_cover_body(skeleton, data["cover"], data["cloth"], data["rim"])
 	return root
 
 ## Measured proportions the kit fits to (ratios against the reference male body); for tests and tooling.
@@ -218,7 +218,8 @@ static func _cover_body(skeleton: Skeleton3D, cover: Dictionary, palette: Dictio
 	material.shader = BODY_SHADER
 	material.set_shader_parameter("albedo_texture", source_material.albedo_texture)
 	material.set_shader_parameter("rim_color", rim)
-	material.set_shader_parameter("under_color", (palette["base"] as Color).darkened(0.65))
+	# Padded cloth / trousers under the plate and in the body gaps: the cloth colour, a little darker.
+	material.set_shader_parameter("under_color", (palette["base"] as Color).darkened(0.25))
 	skeleton.set_meta(META_BODY, {"instance": body, "mesh": original})
 	body.mesh = covered
 	body.set_surface_override_material(0, material)

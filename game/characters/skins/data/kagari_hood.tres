@@ -21,7 +21,7 @@ armor_palette = {
 "rough": 0.45
 },
 "cloth": {
-"base": Color(0.2, 0.17, 0.32, 1),
+"base": Color(0.22, 0.18, 0.36, 1),
 "trim": Color(0.68, 0.7, 0.82, 1),
 "wear": Color(0.5, 0.5, 0.64, 1)
 },

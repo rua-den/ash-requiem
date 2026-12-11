@@ -13,8 +13,13 @@ uniform float desaturate : hint_range(0.0, 1.0) = 0.35;
 uniform float grime_amount : hint_range(0.0, 1.0) = 0.55;
 uniform float wear_amount : hint_range(0.0, 1.0) = 0.8;
 instance uniform vec3 sway = vec3(0.0);
-uniform float rim_power : hint_range(0.5, 8.0) = 3.2;
-uniform float rim_strength : hint_range(0.0, 4.0) = 0.16;
+uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
+uniform float rim_strength : hint_range(0.0, 4.0) = 0.34;
+// Readability lift: gamma-lifts the albedo (hue kept), tames metallic so plate does not mirror the dark arena
+// into a black blob, and adds a sky fill from above so every form gets a lit top and a darker underside.
+uniform float lift : hint_range(0.3, 1.0) = 0.88;
+uniform float metal_scale : hint_range(0.0, 1.0) = 0.7;
+uniform float fill_strength : hint_range(0.0, 1.0) = 0.13;
 
 varying vec3 opos;
 varying float edge_mask;
@@ -49,9 +54,12 @@ void fragment() {
 	col = mix(col, wear_color.rgb, wear);
 	float lum = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(col, vec3(lum), desaturate);
+	col = pow(col, vec3(lift));
 	ALBEDO = col;
-	METALLIC = metallic_amount * (1.0 - grime * 0.6);
+	METALLIC = metallic_amount * metal_scale * (1.0 - grime * 0.6);
 	ROUGHNESS = clamp(roughness_amount + grime * 0.3 - wear * 0.2, 0.05, 1.0);
 	float f = smoothstep(0.0, 1.0, pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power));
-	EMISSION = col * 0.1 + rim_color.rgb * f * rim_strength;
+	vec3 world_n = normalize((INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).xyz);
+	float sky = clamp(world_n.y * 0.5 + 0.5, 0.0, 1.0);
+	EMISSION = col * (0.1 + fill_strength * sky) + rim_color.rgb * f * rim_strength;
 }
