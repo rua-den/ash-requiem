@@ -45,9 +45,6 @@ const DASH_ACTION_ID := &"dash_attack"
 const SWITCH_COOLDOWN_TICKS := 6
 const SWITCH_CARRY_TICKS := 24
 const BUILTIN_SWORD_MESHES: Array[String] = ["Grip", "Tsuba", "Blade", "BladeEdge"]
-const AIM_ASSIST_DEGREES := 60.0
-const AIM_ASSIST_RANGE := 3.0
-const LUNGE_BLOCK_RANGE := 1.2
 const LUNGE_LIGHT_M := 0.5
 const LUNGE_HEAVY_M := 0.8
 const ISSEN_RANGE := 3.5
@@ -385,70 +382,29 @@ func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3
 		return _combat_aim_and_lunge(action, instance, raw)
 	if action == null or not _target_available or action.max_correction_degrees <= 0.0 or not _turn_window_open(action, float(snapshot.get("elapsed_seconds", 0.0))):
 		return raw
-	var resolved := _target_snapshot.get("resolved_aim", raw) as Vector3
-	resolved = _horizontal_facing(resolved)
-	var maximum := deg_to_rad(minf(action.max_correction_degrees, 15.0))
-	var angle := acos(clampf(raw.dot(resolved), -1.0, 1.0))
-	if angle <= maximum:
-		return resolved
-	var direction := signf(Vector3.UP.dot(raw.cross(resolved)))
-	return raw.rotated(Vector3.UP, direction * maximum).normalized() if not is_zero_approx(direction) else raw
+	return _targeting.soft_attack_facing(raw, action.max_correction_degrees)
 
 func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) -> Vector3:
 	_lunge_speed = 0.0
 	if action == null or action.action_id == _dash_id() or action.movement_distance_m > 0.0:
 		return raw
-	var facing := raw
-	var best: Node3D = null
-	var best_d := INF
-	var near_block := false
-	var max_angle := deg_to_rad(AIM_ASSIST_DEGREES)
-	for candidate in _valid_candidates():
-		var c := candidate as Node3D
-		if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
-			continue
-		var to := c.global_position - motor.global_position
-		to.y = 0.0
-		var d := to.length()
-		if d < LUNGE_BLOCK_RANGE:
-			near_block = true
-		if d > AIM_ASSIST_RANGE or d < 0.05:
-			continue
-		if acos(clampf(raw.dot(to / d), -1.0, 1.0)) > max_angle:
-			continue
-		if d < best_d:
-			best_d = d
-			best = c
-	var locked := _locked_candidate()
-	if locked != null:
-		best = locked
-	if best != null:
-		var dir := best.global_position - motor.global_position
-		dir.y = 0.0
-		facing = dir.normalized()
-		motor.facing = facing
+	var aim := _targeting.melee_aim(motor.global_position, raw)
+	if aim.has_target:
+		motor.facing = aim.facing
 	var role := WeaponDef.swing_role(action)
 	var lunge := LUNGE_LIGHT_M if role == &"light" else (LUNGE_HEAVY_M if role == &"heavy" else 0.0)
-	if lunge > 0.0 and not near_block:
+	if lunge > 0.0 and not aim.lunge_blocked:
 		_lunge_instance = instance
-		_lunge_dir = facing
+		_lunge_dir = aim.facing
 		_lunge_speed = lunge / maxf(action.startup_seconds - 1.0 / 60.0, 0.02)
-	return facing
-
-## Hard-locked live candidate, or null.
-func _locked_candidate() -> Node3D:
-	var locked_id := int(_target_snapshot.get("locked_id", 0))
-	if locked_id <= 0:
-		return null
-	var c := _find_candidate(locked_id) as Node3D
-	return c if c != null and bool(c.get("alive")) and bool(c.get("enabled")) else null
+	return aim.facing
 
 ## Direction for a released charge: held stick, else locked target, else current facing.
 func _release_facing() -> Vector3:
 	var dir := _world_direction()
 	if dir.length_squared() > 0.000001:
 		return dir.normalized()
-	var locked := _locked_candidate()
+	var locked := _targeting.locked_candidate()
 	if locked != null:
 		var to := locked.global_position - motor.global_position
 		to.y = 0.0
@@ -464,8 +420,7 @@ func _turn_window_open(action: CombatAction, elapsed: float) -> bool:
 	return false
 
 func _horizontal_facing(value: Vector3) -> Vector3:
-	var planar := Vector3(value.x, 0.0, value.z)
-	return planar.normalized() if planar.is_finite() and planar.length_squared() > 0.000001 else Vector3.FORWARD
+	return PlayerTargeting.horizontal_facing(value)
 
 # ---------------------------------------------------------------- combat extras
 
