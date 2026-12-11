@@ -316,9 +316,11 @@ func _start_idle(player: Node) -> void:
 	for node in player.find_children("*", "AnimationPlayer", true, false):
 		var anim := node as AnimationPlayer
 		anim.process_mode = Node.PROCESS_MODE_ALWAYS
-		if anim.has_animation(SkeletalAnimator.IDLE):
-			anim.get_animation(SkeletalAnimator.IDLE).loop_mode = Animation.LOOP_LINEAR
-			anim.play(SkeletalAnimator.IDLE)
+		for idle in [SkeletalAnimator.IDLE, SuperheroAnimator.S_IDLE]:
+			if anim.has_animation(idle):
+				anim.get_animation(idle).loop_mode = Animation.LOOP_LINEAR
+				anim.play(idle)
+				break
 
 func _pose_rest(player: Node) -> void:
 	var values := WeaponPresenter.to_values(WeaponPresenter.POSES["rest"])

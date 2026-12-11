@@ -64,7 +64,7 @@ func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 
 	# ---- roster, persistence, locks
-	_check(CharacterRegistry.ids() == [&"ronin", &"kagari", &"nokori"], "roster ids %s" % str(CharacterRegistry.ids()))
+	_check(CharacterRegistry.ids() == [&"ronin", &"kagari", &"nokori", &"warden"], "roster ids %s" % str(CharacterRegistry.ids()))
 	_check(CharacterRegistry.selected() == &"ronin", "default selection ronin")
 	_check(CharacterRegistry.is_unlocked(&"ronin"), "ronin unlocked in PLAY")
 	_check(not CharacterRegistry.is_unlocked(&"kagari") and not CharacterRegistry.is_unlocked(&"nokori"), "kagari/nokori locked in PLAY")
@@ -248,7 +248,7 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		var tag := "PLAY" if mode == PlaytestSession.Mode.PLAY else "TRAINING"
-		_check(select.cards.size() == 3, "%s select shows 3 cards" % tag)
+		_check(select.cards.size() == 4, "%s select shows 4 cards" % tag)
 		var locked_tags := 0
 		for card in select.cards:
 			if card.find_child("LockedTag", true, false) != null:

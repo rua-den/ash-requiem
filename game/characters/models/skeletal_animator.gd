@@ -141,6 +141,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				_play(IDLE, BLEND_LOCOMOTION, 1.0)
 
+## Clip spec for an action id; rigs with another clip set override this.
+func _spec_for(action_id: String) -> Array:
+	return attack_spec(action_id)
+
 func _bow_equipped() -> bool:
 	if not _player.has_method("active_weapon"):
 		return false
@@ -151,7 +155,7 @@ func _attack(label: String) -> void:
 	var runner: Variant = _player.get("action_runner")
 	var action: CombatAction = runner.get("current_action") as CombatAction if runner != null else null
 	var action_id := label.substr(7) if label.begins_with("attack:") else "slam"
-	var spec := attack_spec(action_id)
+	var spec := _spec_for(action_id)
 	var clip: String = spec[0]
 	if not animation_player.has_animation(clip):
 		_play(IDLE, BLEND_LOCOMOTION, 1.0)

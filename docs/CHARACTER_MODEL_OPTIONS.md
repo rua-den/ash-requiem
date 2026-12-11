@@ -22,3 +22,13 @@ Nothing in the CC0 library is a drop-in dark-fantasy hero. The Quaternius Superh
 4. Three character variants from kit recombination (heavy plate, light hood, ragged cloth) plus enemy reuse of the skeleton. About 2 days.
 
 Total estimate: 9 to 10 working days for one polished hero plus two variants, with a first presentable armored hero after about 4 days. Risk: procedural armor reads as blocky next to the realistic body; mitigate with strong silhouettes and the shader, or accept a stylized (low-poly faceted) body by decimating the base mesh.
+
+## Status: playable Warden (2026-12-11)
+
+`warden` is the fourth playable character on the Quaternius body (`game/characters/data/warden.tres`, model `warden_rigged.tscn`, `SuperheroCharacterModel` + `SuperheroAnimator`, `WardenKit`). Unlocked by default, passive "Steadfast" (perfect guard heals 4 HP), mid stats not above the existing three. Smoke: `tests/playtest/warden_character_smoke.gd`; capture: `tests/tools/capture/warden_capture.gd`.
+
+Clip map (UAL1 Standard, `_Loop` suffix is stripped by the importer): idle Idle, walk Walk, run Jog_Fwd, guard Sword_Idle (no block clip), hit Hit_Chest, death Death01, dodge Roll, jump Jump_Start / Jump / Jump_Land, issen Punch_Jab. Attacks: katana, air and slam actions share Sword_Attack (slam uses Spell_Simple_Shoot); gauntlets use Punch_Jab / Punch_Cross; twin blades alternate Sword_Attack with punches; chain whip uses Sword_Attack. Strike fractions in `SuperheroAnimator` are estimates (0.40 to 0.55), not measured; tune them if a swing looks early or late. Available clips not used: Sprint, Walk_Formal, Crouch_*, Pistol_*, Spell_Simple_Enter/Idle/Exit, Hit_Head, Roll_RM, Sword_Attack_RM, sitting, swim, interaction and dance clips.
+
+Weapons mount on `hand_r` (off hand `hand_l`) through the shared `SkeletalCharacterModel` path with grip rotation (90, 0, 90). Bow: `SkeletalBowPose` auto-detects the UE bone names (upperarm_*, lowerarm_*, hand_*, spine_03, Head) and runs the two-bone IK with the hand bone as the chain end; arm reach differs from the KayKit rigs, so the draw pose has only been checked numerically.
+
+The armour kit (`AshArmorKit`, `game/characters/models/quaternius_armor/armor_kit.gd`) is applied when present; without it the body is the bare, unarmoured base.
