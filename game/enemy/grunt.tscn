@@ -10,8 +10,8 @@
 size = Vector3(0.66, 0.74, 0.5)
 
 [sub_resource type="StandardMaterial3D" id="GruntMaterial"]
-albedo_color = Color(0.6, 0.23, 0.16, 1)
-roughness = 0.85
+albedo_color = Color(0.38, 0.36, 0.34, 1)
+roughness = 0.95
 [sub_resource type="StandardMaterial3D" id="mEye"]
 shading_mode = 0
 albedo_color = Color(1, 0.35, 0.1, 1)
@@ -20,29 +20,23 @@ emission = Color(1, 0.35, 0.1, 1)
 emission_energy_multiplier = 4
 
 [sub_resource type="StandardMaterial3D" id="mGold"]
-albedo_color = Color(0.7, 0.5, 0.18, 1)
-roughness = 0.5
-emission_enabled = true
-emission = Color(0.7, 0.35, 0.05, 1)
-emission_energy_multiplier = 0.6
+albedo_color = Color(0.62, 0.6, 0.54, 1)
+roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="mWood"]
 albedo_color = Color(0.22, 0.13, 0.08, 1)
 roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="mSteel"]
-albedo_color = Color(0.6, 0.62, 0.68, 1)
-roughness = 0.35
-emission_enabled = true
-emission = Color(0.4, 0.45, 0.55, 1)
-emission_energy_multiplier = 0.5
+albedo_color = Color(0.28, 0.27, 0.27, 1)
+roughness = 0.7
 
 [sub_resource type="StandardMaterial3D" id="mFlag"]
-albedo_color = Color(0.7, 0.08, 0.06, 1)
-roughness = 0.9
+albedo_color = Color(0.2, 0.19, 0.19, 1)
+roughness = 0.95
 emission_enabled = true
-emission = Color(0.8, 0.1, 0.05, 1)
-emission_energy_multiplier = 0.8
+emission = Color(0.9, 0.3, 0.05, 1)
+emission_energy_multiplier = 0.25
 
 [sub_resource type="StandardMaterial3D" id="mRope"]
 albedo_color = Color(0.5, 0.4, 0.25, 1)
@@ -80,9 +74,9 @@ radial_segments = 16
 rings = 8
 
 [sub_resource type="CylinderMesh" id="M9"]
-top_radius = 0.03
-bottom_radius = 0.4
-height = 0.2
+top_radius = 0.0
+bottom_radius = 0.24
+height = 0.34
 radial_segments = 14
 rings = 1
 
@@ -233,8 +227,8 @@ mesh = SubResource("M8")
 material_override = SubResource("GruntMaterial")
 
 [node name="Jingasa" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.5, -0.26)
-rotation_degrees = Vector3(18, 0, 0)
+position = Vector3(0, 1.52, -0.22)
+rotation_degrees = Vector3(24, 0, 0)
 mesh = SubResource("M9")
 material_override = SubResource("GruntMaterial")
 
@@ -249,12 +243,6 @@ material_override = SubResource("mEye")
 position = Vector3(0.075, 1.32, -0.46)
 mesh = SubResource("M10")
 material_override = SubResource("mEye")
-
-[node name="HatTrim" type="MeshInstance3D" parent="Accents"]
-position = Vector3(0, 1.41, -0.2)
-rotation_degrees = Vector3(18, 0, 0)
-mesh = SubResource("M11")
-material_override = SubResource("mGold")
 
 [node name="Belt" type="MeshInstance3D" parent="Accents"]
 position = Vector3(0, 0.78, 0)
