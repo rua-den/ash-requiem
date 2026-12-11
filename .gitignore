@@ -13,3 +13,6 @@ Thumbs.db
 
 # Agent worktrees (local only)
 .claude/worktrees/
+
+# Agent scratch: captures, previews, temp outputs (never committed)
+/.agent-work/
