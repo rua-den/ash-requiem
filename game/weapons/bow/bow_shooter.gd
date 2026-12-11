@@ -9,6 +9,9 @@ signal arrow_hit(event: Dictionary)
 
 const TICKS_PER_SECOND := 60
 const MIN_AIM_PITCH_DEG := -60.0
+const TRACK_TICKS := 5
+const LEAD_ITERATIONS := 3
+const MAX_LEAD_SPEED_MPS := 8.0
 
 var tuning: BowTuning
 var arrows_fired := 0
@@ -20,6 +23,13 @@ var _instance := 0
 var _fired := false
 var _hop_left := 0
 var _hop_step := Vector3.ZERO
+## Recent positions of the locked target (one per tick), for the lead estimate.
+var _track_id := 0
+var _track: Array[Vector3] = []
+## Lock the player held last tick, so a lock lost between ticks can be reported with its reason.
+var _prev_lock_id := 0
+var _lost_reason := ""
+var _lost_tick := -100000
 
 func _init(player: Node, p_tuning: BowTuning = null) -> void:
 	_p = player
@@ -27,6 +37,7 @@ func _init(player: Node, p_tuning: BowTuning = null) -> void:
 
 ## Same arguments as WeaponRig.on_action.
 func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
+	_track_lock()
 	var runner: ActionRunner = _p.get("action_runner") as ActionRunner
 	if runner == null or runner.current_action == null or phase == "neutral":
 		_instance = 0
@@ -68,35 +79,42 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	if spec.bash_range_m > 0.0 and _bash(action, spec, runner.instance_id):
 		last_shot["bash"] = true
 		return
-	var target := _target()
+	var locked := _locked_target()
+	var target := locked if locked != null else _target()
 	var origin := motor.global_position + Vector3.UP * tuning.muzzle_up_m
 	var flat := _aim_flat()
 	var dir := flat
 	var pitch := deg_to_rad(spec.pitch_deg)
+	var lead := Vector3.ZERO
 	if target != null:
 		var point := _target_point(target)
-		var to := point - origin
-		var planar := Vector2(to.x, to.z).length()
-		if planar > 0.05:
-			flat = Vector3(to.x, 0.0, to.z) / planar
-			pitch = solve_pitch(planar, to.y, spec.speed_mps, spec.gravity_mps2, deg_to_rad(spec.max_aim_pitch_deg))
+		if locked != null:
+			lead = _lead_offset(origin, point, spec)
+			point += lead
+		var solved := _solve_shot(origin, point, spec)
+		if not solved.is_empty():
+			flat = solved["flat"]
+			pitch = float(solved["pitch"])
 			motor.facing = flat
 			last_shot["aimed"] = true
+	last_shot["lock"] = _lock_state(locked)
+	last_shot["lead_m"] = lead.length()
 	dir = Vector3(flat.x * cos(pitch), sin(pitch), flat.z * cos(pitch))
 	origin += flat * tuning.muzzle_forward_m
 	var parent := _p.get_parent() if _p.get_parent() != null else _p.get_tree().root
 	var melee: MeleeHitbox = _p.get("melee_hitbox") as MeleeHitbox
 	var attacker_id := melee.attacker_receiver_id if melee != null else 0
 	var team := melee.attacker_team if melee != null else 0
+	var spread_scale := tuning.lock_spread_scale if locked != null else 1.0
 	for i in spec.arrows:
-		var yaw := (float(i) - float(spec.arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg)
+		var yaw := (float(i) - float(spec.arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg) * spread_scale
 		var arrow := BowArrow.spawn(parent, origin, dir.rotated(Vector3.UP, yaw) * spec.speed_mps, spec, _scaled_payload(action), attacker_id, team, runner.instance_id, i)
 		arrow.hit.connect(_on_arrow_hit)
 	arrows_fired += spec.arrows
 	last_shot["arrows"] = spec.arrows
 	last_shot["pitch_deg"] = rad_to_deg(pitch)
 	if _p.has_signal("weapon_log"):
-		_p.emit_signal("weapon_log", "bow_shot", {"action": String(action.action_id), "arrows": spec.arrows, "aimed": last_shot["aimed"]})
+		_p.emit_signal("weapon_log", "bow_shot", {"action": String(action.action_id), "arrows": spec.arrows, "aimed": last_shot["aimed"], "lock": last_shot["lock"], "lead_m": snappedf(float(last_shot["lead_m"]), 0.01)})
 
 func _on_arrow_hit(event: Dictionary, _receiver: HitReceiver) -> void:
 	arrow_hit.emit(event)
@@ -145,6 +163,77 @@ func _target() -> Node3D:
 		return null
 	var snapshot: Dictionary = _p.get("_target_snapshot")
 	return _p.call("_find_candidate", int(snapshot.get("selected_id", 0))) as Node3D
+
+## Hard-locked live target, or null (a soft auto-aim target is not a lock).
+func _locked_target() -> Node3D:
+	if not bool(_p.get("_target_available")):
+		return null
+	var snapshot: Dictionary = _p.get("_target_snapshot")
+	var locked_id := int(snapshot.get("locked_id", 0))
+	if locked_id <= 0:
+		return null
+	return _p.call("_find_candidate", locked_id) as Node3D
+
+## "locked", "soft" (auto-aim cone), "none", or "lost:<reason>" when a lock dropped in the last half second.
+func _lock_state(locked: Node3D) -> String:
+	if locked != null:
+		return "locked"
+	if _prev_lock_id == 0 and not _lost_reason.is_empty() and int(_p.get("physics_tick")) - _lost_tick <= 30:
+		return "lost:" + _lost_reason
+	return "soft" if _target() != null else "none"
+
+## Per tick: remember the locked target's recent positions and note when a lock drops.
+func _track_lock() -> void:
+	var snapshot: Dictionary = _p.get("_target_snapshot")
+	var locked := _locked_target()
+	var id := int(snapshot.get("locked_id", 0)) if locked != null else 0
+	if id == 0 and _prev_lock_id > 0:
+		_lost_reason = String(snapshot.get("reason", "unknown"))
+		_lost_tick = int(_p.get("physics_tick"))
+	elif id > 0:
+		_lost_reason = ""
+	_prev_lock_id = id
+	if id != _track_id:
+		_track_id = id
+		_track.clear()
+	if locked == null:
+		return
+	_track.append(_target_point(locked))
+	if _track.size() > TRACK_TICKS:
+		_track.pop_front()
+
+## Average target velocity over the tracked ticks (m/s), clamped.
+func _track_velocity() -> Vector3:
+	if _track.size() < 2:
+		return Vector3.ZERO
+	var v := (_track[_track.size() - 1] - _track[0]) * (float(TICKS_PER_SECOND) / float(_track.size() - 1))
+	return v.limit_length(MAX_LEAD_SPEED_MPS)
+
+## Where the locked target will have moved to by the time the arrow arrives, minus where it is now.
+func _lead_offset(origin: Vector3, point: Vector3, spec: BowShotSpec) -> Vector3:
+	var vel := _track_velocity()
+	if vel.length_squared() < 0.0001:
+		return Vector3.ZERO
+	var predicted := point
+	for i in LEAD_ITERATIONS:
+		var solved := _solve_shot(origin, predicted, spec)
+		if solved.is_empty():
+			break
+		var speed_h := maxf(spec.speed_mps * cos(float(solved["pitch"])), 1.0)
+		predicted = point + vel * (float(solved["planar"]) / speed_h)
+	return predicted - point
+
+## Flat heading, pitch and horizontal distance that carry an arrow from the bow muzzle to `point`.
+func _solve_shot(origin: Vector3, point: Vector3, spec: BowShotSpec) -> Dictionary:
+	var to := point - origin
+	var planar := Vector2(to.x, to.z).length()
+	if planar <= 0.05:
+		return {}
+	var flat := Vector3(to.x, 0.0, to.z) / planar
+	var muzzle := origin + flat * tuning.muzzle_forward_m
+	var dy := point.y - muzzle.y
+	var run := maxf(planar - tuning.muzzle_forward_m, 0.05)
+	return {"flat": flat, "planar": run, "pitch": solve_pitch(run, dy, spec.speed_mps, spec.gravity_mps2, deg_to_rad(spec.max_aim_pitch_deg))}
 
 func _target_point(target: Node3D) -> Vector3:
 	var hurtbox := target.get_node_or_null("Hurtbox") as Node3D
