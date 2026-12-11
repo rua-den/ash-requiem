@@ -20,6 +20,10 @@ const GRUNT_POOL := 6
 const ELITE_POOL := 1
 const CASTER_SCENE := "res://game/enemy/caster/caster.tscn"
 const CASTER_POOL := 2
+## Anything below this height has left the arena for good (floor top is y = 0).
+const KILL_Y := -3.0
+const BOUNDARY_HEIGHT := 10.0
+const BOUNDARY_THICKNESS := 1.0
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 var player: Node3D
@@ -59,6 +63,10 @@ var intro_card: AshIntroCard
 var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
 var _last_summary: Dictionary = {}
+var _last_safe := Vector3(0.0, 0.1, 0.0)
+## Times the player (or an enemy) fell out of the arena and was recovered / removed.
+var player_falls := 0
+var enemy_falls := 0
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -204,7 +212,33 @@ func _build_world() -> void:
 	AshArenaEnvironment.restyle_floor(get_node("Floor"))
 	for wall_name in ["WallN", "WallS", "WallE", "WallW"]:
 		AshArenaEnvironment.restyle_wall(get_node(wall_name))
+	_build_boundary(half)
 	AshArenaEnvironment.build(self)
+
+## Invisible, tall, thick colliders flush with the inner wall faces. They overlap at the corners and extend past
+## them, so no jump, dash or slide can clear the 0.8 m visible wall or slip through a corner seam.
+func _build_boundary(half: float) -> void:
+	var inner := half - 0.1
+	var reach := FLOOR_SIZE + BOUNDARY_THICKNESS * 2.0
+	var off := inner + BOUNDARY_THICKNESS * 0.5
+	var y := BOUNDARY_HEIGHT * 0.5 - 1.0
+	var specs := {
+		"BoundaryN": [Vector3(0, y, -off), Vector3(reach, BOUNDARY_HEIGHT, BOUNDARY_THICKNESS)],
+		"BoundaryS": [Vector3(0, y, off), Vector3(reach, BOUNDARY_HEIGHT, BOUNDARY_THICKNESS)],
+		"BoundaryE": [Vector3(off, y, 0), Vector3(BOUNDARY_THICKNESS, BOUNDARY_HEIGHT, reach)],
+		"BoundaryW": [Vector3(-off, y, 0), Vector3(BOUNDARY_THICKNESS, BOUNDARY_HEIGHT, reach)],
+	}
+	for key in specs:
+		var body := StaticBody3D.new()
+		body.name = key
+		body.collision_layer = 1
+		body.position = specs[key][0]
+		var shape := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = specs[key][1]
+		shape.shape = bs
+		body.add_child(shape)
+		add_child(body)
 
 func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -227,7 +261,10 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> vo
 	add_child(body)
 
 func _physics_process(delta: float) -> void:
-	if not ready_ok or dead or finished:
+	if not ready_ok:
+		return
+	_enforce_bounds()
+	if dead or finished:
 		return
 	if is_intro_open():
 		return
@@ -241,6 +278,49 @@ func _physics_process(delta: float) -> void:
 		_wave_timer -= delta
 		if _wave_timer <= 0.0:
 			_start_next_wave()
+
+## Safety net behind the boundary colliders: whatever drops below KILL_Y is recovered (player) or removed (the rest).
+func _enforce_bounds() -> void:
+	var motor := player.get_node_or_null("Motor") as CharacterBody3D if player != null else null
+	if motor != null:
+		var p := motor.global_position
+		if p.y < KILL_Y or not p.is_finite():
+			recover_player()
+		elif motor.is_on_floor() and absf(p.x) < ARENA_RADIUS and absf(p.z) < ARENA_RADIUS:
+			_last_safe = Vector3(p.x, 0.1, p.z)
+	for g in grunts.duplicate():
+		if not is_instance_valid(g) or (g as Node3D).global_position.y < KILL_Y:
+			_remove_fallen(g)
+	for child in get_children():
+		if (child is AshCasterBolt or child is BowArrow) and (child as Node3D).global_position.y < KILL_Y:
+			child.queue_free()
+
+## Returns the player to the last safe ground position (spawn before any), upright and at rest; counts a fall.
+func recover_player() -> void:
+	var motor := player.get_node("Motor") as CharacterBody3D
+	var from := motor.global_position
+	motor.global_position = _last_safe
+	motor.velocity = Vector3.ZERO
+	player_falls += 1
+	if logger != null:
+		logger.log_fall("player", from, _last_safe)
+
+func _remove_fallen(grunt: Node) -> void:
+	grunts.erase(grunt)
+	if not is_instance_valid(grunt):
+		_refresh_candidates()
+		return
+	enemy_falls += 1
+	if logger != null:
+		logger.log_fall("enemy", (grunt as Node3D).global_position, Vector3.ZERO)
+	var recycler: Variant = grunt.get("recycler")
+	if recycler is Callable and (recycler as Callable).is_valid():
+		(recycler as Callable).call(grunt)
+	else:
+		grunt.queue_free()
+	_refresh_candidates()
+	if grunts.is_empty() and runner == null:
+		_wave_timer = WAVE_DELAY
 
 func _process(_delta: float) -> void:
 	if hud == null or not hud.has_method("set_stats"):

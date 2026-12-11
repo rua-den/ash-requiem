@@ -1,13 +1,12 @@
 class_name AshGuardPresenter
 extends Node
 ## Guard presentation. While the player guards, each weapon is brought into its own pose (AshGuardPoses:
-## blade across the chest, crossed blades, raised fists, taut chain, bow held upright) on top of whatever the rig animates; the old blue box is only a faint floor wedge.
+## blade across the chest, crossed blades, raised fists, taut chain, bow held upright) on top of whatever the rig animates; the old blue frame is removed (no floor quad).
 ## A blocked hit throws a small spark, a perfect guard a gold spark plus an expanding ring.
 ## Reads player state and the `damaged` signal only; never writes combat state.
 
 const BLEND_SPEED := 9.0
 const RING_COLOR := Color(1.0, 0.85, 0.4)
-const WEDGE_COLOR := Color(0.85, 0.9, 1.0, 0.1)
 
 ## 0..1 how far the weapon has been raised into the block stance (test hook).
 var stance := 0.0
@@ -40,21 +39,13 @@ func _ready() -> void:
 	if _player.has_signal("damaged"):
 		_player.connect("damaged", _on_damaged)
 
-## The blue 1.2x1.4 frame becomes a faint ground wedge in front of the feet.
+## The old blue frame / floor wedge is gone: no floor quad while guarding (the pose, sparks and ring carry it).
 func _soften_shield() -> void:
 	if _shield == null:
 		return
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(1.3, 0.8)
-	_shield.mesh = plane
-	_shield.position = Vector3(0.0, -0.86, -0.75)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = WEDGE_COLOR
-	_shield.material_override = mat
-	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield.mesh = null
+	_shield.material_override = null
+	_shield.visible = false
 
 func _weapon_id() -> StringName:
 	if not _player.has_method("active_weapon"):

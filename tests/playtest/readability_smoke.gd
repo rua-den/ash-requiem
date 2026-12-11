@@ -68,8 +68,7 @@ func _run() -> void:
 	var gp := player.get_node_or_null("GuardPresenter") as AshGuardPresenter
 	_check(gp != null, "player has a GuardPresenter")
 	var shield := player.get_node("Motor/GuardShield") as MeshInstance3D
-	var shield_alpha := (shield.material_override as StandardMaterial3D).albedo_color.a
-	_check(shield_alpha <= 0.15 and not (shield.mesh is BoxMesh), "blue guard box is replaced by a faint floor wedge")
+	_check(shield.mesh == null, "guard frame / floor wedge mesh is removed")
 	var sword := player.get_node("Motor/ArmRig/Forearm/Sword") as Node3D
 	var before := sword.global_basis.x.normalized()
 	var key := 0
