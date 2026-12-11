@@ -1,0 +1,60 @@
+# Architecture Hardening V2 — proposed refactor plan
+
+Status: PROPOSED — owner review before implementation.
+Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
+
+## Evidence and risks
+Initial main-branch inspection (2026-12-11): player.gd 1602 lines, grunt.gd 883, playtest_arena.gd 530, action_runner.gd 325. These are sampled counts, not a full repository audit. Player owns defense, Issen, targeting, weapon switching, charge and aerial coordination; grunt mixes AI and presentation. README status and AGENTS push rules disagree; game directory map omits bow. Preserve existing CombatAction resources, ActionRunner, registries and test seams.
+
+## Stage 0 — baseline and inventory (blocking)
+- Pin baseline main SHA; record Godot version, environment, full tracked source inventory, LOC by module, dependency edges (including scenes, signals, dynamic calls and resources), hub callers and shared state ownership.
+- Run validate_project.py, run_smokes.py and existing replay/performance checks; archive baseline logs and hashes outside tracked source unless evidence policy requires otherwise.
+- Record existing failures separately; do not silently change expectations. Capture representative ground/aerial, dodge/guard/Issen, weapon switch/charge/grapple, character kits, enemy pooling and encounter flows.
+- Identify public methods, signals, scene node paths, serialized resources and tick ordering to preserve. Confirm extraction boundaries against actual source before coding.
+
+## Stage 1 — AI context and documentation
+- Reconcile README with PROJECT_STATUS.json and actual build; clarify status is bookkeeping, not a gate.
+- Resolve contradictory push rules with owner; proposed default: agents commit locally, owner pushes implementation.
+- Extend game/README.md as canonical code map rather than duplicate it. Add module-local entry points, ownership, dependencies, extension recipes and targeted test commands only where useful.
+- Generate compact source inventory/dependency report with reproducible script; exclude assets, generated caches and historical evidence from default AI context. Avoid duplicating gameplay contracts or ADRs.
+- Acceptance: fresh agent can locate files and tests for adding a weapon, character, enemy or UI change without reading unrelated modules.
+
+## Stage 2 — player extraction (serial, highest risk)
+Keep player.gd as composition root and compatibility facade. Extract one cohesive responsibility at a time, preserving call order and state ownership.
+1. Targeting/aim adapter: candidate roster, lock, facing and aim assist.
+2. Dodge/defense: charge economy, invulnerability, guard and damage handling; keep shared transition ordering explicit.
+3. Issen: threat cues, eligibility, chain lifecycle.
+4. Weapon controller: slots, switching, carry, charge and rig notifications; isolate presentation adapter where appropriate.
+5. Aerial and ability coordination: only extract if baseline dependency audit confirms a clean seam.
+Each extraction gets its own commit, focused tests and replay comparison. Do not split tightly coupled state merely to hit a line count. Avoid new autoloads, service locators, circular dependencies or duplicated mutable state. Retain public signals/methods and scene compatibility until callers are migrated deliberately.
+
+## Stage 3 — enemy boundaries
+Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
+
+## Stage 4 — arena composition
+Extract encounter/spawn orchestration and session/presentation wiring where existing components do not already own them. Reuse encounter runner and enemy pool. Keep playtest arena as composition root; preserve training, endless, intro, restart, results, logger and style behavior.
+
+## Stage 5 — guardrails and final verification
+- Add architecture checks for forbidden production-to-spike references, domain-to-UI dependencies and newly introduced cycles where detectable. Document dynamic-reference limitations.
+- Report file sizes and fan-in/fan-out; >500 lines prompts responsibility review, >800 prompts extraction assessment, not automatic failure.
+- Verify all existing resources/scenes load, public contracts remain compatible, full smokes and validator pass, baseline replay combat states/ticks/events match (normalize only explicitly non-authoritative fields), no timing/hitbox/balance changes.
+- Run existing performance gates on comparable hardware/settings; do not invent new thresholds. Build Windows and manually verify menu, character selection and representative combat.
+- Independent review: inspect diff, state ownership, regression evidence and remaining risks. Update code map and handoff.
+
+## Execution / parallel lanes
+Stage 0 first. Documentation can run independently of player extraction once baseline is pinned. Player extractions are serial; enemy and arena work may run in parallel only if file ownership and integration contracts are disjoint. Max four worktrees per AGENTS.md; orchestrator owns shared hub files and integration. Each lane declares allowed paths, forbidden paths, smoke command and rollback point. Merge baseline updates deliberately and rerun full suite after integration. No direct main changes during this plan. Open implementation PR(s) only after owner approval; keep commits small and reversible.
+
+## Definition of done
+- Measured baseline and final inventory/dependency report.
+- Reduced hub responsibility and explicit single ownership of mutable combat state; no arbitrary LOC target.
+- Existing gameplay, timing, hitboxes, resources, public API and deterministic replay preserved.
+- Full validator/smokes, relevant replay/performance gates and Windows build evidence attached.
+- AI entry docs current, extension recipes tested, no conflicting instructions.
+- No unrelated features, balance changes or generated artifacts committed.
+
+## Decisions requiring owner review
+- Approve scope and staged sequence; confirm push policy.
+- Confirm whether to include optional aerial/ability extraction after dependency audit.
+- If baseline tests fail or replay fixtures are missing, agree on remediation before claiming behavior equivalence.
+
+Rollback: revert the individual extraction commit if any regression cannot be explained and fixed without scope expansion. Keep main untouched until reviewed integration is approved.
