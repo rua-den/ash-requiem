@@ -59,6 +59,8 @@ var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
 var intro_card: AshIntroCard
+## Guided tutorial (PlaytestSession.tutorial): it spawns and removes the practice targets, so no waves run.
+var tutorial: AshTutorialDirector
 ## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
 var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
@@ -173,7 +175,12 @@ func _ready() -> void:
 		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
-	_show_intro()
+	if PlaytestSession.tutorial:
+		tutorial = AshTutorialDirector.new()
+		add_child(tutorial)
+		tutorial.bind(self)
+	else:
+		_show_intro()
 
 ## Premise card once per session in the Combat Lab, then the controls strip; restarts go straight in.
 func _show_intro() -> void:
@@ -270,6 +277,8 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	style_meter.advance(1)
+	if tutorial != null:
+		return
 	if runner != null:
 		for kind in runner.advance(delta, grunts.size()):
 			_spawn_grunt(_scene_for(kind))
@@ -424,7 +433,8 @@ func _to_menu() -> void:
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
 
-func _spawn_grunt(scene: PackedScene = null) -> void:
+## Spawns one enemy (default grunt) at `at`, or at a random point of the spawn ring when `at` is not finite.
+func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 	var grunt: Node = _pool.acquire(scene if scene != null else _grunt_scene)
 	var player_pos := Vector3.ZERO
 	var motor := player.get_node_or_null("Motor") as Node3D
@@ -436,6 +446,8 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 	var pos := Vector3(cos(angle) * SPAWN_RADIUS, 0.0, sin(angle) * SPAWN_RADIUS)
 	pos.x = clampf(pos.x, -SPAWN_RADIUS, SPAWN_RADIUS)
 	pos.z = clampf(pos.z, -SPAWN_RADIUS, SPAWN_RADIUS)
+	if at.is_finite():
+		pos = at
 	if grunt.has_method("unpark"):
 		grunt.unpark(pos)
 	else:
@@ -448,6 +460,21 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
 	_style_bind_enemy(grunt)
+	_refresh_candidates()
+	return grunt
+
+## Tutorial hooks: a pooled enemy of `kind` (grunt / elite / caster) at `at`, and the early removal of one.
+func spawn_enemy(kind: StringName, at: Vector3 = Vector3.INF) -> Node:
+	return _spawn_grunt(_scene_for(kind), at)
+
+func despawn_enemy(enemy: Node) -> void:
+	grunts.erase(enemy)
+	if is_instance_valid(enemy):
+		var recycler: Variant = enemy.get("recycler")
+		if recycler is Callable and (recycler as Callable).is_valid():
+			(recycler as Callable).call(enemy)
+		else:
+			enemy.queue_free()
 	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
