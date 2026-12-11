@@ -14,6 +14,7 @@ func _key_event(action: String) -> InputEventKey:
 
 func _run() -> void:
 	var checks := {}
+	IsolatedUserConfig.begin("hud_hints_smoke")
 	InputSettings.apply_saved()
 
 	# premise card: dismiss by key
@@ -82,7 +83,6 @@ func _run() -> void:
 	checks["strip lists zoom keys"] = zin != "(unbound)" and hud.controls_hint.text.contains("%s/%s Zoom" % [zin, zout])
 	checks["F1 list lists zoom keys"] = hud.controls_text().contains("%s/%s camera zoom" % [zin, zout])
 	var zin_key := InputSettings.current_key(InputSettings.ZOOM_IN_ACTION)
-	InputSettings.config_path = "user://test_hud_hints.cfg"
 	InputSettings.set_binding(InputSettings.ZOOM_IN_ACTION, KEY_Z)
 	checks["zoom hint follows rebinding"] = hud.controls_hint_text().contains("Z/%s Zoom" % zout)
 	InputSettings.set_binding(InputSettings.ZOOM_IN_ACTION, zin_key)
@@ -115,4 +115,5 @@ func _run() -> void:
 			fails += 1
 			print("HUD_HINTS FAIL %s" % name)
 	print("HUD_HINTS %s" % ("FAILED" if fails > 0 else "OK"))
+	IsolatedUserConfig.end()
 	quit(1 if fails > 0 else 0)

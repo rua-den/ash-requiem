@@ -32,6 +32,7 @@ func _press(action: StringName) -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	IsolatedUserConfig.begin("character_arena_check")
 	var ids: Array = [args[0]] if args.size() > 0 else ["ronin", "kagari", "nokori"]
 	for id in ids:
 		PlaytestSession.mode = PlaytestSession.Mode.TRAINING

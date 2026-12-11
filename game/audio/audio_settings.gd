@@ -35,7 +35,7 @@ static func set_volume(key: StringName, value: float) -> void:
 		return
 	var cfg := _load()
 	cfg.set_value(SECTION, String(key), clampf(value, 0.0, 1.0))
-	cfg.save(InputSettings.config_path)
+	UserConfig.save(cfg, InputSettings.config_path)
 	AshAudioMixer.apply_volumes()
 
 static func get_master() -> float:
@@ -60,5 +60,5 @@ static func reset_defaults() -> void:
 	var cfg := _load()
 	for key in KEYS:
 		cfg.set_value(SECTION, String(key), float(DEFAULTS[key]))
-	cfg.save(InputSettings.config_path)
+	UserConfig.save(cfg, InputSettings.config_path)
 	AshAudioMixer.apply_volumes()

@@ -66,13 +66,13 @@ static func unlock(id: StringName) -> bool:
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(UNLOCK_SECTION, String(id), true)
-	return cfg.save(config_path) == OK
+	return UserConfig.save(cfg, config_path) == OK
 
 static func lock(id: StringName) -> void:
 	var cfg := _load_cfg()
 	if cfg.has_section_key(UNLOCK_SECTION, String(id)):
 		cfg.erase_section_key(UNLOCK_SECTION, String(id))
-		cfg.save(config_path)
+		UserConfig.save(cfg, config_path)
 
 ## Persisted selection (raw; may be locked in Play. apply_to falls back to the ronin).
 static func selected() -> StringName:
@@ -84,7 +84,7 @@ static func select(id: StringName) -> bool:
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(SECTION, "selected", String(id))
-	return cfg.save(config_path) == OK
+	return UserConfig.save(cfg, config_path) == OK
 
 ## The id that will actually be played: the requested one when unlocked, else the ronin.
 static func resolve_id(id: StringName) -> StringName:

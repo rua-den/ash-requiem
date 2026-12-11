@@ -92,4 +92,4 @@ static func save_loadout(ids: Array) -> bool:
 	var cfg := ConfigFile.new()
 	cfg.load(config_path)
 	cfg.set_value(SECTION, "slots", [str(ids[0]), str(ids[1])])
-	return cfg.save(config_path) == OK
+	return UserConfig.save(cfg, config_path) == OK

@@ -77,6 +77,7 @@ func _run() -> void:
 		if flags.contains(["fxlow", "fxnormal", "fxhigh"][lv]):
 			AshEnvQuality.forced_level = lv
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING if mode == "training" else PlaytestSession.Mode.PLAY
+	IsolatedUserConfig.begin("soak_profile")
 	CharacterRegistry.select(StringName(character))
 	WeaponRegistry.save_loadout([wa, wb])
 	var t0 := Time.get_ticks_usec()

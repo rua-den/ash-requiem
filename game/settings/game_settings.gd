@@ -29,7 +29,7 @@ static func _load() -> ConfigFile:
 static func _store(key: String, value: Variant) -> void:
 	var cfg := _load()
 	cfg.set_value(SECTION, key, value)
-	cfg.save(InputSettings.config_path)
+	UserConfig.save(cfg, InputSettings.config_path)
 	reload()
 
 static func _is_headless() -> bool:
@@ -194,7 +194,7 @@ static func set_display(d: Dictionary, apply_now: bool = true) -> void:
 		cfg.set_value(SECTION, k, d[k])
 	if cfg.has_section_key(SECTION, "fullscreen"):
 		cfg.erase_section_key(SECTION, "fullscreen")
-	cfg.save(InputSettings.config_path)
+	UserConfig.save(cfg, InputSettings.config_path)
 	reload()
 	if apply_now:
 		apply_display()

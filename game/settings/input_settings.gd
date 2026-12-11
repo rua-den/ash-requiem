@@ -237,7 +237,7 @@ static func save() -> void:
 		var pad := current_pad(action)
 		if pad != default_pad(action):
 			cfg.set_value(PAD_SECTION, action, pad)
-	cfg.save(config_path)
+	UserConfig.save(cfg, config_path)
 
 ## Rebind an action's key. Rejected (nothing changes) when another tracked action already uses it:
 ## returns that action's name, or "" on success.
