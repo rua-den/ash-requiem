@@ -54,7 +54,7 @@ func _run() -> void:
 	var plain_menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(plain_menu)
 	await _frames(2)
-	_check(plain_menu.buttons.size() == 6 and plain_menu.skill_tree == null, "flag off: no SKILL TREE button")
+	_check(plain_menu.buttons.size() == 7 and plain_menu.skill_tree == null, "flag off: no SKILL TREE button")
 	plain_menu.queue_free()
 	await _frames(2)
 	var base_style := StyleConfig.new()
@@ -69,7 +69,7 @@ func _run() -> void:
 	for b: Button in menu.buttons:
 		if b.text == "SKILL TREE":
 			button = b
-	_check(button != null and menu.buttons.size() == 7, "flag on: SKILL TREE button added (7 buttons)")
+	_check(button != null and menu.buttons.size() == 8, "flag on: SKILL TREE button added (8 buttons)")
 	_check(menu.buttons.find(button) == menu.buttons.find(menu._armory_button) + 1, "SKILL TREE sits right after ARMORY")
 
 	var tree := _open_tree()

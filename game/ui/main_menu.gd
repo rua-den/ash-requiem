@@ -17,6 +17,9 @@ var _box: VBoxContainer
 var _controls_button: Button
 var _armory_button: Button
 var _skill_button: Button
+var tutorial_button: Button
+## Small tag on the TUTORIAL button until the tutorial has been finished once.
+var new_tag: Label
 var _footer: Label
 
 func _ready() -> void:
@@ -110,6 +113,8 @@ func _build_menu() -> void:
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
 	if SkillTreeFlags.enabled:
 		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre and Vigil nodes (Edge follows).", _on_skill_tree)
+	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
+	_add_new_tag(tutorial_button)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
@@ -165,7 +170,7 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	b.text = text
 	b.tooltip_text = description
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 50)
+	b.custom_minimum_size = Vector2(0, 44)
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 21)
@@ -181,6 +186,26 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	parent.add_child(b)
 	buttons.append(b)
 	return b
+
+func _add_new_tag(button: Button) -> void:
+	new_tag = Label.new()
+	new_tag.text = "NEW"
+	new_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	new_tag.add_theme_font_size_override("font_size", 13)
+	new_tag.add_theme_color_override("font_color", Color("101012"))
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = EMBER
+	plate.content_margin_left = 7.0
+	plate.content_margin_right = 7.0
+	plate.content_margin_top = 1.0
+	plate.content_margin_bottom = 1.0
+	new_tag.add_theme_stylebox_override("normal", plate)
+	new_tag.visible = not GameSettings.tutorial_completed()
+	button.add_child(new_tag)
+	new_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	new_tag.offset_left = -64.0
+	new_tag.offset_right = -14.0
+	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible or armory.visible or (skill_tree != null and skill_tree.visible):
@@ -228,6 +253,7 @@ func _on_select_closed() -> void:
 	(buttons[2] if PlaytestSession.endless else (play_button if _pending_mode == PlaytestSession.Mode.PLAY else buttons[1])).grab_focus()
 
 func _start(mode: int) -> void:
+	PlaytestSession.tutorial = false
 	PlaytestSession.mode = mode
 	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
 
@@ -250,6 +276,13 @@ func _on_skill_tree_closed() -> void:
 	_box.visible = true
 	_footer.visible = true
 	_skill_button.grab_focus()
+
+## The guided tutorial runs in the training arena with the saved fighter; the arena starts the director.
+func _on_tutorial() -> void:
+	PlaytestSession.endless = false
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	PlaytestSession.tutorial = true
+	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
 
 func _on_controls() -> void:
 	_box.visible = false
