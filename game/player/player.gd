@@ -21,6 +21,7 @@ signal aerial_event(kind: StringName, data: Dictionary)
 signal landed(fall_speed: float)
 
 const PlayerTargeting = preload("res://game/player/player_targeting.gd")
+const PlayerDodgeEconomy = preload("res://game/player/player_dodge_economy.gd")
 
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
@@ -29,7 +30,6 @@ const DODGE_MAX_IN_WINDOW := 3
 const DODGE_WINDOW_TICKS := 72
 const DODGE_LOCKOUT_TICKS := 30
 const DODGE_SPEED := 8.0
-const DODGE_COOLDOWN_TICKS := 9
 const DASH_WINDOW_TICKS := 9
 const PERFECT_GUARD_TICKS := 12
 const HITSTUN_TICKS := 15
@@ -125,7 +125,23 @@ var _dodge_left := 0
 var _dodge_age := 0
 var _dodge_dir := Vector3.FORWARD
 var _dodge_end_tick := -1000
-var _dodge_ready_tick := 0
+var _dodge_economy := PlayerDodgeEconomy.new()
+## Compatibility properties for callers inspecting or mutating the charge bookkeeping.
+var _dodge_ready_tick: int:
+	get:
+		return _dodge_economy.ready_tick
+	set(value):
+		_dodge_economy.ready_tick = value
+var _dodge_starts: Array[int]:
+	get:
+		return _dodge_economy.starts
+	set(value):
+		_dodge_economy.starts = value
+var _dodge_lockout_until: int:
+	get:
+		return _dodge_economy.lockout_until
+	set(value):
+		_dodge_economy.lockout_until = value
 var _guarding := false
 var _guard_start_tick := -1000
 var _hitstun_left := 0
@@ -134,8 +150,6 @@ var _dash_dir := Vector3.FORWARD
 var _invuln_left := 0
 var _guard_facing := Vector3.ZERO
 var _hit_instance_id := -1
-var _dodge_starts: Array[int] = []
-var _dodge_lockout_until := 0
 var _denied_press_tick := -1000
 var _dodge_buffer_tick := -1000
 var _dash_lock_until := 0
@@ -522,7 +536,7 @@ func _clear_combat_state() -> void:
 	_dodge_left = 0
 	_dodge_age = 0
 	_dodge_end_tick = -1000
-	_dodge_ready_tick = 0
+	_dodge_economy.reset()
 	_guarding = false
 	_guard_start_tick = -1000
 	_hitstun_left = 0
@@ -530,8 +544,6 @@ func _clear_combat_state() -> void:
 	_guard_facing = Vector3.ZERO
 	_knock_dir = Vector3.ZERO
 	_hit_instance_id = -1
-	_dodge_starts.clear()
-	_dodge_lockout_until = 0
 	_dodge_buffer_tick = -1000
 	_dash_lock_until = 0
 	_lunge_speed = 0.0
@@ -593,28 +605,17 @@ func is_committed() -> bool:
 
 ## Returns one spent dodge charge (character passives). False when nothing was spent.
 func refund_dodge_charge() -> bool:
-	if _dodge_starts.is_empty():
-		return false
-	_dodge_starts.pop_back()
-	_dodge_lockout_until = 0
-	_dodge_ready_tick = mini(_dodge_ready_tick, physics_tick)
-	return true
+	return _dodge_economy.refund(physics_tick)
 
 ## Grants at least `ticks` of invulnerability (character abilities such as a blink).
 func grant_invulnerability(ticks: int) -> void:
 	_invuln_left = maxi(_invuln_left, ticks)
 
 func _dodge_charges() -> int:
-	if physics_tick < _dodge_lockout_until:
-		return 0
-	var used := 0
-	for start in _dodge_starts:
-		if physics_tick - start < dodge_window_ticks:
-			used += 1
-	return maxi(dodge_max_in_window - used, 0)
+	return _dodge_economy.charges_at(physics_tick, dodge_max_in_window, dodge_window_ticks)
 
 func _dodge_allowed() -> bool:
-	return motor.is_on_floor() and _dodge_left == 0 and _hitstun_left == 0 and not _dead and physics_tick >= _dodge_ready_tick and _dodge_charges() > 0 and _can_interrupt_action()
+	return motor.is_on_floor() and _dodge_left == 0 and _hitstun_left == 0 and not _dead and _dodge_economy.can_spend(physics_tick, dodge_max_in_window, dodge_window_ticks) and _can_interrupt_action()
 
 ## Returns true when at least one fresh dodge press was consumed this tick.
 func _pull_dodge_buffer() -> bool:
@@ -770,9 +771,7 @@ func _start_dodge(dir: Vector3) -> void:
 	_dodge_left = DODGE_TICKS
 	_dodge_age = 0
 	_guarding = false
-	_dodge_starts.append(physics_tick)
-	while _dodge_starts.size() > dodge_max_in_window:
-		_dodge_starts.pop_front()
+	_dodge_economy.record_start(physics_tick, dodge_max_in_window)
 	_runner_reset("dodge")
 
 func _dodge_step() -> Dictionary:
@@ -785,9 +784,7 @@ func _dodge_step() -> Dictionary:
 func _end_dodge() -> void:
 	_dodge_left = 0
 	_dodge_end_tick = physics_tick
-	_dodge_ready_tick = physics_tick + DODGE_COOLDOWN_TICKS
-	if _dodge_charges() == 0:
-		_dodge_lockout_until = physics_tick + dodge_lockout_ticks
+	_dodge_economy.finish(physics_tick, dodge_max_in_window, dodge_window_ticks, dodge_lockout_ticks)
 
 func _start_dash(dir: Vector3) -> void:
 	_dash_dir = dir.normalized() if dir.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
