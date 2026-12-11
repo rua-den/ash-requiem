@@ -1,6 +1,6 @@
 # Architecture Hardening V2
 
-Status: IN PROGRESS. Baseline and code map are in place. The targeting, dodge charge and guard stance extractions are implemented.
+Status: IN PROGRESS. Baseline and code map are in place. The targeting, dodge charge, guard stance and Chain Issen bookkeeping extractions are implemented.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
 
 ## Evidence and risks
@@ -60,7 +60,12 @@ Each extraction gets its own commit, focused tests and replay comparison. Do not
 - `game/player/player_guard.gd` owns the active stance, start tick, facing, perfect-guard window check and movement request. Player decides guard eligibility and continues to order incoming hit outcomes, chip damage, Deflect setup, runner resets and signals.
 - Existing guard properties remain readable and writable, including guard cancellation from the aerial controller. Normal release clears facing, and full reset also clears the start tick.
 - The 267-row guard replay and 26 direct-event checkpoints match baseline `d3732b7`. They cover guard movement, perfect-guard timing, chip damage down to 1 HP, unblockable strikes, invulnerability priority and synchronous damage/death callbacks. Both 480-tick lab replays also match. The Win64 export succeeded.
-- Issen remains the next serial extraction. Start with Chain Issen bookkeeping while Player owns motion, hit application and signal order.
+
+### Main sync and Chain Issen extraction
+
+- Merged main `6aaccef` with Pyre and Vigil progression, the procedural longbow, armor readability and the lock-successor update. The lock smoke retains the trace and now expects lock-off on range loss, with a successor on target death. The merged tree is baseline `8793062` for this slice.
+- `game/player/player_issen_chain.gd` owns the link count, inclusive deadline and used target instance IDs. Player keeps motion, eligibility, Vigil tuning lookup, hit application, kill metadata and signal order. The shared cap still governs continuation, and the runtime window still sets the deadline.
+- The chain smoke checks an extension on the exact deadline and expiry on the following tick. The 42 Chain Issen and Vigil trace records, 26 lock and aim checkpoints, and both 480-tick lab replays match the merged baseline. Win64 export succeeded on retry.
 
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
@@ -76,7 +81,7 @@ Extract encounter/spawn orchestration and session/presentation wiring where exis
 - Independent review: inspect diff, state ownership, regression evidence and remaining risks. Update code map and handoff.
 
 ## Execution / parallel lanes
-Stage 0 first. Documentation can run independently of player extraction once baseline is pinned. Player extractions are serial; enemy and arena work may run in parallel only if file ownership and integration contracts are disjoint. Max four worktrees per AGENTS.md; orchestrator owns shared hub files and integration. Each lane declares allowed paths, forbidden paths, smoke command and rollback point. Merge baseline updates deliberately and rerun full suite after integration. Publish reviewed milestones to main when approved by the owner. Keep commits small and reversible.
+Stage 0 first. Documentation can run independently of player extraction once baseline is pinned. Player extractions are serial; enemy and arena work may run in parallel only if file ownership and integration contracts are disjoint. Max four worktrees per AGENTS.md; orchestrator owns shared hub files and integration. Each lane declares allowed paths, forbidden paths, smoke command and rollback point. Merge baseline updates deliberately and rerun full suite after integration. Sync upstream changes from main into the refactor branch. Publish refactor work on that branch for review. Keep commits small and reversible.
 
 ## Definition of done
 - Measured baseline and final inventory/dependency report.
