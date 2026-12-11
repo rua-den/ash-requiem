@@ -27,3 +27,5 @@ Run the focused commands from the repository root with `GODOT_BIN` set to the Go
 | UI | Start at the owning screen and reuse `AshUiTheme`. Follow `InputSettings` or `GameSettings` for persisted settings and the arena for HUD wiring. | `python scripts/run_smokes.py shell options hud_hints` (add `armory` for the armory) |
 
 The [playtest smokes](../tests/playtest/) use shared [fixtures](../tests/playtest/support/). Normal PLAY arena smokes set `PlaytestSession.intro_seen = true` before loading the arena unless they exercise the intro. See also the [capture scripts](../tests/tools/capture/), [authoring tools](../tests/tools/authoring/), and [diagnostics](../tests/tools/diagnostics/).
+
+For a compact module and dependency overview, run `python scripts/inspect_architecture.py --summary`. Use `--ref <commit>` to inspect an earlier revision.
