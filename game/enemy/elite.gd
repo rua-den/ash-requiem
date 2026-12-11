@@ -62,6 +62,7 @@ func _make_tele(node_name: String, r: float, half_angle: float, unblockable := f
 	t.name = node_name
 	t.radius = r
 	t.half_angle_deg = half_angle
+	t.mark_height = 4.3 # above the taller elite bar (3.15)
 	t.visible = false
 	add_child(t)
 	return t

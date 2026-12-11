@@ -1,16 +1,20 @@
 class_name AshTargetMarker
 extends Node3D
-## Hard-lock presentation: a pulsing red ring on the ground plus a floating chevron above the locked enemy, and
-## soft camera framing toward it. Reads the selector snapshot only; never writes combat state.
+## Hard-lock presentation: four cool cyan-white corner brackets on the ground at the locked enemy's feet
+## (wider than the red attack sector, a different shape and colour from the warm "!" above the head), and soft
+## camera framing toward it. Reads the selector snapshot only; never writes combat state.
 
-const RING_RADIUS := 0.8
-const CHEVRON_HEIGHT := 2.6
+const RING_RADIUS := 1.15
+const BRACKET_LENGTH := 0.34
+const BRACKET_WIDTH := 0.07
+const LOCK_COLOR := Color(0.55, 0.92, 1.0, 0.85)
+const SPIN_SPEED := 0.9
+const FEET_Y := 0.07
 
 var _selector: AshTargetSelector
 var _camera: Node
 var _resolver: Callable
-var _ring: MeshInstance3D
-var _chevron: MeshInstance3D
+var _brackets: Node3D
 var _clock := 0.0
 var _framed: Node3D
 
@@ -27,31 +31,29 @@ func _ready() -> void:
 	visible = false
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.18, 0.12, 0.9)
+	mat.albedo_color = LOCK_COLOR
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.no_depth_test = true
-	var torus := TorusMesh.new()
-	torus.inner_radius = RING_RADIUS * 0.82
-	torus.outer_radius = RING_RADIUS
-	torus.rings = 28
-	torus.ring_segments = 6
-	_ring = MeshInstance3D.new()
-	_ring.mesh = torus
-	_ring.material_override = mat
-	_ring.scale = Vector3(1.0, 0.04, 1.0)
-	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_ring)
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.28
-	cone.height = 0.5
-	_chevron = MeshInstance3D.new()
-	_chevron.mesh = cone
-	_chevron.material_override = mat
-	_chevron.rotation_degrees = Vector3(180.0, 0.0, 0.0)
-	_chevron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_chevron)
+	_brackets = Node3D.new()
+	add_child(_brackets)
+	for i in 4:
+		var yaw := float(i) * PI * 0.5
+		for leg in 2:
+			var box := BoxMesh.new()
+			box.size = Vector3(BRACKET_LENGTH, 0.02, BRACKET_WIDTH) if leg == 0 else Vector3(BRACKET_WIDTH, 0.02, BRACKET_LENGTH)
+			var mi := MeshInstance3D.new()
+			mi.mesh = box
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var corner := Vector3(RING_RADIUS, 0.0, RING_RADIUS).rotated(Vector3.UP, yaw)
+			var inward := Vector3(-1.0, 0.0, 0.0) if leg == 0 else Vector3(0.0, 0.0, -1.0)
+			mi.position = corner + inward.rotated(Vector3.UP, yaw) * (BRACKET_LENGTH * 0.5 - BRACKET_WIDTH * 0.5)
+			mi.rotation.y = yaw
+			_brackets.add_child(mi)
+
+## World position of the lock brackets' centre (test hook). Always at the target's feet.
+func ring_anchor() -> Vector3:
+	return _brackets.global_position if _brackets != null else global_position
 
 func _process(delta: float) -> void:
 	var target: Node3D = null
@@ -67,10 +69,10 @@ func _process(delta: float) -> void:
 	visible = true
 	var base := target.global_position
 	global_position = Vector3(base.x, 0.0, base.z)
-	var pulse := 1.0 + 0.12 * sin(_clock * 8.0)
-	_ring.position = Vector3(0.0, 0.05, 0.0)
-	_ring.scale = Vector3(pulse, 0.04, pulse)
-	_chevron.position = Vector3(0.0, CHEVRON_HEIGHT + 0.12 * sin(_clock * 6.0), 0.0)
+	var pulse := 1.0 + 0.06 * sin(_clock * 5.0)
+	_brackets.position = Vector3(0.0, FEET_Y, 0.0)
+	_brackets.rotation.y = _clock * SPIN_SPEED
+	_brackets.scale = Vector3(pulse, 1.0, pulse)
 	_frame(target)
 
 func _frame(target: Node3D) -> void:

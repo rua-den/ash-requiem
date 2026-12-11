@@ -48,10 +48,11 @@ static func make_stone(kind: String) -> ShaderMaterial:
 	match kind:
 		"floor":
 			m.set_shader_parameter("tile_size", 3.0)
-			m.set_shader_parameter("ring_strength", 0.35)
-			m.set_shader_parameter("glyph_strength", 1.0)
-			m.set_shader_parameter("puddle_amount", 0.5)
-			m.set_shader_parameter("crack_glow", 0.6 * float(AshEnvQuality.preset()["ember_cracks"]))
+			m.set_shader_parameter("ring_strength", 0.2)
+			m.set_shader_parameter("glyph_strength", 0.55)
+			m.set_shader_parameter("puddle_amount", 0.3)
+			m.set_shader_parameter("flatten", 0.4) # low floor contrast: telegraphs and enemies must pop
+			m.set_shader_parameter("crack_glow", 0.35 * float(AshEnvQuality.preset()["ember_cracks"]))
 			m.set_shader_parameter("dust_amount", 0.55)
 		"wall":
 			m.set_shader_parameter("tile_size", 0.9)
