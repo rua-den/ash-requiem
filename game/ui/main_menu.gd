@@ -11,10 +11,12 @@ var buttons: Array[Button] = []
 var controls_menu: ControlsMenu
 var character_select: CharacterSelect
 var armory: AshArmory
+var skill_tree: AshSkillTreeScreen
 var _pending_mode: int = PlaytestSession.Mode.PLAY
 var _box: VBoxContainer
 var _controls_button: Button
 var _armory_button: Button
+var _skill_button: Button
 var _footer: Label
 
 func _ready() -> void:
@@ -35,6 +37,10 @@ func _ready() -> void:
 	armory = AshArmory.new()
 	armory.closed.connect(_on_armory_closed)
 	add_child(armory)
+	if SkillTreeFlags.enabled:
+		skill_tree = AshSkillTreeScreen.new()
+		skill_tree.closed.connect(_on_skill_tree_closed)
+		add_child(skill_tree)
 	play_button.grab_focus.call_deferred()
 
 func _build_background() -> void:
@@ -102,6 +108,8 @@ func _build_menu() -> void:
 	_add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
 	_add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
+	if SkillTreeFlags.enabled:
+		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre and Vigil nodes (Edge follows).", _on_skill_tree)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
@@ -175,7 +183,7 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	return b
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible or armory.visible:
+	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible or armory.visible or (skill_tree != null and skill_tree.visible):
 		return
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
@@ -232,6 +240,16 @@ func _on_armory_closed() -> void:
 	_box.visible = true
 	_footer.visible = true
 	_armory_button.grab_focus()
+
+func _on_skill_tree() -> void:
+	_box.visible = false
+	_footer.visible = false
+	skill_tree.open()
+
+func _on_skill_tree_closed() -> void:
+	_box.visible = true
+	_footer.visible = true
+	_skill_button.grab_focus()
 
 func _on_controls() -> void:
 	_box.visible = false

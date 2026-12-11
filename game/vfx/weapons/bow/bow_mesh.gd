@@ -1,20 +1,22 @@
 class_name AshBowMesh
 extends RefCounted
-## Ashen Longbow model: CC0 recurve body, ember nocks and a procedural ember string.
+## Ashen Longbow model: slim procedural limb, ember nocks and a procedural ember string.
 ## Local space is the weapon mount's: +X is the aim direction, limbs run along Y, the string sits behind
 ## the grip (-X). Swap this file to replace the bow art; BowRig only calls build(), set_pull() and set_glow().
 
 const HALF_LENGTH := 0.84  # ~1.7 m tip to tip: about 0.9x the 1.8 m chibi character
 const BELLY := 0.26
 const NOCK_RISE := 0.18  # the arrow nocks this far above the grip centre, so the fist does not hide it
-const STRING_WIDTH := 0.016
-const THICKNESS := 3.4  # extra depth of the limbs so the bow reads chunky from every side
-const MODEL := "res://game/weapons/third_party/quaternius_medieval_weapons/Bow_Evil.obj"
-const MODEL_HALF := 2.84  # half the limb span of the mesh, in mesh units
+const STRING_WIDTH := 0.01
+const LIMB_WIDTH_RISER := 0.026  # half extents of the limb cross-section (m): across the bow plane / front to back
+const LIMB_WIDTH_TIP := 0.009
+const LIMB_DEPTH_MID := 0.02
+const LIMB_DEPTH_TIP := 0.011
+const LIMB_RINGS := 28
+const LIMB_SIDES := 8
+const LIMB_WOOD := Color(0.3, 0.19, 0.12)
 const ARROW_LENGTH := 0.85
 const ARROW_RADIUS := 0.016
-const WIDTH := 1.9  # extra limb width in the bow plane
-const MODEL_TIP_X := 0.75  # x of the mesh's limb tips (the string line)
 
 var root := Node3D.new()
 var string_mesh := ImmediateMesh.new()
@@ -40,8 +42,8 @@ static func build() -> AshBowMesh:
 		var nock := MeshInstance3D.new()
 		nock.name = "Nock"
 		var sphere := SphereMesh.new()
-		sphere.radius = 0.055
-		sphere.height = 0.11
+		sphere.radius = 0.035
+		sphere.height = 0.07
 		sphere.radial_segments = 8
 		sphere.rings = 4
 		nock.mesh = sphere
@@ -101,36 +103,64 @@ static func _nocked_arrow() -> Node3D:
 		holder.add_child(node)
 	return holder
 
-## The CC0 Quaternius "Bow_Evil" body (limbs + riser; its string is not modelled, the string below is
-## procedural so it can be drawn). The mesh's string side is +X; it is turned so the aim runs along +X and
-## scaled/shifted so its limb tips land on the same points as the string anchors (_limb_point(+-1)).
+## Slim procedural longbow body (original geometry, no third-party asset): one tapered, rounded limb swept along
+## the same centreline the string anchors to (_limb_point), thicker at the riser, fine at the tips. The string is
+## procedural (below) so it can be drawn.
 static func _body() -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "Limbs"
-	var mesh := AshWeaponModel.load_mesh(MODEL)
-	if mesh == null:
-		return node
-	var s := HALF_LENGTH / MODEL_HALF
-	node.mesh = mesh
-	node.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(s * WIDTH, s, s * THICKNESS)), Vector3(_limb_point(1.0).x + MODEL_TIP_X * s * WIDTH, 0.0, 0.0))
-	var spec := {"steel": Color(0.52, 0.48, 0.5), "edge_dark": 0.6, "metallic": 0.35, "rim": Color(1.0, 0.45, 0.12), "accent": Color(0.6, 0.32, 0.12), "wood": Color(0.3, 0.17, 0.11), "rim_strength": 1.0, "kind_map": {"Black": &"wood", "Red": &"accent"}}
-	var cache := {}
-	for i in mesh.get_surface_count():
-		var base := mesh.surface_get_material(i)
-		var kind := AshWeaponModel.kind_for(base.resource_name if base != null else "", spec)
-		if not cache.has(kind):
-			cache[kind] = AshWeaponModel.make_material(kind, spec, 0.0, 1.0)
-		node.set_surface_override_material(i, cache[kind])
+	node.mesh = _limb_mesh()
+	var spec := {"wood": LIMB_WOOD, "rim": Color(1.0, 0.45, 0.12), "rim_strength": 0.9}
+	node.set_surface_override_material(0, AshWeaponModel.make_material(&"wood", spec, 0.0, 1.0))
 	return node
+
+## Cross-section half extents (in the bow plane, across the bow) at s in [-1, 1] along the limb.
+static func _limb_radii(s: float) -> Vector2:
+	var t := absf(s)
+	var riser := 1.0 - smoothstep(0.1, 0.22, t)
+	var taper := smoothstep(0.1, 1.0, t)
+	return Vector2(lerpf(LIMB_WIDTH_RISER, LIMB_WIDTH_TIP, taper), lerpf(LIMB_DEPTH_TIP, LIMB_DEPTH_MID, 1.0 - taper)) * (1.0 + 0.35 * riser)
+
+static func _limb_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := LIMB_RINGS
+	for r in rows + 1:
+		var s := lerpf(-1.0, 1.0, float(r) / float(rows))
+		var c := _limb_point(s)
+		var tangent := (_limb_point(s + 0.01) - _limb_point(s - 0.01)).normalized()
+		var across := Vector3(tangent.y, -tangent.x, 0.0).normalized()
+		var radii := _limb_radii(s)
+		if r == 0 or r == rows:
+			radii *= 0.25  # blunt, rounded tip
+		for k in LIMB_SIDES:
+			var a := TAU * float(k) / float(LIMB_SIDES)
+			st.set_uv(Vector2(float(k) / float(LIMB_SIDES), float(r) / float(rows)))
+			st.add_vertex(c + across * cos(a) * radii.x + Vector3.BACK * sin(a) * radii.y)
+	for r in rows:
+		for k in LIMB_SIDES:
+			var n := (k + 1) % LIMB_SIDES
+			var i0 := r * LIMB_SIDES + k
+			var i1 := r * LIMB_SIDES + n
+			var i2 := (r + 1) * LIMB_SIDES + k
+			var i3 := (r + 1) * LIMB_SIDES + n
+			st.add_index(i0)
+			st.add_index(i2)
+			st.add_index(i1)
+			st.add_index(i1)
+			st.add_index(i2)
+			st.add_index(i3)
+	st.generate_normals()
+	return st.commit()
 
 ## Leather wrap over the riser so the hand has something to hold.
 static func _grip_wrap() -> MeshInstance3D:
 	var grip := MeshInstance3D.new()
 	grip.name = "Grip"
 	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.05
-	wrap.bottom_radius = 0.05
-	wrap.height = 0.2
+	wrap.top_radius = 0.034
+	wrap.bottom_radius = 0.034
+	wrap.height = 0.17
 	wrap.radial_segments = 8
 	wrap.rings = 1
 	grip.mesh = wrap

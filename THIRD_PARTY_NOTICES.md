@@ -22,9 +22,9 @@ The glTF files are unmodified; recolouring happens at runtime through Godot mate
 
 Weapon meshes by Quaternius (https://quaternius.com), released under Creative Commons Zero (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. CC0 is stated on both https://quaternius.com/packs/medievalweapons.html and https://opengameart.org/content/lowpoly-medieval-weapons (verified 2026-12-11); the archive itself ships no license file, so `game/weapons/third_party/quaternius_medieval_weapons/PROVENANCE.txt` records that check. Per-file provenance is in `docs/asset_manifest.csv`.
 
-- LowPoly Medieval Weapons (Sept 2018), https://opengameart.org/content/lowpoly-medieval-weapons : `Claymore` (Katana), `Dagger` and `Dagger_2` (Ember & Rime), `Scythe` (Gravechain head), `Bow_Evil` and `Arrow` (Ashen Longbow), as OBJ + MTL in `game/weapons/third_party/quaternius_medieval_weapons/`.
+- LowPoly Medieval Weapons (Sept 2018), https://opengameart.org/content/lowpoly-medieval-weapons : `Claymore` (Katana), `Dagger` and `Dagger_2` (Ember & Rime), `Scythe` (Gravechain head) and `Arrow` (Ashen Longbow arrows), as OBJ + MTL in `game/weapons/third_party/quaternius_medieval_weapons/`.
 
-The files are unmodified; recolouring and scaling happen at runtime through Godot materials (`game/weapons/framework/weapon_model.gd`). The Radiant Fists gauntlets are built from Godot primitives and need no notice.
+The files are unmodified; recolouring and scaling happen at runtime through Godot materials (`game/weapons/framework/weapon_model.gd`). The Ashen Longbow body (`game/vfx/weapons/bow/bow_mesh.gd`) is original procedural geometry (no third-party mesh; the earlier `Bow_Evil` mesh was removed from the repo). The Radiant Fists gauntlets are built from Godot primitives and need no notice.
 
 ## Quaternius Superhero + Universal Animation Library Standard (CC0)
 

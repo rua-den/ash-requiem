@@ -75,7 +75,7 @@ func _profile_with(tree: SkillTree, entries: Dictionary) -> SkillProfile:
 func _targets(effect: SkillEffect, node: SkillNode, flat: Dictionary) -> Array[String]:
 	var keys: Array[String] = []
 	match effect.target:
-		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN:
+		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN, SkillEffect.Target.ALL_WEAPONS:
 			for k: String in flat:
 				if k.begins_with("weapon:"):
 					keys.append(k)
@@ -178,11 +178,18 @@ func _run() -> void:
 					if effect.index >= 0:
 						old = old[effect.index]
 						now = now[effect.index]
+					if effect.field == &"absorb_range_m":
+						old = AshSoulTuning.TREE_BASE_ABSORB_RANGE_M
+					elif effect.field == &"max_souls_per_absorb":
+						old = AshSoulTuning.TREE_BASE_MAX_SOULS_PER_ABSORB
 					var want: Variant = _expected(old, effect)
 					_check(is_equal_approx(float(now), float(want)), "%s/%s %s.%s = %s expected %s" % [node.id, fork, key, effect.field, now, want])
 					if not is_equal_approx(float(old), float(now)):
 						hit = true
 					expected_change["%s|%s" % [key, effect.field]] = true
+					if effect.field == &"absorb_range_m" or effect.field == &"max_souls_per_absorb":
+						expected_change["soul|absorb_range_m"] = true
+						expected_change["soul|max_souls_per_absorb"] = true
 				_check(hit, "%s/%s changes %s on at least one resource" % [node.id, fork, effect.field])
 			for key: String in after_snap:
 				for field: String in after_snap[key]:
@@ -331,6 +338,8 @@ func _run() -> void:
 	_check(_snap_all(SkillApplier.apply(maxed, rev_vows, _tuning())) == snapshot_1, "result does not depend on vow order")
 	_check(_snap_all(SkillApplier.apply(SkillProfile.new(), [], base)) == base_snap, "empty profile leaves tuning identical")
 
+	await _check_unpended_fields(tree)
+
 	print("SKILL_TREE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
 
@@ -351,3 +360,194 @@ func _expect_rejected(label: String, needle: String, mutate: Callable) -> void:
 	mutate.call(copy)
 	var found := SkillTreeValidator.validate(copy)
 	_check(_has(found, needle), "validator rejects: %s (%s)" % [label, str(found.slice(0, 2))])
+
+## Nodes whose tuning field was added after S1: field exists, default equals the old behaviour, read site works.
+const STILL_PENDING: Array[String] = []
+
+func _check_unpended_fields(tree: SkillTree) -> void:
+	var still: Array[String] = []
+	for node in tree.nodes:
+		if node.pending_field:
+			still.append(String(node.id))
+	still.sort()
+	_check(still == STILL_PENDING, "only %s stay pending, got %s" % [STILL_PENDING, still])
+	var pending_effects := 0
+	for node in tree.nodes:
+		for variant in node.all_variants():
+			for effect: SkillEffect in variant:
+				pending_effects += 1 if effect.pending_field else 0
+	_check(pending_effects == 0, "no pending effects remain")
+
+	# defaults equal the pre-change behaviour (the tree is disabled, so nothing may move)
+	var character := load("res://game/characters/data/warden.tres") as CharacterDef
+	_check(character.post_hit_invuln_ticks == 24 and character.last_stand_heal == 0.0, "character defaults: post-hit invuln 24 ticks, Last Stand off")
+	for def in CharacterRegistry.all():
+		_check(def.post_hit_invuln_ticks == 24 and def.last_stand_heal == 0.0, "%s keeps the old post-hit invulnerability" % def.id)
+	for id: StringName in WEAPON_PATHS:
+		var w := load(WEAPON_PATHS[id]) as WeaponDef
+		_check(is_equal_approx(w.issen_slowmo_seconds, 0.25) and w.issen_slowmo_lead_ticks == 0 and w.elite_true_issen_posture == 0.0, "%s Issen defaults (0.25 s slow-mo, no lead, no elite bonus)" % id)
+		_check(w.first_light_startup_ticks == 0 and w.first_light_recovery_ticks == 0 and w.third_light_startup_ticks == 0 and w.launcher_startup_ticks == 0 and w.third_light_reach_m == 0.0 and w.launcher_arc_m == 0.0, "%s action offsets default to zero" % id)
+		_check(WeaponActionTuning.is_neutral(w), "%s is neutral for WeaponActionTuning" % id)
+	var soul := AshSoulTuning.new()
+	_check(soul.chain_pull_soul_lifetime_ticks == 0 and soul.issen_kill_soul_heal == 0.0, "soul defaults: no chain-pull lifetime, no Ledger heal")
+	_check(soul.absorb_range_m == 0.0 and soul.max_souls_per_absorb == 0, "soul defaults: absorb unlimited")
+	var style := StyleConfig.new()
+	_check(style.route_style_bonus == 0.0 and style.weapon_switch_counts_as_move == 0.0, "style defaults: route bonus and weapon rhythm off")
+
+	# each un-pended node, taken alone, moves exactly the new field to its new value on the right resource
+	var base := _tuning()
+	var expect: Dictionary = {
+		&"edge_opener_haste": [&"a", "weapon:katana", &"first_light_startup_ticks", -1],
+		&"edge_twin_cadence": [&"b", "weapon:twin_blades", &"third_light_startup_ticks", -1],
+		&"edge_launcher_reach": [&"a", "weapon:katana", &"launcher_arc_m", 0.2],
+		&"edge_ruinous_chain": [&"", "style", &"route_style_bonus", 30.0],
+		&"pyre_open_hand": [&"", "soul", &"absorb_range_m", 9.0],
+		&"pyre_greater_hold": [&"a", "soul", &"max_souls_per_absorb", 4],
+		&"vigil_ember_skin": [&"a", "character", &"post_hit_invuln_ticks", 26],
+		&"vigil_longer_breath": [&"a", "weapon:katana", &"issen_slowmo_seconds", 0.35],
+		&"vigil_last_stand": [&"", "character", &"last_stand_heal", 5.0],
+		&"vigil_unbroken_vow": [&"", "weapon:katana", &"elite_true_issen_posture", 1.0],
+		&"pyre_grave_harvest": [&"a", "soul", &"chain_pull_soul_lifetime_ticks", 60],
+		&"pyre_weapon_rhythm": [&"", "style", &"weapon_switch_counts_as_move", 1.0],
+		&"pyre_pyre_ledger": [&"", "soul", &"issen_kill_soul_heal", 3.0],
+	}
+	for id: StringName in expect:
+		var row: Array = expect[id]
+		var out := _flat(SkillApplier.apply(_profile_with(tree, {id: row[0]}), [], base))
+		_check(is_equal_approx(float(out[row[1]].get(row[2])), float(row[3])), "%s sets %s.%s to %s" % [id, row[1], row[2], row[3]])
+	var twin := SkillApplier.apply(_profile_with(tree, {&"edge_twin_cadence": &"a"}), [], base)
+	_check(is_equal_approx(((twin[&"weapons"] as Dictionary)[&"twin_blades"] as WeaponDef).third_light_reach_m, 0.1), "Twin Cadence A adds 0.1 m reach")
+	var all_light := _flat(SkillApplier.apply(_profile_with(tree, {&"edge_opener_haste": &"b"}), [], base))
+	var recovery_hits := 0
+	for k: String in all_light:
+		if k.begins_with("weapon:") and all_light[k].first_light_recovery_ticks == -1:
+			recovery_hits += 1
+	_check(recovery_hits == WEAPON_PATHS.size(), "Opener Haste B reaches every weapon (%d)" % recovery_hits)
+
+	# WeaponActionTuning: identity while neutral, never mutates the shared actions, keeps actions valid
+	var katana := load(WEAPON_PATHS[&"katana"]) as WeaponDef
+	var authored: Array[CombatAction] = AshAerialMoveset.augment(katana.actions, katana.animation_library, katana.opener_id, katana.neutral_heavy_id)
+	_check(WeaponActionTuning.apply(katana, authored) == authored, "neutral WeaponDef returns the very same action array")
+	var tuned_def := katana.duplicate() as WeaponDef
+	tuned_def.first_light_startup_ticks = -1
+	tuned_def.first_light_recovery_ticks = -1
+	tuned_def.third_light_startup_ticks = -2
+	tuned_def.third_light_reach_m = 0.1
+	tuned_def.launcher_startup_ticks = -2
+	tuned_def.launcher_arc_m = 0.2
+	var tuned := WeaponActionTuning.apply(tuned_def, authored)
+	var by_old := _by_id(authored)
+	var by_new := _by_id(tuned)
+	var opener_old: CombatAction = by_old[katana.opener_id]
+	var opener_new: CombatAction = by_new[katana.opener_id]
+	_check(is_equal_approx(opener_new.startup_seconds, opener_old.startup_seconds - 1.0 / 60.0), "first light starts 1 tick sooner")
+	_check(is_equal_approx(opener_new.recovery_seconds, opener_old.recovery_seconds - 1.0 / 60.0), "first light recovers 1 tick sooner")
+	_check(is_equal_approx(opener_new.hit_windows[0].x, opener_old.hit_windows[0].x - 1.0 / 60.0), "hit window moves with the startup")
+	_check(is_equal_approx(opener_new.active_seconds, opener_old.active_seconds), "active time is untouched")
+	var third_id: StringName = katana.light_chain[2]
+	_check(is_equal_approx((by_new[third_id] as CombatAction).arc_max_distance, (by_old[third_id] as CombatAction).arc_max_distance + 0.1), "third light reach +0.1 m")
+	_check(is_equal_approx((by_new[third_id] as CombatAction).startup_seconds, maxf((by_old[third_id] as CombatAction).startup_seconds - 2.0 / 60.0, 0.0)), "third light starts 2 ticks sooner")
+	_check(is_equal_approx((by_new[&"launcher"] as CombatAction).arc_max_distance, (by_old[&"launcher"] as CombatAction).arc_max_distance + 0.2), "launcher arc +0.2 m")
+	_check(is_equal_approx((by_new[&"launcher"] as CombatAction).startup_seconds, (by_old[&"launcher"] as CombatAction).startup_seconds - 2.0 / 60.0), "launcher starts 2 ticks sooner")
+	_check(is_equal_approx(opener_old.startup_seconds, (load("res://game/combat/moveset/light_opener.tres") as CombatAction).startup_seconds), "shared action resources are not mutated")
+	var action_errors := CombatActionValidator.new().validate(tuned, katana.animation_library)
+	_check(action_errors.is_empty(), "tuned katana actions still validate %s" % str(action_errors.slice(0, 2)))
+	var floored := katana.duplicate() as WeaponDef
+	floored.launcher_startup_ticks = -600
+	_check(((WeaponActionTuning.apply(floored, authored) as Array[CombatAction]).filter(func(a: CombatAction) -> bool: return a.action_id == &"launcher")[0] as CombatAction).startup_seconds == 0.0, "startup never goes below zero")
+
+	# Style rules: identical scoring with the defaults; each rule works once enabled
+	var plain := StyleMeter.new(StyleConfig.new())
+	var ruled_config := StyleConfig.new()
+	ruled_config.route_style_bonus = 25.0
+	ruled_config.weapon_switch_counts_as_move = 1.0
+	var ruled := StyleMeter.new(ruled_config)
+	for move: StringName in [&"light_opener_hit", &"air_light_1_hit", &"slam_hit"]:
+		plain.advance(6)
+		ruled.advance(6)
+		plain.record(&"hit", move, &"t")
+		ruled.record(&"hit", move, &"t")
+	_check(is_equal_approx(ruled.points - plain.points, 25.0), "route bonus pays once for ground + air + slam (%s)" % (ruled.points - plain.points))
+	plain.record(&"hit", &"light_follow_hit", &"u")
+	ruled.record(&"hit", &"light_follow_hit", &"u")
+	_check(is_equal_approx(ruled.points - plain.points, 25.0), "route bonus does not pay twice in one combo")
+	var untouched_a := StyleMeter.new(StyleConfig.new())
+	var untouched_b := StyleMeter.new(StyleConfig.new())
+	for move: StringName in [&"light_opener_hit", &"air_light_1_hit", &"slam_hit", &"light_opener_hit"]:
+		untouched_a.record(&"hit", move, &"t")
+		untouched_b.record(&"hit", move, &"t")
+		untouched_b.note_weapon_switch(&"katana")
+	_check(untouched_a.snapshot() == untouched_b.snapshot() and untouched_a.points == untouched_b.points, "weapon switch hook does nothing while the rule is off")
+	var rhythm := StyleMeter.new(ruled_config)
+	rhythm.record(&"hit", &"light_opener_hit", &"t")
+	var before := rhythm.record(&"hit", &"light_opener_hit", &"t")["variety"] as float
+	rhythm.note_weapon_switch(&"twin_blades")
+	var after := rhythm.record(&"hit", &"light_opener_hit", &"t")["variety"] as float
+	_check(after > before, "weapon switch adds a distinct move to variety (%s -> %s)" % [before, after])
+
+	# Souls: lifetime bonus and the once-per-wave Issen-kill heal; unchanged with the defaults
+	var rules := AshSoulRules.new(AshSoulTuning.new())
+	var plain_id := rules.spawn(Vector3.ZERO, 1, 0)
+	var bonus_id := rules.spawn(Vector3.ZERO, 1, 0, 60, false)
+	var lifetime := rules.tuning.lifetime_ticks
+	_check(int(rules.souls[0]["expire_tick"]) == lifetime and int(rules.souls[1]["expire_tick"]) == lifetime + 60 and plain_id != bonus_id, "soul lifetime bonus is added only when given")
+	var ledger_tuning := AshSoulTuning.new()
+	ledger_tuning.issen_kill_soul_heal = 3.0
+	var ledger := AshSoulRules.new(ledger_tuning)
+	var heals: Array[float] = []
+	for round_index in 3:
+		ledger.spawn(Vector3.ZERO, 1, 0, 0, true)
+		ledger.spawn(Vector3.ZERO, 1, 0, 0, round_index == 0)
+		ledger.step(10, Vector3.ZERO, true, true, true)
+		ledger.step(10 + ledger_tuning.absorb_startup_ticks, Vector3.ZERO, false, false, true)
+		var result := ledger.step(10 + ledger_tuning.absorb_startup_ticks + 40, Vector3.ZERO, false, false, true)
+		heals.append(float(result["heal"]))
+		if round_index == 1:
+			ledger.begin_wave()
+	_check(is_equal_approx(heals[0], 15.0) and is_equal_approx(heals[1], 12.0) and is_equal_approx(heals[2], 15.0), "Ledger heal pays once per wave (%s)" % str(heals))
+	var off := AshSoulRules.new(AshSoulTuning.new())
+	off.spawn(Vector3.ZERO, 1, 0, 0, true)
+	off.step(10, Vector3.ZERO, true, true, true)
+	off.step(10 + off.tuning.absorb_startup_ticks, Vector3.ZERO, false, false, true)
+	var off_result := off.step(10 + off.tuning.absorb_startup_ticks + 40, Vector3.ZERO, false, false, true)
+	_check(is_equal_approx(float(off_result["heal"]), 6.0), "no Ledger bonus while the field is 0")
+
+	# Player read sites: post-hit invulnerability and Last Stand
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	var scene := load("res://game/player/player_combat.tscn") as PackedScene
+	var player := scene.instantiate()
+	root.add_child(player)
+	await physics_frame
+	var hero := character.duplicate() as CharacterDef
+	player.apply_character_stats(hero)
+	_check(player.post_hit_invuln_ticks == 24, "player reads the 24-tick default from the CharacterDef")
+	player.receive_enemy_attack({"damage": 1.0})
+	_check(player._invuln_left == player.HITSTUN_TICKS + 24, "post-hit invulnerability is hitstun + 24 ticks by default")
+	hero.post_hit_invuln_ticks = 26
+	player.apply_character_stats(hero)
+	player._invuln_left = 0
+	player.receive_enemy_attack({"damage": 1.0})
+	_check(player._invuln_left == player.HITSTUN_TICKS + 26, "post-hit invulnerability follows the CharacterDef field")
+	player.health = 10.0
+	player._try_last_stand()
+	_check(player.health == 10.0, "Last Stand is off while last_stand_heal is 0")
+	player.last_stand_heal = 5.0
+	player.health = 60.0
+	player._try_last_stand()
+	_check(player.health == 60.0, "Last Stand needs health below 25%")
+	player.health = 10.0
+	player._try_last_stand()
+	_check(player.health == 15.0, "Last Stand heals once when low")
+	player._try_last_stand()
+	_check(player.health == 15.0, "Last Stand does not heal twice in a wave")
+	player.begin_wave()
+	player._try_last_stand()
+	_check(player.health == 20.0, "a new wave re-arms Last Stand")
+	player.queue_free()
+	await process_frame
+
+func _by_id(actions: Array[CombatAction]) -> Dictionary:
+	var out: Dictionary = {}
+	for action in actions:
+		out[action.action_id] = action
+	return out

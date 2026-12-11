@@ -14,12 +14,12 @@ model_scene = ExtResource("2_model")
 armor_variant = &"heavy_plate"
 armor_palette = {
 "metal": {
-"base": Color(0.22, 0.26, 0.33, 1),
+"base": Color(0.25, 0.3, 0.39, 1),
 "trim": Color(0.55, 0.62, 0.72, 1),
 "wear": Color(0.7, 0.74, 0.8, 1)
 },
 "cloth": {
-"base": Color(0.1, 0.14, 0.22, 1),
+"base": Color(0.12, 0.17, 0.27, 1),
 "trim": Color(0.35, 0.45, 0.62, 1)
 },
 "rim": Color(0.55, 0.7, 1.0, 1)

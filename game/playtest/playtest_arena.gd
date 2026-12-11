@@ -50,7 +50,7 @@ var _grunt_scene: PackedScene
 var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
 var _pool: AshEnemyPool
-var style_meter := StyleMeter.new()
+var style_meter := StyleMeter.new(SkillRuntime.style_config(StyleConfig.new()))
 ## Combat Lab encounter (default non-training mode); null in training and endless mode.
 var encounter: AshEncounterDef
 var runner: AshEncounterRunner
@@ -358,6 +358,7 @@ func _start_next_wave() -> void:
 		_spawn_grunt()
 		return
 	wave += 1
+	_begin_wave_rules()
 	if director != null and director.has_method("set_wave"):
 		director.set_wave(wave)
 	if hud != null and hud.has_method("flash"):
@@ -372,6 +373,13 @@ func _start_next_wave() -> void:
 	for i in grunt_count:
 		_spawn_grunt()
 
+## Re-arms the once-per-wave skill rules (Last Stand, Pyre Ledger); both are off unless a skill sets them.
+func _begin_wave_rules() -> void:
+	if player != null and player.has_method("begin_wave"):
+		player.begin_wave()
+	if souls != null:
+		souls.begin_wave()
+
 ## Encounter kind -> scene. Missing caster/elite scenes fall back to grunts.
 func _scene_for(kind: StringName) -> PackedScene:
 	var scene: PackedScene = null
@@ -384,6 +392,7 @@ func _scene_for(kind: StringName) -> PackedScene:
 
 func _on_runner_wave_started(index: int, title: String) -> void:
 	wave = index + 1
+	_begin_wave_rules()
 	if director != null and director.has_method("set_wave"):
 		director.set_wave(wave)
 	if hud != null and hud.has_method("flash"):
@@ -487,6 +496,8 @@ func _style_bind_player() -> void:
 		player.connect("issen_performed", _style_on_issen)
 	if player.has_signal("issen_chain"):
 		player.connect("issen_chain", _style_on_issen_chain)
+	if player.has_signal("weapon_switched"):
+		player.connect("weapon_switched", _style_on_weapon_switched)
 
 func _style_bind_enemy(enemy: Node) -> void:
 	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _style_on_hit):
@@ -503,6 +514,10 @@ func _style_on_damaged(result: Dictionary) -> void:
 		"perfect_guard":
 			style_meter.record(&"perfect_guard")
 	stats.observe_style(style_meter.snapshot())
+
+func _style_on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
+	if def != null:
+		style_meter.note_weapon_switch(def.id)
 
 func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
 	style_meter.record(&"issen_chain")

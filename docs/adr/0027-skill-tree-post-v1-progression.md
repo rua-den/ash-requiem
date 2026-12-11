@@ -1,6 +1,6 @@
 # ADR-0027: Skill tree as post-v1 supplementary progression
 
-**Status:** PROPOSED (the owner accepts or rejects; nothing ships to players until accepted).
+**Status:** ACCEPTED (2026-12-11, owner). Nothing reaches players until `SkillTreeFlags.enabled` is switched on.
 **Date:** 2026-12-11
 **Related:** [SKILL_TREE_PLAN.md](../SKILL_TREE_PLAN.md), [SKILL_TREE_FUSION.md](../SKILL_TREE_FUSION.md), `BL-004` in [BACKLOG.md](../BACKLOG.md).
 
@@ -20,7 +20,8 @@ Add a skill tree as a **supplementary stat layer** that ships after v1 acceptanc
 4. Cinders are computed from base soul value only (50% on a loss, style rank S x1.25, A x1.1, Vow multiplier capped x1.5, per-run cap). Tree effects never touch income.
 5. Vows are optional handicaps (max 3 per run, flat Cinder steps) and may only make a run harder.
 6. Training mode and replays ignore the tree unless the recorded loadout hash says otherwise, so determinism fixtures stay valid.
-7. Everything is behind `SkillTreeFlags.enabled` (default false). Phase S1 ships data, validator, applier, profile, banking and smokes with no UI and no gameplay caller.
+7. Confirmed numbers (owner, 2026-12-11): the Cinder cap is 200 per run (`CinderBanking.RUN_CAP`); Style Mastery rank 1, 2, 3 needs 200, 600 and 1500 xp (`SkillTree.mastery_xp_thresholds`).
+8. Everything is behind `SkillTreeFlags.enabled` (default false). Phase S1 ships data, validator, applier, profile, banking and smokes with no UI and no gameplay caller. Phase S2 adds the skill tree screen (main menu, only while the flag is on) and `SkillRuntime`; only Pyre nodes are buyable and applied, nodes with `pending_field` stay excluded.
 
 ## Contract amendment needed (not applied by this ADR)
 
@@ -39,4 +40,4 @@ The charter non-goal wording and `BL-004` ("progression ADR") need the matching 
 
 ## Rollout
 
-S1 data layer (this change) then S2 Pyre UI, S3 Vigil (needs `ash-review`), S4 Edge (full replay regression), S5 tuning pass. Each phase after S1 needs this ADR accepted first.
+S1 data layer (this change) then S2 Pyre UI, S3 Vigil (needs `ash-review`), S4 Edge (full replay regression), S5 tuning pass. This ADR is accepted, so S2 onwards may proceed.

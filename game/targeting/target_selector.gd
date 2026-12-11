@@ -93,8 +93,9 @@ func step_selection(tick: int, raw_aim: Vector3, commands: Array[StringName] = [
 		_locked_id = 0
 		_selected_id = 0
 		_clear_lead()
-		# Auto-successor: keep the lock alive on the best other valid enemy (same scoring as acquire, id tie-break).
-		var successor := _best_lock(observations)
+		# Auto-successor only when the target died, was disabled or left the roster (freed). Out of range / screen / LOS just drops the lock.
+		var lost_reason := String(locked_observation.get("global_reason", "invalid"))
+		var successor: Dictionary = _best_lock(observations) if lost_reason == "dead_or_disabled" or lost_reason == "invalid" else {}
 		if successor.is_empty():
 			_lock_invalidated_this_step = true
 		else:

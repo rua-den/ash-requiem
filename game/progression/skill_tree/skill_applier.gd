@@ -26,6 +26,10 @@ static func apply(profile: SkillProfile, vows: Array, tuning: Dictionary, tree: 
 		if a.style != b.style:
 			return a.style < b.style
 		return String(a.id) < String(b.id))
+	var active_effects: Array[SkillEffect] = []
+	for node in owned:
+		active_effects.append_array(node.effects_for(profile.fork_of(node.id)))
+	_apply_absorb_base(out, active_effects)
 	for node in owned:
 		for effect in node.effects_for(profile.fork_of(node.id)):
 			_apply_effect(out, effect, node.weapon)
@@ -35,6 +39,21 @@ static func apply(profile: SkillProfile, vows: Array, tuning: Dictionary, tree: 
 		for effect in vow.effects:
 			_apply_effect(out, effect, &"")
 	return out
+
+## Absorb is unlimited by default. Once an owned effect touches absorb reach or count, the soul tuning COPY gets the
+## finite base (AshSoulTuning.TREE_BASE_*) so Open Hand / Greater Hold add to a real number. Flag off: never reached.
+static func _apply_absorb_base(out: Dictionary, effects: Array[SkillEffect]) -> void:
+	var soul: Variant = out.get(&"soul")
+	if not soul is AshSoulTuning:
+		return
+	for effect in effects:
+		if effect.target == SkillEffect.Target.SOUL and not effect.pending_field \
+				and (effect.field == &"absorb_range_m" or effect.field == &"max_souls_per_absorb"):
+			if soul.absorb_range_m <= 0.0:
+				soul.absorb_range_m = AshSoulTuning.TREE_BASE_ABSORB_RANGE_M
+			if soul.max_souls_per_absorb <= 0:
+				soul.max_souls_per_absorb = AshSoulTuning.TREE_BASE_MAX_SOULS_PER_ABSORB
+			return
 
 ## Merged non-tuning rules of the picked Vows (enemy_speed_mult, first_elite_wave...): the harshest value wins.
 static func vow_rules(vows: Array) -> Dictionary:
@@ -78,7 +97,7 @@ static func _resources_for(out: Dictionary, effect: SkillEffect, weapon_id: Stri
 		SkillEffect.Target.SOUL, SkillEffect.Target.STYLE, SkillEffect.Target.CHAIN_ISSEN, SkillEffect.Target.AERIAL, SkillEffect.Target.CHARACTER:
 			if out.get(effect.target_name()) is Resource:
 				found.append(out[effect.target_name()])
-		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN:
+		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN, SkillEffect.Target.ALL_WEAPONS:
 			var weapons: Dictionary = out.get(&"weapons", {})
 			for id: Variant in weapons:
 				found.append(weapons[id])

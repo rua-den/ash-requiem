@@ -20,6 +20,9 @@ var _combo_event_tick := 0
 var _log: Array[Dictionary] = []
 var _farm: Dictionary = {}
 var _last_active_tick := -1000000
+## Route kinds (ground / air / slam) hit during the current combo; the route bonus pays once per combo.
+var _route: Dictionary = {}
+var _route_paid := false
 
 func _init(new_config: StyleConfig = null) -> void:
 	config = new_config if new_config != null else StyleConfig.new()
@@ -38,6 +41,7 @@ func reset() -> void:
 	_log.clear()
 	_farm.clear()
 	_last_active_tick = -1000000
+	_reset_route()
 
 func rank_name() -> String:
 	return config.rank_names[mini(rank_index, config.rank_names.size() - 1)]
@@ -48,6 +52,7 @@ func advance(ticks: int = 1) -> void:
 		tick += 1
 		if combo > 0 and tick - _combo_event_tick > config.combo_window_ticks:
 			combo = 0
+			_reset_route()
 		if points > 0.0 and tick - _last_event_tick > config.decay_grace_ticks:
 			var per_sec: float = config.decay_per_second_by_rank[mini(rank_index, config.decay_per_second_by_rank.size() - 1)]
 			var drain := minf(per_sec / TICKS_PER_SECOND, points)
@@ -89,12 +94,26 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"")
 	var gained := base * novelty * variety * pressure * farm * issen
 	var precise := config.precision_events.has(event)
 	_apply_gain(gained, precise)
+	var route_bonus := _route_bonus(event, key)
+	if route_bonus > 0.0:
+		_apply_gain(route_bonus, false)
 	combo += 1
 	best_combo = maxi(best_combo, combo)
 	_combo_event_tick = tick
 	_last_event_tick = tick
-	return _log_row({"event": event, "move": key, "base": base, "novelty": novelty, "variety": variety,
-		"pressure": pressure, "farm": farm, "issen": issen, "precision": precise, "delta": gained})
+	var row := {"event": event, "move": key, "base": base, "novelty": novelty, "variety": variety,
+		"pressure": pressure, "farm": farm, "issen": issen, "precision": precise, "delta": gained}
+	if route_bonus > 0.0:
+		row["route_bonus"] = route_bonus
+	return _log_row(row)
+
+## Weapon Rhythm: a weapon switch inside a combo counts as one more distinct move for novelty (rule is off at 0).
+func note_weapon_switch(weapon_id: StringName) -> void:
+	if config.weapon_switch_counts_as_move <= 0.0 or combo <= 0:
+		return
+	_history.append(StringName("switch_" + String(weapon_id)))
+	while _history.size() > config.novelty_history:
+		_history.pop_front()
 
 func snapshot() -> Dictionary:
 	return {"points": points, "rank": rank_name(), "rank_index": rank_index, "combo": combo,
@@ -141,6 +160,7 @@ func _penalize(event: StringName) -> Dictionary:
 	totals["lost"] += before - points
 	rank_index = config.rank_index_for(points)
 	combo = 0
+	_reset_route()
 	_last_event_tick = tick
 	return _log_row({"event": event, "move": event, "base": float(config.penalty_weights[event]),
 		"novelty": 1.0, "variety": 1.0, "pressure": 1.0, "farm": 1.0, "issen": 1.0, "precision": false, "delta": points - before})
@@ -153,3 +173,23 @@ func _log_row(row: Dictionary) -> Dictionary:
 	while _log.size() > config.log_limit:
 		_log.pop_front()
 	return row
+
+func _reset_route() -> void:
+	_route.clear()
+	_route_paid = false
+
+## Ruinous Chain: a combo that has hit on the ground, in the air and with a slam pays `route_style_bonus` once.
+func _route_bonus(event: StringName, key: StringName) -> float:
+	if config.route_style_bonus <= 0.0 or event != &"hit" or _route_paid:
+		return 0.0
+	var name := String(key)
+	if name.begins_with("slam"):
+		_route[&"slam"] = true
+	elif name.begins_with("air_"):
+		_route[&"air"] = true
+	else:
+		_route[&"ground"] = true
+	if _route.size() < 3:
+		return 0.0
+	_route_paid = true
+	return config.route_style_bonus

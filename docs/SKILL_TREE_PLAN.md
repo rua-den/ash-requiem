@@ -57,7 +57,7 @@ Shared tree, weapon-agnostic by default; weapon-flavoured nodes only change that
 9. T6 Unbroken Vow (capstone, needs 7 and 8): a True Issen on an elite adds posture damage equal to a Deflect Issen; never bypasses elite rules.
 
 ### Pyre (souls, style)
-1. T1 Open Hand (root): `absorb_range` +0.2 m.
+1. T1 Open Hand (root): `absorb_range` +1.0 m (finite base 8 m / 3 souls while the tree is on).
 2. T2 Quicker Rite (needs 1): `absorb_commit_ticks` -3 (still interruptible, still a commitment).
 3. T2 Grave Harvest (needs 1), gravechain: souls from enemies killed after a chain pull live +60 ticks longer.
 4. T3 Richer Souls (needs 2): `heal_per_value` +0.5 (cap `max_heal_per_absorb` unchanged).

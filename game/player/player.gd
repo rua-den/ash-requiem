@@ -97,6 +97,10 @@ var dodge_max_in_window := DODGE_MAX_IN_WINDOW
 var dodge_window_ticks := DODGE_WINDOW_TICKS
 var dodge_lockout_ticks := DODGE_LOCKOUT_TICKS
 var perfect_guard_bonus_ticks := 0
+var post_hit_invuln_ticks := POST_HIT_INVULN_TICKS
+## Last Stand (CharacterDef.last_stand_heal): once per wave, begin_wave() re-arms it.
+var last_stand_heal := 0.0
+var _last_stand_used := false
 var _scaled_actions: Dictionary = {}
 ## Set by the soul director while a manual absorb is committed: rooted, no dodge/guard/attack.
 var absorbing := false
@@ -264,6 +268,7 @@ func _tune_actions(source: Array[CombatAction], profiles: Dictionary) -> Array[C
 func apply_character_stats(def: CharacterDef) -> void:
 	if def == null:
 		return
+	def = SkillRuntime.character_def(def)
 	max_health = def.max_health
 	health = max_health
 	motor.locomotion_speed = def.move_speed_mps
@@ -274,6 +279,8 @@ func apply_character_stats(def: CharacterDef) -> void:
 	dodge_lockout_ticks = def.dodge_lockout_ticks
 	perfect_guard_bonus_ticks = def.perfect_guard_ticks - PERFECT_GUARD_TICKS
 	damage_mult = def.damage_mult
+	post_hit_invuln_ticks = def.post_hit_invuln_ticks
+	last_stand_heal = def.last_stand_heal
 	_scaled_actions.clear()
 
 ## Outgoing-damage multiplier: one cached payload copy per action (identity when damage_mult is 1).
@@ -511,6 +518,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		if outcome == "perfect_guard":
 			_deflect_until_tick = physics_tick + ISSEN_DEFLECT_WINDOW_TICKS
 			_deflect_target = _find_attacker(attack, attacker_position)
+			_try_last_stand()
 	elif _invuln_left > 0:
 		outcome = "invulnerable"
 	var applied := damage if outcome == "hit" else 0.0
@@ -524,7 +532,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		_clear_combat_state()
 		_runner_reset("hit")
 		_hitstun_left = HITSTUN_TICKS
-		_invuln_left = HITSTUN_TICKS + POST_HIT_INVULN_TICKS
+		_invuln_left = HITSTUN_TICKS + post_hit_invuln_ticks
 		var away := motor.global_position - attacker_position if attacker_position.is_finite() else -motor.facing
 		away.y = 0.0
 		_knock_dir = away.normalized() if away.length_squared() > 0.000001 else -motor.facing
@@ -537,6 +545,16 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		_restore_time_scale()
 		died.emit()
 	return outcome
+
+## Wave start: re-arms once-per-wave rules (Last Stand).
+func begin_wave() -> void:
+	_last_stand_used = false
+
+func _try_last_stand() -> void:
+	if last_stand_heal <= 0.0 or _last_stand_used or health >= max_health * 0.25:
+		return
+	_last_stand_used = true
+	health = minf(health + last_stand_heal, max_health)
 
 func _is_frontal(attacker_position: Vector3) -> bool:
 	if not attacker_position.is_finite():
@@ -962,7 +980,8 @@ func _teardown_slots() -> void:
 	_active_slot = 0
 
 func _build_slot(def: WeaponDef) -> Dictionary:
-	var tuned := AshAerialMoveset.augment(_tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id)
+	def = SkillRuntime.weapon_def(def)
+	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id))
 	var runner := ActionRunner.new()
 	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
 	if not errors.is_empty():
@@ -1287,6 +1306,8 @@ func _after_hit_events(action: CombatAction, snapshot: Dictionary, events: Array
 	if target == null or not target.has_method("grapple_response"):
 		return
 	var response := StringName(str(target.call("grapple_response", self, events[0])))
+	if response != &"none":
+		target.set_meta(&"chain_pulled", true)  # read by the soul director (Gravechain soul lifetime)
 	weapon_log.emit("grapple", {"response": String(response), "target": int(events[0].get("receiver_id", 0))})
 	if response != &"none" and target is Node3D:
 		_rigs_call("on_grapple", [target])
@@ -1445,6 +1466,9 @@ func _start_issen(kind: String, target: Node) -> void:
 
 func _issen_step() -> Dictionary:
 	_issen_left -= 1
+	var lead := _def().issen_slowmo_lead_ticks if _def() != null else 0
+	if lead > 0 and _issen_left == mini(lead, _issen_total - 1):
+		_start_slowmo()  # restarted by _finish_issen, so the lead lengthens the slow-motion
 	var t := float(_issen_total - _issen_left) / float(_issen_total)
 	motor.global_position = _issen_from.lerp(_issen_to, t)
 	if _issen_left <= 0:
@@ -1460,13 +1484,19 @@ func _finish_issen() -> void:
 	_issen_target = null
 	var link := _chain_advance(target)
 	var payload := _issen_payload(kind)
+	var elite_bonus := _def().elite_true_issen_posture if _def() != null else 0.0
+	if kind == "true" and elite_bonus > 0.0 and target is AshElite:
+		payload["posture"] = float(payload.get("posture", 0.0)) + elite_bonus * float(_issen_payload("deflect").get("posture", 0.0))
 	if link > 1:
 		var scale := 1.0 + AshChainIssenTuning.shared().payload_bonus_per_link * float(link - 1)
 		payload["damage"] = float(payload.get("damage", 0.0)) * scale
 		payload["posture"] = float(payload.get("posture", 0.0)) * scale
 		payload["chain"] = link
 	if is_instance_valid(target) and target.has_method("receive_issen"):
-		target.call("receive_issen", kind, payload)
+		target.set_meta(&"issen_kill", true)  # read by the soul director when the enemy dies inside this call
+		var struck: Variant = target.call("receive_issen", kind, payload)
+		if not (struck is Dictionary and bool((struck as Dictionary).get("killed", false))) and is_instance_valid(target):
+			target.remove_meta(&"issen_kill")
 	_start_slowmo()
 	_rigs_call("on_issen", [kind])
 	issen_performed.emit(kind, target)
@@ -1482,7 +1512,7 @@ func chain_count() -> int:
 
 ## Registers a completed Issen and returns its chain link (1 = fresh chain). Repeated targets cannot extend a chain.
 func _chain_advance(target: Node) -> int:
-	var tuning := AshChainIssenTuning.shared()
+	var tuning := SkillRuntime.chain_issen_tuning(AshChainIssenTuning.shared())
 	var id := target.get_instance_id() if is_instance_valid(target) else 0
 	if _chain_open() and (id == 0 or not _chain_targets.has(id)):
 		_chain_count += 1
@@ -1506,7 +1536,7 @@ func _start_slowmo() -> void:
 	var token := _slowmo_token
 	_slowmo_active = true
 	Engine.time_scale = SLOWMO_SCALE
-	get_tree().create_timer(SLOWMO_REAL_SECONDS, true, false, true).timeout.connect(func() -> void:
+	get_tree().create_timer(_def().issen_slowmo_seconds if _def() != null else SLOWMO_REAL_SECONDS, true, false, true).timeout.connect(func() -> void:
 		if token == _slowmo_token:
 			_restore_time_scale())
 
