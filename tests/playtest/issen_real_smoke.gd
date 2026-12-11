@@ -32,6 +32,7 @@ func _press(action: StringName) -> void:
 
 func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true  # the premise card gates the encounter
 	_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	root.add_child(_arena)
 	for i in 60:

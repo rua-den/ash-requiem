@@ -53,6 +53,8 @@ var runner: AshEncounterRunner
 var stats := AshRunStats.new()
 var results: AshResultsScreen
 var finished := false
+## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
+var intro_card: AshIntroCard
 ## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
 var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
@@ -173,7 +175,11 @@ func _show_intro() -> void:
 		hud.show_controls_hint()
 		return
 	PlaytestSession.intro_seen = true
-	AshIntroCard.show_card(self).dismissed.connect(hud.show_controls_hint)
+	intro_card = AshIntroCard.show_card(self)
+	intro_card.dismissed.connect(hud.show_controls_hint)
+
+func is_intro_open() -> bool:
+	return intro_card != null and is_instance_valid(intro_card) and intro_card.is_open
 
 func _load_scene(path: String) -> PackedScene:
 	if not ResourceLoader.exists(path):
@@ -216,6 +222,8 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> vo
 
 func _physics_process(delta: float) -> void:
 	if not ready_ok or dead or finished:
+		return
+	if is_intro_open():
 		return
 	elapsed += delta
 	style_meter.advance(1)
