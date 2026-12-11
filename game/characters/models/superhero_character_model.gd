@@ -11,6 +11,8 @@ const CLIPS := preload("res://game/characters/models/third_party/quaternius_supe
 const ARMOR_KIT_PATH := "res://game/characters/models/quaternius_armor/armor_kit.gd"
 
 @export var armor_variant := &"heavy_plate"
+## Optional AshArmorKit palette override (see AshArmorKit.apply). Set by SkinRegistry before the model enters the tree.
+@export var armor_palette: Dictionary = {}
 var armor: Node3D
 
 func _ready() -> void:
@@ -40,4 +42,4 @@ func _apply_armor() -> void:
 		return
 	var kit: Script = load(ARMOR_KIT_PATH)
 	if kit != null and kit.has_method("apply"):
-		armor = kit.call("apply", skeleton, armor_variant) as Node3D
+		armor = kit.call("apply", skeleton, armor_variant, armor_palette) as Node3D

@@ -83,8 +83,14 @@ func _run() -> void:
 	var player := _spawn()
 	await _frames(6)
 	var required := SkeletalAnimator.required_clips()
-	for id in CharacterRegistry.ids():
-		CharacterRegistry.apply_to(player, id)
+	var combos: Array[Array] = []
+	for def in CharacterRegistry.all():
+		for skin_id in def.skins:
+			combos.append([def.id, skin_id])
+	for combo in combos:
+		var id := "%s/%s" % combo
+		SkinRegistry.select(CharacterRegistry.get_def(combo[0]), combo[1])
+		CharacterRegistry.apply_to(player, combo[0])
 		await _frames(4)
 		var model := player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
 		_check(model != null, "%s has a rigged model" % id)
@@ -122,6 +128,7 @@ func _run() -> void:
 		_check(model.animator.current_clip == (SuperheroAnimator.S_IDLE if superhero else SkeletalAnimator.IDLE), "%s idles (%s)" % [id, model.animator.current_clip])
 
 	# State -> clip on the last KayKit character (the Quaternius one has its own smoke).
+	SkinRegistry.select(CharacterRegistry.get_def(&"nokori"), &"nokori_chibi")
 	CharacterRegistry.apply_to(player, &"nokori")
 	await _frames(4)
 	var model := player.get_node("Motor/Body/CharModel") as SkeletalCharacterModel

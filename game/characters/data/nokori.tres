@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://game/characters/kits/nokori_kit.gd" id="2_kit"]
-[ext_resource type="PackedScene" path="res://game/characters/models/nokori_rigged.tscn" id="3_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -18,7 +17,8 @@ ability_cooldown = 7.0
 passive_name = "Ember Reprieve"
 passive_text = "A kill within 1 s of starting a dodge refunds a dodge charge."
 unlocked_by_default = false
-model_scene = ExtResource("3_model")
+default_skin = &"nokori_ragged"
+skins = Array[StringName]([&"nokori_ragged", &"nokori_chibi"])
 kit_script = ExtResource("2_kit")
 sleeve_color = Color(0.14, 0.13, 0.17, 1)
 sleeve_rim = Color(1, 0.5, 0.3, 1)

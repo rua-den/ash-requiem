@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkinDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/characters/skins/skin_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://game/characters/models/nokori_rigged.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"nokori_chibi"
+display_name = "CHIBI"
+description = "The stylised KayKit warrior model."
+model_family = &"kaykit"
+model_scene = ExtResource("2_model")
+swatches = PackedColorArray(0.3, 0.33, 0.31, 1, 0.6, 0.66, 0.62, 1, 0.9, 0.6, 0.2, 1)
+unlocked_by_default = false

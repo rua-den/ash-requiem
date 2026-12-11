@@ -19,6 +19,13 @@ var back_button: Button
 var status: Label
 var _serif: Font
 var _previews: Array[Node3D] = []
+## Per card: the preview player (skin swaps re-skin it), the offered skins, the shown index and the skin widgets.
+var _preview_players: Array[Node] = []
+var _card_skins: Array[Array] = []
+var _card_skin_idx: Array[int] = []
+var skin_prev_buttons: Array[Button] = []
+var skin_next_buttons: Array[Button] = []
+var skin_labels: Array[Label] = []
 var _time := 0.0
 var _title: Label
 var _mode_line: Label
@@ -117,7 +124,7 @@ func open(p_mode: int) -> void:
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
 	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   FIGHTERS UNLOCK THROUGH THE STORY"
-	_hint.text = "%s / %s  choose     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
+	_hint.text = "%s / %s  choose     PgUp / PgDn  or  LB / RB  skin     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
 	status.text = ""
 	visible = true
 	var focus_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
@@ -131,6 +138,12 @@ func _close() -> void:
 
 func _clear_previews() -> void:
 	_previews.clear()
+	_preview_players.clear()
+	_card_skins.clear()
+	_card_skin_idx.clear()
+	skin_prev_buttons.clear()
+	skin_next_buttons.clear()
+	skin_labels.clear()
 	for card in cards:
 		card.queue_free()
 	cards.clear()
@@ -148,7 +161,15 @@ func _build_cards() -> void:
 		cards[i].focus_neighbor_left = cards[i].get_path_to(prev)
 		cards[i].focus_neighbor_right = cards[i].get_path_to(next)
 		cards[i].focus_neighbor_top = cards[i].get_path_to(back_button)
-		cards[i].focus_neighbor_bottom = cards[i].get_path_to(back_button)
+		var down: Button = skin_next_buttons[i] if skin_next_buttons[i].visible else back_button
+		cards[i].focus_neighbor_bottom = cards[i].get_path_to(down)
+		skin_prev_buttons[i].focus_neighbor_right = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
+		skin_prev_buttons[i].focus_neighbor_left = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
+		skin_next_buttons[i].focus_neighbor_left = skin_next_buttons[i].get_path_to(skin_prev_buttons[i])
+		skin_next_buttons[i].focus_neighbor_right = skin_next_buttons[i].get_path_to(skin_prev_buttons[i])
+		for b in [skin_prev_buttons[i], skin_next_buttons[i]]:
+			b.focus_neighbor_top = b.get_path_to(cards[i])
+			b.focus_neighbor_bottom = b.get_path_to(back_button)
 	if not cards.is_empty():
 		back_button.focus_neighbor_bottom = back_button.get_path_to(cards[0])
 		back_button.focus_neighbor_top = back_button.get_path_to(cards[0])
@@ -194,7 +215,11 @@ func _build_card(def: CharacterDef) -> void:
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.size = PREVIEW_SIZE
 	svc.add_child(vp)
-	_previews.append(_build_preview(vp, def))
+	var skin_list := SkinRegistry.skins_for(def)
+	var current := SkinRegistry.resolve(def)
+	_card_skins.append(skin_list)
+	_card_skin_idx.append(maxi(skin_list.find(current), 0))
+	_previews.append(_build_preview(vp, def, current))
 	if not unlocked:
 		var lock := LockIcon.new()
 		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -213,6 +238,7 @@ func _build_card(def: CharacterDef) -> void:
 		tag.offset_top = 28.0
 		tag.offset_bottom = 52.0
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_build_skin_row(box, def, cards.size() - 1, unlocked)
 	var rating_box := AshStatWidgets.compact_ratings("", AshCharacterStats.for_character(def)["ratings"], AshCharacterStats.RATING_KEYS)
 	rating_box.name = "Ratings"
 	rating_box.modulate = Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
@@ -258,6 +284,71 @@ func _build_card(def: CharacterDef) -> void:
 		var sel := _label(text, "SELECTED", 11, EMBER)
 		sel.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
+func _build_skin_row(box: VBoxContainer, def: CharacterDef, idx: int, unlocked: bool) -> void:
+	var row := HBoxContainer.new()
+	row.name = "SkinRow"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	var prev := _skin_button(row, "<", idx, -1)
+	var label := _label(row, "", 13, EMBER if unlocked else MUTED)
+	label.name = "SkinName"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(190, 0)
+	var next := _skin_button(row, ">", idx, 1)
+	var many: bool = _card_skins[idx].size() > 1
+	prev.visible = many
+	next.visible = many
+	skin_prev_buttons.append(prev)
+	skin_next_buttons.append(next)
+	skin_labels.append(label)
+	_refresh_skin_label(idx)
+
+func _skin_button(row: HBoxContainer, text: String, card_idx: int, step: int) -> Button:
+	var b := Button.new()
+	b.name = "SkinPrev" if step < 0 else "SkinNext"
+	b.text = text
+	b.focus_mode = Control.FOCUS_ALL
+	b.custom_minimum_size = Vector2(34, 26)
+	b.add_theme_font_size_override("font_size", 15)
+	b.add_theme_color_override("font_color", EMBER)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(state, _style(Color(0.08, 0.06, 0.07, 0.4), EMBER if state != "normal" else Color(0.45, 0.32, 0.29, 0.4), 1 if state == "normal" else 3, 6.0))
+	b.pressed.connect(cycle_skin.bind(card_idx, step))
+	row.add_child(b)
+	return b
+
+func _refresh_skin_label(idx: int) -> void:
+	var list: Array = _card_skins[idx]
+	if list.is_empty():
+		return
+	var skin := list[_card_skin_idx[idx]] as SkinDef
+	var text := "SKIN   %s" % skin.display_name
+	if not SkinRegistry.is_unlocked(skin.id):
+		text += "   (LOCKED)"
+	skin_labels[idx].text = text
+
+## Shows the next/previous skin of card `idx` (wraps). An unlocked skin is persisted for that class at once.
+func cycle_skin(idx: int, step: int) -> void:
+	if idx < 0 or idx >= cards.size() or _card_skins[idx].size() < 2:
+		return
+	var list: Array = _card_skins[idx]
+	_card_skin_idx[idx] = (_card_skin_idx[idx] + step + list.size()) % list.size()
+	var skin := list[_card_skin_idx[idx]] as SkinDef
+	var def := CharacterRegistry.get_def(cards[idx].get_meta("character_id"))
+	if SkinRegistry.is_unlocked(skin.id):
+		SkinRegistry.select(def, skin.id)
+		status.text = ""
+	else:
+		status.text = "%s skin is locked." % skin.display_name
+	_refresh_skin_label(idx)
+	var player := _preview_players[idx]
+	if is_instance_valid(player):
+		CharacterRegistry.apply_visual(player, def, skin)
+		_pose_rest(player)
+		_start_idle(player)
+
 func _spacer(parent: Node, height: float) -> void:
 	var space := Control.new()
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -265,7 +356,7 @@ func _spacer(parent: Node, height: float) -> void:
 	parent.add_child(space)
 
 ## Body-only preview: the real player scene with processing disabled, posed at rest.
-func _build_preview(vp: SubViewport, def: CharacterDef) -> Node3D:
+func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef) -> Node3D:
 	var world := Node3D.new()
 	vp.add_child(world)
 	var env := Environment.new()
@@ -291,7 +382,8 @@ func _build_preview(vp: SubViewport, def: CharacterDef) -> Node3D:
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	pivot.add_child(player)
-	CharacterRegistry.apply_visual(player, def)
+	_preview_players.append(player)
+	CharacterRegistry.apply_visual(player, def, skin)
 	_pose_rest(player)
 	_start_idle(player)
 	for hidden in ["SwordTrail", "Motor/GuardShield"]:
@@ -356,8 +448,39 @@ func _on_card_pressed(id: StringName) -> void:
 func _focused_index() -> int:
 	return cards.find(get_viewport().gui_get_focus_owner() as Button)
 
+## Card index when focus sits on one of its skin buttons (-1 otherwise).
+func _card_of_focus() -> int:
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	var i := skin_prev_buttons.find(focused)
+	return i if i >= 0 else skin_next_buttons.find(focused)
+
+## PageUp/PageDown or the pad shoulders cycle the skin of the focused card: -1 previous, 1 next, 0 not a skin input.
+static func _skin_cycle_step(event: InputEvent) -> int:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match (event as InputEventKey).keycode:
+			KEY_PAGEUP:
+				return -1
+			KEY_PAGEDOWN:
+				return 1
+	elif event is InputEventJoypadButton and event.pressed:
+		match (event as InputEventJoypadButton).button_index:
+			JOY_BUTTON_LEFT_SHOULDER:
+				return -1
+			JOY_BUTTON_RIGHT_SHOULDER:
+				return 1
+	return 0
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
+	if not visible:
+		return
+	if _skin_cycle_step(event) != 0:
+		var focus := _focused_index()
+		if focus < 0:
+			focus = _card_of_focus()
+		cycle_skin(focus, _skin_cycle_step(event))
+		get_viewport().set_input_as_handled()
+		return
+	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var idx := _focused_index()
 	if event.is_action_pressed("ui_cancel"):

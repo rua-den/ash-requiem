@@ -63,7 +63,7 @@ func _run() -> void:
 				if child is GridContainer and child.get_child_count() == keys.size() * 2 and child.get_child(1) is AshStatWidgets.RatingBar:
 					bars = child.get_child_count() / 2
 			_check(bars == 5, tag + ": 5 rating bars (got %d)" % bars)
-			if t == AshArmory.Tab.CHARACTERS and CharacterRegistry.get_def(id).model_scene != null:
+			if t == AshArmory.Tab.CHARACTERS and SkinRegistry.resolve(CharacterRegistry.get_def(id)) != null:
 				_check(armory.stage.is_idle_playing(), tag + ": idle clip plays")
 			_check(armory.sheet.get_child_count() >= 6, tag + ": detail rows filled")
 
