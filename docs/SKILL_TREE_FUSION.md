@@ -32,9 +32,11 @@ Four parts, each small, together a build identity without stat inflation.
 
 Data and validator (SkillNode gains `fork` and `style`; new `Vow` resource): 1.5 days. Style slotting and Mastery meters: 2 days. Temper variants for the first branch (Pyre): 1 day. Vow system and results screen: 1.5 days. UI (mockup update, gamepad): 2 days. Roughly 8 days on top of the 6–8 of M1.5, so M1.5 grows to about 10–12 days.
 
-## Open questions
+## Owner decisions (2026-12-11)
 
-1. Equip two of three Styles, or all three with Mastery-limited depth? (Recommended: two of three.)
-2. Are Vows in scope for M1.5 or a later milestone? (Recommended: a later patch; they are independent.)
-3. Do Style Mastery ranks persist between runs, or reset each run? (Recommended: persist, capped slowly, so identity grows.)
-4. Per-weapon Temper forks only for the five weapons or for all nodes?
+1. **All three Styles active** (no two-of-three slotting). Power is therefore bounded by the budgets in SKILL_TREE_PLAN section 5 (damage +12% cap, Issen/guard window +2 ticks total, no Cinder snowball) plus Mastery gating of tiers 4-6, not by slotting. Treat the slotting paragraph above as rejected.
+2. **Vows are in M1.5** (about +1.5 days). Cinder multiplier from Vows capped at x1.5, stored in the loadout hash.
+3. **Mastery persists between runs**, rising slowly (profile data, capped per rank).
+4. **Temper forks (A/B) on every tier 2-4 node**, equal cost, free respec.
+
+Consequences to design in S1: a validator check that the sum of both fork variants cannot exceed the budgets even when all three Styles are maxed; Temper A/B pairs must be value-equivalent within a tolerance; Vows must never reduce the player's risk (only raise it).
