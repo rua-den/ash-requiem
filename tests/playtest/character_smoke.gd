@@ -123,9 +123,9 @@ func _run() -> void:
 		_check(kit != null and kit.def.id == id and _kit() == kit, "apply_to %s attaches kit" % id)
 		var model := _player.get_node_or_null("Motor/Body/CharModel")
 		var def := CharacterRegistry.get_def(id)
-		_check((model != null) == (def.model_scene != null), "%s model presence" % id)
+		_check(model != null and model.get_parent().has_meta(SkeletalCharacterModel.BODY_META), "%s model presence" % id)
 		var ronin_visible := (_player.get_node("Motor/Body/Hakama") as Node3D).visible
-		_check(ronin_visible == (def.model_scene == null), "%s hides/shows ronin parts" % id)
+		_check(not ronin_visible, "%s hides ronin parts" % id)
 		_check(_player.get_children().filter(func(c: Node) -> bool: return c is CharacterKit).size() == 1, "%s single kit" % id)
 		var hud := kit.get_hud_data()
 		_check(hud.has("cooldown_ratio") and hud.has("ability_name") and hud.has("ready") and hud.has("active_ratio"), "%s hud data" % id)

@@ -113,8 +113,8 @@ static func apply_to(player: Node, id: StringName = &"") -> CharacterKit:
 static func current_kit(player: Node) -> CharacterKit:
 	return player.get_node_or_null(KIT_NODE) as CharacterKit
 
-## Visual swap only (select-screen previews, no logic attached).
-static func apply_visual(player: Node, def: CharacterDef) -> void:
+## Visual swap only (select-screen previews, no logic attached). `skin` null wears the class's selected skin.
+static func apply_visual(player: Node, def: CharacterDef, skin: SkinDef = null) -> void:
 	var body := player.get_node_or_null("Motor/Body") as Node3D
 	if body == null:
 		return
@@ -122,12 +122,11 @@ static func apply_visual(player: Node, def: CharacterDef) -> void:
 	if previous != null:
 		body.remove_child(previous)
 		previous.free()
-	var swap := def.model_scene != null
+	var model := SkinRegistry.build_model(skin if skin != null else SkinRegistry.resolve(def))
 	for child in body.get_children():
 		if child is Node3D:
-			(child as Node3D).visible = not swap
-	if swap:
-		var model := def.model_scene.instantiate()
+			(child as Node3D).visible = model == null
+	if model != null:
 		model.name = MODEL_NODE
 		body.add_child(model)
 	_recolour_arm(player, def)

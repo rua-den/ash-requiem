@@ -73,12 +73,14 @@ static func variants() -> Array[StringName]:
 		result.append(key as StringName)
 	return result
 
-static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate") -> Node3D:
+## `palette` (optional) recolours the variant: {"metal": {...}, "cloth": {...}, "rim": Color}; each material dict
+## holds any of the VARIANTS keys (base, trim, wear, metallic, rough, grime, wear_amount) and overrides only those.
+static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", palette: Dictionary = {}) -> Node3D:
 	clear(skeleton)
 	if not VARIANTS.has(variant):
 		push_warning("AshArmorKit: unknown variant %s, using heavy_plate" % variant)
 		variant = &"heavy_plate"
-	var data: Dictionary = VARIANTS[variant]
+	var data: Dictionary = _with_palette(VARIANTS[variant], palette)
 	var root := Node3D.new()
 	root.name = KIT_NAME
 	root.set_meta("variant", variant)
@@ -112,6 +114,19 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate") ->
 			attachment.add_child(instance)
 	_cover_body(skeleton, data["cover"], data["metal"], data["rim"])
 	return root
+
+static func _with_palette(base: Dictionary, palette: Dictionary) -> Dictionary:
+	if palette.is_empty():
+		return base
+	var data := base.duplicate()
+	for kind in ["metal", "cloth"]:
+		if palette.has(kind):
+			var merged: Dictionary = (base[kind] as Dictionary).duplicate()
+			merged.merge(palette[kind] as Dictionary, true)
+			data[kind] = merged
+	if palette.has("rim"):
+		data["rim"] = palette["rim"]
+	return data
 
 ## Removes the kit and restores the original body mesh and material.
 static func clear(skeleton: Skeleton3D) -> void:

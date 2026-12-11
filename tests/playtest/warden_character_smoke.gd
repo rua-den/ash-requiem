@@ -88,7 +88,7 @@ func _run() -> void:
 	var def := CharacterRegistry.get_def(&"warden")
 	_check(def != null and CharacterRegistry.ids().has(&"warden"), "registry lists warden")
 	_check(CharacterRegistry.is_unlocked(&"warden") and CharacterRegistry.resolve_id(&"warden") == &"warden", "warden playable in PLAY")
-	_check(def.model_scene != null and def.kit_script != null and def.display_name == "WARDEN", "def has model, kit, name")
+	_check(SkinRegistry.resolve(def) != null and def.kit_script != null and def.display_name == "WARDEN", "def has model, kit, name")
 	var hp_max := 0.0
 	var speed_max := 0.0
 	var dodge_max := 0.0

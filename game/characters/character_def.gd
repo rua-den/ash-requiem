@@ -31,8 +31,9 @@ extends Resource
 @export var perfect_guard_ticks := 12
 ## Multiplier on all outgoing player hit damage.
 @export var damage_mult := 1.0
-## Replaces the ronin body parts under Motor/Body. Null keeps the ronin look.
-@export var model_scene: PackedScene
+## Look of the fighter: SkinDef ids (game/characters/skins). The model comes from the chosen skin, never from the class.
+@export var default_skin: StringName = &""
+@export var skins: Array[StringName] = []
 @export var kit_script: Script
 ## Right sword arm recolour (the ArmRig is shared). Alpha 0 keeps the original.
 @export var sleeve_color := Color(0, 0, 0, 0)

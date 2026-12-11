@@ -1,0 +1,146 @@
+class_name SkinRegistry
+extends RefCounted
+## Skin roster, per-class selection (persisted in the character.cfg system) and the model factory.
+## The class decides stats and kit; the skin only decides what the body looks like.
+
+const DEFS: Array[String] = [
+	"res://game/characters/skins/data/ashcroft_plate.tres",
+	"res://game/characters/skins/data/kagari_hood.tres",
+	"res://game/characters/skins/data/nokori_ragged.tres",
+	"res://game/characters/skins/data/warden_watch.tres",
+	"res://game/characters/skins/data/ronin_chibi.tres",
+	"res://game/characters/skins/data/kagari_chibi.tres",
+	"res://game/characters/skins/data/nokori_chibi.tres",
+]
+const SECTION := "skin"
+const UNLOCK_SECTION := "skins_unlocked"
+
+static var _cache: Array[SkinDef] = []
+
+static func all() -> Array[SkinDef]:
+	if _cache.is_empty():
+		for path in DEFS:
+			var skin := load(path) as SkinDef
+			if skin != null:
+				_cache.append(skin)
+	return _cache
+
+static func get_skin(id: StringName) -> SkinDef:
+	for skin in all():
+		if skin.id == id:
+			return skin
+	return null
+
+## The skins a class offers, in its own order (unknown ids skipped).
+static func skins_for(def: CharacterDef) -> Array[SkinDef]:
+	var out: Array[SkinDef] = []
+	for id in def.skins:
+		var skin := get_skin(id)
+		if skin != null:
+			out.append(skin)
+	return out
+
+# ------------------------------------------------------------------ unlocks / selection (CharacterRegistry.config_path)
+
+static func _load_cfg() -> ConfigFile:
+	var cfg := ConfigFile.new()
+	cfg.load(CharacterRegistry.config_path)
+	return cfg
+
+## Training unlocks every skin; Play uses the default flag or the persisted unlock.
+static func is_unlocked(id: StringName) -> bool:
+	var skin := get_skin(id)
+	if skin == null:
+		return false
+	if PlaytestSession.mode == PlaytestSession.Mode.TRAINING or skin.unlocked_by_default:
+		return true
+	return bool(_load_cfg().get_value(UNLOCK_SECTION, String(id), false))
+
+static func unlock(id: StringName) -> bool:
+	if get_skin(id) == null:
+		return false
+	var cfg := _load_cfg()
+	cfg.set_value(UNLOCK_SECTION, String(id), true)
+	return cfg.save(CharacterRegistry.config_path) == OK
+
+static func lock(id: StringName) -> void:
+	var cfg := _load_cfg()
+	if cfg.has_section_key(UNLOCK_SECTION, String(id)):
+		cfg.erase_section_key(UNLOCK_SECTION, String(id))
+		cfg.save(CharacterRegistry.config_path)
+
+## Persisted skin for a class (raw; may be locked). Falls back to the class default.
+static func selected_id(def: CharacterDef) -> StringName:
+	var id := StringName(String(_load_cfg().get_value(SECTION, String(def.id), String(def.default_skin))))
+	return id if def.skins.has(id) and get_skin(id) != null else def.default_skin
+
+static func select(def: CharacterDef, skin_id: StringName) -> bool:
+	if not def.skins.has(skin_id) or get_skin(skin_id) == null:
+		return false
+	var cfg := _load_cfg()
+	cfg.set_value(SECTION, String(def.id), String(skin_id))
+	return cfg.save(CharacterRegistry.config_path) == OK
+
+## The skin that will actually be worn: the persisted one when unlocked, else the class default.
+static func resolve(def: CharacterDef) -> SkinDef:
+	var id := selected_id(def)
+	if not is_unlocked(id):
+		id = def.default_skin
+	return get_skin(id)
+
+# ------------------------------------------------------------------ factory
+
+## Builds the body model for a skin (not yet in the tree). Quaternius skins get a SuperheroCharacterModel
+## (SuperheroAnimator, armour kit); KayKit skins keep their rigged scene (SkeletalAnimator).
+static func build_model(skin: SkinDef) -> Node3D:
+	if skin == null or skin.model_scene == null:
+		return null
+	var model := skin.model_scene.instantiate() as Node3D
+	if model is SuperheroCharacterModel:
+		(model as SuperheroCharacterModel).armor_variant = skin.armor_variant
+		(model as SuperheroCharacterModel).armor_palette = skin.armor_palette
+	if model is SkeletalCharacterModel:
+		var m := model as SkeletalCharacterModel
+		if skin.tint.a > 0.0:
+			m.tint = skin.tint
+		if skin.rim_color.a > 0.0:
+			m.rim_color = skin.rim_color
+		if skin.eye_glow.a > 0.0:
+			m.eye_glow = skin.eye_glow
+	return model
+
+# ------------------------------------------------------------------ validation
+
+## Data check: every class has >= 1 skin, its default is among them, every skin exists and its scene builds the
+## right model family. Returns human-readable errors (empty = ok).
+static func validate() -> Array[String]:
+	var errors: Array[String] = []
+	var seen := {}
+	for skin in all():
+		if seen.has(skin.id):
+			errors.append("duplicate skin id %s" % skin.id)
+		seen[skin.id] = true
+		if skin.model_scene == null:
+			errors.append("skin %s: model scene missing" % skin.id)
+			continue
+		var node := skin.model_scene.instantiate()
+		var superhero := node is SuperheroCharacterModel
+		node.free()
+		if superhero != (skin.model_family == SkinDef.FAMILY_QUATERNIUS):
+			errors.append("skin %s: scene does not match family %s" % [skin.id, skin.model_family])
+		if skin.model_family == SkinDef.FAMILY_QUATERNIUS and not AshArmorKit.variants().has(skin.armor_variant):
+			errors.append("skin %s: unknown armor variant %s" % [skin.id, skin.armor_variant])
+	if all().size() != DEFS.size():
+		errors.append("%d of %d skin files failed to load" % [DEFS.size() - all().size(), DEFS.size()])
+	for def in CharacterRegistry.all():
+		if def.skins.is_empty():
+			errors.append("class %s has no skins" % def.id)
+		if not def.skins.has(def.default_skin):
+			errors.append("class %s: default skin %s not in its skin list" % [def.id, def.default_skin])
+		for id in def.skins:
+			if get_skin(id) == null:
+				errors.append("class %s: skin %s does not exist" % [def.id, id])
+		var default := get_skin(def.default_skin)
+		if default != null and not default.unlocked_by_default:
+			errors.append("class %s: default skin %s must be unlocked by default" % [def.id, def.default_skin])
+	return errors
