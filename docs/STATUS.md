@@ -20,7 +20,6 @@ Multiple weapons (Requiem Blade, twin blades, gauntlets, Gravechain, Ashen Longb
 
 ## Known issues
 
-- 
 - No air dash; dodge is ground-only. Afterimage ghosts have no weapon.
 - Bow pose verified in captures for Ser Ashcroft only.
 - Quaternius Superhero alt model: 3 referenced textures absent from the pack (import warnings).
