@@ -23,6 +23,7 @@ signal landed(fall_speed: float)
 const PlayerTargeting = preload("res://game/player/player_targeting.gd")
 const PlayerDodgeEconomy = preload("res://game/player/player_dodge_economy.gd")
 const PlayerGuard = preload("res://game/player/player_guard.gd")
+const PlayerIssenChain = preload("res://game/player/player_issen_chain.gd")
 
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
@@ -179,9 +180,23 @@ var _issen_left := 0
 var _issen_total := 0
 var _issen_kind := ""
 var _issen_target: Node
-var _chain_count := 0
-var _chain_until_tick := -1000
-var _chain_targets: Array[int] = []
+var _issen_chain_state := PlayerIssenChain.new()
+## Compatibility properties for callers inspecting or changing the chain state.
+var _chain_count: int:
+	get:
+		return _issen_chain_state.count
+	set(value):
+		_issen_chain_state.count = value
+var _chain_until_tick: int:
+	get:
+		return _issen_chain_state.until_tick
+	set(value):
+		_issen_chain_state.until_tick = value
+var _chain_targets: Array[int]:
+	get:
+		return _issen_chain_state.target_ids
+	set(value):
+		_issen_chain_state.target_ids = value
 var _issen_from := Vector3.ZERO
 var _issen_to := Vector3.ZERO
 var _issen_face := Vector3.ZERO
@@ -1397,7 +1412,7 @@ func _issen_candidate() -> Node:
 		var state: Dictionary = _cue_state.get((candidate as Object).get_instance_id(), {})
 		if bool(state.get("locked", false)):
 			continue
-		if _chain_open() and _chain_targets.has((candidate as Object).get_instance_id()):
+		if _chain_open() and _issen_chain_state.has_used_target((candidate as Object).get_instance_id()):
 			continue
 		var pos: Vector3 = threat.get("position") if threat.get("position") is Vector3 else Vector3.INF
 		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > _issen_range():
@@ -1505,29 +1520,19 @@ func _finish_issen() -> void:
 
 ## True while a completed Issen's follow-up window is still open and the cap is not reached.
 func _chain_open() -> bool:
-	return _chain_count > 0 and _chain_count < AshChainIssenTuning.shared().max_chain and physics_tick <= _chain_until_tick
+	return _issen_chain_state.is_open_at(physics_tick)
 
 func chain_count() -> int:
-	return _chain_count if physics_tick <= _chain_until_tick else 0
+	return _issen_chain_state.count_at(physics_tick)
 
 ## Registers a completed Issen and returns its chain link (1 = fresh chain). Repeated targets cannot extend a chain.
 func _chain_advance(target: Node) -> int:
 	var tuning := SkillRuntime.chain_issen_tuning(AshChainIssenTuning.shared())
 	var id := target.get_instance_id() if is_instance_valid(target) else 0
-	if _chain_open() and (id == 0 or not _chain_targets.has(id)):
-		_chain_count += 1
-	else:
-		_chain_reset()
-		_chain_count = 1
-	if id != 0:
-		_chain_targets.append(id)
-	_chain_until_tick = physics_tick + tuning.window_ticks
-	return _chain_count
+	return _issen_chain_state.advance(physics_tick, id, tuning.window_ticks)
 
 func _chain_reset() -> void:
-	_chain_count = 0
-	_chain_until_tick = -1000
-	_chain_targets.clear()
+	_issen_chain_state.reset()
 
 func _start_slowmo() -> void:
 	if not is_inside_tree():
