@@ -20,7 +20,7 @@ uniform float grime_amount : hint_range(0.0, 1.0) = 0.55;
 uniform float wear_amount : hint_range(0.0, 1.0) = 0.8;
 instance uniform vec3 sway = vec3(0.0);
 uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
-uniform float rim_strength : hint_range(0.0, 4.0) = 0.34;
+uniform float rim_strength : hint_range(0.0, 4.0) = 0.55;
 // Readability lift: gamma-lifts the albedo (hue kept), tames metallic so plate does not mirror the dark arena
 // into a black blob, and adds a sky fill from above so every form gets a lit top and a darker underside.
 uniform float lift : hint_range(0.3, 1.0) = 0.88;
@@ -82,7 +82,7 @@ void fragment() {
 		float grime = smoothstep(0.32, 0.85, n) * grime_amount * 0.7;
 		col = mix(col, col * 0.35, grime);
 		float rolled = smoothstep(0.1, 0.55, edge_mask);
-		col = mix(col, wear_color.rgb, rolled * (0.3 + 0.3 * wear_amount));
+		col = mix(col, wear_color.rgb, rolled * (0.45 + 0.35 * wear_amount));
 		float line = smoothstep(0.52, 0.6, edge_mask);
 		col = mix(col, trim_color.rgb, line * 0.55);
 		col = mix(col, col * vec3(0.6, 0.45, 0.35), dirty * 0.8);

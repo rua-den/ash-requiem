@@ -10,7 +10,7 @@ uniform vec4 under_alt : source_color = vec4(0.06, 0.055, 0.055, 1.0); // trouse
 uniform vec4 rim_color : source_color = vec4(1.0, 0.5, 0.2, 1.0);
 uniform float desaturate : hint_range(0.0, 1.0) = 0.4;
 uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
-uniform float rim_strength : hint_range(0.0, 4.0) = 0.3;
+uniform float rim_strength : hint_range(0.0, 4.0) = 0.5;
 uniform float fill_strength : hint_range(0.0, 1.0) = 0.13;
 uniform float hip_height : hint_range(0.6, 1.3) = 0.95;
 

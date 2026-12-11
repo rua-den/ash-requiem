@@ -14,13 +14,13 @@ model_scene = ExtResource("2_model")
 armor_variant = &"light_hood"
 armor_palette = {
 "accent": {
-"base": Color(0.7, 0.72, 0.82, 1),
+"base": Color(0.84, 0.86, 0.95, 1),
 "trim": Color(0.5, 0.4, 0.8, 1),
 "wear": Color(0.88, 0.9, 0.96, 1)
 },
 "cloth": {
 "base": Color(0.24, 0.19, 0.4, 1),
-"trim": Color(0.64, 0.66, 0.82, 1),
+"trim": Color(0.82, 0.84, 0.97, 1),
 "wear": Color(0.5, 0.5, 0.64, 1)
 },
 "leather": {
@@ -28,7 +28,7 @@ armor_palette = {
 "trim": Color(0.34, 0.22, 0.2, 1),
 "wear": Color(0.62, 0.55, 0.52, 1)
 },
-"rim": Color(0.62, 0.5, 1.0, 1)
+"rim": Color(0.74, 0.64, 1.0, 1)
 }
 swatches = PackedColorArray(0.2, 0.17, 0.32, 1, 0.68, 0.7, 0.82, 1, 0.36, 0.26, 0.58, 1)
 unlocked_by_default = true
