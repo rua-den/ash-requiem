@@ -1,6 +1,6 @@
-# Status — 2026-12-11 (updated after Chain Issen, defense tuning and readability merges)
+# Status — 2026-12-11 late (skill tree S0-S3, art pass, enemy models)
 
-Human-readable companion to `PROJECT_STATUS.json`. Local `main`, not pushed. Smoke suite 54/54, `validate_project.py` OK, Windows build `build/windows/AshRequiem.exe` boots headless.
+Human-readable companion to `PROJECT_STATUS.json`. Local `main`, not pushed. Smoke suite 60/60, `validate_project.py` OK, Windows build `build/windows/AshRequiem.exe` boots headless.
 
 ## How the status file is read
 
@@ -20,7 +20,7 @@ Multiple weapons (Requiem Blade, twin blades, gauntlets, Gravechain, Ashen Longb
 
 ## Known issues
 
-- Enemies are procedural primitives (no models).
+- 
 - No air dash; dodge is ground-only. Afterimage ghosts have no weapon.
 - Bow pose verified in captures for Ser Ashcroft only.
 - Quaternius Superhero alt model: 3 referenced textures absent from the pack (import warnings).
@@ -28,25 +28,27 @@ Multiple weapons (Requiem Blade, twin blades, gauntlets, Gravechain, Ashen Longb
 
 ## Next (recommended order)
 
-1. Skill tree (see `skill_tree_plan.html`), then the enemy phase (real enemy models, roster). Chain Issen is done.
-2. Owner playtest + physical gamepad test on the packaged exe; tune from playtest logs.
-3. Gate reports P3–P7, final QA, owner acceptance (v1 done).
-4. Then the milestones in [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md).
+1. Owner playtest of the new build (art pass, enemy models, arena) and physical gamepad test on the packaged exe; send "đọc log".
+2. Skill tree S4 Edge (needs full replay regression per ADR-0027), then S5 Mastery + Vow, Cinder banking on the results screen, Mastery xp. The flag `SkillTreeFlags` is still OFF; nothing ships to players until the owner turns it on.
+3. Enemy phase continued: realistic enemy set to match the Quaternius heroes (current enemies are chibi KayKit skeletons), roster, bosses.
+4. Gate reports P3-P7, final QA, owner acceptance (v1 done); then [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md).
 
-## Handoff 2026-12-11 (evening)
+## Handoff 2026-12-11 (late)
 
-Local `main` is 17+ commits ahead of `origin/main`, not pushed (owner pushes). Full smoke suite 54/54, `validate_project.py` OK, build `build/windows/AshRequiem.exe` (136.5 MB) rebuilt from this state.
+Local `main` = `origin/main` at the last owner sync (the owner rebased and pushed once during the session; later merges are local only). Full smoke 60/60, `validate_project.py` OK, build `build/windows/AshRequiem.exe` (140.4 MB) and `build/AshRequiem-0.7.0-win64.zip` rebuilt from this state, headless boot clean. The first `build_windows.py` run after a code change reports "export failed" because Godot prints leak errors at exit and the script treats any ERROR line as failure; running it again succeeds.
 
-Done today (all merged to local main): guard pose per weapon + readability, camera zoom, dodge/perfect guard retune, intro-card gate, Chain Issen, dodge-through facing fix, per-weapon guard poses, enemy restyle (colour only), wiki (`docs/wiki/index.html`, regenerate with `python scripts/build_wiki.py`), skill tree plan page (`docs/skill_tree_plan.html`) and S0+S1 (data, validator, applier, profile, banking; disabled, ADR-0027 PROPOSED), Quaternius CC0 characters (male + female bodies, UAL clips, procedural armor kit with cloth sway), class + skin system (4 classes, realistic default skins, chibi as locked alternate skins), Warden class, arena boundary + fall recovery, bow lock aim with lead + grip fix, lock auto-successor, user-config isolation (smokes can no longer write real settings).
+Done since the evening handoff (all merged to local main):
+- Lock successor only on target death (not on range/screen/LOS loss).
+- Skill tree: ADR-0027 ACCEPTED (Cinder cap 200/run, Mastery xp 200/600/1500). S2 Pyre screen and S3 Vigil (UI + runtime hooks, `skill_runtime.gd`) behind the OFF flag. 11 tuning fields added with old-value defaults, all nodes un-pended. Pyre Open Hand is now soul flight speed +1.5, Greater Hold A is max heal per absorb +2, route style bonus 30 (cap 60). Rule: **the tree only buffs, never nerfs**; the validator fails a Pyre/Vigil effect that moves a field against the player. Fixed chain_pulled / issen_kill meta leak on recycled enemies. Edge nodes are not applied yet (S4).
+- Art: armor lift, Kagari/Nokori legs covered, slim procedural longbow (Bow_Evil removed); character art pass (plate/cloth/leather/trim materials, per-class silhouettes); gothic arena polish (warm stone floor, ritual circle, contact shadows, bolder props); real rigged enemies (KayKit Skeleton Minion / Warrior / Mage for grunt / elite / caster).
 
-Open decisions for the owner:
-1. Lock successor currently also triggers when the target leaves range/screen/LOS, not only on death (owner asked for death). Recommended: restrict to dead/disabled.
-2. Small lane proposed: brighten/lift the dark armor (heavy plate reads as black blobs), cover Kagari's bare legs, replace the chunky spiky Bow_Evil with a slimmer bow.
-3. Accept ADR-0027 (skill tree) so S2 (Pyre UI) can start. Agent-assumed numbers to confirm: Cinder cap per run 200; Mastery xp 200/600/1500.
-4. 13 skill-tree nodes have `pending_field` (missing tuning fields: per-action startup/recovery/reach, POST_HIT_INVULN_TICKS, Issen slow-mo, absorb range, max souls per absorb, combo/weapon-switch/once-per-wave rules). Add the fields before S3/S4.
+Owner decisions pending:
+1. Enemy style: keep the chibi KayKit skeletons, or build a realistic enemy set to match the Quaternius heroes.
+2. Hero look: Ashcroft plate is now light lilac-grey (brief said blackened); Nokori's cloak reads almost white; Kagari legs near-black; Warden steel slightly plastic. Say which to push darker or brighter.
+3. `readability_smoke` floor check was rewritten for the new floor (mild tile variance, mid-dark, glow <= 1.0); confirm.
 
-Decisions already made (do not re-ask): realistic look over chibi; 4 classes + skins; Kagari and Nokori are female; Kagari/Nokori/chibi skins stay locked in PLAY (core dev, stats and lore not locked yet); skill tree is a supplementary stat layer (all 3 Styles active, Vows in M1.5, Mastery persists, Temper A/B on tier 2-4); order: skill tree first, then the enemy phase (real enemy models, roster, bosses).
+Known weak spots: material detail is invisible at the real game camera (silhouette and colour only); capes and tabards may clip the legs while running (only idle poses checked); small pop at enemy windup start (no blend); enemy poses checked in stills only; arena runic circle is busy and the HUD footer overlaps it; 'high' env tier renders darker and more purple; Warden has one sword clip; hitting frames of the Quaternius animator are estimates (0.40-0.55); restart hitch of ~200 ms not solved; headless engine prints "material is null" / leak errors on exit (not script errors); `weapon_visual_smoke` and `flow_sweep_smoke` can fail once under heavy CPU load, pass alone.
 
-Known weak spots: Warden has one sword clip (all katana attacks look the same); Kagari skin shows bare legs and some armor pieces are still cut to male proportions; hitting frames of the Quaternius animator are estimates (0.40-0.55); restart hitch of ~200 ms not solved; headless engine prints "material is null" errors when armored models are freed (not script errors).
+Decisions already made (do not re-ask): realistic look over chibi for heroes; 4 classes + skins; Kagari and Nokori are female; Kagari/Nokori/chibi skins stay locked in PLAY; skill tree is a supplementary stat layer (all 3 Styles active, Vows in M1.5, Mastery persists, Temper A/B on tier 2-4); tree only buffs; order: skill tree, then enemy phase.
 
-Owner next steps: playtest the build, send "đọc log" (logs in %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs), physical gamepad test (P7-F04), gate reports P3-P7.
+Owner next steps: playtest the build, send "đọc log" (logs in %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs), physical gamepad test (P7-F04), gate reports P3-P7, push when happy.
