@@ -8,6 +8,8 @@ extends Node3D
 
 const LOW_COLOR := Color(1.0, 0.08, 0.04)
 const EDGE_COLOR := Color(1.0, 0.42, 0.3)
+const MARK_HEIGHT := 3.4 # above the enemy bar (2.2) and well clear of the ground lock brackets
+const MARK_COLOR := Color(1.0, 0.62, 0.12)
 const CUE_COLOR := Color(1.0, 0.95, 0.5)
 const ARMOR_COLOR := Color(0.85, 0.92, 1.0) # armored window: light hits will not interrupt
 const UNBLOCK_COLOR := Color(0.9, 0.0, 0.12)
@@ -26,6 +28,8 @@ var _mark: Label3D
 var radius := 1.8
 var half_angle_deg := 70.0
 var unblockable := false
+## Height of the "!" above the attacker's origin; set before the node enters the tree.
+var mark_height := MARK_HEIGHT
 
 func _ready() -> void:
 	_build()
@@ -114,12 +118,17 @@ func _build() -> void:
 	_mark.shaded = false
 	_mark.double_sided = true
 	_mark.font_size = 160
-	_mark.pixel_size = 0.012
+	_mark.pixel_size = 0.008
 	_mark.outline_size = 32
-	_mark.position = Vector3(0, 2.7, 0)
+	_mark.position = Vector3(0, mark_height, 0)
 	_mark.render_priority = 11
 	_mark.outline_render_priority = 10
 	add_child(_mark)
+
+## World position of the "!" (test hook). Floats above the head, never at the feet.
+func mark_anchor() -> Vector3:
+	_build()
+	return _mark.global_position
 
 ## progress 0..1 across the windup. cue = final "about to hit" phase.
 func set_progress(progress: float, cue: bool, armor := false) -> void:
@@ -145,8 +154,8 @@ func set_progress(progress: float, cue: bool, armor := false) -> void:
 	_base_mat.albedo_color = Color(col.r, col.g, col.b, 0.16 + (0.2 if (cue or armor) else 0.0))
 	var edge_col := col if (cue or armor) else EDGE_COLOR
 	_edge_mat.albedo_color = Color(edge_col.r, edge_col.g, edge_col.b, 0.75 + 0.25 * p)
-	_mark.modulate = col
-	_mark.outline_modulate = Color(0.5, 0.2, 0, 1) if cue else (Color(0.15, 0.2, 0.35, 1) if armor else Color(0.25, 0, 0, 1))
+	_mark.modulate = col if (cue or armor) else MARK_COLOR
+	_mark.outline_modulate = Color(0.5, 0.2, 0, 1) if cue else (Color(0.15, 0.2, 0.35, 1) if armor else Color(0.3, 0.1, 0, 1))
 	var pulse := 1.0 + (0.25 * sin(Time.get_ticks_msec() * 0.04) if cue else 0.0)
 	_mark.scale = Vector3.ONE * (1.0 + 0.3 * p) * pulse
 

@@ -24,6 +24,8 @@ uniform vec4 crack_color : source_color = vec4(1.0, 0.52, 0.14, 1.0);
 uniform float crack_scale = 0.32;
 uniform float dust_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 dust_color : source_color = vec4(0.5, 0.49, 0.5, 1.0);
+// pulls the whole floor toward its mean tone (0 = off) so props, enemies and telegraphs read against it
+uniform float flatten : hint_range(0.0, 1.0) = 0.0;
 varying vec3 wpos;
 
 float sdbox(vec2 p, vec2 c, vec2 hs) {
@@ -179,6 +181,7 @@ void fragment() {
 		float speck = step(0.93, hash(floor(p * 38.0))) * 0.18 * dust_amount;
 		col = mix(col, dust_color.rgb * (0.8 + 0.4 * n), clamp((drift * 0.5 + speck) * (1.0 - clamp(mark_v * 1.5, 0.0, 1.0)), 0.0, 0.7));
 	}
+	col = mix(col, vec3(0.17, 0.165, 0.18), flatten);
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.88, 0.7, n), 0.12, pud);
 	SPECULAR = mix(0.35, 0.9, pud);
