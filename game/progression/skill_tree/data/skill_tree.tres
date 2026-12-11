@@ -234,8 +234,8 @@ script = ExtResource("1")
 target = 1
 field = &"route_style_bonus"
 op = 0
-value = 1.0
-cap = 10.0
+value = 30.0
+cap = 60.0
 power = 1.0
 
 [sub_resource type="Resource" id="node_23"]
@@ -492,13 +492,12 @@ mastery_rank_required = 3
 [sub_resource type="Resource" id="eff_47"]
 script = ExtResource("1")
 target = 0
-field = &"absorb_range"
+field = &"absorb_range_m"
 op = 0
-value = 0.2
-cap = 2.0
+value = 1.0
+cap = 9.0
 power = 1.0
-pending_field = true
-note = "absorb has no range today (it pulls every soul on the field); a base range is a design change"
+note = "absorb range starts at a finite 8 m once the tree owns this node (flag off: unlimited)"
 
 [sub_resource type="Resource" id="node_48"]
 script = ExtResource("2")
@@ -508,10 +507,9 @@ tier = 1
 cost = 10
 requires = Array[StringName]([])
 display_name = "Open Hand"
-description = "Absorb range +0.2 m. (pending: absorb range is not a tuning field yet)"
+description = "Absorb range +1 m (8 m base, up to 3 souls per absorb)."
 effects = Array[ExtResource("1")]([SubResource("eff_47")])
 mastery_rank_required = 0
-pending_field = true
 
 [sub_resource type="Resource" id="eff_49"]
 script = ExtResource("1")
@@ -644,10 +642,9 @@ target = 0
 field = &"max_souls_per_absorb"
 op = 0
 value = 1
-cap = 10
+cap = 4
 power = 1.0
-pending_field = true
-note = "absorb has no soul limit today (it pulls every soul); a base limit is a design change"
+note = "absorb count starts at a finite 3 once the tree owns this node (flag off: unlimited)"
 
 [sub_resource type="Resource" id="eff_62"]
 script = ExtResource("1")
@@ -666,11 +663,10 @@ tier = 4
 cost = 50
 requires = Array[StringName]([&"pyre_richer_souls", &"pyre_slow_embers"])
 display_name = "Greater Hold"
-description = "A: absorb up to +1 soul at once (pending, cap 4). B: keep 2 more souls alive at once."
+description = "A: absorb up to +1 soul at once (3 base, cap 4). B: keep 2 more souls alive at once."
 fork_a = Array[ExtResource("1")]([SubResource("eff_61")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_62")])
 mastery_rank_required = 1
-pending_field = true
 
 [sub_resource type="Resource" id="eff_64"]
 script = ExtResource("1")
@@ -768,7 +764,9 @@ field_limits = {
 "weapon.third_light_startup_ticks": 1.0,
 "weapon.launcher_arc_m": 0.2,
 "weapon.launcher_startup_ticks": 2.0,
-"style.route_style_bonus": 1.0,
+"style.route_style_bonus": 30.0,
+"soul.absorb_range_m": 1.0,
+"soul.max_souls_per_absorb": 1.0,
 "style.weapon_switch_counts_as_move": 1.0,
 "character.post_hit_invuln_ticks": 2.0,
 "character.last_stand_heal": 5.0,

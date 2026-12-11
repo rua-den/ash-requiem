@@ -1,6 +1,6 @@
 class_name AshSoulRules
 extends RefCounted
-## Pure soul rules (P5-F06): spawn, expiry, absorb wind-up, pull-everything flight with per-soul arrival credit,
+## Pure soul rules (P5-F06): spawn, expiry, absorb wind-up, pull-nearest flight with per-soul arrival credit,
 ## bounded reward. No nodes, no clock: callers pass the sim tick, so identical inputs replay identically.
 
 var tuning: AshSoulTuning
@@ -62,16 +62,22 @@ func expire(tick: int) -> Array[int]:
 	souls = keep
 	return gone
 
-## Ids of souls an absorb would pull now: every soul on the field not already in flight, nearest first.
+## Ids of souls an absorb would pull now, nearest first: souls not already in flight, within `absorb_range_m`
+## (0 = unlimited) and at most `max_souls_per_absorb` of them (0 = unlimited).
 func souls_in_range(pos: Vector3) -> Array[int]:
 	var found: Array = []
 	for soul in souls:
 		if int(soul["arrive_tick"]) >= 0:
 			continue
-		found.append([_flat_distance(pos, soul["pos"]), int(soul["id"])])
+		var dist := _flat_distance(pos, soul["pos"])
+		if tuning.absorb_range_m > 0.0 and dist > tuning.absorb_range_m:
+			continue
+		found.append([dist, int(soul["id"])])
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	var ids: Array[int] = []
 	for entry in found:
+		if tuning.max_souls_per_absorb > 0 and ids.size() >= tuning.max_souls_per_absorb:
+			break
 		ids.append(int(entry[1]))
 	return ids
 
@@ -122,13 +128,14 @@ func step(tick: int, pos: Vector3, pressed: bool, _held: bool, can_act: bool) ->
 	_collect_arrivals(tick, out)
 	return out
 
-## Every soul not yet pulled starts its flight; arrival tick comes from distance and flight speed.
+## The souls `souls_in_range` picks start their flight; arrival tick comes from distance and flight speed.
 func _launch(tick: int, pos: Vector3) -> void:
 	absorbing = false
 	if _in_flight() == 0:
 		_healed = 0.0
+	var pulled := souls_in_range(pos)
 	for soul in souls:
-		if int(soul["arrive_tick"]) >= 0:
+		if int(soul["arrive_tick"]) >= 0 or not pulled.has(int(soul["id"])):
 			continue
 		var flight := ceili(_flat_distance(pos, soul["pos"]) / maxf(tuning.soul_flight_speed, 0.01) * 60.0)
 		soul["launch_tick"] = tick

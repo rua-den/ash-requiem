@@ -25,3 +25,12 @@ extends Resource
 @export var chain_pull_soul_lifetime_ticks := 0
 ## Pyre Ledger: bonus HP healed once per wave when an absorbed soul came from an Issen kill. 0 = rule off.
 @export var issen_kill_soul_heal := 0.0
+## Absorb reach in metres (flat distance). 0 = unlimited (every soul on the field), today's behaviour.
+@export var absorb_range_m := 0.0
+## Most souls one absorb pulls, nearest first. 0 = unlimited.
+@export var max_souls_per_absorb := 0
+
+## Finite base the skill tree starts from once a node touches absorb reach or count (the default stays unlimited).
+## SkillApplier sets these on its tuning COPY before the node effects, so Open Hand / Greater Hold work relative to them.
+const TREE_BASE_ABSORB_RANGE_M := 8.0
+const TREE_BASE_MAX_SOULS_PER_ABSORB := 3
