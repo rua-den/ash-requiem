@@ -156,11 +156,14 @@ func run_fixture(_seed: int) -> Dictionary:
 	assertions += 1
 	var relocked: Dictionary = selector.step_selection(24, Vector3(0.0, 0.0, -1.0), lock_command)
 	a.enabled = false
-	var lock_loss: Dictionary = selector.step_selection(25, Vector3(0.0, 0.0, -1.0), lock_command)
-	_check(failures, "P2-F04-T05", int(lock_loss["locked_id"]) == 0 and String(lock_loss["reason"]).begins_with("lock_lost_"), "illegal lock loss is explicit")
+	var lock_loss: Dictionary = selector.step_selection(25, Vector3(0.0, 0.0, -1.0))
+	_check(failures, "P2-F04-T05", int(lock_loss["locked_id"]) > 0 and int(lock_loss["locked_id"]) != int(relocked["locked_id"]) and lock_loss["reason"] == "successor_after_death", "lock transfers to the next valid enemy")
+	assertions += 1
+	var dropped: Dictionary = selector.step_selection(26, Vector3(0.0, 0.0, -1.0), lock_command)
+	_check(failures, "P2-F04-T05", int(dropped["locked_id"]) == 0 and dropped["reason"] == "explicit_release", "explicit release drops a successor lock for good")
 	assertions += 1
 	a.enabled = true
-	var reacquired: Dictionary = selector.step_selection(26, Vector3(0.0, 0.0, -1.0), lock_command)
+	var reacquired: Dictionary = selector.step_selection(27, Vector3(0.0, 0.0, -1.0), lock_command)
 	_check(failures, "P2-F04-T05", int(reacquired["locked_id"]) > 0 and String(reacquired["reason"]) == "explicit_acquire", "fresh lock reacquires after invalidation")
 	assertions += 1
 	_check(failures, "P2-F04-T05", target_event_count > 0 and mode_event_count > 0, "selection and mode signals emitted target=%d mode=%d" % [target_event_count, mode_event_count])
@@ -174,13 +177,13 @@ func run_fixture(_seed: int) -> Dictionary:
 	blocker.add_child(blocker_shape)
 	add_child(blocker)
 	await get_tree().physics_frame
-	var blocked: Dictionary = selector.step_selection(27, Vector3(0.0, 0.0, -1.0))
+	var blocked: Dictionary = selector.step_selection(28, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T03", String(_row(blocked, 1).get("global_reason", "")) == "blocked_los", "world blocker rejects line of sight")
 	assertions += 1
 	blocker.queue_free()
 	var actual_camera: Camera3D = camera.get_node("Camera3D") as Camera3D
 	c.global_position = actual_camera.global_position + actual_camera.global_basis.z * 2.0
-	var behind: Dictionary = selector.step_selection(28, Vector3(0.0, 0.0, -1.0))
+	var behind: Dictionary = selector.step_selection(29, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T03", String(_row(behind, 3).get("global_reason", "")) == "behind_camera", "behind-camera candidate rejected reason=%s" % String(_row(behind, 3).get("global_reason", "")))
 	assertions += 1
 	c.position = Vector3(-1.69, 0.9, -3.63)

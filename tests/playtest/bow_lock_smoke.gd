@@ -190,6 +190,9 @@ func _run() -> void:
 	# Lock lost: target beyond lock range drops the lock; the shot says why.
 	var lost := await _trial_lost()
 	_check(String(lost.get("lock", "")).begins_with("lost:") and not bool(lost.get("aimed", true)), "lock dropped by range: logged %s aimed=%s" % [lost.get("lock"), str(lost.get("aimed"))])
+	# Lock A, kill A: the lock moves to B and the next arrow flies at B, aimed.
+	var succ := await _trial_successor()
+	_check(bool(succ.get("aimed", false)) and String(succ.get("lock", "")) == "locked" and int(succ.get("hits_b", 0)) >= 1, "successor lock: arrow after A's death flies at B, aimed (%s)" % str(succ))
 	DirAccess.remove_absolute(CONFIG)
 	print("BOW_LOCK_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
@@ -210,3 +213,31 @@ func _trial_lost() -> Dictionary:
 	await _frames(30)
 	g.queue_free()
 	return _logs[before] if _logs.size() > before else {}
+
+func _trial_successor() -> Dictionary:
+	var a := _grunt(991, false)
+	var b := _grunt(992, false)
+	_player.motor.global_position = Vector3(0, 0.9, 0)
+	_player.motor.velocity = Vector3.ZERO
+	_player.motor.facing = Vector3.FORWARD
+	a.global_position = Vector3(0, 0, -4.0)
+	b.global_position = Vector3(2.0, 0, -6.0)
+	_player.set_target_candidates([a, b])
+	_selector.set("_locked_id", 991)
+	await _frames(4)
+	a.receiver.max_health = 1.0
+	a.set("alive", false)
+	await _frames(4)
+	var locked_after := _selector.get_locked_id()
+	var before := _logs.size()
+	var hits_before := b.receiver.hit_count
+	_tap(KEY_J)
+	await _frames(45)
+	var log: Dictionary = _logs[before] if _logs.size() > before else {}
+	var result := {"aimed": log.get("aimed", false), "lock": log.get("lock", ""), "locked_after": locked_after, "hits_b": b.receiver.hit_count - hits_before}
+	a.queue_free()
+	b.queue_free()
+	for arrow in get_nodes_in_group(BowArrow.GROUP):
+		arrow.queue_free()
+	await _idle()
+	return result
