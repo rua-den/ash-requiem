@@ -1,27 +1,28 @@
-# Architecture Hardening V2 — proposed refactor plan
+# Architecture Hardening V2
 
-Status: PROPOSED — owner review before implementation.
+Status: IN PROGRESS. Baseline and documentation lanes started after plan review.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
 
 ## Evidence and risks
 Initial main-branch inspection (2026-12-11): player.gd 1602 lines, grunt.gd 883, playtest_arena.gd 530, action_runner.gd 325. These are sampled counts, not a full repository audit. Player owns defense, Issen, targeting, weapon switching, charge and aerial coordination; grunt mixes AI and presentation. README status and AGENTS push rules disagree; game directory map omits bow. Preserve existing CombatAction resources, ActionRunner, registries and test seams.
 
 ## Stage 0 — baseline and inventory (blocking)
-- Pin baseline main SHA; record Godot version, environment, full tracked source inventory, LOC by module, dependency edges (including scenes, signals, dynamic calls and resources), hub callers and shared state ownership.
+- Baseline main is `e67f2a2fcf9edd88c13d3aedfd8d25b3262062ff`. The plan branch initially differs only by this document. Before changing gameplay, record Godot version, environment, full tracked source inventory, LOC by module, dependency edges (including scenes, signals, dynamic calls and resources), hub callers and shared state ownership.
 - Run validate_project.py, run_smokes.py and existing replay/performance checks; archive baseline logs and hashes outside tracked source unless evidence policy requires otherwise.
 - Record existing failures separately; do not silently change expectations. Capture representative ground/aerial, dodge/guard/Issen, weapon switch/charge/grapple, character kits, enemy pooling and encounter flows.
 - Identify public methods, signals, scene node paths, serialized resources and tick ordering to preserve. Confirm extraction boundaries against actual source before coding.
+- Use the Linux headless CI engine version for comparable baseline and candidate checks. The checked-in P2-F04 replay steps the selector directly; it does not exercise the production player’s targeting adapter. Capture and compare a production arena trace for the first extraction as well. Run headless pooling checks and reserve windowed FPS, Windows export and manual visual verification for an environment with the matching renderer, templates and hardware.
 
 ## Stage 1 — AI context and documentation
 - Reconcile README with PROJECT_STATUS.json and actual build; clarify status is bookkeeping, not a gate.
-- Resolve contradictory push rules with owner; proposed default: agents commit locally, owner pushes implementation.
+- For this refactor branch, use local agent commits and owner-controlled publishing, consistent with the orchestration handoff in `AGENTS.md`.
 - Extend game/README.md as canonical code map rather than duplicate it. Add module-local entry points, ownership, dependencies, extension recipes and targeted test commands only where useful.
 - Generate compact source inventory/dependency report with reproducible script; exclude assets, generated caches and historical evidence from default AI context. Avoid duplicating gameplay contracts or ADRs.
 - Acceptance: fresh agent can locate files and tests for adding a weapon, character, enemy or UI change without reading unrelated modules.
 
 ## Stage 2 — player extraction (serial, highest risk)
 Keep player.gd as composition root and compatibility facade. Extract one cohesive responsibility at a time, preserving call order and state ownership.
-1. Targeting/aim adapter: candidate roster, lock, facing and aim assist.
+1. Targeting/aim adapter: extract roster configuration, candidate lookup, selector snapshot and receiver validation in the first slice. Keep input edge consumption and synchronous lock event emission in the player at their original tick positions. Preserve the player façade used by the arena, bow, and lab scenes. Review facing and aim assist separately after the first slice passes.
 2. Dodge/defense: charge economy, invulnerability, guard and damage handling; keep shared transition ordering explicit.
 3. Issen: threat cues, eligibility, chain lifecycle.
 4. Weapon controller: slots, switching, carry, charge and rig notifications; isolate presentation adapter where appropriate.
@@ -53,7 +54,6 @@ Stage 0 first. Documentation can run independently of player extraction once bas
 - No unrelated features, balance changes or generated artifacts committed.
 
 ## Decisions requiring owner review
-- Approve scope and staged sequence; confirm push policy.
 - Confirm whether to include optional aerial/ability extraction after dependency audit.
 - If baseline tests fail or replay fixtures are missing, agree on remediation before claiming behavior equivalence.
 
