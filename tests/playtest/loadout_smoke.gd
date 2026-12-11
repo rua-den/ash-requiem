@@ -106,6 +106,7 @@ func _run() -> void:
 	# Restart (a fresh arena) picks the saved loadout up.
 	WeaponRegistry.save_loadout([&"katana_alt", &"katana"])
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true  # the intro card gates the encounter
 	var arena: Node = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	root.add_child(arena)
 	await _frames(20)

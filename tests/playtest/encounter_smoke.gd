@@ -26,6 +26,7 @@ func _frames(count: int) -> void:
 
 func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true  # the intro card gates the encounter
 	PlaytestSession.endless = false
 	PlaytestSession.fixed_seed = SEED
 	_test_runner()

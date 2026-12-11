@@ -724,6 +724,7 @@ func run_play_mode_checks() -> void:
 func run_direct_arena() -> void:
 	_session_label = "direct arena"
 	_stats.clear()
+	PlaytestSession.intro_seen = true
 	tree.change_scene_to_file("res://game/playtest/playtest_arena.tscn")
 	var arena := await _wait_for_arena()
 	if arena == null:

@@ -72,6 +72,7 @@ func _trial(action: StringName, lead_ticks: int, hold: bool) -> String:
 
 func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true  # the intro card gates the encounter
 	_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	root.add_child(_arena)
 	for i in 60:
