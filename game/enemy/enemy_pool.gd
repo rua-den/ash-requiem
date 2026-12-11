@@ -25,6 +25,7 @@ func acquire(scene: PackedScene) -> Node:
 	while not list.is_empty():
 		var enemy: Variant = list.pop_back()
 		if is_instance_valid(enemy):
+			_clear_run_flags(enemy)
 			(enemy as Node).call("reset_for_reuse")
 			return enemy
 	var built := _build(scene)
@@ -37,6 +38,11 @@ func is_pooled(enemy: Node) -> bool:
 
 func free_count(scene: PackedScene) -> int:
 	return (_free.get(scene, []) as Array).size()
+
+## Soul-director flags set by the player (chain pull, Issen kill) must not carry into the next life.
+func _clear_run_flags(enemy: Node) -> void:
+	enemy.remove_meta(&"chain_pulled")
+	enemy.remove_meta(&"issen_kill")
 
 func _build(scene: PackedScene) -> Node:
 	var enemy := scene.instantiate()
