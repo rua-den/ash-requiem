@@ -56,7 +56,7 @@ func _run() -> void:
 			CharacterRegistry.apply_to(player, def.id)
 			await _frames(12)
 			var motor := player.get_node("Motor") as Node3D
-			_aim(motor.global_position, 2.6 if def.skins[row] == def.default_skin else 5.0, 215.0)
+			_aim(motor.global_position, 3.6 if def.skins[row] == def.default_skin else 5.0, 215.0)
 			await _frames(4)
 			var shot := await _grab()
 			shot.convert(Image.FORMAT_RGBA8)

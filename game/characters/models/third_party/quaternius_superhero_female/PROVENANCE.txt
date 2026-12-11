@@ -1,0 +1,22 @@
+Quaternius - Superhero Female body (Universal Base Characters, Superhero proportions)
+
+Author:   Quaternius (https://quaternius.com)
+Sources:  https://quaternius.com/packs/universalbasecharacters.html (pack page lists "License CC0"; Superhero/Regular/Teen proportions, male and female)
+          https://godotengine.org/asset-library/asset/5235 (Godot Asset Library, "Quaternius_IK_Rigged", CC0)
+          https://codeberg.org/jamesonBradfield/Quaternius_IK_Rigged_with_animations at commit 5c4dae72e49ad4e5959571e00a25d3d872cacba5
+          (path addons/quaternius_ik_rigged/Godot - UE/)
+License:  CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (repository LICENSE shipped next to this file as LICENSE.txt,
+          byte-identical to the one next to the male body)
+Verified: 2026-12-11. Pack page and repository LICENSE state CC0.
+Downloaded: 2026-12-11 into an empty directory outside the repo, nothing executed, only the files below copied.
+
+Files are unmodified. Same 65-bone skeleton as the male body; the UAL1 Standard clips in ../quaternius_superhero/ drive it.
+SHA-256:
+3a8220a485b33d05d879115a50697728b45a151781106033afb8b8c243fca208  Superhero_Female_FullBody.bin
+adedf28000a0716f689b009a70314506fc62f827498f77ba852acb5610f3f3f4  Superhero_Female_FullBody.gltf
+d366843ee7d9e9f37ec87a0e1c98c7f2e45573c08eeb80a51a6d9344e68cf288  T_Superhero_Female_Dark_BaseColor.png
+cf922460b43ccd31e983e34db05514c9d451dd2f9cdd01a843978e797719f859  T_Superhero_Female_Normal.png
+f9f4f2fb3eeeefb0b6f0fdef38b0770fd6607640c1c680b8139dd76697e9f9b3  T_Hair_2_BaseColor.png
+d08e3356a83211bc6ca21fe3a8e39f4b5c1a3b8f85457fc2c0fb57be09935025  T_Eye_Brown.png
+c22d40244fb5eb874158bcf16cfb19197b10ce853831a594306807bb8caf54fd  LICENSE.txt
+Not shipped (glTF references fall back to defaults): T_Superhero_Female_Roughness.png, T_Hair_2_Normal.png, T_Eye_Normal_png.png.
