@@ -22,8 +22,12 @@ extends Resource
 @export var max_health := 100.0
 @export var move_speed_mps := 5.0
 @export var dodge_distance_m := 2.4
-@export var dodge_invuln_ticks := 9
+@export var dodge_invuln_ticks := 13
 @export var dodge_charges := 3
+## Sliding window (ticks) in which `dodge_charges` dodges may start; a spent charge returns this long after its dodge began.
+@export var dodge_window_ticks := 72
+## Extra lock (ticks) after the last charge is spent, on top of the window.
+@export var dodge_lockout_ticks := 30
 @export var perfect_guard_ticks := 12
 ## Multiplier on all outgoing player hit damage.
 @export var damage_mult := 1.0
