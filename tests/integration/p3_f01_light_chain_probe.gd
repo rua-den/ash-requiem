@@ -36,17 +36,16 @@ func _run_t01() -> void:
 	var hit_ticks: Array[int] = []
 	var hold_ticks: Array[int] = []
 	var before := receiver.hit_count
-	# The first injected route tick is 1 and the next physics frame advances
-	# the player once; normalize against that route origin, not fixture startup.
-	var base_tick: int = player.physics_tick + 1
+	# The next physics step is route tick 1 in the standalone replay.
+	var route_origin_tick: int = player.physics_tick
 	for tick in range(1, 121):
-		lab._inject_tick_input(tick)
+		_inject_route_tick(lab, tick)
 		await get_tree().physics_frame
 		var sample_tick: int = Engine.get_physics_frames() - 1
-		if receiver.is_feedback_held(sample_tick): hold_ticks.append(player.physics_tick - base_tick)
+		if receiver.is_feedback_held(sample_tick): hold_ticks.append(player.physics_tick - route_origin_tick)
 		if receiver.hit_count > before:
 			for _new_hit in range(receiver.hit_count - before):
-				hit_ticks.append(player.physics_tick - base_tick)
+				hit_ticks.append(player.physics_tick - route_origin_tick)
 				poses.append(player.get_node("Motor/SwingMarker").rotation.z)
 				damages.append(float(receiver.last_event.get("damage", -1.0)))
 				styles.append(StringName(receiver.last_event.get("style_event", &"")))
@@ -125,7 +124,7 @@ func _run_t03() -> void:
 	var selected_after_reset: Dictionary = lab.get_node("TargetSelector").get_selection_snapshot()
 	_check("P3-F01-T03", is_equal_approx(receiver.health, 100.0) and receiver.hit_count == 0 and selected_after_reset.get("selected_id", 0) in [0, 101], "actual R input resets receiver health/hits and player target binding")
 	for tick in range(1, 121):
-		lab._inject_tick_input(tick)
+		_inject_route_tick(lab, tick)
 		await get_tree().physics_frame
 	_check("P3-F01-T03", runner.instance_id >= 3 and receiver.hit_count == 3 and is_equal_approx(receiver.health, 62.0), "same lab after R executes a complete fresh three-hit route; instance=%s hits=%s health=%s" % [runner.instance_id, receiver.hit_count, receiver.health])
 	lab.queue_free(); await get_tree().process_frame
@@ -232,9 +231,15 @@ func _step(runner: ActionRunner, tick: int, collector: Node, target_available: b
 	collector.advance_collector_ticks()
 	return runner.step(tick, true, collector, target_available)
 
+func _inject_route_tick(lab: Node, tick: int) -> void:
+	lab._inject_tick_input(tick)
+	# Deliver fixture input on its scheduled physics tick even during render catch-up.
+	Input.flush_buffered_events()
+
 func _press_real(keycode: Key, pressed: bool) -> void:
 	var event := InputEventKey.new(); event.physical_keycode = keycode; event.pressed = pressed
 	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 func _check(case_id: String, condition: bool, message: String) -> void:
 	_assertions += 1; _case_assertions[case_id] = int(_case_assertions.get(case_id, 0)) + 1
