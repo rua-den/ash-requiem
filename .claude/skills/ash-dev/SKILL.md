@@ -9,7 +9,7 @@ Where things live: `game/README.md`. Scope and non-goals: `AGENTS.md`. Read both
 
 ## Workflow (5 steps, no ceremony)
 
-1. **Scope.** State in two lines what the change does and which files it touches. Check `docs/FEATURE_CATALOG.md` for the feature's intent. If it needs a non-goal from `AGENTS.md`, stop and ask the owner.
+1. **Scope.** State in two lines what the change does and which files it touches. Check `docs/FEATURE_CATALOG.md` for the feature's intent. If it touches a non-goal from `AGENTS.md` and the owner asked for it, proceed; mention it in the handoff. Don't stop to ask.
 2. **Implement.** Smallest change that works end to end. Follow the code rules below.
 3. **Test.** Add or extend a smoke in `tests/playtest/<topic>_smoke.gd` (or `tests/unit`). Run `python scripts/run_smokes.py <topic>`, then the full `python scripts/run_smokes.py` before delivery.
 4. **Self-check.** Read your own `git diff` once: stray files, debug prints, drift outside the stated scope.

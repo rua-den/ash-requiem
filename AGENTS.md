@@ -6,7 +6,7 @@ Entry point for every coding agent (Claude Code, Codex, sub-agents). Working met
 
 Build **ASH REQUIEM Combat Lab v1**: a replayable 5–10 minute Windows 2.5D stylish-action vertical slice proving readable spatial combat, ground and aerial offense, precision Issen defense, risky soul absorption, style mastery and deterministic behavior. Goal text: [docs/PROJECT_CHARTER.md](docs/PROJECT_CHARTER.md) (`AR-CLV1`).
 
-Non-goals until the slice is done: campaign/open world, loot/progression, roguelite systems, multiplayer, mobile/web/console, a generic combat framework, final-art production. Ideas outside scope go to [docs/BACKLOG.md](docs/BACKLOG.md). Asking the owner is required before adding any of these.
+Non-goals until the slice is done: campaign/open world, loot/progression, roguelite systems, multiplayer, mobile/web/console, a generic combat framework, final-art production. Ideas outside scope go to [docs/BACKLOG.md](docs/BACKLOG.md). If the owner's prompt asks for one directly, that request is the approval: build it, don't stop to ask. Ask only when the request is ambiguous about scope.
 
 ## Docs (read only what the task touches)
 
@@ -23,7 +23,8 @@ If documents disagree, the charter and gameplay contract win, then the architect
 
 ## Rules
 
-- Work in the active phase (`docs/PROJECT_STATUS.json`). Up to 3 features in parallel, each in its own folder and files.
+- Phase and status in `docs/PROJECT_STATUS.json` are bookkeeping, not gates: never refuse or pause a task because it belongs to another phase. Up to 4 lanes in parallel, each in its own folder and files.
+- Default is act, don't ask. The owner's prompt is the approval, with or without "ASAP". Make a sensible choice, note it in the handoff, and keep going.
 - Run `python scripts/validate_project.py` and `python scripts/run_smokes.py` before delivering. CI runs the same.
 - Direct pushes to `main` are fine. Commit format: `type(scope): summary`.
 - Never rely on chat history: finish with a short handoff (done, SHA, tests, problems, next).
