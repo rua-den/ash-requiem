@@ -13,7 +13,9 @@ const STRAFE_R := "Running_Strafe_Right"
 const STAGGER_CLIP := "Hit_B"
 const GETUP_CLIP := "Lie_StandUp"
 const WALK_PACE := 1.4 # m/s the walk clip covers at speed 1.0
-const RUN_FROM := 3.0
+## Above this speed the run clip (slowed) replaces the walk clip: the skeleton walk only covers about 0.6 m/s at speed 1, so
+## at the grunt's 2.6 m/s it would skate; the run clip at 0.6x matches the ground.
+const RUN_FROM := 1.4
 const TELEPORT_STEP := 1.5 # a bigger single-frame jump is a spawn / yank, not movement
 const MOVE_EPS := 0.2
 const HIT_SPEED := 1.6
@@ -39,6 +41,7 @@ var _attack_key := ""
 var _getup_speed := 1.0
 
 func setup(player: AnimationPlayer, owner_enemy: Node) -> void:
+	blend_table = AshAnimTuning.ENEMY
 	super.setup(player, owner_enemy)
 	_owner_enemy = owner_enemy
 	for clip in [WALK_CLIP, BACK_CLIP, STRAFE_L, STRAFE_R]:
@@ -67,8 +70,7 @@ func reset() -> void:
 		_last_pos = (_owner_enemy as Node3D).global_position
 	if animation_player == null:
 		return
-	current_clip = ""
-	_play(IDLE, 0.0, 1.0, true)
+	snap_to(IDLE)
 	animation_player.seek(0.0, true)
 
 func _physics_process(delta: float) -> void:
@@ -82,20 +84,23 @@ func _physics_process(delta: float) -> void:
 		_attack_key = ""
 	match phase:
 		"dead":
-			_play(DEATH, BLEND_REACT, 1.0)
+			_play(DEATH, K_DEAD, _death_speed(DEATH))
 		"hitstun":
 			var hits := int(info.get("hits", 0))
-			_play(HIT, BLEND_REACT, HIT_SPEED, hits != _hits)
+			_play(HIT, K_HIT, HIT_SPEED, hits != _hits)
+			if hits != _hits and pose_layer != null:
+				_flinch_flip = -_flinch_flip
+				pose_layer.flinch(0.8, _flinch_flip)
 			_hits = hits
 		"stagger":
-			_play(STAGGER_CLIP, BLEND_REACT, 1.0)
+			_play(STAGGER_CLIP, K_HIT, 1.0)
 		"airborne":
-			_play(AIR, BLEND_LOCOMOTION, 1.0)
+			_play(AIR, K_AIR, 1.0)
 		"getup":
 			if current_clip != GETUP_CLIP and animation_player.has_animation(GETUP_CLIP):
 				# Fit the whole stand-up into the remaining get-up window, once, on entry.
 				_getup_speed = animation_player.get_animation(GETUP_CLIP).length / maxf(float(info.get("getup_left", 1.0)), 0.3)
-			_play(GETUP_CLIP, BLEND_REACT, _getup_speed)
+			_play(GETUP_CLIP, &"getup", _getup_speed)
 		"windup", "active", "recovery", "link":
 			_play_attack(phase, info)
 		_:
@@ -115,7 +120,7 @@ func _track_motion(delta: float) -> void:
 func _locomotion() -> void:
 	var speed := _vel.length()
 	if speed < MOVE_EPS:
-		_play(IDLE, BLEND_LOCOMOTION, 1.0)
+		_play(IDLE, K_IDLE, 1.0)
 		return
 	var basis := (_owner_enemy as Node3D).global_transform.basis
 	var forward := -basis.z
@@ -123,13 +128,13 @@ func _locomotion() -> void:
 	var f := _vel.dot(forward)
 	var r := _vel.dot(right)
 	if absf(r) > absf(f) * 1.2:
-		_play(STRAFE_R if r > 0.0 else STRAFE_L, BLEND_LOCOMOTION, clampf(speed / 3.0, 0.55, 1.4))
+		_play(STRAFE_R if r > 0.0 else STRAFE_L, K_MOVE, AshAnimTuning.pace_scale(STRAFE_R, speed, 3.0, _model_scale()))
 	elif f < 0.0:
-		_play(BACK_CLIP, BLEND_LOCOMOTION, clampf(speed / WALK_PACE, 0.7, 2.0))
+		_play(BACK_CLIP, K_MOVE, AshAnimTuning.pace_scale(BACK_CLIP, speed, WALK_PACE, _model_scale()))
 	elif speed < RUN_FROM:
-		_play(WALK_CLIP, BLEND_LOCOMOTION, clampf(speed / WALK_PACE, 0.7, 1.7))
+		_play(WALK_CLIP, K_MOVE, AshAnimTuning.pace_scale(WALK_CLIP, speed, WALK_PACE, _model_scale()))
 	else:
-		_play(RUN, BLEND_LOCOMOTION, clampf(speed / RUN_SPEED, 0.8, 1.5))
+		_play(RUN, K_MOVE, AshAnimTuning.pace_scale(RUN, speed, RUN_SPEED, _model_scale()))
 
 func _spec_for_tag(tag: String) -> Array:
 	if clip_set == &"caster":
@@ -150,8 +155,9 @@ func _play_attack(phase: String, info: Dictionary) -> void:
 		var windup_key := tag + ":w"
 		if _attack_key != windup_key:
 			_attack_key = windup_key
-			current_clip = clip
-			animation_player.play(clip, 0.0) # no blend: the pose is driven by seek() at speed 0
+			# Crossfade from the pose on screen into the first windup frame (the pose layer's blend runs on its own
+			# clock, so it keeps going while the clip itself is driven by seek() at speed 0).
+			_begin(clip, K_ATTACK)
 		# The pose follows the windup's own timer, so hitstop and chill freeze and slow it with the logic.
 		animation_player.speed_scale = 0.0
 		animation_player.seek(clampf(float(info.get("progress", 0.0)), 0.0, 1.0) * strike * length, true)
@@ -159,8 +165,14 @@ func _play_attack(phase: String, info: Dictionary) -> void:
 	var post_key := tag + ":p"
 	if _attack_key == post_key:
 		return # the clip plays its tail on its own
+	var after_windup := _attack_key == tag + ":w"
 	_attack_key = post_key
-	current_clip = clip
-	animation_player.play(clip, 0.0)
+	if after_windup:
+		# The windup ended on the strike frame: same pose, so continue without a fade.
+		current_clip = clip
+		current_kind = K_ATTACK
+		animation_player.play(clip, 0.0)
+	else:
+		_begin(clip, K_ATTACK) # a linked attack or a strike with no windup: fade from whatever was showing
 	animation_player.seek(strike * length, true)
 	animation_player.speed_scale = ((end - strike) * length) / AFTER_STRIKE_SECONDS
