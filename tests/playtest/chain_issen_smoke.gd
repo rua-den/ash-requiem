@@ -112,6 +112,15 @@ func _run() -> void:
 	_player.reset_player()
 	_check(_player.chain_count() == 0, "reset clears chain")
 
+	# Advance physics ticks directly to exercise the completion window without slow-motion timing.
+	_check(_player._chain_advance(first) == 1, "first completion opens a fresh window")
+	_player.physics_tick = _player._chain_until_tick
+	_check(_player.chain_count() == 1 and _player._chain_open(), "chain is open at its exact deadline")
+	_check(_player._chain_advance(second) == 2, "a new target extends the chain on the deadline")
+	_player.physics_tick = _player._chain_until_tick + 1
+	_check(_player.chain_count() == 0 and not _player._chain_open(), "chain expires one tick after the deadline")
+	_check(_player._chain_advance(first) == 1, "a completion after expiry starts a fresh chain")
+
 	print("CHAIN_ISSEN_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
 
