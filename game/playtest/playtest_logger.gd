@@ -26,7 +26,7 @@ var _grunt_hp: Dictionary = {}
 var _stats := {
 	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0, "invulnerable": 0},
 	"damage_taken": 0.0, "damage_dealt": 0.0, "hits_landed": 0,
-	"player_deaths": 0, "kills": 0, "max_wave": 0,
+	"player_deaths": 0, "max_issen_chain": 0, "kills": 0, "max_wave": 0,
 	"actions_started": {}, "inputs_rejected": {}, "keys": 0, "actions_pressed": {},
 	"hitches": 0, "worst_frame_ms": 0.0, "fps_min": 1000.0, "fps_sum": 0.0, "fps_samples": 0,
 }
@@ -60,6 +60,8 @@ func bind_player(player: Node) -> void:
 		player.connect("dodge_denied", _on_dodge_denied)
 	if player.has_signal("issen_performed"):
 		player.connect("issen_performed", _on_issen)
+	if player.has_signal("issen_chain"):
+		player.connect("issen_chain", _on_issen_chain)
 	if player.has_signal("weapon_log"):
 		player.connect("weapon_log", _on_weapon_log)
 
@@ -74,6 +76,10 @@ func _on_dodge_denied(reason: String) -> void:
 	var r := "dodge_" + reason
 	_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
 	_write({"event": "dodge_denied", "reason": reason})
+
+func _on_issen_chain(count: int, kind: String, _target: Node) -> void:
+	_stats.max_issen_chain = maxi(int(_stats.get("max_issen_chain", 0)), count)
+	_write({"event": "issen_chain", "count": count, "kind": kind})
 
 func _on_issen(kind: String, target: Node) -> void:
 	var tid := -1

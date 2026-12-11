@@ -399,6 +399,8 @@ func _style_bind_player() -> void:
 		player.connect("damaged", _style_on_damaged)
 	if player.has_signal("issen_performed"):
 		player.connect("issen_performed", _style_on_issen)
+	if player.has_signal("issen_chain"):
+		player.connect("issen_chain", _style_on_issen_chain)
 
 func _style_bind_enemy(enemy: Node) -> void:
 	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _style_on_hit):
@@ -414,6 +416,10 @@ func _style_on_damaged(result: Dictionary) -> void:
 			style_meter.record(&"dodge")
 		"perfect_guard":
 			style_meter.record(&"perfect_guard")
+	stats.observe_style(style_meter.snapshot())
+
+func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
+	style_meter.record(&"issen_chain")
 	stats.observe_style(style_meter.snapshot())
 
 func _style_on_issen(kind: String, _target: Node) -> void:
