@@ -450,16 +450,19 @@ func _player_dodging_through() -> bool:
 
 func _strike(target: Variant, dist: float) -> void:
 	last_attack_result = "miss"
-	if target != null and dist <= ATTACK_RANGE + DODGE_THROUGH_SLACK and _player_dodging_through():
-		# A dodge that carries the player out of reach still counts as a dodged strike (outcome "dodge").
-		last_attack_result = String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
-		return
-	if target == null or dist > ATTACK_RANGE:
+	if target == null:
 		return
 	var to_p := Vector3((target as Vector3).x - global_position.x, 0.0, (target as Vector3).z - global_position.z)
 	var front := -global_transform.basis.z
 	front.y = 0.0
-	if to_p.length_squared() > 0.0001 and front.normalized().dot(to_p.normalized()) < ATTACK_CONE_DOT:
+	var in_front := to_p.length_squared() <= 0.0001 or front.normalized().dot(to_p.normalized()) >= ATTACK_CONE_DOT
+	if not in_front:
+		return
+	if dist > ATTACK_RANGE:
+		# A dodge that carries the player out of reach still counts as a dodged strike (outcome "dodge"),
+		# but only when the strike was aimed at them (player in front).
+		if dist <= ATTACK_RANGE + DODGE_THROUGH_SLACK and _player_dodging_through() and _player.has_method("receive_enemy_attack"):
+			last_attack_result = String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
 		return
 	if not _player.has_method("receive_enemy_attack"):
 		return

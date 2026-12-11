@@ -177,6 +177,12 @@ func _show_intro() -> void:
 	PlaytestSession.intro_seen = true
 	intro_card = AshIntroCard.show_card(self)
 	intro_card.dismissed.connect(hud.show_controls_hint)
+	var collector: Node = player.get("collector") if player != null else null
+	if collector != null and collector.has_method("set_input_gated"):
+		collector.call("set_input_gated", true)  # no move/dodge/guard behind the card
+		intro_card.dismissed.connect(func() -> void:
+			if is_instance_valid(collector):
+				collector.call("set_input_gated", false))
 
 func is_intro_open() -> bool:
 	return intro_card != null and is_instance_valid(intro_card) and intro_card.is_open

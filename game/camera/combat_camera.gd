@@ -95,6 +95,11 @@ func step_zoom(delta: float) -> void:
 			_zoom_dirty_for = -1.0
 			GameSettings.set_camera_zoom(_zoom_target)
 
+func _exit_tree() -> void:
+	if _zoom_dirty_for >= 0.0:
+		_zoom_dirty_for = -1.0
+		GameSettings.set_camera_zoom(_zoom_target)  # flush a pending debounced save
+
 func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_floor_y: float = 0.0) -> void:
 	_player_anchor = player_anchor
 	_subject_anchor = relevant_subject

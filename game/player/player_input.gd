@@ -6,6 +6,9 @@ const STICK_DEADZONE := 0.20
 
 @export var auto_advance := true
 
+## While true, device events are ignored (intro card open). Set through set_input_gated().
+var input_gated := false
+
 var collector_tick := 0
 var _sequence := 0
 var _edges: Array[Dictionary] = []
@@ -33,7 +36,14 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		handle_focus_lost()
 
+func set_input_gated(gated: bool) -> void:
+	input_gated = gated
+	if gated:
+		reset_input()
+
 func accept_input_event(event: InputEvent) -> void:
+	if input_gated:
+		return
 	if event is InputEventKey:
 		_handle_key(event as InputEventKey)
 	elif event is InputEventJoypadButton:
