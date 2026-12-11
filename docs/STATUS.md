@@ -51,3 +51,6 @@ Known weak spots: material detail is invisible at the real game camera (silhouet
 Decisions already made (do not re-ask): realistic look over chibi for heroes; 4 classes + skins; Kagari and Nokori are female; Kagari/Nokori/chibi skins stay locked in PLAY; skill tree is a supplementary stat layer (all 3 Styles active, Vows in M1.5, Mastery persists, Temper A/B on tier 2-4); tree only buffs; order: skill tree, then enemy phase.
 
 Owner next steps: playtest the build, send "đọc log" (logs in %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs), physical gamepad test (P7-F04), gate reports P3-P7, push when happy.
+
+## Overnight log (autonomous, newest last)
+- 2026-12-11 23:50 merged lane N: Cinder banking + Mastery xp at run end, results lines (flag OFF, pixel-identical when off). Not done: Vows (multiplier fixed 1.0), farm penalty, xp numbers are consts in `mastery_tracker.gd` for the S5 tuning pass. In flight: tutorial (L), Edge (M), hero palette (P). Queue: `.agent-work/overnight_queue.md`.
