@@ -160,11 +160,14 @@ func _setup_elite() -> void:
 	_root.add_child.call_deferred(legs)
 	_extra_nodes.append(legs)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.25, 0.04, 0.07)
-	mat.metallic = 0.4
+	mat.albedo_color = Color(0.13, 0.12, 0.15)
+	mat.metallic = 0.5
 	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(0.85, 0.62, 0.15)
-	gold.metallic = 0.7
+	gold.albedo_color = Color(0.9, 0.32, 0.05)
+	gold.metallic = 0.3
+	gold.emission_enabled = true
+	gold.emission = Color(1, 0.35, 0.05)
+	gold.emission_energy_multiplier = 1.2
 	for side in [-1.0, 1.0]:
 		var hip := Vector3(side * 0.32, 0.6, 0)
 		var leg := MeshInstance3D.new()
