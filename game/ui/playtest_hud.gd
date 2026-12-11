@@ -6,9 +6,13 @@ const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
 const GOLD_SOUL := Color("f3d9a0")
 
+## "- / =" style text for the current camera zoom bindings (read from InputSettings, so rebinding shows up).
+static func zoom_keys_text() -> String:
+	return "%s/%s" % [InputSettings.get_binding_text(InputSettings.ZOOM_IN_ACTION), InputSettings.get_binding_text(InputSettings.ZOOM_OUT_ACTION)]
+
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s target lock   |   %s restart   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("restart")]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s target lock   |   %s restart   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("restart"), zoom_keys_text()]
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -539,7 +543,7 @@ static func absorb_prompt_text() -> String:
 
 static func controls_hint_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls")]
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)   |   %s Zoom" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls"), zoom_keys_text()]
 
 ## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
 func bind_souls(director: Node, player: Node) -> void:

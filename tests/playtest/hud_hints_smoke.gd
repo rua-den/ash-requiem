@@ -77,6 +77,15 @@ func _run() -> void:
 	# controls hint strip
 	hud.show_controls_hint()
 	checks["controls hint shown"] = hud.controls_hint.modulate.a > 0.9 and hud.controls_hint.text.contains("Dodge")
+	var zin := InputSettings.get_binding_text(InputSettings.ZOOM_IN_ACTION)
+	var zout := InputSettings.get_binding_text(InputSettings.ZOOM_OUT_ACTION)
+	checks["strip lists zoom keys"] = zin != "(unbound)" and hud.controls_hint.text.contains("%s/%s Zoom" % [zin, zout])
+	checks["F1 list lists zoom keys"] = hud.controls_text().contains("%s/%s camera zoom" % [zin, zout])
+	var zin_key := InputSettings.current_key(InputSettings.ZOOM_IN_ACTION)
+	InputSettings.config_path = "user://test_hud_hints.cfg"
+	InputSettings.set_binding(InputSettings.ZOOM_IN_ACTION, KEY_Z)
+	checks["zoom hint follows rebinding"] = hud.controls_hint_text().contains("Z/%s Zoom" % zout)
+	InputSettings.set_binding(InputSettings.ZOOM_IN_ACTION, zin_key)
 	hud._process(14.0)
 	checks["controls hint still up"] = hud.controls_hint.modulate.a > 0.0
 	hud._process(1.5)

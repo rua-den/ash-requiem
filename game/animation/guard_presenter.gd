@@ -1,11 +1,10 @@
 class_name AshGuardPresenter
 extends Node
-## Guard presentation. While the player guards, the held weapon is brought across the body (blade up and
-## across the chest) on top of whatever the rig animates; the old blue box is only a faint floor wedge.
+## Guard presentation. While the player guards, each weapon is brought into its own pose (AshGuardPoses:
+## blade across the chest, crossed blades, raised fists, taut chain, bow held upright) on top of whatever the rig animates; the old blue box is only a faint floor wedge.
 ## A blocked hit throws a small spark, a perfect guard a gold spark plus an expanding ring.
 ## Reads player state and the `damaged` signal only; never writes combat state.
 
-const BLOCK_DIR := Vector3(0.8, 0.55, -0.1) # blade direction in the motor's local space (right, up, forward)
 const BLEND_SPEED := 9.0
 const RING_COLOR := Color(1.0, 0.85, 0.4)
 const WEDGE_COLOR := Color(0.85, 0.9, 1.0, 0.1)
@@ -19,9 +18,18 @@ var _player: Node
 var _motor: Node3D
 var _sword: Node3D
 var _shield: MeshInstance3D
+var _hooked: Skeleton3D
+var _off_hand: Node3D
+var _off_saved := Transform3D.IDENTITY
+var _off_written := Transform3D.IDENTITY
+var _off_active := false
+var _reach_rig: Node
+var _reach_saved := {}
+var _reach_written := {}
+var _reach_active := false
 
 func _ready() -> void:
-	process_priority = 1001 # after SkeletalCharacterModel mounts the weapon on the hand bone
+	process_priority = 2001 # after the model mounts the weapon on the hand bone and the bow rig poses itself
 	_player = owner if owner != null else get_parent()
 	if _player == null:
 		return
@@ -48,26 +56,117 @@ func _soften_shield() -> void:
 	_shield.material_override = mat
 	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _uses_bow() -> bool:
+func _weapon_id() -> StringName:
 	if not _player.has_method("active_weapon"):
-		return false
+		return AshGuardPoses.DEFAULT_ID
 	var def: Variant = _player.call("active_weapon")
-	return def != null and StringName(def.get("id")) == &"bow"
+	return StringName(def.get("id")) if def != null else AshGuardPoses.DEFAULT_ID
 
 func _process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player) or _motor == null or _sword == null:
 		return
-	var guarding: bool = _player.has_method("is_guarding") and bool(_player.call("is_guarding")) and not _uses_bow()
+	var guarding: bool = _player.has_method("is_guarding") and bool(_player.call("is_guarding"))
 	stance = move_toward(stance, 1.0 if guarding else 0.0, delta * BLEND_SPEED)
+	_hook_skeleton()
+	_apply_pose()
+
+## Rigged characters re-mount the weapon on the hand bone when the skeleton updates (after every _process),
+## so the pose is applied again from that signal, connected after the model's own handler.
+func _hook_skeleton() -> void:
+	if _hooked != null and is_instance_valid(_hooked):
+		return
+	for node in _player.find_children("*", "SkeletalCharacterModel", true, false):
+		var skeleton := (node as SkeletalCharacterModel).skeleton
+		if skeleton != null:
+			_hooked = skeleton
+			skeleton.skeleton_updated.connect(_apply_pose)
+			return
+
+func _apply_pose() -> void:
+	if _player == null or not is_instance_valid(_player) or _motor == null or _sword == null:
+		return
+	var pose := AshGuardPoses.for_weapon(_weapon_id())
+	_apply_offhand(pose)
+	_apply_reach(pose)
 	if stance <= 0.0 or not _sword.is_inside_tree():
 		return
-	var d := BLOCK_DIR.normalized()
+	var w := smoothstep(0.0, 1.0, stance)
+	var bow_root := _bow_root() if bool(pose.get("bow", false)) else null
+	if bow_root != null:
+		var forward := -_motor.global_basis.z
+		var right := _motor.global_basis.x
+		var aim := (right * float(pose.main.x) + forward * float(pose.main.z)).normalized()
+		var tb := Basis(aim, Vector3.UP, aim.cross(Vector3.UP).normalized())
+		var t := bow_root.global_transform
+		t.basis = t.basis.orthonormalized().slerp(tb, w)
+		bow_root.global_transform = t
+		return
+	var d := AshGuardPoses.to_local(pose.main)
 	var z := d.cross(Vector3.UP).normalized()
 	var local := Basis(d, z.cross(d), z)
 	var target := (_motor.global_basis * local).orthonormalized()
 	var t := _sword.global_transform
-	t.basis = t.basis.orthonormalized().slerp(target, smoothstep(0.0, 1.0, stance))
+	t.basis = t.basis.orthonormalized().slerp(target, w)
 	_sword.global_transform = t
+
+func _bow_root() -> Node3D:
+	for child in _sword.get_children():
+		if child is BowRig and (child as BowRig).bow != null:
+			return (child as BowRig).bow.root
+	return null
+
+## Left hand (twin blade / offhand fist): rotates the hand's long axis toward the pose by the shortest arc.
+## The animation rewrites the hand each frame; if it did not, the previous write is undone first.
+func _apply_offhand(pose: Dictionary) -> void:
+	if _off_active and is_instance_valid(_off_hand) and _off_hand.transform.is_equal_approx(_off_written):
+		_off_hand.transform = _off_saved
+	_off_active = false
+	if stance <= 0.0 or not pose.has("off"):
+		return
+	var mount := _player.get_node_or_null("Motor/OffhandMount")
+	var hand: Node3D = null
+	if mount != null:
+		for node in mount.find_children("LHand", "Node3D", true, false):
+			if (node as Node3D).is_inside_tree() and (node as Node3D).is_visible_in_tree():
+				hand = node as Node3D
+				break
+	if hand == null:
+		return
+	_off_hand = hand
+	_off_saved = hand.transform
+	var gt := hand.global_transform
+	var current := gt.basis.x.normalized()
+	var wanted := (_motor.global_basis * AshGuardPoses.to_local(pose.off)).normalized()
+	var blend := current.slerp(wanted, smoothstep(0.0, 1.0, stance))
+	if current.cross(blend).length_squared() > 0.0000001:
+		var rot := Basis(Quaternion(current, blend))
+		gt.basis = rot * gt.basis
+		hand.global_transform = gt
+	_off_written = hand.transform
+	_off_active = true
+
+## Chain rigs: pull the chain in and straighten it so it reads as held taut across the body.
+func _apply_reach(pose: Dictionary) -> void:
+	if _reach_active and is_instance_valid(_reach_rig) and is_equal_approx(float(_reach_rig.get("reach")), float(_reach_written.get("reach", -1.0))):
+		for key in _reach_saved:
+			_reach_rig.set(key, _reach_saved[key])
+	_reach_active = false
+	if stance <= 0.0 or not pose.has("reach"):
+		return
+	for child in _sword.get_children():
+		if child is WhipRig and child.visible:
+			_reach_rig = child
+			_reach_saved = {}
+			_reach_written = {}
+			var w := smoothstep(0.0, 1.0, stance)
+			for key in ["reach", "curl", "droop", "wave"]:
+				var before := float(child.get(key))
+				_reach_saved[key] = before
+				_reach_written[key] = lerpf(before, float(pose.reach) if key == "reach" else 0.0, w)
+				child.set(key, _reach_written[key])
+			child.call("_solve") # the rig solved before this node ran; redo it with the guard values
+			_reach_active = true
+			return
 
 func _on_damaged(result: Dictionary) -> void:
 	var outcome := String(result.get("outcome", ""))

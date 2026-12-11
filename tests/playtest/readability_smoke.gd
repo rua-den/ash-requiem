@@ -89,7 +89,7 @@ func _run() -> void:
 	if guarding:
 		_check(gp.stance > 0.9, "stance fully raised while guarding (%.2f)" % gp.stance)
 		var after := sword.global_basis.x.normalized()
-		var motor_dir := (player.get_node("Motor") as Node3D).global_basis * AshGuardPresenter.BLOCK_DIR.normalized()
+		var motor_dir := (player.get_node("Motor") as Node3D).global_basis * AshGuardPoses.to_local(AshGuardPoses.for_weapon(&"katana").main)
 		_check(after.dot(motor_dir.normalized()) > 0.95 and after.dot(before) < 0.999, "weapon blade is across the body")
 	else:
 		print("INFO guard input not injectable headless; stance checks use direct state")
