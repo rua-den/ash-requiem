@@ -34,12 +34,15 @@ func _lifted(material: ShaderMaterial) -> Color:
 	var lift := float(material.get_shader_parameter("lift")) if material.get_shader_parameter("lift") != null else 0.88
 	return Color(pow(base.r, lift), pow(base.g, lift), pow(base.b, lift))
 
+## Every material the kit meshes use (one per surface and material kind), de-duplicated.
 func _kit_materials(kit: Node) -> Array[ShaderMaterial]:
 	var result: Array[ShaderMaterial] = []
 	for instance in kit.find_children("Mesh", "MeshInstance3D", true, false):
-		var material := (instance as MeshInstance3D).material_override as ShaderMaterial
-		if material != null and not result.has(material):
-			result.append(material)
+		var mesh_instance := instance as MeshInstance3D
+		for surface in mesh_instance.mesh.get_surface_count():
+			var material := mesh_instance.get_surface_override_material(surface) as ShaderMaterial
+			if material != null and not result.has(material):
+				result.append(material)
 	return result
 
 ## Fraction of body vertices between the knees-to-hips band that the kit covers (mask >= 0.6).
@@ -80,7 +83,9 @@ func _run() -> void:
 		if model.armor == null:
 			model.queue_free()
 			continue
-		for material in _kit_materials(model.armor):
+		var kit_materials := _kit_materials(model.armor)
+		_check(kit_materials.size() >= 3, "%s kit shows at least three material kinds (%d)" % [tag, kit_materials.size()])
+		for material in kit_materials:
 			var lifted := _lifted(material)
 			var base := material.get_shader_parameter("base_color") as Color
 			var name := "metal" if float(material.get_shader_parameter("metallic_amount")) > 0.0 else "cloth"

@@ -156,11 +156,18 @@ func _run() -> void:
 				continue
 			bones.append(node.bone_name)
 			var instance := node.get_child(0) as MeshInstance3D
-			_check(instance.mesh != null and instance.mesh.get_surface_count() == 1, "%s mesh %s built" % [variant, node.name])
-			materials[instance.material_override] = true
+			_check(instance.mesh != null and instance.mesh.get_surface_count() >= 1, "%s mesh %s built" % [variant, node.name])
+			for surface in instance.mesh.get_surface_count():
+				var material := instance.get_surface_override_material(surface) as ShaderMaterial
+				_check(material != null, "%s mesh %s surface %d has a kit material" % [variant, node.name, surface])
+				materials[material] = true
 		for bone in EXPECTED[variant]:
 			_check(bones.has(bone), "%s attaches to %s" % [variant, bone])
-		_check(materials.size() <= 2, "%s uses at most 2 materials" % variant)
+		_check(materials.size() <= AshArmorKit.KINDS.size(), "%s uses at most %d materials (plate, cloth, leather, accent)" % [variant, AshArmorKit.KINDS.size()])
+		_check(materials.size() >= 3, "%s mixes at least three material kinds (%d)" % [variant, materials.size()])
+		var cover: Dictionary = AshArmorKit.VARIANTS[variant]["cover"]
+		for bone in ["spine_03", "clavicle_l", "upperarm_l", "lowerarm_r", "thigh_l", "calf_r", "foot_l"]:
+			_check(float(cover.get(bone, 0.0)) >= 0.9, "%s under-armor covers %s (skin stays on head and hands)" % [variant, bone])
 		_check(body.mesh != original_mesh and body.get_surface_override_material(0) is ShaderMaterial, "%s masks the body" % variant)
 		# Kit follows bones under Sword_Attack.
 		model.animation_player.play("Idle")

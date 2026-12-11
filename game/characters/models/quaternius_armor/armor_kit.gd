@@ -1,10 +1,12 @@
 class_name AshArmorKit
 extends RefCounted
 ## Original procedural armor kit for the Quaternius Superhero skeleton (65-bone UE-style rig).
-## Pieces are smooth-shaded ArrayMeshes built at load (rounded lathes, ellipsoids, cloth strips), warped onto the
-## skeleton's measured proportions (see _Fit), cached per piece, side and fit in bone-local space, and parented
-## through BoneAttachment3D nodes. Cloth pieces sway through AshArmorCloth (presentation only). The body gets a
-## vertex mask (baked from bone weights) so covered areas fade to under-armor cloth.
+## Pieces are smooth-shaded ArrayMeshes built at load (rounded lathes, ellipsoids, cloth strips, straps), warped
+## onto the skeleton's measured proportions (see _Fit), cached per group, side and fit in bone-local space, and
+## parented through BoneAttachment3D nodes. Pieces on the same bone, fit region and sway mode share one attachment
+## and one mesh with a surface per material kind (plate, cloth, leather, accent), so the node count stays low.
+## Cloth pieces sway through AshArmorCloth (presentation only). The body gets a vertex mask (baked from bone
+## weights) so covered areas fade to under-armor cloth; only the head and hands stay skin.
 ##   var kit := AshArmorKit.apply(skeleton, &"heavy_plate")
 ## Calling apply again replaces the previous kit and restores the body first.
 
@@ -13,65 +15,105 @@ const META_BODY := "_ash_armor_body"
 const SHADER := preload("res://game/characters/models/quaternius_armor/armor_kit.gdshader")
 const BODY_SHADER := preload("res://game/characters/models/quaternius_armor/armor_body.gdshader")
 const FRONT := Vector3(0.0, 0.0, 1.0)
+## Material kinds; the index is also the shader's `kind` uniform and the palette key order in KINDS.
 const METAL := 0
 const CLOTH := 1
+const LEATHER := 2
+const ACCENT := 3
+const KINDS := ["metal", "cloth", "leather", "accent"]
 
-## piece id -> [bone (or bone prefix when sided), sided, material kind, fit region, cloth sway]
+## piece id -> [bone (or bone prefix when sided), sided, material kind, fit region, cloth sway, (sway gain)]
 const SWAY_NONE := 0
 const SWAY_BACK := 1 # hangs behind the body: never swings forward into the legs
 const SWAY_FRONT := 2 # hangs in front: never swings back into the legs
 const SWAY_FREE := 3
 const PIECES := {
 	&"helm": ["Head", false, METAL, &"head", SWAY_NONE],
+	&"helm_trim": ["Head", false, ACCENT, &"head", SWAY_NONE],
+	&"helm_plume": ["Head", false, CLOTH, &"head", SWAY_BACK],
 	&"hood": ["Head", false, CLOTH, &"head", SWAY_NONE],
 	&"hood_ragged": ["Head", false, CLOTH, &"head", SWAY_NONE],
 	&"hood_tail": ["Head", false, CLOTH, &"head", SWAY_BACK],
+	&"cowl": ["neck_01", false, CLOTH, &"head", SWAY_NONE],
+	&"scarf": ["neck_01", false, CLOTH, &"head", SWAY_NONE],
 	&"gorget": ["neck_01", false, METAL, &"head", SWAY_NONE],
+	&"gorget_trim": ["neck_01", false, ACCENT, &"head", SWAY_NONE],
 	&"pauldron_heavy": ["upperarm", true, METAL, &"arm", SWAY_NONE],
-	&"pauldron_light": ["upperarm", true, CLOTH, &"arm", SWAY_NONE],
+	&"pauldron_mid": ["upperarm", true, METAL, &"arm", SWAY_NONE],
+	&"pauldron_trim": ["upperarm", true, ACCENT, &"arm", SWAY_NONE],
+	&"pauldron_light": ["upperarm", true, LEATHER, &"arm", SWAY_NONE],
 	&"cuirass_heavy": ["spine_03", false, METAL, &"torso", SWAY_NONE],
-	&"cuirass_light": ["spine_03", false, CLOTH, &"torso", SWAY_NONE],
-	&"mantle": ["spine_03", false, CLOTH, &"torso", SWAY_FREE],
+	&"cuirass_trim": ["spine_03", false, ACCENT, &"torso", SWAY_NONE],
+	&"cuirass_light": ["spine_03", false, LEATHER, &"torso", SWAY_NONE],
+	&"bandolier": ["spine_03", false, LEATHER, &"torso", SWAY_NONE],
+	&"harness": ["spine_03", false, LEATHER, &"torso", SWAY_NONE],
+	&"sash": ["spine_03", false, CLOTH, &"torso", SWAY_NONE],
+	&"mantle": ["spine_03", false, CLOTH, &"torso", SWAY_FREE, 0.5],
+	&"scarf_tail_back": ["spine_03", false, CLOTH, &"torso", SWAY_BACK],
+	&"scarf_tail_front": ["spine_03", false, CLOTH, &"torso", SWAY_FRONT],
 	&"fauld": ["pelvis", false, METAL, &"torso", SWAY_NONE],
+	&"skirt_plate": ["pelvis", false, METAL, &"torso", SWAY_NONE],
+	&"belt": ["pelvis", false, LEATHER, &"torso", SWAY_NONE],
+	&"belt_light": ["pelvis", false, LEATHER, &"torso", SWAY_NONE],
+	&"pouches": ["pelvis", false, LEATHER, &"torso", SWAY_NONE],
+	&"buckle": ["pelvis", false, ACCENT, &"torso", SWAY_NONE],
 	&"vambrace": ["lowerarm", true, METAL, &"arm", SWAY_NONE],
+	&"bracer": ["lowerarm", true, LEATHER, &"arm", SWAY_NONE],
 	&"wrap_arm": ["lowerarm", true, CLOTH, &"arm", SWAY_NONE],
 	&"cuisse": ["thigh", true, METAL, &"leg", SWAY_NONE],
 	&"greave": ["calf", true, METAL, &"leg", SWAY_NONE],
 	&"wrap_leg": ["calf", true, CLOTH, &"leg", SWAY_NONE],
 	&"boot": ["foot", true, METAL, &"leg", SWAY_NONE],
+	&"boot_leather": ["foot", true, LEATHER, &"leg", SWAY_NONE],
 	&"boot_cloth": ["foot", true, CLOTH, &"leg", SWAY_NONE],
 	&"cape_upper": ["spine_03", false, CLOTH, &"torso", SWAY_BACK],
 	&"cape_lower": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
 	&"cape_upper_ragged": ["spine_03", false, CLOTH, &"torso", SWAY_BACK],
 	&"cape_lower_ragged": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
+	&"tabard_front": ["pelvis", false, CLOTH, &"torso", SWAY_FRONT],
+	&"tabard_back": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
+	&"sash_tail": ["pelvis", false, CLOTH, &"torso", SWAY_FRONT],
 	&"loin_back": ["pelvis", false, CLOTH, &"torso", SWAY_BACK],
 	&"loin_front": ["pelvis", false, CLOTH, &"torso", SWAY_FRONT],
 }
 
 ## Variant data: piece list, palette per material kind, and body cover (bone -> strength).
+## Value hierarchy: plate is the lightest, leather mid, cloth darkest; accent is the small bright detail.
 const VARIANTS := {
 	&"heavy_plate": {
-		"pieces": [&"helm", &"gorget", &"pauldron_heavy", &"cuirass_heavy", &"fauld", &"vambrace", &"cuisse", &"greave", &"boot"],
-		"metal": {"base": Color(0.2, 0.21, 0.24), "trim": Color(0.4, 0.29, 0.16), "wear": Color(0.6, 0.58, 0.55), "metallic": 0.7, "rough": 0.55, "grime": 0.55, "wear_amount": 0.6},
-		"cloth": {"base": Color(0.16, 0.08, 0.08), "trim": Color(0.3, 0.2, 0.12), "wear": Color(0.35, 0.28, 0.25), "metallic": 0.0, "rough": 0.95, "grime": 0.5, "wear_amount": 0.2},
+		"pieces": [&"helm", &"helm_trim", &"helm_plume", &"gorget", &"gorget_trim", &"pauldron_heavy", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"belt", &"buckle", &"fauld", &"skirt_plate", &"tabard_front", &"tabard_back", &"vambrace", &"cuisse", &"greave", &"boot"],
+		"metal": {"base": Color(0.27, 0.26, 0.27), "trim": Color(0.5, 0.36, 0.17), "wear": Color(0.62, 0.6, 0.57), "metallic": 0.45, "rough": 0.58, "grime": 0.55, "wear_amount": 0.7},
+		"cloth": {"base": Color(0.25, 0.07, 0.06), "trim": Color(0.6, 0.3, 0.1), "wear": Color(0.4, 0.3, 0.26), "metallic": 0.0, "rough": 1.0, "grime": 0.65, "wear_amount": 0.3},
+		"leather": {"base": Color(0.22, 0.14, 0.095), "trim": Color(0.32, 0.21, 0.12), "wear": Color(0.6, 0.5, 0.36), "metallic": 0.0, "rough": 0.85, "grime": 0.5, "wear_amount": 0.3},
+		"accent": {"base": Color(0.62, 0.46, 0.2), "trim": Color(0.8, 0.5, 0.2), "wear": Color(0.9, 0.75, 0.45), "metallic": 0.75, "rough": 0.35, "grime": 0.3, "wear_amount": 0.4},
 		"rim": Color(1.0, 0.5, 0.2),
 		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 0.9, "neck_01": 1.0, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "Head": 0.0},
 	},
 	&"light_hood": {
-		"pieces": [&"hood", &"pauldron_light", &"cuirass_light", &"wrap_arm", &"wrap_leg", &"boot", &"cape_upper", &"cape_lower", &"hood_tail"],
-		"metal": {"base": Color(0.24, 0.22, 0.2), "trim": Color(0.35, 0.27, 0.16), "wear": Color(0.5, 0.46, 0.4), "metallic": 0.35, "rough": 0.7, "grime": 0.6, "wear_amount": 0.7},
-		"cloth": {"base": Color(0.13, 0.15, 0.14), "trim": Color(0.22, 0.2, 0.15), "wear": Color(0.3, 0.3, 0.27), "metallic": 0.0, "rough": 0.95, "grime": 0.55, "wear_amount": 0.25},
+		"pieces": [&"hood", &"hood_tail", &"cowl", &"pauldron_light", &"cuirass_light", &"bandolier", &"belt_light", &"pouches", &"buckle", &"wrap_arm", &"bracer", &"wrap_leg", &"boot_leather", &"cape_upper", &"cape_lower"],
+		"metal": {"base": Color(0.3, 0.29, 0.28), "trim": Color(0.35, 0.27, 0.16), "wear": Color(0.6, 0.56, 0.5), "metallic": 0.35, "rough": 0.7, "grime": 0.6, "wear_amount": 0.7},
+		"cloth": {"base": Color(0.14, 0.15, 0.2), "trim": Color(0.26, 0.24, 0.2), "wear": Color(0.32, 0.32, 0.3), "metallic": 0.0, "rough": 1.0, "grime": 0.6, "wear_amount": 0.25},
+		"leather": {"base": Color(0.2, 0.14, 0.11), "trim": Color(0.3, 0.2, 0.13), "wear": Color(0.58, 0.48, 0.36), "metallic": 0.0, "rough": 0.85, "grime": 0.55, "wear_amount": 0.35},
+		"accent": {"base": Color(0.58, 0.46, 0.24), "trim": Color(0.75, 0.55, 0.28), "wear": Color(0.88, 0.76, 0.5), "metallic": 0.75, "rough": 0.35, "grime": 0.35, "wear_amount": 0.4},
 		"rim": Color(1.0, 0.55, 0.25),
-		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 1.0, "neck_01": 0.8, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0},
+		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 1.0, "neck_01": 0.9, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0},
 	},
 	&"ragged_cloth": {
-		"pieces": [&"hood_ragged", &"mantle", &"wrap_arm", &"wrap_leg", &"boot_cloth", &"cape_upper_ragged", &"cape_lower_ragged", &"hood_tail", &"loin_back", &"loin_front"],
-		"metal": {"base": Color(0.2, 0.2, 0.19), "trim": Color(0.3, 0.26, 0.2), "wear": Color(0.45, 0.43, 0.4), "metallic": 0.3, "rough": 0.8, "grime": 0.7, "wear_amount": 0.5},
-		"cloth": {"base": Color(0.2, 0.17, 0.13), "trim": Color(0.3, 0.12, 0.08), "wear": Color(0.38, 0.34, 0.28), "metallic": 0.0, "rough": 1.0, "grime": 0.7, "wear_amount": 0.3},
+		"pieces": [&"hood_ragged", &"mantle", &"scarf", &"scarf_tail_back", &"scarf_tail_front", &"harness", &"belt_light", &"buckle", &"wrap_arm", &"bracer", &"wrap_leg", &"boot_leather", &"cape_upper_ragged", &"cape_lower_ragged", &"hood_tail", &"loin_back", &"loin_front"],
+		"metal": {"base": Color(0.3, 0.29, 0.27), "trim": Color(0.3, 0.26, 0.2), "wear": Color(0.55, 0.5, 0.44), "metallic": 0.3, "rough": 0.8, "grime": 0.7, "wear_amount": 0.5},
+		"cloth": {"base": Color(0.33, 0.29, 0.24), "trim": Color(0.4, 0.15, 0.09), "wear": Color(0.5, 0.45, 0.38), "metallic": 0.0, "rough": 1.0, "grime": 0.7, "wear_amount": 0.3},
+		"leather": {"base": Color(0.27, 0.19, 0.12), "trim": Color(0.36, 0.24, 0.14), "wear": Color(0.6, 0.5, 0.36), "metallic": 0.0, "rough": 0.9, "grime": 0.65, "wear_amount": 0.35},
+		"accent": {"base": Color(0.5, 0.36, 0.17), "trim": Color(0.7, 0.45, 0.2), "wear": Color(0.8, 0.65, 0.4), "metallic": 0.6, "rough": 0.45, "grime": 0.45, "wear_amount": 0.4},
 		"rim": Color(1.0, 0.45, 0.15),
-		"cover": {"spine_01": 0.9, "spine_02": 0.9, "spine_03": 0.9, "pelvis": 1.0, "neck_01": 0.7, "lowerarm_l": 0.9, "lowerarm_r": 0.9, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0},
+		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 1.0, "neck_01": 0.9, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0},
 	},
 }
+
+## Approximate torso cross-section in authored space (x radius, z radius, centre z) by height, for straps and sashes.
+const CHEST_Y := [1.0, 1.12, 1.16, 1.25, 1.386, 1.47, 1.5]
+const CHEST_RX := [0.2, 0.16, 0.168, 0.158, 0.19, 0.178, 0.15]
+const CHEST_RZ := [0.16, 0.122, 0.128, 0.12, 0.145, 0.132, 0.112]
+const CHEST_CZ := [-0.035, -0.015, -0.015, -0.015, 0.001, -0.005, -0.005]
 
 static var _mesh_cache: Dictionary = {}
 
@@ -81,8 +123,10 @@ static func variants() -> Array[StringName]:
 		result.append(key as StringName)
 	return result
 
-## `palette` (optional) recolours the variant: {"metal": {...}, "cloth": {...}, "rim": Color}; each material dict
-## holds any of the VARIANTS keys (base, trim, wear, metallic, rough, grime, wear_amount) and overrides only those.
+## `palette` (optional) recolours the variant: {"metal": {...}, "cloth": {...}, "leather": {...}, "accent": {...},
+## "rim": Color}; each material dict holds any of the VARIANTS keys (base, trim, wear, metallic, rough, grime,
+## wear_amount) and overrides only those. A palette may also carry "pieces" (replaces the variant's piece list) and
+## "cover" (bone -> strength overrides) and "under" ({"top": Color, "bottom": Color} body under-armor tones), which is how two skins share one variant with a different kit.
 static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", palette: Dictionary = {}) -> Node3D:
 	clear(skeleton)
 	if not VARIANTS.has(variant):
@@ -97,36 +141,40 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", pa
 	var cloth: AshArmorCloth = AshArmorCloth.new()
 	cloth.name = "Cloth"
 	root.add_child(cloth)
-	var materials: Array[ShaderMaterial] = [_make_material(data["metal"], data["rim"]), _make_material(data["cloth"], data["rim"])]
-	for piece in data["pieces"]:
-		var info: Array = PIECES[piece]
+	var materials: Array[ShaderMaterial] = []
+	for kind in KINDS.size():
+		materials.append(_make_material(kind, data[KINDS[kind]], data["rim"]))
+	for group in _groups(data["pieces"]):
 		var sides: Array[float] = [1.0]
-		if info[1]:
+		if group["sided"]:
 			sides.append(-1.0)
 		for side in sides:
-			var bone_name := String(info[0])
-			if info[1]:
+			var bone_name := String(group["bone"])
+			if group["sided"]:
 				bone_name += "_l" if side > 0.0 else "_r"
 			var bone := skeleton.find_bone(bone_name)
 			if bone < 0:
 				continue
 			var attachment := BoneAttachment3D.new()
-			attachment.name = String(piece)
-			if info[1]:
-				attachment.name = "%s_%s" % [piece, "r" if side < 0.0 else "l"]
+			attachment.name = String(group["name"])
+			if group["sided"]:
+				attachment.name = "%s_%s" % [group["name"], "r" if side < 0.0 else "l"]
 			attachment.bone_name = bone_name
 			attachment.use_external_skeleton = true
 			attachment.external_skeleton = NodePath("../..")
 			root.add_child(attachment)
 			var instance := MeshInstance3D.new()
 			instance.name = "Mesh"
-			instance.mesh = _piece_mesh(fit, skeleton, piece, side, bone)
-			instance.material_override = materials[info[2]]
+			var mesh := _group_mesh(fit, skeleton, group, side, bone)
+			instance.mesh = mesh
+			var kinds: Array = mesh.get_meta("kinds")
+			for surface in kinds.size():
+				instance.set_surface_override_material(surface, materials[kinds[surface]])
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			attachment.add_child(instance)
-			if info[4] != SWAY_NONE:
-				cloth.add_piece(skeleton, attachment, instance, info[4], 0.5 if piece == &"mantle" else 1.0)
-	_cover_body(skeleton, data["cover"], data["cloth"], data["rim"])
+			if group["sway"] != SWAY_NONE:
+				cloth.add_piece(skeleton, attachment, instance, group["sway"], group["gain"])
+	_cover_body(skeleton, data["cover"], data["cloth"], data["leather"], data.get("under", {}), data["rim"])
 	return root
 
 ## Measured proportions the kit fits to (ratios against the reference male body); for tests and tooling.
@@ -138,14 +186,37 @@ static func _with_palette(base: Dictionary, palette: Dictionary) -> Dictionary:
 	if palette.is_empty():
 		return base
 	var data := base.duplicate()
-	for kind in ["metal", "cloth"]:
+	for kind in KINDS:
 		if palette.has(kind):
 			var merged: Dictionary = (base[kind] as Dictionary).duplicate()
 			merged.merge(palette[kind] as Dictionary, true)
 			data[kind] = merged
 	if palette.has("rim"):
 		data["rim"] = palette["rim"]
+	if palette.has("under"):
+		data["under"] = palette["under"]
+	if palette.has("pieces"):
+		data["pieces"] = palette["pieces"]
+	if palette.has("cover"):
+		var cover: Dictionary = (base["cover"] as Dictionary).duplicate()
+		cover.merge(palette["cover"] as Dictionary, true)
+		data["cover"] = cover
 	return data
+
+## Splits a piece list into attachment groups: same bone, fit region, sway mode and sway gain share one mesh.
+static func _groups(pieces: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var by_key := {}
+	for piece in pieces:
+		var info: Array = PIECES[piece]
+		var gain: float = info[5] if info.size() > 5 else 1.0
+		var key := "%s|%s|%s|%s" % [info[0], info[3], info[4], gain]
+		if not by_key.has(key):
+			var group := {"name": piece, "bone": info[0], "sided": info[1], "region": info[3], "sway": info[4], "gain": gain, "pieces": []}
+			by_key[key] = group
+			result.append(group)
+		(by_key[key]["pieces"] as Array).append(piece)
+	return result
 
 ## Removes the kit and restores the original body mesh and material.
 static func clear(skeleton: Skeleton3D) -> void:
@@ -161,9 +232,10 @@ static func clear(skeleton: Skeleton3D) -> void:
 			body.set_surface_override_material(0, null)
 		skeleton.remove_meta(META_BODY)
 
-static func _make_material(palette: Dictionary, rim: Color) -> ShaderMaterial:
+static func _make_material(kind: int, palette: Dictionary, rim: Color) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
+	material.set_shader_parameter("kind", kind)
 	material.set_shader_parameter("base_color", palette["base"])
 	material.set_shader_parameter("trim_color", palette["trim"])
 	material.set_shader_parameter("wear_color", palette["wear"])
@@ -176,7 +248,7 @@ static func _make_material(palette: Dictionary, rim: Color) -> ShaderMaterial:
 
 # --- Body cover mask ---------------------------------------------------------------------------
 
-static func _cover_body(skeleton: Skeleton3D, cover: Dictionary, palette: Dictionary, rim: Color) -> void:
+static func _cover_body(skeleton: Skeleton3D, cover: Dictionary, cloth: Dictionary, leather: Dictionary, under: Dictionary, rim: Color) -> void:
 	var body: MeshInstance3D = null
 	for child in skeleton.get_children():
 		var candidate := child as MeshInstance3D
@@ -199,10 +271,13 @@ static func _cover_body(skeleton: Skeleton3D, cover: Dictionary, palette: Dictio
 	var arrays := original.surface_get_arrays(0)
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-	var count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var count := vertices.size()
 	var per_vertex := bones.size() / maxi(count, 1)
 	var colors := PackedColorArray()
 	colors.resize(count)
+	var rest := PackedFloat32Array()
+	rest.resize(count * 3)
 	for v in count:
 		var mask := 0.0
 		for k in per_vertex:
@@ -210,32 +285,84 @@ static func _cover_body(skeleton: Skeleton3D, cover: Dictionary, palette: Dictio
 			if bind >= 0 and bind < strength.size():
 				mask += weights[v * per_vertex + k] * strength[bind]
 		colors[v] = Color(clampf(mask, 0.0, 1.0), 0.0, 0.0, 1.0)
+		rest[v * 3] = vertices[v].x
+		rest[v * 3 + 1] = vertices[v].y
+		rest[v * 3 + 2] = vertices[v].z
 	arrays[Mesh.ARRAY_COLOR] = colors
+	# Bind-pose position as custom data: the body shader patterns the under-armor in this stable space.
+	arrays[Mesh.ARRAY_CUSTOM0] = rest
 	var covered := ArrayMesh.new()
-	covered.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	covered.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	covered.custom_aabb = original.get_aabb()
 	var material := ShaderMaterial.new()
 	material.shader = BODY_SHADER
 	material.set_shader_parameter("albedo_texture", source_material.albedo_texture)
 	material.set_shader_parameter("rim_color", rim)
-	# Padded cloth / trousers under the plate and in the body gaps: the cloth colour, a little darker.
-	material.set_shader_parameter("under_color", (palette["base"] as Color).darkened(0.25))
+	# Padded tunic under the plate and trousers: the palette's "under" {top, bottom}, else the cloth and leather colours
+	# darkened (so the bodysuit never reads as bare skin).
+	material.set_shader_parameter("under_color", under.get("top", (cloth["base"] as Color).darkened(0.4)))
+	material.set_shader_parameter("under_alt", under.get("bottom", (leather["base"] as Color).darkened(0.32)))
 	skeleton.set_meta(META_BODY, {"instance": body, "mesh": original})
 	body.mesh = covered
 	body.set_surface_override_material(0, material)
 
 # --- Piece meshes ------------------------------------------------------------------------------
 
-static func _piece_mesh(fit: _Fit, skeleton: Skeleton3D, piece: StringName, side: float, bone: int) -> ArrayMesh:
-	var key := "%s|%s|%s" % [piece, side, fit.signature]
+## One mesh per attachment group: a surface per material kind present (in KINDS order); the kind of each surface
+## is stored in the mesh meta "kinds".
+static func _group_mesh(fit: _Fit, skeleton: Skeleton3D, group: Dictionary, side: float, bone: int) -> ArrayMesh:
+	var key := "%s|%s|%s|%s" % [group["pieces"], side, fit.signature, group["bone"]]
 	if _mesh_cache.has(key):
 		return _mesh_cache[key]
-	var builder := _Builder.new()
-	_build_piece(builder, piece)
-	var info: Array = PIECES[piece]
-	var mesh := builder.to_mesh(skeleton.get_bone_global_rest(bone).affine_inverse(), side < 0.0, fit, info[3])
-	_mesh_cache[key] = mesh
-	return mesh
+	var merged := ArrayMesh.new()
+	var kinds: Array[int] = []
+	var inverse := skeleton.get_bone_global_rest(bone).affine_inverse()
+	for kind in KINDS.size():
+		var builder := _Builder.new()
+		for piece in group["pieces"]:
+			if (PIECES[piece] as Array)[2] == kind:
+				builder.begin_piece()
+				_build_piece(builder, piece)
+		if builder.points.is_empty():
+			continue
+		var part := builder.to_mesh(inverse, side < 0.0, fit, group["region"])
+		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.surface_get_arrays(0))
+		kinds.append(kind)
+	merged.set_meta("kinds", kinds)
+	_mesh_cache[key] = merged
+	return merged
+
+## Interpolated torso cross-section at height y: Vector3(x radius, z radius, centre z).
+static func _chest(y: float) -> Vector3:
+	var last := CHEST_Y.size() - 1
+	if y <= CHEST_Y[0]:
+		return Vector3(CHEST_RX[0], CHEST_RZ[0], CHEST_CZ[0])
+	if y >= CHEST_Y[last]:
+		return Vector3(CHEST_RX[last], CHEST_RZ[last], CHEST_CZ[last])
+	for i in last:
+		var y0: float = CHEST_Y[i]
+		var y1: float = CHEST_Y[i + 1]
+		if y <= y1:
+			var t := (y - y0) / (y1 - y0)
+			return Vector3(lerpf(CHEST_RX[i], CHEST_RX[i + 1], t), lerpf(CHEST_RZ[i], CHEST_RZ[i + 1], t), lerpf(CHEST_CZ[i], CHEST_CZ[i + 1], t))
+	return Vector3(CHEST_RX[last], CHEST_RZ[last], CHEST_CZ[last])
+
+## A strap wrapped around the torso, going from angle `deg0` at height `y0` to `deg1` at `y1` (0 = left side, 90 =
+## front, 180 = right side, 270 = back), held `off` metres off the cuirass surface.
+static func _chest_band(b: _Builder, deg0: float, deg1: float, y0: float, y1: float, half_w: float, thick: float, off: float, mirror := false, mark := 0.0, steps := 12) -> void:
+	var path: Array[Vector3] = []
+	var normals: Array[Vector3] = []
+	for i in steps + 1:
+		var t := float(i) / float(steps)
+		var y := lerpf(y0, y1, t)
+		var th := deg_to_rad(lerpf(deg0, deg1, t))
+		if mirror:
+			th = PI - th
+		var c := _chest(y)
+		var n := Vector3(cos(th) / c.x, 0.0, sin(th) / c.y).normalized()
+		path.append(Vector3(c.x * cos(th), y, c.z + c.y * sin(th)) + n * off)
+		normals.append(n)
+	b.band(path, normals, half_w, thick, mark)
 
 ## Geometry is authored for the reference (male) skeleton rest space (T-pose, +Z front, left = +X) for the
 ## left side; `_Fit` then warps it onto the actual skeleton's proportions. Only rounded forms: no spikes.
@@ -244,6 +371,14 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"helm":
 			b.lathe(Vector3(0, 1.62, -0.01), Vector3(0, 1.87, -0.012), [Vector4(0.0, 0.1, 0.112, 1.0), Vector4(0.05, 0.114, 0.126, 0.5), Vector4(0.3, 0.114, 0.132, 0.0), Vector4(0.55, 0.11, 0.13, 0.0), Vector4(0.76, 0.094, 0.112, 0.0), Vector4(0.9, 0.062, 0.075, 0.0), Vector4(0.97, 0.026, 0.032, 0.3), Vector4(1.0, 0.004, 0.005, 0.6)], 14)
 			b.ellipsoid(Vector3(0, 1.735, 0.085), Vector3(0.108, 0.026, 0.05), 14, 7, 0.4)
+		&"helm_trim":
+			# Brow band, nose ridge and a median crest.
+			b.lathe(Vector3(0, 1.695, -0.01), Vector3(0, 1.713, -0.011), [Vector4(0.0, 0.118, 0.138, 0.6), Vector4(0.5, 0.121, 0.141, 0.2), Vector4(1.0, 0.118, 0.138, 0.6)], 16, false)
+			b.ellipsoid(Vector3(0, 1.845, -0.012), Vector3(0.011, 0.042, 0.115), 8, 6, 0.5)
+			b.ellipsoid(Vector3(0, 1.68, 0.118), Vector3(0.012, 0.05, 0.012), 6, 5, 0.4)
+		&"helm_plume":
+			b.sway(1.9, 1.58, 1.0)
+			b.cape(1.9, 1.58, -0.02, -0.18, 0.04, 0.095, 6, 4, true, 0.09, 0.0, 0.11)
 		&"hood":
 			b.lathe(Vector3(0, 1.5, -0.01), Vector3(0, 1.88, -0.03), [Vector4(0.0, 0.14, 0.15, 0.6), Vector4(0.12, 0.122, 0.134, 0.0), Vector4(0.4, 0.126, 0.146, 0.0), Vector4(0.68, 0.122, 0.142, 0.0), Vector4(0.88, 0.09, 0.106, 0.0), Vector4(0.97, 0.04, 0.05, 0.0), Vector4(1.0, 0.006, 0.008, 0.0)], 14, true, 0.66, 2)
 		&"hood_ragged":
@@ -251,30 +386,72 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"hood_tail":
 			b.sway(1.78, 1.42, 1.3)
 			b.cape(1.78, 1.42, -0.155, -0.215, 0.07, 0.1, 6, 6, false, 0.0)
+		&"cowl":
+			b.lathe(Vector3(0, 1.45, -0.03), Vector3(0, 1.6, -0.03), [Vector4(0.0, 0.2, 0.15, 0.6), Vector4(0.2, 0.16, 0.125, 0.0), Vector4(0.6, 0.118, 0.1, 0.0), Vector4(1.0, 0.098, 0.092, 0.2)], 14, false)
+		&"scarf":
+			b.mark_value = 1.0
+			b.lathe(Vector3(0, 1.47, -0.03), Vector3(0, 1.62, -0.03), [Vector4(0.0, 0.17, 0.145, 0.6), Vector4(0.25, 0.14, 0.124, 0.0), Vector4(0.55, 0.125, 0.112, 0.0), Vector4(0.85, 0.122, 0.11, 0.0), Vector4(1.0, 0.106, 0.098, 0.6)], 14, false)
 		&"gorget":
 			b.lathe(Vector3(0, 1.49, -0.03), Vector3(0, 1.62, -0.03), [Vector4(0.0, 0.14, 0.12, 0.8), Vector4(0.12, 0.125, 0.108, 0.2), Vector4(0.5, 0.1, 0.092, 0.0), Vector4(0.88, 0.088, 0.084, 0.1), Vector4(1.0, 0.09, 0.086, 0.5)], 14, false)
+		&"gorget_trim":
+			b.lathe(Vector3(0, 1.602, -0.03), Vector3(0, 1.622, -0.03), [Vector4(0.0, 0.092, 0.088, 0.6), Vector4(0.5, 0.096, 0.092, 0.2), Vector4(1.0, 0.092, 0.088, 0.6)], 14, false)
+			b.lathe(Vector3(0, 1.5, -0.03), Vector3(0, 1.512, -0.03), [Vector4(0.0, 0.146, 0.126, 0.6), Vector4(0.5, 0.148, 0.128, 0.2), Vector4(1.0, 0.144, 0.124, 0.6)], 14, false)
 		&"pauldron_heavy":
 			b.lathe(Vector3(0.085, 1.465, -0.07), Vector3(0.36, 1.455, -0.07), [Vector4(0.0, 0.05, 0.055, 0.6), Vector4(0.06, 0.1, 0.108, 0.1), Vector4(0.3, 0.14, 0.15, 0.0), Vector4(0.55, 0.15, 0.158, 0.0), Vector4(0.8, 0.13, 0.138, 0.0), Vector4(0.94, 0.1, 0.108, 0.1), Vector4(1.0, 0.07, 0.076, 0.6)], 14)
 			b.lathe(Vector3(0.2, 1.425, -0.07), Vector3(0.42, 1.415, -0.07), [Vector4(0.0, 0.07, 0.075, 0.5), Vector4(0.12, 0.12, 0.128, 0.1), Vector4(0.5, 0.128, 0.136, 0.0), Vector4(0.88, 0.11, 0.118, 0.1), Vector4(1.0, 0.08, 0.086, 0.6)], 14)
+		&"pauldron_mid":
+			b.lathe(Vector3(0.1, 1.468, -0.07), Vector3(0.34, 1.456, -0.07), [Vector4(0.0, 0.05, 0.055, 0.6), Vector4(0.08, 0.094, 0.102, 0.1), Vector4(0.4, 0.124, 0.134, 0.0), Vector4(0.78, 0.112, 0.12, 0.0), Vector4(0.95, 0.085, 0.092, 0.1), Vector4(1.0, 0.062, 0.068, 0.6)], 14)
+			b.lathe(Vector3(0.2, 1.43, -0.07), Vector3(0.4, 1.42, -0.07), [Vector4(0.0, 0.07, 0.075, 0.5), Vector4(0.15, 0.108, 0.116, 0.1), Vector4(0.6, 0.11, 0.118, 0.0), Vector4(1.0, 0.07, 0.076, 0.6)], 14)
+		&"pauldron_trim":
+			b.lathe(Vector3(0.328, 1.458, -0.07), Vector3(0.342, 1.457, -0.07), [Vector4(0.0, 0.118, 0.126, 0.6), Vector4(0.5, 0.114, 0.122, 0.2), Vector4(1.0, 0.108, 0.116, 0.6)], 14, false)
 		&"pauldron_light":
 			b.lathe(Vector3(0.12, 1.47, -0.07), Vector3(0.31, 1.455, -0.07), [Vector4(0.0, 0.05, 0.055, 0.5), Vector4(0.1, 0.092, 0.1, 0.1), Vector4(0.45, 0.118, 0.126, 0.0), Vector4(0.82, 0.104, 0.11, 0.0), Vector4(1.0, 0.07, 0.074, 0.5)], 12)
 		&"cuirass_heavy":
 			b.lathe(Vector3(0, 1.08, -0.015), Vector3(0, 1.52, -0.005), [Vector4(0.0, 0.158, 0.12, 0.8), Vector4(0.06, 0.168, 0.128, 0.2), Vector4(0.28, 0.156, 0.118, 0.0), Vector4(0.5, 0.176, 0.136, 0.0), Vector4(0.7, 0.2, 0.152, 0.0), Vector4(0.86, 0.2, 0.148, 0.0), Vector4(0.96, 0.172, 0.126, 0.2), Vector4(1.0, 0.145, 0.108, 0.7)], 16, false, 0.0, 99, [0.0, 0.0, 0.0, 0.01, 0.026, 0.026, 0.012, 0.0])
+		&"cuirass_trim":
+			# Chest medallion and a collar line.
+			b.ellipsoid(Vector3(0, 1.385, 0.166), Vector3(0.04, 0.046, 0.012), 12, 6, 0.45)
+			b.lathe(Vector3(0, 1.495, -0.005), Vector3(0, 1.525, -0.005), [Vector4(0.0, 0.148, 0.112, 0.6), Vector4(0.5, 0.15, 0.114, 0.2), Vector4(1.0, 0.145, 0.109, 0.6)], 16, false)
 		&"cuirass_light":
 			b.lathe(Vector3(0, 1.12, -0.015), Vector3(0, 1.5, -0.005), [Vector4(0.0, 0.16, 0.122, 0.7), Vector4(0.1, 0.168, 0.128, 0.1), Vector4(0.34, 0.158, 0.12, 0.0), Vector4(0.7, 0.19, 0.145, 0.0), Vector4(0.92, 0.178, 0.132, 0.1), Vector4(1.0, 0.15, 0.112, 0.6)], 14, false, 0.0, 99, [0.0, 0.0, 0.0, 0.016, 0.01, 0.0])
+		&"bandolier":
+			_chest_band(b, 35.0, 158.0, 1.51, 1.14, 0.034, 0.016, 0.03)
+		&"harness":
+			_chest_band(b, 40.0, 150.0, 1.51, 1.16, 0.03, 0.014, 0.03)
+			_chest_band(b, 40.0, 150.0, 1.51, 1.16, 0.03, 0.014, 0.03, true)
+		&"sash":
+			_chest_band(b, 38.0, 152.0, 1.5, 1.1, 0.045, 0.02, 0.03, false, 1.0)
 		&"mantle":
 			b.sway(1.55, 1.37, 1.0)
 			b.lathe(Vector3(0, 1.37, -0.01), Vector3(0, 1.56, -0.03), [Vector4(0.0, 0.27, 0.215, 0.8), Vector4(0.15, 0.245, 0.195, 0.2), Vector4(0.5, 0.2, 0.165, 0.0), Vector4(0.85, 0.14, 0.12, 0.0), Vector4(1.0, 0.105, 0.098, 0.2)], 14, false)
+		&"scarf_tail_back":
+			b.sway(1.56, 0.98, 1.2)
+			b.cape(1.56, 0.98, -0.12, -0.21, 0.045, 0.06, 8, 3, true, 0.07, 0.075, 0.02, 1.0, 2)
+		&"scarf_tail_front":
+			b.sway(1.5, 1.08, 1.2)
+			b.cape(1.5, 1.0, 0.135, 0.19, 0.045, 0.055, 7, 3, true, 0.05, -0.075, 0.03, 1.0, 2)
 		&"fauld":
 			b.lathe(Vector3(0, 0.84, -0.04), Vector3(0, 1.1, -0.03), [Vector4(0.0, 0.225, 0.175, 0.8), Vector4(0.12, 0.215, 0.168, 0.2), Vector4(0.5, 0.188, 0.148, 0.0), Vector4(0.85, 0.172, 0.132, 0.0), Vector4(1.0, 0.162, 0.124, 0.4)], 16, false)
 			b.lathe(Vector3(0, 0.9, -0.04), Vector3(0, 1.08, -0.03), [Vector4(0.0, 0.205, 0.158, 0.6), Vector4(0.2, 0.196, 0.152, 0.1), Vector4(1.0, 0.17, 0.13, 0.3)], 16, false)
+		&"skirt_plate":
+			b.lathe(Vector3(0, 0.74, -0.04), Vector3(0, 1.0, -0.04), [Vector4(0.0, 0.26, 0.215, 0.7), Vector4(0.2, 0.245, 0.2, 0.15), Vector4(0.6, 0.215, 0.172, 0.0), Vector4(1.0, 0.19, 0.15, 0.3)], 32, false, 0.7, 0)
+		&"belt":
+			b.lathe(Vector3(0, 0.99, -0.035), Vector3(0, 1.06, -0.035), [Vector4(0.0, 0.2, 0.16, 0.6), Vector4(0.15, 0.206, 0.165, 0.2), Vector4(0.85, 0.206, 0.165, 0.2), Vector4(1.0, 0.2, 0.16, 0.6)], 20, false)
+		&"belt_light":
+			b.lathe(Vector3(0, 0.97, -0.03), Vector3(0, 1.04, -0.03), [Vector4(0.0, 0.185, 0.14, 0.6), Vector4(0.15, 0.19, 0.145, 0.2), Vector4(0.85, 0.19, 0.145, 0.2), Vector4(1.0, 0.185, 0.14, 0.6)], 20, false)
+		&"pouches":
+			_pouches(b, 0.2, 0.9)
+		&"buckle":
+			b.ellipsoid(Vector3(0, 1.025, 0.128), Vector3(0.034, 0.03, 0.012), 10, 6, 0.4)
 		&"vambrace":
 			b.lathe(Vector3(0.45, 1.4555, -0.07), Vector3(0.7, 1.4555, -0.07), [Vector4(0.0, 0.058, 0.058, 0.6), Vector4(0.1, 0.07, 0.07, 0.1), Vector4(0.4, 0.068, 0.068, 0.0), Vector4(0.85, 0.054, 0.054, 0.0), Vector4(1.0, 0.05, 0.05, 0.5)], 12, false)
 			b.ellipsoid(Vector3(0.455, 1.4555, -0.07), Vector3(0.05, 0.062, 0.062), 12, 6, 0.3)
+		&"bracer":
+			b.lathe(Vector3(0.5, 1.4555, -0.07), Vector3(0.665, 1.4555, -0.07), [Vector4(0.0, 0.066, 0.066, 0.6), Vector4(0.15, 0.073, 0.073, 0.2), Vector4(0.85, 0.07, 0.07, 0.2), Vector4(1.0, 0.06, 0.06, 0.6)], 12, false)
 		&"wrap_arm":
 			b.lathe(Vector3(0.47, 1.4555, -0.07), Vector3(0.69, 1.4555, -0.07), [Vector4(0.0, 0.056, 0.056, 0.6), Vector4(0.4, 0.063, 0.063, 0.0), Vector4(1.0, 0.05, 0.05, 0.5)], 10, false)
 		&"cuisse":
-			b.lathe(Vector3(0.114, 0.97, -0.04), Vector3(0.114, 0.55, -0.04), [Vector4(0.0, 0.106, 0.108, 0.6), Vector4(0.12, 0.118, 0.12, 0.1), Vector4(0.55, 0.098, 0.1, 0.0), Vector4(1.0, 0.076, 0.078, 0.5)], 12, false)
+			b.lathe(Vector3(0.114, 0.97, -0.035), Vector3(0.114, 0.55, -0.035), [Vector4(0.0, 0.122, 0.126, 0.6), Vector4(0.12, 0.136, 0.14, 0.1), Vector4(0.55, 0.114, 0.118, 0.0), Vector4(1.0, 0.088, 0.09, 0.5)], 14, false)
 		&"greave":
 			b.lathe(Vector3(0.114, 0.52, -0.045), Vector3(0.114, 0.1, -0.06), [Vector4(0.0, 0.082, 0.084, 0.5), Vector4(0.18, 0.08, 0.092, 0.1), Vector4(0.8, 0.056, 0.062, 0.0), Vector4(1.0, 0.052, 0.054, 0.5)], 12, false)
 			b.ellipsoid(Vector3(0.114, 0.55, 0.035), Vector3(0.06, 0.056, 0.05), 12, 6, 0.3)
@@ -283,27 +460,45 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"boot":
 			b.ellipsoid(Vector3(0.114, 0.052, 0.025), Vector3(0.056, 0.052, 0.145), 12, 7, 0.4)
 			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.2, -0.068), [Vector4(0.0, 0.066, 0.07, 0.4), Vector4(0.5, 0.062, 0.066, 0.0), Vector4(1.0, 0.06, 0.062, 0.5)], 12, false)
+		&"boot_leather":
+			b.ellipsoid(Vector3(0.114, 0.052, 0.025), Vector3(0.058, 0.052, 0.147), 12, 7, 0.4)
+			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.3, -0.068), [Vector4(0.0, 0.068, 0.072, 0.4), Vector4(0.35, 0.062, 0.066, 0.0), Vector4(0.88, 0.066, 0.07, 0.0), Vector4(1.0, 0.073, 0.077, 0.6)], 12, false)
 		&"boot_cloth":
 			b.ellipsoid(Vector3(0.114, 0.05, 0.025), Vector3(0.052, 0.05, 0.14), 10, 6, 0.3)
 			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.17, -0.068), [Vector4(0.0, 0.062, 0.066, 0.4), Vector4(1.0, 0.056, 0.058, 0.5)], 10, false)
 		&"cape_upper":
 			b.sway(1.5, 1.1, 1.4)
-			b.cape(1.5, 1.1, -0.17, -0.19, 0.17, 0.21, 6, 8, false, 0.0)
+			b.cape(1.5, 1.1, -0.17, -0.19, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6)
 		&"cape_lower":
 			b.sway(1.2, 0.6, 1.4)
-			b.cape(1.2, 0.6, -0.2, -0.245, 0.2, 0.27, 7, 8, false, 0.0)
+			b.cape(1.2, 0.6, -0.2, -0.245, 0.2, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6)
 		&"cape_upper_ragged":
 			b.sway(1.5, 1.08, 1.4)
-			b.cape(1.5, 1.08, -0.17, -0.19, 0.18, 0.23, 6, 8, true, 0.04)
+			b.cape(1.5, 1.08, -0.17, -0.19, 0.18, 0.23, 6, 12, true, 0.04, 0.0, 0.0, 1.6)
 		&"cape_lower_ragged":
 			b.sway(1.2, 0.48, 1.4)
-			b.cape(1.2, 0.48, -0.2, -0.25, 0.21, 0.3, 7, 8, true, 0.08)
+			b.cape(1.2, 0.48, -0.2, -0.25, 0.21, 0.3, 7, 12, true, 0.08, 0.0, 0.0, 1.6)
+		&"tabard_front":
+			b.sway(1.03, 0.4, 1.3)
+			b.cape(1.03, 0.4, 0.165, 0.2, 0.15, 0.19, 7, 8, false, 0.0, 0.0, 0.0, 0.6, 1)
+		&"tabard_back":
+			b.sway(1.0, 0.42, 1.3)
+			b.cape(1.0, 0.42, -0.235, -0.27, 0.15, 0.19, 7, 8, false, 0.0, 0.0, 0.0, 0.6, 1)
+		&"sash_tail":
+			b.sway(1.1, 0.5, 1.3)
+			b.cape(1.1, 0.5, 0.1, 0.13, 0.035, 0.045, 6, 2, true, 0.06, -0.16, 0.0, 0.8, 2)
 		&"loin_back":
 			b.sway(1.0, 0.56, 1.3)
 			b.cape(1.0, 0.56, -0.17, -0.2, 0.09, 0.12, 5, 5, true, 0.05)
 		&"loin_front":
 			b.sway(1.0, 0.58, 1.3)
 			b.cape(1.0, 0.58, 0.17, 0.2, 0.09, 0.11, 5, 5, true, 0.05)
+
+## Belt pouches on both hips (x = +-`x`, centre height `y`).
+static func _pouches(b: _Builder, x: float, y: float) -> void:
+	for side in [1.0, -1.0]:
+		b.ellipsoid(Vector3(x * side, y, 0.02), Vector3(0.036, 0.062, 0.056), 10, 6, 0.3)
+		b.ellipsoid(Vector3(x * side, y + 0.04, 0.025), Vector3(0.04, 0.02, 0.06), 10, 5, 0.5)
 
 ## Maps authored (reference male) rest-space points onto the actual skeleton's proportions, measured from
 ## bone rest positions: heights by landmark (floor, ankle, knee, hip, chest, neck, head), shoulder and hip
@@ -415,9 +610,24 @@ class _Builder extends RefCounted:
 	var points := PackedVector3Array()
 	var edges := PackedFloat32Array()
 	var sways := PackedFloat32Array()
+	var dirts := PackedFloat32Array()
+	var marks := PackedFloat32Array()
 	var sway_top := 0.0
 	var sway_bottom := 0.0
 	var sway_power := 1.0
+	## Trim-stripe mask written to vertices added next (shader: cloth shows trim colour, see armor_kit.gdshader).
+	var mark_value := 0.0
+
+	## Resets per-piece state (sway range, stripe mask) before a piece is added to a shared builder.
+	func begin_piece() -> void:
+		sway_top = 0.0
+		sway_bottom = 0.0
+		sway_power = 1.0
+		mark_value = 0.0
+
+	## Ground dirt: strongest at the floor, fading out by the hips.
+	func _dirt_weight(p: Vector3) -> float:
+		return pow(clampf((0.7 - p.y) / 0.7, 0.0, 1.0), 1.4)
 
 	## Vertices between y = sway_top (weight 0) and sway_bottom (weight 1) get cloth sway weight.
 	func sway(top: float, bottom: float, power := 1.0) -> void:
@@ -443,6 +653,8 @@ class _Builder extends RefCounted:
 		points.append_array([a, b, c])
 		edges.append_array([ea, eb, ec])
 		sways.append_array([_sway_weight(a), _sway_weight(b), _sway_weight(c)])
+		dirts.append_array([_dirt_weight(a), _dirt_weight(b), _dirt_weight(c)])
+		marks.append_array([mark_value, mark_value, mark_value])
 
 	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, e := 0.0) -> void:
 		tri(a, b, c, inside, e, e, e)
@@ -508,27 +720,55 @@ class _Builder extends RefCounted:
 					tri(center, ps[s], ps[(s + 1) % sides], inside, 0.5, 0.5, 0.5)
 
 	## A hanging cloth strip behind (or in front of) the body, double sided via the shader. Folds are soft sine
-	## waves; a ragged hem is a smooth scallop (`hem` = scallop depth), never spikes.
-	func cape(y0: float, y1: float, z0: float, z1: float, w0: float, w1: float, rows: int, cols: int, ragged: bool, hem: float) -> void:
+	## waves (`fold` scales them); a ragged hem is a smooth scallop (`hem` = scallop depth), never spikes. `cx` shifts
+	## the strip sideways, `bow` pushes its middle away from the body. The last row is a thin hem band (edge 0.5).
+	## `stripe`: 0 none, 1 centre stripe in trim colour, 2 whole strip in trim colour.
+	func cape(y0: float, y1: float, z0: float, z1: float, w0: float, w1: float, rows: int, cols: int, ragged: bool, hem: float, cx := 0.0, bow := 0.0, fold := 1.0, stripe := 0) -> void:
 		var grid: Array = []
 		var out_sign := 1.0 if z0 > 0.0 else -1.0
 		for r in rows + 1:
-			var t := float(r) / float(rows)
+			var t := 1.0 if r == rows else float(r) / float(rows - 1) * 0.93
 			var line: Array[Vector3] = []
 			for c in cols + 1:
 				var u := float(c) / float(cols) * 2.0 - 1.0
 				var y := lerpf(y0, y1, t)
-				var z := lerpf(z0, z1, t) + out_sign * (0.012 * t * sin(u * 3.3 + t * 2.0) - 0.02 * (1.0 - u * u) * t)
+				var z := lerpf(z0, z1, t) + out_sign * (fold * (0.012 * t * sin(u * 3.3 + t * 2.0) + 0.011 * t * sin(u * 8.0 + 1.3) - 0.02 * (1.0 - u * u) * t) + bow * sin(PI * t))
 				if ragged:
 					y -= t * t * t * hem * (0.55 + 0.45 * sin(u * PI * 2.0 + 0.6))
 					u *= 1.0 - 0.08 * t
-				line.append(Vector3(u * lerpf(w0, w1, t), y, z))
+				line.append(Vector3(cx + u * lerpf(w0, w1, t), y, z))
 			grid.append(line)
-		var inside := Vector3(0, (y0 + y1) * 0.5, 1.0 if out_sign < 0.0 else -1.0)
+		var inside := Vector3(cx, (y0 + y1) * 0.5, 1.0 if out_sign < 0.0 else -1.0)
 		for r in rows:
 			for c in cols:
 				var e := 0.5 if r == rows - 1 else 0.0
+				var centre := (float(c) + 0.5) / float(cols) * 2.0 - 1.0
+				mark_value = 1.0 if stripe == 2 else (1.0 if stripe == 1 and absf(centre) < 0.2 else 0.0)
 				quad(grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c], inside, e)
+		mark_value = 0.0
+
+	## A flat strap along `path` (points just off the body, `normals` pointing away from it): slightly domed
+	## across its width, with edge values rising toward both borders (the shader draws leather seams there).
+	## `mark` > 0 makes cloth straps trim-coloured.
+	func band(path: Array[Vector3], normals: Array[Vector3], half_w: float, thick: float, mark := 0.0) -> void:
+		var count := path.size()
+		var left: Array[Vector3] = []
+		var mid: Array[Vector3] = []
+		var right: Array[Vector3] = []
+		for i in count:
+			var tangent := (path[mini(i + 1, count - 1)] - path[maxi(i - 1, 0)]).normalized()
+			var lateral := tangent.cross(normals[i]).normalized()
+			left.append(path[i] + lateral * half_w + normals[i] * thick * 0.4)
+			mid.append(path[i] + normals[i] * thick)
+			right.append(path[i] - lateral * half_w + normals[i] * thick * 0.4)
+		mark_value = mark
+		for i in count - 1:
+			var inside := (mid[i] + mid[i + 1]) * 0.5 - normals[i]
+			tri(left[i], mid[i], mid[i + 1], inside, 0.6, 0.0, 0.0)
+			tri(left[i], mid[i + 1], left[i + 1], inside, 0.6, 0.0, 0.6)
+			tri(mid[i], right[i], right[i + 1], inside, 0.0, 0.6, 0.6)
+			tri(mid[i], right[i + 1], mid[i + 1], inside, 0.0, 0.6, 0.0)
+		mark_value = 0.0
 
 	func to_mesh(inverse: Transform3D, flipped: bool, fit: _Fit, region: StringName) -> ArrayMesh:
 		var count := points.size()
@@ -561,6 +801,6 @@ class _Builder extends RefCounted:
 				if normal.is_zero_approx():
 					normal = Vector3.UP
 				st.set_normal(normal)
-				st.set_color(Color(edges[i + k], sways[i + k], 0.0, 1.0))
+				st.set_color(Color(edges[i + k], sways[i + k], dirts[i + k], marks[i + k]))
 				st.add_vertex(q)
 		return st.commit()
