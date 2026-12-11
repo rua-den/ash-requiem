@@ -57,6 +57,7 @@ func _waves_started(arena: Node, counter: Array) -> void:
 	arena.get("runner").wave_started.connect(func(_i: int, _t: String) -> void: counter[0] += 1)
 
 func _run() -> void:
+	IsolatedUserConfig.begin("intro_gate_smoke")
 	InputSettings.apply_saved()
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.endless = false
@@ -70,6 +71,7 @@ func _run() -> void:
 	InputSettings.apply_saved()
 	PlaytestSession.fixed_seed = -1
 	print("INTRO_GATE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	IsolatedUserConfig.end()
 	quit(1 if not _failures.is_empty() else 0)
 
 func _test_idle_then_confirm() -> void:
