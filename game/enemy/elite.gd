@@ -335,14 +335,14 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.APPROACH:
 			if target != null and not player_dead:
-				move = _approach(delta, dir, dist)
+				move = _approach(delta, dir, dist) * speed_mult
 			_face(dir, delta)
 		State.CLOSE:
 			if target == null or player_dead:
 				_end_attack()
 				state = State.APPROACH
 			else:
-				move = _close(delta, dir, dist)
+				move = _close(delta, dir, dist) * speed_mult
 				_face(dir, delta)
 		State.WINDUP:
 			if _kind != "sweep" and _timer < _windup_len * 0.5:

@@ -25,6 +25,8 @@ enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, AIRBO
 @onready var receiver: HitReceiver = $HitReceiver
 
 var state: State = State.REPOSITION
+## Walk speed factor; the arena sets it from the Hastened Dead Vow (1.0 = authored speed).
+var speed_mult := 1.0
 var last_attack_result := ""
 var attacks_started := 0
 var attacks_landed := 0
@@ -336,7 +338,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.REPOSITION:
 			if live:
-				move = _locomotion(dir, dist, pos)
+				move = _locomotion(dir, dist, pos) * speed_mult
 				_face(dir, delta)
 				if _cooldown <= 0.0 and dist <= tuning.attack_max_range:
 					_begin_windup(dir)

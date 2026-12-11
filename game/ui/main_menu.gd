@@ -12,6 +12,8 @@ var controls_menu: ControlsMenu
 var character_select: CharacterSelect
 var armory: AshArmory
 var skill_tree: AshSkillTreeScreen
+## Pre-run Vow picker (skill tree flag on only): between fighter select and a non-Training run.
+var vow_picker: VowPicker
 var _pending_mode: int = PlaytestSession.Mode.PLAY
 var _box: VBoxContainer
 var _controls_button: Button
@@ -44,6 +46,11 @@ func _ready() -> void:
 		skill_tree = AshSkillTreeScreen.new()
 		skill_tree.closed.connect(_on_skill_tree_closed)
 		add_child(skill_tree)
+		vow_picker = VowPicker.new()
+		vow_picker.visible = false
+		vow_picker.confirmed.connect(func(_ids: Array) -> void: _start(_pending_mode))
+		vow_picker.closed.connect(func() -> void: character_select.open(_pending_mode))
+		add_child(vow_picker)
 	play_button.grab_focus.call_deferred()
 
 func _build_background() -> void:
@@ -245,6 +252,10 @@ func open_character_select(mode: int) -> void:
 	character_select.open(mode)
 
 func _on_character_confirmed(_id: StringName) -> void:
+	if vow_picker != null and _pending_mode == PlaytestSession.Mode.PLAY:
+		character_select.visible = false
+		vow_picker.open()
+		return
 	_start(_pending_mode)
 
 func _on_select_closed() -> void:

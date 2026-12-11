@@ -141,13 +141,13 @@ func run_xp(style: SkillNode.Style) -> int:
 ## Banks Cinders and awards Mastery on `profile`. Cinders come from the BASE soul value only, through CinderBanking;
 ## nothing about the profile's owned nodes is read. Returns the report the results screen prints:
 ## {cinders: CinderBanking.bank() + {balance}, mastery: {style name: {xp, total, rank_before, rank}}}.
-## Runs once per tracker; a second call returns an empty dictionary.
-func settle(profile: SkillProfile, won: bool, style_rank: String, tree: SkillTree = null) -> Dictionary:
+## `vow_multiplier` is VowRun.multiplier() (1.0 without Vows). Runs once per tracker; a second call returns an empty dictionary.
+func settle(profile: SkillProfile, won: bool, style_rank: String, tree: SkillTree = null, vow_multiplier: float = 1.0) -> Dictionary:
 	if settled or profile == null:
 		return {}
 	settled = true
 	var skill_tree := tree if tree != null else SkillTree.shared()
-	var bank := CinderBanking.bank(absorbed_base_value, won, style_rank)
+	var bank := CinderBanking.bank(absorbed_base_value, won, style_rank, vow_multiplier)
 	profile.cinders += int(bank["total"])
 	bank["balance"] = profile.cinders
 	var mastery: Dictionary = {}
