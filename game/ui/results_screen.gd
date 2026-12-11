@@ -9,6 +9,8 @@ var restart_button: Button
 var menu_button: Button
 var title_label: Label
 var rows: Dictionary = {}
+## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
+var economy_box: VBoxContainer
 ## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
@@ -32,9 +34,53 @@ func show_results(stats: Dictionary) -> void:
 	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
 	_put("kills", str(int(stats.get("kills", 0))))
+	_show_economy(stats.get("economy", {}) as Dictionary)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
 	restart_button.grab_focus.call_deferred()
+
+## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
+func _show_economy(economy: Dictionary) -> void:
+	for child in economy_box.get_children():
+		economy_box.remove_child(child)
+		child.queue_free()
+	economy_box.visible = SkillTreeFlags.enabled and not economy.is_empty()
+	if not economy_box.visible:
+		return
+	var bank: Dictionary = economy.get("cinders", {})
+	_economy_row("CINDERS", "+%d" % int(bank.get("total", 0)), AshUiTheme.GOLD)
+	_economy_note("%d souls value, x%.2f style, %s" % [int(bank.get("base", 0)), float(bank.get("rank_permille", 1000)) / 1000.0,
+		"win" if int(bank.get("loss_permille", 1000)) >= 1000 else "loss pays half"])
+	var mastery: Dictionary = economy.get("mastery", {})
+	for style: StringName in SkillNode.STYLE_NAMES:
+		var entry: Dictionary = mastery.get(String(style), {})
+		var text := "+%d xp" % int(entry.get("xp", 0))
+		if int(entry.get("rank", 0)) > int(entry.get("rank_before", 0)):
+			text += "  RANK %d" % int(entry.get("rank", 0))
+		_economy_row("%s MASTERY" % String(style).to_upper(), text, AshUiTheme.INK)
+
+func _economy_row(label: String, value: String, color: Color) -> void:
+	var row := HBoxContainer.new()
+	economy_box.add_child(row)
+	var name_label := Label.new()
+	name_label.text = label
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.add_theme_font_size_override("font_size", 18)
+	name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	row.add_child(name_label)
+	var value_label := Label.new()
+	value_label.text = value
+	value_label.add_theme_font_size_override("font_size", 22)
+	value_label.add_theme_color_override("font_color", color)
+	row.add_child(value_label)
+
+func _economy_note(text: String) -> void:
+	var note := Label.new()
+	note.text = text
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	note.add_theme_font_size_override("font_size", 14)
+	note.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	economy_box.add_child(note)
 
 func accepting_input() -> bool:
 	return visible and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
@@ -84,6 +130,10 @@ func _build_once() -> void:
 		value.add_theme_color_override("font_color", AshUiTheme.INK)
 		row.add_child(value)
 		rows[entry[0]] = value
+	economy_box = VBoxContainer.new()
+	economy_box.add_theme_constant_override("separation", 4)
+	economy_box.visible = false
+	box.add_child(economy_box)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	box.add_child(gap)

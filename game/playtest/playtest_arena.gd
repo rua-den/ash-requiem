@@ -55,6 +55,8 @@ var style_meter := StyleMeter.new(SkillRuntime.style_config(StyleConfig.new()))
 var encounter: AshEncounterDef
 var runner: AshEncounterRunner
 var stats := AshRunStats.new()
+## Observes the run for the skill tree economy (Cinders, Mastery); read-only, settled only when the tree flag is on.
+var mastery := MasteryTracker.new()
 var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
@@ -270,6 +272,8 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	style_meter.advance(1)
+	if souls != null:
+		mastery.observe_souls(souls.rules.souls, grunts.size())
 	if runner != null:
 		for kind in runner.advance(delta, grunts.size()):
 			_spawn_grunt(_scene_for(kind))
@@ -410,8 +414,23 @@ func _finish(outcome: String) -> void:
 		player.get("collector").reset_input()
 	stats.observe_style(style_meter.snapshot())
 	_last_summary = stats.summary(elapsed, outcome)
+	_settle_economy(outcome == "VICTORY")
 	if results != null:
 		results.show_results(_last_summary)
+
+## Skill tree economy (flag-gated, never in Training): banks Cinders and Mastery into the saved profile and adds
+## the report to the results summary. With the flag off nothing is read or written.
+func _settle_economy(won: bool) -> void:
+	if souls != null:
+		mastery.observe_souls(souls.rules.souls, grunts.size())  # a soul that landed this very frame
+	if not SkillRuntime.active():
+		return
+	var profile := SkillRuntime.current_profile()
+	var report := mastery.settle(profile, won, String(_last_summary.get("rank", "D")))
+	if report.is_empty():
+		return
+	profile.save()
+	_last_summary["economy"] = report
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
 func restart() -> void:
@@ -454,6 +473,7 @@ func _on_grunt_died(grunt: Node) -> void:
 	grunts.erase(grunt)
 	kills += 1
 	stats.on_kill()
+	mastery.on_kill(grunt.has_meta(&"issen_kill"))  # read before the soul director consumes the flag
 	if souls != null and grunt is Node3D:
 		souls.on_enemy_died(grunt)
 	_refresh_candidates()
@@ -513,11 +533,13 @@ func _style_on_damaged(result: Dictionary) -> void:
 			style_meter.record(&"dodge")
 		"perfect_guard":
 			style_meter.record(&"perfect_guard")
+			mastery.on_perfect_guard()
 	stats.observe_style(style_meter.snapshot())
 
 func _style_on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
 	if def != null:
 		style_meter.note_weapon_switch(def.id)
+		mastery.on_weapon_used(def.id)
 
 func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
 	style_meter.record(&"issen_chain")
@@ -525,6 +547,7 @@ func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
 
 func _style_on_issen(kind: String, _target: Node) -> void:
 	style_meter.record(StringName("issen_" + kind))
+	mastery.on_issen()
 	stats.on_issen(kind)
 	stats.observe_style(style_meter.snapshot())
 
@@ -537,6 +560,7 @@ func _style_on_hit(enemy: Variant, event: Dictionary) -> void:
 	if enemy is Object and is_instance_valid(enemy):
 		target = StringName(str((enemy as Object).get_instance_id()))
 	style_meter.record(&"hit", StringName(move), target)
+	mastery.on_hit(move)
 	stats.observe_style(style_meter.snapshot())
 
 func _style_on_died(_enemy: Variant = null) -> void:

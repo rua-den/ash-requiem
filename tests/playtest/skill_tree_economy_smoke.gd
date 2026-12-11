@@ -1,0 +1,317 @@
+extends SceneTree
+
+# Skill tree economy (S5 groundwork): end-of-run Cinder banking and Mastery xp, behind SkillTreeFlags.
+#   godot --headless --path . --script res://tests/playtest/skill_tree_economy_smoke.gd
+# Writes only to a throwaway user:// profile; the real user://skills.cfg is never touched.
+
+const ARENA := "res://game/playtest/playtest_arena.tscn"
+const SOUL_TUNING := "res://game/souls/soul_tuning.tres"
+const PROFILE_PATH := "user://iso_skill_economy_profile.cfg"
+const SEED := 4242
+
+var _failures: Array[String] = []
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(label)
+		print("FAIL ", label)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func _run() -> void:
+	IsolatedUserConfig.begin("skill_economy")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true
+	PlaytestSession.endless = false
+	PlaytestSession.fixed_seed = SEED
+	SkillProfile.config_path = PROFILE_PATH
+	_wipe()
+	_test_banking()
+	_test_tracker_caps()
+	_test_tracker_events()
+	_test_income_ignores_tree()
+	await _test_arena()
+	_wipe()
+	SkillTreeFlags.enabled = false
+	SkillRuntime.profile = null
+	PlaytestSession.fixed_seed = -1
+	IsolatedUserConfig.end()
+	print("SKILL_TREE_ECONOMY_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	quit(1 if not _failures.is_empty() else 0)
+
+func _wipe() -> void:
+	if FileAccess.file_exists(PROFILE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(PROFILE_PATH))
+
+# --- pure banking ----------------------------------------------------------------------------------
+
+func _test_banking() -> void:
+	_check(CinderBanking.bank(40, true, "S")["total"] == 50, "rank S pays x1.25")
+	_check(CinderBanking.bank(40, true, "A")["total"] == 44, "rank A pays x1.1")
+	_check(CinderBanking.bank(40, true, "B")["total"] == 40 and CinderBanking.bank(40, true, "D")["total"] == 40, "other ranks pay x1")
+	_check(CinderBanking.bank(40, false, "S")["total"] == 25, "a loss pays half before the rank multiplier")
+	_check(CinderBanking.bank(10000, true, "S")["total"] == 200 and CinderBanking.RUN_CAP == 200, "one run never banks more than 200")
+
+# --- tracker: caps ---------------------------------------------------------------------------------
+
+func _soul(id: int, value: int, flying: bool) -> Dictionary:
+	return {"id": id, "value": value, "arrive_tick": 100 if flying else -1}
+
+func _test_tracker_caps() -> void:
+	var t := MasteryTracker.new()
+	for i in 500:
+		t.on_hit("launcher_hit")
+	_check(t.run_xp(SkillNode.Style.EDGE) == MasteryTracker.DISTINCT_MOVE_XP + MasteryTracker.AERIAL_HITS_PER_MOVE * MasteryTracker.AERIAL_HIT_XP,
+		"spamming one launcher pays one distinct move plus %d aerial hits (%d xp)" % [MasteryTracker.AERIAL_HITS_PER_MOVE, t.run_xp(SkillNode.Style.EDGE)])
+	for i in 500:
+		t.on_hit("air_light_%d_hit" % i)
+		t.on_hit("move_%d_hit" % i)
+		t.on_weapon_used(StringName("w%d" % i))
+		t.on_perfect_guard()
+		t.on_issen()
+		t.on_kill(true)
+	_check(t.run_xp(SkillNode.Style.EDGE) == MasteryTracker.RUN_XP_CAP, "Edge stops at the per-run cap")
+	_check(t.run_xp(SkillNode.Style.VIGIL) == MasteryTracker.RUN_XP_CAP, "Vigil stops at the per-run cap")
+	var grinder := MasteryTracker.new()
+	for i in 500:
+		grinder.on_perfect_guard()
+	_check(grinder.run_xp(SkillNode.Style.VIGIL) == MasteryTracker.PERFECT_GUARD_XP * MasteryTracker.PERFECT_GUARD_PAID, "perfect guard xp has a paid-events limit")
+	var pyre := MasteryTracker.new()
+	for i in 200:
+		pyre.observe_souls([_soul(i + 1, 1, true)], 5)
+		pyre.observe_souls([], 5)
+	_check(pyre.run_xp(SkillNode.Style.PYRE) <= MasteryTracker.RUN_XP_CAP and pyre.souls_absorbed == 200 and pyre.absorbed_base_value == 200,
+		"Pyre xp is capped while every absorbed soul still counts for Cinders (xp %d)" % pyre.run_xp(SkillNode.Style.PYRE))
+	_check(MasteryTracker.is_aerial_move("launcher_hit") and MasteryTracker.is_aerial_move("slam_hit") and MasteryTracker.is_aerial_move("air_finisher_hit")
+		and MasteryTracker.is_aerial_move("bow_air_shot_hit") and not MasteryTracker.is_aerial_move("light_opener_hit"), "aerial move classification")
+
+# --- tracker: event rules ----------------------------------------------------------------------------
+
+func _test_tracker_events() -> void:
+	var t := MasteryTracker.new()
+	t.on_hit("light_opener_hit")
+	t.on_hit("light_opener_hit")
+	t.on_hit("light_follow_hit")
+	_check(t.run_xp(SkillNode.Style.EDGE) == 2 * MasteryTracker.DISTINCT_MOVE_XP, "Edge: only the first use of a move counts as variety")
+	t.on_weapon_used(&"katana")
+	t.on_weapon_used(&"katana")
+	_check(t.run_xp(SkillNode.Style.EDGE) == 2 * MasteryTracker.DISTINCT_MOVE_XP + MasteryTracker.NEW_WEAPON_XP, "Edge: a weapon pays once")
+	t.on_kill(false)
+	_check(t.run_xp(SkillNode.Style.VIGIL) == 0, "a normal kill is not a Vigil action")
+	t.on_kill(true)
+	t.on_perfect_guard()
+	t.on_issen()
+	_check(t.run_xp(SkillNode.Style.VIGIL) == MasteryTracker.ISSEN_KILL_XP + MasteryTracker.PERFECT_GUARD_XP + MasteryTracker.ISSEN_STRIKE_XP, "Vigil: Issen kill, perfect guard, Issen strike")
+
+	# Souls: only a soul that vanishes while in flight was absorbed; an expired one is not Cinder income.
+	var s := MasteryTracker.new()
+	s.observe_souls([_soul(1, 1, false), _soul(2, 3, false)], 0)
+	s.observe_souls([_soul(2, 3, true)], 0)  # soul 1 expired grounded, soul 2 launched
+	s.observe_souls([], 0)  # soul 2 arrived with nobody alive
+	_check(s.absorbed_base_value == 3 and s.souls_absorbed == 1, "only the soul that flew in counts (value %d)" % s.absorbed_base_value)
+	_check(s.run_xp(SkillNode.Style.PYRE) == 0, "Pyre: absorbing with no enemies alive earns no xp")
+	s.observe_souls([_soul(3, 1, true)], 1)
+	s.observe_souls([], 1)
+	_check(s.run_xp(SkillNode.Style.PYRE) == MasteryTracker.ABSORB_SOUL_XP, "Pyre: absorb with an enemy alive pays")
+	s.observe_souls([_soul(4, 1, true)], MasteryTracker.PRESSURE_ENEMIES)
+	s.observe_souls([], MasteryTracker.PRESSURE_ENEMIES)
+	_check(s.run_xp(SkillNode.Style.PYRE) == 2 * MasteryTracker.ABSORB_SOUL_XP + MasteryTracker.PRESSURE_BONUS_XP, "Pyre: pressure pays extra")
+
+	# Settlement: ranks follow the shared thresholds, a tracker settles once.
+	var tree := SkillTree.shared()
+	var profile := SkillProfile.new()
+	profile.mastery_xp = {"edge": 190}
+	var edge := MasteryTracker.new()
+	for i in 4:
+		edge.on_hit("move_%d_hit" % i)  # 12 xp
+	var report := edge.settle(profile, true, "B", tree)
+	_check(profile.mastery_rank(SkillNode.Style.EDGE, tree) == 1 and int((report["mastery"] as Dictionary)["edge"]["rank"]) == 1
+		and int((report["mastery"] as Dictionary)["edge"]["rank_before"]) == 0, "190 + 12 xp crosses the 200 threshold to rank 1")
+	_check(edge.settle(profile, true, "B", tree).is_empty() and int(profile.mastery_xp["edge"]) == 202, "a tracker settles only once")
+
+# --- the tree never changes income ---------------------------------------------------------------------
+
+func _all_nodes_profile(tree: SkillTree) -> SkillProfile:
+	var profile := SkillProfile.new()
+	for node in tree.nodes:
+		profile.unlocked[String(node.id)] = "a" if node.has_fork() else ""
+	profile.mastery_xp = {"edge": 1500, "vigil": 1500, "pyre": 1500}
+	return profile
+
+func _fed_tracker() -> MasteryTracker:
+	var t := MasteryTracker.new()
+	for i in 20:
+		t.observe_souls([_soul(i + 1, 3 if i % 4 == 0 else 1, true)], 2)
+		t.observe_souls([], 2)
+	return t
+
+func _test_income_ignores_tree() -> void:
+	var tree := SkillTree.shared()
+	var empty := SkillProfile.new()
+	var maxed := _all_nodes_profile(tree)
+	empty.cinders = 7
+	maxed.cinders = 7
+	for rank in ["S", "A", "C"]:
+		for won in [true, false]:
+			var a := _fed_tracker().settle(_copy(empty), won, rank, tree)
+			var b := _fed_tracker().settle(_copy(maxed), won, rank, tree)
+			_check(int((a["cinders"] as Dictionary)["total"]) == int((b["cinders"] as Dictionary)["total"]) and (a["cinders"] as Dictionary)["total"] > 0,
+				"income is the same with every node owned (rank %s, won %s)" % [rank, str(won)])
+	# Owned nodes do not leak into the base number either: tuned souls are worth the same base value.
+	var tuned := SkillApplier.apply(SkillRuntime.enabled_only(maxed, tree), [], {&"soul": load(SOUL_TUNING)}).get(&"soul") as AshSoulTuning
+	var base := load(SOUL_TUNING) as AshSoulTuning
+	_check(tuned.grunt_value == base.grunt_value and tuned.elite_value == base.elite_value, "no tree effect touches soul base value")
+
+func _copy(source: SkillProfile) -> SkillProfile:
+	var copy := SkillProfile.new()
+	copy.cinders = source.cinders
+	copy.unlocked = source.unlocked.duplicate()
+	copy.mastery_xp = source.mastery_xp.duplicate()
+	return copy
+
+# --- through the real arena ----------------------------------------------------------------------------
+
+func _new_arena() -> Node:
+	var arena := (load(ARENA) as PackedScene).instantiate()
+	root.add_child(arena)
+	current_scene = arena
+	return arena
+
+func _free_arena(arena: Node) -> void:
+	arena.queue_free()
+	current_scene = null
+	await _frames(3)
+
+func _wait_ready(arena: Node) -> void:
+	for i in 240:
+		await physics_frame
+		if bool(arena.get("ready_ok")):
+			break
+	var player: Node = arena.get("player")
+	player.set("max_health", 99999.0)
+	player.set("health", 99999.0)
+
+## Plays a scripted mini run: some Edge/Vigil actions, then 8 grunt souls and 1 elite soul absorbed with enemies
+## alive, then the encounter ends. Returns the arena's summary after `_finish`.
+func _scripted_run(training: bool, outcome: String) -> Dictionary:
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING if training else PlaytestSession.Mode.PLAY
+	SkillRuntime.profile = null
+	var arena := _new_arena()
+	await _wait_ready(arena)
+	for i in 600:
+		if not (arena.get("grunts") as Array).is_empty():
+			break
+		await physics_frame
+	var player: Node = arena.get("player")
+	var grunt: Node = (arena.get("grunts") as Array)[0] if not (arena.get("grunts") as Array).is_empty() else null
+	if grunt != null:
+		for move in ["light_opener_hit", "launcher_hit", "air_light_1_hit"]:
+			grunt.hit_taken.emit(grunt, {"style_event": move})
+	for i in 3:
+		player.damaged.emit({"outcome": "perfect_guard", "damage": 0.0})
+	player.issen_performed.emit("true", null)
+	player.issen_performed.emit("true", null)
+	var souls: AshSoulDirector = arena.get("souls")
+	var motor := player.get_node("Motor") as Node3D
+	for i in 8:
+		souls.rules.spawn(motor.global_position + Vector3(2.0 + i * 0.4, 0, 0), souls.rules.value_for(false), souls.tick)
+	souls.rules.spawn(motor.global_position + Vector3(0, 0, 3.0), souls.rules.value_for(true), souls.tick)
+	souls.rules.absorbing = true
+	souls.rules.absorb_start_tick = souls.tick
+	for i in 300:
+		await physics_frame
+		if souls.rules.souls.is_empty():
+			break
+	var expected_ok: bool = souls.rules.souls.is_empty()
+	_check(expected_ok, "the scripted absorb pulled every soul in")
+	(arena.get("stats") as AshRunStats).best_rank = "S"
+	(arena.get("stats") as AshRunStats).best_rank_index = 99
+	arena.call("_finish", outcome)
+	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
+	summary["_results_economy_visible"] = (arena.get("results") as AshResultsScreen).economy_box.visible
+	summary["_results_text"] = _economy_text(arena.get("results") as AshResultsScreen)
+	summary["_tracker_value"] = (arena.get("mastery") as MasteryTracker).absorbed_base_value
+	await _free_arena(arena)
+	return summary
+
+func _economy_text(results: AshResultsScreen) -> String:
+	var text := ""
+	for node in results.economy_box.find_children("*", "Label", true, false):
+		text += (node as Label).text + "|"
+	return text
+
+func _expected_base() -> int:
+	var tuning := load(SOUL_TUNING) as AshSoulTuning
+	return 8 * tuning.grunt_value + tuning.elite_value
+
+func _test_arena() -> void:
+	var expected_total := int(CinderBanking.bank(_expected_base(), true, "S")["total"])
+
+	# Flag OFF: nothing is banked, nothing is written, the results screen shows no economy.
+	SkillTreeFlags.enabled = false
+	_wipe()
+	var off := await _scripted_run(false, "VICTORY")
+	_check(not off.has("economy"), "flag off: the summary carries no economy report")
+	_check(not bool(off["_results_economy_visible"]) and String(off["_results_text"]) == "", "flag off: results screen shows no Cinders or Mastery lines")
+	_check(not FileAccess.file_exists(PROFILE_PATH), "flag off: no profile file is written")
+	_check(SkillRuntime.profile == null, "flag off: the profile is not even loaded")
+	_check(int(off["_tracker_value"]) == _expected_base(), "the tracker still counts base soul value with the flag off (%d)" % int(off["_tracker_value"]))
+
+	# Flag ON in Training: still nothing.
+	SkillTreeFlags.enabled = true
+	var training := await _scripted_run(true, "VICTORY")
+	_check(not training.has("economy") and not FileAccess.file_exists(PROFILE_PATH), "Training banks nothing even with the flag on")
+
+	# Flag ON, empty profile.
+	var on := await _scripted_run(false, "VICTORY")
+	_check(on.has("economy"), "flag on: the summary carries the economy report")
+	var cinders: Dictionary = (on.get("economy", {}) as Dictionary).get("cinders", {})
+	var mastery: Dictionary = (on.get("economy", {}) as Dictionary).get("mastery", {})
+	_check(int(cinders.get("base", -1)) == _expected_base(), "banked from base soul value (%s)" % str(cinders.get("base")))
+	_check(int(cinders.get("total", -1)) == expected_total and expected_total > 0, "rank S win banks %d Cinders (%s)" % [expected_total, str(cinders.get("total"))])
+	_check(int((mastery.get("edge", {}) as Dictionary).get("xp", -1)) == 3 * MasteryTracker.DISTINCT_MOVE_XP + 2 * MasteryTracker.AERIAL_HIT_XP, "Edge xp from the three distinct hits, two aerial")
+	_check(int((mastery.get("vigil", {}) as Dictionary).get("xp", -1)) == 3 * MasteryTracker.PERFECT_GUARD_XP + 2 * MasteryTracker.ISSEN_STRIKE_XP, "Vigil xp from perfect guards and Issen")
+	_check(int((mastery.get("pyre", {}) as Dictionary).get("xp", 0)) > 0, "Pyre xp from absorbing with enemies alive")
+	_check(bool(on["_results_economy_visible"]) and String(on["_results_text"]).contains("+%d" % expected_total) and String(on["_results_text"]).contains("EDGE MASTERY"),
+		"flag on: results screen shows Cinders and Mastery (%s)" % String(on["_results_text"]))
+	var saved := SkillProfile.load_profile(PROFILE_PATH)
+	_check(saved.cinders == expected_total and int(saved.mastery_xp.get("edge", 0)) == int((mastery["edge"] as Dictionary)["xp"]), "the profile persisted Cinders and Mastery")
+
+	# A second run adds on top (Cinders spend elsewhere; here: accumulation) and a run with every node owned pays the same.
+	var second := await _scripted_run(false, "VICTORY")
+	_check(int(((second["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == expected_total
+		and SkillProfile.load_profile(PROFILE_PATH).cinders == 2 * expected_total, "a second run banks on top of the first")
+	_wipe()
+	var owned := SkillProfile.new()
+	for id in ["pyre_open_hand", "pyre_quicker_rite", "vigil_steady_guard"]:
+		var node := SkillTree.shared().find(StringName(id))
+		_check(node != null, "demo node %s exists" % id)
+		if node != null:
+			owned.unlocked[id] = "a" if node.has_fork() else ""
+	owned.save(PROFILE_PATH)
+	var with_nodes := await _scripted_run(false, "VICTORY")
+	_check(int(((with_nodes["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == expected_total
+		and SkillProfile.load_profile(PROFILE_PATH).cinders == expected_total, "owning tree nodes does not change the run's Cinder income")
+
+	# A loss pays half.
+	_wipe()
+	var loss := await _scripted_run(false, "DEFEAT")
+	var loss_total := int(((loss["economy"] as Dictionary)["cinders"] as Dictionary)["total"])
+	_check(loss_total == int(CinderBanking.bank(_expected_base(), false, "S")["total"]) and loss_total < expected_total, "a defeat banks the reduced amount (%d)" % loss_total)
+
+	# Corrupted profile file: falls back to an empty profile, then the run banks into a fresh valid file.
+	var file := FileAccess.open(PROFILE_PATH, FileAccess.WRITE)
+	file.store_string("[skills]\nversion=1\ncinders=\"lots\"\nunlocked=[1,2\n")
+	file.close()
+	var corrupt := await _scripted_run(false, "VICTORY")
+	_check(corrupt.has("economy") and int(((corrupt["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == expected_total, "corrupt profile: the run still banks")
+	var healed := SkillProfile.load_profile(PROFILE_PATH)
+	_check(healed.cinders == expected_total, "corrupt profile: replaced by a valid file holding only this run's Cinders")
+	SkillTreeFlags.enabled = false
