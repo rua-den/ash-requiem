@@ -3,6 +3,8 @@ extends Node3D
 signal damaged(result: Dictionary)
 signal died
 signal issen_performed(kind: String, target: Node)
+## A follow-up Issen landed inside the chain window; count >= 2 (chain length so far), kind is the link's Issen kind.
+signal issen_chain(count: int, kind: String, target: Node)
 ## Emitted when a dodge press is refused; reason is "no_charge" (economy spent / lockout).
 signal dodge_denied(reason: String)
 ## slot = new active slot; cancel = switched out of a running action (switch-cancel).
@@ -145,6 +147,9 @@ var _issen_left := 0
 var _issen_total := 0
 var _issen_kind := ""
 var _issen_target: Node
+var _chain_count := 0
+var _chain_until_tick := -1000
+var _chain_targets: Array[int] = []
 var _issen_from := Vector3.ZERO
 var _issen_to := Vector3.ZERO
 var _issen_face := Vector3.ZERO
@@ -620,6 +625,7 @@ func _clear_combat_state() -> void:
 	_lunge_speed = 0.0
 	_issen_left = 0
 	_issen_target = null
+	_chain_reset()
 	_deflect_until_tick = -1000
 	_deflect_target = null
 	_zip_left = 0
@@ -1454,6 +1460,8 @@ func _issen_candidate() -> Node:
 		var state: Dictionary = _cue_state.get((candidate as Object).get_instance_id(), {})
 		if bool(state.get("locked", false)):
 			continue
+		if _chain_open() and _chain_targets.has((candidate as Object).get_instance_id()):
+			continue
 		var pos: Vector3 = threat.get("position") if threat.get("position") is Vector3 else Vector3.INF
 		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > _issen_range():
 			continue
@@ -1534,11 +1542,46 @@ func _finish_issen() -> void:
 	var target := _issen_target
 	var kind := _issen_kind
 	_issen_target = null
+	var link := _chain_advance(target)
+	var payload := _issen_payload(kind)
+	if link > 1:
+		var scale := 1.0 + AshChainIssenTuning.shared().payload_bonus_per_link * float(link - 1)
+		payload["damage"] = float(payload.get("damage", 0.0)) * scale
+		payload["posture"] = float(payload.get("posture", 0.0)) * scale
+		payload["chain"] = link
 	if is_instance_valid(target) and target.has_method("receive_issen"):
-		target.call("receive_issen", kind, _issen_payload(kind))
+		target.call("receive_issen", kind, payload)
 	_start_slowmo()
 	_rigs_call("on_issen", [kind])
 	issen_performed.emit(kind, target)
+	if link > 1:
+		issen_chain.emit(link, kind, target)
+
+## True while a completed Issen's follow-up window is still open and the cap is not reached.
+func _chain_open() -> bool:
+	return _chain_count > 0 and _chain_count < AshChainIssenTuning.shared().max_chain and physics_tick <= _chain_until_tick
+
+func chain_count() -> int:
+	return _chain_count if physics_tick <= _chain_until_tick else 0
+
+## Registers a completed Issen and returns its chain link (1 = fresh chain). Repeated targets cannot extend a chain.
+func _chain_advance(target: Node) -> int:
+	var tuning := AshChainIssenTuning.shared()
+	var id := target.get_instance_id() if is_instance_valid(target) else 0
+	if _chain_open() and (id == 0 or not _chain_targets.has(id)):
+		_chain_count += 1
+	else:
+		_chain_reset()
+		_chain_count = 1
+	if id != 0:
+		_chain_targets.append(id)
+	_chain_until_tick = physics_tick + tuning.window_ticks
+	return _chain_count
+
+func _chain_reset() -> void:
+	_chain_count = 0
+	_chain_until_tick = -1000
+	_chain_targets.clear()
 
 func _start_slowmo() -> void:
 	if not is_inside_tree():
