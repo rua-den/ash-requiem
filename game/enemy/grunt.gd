@@ -44,7 +44,7 @@ const YANK_STUN := 0.45
 
 enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK, AIRBORNE, GETUP }
 
-@onready var mesh: MeshInstance3D = get_node_or_null("Mesh") as MeshInstance3D
+@onready var model: AshEnemyModel = get_node_or_null("Body/Model") as AshEnemyModel
 @onready var telegraph: Node3D = $Telegraph
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var receiver: HitReceiver = $HitReceiver
@@ -149,14 +149,13 @@ func _collect_materials() -> void:
 	_mats.clear()
 	_all_mats.clear()
 	var parts: Array = []
-	if mesh != null:
-		parts.append(mesh)
 	var body := get_node_or_null("Body")
 	if body is Node3D:
 		_body_rest_scale = (body as Node3D).scale
 	if body != null:
 		for n in body.find_children("*", "MeshInstance3D", true, false):
-			parts.append(n)
+			if not AshEnemyModel.owns(n as MeshInstance3D):
+				parts.append(n)
 	for part in parts:
 		var m := _convert_part(part as MeshInstance3D)
 		_mats.append({"mat": m, "base": m.get_shader_parameter(&"albedo")})
@@ -166,6 +165,8 @@ func _collect_materials() -> void:
 			_convert_part(n as MeshInstance3D)
 			# Small trim pieces (eyes, belt, flag): their shadows are invisible but cost a shadow-pass draw each.
 			(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if model != null:
+		model.register_materials(_mats, _all_mats)
 	if not _mats.is_empty():
 		_base_color = _mats[0]["base"]
 
@@ -237,6 +238,36 @@ func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	_seen_hits = receiver.hit_count
 	_on_hit()
 	return {"killed": receiver.health <= 0.0, "posture_broken": false}
+
+## Read-only snapshot for the model animator: {phase, attack, progress (windup 0..1), hits, getup_left}.
+func presentation_info() -> Dictionary:
+	var phase := "idle"
+	var progress := 0.0
+	match state:
+		State.WINDUP:
+			phase = "windup"
+			progress = clampf(_timer / maxf(_windup_len, 0.001), 0.0, 1.0)
+		State.ACTIVE:
+			phase = "active"
+		State.LINK:
+			phase = "link"
+		State.RECOVERY:
+			phase = "recovery"
+		State.HITSTUN:
+			phase = "hitstun"
+		State.STAGGER:
+			phase = "stagger"
+		State.AIRBORNE:
+			phase = "airborne"
+		State.GETUP:
+			phase = "getup"
+		State.DEAD:
+			phase = "dead"
+	return {"phase": phase, "attack": _attack_tag(), "progress": progress, "hits": receiver.hit_count if receiver != null else 0, "getup_left": air.getup_left}
+
+## Which attack the model should play (clip choice only).
+func _attack_tag() -> String:
+	return "strike_%d" % _strike_idx
 
 func get_state_label() -> String:
 	if state == State.WINDUP:
@@ -672,12 +703,11 @@ func _tick_death(delta: float) -> void:
 		_armor_label.visible = false
 	for m in _all_mats:
 		(m as ShaderMaterial).set_shader_parameter(&"dissolve", k)
-	var sag := Vector3(1.0 + 0.06 * k, 1.0 - 0.3 * k, 1.0 + 0.06 * k)
-	var body := get_node_or_null("Body") as Node3D
-	if body != null:
-		body.scale = _body_rest_scale * sag
-	if mesh != null:
-		mesh.scale = sag
+	if model == null: # a rigged body plays its own death clip; the primitive one sags
+		var sag := Vector3(1.0 + 0.06 * k, 1.0 - 0.3 * k, 1.0 + 0.06 * k)
+		var body := get_node_or_null("Body") as Node3D
+		if body != null:
+			body.scale = _body_rest_scale * sag
 	if k >= 1.0:
 		if recycler.is_valid():
 			recycler.call(self)
@@ -731,8 +761,8 @@ func reset_for_reuse() -> void:
 	var body := get_node_or_null("Body") as Node3D
 	if body != null:
 		body.scale = _body_rest_scale
-	if mesh != null:
-		mesh.scale = Vector3.ONE
+	if model != null:
+		model.reset_pose()
 	for e in _mats:
 		var m: ShaderMaterial = e["mat"]
 		m.set_shader_parameter(&"albedo", e["base"])
@@ -872,9 +902,6 @@ func _apply_visuals() -> void:
 	var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
 	var sq := _punch_amount * sin(k * PI)
 	var squash := Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
-	if mesh != null:
-		mesh.position.y = 0.9 + (0.15 if state == State.WINDUP else 0.0)
-		mesh.scale = squash
 	var body := get_node_or_null("Body") as Node3D
 	if body != null:
 		body.scale = _body_rest_scale * squash
