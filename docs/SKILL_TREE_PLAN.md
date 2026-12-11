@@ -57,12 +57,12 @@ Shared tree, weapon-agnostic by default; weapon-flavoured nodes only change that
 9. T6 Unbroken Vow (capstone, needs 7 and 8): a True Issen on an elite adds posture damage equal to a Deflect Issen; never bypasses elite rules.
 
 ### Pyre (souls, style)
-1. T1 Open Hand (root): `absorb_range` +1.0 m (finite base 8 m / 3 souls while the tree is on).
+1. T1 Open Hand (root): absorbed souls fly faster, `soul_flight_speed` +1.5 m/s (cap 15). Absorb itself stays unlimited in every mode.
 2. T2 Quicker Rite (needs 1): `absorb_commit_ticks` -3 (still interruptible, still a commitment).
 3. T2 Grave Harvest (needs 1), gravechain: souls from enemies killed after a chain pull live +60 ticks longer.
 4. T3 Richer Souls (needs 2): `heal_per_value` +0.5 (cap `max_heal_per_absorb` unchanged).
 5. T3 Slow Embers (needs 3): style decay grace +20 ticks (`decay_grace_ticks`).
-6. T4 Greater Hold (needs 4 and 5): `max_souls_per_absorb` +1 (cap 4).
+6. T4 Greater Hold (needs 4 and 5): A `max_heal_per_absorb` +2 (cap 20), B `max_live_souls` +2 (cap 16).
 7. T5 Weapon Rhythm (needs 6): switching weapons inside a combo window counts as a distinct move for style novelty.
 8. T5 Pressure Reward (needs 6): `pressure_cap` +0.05.
 9. T6 Pyre Ledger (capstone, needs 7 and 8): souls from an Issen kill heal as `elite_value` once per wave. Heal only, no Cinder effect.
@@ -80,6 +80,7 @@ Shared tree, weapon-agnostic by default; weapon-flavoured nodes only change that
 - No node adds raw damage above +12% total (tree uses +8%), no node adds health above +10%, none changes enemy stats.
 - No node removes a contract cost: Issen stays risky, absorption stays manual and interruptible, cancels stay authored per action, aerial stays bounded by juggle decay and action limits.
 - Perfect guard plus Issen/Deflect windows grow by at most 2 ticks in total; waiting must never become optimal (contract section 1).
+- The tree only buffs, never nerfs: every effect moves its field in the player-benefit direction (validator `LOWER_IS_BETTER` lists the fields where smaller is better), so owning a node can never leave the player worse off than not owning it. Nodes never introduce a finite limit on something that is unlimited today.
 - Cinder gain is independent of tree effects (no income snowball).
 - Every node must either shift a trade-off or reward skill (precision, variety); pure "more" nodes are rejected in review.
 - Training mode and replays ignore the tree unless the recorded loadout hash says otherwise, so determinism fixtures stay valid.

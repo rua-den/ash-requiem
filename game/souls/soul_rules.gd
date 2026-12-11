@@ -62,22 +62,17 @@ func expire(tick: int) -> Array[int]:
 	souls = keep
 	return gone
 
-## Ids of souls an absorb would pull now, nearest first: souls not already in flight, within `absorb_range_m`
-## (0 = unlimited) and at most `max_souls_per_absorb` of them (0 = unlimited).
+## Ids of souls an absorb would pull now, nearest first: every soul not already in flight (absorb is unlimited).
 func souls_in_range(pos: Vector3) -> Array[int]:
 	var found: Array = []
 	for soul in souls:
 		if int(soul["arrive_tick"]) >= 0:
 			continue
 		var dist := _flat_distance(pos, soul["pos"])
-		if tuning.absorb_range_m > 0.0 and dist > tuning.absorb_range_m:
-			continue
 		found.append([dist, int(soul["id"])])
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	var ids: Array[int] = []
 	for entry in found:
-		if tuning.max_souls_per_absorb > 0 and ids.size() >= tuning.max_souls_per_absorb:
-			break
 		ids.append(int(entry[1]))
 	return ids
 

@@ -9,6 +9,12 @@ const VOW_RULES: Dictionary = {
 	&"enemy_speed_mult": {"neutral": 1.0, "harsh": 1},
 	&"first_elite_wave": {"neutral": 2.0, "harsh": -1},
 }
+## Fields where a SMALLER value is better for the player. Every other field a Pyre / Vigil node touches is larger-is-better.
+## "Tree only buffs, never nerfs": no node effect may move its field the wrong way.
+const LOWER_IS_BETTER: Array[String] = [
+	"soul.absorb_startup_ticks",
+	"guard.guard_chip",
+]
 ## Tuning fields a Vow may touch, and the direction that makes the run harder.
 const VOW_FIELDS: Dictionary = {
 	"soul.lifetime_ticks": -1,
@@ -108,11 +114,18 @@ static func _check_node(tree: SkillTree, node: SkillNode, ids: Dictionary, probl
 	for variant in node.all_variants():
 		for effect: SkillEffect in variant:
 			problems.append_array(_field_problems(effect, label, node.weapon, false))
+			if node.style != SkillNode.Style.EDGE and not effect.pending_field and not benefits_player(effect):
+				problems.append("%s: %s would nerf the player (tree only buffs)" % [label, effect.limit_key()])
 	if node.has_fork():
 		var a := _power(node.fork_a)
 		var b := _power(node.fork_b)
 		if absf(a - b) > tree.fork_tolerance * maxf(a, b):
 			problems.append("%s: fork power A %.2f vs B %.2f exceeds tolerance" % [label, a, b])
+
+## True when the effect moves its field toward the player-benefit direction (see LOWER_IS_BETTER).
+static func benefits_player(effect: SkillEffect) -> bool:
+	var delta := effect.signed_delta()
+	return delta < 0.0 if LOWER_IS_BETTER.has(effect.limit_key()) else delta > 0.0
 
 static func _power(effects: Array[SkillEffect]) -> float:
 	var total := 0.0
