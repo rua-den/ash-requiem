@@ -21,7 +21,7 @@ tier = 1
 cost = 10
 requires = Array[StringName]([])
 display_name = "Honed Edge"
-description = "Damage +4% (plan: light hits; mapped to the character damage multiplier)."
+description = "Damage +4%."
 effects = Array[ExtResource("1")]([SubResource("eff_1")])
 mastery_rank_required = 0
 
@@ -297,7 +297,7 @@ tier = 2
 cost = 20
 requires = Array[StringName]([&"vigil_steady_guard"])
 display_name = "Thin Margin"
-description = "A: perfect guard window +1 tick. B: dodge invulnerability +1 tick. (window budget 1 of 2)"
+description = "A: perfect guard window +1 tick. B: dodge invulnerability +1 tick."
 fork_a = Array[ExtResource("1")]([SubResource("eff_26")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_27")])
 mastery_rank_required = 0
@@ -443,7 +443,7 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"vigil_longer_breath"])
 display_name = "Deflect Echo"
-description = "Follow-up Issen window +1 tick (mapped to Chain Issen window_ticks; window budget 2 of 2)."
+description = "Follow-up Issen window +1 tick."
 effects = Array[ExtResource("1")]([SubResource("eff_41")])
 mastery_rank_required = 2
 

@@ -109,7 +109,7 @@ func _build_menu() -> void:
 	_add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
 	if SkillTreeFlags.enabled:
-		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre nodes (Edge and Vigil follow).", _on_skill_tree)
+		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre and Vigil nodes (Edge follows).", _on_skill_tree)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
