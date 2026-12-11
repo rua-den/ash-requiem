@@ -1,6 +1,6 @@
 # Architecture Hardening V2
 
-Status: IN PROGRESS. Baseline and documentation lanes started after plan review.
+Status: IN PROGRESS. Baseline and code map are in place. The first targeting extraction is implemented and verified headless.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
 
 ## Evidence and risks
@@ -18,7 +18,7 @@ Initial main-branch inspection (2026-12-11): player.gd 1602 lines, grunt.gd 883,
 - Godot 4.7.2 stable, Linux x86-64, Python 3.12.16. `python scripts/inspect_architecture.py --ref e67f2a2f --summary` reports 422 tracked source files, 61,867 physical lines and 1,236 static dependency pairs. Omit `--summary` for per-file edges and runtime call sites. The static graph does not resolve dynamic receivers or UID-only references.
 - P2-F04 targeting and P3-F01 light chain each produced 480 consecutive physics ticks at 60 Hz in two headless runs. State and event records matched after excluding render records, timestamps, machine paths, rendered-frame counts, and the debug FPS counter and label.
 - The production lock smoke captured 24 byte-identical checkpoints across three isolated user-data runs. To reproduce, run `ASH_TARGET_LOCK_TRACE=1 godot --headless --path . --script res://tests/playtest/target_lock_smoke.gd` and compare the complete lines beginning with `TARGET_LOCK_TRACE `. The baseline SHA-256 of those lines is `72e5a6b62268c98ec5b1793234c97fd23347749e4f722b8c95e1b08214ef6e9c`.
-- The first full baseline test runner exposed a scheduling failure in `P2-F02-T09`. A fresh user-data rerun passed. Track the fixture correction separately from production refactors.
+- The first full baseline test runner exposed a scheduling failure in `P2-F02-T09`. The motor fixture now flushes queued test input before checking the physics ticks. The fix preserves all 40 motor assertions. The corrected runner passed 14 probes and the baseline passed all 53 playtest smokes.
 
 ## Stage 1 — AI context and documentation
 - Reconcile README with PROJECT_STATUS.json and actual build; clarify status is bookkeeping, not a gate.
@@ -35,6 +35,13 @@ Keep player.gd as composition root and compatibility facade. Extract one cohesiv
 4. Weapon controller: slots, switching, carry, charge and rig notifications; isolate presentation adapter where appropriate.
 5. Aerial and ability coordination: only extract if baseline dependency audit confirms a clean seam.
 Each extraction gets its own commit, focused tests and replay comparison. Do not split tightly coupled state merely to hit a line count. Avoid new autoloads, service locators, circular dependencies or duplicated mutable state. Retain public signals/methods and scene compatibility until callers are migrated deliberately.
+
+### First targeting extraction
+
+- `game/player/player_targeting.gd` owns roster configuration, candidate lookup, the selector snapshot and receiver validation. The player still consumes lock edges, publishes lock changes before receiver validation and owns combat facing, lunge, and the availability flag used by the current tick.
+- `player.gd` decreased from 1,601 to 1,558 physical lines. The candidate passed 53 playtest smokes and 14 probes, including the existing bow, targeting and enemy-pool checks. Both 480-tick replays and all 24 production lock checkpoints match the baseline under the comparisons above. The pool smoke reports a 0.24 ms median against its existing 5 ms limit.
+- The Windows release build succeeded on retry and produced a Win64 executable. The initial build reported identical renderer cleanup errors at exit on the pinned baseline and candidate. Interactive Windows play and windowed FPS remain Stage 5 checks.
+- Aim assist, defense, Issen, weapon switching and later stages remain queued.
 
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
