@@ -8,6 +8,7 @@ const PROTECTED_PATHS: PackedStringArray = [
 	"user://input_settings.cfg",
 	"user://character.cfg",
 	"user://loadout.cfg",
+	"user://skills.cfg",
 ]
 
 ## Explicit opt-in for the rare tool that really must write the player's files in test mode.

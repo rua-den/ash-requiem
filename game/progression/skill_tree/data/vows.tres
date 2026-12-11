@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="VowSet" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://game/progression/skill_tree/skill_effect.gd" id="1"]
+[ext_resource type="Script" path="res://game/progression/skill_tree/vow.gd" id="2"]
+[ext_resource type="Script" path="res://game/progression/skill_tree/vow_set.gd" id="3"]
+
+[sub_resource type="Resource" id="vow_101"]
+script = ExtResource("2")
+id = &"hastened_dead"
+display_name = "Hastened Dead"
+description = "Enemies move 15% faster."
+cinder_step = 0.1
+rules = {&"enemy_speed_mult": 1.15}
+
+[sub_resource type="Resource" id="eff_102"]
+script = ExtResource("1")
+target = 0
+field = &"lifetime_ticks"
+op = 1
+value = 0.6667
+cap = 160.0
+power = 1.0
+
+[sub_resource type="Resource" id="vow_103"]
+script = ExtResource("2")
+id = &"fading_souls"
+display_name = "Fading Souls"
+description = "Souls fade 50% faster."
+cinder_step = 0.1
+effects = Array[ExtResource("1")]([SubResource("eff_102")])
+
+[sub_resource type="Resource" id="eff_104"]
+script = ExtResource("1")
+target = 0
+field = &"heal_per_value"
+op = 1
+value = 0.0
+cap = 0.0
+power = 1.0
+
+[sub_resource type="Resource" id="eff_105"]
+script = ExtResource("1")
+target = 0
+field = &"max_heal_per_absorb"
+op = 1
+value = 0.0
+cap = 0.0
+power = 1.0
+
+[sub_resource type="Resource" id="vow_106"]
+script = ExtResource("2")
+id = &"no_mercy"
+display_name = "No Mercy"
+description = "Absorbing souls no longer heals."
+cinder_step = 0.15
+effects = Array[ExtResource("1")]([SubResource("eff_104"), SubResource("eff_105")])
+
+[sub_resource type="Resource" id="vow_107"]
+script = ExtResource("2")
+id = &"early_elite"
+display_name = "Early Elite"
+description = "An elite appears from the first wave."
+cinder_step = 0.15
+rules = {&"first_elite_wave": 1.0}
+
+[sub_resource type="Resource" id="eff_108"]
+script = ExtResource("1")
+target = 4
+field = &"guard_chip"
+op = 1
+value = 1.5
+cap = 0.9
+power = 1.0
+
+[sub_resource type="Resource" id="vow_109"]
+script = ExtResource("2")
+id = &"hard_guard"
+display_name = "Hard Guard"
+description = "Guard chip damage is 50% higher."
+cinder_step = 0.1
+effects = Array[ExtResource("1")]([SubResource("eff_108")])
+
+[resource]
+script = ExtResource("3")
+vows = Array[ExtResource("2")]([SubResource("vow_101"), SubResource("vow_103"), SubResource("vow_106"), SubResource("vow_107"), SubResource("vow_109")])
