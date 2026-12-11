@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASH REQUIEM — Wiki dự án</title>
+<style>
+:root{--bg:#0b0909;--panel:#171010;--line:#3a2724;--bone:#e8dfd0;--dim:#a89d90;--ember:#ff7a2a;--crim:#8c1d1d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% 120%,rgba(140,40,20,.3),transparent 55%),var(--bg);color:var(--bone);font:16px/1.6 Georgia,"Palatino Linotype",serif}
+.wrap{display:flex;align-items:flex-start;max-width:1320px;margin:0 auto}
+nav{position:sticky;top:0;align-self:flex-start;width:260px;flex:none;height:100vh;overflow:auto;padding:28px 16px;border-right:1px solid var(--line);font-size:14px}
+nav h1{font-size:18px;letter-spacing:.25em;font-weight:400;margin:0 0 4px}nav h1 small{display:block;font-size:10px;color:var(--ember);letter-spacing:.3em;margin-top:4px}
+nav a{display:block;color:var(--dim);text-decoration:none;padding:3px 8px;border-left:2px solid transparent}nav a:hover{color:var(--ember);border-left-color:var(--ember)}
+nav .grp{margin:14px 0 4px;color:var(--ember);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+main{flex:1;min-width:0;padding:32px 28px 90px}
+h2{margin:52px 0 12px;font-weight:400;letter-spacing:.16em;font-size:20px;color:var(--ember);border-bottom:1px solid var(--line);padding-bottom:6px;text-transform:uppercase}
+h2:first-child{margin-top:0}h3{font-weight:400;color:var(--bone);letter-spacing:.06em;margin:22px 0 6px;font-size:18px}
+p,li{color:#d6cdbf}.dim,.dim *{color:var(--dim)}
+code{background:#1d1413;border:1px solid var(--line);padding:0 5px;font-size:13px;color:#f0c9a0;font-family:Consolas,monospace}
+.badge{display:inline-block;border:1px solid var(--ember);color:var(--ember);padding:0 8px;font-size:12px;letter-spacing:.1em;margin-left:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:#1d1413;color:var(--dim);font-weight:400;letter-spacing:.08em;font-size:13px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);padding:12px 14px}.box h4{margin:0 0 4px;color:var(--ember);font-weight:400;letter-spacing:.06em;font-size:19px}.box p{margin:2px 0;color:var(--dim);font-size:14px}
+.lead{font-size:18px;color:var(--bone)}
+.callout{border-left:3px solid var(--ember);background:var(--panel);padding:8px 14px;margin:12px 0}
+details.day{background:var(--panel);border:1px solid var(--line);margin:6px 0;padding:6px 12px}details.day summary{cursor:pointer}details.day ul{margin:6px 0 4px;padding-left:20px;font-size:14px}
+dt{color:var(--ember);margin-top:10px;letter-spacing:.05em}dd{margin:2px 0 0 18px;color:#d6cdbf}
+@media(max-width:860px){.wrap{display:block}nav{position:static;width:auto;height:auto;border:0}}
+</style></head><body><div class="wrap">
+<nav><h1>ASH REQUIEM<small>WIKI DỰ ÁN</small></h1>
+<div class=grp>Tổng quan</div><a href="#intro">Giới thiệu</a><a href="#numbers">Con số</a><a href="#phases">Các giai đoạn</a><a href="#timeline">Dòng thời gian</a>
+<div class=grp>Hệ thống</div><a href="#core">Lõi chiến đấu</a><a href="#ground">Chiến đấu mặt đất</a><a href="#aerial">Trên không</a><a href="#issen">Issen / Guard</a><a href="#souls">Souls &amp; Cinders</a><a href="#style">Style</a><a href="#weapons">Vũ khí</a><a href="#chars">Nhân vật</a><a href="#enemies">Kẻ địch</a><a href="#camera">Camera &amp; target</a><a href="#vfx">VFX</a><a href="#audio">Âm thanh</a><a href="#ui">UI / Armory</a><a href="#input">Rebind input</a><a href="#perf">Hiệu năng &amp; log</a><a href="#build">Build &amp; đóng gói</a><a href="#gov">Quản trị &amp; test</a>
+<div class=grp>Tham khảo</div><a href="#decisions">Quyết định chính</a><a href="#glossary">Thuật ngữ</a><a href="#next">Tiếp theo</a><a href="#licence">Giấy phép</a>
+</nav>
+<main>
+
+<h2 id="intro">Giới thiệu</h2>
+<p class=lead>ASH REQUIEM là một game hành động dark-fantasy (Godot 4.7, GDScript) với trọng tâm là cảm giác chiến đấu: combo mặt đất, đòn trên không, và hệ thống phòng thủ chính xác <b>Issen</b>. Phiên bản hiện tại là <b>Combat Lab v1</b>: một đấu trường ba đợt để chứng minh bản sắc chiến đấu trước khi mở rộng thành game hoàn chỉnh.</p>
+<p>Trang này kể lại toàn bộ quá trình phát triển từ commit đầu tiên (2026-12-02), mô tả từng hệ thống, các quyết định kèm lý do, và việc tiếp theo. Các phần giữa các marker <code>auto:*</code> được sinh từ <code>git log</code> bằng <code>scripts/build_wiki.py</code>; phần còn lại viết tay.</p>
+<div class=callout>Nguồn sự thật: <code>docs/STATUS.md</code>, <code>docs/FEATURE_CATALOG.md</code>, <code>docs/GAMEPLAY_CONTRACT.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/LONG_TERM_ROADMAP.md</code>. Nếu trang này mâu thuẫn với các file đó, file đó đúng.</div>
+
+<h2 id="numbers">Con số</h2>
+<!--auto:numbers-->
+<div class=grid4><div class=box><h4>466</h4><p>commit</p></div><div class=box><h4>2026-12-02 → 2026-12-11</h4><p>9 ngày làm việc</p></div><div class=box><h4>45</h4><p>playtest smoke (tests/playtest)</p></div><div class=box><h4>41,261</h4><p>dòng GDScript (16,681 trong tests/)</p></div><div class=box><h4>0.7.0</h4><p>phiên bản game (project.godot)</p></div><div class=box><h4>4.7</h4><p>Godot engine</p></div></div>
+<!--/auto:numbers-->
+<p class=dim>Danh sách smoke hiện có:</p>
+<!--auto:smokes-->
+<p class=dim><code>aerial_smoke</code> · <code>afterimage_smoke</code> · <code>anim_smoke</code> · <code>arena_integration_smoke</code> · <code>armory_smoke</code> · <code>audio_smoke</code> · <code>bow_smoke</code> · <code>camera_zoom_smoke</code> · <code>caster_smoke</code> · <code>chain_issen_smoke</code> · <code>character_model_smoke</code> · <code>character_smoke</code> · <code>character_stats_smoke</code> · <code>defense_timing_smoke</code> · <code>display_smoke</code> · <code>elite_smoke</code> · <code>encounter_smoke</code> · <code>enemy_fx_smoke</code> · <code>enemy_grunt_smoke</code> · <code>env_style_smoke</code> · <code>feedback_smoke</code> · <code>flow_sweep_smoke</code> · <code>guard_pose_smoke</code> · <code>hud_hints_smoke</code> · <code>input_conflict_smoke</code> · <code>intro_gate_smoke</code> · <code>issen_real_smoke</code> · <code>issen_smoke</code> · <code>jump_smoke</code> · <code>loadout_smoke</code> · <code>options_smoke</code> · <code>perf_enemy_pool_smoke</code> · <code>player_mechanics_smoke</code> · <code>readability_smoke</code> · <code>shell_smoke</code> · <code>souls_smoke</code> · <code>stats_smoke</code> · <code>status_effects_smoke</code> · <code>style_smoke</code> · <code>target_lock_smoke</code> · <code>visual_smoke</code> · <code>weapon_content_smoke</code> · <code>weapon_smoke</code> · <code>weapon_switch_smoke</code> · <code>weapon_visual_smoke</code></p>
+<!--/auto:smokes-->
+<p class=dim>Chạy tất cả: <code>python scripts/run_smokes.py</code> (bộ lọc: <code>python scripts/run_smokes.py weapon</code>). Chạy headless, in một bảng tóm tắt.</p>
+
+<h2 id="phases">Các giai đoạn</h2>
+<h3>Giai đoạn 0-1: Quản trị và spike rủi ro (12-02 đến 12-06)</h3>
+<p>Ngày đầu tiên có tới 134 commit, gần như toàn bộ là nền móng quy trình: hiến chương dự án, hợp đồng cho agent (Codex và Claude Code), bộ kiểm tra commit message, CI, kiểm tra provenance cho tài sản bên thứ ba, khung test và kiểm tra export Windows (P0-F01 đến F06). Từ 12-02 đến 12-06 là các spike P1: chiếu camera, chọn mục tiêu, cảm giác "một cú đánh" (hitstop, truy vấn hit, chống trúng đôi) và thời điểm nhập Issen. Kết quả là các ADR ràng buộc cho phần sản xuất; mã spike bị cô lập và không được phép là phụ thuộc của mã chính thức.</p>
+<h3>Giai đoạn 2: Lõi chiến đấu sản xuất (12-06 đến 12-07)</h3>
+<p>Bộ thu input có timestamp và buffer, player motor theo camera, camera chiến đấu, target selector, <code>CombatAction</code> resource kèm validator, action runner, animation driver theo cửa sổ chuẩn hóa, hit system, hitstop cục bộ, overlay debug và bộ test lõi (P2-F01 đến F11). Đây là giai đoạn "chậm mà chắc": mỗi tính năng có bằng chứng và review độc lập.</p>
+<h3>Giai đoạn 3: Đổi nhịp, lean rules (12-08 đến 12-09)</h3>
+<p>Chủ dự án nhận thấy quy trình gate quá nặng. Chính sách review rút gọn được chấp nhận (12-09), kèm review theo mức rủi ro. Cũng trong ngày 12-09 xuất hiện <i>playable shell</i>: menu, arena, HUD, pause, bộ chiêu đầy đủ (dodge, guard, dash attack), buffer input và menu rebind phím.</p>
+<h3>Giai đoạn 4: Fast-lane, xây rộng (12-10)</h3>
+<p>87 commit trong một ngày. Chế độ "fast-lane": điều phối tối đa 4 agent song song, bỏ phase gating để sớm có bản chơi được. Trong ngày: khung vũ khí và loadout 2 slot, Kagari và Nokori chơi được, True và Deflect Issen, elite, souls và hấp thụ thủ công, style decay, encounter 3 đợt cùng màn kết quả, chiêu trên không (launcher, slam, giới hạn juggle), âm thanh sinh thủ tục, animation locomotion thủ tục, đóng gói Windows, và quy tắc quản trị gọn (skill <code>ash-dev</code>, <code>ash-review</code>).</p>
+<h3>Giai đoạn 5: Nội dung và đánh bóng (12-11)</h3>
+<p>Ashen Longbow với mũi tên đạn đạo và tư thế cung IK, mô hình nhân vật CC0 KayKit, chỉ số và danh tính riêng cho từng nhân vật, nền menu gothic, sửa target lock, tư thế guard theo vũ khí, phím zoom trong HUD, tune phòng thủ (i-frame dodge, perfect guard rộng hơn), Chain Issen (P5-F04), và kế hoạch skill tree "Vow &amp; Temper".</p>
+
+<h2 id="timeline">Dòng thời gian theo ngày</h2>
+<p class=dim>Sinh tự động từ git log: mỗi ngày hiển thị các commit feat/merge/tune/perf (nhấn để mở).</p>
+<!--auto:timeline-->
+<details class=day><summary><b>2026-12-02</b> <span class=badge>134 commit</span></summary><ul><li>feat(P0-F01): add governance validator</li><li>feat(P0-F01): add commit message validator</li><li>feat(P0-F01): add canonical check runner</li><li>feat(P0-F01): add pre-commit governance hook</li><li>feat(P0-F01): add commit message hook</li><li>feat(P0-F01): add pre-push full-check hook</li><li>feat(P0-F01): add POSIX hook installer</li><li>feat(P0-F01): add PowerShell hook installer</li><li>feat(P0-F02): add clean Godot bootstrap</li><li>feat(P0-F02): add Windows export preset</li><li>feat(P0-F02): add bootstrap smoke script</li><li>feat(P0-F02): complete bootstrap candidate</li><li>feat(P0-F03): implement input collision debug conventions</li><li>Merge pull request #2 from rua-den/p0-f03-implementation</li><li class=dim>... và 13 commit đáng chú ý khác</li></ul></details>
+<details class=day><summary><b>2026-12-03</b> <span class=badge>16 commit</span></summary><ul><li>Merge pull request #19 from rua-den/codex/skill-auth-bootstrap</li></ul></details>
+<details class=day><summary><b>2026-12-05</b> <span class=badge>17 commit</span></summary><ul><li>Merge pull request #21 from rua-den/codex/skill-system-v1</li><li>Merge pull request #25 from rua-den/codex/pr21-single-owner-recovery</li><li>Merge PR #16 product candidate into the ADR-0019 baseline</li><li>Merge PR #16 candidate with its verified P1-F03 completion evidence</li><li>Merge pull request #16 from rua-den/p1-f03-hitfeel</li><li>feat(P1-F04): build Issen spike with committed input protection</li><li>Merge pull request #26 from rua-den/codex/p1-f04-issen-r2</li></ul></details>
+<details class=day><summary><b>2026-12-06</b> <span class=badge>56 commit</span></summary><ul><li>feat(P1-F02): implement disposable targeting spike</li><li>Merge pull request #27 from rua-den/codex/p1-f02-delivery</li><li>Merge pull request #28 from rua-den/codex/p1-f05-delivery</li><li>feat(P2-F01): collect bounded timestamped player intent</li><li>feat(P2-F01): merge verified timestamped input collector</li><li>feat(P2-F02): add camera-relative player motor and lab</li><li>feat(P2-F02): merge verified camera-relative player motor</li><li>feat(P2-F03): preserve verified production camera candidate</li><li>feat(P2-F03): integrate verified camera candidate after ADR publication</li><li>feat(P2-F03): merge verified production combat camera</li><li>feat(P2-F04): add production target selector and lab</li><li>feat(P2-F04): merge verified production target selector</li><li>feat(P2-F05): add authored action resource validation</li><li>feat(P2-F05): merge verified CombatAction resource and validator</li><li class=dim>... và 3 commit đáng chú ý khác</li></ul></details>
+<details class=day><summary><b>2026-12-07</b> <span class=badge>50 commit</span></summary><ul><li>feat(P2-F07): merge verified animation driver and windows</li><li>feat(P2-F08): add swept hit resolution and dummy lab</li><li>feat(P2-F08): merge verified swept hit system</li><li>feat(P2-F09): hold local attack and reaction clocks on hit</li><li>feat(P2-F09): merge verified participant-local hitstop</li><li>feat(P2-F10): expose read-only combat debug telemetry</li><li>feat(P2-F10): merge verified combat debug overlay</li><li>feat(P3-F01): preserve blocked light chain implementation</li><li>feat(P3-F01): merge the light ground chain</li><li>Merge pull request #46 from rua-den/codex/p3-f01-sword-arc-v2</li></ul></details>
+<details class=day><summary><b>2026-12-08</b> <span class=badge>9 commit</span></summary><ul><li>feat(P3-F02): consolidate the heavy ground branch</li></ul></details>
+<details class=day><summary><b>2026-12-09</b> <span class=badge>32 commit</span></summary><ul><li>feat(P3-F02): integrate the heavy ground branch</li><li>Merge pull request #56 from rua-den/proposal/adr-0041-lean-harness</li><li>Merge pull request #58 from rua-den/plan/adr-0042-continuous-playable-experience</li><li>feat(playtest): playable shell - menu, arena, HUD, pause</li><li>feat(playtest): main menu, wave arena, HUD and pause shell</li><li>feat: basic melee grunt enemy, attack director, headless smoke</li><li>feat(enemy): melee grunt and attack-token director</li><li>feat(player): combat moveset, dodge, guard, dash attack, health API, multi-target</li><li>feat(player): heavy, dodge, dash attack, guard/perfect guard, health, multi-target</li><li>feat(playtest): wire player, grunts and shell into a playable build</li><li>feat(playtest): per-session gameplay log (JSONL)</li><li>feat(ui): rebindable controls menu, settings, live key names in HUD</li><li>feat(ui): controls/settings screen with key rebinding</li><li>feat(enemy): readable attack telegraph, hit confirmation, stagger/death VFX</li><li class=dim>... và 4 commit đáng chú ý khác</li></ul></details>
+<details class=day><summary><b>2026-12-10</b> <span class=badge>87 commit</span></summary><ul><li>feat(player): commit/cancel model - committed startup/active, hit/whiff cancel points, dodge economy</li><li>feat(player): attack commit and hit/whiff-based cancel rules, dodge economy</li><li>feat(enemy): armored cue, two-hit strings, punish windup, wave-aware director, damage 20</li><li>feat(enemy): stronger grunts - armor cue, two-hit strings, punish, 2 attackers</li><li>feat(player): katana rig, authored swing clips, weapon presenter and sword trail</li><li>feat(player): katana rig, authored swing arcs, sword trail, guard/dodge poses</li><li>feat(playtest): wire wave into grunt director, dedicated heavy/dash clips, slimmer sword trail</li><li>feat(settings): display options - window mode, resolution, render scale, vsync, max fps</li><li>feat(settings): display options - window mode, resolution, render scale, vsync, fps cap</li><li>feat(player): arc hit queries, lunge, wide aim assist, tuned knockback; Issen (true + deflect) with slow-mo</li><li>feat(combat): arc hit reach, lunge, aim assist, True/Deflect Issen</li><li>feat(enemy): elite with posture break, threat/issen contracts, Body material support</li><li>feat(enemy): elite with posture/break/execution, unblockable sweep; threat + issen API</li><li>feat(art): ronin and grunt models, night ruins arena environment, stone/rim/banner/mist shaders, vignette+grain</li><li class=dim>... và 52 commit đáng chú ý khác</li></ul></details>
+<details class=day><summary><b>2026-12-11</b> <span class=badge>65 commit</span></summary><ul><li>feat(player): dedicated jump with buffer and coyote time</li><li>merge: dedicated jump with buffer and coyote time</li><li>Merge branch &#x27;main&#x27; into worktree-agent-ac9f1f498cb72ba6f</li><li>feat(stats): derived weapon/character stats, lore fields; skill tree plan</li><li>merge: derived weapon/character stats, lore fields, skill tree plan</li><li>feat(weapons): Ashen Longbow with ballistic arrows</li><li>merge: Ashen Longbow with ballistic arrows</li><li>feat(characters): CC0 dark-fantasy rigged models with skeletal animation</li><li>Merge branch &#x27;main&#x27; into worktree-agent-ac9f1f498cb72ba6f</li><li>merge: CC0 dark-fantasy rigged character models (KayKit)</li><li>feat(ui): Armory inspect screen with 3D turntable and stats</li><li>Merge branch &#x27;main&#x27; into worktree-agent-a32b6198be86a2e1f</li><li>feat(characters): distinct real stats and dark-fantasy identities</li><li>merge: distinct real character stats and dark-fantasy identities</li><li class=dim>... và 31 commit đáng chú ý khác</li></ul></details>
+<!--/auto:timeline-->
+
+<h2 id="core">Lõi chiến đấu và Action Runner</h2>
+<p>Mọi đòn đánh là một <code>CombatAction</code> (resource dữ liệu) được <code>ActionRunner</code> chạy theo tick cố định, với các cửa sổ chuẩn hóa (startup, active, recovery, cancel). Hit đi qua <code>MeleeHitbox</code> và <code>HitReceiver</code>/<code>Hurtbox</code>, có chống trúng đôi theo bộ nhận. Hitstop là <i>cục bộ</i> (<code>LocalHitstop</code>): chỉ người đánh và người trúng khựng lại, không làm chậm cả thế giới. Một validator kiểm tra mọi action trước khi dùng. Đồng hồ chiến đấu là nguồn thời gian duy nhất cho gameplay, nên mọi thứ tất định và test được.</p>
+<p><b>Vì sao:</b> cảm giác "một cú đánh" (ADR-0016) đòi hỏi thời gian tác động chính xác, tách phản ứng khỏi hitstop, và có thể chứng minh bằng test headless.</p>
+
+<h2 id="ground">Chiến đấu mặt đất</h2>
+<p>Chuỗi đòn nhẹ, đòn nặng rẽ nhánh từ bất kỳ đòn nhẹ nào, dash attack, dodge (i-frame, kinh tế dodge), guard và perfect guard, input buffer, hủy chiêu bằng di chuyển, aim assist và lunge, cùng phạm vi đánh theo cung. Ba kẻ địch cùng lúc (3v1) được phối hợp bởi <code>GruntDirector</code> để không phải ai cũng tấn công một lúc.</p>
+
+<h2 id="aerial">Chiến đấu trên không</h2>
+<p>Launcher đưa kẻ địch lên không, đòn trên không tiếp nối, air finisher và slam có rung tay cầm mạnh. Có giới hạn juggle và quy tắc chống vô hạn để combo trên không không thể lặp mãi. Có nhảy riêng (<code>jump_tuning.tres</code>); chưa có air dash.</p>
+
+<h2 id="issen">Issen, Guard và Chain Issen</h2>
+<p><b>Issen</b> là cơ chế phòng thủ-phản công chính xác: khi kẻ địch phát tín hiệu cửa sổ chính xác, người chơi nhập đúng lúc để chém trả. Có hai dạng: <b>True Issen</b> và <b>Deflect Issen</b>. <b>Chain Issen</b> (P5-F04, merge 12-11) cho phép nối nhiều Issen với cửa sổ tick, mức trần và phần thưởng tăng dần (<code>chain_issen_tuning.tres</code>, tín hiệu <code>issen_chain</code>). Elite có thanh <i>posture</i> tương tác với Issen. Đợt tune 12-11 làm i-frame dodge kéo dài hơn tín hiệu Issen và mở rộng perfect guard.</p>
+
+<h2 id="souls">Souls và Cinders</h2>
+<p>Hạ kẻ địch thả linh hồn; người chơi phải <b>hấp thụ thủ công</b> (có rủi ro/phần thưởng, giá trị grunt 1, elite 3). Hấp thụ toàn cục là một chế độ trong <code>SoulDirector</code>. <b>Cinders</b> là tiền tệ dự kiến cho cây kỹ năng: mỗi soul hấp thụ cộng Cinders theo giá trị gốc, chỉ ghi nhận cuối run (thua nhận 50%).</p>
+
+<h2 id="style">Style</h2>
+<p>Điểm style tăng theo đa dạng và rủi ro (Issen, aerial, hạ kẻ địch) và <b>phân rã</b> theo thời gian; có phạt farm khi đánh lặp một mục tiêu yếu (<code>farm_step</code>). Xếp hạng style hiển thị ở HUD và màn kết quả.</p>
+
+<h2 id="weapons">Vũ khí</h2>
+<table><tr><th>Vũ khí</th><th>Tên trong game</th><th>Ghi chú</th></tr>
+<tr><td>katana</td><td>Requiem Blade</td><td>Vũ khí gốc, mô hình Quaternius "Claymore", moveset đầy đủ</td></tr>
+<tr><td>twin_blades</td><td>Ember &amp; Rime</td><td>Hai dao găm, nhanh, hai nguyên tố (lửa/băng)</td></tr>
+<tr><td>gauntlets</td><td>Radiant Fists</td><td>Găng tay dựng từ primitives, không cần notice</td></tr>
+<tr><td>chain_whip</td><td>Gravechain</td><td>Roi xích, đầu lưỡi hái, hiệu ứng grapple</td></tr>
+<tr><td>bow</td><td>Ashen Longbow</td><td>Mũi tên đạn đạo, tư thế archer IK, nock/draw/release</td></tr></table>
+<p>Khung chung: <code>WeaponDef</code>, <code>WeaponLoadout</code> (2 slot), <code>WeaponRegistry</code>, <code>WeaponRig</code>; đổi vũ khí có hủy chiêu. Hiệu ứng trạng thái (burn/chill/grapple) nằm trong <code>combat/status</code>.</p>
+
+<h2 id="chars">Nhân vật</h2>
+<table><tr><th>Nhân vật</th><th>Mô hình</th><th>Nét riêng</th></tr>
+<tr><td>Ser Ashcroft</td><td>KayKit Knight</td><td>Nội tại Stilled Breath: slow-motion khi hành quyết dài gấp ba</td></tr>
+<tr><td>Kagari</td><td>KayKit Skeleton Rogue</td><td>Purifying Parry: đỡ hoàn hảo hồi 10 HP</td></tr>
+<tr><td>Nokori</td><td>KayKit Skeleton Warrior</td><td>Cinder Step, Ember Reprieve (hoàn lại dodge)</td></tr></table>
+<p>Mỗi nhân vật có chỉ số thật và bộ kỹ năng trong <code>game/characters</code> (data / kits / models). Mô hình KayKit là chibi; tùy chọn nâng cấp xem <code>docs/CHARACTER_MODEL_OPTIONS.md</code>.</p>
+
+<h2 id="enemies">Kẻ địch</h2>
+<p><b>Grunt</b>: cận chiến, chuỗi hai đòn, cue áo giáp, đòn trừng phạt khi người chơi quá tham. <b>Elite</b>: posture, đòn không thể đỡ (unblockable, vòng đôi), xuất hiện mỗi đợt thứ ba. <b>Ash Caster</b>: pháo thủ tầm xa bắn <code>AshBolt</code>. <b>Enemy pool</b> tái sử dụng đối tượng. Hạn chế đã biết: kẻ địch vẫn là hình khối thủ tục, chưa có mô hình.</p>
+
+<h2 id="camera">Camera và target</h2>
+<p>Camera trực giao góc cố định có zoom (phím zoom hiển thị trong HUD). Target selector chấm điểm theo ý định người chơi, có <b>target lock</b>; ADR của spike P1-F02 quy định hệ số chấm, độ bền chọn, và mức sửa hướng tối đa.</p>
+
+<h2 id="vfx">VFX</h2>
+<p>Tia lửa va chạm, số sát thương, telegraph đỏ có vòng đôi cho đòn không thể đỡ, thanh máu kẻ địch, vệt kiếm mảnh, tan thành tro khi chết, dư ảnh dodge, khung guard dịu, hiệu ứng riêng cho từng vũ khí, và <code>vfx_warmup</code> để tránh giật shader lần đầu. Sàn màu vàng tro mờ để telegraph đọc rõ.</p>
+
+<h2 id="audio">Âm thanh</h2>
+<p>Không dùng tài sản âm thanh bên ngoài: SFX tổng hợp và bản nhạc requiem sinh thủ tục bằng công cụ Python offline (<code>game/audio/tools</code>), render sẵn thành file. <code>AudioDirector</code> là autoload, có mixer và cài đặt âm lượng.</p>
+
+<h2 id="ui">UI, menu và Armory</h2>
+<p>Menu chính nền gothic, chọn nhân vật, loadout picker, <b>Armory</b> (xem và chọn vũ khí), pause, màn kết quả, thẻ intro, HUD với gợi ý điều khiển động lấy từ InputMap. Dùng một theme chung (<code>ash_ui_theme.gd</code>) với serif chữ số lining.</p>
+
+<h2 id="input">Rebind input</h2>
+<p>Phím và tay cầm có thể gán lại, kiểm tra xung đột, lưu bền vững (<code>input_settings.gd</code>); HUD hiển thị tên phím thật. Tay cầm vật lý trên bản đóng gói vẫn cần chủ dự án thử (P7-F04, ADR-0026).</p>
+
+<h2 id="perf">Hiệu năng và logging</h2>
+<p><code>PlaytestLogger</code> ghi JSONL vào <code>user://playtest_logs</code>, gồm telemetry mỗi giây (thời gian process/physics/GPU, số node, draw call, time_scale). Có tùy chọn chất lượng môi trường (<code>env_quality</code>), warmup VFX, đặt giới hạn warmup, và profiler trong <code>tests/tools/diagnostics</code>. Log dùng để tune từ playtest thật.</p>
+
+<h2 id="build">Build và đóng gói</h2>
+<p><code>python scripts/build_windows.py</code> tạo <code>build/windows/AshRequiem.exe</code> (một file, pack nhúng) và zip kèm <code>README-PLAY.txt</code> và <code>THIRD_PARTY_NOTICES.md</code>. Cần export template Godot 4.7.2. Kiểm tra khởi động: <code>AshRequiem.exe --headless --quit-after 300</code>. Phiên bản lấy từ <code>config/version</code> trong <code>project.godot</code>.</p>
+
+<h2 id="gov">Quản trị và test</h2>
+<p>Ban đầu rất nặng (phase gate, ADR, review độc lập, CI chặn). Sau 12-09/12-10 rút về luật gọn: <code>AGENTS.md</code>, skill <code>ash-dev</code> (cách viết, test, bàn giao) và <code>ash-review</code> (review một lượt). Test gồm unit runner và các smoke headless trong <code>tests/playtest</code>, cộng <code>scripts/validate_project.py</code>. Kết quả: nhiều tính năng P3-P7 đã có mã và smoke nhưng chưa có gate report hay chạy kịch bản thủ công (xem <code>docs/STATUS.md</code>).</p>
+
+<h2 id="decisions">Quyết định chính và lý do</h2>
+<table><tr><th>Quyết định</th><th>Lý do</th></tr>
+<tr><td>Hitstop cục bộ, thời gian hành động là nguồn chuẩn (ADR-0016)</td><td>Cảm giác một cú đánh và test tất định</td></tr>
+<tr><td>Spike cô lập khỏi mã sản xuất</td><td>Tránh mã thử nghiệm trở thành nợ kiến trúc</td></tr>
+<tr><td>Chứng minh tay cầm vật lý dời sang P7-F04 (ADR-0006, 0025, 0026)</td><td>Có parity chức năng sớm, bằng chứng thiết bị thật trên đúng bản đóng gói</td></tr>
+<tr><td>Fast-lane, bỏ phase gating</td><td>Có bản chơi được sớm; đổi lại là nợ gate report</td></tr>
+<tr><td>Chỉ dùng tài sản CC0, không Mixamo/GDQuest/AGPL</td><td>An toàn giấy phép; mọi file có provenance trong <code>asset_manifest.csv</code></td></tr>
+<tr><td>Âm thanh sinh thủ tục</td><td>Không phụ thuộc giấy phép, tái tạo được</td></tr>
+<tr><td>Giữ KayKit; Quaternius Superhero chỉ làm nền thay thế (chưa dùng)</td><td>Không có sẵn hero dark-fantasy CC0; tự dựng giáp cần 9-10 ngày (<code>CHARACTER_MODEL_OPTIONS.md</code>)</td></tr>
+<tr><td>Skill tree: ba nhánh Edge / Vigil / Pyre, 27 node, một ngân sách chung</td><td>Tránh trùng tên với Ember/Ash, tránh vòng lặp Cinder, tránh vượt ngân sách của hợp đồng gameplay (<code>SKILL_TREE_PLAN.md</code>)</td></tr>
+<tr><td>Chưa push repo (chờ chủ dự án)</td><td>Chính sách publish là một quyết định còn mở</td></tr></table>
+
+<h2 id="glossary">Thuật ngữ</h2>
+<dl>
+<dt>Issen</dt><dd>Đòn phản công chính xác đúng cửa sổ do kẻ địch báo hiệu. True Issen và Deflect Issen là hai dạng.</dd>
+<dt>Chain Issen</dt><dd>Nối nhiều Issen liên tiếp, có trần và phần thưởng tăng dần.</dd>
+<dt>Perfect guard</dt><dd>Đỡ đúng thời điểm hẹp, không nhận sát thương và thưởng thêm.</dd>
+<dt>Posture</dt><dd>Thanh thăng bằng của elite; đầy thì mở đòn kết liễu.</dd>
+<dt>Soul absorb</dt><dd>Hấp thụ thủ công linh hồn rơi ra từ kẻ địch.</dd>
+<dt>Cinders</dt><dd>Tiền tệ cây kỹ năng, nhận cuối run từ giá trị soul gốc.</dd>
+<dt>Style rank</dt><dd>Hạng điểm phong cách, tăng khi chơi đa dạng, phân rã theo thời gian.</dd>
+<dt>Juggle</dt><dd>Giữ kẻ địch trên không bằng combo; có giới hạn chống vô hạn.</dd>
+<dt>Hitstop</dt><dd>Khựng khung hình ngắn khi trúng đòn; ở đây là cục bộ.</dd>
+<dt>Smoke</dt><dd>Test headless chạy một kịch bản gameplay ngắn.</dd>
+<dt>Combat Lab</dt><dd>Phạm vi v1: đấu trường 3 đợt để chứng minh chiến đấu.</dd>
+<dt>Fast-lane</dt><dd>Chế độ làm việc bỏ phase gating để ra bản chơi nhanh.</dd>
+</dl>
+
+<h2 id="next">Tiếp theo</h2>
+<p>Theo <code>docs/LONG_TERM_ROADMAP.md</code> (bản nháp, chưa được duyệt):</p>
+<table><tr><th>Mốc</th><th>Nội dung</th><th>Ước tính</th></tr>
+<tr><td>M1 Combat Lab v1</td><td>Mô hình kẻ địch, playtest và tune theo log, thử tay cầm vật lý, gate report P3-P7, nghiệm thu</td><td>4-6 ngày</td></tr>
+<tr><td>M1.5 Progression</td><td>Skill tree 27 node, save/load, endless mode, bảng điểm</td><td>6-8 ngày</td></tr>
+<tr><td>M2 Nội dung và nghệ thuật</td><td>Hướng nhân vật, roster kẻ địch, boss, arena mới, nhạc, VFX/UI polish</td><td>15-25 ngày</td></tr>
+<tr><td>M3 Cấu trúc game</td><td>Chọn một: chiến dịch ngắn, roguelite, hoặc hub + nhiệm vụ</td><td>20-40 ngày</td></tr>
+<tr><td>M4 Phát hành</td><td>Hiệu năng, bản địa hóa, Steam</td><td>10-15 ngày</td></tr></table>
+<p>Quyết định chủ dự án cần đưa ra: duyệt kế hoạch skill tree, hướng nghệ thuật nhân vật, cấu trúc game A/B/C, và chính sách push/publish.</p>
+
+<h2 id="licence">Giấy phép bên thứ ba</h2>
+<p>Dự án chỉ chứa mô hình 3D CC0, không có mã, texture, animation, âm thanh hay font bên ngoài khác (chi tiết: <code>THIRD_PARTY_NOTICES.md</code>, <code>docs/THIRD_PARTY_POLICY.md</code>, <code>docs/asset_manifest.csv</code>).</p>
+<table><tr><th>Gói</th><th>Dùng cho</th><th>Giấy phép</th></tr>
+<tr><td>KayKit Adventurers 1.0 và Skeletons 1.0</td><td>Ser Ashcroft, Kagari, Nokori</td><td>CC0 1.0</td></tr>
+<tr><td>Quaternius LowPoly Medieval Weapons (2018)</td><td>Katana, dao găm, đầu lưỡi hái, cung và tên</td><td>CC0 (xác minh 2026-12-11)</td></tr>
+<tr><td>Quaternius Superhero + Universal Animation Library</td><td>Mô hình thay thế, chưa dùng trong game</td><td>CC0 1.0</td></tr></table>
+<p class=dim>Tham khảo nghiên cứu, không sao chép: GDQuest RoboBlast demo, trò Axis (chỉ làm cảm hứng).</p>
+
+</main></div></body></html>
