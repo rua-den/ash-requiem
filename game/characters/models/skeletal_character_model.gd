@@ -58,8 +58,7 @@ func _ready() -> void:
 	add_child(visual)
 	var instance := model.instantiate() as Node3D
 	visual.add_child(instance)
-	skeleton = instance.find_child("Skeleton3D", true, false) as Skeleton3D
-	animation_player = instance.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_bind_rig(instance)
 	if skeleton == null or animation_player == null:
 		push_warning("SkeletalCharacterModel: model has no Skeleton3D/AnimationPlayer")
 		return
@@ -88,11 +87,19 @@ func _ready() -> void:
 		bow_pose = pose
 	else:
 		pose.queue_free()
-	animator = SkeletalAnimator.new()
+	animator = _make_animator()
 	animator.name = "SkeletalAnimator"
 	add_child(animator)
 	animator.setup(animation_player, _player)
 	skeleton.skeleton_updated.connect(_mount_weapons)
+
+## Finds the skeleton and AnimationPlayer in the instantiated model. Subclasses with clips in a separate file override this.
+func _bind_rig(instance: Node3D) -> void:
+	skeleton = instance.find_child("Skeleton3D", true, false) as Skeleton3D
+	animation_player = instance.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+func _make_animator() -> SkeletalAnimator:
+	return SkeletalAnimator.new()
 
 func _exit_tree() -> void:
 	for mesh in _hidden_arm:

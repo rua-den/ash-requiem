@@ -7,6 +7,8 @@ extends SkeletonModifier3D
 ## Everything below is in skeleton space (metres before the model scale): +Z is the way the character faces.
 
 const BONES := ["upperarm", "lowerarm", "wrist", "hand", "handslot"]
+## Quaternius UE-style rig: three arm bones per side (the hand bone is the end of the chain), spine_03 and Head.
+const BONES_UE := ["upperarm_%s", "lowerarm_%s", "hand_%s"]
 ## Where the bow grip sits relative to the left shoulder when the arm is raised to aim.
 const GRIP_OFFSET := Vector3(0.16, 0.14, 0.6)
 ## Archer's stance: the chest turns so the bow shoulder leads, the head keeps looking down the aim line.
@@ -37,15 +39,20 @@ func _ready() -> void:
 	_skeleton = get_parent() as Skeleton3D
 	if _skeleton == null:
 		return
+	var ue := _skeleton.find_bone("upperarm_l") >= 0
 	for side in ["l", "r"]:
 		var ids: Array[int] = []
-		for b in BONES:
-			ids.append(_skeleton.find_bone("%s.%s" % [b, side]))
+		if ue:
+			for b in BONES_UE:
+				ids.append(_skeleton.find_bone(b % side))
+		else:
+			for b in BONES:
+				ids.append(_skeleton.find_bone("%s.%s" % [b, side]))
 		if ids.has(-1):
 			return
 		_ids[side] = ids
-	_chest = _skeleton.find_bone("chest")
-	_head = _skeleton.find_bone("head")
+	_chest = _skeleton.find_bone("spine_03" if ue else "chest")
+	_head = _skeleton.find_bone("Head" if ue else "head")
 	if _chest < 0 or _head < 0:
 		return
 	_ready_ok = true
@@ -93,7 +100,8 @@ func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
 		anim.append(_skeleton.get_bone_global_pose(id))
 	var rest_up := _skeleton.get_bone_global_rest(ids[0])
 	var rest_low := _skeleton.get_bone_global_rest(ids[1])
-	var rest_end := _skeleton.get_bone_global_rest(ids[4])
+	var last := ids.size() - 1
+	var rest_end := _skeleton.get_bone_global_rest(ids[last])
 	var len_a := rest_low.origin.distance_to(rest_up.origin)
 	var len_b := rest_end.origin.distance_to(rest_low.origin)
 	var rest_dir_a := (rest_low.origin - rest_up.origin).normalized()
@@ -113,8 +121,8 @@ func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
 	var lower := Transform3D(Basis(Quaternion(rest_dir_b, new_dir_b)) * rest_low.basis, elbow)
 	var inv_low := rest_low.affine_inverse()
 	var result: Array[Transform3D] = [upper, lower]
-	for i in range(2, 5):
+	for i in range(2, ids.size()):
 		result.append(lower * (inv_low * _skeleton.get_bone_global_rest(ids[i])))
 	for i in ids.size():
 		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], draw))
-	return anim[4].interpolate_with(result[4], draw)
+	return anim[last].interpolate_with(result[last], draw)

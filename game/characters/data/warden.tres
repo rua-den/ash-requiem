@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://game/characters/kits/warden_kit.gd" id="2_kit"]
+[ext_resource type="PackedScene" path="res://game/characters/models/warden_rigged.tscn" id="3_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"warden"
+display_name = "WARDEN"
+epithet = "Keeper of the Last Gate"
+lore = "Placeholder: a tall, silent watchman who stood the gate long after the walls fell. He asks nothing of the dead and gives them nothing back."
+personality = "\"Hold the line. The rest is ash.\""
+palette = PackedColorArray(0.16, 0.19, 0.26, 1, 0.55, 0.62, 0.72, 1, 0.45, 0.7, 0.95, 1)
+ability_name = ""
+ability_text = ""
+ability_cooldown = 0.0
+passive_name = "Steadfast"
+passive_text = "Perfect guards restore 4 HP. A patient hand, a steady breath."
+unlocked_by_default = true
+model_scene = ExtResource("3_model")
+kit_script = ExtResource("2_kit")
+; Watchman: even, slightly sturdy. 3 dodges on a 72-tick window, perfect guard +2 ticks, no damage bonus.
+max_health = 105.0
+move_speed_mps = 4.9
+dodge_distance_m = 2.3
+dodge_invuln_ticks = 13
+dodge_charges = 3
+dodge_window_ticks = 72
+dodge_lockout_ticks = 14
+perfect_guard_ticks = 14
+damage_mult = 1.0

@@ -9,6 +9,7 @@ const DEFS: Array[String] = [
 	"res://game/characters/data/ronin.tres",
 	"res://game/characters/data/kagari.tres",
 	"res://game/characters/data/nokori.tres",
+	"res://game/characters/data/warden.tres",
 ]
 const DEFAULT_ID := &"ronin"
 const SECTION := "character"

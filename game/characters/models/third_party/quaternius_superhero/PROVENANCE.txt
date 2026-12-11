@@ -1,0 +1,11 @@
+Quaternius - Superhero Male + Universal Animation Library (UAL1 Standard)
+
+Author:   Quaternius (https://quaternius.com)
+Sources:  https://quaternius.com/packs/universalanimationlibrary.html (Standard tier, CC0)
+          https://godotengine.org/asset-library/asset/5235 (Godot Asset Library, "Quaternius_IK_Rigged", CC0)
+          https://codeberg.org/jamesonBradfield/Quaternius_IK_Rigged_with_animations at commit 5c4dae72e49ad4e5959571e00a25d3d872cacba5
+License:  CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (repository LICENSE.txt shipped next to this file)
+Verified: 2026-12-11. Pack page, asset library entry and repository LICENSE all state CC0.
+
+Files here are unmodified. Used by game/characters/models/warden_rigged.tscn (playable Warden):
+SuperheroCharacterModel copies the UAL clips onto the body skeleton at runtime.

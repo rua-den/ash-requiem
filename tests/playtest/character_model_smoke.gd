@@ -91,12 +91,13 @@ func _run() -> void:
 		if model == null:
 			continue
 		_check(model.skeleton != null and model.animation_player != null, "%s skeleton + AnimationPlayer" % id)
-		for clip in required:
+		var superhero := model.animator is SuperheroAnimator
+		for clip in (SuperheroAnimator.superhero_clips() if superhero else required):
 			_check(model.animation_player.has_animation(clip), "%s clip %s" % [id, clip])
 		for action_id in ACTION_IDS:
-			var spec := SkeletalAnimator.attack_spec(action_id)
+			var spec := SuperheroAnimator.superhero_spec(action_id) if superhero else SkeletalAnimator.attack_spec(action_id)
 			_check(model.animation_player.has_animation(spec[0]), "%s action %s -> %s" % [id, action_id, spec[0]])
-		for clip in SkeletalAnimator.LOOPED:
+		for clip in (SuperheroAnimator.S_LOOPED if superhero else SkeletalAnimator.LOOPED):
 			if model.animation_player.has_animation(clip):
 				_check(model.animation_player.get_animation(clip).loop_mode == Animation.LOOP_LINEAR, "%s %s loops" % [id, clip])
 		_check(model.hand_attachment != null and model.hand_attachment.get_parent() == model.skeleton, "%s BoneAttachment3D on skeleton" % id)
@@ -118,9 +119,11 @@ func _run() -> void:
 			if prop is BoneAttachment3D and String(prop.name).begins_with("handslot"):
 				for p in prop.get_children():
 					_check(not (p as Node3D).visible, "%s pack prop %s hidden" % [id, p.name])
-		_check(model.animator.current_clip == SkeletalAnimator.IDLE, "%s idles (%s)" % [id, model.animator.current_clip])
+		_check(model.animator.current_clip == (SuperheroAnimator.S_IDLE if superhero else SkeletalAnimator.IDLE), "%s idles (%s)" % [id, model.animator.current_clip])
 
-	# State -> clip on the last character.
+	# State -> clip on the last KayKit character (the Quaternius one has its own smoke).
+	CharacterRegistry.apply_to(player, &"nokori")
+	await _frames(4)
 	var model := player.get_node("Motor/Body/CharModel") as SkeletalCharacterModel
 	var animator := model.animator
 	_key(player, KEY_W, true)
