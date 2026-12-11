@@ -1,6 +1,6 @@
 # Architecture Hardening V2
 
-Status: IN PROGRESS. Baseline and code map are in place. The roster and attack-aim extractions are implemented and verified headless.
+Status: IN PROGRESS. Baseline and code map are in place. The targeting and dodge charge extractions are implemented.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.
 
 ## Evidence and risks
@@ -47,7 +47,14 @@ Each extraction gets its own commit, focused tests and replay comparison. Do not
 - The player targeting adapter owns the attack-facing calculations, including legacy soft correction, live hard-lock priority, nearest eligible melee selection and the proximity rule that blocks lunge. Player owns the action latch, motor writes, lunge distance and startup timing.
 - `player.gd` is now 1,513 physical lines. The two 480-tick replays and the 24 production lock checkpoints match the pinned baseline. Three new production swing checkpoints match the pre-extraction player for soft aim with lunge, hard-lock priority and a nearby lunge blocker. Reproduce those checks with `ASH_TARGET_AIM_TRACE=1` on `target_lock_smoke.gd`.
 - The parallel smoke matrix exposed two fixture timing assumptions. The audio check now steps the newly started duck tween before sampling volume. The light-chain probe delivers synthetic input before the scheduled physics step and still asserts contact at ticks 36, 63 and 90.
-- Windows release export succeeded on retry. Defense and later extraction stages remain queued.
+- Windows release export succeeded on retry.
+
+### Dodge charge extraction
+
+- `game/player/player_dodge_economy.gd` owns the charge history, cooldown, lockout and refunds. The player still controls input, movement, invulnerability, guard and damage. Existing Nokori accessors and per-character tuning are preserved.
+- The 15 baseline checkpoints for charge boundaries, lockout, refund, resets and compatibility properties match the extracted version byte-for-byte. A separate 196-row gameplay trace matches the original for movement, invulnerability, charge recovery and the denied fourth press. Both 480-tick replays match.
+- The focused mechanics, fighter and defense smokes passed. The Win64 export succeeded. Gameplay on Windows and windowed FPS remain Stage 5 checks.
+- Guard, Issen and later extractions remain queued.
 
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
@@ -63,7 +70,7 @@ Extract encounter/spawn orchestration and session/presentation wiring where exis
 - Independent review: inspect diff, state ownership, regression evidence and remaining risks. Update code map and handoff.
 
 ## Execution / parallel lanes
-Stage 0 first. Documentation can run independently of player extraction once baseline is pinned. Player extractions are serial; enemy and arena work may run in parallel only if file ownership and integration contracts are disjoint. Max four worktrees per AGENTS.md; orchestrator owns shared hub files and integration. Each lane declares allowed paths, forbidden paths, smoke command and rollback point. Merge baseline updates deliberately and rerun full suite after integration. No direct main changes during this plan. Open implementation PR(s) only after owner approval; keep commits small and reversible.
+Stage 0 first. Documentation can run independently of player extraction once baseline is pinned. Player extractions are serial; enemy and arena work may run in parallel only if file ownership and integration contracts are disjoint. Max four worktrees per AGENTS.md; orchestrator owns shared hub files and integration. Each lane declares allowed paths, forbidden paths, smoke command and rollback point. Merge baseline updates deliberately and rerun full suite after integration. Publish reviewed milestones to main when approved by the owner. Keep commits small and reversible.
 
 ## Definition of done
 - Measured baseline and final inventory/dependency report.
