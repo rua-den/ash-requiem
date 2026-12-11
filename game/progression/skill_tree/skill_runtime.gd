@@ -5,7 +5,7 @@ extends RefCounted
 ## Only the Styles listed in ENABLED_STYLES are ever applied (S2: Pyre), and only their non-pending effects.
 
 ## Styles that are purchasable and applied in this milestone. Edge and Vigil follow in S3 and S4.
-const ENABLED_STYLES: Array[SkillNode.Style] = [SkillNode.Style.PYRE]
+const ENABLED_STYLES: Array[SkillNode.Style] = [SkillNode.Style.PYRE, SkillNode.Style.VIGIL]
 
 enum Status { OWNED, AVAILABLE, UNAFFORDABLE, LOCKED, PENDING, COMING }
 

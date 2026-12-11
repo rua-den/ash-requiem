@@ -1,6 +1,6 @@
 class_name AshSkillTreeScreen
 extends Control
-## Skill tree screen (ADR-0027, S2): three Style columns (Edge, Vigil, Pyre), Cinder balance, a detail panel with
+## Skill tree screen (ADR-0027, S2/S3): three Style columns (Edge, Vigil, Pyre), Cinder balance, a detail panel with
 ## buy / fork / refund / respec. Only Styles in SkillRuntime.ENABLED_STYLES can be bought; the rest are shown as
 ## "soon". Presentation over SkillProfile: every change goes through its own rules and is saved at once.
 

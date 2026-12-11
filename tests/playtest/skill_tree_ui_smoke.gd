@@ -1,8 +1,8 @@
 extends SceneTree
 
-# Skill tree S2: Pyre screen opens from the main menu (flag on), shows three Style columns, buys / forks / refunds /
-# respecs Pyre nodes through SkillProfile, refuses Edge / Vigil / pending nodes, navigates by focus, persists, and
-# SkillRuntime applies only Pyre effects (and nothing while the flag is off or in Training).
+# Skill tree S2/S3: the screen opens from the main menu (flag on), shows three Style columns, buys / forks / refunds /
+# respecs Pyre and Vigil nodes through SkillProfile, refuses Edge / pending nodes, navigates by focus, persists, and
+# SkillRuntime applies only enabled Styles (and nothing while the flag is off or in Training).
 #   godot --headless --path . --script res://tests/playtest/skill_tree_ui_smoke.gd
 
 const PROFILE_PATH := "user://skill_tree_ui_smoke_profile.cfg"
@@ -88,16 +88,17 @@ func _run() -> void:
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
 
-	# --- Edge / Vigil are shown but not buyable
-	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL]:
-		var root_node: SkillNode = tree.nodes_of_style(style)[0]
-		for node in tree.nodes_of_style(style):
-			if node.tier == 1:
-				root_node = node
-		_check(screen.status_of(root_node) == SkillRuntime.Status.COMING, "%s root is COMING" % root_node.id)
-		screen.select(root_node.id)
-		_check(screen.buy_a_button.disabled, "%s: buy disabled" % root_node.id)
-		_check(screen.buy(&"") != "" and not profile.is_unlocked(root_node.id) and profile.cinders == 500, "%s: buy refused, nothing spent" % root_node.id)
+	# --- Edge is shown but not buyable
+	var edge_root: SkillNode = tree.nodes_of_style(SkillNode.Style.EDGE)[0]
+	for node in tree.nodes_of_style(SkillNode.Style.EDGE):
+		if node.tier == 1:
+			edge_root = node
+	_check(screen.status_of(edge_root) == SkillRuntime.Status.COMING, "%s root is COMING" % edge_root.id)
+	screen.select(edge_root.id)
+	_check(screen.buy_a_button.disabled, "%s: buy disabled" % edge_root.id)
+	_check(screen.buy(&"") != "" and not profile.is_unlocked(edge_root.id) and profile.cinders == 500, "%s: buy refused, nothing spent" % edge_root.id)
+	_check((screen.node_buttons[edge_root.id] as Button).text.ends_with("SOON"), "Edge node button reads SOON")
+	_check(not SkillRuntime.ENABLED_STYLES.has(SkillNode.Style.EDGE) and SkillRuntime.ENABLED_STYLES.has(SkillNode.Style.VIGIL), "Vigil enabled, Edge not")
 
 	# --- Pyre buy / fork / refund
 	screen.select(&"pyre_quicker_rite")
@@ -141,6 +142,78 @@ func _run() -> void:
 			_check(not SkillRuntime.is_buyable_kind(node), "%s pending: not buyable" % node.id)
 	print("PENDING_PYRE_NODES ", checked_pending)
 
+	# --- Vigil: cost, prerequisites, fork numbers, buy chain, refund, respec
+	var vigil_root := tree.find(&"vigil_steady_guard")
+	var vigil_fork := tree.find(&"vigil_thin_margin")
+	profile.cinders = 1000
+	profile.unlocked = {}
+	profile.mastery_xp = {}
+	screen.refresh()
+	screen.select(vigil_root.id)
+	_check(screen.status_of(vigil_root) == SkillRuntime.Status.AVAILABLE and not screen.buy_a_button.disabled, "Steady Guard available")
+	_check(screen._detail_meta.text.contains("VIGIL") and screen._detail_meta.text.contains("10 CINDERS"), "Vigil detail shows style and cost")
+	_check((screen.node_buttons[vigil_root.id] as Button).text.ends_with("10"), "Vigil node button shows its cost")
+	screen.select(vigil_fork.id)
+	_check(screen.status_of(vigil_fork) == SkillRuntime.Status.LOCKED and screen.buy_a_button.disabled and screen.buy_b_button.disabled, "Thin Margin locked without Steady Guard")
+	_check(screen._detail_needs.text.contains("Requires Steady Guard"), "prerequisite listed")
+	_check(screen._detail_effects.text.contains("Fork A:  perfect guard ticks +1") and screen._detail_effects.text.contains("Fork B:  dodge invuln ticks +1"), "fork A / B numbers listed")
+	_check(screen.buy(&"a") != "" and profile.cinders == 1000, "locked Vigil node refuses")
+	screen.select(vigil_root.id)
+	_check(screen.buy() == "" and profile.is_unlocked(vigil_root.id) and profile.cinders == 990, "Steady Guard bought for 10")
+	screen.select(vigil_fork.id)
+	_check(screen.buy(&"") != "" and not profile.is_unlocked(vigil_fork.id), "Vigil fork node needs a fork choice")
+	_check(screen.buy(&"b") == "" and profile.fork_of(vigil_fork.id) == &"b" and profile.cinders == 970, "Thin Margin fork B for 20")
+	_check(screen.buy(&"a") == "" and profile.fork_of(vigil_fork.id) == &"a" and profile.cinders == 970, "Vigil fork switch is free")
+	_check(screen.buy_a_button.disabled and not screen.buy_b_button.disabled, "active fork button disabled")
+	screen.select(vigil_root.id)
+	_check(screen.refund_button.disabled and screen.refund_selected() != "" and profile.is_unlocked(vigil_root.id), "Steady Guard held by Thin Margin")
+	screen.select(vigil_fork.id)
+	_check(screen.refund_selected() == "" and not profile.is_unlocked(vigil_fork.id) and profile.cinders == 990, "Vigil refund returns full cost")
+	_check(SkillProfile.load_profile(PROFILE_PATH, tree).is_unlocked(vigil_root.id), "Vigil purchase persisted")
+	# Full chain to the capstone (Mastery gates need rank 3).
+	profile.mastery_xp["vigil"] = 100000
+	profile.cinders = 1000
+	for id: StringName in [&"vigil_thin_margin", &"vigil_ember_skin", &"vigil_reach_of_resolve", &"vigil_chip_ward", &"vigil_longer_breath", &"vigil_deflect_echo", &"vigil_last_stand", &"vigil_unbroken_vow"]:
+		var node := tree.find(id)
+		screen.select(id)
+		_check(screen.status_of(node) == SkillRuntime.Status.AVAILABLE, "%s available in chain" % id)
+		_check(screen.buy(&"a" if node.has_fork() else &"") == "" and profile.is_unlocked(id), "%s bought in chain" % id)
+	_check(profile.cinders == 1000 - (20 + 20 + 35 + 35 + 50 + 70 + 70 + 120), "chain cost summed")
+	_check(screen.status_of(tree.find(&"vigil_unbroken_vow")) == SkillRuntime.Status.OWNED, "capstone owned")
+	profile.cinders = 0
+	screen.refresh()
+	_check(not screen.respec_button.disabled, "respec enabled with Vigil nodes")
+	screen.respec_button.pressed.emit()
+	_check(profile.unlocked.size() == 9 and screen.respec_button.text.begins_with("CONFIRM"), "Vigil respec first press only arms")
+	screen.respec_button.pressed.emit()
+	_check(profile.unlocked.is_empty() and profile.cinders == 10 + 20 + 20 + 35 + 35 + 50 + 70 + 70 + 120, "Vigil respec refunds everything")
+	# Pending nodes stay "soon" and are not buyable (marked on a copy so the check does not depend on shipped data).
+	var pending_node := tree.find(&"vigil_last_stand")
+	pending_node.pending_field = true
+	profile.cinders = 1000
+	profile.unlocked = {"vigil_steady_guard": "", "vigil_thin_margin": "a", "vigil_ember_skin": "a", "vigil_reach_of_resolve": "a", "vigil_chip_ward": "a", "vigil_longer_breath": "a"}
+	profile.mastery_xp["vigil"] = 100000
+	screen.select(pending_node.id)
+	_check(screen.status_of(pending_node) == SkillRuntime.Status.PENDING and not SkillRuntime.is_buyable_kind(pending_node), "pending Vigil node is PENDING")
+	_check(screen.buy_a_button.disabled and screen.buy() != "" and not profile.is_unlocked(pending_node.id) and profile.cinders == 1000, "pending Vigil node refuses a buy")
+	_check((screen.node_buttons[pending_node.id] as Button).text.ends_with("SOON"), "pending Vigil node reads SOON")
+	pending_node.pending_field = false
+	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
+		node.pending_field = true
+	screen.refresh()
+	var any_buyable := false
+	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
+		any_buyable = any_buyable or SkillRuntime.is_buyable_kind(node)
+	_check(not any_buyable, "all-pending Vigil branch has nothing buyable")
+	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
+		node.pending_field = false
+	var real_vigil_pending := 0
+	for node in SkillTree.shared().nodes_of_style(SkillNode.Style.VIGIL):
+		if node.pending_field or node.any_pending():
+			real_vigil_pending += 1
+			_check(not SkillRuntime.is_buyable_kind(node), "%s pending: not buyable" % node.id)
+	print("PENDING_VIGIL_NODES ", real_vigil_pending)
+
 	# --- respec needs a second press
 	profile.cinders = 0
 	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a"}
@@ -166,6 +239,8 @@ func _run() -> void:
 	_check(up == screen.columns[2][8], "Up from the first row wraps to the last")
 	var panel_target: Button = open_hand_button.get_node(open_hand_button.focus_neighbor_right)
 	_check(panel_target == screen.buy_a_button, "Right from Pyre reaches the action panel")
+	var vigil_button: Button = screen.columns[1][0]
+	_check(vigil_button.get_node(vigil_button.focus_neighbor_right) == screen.columns[2][0] and vigil_button.get_node(vigil_button.focus_neighbor_left) == screen.columns[0][0], "Vigil row 0 reaches Edge (Left) and Pyre (Right)")
 	open_hand_button.pressed.emit()
 	await _frames(1)
 	_check(root.gui_get_focus_owner() == screen.buy_a_button, "Accept moves focus to the buy action")
@@ -183,7 +258,7 @@ func _run() -> void:
 
 	# --- runtime application: Pyre only, flag and mode aware
 	var rt := SkillProfile.new()
-	rt.unlocked = {"pyre_pressure_reward": "", "edge_honed_edge": ""}
+	rt.unlocked = {"pyre_pressure_reward": "", "edge_honed_edge": "", "vigil_steady_guard": ""}
 	SkillRuntime.profile = rt
 	var style_in := StyleConfig.new()
 	var style_out := SkillRuntime.style_config(style_in)
@@ -192,6 +267,8 @@ func _run() -> void:
 	var char_def := load("res://game/characters/data/warden.tres") as CharacterDef
 	var applied := SkillApplier.apply(SkillRuntime.enabled_only(rt), [], {&"character": char_def})
 	_check(is_equal_approx((applied[&"character"] as CharacterDef).damage_mult, char_def.damage_mult), "Edge node filtered out of the runtime profile")
+	var filtered := SkillRuntime.enabled_only(rt)
+	_check(filtered.is_unlocked(&"vigil_steady_guard") and filtered.is_unlocked(&"pyre_pressure_reward") and not filtered.is_unlocked(&"edge_honed_edge"), "runtime profile keeps Vigil and Pyre, drops Edge")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.style_config(style_in) == style_in, "Training ignores the tree")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
