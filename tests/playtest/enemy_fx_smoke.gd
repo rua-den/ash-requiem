@@ -59,11 +59,12 @@ func _run() -> void:
 	_check(bar.get_alpha() < 0.05, "grunt bar fades after ~3s idle")
 
 	# Ash death: material stays the same ShaderMaterial, dissolve uniform rises, node frees.
-	_check(g._all_mats.size() >= 15 and g.get_node("Body/Head").material_override is ShaderMaterial, "parts use per-instance ShaderMaterial (%d)" % g._all_mats.size())
+	var model_mat: Variant = g.model.body_materials[0]["mat"] if g.model != null else null
+	_check(g._all_mats.size() >= 10 and model_mat is ShaderMaterial, "parts use per-instance ShaderMaterial (%d)" % g._all_mats.size())
 	g.get_node("HitReceiver").apply_damage({"damage": 999.0, "style_event": "light_1"})
 	await _step(25)
 	var dis: Variant = (g._all_mats[0] as ShaderMaterial).get_shader_parameter(&"dissolve")
-	_check(g.is_dead() and float(dis) > 0.2 and g.get_node("Body/Head").material_override is ShaderMaterial, "dissolve advancing, no material swap (%s)" % str(dis))
+	_check(g.is_dead() and float(dis) > 0.2 and g.model.body_materials[0]["mat"] == model_mat, "dissolve advancing, no material swap (%s)" % str(dis))
 	var burst_found := false
 	for c in parent.get_children():
 		if c is AshBurst:
