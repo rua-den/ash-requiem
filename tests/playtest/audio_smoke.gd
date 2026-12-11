@@ -105,9 +105,15 @@ func _run() -> void:
 	grunt.died.emit(grunt)
 	_check(int(ad.play_counts.get("enemy_death", 0)) == n_death + 1, "enemy death")
 	var n_issen: int = ad.play_counts.get("issen_ring", 0)
+	var previous_duck: Tween = ad._duck_tween
 	player.issen_performed.emit("true", null)
 	_check(int(ad.play_counts.get("issen_ring", 0)) == n_issen + 1, "issen ring")
-	# ducking engaged
+	var duck: Tween = ad._duck_tween
+	var fresh_duck := duck != null and duck != previous_duck and duck.is_valid()
+	_check(fresh_duck, "issen starts a music duck")
+	# Advance the real tween through its attack before reading the effect.
+	if fresh_duck:
+		duck.custom_step(0.04)
 	var fx := AshAudioMixer.duck_effect()
 	_check(fx != null and fx.volume_db < -0.5, "music duck engaged (%.1f dB)" % (fx.volume_db if fx else 0.0))
 	# elite by label
