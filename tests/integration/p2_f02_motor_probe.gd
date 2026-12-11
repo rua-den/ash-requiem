@@ -240,6 +240,8 @@ func run_fixture(_seed: int) -> Dictionary:
 	player_attack.button_index = JOY_BUTTON_A
 	player_attack.pressed = true
 	Input.parse_input_event(player_attack)
+	# Deliver queued input before measuring the player's physics callbacks.
+	Input.flush_buffered_events()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var player_collector: Node = player.get_node("PlayerInput")
