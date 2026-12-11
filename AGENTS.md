@@ -29,3 +29,10 @@ If documents disagree, the charter and gameplay contract win, then the architect
 - Direct pushes to `main` are fine. Commit format: `type(scope): summary`.
 - Never rely on chat history: finish with a short handoff (done, SHA, tests, problems, next).
 - No GDQuest code or art. Unknown license means reject.
+
+## Orchestration (owner standing rule)
+
+- The main session is always the **orchestrator**; it is helped by up to **4 sub-agents** (Sonnet) at a time, each in its own worktree and its own lane (disjoint files, one smoke each).
+- When the owner gives a plan, split it into lanes and start them without asking. Brief = goal, files the lane may own, test to run, `ash-dev` by name, "run `git merge main` first" (worktrees start from stale origin/main).
+- The orchestrator merges each lane into local `main`, removes the worktree and branch, runs the full `python scripts/run_smokes.py` once, spawns one read-only reviewer (`ash-review`), rebuilds with `python scripts/build_windows.py`, and reports in Vietnamese. Nobody pushes; the owner pushes.
+- Smokes that enter Combat Lab in normal PLAY mode must set `PlaytestSession.intro_seen = true`.
