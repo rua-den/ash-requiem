@@ -22,6 +22,7 @@ signal landed(fall_speed: float)
 
 const PlayerTargeting = preload("res://game/player/player_targeting.gd")
 const PlayerDodgeEconomy = preload("res://game/player/player_dodge_economy.gd")
+const PlayerGuard = preload("res://game/player/player_guard.gd")
 
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
@@ -142,13 +143,27 @@ var _dodge_lockout_until: int:
 		return _dodge_economy.lockout_until
 	set(value):
 		_dodge_economy.lockout_until = value
-var _guarding := false
-var _guard_start_tick := -1000
+var _guard_state := PlayerGuard.new()
+## Compatibility properties for callers inspecting or changing the guard state.
+var _guarding: bool:
+	get:
+		return _guard_state.active
+	set(value):
+		_guard_state.active = value
+var _guard_start_tick: int:
+	get:
+		return _guard_state.start_tick
+	set(value):
+		_guard_state.start_tick = value
+var _guard_facing: Vector3:
+	get:
+		return _guard_state.facing
+	set(value):
+		_guard_state.facing = value
 var _hitstun_left := 0
 var _knock_dir := Vector3.ZERO
 var _dash_dir := Vector3.FORWARD
 var _invuln_left := 0
-var _guard_facing := Vector3.ZERO
 var _hit_instance_id := -1
 var _denied_press_tick := -1000
 var _dodge_buffer_tick := -1000
@@ -492,7 +507,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	elif _dodge_left > 0 and _dodge_age <= dodge_invuln_ticks:
 		outcome = "dodge"
 	elif _guarding and not unblockable and _is_frontal(attacker_position):
-		outcome = "perfect_guard" if physics_tick - _guard_start_tick <= _perfect_guard_ticks() else "guard"
+		outcome = "perfect_guard" if _guard_state.is_perfect_at(physics_tick, _perfect_guard_ticks()) else "guard"
 		if outcome == "perfect_guard":
 			_deflect_until_tick = physics_tick + ISSEN_DEFLECT_WINDOW_TICKS
 			_deflect_target = _find_attacker(attack, attacker_position)
@@ -537,11 +552,9 @@ func _clear_combat_state() -> void:
 	_dodge_age = 0
 	_dodge_end_tick = -1000
 	_dodge_economy.reset()
-	_guarding = false
-	_guard_start_tick = -1000
+	_guard_state.reset()
 	_hitstun_left = 0
 	_invuln_left = 0
-	_guard_facing = Vector3.ZERO
 	_knock_dir = Vector3.ZERO
 	_hit_instance_id = -1
 	_dodge_buffer_tick = -1000
@@ -750,17 +763,11 @@ func _decide_request(dir: Vector3) -> Dictionary:
 			return aerial_request
 	var wants_guard: bool = grounded and bool(collector.get_held(&"guard")) and _can_interrupt_action()
 	if wants_guard:
-		if not _guarding:
-			_guarding = true
-			_guard_start_tick = tick
+		if _guard_state.enter(tick):
 			_runner_reset("guard")
-		_guard_facing = _guard_face_direction()
-		var guard_request := {"velocity": dir * motor.locomotion_speed * _guard_walk_factor()}
-		if _guard_facing != Vector3.ZERO:
-			guard_request["facing"] = _guard_facing
-		return guard_request
-	_guarding = false
-	_guard_facing = Vector3.ZERO
+		_guard_state.facing = _guard_face_direction()
+		return _guard_state.movement_request(dir, motor.locomotion_speed, _guard_walk_factor())
+	_guard_state.release()
 	return _action_request(dir)
 
 func _dash_available() -> bool:
