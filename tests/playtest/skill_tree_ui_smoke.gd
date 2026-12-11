@@ -141,6 +141,75 @@ func _run() -> void:
 	screen.refresh()
 	_check(screen.status_of(hold) == SkillRuntime.Status.AVAILABLE, "Greater Hold available with rank 1 and 50 Cinders")
 
+	# --- Mastery panel: values match the profile at ranks 0-3, reason lines and NEW tags follow, nothing is written
+	profile.unlocked = {}
+	profile.cinders = 500
+	var disk_before := FileAccess.get_md5(PROFILE_PATH)
+	var cases: Array = [[0, 0.0, 0.0], [199, 0.0, 199.0 / 200.0], [200, 1.0, 0.0], [350, 1.0, 150.0 / 400.0], [600, 2.0, 0.0], [1499, 2.0, 899.0 / 900.0], [1500, 3.0, 1.0], [99999, 3.0, 1.0]]
+	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
+		var key := String(SkillNode.STYLE_NAMES[style])
+		var upper := key.to_upper()
+		var ui: Dictionary = screen.mastery_ui[style]
+		for c: Array in cases:
+			var xp: int = c[0]
+			var rank := int(c[1])
+			profile.mastery_xp = {key: xp}
+			var before_xp := profile.mastery_xp.duplicate()
+			screen.refresh()
+			var tag := "%s xp %d" % [key, xp]
+			_check(profile.mastery_rank(style, tree) == rank, "%s: profile rank %d" % [tag, rank])
+			_check((ui["rank"] as Label).text == "RANK %d / 3" % rank, "%s: panel reads RANK %d / 3" % [tag, rank])
+			_check(absf((ui["bar"] as ProgressBar).value - float(c[2])) < 0.001, "%s: bar fill %.3f" % [tag, float(c[2])])
+			var xp_text := (ui["xp"] as Label).text
+			if rank >= 3:
+				_check(xp_text.contains("MAX RANK") and xp_text.begins_with("%d xp" % xp), "%s: max rank text" % tag)
+			else:
+				_check(xp_text.begins_with("%d / %d xp" % [xp, tree.mastery_xp_thresholds[rank]]) and xp_text.ends_with("to rank %d" % (rank + 1)), "%s: xp toward next rank" % tag)
+			_check((ui["ranks"] as Label).text == "Ranks at 200 / 600 / 1500 xp", "%s: thresholds listed" % tag)
+			_check(profile.mastery_xp == before_xp, "%s: refresh leaves xp alone" % tag)
+			# Every rank-gated node of this Style: reason line below the needed rank, NEW tag at or above it.
+			for node in tree.nodes_of_style(style):
+				if node.mastery_rank_required <= 0:
+					_check(screen.gate_line(node) == "" and not (screen.gate_labels[node.id] as Label).visible, "%s %s: ungated node has no second line" % [tag, node.id])
+					continue
+				var gate := screen.gate_labels[node.id] as Label
+				_check(gate.visible, "%s %s: second line visible" % [tag, node.id])
+				if rank < node.mastery_rank_required:
+					var missing: int = tree.mastery_xp_thresholds[node.mastery_rank_required - 1] - xp
+					_check(gate.text == "Needs %s Mastery rank %d, %d xp more" % [upper, node.mastery_rank_required, missing], "%s %s: reason line '%s'" % [tag, node.id, gate.text])
+					_check(screen.status_of(node) == SkillRuntime.Status.LOCKED, "%s %s: locked" % [tag, node.id])
+				else:
+					_check(gate.text.begins_with("NEW"), "%s %s: NEW tag" % [tag, node.id])
+					_check(AshSkillTreeScreen.mastery_gate_reason(node, profile, tree) == "", "%s %s: no Mastery reason once the rank is reached" % [tag, node.id])
+	# Detail panel states the reason and the missing xp for the selected locked node.
+	profile.mastery_xp = {"edge": 250}
+	screen.select(&"edge_air_appetite")
+	screen.refresh()
+	_check(screen._detail_status.text == "NEEDS EDGE MASTERY RANK 2", "detail status names the Mastery rank")
+	_check(screen._detail_needs.text.contains("EDGE Mastery is rank 1 now, 350 more xp for rank 2"), "detail needs line shows the missing xp")
+	# Owned and bought nodes lose the tag; a rank seen before suppresses NEW; the rest of the tree stays untagged.
+	profile.mastery_xp = {"edge": 650}
+	var variety := tree.find(&"edge_variety_edge")
+	screen.refresh()
+	_check(screen.gate_line(variety).begins_with("NEW"), "Variety Edge tagged NEW at rank 2")
+	screen.seen_ranks = {SkillNode.Style.EDGE: 1}
+	screen.refresh()
+	_check(screen.gate_line(variety) == "" and screen.gate_line(tree.find(&"edge_air_appetite")).begins_with("NEW"), "seen rank 1: only rank 2 nodes stay NEW")
+	screen.seen_ranks = {}
+	profile.unlocked = {"edge_honed_edge": "", "edge_opener_haste": "a", "edge_twin_cadence": "a", "edge_variety_edge": "a"}
+	screen.refresh()
+	_check(screen.gate_line(variety) == "", "owned node carries no tag")
+	# Disabled Styles show no reason lines.
+	var rank_one_view := AshSkillTreeScreen.mastery_view(SkillNode.Style.PYRE, profile, tree)
+	_check(int(rank_one_view["rank"]) == 0 and int(rank_one_view["next"]) == 200 and int(rank_one_view["max_rank"]) == 3, "mastery_view reads the profile")
+	# Nothing above wrote to the profile file or its Cinders / nodes / xp.
+	_check(FileAccess.get_md5(PROFILE_PATH) == disk_before, "Mastery UI never writes the profile file")
+	_check(profile.cinders == 500 and profile.presets.is_empty(), "Mastery UI leaves Cinders and presets alone")
+	profile.mastery_xp = {"pyre": 200}
+	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a", "pyre_grave_harvest": "a", "pyre_richer_souls": "a", "pyre_slow_embers": "a"}
+	profile.cinders = 50
+	screen.refresh()
+
 	# --- pending nodes stay excluded (real tree)
 	var real := SkillTree.shared()
 	var checked_pending := 0
