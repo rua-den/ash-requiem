@@ -520,13 +520,17 @@ func _finish_active() -> void:
 
 func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot: float, unblockable: bool) -> void:
 	last_attack_result = "miss"
-	if target == null or dist > reach:
+	if target == null:
 		return
 	if cone_dot > -1.0:
 		var to_p := Vector3((target as Vector3).x - global_position.x, 0.0, (target as Vector3).z - global_position.z)
 		var front := -global_transform.basis.z
 		front.y = 0.0
 		if to_p.length_squared() > 0.0001 and front.normalized().dot(to_p.normalized()) < cone_dot:
+			return
+	if dist > reach:
+		# Dodged out of reach: credit the dodge only for strikes that were aimed at the player (cone check above).
+		if dist > reach + DODGE_THROUGH_SLACK or not _player_dodging_through() or not _player.has_method("receive_enemy_attack"):
 			return
 	if _player == null or not _player.has_method("receive_enemy_attack"):
 		return

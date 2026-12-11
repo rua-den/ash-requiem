@@ -70,6 +70,29 @@ func _trial(action: StringName, lead_ticks: int, hold: bool) -> String:
 	print("  trial %s lead=%d outcomes=%s windup=%.2f" % [action, lead_ticks, str(_outcomes), float(_grunt.get("last_windup_seconds"))])
 	return _outcomes[0] if not _outcomes.is_empty() else ""
 
+## A dodged strike registers only when the player was in front of the attacker (grunt and elite share the rule).
+func _check_dodge_needs_front() -> void:
+	_player.reset_player()
+	_grunt.call("_end_attack")
+	_grunt.set("state", AshGrunt.State.RECOVERY)
+	for i in 10:
+		await physics_frame
+	_key(&"dodge", true)
+	_key(&"dodge", false)
+	for i in 4:
+		await physics_frame
+	_check(bool(_grunt.call("_player_dodging_through")), "player is in dodge i-frames for the facing checks")
+	var motor := _player.get_node("Motor") as Node3D
+	var p := motor.global_position
+	var dist: float = AshGrunt.ATTACK_RANGE + 0.8
+	_grunt.global_position = p + Vector3(0.0, 0.0, -dist)
+	_grunt.rotation.y = 0.0  # faces -Z, away from the player (+Z)
+	_grunt.call("_strike", p, dist)
+	_check(String(_grunt.get("last_attack_result")) == "miss", "dodge behind the grunt is not credited (got '%s')" % String(_grunt.get("last_attack_result")))
+	_grunt.rotation.y = PI  # faces +Z, toward the player
+	_grunt.call("_strike", p, dist)
+	_check(String(_grunt.get("last_attack_result")) == "dodge", "dodge out of reach in front of the grunt is credited (got '%s')" % String(_grunt.get("last_attack_result")))
+
 func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.intro_seen = true  # the intro card gates the encounter
@@ -101,6 +124,8 @@ func _run() -> void:
 	_check(r == "issen", "dodge pressed inside the cue performs Issen (got '%s')" % r)
 	r = await _trial(&"dodge", 40, false)
 	_check(r == "hit" or r == "", "a dodge far too early does not register (got '%s')" % r)
+
+	await _check_dodge_needs_front()
 
 	print("DEFENSE_TIMING_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)

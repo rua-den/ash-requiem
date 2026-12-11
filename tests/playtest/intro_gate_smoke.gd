@@ -86,8 +86,28 @@ func _test_idle_then_confirm() -> void:
 	_check(_live(arena) == 0, "no active enemies at 7s")
 	_check(is_zero_approx(float(arena.get("elapsed"))), "match time is 0 at 7s")
 	_check(waves[0] == 0, "wave 1 not started at 7s")
+	var motor := player.get_node("Motor") as Node3D
+	var start_pos := motor.global_position
+	await _frames(5)
+	start_pos = motor.global_position
+	for key in [KEY_W, KEY_F, KEY_U]:
+		var ev := InputEventKey.new()
+		ev.keycode = key
+		ev.physical_keycode = key
+		ev.pressed = true
+		Input.parse_input_event(ev)
+	await _frames(30)
+	_check(motor.global_position.distance_to(start_pos) < 0.05 and str(player.get_state_label()) == "idle", "move/dodge/ability keys do nothing behind the card (%s, moved %.2f)" % [str(player.get_state_label()), motor.global_position.distance_to(start_pos)])
+	for key in [KEY_W, KEY_F, KEY_U]:
+		var up := InputEventKey.new()
+		up.keycode = key
+		up.physical_keycode = key
+		up.pressed = false
+		Input.parse_input_event(up)
+	await _frames(2)
 	await _press(KEY_J)
 	_check(not arena.is_intro_open(), "confirm key closes the card")
+	_check(not bool(player.get("collector").input_gated), "input is live again after the card closes")
 	await _frames(20)  # < 0.5 s delay
 	_check(waves[0] == 0 and _live(arena) == 0, "wave 1 waits for its configured delay after confirm")
 	await _frames(60)

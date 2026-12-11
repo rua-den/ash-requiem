@@ -58,9 +58,13 @@ func _physics_process(delta: float) -> void:
 	if _scan_tick % ENEMY_RESCAN_TICKS == 1:
 		_rescan_enemies()
 	_track_enemies()
-	if def != null and def.has_ability() and Input.is_action_just_pressed(ACTION):
+	if def != null and def.has_ability() and not _input_gated() and Input.is_action_just_pressed(ACTION):
 		trigger_ability()
 	_tick(delta)
+
+func _input_gated() -> bool:
+	var collector: Variant = player.get("collector") if player != null else null
+	return collector != null and bool(collector.get("input_gated"))
 
 # ------------------------------------------------------------------ public API
 
