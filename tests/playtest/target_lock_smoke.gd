@@ -97,13 +97,15 @@ func _run() -> void:
 	_tap(_bound(&"target_switch"))
 	await _frames(4)
 	_check(_locked() == id_a, "target_switch cycles back")
-	# out of range clears the lock
+	# out of range drops the lock; it does NOT transfer to the other valid enemy (successor is death-only)
+	var events_before := _events.size()
 	_place(a, Vector3(0, 0, -30))
 	await _frames(4)
-	_check(_locked() == id_b, "lock moves to the other valid enemy when the target leaves range (%d)" % _locked())
+	_check(_locked() == 0, "lock drops (no successor) when the target leaves range (%d)" % _locked())
+	_check(not _events.any(func(e: Dictionary) -> bool: return e.get("reason") == "successor_after_death") and _events.size() == events_before + 1 and _events[_events.size() - 1].get("state") == "off", "range loss logs off, not a successor switch %s" % str(_events.slice(events_before)))
 	_place(b, Vector3(2, 0, -40))
 	await _frames(4)
-	_check(_locked() == 0, "lock clears when no enemy is left in range")
+	_check(_locked() == 0, "lock stays clear when no enemy is left in range")
 	_place(b, Vector3(2, 0, -4))
 	await _frames(2)
 	# release / reacquire
