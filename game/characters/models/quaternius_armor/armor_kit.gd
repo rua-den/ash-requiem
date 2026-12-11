@@ -77,6 +77,17 @@ const PIECES := {
 	&"loin_front": ["pelvis", false, CLOTH, &"torso", SWAY_FRONT],
 }
 
+## Pelvis-hung cloth that must keep clear of the legs (AshArmorCloth): piece -> [plane depth in rest space (+ front,
+## - back), top y, bottom y, sway power]. Keep in sync with the cape() / sway() calls in _build_piece.
+const LEG_CLEARANCE := {
+	&"tabard_front": [0.2, 1.03, 0.4, 1.3],
+	&"tabard_back": [-0.27, 1.0, 0.42, 1.3],
+	&"cape_lower": [-0.245, 1.2, 0.6, 1.4],
+	&"cape_lower_ragged": [-0.25, 1.2, 0.48, 1.4],
+	&"loin_front": [0.2, 1.0, 0.58, 1.3],
+	&"loin_back": [-0.2, 1.0, 0.56, 1.3],
+}
+
 ## Variant data: piece list, palette per material kind, and body cover (bone -> strength).
 ## Value hierarchy: plate is the lightest, leather mid, cloth darkest; accent is the small bright detail.
 const VARIANTS := {
@@ -173,7 +184,7 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", pa
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			attachment.add_child(instance)
 			if group["sway"] != SWAY_NONE:
-				cloth.add_piece(skeleton, attachment, instance, group["sway"], group["gain"])
+				cloth.add_piece(skeleton, attachment, instance, group["sway"], group["gain"], _clearance(group))
 	_cover_body(skeleton, data["cover"], data["cloth"], data["leather"], data.get("under", {}), data["rim"])
 	return root
 
@@ -202,6 +213,13 @@ static func _with_palette(base: Dictionary, palette: Dictionary) -> Dictionary:
 		cover.merge(palette["cover"] as Dictionary, true)
 		data["cover"] = cover
 	return data
+
+## Leg-clearance data for a group made of one LEG_CLEARANCE piece (empty: no leg avoidance).
+static func _clearance(group: Dictionary) -> Array:
+	for piece in group["pieces"]:
+		if LEG_CLEARANCE.has(piece):
+			return LEG_CLEARANCE[piece]
+	return []
 
 ## Splits a piece list into attachment groups: same bone, fit region, sway mode and sway gain share one mesh.
 static func _groups(pieces: Array) -> Array[Dictionary]:
@@ -456,13 +474,14 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 			b.lathe(Vector3(0.114, 0.52, -0.045), Vector3(0.114, 0.1, -0.06), [Vector4(0.0, 0.082, 0.084, 0.5), Vector4(0.18, 0.08, 0.092, 0.1), Vector4(0.8, 0.056, 0.062, 0.0), Vector4(1.0, 0.052, 0.054, 0.5)], 12, false)
 			b.ellipsoid(Vector3(0.114, 0.55, 0.035), Vector3(0.06, 0.056, 0.05), 12, 6, 0.3)
 		&"wrap_leg":
-			b.lathe(Vector3(0.114, 0.46, -0.045), Vector3(0.114, 0.12, -0.06), [Vector4(0.0, 0.078, 0.078, 0.5), Vector4(0.4, 0.074, 0.08, 0.0), Vector4(1.0, 0.052, 0.054, 0.5)], 10, false)
+			# A cuff band just under the knee: the leather boot below it stays visible as a lighter shaft.
+			b.lathe(Vector3(0.114, 0.47, -0.045), Vector3(0.114, 0.385, -0.053), [Vector4(0.0, 0.082, 0.082, 0.6), Vector4(0.5, 0.08, 0.086, 0.0), Vector4(1.0, 0.079, 0.084, 0.6)], 10, false)
 		&"boot":
 			b.ellipsoid(Vector3(0.114, 0.052, 0.025), Vector3(0.056, 0.052, 0.145), 12, 7, 0.4)
 			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.2, -0.068), [Vector4(0.0, 0.066, 0.07, 0.4), Vector4(0.5, 0.062, 0.066, 0.0), Vector4(1.0, 0.06, 0.062, 0.5)], 12, false)
 		&"boot_leather":
 			b.ellipsoid(Vector3(0.114, 0.052, 0.025), Vector3(0.058, 0.052, 0.147), 12, 7, 0.4)
-			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.3, -0.068), [Vector4(0.0, 0.068, 0.072, 0.4), Vector4(0.35, 0.062, 0.066, 0.0), Vector4(0.88, 0.066, 0.07, 0.0), Vector4(1.0, 0.073, 0.077, 0.6)], 12, false)
+			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.4, -0.055), [Vector4(0.0, 0.068, 0.072, 0.4), Vector4(0.25, 0.062, 0.066, 0.0), Vector4(0.62, 0.068, 0.072, 0.0), Vector4(0.9, 0.075, 0.08, 0.0), Vector4(1.0, 0.078, 0.083, 0.6)], 12, false)
 		&"boot_cloth":
 			b.ellipsoid(Vector3(0.114, 0.05, 0.025), Vector3(0.052, 0.05, 0.14), 10, 6, 0.3)
 			b.lathe(Vector3(0.114, 0.07, -0.078), Vector3(0.114, 0.17, -0.068), [Vector4(0.0, 0.062, 0.066, 0.4), Vector4(1.0, 0.056, 0.058, 0.5)], 10, false)

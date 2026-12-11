@@ -27,9 +27,12 @@ armor_palette = {
 "base": Color(0.2, 0.12, 0.08, 1)
 },
 "metal": {
-"base": Color(0.34, 0.33, 0.35, 1),
+"base": Color(0.27, 0.265, 0.275, 1),
+"metallic": 0.3,
+"rough": 0.52,
+"wear_amount": 0.85,
 "trim": Color(0.68, 0.3, 0.1, 1),
-"wear": Color(0.86, 0.82, 0.76, 1)
+"wear": Color(0.9, 0.86, 0.8, 1)
 },
 "rim": Color(1.0, 0.68, 0.38, 1)
 }

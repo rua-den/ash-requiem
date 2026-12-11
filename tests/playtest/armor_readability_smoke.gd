@@ -69,6 +69,40 @@ func _body_mesh(skeleton: Skeleton3D) -> MeshInstance3D:
 			return candidate
 	return null
 
+## Pelvis-hung cloth (tabards, loincloths, lower cape) keeps clear of the legs: only a small push standing, a clearly larger one once a thigh swings.
+func _check_leg_clearance(model: SuperheroCharacterModel, skin: SkinDef) -> void:
+	var cloth := model.armor.get_node_or_null("Cloth") as AshArmorCloth
+	if cloth == null:
+		return
+	var guarded: Array[AshArmorCloth.Entry] = []
+	for entry in cloth.entries:
+		if entry.plane != 0.0:
+			guarded.append(entry)
+	var tag := String(skin.id)
+	if guarded.is_empty():
+		return
+	cloth.advance(0.1)
+	var rest_push := 0.0
+	for entry in guarded:
+		rest_push = maxf(rest_push, entry.push)
+	_check(rest_push < 0.12, "%s cloth hardly moves at rest (push %.3f)" % [tag, rest_push])
+	var skeleton := model.skeleton
+	var swung := 0.0
+	for angle in [-70.0, 70.0]:
+		for side in ["_l", "_r"]:
+			var thigh := skeleton.find_bone("thigh" + side)
+			if thigh >= 0:
+				skeleton.set_bone_pose_rotation(thigh, Quaternion(Vector3.RIGHT, deg_to_rad(angle)))
+		cloth.advance(0.1)
+		for entry in guarded:
+			swung = maxf(swung, entry.push)
+		for side in ["_l", "_r"]:
+			var thigh := skeleton.find_bone("thigh" + side)
+			if thigh >= 0:
+				skeleton.reset_bone_pose(thigh)
+	_check(swung > rest_push + 0.03, "%s cloth moves out of a swinging leg (push %.3f, rest %.3f)" % [tag, swung, rest_push])
+	_check(swung <= AshArmorCloth.LEG_MAX_PUSH + 0.001, "%s leg push is bounded (%.3f)" % [tag, swung])
+
 func _run() -> void:
 	CharacterRegistry.config_path = "user://armor_readability_smoke.cfg"
 	PlaytestSession.intro_seen = true
@@ -99,6 +133,7 @@ func _run() -> void:
 			_check(cover >= 0.95, "%s female legs are covered (%.0f%%)" % [tag, cover * 100.0])
 			var under := (body.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("under_color") as Color
 			_check(_luminance(under) >= 0.05, "%s trousers are not a black blob (lum %.2f)" % [tag, _luminance(under)])
+		await _check_leg_clearance(model, skin)
 		model.queue_free()
 		await _frames(1)
 

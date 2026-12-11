@@ -81,8 +81,8 @@ void fragment() {
 		col = mix(col, wear_color.rgb, scratch * 0.3 * wear_amount);
 		float grime = smoothstep(0.32, 0.85, n) * grime_amount * 0.7;
 		col = mix(col, col * 0.35, grime);
-		float rolled = smoothstep(0.1, 0.55, edge_mask);
-		col = mix(col, wear_color.rgb, rolled * (0.45 + 0.35 * wear_amount));
+		float rolled = smoothstep(0.28, 0.6, edge_mask);
+		col = mix(col, wear_color.rgb, rolled * (0.4 + 0.45 * wear_amount));
 		float line = smoothstep(0.52, 0.6, edge_mask);
 		col = mix(col, trim_color.rgb, line * 0.55);
 		col = mix(col, col * vec3(0.6, 0.45, 0.35), dirty * 0.8);

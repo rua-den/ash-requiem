@@ -6,6 +6,9 @@ extends SceneTree
 # native pixels, cropped around the player at its resting spot and again while running) and <tag>_close_sheet.png /
 # <tag>_game_sheet.png with all classes side by side. `classes` is an optional comma list (default: all); `size`
 # (default 2.5) is the close-up ortho size in metres and `yaw` an extra close-up yaw in degrees (zoomed inspections).
+# A sixth argument `cycle` writes <tag>_<class>_cycle.png: six frames of the run cycle from the side (top), the
+# rear three-quarter (middle) and the front three-quarter (bottom), tracking the hero. A sixth argument `poses` instead writes <tag>_<class>_poses.png: side and rear close-ups of the hero running,
+# mid light attack and mid dodge (cloth/tabard clipping check), plus the real game camera on the same moments.
 # Uses a throwaway config path, never the real user:// settings.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
@@ -13,6 +16,7 @@ const CLOSE_CELL := Vector2i(520, 740)
 const GAME_CELL := Vector2i(200, 220) # native pixels; sheets show them at GAME_ZOOM x
 const GAME_ZOOM := 2
 const CLOSE_SIZE := 2.5
+const POSE_CELL := Vector2i(420, 600)
 
 var _out := "user://"
 var _tag := "shot"
@@ -33,6 +37,20 @@ func _grab() -> Image:
 	shot.convert(Image.FORMAT_RGBA8)
 	return shot
 
+## Presses/releases `action` through the player's own input collector (it reads key events, not the Input singleton).
+func _key(action: String, pressed: bool) -> void:
+	var player: Node = _arena.player
+	var code := KEY_J
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			code = (e as InputEventKey).physical_keycode
+			break
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = pressed
+	player.collector.accept_input_event(ev)
+
 func _aim(center: Vector3, size: float, yaw_deg: float) -> void:
 	var b := Basis.from_euler(Vector3(-deg_to_rad(12.0), deg_to_rad(yaw_deg), 0.0))
 	_cam.size = size
@@ -52,6 +70,9 @@ func _run() -> void:
 	var wanted: PackedStringArray = args[2].split(",") if args.size() > 2 and args[2] != "all" else PackedStringArray()
 	var close_size := float(args[3]) if args.size() > 3 else CLOSE_SIZE
 	var extra_yaw := float(args[4]) if args.size() > 4 else 0.0
+	var pose_mode := args.size() > 5 and args[5] == "poses"
+	var cycle_mode := args.size() > 5 and args[5] == "cycle"
+	var focus_y := float(OS.get_environment("CAPTURE_Y")) if OS.get_environment("CAPTURE_Y") != "" else 0.8 # close-up centre height (m)
 	CharacterRegistry.config_path = "user://character_art_capture.cfg"
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	PlaytestSession.intro_seen = true
@@ -70,25 +91,45 @@ func _run() -> void:
 	for id in CharacterRegistry.ids():
 		if wanted.is_empty() or wanted.has(String(id)):
 			ids.append(id)
+	if cycle_mode:
+		for id in ids:
+			await _capture_cycle(player, id, close_size if args.size() > 3 else 3.6, extra_yaw)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
+		print("SAVED cycle")
+		quit(0)
+		return
+	if pose_mode:
+		for id in ids:
+			await _capture_poses(player, id, close_size if args.size() > 3 else 3.3, extra_yaw)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
+		print("SAVED poses")
+		quit(0)
+		return
 	var close_sheet := Image.create(CLOSE_CELL.x * ids.size(), CLOSE_CELL.y * 2, false, Image.FORMAT_RGBA8)
 	close_sheet.fill(Color(0.05, 0.045, 0.055))
 	var game_sheet := Image.create(GAME_CELL.x * GAME_ZOOM * ids.size(), GAME_CELL.y * GAME_ZOOM * 2, false, Image.FORMAT_RGBA8)
 	game_sheet.fill(Color(0.05, 0.045, 0.055))
+	var home: Vector3 = (player.get_node("Motor") as Node3D).global_position
 	for col in ids.size():
 		var def := CharacterRegistry.get_def(ids[col])
 		CharacterRegistry.apply_to(player, def.id)
 		await _frames(12)
 		var motor := player.get_node("Motor") as Node3D
+		motor.global_position = home # the previous class ran away from its resting spot
+		await _frames(30) # the camera rig follows the teleport; wait until it settles
 		var face: Vector3 = motor.facing if motor.get("facing") is Vector3 else Vector3.FORWARD
 		var front_yaw := rad_to_deg(atan2(face.x, face.z)) + 20.0
 		var pair := Image.create(CLOSE_CELL.x * 2, CLOSE_CELL.y, false, Image.FORMAT_RGBA8)
+		var hidden := _hide_props(player)
 		for row in 2:
 			_aim(motor.global_position, close_size, front_yaw + extra_yaw + 180.0 * row)
 			await _frames(4)
 			var shot := await _grab()
-			var cell := _crop(shot, _cam, motor.global_position + Vector3(0, 0.8, 0), CLOSE_CELL)
+			var cell := _crop(shot, _cam, motor.global_position + Vector3(0, focus_y, 0), CLOSE_CELL)
 			pair.blit_rect(cell, Rect2i(Vector2i.ZERO, CLOSE_CELL), Vector2i(row * CLOSE_CELL.x, 0))
 			close_sheet.blit_rect(cell, Rect2i(Vector2i.ZERO, CLOSE_CELL), Vector2i(col * CLOSE_CELL.x, row * CLOSE_CELL.y))
+		for node in hidden:
+			node.visible = true
 		pair.save_png("%s/%s_%s_close.png" % [_out, _tag, def.id])
 		# Game camera: the arena's own camera at its normal zoom.
 		_game_cam.make_current()
@@ -96,7 +137,7 @@ func _run() -> void:
 		var game_pair := Image.create(GAME_CELL.x * GAME_ZOOM * 2, GAME_CELL.y * GAME_ZOOM, false, Image.FORMAT_RGBA8)
 		for state in 2:
 			if state == 1:
-				Input.action_press("move_up")
+				_key("move_up", true)
 				await _frames(30)
 			var shot2 := await _grab()
 			var cell2 := _crop(shot2, _game_cam, motor.global_position + Vector3(0, 0.9, 0), GAME_CELL)
@@ -104,7 +145,7 @@ func _run() -> void:
 			var zoomed := Rect2i(Vector2i.ZERO, cell2.get_size())
 			game_pair.blit_rect(cell2, zoomed, Vector2i(state * zoomed.size.x, 0))
 			game_sheet.blit_rect(cell2, zoomed, Vector2i(col * zoomed.size.x, state * zoomed.size.y))
-		Input.action_release("move_up")
+		_key("move_up", false)
 		await _frames(20)
 		game_pair.save_png("%s/%s_%s_game.png" % [_out, _tag, def.id])
 		print("CAPTURED ", def.id)
@@ -113,3 +154,108 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
 	print("SAVED sheets")
 	quit(0)
+
+## Moments of the pose sheet: label, action to press, frames to wait after pressing, direction held while it plays.
+const POSES := [
+	["run_a", "", 28, "move_up"],
+	["run_b", "", 5, "move_up"],
+	["attack", "attack", 7, ""],
+	["dodge", "dodge", 6, "move_right"],
+]
+
+func _capture_poses(player: Node, id: StringName, size: float, extra_yaw: float) -> void:
+	CharacterRegistry.apply_to(player, id)
+	await _frames(12)
+	var motor := player.get_node("Motor") as Node3D
+	var sheet := Image.create(POSE_CELL.x * POSES.size(), POSE_CELL.y * 3, false, Image.FORMAT_RGBA8)
+	sheet.fill(Color(0.05, 0.045, 0.055))
+	for col in POSES.size():
+		var pose: Array = POSES[col]
+		var move_action: String = pose[3]
+		if col == 0 or col == 2 or col == 3:
+			for action in ["move_up", "move_right", "attack", "dodge"]:
+				_key(action, false)
+			await _frames(40)
+			# Back to open floor near the middle so the run never ends against a wall or prop.
+			motor.global_position = Vector3(0.0, 0.1, 5.0) if col == 0 else Vector3(0.0, 0.1, 1.0)
+			await _frames(6)
+		if move_action != "":
+			_key(move_action, true)
+		if pose[1] != "":
+			_key(pose[1], true)
+			await _frames(2)
+			_key(pose[1], false)
+		await _frames(int(pose[2]))
+		var face: Vector3 = motor.facing if motor.get("facing") is Vector3 else Vector3.FORWARD
+		var yaw := rad_to_deg(atan2(face.x, face.z))
+		var hidden := _hide_props(player)
+		for row in 2:
+			_aim(motor.global_position, size, yaw + (90.0 if row == 0 else 160.0) + extra_yaw)
+			var shot := await _grab()
+			var cell := _crop(shot, _cam, motor.global_position + Vector3(0, 0.95, 0), POSE_CELL)
+			sheet.blit_rect(cell, Rect2i(Vector2i.ZERO, POSE_CELL), Vector2i(col * POSE_CELL.x, row * POSE_CELL.y))
+		for node in hidden:
+			node.visible = true
+		_game_cam.make_current()
+		var game_shot := await _grab()
+		var game_cell := _crop(game_shot, _game_cam, motor.global_position + Vector3(0, 0.9, 0), Vector2i(150, 170))
+		game_cell.resize(POSE_CELL.x, int(POSE_CELL.x * 170.0 / 150.0), Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(game_cell, Rect2i(Vector2i.ZERO, Vector2i(POSE_CELL.x, mini(game_cell.get_height(), POSE_CELL.y))), Vector2i(col * POSE_CELL.x, POSE_CELL.y * 2))
+	for action in ["move_up", "move_right", "attack", "dodge"]:
+		_key(action, false)
+	await _frames(30)
+	sheet.save_png("%s/%s_%s_poses.png" % [_out, _tag, id])
+	print("POSES ", id)
+
+## Hides the tall arena props (pillars, boundary walls) that would stand between the close-up camera and the hero.
+func _hide_props(player: Node) -> Array[MeshInstance3D]:
+	var hidden: Array[MeshInstance3D] = []
+	for node in _arena.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.mesh == null or not mesh.visible or player.is_ancestor_of(mesh):
+			continue
+		var box := mesh.global_transform * mesh.mesh.get_aabb()
+		var near_floor := box.end.y <= 0.9 and box.size.x < 12.0 and absf(box.get_center().x) < 9.5 and absf(box.get_center().z) < 9.5
+		if (box.end.y > 0.9 and box.size.y > 0.9 or not near_floor and box.size.x < 12.0) and box.size.y > 0.15:
+			mesh.visible = false
+			hidden.append(mesh)
+	if OS.get_environment("CAPTURE_DEBUG") != "":
+		for node in _arena.find_children("*", "GeometryInstance3D", true, false):
+			var geo := node as GeometryInstance3D
+			if geo.visible and not player.is_ancestor_of(geo) and not hidden.has(geo):
+				print("  kept ", geo.get_class(), " ", geo.get_path(), " ", geo.global_transform * geo.get_aabb())
+	return hidden
+
+const CYCLE_FRAMES := 6
+const CYCLE_STEP := 5 # physics frames between cycle shots
+const CYCLE_CELL := Vector2i(300, 560)
+
+func _capture_cycle(player: Node, id: StringName, size: float, extra_yaw: float) -> void:
+	CharacterRegistry.apply_to(player, id)
+	await _frames(12)
+	var motor := player.get_node("Motor") as Node3D
+	for action in ["move_up", "move_right", "attack", "dodge"]:
+		_key(action, false)
+	await _frames(30)
+	motor.global_position = Vector3(0.0, 0.1, 6.0)
+	await _frames(30)
+	var sheet := Image.create(CYCLE_CELL.x * CYCLE_FRAMES, CYCLE_CELL.y * 3, false, Image.FORMAT_RGBA8)
+	sheet.fill(Color(0.05, 0.045, 0.055))
+	_key("move_up", true)
+	await _frames(20)
+	var hidden := _hide_props(player)
+	for col in CYCLE_FRAMES:
+		var face: Vector3 = motor.facing if motor.get("facing") is Vector3 else Vector3.FORWARD
+		var yaw := rad_to_deg(atan2(face.x, face.z))
+		for row in 3:
+			_aim(motor.global_position, size, yaw + [90.0, 150.0, -35.0][row] + extra_yaw)
+			var shot := await _grab()
+			var cell := _crop(shot, _cam, motor.global_position + Vector3(0, 0.62, 0), CYCLE_CELL)
+			sheet.blit_rect(cell, Rect2i(Vector2i.ZERO, CYCLE_CELL), Vector2i(col * CYCLE_CELL.x, row * CYCLE_CELL.y))
+		await _frames(CYCLE_STEP)
+	for node in hidden:
+		node.visible = true
+	_key("move_up", false)
+	await _frames(30)
+	sheet.save_png("%s/%s_%s_cycle.png" % [_out, _tag, id])
+	print("CYCLE ", id)

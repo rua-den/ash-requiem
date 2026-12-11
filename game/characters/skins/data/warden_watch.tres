@@ -28,13 +28,14 @@ armor_palette = {
 "trim": Color(0.22, 0.22, 0.28, 1)
 },
 "metal": {
-"base": Color(0.24, 0.29, 0.39, 1),
-"metallic": 0.4,
+"base": Color(0.2, 0.235, 0.3, 1),
+"metallic": 0.2,
+"rough": 0.72,
 "trim": Color(0.62, 0.72, 0.86, 1),
-"wear": Color(0.6, 0.65, 0.74, 1)
+"wear": Color(0.74, 0.8, 0.9, 1)
 },
 "pieces": [&"helm", &"helm_trim", &"gorget", &"gorget_trim", &"pauldron_mid", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"sash", &"belt", &"buckle", &"fauld", &"sash_tail", &"vambrace", &"cuisse", &"greave", &"boot", &"cape_upper", &"cape_lower"],
-"rim": Color(0.7, 0.84, 1.0, 1)
+"rim": Color(0.62, 0.74, 0.92, 1)
 }
 swatches = PackedColorArray(0.22, 0.26, 0.33, 1, 0.55, 0.62, 0.72, 1, 0.45, 0.7, 0.95, 1)
 unlocked_by_default = true
