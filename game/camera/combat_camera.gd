@@ -1,7 +1,15 @@
 class_name AshCombatCamera
 extends Node3D
 
-const ORTHO_SIZE := 14.0
+const ORTHO_SIZE := 14.0  # legacy framing, kept for reference
+## Zoom is the ortho size (bigger = farther). Presentation only: never read by combat code.
+const ZOOM_DEFAULT := 16.5
+const ZOOM_MIN := 11.0
+const ZOOM_MAX := 24.0
+const ZOOM_WHEEL_STEP := 1.2
+const ZOOM_HOLD_RATE := 9.0  # ortho units per second while a zoom key/button is held
+const ZOOM_RESPONSE := 10.0
+const ZOOM_SAVE_DELAY := 0.6
 const BASE_YAW_DEG := 45.0
 const PITCH_DEG := 52.0
 const NOMINAL_BOOM := 26.1
@@ -39,13 +47,53 @@ var _last_occlusion_hit := false
 var _last_delta := 0.0
 var _shake := 0.0
 var _shake_time := 0.0
+var _zoom_target := ZOOM_DEFAULT
+var _zoom_dirty_for := -1.0
 
 func _ready() -> void:
 	process_physics_priority = 10
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = ORTHO_SIZE
+	InputSettings.register_runtime_actions()
+	_zoom_target = GameSettings.camera_zoom()
+	camera.size = _zoom_target
 	camera.current = true
 	_pending_shake = 0.0
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var button := (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_WHEEL_UP:
+			set_zoom_target(_zoom_target - ZOOM_WHEEL_STEP)
+		elif button == MOUSE_BUTTON_WHEEL_DOWN:
+			set_zoom_target(_zoom_target + ZOOM_WHEEL_STEP)
+
+func _process(delta: float) -> void:
+	var held := Input.get_action_strength(InputSettings.ZOOM_OUT_ACTION) - Input.get_action_strength(InputSettings.ZOOM_IN_ACTION)
+	if not is_zero_approx(held):
+		set_zoom_target(_zoom_target + held * ZOOM_HOLD_RATE * delta)
+	step_zoom(delta)
+
+## Clamped zoom request (ortho size); persisted shortly after the last change.
+func set_zoom_target(size: float) -> void:
+	var clamped := clampf(size, ZOOM_MIN, ZOOM_MAX)
+	if is_equal_approx(clamped, _zoom_target):
+		return
+	_zoom_target = clamped
+	_zoom_dirty_for = 0.0
+
+func zoom_target() -> float:
+	return _zoom_target
+
+## Smooths camera.size toward the target and flushes the saved choice once it stops changing.
+func step_zoom(delta: float) -> void:
+	camera.size = lerpf(camera.size, _zoom_target, 1.0 - exp(-ZOOM_RESPONSE * delta))
+	if absf(camera.size - _zoom_target) < 0.002:
+		camera.size = _zoom_target
+	if _zoom_dirty_for >= 0.0:
+		_zoom_dirty_for += delta
+		if _zoom_dirty_for >= ZOOM_SAVE_DELAY:
+			_zoom_dirty_for = -1.0
+			GameSettings.set_camera_zoom(_zoom_target)
 
 func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_floor_y: float = 0.0) -> void:
 	_player_anchor = player_anchor
@@ -150,7 +198,7 @@ func step_camera(delta: float) -> Dictionary:
 	return get_camera_snapshot()
 
 func get_camera_snapshot() -> Dictionary:
-	return {"position": _camera_position, "focus": _focus_current, "requested_focus": _requested_focus, "requested_boom": NOMINAL_BOOM, "actual_boom": _boom_distance, "first_hit_distance": _last_hit_distance, "clearance": _focus_current.distance_to(_camera_position) if not _last_occlusion_hit else _last_hit_distance - _boom_distance, "occlusion_hit": _last_occlusion_hit, "unsupported_reason": _unsupported_reason, "pose_valid": _verified_pose and _unsupported_reason.is_empty(), "display_verified_ever": _has_verified_display_ever, "yaw_deg": BASE_YAW_DEG, "pitch_deg": PITCH_DEG, "ortho_size": ORTHO_SIZE, "last_delta": _last_delta}
+	return {"position": _camera_position, "focus": _focus_current, "requested_focus": _requested_focus, "requested_boom": NOMINAL_BOOM, "actual_boom": _boom_distance, "first_hit_distance": _last_hit_distance, "clearance": _focus_current.distance_to(_camera_position) if not _last_occlusion_hit else _last_hit_distance - _boom_distance, "occlusion_hit": _last_occlusion_hit, "unsupported_reason": _unsupported_reason, "pose_valid": _verified_pose and _unsupported_reason.is_empty(), "display_verified_ever": _has_verified_display_ever, "yaw_deg": BASE_YAW_DEG, "pitch_deg": PITCH_DEG, "ortho_size": camera.size, "last_delta": _last_delta}
 
 func get_diagnostics() -> Dictionary:
 	return get_camera_snapshot()

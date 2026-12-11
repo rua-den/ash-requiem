@@ -65,6 +65,13 @@ static func set_screen_shake_enabled(on: bool) -> void:
 	_store("screen_shake", on)
 	set_shake_percent(100 if on else 0)
 
+## Combat camera zoom as an ortho size (clamped to AshCombatCamera.ZOOM_MIN..ZOOM_MAX).
+static func camera_zoom() -> float:
+	return clampf(float(_cached("camera_zoom", AshCombatCamera.ZOOM_DEFAULT)), AshCombatCamera.ZOOM_MIN, AshCombatCamera.ZOOM_MAX)
+
+static func set_camera_zoom(size: float) -> void:
+	_store("camera_zoom", clampf(size, AshCombatCamera.ZOOM_MIN, AshCombatCamera.ZOOM_MAX))
+
 const EFFECTS_NAMES: Array[String] = ["Low", "Normal", "High"]
 const EFFECTS_SCALES: Array[float] = [0.5, 1.0, 1.5]
 
