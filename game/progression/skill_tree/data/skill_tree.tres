@@ -492,12 +492,11 @@ mastery_rank_required = 3
 [sub_resource type="Resource" id="eff_47"]
 script = ExtResource("1")
 target = 0
-field = &"absorb_range_m"
+field = &"soul_flight_speed"
 op = 0
-value = 1.0
-cap = 9.0
+value = 1.5
+cap = 15.0
 power = 1.0
-note = "absorb range starts at a finite 8 m once the tree owns this node (flag off: unlimited)"
 
 [sub_resource type="Resource" id="node_48"]
 script = ExtResource("2")
@@ -507,7 +506,7 @@ tier = 1
 cost = 10
 requires = Array[StringName]([])
 display_name = "Open Hand"
-description = "Absorb range +1 m (8 m base, up to 3 souls per absorb)."
+description = "Absorbed souls fly 1.5 m/s faster."
 effects = Array[ExtResource("1")]([SubResource("eff_47")])
 mastery_rank_required = 0
 
@@ -639,12 +638,11 @@ mastery_rank_required = 0
 [sub_resource type="Resource" id="eff_61"]
 script = ExtResource("1")
 target = 0
-field = &"max_souls_per_absorb"
+field = &"max_heal_per_absorb"
 op = 0
-value = 1
-cap = 4
+value = 2.0
+cap = 20.0
 power = 1.0
-note = "absorb count starts at a finite 3 once the tree owns this node (flag off: unlimited)"
 
 [sub_resource type="Resource" id="eff_62"]
 script = ExtResource("1")
@@ -663,7 +661,7 @@ tier = 4
 cost = 50
 requires = Array[StringName]([&"pyre_richer_souls", &"pyre_slow_embers"])
 display_name = "Greater Hold"
-description = "A: absorb up to +1 soul at once (3 base, cap 4). B: keep 2 more souls alive at once."
+description = "A: heal cap per absorb +2. B: keep 2 more souls alive at once."
 fork_a = Array[ExtResource("1")]([SubResource("eff_61")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_62")])
 mastery_rank_required = 1
@@ -747,9 +745,9 @@ field_limits = {
 "chain_issen.window_ticks": 1.0,
 "aerial.player_max_air_actions": 1.0,
 "soul.absorb_startup_ticks": 3.0,
-"soul.soul_flight_speed": 2.0,
+"soul.soul_flight_speed": 3.5,
 "soul.heal_per_value": 0.5,
-"soul.max_heal_per_absorb": 2.0,
+"soul.max_heal_per_absorb": 4.0,
 "soul.lifetime_ticks": 30.0,
 "soul.max_live_souls": 2.0,
 "style.variety_per_distinct": 0.01,
@@ -765,8 +763,6 @@ field_limits = {
 "weapon.launcher_arc_m": 0.2,
 "weapon.launcher_startup_ticks": 2.0,
 "style.route_style_bonus": 30.0,
-"soul.absorb_range_m": 1.0,
-"soul.max_souls_per_absorb": 1.0,
 "style.weapon_switch_counts_as_move": 1.0,
 "character.post_hit_invuln_ticks": 2.0,
 "character.last_stand_heal": 5.0,
