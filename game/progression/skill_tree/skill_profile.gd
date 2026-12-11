@@ -78,6 +78,32 @@ func set_fork(node_id: StringName, fork: StringName, tree: SkillTree) -> String:
 	unlocked[String(node_id)] = String(fork)
 	return ""
 
+## Owned nodes that list `node_id` as a requirement.
+func dependents_of(node_id: StringName, tree: SkillTree) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: String in unlocked:
+		var node := tree.find(StringName(id))
+		if node != null and node.requires.has(node_id):
+			out.append(node.id)
+	return out
+
+## "" when the node can be refunded alone, otherwise the reason (a node others build on stays).
+func why_not_refund(node_id: StringName, tree: SkillTree) -> String:
+	if tree.find(node_id) == null or not is_unlocked(node_id):
+		return "not owned"
+	if not dependents_of(node_id, tree).is_empty():
+		return "other owned nodes need it"
+	return ""
+
+## Refunds one node in full. Returns "" on success, otherwise the refusal reason (nothing changes).
+func refund(node_id: StringName, tree: SkillTree) -> String:
+	var reason := why_not_refund(node_id, tree)
+	if reason != "":
+		return reason
+	cinders += tree.find(node_id).cost
+	unlocked.erase(String(node_id))
+	return ""
+
 ## Free respec: every owned node is refunded in full. Mastery is kept.
 func respec(tree: SkillTree) -> void:
 	for id: String in unlocked:
