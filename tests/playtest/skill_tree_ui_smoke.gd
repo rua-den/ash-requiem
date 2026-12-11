@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Skill tree S2/S3: the screen opens from the main menu (flag on), shows three Style columns, buys / forks / refunds /
-# respecs Pyre and Vigil nodes through SkillProfile, refuses Edge / pending nodes, navigates by focus, persists, and
+# respecs Pyre, Vigil and Edge nodes through SkillProfile, refuses pending nodes, navigates by focus, persists, and
 # SkillRuntime applies only enabled Styles (and nothing while the flag is off or in Training).
 #   godot --headless --path . --script res://tests/playtest/skill_tree_ui_smoke.gd
 
@@ -88,17 +88,25 @@ func _run() -> void:
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
 
-	# --- Edge is shown but not buyable
+	# --- Edge is enabled since S4: its root is buyable, a pending Edge node is not
 	var edge_root: SkillNode = tree.nodes_of_style(SkillNode.Style.EDGE)[0]
 	for node in tree.nodes_of_style(SkillNode.Style.EDGE):
 		if node.tier == 1:
 			edge_root = node
-	_check(screen.status_of(edge_root) == SkillRuntime.Status.COMING, "%s root is COMING" % edge_root.id)
+	_check(screen.status_of(edge_root) == SkillRuntime.Status.AVAILABLE, "%s root is AVAILABLE" % edge_root.id)
 	screen.select(edge_root.id)
-	_check(screen.buy_a_button.disabled, "%s: buy disabled" % edge_root.id)
-	_check(screen.buy(&"") != "" and not profile.is_unlocked(edge_root.id) and profile.cinders == 500, "%s: buy refused, nothing spent" % edge_root.id)
-	_check((screen.node_buttons[edge_root.id] as Button).text.ends_with("SOON"), "Edge node button reads SOON")
-	_check(not SkillRuntime.ENABLED_STYLES.has(SkillNode.Style.EDGE) and SkillRuntime.ENABLED_STYLES.has(SkillNode.Style.VIGIL), "Vigil enabled, Edge not")
+	_check(not screen.buy_a_button.disabled, "%s: buy enabled" % edge_root.id)
+	_check(not (screen.node_buttons[edge_root.id] as Button).text.ends_with("SOON"), "Edge node button no longer reads SOON")
+	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
+		_check(SkillRuntime.ENABLED_STYLES.has(style), "style %d enabled" % style)
+	var edge_pending := tree.find(&"edge_air_appetite")
+	edge_pending.pending_field = true
+	var pending_profile_cinders := profile.cinders
+	_check(screen.status_of(edge_pending) == SkillRuntime.Status.PENDING and not SkillRuntime.is_buyable_kind(edge_pending), "pending Edge node stays PENDING")
+	_check(screen.buy_a_button.disabled == false, "buy button follows the selected (root) node")
+	screen.select(edge_pending.id)
+	_check(screen.buy_a_button.disabled and screen.buy() != "" and not profile.is_unlocked(edge_pending.id) and profile.cinders == pending_profile_cinders, "pending Edge node refuses a buy")
+	edge_pending.pending_field = false
 
 	# --- Pyre buy / fork / refund
 	screen.select(&"pyre_quicker_rite")
@@ -256,7 +264,7 @@ func _run() -> void:
 	_check(not screen.visible and menu._box.visible, "Cancel closes the screen, menu returns")
 	_check(root.gui_get_focus_owner() == button, "focus returns to SKILL TREE")
 
-	# --- runtime application: Pyre only, flag and mode aware
+	# --- runtime application: every enabled Style, flag and mode aware
 	var rt := SkillProfile.new()
 	rt.unlocked = {"pyre_pressure_reward": "", "edge_honed_edge": "", "vigil_steady_guard": ""}
 	SkillRuntime.profile = rt
@@ -266,9 +274,9 @@ func _run() -> void:
 	_check(absf(style_in.pressure_cap - 0.40) < 0.0001, "input resource not mutated")
 	var char_def := load("res://game/characters/data/warden.tres") as CharacterDef
 	var applied := SkillApplier.apply(SkillRuntime.enabled_only(rt), [], {&"character": char_def})
-	_check(is_equal_approx((applied[&"character"] as CharacterDef).damage_mult, char_def.damage_mult), "Edge node filtered out of the runtime profile")
+	_check(is_equal_approx((applied[&"character"] as CharacterDef).damage_mult, char_def.damage_mult + 0.04), "Honed Edge reaches the runtime profile (damage +4%)")
 	var filtered := SkillRuntime.enabled_only(rt)
-	_check(filtered.is_unlocked(&"vigil_steady_guard") and filtered.is_unlocked(&"pyre_pressure_reward") and not filtered.is_unlocked(&"edge_honed_edge"), "runtime profile keeps Vigil and Pyre, drops Edge")
+	_check(filtered.is_unlocked(&"vigil_steady_guard") and filtered.is_unlocked(&"pyre_pressure_reward") and filtered.is_unlocked(&"edge_honed_edge"), "runtime profile keeps Edge, Vigil and Pyre")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.style_config(style_in) == style_in, "Training ignores the tree")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY

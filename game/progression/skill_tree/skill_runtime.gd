@@ -2,10 +2,10 @@ class_name SkillRuntime
 extends RefCounted
 ## The bridge between the persisted skill profile and gameplay tuning. Gameplay asks here and gets the unmodified
 ## resource back unless the feature flag is on, the mode is not Training and the owned nodes touch that resource.
-## Only the Styles listed in ENABLED_STYLES are ever applied (S2: Pyre), and only their non-pending effects.
+## Only the Styles listed in ENABLED_STYLES are ever applied (S2 Pyre, S3 Vigil, S4 Edge), and only their non-pending effects.
 
-## Styles that are purchasable and applied in this milestone. Edge follows in S4.
-const ENABLED_STYLES: Array[SkillNode.Style] = [SkillNode.Style.PYRE, SkillNode.Style.VIGIL]
+## Styles that are purchasable and applied in this milestone (all three since S4).
+const ENABLED_STYLES: Array[SkillNode.Style] = [SkillNode.Style.PYRE, SkillNode.Style.VIGIL, SkillNode.Style.EDGE]
 
 enum Status { OWNED, AVAILABLE, UNAFFORDABLE, LOCKED, PENDING, COMING }
 
@@ -17,8 +17,19 @@ static func active() -> bool:
 
 static func current_profile() -> SkillProfile:
 	if profile == null:
-		profile = SkillProfile.load_profile()
+		var override := SkillTreeFlags.smoke_override()
+		profile = max_profile(override) if override != &"" else SkillProfile.load_profile()
 	return profile
+
+## Every node owned (fork `fork` on forked nodes) with full Mastery. For smoke-time balance runs, never saved.
+static func max_profile(fork: StringName = &"a", tree: SkillTree = null) -> SkillProfile:
+	var skill_tree := tree if tree != null else SkillTree.shared()
+	var maxed := SkillProfile.new()
+	for node in skill_tree.nodes:
+		maxed.unlocked[String(node.id)] = String(fork) if node.has_fork() else ""
+	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
+		maxed.add_mastery_xp(style, 1 << 20, skill_tree)
+	return maxed
 
 static func soul_tuning(base: AshSoulTuning) -> AshSoulTuning:
 	return _modified(&"soul", base) as AshSoulTuning
@@ -32,7 +43,7 @@ static func _modified(key: StringName, base: Resource) -> Resource:
 	var applied := SkillApplier.apply(enabled_only(current_profile()), [], {key: base})
 	return applied.get(key, base) as Resource
 
-## A copy of `source` that owns only the nodes of ENABLED_STYLES (a hand-edited file cannot switch on Edge or Vigil).
+## A copy of `source` that owns only the nodes of ENABLED_STYLES (a hand-edited file cannot switch on a Style that is not enabled).
 static func enabled_only(source: SkillProfile, tree: SkillTree = null) -> SkillProfile:
 	var skill_tree := tree if tree != null else SkillTree.shared()
 	var copy := SkillProfile.new()
@@ -81,3 +92,7 @@ static func weapon_def(base: WeaponDef) -> WeaponDef:
 ## S3 (Vigil): Chain Issen follow-up window.
 static func chain_issen_tuning(base: AshChainIssenTuning) -> AshChainIssenTuning:
 	return _modified(&"chain_issen", base) as AshChainIssenTuning
+
+## S4 (Edge): the aerial budget (player_max_air_actions). Enemies and the juggle rules keep the shared tuning.
+static func aerial_tuning(base: AshAerialTuning) -> AshAerialTuning:
+	return _modified(&"aerial", base) as AshAerialTuning

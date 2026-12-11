@@ -14,6 +14,12 @@ const VOW_RULES: Dictionary = {
 const LOWER_IS_BETTER: Array[String] = [
 	"soul.absorb_startup_ticks",
 	"guard.guard_chip",
+	# Edge tick offsets (authored 0 = unchanged, negative = the action is ready sooner).
+	"all_weapons.first_light_startup_ticks",
+	"all_weapons.first_light_recovery_ticks",
+	"weapon.third_light_startup_ticks",
+	"weapon.launcher_startup_ticks",
+	"weapon.charge_level_ticks",
 ]
 ## Tuning fields a Vow may touch, and the direction that makes the run harder.
 const VOW_FIELDS: Dictionary = {
@@ -114,7 +120,7 @@ static func _check_node(tree: SkillTree, node: SkillNode, ids: Dictionary, probl
 	for variant in node.all_variants():
 		for effect: SkillEffect in variant:
 			problems.append_array(_field_problems(effect, label, node.weapon, false))
-			if node.style != SkillNode.Style.EDGE and not effect.pending_field and not benefits_player(effect):
+			if not effect.pending_field and not benefits_player(effect):
 				problems.append("%s: %s would nerf the player (tree only buffs)" % [label, effect.limit_key()])
 	if node.has_fork():
 		var a := _power(node.fork_a)
