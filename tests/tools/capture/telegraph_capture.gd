@@ -27,6 +27,7 @@ func _run() -> void:
 	if args.size() > 1:
 		_prefix = args[1]
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true  # capture the arena, not the premise card
 	var arena: Node = (load(ARENA_SCENE) as PackedScene).instantiate()
 	root.add_child(arena)
 	await _frames(40)
