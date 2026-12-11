@@ -50,7 +50,7 @@ var _grunt_scene: PackedScene
 var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
 var _pool: AshEnemyPool
-var style_meter := StyleMeter.new()
+var style_meter := StyleMeter.new(SkillRuntime.style_config(StyleConfig.new()))
 ## Combat Lab encounter (default non-training mode); null in training and endless mode.
 var encounter: AshEncounterDef
 var runner: AshEncounterRunner

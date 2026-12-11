@@ -66,3 +66,18 @@ static func status(node: SkillNode, owned: SkillProfile, tree: SkillTree) -> Sta
 		rich.cinders = node.cost
 		return Status.UNAFFORDABLE if rich.why_not(node, &"a" if node.has_fork() else &"", tree) == "" else Status.LOCKED
 	return Status.LOCKED
+
+## S3 (Vigil): the player's CharacterDef (max health, dodge, post-hit invulnerability, Last Stand heal).
+static func character_def(base: CharacterDef) -> CharacterDef:
+	return _modified(&"character", base) as CharacterDef
+
+## S3 (Vigil): one weapon's guard / Issen fields. The copy is keyed by the weapon id so weapon-flavoured nodes stay inert elsewhere.
+static func weapon_def(base: WeaponDef) -> WeaponDef:
+	if not active() or base == null:
+		return base
+	var applied := SkillApplier.apply(enabled_only(current_profile()), [], {&"weapons": {base.id: base}})
+	return (applied.get(&"weapons", {}) as Dictionary).get(base.id, base) as WeaponDef
+
+## S3 (Vigil): Chain Issen follow-up window.
+static func chain_issen_tuning(base: AshChainIssenTuning) -> AshChainIssenTuning:
+	return _modified(&"chain_issen", base) as AshChainIssenTuning

@@ -240,6 +240,7 @@ func _tune_actions(source: Array[CombatAction], profiles: Dictionary) -> Array[C
 func apply_character_stats(def: CharacterDef) -> void:
 	if def == null:
 		return
+	def = SkillRuntime.character_def(def)
 	max_health = def.max_health
 	health = max_health
 	motor.locomotion_speed = def.move_speed_mps
@@ -1063,6 +1064,7 @@ func _teardown_slots() -> void:
 	_active_slot = 0
 
 func _build_slot(def: WeaponDef) -> Dictionary:
+	def = SkillRuntime.weapon_def(def)
 	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id))
 	var runner := ActionRunner.new()
 	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
@@ -1594,7 +1596,7 @@ func chain_count() -> int:
 
 ## Registers a completed Issen and returns its chain link (1 = fresh chain). Repeated targets cannot extend a chain.
 func _chain_advance(target: Node) -> int:
-	var tuning := AshChainIssenTuning.shared()
+	var tuning := SkillRuntime.chain_issen_tuning(AshChainIssenTuning.shared())
 	var id := target.get_instance_id() if is_instance_valid(target) else 0
 	if _chain_open() and (id == 0 or not _chain_targets.has(id)):
 		_chain_count += 1
