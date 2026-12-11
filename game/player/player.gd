@@ -19,7 +19,8 @@ signal aerial_event(kind: StringName, data: Dictionary)
 signal landed(fall_speed: float)
 
 const DODGE_TICKS := 18
-const DODGE_INVULN_TICKS := 9
+## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
+const DODGE_INVULN_TICKS := 13
 const DODGE_MAX_IN_WINDOW := 3
 const DODGE_WINDOW_TICKS := 72
 const DODGE_LOCKOUT_TICKS := 30
@@ -91,6 +92,8 @@ var damage_mult := 1.0
 var dodge_speed := DODGE_SPEED
 var dodge_invuln_ticks := DODGE_INVULN_TICKS
 var dodge_max_in_window := DODGE_MAX_IN_WINDOW
+var dodge_window_ticks := DODGE_WINDOW_TICKS
+var dodge_lockout_ticks := DODGE_LOCKOUT_TICKS
 var perfect_guard_bonus_ticks := 0
 var _scaled_actions: Dictionary = {}
 ## Set by the soul director while a manual absorb is committed: rooted, no dodge/guard/attack.
@@ -234,6 +237,8 @@ func apply_character_stats(def: CharacterDef) -> void:
 	dodge_speed = def.dodge_distance_m / (float(DODGE_TICKS) / 60.0)
 	dodge_invuln_ticks = def.dodge_invuln_ticks
 	dodge_max_in_window = def.dodge_charges
+	dodge_window_ticks = def.dodge_window_ticks
+	dodge_lockout_ticks = def.dodge_lockout_ticks
 	perfect_guard_bonus_ticks = def.perfect_guard_ticks - PERFECT_GUARD_TICKS
 	damage_mult = def.damage_mult
 	_scaled_actions.clear()
@@ -686,7 +691,7 @@ func _dodge_charges() -> int:
 		return 0
 	var used := 0
 	for start in _dodge_starts:
-		if physics_tick - start < DODGE_WINDOW_TICKS:
+		if physics_tick - start < dodge_window_ticks:
 			used += 1
 	return maxi(dodge_max_in_window - used, 0)
 
@@ -864,7 +869,7 @@ func _end_dodge() -> void:
 	_dodge_end_tick = physics_tick
 	_dodge_ready_tick = physics_tick + DODGE_COOLDOWN_TICKS
 	if _dodge_charges() == 0:
-		_dodge_lockout_until = physics_tick + DODGE_LOCKOUT_TICKS
+		_dodge_lockout_until = physics_tick + dodge_lockout_ticks
 
 func _start_dash(dir: Vector3) -> void:
 	_dash_dir = dir.normalized() if dir.length_squared() > 0.000001 else _horizontal_facing(motor.facing)

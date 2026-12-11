@@ -12,6 +12,7 @@ const CIRCLE_RANGE := 2.6
 const ATTACK_START_RANGE := 1.6
 const CLOSE_RANGE := 1.4
 const ATTACK_RANGE := 1.8
+const DODGE_THROUGH_SLACK := 1.5 # extra reach for registering a dodged strike
 const ATTACK_CONE_DOT := 0.342 # cos(70 deg)
 const WINDUP_SECONDS := 0.7
 const CUE_SECONDS := 0.2 # final "about to hit" window (perfect-guard cue)
@@ -442,8 +443,17 @@ func _face(dir: Vector3, delta: float) -> void:
 	var want := atan2(-dir.x, -dir.z)
 	rotation.y = lerp_angle(rotation.y, want, clampf(TURN_RATE * delta, 0.0, 1.0))
 
+func _player_dodging_through() -> bool:
+	if _player == null or not _player.has_method("get_state_label") or not _player.has_method("get_feedback_state"):
+		return false
+	return String(_player.get_state_label()) == "dodge" and bool(_player.get_feedback_state().get("invulnerable", false))
+
 func _strike(target: Variant, dist: float) -> void:
 	last_attack_result = "miss"
+	if target != null and dist <= ATTACK_RANGE + DODGE_THROUGH_SLACK and _player_dodging_through():
+		# A dodge that carries the player out of reach still counts as a dodged strike (outcome "dodge").
+		last_attack_result = String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
+		return
 	if target == null or dist > ATTACK_RANGE:
 		return
 	var to_p := Vector3((target as Vector3).x - global_position.x, 0.0, (target as Vector3).z - global_position.z)

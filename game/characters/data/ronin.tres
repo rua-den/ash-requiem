@@ -20,11 +20,13 @@ passive_text = "Execution slow-motion lasts three times longer. The world waits 
 unlocked_by_default = true
 model_scene = ExtResource("3_model")
 kit_script = ExtResource("2_kit")
-; Knight: bulwark. High HP, slower, only 2 dodges, widest perfect guard (+4 ticks).
+; Knight: bulwark. High HP, slower, 3 dodges on a slow 84-tick window, widest perfect guard (+4 ticks).
 max_health = 120.0
 move_speed_mps = 4.6
 dodge_distance_m = 2.2
-dodge_invuln_ticks = 9
-dodge_charges = 2
-perfect_guard_ticks = 16
+dodge_invuln_ticks = 13
+dodge_charges = 3
+dodge_window_ticks = 84
+dodge_lockout_ticks = 12
+perfect_guard_ticks = 20
 damage_mult = 1.0
