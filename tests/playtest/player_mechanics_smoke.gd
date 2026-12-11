@@ -250,11 +250,16 @@ func _run() -> void:
 	_key(KEY_L, false)
 	await _frames(4)
 	_check(not _player.is_guarding(), "guard released")
-	# Perfect guard
+	# Perfect guard includes the last tick of the window.
 	_key(KEY_L, true)
 	await _frames(3)
-	_check(_player.receive_enemy_attack(front) == "perfect_guard", "perfect guard")
+	var last_perfect_tick := int(_player.get("_guard_start_tick")) + int(_player.call("_perfect_guard_ticks"))
+	await _frames(maxi(0, last_perfect_tick - int(_player.get("physics_tick"))))
+	_check(int(_player.get("physics_tick")) == last_perfect_tick, "strike sampled at final perfect-guard tick")
+	_check(_player.receive_enemy_attack(front) == "perfect_guard", "perfect guard on final tick")
 	_check(_player.health == 100.0, "perfect guard zero damage")
+	await _frames(1)
+	_check(_player.receive_enemy_attack(front) == "guard", "normal guard starts on the next tick")
 	# Back hit hurts
 	_check(_player.receive_enemy_attack(back) == "hit", "back hit")
 	_check(_player.health == 90.0, "hit reduces health: %s" % _player.health)
