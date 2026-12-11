@@ -112,6 +112,9 @@ func _update_bar() -> void:
 func is_broken() -> bool:
 	return state == State.STAGGER
 
+func _attack_tag() -> String:
+	return _kind if _kind == "sweep" or _kind == "lunge" else "combo_%d" % _combo_idx
+
 func get_state_label() -> String:
 	match state:
 		State.DEAD:

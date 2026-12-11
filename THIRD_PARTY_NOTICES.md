@@ -14,7 +14,7 @@ When third-party material is imported, this file must contain every notice requi
 Rigged, animated character models by Kay Lousberg (https://www.kaylousberg.com), released under Creative Commons Zero (CC0 1.0, http://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. Each pack's license file ships next to its models. Per-file provenance is in `docs/asset_manifest.csv`.
 
 - KayKit Character Pack: Adventurers 1.0, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 : `Knight.glb` (Ronin) in `game/characters/models/third_party/kaykit_adventurers/`.
-- KayKit Character Pack: Skeletons 1.0, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 : `Skeleton_Rogue.glb` (Kagari) and `Skeleton_Warrior.glb` (Nokori) in `game/characters/models/third_party/kaykit_skeletons/`.
+- KayKit Character Pack: Skeletons 1.0, https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 : `Skeleton_Rogue.glb` (Kagari) and `Skeleton_Warrior.glb` (Nokori) in `game/characters/models/third_party/kaykit_skeletons/`; `Skeleton_Minion.glb` (grunt), `Skeleton_Warrior.glb` (elite) and `Skeleton_Mage.glb` (caster) there too, with the pack's `Skeleton_Blade`, `Skeleton_Axe`, `Skeleton_Staff` and `Skeleton_Shield_*` props (glTF + bin + texture) in its `props/` folder, worn by the enemies.
 
 The glTF files are unmodified; recolouring happens at runtime through Godot materials.
 

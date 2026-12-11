@@ -12,9 +12,9 @@ const HIGH := 2
 
 ## Per level: heavy features and the particle budget multiplier.
 const PRESETS: Array[Dictionary] = [
-	{"ssao": false, "volumetric_fog": false, "glow": true, "particle_scale": 0.4, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "ember_cracks": 0.6},
-	{"ssao": true, "volumetric_fog": false, "glow": true, "particle_scale": 1.0, "msaa": Viewport.MSAA_2X, "fxaa": false, "ember_cracks": 1.0},
-	{"ssao": true, "volumetric_fog": true, "glow": true, "particle_scale": 1.4, "msaa": Viewport.MSAA_4X, "fxaa": false, "ember_cracks": 1.0},
+	{"ssao": false, "volumetric_fog": false, "glow": true, "particle_scale": 0.4, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "ember_cracks": 0.6, "relief": 0.0},
+	{"ssao": true, "volumetric_fog": false, "glow": true, "particle_scale": 1.0, "msaa": Viewport.MSAA_2X, "fxaa": false, "ember_cracks": 1.0, "relief": 1.0},
+	{"ssao": true, "volumetric_fog": true, "glow": true, "particle_scale": 1.4, "msaa": Viewport.MSAA_4X, "fxaa": false, "ember_cracks": 1.0, "relief": 1.0},
 ]
 
 static func level() -> int:

@@ -8,15 +8,13 @@ signal died(caster)
 signal attack_telegraphed(caster, windup_seconds)
 signal hit_taken(caster, event: Dictionary)
 
-const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const BAR_HEIGHT := 2.3
 const HIT_FLASH_SECONDS := 0.08
 const PUNCH_SECONDS := 0.14
 const LANE_HALF_ANGLE := 5.0
 const LANE_LENGTH := 9.0
 const MUZZLE_HEIGHT := 1.1
-const ROBE_COLOR := Color(0.3, 0.26, 0.42)
-const ORB_COLOR := Color(0.8, 0.65, 1.0)
+const MODEL_SCENE := preload("res://game/enemy/models/caster_model.tscn")
 
 enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, AIRBORNE, GETUP }
 
@@ -50,13 +48,13 @@ var _punch := 0.0
 var _punch_amount := 0.0
 var _death_time := 0.0
 var _strafe_sign := 1.0
-var _bob := 0.0
 var _aim := Vector3(0, 0, -1)
 var _bar: AshEnemyBar
 var _stagger_label: Label3D
 var _all_mats: Array = []
 var _mats: Array = [] # [{mat, base}] tinted body parts
 var _body: Node3D
+var model: AshEnemyModel
 var _hurt_layer := 0
 var _vis_key: Array = []
 var _vis_status_prev := false
@@ -114,116 +112,25 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- visuals
 
-func _std(color: Color, glow := 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.85
-	if glow > 0.0:
-		m.emission_enabled = true
-		m.emission = color
-		m.emission_energy_multiplier = glow
-	return m
-
-func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot_deg := Vector3.ZERO) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	parent.add_child(mi)
-	return mi
-
-## Tall hooded robe on a floating ash orb and staff: narrow vertical silhouette, violet instead of the grunt's red.
+## The rigged skeleton mage (KayKit, enemy/models) stands under Body; its materials take the same hit-flash,
+## telegraph tint and dissolve uniforms the primitive parts used.
 func _build_visuals() -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
-	var accents := Node3D.new()
-	accents.name = "Accents"
-	add_child(accents)
-	var robe := _std(ROBE_COLOR)
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.16
-	cone.bottom_radius = 0.5
-	cone.height = 1.5
-	cone.radial_segments = 8
-	cone.rings = 1
-	_part(_body, cone, robe, Vector3(0, 0.95, 0))
-	var shoulders := SphereMesh.new()
-	shoulders.radius = 0.28
-	shoulders.height = 0.4
-	shoulders.radial_segments = 12
-	shoulders.rings = 6
-	_part(_body, shoulders, robe, Vector3(0, 1.62, 0))
-	var hood := CylinderMesh.new()
-	hood.top_radius = 0.0
-	hood.bottom_radius = 0.27
-	hood.height = 0.55
-	hood.radial_segments = 8
-	hood.rings = 1
-	_part(_body, hood, _std(ROBE_COLOR.darkened(0.3)), Vector3(0, 1.98, 0), Vector3(-8, 0, 0))
-	var sleeve := BoxMesh.new()
-	sleeve.size = Vector3(0.14, 0.14, 0.5)
-	_part(_body, sleeve, robe, Vector3(-0.3, 1.35, -0.28), Vector3(0, 12, 0))
-	_part(_body, sleeve, robe, Vector3(0.3, 1.35, -0.28), Vector3(0, -12, 0))
-	var eye := SphereMesh.new()
-	eye.radius = 0.035
-	eye.height = 0.07
-	eye.radial_segments = 8
-	eye.rings = 4
-	var eye_mat := _std(ORB_COLOR, 4.0)
-	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_part(accents, eye, eye_mat, Vector3(-0.07, 1.95, -0.2))
-	_part(accents, eye, eye_mat, Vector3(0.07, 1.95, -0.2))
-	var staff := CylinderMesh.new()
-	staff.top_radius = 0.025
-	staff.bottom_radius = 0.025
-	staff.height = 2.0
-	staff.radial_segments = 6
-	staff.rings = 1
-	_part(accents, staff, _std(Color(0.18, 0.12, 0.1)), Vector3(0.5, 1.0, -0.35))
-	var orb := SphereMesh.new()
-	orb.radius = 0.14
-	orb.height = 0.28
-	orb.radial_segments = 12
-	orb.rings = 6
-	var orb_mat := _std(ORB_COLOR, 3.0)
-	orb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_part(accents, orb, orb_mat, Vector3(0.5, 2.1, -0.35))
+	model = MODEL_SCENE.instantiate() as AshEnemyModel
+	_body.add_child(model)
 
 func _collect_materials() -> void:
 	_mats.clear()
 	_all_mats.clear()
-	for n in _body.find_children("*", "MeshInstance3D", true, false):
-		var m := _convert_part(n as MeshInstance3D)
-		_mats.append({"mat": m, "base": m.get_shader_parameter(&"albedo")})
-	for n in get_node("Accents").find_children("*", "MeshInstance3D", true, false):
-		_convert_part(n as MeshInstance3D)
-		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-## Same per-instance ash_body ShaderMaterial conversion as the grunt (death dissolve + hit glow uniforms).
-func _convert_part(mi: MeshInstance3D) -> ShaderMaterial:
-	var src := mi.material_override as StandardMaterial3D
-	var m := ShaderMaterial.new()
-	m.shader = BODY_SHADER
-	m.set_shader_parameter(&"seed", randf() * 40.0)
-	if src != null:
-		if src.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
-			m.set_shader_parameter(&"albedo", Color(0, 0, 0, 1))
-			m.set_shader_parameter(&"base_emission", src.albedo_color)
-			m.set_shader_parameter(&"base_energy", src.emission_energy_multiplier if src.emission_enabled else 1.0)
-		else:
-			m.set_shader_parameter(&"albedo", src.albedo_color)
-			m.set_shader_parameter(&"roughness", src.roughness)
-	mi.material_override = m
-	_all_mats.append(m)
-	return m
+	model.register_materials(_mats, _all_mats)
 
 func _update_hp_bar() -> void:
 	if _bar != null and receiver != null:
 		_bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
 
-func _apply_visuals(delta: float) -> void:
+func _apply_visuals(_delta: float) -> void:
 	if _mats.is_empty():
 		return
 	var tint := Color(1, 1, 1)
@@ -280,11 +187,9 @@ func _apply_visuals(delta: float) -> void:
 	_vis_status_prev = status_active
 	if _stagger_label != null:
 		_stagger_label.visible = state == State.STAGGER
-	_bob += delta
 	var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
 	var sq := _punch_amount * sin(k * PI)
 	_body.scale = Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
-	_body.position.y = 0.12 + 0.06 * sin(_bob * 3.0) # hovers slightly
 	if status != null:
 		status.apply_tint(_mats)
 
@@ -295,6 +200,30 @@ func is_dead() -> bool:
 
 func get_state_label() -> String:
 	return String(State.keys()[state]).to_lower()
+
+## Read-only snapshot for the model animator: {phase, attack, progress (windup 0..1), hits, getup_left}.
+func presentation_info() -> Dictionary:
+	var phase := "idle"
+	var progress := 0.0
+	match state:
+		State.WINDUP:
+			phase = "windup"
+			progress = clampf(_timer / maxf(tuning.windup_seconds, 0.001), 0.0, 1.0)
+		State.ACTIVE:
+			phase = "active"
+		State.RECOVERY:
+			phase = "recovery"
+		State.HITSTUN:
+			phase = "hitstun"
+		State.STAGGER:
+			phase = "stagger"
+		State.AIRBORNE:
+			phase = "airborne"
+		State.GETUP:
+			phase = "getup"
+		State.DEAD:
+			phase = "dead"
+	return {"phase": phase, "attack": "shoot", "progress": progress, "hits": receiver.hit_count if receiver != null else 0, "getup_left": air.getup_left}
 
 ## Threat snapshot for the player (perfect-guard / Issen timing). Only the windup threatens.
 func get_threat() -> Dictionary:
@@ -634,7 +563,6 @@ func _tick_death(delta: float) -> void:
 		_stagger_label.visible = false
 	for m in _all_mats:
 		(m as ShaderMaterial).set_shader_parameter(&"dissolve", k)
-	_body.scale = Vector3(1.0 + 0.06 * k, 1.0 - 0.3 * k, 1.0 + 0.06 * k)
 	if k >= 1.0:
 		if recycler.is_valid():
 			recycler.call(self)
@@ -675,6 +603,8 @@ func reset_for_reuse() -> void:
 		_stagger_label.visible = false
 	if _body != null:
 		_body.scale = Vector3.ONE
+	if model != null:
+		model.reset_pose()
 	for e in _mats:
 		var m: ShaderMaterial = e["mat"]
 		m.set_shader_parameter(&"albedo", e["base"])

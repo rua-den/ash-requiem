@@ -38,6 +38,7 @@ static func build(root: Node3D) -> void:
 	_add_trees(root)
 	_add_weather(root)
 	_add_mist(root)
+	_add_grounding(root)
 	_add_post_fx(root)
 
 # ---------------------------------------------------------------- floor / walls
@@ -47,13 +48,24 @@ static func make_stone(kind: String) -> ShaderMaterial:
 	m.shader = STONE_SHADER
 	match kind:
 		"floor":
+			# darker, warmer stone than the fighters: characters and telegraphs read against it
 			m.set_shader_parameter("tile_size", 3.0)
+			m.set_shader_parameter("stone_a", Color(0.37, 0.31, 0.275))
+			m.set_shader_parameter("stone_b", Color(0.3, 0.245, 0.215))
+			m.set_shader_parameter("grout", Color(0.025, 0.02, 0.02))
+			m.set_shader_parameter("dust_color", Color(0.42, 0.34, 0.28))
+			m.set_shader_parameter("puddle_tint", Color(0.05, 0.045, 0.06))
+			m.set_shader_parameter("moss", Color(0.07, 0.06, 0.06))
 			m.set_shader_parameter("ring_strength", 0.2)
-			m.set_shader_parameter("glyph_strength", 0.55)
-			m.set_shader_parameter("puddle_amount", 0.3)
-			m.set_shader_parameter("flatten", 0.4) # low floor contrast: telegraphs and enemies must pop
-			m.set_shader_parameter("crack_glow", 0.35 * float(AshEnvQuality.preset()["ember_cracks"]))
-			m.set_shader_parameter("dust_amount", 0.55)
+			m.set_shader_parameter("glyph_strength", 0.85)
+			m.set_shader_parameter("glyph_color", Color(1.0, 0.62, 0.26))
+			m.set_shader_parameter("glyph_emit", 0.55)
+			m.set_shader_parameter("puddle_amount", 0.25)
+			m.set_shader_parameter("flatten", 0.0)
+			m.set_shader_parameter("crack_glow", 0.55 * float(AshEnvQuality.preset()["ember_cracks"]))
+			m.set_shader_parameter("seam_glow", 0.7 * float(AshEnvQuality.preset()["ember_cracks"]))
+			m.set_shader_parameter("relief", float(AshEnvQuality.preset()["relief"]))
+			m.set_shader_parameter("dust_amount", 0.35)
 		"wall":
 			m.set_shader_parameter("tile_size", 0.9)
 			m.set_shader_parameter("stone_a", Color(0.27, 0.265, 0.28))
@@ -94,14 +106,17 @@ static func restyle_wall(body: Node3D) -> void:
 	var along_x := size.x > size.z
 	var length := size.x if along_x else size.z
 	var outward := body.position.normalized()
+	var far := body.position.x + body.position.z < 0.0
 	var mat := make_stone("wall")
 	var x := -length * 0.5
 	while x < length * 0.5 - 0.1:
 		var w := minf(_rng.randf_range(1.1, 2.8), length * 0.5 - x)
-		var h := _rng.randf_range(0.28, size.y)
+		# far walls (screen-top side) rise into broken battlements; near ones stay low so they never hide the floor
+		var top_h := size.y * (2.6 if far else 1.0)
+		var h := _rng.randf_range(0.3 * top_h, top_h)
 		if _rng.randf() < 0.35:
-			h = size.y
-		var depth := 0.5
+			h = top_h
+		var depth := 0.8 if far else 0.55
 		var chunk := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(w, h, depth) if along_x else Vector3(depth, h, w)
@@ -113,7 +128,7 @@ static func restyle_wall(body: Node3D) -> void:
 		chunk.position = along + local_out * off + Vector3(0, h * 0.5 - size.y * 0.5, 0)
 		chunk.rotation.y = _rng.randf_range(-0.02, 0.02)
 		body.add_child(chunk)
-		if h >= size.y - 0.01 and w > 1.3:
+		if h >= top_h - 0.01 and w > 1.3:
 			_add_merlons(chunk, bm.size, along_x, mat)
 		x += w + 0.02
 
@@ -143,22 +158,22 @@ static func _add_environment(root: Node3D) -> void:
 	env.background_mode = Environment.BG_CANVAS
 	env.background_canvas_max_layer = -1
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.52, 0.53, 0.58)  # cold blue-grey night fill
+	env.ambient_light_color = Color(0.45, 0.4, 0.38)  # dim warm-neutral night fill
 	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	env.glow_enabled = bool(q["glow"])
-	env.glow_intensity = 0.8
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.0
+	env.glow_intensity = 0.55
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.015
+	env.glow_hdr_threshold = 1.25  # only flames, embers and glyphs bloom; telegraphs and UI stay crisp
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.ssao_enabled = bool(q["ssao"])
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 2.2
 	env.ssao_power = 1.6
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.2, 0.2, 0.26)
+	env.fog_light_color = Color(0.17, 0.12, 0.12)
 	env.fog_density = 0.004
 	env.fog_sky_affect = 0.0
 	if bool(q["volumetric_fog"]):
@@ -175,8 +190,8 @@ static func _add_environment(root: Node3D) -> void:
 		env.volumetric_fog_enabled = false
 	# grade: desaturated ash, firm contrast, cold-blue shadows and ash-gold highlights
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 0.86
+	env.adjustment_contrast = 1.16
+	env.adjustment_saturation = 1.0
 	env.adjustment_brightness = 1.0
 	env.adjustment_color_correction = grade_curve()
 	var we := WorldEnvironment.new()
@@ -193,7 +208,7 @@ static func grade_curve() -> GradientTexture1D:
 		var g := Gradient.new()
 		g.offsets = PackedFloat32Array([0.0, 0.2, 0.5, 0.8, 1.0])
 		g.colors = PackedColorArray([
-			Color(0.0, 0.004, 0.02), Color(0.19, 0.2, 0.235), Color(0.5, 0.497, 0.49),
+			Color(0.0, 0.0, 0.008), Color(0.18, 0.18, 0.2), Color(0.5, 0.497, 0.49),
 			Color(0.81, 0.78, 0.72), Color(1.0, 0.97, 0.88)])
 		_grade = GradientTexture1D.new()
 		_grade.gradient = g
@@ -211,8 +226,8 @@ static func _add_lights(root: Node3D) -> void:
 	var moon := DirectionalLight3D.new()
 	moon.name = "Moonlight"
 	moon.rotation_degrees = MOON_DIR_DEG
-	moon.light_color = Color(0.78, 0.82, 0.96)
-	moon.light_energy = 1.2
+	moon.light_color = Color(0.82, 0.86, 1.0)
+	moon.light_energy = 1.0
 	moon.shadow_enabled = true
 	moon.shadow_blur = 1.6
 	moon.shadow_opacity = 0.85
@@ -224,8 +239,8 @@ static func _add_lights(root: Node3D) -> void:
 	var fill := DirectionalLight3D.new()
 	fill.name = "EmberFill"
 	fill.rotation_degrees = Vector3(-30, 150, 0)
-	fill.light_color = Color(1.0, 0.42, 0.28)
-	fill.light_energy = 0.3
+	fill.light_color = Color(1.0, 0.5, 0.3)
+	fill.light_energy = 0.55
 	fill.light_specular = 0.0
 	fill.light_volumetric_fog_energy = 0.6
 	root.add_child(fill)
@@ -233,8 +248,8 @@ static func _add_lights(root: Node3D) -> void:
 	var rim := DirectionalLight3D.new()
 	rim.name = "RimLight"
 	rim.rotation_degrees = Vector3(-18, 225, 0)
-	rim.light_color = Color(0.55, 0.68, 1.0)
-	rim.light_energy = 0.35
+	rim.light_color = Color(0.6, 0.72, 1.0)
+	rim.light_energy = 0.6
 	rim.light_specular = 1.0
 	rim.light_volumetric_fog_energy = 0.0
 	root.add_child(rim)
@@ -342,6 +357,7 @@ static func _add_pillars(root: Node3D) -> void:
 		var h: float = s[1]
 		var g := Node3D.new()
 		g.position = p
+		g.scale = Vector3.ONE * (1.5 if p.x + p.z < 0.0 else 1.15)
 		root.add_child(g)
 		_mesh(g, _box(Vector3(1.5, 0.35, 1.5)), stone, Vector3(0, 0.1, 0))
 		_mesh(g, _cyl(0.46, 0.52, h, 10), stone, Vector3(0, h * 0.5 + 0.28, 0))
@@ -356,14 +372,15 @@ static func _add_braziers(root: Node3D) -> void:
 	var iron := _lit(Color(0.045, 0.045, 0.05), 0.55)
 	iron.metallic = 0.5
 	var spots := [
-		Vector3(-8, 0, -13.2), Vector3(8, 0, -13.2), Vector3(13.2, 0, -7), Vector3(13.2, 0, 7),
-		Vector3(-13.2, 0, 6), Vector3(-13.2, 0, -6), Vector3(-6, 0, 13.2), Vector3(7, 0, 13.2),
+		Vector3(-4.5, 0, -13.2), Vector3(8, 0, -13.2), Vector3(13.2, 0, -7), Vector3(13.2, 0, 7),
+		Vector3(-13.2, 0, 9.5), Vector3(-13.2, 0, -8), Vector3(-6, 0, 13.2), Vector3(7, 0, 13.2),
 	]
 	var seed_i := 0
 	for p in spots:
 		var g := Node3D.new()
 		g.name = "IronBrazier%d" % seed_i
 		g.position = p
+		g.scale = Vector3.ONE * (1.5 if p.x + p.z < 0.0 else 1.3)   # bolder silhouette; the near ones stay smaller
 		root.add_child(g)
 		var fire := ShaderMaterial.new()
 		fire.shader = FLAME_SHADER
@@ -382,17 +399,28 @@ static func _add_braziers(root: Node3D) -> void:
 		_mesh(g, _cyl(0.0, 0.17, 0.46, 5), fire, Vector3(0.09, 1.58, 0.05), Vector3(0, 30, 0), false)
 		var l := AshFlickerLight.new()
 		l.light_color = Color(1.0, 0.58, 0.28)
-		l.light_energy = 2.4
-		l.omni_range = 9.0
+		l.light_energy = 3.2
+		l.omni_range = 10.0
 		l.omni_attenuation = 1.3
 		l.shadow_enabled = false
 		l.position = Vector3(0, 1.7, 0)
 		g.add_child(l)
+		# soft flame halo, camera-facing, so the fire reads as a real blaze
+		var halo := MeshInstance3D.new()
+		var hq := QuadMesh.new()
+		hq.size = Vector2(1.1, 1.5)
+		var hm := _glow_material(Color(1.0, 0.5, 0.18, 0.34))
+		hm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		hq.material = hm
+		halo.mesh = hq
+		halo.position = Vector3(0, 1.85, 0)
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.add_child(halo)
 		var pool := MeshInstance3D.new()
 		var pq := QuadMesh.new()
-		pq.size = Vector2(3.8, 3.8)
+		pq.size = Vector2(4.6, 4.6)
 		pool.mesh = pq
-		pool.material_override = _glow_material(Color(1.0, 0.5, 0.2, 0.26))
+		pool.material_override = _glow_material(Color(1.0, 0.5, 0.2, 0.2))
 		pool.rotation_degrees.x = -90
 		pool.position = Vector3(0, 0.03, 0)
 		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -505,6 +533,8 @@ static func _add_banners(root: Node3D) -> void:
 		var g := Node3D.new()
 		g.position = s[0]
 		g.rotation_degrees.y = s[1]
+		var sp: Vector3 = s[0]
+		g.scale = Vector3.ONE * (1.7 if sp.x + sp.z < 0.0 else 1.2)   # tall war standards on the far side, modest on the near
 		root.add_child(g)
 		_mesh(g, _cyl(0.06, 0.08, 4.6, 6), wood, Vector3(0, 2.3, 0))
 		_mesh(g, _box(Vector3(1.4, 0.07, 0.07)), wood, Vector3(0, 4.35, 0))
@@ -673,12 +703,10 @@ static func _add_trees(root: Node3D) -> void:
 	for i in 60:
 		var a := _rng.randf() * TAU
 		var r := _rng.randf_range(10.6, 19.0)
-		if _rng.randf() < 0.15:
-			r = _rng.randf_range(2.0, 11.0)
 		var pos := Vector3(cos(a) * r, 0.02 + _rng.randf() * 0.01, sin(a) * r)
-		var sc := _rng.randf_range(0.7, 1.9)
+		var sc := _rng.randf_range(0.6, 1.5)
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc * 1.4, 1.0, sc)), pos))
-		mm.set_instance_color(i, Color(0.42, 0.42, 0.46, _rng.randf_range(0.18, 0.4)))
+		mm.set_instance_color(i, Color(0.3, 0.26, 0.24, _rng.randf_range(0.1, 0.24)))
 	var fm := StandardMaterial3D.new()
 	fm.albedo_texture = soft_dot()
 	fm.vertex_color_use_as_albedo = true
@@ -754,21 +782,21 @@ static func _add_weather(root: Node3D) -> void:
 	var top := Vector3(0, 10, 0)
 	var ext := Vector3(19, 0.3, 19)
 	# fine grey ash flakes, slow and drifting
-	var flakes := _particles(rig, "AshFlakes", 520, 9.0, top)
+	var flakes := _particles(rig, "AshFlakes", 640, 9.0, top)
 	var fm := ParticleProcessMaterial.new()
 	_falling(fm, ext, 0.8, 1.3, Vector3(0.12, 0.0, 0.04))
-	fm.scale_min = 0.5
-	fm.scale_max = 1.5
+	fm.scale_min = 0.4
+	fm.scale_max = 1.3
 	fm.color_ramp = _ramp([[0.0, Color(1, 1, 1, 0.0)], [0.08, Color(1, 1, 1, 1.0)], [0.85, Color(1, 1, 1, 1.0)], [1.0, Color(1, 1, 1, 0.0)]])
 	flakes.process_material = fm
-	flakes.draw_pass_1 = _flake_quad(0.075, false, Color(0.82, 0.83, 0.9))
+	flakes.draw_pass_1 = _flake_quad(0.055, false, Color(0.86, 0.82, 0.8))
 	# a few big soft foreground flakes for depth
-	var big := _particles(rig, "AshFlakesNear", 36, 9.0, top)
+	var big := _particles(rig, "AshFlakesNear", 14, 9.0, top)
 	var bm := ParticleProcessMaterial.new()
 	_falling(bm, ext, 1.0, 1.6, Vector3(0.2, 0.0, 0.06))
-	bm.color_ramp = _ramp([[0.0, Color(1, 1, 1, 0.0)], [0.1, Color(1, 1, 1, 0.28)], [0.85, Color(1, 1, 1, 0.28)], [1.0, Color(1, 1, 1, 0.0)]])
+	bm.color_ramp = _ramp([[0.0, Color(1, 1, 1, 0.0)], [0.1, Color(1, 1, 1, 0.16)], [0.85, Color(1, 1, 1, 0.16)], [1.0, Color(1, 1, 1, 0.0)]])
 	big.process_material = bm
-	big.draw_pass_1 = _flake_quad(0.26, false, Color(0.75, 0.76, 0.84))
+	big.draw_pass_1 = _flake_quad(0.1, false, Color(0.78, 0.74, 0.72))
 	# glowing embers drifting down with the ash
 	var glow := _particles(rig, "EmberFlakes", 70, 9.0, top)
 	var gm := ParticleProcessMaterial.new()
@@ -841,7 +869,7 @@ static func _add_mist(root: Node3D) -> void:
 	nt.seamless = true
 	nt.width = 256
 	nt.height = 256
-	var layers := [[0.14, 52.0, 0.15, Vector2(0.012, 0.006)], [0.45, 46.0, 0.1, Vector2(-0.008, 0.01)], [0.9, 40.0, 0.07, Vector2(0.006, -0.012)]]
+	var layers := [[0.14, 52.0, 0.11, Vector2(0.012, 0.006)], [0.45, 46.0, 0.07, Vector2(-0.008, 0.01)], [0.9, 40.0, 0.05, Vector2(0.006, -0.012)]]
 	for i in layers.size():
 		var l: Array = layers[i]
 		var pm := PlaneMesh.new()
@@ -851,7 +879,7 @@ static func _add_mist(root: Node3D) -> void:
 		m.set_shader_parameter("noise_tex", nt)
 		m.set_shader_parameter("density", l[2])
 		m.set_shader_parameter("drift", l[3])
-		m.set_shader_parameter("mist_color", Color(0.2, 0.2, 0.25))
+		m.set_shader_parameter("mist_color", Color(0.22, 0.17, 0.16))
 		var mi := MeshInstance3D.new()
 		mi.name = "Mist%d" % i
 		mi.mesh = pm
@@ -859,6 +887,11 @@ static func _add_mist(root: Node3D) -> void:
 		mi.position = Vector3(0, l[0], 0)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
+
+static func _add_grounding(root: Node3D) -> void:
+	var g := AshActorGrounding.new()
+	g.name = "ActorGrounding"
+	root.add_child(g)
 
 static func _add_post_fx(root: Node3D) -> void:
 	var layer := CanvasLayer.new()
@@ -869,7 +902,8 @@ static func _add_post_fx(root: Node3D) -> void:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = VIGNETTE_SHADER
-	m.set_shader_parameter("tint", Color(0.035, 0.012, 0.02))
+	m.set_shader_parameter("tint", Color(0.03, 0.012, 0.015))
+	m.set_shader_parameter("vignette", 0.5)
 	rect.material = m
 	layer.add_child(rect)
 	root.add_child(layer)

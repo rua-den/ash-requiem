@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/enemy/models/enemy_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb" id="2_glb"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf" id="3_main"]
+
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1_model")
+model = ExtResource("2_glb")
+main_hand = ExtResource("3_main")
+
+model_scale = 1.2
+tint = Color(0.5, 0.45, 0.65, 1)
+rim_color = Color(0.7, 0.4, 1, 1)
+rim_strength = 0.7
+eye_color = Color(0.8, 0.65, 1, 1)
+eye_energy = 4.0
+clip_set = &"caster"

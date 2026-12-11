@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Close-combat readability: the "!" telegraph, the target-lock brackets and the enemy bar sit at different
-# heights/shapes; the floor is flattened; guarding raises the weapon and softens the blue frame.
+# heights/shapes; the floor stays calm; guarding raises the weapon and softens the blue frame.
 #   godot --headless --path . --script res://tests/playtest/readability_smoke.gd
 
 const GRUNT := preload("res://game/enemy/grunt.tscn")
@@ -47,9 +47,13 @@ func _run() -> void:
 		selector.queue_free()
 		marker.queue_free()
 
-	# Floor contrast is reduced.
+	# The floor has depth (warm mid-dark stone, glowing ritual circle) but its tile-to-tile variance stays mild and
+	# its glow stays below telegraph brightness, so telegraphs and fighters still own the eye.
 	var floor_mat := AshArenaEnvironment.make_stone("floor")
-	_check(float(floor_mat.get_shader_parameter("flatten")) > 0.2 and float(floor_mat.get_shader_parameter("glyph_strength")) < 0.8, "floor material is flattened")
+	var fa: Color = floor_mat.get_shader_parameter("stone_a")
+	var fb: Color = floor_mat.get_shader_parameter("stone_b")
+	_check(absf(fa.get_luminance() - fb.get_luminance()) < 0.12 and fa.get_luminance() < 0.45, "floor tiles are mild and mid-dark")
+	_check(float(floor_mat.get_shader_parameter("glyph_emit")) <= 1.0 and float(floor_mat.get_shader_parameter("seam_glow")) <= 1.0, "floor glow stays below telegraph brightness")
 
 	# Guard: weapon raised across the body, blue frame softened, perfect guard flashes.
 	var floor_body := StaticBody3D.new()
