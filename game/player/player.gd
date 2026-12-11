@@ -20,6 +20,8 @@ signal aerial_event(kind: StringName, data: Dictionary)
 ## Emitted on touchdown after any air time (jump, launch, knock); fall_speed is the downward speed at impact (m/s).
 signal landed(fall_speed: float)
 
+const PlayerTargeting = preload("res://game/player/player_targeting.gd")
+
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
 const DODGE_INVULN_TICKS := 13
@@ -111,16 +113,16 @@ var animation_driver: PlayerAnimationDriver
 var physics_tick := 0
 var camera_right := Vector3(0.7071068, 0.0, -0.7071068)
 var camera_back := Vector3(0.7071068, 0.0, 0.7071068)
-var _target_selector: AshTargetSelector
-var _target_candidate: Node
-var _target_receiver: HitReceiver
-var _target_snapshot: Dictionary = {}
+var _targeting := PlayerTargeting.new()
+var _target_selector: AshTargetSelector:
+	get:
+		return _targeting.selector
+var _target_snapshot: Dictionary:
+	get:
+		return _targeting.snapshot
 var _target_available := false
 var _latched_facing_instance := 0
 var _logged_lock_id := 0
-var _target_camera: Node
-var _target_candidates: Array = []
-var _target_roster_key := ""
 var _dead := false
 var _dodge_left := 0
 var _dodge_age := 0
@@ -297,9 +299,7 @@ func reset_player() -> void:
 		action_runner.reset("player_reset", collector)
 	if melee_hitbox != null:
 		melee_hitbox.reset()
-	if _target_selector != null:
-		_target_selector.reset_selection()
-	_target_snapshot = {}
+	_targeting.reset_selection()
 	_target_available = false
 	_latched_facing_instance = 0
 	health = max_health
@@ -318,9 +318,7 @@ func _notification(what: int) -> void:
 				action_runner.interrupt("focus_lost", collector)
 			if melee_hitbox != null:
 				melee_hitbox.reset()
-			if _target_selector != null:
-				_target_selector.reset_selection()
-			_target_snapshot = {}
+			_targeting.reset_selection()
 			_target_available = false
 			_latched_facing_instance = 0
 			_clear_combat_state()
@@ -336,57 +334,26 @@ func _configure_optional_targeting() -> void:
 	var receiver := get_node_or_null(target_receiver_path) as HitReceiver if not target_receiver_path.is_empty() else candidate.get_node_or_null("HitReceiver") as HitReceiver
 	if receiver == null:
 		return
-	_target_candidate = candidate
-	_target_receiver = receiver
+	_targeting.set_receiver_override(candidate, receiver)
 	configure_targeting(selector, camera, [candidate])
 
 ## Multi-target setup. Candidates are AshTargetCandidate nodes with a child "HitReceiver".
 func configure_targeting(selector: AshTargetSelector, camera: Node, candidates: Array) -> void:
-	_target_selector = selector
-	_target_camera = camera
-	_target_candidates = candidates.duplicate()
-	_target_roster_key = ""
-	_target_snapshot = {}
 	_target_available = false
-	_sync_target_roster(true)
+	_targeting.configure(motor, selector, camera, candidates)
 
 func set_target_candidates(candidates: Array) -> void:
-	_target_candidates = candidates.duplicate()
-	_sync_target_roster(false)
+	_targeting.set_candidates(candidates)
 
 func _valid_candidates() -> Array:
-	var result: Array = []
-	for candidate in _target_candidates:
-		if is_instance_valid(candidate) and candidate is Node:
-			result.append(candidate)
-	return result
-
-func _sync_target_roster(force: bool) -> void:
-	if _target_selector == null or _target_camera == null:
-		return
-	var valid := _valid_candidates()
-	var ids: Array[int] = []
-	for candidate in valid:
-		ids.append((candidate as Object).get_instance_id())
-	ids.sort()
-	var key := str(ids)
-	if not force and key == _target_roster_key:
-		return
-	_target_roster_key = key
-	if force:
-		_target_selector.configure(motor, _target_camera, valid)
-	else:
-		_target_selector.update_roster(valid)
+	return _targeting.valid_candidates()
 
 func _find_candidate(stable_id: int) -> Node:
-	for candidate in _target_candidates:
-		if is_instance_valid(candidate) and candidate is Node and int(candidate.get("stable_id")) == stable_id:
-			return candidate
-	return null
+	return _targeting.find_candidate(stable_id)
 
 func _step_optional_targeting() -> bool:
 	if _target_selector == null:
-		_target_snapshot = {}
+		_targeting.reset_selection()
 		return false
 	var commands: Array[StringName] = []
 	if not _dead:
@@ -394,20 +361,10 @@ func _step_optional_targeting() -> bool:
 			commands.append(&"target_lock")
 		while _consume_edge(&"target_switch"):
 			commands.append(&"target_switch")
-	_target_snapshot = _target_selector.step_selection(physics_tick, motor.facing, commands)
+	_targeting.step_selection(physics_tick, motor.facing, commands)
+	# Publish the lock change before receiver validation can clear the selection.
 	_log_lock_change(int(_target_snapshot.get("locked_id", 0)), String(_target_snapshot.get("reason", "")))
-	var selected_id := int(_target_snapshot.get("selected_id", 0))
-	if selected_id <= 0:
-		return false
-	var candidate := _find_candidate(selected_id)
-	if candidate == null or not bool(candidate.get("alive")) or not bool(candidate.get("enabled")):
-		return false
-	var receiver: HitReceiver = _target_receiver if candidate == _target_candidate and is_instance_valid(_target_receiver) else candidate.get_node_or_null("HitReceiver") as HitReceiver
-	if not is_instance_valid(receiver) or receiver.receiver_id != selected_id or not receiver.is_alive():
-		_target_selector.reset_selection()
-		_target_snapshot = {}
-		return false
-	return true
+	return _targeting.selected_is_available()
 
 ## Playtest event `target_lock`: state on/off/switch with the locked enemy id.
 func _log_lock_change(locked_id: int, reason: String) -> void:
