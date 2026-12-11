@@ -74,6 +74,7 @@ func _run() -> void:
 	await process_frame
 
 	# arena
+	PlaytestSession.intro_seen = true  # the premise card gates the encounter; this smoke checks audio cues
 	var arena := (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	root.add_child(arena)
 	current_scene = arena

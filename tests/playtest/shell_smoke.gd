@@ -36,6 +36,7 @@ func _run() -> void:
 		fails += 1
 		print("SHELL_SMOKE FAIL arena load")
 	else:
+		PlaytestSession.intro_seen = true  # the premise card gates the encounter; this smoke checks composition
 		var arena := arena_scene.instantiate()
 		root.add_child(arena)
 		for i in 60:

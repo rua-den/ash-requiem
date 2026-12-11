@@ -53,7 +53,7 @@ func show_intro(parent: Node) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt = _label(box, 13, AshUiTheme.MUTED)
-	_prompt.text = "Press %s to begin" % InputSettings.get_binding_text("attack")
+	_prompt.text = "Press %s to begin  (starts by itself in %d s)" % [InputSettings.get_binding_text("attack"), int(timeout)]
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	is_open = true
 	parent.add_child(self)
