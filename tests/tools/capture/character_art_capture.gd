@@ -11,6 +11,9 @@ extends SceneTree
 # mid light attack and mid dodge (cloth/tabard clipping check), plus the real game camera on the same moments.
 # A sixth argument `states` writes <tag>_<class>_states_{side,rear}_{a,b}.png: one row per state (a: idle, run, light
 # attack, heavy; b: dodge, guard, jump/land, hit), STATE_FRAMES frames each (cloth check).
+# A sixth argument `strips` writes <tag>_<class>_strip_<scenario>.png: eight frames across a state transition (run to attack,
+# attack to idle, jump to land, guard in/out, hit, turn) from the side, game time slowed so each frame is exactly `STEP` physics
+# ticks apart. `CAPTURE_STRIPS` is an optional comma list of scenarios and `CAPTURE_STEP` the ticks between frames (default 3).
 # Uses a throwaway config path, never the real user:// settings.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
@@ -75,6 +78,7 @@ func _run() -> void:
 	var pose_mode := args.size() > 5 and args[5] == "poses"
 	var cycle_mode := args.size() > 5 and args[5] == "cycle"
 	var states_mode := args.size() > 5 and args[5] == "states"
+	var strips_mode := args.size() > 5 and args[5] == "strips"
 	var focus_y := float(OS.get_environment("CAPTURE_Y")) if OS.get_environment("CAPTURE_Y") != "" else 0.8 # close-up centre height (m)
 	CharacterRegistry.config_path = "user://character_art_capture.cfg"
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
@@ -106,6 +110,15 @@ func _run() -> void:
 			await _capture_states(player, id, close_size if args.size() > 3 else 6.2, extra_yaw)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
 		print("SAVED states")
+		quit(0)
+		return
+	if strips_mode:
+		var wanted_strips := OS.get_environment("CAPTURE_STRIPS").split(",") if OS.get_environment("CAPTURE_STRIPS") != "" else PackedStringArray(STRIP_SCENARIOS.keys())
+		for id in ids:
+			for scenario in wanted_strips:
+				await _capture_strip(player, id, scenario, close_size if args.size() > 3 else 3.0)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharacterRegistry.config_path))
+		print("SAVED strips")
 		quit(0)
 		return
 	if pose_mode:
@@ -339,3 +352,70 @@ func _capture_states(player: Node, id: StringName, size: float, extra_yaw: float
 			var piece := sheets[view].get_region(Rect2i(0, part * half * STATE_CELL.y, STATE_CELL.x * STATE_FRAMES, half * STATE_CELL.y))
 			piece.save_png("%s/%s_%s_states_%s_%s.png" % [_out, _tag, id, "side" if view == 0 else "rear", "a" if part == 0 else "b"])
 	print("STATES ", id)
+
+const STRIP_FRAMES := 8
+const STRIP_CELL := Vector2i(330, 680)
+const STRIP_SLOW := 0.12
+## Scenario -> [held keys before the trigger, frames of lead-in, action pressed at the trigger, ticks to skip after it].
+const STRIP_SCENARIOS := {
+	"run_attack": [["move_up"], 40, "attack", 0],
+	"attack_idle": [[], 20, "attack", 16],
+	"jump_land": [[], 20, "jump", 6],
+	"guard": [[], 20, "guard", 0],
+	"dodge": [["move_right"], 30, "dodge", 0],
+	"hit": [[], 20, "", 0],
+	"turn": [["move_up"], 40, "", 0],
+}
+
+func _capture_strip(player: Node, id: StringName, scenario: String, size: float) -> void:
+	if not STRIP_SCENARIOS.has(scenario):
+		return
+	var spec: Array = STRIP_SCENARIOS[scenario]
+	var step := int(OS.get_environment("CAPTURE_STEP")) if OS.get_environment("CAPTURE_STEP") != "" else 3
+	player.set_loadout(WeaponRegistry.build_loadout([&"katana", &"gauntlets"]))
+	CharacterRegistry.apply_to(player, id)
+	await _frames(12)
+	var motor := player.get_node("Motor") as Node3D
+	for action in ["move_up", "move_down", "move_left", "move_right", "attack", "dodge", "guard", "jump"]:
+		_key(action, false)
+	if player.has_method("reset_player"):
+		player.reset_player()
+	await _frames(20)
+	motor.global_position = Vector3(0.0, 0.1, 6.0 if scenario == "run_attack" or scenario == "turn" else 1.0)
+	await _frames(20)
+	var hidden := _hide_props(player)
+	for action in spec[0]:
+		_key(action, true)
+	for i in int(spec[1]):
+		await physics_frame
+	Engine.time_scale = STRIP_SLOW
+	if String(spec[2]) != "":
+		_key(String(spec[2]), true)
+		await physics_frame
+		_key(String(spec[2]), false)
+	elif scenario == "hit":
+		player.receive_enemy_attack({"damage": 1.0, "attacker_position": motor.global_position + Vector3(0, 0, 4), "attacker_id": 0})
+	for i in int(spec[3]):
+		await physics_frame
+	var sheet := Image.create(STRIP_CELL.x * STRIP_FRAMES, STRIP_CELL.y, false, Image.FORMAT_RGBA8)
+	sheet.fill(Color(0.05, 0.045, 0.055))
+	for col in STRIP_FRAMES:
+		if scenario == "turn" and col == 2:
+			_key("move_up", false)
+			_key("move_right", true) # swing the heading 90 degrees while running
+		var face: Vector3 = motor.facing if motor.get("facing") is Vector3 else Vector3.FORWARD
+		var yaw := rad_to_deg(atan2(face.x, face.z))
+		_aim(motor.global_position, size, 90.0 if scenario != "turn" else yaw + 150.0)
+		var shot := await _grab()
+		var cell := _crop(shot, _cam, motor.global_position + Vector3(0, 0.95, 0), STRIP_CELL)
+		sheet.blit_rect(cell, Rect2i(Vector2i.ZERO, STRIP_CELL), Vector2i(col * STRIP_CELL.x, 0))
+		for i in step:
+			await physics_frame
+	Engine.time_scale = 1.0
+	for action in ["move_up", "move_down", "move_left", "move_right", "attack", "dodge", "guard", "jump"]:
+		_key(action, false)
+	for node in hidden:
+		node.visible = true
+	sheet.save_png("%s/%s_%s_strip_%s.png" % [_out, _tag, id, scenario])
+	print("STRIP ", id, " ", scenario)
+	await _frames(30)
