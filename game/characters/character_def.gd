@@ -31,6 +31,10 @@ extends Resource
 @export var perfect_guard_ticks := 12
 ## Multiplier on all outgoing player hit damage.
 @export var damage_mult := 1.0
+## Ticks of invulnerability that follow hitstun after the player is hit (was player.gd POST_HIT_INVULN_TICKS).
+@export var post_hit_invuln_ticks := 24
+## Last Stand: HP restored by the first perfect guard of a wave while below 25% health. 0 = rule off.
+@export var last_stand_heal := 0.0
 ## Look of the fighter: SkinDef ids (game/characters/skins). The model comes from the chosen skin, never from the class.
 @export var default_skin: StringName = &""
 @export var skins: Array[StringName] = []

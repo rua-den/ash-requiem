@@ -2,12 +2,12 @@ class_name SkillEffect
 extends Resource
 ## One numeric change to one real tuning field. Pure data: SkillApplier reads it, nothing here mutates anything.
 
-enum Target { SOUL, STYLE, CHAIN_ISSEN, AERIAL, GUARD, ISSEN, WEAPON, CHARACTER }
+enum Target { SOUL, STYLE, CHAIN_ISSEN, AERIAL, GUARD, ISSEN, WEAPON, CHARACTER, ALL_WEAPONS }
 enum Op { ADD, MUL }
 
 ## SOUL = AshSoulTuning, STYLE = StyleConfig, CHAIN_ISSEN = AshChainIssenTuning, AERIAL = AshAerialTuning,
 ## GUARD and ISSEN = the guard / Issen fields of every WeaponDef, WEAPON = the WeaponDef named by the node's
-## `weapon`, CHARACTER = the CharacterDef.
+## `weapon`, CHARACTER = the CharacterDef, ALL_WEAPONS = a WeaponDef field of every weapon (per-action offsets).
 @export var target: Target = Target.SOUL
 @export var field: StringName = &""
 @export var op: Op = Op.ADD
@@ -22,7 +22,7 @@ enum Op { ADD, MUL }
 @export var pending_field := false
 @export var note := ""
 
-const TARGET_NAMES: Array[StringName] = [&"soul", &"style", &"chain_issen", &"aerial", &"guard", &"issen", &"weapon", &"character"]
+const TARGET_NAMES: Array[StringName] = [&"soul", &"style", &"chain_issen", &"aerial", &"guard", &"issen", &"weapon", &"character", &"all_weapons"]
 
 func target_name() -> StringName:
 	return TARGET_NAMES[target]

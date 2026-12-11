@@ -78,7 +78,7 @@ static func _resources_for(out: Dictionary, effect: SkillEffect, weapon_id: Stri
 		SkillEffect.Target.SOUL, SkillEffect.Target.STYLE, SkillEffect.Target.CHAIN_ISSEN, SkillEffect.Target.AERIAL, SkillEffect.Target.CHARACTER:
 			if out.get(effect.target_name()) is Resource:
 				found.append(out[effect.target_name()])
-		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN:
+		SkillEffect.Target.GUARD, SkillEffect.Target.ISSEN, SkillEffect.Target.ALL_WEAPONS:
 			var weapons: Dictionary = out.get(&"weapons", {})
 			for id: Variant in weapons:
 				found.append(weapons[id])

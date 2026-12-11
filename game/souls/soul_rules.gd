@@ -11,6 +11,7 @@ var absorbing := false
 var absorb_start_tick := 0
 var _healed := 0.0
 var _next_id := 1
+var _ledger_used := false
 
 func _init(p_tuning: AshSoulTuning = null) -> void:
 	tuning = p_tuning if p_tuning != null else AshSoulTuning.new()
@@ -20,13 +21,19 @@ func reset() -> void:
 	_healed = 0.0
 	absorbing = false
 	_next_id = 1
+	_ledger_used = false
 
-## Drops a soul worth `value` at `pos`. Returns its id.
-func spawn(pos: Vector3, value: int, tick: int) -> int:
+## A new wave re-arms the once-per-wave Issen-kill heal.
+func begin_wave() -> void:
+	_ledger_used = false
+
+## Drops a soul worth `value` at `pos`. `lifetime_bonus` adds ticks to its life (chain-pulled enemies);
+## `issen_kill` marks it for the once-per-wave Issen-kill heal. Returns its id.
+func spawn(pos: Vector3, value: int, tick: int, lifetime_bonus: int = 0, issen_kill: bool = false) -> int:
 	var id := _next_id
 	_next_id += 1
-	souls.append({"id": id, "pos": pos, "value": maxi(value, 1), "expire_tick": tick + tuning.lifetime_ticks,
-		"launch_tick": -1, "arrive_tick": -1})
+	souls.append({"id": id, "pos": pos, "value": maxi(value, 1), "expire_tick": tick + tuning.lifetime_ticks + maxi(lifetime_bonus, 0),
+		"launch_tick": -1, "arrive_tick": -1, "issen_kill": issen_kill})
 	# Cap live souls by evicting the oldest grounded one; souls in flight are owed
 	# to the player and the new soul is kept, so the cap may be exceeded briefly.
 	while souls.size() > tuning.max_live_souls:
@@ -138,10 +145,12 @@ func _collect_arrivals(tick: int, out: Dictionary) -> void:
 	var keep: Array[Dictionary] = []
 	var ids: Array[int] = []
 	var value := 0
+	var from_issen_kill := false
 	for soul in souls:
 		if int(soul["arrive_tick"]) >= 0 and tick >= int(soul["arrive_tick"]):
 			ids.append(int(soul["id"]))
 			value += int(soul["value"])
+			from_issen_kill = from_issen_kill or bool(soul.get("issen_kill", false))
 		else:
 			keep.append(soul)
 	if ids.is_empty():
@@ -149,9 +158,14 @@ func _collect_arrivals(tick: int, out: Dictionary) -> void:
 	souls = keep
 	var heal := minf(float(value) * tuning.heal_per_value, maxf(tuning.max_heal_per_absorb - _healed, 0.0))
 	_healed += heal
+	# Pyre Ledger: heal-only bonus outside the per-absorb cap, once per wave.
+	var bonus := 0.0
+	if from_issen_kill and not _ledger_used and tuning.issen_kill_soul_heal > 0.0:
+		_ledger_used = true
+		bonus = tuning.issen_kill_soul_heal
 	out["souls"] = ids.size()
 	out["ids"] = ids
-	out["heal"] = heal
+	out["heal"] = heal + bonus
 
 static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()

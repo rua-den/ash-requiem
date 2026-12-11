@@ -43,6 +43,23 @@ const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"li
 ## Fraction of an enemy hit's damage taken through a guard (never lethal).
 @export var guard_chip := 0.0
 @export var guard_walk_factor := 0.35
+## Issen slow-motion: real seconds it lasts after a strike lands (was player.gd SLOWMO_REAL_SECONDS).
+@export var issen_slowmo_seconds := 0.25
+## Ticks before the Issen dash ends at which the slow-motion already starts (0 = starts on the strike).
+@export var issen_slowmo_lead_ticks := 0
+## Extra posture on a True Issen that hits an elite, as a multiple of a Deflect Issen's posture. 0 = none.
+@export var elite_true_issen_posture := 0.0
+
+## Per-action adjustments, ADDED to the authored value by WeaponActionTuning (0 = authored). Tick offsets are
+## simulation ticks (60/s); startup/recovery shorten with negative values. Windows after startup shift with it.
+@export var first_light_startup_ticks := 0
+@export var first_light_recovery_ticks := 0
+@export var third_light_startup_ticks := 0
+## Added to the third light's arc_max_distance (metres).
+@export var third_light_reach_m := 0.0
+@export var launcher_startup_ticks := 0
+## Added to the launcher's arc_max_distance (metres).
+@export var launcher_arc_m := 0.0
 
 ## Null = the built-in katana meshes under Motor/ArmRig/Forearm/Sword.
 @export var rig_scene: PackedScene

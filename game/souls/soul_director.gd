@@ -19,6 +19,10 @@ var _pickups: Dictionary = {}
 func _init() -> void:
 	rules = AshSoulRules.new(load(TUNING_PATH) as AshSoulTuning)
 
+## Call when a wave starts (re-arms the once-per-wave Issen-kill heal).
+func begin_wave() -> void:
+	rules.begin_wave()
+
 func bind_player(p_player: Node) -> void:
 	player = p_player
 	if player != null and player.has_signal("damaged"):
@@ -26,7 +30,8 @@ func bind_player(p_player: Node) -> void:
 
 ## Call from the arena's enemy-death listener.
 func on_enemy_died(enemy: Node3D) -> void:
-	rules.spawn(enemy.global_position, rules.value_for(enemy is AshElite), tick)
+	var lifetime_bonus := rules.tuning.chain_pull_soul_lifetime_ticks if enemy.has_meta(&"chain_pulled") else 0
+	rules.spawn(enemy.global_position, rules.value_for(enemy is AshElite), tick, lifetime_bonus, enemy.has_meta(&"issen_kill"))
 	_sync_pickups()
 
 func _physics_process(_delta: float) -> void:

@@ -21,3 +21,7 @@ extends Resource
 @export var heal_per_value := 6.0
 ## Hard cap on health restored by one absorb (all souls pulled by one press together).
 @export var max_heal_per_absorb := 15.0
+## Extra ticks a soul lives when its enemy was chain-pulled before it died (Gravechain). 0 = no bonus.
+@export var chain_pull_soul_lifetime_ticks := 0
+## Pyre Ledger: bonus HP healed once per wave when an absorbed soul came from an Issen kill. 0 = rule off.
+@export var issen_kill_soul_heal := 0.0

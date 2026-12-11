@@ -27,25 +27,21 @@ mastery_rank_required = 0
 
 [sub_resource type="Resource" id="eff_3"]
 script = ExtResource("1")
-target = 6
+target = 8
 field = &"first_light_startup_ticks"
 op = 0
 value = -1
-cap = 0.0
+cap = -1.0
 power = 1.0
-pending_field = true
-note = "needs per-action startup field"
 
 [sub_resource type="Resource" id="eff_4"]
 script = ExtResource("1")
-target = 6
+target = 8
 field = &"first_light_recovery_ticks"
 op = 0
 value = -1
-cap = 0.0
+cap = -1.0
 power = 1.0
-pending_field = true
-note = "needs per-action recovery field"
 
 [sub_resource type="Resource" id="node_5"]
 script = ExtResource("2")
@@ -55,11 +51,10 @@ tier = 2
 cost = 20
 requires = Array[StringName]([&"edge_honed_edge"])
 display_name = "Opener Haste"
-description = "A: first light of a chain starts 1 tick sooner. B: it recovers 1 tick sooner. (pending: no per-action tuning field)"
+description = "A: first light of a chain starts 1 tick sooner. B: it recovers 1 tick sooner."
 fork_a = Array[ExtResource("1")]([SubResource("eff_3")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_4")])
 mastery_rank_required = 0
-pending_field = true
 
 [sub_resource type="Resource" id="eff_6"]
 script = ExtResource("1")
@@ -101,10 +96,8 @@ target = 6
 field = &"third_light_reach_m"
 op = 0
 value = 0.1
-cap = 1.0
+cap = 0.1
 power = 1.0
-pending_field = true
-note = "needs per-action reach field"
 
 [sub_resource type="Resource" id="eff_10"]
 script = ExtResource("1")
@@ -112,10 +105,8 @@ target = 6
 field = &"third_light_startup_ticks"
 op = 0
 value = -1
-cap = 0.0
+cap = -1.0
 power = 1.0
-pending_field = true
-note = "needs per-action startup field"
 
 [sub_resource type="Resource" id="node_11"]
 script = ExtResource("2")
@@ -126,11 +117,10 @@ cost = 35
 requires = Array[StringName]([&"edge_opener_haste"])
 weapon = &"twin_blades"
 display_name = "Twin Cadence"
-description = "Twin blades: A third light +0.1 m reach. B third light starts 1 tick sooner. (pending: reach_profiles is per-action)"
+description = "Twin blades: A third light +0.1 m reach. B third light starts 1 tick sooner."
 fork_a = Array[ExtResource("1")]([SubResource("eff_9")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_10")])
 mastery_rank_required = 0
-pending_field = true
 
 [sub_resource type="Resource" id="eff_12"]
 script = ExtResource("1")
@@ -138,10 +128,8 @@ target = 6
 field = &"launcher_arc_m"
 op = 0
 value = 0.2
-cap = 2.0
+cap = 0.2
 power = 1.0
-pending_field = true
-note = "needs per-action reach field"
 
 [sub_resource type="Resource" id="eff_13"]
 script = ExtResource("1")
@@ -149,10 +137,8 @@ target = 6
 field = &"launcher_startup_ticks"
 op = 0
 value = -2
-cap = 0.0
+cap = -2.0
 power = 1.0
-pending_field = true
-note = "needs per-action startup field"
 
 [sub_resource type="Resource" id="node_14"]
 script = ExtResource("2")
@@ -163,11 +149,10 @@ cost = 35
 requires = Array[StringName]([&"edge_steady_draw"])
 weapon = &"katana"
 display_name = "Launcher Reach"
-description = "Katana: A launcher arc +0.2 m. B launcher starts 2 ticks sooner. (pending: per-action fields)"
+description = "Katana: A launcher arc +0.2 m. B launcher starts 2 ticks sooner."
 fork_a = Array[ExtResource("1")]([SubResource("eff_12")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_13")])
 mastery_rank_required = 0
-pending_field = true
 
 [sub_resource type="Resource" id="eff_15"]
 script = ExtResource("1")
@@ -252,8 +237,6 @@ op = 0
 value = 1.0
 cap = 10.0
 power = 1.0
-pending_field = true
-note = "needs a combo route event in StyleMeter"
 
 [sub_resource type="Resource" id="node_23"]
 script = ExtResource("2")
@@ -263,10 +246,9 @@ tier = 6
 cost = 120
 requires = Array[StringName]([&"edge_air_appetite", &"edge_charged_fist"])
 display_name = "Ruinous Chain"
-description = "A full ground, air, slam route grants a one-time fixed style bonus per combo. (pending: needs a style route event)"
+description = "A full ground, air, slam route grants a one-time fixed style bonus per combo."
 effects = Array[ExtResource("1")]([SubResource("eff_22")])
 mastery_rank_required = 3
-pending_field = true
 
 [sub_resource type="Resource" id="eff_24"]
 script = ExtResource("1")
@@ -326,10 +308,8 @@ target = 7
 field = &"post_hit_invuln_ticks"
 op = 0
 value = 2
-cap = 20
+cap = 26.0
 power = 1.0
-pending_field = true
-note = "POST_HIT_INVULN_TICKS is a player.gd constant"
 
 [sub_resource type="Resource" id="eff_30"]
 script = ExtResource("1")
@@ -348,11 +328,10 @@ tier = 2
 cost = 20
 requires = Array[StringName]([&"vigil_steady_guard"])
 display_name = "Ember Skin"
-description = "A: post-hit invulnerability +2 ticks (pending: constant in player.gd). B: +4 max health."
+description = "A: post-hit invulnerability +2 ticks. B: +4 max health."
 fork_a = Array[ExtResource("1")]([SubResource("eff_29")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_30")])
 mastery_rank_required = 0
-pending_field = true
 
 [sub_resource type="Resource" id="eff_32"]
 script = ExtResource("1")
@@ -424,8 +403,6 @@ op = 0
 value = 0.1
 cap = 1.0
 power = 1.0
-pending_field = true
-note = "slow-motion is not in a tuning resource"
 
 [sub_resource type="Resource" id="eff_39"]
 script = ExtResource("1")
@@ -435,8 +412,6 @@ op = 0
 value = 3
 cap = 30
 power = 1.0
-pending_field = true
-note = "slow-motion is not in a tuning resource"
 
 [sub_resource type="Resource" id="node_40"]
 script = ExtResource("2")
@@ -446,11 +421,10 @@ tier = 4
 cost = 50
 requires = Array[StringName]([&"vigil_reach_of_resolve", &"vigil_chip_ward"])
 display_name = "Longer Breath"
-description = "A: Issen slow-motion +0.1 s. B: slow-motion starts 3 ticks earlier. (pending: no slow-motion tuning field)"
+description = "A: Issen slow-motion +0.1 s. B: slow-motion starts 3 ticks earlier."
 fork_a = Array[ExtResource("1")]([SubResource("eff_38")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_39")])
 mastery_rank_required = 1
-pending_field = true
 
 [sub_resource type="Resource" id="eff_41"]
 script = ExtResource("1")
@@ -481,8 +455,6 @@ op = 0
 value = 5.0
 cap = 50.0
 power = 1.0
-pending_field = true
-note = "needs a once-per-wave heal rule"
 
 [sub_resource type="Resource" id="node_44"]
 script = ExtResource("2")
@@ -492,10 +464,9 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"vigil_longer_breath"])
 display_name = "Last Stand"
-description = "Below 25% HP the first perfect guard of a wave restores 5 HP. (pending: needs a once-per-wave rule)"
+description = "Below 25% HP the first perfect guard of a wave restores 5 HP."
 effects = Array[ExtResource("1")]([SubResource("eff_43")])
 mastery_rank_required = 2
-pending_field = true
 
 [sub_resource type="Resource" id="eff_45"]
 script = ExtResource("1")
@@ -505,8 +476,6 @@ op = 0
 value = 1.0
 cap = 10.0
 power = 1.0
-pending_field = true
-note = "needs an elite posture rule"
 
 [sub_resource type="Resource" id="node_46"]
 script = ExtResource("2")
@@ -516,10 +485,9 @@ tier = 6
 cost = 120
 requires = Array[StringName]([&"vigil_deflect_echo", &"vigil_last_stand"])
 display_name = "Unbroken Vow"
-description = "A True Issen on an elite adds posture damage equal to a Deflect Issen. (pending: needs an elite posture rule)"
+description = "A True Issen on an elite adds posture damage equal to a Deflect Issen."
 effects = Array[ExtResource("1")]([SubResource("eff_45")])
 mastery_rank_required = 3
-pending_field = true
 
 [sub_resource type="Resource" id="eff_47"]
 script = ExtResource("1")
@@ -530,7 +498,7 @@ value = 0.2
 cap = 2.0
 power = 1.0
 pending_field = true
-note = "absorb range is not in AshSoulTuning"
+note = "absorb has no range today (it pulls every soul on the field); a base range is a design change"
 
 [sub_resource type="Resource" id="node_48"]
 script = ExtResource("2")
@@ -584,8 +552,6 @@ op = 0
 value = 60
 cap = 600
 power = 1.0
-pending_field = true
-note = "needs a chain-pull soul lifetime field"
 
 [sub_resource type="Resource" id="eff_53"]
 script = ExtResource("1")
@@ -605,11 +571,10 @@ cost = 20
 requires = Array[StringName]([&"pyre_open_hand"])
 weapon = &"chain_whip"
 display_name = "Grave Harvest"
-description = "Gravechain: A souls after a chain pull live 60 ticks longer (pending). B all souls live 30 ticks longer."
+description = "Gravechain: A souls after a chain pull live 60 ticks longer. B all souls live 30 ticks longer."
 fork_a = Array[ExtResource("1")]([SubResource("eff_52")])
 fork_b = Array[ExtResource("1")]([SubResource("eff_53")])
 mastery_rank_required = 0
-pending_field = true
 
 [sub_resource type="Resource" id="eff_55"]
 script = ExtResource("1")
@@ -682,7 +647,7 @@ value = 1
 cap = 10
 power = 1.0
 pending_field = true
-note = "max souls per absorb is not a tuning field"
+note = "absorb has no soul limit today (it pulls every soul); a base limit is a design change"
 
 [sub_resource type="Resource" id="eff_62"]
 script = ExtResource("1")
@@ -715,8 +680,6 @@ op = 0
 value = 1.0
 cap = 10.0
 power = 1.0
-pending_field = true
-note = "needs a StyleMeter weapon-switch hook"
 
 [sub_resource type="Resource" id="node_65"]
 script = ExtResource("2")
@@ -726,10 +689,9 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"pyre_greater_hold"])
 display_name = "Weapon Rhythm"
-description = "Switching weapons inside a combo counts as a distinct move for style novelty. (pending: needs a StyleMeter hook)"
+description = "Switching weapons inside a combo counts as a distinct move for style novelty."
 effects = Array[ExtResource("1")]([SubResource("eff_64")])
 mastery_rank_required = 2
-pending_field = true
 
 [sub_resource type="Resource" id="eff_66"]
 script = ExtResource("1")
@@ -760,8 +722,6 @@ op = 0
 value = 3.0
 cap = 30.0
 power = 1.0
-pending_field = true
-note = "needs a once-per-wave soul heal rule"
 
 [sub_resource type="Resource" id="node_69"]
 script = ExtResource("2")
@@ -771,10 +731,9 @@ tier = 6
 cost = 120
 requires = Array[StringName]([&"pyre_weapon_rhythm", &"pyre_pressure_reward"])
 display_name = "Pyre Ledger"
-description = "Souls from an Issen kill heal as an elite soul, once per wave. Heal only, never Cinders. (pending: needs a once-per-wave rule)"
+description = "Souls from an Issen kill heal as an elite soul, once per wave. Heal only, never Cinders."
 effects = Array[ExtResource("1")]([SubResource("eff_68")])
 mastery_rank_required = 3
-pending_field = true
 
 [resource]
 script = ExtResource("3")
@@ -802,5 +761,20 @@ field_limits = {
 "style.decay_grace_ticks": 20.0,
 "style.idle_accel_ticks": 60.0,
 "style.pressure_cap": 0.05,
-"weapon.charge_level_ticks": 7.0
+"weapon.charge_level_ticks": 7.0,
+"all_weapons.first_light_startup_ticks": 1.0,
+"all_weapons.first_light_recovery_ticks": 1.0,
+"weapon.third_light_reach_m": 0.1,
+"weapon.third_light_startup_ticks": 1.0,
+"weapon.launcher_arc_m": 0.2,
+"weapon.launcher_startup_ticks": 2.0,
+"style.route_style_bonus": 1.0,
+"style.weapon_switch_counts_as_move": 1.0,
+"character.post_hit_invuln_ticks": 2.0,
+"character.last_stand_heal": 5.0,
+"issen.issen_slowmo_seconds": 0.1,
+"issen.issen_slowmo_lead_ticks": 3.0,
+"issen.elite_true_issen_posture": 1.0,
+"soul.chain_pull_soul_lifetime_ticks": 60.0,
+"soul.issen_kill_soul_heal": 3.0
 }

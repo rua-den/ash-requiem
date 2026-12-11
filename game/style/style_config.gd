@@ -65,6 +65,11 @@ extends Resource
 @export var issen_active_window_ticks := 240
 @export var issen_passive_scale := 0.4
 
+## Route bonus: points granted once per combo that included a ground hit, an air hit and a slam. 0 = rule off.
+@export var route_style_bonus := 0.0
+## Weapon rhythm: above 0, switching weapons mid-combo adds a distinct move to the novelty history. 0 = rule off.
+@export var weapon_switch_counts_as_move := 0.0
+
 ## Number of breakdown rows kept for debug.
 @export var log_limit := 64
 
