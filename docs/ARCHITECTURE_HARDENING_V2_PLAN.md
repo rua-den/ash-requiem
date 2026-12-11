@@ -13,6 +13,13 @@ Initial main-branch inspection (2026-12-11): player.gd 1602 lines, grunt.gd 883,
 - Identify public methods, signals, scene node paths, serialized resources and tick ordering to preserve. Confirm extraction boundaries against actual source before coding.
 - Use the Linux headless CI engine version for comparable baseline and candidate checks. The checked-in P2-F04 replay steps the selector directly; it does not exercise the production player’s targeting adapter. Capture and compare a production arena trace for the first extraction as well. Run headless pooling checks and reserve windowed FPS, Windows export and manual visual verification for an environment with the matching renderer, templates and hardware.
 
+### Baseline evidence
+
+- Godot 4.7.2 stable, Linux x86-64, Python 3.12.16. `python scripts/inspect_architecture.py --ref e67f2a2f --summary` reports 422 tracked source files, 61,867 physical lines and 1,236 static dependency pairs. Omit `--summary` for per-file edges and runtime call sites. The static graph does not resolve dynamic receivers or UID-only references.
+- P2-F04 targeting and P3-F01 light chain each produced 480 consecutive physics ticks at 60 Hz in two headless runs. State and event records matched after excluding render records, timestamps, machine paths, rendered-frame counts, and the debug FPS counter and label.
+- The production lock smoke captured 24 byte-identical checkpoints across three isolated user-data runs. To reproduce, run `ASH_TARGET_LOCK_TRACE=1 godot --headless --path . --script res://tests/playtest/target_lock_smoke.gd` and compare the complete lines beginning with `TARGET_LOCK_TRACE `. The baseline SHA-256 of those lines is `72e5a6b62268c98ec5b1793234c97fd23347749e4f722b8c95e1b08214ef6e9c`.
+- The first full baseline test runner exposed a scheduling failure in `P2-F02-T09`. A fresh user-data rerun passed. Track the fixture correction separately from production refactors.
+
 ## Stage 1 — AI context and documentation
 - Reconcile README with PROJECT_STATUS.json and actual build; clarify status is bookkeeping, not a gate.
 - For this refactor branch, use local agent commits and owner-controlled publishing, consistent with the orchestration handoff in `AGENTS.md`.
