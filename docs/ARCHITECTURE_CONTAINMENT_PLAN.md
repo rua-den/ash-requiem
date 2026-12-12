@@ -1,6 +1,6 @@
 # ASH REQUIEM — Architecture Containment Plan
 
-Status: **PROPOSED — REVIEW ONLY**  
+Status: **APPROVED WITH CHANGES — executing the Revised plan (see Review notes)**  
 Date: 2026-12-13  
 Baseline inspected: `main@7de0a2c424344e3091ac837d59b58c00bc4e6232`  
 Planning branch: `refactor/architecture-hardening-v2`
@@ -573,4 +573,62 @@ Use current source as truth; do not trust the plan's measurements without verifi
 
 # Review notes
 
-Pending independent review.
+## Review 2026-12-13 (orchestrator + independent advisor), baseline `main@38b523a`
+
+**Verdict: APPROVE WITH CHANGES.** The goals, non-goals, behaviour locks, stop conditions and slice rules above stay. The plan measured the wrong thing: file size. The metric that matters for extension is **how many files outside an entity's own folder must change to add one character, weapon, skill or animation**. Where this note and the stages above disagree, the **Revised plan** below wins.
+
+### Corrected inventory
+
+- `game/` 28.8k GDScript LOC, `tests/` 27.2k (about 7k of that is tooling in `tests/tools`), `spikes/` 3.6k.
+- `run_smokes.py` runs 85 jobs (test_runner plus 84 `*_smoke.gd`), sequentially.
+- `run_smokes.py` launches Godot without `--fixed-fps`. Every job shares one `user://`, and `IsolatedUserConfig` does not redirect `skills.cfg`. Parallel runs are unsafe until both are fixed.
+- Smoke helpers are re-declared per file (`_check` in 92 files, `_frames` 57, `_key` 38, `_tap` 18). They come in several variants, so this is consolidation work, not pure de-duplication.
+- `AshElite extends AshGrunt`, so the duplication between those two is overrides, not copies. The real copies are between grunt and caster:
+  - `_face`, `_move_clamped` and `_tick_death` are the same apart from const vs `tuning.` values.
+  - `_separation` differs on purpose: grunt filters `is AshGrunt` plus DEAD, caster filters `AshTargetCandidate.alive`. Do not merge it.
+- `player.gd` has 15 compatibility proxy vars, and some of them still have test callers.
+- `player_weapons.gd` touches about 15 Player privates.
+- Governance contradictions are confirmed:
+  - `AGENTS.md:29` ("direct pushes are fine") conflicts with `AGENTS.md:37` ("nobody pushes").
+  - `validate_project.py` sets `LANE_CAP = 3`, while AGENTS.md says 4.
+  - `active_features` names `P3-F08`, which is `PLANNED`.
+
+### Extension cost today
+
+| Entity | Pattern present | Edits outside its own folder to add one |
+| --- | --- | --- |
+| Character | `CharacterDef` + `CharacterKit` + `CharacterRegistry.DEFS` | 1 registry line. A new **body family** also needs `skin_registry.gd` (`is SuperheroCharacterModel` branches) |
+| Weapon | `WeaponDef`, `WeaponRig`, `WeaponRegistry` | Registry plus about 10 hard-codes: `guard_poses.gd:9-15`, `guard_presenter.gd:111,154` (`is BowRig`/`is WhipRig`), `skeletal_animator.gd:199` (`== &"bow"`), `superhero_animator.gd:38` (`LIGHTS_BY_WEAPON`), `EnemyStatus.PROFILES` rows, `preview_kit.gd:18` |
+| Skill (stat) | `SkillNode` + `SkillEffect` resolved by `SkillApplier` | none, which is good |
+| Skill (behaviour) | none | direct edits in Player, aerial, soul director and others (8 files read `SkillRuntime`/`SkillTreeFlags`) |
+| Animation | animator per body family | the animator script, because the weapon→clip maps live in code |
+
+### Rejected or deferred from the original stages
+
+- Armor tables to `.tres` (Stage 4A as data): **rejected**.
+  - The `PIECES` rows are positional arrays tied to `_build_piece`, so they would become untyped and lose their comments.
+  - The repo already treats code as the source for generated content (weapon `.tres` files come from `weapon_content_authoring.gd`).
+- UI layout to `.tscn` (Stage 4C): **rejected for now**. Smokes construct the screens with `.new()` and call their privates, and agents edit `.tscn` less reliably. Repeated layout code goes into `AshUiTheme` builders when someone touches it.
+- Architecture ratchet (Stage 2) and CI taxonomy (Stage 3): **deferred**. Parallelising the runner comes first; CI shards only if one job still exceeds about 15 minutes.
+- Player host context and proxy cleanup (Stage 5): **deferred**. It is the highest risk to hit identity and does not help extension.
+- A standalone lane for dynamic calls: **dropped**. Type them when a file is touched anyway.
+
+## Revised plan: one extension pattern for every entity
+
+**Def (typed Resource, `.tres`) + Registry (explicit, ordered list) + optional behaviour script.** Characters already follow it; weapons, animation, skills and enemies are brought to the same shape. Constraints:
+
+- Registries stay explicit lists, not directory scans, so order is deterministic and export-safe.
+- No `Entity` base class, no event bus, no generic framework.
+- A new seam is added only where at least two current callers need it.
+
+| Lane | Goal | Owns (exclusive) | Proof |
+| --- | --- | --- | --- |
+| **A, test infra** | A safe parallel runner (`--fixed-fps 60`, one `user://` per job, `--jobs N`) and a `SmokeBase` harness. Existing smokes migrate only when touched, plus 2 pilot smokes | `scripts/run_smokes.py`, `tests/playtest/support/**`, `chain_issen_smoke.gd`, `target_lock_smoke.gd`, `.github/workflows/ci.yml` | Full suite: same pass/fail set as the baseline, serial and with `--jobs` |
+| **B, weapon + animation data** | Move every weapon hard-code into weapon data: guard pose, rig capability flags, weapon→clip maps (an anim set per body family only if two families need it), posture/status profile. The generator stays the source of truth and emits the new fields | `game/weapons/**`, `game/animation/guard_poses.gd`, `guard_presenter.gd`, `game/characters/models/*_animator.gd`, `game/combat/status/enemy_status.gd`, `game/characters/ui/preview_kit.gd`, `tests/tools/authoring/weapon_content_authoring.gd`, weapon/bow/guard/anim smokes | No weapon id literal or rig-type check outside `game/weapons/`. Hit and replay traces unchanged |
+| **C, governance + cruft + BodyDef** | One push rule (the owner pushes). Validator lane cap 4 and a cross-phase lane status model. Archive `spikes/` (git tag) and fold `tests/p0_f03` into `tests/integration`. V2 plan becomes the decision log. HTML mockups move to `docs/wiki/`. A body family declares its own skin hooks so `skin_registry` loses its `is Superhero…` branches | `AGENTS.md`, `docs/**` except this file, `scripts/validate_project.py`, `scripts/inspect_architecture.py`, `spikes/`, `tests/p0_f03/`, `game/characters/skins/**`, `game/characters/models/*_character_model.gd` | Validator fixtures; character/skin smokes |
+| **D, enemies** | `GruntTuning` Resource to match caster. A shared `EnemyMotion` component (`_face`, `_move_clamped`, `_tick_death`, hp bar). Both `_separation` filters kept exactly | `game/enemy/**` | enemy_grunt/elite/caster/pool/encounter smokes; enemy parity trace unchanged |
+| **E, skill hooks** (after a lane frees a slot) | A `SkillHook` seam, only for behaviour skills that already exist. Called at fixed tick positions, so replay is unchanged | `game/progression/**`, the Player/aerial/soul call sites it replaces | skill_tree smokes; replay/parity traces unchanged |
+
+After the lanes:
+1. An integrator merges A–E on one integration branch and runs validate, the full suite and the build, then diffs against the baseline (`.agent-work/refactor/baseline_38b523a.txt`).
+2. The orchestrator reviews (`ash-review`), commits to `main`, adds the add-a-weapon/fighter/skill/animation/enemy checklist to `game/README.md`, and removes every worktree and lane branch.
