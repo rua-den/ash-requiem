@@ -216,9 +216,22 @@ var _active_slot: int:
 		return _weapons.active_slot
 	set(value):
 		_weapons.active_slot = value
-var _charge_frozen := false
-var _charge_ticks := 0
-var _charge_level := 0
+## Compatibility properties for callers inspecting the charge hold (aerial controller, smokes, feedback state).
+var _charge_frozen: bool:
+	get:
+		return _weapons.charge_frozen
+	set(value):
+		_weapons.charge_frozen = value
+var _charge_ticks: int:
+	get:
+		return _weapons.charge_ticks
+	set(value):
+		_weapons.charge_ticks = value
+var _charge_level: int:
+	get:
+		return _weapons.charge_level
+	set(value):
+		_weapons.charge_level = value
 var _grapple_instance := -1
 var _zip_left := 0
 var _zip_total := 0
@@ -604,10 +617,10 @@ func _clear_combat_state() -> void:
 	if _aerial != null:
 		_aerial.reset_air_state()
 	_weapons.clear_switch_state()
-	_reset_charge_state()
+	_weapons.reset_charge()
 
 func _runner_reset(reason: String) -> void:
-	_reset_charge_state()
+	_weapons.reset_charge()
 	if action_runner != null:
 		action_runner.reset(reason, collector)
 	if melee_hitbox != null:
@@ -728,7 +741,7 @@ func _physics_combat(delta: float) -> void:
 			_weapons.try_carry()
 			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector, _target_available)
 			if _def() != null:
-				snapshot = _step_charge(snapshot)
+				snapshot = _weapons.step_charge(snapshot)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
 				var events := melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
@@ -961,59 +974,6 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 	loadout_changed.emit(loadout)
 	weapon_log.emit("loadout_set", {"slots": loadout.ids()})
 	return true
-
-# --- switching
-
-# --- charge
-
-func _reset_charge_state() -> void:
-	var had := _charge_level != 0 or _charge_frozen or _charge_ticks != 0
-	_charge_frozen = false
-	_charge_ticks = 0
-	_charge_level = 0
-	if had:
-		charge_changed.emit(0, 0.0)
-		_weapons.rigs_call("on_charge", [0, 0.0])
-
-## Holds the charge action at the end of its startup while heavy is held; release starts the level's follow-up.
-func _step_charge(snapshot: Dictionary) -> Dictionary:
-	var def := _def()
-	if def == null or def.charge_action_id == &"" or action_runner == null:
-		return snapshot
-	if action_runner.current_action == null or action_runner.current_action_id != def.charge_action_id:
-		_reset_charge_state()
-		return snapshot
-	var hold_tick := maxi(ceili(action_runner.current_action.startup_seconds * float(ActionRunner.TICKS_PER_SECOND) - 1e-6) - 1, 0)
-	if action_runner.elapsed_ticks < hold_tick:
-		return snapshot
-	if collector.get_held(&"heavy_attack"):
-		action_runner.elapsed_ticks = hold_tick
-		_charge_frozen = true
-		_charge_ticks += 1
-		var thresholds := def.charge_level_ticks
-		var level := 0
-		for i in thresholds.size():
-			if _charge_ticks >= thresholds[i]:
-				level = i
-		var top := float(maxi(thresholds[thresholds.size() - 1], 1)) if thresholds.size() > 0 else 1.0
-		var ratio := clampf(float(_charge_ticks) / top, 0.0, 1.0)
-		_charge_level = level
-		charge_changed.emit(level, ratio)
-		_weapons.rigs_call("on_charge", [level, ratio])
-		return action_runner.snapshot()
-	var released_level := _charge_level
-	_reset_charge_state()
-	if def.charge_release_ids.is_empty():
-		return snapshot
-	var release_id := def.charge_release_ids[clampi(released_level, 0, def.charge_release_ids.size() - 1)]
-	var release_dir := _release_facing()
-	motor.facing = release_dir
-	_dash_dir = release_dir # movement actions (the dive) travel along _dash_dir, which was left over from the last dodge
-	if action_runner.force_start(release_id):
-		_hit_instance_id = -1
-		weapon_log.emit("weapon_charge_release", {"weapon": String(def.id), "level": released_level})
-		return action_runner.snapshot()
-	return snapshot
 
 # --- hit follow-ups: rig hooks and grapple
 

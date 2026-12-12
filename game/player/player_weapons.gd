@@ -1,7 +1,7 @@
 extends RefCounted
 ## Owns the weapon slots and their rigs: building a slot per loadout entry, swapping the visible rig, animation library
 ## and runner, and forwarding action, hit and charge notifications to the active rigs. It also owns the switch buffer,
-## cooldown and legality, and the combo carry after a switch-cancel. The player stays the composition root: it owns the
+## cooldown and legality, the combo carry after a switch-cancel, and the charge hold and release. The player stays the composition root: it owns the
 ## loadout resource, the signals and every combat transition, and keeps `action_runner`, which this module points at the
 ## active slot.
 
@@ -12,6 +12,11 @@ const SWITCH_CARRY_TICKS := 24
 ## Aligned with the loadout slots: Dictionary {def, actions, runner, rig, offhand} or null.
 var slots: Array = []
 var active_slot: int = 0
+
+## Hold state of a charge action (bow draw): frozen at the end of startup while heavy is held.
+var charge_frozen: bool = false
+var charge_ticks: int = 0
+var charge_level: int = 0
 
 var _p: Object
 var _last_switch_tick: int = -1000
@@ -267,7 +272,7 @@ func switch_legal() -> bool:
 	if _p.melee_hitbox != null and _p.melee_hitbox.is_feedback_held():
 		return false
 	var runner: ActionRunner = _p.action_runner
-	if runner == null or runner.current_action == null or _p._charge_frozen:
+	if runner == null or runner.current_action == null or charge_frozen:
 		return true
 	var snap := runner.snapshot()
 	var phase := String(snap.get("phase", "neutral"))
@@ -310,7 +315,7 @@ func _do_switch() -> void:
 	old_runner.reset("weapon_switch")
 	if _p.melee_hitbox != null:
 		_p.melee_hitbox.reset()
-	_p._reset_charge_state()
+	reset_charge()
 	new_runner.instance_id = maxi(new_runner.instance_id, old_runner.instance_id)
 	new_runner.reset("weapon_switch")
 	_p._hit_instance_id = -1
@@ -360,3 +365,57 @@ func try_carry() -> void:
 	_carry_step = 0
 	if target_id != &"" and runner.has_action(target_id):
 		runner.force_start(target_id)
+
+
+# --- charge
+
+func reset_charge() -> void:
+	var had := charge_level != 0 or charge_frozen or charge_ticks != 0
+	charge_frozen = false
+	charge_ticks = 0
+	charge_level = 0
+	if had:
+		_p.charge_changed.emit(0, 0.0)
+		rigs_call("on_charge", [0, 0.0])
+
+
+## Holds the charge action at the end of its startup while heavy is held; release starts the level's follow-up.
+func step_charge(snapshot: Dictionary) -> Dictionary:
+	var def := active_def()
+	var runner: ActionRunner = _p.action_runner
+	if def == null or def.charge_action_id == &"" or runner == null:
+		return snapshot
+	if runner.current_action == null or runner.current_action_id != def.charge_action_id:
+		reset_charge()
+		return snapshot
+	var hold_tick := maxi(ceili(runner.current_action.startup_seconds * float(ActionRunner.TICKS_PER_SECOND) - 1e-6) - 1, 0)
+	if runner.elapsed_ticks < hold_tick:
+		return snapshot
+	if _p.collector.get_held(&"heavy_attack"):
+		runner.elapsed_ticks = hold_tick
+		charge_frozen = true
+		charge_ticks += 1
+		var thresholds := def.charge_level_ticks
+		var level := 0
+		for i in thresholds.size():
+			if charge_ticks >= thresholds[i]:
+				level = i
+		var top := float(maxi(thresholds[thresholds.size() - 1], 1)) if thresholds.size() > 0 else 1.0
+		var ratio := clampf(float(charge_ticks) / top, 0.0, 1.0)
+		charge_level = level
+		_p.charge_changed.emit(level, ratio)
+		rigs_call("on_charge", [level, ratio])
+		return runner.snapshot()
+	var released_level := charge_level
+	reset_charge()
+	if def.charge_release_ids.is_empty():
+		return snapshot
+	var release_id := def.charge_release_ids[clampi(released_level, 0, def.charge_release_ids.size() - 1)]
+	var release_dir: Vector3 = _p._release_facing()
+	_p.motor.facing = release_dir
+	_p._dash_dir = release_dir # movement actions (the dive) travel along _dash_dir, which was left over from the last dodge
+	if runner.force_start(release_id):
+		_p._hit_instance_id = -1
+		_p.weapon_log.emit("weapon_charge_release", {"weapon": String(def.id), "level": released_level})
+		return runner.snapshot()
+	return snapshot

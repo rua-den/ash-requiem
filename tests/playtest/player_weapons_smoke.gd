@@ -8,6 +8,7 @@ var _failures: Array[String] = []
 var _checks := 0
 var _player: Node3D
 const KEY_TAB := 4194306
+const KEY_K := 75
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -93,6 +94,53 @@ func _check_switching() -> void:
 	weapons.clear_switch_state()
 	_check(weapons._carry_step == 0 and weapons._switch_buffer_tick == -1000, "clear_switch_state resets the buffer and the carry")
 
+func _key(code: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.keycode = code as Key
+	event.pressed = pressed
+	_player.collector.accept_input_event(event)
+
+## Bow draw: heavy held freezes the charge action, the hold ticks climb through the levels, release starts the shot.
+func _check_charge() -> void:
+	var weapons: RefCounted = _player._weapons
+	var bow := WeaponRegistry.get_def(&"bow")
+	var loadout := WeaponLoadout.new()
+	loadout.slots = [bow, WeaponRegistry.get_def(&"katana")] as Array[WeaponDef]
+	_player.set_loadout(loadout)
+	_player.reset_player()
+	var charges: Array = []
+	var logs: Array = []
+	_player.charge_changed.connect(func(level: int, ratio: float) -> void: charges.append([level, ratio]))
+	_player.weapon_log.connect(func(event: String, data: Dictionary) -> void: logs.append([event, data]))
+	await _frames(10)
+	_check(not weapons.charge_frozen and weapons.charge_level == 0 and weapons.charge_ticks == 0, "idle bow: no charge state")
+	_key(KEY_K, true)
+	await _frames(40)
+	_check(weapons.charge_frozen and weapons.charge_ticks > 0, "holding heavy freezes the draw and counts hold ticks")
+	_check(_player._charge_frozen == weapons.charge_frozen and _player._charge_ticks == weapons.charge_ticks and _player._charge_level == weapons.charge_level, "compat charge properties mirror the module")
+	_check(int(_player.get_feedback_state().get("charge_level", -1)) == weapons.charge_level, "feedback charge_level reads the module")
+	_check(not charges.is_empty() and charges[charges.size() - 1][1] > 0.0, "charge_changed carries a growing ratio")
+	_check(_player.is_committed() == false, "a frozen draw is not a committed action")
+	await _frames(70)
+	_check(weapons.charge_level == bow.charge_level_ticks.size() - 1 or weapons.charge_level >= 1, "the hold reaches a higher level")
+	var held_level: int = weapons.charge_level
+	logs.clear()
+	_key(KEY_K, false)
+	await _frames(3)
+	var released: Array = logs.filter(func(row: Array) -> bool: return row[0] == "weapon_charge_release")
+	_check(released.size() == 1 and int(released[0][1].get("level", -1)) == held_level, "release logs the held level once (%s)" % str(logs))
+	_check(not weapons.charge_frozen and weapons.charge_ticks == 0 and weapons.charge_level == 0, "release clears the hold state")
+	_check(charges[charges.size() - 1] == [0, 0.0], "release publishes level 0 ratio 0")
+
+	# Cancelling by writing the compat property keeps working; reset_charge reports only when something was held.
+	charges.clear()
+	weapons.reset_charge()
+	_check(charges.is_empty(), "reset on an idle player emits nothing")
+	_player._charge_frozen = true
+	weapons.reset_charge()
+	_check(charges == [[0, 0.0]] and not _player._charge_frozen, "reset after a compat write emits once and clears the flag")
+
 func _run() -> void:
 	IsolatedUserConfig.begin("player_weapons_smoke")
 	_make_floor()
@@ -147,6 +195,7 @@ func _run() -> void:
 	_check(not _player.set_loadout(null), "null loadout is refused")
 
 	await _check_switching()
+	await _check_charge()
 
 	IsolatedUserConfig.end()
 	print("PLAYER_WEAPONS_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
