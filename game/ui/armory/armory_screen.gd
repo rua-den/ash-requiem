@@ -258,7 +258,7 @@ func _show_character(def: CharacterDef) -> void:
 		var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as Node3D
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 		CharacterRegistry.apply_visual(player, def)
-		_pose_rest(player)
+		_pose_rest(player, SkinRegistry.resolve(def))
 		for hidden in ["SwordTrail", "Motor/GuardShield"]:
 			var n := player.get_node_or_null(hidden) as Node3D
 			if n != null:
@@ -276,7 +276,8 @@ func _show_character(def: CharacterDef) -> void:
 		stage.play_idle(anim_root)
 	_fill_character(AshCharacterStats.for_character(def))
 
-func _pose_rest(player: Node) -> void:
+func _pose_rest(player: Node, skin: SkinDef) -> void:
+	AshPreviewKit.mount_weapon(player, skin != null and skin.model_family == SkinDef.FAMILY_KAYKIT)
 	var values := WeaponPresenter.to_values(WeaponPresenter.POSES["rest"])
 	var arm := player.get_node_or_null("Motor/ArmRig") as Node3D
 	var fore := player.get_node_or_null("Motor/ArmRig/Forearm") as Node3D
