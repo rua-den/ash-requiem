@@ -393,12 +393,12 @@ func _build_card(def: CharacterDef) -> void:
 		ability_head += "   %ds" % int(def.ability_cooldown)
 	var ah := _label(info, ability_head.to_upper(), 12, EMBER)
 	ah.modulate = dim
-	var at := _label(info, def.ability_text if def.has_ability() else "Pure blade work.", 13, MUTED)
+	var at := _label(info, AshUiTheme.glue_units(def.ability_text) if def.has_ability() else "Pure blade work.", 13, MUTED)
 	at.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	at.modulate = dim
 	var ph := _label(info, ("PASSIVE   %s" % def.passive_name).to_upper(), 12, EMBER)
 	ph.modulate = dim
-	var pt := _label(info, def.passive_text, 13, MUTED)
+	var pt := _label(info, AshUiTheme.glue_units(def.passive_text), 13, MUTED)
 	pt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pt.modulate = dim
 	_refresh_chosen()

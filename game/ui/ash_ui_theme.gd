@@ -24,6 +24,11 @@ static func serif() -> Font:
 		_serif.opentype_features = {"lnum": 1}
 	return _serif
 
+## Non-breaking space between a number and its unit ("3.2 m", "6 s", "4 HP") so a wrapped line never splits them.
+static func glue_units(text: String) -> String:
+	var re := RegEx.create_from_string("(\\d) (m/s|ms|m|s|HP|x)\\b")
+	return re.sub(text, "$1\u00A0$2", true)
+
 ## Wide-spaced uppercase for a "small caps" look.
 static func spaced(text: String) -> String:
 	return " ".join(text.to_upper().split(""))

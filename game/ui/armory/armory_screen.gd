@@ -389,7 +389,7 @@ func _fill_character(stats: Dictionary) -> void:
 	var iframes := int(dodge.get("invuln_ticks", 0))
 	var ability_text := "None"
 	if bool(ability.get("has_ability", false)):
-		ability_text = "%s (%.0f s cooldown)\n%s" % [String(ability.get("name", "")), float(ability.get("cooldown", 0.0)), String(ability.get("text", ""))]
+		ability_text = "%s (%.0f s cooldown)\n%s" % [String(ability.get("name", "")), float(ability.get("cooldown", 0.0)), AshUiTheme.glue_units(String(ability.get("text", "")))]
 	var passive_text := "None"
 	if String(passive.get("name", "")) != "":
 		passive_text = "%s\n%s" % [String(passive.get("name", "")), String(passive.get("text", ""))]
