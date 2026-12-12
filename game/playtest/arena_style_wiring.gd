@@ -1,0 +1,71 @@
+extends RefCounted
+## Style hookup of the playtest arena: read-only listeners that feed combat events into the StyleMeter, the run stats
+## and the skill tree mastery tracker. Nothing here writes combat state. The arena binds the player once and every
+## enemy it spawns (pooled enemies keep their connections, hence the is_connected guards).
+
+var _style: StyleMeter
+var _stats: AshRunStats
+var _mastery: MasteryTracker
+
+func _init(style: StyleMeter, stats: AshRunStats, mastery: MasteryTracker) -> void:
+	_style = style
+	_stats = stats
+	_mastery = mastery
+
+func bind_player(player: Node) -> void:
+	if player.has_signal("damaged"):
+		player.connect("damaged", _on_damaged)
+	if player.has_signal("issen_performed"):
+		player.connect("issen_performed", _on_issen)
+	if player.has_signal("issen_chain"):
+		player.connect("issen_chain", _on_issen_chain)
+	if player.has_signal("weapon_switched"):
+		player.connect("weapon_switched", _on_weapon_switched)
+
+func bind_enemy(enemy: Node) -> void:
+	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _on_hit):
+		enemy.connect("hit_taken", _on_hit)
+	if enemy.has_signal("died") and not enemy.is_connected("died", _on_died):
+		enemy.connect("died", _on_died)
+
+func _on_damaged(result: Dictionary) -> void:
+	match String(result.get("outcome", "")):
+		"hit":
+			_style.record(&"damage_taken")
+		"dodge":
+			_style.record(&"dodge")
+		"perfect_guard":
+			_style.record(&"perfect_guard")
+			_mastery.on_perfect_guard()
+	_stats.observe_style(_style.snapshot())
+
+func _on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
+	if def != null:
+		_style.note_weapon_switch(def.id)
+		_mastery.on_weapon_used(def.id)
+
+func _on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
+	_style.record(&"issen_chain")
+	_stats.observe_style(_style.snapshot())
+
+func _on_issen(kind: String, _target: Node) -> void:
+	_style.record(StringName("issen_" + kind))
+	_mastery.on_issen()
+	_stats.on_issen(kind)
+	_stats.observe_style(_style.snapshot())
+
+func _on_hit(enemy: Variant, event: Dictionary) -> void:
+	var move := String(event.get("style_event", ""))
+	# Issen strikes score through issen_performed; burn/shatter ticks are not player moves.
+	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
+		return
+	var target := &""
+	if enemy is Object and is_instance_valid(enemy):
+		target = StringName(str((enemy as Object).get_instance_id()))
+	_style.record(&"hit", StringName(move), target)
+	_mastery.on_hit(move)
+	_stats.observe_style(_style.snapshot())
+
+func _on_died(_enemy: Variant = null) -> void:
+	_style.record(&"kill")
+	_stats.observe_style(_style.snapshot())

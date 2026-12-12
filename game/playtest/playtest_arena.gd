@@ -7,6 +7,7 @@ const CAMERA_SCENE := "res://game/camera/combat_camera.tscn"
 const HUD_SCENE := "res://game/ui/playtest_hud.tscn"
 const PAUSE_SCRIPT := "res://game/ui/pause_menu.gd"
 const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
+const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -59,6 +60,7 @@ var stats := AshRunStats.new()
 ## Observes the run for the skill tree economy (Cinders, Mastery); read-only, settled only when the tree flag is on.
 var mastery := MasteryTracker.new()
 var _settlement := RunSettlement.new(stats, style_meter, mastery)
+var _style_wiring := StyleWiring.new(style_meter, stats, mastery)
 var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
@@ -174,7 +176,7 @@ func _ready() -> void:
 	var afterimage := AshAfterimagePresenter.new()
 	add_child(afterimage)
 	afterimage.bind(player)
-	_style_bind_player()
+	_style_wiring.bind_player(player)
 	results = AshResultsScreen.new()
 	results.restart_requested.connect(restart)
 	results.menu_requested.connect(_to_menu)
@@ -512,7 +514,7 @@ func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
-	_style_bind_enemy(grunt)
+	_style_wiring.bind_enemy(grunt)
 	_refresh_candidates()
 	return grunt
 
@@ -570,62 +572,3 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart()
 	elif event is InputEventJoypadButton and event.pressed and event.is_action_pressed("restart") and dead:
 		restart()  # pad: Start pauses while alive (PauseMenu); once dead it restarts
-
-## Style hookup: read-only listeners that feed combat events into the StyleMeter.
-func _style_bind_player() -> void:
-	if player.has_signal("damaged"):
-		player.connect("damaged", _style_on_damaged)
-	if player.has_signal("issen_performed"):
-		player.connect("issen_performed", _style_on_issen)
-	if player.has_signal("issen_chain"):
-		player.connect("issen_chain", _style_on_issen_chain)
-	if player.has_signal("weapon_switched"):
-		player.connect("weapon_switched", _style_on_weapon_switched)
-
-func _style_bind_enemy(enemy: Node) -> void:
-	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _style_on_hit):
-		enemy.connect("hit_taken", _style_on_hit)
-	if enemy.has_signal("died") and not enemy.is_connected("died", _style_on_died):
-		enemy.connect("died", _style_on_died)
-
-func _style_on_damaged(result: Dictionary) -> void:
-	match String(result.get("outcome", "")):
-		"hit":
-			style_meter.record(&"damage_taken")
-		"dodge":
-			style_meter.record(&"dodge")
-		"perfect_guard":
-			style_meter.record(&"perfect_guard")
-			mastery.on_perfect_guard()
-	stats.observe_style(style_meter.snapshot())
-
-func _style_on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
-	if def != null:
-		style_meter.note_weapon_switch(def.id)
-		mastery.on_weapon_used(def.id)
-
-func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
-	style_meter.record(&"issen_chain")
-	stats.observe_style(style_meter.snapshot())
-
-func _style_on_issen(kind: String, _target: Node) -> void:
-	style_meter.record(StringName("issen_" + kind))
-	mastery.on_issen()
-	stats.on_issen(kind)
-	stats.observe_style(style_meter.snapshot())
-
-func _style_on_hit(enemy: Variant, event: Dictionary) -> void:
-	var move := String(event.get("style_event", ""))
-	# Issen strikes score through issen_performed; burn/shatter ticks are not player moves.
-	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
-		return
-	var target := &""
-	if enemy is Object and is_instance_valid(enemy):
-		target = StringName(str((enemy as Object).get_instance_id()))
-	style_meter.record(&"hit", StringName(move), target)
-	mastery.on_hit(move)
-	stats.observe_style(style_meter.snapshot())
-
-func _style_on_died(_enemy: Variant = null) -> void:
-	style_meter.record(&"kill")
-	stats.observe_style(style_meter.snapshot())
