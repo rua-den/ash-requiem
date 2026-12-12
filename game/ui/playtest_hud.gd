@@ -348,15 +348,15 @@ func _ready() -> void:
 	state_label = _label(top, 11, Color(MUTED, 0.65))
 	style_label = _label(top, 26, EMBER)
 
-	center_label = _label(root, 64, INK)
+	center_label = _label(root, 48, INK)
 	center_label.anchor_left = 0.0
 	center_label.anchor_right = 1.0
 	center_label.anchor_top = 0.0
 	center_label.anchor_bottom = 0.0
 	center_label.offset_left = 0.0
 	center_label.offset_right = 0.0
-	center_label.offset_bottom = 190
-	center_label.offset_top = 110
+	center_label.offset_bottom = 170
+	center_label.offset_top = 100
 	center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_label.add_theme_constant_override("outline_size", 6)
 	center_label.add_theme_color_override("font_outline_color", Color(0.25, 0.04, 0.03, 0.8))

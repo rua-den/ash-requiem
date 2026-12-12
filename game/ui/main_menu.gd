@@ -126,6 +126,8 @@ func _build_menu() -> void:
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
 	_footer.text = "DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT"
+	if not GameSettings.tutorial_completed():
+		_footer.text = "NEW HERE?  START WITH THE TUTORIAL   /   " + _footer.text
 	_footer.add_theme_font_size_override("font_size", 12)
 	_footer.add_theme_color_override("font_color", MUTED)
 	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
