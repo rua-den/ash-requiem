@@ -432,7 +432,7 @@ func _ready() -> void:
 func refresh_controls() -> void:
 	_shown_revision = InputSettings.revision
 	controls_label.text = controls_text()
-	death_label.text = "YOU DIED\n%s to restart" % InputSettings.get_binding_text("restart")
+	death_label.text = "YOU DIED\n%s or START to restart" % InputSettings.get_binding_text("restart")
 
 func _process(delta: float) -> void:
 	_update_soul_hints(delta)

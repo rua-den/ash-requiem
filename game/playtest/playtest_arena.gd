@@ -566,6 +566,8 @@ func _on_player_died() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("restart"):
 		restart()
+	elif event is InputEventJoypadButton and event.pressed and event.is_action_pressed("restart") and dead:
+		restart()  # pad: Start pauses while alive (PauseMenu); once dead it restarts
 
 ## Style hookup: read-only listeners that feed combat events into the StyleMeter.
 func _style_bind_player() -> void:

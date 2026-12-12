@@ -87,6 +87,16 @@ func is_open() -> bool:
 	return _root.visible
 
 func _input(event: InputEvent) -> void:
+	# Gamepad Start toggles pause; after a Training death it restarts instead (the arena handles that case).
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		var host := get_parent()
+		if enabled and not (host != null and host.get("dead") == true) and not (is_open() and (controls_menu.visible or loadout_picker.visible)):
+			if is_open():
+				resume()
+			else:
+				open()
+			get_viewport().set_input_as_handled()
+		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	# A button press below can change the scene and pull this node out of the tree; keep the viewport.
