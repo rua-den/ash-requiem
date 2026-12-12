@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/playtest/support/smoke_base.gd"
 
 # Target lock end to end in the real playtest arena (lock acquires a spawned enemy, switch cycles, clears on death
 # and out of range, `target_lock` log event) plus the gauntlet charge-release direction fix.
@@ -9,36 +9,10 @@ extends SceneTree
 const KEY_A := 65
 const KEY_K := 75
 
-var _fail := 0
 var _arena: Node
 var _player: Node3D
 var _events: Array[Dictionary] = []
 var _trace_enabled: bool = OS.get_environment("ASH_TARGET_LOCK_TRACE") == "1"
-
-func _initialize() -> void:
-	call_deferred("_run")
-
-func _check(ok: bool, label: String) -> void:
-	print(("PASS " if ok else "FAIL ") + label)
-	if not ok:
-		_fail += 1
-
-func _frames(n: int) -> void:
-	for i in n:
-		if _player != null and is_instance_valid(_player):
-			_player.set("_invuln_left", 100000)
-		await physics_frame
-
-func _key(code: int, pressed: bool) -> void:
-	var ev := InputEventKey.new()
-	ev.physical_keycode = code as Key
-	ev.keycode = code as Key
-	ev.pressed = pressed
-	_player.collector.accept_input_event(ev)
-
-func _tap(code: int) -> void:
-	_key(code, true)
-	_key(code, false)
 
 ## Keyboard key currently bound to an action (a player's remap in user:// must not break the smoke).
 func _bound(action: StringName) -> int:
@@ -98,6 +72,7 @@ func _run() -> void:
 	root.add_child(_arena)
 	await _frames(60)
 	_player = _arena.get("player")
+	input_target = _player
 	var record_lock := func(event: String, data: Dictionary) -> void:
 		if event == "target_lock":
 			_events.append(data)
@@ -197,8 +172,7 @@ func _run() -> void:
 	await _frames(3)
 	await _gauntlet_release()
 	IsolatedUserConfig.end()
-	print("SMOKE_RESULT fail=%d" % _fail)
-	quit(1 if _fail > 0 else 0)
+	_finish("SMOKE_RESULT")
 
 func _reset_melee_aim() -> void:
 	_player.reset_player()
@@ -260,6 +234,7 @@ func _new_gauntlet_player() -> void:
 		_player.queue_free()
 		await process_frame
 	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate()
+	input_target = _player
 	root.add_child(_player)
 	_check(_player.set_loadout(WeaponRegistry.build_loadout([&"katana", &"gauntlets"])), "gauntlet player loadout")
 	await _frames(8)

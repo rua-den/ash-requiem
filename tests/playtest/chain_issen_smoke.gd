@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tests/playtest/support/smoke_base.gd"
 
 # Chain Issen smoke (P5-F04). Run:
 #   godot --headless --path . --script res://tests/playtest/chain_issen_smoke.gd
@@ -6,33 +6,10 @@ extends SceneTree
 const STUB := preload("res://tests/playtest/support/issen_stub_enemy.gd")
 const KEY_F := 70
 
-var _failures: Array[String] = []
-var _checks := 0
 var _player: Node3D
 var _chains: Array[int] = []
 var _stubs: Array[Node3D] = []
 var _next_id := 600
-
-func _initialize() -> void:
-	call_deferred("_run")
-
-func _check(condition: bool, label: String) -> void:
-	_checks += 1
-	if not condition:
-		_failures.append(label)
-		print("FAIL ", label)
-
-func _tap(code: int) -> void:
-	for pressed in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code as Key
-		event.keycode = code as Key
-		event.pressed = pressed
-		_player.collector.accept_input_event(event)
-
-func _frames(count: int) -> void:
-	for i in count:
-		await physics_frame
 
 func _spawn(offset: Vector3) -> Node3D:
 	var stub: Node3D = STUB.new()
@@ -68,6 +45,7 @@ func _run() -> void:
 	floor_body.position = Vector3(0, -0.5, 0)
 	root.add_child(floor_body)
 	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate()
+	input_target = _player
 	root.add_child(_player)
 	_player.issen_chain.connect(func(count: int, _kind: String, _target: Node) -> void: _chains.append(count))
 	await _frames(8)
@@ -121,8 +99,7 @@ func _run() -> void:
 	_check(_player.chain_count() == 0 and not _player._chain_open(), "chain expires one tick after the deadline")
 	_check(_player._chain_advance(first) == 1, "a completion after expiry starts a fresh chain")
 
-	print("CHAIN_ISSEN_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
-	quit(1 if not _failures.is_empty() else 0)
+	_finish("CHAIN_ISSEN_SMOKE")
 
 func _real_wait(seconds: float) -> void:
 	await create_timer(seconds, true, false, true).timeout
