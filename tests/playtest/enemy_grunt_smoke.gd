@@ -72,7 +72,7 @@ func _run() -> void:
 		max_att = maxi(max_att, n)
 	_check(seen_windup, "windup observed")
 	_check(tele_ok, "telegraph visible only during windup/active")
-	_check(telegraphed.size() >= 2 and is_equal_approx(AshGrunt.WINDUP_SECONDS, 0.7), "attack_telegraphed emitted (%d), windup 0.7" % telegraphed.size())
+	_check(telegraphed.size() >= 2 and is_equal_approx(AshGruntTuning.new().windup_seconds, 0.7), "attack_telegraphed emitted (%d), windup 0.7" % telegraphed.size())
 	_check(max_att == 1, "max simultaneous attackers == 1 (got %d)" % max_att)
 	_check(player.calls.size() >= 2, "attacks reach player stub (%d calls)" % player.calls.size())
 	var ids := {}
@@ -145,7 +145,7 @@ func _wait_label(g: AshGrunt, label: String, frames: int) -> bool:
 	return false
 
 func _armor_tests() -> void:
-	_check(is_equal_approx(AshGrunt.ATTACK_DAMAGE, 20.0), "grunt damage 20")
+	_check(is_equal_approx(AshGruntTuning.new().attack_damage, 20.0), "grunt damage 20")
 	var f := _fresh(1, 1, 101)
 	var g: AshGrunt = f.grunts[0]
 	var got: bool = await _wait_label(g, "windup_armor", 400)
@@ -219,7 +219,7 @@ func _wave3_tests() -> void:
 	f2.root.queue_free()
 
 func _threat_tests() -> void:
-	_check(is_equal_approx(AshGrunt.CUE_SECONDS, 0.2), "grunt cue window 0.2s")
+	_check(is_equal_approx(AshGruntTuning.new().cue_seconds, 0.2), "grunt cue window 0.2s")
 	var f := _fresh(1, 1, 101)
 	var g: AshGrunt = f.grunts[0]
 	var idle: Dictionary = g.get_threat()
