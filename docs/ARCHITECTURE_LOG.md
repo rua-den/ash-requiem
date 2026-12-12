@@ -1,4 +1,8 @@
-# Architecture Hardening V2
+# Architecture decision log
+
+Historical, dated entries. Newest plans go in `docs/ARCHITECTURE_CONTAINMENT_PLAN.md`.
+
+## 2026-12-11 — Architecture Hardening V2 (formerly `ARCHITECTURE_HARDENING_V2_PLAN.md`)
 
 Status: IN PROGRESS. Baseline and code map are in place. The targeting, dodge charge, guard stance and Chain Issen bookkeeping extractions are implemented.
 Scope: behavior-preserving maintainability and AI context improvements. No gameplay redesign, new content, engine migration or balance changes.

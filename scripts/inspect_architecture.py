@@ -58,7 +58,7 @@ def module_of(path: str) -> str:
     parts = path.split("/")
     if len(parts) == 1:
         return "."
-    if len(parts) > 2 and parts[0] in {"game", "tests", "spikes"}:
+    if len(parts) > 2 and parts[0] in {"game", "tests"}:
         return "/".join(parts[:2])
     return parts[0]
 
