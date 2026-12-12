@@ -71,6 +71,8 @@ var _last_safe := Vector3(0.0, 0.1, 0.0)
 ## Times the player (or an enemy) fell out of the arena and was recovered / removed.
 var player_falls := 0
 var enemy_falls := 0
+var _hud_last_feed: Array = []
+var _hud_last_style: Array = []
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -339,35 +341,65 @@ func _remove_fallen(grunt: Node) -> void:
 	if grunts.is_empty() and runner == null:
 		_wave_timer = WAVE_DELAY
 
+## HUD feed, change-driven: every HUD line, bar and badge is a pure function of the values gathered here, so an
+## unchanged set means the HUD already shows the right thing and set_stats (string formats, binding text, redraws) is
+## skipped. The shown clock is whole seconds, so it keys on int(elapsed); the HUD still receives the exact elapsed.
 func _process(_delta: float) -> void:
 	if hud == null or not hud.has_method("set_stats"):
 		return
-	var stats := {"training": training, "wave": wave, "kills": kills, "time": elapsed,
-		"enemies_left": grunts.size(), "hp": 0.0, "max_hp": 1.0, "state": "(no player)"}
+	var feed := _hud_feed()
+	if feed != _hud_last_feed:
+		_hud_last_feed = feed
+		hud.set_stats(_hud_stats(feed))
+	if hud.has_method("set_style"):
+		var look: Array = [style_meter.rank_name(), int(style_meter.points), style_meter.combo]
+		if look != _hud_last_style:
+			_hud_last_style = look
+			hud.set_style(style_meter.snapshot())
+
+## What the HUD can show right now, in a fixed order (see _hud_stats): [training, wave, kills, whole seconds, enemies,
+## hp, max_hp, state, dodge_charges, dodge_max, weapon_slot, switch_ready (or null), weapon names (or null), ability
+## data (or null), input binding revision (the weapon-switch key text follows rebinds)].
+func _hud_feed() -> Array:
+	var hp: Variant = 0.0
+	var max_hp: Variant = 1.0
+	var state := "(no player)"
+	var feedback: Variant = null
+	var names: Variant = null
 	if player != null:
-		var hp: Variant = player.get("health")
-		var max_hp: Variant = player.get("max_health")
-		stats["hp"] = hp if hp != null else 0.0
-		stats["max_hp"] = max_hp if max_hp != null else 1.0
+		var player_hp: Variant = player.get("health")
+		var player_max: Variant = player.get("max_health")
+		hp = player_hp if player_hp != null else 0.0
+		max_hp = player_max if player_max != null else 1.0
 		if player.has_method("get_state_label"):
-			stats["state"] = player.get_state_label()
+			state = player.get_state_label()
 		if player.has_method("get_feedback_state"):
 			var fb: Dictionary = player.get_feedback_state()
-			stats["dodge_charges"] = int(fb.get("dodge_charges", 0))
-			stats["dodge_max"] = int(fb.get("dodge_max", 3))
-			stats["weapon_slot"] = int(fb.get("weapon_slot", 0))
-			stats["switch_ready"] = bool(fb.get("switch_ready", false))
+			feedback = [int(fb.get("dodge_charges", 0)), int(fb.get("dodge_max", 3)), int(fb.get("weapon_slot", 0)), bool(fb.get("switch_ready", false))]
 		var loadout: Variant = player.get("weapon_loadout")
 		if loadout is WeaponLoadout:
-			var names: Array = []
+			var list: Array = []
 			for def in (loadout as WeaponLoadout).slots:
-				names.append(def.display_name if def != null else "")
-			stats["weapons"] = names
+				list.append(def.display_name if def != null else "")
+			names = list
+	var ability: Variant = null
 	if character_kit != null and is_instance_valid(character_kit) and character_kit.has_method("get_hud_data"):
-		stats["ability"] = character_kit.get_hud_data()
-	hud.set_stats(stats)
-	if hud.has_method("set_style"):
-		hud.set_style(style_meter.snapshot())
+		ability = character_kit.get_hud_data()
+	return [training, wave, kills, int(elapsed), grunts.size(), hp, max_hp, state, feedback, names, ability, InputSettings.revision]
+
+func _hud_stats(feed: Array) -> Dictionary:
+	var stats := {"training": feed[0], "wave": feed[1], "kills": feed[2], "time": elapsed,
+		"enemies_left": feed[4], "hp": feed[5], "max_hp": feed[6], "state": feed[7]}
+	if feed[8] != null:
+		stats["dodge_charges"] = feed[8][0]
+		stats["dodge_max"] = feed[8][1]
+		stats["weapon_slot"] = feed[8][2]
+		stats["switch_ready"] = feed[8][3]
+	if feed[9] != null:
+		stats["weapons"] = feed[9]
+	if feed[10] != null:
+		stats["ability"] = feed[10]
+	return stats
 
 func _start_next_wave() -> void:
 	if training:
