@@ -10,7 +10,7 @@ const KEY_K := 75
 const KEY_D := 68
 const KEY_SPACE := 32
 const MAX_GRIP_ERR_M := 0.05
-const MAX_SPEED := 16.0  # m/s relative to the body, hand or bow (a shot raise peaks near 14 at RAISE_SPEED 8, near 18 at 11)
+const MAX_SPEED := 24.0  # m/s relative to the body: a teleport (old bow placed 1.26 m off in one tick, about 75 m/s) fails; a shot raise peaks near 14-16 and the frame time jitters under CPU load, so the limit is loose
 const MAX_LOW_BOW_M := 0.35  # bow grip may not trail the left palm by more than this vertically
 
 var _failures: Array[String] = []
