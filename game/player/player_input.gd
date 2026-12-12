@@ -35,11 +35,17 @@ func _physics_process(_delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		handle_focus_lost()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		# Focus loss clears every held source; without this a key still down (e.g. W) stays dead until re-pressed.
+		resync_from_devices()
 
 func set_input_gated(gated: bool) -> void:
 	input_gated = gated
 	if gated:
 		reset_input()
+	else:
+		# Gate released (intro card, tutorial step): a movement key already down must keep moving the player.
+		resync_from_devices(true)
 
 func accept_input_event(event: InputEvent) -> void:
 	if input_gated:
@@ -72,12 +78,15 @@ func handle_focus_lost() -> void:
 ## Rebuilds the held state from the physical devices. Events that arrive while the tree is paused never
 ## reach this node, so a key released during the pause menu would otherwise stay "held" after Resume.
 ## Pending edges are dropped on purpose: a key still down (e.g. the one that clicked Resume) must not fire.
-func resync_from_devices() -> void:
+## `movement_only` rebuilds just the move actions (gate release), so a key that dismissed a card cannot start a charge.
+func resync_from_devices(movement_only: bool = false) -> void:
 	reset_input()
+	if input_gated:
+		return
 	var pads := Input.get_connected_joypads()
 	for item in InputMap.get_actions():
 		var action := StringName(item)
-		if String(action).begins_with("ui_"):
+		if String(action).begins_with("ui_") or (movement_only and not String(action).begins_with("move_")):
 			continue
 		for ev in InputMap.action_get_events(action):
 			if ev is InputEventKey:
@@ -272,7 +281,7 @@ func _prune_expired() -> void:
 func _action_for_event(event: InputEvent) -> StringName:
 	for item in InputMap.get_actions():
 		var action := StringName(item)
-		if not String(action).begins_with("ui_") and InputMap.event_is_action(event, action, true):
+		if not String(action).begins_with("ui_") and InputMap.event_is_action(event, action, false):  # not exact: a held Shift/Ctrl/Alt must not drop the press
 			return action
 	return &""
 
