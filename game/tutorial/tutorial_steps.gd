@@ -23,6 +23,7 @@ extends RefCounted
 ##   hint      shown after about 8 s without progress
 ##   prompt2   replaces `text` once the dummy has been killed (absorb step)
 ##   optional  true: can be skipped without missing a core mechanic
+##   clear_centre  true: the instruction panel sits at the right edge so the target's head and telegraph cue stay visible
 ##   needs     "two_weapons": the step is skipped automatically when the loadout has one weapon
 
 const STEPS: Array[Dictionary] = [
@@ -165,7 +166,7 @@ const STEPS: Array[Dictionary] = [
 		"text": "An elite is a tougher enemy with a posture bar under its health bar. Attack it and block its hits until the bar is full.",
 		"note": "Posture is its balance: hits, perfect guards and Issen fill it, and a full bar breaks it. A red double mark means that attack cannot be blocked: dodge it.",
 		"see": "Its posture broke and it is stunned. For a moment it takes double damage.",
-		"keys": ["attack", "or", "guard", "or", "dodge"], "setup": "elite", "done": {"on": "broken"},
+		"keys": ["attack", "or", "guard", "or", "dodge"], "setup": "elite", "done": {"on": "broken"}, "clear_centre": true,
 		"hint": "Keep hitting with {attack}. Perfect guards and Issen fill the bar faster.",
 	},
 	{

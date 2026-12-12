@@ -12,6 +12,9 @@ const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
 const GOLD := AshUiTheme.GOLD
 const GREEN := Color(0.55, 0.85, 0.5)
+## Left edge (screen fraction) of the instruction panel when a step keeps the screen centre clear.
+const CLEAR_LEFT := 0.58
+const WRAP_WIDTH := 636.0
 
 var step_label: Label
 var title_label: Label
@@ -195,7 +198,7 @@ func _label(text: String, size: int, color: Color) -> Label:
 func _wrapped(size: int, color: Color) -> Label:
 	var l := _label("", size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(636, 0)
+	l.custom_minimum_size = Vector2(WRAP_WIDTH, 0)
 	return l
 
 # ------------------------------------------------------------------ content
@@ -208,6 +211,7 @@ func show_step(index: int, total: int, step: Dictionary) -> void:
 	_caps_panel.visible = true
 	_footer_panel.visible = true
 	_step = step
+	_place_top_panel(bool(step.get("clear_centre", false)))
 	_text_override = ""
 	_done_raw = ""
 	_hint_raw = ""
@@ -220,6 +224,24 @@ func show_step(index: int, total: int, step: Dictionary) -> void:
 	progress_label.visible = false
 	hide_hint()
 	_render()
+
+## The target stands at the top of the screen centre, above the player. A step that needs its head and telegraph
+## cue visible ("clear_centre") moves the instruction panel to the right edge, below the F1 label, instead.
+func _place_top_panel(clear_centre: bool) -> void:
+	for wrapped in [text_label, note_label]:
+		(wrapped as Label).custom_minimum_size = Vector2(0.0 if clear_centre else WRAP_WIDTH, 0.0)
+	if clear_centre:
+		_top_panel.anchor_left = CLEAR_LEFT
+		_top_panel.anchor_right = 0.985
+		_top_panel.offset_left = 0.0
+		_top_panel.offset_right = 0.0
+		_top_panel.offset_top = 40.0
+	else:
+		_top_panel.anchor_left = 0.5
+		_top_panel.anchor_right = 0.5
+		_top_panel.offset_left = -172.0
+		_top_panel.offset_right = 448.0
+		_top_panel.offset_top = 14.0
 
 ## Redraws everything that shows a binding (text, note, hint, caps) from the InputMap as it is right now.
 func _render() -> void:

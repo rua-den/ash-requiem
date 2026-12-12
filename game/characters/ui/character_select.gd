@@ -27,6 +27,8 @@ var _previews: Array[Node3D] = []
 var _preview_players: Array[Node] = []
 var _card_skins: Array[Array] = []
 var _card_skin_idx: Array[int] = []
+## Per fighter: the preview is built on first use (cursor, skin change); until then these hold its slot.
+var _preview_defs: Array[CharacterDef] = []
 var skin_prev_buttons: Array[Button] = []
 var skin_next_buttons: Array[Button] = []
 var skin_labels: Array[Label] = []
@@ -182,11 +184,20 @@ func open(p_mode: int) -> void:
 func _close() -> void:
 	visible = false
 	_clear_previews()
+	_free_hosts()
 	closed.emit()
+
+## Frees every built card, preview viewport, skin row and info panel.
+func _free_hosts() -> void:
+	for host in [_list, _stage, _skin_stage, _info_stage]:
+		for child in host.get_children():
+			host.remove_child(child)
+			child.queue_free()
 
 func _clear_previews() -> void:
 	_previews.clear()
 	_preview_players.clear()
+	_preview_defs.clear()
 	_card_skins.clear()
 	_card_skin_idx.clear()
 	skin_prev_buttons.clear()
@@ -203,10 +214,7 @@ func _clear_previews() -> void:
 
 func _build_cards() -> void:
 	_clear_previews()
-	for host in [_list, _stage, _skin_stage, _info_stage]:
-		for child in host.get_children():
-			host.remove_child(child)
-			child.queue_free()
+	_free_hosts()
 	for def in CharacterRegistry.all():
 		_build_card(def)
 	var n := cards.size()
@@ -227,11 +235,13 @@ func _build_cards() -> void:
 	if n > 0:
 		back_button.focus_neighbor_bottom = back_button.get_path_to(cards[0])
 		back_button.focus_neighbor_top = back_button.get_path_to(cards[0])
-	_set_cursor(clampi(_cursor, 0, maxi(n - 1, 0)))
+	_set_cursor(clampi(_cursor, 0, maxi(n - 1, 0)), false)  # open() picks the real cursor and builds only that preview
 
 ## Moves the cursor: shows that fighter's preview, skin row and info column.
-func _set_cursor(idx: int) -> void:
+func _set_cursor(idx: int, build := true) -> void:
 	_cursor = idx
+	if build:
+		_ensure_preview(idx)
 	for i in _preview_holders.size():
 		var on := i == idx
 		_preview_holders[i].visible = on
@@ -272,7 +282,7 @@ func _build_card(def: CharacterDef) -> void:
 	card.add_theme_stylebox_override("pressed", _outline(Color(0.2, 0.1, 0.09, 0.92), CREAM, 2))
 	card.add_theme_stylebox_override("focus", _outline(Color(0.13, 0.095, 0.09, 0.92), CREAM, 2))
 	card.pressed.connect(_on_card_pressed.bind(def.id))
-	card.focus_entered.connect(_set_cursor.bind(idx))
+	card.focus_entered.connect(_set_cursor.bind(idx, true))
 	card.mouse_entered.connect(card.grab_focus)
 	_list.add_child(card)
 	cards.append(card)
@@ -317,23 +327,13 @@ func _build_card(def: CharacterDef) -> void:
 	# --- centre: big live preview
 	var holder := _fill_stage(_stage)
 	_preview_holders.append(holder)
-	var svc := SubViewportContainer.new()
-	svc.stretch = true
-	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(svc)
-	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	svc.modulate = Color.WHITE if unlocked else Color(0.1, 0.1, 0.13, 1.0)
-	var vp := SubViewport.new()
-	vp.own_world_3d = true
-	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_4X
-	vp.size = PREVIEW_SIZE
-	svc.add_child(vp)
+	_preview_defs.append(def)
+	_previews.append(null)
+	_preview_players.append(null)
 	var skin_list := SkinRegistry.skins_for(def)
 	var current := SkinRegistry.resolve(def)
 	_card_skins.append(skin_list)
 	_card_skin_idx.append(maxi(skin_list.find(current), 0))
-	_previews.append(_build_preview(vp, def, current))
 	if not unlocked:
 		var lock := LockIcon.new()
 		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -400,6 +400,27 @@ func _build_card(def: CharacterDef) -> void:
 	pt.modulate = dim
 	_refresh_chosen()
 
+## Builds fighter `idx`'s 3D preview (viewport, scene, lights) once; later calls are no-ops until the screen closes.
+func _ensure_preview(idx: int) -> void:
+	if idx < 0 or idx >= _previews.size() or _previews[idx] != null:
+		return
+	var def := _preview_defs[idx]
+	var holder := _preview_holders[idx]
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(svc)
+	holder.move_child(svc, 0)
+	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	svc.modulate = Color.WHITE if CharacterRegistry.is_unlocked(def.id) else Color(0.1, 0.1, 0.13, 1.0)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.size = PREVIEW_SIZE
+	svc.add_child(vp)
+	_previews[idx] = _build_preview(vp, def, _card_skins[idx][_card_skin_idx[idx]] as SkinDef, idx)
+
 func _build_skin_row(host: Control, def: CharacterDef, idx: int, unlocked: bool) -> void:
 	var row := HBoxContainer.new()
 	row.name = "SkinRow"
@@ -462,6 +483,9 @@ func cycle_skin(idx: int, step: int) -> void:
 	else:
 		status.text = "%s skin is locked." % skin.display_name
 	_refresh_skin_label(idx)
+	if _previews[idx] == null:
+		_ensure_preview(idx)  # built straight from the new skin index
+		return
 	var player := _preview_players[idx]
 	if is_instance_valid(player):
 		CharacterRegistry.apply_visual(player, def, skin)
@@ -475,7 +499,7 @@ func _spacer(parent: Node, height: float) -> void:
 	parent.add_child(space)
 
 ## Body-only preview: the real player scene with processing disabled, posed at rest.
-func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef) -> Node3D:
+func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int) -> Node3D:
 	var world := Node3D.new()
 	vp.add_child(world)
 	var env := Environment.new()
@@ -501,7 +525,7 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef) -> Node3D
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	pivot.add_child(player)
-	_preview_players.append(player)
+	_preview_players[idx] = player
 	CharacterRegistry.apply_visual(player, def, skin)
 	_pose_rest(player)
 	_start_idle(player)
