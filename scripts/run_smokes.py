@@ -4,6 +4,12 @@ Usage:
     python scripts/run_smokes.py              # import + unit runner + all smokes
     python scripts/run_smokes.py weapon issen # only smokes whose name contains a filter
     python scripts/run_smokes.py --no-import  # skip the asset import step
+    python scripts/run_smokes.py --jobs 4     # run up to 4 Godot processes at once (default 1, serial)
+
+Every job (except WALL_CLOCK_SMOKES) runs with `--fixed-fps 60` (deterministic frame step, no wall-clock jitter) and its own private
+user:// directory (APPDATA on Windows, XDG_DATA_HOME elsewhere points at a per-job temp dir), so parallel jobs
+never share skills.cfg, playtest_logs or the IsolatedUserConfig files. The summary table is always in stable
+name order, whatever order jobs finish in.
 
 Godot binary: $GODOT_BIN, else the console build under D:/stu/gd.
 Exit code is non-zero when anything fails.
@@ -13,31 +19,57 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GODOT = "D:/stu/gd/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64_console.exe"
 TIMEOUT_S = 300
+# Smokes that measure wall-clock time (Time.get_ticks_msec windows, real-time slow-mo/audio fades). Under
+# --fixed-fps 60 headless frames run faster than real time, so these would fail; they run unpaced as before.
+WALL_CLOCK_SMOKES = {"audio_smoke", "character_smoke"}
 
 
-def run(godot: str, script: str) -> tuple[int, str, float]:
+def _isolated_env(user_root: str) -> dict[str, str]:
+    """Environment that makes Godot resolve user:// inside user_root (Windows: %APPDATA%, else XDG_DATA_HOME)."""
+    env = dict(os.environ)
+    env["APPDATA"] = user_root
+    env["XDG_DATA_HOME"] = user_root
+    env["HOME"] = user_root
+    return env
+
+
+def run(godot: str, script: str, fixed_fps: bool = True) -> tuple[int, str, float]:
     start = time.monotonic()
-    try:
-        proc = subprocess.run(
-            [godot, "--headless", "--path", str(ROOT), "--script", script],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_S,
-        )
-        code, out = proc.returncode, proc.stdout + proc.stderr
-    except subprocess.TimeoutExpired as exc:
-        code, out = 124, (exc.stdout or "") if isinstance(exc.stdout, str) else ""
+    with tempfile.TemporaryDirectory(prefix="ash_smoke_") as user_root:
+        try:
+            proc = subprocess.run(
+                [godot, "--headless", *(["--fixed-fps", "60"] if fixed_fps else []), "--path", str(ROOT), "--script", script],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_S,
+                env=_isolated_env(user_root),
+            )
+            code, out = proc.returncode, proc.stdout + proc.stderr
+        except subprocess.TimeoutExpired as exc:
+            code, out = 124, (exc.stdout or "") if isinstance(exc.stdout, str) else ""
     return code, out, time.monotonic() - start
 
 
 def main(argv: list[str]) -> int:
     godot = os.environ.get("GODOT_BIN", DEFAULT_GODOT)
-    filters = [a for a in argv if not a.startswith("--")]
-    if "--no-import" not in argv:
+    workers = 1
+    rest: list[str] = []
+    it = iter(argv)
+    for a in it:
+        if a == "--jobs":
+            workers = max(1, int(next(it, "1")))
+        elif a.startswith("--jobs="):
+            workers = max(1, int(a.split("=", 1)[1]))
+        else:
+            rest.append(a)
+    filters = [a for a in rest if not a.startswith("--")]
+    if "--no-import" not in rest:
         subprocess.run([godot, "--headless", "--path", str(ROOT), "--import"], capture_output=True)
     jobs: list[tuple[str, str]] = []
     if not filters:
@@ -47,8 +79,10 @@ def main(argv: list[str]) -> int:
         if not filters or any(f in name for f in filters):
             jobs.append((name, f"res://tests/playtest/{path.name}"))
     failed = 0
-    for name, script in jobs:
-        code, out, secs = run(godot, script)
+    wall = time.monotonic()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(lambda j: run(godot, j[1], j[0] not in WALL_CLOCK_SMOKES), jobs))
+    for (name, _script), (code, out, secs) in zip(jobs, results):
         errors = out.count("SCRIPT ERROR")
         ok = code == 0 and errors == 0
         if name == "test_runner":
@@ -62,7 +96,7 @@ def main(argv: list[str]) -> int:
             lines = [l for l in out.splitlines() if "FAIL" in l or "SCRIPT ERROR" in l or "ERROR" in l]
             for line in lines[:6]:
                 print(f"      {line[:200]}")
-    print(f"\n{len(jobs) - failed}/{len(jobs)} passed")
+    print(f"\n{len(jobs) - failed}/{len(jobs)} passed  (jobs={workers}, wall {time.monotonic() - wall:.0f}s)")
     return 1 if failed else 0
 
 
