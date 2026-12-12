@@ -1,6 +1,6 @@
-# Status — 2026-12-11 late (skill tree S0-S3, art pass, enemy models)
+# Status — 2026-12-12 (UI/animation review lanes, player.gd hardening merged, input and camera fixes)
 
-Human-readable companion to `PROJECT_STATUS.json`. Local `main`, not pushed. Smoke suite 65/65, `validate_project.py` OK, Windows build `build/windows/AshRequiem.exe` boots headless.
+Human-readable companion to `PROJECT_STATUS.json`. Local `main`, 42 commits ahead of `origin/main`, not pushed. Smoke suite 75/75 (74 smokes + test_runner), `validate_project.py` OK, Windows build `build/windows/AshRequiem.exe` boots headless.
 
 ## How the status file is read
 
@@ -16,7 +16,7 @@ The owner ran fast-lane mode (phase gating skipped to reach a playable build soo
 
 ## Built beyond the v1 scope (owner request)
 
-Multiple weapons (Requiem Blade, twin blades, gauntlets, Gravechain, Ashen Longbow) with switching and an Armory screen; three characters with kits and stats; CC0 KayKit rigged models and Quaternius weapon models; gothic arena and menu; target lock; dodge afterimage; key/pad rebinding with conflict checks; skill tree plan and mockup (`SKILL_TREE_PLAN.md`, `skill_tree_mockup.html`, not implemented).
+Multiple weapons (Requiem Blade, twin blades, gauntlets, Gravechain, Ashen Longbow) with switching and an Armory screen; three characters with kits and stats; CC0 KayKit rigged models and Quaternius weapon models; gothic arena and menu; target lock; dodge afterimage; key/pad rebinding with conflict checks; skill tree (S0-S5 plus Vows) implemented behind the OFF flag `SkillTreeFlags` (`SKILL_TREE_PLAN.md`, `skill_tree_balance.md`).
 
 ## Known issues
 
@@ -34,7 +34,7 @@ Multiple weapons (Requiem Blade, twin blades, gauntlets, Gravechain, Ashen Longb
 
 ## Handoff 2026-12-11 (late)
 
-Local `main` = `origin/main` at the last owner sync (the owner rebased and pushed once during the session; later merges are local only). Full smoke 60/60, `validate_project.py` OK, build `build/windows/AshRequiem.exe` (140.4 MB) and `build/AshRequiem-0.7.0-win64.zip` rebuilt from this state, headless boot clean. The first `build_windows.py` run after a code change reports "export failed" because Godot prints leak errors at exit and the script treats any ERROR line as failure; running it again succeeds.
+Local `main` is ahead of `origin/main` (see the header; later merges are local only). Full smoke at that time 60/60, `validate_project.py` OK, build `build/windows/AshRequiem.exe` (140.4 MB) and `build/AshRequiem-0.7.0-win64.zip` rebuilt from this state, headless boot clean. The first `build_windows.py` run after a code change reports "export failed" because Godot prints leak errors at exit and the script treats any ERROR line as failure; running it again succeeds.
 
 Done since the evening handoff (all merged to local main):
 - Lock successor only on target death (not on range/screen/LOS loss).
@@ -60,6 +60,8 @@ Owner next steps: playtest the build, send "đọc log" (logs in %APPDATA%/Godot
 - 2026-12-12 01:20 merged lane Q: balance harness (`python scripts/skill_tree_balance.py --quick`, `tests/tools/balance/`) and verdict `docs/skill_tree_balance.md`. Result: the tree is modest and nothing trivialises a wave, but the felt gain is small: MID about +3-9% kill speed, MAX_A +6-9%, MAX_B -3..+1% (noise +-10% in full-AI fights); target was MID +10-15%, MAX +25-35%. No values changed. Owner decision needed: spend the unused damage budget (0.04 of 0.12 used; +0.02 on each of 3 capstones gives MAX about +14%) or raise the budget (+0.03 on each tier 5 node gives about +20%). In flight: Vows (R), Mastery UI (S).
 - 2026-12-12 01:40 merged lanes S and R: Mastery panel/reason lines/NEW tags on the skill tree screen; Vows end to end (5 Vows, picker before the run when the flag is ON, Cinder multiplier with 200 cap, run summary + loadout hash via `VowRun`; empty-vow replay hash unchanged). Full smoke 64/64, build rebuilt (140.5 MB, headless boot clean; first build after a change fails with only engine leak errors, run it twice). Skill tree is now feature-complete behind the OFF flag; remaining items need the owner: balance (see `docs/skill_tree_balance.md`: tree is too weak to feel, pick a buff option), capstones yes/no, per-weapon mastery nodes yes/no, turning the flag on, S5 tuning from real playtest logs. Vows are in memory only (not saved), Early Elite = elite in wave 1 only. Next in queue: character animation polish.
 - 2026-12-12 03:00 merged lanes U and T: cloth spring + shared cape seam + wider streamers + hems 3 cm off the thigh at rest; animation polish (`AshPoseLayer` crossfades from the on-screen pose, blend times in `game/animation/anim_tuning.gd`, foot slide warden 50% -> 6% of run speed, enemy windup blends in, `AshBodyPoise` turn lean, breathing, flinch, death ease). Strike fractions were MEASURED and changed (Sword_Attack 0.45 -> 0.255, Punch_Jab 0.40 -> 0.183, Punch_Cross 0.45 -> 0.192, Spell_Simple_Shoot 0.55 -> 0.12): watch that hits still feel in sync. Hero jog cadence is about 18% slower (feet planted) and the grunt uses a slowed run clip above 1.4 m/s: owner look, tune `AshAnimTuning.PACE`, `PACE_SCALE_MIN`, `RUN_FROM`. Still weak: sword trail shows a pale cone, Ashcroft/Warden tabards read as planks from the side, body still snaps when an aimed attack turns facing more than 80 degrees, flinch direction is not the hit direction, guard/dodge/hit/enemy strips not captured, cloth judged only at close-up scale. Full smoke 65/65, build 140.5 MB, headless boot clean.
+
+- 2026-12-12 afternoon: owner review checklist worked through with parallel lanes, all merged to local main. Fighter Select rebuilt (list + one large live preview + stats column, cursor vs chosen outline), live 3D hero on menu/results, hair for Kagari/Nokori and brighter hero materials, tutorial/pause/Controls fixes, sword trail no longer reads the blade before the model mounts the weapon (`process_priority`), `dash_attack` uses the sword strike. `refactor/architecture-hardening-v2` (targeting, dodge, guard, Issen chain, weapons out of `player.gd`, 1552 -> 1224 lines) fast-forwarded into main after an independent review: 6 new fuzz seeds, lock/aim traces, both lab replays, replay hash and 10k-row gap script byte-identical, Win64 export builds. Fixes after the merge, one commit each: camera froze near the E/S walls (boundary colliders counted as occluders), gamepad Start now pauses and restarts after a Training death, held Shift/Ctrl/Alt no longer drop movement/lock/attack presses, held keys resync on focus return and gate release, menu hero stops rendering behind overlays, female hero textures VRAM-compressed with mipmaps. Lock-then-cannot-move report: not reproduced by ~1,800 fuzzed ops; the `move_blocked` log event will show the cause next time (camera freeze and the modifier/focus bugs above were the plausible candidates). Known and left: Fighter Select builds all four fighter scenes on open, one stray CPUParticles3D per arena entry, SSAO and shadow cost (owner art decision), tutorial panel covers the elite at step 16, Stage 3/4 of the hardening plan only audited.
 
 ## Waiting for the owner (nothing autonomous left)
 
