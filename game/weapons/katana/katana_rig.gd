@@ -29,7 +29,7 @@ const SPEC := {
 }
 ## Art direction (revert: empty this table): a cool blade for the Warden so he does not read as the knight with the same ember sword.
 const FIGHTER_BLADE := {
-	&"warden": {"steel": Color(0.46, 0.56, 0.78), "rim": Color(0.5, 0.78, 1.0), "heat": Color(0.35, 0.65, 1.0)},
+	&"warden": {"steel": Color(0.32, 0.46, 0.9), "rim": Color(0.35, 0.74, 1.0), "heat": Color(0.2, 0.55, 1.0)},
 }
 const TRAIL_BASE_FRACTION := 0.3  # of the visible blade, from the grip
 const FLARE_DECAY := 4.0

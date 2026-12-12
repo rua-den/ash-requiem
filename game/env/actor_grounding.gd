@@ -14,7 +14,7 @@ const RING_RADIUS := 0.78
 const RING_COLOR := Color(1.0, 0.8, 0.55, 0.5)
 ## Art direction (revert: empty this table): the ring is tinted per fighter so the knight and the warden read apart at the game camera.
 const FIGHTER_RING_COLORS := {
-	&"warden": Color(0.5, 0.78, 1.0, 0.6),
+	&"warden": Color(0.3, 0.7, 1.0, 0.9),
 	&"kagari": Color(0.78, 0.55, 1.0, 0.55),
 	&"nokori": Color(1.0, 0.5, 0.2, 0.55),
 }

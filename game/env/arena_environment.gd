@@ -6,6 +6,8 @@ extends RefCounted
 ## Everything is built from primitives and shaders in code.
 ## All props sit outside the 24x24 play floor and have no collision.
 
+## Brazier light reach in metres (was 10). Small props (brazier iron, outer rubble) cast no moon shadow: fewer shadow-pass draw calls.
+const BRAZIER_LIGHT_RANGE := 7.0
 const STONE_SHADER := preload("res://game/vfx/shaders/stone_floor.gdshader")
 const BANNER_SHADER := preload("res://game/vfx/shaders/banner_sway.gdshader")
 const MIST_SHADER := preload("res://game/vfx/shaders/mist.gdshader")
@@ -391,16 +393,16 @@ static func _add_braziers(root: Node3D) -> void:
 			var leg := Node3D.new()
 			leg.rotation_degrees.y = float(k) * 120.0 + 20.0
 			g.add_child(leg)
-			_mesh(leg, _cyl(0.03, 0.04, 1.2, 5), iron, Vector3(0.17, 0.58, 0), Vector3(0, 0, -9))
-		_mesh(g, _cyl(0.44, 0.2, 0.3, 10), iron, Vector3(0, 1.2, 0))
-		_mesh(g, _cyl(0.47, 0.47, 0.05, 10), iron, Vector3(0, 1.36, 0))
+			_mesh(leg, _cyl(0.03, 0.04, 1.2, 5), iron, Vector3(0.17, 0.58, 0), Vector3(0, 0, -9), false)
+		_mesh(g, _cyl(0.44, 0.2, 0.3, 10), iron, Vector3(0, 1.2, 0), Vector3.ZERO, false)
+		_mesh(g, _cyl(0.47, 0.47, 0.05, 10), iron, Vector3(0, 1.36, 0), Vector3.ZERO, false)
 		# fire: two crossed cones of flickering emissive glow
 		_mesh(g, _cyl(0.0, 0.26, 0.62, 6), fire, Vector3(0, 1.66, 0), Vector3.ZERO, false)
 		_mesh(g, _cyl(0.0, 0.17, 0.46, 5), fire, Vector3(0.09, 1.58, 0.05), Vector3(0, 30, 0), false)
 		var l := AshFlickerLight.new()
 		l.light_color = Color(1.0, 0.58, 0.28)
 		l.light_energy = 3.2
-		l.omni_range = 10.0
+		l.omni_range = BRAZIER_LIGHT_RANGE
 		l.omni_attenuation = 1.3
 		l.shadow_enabled = false
 		l.position = Vector3(0, 1.7, 0)
@@ -549,10 +551,10 @@ static func _add_rubble(root: Node3D) -> void:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
 		var s := _rng.randf_range(0.25, 0.8)
 		_mesh(root, _box(Vector3(s * 1.3, s * 0.7, s)), stone, p + Vector3(0, s * 0.25, 0),
-			Vector3(_rng.randf_range(-12, 12), _rng.randf_range(0, 180), _rng.randf_range(-12, 12)))
+			Vector3(_rng.randf_range(-12, 12), _rng.randf_range(0, 180), _rng.randf_range(-12, 12)), false)
 	# a few outer fallen wall blocks near the corners
 	for c in [Vector3(-12.9, 0, -12.9), Vector3(12.9, 0, -12.9), Vector3(12.9, 0, 12.9), Vector3(-12.9, 0, 12.9)]:
-		_mesh(root, _box(Vector3(1.4, 0.8, 1.4)), stone, c + Vector3(0, 0.2, 0), Vector3(6, 25, -8))
+		_mesh(root, _box(Vector3(1.4, 0.8, 1.4)), stone, c + Vector3(0, 0.2, 0), Vector3(6, 25, -8), false)
 
 # ---------------------------------------------------------------- helpers
 
