@@ -28,7 +28,7 @@ armor_palette = {
 "trim": Color(0.22, 0.22, 0.28, 1)
 },
 "metal": {
-"base": Color(0.2, 0.235, 0.3, 1),
+"base": Color(0.25, 0.29, 0.36, 1),
 "metallic": 0.2,
 "rough": 0.72,
 "trim": Color(0.62, 0.72, 0.86, 1),

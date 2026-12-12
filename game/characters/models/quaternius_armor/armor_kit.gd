@@ -20,7 +20,10 @@ const METAL := 0
 const CLOTH := 1
 const LEATHER := 2
 const ACCENT := 3
-const KINDS := ["metal", "cloth", "leather", "accent"]
+const HAIR := 4
+const KINDS := ["metal", "cloth", "leather", "accent", "hair"]
+## Hair palette used when a variant or skin palette has no "hair" entry: base = strand colour, trim = sheen, wear = hair tie.
+const HAIR_DEFAULT := {"base": Color(0.07, 0.055, 0.06), "trim": Color(0.3, 0.24, 0.22), "wear": Color(0.45, 0.3, 0.16), "metallic": 0.0, "rough": 0.6, "grime": 0.2, "wear_amount": 0.3}
 
 ## piece id -> [bone (or bone prefix when sided), sided, material kind, fit region, cloth sway, (sway gain)]
 const SWAY_NONE := 0
@@ -34,6 +37,9 @@ const PIECES := {
 	&"hood": ["Head", false, CLOTH, &"head", SWAY_NONE],
 	&"hood_ragged": ["Head", false, CLOTH, &"head", SWAY_NONE],
 	&"hood_tail": ["Head", false, CLOTH, &"head", SWAY_BACK],
+	&"hair_cap": ["Head", false, HAIR, &"head", SWAY_NONE], # scalp, fringe and face-framing locks: fills the bare skull under a hood
+	&"hair_ponytail": ["Head", false, HAIR, &"head", SWAY_BACK, 1.25], # own gain: keeps it out of the hood tail's attachment group
+	&"hair_braid": ["Head", false, HAIR, &"head", SWAY_BACK, 1.2],
 	&"cowl": ["neck_01", false, CLOTH, &"head", SWAY_NONE],
 	&"scarf": ["neck_01", false, CLOTH, &"head", SWAY_NONE],
 	&"gorget": ["neck_01", false, METAL, &"head", SWAY_NONE],
@@ -94,6 +100,8 @@ const LEG_CLEARANCE := {
 const HANG := {
 	&"helm_plume": 0.5,
 	&"hood_tail": 0.8,
+	&"hair_ponytail": 0.75,
+	&"hair_braid": 0.8,
 	&"mantle": 0.4,
 	&"scarf_tail_back": 0.85,
 	&"scarf_tail_front": 0.85,
@@ -122,20 +130,22 @@ const VARIANTS := {
 		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 0.9, "neck_01": 1.0, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "Head": 0.0},
 	},
 	&"light_hood": {
-		"pieces": [&"hood", &"hood_tail", &"cowl", &"pauldron_light", &"cuirass_light", &"bandolier", &"belt_light", &"pouches", &"buckle", &"wrap_arm", &"bracer", &"wrap_leg", &"boot_leather", &"cape_upper", &"cape_lower"],
+		"pieces": [&"hood", &"hood_tail", &"hair_cap", &"hair_ponytail", &"cowl", &"pauldron_light", &"cuirass_light", &"bandolier", &"belt_light", &"pouches", &"buckle", &"wrap_arm", &"bracer", &"wrap_leg", &"boot_leather", &"cape_upper", &"cape_lower"],
 		"metal": {"base": Color(0.3, 0.29, 0.28), "trim": Color(0.35, 0.27, 0.16), "wear": Color(0.6, 0.56, 0.5), "metallic": 0.35, "rough": 0.7, "grime": 0.6, "wear_amount": 0.7},
 		"cloth": {"base": Color(0.14, 0.15, 0.2), "trim": Color(0.26, 0.24, 0.2), "wear": Color(0.32, 0.32, 0.3), "metallic": 0.0, "rough": 1.0, "grime": 0.6, "wear_amount": 0.25},
 		"leather": {"base": Color(0.2, 0.14, 0.11), "trim": Color(0.3, 0.2, 0.13), "wear": Color(0.58, 0.48, 0.36), "metallic": 0.0, "rough": 0.85, "grime": 0.55, "wear_amount": 0.35},
 		"accent": {"base": Color(0.58, 0.46, 0.24), "trim": Color(0.75, 0.55, 0.28), "wear": Color(0.88, 0.76, 0.5), "metallic": 0.75, "rough": 0.35, "grime": 0.35, "wear_amount": 0.4},
+		"hair": {"base": Color(0.14, 0.105, 0.2), "trim": Color(0.55, 0.46, 0.82), "wear": Color(0.78, 0.8, 0.92), "rough": 0.5},
 		"rim": Color(1.0, 0.55, 0.25),
 		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 1.0, "neck_01": 0.9, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0},
 	},
 	&"ragged_cloth": {
-		"pieces": [&"hood_ragged", &"mantle", &"scarf", &"scarf_tail_back", &"scarf_tail_front", &"harness", &"belt_light", &"buckle", &"wrap_arm", &"bracer", &"wrap_leg", &"boot_leather", &"cape_upper_ragged", &"cape_lower_ragged", &"hood_tail", &"loin_back", &"loin_front"],
+		"pieces": [&"hood_ragged", &"hair_cap", &"hair_braid", &"mantle", &"scarf", &"scarf_tail_back", &"scarf_tail_front", &"harness", &"belt_light", &"buckle", &"wrap_arm", &"bracer", &"wrap_leg", &"boot_leather", &"cape_upper_ragged", &"cape_lower_ragged", &"hood_tail", &"loin_back", &"loin_front"],
 		"metal": {"base": Color(0.3, 0.29, 0.27), "trim": Color(0.3, 0.26, 0.2), "wear": Color(0.55, 0.5, 0.44), "metallic": 0.3, "rough": 0.8, "grime": 0.7, "wear_amount": 0.5},
 		"cloth": {"base": Color(0.33, 0.29, 0.24), "trim": Color(0.4, 0.15, 0.09), "wear": Color(0.5, 0.45, 0.38), "metallic": 0.0, "rough": 1.0, "grime": 0.7, "wear_amount": 0.3},
 		"leather": {"base": Color(0.27, 0.19, 0.12), "trim": Color(0.36, 0.24, 0.14), "wear": Color(0.6, 0.5, 0.36), "metallic": 0.0, "rough": 0.9, "grime": 0.65, "wear_amount": 0.35},
 		"accent": {"base": Color(0.5, 0.36, 0.17), "trim": Color(0.7, 0.45, 0.2), "wear": Color(0.8, 0.65, 0.4), "metallic": 0.6, "rough": 0.45, "grime": 0.45, "wear_amount": 0.4},
+		"hair": {"base": Color(0.17, 0.095, 0.06), "trim": Color(0.7, 0.4, 0.18), "wear": Color(0.8, 0.45, 0.15), "rough": 0.55},
 		"rim": Color(1.0, 0.45, 0.15),
 		"cover": {"spine_01": 1.0, "spine_02": 1.0, "spine_03": 1.0, "pelvis": 1.0, "neck_01": 0.9, "clavicle_l": 1.0, "clavicle_r": 1.0, "upperarm_l": 1.0, "upperarm_r": 1.0, "lowerarm_l": 1.0, "lowerarm_r": 1.0, "calf_l": 1.0, "calf_r": 1.0, "foot_l": 1.0, "foot_r": 1.0, "ball_l": 1.0, "ball_r": 1.0, "thigh_l": 1.0, "thigh_r": 1.0},
 	},
@@ -175,7 +185,7 @@ static func apply(skeleton: Skeleton3D, variant: StringName = &"heavy_plate", pa
 	root.add_child(cloth)
 	var materials: Array[ShaderMaterial] = []
 	for kind in KINDS.size():
-		materials.append(_make_material(kind, data[KINDS[kind]], data["rim"]))
+		materials.append(_make_material(kind, _kind_palette(data, kind), data["rim"]))
 	var piece_entries := {}
 	for group in _groups(data["pieces"]):
 		var sides: Array[float] = [1.0]
@@ -226,7 +236,7 @@ static func _with_palette(base: Dictionary, palette: Dictionary) -> Dictionary:
 	var data := base.duplicate()
 	for kind in KINDS:
 		if palette.has(kind):
-			var merged: Dictionary = (base[kind] as Dictionary).duplicate()
+			var merged: Dictionary = (base.get(kind, HAIR_DEFAULT) as Dictionary).duplicate()
 			merged.merge(palette[kind] as Dictionary, true)
 			data[kind] = merged
 	if palette.has("rim"):
@@ -240,6 +250,15 @@ static func _with_palette(base: Dictionary, palette: Dictionary) -> Dictionary:
 		cover.merge(palette["cover"] as Dictionary, true)
 		data["cover"] = cover
 	return data
+
+## Material dict of a kind; variants without a "hair" entry use HAIR_DEFAULT (full keys, so _make_material never misses one).
+static func _kind_palette(data: Dictionary, kind: int) -> Dictionary:
+	var palette: Dictionary = data.get(KINDS[kind], HAIR_DEFAULT)
+	if kind != HAIR:
+		return palette
+	var merged: Dictionary = HAIR_DEFAULT.duplicate()
+	merged.merge(palette, true)
+	return merged
 
 ## Leg-clearance data for a group made of one LEG_CLEARANCE piece (empty: no leg avoidance).
 static func _clearance(group: Dictionary) -> Array:
@@ -439,6 +458,33 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 			b.sway(1.78, 1.42, 1.3)
 			# A broad, cupped drape that hugs the nape and flares to a ragged pennant end (never a thin edge-on strip).
 			b.cape(1.78, 1.38, -0.15, -0.205, 0.085, 0.135, 7, 8, true, 0.07, 0.0, 0.03, 1.0, 0, 0.05)
+		&"hair_cap":
+			# Scalp under the hood: a hairline that dips into a side-swept fringe, plus a lock framing each cheek.
+			b.scalp(Vector3(0, 1.742, -0.012), Vector3(0.109, 0.121, 0.12))
+			for side in [-1.0, 1.0]:
+				b.tube(_path([Vector3(0.08 * side, 1.79, 0.04), Vector3(0.082 * side, 1.73, 0.05), Vector3(0.08 * side, 1.665, 0.058), Vector3(0.076 * side, 1.615, 0.06)]), _radii([0.013, 0.014, 0.012, 0.004]), 6)
+		&"hair_ponytail":
+			# A ponytail tied at the nape: flares from the tie, swings back over the hood tail and cape, tapers to a point.
+			b.sway(1.7, 1.12, 1.2)
+			var pony := _path([Vector3(0, 1.72, -0.15), Vector3(0, 1.68, -0.205), Vector3(0, 1.58, -0.235), Vector3(0, 1.45, -0.248), Vector3(0, 1.32, -0.25), Vector3(0, 1.2, -0.245), Vector3(0, 1.1, -0.24)])
+			b.tube(pony, _radii([0.016, 0.036, 0.05, 0.058, 0.054, 0.038, 0.01]), 10, [1])
+		&"hair_braid":
+			# A single thick braid with a tied tip, lying off-centre over the cloak: the zig-zag path and swelling radius read as plaits.
+			b.sway(1.7, 1.12, 1.2)
+			var braid_path: Array[Vector3] = []
+			var braid_radii: Array[Vector2] = []
+			var braid_ties: Array[int] = [1]
+			for i in 17:
+				var t := float(i) / 16.0
+				var y := lerpf(1.72, 1.17, t)
+				var x := 0.03 + 0.006 * sin(t * PI * 7.0) * smoothstep(0.1, 0.35, t)
+				var z := lerpf(-0.15, -0.235, smoothstep(0.0, 0.3, t))
+				braid_path.append(Vector3(x, y, z))
+				var radius := 0.029 * (0.8 + 0.2 * absf(sin(t * PI * 7.0))) * (1.0 if t < 0.88 else lerpf(1.0, 0.3, (t - 0.88) / 0.12))
+				braid_radii.append(Vector2(radius * 1.1, radius))
+			braid_radii[0] = Vector2(0.015, 0.014)
+			braid_ties.append(14)
+			b.tube(braid_path, braid_radii, 8, braid_ties)
 		&"cowl":
 			b.lathe(Vector3(0, 1.45, -0.03), Vector3(0, 1.6, -0.03), [Vector4(0.0, 0.2, 0.15, 0.6), Vector4(0.2, 0.16, 0.125, 0.0), Vector4(0.6, 0.118, 0.1, 0.0), Vector4(1.0, 0.098, 0.092, 0.2)], 14, false)
 		&"scarf":
@@ -553,6 +599,18 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"loin_front":
 			b.sway(1.0, 0.58, 1.3)
 			b.cape(1.0, 0.58, 0.15, 0.135, 0.09, 0.11, 5, 5, true, 0.05)
+
+static func _path(points: Array) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for p in points:
+		result.append(p as Vector3)
+	return result
+
+static func _radii(values: Array) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	for v in values:
+		result.append(Vector2(float(v), float(v)))
+	return result
 
 ## Belt pouches on both hips (x = +-`x`, centre height `y`).
 static func _pouches(b: _Builder, x: float, y: float) -> void:
@@ -719,7 +777,8 @@ class _Builder extends RefCounted:
 		return pow(clampf((sway_top - p.y) / (sway_top - sway_bottom), 0.0, 1.0), sway_power)
 
 	## Adds a triangle wound so its front face points away from `inside`.
-	func tri(a: Vector3, b: Vector3, c: Vector3, inside: Vector3, ea := 0.0, eb := 0.0, ec := 0.0) -> void:
+	## `ma`/`mb`/`mc` (>= 0) override the stripe mask per vertex; hair stores its strand coordinate there.
+	func tri(a: Vector3, b: Vector3, c: Vector3, inside: Vector3, ea := 0.0, eb := 0.0, ec := 0.0, ma := -1.0, mb := -1.0, mc := -1.0) -> void:
 		var out := ((a + b + c) / 3.0) - inside
 		if (b - a).cross(c - a).dot(out) > 0.0:
 			var swap := b
@@ -728,16 +787,71 @@ class _Builder extends RefCounted:
 			var swap_edge := eb
 			eb = ec
 			ec = swap_edge
+			var swap_mark := mb
+			mb = mc
+			mc = swap_mark
 		points.append_array([a, b, c])
 		edges.append_array([ea, eb, ec])
 		sways.append_array([_sway_weight(a), _sway_weight(b), _sway_weight(c)])
 		soots.append_array([_soot_weight(a), _soot_weight(b), _soot_weight(c)])
 		dirts.append_array([_dirt_weight(a), _dirt_weight(b), _dirt_weight(c)])
-		marks.append_array([mark_value, mark_value, mark_value])
+		marks.append_array([mark_value if ma < 0.0 else ma, mark_value if mb < 0.0 else mb, mark_value if mc < 0.0 else mc])
 
 	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, e := 0.0) -> void:
 		tri(a, b, c, inside, e, e, e)
 		tri(a, c, d, inside, e, e, e)
+
+	## Hair cap: the upper part of an ellipsoid whose lower boundary (hairline) is high and side-swept at the front
+	## and low at the sides and back. Strand coordinate (around the crown) goes to the vertex mask.
+	func scalp(center: Vector3, radii: Vector3, rings := 9, sides := 22) -> void:
+		var grid: Array = []
+		for r in rings + 1:
+			var line: Array[Vector3] = []
+			for s in sides:
+				var theta := TAU * float(s) / float(sides)
+				var front := sin(theta)
+				var limit := lerpf(2.3, 1.16, smoothstep(-0.25, 0.85, front)) + 0.24 * cos(theta) * smoothstep(0.1, 0.9, front)
+				var phi := limit * float(r) / float(rings)
+				line.append(center + Vector3(radii.x * sin(phi) * cos(theta), radii.y * cos(phi), radii.z * sin(phi) * sin(theta)))
+			grid.append(line)
+		for r in rings:
+			for s in sides:
+				var n := (s + 1) % sides
+				var u0 := float(s) / float(sides)
+				var u1 := float(s + 1) / float(sides)
+				tri(grid[r][s], grid[r][n], grid[r + 1][n], center, 0.0, 0.0, 0.0, u0, u1, u1)
+				tri(grid[r][s], grid[r + 1][n], grid[r + 1][s], center, 0.0, 0.0, 0.0, u0, u1, u0)
+
+	## A tube along `path` (one ring per point; `radii` = x / depth radius per ring). `tie_rings` are ring indices that
+	## get edge value 0.6 (the shader draws the hair tie there). The strand coordinate (around the tube) goes to the
+	## vertex mask, so strand streaks run along the tube. The last ring is closed.
+	func tube(path: Array[Vector3], radii: Array[Vector2], sides := 8, tie_rings: Array = []) -> void:
+		var count := path.size()
+		var rings: Array = []
+		var edge_of: Array[float] = []
+		for i in count:
+			var tangent := (path[mini(i + 1, count - 1)] - path[maxi(i - 1, 0)]).normalized()
+			var right := (Vector3.RIGHT - tangent * tangent.x).normalized()
+			var fwd := right.cross(tangent).normalized()
+			var ps: Array[Vector3] = []
+			for s in sides:
+				var theta := TAU * float(s) / float(sides)
+				ps.append(path[i] + right * cos(theta) * radii[i].x + fwd * sin(theta) * radii[i].y)
+			rings.append(ps)
+			edge_of.append(0.6 if tie_rings.has(i) else 0.0)
+		for i in count - 1:
+			var inside := (path[i] + path[i + 1]) * 0.5
+			for s in sides:
+				var n := (s + 1) % sides
+				var u0 := float(s) / float(sides)
+				var u1 := float(s + 1) / float(sides)
+				var lo: Array = rings[i]
+				var hi: Array = rings[i + 1]
+				tri(lo[s], lo[n], hi[n], inside, edge_of[i], edge_of[i], edge_of[i + 1], u0, u1, u1)
+				tri(lo[s], hi[n], hi[s], inside, edge_of[i], edge_of[i + 1], edge_of[i + 1], u0, u1, u0)
+		var tip: Array = rings[count - 1]
+		for s in sides:
+			tri(path[count - 1], tip[s], tip[(s + 1) % sides], path[count - 2], 0.0, 0.0, 0.0, 0.5, 0.5, 0.5)
 
 	## Smooth ellipsoid; `edge` is the wear/trim value at the poles, fading to 0 at the equator.
 	func ellipsoid(center: Vector3, radii: Vector3, sides := 12, rings := 6, edge := 0.0) -> void:

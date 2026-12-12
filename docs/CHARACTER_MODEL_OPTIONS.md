@@ -32,3 +32,19 @@ Clip map (UAL1 Standard, `_Loop` suffix is stripped by the importer): idle Idle,
 Weapons mount on `hand_r` (off hand `hand_l`) through the shared `SkeletalCharacterModel` path with grip rotation (90, 0, 90). Bow: `SkeletalBowPose` auto-detects the UE bone names (upperarm_*, lowerarm_*, hand_*, spine_03, Head) and runs the two-bone IK with the hand bone as the chain end; arm reach differs from the KayKit rigs, so the draw pose has only been checked numerically.
 
 The armour kit (`AshArmorKit`, `game/characters/models/quaternius_armor/armor_kit.gd`) is applied when present; without it the body is the bare, unarmoured base.
+
+## Research: replacement bodies with hair and outfits (2026-12-12)
+
+Pages read 2026-12-12; nothing downloaded and nothing added to the repo. Licence evidence is the pack page text; before any adoption, download the free Standard zip into a scratch folder and confirm its contents and the bundled licence file.
+
+| Option | URL | Licence evidence | Hair / outfits | Rig | Open questions |
+| --- | --- | --- | --- | --- | --- |
+| Quaternius Universal Base Characters | https://quaternius.com/packs/universalbasecharacters.html | Page: "CC0 License", "Free to use in personal, educational and commercial projects"; "A portion of the kit is completely free" | 6 bodies (Superhero, Regular, Teen; male and female) and 20 hairstyles; no outfits | Humanoid rig, UAL-compatible, FBX and glTF | The page does not say which part is in the free Standard tier. Check that hair meshes are in it and that the CC0 line covers Standard (the Source tier adds .blend and shaders, no separate licence is stated). |
+| Quaternius Modular Character Outfits - Fantasy | https://quaternius.com/packs/modularcharacteroutfitsfantasy.html | Page: "CC0 License", free for personal, educational and commercial use; "A portion of the kit is completely free" | 12 outfits from 62 modular parts with 3 colour textures each; hair not mentioned (meant for Universal Base Character heads) | Humanoid rig, UAL-compatible, FBX and glTF | Free portion size unspecified: probably a few outfits only. Source tier (.blend) licence not stated separately. |
+| Quaternius Ultimate Modular Women (sibling Men pack exists) | https://quaternius.com/packs/ultimatemodularwomen.html | Page: licence "CC0", "free to use in personal and commercial projects" | 10 characters, 4 swappable parts each; hair and outfits not named | Humanoid rig version included, 24 animations | Older, lower-poly style; may not match the UAL skeleton, so clip retargeting needs a test. |
+
+Findings: all three are Quaternius CC0 packs, and our current body (Superhero, UAL1) is from the same author, so the Universal Base Characters + Outfits - Fantasy pair is the lowest-risk swap (same UE-style skeleton family, UAL clips keep working, AshArmorKit bone names should still match). Hair is the unknown: only Universal Base Characters lists hairstyles.
+
+Current state of this repo (this change): the Quaternius Superhero glTFs ship only eyebrows and eyes (material `MI_Hair_*` is the brow texture), so the female body is bald without a hood. `AshArmorKit` now generates hair (`hair_cap`, `hair_ponytail`, `hair_braid` pieces, material kind `hair`) for the two female kits. All male skins wear a helm that covers the head, so no scalp is visible there.
+
+Recommendation: do not swap now. The procedural hair fixes the bald look at the cost of about 1 day, and the real blocker for "looks ugly" is silhouette and value at the game camera, which a model swap does not fix. Revisit if the owner still dislikes the bodies: download Universal Base Characters Standard to a scratch folder, check hair meshes and licence file, and if present replace `female_rigged.tscn` and the hair pieces with the shipped hair.
