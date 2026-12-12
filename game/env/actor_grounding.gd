@@ -12,6 +12,12 @@ const SHADOW_Y := 0.018
 const RING_Y := 0.026
 const RING_RADIUS := 0.78
 const RING_COLOR := Color(1.0, 0.8, 0.55, 0.5)
+## Art direction (revert: empty this table): the ring is tinted per fighter so the knight and the warden read apart at the game camera.
+const FIGHTER_RING_COLORS := {
+	&"warden": Color(0.5, 0.78, 1.0, 0.6),
+	&"kagari": Color(0.78, 0.55, 1.0, 0.55),
+	&"nokori": Color(1.0, 0.5, 0.2, 0.55),
+}
 const FILL_OFFSET := Vector3(0.0, 2.3, 1.9) # metres from the player, rotated to the camera's side
 
 var _arena: Node
@@ -19,6 +25,8 @@ var _quads: Array[MeshInstance3D] = []
 var _light: OmniLight3D
 var _fill: OmniLight3D
 var _ring: MeshInstance3D
+var _ring_mat: StandardMaterial3D
+var _ring_for: StringName = &""
 static var _ring_tex: ImageTexture
 
 func _ready() -> void:
@@ -70,6 +78,7 @@ func _ready() -> void:
 	ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	ring_mat.albedo_color = RING_COLOR
 	ring_mat.albedo_texture = ring_texture()
+	_ring_mat = ring_mat
 	ring_mat.disable_receive_shadows = true
 	var ring_mesh := QuadMesh.new()
 	ring_mesh.size = Vector2(RING_RADIUS * 2.0, RING_RADIUS * 2.0)
@@ -120,11 +129,19 @@ func _place_hero_readability(at: Vector3) -> void:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	var yaw := cam.global_rotation.y if cam != null else 0.0
 	_fill.global_position = at + Vector3(0.0, FILL_OFFSET.y, 0.0) + Vector3(0.0, 0.0, FILL_OFFSET.z).rotated(Vector3.UP, yaw)
+	var fighter: StringName = _fighter_of(_arena.get("player"))
+	if fighter != _ring_for:
+		_ring_for = fighter
+		_ring_mat.albedo_color = FIGHTER_RING_COLORS.get(fighter, RING_COLOR)
 	var h := maxf(at.y, 0.0)
 	_ring.visible = h < 1.2
 	_ring.global_position = Vector3(at.x, RING_Y, at.z)
 	var k := 1.0 / (1.0 + h * 0.9)
 	_ring.scale = Vector3(k, 1.0, k)
+
+## The fighter id CharacterRegistry.apply_to stamped on the player (no file read per frame).
+func _fighter_of(player: Variant) -> StringName:
+	return StringName(player.get_meta("character_id", &"")) if player is Node else &""
 
 ## Shadow shrinks and fades with height above the floor (jumps, launches).
 func _place(slot: int, pos: Vector3, radius: float) -> int:
