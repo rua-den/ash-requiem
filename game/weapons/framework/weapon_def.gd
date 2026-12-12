@@ -70,6 +70,21 @@ const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"li
 @export var pose_overrides: Dictionary = {}
 @export var trail: WeaponTrailStyle
 
+## Guard pose (AshGuardPoses): directions are Vector3(right, up, forward) relative to the body and give where the weapon's
+## long axis (hilt to tip) points. Keys: "main" (right hand), "off" (left hand, optional), "reach" >= 0 (pulls a chain rig
+## taut). Empty = the default weapon's pose.
+@export var guard_pose: Dictionary = {}
+## style_event -> status/posture profile applied to an enemy the action hits (read by EnemyStatus). Keys of a profile:
+## posture_gain (float), burn {dps, seconds}, chill {slow 0..1, seconds}, grapple {pull_m}.
+@export var status_profiles: Dictionary = {}
+## True when the rig animates the attack itself (a bow draw): the rigged body plays idle instead of a melee swing clip.
+@export var rig_drives_attack := false
+## Rigged-body (superhero / UAL) attack clips, as clip kinds the body animator resolves: sword | jab | cross | cast.
+## light cycles by combo step; empty = the animator default. Heavy, dive, spin and orbit actions use heavy, counters use counter.
+@export var body_light_clips: Array[StringName] = []
+@export var body_heavy_clip: StringName = &"sword"
+@export var body_counter_clip: StringName = &"jab"
+
 ## dash/heavy/charge/grapple/light/finish from the action tags, falling back to the id text.
 static func role_of(action: CombatAction) -> StringName:
 	if action == null:

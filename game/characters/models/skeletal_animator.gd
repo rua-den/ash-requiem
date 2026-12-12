@@ -154,7 +154,7 @@ func _physics_process(delta: float) -> void:
 		vel = _motor.get("velocity")
 	var speed := Vector2(vel.x, vel.z).length()
 	if label.begins_with("attack:") or label == "slam":
-		if _bow_equipped():
+		if _rig_drives_attack():
 			# Archery: the base pose holds still and SkeletalBowPose raises, draws and releases the arms.
 			_instance_id = -1
 			_play(IDLE, K_IDLE, 1.0)
@@ -192,11 +192,12 @@ func _physics_process(delta: float) -> void:
 func _spec_for(action_id: String) -> Array:
 	return attack_spec(action_id)
 
-func _bow_equipped() -> bool:
+## True when the equipped weapon's rig animates the attack itself (WeaponDef.rig_drives_attack).
+func _rig_drives_attack() -> bool:
 	if not _player.has_method("active_weapon"):
 		return false
 	var def: Variant = _player.call("active_weapon")
-	return def != null and StringName(def.get("id")) == &"bow"
+	return def != null and bool(def.get("rig_drives_attack"))
 
 func _attack(label: String) -> void:
 	var runner: Variant = _player.get("action_runner")

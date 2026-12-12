@@ -9,7 +9,9 @@ const ALL := {
 	&"chain_whip": "res://game/weapons/chain_whip/chain_whip.tres",
 	&"bow": "res://game/weapons/bow/bow.tres",
 }
-const DEFAULT_SLOTS: Array[StringName] = [&"katana", &"gauntlets"]
+## The fallback weapon: guard pose, previews and default loadout slot 1.
+const DEFAULT_ID := &"katana"
+const DEFAULT_SLOTS: Array[StringName] = [DEFAULT_ID, &"gauntlets"]
 const SECTION := "loadout"
 
 static var config_path := "user://loadout.cfg"
@@ -19,6 +21,14 @@ static var _cache: Dictionary = {}
 
 static func is_available(id: StringName) -> bool:
 	return overrides.has(id) or (ALL.has(id) and ResourceLoader.exists(String(ALL[id])))
+
+## Merged status profile for an action's style_event across every weapon ({} when none declares one).
+static func status_profile(style: String) -> Dictionary:
+	for id in owned_ids():
+		var def := get_def(id)
+		if def != null and def.status_profiles.has(style):
+			return def.status_profiles[style] as Dictionary
+	return {}
 
 static func get_def(id: StringName) -> WeaponDef:
 	if overrides.has(id):

@@ -15,7 +15,7 @@ static func mount_weapon(player: Node, chibi: bool) -> void:
 	var sword := player.get_node_or_null(SWORD_PATH) as Node3D
 	if sword == null:
 		return
-	var def := WeaponRegistry.get_def(&"katana")
+	var def := WeaponRegistry.get_def(WeaponRegistry.DEFAULT_ID)
 	if def == null or def.rig_scene == null:
 		return
 	for mesh_name in BUILTIN_SWORD_MESHES:

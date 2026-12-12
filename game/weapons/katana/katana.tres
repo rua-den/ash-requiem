@@ -22,6 +22,9 @@ element = &"none"
 actions = Array[ExtResource("2_action")]([ExtResource("3_opener"), ExtResource("4_follow"), ExtResource("5_finish"), ExtResource("6_heavy"), ExtResource("7_heavy_neutral"), ExtResource("8_dash")])
 animation_library = ExtResource("9_anims")
 rig_scene = ExtResource("10_rig")
+guard_pose = {
+"main": Vector3(-0.55, 0.75, 0.35)
+}
 opener_id = &"light_opener"
 neutral_heavy_id = &"heavy_neutral"
 dash_action_id = &"dash_attack"

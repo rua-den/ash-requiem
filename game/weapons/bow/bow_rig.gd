@@ -59,6 +59,9 @@ func _ready() -> void:
 	# World-placed every frame from the hand bone, so the weapon mount moving after this node's update never drags it.
 	bow.root.top_level = true
 
+func guard_pose_root() -> Node3D:
+	return bow.root if bow != null else null
+
 func on_equipped(player: Node) -> void:
 	_player = player
 	visible = true

@@ -35,11 +35,8 @@ const SWORD := ["Sword_Attack", 0.255, 0.85]
 const JAB := ["Punch_Jab", 0.183, 0.80]
 const CROSS := ["Punch_Cross", 0.192, 0.85]
 const CAST := ["Spell_Simple_Shoot", 0.12, 0.95]
-const LIGHTS_BY_WEAPON := {
-	"gauntlets": [JAB, CROSS],
-	"twin_blades": [SWORD, JAB, SWORD, CROSS],
-	"chain_whip": [SWORD],
-}
+## Clip kinds a WeaponDef names in body_light_clips / body_heavy_clip / body_counter_clip.
+const CLIP_KINDS := {&"sword": SWORD, &"jab": JAB, &"cross": CROSS, &"cast": CAST}
 const S_ACTION_CLIPS := {
 	&"light_opener": SWORD, &"light_follow": SWORD, &"light_finish": SWORD,
 	&"heavy_neutral": SWORD, &"heavy_finish": SWORD, &"dash_attack": SWORD,
@@ -79,14 +76,16 @@ static func superhero_spec(action_id: String) -> Array:
 		if action_id[i] < "0" or action_id[i] > "9":
 			break
 		digits = action_id[i] + digits
-	for weapon in LIGHTS_BY_WEAPON:
-		if action_id.begins_with(weapon):
-			if action_id.contains("heavy") or action_id.contains("dive") or action_id.contains("spin") or action_id.contains("orbit"):
-				return SWORD if weapon != "gauntlets" else CAST
-			if action_id.contains("counter"):
-				return JAB
-			var cycle: Array = LIGHTS_BY_WEAPON[weapon]
-			return cycle[(maxi(int(digits), 1) - 1) % cycle.size()] if digits != "" else cycle[0]
+	for id in WeaponRegistry.owned_ids():
+		var def := WeaponRegistry.get_def(id)
+		if def == null or def.body_light_clips.is_empty() or not action_id.begins_with(String(id)):
+			continue
+		if action_id.contains("heavy") or action_id.contains("dive") or action_id.contains("spin") or action_id.contains("orbit"):
+			return CLIP_KINDS[def.body_heavy_clip]
+		if action_id.contains("counter"):
+			return CLIP_KINDS[def.body_counter_clip]
+		var cycle := def.body_light_clips
+		return CLIP_KINDS[cycle[(maxi(int(digits), 1) - 1) % cycle.size()] if digits != "" else cycle[0]]
 	return SWORD
 
 func _spec_for(action_id: String) -> Array:
@@ -103,7 +102,7 @@ func _physics_process(delta: float) -> void:
 		vel = _motor.get("velocity")
 	var speed := Vector2(vel.x, vel.z).length()
 	if label.begins_with("attack:") or label == "slam":
-		if _bow_equipped():
+		if _rig_drives_attack():
 			_instance_id = -1
 			_play(S_IDLE, K_IDLE, 1.0)
 			return

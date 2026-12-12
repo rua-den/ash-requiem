@@ -39,7 +39,7 @@ func _frames(n: int) -> void:
 func _main_hand_tip(id: StringName, presenter: AshGuardPresenter) -> Array:
 	var sword := _player.get_node("Motor/ArmRig/Forearm/Sword") as Node3D
 	if id == &"bow":
-		var bow_root := presenter._bow_root()
+		var bow_root := presenter._pose_root()
 		return [bow_root.global_position, bow_root.global_transform * Vector3(-0.07, 0.58, 0.0)]
 	for child in sword.get_children(): # the rig's own trail markers are the visual hilt and tip
 		if child is WeaponRig and (child as WeaponRig).visible:
@@ -84,8 +84,8 @@ func _run() -> void:
 	_check((-motor.global_basis.z).dot(motor.facing) > 0.9, "motor -Z is the facing direction")
 	# data table: every weapon has a pose and the default exists
 	for id in WEAPONS:
-		_check(AshGuardPoses.POSES.has(id), "pose data for %s" % id)
-	_check(AshGuardPoses.for_weapon(&"unknown_weapon") == AshGuardPoses.POSES[AshGuardPoses.DEFAULT_ID], "unknown weapon falls back to katana pose")
+		_check(not WeaponRegistry.get_def(id).guard_pose.is_empty(), "pose data for %s" % id)
+	_check(AshGuardPoses.for_weapon(&"unknown_weapon") == WeaponRegistry.get_def(WeaponRegistry.DEFAULT_ID).guard_pose, "unknown weapon falls back to the default weapon pose")
 
 	for id in WEAPONS:
 		var loadout := WeaponRegistry.build_loadout([id])
@@ -104,7 +104,7 @@ func _run() -> void:
 		var tip: Vector3 = main[1]
 		_check(tip.y > (main[0] as Vector3).y + 0.05, "%s tip above the hand (%.2f vs %.2f)" % [id, tip.y, (main[0] as Vector3).y])
 		_check((tip - torso).dot(forward) > 0.05 or id == &"bow", "%s tip in front of the torso (%.2f)" % [id, (tip - torso).dot(forward)])
-		var guard_aim := presenter._bow_root().global_basis.x if id == &"bow" else Vector3.ZERO
+		var guard_aim := presenter._pose_root().global_basis.x if id == &"bow" else Vector3.ZERO
 		var blade := ((tip - (main[0] as Vector3))).normalized()
 		if id == &"bow":
 			_check(absf(blade.y) > 0.95, "bow held upright (y %.2f)" % blade.y)
@@ -131,7 +131,7 @@ func _run() -> void:
 		presenter._process(0.0)
 		var released := _main_hand_tip(id, presenter)
 		var rb := ((released[1] as Vector3) - (released[0] as Vector3)).normalized()
-		var moved := rb.distance_to(blade) if id != &"bow" else presenter._bow_root().global_basis.x.distance_to(guard_aim)
+		var moved := rb.distance_to(blade) if id != &"bow" else presenter._pose_root().global_basis.x.distance_to(guard_aim)
 		_check(moved > 0.2, "%s pose relaxes after guard (delta %.2f)" % [id, moved])
 
 	print("GUARD_POSE_SMOKE failures=%d %s" % [_failures.size(), str(_failures)])

@@ -141,6 +141,9 @@ func _restyle_handle(steel: ShaderMaterial) -> void:
 	if pommel != null:
 		pommel.material_override = steel
 
+func guard_reach_adjustable() -> bool:
+	return true
+
 func on_action(_action_id: StringName, phase: String, _elapsed: float) -> void:
 	if phase == "active":
 		_flare = maxf(_flare, 0.5)

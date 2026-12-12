@@ -3,7 +3,7 @@ extends Node3D
 ## Burn / chill / shatter state for one enemy (AshGrunt and AshElite), plus its visuals.
 ##
 ## Status data rides on the hit event. CombatActionValidator only allows the seven declared payload
-## keys, so weapon actions name their effect through style_event and PROFILES maps it; a hit event may
+## keys, so weapon actions name their effect through style_event and the weapon's WeaponDef.status_profiles maps it; a hit event may
 ## also carry an explicit "status" dictionary and/or "posture_gain" which win over the table.
 ##
 ## Profile keys: posture_gain (float), burn {dps, seconds}, chill {slow 0..1, seconds}, grapple {pull_m}.
@@ -16,32 +16,6 @@ const SHATTER_POSTURE := 20.0
 const MIN_SPEED_SCALE := 0.15
 const BURN_STYLE := "burn_tick"
 const SHATTER_STYLE := "shatter"
-
-const FIRE := {"burn": {"dps": 5.0, "seconds": 3.0}}
-const ICE := {"chill": {"slow": 0.4, "seconds": 3.0}}
-const BOTH := {"burn": {"dps": 5.0, "seconds": 3.0}, "chill": {"slow": 0.4, "seconds": 3.0}}
-
-const PROFILES := {
-	"gauntlets_light_1_hit": {"posture_gain": 10.0},
-	"gauntlets_light_2_hit": {"posture_gain": 10.0},
-	"gauntlets_light_3_hit": {"posture_gain": 10.0},
-	"gauntlets_light_finish_hit": {"posture_gain": 18.0},
-	"gauntlets_heavy_rise_hit": {"posture_gain": 20.0},
-	"gauntlets_heavy_rise_2_hit": {"posture_gain": 35.0},
-	"gauntlets_heavy_dive_hit": {"posture_gain": 55.0},
-	"gauntlets_dash_attack_hit": {"posture_gain": 15.0},
-	"gauntlets_heavy_counter_hit": {"posture_gain": 45.0},
-	"twin_blades_light_1_hit": FIRE,
-	"twin_blades_light_2_hit": ICE,
-	"twin_blades_light_3_hit": FIRE,
-	"twin_blades_light_4_hit": ICE,
-	"twin_blades_light_finish_hit": FIRE,
-	"twin_blades_heavy_orbit_hit": BOTH,
-	"twin_blades_dash_attack_hit": BOTH,
-	"chain_whip_heavy_grapple_hit": {"grapple": {"pull_m": 1.2}},
-	"chain_whip_dash_attack_hit": {"posture_gain": 12.0},
-	"chain_whip_heavy_spin_hit": {"posture_gain": 14.0},
-}
 
 var host: Node3D
 var burn_dps := 0.0
@@ -64,8 +38,9 @@ static func attach(p_host: Node3D) -> EnemyStatus:
 static func profile_for(event: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	var style := String(event.get("style_event", ""))
-	if PROFILES.has(style):
-		out = (PROFILES[style] as Dictionary).duplicate(true)
+	var declared := WeaponRegistry.status_profile(style)
+	if not declared.is_empty():
+		out = declared.duplicate(true)
 	var explicit: Variant = event.get("status", null)
 	if explicit is Dictionary:
 		out.merge(explicit, true)
