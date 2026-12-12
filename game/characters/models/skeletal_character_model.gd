@@ -38,6 +38,8 @@ var animation_player: AnimationPlayer
 var hand_attachment: BoneAttachment3D
 var offhand_attachment: BoneAttachment3D
 var animator: SkeletalAnimator
+## Smooth turn and lean of the visual (AshBodyPoise).
+var body_poise: AshBodyPoise
 ## Archery arm pose (IK over the clips); BowRig drives it while the bow is equipped. Null when the rig lacks arm bones.
 var bow_pose: SkeletalBowPose
 var _player: Node
@@ -91,6 +93,11 @@ func _ready() -> void:
 	animator.name = "SkeletalAnimator"
 	add_child(animator)
 	animator.setup(animation_player, _player)
+	if _player != null:
+		body_poise = AshBodyPoise.new()
+		body_poise.name = "BodyPoise"
+		add_child(body_poise)
+		body_poise.setup(self, visual, _player)
 	skeleton.skeleton_updated.connect(_mount_weapons)
 
 ## Finds the skeleton and AnimationPlayer in the instantiated model. Subclasses with clips in a separate file override this.

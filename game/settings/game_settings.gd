@@ -104,6 +104,13 @@ static func rumble_percent() -> int:
 static func set_rumble_percent(p: int) -> void:
 	_store("rumble_percent", clampi(p, 0, 100))
 
+## Set once the guided tutorial has been finished (drives the NEW tag on its menu button).
+static func tutorial_completed() -> bool:
+	return bool(_cached("tutorial_completed", false))
+
+static func set_tutorial_completed(on: bool) -> void:
+	_store("tutorial_completed", on)
+
 # --- screen / resolution helpers ------------------------------------------
 
 static func screen_size() -> Vector2i:

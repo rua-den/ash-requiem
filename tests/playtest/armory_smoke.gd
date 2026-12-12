@@ -32,7 +32,7 @@ func _run() -> void:
 	root.add_child(menu)
 	await _frames(3)
 	var buttons: Array = menu.buttons
-	_check(buttons.size() == 6, "menu has 6 buttons (got %d)" % buttons.size())
+	_check(buttons.size() == 7, "menu has 7 buttons (got %d)" % buttons.size())
 	var armory_button: Button = buttons[3]
 	_check(armory_button.text == "ARMORY", "button after ENDLESS is ARMORY")
 	armory_button.pressed.emit()

@@ -9,6 +9,9 @@ const LOG_DIR := "user://playtest_logs"
 static var log_dir := LOG_DIR
 static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
+## `move_blocked`: a move input held this many ticks while the motor covered less than MOVE_BLOCKED_MIN_M.
+const MOVE_BLOCKED_TICKS := 60
+const MOVE_BLOCKED_MIN_M := 0.15
 const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J", KEY_K: "K", KEY_F: "F", KEY_L: "L", KEY_Q: "Q", KEY_TAB: "Tab", KEY_R: "R", KEY_ESCAPE: "Esc", KEY_F1: "F1", KEY_H: "H"}
 
 var arena: Node
@@ -22,6 +25,9 @@ var _last_decision_key := ""
 var _last_wave := 0
 var _last_paused := false
 var _grunt_states: Dictionary = {}
+var _blocked_ticks := 0
+var _blocked_start := Vector3.ZERO
+var _blocked_logged := false
 var _grunt_hp: Dictionary = {}
 var _stats := {
 	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0, "invulnerable": 0},
@@ -159,6 +165,7 @@ func _physics_process(delta: float) -> void:
 		_write({"event": "wave_start", "wave": wave})
 	if player != null and is_instance_valid(player):
 		_poll_player(player)
+		_watch_move_blocked(player)
 	_poll_grunts()
 	_sample_timer += delta
 	if _sample_timer >= SAMPLE_INTERVAL:
@@ -193,6 +200,48 @@ func _poll_player(player: Node) -> void:
 				if decision in ["reject", "drop"]:
 					var r := String(d.get("reason", ""))
 					_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
+
+## Logs `move_blocked` once per episode: move input held >= 1 s but the motor barely moved. Carries what is needed to
+## tell an input problem (held actions, direction) from a gameplay state (state, lock) from a collision (collider).
+func _watch_move_blocked(player: Node) -> void:
+	var collector: Node = player.get("collector")
+	var motor := player.get_node_or_null("Motor") as CharacterBody3D
+	if collector == null or motor == null or get_tree().paused or bool(collector.get("input_gated")) or collector.get_direction().length() < 0.5:
+		_blocked_ticks = 0
+		_blocked_logged = false
+		return
+	var here := motor.global_position
+	if _blocked_ticks == 0 or Vector2(here.x - _blocked_start.x, here.z - _blocked_start.z).length() >= MOVE_BLOCKED_MIN_M:
+		_blocked_ticks = 1
+		_blocked_start = here
+		_blocked_logged = false
+		return
+	_blocked_ticks += 1
+	if _blocked_ticks < MOVE_BLOCKED_TICKS or _blocked_logged:
+		return
+	_blocked_logged = true
+	_stats["move_blocked"] = int(_stats.get("move_blocked", 0)) + 1
+	var collider := {}
+	if motor.get_slide_collision_count() > 0:
+		var hit := motor.get_slide_collision(0)
+		var body := hit.get_collider() as Object
+		if body != null:
+			collider = {"name": String((body as Node).name) if body is Node else str(body), "class": body.get_class(), "layer": int(body.get("collision_layer")) if body.get("collision_layer") != null else -1, "normal": _v(hit.get_normal())}
+	var selector: Variant = arena.get("selector")
+	var feedback: Dictionary = player.get_feedback_state() if player.has_method("get_feedback_state") else {}
+	var nearest := -1.0
+	for g in arena.get("grunts"):
+		if is_instance_valid(g) and g is Node3D:
+			var d := (g as Node3D).global_position.distance_to(here)
+			nearest = d if nearest < 0.0 else minf(nearest, d)
+	_write({"event": "move_blocked", "ticks": _blocked_ticks, "player_state": _player_state(),
+		"locked_id": int(selector.get_locked_id()) if selector != null and selector.has_method("get_locked_id") else 0,
+		"held": collector.get_held_actions() if collector.has_method("get_held_actions") else [],
+		"direction": [snappedf(collector.get_direction().x, 0.01), snappedf(collector.get_direction().y, 0.01)],
+		"velocity": _v(motor.velocity), "pos": _v(here), "on_floor": motor.is_on_floor(), "collider": collider,
+		"motor_reason": String(motor.get("last_step_reason")), "committed": bool(feedback.get("committed", false)),
+		"airborne": bool(feedback.get("airborne", false)), "nearest_enemy_m": snappedf(nearest, 0.01),
+		"hp": player.get("health")})
 
 func _poll_grunts() -> void:
 	for g in arena.get("grunts"):

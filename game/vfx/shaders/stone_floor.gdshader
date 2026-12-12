@@ -26,6 +26,11 @@ uniform float dust_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 dust_color : source_color = vec4(0.5, 0.49, 0.5, 1.0);
 // pulls the whole floor toward its mean tone (0 = off) so props, enemies and telegraphs read against it
 uniform float flatten : hint_range(0.0, 1.0) = 0.0;
+// micro relief: perturbs the normal from a cheap height field (0 = off, used on the low tier)
+uniform float relief : hint_range(0.0, 1.0) = 0.0;
+// emissive weight of the engraved ritual marks and of the glowing tile seams
+uniform float glyph_emit : hint_range(0.0, 2.0) = 0.14;
+uniform float seam_glow : hint_range(0.0, 2.0) = 0.0;
 varying vec3 wpos;
 
 float sdbox(vec2 p, vec2 c, vec2 hs) {
@@ -182,8 +187,26 @@ void fragment() {
 		col = mix(col, dust_color.rgb * (0.8 + 0.4 * n), clamp((drift * 0.5 + speck) * (1.0 - clamp(mark_v * 1.5, 0.0, 1.0)), 0.0, 0.7));
 	}
 	col = mix(col, vec3(0.17, 0.165, 0.18), flatten);
+	// glowing seams: live stretches of the tile grout breathe like banked embers
+	float seam = 0.0;
+	if (seam_glow > 0.0 && grid_strength > 0.0) {
+		float live_s = smoothstep(0.5, 0.8, fbm(p * 0.5 + 91.0 + TIME * 0.04));
+		float rim_s = mix(0.25, 1.0, smoothstep(6.0, 12.0, r));
+		seam = line * live_s * rim_s * seam_glow * (0.7 + 0.3 * sin(TIME * 1.1 + tile_rand * 6.0)) * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0));
+	}
 	ALBEDO = col;
-	ROUGHNESS = mix(mix(0.88, 0.7, n), 0.12, pud);
+	float rough_v = mix(mix(0.88, 0.7, n), 0.12, pud);
+	if (relief > 0.0 && abs(wn.y) > 0.5) {
+		vec2 q = p * 5.0;
+		float e0 = 0.12;
+		float h0 = vnoise(q) * 0.65 + vnoise(q * 2.7) * 0.35;
+		float hx = vnoise(q + vec2(e0, 0.0)) * 0.65 + vnoise((q + vec2(e0, 0.0)) * 2.7) * 0.35;
+		float hz = vnoise(q + vec2(0.0, e0)) * 0.65 + vnoise((q + vec2(0.0, e0)) * 2.7) * 0.35;
+		vec3 pn = normalize(vec3(-(hx - h0) / e0 * relief * 0.35, 1.0, -(hz - h0) / e0 * relief * 0.35));
+		NORMAL = normalize((VIEW_MATRIX * vec4(pn, 0.0)).xyz);
+		rough_v = clamp(rough_v + (h0 - 0.5) * 0.25 * relief, 0.1, 1.0);
+	}
+	ROUGHNESS = rough_v;
 	SPECULAR = mix(0.35, 0.9, pud);
-	EMISSION = crack_color.rgb * ember * 0.9 + ring_color.rgb * ring * 0.2 + puddle_tint.rgb * pud * 0.5 + glyph_color.rgb * glow * 0.14 + glyph_color.rgb * (1.0 - smoothstep(0.0, 0.6, edge_e)) * step(0.001, edge_half) * 0.25;
+	EMISSION = crack_color.rgb * ember * 0.9 + crack_color.rgb * seam * 0.55 + ring_color.rgb * ring * 0.2 + puddle_tint.rgb * pud * 0.5 + glyph_color.rgb * glow * glyph_emit + glyph_color.rgb * (1.0 - smoothstep(0.0, 0.6, edge_e)) * step(0.001, edge_half) * 0.25;
 }

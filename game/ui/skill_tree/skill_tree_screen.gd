@@ -17,6 +17,14 @@ const STYLE_BLURB: Dictionary = {
 	SkillNode.Style.VIGIL: "guard, Issen, survival",
 	SkillNode.Style.PYRE: "souls, style",
 }
+## One line per Style: how Mastery xp is earned (mirrors MasteryTracker).
+const MASTERY_HINT: Dictionary = {
+	SkillNode.Style.EDGE: "Earned by variety and aerial hits",
+	SkillNode.Style.VIGIL: "Earned by perfect guards and Issen",
+	SkillNode.Style.PYRE: "Earned by absorbs under pressure",
+}
+const NODE_ROW_HEIGHT := 36.0
+const NODE_ROW_HEIGHT_GATED := 52.0
 const STATUS_TEXT: Dictionary = {
 	SkillRuntime.Status.OWNED: "OWNED",
 	SkillRuntime.Status.AVAILABLE: "READY TO BUY",
@@ -42,7 +50,13 @@ var _body: HBoxContainer
 var _built := false
 var _respec_armed := false
 var _action_buttons: Array[Button] = []
-var _mastery_labels: Dictionary = {}
+## Style -> {rank: Label, bar: ProgressBar, xp: Label, ranks: Label, hint: Label} of the Mastery panel in each column header.
+var mastery_ui: Dictionary = {}
+## node id -> the second-line Label of a node button (Mastery reason or NEW tag).
+var gate_labels: Dictionary = {}
+## Style -> Mastery rank the player has already seen; nodes unlocked above it carry a NEW tag. Rank 0 = every rank-gated
+## node that is reachable now but not yet bought. A caller that knows the rank before a run (results screen) may set it.
+var seen_ranks: Dictionary = {}
 var _detail_name: Label
 var _detail_meta: Label
 var _detail_status: Label
@@ -199,15 +213,54 @@ func _build_column(style: SkillNode.Style) -> Control:
 	var title := AshStatWidgets.label(AshUiTheme.spaced(String(SkillNode.STYLE_NAMES[style])), 22, EMBER if enabled else DIM, true)
 	box.add_child(title)
 	box.add_child(AshStatWidgets.label(String(STYLE_BLURB[style]) + ("" if enabled else "   (soon)"), 12, MUTED if enabled else DIM))
-	var mastery := AshStatWidgets.label("", 12, MUTED)
-	_mastery_labels[style] = mastery
-	box.add_child(mastery)
+	box.add_child(_build_mastery_panel(style))
 	var list := VBoxContainer.new()
 	list.name = "Nodes"
 	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	list.add_theme_constant_override("separation", 4)
+	list.add_theme_constant_override("separation", 3)
 	box.add_child(list)
 	return box
+
+func _build_mastery_panel(style: SkillNode.Style) -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "Mastery"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := AshUiTheme.style(Color(0.06, 0.045, 0.055, 0.6), Color(0.45, 0.32, 0.29, 0.5), 2)
+	look.content_margin_left = 10.0
+	look.content_margin_right = 8.0
+	look.content_margin_top = 4.0
+	look.content_margin_bottom = 5.0
+	panel.add_theme_stylebox_override("panel", look)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 2)
+	panel.add_child(box)
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(top)
+	top.add_child(AshStatWidgets.label("MASTERY", 11, MUTED))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(spacer)
+	var rank := AshStatWidgets.label("", 14, GOLD, true)
+	top.add_child(rank)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 8)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_stylebox_override("background", AshUiTheme.style(Color(0.12, 0.09, 0.1, 0.9), Color(0.45, 0.32, 0.29, 0.5), 0, 1))
+	bar.add_theme_stylebox_override("fill", AshUiTheme.style(EMBER, EMBER, 0))
+	box.add_child(bar)
+	var xp := AshStatWidgets.label("", 12, INK)
+	box.add_child(xp)
+	var ranks := AshStatWidgets.label("", 11, MUTED)
+	box.add_child(ranks)
+	var hint := AshStatWidgets.label(String(MASTERY_HINT[style]), 11, MUTED)
+	hint.clip_text = true
+	box.add_child(hint)
+	mastery_ui[style] = {"rank": rank, "bar": bar, "xp": xp, "ranks": ranks, "hint": hint}
+	return panel
 
 func _build_detail() -> Control:
 	var panel := PanelContainer.new()
@@ -262,6 +315,7 @@ func _row_key(node: SkillNode) -> String:
 
 func _build_nodes() -> void:
 	node_buttons.clear()
+	gate_labels.clear()
 	columns.clear()
 	for i in STYLE_ORDER.size():
 		var list: VBoxContainer = _body.get_child(i).get_node("Nodes")
@@ -274,13 +328,24 @@ func _build_nodes() -> void:
 		for node in nodes:
 			var b := Button.new()
 			b.name = "Node_%s" % node.id
-			b.custom_minimum_size = Vector2(0, 38)
+			b.custom_minimum_size = Vector2(0, NODE_ROW_HEIGHT)
 			b.focus_mode = Control.FOCUS_ALL
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.clip_text = true
 			b.pressed.connect(_on_node_pressed.bind(node.id))
 			b.focus_entered.connect(select.bind(node.id))
+			var gate := AshStatWidgets.label("", 12, MUTED)
+			gate.name = "Gate"
+			gate.clip_text = true
+			gate.visible = false
+			gate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+			gate.offset_left = 16.0
+			gate.offset_right = -3.0
+			gate.offset_top = -23.0
+			gate.offset_bottom = -5.0
+			b.add_child(gate)
+			gate_labels[node.id] = gate
 			list.add_child(b)
 			node_buttons[node.id] = b
 			col.append(b)
@@ -328,13 +393,28 @@ func refresh() -> void:
 		return
 	cinder_label.text = "CINDERS  %d" % profile.cinders
 	for style in STYLE_ORDER:
-		var rank := profile.mastery_rank(style, tree)
-		var xp := int(profile.mastery_xp.get(String(SkillNode.STYLE_NAMES[style]), 0))
-		var next := "max" if rank >= tree.max_rank() else "%d / %d xp" % [xp, tree.mastery_xp_thresholds[rank]]
-		(_mastery_labels[style] as Label).text = "Mastery rank %d / %d   %s" % [rank, tree.max_rank(), next]
+		_refresh_mastery_panel(style)
 	for id: StringName in node_buttons:
 		_style_node_button(node_buttons[id], tree.find(id))
 	_refresh_detail()
+
+func _refresh_mastery_panel(style: SkillNode.Style) -> void:
+	var view := mastery_view(style, profile, tree)
+	var ui: Dictionary = mastery_ui[style]
+	(ui["rank"] as Label).text = "RANK %d / %d" % [view["rank"], view["max_rank"]]
+	var bar := ui["bar"] as ProgressBar
+	bar.min_value = 0.0
+	bar.max_value = 1.0
+	bar.step = 0.0
+	bar.value = float(view["ratio"])
+	if int(view["next"]) < 0:
+		(ui["xp"] as Label).text = "%d xp   MAX RANK" % view["xp"]
+	else:
+		(ui["xp"] as Label).text = "%d / %d xp   to rank %d" % [view["xp"], view["next"], int(view["rank"]) + 1]
+	var thresholds: PackedStringArray = []
+	for t in view["thresholds"]:
+		thresholds.append(str(t))
+	(ui["ranks"] as Label).text = "Ranks at %s xp" % " / ".join(thresholds)
 
 func _style_node_button(b: Button, node: SkillNode) -> void:
 	var st := status_of(node)
@@ -365,10 +445,30 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 	b.add_theme_color_override("font_hover_color", INK)
 	b.add_theme_color_override("font_focus_color", INK)
 	b.add_theme_font_size_override("font_size", 14)
-	b.add_theme_stylebox_override("normal", AshUiTheme.style(fill, edge, width))
-	b.add_theme_stylebox_override("hover", AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.75), EMBER, 3))
-	b.add_theme_stylebox_override("focus", AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.6), EMBER, 3))
-	b.add_theme_stylebox_override("pressed", AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.9), EMBER, 4))
+	var gate_text := gate_line(node)
+	var is_new := gate_text.begins_with("NEW")
+	var gate := gate_labels[node.id] as Label
+	gate.text = gate_text
+	gate.visible = gate_text != ""
+	gate.add_theme_color_override("font_color", GOLD if is_new else EMBER if st != SkillRuntime.Status.PENDING else MUTED)
+	b.custom_minimum_size = Vector2(0, NODE_ROW_HEIGHT_GATED if gate_text != "" else NODE_ROW_HEIGHT)
+	if is_new and node != selected:
+		edge = GOLD
+		width = 3
+	var boxes: Array[StyleBoxFlat] = [
+		AshUiTheme.style(fill, edge, width),
+		AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.75), EMBER, 3),
+		AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.6), EMBER, 3),
+		AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.9), EMBER, 4),
+	]
+	for box in boxes:
+		if gate_text != "":
+			box.content_margin_bottom = 24.0
+			box.content_margin_top = 4.0
+	b.add_theme_stylebox_override("normal", boxes[0])
+	b.add_theme_stylebox_override("hover", boxes[1])
+	b.add_theme_stylebox_override("focus", boxes[2])
+	b.add_theme_stylebox_override("pressed", boxes[3])
 
 func _refresh_detail() -> void:
 	respec_button.disabled = profile.unlocked.is_empty()
@@ -384,8 +484,12 @@ func _refresh_detail() -> void:
 		status_text += "   (fork %s)" % String(profile.fork_of(node.id)).to_upper()
 	elif st == SkillRuntime.Status.UNAFFORDABLE:
 		status_text = "NEEDS %d MORE CINDERS" % (node.cost - profile.cinders)
+	elif st == SkillRuntime.Status.LOCKED and mastery_gate_reason(node, profile, tree) != "":
+		status_text = mastery_gate_reason(node, profile, tree).to_upper()
+	elif st == SkillRuntime.Status.AVAILABLE and gate_line(node).begins_with("NEW"):
+		status_text = "READY TO BUY   (NEW: Mastery rank %d reached)" % node.mastery_rank_required
 	_detail_status.text = status_text
-	_detail_status.add_theme_color_override("font_color", GOLD if st == SkillRuntime.Status.OWNED or st == SkillRuntime.Status.AVAILABLE else EMBER if st == SkillRuntime.Status.UNAFFORDABLE else MUTED)
+	_detail_status.add_theme_color_override("font_color", GOLD if st == SkillRuntime.Status.OWNED or st == SkillRuntime.Status.AVAILABLE else EMBER if st == SkillRuntime.Status.UNAFFORDABLE or status_text.begins_with("NEEDS") else MUTED)
 	_detail_text.text = node.description
 	_detail_effects.text = effects_text(node)
 	_detail_needs.text = needs_text(node)
@@ -449,6 +553,41 @@ static func effects_text(node: SkillNode) -> String:
 		return "Fork A:  %s\nFork B:  %s" % [variant_text(node.fork_a), variant_text(node.fork_b)]
 	return "Changes:  %s" % variant_text(node.effects)
 
+## What the Mastery panel of one Style shows, straight from the profile (read-only): rank, max rank, xp, the xp of the
+## next rank (-1 at max), progress 0..1 inside the current rank band and the rank thresholds.
+static func mastery_view(style: SkillNode.Style, p: SkillProfile, t: SkillTree) -> Dictionary:
+	var rank := p.mastery_rank(style, t)
+	var xp := int(p.mastery_xp.get(String(SkillNode.STYLE_NAMES[style]), 0))
+	var next := -1 if rank >= t.max_rank() else t.mastery_xp_thresholds[rank]
+	var floor_xp := 0 if rank == 0 else t.mastery_xp_thresholds[rank - 1]
+	var ratio := 1.0 if next < 0 else clampf(float(xp - floor_xp) / float(maxi(next - floor_xp, 1)), 0.0, 1.0)
+	return {"rank": rank, "max_rank": t.max_rank(), "xp": xp, "next": next, "ratio": ratio, "thresholds": Array(t.mastery_xp_thresholds)}
+
+## xp still missing for the rank `node` needs (0 when reached).
+static func mastery_missing_xp(node: SkillNode, p: SkillProfile, t: SkillTree) -> int:
+	if node.mastery_rank_required <= 0 or p.mastery_rank(node.style, t) >= node.mastery_rank_required:
+		return 0
+	var xp := int(p.mastery_xp.get(String(node.style_name()), 0))
+	return maxi(t.mastery_xp_thresholds[mini(node.mastery_rank_required, t.max_rank()) - 1] - xp, 0)
+
+## "Needs EDGE Mastery rank 2" while the Style rank is too low, otherwise "".
+static func mastery_gate_reason(node: SkillNode, p: SkillProfile, t: SkillTree) -> String:
+	if node.mastery_rank_required <= 0 or p.mastery_rank(node.style, t) >= node.mastery_rank_required:
+		return ""
+	return "Needs %s Mastery rank %d" % [String(node.style_name()).to_upper(), node.mastery_rank_required]
+
+## The second line of a node button: the Mastery reason with the missing xp, a NEW tag for a rank-gated node that the
+## current rank opened and the player has not bought, or "". Owned nodes and Styles that are not enabled show nothing.
+func gate_line(node: SkillNode) -> String:
+	if profile.is_unlocked(node.id) or not SkillRuntime.ENABLED_STYLES.has(node.style) or node.mastery_rank_required <= 0:
+		return ""
+	var reason := mastery_gate_reason(node, profile, tree)
+	if reason != "":
+		return "%s, %d xp more" % [reason, mastery_missing_xp(node, profile, tree)]
+	if SkillRuntime.is_buyable_kind(node) and node.mastery_rank_required > int(seen_ranks.get(node.style, 0)):
+		return "NEW   Mastery rank %d reached" % node.mastery_rank_required
+	return ""
+
 func needs_text(node: SkillNode) -> String:
 	var lines: PackedStringArray = []
 	for req in node.requires:
@@ -456,7 +595,10 @@ func needs_text(node: SkillNode) -> String:
 		lines.append("Requires %s%s" % [other.display_name if other != null else String(req), "" if not profile.is_unlocked(req) else "   (owned)"])
 	if node.mastery_rank_required > 0:
 		var have := profile.mastery_rank(node.style, tree)
-		lines.append("Needs %s mastery rank %d%s" % [node.style_name(), node.mastery_rank_required, "   (reached)" if have >= node.mastery_rank_required else "   (rank %d now)" % have])
+		if have >= node.mastery_rank_required:
+			lines.append("Needs %s Mastery rank %d   (reached)" % [String(node.style_name()).to_upper(), node.mastery_rank_required])
+		else:
+			lines.append("%s Mastery is rank %d now, %d more xp for rank %d" % [String(node.style_name()).to_upper(), have, mastery_missing_xp(node, profile, tree), node.mastery_rank_required])
 	return "\n".join(lines)
 
 # ------------------------------------------------------------------ input

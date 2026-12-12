@@ -8,7 +8,9 @@ const VERSION := 1
 const SECTION := "skills"
 const PRESET_SLOTS := 3
 
-static var config_path := "user://skills.cfg"
+const DEFAULT_PATH := "user://skills.cfg"
+
+static var config_path := DEFAULT_PATH
 
 var cinders := 0
 ## node id (String) -> fork ("" for unforked nodes, "a" or "b").
@@ -164,13 +166,17 @@ func sanitize(tree: SkillTree) -> void:
 	unlocked = clean
 
 func save(path: String = "") -> int:
+	var target := path if path != "" else config_path
+	# The debug max-profile override must never overwrite the real profile on disk.
+	if SkillTreeFlags.smoke_override() != &"" and target == DEFAULT_PATH:
+		return OK
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "version", VERSION)
 	cfg.set_value(SECTION, "cinders", cinders)
 	cfg.set_value(SECTION, "unlocked", unlocked)
 	cfg.set_value(SECTION, "mastery_xp", mastery_xp)
 	cfg.set_value(SECTION, "presets", presets)
-	return UserConfig.save(cfg, path if path != "" else config_path)
+	return UserConfig.save(cfg, target)
 
 ## Never fails: anything unreadable or malformed yields an empty profile.
 static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProfile:

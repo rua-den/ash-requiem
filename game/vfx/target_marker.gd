@@ -6,8 +6,9 @@ extends Node3D
 
 const RING_RADIUS := 1.15
 const BRACKET_LENGTH := 0.34
-const BRACKET_WIDTH := 0.07
-const LOCK_COLOR := Color(0.55, 0.92, 1.0, 0.85)
+const BRACKET_WIDTH := 0.09
+const CHEVRON_HEIGHT := 2.35
+const LOCK_COLOR := Color(0.6, 0.95, 1.0, 1.0)
 const SPIN_SPEED := 0.9
 const FEET_Y := 0.07
 
@@ -15,6 +16,7 @@ var _selector: AshTargetSelector
 var _camera: Node
 var _resolver: Callable
 var _brackets: Node3D
+var _chevron: MeshInstance3D
 var _clock := 0.0
 var _framed: Node3D
 
@@ -51,6 +53,34 @@ func _ready() -> void:
 			mi.rotation.y = yaw
 			_brackets.add_child(mi)
 
+	# Shape cues that do not depend on colour: a thin full ring under the feet (brackets alone vanish when two
+	# enemies stand shoulder to shoulder) and a white down-pointing chevron over the head, drawn on top of bodies.
+	var ring := TorusMesh.new()
+	ring.inner_radius = RING_RADIUS - 0.16
+	ring.outer_radius = RING_RADIUS - 0.08
+	ring.rings = 32
+	ring.ring_segments = 4
+	var ring_mi := MeshInstance3D.new()
+	ring_mi.mesh = ring
+	ring_mi.scale = Vector3(1.0, 0.05, 1.0)
+	ring_mi.material_override = mat
+	ring_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_brackets.add_child(ring_mi)
+	var chev_mat := StandardMaterial3D.new()
+	chev_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	chev_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.95)
+	chev_mat.no_depth_test = true
+	chev_mat.render_priority = 10
+	chev_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var prism := PrismMesh.new()
+	prism.size = Vector3(0.42, 0.34, 0.04)
+	_chevron = MeshInstance3D.new()
+	_chevron.mesh = prism
+	_chevron.rotation.z = PI
+	_chevron.material_override = chev_mat
+	_chevron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_chevron)
+
 ## World position of the lock brackets' centre (test hook). Always at the target's feet.
 func ring_anchor() -> Vector3:
 	return _brackets.global_position if _brackets != null else global_position
@@ -73,6 +103,7 @@ func _process(delta: float) -> void:
 	_brackets.position = Vector3(0.0, FEET_Y, 0.0)
 	_brackets.rotation.y = _clock * SPIN_SPEED
 	_brackets.scale = Vector3(pulse, 1.0, pulse)
+	_chevron.position = Vector3(0.0, CHEVRON_HEIGHT + 0.08 * sin(_clock * 4.0), 0.0)
 	_frame(target)
 
 func _frame(target: Node3D) -> void:

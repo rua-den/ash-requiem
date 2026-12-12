@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/enemy/models/enemy_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion.glb" id="2_glb"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Blade.gltf" id="3_main"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Small_A.gltf" id="4_off"]
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1_model")
+model = ExtResource("2_glb")
+main_hand = ExtResource("3_main")
+off_hand = ExtResource("4_off")
+model_scale = 1.2
+tint = Color(0.62, 0.6, 0.56, 1)
+rim_color = Color(1, 0.4, 0.2, 1)
+rim_strength = 0.5
+eye_color = Color(1, 0.3, 0.08, 1)
+eye_energy = 4.0
+clip_set = &"melee"

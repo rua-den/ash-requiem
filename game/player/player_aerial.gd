@@ -37,7 +37,7 @@ var _last_vy := 0.0
 func _init(player: Object, p_tuning: AshAerialTuning = null, p_jump_tuning: AshJumpTuning = null) -> void:
 	_p = player
 	jump_tuning = p_jump_tuning if p_jump_tuning != null else AshJumpTuning.shared()
-	tuning = p_tuning if p_tuning != null else AshAerialTuning.shared()
+	tuning = p_tuning if p_tuning != null else SkillRuntime.aerial_tuning(AshAerialTuning.shared())
 
 ## Height of the player above standing height (0 on the ground).
 func height() -> float:

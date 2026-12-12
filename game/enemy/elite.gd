@@ -112,6 +112,9 @@ func _update_bar() -> void:
 func is_broken() -> bool:
 	return state == State.STAGGER
 
+func _attack_tag() -> String:
+	return _kind if _kind == "sweep" or _kind == "lunge" else "combo_%d" % _combo_idx
+
 func get_state_label() -> String:
 	match state:
 		State.DEAD:
@@ -332,14 +335,14 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.APPROACH:
 			if target != null and not player_dead:
-				move = _approach(delta, dir, dist)
+				move = _approach(delta, dir, dist) * speed_mult
 			_face(dir, delta)
 		State.CLOSE:
 			if target == null or player_dead:
 				_end_attack()
 				state = State.APPROACH
 			else:
-				move = _close(delta, dir, dist)
+				move = _close(delta, dir, dist) * speed_mult
 				_face(dir, delta)
 		State.WINDUP:
 			if _kind != "sweep" and _timer < _windup_len * 0.5:

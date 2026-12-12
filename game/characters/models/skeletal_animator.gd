@@ -5,9 +5,18 @@ extends Node
 ## to the model's AnimationPlayer. Attack clips are re-timed so the clip's strike frame lands in
 ## the middle of the CombatAction's active window and the swing ends with the action.
 
-const BLEND_LOCOMOTION := 0.15
-const BLEND_ATTACK := 0.1
-const BLEND_REACT := 0.1
+## Crossfades come from AshAnimTuning (data); `K_*` are the state kinds its tables are keyed by.
+const K_IDLE := &"idle"
+const K_MOVE := &"move"
+const K_GUARD := &"guard"
+const K_ATTACK := &"attack"
+const K_DODGE := &"dodge"
+const K_AIR := &"air"
+const K_LAND := &"land"
+const K_HIT := &"hit"
+const K_DEAD := &"dead"
+## Blend argument meaning "look the crossfade up in the table".
+const AUTO := -1.0
 const RUN_SPEED := 5.0
 const WALK_BELOW := 2.2
 const LOOPED: Array[String] = ["Idle", "Walking_A", "Walking_B", "Walking_C", "Running_A", "Running_B", "Blocking", "Jump_Idle", "2H_Melee_Idle"]
@@ -26,6 +35,11 @@ const LAND_SECONDS := 0.3
 const LAND_MIN_FALL := 3.0
 
 ## Attack clip per action id: [clip, strike fraction (peak hand speed), end fraction (tail not played)].
+## Re-measured with tests/tools/diagnostics/measure_strike_frames.gd (weapon tip / fastest hand, smoothed): the KayKit
+## fractions hold. clip: table -> measured. Slice_Horizontal .25 -> .24, Slice_Diagonal .40 -> .42, Chop .56 -> .55,
+## Stab .25 -> .24, 2H Chop .45 -> .44 (hand) / .51 (tip), 2H Spin .49 -> .48 (hand) / .30 (tip), 2H Slice .36 -> .36,
+## 2H Spinning .40 -> .39. Spellcast_Shoot (enemy caster, .42) is left alone on purpose: its hands peak at .09 but the
+## telegraph needs the arm raise spread across the windup.
 const SLICE_H := ["1H_Melee_Attack_Slice_Horizontal", 0.25, 0.65]
 const SLICE_D := ["1H_Melee_Attack_Slice_Diagonal", 0.40, 0.80]
 const CHOP := ["1H_Melee_Attack_Chop", 0.56, 0.90]
@@ -44,6 +58,12 @@ const ACTION_CLIPS := {
 
 var animation_player: AnimationPlayer
 var current_clip := ""
+## State kind of the clip playing now (a K_* constant).
+var current_kind: StringName = K_IDLE
+## Crossfade table (AshAnimTuning.HERO / ENEMY); subclasses swap it.
+var blend_table: Dictionary = AshAnimTuning.HERO
+## Pose layer on the model's skeleton: snapshot crossfades, breathing and flinch. Null when the rig has no skeleton.
+var pose_layer: AshPoseLayer
 ## Last state this animator resolved, for tests and capture tools.
 var current_state := ""
 var _player: Node
@@ -51,6 +71,8 @@ var _motor: Node
 var _instance_id := -1
 var _last_elapsed := -1.0
 var _land_left := 0.0
+var _last_label := ""
+var _flinch_flip := 1.0
 
 func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	animation_player = player
@@ -60,10 +82,32 @@ func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	for clip in LOOPED:
 		if animation_player.has_animation(clip):
 			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-	animation_player.playback_default_blend_time = BLEND_LOCOMOTION
+	_attach_pose_layer()
 	if _player != null and _player.has_signal("landed"):
 		_player.connect("landed", _on_landed)
-	_play(IDLE, BLEND_LOCOMOTION, 1.0)
+	_play(IDLE, K_IDLE, 1.0)
+
+## Adds the AshPoseLayer as the first modifier on the clips' skeleton (so IK modifiers such as the bow pose run after it).
+func _attach_pose_layer() -> void:
+	animation_player.playback_default_blend_time = 0.0
+	var anim_root := animation_player.get_node_or_null(animation_player.root_node)
+	var skeleton := anim_root.find_child("Skeleton3D", true, false) as Skeleton3D if anim_root != null else null
+	if skeleton == null:
+		return
+	pose_layer = AshPoseLayer.new()
+	pose_layer.name = "PoseLayer"
+	skeleton.add_child(pose_layer)
+	skeleton.move_child(pose_layer, 0)
+
+func _model_scale() -> float:
+	return pose_layer.world_scale() if pose_layer != null else 1.0
+
+## Marks a clip as playing right away with no crossfade (pooled enemy reuse, tests).
+func snap_to(clip: String) -> void:
+	if pose_layer != null:
+		pose_layer.cancel()
+	current_clip = ""
+	_play(clip, K_IDLE, 1.0, true, 0.0)
 
 ## Every clip name this animator can ask for.
 static func required_clips() -> Array[String]:
@@ -113,33 +157,36 @@ func _physics_process(delta: float) -> void:
 		if _bow_equipped():
 			# Archery: the base pose holds still and SkeletalBowPose raises, draws and releases the arms.
 			_instance_id = -1
-			_play(IDLE, BLEND_ATTACK, 1.0)
+			_play(IDLE, K_IDLE, 1.0)
 			return
 		_attack(label)
 		return
 	_instance_id = -1
+	_step_layers(label, speed)
 	match label:
 		"dead":
-			_play(DEATH, BLEND_REACT, 1.0)
+			_play(DEATH, K_DEAD, _death_speed(DEATH))
 		"hitstun":
-			_play(HIT, BLEND_REACT, 1.0)
+			_play(HIT, K_HIT, 1.0)
 		"dodge":
-			_play(DODGE, 0.05, 1.0)
+			_play(DODGE, K_DODGE, 1.0)
 		"guard":
-			_play(GUARD, BLEND_LOCOMOTION, 1.0)
+			_play(GUARD, K_GUARD, 1.0)
 		"issen":
-			_play(STAB[0], BLEND_ATTACK, 2.0)
+			_play(STAB[0], K_ATTACK, 2.0)
 		"zip", "air":
 			_land_left = 0.0
 			var rising := float(_player.call("vertical_velocity")) > 1.0 if _player.has_method("vertical_velocity") else vel.y > 1.0
-			_play(AIR_RISE if label == "air" and rising else AIR, BLEND_LOCOMOTION, 1.0)
+			_play(AIR_RISE if label == "air" and rising else AIR, K_AIR, 1.0)
 		_:
 			if _land_left > 0.0 and speed < WALK_BELOW:
-				_play(LAND, BLEND_REACT, 1.0)
+				_play(LAND, K_LAND, 1.0)
 			elif speed > 0.1:
-				_play(WALK if speed < WALK_BELOW else RUN, BLEND_LOCOMOTION, clampf(speed / (1.6 if speed < WALK_BELOW else RUN_SPEED), 0.7, 1.4))
+				var walking := speed < WALK_BELOW
+				var clip := WALK if walking else RUN
+				_play(clip, K_MOVE, AshAnimTuning.pace_scale(clip, speed, 1.6 if walking else RUN_SPEED, _model_scale()))
 			else:
-				_play(IDLE, BLEND_LOCOMOTION, 1.0)
+				_play(IDLE, K_IDLE, 1.0)
 
 ## Clip spec for an action id; rigs with another clip set override this.
 func _spec_for(action_id: String) -> Array:
@@ -158,8 +205,9 @@ func _attack(label: String) -> void:
 	var spec := _spec_for(action_id)
 	var clip: String = spec[0]
 	if not animation_player.has_animation(clip):
-		_play(IDLE, BLEND_LOCOMOTION, 1.0)
+		_play(IDLE, K_IDLE, 1.0)
 		return
+	_step_layers("attack", 0.0)
 	var length := animation_player.get_animation(clip).length
 	var snap: Dictionary = runner.call("snapshot") if runner != null else {}
 	var elapsed := float(snap.get("elapsed_seconds", 0.0))
@@ -170,7 +218,7 @@ func _attack(label: String) -> void:
 		total = action.startup_seconds + action.active_seconds + action.recovery_seconds
 		strike_t = maxf(action.startup_seconds + action.active_seconds * 0.5, 0.001)
 	if total <= 0.0:
-		_play(clip, BLEND_ATTACK, 1.0)
+		_play(clip, K_ATTACK, 1.0)
 		return
 	var strike: float = spec[1]
 	var end: float = spec[2]
@@ -183,18 +231,47 @@ func _attack(label: String) -> void:
 	var advancing := elapsed > _last_elapsed
 	_last_elapsed = elapsed
 	if fresh:
-		_play(clip, BLEND_ATTACK, seg_clip, true)
+		_play(clip, K_ATTACK, seg_clip, true)
 		animation_player.seek(clampf(target, 0.0, length), false)
 		return
 	animation_player.speed_scale = seg_clip if advancing else 0.0
 	if absf(animation_player.current_animation_position - target) > 0.06:
 		animation_player.seek(clampf(target, 0.0, length), false)
 
-func _play(clip: String, blend: float, speed: float, restart := false) -> void:
+## Plays `clip` as state `kind`. A change of clip (or `restart`) crossfades from the pose on screen over the table's time
+## for (previous kind -> kind); `seconds` overrides the table (0 = hard cut).
+func _play(clip: String, kind: StringName, speed: float, restart := false, seconds := AUTO) -> void:
 	if not animation_player.has_animation(clip):
 		return
 	animation_player.speed_scale = speed
 	if current_clip == clip and not restart:
 		return  # looped clips keep running; one-shots (hit, death, jump start) hold their last frame
+	_begin(clip, kind, seconds)
+
+func _begin(clip: String, kind: StringName, seconds := AUTO) -> void:
+	var fade := AshAnimTuning.blend_seconds(blend_table, current_kind, kind) if seconds < 0.0 else seconds
 	current_clip = clip
-	animation_player.play(clip, blend)
+	current_kind = kind
+	if pose_layer != null:
+		pose_layer.begin_blend(fade)
+		animation_player.play(clip, 0.0)
+	else:
+		animation_player.play(clip, fade)
+
+## Breathing fades in while standing (or guarding); the flinch fires on the first tick of a hit stun.
+func _step_layers(label: String, _speed: float) -> void:
+	if pose_layer == null:
+		return
+	pose_layer.breath_weight = 1.0 if label == "idle" else (0.6 if label == "guard" else 0.0)
+	if label == "hitstun" and _last_label != "hitstun":
+		_flinch_flip = -_flinch_flip
+		pose_layer.flinch(1.0, _flinch_flip)
+	_last_label = label
+
+## Death slows toward the end of the clip so the body settles instead of stopping dead.
+func _death_speed(clip: String) -> float:
+	if current_clip != clip or not animation_player.has_animation(clip):
+		return 1.0
+	var f := clampf(animation_player.current_animation_position / maxf(animation_player.get_animation(clip).length, 0.01), 0.0, 1.0)
+	var t := clampf((f - 0.5) / 0.5, 0.0, 1.0)
+	return lerpf(1.0, AshAnimTuning.DEATH_END_SPEED, t * t * (3.0 - 2.0 * t))

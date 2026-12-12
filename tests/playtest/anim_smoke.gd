@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Headless smoke for ProceduralLocomotion (player, grunt, elite).
+# Headless smoke for ProceduralLocomotion (player) and the enemy models' walk clips (grunt, elite).
 #   godot --headless --path . --script res://tests/playtest/anim_smoke.gd
 
 const KEY_W := 87
@@ -132,12 +132,13 @@ func _run() -> void:
 		r3.add_child(e)
 		e.global_position = Vector3(0, 0, 14)
 		e.setup(fake, director, 700, 20.0)
-		var eloco := e.get_node("Locomotion") as ProceduralLocomotion
-		_check(eloco != null and eloco._parts.size() >= 8, "%s locomotion has parts (%d)" % [kind, eloco._parts.size()])
-		await _frames(20)
-		var eg: Dictionary = await _gait(_part(eloco, "LegL"), _part(eloco, "LegR"), 150)
-		_check(float(eg.amp) > 0.08, "%s leg swing amplitude %.3f > 0.08" % [kind, float(eg.amp)])
-		_check(float(eg.cov) < 0.0, "%s legs alternate (cov %.3f)" % [kind, float(eg.cov)])
+		# Enemies wear a rigged model: a walk or run clip plays while they close in on the player.
+		var emodel := e.get_node("Body/Model") as AshEnemyModel
+		_check(emodel != null and emodel.animator != null, "%s wears an animated model" % kind)
+		e.global_position = Vector3(0, 0, 14 if kind == "grunt" else 4.4) # the elite lunges from afar; walk it in from melee range
+		await _frames(30)
+		var clip := emodel.animator.current_clip
+		_check(clip == AshEnemyAnimator.WALK_CLIP or clip == SkeletalAnimator.RUN, "%s plays a walk clip while approaching (%s)" % [kind, clip])
 		r3.queue_free()
 		await _frames(2)
 

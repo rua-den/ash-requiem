@@ -160,21 +160,44 @@ func _bounds(root: Node3D) -> AABB:
 		first = false
 	return box
 
-## Plays the first clip named like "idle" under `anim_root`, looping. False when there is none.
+## Plays the standing idle clip under `anim_root`, looping. False when there is none.
+## Picks "Idle" before any other clip whose name merely contains "idle" (Crouch_Idle, Sword_Idle, Spell_Simple_Idle
+## would otherwise show a hunched or half-drawn pose on the display stand).
 func play_idle(anim_root: Node) -> bool:
 	if anim_root == null:
 		return false
+	var best_player: AnimationPlayer = null
+	var best_clip := &""
+	var best_rank := 99
 	for p in anim_root.find_children("*", "AnimationPlayer", true, false):
 		var player := p as AnimationPlayer
 		for clip in player.get_animation_list():
-			if String(clip).to_lower().contains("idle"):
-				var animation := player.get_animation(clip)
-				if animation != null:
-					animation.loop_mode = Animation.LOOP_LINEAR
-				player.play(clip)
-				_anim = player
-				return true
-	return false
+			var rank := _idle_rank(String(clip))
+			if rank < best_rank:
+				best_rank = rank
+				best_player = player
+				best_clip = clip
+	if best_player == null:
+		return false
+	var animation := best_player.get_animation(best_clip)
+	if animation != null:
+		animation.loop_mode = Animation.LOOP_LINEAR
+	best_player.play(best_clip)
+	_anim = best_player
+	return true
+
+## 0 = plain idle, 1 = idle variant, 2 = other clip with "idle" in the name, 99 = not an idle clip.
+static func _idle_rank(clip: String) -> int:
+	var name := clip.get_file().to_lower()
+	if name == "idle" or name == "idle_loop":
+		return 0
+	if name.begins_with("idle"):
+		return 1
+	if name.contains("idle") and not (name.contains("crouch") or name.contains("sword") or name.contains("spell")):
+		return 2
+	if name.contains("idle"):
+		return 3
+	return 99
 
 func is_idle_playing() -> bool:
 	return _anim != null and _anim.is_playing()

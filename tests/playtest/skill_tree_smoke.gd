@@ -144,6 +144,10 @@ func _run() -> void:
 		t.find(&"pyre_greater_hold").cost = 40)
 	_expect_rejected("mastery rank", "mastery rank", func(t: SkillTree) -> void:
 		t.find(&"pyre_greater_hold").mastery_rank_required = 0)
+	_expect_rejected("nerf effect", "would nerf", func(t: SkillTree) -> void:
+		t.find(&"pyre_open_hand").effects[0].value = -1.0)
+	_expect_rejected("nerf effect (lower is better)", "would nerf", func(t: SkillTree) -> void:
+		t.find(&"pyre_quicker_rite").fork_a[0].value = 3)
 	_expect_rejected("stray target", "not an allowed target", func(t: SkillTree) -> void:
 		t.find(&"pyre_pressure_reward").effects[0].target = SkillEffect.Target.AERIAL
 		t.find(&"pyre_pressure_reward").effects[0].field = &"max_air_hits")
@@ -178,18 +182,11 @@ func _run() -> void:
 					if effect.index >= 0:
 						old = old[effect.index]
 						now = now[effect.index]
-					if effect.field == &"absorb_range_m":
-						old = AshSoulTuning.TREE_BASE_ABSORB_RANGE_M
-					elif effect.field == &"max_souls_per_absorb":
-						old = AshSoulTuning.TREE_BASE_MAX_SOULS_PER_ABSORB
 					var want: Variant = _expected(old, effect)
 					_check(is_equal_approx(float(now), float(want)), "%s/%s %s.%s = %s expected %s" % [node.id, fork, key, effect.field, now, want])
 					if not is_equal_approx(float(old), float(now)):
 						hit = true
 					expected_change["%s|%s" % [key, effect.field]] = true
-					if effect.field == &"absorb_range_m" or effect.field == &"max_souls_per_absorb":
-						expected_change["soul|absorb_range_m"] = true
-						expected_change["soul|max_souls_per_absorb"] = true
 				_check(hit, "%s/%s changes %s on at least one resource" % [node.id, fork, effect.field])
 			for key: String in after_snap:
 				for field: String in after_snap[key]:
@@ -390,7 +387,6 @@ func _check_unpended_fields(tree: SkillTree) -> void:
 		_check(WeaponActionTuning.is_neutral(w), "%s is neutral for WeaponActionTuning" % id)
 	var soul := AshSoulTuning.new()
 	_check(soul.chain_pull_soul_lifetime_ticks == 0 and soul.issen_kill_soul_heal == 0.0, "soul defaults: no chain-pull lifetime, no Ledger heal")
-	_check(soul.absorb_range_m == 0.0 and soul.max_souls_per_absorb == 0, "soul defaults: absorb unlimited")
 	var style := StyleConfig.new()
 	_check(style.route_style_bonus == 0.0 and style.weapon_switch_counts_as_move == 0.0, "style defaults: route bonus and weapon rhythm off")
 
@@ -401,8 +397,8 @@ func _check_unpended_fields(tree: SkillTree) -> void:
 		&"edge_twin_cadence": [&"b", "weapon:twin_blades", &"third_light_startup_ticks", -1],
 		&"edge_launcher_reach": [&"a", "weapon:katana", &"launcher_arc_m", 0.2],
 		&"edge_ruinous_chain": [&"", "style", &"route_style_bonus", 30.0],
-		&"pyre_open_hand": [&"", "soul", &"absorb_range_m", 9.0],
-		&"pyre_greater_hold": [&"a", "soul", &"max_souls_per_absorb", 4],
+		&"pyre_open_hand": [&"", "soul", &"soul_flight_speed", 12.5],
+		&"pyre_greater_hold": [&"a", "soul", &"max_heal_per_absorb", 17.0],
 		&"vigil_ember_skin": [&"a", "character", &"post_hit_invuln_ticks", 26],
 		&"vigil_longer_breath": [&"a", "weapon:katana", &"issen_slowmo_seconds", 0.35],
 		&"vigil_last_stand": [&"", "character", &"last_stand_heal", 5.0],

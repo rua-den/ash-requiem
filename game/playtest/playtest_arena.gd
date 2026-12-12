@@ -55,10 +55,14 @@ var style_meter := StyleMeter.new(SkillRuntime.style_config(StyleConfig.new()))
 var encounter: AshEncounterDef
 var runner: AshEncounterRunner
 var stats := AshRunStats.new()
+## Observes the run for the skill tree economy (Cinders, Mastery); read-only, settled only when the tree flag is on.
+var mastery := MasteryTracker.new()
 var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
 var intro_card: AshIntroCard
+## Guided tutorial (PlaytestSession.tutorial): it spawns and removes the practice targets, so no waves run.
+var tutorial: AshTutorialDirector
 ## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
 var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
@@ -173,7 +177,12 @@ func _ready() -> void:
 		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
-	_show_intro()
+	if PlaytestSession.tutorial:
+		tutorial = AshTutorialDirector.new()
+		add_child(tutorial)
+		tutorial.bind(self)
+	else:
+		_show_intro()
 
 ## Premise card once per session in the Combat Lab, then the controls strip; restarts go straight in.
 func _show_intro() -> void:
@@ -270,6 +279,10 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	style_meter.advance(1)
+	if souls != null and SkillRuntime.active():
+		mastery.observe_souls(souls.rules.souls, grunts.size())
+	if tutorial != null:
+		return
 	if runner != null:
 		for kind in runner.advance(delta, grunts.size()):
 			_spawn_grunt(_scene_for(kind))
@@ -365,13 +378,23 @@ func _start_next_wave() -> void:
 		hud.flash("WAVE %d" % wave)
 	var grunt_count := mini(wave, MAX_ENEMIES)
 	# Every third wave brings an elite plus a lighter grunt escort.
-	if wave % ELITE_EVERY == 0 and _elite_scene != null:
+	var vow_first := VowRun.first_elite_wave()  # Early Elite Vow: the first elite arrives in this wave
+	if (wave % ELITE_EVERY == 0 or (vow_first > 0 and wave == vow_first)) and _elite_scene != null:
 		if hud != null and hud.has_method("flash"):
 			hud.flash("WAVE %d — ELITE" % wave)
 		_spawn_grunt(_elite_scene)
 		grunt_count = maxi(grunt_count - 2, 0)
 	for i in grunt_count:
 		_spawn_grunt()
+
+## Early Elite Vow: the wave named by the Vow gets an elite unless the authored wave already has one.
+func _spawn_vow_elite(index: int) -> void:
+	if _elite_scene == null or VowRun.first_elite_wave() != index + 1:
+		return
+	for group in encounter.waves[index].groups:
+		if group.kind == &"elite":
+			return
+	_spawn_grunt(_elite_scene)
 
 ## Re-arms the once-per-wave skill rules (Last Stand, Pyre Ledger); both are off unless a skill sets them.
 func _begin_wave_rules() -> void:
@@ -397,6 +420,7 @@ func _on_runner_wave_started(index: int, title: String) -> void:
 		director.set_wave(wave)
 	if hud != null and hud.has_method("flash"):
 		hud.flash(title)
+	_spawn_vow_elite(index)
 
 func _on_encounter_completed() -> void:
 	_finish("VICTORY")
@@ -410,8 +434,39 @@ func _finish(outcome: String) -> void:
 		player.get("collector").reset_input()
 	stats.observe_style(style_meter.snapshot())
 	_last_summary = stats.summary(elapsed, outcome)
+	_note_vows()
+	_settle_economy(outcome == "VICTORY")
 	if results != null:
 		results.show_results(_last_summary)
+
+## Vows taken this run go into the summary and the loadout hash. With none (flag off, Training) nothing is added.
+func _note_vows() -> void:
+	var vow_ids := VowRun.ids()
+	if vow_ids.is_empty():
+		return
+	var slots: Array[String] = []
+	var loadout: Variant = player.get("weapon_loadout") if player != null else null
+	if loadout is WeaponLoadout:
+		for def in (loadout as WeaponLoadout).slots:
+			slots.append(String(def.id) if def != null else "")
+	var base := "%s|%s" % [CharacterRegistry.selected(), ",".join(slots)]
+	_last_summary["vows"] = vow_ids
+	_last_summary["vow_multiplier"] = VowRun.multiplier()
+	_last_summary["loadout_hash"] = VowRun.loadout_hash(base)
+
+## Skill tree economy (flag-gated, never in Training): banks Cinders and Mastery into the saved profile and adds
+## the report to the results summary. With the flag off nothing is read or written.
+func _settle_economy(won: bool) -> void:
+	if souls != null:
+		mastery.observe_souls(souls.rules.souls, grunts.size())  # a soul that landed this very frame
+	if not SkillRuntime.active():
+		return
+	var profile := SkillRuntime.current_profile()
+	var report := mastery.settle(profile, won, String(_last_summary.get("rank", "D")), null, VowRun.multiplier())
+	if report.is_empty():
+		return
+	profile.save()
+	_last_summary["economy"] = report
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
 func restart() -> void:
@@ -424,7 +479,8 @@ func _to_menu() -> void:
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
 
-func _spawn_grunt(scene: PackedScene = null) -> void:
+## Spawns one enemy (default grunt) at `at`, or at a random point of the spawn ring when `at` is not finite.
+func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 	var grunt: Node = _pool.acquire(scene if scene != null else _grunt_scene)
 	var player_pos := Vector3.ZERO
 	var motor := player.get_node_or_null("Motor") as Node3D
@@ -436,6 +492,8 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 	var pos := Vector3(cos(angle) * SPAWN_RADIUS, 0.0, sin(angle) * SPAWN_RADIUS)
 	pos.x = clampf(pos.x, -SPAWN_RADIUS, SPAWN_RADIUS)
 	pos.z = clampf(pos.z, -SPAWN_RADIUS, SPAWN_RADIUS)
+	if at.is_finite():
+		pos = at
 	if grunt.has_method("unpark"):
 		grunt.unpark(pos)
 	else:
@@ -443,17 +501,34 @@ func _spawn_grunt(scene: PackedScene = null) -> void:
 		add_child(grunt)
 	if grunt.has_method("setup"):
 		grunt.setup(player, director, _next_id, ARENA_RADIUS)
+	grunt.set("speed_mult", VowRun.enemy_speed_mult())  # Hastened Dead Vow; 1.0 unless the tree flag, a Vow and a non-Training run
 	_next_id += 1
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
 	_style_bind_enemy(grunt)
 	_refresh_candidates()
+	return grunt
+
+## Tutorial hooks: a pooled enemy of `kind` (grunt / elite / caster) at `at`, and the early removal of one.
+func spawn_enemy(kind: StringName, at: Vector3 = Vector3.INF) -> Node:
+	return _spawn_grunt(_scene_for(kind), at)
+
+func despawn_enemy(enemy: Node) -> void:
+	grunts.erase(enemy)
+	if is_instance_valid(enemy):
+		var recycler: Variant = enemy.get("recycler")
+		if recycler is Callable and (recycler as Callable).is_valid():
+			(recycler as Callable).call(enemy)
+		else:
+			enemy.queue_free()
+	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
 	grunts.erase(grunt)
 	kills += 1
 	stats.on_kill()
+	mastery.on_kill(grunt.has_meta(&"issen_kill"))  # read before the soul director consumes the flag
 	if souls != null and grunt is Node3D:
 		souls.on_enemy_died(grunt)
 	_refresh_candidates()
@@ -513,11 +588,13 @@ func _style_on_damaged(result: Dictionary) -> void:
 			style_meter.record(&"dodge")
 		"perfect_guard":
 			style_meter.record(&"perfect_guard")
+			mastery.on_perfect_guard()
 	stats.observe_style(style_meter.snapshot())
 
 func _style_on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
 	if def != null:
 		style_meter.note_weapon_switch(def.id)
+		mastery.on_weapon_used(def.id)
 
 func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
 	style_meter.record(&"issen_chain")
@@ -525,6 +602,7 @@ func _style_on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
 
 func _style_on_issen(kind: String, _target: Node) -> void:
 	style_meter.record(StringName("issen_" + kind))
+	mastery.on_issen()
 	stats.on_issen(kind)
 	stats.observe_style(style_meter.snapshot())
 
@@ -537,6 +615,7 @@ func _style_on_hit(enemy: Variant, event: Dictionary) -> void:
 	if enemy is Object and is_instance_valid(enemy):
 		target = StringName(str((enemy as Object).get_instance_id()))
 	style_meter.record(&"hit", StringName(move), target)
+	mastery.on_hit(move)
 	stats.observe_style(style_meter.snapshot())
 
 func _style_on_died(_enemy: Variant = null) -> void:

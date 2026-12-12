@@ -56,7 +56,7 @@ func _ready() -> void:
 	gap.custom_minimum_size = Vector2(0, 14)
 	box.add_child(gap)
 	_resume = _btn(box, "Resume", resume)
-	_btn(box, "Restart", _restart)
+	_btn(box, "Restart tutorial" if PlaytestSession.tutorial else "Restart", _restart)
 	_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
 	_btn(box, "Main Menu", _menu)

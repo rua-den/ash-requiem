@@ -5,6 +5,10 @@ const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
+## The art has a small chibi figure baked in (art-space px of the 1600x900 image). The live hero replaces it; this box
+## is darkened out so it never shows twice.
+const ART_SIZE := Vector2(1600.0, 900.0)
+const BAKED_FIGURE := Rect2(860.0, 420.0, 250.0, 320.0)
 
 var play_button: Button
 var buttons: Array[Button] = []
@@ -12,12 +16,20 @@ var controls_menu: ControlsMenu
 var character_select: CharacterSelect
 var armory: AshArmory
 var skill_tree: AshSkillTreeScreen
+## Pre-run Vow picker (skill tree flag on only): between fighter select and a non-Training run.
+var vow_picker: VowPicker
 var _pending_mode: int = PlaytestSession.Mode.PLAY
 var _box: VBoxContainer
 var _controls_button: Button
 var _armory_button: Button
 var _skill_button: Button
+var tutorial_button: Button
+## Small tag on the TUTORIAL button until the tutorial has been finished once.
+var new_tag: Label
 var _footer: Label
+var hero: AshHeroPreview
+var _art: TextureRect
+var _figure_patch: TextureRect
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -41,6 +53,11 @@ func _ready() -> void:
 		skill_tree = AshSkillTreeScreen.new()
 		skill_tree.closed.connect(_on_skill_tree_closed)
 		add_child(skill_tree)
+		vow_picker = VowPicker.new()
+		vow_picker.visible = false
+		vow_picker.confirmed.connect(func(_ids: Array) -> void: _start(_pending_mode))
+		vow_picker.closed.connect(func() -> void: character_select.open(_pending_mode))
+		add_child(vow_picker)
 	play_button.grab_focus.call_deferred()
 
 func _build_background() -> void:
@@ -52,6 +69,8 @@ func _build_background() -> void:
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_fullscreen(art)
+	_art = art
+	_build_figure_patch()
 	var wash := ColorRect.new()
 	wash.color = Color(0.035, 0.025, 0.035, 0.19)
 	_fullscreen(wash)
@@ -69,6 +88,46 @@ func _build_background() -> void:
 	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	overlay.stretch_mode = TextureRect.STRETCH_SCALE
 	_fullscreen(overlay)
+	hero = AshHeroPreview.new()
+	add_child(hero)
+	hero.anchor_left = 0.50
+	hero.anchor_right = 0.94
+	hero.anchor_top = 0.06
+	hero.anchor_bottom = 1.0
+	hero.offset_left = 0.0
+	hero.offset_right = 0.0
+	hero.offset_top = 0.0
+	hero.offset_bottom = 0.0
+
+## Soft dark patch over the baked chibi, tracking the art's cover-fit scale at any window size.
+func _build_figure_patch() -> void:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	gradient.colors = PackedColorArray([Color(0.03, 0.028, 0.04, 0.98), Color(0.03, 0.028, 0.04, 0.95), Color(0.03, 0.028, 0.04, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	_figure_patch = TextureRect.new()
+	_figure_patch.texture = tex
+	_figure_patch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_figure_patch.stretch_mode = TextureRect.STRETCH_SCALE
+	_figure_patch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_figure_patch)
+	resized.connect(_place_figure_patch)
+	_place_figure_patch()
+
+func _place_figure_patch() -> void:
+	if _figure_patch == null:
+		return
+	var scale := maxf(size.x / ART_SIZE.x, size.y / ART_SIZE.y)
+	var origin := (size - ART_SIZE * scale) * 0.5
+	var pad := BAKED_FIGURE.grow(40.0)
+	_figure_patch.position = origin + pad.position * scale
+	_figure_patch.size = pad.size * scale
 
 func _fullscreen(node: Control) -> void:
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -110,10 +169,14 @@ func _build_menu() -> void:
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
 	if SkillTreeFlags.enabled:
 		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre and Vigil nodes (Edge follows).", _on_skill_tree)
+	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
+	_add_new_tag(tutorial_button)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
 	_footer.text = "DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT"
+	if not GameSettings.tutorial_completed():
+		_footer.text = "NEW HERE?  START WITH THE TUTORIAL   /   " + _footer.text
 	_footer.add_theme_font_size_override("font_size", 12)
 	_footer.add_theme_color_override("font_color", MUTED)
 	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -165,7 +228,7 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	b.text = text
 	b.tooltip_text = description
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 50)
+	b.custom_minimum_size = Vector2(0, 44)
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 21)
@@ -181,6 +244,26 @@ func _add_button(parent: Node, text: String, description: String, callback: Call
 	parent.add_child(b)
 	buttons.append(b)
 	return b
+
+func _add_new_tag(button: Button) -> void:
+	new_tag = Label.new()
+	new_tag.text = "NEW"
+	new_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	new_tag.add_theme_font_size_override("font_size", 13)
+	new_tag.add_theme_color_override("font_color", Color("101012"))
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = EMBER
+	plate.content_margin_left = 7.0
+	plate.content_margin_right = 7.0
+	plate.content_margin_top = 1.0
+	plate.content_margin_bottom = 1.0
+	new_tag.add_theme_stylebox_override("normal", plate)
+	new_tag.visible = not GameSettings.tutorial_completed()
+	button.add_child(new_tag)
+	new_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	new_tag.offset_left = -64.0
+	new_tag.offset_right = -14.0
+	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible or armory.visible or (skill_tree != null and skill_tree.visible):
@@ -220,6 +303,10 @@ func open_character_select(mode: int) -> void:
 	character_select.open(mode)
 
 func _on_character_confirmed(_id: StringName) -> void:
+	if vow_picker != null and _pending_mode == PlaytestSession.Mode.PLAY:
+		character_select.visible = false
+		vow_picker.open()
+		return
 	_start(_pending_mode)
 
 func _on_select_closed() -> void:
@@ -228,6 +315,7 @@ func _on_select_closed() -> void:
 	(buttons[2] if PlaytestSession.endless else (play_button if _pending_mode == PlaytestSession.Mode.PLAY else buttons[1])).grab_focus()
 
 func _start(mode: int) -> void:
+	PlaytestSession.tutorial = false
 	PlaytestSession.mode = mode
 	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
 
@@ -250,6 +338,13 @@ func _on_skill_tree_closed() -> void:
 	_box.visible = true
 	_footer.visible = true
 	_skill_button.grab_focus()
+
+## The guided tutorial runs in the training arena with the saved fighter; the arena starts the director.
+func _on_tutorial() -> void:
+	PlaytestSession.endless = false
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	PlaytestSession.tutorial = true
+	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
 
 func _on_controls() -> void:
 	_box.visible = false

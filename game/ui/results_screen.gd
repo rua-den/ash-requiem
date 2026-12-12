@@ -9,6 +9,10 @@ var restart_button: Button
 var menu_button: Button
 var title_label: Label
 var rows: Dictionary = {}
+## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
+var economy_box: VBoxContainer
+## Live figure of the selected fighter beside the panel (standing on victory, dimmed on defeat).
+var hero: AshHeroPreview
 ## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
@@ -17,6 +21,9 @@ func _init() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+
+## Row caption of the run time: a lost run was survived, not cleared.
+var _time_name_label: Label
 
 func show_results(stats: Dictionary) -> void:
 	_build_once()
@@ -31,10 +38,66 @@ func show_results(stats: Dictionary) -> void:
 	_put("chain", str(int(stats.get("issen_chain", 0))))
 	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
+	_time_name_label.text = "SURVIVAL TIME" if defeat else "CLEAR TIME"
 	_put("kills", str(int(stats.get("kills", 0))))
+	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
+	hero.set_dimmed(defeat)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
 	restart_button.grab_focus.call_deferred()
+
+## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
+## `vows` = the ids of the Vows taken this run (empty without any): shown with the multiplier they paid.
+func _show_economy(economy: Dictionary, vows: Array) -> void:
+	for child in economy_box.get_children():
+		economy_box.remove_child(child)
+		child.queue_free()
+	economy_box.visible = SkillTreeFlags.enabled and not economy.is_empty()
+	if not economy_box.visible:
+		return
+	var bank: Dictionary = economy.get("cinders", {})
+	_economy_row("CINDERS", "+%d" % int(bank.get("total", 0)), AshUiTheme.GOLD)
+	var vow_permille := int(bank.get("vow_permille", 1000))
+	_economy_note("%d souls value, x%.2f style%s, %s" % [int(bank.get("base", 0)), float(bank.get("rank_permille", 1000)) / 1000.0,
+		", x%.2f vows" % (float(vow_permille) / 1000.0) if not vows.is_empty() else "",
+		"win" if int(bank.get("loss_permille", 1000)) >= 1000 else "loss pays half"])
+	if not vows.is_empty():
+		_economy_row("VOWS", "x%.2f" % (float(vow_permille) / 1000.0), AshUiTheme.EMBER)
+		var names: Array[String] = []
+		for id: Variant in vows:
+			var vow := VowSet.shared().find(StringName(id))
+			names.append(vow.display_name if vow != null else String(id))
+		_economy_note(", ".join(names))
+	var mastery: Dictionary = economy.get("mastery", {})
+	for style: StringName in SkillNode.STYLE_NAMES:
+		var entry: Dictionary = mastery.get(String(style), {})
+		var text := "+%d xp" % int(entry.get("xp", 0))
+		if int(entry.get("rank", 0)) > int(entry.get("rank_before", 0)):
+			text += "  RANK %d" % int(entry.get("rank", 0))
+		_economy_row("%s MASTERY" % String(style).to_upper(), text, AshUiTheme.INK)
+
+func _economy_row(label: String, value: String, color: Color) -> void:
+	var row := HBoxContainer.new()
+	economy_box.add_child(row)
+	var name_label := Label.new()
+	name_label.text = label
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.add_theme_font_size_override("font_size", 18)
+	name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	row.add_child(name_label)
+	var value_label := Label.new()
+	value_label.text = value
+	value_label.add_theme_font_size_override("font_size", 22)
+	value_label.add_theme_color_override("font_color", color)
+	row.add_child(value_label)
+
+func _economy_note(text: String) -> void:
+	var note := Label.new()
+	note.text = text
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	note.add_theme_font_size_override("font_size", 14)
+	note.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	economy_box.add_child(note)
 
 func accepting_input() -> bool:
 	return visible and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
@@ -53,6 +116,17 @@ func _build_once() -> void:
 	dim.color = Color(0.02, 0.015, 0.03, 0.82)
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hero = AshHeroPreview.new()
+	hero.yaw_degrees = 28.0
+	add_child(hero)
+	hero.anchor_left = 0.0
+	hero.anchor_right = 0.3
+	hero.anchor_top = 0.08
+	hero.anchor_bottom = 1.0
+	hero.offset_left = 0.0
+	hero.offset_right = 0.0
+	hero.offset_top = 0.0
+	hero.offset_bottom = 0.0
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -79,11 +153,17 @@ func _build_once() -> void:
 		name_label.add_theme_font_size_override("font_size", 18)
 		name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
 		row.add_child(name_label)
+		if entry[0] == "time":
+			_time_name_label = name_label
 		var value := Label.new()
 		value.add_theme_font_size_override("font_size", 22)
 		value.add_theme_color_override("font_color", AshUiTheme.INK)
 		row.add_child(value)
 		rows[entry[0]] = value
+	economy_box = VBoxContainer.new()
+	economy_box.add_theme_constant_override("separation", 4)
+	economy_box.visible = false
+	box.add_child(economy_box)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	box.add_child(gap)
