@@ -96,17 +96,8 @@ static func build_model(skin: SkinDef) -> Node3D:
 	if skin == null or skin.model_scene == null:
 		return null
 	var model := skin.model_scene.instantiate() as Node3D
-	if model is SuperheroCharacterModel:
-		(model as SuperheroCharacterModel).armor_variant = skin.armor_variant
-		(model as SuperheroCharacterModel).armor_palette = skin.armor_palette
 	if model is SkeletalCharacterModel:
-		var m := model as SkeletalCharacterModel
-		if skin.tint.a > 0.0:
-			m.tint = skin.tint
-		if skin.rim_color.a > 0.0:
-			m.rim_color = skin.rim_color
-		if skin.eye_glow.a > 0.0:
-			m.eye_glow = skin.eye_glow
+		(model as SkeletalCharacterModel).apply_skin(skin)
 	return model
 
 # ------------------------------------------------------------------ validation

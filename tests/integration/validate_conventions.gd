@@ -1,6 +1,6 @@
 extends SceneTree
 
-const KeyboardProbe = preload("res://tests/p0_f03/keyboard_probe.gd")
+const KeyboardProbe = preload("res://tests/integration/keyboard_probe.gd")
 
 const ACTIONS := {
 	"move_up": {"key": KEY_W, "deadzone": 0.20},

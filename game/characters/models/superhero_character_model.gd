@@ -22,6 +22,11 @@ func _ready() -> void:
 	super._ready()
 	_apply_armor()
 
+func apply_skin(skin: SkinDef) -> void:
+	super.apply_skin(skin)
+	armor_variant = skin.armor_variant
+	armor_palette = skin.armor_palette
+
 func _bind_rig(instance: Node3D) -> void:
 	skeleton = instance.find_child("Skeleton3D", true, false) as Skeleton3D
 	_strip_custom_channels(skeleton)

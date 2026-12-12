@@ -1,6 +1,6 @@
 # Skill Tree Plan (proposal, post-v1)
 
-**Status:** proposal. Needs an owner scope decision before any work starts. `GAMEPLAY_CONTRACT.md` section 7 says the v1 soul system "does not require a full economy, skill tree, or permanent progression system", so this is explicitly outside the Combat Lab v1 charter. Nothing here is scheduled; this plan exists so the decision is cheap to make. A clickable look-and-feel mockup lives in `docs/skill_tree_mockup.html` (dummy data, open it in a browser).
+**Status:** proposal. Needs an owner scope decision before any work starts. `GAMEPLAY_CONTRACT.md` section 7 says the v1 soul system "does not require a full economy, skill tree, or permanent progression system", so this is explicitly outside the Combat Lab v1 charter. Nothing here is scheduled; this plan exists so the decision is cheap to make. A clickable look-and-feel mockup lives in `docs/wiki/skill_tree_mockup.html` (dummy data, open it in a browser).
 
 ## Review 2026-12-11
 
@@ -95,7 +95,7 @@ Shared tree, weapon-agnostic by default; weapon-flavoured nodes only change that
 
 ## 7. UI sketch
 
-- Screen under the main menu (next to Armory) with three columns (branches), nodes as dark-fantasy sigils linked by lines; locked, available, owned states. See `docs/skill_tree_mockup.html`.
+- Screen under the main menu (next to Armory) with three columns (branches), nodes as dark-fantasy sigils linked by lines; locked, available, owned states. See `docs/wiki/skill_tree_mockup.html`.
 - Right panel: node text, cost, prerequisites, and a before/after number from the stats sheet.
 - Footer: Cinders balance, respec, preset slots. Gamepad focus order follows branch then tier.
 - Results screen shows Cinders earned, the soul breakdown and the style multiplier that produced them.

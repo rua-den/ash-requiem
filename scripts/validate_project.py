@@ -7,18 +7,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANE_CAP = 3
+LANE_CAP = 4
 STATES = {"PLANNED", "READY", "IN_PROGRESS", "PASS", "BLOCKED"}
 
 
-def main() -> int:
+def check(status: dict, charter: str) -> list[str]:
+    """Pure status check, so the self-test can feed it bad data."""
     errors: list[str] = []
-    try:
-        status = json.loads((ROOT / "docs" / "PROJECT_STATUS.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        print(f"ERROR: docs/PROJECT_STATUS.json unreadable: {exc}")
-        return 1
-    charter = (ROOT / "docs" / "PROJECT_CHARTER.md").read_text(encoding="utf-8")
     if status.get("goal_id") not in charter:
         errors.append(f"goal id {status.get('goal_id')!r} not found in docs/PROJECT_CHARTER.md")
     features, phases = status.get("features", {}), status.get("phases", {})
@@ -31,11 +26,45 @@ def main() -> int:
     active = status.get("active_features", [])
     if len(active) > LANE_CAP:
         errors.append(f"{len(active)} active features, max {LANE_CAP}")
+    # Lanes may span phases (phases are bookkeeping): an active feature must exist and be open work.
     for key in active:
         if key not in features:
             errors.append(f"active feature {key} missing from features")
-        elif not key.startswith(status.get("active_phase", "?")):
-            errors.append(f"active feature {key} is outside active phase {status['active_phase']}")
+        elif features[key] in ("PLANNED", "PASS"):
+            errors.append(f"active feature {key} is {features[key]}, expected READY/IN_PROGRESS/BLOCKED")
+    return errors
+
+
+def self_test() -> int:
+    good = {"goal_id": "G", "active_phase": "P1", "phases": {"P1": "IN_PROGRESS"},
+            "features": {"P1-F01": "IN_PROGRESS", "P2-F01": "READY", "P1-F02": "PLANNED"},
+            "active_features": ["P1-F01", "P2-F01"]}
+    bad = {
+        "planned": {"active_features": ["P1-F02"]},
+        "done": {"features": {"P1-F01": "PASS", "P2-F01": "READY", "P1-F02": "PLANNED"}},
+        "missing": {"active_features": ["P9-F01"]},
+        "over cap": {"active_features": ["P1-F01"] * (LANE_CAP + 1)},
+    }
+    failed = [] if not check(good, "G") else ["good status rejected"]
+    for name, patch in bad.items():
+        if not check({**good, **patch}, "G"):
+            failed.append(f"bad status accepted: {name}")
+    for line in failed:
+        print(f"SELF-TEST ERROR: {line}")
+    print("SELF-TEST OK" if not failed else "SELF-TEST FAILED")
+    return 1 if failed else 0
+
+
+def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+    try:
+        status = json.loads((ROOT / "docs" / "PROJECT_STATUS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: docs/PROJECT_STATUS.json unreadable: {exc}")
+        return 1
+    charter = (ROOT / "docs" / "PROJECT_CHARTER.md").read_text(encoding="utf-8")
+    errors = check(status, charter)
     for line in errors:
         print(f"ERROR: {line}")
     print("OK" if not errors else f"FAILED: {len(errors)} error(s)")

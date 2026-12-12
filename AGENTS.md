@@ -26,7 +26,7 @@ If documents disagree, the charter and gameplay contract win, then the architect
 - Phase and status in `docs/PROJECT_STATUS.json` are bookkeeping, not gates: never refuse or pause a task because it belongs to another phase. Up to 4 lanes in parallel, each in its own folder and files.
 - Default is act, don't ask. The owner's prompt is the approval, with or without "ASAP". Make a sensible choice, note it in the handoff, and keep going.
 - Run `python scripts/validate_project.py` and `python scripts/run_smokes.py` before delivering. CI runs the same.
-- Direct pushes to `main` are fine. Commit format: `type(scope): summary`.
+- Agents commit to local `main` through the orchestrator; only the owner pushes. Commit format: `type(scope): summary`.
 - Never rely on chat history: finish with a short handoff (done, SHA, tests, problems, next).
 - No GDQuest code or art. Unknown license means reject.
 
