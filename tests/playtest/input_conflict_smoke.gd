@@ -21,6 +21,13 @@ func _write_cfg(keys: Dictionary, pads: Dictionary) -> void:
 		cfg.set_value(InputSettings.PAD_SECTION, a, pads[a])
 	cfg.save(InputSettings.config_path)
 
+func _press_key(code: int) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code as Key
+	e.keycode = code as Key
+	e.pressed = true
+	Input.parse_input_event(e)
+
 func _run() -> void:
 	InputSettings.config_path = "user://test_input_conflict.cfg"
 	var cfg_abs := ProjectSettings.globalize_path(InputSettings.config_path)
@@ -47,6 +54,22 @@ func _run() -> void:
 	menu._start_listening("heavy_attack", true)
 	menu.apply_pad_rebind(JOY_BUTTON_B)
 	_check(menu._status.text.ends_with("is already bound to Dodge / Dash") and InputSettings.current_pad("heavy_attack") == "b2", "pad conflict message: " + menu._status.text)
+	# Switch Target (E): Esc cancels a pending rebind, a taken key is rejected, a free key sticks and the F1 list follows.
+	_check(menu._rows.has("target_switch") and InputSettings.get_binding_text("target_switch") == "E", "switch target row exists, default E")
+	menu._start_listening("target_switch")
+	_press_key(KEY_ESCAPE)
+	await process_frame
+	_check(not menu.is_listening() and menu._status.text == "Rebind cancelled" and InputSettings.get_binding_text("target_switch") == "E", "Esc cancels the switch target rebind")
+	menu._start_listening("target_switch")
+	_press_key(KEY_Q)
+	await process_frame
+	_check(menu._status.text == "Q is already bound to Lock Target" and InputSettings.get_binding_text("target_switch") == "E", "switch target refuses Lock Target's key: " + menu._status.text)
+	menu._start_listening("target_switch")
+	_press_key(KEY_T)
+	await process_frame
+	var f1: String = (load("res://game/ui/playtest_hud.gd") as GDScript).call("controls_text")
+	_check(InputSettings.get_binding_text("target_switch") == "T" and f1.contains("T switch target") and f1.contains("Q lock target"), "F1 list shows lock + switch target after rebind")
+	InputSettings.reset_to_defaults()
 	menu.queue_free()
 
 	# Gamepad: Dodge is on B (button 1); Guard cannot take it, but can take a free button.

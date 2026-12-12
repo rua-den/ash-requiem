@@ -53,6 +53,9 @@ class Ribbon extends RefCounted:
 	var instance := -1
 
 func _ready() -> void:
+	# Sample after the character model mounts the weapon (it runs at priority 1000), so the ribbon follows the blade
+	# that is drawn this frame instead of the previous frame's pose.
+	process_priority = 2000
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	mesh = _mesh
