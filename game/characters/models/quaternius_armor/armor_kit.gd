@@ -89,11 +89,17 @@ const PIECES := {
 const LEG_CLEARANCE := {
 	&"tabard_front": [0.145, 1.03, 0.4, 1.3],
 	&"tabard_back": [-0.26, 1.0, 0.42, 1.3],
-	&"cape_lower": [-0.235, 1.1, 0.6, 1.4],
+	&"cape_lower": [CAPE_Z_HEM, 1.1, 0.6, 1.4],
 	&"cape_lower_ragged": [-0.235, 1.1, 0.48, 1.4],
 	&"loin_front": [0.145, 1.0, 0.58, 1.3],
 	&"loin_back": [-0.23, 1.0, 0.56, 1.3],
 }
+
+## Depth (z, negative = behind the spine) of the plain cape at its shoulders, at the upper/lower seam and at the hem. Far enough
+## back that the heavy cuirass back and the fauld never poke through the cloth (the Warden showed holes at the seam).
+const CAPE_Z_TOP := -0.225
+const CAPE_Z_SEAM := -0.28
+const CAPE_Z_HEM := -0.295
 
 ## How strongly gravity pulls a piece's hem back to its rest hang when its bone tilts (0 = rigid with the bone,
 ## 1 = always hangs straight); default 0.7. Capes and scarf tails hang freely, plumes and the mantle keep more shape.
@@ -571,11 +577,11 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"cape_upper":
 			b.sway(1.5, 1.1, 1.4)
 			b.soot(1.5, 0.6, 1.4)
-			b.cape(1.5, 1.1, -0.17, -0.19, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, true)
+			b.cape(1.5, 1.1, CAPE_Z_TOP, CAPE_Z_SEAM, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, true)
 		&"cape_lower":
 			b.sway(1.1, 0.6, 1.4)
 			b.soot(1.5, 0.6, 1.4)
-			b.cape(1.1, 0.6, -0.19, -0.23, 0.21, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, false, 1.0, 2.0)
+			b.cape(1.1, 0.6, CAPE_Z_SEAM, CAPE_Z_HEM, 0.21, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, false, 1.0, 2.0)
 		&"cape_upper_ragged":
 			b.sway(1.5, 1.08, 1.4)
 			b.soot(1.5, 0.48, 1.4)
