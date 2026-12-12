@@ -11,6 +11,9 @@ const SUBDIVISIONS := 3
 const FADE_OUT_SECONDS := 0.08
 const LEAD_IN_SECONDS := 0.02
 const MIN_SAMPLE_DELTA := 0.002
+## A sample older than this is dropped, so a blade that stops (held pose, tail of a swing) never keeps a ribbon
+## drawn along a path it left more than a few frames ago. Hitstop (~0.06-0.1 s) still holds the shape.
+const MAX_SAMPLE_AGE := 0.12
 const RIBBON_INNER := 0.45
 const COLOR_LIGHT := Color(0.72, 0.9, 1.0)
 const COLOR_HEAVY := Color(1.0, 0.52, 0.12)
@@ -25,6 +28,7 @@ var _tip: Node3D
 var _mesh := ImmediateMesh.new()
 var _bases: Array[Vector3] = []
 var _tips: Array[Vector3] = []
+var _times: Array[float] = []
 var _emitting := false
 var _fade := 0.0
 var _instance := -1
@@ -43,6 +47,7 @@ class Ribbon extends RefCounted:
 	var tip: Node3D
 	var bases: Array[Vector3] = []
 	var tips: Array[Vector3] = []
+	var times: Array[float] = []
 	var fade := 0.0
 	var emitting := false
 	var instance := -1
@@ -104,6 +109,7 @@ func apply_style(style: WeaponTrailStyle, rig: WeaponRig) -> void:
 		_second.tip = rig.get_node_or_null(rig.trail_tip_2) as Node3D
 		_second.bases.clear()
 		_second.tips.clear()
+		_second.times.clear()
 		_second.fade = 0.0
 		_second.node.visible = false
 	elif _second != null:
@@ -111,11 +117,13 @@ func apply_style(style: WeaponTrailStyle, rig: WeaponRig) -> void:
 		_second.tip = null
 		_second.bases.clear()
 		_second.tips.clear()
+		_second.times.clear()
 		_second.node.visible = false
 
 func _clear_samples() -> void:
 	_bases.clear()
 	_tips.clear()
+	_times.clear()
 	_fade = 0.0
 	_emitting = false
 	visible = false
@@ -128,32 +136,35 @@ func _process(delta: float) -> void:
 		return
 	var state := _read_state()
 	var emitting: bool = state.emitting
-	var primary := _advance(emitting, state, delta, _bases, _tips, _base, _tip, _fade, _emitting, _instance, self, _mesh)
+	var primary := _advance(emitting, state, delta, _bases, _tips, _times, _base, _tip, _fade, _emitting, _instance, self, _mesh)
 	_fade = primary.fade
 	_emitting = emitting
 	_instance = state.instance
 	if emitting:
 		_color = state.color
 	if _second != null and _second.base != null and _second.tip != null:
-		var sec := _advance(emitting, state, delta, _second.bases, _second.tips, _second.base, _second.tip, _second.fade, _second.emitting, _second.instance, _second.node, _second.mesh)
+		var sec := _advance(emitting, state, delta, _second.bases, _second.tips, _second.times, _second.base, _second.tip, _second.fade, _second.emitting, _second.instance, _second.node, _second.mesh)
 		_second.fade = sec.fade
 		_second.emitting = emitting
 		_second.instance = state.instance
 
 ## One ribbon step: returns {"fade": new fade}. Arrays are mutated in place.
-func _advance(emitting: bool, state: Dictionary, delta: float, bases: Array[Vector3], tips: Array[Vector3], base: Node3D, tip: Node3D, fade: float, was_emitting: bool, instance: int, node: MeshInstance3D, target: ImmediateMesh) -> Dictionary:
+func _advance(emitting: bool, state: Dictionary, delta: float, bases: Array[Vector3], tips: Array[Vector3], times: Array[float], base: Node3D, tip: Node3D, fade: float, was_emitting: bool, instance: int, node: MeshInstance3D, target: ImmediateMesh) -> Dictionary:
 	if emitting:
 		if not was_emitting or state.instance != instance:
 			bases.clear()
 			tips.clear()
+			times.clear()
 		fade = 1.0
-		_push_sample(bases, tips, base, tip)
+		_push_sample(bases, tips, times, base, tip)
 	else:
 		fade = maxf(fade - delta / _fade_out, 0.0)
+	_expire(bases, tips, times)
 	if fade <= 0.0 or bases.size() < 2:
 		if fade <= 0.0 and not bases.is_empty():
 			bases.clear()
 			tips.clear()
+			times.clear()
 		node.visible = false
 		return {"fade": fade}
 	node.visible = true
@@ -178,7 +189,7 @@ func _read_state() -> Dictionary:
 	result.color = c_dash if role == &"dash" else c_heavy if role == &"heavy" else c_light
 	return result
 
-func _push_sample(bases: Array[Vector3], tips: Array[Vector3], base: Node3D, tip: Node3D) -> void:
+func _push_sample(bases: Array[Vector3], tips: Array[Vector3], times: Array[float], base: Node3D, tip: Node3D) -> void:
 	var tip_pos := tip.global_position
 	# Ribbon covers only the outer blade so the arc reads as a slash, not a solid fan.
 	var base_pos := base.global_position.lerp(tip_pos, _inner)
@@ -186,9 +197,19 @@ func _push_sample(bases: Array[Vector3], tips: Array[Vector3], base: Node3D, tip
 		return
 	bases.push_front(base_pos)
 	tips.push_front(tip_pos)
+	times.push_front(Time.get_ticks_usec() / 1000000.0)
 	if bases.size() > MAX_SAMPLES:
 		bases.pop_back()
 		tips.pop_back()
+		times.pop_back()
+
+## Drops samples older than MAX_SAMPLE_AGE (oldest are at the back).
+func _expire(bases: Array[Vector3], tips: Array[Vector3], times: Array[float]) -> void:
+	var now := Time.get_ticks_usec() / 1000000.0
+	while not times.is_empty() and now - times[times.size() - 1] > MAX_SAMPLE_AGE:
+		bases.pop_back()
+		tips.pop_back()
+		times.pop_back()
 
 static func _spline(points: Array[Vector3], index: int, t: float) -> Vector3:
 	var p1 := points[index]

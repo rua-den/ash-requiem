@@ -62,15 +62,15 @@ func _build() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.theme = AshUiTheme.make_theme()
 
-	# --- top: step counter, progress, title, instruction (centered, clear of the HUD in the corners)
+	# --- top: step counter, progress, title, instruction (right of centre so it clears the vitality bar and wave line in the top-left corner)
 	_top_panel = PanelContainer.new()
 	_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.028, 0.04, 0.88)))
 	_root.add_child(_top_panel)
 	_top_panel.anchor_left = 0.5
 	_top_panel.anchor_right = 0.5
-	_top_panel.offset_left = -322.0
-	_top_panel.offset_right = 358.0
+	_top_panel.offset_left = -172.0
+	_top_panel.offset_right = 448.0
 	_top_panel.offset_top = 14.0
 	var top := VBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE

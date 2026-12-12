@@ -12,7 +12,7 @@ const SECTION := "keys"
 const PAD_SECTION := "pad"
 
 ## Actions shown in the controls screen (action, friendly name).
-## target_switch is not in this build. Gamepad: jump = L3, launcher = RT, slam = LT (analog triggers, not rebindable here).
+## Gamepad: jump = L3, launcher = RT, slam = LT (analog triggers, not rebindable here).
 const ACTIONS: Array = [
 	["move_up", "Move Up"],
 	["move_down", "Move Down"],
@@ -28,7 +28,8 @@ const ACTIONS: Array = [
 	["weapon_switch", "Switch Weapon"],
 	["character_ability", "Character Ability"],
 	["absorb_souls", "Absorb Souls"],
-	["target_lock", "Target Lock"],
+	["target_lock", "Lock Target"],
+	["target_switch", "Switch Target"],
 	["restart", "Restart"],
 	["camera_zoom_in", "Camera Zoom In"],
 	["camera_zoom_out", "Camera Zoom Out"],

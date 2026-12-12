@@ -12,6 +12,8 @@ const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const PREVIEW_SIZE := Vector2i(420, 360)
+## Same text block height on every card so names, ratings and skin rows line up across the row.
+const TEXT_MIN_HEIGHT := 262.0
 
 var mode: int = PlaytestSession.Mode.TRAINING
 var cards: Array[Button] = []
@@ -56,8 +58,8 @@ func _ready() -> void:
 	add_child(_row)
 	_row.anchor_left = 0.06
 	_row.anchor_right = 0.94
-	_row.anchor_top = 0.14
-	_row.anchor_bottom = 0.87
+	_row.anchor_top = 0.13
+	_row.anchor_bottom = 0.9
 	_row.offset_left = 0.0
 	_row.offset_right = 0.0
 	_row.offset_top = 0.0
@@ -96,6 +98,22 @@ func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label
+
+## Wrapping label that never widens its card: min width is tiny so the card's width decides the line length.
+func _wrap(label: Label) -> void:
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(10, 0)
+	label.size_flags_horizontal = Control.SIZE_FILL
+
+## Keyboard / pad cursor: a cream outline all round. The chosen fighter keeps the ember left bar and the SELECTED tag,
+## so "where the cursor is" and "who is picked" never look alike.
+func _focus_style() -> StyleBoxFlat:
+	var s := _style(Color(0.17, 0.11, 0.1, 0.92), INK, 4)
+	s.border_width_top = 2
+	s.border_width_right = 2
+	s.border_width_bottom = 2
+	s.border_color = INK
+	return s
 
 func _style(fill: Color, edge: Color, width: int, margin := 14.0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -182,13 +200,15 @@ func _build_card(def: CharacterDef) -> void:
 	card.focus_mode = Control.FOCUS_ALL
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.clip_contents = true
+	card.custom_minimum_size = Vector2(150, 0)
 	card.set_meta("character_id", def.id)
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var edge := EMBER if chosen else Color(0.45, 0.32, 0.29, 0.4)
 	card.add_theme_stylebox_override("normal", _style(Color(0.07, 0.055, 0.065, 0.78), edge, 3 if chosen else 1))
 	card.add_theme_stylebox_override("hover", _style(Color(0.16, 0.09, 0.09, 0.85), EMBER, 3))
 	card.add_theme_stylebox_override("pressed", _style(Color(0.26, 0.12, 0.1, 0.92), EMBER, 4))
-	card.add_theme_stylebox_override("focus", _style(Color(0.15, 0.085, 0.085, 0.9), EMBER, 4))
+	card.add_theme_stylebox_override("focus", _focus_style())
 	card.pressed.connect(_on_card_pressed.bind(def.id))
 	_row.add_child(card)
 	cards.append(card)
@@ -196,12 +216,16 @@ func _build_card(def: CharacterDef) -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 3)
 	card.add_child(box)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 12.0
+	box.offset_top = 12.0
+	box.offset_right = -12.0
+	box.offset_bottom = -12.0
 	# Live preview.
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	holder.custom_minimum_size = Vector2(0, 170)
+	holder.custom_minimum_size = Vector2(0, 110)
 	box.add_child(holder)
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
@@ -247,15 +271,16 @@ func _build_card(def: CharacterDef) -> void:
 	var text := VBoxContainer.new()
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_constant_override("separation", 3)
-	text.custom_minimum_size = Vector2(0, 240)
+	text.custom_minimum_size = Vector2(0, TEXT_MIN_HEIGHT)
+	text.size_flags_horizontal = Control.SIZE_FILL
 	box.add_child(text)
-	var name_label := _label(text, def.display_name, 34, INK if unlocked else MUTED)
+	var name_label := _label(text, def.display_name, 30, INK if unlocked else MUTED)
 	name_label.add_theme_font_override("font", _serif)
 	var epithet := _label(text, def.epithet.to_upper(), 12, EMBER if unlocked else MUTED)
 	epithet.modulate = dim
-	var quote := _label(text, def.personality, 14, MUTED)
+	var quote := _label(text, def.personality, 13, MUTED)
 	quote.add_theme_font_override("font", _serif)
-	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_wrap(quote)
 	var swatches := HBoxContainer.new()
 	swatches.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	swatches.add_theme_constant_override("separation", 6)
@@ -272,21 +297,27 @@ func _build_card(def: CharacterDef) -> void:
 		ability_head += "   %ds" % int(def.ability_cooldown)
 	var ah := _label(text, ability_head.to_upper(), 12, EMBER)
 	ah.modulate = dim
-	var at := _label(text, def.ability_text if def.has_ability() else "Pure blade work.", 13, MUTED)
-	at.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var at := _label(text, def.ability_text if def.has_ability() else "Pure blade work.", 12, MUTED)
+	_wrap(at)
 	at.modulate = dim
 	var ph := _label(text, ("PASSIVE   %s" % def.passive_name).to_upper(), 12, EMBER)
 	ph.modulate = dim
-	var pt := _label(text, def.passive_text, 13, MUTED)
-	pt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var pt := _label(text, def.passive_text, 12, MUTED)
+	_wrap(pt)
 	pt.modulate = dim
 	if chosen and unlocked:
-		var sel := _label(text, "SELECTED", 11, EMBER)
+		var sel := _label(holder, "SELECTED", 11, EMBER)
+		sel.name = "SelectedTag"
+		sel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		sel.offset_left = -90.0
+		sel.offset_right = -2.0
+		sel.offset_top = 2.0
 		sel.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 func _build_skin_row(box: VBoxContainer, def: CharacterDef, idx: int, unlocked: bool) -> void:
 	var row := HBoxContainer.new()
 	row.name = "SkinRow"
+	row.custom_minimum_size = Vector2(0, 30)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 10)
@@ -295,7 +326,10 @@ func _build_skin_row(box: VBoxContainer, def: CharacterDef, idx: int, unlocked: 
 	var label := _label(row, "", 13, EMBER if unlocked else MUTED)
 	label.name = "SkinName"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(190, 0)
+	label.custom_minimum_size = Vector2(40, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var next := _skin_button(row, ">", idx, 1)
 	var many: bool = _card_skins[idx].size() > 1
 	prev.visible = many
@@ -324,7 +358,7 @@ func _refresh_skin_label(idx: int) -> void:
 	if list.is_empty():
 		return
 	var skin := list[_card_skin_idx[idx]] as SkinDef
-	var text := "SKIN   %s" % skin.display_name
+	var text := skin.display_name.to_upper()
 	if not SkinRegistry.is_unlocked(skin.id):
 		text += "   (LOCKED)"
 	skin_labels[idx].text = text
@@ -395,10 +429,10 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef) -> Node3D
 		motor.position = Vector3.ZERO
 		motor.rotation = Vector3.ZERO
 	var cam := Camera3D.new()
-	cam.fov = 26.0
+	cam.fov = 15.5
 	world.add_child(cam)
-	cam.position = Vector3(0.0, 0.6, -10.0)
-	cam.look_at_from_position(cam.position, Vector3(0, 0.3, 0), Vector3.UP)
+	cam.position = Vector3(0.0, 0.8, -10.0)
+	cam.look_at_from_position(cam.position, Vector3(0, 0.6, 0), Vector3.UP)
 	cam.current = true
 	return pivot
 

@@ -435,8 +435,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if code == quit_key():
-			quit()
+			# Mark handled first: quit() leaves the scene, after which this node has no viewport.
 			get_viewport().set_input_as_handled()
+			quit()
 			return
 	if event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == AshTutorialSteps.SKIP_PAD \
 			and not AshTutorialKeys.pad_in_use(AshTutorialSteps.SKIP_PAD):

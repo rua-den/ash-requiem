@@ -38,6 +38,8 @@ func _ready() -> void:
 		var n := AshDamageNumber.spawn(self, Vector3.ZERO, 10.0, tier == 1, Color(0, 0, 0, 0), tier == 2)
 		if n != null:
 			n.text = "0123456789"
+			n.set_process(false)
+			_make_invisible(n)
 	var telegraph := AshAttackTelegraph.new()
 	add_child(telegraph)
 	telegraph.visible = true
@@ -59,6 +61,12 @@ func _ready() -> void:
 	_warm_character_vfx()
 	_warm_env_fx()
 
+## Warm labels are drawn without depth test, so under the floor they would still show through it (the player saw
+## "0123456789" and "STAGGER BREAK" at tutorial start). Near-zero alpha keeps the glyph atlas and pipeline warm and shows nothing.
+static func _make_invisible(label: Label3D) -> void:
+	label.modulate = Color(1.0, 1.0, 1.0, 0.003)
+	label.outline_modulate = Color(0.0, 0.0, 0.0, 0.003)
+
 ## Every Label3D look the enemies use (glyph atlas + outline variants): telegraph "!", "!!", STAGGER/BREAK/ARMOR.
 func _warm_labels() -> void:
 	for spec in [["!!", 160, 32], ["STAGGER BREAK", 96, 24], ["ARMOR", 80, 20]]:
@@ -72,6 +80,7 @@ func _warm_labels() -> void:
 		label.pixel_size = 0.012
 		label.outline_size = spec[2]
 		label.render_priority = 11
+		_make_invisible(label)
 		add_child(label)
 
 ## Burn flames/embers, frost shell shader, shards, mist: visible for a few frames so every pipeline compiles.

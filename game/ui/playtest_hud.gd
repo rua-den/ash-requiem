@@ -12,7 +12,7 @@ static func zoom_keys_text() -> String:
 
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s target lock   |   %s restart   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("restart"), zoom_keys_text()]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s lock target   |   %s switch target (while locked)   |   %s restart   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), t.call("restart"), zoom_keys_text()]
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -457,6 +457,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			# the strip and the panel share the bottom-left; never draw both
 			_controls_hint_time = 0.0
 			controls_hint.modulate.a = 0.0
+
+var _panel_was_visible := false
+
+## Pause / loadout / controls overlays must be the only readable layer: the wave banner would freeze behind them
+## and the F1 panel would show through the dim. Both come back on resume.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		if center_label != null:
+			center_label.visible = false
+		if controls_panel != null:
+			_panel_was_visible = controls_panel.visible
+			controls_panel.visible = false
+	elif what == NOTIFICATION_UNPAUSED:
+		if center_label != null:
+			center_label.visible = true
+		if controls_panel != null:
+			controls_panel.visible = _panel_was_visible
 
 func flash(text: String, seconds: float = 1.8) -> void:
 	var up := text.to_upper()

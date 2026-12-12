@@ -42,7 +42,7 @@ const LIGHTS_BY_WEAPON := {
 }
 const S_ACTION_CLIPS := {
 	&"light_opener": SWORD, &"light_follow": SWORD, &"light_finish": SWORD,
-	&"heavy_neutral": SWORD, &"heavy_finish": SWORD, &"dash_attack": JAB,
+	&"heavy_neutral": SWORD, &"heavy_finish": SWORD, &"dash_attack": SWORD,
 	&"launcher": SWORD, &"slam": CAST, &"air_light_1": SWORD, &"air_light_2": SWORD,
 	&"air_light_3": SWORD, &"air_finisher": SWORD,
 }

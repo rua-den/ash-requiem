@@ -20,6 +20,9 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 
+## Row caption of the run time: a lost run was survived, not cleared.
+var _time_name_label: Label
+
 func show_results(stats: Dictionary) -> void:
 	_build_once()
 	var defeat := String(stats.get("outcome", "")) == "DEFEAT"
@@ -33,6 +36,7 @@ func show_results(stats: Dictionary) -> void:
 	_put("chain", str(int(stats.get("issen_chain", 0))))
 	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
+	_time_name_label.text = "SURVIVAL TIME" if defeat else "CLEAR TIME"
 	_put("kills", str(int(stats.get("kills", 0))))
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
 	_shown_msec = Time.get_ticks_msec()
@@ -135,6 +139,8 @@ func _build_once() -> void:
 		name_label.add_theme_font_size_override("font_size", 18)
 		name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
 		row.add_child(name_label)
+		if entry[0] == "time":
+			_time_name_label = name_label
 		var value := Label.new()
 		value.add_theme_font_size_override("font_size", 22)
 		value.add_theme_color_override("font_color", AshUiTheme.INK)

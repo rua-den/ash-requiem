@@ -33,6 +33,14 @@ var _back_button: Button
 var _listening_action := ""
 var _listening_pad := false
 
+## Sub-headings inside "Key bindings" so the main keys are found at a glance (rows keep InputSettings.ACTIONS order).
+const KEY_GROUPS := {
+	"move_up": "Movement", "move_down": "Movement", "move_left": "Movement", "move_right": "Movement",
+	"attack": "Combat", "heavy_attack": "Combat", "jump": "Combat", "launcher": "Combat", "slam": "Combat",
+	"dodge": "Combat", "guard": "Combat", "weapon_switch": "Combat", "character_ability": "Combat", "absorb_souls": "Combat",
+	"target_lock": "Targeting", "target_switch": "Targeting",
+}
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -66,7 +74,16 @@ func _ready() -> void:
 	scroll.add_child(list)
 
 	_section(list, "Key bindings")
+	var group := ""
 	for a in InputSettings.ACTIONS:
+		var wanted := String(KEY_GROUPS.get(a[0], "Other"))
+		if wanted != group:
+			group = wanted
+			var head := Label.new()
+			head.text = AshUiTheme.spaced(group)
+			head.add_theme_font_size_override("font_size", 12)
+			head.add_theme_color_override("font_color", AshUiTheme.EMBER)
+			list.add_child(head)
 		_add_row(list, a[0], a[1])
 
 	_section(list, "Display")
