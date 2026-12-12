@@ -5,43 +5,16 @@ signal died(grunt)
 signal attack_telegraphed(grunt, windup_seconds)
 signal hit_taken(grunt, event: Dictionary)
 
-const APPROACH_SPEED := 2.6
-const CIRCLE_SPEED := 1.6
-const ENGAGE_RANGE := 3.0
-const CIRCLE_RANGE := 2.6
-const ATTACK_START_RANGE := 1.6
-const CLOSE_RANGE := 1.4
 const ATTACK_RANGE := 1.8
-const DODGE_THROUGH_SLACK := 1.5 # extra reach for registering a dodged strike
-const ATTACK_CONE_DOT := 0.342 # cos(70 deg)
-const WINDUP_SECONDS := 0.7
-const CUE_SECONDS := 0.2 # final "about to hit" window (perfect-guard cue)
-const ACTIVE_SECONDS := 0.1
-const RECOVERY_SECONDS := 0.6
-const ATTACK_DAMAGE := 20.0
-const ARMOR_SECONDS := 0.25 # final windup window: light hits do not interrupt
-const STRING_LINK_SECONDS := 0.15
-const STRING_WINDUP_SECONDS := 0.35
-const PUNISH_WINDUP_SECONDS := 0.5
-const PUNISH_RANGE := 2.5
 const ARMOR_COLOR := AshEnemyBodyPresenter.ARMOR_COLOR
-const PERFECT_GUARD_STAGGER := 1.2
-const DEFAULT_HITSTUN := 0.35
-const DEFAULT_KNOCKBACK := 3.0
-const HEAVY_KNOCKBACK := 5.0
-const DASH_KNOCKBACK := 5.5
 const HIT_FLASH_SECONDS := AshEnemyBodyPresenter.HIT_FLASH_SECONDS
 const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
-const SEPARATION_RADIUS := 1.2
-const DEATH_SECONDS := 0.8
-const BAR_HEIGHT := 2.2
-const CLOSE_TIMEOUT := 3.0
-const TURN_RATE := 10.0
-const YANK_SECONDS := 0.2
 const YANK_DISTANCE := 1.2
-const YANK_STUN := 0.45
 
 enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, LINK, AIRBORNE, GETUP }
+
+## All grunt/elite numbers live in grunt_tuning.tres (declared first: later member initialisers read it).
+@export var tuning: AshGruntTuning = preload("res://game/enemy/grunt_tuning.tres")
 
 @onready var model: AshEnemyModel = get_node_or_null("Body/Model") as AshEnemyModel
 @onready var telegraph: Node3D = $Telegraph
@@ -64,10 +37,10 @@ var _has_token := false
 var _close_time := 0.0
 var _death_time := 0.0
 var _strafe_sign := 1.0
-var _windup_len := WINDUP_SECONDS
+var _windup_len := tuning.windup_seconds
 var _strike_idx := 1
 var _is_string := false
-var last_windup_seconds := WINDUP_SECONDS
+var last_windup_seconds := tuning.windup_seconds
 var last_was_punish := false
 var last_was_string := false
 var status: EnemyStatus
@@ -123,7 +96,7 @@ func _ready() -> void:
 func _build_bar() -> void:
 	var bar := AshEnemyBar.new()
 	bar.name = "HealthBar"
-	bar.position = Vector3(0, BAR_HEIGHT, 0)
+	bar.position = Vector3(0, tuning.bar_height, 0)
 	add_child(bar)
 	bar.configure(1.3, 0.2, false, false)
 	_look.bar = bar
@@ -140,11 +113,11 @@ func get_threat() -> Dictionary:
 	var secs := -1.0
 	if state == State.WINDUP:
 		secs = maxf(_windup_len - _timer, 0.0)
-		out["in_cue"] = secs <= CUE_SECONDS
+		out["in_cue"] = secs <= tuning.cue_seconds
 	elif state == State.LINK:
-		secs = maxf(STRING_LINK_SECONDS - _timer, 0.0) + STRING_WINDUP_SECONDS
+		secs = maxf(tuning.string_link_seconds - _timer, 0.0) + tuning.string_windup_seconds
 	elif state == State.ACTIVE and _is_string and _strike_idx == 1:
-		secs = maxf(ACTIVE_SECONDS - _timer, 0.0) + STRING_LINK_SECONDS + STRING_WINDUP_SECONDS
+		secs = maxf(tuning.active_seconds - _timer, 0.0) + tuning.string_link_seconds + tuning.string_windup_seconds
 	if secs >= 0.0:
 		out["threatening"] = true
 		out["seconds_to_strike"] = secs
@@ -154,7 +127,7 @@ func get_threat() -> Dictionary:
 func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	if state == State.DEAD or receiver == null:
 		return {"killed": false, "posture_broken": false}
-	var ev := {"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind, "hitstun_seconds": 0.6, "knockback_speed_mps": HEAVY_KNOCKBACK}
+	var ev := {"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind, "hitstun_seconds": 0.6, "knockback_speed_mps": tuning.heavy_knockback}
 	receiver.apply_damage(ev)
 	_seen_hits = receiver.hit_count
 	_on_hit()
@@ -204,7 +177,7 @@ func _in_armor() -> bool:
 	return state == State.WINDUP and _timer >= _windup_len - _armor_len()
 
 func _armor_len() -> float:
-	return ARMOR_SECONDS if _strike_idx == 1 else CUE_SECONDS
+	return tuning.armor_seconds if _strike_idx == 1 else tuning.cue_seconds
 
 func stagger(seconds: float) -> void:
 	if state == State.DEAD:
@@ -304,7 +277,7 @@ func _physics_process(delta: float) -> void:
 				_strike(target, dist)
 		State.ACTIVE:
 			_timer += delta
-			if _timer >= ACTIVE_SECONDS:
+			if _timer >= tuning.active_seconds:
 				_timer = 0.0
 				if telegraph != null:
 					telegraph.visible = false
@@ -315,9 +288,9 @@ func _physics_process(delta: float) -> void:
 		State.LINK:
 			_face(dir, delta)
 			_timer += delta
-			if _timer >= STRING_LINK_SECONDS:
+			if _timer >= tuning.string_link_seconds:
 				_strike_idx = 2
-				_windup_len = STRING_WINDUP_SECONDS
+				_windup_len = tuning.string_windup_seconds
 				last_windup_seconds = _windup_len
 				state = State.WINDUP
 				_timer = 0.0
@@ -325,7 +298,7 @@ func _physics_process(delta: float) -> void:
 				attack_telegraphed.emit(self, _windup_len)
 		State.RECOVERY:
 			_timer += delta
-			if _timer >= RECOVERY_SECONDS:
+			if _timer >= tuning.recovery_seconds:
 				_end_attack()
 				state = State.CIRCLE
 		State.HITSTUN, State.STAGGER:
@@ -340,7 +313,7 @@ func _physics_process(delta: float) -> void:
 		_yank_time -= yank_dt
 		if _yank_time < 0.0001:
 			_yank_time = 0.0
-		move += _yank_vec / YANK_SECONDS * (yank_dt / maxf(delta, 0.0001))
+		move += _yank_vec / tuning.yank_seconds * (yank_dt / maxf(delta, 0.0001))
 	else:
 		move += _separation()
 	_move_clamped(move * delta)
@@ -349,28 +322,28 @@ func _physics_process(delta: float) -> void:
 func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 	var move := Vector3.ZERO
 	if state == State.APPROACH:
-		move = dir * APPROACH_SPEED
-		if dist <= ENGAGE_RANGE:
+		move = dir * tuning.approach_speed
+		if dist <= tuning.engage_range:
 			state = State.CIRCLE
 	elif state == State.CIRCLE:
-		if dist > ENGAGE_RANGE + 1.0:
+		if dist > tuning.engage_range + 1.0:
 			state = State.APPROACH
 		else:
 			var tangent := Vector3(-dir.z, 0.0, dir.x) * _strafe_sign
-			move = tangent * CIRCLE_SPEED
-			if dist < CIRCLE_RANGE - 0.3:
-				move -= dir * CIRCLE_SPEED
-			elif dist > CIRCLE_RANGE + 0.3:
-				move += dir * CIRCLE_SPEED
+			move = tangent * tuning.circle_speed
+			if dist < tuning.circle_range - 0.3:
+				move -= dir * tuning.circle_speed
+			elif dist > tuning.circle_range + 0.3:
+				move += dir * tuning.circle_speed
 			if _director == null or _director.request_token(self):
 				_has_token = _director != null
 				state = State.CLOSE
 				_close_time = 0.0
 	elif state == State.CLOSE:
 		_close_time += delta
-		if dist > CLOSE_RANGE:
-			move = dir * APPROACH_SPEED
-		if dist <= ATTACK_START_RANGE:
+		if dist > tuning.close_range:
+			move = dir * tuning.approach_speed
+		if dist <= tuning.attack_start_range:
 			state = State.WINDUP
 			_timer = 0.0
 			attacks_started += 1
@@ -378,17 +351,17 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 			_is_string = _director != null and _director.get_wave() >= 2 and (attacks_started + stable_id) % 2 == 0
 			last_was_string = _is_string
 			last_was_punish = _player_is_committed(dist)
-			_windup_len = PUNISH_WINDUP_SECONDS if last_was_punish else WINDUP_SECONDS
+			_windup_len = tuning.punish_windup_seconds if last_was_punish else tuning.windup_seconds
 			last_windup_seconds = _windup_len
 			_update_telegraph(0.0)
 			attack_telegraphed.emit(self, _windup_len)
-		elif _close_time > CLOSE_TIMEOUT:
+		elif _close_time > tuning.close_timeout:
 			_end_attack()
 			state = State.CIRCLE
 	return move
 
 func _player_is_committed(dist: float) -> bool:
-	if _player == null or dist > PUNISH_RANGE:
+	if _player == null or dist > tuning.punish_range:
 		return false
 	if _player.has_method("get_state_label"):
 		var lbl := String(_player.get_state_label())
@@ -403,10 +376,7 @@ func _player_is_committed(dist: float) -> bool:
 	return false
 
 func _face(dir: Vector3, delta: float) -> void:
-	if dir.length_squared() < 0.0001:
-		return
-	var want := atan2(-dir.x, -dir.z)
-	rotation.y = lerp_angle(rotation.y, want, clampf(TURN_RATE * delta, 0.0, 1.0))
+	AshEnemyMotion.face(self, dir, delta, tuning.turn_rate)
 
 func _player_dodging_through() -> bool:
 	if _player == null or not _player.has_method("get_state_label") or not _player.has_method("get_feedback_state"):
@@ -420,23 +390,23 @@ func _strike(target: Variant, dist: float) -> void:
 	var to_p := Vector3((target as Vector3).x - global_position.x, 0.0, (target as Vector3).z - global_position.z)
 	var front := -global_transform.basis.z
 	front.y = 0.0
-	var in_front := to_p.length_squared() <= 0.0001 or front.normalized().dot(to_p.normalized()) >= ATTACK_CONE_DOT
+	var in_front := to_p.length_squared() <= 0.0001 or front.normalized().dot(to_p.normalized()) >= tuning.attack_cone_dot
 	if not in_front:
 		return
 	if dist > ATTACK_RANGE:
 		# A dodge that carries the player out of reach still counts as a dodged strike (outcome "dodge"),
 		# but only when the strike was aimed at them (player in front).
-		if dist <= ATTACK_RANGE + DODGE_THROUGH_SLACK and _player_dodging_through() and _player.has_method("receive_enemy_attack"):
-			last_attack_result = String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
+		if dist <= ATTACK_RANGE + tuning.dodge_through_slack and _player_dodging_through() and _player.has_method("receive_enemy_attack"):
+			last_attack_result = String(_player.receive_enemy_attack({"damage": tuning.attack_damage, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
 		return
 	if not _player.has_method("receive_enemy_attack"):
 		return
-	var result := String(_player.receive_enemy_attack({"damage": ATTACK_DAMAGE, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
+	var result := String(_player.receive_enemy_attack({"damage": tuning.attack_damage, "attacker_position": global_position, "attacker_id": stable_id, "attack": "grunt_" + get_state_label()}))
 	last_attack_result = result
 	if result == "hit":
 		attacks_landed += 1
 	elif result == "perfect_guard":
-		stagger(PERFECT_GUARD_STAGGER)
+		stagger(tuning.perfect_guard_stagger)
 
 func _on_hit() -> void:
 	var event := receiver.last_event
@@ -479,14 +449,14 @@ func _on_hit() -> void:
 		return
 	var stun := float(event.get("hitstun_seconds", 0.0))
 	if stun <= 0.0:
-		stun = DEFAULT_HITSTUN
+		stun = tuning.default_hitstun
 	var kb := float(event.get("knockback_speed_mps", 0.0))
 	if kb <= 0.0:
-		kb = DEFAULT_KNOCKBACK
+		kb = tuning.default_knockback
 	if style.contains("dash_attack"):
-		kb = maxf(kb, DASH_KNOCKBACK)
+		kb = maxf(kb, tuning.dash_knockback)
 	elif style.contains("heavy"):
-		kb = maxf(kb, HEAVY_KNOCKBACK)
+		kb = maxf(kb, tuning.heavy_knockback)
 	_knock_velocity = away * kb
 	if EnemyStatus.profile_for(event).has("grapple"):
 		_knock_velocity = Vector3.ZERO # pulled by the chain, not knocked away
@@ -564,9 +534,9 @@ func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
 	step.y = 0.0
 	_end_attack()
 	_yank_vec = step
-	_yank_time = YANK_SECONDS
+	_yank_time = tuning.yank_seconds
 	state = State.HITSTUN
-	_timer = maxf(_timer, YANK_STUN)
+	_timer = maxf(_timer, tuning.yank_stun)
 	_knock_velocity = Vector3.ZERO
 	return &"yank"
 
@@ -601,19 +571,7 @@ func _die() -> void:
 	died.emit(self)
 
 func _tick_death(delta: float) -> void:
-	if air.airborne:
-		air.force_fall()
-		air.step(delta)
-		global_position.y = air.height
-		_airborne.update_marker(self)
-	_death_time += delta
-	var k := clampf(_death_time / DEATH_SECONDS, 0.0, 1.0)
-	_look.death_tick(k, model == null) # a rigged body plays its own death clip; the primitive one sags
-	if k >= 1.0:
-		if recycler.is_valid():
-			recycler.call(self)
-		else:
-			queue_free()
+	_death_time = AshEnemyMotion.tick_death(self, air, _airborne, _look, recycler, _death_time, tuning.death_seconds, model == null, delta)
 
 ## Returns a finished/parked enemy to its freshly built state so the pool can hand it out again
 ## without rebuilding ~50 nodes (spawn hitch). Subclasses extend this; call super first.
@@ -623,7 +581,7 @@ func reset_for_reuse() -> void:
 	last_attack_result = ""
 	attacks_started = 0
 	attacks_landed = 0
-	last_windup_seconds = WINDUP_SECONDS
+	last_windup_seconds = tuning.windup_seconds
 	last_was_punish = false
 	last_was_string = false
 	_timer = 0.0
@@ -631,7 +589,7 @@ func reset_for_reuse() -> void:
 	_has_token = false
 	_close_time = 0.0
 	_death_time = 0.0
-	_windup_len = WINDUP_SECONDS
+	_windup_len = tuning.windup_seconds
 	_strike_idx = 1
 	_is_string = false
 	_yank_time = 0.0
@@ -672,27 +630,21 @@ func _separation() -> Vector3:
 		var off := global_position - (sibling as Node3D).global_position
 		off.y = 0.0
 		var d := off.length()
-		if d < SEPARATION_RADIUS:
+		if d < tuning.separation_radius:
 			if d < 0.0001:
 				off = Vector3(1.0 if stable_id < (sibling as AshGrunt).stable_id else -1.0, 0.0, 0.0)
 				d = 1.0
-			push += off / d * (SEPARATION_RADIUS - d) * 3.0
+			push += off / d * (tuning.separation_radius - d) * 3.0
 	return push
 
 func _move_clamped(step: Vector3) -> void:
-	var p := global_position + step
-	p.y = air.height
-	var origin := Vector3.ZERO
-	if _arena_radius > 0.0 and Vector2(p.x, p.z).length() > _arena_radius:
-		var c := Vector2(p.x, p.z).normalized() * _arena_radius
-		p = Vector3(c.x, 0.0, c.y)
-	global_position = p + origin
+	AshEnemyMotion.move_clamped(self, step, air.height, _arena_radius)
 
 func _update_telegraph(progress: float) -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	var cue := _timer >= _windup_len - CUE_SECONDS
+	var cue := _timer >= _windup_len - tuning.cue_seconds
 	var armor := _in_armor() and not cue
 	if telegraph.has_method("set_progress"):
 		telegraph.set_progress(progress, cue, armor)
@@ -707,7 +659,7 @@ func _apply_visuals() -> void:
 	match state:
 		State.WINDUP:
 			var p := clampf(_timer / _windup_len, 0.0, 1.0)
-			if _timer >= _windup_len - CUE_SECONDS:
+			if _timer >= _windup_len - tuning.cue_seconds:
 				tint = Color(1.0, 0.95, 0.6)
 				tint_w = 1.0
 				glow = Color(1.0, 0.95, 0.5)

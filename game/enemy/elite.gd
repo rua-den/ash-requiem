@@ -148,7 +148,7 @@ func get_threat() -> Dictionary:
 		if _kind == "lunge" and not _lunge_hit_done:
 			secs = maxf(_lunge_left, 0.0) / LUNGE_SPEED
 		elif _kind == "combo" and _combo_idx < COMBO_HITS:
-			secs = maxf(ACTIVE_SECONDS - _timer, 0.0) + COMBO_LINK_GAP + COMBO_LINK_WINDUP
+			secs = maxf(tuning.active_seconds - _timer, 0.0) + COMBO_LINK_GAP + COMBO_LINK_WINDUP
 	if secs >= 0.0:
 		out["threatening"] = true
 		out["seconds_to_strike"] = secs
@@ -423,7 +423,7 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	else:
 		_begin_windup(_kind)
 		return move
-	if _close_time > CLOSE_TIMEOUT:
+	if _close_time > tuning.close_timeout:
 		_end_attack()
 		state = State.APPROACH
 	return move
@@ -469,7 +469,7 @@ func _begin_active(target: Variant, dist: float, dir: Vector3) -> void:
 		telegraph.set_strike()
 	match _kind:
 		"combo":
-			_strike_at(target, dist, COMBO_DAMAGE, REACH, ATTACK_CONE_DOT, false)
+			_strike_at(target, dist, COMBO_DAMAGE, REACH, tuning.attack_cone_dot, false)
 		"sweep":
 			_strike_at(target, dist, SWEEP_DAMAGE, SWEEP_RADIUS, -2.0, true)
 		"lunge":
@@ -481,7 +481,7 @@ func _tick_active(delta: float, target: Variant, dist: float) -> Vector3:
 	if _kind == "lunge":
 		if _lunge_hit_done:
 			_timer += delta
-			if _timer >= ACTIVE_SECONDS:
+			if _timer >= tuning.active_seconds:
 				_finish_active()
 			return Vector3.ZERO
 		var step := minf(LUNGE_SPEED * delta, _lunge_left)
@@ -497,7 +497,7 @@ func _tick_active(delta: float, target: Variant, dist: float) -> Vector3:
 			_strike_at(target, d2, LUNGE_DAMAGE, LUNGE_HIT_RANGE, -2.0, false)
 		return _lunge_dir * (step / maxf(delta, 0.0001))
 	_timer += delta
-	if _timer >= ACTIVE_SECONDS:
+	if _timer >= tuning.active_seconds:
 		_finish_active()
 	return Vector3.ZERO
 
@@ -522,7 +522,7 @@ func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot
 			return
 	if dist > reach:
 		# Dodged out of reach: credit the dodge only for strikes that were aimed at the player (cone check above).
-		if dist > reach + DODGE_THROUGH_SLACK or not _player_dodging_through() or not _player.has_method("receive_enemy_attack"):
+		if dist > reach + tuning.dodge_through_slack or not _player_dodging_through() or not _player.has_method("receive_enemy_attack"):
 			return
 	if _player == null or not _player.has_method("receive_enemy_attack"):
 		return

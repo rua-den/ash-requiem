@@ -385,10 +385,7 @@ func _fire() -> void:
 	last_attack_result = "fired"
 
 func _face(dir: Vector3, delta: float) -> void:
-	if dir.length_squared() < 0.0001:
-		return
-	var want := atan2(-dir.x, -dir.z)
-	rotation.y = lerp_angle(rotation.y, want, clampf(tuning.turn_rate * delta, 0.0, 1.0))
+	AshEnemyMotion.face(self, dir, delta, tuning.turn_rate)
 
 func _on_hit() -> void:
 	var event := receiver.last_event
@@ -493,19 +490,7 @@ func _die() -> void:
 	died.emit(self)
 
 func _tick_death(delta: float) -> void:
-	if air.airborne:
-		air.force_fall()
-		air.step(delta)
-		global_position.y = air.height
-		_airborne.update_marker(self)
-	_death_time += delta
-	var k := clampf(_death_time / tuning.death_seconds, 0.0, 1.0)
-	_look.death_tick(k, false)
-	if k >= 1.0:
-		if recycler.is_valid():
-			recycler.call(self)
-		else:
-			queue_free()
+	_death_time = AshEnemyMotion.tick_death(self, air, _airborne, _look, recycler, _death_time, tuning.death_seconds, false, delta)
 
 ## Returns a finished/parked caster to its freshly built state (enemy pool reuse).
 func reset_for_reuse() -> void:
@@ -559,9 +544,4 @@ func _separation() -> Vector3:
 	return push
 
 func _move_clamped(step: Vector3) -> void:
-	var p := global_position + step
-	p.y = air.height
-	if _arena_radius > 0.0 and Vector2(p.x, p.z).length() > _arena_radius:
-		var c := Vector2(p.x, p.z).normalized() * _arena_radius
-		p = Vector3(c.x, 0.0, c.y)
-	global_position = p
+	AshEnemyMotion.move_clamped(self, step, air.height, _arena_radius)
