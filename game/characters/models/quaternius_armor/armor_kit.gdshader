@@ -1,14 +1,15 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
-// Material pass for the procedural Quaternius armor kit. One shader, four material kinds (uniform `kind`):
+// Material pass for the procedural Quaternius armor kit. One shader, five material kinds (uniform `kind`):
 //   0 plate   worn dark steel: patina, thin brushed scratches, bright rolled edges, gilded edge lines, hammered bump
 //   1 cloth   dyed weave: soft vertical folds, hem soot and ember scorch, trim hem band and stripe, frayed wear
 //   2 leather matte grain, creases, stitched seams along the edges, burnished edges
 //   3 accent  muted gold / ember metal: brighter, a little self-lit so it reads as a small bright detail
+//   4 hair    dark strands: streaks along the strand (vertex mask a = strand coordinate), a broad sheen band in trim colour, hair tie in wear colour
 // Vertex COLOR (baked by AshArmorKit): r = rounded-edge mask, g = cloth hang weight (sway), b = ground-dirt mask
 // (rises from the boots up the legs and along low hems), a = trim-stripe mask. Cloth also sways (instance `sway` and `seam_shift`,
 // driven by AshArmorCloth). All noise is object space (bone-local), so it never swims under animation.
-uniform int kind : hint_range(0, 3) = 0;
+uniform int kind : hint_range(0, 4) = 0;
 uniform vec4 base_color : source_color = vec4(0.22, 0.23, 0.26, 1.0);
 uniform vec4 trim_color : source_color = vec4(0.42, 0.31, 0.17, 1.0);
 uniform vec4 wear_color : source_color = vec4(0.62, 0.6, 0.57, 1.0);
@@ -22,14 +23,14 @@ instance uniform vec3 sway = vec3(0.0);
 // Lower pieces of a two-part cloth: shift of the pinned top edge so it follows the upper piece's hem (weight fades down the piece).
 instance uniform vec3 seam_shift = vec3(0.0);
 uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
-uniform float rim_strength : hint_range(0.0, 4.0) = 0.55;
+uniform float rim_strength : hint_range(0.0, 4.0) = 0.8;
 // Cloth sheets are thin and often seen edge-on, where the Fresnel rim peaks: scale it down so streamers stay cloth coloured.
 uniform float cloth_rim_scale : hint_range(0.0, 1.0) = 0.3;
 // Readability lift: gamma-lifts the albedo (hue kept), tames metallic so plate does not mirror the dark arena
 // into a black blob, and adds a sky fill from above so every form gets a lit top and a darker underside.
 uniform float lift : hint_range(0.3, 1.0) = 0.88;
 uniform float metal_scale : hint_range(0.0, 1.0) = 0.7;
-uniform float fill_strength : hint_range(0.0, 1.0) = 0.13;
+uniform float fill_strength : hint_range(0.0, 1.0) = 0.19;
 uniform float bump_strength : hint_range(0.0, 2.0) = 1.0;
 
 varying vec3 opos;
@@ -134,6 +135,19 @@ void fragment() {
 		rough = clamp(roughness_amount + grime * 0.1 - burnish * 0.3, 0.3, 1.0);
 		height = vnoise(opos * 60.0);
 		bump = 0.06;
+	} else if (kind == 4) {
+		// Hair: fine streaks that run along the strand (mark = coordinate across the strands), a slow sheen band and tip lightening.
+		float streak = vnoise(vec3(mark * 90.0, 3.1, 7.7));
+		float fine = vnoise(vec3(mark * 260.0, 1.7, 4.3));
+		float sheen = smoothstep(0.5, 0.85, vnoise(vec3(mark * 11.0, 5.5, 2.2)));
+		col *= 0.62 + 0.55 * streak + 0.2 * fine;
+		col = mix(col, trim_color.rgb, sheen * 0.55 * (0.5 + 0.5 * streak));
+		col = mix(col, trim_color.rgb, smoothstep(0.5, 1.0, hang) * 0.25);
+		float tie = smoothstep(0.4, 0.55, edge_mask);
+		col = mix(col, wear_color.rgb, tie);
+		rough = clamp(roughness_amount - sheen * 0.2, 0.25, 1.0);
+		metal = 0.0;
+		self_lit = 0.12 + sheen * 0.12;
 	} else {
 		// Accent: gilded / ember metal, bright, lightly self-lit, worn through to darker metal on the high spots.
 		float patina = vnoise(opos * 22.0);

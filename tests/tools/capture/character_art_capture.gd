@@ -79,6 +79,7 @@ func _run() -> void:
 	var cycle_mode := args.size() > 5 and args[5] == "cycle"
 	var states_mode := args.size() > 5 and args[5] == "states"
 	var strips_mode := args.size() > 5 and args[5] == "strips"
+	var aim_lift := float(OS.get_environment("CAPTURE_AIM")) if OS.get_environment("CAPTURE_AIM") != "" else 0.0 # close-up camera lift (m): head shots
 	var focus_y := float(OS.get_environment("CAPTURE_Y")) if OS.get_environment("CAPTURE_Y") != "" else 0.8 # close-up centre height (m)
 	CharacterRegistry.config_path = "user://character_art_capture.cfg"
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
@@ -145,7 +146,7 @@ func _run() -> void:
 		var pair := Image.create(CLOSE_CELL.x * 2, CLOSE_CELL.y, false, Image.FORMAT_RGBA8)
 		var hidden := _hide_props(player)
 		for row in 2:
-			_aim(motor.global_position, close_size, front_yaw + extra_yaw + 180.0 * row)
+			_aim(motor.global_position + Vector3(0, aim_lift, 0), close_size, front_yaw + extra_yaw + 180.0 * row)
 			await _frames(4)
 			var shot := await _grab()
 			var cell := _crop(shot, _cam, motor.global_position + Vector3(0, focus_y, 0), CLOSE_CELL)
