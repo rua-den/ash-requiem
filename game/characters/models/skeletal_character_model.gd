@@ -108,6 +108,16 @@ func _bind_rig(instance: Node3D) -> void:
 func _make_animator() -> SkeletalAnimator:
 	return SkeletalAnimator.new()
 
+## Applies a skin's per-model settings before the model enters the tree. Base: colour overrides only.
+## Subclasses override and call super.
+func apply_skin(skin: SkinDef) -> void:
+	if skin.tint.a > 0.0:
+		tint = skin.tint
+	if skin.rim_color.a > 0.0:
+		rim_color = skin.rim_color
+	if skin.eye_glow.a > 0.0:
+		eye_glow = skin.eye_glow
+
 func _exit_tree() -> void:
 	for mesh in _hidden_arm:
 		if is_instance_valid(mesh):
