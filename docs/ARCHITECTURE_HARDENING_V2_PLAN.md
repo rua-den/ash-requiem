@@ -75,6 +75,12 @@ Each extraction gets its own commit, focused tests and replay comparison. Do not
 - Results, baseline vs candidate (all identical): parity fuzz seeds 7, 31 and 99 (about 6,300 rows each, byte-identical files; coverage includes 135 weapon switches, 20 perfect guards, 22 Issen, bow charge releases, grapple rows and 2 carry-cases); `target_lock_smoke.gd` with `ASH_TARGET_LOCK_TRACE=1 ASH_TARGET_AIM_TRACE=1` (26 trace lines, sha256 prefix `810b8e9f6ac343fc`); the P2-F04 targeting lab replay (487 rows) and P3-F01 light chain lab replay (482 rows) after dropping render records, timestamps and the debug FPS counter; `replay_trace_run.gd mode=off` (hash `9b373a3c...de064`, 1,320 ticks, four weapons, grunts); `tests/test_runner.gd` (14 passed, 0 failed) on both.
 - No behaviour difference was found, so no fixes were needed. The baseline tree needed the lane's `target_lock_smoke.gd` copied in because the trace output lives in the lane branch; that file only prints.
 
+### Weapon controller extraction (Stage 2.4)
+
+Three slices, one commit each, all in `game/player/player_weapons.gd` (`PlayerWeapons`, a `RefCounted` that holds a back-reference to the player like the aerial controller does). Every slice was checked against the main `bfe38de` baseline with the parity fuzz (seeds 7, 31, 99; byte-identical), plus `weapon_switch_smoke`, `bow_smoke`, `weapon_smoke` and the new `player_weapons_smoke`.
+
+- Slice 1, slots and rigs: the module owns the slot array, the active slot index, per-slot runner, tuned actions and rig construction and teardown, the offhand mount, the swap spark, the animation library swap, rig visibility and the `rig.on_*` forwarding. Player keeps the loadout resource, `set_loadout` order (teardown, loadout write, build, active index, runner reset, hit-instance reset, activate, signal, log), the `weapon_loadout`/`action_runner` fields and every signal. `_slots` and `_active_slot` stay readable and writable on the player as properties of the module. `player.gd` went from 1,552 to 1,389 lines.
+
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
 

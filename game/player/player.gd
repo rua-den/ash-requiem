@@ -24,6 +24,7 @@ const PlayerTargeting = preload("res://game/player/player_targeting.gd")
 const PlayerDodgeEconomy = preload("res://game/player/player_dodge_economy.gd")
 const PlayerGuard = preload("res://game/player/player_guard.gd")
 const PlayerIssenChain = preload("res://game/player/player_issen_chain.gd")
+const PlayerWeapons = preload("res://game/player/player_weapons.gd")
 
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
@@ -46,7 +47,6 @@ const EDGE_WINDOW_TICKS := 8
 const DASH_ACTION_ID := &"dash_attack"
 const SWITCH_COOLDOWN_TICKS := 6
 const SWITCH_CARRY_TICKS := 24
-const BUILTIN_SWORD_MESHES: Array[String] = ["Grip", "Tsuba", "Blade", "BladeEdge"]
 const LUNGE_LIGHT_M := 0.5
 const LUNGE_HEAVY_M := 0.8
 const ISSEN_RANGE := 3.5
@@ -206,8 +206,18 @@ var _deflect_until_tick := -1000
 var _deflect_target: Node
 var _slowmo_token := 0
 var _slowmo_active := false
-var _slots: Array = []  # aligned with weapon_loadout.slots: Dictionary {def, actions, runner, rig, offhand} or null
-var _active_slot := 0
+var _weapons := PlayerWeapons.new(self)
+## Compatibility properties for callers inspecting the slots (aerial controller, smokes, HUD feedback).
+var _slots: Array:
+	get:
+		return _weapons.slots
+	set(value):
+		_weapons.slots = value
+var _active_slot: int:
+	get:
+		return _weapons.active_slot
+	set(value):
+		_weapons.active_slot = value
 var _last_switch_tick := -1000
 var _switch_buffer_tick := -1000
 var _carry_step := 0
@@ -222,8 +232,6 @@ var _zip_total := 0
 var _zip_from := Vector3.ZERO
 var _zip_to := Vector3.ZERO
 var _zip_target: Node
-var _swap_flick: CPUParticles3D
-var _offhand_mount: Node3D
 
 func _ready() -> void:
 	collector.auto_advance = false
@@ -740,7 +748,7 @@ func _physics_combat(delta: float) -> void:
 					if _aerial != null:
 						_aerial.on_hit_events(action, events)
 					_after_hit_events(action, snapshot, events)
-			_notify_rigs_action(snapshot)
+			_weapons.notify_action(snapshot)
 	elif action_runner != null and not _dead and _hitstun_left == 0:
 		_runner_reset("busy")
 	if animation_driver != null and (melee_hitbox == null or not melee_hitbox.is_feedback_held()):
@@ -895,9 +903,7 @@ func get_feedback_state() -> Dictionary:
 # ---------------------------------------------------------------- weapons
 
 func _def() -> WeaponDef:
-	if _slots.is_empty() or _active_slot < 0 or _active_slot >= _slots.size() or _slots[_active_slot] == null:
-		return null
-	return (_slots[_active_slot] as Dictionary).def as WeaponDef
+	return _weapons.active_def()
 
 ## True when nothing is in progress: safe moment to swap the whole loadout.
 func is_neutral() -> bool:
@@ -907,11 +913,7 @@ func active_weapon() -> WeaponDef:
 	return _def()
 
 func _slot_count() -> int:
-	var count := 0
-	for slot in _slots:
-		if slot != null:
-			count += 1
-	return count
+	return _weapons.slot_count()
 
 func _dash_id() -> StringName:
 	var def := _def()
@@ -953,186 +955,23 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 			break
 	if first < 0:
 		return false
-	_teardown_slots()
+	_weapons.teardown()
 	weapon_loadout = loadout
 	if loadout.active_def() == null:
 		loadout.active = first
-	for def in loadout.slots:
-		_slots.append(_build_slot(def) if def != null else null)
-	_active_slot = loadout.active
-	_ensure_swap_flick()
+	_weapons.build_slots(loadout.slots)
+	_weapons.active_slot = loadout.active
+	_weapons.ensure_swap_flick()
 	_runner_reset("loadout")
 	_hit_instance_id = -1
 	_latched_facing_instance = 0
 	_carry_step = 0
 	_carry_pending = &""
 	_switch_buffer_tick = -1000
-	_activate_slot(_active_slot)
+	_weapons.activate(_active_slot)
 	loadout_changed.emit(loadout)
 	weapon_log.emit("loadout_set", {"slots": loadout.ids()})
 	return true
-
-func _teardown_slots() -> void:
-	# Stop the clips first: they target the rig nodes that are about to be removed (else "couldn't resolve track" warnings).
-	var clip_player := get_node_or_null(action_animation_player_path) as AnimationPlayer
-	if clip_player != null:
-		clip_player.stop()
-		if clip_player.has_animation_library(&""):
-			clip_player.remove_animation_library(&"")  # _apply_library re-adds the new weapon's library
-		clip_player.clear_caches()
-	for slot in _slots:
-		if slot == null:
-			continue
-		for key in ["rig", "offhand"]:
-			var node: Node = slot.get(key)
-			if is_instance_valid(node):
-				if node is WeaponRig:
-					(node as WeaponRig).on_unequipped()
-				if node.get_parent() != null:
-					node.get_parent().remove_child(node)
-				node.queue_free()
-	_slots.clear()
-	_active_slot = 0
-
-func _build_slot(def: WeaponDef) -> Dictionary:
-	def = SkillRuntime.weapon_def(def)
-	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id))
-	var runner := ActionRunner.new()
-	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
-	if not errors.is_empty():
-		push_warning("weapon %s action set invalid: %s" % [def.id, errors])
-	runner.neutral_heavy_id = def.neutral_heavy_id
-	AshAerialMoveset.configure_runner(runner)
-	runner.buffer_ticks = INPUT_BUFFER_TICKS
-	var slot := {"def": def, "actions": tuned, "runner": runner, "rig": null, "offhand": null}
-	var sword := get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
-	if def.rig_scene != null and sword != null:
-		var rig := def.rig_scene.instantiate() as Node3D
-		if rig != null:
-			rig.visible = false
-			sword.add_child(rig)
-			slot["rig"] = rig
-	if def.offhand_rig_scene != null:
-		var mount := _ensure_offhand_mount()
-		var off := def.offhand_rig_scene.instantiate() as Node3D
-		if mount != null and off != null:
-			off.visible = false
-			mount.add_child(off)
-			slot["offhand"] = off
-	return slot
-
-func _ensure_offhand_mount() -> Node3D:
-	if _offhand_mount != null and is_instance_valid(_offhand_mount):
-		return _offhand_mount
-	if motor == null:
-		return null
-	_offhand_mount = motor.get_node_or_null("OffhandMount") as Node3D
-	if _offhand_mount == null:
-		_offhand_mount = Node3D.new()
-		_offhand_mount.name = "OffhandMount"
-		_offhand_mount.position = Vector3(-0.28, 0.5, -0.05)
-		motor.add_child(_offhand_mount)
-	return _offhand_mount
-
-## Swaps every visual and the action runner to the given slot in the same tick.
-func _activate_slot(index: int) -> void:
-	var slot: Dictionary = _slots[index]
-	var def: WeaponDef = slot.def
-	_active_slot = index
-	action_runner = slot.runner
-	_apply_library(slot)
-	var sword := get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
-	if sword != null:
-		for mesh_name in BUILTIN_SWORD_MESHES:
-			var mesh := sword.get_node_or_null(mesh_name) as Node3D
-			if mesh != null:
-				mesh.visible = def.rig_scene == null
-	for i in _slots.size():
-		var other: Variant = _slots[i]
-		if other == null:
-			continue
-		for key in ["rig", "offhand"]:
-			var node: Node3D = (other as Dictionary).get(key) as Node3D
-			if node != null and is_instance_valid(node):
-				node.visible = i == index
-	var presenter := get_node_or_null("WeaponPresenter")
-	if presenter != null and presenter.has_method("set_pose_overrides"):
-		presenter.call("set_pose_overrides", def.pose_overrides)
-	var trail := get_node_or_null("SwordTrail") as SwordTrail
-	if trail != null:
-		trail.apply_style(def.trail, slot.get("rig") as WeaponRig)
-	for key in ["rig", "offhand"]:
-		var rig := slot.get(key) as WeaponRig
-		if rig != null:
-			rig.on_equipped(self)
-
-func _apply_library(slot: Dictionary) -> void:
-	var def: WeaponDef = slot.def
-	var player_node := get_node_or_null(action_animation_player_path) as AnimationPlayer
-	if player_node == null or def.animation_library == null:
-		return
-	if not player_node.has_animation_library(&"") or player_node.get_animation_library(&"") != def.animation_library:
-		# stop() on a player whose library was already removed raises "Animation not found" (the clip stays assigned).
-		if player_node.has_animation_library(&""):
-			player_node.stop()
-			player_node.remove_animation_library(&"")
-		player_node.add_animation_library(&"", def.animation_library)
-		player_node.clear_caches()
-	if animation_driver == null:
-		animation_driver = PlayerAnimationDriver.new()
-		add_child(animation_driver)
-	animation_driver.configure(player_node, def.animation_library, slot.actions)
-
-func _ensure_swap_flick() -> void:
-	if _swap_flick != null and is_instance_valid(_swap_flick):
-		return
-	var forearm := get_node_or_null("Motor/ArmRig/Forearm") as Node3D
-	if forearm == null:
-		return
-	_swap_flick = CPUParticles3D.new()
-	_swap_flick.name = "SwapFlick"
-	_swap_flick.position = Vector3(0.45, 0.0, 0.0)
-	_swap_flick.one_shot = true
-	_swap_flick.emitting = false
-	_swap_flick.amount = 14
-	_swap_flick.lifetime = 0.3
-	_swap_flick.explosiveness = 1.0
-	_swap_flick.direction = Vector3.UP
-	_swap_flick.spread = 75.0
-	_swap_flick.initial_velocity_min = 0.8
-	_swap_flick.initial_velocity_max = 2.4
-	_swap_flick.gravity = Vector3(0.0, -2.0, 0.0)
-	_swap_flick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.07, 0.07)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.vertex_color_use_as_albedo = true
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.billboard_keep_scale = true
-	quad.material = material
-	_swap_flick.mesh = quad
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.8, 0.35, 1.0))
-	ramp.set_color(1, Color(0.9, 0.2, 0.03, 0.0))
-	_swap_flick.color_ramp = ramp
-	forearm.add_child(_swap_flick)
-
-func _rigs_call(method: String, args: Array) -> void:
-	var slot: Variant = _slots[_active_slot] if _active_slot < _slots.size() else null
-	if slot == null:
-		return
-	for key in ["rig", "offhand"]:
-		var rig := (slot as Dictionary).get(key) as WeaponRig
-		if rig != null and is_instance_valid(rig):
-			rig.callv(method, args)
-
-func _notify_rigs_action(snapshot: Dictionary) -> void:
-	if _slots.is_empty():
-		return
-	_rigs_call("on_action", [StringName(snapshot.get("action_id", &"")), String(snapshot.get("phase", "neutral")), float(snapshot.get("elapsed_seconds", 0.0))])
 
 # --- switching
 
@@ -1209,15 +1048,13 @@ func _do_switch() -> void:
 	_lunge_speed = 0.0
 	if weapon_loadout != null:
 		weapon_loadout.active = to_index
-	_activate_slot(to_index)
+	_weapons.activate(to_index)
 	_last_switch_tick = physics_tick
 	_switch_buffer_tick = -1000
 	_carry_step = carry
 	_carry_pending = pending
 	_carry_until = physics_tick + SWITCH_CARRY_TICKS
-	if _swap_flick != null:
-		_swap_flick.restart()
-		_swap_flick.emitting = true
+	_weapons.play_swap_flick()
 	weapon_switched.emit(to_index, incoming.def, cancel)
 	weapon_log.emit("weapon_switch", {"from": String((old.def as WeaponDef).id), "to": String((incoming.def as WeaponDef).id), "cancel": cancel, "carry_step": carry, "player_state": state_before})
 
@@ -1261,7 +1098,7 @@ func _reset_charge_state() -> void:
 	_charge_level = 0
 	if had:
 		charge_changed.emit(0, 0.0)
-		_rigs_call("on_charge", [0, 0.0])
+		_weapons.rigs_call("on_charge", [0, 0.0])
 
 ## Holds the charge action at the end of its startup while heavy is held; release starts the level's follow-up.
 func _step_charge(snapshot: Dictionary) -> Dictionary:
@@ -1287,7 +1124,7 @@ func _step_charge(snapshot: Dictionary) -> Dictionary:
 		var ratio := clampf(float(_charge_ticks) / top, 0.0, 1.0)
 		_charge_level = level
 		charge_changed.emit(level, ratio)
-		_rigs_call("on_charge", [level, ratio])
+		_weapons.rigs_call("on_charge", [level, ratio])
 		return action_runner.snapshot()
 	var released_level := _charge_level
 	_reset_charge_state()
@@ -1307,7 +1144,7 @@ func _step_charge(snapshot: Dictionary) -> Dictionary:
 
 func _after_hit_events(action: CombatAction, snapshot: Dictionary, events: Array[Dictionary]) -> void:
 	for event in events:
-		_rigs_call("on_hit", [event])
+		_weapons.rigs_call("on_hit", [event])
 	var def := _def()
 	if def == null or action == null:
 		return
@@ -1325,7 +1162,7 @@ func _after_hit_events(action: CombatAction, snapshot: Dictionary, events: Array
 		target.set_meta(&"chain_pulled", true)  # read by the soul director (Gravechain soul lifetime)
 	weapon_log.emit("grapple", {"response": String(response), "target": int(events[0].get("receiver_id", 0))})
 	if response != &"none" and target is Node3D:
-		_rigs_call("on_grapple", [target])
+		_weapons.rigs_call("on_grapple", [target])
 	if response == &"anchor":
 		_start_zip(target, def.grapple_zip_ticks)
 
@@ -1367,7 +1204,7 @@ func _start_counter(def: WeaponDef) -> void:
 			motor.facing = to.normalized()
 	_latched_facing_instance = 0
 	action_runner.force_start(def.deflect_counter_action_id)
-	_rigs_call("on_issen", ["counter"])
+	_weapons.rigs_call("on_issen", ["counter"])
 	weapon_log.emit("counter", {"weapon": String(def.id)})
 
 # ---------------------------------------------------------------- issen
@@ -1513,7 +1350,7 @@ func _finish_issen() -> void:
 		if not (struck is Dictionary and bool((struck as Dictionary).get("killed", false))) and is_instance_valid(target):
 			target.remove_meta(&"issen_kill")
 	_start_slowmo()
-	_rigs_call("on_issen", [kind])
+	_weapons.rigs_call("on_issen", [kind])
 	issen_performed.emit(kind, target)
 	if link > 1:
 		issen_chain.emit(link, kind, target)
