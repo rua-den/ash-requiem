@@ -11,6 +11,8 @@ var title_label: Label
 var rows: Dictionary = {}
 ## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
 var economy_box: VBoxContainer
+## Live figure of the selected fighter beside the panel (standing on victory, dimmed on defeat).
+var hero: AshHeroPreview
 ## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
@@ -39,6 +41,7 @@ func show_results(stats: Dictionary) -> void:
 	_time_name_label.text = "SURVIVAL TIME" if defeat else "CLEAR TIME"
 	_put("kills", str(int(stats.get("kills", 0))))
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
+	hero.set_dimmed(defeat)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
 	restart_button.grab_focus.call_deferred()
@@ -113,6 +116,17 @@ func _build_once() -> void:
 	dim.color = Color(0.02, 0.015, 0.03, 0.82)
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hero = AshHeroPreview.new()
+	hero.yaw_degrees = 28.0
+	add_child(hero)
+	hero.anchor_left = 0.0
+	hero.anchor_right = 0.3
+	hero.anchor_top = 0.08
+	hero.anchor_bottom = 1.0
+	hero.offset_left = 0.0
+	hero.offset_right = 0.0
+	hero.offset_top = 0.0
+	hero.offset_bottom = 0.0
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

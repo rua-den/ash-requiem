@@ -5,6 +5,10 @@ const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
+## The art has a small chibi figure baked in (art-space px of the 1600x900 image). The live hero replaces it; this box
+## is darkened out so it never shows twice.
+const ART_SIZE := Vector2(1600.0, 900.0)
+const BAKED_FIGURE := Rect2(860.0, 420.0, 250.0, 320.0)
 
 var play_button: Button
 var buttons: Array[Button] = []
@@ -23,6 +27,9 @@ var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
 var new_tag: Label
 var _footer: Label
+var hero: AshHeroPreview
+var _art: TextureRect
+var _figure_patch: TextureRect
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -62,6 +69,8 @@ func _build_background() -> void:
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_fullscreen(art)
+	_art = art
+	_build_figure_patch()
 	var wash := ColorRect.new()
 	wash.color = Color(0.035, 0.025, 0.035, 0.19)
 	_fullscreen(wash)
@@ -79,6 +88,46 @@ func _build_background() -> void:
 	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	overlay.stretch_mode = TextureRect.STRETCH_SCALE
 	_fullscreen(overlay)
+	hero = AshHeroPreview.new()
+	add_child(hero)
+	hero.anchor_left = 0.50
+	hero.anchor_right = 0.94
+	hero.anchor_top = 0.06
+	hero.anchor_bottom = 1.0
+	hero.offset_left = 0.0
+	hero.offset_right = 0.0
+	hero.offset_top = 0.0
+	hero.offset_bottom = 0.0
+
+## Soft dark patch over the baked chibi, tracking the art's cover-fit scale at any window size.
+func _build_figure_patch() -> void:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	gradient.colors = PackedColorArray([Color(0.03, 0.028, 0.04, 0.98), Color(0.03, 0.028, 0.04, 0.95), Color(0.03, 0.028, 0.04, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	_figure_patch = TextureRect.new()
+	_figure_patch.texture = tex
+	_figure_patch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_figure_patch.stretch_mode = TextureRect.STRETCH_SCALE
+	_figure_patch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_figure_patch)
+	resized.connect(_place_figure_patch)
+	_place_figure_patch()
+
+func _place_figure_patch() -> void:
+	if _figure_patch == null:
+		return
+	var scale := maxf(size.x / ART_SIZE.x, size.y / ART_SIZE.y)
+	var origin := (size - ART_SIZE * scale) * 0.5
+	var pad := BAKED_FIGURE.grow(40.0)
+	_figure_patch.position = origin + pad.position * scale
+	_figure_patch.size = pad.size * scale
 
 func _fullscreen(node: Control) -> void:
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
