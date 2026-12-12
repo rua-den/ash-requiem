@@ -295,28 +295,16 @@ func _end_attack() -> void:
 func _in_armor() -> bool:
 	return false
 
+func _look_decay_delta(raw_delta: float, _scaled_delta: float) -> float:
+	return raw_delta # the elite's flash and punch run on real time, not chill time
+
+func _present_tick() -> void:
+	_apply_visuals()
+	_update_bar()
+
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD:
-		_tick_death(delta)
-		return
-	if receiver != null and receiver.hit_count != _seen_hits:
-		_seen_hits = receiver.hit_count
-		_on_hit()
-		if state == State.DEAD:
-			return
-	_look.flash = maxf(_look.flash - delta, 0.0)
-	_look.punch = maxf(_look.punch - delta, 0.0)
-	if receiver != null and receiver.is_feedback_held():
-		_apply_visuals()
-		_update_bar()
-		return
-	if status != null:
-		delta *= status.speed_scale() # chill slows movement and windup timers alike
-	air.tick_timers(delta)
-	if state == State.AIRBORNE or state == State.GETUP:
-		_tick_air(delta)
-		_apply_visuals()
-		_update_bar()
+	delta = _step_prologue(delta)
+	if delta < 0.0:
 		return
 	if state != State.STAGGER:
 		_posture_idle += delta

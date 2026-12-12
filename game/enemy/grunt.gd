@@ -234,27 +234,44 @@ func _end_attack() -> void:
 	if telegraph != null:
 		telegraph.visible = false
 
-func _physics_process(delta: float) -> void:
+## Shared head of the tick, in this order: death tick, the hit-count edge (reacts on the hit frame even while hitstop
+## holds the enemy), hitstop hold, chill scale on the delta, look timers, airborne timers and the airborne tick.
+## Returns the status-scaled delta to continue with, or -1.0 when the tick was already handled.
+func _step_prologue(raw_delta: float) -> float:
 	if state == State.DEAD:
-		_tick_death(delta)
-		return
-	# React on the hit frame even while hitstop holds the grunt (flash/sparks start now).
+		_tick_death(raw_delta)
+		return -1.0
 	if receiver != null and receiver.hit_count != _seen_hits:
 		_seen_hits = receiver.hit_count
 		_on_hit()
 		if state == State.DEAD:
-			return
+			return -1.0
 	if receiver != null and receiver.is_feedback_held():
-		_look.decay(delta)
-		_apply_visuals()
-		return
+		_look.decay(raw_delta)
+		_present_tick()
+		return -1.0
+	var delta := raw_delta
 	if status != null:
 		delta *= status.speed_scale() # chill slows movement and windup timers alike
-	_look.decay(delta)
+	_look.decay(_look_decay_delta(raw_delta, delta))
 	air.tick_timers(delta)
 	if state == State.AIRBORNE or state == State.GETUP:
 		_tick_air(delta)
-		_apply_visuals()
+		_present_tick()
+		return -1.0
+	return delta
+
+## Which delta the flash, punch and armor timers count down by outside hitstop (the grunt slows them with chill).
+func _look_decay_delta(_raw_delta: float, scaled_delta: float) -> float:
+	return scaled_delta
+
+## End of a tick that returned early: push the look (the elite also refreshes its bar).
+func _present_tick() -> void:
+	_apply_visuals()
+
+func _physics_process(delta: float) -> void:
+	delta = _step_prologue(delta)
+	if delta < 0.0:
 		return
 	var target: Variant = _player_position()
 	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
