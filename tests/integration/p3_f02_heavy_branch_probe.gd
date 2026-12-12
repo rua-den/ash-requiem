@@ -76,7 +76,7 @@ func _run_t03() -> void:
 func _route(heavy: bool) -> Dictionary:
 	var lab := await _spawn(); var player: Node = lab.get_node("Player"); var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver"); var damages: Array = []; var styles: Array = []; var instances: Array = []; var event_ids: Array = []; var last := 0; var before := 0
 	for tick in range(1, 121):
-		lab.p3_f02_light_replay = not heavy; lab._inject_tick_input(tick); await get_tree().physics_frame
+		lab.p3_f02_light_replay = not heavy; lab._inject_tick_input(tick); Input.flush_buffered_events(); await get_tree().physics_frame
 		var snap: Dictionary = player.action_runner.snapshot(); var inst := int(snap.get("instance_id", 0)); if inst > 0 and inst != last: instances.append(inst); last = inst
 		if receiver.hit_count > before:
 			for _n in receiver.hit_count - before:
@@ -370,18 +370,18 @@ func _live_receiver_disabled_before_k() -> Dictionary:
 	var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver")
 	var player: Node = lab.get_node("Player")
 	for tick in range(1, 76):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
 	var before := _live_snapshot(player, receiver)
 	var dummy := lab.get_node("Dummy")
 	dummy.set("enabled", false)
 	dummy.set("alive", false)
 	receiver.enabled = false
-	lab._inject_tick_input(76)
+	lab._inject_tick_input(76); Input.flush_buffered_events()
 	await get_tree().physics_frame
-	lab._inject_tick_input(77)
+	lab._inject_tick_input(77); Input.flush_buffered_events()
 	await get_tree().physics_frame
-	lab._inject_tick_input(78)
+	lab._inject_tick_input(78); Input.flush_buffered_events()
 	await get_tree().physics_frame
 	var after := _live_snapshot(player, receiver)
 	var row := {"case":"receiver_disabled_before_k", "before":before, "after":after, "pass":before.action == "light_follow" and after.action == "light_follow" and after.reason == "cancel_ineligible" and after.queue == "" and after.pending_heavy == false and after.hits == before.hits}
@@ -395,11 +395,11 @@ func _live_whiff_after_heavy_start() -> Dictionary:
 	var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver")
 	var player: Node = lab.get_node("Player")
 	for tick in range(1, 77):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
-	lab._inject_tick_input(77)
+	lab._inject_tick_input(77); Input.flush_buffered_events()
 	await get_tree().physics_frame
-	lab._inject_tick_input(78)
+	lab._inject_tick_input(78); Input.flush_buffered_events()
 	await get_tree().physics_frame
 	var started := _live_snapshot(player, receiver)
 	receiver.enabled = false
@@ -417,11 +417,11 @@ func _live_focus_during_heavy() -> Dictionary:
 	var player: Node = lab.get_node("Player")
 	var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver")
 	for tick in range(1, 77):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
-	lab._inject_tick_input(77)
+	lab._inject_tick_input(77); Input.flush_buffered_events()
 	await get_tree().physics_frame
-	lab._inject_tick_input(78)
+	lab._inject_tick_input(78); Input.flush_buffered_events()
 	await get_tree().physics_frame
 	var started := _live_snapshot(player, receiver)
 	_press_collector(player.collector, KEY_K, true)
@@ -440,11 +440,11 @@ func _live_focus_after_j_reservation() -> Dictionary:
 	var player: Node = lab.get_node("Player")
 	var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver")
 	for tick in range(1, 77):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
-	lab._inject_tick_input(77)
+	lab._inject_tick_input(77); Input.flush_buffered_events()
 	await get_tree().physics_frame
-	lab._inject_tick_input(78)
+	lab._inject_tick_input(78); Input.flush_buffered_events()
 	await get_tree().physics_frame
 	var reserved := _live_snapshot(player, receiver)
 	_press_collector(player.collector, KEY_K, true)
@@ -463,10 +463,10 @@ func _live_reset_after_heavy_contact() -> Dictionary:
 	var player: Node = lab.get_node("Player")
 	var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver")
 	for tick in range(1, 90):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
 	var hit := _live_snapshot(player, receiver)
-	lab._inject_tick_input(90)
+	lab._inject_tick_input(90); Input.flush_buffered_events()
 	await get_tree().physics_frame
 	_press_real(KEY_R, true)
 	await get_tree().physics_frame
@@ -475,7 +475,7 @@ func _live_reset_after_heavy_contact() -> Dictionary:
 	var reset := _live_snapshot(player, receiver)
 	lab.p3_f02_light_replay = false
 	for tick in range(1, 119):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
 	var fresh := _live_snapshot(player, receiver)
 	var row := {"case":"reset_after_heavy_contact", "hit":hit, "reset":reset, "fresh":fresh, "pass":hit.hits == 3 and reset.hits == 0 and is_equal_approx(reset.health, 100.0) and reset.action == "" and reset.instance == 0 and reset.queue == "" and not reset.held and not reset.pending_heavy and fresh.hits == 3 and is_equal_approx(fresh.health, 54.0)}
