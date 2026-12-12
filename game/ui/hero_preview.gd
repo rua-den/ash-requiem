@@ -15,6 +15,7 @@ var player: Node
 ## True once the figure is in the viewport (false for the few frames before, and without a model).
 var built := false
 var _pivot: Node3D
+var _active := true
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -22,7 +23,7 @@ func _init() -> void:
 	viewport = SubViewport.new()
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
-	viewport.msaa_3d = Viewport.MSAA_4X
+	viewport.msaa_3d = Viewport.MSAA_2X
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(viewport)
 
@@ -37,8 +38,16 @@ func _build_after_frames() -> void:
 	if not is_inside_tree() or built:
 		return
 	_build()
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _active else SubViewport.UPDATE_DISABLED
 	built = true
+
+## Pauses rendering and hides the figure while a full-screen overlay (fighter select, armory, controls) covers it;
+## the 3D viewport otherwise keeps drawing behind the overlay.
+func set_active(active: bool) -> void:
+	_active = active
+	visible = active
+	if built:
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
 
 func _exit_tree() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED

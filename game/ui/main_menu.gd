@@ -147,6 +147,10 @@ func _build_menu() -> void:
 	column.offset_bottom = 285.0
 	column.add_theme_constant_override("separation", 5)
 	_box = column
+	# Every full-screen overlay hides the menu column; the 3D hero must not keep rendering behind it.
+	_box.visibility_changed.connect(func() -> void:
+		if hero != null:
+			hero.set_active(_box.visible))
 	var serif: Font = AshUiTheme.serif()
 	_label(column, "C O M B A T   L A B", 15, EMBER)
 	var ash := _label(column, "ASH", 88, INK)

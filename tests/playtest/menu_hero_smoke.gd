@@ -39,6 +39,13 @@ func _run() -> void:
 	_check(not clip.is_empty() and low.contains("idle") and not low.contains("crouch") and not low.contains("sword"), "plays the standing idle clip (%s)" % clip)
 	_check(menu.get_viewport().gui_get_focus_owner() == menu.get("play_button"), "ENTER THE LAB keeps focus first")
 	_check(AshArmoryStage._idle_rank("Idle_Loop") == 0 and AshArmoryStage._idle_rank("Crouch_Idle") > 2, "idle ranking sanity")
+	var box: Control = menu.get("_box")
+	box.visible = false
+	await _frames(2)
+	_check(hero.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not hero.visible, "hero stops rendering while an overlay hides the menu column")
+	box.visible = true
+	await _frames(2)
+	_check(hero.viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS and hero.visible, "hero renders again when the menu column returns")
 	var viewport := hero.viewport
 	menu.queue_free()
 	await _frames(3)
