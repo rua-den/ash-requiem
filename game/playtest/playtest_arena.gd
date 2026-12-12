@@ -9,6 +9,7 @@ const PAUSE_SCRIPT := "res://game/ui/pause_menu.gd"
 const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
 const Roster := preload("res://game/playtest/arena_roster.gd")
+const Waves := preload("res://game/playtest/arena_waves.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -16,9 +17,9 @@ const ARENA_RADIUS := 11.0
 const SPAWN_RADIUS := 9.5
 const FIRST_STABLE_ID := 201
 const WAVE_DELAY := 2.0
-const MAX_ENEMIES := 5
+const MAX_ENEMIES := Waves.MAX_ENEMIES
 const ELITE_SCENE := "res://game/enemy/elite.tscn"
-const ELITE_EVERY := 3
+const ELITE_EVERY := Waves.ELITE_EVERY
 const GRUNT_POOL := 6
 const ELITE_POOL := 1
 const CASTER_SCENE := "res://game/enemy/caster/caster.tscn"
@@ -62,6 +63,7 @@ var mastery := MasteryTracker.new()
 var _settlement := RunSettlement.new(stats, style_meter, mastery)
 var _style_wiring := StyleWiring.new(style_meter, stats, mastery)
 var _roster := Roster.new(_rng, FIRST_STABLE_ID, SPAWN_RADIUS)
+var _waves := Waves.new(self)
 var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
@@ -184,7 +186,7 @@ func _ready() -> void:
 	add_child(results)
 	if encounter != null:
 		runner = AshEncounterRunner.new(encounter)
-		runner.wave_started.connect(_on_runner_wave_started)
+		runner.wave_started.connect(_waves.on_runner_wave_started)
 		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
@@ -294,14 +296,7 @@ func _physics_process(delta: float) -> void:
 		mastery.observe_souls(souls.rules.souls, grunts.size())
 	if tutorial != null:
 		return
-	if runner != null:
-		for kind in runner.advance(delta, grunts.size()):
-			_spawn_grunt(_scene_for(kind))
-		return
-	if grunts.is_empty():
-		_wave_timer -= delta
-		if _wave_timer <= 0.0:
-			_start_next_wave()
+	_waves.advance(delta)
 
 ## Safety net behind the boundary colliders: whatever drops below KILL_Y is recovered (player) or removed (the rest).
 func _enforce_bounds() -> void:
@@ -403,61 +398,7 @@ func _hud_stats(feed: Array) -> Dictionary:
 	return stats
 
 func _start_next_wave() -> void:
-	if training:
-		wave = 1
-		_spawn_grunt()
-		return
-	wave += 1
-	_begin_wave_rules()
-	if director != null and director.has_method("set_wave"):
-		director.set_wave(wave)
-	if hud != null and hud.has_method("flash"):
-		hud.flash("WAVE %d" % wave)
-	var grunt_count := mini(wave, MAX_ENEMIES)
-	# Every third wave brings an elite plus a lighter grunt escort.
-	var vow_first := VowRun.first_elite_wave()  # Early Elite Vow: the first elite arrives in this wave
-	if (wave % ELITE_EVERY == 0 or (vow_first > 0 and wave == vow_first)) and _elite_scene != null:
-		if hud != null and hud.has_method("flash"):
-			hud.flash("WAVE %d — ELITE" % wave)
-		_spawn_grunt(_elite_scene)
-		grunt_count = maxi(grunt_count - 2, 0)
-	for i in grunt_count:
-		_spawn_grunt()
-
-## Early Elite Vow: the wave named by the Vow gets an elite unless the authored wave already has one.
-func _spawn_vow_elite(index: int) -> void:
-	if _elite_scene == null or VowRun.first_elite_wave() != index + 1:
-		return
-	for group in encounter.waves[index].groups:
-		if group.kind == &"elite":
-			return
-	_spawn_grunt(_elite_scene)
-
-## Re-arms the once-per-wave skill rules (Last Stand, Pyre Ledger); both are off unless a skill sets them.
-func _begin_wave_rules() -> void:
-	if player != null and player.has_method("begin_wave"):
-		player.begin_wave()
-	if souls != null:
-		souls.begin_wave()
-
-## Encounter kind -> scene. Missing caster/elite scenes fall back to grunts.
-func _scene_for(kind: StringName) -> PackedScene:
-	var scene: PackedScene = null
-	match kind:
-		&"caster":
-			scene = _caster_scene
-		&"elite":
-			scene = _elite_scene
-	return scene if scene != null else _grunt_scene
-
-func _on_runner_wave_started(index: int, title: String) -> void:
-	wave = index + 1
-	_begin_wave_rules()
-	if director != null and director.has_method("set_wave"):
-		director.set_wave(wave)
-	if hud != null and hud.has_method("flash"):
-		hud.flash(title)
-	_spawn_vow_elite(index)
+	_waves.start_next_wave()
 
 func _on_encounter_completed() -> void:
 	_finish("VICTORY")
@@ -496,7 +437,7 @@ func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 
 ## Tutorial hooks: a pooled enemy of `kind` (grunt / elite / caster) at `at`, and the early removal of one.
 func spawn_enemy(kind: StringName, at: Vector3 = Vector3.INF) -> Node:
-	return _spawn_grunt(_scene_for(kind), at)
+	return _spawn_grunt(_waves.scene_for(kind), at)
 
 func despawn_enemy(enemy: Node) -> void:
 	grunts.erase(enemy)
