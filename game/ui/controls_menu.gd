@@ -53,7 +53,7 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var outer := VBoxContainer.new()
-	outer.custom_minimum_size = Vector2(620, 0)
+	outer.custom_minimum_size = Vector2(700, 0)
 	outer.add_theme_constant_override("separation", 8)
 	center.add_child(outer)
 	var title := Label.new()
@@ -64,7 +64,7 @@ func _ready() -> void:
 	outer.add_child(title)
 
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(620, 380)
+	scroll.custom_minimum_size = Vector2(700, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	outer.add_child(scroll)
@@ -245,7 +245,7 @@ func _add_row(parent: Node, action: String, friendly: String) -> void:
 	parent.add_child(row)
 	var name_label := Label.new()
 	name_label.text = friendly
-	name_label.custom_minimum_size = Vector2(200, 0)
+	name_label.custom_minimum_size = Vector2(190, 0)
 	row.add_child(name_label)
 	var key_label := Label.new()
 	key_label.custom_minimum_size = Vector2(70, 0)
@@ -253,7 +253,7 @@ func _add_row(parent: Node, action: String, friendly: String) -> void:
 	var btn := _add_button(row, "Rebind", _start_listening.bind(action))
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var pad_label := Label.new()
-	pad_label.custom_minimum_size = Vector2(100, 0)
+	pad_label.custom_minimum_size = Vector2(120, 0)
 	pad_label.modulate = AshUiTheme.MUTED
 	row.add_child(pad_label)
 	var pad_btn := _add_button(row, "Pad", _start_listening.bind(action, true))
