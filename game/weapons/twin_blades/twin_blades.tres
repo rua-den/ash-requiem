@@ -66,3 +66,60 @@ pose_overrides = {
 }
 }
 trail = ExtResource("13_xvinp")
+guard_pose = {
+"main": Vector3(-0.65, 0.65, 0.35),
+"off": Vector3(0.65, 0.65, 0.35)
+}
+status_profiles = {
+"twin_blades_dash_attack_hit": {
+"burn": {
+"dps": 5.0,
+"seconds": 3.0
+},
+"chill": {
+"seconds": 3.0,
+"slow": 0.4
+}
+},
+"twin_blades_heavy_orbit_hit": {
+"burn": {
+"dps": 5.0,
+"seconds": 3.0
+},
+"chill": {
+"seconds": 3.0,
+"slow": 0.4
+}
+},
+"twin_blades_light_1_hit": {
+"burn": {
+"dps": 5.0,
+"seconds": 3.0
+}
+},
+"twin_blades_light_2_hit": {
+"chill": {
+"seconds": 3.0,
+"slow": 0.4
+}
+},
+"twin_blades_light_3_hit": {
+"burn": {
+"dps": 5.0,
+"seconds": 3.0
+}
+},
+"twin_blades_light_4_hit": {
+"chill": {
+"seconds": 3.0,
+"slow": 0.4
+}
+},
+"twin_blades_light_finish_hit": {
+"burn": {
+"dps": 5.0,
+"seconds": 3.0
+}
+}
+}
+body_light_clips = Array[StringName]([&"sword", &"jab", &"sword", &"cross"])

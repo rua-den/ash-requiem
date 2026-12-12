@@ -51,9 +51,9 @@ func _soften_shield() -> void:
 
 func _weapon_id() -> StringName:
 	if not _player.has_method("active_weapon"):
-		return AshGuardPoses.DEFAULT_ID
+		return WeaponRegistry.DEFAULT_ID
 	var def: Variant = _player.call("active_weapon")
-	return StringName(def.get("id")) if def != null else AshGuardPoses.DEFAULT_ID
+	return StringName(def.get("id")) if def != null else WeaponRegistry.DEFAULT_ID
 
 func _process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player) or _motor == null or _sword == null:
@@ -88,7 +88,7 @@ func _apply_pose() -> void:
 	if stance <= 0.0 or not _sword.is_inside_tree():
 		return
 	var w := smoothstep(0.0, 1.0, stance)
-	var bow_root := _bow_root() if bool(pose.get("bow", false)) else null
+	var bow_root := _pose_root()
 	if bow_root != null:
 		var forward := -_motor.global_basis.z
 		var right := _motor.global_basis.x
@@ -106,10 +106,13 @@ func _apply_pose() -> void:
 	t.basis = t.basis.orthonormalized().slerp(target, w)
 	_sword.global_transform = t
 
-func _bow_root() -> Node3D:
+## The node a self-posing rig (bow) wants aimed by the guard pose, or null.
+func _pose_root() -> Node3D:
 	for child in _sword.get_children():
-		if child is BowRig and (child as BowRig).bow != null:
-			return (child as BowRig).bow.root
+		if child is WeaponRig:
+			var root := (child as WeaponRig).guard_pose_root()
+			if root != null:
+				return root
 	return null
 
 ## Left hand (twin blade / offhand fist): rotates the hand's long axis toward the pose by the shortest arc.
@@ -151,7 +154,7 @@ func _apply_reach(pose: Dictionary) -> void:
 	if stance <= 0.0 or not pose.has("reach"):
 		return
 	for child in _sword.get_children():
-		if child is WhipRig and child.visible:
+		if child is WeaponRig and (child as WeaponRig).guard_reach_adjustable() and child.visible:
 			_reach_rig = child
 			_reach_saved = {}
 			_reach_written = {}

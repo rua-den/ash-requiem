@@ -7,6 +7,15 @@ extends Node3D
 @export var trail_base_2: NodePath
 @export var trail_tip_2: NodePath
 
+## Guard pose hook: a rig that poses itself while guarding (a bow held upright) returns the node to aim; null = the guard
+## presenter turns the rig's mount instead.
+func guard_pose_root() -> Node3D:
+	return null
+
+## Guard pose hook: true for chain rigs whose reach/curl/droop/wave the guard pose pulls taut (rig exposes those and _solve()).
+func guard_reach_adjustable() -> bool:
+	return false
+
 func on_equipped(_player: Node) -> void:
 	pass
 

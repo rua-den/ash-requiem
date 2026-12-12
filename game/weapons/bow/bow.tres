@@ -34,4 +34,8 @@ issen_range_m = 3.0
 perfect_guard_ticks = 12
 guard_walk_factor = 0.5
 rig_scene = ExtResource("4_rig")
+rig_drives_attack = true
+guard_pose = {
+"main": Vector3(-0.5, 0.0, 0.85)
+}
 trail = ExtResource("5_trail")

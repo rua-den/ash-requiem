@@ -66,3 +66,21 @@ pose_overrides = {
 }
 }
 trail = ExtResource("11_d304d")
+guard_pose = {
+"main": Vector3(-0.88, 0.38, 0.25),
+"reach": 0.0
+}
+status_profiles = {
+"chain_whip_dash_attack_hit": {
+"posture_gain": 12.0
+},
+"chain_whip_heavy_grapple_hit": {
+"grapple": {
+"pull_m": 1.2
+}
+},
+"chain_whip_heavy_spin_hit": {
+"posture_gain": 14.0
+}
+}
+body_light_clips = Array[StringName]([&"sword"])

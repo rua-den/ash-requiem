@@ -234,6 +234,8 @@ func act(dir: String, s: Dictionary) -> CombatAction:
 	for t in s.tags:
 		tags.append(StringName(t))
 	a.tags = tags
+	if s.has("active_move"):
+		a.active_move_factor = float(s.active_move)
 	if s.has("move"):
 		a.movement_distance_m = float(s.move)
 		a.movement_curve = linear_curve()
@@ -442,6 +444,8 @@ func _build_gauntlets() -> void:
 	var d := WeaponDef.new()
 	d.id = &"gauntlets"
 	d.display_name = "Radiant Fists"
+	d.epithet = "Hands of the Last Sun"
+	d.lore = "Forged from the gilded gloves of a martyred paladin, they still burn with a dying radiance. Each blow is a prayer thrown hard enough to break stone."
 	d.element = &"light"
 	d.actions = actions
 	d.animation_library = lib
@@ -465,6 +469,20 @@ func _build_gauntlets() -> void:
 	d.rig_scene = rig_scene
 	d.offhand_rig_scene = off_scene
 	d.pose_overrides = {"rest": rest, "guard": guard}
+	d.guard_pose = {"main": Vector3(-0.3, 0.8, 0.5), "off": Vector3(0.3, 0.8, 0.5)} # fists up, forearms crossed
+	d.body_light_clips = [&"jab", &"cross"]
+	d.body_heavy_clip = &"cast"
+	d.status_profiles = {
+		"gauntlets_light_1_hit": {"posture_gain": 10.0},
+		"gauntlets_light_2_hit": {"posture_gain": 10.0},
+		"gauntlets_light_3_hit": {"posture_gain": 10.0},
+		"gauntlets_light_finish_hit": {"posture_gain": 18.0},
+		"gauntlets_heavy_rise_hit": {"posture_gain": 20.0},
+		"gauntlets_heavy_rise_2_hit": {"posture_gain": 35.0},
+		"gauntlets_heavy_dive_hit": {"posture_gain": 55.0},
+		"gauntlets_dash_attack_hit": {"posture_gain": 15.0},
+		"gauntlets_heavy_counter_hit": {"posture_gain": 45.0},
+	}
 	var trail := WeaponTrailStyle.new()
 	trail.color_light = Color(1.0, 0.92, 0.6)
 	trail.color_heavy = Color(1.0, 0.55, 0.15)
@@ -660,6 +678,8 @@ func _build_twin() -> void:
 	var d := WeaponDef.new()
 	d.id = &"twin_blades"
 	d.display_name = "Ember & Rime"
+	d.epithet = "Fire and Frost Entwined"
+	d.lore = "Two cursed swords bound by a witch who could not choose between flame and winter. Together they dance, each leaving a wound the other envies."
 	d.element = &"fire_ice"
 	d.actions = actions
 	d.animation_library = lib
@@ -678,6 +698,20 @@ func _build_twin() -> void:
 	d.rig_scene = rig_scene
 	d.offhand_rig_scene = off_scene
 	d.pose_overrides = {"rest": rest, "guard": guard}
+	d.guard_pose = {"main": Vector3(-0.65, 0.65, 0.35), "off": Vector3(0.65, 0.65, 0.35)} # X cross
+	d.body_light_clips = [&"sword", &"jab", &"sword", &"cross"]
+	var st_fire := {"burn": {"dps": 5.0, "seconds": 3.0}}
+	var st_ice := {"chill": {"slow": 0.4, "seconds": 3.0}}
+	var st_both := {"burn": {"dps": 5.0, "seconds": 3.0}, "chill": {"slow": 0.4, "seconds": 3.0}}
+	d.status_profiles = {
+		"twin_blades_light_1_hit": st_fire,
+		"twin_blades_light_2_hit": st_ice,
+		"twin_blades_light_3_hit": st_fire,
+		"twin_blades_light_4_hit": st_ice,
+		"twin_blades_light_finish_hit": st_fire,
+		"twin_blades_heavy_orbit_hit": st_both,
+		"twin_blades_dash_attack_hit": st_both,
+	}
 	var trail := WeaponTrailStyle.new()
 	trail.color_light = Color(1.0, 0.5, 0.12)
 	trail.color_heavy = Color(0.6, 0.9, 1.0)
@@ -700,7 +734,7 @@ func twin_specs() -> Array:
 			spec["follow"] = [l[2]]
 		s.append(spec)
 	s.append({"id": "twin_blades_heavy_orbit", "ds": 5, "su": 0.2, "ac": 0.7, "rc": 0.35, "windows": [Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)], "dmg": 8.0, "style": "twin_blades_heavy_orbit_hit", "tags": ["heavy"], "hitstop": 0.05,
-		"arc": [9, 0.6, 1.5, 4.0, 180.0, 3.0, 0.5], "multi": true, "whiff": false, "hcd": 0.1})
+		"arc": [9, 0.6, 1.5, 4.0, 180.0, 3.0, 0.5], "multi": true, "whiff": false, "hcd": 0.1, "active_move": 0.35})
 	s.append({"id": "twin_blades_dash_attack", "su": 0.08, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.08, 0.33)], "dmg": 18.0, "style": "twin_blades_dash_attack_hit", "tags": ["dash"], "hitstop": 0.09,
 		"arc": [3, 0.5, 1.0, 2.6, 20.0, 4.0, -1.0], "move": 3.2, "whiff": false, "hcd": 0.1})
 	return s
@@ -802,6 +836,8 @@ func _build_whip() -> void:
 	var d := WeaponDef.new()
 	d.id = &"chain_whip"
 	d.display_name = "Gravechain"
+	d.epithet = "Chain of the Drowned Gallows"
+	d.lore = "Pulled from the gallows pit, its links still drag whatever they once hanged. It reaches far and lets nothing walk away."
 	d.element = &"none"
 	d.actions = actions
 	d.animation_library = lib
@@ -822,6 +858,13 @@ func _build_whip() -> void:
 	d.guard_walk_factor = 0.35
 	d.rig_scene = rig_scene
 	d.pose_overrides = {"rest": rest, "guard": guard}
+	d.guard_pose = {"main": Vector3(-0.88, 0.38, 0.25), "reach": 0.0} # chain pulled taut and straight across the chest
+	d.body_light_clips = [&"sword"]
+	d.status_profiles = {
+		"chain_whip_heavy_grapple_hit": {"grapple": {"pull_m": 1.2}},
+		"chain_whip_dash_attack_hit": {"posture_gain": 12.0},
+		"chain_whip_heavy_spin_hit": {"posture_gain": 14.0},
+	}
 	var trail := WeaponTrailStyle.new()
 	trail.color_light = Color(1.0, 0.38, 0.08)
 	trail.color_heavy = Color(1.0, 0.35, 0.1)

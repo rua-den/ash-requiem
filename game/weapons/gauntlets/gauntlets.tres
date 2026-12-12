@@ -78,3 +78,38 @@ pose_overrides = {
 }
 }
 trail = ExtResource("16_lhq2u")
+guard_pose = {
+"main": Vector3(-0.3, 0.8, 0.5),
+"off": Vector3(0.3, 0.8, 0.5)
+}
+status_profiles = {
+"gauntlets_dash_attack_hit": {
+"posture_gain": 15.0
+},
+"gauntlets_heavy_counter_hit": {
+"posture_gain": 45.0
+},
+"gauntlets_heavy_dive_hit": {
+"posture_gain": 55.0
+},
+"gauntlets_heavy_rise_2_hit": {
+"posture_gain": 35.0
+},
+"gauntlets_heavy_rise_hit": {
+"posture_gain": 20.0
+},
+"gauntlets_light_1_hit": {
+"posture_gain": 10.0
+},
+"gauntlets_light_2_hit": {
+"posture_gain": 10.0
+},
+"gauntlets_light_3_hit": {
+"posture_gain": 10.0
+},
+"gauntlets_light_finish_hit": {
+"posture_gain": 18.0
+}
+}
+body_light_clips = Array[StringName]([&"jab", &"cross"])
+body_heavy_clip = &"cast"
