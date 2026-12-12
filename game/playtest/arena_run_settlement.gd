@@ -1,0 +1,50 @@
+extends RefCounted
+## Run-end settlement of the playtest arena: folds the last style reading into the run stats, builds the summary the
+## results screen shows and adds the Vow and skill-tree economy lines. It only reads combat state and writes the
+## summary Dictionary (and, flag-gated, the saved profile); the arena stays the owner of `finished` and `results`.
+
+var _stats: AshRunStats
+var _style: StyleMeter
+var _mastery: MasteryTracker
+
+func _init(stats: AshRunStats, style: StyleMeter, mastery: MasteryTracker) -> void:
+	_stats = stats
+	_style = style
+	_mastery = mastery
+
+## The summary for `outcome` ("VICTORY" / "DEFEAT") after `elapsed` seconds. `enemies_alive` is the live enemy count.
+func summarize(outcome: String, elapsed: float, player: Node, souls: AshSoulDirector, enemies_alive: int) -> Dictionary:
+	_stats.observe_style(_style.snapshot())
+	var summary := _stats.summary(elapsed, outcome)
+	_note_vows(summary, player)
+	_settle_economy(summary, souls, enemies_alive, outcome == "VICTORY")
+	return summary
+
+## Vows taken this run go into the summary and the loadout hash. With none (flag off, Training) nothing is added.
+func _note_vows(summary: Dictionary, player: Node) -> void:
+	var vow_ids := VowRun.ids()
+	if vow_ids.is_empty():
+		return
+	var slots: Array[String] = []
+	var loadout: Variant = player.get("weapon_loadout") if player != null else null
+	if loadout is WeaponLoadout:
+		for def in (loadout as WeaponLoadout).slots:
+			slots.append(String(def.id) if def != null else "")
+	var base := "%s|%s" % [CharacterRegistry.selected(), ",".join(slots)]
+	summary["vows"] = vow_ids
+	summary["vow_multiplier"] = VowRun.multiplier()
+	summary["loadout_hash"] = VowRun.loadout_hash(base)
+
+## Skill tree economy (flag-gated, never in Training): banks Cinders and Mastery into the saved profile and adds
+## the report to the results summary. With the flag off nothing is read or written.
+func _settle_economy(summary: Dictionary, souls: AshSoulDirector, enemies_alive: int, won: bool) -> void:
+	if souls != null:
+		_mastery.observe_souls(souls.rules.souls, enemies_alive)  # a soul that landed this very frame
+	if not SkillRuntime.active():
+		return
+	var profile := SkillRuntime.current_profile()
+	var report := _mastery.settle(profile, won, String(summary.get("rank", "D")), null, VowRun.multiplier())
+	if report.is_empty():
+		return
+	profile.save()
+	summary["economy"] = report

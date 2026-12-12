@@ -12,6 +12,8 @@ const RING_COLOR := Color(1.0, 0.85, 0.4)
 var stance := 0.0
 var perfect_flashes := 0
 var guard_sparks := 0
+## Test hook: how many times _apply_pose did real work (it skips fully relaxed, un-guarding frames).
+var pose_applications := 0
 
 var _player: Node
 var _motor: Node3D
@@ -76,6 +78,10 @@ func _hook_skeleton() -> void:
 func _apply_pose() -> void:
 	if _player == null or not is_instance_valid(_player) or _motor == null or _sword == null:
 		return
+	# Relaxed and nothing left to undo from the last guard frame: the pose result is "no change", so skip the lookup.
+	if stance <= 0.0 and not _off_active and not _reach_active:
+		return
+	pose_applications += 1
 	var pose := AshGuardPoses.for_weapon(_weapon_id())
 	_apply_offhand(pose)
 	_apply_reach(pose)

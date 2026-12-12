@@ -80,6 +80,7 @@ func _ready() -> void:
 	_mist = _make_particles(Color(0.6, 0.82, 1.0, 0.25), 0.085, Vector3(0, 0.25, 0), 1.2, 10)
 	_mist.gravity = Vector3(0, -0.15, 0)
 	_mist.emitting = false
+	set_process(_burning or _chilled)
 
 func _unshaded_add(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -130,6 +131,7 @@ func set_burning(on: bool) -> void:
 		flame.visible = on
 	if _embers != null:
 		_embers.emitting = on
+	set_process(_burning or _chilled)
 
 func set_chilled(on: bool) -> void:
 	if on == _chilled:
@@ -141,6 +143,7 @@ func set_chilled(on: bool) -> void:
 		_shell.visible = on
 	if _mist != null:
 		_mist.emitting = on
+	set_process(_burning or _chilled)
 
 func is_burning() -> bool:
 	return _burning

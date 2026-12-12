@@ -86,6 +86,7 @@ func _ready() -> void:
 	add_child(fx)
 	if host.has_method("is_broken"):
 		fx.set_height_scale(1.5)
+	_sync_process()
 
 ## Extra slows from outside sources (e.g. a ward), keyed by source; the strongest wins.
 var external_slows: Dictionary = {}
@@ -128,12 +129,14 @@ func apply_burn(dps: float, seconds: float) -> void:
 		_accum = 0.0
 	burn_dps = maxf(burn_dps, dps) if burn_ticks_left > 0 else dps
 	burn_ticks_left = maxi(burn_ticks_left, ticks)
+	_sync_process()
 
 func apply_chill(slow: float, seconds: float) -> void:
 	if slow <= 0.0 or seconds <= 0.0:
 		return
 	chill_slow = maxf(chill_slow, clampf(slow, 0.0, 0.95)) if chill_left > 0.0 else clampf(slow, 0.0, 0.95)
 	chill_left = maxf(chill_left, seconds)
+	_sync_process()
 
 func clear() -> void:
 	burn_ticks_left = 0
@@ -144,6 +147,7 @@ func clear() -> void:
 	if fx != null:
 		fx.set_burning(false)
 		fx.set_chilled(false)
+	_sync_process()
 
 ## Full reset for a recycled enemy (also forgets counters and external slows).
 func reset() -> void:
@@ -206,6 +210,11 @@ func _physics_process(delta: float) -> void:
 	if fx != null:
 		fx.set_burning(burn_ticks_left > 0)
 		fx.set_chilled(chill_left > 0.0)
+	_sync_process()
+
+## The visual clock (_process) only matters while a status is on; idle enemies pay no per-frame callback.
+func _sync_process() -> void:
+	set_process(burn_ticks_left > 0 or chill_left > 0.0)
 
 func _process(delta: float) -> void:
 	_time += delta

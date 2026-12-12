@@ -25,7 +25,7 @@ var _string_material: StandardMaterial3D
 var _nock_material: StandardMaterial3D
 var _pull := -1.0
 ## Arrow nocked on the string while drawing; points along +X (the aim) with its tail on the nock.
-var arrow := Node3D.new()
+var arrow: Node3D  # set by build(); a default Node3D here would be built and leaked on every AshBowMesh.new()
 
 static func build() -> AshBowMesh:
 	var bow := AshBowMesh.new()
