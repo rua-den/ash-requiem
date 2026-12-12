@@ -28,6 +28,7 @@ class HpBar extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func set_values(v: float, m: float) -> void:
+		var unchanged := is_equal_approx(v, value) and is_equal_approx(m, max_value) and shown >= 0.0
 		var f_old := value / maxf(max_value, 1.0)
 		value = v
 		max_value = m
@@ -37,10 +38,13 @@ class HpBar extends Control:
 			lag = f
 		if f < f_old - 0.0005:
 			_lag_hold = 0.45
-		queue_redraw()
+		if not unchanged:
+			queue_redraw()
 
 	func _process(delta: float) -> void:
 		_t += delta
+		var old_shown := shown
+		var old_lag := lag
 		var f := value / maxf(max_value, 1.0)
 		shown = move_toward(shown, f, delta * 3.0) if f < shown else minf(f, shown + delta * 2.0)
 		if _lag_hold > 0.0:
@@ -49,7 +53,9 @@ class HpBar extends Control:
 			lag = move_toward(lag, shown, delta * 0.45)
 		if lag < shown:
 			lag = shown
-		queue_redraw()
+		# Only the fill, the lag segment or the low-HP pulse change the picture.
+		if shown != old_shown or lag != old_lag or (shown < 0.3 and value > 0.0):
+			queue_redraw()
 
 	func _slab(x0: float, x1: float, h: float, slant: float) -> PackedVector2Array:
 		return PackedVector2Array([Vector2(x0 + slant, 0), Vector2(x1 + slant, 0), Vector2(x1, h), Vector2(x0, h)])
@@ -183,8 +189,10 @@ class AbilityBadge extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_font = ThemeDB.fallback_font
 	func set_data(d: Dictionary) -> void:
-		data = d
 		visible = bool(d.get("has_ability", false))
+		if d == data:
+			return
+		data = d.duplicate()
 		queue_redraw()
 	func _draw() -> void:
 		var c := Vector2(30, 31)
