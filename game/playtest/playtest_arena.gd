@@ -8,6 +8,7 @@ const HUD_SCENE := "res://game/ui/playtest_hud.tscn"
 const PAUSE_SCRIPT := "res://game/ui/pause_menu.gd"
 const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
+const Roster := preload("res://game/playtest/arena_roster.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -46,7 +47,6 @@ var dead := false
 var training := false
 var ready_ok := false
 var missing: Array[String] = []
-var _next_id := FIRST_STABLE_ID
 var _wave_timer := 0.0
 var _grunt_scene: PackedScene
 var _elite_scene: PackedScene
@@ -61,6 +61,7 @@ var stats := AshRunStats.new()
 var mastery := MasteryTracker.new()
 var _settlement := RunSettlement.new(stats, style_meter, mastery)
 var _style_wiring := StyleWiring.new(style_meter, stats, mastery)
+var _roster := Roster.new(_rng, FIRST_STABLE_ID, SPAWN_RADIUS)
 var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
@@ -336,11 +337,7 @@ func _remove_fallen(grunt: Node) -> void:
 	enemy_falls += 1
 	if logger != null:
 		logger.log_fall("enemy", (grunt as Node3D).global_position, Vector3.ZERO)
-	var recycler: Variant = grunt.get("recycler")
-	if recycler is Callable and (recycler as Callable).is_valid():
-		(recycler as Callable).call(grunt)
-	else:
-		grunt.queue_free()
+	Roster.recycle(grunt)
 	_refresh_candidates()
 	if grunts.is_empty() and runner == null:
 		_wave_timer = WAVE_DELAY
@@ -489,28 +486,7 @@ func _to_menu() -> void:
 
 ## Spawns one enemy (default grunt) at `at`, or at a random point of the spawn ring when `at` is not finite.
 func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
-	var grunt: Node = _pool.acquire(scene if scene != null else _grunt_scene)
-	var player_pos := Vector3.ZERO
-	var motor := player.get_node_or_null("Motor") as Node3D
-	if motor != null:
-		player_pos = motor.global_position
-	var away := Vector2(-player_pos.x, -player_pos.z)
-	var base_angle := away.angle() if away.length() > 1.0 else _rng.randf() * TAU
-	var angle := base_angle + _rng.randf_range(-0.9, 0.9)
-	var pos := Vector3(cos(angle) * SPAWN_RADIUS, 0.0, sin(angle) * SPAWN_RADIUS)
-	pos.x = clampf(pos.x, -SPAWN_RADIUS, SPAWN_RADIUS)
-	pos.z = clampf(pos.z, -SPAWN_RADIUS, SPAWN_RADIUS)
-	if at.is_finite():
-		pos = at
-	if grunt.has_method("unpark"):
-		grunt.unpark(pos)
-	else:
-		grunt.position = pos
-		add_child(grunt)
-	if grunt.has_method("setup"):
-		grunt.setup(player, director, _next_id, ARENA_RADIUS)
-	grunt.set("speed_mult", VowRun.enemy_speed_mult())  # Hastened Dead Vow; 1.0 unless the tree flag, a Vow and a non-Training run
-	_next_id += 1
+	var grunt: Node = _roster.spawn(_pool, scene if scene != null else _grunt_scene, at, self, player, director, ARENA_RADIUS)
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
@@ -525,11 +501,7 @@ func spawn_enemy(kind: StringName, at: Vector3 = Vector3.INF) -> Node:
 func despawn_enemy(enemy: Node) -> void:
 	grunts.erase(enemy)
 	if is_instance_valid(enemy):
-		var recycler: Variant = enemy.get("recycler")
-		if recycler is Callable and (recycler as Callable).is_valid():
-			(recycler as Callable).call(enemy)
-		else:
-			enemy.queue_free()
+		Roster.recycle(enemy)
 	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
