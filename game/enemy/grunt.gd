@@ -649,6 +649,10 @@ func reset_for_reuse() -> void:
 
 ## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
 func park() -> void:
+	# A living enemy handed to the recycler (arena despawn_enemy, _remove_fallen) must not keep the attack token.
+	_end_attack()
+	if is_instance_valid(_director):
+		_director.unregister(self)
 	state = State.DEAD
 	alive = false
 	AshEnemyLifecycle.park(self, hurtbox)
