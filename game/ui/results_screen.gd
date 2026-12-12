@@ -16,6 +16,11 @@ var hero: AshHeroPreview
 ## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
+var _panel: PanelContainer
+const HERO_PANEL_GAP := 16.0
+const HERO_WIDTH_FRACTION := 0.24
+const HERO_MIN_WIDTH := 180.0
+const HERO_MAX_WIDTH := 400.0
 
 func _init() -> void:
 	layer = 50
@@ -120,17 +125,16 @@ func _build_once() -> void:
 	hero.yaw_degrees = 28.0
 	add_child(hero)
 	hero.anchor_left = 0.0
-	hero.anchor_right = 0.3
+	hero.anchor_right = 0.0
 	hero.anchor_top = 0.08
 	hero.anchor_bottom = 1.0
-	hero.offset_left = 0.0
-	hero.offset_right = 0.0
 	hero.offset_top = 0.0
 	hero.offset_bottom = 0.0
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
+	_panel = PanelContainer.new()
+	var panel := _panel
 	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -173,6 +177,20 @@ func _build_once() -> void:
 	restart_button.focus_neighbor_top = restart_button.get_path_to(menu_button)
 	menu_button.focus_neighbor_bottom = menu_button.get_path_to(restart_button)
 	menu_button.focus_neighbor_top = menu_button.get_path_to(restart_button)
+	get_viewport().size_changed.connect(layout_hero)
+	layout_hero()
+
+## Seats the figure directly left of the centred stat panel (a fixed gap), never under it: the hero column is
+## HERO_WIDTH_FRACTION of the width (clamped), pushed against the panel instead of floating at the screen edge.
+func layout_hero() -> void:
+	if hero == null or _panel == null:
+		return
+	var width := get_viewport().get_visible_rect().size.x
+	var panel_left := (width - _panel.get_combined_minimum_size().x) * 0.5
+	var right := maxf(panel_left - HERO_PANEL_GAP, 0.0)
+	var hero_width := clampf(width * HERO_WIDTH_FRACTION, HERO_MIN_WIDTH, HERO_MAX_WIDTH)
+	hero.offset_right = right
+	hero.offset_left = maxf(right - hero_width, 0.0)
 
 func _button(parent: Node, text: String, callback: Callable) -> Button:
 	var b := Button.new()

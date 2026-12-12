@@ -57,7 +57,8 @@ func _run() -> void:
 		await _frames(AshHeroPreview.BUILD_DELAY_FRAMES + 3)
 		_check(results.hero != null and results.hero.built, "%s: results hero built" % outcome)
 		_check((results.hero.modulate.v < 0.6) == (outcome == "DEFEAT"), "%s: dimmed only on defeat" % outcome)
-		_check(results.hero.anchor_right <= 0.31, "%s: hero stays left of the stat panel" % outcome)
+		var panel_left: float = (results.get_viewport().get_visible_rect().size.x - results.get("_panel").get_combined_minimum_size().x) * 0.5
+		_check(results.hero.offset_right <= panel_left and results.hero.offset_right > results.hero.offset_left, "%s: hero sits left of the stat panel without overlapping it" % outcome)
 		results.queue_free()
 		await _frames(2)
 	IsolatedUserConfig.end()
