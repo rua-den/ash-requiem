@@ -1,6 +1,6 @@
 # ASH REQUIEM — Architecture Containment Plan
 
-Status: **APPROVED WITH CHANGES — executing the Revised plan (see Review notes)**  
+Status: **REVISED PLAN EXECUTED 2026-12-13** (see Outcome at the end)  
 Date: 2026-12-13  
 Baseline inspected: `main@7de0a2c424344e3091ac837d59b58c00bc4e6232`  
 Planning branch: `refactor/architecture-hardening-v2`
@@ -632,3 +632,16 @@ Use current source as truth; do not trust the plan's measurements without verifi
 After the lanes:
 1. An integrator merges A–E on one integration branch and runs validate, the full suite and the build, then diffs against the baseline (`.agent-work/refactor/baseline_38b523a.txt`).
 2. The orchestrator reviews (`ash-review`), commits to `main`, adds the add-a-weapon/fighter/skill/animation/enemy checklist to `game/README.md`, and removes every worktree and lane branch.
+
+## Outcome 2026-12-13
+
+Lanes A–D merged as `674e34f`..`4cb9c00`.
+- **Integration results:**
+  - Full suite 86/86 (serial 266s; `--jobs 4` 114s and 153s).
+  - Refactor/arena/replay and enemy parity traces byte-identical.
+  - Windows build OK.
+- **Lane E (SkillHook):** not built. The inventory found no behaviour skill; all skill effects are data resolved once by `SkillApplier`. Revisit with the first real behaviour skill.
+- **Still deferred:** Player host context and proxy cleanup (Stage 5), architecture ratchet (Stage 2), CI shards (Stage 3; CI can add `--jobs`), armor builder split (Stage 4A, code-only).
+- **Known follow-ups:**
+  - `AshGrunt.ATTACK_RANGE`/`YANK_DISTANCE` are still consts, because two smokes read them.
+  - `audio_smoke` and `character_smoke` run without `--fixed-fps` (wall-clock) via `WALL_CLOCK_SMOKES`.
