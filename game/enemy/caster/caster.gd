@@ -35,7 +35,7 @@ var last_bolt: AshCasterBolt
 var status: EnemyStatus
 ## Launch / juggle / get-up state (aerial combat).
 var air := AshAirborneBody.new()
-var _air_knock := Vector3.ZERO
+var _airborne := AshEnemyAirborne.new(air)
 ## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
 var recycler := Callable()
 var _player: Node
@@ -450,44 +450,24 @@ func air_height() -> float:
 
 ## Routes a hit through the juggle rules. True when the body is now (or stays) in the air.
 func _air_hit(event: Dictionary, away: Vector3) -> bool:
-	var outcome := air.apply_event(event, state != State.DEAD)
-	if outcome == &"none":
+	if not _airborne.apply_hit(event, away, state != State.DEAD):
 		return false
 	_end_attack()
-	var kb := float(event.get("knockback_speed_mps", 0.0))
-	if outcome == &"launched":
-		_air_knock = away * kb * 0.5
-	elif outcome == &"juggled":
-		_air_knock = _air_knock * 0.5 + away * kb * 0.15
 	state = State.AIRBORNE
 	_timer = 0.0
 	return true
 
 func _tick_air(delta: float) -> void:
 	if state == State.AIRBORNE:
-		var landed := air.step(delta)
-		_air_knock = _air_knock.move_toward(Vector3.ZERO, air.tuning.air_knock_decay * delta)
-		_move_clamped(_air_knock * delta)
-		_update_ground_marker()
-		if landed:
-			_air_knock = Vector3.ZERO
+		if _airborne.fly(self, delta, _move_clamped):
 			state = State.GETUP
-			AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 0.15, 0), Vector3.UP, Color(0.8, 0.75, 0.7), 16, 4.0)
 	elif air.getup_left <= 0.0:
 		_cooldown = maxf(_cooldown, 0.8)
 		state = State.REPOSITION
-		_update_ground_marker()
+		_airborne.update_marker(self)
 	else:
 		_move_clamped(Vector3.ZERO)
-		_update_ground_marker()
-
-func _update_ground_marker() -> void:
-	if air.airborne:
-		AshGroundMarker.attach(self, air.tuning).show_at(global_position, air.height)
-	else:
-		var marker := get_node_or_null(AshGroundMarker.NODE_NAME) as AshGroundMarker
-		if marker != null:
-			marker.hide_marker()
+		_airborne.update_marker(self)
 
 func _on_status_damage(event: Dictionary) -> void:
 	var style := String(event.get("style_event", ""))
@@ -520,7 +500,7 @@ func _tick_death(delta: float) -> void:
 		air.force_fall()
 		air.step(delta)
 		global_position.y = air.height
-		_update_ground_marker()
+		_airborne.update_marker(self)
 	_death_time += delta
 	var k := clampf(_death_time / tuning.death_seconds, 0.0, 1.0)
 	_look.death_tick(k, false)
@@ -542,8 +522,8 @@ func reset_for_reuse() -> void:
 	_cooldown = tuning.first_attack_delay
 	_knock_velocity = Vector3.ZERO
 	air.reset()
-	_air_knock = Vector3.ZERO
-	_update_ground_marker()
+	_airborne.knock = Vector3.ZERO
+	_airborne.update_marker(self)
 	_death_time = 0.0
 	rotation = Vector3.ZERO
 	if receiver != null:

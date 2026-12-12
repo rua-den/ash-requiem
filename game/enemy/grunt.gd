@@ -73,7 +73,7 @@ var last_was_string := false
 var status: EnemyStatus
 ## Launch / juggle / get-up state (aerial combat). Elites only enter it through a posture break.
 var air := AshAirborneBody.new()
-var _air_knock := Vector3.ZERO
+var _airborne := AshEnemyAirborne.new(air)
 var _yank_time := 0.0
 var _yank_vec := Vector3.ZERO
 ## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
@@ -494,43 +494,23 @@ func _air_exit() -> void:
 
 ## Routes a hit through the juggle rules. True when the body is now (or stays) in the air.
 func _air_hit(event: Dictionary, away: Vector3) -> bool:
-	var outcome := air.apply_event(event, _can_be_launched())
-	if outcome == &"none":
+	if not _airborne.apply_hit(event, away, _can_be_launched()):
 		return false
 	_end_attack()
-	var kb := float(event.get("knockback_speed_mps", 0.0))
-	if outcome == &"launched":
-		_air_knock = away * kb * 0.5
-	elif outcome == &"juggled":
-		_air_knock = _air_knock * 0.5 + away * kb * 0.15
 	state = State.AIRBORNE
 	_timer = 0.0
 	return true
 
 func _tick_air(delta: float) -> void:
 	if state == State.AIRBORNE:
-		var landed := air.step(delta)
-		_air_knock = _air_knock.move_toward(Vector3.ZERO, air.tuning.air_knock_decay * delta)
-		_move_clamped(_air_knock * delta)
-		_update_ground_marker()
-		if landed:
-			_air_knock = Vector3.ZERO
+		if _airborne.fly(self, delta, _move_clamped):
 			state = State.GETUP
-			AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 0.15, 0), Vector3.UP, Color(0.8, 0.75, 0.7), 16, 4.0)
 	elif air.getup_left <= 0.0:
 		_air_exit()
-		_update_ground_marker()
+		_airborne.update_marker(self)
 	else:
 		_move_clamped(Vector3.ZERO)
-		_update_ground_marker()
-
-func _update_ground_marker() -> void:
-	if air.airborne:
-		AshGroundMarker.attach(self, air.tuning).show_at(global_position, air.height)
-	else:
-		var marker := get_node_or_null(AshGroundMarker.NODE_NAME) as AshGroundMarker
-		if marker != null:
-			marker.hide_marker()
+		_airborne.update_marker(self)
 
 ## Burn ticks and shatter damage: numbers and death only, no flinch, knockback or posture-break multiplier.
 func _on_status_damage(event: Dictionary) -> void:
@@ -611,7 +591,7 @@ func _tick_death(delta: float) -> void:
 		air.force_fall()
 		air.step(delta)
 		global_position.y = air.height
-		_update_ground_marker()
+		_airborne.update_marker(self)
 	_death_time += delta
 	var k := clampf(_death_time / DEATH_SECONDS, 0.0, 1.0)
 	_look.death_tick(k, model == null) # a rigged body plays its own death clip; the primitive one sags
@@ -643,8 +623,8 @@ func reset_for_reuse() -> void:
 	_yank_time = 0.0
 	_yank_vec = Vector3.ZERO
 	air.reset()
-	_air_knock = Vector3.ZERO
-	_update_ground_marker()
+	_airborne.knock = Vector3.ZERO
+	_airborne.update_marker(self)
 	rotation = Vector3.ZERO
 	if receiver != null:
 		receiver.reset_health()

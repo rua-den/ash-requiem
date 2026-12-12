@@ -127,6 +127,11 @@ New `game/enemy/enemy_body_presenter.gd` (`AshEnemyBodyPresenter`, RefCounted, o
 - Evidence against baseline `f1d9128` (parity trace script, 6 seeds, four segments each: script, fuzz, despawn, arena): all 24 segment hashes and the full trace files identical; `replay_trace_run.gd` (off and empty), the 14 test-runner probes and the enemy, elite, caster, pool, encounter, arena, tutorial, aerial, status, target-lock, audio and anim smokes unchanged.
 - Line counts: `grunt.gd` 911 to 760, `caster.gd` 663 to 605, `elite.gd` 563 to 564 (label, bar and material references only), new presenter 196.
 
+### Stage 3 slice 2 — airborne helper (implemented)
+
+New `game/enemy/enemy_airborne.gd` (`AshEnemyAirborne`, RefCounted, one per enemy as `_airborne`, wrapping the enemy's existing `air` body, which stays a public field). It owns the horizontal air knock, `apply_hit` (the juggle routing and the launch and juggle knock numbers), `fly` (arc, knock decay, clamped move through the enemy's `_move_clamped`, ground marker, landing spark) and `update_marker`. Grunt and caster keep a thin `_air_hit` (end attack, enter AIRBORNE, zero the timer) and `_tick_air` (enter GETUP on landing, run the class-specific get-up exit); elite inherits the grunt's and still overrides `_can_be_launched` and `_air_exit`. `_air_knock` and `_update_ground_marker` are gone from the enemies (no outside readers). Only ordering change: the landing spark is spawned before the state moves to GETUP; the spark does not read state.
+- Evidence against the baseline: parity trace 6 seeds all four segments and the full trace files identical (the script, fuzz and arena segments cover launcher, juggle, spike, landing, get-up and death in the air for all three archetypes), replay trace, test runner and the enemy, aerial, elite, caster and pool smokes unchanged.
+
 ## Stage 4 — arena composition
 Extract encounter/spawn orchestration and session/presentation wiring where existing components do not already own them. Reuse encounter runner and enemy pool. Keep playtest arena as composition root; preserve training, endless, intro, restart, results, logger and style behavior.
 
