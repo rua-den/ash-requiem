@@ -489,10 +489,7 @@ func _die() -> void:
 		_look.bar.set_dead()
 	if _director != null:
 		_director.unregister(self)
-	if hurtbox != null:
-		hurtbox.enabled = false
-		hurtbox.set_deferred("monitorable", false)
-		hurtbox.collision_layer = 0
+	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
 	died.emit(self)
 
 func _tick_death(delta: float) -> void:
@@ -525,16 +522,8 @@ func reset_for_reuse() -> void:
 	_airborne.knock = Vector3.ZERO
 	_airborne.update_marker(self)
 	_death_time = 0.0
-	rotation = Vector3.ZERO
-	if receiver != null:
-		receiver.reset_health()
+	if AshEnemyLifecycle.reset_shared(self, receiver, hurtbox, _hurt_layer, telegraph):
 		_seen_hits = 0
-	if hurtbox != null:
-		hurtbox.enabled = true
-		hurtbox.collision_layer = _hurt_layer
-		hurtbox.monitorable = true
-	if telegraph != null:
-		telegraph.visible = false
 	_look.reset()
 	if model != null:
 		model.reset_pose()
@@ -545,18 +534,11 @@ func reset_for_reuse() -> void:
 func park() -> void:
 	state = State.DEAD
 	alive = false
-	visible = false
-	process_mode = Node.PROCESS_MODE_DISABLED
-	if hurtbox != null:
-		hurtbox.enabled = false
-		hurtbox.collision_layer = 0
-		hurtbox.monitorable = false
+	AshEnemyLifecycle.park(self, hurtbox)
 
 ## Wakes a parked enemy at pos (call after reset_for_reuse).
 func unpark(pos: Vector3) -> void:
-	position = pos
-	visible = true
-	process_mode = Node.PROCESS_MODE_INHERIT
+	AshEnemyLifecycle.unpark(self, pos)
 
 func _separation() -> Vector3:
 	var push := Vector3.ZERO
