@@ -94,6 +94,10 @@ func _ready() -> void:
 	if camera_scene != null:
 		camera_rig = camera_scene.instantiate()
 		add_child(camera_rig)
+		for edge in ["BoundaryN", "BoundaryS", "BoundaryE", "BoundaryW"]:
+			var wall := get_node_or_null(edge) as CollisionObject3D
+			if wall != null and "occlusion_excludes" in camera_rig:
+				camera_rig.occlusion_excludes.append(wall.get_rid())
 	var hud_scene := _load_scene(HUD_SCENE)
 	if hud_scene != null:
 		hud = hud_scene.instantiate()

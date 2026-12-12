@@ -45,6 +45,8 @@ var _last_hit_distance := NOMINAL_BOOM
 var _last_clearance := NOMINAL_BOOM
 var _last_occlusion_hit := false
 var _last_delta := 0.0
+## Invisible arena boundary colliders must not count as camera occluders (they are 10 m tall and froze the rig near the S/E walls).
+var occlusion_excludes: Array[RID] = []
 var _shake := 0.0
 var _shake_time := 0.0
 var _zoom_target := ZOOM_DEFAULT
@@ -172,6 +174,7 @@ func step_camera(delta: float) -> Dictionary:
 	var nominal := candidate_focus + direction * NOMINAL_BOOM
 	var ray := PhysicsRayQueryParameters3D.create(candidate_focus, nominal)
 	ray.collision_mask = WORLD_MASK
+	ray.exclude = occlusion_excludes
 	ray.collide_with_areas = false
 	ray.collide_with_bodies = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
