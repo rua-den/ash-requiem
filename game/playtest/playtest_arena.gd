@@ -6,6 +6,7 @@ const DIRECTOR_SCRIPT := "res://game/enemy/grunt_director.gd"
 const CAMERA_SCENE := "res://game/camera/combat_camera.tscn"
 const HUD_SCENE := "res://game/ui/playtest_hud.tscn"
 const PAUSE_SCRIPT := "res://game/ui/pause_menu.gd"
+const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -57,6 +58,7 @@ var runner: AshEncounterRunner
 var stats := AshRunStats.new()
 ## Observes the run for the skill tree economy (Cinders, Mastery); read-only, settled only when the tree flag is on.
 var mastery := MasteryTracker.new()
+var _settlement := RunSettlement.new(stats, style_meter, mastery)
 var results: AshResultsScreen
 var finished := false
 ## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
@@ -468,41 +470,9 @@ func _finish(outcome: String) -> void:
 	if player != null and player.get("collector") != null:
 		player.get("collector").set_process_input(false)  # no attack/jump presses reach combat after the run ends
 		player.get("collector").reset_input()
-	stats.observe_style(style_meter.snapshot())
-	_last_summary = stats.summary(elapsed, outcome)
-	_note_vows()
-	_settle_economy(outcome == "VICTORY")
+	_last_summary = _settlement.summarize(outcome, elapsed, player, souls, grunts.size())
 	if results != null:
 		results.show_results(_last_summary)
-
-## Vows taken this run go into the summary and the loadout hash. With none (flag off, Training) nothing is added.
-func _note_vows() -> void:
-	var vow_ids := VowRun.ids()
-	if vow_ids.is_empty():
-		return
-	var slots: Array[String] = []
-	var loadout: Variant = player.get("weapon_loadout") if player != null else null
-	if loadout is WeaponLoadout:
-		for def in (loadout as WeaponLoadout).slots:
-			slots.append(String(def.id) if def != null else "")
-	var base := "%s|%s" % [CharacterRegistry.selected(), ",".join(slots)]
-	_last_summary["vows"] = vow_ids
-	_last_summary["vow_multiplier"] = VowRun.multiplier()
-	_last_summary["loadout_hash"] = VowRun.loadout_hash(base)
-
-## Skill tree economy (flag-gated, never in Training): banks Cinders and Mastery into the saved profile and adds
-## the report to the results summary. With the flag off nothing is read or written.
-func _settle_economy(won: bool) -> void:
-	if souls != null:
-		mastery.observe_souls(souls.rules.souls, grunts.size())  # a soul that landed this very frame
-	if not SkillRuntime.active():
-		return
-	var profile := SkillRuntime.current_profile()
-	var report := mastery.settle(profile, won, String(_last_summary.get("rank", "D")), null, VowRun.multiplier())
-	if report.is_empty():
-		return
-	profile.save()
-	_last_summary["economy"] = report
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
 func restart() -> void:
