@@ -84,6 +84,7 @@ func _run() -> void:
 	# Through the real arena path: despawn_enemy while the enemy holds the token.
 	PlaytestSession.intro_seen = true
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	IsolatedUserConfig.begin("enemy_token_park")
 	var arena: Node = (load(ARENA_SCENE) as PackedScene).instantiate()
 	root.add_child(arena)
 	await _step(5)

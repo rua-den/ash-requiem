@@ -225,7 +225,7 @@ func _player_position() -> Variant:
 	return (motor as Node3D).global_position
 
 func _end_attack() -> void:
-	if _has_token and _director != null:
+	if _has_token and is_instance_valid(_director):
 		_director.release_token(self)
 	_has_token = false
 	_close_time = 0.0
