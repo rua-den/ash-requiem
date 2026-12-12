@@ -1,8 +1,9 @@
 class_name CharacterSelect
 extends Control
-## Fighter select screen (ink / ember, serif). Cards show a live 3D preview, the personality
-## line, ability and passive. In Play mode locked fighters are greyed with a lock and
-## "UNLOCKS IN STORY"; in Training every fighter is available.
+## Fighter select screen (ink / ember, serif). Left: compact list of fighters (the cursor is a cream
+## outline, the chosen fighter an ember bar plus SELECTED). Centre: one large live 3D preview of the
+## highlighted fighter with its skin switcher. Right: ratings, personality, ability and passive.
+## In Play mode locked fighters are greyed with "UNLOCKS IN STORY"; in Training every fighter is available.
 
 signal confirmed(id: StringName)
 signal closed
@@ -10,10 +11,11 @@ signal closed
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
+const CREAM := Color("f1e6c8")
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
-const PREVIEW_SIZE := Vector2i(420, 360)
-## Same text block height on every card so names, ratings and skin rows line up across the row.
-const TEXT_MIN_HEIGHT := 262.0
+const PREVIEW_SIZE := Vector2i(520, 480)
+const LIST_WIDTH := 290.0
+const INFO_WIDTH := 340.0
 
 var mode: int = PlaytestSession.Mode.TRAINING
 var cards: Array[Button] = []
@@ -21,18 +23,29 @@ var back_button: Button
 var status: Label
 var _serif: Font
 var _previews: Array[Node3D] = []
-## Per card: the preview player (skin swaps re-skin it), the offered skins, the shown index and the skin widgets.
+## Per fighter: the preview player (skin swaps re-skin it), the offered skins, the shown index and the skin widgets.
 var _preview_players: Array[Node] = []
 var _card_skins: Array[Array] = []
 var _card_skin_idx: Array[int] = []
 var skin_prev_buttons: Array[Button] = []
 var skin_next_buttons: Array[Button] = []
 var skin_labels: Array[Label] = []
+## Per fighter: stage widgets shown only while that fighter holds the cursor.
+var _preview_holders: Array[Control] = []
+var _skin_rows: Array[Control] = []
+var _info_panels: Array[Control] = []
+var _selected_tags: Array[Label] = []
+var _chosen_bars: Array[Control] = []
+var _cursor := 0
 var _time := 0.0
 var _title: Label
 var _mode_line: Label
 var _hint: Label
 var _row: HBoxContainer
+var _list: VBoxContainer
+var _stage: Control
+var _skin_stage: Control
+var _info_stage: Control
 
 func _ready() -> void:
 	visible = false
@@ -46,29 +59,53 @@ func _ready() -> void:
 	add_child(wash)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_title = _label(self, "S E L E C T   F I G H T E R", 15, EMBER)
-	_title.anchor_left = 0.06
+	_title.anchor_left = 0.05
 	_title.anchor_top = 0.05
 	_mode_line = _label(self, "", 12, MUTED)
-	_mode_line.anchor_left = 0.06
+	_mode_line.anchor_left = 0.05
 	_mode_line.anchor_top = 0.05
 	_mode_line.offset_top = 26.0
 	_row = HBoxContainer.new()
-	_row.add_theme_constant_override("separation", 22)
+	_row.add_theme_constant_override("separation", 24)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_row)
-	_row.anchor_left = 0.06
-	_row.anchor_right = 0.94
-	_row.anchor_top = 0.13
-	_row.anchor_bottom = 0.9
+	_row.anchor_left = 0.05
+	_row.anchor_right = 0.95
+	_row.anchor_top = 0.14
+	_row.anchor_bottom = 0.86
 	_row.offset_left = 0.0
 	_row.offset_right = 0.0
 	_row.offset_top = 0.0
 	_row.offset_bottom = 0.0
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 8)
+	_list.custom_minimum_size = Vector2(LIST_WIDTH, 0)
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_child(_list)
+	var centre := VBoxContainer.new()
+	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	centre.add_theme_constant_override("separation", 6)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_child(centre)
+	_stage = Control.new()
+	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.clip_contents = true
+	centre.add_child(_stage)
+	_skin_stage = Control.new()
+	_skin_stage.custom_minimum_size = Vector2(0, 34)
+	_skin_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.add_child(_skin_stage)
+	_info_stage = Control.new()
+	_info_stage.custom_minimum_size = Vector2(INFO_WIDTH, 0)
+	_info_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_info_stage.clip_contents = true
+	_row.add_child(_info_stage)
 	status = _label(self, "", 14, EMBER)
-	status.anchor_left = 0.06
+	status.anchor_left = 0.05
 	status.anchor_top = 0.9
 	_hint = _label(self, "", 12, MUTED)
-	_hint.anchor_left = 0.06
+	_hint.anchor_left = 0.05
 	_hint.anchor_top = 1.0
 	_hint.anchor_bottom = 1.0
 	_hint.offset_top = -40.0
@@ -83,8 +120,8 @@ func _ready() -> void:
 		back_button.add_theme_stylebox_override(state, _style(Color(0.08, 0.06, 0.07, 0.3), EMBER if state != "normal" else Color(0.45, 0.32, 0.29, 0.35), 1 if state == "normal" else 3, 8.0))
 	back_button.pressed.connect(_close)
 	add_child(back_button)
-	back_button.anchor_left = 0.94
-	back_button.anchor_right = 0.94
+	back_button.anchor_left = 0.95
+	back_button.anchor_right = 0.95
 	back_button.anchor_top = 0.04
 	back_button.anchor_bottom = 0.04
 	back_button.offset_left = -110.0
@@ -98,22 +135,6 @@ func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label
-
-## Wrapping label that never widens its card: min width is tiny so the card's width decides the line length.
-func _wrap(label: Label) -> void:
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(10, 0)
-	label.size_flags_horizontal = Control.SIZE_FILL
-
-## Keyboard / pad cursor: a cream outline all round. The chosen fighter keeps the ember left bar and the SELECTED tag,
-## so "where the cursor is" and "who is picked" never look alike.
-func _focus_style() -> StyleBoxFlat:
-	var s := _style(Color(0.17, 0.11, 0.1, 0.92), INK, 4)
-	s.border_width_top = 2
-	s.border_width_right = 2
-	s.border_width_bottom = 2
-	s.border_color = INK
-	return s
 
 func _style(fill: Color, edge: Color, width: int, margin := 14.0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -129,6 +150,14 @@ func _style(fill: Color, edge: Color, width: int, margin := 14.0) -> StyleBoxFla
 	s.content_margin_bottom = margin * 0.6
 	return s
 
+## Uniform outline box (the cream cursor frame).
+func _outline(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.border_color = edge
+	s.set_border_width_all(width)
+	return s
+
 # ------------------------------------------------------------------ open / close
 
 func open(p_mode: int) -> void:
@@ -142,11 +171,12 @@ func open(p_mode: int) -> void:
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
 	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   FIGHTERS UNLOCK THROUGH THE STORY"
-	_hint.text = "%s / %s  choose     PgUp / PgDn  or  LB / RB  skin     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
+	_hint.text = "%s / %s  or  Up / Down  choose     PgUp / PgDn  or  LB / RB  skin     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
 	status.text = ""
 	visible = true
 	var focus_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
 	var idx := maxi(CharacterRegistry.ids().find(focus_id), 0)
+	_set_cursor(idx)
 	cards[idx].grab_focus.call_deferred()
 
 func _close() -> void:
@@ -162,25 +192,31 @@ func _clear_previews() -> void:
 	skin_prev_buttons.clear()
 	skin_next_buttons.clear()
 	skin_labels.clear()
+	_preview_holders.clear()
+	_skin_rows.clear()
+	_info_panels.clear()
+	_selected_tags.clear()
+	_chosen_bars.clear()
 	for card in cards:
 		card.queue_free()
 	cards.clear()
 
 func _build_cards() -> void:
 	_clear_previews()
-	for child in _row.get_children():
-		_row.remove_child(child)
-		child.queue_free()
+	for host in [_list, _stage, _skin_stage, _info_stage]:
+		for child in host.get_children():
+			host.remove_child(child)
+			child.queue_free()
 	for def in CharacterRegistry.all():
 		_build_card(def)
-	for i in cards.size():
-		var prev := cards[(i - 1 + cards.size()) % cards.size()]
-		var next := cards[(i + 1) % cards.size()]
+	var n := cards.size()
+	for i in n:
+		var prev := cards[(i - 1 + n) % n]
+		var next := cards[(i + 1) % n]
 		cards[i].focus_neighbor_left = cards[i].get_path_to(prev)
+		cards[i].focus_neighbor_top = cards[i].get_path_to(prev)
 		cards[i].focus_neighbor_right = cards[i].get_path_to(next)
-		cards[i].focus_neighbor_top = cards[i].get_path_to(back_button)
-		var down: Button = skin_next_buttons[i] if skin_next_buttons[i].visible else back_button
-		cards[i].focus_neighbor_bottom = cards[i].get_path_to(down)
+		cards[i].focus_neighbor_bottom = cards[i].get_path_to(next)
 		skin_prev_buttons[i].focus_neighbor_right = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
 		skin_prev_buttons[i].focus_neighbor_left = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
 		skin_next_buttons[i].focus_neighbor_left = skin_next_buttons[i].get_path_to(skin_prev_buttons[i])
@@ -188,45 +224,99 @@ func _build_cards() -> void:
 		for b in [skin_prev_buttons[i], skin_next_buttons[i]]:
 			b.focus_neighbor_top = b.get_path_to(cards[i])
 			b.focus_neighbor_bottom = b.get_path_to(back_button)
-	if not cards.is_empty():
+	if n > 0:
 		back_button.focus_neighbor_bottom = back_button.get_path_to(cards[0])
 		back_button.focus_neighbor_top = back_button.get_path_to(cards[0])
+	_set_cursor(clampi(_cursor, 0, maxi(n - 1, 0)))
+
+## Moves the cursor: shows that fighter's preview, skin row and info column.
+func _set_cursor(idx: int) -> void:
+	_cursor = idx
+	for i in _preview_holders.size():
+		var on := i == idx
+		_preview_holders[i].visible = on
+		_skin_rows[i].visible = on
+		_info_panels[i].visible = on
+
+func _refresh_chosen() -> void:
+	var chosen_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
+	for i in cards.size():
+		var on: bool = cards[i].get_meta("character_id") == chosen_id and CharacterRegistry.is_unlocked(chosen_id)
+		_selected_tags[i].visible = on
+		_chosen_bars[i].visible = on
+
+func _fill_stage(host: Control) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return c
 
 func _build_card(def: CharacterDef) -> void:
 	var unlocked := CharacterRegistry.is_unlocked(def.id)
-	var chosen := def.id == CharacterRegistry.resolve_id(CharacterRegistry.selected())
+	var idx := cards.size()
+	var dim := Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
+	# --- list entry
 	var card := Button.new()
 	card.name = "Card_%s" % def.id
 	card.focus_mode = Control.FOCUS_ALL
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size = Vector2(0, 72)
 	card.clip_contents = true
-	card.custom_minimum_size = Vector2(150, 0)
 	card.set_meta("character_id", def.id)
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var edge := EMBER if chosen else Color(0.45, 0.32, 0.29, 0.4)
-	card.add_theme_stylebox_override("normal", _style(Color(0.07, 0.055, 0.065, 0.78), edge, 3 if chosen else 1))
-	card.add_theme_stylebox_override("hover", _style(Color(0.16, 0.09, 0.09, 0.85), EMBER, 3))
-	card.add_theme_stylebox_override("pressed", _style(Color(0.26, 0.12, 0.1, 0.92), EMBER, 4))
-	card.add_theme_stylebox_override("focus", _focus_style())
+	var plain := Color(0.07, 0.055, 0.065, 0.78)
+	var edge := Color(0.45, 0.32, 0.29, 0.4)
+	card.add_theme_stylebox_override("normal", _outline(plain, edge, 1))
+	card.add_theme_stylebox_override("hover", _outline(Color(0.12, 0.08, 0.085, 0.85), Color(0.7, 0.55, 0.45, 0.7), 1))
+	card.add_theme_stylebox_override("pressed", _outline(Color(0.2, 0.1, 0.09, 0.92), CREAM, 2))
+	card.add_theme_stylebox_override("focus", _outline(Color(0.13, 0.095, 0.09, 0.92), CREAM, 2))
 	card.pressed.connect(_on_card_pressed.bind(def.id))
-	_row.add_child(card)
+	card.focus_entered.connect(_set_cursor.bind(idx))
+	card.mouse_entered.connect(card.grab_focus)
+	_list.add_child(card)
 	cards.append(card)
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 3)
-	card.add_child(box)
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 12.0
-	box.offset_top = 12.0
-	box.offset_right = -12.0
-	box.offset_bottom = -12.0
-	# Live preview.
-	var holder := Control.new()
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	holder.custom_minimum_size = Vector2(0, 110)
-	box.add_child(holder)
+	var bar := ColorRect.new()
+	bar.color = EMBER
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(bar)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	bar.offset_left = 3.0
+	bar.offset_right = 9.0
+	bar.offset_top = 3.0
+	bar.offset_bottom = -3.0
+	_chosen_bars.append(bar)
+	var text := VBoxContainer.new()
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_theme_constant_override("separation", 0)
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(text)
+	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	text.offset_left = 20.0
+	text.offset_right = -10.0
+	text.offset_top = 4.0
+	text.offset_bottom = -4.0
+	var name_row := HBoxContainer.new()
+	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(name_row)
+	var name_label := _label(name_row, def.display_name, 22, INK if unlocked else MUTED)
+	name_label.add_theme_font_override("font", _serif)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var sel := _label(name_row, "SELECTED", 10, EMBER)
+	sel.name = "SelectedTag"
+	_selected_tags.append(sel)
+	var epithet := _label(text, def.epithet.to_upper(), 11, EMBER if unlocked else MUTED)
+	epithet.clip_text = true
+	epithet.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	epithet.modulate = dim
+	if not unlocked:
+		var tag := _label(text, "UNLOCKS IN STORY", 10, EMBER)
+		tag.name = "LockedTag"
+	# --- centre: big live preview
+	var holder := _fill_stage(_stage)
+	_preview_holders.append(holder)
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
 	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -249,85 +339,80 @@ func _build_card(def: CharacterDef) -> void:
 		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(lock)
 		lock.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		lock.custom_minimum_size = Vector2(54, 64)
 		lock.offset_left = -27.0
 		lock.offset_right = 27.0
 		lock.offset_top = -44.0
 		lock.offset_bottom = 20.0
-		var tag := _label(holder, "UNLOCKS IN STORY", 13, EMBER)
-		tag.name = "LockedTag"
-		tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		tag.offset_left = -90.0
-		tag.offset_right = 90.0
-		tag.offset_top = 28.0
-		tag.offset_bottom = 52.0
-		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_build_skin_row(box, def, cards.size() - 1, unlocked)
+		var lock_text := _label(holder, "UNLOCKS IN STORY", 13, EMBER)
+		lock_text.name = "LockedCaption"
+		lock_text.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		lock_text.offset_left = -90.0
+		lock_text.offset_right = 90.0
+		lock_text.offset_top = 28.0
+		lock_text.offset_bottom = 52.0
+		lock_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var skin_host := _fill_stage(_skin_stage)
+	_skin_rows.append(skin_host)
+	_build_skin_row(skin_host, def, idx, unlocked)
+	# --- right: stats / ability / passive
+	var info := VBoxContainer.new()
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_theme_constant_override("separation", 5)
+	_info_stage.add_child(info)
+	info.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_info_panels.append(info)
+	var big_name := _label(info, def.display_name, 34, INK if unlocked else MUTED)
+	big_name.add_theme_font_override("font", _serif)
+	big_name.clip_text = true
+	big_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var big_epithet := _label(info, def.epithet.to_upper(), 12, EMBER if unlocked else MUTED)
+	big_epithet.modulate = dim
 	var rating_box := AshStatWidgets.compact_ratings("", AshCharacterStats.for_character(def)["ratings"], AshCharacterStats.RATING_KEYS)
 	rating_box.name = "Ratings"
-	rating_box.modulate = Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
-	box.add_child(rating_box)
-	var dim := Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
-	var text := VBoxContainer.new()
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_theme_constant_override("separation", 3)
-	text.custom_minimum_size = Vector2(0, TEXT_MIN_HEIGHT)
-	text.size_flags_horizontal = Control.SIZE_FILL
-	box.add_child(text)
-	var name_label := _label(text, def.display_name, 30, INK if unlocked else MUTED)
-	name_label.add_theme_font_override("font", _serif)
-	var epithet := _label(text, def.epithet.to_upper(), 12, EMBER if unlocked else MUTED)
-	epithet.modulate = dim
-	var quote := _label(text, def.personality, 13, MUTED)
+	rating_box.modulate = dim
+	info.add_child(rating_box)
+	var quote := _label(info, def.personality, 14, MUTED)
 	quote.add_theme_font_override("font", _serif)
-	_wrap(quote)
+	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var swatches := HBoxContainer.new()
 	swatches.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	swatches.add_theme_constant_override("separation", 6)
-	text.add_child(swatches)
+	info.add_child(swatches)
 	for color in def.palette:
 		var sw := ColorRect.new()
 		sw.color = color if unlocked else color.darkened(0.6)
 		sw.custom_minimum_size = Vector2(26, 8)
 		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		swatches.add_child(sw)
-	_spacer(text, 4)
+	_spacer(info, 4)
 	var ability_head := "ABILITY   %s" % def.ability_name if def.has_ability() else "ABILITY   none"
 	if def.has_ability():
 		ability_head += "   %ds" % int(def.ability_cooldown)
-	var ah := _label(text, ability_head.to_upper(), 12, EMBER)
+	var ah := _label(info, ability_head.to_upper(), 12, EMBER)
 	ah.modulate = dim
-	var at := _label(text, def.ability_text if def.has_ability() else "Pure blade work.", 12, MUTED)
-	_wrap(at)
+	var at := _label(info, def.ability_text if def.has_ability() else "Pure blade work.", 13, MUTED)
+	at.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	at.modulate = dim
-	var ph := _label(text, ("PASSIVE   %s" % def.passive_name).to_upper(), 12, EMBER)
+	var ph := _label(info, ("PASSIVE   %s" % def.passive_name).to_upper(), 12, EMBER)
 	ph.modulate = dim
-	var pt := _label(text, def.passive_text, 12, MUTED)
-	_wrap(pt)
+	var pt := _label(info, def.passive_text, 13, MUTED)
+	pt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pt.modulate = dim
-	if chosen and unlocked:
-		var sel := _label(holder, "SELECTED", 11, EMBER)
-		sel.name = "SelectedTag"
-		sel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		sel.offset_left = -90.0
-		sel.offset_right = -2.0
-		sel.offset_top = 2.0
-		sel.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_refresh_chosen()
 
-func _build_skin_row(box: VBoxContainer, def: CharacterDef, idx: int, unlocked: bool) -> void:
+func _build_skin_row(host: Control, def: CharacterDef, idx: int, unlocked: bool) -> void:
 	var row := HBoxContainer.new()
 	row.name = "SkinRow"
-	row.custom_minimum_size = Vector2(0, 30)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 10)
-	box.add_child(row)
+	host.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var prev := _skin_button(row, "<", idx, -1)
 	var label := _label(row, "", 13, EMBER if unlocked else MUTED)
 	label.name = "SkinName"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(40, 0)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.custom_minimum_size = Vector2(220, 0)
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var next := _skin_button(row, ">", idx, 1)
@@ -358,12 +443,12 @@ func _refresh_skin_label(idx: int) -> void:
 	if list.is_empty():
 		return
 	var skin := list[_card_skin_idx[idx]] as SkinDef
-	var text := skin.display_name.to_upper()
+	var text := "SKIN   %s" % skin.display_name
 	if not SkinRegistry.is_unlocked(skin.id):
 		text += "   (LOCKED)"
 	skin_labels[idx].text = text
 
-## Shows the next/previous skin of card `idx` (wraps). An unlocked skin is persisted for that class at once.
+## Shows the next/previous skin of fighter `idx` (wraps). An unlocked skin is persisted for that class at once.
 func cycle_skin(idx: int, step: int) -> void:
 	if idx < 0 or idx >= cards.size() or _card_skins[idx].size() < 2:
 		return
@@ -429,10 +514,10 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef) -> Node3D
 		motor.position = Vector3.ZERO
 		motor.rotation = Vector3.ZERO
 	var cam := Camera3D.new()
-	cam.fov = 15.5
+	cam.fov = 19.0
 	world.add_child(cam)
-	cam.position = Vector3(0.0, 0.8, -10.0)
-	cam.look_at_from_position(cam.position, Vector3(0, 0.6, 0), Vector3.UP)
+	cam.position = Vector3(0.0, 0.5, -10.0)
+	cam.look_at_from_position(cam.position, Vector3(0, 0.35, 0), Vector3.UP)
 	cam.current = true
 	return pivot
 
@@ -477,18 +562,19 @@ func _on_card_pressed(id: StringName) -> void:
 		status.text = "%s is locked. Unlocks in story." % def.display_name
 		return
 	CharacterRegistry.select(id)
+	_refresh_chosen()
 	confirmed.emit(id)
 
 func _focused_index() -> int:
 	return cards.find(get_viewport().gui_get_focus_owner() as Button)
 
-## Card index when focus sits on one of its skin buttons (-1 otherwise).
+## Fighter index when focus sits on one of its skin buttons (-1 otherwise).
 func _card_of_focus() -> int:
 	var focused := get_viewport().gui_get_focus_owner() as Button
 	var i := skin_prev_buttons.find(focused)
 	return i if i >= 0 else skin_next_buttons.find(focused)
 
-## PageUp/PageDown or the pad shoulders cycle the skin of the focused card: -1 previous, 1 next, 0 not a skin input.
+## PageUp/PageDown or the pad shoulders cycle the skin of the highlighted fighter: -1 previous, 1 next, 0 not a skin input.
 static func _skin_cycle_step(event: InputEvent) -> int:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match (event as InputEventKey).keycode:
@@ -504,6 +590,12 @@ static func _skin_cycle_step(event: InputEvent) -> int:
 				return 1
 	return 0
 
+static func _is_step(event: InputEvent, actions: Array[StringName]) -> bool:
+	for a in actions:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			return true
+	return false
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -511,19 +603,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		var focus := _focused_index()
 		if focus < 0:
 			focus = _card_of_focus()
+		if focus < 0:
+			focus = _cursor
 		cycle_skin(focus, _skin_cycle_step(event))
 		get_viewport().set_input_as_handled()
 		return
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	var idx := _focused_index()
+	if idx < 0:
+		idx = _cursor
 	if event.is_action_pressed("ui_cancel"):
 		_close()
-	elif event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
+	elif _is_step(event, [&"move_left", &"ui_left", &"move_up", &"ui_up"]):
 		if cards.is_empty():
 			return
-		cards[(maxi(idx, 0) - 1 + cards.size()) % cards.size()].grab_focus()
-	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
+		cards[(idx - 1 + cards.size()) % cards.size()].grab_focus()
+	elif _is_step(event, [&"move_right", &"ui_right", &"move_down", &"ui_down"]):
 		if cards.is_empty():
 			return
 		cards[(idx + 1) % cards.size()].grab_focus()
@@ -537,6 +633,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var vp := get_viewport() if is_inside_tree() else null
 	if vp != null:
 		vp.set_input_as_handled()
+
 
 class LockIcon extends Control:
 	func _draw() -> void:
