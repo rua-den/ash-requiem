@@ -111,6 +111,15 @@ func get_held(action: StringName) -> bool:
 func get_direction() -> Vector2:
 	return _selected_direction
 
+## Names of every action that currently has a held source (diagnostics: playtest `move_blocked`).
+func get_held_actions() -> Array[String]:
+	var out: Array[String] = []
+	for action in _held_sources:
+		if not (_held_sources[action] as Dictionary).is_empty():
+			out.append(String(action))
+	out.sort()
+	return out
+
 func get_device_kind(action: StringName) -> String:
 	return String((_origins.get(action, {}) as Dictionary).get("kind", "none"))
 
