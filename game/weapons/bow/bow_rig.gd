@@ -10,14 +10,14 @@ const DRAW_SPEED := 3.0
 const RELEASE_SPEED := 14.0
 const FLARE_DECAY := 5.0
 ## Archery pose (rigged characters): how fast the arms come up / drop, the release kick and string twang.
-const RAISE_SPEED := 11.0
+const RAISE_SPEED := 8.0
 const LOWER_SPEED := 4.5
 const RECOIL_DECAY := 4.5
 const TWANG_AMPLITUDE_M := 0.05
 const TWANG_DECAY := 14.0
 const TWANG_HZ := 9.0
 ## Carried bow (arms down): points out to the character's left, tipped forward, limbs near vertical.
-const CARRY_YAW_DEG := 25.0  # swing from straight left toward the front
+const CARRY_YAW_DEG := 50.0  # swing from straight left toward the front: the bow rests along the body side
 const CARRY_TILT_DEG := 8.0  # top of the bow leans forward (limbs stay near vertical)
 ## Presentation pose (world-aligned so the bow reads in profile whatever the hand clip does): limbs stay
 ## vertical, the string side faces the character. Idle holds the bow out to the side; drawing swings it
@@ -47,6 +47,9 @@ var _released := false
 var _slot_bone := -1
 ## Grip point in the hand-bone frame (skeleton units); zero when the slot bone already is the palm (KayKit).
 var _palm_local := Vector3.ZERO
+## Where the bow sits in skeleton space (set when the skeleton updates, re-applied each frame after the body moved).
+var _bow_local := Transform3D.IDENTITY
+var _bow_local_valid := false
 
 func _ready() -> void:
 	process_priority = 2000  # after the character model has snapped the rig to the hand
@@ -63,8 +66,13 @@ func on_equipped(player: Node) -> void:
 	shooter.arrow_hit.connect(on_hit)
 
 func on_unequipped() -> void:
-	if _model != null and is_instance_valid(_model) and _model.bow_pose != null:
-		_model.bow_pose.set_state(0.0, 0.0, 0.0)
+	if _model != null and is_instance_valid(_model):
+		if _model.bow_pose != null:
+			_model.bow_pose.set_state(0.0, 0.0, 0.0)
+		if _model.skeleton.skeleton_updated.is_connected(_place_on_model):
+			_model.skeleton.skeleton_updated.disconnect(_place_on_model)
+		_model = null
+	_bow_local_valid = false
 	_draw_w = 0.0
 	_draw_target = 0.0
 	_recoil = 0.0
@@ -170,6 +178,7 @@ func _pose_bow(delta: float) -> void:
 func _pose_on_model(delta: float) -> bool:
 	if _model == null or not is_instance_valid(_model):
 		_model = null
+		_bow_local_valid = false
 		_model_retry -= 1
 		if _model_retry <= 0 and _player != null and is_instance_valid(_player):
 			_model_retry = 20
@@ -178,11 +187,23 @@ func _pose_on_model(delta: float) -> bool:
 					_model = node
 					_slot_bone = _model.skeleton.find_bone(_model.offhand_bone)
 					_palm_local = SkeletalBowPose.palm_local(_model.skeleton, _slot_bone, "l") if _model.skeleton.find_bone("upperarm_l") >= 0 else Vector3.ZERO
+					# Placed from the skeleton's own update, after the arm pose ran this frame: the hand and the bow
+					# always come from the same pose, never the hand of this frame with the grip of the last one.
+					_model.skeleton.skeleton_updated.connect(_place_on_model)
 					break
 	if _model == null or _slot_bone < 0:
 		return false
-	var skeleton := _model.skeleton
 	_model.bow_pose.set_state(_draw_w, _pull, _recoil)
+	_apply_bow_local()
+	return true
+
+## Puts the bow in the left palm and turns it between the carry and the drawn orientation. Runs from
+## `Skeleton3D.skeleton_updated`, i.e. after the animation and SkeletalBowPose posed the arms this frame.
+func _place_on_model() -> void:
+	if _model == null or not is_instance_valid(_model) or _slot_bone < 0 or bow == null:
+		return
+	var skeleton := _model.skeleton
+	_bow_local_valid = true
 	# The pose node reports where it put the hand; with it idle the animated bone is the hand.
 	var local_slot := _model.bow_pose.grip if _model.bow_pose.draw > 0.001 else skeleton.get_bone_global_pose(_slot_bone)
 	var slot := skeleton.global_transform * local_slot
@@ -201,9 +222,14 @@ func _pose_on_model(delta: float) -> bool:
 	var carry := Basis(carry_aim, carry_up, carry_aim.cross(carry_up).normalized())
 	var drawn := _basis_from(aim, Vector3.UP)
 	var t := smoothstep(0.0, 1.0, _draw_w)
-	bow.root.global_basis = Basis(carry.get_rotation_quaternion().slerp(drawn.get_rotation_quaternion(), t))
-	bow.root.global_position = slot.origin
-	return true
+	var basis := Basis(carry.get_rotation_quaternion().slerp(drawn.get_rotation_quaternion(), t))
+	# Kept in skeleton space: the character body may still move after this signal, and the bow rides with it.
+	_bow_local = skeleton.global_transform.affine_inverse() * Transform3D(basis, slot.origin)
+	_apply_bow_local()
+
+func _apply_bow_local() -> void:
+	if _model != null and is_instance_valid(_model) and _bow_local_valid:
+		bow.root.global_transform = _model.skeleton.global_transform * _bow_local
 
 static func _basis_from(aim: Vector3, up_hint: Vector3) -> Basis:
 	var z := aim.cross(up_hint).normalized()
