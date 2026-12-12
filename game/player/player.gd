@@ -458,6 +458,9 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		motor.facing = aim.facing
 	var role := WeaponDef.swing_role(action)
 	var lunge := LUNGE_LIGHT_M if role == &"light" else (LUNGE_HEAVY_M if role == &"heavy" else 0.0)
+	var weapon := _def()
+	if weapon != null:
+		lunge *= weapon.lunge_scale
 	if lunge > 0.0 and not aim.lunge_blocked:
 		_lunge_instance = instance
 		_lunge_dir = aim.facing
@@ -866,6 +869,8 @@ func _action_request(dir: Vector3) -> Dictionary:
 			return {"velocity": Vector3.ZERO}
 		return {"velocity": dir * motor.locomotion_speed * STARTUP_STEER_FACTOR, "facing": dir}
 	if phase == "active":
+		if action.active_move_factor > 0.0 and dir != Vector3.ZERO:
+			return {"velocity": dir * motor.locomotion_speed * action.active_move_factor}
 		return {"velocity": Vector3.ZERO}
 	if phase == "recovery" and dir != Vector3.ZERO and action_runner.buffer_ticks > 0 and action_runner.get_buffered_action() == &"":
 		var rec_start := action.startup_seconds + action.active_seconds

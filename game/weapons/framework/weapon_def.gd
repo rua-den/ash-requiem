@@ -22,6 +22,8 @@ const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"li
 @export var heavy_by_step: Array[StringName] = []
 ## action_id -> [arc_angle_samples, arc_radius, arc_min, arc_max, arc_half_angle_deg, knockback_mps, hitstun_s] (hitstun < 0 keeps the authored value).
 @export var reach_profiles: Dictionary = {}
+## Scales the forward lunge of light/heavy swings (1 = melee default). A ranged weapon sets 0 so a shot never drags the player toward the enemy.
+@export_range(0.0, 2.0, 0.05) var lunge_scale := 1.0
 
 ## Charge: charge_action_id freezes at the end of its startup while heavy is held; release starts charge_release_ids[level].
 @export var charge_action_id: StringName = &""

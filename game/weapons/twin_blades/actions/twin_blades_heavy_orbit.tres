@@ -12,6 +12,7 @@ recovery_seconds = 0.35
 hit_windows = Array[Vector2]([Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
 max_correction_degrees = 15.0
+active_move_factor = 0.35
 payload = {
 &"damage": 8.0,
 &"hitstop_seconds": 0.05,

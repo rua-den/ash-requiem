@@ -17,6 +17,8 @@ enum HitResetPolicy { NONE, RESET_PER_WINDOW }
 @export var follow_up_ids: Array[StringName] = []
 @export var cancels: Array[Dictionary] = []
 @export var movement_distance_m: float = 0.0
+## Fraction of walking speed the held stick keeps during the active phase (0 = rooted, the default). Facing is not steered.
+@export_range(0.0, 1.0, 0.05) var active_move_factor: float = 0.0
 @export var movement_curve: Curve
 @export var target_policy: TargetPolicy = TargetPolicy.OPTIONAL
 @export var max_correction_degrees: float = 0.0
