@@ -32,10 +32,10 @@ const FIST_SPEC := {
 const HAND_PARTS := ["Vambrace", "VambraceTrim", "Cuff", "Fist", "Knuckles", "Spike0", "Spike1", "Spike2", "WingL", "WingR"]
 const STEEL_PARTS := ["Shin", "Knee", "Boot"]
 const TRIM_PARTS := ["ShinTrim", "ToeSpike"]
-const HALO_RADIUS := 0.27
+const HALO_RADIUS := 0.12
 const GREAVE_GLOW_SCALE := 0.55
-const FIST_CENTER := Vector3(0.4, 0.0, 0.0)
-const FIST_SCALE := 2.1
+const FIST_CENTER := Vector3(0.26, 0.0, 0.0)
+const FIST_SCALE := 1.4
 
 func _ready() -> void:
 	_restyle()
@@ -88,21 +88,26 @@ func _restyle() -> void:
 				gone.queue_free()
 		_build_fist(fist, steel, trim, studs)
 
-func _build_fist(root: Node3D, steel: Material, trim: Material, studs: Material) -> void:
-	_add(root, "Vambrace", _cylinder(0.105, 0.135, 0.26, 10), Vector3(-0.1, 0.0, 0.0), Vector3(0, 0, PI * 0.5), trim)
-	_add(root, "Cuff", _cylinder(0.14, 0.14, 0.06, 10), Vector3(0.03, 0.0, 0.0), Vector3(0, 0, PI * 0.5), steel)
+func _build_fist(root: Node3D, steel: Material, trim: Material, _studs: Material) -> void:
+	# A clenched glove: a vambrace that tapers to the wrist, a flat back-of-hand shell and a row of four rounded
+	# knuckles, so it reads as a fist and not as a lantern on a stick (metres before FIST_SCALE).
+	_add(root, "Vambrace", _cylinder(0.056, 0.045, 0.17, 12), Vector3(-0.085, 0.0, 0.0), Vector3(0, 0, PI * 0.5), steel)
+	_add(root, "Cuff", _cylinder(0.062, 0.062, 0.03, 12), Vector3(0.012, 0.0, 0.0), Vector3(0, 0, PI * 0.5), trim)
 	var shell := SphereMesh.new()
-	shell.radius = 0.17
-	shell.height = 0.34
-	shell.radial_segments = 10
-	shell.rings = 5
-	_add(root, "Shell", shell, Vector3(0.17, 0.0, 0.0), Vector3.ZERO, steel, Vector3(1.0, 0.9, 1.1))
-	var plate := BoxMesh.new()
-	plate.size = Vector3(0.1, 0.2, 0.3)
-	_add(root, "KnucklePlate", plate, Vector3(0.31, 0.0, 0.0), Vector3.ZERO, trim)
+	shell.radius = 0.058
+	shell.height = 0.116
+	shell.radial_segments = 12
+	shell.rings = 6
+	_add(root, "Shell", shell, Vector3(0.075, 0.0, 0.0), Vector3.ZERO, steel, Vector3(1.25, 0.8, 1.0))
+	var knuckle := SphereMesh.new()
+	knuckle.radius = 0.021
+	knuckle.height = 0.042
+	knuckle.radial_segments = 8
+	knuckle.rings = 4
 	for i in 4:
-		var z := (float(i) - 1.5) * 0.075
-		_add(root, "Stud%d" % i, _cylinder(0.0, 0.034, 0.1, 6), Vector3(0.4, 0.0, z), Vector3(0, 0, -PI * 0.5), studs)
+		var z := (float(i) - 1.5) * 0.034
+		_add(root, "Knuckle%d" % i, knuckle, Vector3(0.145, 0.012, z), Vector3.ZERO, trim, Vector3(1.1, 1.0, 1.0))
+	_add(root, "KnucklePlate", _cylinder(0.026, 0.026, 0.13, 8), Vector3(0.132, -0.006, 0.0), Vector3(PI * 0.5, 0, 0), steel)
 
 func _cylinder(top: float, bottom: float, height: float, sides: int) -> CylinderMesh:
 	var c := CylinderMesh.new()
@@ -174,6 +179,9 @@ func _apply_level(ratio: float) -> void:
 	var scl: float = LEVEL_SCALE[_level] * (1.0 + ratio * 0.08)
 	for halo in _halos:
 		halo.scale = Vector3.ONE * (scl if halo.name == &"Halo" else lerpf(1.0, scl, 0.5))
+		if halo.name == &"Halo":
+			# The fist halo is a ball of light: only while charging or flaring, never at rest (it read as a lantern).
+			halo.visible = _charge > 0.05 or _flare > 0.15 or _level > 0
 		var mat := halo.material_override as ShaderMaterial
 		if mat != null:
 			mat.set_shader_parameter("color", tint)
