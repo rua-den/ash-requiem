@@ -27,6 +27,10 @@ const SPEC := {
 	"accent": Color(0.34, 0.17, 0.07),
 	"wood": Color(0.09, 0.05, 0.045),
 }
+## Art direction (revert: empty this table): a cool blade for the Warden so he does not read as the knight with the same ember sword.
+const FIGHTER_BLADE := {
+	&"warden": {"steel": Color(0.46, 0.56, 0.78), "rim": Color(0.5, 0.78, 1.0), "heat": Color(0.35, 0.65, 1.0)},
+}
 const TRAIL_BASE_FRACTION := 0.3  # of the visible blade, from the grip
 const FLARE_DECAY := 4.0
 
@@ -45,6 +49,24 @@ func _ready() -> void:
 
 func on_equipped(_player: Node) -> void:
 	visible = true
+	var tint: Dictionary = FIGHTER_BLADE.get(CharacterRegistry.resolve_id(CharacterRegistry.selected()), {})
+	if not tint.is_empty() and model != null:
+		_tint_blade(tint)
+
+## Presentation only: recolours the rim / heat glow and the steel of the built model.
+func _tint_blade(tint: Dictionary) -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.get_surface_override_material(s) as ShaderMaterial
+			if mat == null:
+				mat = mi.mesh.surface_get_material(s) as ShaderMaterial
+			if mat == null:
+				continue
+			mat.set_shader_parameter("rim_color", tint["rim"])
+			mat.set_shader_parameter("heat_color", tint["heat"])
+			if mat.get_shader_parameter("edge_dark") != null:
+				mat.set_shader_parameter("albedo", tint["steel"])
 
 func on_unequipped() -> void:
 	_flare = 0.0

@@ -21,6 +21,9 @@ const CLOTH := 1
 const LEATHER := 2
 const ACCENT := 3
 const HAIR := 4
+## Cloth-spring gain of the ponytail and braid (hem displacement per spring offset): a visible lag and swing, kept small
+## enough that the hair never leaves the back. Lower HANG pulls the hair back to its rest hang less, so it trails more.
+const HAIR_GAIN := 1.7
 const KINDS := ["metal", "cloth", "leather", "accent", "hair"]
 ## Hair palette used when a variant or skin palette has no "hair" entry: base = strand colour, trim = sheen, wear = hair tie.
 const HAIR_DEFAULT := {"base": Color(0.07, 0.055, 0.06), "trim": Color(0.3, 0.24, 0.22), "wear": Color(0.45, 0.3, 0.16), "metallic": 0.0, "rough": 0.6, "grime": 0.2, "wear_amount": 0.3}
@@ -38,8 +41,8 @@ const PIECES := {
 	&"hood_ragged": ["Head", false, CLOTH, &"head", SWAY_NONE],
 	&"hood_tail": ["Head", false, CLOTH, &"head", SWAY_BACK],
 	&"hair_cap": ["Head", false, HAIR, &"head", SWAY_NONE], # scalp, fringe and face-framing locks: fills the bare skull under a hood
-	&"hair_ponytail": ["Head", false, HAIR, &"head", SWAY_BACK, 1.25], # own gain: keeps it out of the hood tail's attachment group
-	&"hair_braid": ["Head", false, HAIR, &"head", SWAY_BACK, 1.2],
+	&"hair_ponytail": ["Head", false, HAIR, &"head", SWAY_BACK, HAIR_GAIN], # own gain: keeps it out of the hood tail's attachment group
+	&"hair_braid": ["Head", false, HAIR, &"head", SWAY_BACK, HAIR_GAIN - 0.1],
 	&"cowl": ["neck_01", false, CLOTH, &"head", SWAY_NONE],
 	&"scarf": ["neck_01", false, CLOTH, &"head", SWAY_NONE],
 	&"gorget": ["neck_01", false, METAL, &"head", SWAY_NONE],
@@ -89,19 +92,25 @@ const PIECES := {
 const LEG_CLEARANCE := {
 	&"tabard_front": [0.145, 1.03, 0.4, 1.3],
 	&"tabard_back": [-0.26, 1.0, 0.42, 1.3],
-	&"cape_lower": [-0.235, 1.1, 0.6, 1.4],
+	&"cape_lower": [CAPE_Z_HEM, 1.1, 0.6, 1.4],
 	&"cape_lower_ragged": [-0.235, 1.1, 0.48, 1.4],
 	&"loin_front": [0.145, 1.0, 0.58, 1.3],
 	&"loin_back": [-0.23, 1.0, 0.56, 1.3],
 }
+
+## Depth (z, negative = behind the spine) of the plain cape at its shoulders, at the upper/lower seam and at the hem. Far enough
+## back that the heavy cuirass back and the fauld never poke through the cloth (the Warden showed holes at the seam).
+const CAPE_Z_TOP := -0.225
+const CAPE_Z_SEAM := -0.28
+const CAPE_Z_HEM := -0.295
 
 ## How strongly gravity pulls a piece's hem back to its rest hang when its bone tilts (0 = rigid with the bone,
 ## 1 = always hangs straight); default 0.7. Capes and scarf tails hang freely, plumes and the mantle keep more shape.
 const HANG := {
 	&"helm_plume": 0.5,
 	&"hood_tail": 0.8,
-	&"hair_ponytail": 0.75,
-	&"hair_braid": 0.8,
+	&"hair_ponytail": 0.55,
+	&"hair_braid": 0.6,
 	&"mantle": 0.4,
 	&"scarf_tail_back": 0.85,
 	&"scarf_tail_front": 0.85,
@@ -466,8 +475,12 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"hair_ponytail":
 			# A ponytail tied at the nape: flares from the tie, swings back over the hood tail and cape, tapers to a point.
 			b.sway(1.7, 1.12, 1.2)
-			var pony := _path([Vector3(0, 1.72, -0.15), Vector3(0, 1.68, -0.205), Vector3(0, 1.58, -0.235), Vector3(0, 1.45, -0.248), Vector3(0, 1.32, -0.25), Vector3(0, 1.2, -0.245), Vector3(0, 1.1, -0.24)])
-			b.tube(pony, _radii([0.016, 0.036, 0.05, 0.058, 0.054, 0.038, 0.01]), 10, [1])
+			# A soft S-curve rather than a straight rod, and a thinner main body that splits into two loose locks at the end.
+			var pony := _path([Vector3(0, 1.72, -0.15), Vector3(0.004, 1.68, -0.205), Vector3(0.016, 1.58, -0.235), Vector3(0.006, 1.45, -0.248), Vector3(-0.014, 1.32, -0.25), Vector3(-0.012, 1.2, -0.245), Vector3(0.0, 1.1, -0.24)])
+			b.tube(pony, _radii([0.016, 0.03, 0.04, 0.045, 0.04, 0.026, 0.008]), 10, [1])
+			for side in [-1.0, 1.0]:
+				var lock := _path([Vector3(0.006 * side, 1.5, -0.252), Vector3(0.02 * side, 1.4, -0.254), Vector3(0.034 * side, 1.3, -0.252), Vector3(0.036 * side, 1.2, -0.248), Vector3(0.028 * side, 1.12, -0.244)])
+				b.tube(lock, _radii([0.014, 0.022, 0.022, 0.015, 0.005]), 7)
 		&"hair_braid":
 			# A single thick braid with a tied tip, lying off-centre over the cloak: the zig-zag path and swelling radius read as plaits.
 			b.sway(1.7, 1.12, 1.2)
@@ -476,9 +489,10 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 			var braid_ties: Array[int] = [1]
 			for i in 17:
 				var t := float(i) / 16.0
-				var y := lerpf(1.72, 1.17, t)
+				var y := lerpf(1.62, 1.17, t)
 				var x := 0.03 + 0.006 * sin(t * PI * 7.0) * smoothstep(0.1, 0.35, t)
-				var z := lerpf(-0.15, -0.235, smoothstep(0.0, 0.3, t))
+				# Starts inside the hood (hidden by it) and comes out from under the hem at about y 1.46, then hangs over the cloak.
+				var z := lerpf(-0.12, -0.235, smoothstep(0.1, 0.45, t))
 				braid_path.append(Vector3(x, y, z))
 				var radius := 0.029 * (0.8 + 0.2 * absf(sin(t * PI * 7.0))) * (1.0 if t < 0.88 else lerpf(1.0, 0.3, (t - 0.88) / 0.12))
 				braid_radii.append(Vector2(radius * 1.1, radius))
@@ -571,11 +585,11 @@ static func _build_piece(b: _Builder, piece: StringName) -> void:
 		&"cape_upper":
 			b.sway(1.5, 1.1, 1.4)
 			b.soot(1.5, 0.6, 1.4)
-			b.cape(1.5, 1.1, -0.17, -0.19, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, true)
+			b.cape(1.5, 1.1, CAPE_Z_TOP, CAPE_Z_SEAM, 0.17, 0.21, 6, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, true)
 		&"cape_lower":
 			b.sway(1.1, 0.6, 1.4)
 			b.soot(1.5, 0.6, 1.4)
-			b.cape(1.1, 0.6, -0.19, -0.23, 0.21, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, false, 1.0, 2.0)
+			b.cape(1.1, 0.6, CAPE_Z_SEAM, CAPE_Z_HEM, 0.21, 0.27, 7, 12, false, 0.0, 0.0, 0.0, 1.6, 0, 0.0, false, 1.0, 2.0)
 		&"cape_upper_ragged":
 			b.sway(1.5, 1.08, 1.4)
 			b.soot(1.5, 0.48, 1.4)

@@ -81,6 +81,11 @@ func _ready() -> void:
 	_chevron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_chevron)
 
+## The pause overlay must be the only readable layer: the marker hides while paused and _process re-shows it on resume.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		visible = false
+
 ## World position of the lock brackets' centre (test hook). Always at the target's feet.
 func ring_anchor() -> Vector3:
 	return _brackets.global_position if _brackets != null else global_position

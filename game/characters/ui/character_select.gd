@@ -14,6 +14,9 @@ const EMBER := Color("e08b68")
 const CREAM := Color("f1e6c8")
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const PREVIEW_SIZE := Vector2i(520, 480)
+const PREVIEW_FOV := 19.0
+## Headroom around the model's own height when the preview camera is fitted.
+const PREVIEW_MARGIN := 1.14
 const LIST_WIDTH := 290.0
 const INFO_WIDTH := 340.0
 
@@ -390,12 +393,12 @@ func _build_card(def: CharacterDef) -> void:
 		ability_head += "   %ds" % int(def.ability_cooldown)
 	var ah := _label(info, ability_head.to_upper(), 12, EMBER)
 	ah.modulate = dim
-	var at := _label(info, def.ability_text if def.has_ability() else "Pure blade work.", 13, MUTED)
+	var at := _label(info, AshUiTheme.glue_units(def.ability_text) if def.has_ability() else "Pure blade work.", 13, MUTED)
 	at.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	at.modulate = dim
 	var ph := _label(info, ("PASSIVE   %s" % def.passive_name).to_upper(), 12, EMBER)
 	ph.modulate = dim
-	var pt := _label(info, def.passive_text, 13, MUTED)
+	var pt := _label(info, AshUiTheme.glue_units(def.passive_text), 13, MUTED)
 	pt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pt.modulate = dim
 	_refresh_chosen()
@@ -489,8 +492,11 @@ func cycle_skin(idx: int, step: int) -> void:
 	var player := _preview_players[idx]
 	if is_instance_valid(player):
 		CharacterRegistry.apply_visual(player, def, skin)
-		_pose_rest(player)
+		_pose_rest(player, skin)
 		_start_idle(player)
+		var cam := _previews[idx].get_meta("camera", null) as Camera3D
+		if cam != null:
+			_frame_camera(cam, player)
 
 func _spacer(parent: Node, height: float) -> void:
 	var space := Control.new()
@@ -527,7 +533,7 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int)
 	pivot.add_child(player)
 	_preview_players[idx] = player
 	CharacterRegistry.apply_visual(player, def, skin)
-	_pose_rest(player)
+	_pose_rest(player, skin)
 	_start_idle(player)
 	for hidden in ["SwordTrail", "Motor/GuardShield"]:
 		var n := player.get_node_or_null(hidden) as Node3D
@@ -538,12 +544,23 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int)
 		motor.position = Vector3.ZERO
 		motor.rotation = Vector3.ZERO
 	var cam := Camera3D.new()
-	cam.fov = 19.0
+	cam.fov = PREVIEW_FOV
 	world.add_child(cam)
-	cam.position = Vector3(0.0, 0.5, -10.0)
-	cam.look_at_from_position(cam.position, Vector3(0, 0.35, 0), Vector3.UP)
 	cam.current = true
+	pivot.set_meta("camera", cam)
+	_frame_camera(cam, player)
 	return pivot
+
+## Fits the camera to the worn model's real height (a chibi is shorter and wider than the tall bodies), so no skin is cropped.
+func _frame_camera(cam: Camera3D, player: Node) -> void:
+	var box := AshPreviewKit.body_bounds(player)
+	var centre_y := 0.35
+	var half_h := 1.7
+	if box.size.y > 0.1:
+		centre_y = box.position.y + box.size.y * 0.5
+		half_h = box.size.y * 0.5 * PREVIEW_MARGIN
+	var dist := maxf(half_h / tan(deg_to_rad(PREVIEW_FOV * 0.5)), 4.0)
+	cam.look_at_from_position(Vector3(0.0, centre_y + dist * 0.02, -dist), Vector3(0.0, centre_y, 0.0), Vector3.UP)
 
 ## The preview player is process-disabled, so its rigged body would stay in the bind (T) pose.
 ## Let only the AnimationPlayer run; SkeletalAnimator already queued the idle clip in setup().
@@ -557,7 +574,8 @@ func _start_idle(player: Node) -> void:
 				anim.play(idle)
 				break
 
-func _pose_rest(player: Node) -> void:
+func _pose_rest(player: Node, skin: SkinDef) -> void:
+	AshPreviewKit.mount_weapon(player, skin != null and skin.model_family == SkinDef.FAMILY_KAYKIT)
 	var values := WeaponPresenter.to_values(WeaponPresenter.POSES["rest"])
 	var arm := player.get_node_or_null("Motor/ArmRig") as Node3D
 	var fore := player.get_node_or_null("Motor/ArmRig/Forearm") as Node3D

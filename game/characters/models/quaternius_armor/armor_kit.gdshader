@@ -139,15 +139,15 @@ void fragment() {
 		// Hair: fine streaks that run along the strand (mark = coordinate across the strands), a slow sheen band and tip lightening.
 		float streak = vnoise(vec3(mark * 90.0, 3.1, 7.7));
 		float fine = vnoise(vec3(mark * 260.0, 1.7, 4.3));
-		float sheen = smoothstep(0.5, 0.85, vnoise(vec3(mark * 11.0, 5.5, 2.2)));
+		float sheen = smoothstep(0.35, 0.95, vnoise(vec3(mark * 11.0, 5.5, 2.2)));
 		col *= 0.62 + 0.55 * streak + 0.2 * fine;
-		col = mix(col, trim_color.rgb, sheen * 0.55 * (0.5 + 0.5 * streak));
+		col = mix(col, trim_color.rgb, sheen * 0.28 * (0.5 + 0.5 * streak));
 		col = mix(col, trim_color.rgb, smoothstep(0.5, 1.0, hang) * 0.25);
 		float tie = smoothstep(0.4, 0.55, edge_mask);
 		col = mix(col, wear_color.rgb, tie);
-		rough = clamp(roughness_amount - sheen * 0.2, 0.25, 1.0);
+		rough = clamp(roughness_amount - sheen * 0.1, 0.45, 1.0);
 		metal = 0.0;
-		self_lit = 0.12 + sheen * 0.12;
+		self_lit = 0.1 + sheen * 0.05;
 	} else {
 		// Accent: gilded / ember metal, bright, lightly self-lit, worn through to darker metal on the high spots.
 		float patina = vnoise(opos * 22.0);
@@ -187,6 +187,8 @@ void fragment() {
 	float f = smoothstep(0.0, 1.0, pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power));
 	if (kind == 1) {
 		f *= cloth_rim_scale;
+	} else if (kind == 4) {
+		f *= 0.5; // hair: a thinner rim so a tube does not read as a glossy rod
 	}
 	vec3 world_n = normalize((INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).xyz);
 	float sky = clamp(world_n.y * 0.5 + 0.5, 0.0, 1.0);

@@ -12,6 +12,17 @@ const MARK_HEIGHT := 3.4 # above the enemy bar (2.2) and well clear of the groun
 const MARK_COLOR := Color(1.0, 0.62, 0.12)
 const CUE_COLOR := Color(1.0, 0.95, 0.5)
 const ARMOR_COLOR := Color(0.85, 0.92, 1.0) # armored window: light hits will not interrupt
+## Art direction (revert to the old values to restore the solid cone): the cone reads as an outline plus a faint fill.
+## Old values: FILL_MIN 0.2, FILL_RANGE 0.6, BASE_ALPHA 0.16, BASE_ALPHA_CUE_BONUS 0.2, STRIKE_FILL_ALPHA 0.95, STRIKE_BASE_ALPHA 0.6, ARMOR_MARK_LIFT 0.0.
+const FILL_MIN := 0.03
+const FILL_RANGE := 0.14
+const BASE_ALPHA := 0.03
+const BASE_ALPHA_CUE_BONUS := 0.04
+const STRIKE_FILL_ALPHA := 0.4
+const STRIKE_BASE_ALPHA := 0.18
+## The grunt's "ARMOR" label sits at y 3.2, right where the "!" is; while that label shows the "!" rises this much so they stack.
+## (Proper fix: move the label to y 4.3 in game/enemy/grunt.gd _armor_label.position, then set this to 0.)
+const ARMOR_MARK_LIFT := 1.1
 const UNBLOCK_COLOR := Color(0.9, 0.0, 0.12)
 
 var _base: MeshInstance3D
@@ -150,8 +161,9 @@ func set_progress(progress: float, cue: bool, armor := false) -> void:
 		return
 	var col := CUE_COLOR if cue else (ARMOR_COLOR if armor else LOW_COLOR)
 	var ramp := p * p
-	_fill_mat.albedo_color = Color(col.r, col.g, col.b, 0.2 + 0.6 * ramp)
-	_base_mat.albedo_color = Color(col.r, col.g, col.b, 0.16 + (0.2 if (cue or armor) else 0.0))
+	_fill_mat.albedo_color = Color(col.r, col.g, col.b, FILL_MIN + FILL_RANGE * ramp)
+	_base_mat.albedo_color = Color(col.r, col.g, col.b, BASE_ALPHA + (BASE_ALPHA_CUE_BONUS if (cue or armor) else 0.0))
+	_mark.position.y = mark_height + (ARMOR_MARK_LIFT if armor or _owner_shows_armor_label() else 0.0)
 	var edge_col := col if (cue or armor) else EDGE_COLOR
 	_edge_mat.albedo_color = Color(edge_col.r, edge_col.g, edge_col.b, 0.75 + 0.25 * p)
 	_mark.modulate = col if (cue or armor) else MARK_COLOR
@@ -159,12 +171,18 @@ func set_progress(progress: float, cue: bool, armor := false) -> void:
 	var pulse := 1.0 + (0.25 * sin(Time.get_ticks_msec() * 0.04) if cue else 0.0)
 	_mark.scale = Vector3.ONE * (1.0 + 0.3 * p) * pulse
 
+## True while the attacker's own "ARMOR" label is up (the grunt); other attackers have none.
+func _owner_shows_armor_label() -> bool:
+	var parent := get_parent()
+	var label: Variant = parent.get("_armor_label") if parent != null else null
+	return label is Label3D and (label as Label3D).visible
+
 ## Bright full-area flash at the strike frame.
 func set_strike() -> void:
 	_build()
 	_fill.scale = Vector3(radius, 1.0, radius)
-	_fill_mat.albedo_color = Color(1, 1, 1, 0.95)
-	_base_mat.albedo_color = Color(1, 1, 1, 0.6)
+	_fill_mat.albedo_color = Color(1, 1, 1, STRIKE_FILL_ALPHA)
+	_base_mat.albedo_color = Color(1, 1, 1, STRIKE_BASE_ALPHA)
 	_edge_mat.albedo_color = Color(1, 1, 1, 1)
 	if unblockable:
 		_ring_a_mat.albedo_color = Color(1, 1, 1, 1)

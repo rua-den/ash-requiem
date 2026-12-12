@@ -258,7 +258,7 @@ func _show_character(def: CharacterDef) -> void:
 		var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as Node3D
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 		CharacterRegistry.apply_visual(player, def)
-		_pose_rest(player)
+		_pose_rest(player, SkinRegistry.resolve(def))
 		for hidden in ["SwordTrail", "Motor/GuardShield"]:
 			var n := player.get_node_or_null(hidden) as Node3D
 			if n != null:
@@ -276,7 +276,8 @@ func _show_character(def: CharacterDef) -> void:
 		stage.play_idle(anim_root)
 	_fill_character(AshCharacterStats.for_character(def))
 
-func _pose_rest(player: Node) -> void:
+func _pose_rest(player: Node, skin: SkinDef) -> void:
+	AshPreviewKit.mount_weapon(player, skin != null and skin.model_family == SkinDef.FAMILY_KAYKIT)
 	var values := WeaponPresenter.to_values(WeaponPresenter.POSES["rest"])
 	var arm := player.get_node_or_null("Motor/ArmRig") as Node3D
 	var fore := player.get_node_or_null("Motor/ArmRig/Forearm") as Node3D
@@ -388,7 +389,7 @@ func _fill_character(stats: Dictionary) -> void:
 	var iframes := int(dodge.get("invuln_ticks", 0))
 	var ability_text := "None"
 	if bool(ability.get("has_ability", false)):
-		ability_text = "%s (%.0f s cooldown)\n%s" % [String(ability.get("name", "")), float(ability.get("cooldown", 0.0)), String(ability.get("text", ""))]
+		ability_text = "%s (%.0f s cooldown)\n%s" % [String(ability.get("name", "")), float(ability.get("cooldown", 0.0)), AshUiTheme.glue_units(String(ability.get("text", "")))]
 	var passive_text := "None"
 	if String(passive.get("name", "")) != "":
 		passive_text = "%s\n%s" % [String(passive.get("name", "")), String(passive.get("text", ""))]

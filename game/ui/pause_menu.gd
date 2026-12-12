@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+## Heavy enough that the arena, the lock marker and the controls strip do not read through the buttons.
+const PAUSE_DIM_ALPHA := 0.86
+
 var _root: Control
 var _resume: Button
 var _controls_button: Button
@@ -22,7 +25,7 @@ func _ready() -> void:
 	_root.visible = false
 	add_child(_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.02, 0.035, 0.74)
+	dim.color = Color(0.03, 0.02, 0.035, PAUSE_DIM_ALPHA)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)

@@ -32,6 +32,8 @@ var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
 var _listening_pad := false
+## Both the Rebind and the Pad button; equal width so neither reads as clipped next to the scrollbar.
+const BIND_BUTTON_WIDTH := 110.0
 
 ## Sub-headings inside "Key bindings" so the main keys are found at a glance (rows keep InputSettings.ACTIONS order).
 const KEY_GROUPS := {
@@ -74,6 +76,7 @@ func _ready() -> void:
 	scroll.add_child(list)
 
 	_section(list, "Key bindings")
+	_add_column_heads(list)
 	var group := ""
 	for a in InputSettings.ACTIONS:
 		var wanted := String(KEY_GROUPS.get(a[0], "Other"))
@@ -252,12 +255,30 @@ func _add_row(parent: Node, action: String, friendly: String) -> void:
 	row.add_child(key_label)
 	var btn := _add_button(row, "Rebind", _start_listening.bind(action))
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size.x = BIND_BUTTON_WIDTH
 	var pad_label := Label.new()
 	pad_label.custom_minimum_size = Vector2(120, 0)
 	pad_label.modulate = AshUiTheme.MUTED
 	row.add_child(pad_label)
 	var pad_btn := _add_button(row, "Pad", _start_listening.bind(action, true))
+	pad_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad_btn.custom_minimum_size.x = BIND_BUTTON_WIDTH
 	_rows[action] = {"key": key_label, "button": btn, "pad": pad_label, "pad_button": pad_btn}
+
+## Column captions above the binding rows; the spacers copy the row's column widths so the captions line up.
+func _add_column_heads(parent: Node) -> void:
+	var row := HBoxContainer.new()
+	row.name = "ColumnHeads"
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	for col in [["", 190.0, false], ["KEY", 70.0, false], ["", BIND_BUTTON_WIDTH, true], ["PAD", 120.0, false], ["", BIND_BUTTON_WIDTH, true]]:
+		var l := Label.new()
+		l.text = String(col[0])
+		l.custom_minimum_size = Vector2(float(col[1]), 0)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if col[2] else Control.SIZE_FILL
+		l.add_theme_font_size_override("font_size", 11)
+		l.add_theme_color_override("font_color", AshUiTheme.MUTED)
+		row.add_child(l)
 
 func is_listening() -> bool:
 	return _listening_action != ""
