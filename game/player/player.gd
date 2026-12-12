@@ -45,8 +45,6 @@ const KNOCKBACK_SPEED := 4.0
 const KNOCKBACK_TICKS := 8
 const EDGE_WINDOW_TICKS := 8
 const DASH_ACTION_ID := &"dash_attack"
-const SWITCH_COOLDOWN_TICKS := 6
-const SWITCH_CARRY_TICKS := 24
 const LUNGE_LIGHT_M := 0.5
 const LUNGE_HEAVY_M := 0.8
 const ISSEN_RANGE := 3.5
@@ -218,11 +216,6 @@ var _active_slot: int:
 		return _weapons.active_slot
 	set(value):
 		_weapons.active_slot = value
-var _last_switch_tick := -1000
-var _switch_buffer_tick := -1000
-var _carry_step := 0
-var _carry_until := -1000
-var _carry_pending: StringName = &""
 var _charge_frozen := false
 var _charge_ticks := 0
 var _charge_level := 0
@@ -610,9 +603,7 @@ func _clear_combat_state() -> void:
 	_zip_target = null
 	if _aerial != null:
 		_aerial.reset_air_state()
-	_switch_buffer_tick = -1000
-	_carry_step = 0
-	_carry_pending = &""
+	_weapons.clear_switch_state()
 	_reset_charge_state()
 
 func _runner_reset(reason: String) -> void:
@@ -708,7 +699,7 @@ func _physics_combat(delta: float) -> void:
 	elif _hitstun_left > 0:
 		_drain_edges()
 		_dodge_buffer_tick = -1000
-		_switch_buffer_tick = -1000
+		_weapons.clear_switch_buffer()
 		_runner_reset("hitstun")
 		var age := HITSTUN_TICKS - _hitstun_left
 		_hitstun_left -= 1
@@ -734,7 +725,7 @@ func _physics_combat(delta: float) -> void:
 			action_runner.buffer_inputs(collector)
 			melee_hitbox.skip_held_step()
 		else:
-			_try_carry()
+			_weapons.try_carry()
 			var snapshot := action_runner.step(physics_tick, motor.is_on_floor(), collector, _target_available)
 			if _def() != null:
 				snapshot = _step_charge(snapshot)
@@ -763,7 +754,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 	var grounded := motor.is_on_floor()
 	var tick := physics_tick
 	var fresh_dodge := _pull_dodge_buffer()
-	_pull_switch_buffer()
+	_weapons.pull_buffer()
 	if _issen_left > 0:
 		return _issen_step()
 	if _zip_left > 0:
@@ -775,7 +766,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 			return _action_request(dir)
 		_start_issen("deflect", _deflect_target)
 		return _issen_step()
-	_step_switch()
+	_weapons.step_switch()
 	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed():
 		var threat := _issen_candidate()
 		if threat != null:
@@ -898,7 +889,7 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": dodge_max_in_window, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": dodge_max_in_window, "weapon_id": String(_def().id) if _def() != null else "katana", "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _weapons.switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
 
 # ---------------------------------------------------------------- weapons
 
@@ -965,129 +956,13 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 	_runner_reset("loadout")
 	_hit_instance_id = -1
 	_latched_facing_instance = 0
-	_carry_step = 0
-	_carry_pending = &""
-	_switch_buffer_tick = -1000
+	_weapons.clear_switch_state()
 	_weapons.activate(_active_slot)
 	loadout_changed.emit(loadout)
 	weapon_log.emit("loadout_set", {"slots": loadout.ids()})
 	return true
 
 # --- switching
-
-func _pull_switch_buffer() -> void:
-	while _consume_edge(&"weapon_switch"):
-		if _slots.is_empty():
-			continue
-		if _slot_count() < 2:
-			weapon_switch_denied.emit("only_one_weapon")
-			continue
-		_switch_buffer_tick = physics_tick
-
-func _step_switch() -> void:
-	if physics_tick - _switch_buffer_tick > INPUT_BUFFER_TICKS:
-		return
-	if _switch_legal():
-		_switch_buffer_tick = -1000
-		_do_switch()
-
-## Neutral / moving / guarding / dodging are instant; recovery opens at a hit-cancel or whiff-cancel point.
-func _switch_legal() -> bool:
-	if _slot_count() < 2 or _dead or _hitstun_left > 0 or _issen_left > 0 or _zip_left > 0:
-		return false
-	if physics_tick - _last_switch_tick < SWITCH_COOLDOWN_TICKS:
-		return false
-	if melee_hitbox != null and melee_hitbox.is_feedback_held():
-		return false
-	if action_runner == null or action_runner.current_action == null or _charge_frozen:
-		return true
-	var snap := action_runner.snapshot()
-	var phase := String(snap.get("phase", "neutral"))
-	if phase == "neutral" or phase == "terminal":
-		return true
-	if phase != "recovery":
-		return false
-	var action: CombatAction = action_runner.current_action
-	if _hit_instance_id == int(snap.get("instance_id", 0)):
-		return _can_interrupt_action()
-	var role := WeaponDef.swing_role(action)
-	if role == &"heavy" or role == &"dash":
-		return false
-	return _can_interrupt_action()
-
-func _do_switch() -> void:
-	var from_index := _active_slot
-	var to_index := weapon_loadout.other() if weapon_loadout != null else _active_slot
-	if to_index == from_index or to_index >= _slots.size() or _slots[to_index] == null:
-		return
-	var old: Dictionary = _slots[from_index]
-	var incoming: Dictionary = _slots[to_index]
-	var old_runner: ActionRunner = old.runner
-	var new_runner: ActionRunner = incoming.runner
-	var cancel := old_runner.current_action != null
-	var carry := 0
-	var pending: StringName = &""
-	if cancel and _hit_instance_id == old_runner.instance_id:
-		var found: int = (old.def as WeaponDef).light_chain.find(old_runner.current_action_id)
-		if found >= 0:
-			carry = found + 1
-			pending = old_runner.get_buffered_action()
-	var state_before := get_state_label()
-	for key in ["rig", "offhand"]:
-		var rig := old.get(key) as WeaponRig
-		if rig != null:
-			rig.on_unequipped()
-	old_runner.reset("weapon_switch")
-	if melee_hitbox != null:
-		melee_hitbox.reset()
-	_reset_charge_state()
-	new_runner.instance_id = maxi(new_runner.instance_id, old_runner.instance_id)
-	new_runner.reset("weapon_switch")
-	_hit_instance_id = -1
-	_latched_facing_instance = 0
-	_lunge_speed = 0.0
-	if weapon_loadout != null:
-		weapon_loadout.active = to_index
-	_weapons.activate(to_index)
-	_last_switch_tick = physics_tick
-	_switch_buffer_tick = -1000
-	_carry_step = carry
-	_carry_pending = pending
-	_carry_until = physics_tick + SWITCH_CARRY_TICKS
-	_weapons.play_swap_flick()
-	weapon_switched.emit(to_index, incoming.def, cancel)
-	weapon_log.emit("weapon_switch", {"from": String((old.def as WeaponDef).id), "to": String((incoming.def as WeaponDef).id), "cancel": cancel, "carry_step": carry, "player_state": state_before})
-
-## After a switch-cancel, the next attack within SWITCH_CARRY_TICKS continues the combo on the new weapon.
-func _try_carry() -> void:
-	if _carry_step <= 0:
-		return
-	if physics_tick > _carry_until or action_runner == null or action_runner.current_action != null:
-		_carry_step = 0
-		_carry_pending = &""
-		return
-	var def := _def()
-	if def == null:
-		return
-	var kind := _carry_pending
-	_carry_pending = &""
-	if kind == &"":
-		for pending in collector.peek_edges():
-			if pending["edge"] == "pressed" and pending["action"] in ["attack", "heavy_attack"]:
-				var edge: Dictionary = collector.consume_edge(StringName(pending["action"]), "pressed", int(pending["tick"]), int(pending["tick"]))
-				if not edge.is_empty():
-					kind = StringName(edge["action"])
-					break
-	if kind == &"":
-		return
-	var target_id: StringName = &""
-	if kind == &"attack" and not def.light_chain.is_empty():
-		target_id = def.light_chain[mini(_carry_step, def.light_chain.size() - 1)]
-	elif kind == &"heavy_attack":
-		target_id = def.heavy_by_step[_carry_step] if _carry_step < def.heavy_by_step.size() else def.neutral_heavy_id
-	_carry_step = 0
-	if target_id != &"" and action_runner.has_action(target_id):
-		action_runner.force_start(target_id)
 
 # --- charge
 

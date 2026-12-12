@@ -7,6 +7,7 @@ extends SceneTree
 var _failures: Array[String] = []
 var _checks := 0
 var _player: Node3D
+const KEY_TAB := 4194306
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -20,6 +21,14 @@ func _check(condition: bool, label: String) -> void:
 func _frames(count: int) -> void:
 	for i in count:
 		await physics_frame
+
+func _tap(code: int) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code as Key
+		event.keycode = code as Key
+		event.pressed = pressed
+		_player.collector.accept_input_event(event)
 
 func _make_floor() -> void:
 	var floor_body := StaticBody3D.new()
@@ -39,6 +48,50 @@ func _rig_visibility(slot_index: int) -> Array[bool]:
 		if node != null and is_instance_valid(node):
 			out.append((node as Node3D).visible)
 	return out
+
+func _check_switching() -> void:
+	var weapons: RefCounted = _player._weapons
+	var switched: Array = []
+	var denied: Array = []
+	_player.weapon_switched.connect(func(slot: int, def: WeaponDef, cancel: bool) -> void: switched.append([slot, def.id, cancel]))
+	_player.weapon_switch_denied.connect(func(reason: String) -> void: denied.append(reason))
+	var single := WeaponLoadout.new()
+	single.slots = [WeaponRegistry.get_def(&"katana"), null] as Array[WeaponDef]
+	_player.set_loadout(single)
+	_player.reset_player()
+	await _frames(4)
+	_tap(KEY_TAB)
+	await _frames(3)
+	_check(denied == ["only_one_weapon"] and switched.is_empty(), "single weapon: the press is denied and nothing switches (%s)" % str(denied))
+	_check(not bool(_player.get_feedback_state().get("switch_ready", true)) and not weapons.switch_legal(), "single weapon: switch_ready is false")
+
+	var pair := WeaponLoadout.new()
+	pair.slots = [WeaponRegistry.get_def(&"katana"), WeaponRegistry.get_def(&"twin_blades")] as Array[WeaponDef]
+	_player.set_loadout(pair)
+	_player.reset_player()
+	await _frames(12)
+	_check(weapons.switch_legal() == bool(_player.get_feedback_state().get("switch_ready", false)) and weapons.switch_legal(), "two weapons at neutral: switch_ready matches the module")
+	switched.clear()
+	_tap(KEY_TAB)
+	await _frames(2)
+	_check(switched.size() == 1 and switched[0][0] == 1 and not switched[0][2], "neutral switch fires one signal on slot 1")
+	_check(weapons.active_slot == 1 and _player._active_slot == 1 and pair.active == 1, "module, compat property and loadout agree on the new slot")
+	_check(_player.action_runner == weapons.slots[1].runner, "player runner follows the switch")
+	_check(not weapons.switch_legal(), "the cooldown blocks an immediate second switch")
+	_tap(KEY_TAB)
+	await _frames(weapons.SWITCH_COOLDOWN_TICKS + 3)
+	_check(switched.size() == 2 and weapons.active_slot == 0, "a press buffered in the cooldown switches back once it ends")
+
+	# A hit drops a buffered press and any pending carry; the weapon stays as it was.
+	_player.reset_player()
+	await _frames(12)
+	switched.clear()
+	_tap(KEY_TAB)
+	_player.receive_enemy_attack({"damage": 5.0, "attacker_position": Vector3(0, 0, -3), "attacker_id": 9, "attack": "smoke"})
+	await _frames(40)
+	_check(switched.is_empty() and weapons.active_slot == 0, "a press made on the hit tick does not switch afterwards")
+	weapons.clear_switch_state()
+	_check(weapons._carry_step == 0 and weapons._switch_buffer_tick == -1000, "clear_switch_state resets the buffer and the carry")
 
 func _run() -> void:
 	IsolatedUserConfig.begin("player_weapons_smoke")
@@ -92,6 +145,8 @@ func _run() -> void:
 	_check(_player.set_loadout(holes) and weapons.slot_count() == 1 and weapons.slots[0] == null, "null loadout entries stay null slots and are not counted")
 	_check(_player.active_weapon().id == &"katana" and weapons.active_slot == 1, "loadout without slot 0 activates the first real weapon")
 	_check(not _player.set_loadout(null), "null loadout is refused")
+
+	await _check_switching()
 
 	IsolatedUserConfig.end()
 	print("PLAYER_WEAPONS_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])

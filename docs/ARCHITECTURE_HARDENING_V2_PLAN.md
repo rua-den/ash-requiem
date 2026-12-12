@@ -81,6 +81,8 @@ Three slices, one commit each, all in `game/player/player_weapons.gd` (`PlayerWe
 
 - Slice 1, slots and rigs: the module owns the slot array, the active slot index, per-slot runner, tuned actions and rig construction and teardown, the offhand mount, the swap spark, the animation library swap, rig visibility and the `rig.on_*` forwarding. Player keeps the loadout resource, `set_loadout` order (teardown, loadout write, build, active index, runner reset, hit-instance reset, activate, signal, log), the `weapon_loadout`/`action_runner` fields and every signal. `_slots` and `_active_slot` stay readable and writable on the player as properties of the module. `player.gd` went from 1,552 to 1,389 lines.
 
+- Slice 2, switching and carry: the module owns the switch buffer tick, cooldown tick, legality (recovery cancel rules), the switch itself (rig unequip, runner resets, loadout active index, swap spark) and the combo carry. Player still owns the signals' receivers, the hit/hitstun/dead/Issen/zip state that legality reads, `_can_interrupt_action`, and the call order inside `_decide_request` and the action step (pull buffer, Issen/zip/deflect, step switch, dodge; carry before the runner step). The module reaches player state through its back-reference only; the cooldown and carry constants moved with the code. `player.gd` is now 1,264 lines.
+
 ## Stage 3 — enemy boundaries
 Audit grunt, elite and caster before choosing common seams. Separate presentation (materials, telegraphs, bars, death visuals) from decision/motor/attack and hit reactions. Share only proven common behavior, preserve pooling reset and attack-token release. Move tuning to typed resources only when values and semantics can be preserved. No speculative base-class hierarchy.
 
