@@ -50,9 +50,20 @@ func _run() -> void:
 	h.flash("WAVE 3", 5.0)
 	await _frames(10)
 	_check(banner.visible and banner.text != "", "banner showing before pause")
+	var marker: Node3D = arena.get("_target_marker")
+	if marker != null:
+		marker.visible = true
+	var panel_open := panel.visible
+	panel.visible = false
+	h.show_controls_hint()
+	await _frames(2)
+	_check(h.controls_hint.is_visible_in_tree(), "controls strip showing before pause")
+	panel.visible = panel_open
 	_press(KEY_ESCAPE)
 	await _frames(3)
 	_check(paused and pm.is_open(), "Esc opens pause")
+	_check(not h.controls_hint.is_visible_in_tree(), "pause: controls strip hidden")
+	_check(marker == null or not marker.visible, "pause: lock marker hidden")
 	_check(not banner.is_visible_in_tree() and not panel.is_visible_in_tree(), "pause: banner and F1 panel hidden")
 	pm._on_loadout()
 	await _frames(3)
@@ -68,6 +79,7 @@ func _run() -> void:
 	pm.resume()
 	await _frames(3)
 	_check(not paused and panel.visible, "resume restores the F1 panel that was open")
+	_check(h.controls_hint.visible, "resume restores the controls strip node")
 	# Banner expires while paused: nothing stale comes back.
 	await _frames(1)
 	h.flash("WAVE 4", 0.3)

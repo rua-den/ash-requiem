@@ -474,12 +474,16 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
 		if center_label != null:
 			center_label.visible = false
+		if controls_hint != null:
+			controls_hint.visible = false
 		if controls_panel != null:
 			_panel_was_visible = controls_panel.visible
 			controls_panel.visible = false
 	elif what == NOTIFICATION_UNPAUSED:
 		if center_label != null:
 			center_label.visible = true
+		if controls_hint != null:
+			controls_hint.visible = true
 		if controls_panel != null:
 			controls_panel.visible = _panel_was_visible
 
