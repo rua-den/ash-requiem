@@ -56,6 +56,19 @@ def run(godot: str, script: str, fixed_fps: bool = True) -> tuple[int, str, floa
     return code, out, time.monotonic() - start
 
 
+def _run_live(godot: str, job: tuple[str, str], live: bool) -> tuple[int, str, float]:
+    """Run one job; with parallel jobs, print a one-line result the moment it finishes."""
+    result = run(godot, job[1], job[0] not in WALL_CLOCK_SMOKES)
+    if live:
+        print(f"done  {'PASS' if _passed(job[0], *result[:2]) else 'FAIL'}  {job[0]}", flush=True)
+    return result
+
+
+def _passed(name: str, code: int, out: str) -> bool:
+    ok = code == 0 and out.count("SCRIPT ERROR") == 0
+    return ok and '"failed":0' in out if name == "test_runner" else ok
+
+
 def main(argv: list[str]) -> int:
     godot = os.environ.get("GODOT_BIN", DEFAULT_GODOT)
     workers = 1
@@ -81,12 +94,10 @@ def main(argv: list[str]) -> int:
     failed = 0
     wall = time.monotonic()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda j: run(godot, j[1], j[0] not in WALL_CLOCK_SMOKES), jobs))
+        results = list(pool.map(lambda j: _run_live(godot, j, workers > 1), jobs))
     for (name, _script), (code, out, secs) in zip(jobs, results):
         errors = out.count("SCRIPT ERROR")
-        ok = code == 0 and errors == 0
-        if name == "test_runner":
-            ok = ok and '"failed":0' in out
+        ok = _passed(name, code, out)
         failed += 0 if ok else 1
         print(f"{'PASS' if ok else 'FAIL'}  {name:<26} exit={code:<4} script_errors={errors:<3} {secs:5.1f}s", flush=True)
         if not ok and name == "test_runner":

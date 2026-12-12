@@ -125,7 +125,7 @@ Before adding a third-party item:
 3. Read the complete license/EULA.
 4. Confirm commercial game distribution, modification, platform distribution, and attribution rights.
 5. Add required notice text to `THIRD_PARTY_NOTICES.md` (source, license, author).
-6. Place the file under `game/` or `spikes/` only.
+6. Place the file under `game/` only (spikes were archived at git tag `archive/spikes-2026-12-13`).
 
 Documentation must land before or in the same commit as the imported material, never later.
 

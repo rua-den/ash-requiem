@@ -57,11 +57,6 @@ res://
 │   ├── integration/
 │   ├── scenarios/
 │   └── fixtures/
-├── spikes/
-│   ├── camera/
-│   ├── targeting/
-│   ├── one_hit/
-│   └── issen/
 └── debug/
 ```
 
@@ -266,11 +261,7 @@ It does not read private fields from the player controller. It does not determin
 
 ## 10. Spike isolation
 
-- All P1 exploratory code lives under `spikes/`.
-- Spike scenes/scripts may use shortcuts clearly marked as disposable.
-- Production paths under `game/` may not import, instantiate, preload, or extend anything under `spikes/`.
-- P1-F05 records what concepts survive; production code is then written intentionally.
-- A validator or test must detect production references to `res://spikes/`.
+P1 exploratory spikes were removed from the tree and archived at git tag `archive/spikes-2026-12-13`. Production paths under `game/` may not reference `res://spikes/`; a validator detects it.
 
 ## 11. Dependency direction
 

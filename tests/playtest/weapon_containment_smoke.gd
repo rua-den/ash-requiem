@@ -7,8 +7,8 @@ extends SceneTree
 
 const SCAN_ROOT := "res://game"
 const SKIP_DIRS: Array[String] = ["res://game/weapons"]
-## Known leftovers owned by another lane; remove the entry when the literal is gone.
-const KNOWN: Array[String] = ["res://game/player/player.gd"]
+## Known leftovers; remove an entry when its literal is gone.
+const KNOWN: Array[String] = []
 
 var _fail := 0
 
