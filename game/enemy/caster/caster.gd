@@ -9,8 +9,8 @@ signal attack_telegraphed(caster, windup_seconds)
 signal hit_taken(caster, event: Dictionary)
 
 const BAR_HEIGHT := 2.3
-const HIT_FLASH_SECONDS := 0.08
-const PUNCH_SECONDS := 0.14
+const HIT_FLASH_SECONDS := AshEnemyBodyPresenter.HIT_FLASH_SECONDS
+const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
 const LANE_HALF_ANGLE := 5.0
 const LANE_LENGTH := 9.0
 const MUZZLE_HEIGHT := 1.1
@@ -45,21 +45,21 @@ var _timer := 0.0
 var _cooldown := 0.0
 var _seen_hits := 0
 var _knock_velocity := Vector3.ZERO
-var _flash := 0.0
-var _punch := 0.0
-var _punch_amount := 0.0
 var _death_time := 0.0
 var _strafe_sign := 1.0
 var _aim := Vector3(0, 0, -1)
-var _bar: AshEnemyBar
-var _stagger_label: Label3D
-var _all_mats: Array = []
-var _mats: Array = [] # [{mat, base}] tinted body parts
 var _body: Node3D
 var model: AshEnemyModel
 var _hurt_layer := 0
-var _vis_key: Array = []
-var _vis_status_prev := false
+## Presentation half of the body: materials, tint/flash/punch timers, label, bar, dissolve.
+var _look := AshEnemyBodyPresenter.new()
+## Read-only views kept for tests that read these names off the enemy.
+var _mats: Array:
+	get:
+		return _look.mats
+var _all_mats: Array:
+	get:
+		return _look.all_mats
 
 func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
 	_player = player
@@ -84,11 +84,12 @@ func _ready() -> void:
 	_build_visuals()
 	_collect_materials()
 	status = EnemyStatus.attach(self)
-	_bar = AshEnemyBar.new()
-	_bar.name = "HealthBar"
-	_bar.position = Vector3(0, BAR_HEIGHT, 0)
-	add_child(_bar)
-	_bar.configure(1.0, 0.2, false, false)
+	var bar := AshEnemyBar.new()
+	bar.name = "HealthBar"
+	bar.position = Vector3(0, BAR_HEIGHT, 0)
+	add_child(bar)
+	bar.configure(1.0, 0.2, false, false)
+	_look.bar = bar
 	var tele := AshAttackTelegraph.new()
 	tele.name = "Telegraph"
 	tele.radius = LANE_LENGTH
@@ -96,21 +97,7 @@ func _ready() -> void:
 	add_child(tele)
 	telegraph = tele
 	tele.visible = false
-	_stagger_label = Label3D.new()
-	_stagger_label.text = "STAGGER"
-	_stagger_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_stagger_label.no_depth_test = true
-	_stagger_label.shaded = false
-	_stagger_label.double_sided = true
-	_stagger_label.font_size = 96
-	_stagger_label.pixel_size = 0.012
-	_stagger_label.outline_size = 24
-	_stagger_label.modulate = Color(0.35, 0.65, 1.0)
-	_stagger_label.outline_modulate = Color(0.0, 0.05, 0.3)
-	_stagger_label.position = Vector3(0, 2.8, 0)
-	_stagger_label.render_priority = 11
-	_stagger_label.visible = false
-	add_child(_stagger_label)
+	_look.stagger_label = _look.make_label(self, "STAGGER", 96, 24, Color(0.35, 0.65, 1.0), Color(0.0, 0.05, 0.3), 2.8)
 
 # ---------------------------------------------------------------- visuals
 
@@ -120,20 +107,18 @@ func _build_visuals() -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
+	_look.body = _body
 	model = MODEL_SCENE.instantiate() as AshEnemyModel
 	_body.add_child(model)
 
 func _collect_materials() -> void:
-	_mats.clear()
-	_all_mats.clear()
-	model.register_materials(_mats, _all_mats)
+	_look.collect_model_materials(model)
 
 func _update_hp_bar() -> void:
-	if _bar != null and receiver != null:
-		_bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
+	_look.update_health(receiver)
 
 func _apply_visuals(_delta: float) -> void:
-	if _mats.is_empty():
+	if _look.mats.is_empty():
 		return
 	var tint := Color(1, 1, 1)
 	var tint_w := 0.0
@@ -172,28 +157,7 @@ func _apply_visuals(_delta: float) -> void:
 		State.GETUP:
 			tint = Color(0.8, 0.8, 0.85)
 			tint_w = 0.3
-	if _flash > 0.0:
-		tint = Color(1, 1, 1)
-		tint_w = 1.0
-		glow = Color(1, 1, 1)
-		energy = 5.0
-	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
-	var key := [tint, tint_w, glow, energy]
-	if status_active or _vis_status_prev or key != _vis_key:
-		_vis_key = key
-		for e in _mats:
-			var m: ShaderMaterial = e["mat"]
-			m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(tint, tint_w))
-			m.set_shader_parameter(&"hit_glow", glow)
-			m.set_shader_parameter(&"hit_energy", energy)
-	_vis_status_prev = status_active
-	if _stagger_label != null:
-		_stagger_label.visible = state == State.STAGGER
-	var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
-	var sq := _punch_amount * sin(k * PI)
-	_body.scale = Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
-	if status != null:
-		status.apply_tint(_mats)
+	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER, false)
 
 # ---------------------------------------------------------------- public API (mirrors AshGrunt)
 
@@ -253,7 +217,7 @@ func stagger(seconds: float) -> void:
 	_end_attack()
 	state = State.STAGGER
 	_timer = maxf(seconds, 0.0)
-	_flash = 0.0
+	_look.flash = 0.0
 
 func get_status() -> Dictionary:
 	return status.get_status() if status != null else {"burn_s": 0.0, "chill_s": 0.0, "slow": 0.0}
@@ -309,14 +273,12 @@ func _physics_process(delta: float) -> void:
 		if state == State.DEAD:
 			return
 	if receiver != null and receiver.is_feedback_held():
-		_flash = maxf(_flash - delta, 0.0)
-		_punch = maxf(_punch - delta, 0.0)
+		_look.decay(delta)
 		_apply_visuals(delta)
 		return
 	if status != null:
 		delta *= status.speed_scale()
-	_flash = maxf(_flash - delta, 0.0)
-	_punch = maxf(_punch - delta, 0.0)
+	_look.decay(delta)
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	air.tick_timers(delta)
 	if state == State.AIRBORNE or state == State.GETUP:
@@ -437,7 +399,7 @@ func _on_hit() -> void:
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
 	_end_attack()
-	_flash = HIT_FLASH_SECONDS
+	_look.flash = HIT_FLASH_SECONDS
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
 	if target != null:
@@ -446,8 +408,8 @@ func _on_hit() -> void:
 	if away.length_squared() < 0.0001:
 		away = global_transform.basis.z
 	away = away.normalized()
-	_punch = PUNCH_SECONDS
-	_punch_amount = 0.45 if big else 0.28
+	_look.punch = PUNCH_SECONDS
+	_look.punch_amount = 0.45 if big else 0.28
 	var fx_parent := get_parent()
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
 	var dead := receiver.health <= 0.0
@@ -543,8 +505,8 @@ func _die() -> void:
 	if status != null:
 		status.clear()
 	AshBurst.spawn(get_parent(), global_position)
-	if _bar != null:
-		_bar.set_dead()
+	if _look.bar != null:
+		_look.bar.set_dead()
 	if _director != null:
 		_director.unregister(self)
 	if hurtbox != null:
@@ -561,10 +523,7 @@ func _tick_death(delta: float) -> void:
 		_update_ground_marker()
 	_death_time += delta
 	var k := clampf(_death_time / tuning.death_seconds, 0.0, 1.0)
-	if _stagger_label != null:
-		_stagger_label.visible = false
-	for m in _all_mats:
-		(m as ShaderMaterial).set_shader_parameter(&"dissolve", k)
+	_look.death_tick(k, false)
 	if k >= 1.0:
 		if recycler.is_valid():
 			recycler.call(self)
@@ -585,12 +544,7 @@ func reset_for_reuse() -> void:
 	air.reset()
 	_air_knock = Vector3.ZERO
 	_update_ground_marker()
-	_flash = 0.0
-	_punch = 0.0
-	_punch_amount = 0.0
 	_death_time = 0.0
-	_vis_key = []
-	_vis_status_prev = false
 	rotation = Vector3.ZERO
 	if receiver != null:
 		receiver.reset_health()
@@ -601,23 +555,11 @@ func reset_for_reuse() -> void:
 		hurtbox.monitorable = true
 	if telegraph != null:
 		telegraph.visible = false
-	if _stagger_label != null:
-		_stagger_label.visible = false
-	if _body != null:
-		_body.scale = Vector3.ONE
+	_look.reset()
 	if model != null:
 		model.reset_pose()
-	for e in _mats:
-		var m: ShaderMaterial = e["mat"]
-		m.set_shader_parameter(&"albedo", e["base"])
-		m.set_shader_parameter(&"hit_glow", Color(0, 0, 0))
-		m.set_shader_parameter(&"hit_energy", 0.0)
-	for m in _all_mats:
-		(m as ShaderMaterial).set_shader_parameter(&"dissolve", 0.0)
 	if status != null:
 		status.reset()
-	if _bar != null:
-		_bar.reset()
 
 ## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
 func park() -> void:

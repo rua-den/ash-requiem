@@ -72,11 +72,11 @@ func _ready() -> void:
 	var mark: Variant = _sweep_tele.get("_mark")
 	if mark is Label3D:
 		(mark as Label3D).text = "!!"
-	_stagger_label.text = "BREAK"
-	_stagger_label.modulate = Color(1.0, 0.8, 0.2)
-	_stagger_label.outline_modulate = Color(0.3, 0.05, 0.0)
-	_stagger_label.position = Vector3(0, 4.15, 0)
-	_armor_label.position = Vector3(0, 4.7, 0)
+	_look.stagger_label.text = "BREAK"
+	_look.stagger_label.modulate = Color(1.0, 0.8, 0.2)
+	_look.stagger_label.outline_modulate = Color(0.3, 0.05, 0.0)
+	_look.stagger_label.position = Vector3(0, 4.15, 0)
+	_look.armor_label.position = Vector3(0, 4.7, 0)
 
 func reset_for_reuse() -> void:
 	super.reset_for_reuse()
@@ -97,15 +97,16 @@ func reset_for_reuse() -> void:
 	_update_bar()
 
 func _build_bar() -> void:
-	_bar = AshEnemyBar.new()
-	_bar.name = "PostureBar" # HP + posture rows
-	_bar.position = Vector3(0, 3.15, 0)
-	add_child(_bar)
-	_bar.configure(2.1, 0.26, true, true)
+	var bar := AshEnemyBar.new()
+	bar.name = "PostureBar" # HP + posture rows
+	bar.position = Vector3(0, 3.15, 0)
+	add_child(bar)
+	bar.configure(2.1, 0.26, true, true)
+	_look.bar = bar
 
 func _update_bar() -> void:
-	if _bar != null:
-		_bar.set_posture(posture / MAX_POSTURE, state == State.STAGGER)
+	if _look.bar != null:
+		_look.bar.set_posture(posture / MAX_POSTURE, state == State.STAGGER)
 
 # ---- public contracts -------------------------------------------------------
 
@@ -230,9 +231,9 @@ func _on_hit() -> void:
 		if gain < 0.0:
 			gain = posture_for_style(style)
 		add_posture(gain)
-	_flash = HIT_FLASH_SECONDS
-	_punch = PUNCH_SECONDS
-	_punch_amount = 0.2 if big else 0.1
+	_look.flash = HIT_FLASH_SECONDS
+	_look.punch = PUNCH_SECONDS
+	_look.punch_amount = 0.2 if big else 0.1
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
 	if target != null:
@@ -303,8 +304,8 @@ func _physics_process(delta: float) -> void:
 		_on_hit()
 		if state == State.DEAD:
 			return
-	_flash = maxf(_flash - delta, 0.0)
-	_punch = maxf(_punch - delta, 0.0)
+	_look.flash = maxf(_look.flash - delta, 0.0)
+	_look.punch = maxf(_look.punch - delta, 0.0)
 	if receiver != null and receiver.is_feedback_held():
 		_apply_visuals()
 		_update_bar()
@@ -549,14 +550,14 @@ func _apply_visuals() -> void:
 	if state == State.WINDUP and _kind == "sweep":
 		var p := clampf(_timer / _windup_len, 0.0, 1.0)
 		var cue := _timer >= _windup_len - ELITE_CUE_SECONDS
-		for e in _mats:
+		for e in _look.mats:
 			var m: ShaderMaterial = e["mat"]
 			m.set_shader_parameter(&"hit_glow", SWEEP_COLOR)
 			m.set_shader_parameter(&"hit_energy", 4.5 if cue else 0.6 + 2.4 * p)
 			if cue:
 				m.set_shader_parameter(&"albedo", SWEEP_COLOR)
-	elif state == State.STAGGER and _flash <= 0.0:
-		for e in _mats:
+	elif state == State.STAGGER and _look.flash <= 0.0:
+		for e in _look.mats:
 			var m: ShaderMaterial = e["mat"]
 			m.set_shader_parameter(&"hit_glow", Color(1.0, 0.8, 0.2))
 			m.set_shader_parameter(&"hit_energy", 0.35)

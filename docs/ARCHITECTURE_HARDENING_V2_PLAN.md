@@ -119,6 +119,14 @@ Constraints that must hold in every step:
 
 Risk estimate: presenter extraction (1) and airborne helper (2) are medium-low and independent; pool lifecycle (3) and prologue (4) are medium and must follow a trace; decision-layer unification is rejected as high risk with no current second caller. Estimated effort: 4 to 6 slices, one commit each, about the size of the weapon controller work per slice. Net line effect: grunt about 911 to 650, caster about 663 to 480, elite unchanged except the prologue.
 
+### Stage 3 slice 1 — EnemyBodyPresenter (implemented)
+
+New `game/enemy/enemy_body_presenter.gd` (`AshEnemyBodyPresenter`, RefCounted, one per enemy as `_look`). It owns the material lists, the flash, punch and armor-flash timers with the squash, the change-detection key, the STAGGER/ARMOR labels, the bar handle, the dissolve and the primitive-body sag, and the visual part of the pooled reset. The enemy still decides the look from its state (the per-archetype `match` stays in `_apply_visuals`) and hands `tint, weight, glow, energy` plus two label booleans to `apply`; the presenter never reads combat state. Look values were moved verbatim.
+- Kept names: `_mats`, `_all_mats`, `_body_rest_scale` and `_armor_flash` stay readable on the enemy as read-only properties (tests read the first three, the audio director reads `_armor_flash`); `ARMOR_COLOR`, `HIT_FLASH_SECONDS` and `PUNCH_SECONDS` stay on the grunt and caster as aliases of the presenter constants, so there is one source. Removed as dead: `_base_color`.
+- Ordering: grunt `_ready` still collects materials, attaches status, builds the bar, hides the telegraph, then builds the labels. `reset_for_reuse` now calls `_look.reset()` where the inline visual reset was; the independent status and model resets follow it.
+- Evidence against baseline `f1d9128` (parity trace script, 6 seeds, four segments each: script, fuzz, despawn, arena): all 24 segment hashes and the full trace files identical; `replay_trace_run.gd` (off and empty), the 14 test-runner probes and the enemy, elite, caster, pool, encounter, arena, tutorial, aerial, status, target-lock, audio and anim smokes unchanged.
+- Line counts: `grunt.gd` 911 to 760, `caster.gd` 663 to 605, `elite.gd` 563 to 564 (label, bar and material references only), new presenter 196.
+
 ## Stage 4 — arena composition
 Extract encounter/spawn orchestration and session/presentation wiring where existing components do not already own them. Reuse encounter runner and enemy pool. Keep playtest arena as composition root; preserve training, endless, intro, restart, results, logger and style behavior.
 

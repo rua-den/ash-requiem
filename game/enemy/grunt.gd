@@ -24,17 +24,16 @@ const STRING_LINK_SECONDS := 0.15
 const STRING_WINDUP_SECONDS := 0.35
 const PUNISH_WINDUP_SECONDS := 0.5
 const PUNISH_RANGE := 2.5
-const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
+const ARMOR_COLOR := AshEnemyBodyPresenter.ARMOR_COLOR
 const PERFECT_GUARD_STAGGER := 1.2
 const DEFAULT_HITSTUN := 0.35
 const DEFAULT_KNOCKBACK := 3.0
 const HEAVY_KNOCKBACK := 5.0
 const DASH_KNOCKBACK := 5.5
-const HIT_FLASH_SECONDS := 0.08
-const PUNCH_SECONDS := 0.14
+const HIT_FLASH_SECONDS := AshEnemyBodyPresenter.HIT_FLASH_SECONDS
+const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
 const SEPARATION_RADIUS := 1.2
 const DEATH_SECONDS := 0.8
-const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const BAR_HEIGHT := 2.2
 const CLOSE_TIMEOUT := 3.0
 const TURN_RATE := 10.0
@@ -63,19 +62,8 @@ var _seen_hits := 0
 var _knock_velocity := Vector3.ZERO
 var _has_token := false
 var _close_time := 0.0
-var _flash := 0.0
-var _bar: AshEnemyBar
-var _all_mats: Array = [] # every body/accent ShaderMaterial (dissolve targets)
-var _body_rest_scale := Vector3.ONE
-var _mats: Array = [] # [{mat: ShaderMaterial, base: Color}] tinted parts (Mesh + Body)
-var _base_color := Color(0.75, 0.2, 0.2)
 var _death_time := 0.0
 var _strafe_sign := 1.0
-var _punch := 0.0
-var _punch_amount := 0.0
-var _stagger_label: Label3D
-var _armor_label: Label3D
-var _armor_flash := 0.0
 var _windup_len := WINDUP_SECONDS
 var _strike_idx := 1
 var _is_string := false
@@ -91,8 +79,21 @@ var _yank_vec := Vector3.ZERO
 ## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
 var recycler := Callable()
 var _hurt_layer := 0
-var _vis_key: Array = []
-var _vis_status_prev := false
+## Presentation half of the body: materials, tint/flash/punch timers, labels, bar, dissolve and sag.
+var _look := AshEnemyBodyPresenter.new()
+## Read-only views kept for tests and the audio director (they read these names off the enemy).
+var _mats: Array:
+	get:
+		return _look.mats
+var _all_mats: Array:
+	get:
+		return _look.all_mats
+var _armor_flash: float:
+	get:
+		return _look.armor_flash
+var _body_rest_scale: Vector3:
+	get:
+		return _look.body_rest_scale
 
 func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
 	_player = player
@@ -111,106 +112,24 @@ func _ready() -> void:
 		_seen_hits = receiver.hit_count
 	if hurtbox != null:
 		_hurt_layer = hurtbox.collision_layer
-	_collect_materials()
+	_look.collect_scene_materials(self, model)
 	status = EnemyStatus.attach(self)
 	_build_bar()
 	if telegraph != null:
 		telegraph.visible = false
-	_stagger_label = Label3D.new()
-	_stagger_label.text = "STAGGER"
-	_stagger_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_stagger_label.no_depth_test = true
-	_stagger_label.shaded = false
-	_stagger_label.double_sided = true
-	_stagger_label.font_size = 96
-	_stagger_label.pixel_size = 0.012
-	_stagger_label.outline_size = 24
-	_stagger_label.modulate = Color(0.35, 0.65, 1.0)
-	_stagger_label.outline_modulate = Color(0.0, 0.05, 0.3)
-	_stagger_label.position = Vector3(0, 2.6, 0)
-	_stagger_label.render_priority = 11
-	_stagger_label.visible = false
-	add_child(_stagger_label)
-	_armor_label = Label3D.new()
-	_armor_label.text = "ARMOR"
-	_armor_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_armor_label.no_depth_test = true
-	_armor_label.shaded = false
-	_armor_label.double_sided = true
-	_armor_label.font_size = 80
-	_armor_label.pixel_size = 0.012
-	_armor_label.outline_size = 20
-	_armor_label.modulate = Color(0.85, 0.9, 1.0)
-	_armor_label.outline_modulate = Color(0.1, 0.12, 0.18)
-	_armor_label.position = Vector3(0, 3.2, 0)
-	_armor_label.render_priority = 11
-	_armor_label.visible = false
-	add_child(_armor_label)
-
-func _collect_materials() -> void:
-	_mats.clear()
-	_all_mats.clear()
-	var parts: Array = []
-	var body := get_node_or_null("Body")
-	if body is Node3D:
-		_body_rest_scale = (body as Node3D).scale
-	if body != null:
-		for n in body.find_children("*", "MeshInstance3D", true, false):
-			if not AshEnemyModel.owns(n as MeshInstance3D):
-				parts.append(n)
-	for part in parts:
-		var m := _convert_part(part as MeshInstance3D)
-		_mats.append({"mat": m, "base": m.get_shader_parameter(&"albedo")})
-	var accents := get_node_or_null("Accents")
-	if accents != null:
-		for n in accents.find_children("*", "MeshInstance3D", true, false):
-			_convert_part(n as MeshInstance3D)
-			# Small trim pieces (eyes, belt, flag): their shadows are invisible but cost a shadow-pass draw each.
-			(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if model != null:
-		model.register_materials(_mats, _all_mats)
-	if not _mats.is_empty():
-		_base_color = _mats[0]["base"]
-
-## Replaces a part's material with a per-instance ShaderMaterial copy (ash_body.gdshader) built at
-## spawn time, so death only animates a uniform instead of swapping materials (shader variant hitch).
-func _convert_part(mi: MeshInstance3D) -> ShaderMaterial:
-	var src: StandardMaterial3D = null
-	if mi.material_override is StandardMaterial3D:
-		src = mi.material_override as StandardMaterial3D
-	elif mi.mesh != null and mi.mesh.get_surface_count() > 0 and mi.mesh.surface_get_material(0) is StandardMaterial3D:
-		src = mi.mesh.surface_get_material(0) as StandardMaterial3D
-	var m := ShaderMaterial.new()
-	m.shader = BODY_SHADER
-	m.set_shader_parameter(&"seed", randf() * 40.0)
-	if src != null:
-		if src.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
-			m.set_shader_parameter(&"albedo", Color(0, 0, 0, 1))
-			m.set_shader_parameter(&"base_emission", src.albedo_color)
-			m.set_shader_parameter(&"base_energy", src.emission_energy_multiplier if src.emission_enabled else 1.0)
-		else:
-			m.set_shader_parameter(&"albedo", src.albedo_color)
-			if src.emission_enabled:
-				m.set_shader_parameter(&"base_emission", src.emission)
-				m.set_shader_parameter(&"base_energy", src.emission_energy_multiplier)
-		m.set_shader_parameter(&"roughness", src.roughness)
-		m.set_shader_parameter(&"metallic", src.metallic)
-	else:
-		m.set_shader_parameter(&"albedo", Color(1, 1, 1, 1))
-	mi.material_override = m
-	_all_mats.append(m)
-	return m
+	_look.stagger_label = _look.make_label(self, "STAGGER", 96, 24, Color(0.35, 0.65, 1.0), Color(0.0, 0.05, 0.3), 2.6)
+	_look.armor_label = _look.make_label(self, "ARMOR", 80, 20, Color(0.85, 0.9, 1.0), Color(0.1, 0.12, 0.18), 3.2)
 
 func _build_bar() -> void:
-	_bar = AshEnemyBar.new()
-	_bar.name = "HealthBar"
-	_bar.position = Vector3(0, BAR_HEIGHT, 0)
-	add_child(_bar)
-	_bar.configure(1.3, 0.2, false, false)
+	var bar := AshEnemyBar.new()
+	bar.name = "HealthBar"
+	bar.position = Vector3(0, BAR_HEIGHT, 0)
+	add_child(bar)
+	bar.configure(1.3, 0.2, false, false)
+	_look.bar = bar
 
 func _update_hp_bar() -> void:
-	if _bar != null and receiver != null:
-		_bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
+	_look.update_health(receiver)
 
 func is_dead() -> bool:
 	return state == State.DEAD
@@ -293,7 +212,7 @@ func stagger(seconds: float) -> void:
 	_end_attack()
 	state = State.STAGGER
 	_timer = maxf(seconds, 0.0)
-	_flash = 0.0
+	_look.flash = 0.0
 
 func _player_position() -> Variant:
 	if _player == null or not is_instance_valid(_player):
@@ -326,16 +245,12 @@ func _physics_process(delta: float) -> void:
 		if state == State.DEAD:
 			return
 	if receiver != null and receiver.is_feedback_held():
-		_flash = maxf(_flash - delta, 0.0)
-		_punch = maxf(_punch - delta, 0.0)
-		_armor_flash = maxf(_armor_flash - delta, 0.0)
+		_look.decay(delta)
 		_apply_visuals()
 		return
 	if status != null:
 		delta *= status.speed_scale() # chill slows movement and windup timers alike
-	_flash = maxf(_flash - delta, 0.0)
-	_armor_flash = maxf(_armor_flash - delta, 0.0)
-	_punch = maxf(_punch - delta, 0.0)
+	_look.decay(delta)
 	air.tick_timers(delta)
 	if state == State.AIRBORNE or state == State.GETUP:
 		_tick_air(delta)
@@ -518,7 +433,7 @@ func _on_hit() -> void:
 		_on_armored_hit(event)
 		return
 	_end_attack()
-	_flash = HIT_FLASH_SECONDS
+	_look.flash = HIT_FLASH_SECONDS
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
 	if target != null:
@@ -527,8 +442,8 @@ func _on_hit() -> void:
 	if away.length_squared() < 0.0001:
 		away = global_transform.basis.z
 	away = away.normalized()
-	_punch = PUNCH_SECONDS
-	_punch_amount = 0.45 if big else 0.28
+	_look.punch = PUNCH_SECONDS
+	_look.punch_amount = 0.45 if big else 0.28
 	var fx_parent := get_parent()
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
 	var dead := receiver.health <= 0.0
@@ -663,8 +578,8 @@ func _puller_position(puller: Node3D) -> Vector3:
 	return (motor if motor != null else puller).global_position
 
 func _on_armored_hit(event: Dictionary) -> void:
-	_armor_flash = 0.25
-	_flash = 0.0
+	_look.armor_flash = 0.25
+	_look.flash = 0.0
 	var fx_parent := get_parent()
 	AshHitSpark.spawn(fx_parent, global_position + Vector3(0, 1.1, 0), Vector3.UP, Color(0.75, 0.82, 0.95), 14, 5.0)
 	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), false, ARMOR_COLOR)
@@ -681,8 +596,8 @@ func _die() -> void:
 	if status != null:
 		status.clear()
 	AshBurst.spawn(get_parent(), global_position)
-	if _bar != null:
-		_bar.set_dead()
+	if _look.bar != null:
+		_look.bar.set_dead()
 	if _director != null:
 		_director.unregister(self)
 	if hurtbox != null:
@@ -699,17 +614,7 @@ func _tick_death(delta: float) -> void:
 		_update_ground_marker()
 	_death_time += delta
 	var k := clampf(_death_time / DEATH_SECONDS, 0.0, 1.0)
-	if _stagger_label != null:
-		_stagger_label.visible = false
-	if _armor_label != null:
-		_armor_label.visible = false
-	for m in _all_mats:
-		(m as ShaderMaterial).set_shader_parameter(&"dissolve", k)
-	if model == null: # a rigged body plays its own death clip; the primitive one sags
-		var sag := Vector3(1.0 + 0.06 * k, 1.0 - 0.3 * k, 1.0 + 0.06 * k)
-		var body := get_node_or_null("Body") as Node3D
-		if body != null:
-			body.scale = _body_rest_scale * sag
+	_look.death_tick(k, model == null) # a rigged body plays its own death clip; the primitive one sags
 	if k >= 1.0:
 		if recycler.is_valid():
 			recycler.call(self)
@@ -731,10 +636,6 @@ func reset_for_reuse() -> void:
 	_knock_velocity = Vector3.ZERO
 	_has_token = false
 	_close_time = 0.0
-	_flash = 0.0
-	_punch = 0.0
-	_punch_amount = 0.0
-	_armor_flash = 0.0
 	_death_time = 0.0
 	_windup_len = WINDUP_SECONDS
 	_strike_idx = 1
@@ -744,8 +645,6 @@ func reset_for_reuse() -> void:
 	air.reset()
 	_air_knock = Vector3.ZERO
 	_update_ground_marker()
-	_vis_key = []
-	_vis_status_prev = false
 	rotation = Vector3.ZERO
 	if receiver != null:
 		receiver.reset_health()
@@ -756,26 +655,11 @@ func reset_for_reuse() -> void:
 		hurtbox.monitorable = true
 	if telegraph != null:
 		telegraph.visible = false
-	if _stagger_label != null:
-		_stagger_label.visible = false
-	if _armor_label != null:
-		_armor_label.visible = false
-	var body := get_node_or_null("Body") as Node3D
-	if body != null:
-		body.scale = _body_rest_scale
+	_look.reset()
 	if model != null:
 		model.reset_pose()
-	for e in _mats:
-		var m: ShaderMaterial = e["mat"]
-		m.set_shader_parameter(&"albedo", e["base"])
-		m.set_shader_parameter(&"hit_glow", Color(0, 0, 0))
-		m.set_shader_parameter(&"hit_energy", 0.0)
-	for m in _all_mats:
-		(m as ShaderMaterial).set_shader_parameter(&"dissolve", 0.0)
 	if status != null:
 		status.reset()
-	if _bar != null:
-		_bar.reset()
 
 ## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
 func park() -> void:
@@ -831,7 +715,7 @@ func _update_telegraph(progress: float) -> void:
 		telegraph.set_progress(progress, cue, armor)
 
 func _apply_visuals() -> void:
-	if _mats.is_empty():
+	if _look.mats.is_empty():
 		return
 	var tint := Color(1, 1, 1)
 	var tint_w := 0.0
@@ -876,36 +760,4 @@ func _apply_visuals() -> void:
 		State.GETUP:
 			tint = Color(0.8, 0.8, 0.85)
 			tint_w = 0.3
-	if _armor_flash > 0.0:
-		tint = ARMOR_COLOR.lerp(Color(1, 1, 1), 0.5)
-		tint_w = 1.0
-		glow = Color(0.85, 0.92, 1.0)
-		energy = 4.5
-	if _flash > 0.0:
-		tint = Color(1, 1, 1)
-		tint_w = 1.0
-		glow = Color(1, 1, 1)
-		energy = 5.0
-	# Only push the uniforms when the look changed (or a status tint is being blended on top).
-	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
-	var key := [tint, tint_w, glow, energy]
-	if status_active or _vis_status_prev or key != _vis_key:
-		_vis_key = key
-		for e in _mats:
-			var m: ShaderMaterial = e["mat"]
-			m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(tint, tint_w))
-			m.set_shader_parameter(&"hit_glow", glow)
-			m.set_shader_parameter(&"hit_energy", energy)
-	_vis_status_prev = status_active
-	if _stagger_label != null:
-		_stagger_label.visible = state == State.STAGGER
-	if _armor_label != null:
-		_armor_label.visible = _armor_flash > 0.0 or _in_armor()
-	var k := clampf(_punch / PUNCH_SECONDS, 0.0, 1.0)
-	var sq := _punch_amount * sin(k * PI)
-	var squash := Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
-	var body := get_node_or_null("Body") as Node3D
-	if body != null:
-		body.scale = _body_rest_scale * squash
-	if status != null:
-		status.apply_tint(_mats)
+	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER, _in_armor())
