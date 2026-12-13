@@ -18,96 +18,189 @@ const LEVEL_TINT := [Color(1.0, 0.85, 0.45), Color(1.0, 0.58, 0.18), Color(1.0, 
 const LEVEL_SCALE := [1.0, 1.35, 1.8]
 const LEVEL_ENERGY := [0.0, 0.25, 0.7]
 
-## Armored fist built around the hand bone: no CC0 gauntlet exists in the approved packs, so it is composed
-## from primitives (flared vambrace, rounded back-of-hand shell, knuckle plate, ember studs) in the same
-## dark-steel shader as the CC0 blades. Greaves keep their nodes (the clips drive them) and get the same steel.
+# The fitting origin is the center of the palm, with X pointing toward the fingers.
 const FIST_SPEC := {
-	"steel": Color(0.3, 0.32, 0.4),
-	"edge_dark": 0.6,
-	"metallic": 0.35,
-	"rim": Color(1.0, 0.55, 0.18),
-	"accent": Color(0.42, 0.22, 0.08),
-	"wood": Color(0.1, 0.06, 0.05),
+	"steel": Color(0.12, 0.105, 0.17),
+	"edge_dark": 0.35,
+	"metallic": 0.42,
+	"rim": Color(0.73, 0.54, 0.94),
+	"rim_strength": 0.55,
+	"accent": Color(0.49, 0.36, 0.72),
+	"wood": Color(0.09, 0.08, 0.12),
 }
 const HAND_PARTS := ["Vambrace", "VambraceTrim", "Cuff", "Fist", "Knuckles", "Spike0", "Spike1", "Spike2", "WingL", "WingR"]
-const STEEL_PARTS := ["Shin", "Knee", "Boot"]
-const TRIM_PARTS := ["ShinTrim", "ToeSpike"]
-const HALO_RADIUS := 0.12
-const GREAVE_GLOW_SCALE := 0.55
-const FIST_CENTER := Vector3(0.26, 0.0, 0.0)
-const FIST_SCALE := 1.4
+const GREAVE_PARTS := ["Shin", "ShinTrim", "Knee", "Boot", "ToeSpike"]
+const HALO_RADIUS := 0.085
+const GREAVE_GLOW_SCALE := 0.42
+const FIST_EXTENT := 0.098
+
+var _player: Node
+var _model: SkeletalCharacterModel
+var _left: bool = false
+var _fist: Node3D
+var _hand_anchor: BoneAttachment3D
+var _hand_frame: Transform3D = Transform3D.IDENTITY
+var _shin_shells: Array[Node3D] = []
+var _foot_shells: Array[Node3D] = []
+var _boot_mounts: Array[BoneAttachment3D] = []
+var _shin_mounts: Array[BoneAttachment3D] = []
+var _boot_frames: Array[Transform3D] = []
+var _shin_frames: Array[Transform3D] = []
 
 func _ready() -> void:
+	process_priority = 1200 # Apply the fit to the current skeletal pose after the model's mount update.
+	_left = has_node("LArm/LFore/LHand")
 	_restyle()
 	_glows = RigGlow.collect(self)
-	for node in find_children("*Halo", "MeshInstance3D", true, false):
+	for node: Node in find_children("*Halo", "MeshInstance3D", true, false):
 		var halo := node as MeshInstance3D
 		_halos.append(halo)
 		if halo.name == &"Halo":
 			_sparks.append(_make_sparks(halo))
 
-func on_equipped(_player: Node) -> void:
+func on_equipped(player: Node) -> void:
+	_player = player
 	visible = true
 
 func _restyle() -> void:
-	var steel := AshWeaponModel.make_material(&"steel", FIST_SPEC, 0.0, 1.0)
-	var trim := AshWeaponModel.make_material(&"accent", FIST_SPEC, 0.0, 1.0)
-	var studs := AshWeaponModel.make_material(&"gem", FIST_SPEC, 0.0, 1.0)
-	for node in find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := node as MeshInstance3D
-		var part := String(mesh_node.name)
-		if STEEL_PARTS.has(part):
-			mesh_node.material_override = steel
-		elif TRIM_PARTS.has(part):
-			mesh_node.material_override = trim
-	for glow in find_children("FootGlow", "MeshInstance3D", true, false):
-		(glow as Node3D).scale = Vector3.ONE * GREAVE_GLOW_SCALE
-	for glow in find_children("GreaveHalo", "MeshInstance3D", true, false):
-		var shell := (glow as MeshInstance3D).mesh as SphereMesh
-		if shell != null:
-			shell.radius *= GREAVE_GLOW_SCALE
-			shell.height *= GREAVE_GLOW_SCALE
-	for host in find_children("Halo", "MeshInstance3D", true, false):
-		var halo := host as MeshInstance3D
-		var sphere := SphereMesh.new()
-		sphere.radius = HALO_RADIUS
-		sphere.height = HALO_RADIUS * 2.0
-		sphere.radial_segments = 12
-		sphere.rings = 6
-		halo.mesh = sphere
-		halo.position = FIST_CENTER
-		var fist := Node3D.new()
-		fist.name = "FistModel"
-		fist.scale = Vector3.ONE * FIST_SCALE
-		fist.position = Vector3(0.06, 0.0, 0.0)
-		halo.get_parent().add_child(fist)
-		for old in HAND_PARTS:
-			var gone := halo.get_parent().get_node_or_null(old)
-			if gone != null:
-				halo.get_parent().remove_child(gone)
-				gone.queue_free()
-		_build_fist(fist, steel, trim, studs)
+	var steel: Material = AshWeaponModel.make_material(&"steel", FIST_SPEC, 0.0, 1.0)
+	var trim: Material = AshWeaponModel.make_material(&"accent", FIST_SPEC, 0.0, 1.0)
+	var leather: Material = AshWeaponModel.make_material(&"wood", FIST_SPEC, 0.0, 1.0)
+	for side: String in ["L", "R"]:
+		var pivot := get_node_or_null("Greave" + side) as Node3D
+		if pivot != null:
+			_build_greave(pivot, steel, trim)
+	var hand: Node3D = get_node("LArm/LFore/LHand") as Node3D if _left else self
+	var halo := hand.get_node("Halo") as MeshInstance3D
+	var sphere := SphereMesh.new()
+	sphere.radius = HALO_RADIUS
+	sphere.height = HALO_RADIUS * 2.0
+	sphere.radial_segments = 12
+	sphere.rings = 6
+	halo.mesh = sphere
+	_fist = Node3D.new()
+	_fist.name = "FistModel"
+	hand.add_child(_fist)
+	halo.reparent(_fist, false)
+	halo.position = Vector3(0.028, 0.0, 0.0)
+	for old: String in HAND_PARTS:
+		var part: Node = hand.get_node(old)
+		hand.remove_child(part)
+		part.queue_free()
+	_build_fist(steel, trim, leather)
 
-func _build_fist(root: Node3D, steel: Material, trim: Material, _studs: Material) -> void:
-	# A clenched glove: a vambrace that tapers to the wrist, a flat back-of-hand shell and a row of four rounded
-	# knuckles, so it reads as a fist and not as a lantern on a stick (metres before FIST_SCALE).
-	_add(root, "Vambrace", _cylinder(0.056, 0.045, 0.17, 12), Vector3(-0.085, 0.0, 0.0), Vector3(0, 0, PI * 0.5), steel)
-	_add(root, "Cuff", _cylinder(0.062, 0.062, 0.03, 12), Vector3(0.012, 0.0, 0.0), Vector3(0, 0, PI * 0.5), trim)
-	var shell := SphereMesh.new()
-	shell.radius = 0.058
-	shell.height = 0.116
-	shell.radial_segments = 12
-	shell.rings = 6
-	_add(root, "Shell", shell, Vector3(0.075, 0.0, 0.0), Vector3.ZERO, steel, Vector3(1.25, 0.8, 1.0))
-	var knuckle := SphereMesh.new()
-	knuckle.radius = 0.021
-	knuckle.height = 0.042
-	knuckle.radial_segments = 8
-	knuckle.rings = 4
-	for i in 4:
-		var z := (float(i) - 1.5) * 0.034
-		_add(root, "Knuckle%d" % i, knuckle, Vector3(0.145, 0.012, z), Vector3.ZERO, trim, Vector3(1.1, 1.0, 1.0))
-	_add(root, "KnucklePlate", _cylinder(0.026, 0.026, 0.13, 8), Vector3(0.132, -0.006, 0.0), Vector3(PI * 0.5, 0, 0), steel)
+func _build_fist(steel: Material, trim: Material, leather: Material) -> void:
+	var turn := Vector3(0.0, 0.0, PI * 0.5)
+	# Short octagonal vambrace, beveled cuff and padded palm cover the wrist and hand.
+	_add(_fist, "Vambrace", _cylinder(0.050, 0.042, 0.124, 8), Vector3(-0.106, 0, 0), turn, steel, Vector3(0.86, 1, 1.08))
+	_add(_fist, "CuffBevel", _cylinder(0.050, 0.048, 0.012, 8), Vector3(-0.051, 0, 0), turn, trim, Vector3(0.87, 1, 1.08))
+	_add(_fist, "Glove", _sphere(0.061, 12), Vector3(0.001, -0.006, 0), Vector3.ZERO, leather, Vector3(1.13, 0.61, 0.86))
+	# Three overlapping facets over the back of the hand, from the cuff to the knuckles.
+	var panel := _cylinder(0.052, 0.039, 0.038, 6)
+	for index: int in 3:
+		_add(_fist, "HandPlate%d" % index, panel, Vector3(-0.037 + index * 0.034, 0.028, 0), turn, steel, Vector3(0.37, 1.10, 1.0))
+	var joint := _sphere(0.019, 8)
+	for index: int in 4:
+		var z: float = (float(index) - 1.5) * 0.026
+		_add(_fist, "Knuckle%d" % index, joint, Vector3(0.063 - absf(z) * 0.18, 0.015, z), Vector3.ZERO, steel, Vector3(1.45, 0.85, 0.8))
+	_add(_fist, "ThumbPlate", joint, Vector3(-0.006, -0.014, 0.049 if _left else -0.049), Vector3.ZERO, steel, Vector3(1.37, 0.83, 0.65))
+	_add(_fist, "HandRidge", _cylinder(0.004, 0.004, 0.067, 5), Vector3(0.005, 0.048, 0), turn, trim)
+
+func _build_greave(pivot: Node3D, steel: Material, trim: Material) -> void:
+	for part: String in GREAVE_PARTS:
+		pivot.get_node(part).queue_free()
+	var shin := Node3D.new()
+	shin.name = "ShinShell"
+	shin.rotation.y = PI # The legacy procedural body faces -Z.
+	pivot.add_child(shin)
+	_shin_shells.append(shin)
+	var foot := Node3D.new()
+	foot.name = "FootShell"
+	foot.position = Vector3(0, -0.42, 0.02)
+	foot.rotation.y = PI
+	pivot.add_child(foot)
+	_foot_shells.append(foot)
+	# Curved, beveled front shield with a narrow highlight. The underlying boot stays apparent at the cuff.
+	var armor := _cylinder(0.084, 0.052, 0.364, 7)
+	_add(shin, "CalfPlate", armor, Vector3(0, -0.213, 0.064), Vector3.ZERO, steel, Vector3(0.91, 1, 0.59))
+	_add(shin, "KneeLame", _sphere(0.076, 8), Vector3(0, -0.039, 0.073), Vector3.ZERO, steel, Vector3(1.0, 0.72, 0.59))
+	_add(shin, "CalfRidge", _cylinder(0.004, 0.003, 0.268, 5), Vector3(0, -0.212, 0.103), Vector3(-0.066, 0, 0), trim)
+	_add(shin, "AnkleLame", _cylinder(0.057, 0.053, 0.035, 7), Vector3(0, -0.392, 0.072), Vector3.ZERO, steel, Vector3(1.0, 1, 0.62))
+	_add(foot, "FootPlate", _sphere(0.056, 8), Vector3(0, -0.024, 0.106), Vector3.ZERO, steel, Vector3(1.01, 0.48, 1.41))
+	_add(foot, "ToeLame", _sphere(0.044, 8), Vector3(0, -0.039, 0.16), Vector3.ZERO, steel, Vector3(1.1, 0.37, 0.73))
+	var glow := pivot.get_node("FootGlow") as MeshInstance3D
+	glow.reparent(foot, false)
+	glow.position = Vector3(0, -0.065, 0.068)
+	glow.scale = Vector3.ONE * GREAVE_GLOW_SCALE
+	var halo := pivot.get_node("GreaveHalo") as MeshInstance3D
+	var old_shell := halo.mesh as SphereMesh
+	halo.mesh = _sphere(old_shell.radius * GREAVE_GLOW_SCALE, 12)
+
+func _sphere(radius: float, sides: int) -> SphereMesh:
+	var sphere := SphereMesh.new()
+	sphere.radius = radius
+	sphere.height = radius * 2.0
+	sphere.radial_segments = sides
+	sphere.rings = 4
+	return sphere
+
+func _bind_fitted_armor(model: SkeletalCharacterModel) -> void:
+	if is_instance_valid(_model) and _model.skeleton != null and _model.skeleton.skeleton_updated.is_connected(_apply_fitted_armor):
+		_model.skeleton.skeleton_updated.disconnect(_apply_fitted_armor)
+	_model = model
+	_hand_anchor = null
+	_shin_mounts.clear()
+	_boot_mounts.clear()
+	_shin_frames.clear()
+	_boot_frames.clear()
+	if _model == null or _model.skeleton == null:
+		return
+	var skeleton: Skeleton3D = _model.skeleton
+	var side: String = "l" if _left else "r"
+	var hand: int = skeleton.find_bone("hand_" + side)
+	if hand >= 0:
+		var rest: Transform3D = skeleton.get_bone_global_rest(hand)
+		var palm: Vector3 = rest * SkeletalBowPose.palm_local(skeleton, hand, side)
+		var x: Vector3 = (palm - rest.origin).normalized()
+		if not x.is_zero_approx():
+			var z: Vector3 = x.cross(Vector3.UP).normalized()
+			_hand_anchor = _model.offhand_attachment if _left else _model.hand_attachment
+			_hand_frame = rest.affine_inverse() * Transform3D(Basis(x, z.cross(x), z), palm)
+	for index: int in _shin_shells.size():
+		var leg: String = "l" if index == 0 else "r"
+		var shin: int = skeleton.find_bone("calf_" + leg)
+		var foot: int = skeleton.find_bone("foot_" + leg)
+		_shin_mounts.append(_model.wearable_attachment("calf_" + leg))
+		_boot_mounts.append(_model.wearable_attachment("foot_" + leg))
+		if shin < 0 or foot < 0:
+			_shin_frames.append(Transform3D.IDENTITY)
+			_boot_frames.append(Transform3D.IDENTITY)
+			continue
+		var knee: Transform3D = skeleton.get_bone_global_rest(shin)
+		var ankle: Transform3D = skeleton.get_bone_global_rest(foot)
+		var y: Vector3 = (knee.origin - ankle.origin).normalized()
+		var x: Vector3 = y.cross(Vector3.BACK).normalized()
+		var shin_basis := Basis(x, y, x.cross(y))
+		_shin_frames.append(knee.affine_inverse() * Transform3D(shin_basis, knee.origin))
+		_boot_frames.append(ankle.affine_inverse() * Transform3D(Basis.IDENTITY, ankle.origin))
+
+	# The final modifier pose is temporary. The attachments cache it for this frame.
+	_model.skeleton.skeleton_updated.connect(_apply_fitted_armor)
+
+func _apply_fitted_armor() -> void:
+	if not is_inside_tree() or not is_visible_in_tree():
+		return
+	if is_instance_valid(_hand_anchor):
+		_fist.global_transform = _hand_anchor.global_transform * _hand_frame
+	for index: int in _shin_mounts.size():
+		var shin: BoneAttachment3D = _shin_mounts[index]
+		var foot: BoneAttachment3D = _boot_mounts[index]
+		if is_instance_valid(shin) and is_instance_valid(foot):
+			_shin_shells[index].global_transform = shin.global_transform * _shin_frames[index]
+			_foot_shells[index].global_transform = foot.global_transform * _boot_frames[index]
+	if not _left:
+		(get_node("TrailBase") as Node3D).global_position = _fist.to_global(Vector3(-0.17, 0, 0))
+		(get_node("TrailTip") as Node3D).global_position = _fist.to_global(Vector3(FIST_EXTENT + 0.014, 0, 0))
 
 func _cylinder(top: float, bottom: float, height: float, sides: int) -> CylinderMesh:
 	var c := CylinderMesh.new()
@@ -164,6 +257,8 @@ func _make_sparks(halo: Node3D) -> CPUParticles3D:
 	return p
 
 func on_unequipped() -> void:
+	_player = null
+	_bind_fitted_armor(null)
 	_level = 0
 	_apply_level(0.0)
 	_charge = 0.0
@@ -206,6 +301,13 @@ func on_issen(_kind: String) -> void:
 	_flare = 2.5
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	if is_instance_valid(_player):
+		var model := _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
+		if model != _model:
+			_bind_fitted_armor(model)
+	_apply_fitted_armor()
 	_time += delta
 	_flare = maxf(_flare - delta * FLARE_DECAY, 0.0)
 	_apply_level(_charge)
