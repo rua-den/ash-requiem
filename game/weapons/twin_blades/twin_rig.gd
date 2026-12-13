@@ -163,6 +163,10 @@ func _bind_model(model: SkeletalCharacterModel) -> void:
 		_model.skeleton.skeleton_updated.connect(_fit_palm)
 
 func _fit_palm() -> void:
-	if is_visible_in_tree() and _held_blade != null and is_instance_valid(_model):
-		if _model.hand_attachment != null and _model.offhand_attachment != null:
-			_held_blade.global_position = _model.palm_position(_orbit != null)
+	if not is_visible_in_tree() or not is_instance_valid(_held_blade) or not _held_blade.is_inside_tree() or not is_instance_valid(_model):
+		return
+	var left: bool = _orbit != null
+	var palm: BoneAttachment3D = _model.offhand_attachment if left else _model.hand_attachment
+	# The skeleton can publish its last update while the blade and attachments leave the arena.
+	if is_instance_valid(palm) and palm.is_inside_tree():
+		_held_blade.global_position = _model.palm_position(left)
