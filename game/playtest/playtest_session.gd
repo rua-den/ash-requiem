@@ -11,7 +11,7 @@ static var mode: int = Mode.PLAY
 static var endless := false
 ## Test mode: >= 0 seeds spawn positions deterministically.
 static var fixed_seed := -1
-## The premise card shows once per game session; restarts skip it.
+## Only the first Combat Lab entry of the session receives Wave 1 coaching.
 static var intro_seen := false
 ## Guided tutorial run: the arena runs an AshTutorialDirector instead of waves (set by the main menu, cleared by _start).
 static var tutorial := false

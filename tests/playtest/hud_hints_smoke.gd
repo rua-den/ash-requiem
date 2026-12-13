@@ -49,6 +49,9 @@ func _run() -> void:
 	var hud := load("res://game/ui/playtest_hud.gd").new() as CanvasLayer
 	root.add_child(hud)
 	await process_frame
+	checks["dodge count is labeled"] = hud.dodge_pips.charge_text() == "DODGE 3/3"
+	hud.dodge_pips.set_charges(0, 3)
+	checks["empty dodge count says recovering"] = hud.dodge_pips.charge_text() == "DODGE 0/3 · RECOVERING"
 	var player := Node3D.new()
 	var motor := Node3D.new()
 	motor.name = "Motor"

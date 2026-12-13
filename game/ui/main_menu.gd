@@ -24,7 +24,7 @@ var _controls_button: Button
 var _armory_button: Button
 var _skill_button: Button
 var tutorial_button: Button
-## Small tag on the TUTORIAL button until the tutorial has been finished once.
+## Small tag on Guided Training until the tutorial has been finished once.
 var new_tag: Label
 var _footer: Label
 var hero: AshHeroPreview
@@ -167,20 +167,18 @@ func _build_menu() -> void:
 	column.add_child(rule)
 	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
 	_spacer(column, 26)
-	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
+	play_button = _add_button(column, "ENTER THE LAB", "The dead rose from the capital's ashes. Survive three waves.", _on_play)
 	_add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
 	_add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
 	if SkillTreeFlags.enabled:
 		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre and Vigil nodes (Edge follows).", _on_skill_tree)
-	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
+	tutorial_button = _add_button(column, "GUIDED TRAINING", "Practice 20 combat lessons, one action at a time.", _on_tutorial)
 	_add_new_tag(tutorial_button)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
 	_footer.text = "DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT"
-	if not GameSettings.tutorial_completed():
-		_footer.text = "NEW HERE?  START WITH THE TUTORIAL   /   " + _footer.text
 	_footer.add_theme_font_size_override("font_size", 12)
 	_footer.add_theme_color_override("font_color", MUTED)
 	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE

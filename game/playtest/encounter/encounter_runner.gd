@@ -13,6 +13,8 @@ var def: AshEncounterDef
 var state: State = State.INTERMISSION
 ## Index of the wave in progress (or last started); -1 before the first wave.
 var wave_index := -1
+## Optional extra opponent supplied by first-run coaching when the authored wave would clear.
+var practice_enemy: Callable
 var _pending := 0
 var _timer := 0.0
 var _groups: Array[Dictionary] = []
@@ -65,7 +67,11 @@ func advance(delta: float, alive: int) -> Array[StringName]:
 						live += 1
 				prev_spawned = bool(g["released"]) and int(g["spawned"]) >= gd.count
 			if prev_spawned and live == 0:
-				_finish_wave()
+				var extra: StringName = practice_enemy.call(wave_index) if practice_enemy.is_valid() else &""
+				if extra == &"":
+					_finish_wave()
+				else:
+					out.append(extra)
 	return out
 
 func _begin_wave() -> void:

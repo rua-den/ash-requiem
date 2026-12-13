@@ -215,6 +215,10 @@ func _enter_arena(menu: Node, id: StringName, training: bool, double_confirm := 
 		_note("locked fighter refuses to start", tree.current_scene == menu and (sel.get("status") as Label).text.contains("locked"))
 		return null
 	await _tap("attack", true)
+	_note("fighter selection does not enter the arena", tree.current_scene == menu and sel.visible)
+	await _tap("ui_focus_next", true)
+	_note("select: Enter Fight focused", tree.root.gui_get_focus_owner() == sel.get("enter_button"))
+	await _tap("attack", true)
 	if double_confirm:
 		await _tap("attack", true)  # impatient second press while the scene is changing
 		await _tap("attack", true)
