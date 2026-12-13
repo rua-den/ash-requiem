@@ -53,6 +53,7 @@ var _glows: Array = []
 var _flare := 0.0
 var _time := 0.0
 var _particles: Array[CPUParticles3D] = []
+var _held_motes: Array[CPUParticles3D] = []
 var _player: Node
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
@@ -72,7 +73,13 @@ func _ready() -> void:
 				_strip_solid_echo(container as Node3D)
 	_glows = RigGlow.collect(self)
 	for node in find_children("*", "CPUParticles3D", true, false):
-		_particles.append(node as CPUParticles3D)
+		var emitter := node as CPUParticles3D
+		_particles.append(emitter)
+		if _held_blade != null and _held_blade.is_ancestor_of(emitter):
+			emitter.scale_amount_min = 0.45
+			emitter.scale_amount_max = 0.65
+			emitter.emitting = false
+			_held_motes.append(emitter)
 
 ## The orbit animation still draws its fiery and frosty wake around the player.
 ## The solid blade meshes stay in the hands throughout that move.
@@ -104,8 +111,10 @@ func on_unequipped() -> void:
 	_player = null
 	_bind_model(null)
 	_flare = 0.0
+	for emitter in _held_motes:
+		emitter.emitting = false
 	RigGlow.set_mult(_glows, 1.0)
-	AshWeaponModel.set_energy(self, 1.0)
+	AshWeaponModel.set_energy(self, 0.38)
 
 func on_equipped(player: Node) -> void:
 	_player = player
@@ -140,7 +149,9 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 4.0, 0.0)
 	var glow := 1.0 + _flare + 0.06 * sin(_time * 6.0)
 	RigGlow.set_mult(_glows, glow)
-	AshWeaponModel.set_energy(self, glow)
+	AshWeaponModel.set_energy(self, 0.38 + _flare * 1.25)
+	for emitter in _held_motes:
+		emitter.emitting = _flare > 0.24
 	for p in _particles:
 		p.speed_scale = move_toward(p.speed_scale, 1.0, delta * 2.0)
 
