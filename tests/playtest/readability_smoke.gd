@@ -148,6 +148,22 @@ func _check_damage_layout(parent: Node3D) -> void:
 	_check(numbers[2].font_size > first.font_size and numbers[2]._life > first._life, "critical emphasis retains larger type and longer lifetime")
 	for number: AshDamageNumber in numbers:
 		number.free()
+
+	var neighbor := AshEnemyBar.new()
+	parent.add_child(neighbor)
+	neighbor.configure(1.68, 0.24, false, true)
+	neighbor.global_position = anchor + right * 1.8 + up * 0.4
+	var beside: AshDamageNumber = AshDamageNumber.spawn(parent, anchor, 27.0)
+	_check(beside.global_position.dot(right) < anchor.dot(right), "spawn leaves room for a neighboring hidden HP bar along the rise")
+	neighbor.set_health(0.5)
+	neighbor._process(0.2)
+	var bars: Array[Rect2] = []
+	neighbor.append_layout_bounds(bars, right, up)
+	beside._process(0.4)
+	var raised: Rect2 = AshDamageNumber._bounds(beside.global_position, beside._size, right, up)
+	_check(neighbor.is_shown() and bars.size() == 2 and not raised.intersects(bars[0]) and not raised.intersects(bars[1]), "rising damage number clears the adjacent visible HP and posture rows")
+	beside.free()
+	neighbor.free()
 	camera.free()
 
 

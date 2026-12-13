@@ -5,6 +5,7 @@ extends Node3D
 ## Lives outside "Body" so the body material override never touches it.
 
 const BAR_SHADER := preload("res://game/vfx/shaders/ash_bar.gdshader")
+const LAYOUT_GROUP: StringName = &"ash_enemy_bars"
 const IDLE_HIDE_SECONDS := 3.0
 const FADE_SPEED := 4.0
 const CHIP_DELAY := 0.35
@@ -26,10 +27,12 @@ var _idle := 0.0
 var _alpha := 0.0
 var _dead := false
 var _clock := 0.0
+var _rows: Array[MeshInstance3D] = []
 
 ## width/height in metres. with_posture adds the ember-gold posture row beneath the HP row.
 func configure(width: float, height: float, p_always_visible: bool, with_posture: bool) -> void:
 	always_visible = p_always_visible
+	add_to_group(LAYOUT_GROUP)
 	_hp_mat = _add_row(width, height, 0.0, HP_COLOR)
 	if with_posture:
 		_posture_mat = _add_row(width * 0.86, height * 0.8, -(height * 0.5 + height * 0.8 * 0.5 + 0.03), POSTURE_COLOR)
@@ -53,7 +56,18 @@ func _add_row(width: float, height: float, y: float, color: Color) -> ShaderMate
 	m.set_shader_parameter("fill_color", color)
 	mi.material_override = m
 	add_child(mi)
+	_rows.append(mi)
 	return m
+
+## Reserve both rows in the billboard plane even if a hit has yet to reveal them.
+func append_layout_bounds(bounds: Array[Rect2], right: Vector3, up: Vector3) -> void:
+	var host := get_parent() as Node3D
+	if _dead or (host != null and (not host.is_visible_in_tree() or host.is_queued_for_deletion())):
+		return
+	for row: MeshInstance3D in _rows:
+		var center := Vector2(row.global_position.dot(right), row.global_position.dot(up))
+		var size: Vector2 = (row.mesh as QuadMesh).size
+		bounds.append(Rect2(center - size * 0.5, size))
 
 static func _sp(m: ShaderMaterial, key: StringName, v: Variant) -> void:
 	m.set_shader_parameter(key, v)

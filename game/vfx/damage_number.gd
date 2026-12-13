@@ -71,6 +71,11 @@ func _place(anchor: Vector3) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var right: Vector3 = camera.global_basis.x.normalized() if camera != null else Vector3.RIGHT
 	var up: Vector3 = camera.global_basis.y.normalized() if camera != null else Vector3.UP
+	var bars: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(AshEnemyBar.LAYOUT_GROUP):
+		var bar := node as AshEnemyBar
+		if bar.get_viewport() == get_viewport() and not bar.is_queued_for_deletion():
+			bar.append_layout_bounds(bars, right, up)
 	var occupied: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(LABEL_GROUP):
 		var label: AshDamageNumber = node as AshDamageNumber
@@ -78,20 +83,27 @@ func _place(anchor: Vector3) -> void:
 			occupied.append(_bounds(label.global_position, label._size, right, up))
 	var best_offset: Vector2 = Vector2.ZERO
 	var best_overlap: float = INF
+	var best_bar_overlap: float = INF
 	for row: int in ROW_COUNT:
 		for side: float in [1.0, -1.0]:
 			var offset: Vector2 = Vector2(side * (BAR_HALF_WIDTH + BAR_GAP + _size.x * 0.5), -FIRST_ROW + float(row) * maxf(_size.y + ROW_GAP, 0.85))
 			var point: Vector3 = anchor + right * offset.x + up * offset.y
 			var candidate: Rect2 = _bounds(point, _size, right, up)
+			var drift: Vector2 = Vector2(side * DRIFT_SPEED, RISE_SPEED) * _life
+			var path: Rect2 = candidate.merge(Rect2(candidate.position + drift, candidate.size))
+			var bar_overlap: float = 0.0
+			for bar_area: Rect2 in bars:
+				bar_overlap += bar_area.intersection(path).get_area()
 			var overlap: float = 0.0
 			for area: Rect2 in occupied:
 				overlap += area.intersection(candidate).get_area()
-			if overlap < best_overlap:
+			if bar_overlap < best_bar_overlap or (is_equal_approx(bar_overlap, best_bar_overlap) and overlap < best_overlap):
+				best_bar_overlap = bar_overlap
 				best_overlap = overlap
 				best_offset = offset
-			if is_zero_approx(overlap):
+			if is_zero_approx(best_bar_overlap) and is_zero_approx(best_overlap):
 				break
-		if is_zero_approx(best_overlap):
+		if is_zero_approx(best_bar_overlap) and is_zero_approx(best_overlap):
 			break
 	global_position = anchor + right * best_offset.x + up * best_offset.y
 	_motion = up * RISE_SPEED + right * signf(best_offset.x) * DRIFT_SPEED
