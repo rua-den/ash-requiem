@@ -11,6 +11,7 @@ var _flare := 0.0
 var _time := 0.0
 var _level := 0
 var _halos: Array[MeshInstance3D] = []
+var _foot_glows: Array[MeshInstance3D] = []
 var _sparks: Array[CPUParticles3D] = []
 
 ## Per charge level: halo tint, halo scale, extra energy. Level 0 warm gold, 1 ember orange, 2 white-hot.
@@ -132,6 +133,8 @@ func _build_greave(pivot: Node3D, steel: Material, trim: Material) -> void:
 	glow.reparent(foot, false)
 	glow.position = Vector3(0, -0.065, 0.068)
 	glow.scale = Vector3.ONE * GREAVE_GLOW_SCALE
+	glow.visible = false
+	_foot_glows.append(glow)
 	var halo := pivot.get_node("GreaveHalo") as MeshInstance3D
 	var old_shell := halo.mesh as SphereMesh
 	halo.mesh = _sphere(old_shell.radius * GREAVE_GLOW_SCALE, 12)
@@ -272,14 +275,15 @@ func on_charge(level: int, ratio: float) -> void:
 func _apply_level(ratio: float) -> void:
 	var tint: Color = LEVEL_TINT[_level]
 	var scl: float = LEVEL_SCALE[_level] * (1.0 + ratio * 0.08)
+	var charged: bool = _charge > 0.05 or _level > 0
 	for halo in _halos:
 		halo.scale = Vector3.ONE * (scl if halo.name == &"Halo" else lerpf(1.0, scl, 0.5))
-		if halo.name == &"Halo":
-			# The fist halo is a ball of light: only while charging or flaring, never at rest (it read as a lantern).
-			halo.visible = _charge > 0.05 or _flare > 0.15 or _level > 0
+		halo.visible = charged or _flare > (0.15 if halo.name == &"Halo" else 0.7)
 		var mat := halo.material_override as ShaderMaterial
 		if mat != null:
 			mat.set_shader_parameter("color", tint)
+	for glow in _foot_glows:
+		glow.visible = charged or _flare > 0.7
 	for p in _sparks:
 		p.emitting = _level >= 2
 
