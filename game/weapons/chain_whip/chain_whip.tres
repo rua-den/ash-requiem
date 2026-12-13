@@ -83,4 +83,4 @@ status_profiles = {
 "posture_gain": 14.0
 }
 }
-body_light_clips = Array[StringName]([&"sword"])
+body_light_clips = Array[StringName]([&"sword", &"return_cut", &"finishing_cut"])
