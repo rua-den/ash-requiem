@@ -231,7 +231,9 @@ func _on_hit() -> void:
 		if gain < 0.0:
 			gain = posture_for_style(style)
 		add_posture(gain)
-	_look.flash = HIT_FLASH_SECONDS
+	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.health <= 0.0)
+	_look.play_hit_flash(impact)
+	var strong_fx: bool = big or impact
 	_look.punch = PUNCH_SECONDS
 	_look.punch_amount = 0.2 if big else 0.1
 	var away := Vector3.ZERO
@@ -246,14 +248,14 @@ func _on_hit() -> void:
 	var hit_pos := global_position + Vector3(0, 1.4, 0)
 	if issen:
 		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
-	var gold := was_broken or issen
-	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.7, 0.2) if gold else Color(1.0, 0.9, 0.5), 36 if big else 18, 8.0 if big else 6.0)
+	var gold := was_broken or impact
+	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.7, 0.2) if gold else Color(1.0, 0.9, 0.5), 36 if strong_fx else 18, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
 	var num_color := Color(0, 0, 0, 0)
 	if issen:
 		num_color = Color(1, 1, 1, 1)
 	elif was_broken:
 		num_color = Color(1.0, 0.75, 0.15, 1)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, big or was_broken, num_color, issen)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, strong_fx or was_broken, num_color, issen)
 	_update_hp_bar()
 	_update_bar()
 	hit_taken.emit(self, event)
@@ -457,10 +459,9 @@ func _update_telegraph(progress: float) -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	var cue := _timer >= _windup_len - ELITE_CUE_SECONDS
+	var cue := maxf(_windup_len - _timer, 0.0) <= ELITE_CUE_SECONDS
 	if telegraph.has_method("set_progress"):
-		# Sweep keeps the red palette through the cue (distinct from the yellow cue of normal attacks).
-		telegraph.set_progress(progress, cue and _kind != "sweep", false)
+		telegraph.set_progress(progress, cue, false)
 
 func _begin_active(target: Variant, dist: float, dir: Vector3) -> void:
 	state = State.ACTIVE
@@ -537,13 +538,13 @@ func _apply_visuals() -> void:
 	super._apply_visuals()
 	if state == State.WINDUP and _kind == "sweep":
 		var p := clampf(_timer / _windup_len, 0.0, 1.0)
-		var cue := _timer >= _windup_len - ELITE_CUE_SECONDS
+		var cue := maxf(_windup_len - _timer, 0.0) <= ELITE_CUE_SECONDS
 		for e in _look.mats:
 			var m: ShaderMaterial = e["mat"]
 			m.set_shader_parameter(&"hit_glow", SWEEP_COLOR)
-			m.set_shader_parameter(&"hit_energy", 4.5 if cue else 0.6 + 2.4 * p)
+			m.set_shader_parameter(&"hit_energy", AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY if cue else 0.2 + 0.75 * p)
 			if cue:
-				m.set_shader_parameter(&"albedo", SWEEP_COLOR)
+				m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(SWEEP_COLOR, AshEnemyBodyPresenter.CUE_TINT))
 	elif state == State.STAGGER and _look.flash <= 0.0:
 		for e in _look.mats:
 			var m: ShaderMaterial = e["mat"]

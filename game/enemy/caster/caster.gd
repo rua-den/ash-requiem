@@ -9,7 +9,6 @@ signal attack_telegraphed(caster, windup_seconds)
 signal hit_taken(caster, event: Dictionary)
 
 const BAR_HEIGHT := 2.3
-const HIT_FLASH_SECONDS := AshEnemyBodyPresenter.HIT_FLASH_SECONDS
 const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
 const LANE_HALF_ANGLE := 5.0
 const LANE_LENGTH := 9.0
@@ -127,28 +126,28 @@ func _apply_visuals(_delta: float) -> void:
 	match state:
 		State.WINDUP:
 			var p := clampf(_timer / tuning.windup_seconds, 0.0, 1.0)
-			if _timer >= tuning.windup_seconds - tuning.cue_seconds:
+			if maxf(tuning.windup_seconds - _timer, 0.0) <= tuning.cue_seconds:
 				tint = Color(1.0, 0.95, 0.6)
-				tint_w = 1.0
+				tint_w = AshEnemyBodyPresenter.CUE_TINT
 				glow = Color(1.0, 0.95, 0.5)
-				energy = 3.0
+				energy = AshEnemyBodyPresenter.CUE_GLOW_ENERGY
 			else:
 				tint = Color(0.9, 0.55, 1.0)
-				tint_w = p
+				tint_w = p * 0.6
 				glow = Color(0.8, 0.4, 1.0)
-				energy = 0.3 + 2.0 * p
+				energy = 0.2 + 0.75 * p
 		State.ACTIVE:
 			tint = Color(1, 1, 1)
-			tint_w = 1.0
+			tint_w = AshEnemyBodyPresenter.CUE_TINT
 			glow = Color(1, 1, 1)
-			energy = 4.0
+			energy = AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY
 		State.STAGGER:
 			tint = Color(0.3, 0.5, 1.0)
 			tint_w = 1.0
 			glow = Color(0.2, 0.5, 1.0)
 			energy = 2.5
 		State.HITSTUN:
-			tint_w = 0.6
+			tint_w = AshEnemyBodyPresenter.HITSTUN_TINT
 		State.AIRBORNE:
 			tint = Color(0.7, 0.85, 1.0)
 			tint_w = 0.45
@@ -371,7 +370,7 @@ func _update_telegraph() -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	var cue := _timer >= tuning.windup_seconds - tuning.cue_seconds
+	var cue := maxf(tuning.windup_seconds - _timer, 0.0) <= tuning.cue_seconds
 	if telegraph.has_method("set_progress"):
 		telegraph.set_progress(_timer / tuning.windup_seconds, cue, false)
 
@@ -396,7 +395,9 @@ func _on_hit() -> void:
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
 	_end_attack()
-	_look.flash = HIT_FLASH_SECONDS
+	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.health <= 0.0)
+	_look.play_hit_flash(impact)
+	var strong_fx: bool = big or impact
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
 	if target != null:
@@ -412,8 +413,8 @@ func _on_hit() -> void:
 	var dead := receiver.health <= 0.0
 	if issen:
 		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
-	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if big else Color(1.0, 0.9, 0.4), 36 if big else 20, 8.0 if big else 6.0)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), big, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
+	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:

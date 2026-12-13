@@ -54,7 +54,8 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("tile_size", 3.0)
 			m.set_shader_parameter("stone_a", Color(0.37, 0.31, 0.275))
 			m.set_shader_parameter("stone_b", Color(0.3, 0.245, 0.215))
-			m.set_shader_parameter("grout", Color(0.025, 0.02, 0.02))
+			m.set_shader_parameter("grout", Color(0.10, 0.085, 0.08))
+			m.set_shader_parameter("grid_strength", 0.58)
 			m.set_shader_parameter("dust_color", Color(0.42, 0.34, 0.28))
 			m.set_shader_parameter("puddle_tint", Color(0.05, 0.045, 0.06))
 			m.set_shader_parameter("moss", Color(0.07, 0.06, 0.06))
@@ -65,7 +66,7 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("puddle_amount", 0.25)
 			m.set_shader_parameter("flatten", 0.0)
 			m.set_shader_parameter("crack_glow", 0.55 * float(AshEnvQuality.preset()["ember_cracks"]))
-			m.set_shader_parameter("seam_glow", 0.5 * float(AshEnvQuality.preset()["ember_cracks"]))
+			m.set_shader_parameter("seam_glow", 0.23 * float(AshEnvQuality.preset()["ember_cracks"]))
 			m.set_shader_parameter("relief", float(AshEnvQuality.preset()["relief"]))
 			m.set_shader_parameter("dust_amount", 0.35)
 		"wall":

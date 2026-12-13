@@ -50,6 +50,10 @@ func _run() -> void:
 	await _step(2)
 	_check(not bar.visible and bar.get_alpha() < 0.01, "grunt bar hidden before damage")
 	g.get_node("HitReceiver").apply_damage({"damage": 15.0, "style_event": "light_1"})
+	await _step(2)
+	var flash_material: ShaderMaterial = g._look.mats[0]["mat"]
+	var routine_energy: float = float(flash_material.get_shader_parameter(&"hit_energy"))
+	_check(routine_energy > 0.0 and routine_energy <= 1.0, "routine hit uses a restrained body flash (%.2f)" % routine_energy)
 	await _step(10)
 	_check(bar.visible and bar.get_alpha() > 0.4, "grunt bar shown after damage")
 	_check(bar._chip > bar._hp_ratio, "chip segment lags behind HP")
@@ -61,6 +65,10 @@ func _run() -> void:
 	# Ash death: material stays the same ShaderMaterial, dissolve uniform rises, node frees.
 	var model_mat: Variant = g.model.body_materials[0]["mat"] if g.model != null else null
 	_check(g._all_mats.size() >= 10 and model_mat is ShaderMaterial, "parts use per-instance ShaderMaterial (%d)" % g._all_mats.size())
+	g.get_node("HitReceiver").apply_damage({"damage": 5.0, "style_event": "air_finisher_hit"})
+	await _step(2)
+	var finisher_energy: float = float(flash_material.get_shader_parameter(&"hit_energy"))
+	_check(finisher_energy > routine_energy * 3.0, "finisher retains strong body flash (%.2f)" % finisher_energy)
 	g.get_node("HitReceiver").apply_damage({"damage": 999.0, "style_event": "light_1"})
 	await _step(25)
 	var dis: Variant = (g._all_mats[0] as ShaderMaterial).get_shader_parameter(&"dissolve")
