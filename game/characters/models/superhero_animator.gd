@@ -5,8 +5,7 @@ extends SkeletalAnimator
 ## AnimationPlayer, attack clips re-timed so the strike frame lands mid active window) with the UAL clip names.
 ## SuperheroCharacterModel loads the clips into the AnimationPlayer with the "_Loop" suffix stripped.
 ##
-## The library has one sword swing, two punches, a roll, a spell cast and no block or heavy two-handed clips, so
-## several actions share a clip; see CLIP_NOTES in docs/CHARACTER_MODEL_OPTIONS.md.
+## The library has one sword swing. Retimed sections of that swing form the return cut and the held finishing cut.
 
 const S_IDLE := "Idle"
 const S_WALK := "Walk"
@@ -31,14 +30,31 @@ const S_LOOPED: Array[String] = ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Spri
 ##   Spell_Simple_Shoot   0.500 s  pose 0.5 @ 0.025    0.12       0.55             whole clip moves <1.5 m/s: a held stance
 ## The cast clip barely moves (a stance pose reached in the first 12 percent), so its strike fraction only fixes how fast
 ## the stance is struck; the end fraction keeps the settle.
-const SWORD := ["Sword_Attack", 0.255, 0.85]
+const SWORD_STRIKE := 0.255
+const SWORD := ["Sword_Attack", SWORD_STRIKE, 0.85]
+const OPENING_CUT := ["Sword_Attack", SWORD_STRIKE, 0.52]
+const RETURN_CUT := ["Sword_Return_Cut", 0.48, 0.94]
+const FINISHING_CUT := ["Sword_Finishing_Cut", 0.48, 1.0]
+## Output fraction -> source fraction. Both variants traverse the source strike frame. The return cut goes
+## from the opener's follow-through back to a high chamber. The finisher brings the blade down and holds it low.
+const RETURN_ARC: Array[Vector2] = [
+	Vector2(0.0, OPENING_CUT[2]), Vector2(RETURN_CUT[1], SWORD_STRIKE), Vector2(RETURN_CUT[2], 0.18),
+	Vector2(1.0, 0.18),
+]
+const FINISHING_ARC: Array[Vector2] = [
+	Vector2(0.0, 0.18), Vector2(FINISHING_CUT[1], SWORD_STRIKE), Vector2(0.74, 0.38), Vector2(1.0, 0.38),
+]
+const ARC_SAMPLES := 12
 const JAB := ["Punch_Jab", 0.183, 0.80]
 const CROSS := ["Punch_Cross", 0.192, 0.85]
 const CAST := ["Spell_Simple_Shoot", 0.12, 0.95]
 ## Clip kinds a WeaponDef names in body_light_clips / body_heavy_clip / body_counter_clip.
-const CLIP_KINDS := {&"sword": SWORD, &"jab": JAB, &"cross": CROSS, &"cast": CAST}
+const CLIP_KINDS := {
+	&"sword": SWORD, &"return_cut": RETURN_CUT, &"finishing_cut": FINISHING_CUT,
+	&"jab": JAB, &"cross": CROSS, &"cast": CAST,
+}
 const S_ACTION_CLIPS := {
-	&"light_opener": SWORD, &"light_follow": SWORD, &"light_finish": SWORD,
+	&"light_opener": OPENING_CUT, &"light_follow": RETURN_CUT, &"light_finish": FINISHING_CUT,
 	&"heavy_neutral": SWORD, &"heavy_finish": SWORD, &"dash_attack": SWORD,
 	&"launcher": SWORD, &"slam": CAST, &"air_light_1": SWORD, &"air_light_2": SWORD,
 	&"air_light_3": SWORD, &"air_finisher": SWORD,
@@ -52,15 +68,46 @@ func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	for clip in S_LOOPED:
 		if animation_player.has_animation(clip):
 			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_install_sword_chain()
 	_attach_pose_layer()
 	if _player != null and _player.has_signal("landed"):
 		_player.connect("landed", _on_landed)
 	_play(S_IDLE, K_IDLE, 1.0)
 
-## Every UAL clip this animator can ask for.
+func _install_sword_chain() -> void:
+	var source := animation_player.get_animation(SWORD[0])
+	var library := animation_player.get_animation_library(&"")
+	library.add_animation(RETURN_CUT[0], _sample_sword_arc(source, RETURN_ARC))
+	library.add_animation(FINISHING_CUT[0], _sample_sword_arc(source, FINISHING_ARC))
+
+static func _sample_sword_arc(source: Animation, arc: Array[Vector2]) -> Animation:
+	var clip := Animation.new()
+	clip.length = source.length
+	for track in source.get_track_count():
+		var type := source.track_get_type(track)
+		if type != Animation.TYPE_POSITION_3D and type != Animation.TYPE_ROTATION_3D and type != Animation.TYPE_SCALE_3D:
+			continue
+		var new_track := clip.add_track(type)
+		clip.track_set_path(new_track, source.track_get_path(track))
+		for segment in arc.size() - 1:
+			var start: Vector2 = arc[segment]
+			var end: Vector2 = arc[segment + 1]
+			var samples := ARC_SAMPLES + (1 if segment == arc.size() - 2 else 0)
+			for sample in samples:
+				var frame := start.lerp(end, float(sample) / ARC_SAMPLES) * source.length
+				match type:
+					Animation.TYPE_POSITION_3D:
+						clip.position_track_insert_key(new_track, frame.x, source.position_track_interpolate(track, frame.y))
+					Animation.TYPE_ROTATION_3D:
+						clip.rotation_track_insert_key(new_track, frame.x, source.rotation_track_interpolate(track, frame.y))
+					Animation.TYPE_SCALE_3D:
+						clip.scale_track_insert_key(new_track, frame.x, source.scale_track_interpolate(track, frame.y))
+	return clip
+
+## Every clip this animator can ask for.
 static func superhero_clips() -> Array[String]:
 	var clips: Array[String] = [S_IDLE, S_WALK, S_RUN, S_GUARD, S_HIT, S_DEATH, S_DODGE, S_AIR_RISE, S_AIR, S_LAND]
-	var specs: Array = [SWORD, JAB, CROSS, CAST]
+	var specs: Array = CLIP_KINDS.values()
 	for spec in specs:
 		if not clips.has(spec[0]):
 			clips.append(spec[0])

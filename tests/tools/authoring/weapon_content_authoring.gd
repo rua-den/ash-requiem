@@ -699,7 +699,7 @@ func _build_twin() -> void:
 	d.offhand_rig_scene = off_scene
 	d.pose_overrides = {"rest": rest, "guard": guard}
 	d.guard_pose = {"main": Vector3(-0.65, 0.65, 0.35), "off": Vector3(0.65, 0.65, 0.35)} # X cross
-	d.body_light_clips = [&"sword", &"jab", &"sword", &"cross"]
+	d.body_light_clips = [&"sword", &"jab", &"finishing_cut", &"cross"]
 	var st_fire := {"burn": {"dps": 5.0, "seconds": 3.0}}
 	var st_ice := {"chill": {"slow": 0.4, "seconds": 3.0}}
 	var st_both := {"burn": {"dps": 5.0, "seconds": 3.0}, "chill": {"slow": 0.4, "seconds": 3.0}}
@@ -859,7 +859,7 @@ func _build_whip() -> void:
 	d.rig_scene = rig_scene
 	d.pose_overrides = {"rest": rest, "guard": guard}
 	d.guard_pose = {"main": Vector3(-0.88, 0.38, 0.25), "reach": 0.0} # chain pulled taut and straight across the chest
-	d.body_light_clips = [&"sword"]
+	d.body_light_clips = [&"sword", &"return_cut", &"finishing_cut"]
 	d.status_profiles = {
 		"chain_whip_heavy_grapple_hit": {"grapple": {"pull_m": 1.2}},
 		"chain_whip_dash_attack_hit": {"posture_gain": 12.0},
