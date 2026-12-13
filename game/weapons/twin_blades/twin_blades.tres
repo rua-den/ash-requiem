@@ -122,4 +122,4 @@ status_profiles = {
 }
 }
 }
-body_light_clips = Array[StringName]([&"sword", &"jab", &"sword", &"cross"])
+body_light_clips = Array[StringName]([&"sword", &"jab", &"finishing_cut", &"cross"])
