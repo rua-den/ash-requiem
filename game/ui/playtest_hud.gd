@@ -12,7 +12,7 @@ static func zoom_keys_text() -> String:
 
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s dodge   |   %s during/after dodge = dash attack\n%s guard (tap right as the enemy flashes white = perfect guard)\nISSEN: %s as the enemy flashes white = True Issen   |   perfect guard then %s = Deflect Issen\nRED cue (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s lock target   |   %s switch target (while locked)   |   %s restart   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), t.call("restart"), zoom_keys_text()]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll out before the gold edge   |   %s during/after dodge = dash attack\n%s guard (tap at the gold double edge on the ground warning = perfect guard)\nISSEN: %s at the gold edge = True Issen   |   perfect guard then %s = Deflect Issen\nPulsing red-and-white ring (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launcher (hold = follow-jump)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s lock target   |   %s switch target (while locked)   |   %s restart   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), t.call("restart"), zoom_keys_text()]
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -152,8 +152,9 @@ class DodgePips extends Control:
 	var charges := 3
 	var max_charges := 3
 	var _deny := 0.0
+	var _font: Font = ThemeDB.fallback_font
 	func _init() -> void:
-		custom_minimum_size = Vector2(120, 16)
+		custom_minimum_size = Vector2(220, 22)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func set_charges(c: int, m: int) -> void:
 		if c != charges or m != max_charges:
@@ -169,15 +170,23 @@ class DodgePips extends Control:
 	func _draw() -> void:
 		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
 		for i in max_charges:
-			var c := Vector2(8 + i * 20 + shake, 8)
-			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0), c + Vector2(0, 6), c + Vector2(-6, 0)])
-			var full := i < charges
-			var col := Color(0.95, 0.55, 0.22) if full else Color(0.35, 0.33, 0.36, 0.8)
+			var c := Vector2(10 + i * 21 + shake, 11)
+			var pts := PackedVector2Array([c + Vector2(0, -7), c + Vector2(7, 0), c + Vector2(0, 7), c + Vector2(-7, 0)])
+			var full: bool = i < charges
+			var col := Color("f4b26f") if full else Color("1d1820")
 			if _deny > 0.0 and not full:
 				col = Color(0.95, 0.12, 0.1)
 			draw_colored_polygon(pts, col)
 			pts.append(pts[0])
-			draw_polyline(pts, Color(0.08, 0.04, 0.03, 0.9), 1.5)
+			draw_polyline(pts, Color("fef0d4") if full else Color("af9e9c"), 1.5, true)
+		var label_color: Color = AshUiTheme.INK if charges > 0 else AshUiTheme.EMBER
+		var label_pos := Vector2(9 + max_charges * 21, 15)
+		draw_string_outline(_font, label_pos, charge_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color("191219"))
+		draw_string(_font, label_pos, charge_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, label_color)
+
+	func charge_text() -> String:
+		var text := "DODGE %d/%d" % [charges, max_charges]
+		return text + " · RECOVERING" if charges == 0 else text
 
 ## Two-slot weapon indicator (bottom-left): active slot bright with an ember edge, switch-cancel flash, refusal shake.
 ## Character ability: radial cooldown sweep, key hint and name. Hidden when the character has none.
