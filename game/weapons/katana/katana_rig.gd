@@ -33,21 +33,44 @@ const FIGHTER_BLADE := {
 }
 const TRAIL_BASE_FRACTION := 0.3  # of the visible blade, from the grip
 const FLARE_DECAY := 4.0
+const NEUTRAL_SETTLE_SECONDS := 0.10
+const MIN_HORIZONTAL_AXIS_SQUARED := 0.0001
+
+@export_range(0.0, 90.0) var neutral_elevation_degrees: float = 55.0
 
 var model: Node3D
-var _flare := 0.0
+var _flare: float = 0.0
+var _player: Node
+var _character_model: SkeletalCharacterModel
+var _blade_pose: Node3D
+var _authored_tip_axis: Vector3
+var _neutral_weight: float = 1.0
+var _last_held_rotation: Quaternion = Quaternion.IDENTITY
 
 func _ready() -> void:
+	# Between the skeletal hand mount (1000) and the sword trail sampling (2000).
+	process_priority = 1200
+	_blade_pose = $BladePose
+	var grip_offset: Vector3 = SPEC["offset"]
+	_blade_pose.position = grip_offset
 	model = AshWeaponModel.build(SPEC)
-	add_child(model)
+	model.position = -grip_offset
+	_blade_pose.add_child(model)
+	var authored_tip := model.get_node_or_null("Tip") as Node3D
+	if authored_tip == null:
+		return
+	_authored_tip_axis = (authored_tip.position - grip_offset).normalized()
 	var base := get_node_or_null(trail_base) as Node3D
 	var tip := get_node_or_null(trail_tip) as Node3D
 	if base != null:
-		base.position = (model.get_node("Tip") as Node3D).position * TRAIL_BASE_FRACTION
+		base.position = authored_tip.position * TRAIL_BASE_FRACTION - grip_offset
 	if tip != null:
-		tip.position = (model.get_node("Tip") as Node3D).position
+		tip.position = authored_tip.position - grip_offset
 
-func on_equipped(_player: Node) -> void:
+func on_equipped(player: Node) -> void:
+	_player = player if player != null and player.has_method("get_state_label") else null
+	_neutral_weight = 1.0
+	_last_held_rotation = Quaternion.IDENTITY
 	visible = true
 	var tint: Dictionary = FIGHTER_BLADE.get(CharacterRegistry.resolve_id(CharacterRegistry.selected()), {})
 	if not tint.is_empty() and model != null:
@@ -69,6 +92,9 @@ func _tint_blade(tint: Dictionary) -> void:
 				mat.set_shader_parameter("albedo", tint["steel"])
 
 func on_unequipped() -> void:
+	_player = null
+	_bind_model(null)
+	_blade_pose.basis = Basis.IDENTITY
 	_flare = 0.0
 	AshWeaponModel.set_energy(self, 1.0)
 
@@ -83,7 +109,63 @@ func on_issen(_kind: String) -> void:
 	_flare = 2.2
 
 func _process(delta: float) -> void:
+	if is_instance_valid(_player) and is_visible_in_tree() and not _authored_tip_axis.is_zero_approx():
+		var character_model := _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
+		if character_model != _character_model:
+			_bind_model(character_model)
+		_pose_held_blade(delta)
 	if _flare <= 0.0:
 		return
 	_flare = maxf(_flare - delta * FLARE_DECAY, 0.0)
 	AshWeaponModel.set_energy(self, 1.0 + _flare)
+
+func _bind_model(character_model: SkeletalCharacterModel) -> void:
+	if is_instance_valid(_character_model) and is_instance_valid(_character_model.skeleton):
+		if _character_model.skeleton.skeleton_updated.is_connected(_on_hand_pose_updated):
+			_character_model.skeleton.skeleton_updated.disconnect(_on_hand_pose_updated)
+	_character_model = character_model
+	if _character_model != null and _character_model.skeleton != null:
+		_character_model.skeleton.skeleton_updated.connect(_on_hand_pose_updated)
+
+func _on_hand_pose_updated() -> void:
+	# The skeletal model can update the hand again at the end of this frame.
+	# Refresh the same grip correction after that mount without advancing the blend.
+	if is_instance_valid(_player) and is_inside_tree() and is_visible_in_tree():
+		_pose_held_blade(0.0)
+
+## Rotate the visible blade and its trail together about the existing grip point.
+## Attacks, guard and other authored poses keep their unrotated presentation basis.
+func _pose_held_blade(delta: float) -> void:
+	var state: String = _player.get_state_label()
+	if state not in ["idle", "move", "land"]:
+		_neutral_weight = 0.0
+		_pose_authored(state)
+		return
+	_neutral_weight = minf(1.0, _neutral_weight + delta / NEUTRAL_SETTLE_SECONDS)
+	var mount_basis := global_basis.orthonormalized()
+	var axis := mount_basis * _authored_tip_axis
+	var outward := Vector3(axis.x, 0.0, axis.z)
+	if outward.length_squared() < MIN_HORIZONTAL_AXIS_SQUARED:
+		outward = Vector3(mount_basis.z.x, 0.0, mount_basis.z.z)
+	if outward.length_squared() < MIN_HORIZONTAL_AXIS_SQUARED:
+		outward = Vector3.FORWARD
+	var elevation := deg_to_rad(neutral_elevation_degrees)
+	var target := outward.normalized() * cos(elevation) + Vector3.UP * sin(elevation)
+	var correction := Quaternion(_authored_tip_axis, mount_basis.inverse() * target)
+	_last_held_rotation = Quaternion.IDENTITY.slerp(correction, smoothstep(0.0, 1.0, _neutral_weight))
+	_blade_pose.basis = Basis(_last_held_rotation)
+
+func _pose_authored(state: String) -> void:
+	# Ease out of raised hold during wind-up only. Reach the unmodified clip
+	# before the first trail sample; active/recovery and guard stay authored.
+	if state.begins_with("attack:") and not _last_held_rotation.is_equal_approx(Quaternion.IDENTITY):
+		var runner := _player.get("action_runner") as ActionRunner
+		if runner != null and runner.current_action != null:
+			var windup := minf(NEUTRAL_SETTLE_SECONDS, runner.current_action.startup_seconds - SwordTrail.LEAD_IN_SECONDS)
+			var elapsed := float(runner.elapsed_ticks) / ActionRunner.TICKS_PER_SECOND
+			if windup > 0.0 and elapsed < windup:
+				var ease := smoothstep(0.0, 1.0, elapsed / windup)
+				_blade_pose.basis = Basis(_last_held_rotation.slerp(Quaternion.IDENTITY, ease))
+				return
+	_last_held_rotation = Quaternion.IDENTITY
+	_blade_pose.basis = Basis.IDENTITY

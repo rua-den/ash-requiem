@@ -5,6 +5,8 @@ extends SceneTree
 #   godot --headless --path . --script res://tests/playtest/weapon_visual_smoke.gd
 
 const KEY_J := 74
+const KEY_A := 65
+const KEY_L := 76
 const CFG := "user://weapon_visual_smoke.cfg"
 const MANIFEST := "res://docs/asset_manifest.csv"
 const THIRD_PARTY := "game/weapons/third_party/"
@@ -219,13 +221,70 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	if weapon == &"twin_blades":
 		var trail_axis := (tip.global_position - base.global_position).normalized()
 		_check(trail_axis.y > 0.75, "%s neutral blade has readable elevation (trail y=%.3f)" % [tag, trail_axis.y])
+	var katana := rig as KatanaRig
+	if katana != null:
+		await _presented_frame()
+		_check_katana_hold(katana, base, tip, tag + " idle")
 	if SWINGS.has(weapon):
 		var start := tip.global_position
 		var travelled := 0.0
+		var seen_katana_phases: Dictionary = {}
+		var kept_authored_pose: bool = true
+		var blended_in_windup: bool = false
+		var outgoing_angle: float = katana._blade_pose.basis.get_rotation_quaternion().angle_to(Quaternion.IDENTITY) if katana != null else 0.0
 		_key(player, KEY_J, true)
 		_key(player, KEY_J, false)
 		for i in 24:
 			await physics_frame
+			await _presented_frame()
 			travelled = maxf(travelled, tip.global_position.distance_to(start))
+			if katana != null and player.get_state_label().begins_with("attack:"):
+				var phase: String = player.action_runner.snapshot().phase
+				seen_katana_phases[phase] = true
+				var pose := katana._blade_pose.basis
+				if phase == "startup":
+					var angle := pose.get_rotation_quaternion().angle_to(Quaternion.IDENTITY)
+					blended_in_windup = blended_in_windup or (angle > 0.01 and angle < outgoing_angle - 0.01)
+				else:
+					kept_authored_pose = kept_authored_pose and pose.is_equal_approx(Basis.IDENTITY)
 		_check(travelled > 0.25, "%s tip moves with the swing (%.2f m)" % [tag, travelled])
+		if katana != null:
+			_check(blended_in_windup, "%s eases out of the raised hold during wind-up" % tag)
+			_check(seen_katana_phases.has("active") and seen_katana_phases.has("recovery") and kept_authored_pose,
+				"%s active/recovery keep the authored blade pose" % tag)
 	await _frames(20)
+	if katana == null:
+		return
+	await _presented_frame()
+	_check(player.get_state_label() == "idle", "%s settles back to idle after attacking" % tag)
+	_check_katana_hold(katana, base, tip, tag + " post-attack idle")
+	if character == &"ronin":
+		_key(player, KEY_A, true)
+		await _frames(12)
+		await _presented_frame()
+		_check(player.get_state_label() == "move", "%s movement sampled on the other heading" % tag)
+		_check_katana_hold(katana, base, tip, tag + " move left")
+		_key(player, KEY_A, false)
+		await _frames(12)
+		_key(player, KEY_L, true)
+		await _frames(10)
+		await _presented_frame()
+		_check(player.get_state_label() == "guard" and katana._blade_pose.basis.is_equal_approx(Basis.IDENTITY),
+			"%s guard keeps the authored blade pose" % tag)
+		_key(player, KEY_L, false)
+		await _frames(12)
+
+func _presented_frame() -> void:
+	# The process_frame signal fires before the visual hand mount and blade pose.
+	await process_frame
+	await create_timer(0.0).timeout
+
+func _check_katana_hold(rig: KatanaRig, base: Node3D, tip: Node3D, tag: String) -> void:
+	var axis := (tip.global_position - base.global_position).normalized()
+	_check(axis.y > 0.7, "%s single blade reads tip-up (trail y=%.3f)" % [tag, axis.y])
+	var mesh_tip := rig.model.get_node("Tip") as Node3D
+	var mesh := rig.model.get_node("Mesh") as MeshInstance3D
+	var grip_y: float = KatanaRig.SPEC["grip_y"]
+	var grip := mesh.to_global(Vector3(0.0, grip_y, 0.0))
+	_check(mesh_tip.global_position.distance_to(tip.global_position) < 0.001, "%s trail shares the visible tip" % tag)
+	_check(grip.distance_to(rig.to_global(KatanaRig.SPEC["offset"])) < 0.001, "%s blade turns around the existing hand grip" % tag)
