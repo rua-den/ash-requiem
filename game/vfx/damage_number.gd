@@ -11,7 +11,7 @@ const STACK_WINDOW_MS := 160
 const STACK_STEP := 0.6
 const STACK_MAX := 4
 const STACK_ANCHOR_RADIUS := 1.35
-const SCREEN_OFFSET := 0.72
+const SCREEN_OFFSET := 1.18
 static var _bold: FontVariation
 static var _last_spawn_ms := -1000
 static var _stack := 0
