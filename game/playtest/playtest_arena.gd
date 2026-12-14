@@ -183,6 +183,8 @@ func _ready() -> void:
 	results = AshResultsScreen.new()
 	results.restart_requested.connect(restart)
 	results.menu_requested.connect(_to_menu)
+	results.change_loadout_requested.connect(_to_menu)
+	results.retry_requested.connect(restart)
 	add_child(results)
 	if encounter != null:
 		runner = AshEncounterRunner.new(encounter)
@@ -479,9 +481,3 @@ func _on_player_died() -> void:
 			hud.show_death()
 		return
 	_finish("DEFEAT")
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("restart"):
-		restart()
-	elif event is InputEventJoypadButton and event.pressed and event.is_action_pressed("restart") and dead:
-		restart()  # pad: Start pauses while alive (PauseMenu); once dead it restarts

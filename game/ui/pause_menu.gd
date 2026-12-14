@@ -59,7 +59,8 @@ func _ready() -> void:
 	gap.custom_minimum_size = Vector2(0, 14)
 	box.add_child(gap)
 	_resume = _btn(box, "Resume", resume)
-	_btn(box, "Restart tutorial" if PlaytestSession.tutorial else "Restart", _restart)
+	if PlaytestSession.is_training():
+		_btn(box, "Restart tutorial" if PlaytestSession.tutorial else "Restart training", _restart)
 	_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
 	_btn(box, "Main Menu", _menu)
@@ -90,7 +91,7 @@ func is_open() -> bool:
 	return _root.visible
 
 func _input(event: InputEvent) -> void:
-	# Gamepad Start toggles pause; after a Training death it restarts instead (the arena handles that case).
+	# Gamepad Start toggles pause while alive; death results require an explicit Results action.
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
 		var host := get_parent()
 		if enabled and not (host != null and host.get("dead") == true) and not (is_open() and (controls_menu.visible or loadout_picker.visible)):
@@ -170,6 +171,8 @@ func resume() -> void:
 	get_tree().paused = false
 
 func _restart() -> void:
+	if not PlaytestSession.is_training():
+		return
 	_pending_loadout = false  # the reloaded arena reads the saved loadout itself
 	get_tree().paused = false
 	Engine.time_scale = 1.0

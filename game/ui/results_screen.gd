@@ -4,9 +4,14 @@ extends CanvasLayer
 
 signal restart_requested
 signal menu_requested
+signal change_loadout_requested
+signal retry_requested
 
 var restart_button: Button
 var menu_button: Button
+## Semantic aliases for the defeat flow; the same button instances are reused for victory.
+var change_loadout_button: Button
+var retry_button: Button
 var title_label: Label
 var rows: Dictionary = {}
 ## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
@@ -17,6 +22,7 @@ var hero: AshHeroPreview
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
 var _panel: PanelContainer
+var _defeat := false
 const HERO_PANEL_GAP := 16.0
 const HERO_WIDTH_FRACTION := 0.24
 const HERO_MIN_WIDTH := 180.0
@@ -49,6 +55,11 @@ func show_results(stats: Dictionary) -> void:
 	hero.set_dimmed(defeat)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
+	# Defeat deliberately defaults to the loadout path; Retry is available but never the
+	# accidental accept target. Victory keeps the established restart/menu ordering.
+	_defeat = defeat
+	restart_button.text = "CHANGE LOADOUT" if defeat else "RESTART"
+	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	restart_button.grab_focus.call_deferred()
 
 ## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
@@ -171,8 +182,10 @@ func _build_once() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	box.add_child(gap)
-	restart_button = _button(box, "RESTART", func() -> void: restart_requested.emit())
-	menu_button = _button(box, "MAIN MENU", func() -> void: menu_requested.emit())
+	restart_button = _button(box, "RESTART", _on_primary_pressed)
+	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
+	change_loadout_button = restart_button
+	retry_button = menu_button
 	restart_button.focus_neighbor_bottom = restart_button.get_path_to(menu_button)
 	restart_button.focus_neighbor_top = restart_button.get_path_to(menu_button)
 	menu_button.focus_neighbor_bottom = menu_button.get_path_to(restart_button)
@@ -203,3 +216,15 @@ func _button(parent: Node, text: String, callback: Callable) -> Button:
 			callback.call())
 	parent.add_child(b)
 	return b
+
+func _on_primary_pressed() -> void:
+	if _defeat:
+		change_loadout_requested.emit()
+	else:
+		restart_requested.emit()
+
+func _on_secondary_pressed() -> void:
+	if _defeat:
+		retry_requested.emit()
+	else:
+		menu_requested.emit()
