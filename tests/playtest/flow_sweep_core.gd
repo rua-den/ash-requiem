@@ -505,7 +505,7 @@ func _phase_pause(arena: Node, via_loadout: bool, session_pair: Array) -> void:
 		await _tap("attack", true)
 		var available: Array[StringName] = WeaponRegistry.available_ids()
 		for weapon_id in available:
-			if weapon_id != StringName(before[0]):
+			if weapon_id != StringName(before[0]) and (before.size() < 2 or weapon_id != StringName(before[1])):
 				picker.call("choose", 0, weapon_id)
 				break
 		var review: Button = picker.get("_confirm") as Button
