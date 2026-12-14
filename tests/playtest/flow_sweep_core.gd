@@ -595,7 +595,10 @@ func _press_restart(arena: Node) -> Node:
 		var retry: Button = results.get("menu_button") as Button
 		retry.grab_focus()
 		retry.pressed.emit()
-		await _frames(4)
+		for i in 60:
+			await _frames(1)
+			if tree.current_scene != arena:
+				break
 		var fresh_after_retry := await _wait_for_arena()
 		_note("defeat Retry starts a fresh arena", fresh_after_retry != null and fresh_after_retry != arena)
 		_check_clean_state("after defeat retry")
@@ -713,12 +716,17 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 			await _tap_esc()
 			_up("heavy_attack")
 			await _frames(4)
-			await _tap("move_down", true)
-			Engine.time_scale = 0.25  # simulate a slow-motion scale still active when the player restarts
-			await _tap("attack", true)  # Restart
-			await _frames(4)
-			arena = await _wait_for_arena()
-			_check_clean_state("pause->restart")
+			if PlaytestSession.is_training():
+				await _tap("move_down", true)
+				Engine.time_scale = 0.25  # simulate a slow-motion scale still active when the player restarts
+				await _tap("attack", true)  # Restart training
+				await _frames(4)
+				arena = await _wait_for_arena()
+				_check_clean_state("pause->restart")
+			else:
+				await _tap("restart", true)
+				_note("PLAY pause restart remains inert", tree.current_scene == arena and (arena.get("pause_menu") as Node).is_open())
+				await _tap_esc()
 	if arena != null:
 		await _phase_fight(arena, 60)
 		await _phase_random(arena, 60)
