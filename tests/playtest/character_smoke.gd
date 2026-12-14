@@ -255,11 +255,13 @@ func _run() -> void:
 				locked_tags += 1
 		_check(locked_tags == (2 if mode == PlaytestSession.Mode.PLAY else 0), "%s select lock overlays (%d)" % [tag, locked_tags])
 		select.cards[1].pressed.emit()
-		_check(confirmed.is_empty() == (mode == PlaytestSession.Mode.PLAY), "%s select kagari confirm" % tag)
+		_check(confirmed.is_empty(), "%s card selection does not advance" % tag)
 		if mode == PlaytestSession.Mode.PLAY:
 			_check(select.status.text.contains("Unlocks in story"), "PLAY locked message")
 		select.cards[0].pressed.emit()
-		_check(confirmed.has(&"ronin") and CharacterRegistry.selected() == &"ronin", "%s select ronin confirm persists" % tag)
+		_check(confirmed.is_empty() and CharacterRegistry.selected() == &"ronin", "%s card selects without advancing" % tag)
+		select.continue_button.pressed.emit()
+		_check(confirmed.has(&"ronin"), "%s explicit Continue confirms ronin" % tag)
 		select.queue_free()
 		await process_frame
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY

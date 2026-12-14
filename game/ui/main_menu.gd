@@ -10,11 +10,13 @@ var play_button: Button
 var buttons: Array[Button] = []
 var controls_menu: ControlsMenu
 var character_select: CharacterSelect
+var loadout_picker: LoadoutPicker
 var armory: AshArmory
 var skill_tree: AshSkillTreeScreen
 ## Pre-run Vow picker (skill tree flag on only): between fighter select and a non-Training run.
 var vow_picker: VowPicker
 var _pending_mode: int = PlaytestSession.Mode.PLAY
+var _pending_character_id: StringName = &""
 var _box: VBoxContainer
 var _controls_button: Button
 var _armory_button: Button
@@ -41,6 +43,11 @@ func _ready() -> void:
 	character_select.confirmed.connect(_on_character_confirmed)
 	character_select.closed.connect(_on_select_closed)
 	add_child(character_select)
+	loadout_picker = LoadoutPicker.new()
+	loadout_picker.visible = false
+	loadout_picker.applied.connect(_on_run_loadout_applied)
+	loadout_picker.closed.connect(_on_run_loadout_closed)
+	add_child(loadout_picker)
 	armory = AshArmory.new()
 	armory.closed.connect(_on_armory_closed)
 	add_child(armory)
@@ -255,12 +262,37 @@ func open_character_select(mode: int) -> void:
 	_footer.visible = false
 	character_select.open(mode)
 
-func _on_character_confirmed(_id: StringName) -> void:
+func _on_character_confirmed(id: StringName) -> void:
+	_pending_character_id = id
+	character_select.visible = false
+	loadout_picker.call("open_for_run")
+
+func _on_run_loadout_applied(ids: Array) -> void:
+	# The picker saves first; this boundary still rejects stale/invalid ids before any scene change.
+	if not _valid_run_loadout(ids):
+		loadout_picker.visible = true
+		return
+	loadout_picker.visible = false
 	if vow_picker != null and _pending_mode == PlaytestSession.Mode.PLAY:
-		character_select.visible = false
 		vow_picker.open()
 		return
 	_start(_pending_mode)
+
+func _on_run_loadout_closed() -> void:
+	loadout_picker.visible = false
+	character_select.open(_pending_mode)
+
+func _valid_run_loadout(ids: Array) -> bool:
+	if _pending_character_id == &"" or CharacterRegistry.selected() != _pending_character_id or not CharacterRegistry.is_unlocked(_pending_character_id):
+		return false
+	if loadout_picker != null and loadout_picker.has_method("is_run_choice_valid") and not bool(loadout_picker.call("is_run_choice_valid", ids)):
+		return false
+	# WeaponRegistry owns the authoritative id and persistence validation at this boundary.
+	var registry_script := load("res://game/weapons/framework/weapon_registry.gd") as GDScript
+	if registry_script != null and registry_script.has_method("is_valid_loadout_ids"):
+		return bool(registry_script.call("is_valid_loadout_ids", ids))
+	var loadout := WeaponRegistry.load_loadout()
+	return loadout != null and loadout.is_valid()
 
 func _on_select_closed() -> void:
 	_box.visible = true

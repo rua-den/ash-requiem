@@ -23,6 +23,7 @@ const INFO_WIDTH := 340.0
 var mode: int = PlaytestSession.Mode.TRAINING
 var cards: Array[Button] = []
 var back_button: Button
+var continue_button: Button
 var status: Label
 var _serif: Font
 var _previews: Array[Node3D] = []
@@ -51,6 +52,7 @@ var _list: VBoxContainer
 var _stage: Control
 var _skin_stage: Control
 var _info_stage: Control
+var _chosen_id: StringName = &""
 
 func _ready() -> void:
 	visible = false
@@ -131,6 +133,23 @@ func _ready() -> void:
 	back_button.anchor_bottom = 0.04
 	back_button.offset_left = -110.0
 	back_button.offset_bottom = 38.0
+	continue_button = Button.new()
+	continue_button.text = "CONTINUE"
+	continue_button.focus_mode = Control.FOCUS_ALL
+	continue_button.add_theme_font_size_override("font_size", 18)
+	continue_button.add_theme_color_override("font_color", INK)
+	continue_button.add_theme_color_override("font_focus_color", INK)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		continue_button.add_theme_stylebox_override(state, _style(Color(0.12, 0.07, 0.07, 0.72), EMBER if state != "normal" else Color(0.45, 0.32, 0.29, 0.55), 2 if state != "normal" else 1, 10.0))
+	continue_button.pressed.connect(_confirm_choice)
+	add_child(continue_button)
+	continue_button.anchor_left = 0.95
+	continue_button.anchor_right = 0.95
+	continue_button.anchor_top = 0.9
+	continue_button.anchor_bottom = 0.9
+	continue_button.offset_left = -190.0
+	continue_button.offset_right = -20.0
+	continue_button.offset_bottom = 46.0
 
 func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -181,7 +200,9 @@ func open(p_mode: int) -> void:
 	visible = true
 	var focus_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
 	var idx := maxi(CharacterRegistry.ids().find(focus_id), 0)
+	_chosen_id = focus_id
 	_set_cursor(idx)
+	_refresh_continue()
 	cards[idx].grab_focus.call_deferred()
 
 func _close() -> void:
@@ -252,7 +273,7 @@ func _set_cursor(idx: int, build := true) -> void:
 		_info_panels[i].visible = on
 
 func _refresh_chosen() -> void:
-	var chosen_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
+	var chosen_id := _chosen_id
 	for i in cards.size():
 		var on: bool = cards[i].get_meta("character_id") == chosen_id and CharacterRegistry.is_unlocked(chosen_id)
 		_selected_tags[i].visible = on
@@ -601,11 +622,24 @@ func _process(delta: float) -> void:
 func _on_card_pressed(id: StringName) -> void:
 	if not CharacterRegistry.is_unlocked(id):
 		var def := CharacterRegistry.get_def(id)
-		status.text = "%s is locked. Unlocks in story." % def.display_name
+		status.text = "%s is locked. Unlocks in story progression." % def.display_name
 		return
+	_chosen_id = id
 	CharacterRegistry.select(id)
 	_refresh_chosen()
-	confirmed.emit(id)
+	_refresh_continue()
+	status.text = "%s selected. Continue to review loadout." % CharacterRegistry.get_def(id).display_name
+
+func _refresh_continue() -> void:
+	if continue_button == null:
+		return
+	continue_button.disabled = _chosen_id == &"" or not CharacterRegistry.is_unlocked(_chosen_id)
+	continue_button.tooltip_text = "Select an unlocked fighter first." if continue_button.disabled else "Review weapons before entering the lab."
+
+func _confirm_choice() -> void:
+	if _chosen_id == &"" or not CharacterRegistry.is_unlocked(_chosen_id):
+		return
+	confirmed.emit(_chosen_id)
 
 func _focused_index() -> int:
 	return cards.find(get_viewport().gui_get_focus_owner() as Button)
@@ -667,7 +701,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		cards[(idx + 1) % cards.size()].grab_focus()
 	elif InputSettings.is_accept(event):
 		var focused := get_viewport().gui_get_focus_owner() as Button
-		if focused != null:
+		if focused != null and not focused.disabled:
 			focused.pressed.emit()
 	else:
 		return

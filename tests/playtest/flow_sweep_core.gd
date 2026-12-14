@@ -216,6 +216,19 @@ func _enter_arena(menu: Node, id: StringName, training: bool, double_confirm := 
 		_note("locked fighter refuses to start", tree.current_scene == menu and (sel.get("status") as Label).text.contains("locked"))
 		return null
 	await _tap("attack", true)
+	await _frames(2)
+	if sel.get("continue_button") != null:
+		(sel.get("continue_button") as Button).pressed.emit()
+		await _frames(2)
+		var picker: Node = menu.get("loadout_picker")
+		if picker != null and picker.visible and picker.has_method("confirm"):
+			if not bool(picker.call("is_choice_valid")):
+				var available: Array = WeaponRegistry.available_ids()
+				if available.size() >= 2:
+					picker.call("choose", 0, available[0])
+					picker.call("choose", 1, available[1])
+			picker.call("confirm")
+			await _frames(2)
 	if double_confirm:
 		await _tap("attack", true)  # impatient second press while the scene is changing
 		await _tap("attack", true)
