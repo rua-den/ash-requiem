@@ -13,6 +13,7 @@ var _confirm: Button
 var _back: Button
 var _vows: Button
 var _stage: AshArmoryStage
+var _preview_id: StringName = &""
 var _hint: Label
 var _inventory_box: VBoxContainer
 var _replace_box: HBoxContainer
@@ -158,7 +159,7 @@ func _refresh() -> void:
 		_remove_buttons[i].disabled = _reviewing or ids[i] == &"" or (i == 0 and ids[1] == &"")
 		_remove_buttons[i].text = "KEEP ONE SLOT" if i == 0 and ids[1] == &"" else ("EMPTY SLOT %d" % (i + 1) if ids[i] == &"" else "REMOVE SLOT %d" % (i + 1))
 	_refresh_inventory(pool)
-	var preview_id := ids[0] if ids[0] != &"" else (pool[0] if not pool.is_empty() else &"")
+	var preview_id := _preview_id if _preview_id != &"" else (ids[0] if ids[0] != &"" else (pool[0] if not pool.is_empty() else &""))
 	_show_preview(preview_id)
 	if pool.size() < 2:
 		_hint.text = "One weapon available. SLOT 2 may stay EMPTY."
@@ -197,13 +198,14 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		button.disabled = _reviewing or ids.has(id)
 		button.pressed.connect(_inventory_pressed.bind(id))
 		AshUiTheme.style_button(button)
-		var icon := TextureRect.new()
-		icon.texture = _weapon_art(id, def)
-		icon.custom_minimum_size = Vector2(42, 42)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(icon)
+		var art := _weapon_art(id, def)
+		button.icon = art
+		button.expand_icon = true
+		button.icon_max_width = 42
+		if art == null:
+			button.text = "%s\n%s" % [_weapon_glyph(id), _display_name(id).to_upper()]
+		else:
+			button.text = _display_name(id).to_upper()
 		grid.add_child(button)
 	for child in _replace_box.get_children():
 		_replace_box.remove_child(child)
@@ -226,6 +228,7 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 func _inventory_pressed(id: StringName) -> void:
 	if _reviewing or not WeaponRegistry.is_available(id):
 		return
+	_preview_id = id
 	var empty := ids.find(&"")
 	if empty >= 0:
 		ids[empty] = id
@@ -239,6 +242,8 @@ func _inventory_pressed(id: StringName) -> void:
 func _slot_pressed(_slot: int) -> void:
 	if _reviewing or _pending_id != "":
 		return
+	if _slot >= 0 and _slot < ids.size() and ids[_slot] != &"":
+		_preview_id = ids[_slot]
 	var cards: Array[Button] = []
 	_collect_buttons(_inventory_box, cards)
 	if not cards.is_empty():
@@ -400,9 +405,7 @@ func _enter_battle() -> void:
 func _vows_pressed() -> void:
 	if not _run_mode or _pending_id != "" or not is_choice_valid():
 		return
-	var picked: Array = [String(ids[0])] if ids[1] == &"" else [String(ids[0]), String(ids[1])]
-	if WeaponRegistry.save_loadout(picked):
-		vows_requested.emit()
+	vows_requested.emit()
 
 func _back_pressed() -> void:
 	_pending_id = &""

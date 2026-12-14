@@ -517,6 +517,8 @@ func _phase_pause(arena: Node, via_loadout: bool, session_pair: Array) -> void:
 		_note("saved loadout is two distinct weapons", after.size() == 2 and after[0] != after[1])
 		_note("picker apply changed the saved loadout", after != before)
 		await _frames(4)
+	else:
+		_note("PLAY pause has no loadout action", pause.get("_loadout_button") == null and pause.get("loadout_picker") == null)
 	await _frames(10)
 	await _tap_esc()
 	_note("pause closes on ESC", not pause.is_open() and not tree.paused)
@@ -694,7 +696,7 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 	await _phase_issen(arena, 130)
 	await _phase_switch(arena)
 	await _phase_ability(arena, 120)
-	await _phase_pause(arena, flavour % 3 == 0, pair)
+	await _phase_pause(arena, training and flavour % 3 == 0, pair)
 	await _phase_pause_held_keys(arena)
 	await _phase_random(arena, 420)
 	if is_instance_valid(arena) and tree.current_scene == arena:

@@ -61,7 +61,7 @@ func _ready() -> void:
 		add_child(skill_tree)
 		vow_picker = VowPicker.new()
 		vow_picker.visible = false
-		vow_picker.confirmed.connect(func(_ids: Array) -> void: _start(_pending_mode))
+		vow_picker.confirmed.connect(_on_vows_confirmed)
 		vow_picker.closed.connect(func() -> void: loadout_picker.open_for_run())
 		add_child(vow_picker)
 	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
@@ -316,8 +316,17 @@ func _on_vows_requested() -> void:
 		return
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
-	_confirmed_loadout_ids = WeaponRegistry.load_loadout().ids()
+	_confirmed_loadout_ids = loadout_picker.ids.duplicate()
 	vow_picker.open()
+
+func _on_vows_confirmed(_ids: Array) -> void:
+	if not _valid_run_loadout(_confirmed_loadout_ids):
+		loadout_picker.open_for_run()
+		return
+	if not WeaponRegistry.save_loadout(_confirmed_loadout_ids):
+		loadout_picker.open_for_run()
+		return
+	_start(_pending_mode)
 
 func _on_run_loadout_closed() -> void:
 	loadout_picker.visible = false
