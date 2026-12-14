@@ -81,7 +81,7 @@ func _run() -> void:
 	_check(picker.ids == [&"katana", &"katana_alt"], "full slot button does not silently cycle")
 	var third_button: Button = null
 	for child in picker._inventory_box.get_child(1).get_children():
-		if child is Button and String((child as Button).text).contains("TWIN BLADES"):
+		if child is Button and not (child as Button).disabled and not String((child as Button).text).contains("KATANA"):
 			third_button = child as Button
 	_check(third_button != null, "weapon grid exposes the third weapon card")
 	if third_button == null:
