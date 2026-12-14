@@ -22,7 +22,7 @@ var _skill_button: Button
 var _training_button: Button
 var _endless_button: Button
 var tutorial_button: Button
-## Small tag on the TUTORIAL button until the tutorial has been finished once.
+## Small tag on Guided Training until the tutorial has been finished once.
 var new_tag: Label
 var _footer: Label
 
@@ -116,9 +116,9 @@ func _build_menu() -> void:
 	column.add_child(rule)
 	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
 	_spacer(column, 26)
-	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
+	tutorial_button = _add_button(column, "GUIDED TRAINING", "Practice 20 combat lessons, one action at a time.", _on_tutorial)
 	_add_new_tag(tutorial_button)
-	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
+	play_button = _add_button(column, "ENTER THE LAB", "The dead rose from the capital's ashes. Survive three waves.", _on_play)
 	_training_button = _add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)

@@ -404,7 +404,7 @@ func _check_menu_and_arena() -> void:
 	root.add_child(menu)
 	await _ticks(3)
 	var button: Button = menu.tutorial_button
-	_check(button != null and button.text == "TUTORIAL", "main menu has a TUTORIAL button")
+	_check(button != null and button.text == "GUIDED TRAINING", "main menu offers Guided Training")
 	_check(menu.new_tag != null and menu.new_tag.visible, "NEW tag shown until completed")
 	menu.queue_free()
 	await _ticks(2)

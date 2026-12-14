@@ -254,11 +254,17 @@ func _run() -> void:
 			if card.find_child("LockedTag", true, false) != null:
 				locked_tags += 1
 		_check(locked_tags == (2 if mode == PlaytestSession.Mode.PLAY else 0), "%s select lock overlays (%d)" % [tag, locked_tags])
+		var committed: StringName = CharacterRegistry.selected()
 		select.cards[1].pressed.emit()
-		_check(confirmed.is_empty() == (mode == PlaytestSession.Mode.PLAY), "%s select kagari confirm" % tag)
+		_check(confirmed.is_empty() and CharacterRegistry.selected() == committed, "%s card only selects and previews" % tag)
+		_check(select._preview_holders[1].visible and select.enter_button.is_visible_in_tree(), "%s clicked card preview and Enter Fight visible" % tag)
 		if mode == PlaytestSession.Mode.PLAY:
 			_check(select.status.text.contains("Unlocks in story"), "PLAY locked message")
+		else:
+			select.enter_button.pressed.emit()
+			_check(confirmed == [&"kagari"] and CharacterRegistry.selected() == &"kagari", "TRAINING Enter Fight confirms the selected fighter")
 		select.cards[0].pressed.emit()
+		select.enter_button.pressed.emit()
 		_check(confirmed.has(&"ronin") and CharacterRegistry.selected() == &"ronin", "%s select ronin confirm persists" % tag)
 		select.queue_free()
 		await process_frame

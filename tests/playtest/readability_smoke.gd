@@ -43,9 +43,18 @@ func _run() -> void:
 		_check(mark.distance_to(ring) > 2.5, "%s: '!' anchor (%s) is far from the lock ring (%s)" % [kind, str(mark), str(ring)])
 		_check(mark.y > bar_pos.y + 0.4, "%s: '!' floats above the enemy bar (%.2f vs %.2f)" % [kind, mark.y, bar_pos.y])
 		_check(ring.y < 0.3 and bar_pos.distance_to(ring) > 1.5, "%s: lock ring sits at the feet, away from the bar" % kind)
+		if kind == "grunt":
+			var grunt: AshGrunt = e as AshGrunt
+			var origin: Vector3 = grunt.global_position
+			var front: Vector3 = -grunt.global_basis.z
+			_check(grunt.strike_contains(origin + front * 1.7 + Vector3.UP), "grunt strike footprint ignores height")
+			_check(not grunt.strike_contains(origin + front * 1.81) and not grunt.strike_contains(origin - front), "grunt strike footprint excludes dodge slack and the rear")
 		e.queue_free()
 		selector.queue_free()
 		marker.queue_free()
+
+	_check_damage_layout(parent)
+	_check_dodge_cues(parent)
 
 	# The floor has depth (warm mid-dark stone, glowing ritual circle) but its tile-to-tile variance stays mild and
 	# its glow stays below telegraph brightness, so telegraphs and fighters still own the eye.
@@ -53,6 +62,7 @@ func _run() -> void:
 	var fa: Color = floor_mat.get_shader_parameter("stone_a")
 	var fb: Color = floor_mat.get_shader_parameter("stone_b")
 	_check(absf(fa.get_luminance() - fb.get_luminance()) < 0.12 and fa.get_luminance() < 0.45, "floor tiles are mild and mid-dark")
+	_check(float(floor_mat.get_shader_parameter("grid_strength")) < 0.7, "floor seams stay subdued behind overlapping warnings")
 	_check(float(floor_mat.get_shader_parameter("glyph_emit")) <= 1.0 and float(floor_mat.get_shader_parameter("seam_glow")) <= 1.0, "floor glow stays below telegraph brightness")
 
 	# Guard: weapon raised across the body, blue frame softened, perfect guard flashes.
@@ -101,3 +111,81 @@ func _run() -> void:
 	_check(gp.perfect_flashes == 1 and gp.guard_sparks == 1, "guard and perfect guard feedback fire")
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
+
+
+func _check_damage_layout(parent: Node3D) -> void:
+	var camera: Camera3D = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	parent.add_child(camera)
+	camera.position = Vector3(8.0, 8.0, 12.0)
+	camera.look_at(Vector3.ZERO)
+	camera.make_current()
+	var right: Vector3 = camera.global_basis.x
+	var up: Vector3 = camera.global_basis.y
+	var anchor: Vector3 = Vector3(2.0, 2.2, 2.0)
+	var numbers: Array[AshDamageNumber] = []
+	var footprints: Array[Rect2] = []
+	for index: int in range(7):
+		var damage: AshDamageNumber = AshDamageNumber.spawn(parent, anchor, 100.0 + float(index), index == 1, Color.TRANSPARENT, index == 2)
+		if damage == null:
+			_check(false, "floating damage numbers are available")
+			camera.free()
+			return
+		numbers.append(damage)
+		footprints.append(AshDamageNumber._bounds(damage.global_position, damage._size, right, up))
+	var bar_end: float = AshDamageNumber.BAR_HALF_WIDTH
+	var clear: bool = true
+	for index: int in range(footprints.size()):
+		var area: Rect2 = footprints[index]
+		clear = clear and (area.position.x > anchor.dot(right) + bar_end or area.end.x < anchor.dot(right) - bar_end)
+		for earlier: int in range(index):
+			clear = clear and not area.intersects(footprints[earlier])
+	_check(clear, "seven mixed-size labels separate in camera space and clear the widest HP bar")
+	var first: AshDamageNumber = numbers[0]
+	var before: Vector3 = first.global_position
+	first._process(0.1)
+	_check((first.global_position - before).dot(up) > 0.0 and first.modulate.a < 1.0, "standard damage number drifts up and fades")
+	_check(numbers[2].font_size > first.font_size and numbers[2]._life > first._life, "critical emphasis retains larger type and longer lifetime")
+	for number: AshDamageNumber in numbers:
+		number.free()
+
+	var neighbor := AshEnemyBar.new()
+	parent.add_child(neighbor)
+	neighbor.configure(1.68, 0.24, false, true)
+	neighbor.global_position = anchor + right * 1.8 + up * 0.4
+	var beside: AshDamageNumber = AshDamageNumber.spawn(parent, anchor, 27.0)
+	_check(beside.global_position.dot(right) < anchor.dot(right), "spawn leaves room for a neighboring hidden HP bar along the rise")
+	neighbor.set_health(0.5)
+	neighbor._process(0.2)
+	var bars: Array[Rect2] = []
+	neighbor.append_layout_bounds(bars, right, up)
+	beside._process(0.4)
+	var raised: Rect2 = AshDamageNumber._bounds(beside.global_position, beside._size, right, up)
+	_check(neighbor.is_shown() and bars.size() == 2 and not raised.intersects(bars[0]) and not raised.intersects(bars[1]), "rising damage number clears the adjacent visible HP and posture rows")
+	beside.free()
+	neighbor.free()
+	camera.free()
+
+
+func _check_dodge_cues(parent: Node3D) -> void:
+	var normal: AshAttackTelegraph = AshAttackTelegraph.new()
+	parent.add_child(normal)
+	normal.set_progress(0.55, false)
+	var fill_before: float = normal._fill_mat.albedo_color.a
+	_check(not normal._cue_band.visible, "normal windup has an outline without the dodge band")
+	normal.set_progress(0.9, true)
+	_check(normal._cue_band.visible and normal._fill_mat.albedo_color.a > fill_before and normal._mark.modulate == AshAttackTelegraph.CUE_COLOR, "normal cue shows a distinct bright band and mark")
+	normal.set_strike()
+	_check(normal._cue_band.visible and is_equal_approx(normal._fill.scale.x, normal.radius) and normal._fill_mat.albedo_color.a < 0.5, "strike reaches the full threat boundary with a controlled flash")
+	normal.set_progress(0.0, false)
+	_check(not normal._cue_band.visible, "next windup clears the prior cue")
+	normal.free()
+
+	var sweep: AshAttackTelegraph = AshAttackTelegraph.new()
+	sweep.unblockable = true
+	parent.add_child(sweep)
+	sweep.set_progress(0.55, false)
+	var ring_before: float = sweep._ring_b_mat.albedo_color.a
+	sweep.set_progress(0.9, true)
+	_check(sweep._mark.text == "!!" and sweep._ring_b_mat.albedo_color.a > ring_before and sweep._mark.modulate == Color.WHITE, "unblockable cue brightens its double ring and retains the !! glyph")
+	sweep.free()

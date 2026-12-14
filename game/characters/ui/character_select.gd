@@ -23,6 +23,7 @@ const INFO_WIDTH := 340.0
 var mode: int = PlaytestSession.Mode.TRAINING
 var cards: Array[Button] = []
 var back_button: Button
+var enter_button: Button
 var status: Label
 var _serif: Font
 var _previews: Array[Node3D] = []
@@ -42,6 +43,7 @@ var _info_panels: Array[Control] = []
 var _selected_tags: Array[Label] = []
 var _chosen_bars: Array[Control] = []
 var _cursor := 0
+var _selected_id: StringName = &""
 var _time := 0.0
 var _title: Label
 var _mode_line: Label
@@ -131,6 +133,26 @@ func _ready() -> void:
 	back_button.anchor_bottom = 0.04
 	back_button.offset_left = -110.0
 	back_button.offset_bottom = 38.0
+	enter_button = Button.new()
+	enter_button.name = "EnterFight"
+	enter_button.text = "ENTER FIGHT"
+	enter_button.focus_mode = Control.FOCUS_ALL
+	enter_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	enter_button.custom_minimum_size = Vector2(210, 48)
+	AshUiTheme.style_button(enter_button, 20)
+	enter_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	enter_button.add_theme_color_override("font_color", INK)
+	enter_button.add_theme_stylebox_override("normal", AshUiTheme.style(Color("633522"), EMBER, 3, 1))
+	enter_button.pressed.connect(_on_enter_pressed)
+	add_child(enter_button)
+	enter_button.anchor_left = 0.95
+	enter_button.anchor_right = 0.95
+	enter_button.anchor_top = 0.87
+	enter_button.anchor_bottom = 0.87
+	enter_button.offset_left = -210.0
+	enter_button.offset_right = 0.0
+	enter_button.offset_top = 0.0
+	enter_button.offset_bottom = 48.0
 
 func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -168,21 +190,26 @@ func _outline(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 func open(p_mode: int) -> void:
 	mode = p_mode
 	PlaytestSession.mode = p_mode
+	_selected_id = CharacterRegistry.resolve_id(CharacterRegistry.selected())
 	_build_cards()
 	if cards.is_empty():
+		enter_button.disabled = true
 		status.text = "No fighters available."
 		visible = true
-		back_button.grab_focus.call_deferred()
+		_focus_open_button.call_deferred(back_button)
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
 	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   FIGHTERS UNLOCK THROUGH THE STORY"
-	_hint.text = "%s / %s  or  Up / Down  choose     PgUp / PgDn  or  LB / RB  skin     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
+	_hint.text = "Up / Down   Navigate      %s   Select or activate      Tab   Enter Fight      PgUp / PgDn or LB / RB   Skin      Esc   Back" % AshTutorialKeys.both("attack")
 	status.text = ""
 	visible = true
-	var focus_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
-	var idx := maxi(CharacterRegistry.ids().find(focus_id), 0)
+	var idx := maxi(CharacterRegistry.ids().find(_selected_id), 0)
 	_set_cursor(idx)
-	cards[idx].grab_focus.call_deferred()
+	_focus_open_button.call_deferred(cards[idx])
+
+func _focus_open_button(button: Button) -> void:
+	if is_inside_tree() and visible and is_instance_valid(button) and button.is_inside_tree():
+		button.grab_focus()
 
 func _close() -> void:
 	visible = false
@@ -225,9 +252,10 @@ func _build_cards() -> void:
 		var prev := cards[(i - 1 + n) % n]
 		var next := cards[(i + 1) % n]
 		cards[i].focus_neighbor_left = cards[i].get_path_to(prev)
-		cards[i].focus_neighbor_top = cards[i].get_path_to(prev)
+		cards[i].focus_neighbor_top = cards[i].get_path_to(enter_button if i == 0 else prev)
 		cards[i].focus_neighbor_right = cards[i].get_path_to(next)
-		cards[i].focus_neighbor_bottom = cards[i].get_path_to(next)
+		cards[i].focus_neighbor_bottom = cards[i].get_path_to(enter_button if i == n - 1 else next)
+		cards[i].focus_next = cards[i].get_path_to(enter_button)
 		skin_prev_buttons[i].focus_neighbor_right = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
 		skin_prev_buttons[i].focus_neighbor_left = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
 		skin_next_buttons[i].focus_neighbor_left = skin_next_buttons[i].get_path_to(skin_prev_buttons[i])
@@ -236,6 +264,10 @@ func _build_cards() -> void:
 			b.focus_neighbor_top = b.get_path_to(cards[i])
 			b.focus_neighbor_bottom = b.get_path_to(back_button)
 	if n > 0:
+		enter_button.focus_neighbor_top = enter_button.get_path_to(cards[n - 1])
+		enter_button.focus_neighbor_bottom = enter_button.get_path_to(cards[0])
+		enter_button.focus_next = enter_button.get_path_to(back_button)
+		enter_button.focus_previous = enter_button.get_path_to(cards[0])
 		back_button.focus_neighbor_bottom = back_button.get_path_to(cards[0])
 		back_button.focus_neighbor_top = back_button.get_path_to(cards[0])
 	_set_cursor(clampi(_cursor, 0, maxi(n - 1, 0)), false)  # open() picks the real cursor and builds only that preview
@@ -252,11 +284,11 @@ func _set_cursor(idx: int, build := true) -> void:
 		_info_panels[i].visible = on
 
 func _refresh_chosen() -> void:
-	var chosen_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
 	for i in cards.size():
-		var on: bool = cards[i].get_meta("character_id") == chosen_id and CharacterRegistry.is_unlocked(chosen_id)
+		var on: bool = cards[i].get_meta("character_id") == _selected_id
 		_selected_tags[i].visible = on
 		_chosen_bars[i].visible = on
+	enter_button.disabled = _selected_id == &"" or not CharacterRegistry.is_unlocked(_selected_id)
 
 func _fill_stage(host: Control) -> Control:
 	var c := Control.new()
@@ -599,13 +631,23 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ input
 
 func _on_card_pressed(id: StringName) -> void:
+	_set_cursor(CharacterRegistry.ids().find(id))
 	if not CharacterRegistry.is_unlocked(id):
 		var def := CharacterRegistry.get_def(id)
 		status.text = "%s is locked. Unlocks in story." % def.display_name
 		return
-	CharacterRegistry.select(id)
+	_selected_id = id
+	status.text = ""
 	_refresh_chosen()
-	confirmed.emit(id)
+
+func _on_enter_pressed() -> void:
+	if not visible or enter_button.disabled:
+		return
+	if not CharacterRegistry.is_unlocked(_selected_id) or not CharacterRegistry.select(_selected_id):
+		status.text = "Could not select this fighter."
+		return
+	enter_button.disabled = true
+	confirmed.emit(_selected_id)
 
 func _focused_index() -> int:
 	return cards.find(get_viewport().gui_get_focus_owner() as Button)
@@ -657,11 +699,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		idx = _cursor
 	if event.is_action_pressed("ui_cancel"):
 		_close()
-	elif _is_step(event, [&"move_left", &"ui_left", &"move_up", &"ui_up"]):
+	elif _is_step(event, [&"move_up", &"ui_up", &"move_down", &"ui_down"]):
+		var focused := get_viewport().gui_get_focus_owner() as Control
+		var up: bool = _is_step(event, [&"move_up", &"ui_up"])
+		if focused != null:
+			var next := focused.get_node_or_null(focused.focus_neighbor_top if up else focused.focus_neighbor_bottom) as Control
+			if next != null:
+				next.grab_focus()
+	elif _is_step(event, [&"move_left", &"ui_left"]):
 		if cards.is_empty():
 			return
 		cards[(idx - 1 + cards.size()) % cards.size()].grab_focus()
-	elif _is_step(event, [&"move_right", &"ui_right", &"move_down", &"ui_down"]):
+	elif _is_step(event, [&"move_right", &"ui_right"]):
 		if cards.is_empty():
 			return
 		cards[(idx + 1) % cards.size()].grab_focus()

@@ -46,7 +46,10 @@ var _player: Node
 var _sword: Node3D
 var _grip: Transform3D
 var _hidden_arm: Array[MeshInstance3D] = []
+var _offhand_rig: WeaponRig
 var _offhand_hand: Node3D
+var _right_palm: Vector3 = Vector3.ZERO
+var _left_palm: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	process_priority = 1000
@@ -68,6 +71,8 @@ func _ready() -> void:
 	_apply_materials(visual)
 	hand_attachment = _attach(hand_bone, "HandRight")
 	offhand_attachment = _attach(offhand_bone, "HandLeft")
+	_right_palm = SkeletalBowPose.palm_local(skeleton, skeleton.find_bone(hand_bone), "r")
+	_left_palm = SkeletalBowPose.palm_local(skeleton, skeleton.find_bone(offhand_bone), "l")
 	_grip = Transform3D(Basis.from_euler(grip_rotation_degrees * (PI / 180.0)), grip_position)
 	_player = _find_player()
 	var body := get_parent()
@@ -185,24 +190,43 @@ func _mount_weapons() -> void:
 		_sword.global_transform = _hand_transform(hand_attachment, _grip)
 	if offhand_attachment == null:
 		return
-	if _offhand_hand == null or not is_instance_valid(_offhand_hand) or not _offhand_hand.is_inside_tree():
-		_offhand_hand = _find_offhand_hand()
+	if not is_instance_valid(_offhand_rig) or not _offhand_rig.is_visible_in_tree():
+		_offhand_rig = null
+		_offhand_hand = null
+		_find_offhand_hand()
 	if _offhand_hand != null:
 		_offhand_hand.global_transform = _hand_transform(offhand_attachment, _grip)
 
-func _find_offhand_hand() -> Node3D:
+## Anatomical palm origin for grips whose mesh is authored around a closed fist.
+func palm_position(left: bool) -> Vector3:
+	var attachment: BoneAttachment3D = offhand_attachment if left else hand_attachment
+	if attachment == null:
+		return global_position
+	var palm_local: Vector3 = _left_palm if left else _right_palm
+	return attachment.global_transform * palm_local
+
+## Extra wearable anchors read the final pose after skeleton modifiers.
+func wearable_attachment(bone: String) -> BoneAttachment3D:
+	var attachment_name: String = "Wearable_" + bone
+	var anchor := skeleton.get_node_or_null(attachment_name) as BoneAttachment3D
+	return anchor if anchor != null else _attach(bone, attachment_name)
+
+func _find_offhand_hand() -> void:
 	var off := _player.get_node_or_null(OFFHAND_PATH) as Node3D
 	if off == null:
-		return null
-	var hand := off.find_child(OFFHAND_HAND, true, false) as Node3D
-	if hand == null:
-		return null
-	for arm in off.find_children("*", "MeshInstance3D", true, false):
+		return
+	for child: Node in off.get_children():
+		if child is WeaponRig and (child as WeaponRig).is_visible_in_tree():
+			_offhand_rig = child as WeaponRig
+			break
+	if _offhand_rig == null:
+		return
+	_offhand_hand = _offhand_rig.find_child(OFFHAND_HAND, true, false) as Node3D
+	for arm in _offhand_rig.find_children("*", "MeshInstance3D", true, false):
 		var mesh := arm as MeshInstance3D
 		var parent := String(mesh.get_parent().name)
 		if mesh.visible and OFFHAND_ARM_MESHES.has(String(mesh.name)) and (parent == "LArm" or parent == "LFore"):
 			mesh.visible = false
-	return hand
 
 static func _hand_transform(attachment: Node3D, grip: Transform3D) -> Transform3D:
 	var t := attachment.global_transform
