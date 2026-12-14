@@ -135,6 +135,8 @@ func _run() -> void:
 	root.add_child(player)
 	player.set_loadout(WeaponRegistry.load_loadout())
 	await _frames(5)
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	PlaytestSession.tutorial = false
 	var pause: Node = (load("res://game/ui/pause_menu.gd") as GDScript).new()
 	root.add_child(pause)
 	pause.player = player
@@ -159,6 +161,7 @@ func _run() -> void:
 	await _frames(20)
 	var arena_player: Node = arena.get("player")
 	_check(arena_player != null and arena_player.weapon_loadout != null and _ids(arena_player.weapon_loadout) == ["katana_alt", "katana"], "new arena applies the saved loadout")
+	_check(arena.get("pause_menu").get("loadout_picker") == null and arena.get("pause_menu").get("_loadout_button") == null, "PLAY pause has no loadout picker")
 
 	# Controls list carries the rebinding row.
 	_check(InputSettings.tracked_actions().has("weapon_switch") and InputMap.has_action("weapon_switch"), "weapon_switch is a rebindable action")
