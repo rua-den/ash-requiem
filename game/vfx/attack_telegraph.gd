@@ -18,8 +18,8 @@ const FILL_MIN := 0.03
 const FILL_RANGE := 0.14
 const BASE_ALPHA := 0.03
 const BASE_ALPHA_CUE_BONUS := 0.04
-const STRIKE_FILL_ALPHA := 0.4
-const STRIKE_BASE_ALPHA := 0.18
+const STRIKE_FILL_ALPHA := 0.26
+const STRIKE_BASE_ALPHA := 0.12
 ## The grunt's "ARMOR" label sits at y 3.2, right where the "!" is; while that label shows the "!" rises this much so they stack.
 ## (Proper fix: move the label to y 4.3 in game/enemy/grunt.gd _armor_label.position, then set this to 0.)
 const ARMOR_MARK_LIFT := 1.1
@@ -183,7 +183,7 @@ func set_strike() -> void:
 	_fill.scale = Vector3(radius, 1.0, radius)
 	_fill_mat.albedo_color = Color(1, 1, 1, STRIKE_FILL_ALPHA)
 	_base_mat.albedo_color = Color(1, 1, 1, STRIKE_BASE_ALPHA)
-	_edge_mat.albedo_color = Color(1, 1, 1, 1)
+	_edge_mat.albedo_color = Color(1, 1, 1, 0.82)
 	if unblockable:
 		_ring_a_mat.albedo_color = Color(1, 1, 1, 1)
 		_ring_b_mat.albedo_color = Color(1, 1, 1, 1)

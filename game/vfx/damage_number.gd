@@ -10,9 +10,12 @@ const CRIT_LIFETIME := 0.85
 const STACK_WINDOW_MS := 160
 const STACK_STEP := 0.6
 const STACK_MAX := 4
+const STACK_ANCHOR_RADIUS := 1.35
+const SCREEN_OFFSET := 0.72
 static var _bold: FontVariation
 static var _last_spawn_ms := -1000
 static var _stack := 0
+static var _last_anchor := Vector3.INF
 
 var _age := 0.0
 var _rise := 1.6
@@ -33,11 +36,12 @@ static func spawn(parent: Node, pos: Vector3, amount: float, big := false, color
 	if parent == null or not is_instance_valid(parent) or not GameSettings.damage_numbers_enabled():
 		return null
 	var now := Time.get_ticks_msec()
-	if now - _last_spawn_ms <= STACK_WINDOW_MS:
+	if now - _last_spawn_ms <= STACK_WINDOW_MS and _last_anchor.distance_to(pos) <= STACK_ANCHOR_RADIUS:
 		_stack = mini(_stack + 1, STACK_MAX)
 	else:
 		_stack = 0
 	_last_spawn_ms = now
+	_last_anchor = pos
 	var n := AshDamageNumber.new()
 	n.text = str(int(round(amount)))
 	n.font = number_font()
@@ -63,11 +67,21 @@ static func spawn(parent: Node, pos: Vector3, amount: float, big := false, color
 		n._pop = 0.6
 	elif big:
 		n._rise = 2.4
-	n._drift = randf_range(-0.5, 0.5)
+	n._drift = randf_range(-0.22, 0.22)
 	parent.add_child(n)
-	var off := Vector3((1.0 if _stack % 2 == 0 else -1.0) * randf_range(0.15, 0.6) * (1.0 if _stack > 0 else randf_range(-1.0, 1.0)), _stack * STACK_STEP, randf_range(-0.3, 0.3))
+	# Offset in camera space so the number clears the enemy silhouette and health bar in
+	# every accepted camera yaw. The bounded lateral offset keeps off-center targets on screen.
+	var side := 1.0 if _stack % 2 == 0 else -1.0
+	var off := _camera_offset(parent, side * (SCREEN_OFFSET + 0.18 * _stack), _stack * STACK_STEP)
 	n.global_position = pos + off
 	return n
+
+static func _camera_offset(parent: Node, lateral: float, vertical: float) -> Vector3:
+	var camera := parent.get_viewport().get_camera_3d() if parent.get_viewport() != null else null
+	if camera == null:
+		return Vector3(lateral, vertical, 0.0)
+	var basis := camera.global_transform.basis
+	return basis.x.normalized() * lateral + basis.y.normalized() * vertical
 
 func _process(delta: float) -> void:
 	_age += delta
