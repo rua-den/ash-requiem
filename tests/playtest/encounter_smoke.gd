@@ -123,6 +123,21 @@ func _test_stats() -> void:
 	_check(sum["issen_true"] == 2 and sum["issen_deflect"] == 1 and sum["issen_chain"] == 1, "issen counts by kind")
 	_check(is_equal_approx(sum["damage_taken"], 15.5) and sum["hits_taken"] == 2, "only hits count as damage taken")
 	_check(sum["rank"] == "B" and sum["max_combo"] == 7 and sum["kills"] == 1 and sum["time"] == 61.0, "highest rank / max combo retained")
+	var fatal := AshRunStats.new()
+	fatal.on_damaged({"outcome": "hit", "damage": 3.0, "health": 4.0, "attack": "prior_strike", "tick": 10})
+	fatal.on_damaged({"outcome": "hit", "damage": 12.0, "health": 0.0, "attack": "caster_bolt", "tick": 11})
+	var fatal_sum := fatal.summary(8.0, "DEFEAT")
+	_check(fatal_sum["defeat_attack"] == "caster_bolt" and fatal_sum["defeat_damage"] == 12.0 and fatal_sum["defeat_tick"] == 11,
+		"fatal result records the exact lethal hit, not the preceding hit")
+	fatal.reset()
+	fatal.on_damaged({"outcome": "hit", "damage": 9.0, "health": 0.0})
+	var neutral_sum := fatal.summary(2.0, "DEFEAT")
+	_check(neutral_sum["defeat_attack"] == "" and neutral_sum["defeat_damage"] == 9.0,
+		"missing fatal metadata stays neutral")
+	fatal.reset()
+	var victory_sum := fatal.summary(2.0, "VICTORY")
+	_check(victory_sum["defeat_attack"] == "" and victory_sum["defeat_damage"] == 0.0 and victory_sum["defeat_tick"] == -1,
+		"reset clears defeat context before victory")
 
 # --- full run through the real arena -------------------------------------------------------------
 

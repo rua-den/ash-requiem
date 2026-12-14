@@ -20,6 +20,22 @@ func summarize(outcome: String, elapsed: float, player: Node, souls: AshSoulDire
 	_settle_economy(summary, souls, enemies_alive, outcome == "VICTORY")
 	return summary
 
+## Adds the last wave and readable defeat copy after the arena has settled the run.
+func add_defeat_context(summary: Dictionary, wave: int) -> void:
+	summary["wave"] = wave
+	if String(summary.get("outcome", "")) != "DEFEAT":
+		return
+	var attack := String(summary.get("defeat_attack", ""))
+	if attack == "caster_bolt":
+		summary["defeat_reason"] = "DEFEATED BY CASTER BOLT"
+		summary["defeat_tip"] = "Dodge through the red bolt cue."
+	elif not attack.is_empty():
+		summary["defeat_reason"] = "DEFEATED BY ENEMY STRIKE"
+		summary["defeat_tip"] = "Read the attack cue, then dodge or guard."
+	else:
+		summary["defeat_reason"] = "DEFEATED"
+		summary["defeat_tip"] = "Read the attack cue, then dodge or guard."
+
 ## Vows taken this run go into the summary and the loadout hash. With none (flag off, Training) nothing is added.
 func _note_vows(summary: Dictionary, player: Node) -> void:
 	var vow_ids := VowRun.ids()
