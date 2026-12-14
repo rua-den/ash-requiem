@@ -36,7 +36,7 @@ func _run() -> void:
 	_check(menu.get("hero") == null, "main menu still has no hero after deferred build delay")
 	_check(menu.find_children("*", "AshHeroPreview", true, false).is_empty(), "main menu never constructs AshHeroPreview")
 	_check(menu.find_children("*", "SubViewport", true, false).is_empty(), "main menu has no 3D preview viewport after deferred delay")
-	_check(menu.get_viewport().gui_get_focus_owner() == menu.get("tutorial_button"), "fresh profile focuses TUTORIAL first")
+	_check(menu.get_viewport().gui_get_focus_owner() == menu.get("tutorial_button"), "fresh profile focuses GUIDED TRAINING first")
 	var box: Control = menu.get("_box")
 	box.visible = false
 	await _frames(2)
