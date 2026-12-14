@@ -26,14 +26,34 @@ func _init() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	var wash := ColorRect.new()
+	wash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	wash.color = Color(0.015, 0.01, 0.025, 0.82)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wash)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-370, -340)
+	panel.size = Vector2(740, 680)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.02, 0.035, 0.94)
+	panel_style.border_color = Color(0.35, 0.25, 0.23, 0.8)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(4)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	move_child(wash, get_child_count() - 1)
+	move_child(panel, get_child_count() - 1)
+	move_child(center, get_child_count() - 1)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(380, 0)
-	box.add_theme_constant_override("separation", 8)
+	box.custom_minimum_size = Vector2(680, 0)
+	box.add_theme_constant_override("separation", 4)
 	center.add_child(box)
 	var title := Label.new()
 	title.text = "L O A D O U T"
 	title.add_theme_font_override("font", AshUiTheme.serif())
-	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_font_size_override("font_size", 32)
 	title.add_theme_color_override("font_color", AshUiTheme.INK)
 	box.add_child(title)
 	_hint = Label.new()
@@ -49,6 +69,7 @@ func _init() -> void:
 		_slot_buttons.append(b)
 		var remove := Button.new()
 		remove.text = "REMOVE SLOT %d" % (i + 1)
+		remove.custom_minimum_size = Vector2(0, 26)
 		AshUiTheme.style_button(remove)
 		remove.pressed.connect(remove_slot.bind(i))
 		box.add_child(remove)
@@ -156,6 +177,7 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		var button := Button.new()
 		var def := WeaponRegistry.get_def(id)
 		button.text = (_display_name(id) + "  |  " + _summary(def)) if def != null else String(id)
+		button.custom_minimum_size = Vector2(0, 30)
 		button.disabled = _reviewing or ids.has(id)
 		button.pressed.connect(_inventory_pressed.bind(id))
 		AshUiTheme.style_button(button)
@@ -236,12 +258,17 @@ func _summary(def: WeaponDef) -> String:
 	var reach: Dictionary = stats.get("reach", {}) as Dictionary
 	var max_range := float(reach.get("max_m", 0.0))
 	var role := "Melee"
+	var ranged := def.id == &"bow"
 	for action in def.actions:
 		if action != null and (action.tags.has(&"projectile") or action.tags.has(&"ranged")):
-			role = "Ranged"
+			ranged = true
 			break
+	if ranged:
+		role = "Ranged"
 	if not def.grapple_action_ids.is_empty():
 		role = "Control"
+	if ranged:
+		return "%s  |  projectile reach  |  %s" % [role, def.epithet if def.epithet != "" else "Style"]
 	return "%s  |  %.1fm range  |  %s" % [role, max_range, def.epithet if def.epithet != "" else "Style"]
 
 ## Compact rating bars of the weapons currently in the two slots.
@@ -323,21 +350,29 @@ func _back_pressed() -> void:
 		return
 	_close()
 
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
+
 func _input(event: InputEvent) -> void:
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	if event.keycode == KEY_ESCAPE:
+		_mark_input_handled()
 		_back_pressed()
-		get_viewport().set_input_as_handled()
 		return
-	var focus := get_viewport().gui_get_focus_owner() as Button
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+	var focus := viewport.gui_get_focus_owner() as Button
 	if focus == null:
 		return
 	var buttons: Array[Button] = [_slot_buttons[0], _slot_buttons[1], _confirm, _back]
 	var dir := InputSettings.nav_direction(event)
 	if dir != 0 and not event.is_action_pressed("ui_up") and not event.is_action_pressed("ui_down"):
 		buttons[(maxi(buttons.find(focus), 0) + dir + buttons.size()) % buttons.size()].grab_focus()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_J or event.is_action_pressed("attack")) and not focus.disabled:
+		_mark_input_handled()
 		focus.pressed.emit()
-		get_viewport().set_input_as_handled()
