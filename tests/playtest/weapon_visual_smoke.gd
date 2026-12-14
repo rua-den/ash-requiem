@@ -186,10 +186,20 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	await _frames(6)
 	var expected_basis := model._hand_transform(model.hand_attachment, model._grip).basis
 	_check(sword.global_transform.basis.get_rotation_quaternion().angle_to(expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral grip basis while mounted" % tag)
+	if weapon == &"katana" or weapon == &"twin_blades":
+		# A neutral blade must read as a held weapon in the arena, not edge-on across
+		# the waist. Check the live model's tip axis, not the parent hand basis.
+		var tip := rig.find_child("Tip", true, false) as Node3D
+		var tip_axis := (tip.global_position - rig.global_position).normalized() if tip != null else Vector3.ZERO
+		_check(tip != null and absf(tip_axis.y) > 0.25, "%s neutral blade has readable elevation" % tag)
 	if off_hand != null:
 		await _frames(6)
 		var off_expected_basis := model._hand_transform(model.offhand_attachment, model._grip).basis
 		_check(off_hand.global_transform.basis.get_rotation_quaternion().angle_to(off_expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral offhand grip basis while mounted" % tag)
+		if weapon == &"twin_blades":
+			var off_tip := live_off.find_child("Tip", true, false) as Node3D
+			var off_axis := (off_tip.global_position - off_hand.global_position).normalized() if off_tip != null else Vector3.ZERO
+			_check(off_tip != null and absf(off_axis.y) > 0.25, "%s neutral offhand blade has readable elevation" % tag)
 	if presenter != null:
 		presenter.set_physics_process(presenter_was_physics)
 		presenter.process_mode = presenter_process_mode
