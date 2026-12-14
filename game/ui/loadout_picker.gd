@@ -11,7 +11,6 @@ var _slot_buttons: Array[Button] = []
 var _confirm: Button
 var _back: Button
 var _hint: Label
-var _ratings_row: HBoxContainer
 var _inventory_box: VBoxContainer
 var _replace_box: HBoxContainer
 var _remove_buttons: Array[Button] = []
@@ -98,10 +97,6 @@ func _init() -> void:
 	AshUiTheme.style_button(_back)
 	_back.pressed.connect(_back_pressed)
 	box.add_child(_back)
-	_ratings_row = HBoxContainer.new()
-	_ratings_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ratings_row.add_theme_constant_override("separation", 24)
-	box.add_child(_ratings_row)
 
 func open() -> void:
 	_run_mode = false
@@ -151,7 +146,6 @@ func _refresh() -> void:
 		_remove_buttons[i].disabled = _reviewing or ids[i] == &"" or (i == 0 and ids[1] == &"")
 		_remove_buttons[i].text = "KEEP ONE SLOT" if i == 0 and ids[1] == &"" else ("EMPTY SLOT %d" % (i + 1) if ids[i] == &"" else "REMOVE SLOT %d" % (i + 1))
 	_refresh_inventory(pool)
-	_refresh_ratings()
 	if pool.size() < 2:
 		_hint.text = "One weapon available — SLOT 2 may stay EMPTY."
 	else:
@@ -278,18 +272,6 @@ func _summary(def: WeaponDef) -> String:
 	if ranged:
 		return "%s  |  projectile reach  |  %s" % [role, def.epithet if def.epithet != "" else "Style"]
 	return "%s  |  %.1fm range  |  %s" % [role, max_range, def.epithet if def.epithet != "" else "Style"]
-
-## Compact rating bars of the weapons currently in the two slots.
-func _refresh_ratings() -> void:
-	for child in _ratings_row.get_children():
-		_ratings_row.remove_child(child)
-		child.free()
-	for i in 2:
-		var def := WeaponRegistry.get_def(ids[i]) if ids[i] != &"" else null
-		if def == null:
-			continue
-		var stats := AshWeaponStats.for_weapon(def)
-		_ratings_row.add_child(AshStatWidgets.compact_ratings(String(stats["display_name"]), stats["ratings"], AshWeaponStats.RATING_KEYS))
 
 func is_choice_valid() -> bool:
 	if ids.size() != 2 or ids[0] == &"":
