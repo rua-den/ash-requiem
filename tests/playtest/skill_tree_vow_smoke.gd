@@ -310,9 +310,16 @@ func _test_main_menu_flow() -> void:
 	_check(menu.vow_picker != null and not menu.vow_picker.visible, "flag on: the menu owns a hidden Vow picker")
 	menu._pending_mode = PlaytestSession.Mode.PLAY
 	menu.character_select.open(PlaytestSession.Mode.PLAY)
+	CharacterRegistry.select(&"warden")
 	menu._on_character_confirmed(&"warden")
 	await _frames(2)
-	_check(menu.vow_picker.visible and not menu.character_select.visible, "fighter confirm opens the Vow picker for a run")
+	_check(menu.loadout_picker.visible and not menu.character_select.visible, "fighter Continue opens the loadout review")
+	var review: Button = menu.loadout_picker.get("_confirm") as Button
+	review.pressed.emit()
+	await _frames(1)
+	review.pressed.emit()
+	await _frames(2)
+	_check(menu.vow_picker.visible and not menu.loadout_picker.visible, "Enter Battle opens the Vow picker for a run")
 	menu.vow_picker._close()
 	await _frames(2)
 	_check(not menu.vow_picker.visible and menu.character_select.visible, "Back from the picker returns to fighter select")
