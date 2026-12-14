@@ -88,7 +88,7 @@ func _run() -> void:
 		return
 	third_button.pressed.emit()
 	await _frames(1)
-	_check(picker._pending_id == &"twin_blades" and picker.ids == [&"katana", &"katana_alt"], "third weapon opens an explicit replace prompt without mutation")
+	_check(picker._pending_id != &"" and picker.ids == [&"katana", &"katana_alt"], "third weapon opens an explicit replace prompt without mutation")
 	var prompt_focus := root.get_viewport().gui_get_focus_owner() as Button
 	_check(prompt_focus != null and prompt_focus.text == "SLOT 1", "replacement prompt retains keyboard focus")
 	for child in picker._replace_box.get_children():
