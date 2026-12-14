@@ -25,6 +25,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
+	candidate.tree_exiting.connect(_drop_dummy)
+	candidate.tree_entered.connect(_restore_dummy.bind(candidate))
 	if readout != null:
 		readout.visible = overlay != null and overlay.visible
 	if p3_f02_human_capture:
@@ -32,6 +34,22 @@ func _ready() -> void:
 		log_file = FileAccess.open(log_path, FileAccess.WRITE)
 		if log_file == null: push_error("P3-F02 unable to open human capture: %s" % log_path)
 		else: _emit({"event": "begin", "feature_id": "P3-F02", "capture": "human", "log_path": log_path, "actual_log_path": ProjectSettings.globalize_path(log_path), "overlay_initially_hidden": overlay.visible if overlay != null else false, "readout_initially_visible": readout.visible if readout != null else false})
+
+func _drop_dummy() -> void:
+	# Remove the node from the selector's roster before the next player step.
+	selector.configure(player.motor, camera_rig, [])
+	candidate = null
+	dummy_receiver = null
+	p3_dummy_mesh = null
+	p3_last_reaction_tick = 0
+
+func _restore_dummy(dummy: AshTargetCandidate) -> void:
+	if dummy.get_parent() != self:
+		return
+	candidate = dummy
+	dummy_receiver = dummy.get_node("HitReceiver")
+	p3_dummy_mesh = dummy.get_node("Mesh")
+	selector.configure(player.motor, camera_rig, [dummy])
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and log_file != null:
@@ -69,6 +87,12 @@ func _inject_tick_input(tick: int) -> void:
 		_schedule_key(tick, KEY_J if p3_f02_light_replay else KEY_K, false)
 
 func _update_readout(state: Dictionary) -> void:
+	if dummy_receiver == null:
+		_update_f10_state()
+		readout.visible = overlay != null and overlay.visible
+		readout.text = "ASH REQUIEM — P3-F02 HEAVY BRANCH LAB\nDUMMY 101 UNAVAILABLE\nSTEP %s   PHASE %s" % [
+			String(state.get("action_id", "")), String(state.get("phase", "neutral"))]
+		return
 	super._update_readout(state)
 	if readout != null:
 		readout.visible = overlay != null and overlay.visible
@@ -80,6 +104,18 @@ func _update_readout(state: Dictionary) -> void:
 			readout.text += "\nK HEAVY WINDOW OPEN"
 		if p3_dummy_mesh != null and dummy_receiver != null and dummy_receiver.is_feedback_held() and String(dummy_receiver.last_event.get("style_event", "")) == "heavy_finish_hit":
 			p3_dummy_mesh.scale = Vector3.ONE * 1.25
+
+func reset_p3_lab() -> void:
+	if dummy_receiver != null:
+		super.reset_p3_lab()
+		return
+	player.reset_player()
+	player.motor.global_position = p3_spawn_position
+	p3_input_schedule.clear()
+	p3_last_pose = "neutral"
+	p3_last_reaction_tick = 0
+	if reaction_marker != null:
+		reaction_marker.rotation = Vector3.ZERO
 
 func _emit(row: Dictionary) -> void:
 	# Preserve inherited P3-F01/P2 authority fields; add only F02-owned identity.

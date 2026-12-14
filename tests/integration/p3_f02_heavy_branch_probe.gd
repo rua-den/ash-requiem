@@ -71,7 +71,8 @@ func _run_t03() -> void:
 	_check("P3-F02-T03", reserved.before.queue == "light_finish" and reserved.before.local_tick >= 14 and reserved.action == "heavy_finish" and reserved.queue == "" and reserved.edge_sequences.size() == 2, "earlier J reservation exists before eligible K and K clears it with ordered edges: %s" % str(reserved))
 	_check("P3-F02-T03", reserved_invalid.before.queue == "light_finish" and reserved_invalid.action == "light_follow" and reserved_invalid.queue == "light_finish", "ineligible K preserves the valid J reservation: %s" % str(reserved_invalid))
 	_check("P3-F02-T03", queued_start.before.queue == "light_finish" and queued_start.before.local_tick >= 15 and queued_start.action == "light_finish" and queued_start.precondition == "light_follow" and queued_start.reason == "one_start_per_tick", "queued light owns the natural-start step and rejects K without heavy replacement: %s" % str(queued_start))
-	_check("P3-F02-T03", live_rows.all(func(row): return row.get("pass", false)), "live target/whiff/focus/reset cleanup witnesses pass: %s" % str(live_rows))
+	for row in live_rows:
+		_check("P3-F02-T03", row.get("pass", false), "live cleanup witness: %s" % str(row))
 
 func _route(heavy: bool) -> Dictionary:
 	var lab := await _spawn(); var player: Node = lab.get_node("Player"); var receiver: HitReceiver = lab.get_node("Dummy/HitReceiver"); var damages: Array = []; var styles: Array = []; var instances: Array = []; var event_ids: Array = []; var last := 0; var before := 0
@@ -359,6 +360,9 @@ func _live_cleanup_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	rows.append(await _live_receiver_disabled_before_k())
 	rows.append(await _live_whiff_after_heavy_start())
+	for free_dummy in [false, true]:
+		for after_start in [false, true]:
+			rows.append(await _live_dummy_removal(free_dummy, after_start))
 	rows.append(await _live_focus_during_heavy())
 	rows.append(await _live_focus_after_j_reservation())
 	rows.append(await _live_reset_after_heavy_contact())
@@ -410,6 +414,97 @@ func _live_whiff_after_heavy_start() -> Dictionary:
 	lab.queue_free()
 	await get_tree().process_frame
 	return row
+
+func _live_dummy_removal(free_dummy: bool, after_start: bool) -> Dictionary:
+	var lab := await _spawn()
+	var player: Node = lab.get_node("Player")
+	var dummy := lab.get_node("Dummy")
+	var receiver: HitReceiver = dummy.get_node("HitReceiver")
+	var removal_tick := 79 if after_start else 75
+	for tick in range(1, removal_tick):
+		lab._inject_tick_input(tick)
+		await get_tree().physics_frame
+	var before := _live_snapshot(player, receiver)
+	var expected_action := "heavy_finish" if after_start else "light_follow"
+	var expected_instance := 3 if after_start else 2
+	var prepared: bool = before.action == expected_action and before.instance == expected_instance \
+		and before.hits == 2 and is_equal_approx(before.health, 78.0) and player._target_available
+	if after_start:
+		prepared = prepared and player.action_runner.snapshot().phase == "startup"
+
+	if free_dummy:
+		dummy.queue_free()
+	else:
+		lab.remove_child(dummy)
+
+	var accepted_contacts := 0
+	var ghost_hold := false
+	var same_instance_until_neutral := true
+	var queue_stayed_empty := true
+	var saw_recovery := false
+	var k_decision: Dictionary = {}
+	var k_consume_tick := -1
+	var k_consumed_in_window := false
+	for tick in range(removal_tick, 122):
+		lab._inject_tick_input(tick)
+		await get_tree().physics_frame
+		var state: Dictionary = player.action_runner.snapshot()
+		accepted_contacts += player.melee_hitbox.last_events.size()
+		ghost_hold = ghost_hold or player.melee_hitbox.is_feedback_held()
+		queue_stayed_empty = queue_stayed_empty and state.queued_destination == &""
+		if state.action_id != &"":
+			same_instance_until_neutral = same_instance_until_neutral \
+				and String(state.action_id) == expected_action and state.instance_id == expected_instance
+			saw_recovery = saw_recovery or state.phase == "recovery"
+		if not after_start and k_decision.is_empty() and state.last_decision.get("action") == &"heavy_attack":
+			k_decision = state.last_decision
+			k_consume_tick = player.physics_tick
+			k_consumed_in_window = state.elapsed_seconds >= 0.25 and state.elapsed_seconds < 0.35
+
+	var finished: Dictionary = player.action_runner.snapshot()
+	var removed := not is_instance_valid(dummy)
+	if not free_dummy:
+		removed = is_instance_valid(dummy) and not dummy.is_inside_tree() \
+			and receiver.hit_count == before.hits and is_equal_approx(receiver.health, before.health)
+	var selected: int = int(lab.selector.get_selection_snapshot().get("selected_id", 0))
+	var missing_readout: bool = lab.readout.text.contains("DUMMY 101 UNAVAILABLE")
+	var rejected_or_recovered: bool = saw_recovery if after_start else (
+		k_consumed_in_window and k_decision.get("reason") == "cancel_ineligible")
+	var target_cleared: bool = selected == 0 and not player._target_available
+	var finished_clean: bool = finished.action_id == &"" and finished.instance_id == 0 \
+		and finished.queued_destination == &"" and player.collector.peek_edges().is_empty()
+	_press_real(KEY_R, true)
+	await get_tree().physics_frame
+	_press_real(KEY_R, false)
+	await get_tree().physics_frame
+	var reset: Dictionary = player.action_runner.snapshot()
+	var reset_clean: bool = reset.last_decision.get("reason") == "player_reset" \
+		and reset.action_id == &"" and reset.queued_destination == &""
+
+	var reattached_health: Variant = null
+	if not free_dummy:
+		lab.add_child(dummy)
+		_press_real(KEY_R, true)
+		_press_real(KEY_R, false)
+		for tick in range(1, 121):
+			lab._inject_tick_input(tick)
+			await get_tree().physics_frame
+		reattached_health = receiver.health
+		reset_clean = reset_clean and receiver.hit_count == 3 and is_equal_approx(receiver.health, 54.0)
+
+	var mode := "queue_free" if free_dummy else "remove_child"
+	var when := "during_heavy_startup" if after_start else "before_k"
+	var passed := prepared and removed and target_cleared and missing_readout and rejected_or_recovered \
+		and same_instance_until_neutral and queue_stayed_empty and accepted_contacts == 0 \
+		and not ghost_hold and finished_clean and reset_clean
+	lab.queue_free()
+	await get_tree().process_frame
+	return {"case": "%s_%s" % [mode, when], "before": before, "removed": removed,
+		"selected_after": selected, "target_cleared": target_cleared, "missing_readout": missing_readout,
+		"k_decision": k_decision, "k_consume_tick": k_consume_tick, "k_consumed_in_window": k_consumed_in_window,
+		"saw_recovery": saw_recovery, "same_instance_until_neutral": same_instance_until_neutral,
+		"queue_stayed_empty": queue_stayed_empty, "accepted_contacts_after": accepted_contacts, "held_after": ghost_hold, "finished_clean": finished_clean,
+		"reset_clean": reset_clean, "reattached_health": reattached_health, "pass": passed}
 
 func _live_focus_during_heavy() -> Dictionary:
 	var lab := await _spawn()
