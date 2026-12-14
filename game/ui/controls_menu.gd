@@ -75,6 +75,16 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
 
+	_section(list, "Visuals & Motion")
+	shake_slider = _add_slider(list, "Camera shake", GameSettings.shake_percent(), func(v: float) -> void: GameSettings.set_shake_percent(int(v)))
+	_effects_opt = _add_option(list, "Effects intensity")
+	for n in GameSettings.EFFECTS_NAMES:
+		_effects_opt.add_item(n)
+	_effects_opt.item_selected.connect(func(i: int) -> void: GameSettings.set_effects_level(i))
+	_numbers_button = _add_button(list, "", _toggle_numbers)
+	_rumble_button = _add_button(list, "", _toggle_rumble)
+	_rumble_slider = _add_slider(list, "Rumble intensity", GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)))
+
 	_section(list, "Key bindings")
 	_add_column_heads(list)
 	var group := ""
@@ -117,16 +127,6 @@ func _ready() -> void:
 	_confirm_box.add_child(_confirm_label)
 	_keep_button = _add_button(_confirm_box, "Keep", _on_keep)
 	_revert_button = _add_button(_confirm_box, "Revert", _on_revert)
-
-	_section(list, "Settings")
-	shake_slider = _add_slider(list, "Camera shake", GameSettings.shake_percent(), func(v: float) -> void: GameSettings.set_shake_percent(int(v)))
-	_effects_opt = _add_option(list, "Effects intensity")
-	for n in GameSettings.EFFECTS_NAMES:
-		_effects_opt.add_item(n)
-	_effects_opt.item_selected.connect(func(i: int) -> void: GameSettings.set_effects_level(i))
-	_numbers_button = _add_button(list, "", _toggle_numbers)
-	_rumble_button = _add_button(list, "", _toggle_rumble)
-	_rumble_slider = _add_slider(list, "Rumble intensity", GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)))
 
 	_section(list, "Audio")
 	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:

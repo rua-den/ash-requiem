@@ -141,7 +141,7 @@ func _build_menu() -> void:
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
-	_footer.text = "DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT"
+	_footer.text = "ENTER / %s  confirm     DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT" % InputSettings.get_binding_text("attack")
 	if not GameSettings.tutorial_completed():
 		_footer.text = "NEW HERE?  START WITH THE TUTORIAL   /   " + _footer.text
 	_footer.add_theme_font_size_override("font_size", 12)

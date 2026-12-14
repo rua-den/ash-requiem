@@ -7,7 +7,7 @@ extends RefCounted
 
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
-const HIT_FLASH_SECONDS := 0.08
+const HIT_FLASH_SECONDS := 0.06
 const PUNCH_SECONDS := 0.14
 
 ## Every body/accent ShaderMaterial (dissolve targets).
@@ -130,7 +130,7 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 		tint = Color(1, 1, 1)
 		tint_w = 1.0
 		glow = Color(1, 1, 1)
-		energy = 5.0
+		energy = 3.2
 	# Only push the uniforms when the look changed (or a status tint is being blended on top).
 	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
 	var key := [tint, tint_w, glow, energy]

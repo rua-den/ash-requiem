@@ -23,6 +23,8 @@ const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
 var _panel: PanelContainer
 var _defeat := false
+var _defeat_reason_label: Label
+var _defeat_tip_label: Label
 const HERO_PANEL_GAP := 16.0
 const HERO_WIDTH_FRACTION := 0.24
 const HERO_MIN_WIDTH := 180.0
@@ -51,6 +53,14 @@ func show_results(stats: Dictionary) -> void:
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
 	_time_name_label.text = "SURVIVAL TIME" if defeat else "CLEAR TIME"
 	_put("kills", str(int(stats.get("kills", 0))))
+	_put("wave", str(int(stats.get("wave", 0))))
+	_defeat_reason_label.visible = defeat
+	_defeat_tip_label.visible = defeat
+	_defeat_reason_label.text = String(stats.get("defeat_reason", "DEFEATED"))
+	_defeat_tip_label.text = "TIP: %s" % String(stats.get("defeat_tip", "Read the attack cue, then dodge or guard."))
+	for key in ["true", "deflect", "chain"]:
+		var value := int(stats.get("issen_%s" % key, 0))
+		(rows[key] as Label).get_parent().visible = not defeat or value > 0
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
 	hero.set_dimmed(defeat)
 	_shown_msec = Time.get_ticks_msec()
@@ -157,9 +167,22 @@ func _build_once() -> void:
 	title_label.add_theme_font_size_override("font_size", 44)
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title_label)
+	_defeat_reason_label = Label.new()
+	_defeat_reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defeat_reason_label.add_theme_font_size_override("font_size", 19)
+	_defeat_reason_label.add_theme_color_override("font_color", AshUiTheme.CRIMSON)
+	_defeat_reason_label.visible = false
+	box.add_child(_defeat_reason_label)
+	_defeat_tip_label = Label.new()
+	_defeat_tip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defeat_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_defeat_tip_label.add_theme_font_size_override("font_size", 16)
+	_defeat_tip_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	_defeat_tip_label.visible = false
+	box.add_child(_defeat_tip_label)
 	for entry in [["rank", "HIGHEST STYLE"], ["combo", "MAX COMBO"], ["true", "TRUE ISSEN"],
 			["deflect", "DEFLECT ISSEN"], ["chain", "CHAIN ISSEN"], ["damage", "DAMAGE TAKEN"],
-			["time", "CLEAR TIME"], ["kills", "KILLS"]]:
+			["time", "CLEAR TIME"], ["wave", "WAVE REACHED"], ["kills", "KILLS"]]:
 		var row := HBoxContainer.new()
 		box.add_child(row)
 		var name_label := Label.new()

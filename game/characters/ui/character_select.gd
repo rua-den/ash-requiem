@@ -196,7 +196,7 @@ func open(p_mode: int) -> void:
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
 	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   FIGHTERS UNLOCK THROUGH THE STORY"
-	_hint.text = "%s / %s  or  Up / Down  choose     PgUp / PgDn  or  LB / RB  skin     %s  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
+	_hint.text = "%s / %s  or  Up / Down  choose     PgUp / PgDn  or  LB / RB  skin     Enter / %s  select     Continue  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
 	status.text = ""
 	visible = true
 	var focus_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())

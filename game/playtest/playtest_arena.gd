@@ -413,6 +413,7 @@ func _finish(outcome: String) -> void:
 		player.get("collector").set_process_input(false)  # no attack/jump presses reach combat after the run ends
 		player.get("collector").reset_input()
 	_last_summary = _settlement.summarize(outcome, elapsed, player, souls, grunts.size())
+	_settlement.add_defeat_context(_last_summary, wave)
 	if results != null:
 		results.show_results(_last_summary)
 
