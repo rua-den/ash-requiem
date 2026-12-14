@@ -422,7 +422,7 @@ func _live_dummy_removal(free_dummy: bool, after_start: bool) -> Dictionary:
 	var receiver: HitReceiver = dummy.get_node("HitReceiver")
 	var removal_tick := 79 if after_start else 75
 	for tick in range(1, removal_tick):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
 	var before := _live_snapshot(player, receiver)
 	var expected_action := "heavy_finish" if after_start else "light_follow"
@@ -446,7 +446,7 @@ func _live_dummy_removal(free_dummy: bool, after_start: bool) -> Dictionary:
 	var k_consume_tick := -1
 	var k_consumed_in_window := false
 	for tick in range(removal_tick, 122):
-		lab._inject_tick_input(tick)
+		lab._inject_tick_input(tick); Input.flush_buffered_events()
 		await get_tree().physics_frame
 		var state: Dictionary = player.action_runner.snapshot()
 		accepted_contacts += player.melee_hitbox.last_events.size()
@@ -487,7 +487,7 @@ func _live_dummy_removal(free_dummy: bool, after_start: bool) -> Dictionary:
 		_press_real(KEY_R, true)
 		_press_real(KEY_R, false)
 		for tick in range(1, 121):
-			lab._inject_tick_input(tick)
+			lab._inject_tick_input(tick); Input.flush_buffered_events()
 			await get_tree().physics_frame
 		reattached_health = receiver.health
 		reset_clean = reset_clean and receiver.hit_count == 3 and is_equal_approx(receiver.health, 54.0)
