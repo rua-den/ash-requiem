@@ -434,6 +434,15 @@ func _check_menu_and_arena() -> void:
 	var menu3: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu3)
 	await _ticks(3)
+	# `_start` is guarded by the same persisted loadout boundary as a real Training run.
+	CharacterRegistry.select(CharacterRegistry.selected())
+	menu3.set("_pending_character_id", CharacterRegistry.selected())
+	var training_ids: Array = []
+	for def in WeaponRegistry.load_loadout().slots:
+		if def != null:
+			training_ids.append(String(def.id))
+	menu3.set("_confirmed_loadout_ids", training_ids)
+	menu3.set("_run_loadout_confirmed", true)
 	menu3._start(PlaytestSession.Mode.TRAINING)
 	await _ticks(10)
 	_check(not PlaytestSession.tutorial, "starting Training clears the tutorial flag")
