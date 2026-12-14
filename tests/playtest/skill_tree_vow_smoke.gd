@@ -324,7 +324,7 @@ func _test_main_menu_flow() -> void:
 	_check(not menu.vow_picker.visible and menu.loadout_picker.visible, "Back from Vows returns to loadout")
 	menu.loadout_picker._confirm.pressed.emit()
 	await _frames(4)
-	_check(menu.current_scene == null or menu.vow_picker.visible == false, "direct Enter Battle starts without a Vow gate")
+	_check(not menu.vow_picker.visible and not menu.loadout_picker.visible, "direct Enter Battle starts without a Vow gate")
 	_check(menu.vow_picker.confirmed.get_connections().size() > 0, "confirming the picker starts the run")
 	menu.queue_free()
 	await _frames(2)
