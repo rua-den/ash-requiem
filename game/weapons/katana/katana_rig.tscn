@@ -4,6 +4,7 @@
 
 [node name="KatanaRig" type="Node3D"]
 script = ExtResource("1_katana")
+sword_rotation_degrees = Vector3(0, 0, 0)
 trail_base = NodePath("TrailBase")
 trail_tip = NodePath("TrailTip")
 

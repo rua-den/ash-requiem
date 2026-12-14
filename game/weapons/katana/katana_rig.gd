@@ -33,61 +33,30 @@ const FIGHTER_BLADE := {
 }
 const TRAIL_BASE_FRACTION := 0.3  # of the visible blade, from the grip
 const FLARE_DECAY := 4.0
-## Rotate only the blade's edge plane about its own centerline. Main's hilt,
-## hand mount, tip and trail all stay in place. The roll starts inside the guard.
-const BLADE_ROLL_DEGREES := -56.0
-const BLADE_SEAT_Y := 1.817
-const BLADE_CLEAR_Y := 2.042
-const BLADE_SURFACES := ["Red", "LightRed"]
-static var _rolled_blade_mesh: ArrayMesh
+
+## Edit on KatanaRig in katana_rig.tscn. Local X/Y/Z, degrees.
+## Zero is the stock pose; this rotates the entire sword around the grip.
+@export var sword_rotation_degrees := Vector3.ZERO
 
 var model: Node3D
 var _flare := 0.0
 
 func _ready() -> void:
 	model = AshWeaponModel.build(SPEC)
-	var mesh := model.get_node_or_null("Mesh") as MeshInstance3D
-	if mesh != null:
-		_roll_blade_only(mesh)
+	var grip: Vector3 = SPEC["offset"]
+	var turn := Basis.from_euler(sword_rotation_degrees * (PI / 180.0))
+	var around_grip := Transform3D(turn, grip - turn * grip)
+	model.transform = around_grip
 	add_child(model)
+	var model_tip := model.get_node_or_null("Tip") as Marker3D
+	if model_tip == null:
+		return
 	var base := get_node_or_null(trail_base) as Node3D
 	var tip := get_node_or_null(trail_tip) as Node3D
 	if base != null:
-		base.position = (model.get_node("Tip") as Node3D).position * TRAIL_BASE_FRACTION
+		base.position = around_grip * (model_tip.position * TRAIL_BASE_FRACTION)
 	if tip != null:
-		tip.position = (model.get_node("Tip") as Node3D).position
-
-## Install before the mesh enters the renderer; preserve the existing tint overrides.
-func _roll_blade_only(node: MeshInstance3D) -> void:
-	var source := node.mesh
-	if _rolled_blade_mesh == null:
-		_rolled_blade_mesh = _make_rolled_blade(source)
-	var materials: Array[Material] = []
-	for surface in source.get_surface_count():
-		materials.append(node.get_surface_override_material(surface))
-	node.mesh = _rolled_blade_mesh
-	for surface in materials.size():
-		node.set_surface_override_material(surface, materials[surface])
-
-static func _make_rolled_blade(source: Mesh) -> ArrayMesh:
-	var result := ArrayMesh.new()
-	for surface in source.get_surface_count():
-		var arrays := source.surface_get_arrays(surface)
-		var material := source.surface_get_material(surface)
-		if material != null and material.resource_name in BLADE_SURFACES:
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for i in vertices.size():
-				var weight := smoothstep(BLADE_SEAT_Y, BLADE_CLEAR_Y, vertices[i].y)
-				var roll := Basis(Vector3.UP, deg_to_rad(BLADE_ROLL_DEGREES) * weight)
-				vertices[i] = roll * vertices[i]
-				if i < normals.size():
-					normals[i] = roll * normals[i]
-			arrays[Mesh.ARRAY_VERTEX] = vertices
-			arrays[Mesh.ARRAY_NORMAL] = normals
-		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		result.surface_set_material(surface, material)
-	return result
+		tip.position = around_grip * model_tip.position
 
 func on_equipped(_player: Node) -> void:
 	visible = true

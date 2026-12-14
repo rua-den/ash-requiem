@@ -24,34 +24,29 @@ func _check(condition: bool, label: String) -> void:
 		_failures.append(label)
 		print("FAIL ", label)
 
-func _check_katana_blade_only(rig: KatanaRig, base: Node3D, tip: Node3D) -> void:
-	var visual := rig.model.get_node("Mesh") as MeshInstance3D
-	var original_model := AshWeaponModel.build(KatanaRig.SPEC)
-	var original := original_model.get_node("Mesh") as MeshInstance3D
-	_check(visual.transform.is_equal_approx(original.transform), "katana keeps the stock mesh mount")
-	var original_tip := original_model.get_node("Tip") as Marker3D
-	_check(tip.position.is_equal_approx(original_tip.position) and base.position.is_equal_approx(original_tip.position * KatanaRig.TRAIL_BASE_FRACTION),
-		"katana roll keeps the stock tip and trail anchors")
-	var expected_surfaces := true
-	var changed_vertices := 0
-	var stock := original.mesh
-	var rolled := visual.mesh
-	for surface in stock.get_surface_count():
-		var a: PackedVector3Array = stock.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-		var b: PackedVector3Array = rolled.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-		var source_mat := stock.surface_get_material(surface)
-		var is_blade := source_mat != null and source_mat.resource_name in KatanaRig.BLADE_SURFACES
-		if a.size() != b.size():
-			expected_surfaces = false
-			continue
-		for i in a.size():
-			var weight := smoothstep(KatanaRig.BLADE_SEAT_Y, KatanaRig.BLADE_CLEAR_Y, a[i].y) if is_blade else 0.0
-			var expected := Basis(Vector3.UP, deg_to_rad(KatanaRig.BLADE_ROLL_DEGREES) * weight) * a[i]
-			expected_surfaces = expected_surfaces and expected.is_equal_approx(b[i])
-			if not a[i].is_equal_approx(b[i]):
-				changed_vertices += 1
-	_check(expected_surfaces and changed_vertices > 0, "katana rotates only blade vertices; grip, guard and pommel remain stock")
-	original_model.free()
+func _check_whole_sword_tuning() -> void:
+	var scene := load("res://game/weapons/katana/katana_rig.tscn") as PackedScene
+	var stock := scene.instantiate() as KatanaRig
+	var tuned := scene.instantiate() as KatanaRig
+	tuned.sword_rotation_degrees = Vector3(13.0, -17.0, 29.0)
+	root.add_child(stock)
+	root.add_child(tuned)
+	var grip: Vector3 = KatanaRig.SPEC["offset"]
+	var turn := Basis.from_euler(tuned.sword_rotation_degrees * (PI / 180.0))
+	_check(stock.model.transform.is_equal_approx(Transform3D.IDENTITY), "zero Katana rotation restores the stock model pose")
+	_check((tuned.model.transform * grip).is_equal_approx(grip), "tuning keeps the grip point fixed in rig space")
+	_check(tuned.model.transform.basis.is_equal_approx(turn), "tuning rotates the whole Katana model, not a blade surface")
+	var stock_mesh := stock.model.get_node("Mesh") as MeshInstance3D
+	var tuned_mesh := tuned.model.get_node("Mesh") as MeshInstance3D
+	_check(tuned_mesh.mesh == stock_mesh.mesh and tuned_mesh.transform.is_equal_approx(stock_mesh.transform),
+		"tuning leaves the shared blade, guard, hilt and pommel mesh unchanged")
+	_check((tuned.model.transform * stock.get_node(stock.trail_base).position).is_equal_approx(tuned.get_node(tuned.trail_base).position),
+		"trail base rotates with the whole sword")
+	var model_tip := tuned.model.get_node("Tip") as Marker3D
+	_check((tuned.model.transform * model_tip.position).is_equal_approx(tuned.get_node(tuned.trail_tip).position),
+		"trail tip matches the tuned model tip")
+	stock.queue_free()
+	tuned.queue_free()
 
 func _frames(count: int) -> void:
 	for i in count:
@@ -87,6 +82,7 @@ func _run() -> void:
 		await _frames(4)
 		for weapon in WEAPONS:
 			await _check_weapon(player, character, weapon)
+	_check_whole_sword_tuning()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 	print("WEAPON_VISUAL_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
@@ -245,8 +241,6 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	if base == null or tip == null:
 		return
 	_check(base.global_position.distance_to(tip.global_position) > 0.25, "%s trail markers span the weapon (%.2f m)" % [tag, base.global_position.distance_to(tip.global_position)])
-	if weapon == &"katana" and character == &"ronin":
-		_check_katana_blade_only(rig as KatanaRig, base, tip)
 	if weapon == &"twin_blades":
 		var trail_axis := (tip.global_position - base.global_position).normalized()
 		_check(trail_axis.y > 0.75, "%s neutral blade has readable elevation (trail y=%.3f)" % [tag, trail_axis.y])
