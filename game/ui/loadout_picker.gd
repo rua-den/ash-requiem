@@ -205,8 +205,6 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.add_theme_constant_override("icon_max_width", 46)
 		button.add_theme_font_size_override("font_size", 13)
-		if art == null:
-			button.text = "%s\n%s" % [_weapon_glyph(id), _display_name(id).to_upper()]
 		grid.add_child(button)
 	for child in _replace_box.get_children():
 		_replace_box.remove_child(child)
@@ -307,15 +305,6 @@ func _summary(def: WeaponDef) -> String:
 	if ranged:
 		return "%s  |  projectile reach  |  %s" % [role, def.epithet if def.epithet != "" else "Style"]
 	return "%s  |  %.1fm range  |  %s" % [role, max_range, def.epithet if def.epithet != "" else "Style"]
-
-func _weapon_glyph(id: StringName) -> String:
-	match id:
-		&"katana": return "⚔"
-		&"gauntlets": return "✦"
-		&"twin_blades": return "⚔  ⚔"
-		&"chain_whip": return "⌁"
-		&"bow": return "➶"
-	return "◆"
 
 func _weapon_art(id: StringName, def: WeaponDef) -> Texture2D:
 	var art_path := "res://game/ui/art/loadout/%s.png" % String(id)
