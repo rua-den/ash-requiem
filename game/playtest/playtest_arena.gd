@@ -481,3 +481,12 @@ func _on_player_died() -> void:
 			hud.show_death()
 		return
 	_finish("DEFEAT")
+
+## Training keeps its deliberate restart affordance; Combat Lab/Endless must finish through Results.
+func _unhandled_input(event: InputEvent) -> void:
+	if not training or not dead:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("restart"):
+		restart()
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		restart()
