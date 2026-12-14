@@ -44,7 +44,7 @@ func _init() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, 46)
 		AshUiTheme.style_button(b)
-		b.pressed.connect(cycle.bind(i))
+		b.pressed.connect(_slot_pressed.bind(i))
 		box.add_child(b)
 		_slot_buttons.append(b)
 		var remove := Button.new()
@@ -124,10 +124,11 @@ func _refresh() -> void:
 			var def := WeaponRegistry.get_def(ids[i])
 			if def != null:
 				_slot_buttons[i].text += "\n" + _summary(def)
-		_slot_buttons[i].disabled = pool.is_empty()
-	_confirm.disabled = not is_choice_valid()
-	for remove in _remove_buttons:
-		remove.disabled = _reviewing
+		_slot_buttons[i].disabled = pool.is_empty() or _reviewing or _pending_id != &""
+	_confirm.disabled = not is_choice_valid() or _pending_id != &""
+	for i in 2:
+		_remove_buttons[i].disabled = _reviewing or ids[i] == &"" or (i == 0 and ids[1] == &"")
+		_remove_buttons[i].text = "KEEP ONE SLOT" if i == 0 and ids[1] == &"" else ("EMPTY SLOT %d" % (i + 1) if ids[i] == &"" else "REMOVE SLOT %d" % (i + 1))
 	_refresh_inventory(pool)
 	_refresh_ratings()
 	if pool.size() < 2:
@@ -164,7 +165,7 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		child.free()
 	if _pending_id != &"":
 		var prompt := Label.new()
-		prompt.text = "REPLACE %s IN WHICH SLOT?" % _display_name(_pending_id).to_upper()
+		prompt.text = "REPLACE WHICH SLOT WITH %s?" % _display_name(_pending_id).to_upper()
 		_replace_box.add_child(prompt)
 		for slot in 2:
 			var replace := Button.new()
@@ -187,6 +188,15 @@ func _inventory_pressed(id: StringName) -> void:
 	else:
 		_pending_id = id
 		call_deferred("_refresh")
+		call_deferred("_focus_replace_slot")
+
+func _slot_pressed(_slot: int) -> void:
+	if _reviewing or _pending_id != "":
+		return
+	for child in _inventory_box.get_children():
+		if child is Button and not (child as Button).disabled:
+			(child as Button).grab_focus()
+			return
 
 func _replace_pending(slot: int) -> void:
 	if _pending_id == &"" or slot < 0 or slot > 1:
@@ -198,9 +208,22 @@ func _replace_pending(slot: int) -> void:
 func _cancel_replace() -> void:
 	_pending_id = &""
 	call_deferred("_refresh")
+	call_deferred("_focus_after_replace")
+
+func _focus_replace_slot() -> void:
+	for child in _replace_box.get_children():
+		if child is Button and (child as Button).text == "SLOT 1":
+			(child as Button).grab_focus()
+			return
+
+func _focus_after_replace() -> void:
+	if is_instance_valid(_confirm) and not _confirm.disabled:
+		_confirm.grab_focus()
 
 func remove_slot(slot: int) -> void:
 	if _reviewing or slot < 0 or slot > 1:
+		return
+	if slot == 0 and ids[1] == &"":
 		return
 	if slot == 0 and ids[1] != &"":
 		ids[0] = ids[1]
@@ -251,6 +274,8 @@ func choose(slot: int, id: StringName) -> bool:
 
 ## Cycles a slot to the next available weapon that the other slot does not hold.
 func cycle(slot: int) -> void:
+	if _reviewing or _pending_id != "":
+		return
 	var pool := WeaponRegistry.available_ids()
 	if pool.is_empty():
 		return
@@ -263,7 +288,7 @@ func cycle(slot: int) -> void:
 
 ## Saves the choice (WeaponRegistry.save_loadout) and emits `applied`. False when the pick is invalid.
 func confirm() -> bool:
-	if not is_choice_valid():
+	if _run_mode or _pending_id != "" or not is_choice_valid():
 		return false
 	var picked: Array = [String(ids[0])]
 	if ids[1] != &"":
@@ -274,14 +299,14 @@ func confirm() -> bool:
 	return true
 
 func _review() -> void:
-	if not is_choice_valid():
+	if _pending_id != "" or not is_choice_valid():
 		return
 	_reviewing = true
 	_refresh()
 	_confirm.grab_focus()
 
 func _enter_battle() -> void:
-	if not _reviewing or not is_choice_valid():
+	if not _reviewing or _pending_id != "" or not is_choice_valid():
 		return
 	var picked: Array = [String(ids[0])] if ids[1] == &"" else [String(ids[0]), String(ids[1])]
 	if not WeaponRegistry.save_loadout(picked):

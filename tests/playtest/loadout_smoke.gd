@@ -77,6 +77,8 @@ func _run() -> void:
 	_check(picker.ids[1] != picker.ids[0] and picker.is_choice_valid(), "cycling never duplicates the other slot")
 	# Inventory controls require an explicit replacement choice when both slots are full.
 	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
+	picker._slot_buttons[0].pressed.emit()
+	_check(picker.ids == [&"katana", &"katana_alt"], "full slot button does not silently cycle")
 	var third_button := picker._inventory_box.get_child(3) as Button # title + katana + twin_blades (alt is also listed)
 	for child in picker._inventory_box.get_children():
 		if child is Button and String((child as Button).text).begins_with("TWIN BLADES"):
@@ -89,7 +91,9 @@ func _run() -> void:
 			(child as Button).pressed.emit()
 	_check(picker._pending_id == &"" and picker.ids == [&"katana", &"katana_alt"], "replace prompt cancel keeps both slots")
 	picker._remove_buttons[0].pressed.emit()
+	await _frames(1)
 	_check(picker.ids == [&"katana_alt", &""], "removing slot 1 promotes slot 2")
+	_check(picker._remove_buttons[0].disabled, "last remaining slot cannot be removed")
 	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
 	_check(picker.confirm() and applied.size() == 1 and applied[0] == ["katana", "katana_alt"], "confirm saves and emits applied")
 	_check(_ids(WeaponRegistry.load_loadout()) == ["katana", "katana_alt"], "picker result persisted")
@@ -105,6 +109,7 @@ func _run() -> void:
 	run_picker.open_for_run()
 	run_picker.ids = [&"bow", &"katana"] as Array[StringName]
 	var before_review := _ids(WeaponRegistry.load_loadout())
+	_check(not run_picker.confirm(), "public confirm cannot bypass run review")
 	run_picker._confirm.pressed.emit()
 	_check(run_picker._reviewing and not run_picker._confirm.disabled and run_applied.is_empty() and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == before_review, "run review button does not save, apply or close")
 	var escape := InputEventKey.new()
