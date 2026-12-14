@@ -332,6 +332,26 @@ func _test_main_menu_flow() -> void:
 	_check(menu.vow_picker.confirmed.get_connections().size() > 0, "confirming the picker starts the run")
 	menu.queue_free()
 	await _frames(2)
+	# A single equipped weapon must survive the optional Vow boundary unchanged.
+	var single_menu := (load(MENU) as PackedScene).instantiate()
+	root.add_child(single_menu)
+	await _frames(2)
+	single_menu._pending_mode = PlaytestSession.Mode.PLAY
+	single_menu.character_select.open(PlaytestSession.Mode.PLAY)
+	CharacterRegistry.select(&"warden")
+	single_menu._on_character_confirmed(&"warden")
+	await _frames(2)
+	single_menu.loadout_picker.ids = [&"bow", &""] as Array[StringName]
+	single_menu.loadout_picker.call("_refresh")
+	(single_menu.loadout_picker.get("_vows") as Button).pressed.emit()
+	await _frames(1)
+	_check(single_menu.vow_picker.visible and single_menu.loadout_picker.ids == [&"bow", &""], "one-weapon draft opens optional Vows")
+	single_menu.vow_picker.confirm()
+	await _frames(4)
+	_check(WeaponRegistry.load_loadout().ids() == [&"bow"], "one-weapon Vow begin saves only the equipped weapon")
+	_check(not single_menu.vow_picker.visible, "one-weapon Vow begin launches the run")
+	single_menu.queue_free()
+	await _frames(2)
 	_flag_off()
 
 # --- arena -------------------------------------------------------------------------------------------
