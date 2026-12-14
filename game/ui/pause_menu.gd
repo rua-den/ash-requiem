@@ -61,7 +61,8 @@ func _ready() -> void:
 	_resume = _btn(box, "Resume", resume)
 	if PlaytestSession.is_training():
 		_btn(box, "Restart tutorial" if PlaytestSession.tutorial else "Restart training", _restart)
-	_loadout_button = _btn(box, "Loadout", _on_loadout)
+	if PlaytestSession.is_training():
+		_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
 	_btn(box, "Main Menu", _menu)
 	_btn(box, "Quit", func(): get_tree().quit())
@@ -134,6 +135,8 @@ func _on_controls_closed() -> void:
 	_controls_button.grab_focus()
 
 func _on_loadout() -> void:
+	if not PlaytestSession.is_training():
+		return
 	_box.visible = false
 	loadout_picker.open()
 

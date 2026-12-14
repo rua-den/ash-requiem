@@ -426,6 +426,8 @@ func _to_menu() -> void:
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
 
 func _on_change_loadout_requested() -> void:
+	if not PlaytestSession.is_training():
+		return
 	PlaytestSession.return_to_picker = true
 	_to_menu()
 
