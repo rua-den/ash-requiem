@@ -7,7 +7,6 @@ signal hit_taken(grunt, event: Dictionary)
 
 const ATTACK_RANGE := 1.8
 const ARMOR_COLOR := AshEnemyBodyPresenter.ARMOR_COLOR
-const HIT_FLASH_SECONDS := AshEnemyBodyPresenter.HIT_FLASH_SECONDS
 const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
 const YANK_DISTANCE := 1.2
 
@@ -91,7 +90,9 @@ func _ready() -> void:
 	if telegraph != null:
 		telegraph.visible = false
 	_look.stagger_label = _look.make_label(self, "STAGGER", 96, 24, Color(0.35, 0.65, 1.0), Color(0.0, 0.05, 0.3), 2.6)
-	_look.armor_label = _look.make_label(self, "ARMOR", 80, 20, Color(0.85, 0.9, 1.0), Color(0.1, 0.12, 0.18), 3.2)
+	_look.armor_label = _look.make_label(self, "ARMOR", 74, 18, Color(0.85, 0.9, 1.0), Color(0.1, 0.12, 0.18), 3.0)
+	_look.armor_label.pixel_size = 0.007
+	_look.armor_label.render_priority = 9
 
 func _build_bar() -> void:
 	var bar := AshEnemyBar.new()
@@ -383,15 +384,26 @@ func _player_dodging_through() -> bool:
 		return false
 	return String(_player.get_state_label()) == "dodge" and bool(_player.get_feedback_state().get("invulnerable", false))
 
+## Normal strike footprint. Dodge-through slack affects outcome reporting, not the threat area.
+func strike_contains(target_position: Vector3) -> bool:
+	var to_target: Vector3 = _flat_strike_offset(target_position)
+	return to_target.length() <= ATTACK_RANGE and _strike_in_front(to_target)
+
+
+func _flat_strike_offset(target_position: Vector3) -> Vector3:
+	var origin: Vector3 = global_position
+	return Vector3(target_position.x - origin.x, 0.0, target_position.z - origin.z)
+
+
+func _strike_in_front(to_target: Vector3) -> bool:
+	var front: Vector3 = -global_transform.basis.z
+	front.y = 0.0
+	return to_target.length_squared() <= 0.0001 or front.normalized().dot(to_target.normalized()) >= tuning.attack_cone_dot
+
+
 func _strike(target: Variant, dist: float) -> void:
 	last_attack_result = "miss"
-	if target == null:
-		return
-	var to_p := Vector3((target as Vector3).x - global_position.x, 0.0, (target as Vector3).z - global_position.z)
-	var front := -global_transform.basis.z
-	front.y = 0.0
-	var in_front := to_p.length_squared() <= 0.0001 or front.normalized().dot(to_p.normalized()) >= tuning.attack_cone_dot
-	if not in_front:
+	if target == null or not _strike_in_front(_flat_strike_offset(target as Vector3)):
 		return
 	if dist > ATTACK_RANGE:
 		# A dodge that carries the player out of reach still counts as a dodged strike (outcome "dodge"),
@@ -420,7 +432,9 @@ func _on_hit() -> void:
 		_on_armored_hit(event)
 		return
 	_end_attack()
-	_look.flash = HIT_FLASH_SECONDS
+	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.health <= 0.0)
+	_look.play_hit_flash(impact)
+	var strong_fx: bool = big or impact
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
 	if target != null:
@@ -436,8 +450,8 @@ func _on_hit() -> void:
 	var dead := receiver.health <= 0.0
 	if issen:
 		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
-	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if big else Color(1.0, 0.9, 0.4), 36 if big else 20, 8.0 if big else 6.0)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), big, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
+	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:
@@ -644,8 +658,8 @@ func _update_telegraph(progress: float) -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	var cue := _timer >= _windup_len - tuning.cue_seconds
-	var armor := _in_armor() and not cue
+	var cue := maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds
+	var armor: bool = _in_armor()
 	if telegraph.has_method("set_progress"):
 		telegraph.set_progress(progress, cue, armor)
 
@@ -659,26 +673,26 @@ func _apply_visuals() -> void:
 	match state:
 		State.WINDUP:
 			var p := clampf(_timer / _windup_len, 0.0, 1.0)
-			if _timer >= _windup_len - tuning.cue_seconds:
+			if maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds:
 				tint = Color(1.0, 0.95, 0.6)
-				tint_w = 1.0
+				tint_w = AshEnemyBodyPresenter.CUE_TINT
 				glow = Color(1.0, 0.95, 0.5)
-				energy = 3.0
+				energy = AshEnemyBodyPresenter.CUE_GLOW_ENERGY
 			elif _in_armor():
 				tint = ARMOR_COLOR.lerp(Color(1, 0.4, 0.3), 0.35)
-				tint_w = 1.0
+				tint_w = 0.55
 				glow = Color(0.8, 0.88, 1.0)
-				energy = 2.2
+				energy = 1.1
 			else:
 				tint = Color(1.0, 0.1, 0.05)
-				tint_w = p
+				tint_w = p * 0.6
 				glow = Color(1.0, 0.1, 0.05)
-				energy = 0.3 + 2.0 * p
+				energy = 0.2 + 0.75 * p
 		State.ACTIVE:
 			tint = Color(1, 1, 1)
-			tint_w = 1.0
+			tint_w = AshEnemyBodyPresenter.CUE_TINT
 			glow = Color(1, 1, 1)
-			energy = 4.0
+			energy = AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY
 		State.STAGGER:
 			tint = Color(0.3, 0.5, 1.0)
 			tint_w = 1.0
@@ -686,7 +700,7 @@ func _apply_visuals() -> void:
 			energy = 2.5
 		State.HITSTUN:
 			tint = Color(1, 1, 1)
-			tint_w = 0.6
+			tint_w = AshEnemyBodyPresenter.HITSTUN_TINT
 		State.AIRBORNE:
 			tint = Color(0.7, 0.85, 1.0)
 			tint_w = 0.45

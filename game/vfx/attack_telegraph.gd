@@ -12,22 +12,21 @@ const MARK_HEIGHT := 3.4 # above the enemy bar (2.2) and well clear of the groun
 const MARK_COLOR := Color(1.0, 0.62, 0.12)
 const CUE_COLOR := Color(1.0, 0.95, 0.5)
 const ARMOR_COLOR := Color(0.85, 0.92, 1.0) # armored window: light hits will not interrupt
-## Art direction (revert to the old values to restore the solid cone): the cone reads as an outline plus a faint fill.
-## Old values: FILL_MIN 0.2, FILL_RANGE 0.6, BASE_ALPHA 0.16, BASE_ALPHA_CUE_BONUS 0.2, STRIKE_FILL_ALPHA 0.95, STRIKE_BASE_ALPHA 0.6, ARMOR_MARK_LIFT 0.0.
-const FILL_MIN := 0.03
-const FILL_RANGE := 0.14
-const BASE_ALPHA := 0.03
-const BASE_ALPHA_CUE_BONUS := 0.04
-const STRIKE_FILL_ALPHA := 0.26
-const STRIKE_BASE_ALPHA := 0.12
-## The grunt's "ARMOR" label sits at y 3.2, right where the "!" is; while that label shows the "!" rises this much so they stack.
-## (Proper fix: move the label to y 4.3 in game/enemy/grunt.gd _armor_label.position, then set this to 0.)
-const ARMOR_MARK_LIFT := 1.1
+# An outlined area stays readable over tiles. The inset bright band appears exactly in the cue window.
+const FILL_MIN: float = 0.03
+const FILL_RANGE: float = 0.14
+const BASE_ALPHA: float = 0.03
+const BASE_ALPHA_CUE_BONUS: float = 0.04
+const STRIKE_FILL_ALPHA: float = 0.26
+const STRIKE_BASE_ALPHA: float = 0.12
+const ARMOR_MARK_LIFT: float = 1.1 # clear the grunt's ARMOR label
+const EDGE_SHADOW: Color = Color(0.06, 0.015, 0.025)
 const UNBLOCK_COLOR := Color(0.9, 0.0, 0.12)
 
 var _base: MeshInstance3D
 var _fill: MeshInstance3D
 var _edge: MeshInstance3D
+var _cue_band: MeshInstance3D
 var _ring_a: MeshInstance3D
 var _ring_b: MeshInstance3D
 var _base_mat: StandardMaterial3D
@@ -76,7 +75,7 @@ func _mesh_from(verts: PackedVector3Array, idx: PackedInt32Array) -> ArrayMesh:
 	return mesh
 
 ## Unit-radius arc band between r0 and r1 over the sector's angle span.
-func _arc_band(r0: float, r1: float, with_sides: bool) -> ArrayMesh:
+func _arc_band(r0: float, r1: float, side_width: float = 0.0) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var idx := PackedInt32Array()
 	var steps := 48
@@ -87,11 +86,11 @@ func _arc_band(r0: float, r1: float, with_sides: bool) -> ArrayMesh:
 	for i in steps:
 		var a := i * 2
 		idx.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
-	if with_sides and half_angle_deg < 175.0:
+	if side_width > 0.0 and half_angle_deg < 175.0:
 		for sgn: float in [-1.0, 1.0]:
 			var ang := deg_to_rad(half_angle_deg) * sgn
 			var dir := Vector3(sin(ang), 0.0, -cos(ang))
-			var side := Vector3(cos(ang), 0.0, sin(ang)) * 0.035
+			var side := Vector3(cos(ang), 0.0, sin(ang)) * side_width
 			var b := verts.size()
 			verts.append_array([side, -side, dir + side, dir - side])
 			idx.append_array([b, b + 1, b + 2, b + 1, b + 3, b + 2])
@@ -101,6 +100,7 @@ func _add_layer(mesh: Mesh, mat: Material, y: float, scaled := true) -> MeshInst
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = y
 	if scaled:
 		mi.scale = Vector3(radius, 1.0, radius)
@@ -115,13 +115,22 @@ func _build() -> void:
 	_base = _add_layer(mesh, _base_mat, 0.04)
 	_fill_mat = _make_mat(0.3)
 	_fill = _add_layer(mesh, _fill_mat, 0.06, false)
-	_edge_mat = _make_mat(0.9, EDGE_COLOR)
-	_edge = _add_layer(_arc_band(0.93, 1.0, true), _edge_mat, 0.08)
+	var shadow: StandardMaterial3D = _make_mat(0.94, EDGE_SHADOW)
+	shadow.render_priority = 1
+	_add_layer(_arc_band(0.87, 1.025, 0.065), shadow, 0.075)
+	_edge_mat = _make_mat(1.0, EDGE_COLOR)
+	_edge_mat.render_priority = 2
+	_edge = _add_layer(_arc_band(0.925, 1.0, 0.035), _edge_mat, 0.08)
 	if unblockable:
 		_ring_a_mat = _make_mat(0.9, UNBLOCK_COLOR)
-		_ring_a = _add_layer(_arc_band(0.8, 0.86, false), _ring_a_mat, 0.09)
+		_ring_a = _add_layer(_arc_band(0.8, 0.86), _ring_a_mat, 0.09)
 		_ring_b_mat = _make_mat(0.9, Color.WHITE)
-		_ring_b = _add_layer(_arc_band(0.6, 0.64, false), _ring_b_mat, 0.1)
+		_ring_b = _add_layer(_arc_band(0.58, 0.65), _ring_b_mat, 0.1)
+	else:
+		var cue_mat: StandardMaterial3D = _make_mat(1.0, CUE_COLOR)
+		cue_mat.render_priority = 2
+		_cue_band = _add_layer(_arc_band(0.76, 0.83), cue_mat, 0.09)
+		_cue_band.visible = false
 	_mark = Label3D.new()
 	_mark.text = "!!" if unblockable else "!"
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -154,11 +163,12 @@ func set_progress(progress: float, cue: bool, armor := false) -> void:
 		_base_mat.albedo_color = Color(UNBLOCK_COLOR.r, UNBLOCK_COLOR.g, UNBLOCK_COLOR.b, 0.25)
 		_edge_mat.albedo_color = Color(1.0, 0.85, 0.85, 0.9).lerp(Color(1, 1, 1, 1), beat)
 		_ring_a_mat.albedo_color = UNBLOCK_COLOR.lerp(Color(1.0, 0.1, 0.2), beat)
-		_ring_b_mat.albedo_color = Color(1, 1, 1, 0.55 + 0.45 * (1.0 - beat))
-		_mark.modulate = Color(1, 1, 1)
+		_ring_b_mat.albedo_color = Color.WHITE if cue else Color(1, 1, 1, 0.32 + 0.24 * (1.0 - beat))
+		_mark.modulate = Color.WHITE if cue else Color(1.0, 0.78, 0.8)
 		_mark.outline_modulate = Color(0.7, 0.0, 0.1, 1)
 		_mark.scale = Vector3.ONE * (1.0 + 0.3 * p) * (1.0 + 0.2 * beat)
 		return
+	_cue_band.visible = cue
 	var col := CUE_COLOR if cue else (ARMOR_COLOR if armor else LOW_COLOR)
 	var ramp := p * p
 	_fill_mat.albedo_color = Color(col.r, col.g, col.b, FILL_MIN + FILL_RANGE * ramp)
@@ -187,4 +197,6 @@ func set_strike() -> void:
 	if unblockable:
 		_ring_a_mat.albedo_color = Color(1, 1, 1, 1)
 		_ring_b_mat.albedo_color = Color(1, 1, 1, 1)
+	else:
+		_cue_band.visible = true
 	_mark.modulate = Color(1, 1, 1)
