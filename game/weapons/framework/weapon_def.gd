@@ -25,6 +25,17 @@ const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"li
 ## Scales the forward lunge of light/heavy swings (1 = melee default). A ranged weapon sets 0 so a shot never drags the player toward the enemy.
 @export_range(0.0, 2.0, 0.05) var lunge_scale := 1.0
 
+## True for weapons whose offense is projectile/ranged rather than a melee swing.
+## A zero lunge scale is the authored ranged marker for weapons whose projectile
+## action payload is resolved by their weapon-specific rig.
+func is_ranged() -> bool:
+	if lunge_scale <= 0.0:
+		return true
+	for action in actions:
+		if action != null and (action.tags.has(&"projectile") or action.tags.has(&"ranged")):
+			return true
+	return false
+
 ## Charge: charge_action_id freezes at the end of its startup while heavy is held; release starts charge_release_ids[level].
 @export var charge_action_id: StringName = &""
 @export var charge_release_ids: Array[StringName] = []

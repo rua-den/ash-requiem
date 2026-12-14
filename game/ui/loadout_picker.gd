@@ -207,6 +207,7 @@ func _inventory_pressed(id: StringName) -> void:
 	if empty >= 0:
 		ids[empty] = id
 		call_deferred("_refresh")
+		call_deferred("_focus_after_edit")
 	else:
 		_pending_id = id
 		call_deferred("_refresh")
@@ -226,6 +227,7 @@ func _replace_pending(slot: int) -> void:
 	ids[slot] = _pending_id
 	_pending_id = &""
 	call_deferred("_refresh")
+	call_deferred("_focus_after_edit")
 
 func _cancel_replace() -> void:
 	_pending_id = &""
@@ -242,6 +244,15 @@ func _focus_after_replace() -> void:
 	if is_instance_valid(_confirm) and not _confirm.disabled:
 		_confirm.grab_focus()
 
+func _focus_after_edit() -> void:
+	if is_instance_valid(_confirm) and not _confirm.disabled:
+		_confirm.grab_focus()
+		return
+	for child in _inventory_box.get_children():
+		if child is Button and not (child as Button).disabled:
+			(child as Button).grab_focus()
+			return
+
 func remove_slot(slot: int) -> void:
 	if _reviewing or slot < 0 or slot > 1:
 		return
@@ -252,17 +263,14 @@ func remove_slot(slot: int) -> void:
 	ids[1] = &""
 	_pending_id = &""
 	call_deferred("_refresh")
+	call_deferred("_focus_after_edit")
 
 func _summary(def: WeaponDef) -> String:
 	var stats := AshWeaponStats.for_weapon(def)
 	var reach: Dictionary = stats.get("reach", {}) as Dictionary
 	var max_range := float(reach.get("max_m", 0.0))
 	var role := "Melee"
-	var ranged := def.id == &"bow"
-	for action in def.actions:
-		if action != null and (action.tags.has(&"projectile") or action.tags.has(&"ranged")):
-			ranged = true
-			break
+	var ranged := def.is_ranged()
 	if ranged:
 		role = "Ranged"
 	if not def.grapple_action_ids.is_empty():
@@ -368,7 +376,9 @@ func _input(event: InputEvent) -> void:
 	var focus := viewport.gui_get_focus_owner() as Button
 	if focus == null:
 		return
-	var buttons: Array[Button] = [_slot_buttons[0], _slot_buttons[1], _confirm, _back]
+	var buttons := _focusable_buttons()
+	if buttons.is_empty():
+		return
 	var dir := InputSettings.nav_direction(event)
 	if dir != 0 and not event.is_action_pressed("ui_up") and not event.is_action_pressed("ui_down"):
 		buttons[(maxi(buttons.find(focus), 0) + dir + buttons.size()) % buttons.size()].grab_focus()
@@ -376,3 +386,19 @@ func _input(event: InputEvent) -> void:
 	elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_J or event.is_action_pressed("attack")) and not focus.disabled:
 		_mark_input_handled()
 		focus.pressed.emit()
+
+func _focusable_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	for button in _slot_buttons + _remove_buttons:
+		if is_instance_valid(button) and button.visible and not button.disabled:
+			out.append(button)
+	for host in [_inventory_box, _replace_box]:
+		if host == null:
+			continue
+		for child in host.get_children():
+			if child is Button and (child as Button).visible and not (child as Button).disabled:
+				out.append(child as Button)
+	for button in [_confirm, _back]:
+		if is_instance_valid(button) and button.visible and not button.disabled:
+			out.append(button)
+	return out

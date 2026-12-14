@@ -186,6 +186,7 @@ func _outline(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 # ------------------------------------------------------------------ open / close
 
 func open(p_mode: int) -> void:
+	_accept_latched = false
 	mode = p_mode
 	PlaytestSession.mode = p_mode
 	_build_cards()
@@ -647,7 +648,10 @@ func _focused_index() -> int:
 
 ## Fighter index when focus sits on one of its skin buttons (-1 otherwise).
 func _card_of_focus() -> int:
-	var focused := get_viewport().gui_get_focus_owner() as Button
+	var viewport := get_viewport()
+	if viewport == null:
+		return -1
+	var focused := viewport.gui_get_focus_owner() as Button
 	var i := skin_prev_buttons.find(focused)
 	return i if i >= 0 else skin_next_buttons.find(focused)
 
@@ -706,8 +710,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif InputSettings.is_accept(event) and not _accept_latched:
 		var focused := get_viewport().gui_get_focus_owner() as Button
 		if focused != null and not focused.disabled:
+			var focused_id := StringName(str(focused.get_meta("character_id", &"")))
 			focused.pressed.emit()
-			if focused in cards and _chosen_id != &"":
+			if focused in cards and focused_id != &"" and CharacterRegistry.is_unlocked(focused_id) and _chosen_id == focused_id:
 				continue_button.grab_focus()
 		_accept_latched = true
 	else:
@@ -730,13 +735,19 @@ func _input(event: InputEvent) -> void:
 	var accept := key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or InputSettings.is_accept(key)
 	if not accept:
 		return
-	var focused := get_viewport().gui_get_focus_owner() as Button
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+	var focused := viewport.gui_get_focus_owner() as Button
 	if focused == null or focused.disabled:
 		return
 	_accept_latched = true
-	get_viewport().set_input_as_handled()
+	var vp := get_viewport() if is_inside_tree() else null
+	if vp != null:
+		vp.set_input_as_handled()
+	var focused_id := StringName(str(focused.get_meta("character_id", &"")))
 	focused.pressed.emit()
-	if focused in cards and _chosen_id != &"":
+	if focused in cards and focused_id != &"" and CharacterRegistry.is_unlocked(focused_id) and _chosen_id == focused_id:
 		continue_button.grab_focus()
 
 
