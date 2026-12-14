@@ -58,7 +58,7 @@ var _player: Node
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
 var _authored_blade_basis := Basis.IDENTITY
-var _neutral_blade_basis := Basis.IDENTITY
+const NEUTRAL_ELEVATION_DEGREES := 65.0
 var _orbit: Node3D
 var _orbit_active: bool = false
 
@@ -69,9 +69,6 @@ func _ready() -> void:
 	_held_blade = get_node_or_null(held_path) as Node3D
 	if _held_blade != null:
 		_authored_blade_basis = _held_blade.transform.basis.orthonormalized()
-		# Keep the hand mount and authored attack basis intact; only the neutral
-		# presentation tilts the whole held container so its trail markers follow it.
-		_neutral_blade_basis = Basis(Vector3.BACK, deg_to_rad(28.0)) * _authored_blade_basis
 	for container in find_children("Blade", "Node3D", true, false):
 		if not container is MeshInstance3D:
 			if container == _held_blade:
@@ -182,5 +179,25 @@ func _fit_palm() -> void:
 			var state := String(_player.call("get_state_label"))
 			neutral = state in ["idle", "move", "land"]
 		var held := _held_blade.transform
-		held.basis = _neutral_blade_basis if neutral else _authored_blade_basis
+		if neutral:
+			# Preserve each hand's outward azimuth, then lift the actual world-space
+			# tip axis. This avoids camera-dependent edge-on blades while keeping the
+			# palm anchor and authored roll; TrailBase/TrailTip share this container.
+			var parent := _held_blade.get_parent() as Node3D
+			if parent != null:
+				var base := parent.global_transform.basis.orthonormalized() * _authored_blade_basis
+				var axis := base.x.normalized()
+				var outward := Vector3(axis.x, 0.0, axis.z)
+				if outward.length_squared() < 0.0001:
+					outward = Vector3(parent.global_transform.basis.x.x, 0.0, parent.global_transform.basis.x.z)
+				if outward.length_squared() < 0.0001:
+					outward = Vector3.FORWARD
+				outward = outward.normalized()
+				var elevation := deg_to_rad(NEUTRAL_ELEVATION_DEGREES)
+				var target := (outward * cos(elevation) + Vector3.UP * sin(elevation)).normalized()
+				var correction := Quaternion(axis, target)
+				var parent_basis := parent.global_transform.basis.orthonormalized()
+				held.basis = (parent_basis.inverse() * Basis(correction) * base).orthonormalized()
+		else:
+			held.basis = _authored_blade_basis
 		_held_blade.transform = held
