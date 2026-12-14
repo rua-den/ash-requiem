@@ -192,8 +192,8 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 	for id in pool:
 		var def := WeaponRegistry.get_def(id)
 		var button := Button.new()
-		button.text = "%s\n%s" % [_weapon_glyph(id), _display_name(id).to_upper()]
-		button.custom_minimum_size = Vector2(0, 78)
+		button.text = _display_name(id)
+		button.custom_minimum_size = Vector2(0, 84)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = _reviewing or ids.has(id)
 		button.pressed.connect(_inventory_pressed.bind(id))
@@ -201,11 +201,12 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		var art := _weapon_art(id, def)
 		button.icon = art
 		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 42)
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		button.add_theme_constant_override("icon_max_width", 46)
+		button.add_theme_font_size_override("font_size", 13)
 		if art == null:
 			button.text = "%s\n%s" % [_weapon_glyph(id), _display_name(id).to_upper()]
-		else:
-			button.text = _display_name(id).to_upper()
 		grid.add_child(button)
 	for child in _replace_box.get_children():
 		_replace_box.remove_child(child)

@@ -630,13 +630,13 @@ func _on_card_pressed(id: StringName) -> void:
 	CharacterRegistry.select(id)
 	_refresh_chosen()
 	_refresh_continue()
-	status.text = "%s selected. Continue to review loadout." % CharacterRegistry.get_def(id).display_name
+	status.text = "%s selected. Continue to choose weapons." % CharacterRegistry.get_def(id).display_name
 
 func _refresh_continue() -> void:
 	if continue_button == null:
 		return
 	continue_button.disabled = _chosen_id == &"" or not CharacterRegistry.is_unlocked(_chosen_id)
-	continue_button.tooltip_text = "Select an unlocked fighter first." if continue_button.disabled else "Review weapons before entering the lab."
+	continue_button.tooltip_text = "Select an unlocked fighter first." if continue_button.disabled else "Choose weapons before entering the lab."
 
 func _confirm_choice() -> void:
 	if _chosen_id == &"" or not CharacterRegistry.is_unlocked(_chosen_id):
