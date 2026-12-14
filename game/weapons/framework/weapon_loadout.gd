@@ -12,9 +12,18 @@ func other() -> int:
 	return 1 - active if slots.size() == 2 else active
 
 func is_valid() -> bool:
-	if slots.size() != 2 or slots[0] == null or slots[1] == null:
+	if slots.is_empty() or slots.size() > 2:
 		return false
-	return slots[0].id != slots[1].id
+	var ids_seen: Dictionary = {}
+	var count := 0
+	for def in slots:
+		if def == null:
+			continue
+		if ids_seen.has(def.id):
+			return false
+		ids_seen[def.id] = true
+		count += 1
+	return count >= 1
 
 func ids() -> Array[StringName]:
 	var out: Array[StringName] = []

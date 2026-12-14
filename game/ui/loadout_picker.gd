@@ -1,7 +1,7 @@
 class_name LoadoutPicker
 extends Control
-## Pause-menu screen: pick two different weapons among the owned ones available in this build.
-## Emits `applied(ids)` after saving to WeaponRegistry; `closed` when the player goes back.
+## Shared loadout screen for pause/training and the pre-run character flow.
+## Run mode has an explicit review boundary: only Enter Battle saves/emits applied.
 
 signal applied(ids: Array)
 signal closed
@@ -12,6 +12,13 @@ var _confirm: Button
 var _back: Button
 var _hint: Label
 var _ratings_row: HBoxContainer
+var _inventory_box: VBoxContainer
+var _replace_box: HBoxContainer
+var _remove_buttons: Array[Button] = []
+var _run_mode := false
+var _reviewing := false
+var _pending_id: StringName = &""
+var _suggested := false
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -40,19 +47,35 @@ func _init() -> void:
 		b.pressed.connect(cycle.bind(i))
 		box.add_child(b)
 		_slot_buttons.append(b)
+		var remove := Button.new()
+		remove.text = "REMOVE SLOT %d" % (i + 1)
+		AshUiTheme.style_button(remove)
+		remove.pressed.connect(remove_slot.bind(i))
+		box.add_child(remove)
+		_remove_buttons.append(remove)
+	_inventory_box = VBoxContainer.new()
+	_inventory_box.add_theme_constant_override("separation", 4)
+	box.add_child(_inventory_box)
+	_replace_box = HBoxContainer.new()
+	_replace_box.add_theme_constant_override("separation", 4)
+	box.add_child(_replace_box)
 	_confirm = Button.new()
 	_confirm.text = "APPLY"
 	_confirm.custom_minimum_size = Vector2(0, 46)
 	AshUiTheme.style_button(_confirm)
 	_confirm.pressed.connect(func() -> void:
-		if confirm():
+		if _run_mode and not _reviewing:
+			_review()
+		elif _run_mode:
+			_enter_battle()
+		elif confirm():
 			_close())
 	box.add_child(_confirm)
 	_back = Button.new()
 	_back.text = "BACK"
 	_back.custom_minimum_size = Vector2(0, 46)
 	AshUiTheme.style_button(_back)
-	_back.pressed.connect(_close)
+	_back.pressed.connect(_back_pressed)
 	box.add_child(_back)
 	_ratings_row = HBoxContainer.new()
 	_ratings_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,10 +83,25 @@ func _init() -> void:
 	box.add_child(_ratings_row)
 
 func open() -> void:
+	_run_mode = false
+	_reviewing = false
+	_open_saved()
+
+## Opens the bounded pre-run picker. The first click is review only; the final
+## Enter Battle click is the sole point that persists and emits `applied`.
+func open_for_run() -> void:
+	_run_mode = true
+	_reviewing = false
+	_open_saved()
+
+func _open_saved() -> void:
+	var cfg := ConfigFile.new()
+	_suggested = cfg.load(WeaponRegistry.config_path) != OK
+	_pending_id = &""
 	var saved := WeaponRegistry.load_loadout()
 	ids = [&"", &""]
 	for i in 2:
-		if saved.slots[i] != null:
+		if i < saved.slots.size() and saved.slots[i] != null:
 			ids[i] = saved.slots[i].id
 	_refresh()
 	visible = true
@@ -82,13 +120,106 @@ func _refresh() -> void:
 	for i in 2:
 		var label := _display_name(ids[i]).to_upper() if ids[i] != &"" else "EMPTY"
 		_slot_buttons[i].text = "SLOT %d   %s" % [i + 1, label]
-		_slot_buttons[i].disabled = pool.size() < 2
+		if ids[i] != &"":
+			var def := WeaponRegistry.get_def(ids[i])
+			if def != null:
+				_slot_buttons[i].text += "\n" + _summary(def)
+		_slot_buttons[i].disabled = pool.is_empty()
 	_confirm.disabled = not is_choice_valid()
+	for remove in _remove_buttons:
+		remove.disabled = _reviewing
+	_refresh_inventory(pool)
 	_refresh_ratings()
 	if pool.size() < 2:
-		_hint.text = "Only one weapon is available in this build."
+		_hint.text = "One weapon available — SLOT 2 may stay EMPTY."
 	else:
-		_hint.text = "Select a slot to cycle its weapon. Two different weapons required."
+		_hint.text = "Select either slot to browse owned weapons. Two slots max; one is allowed."
+	if _suggested:
+		_hint.text = "SUGGESTED FOR NEW PLAYERS — editable before battle.\n" + _hint.text
+	if _reviewing:
+		_hint.text = "REVIEW: confirm this loadout, then press ENTER BATTLE. ESC cancels."
+		_confirm.text = "ENTER BATTLE"
+		_back.text = "BACK TO EDIT"
+	else:
+		_confirm.text = "REVIEW LOADOUT" if _run_mode else "APPLY"
+		_back.text = "BACK"
+
+func _refresh_inventory(pool: Array[StringName]) -> void:
+	for child in _inventory_box.get_children():
+		_inventory_box.remove_child(child)
+		child.free()
+	var title := Label.new()
+	title.text = "OWNED WEAPONS — SELECT TO EQUIP"
+	_inventory_box.add_child(title)
+	for id in pool:
+		var button := Button.new()
+		var def := WeaponRegistry.get_def(id)
+		button.text = (_display_name(id) + "  |  " + _summary(def)) if def != null else String(id)
+		button.disabled = _reviewing or ids.has(id)
+		button.pressed.connect(_inventory_pressed.bind(id))
+		AshUiTheme.style_button(button)
+		_inventory_box.add_child(button)
+	for child in _replace_box.get_children():
+		_replace_box.remove_child(child)
+		child.free()
+	if _pending_id != &"":
+		var prompt := Label.new()
+		prompt.text = "REPLACE %s IN WHICH SLOT?" % _display_name(_pending_id).to_upper()
+		_replace_box.add_child(prompt)
+		for slot in 2:
+			var replace := Button.new()
+			replace.text = "SLOT %d" % (slot + 1)
+			replace.disabled = _reviewing
+			replace.pressed.connect(_replace_pending.bind(slot))
+			_replace_box.add_child(replace)
+		var cancel := Button.new()
+		cancel.text = "CANCEL"
+		cancel.pressed.connect(_cancel_replace)
+		_replace_box.add_child(cancel)
+
+func _inventory_pressed(id: StringName) -> void:
+	if _reviewing or not WeaponRegistry.is_available(id):
+		return
+	var empty := ids.find(&"")
+	if empty >= 0:
+		ids[empty] = id
+		call_deferred("_refresh")
+	else:
+		_pending_id = id
+		call_deferred("_refresh")
+
+func _replace_pending(slot: int) -> void:
+	if _pending_id == &"" or slot < 0 or slot > 1:
+		return
+	ids[slot] = _pending_id
+	_pending_id = &""
+	call_deferred("_refresh")
+
+func _cancel_replace() -> void:
+	_pending_id = &""
+	call_deferred("_refresh")
+
+func remove_slot(slot: int) -> void:
+	if _reviewing or slot < 0 or slot > 1:
+		return
+	if slot == 0 and ids[1] != &"":
+		ids[0] = ids[1]
+	ids[1] = &""
+	_pending_id = &""
+	call_deferred("_refresh")
+
+func _summary(def: WeaponDef) -> String:
+	var stats := AshWeaponStats.for_weapon(def)
+	var reach: Dictionary = stats.get("reach", {}) as Dictionary
+	var max_range := float(reach.get("max_m", 0.0))
+	var role := "Melee"
+	for action in def.actions:
+		if action != null and (action.tags.has(&"projectile") or action.tags.has(&"ranged")):
+			role = "Ranged"
+			break
+	if not def.grapple_action_ids.is_empty():
+		role = "Control"
+	return "%s  |  %.1fm range  |  %s" % [role, max_range, def.epithet if def.epithet != "" else "Style"]
 
 ## Compact rating bars of the weapons currently in the two slots.
 func _refresh_ratings() -> void:
@@ -103,7 +234,12 @@ func _refresh_ratings() -> void:
 		_ratings_row.add_child(AshStatWidgets.compact_ratings(String(stats["display_name"]), stats["ratings"], AshWeaponStats.RATING_KEYS))
 
 func is_choice_valid() -> bool:
-	return ids[0] != &"" and ids[1] != &"" and ids[0] != ids[1] and WeaponRegistry.is_available(ids[0]) and WeaponRegistry.is_available(ids[1])
+	if ids.size() != 2 or ids[0] == &"":
+		return false
+	var picked: Array = [String(ids[0])]
+	if ids[1] != &"":
+		picked.append(String(ids[1]))
+	return WeaponRegistry.is_valid_loadout_ids(picked)
 
 ## Sets a slot to a specific weapon. Duplicates of the other slot and unavailable ids are rejected.
 func choose(slot: int, id: StringName) -> bool:
@@ -129,17 +265,44 @@ func cycle(slot: int) -> void:
 func confirm() -> bool:
 	if not is_choice_valid():
 		return false
-	var picked: Array = [String(ids[0]), String(ids[1])]
+	var picked: Array = [String(ids[0])]
+	if ids[1] != &"":
+		picked.append(String(ids[1]))
 	if not WeaponRegistry.save_loadout(picked):
 		return false
 	applied.emit(picked)
 	return true
 
+func _review() -> void:
+	if not is_choice_valid():
+		return
+	_reviewing = true
+	_refresh()
+	_confirm.grab_focus()
+
+func _enter_battle() -> void:
+	if not _reviewing or not is_choice_valid():
+		return
+	var picked: Array = [String(ids[0])] if ids[1] == &"" else [String(ids[0]), String(ids[1])]
+	if not WeaponRegistry.save_loadout(picked):
+		return
+	visible = false
+	applied.emit(picked)
+
+func _back_pressed() -> void:
+	_pending_id = &""
+	if _reviewing:
+		_reviewing = false
+		call_deferred("_refresh")
+		_confirm.grab_focus()
+		return
+	_close()
+
 func _input(event: InputEvent) -> void:
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	if event.keycode == KEY_ESCAPE:
-		_close()
+		_back_pressed()
 		get_viewport().set_input_as_handled()
 		return
 	var focus := get_viewport().gui_get_focus_owner() as Button
@@ -150,6 +313,6 @@ func _input(event: InputEvent) -> void:
 	if dir != 0 and not event.is_action_pressed("ui_up") and not event.is_action_pressed("ui_down"):
 		buttons[(maxi(buttons.find(focus), 0) + dir + buttons.size()) % buttons.size()].grab_focus()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("attack") and not focus.disabled:
+	elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_J or event.is_action_pressed("attack")) and not focus.disabled:
 		focus.pressed.emit()
 		get_viewport().set_input_as_handled()

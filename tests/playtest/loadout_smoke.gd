@@ -49,8 +49,13 @@ func _run() -> void:
 	# Save / load round trip and validation.
 	_check(not WeaponRegistry.save_loadout([&"katana", &"katana"]), "duplicate slot rejected")
 	_check(not WeaponRegistry.save_loadout([&"katana", &"nonexistent"]), "unavailable weapon rejected")
-	_check(not WeaponRegistry.save_loadout([&"katana"]), "wrong slot count rejected")
+	_check(WeaponRegistry.is_valid_loadout_ids([&"katana"]) and WeaponRegistry.save_loadout([&"katana"]), "single-slot loadout is allowed")
+	var single := WeaponRegistry.load_loadout()
+	_check(_ids(single) == ["katana", ""] and single.active == 0, "single-slot reload preserves composition and active slot")
 	_check(WeaponRegistry.save_loadout([&"katana_alt", &"katana"]), "valid loadout saved")
+	_check(not WeaponRegistry.is_valid_loadout_ids([&"katana", &"gauntlets", &"bow"]), "three-slot ids rejected")
+	var bounded := WeaponRegistry.build_loadout([&"katana", &"gauntlets", &"bow"])
+	_check(bounded.slots.size() == 2 and bounded.ids() == [&"katana", &"gauntlets"], "build_loadout is capped at two slots")
 	var loaded := WeaponRegistry.load_loadout()
 	_check(_ids(loaded) == ["katana_alt", "katana"] and loaded.active == 0 and loaded.is_valid(), "round trip keeps slot order: %s" % str(_ids(loaded)))
 	var corrupt := ConfigFile.new()
@@ -70,9 +75,46 @@ func _run() -> void:
 	_check(not picker.choose(1, &"nonexistent"), "picker rejects unavailable weapons")
 	picker.cycle(1)
 	_check(picker.ids[1] != picker.ids[0] and picker.is_choice_valid(), "cycling never duplicates the other slot")
+	# Inventory controls require an explicit replacement choice when both slots are full.
+	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
+	var third_button := picker._inventory_box.get_child(3) as Button # title + katana + twin_blades (alt is also listed)
+	for child in picker._inventory_box.get_children():
+		if child is Button and String((child as Button).text).begins_with("TWIN BLADES"):
+			third_button = child as Button
+	third_button.pressed.emit()
+	await _frames(1)
+	_check(picker._pending_id == &"twin_blades" and picker.ids == [&"katana", &"katana_alt"], "third weapon opens an explicit replace prompt without mutation")
+	for child in picker._replace_box.get_children():
+		if child is Button and (child as Button).text == "CANCEL":
+			(child as Button).pressed.emit()
+	_check(picker._pending_id == &"" and picker.ids == [&"katana", &"katana_alt"], "replace prompt cancel keeps both slots")
+	picker._remove_buttons[0].pressed.emit()
+	_check(picker.ids == [&"katana_alt", &""], "removing slot 1 promotes slot 2")
 	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
 	_check(picker.confirm() and applied.size() == 1 and applied[0] == ["katana", "katana_alt"], "confirm saves and emits applied")
 	_check(_ids(WeaponRegistry.load_loadout()) == ["katana", "katana_alt"], "picker result persisted")
+
+	# Run-mode review is a strict save/emit boundary and never closes on success.
+	var run_picker := LoadoutPicker.new()
+	root.add_child(run_picker)
+	var run_applied: Array = []
+	var run_closed := 0
+	run_picker.applied.connect(func(run_ids: Array) -> void: run_applied.append(run_ids))
+	run_picker.closed.connect(func() -> void: run_closed += 1)
+	WeaponRegistry.save_loadout([&"katana", &"katana_alt"])
+	run_picker.open_for_run()
+	run_picker.ids = [&"bow", &"katana"] as Array[StringName]
+	var before_review := _ids(WeaponRegistry.load_loadout())
+	run_picker._confirm.pressed.emit()
+	_check(run_picker._reviewing and not run_picker._confirm.disabled and run_applied.is_empty() and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == before_review, "run review button does not save, apply or close")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	run_picker._input(escape)
+	_check(not run_picker._reviewing and run_closed == 0, "escape from review returns to edit")
+	run_picker._confirm.pressed.emit()
+	run_picker._confirm.pressed.emit()
+	_check(run_applied.size() == 1 and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"], "enter battle saves and applies without closed")
 
 	# Pause menu applies at once when the player is idle, on Resume when it is not.
 	var floor_body := StaticBody3D.new()

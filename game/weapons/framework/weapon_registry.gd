@@ -65,19 +65,42 @@ static func load_loadout() -> WeaponLoadout:
 	var cfg := ConfigFile.new()
 	if cfg.load(config_path) == OK and cfg.has_section_key(SECTION, "slots"):
 		var saved: Variant = cfg.get_value(SECTION, "slots")
-		if saved is Array and (saved as Array).size() == 2 and str(saved[0]) != str(saved[1]):
-			wanted = [str(saved[0]), str(saved[1])]
+		if saved is Array and is_valid_loadout_ids(saved as Array):
+			wanted = (saved as Array).duplicate()
 	return build_loadout(wanted)
 
-## Resolves ids into a loadout: unavailable or duplicate ids are replaced by the next available weapon.
+## Returns whether ids describe an owned, distinct one- or two-slot loadout.
+## A single slot is intentional: it is useful for first runs and remains a valid
+## bounded runtime loadout. Empty and over-capacity arrays are never accepted.
+static func is_valid_loadout_ids(ids: Array) -> bool:
+	if ids.is_empty() or ids.size() > 2:
+		return false
+	var seen: Dictionary = {}
+	for raw_id in ids:
+		var id := StringName(str(raw_id))
+		if id == &"" or seen.has(id) or not is_available(id):
+			return false
+		seen[id] = true
+	return true
+
+## Resolves ids into a loadout, always bounded to two slots. Invalid or duplicate
+## entries are skipped; an empty request uses the suggested default and fills it.
 static func build_loadout(ids: Array) -> WeaponLoadout:
 	var chosen: Array[WeaponDef] = []
 	for id in ids:
-		_add_unique(chosen, get_def(StringName(str(id))))
-	for id in available_ids():
 		if chosen.size() >= 2:
 			break
-		_add_unique(chosen, get_def(id))
+		_add_unique(chosen, get_def(StringName(str(id))))
+	# Preserve an explicit one-slot choice. Only the no-choice/default path gets
+	# a suggested second weapon, so a persisted single slot reloads identically.
+	if ids.is_empty():
+		for id in DEFAULT_SLOTS:
+			_add_unique(chosen, get_def(id))
+	if ids.is_empty() or chosen.is_empty():
+		for id in available_ids():
+			if chosen.size() >= 2:
+				break
+			_add_unique(chosen, get_def(id))
 	while chosen.size() < 2:
 		chosen.append(null)
 	var loadout := WeaponLoadout.new()
@@ -92,14 +115,15 @@ static func _add_unique(list: Array[WeaponDef], def: WeaponDef) -> void:
 			return
 	list.append(def)
 
-## Persists two distinct, available weapon ids. Returns false (and writes nothing) otherwise.
+## Persists one or two distinct, available weapon ids. Returns false (and writes
+## nothing) otherwise.
 static func save_loadout(ids: Array) -> bool:
-	if ids.size() != 2 or str(ids[0]) == str(ids[1]):
+	if not is_valid_loadout_ids(ids):
 		return false
-	for id in ids:
-		if not is_available(StringName(str(id))):
-			return false
 	var cfg := ConfigFile.new()
 	cfg.load(config_path)
-	cfg.set_value(SECTION, "slots", [str(ids[0]), str(ids[1])])
+	var stored: Array = [str(ids[0])]
+	if ids.size() == 2:
+		stored.append(str(ids[1]))
+	cfg.set_value(SECTION, "slots", stored)
 	return UserConfig.save(cfg, config_path) == OK

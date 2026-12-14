@@ -955,7 +955,7 @@ func _issen_payload(kind: String) -> Dictionary:
 ## Installs a loadout: builds one runner + tuned action list + rig per slot and activates loadout.active.
 ## Returns false when the loadout has no weapon at all. Safe to call again (the old rigs are removed).
 func set_loadout(loadout: WeaponLoadout) -> bool:
-	if loadout == null:
+	if loadout == null or loadout.slots.size() > 2 or not loadout.is_valid():
 		return false
 	var first := -1
 	for i in loadout.slots.size():
