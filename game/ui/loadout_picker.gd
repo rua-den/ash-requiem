@@ -198,7 +198,7 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		button.pressed.connect(_inventory_pressed.bind(id))
 		AshUiTheme.style_button(button)
 		var icon := TextureRect.new()
-		icon.texture = def.icon if def != null else null
+		icon.texture = _weapon_art(id, def)
 		icon.custom_minimum_size = Vector2(42, 42)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -310,6 +310,12 @@ func _weapon_glyph(id: StringName) -> String:
 		&"chain_whip": return "⌁"
 		&"bow": return "➶"
 	return "◆"
+
+func _weapon_art(id: StringName, def: WeaponDef) -> Texture2D:
+	var art_path := "res://game/ui/art/loadout/%s.png" % String(id)
+	if ResourceLoader.exists(art_path):
+		return load(art_path) as Texture2D
+	return def.icon if def != null else null
 
 func _show_preview(id: StringName) -> void:
 	if _stage == null or DisplayServer.get_name() == "headless":
