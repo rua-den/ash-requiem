@@ -174,6 +174,15 @@ func _check_damage_layout(parent: Node3D) -> void:
 	var edge_bounds: Rect2 = AshDamageNumber._bounds(edge_number.global_position, edge_number._size, right, up)
 	_check(edge_number.global_position.dot(right) < edge_anchor.dot(right) and screen.encloses(edge_bounds), "an edge hit puts its number on the visible side")
 	edge_number.free()
+
+	var top_point := Vector2(viewport.get_center().x, viewport.position.y + 5.0)
+	var top_anchor: Vector3 = camera.project_position(top_point, 10.0)
+	var critical: AshDamageNumber = AshDamageNumber.spawn(parent, top_anchor, 200.0, true, Color.TRANSPARENT, true)
+	var top_screen: Rect2 = AshDamageNumber._camera_bounds(camera, top_anchor, right, up)
+	var start: Rect2 = AshDamageNumber._bounds(critical.global_position, critical._size, right, up)
+	var end: Rect2 = AshDamageNumber._bounds(critical.global_position + critical._motion * critical._life, critical._size, right, up)
+	_check(top_screen.grow(0.001).encloses(start.merge(end)), "a critical number stays visible along its rise from a top-edge hit")
+	critical.free()
 	camera.free()
 
 

@@ -82,11 +82,22 @@ func _place(anchor: Vector3) -> void:
 		if label != null and label.get_viewport() == get_viewport() and label.is_visible_in_tree() and not label.is_queued_for_deletion():
 			occupied.append(_bounds(label.global_position, label._size, right, up))
 	var screen: Rect2 = _camera_bounds(camera, anchor, right, up)
+	var row_start: float = -FIRST_ROW
+	var row_step: float = maxf(_size.y + ROW_GAP, 0.85)
+	if screen.has_area():
+		var half_height: float = _size.y * 0.5 + ROW_GAP * 0.4
+		var anchor_height: float = anchor.dot(up)
+		var top_row: float = screen.end.y - anchor_height - half_height - RISE_SPEED * _life
+		var bottom_row: float = screen.position.y - anchor_height + half_height
+		if bottom_row <= top_row:
+			row_start = clampf(row_start, bottom_row, top_row)
+			if row_start + row_step > top_row:
+				row_step = -row_step
 	var best_offset: Vector2 = Vector2.ZERO
 	var best_cost: Vector3 = Vector3.INF
 	for row: int in ROW_COUNT:
 		for side: float in [1.0, -1.0]:
-			var offset: Vector2 = Vector2(side * (BAR_HALF_WIDTH + BAR_GAP + _size.x * 0.5), -FIRST_ROW + float(row) * maxf(_size.y + ROW_GAP, 0.85))
+			var offset: Vector2 = Vector2(side * (BAR_HALF_WIDTH + BAR_GAP + _size.x * 0.5), row_start + float(row) * row_step)
 			var point: Vector3 = anchor + right * offset.x + up * offset.y
 			var candidate: Rect2 = _bounds(point, _size, right, up)
 			var drift: Vector2 = Vector2(side * DRIFT_SPEED, RISE_SPEED) * _life
