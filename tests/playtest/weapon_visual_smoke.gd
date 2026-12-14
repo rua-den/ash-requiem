@@ -5,8 +5,6 @@ extends SceneTree
 #   godot --headless --path . --script res://tests/playtest/weapon_visual_smoke.gd
 
 const KEY_J := 74
-const KEY_A := 65
-const KEY_L := 76
 const CFG := "user://weapon_visual_smoke.cfg"
 const MANIFEST := "res://docs/asset_manifest.csv"
 const THIRD_PARTY := "game/weapons/third_party/"
@@ -25,6 +23,35 @@ func _check(condition: bool, label: String) -> void:
 	if not condition:
 		_failures.append(label)
 		print("FAIL ", label)
+
+func _check_katana_blade_only(rig: KatanaRig, base: Node3D, tip: Node3D) -> void:
+	var visual := rig.model.get_node("Mesh") as MeshInstance3D
+	var original_model := AshWeaponModel.build(KatanaRig.SPEC)
+	var original := original_model.get_node("Mesh") as MeshInstance3D
+	_check(visual.transform.is_equal_approx(original.transform), "katana keeps the stock mesh mount")
+	var original_tip := original_model.get_node("Tip") as Marker3D
+	_check(tip.position.is_equal_approx(original_tip.position) and base.position.is_equal_approx(original_tip.position * KatanaRig.TRAIL_BASE_FRACTION),
+		"katana roll keeps the stock tip and trail anchors")
+	var expected_surfaces := true
+	var changed_vertices := 0
+	var stock := original.mesh
+	var rolled := visual.mesh
+	for surface in stock.get_surface_count():
+		var a: PackedVector3Array = stock.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var b: PackedVector3Array = rolled.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var source_mat := stock.surface_get_material(surface)
+		var is_blade := source_mat != null and source_mat.resource_name in KatanaRig.BLADE_SURFACES
+		if a.size() != b.size():
+			expected_surfaces = false
+			continue
+		for i in a.size():
+			var weight := smoothstep(KatanaRig.BLADE_SEAT_Y, KatanaRig.BLADE_CLEAR_Y, a[i].y) if is_blade else 0.0
+			var expected := Basis(Vector3.UP, deg_to_rad(KatanaRig.BLADE_ROLL_DEGREES) * weight) * a[i]
+			expected_surfaces = expected_surfaces and expected.is_equal_approx(b[i])
+			if not a[i].is_equal_approx(b[i]):
+				changed_vertices += 1
+	_check(expected_surfaces and changed_vertices > 0, "katana rotates only blade vertices; grip, guard and pommel remain stock")
+	original_model.free()
 
 func _frames(count: int) -> void:
 	for i in count:
@@ -60,7 +87,6 @@ func _run() -> void:
 		await _frames(4)
 		for weapon in WEAPONS:
 			await _check_weapon(player, character, weapon)
-	await _check_chibi_katana_fallback(player)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 	print("WEAPON_VISUAL_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
@@ -219,135 +245,18 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	if base == null or tip == null:
 		return
 	_check(base.global_position.distance_to(tip.global_position) > 0.25, "%s trail markers span the weapon (%.2f m)" % [tag, base.global_position.distance_to(tip.global_position)])
+	if weapon == &"katana" and character == &"ronin":
+		_check_katana_blade_only(rig as KatanaRig, base, tip)
 	if weapon == &"twin_blades":
 		var trail_axis := (tip.global_position - base.global_position).normalized()
 		_check(trail_axis.y > 0.75, "%s neutral blade has readable elevation (trail y=%.3f)" % [tag, trail_axis.y])
-	var katana := rig as KatanaRig
-	if katana != null:
-		await _presented_frame()
-		_check_katana_hold(katana, base, tip, tag + " idle")
 	if SWINGS.has(weapon):
 		var start := tip.global_position
 		var travelled := 0.0
-		var seen_katana_phases: Dictionary = {}
-		var kept_authored_pose: bool = true
-		var trail_sampled: bool = false
-		var trail_kept_authored_pose: bool = true
-		var sword_trail := player.get_node_or_null("SwordTrail") as SwordTrail
-		var blended_in_windup: bool = false
-		var outgoing_angle: float = katana._blade_pose.basis.get_rotation_quaternion().angle_to(Quaternion.IDENTITY) if katana != null else 0.0
 		_key(player, KEY_J, true)
 		_key(player, KEY_J, false)
 		for i in 24:
 			await physics_frame
-			if katana != null:
-				await _presented_frame()
 			travelled = maxf(travelled, tip.global_position.distance_to(start))
-			if katana != null and player.get_state_label().begins_with("attack:"):
-				var phase: String = player.action_runner.snapshot().phase
-				seen_katana_phases[phase] = true
-				var pose := katana._blade_pose.transform
-				if phase == "startup":
-					var angle := pose.basis.get_rotation_quaternion().angle_to(Quaternion.IDENTITY)
-					blended_in_windup = blended_in_windup or (angle > 0.01 and angle < outgoing_angle - 0.01)
-				else:
-					kept_authored_pose = kept_authored_pose and pose.is_equal_approx(katana._authored_pose)
-				if sword_trail != null and sword_trail._emitting:
-					trail_sampled = true
-					trail_kept_authored_pose = trail_kept_authored_pose and pose.is_equal_approx(katana._authored_pose)
 		_check(travelled > 0.25, "%s tip moves with the swing (%.2f m)" % [tag, travelled])
-		if katana != null:
-			_check(blended_in_windup, "%s eases out of the fist fit during wind-up" % tag)
-			_check(seen_katana_phases.has("active") and seen_katana_phases.has("recovery") and kept_authored_pose,
-				"%s active/recovery keep the authored blade pose" % tag)
-			_check(trail_sampled and trail_kept_authored_pose, "%s trail starts on the authored pose" % tag)
 	await _frames(20)
-	if katana == null:
-		return
-	await _presented_frame()
-	_check(player.get_state_label() == "idle", "%s settles back to idle after attacking" % tag)
-	_check_katana_hold(katana, base, tip, tag + " post-attack idle")
-	if character == &"ronin":
-		_check_fisted_handle(katana)
-		_key(player, KEY_A, true)
-		await _frames(12)
-		await _presented_frame()
-		_check(player.get_state_label() == "move", "%s movement sampled on the other heading" % tag)
-		_check_katana_hold(katana, base, tip, tag + " move left")
-		_key(player, KEY_A, false)
-		await _frames(12)
-		await _presented_frame()
-		_check_katana_hold(katana, base, tip, tag + " idle after left turn")
-		_key(player, KEY_L, true)
-		await _frames(10)
-		await _presented_frame()
-		_check(player.get_state_label() == "guard" and katana._blade_pose.transform.is_equal_approx(katana._authored_pose),
-			"%s guard keeps the authored blade pose" % tag)
-		_key(player, KEY_L, false)
-		await _frames(12)
-
-func _presented_frame() -> void:
-	# The process_frame signal fires before the visual hand mount and blade pose.
-	await process_frame
-	await create_timer(0.0).timeout
-
-func _check_katana_hold(rig: KatanaRig, base: Node3D, tip: Node3D, tag: String) -> void:
-	var model := rig._character_model
-	var skeleton := model.skeleton
-	var thumb := (_bone_point(skeleton, &"thumb_02_r") - _bone_point(skeleton, &"thumb_03_r")).normalized()
-	var index := _bone_point(skeleton, &"index_01_r")
-	var pinky := _bone_point(skeleton, &"pinky_01_r")
-	var knuckle_edge := (index - pinky).slide(thumb).normalized()
-	var mesh_tip := rig.model.get_node("Tip") as Node3D
-	var mesh := rig.model.get_node("Mesh") as MeshInstance3D
-	var grip_y: float = KatanaRig.SPEC["grip_y"]
-	var grip := mesh.to_global(Vector3(0.0, grip_y, 0.0))
-	var long_dot := mesh.global_basis.y.normalized().dot(thumb)
-	var edge_dot := mesh.global_basis.x.normalized().dot(knuckle_edge)
-	_check(long_dot > 0.99, "%s actual blade exits on the right thumb-base line (dot %.3f)" % [tag, long_dot])
-	_check(edge_dot > 0.99, "%s actual blade roll follows projected right knuckles (dot %.3f)" % [tag, edge_dot])
-	_check(grip.distance_to(model.palm_position(false)) < 0.05, "%s grip stays in the hand" % tag)
-	_check(mesh_tip.global_position.distance_to(tip.global_position) < 0.001 and tip.global_position.distance_to(base.global_position) > 0.25, "%s trail shares the blade" % tag)
-
-func _check_fisted_handle(rig: KatanaRig) -> void:
-	var blade := rig.model.get_node("Mesh") as MeshInstance3D
-	var before := rig._source_mesh
-	var after := blade.mesh
-	_check(after != before and after.get_surface_count() == before.get_surface_count(),
-		"skeletal fist uses a fitted handle mesh with the original material slots")
-	var unchanged_elsewhere := true
-	var changed_wrap := false
-	var radius_m := 0.0
-	for surface in before.get_surface_count():
-		var original: PackedVector3Array = before.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-		var fitted: PackedVector3Array = after.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-		if original.size() != fitted.size():
-			unchanged_elsewhere = false
-			continue
-		for vertex in original.size():
-			var a := original[vertex]
-			var b := fitted[vertex]
-			unchanged_elsewhere = unchanged_elsewhere and is_equal_approx(a.y, b.y)
-			if not KatanaRig._inside_handle(a.y):
-				unchanged_elsewhere = unchanged_elsewhere and a.is_equal_approx(b)
-				continue
-			changed_wrap = changed_wrap or not a.is_equal_approx(b)
-			radius_m = maxf(radius_m, (blade.global_basis * Vector3(b.x, 0.0, b.z)).length())
-	_check(changed_wrap and radius_m > 0.015 and radius_m < 0.033,
-		"fingers can close around a fitted handle (diameter %.3f m)" % (2.0 * radius_m))
-	_check(unchanged_elsewhere, "handle fit does not alter guard, blade, pommel or axial length")
-
-func _bone_point(skeleton: Skeleton3D, bone: StringName) -> Vector3:
-	return skeleton.to_global(skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin)
-
-func _check_chibi_katana_fallback(player: Node3D) -> void:
-	var def := CharacterRegistry.get_def(&"ronin")
-	SkinRegistry.select(def, &"ronin_chibi")
-	CharacterRegistry.apply_to(player, &"ronin")
-	player.set_loadout(WeaponRegistry.build_loadout([&"katana"]))
-	player.reset_player()
-	await _frames(12)
-	await _presented_frame()
-	var rig := player.get_node("Motor/ArmRig/Forearm/Sword").find_child("KatanaRig", false, false) as KatanaRig
-	_check(rig != null and rig._grip_bones.is_empty() and rig._blade_pose.transform.is_equal_approx(rig._authored_pose),
-		"chibi fallback leaves the authored grip transform intact without finger bones")

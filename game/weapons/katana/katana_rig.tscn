@@ -4,11 +4,9 @@
 
 [node name="KatanaRig" type="Node3D"]
 script = ExtResource("1_katana")
-trail_base = NodePath("BladePose/TrailBase")
-trail_tip = NodePath("BladePose/TrailTip")
+trail_base = NodePath("TrailBase")
+trail_tip = NodePath("TrailTip")
 
-[node name="BladePose" type="Node3D" parent="."]
+[node name="TrailBase" type="Marker3D" parent="."]
 
-[node name="TrailBase" type="Marker3D" parent="BladePose"]
-
-[node name="TrailTip" type="Marker3D" parent="BladePose"]
+[node name="TrailTip" type="Marker3D" parent="."]
