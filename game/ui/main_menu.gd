@@ -27,6 +27,8 @@ var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
 var new_tag: Label
 var _footer: Label
+var _accept_latched := false
+var _run_loadout_confirmed := false
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -60,7 +62,11 @@ func _ready() -> void:
 		vow_picker.confirmed.connect(func(_ids: Array) -> void: _start(_pending_mode))
 		vow_picker.closed.connect(func() -> void: character_select.open(_pending_mode))
 		add_child(vow_picker)
-	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
+	if PlaytestSession.return_to_picker:
+		PlaytestSession.return_to_picker = false
+		call_deferred("open_character_select", PlaytestSession.mode)
+	else:
+		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
 
 func _build_background() -> void:
 	var backdrop := ColorRect.new()
@@ -226,7 +232,12 @@ func _add_new_tag(button: Button) -> void:
 	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo or controls_menu.visible or character_select.visible or armory.visible or (skill_tree != null and skill_tree.visible):
+	if not (event is InputEventKey) or controls_menu.visible or character_select.visible or loadout_picker.visible or armory.visible or (skill_tree != null and skill_tree.visible) or (vow_picker != null and vow_picker.visible):
+		return
+	if not event.pressed:
+		_accept_latched = false
+		return
+	if event.echo or _accept_latched:
 		return
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
@@ -238,6 +249,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dir != 0:
 		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
 	elif InputSettings.is_accept(event):
+		_accept_latched = true
 		focused.pressed.emit()
 	else:
 		return
@@ -264,6 +276,7 @@ func open_character_select(mode: int) -> void:
 
 func _on_character_confirmed(id: StringName) -> void:
 	_pending_character_id = id
+	_run_loadout_confirmed = false
 	character_select.visible = false
 	loadout_picker.call("open_for_run")
 
@@ -273,6 +286,7 @@ func _on_run_loadout_applied(ids: Array) -> void:
 		loadout_picker.visible = true
 		return
 	loadout_picker.visible = false
+	_run_loadout_confirmed = true
 	if vow_picker != null and _pending_mode == PlaytestSession.Mode.PLAY:
 		vow_picker.open()
 		return
@@ -285,14 +299,17 @@ func _on_run_loadout_closed() -> void:
 func _valid_run_loadout(ids: Array) -> bool:
 	if _pending_character_id == &"" or CharacterRegistry.selected() != _pending_character_id or not CharacterRegistry.is_unlocked(_pending_character_id):
 		return false
-	if loadout_picker != null and loadout_picker.has_method("is_run_choice_valid") and not bool(loadout_picker.call("is_run_choice_valid", ids)):
+	if not WeaponRegistry.is_valid_loadout_ids(ids):
 		return false
-	# WeaponRegistry owns the authoritative id and persistence validation at this boundary.
-	var registry_script := load("res://game/weapons/framework/weapon_registry.gd") as GDScript
-	if registry_script != null and registry_script.has_method("is_valid_loadout_ids"):
-		return bool(registry_script.call("is_valid_loadout_ids", ids))
 	var loadout := WeaponRegistry.load_loadout()
-	return loadout != null and loadout.is_valid()
+	var saved_ids: Array = []
+	for def in loadout.slots:
+		if def != null:
+			saved_ids.append(String(def.id))
+	var expected: Array = []
+	for raw_id in ids:
+		expected.append(String(raw_id))
+	return saved_ids == expected
 
 func _on_select_closed() -> void:
 	_box.visible = true
@@ -305,6 +322,8 @@ func _on_select_closed() -> void:
 	return_button.grab_focus()
 
 func _start(mode: int) -> void:
+	if not _run_loadout_confirmed:
+		return
 	PlaytestSession.tutorial = false
 	PlaytestSession.mode = mode
 	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)

@@ -53,6 +53,7 @@ var _stage: Control
 var _skin_stage: Control
 var _info_stage: Control
 var _chosen_id: StringName = &""
+var _accept_latched := false
 
 func _ready() -> void:
 	visible = false
@@ -675,6 +676,9 @@ static func _is_step(event: InputEvent, actions: Array[StringName]) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if event is InputEventKey and not event.pressed:
+		_accept_latched = false
+		return
 	if _skin_cycle_step(event) != 0:
 		var focus := _focused_index()
 		if focus < 0:
@@ -699,10 +703,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if cards.is_empty():
 			return
 		cards[(idx + 1) % cards.size()].grab_focus()
-	elif InputSettings.is_accept(event):
+	elif InputSettings.is_accept(event) and not _accept_latched:
 		var focused := get_viewport().gui_get_focus_owner() as Button
 		if focused != null and not focused.disabled:
 			focused.pressed.emit()
+			if focused in cards and _chosen_id != &"":
+				continue_button.grab_focus()
+		_accept_latched = true
 	else:
 		return
 	# Confirming can change the scene; the select screen may already be out of the tree.

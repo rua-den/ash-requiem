@@ -221,13 +221,12 @@ func _enter_arena(menu: Node, id: StringName, training: bool, double_confirm := 
 		(sel.get("continue_button") as Button).pressed.emit()
 		await _frames(2)
 		var picker: Node = menu.get("loadout_picker")
-		if picker != null and picker.visible and picker.has_method("confirm"):
-			if not bool(picker.call("is_choice_valid")):
-				var available: Array = WeaponRegistry.available_ids()
-				if available.size() >= 2:
-					picker.call("choose", 0, available[0])
-					picker.call("choose", 1, available[1])
-			picker.call("confirm")
+		if picker != null and picker.visible:
+			var review: Button = picker.get("_confirm") as Button
+			if review != null:
+				review.pressed.emit() # explicit REVIEW LOADOUT
+				await _frames(1)
+				(review as Button).pressed.emit() # explicit ENTER BATTLE
 			await _frames(2)
 	if double_confirm:
 		await _tap("attack", true)  # impatient second press while the scene is changing
