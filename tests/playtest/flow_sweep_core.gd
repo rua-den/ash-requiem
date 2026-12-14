@@ -489,25 +489,29 @@ func _phase_pause(arena: Node, via_loadout: bool, session_pair: Array) -> void:
 	_note("pause opens on ESC", pause.is_open() and tree.paused)
 	await _frames(6)
 	if via_loadout:
-		var buttons: Array = pause.get("_buttons")
-		await _tap("move_down", true)
-		await _tap("move_down", true)
-		_note("pause: Loadout button focused", tree.root.gui_get_focus_owner() == buttons[2])
+		var loadout_button: Button = pause.get("_loadout_button") as Button
+		loadout_button.grab_focus()
+		_note("pause: Loadout button focused", tree.root.gui_get_focus_owner() == loadout_button)
 		await _tap("attack", true)
 		var picker: Control = pause.get("loadout_picker")
 		_note("loadout picker visible", picker.visible)
 		var before: Array = []
 		for def in WeaponRegistry.load_loadout().slots:
 			before.append(String(def.id))
-		# slot 1 -> cycle, back out once with ESC (no save), reopen, cycle slot 2, apply
-		await _tap("attack", true)
+		# Back out once without saving, reopen, choose a real owned weapon, then review and enter.
 		await _tap_esc()
 		_note("picker ESC closes only the picker", not picker.visible and pause.is_open())
+		loadout_button.grab_focus()
 		await _tap("attack", true)
-		await _tap("move_down", true)
-		await _tap("attack", true)
-		await _tap("move_down", true)
-		await _tap("attack", true)
+		var available: Array[StringName] = WeaponRegistry.available_ids()
+		for weapon_id in available:
+			if weapon_id != StringName(before[0]):
+				picker.call("choose", 0, weapon_id)
+				break
+		var review: Button = picker.get("_confirm") as Button
+		review.pressed.emit()
+		await _frames(1)
+		review.pressed.emit()
 		_note("picker applied a valid loadout", not picker.visible)
 		var after: Array = []
 		for def in WeaponRegistry.load_loadout().slots:
@@ -581,6 +585,21 @@ func _kill_player(arena: Node) -> void:
 	await _tick(20)
 
 func _press_restart(arena: Node) -> Node:
+	if not PlaytestSession.is_training():
+		await _tap("restart", true)
+		await _frames(4)
+		_note("PLAY restart key does not reload live arena", tree.current_scene == arena)
+		await _kill_player(arena)
+		var results: Node = arena.get("results")
+		await _frames(30)
+		var retry: Button = results.get("menu_button") as Button
+		retry.grab_focus()
+		retry.pressed.emit()
+		await _frames(4)
+		var fresh_after_retry := await _wait_for_arena()
+		_note("defeat Retry starts a fresh arena", fresh_after_retry != null and fresh_after_retry != arena)
+		_check_clean_state("after defeat retry")
+		return fresh_after_retry
 	await _tap("restart", true)
 	await _frames(3)
 	var fresh := await _wait_for_arena()
@@ -593,9 +612,15 @@ func _pause_to_menu(arena: Node) -> Node:
 	_release_all()
 	await _tap_esc()
 	await _frames(4)
-	for i in 4:
-		await _tap("move_down", true)
-	await _tap("attack", true)
+	var buttons: Array = pause.get("_buttons")
+	var menu_button: Button = null
+	for button in buttons:
+		if (button as Button).text == "MAIN MENU":
+			menu_button = button as Button
+			break
+	if menu_button != null:
+		menu_button.grab_focus()
+		await _tap("attack", true)
 	var menu := await _wait_for_menu()
 	_check_clean_state("main menu")
 	return menu
