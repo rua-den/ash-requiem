@@ -13,6 +13,7 @@ var _confirm: Button
 var _back: Button
 var _vows: Button
 var _stage: AshArmoryStage
+var _content: HBoxContainer
 var _preview_id: StringName = &""
 var _hint: Label
 var _inventory_box: VBoxContainer
@@ -50,16 +51,13 @@ func _init() -> void:
 	move_child(panel, get_child_count() - 1)
 	move_child(center, get_child_count() - 1)
 	var content := HBoxContainer.new()
+	_content = content
 	content.add_theme_constant_override("separation", 18)
 	center.add_child(content)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(590, 0)
 	box.add_theme_constant_override("separation", 4)
 	content.add_child(box)
-	_stage = AshArmoryStage.new()
-	_stage.custom_minimum_size = Vector2(240, 300)
-	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_child(_stage)
 	var title := Label.new()
 	title.text = "L O A D O U T"
 	title.add_theme_font_override("font", AshUiTheme.serif())
@@ -134,13 +132,25 @@ func _open_saved() -> void:
 	for i in 2:
 		if i < saved.slots.size() and saved.slots[i] != null:
 			ids[i] = saved.slots[i].id
+	_ensure_stage()
 	_refresh()
 	visible = true
 	_slot_buttons[0].grab_focus()
 
 func _close() -> void:
 	visible = false
+	if _stage != null:
+		_stage.queue_free()
+		_stage = null
 	closed.emit()
+
+func _ensure_stage() -> void:
+	if _stage != null or DisplayServer.get_name() == "headless":
+		return
+	_stage = AshArmoryStage.new()
+	_stage.custom_minimum_size = Vector2(240, 300)
+	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.add_child(_stage)
 
 func _display_name(id: StringName) -> String:
 	var def := WeaponRegistry.get_def(id)
