@@ -1,7 +1,6 @@
 extends SceneTree
-## Arena intro gating: while the premise card is open the match clock, style and encounter runner stand
-## still (no enemies, no damage); the confirm key starts wave 1 once and is not an attack.
-##   godot --headless --path . --script res://tests/playtest/intro_gate_smoke.gd
+## Confirming a fighter starts the first Combat Lab promptly. Its optional Wave 1 coaching
+## looks at real input outcomes and does not affect retries, Endless, or Training.
 
 const ARENA := "res://game/playtest/playtest_arena.tscn"
 
@@ -63,9 +62,11 @@ func _run() -> void:
 	PlaytestSession.endless = false
 	PlaytestSession.fixed_seed = 77
 	PlaytestSession.intro_seen = false
-	await _test_idle_then_confirm()
-	await _test_timeout()
-	await _test_rebound_and_escape()
+	await _test_launch_from_picker()
+	await _test_wave_one_coach(false)
+	if (load("res://game/enemy/grunt.gd") as Script).get_script_method_list().any(func(method: Dictionary) -> bool: return method["name"] == &"strike_contains"):
+		await _test_wave_one_coach(true)
+	await _test_wave_one_practice_enemy()
 	await _test_restart_skips_card()
 	await _test_other_modes()
 	InputSettings.apply_saved()
@@ -74,99 +75,76 @@ func _run() -> void:
 	IsolatedUserConfig.end()
 	quit(1 if not _failures.is_empty() else 0)
 
-func _test_idle_then_confirm() -> void:
+func _test_launch_from_picker() -> void:
 	PlaytestSession.intro_seen = false
-	var arena := await _new_arena()
-	var player: Node = arena.get("player")
-	var max_hp: float = player.get("max_health")
-	var waves := [0]
+	var menu: Node = (load(PlaytestSession.MENU_SCENE) as PackedScene).instantiate()
+	root.add_child(menu)
+	current_scene = menu
+	await process_frame
+	menu.play_button.pressed.emit()
+	var picker: CharacterSelect = menu.character_select
+	picker.cards[0].pressed.emit()
+	_check(current_scene == menu and picker.visible and picker.continue_button.is_visible_in_tree(), "fighter click stays on preview with Continue visible")
+	await process_frame
+	_check(root.get_visible_rect().encloses(picker.continue_button.get_global_rect()), "Continue fits the viewport")
+	picker.continue_button.grab_focus()
+	var pad: String = InputSettings.current_pad("attack")
+	_check(pad.begins_with("b"), "Attack has a gamepad button")
+	await _press_pad(int(pad.substr(1)) as JoyButton)
+	var loadout: Control = menu.loadout_picker
+	_check(current_scene == menu and loadout.visible and not picker.visible, "gamepad activates Continue and opens loadout")
+	if not loadout.visible:
+		return
+	var review: Button = loadout.get("_confirm")
+	_check(review.text == "REVIEW LOADOUT", "loadout requires review before entry")
+	review.pressed.emit()
+	await process_frame
+	_check(current_scene == menu and review.text == "ENTER BATTLE", "review keeps menu open and exposes Enter Battle")
+	review.pressed.emit()
+	for frame in range(20):
+		if is_instance_valid(current_scene) and current_scene.scene_file_path == ARENA:
+			break
+		await process_frame
+	var arena: Node = current_scene
+	_check(is_instance_valid(arena) and arena.scene_file_path == ARENA, "Enter Battle activates the confirmed loadout")
+	if not is_instance_valid(arena) or arena.scene_file_path != ARENA:
+		return
+	_check(arena.ready_ok and not arena.is_intro_open(), "Enter Battle opens the arena without a second gate")
+	_check(not arena.player.collector.input_gated, "combat input is live on entry")
+	var waves: Array[int] = [0]
 	_waves_started(arena, waves)
-	_check(arena.is_intro_open(), "intro card open on first Combat Lab entry")
-	await _frames(430)  # 7s, no input
-	_check(arena.is_intro_open(), "card still open at 7s")
-	_check(is_equal_approx(float(player.get("health")), max_hp), "HP untouched at 7s (%.0f)" % float(player.get("health")))
-	_check(_live(arena) == 0, "no active enemies at 7s")
-	_check(is_zero_approx(float(arena.get("elapsed"))), "match time is 0 at 7s")
-	_check(waves[0] == 0, "wave 1 not started at 7s")
-	var motor := player.get_node("Motor") as Node3D
-	var start_pos := motor.global_position
-	await _frames(5)
-	start_pos = motor.global_position
-	for key in [KEY_W, KEY_F, KEY_U]:
-		var ev := InputEventKey.new()
-		ev.keycode = key
-		ev.physical_keycode = key
-		ev.pressed = true
-		Input.parse_input_event(ev)
-	await _frames(30)
-	_check(motor.global_position.distance_to(start_pos) < 0.05 and str(player.get_state_label()) == "idle", "move/dodge/ability keys do nothing behind the card (%s, moved %.2f)" % [str(player.get_state_label()), motor.global_position.distance_to(start_pos)])
-	for key in [KEY_W, KEY_F, KEY_U]:
-		var up := InputEventKey.new()
-		up.keycode = key
-		up.physical_keycode = key
-		up.pressed = false
-		Input.parse_input_event(up)
-	await _frames(2)
-	await _press(KEY_J)
-	_check(not arena.is_intro_open(), "confirm key closes the card")
-	_check(not bool(player.get("collector").input_gated), "input is live again after the card closes")
-	await _frames(20)  # < 0.5 s delay
-	_check(waves[0] == 0 and _live(arena) == 0, "wave 1 waits for its configured delay after confirm")
 	await _frames(60)
-	_check(waves[0] == 1, "wave 1 started exactly once (%d)" % waves[0])
-	_check(_live(arena) >= 1, "enemies spawned after confirm")
-	_check(float(arena.get("elapsed")) > 0.5 and float(arena.get("elapsed")) < 2.0, "match clock started at confirm (%.2f)" % float(arena.get("elapsed")))
-	var label: String = str(player.get_state_label()).to_lower()
-	_check(not label.contains("attack") and not label.contains("light"), "confirm key was not an attack (%s)" % label)
+	_check(waves[0] == 1 and _live(arena) >= 1 and arena.elapsed < 1.2, "first PLAY spawns Wave 1 within a second without another press")
 	await _free_arena(arena)
 
-func _test_timeout() -> void:
-	PlaytestSession.intro_seen = false
-	var arena := await _new_arena()
-	var waves := [0]
-	_waves_started(arena, waves)
-	var card: AshIntroCard = arena.intro_card
-	_check(card._prompt.text.contains("starts by itself"), "card states the auto-start")
-	await _frames(470)  # 7.8 s
-	_check(arena.is_intro_open() and waves[0] == 0, "still gated just before the 8s timeout")
-	await _frames(40)
-	_check(not arena.is_intro_open(), "card auto-dismisses after the timeout")
-	await _frames(60)
-	_check(waves[0] == 1 and _live(arena) >= 1, "wave 1 starts once after timeout")
-	await _free_arena(arena)
-
-func _test_rebound_and_escape() -> void:
-	PlaytestSession.intro_seen = false
-	InputMap.action_erase_events("attack")
-	var k := InputEventKey.new()
-	k.keycode = KEY_K
-	k.physical_keycode = KEY_K
-	InputMap.action_add_event("attack", k)
-	var arena := await _new_arena()
-	var card: AshIntroCard = arena.intro_card
-	_check(card._prompt.text.contains("K") and not card._prompt.text.contains("Press J"), "prompt shows the rebound key")
-	await _press(KEY_J)
-	_check(arena.is_intro_open(), "old key no longer confirms")
-	await _press(KEY_ESCAPE)
-	await _frames(15)
-	_check(arena.is_intro_open(), "Esc does not confirm the card")
-	_check(arena.pause_menu.is_open() and paused, "Esc opens the pause menu over the card")
-	arena.pause_menu.resume()
-	await _frames(15)
-	await _press(KEY_K)
-	_check(not arena.is_intro_open(), "rebound key confirms")
-	await _free_arena(arena)
-	InputSettings.apply_saved()
+func _press_pad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
 
 func _test_restart_skips_card() -> void:
 	PlaytestSession.intro_seen = false
 	var arena := await _new_arena()
-	await _press(KEY_J)
-	await _free_arena(arena)
-	var again := await _new_arena()  # what R does: reload with intro_seen already true
+	await _frames(60)
+	_check(arena.wave_one_coach.visible, "first-run coach is present before defeat")
+	arena.player.receive_enemy_attack({"damage": 10000.0})
+	_check(arena.results.visible and not arena.wave_one_coach.visible, "deliberate Results overlay replaces coaching on defeat")
+	arena.results.retry_requested.emit()
+	for frame in range(20):
+		if is_instance_valid(current_scene) and current_scene != arena:
+			break
+		await process_frame
+	var again: Node = current_scene
+	_check(is_instance_valid(again) and again != arena, "Results Retry reloads the encounter")
+	if not is_instance_valid(again) or again == arena:
+		return
 	var waves := [0]
 	_waves_started(again, waves)
 	_check(not again.is_intro_open(), "restart shows no card")
+	_check(again.wave_one_coach == null, "restart shows no Wave 1 coaching")
 	await _frames(60)
 	_check(waves[0] == 1, "restart runs the encounter straight away")
 	await _free_arena(again)
@@ -177,11 +155,114 @@ func _test_other_modes() -> void:
 	var arena := await _new_arena()
 	await _frames(60)
 	_check(not arena.is_intro_open() and _live(arena) >= 1, "endless mode is not gated")
+	_check(arena.wave_one_coach == null and arena.tutorial == null, "Endless has no coaching or lessons")
 	await _free_arena(arena)
 	PlaytestSession.endless = false
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	arena = await _new_arena()
 	await _frames(60)
 	_check(not arena.is_intro_open() and _live(arena) >= 1, "training mode is not gated")
+	_check(arena.wave_one_coach == null and arena.tutorial == null, "free Training has no coaching or lessons")
 	await _free_arena(arena)
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+
+func _test_wave_one_coach(spatial: bool) -> void:
+	PlaytestSession.intro_seen = false
+	var saved_attack: int = InputSettings.current_key("attack")
+	_check(InputSettings.set_binding("attack", KEY_P).is_empty(), "test can rebind Attack")
+	var arena: Node = await _new_arena()
+	var coach: AshWaveOneCoach = arena.wave_one_coach
+	_check(coach != null and not coach.visible and arena.tutorial == null, "first PLAY prepares only the Wave 1 coach during the spawn lead-in")
+	await _frames(48)
+	var attack_row: Label = coach._rows[&"attack"]
+	var dodge_row: Label = coach._rows[&"dodge"]
+	var lock_row: Label = coach._rows[&"target_lock"]
+	_check(coach.visible and arena.wave == 1, "coaching is visible as soon as Wave 1 starts")
+	_check(attack_row.text.contains("P") and dodge_row.text.contains(AshTutorialKeys.both("dodge")) and lock_row.text.contains(AshTutorialKeys.both("target_lock")), "all three cues show current keyboard and controller bindings")
+	var player: Node3D = arena.player
+	var motor: AshPlayerMotor = player.get_node("Motor")
+	var grunt: AshGrunt = null if arena.grunts.is_empty() else arena.grunts[0] as AshGrunt
+	_check(grunt != null, "coach runs against an actual authored Wave 1 enemy")
+	if grunt != null:
+		grunt.set_physics_process(false)
+		grunt.global_position = motor.global_position + Vector3(0, 0, -24)
+		await _press(KEY_P)
+		await _frames(36)
+		await _press(InputSettings.current_key("dodge") as Key)
+		await _frames(100)
+		_check(not coach.completed(&"attack") and not coach.completed(&"dodge"), "a whiff and an empty dodge do not pass lessons")
+		arena.director.max_attackers = 0
+		grunt._strafe_sign = 0.0
+		grunt.state = AshGrunt.State.CIRCLE
+		motor.facing = Vector3.FORWARD
+		grunt.global_position = motor.global_position + Vector3(0, 0, -1.1)
+		grunt.set_physics_process(true)
+		await _press(KEY_P)
+		await _frames(32)
+		_check(coach.completed(&"attack") and attack_row.text.contains("Hit landed"), "a real player hit passes the attack and updates the cue")
+		coach._on_issen("true", grunt)
+		_check(not coach.completed(&"dodge") and dodge_row.text.contains("Counter landed"), "a counter has its own feedback and does not pass Dodge")
+		player.reset_player()
+		arena.director.reset()
+		arena.director.max_attackers = 1
+		grunt._end_attack()
+		grunt.state = AshGrunt.State.CIRCLE
+		grunt.global_position = motor.global_position + Vector3(0, 0, -1.4)
+		grunt.set_physics_process(true)
+		var outcomes: Array[String] = []
+		player.damaged.connect(func(result: Dictionary) -> void: outcomes.append(result["outcome"]))
+		var dodge_pressed: bool = false
+		for tick in range(240):
+			await physics_frame
+			var threat: Dictionary = grunt.get_threat()
+			if not dodge_pressed and threat["threatening"] and float(threat["seconds_to_strike"]) * 60.0 <= 14.0:
+				dodge_pressed = true
+				if not spatial:
+					_collector_key(player, "move_down", true)
+				_collector_key(player, "dodge", true)
+				_collector_key(player, "dodge", false)
+				if not spatial:
+					await physics_frame
+					_collector_key(player, "move_down", false)
+			if coach.completed(&"dodge"):
+				break
+		_check(dodge_pressed and coach.completed(&"dodge") and dodge_row.text.contains("Strike dodged"), "dodging a resolved real telegraph passes the dodge cue")
+		if spatial:
+			_check(grunt.last_attack_result == "miss" and outcomes.is_empty(), "a roll completely outside the warning counts without a hit receipt")
+		else:
+			_check(grunt.last_attack_result == "dodge" and outcomes.has("dodge"), "the hit receiver credits an ordinary roll (%s / %s)" % [grunt.last_attack_result, outcomes])
+		if not grunt.is_dead():
+			grunt.set_physics_process(false)
+			grunt.global_position = motor.global_position + Vector3(0, 0, -2.5)
+		await _press(InputSettings.current_key("target_lock") as Key)
+		await _frames(5)
+		_check(coach.completed(&"target_lock") and lock_row.text.contains("Target locked"), "a real target lock passes the lock cue")
+		_check(coach.extra_enemy(0) == &"", "no extra practice is needed after the three lessons")
+	await _free_arena(arena)
+	InputSettings.set_binding("attack", saved_attack)
+
+func _test_wave_one_practice_enemy() -> void:
+	PlaytestSession.intro_seen = false
+	var arena: Node = await _new_arena()
+	var coach: AshWaveOneCoach = arena.wave_one_coach
+	var seen: Dictionary = {}
+	var practice_visible: bool = false
+	for tick in range(600):
+		await physics_frame
+		if arena.wave > 1:
+			break
+		for enemy: AshGrunt in arena.grunts.duplicate():
+			seen[enemy.stable_id] = true
+			if coach._practice_note.is_visible_in_tree():
+				practice_visible = true
+			enemy.receiver.apply_damage({"damage": 10000.0, "style_event": "light"})
+	_check(seen.size() == 4 and practice_visible, "fast clearing the authored roster offers one visible Wave 1 practice opponent")
+	_check(arena.wave == 2 and not coach.visible, "the extra opponent can be defeated to continue without completing every lesson")
+	await _free_arena(arena)
+
+func _collector_key(player: Node, action: String, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = InputSettings.current_key(action) as Key
+	event.keycode = event.physical_keycode
+	event.pressed = pressed
+	player.collector.accept_input_event(event)
