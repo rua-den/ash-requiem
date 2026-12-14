@@ -66,8 +66,9 @@ var _roster := Roster.new(_rng, FIRST_STABLE_ID, SPAWN_RADIUS)
 var _waves := Waves.new(self)
 var results: AshResultsScreen
 var finished := false
-## Premise card of the first Combat Lab entry; the match clock, style and encounter wait until it closes.
+## Legacy diagnostic field. Normal Combat Lab entry starts without a modal intro.
 var intro_card: AshIntroCard
+var wave_one_coach: AshWaveOneCoach
 ## Guided tutorial (PlaytestSession.tutorial): it spawns and removes the practice targets, so no waves run.
 var tutorial: AshTutorialDirector
 ## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
@@ -192,29 +193,25 @@ func _ready() -> void:
 		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
-	if PlaytestSession.tutorial:
+	if training and PlaytestSession.tutorial:
 		tutorial = AshTutorialDirector.new()
 		add_child(tutorial)
 		tutorial.bind(self)
 	else:
-		_show_intro()
+		_prepare_wave_one()
 
-## Premise card once per session in the Combat Lab, then the controls strip; restarts go straight in.
-func _show_intro() -> void:
-	if hud == null or not hud.has_method("show_controls_hint"):
-		return
-	if encounter == null or PlaytestSession.intro_seen:
+## Prepare the nonblocking Wave 1 coach on the first Combat Lab entry of the session.
+func _prepare_wave_one() -> void:
+	if hud != null and hud.has_method("show_controls_hint"):
 		hud.show_controls_hint()
+	if runner == null or PlaytestSession.intro_seen:
 		return
 	PlaytestSession.intro_seen = true
-	intro_card = AshIntroCard.show_card(self)
-	intro_card.dismissed.connect(hud.show_controls_hint)
-	var collector: Node = player.get("collector") if player != null else null
-	if collector != null and collector.has_method("set_input_gated"):
-		collector.call("set_input_gated", true)  # no move/dodge/guard behind the card
-		intro_card.dismissed.connect(func() -> void:
-			if is_instance_valid(collector):
-				collector.call("set_input_gated", false))
+	wave_one_coach = AshWaveOneCoach.new()
+	add_child(wave_one_coach)
+	wave_one_coach.bind(player, selector)
+	runner.wave_started.connect(wave_one_coach.on_wave_started)
+	runner.practice_enemy = wave_one_coach.extra_enemy
 
 func is_intro_open() -> bool:
 	return intro_card != null and is_instance_valid(intro_card) and intro_card.is_open
@@ -289,8 +286,6 @@ func _physics_process(delta: float) -> void:
 		return
 	_enforce_bounds()
 	if dead or finished:
-		return
-	if is_intro_open():
 		return
 	elapsed += delta
 	style_meter.advance(1)
@@ -409,6 +404,8 @@ func _finish(outcome: String) -> void:
 	if finished:
 		return
 	finished = true
+	if wave_one_coach != null:
+		wave_one_coach.end()
 	if player != null and player.get("collector") != null:
 		player.get("collector").set_process_input(false)  # no attack/jump presses reach combat after the run ends
 		player.get("collector").reset_input()
@@ -439,6 +436,8 @@ func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
 	_style_wiring.bind_enemy(grunt)
+	if wave_one_coach != null:
+		wave_one_coach.observe_enemy(grunt)
 	_refresh_candidates()
 	return grunt
 
