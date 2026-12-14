@@ -151,6 +151,61 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 			var off_grip := model.offhand_attachment.global_transform.basis.orthonormalized() * model.grip_position
 			_check(off_hand.global_position.distance_to(model.offhand_attachment.global_position + off_grip) < 0.02, "%s offhand follows the left hand bone" % tag)
 			_check(_resources_ok(live_off), "%s offhand visual has meshes and materials" % tag)
+	# The skeletal mount owns the hand position while the authored animation owns the
+	# wrist orientation. Hold a non-zero pose with writers paused to catch horizontal
+	# flattening and frame-to-frame transform feedback.
+	var animation_was_active := model.animation_player.active
+	var animation_process_mode := model.animation_player.process_mode
+	model.animation_player.active = false
+	model.animation_player.stop()
+	model.animation_player.process_mode = Node.PROCESS_MODE_DISABLED
+	var root_animation := player.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	var root_animation_was_active := root_animation != null and root_animation.active
+	var root_animation_process_mode := root_animation.process_mode if root_animation != null else Node.PROCESS_MODE_INHERIT
+	if root_animation != null:
+		root_animation.active = false
+		root_animation.stop()
+		root_animation.process_mode = Node.PROCESS_MODE_DISABLED
+	var animator_was_physics := model.animator != null and model.animator.is_physics_processing()
+	var animator_process_mode := model.animator.process_mode if model.animator != null else Node.PROCESS_MODE_INHERIT
+	if model.animator != null:
+		model.animator.set_physics_process(false)
+		model.animator.process_mode = Node.PROCESS_MODE_DISABLED
+	var presenter := player.get_node_or_null("WeaponPresenter") as Node
+	var presenter_was_physics := presenter != null and presenter.is_physics_processing()
+	var presenter_process_mode := presenter.process_mode if presenter != null else Node.PROCESS_MODE_INHERIT
+	if presenter != null:
+		presenter.set_physics_process(false)
+		presenter.process_mode = Node.PROCESS_MODE_DISABLED
+	var guard_presenter := player.get_node_or_null("GuardPresenter") as Node
+	var guard_presenter_was_process := guard_presenter != null and guard_presenter.is_processing()
+	var guard_presenter_process_mode := guard_presenter.process_mode if guard_presenter != null else Node.PROCESS_MODE_INHERIT
+	if guard_presenter != null:
+		guard_presenter.set_process(false)
+		guard_presenter.process_mode = Node.PROCESS_MODE_DISABLED
+	var authored_rotation := Vector3(0.19, -0.47, 0.31)
+	sword.rotation = authored_rotation
+	await _frames(6)
+	_check(sword.rotation.distance_to(authored_rotation) < 0.02, "%s keeps the authored wrist orientation while mounted" % tag)
+	if off_hand != null:
+		var off_rotation := Vector3(-0.23, 0.38, -0.17)
+		off_hand.rotation = off_rotation
+		await _frames(6)
+		_check(off_hand.rotation.distance_to(off_rotation) < 0.02, "%s keeps the authored offhand wrist orientation while mounted" % tag)
+	if presenter != null:
+		presenter.set_physics_process(presenter_was_physics)
+		presenter.process_mode = presenter_process_mode
+	if guard_presenter != null:
+		guard_presenter.set_process(guard_presenter_was_process)
+		guard_presenter.process_mode = guard_presenter_process_mode
+	if model.animator != null:
+		model.animator.set_physics_process(animator_was_physics)
+		model.animator.process_mode = animator_process_mode
+	model.animation_player.process_mode = animation_process_mode
+	model.animation_player.active = animation_was_active
+	if root_animation != null:
+		root_animation.process_mode = root_animation_process_mode
+		root_animation.active = root_animation_was_active
 	# Trail markers: present, a real blade length apart, and carried by the swing.
 	var base := rig.get_node_or_null(rig.trail_base) as Node3D
 	var tip := rig.get_node_or_null(rig.trail_tip) as Node3D

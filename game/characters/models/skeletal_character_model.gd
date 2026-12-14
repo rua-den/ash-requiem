@@ -103,7 +103,9 @@ func _ready() -> void:
 		body_poise.name = "BodyPoise"
 		add_child(body_poise)
 		body_poise.setup(self, visual, _player)
-	skeleton.skeleton_updated.connect(_mount_weapons)
+	# Mount in _process after the AnimationPlayer and WeaponPresenter have written the
+	# authored arm and wrist pose for this frame. A skeleton_updated callback runs before
+	# those writers and would flatten every sword into the same hand-slot orientation.
 
 ## Finds the skeleton and AnimationPlayer in the instantiated model. Subclasses with clips in a separate file override this.
 func _bind_rig(instance: Node3D) -> void:
@@ -186,16 +188,19 @@ func _mount_weapons() -> void:
 		return
 	if _sword == null or not is_instance_valid(_sword):
 		_sword = _player.get_node_or_null(SWORD_PATH) as Node3D
-	if _sword != null and hand_attachment != null:
-		_sword.global_transform = _hand_transform(hand_attachment, _grip)
-	if offhand_attachment == null:
+	if _sword != null and _sword.is_inside_tree() and hand_attachment != null and hand_attachment.is_inside_tree():
+		# Keep the authored basis: animation owns wrist/weapon orientation; the mount
+		# only follows the animated palm position and applies the grip offset.
+		var mounted := _hand_transform(hand_attachment, _grip)
+		_sword.global_position = mounted.origin
+	if offhand_attachment == null or not offhand_attachment.is_inside_tree():
 		return
 	if not is_instance_valid(_offhand_rig) or not _offhand_rig.is_visible_in_tree():
 		_offhand_rig = null
 		_offhand_hand = null
 		_find_offhand_hand()
-	if _offhand_hand != null:
-		_offhand_hand.global_transform = _hand_transform(offhand_attachment, _grip)
+	if _offhand_hand != null and _offhand_hand.is_inside_tree():
+		_offhand_hand.global_position = _hand_transform(offhand_attachment, _grip).origin
 
 ## Anatomical palm origin for grips whose mesh is authored around a closed fist.
 func palm_position(left: bool) -> Vector3:
