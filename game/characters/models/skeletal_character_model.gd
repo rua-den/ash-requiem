@@ -103,9 +103,10 @@ func _ready() -> void:
 		body_poise.name = "BodyPoise"
 		add_child(body_poise)
 		body_poise.setup(self, visual, _player)
-	# Mount in _process after the AnimationPlayer and WeaponPresenter have written the
-	# authored arm and wrist pose for this frame. A skeleton_updated callback runs before
-	# those writers and would flatten every sword into the same hand-slot orientation.
+	# Keep the callback for process-disabled previews: their AnimationPlayer still updates
+	# the skeleton while the model itself does not receive _process. Active poses remain
+	# safe because _mount_weapons only writes the authored basis for neutral states.
+	skeleton.skeleton_updated.connect(_mount_weapons)
 
 ## Finds the skeleton and AnimationPlayer in the instantiated model. Subclasses with clips in a separate file override this.
 func _bind_rig(instance: Node3D) -> void:
