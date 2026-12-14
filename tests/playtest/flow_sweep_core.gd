@@ -591,12 +591,17 @@ func _press_restart(arena: Node) -> Node:
 		_note("PLAY restart key does not reload live arena", tree.current_scene == arena)
 		await _kill_player(arena)
 		var results: Node = arena.get("results")
-		var grace_frames := 0
-		while results != null and results.has_method("accepting_input") and not bool(results.call("accepting_input")) and grace_frames < 180:
+		var grace_deadline := Time.get_ticks_msec() + 2000
+		while results != null and results.has_method("accepting_input") and not bool(results.call("accepting_input")) and Time.get_ticks_msec() < grace_deadline:
 			await _frames(1)
-			grace_frames += 1
 		_note("defeat results input grace elapsed", results != null and (not results.has_method("accepting_input") or bool(results.call("accepting_input"))))
+		if results == null or not results.has_method("accepting_input") or not bool(results.call("accepting_input")):
+			_note("defeat results controls became available", false)
+			return null
 		var retry: Button = results.get("menu_button") as Button
+		if retry == null:
+			_note("defeat Retry button exists", false)
+			return null
 		retry.grab_focus()
 		retry.pressed.emit()
 		for i in 60:
