@@ -30,6 +30,20 @@ const NODE_HEIGHT := 56.0
 const TIER_PITCH := 72.0
 const GRAPH_TOP := 0.0
 const PORT_GAP := TIER_PITCH - NODE_HEIGHT
+const ART_COLUMNS := 3
+const ART_ROWS := 3
+const ART_PATHS: Dictionary = {
+	SkillNode.Style.EDGE: "res://game/ui/skill_tree/art/edge.png",
+	SkillNode.Style.VIGIL: "res://game/ui/skill_tree/art/vigil.png",
+	SkillNode.Style.PYRE: "res://game/ui/skill_tree/art/pyre.png",
+}
+const ART_IDS: Dictionary = {
+	SkillNode.Style.EDGE: [&"edge_honed_edge", &"edge_opener_haste", &"edge_steady_draw", &"edge_twin_cadence", &"edge_launcher_reach", &"edge_variety_edge", &"edge_air_appetite", &"edge_charged_fist", &"edge_ruinous_chain"],
+	SkillNode.Style.VIGIL: [&"vigil_steady_guard", &"vigil_thin_margin", &"vigil_ember_skin", &"vigil_reach_of_resolve", &"vigil_chip_ward", &"vigil_longer_breath", &"vigil_deflect_echo", &"vigil_last_stand", &"vigil_unbroken_vow"],
+	SkillNode.Style.PYRE: [&"pyre_open_hand", &"pyre_quicker_rite", &"pyre_grave_harvest", &"pyre_richer_souls", &"pyre_slow_embers", &"pyre_greater_hold", &"pyre_weapon_rhythm", &"pyre_pressure_reward", &"pyre_pyre_ledger"],
+}
+static var _art_cache: Dictionary = {}
+static var _atlas_cache: Dictionary = {}
 const STATUS_TEXT: Dictionary = {
 	SkillRuntime.Status.OWNED: "OWNED",
 	SkillRuntime.Status.AVAILABLE: "READY TO BUY",
@@ -40,12 +54,11 @@ const STATUS_TEXT: Dictionary = {
 }
 
 ## Presentation-only graph canvas. The data graph remains SkillTree.requires; this draws the
-## prerequisite lattice and the small original sigils behind the focusable Buttons.
+## prerequisite lattice behind the focusable Buttons.
 class SkillGraph extends Control:
 	var graph_nodes: Array[SkillNode] = []
 	var graph_positions: Dictionary = {}
 	var graph_status: Dictionary = {}
-	var art_marks: Dictionary = {}
 	var graph_selected: StringName = &""
 	var style: SkillNode.Style = SkillNode.Style.EDGE
 
@@ -57,25 +70,7 @@ class SkillGraph extends Control:
 		graph_positions = positions
 		graph_status = statuses
 		graph_selected = selected_id
-		art_marks.clear()
-		for node in nodes:
-			art_marks[node.id] = _art_mark(node)
 		queue_redraw()
-
-	func _art_mark(node: SkillNode) -> StringName:
-		# Canonical IDs keep the illustration stable if a display name changes.
-		var motifs: Dictionary = {
-			&"edge_honed_edge": &"blade", &"edge_opener_haste": &"needle", &"edge_steady_draw": &"arrow",
-			&"edge_twin_cadence": &"twin_blade", &"edge_launcher_reach": &"crescent", &"edge_variety_edge": &"prism",
-			&"edge_air_appetite": &"wing", &"edge_charged_fist": &"fist", &"edge_ruinous_chain": &"chain",
-			&"vigil_steady_guard": &"shield", &"vigil_thin_margin": &"shield_slit", &"vigil_ember_skin": &"ward",
-			&"vigil_reach_of_resolve": &"bastion", &"vigil_chip_ward": &"brace", &"vigil_longer_breath": &"breath",
-			&"vigil_deflect_echo": &"echo", &"vigil_last_stand": &"heart", &"vigil_unbroken_vow": &"shield_crown",
-			&"pyre_open_hand": &"soul", &"pyre_quicker_rite": &"spark", &"pyre_grave_harvest": &"hook",
-			&"pyre_richer_souls": &"drop", &"pyre_slow_embers": &"ember", &"pyre_greater_hold": &"vessel",
-			&"pyre_weapon_rhythm": &"orbit", &"pyre_pressure_reward": &"pressure", &"pyre_pyre_ledger": &"soul_crown",
-		}
-		return motifs.get(node.id, &"mark")
 
 	func _draw() -> void:
 		# Six tiers use a deliberate 16px corridor: links remain visible and terminate on ports.
@@ -101,77 +96,13 @@ class SkillGraph extends Control:
 			_draw_tile(node, graph_positions.get(node.id, Vector2.ZERO), graph_status.get(node.id, SkillRuntime.Status.LOCKED), node.id == graph_selected)
 
 	func _draw_tile(node: SkillNode, at: Vector2, status: int, selected_node: bool) -> void:
-		var center := at + Vector2(NODE_WIDTH * 0.5, 18)
 		var active := status == SkillRuntime.Status.OWNED
-		var available := status == SkillRuntime.Status.AVAILABLE or status == SkillRuntime.Status.UNAFFORDABLE
-		var ink := Color(0.92, 0.62, 0.36) if active else Color(0.78, 0.48, 0.30) if available else Color(0.36, 0.31, 0.31)
+		var ink := Color(0.92, 0.62, 0.36) if active else Color(0.78, 0.48, 0.30) if status == SkillRuntime.Status.AVAILABLE or status == SkillRuntime.Status.UNAFFORDABLE else Color(0.36, 0.31, 0.31)
 		var tile_fill := Color(0.12, 0.06, 0.06, 0.96) if active else Color(0.055, 0.04, 0.05, 0.96)
 		var tile_edge := INK if selected_node else ink
 		draw_style_box(AshUiTheme.style(tile_fill, tile_edge, 2 if selected_node else 1), Rect2(at, Vector2(NODE_WIDTH, NODE_HEIGHT)))
 		if selected_node:
 			draw_line(Vector2(at.x + 6, at.y + NODE_HEIGHT - 2), Vector2(at.x + NODE_WIDTH - 6, at.y + NODE_HEIGHT - 2), GOLD, 2.0, true)
-		var motif := _art_mark(node)
-		# Blade, shield and soul families deliberately use different silhouettes.
-		if motif in [&"blade", &"needle", &"crescent", &"twin_blade", &"arrow"]:
-			draw_line(center + Vector2(-8, 8), center + Vector2(0, -10), ink, 2.0, true)
-			draw_line(center + Vector2(0, -10), center + Vector2(9, 8), ink, 2.0, true)
-			if motif == &"twin_blade":
-				draw_line(center + Vector2(-10, -8), center + Vector2(10, 8), ink, 2.0, true)
-			elif motif == &"arrow":
-				draw_line(center + Vector2(-10, 8), center + Vector2(10, -8), ink, 1.8, true)
-		elif motif == &"prism":
-			draw_polyline(PackedVector2Array([center + Vector2(0, -12), center + Vector2(11, 0), center + Vector2(0, 12), center + Vector2(-11, 0), center + Vector2(0, -12)]), ink, 2.0, true)
-		elif motif == &"wing":
-			draw_line(center, center + Vector2(-12, -8), ink, 2.0, true)
-			draw_line(center, center + Vector2(-10, 5), ink, 2.0, true)
-			draw_line(center, center + Vector2(12, -8), ink, 2.0, true)
-			draw_line(center, center + Vector2(10, 5), ink, 2.0, true)
-		elif motif == &"fist":
-			draw_rect(Rect2(center + Vector2(-9, -5), Vector2(18, 12)), ink, false, 2.0, true)
-			draw_line(center + Vector2(-6, -7), center + Vector2(-6, 3), ink, 1.5, true)
-			draw_line(center + Vector2(0, -8), center + Vector2(0, 3), ink, 1.5, true)
-		elif motif == &"chain":
-			for i in 3:
-				draw_circle(center + Vector2(float(i - 1) * 8.0, 0), 5.0, ink, false, 1.5, true)
-		elif motif in [&"shield", &"shield_slit", &"bastion", &"brace", &"shield_crown", &"ward", &"echo", &"heart"]:
-			var shield := PackedVector2Array([center + Vector2(0, -12), center + Vector2(11, -6), center + Vector2(8, 7), center + Vector2(0, 13), center + Vector2(-8, 7), center + Vector2(-11, -6)])
-			draw_polyline(shield, ink, 2.2, true)
-			draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), ink, 1.5, true)
-			if motif == &"shield_slit":
-				draw_line(center + Vector2(0, -10), center + Vector2(0, 8), ink, 2.0, true)
-			elif motif == &"bastion":
-				draw_line(center + Vector2(-12, 7), center + Vector2(-12, -7), ink, 2.0, true)
-				draw_line(center + Vector2(12, 7), center + Vector2(12, -7), ink, 2.0, true)
-			elif motif == &"brace":
-				draw_line(center + Vector2(-8, -8), center + Vector2(8, 8), ink, 2.0, true)
-			elif motif == &"echo":
-				draw_arc(center + Vector2(4, 0), 10.0, -PI * 0.5, PI * 0.5, 10, ink, 1.5, true)
-			elif motif == &"heart":
-				draw_circle(center + Vector2(-4, -2), 4.0, ink, false, 1.5, true)
-				draw_circle(center + Vector2(4, -2), 4.0, ink, false, 1.5, true)
-			if motif == &"shield_crown":
-				draw_line(center + Vector2(-7, -8), center + Vector2(0, -13), ink, 1.5, true)
-				draw_line(center + Vector2(0, -13), center + Vector2(7, -8), ink, 1.5, true)
-		else:
-			draw_circle(center, 8.0, Color(0.55, 0.18, 0.08, 0.22), true)
-			draw_arc(center, 10.0, -PI * 0.85, PI * 0.35, 14, ink, 2.2, true)
-			draw_line(center + Vector2(-2, 9), center + Vector2(2, -10), ink, 2.0, true)
-			if motif == &"spark":
-				draw_line(center + Vector2(-10, -10), center + Vector2(0, 0), ink, 1.8, true)
-				draw_line(center + Vector2(0, 0), center + Vector2(10, -10), ink, 1.8, true)
-			elif motif == &"hook":
-				draw_arc(center + Vector2(2, 0), 10.0, -PI * 0.4, PI * 0.9, 12, ink, 2.0, true)
-			elif motif == &"drop":
-				draw_line(center + Vector2(0, -12), center + Vector2(-7, 2), ink, 1.8, true)
-				draw_line(center + Vector2(0, -12), center + Vector2(7, 2), ink, 1.8, true)
-			elif motif == &"ember":
-				draw_circle(center + Vector2(0, -4), 3.0, ink)
-				draw_line(center + Vector2(0, 0), center + Vector2(-8, 9), ink, 1.8, true)
-			elif motif == &"orbit":
-				draw_arc(center, 13.0, 0.0, TAU, 16, ink, 1.4, true)
-				draw_circle(center + Vector2(10, 0), 2.0, ink)
-			if motif in [&"soul_crown", &"vessel", &"pressure"]:
-				draw_arc(center, 13.0, 0.0, TAU, 16, ink, 1.2, true)
 
 var tree: SkillTree
 var profile: SkillProfile
@@ -203,6 +134,9 @@ var _detail_status: Label
 var _detail_text: Label
 var _detail_effects: Label
 var _detail_needs: Label
+var _detail_art: TextureRect
+var _detail_scroll: ScrollContainer
+var _detail_scroll_node: StringName = &""
 
 func _init() -> void:
 	visible = false
@@ -408,9 +342,28 @@ func _build_detail() -> Control:
 	panel.name = "Detail"
 	panel.custom_minimum_size = Vector2(340, 0)
 	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 6)
+	panel.add_child(outer)
+	_detail_scroll = ScrollContainer.new()
+	_detail_scroll.name = "InfoScroll"
+	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	outer.add_child(_detail_scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
+	_detail_scroll.add_child(box)
+	_detail_art = TextureRect.new()
+	_detail_art.name = "Illustration"
+	_detail_art.custom_minimum_size = Vector2(190, 190)
+	_detail_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_detail_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_detail_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_detail_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_detail_art)
 	_detail_name = AshStatWidgets.label("", 26, INK, true)
 	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_name)
@@ -428,14 +381,11 @@ func _build_detail() -> Control:
 	_detail_needs = AshStatWidgets.label("", 12, MUTED)
 	_detail_needs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_needs)
-	var fill := Control.new()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(fill)
-	buy_a_button = _action_button(box, "BUY", func() -> void: buy(&"a" if selected != null and selected.has_fork() else &""))
-	buy_b_button = _action_button(box, "BUY B", func() -> void: buy(&"b"))
-	refund_button = _action_button(box, "REFUND", refund_selected)
-	respec_button = _action_button(box, "RESPEC ALL", _on_respec_pressed)
+	# These controls stay pinned below the scrollable information body.
+	buy_a_button = _action_button(outer, "BUY", func() -> void: buy(&"a" if selected != null and selected.has_fork() else &""))
+	buy_b_button = _action_button(outer, "BUY B", func() -> void: buy(&"b"))
+	refund_button = _action_button(outer, "REFUND", refund_selected)
+	respec_button = _action_button(outer, "RESPEC ALL", _on_respec_pressed)
 	return panel
 
 func _action_button(parent: Node, text: String, callback: Callable) -> Button:
@@ -497,6 +447,17 @@ func _build_nodes() -> void:
 			node_label.offset_bottom = -3.0
 			node_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(node_label)
+			var art := TextureRect.new()
+			art.name = "Illustration"
+			art.texture = illustration_for_id(node.id)
+			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			art.position = Vector2((NODE_WIDTH - 32.0) * 0.5, 2.0)
+			art.size = Vector2(32.0, 32.0)
+			b.add_child(art)
+			b.move_child(art, 0)
 			b.pressed.connect(_on_node_pressed.bind(node.id))
 			b.focus_entered.connect(select.bind(node.id))
 			var gate := AshStatWidgets.label("", 10, MUTED, true)
@@ -685,8 +646,14 @@ func _refresh_detail() -> void:
 	respec_button.disabled = profile.unlocked.is_empty()
 	if selected == null:
 		_detail_name.text = ""
+		_detail_art.texture = null
+		_detail_scroll_node = &""
 		return
 	var node := selected
+	if _detail_scroll_node != node.id:
+		_detail_scroll.scroll_vertical = 0
+		_detail_scroll_node = node.id
+	_detail_art.texture = illustration_for_id(node.id)
 	var st := status_of(node)
 	_detail_name.text = node.display_name
 	_detail_meta.text = "%s   TIER %d   %d CINDERS%s" % [String(node.style_name()).to_upper(), node.tier, node.cost, "" if node.weapon == &"" else "   %s only" % String(node.weapon).replace("_", " ")]
@@ -728,6 +695,36 @@ func _refresh_detail() -> void:
 	if owned and refund_button.disabled:
 		refund_button.text = "REFUND  (other nodes need it)"
 	_wire_action_focus()
+
+## Returns a stable, non-distorted 3x3 crop for the canonical node ID.
+## Missing art is a valid development state while the atlas is being staged.
+func illustration_for_id(node_id: StringName) -> AtlasTexture:
+	if _art_cache.has(node_id):
+		return _art_cache[node_id] as AtlasTexture
+	var style := SkillNode.Style.EDGE
+	var index := -1
+	for candidate in STYLE_ORDER:
+		var ids: Array = ART_IDS[candidate]
+		index = ids.find(node_id)
+		if index >= 0:
+			style = candidate
+			break
+	if index < 0:
+		return null
+	var atlas_path: String = ART_PATHS[style]
+	var sheet: Texture2D = _atlas_cache.get(atlas_path) as Texture2D
+	if sheet == null:
+		sheet = load(atlas_path) as Texture2D
+		if sheet == null:
+			return null
+		_atlas_cache[atlas_path] = sheet
+	var cell_size := Vector2(float(sheet.get_width()) / ART_COLUMNS, float(sheet.get_height()) / ART_ROWS)
+	var crop := AtlasTexture.new()
+	crop.atlas = sheet
+	crop.region = Rect2(Vector2(float(index % ART_COLUMNS) * cell_size.x, float(index / ART_COLUMNS) * cell_size.y), cell_size)
+	crop.filter_clip = true
+	_art_cache[node_id] = crop
+	return crop
 
 func _wire_action_focus() -> void:
 	var live: Array[Button] = []

@@ -88,11 +88,6 @@ func _run() -> void:
 		var graph_style: SkillNode.Style = [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE][c]
 		var graph: Control = screen.graph_canvases[graph_style]
 		_check(graph.name == "PrerequisiteGraph" and graph.graph_positions.size() == 9, "column %d has a graph canvas and tier positions" % c)
-		var unique_marks: Array[StringName] = []
-		for mark: StringName in graph.art_marks.values():
-			if not unique_marks.has(mark):
-				unique_marks.append(mark)
-		_check(graph.art_marks.size() == 9 and unique_marks.size() >= 5, "column %d has distinct original rendered motifs" % c)
 		var graph_node: SkillNode = tree.nodes_of_style(graph_style)[0]
 		_check(graph.graph_positions.has(graph_node.id), "column %d exposes root sigil position" % c)
 		var row_nodes: Array[SkillNode] = []
@@ -114,6 +109,41 @@ func _run() -> void:
 				_check(start.x >= 0.0 and start.x <= graph.size.x and end.x >= 0.0 and end.x <= graph.size.x, "graph link %s -> %s stays in branch bounds" % [req, linked.id])
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
+	# All three generated sheets are part of the shipped UI contract: every canonical ID
+	# must resolve to an in-bounds, distinct crop and every tile must lay it out visibly.
+	var atlas_paths := ["res://game/ui/skill_tree/art/edge.png", "res://game/ui/skill_tree/art/vigil.png", "res://game/ui/skill_tree/art/pyre.png"]
+	var all_art_present := true
+	for atlas_path in atlas_paths:
+		all_art_present = all_art_present and ResourceLoader.exists(atlas_path)
+	_check(all_art_present, "all three skill illustration atlases are present")
+	var crops: Dictionary = {}
+	for node in tree.nodes:
+		var crop := screen.illustration_for_id(node.id)
+		_check(crop != null and crop.atlas != null, "%s has an atlas crop" % node.id)
+		if crop == null or crop.atlas == null:
+			continue
+		_check(crop.region.position.x >= 0.0 and crop.region.position.y >= 0.0, "%s crop starts in bounds" % node.id)
+		_check(crop.region.end.x <= crop.atlas.get_width() and crop.region.end.y <= crop.atlas.get_height(), "%s crop ends in bounds" % node.id)
+		var key := "%s:%s" % [crop.atlas.resource_path, crop.region]
+		_check(not crops.has(key), "%s crop is distinct" % node.id)
+		crops[key] = node.id
+		var art_button: Button = screen.node_buttons[node.id]
+		var thumbnail := art_button.get_node("Illustration") as TextureRect
+		_check(thumbnail.texture == crop, "%s tile uses canonical crop" % node.id)
+		_check(thumbnail.size.x > 0.0 and thumbnail.size.y > 0.0, "%s thumbnail has positive size" % node.id)
+		_check(absf(thumbnail.size.x - thumbnail.size.y) < 0.1, "%s thumbnail stays square" % node.id)
+		_check(thumbnail.position.x >= 0.0 and thumbnail.position.y >= 0.0 and thumbnail.position.x + thumbnail.size.x <= art_button.size.x and thumbnail.position.y + thumbnail.size.y <= art_button.size.y, "%s thumbnail fits tile" % node.id)
+	screen.select(&"edge_ruinous_chain")
+	_check(screen._detail_art.texture == screen.illustration_for_id(&"edge_ruinous_chain"), "largest detail portrait follows selection")
+	screen.select(&"edge_air_appetite")
+	_check(screen._detail_art.texture == screen.illustration_for_id(&"edge_air_appetite"), "locked detail portrait follows selection")
+	screen.select(&"vigil_thin_margin")
+	_check(screen._detail_art.texture == screen.illustration_for_id(&"vigil_thin_margin"), "fork detail portrait follows selection")
+	_check(screen._detail_scroll.scroll_vertical == 0, "selected detail scroll starts at portrait")
+	var viewport_size := screen.get_viewport_rect().size
+	for action: Button in [screen.buy_a_button, screen.buy_b_button, screen.refund_button, screen.respec_button]:
+		if action.visible:
+			_check(action.get_global_rect().end.y <= viewport_size.y and action.get_global_rect().position.y >= 0.0, "%s stays inside default viewport" % action.name)
 
 	# --- Edge is enabled since S4: its root is buyable, a pending Edge node is not
 	var edge_root: SkillNode = tree.nodes_of_style(SkillNode.Style.EDGE)[0]
