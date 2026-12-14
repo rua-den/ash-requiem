@@ -17,6 +17,5 @@ static var intro_seen := false
 static var tutorial := false
 ## One-shot return from results/pause when the player asks to change loadout.
 static var return_to_picker := false
-
 static func is_training() -> bool:
 	return mode == Mode.TRAINING

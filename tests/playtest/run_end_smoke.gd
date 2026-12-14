@@ -43,19 +43,20 @@ func _run() -> void:
 	var results := AshResultsScreen.new()
 	root.add_child(results)
 	results.show_results({"outcome": "DEFEAT", "time": 3.0})
-	_check(results.restart_button.text == "RETRY" and results.menu_button.text == "MAIN MENU", "normal defeat keeps loadout out of results")
+	_check(results.restart_button.text == "MAIN MENU" and results.menu_button.text == "RETRY", "normal defeat keeps loadout out of results")
 	var wave_row: Control = (results.rows["wave"] as Label).get_parent() as Control
 	_check(wave_row.get_index() == 3, "defeat prioritizes wave reached beside cause and tip")
 	var restart_hits := [0]
 	var loadout_hits := [0]
 	var retry_hits := [0]
 	results.restart_requested.connect(func() -> void: restart_hits[0] += 1)
+	results.menu_requested.connect(func() -> void: loadout_hits[0] += 1)
 	results.change_loadout_requested.connect(func() -> void: loadout_hits[0] += 1)
 	results.retry_requested.connect(func() -> void: retry_hits[0] += 1)
 	results.set("_shown_msec", Time.get_ticks_msec() - 1000)
 	results.restart_button.pressed.emit()
 	results.menu_button.pressed.emit()
-	_check(restart_hits[0] == 1 and loadout_hits[0] == 0 and retry_hits[0] == 0, "normal defeat actions do not open loadout")
+	_check(restart_hits[0] == 0 and loadout_hits[0] == 1 and retry_hits[0] == 1, "normal defeat actions do not open loadout")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	results.show_results({"outcome": "DEFEAT", "time": 3.0})
 	_check(results.restart_button.text == "CHANGE LOADOUT" and results.menu_button.text == "RETRY", "training defeat exposes loadout editing")

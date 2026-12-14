@@ -74,9 +74,9 @@ func show_results(stats: Dictionary) -> void:
 	if _stats_box != null and rows.has("wave"):
 		var wave_row := (rows["wave"] as Label).get_parent()
 		_stats_box.move_child(wave_row, 3 if defeat else 10)
-	var training_results := PlaytestSession.is_training()
-	restart_button.text = "CHANGE LOADOUT" if defeat and training_results else "RETRY" if defeat else "RESTART"
-	menu_button.text = "RETRY" if defeat and training_results else "MAIN MENU"
+	var training_results := PlaytestSession.is_training() and not PlaytestSession.tutorial
+	restart_button.text = "CHANGE LOADOUT" if defeat and training_results else "MAIN MENU" if defeat else "RESTART"
+	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	restart_button.grab_focus.call_deferred()
 
 ## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
@@ -249,13 +249,15 @@ func _button(parent: Node, text: String, callback: Callable) -> Button:
 	return b
 
 func _on_primary_pressed() -> void:
-	if _defeat and PlaytestSession.is_training():
+	if _defeat and PlaytestSession.is_training() and not PlaytestSession.tutorial:
 		change_loadout_requested.emit()
+	elif _defeat:
+		menu_requested.emit()
 	else:
 		restart_requested.emit()
 
 func _on_secondary_pressed() -> void:
-	if _defeat and PlaytestSession.is_training():
+	if _defeat:
 		retry_requested.emit()
 	else:
 		menu_requested.emit()

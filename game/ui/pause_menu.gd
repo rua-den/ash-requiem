@@ -16,6 +16,9 @@ var _loadout_button: Button
 var _buttons: Array[Button] = []
 var enabled := true
 
+func can_edit_loadout() -> bool:
+	return PlaytestSession.is_training() and not PlaytestSession.tutorial
+
 func _ready() -> void:
 	InputSettings.apply_saved()
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -61,7 +64,7 @@ func _ready() -> void:
 	_resume = _btn(box, "Resume", resume)
 	if PlaytestSession.is_training():
 		_btn(box, "Restart tutorial" if PlaytestSession.tutorial else "Restart training", _restart)
-	if PlaytestSession.is_training():
+	if can_edit_loadout():
 		_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
 	_btn(box, "Main Menu", _menu)
@@ -71,11 +74,12 @@ func _ready() -> void:
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
 	_root.add_child(controls_menu)
-	loadout_picker = LoadoutPicker.new()
-	loadout_picker.visible = false
-	loadout_picker.applied.connect(_on_loadout_applied)
-	loadout_picker.closed.connect(_on_loadout_closed)
-	_root.add_child(loadout_picker)
+	if can_edit_loadout():
+		loadout_picker = LoadoutPicker.new()
+		loadout_picker.visible = false
+		loadout_picker.applied.connect(_on_loadout_applied)
+		loadout_picker.closed.connect(_on_loadout_closed)
+		_root.add_child(loadout_picker)
 
 func _btn(parent: Node, text: String, cb: Callable) -> Button:
 	var b := Button.new()
@@ -95,7 +99,7 @@ func _input(event: InputEvent) -> void:
 	# Gamepad Start toggles pause while alive; death results require an explicit Results action.
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
 		var host := get_parent()
-		if enabled and not (host != null and host.get("dead") == true) and not (is_open() and (controls_menu.visible or loadout_picker.visible)):
+		if enabled and not (host != null and host.get("dead") == true) and not (is_open() and (controls_menu.visible or (loadout_picker != null and loadout_picker.visible))):
 			if is_open():
 				resume()
 			else:
@@ -108,7 +112,7 @@ func _input(event: InputEvent) -> void:
 	var vp := get_viewport()
 	if is_open() and controls_menu.visible:
 		return  # the controls screen handles its own input; game stays paused
-	if is_open() and loadout_picker.visible:
+	if is_open() and loadout_picker != null and loadout_picker.visible:
 		return
 	if event.keycode == KEY_ESCAPE and enabled:
 		if is_open():
@@ -135,22 +139,25 @@ func _on_controls_closed() -> void:
 	_controls_button.grab_focus()
 
 func _on_loadout() -> void:
-	if not PlaytestSession.is_training():
+	if not can_edit_loadout() or loadout_picker == null:
 		return
 	_box.visible = false
 	loadout_picker.open()
 
 func _on_loadout_closed() -> void:
 	_box.visible = true
-	_loadout_button.grab_focus()
+	if _loadout_button != null:
+		_loadout_button.grab_focus()
 
 func _on_loadout_applied(_ids: Array) -> void:
+	if not can_edit_loadout() or loadout_picker == null:
+		return
 	_pending_loadout = true
 	if player != null and player.has_method("is_neutral") and player.is_neutral():
 		_apply_pending_loadout()
 
 func _apply_pending_loadout() -> void:
-	if not _pending_loadout:
+	if not can_edit_loadout() or not _pending_loadout:
 		return
 	_pending_loadout = false
 	if player != null and is_instance_valid(player) and player.has_method("set_loadout"):
@@ -168,7 +175,8 @@ func resume() -> void:
 		if collector is Node and (collector as Node).has_method("resync_from_devices"):
 			(collector as Node).call("resync_from_devices")
 	controls_menu.visible = false
-	loadout_picker.visible = false
+	if loadout_picker != null:
+		loadout_picker.visible = false
 	_box.visible = true
 	_root.visible = false
 	get_tree().paused = false
