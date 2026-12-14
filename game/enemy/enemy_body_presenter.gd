@@ -7,14 +7,23 @@ extends RefCounted
 
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
-const HIT_FLASH_SECONDS := 0.06
+const IMPACT_FLASH_SECONDS: float = 0.08
+const ROUTINE_FLASH_SECONDS: float = 0.06
+const ROUTINE_FLASH_TINT: float = 0.26
+const ROUTINE_FLASH_ENERGY: float = 0.8
+const HITSTUN_TINT: float = 0.2
+const CUE_TINT: float = 0.32
+const CUE_GLOW_ENERGY: float = 0.85
+const STRIKE_GLOW_ENERGY: float = 1.1
+const IMPACT_FLASH_ENERGY: float = 3.2
 const PUNCH_SECONDS := 0.14
 
 ## Every body/accent ShaderMaterial (dissolve targets).
 var all_mats: Array = []
 ## [{mat: ShaderMaterial, base: Color}] tinted parts.
 var mats: Array = []
-var flash := 0.0
+var flash: float = 0.0
+var _impact_flash: bool = false
 var punch := 0.0
 var punch_amount := 0.0
 var armor_flash := 0.0
@@ -111,6 +120,19 @@ func make_label(host: Node3D, text: String, font_size: int, outline_size: int, c
 
 # ---- per tick ---------------------------------------------------------------
 
+## Give finishers, Issen, and defeats stronger visual emphasis.
+static func emphasizes_hit(style: String, defeated: bool) -> bool:
+	return defeated or style.begins_with("issen") or style.contains("finisher") or style.begins_with("slam")
+
+
+func play_hit_flash(impact: bool) -> void:
+	# Rapid follow-up hits cannot cut short an active finisher's flash.
+	if not impact and _impact_flash and flash > 0.0:
+		return
+	_impact_flash = impact
+	flash = IMPACT_FLASH_SECONDS if impact else ROUTINE_FLASH_SECONDS
+
+
 ## Counts the flash, punch and armor-flash timers down.
 func decay(delta: float) -> void:
 	flash = maxf(flash - delta, 0.0)
@@ -122,15 +144,15 @@ func decay(delta: float) -> void:
 ## the labels; `status` blends its burn/chill tint last.
 func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: EnemyStatus, stagger_on: bool, armor_hint: bool) -> void:
 	if armor_flash > 0.0:
-		tint = ARMOR_COLOR.lerp(Color(1, 1, 1), 0.5)
-		tint_w = 1.0
+		tint = ARMOR_COLOR
+		tint_w = 0.4
 		glow = Color(0.85, 0.92, 1.0)
-		energy = 4.5
+		energy = 1.1
 	if flash > 0.0:
 		tint = Color(1, 1, 1)
-		tint_w = 1.0
+		tint_w = 1.0 if _impact_flash else ROUTINE_FLASH_TINT
 		glow = Color(1, 1, 1)
-		energy = 3.2
+		energy = IMPACT_FLASH_ENERGY if _impact_flash else ROUTINE_FLASH_ENERGY
 	# Only push the uniforms when the look changed (or a status tint is being blended on top).
 	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
 	var key := [tint, tint_w, glow, energy]
@@ -174,6 +196,7 @@ func death_tick(k: float, sag: bool) -> void:
 ## Back to the freshly built look for a pooled enemy that is about to be reused.
 func reset() -> void:
 	flash = 0.0
+	_impact_flash = false
 	punch = 0.0
 	punch_amount = 0.0
 	armor_flash = 0.0
