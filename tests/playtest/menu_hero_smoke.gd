@@ -1,6 +1,6 @@
 extends SceneTree
-## Live hero on the main menu and results screen: built after the first frames, standing Idle clip, the baked chibi is
-## masked, focus order untouched, viewport freed with the scene, defeat dims the figure.
+## Static main-menu backdrop with a live Results hero: no 3D menu preview is constructed, while Results keeps its
+## standing Idle clip and defeat dimming.
 ##   godot --headless --path . --script res://tests/playtest/menu_hero_smoke.gd
 
 var _failures: Array[String] = []
@@ -28,34 +28,39 @@ func _run() -> void:
 	IsolatedUserConfig.begin("menu_hero_smoke")
 	var menu := (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
-	var hero: AshHeroPreview = menu.get("hero")
 	await process_frame
-	_check(hero != null and not hero.built and hero.player == null, "hero is not built in the menu's first frame")
+	_check(menu.get("hero") == null, "main menu has no live hero preview")
+	_check(menu.find_children("*", "AshHeroPreview", true, false).is_empty(), "main menu has no AshHeroPreview node")
+	_check(menu.find_children("*", "SubViewport", true, false).is_empty(), "main menu has no 3D preview viewport")
 	await _frames(AshHeroPreview.BUILD_DELAY_FRAMES + 3)
-	_check(hero.built and hero.player != null, "hero built a few frames later")
-	_check(hero.viewport.own_world_3d and hero.viewport.transparent_bg, "own World3D and transparent viewport")
-	var clip := _clip(hero)
-	var low := clip.to_lower()
-	_check(not clip.is_empty() and low.contains("idle") and not low.contains("crouch") and not low.contains("sword"), "plays the standing idle clip (%s)" % clip)
+	_check(menu.get("hero") == null, "main menu still has no hero after deferred build delay")
+	_check(menu.find_children("*", "AshHeroPreview", true, false).is_empty(), "main menu never constructs AshHeroPreview")
+	_check(menu.find_children("*", "SubViewport", true, false).is_empty(), "main menu has no 3D preview viewport after deferred delay")
 	_check(menu.get_viewport().gui_get_focus_owner() == menu.get("play_button"), "ENTER THE LAB keeps focus first")
-	_check(AshArmoryStage._idle_rank("Idle_Loop") == 0 and AshArmoryStage._idle_rank("Crouch_Idle") > 2, "idle ranking sanity")
 	var box: Control = menu.get("_box")
 	box.visible = false
 	await _frames(2)
-	_check(hero.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not hero.visible, "hero stops rendering while an overlay hides the menu column")
+	_check(not box.visible and menu.find_children("*", "AshHeroPreview", true, false).is_empty(), "menu overlay keeps the static backdrop free of 3D previews")
 	box.visible = true
 	await _frames(2)
-	_check(hero.viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS and hero.visible, "hero renders again when the menu column returns")
-	var viewport := hero.viewport
+	menu._on_play()
+	await _frames(2)
+	var character_select: Control = menu.get("character_select")
+	_check(character_select.visible and not box.visible, "ENTER THE LAB still routes to character select")
+	menu._on_select_closed()
+	await _frames(2)
+	_check(box.visible and menu.get_viewport().gui_get_focus_owner() == menu.get("play_button"), "closing character select restores menu focus")
 	menu.queue_free()
 	await _frames(3)
-	_check(not is_instance_valid(viewport), "viewport freed with the menu")
 	for outcome in ["VICTORY", "DEFEAT"]:
 		var results := AshResultsScreen.new()
 		root.add_child(results)
 		results.show_results({"outcome": outcome})
 		await _frames(AshHeroPreview.BUILD_DELAY_FRAMES + 3)
 		_check(results.hero != null and results.hero.built, "%s: results hero built" % outcome)
+		var clip := _clip(results.hero)
+		var low := clip.to_lower()
+		_check(not clip.is_empty() and low.contains("idle") and not low.contains("crouch") and not low.contains("sword"), "%s: results plays the standing idle clip (%s)" % [outcome, clip])
 		_check((results.hero.modulate.v < 0.6) == (outcome == "DEFEAT"), "%s: dimmed only on defeat" % outcome)
 		var panel_left: float = (results.get_viewport().get_visible_rect().size.x - results.get("_panel").get_combined_minimum_size().x) * 0.5
 		_check(results.hero.offset_right <= panel_left and results.hero.offset_right > results.hero.offset_left, "%s: hero sits left of the stat panel without overlapping it" % outcome)
