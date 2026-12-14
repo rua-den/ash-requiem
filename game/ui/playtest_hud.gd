@@ -109,6 +109,7 @@ var weapon_slots: WeaponSlots
 var ability_badge: AbilityBadge
 var hp_bar: HpBar
 var hp_label: Label
+var dodge_label: Label
 var info_label: Label
 var state_label: Label
 var center_label: Label
@@ -351,6 +352,8 @@ func _ready() -> void:
 	hp_bar = HpBar.new()
 	top.add_child(hp_bar)
 	hp_label = _label(top, 13, MUTED)
+	dodge_label = _label(top, 11, MUTED)
+	dodge_label.text = "DODGE CHARGES"
 	dodge_pips = DodgePips.new()
 	top.add_child(dodge_pips)
 	info_label = _label(top, 15, INK)

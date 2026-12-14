@@ -15,6 +15,7 @@ var _age := 0.0
 var _fading := false
 var _root: Control
 var _prompt: Label
+var _begin_button: Button
 
 static func show_card(parent: Node) -> AshIntroCard:
 	var card := AshIntroCard.new()
@@ -38,7 +39,7 @@ func show_intro(parent: Node) -> void:
 	_root.add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(760, 0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -53,10 +54,24 @@ func show_intro(parent: Node) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt = _label(box, 13, AshUiTheme.MUTED)
-	_prompt.text = "Press %s to begin  (starts by itself in %d s)" % [InputSettings.get_binding_text("attack"), int(timeout)]
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_begin_button = Button.new()
+	_begin_button.text = "BEGIN"
+	_begin_button.custom_minimum_size = Vector2(0, 44)
+	_begin_button.focus_mode = Control.FOCUS_ALL
+	_begin_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_begin_button.pressed.connect(dismiss)
+	box.add_child(_begin_button)
+	_update_prompt()
 	is_open = true
 	parent.add_child(self)
+	_begin_button.grab_focus.call_deferred()
+
+func _update_prompt() -> void:
+	if _prompt == null:
+		return
+	var remaining := maxi(0, ceili(timeout - _age))
+	_prompt.text = "Press %s or Enter to begin  (starts by itself in %d s)" % [InputSettings.get_binding_text("attack"), remaining]
 
 func _label(parent: Node, size: int, color: Color) -> Label:
 	var l := Label.new()
@@ -75,11 +90,16 @@ func _process(delta: float) -> void:
 			queue_free()
 		return
 	_age += delta
+	_update_prompt()
 	if _age >= timeout:
 		dismiss()
 
 func _input(event: InputEvent) -> void:
 	if not is_open or event.is_echo() or not event.is_pressed():
+		return
+	if event is InputEventKey and ((event as InputEventKey).keycode == KEY_ENTER or (event as InputEventKey).keycode == KEY_KP_ENTER):
+		get_viewport().set_input_as_handled()
+		dismiss()
 		return
 	for action in DISMISS_ACTIONS:
 		if InputMap.has_action(action) and event.is_action_pressed(action):
