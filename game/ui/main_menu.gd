@@ -19,6 +19,8 @@ var _box: VBoxContainer
 var _controls_button: Button
 var _armory_button: Button
 var _skill_button: Button
+var _training_button: Button
+var _endless_button: Button
 var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
 var new_tag: Label
@@ -51,7 +53,7 @@ func _ready() -> void:
 		vow_picker.confirmed.connect(func(_ids: Array) -> void: _start(_pending_mode))
 		vow_picker.closed.connect(func() -> void: character_select.open(_pending_mode))
 		add_child(vow_picker)
-	play_button.grab_focus.call_deferred()
+	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
 
 func _build_background() -> void:
 	var backdrop := ColorRect.new()
@@ -114,14 +116,14 @@ func _build_menu() -> void:
 	column.add_child(rule)
 	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
 	_spacer(column, 26)
+	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
+	_add_new_tag(tutorial_button)
 	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
-	_add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
-	_add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
+	_training_button = _add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
+	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
 	if SkillTreeFlags.enabled:
 		_skill_button = _add_button(column, "SKILL TREE", "Spend Cinders on Pyre and Vigil nodes (Edge follows).", _on_skill_tree)
-	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
-	_add_new_tag(tutorial_button)
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
 	_footer = Label.new()
@@ -222,7 +224,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
 	if focused == null or not buttons.has(focused):
-		play_button.grab_focus()
+		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus()
 		return
 	var idx := buttons.find(focused)
 	var dir := InputSettings.nav_direction(event)
@@ -263,7 +265,12 @@ func _on_character_confirmed(_id: StringName) -> void:
 func _on_select_closed() -> void:
 	_box.visible = true
 	_footer.visible = true
-	(buttons[2] if PlaytestSession.endless else (play_button if _pending_mode == PlaytestSession.Mode.PLAY else buttons[1])).grab_focus()
+	var return_button := play_button
+	if PlaytestSession.endless:
+		return_button = _endless_button
+	elif _pending_mode == PlaytestSession.Mode.TRAINING:
+		return_button = _training_button
+	return_button.grab_focus()
 
 func _start(mode: int) -> void:
 	PlaytestSession.tutorial = false

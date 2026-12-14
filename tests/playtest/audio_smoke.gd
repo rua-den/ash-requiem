@@ -61,7 +61,7 @@ func _run() -> void:
 		if ad._stems.has(s) and (ad._stems[s] as AudioStreamPlayer).playing:
 			menu_playing += 1
 	_check(menu_playing == 2, "menu stems playing")
-	var hover_btn: Button = menu.buttons[0]
+	var hover_btn: Button = menu.play_button
 	hover_btn.set_meta("_ad_born", 0)
 	var hover_before: int = ad.play_counts.get("ui_hover", 0)
 	hover_btn.focus_entered.emit()

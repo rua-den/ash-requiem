@@ -189,14 +189,15 @@ func _focus_index(sel: Node) -> int:
 
 ## Main menu -> TRAINING/ENTER THE LAB -> select `id` with keyboard -> confirm. Returns the arena (or null).
 func _enter_arena(menu: Node, id: StringName, training: bool, double_confirm := false) -> Node:
-	var buttons: Array = menu.get("buttons")
 	for i in 30:
-		if tree.root.gui_get_focus_owner() == (menu.get("play_button") as Control):
+		if tree.root.gui_get_focus_owner() == (menu.get("tutorial_button") as Control) or tree.root.gui_get_focus_owner() == (menu.get("play_button") as Control):
 			break
 		await _frames(1)
+	if tree.root.gui_get_focus_owner() == (menu.get("tutorial_button") as Control):
+		await _tap("move_down", true)
 	if training:
 		await _tap("move_down", true)
-		_note("menu: Training focused", tree.root.gui_get_focus_owner() == buttons[1])
+		_note("menu: Training focused", tree.root.gui_get_focus_owner() == (menu.get("_training_button") as Control))
 	await _tap("attack", true)
 	await _frames(4)
 	var sel: Node = menu.get("character_select")

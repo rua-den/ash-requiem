@@ -21,9 +21,9 @@ func _run() -> void:
 	if focusable < 4:
 		fails += 1
 		print("SHELL_SMOKE FAIL menu focusable buttons=%d" % focusable)
-	elif root.gui_get_focus_owner() != menu.play_button:
+	elif root.gui_get_focus_owner() != menu.tutorial_button:
 		fails += 1
-		print("SHELL_SMOKE FAIL play not focused")
+		print("SHELL_SMOKE FAIL tutorial not focused")
 	else:
 		print("SHELL_SMOKE PASS menu buttons=%d" % focusable)
 	fails += await _controls_checks(menu)
