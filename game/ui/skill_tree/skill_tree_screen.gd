@@ -10,7 +10,7 @@ const INK := AshUiTheme.INK
 const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
 const GOLD := AshUiTheme.GOLD
-const DIM := Color(0.45, 0.42, 0.43)
+const DIM := Color(0.58, 0.53, 0.53)
 const STYLE_ORDER: Array[SkillNode.Style] = [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]
 const STYLE_BLURB: Dictionary = {
 	SkillNode.Style.EDGE: "offense, air, weapons",
@@ -25,6 +25,11 @@ const MASTERY_HINT: Dictionary = {
 }
 const NODE_ROW_HEIGHT := 36.0
 const NODE_ROW_HEIGHT_GATED := 52.0
+const NODE_WIDTH := 116.0
+const NODE_HEIGHT := 56.0
+const TIER_PITCH := 72.0
+const GRAPH_TOP := 0.0
+const PORT_GAP := TIER_PITCH - NODE_HEIGHT
 const STATUS_TEXT: Dictionary = {
 	SkillRuntime.Status.OWNED: "OWNED",
 	SkillRuntime.Status.AVAILABLE: "READY TO BUY",
@@ -33,6 +38,140 @@ const STATUS_TEXT: Dictionary = {
 	SkillRuntime.Status.PENDING: "NOT YET: needs a game system that does not exist yet",
 	SkillRuntime.Status.COMING: "COMING IN A LATER UPDATE",
 }
+
+## Presentation-only graph canvas. The data graph remains SkillTree.requires; this draws the
+## prerequisite lattice and the small original sigils behind the focusable Buttons.
+class SkillGraph extends Control:
+	var graph_nodes: Array[SkillNode] = []
+	var graph_positions: Dictionary = {}
+	var graph_status: Dictionary = {}
+	var art_marks: Dictionary = {}
+	var graph_selected: StringName = &""
+	var style: SkillNode.Style = SkillNode.Style.EDGE
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func configure(nodes: Array[SkillNode], positions: Dictionary, statuses: Dictionary, selected_id: StringName) -> void:
+		graph_nodes = nodes
+		graph_positions = positions
+		graph_status = statuses
+		graph_selected = selected_id
+		art_marks.clear()
+		for node in nodes:
+			art_marks[node.id] = _art_mark(node)
+		queue_redraw()
+
+	func _art_mark(node: SkillNode) -> StringName:
+		# Canonical IDs keep the illustration stable if a display name changes.
+		var motifs: Dictionary = {
+			&"edge_honed_edge": &"blade", &"edge_opener_haste": &"needle", &"edge_steady_draw": &"arrow",
+			&"edge_twin_cadence": &"twin_blade", &"edge_launcher_reach": &"crescent", &"edge_variety_edge": &"prism",
+			&"edge_air_appetite": &"wing", &"edge_charged_fist": &"fist", &"edge_ruinous_chain": &"chain",
+			&"vigil_steady_guard": &"shield", &"vigil_thin_margin": &"shield_slit", &"vigil_ember_skin": &"ward",
+			&"vigil_reach_of_resolve": &"bastion", &"vigil_chip_ward": &"brace", &"vigil_longer_breath": &"breath",
+			&"vigil_deflect_echo": &"echo", &"vigil_last_stand": &"heart", &"vigil_unbroken_vow": &"shield_crown",
+			&"pyre_open_hand": &"soul", &"pyre_quicker_rite": &"spark", &"pyre_grave_harvest": &"hook",
+			&"pyre_richer_souls": &"drop", &"pyre_slow_embers": &"ember", &"pyre_greater_hold": &"vessel",
+			&"pyre_weapon_rhythm": &"orbit", &"pyre_pressure_reward": &"pressure", &"pyre_pyre_ledger": &"soul_crown",
+		}
+		return motifs.get(node.id, &"mark")
+
+	func _draw() -> void:
+		# Six tiers use a deliberate 16px corridor: links remain visible and terminate on ports.
+		for tier in 6:
+			var y := GRAPH_TOP + float(tier) * TIER_PITCH
+			draw_line(Vector2(8, y), Vector2(size.x - 8, y), Color(0.24, 0.16, 0.16, 0.2), 1.0)
+		for node in graph_nodes:
+			var end: Vector2 = graph_positions.get(node.id, Vector2.ZERO) + Vector2(NODE_WIDTH * 0.5, 0)
+			for req in node.requires:
+				if not graph_positions.has(req):
+					continue
+				var start: Vector2 = graph_positions[req] + Vector2(NODE_WIDTH * 0.5, NODE_HEIGHT)
+				var owned: bool = graph_status.get(req, SkillRuntime.Status.LOCKED) == SkillRuntime.Status.OWNED
+				var target_owned: bool = graph_status.get(node.id, SkillRuntime.Status.LOCKED) == SkillRuntime.Status.OWNED
+				var line_color := Color(0.74, 0.31, 0.20, 0.85) if owned and target_owned else Color(0.38, 0.27, 0.26, 0.7)
+				var mid_y := (start.y + end.y) * 0.5
+				draw_line(start, Vector2(start.x, mid_y), line_color, 2.4 if owned else 1.7, true)
+				draw_line(Vector2(start.x, mid_y), Vector2(end.x, mid_y), line_color, 2.4 if owned else 1.7, true)
+				draw_line(Vector2(end.x, mid_y), end, line_color, 2.4 if owned else 1.7, true)
+				draw_circle(start, 3.0, line_color)
+				draw_circle(end, 3.0, line_color)
+		for node in graph_nodes:
+			_draw_tile(node, graph_positions.get(node.id, Vector2.ZERO), graph_status.get(node.id, SkillRuntime.Status.LOCKED), node.id == graph_selected)
+
+	func _draw_tile(node: SkillNode, at: Vector2, status: int, selected_node: bool) -> void:
+		var center := at + Vector2(NODE_WIDTH * 0.5, 18)
+		var active := status == SkillRuntime.Status.OWNED
+		var available := status == SkillRuntime.Status.AVAILABLE or status == SkillRuntime.Status.UNAFFORDABLE
+		var ink := Color(0.92, 0.62, 0.36) if active else Color(0.78, 0.48, 0.30) if available else Color(0.36, 0.31, 0.31)
+		var tile_fill := Color(0.12, 0.06, 0.06, 0.96) if active else Color(0.055, 0.04, 0.05, 0.96)
+		var tile_edge := INK if selected_node else ink
+		draw_style_box(AshUiTheme.style(tile_fill, tile_edge, 2 if selected_node else 1), Rect2(at, Vector2(NODE_WIDTH, NODE_HEIGHT)))
+		if selected_node:
+			draw_line(Vector2(at.x + 6, at.y + NODE_HEIGHT - 2), Vector2(at.x + NODE_WIDTH - 6, at.y + NODE_HEIGHT - 2), GOLD, 2.0, true)
+		var motif := _art_mark(node)
+		# Blade, shield and soul families deliberately use different silhouettes.
+		if motif in [&"blade", &"needle", &"crescent", &"twin_blade", &"arrow"]:
+			draw_line(center + Vector2(-8, 8), center + Vector2(0, -10), ink, 2.0, true)
+			draw_line(center + Vector2(0, -10), center + Vector2(9, 8), ink, 2.0, true)
+			if motif == &"twin_blade":
+				draw_line(center + Vector2(-10, -8), center + Vector2(10, 8), ink, 2.0, true)
+			elif motif == &"arrow":
+				draw_line(center + Vector2(-10, 8), center + Vector2(10, -8), ink, 1.8, true)
+		elif motif == &"prism":
+			draw_polyline(PackedVector2Array([center + Vector2(0, -12), center + Vector2(11, 0), center + Vector2(0, 12), center + Vector2(-11, 0), center + Vector2(0, -12)]), ink, 2.0, true)
+		elif motif == &"wing":
+			draw_line(center, center + Vector2(-12, -8), ink, 2.0, true)
+			draw_line(center, center + Vector2(-10, 5), ink, 2.0, true)
+			draw_line(center, center + Vector2(12, -8), ink, 2.0, true)
+			draw_line(center, center + Vector2(10, 5), ink, 2.0, true)
+		elif motif == &"fist":
+			draw_rect(Rect2(center + Vector2(-9, -5), Vector2(18, 12)), ink, false, 2.0, true)
+			draw_line(center + Vector2(-6, -7), center + Vector2(-6, 3), ink, 1.5, true)
+			draw_line(center + Vector2(0, -8), center + Vector2(0, 3), ink, 1.5, true)
+		elif motif == &"chain":
+			for i in 3:
+				draw_circle(center + Vector2(float(i - 1) * 8.0, 0), 5.0, ink, false, 1.5, true)
+		elif motif in [&"shield", &"shield_slit", &"bastion", &"brace", &"shield_crown", &"ward", &"echo", &"heart"]:
+			var shield := PackedVector2Array([center + Vector2(0, -12), center + Vector2(11, -6), center + Vector2(8, 7), center + Vector2(0, 13), center + Vector2(-8, 7), center + Vector2(-11, -6)])
+			draw_polyline(shield, ink, 2.2, true)
+			draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), ink, 1.5, true)
+			if motif == &"shield_slit":
+				draw_line(center + Vector2(0, -10), center + Vector2(0, 8), ink, 2.0, true)
+			elif motif == &"bastion":
+				draw_line(center + Vector2(-12, 7), center + Vector2(-12, -7), ink, 2.0, true)
+				draw_line(center + Vector2(12, 7), center + Vector2(12, -7), ink, 2.0, true)
+			elif motif == &"brace":
+				draw_line(center + Vector2(-8, -8), center + Vector2(8, 8), ink, 2.0, true)
+			elif motif == &"echo":
+				draw_arc(center + Vector2(4, 0), 10.0, -PI * 0.5, PI * 0.5, 10, ink, 1.5, true)
+			elif motif == &"heart":
+				draw_circle(center + Vector2(-4, -2), 4.0, ink, false, 1.5, true)
+				draw_circle(center + Vector2(4, -2), 4.0, ink, false, 1.5, true)
+			if motif == &"shield_crown":
+				draw_line(center + Vector2(-7, -8), center + Vector2(0, -13), ink, 1.5, true)
+				draw_line(center + Vector2(0, -13), center + Vector2(7, -8), ink, 1.5, true)
+		else:
+			draw_circle(center, 8.0, Color(0.55, 0.18, 0.08, 0.22), true)
+			draw_arc(center, 10.0, -PI * 0.85, PI * 0.35, 14, ink, 2.2, true)
+			draw_line(center + Vector2(-2, 9), center + Vector2(2, -10), ink, 2.0, true)
+			if motif == &"spark":
+				draw_line(center + Vector2(-10, -10), center + Vector2(0, 0), ink, 1.8, true)
+				draw_line(center + Vector2(0, 0), center + Vector2(10, -10), ink, 1.8, true)
+			elif motif == &"hook":
+				draw_arc(center + Vector2(2, 0), 10.0, -PI * 0.4, PI * 0.9, 12, ink, 2.0, true)
+			elif motif == &"drop":
+				draw_line(center + Vector2(0, -12), center + Vector2(-7, 2), ink, 1.8, true)
+				draw_line(center + Vector2(0, -12), center + Vector2(7, 2), ink, 1.8, true)
+			elif motif == &"ember":
+				draw_circle(center + Vector2(0, -4), 3.0, ink)
+				draw_line(center + Vector2(0, 0), center + Vector2(-8, 9), ink, 1.8, true)
+			elif motif == &"orbit":
+				draw_arc(center, 13.0, 0.0, TAU, 16, ink, 1.4, true)
+				draw_circle(center + Vector2(10, 0), 2.0, ink)
+			if motif in [&"soul_crown", &"vessel", &"pressure"]:
+				draw_arc(center, 13.0, 0.0, TAU, 16, ink, 1.2, true)
 
 var tree: SkillTree
 var profile: SkillProfile
@@ -52,6 +191,7 @@ var _respec_armed := false
 var _action_buttons: Array[Button] = []
 ## Style -> {rank: Label, bar: ProgressBar, xp: Label, ranks: Label, hint: Label} of the Mastery panel in each column header.
 var mastery_ui: Dictionary = {}
+var graph_canvases: Dictionary = {}
 ## node id -> the second-line Label of a node button (Mastery reason or NEW tag).
 var gate_labels: Dictionary = {}
 ## Style -> Mastery rank the player has already seen; nodes unlocked above it carry a NEW tag. Rank 0 = every rank-gated
@@ -214,10 +354,11 @@ func _build_column(style: SkillNode.Style) -> Control:
 	box.add_child(title)
 	box.add_child(AshStatWidgets.label(String(STYLE_BLURB[style]) + ("" if enabled else "   (soon)"), 12, MUTED if enabled else DIM))
 	box.add_child(_build_mastery_panel(style))
-	var list := VBoxContainer.new()
+	var list := Control.new()
 	list.name = "Nodes"
 	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	list.add_theme_constant_override("separation", 3)
+	list.custom_minimum_size = Vector2(0, 432)
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(list)
 	return box
 
@@ -317,39 +458,64 @@ func _build_nodes() -> void:
 	node_buttons.clear()
 	gate_labels.clear()
 	columns.clear()
+	graph_canvases.clear()
 	for i in STYLE_ORDER.size():
-		var list: VBoxContainer = _body.get_child(i).get_node("Nodes")
+		var list: Control = _body.get_child(i).get_node("Nodes")
 		for child in list.get_children():
-			list.remove_child(child)
 			child.free()
 		var nodes := tree.nodes_of_style(STYLE_ORDER[i])
 		nodes.sort_custom(func(a: SkillNode, b: SkillNode) -> bool: return _row_key(a) < _row_key(b))
+		var graph := SkillGraph.new()
+		graph.name = "PrerequisiteGraph"
+		graph.style = STYLE_ORDER[i]
+		graph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		list.add_child(graph)
+		graph_canvases[STYLE_ORDER[i]] = graph
 		var col: Array[Button] = []
 		for node in nodes:
 			var b := Button.new()
 			b.name = "Node_%s" % node.id
-			b.custom_minimum_size = Vector2(0, NODE_ROW_HEIGHT)
+			b.custom_minimum_size = Vector2(NODE_WIDTH, NODE_HEIGHT)
+			b.size = Vector2(NODE_WIDTH, NODE_HEIGHT)
+			b.position = _graph_position(node, nodes)
 			b.focus_mode = Control.FOCUS_ALL
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			b.clip_text = true
+			b.add_theme_color_override("font_color", Color(0, 0, 0, 0))
+			b.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0))
+			b.add_theme_color_override("font_focus_color", Color(0, 0, 0, 0))
+			var node_label := AshStatWidgets.label(node.display_name.to_upper(), 9, INK, true)
+			node_label.name = "NodeLabel"
+			node_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			node_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			node_label.clip_text = true
+			node_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+			node_label.offset_left = 4.0
+			node_label.offset_right = -4.0
+			node_label.offset_top = -22.0
+			node_label.offset_bottom = -3.0
+			node_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(node_label)
 			b.pressed.connect(_on_node_pressed.bind(node.id))
 			b.focus_entered.connect(select.bind(node.id))
-			var gate := AshStatWidgets.label("", 12, MUTED)
+			var gate := AshStatWidgets.label("", 10, MUTED, true)
 			gate.name = "Gate"
 			gate.clip_text = true
 			gate.visible = false
-			gate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-			gate.offset_left = 16.0
-			gate.offset_right = -3.0
-			gate.offset_top = -23.0
-			gate.offset_bottom = -5.0
+			gate.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+			gate.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			gate.offset_left = 70.0
+			gate.offset_right = -4.0
+			gate.offset_top = 3.0
+			gate.offset_bottom = 18.0
 			b.add_child(gate)
 			gate_labels[node.id] = gate
 			list.add_child(b)
 			node_buttons[node.id] = b
 			col.append(b)
 		columns.append(col)
+		_refresh_graph(STYLE_ORDER[i])
 	for c in columns.size():
 		for r in columns[c].size():
 			var b: Button = columns[c][r]
@@ -363,6 +529,43 @@ func _build_nodes() -> void:
 				var right: Button = columns[c + 1][mini(r, columns[c + 1].size() - 1)]
 				b.focus_neighbor_right = b.get_path_to(right)
 	refresh()
+
+## The canonical S2/S3 shape is root -> two forks -> junction -> two late nodes -> capstone.
+## Positioning follows tiers and sibling order, so custom test trees remain readable too.
+func _graph_position(node: SkillNode, nodes: Array[SkillNode]) -> Vector2:
+	var siblings: Array[SkillNode] = []
+	for other in nodes:
+		if other.tier == node.tier:
+			siblings.append(other)
+	siblings.sort_custom(func(a: SkillNode, b: SkillNode) -> bool: return String(a.id) < String(b.id))
+	var index := siblings.find(node)
+	# Keep a fork on its parent's lane. This prevents the Edge launcher/twin pair from
+	# drawing a false crossover merely because their resource ids sort differently.
+	if node.tier == 3 and not node.requires.is_empty():
+		var parent := nodes.filter(func(candidate: SkillNode) -> bool: return node.requires.has(candidate.id))
+		if not parent.is_empty():
+			var parent_siblings: Array[SkillNode] = []
+			for candidate in nodes:
+				if candidate.tier == 2:
+					parent_siblings.append(candidate)
+			parent_siblings.sort_custom(func(a: SkillNode, b: SkillNode) -> bool: return String(a.id) < String(b.id))
+			index = parent_siblings.find(parent[0])
+	var offset := 0.0
+	if siblings.size() > 1:
+		offset = (float(index) - float(siblings.size() - 1) * 0.5) * 130.0
+	return Vector2(71.0 + offset, GRAPH_TOP + float(node.tier - 1) * TIER_PITCH)
+
+func _refresh_graph(style: SkillNode.Style) -> void:
+	var graph := graph_canvases.get(style) as SkillGraph
+	if graph == null or tree == null or profile == null:
+		return
+	var nodes := tree.nodes_of_style(style)
+	var positions: Dictionary = {}
+	var statuses: Dictionary = {}
+	for node in nodes:
+		positions[node.id] = _graph_position(node, nodes)
+		statuses[node.id] = status_of(node)
+	graph.configure(nodes, positions, statuses, selected.id if selected != null else &"")
 
 # ------------------------------------------------------------------ state
 
@@ -396,6 +599,8 @@ func refresh() -> void:
 		_refresh_mastery_panel(style)
 	for id: StringName in node_buttons:
 		_style_node_button(node_buttons[id], tree.find(id))
+	for style in STYLE_ORDER:
+		_refresh_graph(style)
 	_refresh_detail()
 
 func _refresh_mastery_panel(style: SkillNode.Style) -> void:
@@ -445,10 +650,16 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 	b.add_theme_color_override("font_hover_color", INK)
 	b.add_theme_color_override("font_focus_color", INK)
 	b.add_theme_font_size_override("font_size", 14)
+	var node_label := b.get_node("NodeLabel") as Label
+	node_label.add_theme_color_override("font_color", color)
+	b.add_theme_color_override("font_color", Color(0, 0, 0, 0))
+	b.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0))
+	b.add_theme_color_override("font_focus_color", Color(0, 0, 0, 0))
 	var gate_text := gate_line(node)
 	var is_new := gate_text.begins_with("NEW")
 	var gate := gate_labels[node.id] as Label
-	gate.text = gate_text
+	gate.text = "NEW" if is_new else "RANK %d" % node.mastery_rank_required if gate_text != "" else ""
+	gate.tooltip_text = gate_text
 	gate.visible = gate_text != ""
 	gate.add_theme_color_override("font_color", GOLD if is_new else EMBER if st != SkillRuntime.Status.PENDING else MUTED)
 	b.custom_minimum_size = Vector2(0, NODE_ROW_HEIGHT_GATED if gate_text != "" else NODE_ROW_HEIGHT)
@@ -456,10 +667,10 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 		edge = GOLD
 		width = 3
 	var boxes: Array[StyleBoxFlat] = [
-		AshUiTheme.style(fill, edge, width),
-		AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.75), EMBER, 3),
-		AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.6), EMBER, 3),
-		AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.9), EMBER, 4),
+		AshUiTheme.style(Color(0.02, 0.015, 0.02, 0.08), edge, 0),
+		AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.16), EMBER, 1),
+		AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.18), INK, 1),
+		AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.24), EMBER, 2),
 	]
 	for box in boxes:
 		if gate_text != "":

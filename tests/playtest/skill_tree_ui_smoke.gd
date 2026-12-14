@@ -85,6 +85,33 @@ func _run() -> void:
 	_check(screen.columns.size() == 3, "three Style columns")
 	for c in 3:
 		_check(screen.columns[c].size() == 9, "column %d has 9 nodes" % c)
+		var graph_style: SkillNode.Style = [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE][c]
+		var graph: Control = screen.graph_canvases[graph_style]
+		_check(graph.name == "PrerequisiteGraph" and graph.graph_positions.size() == 9, "column %d has a graph canvas and tier positions" % c)
+		var unique_marks: Array[StringName] = []
+		for mark: StringName in graph.art_marks.values():
+			if not unique_marks.has(mark):
+				unique_marks.append(mark)
+		_check(graph.art_marks.size() == 9 and unique_marks.size() >= 5, "column %d has distinct original rendered motifs" % c)
+		var graph_node: SkillNode = tree.nodes_of_style(graph_style)[0]
+		_check(graph.graph_positions.has(graph_node.id), "column %d exposes root sigil position" % c)
+		var row_nodes: Array[SkillNode] = []
+		for candidate: SkillNode in tree.nodes_of_style(graph_style):
+			if candidate.tier == 2:
+				row_nodes.append(candidate)
+		var first_button: Button = screen.node_buttons[row_nodes[0].id]
+		var second_button: Button = screen.node_buttons[row_nodes[1].id]
+		_check(not first_button.get_global_rect().intersects(second_button.get_global_rect()), "column %d fork tiles do not overlap (%s / %s)" % [c, first_button.position, second_button.position])
+		var tile_label: Label = first_button.get_node("NodeLabel")
+		_check(tile_label.position.y > 20.0 and tile_label.size.y > 0.0, "column %d named label sits below sigil band" % c)
+		_check(first_button.size == Vector2(AshSkillTreeScreen.NODE_WIDTH, AshSkillTreeScreen.NODE_HEIGHT), "column %d uses the readable tile size" % c)
+		for linked: SkillNode in tree.nodes_of_style(graph_style):
+			for req: StringName in linked.requires:
+				_check(graph.graph_positions.has(req), "graph line endpoint exists for %s -> %s" % [req, linked.id])
+				var start: Vector2 = graph.graph_positions[req] + Vector2(AshSkillTreeScreen.NODE_WIDTH * 0.5, AshSkillTreeScreen.NODE_HEIGHT)
+				var end: Vector2 = graph.graph_positions[linked.id] + Vector2(AshSkillTreeScreen.NODE_WIDTH * 0.5, 0.0)
+				_check(end.y - start.y >= 14.0 and start.y < end.y, "graph link %s -> %s has a visible corridor" % [req, linked.id])
+				_check(start.x >= 0.0 and start.x <= graph.size.x and end.x >= 0.0 and end.x <= graph.size.x, "graph link %s -> %s stays in branch bounds" % [req, linked.id])
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
 
@@ -176,10 +203,11 @@ func _run() -> void:
 				_check(gate.visible, "%s %s: second line visible" % [tag, node.id])
 				if rank < node.mastery_rank_required:
 					var missing: int = tree.mastery_xp_thresholds[node.mastery_rank_required - 1] - xp
-					_check(gate.text == "Needs %s Mastery rank %d, %d xp more" % [upper, node.mastery_rank_required, missing], "%s %s: reason line '%s'" % [tag, node.id, gate.text])
+					_check(gate.text == "RANK %d" % node.mastery_rank_required, "%s %s: compact gate chip '%s'" % [tag, node.id, gate.text])
+					_check(gate.tooltip_text == "Needs %s Mastery rank %d, %d xp more" % [upper, node.mastery_rank_required, missing], "%s %s: full gate reason tooltip" % [tag, node.id])
 					_check(screen.status_of(node) == SkillRuntime.Status.LOCKED, "%s %s: locked" % [tag, node.id])
 				else:
-					_check(gate.text.begins_with("NEW"), "%s %s: NEW tag" % [tag, node.id])
+					_check(gate.text == "NEW" and gate.tooltip_text.begins_with("NEW"), "%s %s: compact NEW gate chip" % [tag, node.id])
 					_check(AshSkillTreeScreen.mastery_gate_reason(node, profile, tree) == "", "%s %s: no Mastery reason once the rank is reached" % [tag, node.id])
 	# Detail panel states the reason and the missing xp for the selected locked node.
 	profile.mastery_xp = {"edge": 250}
