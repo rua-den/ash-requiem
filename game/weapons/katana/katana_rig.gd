@@ -34,6 +34,12 @@ const FIGHTER_BLADE := {
 const TRAIL_BASE_FRACTION := 0.3  # of the visible blade, from the grip
 const FLARE_DECAY := 4.0
 const NEUTRAL_SETTLE_SECONDS := 0.10
+## Claymore source Y bounds of the leather and its two adjoining rings;
+## the guard, pommel and blade remain their original shape and position.
+const HANDLE_MIN_Y := 0.225
+const HANDLE_MAX_Y := 1.460
+const HANDLE_RADIUS_SCALE := 0.32
+static var _fitted_handle_mesh: ArrayMesh
 ## Fit to the animated fist, with a slight bias into the thumb/index channel.
 const GRIP_CHANNEL_BLEND := 0.65
 const GRIP_BONES: Array[StringName] = [
@@ -45,6 +51,7 @@ var _flare: float = 0.0
 var _player: Node
 var _character_model: SkeletalCharacterModel
 var _blade_pose: Node3D
+var _source_mesh: Mesh
 var _source_mesh_basis: Basis = Basis.IDENTITY
 var _authored_pose: Transform3D = Transform3D.IDENTITY
 var _neutral_weight: float = 1.0
@@ -60,12 +67,16 @@ func _ready() -> void:
 	_restore_authored_pose()
 	model = AshWeaponModel.build(SPEC)
 	model.position = -grip_offset
+	var blade_mesh := model.get_node_or_null("Mesh") as MeshInstance3D
+	if blade_mesh != null:
+		# Install the fitted mesh before it enters the renderer. In-tree swaps
+		# temporarily invalidate surface overrides during loadout switching.
+		_fit_handle(blade_mesh)
+		_source_mesh_basis = blade_mesh.transform.basis.orthonormalized()
 	_blade_pose.add_child(model)
 	var authored_tip := model.get_node_or_null("Tip") as Node3D
-	var blade_mesh := model.get_node_or_null("Mesh") as MeshInstance3D
 	if authored_tip == null or blade_mesh == null:
 		return
-	_source_mesh_basis = blade_mesh.transform.basis.orthonormalized()
 	var base := get_node_or_null(trail_base) as Node3D
 	var tip := get_node_or_null(trail_tip) as Node3D
 	if base != null:
@@ -142,6 +153,41 @@ func _bind_model(character_model: SkeletalCharacterModel) -> void:
 			return
 		_grip_bones[bone] = id
 	skeleton.skeleton_updated.connect(_on_hand_pose_updated)
+
+## Fit the visible handle to the rig's curled fingers, without changing the
+## mesh basis, grip axis, guard, blade tip, trail, or any gameplay dimensions.
+func _fit_handle(blade_mesh: MeshInstance3D) -> void:
+	_source_mesh = blade_mesh.mesh
+	if _fitted_handle_mesh == null:
+		_fitted_handle_mesh = _shape_handle(_source_mesh)
+	var overrides: Array[Material] = []
+	for surface in _source_mesh.get_surface_count():
+		overrides.append(blade_mesh.get_surface_override_material(surface))
+	blade_mesh.mesh = _fitted_handle_mesh
+	for surface in overrides.size():
+		blade_mesh.set_surface_override_material(surface, overrides[surface])
+
+static func _inside_handle(y: float) -> bool:
+	return y >= HANDLE_MIN_Y and y <= HANDLE_MAX_Y
+
+static func _shape_handle(source: Mesh) -> ArrayMesh:
+	var fitted := ArrayMesh.new()
+	var radial_scale := Vector3(HANDLE_RADIUS_SCALE, 1.0, HANDLE_RADIUS_SCALE)
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for index in vertices.size():
+			if not _inside_handle(vertices[index].y):
+				continue
+			vertices[index] *= radial_scale
+			if index < normals.size():
+				normals[index] = (normals[index] / radial_scale).normalized()
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		fitted.surface_set_material(surface, source.surface_get_material(surface))
+	return fitted
 
 func _on_hand_pose_updated() -> void:
 	# The skeletal model can update the hand again at the end of this frame.

@@ -268,6 +268,7 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	_check(player.get_state_label() == "idle", "%s settles back to idle after attacking" % tag)
 	_check_katana_hold(katana, base, tip, tag + " post-attack idle")
 	if character == &"ronin":
+		_check_fisted_handle(katana)
 		_key(player, KEY_A, true)
 		await _frames(12)
 		await _presented_frame()
@@ -308,6 +309,34 @@ func _check_katana_hold(rig: KatanaRig, base: Node3D, tip: Node3D, tag: String) 
 	_check(grip.distance_to(model.palm_position(false)) < 0.05, "%s grip stays in the hand" % tag)
 	_check(mesh_tip.global_position.distance_to(tip.global_position) < 0.001 and tip.global_position.distance_to(base.global_position) > 0.25, "%s trail shares the blade" % tag)
 
+func _check_fisted_handle(rig: KatanaRig) -> void:
+	var blade := rig.model.get_node("Mesh") as MeshInstance3D
+	var before := rig._source_mesh
+	var after := blade.mesh
+	_check(after != before and after.get_surface_count() == before.get_surface_count(),
+		"skeletal fist uses a fitted handle mesh with the original material slots")
+	var unchanged_elsewhere := true
+	var changed_wrap := false
+	var radius_m := 0.0
+	for surface in before.get_surface_count():
+		var original: PackedVector3Array = before.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var fitted: PackedVector3Array = after.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		if original.size() != fitted.size():
+			unchanged_elsewhere = false
+			continue
+		for vertex in original.size():
+			var a := original[vertex]
+			var b := fitted[vertex]
+			unchanged_elsewhere = unchanged_elsewhere and is_equal_approx(a.y, b.y)
+			if not KatanaRig._inside_handle(a.y):
+				unchanged_elsewhere = unchanged_elsewhere and a.is_equal_approx(b)
+				continue
+			changed_wrap = changed_wrap or not a.is_equal_approx(b)
+			radius_m = maxf(radius_m, (blade.global_basis * Vector3(b.x, 0.0, b.z)).length())
+	_check(changed_wrap and radius_m > 0.015 and radius_m < 0.033,
+		"fingers can close around a fitted handle (diameter %.3f m)" % (2.0 * radius_m))
+	_check(unchanged_elsewhere, "handle fit does not alter guard, blade, pommel or axial length")
+
 func _bone_point(skeleton: Skeleton3D, bone: StringName) -> Vector3:
 	return skeleton.to_global(skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin)
 
@@ -321,4 +350,4 @@ func _check_chibi_katana_fallback(player: Node3D) -> void:
 	await _presented_frame()
 	var rig := player.get_node("Motor/ArmRig/Forearm/Sword").find_child("KatanaRig", false, false) as KatanaRig
 	_check(rig != null and rig._grip_bones.is_empty() and rig._blade_pose.transform.is_equal_approx(rig._authored_pose),
-		"chibi fallback leaves the authored grip intact without finger bones")
+		"chibi fallback leaves the authored grip transform intact without finger bones")
