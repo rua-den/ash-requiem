@@ -97,7 +97,14 @@ func _run() -> void:
 	# The visible arrows change only their own slot, and never save the draft.
 	picker.ids = [&"katana", &"gauntlets"] as Array[StringName]
 	picker._refresh()
-	_check(picker._slot_heading.text.contains("2 / 2") and picker._slot_buttons[0].text.begins_with("SLOT 1 · STARTING WEAPON"), "loadout identifies the required starting slot and occupied count")
+	await process_frame
+	var left := picker._slot_buttons[0].get_global_rect()
+	var right := picker._slot_buttons[1].get_global_rect()
+	_check(left.end.x < right.position.x and left.position.y == right.position.y and left.size == right.size,
+		"the equally sized weapon images place slot 1 left and slot 2 right")
+	_check(picker._slot_buttons[0].icon is AtlasTexture and picker._slot_buttons[1].icon is AtlasTexture
+		and picker._slot_buttons[0].text.is_empty() and picker._slot_buttons[1].text.is_empty(),
+		"occupied slot buttons contain cropped weapon images rather than text")
 	picker._slot_buttons[0].grab_focus()
 	picker._next_buttons[0].pressed.emit()
 	_check(picker.ids == [&"twin_blades", &"gauntlets"] and picker._active_slot == 0, "slot 1 next arrow skips the weapon in slot 2 and changes only slot 1")
@@ -106,9 +113,10 @@ func _run() -> void:
 	_check(picker.ids == [&"katana", &"gauntlets"], "left key browses the focused slot backward")
 	_tap_key(KEY_DOWN)
 	await _frames(2)
-	_check(picker._active_slot == 1 and picker._preview_title.text == WeaponRegistry.get_def(&"gauntlets").display_name, "moving down selects slot 2 and previews its current weapon")
+	_check(picker._active_slot == 1 and picker._weapon_labels[1].text == WeaponRegistry.get_def(&"gauntlets").display_name, "moving down selects slot 2 and retains its weapon name")
 	picker._previous_buttons[1].pressed.emit()
-	_check(picker.ids == [&"katana", &""] and picker._slot_heading.text.contains("1 / 2") and not picker._confirm.disabled, "slot 2 can cycle to empty, without changing slot 1 or disabling launch")
+	_check(picker.ids == [&"katana", &""] and picker._slot_buttons[1].icon == null
+		and picker._slot_buttons[1].text == "+" and picker._weapon_labels[1].text == "Empty" and not picker._confirm.disabled, "slot 2 can cycle to empty, without changing slot 1 or disabling launch")
 	_check(not picker.choose(0, &""), "slot 1 never permits an empty weapon")
 	_tap_pad(JOY_BUTTON_DPAD_RIGHT)
 	await _frames(2)
