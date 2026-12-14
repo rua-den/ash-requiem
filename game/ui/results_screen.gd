@@ -4,13 +4,11 @@ extends CanvasLayer
 
 signal restart_requested
 signal menu_requested
-signal change_loadout_requested
 signal retry_requested
 
 var restart_button: Button
 var menu_button: Button
-## Semantic aliases for the defeat flow; the same button instances are reused for victory.
-var change_loadout_button: Button
+## Semantic alias for the secondary defeat action; the same button is reused for victory.
 var retry_button: Button
 var title_label: Label
 var rows: Dictionary = {}
@@ -74,8 +72,7 @@ func show_results(stats: Dictionary) -> void:
 	if _stats_box != null and rows.has("wave"):
 		var wave_row := (rows["wave"] as Label).get_parent()
 		_stats_box.move_child(wave_row, 3 if defeat else 10)
-	var training_results := PlaytestSession.is_training() and not PlaytestSession.tutorial
-	restart_button.text = "CHANGE LOADOUT" if defeat and training_results else "MAIN MENU" if defeat else "RESTART"
+	restart_button.text = "MAIN MENU" if defeat else "RESTART"
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	restart_button.grab_focus.call_deferred()
 
@@ -215,7 +212,6 @@ func _build_once() -> void:
 	box.add_child(gap)
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
 	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
-	change_loadout_button = restart_button
 	retry_button = menu_button
 	restart_button.focus_neighbor_bottom = restart_button.get_path_to(menu_button)
 	restart_button.focus_neighbor_top = restart_button.get_path_to(menu_button)
@@ -249,9 +245,7 @@ func _button(parent: Node, text: String, callback: Callable) -> Button:
 	return b
 
 func _on_primary_pressed() -> void:
-	if _defeat and PlaytestSession.is_training() and not PlaytestSession.tutorial:
-		change_loadout_requested.emit()
-	elif _defeat:
+	if _defeat:
 		menu_requested.emit()
 	else:
 		restart_requested.emit()
