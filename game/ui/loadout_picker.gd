@@ -201,7 +201,7 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		var art := _weapon_art(id, def)
 		button.icon = art
 		button.expand_icon = true
-		button.icon_max_width = 42
+		button.add_theme_constant_override("icon_max_width", 42)
 		if art == null:
 			button.text = "%s\n%s" % [_weapon_glyph(id), _display_name(id).to_upper()]
 		else:

@@ -312,11 +312,12 @@ func _on_run_loadout_applied(ids: Array) -> void:
 	_start(_pending_mode)
 
 func _on_vows_requested() -> void:
-	if vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY or not _valid_draft_loadout(loadout_picker.ids):
+	var draft_ids := _nonempty_loadout_ids(loadout_picker.ids)
+	if vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY or not _valid_draft_loadout(draft_ids):
 		return
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
-	_confirmed_loadout_ids = loadout_picker.ids.duplicate()
+	_confirmed_loadout_ids = draft_ids
 	vow_picker.open()
 
 func _on_vows_confirmed(_ids: Array) -> void:
@@ -339,6 +340,13 @@ func _valid_draft_loadout(ids: Array) -> bool:
 	if _pending_character_id == &"" or CharacterRegistry.selected() != _pending_character_id or not CharacterRegistry.is_unlocked(_pending_character_id):
 		return false
 	return WeaponRegistry.is_valid_loadout_ids(ids)
+
+func _nonempty_loadout_ids(ids: Array) -> Array:
+	var out: Array = []
+	for id in ids:
+		if StringName(id) != &"":
+			out.append(StringName(id))
+	return out
 
 func _on_run_loadout_closed() -> void:
 	loadout_picker.visible = false
