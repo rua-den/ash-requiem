@@ -49,6 +49,7 @@ func _ready() -> void:
 	loadout_picker = LoadoutPicker.new()
 	loadout_picker.visible = false
 	loadout_picker.applied.connect(_on_run_loadout_applied)
+	loadout_picker.vows_requested.connect(_on_vows_requested)
 	loadout_picker.closed.connect(_on_run_loadout_closed)
 	add_child(loadout_picker)
 	armory = AshArmory.new()
@@ -61,13 +62,9 @@ func _ready() -> void:
 		vow_picker = VowPicker.new()
 		vow_picker.visible = false
 		vow_picker.confirmed.connect(func(_ids: Array) -> void: _start(_pending_mode))
-		vow_picker.closed.connect(func() -> void: character_select.open(_pending_mode))
+		vow_picker.closed.connect(func() -> void: loadout_picker.open_for_run())
 		add_child(vow_picker)
-	if PlaytestSession.return_to_picker:
-		PlaytestSession.return_to_picker = false
-		call_deferred("open_character_select", PlaytestSession.mode)
-	else:
-		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
+	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
 
 func _build_background() -> void:
 	var backdrop := ColorRect.new()
@@ -311,10 +308,15 @@ func _on_run_loadout_applied(ids: Array) -> void:
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
 	_confirmed_loadout_ids = ids.duplicate()
-	if vow_picker != null and _pending_mode == PlaytestSession.Mode.PLAY:
-		vow_picker.open()
-		return
 	_start(_pending_mode)
+
+func _on_vows_requested() -> void:
+	if vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY:
+		return
+	loadout_picker.visible = false
+	_run_loadout_confirmed = true
+	_confirmed_loadout_ids = WeaponRegistry.load_loadout().ids()
+	vow_picker.open()
 
 func _on_run_loadout_closed() -> void:
 	loadout_picker.visible = false

@@ -1,21 +1,24 @@
 class_name LoadoutPicker
 extends Control
 ## Shared loadout screen for pause/training and the pre-run character flow.
-## Run mode has an explicit review boundary: only Enter Battle saves/emits applied.
+## Run mode confirms the bounded two-slot choice directly from this screen.
 
 signal applied(ids: Array)
 signal closed
+signal vows_requested
 
 var ids: Array[StringName] = [&"", &""]
 var _slot_buttons: Array[Button] = []
 var _confirm: Button
 var _back: Button
+var _vows: Button
+var _stage: AshArmoryStage
 var _hint: Label
 var _inventory_box: VBoxContainer
 var _replace_box: HBoxContainer
 var _remove_buttons: Array[Button] = []
 var _run_mode := false
-var _reviewing := false
+var _reviewing := false # Legacy compatibility. Run mode no longer enters a review step.
 var _pending_id: StringName = &""
 var _suggested := false
 
@@ -32,8 +35,8 @@ func _init() -> void:
 	add_child(wash)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-370, -340)
-	panel.size = Vector2(740, 680)
+	panel.position = Vector2(-430, -340)
+	panel.size = Vector2(860, 680)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.02, 0.035, 0.94)
 	panel_style.border_color = Color(0.35, 0.25, 0.23, 0.8)
@@ -45,10 +48,17 @@ func _init() -> void:
 	move_child(wash, get_child_count() - 1)
 	move_child(panel, get_child_count() - 1)
 	move_child(center, get_child_count() - 1)
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 18)
+	center.add_child(content)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(680, 0)
+	box.custom_minimum_size = Vector2(590, 0)
 	box.add_theme_constant_override("separation", 4)
-	center.add_child(box)
+	content.add_child(box)
+	_stage = AshArmoryStage.new()
+	_stage.custom_minimum_size = Vector2(240, 300)
+	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(_stage)
 	var title := Label.new()
 	title.text = "L O A D O U T"
 	title.add_theme_font_override("font", AshUiTheme.serif())
@@ -84,13 +94,17 @@ func _init() -> void:
 	_confirm.custom_minimum_size = Vector2(0, 46)
 	AshUiTheme.style_button(_confirm)
 	_confirm.pressed.connect(func() -> void:
-		if _run_mode and not _reviewing:
-			_review()
-		elif _run_mode:
+		if _run_mode:
 			_enter_battle()
 		elif confirm():
 			_close())
 	box.add_child(_confirm)
+	_vows = Button.new()
+	_vows.text = "VOWS"
+	_vows.custom_minimum_size = Vector2(0, 34)
+	AshUiTheme.style_button(_vows)
+	_vows.pressed.connect(_vows_pressed)
+	box.add_child(_vows)
 	_back = Button.new()
 	_back.text = "BACK"
 	_back.custom_minimum_size = Vector2(0, 46)
@@ -136,28 +150,28 @@ func _refresh() -> void:
 	for i in 2:
 		var label := _display_name(ids[i]).to_upper() if ids[i] != &"" else "EMPTY"
 		_slot_buttons[i].text = "SLOT %d   %s" % [i + 1, label]
-		if ids[i] != &"":
-			var def := WeaponRegistry.get_def(ids[i])
-			if def != null:
-				_slot_buttons[i].text += "\n" + _summary(def)
 		_slot_buttons[i].disabled = pool.is_empty() or _reviewing or _pending_id != &""
 	_confirm.disabled = not is_choice_valid() or _pending_id != &""
+	_vows.visible = _run_mode and not _reviewing
+	_vows.disabled = _confirm.disabled
 	for i in 2:
 		_remove_buttons[i].disabled = _reviewing or ids[i] == &"" or (i == 0 and ids[1] == &"")
 		_remove_buttons[i].text = "KEEP ONE SLOT" if i == 0 and ids[1] == &"" else ("EMPTY SLOT %d" % (i + 1) if ids[i] == &"" else "REMOVE SLOT %d" % (i + 1))
 	_refresh_inventory(pool)
+	var preview_id := ids[0] if ids[0] != &"" else (pool[0] if not pool.is_empty() else &"")
+	_show_preview(preview_id)
 	if pool.size() < 2:
-		_hint.text = "One weapon available — SLOT 2 may stay EMPTY."
+		_hint.text = "One weapon available. SLOT 2 may stay EMPTY."
 	else:
-		_hint.text = "Select either slot to browse owned weapons. Two slots max; one is allowed."
+		_hint.text = "Choose a card to equip. Two slots max."
 	if _suggested:
 		_hint.text = "SUGGESTED FOR NEW PLAYERS — editable before battle.\n" + _hint.text
 	if _reviewing:
-		_hint.text = "REVIEW: confirm this loadout, then press ENTER BATTLE. ESC cancels."
+		_hint.text = "Choose a card, then enter battle. ESC cancels."
 		_confirm.text = "ENTER BATTLE"
-		_back.text = "BACK TO EDIT"
+		_back.text = "BACK"
 	else:
-		_confirm.text = "REVIEW LOADOUT" if _run_mode else "APPLY"
+		_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY"
 		_back.text = "BACK"
 
 func _refresh_inventory(pool: Array[StringName]) -> void:
@@ -165,17 +179,32 @@ func _refresh_inventory(pool: Array[StringName]) -> void:
 		_inventory_box.remove_child(child)
 		child.free()
 	var title := Label.new()
-	title.text = "OWNED WEAPONS — SELECT TO EQUIP"
+	title.text = "CHOOSE WEAPONS"
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", AshUiTheme.INK)
 	_inventory_box.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_inventory_box.add_child(grid)
 	for id in pool:
-		var button := Button.new()
 		var def := WeaponRegistry.get_def(id)
-		button.text = (_display_name(id) + "  |  " + _summary(def)) if def != null else String(id)
-		button.custom_minimum_size = Vector2(0, 30)
+		var button := Button.new()
+		button.text = "%s\n%s" % [_weapon_glyph(id), _display_name(id).to_upper()]
+		button.custom_minimum_size = Vector2(0, 78)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = _reviewing or ids.has(id)
 		button.pressed.connect(_inventory_pressed.bind(id))
 		AshUiTheme.style_button(button)
-		_inventory_box.add_child(button)
+		var icon := TextureRect.new()
+		icon.texture = def.icon if def != null else null
+		icon.custom_minimum_size = Vector2(42, 42)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(icon)
+		grid.add_child(button)
 	for child in _replace_box.get_children():
 		_replace_box.remove_child(child)
 		child.free()
@@ -273,6 +302,37 @@ func _summary(def: WeaponDef) -> String:
 		return "%s  |  projectile reach  |  %s" % [role, def.epithet if def.epithet != "" else "Style"]
 	return "%s  |  %.1fm range  |  %s" % [role, max_range, def.epithet if def.epithet != "" else "Style"]
 
+func _weapon_glyph(id: StringName) -> String:
+	match id:
+		&"katana": return "⚔"
+		&"gauntlets": return "✦"
+		&"twin_blades": return "⚔  ⚔"
+		&"chain_whip": return "⌁"
+		&"bow": return "➶"
+	return "◆"
+
+func _show_preview(id: StringName) -> void:
+	if _stage == null or DisplayServer.get_name() == "headless":
+		return
+	var def := WeaponRegistry.get_def(id)
+	var pieces: Array[Node3D] = []
+	if def != null and def.rig_scene != null:
+		var rig := def.rig_scene.instantiate() as Node3D
+		if rig != null:
+			pieces.append(rig)
+	elif def != null:
+		var player := (load("res://game/player/player_combat.tscn") as PackedScene).instantiate()
+		var sword := player.get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
+		if sword != null:
+			sword.get_parent().remove_child(sword)
+			pieces.append(sword)
+		player.free()
+	if def != null and def.offhand_rig_scene != null:
+		var off := def.offhand_rig_scene.instantiate() as Node3D
+		if off != null:
+			pieces.append(off)
+	_stage.show_pieces(pieces, true)
+
 func is_choice_valid() -> bool:
 	if ids.size() != 2 or ids[0] == &"":
 		return false
@@ -331,6 +391,13 @@ func _enter_battle() -> void:
 	visible = false
 	applied.emit(picked)
 
+func _vows_pressed() -> void:
+	if not _run_mode or _pending_id != "" or not is_choice_valid():
+		return
+	var picked: Array = [String(ids[0])] if ids[1] == &"" else [String(ids[0]), String(ids[1])]
+	if WeaponRegistry.save_loadout(picked):
+		vows_requested.emit()
+
 func _back_pressed() -> void:
 	_pending_id = &""
 	if _reviewing:
@@ -377,10 +444,15 @@ func _focusable_buttons() -> Array[Button]:
 	for host in [_inventory_box, _replace_box]:
 		if host == null:
 			continue
-		for child in host.get_children():
-			if child is Button and (child as Button).visible and not (child as Button).disabled:
-				out.append(child as Button)
-	for button in [_confirm, _back]:
+		_collect_buttons(host, out)
+	for button in [_confirm, _vows, _back]:
 		if is_instance_valid(button) and button.visible and not button.disabled:
 			out.append(button)
 	return out
+
+func _collect_buttons(node: Node, out: Array[Button]) -> void:
+	for child in node.get_children():
+		if child is Button and (child as Button).visible and not (child as Button).disabled:
+			out.append(child as Button)
+		else:
+			_collect_buttons(child, out)
