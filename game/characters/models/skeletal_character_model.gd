@@ -192,7 +192,13 @@ func _mount_weapons() -> void:
 		# Keep the authored basis: animation owns wrist/weapon orientation; the mount
 		# only follows the animated palm position and applies the grip offset.
 		var mounted := _hand_transform(hand_attachment, _grip)
-		_sword.global_position = mounted.origin
+		if _neutral_weapon_pose():
+			var neutral := _sword.global_transform
+			neutral.basis = mounted.basis
+			neutral.origin = mounted.origin
+			_sword.global_transform = neutral
+		else:
+			_sword.global_position = mounted.origin
 	if offhand_attachment == null or not offhand_attachment.is_inside_tree():
 		return
 	if not is_instance_valid(_offhand_rig) or not _offhand_rig.is_visible_in_tree():
@@ -200,7 +206,19 @@ func _mount_weapons() -> void:
 		_offhand_hand = null
 		_find_offhand_hand()
 	if _offhand_hand != null and _offhand_hand.is_inside_tree():
-		_offhand_hand.global_position = _hand_transform(offhand_attachment, _grip).origin
+		var off_mounted := _hand_transform(offhand_attachment, _grip)
+		if _neutral_weapon_pose():
+			var off_neutral := _offhand_hand.global_transform
+			off_neutral.basis = off_mounted.basis
+			off_neutral.origin = off_mounted.origin
+			_offhand_hand.global_transform = off_neutral
+		else:
+			_offhand_hand.global_position = off_mounted.origin
+
+func _neutral_weapon_pose() -> bool:
+	if _player == null or not _player.has_method("get_state_label"):
+		return true
+	return String(_player.call("get_state_label")) in ["idle", "move", "land"]
 
 ## Anatomical palm origin for grips whose mesh is authored around a closed fist.
 func palm_position(left: bool) -> Vector3:

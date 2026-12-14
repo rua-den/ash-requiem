@@ -151,9 +151,9 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 			var off_grip := model.offhand_attachment.global_transform.basis.orthonormalized() * model.grip_position
 			_check(off_hand.global_position.distance_to(model.offhand_attachment.global_position + off_grip) < 0.02, "%s offhand follows the left hand bone" % tag)
 			_check(_resources_ok(live_off), "%s offhand visual has meshes and materials" % tag)
-	# The skeletal mount owns the hand position while the authored animation owns the
-	# wrist orientation. Hold a non-zero pose with writers paused to catch horizontal
-	# flattening and frame-to-frame transform feedback.
+	# The skeletal mount owns the neutral hand basis and position while authored action
+	# clips own their active pose. With all other writers paused, hold neutral for several
+	# frames to catch frame-to-frame transform feedback and stale basis writes.
 	var animation_was_active := model.animation_player.active
 	var animation_process_mode := model.animation_player.process_mode
 	model.animation_player.active = false
@@ -183,15 +183,13 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	if guard_presenter != null:
 		guard_presenter.set_process(false)
 		guard_presenter.process_mode = Node.PROCESS_MODE_DISABLED
-	var authored_rotation := Vector3(0.19, -0.47, 0.31)
-	sword.rotation = authored_rotation
 	await _frames(6)
-	_check(sword.rotation.distance_to(authored_rotation) < 0.02, "%s keeps the authored wrist orientation while mounted" % tag)
+	var expected_basis := model._hand_transform(model.hand_attachment, model._grip).basis
+	_check(sword.global_transform.basis.get_rotation_quaternion().angle_to(expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral grip basis while mounted" % tag)
 	if off_hand != null:
-		var off_rotation := Vector3(-0.23, 0.38, -0.17)
-		off_hand.rotation = off_rotation
 		await _frames(6)
-		_check(off_hand.rotation.distance_to(off_rotation) < 0.02, "%s keeps the authored offhand wrist orientation while mounted" % tag)
+		var off_expected_basis := model._hand_transform(model.offhand_attachment, model._grip).basis
+		_check(off_hand.global_transform.basis.get_rotation_quaternion().angle_to(off_expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral offhand grip basis while mounted" % tag)
 	if presenter != null:
 		presenter.set_physics_process(presenter_was_physics)
 		presenter.process_mode = presenter_process_mode

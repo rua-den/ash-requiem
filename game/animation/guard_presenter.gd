@@ -118,8 +118,14 @@ func _pose_root() -> Node3D:
 ## Left hand (twin blade / offhand fist): rotates the hand's long axis toward the pose by the shortest arc.
 ## The animation rewrites the hand each frame; if it did not, the previous write is undone first.
 func _apply_offhand(pose: Dictionary) -> void:
-	if _off_active and is_instance_valid(_off_hand) and _off_hand.transform.is_equal_approx(_off_written):
-		_off_hand.transform = _off_saved
+	if _off_active and is_instance_valid(_off_hand):
+		# The skeletal mount follows the animated hand position every frame, so the
+		# full transform no longer matches our previous guard write. Restore only the
+		# authored basis and leave the current mounted origin untouched.
+		var current := _off_hand.transform
+		if current.basis.is_equal_approx(_off_written.basis):
+			current.basis = _off_saved.basis
+			_off_hand.transform = current
 	_off_active = false
 	if stance <= 0.0 or not pose.has("off"):
 		return
