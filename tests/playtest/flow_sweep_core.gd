@@ -517,7 +517,7 @@ func _phase_pause(arena: Node, via_loadout: bool, session_pair: Array) -> void:
 		_note("saved loadout is two distinct weapons", after.size() == 2 and after[0] != after[1])
 		_note("picker apply changed the saved loadout", after != before)
 		await _frames(4)
-	else:
+	elif not PlaytestSession.is_training():
 		_note("PLAY pause has no loadout action", pause.get("_loadout_button") == null and pause.get("loadout_picker") == null)
 	await _frames(10)
 	await _tap_esc()

@@ -316,12 +316,16 @@ func _test_main_menu_flow() -> void:
 	_check(menu.loadout_picker.visible and not menu.character_select.visible, "fighter Continue opens the compact loadout picker")
 	var vows: Button = menu.loadout_picker.get("_vows") as Button
 	_check(vows.visible, "PLAY loadout offers optional Vows")
+	var before_vow_ids := WeaponRegistry.load_loadout().ids()
+	menu.loadout_picker.ids = [&"bow", &"katana"] as Array[StringName]
+	menu.loadout_picker.call("_refresh")
 	vows.pressed.emit()
 	await _frames(1)
 	_check(menu.vow_picker.visible and not menu.loadout_picker.visible, "optional Vows opens on demand")
 	menu.vow_picker._close()
 	await _frames(2)
 	_check(not menu.vow_picker.visible and menu.loadout_picker.visible, "Back from Vows returns to loadout")
+	_check(WeaponRegistry.load_loadout().ids() == before_vow_ids and menu.loadout_picker.ids == [&"bow", &"katana"], "Vows Back preserves draft without saving it")
 	menu.loadout_picker._confirm.pressed.emit()
 	await _frames(4)
 	_check(not menu.vow_picker.visible and not menu.loadout_picker.visible, "direct Enter Battle starts without a Vow gate")

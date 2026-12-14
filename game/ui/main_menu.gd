@@ -62,7 +62,7 @@ func _ready() -> void:
 		vow_picker = VowPicker.new()
 		vow_picker.visible = false
 		vow_picker.confirmed.connect(_on_vows_confirmed)
-		vow_picker.closed.connect(func() -> void: loadout_picker.open_for_run())
+		vow_picker.closed.connect(_on_vows_closed)
 		add_child(vow_picker)
 	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
 
@@ -312,7 +312,7 @@ func _on_run_loadout_applied(ids: Array) -> void:
 	_start(_pending_mode)
 
 func _on_vows_requested() -> void:
-	if vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY:
+	if vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY or not _valid_draft_loadout(loadout_picker.ids):
 		return
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
@@ -320,13 +320,25 @@ func _on_vows_requested() -> void:
 	vow_picker.open()
 
 func _on_vows_confirmed(_ids: Array) -> void:
-	if not _valid_run_loadout(_confirmed_loadout_ids):
-		loadout_picker.open_for_run()
+	if not _valid_draft_loadout(_confirmed_loadout_ids):
+		_on_vows_closed()
 		return
 	if not WeaponRegistry.save_loadout(_confirmed_loadout_ids):
-		loadout_picker.open_for_run()
+		_on_vows_closed()
 		return
 	_start(_pending_mode)
+
+func _on_vows_closed() -> void:
+	if loadout_picker == null:
+		return
+	vow_picker.visible = false
+	loadout_picker.visible = true
+	loadout_picker.get("_confirm").grab_focus()
+
+func _valid_draft_loadout(ids: Array) -> bool:
+	if _pending_character_id == &"" or CharacterRegistry.selected() != _pending_character_id or not CharacterRegistry.is_unlocked(_pending_character_id):
+		return false
+	return WeaponRegistry.is_valid_loadout_ids(ids)
 
 func _on_run_loadout_closed() -> void:
 	loadout_picker.visible = false
