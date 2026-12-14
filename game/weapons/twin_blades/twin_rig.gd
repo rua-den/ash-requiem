@@ -11,7 +11,6 @@ const EMBER_SPEC := {
 	"grip_y": 0.04,
 	"tip_y": 2.43,
 	"length": 0.85,
-	"pitch": 28.0,
 	"roll": 0.0,
 	"girth": 1.6,
 	"width": 1.35,
@@ -32,7 +31,6 @@ const RIME_SPEC := {
 	"grip_y": -0.08,
 	"tip_y": 2.03,
 	"length": 0.8,
-	"pitch": 28.0,
 	"roll": 0.0,
 	"girth": 1.6,
 	"width": 1.35,
@@ -59,6 +57,8 @@ var _held_motes: Array[CPUParticles3D] = []
 var _player: Node
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
+var _authored_blade_basis := Basis.IDENTITY
+var _neutral_blade_basis := Basis.IDENTITY
 var _orbit: Node3D
 var _orbit_active: bool = false
 
@@ -67,6 +67,11 @@ func _ready() -> void:
 	_orbit = get_node_or_null("OrbitPivot") as Node3D
 	var held_path: String = "LArm/LFore/LHand/Blade" if _orbit != null else "Blade"
 	_held_blade = get_node_or_null(held_path) as Node3D
+	if _held_blade != null:
+		_authored_blade_basis = _held_blade.transform.basis.orthonormalized()
+		# Keep the hand mount and authored attack basis intact; only the neutral
+		# presentation tilts the whole held container so its trail markers follow it.
+		_neutral_blade_basis = Basis(Vector3.BACK, deg_to_rad(28.0)) * _authored_blade_basis
 	for container in find_children("Blade", "Node3D", true, false):
 		if not container is MeshInstance3D:
 			if container == _held_blade:
@@ -172,3 +177,10 @@ func _fit_palm() -> void:
 	# The skeleton can publish its last update while the blade and attachments leave the arena.
 	if is_instance_valid(palm) and palm.is_inside_tree():
 		_held_blade.global_position = _model.palm_position(left)
+		var neutral := true
+		if is_instance_valid(_player) and _player.has_method("get_state_label"):
+			var state := String(_player.call("get_state_label"))
+			neutral = state in ["idle", "move", "land"]
+		var held := _held_blade.transform
+		held.basis = _neutral_blade_basis if neutral else _authored_blade_basis
+		_held_blade.transform = held
