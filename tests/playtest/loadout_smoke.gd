@@ -79,10 +79,13 @@ func _run() -> void:
 	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
 	picker._slot_buttons[0].pressed.emit()
 	_check(picker.ids == [&"katana", &"katana_alt"], "full slot button does not silently cycle")
-	var third_button := picker._inventory_box.get_child(3) as Button # title + katana + twin_blades (alt is also listed)
-	for child in picker._inventory_box.get_children():
-		if child is Button and String((child as Button).text).begins_with("TWIN BLADES"):
+	var third_button: Button = null
+	for child in picker._inventory_box.find_children("*", "Button", true, false):
+		if child is Button and String((child as Button).text).contains("TWIN BLADES"):
 			third_button = child as Button
+	_check(third_button != null, "weapon grid exposes the third weapon card")
+	if third_button == null:
+		return
 	third_button.pressed.emit()
 	await _frames(1)
 	_check(picker._pending_id == &"twin_blades" and picker.ids == [&"katana", &"katana_alt"], "third weapon opens an explicit replace prompt without mutation")
@@ -94,7 +97,7 @@ func _run() -> void:
 	await _frames(1)
 	_check(picker._pending_id == &"" and picker.ids == [&"katana", &"katana_alt"], "replace prompt cancel keeps both slots")
 	var cancel_focus := root.get_viewport().gui_get_focus_owner() as Button
-	_check(cancel_focus == picker._confirm, "cancel replacement restores focus to review")
+	_check(cancel_focus == picker._confirm, "cancel replacement restores focus to confirm")
 	picker._remove_buttons[0].pressed.emit()
 	await _frames(1)
 	_check(picker.ids == [&"katana_alt", &""], "removing slot 1 promotes slot 2")
@@ -103,7 +106,7 @@ func _run() -> void:
 	_check(picker.confirm() and applied.size() == 1 and applied[0] == ["katana", "katana_alt"], "confirm saves and emits applied")
 	_check(_ids(WeaponRegistry.load_loadout()) == ["katana", "katana_alt"], "picker result persisted")
 
-	# Run-mode review is a strict save/emit boundary and never closes on success.
+	# Run-mode Enter Battle is the strict save/emit boundary.
 	var run_picker := LoadoutPicker.new()
 	root.add_child(run_picker)
 	var run_applied: Array = []
@@ -114,17 +117,9 @@ func _run() -> void:
 	run_picker.open_for_run()
 	run_picker.ids = [&"bow", &"katana"] as Array[StringName]
 	var before_review := _ids(WeaponRegistry.load_loadout())
-	_check(not run_picker.confirm(), "public confirm cannot bypass run review")
+	_check(not run_picker.confirm(), "public confirm remains scoped away from run mode")
 	run_picker._confirm.pressed.emit()
-	_check(run_picker._reviewing and not run_picker._confirm.disabled and run_applied.is_empty() and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == before_review, "run review button does not save, apply or close")
-	var escape := InputEventKey.new()
-	escape.keycode = KEY_ESCAPE
-	escape.pressed = true
-	run_picker._input(escape)
-	_check(not run_picker._reviewing and run_closed == 0, "escape from review returns to edit")
-	run_picker._confirm.pressed.emit()
-	run_picker._confirm.pressed.emit()
-	_check(run_applied.size() == 1 and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"], "enter battle saves and applies without closed")
+	_check(not run_picker._reviewing and run_applied.size() == 1 and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"] and _ids(WeaponRegistry.load_loadout()) != before_review, "Enter Battle saves and applies in one press")
 
 	# Pause menu applies at once when the player is idle, on Resume when it is not.
 	var floor_body := StaticBody3D.new()

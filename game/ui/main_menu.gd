@@ -295,6 +295,7 @@ func open_character_select(mode: int) -> void:
 
 func _on_character_confirmed(id: StringName) -> void:
 	_pending_character_id = id
+	VowRun.set_picked([])
 	_run_loadout_confirmed = false
 	_confirmed_loadout_ids.clear()
 	character_select.visible = false

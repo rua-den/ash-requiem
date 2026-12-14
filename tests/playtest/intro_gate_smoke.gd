@@ -95,12 +95,9 @@ func _test_launch_from_picker() -> void:
 	_check(current_scene == menu and loadout.visible and not picker.visible, "gamepad activates Continue and opens loadout")
 	if not loadout.visible:
 		return
-	var review: Button = loadout.get("_confirm")
-	_check(review.text == "REVIEW LOADOUT", "loadout requires review before entry")
-	review.pressed.emit()
-	await process_frame
-	_check(current_scene == menu and review.text == "ENTER BATTLE", "review keeps menu open and exposes Enter Battle")
-	review.pressed.emit()
+	var enter_battle: Button = loadout.get("_confirm")
+	_check(enter_battle.text == "ENTER BATTLE", "loadout exposes direct Enter Battle")
+	enter_battle.pressed.emit()
 	for frame in range(20):
 		if is_instance_valid(current_scene) and current_scene.scene_file_path == ARENA:
 			break

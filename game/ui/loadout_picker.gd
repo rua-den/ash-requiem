@@ -152,7 +152,7 @@ func _refresh() -> void:
 		_slot_buttons[i].text = "SLOT %d   %s" % [i + 1, label]
 		_slot_buttons[i].disabled = pool.is_empty() or _reviewing or _pending_id != &""
 	_confirm.disabled = not is_choice_valid() or _pending_id != &""
-	_vows.visible = _run_mode and not _reviewing
+	_vows.visible = _run_mode and not _reviewing and SkillTreeFlags.enabled and PlaytestSession.mode == PlaytestSession.Mode.PLAY
 	_vows.disabled = _confirm.disabled
 	for i in 2:
 		_remove_buttons[i].disabled = _reviewing or ids[i] == &"" or (i == 0 and ids[1] == &"")
@@ -239,10 +239,10 @@ func _inventory_pressed(id: StringName) -> void:
 func _slot_pressed(_slot: int) -> void:
 	if _reviewing or _pending_id != "":
 		return
-	for child in _inventory_box.get_children():
-		if child is Button and not (child as Button).disabled:
-			(child as Button).grab_focus()
-			return
+	var cards: Array[Button] = []
+	_collect_buttons(_inventory_box, cards)
+	if not cards.is_empty():
+		cards[0].grab_focus()
 
 func _replace_pending(slot: int) -> void:
 	if _pending_id == &"" or slot < 0 or slot > 1:
@@ -383,7 +383,7 @@ func _review() -> void:
 	_confirm.grab_focus()
 
 func _enter_battle() -> void:
-	if not _reviewing or _pending_id != "" or not is_choice_valid():
+	if _pending_id != "" or not is_choice_valid():
 		return
 	var picked: Array = [String(ids[0])] if ids[1] == &"" else [String(ids[0]), String(ids[1])]
 	if not WeaponRegistry.save_loadout(picked):
