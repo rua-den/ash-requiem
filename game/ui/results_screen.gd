@@ -22,6 +22,7 @@ var hero: AshHeroPreview
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
 var _panel: PanelContainer
+var _stats_box: VBoxContainer
 var _defeat := false
 var _defeat_reason_label: Label
 var _defeat_tip_label: Label
@@ -68,6 +69,11 @@ func show_results(stats: Dictionary) -> void:
 	# Defeat deliberately defaults to the loadout path; Retry is available but never the
 	# accidental accept target. Victory keeps the established restart/menu ordering.
 	_defeat = defeat
+	# Defeat prioritizes the run context beside the cause/tip. Victory retains the
+	# established summary order so the two result states do not drift.
+	if _stats_box != null and rows.has("wave"):
+		var wave_row := (rows["wave"] as Label).get_parent()
+		_stats_box.move_child(wave_row, 3 if defeat else 10)
 	restart_button.text = "CHANGE LOADOUT" if defeat else "RESTART"
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	restart_button.grab_focus.call_deferred()
@@ -159,6 +165,7 @@ func _build_once() -> void:
 	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
 	center.add_child(panel)
 	var box := VBoxContainer.new()
+	_stats_box = box
 	box.custom_minimum_size = Vector2(420, 0)
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)

@@ -44,6 +44,8 @@ func _run() -> void:
 	root.add_child(results)
 	results.show_results({"outcome": "DEFEAT", "time": 3.0})
 	_check(results.restart_button.text == "CHANGE LOADOUT" and results.menu_button.text == "RETRY", "defeat actions are loadout-first")
+	var wave_row: Control = (results.rows["wave"] as Label).get_parent() as Control
+	_check(wave_row.get_index() == 3, "defeat prioritizes wave reached beside cause and tip")
 	var loadout_hits := [0]
 	var retry_hits := [0]
 	results.change_loadout_requested.connect(func() -> void: loadout_hits[0] += 1)
@@ -52,6 +54,8 @@ func _run() -> void:
 	results.restart_button.pressed.emit()
 	results.menu_button.pressed.emit()
 	_check(loadout_hits[0] == 1 and retry_hits[0] == 1, "defeat actions emit separate deliberate signals")
+	results.show_results({"outcome": "VICTORY", "time": 3.0})
+	_check(wave_row.get_index() == 10, "victory keeps the established stat order")
 	await _frames(2)
 	IsolatedUserConfig.end()
 	print("RUN_END_SMOKE %s" % ("PASS" if _failures.is_empty() else "FAIL %d" % _failures.size()))
