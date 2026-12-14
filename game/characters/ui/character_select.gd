@@ -717,6 +717,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if vp != null:
 		vp.set_input_as_handled()
 
+## Scoped pre-GUI accept path for native Return/KP Enter and the configured attack key.
+func _input(event: InputEvent) -> void:
+	if not visible or not event is InputEventKey:
+		return
+	var key := event as InputEventKey
+	if not key.pressed:
+		_accept_latched = false
+		return
+	if key.echo or _accept_latched:
+		return
+	var accept := key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or InputSettings.is_accept(key)
+	if not accept:
+		return
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	if focused == null or focused.disabled:
+		return
+	_accept_latched = true
+	get_viewport().set_input_as_handled()
+	focused.pressed.emit()
+	if focused in cards and _chosen_id != &"":
+		continue_button.grab_focus()
+
 
 class LockIcon extends Control:
 	func _draw() -> void:

@@ -183,7 +183,7 @@ func _ready() -> void:
 	results = AshResultsScreen.new()
 	results.restart_requested.connect(restart)
 	results.menu_requested.connect(_to_menu)
-	results.change_loadout_requested.connect(_to_menu)
+	results.change_loadout_requested.connect(_on_change_loadout_requested)
 	results.retry_requested.connect(restart)
 	add_child(results)
 	if encounter != null:
@@ -426,6 +426,10 @@ func _to_menu() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
+
+func _on_change_loadout_requested() -> void:
+	PlaytestSession.return_to_picker = true
+	_to_menu()
 
 ## Spawns one enemy (default grunt) at `at`, or at a random point of the spawn ring when `at` is not finite.
 func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:

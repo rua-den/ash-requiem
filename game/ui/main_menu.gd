@@ -29,6 +29,7 @@ var new_tag: Label
 var _footer: Label
 var _accept_latched := false
 var _run_loadout_confirmed := false
+var _confirmed_loadout_ids: Array = []
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -255,6 +256,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	vp.set_input_as_handled()
 
+## Pre-GUI accept path for the main menu. It is intentionally scoped to this screen;
+## overlays own their own input and are never intercepted here.
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	var key := event as InputEventKey
+	if not key.pressed:
+		_accept_latched = false
+		return
+	if key.echo or _accept_latched or controls_menu.visible or character_select.visible or loadout_picker.visible or armory.visible or (skill_tree != null and skill_tree.visible) or (vow_picker != null and vow_picker.visible):
+		return
+	var accept := key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or InputSettings.is_accept(key)
+	if not accept:
+		return
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	if focused == null or not buttons.has(focused) or focused.disabled:
+		return
+	_accept_latched = true
+	get_viewport().set_input_as_handled()
+	focused.pressed.emit()
+
 func _on_play() -> void:
 	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.PLAY)
@@ -277,6 +299,7 @@ func open_character_select(mode: int) -> void:
 func _on_character_confirmed(id: StringName) -> void:
 	_pending_character_id = id
 	_run_loadout_confirmed = false
+	_confirmed_loadout_ids.clear()
 	character_select.visible = false
 	loadout_picker.call("open_for_run")
 
@@ -287,6 +310,7 @@ func _on_run_loadout_applied(ids: Array) -> void:
 		return
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
+	_confirmed_loadout_ids = ids.duplicate()
 	if vow_picker != null and _pending_mode == PlaytestSession.Mode.PLAY:
 		vow_picker.open()
 		return
@@ -294,6 +318,8 @@ func _on_run_loadout_applied(ids: Array) -> void:
 
 func _on_run_loadout_closed() -> void:
 	loadout_picker.visible = false
+	_run_loadout_confirmed = false
+	_confirmed_loadout_ids.clear()
 	character_select.open(_pending_mode)
 
 func _valid_run_loadout(ids: Array) -> bool:
@@ -324,6 +350,13 @@ func _on_select_closed() -> void:
 func _start(mode: int) -> void:
 	if not _run_loadout_confirmed:
 		return
+	if not _valid_run_loadout(_confirmed_loadout_ids):
+		_run_loadout_confirmed = false
+		_confirmed_loadout_ids.clear()
+		character_select.open(_pending_mode)
+		return
+	_run_loadout_confirmed = false
+	_confirmed_loadout_ids.clear()
 	PlaytestSession.tutorial = false
 	PlaytestSession.mode = mode
 	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
