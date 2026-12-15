@@ -57,8 +57,6 @@ var _held_motes: Array[CPUParticles3D] = []
 var _player: Node
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
-var _authored_blade_basis := Basis.IDENTITY
-const NEUTRAL_ELEVATION_DEGREES := 65.0
 var _orbit: Node3D
 var _orbit_active: bool = false
 
@@ -67,8 +65,6 @@ func _ready() -> void:
 	_orbit = get_node_or_null("OrbitPivot") as Node3D
 	var held_path: String = "LArm/LFore/LHand/Blade" if _orbit != null else "Blade"
 	_held_blade = get_node_or_null(held_path) as Node3D
-	if _held_blade != null:
-		_authored_blade_basis = _held_blade.transform.basis.orthonormalized()
 	for container in find_children("Blade", "Node3D", true, false):
 		if not container is MeshInstance3D:
 			if container == _held_blade:
@@ -109,6 +105,9 @@ func _swap_blade(container: Node3D) -> void:
 			node.position.x = float(pair[1])
 	for emitter in container.find_children("*", "CPUParticles3D", false, false):
 		(emitter as CPUParticles3D).emission_box_extents.x = tip_x * 0.4
+
+func preserves_authored_grip_basis() -> bool:
+	return true
 
 func on_unequipped() -> void:
 	_orbit_active = false
@@ -174,36 +173,3 @@ func _fit_palm() -> void:
 	# The skeleton can publish its last update while the blade and attachments leave the arena.
 	if is_instance_valid(palm) and palm.is_inside_tree():
 		_held_blade.global_position = _model.palm_position(left)
-		var neutral := true
-		if is_instance_valid(_player) and _player.has_method("get_state_label"):
-			var state := String(_player.call("get_state_label"))
-			neutral = state in ["idle", "move", "land"]
-		var held := _held_blade.transform
-		if neutral:
-			# Derive the neutral azimuth from the two palms, not the projected wrist
-			# axis: a near-vertical wrist has no stable horizontal direction.
-			# Keep the authored attack basis and rotate the blade and trail together.
-			var parent := _held_blade.get_parent() as Node3D
-			if parent != null:
-				var parent_basis := parent.global_transform.basis.orthonormalized()
-				var base := parent_basis * _authored_blade_basis
-				var axis := base.x.normalized()
-				var side := -1.0 if left else 1.0
-				var outward := _model.global_basis.x * side
-				var other: BoneAttachment3D = _model.hand_attachment if left else _model.offhand_attachment
-				if is_instance_valid(other) and other.is_inside_tree():
-					var separation := _model.palm_position(left) - _model.palm_position(not left)
-					separation.y = 0.0
-					if separation.length_squared() >= 0.0001:
-						outward = separation
-				outward.y = 0.0
-				if outward.length_squared() < 0.0001:
-					outward = Vector3.RIGHT * side
-				outward = outward.normalized()
-				var elevation := deg_to_rad(NEUTRAL_ELEVATION_DEGREES)
-				var target := (outward * cos(elevation) + Vector3.UP * sin(elevation)).normalized()
-				var correction := Quaternion(axis, target)
-				held.basis = (parent_basis.inverse() * Basis(correction) * base).orthonormalized()
-		else:
-			held.basis = _authored_blade_basis
-		_held_blade.transform = held

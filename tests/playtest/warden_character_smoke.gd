@@ -66,8 +66,8 @@ func _sword_on_hand(tag: String) -> void:
 	await process_frame
 	var sword := _player.get_node("Motor/ArmRig/Forearm/Sword") as Node3D
 	var grip := model.hand_attachment.global_transform.basis.orthonormalized() * model.grip_position
-	var expected := model.hand_attachment.global_position + grip
-	_check(sword.global_position.distance_to(expected) < 0.02, "%s weapon mount follows hand_r (%.3f m off)" % [tag, sword.global_position.distance_to(expected)])
+	var expected := model.palm_position(false) if tag == "katana" else model.hand_attachment.global_position + grip
+	_check(sword.global_position.distance_to(expected) < 0.02, "%s weapon mount follows hand anchor (%.3f m off)" % [tag, sword.global_position.distance_to(expected)])
 
 func _run() -> void:
 	CharacterRegistry.config_path = CFG

@@ -7,23 +7,17 @@ const SPEC := {
 	"mesh": "res://game/weapons/third_party/quaternius_medieval_weapons/Claymore.obj",
 	"grip_y": 0.75,
 	"tip_y": 6.27,
-	"length": 1.25,
-	"roll": 0.0,
+	"length": 1.35,
+	"roll": 90.0,
 	"girth": 1.5,
-	"width": 1.3,
-	"thick": 1.6,
-	"rim_power": 4.0,
-	"pitch": 22.0,
-	"edge_dark": 0.75,
-	"metallic": 0.35,
 	"kind_map": {"Red": &"steel", "LightRed": &"gem"},
 	"gem_heat": 1.1,
 	"offset": Vector3(0.08, 0.0, 0.0),
-	"steel": Color(0.5, 0.56, 0.7),
+	"steel": Color(0.22, 0.24, 0.3),
 	"rim": Color(1.0, 0.45, 0.12),
 	"heat": Color(1.0, 0.3, 0.05),
-	"heat_amount": 0.06,
-	"rim_strength": 0.9,
+	"heat_amount": 0.3,
+	"rim_strength": 0.5,
 	"accent": Color(0.34, 0.17, 0.07),
 	"wood": Color(0.09, 0.05, 0.045),
 }
@@ -45,12 +39,21 @@ func _ready() -> void:
 		return
 	var base := get_node_or_null(trail_base) as Node3D
 	var tip := get_node_or_null(trail_tip) as Node3D
+	# Keep the original mesh proportions and roll, but make its real grip the
+	# mount pivot. Rotating the authored wrist can no longer displace the handle.
 	var grip: Vector3 = SPEC["offset"]
+	model.position = -grip
+	var blade_tip := model.position + model_tip.position
 	if base != null:
-		# The visual grip is offset from the rig origin; both markers must lie on its axis.
-		base.position = grip.lerp(model_tip.position, TRAIL_BASE_FRACTION)
+		base.position = blade_tip * TRAIL_BASE_FRACTION
 	if tip != null:
-		tip.position = model_tip.position
+		tip.position = blade_tip
+
+func preserves_authored_grip_basis() -> bool:
+	return true
+
+func mounts_at_palm_center() -> bool:
+	return true
 
 func on_equipped(_player: Node) -> void:
 	visible = true

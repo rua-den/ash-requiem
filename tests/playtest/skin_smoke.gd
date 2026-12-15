@@ -130,7 +130,8 @@ func _run() -> void:
 			await process_frame
 			var sword := player.get_node("Motor/ArmRig/Forearm/Sword") as Node3D
 			var grip := model.hand_attachment.global_transform.basis.orthonormalized() * model.grip_position
-			_check(sword.global_position.distance_to(model.hand_attachment.global_position + grip) < 0.02, "%s weapon mounted on the hand bone" % tag)
+			var expected := model.palm_position(false) if realistic and not model._right_palm.is_zero_approx() else model.hand_attachment.global_position + grip
+			_check(sword.global_position.distance_to(expected) < 0.02, "%s Katana grip mounted in the hand" % tag)
 			if realistic:
 				_check(model.bow_pose != null and model.bow_pose.is_usable(), "%s bow pose usable" % tag)
 			_check(not (player.get_node("Motor/ArmRig/UpperArm") as Node3D).visible, "%s procedural arm hidden" % tag)
