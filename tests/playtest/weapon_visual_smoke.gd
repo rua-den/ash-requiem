@@ -222,6 +222,10 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 		_check(blade_tip != null and blade_mesh != null, "%s has an actual blade mesh and tip" % tag)
 		if blade_tip != null and blade_mesh != null:
 			var mesh_grip := blade_mesh.global_transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
+			var local_grip := rig.to_local(mesh_grip)
+			var local_tip := rig.to_local(blade_tip.global_position)
+			_check(local_grip.is_equal_approx(Vector3(0.08, 0.0, 0.0)), "%s shorter Katana preserves the hand anchor" % tag)
+			_check(is_equal_approx(local_grip.distance_to(local_tip), 1.25), "%s Katana visual scales down around the grip" % tag)
 			var expected_base := mesh_grip.lerp(blade_tip.global_position, KatanaRig.TRAIL_BASE_FRACTION)
 			_check(base.global_position.distance_to(expected_base) < 0.005, "%s trail base follows the real grip-to-tip axis" % tag)
 			_check(tip.global_position.distance_to(blade_tip.global_position) < 0.005, "%s trail tip matches the model" % tag)

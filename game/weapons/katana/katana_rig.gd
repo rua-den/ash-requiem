@@ -7,7 +7,7 @@ const SPEC := {
 	"mesh": "res://game/weapons/third_party/quaternius_medieval_weapons/Claymore.obj",
 	"grip_y": 0.75,
 	"tip_y": 6.27,
-	"length": 1.7,
+	"length": 1.25,
 	"roll": 0.0,
 	"girth": 1.5,
 	"width": 1.3,
