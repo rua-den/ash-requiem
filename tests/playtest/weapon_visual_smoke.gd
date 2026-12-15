@@ -216,6 +216,15 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	if base == null or tip == null:
 		return
 	_check(base.global_position.distance_to(tip.global_position) > 0.25, "%s trail markers span the weapon (%.2f m)" % [tag, base.global_position.distance_to(tip.global_position)])
+	if weapon == &"katana":
+		var blade_tip := rig.get_node_or_null("Model/Tip") as Node3D
+		var blade_mesh := rig.get_node_or_null("Model/Mesh") as MeshInstance3D
+		_check(blade_tip != null and blade_mesh != null, "%s has an actual blade mesh and tip" % tag)
+		if blade_tip != null and blade_mesh != null:
+			var mesh_grip := blade_mesh.global_transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
+			var expected_base := mesh_grip.lerp(blade_tip.global_position, KatanaRig.TRAIL_BASE_FRACTION)
+			_check(base.global_position.distance_to(expected_base) < 0.005, "%s trail base follows the real grip-to-tip axis" % tag)
+			_check(tip.global_position.distance_to(blade_tip.global_position) < 0.005, "%s trail tip matches the model" % tag)
 	if weapon == &"twin_blades":
 		var trail_axis := (tip.global_position - base.global_position).normalized()
 		_check(trail_axis.y > 0.75, "%s neutral blade has readable elevation (trail y=%.3f)" % [tag, trail_axis.y])

@@ -40,12 +40,17 @@ var _flare := 0.0
 func _ready() -> void:
 	model = AshWeaponModel.build(SPEC)
 	add_child(model)
+	var model_tip := model.get_node_or_null("Tip") as Node3D
+	if model_tip == null:
+		return
 	var base := get_node_or_null(trail_base) as Node3D
 	var tip := get_node_or_null(trail_tip) as Node3D
+	var grip: Vector3 = SPEC["offset"]
 	if base != null:
-		base.position = (model.get_node("Tip") as Node3D).position * TRAIL_BASE_FRACTION
+		# The visual grip is offset from the rig origin; both markers must lie on its axis.
+		base.position = grip.lerp(model_tip.position, TRAIL_BASE_FRACTION)
 	if tip != null:
-		tip.position = (model.get_node("Tip") as Node3D).position
+		tip.position = model_tip.position
 
 func on_equipped(_player: Node) -> void:
 	visible = true
