@@ -21,6 +21,25 @@ func _frames(count: int) -> void:
 	for i in count:
 		await physics_frame
 
+func _tap_key(keycode: Key) -> void:
+	var key := InputEventKey.new()
+	key.keycode = keycode
+	key.physical_keycode = keycode
+	key.pressed = true
+	Input.parse_input_event(key)
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+
+func _tap_pad(button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	Input.parse_input_event(event)
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	Input.parse_input_event(release)
+
 func _ids(loadout: WeaponLoadout) -> Array:
 	var out: Array = []
 	for def in loadout.slots:
@@ -75,33 +94,35 @@ func _run() -> void:
 	_check(not picker.choose(1, &"nonexistent"), "picker rejects unavailable weapons")
 	picker.cycle(1)
 	_check(picker.ids[1] != picker.ids[0] and picker.is_choice_valid(), "cycling never duplicates the other slot")
-	# Inventory controls require an explicit replacement choice when both slots are full.
-	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
-	picker._slot_buttons[0].pressed.emit()
-	_check(picker.ids == [&"katana", &"katana_alt"], "full slot button does not silently cycle")
-	var third_button: Button = null
-	for child in picker._inventory_box.get_child(1).get_children():
-		if child is Button and not (child as Button).disabled and not String((child as Button).text).contains("KATANA"):
-			third_button = child as Button
-	_check(third_button != null, "weapon grid exposes the third weapon card")
-	if third_button == null:
-		return
-	third_button.pressed.emit()
+	# The visible arrows change only their own slot, and never save the draft.
+	picker.ids = [&"katana", &"gauntlets"] as Array[StringName]
+	picker._refresh()
+	await process_frame
+	var left := picker._slot_buttons[0].get_global_rect()
+	var right := picker._slot_buttons[1].get_global_rect()
+	_check(left.end.x < right.position.x and left.position.y == right.position.y and left.size == right.size,
+		"the equally sized weapon images place slot 1 left and slot 2 right")
+	_check(picker._slot_buttons[0].icon is AtlasTexture and picker._slot_buttons[1].icon is AtlasTexture
+		and picker._slot_buttons[0].text.is_empty() and picker._slot_buttons[1].text.is_empty(),
+		"occupied slot buttons contain cropped weapon images rather than text")
+	picker._slot_buttons[0].grab_focus()
+	picker._next_buttons[0].pressed.emit()
+	_check(picker.ids == [&"twin_blades", &"gauntlets"] and picker._active_slot == 0, "slot 1 next arrow skips the weapon in slot 2 and changes only slot 1")
+	_tap_key(KEY_LEFT)
+	await _frames(2)
+	_check(picker.ids == [&"katana", &"gauntlets"], "left key browses the focused slot backward")
+	_tap_key(KEY_DOWN)
+	await _frames(2)
+	_check(picker._active_slot == 1 and picker._weapon_labels[1].text == WeaponRegistry.get_def(&"gauntlets").display_name, "moving down selects slot 2 and retains its weapon name")
+	picker._previous_buttons[1].pressed.emit()
+	_check(picker.ids == [&"katana", &""] and picker._slot_buttons[1].icon == null
+		and picker._slot_buttons[1].text == "+" and picker._weapon_labels[1].text == "Empty" and not picker._confirm.disabled, "slot 2 can cycle to empty, without changing slot 1 or disabling launch")
+	_check(not picker.choose(0, &""), "slot 1 never permits an empty weapon")
+	_tap_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _frames(2)
+	_check(picker.ids == [&"katana", &"gauntlets"], "D-pad right browses the focused slot; it doesn't move the other slot")
 	await _frames(1)
-	_check(picker._pending_id != &"" and picker.ids == [&"katana", &"katana_alt"], "third weapon opens an explicit replace prompt without mutation")
-	var prompt_focus := root.get_viewport().gui_get_focus_owner() as Button
-	_check(prompt_focus != null and prompt_focus.text == "SLOT 1", "replacement prompt retains keyboard focus")
-	for child in picker._replace_box.get_children():
-		if child is Button and (child as Button).text == "CANCEL":
-			(child as Button).pressed.emit()
-	await _frames(1)
-	_check(picker._pending_id == &"" and picker.ids == [&"katana", &"katana_alt"], "replace prompt cancel keeps both slots")
-	var cancel_focus := root.get_viewport().gui_get_focus_owner() as Button
-	_check(cancel_focus == picker._confirm, "cancel replacement restores focus to confirm")
-	picker._remove_buttons[0].pressed.emit()
-	await _frames(1)
-	_check(picker.ids == [&"katana_alt", &""], "removing slot 1 promotes slot 2")
-	_check(picker._remove_buttons[0].disabled, "last remaining slot cannot be removed")
+	_check(_ids(WeaponRegistry.load_loadout()) == ["katana_alt", "katana"], "arrow edits are a draft and do not persist without the CTA")
 	picker.ids = [&"katana", &"katana_alt"] as Array[StringName]
 	_check(picker.confirm() and applied.size() == 1 and applied[0] == ["katana", "katana_alt"], "confirm saves and emits applied")
 	_check(_ids(WeaponRegistry.load_loadout()) == ["katana", "katana_alt"], "picker result persisted")
@@ -119,7 +140,7 @@ func _run() -> void:
 	var before_review := _ids(WeaponRegistry.load_loadout())
 	_check(not run_picker.confirm(), "public confirm remains scoped away from run mode")
 	run_picker._confirm.pressed.emit()
-	_check(not run_picker._reviewing and run_applied.size() == 1 and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"] and _ids(WeaponRegistry.load_loadout()) != before_review, "Enter Battle saves and applies in one press")
+	_check(run_applied.size() == 1 and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"] and _ids(WeaponRegistry.load_loadout()) != before_review, "Enter Battle saves and applies in one press")
 
 	# Pause menu applies at once when the player is idle, on Resume when it is not.
 	var floor_body := StaticBody3D.new()
