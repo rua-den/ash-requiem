@@ -180,23 +180,29 @@ func _fit_palm() -> void:
 			neutral = state in ["idle", "move", "land"]
 		var held := _held_blade.transform
 		if neutral:
-			# Preserve each hand's outward azimuth, then lift the actual world-space
-			# tip axis. This avoids camera-dependent edge-on blades while keeping the
-			# palm anchor and authored roll; TrailBase/TrailTip share this container.
+			# Derive the neutral azimuth from the two palms, not the projected wrist
+			# axis: a near-vertical wrist has no stable horizontal direction.
+			# Keep the authored attack basis and rotate the blade and trail together.
 			var parent := _held_blade.get_parent() as Node3D
 			if parent != null:
-				var base := parent.global_transform.basis.orthonormalized() * _authored_blade_basis
+				var parent_basis := parent.global_transform.basis.orthonormalized()
+				var base := parent_basis * _authored_blade_basis
 				var axis := base.x.normalized()
-				var outward := Vector3(axis.x, 0.0, axis.z)
+				var side := -1.0 if left else 1.0
+				var outward := _model.global_basis.x * side
+				var other: BoneAttachment3D = _model.hand_attachment if left else _model.offhand_attachment
+				if is_instance_valid(other) and other.is_inside_tree():
+					var separation := _model.palm_position(left) - _model.palm_position(not left)
+					separation.y = 0.0
+					if separation.length_squared() >= 0.0001:
+						outward = separation
+				outward.y = 0.0
 				if outward.length_squared() < 0.0001:
-					outward = Vector3(parent.global_transform.basis.x.x, 0.0, parent.global_transform.basis.x.z)
-				if outward.length_squared() < 0.0001:
-					outward = Vector3.FORWARD
+					outward = Vector3.RIGHT * side
 				outward = outward.normalized()
 				var elevation := deg_to_rad(NEUTRAL_ELEVATION_DEGREES)
 				var target := (outward * cos(elevation) + Vector3.UP * sin(elevation)).normalized()
 				var correction := Quaternion(axis, target)
-				var parent_basis := parent.global_transform.basis.orthonormalized()
 				held.basis = (parent_basis.inverse() * Basis(correction) * base).orthonormalized()
 		else:
 			held.basis = _authored_blade_basis

@@ -69,6 +69,14 @@ func _run() -> void:
 	_tap(KEY_TAB)
 	await _settle(8)
 	_check_blades("after switching back")
+	_key(KEY_A, true)
+	await _settle(20)
+	_check_blades("twin blades moving left")
+	_key(KEY_A, false)
+	_key(KEY_D, true)
+	await _settle(20)
+	_check_blades("twin blades moving right")
+	_key(KEY_D, false)
 	_player.queue_free()
 	floor_body.queue_free()
 	await process_frame
@@ -103,6 +111,32 @@ func _check_blades(tag: String) -> void:
 	var left := off.get_node("LArm/LFore/LHand/Blade/Model") as Node3D
 	_check_at_palm(right, "r", tag + " right blade")
 	_check_at_palm(left, "l", tag + " left blade")
+	var outward := right.global_position - left.global_position
+	outward.y = 0.0
+	var neutral: bool = String(_player.call("get_state_label")) in ["idle", "move", "land"]
+	_check_blade_axis(main as TwinRig, right, outward, neutral, tag + " right")
+	_check_blade_axis(off as TwinRig, left, -outward, neutral, tag + " left")
+
+func _check_blade_axis(rig: TwinRig, visual: Node3D, outward: Vector3, neutral: bool, tag: String) -> void:
+	var mesh_tip := visual.get_node_or_null("Tip") as Node3D
+	var trail_base := rig.get_node_or_null(rig.trail_base) as Node3D
+	var trail_tip := rig.get_node_or_null(rig.trail_tip) as Node3D
+	_check(mesh_tip != null and trail_base != null and trail_tip != null, "%s has mesh and trail markers" % tag)
+	if mesh_tip == null or trail_base == null or trail_tip == null:
+		return
+	var blade_axis := (mesh_tip.global_position - visual.global_position).normalized()
+	var trail_axis := (trail_tip.global_position - trail_base.global_position).normalized()
+	_check(mesh_tip.global_position.distance_to(trail_tip.global_position) < 0.005, "%s trail tip matches the model" % tag)
+	_check(blade_axis.dot(trail_axis) > 0.999, "%s trail axis follows the blade" % tag)
+	if neutral:
+		var expected_y := sin(deg_to_rad(TwinRig.NEUTRAL_ELEVATION_DEGREES))
+		_check(absf(blade_axis.y - expected_y) < 0.02, "%s neutral blade elevation matches the target" % tag)
+		if outward.length_squared() >= 0.0001:
+			var planar := Vector3(blade_axis.x, 0.0, blade_axis.z).normalized()
+			_check(planar.dot(outward.normalized()) > 0.98, "%s neutral blade points away from the other palm" % tag)
+	else:
+		var blade := visual.get_parent() as Node3D
+		_check(blade.transform.basis.is_equal_approx(rig._authored_blade_basis), "%s action uses authored blade basis" % tag)
 
 func _check_gloves(tag: String) -> void:
 	var main: WeaponRig = _active_rig(MAIN_MOUNT)
