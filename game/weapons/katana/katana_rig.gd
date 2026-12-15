@@ -5,7 +5,9 @@ extends WeaponRig
 
 const SPEC := {
 	"mesh": "res://game/weapons/third_party/quaternius_medieval_weapons/Claymore.obj",
-	"grip_y": 0.75,
+	# Mesh-Y of the middle of the wrapped handle (DarkBrown/Black bands span 0.26..1.44), so the palm and the
+	# wrist-rotation pivot sit mid-grip instead of a hand-width toward the pommel.
+	"grip_y": 0.85,
 	"tip_y": 6.27,
 	"length": 1.35,
 	"roll": 90.0,

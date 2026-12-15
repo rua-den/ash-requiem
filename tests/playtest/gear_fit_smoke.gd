@@ -109,6 +109,20 @@ func _palm(side: String) -> Vector3:
 func _bone_origin(bone_name: String) -> Vector3:
 	return (_probes[bone_name] as BoneAttachment3D).global_position
 
+## The Claymore's wrapped handle (DarkBrown + Black surfaces) measured on the real mesh: its middle must be the pivot.
+func _handle_center_y() -> float:
+	var mesh := AshWeaponModel.load_mesh(String(KatanaRig.SPEC["mesh"]))
+	var lo := INF
+	var hi := -INF
+	for i in mesh.get_surface_count():
+		var material := mesh.surface_get_material(i)
+		if material == null or not String(material.resource_name) in ["DarkBrown", "Black"]:
+			continue
+		for v: Vector3 in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+			lo = minf(lo, v.y)
+			hi = maxf(hi, v.y)
+	return (lo + hi) * 0.5 if lo < hi else NAN
+
 func _check_katana_grip(tag: String) -> void:
 	var main := _active_rig(MAIN_MOUNT) as KatanaRig
 	_check(main != null, "%s uses the active Katana" % tag)
@@ -118,6 +132,8 @@ func _check_katana_grip(tag: String) -> void:
 	_check(mesh != null, "%s has a real Katana mesh" % tag)
 	if mesh == null:
 		return
+	var center := _handle_center_y()
+	_check(not is_nan(center) and absf(float(KatanaRig.SPEC["grip_y"]) - center) * mesh.transform.basis.get_scale().y < 0.01, "%s rotation pivot is the middle of the handle (mesh y %.2f vs pivot %.2f)" % [tag, center, float(KatanaRig.SPEC["grip_y"])])
 	var grip := mesh.global_transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
 	var distance := grip.distance_to(_palm("r"))
 	_check(distance < FIT_TOLERANCE_M, "%s actual Katana handle is in the palm (%.3f m)" % [tag, distance])
