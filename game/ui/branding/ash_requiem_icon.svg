@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#30343c"/><stop offset="0.52" stop-color="#17191e"/><stop offset="1" stop-color="#090a0e"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4dc"/><stop offset="0.4" stop-color="#bec5cc"/><stop offset="1" stop-color="#68717f"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe0a2"/><stop offset="0.38" stop-color="#ff9b42"/><stop offset="1" stop-color="#b93822"/>
+    </linearGradient>
+  </defs>
+  <path d="M51 8 H205 L248 51 V205 L205 248 H51 L8 205 V51 Z" fill="url(#plate)" stroke="#08090b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M57 19 H199 L237 57 V199 L199 237 H57 L19 199 V57 Z" fill="none" stroke="#8a4630" stroke-width="3"/>
+  <path d="M57 19 H137 M19 57 V111 M237 145 V199 L199 237 H151" fill="none" stroke="#d28b4d" stroke-width="3"/>
+  <!-- The split A is a forged crest; its open centre frames the Requiem blade. -->
+  <path d="M41 198 L109 40 L123 69 L99 127 H111 L101 151 H88 L68 198 Z" fill="url(#steel)"/>
+  <path d="M215 198 L147 40 L133 69 L157 127 H145 L155 151 H168 L188 198 Z" fill="url(#ember)"/>
+  <path d="M128 29 L140 52 V151 L128 177 L116 151 V52 Z" fill="#0c0e12" stroke="#0c0e12" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M128 29 L138 53 V145 L128 169 L118 145 V53 Z" fill="url(#steel)"/>
+  <path d="M128 29 L138 53 V145 L128 169 Z" fill="url(#ember)"/>
+  <path d="M101 151 L111 145 H145 L155 151 L145 160 H138 V190 L128 201 L118 190 V160 H111 Z" fill="#12141a" stroke="#101115" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M101 151 L111 146 H145 L155 151 L145 157 H135 V187 L128 194 L121 187 V157 H111 Z" fill="url(#ember)"/>
+  <path d="M128 205 L137 214 L128 223 L119 214 Z" fill="#f4a15b"/>
+</svg>
