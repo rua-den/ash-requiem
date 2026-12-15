@@ -7,6 +7,14 @@ extends Node3D
 @export var trail_base_2: NodePath
 @export var trail_tip_2: NodePath
 
+## Blades with authored wrist animation must not have their neutral basis replaced by the hand slot.
+func preserves_authored_grip_basis() -> bool:
+	return false
+
+## Rigs with their actual grip at the mount origin can use the anatomical palm on fingered bodies.
+func mounts_at_palm_center() -> bool:
+	return false
+
 ## Guard pose hook: a rig that poses itself while guarding (a bow held upright) returns the node to aim; null = the guard
 ## presenter turns the rig's mount instead.
 func guard_pose_root() -> Node3D:

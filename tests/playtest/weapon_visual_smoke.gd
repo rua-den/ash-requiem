@@ -129,7 +129,10 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	# Mounted on the hand bone (the mount runs in _process, so sample right after a process frame).
 	await process_frame
 	var grip := model.hand_attachment.global_transform.basis.orthonormalized() * model.grip_position
-	_check(sword.global_position.distance_to(model.hand_attachment.global_position + grip) < 0.02, "%s weapon follows the hand bone" % tag)
+	var expected_grip := model.hand_attachment.global_position + grip
+	if rig.mounts_at_palm_center() and not model._right_palm.is_zero_approx():
+		expected_grip = model.palm_position(false)
+	_check(sword.global_position.distance_to(expected_grip) < 0.02, "%s weapon follows the hand anchor" % tag)
 	if weapon == &"bow":
 		_check(model.bow_pose != null, "%s archery pose available" % tag)
 		var bow_rig := rig as BowRig
@@ -151,9 +154,8 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 			var off_grip := model.offhand_attachment.global_transform.basis.orthonormalized() * model.grip_position
 			_check(off_hand.global_position.distance_to(model.offhand_attachment.global_position + off_grip) < 0.02, "%s offhand follows the left hand bone" % tag)
 			_check(_resources_ok(live_off), "%s offhand visual has meshes and materials" % tag)
-	# The skeletal mount owns the neutral hand basis and position while authored action
-	# clips own their active pose. With all other writers paused, hold neutral for several
-	# frames to catch frame-to-frame transform feedback and stale basis writes.
+	# Preserve the authored wrist basis on blades; other rigs still use their
+	# calibrated neutral bone basis. Pause writers to detect mount overwrites.
 	var animation_was_active := model.animation_player.active
 	var animation_process_mode := model.animation_player.process_mode
 	model.animation_player.active = false
@@ -183,18 +185,25 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	if guard_presenter != null:
 		guard_presenter.set_process(false)
 		guard_presenter.process_mode = Node.PROCESS_MODE_DISABLED
+	var authored_rotation := Vector3(0.19, -0.47, 0.31)
+	if rig.preserves_authored_grip_basis():
+		sword.rotation = authored_rotation
 	await _frames(6)
-	var expected_basis := model._hand_transform(model.hand_attachment, model._grip).basis
-	_check(sword.global_transform.basis.get_rotation_quaternion().angle_to(expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral grip basis while mounted" % tag)
+	if weapon in [&"katana", &"twin_blades"]:
+		_check(sword.rotation.distance_to(authored_rotation) < 0.02, "%s keeps the authored wrist rotation" % tag)
+	else:
+		var expected_basis := model._hand_transform(model.hand_attachment, model._grip).basis
+		_check(sword.global_transform.basis.get_rotation_quaternion().angle_to(expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral grip basis while mounted" % tag)
 	if off_hand != null:
-		await _frames(6)
-		var off_expected_basis := model._hand_transform(model.offhand_attachment, model._grip).basis
-		_check(off_hand.global_transform.basis.get_rotation_quaternion().angle_to(off_expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral offhand grip basis while mounted" % tag)
+		var off_rotation := Vector3(-0.23, 0.38, -0.17)
 		if weapon == &"twin_blades":
-			var off_base := live_off.get_node_or_null(live_off.trail_base) as Node3D
-			var off_tip := live_off.get_node_or_null(live_off.trail_tip) as Node3D
-			var off_axis := (off_tip.global_position - off_base.global_position).normalized() if off_tip != null and off_base != null else Vector3.ZERO
-			_check(off_tip != null and off_base != null and off_axis.y > 0.75, "%s neutral offhand blade has readable elevation (y=%.3f)" % [tag, off_axis.y])
+			off_hand.rotation = off_rotation
+		await _frames(6)
+		if weapon == &"twin_blades":
+			_check(off_hand.rotation.distance_to(off_rotation) < 0.02, "%s keeps the authored offhand wrist rotation" % tag)
+		else:
+			var off_expected_basis := model._hand_transform(model.offhand_attachment, model._grip).basis
+			_check(off_hand.global_transform.basis.get_rotation_quaternion().angle_to(off_expected_basis.get_rotation_quaternion()) < 0.01, "%s keeps the neutral offhand grip basis while mounted" % tag)
 	if presenter != null:
 		presenter.set_physics_process(presenter_was_physics)
 		presenter.process_mode = presenter_process_mode
@@ -224,14 +233,12 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 			var mesh_grip := blade_mesh.global_transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
 			var local_grip := rig.to_local(mesh_grip)
 			var local_tip := rig.to_local(blade_tip.global_position)
-			_check(local_grip.is_equal_approx(Vector3(0.08, 0.0, 0.0)), "%s shorter Katana preserves the hand anchor" % tag)
-			_check(is_equal_approx(local_grip.distance_to(local_tip), 1.25), "%s Katana visual scales down around the grip" % tag)
+			_check(local_grip.is_zero_approx(), "%s actual mesh grip is the mount pivot" % tag)
+			_check(local_tip.is_equal_approx(Vector3(1.35, 0.0, 0.0)), "%s restores the original blade length and axis" % tag)
+			_check(mesh_grip.distance_to(sword.global_position) < 0.005, "%s actual mesh grip stays on the hand mount" % tag)
 			var expected_base := mesh_grip.lerp(blade_tip.global_position, KatanaRig.TRAIL_BASE_FRACTION)
 			_check(base.global_position.distance_to(expected_base) < 0.005, "%s trail base follows the real grip-to-tip axis" % tag)
 			_check(tip.global_position.distance_to(blade_tip.global_position) < 0.005, "%s trail tip matches the model" % tag)
-	if weapon == &"twin_blades":
-		var trail_axis := (tip.global_position - base.global_position).normalized()
-		_check(trail_axis.y > 0.75, "%s neutral blade has readable elevation (trail y=%.3f)" % [tag, trail_axis.y])
 	if SWINGS.has(weapon):
 		var start := tip.global_position
 		var travelled := 0.0

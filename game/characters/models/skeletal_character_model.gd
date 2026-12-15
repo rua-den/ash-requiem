@@ -103,9 +103,8 @@ func _ready() -> void:
 		body_poise.name = "BodyPoise"
 		add_child(body_poise)
 		body_poise.setup(self, visual, _player)
-	# Keep the callback for process-disabled previews: their AnimationPlayer still updates
-	# the skeleton while the model itself does not receive _process. Active poses remain
-	# safe because _mount_weapons only writes the authored basis for neutral states.
+	# Keep the callback for process-disabled previews. The hand position still follows
+	# the skeleton, but rigs with authored wrist poses retain their animation basis.
 	skeleton.skeleton_updated.connect(_mount_weapons)
 
 ## Finds the skeleton and AnimationPlayer in the instantiated model. Subclasses with clips in a separate file override this.
@@ -190,10 +189,11 @@ func _mount_weapons() -> void:
 	if _sword == null or not is_instance_valid(_sword):
 		_sword = _player.get_node_or_null(SWORD_PATH) as Node3D
 	if _sword != null and _sword.is_inside_tree() and hand_attachment != null and hand_attachment.is_inside_tree():
-		# Keep the authored basis: animation owns wrist/weapon orientation; the mount
-		# only follows the animated palm position and applies the grip offset.
 		var mounted := _hand_transform(hand_attachment, _grip)
-		if _neutral_weapon_pose():
+		var rig := _visible_weapon_rig(_sword)
+		if rig != null and rig.mounts_at_palm_center() and not _right_palm.is_zero_approx():
+			mounted.origin = palm_position(false)
+		if _neutral_weapon_pose() and (rig == null or not rig.preserves_authored_grip_basis()):
 			var neutral := _sword.global_transform
 			neutral.basis = mounted.basis
 			neutral.origin = mounted.origin
@@ -208,13 +208,19 @@ func _mount_weapons() -> void:
 		_find_offhand_hand()
 	if _offhand_hand != null and _offhand_hand.is_inside_tree():
 		var off_mounted := _hand_transform(offhand_attachment, _grip)
-		if _neutral_weapon_pose():
+		if _neutral_weapon_pose() and (not is_instance_valid(_offhand_rig) or not _offhand_rig.preserves_authored_grip_basis()):
 			var off_neutral := _offhand_hand.global_transform
 			off_neutral.basis = off_mounted.basis
 			off_neutral.origin = off_mounted.origin
 			_offhand_hand.global_transform = off_neutral
 		else:
 			_offhand_hand.global_position = off_mounted.origin
+
+func _visible_weapon_rig(mount: Node3D) -> WeaponRig:
+	for child: Node in mount.get_children():
+		if child is WeaponRig and (child as WeaponRig).is_visible_in_tree() and not child.is_queued_for_deletion():
+			return child as WeaponRig
+	return null
 
 func _neutral_weapon_pose() -> bool:
 	if _player == null or not _player.has_method("get_state_label"):

@@ -118,7 +118,11 @@ func _run() -> void:
 		await process_frame
 		var grip := model.hand_attachment.global_transform.basis.orthonormalized() * model.grip_position
 		var expected := model.hand_attachment.global_position + grip
-		_check(sword.global_position.distance_to(expected) < 0.02, "%s sword follows hand bone (%.3f m off)" % [id, sword.global_position.distance_to(expected)])
+		for child: Node in sword.get_children():
+			if child is KatanaRig and (child as KatanaRig).is_visible_in_tree() and not model._right_palm.is_zero_approx():
+				expected = model.palm_position(false)
+				break
+		_check(sword.global_position.distance_to(expected) < 0.02, "%s sword follows hand anchor (%.3f m off)" % [id, sword.global_position.distance_to(expected)])
 		_check(sword.get_node("BladeBase").global_position.distance_to(sword.get_node("BladeTip").global_position) > 1.0, "%s trail markers keep blade length" % id)
 		_check(not (player.get_node("Motor/ArmRig/UpperArm") as Node3D).visible, "%s procedural arm hidden" % id)
 		for prop in model.skeleton.get_children():

@@ -34,6 +34,14 @@ func _run() -> void:
 		probe.bone_name = bone
 		_model.skeleton.add_child(probe)
 		_probes[bone] = probe
+	_check(_player.set_loadout(WeaponRegistry.build_loadout([&"katana"])), "equip original Katana")
+	await _settle(8)
+	_check_katana_grip("idle")
+	_tap(KEY_J)
+	await _settle(13)
+	_check_katana_grip("light attack")
+	await _settle(35)
+	_check_katana_grip("after attack")
 	_check(_player.set_loadout(WeaponRegistry.build_loadout([&"twin_blades", &"gauntlets"])), "equip both paired weapons")
 	await _settle(8)
 	_check_blades("idle")
@@ -101,6 +109,19 @@ func _palm(side: String) -> Vector3:
 func _bone_origin(bone_name: String) -> Vector3:
 	return (_probes[bone_name] as BoneAttachment3D).global_position
 
+func _check_katana_grip(tag: String) -> void:
+	var main := _active_rig(MAIN_MOUNT) as KatanaRig
+	_check(main != null, "%s uses the active Katana" % tag)
+	if main == null:
+		return
+	var mesh := main.get_node_or_null("Model/Mesh") as MeshInstance3D
+	_check(mesh != null, "%s has a real Katana mesh" % tag)
+	if mesh == null:
+		return
+	var grip := mesh.global_transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
+	var distance := grip.distance_to(_palm("r"))
+	_check(distance < FIT_TOLERANCE_M, "%s actual Katana handle is in the palm (%.3f m)" % [tag, distance])
+
 func _check_blades(tag: String) -> void:
 	var main: WeaponRig = _active_rig(MAIN_MOUNT)
 	var off: WeaponRig = _active_rig(OFF_MOUNT)
@@ -111,13 +132,10 @@ func _check_blades(tag: String) -> void:
 	var left := off.get_node("LArm/LFore/LHand/Blade/Model") as Node3D
 	_check_at_palm(right, "r", tag + " right blade")
 	_check_at_palm(left, "l", tag + " left blade")
-	var outward := right.global_position - left.global_position
-	outward.y = 0.0
-	var neutral: bool = String(_player.call("get_state_label")) in ["idle", "move", "land"]
-	_check_blade_axis(main as TwinRig, right, outward, neutral, tag + " right")
-	_check_blade_axis(off as TwinRig, left, -outward, neutral, tag + " left")
+	_check_blade_axis(main as TwinRig, right, tag + " right")
+	_check_blade_axis(off as TwinRig, left, tag + " left")
 
-func _check_blade_axis(rig: TwinRig, visual: Node3D, outward: Vector3, neutral: bool, tag: String) -> void:
+func _check_blade_axis(rig: TwinRig, visual: Node3D, tag: String) -> void:
 	var mesh_tip := visual.get_node_or_null("Tip") as Node3D
 	var trail_base := rig.get_node_or_null(rig.trail_base) as Node3D
 	var trail_tip := rig.get_node_or_null(rig.trail_tip) as Node3D
@@ -128,15 +146,8 @@ func _check_blade_axis(rig: TwinRig, visual: Node3D, outward: Vector3, neutral: 
 	var trail_axis := (trail_tip.global_position - trail_base.global_position).normalized()
 	_check(mesh_tip.global_position.distance_to(trail_tip.global_position) < 0.005, "%s trail tip matches the model" % tag)
 	_check(blade_axis.dot(trail_axis) > 0.999, "%s trail axis follows the blade" % tag)
-	if neutral:
-		var expected_y := sin(deg_to_rad(TwinRig.NEUTRAL_ELEVATION_DEGREES))
-		_check(absf(blade_axis.y - expected_y) < 0.02, "%s neutral blade elevation matches the target" % tag)
-		if outward.length_squared() >= 0.0001:
-			var planar := Vector3(blade_axis.x, 0.0, blade_axis.z).normalized()
-			_check(planar.dot(outward.normalized()) > 0.98, "%s neutral blade points away from the other palm" % tag)
-	else:
-		var blade := visual.get_parent() as Node3D
-		_check(blade.transform.basis.is_equal_approx(rig._authored_blade_basis), "%s action uses authored blade basis" % tag)
+	var blade := visual.get_parent() as Node3D
+	_check(blade.transform.basis.is_equal_approx(Basis.IDENTITY), "%s retains original authored blade basis" % tag)
 
 func _check_gloves(tag: String) -> void:
 	var main: WeaponRig = _active_rig(MAIN_MOUNT)
