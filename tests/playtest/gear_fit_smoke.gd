@@ -134,6 +134,7 @@ func _check_katana_grip(tag: String) -> void:
 		return
 	var center := _handle_center_y()
 	_check(not is_nan(center) and absf(float(KatanaRig.SPEC["grip_y"]) - center) * mesh.transform.basis.get_scale().y < 0.01, "%s rotation pivot is the middle of the handle (mesh y %.2f vs pivot %.2f)" % [tag, center, float(KatanaRig.SPEC["grip_y"])])
+	_check_weapon_scale(mesh, 1.25, "%s Katana" % tag)
 	var grip := mesh.global_transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
 	var distance := grip.distance_to(_palm("r"))
 	_check(distance < FIT_TOLERANCE_M, "%s actual Katana handle is in the palm (%.3f m)" % [tag, distance])
@@ -146,10 +147,17 @@ func _check_blades(tag: String) -> void:
 		return
 	var right := main.get_node("Blade/Model") as Node3D
 	var left := off.get_node("LArm/LFore/LHand/Blade/Model") as Node3D
+	_check_weapon_scale(right.get_node("Mesh") as MeshInstance3D, 0.8, tag + " right blade")
+	_check_weapon_scale(left.get_node("Mesh") as MeshInstance3D, 0.8, tag + " left blade")
 	_check_at_palm(right, "r", tag + " right blade")
 	_check_at_palm(left, "l", tag + " left blade")
 	_check_blade_axis(main as TwinRig, right, tag + " right")
 	_check_blade_axis(off as TwinRig, left, tag + " left")
+
+## The whole weapon (handle included) must stay in proportion with the ~1.7 m rigged body.
+func _check_weapon_scale(mesh: MeshInstance3D, max_length_m: float, label: String) -> void:
+	var full := mesh.mesh.get_aabb().size.y * mesh.transform.basis.get_scale().y
+	_check(full <= max_length_m, "%s is in proportion with the body (%.2f m <= %.2f m)" % [label, full, max_length_m])
 
 func _check_blade_axis(rig: TwinRig, visual: Node3D, tag: String) -> void:
 	var mesh_tip := visual.get_node_or_null("Tip") as Node3D

@@ -224,7 +224,7 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 	_check(base != null and tip != null, "%s trail markers exist" % tag)
 	if base == null or tip == null:
 		return
-	_check(base.global_position.distance_to(tip.global_position) > 0.25, "%s trail markers span the weapon (%.2f m)" % [tag, base.global_position.distance_to(tip.global_position)])
+	_check(base.global_position.distance_to(tip.global_position) > 0.2, "%s trail markers span the weapon (%.2f m)" % [tag, base.global_position.distance_to(tip.global_position)])
 	if weapon == &"katana":
 		var blade_tip := rig.get_node_or_null("Model/Tip") as Node3D
 		var blade_mesh := rig.get_node_or_null("Model/Mesh") as MeshInstance3D
@@ -234,7 +234,7 @@ func _check_weapon(player: Node3D, character: StringName, weapon: StringName) ->
 			var local_grip := rig.to_local(mesh_grip)
 			var local_tip := rig.to_local(blade_tip.global_position)
 			_check(local_grip.is_zero_approx(), "%s actual mesh grip is the mount pivot" % tag)
-			_check(local_tip.is_equal_approx(Vector3(1.35, 0.0, 0.0)), "%s restores the original blade length and axis" % tag)
+			_check(local_tip.is_equal_approx(Vector3(float(KatanaRig.SPEC["length"]), 0.0, 0.0)), "%s keeps the authored blade length and axis" % tag)
 			_check(mesh_grip.distance_to(sword.global_position) < 0.005, "%s actual mesh grip stays on the hand mount" % tag)
 			var expected_base := mesh_grip.lerp(blade_tip.global_position, KatanaRig.TRAIL_BASE_FRACTION)
 			_check(base.global_position.distance_to(expected_base) < 0.005, "%s trail base follows the real grip-to-tip axis" % tag)

@@ -9,9 +9,10 @@ const SPEC := {
 	# wrist-rotation pivot sit mid-grip instead of a hand-width toward the pommel.
 	"grip_y": 0.85,
 	"tip_y": 6.27,
-	"length": 1.35,
+	# grip-to-tip 0.95 m (about 1.15 m with the handle) so the blade stays in proportion with a ~1.7 m body.
+	"length": 0.95,
 	"roll": 90.0,
-	"girth": 1.5,
+	"girth": 1.3,
 	"kind_map": {"Red": &"steel", "LightRed": &"gem"},
 	"gem_heat": 1.1,
 	"offset": Vector3(0.08, 0.0, 0.0),
