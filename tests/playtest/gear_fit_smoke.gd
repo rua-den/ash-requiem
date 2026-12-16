@@ -23,7 +23,7 @@ func _run() -> void:
 	_player = PLAYER.instantiate() as Node3D
 	root.add_child(_player)
 	input_target = _player
-	CharacterRegistry.apply_to(_player, &"warden")
+	CharacterRegistry.apply_to(_player, &"ronin")
 	_model = _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
 	_check(_model != null and _model.skeleton.find_bone("calf_l") >= 0, "test uses the rigged Warden")
 	if _model == null:

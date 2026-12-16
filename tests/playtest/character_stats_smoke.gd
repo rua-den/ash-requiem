@@ -67,7 +67,9 @@ func _run() -> void:
 		for tag in combined:
 			seen[int(((combined[tag] as Dictionary)["ratings"] as Dictionary)[key])] = true
 		_check(seen.size() > 1, "rating %s differs across roster" % key)
-	_check(float((combined["nokori"] as Dictionary)["damage_mult"]) > 1.0, "stats expose damage_mult")
+	for id: StringName in CharacterRegistry.ids():
+		var stats: Dictionary = combined[String(id)]
+		_check(is_equal_approx(float(stats["damage_mult"]), CharacterRegistry.get_def(id).damage_mult), "%s stats expose authored damage_mult" % id)
 	for tag in combined:
 		var r: Dictionary = (combined[tag] as Dictionary)["ratings"]
 		print("RATINGS ", tag, " ", str(r))

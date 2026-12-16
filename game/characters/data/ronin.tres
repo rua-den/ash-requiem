@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_def")
 id = &"ronin"
-display_name = "SER ASHCROFT"
+display_name = "Kane"
 epithet = "The Last Requiem Knight"
 lore = "He walked out of the burning capital in blackened plate, the last blade still sworn to the dead. Every cut he makes is a requiem, and the dead are patient."
 personality = "\"I kept the oath. The crown did not keep me.\""

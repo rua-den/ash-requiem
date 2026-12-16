@@ -169,6 +169,8 @@ func _ready() -> void:
 	logger = PlaytestLogger.new(self)
 	add_child(logger)
 	logger.bind_player(player)
+	if pause_menu != null:
+		pause_menu.set("playtest_logger", logger)
 	souls = AshSoulDirector.new()
 	add_child(souls)
 	souls.bind_player(player)

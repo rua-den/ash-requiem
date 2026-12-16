@@ -15,6 +15,15 @@ The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](
 | Presentation | [Animation](animation/) contains locomotion and guard posing. [VFX](vfx/) contains hit, weapon, and enemy feedback. [Environment](env/) owns the arena backdrop, lighting, and weather. [AudioDirector](audio/audio_director.gd) is an autoload. |
 | Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is behind [SkillTreeFlags](progression/skill_tree/skill_tree_flags.gd). [SkillRuntime](progression/skill_tree/skill_runtime.gd) applies the active profile to gameplay, and the [skill-tree screen](ui/skill_tree/skill_tree_screen.gd) edits unlocks. |
 
+## Playtesting progression from the Editor
+
+In the Editor game window's main menu, choose **Enable Skill Tree (Editor)** under Armory once.
+Subsequent Editor runs show **Skill Tree**. Earn Cinders and Mastery normally in the Combat Lab;
+the opt-in activates nothing in Training and does not grant any unlocks. Choose **Disable Editor
+Playtest** in the tree to turn it off without resetting progress. Exported builds keep the
+existing default off (ADR-0027).
+
+
 ## Common changes
 
 Run the focused commands from the repository root with `GODOT_BIN` set to the Godot executable. Filters match substrings in smoke script names. The unfiltered command also runs the [test runner](../tests/test_runner.gd).
@@ -31,3 +40,19 @@ Run the focused commands from the repository root with `GODOT_BIN` set to the Go
 The [playtest smokes](../tests/playtest/) use shared [fixtures](../tests/playtest/support/). New smokes extend `SmokeBase` (`support/smoke_base.gd`). `python scripts/run_smokes.py --jobs 4` runs them in parallel, with one `user://` per job. Normal PLAY arena smokes set `PlaytestSession.intro_seen = true` before loading the arena unless they exercise the intro. See also the [capture scripts](../tests/tools/capture/), [authoring tools](../tests/tools/authoring/), and [diagnostics](../tests/tools/diagnostics/).
 
 For a compact module and dependency overview, run `python scripts/inspect_architecture.py --summary`. Use `--ref <commit>` to inspect an earlier revision.
+
+### Sharing an Editor playtest
+
+Run the project from Godot, play the scenario, then press **Esc → Export Playtest Log** before
+stopping. A sanitized snapshot for that run appears directly in the project's
+`docs/playtests/` folder and Git Changes. The game shows the repo-relative filename and
+prints the full path as `PLAYTEST_EXPORT` in Output. It does not stage, commit, or push.
+The file omits local paths and physical keys. Its `source_head` is the Git
+checkout commit when available, not proof of a clean working tree. The active log keeps running
+after export; export again for a newer snapshot without overwriting the first one.
+
+F8 stops the session. If you stopped before exporting, rerun the scenario and choose
+**Esc → Export Playtest Log** before stopping. Do not stage or push passive logs from
+AppData: they can contain physical keys and private paths. Stage only the sanitized
+`docs/playtests/*.jsonl` snapshot on your QA branch, never Godot `.import` diffs,
+unrelated sessions, or settings files.

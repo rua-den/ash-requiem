@@ -32,7 +32,7 @@ func _run() -> void:
 	WeaponRegistry.config_path = "user://loadout.cfg"
 	InputSettings.set_binding("dodge", KEY_F8)
 	GameSettings.set_camera_zoom(24.0)
-	CharacterRegistry.select(&"warden")
+	CharacterRegistry.select(&"kagari")
 	WeaponRegistry.save_loadout([&"katana_alt", &"katana"])
 	_check(UserConfig.blocked_count >= blocked_before + 3, "unredirected writes were refused (%d)" % (UserConfig.blocked_count - blocked_before))
 	InputSettings.reset_to_defaults()

@@ -8,6 +8,22 @@ const SMOKE_ENV := "ASH_SKILL_TREE_MAX"
 
 static var enabled := smoke_override() != &""
 
+static func editor_playtest_available() -> bool:
+	return OS.has_feature("editor_runtime") and smoke_override() == &""
+
+static func editor_playtest_opted_in() -> bool:
+	return editor_playtest_available() and GameSettings.editor_skill_tree_playtest()
+
+static func restore_editor_playtest() -> void:
+	if editor_playtest_opted_in():
+		enabled = true
+
+static func set_editor_playtest(on: bool) -> void:
+	if not editor_playtest_available():
+		return
+	enabled = on
+	GameSettings.set_editor_skill_tree_playtest(on)
+
 static func smoke_override() -> StringName:
 	if not OS.is_debug_build():
 		return &""
