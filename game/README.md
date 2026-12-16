@@ -31,3 +31,17 @@ Run the focused commands from the repository root with `GODOT_BIN` set to the Go
 The [playtest smokes](../tests/playtest/) use shared [fixtures](../tests/playtest/support/). New smokes extend `SmokeBase` (`support/smoke_base.gd`). `python scripts/run_smokes.py --jobs 4` runs them in parallel, with one `user://` per job. Normal PLAY arena smokes set `PlaytestSession.intro_seen = true` before loading the arena unless they exercise the intro. See also the [capture scripts](../tests/tools/capture/), [authoring tools](../tests/tools/authoring/), and [diagnostics](../tests/tools/diagnostics/).
 
 For a compact module and dependency overview, run `python scripts/inspect_architecture.py --summary`. Use `--ref <commit>` to inspect an earlier revision.
+
+### Sharing an Editor playtest
+
+Run the project from Godot, play the scenario, then press **Esc → Export Playtest Log** before
+stopping. This reveals a one-session JSONL snapshot in `user://playtest_exports` (also printed as
+`PLAYTEST_EXPORT` in Output). The file omits the absolute user path. Its `source_head` is the Git
+checkout commit when available, not proof of a clean working tree. The active log keeps running
+after export; export again for a newer snapshot without overwriting the first one.
+
+If you stopped with F8 first, recover the latest `session_*.jsonl` from the path printed as
+`PLAYTEST_LOG` in Output, or open `%APPDATA%\Godot\app_userdata\ASH REQUIEM\playtest_logs`
+on Windows. Older builds may include an absolute `log_path` in the first row; remove it before
+publishing. Copy only the relevant JSONL to the QA branch. Do not add any Godot `.import` diffs,
+unrelated sessions, or settings files.
