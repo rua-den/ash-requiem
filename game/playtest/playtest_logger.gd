@@ -6,6 +6,7 @@ extends Node
 
 const LOG_DIR := "user://playtest_logs"
 const REPO_LOG_DIR := "docs/playtests"
+const REPO_VERIFY_INTERVAL_MS := 1000
 ## Only authored gameplay telemetry is eligible for a Git-visible file.
 const REPO_EVENTS := [
 	"session_start", "session_end", "key", "aerial", "hitch", "pause", "resume", "wave_start",
@@ -37,6 +38,9 @@ var repo_log_path := ""
 var repo_log_error := ""
 var _file: FileAccess
 var _repo_file: FileAccess
+var _repo_absolute := ""
+var _repo_expected_bytes := 0
+var _repo_verify_at_ms := 0
 var _t0_usec := 0
 var _tick := 0
 var _sample_timer := 0.0
@@ -164,6 +168,7 @@ func _begin_repo_log(stamp: String) -> void:
 			continue
 		_repo_file = FileAccess.open(path, FileAccess.WRITE)
 		if _repo_file != null:
+			_repo_absolute = path
 			repo_log_path = REPO_LOG_DIR.path_join(filename)
 			return
 		break
@@ -176,6 +181,17 @@ func _stop_repo_log(message: String) -> void:
 	if repo_log_error.is_empty():
 		repo_log_error = message
 		push_warning("Playtest repository log: " + message + " Private AppData logging is separate.")
+
+## Godot's flush() has no success result. Check bytes visible to an independent reader,
+## not the writer's buffered position. Do this periodically, not with a second open per event.
+func _verify_repo_growth() -> void:
+	var reader := FileAccess.open(_repo_absolute, FileAccess.READ)
+	var visible_bytes := reader.get_length() if reader != null else -1
+	if reader != null:
+		reader.close()
+	if visible_bytes != _repo_expected_bytes:
+		_stop_repo_log("Recording could not be verified in docs/playtests; check the private raw log.")
+	_repo_verify_at_ms = Time.get_ticks_msec() + REPO_VERIFY_INTERVAL_MS
 
 static func _make_repo_log_dir(checkout: String) -> String:
 	var repo := DirAccess.open(checkout)
@@ -308,13 +324,17 @@ func _write(row: Dictionary) -> void:
 	var event := String(row.get("event", ""))
 	if event not in REPO_EVENTS or (event == "key" and String(row.get("action", "")).is_empty()):
 		return
-	if not _repo_file.store_line(JSON.stringify(_safe_export_value(row))):
-		_stop_repo_log("Writing stopped; earlier recorded rows are kept.")
+	var bytes := (JSON.stringify(_safe_export_value(row)) + "\n").to_utf8_buffer()
+	if not _repo_file.store_buffer(bytes):
+		_stop_repo_log("Writing stopped in docs/playtests; check the private raw log.")
 		return
+	_repo_expected_bytes += bytes.size()
 	# Flush each accepted event so ordinary Editor Stop / process termination need not run _exit_tree.
 	_repo_file.flush()
 	if _repo_file.get_error() != OK:
-		_stop_repo_log("Writing stopped; earlier recorded rows are kept.")
+		_stop_repo_log("Writing stopped in docs/playtests; check the private raw log.")
+	elif event == "session_start" or event == "session_end" or Time.get_ticks_msec() >= _repo_verify_at_ms:
+		_verify_repo_growth()
 
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or event.echo:

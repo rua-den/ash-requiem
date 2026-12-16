@@ -73,12 +73,10 @@ func _check_abrupt_stop(fixture: String, checkout: String) -> void:
 		await process_frame
 		OS.delay_msec(5)
 	var relative_path := FileAccess.get_file_as_string(marker).strip_edges() if FileAccess.file_exists(marker) else ""
-	var killed := OS.is_process_running(pid) and OS.kill(pid) == OK
-	deadline = Time.get_ticks_msec() + 3000
-	while OS.is_process_running(pid) and Time.get_ticks_msec() < deadline:
-		await process_frame
-		OS.delay_msec(5)
-	_check(killed and not OS.is_process_running(pid), "hard stopped a live Godot child, no graceful callback")
+	# Successful OS.kill terminates the owned process; Godot on Unix may reap it in this call.
+	# A subsequent is_process_running check on that non-child falsely logs an engine error.
+	var killed := OS.kill(pid) == OK
+	_check(killed, "hard stopped a live Godot child, no graceful callback")
 	if not relative_path.begins_with("docs/playtests/"):
 		_check(false, "child signaled successful auto logging")
 		return
@@ -198,6 +196,18 @@ func _run() -> void:
 	await _check_abrupt_stop(fixture, checkout)
 	_check(FileAccess.get_file_as_string(first_path) == stopped_first and DirAccess.get_files_at(repo_dir).size() == 3,
 		"stopped child does not overwrite the prior two session files")
+
+	var short_read := PlaytestLogger.new()
+	root.add_child(short_read)
+	_check(short_read._repo_file != null and short_read.repo_log_error.is_empty(), "independent header readback confirms initial logging")
+	short_read._repo_expected_bytes += 1 # Model a flush that reported no error but left fewer bytes visible.
+	short_read._repo_verify_at_ms = 0
+	short_read._write({"event": "aerial", "kind": "jump"})
+	short_read._file.flush()
+	_check(short_read._repo_file == null and short_read.repo_log_error.contains("could not be verified")
+		and FileAccess.get_file_as_string(short_read.log_path).contains("jump"),
+		"short readback disables only the repo sink and keeps the private log running")
+	short_read.queue_free()
 	current_scene.queue_free()
 	await _frames(3)
 	PlaytestLogger.log_dir = PlaytestLogger.LOG_DIR
