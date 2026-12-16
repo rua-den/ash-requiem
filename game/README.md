@@ -42,8 +42,8 @@ The file omits local paths and physical keys. Its `source_head` is the Git
 checkout commit when available, not proof of a clean working tree. The active log keeps running
 after export; export again for a newer snapshot without overwriting the first one.
 
-If you stopped with F8 first, recover the latest `session_*.jsonl` from the path printed as
-`PLAYTEST_LOG` in Output, or open `%APPDATA%\Godot\app_userdata\ASH REQUIEM\playtest_logs`
-on Windows. Older builds may include an absolute `log_path` in the first row; remove it before
-publishing. In Git Changes, stage only the exported JSONL on your QA branch. Do not add any
-Godot `.import` diffs, unrelated sessions, or settings files.
+F8 stops the session. If you stopped before exporting, rerun the scenario and choose
+**Esc → Export Playtest Log** before stopping. Do not stage or push passive logs from
+AppData: they can contain physical keys and private paths. Stage only the sanitized
+`docs/playtests/*.jsonl` snapshot on your QA branch, never Godot `.import` diffs,
+unrelated sessions, or settings files.
