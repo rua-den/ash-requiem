@@ -505,7 +505,7 @@ func _perf_config(viewport: Viewport) -> Dictionary:
 	if viewport != null:
 		config["viewport_scale_3d"] = snappedf(viewport.scaling_3d_scale, 0.001)
 		if PERF_SCALING_MODES.has(viewport.scaling_3d_mode):
-			config["viewport_scaling_3d_mode"] = PERF_SCALING_MODES[viewport.scaling_3d_mode]
+			config["viewport_scaling_3d_mode_requested"] = PERF_SCALING_MODES[viewport.scaling_3d_mode]
 	if DisplayServer.get_name() == "headless":
 		return config
 

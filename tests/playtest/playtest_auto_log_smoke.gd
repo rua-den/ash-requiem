@@ -55,7 +55,7 @@ func _check_perf_config(path: String) -> void:
 		"existing FPS samples carry first config and omit identical repeats")
 	_check(int(initial.get("max_fps", -1)) == 60 and int(initial.get("effects_level", -1)) == 1
 		and is_equal_approx(float(initial.get("viewport_scale_3d", -1.0)), 1.0)
-		and initial.get("viewport_scaling_3d_mode") == "bilinear", "initial snapshot reports applied runtime options")
+		and initial.get("viewport_scaling_3d_mode_requested") == "bilinear", "initial snapshot reports applied runtime options")
 	var display_keys: Array[String] = ["renderer_method", "renderer_driver", "window_client_px", "viewport_texture_px", "vsync_mode"]
 	var rendered := DisplayServer.get_name() != "headless"
 	if rendered:
@@ -82,7 +82,7 @@ func _check_perf_config(path: String) -> void:
 	var latest: Dictionary = changed.back() if not changed.is_empty() else {}
 	_check(changed.size() == 2 and int(latest.get("max_fps", -1)) == 30 and int(latest.get("effects_level", -1)) == 2
 		and is_equal_approx(float(latest.get("viewport_scale_3d", -1.0)), 0.85)
-		and latest.get("viewport_scaling_3d_mode") == "fsr1", "applied display and FX changes emit one updated sample")
+		and latest.get("viewport_scaling_3d_mode_requested") == "fsr1", "applied display and FX changes emit one updated sample")
 	if rendered:
 		var before := DisplayServer.window_get_size()
 		_check(int(latest.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode(),
