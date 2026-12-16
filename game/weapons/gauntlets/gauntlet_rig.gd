@@ -34,6 +34,7 @@ const GREAVE_PARTS := ["Shin", "ShinTrim", "Knee", "Boot", "ToeSpike"]
 const HALO_RADIUS := 0.085
 const GREAVE_GLOW_SCALE := 0.42
 const FIST_EXTENT := 0.098
+const FITTED_FIST_SCALE := 1.14
 
 var _player: Node
 var _model: SkeletalCharacterModel
@@ -81,6 +82,7 @@ func _restyle() -> void:
 	halo.mesh = sphere
 	_fist = Node3D.new()
 	_fist.name = "FistModel"
+	_fist.scale = Vector3.ONE * FITTED_FIST_SCALE
 	hand.add_child(_fist)
 	halo.reparent(_fist, false)
 	halo.position = Vector3(0.028, 0.0, 0.0)
@@ -194,7 +196,8 @@ func _apply_fitted_armor() -> void:
 	if not is_inside_tree() or not is_visible_in_tree():
 		return
 	if is_instance_valid(_hand_anchor):
-		_fist.global_transform = _hand_anchor.global_transform * _hand_frame
+		var fit := Transform3D(_hand_frame.basis.scaled(Vector3.ONE * FITTED_FIST_SCALE), _hand_frame.origin)
+		_fist.global_transform = _hand_anchor.global_transform * fit
 	for index: int in _shin_mounts.size():
 		var shin: BoneAttachment3D = _shin_mounts[index]
 		var foot: BoneAttachment3D = _boot_mounts[index]

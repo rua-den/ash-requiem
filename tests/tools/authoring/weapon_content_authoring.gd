@@ -443,7 +443,7 @@ func _build_gauntlets() -> void:
 		actions.append(act(dir, s))
 	var d := WeaponDef.new()
 	d.id = &"gauntlets"
-	d.launcher_pose = &"uppercut"
+	d.launcher_pose = &"high_kick"
 	d.display_name = "Radiant Fists"
 	d.epithet = "Hands of the Last Sun"
 	d.lore = "Forged from the gilded gloves of a martyred paladin, they still burn with a dying radiance. Each blow is a prayer thrown hard enough to break stone."

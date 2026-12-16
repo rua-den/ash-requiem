@@ -15,6 +15,8 @@ const PALM_FINGERS := ["index_01_%s", "middle_01_%s", "ring_01_%s", "pinky_01_%s
 const PALM_FRACTION := 0.9
 ## Where the bow grip sits relative to the left shoulder when the arm is raised to aim.
 const GRIP_OFFSET := Vector3(0.16, 0.14, 0.6)
+## Carry the bow just outside the silhouette by posing the arm, never by offsetting the prop.
+const CARRY_OFFSET := Vector3(0.18, 0.045, 0.16)
 ## Archer's stance: the chest turns so the bow shoulder leads, the head keeps looking down the aim line.
 const TWIST_DEG := 50.0
 const HEAD_COUNTER := 0.9
@@ -30,6 +32,7 @@ const RECOIL_LEFT := Vector3(0.0, 0.05, -0.05)
 var draw := 0.0
 var pull_m := 0.0
 var recoil := 0.0
+var carry := false
 ## Last applied hand-slot transforms (skeleton space), for placing the bow and arrow.
 var grip := Transform3D.IDENTITY
 var hand := Transform3D.IDENTITY
@@ -86,14 +89,24 @@ static func aim_dir() -> Vector3:
 	var p := deg_to_rad(AIM_PITCH_DEG)
 	return Vector3(0.0, sin(p), cos(p))
 
-func set_state(p_draw: float, p_pull_m: float, p_recoil: float) -> void:
+func set_state(p_draw: float, p_pull_m: float, p_recoil: float, p_carry := false) -> void:
 	draw = clampf(p_draw, 0.0, 1.0)
 	pull_m = maxf(p_pull_m, 0.0)
 	recoil = clampf(p_recoil, 0.0, 1.0)
-	active = _ready_ok and draw > 0.001
+	carry = p_carry
+	active = _ready_ok and (draw > 0.001 or carry)
 
 func _process_modification() -> void:
-	if not _ready_ok or draw <= 0.001:
+	if not _ready_ok or (draw <= 0.001 and not carry):
+		return
+	var carry_anchor := Transform3D.IDENTITY
+	if carry:
+		var end_bone: int = _ids["l"].back()
+		carry_anchor = _skeleton.get_bone_global_pose(end_bone)
+		var palm: Vector3 = _palm["l"]
+		carry_anchor.origin = carry_anchor * palm + CARRY_OFFSET
+	if draw <= 0.001:
+		grip = _solve_palm("l", carry_anchor.origin, POLE_LEFT, 1.0)
 		return
 	var inv_scale := 1.0 / maxf(_skeleton.global_basis.get_scale().x, 0.001)
 	var twist := deg_to_rad(TWIST_DEG) * draw
@@ -106,25 +119,28 @@ func _process_modification() -> void:
 	var shoulder_l := _skeleton.get_bone_global_pose(_ids["l"][0]).origin
 	var aim := aim_dir()
 	var left_target := shoulder_l + GRIP_OFFSET + RECOIL_LEFT * recoil
+	if carry:
+		left_target = carry_anchor.origin.lerp(left_target, smoothstep(0.0, 0.65, draw))
 	var nock := left_target - aim * ((AshBowMesh.BELLY + pull_m) * inv_scale) + Vector3.UP * (AshBowMesh.NOCK_RISE * inv_scale)
 	var right_target := nock + RECOIL_RIGHT * recoil
-	grip = _solve_palm("l", left_target, POLE_LEFT)
-	hand = _solve_palm("r", right_target, POLE_RIGHT)
+	# The bow arm uses its continuous target from carry to draw; draw weight only lifts the free hand.
+	grip = _solve_palm("l", left_target, POLE_LEFT, 1.0 if carry else draw)
+	hand = _solve_palm("r", right_target, POLE_RIGHT, draw)
 
 ## `_solve` for a target that is the palm, not the hand bone: the bone is pulled back by where the palm sits on it.
-func _solve_palm(side: String, target: Vector3, pole: Vector3) -> Transform3D:
+func _solve_palm(side: String, target: Vector3, pole: Vector3, weight: float) -> Transform3D:
 	var palm: Vector3 = _palm[side]
 	if palm == Vector3.ZERO:
-		return _solve(side, target, pole)
+		return _solve(side, target, pole, weight)
 	var offset := Vector3.ZERO
 	var result := Transform3D.IDENTITY
 	for i in 2:
-		result = _solve(side, target - offset, pole)
+		result = _solve(side, target - offset, pole, weight)
 		offset = result.basis * palm
 	return result
 
 ## Two-bone IK that lands the hand slot on `target`; the forearm, wrist and hand turn rigidly with the elbow.
-func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
+func _solve(side: String, target: Vector3, pole: Vector3, weight: float) -> Transform3D:
 	var ids: Array = _ids[side]
 	var anim: Array[Transform3D] = []
 	for id in ids:
@@ -155,5 +171,5 @@ func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
 	for i in range(2, ids.size()):
 		result.append(lower * (inv_low * _skeleton.get_bone_global_rest(ids[i])))
 	for i in ids.size():
-		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], draw))
-	return anim[last].interpolate_with(result[last], draw)
+		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], weight))
+	return anim[last].interpolate_with(result[last], weight)
