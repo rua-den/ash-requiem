@@ -9,7 +9,6 @@ const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const GRUNT_SCENE := "res://game/enemy/grunt.tscn"
 const KEY_W := 87
-const KEY_J := 74
 
 var _out := "user://"
 var _arena: Node
@@ -131,7 +130,6 @@ func _run() -> void:
 	# C. Ability VFX on the real player.
 	main_player.get_node("Motor").global_position = Vector3(0, 0.9, 0)
 	await _ability_shots("kagari", main_player)
-	await _ability_shots("nokori", main_player)
 	_arena.queue_free()
 	await _frames(3)
 	await _select_shots()
@@ -142,13 +140,10 @@ func _ability_shots(id: StringName, player: Node) -> void:
 	var motor := player.get_node("Motor") as Node3D
 	motor.global_position = Vector3(0, 0.9, 0)
 	player.reset_player()
-	var grunts: Array = []
-	if id == &"kagari":
-		grunts.append(_spawn_grunt(Vector3(2.0, 0, -1.2), player))
-		grunts.append(_spawn_grunt(Vector3(-1.5, 0, 2.2), player))
-	else:
-		grunts.append(_spawn_grunt(Vector3(-2.0, 0, -4.2), player))
-		grunts.append(_spawn_grunt(Vector3(3.6, 0, 3.0), player))
+	var grunts := [
+		_spawn_grunt(Vector3(2.0, 0, -1.2), player),
+		_spawn_grunt(Vector3(-1.5, 0, 2.2), player),
+	]
 	player.set_target_candidates(grunts)
 	await _frames(10)
 	_aim_cam(Vector3(0, 0.9, 0), 8.0)
@@ -158,17 +153,9 @@ func _ability_shots(id: StringName, player: Node) -> void:
 	print("ABILITY ", id, " fired=", fired)
 	for step in [[0.08, "1_cast"], [0.35, "2_mid"], [1.2, "3_held"]]:
 		await _secs(step[0])
-		_aim_cam(motor.global_position.lerp((grunts[0] as Node3D).global_position, 0.35 if id == &"nokori" else 0.0) + Vector3(0, 0.9, 0), 8.0)
+		_aim_cam(motor.global_position + Vector3(0, 0.9, 0), 8.0)
 		await _frames(1)
 		_save(await _grab(), "char_%s_ability_%s" % [id, step[1]])
-	if id == &"nokori":
-		# Strike the marked target so the crit shows.
-		_key(player, KEY_J, true)
-		_key(player, KEY_J, false)
-		await _secs(0.3)
-		_aim_cam(motor.global_position + Vector3(0, 0.9, 0), 6.0)
-		await _frames(1)
-		_save(await _grab(), "char_%s_ability_4_crit" % id)
 	for g in grunts:
 		g.queue_free()
 	await _frames(4)

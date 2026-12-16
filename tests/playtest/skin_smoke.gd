@@ -38,16 +38,16 @@ func _run() -> void:
 	# ---- registry + validator
 	var errors := SkinRegistry.validate()
 	_check(errors.is_empty(), "skin data valid %s" % str(errors))
-	_check(SkinRegistry.all().size() == 7, "7 skins (%d)" % SkinRegistry.all().size())
-	var defaults := {&"ronin": &"ashcroft_plate", &"kagari": &"kagari_hood", &"nokori": &"nokori_ragged", &"warden": &"warden_watch"}
-	var bodies := {&"ronin": &"male", &"kagari": &"female", &"nokori": &"female", &"warden": &"male"}
-	var variants := {&"ronin": &"heavy_plate", &"kagari": &"light_hood", &"nokori": &"ragged_cloth", &"warden": &"heavy_plate"}
+	_check(SkinRegistry.all().size() == 4, "four active skins (%d)" % SkinRegistry.all().size())
+	var defaults := {&"ronin": &"ashcroft_plate", &"kagari": &"kagari_hood"}
+	var bodies := {&"ronin": &"male", &"kagari": &"female"}
+	var variants := {&"ronin": &"heavy_plate", &"kagari": &"light_hood"}
 	for def in CharacterRegistry.all():
 		var skin := SkinRegistry.get_skin(def.default_skin)
 		_check(def.default_skin == defaults[def.id] and skin != null, "%s default skin %s" % [def.id, def.default_skin])
 		_check(skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.armor_variant == variants[def.id] and skin.unlocked_by_default, "%s default is a realistic unlocked skin (%s)" % [def.id, skin.armor_variant])
 		_check(skin.body == bodies[def.id], "%s default body %s" % [def.id, skin.body])
-		_check(def.skins.size() == (1 if def.id == &"warden" else 2), "%s skin count %d" % [def.id, def.skins.size()])
+		_check(def.skins.size() == 2, "%s skin count %d" % [def.id, def.skins.size()])
 	_check(SkinRegistry.get_skin(&"nope") == null and not SkinRegistry.is_unlocked(&"nope"), "unknown skin")
 	# Broken data is caught.
 	var broken := CharacterDef.new()
@@ -56,10 +56,8 @@ func _run() -> void:
 	_check(SkinRegistry.validate().size() >= 2, "validator flags a class without skins")
 	CharacterRegistry.all().erase(broken)
 
-	# ---- unlock/fallback: fresh isolated cfg, Warden is unlocked by default and must resolve to itself
-	_check(CharacterRegistry.is_unlocked(&"warden") and CharacterRegistry.resolve_id(&"warden") == &"warden", "warden resolves to itself in PLAY (fresh cfg)")
-	_check(CharacterRegistry.resolve_id(&"kagari") == &"ronin" and CharacterRegistry.resolve_id(&"nokori") == &"ronin", "locked kagari/nokori fall back to ronin in PLAY")
-	_check(CharacterRegistry.get_def(&"warden").default_skin != CharacterRegistry.get_def(&"ronin").default_skin, "warden and ronin wear different skins")
+	for id: StringName in [&"nokori_ragged", &"nokori_chibi", &"warden_watch"]:
+		_check(SkinRegistry.get_skin(id) == null and not SkinRegistry.is_unlocked(id), "%s retired skin is unavailable" % id)
 
 	# ---- persistence + locks (per class)
 	var ronin := CharacterRegistry.get_def(&"ronin")
@@ -156,10 +154,10 @@ func _run() -> void:
 	select.open(PlaytestSession.Mode.PLAY)
 	await process_frame
 	await process_frame
-	_check(select.cards.size() == 4 and select.skin_labels.size() == 4, "4 cards with skin rows")
+	_check(select.cards.size() == 2 and select.skin_labels.size() == 2, "two cards with skin rows")
 	_check(select.skin_labels[0].text.contains("BLACKENED PLATE") and select.skin_prev_buttons[0].visible, "ronin shows its default skin and arrows")
 	_check(select.skin_prev_buttons[0].focus_mode == Control.FOCUS_ALL and select.skin_next_buttons[0].focus_mode == Control.FOCUS_ALL, "skin buttons take pad focus")
-	_check(not select.skin_next_buttons[3].visible, "warden has one skin: no arrows")
+	_check(select.skin_next_buttons[1].visible, "Kagari still offers her two skins")
 	select.skin_next_buttons[0].pressed.emit()
 	await process_frame
 	_check(select.skin_labels[0].text.contains("CHIBI") and select.skin_labels[0].text.contains("LOCKED"), "chibi shown as locked in PLAY")

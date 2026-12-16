@@ -310,8 +310,8 @@ func _test_main_menu_flow() -> void:
 	_check(menu.vow_picker != null and not menu.vow_picker.visible, "flag on: the menu owns a hidden Vow picker")
 	menu._pending_mode = PlaytestSession.Mode.PLAY
 	menu.character_select.open(PlaytestSession.Mode.PLAY)
-	CharacterRegistry.select(&"warden")
-	menu._on_character_confirmed(&"warden")
+	CharacterRegistry.select(&"ronin")
+	menu._on_character_confirmed(&"ronin")
 	await _frames(2)
 	_check(menu.loadout_picker.visible and not menu.character_select.visible, "fighter Continue opens the compact loadout picker")
 	var vows: Button = menu.loadout_picker.get("_vows") as Button
@@ -338,8 +338,8 @@ func _test_main_menu_flow() -> void:
 	await _frames(2)
 	single_menu._pending_mode = PlaytestSession.Mode.PLAY
 	single_menu.character_select.open(PlaytestSession.Mode.PLAY)
-	CharacterRegistry.select(&"warden")
-	single_menu._on_character_confirmed(&"warden")
+	CharacterRegistry.select(&"ronin")
+	single_menu._on_character_confirmed(&"ronin")
 	await _frames(2)
 	single_menu.loadout_picker.ids = [&"bow", &""] as Array[StringName]
 	single_menu.loadout_picker.call("_refresh")
