@@ -76,18 +76,18 @@ const STEPS: Array[Dictionary] = [
 	},
 	{
 		"id": "launcher", "title": "LAUNCHER",
-		"text": "Stand next to the dummy and knock it into the air. Then press the same button again to jump up after it.",
+		"text": "Stand next to the dummy and knock it into the air. Then tap Jump to follow it up.",
 		"note": "A launcher is an upward strike that lifts an enemy off the ground.",
 		"see": "The dummy flew up and you followed it. Both of you are in the air.",
-		"keys": ["launcher", "then", "launcher"], "setup": "dummy", "done": {"on": "aerial", "kind": "follow_jump"},
-		"hint": "Stand close to the dummy. Press {launcher}, and press {launcher} again right as it flies up.",
+		"keys": ["launcher", "then", "jump"], "setup": "dummy", "done": {"on": "aerial", "kind": "follow_jump"},
+		"hint": "Stand close to the dummy. Press {launcher}, then {jump} as it flies up. You can also hold {launcher}.",
 	},
 	{
 		"id": "air", "title": "AIR ATTACK",
 		"text": "You are in the air next to the dummy. Attack it now.",
 		"see": "You hit it while both of you were airborne. Air hits keep an enemy up until you land.",
 		"keys": ["attack"], "setup": "dummy", "done": {"on": "hit", "match": "air", "count": 1, "window": 60},
-		"hint": "Not in the air? Launch the dummy again with {launcher}, press {launcher} once more, then press {attack}.",
+		"hint": "Not in the air? Launch the dummy again with {launcher}, press {jump}, then press {attack}.",
 	},
 	{
 		"id": "slam", "title": "SLAM",
