@@ -884,13 +884,13 @@ func _guard_face_direction() -> Vector3:
 	var selected_id := int(_target_snapshot.get("selected_id", 0))
 	if selected_id > 0:
 		var picked := _find_candidate(selected_id) as Node3D
-		if picked != null and bool(picked.get("alive")) and bool(picked.get("enabled")):
+		if _targeting.is_aim_candidate(picked):
 			best = picked
 	if best == null:
 		var best_d := INF
 		for candidate in _valid_candidates():
 			var c := candidate as Node3D
-			if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
+			if not _targeting.is_aim_candidate(c):
 				continue
 			var d := c.global_position.distance_squared_to(motor.global_position)
 			if d < best_d:

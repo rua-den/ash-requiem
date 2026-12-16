@@ -192,7 +192,9 @@ func _run() -> void:
 	_check(String(lost.get("lock", "")).begins_with("lost:") and not bool(lost.get("aimed", true)), "lock dropped by range: logged %s aimed=%s" % [lost.get("lock"), str(lost.get("aimed"))])
 	# Lock A, kill A: the lock moves to B and the next arrow flies at B, aimed.
 	var succ := await _trial_successor()
-	_check(bool(succ.get("aimed", false)) and String(succ.get("lock", "")) == "locked" and int(succ.get("hits_b", 0)) >= 1, "successor lock: arrow after A's death flies at B, aimed (%s)" % str(succ))
+	_check(bool(succ["confirmed_ko"]) and int(succ["locked_after"]) == 992 and bool(succ["aimed"])
+		and String(succ["lock"]) == "locked" and int(succ["hits_b"]) >= 1,
+		"successor lock: confirmed KO of A locks B and the aimed arrow hits B (%s)" % str(succ))
 	DirAccess.remove_absolute(CONFIG)
 	print("BOW_LOCK_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
@@ -223,19 +225,45 @@ func _trial_successor() -> Dictionary:
 	a.global_position = Vector3(0, 0, -4.0)
 	b.global_position = Vector3(2.0, 0, -6.0)
 	_player.set_target_candidates([a, b])
-	_selector.set("_locked_id", 991)
+	_selector.set("_locked_id", a.stable_id)
 	await _frames(4)
-	a.receiver.max_health = 1.0
-	a.set("alive", false)
+
+	# Neither disabling A nor omitting it from a refreshed roster is evidence of death.
+	a.enabled = false
+	await _frames(4)
+	_check(a.alive and a.receiver.health > 0.0 and _selector.get_locked_id() == 0,
+		"disabled living A drops lock despite eligible B")
+	a.enabled = true
+	_selector.set("_locked_id", a.stable_id)
+	await _frames(2)
+	_player.set_target_candidates([b])
+	await _frames(4)
+	_check(a.alive and a.receiver.health > 0.0 and _selector.get_locked_id() == 0,
+		"removing living A from the roster drops lock despite eligible B")
+
+	_player.set_target_candidates([a, b])
+	_selector.set("_locked_id", a.stable_id)
+	await _frames(4)
+	_check(_selector.get_locked_id() == a.stable_id, "A is locked before lethal damage")
+	# This isolated bow fixture has no arena: forward the real died signal and
+	# refresh the roster in the same order as PlaytestArena's callback.
+	a.died.connect(func(dead: Node) -> void:
+		_selector.note_target_defeated(int(dead.get("stable_id")))
+		_player.set_target_candidates([b]), CONNECT_ONE_SHOT)
+	a.set_physics_process(true)
+	a.receiver.apply_damage({"damage": a.receiver.health, "style_event": "heavy"})
 	await _frames(4)
 	var locked_after := _selector.get_locked_id()
+	var confirmed_ko := a.is_dead() and is_zero_approx(a.receiver.health)
 	var before := _logs.size()
 	var hits_before := b.receiver.hit_count
 	_tap(KEY_J)
 	await _frames(45)
 	var log: Dictionary = _logs[before] if _logs.size() > before else {}
-	var result := {"aimed": log.get("aimed", false), "lock": log.get("lock", ""), "locked_after": locked_after, "hits_b": b.receiver.hit_count - hits_before}
-	a.queue_free()
+	var result := {"aimed": log.get("aimed", false), "lock": log.get("lock", ""), "locked_after": locked_after,
+		"hits_b": b.receiver.hit_count - hits_before, "confirmed_ko": confirmed_ko}
+	if is_instance_valid(a):
+		a.queue_free()
 	b.queue_free()
 	for arrow in get_nodes_in_group(BowArrow.GROUP):
 		arrow.queue_free()

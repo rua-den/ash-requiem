@@ -19,6 +19,7 @@ var _roster: Array[Node] = []
 var _manual_mode := false
 var _selected_id := 0
 var _locked_id := 0
+var _defeated_lock_id := 0
 var _lead_id := 0
 var _lead_ticks := 0
 var _last_tick := -1
@@ -51,16 +52,24 @@ func update_roster(candidates: Array) -> void:
 func get_locked_id() -> int:
 	return _locked_id
 
+## Call from the arena's actual death event, before removing the enemy from the roster.
+## Eligibility and roster absence by themselves do not imply a combat defeat.
+func note_target_defeated(id: int) -> void:
+	if id > 0 and id == _locked_id:
+		_defeated_lock_id = id
+
 func set_manual_mode(enabled: bool) -> void:
 	_manual_mode = enabled
 	_selected_id = 0
 	_locked_id = 0
+	_defeated_lock_id = 0
 	_clear_lead()
 	_last_reason = "manual_mode" if enabled else "soft_mode"
 
 func reset_selection() -> void:
 	_selected_id = 0
 	_locked_id = 0
+	_defeated_lock_id = 0
 	_clear_lead()
 	_last_tick = -1
 	_last_aim = Vector3.FORWARD
@@ -72,6 +81,8 @@ func step_selection(tick: int, raw_aim: Vector3, commands: Array[StringName] = [
 		var duplicate := _last_snapshot.duplicate(true)
 		duplicate["reason"] = "duplicate_tick"
 		return duplicate
+	var lock_defeated := _locked_id > 0 and _defeated_lock_id == _locked_id
+	_defeated_lock_id = 0
 	var tick_gap := _last_tick >= 0 and tick != _last_tick + 1
 	_last_tick = tick
 	var resolved_raw := _resolve_raw_aim(raw_aim)
@@ -89,13 +100,11 @@ func step_selection(tick: int, raw_aim: Vector3, commands: Array[StringName] = [
 	var locked_observation := _find_observation(observations, _locked_id)
 	var explicit_reason := ""
 	if _locked_id > 0 and not bool(locked_observation.get("globally_eligible", false)):
-		_last_reason = "lock_lost_" + String(locked_observation.get("global_reason", "invalid"))
+		_last_reason = "lock_lost_defeated" if lock_defeated else "lock_lost_" + String(locked_observation.get("global_reason", "invalid"))
 		_locked_id = 0
 		_selected_id = 0
 		_clear_lead()
-		# Auto-successor only when the target died, was disabled or left the roster (freed). Out of range / screen / LOS just drops the lock.
-		var lost_reason := String(locked_observation.get("global_reason", "invalid"))
-		var successor: Dictionary = _best_lock(observations) if lost_reason == "dead_or_disabled" or lost_reason == "invalid" else {}
+		var successor: Dictionary = _best_lock(observations) if lock_defeated else {}
 		if successor.is_empty():
 			_lock_invalidated_this_step = true
 		else:

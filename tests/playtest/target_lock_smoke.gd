@@ -1,7 +1,7 @@
 extends "res://tests/playtest/support/smoke_base.gd"
 
-# Target lock end to end in the real playtest arena (lock acquires a spawned enemy, switch cycles, clears on death
-# and out of range, `target_lock` log event) plus the gauntlet charge-release direction fix.
+# Target lock in the real arena: input, range loss, live despawn, real KO and lock events.
+# Also covers the gauntlet charge-release direction fix.
 #   godot --headless --path . --script res://tests/playtest/target_lock_smoke.gd
 # Set ASH_TARGET_LOCK_TRACE=1 to emit TARGET_LOCK_TRACE JSON checkpoints for before/after comparison.
 # Set ASH_TARGET_AIM_TRACE=1 to also exercise and trace melee facing and startup lunge.
@@ -144,35 +144,129 @@ func _run() -> void:
 	var cur := _locked()
 	_check(cur == id_b, "reacquire picks the enemy in range (%d)" % cur)
 	_trace_selection("reacquire")
-	# death transfers the lock to another valid enemy, logged as a switch
-	_place(a, Vector3(0, 0, -3))
+	# Tutorial-style removal recycles this real enemy while its receiver still has health.
+	_place(a, Vector3(2, 0, -4))
 	await _frames(2)
-	b.set("alive", false)
+	var receiver_b := b.get_node("HitReceiver") as HitReceiver
+	var old_kills := int(_arena.get("kills"))
+	events_before = _events.size()
+	_arena.despawn_enemy(b)
 	await _frames(4)
-	_check(_locked() == id_a, "lock transfers to the other enemy when the target dies (%d)" % _locked())
-	var last: Dictionary = _events[_events.size() - 1]
-	_check(last.get("state") == "switch" and last.get("reason") == "successor_after_death" and int(last.get("id", 0)) == id_a, "log event switch successor_after_death %s" % str(last))
+	_check(receiver_b.health > 0.0 and int(_arena.get("kills")) == old_kills,
+		"alive despawn recycles an enemy without counting a kill")
+	var lost_events := _events.slice(events_before)
+	_check(_locked() == 0 and lost_events.size() == 1 and lost_events[0].get("state") == "off"
+		and lost_events[0].get("reason") != "successor_after_death",
+		"alive despawn drops lock without switching (%s)" % str(lost_events))
+	_trace_selection("alive_despawn")
+
+	# A recycled node gets a fresh id, then actual lethal damage reaches the arena's died handler.
+	var next_grunt := _arena.call("_spawn_grunt") as Node3D
+	_place(next_grunt, Vector3(0, 0, -2))
+	await _frames(2)
+	if _locked() != 0:
+		# Keep this probe meaningful on the unfixed baseline even after the despawn check fails.
+		_tap(_bound(&"target_lock"))
+		await _frames(4)
+	_tap(_bound(&"target_lock"))
+	await _frames(4)
+	var next_id := int(next_grunt.get("stable_id"))
+	_check(next_id != id_b and _locked() == next_id, "explicit lock acquires new spawn id (%d)" % _locked())
+	events_before = _events.size()
+	await _deal_lethal_damage(next_grunt)
+	_check(int(_arena.get("kills")) == old_kills + 1 and not _arena.get("grunts").has(next_grunt),
+		"lethal damage drives the real enemy death and arena removal")
+	var death_events := _events.slice(events_before)
+	_check(_locked() == id_a and death_events.size() == 1 and death_events[0].get("state") == "switch"
+		and death_events[0].get("reason") == "successor_after_death" and int(death_events[0].get("id", 0)) == id_a,
+		"real KO switches once to survivor (%s)" % str(death_events))
 	_trace_selection("death_successor")
-	for g in _arena.get("grunts"):
-		if int(g.get("stable_id")) == id_a:
-			g.set("alive", false)
-	await _frames(4)
-	_check(_locked() == 0, "lock clears when the target dies and no other enemy is valid")
-	var off_logged := false
-	for e in _events:
-		if e.get("state") == "off":
-			off_logged = true
-	_check(off_logged, "log event target_lock off")
+	events_before = _events.size()
+	await _deal_lethal_damage(a)
+	var final_events := _events.slice(events_before)
+	_check(_locked() == 0 and final_events.size() == 1 and final_events[0].get("state") == "off"
+		and int(_arena.get("kills")) == old_kills + 2, "real KO clears lock with no other viable enemy")
 	_trace_selection("death_clear")
 	_player.weapon_log.disconnect(record_lock)
 	if OS.get_environment("ASH_TARGET_AIM_TRACE") == "1":
-		await _melee_aim(a, b)
+		var aim_a := _arena.call("_spawn_grunt") as Node3D
+		var aim_b := _arena.call("_spawn_grunt") as Node3D
+		await _melee_aim(aim_a, aim_b)
 	_arena.queue_free()
 	_player = null
 	await _frames(3)
+	await _slam_defeat_transfer()
 	await _gauntlet_release()
 	IsolatedUserConfig.end()
 	_finish("SMOKE_RESULT")
+
+## A real player slam zeroes the receiver before the prewarmed grunt's physics
+## can report its death. The lock must survive that ordering, not the dead target's aim.
+func _slam_defeat_transfer() -> void:
+	var previous_seed := PlaytestSession.fixed_seed
+	PlaytestSession.fixed_seed = 5083
+	WeaponRegistry.save_loadout(["katana"])
+	_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
+	root.add_child(_arena)
+	await _frames(8)
+	_player = _arena.get("player")
+	input_target = _player
+	_arena.set("_wave_timer", 1000000.0)
+	var grunt_scene: PackedScene = _arena.get("_grunt_scene")
+	var pool: AshEnemyPool = _arena.get("_pool")
+	var pool_before := pool.free_count(grunt_scene)
+	var victim := _arena.call("_spawn_grunt", null, Vector3(0.0, 0.1, -1.15)) as AshGrunt
+	var survivor := _arena.call("_spawn_grunt", null, Vector3(3.0, 0.1, -4.0)) as AshGrunt
+	_check(pool.free_count(grunt_scene) == pool_before - 2, "slam uses two real prewarmed grunts")
+	_arena.get("director").max_attackers = 0
+	victim.speed_mult = 0.0
+	survivor.speed_mult = 0.0
+	victim.receiver.health = 1.0
+	_player.motor.facing = Vector3.FORWARD
+	var slam_lock_events: Array[Dictionary] = []
+	var record_lock := func(event: String, data: Dictionary) -> void:
+		if event == "target_lock":
+			slam_lock_events.append(data)
+	_player.weapon_log.connect(record_lock)
+	await _frames(5)
+	_tap(_bound(&"target_lock"))
+	await _frames(3)
+	_check(_locked() == victim.stable_id, "slam probe hard-locks the nearer victim")
+
+	var aerial := _player.get("_aerial") as AshPlayerAerial
+	var jump_key := _bound(&"jump")
+	_key(jump_key, true)
+	for i in 23:
+		if aerial.height() >= 0.65:
+			break
+		await _frames(1)
+	_key(jump_key, false)
+	_check(aerial.height() >= 0.65, "keyboard jump reaches valid slam height")
+	_tap(_bound(&"slam"))
+	for i in 65:
+		if int(_arena.get("kills")) > 0:
+			break
+		await _frames(1)
+	await _frames(3)
+	var shockwave: Array[Dictionary] = aerial.last_slam_events
+	_check(shockwave.size() == 1 and int(shockwave[0].get("receiver_id", 0)) == victim.stable_id
+		and is_zero_approx(float(shockwave[0].get("health_after", -1.0))) and int(_arena.get("kills")) == 1
+		and survivor.receiver.hit_count == 0, "real slam kills the victim without damaging the survivor")
+	_check(_locked() == survivor.stable_id and slam_lock_events.size() == 2
+		and slam_lock_events.back().get("state") == "switch" and slam_lock_events.back().get("reason") == "successor_after_death",
+		"real lethal slam transfers lock exactly once to survivor (%s)" % str(slam_lock_events))
+	_trace_selection("slam_death_successor")
+	_player.weapon_log.disconnect(record_lock)
+	_arena.queue_free()
+	_player = null
+	await _frames(3)
+	PlaytestSession.fixed_seed = previous_seed
+
+func _deal_lethal_damage(enemy: Node3D) -> void:
+	var receiver := enemy.get_node("HitReceiver") as HitReceiver
+	enemy.set_physics_process(true)
+	receiver.apply_damage({"damage": receiver.health, "style_event": "heavy"})
+	await _frames(4)
 
 func _reset_melee_aim() -> void:
 	_player.reset_player()

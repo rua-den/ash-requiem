@@ -447,6 +447,8 @@ func despawn_enemy(enemy: Node) -> void:
 	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
+	if selector != null and grunts.has(grunt):
+		selector.note_target_defeated(int(grunt.get("stable_id")))
 	grunts.erase(grunt)
 	kills += 1
 	stats.on_kill()
