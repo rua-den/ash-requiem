@@ -25,12 +25,21 @@ var breath_weight := 0.0
 var launcher_right := Vector3.ZERO
 var launcher_left := Vector3.ZERO
 var launcher_chest := 0.0
+var launcher_twist := 0.0
+var launcher_elbow_right := 0.0
+var launcher_elbow_left := 0.0
+var launcher_leg := Vector3.ZERO
 var _skeleton: Skeleton3D
 var _spine: Array[int] = []
 var _neck := -1
 var _head := -1
 var _upper_right := -1
 var _upper_left := -1
+var _fore_right := -1
+var _fore_left := -1
+var _thigh_right := -1
+var _calf_right := -1
+var _foot_right := -1
 var _snap_rot: Array[Quaternion] = []
 var _snap_pos: Array[Vector3] = []
 var _out_rot: Array[Quaternion] = []
@@ -56,6 +65,11 @@ func _ready() -> void:
 	_head = _skeleton.find_bone(HEAD_UE if ue else HEAD_KAYKIT)
 	_upper_right = _skeleton.find_bone("upperarm_r" if ue else "upperarm.r")
 	_upper_left = _skeleton.find_bone("upperarm_l" if ue else "upperarm.l")
+	_fore_right = _skeleton.find_bone("lowerarm_r" if ue else "lowerarm.r")
+	_fore_left = _skeleton.find_bone("lowerarm_l" if ue else "lowerarm.l")
+	_thigh_right = _skeleton.find_bone("thigh_r" if ue else "upperleg.r")
+	_calf_right = _skeleton.find_bone("calf_r" if ue else "lowerleg.r")
+	_foot_right = _skeleton.find_bone("foot_r" if ue else "foot.r")
 
 ## Metres per skeleton unit (the model's uniform scale), so clip paces measured in skeleton units become world speeds.
 func world_scale() -> float:
@@ -80,6 +94,15 @@ func begin_blend(seconds: float) -> void:
 	_snap_pos = _out_pos.duplicate()
 	_blend_left = seconds
 	_blend_len = seconds
+
+func clear_launcher() -> void:
+	launcher_right = Vector3.ZERO
+	launcher_left = Vector3.ZERO
+	launcher_chest = 0.0
+	launcher_twist = 0.0
+	launcher_elbow_right = 0.0
+	launcher_elbow_left = 0.0
+	launcher_leg = Vector3.ZERO
 
 func cancel() -> void:
 	_blend_left = 0.0
@@ -141,10 +164,15 @@ func _process_modification_with_delta(delta: float) -> void:
 			if _head >= 0:
 				_pitch(_head, -AshAnimTuning.FLINCH_HEAD * e * 0.5)
 	# Absolute from the base pose every callback; no physics root or hand-slot translation.
-	if not is_zero_approx(launcher_chest) and not _spine.is_empty():
-		_pitch(_spine.back(), deg_to_rad(launcher_chest))
+	if not _spine.is_empty():
+		_lift_arm(_spine.back(), Vector3(launcher_chest, launcher_twist, 0.0))
 	_lift_arm(_upper_right, launcher_right)
 	_lift_arm(_upper_left, launcher_left)
+	_lift_arm(_fore_right, Vector3(launcher_elbow_right, 0.0, 0.0))
+	_lift_arm(_fore_left, Vector3(launcher_elbow_left, 0.0, 0.0))
+	_lift_arm(_thigh_right, Vector3(launcher_leg.x, 0.0, 0.0))
+	_lift_arm(_calf_right, Vector3(launcher_leg.y, 0.0, 0.0))
+	_lift_arm(_foot_right, Vector3(launcher_leg.z, 0.0, 0.0))
 	# Remember what is shown: the next crossfade starts from here.
 	if _out_rot.size() != count:
 		_out_rot.resize(count)

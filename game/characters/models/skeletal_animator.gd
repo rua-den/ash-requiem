@@ -38,13 +38,17 @@ const LAND_MIN_FALL := 3.0
 ## [main arm pitch/yaw/roll, off arm, chest pitch, blade-axis outward sweep].
 const LAUNCH_POSES := {
 	&"rising_cut": [Vector3(-136, 0, -17), Vector3(-32, 0, 10), -10.0, -0.18],
-	&"uppercut": [Vector3(-117, 9, -11), Vector3(-57, 8, 19), -11.0, 0.0],
+	&"high_kick": [Vector3(-52, 6, -23), Vector3(-38, 8, 20), -17.0, 0.0],
 	&"twin_rise": [Vector3(-127, -9, -29), Vector3(-109, 10, 28), -6.0, -0.33],
 	&"chain_snap": [Vector3(-111, -16, -39), Vector3(-38, 7, 22), -8.0, -0.27],
 	&"free_hand": [Vector3(-127, 8, -6), Vector3(-15, 0, 29), -12.0, 0.0],
 }
 const LAUNCH_CHAMBER := Vector3(19, 0, -9)
 const LAUNCH_OFF_CHAMBER := Vector3(-9, 0, 10)
+## [thigh lift, knee fold, ankle extension] in skeleton space. Left foot stays the planted pivot.
+const KICK_CHAMBER := Vector3(-52, 98, -18)
+const KICK_CONTACT := Vector3(-129, 19, -17)
+const KICK_FOLD := Vector3(-70, 68, -15)
 ## Three beats remapped to authored action windows: load low, lift at first active frame, recover.
 const LAUNCH_CONTACT := 0.45
 const LAUNCH_APEX := 0.56
@@ -230,9 +234,7 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 			launcher_axis = Vector3.ZERO
 			launcher_off_axis = Vector3.ZERO
 			launcher_weight = 0.0
-			pose_layer.launcher_right = Vector3.ZERO
-			pose_layer.launcher_left = Vector3.ZERO
-			pose_layer.launcher_chest = 0.0
+			pose_layer.clear_launcher()
 			current_clip = ""  # re-enter the next clip even when its name is also Idle
 		return false
 	if pose_layer == null:
@@ -255,11 +257,27 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	pose_layer.launcher_right = LAUNCH_CHAMBER * prepare + (rows[0] as Vector3) * rise
 	pose_layer.launcher_left = LAUNCH_OFF_CHAMBER * prepare + (rows[1] as Vector3) * rise
 	pose_layer.launcher_chest = 14.0 * prepare + float(rows[2]) * rise
+	var unwind := smoothstep(0.14, LAUNCH_CONTACT, progress) * (1.0 - smoothstep(LAUNCH_APEX, 0.92, progress))
+	pose_layer.launcher_twist = -17.0 * prepare + 19.0 * unwind
+	pose_layer.launcher_elbow_right = -24.0 * prepare + 25.0 * rise
+	pose_layer.launcher_elbow_left = -14.0 * prepare + 12.0 * rise
+	if style == &"high_kick":
+		pose_layer.launcher_leg = _launcher_kick(progress)
 	var sweep := float(rows[3])
 	launcher_weight = maxf(prepare, rise) if not is_zero_approx(sweep) else 0.0
 	launcher_axis = Vector3(sweep, lerpf(-0.7, 0.92, rise), lerpf(0.45, 0.42, rise)).normalized()
 	launcher_off_axis = Vector3(-sweep, lerpf(-0.54, 0.84, rise), 0.54).normalized() if style == &"twin_rise" else Vector3.ZERO
 	return true
+
+## Four continuous beats: chamber, drive through contact, recoil under control, plant.
+static func _launcher_kick(progress: float) -> Vector3:
+	if progress <= 0.19:
+		return Vector3.ZERO.lerp(KICK_CHAMBER, smoothstep(0.0, 0.19, progress))
+	if progress <= LAUNCH_CONTACT:
+		return KICK_CHAMBER.lerp(KICK_CONTACT, smoothstep(0.19, LAUNCH_CONTACT, progress))
+	if progress <= LAUNCH_ACTIVE_END:
+		return KICK_CONTACT.lerp(KICK_FOLD, smoothstep(LAUNCH_APEX, LAUNCH_ACTIVE_END, progress))
+	return KICK_FOLD.lerp(Vector3.ZERO, smoothstep(LAUNCH_ACTIVE_END, 0.98, progress))
 
 ## Clip spec for an action id; rigs with another clip set override this.
 func _spec_for(action_id: String) -> Array:

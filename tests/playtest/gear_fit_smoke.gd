@@ -171,7 +171,12 @@ func _check_blade_axis(rig: TwinRig, visual: Node3D, tag: String) -> void:
 	_check(mesh_tip.global_position.distance_to(trail_tip.global_position) < 0.005, "%s trail tip matches the model" % tag)
 	_check(blade_axis.dot(trail_axis) > 0.999, "%s trail axis follows the blade" % tag)
 	var blade := visual.get_parent() as Node3D
-	_check(blade.transform.basis.is_equal_approx(Basis.IDENTITY), "%s retains original authored blade basis" % tag)
+	var model := _player.get_node("Motor/Body/CharModel") as SkeletalCharacterModel
+	if model.is_neutral_carry_pose():
+		var grip := model.weapon_grip_basis(rig.get_parent().name == &"OffhandMount")
+		_check(blade_axis.dot(grip.x) > 0.999, "%s neutral blade follows the actual wrist slot" % tag)
+	else:
+		_check(blade.transform.basis.is_equal_approx(Basis.IDENTITY), "%s retains authored blade basis during guard and attack" % tag)
 
 func _check_gloves(tag: String) -> void:
 	var main: WeaponRig = _active_rig(MAIN_MOUNT)

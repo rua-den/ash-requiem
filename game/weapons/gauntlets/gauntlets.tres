@@ -19,7 +19,7 @@
 
 [resource]
 script = ExtResource("15_0b2go")
-launcher_pose = &"uppercut"
+launcher_pose = &"high_kick"
 id = &"gauntlets"
 display_name = "Radiant Fists"
 epithet = "Hands of the Last Sun"

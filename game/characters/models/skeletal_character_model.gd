@@ -195,7 +195,7 @@ func _mount_weapons() -> void:
 			mounted.origin = palm_position(false)
 		if animator != null and animator.launcher_weight > 0.001:
 			_sword.global_transform = _launcher_grip(mounted, _sword.global_basis.get_scale(), animator.launcher_axis)
-		elif _neutral_weapon_pose() and (rig == null or not rig.preserves_authored_grip_basis()):
+		elif is_neutral_carry_pose() and (rig == null or not rig.preserves_authored_grip_basis()):
 			var neutral := _sword.global_transform
 			neutral.basis = mounted.basis
 			neutral.origin = mounted.origin
@@ -212,7 +212,7 @@ func _mount_weapons() -> void:
 		var off_mounted := _hand_transform(offhand_attachment, _grip)
 		if animator != null and animator.launcher_weight > 0.001 and not animator.launcher_off_axis.is_zero_approx():
 			_offhand_hand.global_transform = _launcher_grip(off_mounted, _offhand_hand.global_basis.get_scale(), animator.launcher_off_axis)
-		elif _neutral_weapon_pose() and (not is_instance_valid(_offhand_rig) or not _offhand_rig.preserves_authored_grip_basis()):
+		elif is_neutral_carry_pose() and (not is_instance_valid(_offhand_rig) or not _offhand_rig.preserves_authored_grip_basis()):
 			var off_neutral := _offhand_hand.global_transform
 			off_neutral.basis = off_mounted.basis
 			off_neutral.origin = off_mounted.origin
@@ -234,10 +234,15 @@ func _visible_weapon_rig(mount: Node3D) -> WeaponRig:
 			return child as WeaponRig
 	return null
 
-func _neutral_weapon_pose() -> bool:
+func is_neutral_carry_pose() -> bool:
 	if _player == null or not _player.has_method("get_state_label"):
 		return true
 	return String(_player.call("get_state_label")) in ["idle", "move", "land"]
+
+## Calibrated weapon axis at the wrist, independent of skeleton scale.
+func weapon_grip_basis(left: bool) -> Basis:
+	var attachment: BoneAttachment3D = offhand_attachment if left else hand_attachment
+	return _hand_transform(attachment, _grip).basis if is_instance_valid(attachment) else Basis.IDENTITY
 
 ## Anatomical palm origin for grips whose mesh is authored around a closed fist.
 func palm_position(left: bool) -> Vector3:

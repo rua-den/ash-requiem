@@ -17,6 +17,9 @@ func _run() -> void:
 	await _trial(&"katana")
 	# Protected Elite accepts the ordinary hit but never enters the airborne response.
 	await _trial(&"katana", false, true)
+	await _trial(&"gauntlets")
+	CharacterRegistry.select(&"kagari")
+	await _trial(&"gauntlets")
 	IsolatedUserConfig.end()
 	_finish("launcher_pose")
 
@@ -48,6 +51,15 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 	_check(weapon.id == id, "%s is actually active%s" % [id, " in Slot 2" if whiff else ""])
 	var anim := player.find_child("SkeletalAnimator", true, false) as SkeletalAnimator
 	var model := anim.get_parent() as SkeletalCharacterModel
+	var ue := model.skeleton.find_bone("thigh_r") >= 0
+	var kick_foot := model.wearable_attachment("foot_r" if ue else "foot.r")
+	var planted_foot := model.wearable_attachment("foot_l" if ue else "foot.l")
+	await _frames(2)
+	var kick_height := 0.0
+	var kick_forward := 0.0
+	var plant_delta := 0.0
+	var kick_before := kick_foot.global_position if kick_foot != null else Vector3.ZERO
+	var plant_before := planted_foot.global_position if planted_foot != null else Vector3.ZERO
 	var main_hand_before := model.palm_position(false).y
 	var off_hand_before := model.palm_position(true).y
 	var main_rise := -1.0
@@ -72,11 +84,22 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 	for child: Node in player.get_node("Motor/OffhandMount").get_children():
 		if child is WeaponRig and (child as WeaponRig).visible:
 			off_rig = child
+	if main_rig is TwinRig and off_rig is TwinRig:
+		for rig: TwinRig in [main_rig, off_rig]:
+			var left: bool = rig == off_rig
+			var blade: Node3D = rig._held_blade
+			var point := blade.get_node("TrailTip") as Node3D
+			var axis := (point.global_position - blade.global_position).normalized()
+			_check(blade.global_position.distance_to(model.palm_position(left)) < 0.008, "%s twin neutral blade is attached to palm" % ["left" if left else "right"])
+			_check(axis.dot(model.weapon_grip_basis(left).x) > 0.99, "%s twin neutral blade follows the calibrated wrist axis" % ["left" if left else "right"])
+	var max_bow_gap := 0.0
 	var runner := player.get("action_runner") as ActionRunner
 	_tap(KEY_O)
 	for tick in 57:
 		await physics_frame
 		var active: bool = runner.current_action_id == &"launcher" and runner.snapshot().phase == "active"
+		if bow != null and bow._bow_local_valid:
+			max_bow_gap = maxf(max_bow_gap, bow.bow.root.global_position.distance_to(model.palm_position(true)))
 		if active:
 			saw_ground_frame = saw_ground_frame or motor.is_on_floor()
 			body_attacked = body_attacked or (anim.current_kind == SkeletalAnimator.K_ATTACK)
@@ -84,6 +107,11 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 			off_rise = maxf(off_rise, model.palm_position(true).y - off_hand_before)
 			right_tip_y = maxf(right_tip_y, _tip_delta_y(main_rig))
 			left_tip_y = maxf(left_tip_y, _tip_delta_y(off_rig))
+			if kick_foot != null and planted_foot != null:
+				var kick_travel := kick_foot.global_position - kick_before
+				kick_height = maxf(kick_height, kick_travel.y)
+				kick_forward = maxf(kick_forward, kick_travel.dot(motor.facing))
+				plant_delta = maxf(plant_delta, absf(planted_foot.global_position.y - plant_before.y))
 		if not is_instance_valid(victim):
 			continue
 		if hit_tick < 0 and victim.receiver.health < original_hp:
@@ -94,14 +122,18 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 			apex_v = maxf(apex_v, victim.air.vy)
 			max_height = maxf(max_height, victim.global_position.y)
 	print("LAUNCH_POSE %s right=%.3f left=%.3f tip=%.3f off_tip=%.3f hit_tick=%d max_height=%.3f vy=%.3f" 		% [id, main_rise, off_rise, right_tip_y, left_tip_y, hit_tick, max_height, apex_v])
-	_check(body_attacked and main_rise > 0.45 and saw_ground_frame, "%s body makes a grounded rising attack%s" % [id, " even on whiff" if whiff else ""])
+	if id == &"gauntlets":
+		print("KICK_POSE %s height=%.3f forward=%.3f plant=%.3f" % [model.scene_file_path, kick_height, kick_forward, plant_delta])
+		_check(body_attacked and saw_ground_frame and kick_height > (0.70 if ue else 0.56) and kick_forward > 0.35, "gauntlet visibly kicks forward and up during active frames")
+		_check(plant_delta < 0.04, "high kick support foot remains planted")
+		_check(anim.pose_layer.launcher_leg.is_zero_approx(), "high kick leg override clears on neutral")
+	else:
+		_check(body_attacked and main_rise > 0.45 and saw_ground_frame, "%s body makes a grounded rising attack%s" % [id, " even on whiff" if whiff else ""])
 	_check(runner.current_action_id != &"launcher" and anim.current_state != "attack:launcher", "%s clears the launcher override after recovery" % id)
 	if id in [&"katana", &"twin_blades", &"chain_whip"]:
 		_check(right_tip_y > 0.35, "%s visible tip is above the grip at contact" % id)
 	if id == &"twin_blades":
 		_check(off_rise > 0.45 and left_tip_y > 0.2, "twin blades lift both visible tips and both hands")
-	if id == &"gauntlets":
-		_check(main_rise > off_rise + 0.1, "the gauntlet has a leading fist and a lower guard fist")
 	if whiff:
 		_check(hit_tick < 0 and is_zero_approx(max_height), "whiff produces no victim motion")
 	elif protected_elite:
@@ -111,6 +143,7 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 		_check(victim.air.launches == 1 and max_height > 1.5 and is_equal_approx(apex_v, 9.0), "%s retains its measured launch speed, height, and count" % id)
 		_check(saw_air_recoil and saw_suspended, "%s hit visibly recoils, then suspends the actual victim" % id)
 	if bow != null:
+		_check(bow._bow_local_valid and max_bow_gap < 0.007, "actual bow grip stays on the left palm through launcher and recovery (gap %.3f)" % max_bow_gap)
 		_check(bow.shooter.arrows_fired == 0, "bow launch remains a close-range free-hand action, no phantom arrow")
 		if whiff:
 			_key(KEY_L, true)
@@ -121,6 +154,7 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 			_tap(KEY_J)
 			await _frames(40)
 			_check(bow.shooter.arrows_fired == 1, "bow's ordinary shot still fires one arrow")
+			_check(bow.bow.root.global_position.distance_to(model.palm_position(true)) < 0.007, "bow grip remains attached after normal release")
 	arena.queue_free()
 	await _frames(2)
 

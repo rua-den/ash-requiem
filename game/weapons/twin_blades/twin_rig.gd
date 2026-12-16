@@ -57,6 +57,8 @@ var _held_motes: Array[CPUParticles3D] = []
 var _player: Node
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
+var _blade_rest_basis := Basis.IDENTITY
+var _fitted_carry := false
 var _orbit: Node3D
 var _orbit_active: bool = false
 
@@ -65,6 +67,8 @@ func _ready() -> void:
 	_orbit = get_node_or_null("OrbitPivot") as Node3D
 	var held_path: String = "LArm/LFore/LHand/Blade" if _orbit != null else "Blade"
 	_held_blade = get_node_or_null(held_path) as Node3D
+	if _held_blade != null:
+		_blade_rest_basis = _held_blade.basis
 	for container in find_children("Blade", "Node3D", true, false):
 		if not container is MeshInstance3D:
 			if container == _held_blade:
@@ -106,10 +110,13 @@ func _swap_blade(container: Node3D) -> void:
 	for emitter in container.find_children("*", "CPUParticles3D", false, false):
 		(emitter as CPUParticles3D).emission_box_extents.x = tip_x * 0.4
 
+## Keep procedural parent mounts for authored attacks/guard. The actual held blade adopts
+## calibrated wrist rotation in carry rather than inheriting the invisible procedural arm.
 func preserves_authored_grip_basis() -> bool:
 	return true
 
 func on_unequipped() -> void:
+	_clear_carry_fit()
 	_orbit_active = false
 	_player = null
 	_bind_model(null)
@@ -173,3 +180,13 @@ func _fit_palm() -> void:
 	# The skeleton can publish its last update while the blade and attachments leave the arena.
 	if is_instance_valid(palm) and palm.is_inside_tree():
 		_held_blade.global_position = _model.palm_position(left)
+		if _model.is_neutral_carry_pose():
+			_held_blade.global_basis = _model.weapon_grip_basis(left)
+			_fitted_carry = true
+		else:
+			_clear_carry_fit()
+
+func _clear_carry_fit() -> void:
+	if _fitted_carry and is_instance_valid(_held_blade):
+		_held_blade.basis = _blade_rest_basis
+	_fitted_carry = false
