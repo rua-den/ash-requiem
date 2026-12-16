@@ -6,11 +6,8 @@ extends RefCounted
 const DEFS: Array[String] = [
 	"res://game/characters/skins/data/ashcroft_plate.tres",
 	"res://game/characters/skins/data/kagari_hood.tres",
-	"res://game/characters/skins/data/nokori_ragged.tres",
-	"res://game/characters/skins/data/warden_watch.tres",
 	"res://game/characters/skins/data/ronin_chibi.tres",
 	"res://game/characters/skins/data/kagari_chibi.tres",
-	"res://game/characters/skins/data/nokori_chibi.tres",
 ]
 const SECTION := "skin"
 const UNLOCK_SECTION := "skins_unlocked"

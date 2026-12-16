@@ -445,12 +445,12 @@ func _run() -> void:
 	floor_body.position = Vector3(0, -0.5, 0)
 	root.add_child(floor_body)
 
-	await _spawn(&"warden", [&"katana", &"gauntlets"])
-	_check(_model != null and _model.animator is SuperheroAnimator, "warden wears the Superhero animator")
+	await _spawn(&"ronin", [&"katana", &"gauntlets"])
+	_check(_model != null and _model.animator is SuperheroAnimator, "Kane wears the Superhero animator")
 	await _tuning_checks()
-	await _transitions("warden")
-	await _locomotion_checks("warden")
-	await _layer_checks("warden")
+	await _transitions("Kane")
+	await _locomotion_checks("Kane")
+	await _layer_checks("Kane")
 	await _spawn(&"kagari", [&"katana", &"gauntlets"])
 	_check(_model != null and _model.animator is SuperheroAnimator, "kagari wears the female Superhero body")
 	if _model != null:

@@ -45,7 +45,8 @@ func _run() -> void:
 	_check(weapon_ids.has(&"bow") and weapon_ids.size() >= 5, "all weapons registered incl. bow (%d)" % weapon_ids.size())
 	_check(armory.entry_ids == weapon_ids, "weapon list matches the registry")
 	armory.set_tab(AshArmory.Tab.CHARACTERS)
-	_check(armory.entry_ids == CharacterRegistry.ids() and not armory.entry_ids.is_empty(), "character list matches the registry")
+	_check(armory.entry_ids == [&"ronin", &"kagari"], "Armory lists exactly Kane and Kagari")
+	_check(armory.entry_buttons.size() == 2 and armory.entry_buttons[0].text == "KANE" and armory.entry_buttons[1].text == "KAGARI", "Armory uses the two fighter names")
 
 	for t in [AshArmory.Tab.WEAPONS, AshArmory.Tab.CHARACTERS]:
 		armory.set_tab(t)

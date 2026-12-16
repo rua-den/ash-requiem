@@ -203,7 +203,7 @@ func _enter_arena(menu: Node, id: StringName, training: bool, double_confirm := 
 	var sel: Node = menu.get("character_select")
 	_note("select screen visible", sel.visible)
 	var cards: Array = sel.get("cards")
-	_note("select has 3 cards", cards.size() == CharacterRegistry.ids().size())
+	_note("select has two roster cards", cards.size() == 2 and cards.size() == CharacterRegistry.ids().size())
 	await _frames(4)
 	var target := CharacterRegistry.ids().find(id)
 	var guard := 0
@@ -674,8 +674,6 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 	if menu == null:
 		return
 	_check_clean_state("menu start")
-	if not training:
-		CharacterRegistry.unlock(char_id)
 	var arena := await _enter_arena(menu, char_id, training, flavour % 4 == 3)
 	if arena == null:
 		return
@@ -760,20 +758,33 @@ func _error_count_for(label: String) -> int:
 			n += 1
 	return n
 
-## Play-mode: locked fighters refuse, ronin starts.
+## Both fighters start a real Play run without seeding unlock flags.
 func run_play_mode_checks() -> void:
 	_session_label = "play-mode select"
-	var saved_path := CharacterRegistry.config_path
+	for id: StringName in [&"ronin", &"kagari"]:
+		PlaytestSession.intro_seen = true
+		tree.change_scene_to_file(MENU_SCENE)
+		var menu := await _wait_for_menu()
+		if menu == null:
+			return
+		var arena := await _enter_arena(menu, id, false)
+		_note("PLAY starts %s without unlocking" % id, arena != null)
+		if arena == null:
+			return
+		var player: Node = arena.get("player")
+		_note("PLAY applies %s kit" % id, player.get_meta("character_id", &"") == id)
+		DirAccess.remove_absolute(CharacterRegistry.config_path)
 	tree.change_scene_to_file(MENU_SCENE)
 	var menu := await _wait_for_menu()
 	if menu == null:
 		return
-	await _enter_arena(menu, &"kagari", false)
+	(menu.get("play_button") as Button).pressed.emit()
+	await _frames(4)
 	var sel: Node = menu.get("character_select")
+	_note("PLAY opens the fighter select screen", sel.visible)
 	await _tap_esc()
 	await _frames(4)
-	_note("ESC closes the select screen back to the menu", not sel.visible and (menu.get("buttons") as Array).size() == 7)
-	CharacterRegistry.config_path = saved_path
+	_note("ESC closes the select screen back to the menu", not sel.visible and (menu.get("_box") as Control).visible)
 
 ## The arena scene opened on its own (F6 in the editor): no menu, default selection.
 func run_direct_arena() -> void:

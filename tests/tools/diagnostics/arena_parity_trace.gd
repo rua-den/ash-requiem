@@ -28,7 +28,6 @@ var _scenario := ""
 var _kill_age := 0
 var _assist := false
 var _swing := false
-var _row_warden := false
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -45,8 +44,13 @@ func _run() -> void:
 	if _dir != "":
 		DirAccess.make_dir_recursive_absolute(_dir)
 	IsolatedUserConfig.begin("arena_parity")
-	# Ronin's passive slow-motion runs on the wall clock, which would make a scripted perfect guard non-deterministic.
-	_row_warden = CharacterRegistry.select(&"warden")
+	# Kane's passive slow-motion runs on the wall clock. Use Kagari, unlocking only the
+	# disposable profile so this probe also works on the pre-roster baseline.
+	if not CharacterRegistry.unlock(&"kagari") or not CharacterRegistry.select(&"kagari"):
+		push_error("Could not select Kagari for arena parity trace")
+		IsolatedUserConfig.end()
+		quit(1)
+		return
 	SkillProfile.config_path = PROFILE_PATH
 	_total.start(HashingContext.HASH_SHA256)
 	for seed_text in _arg("seeds", "1,2,3,4,5,6").split(","):

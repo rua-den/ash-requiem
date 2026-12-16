@@ -50,7 +50,10 @@ func _run() -> void:
 	var player: Node = _arena.player
 	player.set_loadout(WeaponRegistry.build_loadout([&"katana", &"bow"]))
 	await _frames(4)
-	CharacterRegistry.apply_to(player, &"warden")
+	# This is an archive preview, not a playable roster entry.
+	var warden := load("res://game/characters/data/warden.tres") as CharacterDef
+	var original_skin := load("res://game/characters/skins/data/warden_watch.tres") as SkinDef
+	CharacterRegistry.apply_visual(player, warden, original_skin)
 	await _frames(10)
 	_cam = Camera3D.new()
 	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL

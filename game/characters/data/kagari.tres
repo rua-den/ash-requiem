@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_def")
 id = &"kagari"
-display_name = "KAGARI"
+display_name = "Kagari"
 epithet = "The Crimson Shroud"
 lore = "She was a gravedigger's apprentice when the capital burned. Now she binds the cinders in sigils of red thread and walks the ruins, laying the restless dead to rest."
 personality = "\"The fire took the city. It will not take the dead.\""
@@ -16,7 +16,7 @@ ability_text = "Press a ring of burning sigils into the ground (3.2 m, 6 s). Ene
 ability_cooldown = 9.0
 passive_name = "Purifying Parry"
 passive_text = "Perfect guards restore 10 HP and extend an active ward by 1.5 s."
-unlocked_by_default = false
+unlocked_by_default = true
 default_skin = &"kagari_hood"
 skins = Array[StringName]([&"kagari_hood", &"kagari_chibi"])
 kit_script = ExtResource("2_kit")
