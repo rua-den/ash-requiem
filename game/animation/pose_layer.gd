@@ -21,10 +21,16 @@ const FORWARD := Vector3.BACK # +Z
 
 ## 0..1 target for the breathing layer; the animator raises it while the hero stands still.
 var breath_weight := 0.0
+## Launcher rotations in degrees: right arm (pitch, yaw, roll), left arm, then chest pitch.
+var launcher_right := Vector3.ZERO
+var launcher_left := Vector3.ZERO
+var launcher_chest := 0.0
 var _skeleton: Skeleton3D
 var _spine: Array[int] = []
 var _neck := -1
 var _head := -1
+var _upper_right := -1
+var _upper_left := -1
 var _snap_rot: Array[Quaternion] = []
 var _snap_pos: Array[Vector3] = []
 var _out_rot: Array[Quaternion] = []
@@ -48,6 +54,8 @@ func _ready() -> void:
 			_spine.append(id)
 	_neck = _skeleton.find_bone(NECK_UE if ue else NECK_KAYKIT)
 	_head = _skeleton.find_bone(HEAD_UE if ue else HEAD_KAYKIT)
+	_upper_right = _skeleton.find_bone("upperarm_r" if ue else "upperarm.r")
+	_upper_left = _skeleton.find_bone("upperarm_l" if ue else "upperarm.l")
 
 ## Metres per skeleton unit (the model's uniform scale), so clip paces measured in skeleton units become world speeds.
 func world_scale() -> float:
@@ -132,6 +140,11 @@ func _process_modification_with_delta(delta: float) -> void:
 				_pitch(_neck, -AshAnimTuning.FLINCH_HEAD * e * 0.5)
 			if _head >= 0:
 				_pitch(_head, -AshAnimTuning.FLINCH_HEAD * e * 0.5)
+	# Absolute from the base pose every callback; no physics root or hand-slot translation.
+	if not is_zero_approx(launcher_chest) and not _spine.is_empty():
+		_pitch(_spine.back(), deg_to_rad(launcher_chest))
+	_lift_arm(_upper_right, launcher_right)
+	_lift_arm(_upper_left, launcher_left)
 	# Remember what is shown: the next crossfade starts from here.
 	if _out_rot.size() != count:
 		_out_rot.resize(count)
@@ -139,6 +152,10 @@ func _process_modification_with_delta(delta: float) -> void:
 	for b in count:
 		_out_rot[b] = _skeleton.get_bone_pose_rotation(b)
 		_out_pos[b] = _skeleton.get_bone_pose_position(b)
+
+func _lift_arm(bone: int, degrees: Vector3) -> void:
+	if bone >= 0 and not degrees.is_zero_approx():
+		_rotate(bone, Quaternion.from_euler(degrees * (PI / 180.0)))
 
 ## Pitch (positive tips the chest forward) in skeleton space.
 func _pitch(bone: int, angle: float) -> void:

@@ -16,6 +16,7 @@
 
 [resource]
 script = ExtResource("12_4qbkh")
+launcher_pose = &"twin_rise"
 id = &"twin_blades"
 display_name = "Ember & Rime"
 epithet = "Fire and Frost Entwined"

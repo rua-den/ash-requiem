@@ -21,3 +21,6 @@ static func shared() -> AshJumpTuning:
 @export var buffer_ticks := 6
 ## Ticks after walking off a ledge in which a jump is still allowed.
 @export var coyote_ticks := 5
+
+## Downward gravity before a dedicated jump commits to any aerial action.
+@export_range(0.25, 1.0, 0.05) var neutral_descent_gravity_scale := 1.0

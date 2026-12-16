@@ -19,6 +19,8 @@ const RUN_FROM := 1.4
 const TELEPORT_STEP := 1.5 # a bigger single-frame jump is a spawn / yank, not movement
 const MOVE_EPS := 0.2
 const HIT_SPEED := 1.6
+## An impact beat on the actual off-the-ground transition, before the suspended idle.
+const LIFT_RECOIL_SECONDS := 0.21
 const AFTER_STRIKE_SECONDS := 0.55
 const CASTER_SHOOT := ["Spellcast_Shoot", 0.42, 1.0]
 ## Attack clip per attack tag from the enemy; the strike fraction is where the blow lands.
@@ -39,6 +41,7 @@ var _vel := Vector3.ZERO
 var _hits := -1
 var _attack_key := ""
 var _getup_speed := 1.0
+var _lift_recoil_left := 0.0
 
 func setup(player: AnimationPlayer, owner_enemy: Node) -> void:
 	blend_table = AshAnimTuning.ENEMY
@@ -65,6 +68,8 @@ static func enemy_clips(for_set: StringName) -> Array[String]:
 func reset() -> void:
 	_attack_key = ""
 	_hits = -1
+	_lift_recoil_left = 0.0
+	current_state = ""
 	_vel = Vector3.ZERO
 	if _owner_enemy is Node3D and (_owner_enemy as Node3D).is_inside_tree():
 		_last_pos = (_owner_enemy as Node3D).global_position
@@ -78,7 +83,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var info: Dictionary = _owner_enemy.call("presentation_info")
 	var phase := String(info.get("phase", "idle"))
+	var just_launched := phase == "airborne" and current_state != "airborne"
 	current_state = phase
+	_lift_recoil_left = maxf(_lift_recoil_left - delta, 0.0) if phase == "airborne" else 0.0
 	_track_motion(delta)
 	if phase != "windup" and phase != "active" and phase != "recovery" and phase != "link":
 		_attack_key = ""
@@ -95,7 +102,14 @@ func _physics_process(delta: float) -> void:
 		"stagger":
 			_play(STAGGER_CLIP, K_HIT, 1.0)
 		"airborne":
-			_play(AIR, K_AIR, 1.0)
+			if just_launched:
+				_lift_recoil_left = LIFT_RECOIL_SECONDS
+				if pose_layer != null:
+					pose_layer.flinch(1.1, 1.0)
+			if _lift_recoil_left > 0.0:
+				_play(HIT, K_HIT, HIT_SPEED, just_launched)
+			else:
+				_play(AIR, K_AIR, 1.0)
 		"getup":
 			if current_clip != GETUP_CLIP and animation_player.has_animation(GETUP_CLIP):
 				# Fit the whole stand-up into the remaining get-up window, once, on entry.

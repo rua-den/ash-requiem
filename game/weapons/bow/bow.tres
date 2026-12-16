@@ -15,6 +15,7 @@
 
 [resource]
 script = ExtResource("2_def")
+launcher_pose = &"free_hand"
 id = &"bow"
 display_name = "Ashen Longbow"
 lunge_scale = 0.0

@@ -7,11 +7,14 @@ const KEY_J := 74
 const KEY_I := 73
 const KEY_L := 76
 const KEY_SPACE := 32
+const KEY_W := 87
+const KEY_TAB := 4194306
 
 var _fail := 0
 var _player: Node3D
 var _aerial: AshPlayerAerial
 var _landed := 0
+var _last_landing_speed: float = 0.0
 
 func _check(ok: bool, msg: String) -> void:
 	print(("PASS " if ok else "FAIL ") + msg)
@@ -58,7 +61,7 @@ func _vy() -> float:
 
 ## Releases every key, waits for the floor and for any action to finish.
 func _settle() -> void:
-	for code in [KEY_J, KEY_I, KEY_L, KEY_SPACE]:
+	for code in [KEY_J, KEY_I, KEY_L, KEY_SPACE, KEY_W, KEY_TAB]:
 		_key(code, false)
 	_player.absorbing = false
 	for i in 400:
@@ -67,28 +70,82 @@ func _settle() -> void:
 		await physics_frame
 	await _step(6)
 
-## Holds (or taps) jump and returns the apex height above standing height.
-func _apex(hold: bool) -> float:
+## Measure real motor takeoff, apex and landing with a held or immediately released Space.
+func _jump_arc(hold: bool, running: bool = false) -> Dictionary:
 	await _settle()
-	var base := _y()
+	if running:
+		_key(KEY_W, true)
+		await _step(20)
+	var origin: Vector3 = _player.motor.global_position
 	if hold:
 		_key(KEY_SPACE, true)
 	else:
 		_tap(KEY_SPACE)
-	var apex := 0.0
+	var takeoff_tick: int = -1
+	var apex_tick: int = -1
+	var flight_ticks: int = -1
+	var apex: float = 0.0
+	var run_distance: float = 0.0
+	var min_fall_gravity: float = 1.0
 	for i in 200:
 		await physics_frame
-		apex = maxf(apex, _y() - base)
-		if i > 5 and _grounded():
+		var tick: int = _player.physics_tick
+		if not _grounded():
+			if takeoff_tick < 0:
+				takeoff_tick = tick
+			if _vy() < 0.0:
+				min_fall_gravity = minf(min_fall_gravity, _player.motor.gravity_scale)
+			var rise: float = _y() - origin.y
+			if rise > apex:
+				apex = rise
+				apex_tick = tick - takeoff_tick
+		elif takeoff_tick >= 0:
+			flight_ticks = tick - takeoff_tick
+			var offset: Vector3 = _player.motor.global_position - origin
+			run_distance = Vector2(offset.x, offset.z).length()
 			break
 	_key(KEY_SPACE, false)
-	return apex
+	_key(KEY_W, false)
+	return {"height_m": apex, "apex_tick": apex_tick, "flight_ticks": flight_ticks, "planar_m": run_distance,
+		"fall_gravity": min_fall_gravity, "landing_speed_mps": _last_landing_speed,
+		"ground_gravity": _player.motor.gravity_scale}
+
+## A late airborne whiff spends Slot 1's budget. Slot 2 still has its own fresh budget;
+## swapping to it must not restart the uncommitted-jump descent.
+func _check_swap_descent() -> void:
+	await _settle()
+	_check(_player.set_loadout(WeaponRegistry.build_loadout([&"katana", &"bow"])),
+		"air-swap regression equips two real weapons")
+	_key(KEY_SPACE, true)
+	await _step(17)
+	_tap(KEY_J)
+	var spent: bool = false
+	for i in 25:
+		await physics_frame
+		if _grounded():
+			break
+		spent = spent or _player.action_runner.air_action_budget < _aerial.tuning.player_max_air_actions
+		if spent and _vy() < 0.0 and _player._weapons.switch_legal():
+			break
+	_check(spent and not _grounded() and _vy() < 0.0 and _player._weapons.switch_legal(),
+		"air whiff reaches a legal swap window while descending")
+	_tap(KEY_TAB)
+	await _step(3)
+	_check(not _grounded() and _player.active_weapon().id == &"bow"
+		and _player.action_runner.air_action_budget == _aerial.tuning.player_max_air_actions,
+		"late Tab actually activates Slot 2's unspent aerial runner")
+	_check(is_equal_approx(_player.motor.gravity_scale, 1.0),
+		"fresh slot cannot re-enable neutral descent after an air whiff (gravity %.2f)" % _player.motor.gravity_scale)
+	await _settle()
+	_player.set_loadout(WeaponRegistry.build_loadout([&"katana"]))
 
 func _run() -> void:
 	_floor()
 	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(_player)
-	_player.landed.connect(func(_speed: float) -> void: _landed += 1)
+	_player.landed.connect(func(speed: float) -> void:
+		_landed += 1
+		_last_landing_speed = speed)
 	await _step(8)
 	_aerial = _player._aerial
 	var tuning := AshJumpTuning.shared()
@@ -111,9 +168,24 @@ func _run() -> void:
 	_check(_grounded() and not _player.is_jumping() and _landed >= 1 and absf(_y() - 0.9) < 0.1, "jump lands, is_jumping clears, landed signal fired (%d)" % _landed)
 
 	# variable height
-	var full := await _apex(true)
-	var tapped := await _apex(false)
-	_check(full > 1.0 and tapped < full * 0.6 and tapped > 0.05, "release early gives a lower apex (full %.2f, tap %.2f)" % [full, tapped])
+	var full: Dictionary = await _jump_arc(true)
+	var tapped: Dictionary = await _jump_arc(false)
+	var run_tap: Dictionary = await _jump_arc(false, true)
+	var held_height: float = full["height_m"]
+	var tap_height: float = tapped["height_m"]
+	_check(held_height >= 1.5 and held_height <= 1.65 and int(full["apex_tick"]) in range(20, 23)
+		and int(full["flight_ticks"]) in range(45, 49) and float(full["landing_speed_mps"]) < 7.6,
+		"held jump preserves its ascent with a gentler neutral descent (%s)" % str(full))
+	_check(tap_height >= 0.65 and tap_height < held_height * 0.6 and int(tapped["flight_ticks"]) in range(29, 34)
+		and float(tapped["landing_speed_mps"]) < 5.1,
+		"quick tap gives a deliberate short hop with a gentler neutral descent (%s)" % str(tapped))
+	_check(is_equal_approx(float(full["fall_gravity"]), tuning.neutral_descent_gravity_scale)
+		and is_equal_approx(float(tapped["fall_gravity"]), tuning.neutral_descent_gravity_scale)
+		and is_equal_approx(float(full["ground_gravity"]), 1.0) and is_equal_approx(float(tapped["ground_gravity"]), 1.0),
+		"neutral descents use the tuned gravity and landing restores the motor")
+	_check(absf(float(run_tap["height_m"]) - tap_height) < 0.01
+		and absi(int(run_tap["flight_ticks"]) - int(tapped["flight_ticks"])) <= 1 and float(run_tap["planar_m"]) >= 1.0,
+		"running tap keeps the same vertical arc while carrying planar movement (%s)" % str(run_tap))
 
 	# buffered press just before landing
 	await _settle()
@@ -149,6 +221,8 @@ func _run() -> void:
 	_player.motor.global_position.y += 1.5
 	_player.motor.velocity = Vector3.ZERO
 	await _step(3)
+	_check(not _grounded() and _vy() < 0.0 and is_equal_approx(_player.motor.gravity_scale, 1.0),
+		"walk-off fall does not receive neutral jump gravity")
 	_tap(KEY_SPACE)
 	await _step(2)
 	_check(_aerial.jumps == count + 1 and _vy() > 0.5, "coyote jump works just after leaving the ground (vy %.2f)" % _vy())
@@ -173,7 +247,18 @@ func _run() -> void:
 		await physics_frame
 		chain = chain or String(_player.action_runner.current_action_id) == "air_light_1"
 	_check(chain and int(_aerial.snapshot()["air_budget"]) < budget_before, "air light starts after a plain jump and spends budget")
+	var spent_fall_samples: int = 0
+	var combat_gravity: bool = true
+	for i in 60:
+		await physics_frame
+		if _grounded():
+			break
+		if _vy() < 0.0:
+			spent_fall_samples += 1
+			combat_gravity = combat_gravity and is_equal_approx(_player.motor.gravity_scale, 1.0)
+	_check(spent_fall_samples > 0 and combat_gravity, "an air attack restores normal falling gravity, including whiff recovery")
 	_key(KEY_SPACE, false)
+	await _check_swap_descent()
 	# slam from a jump
 	await _settle()
 	_key(KEY_SPACE, true)
@@ -187,6 +272,28 @@ func _run() -> void:
 		if _grounded():
 			break
 	_check(slammed or _aerial.slams > 0, "air slam works after a plain jump")
+	await _settle()
+
+	_key(KEY_SPACE, true)
+	await _step(30)
+	var old_slams: int = _aerial.slams
+	_check(_vy() < 0.0 and _player.motor.gravity_scale < 1.0, "late Slam starts during the gentler neutral descent")
+	_tap(KEY_I)
+	var saw_dive: bool = false
+	for i in 30:
+		await physics_frame
+		saw_dive = saw_dive or (is_equal_approx(_vy(), -_aerial.tuning.slam_speed_mps)
+			and is_equal_approx(_player.motor.gravity_scale, 1.0))
+		if _grounded():
+			break
+	_check(saw_dive and _grounded() and _aerial.slams == old_slams + 1,
+		"late Slam immediately owns its fast dive and terminates on the floor")
+	await _settle()
+	_key(KEY_SPACE, true)
+	await _step(30)
+	_player.reset_player()
+	_check(not _player.is_jumping() and is_equal_approx(_player.motor.gravity_scale, 1.0),
+		"reset removes the neutral descent override")
 	await _settle()
 
 	# budget still forces landing: spam air chain, the budget runs dry and the player lands

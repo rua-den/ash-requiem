@@ -14,6 +14,7 @@
 
 [resource]
 script = ExtResource("10_fi18n")
+launcher_pose = &"chain_snap"
 id = &"chain_whip"
 display_name = "Gravechain"
 epithet = "Chain of the Drowned Gallows"

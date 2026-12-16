@@ -93,6 +93,17 @@ func on_unequipped() -> void:
 func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
 	if shooter != null:
 		shooter.on_action(action_id, phase, elapsed)
+	# The shared launcher is a close-range free-hand lift, not a projectile shot. Do not carry IK
+	# from a just-fired arrow into it; the bow remains in the off palm while the free hand strikes.
+	if action_id == AshAerialMoveset.LAUNCHER:
+		_draw_w = 0.0
+		_draw_target = 0.0
+		_pull = 0.0
+		_pull_target = 0.0
+		_recoil = 0.0
+		_released = false
+		_twang = -1.0
+		return
 	if phase == "neutral" or action_id == &"":
 		_pull_target = 0.0
 		_draw_target = 0.0
