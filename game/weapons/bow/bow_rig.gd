@@ -68,13 +68,7 @@ func on_equipped(player: Node) -> void:
 
 func on_unequipped() -> void:
 	_player = null
-	if _model != null and is_instance_valid(_model):
-		if _model.bow_pose != null:
-			_model.bow_pose.set_state(0.0, 0.0, 0.0)
-		if _model.skeleton.skeleton_updated.is_connected(_place_on_model):
-			_model.skeleton.skeleton_updated.disconnect(_place_on_model)
-		_model = null
-	_bow_local_valid = false
+	_unbind_model()
 	_draw_w = 0.0
 	_draw_target = 0.0
 	_recoil = 0.0
@@ -88,6 +82,23 @@ func on_unequipped() -> void:
 	if bow != null:
 		bow.set_pull(0.0)
 		bow.set_glow(1.0)
+
+func _exit_tree() -> void:
+	_unbind_model()
+
+func _unbind_model() -> void:
+	if is_instance_valid(_model):
+		if is_instance_valid(_model.bow_pose):
+			_model.bow_pose.set_state(0.0, 0.0, 0.0)
+		var skeleton := _model.skeleton
+		if is_instance_valid(skeleton) and skeleton.skeleton_updated.is_connected(_place_on_model):
+			skeleton.skeleton_updated.disconnect(_place_on_model)
+		if _model.tree_exiting.is_connected(_unbind_model):
+			_model.tree_exiting.disconnect(_unbind_model)
+	_model = null
+	_slot_bone = -1
+	_bow_local_valid = false
+	_model_retry = 0
 
 func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
 	if shooter != null:
@@ -190,31 +201,49 @@ func _pose_bow(delta: float) -> void:
 
 ## Rigged characters: the bow sits in the left hand slot and SkeletalBowPose raises both arms. False when
 ## the player has no such model (primitive body), so the world-aligned fallback pose runs instead.
-func _pose_on_model(delta: float) -> bool:
-	if _model == null or not is_instance_valid(_model):
-		_model = null
-		_bow_local_valid = false
+func _pose_on_model(_delta: float) -> bool:
+	if not _model_in_tree(_model):
+		if is_instance_valid(_model):
+			_unbind_model()
 		_model_retry -= 1
-		if _model_retry <= 0 and _player != null and is_instance_valid(_player):
+		if _model_retry <= 0 and is_instance_valid(_player) and _player.is_inside_tree():
 			_model_retry = 20
-			for node in _player.find_children("*", "Node3D", true, false):
-				if node is SkeletalCharacterModel and (node as SkeletalCharacterModel).bow_pose != null:
-					_model = node
-					_slot_bone = _model.skeleton.find_bone(_model.offhand_bone)
-					# Placed from the skeleton's own update, after the arm pose ran this frame: the hand and the bow
-					# always come from the same pose, never the hand of this frame with the grip of the last one.
-					_model.skeleton.skeleton_updated.connect(_place_on_model)
-					break
-	if _model == null or _slot_bone < 0:
+			for node: Node in _player.find_children("*", "Node3D", true, false):
+				var candidate := node as SkeletalCharacterModel
+				if not _model_in_tree(candidate):
+					continue
+				var slot := candidate.skeleton.find_bone(candidate.offhand_bone)
+				if slot < 0:
+					continue
+				_model = candidate
+				_slot_bone = slot
+				_bow_local_valid = false
+				# Read the final hand pose, not the animation pose before IK.
+				_model.skeleton.skeleton_updated.connect(_place_on_model)
+				_model.tree_exiting.connect(_unbind_model)
+				break
+	if not _model_in_tree(_model):
 		return false
 	_model.bow_pose.set_state(_draw_w, _pull, _recoil, true)
 	_apply_bow_local()
 	return true
 
+static func _model_in_tree(model: SkeletalCharacterModel) -> bool:
+	return is_instance_valid(model) and model.is_inside_tree() \
+		and is_instance_valid(model.skeleton) and model.skeleton.is_inside_tree() \
+		and is_instance_valid(model.bow_pose) and model.bow_pose.is_inside_tree() \
+		and is_instance_valid(model.offhand_attachment) and model.offhand_attachment.is_inside_tree()
+
+## Deferred skeleton updates can run in the same frame as scene removal, when valid object
+## references no longer support global transforms. Require both source and destination in-tree.
+func _can_place_on_model() -> bool:
+	return is_visible_in_tree() and _slot_bone >= 0 and _model_in_tree(_model) \
+		and bow != null and is_instance_valid(bow.root) and bow.root.is_inside_tree()
+
 ## Puts the bow in the left palm and turns it between the carry and the drawn orientation. Runs from
 ## `Skeleton3D.skeleton_updated`, i.e. after the animation and SkeletalBowPose posed the arms this frame.
 func _place_on_model() -> void:
-	if _model == null or not is_instance_valid(_model) or _slot_bone < 0 or bow == null:
+	if not _can_place_on_model():
 		return
 	var skeleton := _model.skeleton
 	_bow_local_valid = true
@@ -238,7 +267,7 @@ func _place_on_model() -> void:
 	_apply_bow_local()
 
 func _apply_bow_local() -> void:
-	if _model != null and is_instance_valid(_model) and _bow_local_valid:
+	if _bow_local_valid and _can_place_on_model():
 		bow.root.global_transform = Transform3D(_model.skeleton.global_basis * _bow_basis_local, _model.palm_position(true))
 
 static func _basis_from(aim: Vector3, up_hint: Vector3) -> Basis:

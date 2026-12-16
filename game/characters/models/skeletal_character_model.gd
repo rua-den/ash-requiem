@@ -246,8 +246,10 @@ func weapon_grip_basis(left: bool) -> Basis:
 
 ## Anatomical palm origin for grips whose mesh is authored around a closed fist.
 func palm_position(left: bool) -> Vector3:
+	if not is_inside_tree():
+		return Vector3.ZERO
 	var attachment: BoneAttachment3D = offhand_attachment if left else hand_attachment
-	if attachment == null:
+	if not is_instance_valid(attachment) or not attachment.is_inside_tree():
 		return global_position
 	var palm_local: Vector3 = _left_palm if left else _right_palm
 	return attachment.global_transform * palm_local
