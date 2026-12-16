@@ -10,6 +10,7 @@ const LOCAL_HITSTOP_SCRIPT := preload("res://game/combat/local_hitstop.gd")
 var health := 100.0
 var hit_count := 0
 var last_event: Dictionary = {}
+var _lift_event: Dictionary = {}
 var reaction_tick := 0
 var local_hitstop := LOCAL_HITSTOP_SCRIPT.new()
 
@@ -24,6 +25,7 @@ func reset_health() -> void:
 	health = maxf(max_health, 0.0)
 	hit_count = 0
 	last_event = {}
+	_lift_event = {}
 	reaction_tick = 0
 	local_hitstop.reset()
 
@@ -44,6 +46,13 @@ func apply_damage(payload: Dictionary) -> Dictionary:
 	hit_count += 1
 	last_event = event
 	return event
+
+## Enemy reaction calls this only for a newly launched body, never for armor, a juggle or a kill.
+func confirm_lift(event: Dictionary) -> void:
+	_lift_event = event
+
+func was_lifted_by(event: Dictionary) -> bool:
+	return not _lift_event.is_empty() and is_same(_lift_event, event)
 
 func request_feedback(duration_seconds: float, current_tick: int = Engine.get_physics_frames()) -> bool:
 	return local_hitstop.request(duration_seconds, current_tick)
