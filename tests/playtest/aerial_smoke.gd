@@ -49,13 +49,16 @@ func _key(code: int, pressed: bool) -> void:
 	event.pressed = pressed
 	_player.collector.accept_input_event(event)
 
-func _device_tap(code: int) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code as Key
-		event.pressed = pressed
-		Input.parse_input_event(event)
+func _device_key(code: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.pressed = pressed
+	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+func _device_tap(code: int) -> void:
+	_device_key(code, true)
+	_device_key(code, false)
 
 func _tap(code: int) -> void:
 	_key(code, true)
@@ -300,7 +303,7 @@ func _player_route_tests() -> void:
 
 ## Use real input edges and real hit receivers; never mutate a player's buffer to simulate the result.
 func _launcher_space_tests() -> void:
-	for route: String in ["startup", "hitstop", "recovery", "whiff", "elite", "late"]:
+	for route: String in ["startup", "hitstop", "recovery", "whiff", "elite", "late", "pooled", "guard_seen", "guard_down"]:
 		_player = _new_player()
 		var target: Node3D = null
 		if route != "whiff":
@@ -328,6 +331,25 @@ func _launcher_space_tests() -> void:
 				await _step(39)
 				press_tick = _player.physics_tick
 				_device_tap(KEY_SPACE)
+			"pooled":
+				var lifted := await _wait_until(func() -> bool: return target.is_airborne(), 20)
+				_check(lifted >= 0 and target.receiver.is_alive(), "pooled fixture: live lift occurred")
+				target.park()
+				_device_tap(KEY_SPACE)
+			"guard_seen":
+				_device_tap(KEY_SPACE)
+				var held := await _wait_until(func() -> bool: return _player.melee_hitbox.is_feedback_held(), 20)
+				_check(held >= 0, "guard fixture: guard interrupts queued Jump inside hitstop")
+				_device_key(KEY_L, true)
+				await _step(2)
+				_device_key(KEY_L, false)
+			"guard_down":
+				var held := await _wait_until(func() -> bool: return _player.melee_hitbox.is_feedback_held(), 20)
+				_check(held >= 0, "guard fixture: held guard can reject a fresh Jump inside hitstop")
+				_device_key(KEY_L, true)
+				_device_tap(KEY_SPACE)
+				await _step(2)
+				_device_key(KEY_L, false)
 		var follow_tick := await _wait_until(func() -> bool: return aerial.follow_jumps == 1, 35)
 		if route in ["startup", "hitstop", "recovery"]:
 			_check(follow_tick >= 0 and target.is_airborne() and aerial.airborne and aerial.jumps == 0, "%s: Space follows the confirmed lift (input-to-follow %d ticks)" % [route, _player.physics_tick - press_tick])

@@ -209,7 +209,10 @@ func confirms_lift(instance: int) -> bool:
 	if instance != _instance_id:
 		return false
 	for receiver: HitReceiver in _launcher_hits:
-		if is_instance_valid(receiver) and receiver.is_alive() and receiver.was_lifted_by(_launcher_hits[receiver]):
+		if not is_instance_valid(receiver) or not receiver.is_inside_tree() or not receiver.can_process() or not receiver.is_alive():
+			continue
+		var target: Node = receiver.get_parent()
+		if target != null and not target.is_queued_for_deletion() and receiver.was_lifted_by(_launcher_hits[receiver]):
 			return true
 	return false
 

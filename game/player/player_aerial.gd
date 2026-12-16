@@ -138,7 +138,10 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	if runner.current_action_id == AshAerialMoveset.LAUNCHER and runner.instance_id == _launcher_instance:
 		# Latch a tap for this launcher only, so startup + local hitstop cannot eat a follow input.
 		var guard_held: bool = _p.collector.get_held(&"guard")
-		if tick - _jump_press_tick <= jump_tuning.buffer_ticks and not guard_held:
+		if guard_held:
+			_jump_press_tick = -1000
+			_launcher_jump_queued = false
+		elif tick - _jump_press_tick <= jump_tuning.buffer_ticks:
 			_launcher_jump_queued = true
 		if _p._hit_instance_id == runner.instance_id and not _hitstop_held():
 			var window := int(round(tuning.follow_jump_window_seconds * TICKS_PER_SECOND))
