@@ -33,6 +33,71 @@ func _rows(path: String) -> Array[Dictionary]:
 				data.append(parsed)
 	return data
 
+func _samples(path: String) -> Array[Dictionary]:
+	var samples: Array[Dictionary] = []
+	for row: Dictionary in _rows(path):
+		if row.get("event") == "sample" and row.has("fps"):
+			samples.append(row)
+	return samples
+
+func _perf_snapshots(path: String) -> Array[Dictionary]:
+	var snapshots: Array[Dictionary] = []
+	for sample: Dictionary in _samples(path):
+		if sample.has("perf_config"):
+			snapshots.append(sample["perf_config"])
+	return snapshots
+
+func _check_perf_config(path: String) -> void:
+	await _frames(125)
+	var samples := _samples(path)
+	var initial: Dictionary = samples[0].get("perf_config", {}) if not samples.is_empty() else {}
+	_check(samples.size() >= 2 and not initial.is_empty() and _perf_snapshots(path).size() == 1,
+		"existing FPS samples carry first config and omit identical repeats")
+	_check(int(initial.get("max_fps", -1)) == 60 and int(initial.get("effects_level", -1)) == 1
+		and is_equal_approx(float(initial.get("viewport_scale_3d", -1.0)), 1.0)
+		and initial.get("viewport_scaling_3d_mode") == "bilinear", "initial snapshot reports applied runtime options")
+	var display_keys: Array[String] = ["renderer_method", "renderer_driver", "window_client_px", "viewport_texture_px", "vsync_mode"]
+	var rendered := DisplayServer.get_name() != "headless"
+	if rendered:
+		var client := DisplayServer.window_get_size()
+		var viewport_texture := Vector2i(root.get_texture().get_size())
+		_check(initial.get("window_client_px") == [client.x, client.y]
+			and initial.get("viewport_texture_px") == [viewport_texture.x, viewport_texture.y]
+			and initial.get("renderer_method") == RenderingServer.get_current_rendering_method()
+			and initial.get("renderer_driver") == RenderingServer.get_current_rendering_driver_name()
+			and int(initial.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode(),
+			"rendered snapshot matches actual backend, client, output texture and runtime VSync")
+		_check(initial.size() == 9, "rendered snapshot has only allowlisted performance fields")
+	else:
+		_check(initial.size() == 4 and display_keys.all(
+			func(k: String) -> bool: return not initial.has(k)), "headless snapshot omits all five display-only values")
+
+	GameSettings.set_display({"max_fps": 30, "vsync": false, "render_scale": 0.85}, false)
+	await _frames(65)
+	_check(_perf_snapshots(path).size() == 1, "saved-but-unapplied display options do not create a snapshot")
+	GameSettings.apply_display()
+	GameSettings.set_effects_level(2)
+	await _frames(125)
+	var changed := _perf_snapshots(path)
+	var latest: Dictionary = changed.back() if not changed.is_empty() else {}
+	_check(changed.size() == 2 and int(latest.get("max_fps", -1)) == 30 and int(latest.get("effects_level", -1)) == 2
+		and is_equal_approx(float(latest.get("viewport_scale_3d", -1.0)), 0.85)
+		and latest.get("viewport_scaling_3d_mode") == "fsr1", "applied display and FX changes emit one updated sample")
+	if rendered:
+		var before := DisplayServer.window_get_size()
+		_check(int(latest.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode(),
+			"updated runtime VSync follows backend readback, not the requested value")
+		root.size = before - Vector2i(96, 32)
+		await _frames(125)
+		var resized := DisplayServer.window_get_size()
+		var texture_size := Vector2i(root.get_texture().get_size())
+		var resized_rows := _perf_snapshots(path)
+		var after: Dictionary = resized_rows.back() if not resized_rows.is_empty() else {}
+		_check(resized != before and resized_rows.size() == 3
+			and after.get("window_client_px") == [resized.x, resized.y]
+			and after.get("viewport_texture_px") == [texture_size.x, texture_size.y],
+			"actual window resize emits new client and output texture dimensions only once")
+
 func _kill_ids(rows: Array[Dictionary]) -> Array[int]:
 	var ids: Array[int] = []
 	for row: Dictionary in rows:
@@ -151,6 +216,9 @@ func _run() -> void:
 	var repo_dir := checkout.path_join("docs/playtests")
 	IsolatedUserConfig.begin(tag)
 	PlaytestLogger.log_dir = fixture.path_join("raw")
+	GameSettings.set_display({"window_mode": GameSettings.MODE_WINDOWED, "resolution": "1280x720",
+		"max_fps": 60, "vsync": true, "render_scale": 1.0})
+	GameSettings.set_effects_level(1)
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	PlaytestSession.tutorial = false
 	PlaytestSession.intro_seen = true
@@ -202,6 +270,7 @@ func _run() -> void:
 	await _frames(50)
 	var raw_path := logger.log_path
 	var expected_kills := await _exercise_kills(arena, first_path)
+	await _check_perf_config(first_path)
 	logger._write({"event": "sample", "payload": {
 		"local": "opened C:\\Users\\PrivateTester\\file", "log_path": "D:\\temp\\file",
 		"nested": ["/home/private-user/file", "retained"], "physical_keycode": 32,
@@ -257,6 +326,14 @@ func _run() -> void:
 		_check(closed_kills == expected_kills and footer_kills == expected_kills.size(),
 			"%s closed log has exact kills and footer: rows=%s footer=%d" % [
 				"repo" if path == first_path else "raw", closed_kills, footer_kills])
+	_check(_perf_snapshots(raw_path) == _perf_snapshots(first_path),
+		"sanitized and raw FPS samples have the same allowlisted options")
+	await _frames(125)
+	var restarted_samples := _samples(second_path)
+	var restarted_perf := _perf_snapshots(second_path)
+	_check(restarted_samples.size() >= 2 and restarted_samples[0].has("perf_config") and restarted_perf.size() == 1
+		and int(restarted_perf[0].get("max_fps", -1)) == 30 and int(restarted_perf[0].get("effects_level", -1)) == 2,
+		"restart writes a fresh first snapshot using current options, then omits repeats")
 	await _check_abrupt_stop(fixture, checkout)
 	_check(FileAccess.get_file_as_string(first_path) == stopped_first and DirAccess.get_files_at(repo_dir).size() == 3,
 		"stopped child does not overwrite the prior two session files")
