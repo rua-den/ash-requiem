@@ -1,0 +1,119 @@
+name: One-off ASH Windows VM QA
+
+on:
+  push:
+    branches:
+      - qa/windows-a3dc99b
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ash-windows-vm-a3dc99b
+  cancel-in-progress: false
+
+jobs:
+  windows-vm-qa:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      ASH_BASE: a3dc99b5cfbf5a5f7f0c79481bfbc4824ad3dc35
+      ASH_TREE: 92fdfc786f6fff8e2c8d4959b60b908def0ad9c5
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - name: Fetch the reviewed QA driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Fetch exact game snapshot separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: a3dc99b5cfbf5a5f7f0c79481bfbc4824ad3dc35
+          path: pinned-game
+          persist-credentials: false
+      - name: Set up Python for repository tools
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Verify revision and install pinned official Godot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Source = Join-Path $env:GITHUB_WORKSPACE 'pinned-game'
+          if ((git -C $Source rev-parse HEAD) -ne $env:ASH_BASE) { throw 'Unexpected source SHA.' }
+          if ((git -C $Source rev-parse 'HEAD^{tree}') -ne $env:ASH_TREE) { throw 'Unexpected source tree.' }
+
+          $Profile = Join-Path $env:RUNNER_TEMP 'ash-vm-isolated'
+          $Download = Join-Path $env:RUNNER_TEMP 'ash-godot-4.7.2'
+          $env:APPDATA = Join-Path $Profile 'roaming'
+          $env:LOCALAPPDATA = Join-Path $Profile 'local'
+          $TemplateDir = Join-Path $env:APPDATA 'Godot/export_templates/4.7.2.stable'
+          $Evidence = Join-Path $env:RUNNER_TEMP 'ash-vm-evidence'
+          foreach ($Dir in @($env:APPDATA, $env:LOCALAPPDATA, $Download, $TemplateDir, $Evidence)) {
+            New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+          }
+
+          function Save-VerifiedAsset([string]$Name, [string]$Expected) {
+            $Dest = Join-Path $Download $Name
+            $Url = "https://github.com/godotengine/godot-builds/releases/download/$env:GODOT_VERSION/$Name"
+            & curl.exe --silent --show-error --fail --location --retry 2 --connect-timeout 20 --max-time 600 --output $Dest $Url
+            if ($LASTEXITCODE -ne 0) { throw "Godot asset download failed: $Name" }
+            if ((Get-FileHash -LiteralPath $Dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected) {
+              throw "Unexpected SHA-256 for $Name"
+            }
+            return $Dest
+          }
+
+          $EngineZip = Save-VerifiedAsset 'Godot_v4.7.2-stable_win64.exe.zip' '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953'
+          $EngineDir = Join-Path $Download 'engine'
+          Expand-Archive -LiteralPath $EngineZip -DestinationPath $EngineDir
+          $Console = @(Get-ChildItem -LiteralPath $EngineDir -Recurse -File -Filter 'Godot_v4.7.2-stable_win64_console.exe')
+          if ($Console.Count -ne 1) { throw 'Pinned Godot console binary not found.' }
+          $Version = (& $Console[0].FullName --version | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE -ne 0 -or $Version -ne '4.7.2.stable.official.ed1daf0bf') {
+            throw "Unexpected engine version: $Version"
+          }
+
+          $TemplateZip = Save-VerifiedAsset 'Godot_v4.7.2-stable_export_templates.tpz' 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011'
+          $ExpectedFiles = @{
+            'windows_release_x86_64.exe' = 'd34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562'
+            'windows_release_x86_64_console.exe' = '52bdcae9068e8d23b840e5c63b0c1798ffe2cb66144e5c4bc7af11fb8c8600df'
+            'version.txt' = '38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e'
+          }
+          $TemplateArchive = [System.IO.Compression.ZipFile]::OpenRead($TemplateZip)
+          try {
+            foreach ($Name in $ExpectedFiles.Keys) {
+              $Entry = $TemplateArchive.GetEntry("templates/$Name")
+              if ($null -eq $Entry) { throw "Template not present: $Name" }
+              $Dest = Join-Path $TemplateDir $Name
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($Entry, $Dest, $false)
+              if ((Get-FileHash -LiteralPath $Dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedFiles[$Name]) {
+                throw "Unexpected SHA-256 for extracted $Name"
+              }
+            }
+          }
+          finally {
+            $TemplateArchive.Dispose()
+          }
+          @(
+            "ASH_QA_SOURCE=$Source",
+            "ASH_QA_ENGINE=$($Console[0].FullName)",
+            "ASH_QA_EVIDENCE=$Evidence",
+            "APPDATA=$env:APPDATA",
+            "LOCALAPPDATA=$env:LOCALAPPDATA"
+          ) | Out-File -LiteralPath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Run Win64 export, executable launch and focused regressions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & (Join-Path $env:GITHUB_WORKSPACE '.github/windows-qa.ps1') -ProjectRoot $env:ASH_QA_SOURCE -GodotConsole $env:ASH_QA_ENGINE -OutputDir $env:ASH_QA_EVIDENCE
+
+      - name: Save synthetic proof without the game or private data
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ash-windows-vm-proof-a3dc99b
+          path: ${{ runner.temp }}/ash-vm-evidence/windows-qa.json
+          if-no-files-found: warn
+          retention-days: 3
