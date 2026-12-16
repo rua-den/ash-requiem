@@ -56,6 +56,15 @@ The game never stages, commits or pushes. `source_head` is the checkout commit w
 available, not proof of a clean working tree. Packaged games and headless/synthetic
 tests do not write the checkout.
 
+For FPS comparisons, the usual `sample` cadence is about once per simulation second.
+The first sample and the next sample after a change include `perf_config`; when absent,
+reuse the previous snapshot from that run. `window_client_px` and `viewport_texture_px`
+are separate sizes; neither estimates the internal 3D buffer. The scale is the viewport
+setting, and `viewport_scaling_3d_mode_requested` is the selected filter: the backend
+may fall back to another filter. `vsync_mode` is Godot's reported mode (0 Off, 1 On,
+2 Adaptive, 3 Mailbox), not measured synchronization. Headless playtests omit
+display-only values. No adapter identifiers are recorded.
+
 Raw AppData logging stays separate. Never stage or push it: raw diagnostics can include
 physical key details and local paths. Do not add Godot `.import` diffs, unrelated sessions
 or settings files.

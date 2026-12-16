@@ -27,6 +27,13 @@ static var log_dir := LOG_DIR
 static var repo_checkout_fixture := ""
 static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
+const PERF_RENDERER_METHODS := ["forward_plus", "mobile", "gl_compatibility"]
+const PERF_RENDERER_DRIVERS := ["vulkan", "d3d12", "metal", "opengl3", "opengl3_es", "opengl3_angle"]
+const PERF_SCALING_MODES := {
+	Viewport.SCALING_3D_MODE_BILINEAR: "bilinear", Viewport.SCALING_3D_MODE_FSR: "fsr1",
+	Viewport.SCALING_3D_MODE_FSR2: "fsr2", Viewport.SCALING_3D_MODE_METALFX_SPATIAL: "metalfx_spatial",
+	Viewport.SCALING_3D_MODE_METALFX_TEMPORAL: "metalfx_temporal", Viewport.SCALING_3D_MODE_NEAREST: "nearest",
+}
 ## `move_blocked`: a move input held this many ticks while the motor covered less than MOVE_BLOCKED_MIN_M.
 const MOVE_BLOCKED_TICKS := 60
 const MOVE_BLOCKED_MIN_M := 0.15
@@ -44,6 +51,7 @@ var _repo_verify_at_ms := 0
 var _t0_usec := 0
 var _tick := 0
 var _sample_timer := 0.0
+var _last_perf_config: Dictionary = {}
 var _last_player_state := ""
 var _last_decision_key := ""
 var _last_wave := 0
@@ -491,6 +499,40 @@ func _poll_grunts() -> void:
 					"move": String(ev.get("style_event", "")), "player_action": _player_state()})
 			_grunt_hp[id] = hp
 
+## An allowlisted runtime snapshot, not a dump of project settings, hardware or command-line flags.
+func _perf_config(viewport: Viewport) -> Dictionary:
+	var config := {"max_fps": Engine.max_fps, "effects_level": GameSettings.effects_level()}
+	if viewport != null:
+		config["viewport_scale_3d"] = snappedf(viewport.scaling_3d_scale, 0.001)
+		if PERF_SCALING_MODES.has(viewport.scaling_3d_mode):
+			config["viewport_scaling_3d_mode_requested"] = PERF_SCALING_MODES[viewport.scaling_3d_mode]
+	if DisplayServer.get_name() == "headless":
+		return config
+
+	var method := RenderingServer.get_current_rendering_method()
+	var driver := RenderingServer.get_current_rendering_driver_name()
+	if method in PERF_RENDERER_METHODS:
+		config["renderer_method"] = method
+	if driver in PERF_RENDERER_DRIVERS:
+		config["renderer_driver"] = driver
+	if viewport != null:
+		var texture := viewport.get_texture()
+		if texture != null:
+			var output := Vector2i(texture.get_size()) # metadata only; no image readback or guessed 3D buffer size
+			if output.x > 0 and output.y > 0:
+				config["viewport_texture_px"] = [output.x, output.y]
+	var window := get_window()
+	if window != null:
+		var window_id := window.get_window_id()
+		if window_id != DisplayServer.INVALID_WINDOW_ID:
+			var client := DisplayServer.window_get_size(window_id)
+			if client.x > 0 and client.y > 0:
+				config["window_client_px"] = [client.x, client.y]
+				var vsync := DisplayServer.window_get_vsync_mode(window_id)
+				if vsync >= DisplayServer.VSYNC_DISABLED and vsync <= DisplayServer.VSYNC_MAILBOX:
+					config["vsync_mode"] = int(vsync)
+	return config
+
 func _sample(player: Node) -> void:
 	var fps := Engine.get_frames_per_second()
 	_stats.fps_min = minf(_stats.fps_min, fps)
@@ -505,6 +547,10 @@ func _sample(player: Node) -> void:
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"time_scale": Engine.time_scale}
+	var config := _perf_config(get_viewport())
+	if config != _last_perf_config:
+		row["perf_config"] = config
+		_last_perf_config = config
 	if player != null and is_instance_valid(player):
 		row["hp"] = player.get("health")
 		row["state"] = _player_state()
