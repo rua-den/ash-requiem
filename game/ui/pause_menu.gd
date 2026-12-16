@@ -72,7 +72,7 @@ func _ready() -> void:
 	_controls_button = _btn(box, "Controls", _on_controls)
 	if OS.has_feature("editor_runtime"):
 		_log_button = _btn(box, "Export Playtest Log", _export_playtest_log)
-		_log_button.tooltip_text = "Save only this run's Git-ready JSONL snapshot and reveal the file."
+		_log_button.tooltip_text = "Save only this run as a sanitized JSONL in docs/playtests. Git will not stage it automatically."
 		_log_status = Label.new()
 		_log_status.add_theme_font_size_override("font_size", 14)
 		_log_status.add_theme_color_override("font_color", AshUiTheme.MUTED)
@@ -178,13 +178,10 @@ func _export_playtest_log() -> void:
 	var path := playtest_logger.export_snapshot() if playtest_logger != null else ""
 	_log_status.show()
 	if path.is_empty():
-		_log_status.text = "Could not export this run's log."
+		_log_status.text = playtest_logger.export_error if playtest_logger != null else "No current playtest log to export."
 		return
 	print("PLAYTEST_EXPORT %s" % path)
-	if DisplayServer.get_name() == "headless" or OS.shell_show_in_file_manager(path) != OK:
-		_log_status.text = "Saved. See PLAYTEST_EXPORT in Output."
-	else:
-		_log_status.text = "Saved. Add only the selected JSONL to Git."
+	_log_status.text = "Saved: %s" % PlaytestLogger.EXPORT_DIR.path_join(path.get_file())
 
 func open() -> void:
 	if _log_status != null:
