@@ -14,6 +14,7 @@ var _res_opt: OptionButton
 var _scale_opt: OptionButton
 var _vsync_opt: OptionButton
 var _fps_opt: OptionButton
+var _show_fps_button: Button
 var _apply_button: Button
 var _render_label: Label
 var _confirm_box: HBoxContainer
@@ -85,21 +86,9 @@ func _ready() -> void:
 	_rumble_button = _add_button(list, "", _toggle_rumble)
 	_rumble_slider = _add_slider(list, "Rumble intensity", GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)))
 
-	_section(list, "Key bindings")
-	_add_column_heads(list)
-	var group := ""
-	for a in InputSettings.ACTIONS:
-		var wanted := String(KEY_GROUPS.get(a[0], "Other"))
-		if wanted != group:
-			group = wanted
-			var head := Label.new()
-			head.text = AshUiTheme.spaced(group)
-			head.add_theme_font_size_override("font_size", 12)
-			head.add_theme_color_override("font_color", AshUiTheme.EMBER)
-			list.add_child(head)
-		_add_row(list, a[0], a[1])
-
 	_section(list, "Display")
+	_show_fps_button = _add_button(list, "", _toggle_show_fps)
+	_show_fps_button.name = "ShowFps"
 	_mode_opt = _add_option(list, "Window mode")
 	for n in GameSettings.MODE_NAMES:
 		_mode_opt.add_item(n)
@@ -127,6 +116,20 @@ func _ready() -> void:
 	_confirm_box.add_child(_confirm_label)
 	_keep_button = _add_button(_confirm_box, "Keep", _on_keep)
 	_revert_button = _add_button(_confirm_box, "Revert", _on_revert)
+
+	_section(list, "Key bindings")
+	_add_column_heads(list)
+	var group := ""
+	for a in InputSettings.ACTIONS:
+		var wanted := String(KEY_GROUPS.get(a[0], "Other"))
+		if wanted != group:
+			group = wanted
+			var head := Label.new()
+			head.text = AshUiTheme.spaced(group)
+			head.add_theme_font_size_override("font_size", 12)
+			head.add_theme_color_override("font_color", AshUiTheme.EMBER)
+			list.add_child(head)
+		_add_row(list, a[0], a[1])
 
 	_section(list, "Audio")
 	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
@@ -307,6 +310,7 @@ func refresh() -> void:
 		pad_button.text = "Press..." if pad_wait else "Pad"
 		pad_button.disabled = not InputSettings.is_pad_rebindable(action)
 	_refresh_display()
+	_refresh_show_fps()
 	shake_slider.set_value_no_signal(GameSettings.shake_percent())
 	_effects_opt.select(GameSettings.effects_level())
 	_numbers_button.text = "Damage numbers: %s (click to change)" % ("On" if GameSettings.damage_numbers_enabled() else "Off")
@@ -435,6 +439,13 @@ func _process(delta: float) -> void:
 func _toggle_numbers() -> void:
 	GameSettings.set_damage_numbers_enabled(not GameSettings.damage_numbers_enabled())
 	refresh()
+
+func _refresh_show_fps() -> void:
+	_show_fps_button.text = "Show FPS: %s" % ("On" if GameSettings.show_fps_enabled() else "Off")
+
+func _toggle_show_fps() -> void:
+	GameSettings.set_show_fps_enabled(not GameSettings.show_fps_enabled())
+	_refresh_show_fps()
 
 func _toggle_rumble() -> void:
 	GameSettings.set_rumble_enabled(not GameSettings.rumble_enabled())

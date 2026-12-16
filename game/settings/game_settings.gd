@@ -17,6 +17,7 @@ const RENDER_SCALES: Array[float] = [1.0, 0.85, 0.7]
 const FPS_OPTIONS: Array[int] = [30, 60, 120, 144, 0]  # 0 = unlimited
 const NATIVE := "native"
 const DEFAULT_FPS := 60
+const FPS_COUNTER_GROUP := &"ash_fps_counter"
 
 ## Tests set this to fake the screen size (Vector2i.ZERO = ask DisplayServer).
 static var screen_size_override := Vector2i.ZERO
@@ -90,6 +91,16 @@ static func damage_numbers_enabled() -> bool:
 
 static func set_damage_numbers_enabled(on: bool) -> void:
 	_store("damage_numbers", on)
+
+## An immediate HUD preference, independent of applying/confirming display-mode changes.
+static func show_fps_enabled() -> bool:
+	return bool(_cached("show_fps", false))
+
+static func set_show_fps_enabled(on: bool) -> void:
+	_store("show_fps", on)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.call_group(FPS_COUNTER_GROUP, "set_fps_counter_enabled", show_fps_enabled())
 
 ## Gamepad rumble: on/off plus intensity 0..100 % (default on, 100 %).
 static func rumble_enabled() -> bool:
