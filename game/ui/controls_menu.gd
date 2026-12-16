@@ -332,7 +332,7 @@ static func how_to_text() -> String:
 		"Elites have a posture bar: fill it to BREAK them; an Issen on a broken elite executes it.",
 		"WEAPONS: you carry 2 (pick them in Pause > Loadout). %s switches instantly; switching right after a hit keeps the combo going." % InputSettings.get_binding_text("weapon_switch"),
 		"Radiant Fists: hold %s to charge (3 levels). Ember & Rime: fire burns, ice chills, mixing them shatters. Gravechain: neutral %s grapples (pulls grunts in, pulls you to elites)." % [k, k],
-		"CHARACTERS (Training: all unlocked): %s uses the character ability. Kagari: ward that slows enemies, perfect guard heals. Nokori: blink behind a target for a crit window, kills while dodging refund a dodge." % InputSettings.get_binding_text("character_ability"),
+		"CHARACTERS: %s uses Kagari's Sigil Ward to slow enemies. Her perfect guards heal. Kane has no active ability; his execution slow-motion lasts longer." % InputSettings.get_binding_text("character_ability"),
 		"Esc pauses.",
 	])
 

@@ -40,3 +40,19 @@ Run the focused commands from the repository root with `GODOT_BIN` set to the Go
 The [playtest smokes](../tests/playtest/) use shared [fixtures](../tests/playtest/support/). New smokes extend `SmokeBase` (`support/smoke_base.gd`). `python scripts/run_smokes.py --jobs 4` runs them in parallel, with one `user://` per job. Normal PLAY arena smokes set `PlaytestSession.intro_seen = true` before loading the arena unless they exercise the intro. See also the [capture scripts](../tests/tools/capture/), [authoring tools](../tests/tools/authoring/), and [diagnostics](../tests/tools/diagnostics/).
 
 For a compact module and dependency overview, run `python scripts/inspect_architecture.py --summary`. Use `--ref <commit>` to inspect an earlier revision.
+
+### Sharing an Editor playtest
+
+Run the project from Godot, play the scenario, then press **Esc → Export Playtest Log** before
+stopping. A sanitized snapshot for that run appears directly in the project's
+`docs/playtests/` folder and Git Changes. The game shows the repo-relative filename and
+prints the full path as `PLAYTEST_EXPORT` in Output. It does not stage, commit, or push.
+The file omits local paths and physical keys. Its `source_head` is the Git
+checkout commit when available, not proof of a clean working tree. The active log keeps running
+after export; export again for a newer snapshot without overwriting the first one.
+
+F8 stops the session. If you stopped before exporting, rerun the scenario and choose
+**Esc → Export Playtest Log** before stopping. Do not stage or push passive logs from
+AppData: they can contain physical keys and private paths. Stage only the sanitized
+`docs/playtests/*.jsonl` snapshot on your QA branch, never Godot `.import` diffs,
+unrelated sessions, or settings files.

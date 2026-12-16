@@ -43,7 +43,12 @@ func _run() -> void:
 	CharacterRegistry.config_path = "user://hair_smoke.cfg"
 	PlaytestSession.intro_seen = true
 	var female_seen := 0
-	for skin in SkinRegistry.all():
+	# Keep cover for the shared braid geometry without adding its archived fighter to the roster.
+	var nokori := load("res://game/characters/skins/data/nokori_ragged.tres") as SkinDef
+	var geometry_skins: Array[SkinDef] = SkinRegistry.all().duplicate()
+	if nokori != null:
+		geometry_skins.append(nokori)
+	for skin in geometry_skins:
 		if skin.model_family != SkinDef.FAMILY_QUATERNIUS:
 			continue
 		var model := SkinRegistry.build_model(skin) as SuperheroCharacterModel
@@ -105,7 +110,6 @@ func _run() -> void:
 	_check(female_seen >= 2, "both female skins were checked (%d)" % female_seen)
 	# The two female variants produce different hair (ponytail vs braid) and the meshes are cached across builds.
 	var kagari := SkinRegistry.get_skin(&"kagari_hood")
-	var nokori := SkinRegistry.get_skin(&"nokori_ragged")
 	_check(kagari != null and nokori != null and kagari.armor_variant != nokori.armor_variant, "Kagari and Nokori use different kit variants")
 	var cache_before := AshArmorKit._mesh_cache.size()
 	var again := SkinRegistry.build_model(kagari) as SuperheroCharacterModel

@@ -33,10 +33,14 @@ func _press(action: StringName) -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	IsolatedUserConfig.begin("character_arena_check")
-	var ids: Array = [args[0]] if args.size() > 0 else ["ronin", "kagari", "nokori"]
+	var ids: Array = [args[0]] if args.size() > 0 else CharacterRegistry.ids()
 	for id in ids:
 		PlaytestSession.mode = PlaytestSession.Mode.TRAINING
-		CharacterRegistry.select(StringName(id))
+		if not CharacterRegistry.select(StringName(id)):
+			push_error("Fighter is not in the active roster: %s" % id)
+			IsolatedUserConfig.end()
+			quit(1)
+			return
 		print("CHECK start ", id)
 		var arena: Node = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 		root.add_child(arena)

@@ -27,6 +27,7 @@ var _launcher_press_tick := -1000
 var _slam_press_tick := -1000
 var _launcher_instance := -1
 var _launcher_hit_tick := -1000
+var _launcher_jump_queued := false
 var _marker: AshGroundMarker
 var _jump_press_tick := -1000
 var _jump_used := false
@@ -135,12 +136,22 @@ func decide(dir: Vector3) -> Variant:
 func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	var fresh_press := tick - _launcher_press_tick <= BUFFER_TICKS
 	if runner.current_action_id == AshAerialMoveset.LAUNCHER and runner.instance_id == _launcher_instance:
+		# Latch a tap for this launcher only, so startup + local hitstop cannot eat a follow input.
+		var guard_held: bool = _p.collector.get_held(&"guard")
+		if guard_held:
+			_jump_press_tick = -1000
+			_launcher_jump_queued = false
+		elif tick - _jump_press_tick <= jump_tuning.buffer_ticks:
+			_launcher_jump_queued = true
 		if _p._hit_instance_id == runner.instance_id and not _hitstop_held():
 			var window := int(round(tuning.follow_jump_window_seconds * TICKS_PER_SECOND))
-			if tick - _launcher_hit_tick <= window and (fresh_press or _p.collector.get_held(&"launcher")):
-				_follow_jump()
-				return {}
+			if tick - _launcher_hit_tick <= window:
+				var hitbox: MeleeHitbox = _p.melee_hitbox
+				var follow_space: bool = _launcher_jump_queued and not guard_held and hitbox != null and hitbox.confirms_lift(runner.instance_id)
+				if fresh_press or _p.collector.get_held(&"launcher") or follow_space:
+					return _follow_jump()
 		return null
+	_launcher_jump_queued = false
 	if _jump_wanted(tick):
 		_start_jump(dir)
 		return {}
@@ -179,11 +190,14 @@ func _start_jump(dir: Vector3) -> void:
 	motor.air_drift = dir * tuning.air_move_speed_mps
 	_p.aerial_event.emit(&"jump", {"coyote": not motor.is_on_floor()})
 
-func _follow_jump() -> void:
+func _follow_jump() -> Dictionary:
+	_launcher_jump_queued = false
+	_jump_press_tick = -1000
 	_p._runner_reset("follow_jump")
 	_p.motor.launch(tuning.follow_jump_velocity_mps)
 	follow_jumps += 1
 	_p.aerial_event.emit(&"follow_jump", {})
+	return {}
 
 func _decide_airborne(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	var motor: AshPlayerMotor = _p.motor
@@ -302,6 +316,8 @@ func reset_air_state() -> void:
 	air_hits = 0
 	_launcher_press_tick = -1000
 	_slam_press_tick = -1000
+	_jump_press_tick = -1000
+	_launcher_jump_queued = false
 	jumping = false
 	_jump_rising = false
 	var motor: AshPlayerMotor = _p.motor

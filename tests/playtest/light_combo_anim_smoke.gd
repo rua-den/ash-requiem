@@ -25,18 +25,18 @@ func _run() -> void:
 	await _spawn(&"katana")
 	await _light_chain("generic katana", BLADE_ACTIONS, ["light_opener_anim", "light_follow_anim", "light_finish_anim"])
 
-	for fighter: StringName in [&"ronin", &"warden"]:
+	for fighter: StringName in CharacterRegistry.ids():
 		await _spawn(&"katana", fighter)
 		_check(_player.get_meta(&"character_id") == fighter and _model != null and _model.animator is SuperheroAnimator, "%s default skeletal skin" % fighter)
 		await _light_chain("%s katana" % fighter, BLADE_ACTIONS, BLADE_CLIPS)
 		if _model != null:
 			_blade_arcs(fighter)
 
-	await _spawn(&"twin_blades", &"warden")
+	await _spawn(&"twin_blades", &"ronin")
 	await _light_chain("twin blades", [&"twin_blades_light_1", &"twin_blades_light_2", &"twin_blades_light_3"], ["Sword_Attack", "Punch_Jab", "Sword_Finishing_Cut"])
-	await _spawn(&"gauntlets", &"warden")
+	await _spawn(&"gauntlets", &"ronin")
 	await _light_chain("gauntlets", [&"gauntlets_light_1", &"gauntlets_light_2", &"gauntlets_light_3"], ["Punch_Jab", "Punch_Cross", "Punch_Jab"])
-	await _spawn(&"chain_whip", &"warden")
+	await _spawn(&"chain_whip", &"ronin")
 	await _light_chain("chain whip", [&"chain_whip_light_1", &"chain_whip_light_2", &"chain_whip_light_3"], BLADE_CLIPS)
 	await _bow_shots()
 	IsolatedUserConfig.end()
@@ -106,7 +106,7 @@ func _tip_at(clip_name: String, fraction: float) -> Vector3:
 
 
 func _bow_shots() -> void:
-	await _spawn(&"bow", &"warden")
+	await _spawn(&"bow", &"ronin")
 	var rig := _player.find_child("BowRig", true, false) as BowRig
 	_check(rig != null and _model != null and _model.bow_pose != null, "bow keeps its archery rig and skeletal IK")
 	if rig == null or _model == null:

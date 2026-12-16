@@ -196,7 +196,7 @@ func open(p_mode: int) -> void:
 		back_button.grab_focus.call_deferred()
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
-	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   FIGHTERS UNLOCK THROUGH THE STORY"
+	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   CHOOSE YOUR FIGHTER"
 	_hint.text = "%s / %s  or  Up / Down  choose     PgUp / PgDn  or  LB / RB  skin     Enter / %s  select     Continue  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
 	status.text = ""
 	visible = true
@@ -204,6 +204,7 @@ func open(p_mode: int) -> void:
 	var idx := maxi(CharacterRegistry.ids().find(focus_id), 0)
 	_chosen_id = focus_id
 	_set_cursor(idx)
+	_refresh_chosen()
 	_refresh_continue()
 	cards[idx].grab_focus.call_deferred()
 

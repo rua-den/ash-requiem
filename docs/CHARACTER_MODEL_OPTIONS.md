@@ -23,7 +23,15 @@ Nothing in the CC0 library is a drop-in dark-fantasy hero. The Quaternius Superh
 
 Total estimate: 9 to 10 working days for one polished hero plus two variants, with a first presentable armored hero after about 4 days. Risk: procedural armor reads as blocky next to the realistic body; mitigate with strong silhouettes and the shader, or accept a stylized (low-poly faceted) body by decimating the base mesh.
 
-## Status: playable Warden (2026-12-11)
+## Active roster (2026-12-16)
+
+Kane and Kagari are the only playable fighters. Kane uses the original `ronin`
+save ID and the shared Quaternius scene `warden_rigged.tscn`. Kagari is available
+in Play and Training. Retired Warden/Nokori selections resolve to Kane without
+editing the existing save; preserved models and definitions are not roster
+entries. Current rig smoke: `tests/playtest/kane_character_smoke.gd`.
+
+## Historical status: playable Warden (2026-12-11)
 
 `warden` is the fourth playable character on the Quaternius body (`game/characters/data/warden.tres`, model `warden_rigged.tscn`, `SuperheroCharacterModel` + `SuperheroAnimator`, `WardenKit`). Unlocked by default, passive "Steadfast" (perfect guard heals 4 HP), mid stats not above the existing three. Smoke: `tests/playtest/warden_character_smoke.gd`; capture: `tests/tools/capture/warden_capture.gd`.
 

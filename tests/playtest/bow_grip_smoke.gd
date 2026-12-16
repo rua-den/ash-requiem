@@ -100,8 +100,9 @@ func _run() -> void:
 	_arena.ready_ok = false
 	await _frames(12)
 	_player = _arena.player
-	for character in ["ronin", "warden", "kagari", "nokori"]:
-		CharacterRegistry.apply_to(_player, StringName(character))
+	for id: StringName in CharacterRegistry.ids():
+		var character := String(id)
+		CharacterRegistry.apply_to(_player, id)
 		_player.set_loadout(WeaponRegistry.build_loadout([&"bow"]))
 		_player.reset_player()
 		_player.get_node("Motor").global_position = Vector3(0, 0.9, 0)

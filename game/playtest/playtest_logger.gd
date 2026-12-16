@@ -5,8 +5,16 @@ extends Node
 # On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
 
 const LOG_DIR := "user://playtest_logs"
+const EXPORT_DIR := "docs/playtests"
+const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name"]
+const AERIAL_EVENTS := [&"launcher", &"jump", &"follow_jump", &"slam_start", &"slam_land"]
+## Source build only: exact Git HEAD checked once per game process, not a claim the working tree is clean.
+static var _read_editor_revision := false
+static var _editor_revision := ""
 ## Tests point this elsewhere so scripted sessions never fill the owner's real log folder.
 static var log_dir := LOG_DIR
+## Tests use a disposable checkout instead of writing to the real project.
+static var export_checkout_override := ""
 static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
 ## `move_blocked`: a move input held this many ticks while the motor covered less than MOVE_BLOCKED_MIN_M.
@@ -16,6 +24,7 @@ const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J"
 
 var arena: Node
 var log_path := ""
+var export_error := ""
 var _file: FileAccess
 var _t0_usec := 0
 var _tick := 0
@@ -49,15 +58,179 @@ func _ready() -> void:
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	_serial += 1
 	log_path = "%s/session_%s%s.jsonl" % [log_dir, stamp, "" if _serial == 1 else "_%d" % _serial]
+	while FileAccess.file_exists(log_path):
+		_serial += 1
+		log_path = "%s/session_%s_%d.jsonl" % [log_dir, stamp, _serial]
 	_file = FileAccess.open(log_path, FileAccess.WRITE)
 	_t0_usec = Time.get_ticks_usec()
 	var abs_path := ProjectSettings.globalize_path(log_path)
 	print("PLAYTEST_LOG %s" % abs_path)
-	_write({"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
-		"log_path": abs_path, "godot": Engine.get_version_info().get("string", ""),
-		"os": OS.get_name(), "max_fps": Engine.max_fps, "physics_ticks": Engine.physics_ticks_per_second})
+	var header := {"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
+		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
+		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
+	var revision := _source_revision()
+	if not revision.is_empty():
+		header["source_head"] = revision
+	_write(header)
+	if _file != null:
+		_file.flush()
+
+## Read HEAD locally when the editor runs from a Git checkout. No shell, credentials, or network.
+static func _source_revision() -> String:
+	if not OS.has_feature("editor_runtime"):
+		return ""
+	if not _read_editor_revision:
+		_read_editor_revision = true
+		_editor_revision = _git_head(ProjectSettings.globalize_path("res://"))
+	return _editor_revision
+
+static func _git_metadata_dir(project_dir: String) -> String:
+	var git_dir := project_dir.path_join(".git")
+	if FileAccess.file_exists(git_dir):
+		var link := FileAccess.get_file_as_string(git_dir).strip_edges()
+		if not link.begins_with("gitdir: "):
+			return ""
+		var destination := link.trim_prefix("gitdir: ")
+		git_dir = destination if destination.is_absolute_path() else project_dir.path_join(destination)
+	return git_dir if FileAccess.file_exists(git_dir.path_join("HEAD")) else ""
+
+static func _git_head(project_dir: String) -> String:
+	var git_dir := _git_metadata_dir(project_dir)
+	if git_dir.is_empty():
+		return ""
+	var revision := FileAccess.get_file_as_string(git_dir.path_join("HEAD")).strip_edges()
+	if not revision.begins_with("ref: "):
+		return revision if _is_sha(revision) else ""
+	var ref := revision.trim_prefix("ref: ")
+	if not ref.begins_with("refs/") or ".." in ref or "\\" in ref:
+		return ""
+	var common_dir := git_dir
+	if FileAccess.file_exists(git_dir.path_join("commondir")):
+		var common := FileAccess.get_file_as_string(git_dir.path_join("commondir")).strip_edges()
+		common_dir = common if common.is_absolute_path() else git_dir.path_join(common)
+	var loose_ref := common_dir.path_join(ref)
+	if FileAccess.file_exists(loose_ref):
+		revision = FileAccess.get_file_as_string(loose_ref).strip_edges()
+		return revision if _is_sha(revision) else ""
+	var packed_refs := common_dir.path_join("packed-refs")
+	if FileAccess.file_exists(packed_refs):
+		for line in FileAccess.get_file_as_string(packed_refs).split("\n", false):
+			var entry := line.strip_edges().split(" ", false, 1)
+			if entry.size() == 2 and entry[1] == ref and _is_sha(entry[0]):
+				return entry[0]
+	return ""
+
+static func _is_sha(value: String) -> bool:
+	return value.length() in [40, 64] and value.is_valid_hex_number(false) and not value.begins_with("-") and not value.begins_with("+")
+
+## Explicit Editor action: save a sanitized snapshot of just this session to the Git checkout.
+## Passive logging stays in user:// and this does not stage, commit, push, or run a Git command.
+func export_snapshot() -> String:
+	export_error = ""
+	if not OS.has_feature("editor_runtime"):
+		return _export_failed("Export is only available when running from Godot Editor.")
+	if _file == null or log_path.is_empty():
+		return _export_failed("No current playtest log to export.")
+	var checkout := ProjectSettings.globalize_path("res://") if export_checkout_override.is_empty() else export_checkout_override
+	if _git_metadata_dir(checkout).is_empty():
+		return _export_failed("Open the project from a Git checkout to export.")
+	var export_dir := _make_repo_export_dir(checkout)
+	if export_dir.is_empty():
+		return _export_failed("Cannot write docs/playtests in this checkout.")
+	_file.flush()
+	var source := FileAccess.open(log_path, FileAccess.READ)
+	if source == null:
+		return _export_failed("Cannot read this session's raw log.")
+	# The ignored temporary file keeps partial or malformed content out of Git Changes.
+	var temp_path := export_dir.path_join(".session_%d_%d.tmp" % [OS.get_process_id(), Time.get_ticks_usec()])
+	var target := FileAccess.open(temp_path, FileAccess.WRITE)
+	if target == null:
+		return _export_failed("Cannot write docs/playtests in this checkout.")
+	var written := _write_sanitized_snapshot(source, target)
+	target.flush()
+	written = written and target.get_error() == OK
+	target.close()
+	if not written:
+		DirAccess.remove_absolute(temp_path)
+		return _export_failed("Log export failed; no snapshot was saved.")
+	var export_path := _next_export_path(export_dir)
+	if DirAccess.rename_absolute(temp_path, export_path) != OK:
+		DirAccess.remove_absolute(temp_path)
+		return _export_failed("Cannot save the snapshot in docs/playtests.")
+	return export_path
+
+func _export_failed(message: String) -> String:
+	export_error = message
+	return ""
+
+static func _make_repo_export_dir(checkout: String) -> String:
+	var repo := DirAccess.open(checkout)
+	if repo == null or repo.is_link("docs"):
+		return ""
+	var docs_path := checkout.path_join("docs")
+	if DirAccess.make_dir_recursive_absolute(docs_path) != OK:
+		return ""
+	var docs := DirAccess.open(docs_path)
+	if docs == null or docs.is_link("playtests"):
+		return ""
+	var export_dir := checkout.path_join(EXPORT_DIR)
+	return export_dir if DirAccess.make_dir_recursive_absolute(export_dir) == OK else ""
+
+func _next_export_path(export_dir: String) -> String:
+	var name := log_path.get_file()
+	var directory := DirAccess.open(export_dir)
+	var export_path := export_dir.path_join(name)
+	var already_exported := 0
+	while FileAccess.file_exists(export_path) or DirAccess.dir_exists_absolute(export_path) or (directory != null and directory.is_link(name)):
+		already_exported += 1
+		name = "%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported]
+		export_path = export_dir.path_join(name)
+	return export_path
+
+func _write_sanitized_snapshot(source: FileAccess, target: FileAccess) -> bool:
+	var parser := JSON.new()
+	while source.get_position() < source.get_length():
+		if parser.parse(source.get_line()) != OK or not (parser.data is Dictionary):
+			return false
+		var event := parser.data as Dictionary
+		# Share gameplay actions only, never physical key names or unbound key presses.
+		if event.get("event", "") == "key":
+			if String(event.get("action", "")).is_empty():
+				continue
+			event.erase("key")
+		if not target.store_line(JSON.stringify(_safe_export_value(event))):
+			return false
+	var row := {"event": "session_snapshot", "tick": _tick, "t": snappedf(_t(), 0.001), "summary": _summary()}
+	return target.store_line(JSON.stringify(_safe_export_value(row)))
+
+## Keep only telemetry values; never leak a local/UNC path if a later diagnostic adds one.
+static func _safe_export_value(value: Variant) -> Variant:
+	if value is Dictionary:
+		var row: Dictionary = {}
+		for field: Variant in value:
+			var key := str(field)
+			if _safe_export_string(key) and key.to_lower() not in PRIVATE_FIELDS:
+				row[key] = _safe_export_value(value[field])
+		return row
+	if value is Array:
+		var items: Array = []
+		for item: Variant in value:
+			items.append(_safe_export_value(item))
+		return items
+	if value is String and not _safe_export_string(value):
+		return "[local path omitted]"
+	return value
+
+static func _safe_export_string(value: String) -> bool:
+	# Authored telemetry labels never need path separators.
+	# Percentages and simple dotted ids are left intact; this also filters embedded drive/UNC paths.
+	return "/" not in value and "\\" not in value
 
 func bind_player(player: Node) -> void:
+	if player.has_signal("aerial_event"):
+		player.connect("aerial_event", _on_aerial_event.bind(player))
+	if player.has_signal("landed"):
+		player.connect("landed", _on_landed.bind(player))
 	if player.has_signal("damaged"):
 		player.connect("damaged", _on_player_damaged)
 	if player.has_signal("died"):
@@ -70,6 +243,23 @@ func bind_player(player: Node) -> void:
 		player.connect("issen_chain", _on_issen_chain)
 	if player.has_signal("weapon_log"):
 		player.connect("weapon_log", _on_weapon_log)
+
+func _on_aerial_event(kind: StringName, data: Dictionary, player: Node) -> void:
+	if kind not in AERIAL_EVENTS:
+		return
+	var row := {"event": "aerial", "kind": String(kind), "weapon": _weapon_id(player)}
+	match kind:
+		&"jump": row["coyote"] = bool(data.get("coyote", false))
+		&"slam_start": row["height_m"] = snappedf(float(data.get("height", 0.0)), 0.01)
+		&"slam_land": row["hits"] = int(data.get("hits", 0))
+		&"launcher": row["instance"] = int(data.get("instance", -1))
+	_write(row)
+
+func _on_landed(fall_speed: float, player: Node) -> void:
+	_write({"event": "aerial", "kind": "landed", "weapon": _weapon_id(player), "fall_speed_mps": snappedf(fall_speed, 0.01)})
+
+func _weapon_id(player: Node) -> String:
+	return String(player.get_feedback_state().get("weapon_id", "")) if player.has_method("get_feedback_state") else ""
 
 ## weapon_switch{from,to,cancel,carry_step,player_state}, weapon_charge_release{weapon,level}, grapple{response,target}, loadout_set{slots}.
 func _on_weapon_log(event: String, data: Dictionary) -> void:
@@ -317,14 +507,17 @@ func _on_player_died() -> void:
 func _exit_tree() -> void:
 	if _file == null:
 		return
+	_write({"event": "session_end", "summary": _summary()})
+	_file.flush()
+	_file.close()
+	_file = null
+
+func _summary() -> Dictionary:
 	var summary := _stats.duplicate(true)
 	summary["fps_avg"] = snappedf(_stats.fps_sum / maxf(_stats.fps_samples, 1), 0.1)
 	summary.erase("fps_sum")
 	summary["duration_s"] = snappedf(_t(), 0.1)
-	_write({"event": "session_end", "summary": summary})
-	_file.flush()
-	_file.close()
-	_file = null
+	return summary
 
 static func _v(p: Vector3) -> Array:
 	return [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)]
