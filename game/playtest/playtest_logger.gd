@@ -5,7 +5,7 @@ extends Node
 # On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
 
 const LOG_DIR := "user://playtest_logs"
-const EXPORT_DIR := "user://playtest_exports"
+const EXPORT_DIR := "docs/playtests"
 const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name"]
 const AERIAL_EVENTS := [&"launcher", &"jump", &"follow_jump", &"slam_start", &"slam_land"]
 ## Source build only: exact Git HEAD checked once per game process, not a claim the working tree is clean.
@@ -13,7 +13,8 @@ static var _read_editor_revision := false
 static var _editor_revision := ""
 ## Tests point this elsewhere so scripted sessions never fill the owner's real log folder.
 static var log_dir := LOG_DIR
-static var export_dir := EXPORT_DIR
+## Tests use a disposable checkout instead of writing to the real project.
+static var export_checkout_override := ""
 static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
 ## `move_blocked`: a move input held this many ticks while the motor covered less than MOVE_BLOCKED_MIN_M.
@@ -23,6 +24,7 @@ const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J"
 
 var arena: Node
 var log_path := ""
+var export_error := ""
 var _file: FileAccess
 var _t0_usec := 0
 var _tick := 0
@@ -82,7 +84,7 @@ static func _source_revision() -> String:
 		_editor_revision = _git_head(ProjectSettings.globalize_path("res://"))
 	return _editor_revision
 
-static func _git_head(project_dir: String) -> String:
+static func _git_metadata_dir(project_dir: String) -> String:
 	var git_dir := project_dir.path_join(".git")
 	if FileAccess.file_exists(git_dir):
 		var link := FileAccess.get_file_as_string(git_dir).strip_edges()
@@ -90,10 +92,13 @@ static func _git_head(project_dir: String) -> String:
 			return ""
 		var destination := link.trim_prefix("gitdir: ")
 		git_dir = destination if destination.is_absolute_path() else project_dir.path_join(destination)
-	var head_file := git_dir.path_join("HEAD")
-	if not FileAccess.file_exists(head_file):
+	return git_dir if FileAccess.file_exists(git_dir.path_join("HEAD")) else ""
+
+static func _git_head(project_dir: String) -> String:
+	var git_dir := _git_metadata_dir(project_dir)
+	if git_dir.is_empty():
 		return ""
-	var revision := FileAccess.get_file_as_string(head_file).strip_edges()
+	var revision := FileAccess.get_file_as_string(git_dir.path_join("HEAD")).strip_edges()
 	if not revision.begins_with("ref: "):
 		return revision if _is_sha(revision) else ""
 	var ref := revision.trim_prefix("ref: ")
@@ -118,47 +123,85 @@ static func _git_head(project_dir: String) -> String:
 static func _is_sha(value: String) -> bool:
 	return value.length() in [40, 64] and value.is_valid_hex_number(false) and not value.begins_with("-") and not value.begins_with("+")
 
-## Export an immutable snapshot of only this session, separate from raw logs and the source checkout.
-## Session diagnostics omit the absolute log path; it is revealed locally, never encoded in the JSONL.
+## Explicit Editor action: save a sanitized snapshot of just this session to the Git checkout.
+## Passive logging stays in user:// and this does not stage, commit, push, or run a Git command.
 func export_snapshot() -> String:
+	export_error = ""
+	if not OS.has_feature("editor_runtime"):
+		return _export_failed("Export is only available when running from Godot Editor.")
 	if _file == null or log_path.is_empty():
-		return ""
+		return _export_failed("No current playtest log to export.")
+	var checkout := ProjectSettings.globalize_path("res://") if export_checkout_override.is_empty() else export_checkout_override
+	if _git_metadata_dir(checkout).is_empty():
+		return _export_failed("Open the project from a Git checkout to export.")
+	var export_dir := _make_repo_export_dir(checkout)
+	if export_dir.is_empty():
+		return _export_failed("Cannot write docs/playtests in this checkout.")
 	_file.flush()
 	var source := FileAccess.open(log_path, FileAccess.READ)
-	if source == null or DirAccess.make_dir_recursive_absolute(export_dir) != OK:
-		return ""
-	var export_path := export_dir.path_join(log_path.get_file())
-	var already_exported := 0
-	while FileAccess.file_exists(export_path):
-		already_exported += 1
-		export_path = export_dir.path_join("%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported])
-	var target := FileAccess.open(export_path, FileAccess.WRITE)
+	if source == null:
+		return _export_failed("Cannot read this session's raw log.")
+	# The ignored temporary file keeps partial or malformed content out of Git Changes.
+	var temp_path := export_dir.path_join(".session_%d_%d.tmp" % [OS.get_process_id(), Time.get_ticks_usec()])
+	var target := FileAccess.open(temp_path, FileAccess.WRITE)
 	if target == null:
+		return _export_failed("Cannot write docs/playtests in this checkout.")
+	var written := _write_sanitized_snapshot(source, target)
+	target.flush()
+	written = written and target.get_error() == OK
+	target.close()
+	if not written:
+		DirAccess.remove_absolute(temp_path)
+		return _export_failed("Log export failed; no snapshot was saved.")
+	var export_path := _next_export_path(export_dir)
+	if DirAccess.rename_absolute(temp_path, export_path) != OK:
+		DirAccess.remove_absolute(temp_path)
+		return _export_failed("Cannot save the snapshot in docs/playtests.")
+	return export_path
+
+func _export_failed(message: String) -> String:
+	export_error = message
+	return ""
+
+static func _make_repo_export_dir(checkout: String) -> String:
+	var repo := DirAccess.open(checkout)
+	if repo == null or repo.is_link("docs"):
 		return ""
+	var docs_path := checkout.path_join("docs")
+	if DirAccess.make_dir_recursive_absolute(docs_path) != OK:
+		return ""
+	var docs := DirAccess.open(docs_path)
+	if docs == null or docs.is_link("playtests"):
+		return ""
+	var export_dir := checkout.path_join(EXPORT_DIR)
+	return export_dir if DirAccess.make_dir_recursive_absolute(export_dir) == OK else ""
+
+func _next_export_path(export_dir: String) -> String:
+	var name := log_path.get_file()
+	var directory := DirAccess.open(export_dir)
+	var export_path := export_dir.path_join(name)
+	var already_exported := 0
+	while FileAccess.file_exists(export_path) or DirAccess.dir_exists_absolute(export_path) or (directory != null and directory.is_link(name)):
+		already_exported += 1
+		name = "%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported]
+		export_path = export_dir.path_join(name)
+	return export_path
+
+func _write_sanitized_snapshot(source: FileAccess, target: FileAccess) -> bool:
+	var parser := JSON.new()
 	while source.get_position() < source.get_length():
-		var line := source.get_line()
-		var event: Variant = JSON.parse_string(line)
-		if not (event is Dictionary):
-			target.close()
-			DirAccess.remove_absolute(export_path)
-			return ""
+		if parser.parse(source.get_line()) != OK or not (parser.data is Dictionary):
+			return false
+		var event := parser.data as Dictionary
 		# Share gameplay actions only, never physical key names or unbound key presses.
 		if event.get("event", "") == "key":
 			if String(event.get("action", "")).is_empty():
 				continue
 			event.erase("key")
 		if not target.store_line(JSON.stringify(_safe_export_value(event))):
-			target.close()
-			DirAccess.remove_absolute(export_path)
-			return ""
+			return false
 	var row := {"event": "session_snapshot", "tick": _tick, "t": snappedf(_t(), 0.001), "summary": _summary()}
-	if not target.store_line(JSON.stringify(_safe_export_value(row))):
-		target.close()
-		DirAccess.remove_absolute(export_path)
-		return ""
-	target.flush()
-	target.close()
-	return ProjectSettings.globalize_path(export_path)
+	return target.store_line(JSON.stringify(_safe_export_value(row)))
 
 ## Keep only telemetry values; never leak a local/UNC path if a later diagnostic adds one.
 static func _safe_export_value(value: Variant) -> Variant:
