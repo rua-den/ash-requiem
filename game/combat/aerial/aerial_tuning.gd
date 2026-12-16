@@ -48,6 +48,8 @@ static func shared() -> AshAerialTuning:
 @export var follow_jump_velocity_mps := 9.5
 ## Window after the launcher hit confirms in which a repeat press (or a held launcher) jumps.
 @export var follow_jump_window_seconds := 0.4
+## Fresh Jump only, after the same launcher finishes naturally with a victim still airborne.
+@export_range(0, 12, 1) var follow_jump_grace_ticks: int = 0
 @export var player_hang_gravity_scale := 0.1
 @export var player_hang_seconds := 0.45
 @export var player_hang_decay := 0.75

@@ -92,6 +92,7 @@ func _run() -> void:
 	await _caster_tests()
 	await _player_route_tests()
 	await _launcher_space_tests()
+	await _launcher_grace_tests()
 	await _weapon_fallback_tests()
 
 	print("aerial smoke: %d failure(s)" % _fail)
@@ -330,7 +331,8 @@ func _launcher_space_tests() -> void:
 				press_tick = _player.physics_tick
 				_device_tap(KEY_SPACE)
 			"late":
-				await _step(39)
+				await _wait_until(func() -> bool: return _player.action_runner.current_action == null, 50)
+				await _step(8)
 				press_tick = _player.physics_tick
 				_device_tap(KEY_SPACE)
 			"pooled":
@@ -365,7 +367,7 @@ func _launcher_space_tests() -> void:
 				var receiver := target.get_node("HitReceiver") as HitReceiver
 				_check(receiver.hit_count == 1 and not target.is_airborne(), "the intact elite was hit but never lifted")
 			elif route == "late":
-				_check(aerial.jumps == 1, "after launcher ends Space remains a normal jump")
+				_check(aerial.jumps == 1, "after the follow grace expires Space remains a normal jump")
 			elif route == "whiff":
 				target = _enemy(GRUNT, Vector3(0, 0, -1.3), 441)
 				await _step(4)
@@ -374,6 +376,100 @@ func _launcher_space_tests() -> void:
 				_check(target.is_airborne() and aerial.launchers == 2 and aerial.follow_jumps == 0, "Space buffered on a whiff never carries into a later confirmed launcher")
 		if target != null:
 			target.queue_free()
+		_player.queue_free()
+		await _step(2)
+
+## Owner route: Bow -> Chain Whip, launch and release, then Space after the runner went idle.
+## The old window was already closed here despite the same victim visibly staying airborne.
+func _launcher_grace_tests() -> void:
+	for route: String in ["owner", "last_recovery", "boundary", "expired", "whiff_other", "elite", "parked", "killed", "landed", "swapped", "new_action", "stale_hold", "guard", "late_o"]:
+		_player = _new_player()
+		_player.set_loadout(WeaponRegistry.build_loadout([&"bow", &"chain_whip"]))
+		await _step(8)
+		_device_tap(KEY_TAB)
+		await _step(9)
+		_check(_player.active_weapon().id == &"chain_whip", "%s: Bow switched to Chain Whip" % route)
+		var target_position := Vector3(0, 0, 5.0) if route == "whiff_other" else Vector3(0, 0, -1.3)
+		var target := _enemy(ELITE if route == "elite" else GRUNT, target_position, 450) as AshGrunt
+		var aerial: AshPlayerAerial = _player._aerial
+		var runner: ActionRunner = _player.action_runner
+		await _step(4)
+		if route == "stale_hold":
+			_device_key(KEY_SPACE, true)
+			await _step(65)
+			_check(aerial.jumps == 1 and not aerial.airborne and _player.collector.get_held(&"jump"), "old Space is still held after a normal jump, before launching")
+		_device_tap(KEY_O)
+		await _step(2)
+		_check(runner.current_action_id == &"launcher" and aerial.launchers == 1, "%s: one grounded launcher starts" % route)
+		if route == "last_recovery":
+			var action: CombatAction = runner.current_action
+			var ticks_to_end := ceili((action.startup_seconds + action.active_seconds + action.recovery_seconds) * 60.0 - 1e-6)
+			var at_tail := await _wait_until(func() -> bool: return runner.elapsed_ticks == ticks_to_end - 1, 55)
+			var outside_old_window: bool = _player.physics_tick + 1 - aerial._launcher_hit_tick > roundi(_tuning.follow_jump_window_seconds * 60.0)
+			_check(at_tail >= 0 and runner.snapshot().phase == "recovery" and target.is_airborne() and outside_old_window, "last-recovery fixture is past the old hit window but enemy still airborne")
+			_device_tap(KEY_SPACE)
+			await _step(1)
+			_check(aerial.follow_jumps == 1 and aerial.jumps == 0 and aerial.airborne, "Space follows at the end of recovery without a gap before grace")
+			target.queue_free()
+			_player.queue_free()
+			await _step(2)
+			continue
+		var ended := await _wait_until(func() -> bool: return runner.current_action == null, 55)
+		_check(ended >= 0 and runner.last_decision.get("decision") == "natural_end" and aerial.follow_jumps == 0, "%s: launcher ends naturally with no follow yet" % route)
+		var idle_tick: int = _player.physics_tick
+		var press_after: int = 3
+		match route:
+			"boundary":
+				press_after = 6
+			"expired":
+				press_after = 7
+			"whiff_other":
+				_check(target.receiver.hit_count == 0, "the launcher never hit the unrelated target")
+				target.receiver.apply_damage(LAUNCH_EVENT)
+			"elite":
+				_check(target.receiver.hit_count == 1 and not target.is_airborne(), "armored contact does not arm grace")
+			"parked":
+				target.park()
+			"killed":
+				target.receiver.apply_damage({"damage": 1000000.0, "style_event": "fixture_lethal"})
+			"landed":
+				target.receiver.apply_damage({"damage": 1.0, "style_event": "air_finisher_hit", "launch_velocity_mps": Vector3(0, -50, 0)})
+				press_after = 6
+			"swapped":
+				_device_tap(KEY_TAB)
+			"new_action":
+				_device_tap(KEY_J)
+			"guard":
+				_device_key(KEY_L, true)
+		await _step(press_after - 1)
+		if route in ["owner", "last_recovery", "boundary", "expired", "whiff_other"]:
+			_check(target.is_airborne(), "%s: target is still airborne at input time" % route)
+		elif route == "landed":
+			_check(not target.is_airborne(), "spiked victim has actually landed before late Space")
+		if route == "new_action":
+			_check(runner.current_action != null and runner.current_action_id != &"launcher", "a separate ground attack owns the runner before Space")
+		if route != "stale_hold":
+			_device_tap(KEY_O if route == "late_o" else KEY_SPACE)
+		await _step(1)
+		var offset: int = _player.physics_tick - idle_tick
+		if route in ["owner", "boundary"]:
+			_check(offset == press_after and aerial.follow_jumps == 1 and aerial.jumps == 0 and aerial.airborne, "%s: Space at +%d after natural end follows the same lift, not a neutral jump (%d follow, %d jump)" % [route, offset, aerial.follow_jumps, aerial.jumps])
+			await _step(65)
+			_check(aerial.follow_jumps == 1 and aerial.jumps == 0 and not aerial.airborne, "%s: fresh late Space is consumed exactly once" % route)
+		elif route == "guard":
+			_device_key(KEY_L, false)
+			await _step(3)
+			_check(aerial.follow_jumps == 0, "releasing guard does not replay a guarded late Space")
+		elif route == "late_o":
+			_check(aerial.launchers == 2 and aerial.follow_jumps == 0 and aerial.jumps == 0, "late O starts its normal next launcher, not the late Space follow")
+		elif route == "stale_hold":
+			_device_key(KEY_SPACE, false)
+			_check(aerial.follow_jumps == 0 and aerial.jumps == 1 and not aerial.airborne, "no second takeoff from Space held before this launcher")
+		elif route == "new_action":
+			_check(aerial.follow_jumps == 0, "new action ownership cannot reuse the prior launcher grace")
+		else:
+			_check(aerial.follow_jumps == 0 and aerial.jumps == 1, "%s: Space at +%d is a normal jump" % [route, offset])
+		target.queue_free()
 		_player.queue_free()
 		await _step(2)
 
