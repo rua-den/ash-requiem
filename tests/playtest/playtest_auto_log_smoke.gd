@@ -61,8 +61,9 @@ func _check_perf_config(path: String) -> void:
 	if rendered:
 		var client := DisplayServer.window_get_size()
 		var viewport_texture := Vector2i(root.get_texture().get_size())
-		_check(initial.get("window_client_px") == [client.x, client.y]
-			and initial.get("viewport_texture_px") == [viewport_texture.x, viewport_texture.y]
+		# Godot JSON numbers parse as floats; Array equality requires matching element types.
+		_check(initial.get("window_client_px") == [float(client.x), float(client.y)]
+			and initial.get("viewport_texture_px") == [float(viewport_texture.x), float(viewport_texture.y)]
 			and initial.get("renderer_method") == RenderingServer.get_current_rendering_method()
 			and initial.get("renderer_driver") == RenderingServer.get_current_rendering_driver_name()
 			and int(initial.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode(),
@@ -94,8 +95,8 @@ func _check_perf_config(path: String) -> void:
 		var resized_rows := _perf_snapshots(path)
 		var after: Dictionary = resized_rows.back() if not resized_rows.is_empty() else {}
 		_check(resized != before and resized_rows.size() == 3
-			and after.get("window_client_px") == [resized.x, resized.y]
-			and after.get("viewport_texture_px") == [texture_size.x, texture_size.y],
+			and after.get("window_client_px") == [float(resized.x), float(resized.y)]
+			and after.get("viewport_texture_px") == [float(texture_size.x), float(texture_size.y)],
 			"actual window resize emits new client and output texture dimensions only once")
 
 func _kill_ids(rows: Array[Dictionary]) -> Array[int]:
