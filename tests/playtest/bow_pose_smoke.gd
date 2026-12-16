@@ -164,11 +164,14 @@ func _carry_switch() -> void:
 	for i: int in 8:
 		await _tick()
 	_check(_player.active_weapon().id == &"bow" and model.bow_pose.carry, "equipped Bow poses the carry arm")
+	var bow_palm_x := model.skeleton.to_local(model.palm_position(true)).x
 	_key(KEY_TAB, true)
 	_key(KEY_TAB, false)
 	for i: int in 22:
 		await _tick()
 	_check(_player.active_weapon().id == &"katana" and not model.bow_pose.carry and not model.bow_pose.active, "hidden Bow never reattaches its carry pose after a slot switch")
+	var relaxed_x := model.skeleton.to_local(model.palm_position(true)).x
+	_check(bow_palm_x - relaxed_x > 0.08, "actual bow carry shifts the whole hand clear of the body (%.3f skeleton units)" % (bow_palm_x - relaxed_x))
 	_key(KEY_TAB, true)
 	_key(KEY_TAB, false)
 	for i: int in 8:

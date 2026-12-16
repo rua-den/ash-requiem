@@ -261,8 +261,7 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	pose_layer.launcher_twist = -17.0 * prepare + 19.0 * unwind
 	pose_layer.launcher_elbow_right = -24.0 * prepare + 25.0 * rise
 	pose_layer.launcher_elbow_left = -14.0 * prepare + 12.0 * rise
-	if style == &"high_kick":
-		pose_layer.launcher_leg = _launcher_kick(progress)
+	pose_layer.launcher_leg = _launcher_kick(progress) if style == &"high_kick" else Vector3.ZERO
 	var sweep := float(rows[3])
 	launcher_weight = maxf(prepare, rise) if not is_zero_approx(sweep) else 0.0
 	launcher_axis = Vector3(sweep, lerpf(-0.7, 0.92, rise), lerpf(0.45, 0.42, rise)).normalized()

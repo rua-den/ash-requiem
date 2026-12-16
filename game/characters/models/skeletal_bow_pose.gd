@@ -106,7 +106,7 @@ func _process_modification() -> void:
 		var palm: Vector3 = _palm["l"]
 		carry_anchor.origin = carry_anchor * palm + CARRY_OFFSET
 	if draw <= 0.001:
-		grip = _solve_palm("l", carry_anchor.origin, POLE_LEFT)
+		grip = _solve_palm("l", carry_anchor.origin, POLE_LEFT, 1.0)
 		return
 	var inv_scale := 1.0 / maxf(_skeleton.global_basis.get_scale().x, 0.001)
 	var twist := deg_to_rad(TWIST_DEG) * draw
@@ -123,23 +123,24 @@ func _process_modification() -> void:
 		left_target = carry_anchor.origin.lerp(left_target, smoothstep(0.0, 0.65, draw))
 	var nock := left_target - aim * ((AshBowMesh.BELLY + pull_m) * inv_scale) + Vector3.UP * (AshBowMesh.NOCK_RISE * inv_scale)
 	var right_target := nock + RECOIL_RIGHT * recoil
-	grip = _solve_palm("l", left_target, POLE_LEFT)
-	hand = _solve_palm("r", right_target, POLE_RIGHT)
+	# The bow arm uses its continuous target from carry to draw; draw weight only lifts the free hand.
+	grip = _solve_palm("l", left_target, POLE_LEFT, 1.0 if carry else draw)
+	hand = _solve_palm("r", right_target, POLE_RIGHT, draw)
 
 ## `_solve` for a target that is the palm, not the hand bone: the bone is pulled back by where the palm sits on it.
-func _solve_palm(side: String, target: Vector3, pole: Vector3) -> Transform3D:
+func _solve_palm(side: String, target: Vector3, pole: Vector3, weight: float) -> Transform3D:
 	var palm: Vector3 = _palm[side]
 	if palm == Vector3.ZERO:
-		return _solve(side, target, pole)
+		return _solve(side, target, pole, weight)
 	var offset := Vector3.ZERO
 	var result := Transform3D.IDENTITY
 	for i in 2:
-		result = _solve(side, target - offset, pole)
+		result = _solve(side, target - offset, pole, weight)
 		offset = result.basis * palm
 	return result
 
 ## Two-bone IK that lands the hand slot on `target`; the forearm, wrist and hand turn rigidly with the elbow.
-func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
+func _solve(side: String, target: Vector3, pole: Vector3, weight: float) -> Transform3D:
 	var ids: Array = _ids[side]
 	var anim: Array[Transform3D] = []
 	for id in ids:
@@ -170,5 +171,5 @@ func _solve(side: String, target: Vector3, pole: Vector3) -> Transform3D:
 	for i in range(2, ids.size()):
 		result.append(lower * (inv_low * _skeleton.get_bone_global_rest(ids[i])))
 	for i in ids.size():
-		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], draw))
-	return anim[last].interpolate_with(result[last], draw)
+		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], weight))
+	return anim[last].interpolate_with(result[last], weight)
