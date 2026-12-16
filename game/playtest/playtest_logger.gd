@@ -5,6 +5,12 @@ extends Node
 # On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
 
 const LOG_DIR := "user://playtest_logs"
+const EXPORT_DIR := "user://playtest_exports"
+const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name"]
+const AERIAL_EVENTS := [&"launcher", &"jump", &"follow_jump", &"slam_start", &"slam_land"]
+## Source build only: exact Git HEAD checked once per game process, not a claim the working tree is clean.
+static var _read_editor_revision := false
+static var _editor_revision := ""
 ## Tests point this elsewhere so scripted sessions never fill the owner's real log folder.
 static var log_dir := LOG_DIR
 static var _serial := 0
@@ -49,15 +55,129 @@ func _ready() -> void:
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	_serial += 1
 	log_path = "%s/session_%s%s.jsonl" % [log_dir, stamp, "" if _serial == 1 else "_%d" % _serial]
+	while FileAccess.file_exists(log_path):
+		_serial += 1
+		log_path = "%s/session_%s_%d.jsonl" % [log_dir, stamp, _serial]
 	_file = FileAccess.open(log_path, FileAccess.WRITE)
 	_t0_usec = Time.get_ticks_usec()
 	var abs_path := ProjectSettings.globalize_path(log_path)
 	print("PLAYTEST_LOG %s" % abs_path)
-	_write({"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
-		"log_path": abs_path, "godot": Engine.get_version_info().get("string", ""),
-		"os": OS.get_name(), "max_fps": Engine.max_fps, "physics_ticks": Engine.physics_ticks_per_second})
+	var header := {"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
+		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
+		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
+	var revision := _source_revision()
+	if not revision.is_empty():
+		header["source_head"] = revision
+	_write(header)
+	if _file != null:
+		_file.flush()
+
+## Read HEAD locally when the editor runs from a Git checkout. No shell, credentials, or network.
+static func _source_revision() -> String:
+	if not OS.has_feature("editor_runtime"):
+		return ""
+	if not _read_editor_revision:
+		_read_editor_revision = true
+		_editor_revision = _git_head(ProjectSettings.globalize_path("res://"))
+	return _editor_revision
+
+static func _git_head(project_dir: String) -> String:
+	var git_dir := project_dir.path_join(".git")
+	if FileAccess.file_exists(git_dir):
+		var link := FileAccess.get_file_as_string(git_dir).strip_edges()
+		if not link.begins_with("gitdir: "):
+			return ""
+		var destination := link.trim_prefix("gitdir: ")
+		git_dir = destination if destination.is_absolute_path() else project_dir.path_join(destination)
+	var head_file := git_dir.path_join("HEAD")
+	if not FileAccess.file_exists(head_file):
+		return ""
+	var revision := FileAccess.get_file_as_string(head_file).strip_edges()
+	if not revision.begins_with("ref: "):
+		return revision if _is_sha(revision) else ""
+	var ref := revision.trim_prefix("ref: ")
+	if not ref.begins_with("refs/") or ".." in ref or "\\" in ref:
+		return ""
+	var common_dir := git_dir
+	if FileAccess.file_exists(git_dir.path_join("commondir")):
+		var common := FileAccess.get_file_as_string(git_dir.path_join("commondir")).strip_edges()
+		common_dir = common if common.is_absolute_path() else git_dir.path_join(common)
+	var loose_ref := common_dir.path_join(ref)
+	if FileAccess.file_exists(loose_ref):
+		revision = FileAccess.get_file_as_string(loose_ref).strip_edges()
+		return revision if _is_sha(revision) else ""
+	var packed_refs := common_dir.path_join("packed-refs")
+	if FileAccess.file_exists(packed_refs):
+		for line in FileAccess.get_file_as_string(packed_refs).split("\n", false):
+			var entry := line.strip_edges().split(" ", false, 1)
+			if entry.size() == 2 and entry[1] == ref and _is_sha(entry[0]):
+				return entry[0]
+	return ""
+
+static func _is_sha(value: String) -> bool:
+	return value.length() in [40, 64] and value.is_valid_hex_number(false) and not value.begins_with("-") and not value.begins_with("+")
+
+## Export an immutable snapshot of only this session, separate from raw logs and the source checkout.
+## Session diagnostics omit the absolute log path; it is revealed locally, never encoded in the JSONL.
+func export_snapshot() -> String:
+	if _file == null or log_path.is_empty():
+		return ""
+	_file.flush()
+	var source := FileAccess.open(log_path, FileAccess.READ)
+	if source == null or DirAccess.make_dir_recursive_absolute(EXPORT_DIR) != OK:
+		return ""
+	var export_path := EXPORT_DIR.path_join(log_path.get_file())
+	var already_exported := 0
+	while FileAccess.file_exists(export_path):
+		already_exported += 1
+		export_path = EXPORT_DIR.path_join("%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported])
+	var target := FileAccess.open(export_path, FileAccess.WRITE)
+	if target == null:
+		return ""
+	while source.get_position() < source.get_length():
+		var line := source.get_line()
+		var event: Variant = JSON.parse_string(line)
+		if not (event is Dictionary) or not target.store_line(JSON.stringify(_safe_export_value(event))):
+			target.close()
+			DirAccess.remove_absolute(export_path)
+			return ""
+	var row := {"event": "session_snapshot", "tick": _tick, "t": snappedf(_t(), 0.001), "summary": _summary()}
+	if not target.store_line(JSON.stringify(_safe_export_value(row))):
+		target.close()
+		DirAccess.remove_absolute(export_path)
+		return ""
+	target.flush()
+	target.close()
+	return ProjectSettings.globalize_path(export_path)
+
+## Keep only telemetry values; never leak a local/UNC path if a later diagnostic adds one.
+static func _safe_export_value(value: Variant) -> Variant:
+	if value is Dictionary:
+		var row: Dictionary = {}
+		for field: Variant in value:
+			var key := str(field)
+			if _safe_export_string(key) and key.to_lower() not in PRIVATE_FIELDS:
+				row[key] = _safe_export_value(value[field])
+		return row
+	if value is Array:
+		var items: Array = []
+		for item: Variant in value:
+			items.append(_safe_export_value(item))
+		return items
+	if value is String and not _safe_export_string(value):
+		return "[local path omitted]"
+	return value
+
+static func _safe_export_string(value: String) -> bool:
+	# Authored telemetry labels never need a backslash or a slash followed by a path segment.
+	# Percentages and simple dotted ids are left intact; this also filters embedded drive/UNC paths.
+	return "/" not in value and "\\" not in value
 
 func bind_player(player: Node) -> void:
+	if player.has_signal("aerial_event"):
+		player.connect("aerial_event", _on_aerial_event.bind(player))
+	if player.has_signal("landed"):
+		player.connect("landed", _on_landed.bind(player))
 	if player.has_signal("damaged"):
 		player.connect("damaged", _on_player_damaged)
 	if player.has_signal("died"):
@@ -70,6 +190,23 @@ func bind_player(player: Node) -> void:
 		player.connect("issen_chain", _on_issen_chain)
 	if player.has_signal("weapon_log"):
 		player.connect("weapon_log", _on_weapon_log)
+
+func _on_aerial_event(kind: StringName, data: Dictionary, player: Node) -> void:
+	if kind not in AERIAL_EVENTS:
+		return
+	var row := {"event": "aerial", "kind": String(kind), "weapon": _weapon_id(player)}
+	match kind:
+		&"jump": row["coyote"] = bool(data.get("coyote", false))
+		&"slam_start": row["height_m"] = snappedf(float(data.get("height", 0.0)), 0.01)
+		&"slam_land": row["hits"] = int(data.get("hits", 0))
+		&"launcher": row["instance"] = int(data.get("instance", -1))
+	_write(row)
+
+func _on_landed(fall_speed: float, player: Node) -> void:
+	_write({"event": "aerial", "kind": "landed", "weapon": _weapon_id(player), "fall_speed_mps": snappedf(fall_speed, 0.01)})
+
+func _weapon_id(player: Node) -> String:
+	return String(player.get_feedback_state().get("weapon_id", "")) if player.has_method("get_feedback_state") else ""
 
 ## weapon_switch{from,to,cancel,carry_step,player_state}, weapon_charge_release{weapon,level}, grapple{response,target}, loadout_set{slots}.
 func _on_weapon_log(event: String, data: Dictionary) -> void:
@@ -317,14 +454,17 @@ func _on_player_died() -> void:
 func _exit_tree() -> void:
 	if _file == null:
 		return
+	_write({"event": "session_end", "summary": _summary()})
+	_file.flush()
+	_file.close()
+	_file = null
+
+func _summary() -> Dictionary:
 	var summary := _stats.duplicate(true)
 	summary["fps_avg"] = snappedf(_stats.fps_sum / maxf(_stats.fps_samples, 1), 0.1)
 	summary.erase("fps_sum")
 	summary["duration_s"] = snappedf(_t(), 0.1)
-	_write({"event": "session_end", "summary": summary})
-	_file.flush()
-	_file.close()
-	_file = null
+	return summary
 
 static func _v(p: Vector3) -> Array:
 	return [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)]
