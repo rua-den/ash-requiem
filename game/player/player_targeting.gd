@@ -19,6 +19,8 @@ var _candidates: Array = []
 var _roster_key := ""
 var _override_candidate: Node
 var _override_receiver: HitReceiver
+var _unconfirmed_defeat_id := 0
+var _unconfirmed_defeat_tick := -1
 
 
 func set_receiver_override(candidate: Node, receiver: HitReceiver) -> void:
@@ -32,6 +34,7 @@ func configure(origin: Node3D, target_selector: AshTargetSelector, camera: Node,
 	_candidates = candidates.duplicate()
 	_roster_key = ""
 	snapshot = {}
+	_unconfirmed_defeat_id = 0
 	_sync_roster(true, origin)
 
 
@@ -59,10 +62,13 @@ func reset_selection() -> void:
 	if selector != null:
 		selector.reset_selection()
 	snapshot = {}
+	_unconfirmed_defeat_id = 0
 
 
 func step_selection(tick: int, facing: Vector3, commands: Array[StringName]) -> void:
 	snapshot = selector.step_selection(tick, facing, commands)
+	if _unconfirmed_defeat_id != int(snapshot.get("locked_id", 0)):
+		_unconfirmed_defeat_id = 0
 
 
 func selected_is_available() -> bool:
@@ -72,11 +78,41 @@ func selected_is_available() -> bool:
 	var candidate := find_candidate(selected_id)
 	if candidate == null or not bool(candidate.get("alive")) or not bool(candidate.get("enabled")):
 		return false
-	var receiver: HitReceiver = _override_receiver if candidate == _override_candidate and is_instance_valid(_override_receiver) else candidate.get_node_or_null("HitReceiver") as HitReceiver
-	if not is_instance_valid(receiver) or receiver.receiver_id != selected_id or not receiver.is_alive():
+	var receiver := _receiver_for(candidate)
+	if not is_instance_valid(receiver) or receiver.receiver_id != selected_id:
 		reset_selection()
 		return false
-	return true
+	if receiver.is_alive():
+		_unconfirmed_defeat_id = 0
+		return true
+	# Slam damage lands before the enemy's physics can emit died in the same
+	# tick. Keep the existing lock identity just for that confirmation window.
+	# Zero health is unavailable for attacks and never authorizes a successor.
+	if receiver.enabled and receiver.health <= 0.0 and int(snapshot.get("locked_id", 0)) == selected_id:
+		var tick := int(snapshot["tick"])
+		if _unconfirmed_defeat_id != selected_id:
+			_unconfirmed_defeat_id = selected_id
+			_unconfirmed_defeat_tick = tick
+		if tick == _unconfirmed_defeat_tick:
+			return false
+	reset_selection()
+	return false
+
+
+func _receiver_for(candidate: Node) -> HitReceiver:
+	if candidate == _override_candidate and is_instance_valid(_override_receiver):
+		return _override_receiver
+	return candidate.get_node_or_null("HitReceiver") as HitReceiver
+
+
+func _aim_receiver_is_live(candidate: Node) -> bool:
+	var receiver := _receiver_for(candidate)
+	return receiver == null or receiver.is_alive()
+
+
+## Retain lightweight target stand-ins without a receiver, but never aim at a dead receiver.
+func is_aim_candidate(candidate: Node3D) -> bool:
+	return candidate != null and bool(candidate.get("alive")) and bool(candidate.get("enabled")) and _aim_receiver_is_live(candidate)
 
 
 ## Hard-locked live candidate, or null.
@@ -85,7 +121,7 @@ func locked_candidate() -> Node3D:
 	if locked_id <= 0:
 		return null
 	var c := find_candidate(locked_id) as Node3D
-	return c if c != null and bool(c.get("alive")) and bool(c.get("enabled")) else null
+	return c if is_aim_candidate(c) else null
 
 
 func soft_attack_facing(raw: Vector3, max_correction_degrees: float) -> Vector3:
@@ -113,7 +149,7 @@ func melee_aim(origin: Vector3, raw: Vector3) -> MeleeAim:
 		var distance := to.length()
 		if distance < LUNGE_BLOCK_RANGE:
 			result.lunge_blocked = true
-		if distance > AIM_ASSIST_RANGE or distance < 0.05:
+		if distance > AIM_ASSIST_RANGE or distance < 0.05 or not _aim_receiver_is_live(c):
 			continue
 		if acos(clampf(raw.dot(to / distance), -1.0, 1.0)) > max_angle:
 			continue
