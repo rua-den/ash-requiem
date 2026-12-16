@@ -7,6 +7,7 @@ const KEY_J := 74
 const KEY_I := 73
 const KEY_L := 76
 const KEY_SPACE := 32
+const KEY_W := 87
 
 var _fail := 0
 var _player: Node3D
@@ -58,7 +59,7 @@ func _vy() -> float:
 
 ## Releases every key, waits for the floor and for any action to finish.
 func _settle() -> void:
-	for code in [KEY_J, KEY_I, KEY_L, KEY_SPACE]:
+	for code in [KEY_J, KEY_I, KEY_L, KEY_SPACE, KEY_W]:
 		_key(code, false)
 	_player.absorbing = false
 	for i in 400:
@@ -67,22 +68,40 @@ func _settle() -> void:
 		await physics_frame
 	await _step(6)
 
-## Holds (or taps) jump and returns the apex height above standing height.
-func _apex(hold: bool) -> float:
+## Measure real motor takeoff, apex and landing with a held or immediately released Space.
+func _jump_arc(hold: bool, running: bool = false) -> Dictionary:
 	await _settle()
-	var base := _y()
+	if running:
+		_key(KEY_W, true)
+		await _step(20)
+	var origin: Vector3 = _player.motor.global_position
 	if hold:
 		_key(KEY_SPACE, true)
 	else:
 		_tap(KEY_SPACE)
-	var apex := 0.0
+	var takeoff_tick: int = -1
+	var apex_tick: int = -1
+	var flight_ticks: int = -1
+	var apex: float = 0.0
+	var run_distance: float = 0.0
 	for i in 200:
 		await physics_frame
-		apex = maxf(apex, _y() - base)
-		if i > 5 and _grounded():
+		var tick: int = _player.physics_tick
+		if not _grounded():
+			if takeoff_tick < 0:
+				takeoff_tick = tick
+			var rise: float = _y() - origin.y
+			if rise > apex:
+				apex = rise
+				apex_tick = tick - takeoff_tick
+		elif takeoff_tick >= 0:
+			flight_ticks = tick - takeoff_tick
+			var offset: Vector3 = _player.motor.global_position - origin
+			run_distance = Vector2(offset.x, offset.z).length()
 			break
 	_key(KEY_SPACE, false)
-	return apex
+	_key(KEY_W, false)
+	return {"height_m": apex, "apex_tick": apex_tick, "flight_ticks": flight_ticks, "planar_m": run_distance}
 
 func _run() -> void:
 	_floor()
@@ -111,9 +130,18 @@ func _run() -> void:
 	_check(_grounded() and not _player.is_jumping() and _landed >= 1 and absf(_y() - 0.9) < 0.1, "jump lands, is_jumping clears, landed signal fired (%d)" % _landed)
 
 	# variable height
-	var full := await _apex(true)
-	var tapped := await _apex(false)
-	_check(full > 1.0 and tapped < full * 0.6 and tapped > 0.05, "release early gives a lower apex (full %.2f, tap %.2f)" % [full, tapped])
+	var full: Dictionary = await _jump_arc(true)
+	var tapped: Dictionary = await _jump_arc(false)
+	var run_tap: Dictionary = await _jump_arc(false, true)
+	var held_height: float = full["height_m"]
+	var tap_height: float = tapped["height_m"]
+	_check(held_height >= 1.5 and held_height <= 1.65 and int(full["flight_ticks"]) in range(42, 46),
+		"held jump retains the established arc (%s)" % str(full))
+	_check(tap_height >= 0.65 and tap_height < held_height * 0.6 and int(tapped["flight_ticks"]) in range(26, 34),
+		"quick tap gives a deliberate short hop, not the old steep cut (%s)" % str(tapped))
+	_check(absf(float(run_tap["height_m"]) - tap_height) < 0.01
+		and absi(int(run_tap["flight_ticks"]) - int(tapped["flight_ticks"])) <= 1 and float(run_tap["planar_m"]) >= 1.0,
+		"running tap keeps the same vertical arc while carrying planar movement (%s)" % str(run_tap))
 
 	# buffered press just before landing
 	await _settle()

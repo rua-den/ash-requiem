@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_jump")
+release_cut_velocity_mps = 5.4
