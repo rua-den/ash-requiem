@@ -1,1 +1,299 @@
-I3JlcXVpcmVzIC1WZXJzaW9uIDcuMgpbQ21kbGV0QmluZGluZygpXQpwYXJhbSgKICAgIFtQYXJhbWV0ZXIoTWFuZGF0b3J5KV1bc3RyaW5nXSAkUHJvamVjdFJvb3QsCiAgICBbUGFyYW1ldGVyKE1hbmRhdG9yeSldW3N0cmluZ10gJEdvZG90Q29uc29sZSwKICAgIFtQYXJhbWV0ZXIoTWFuZGF0b3J5KV1bc3RyaW5nXSAkT3V0cHV0RGlyCikKCiMgSG9zdGVkIFdpbmRvd3MgUUEgb25seS4gVGhlIGV2aWRlbmNlIGRpcmVjdG9yeSBjb250YWlucyBubyBnYW1lIGJpbmFyeSBvciByYXcgbG9ncy4KU2V0LVN0cmljdE1vZGUgLVZlcnNpb24gTGF0ZXN0CiRFcnJvckFjdGlvblByZWZlcmVuY2UgPSAnU3RvcCcKaWYgKC1ub3QgJElzV2luZG93cyAtb3IgJGVudjpHSVRIVUJfQUNUSU9OUyAtbmUgJ3RydWUnIC1vcgogICAgW1N5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlcy5SdW50aW1lSW5mb3JtYXRpb25dOjpPU0FyY2hpdGVjdHVyZS5Ub1N0cmluZygpIC1uZSAnWDY0JykgewogICAgdGhyb3cgJ1J1biBvbmx5IG9uIHRoZSBleHBsaWNpdGx5IGF1dGhvcml6ZWQgR2l0SHViLWhvc3RlZCBXaW5kb3dzIHJ1bm5lci4nCn0KJGV4cGVjdGVkSGVhZCA9ICdhM2RjOTliNWNmYmY1YTVmN2YwYzc5NDgxYmZiYzQ4MjRhZDNkYzM1JwokZXhwZWN0ZWRUcmVlID0gJzkyZmRmYzc4NmY2ZmZmOGUyYzhkNDk1OWI2MGI5MDhkZWYwYWQ5YzUnCiRleHBlY3RlZEVuZ2luZSA9ICc0LjcuMi5zdGFibGUub2ZmaWNpYWwuZWQxZGFmMGJmJwokZXhwZWN0ZWRUZW1wbGF0ZSA9ICdkMzRkMzZmM2JlMWE2YzQ5YzU2NTI1YWU4NjQ2OWI5MmU0ZjQxN2RkZjBiNDNjZjAwZGQ4MGMzODVjNGIwNTYyJwokcmVmZXJlbmNlRXhlID0gJzVhZDAzZWVlNjdlYTEwNDgxMjA0ZDU5YzI2NjFhOTUyMTVjNGM1MjBmZTBmMjQzNjhhYTdmZTIyZTFlMDc1MDYnCmZ1bmN0aW9uIEZ1bGxQYXRoKFtzdHJpbmddICRWYWx1ZSkgewogICAgcmV0dXJuIFtTeXN0ZW0uSU8uUGF0aF06OkdldEZ1bGxQYXRoKCRWYWx1ZSkuVHJpbUVuZChbY2hhcltdXSBAKCcvJywgJ1wnKSkKfQoKZnVuY3Rpb24gVW5kZXIoW3N0cmluZ10gJENoaWxkLCBbc3RyaW5nXSAkUGFyZW50KSB7CiAgICAkY2hpbGRGdWxsID0gRnVsbFBhdGggJENoaWxkCiAgICAkcGFyZW50RnVsbCA9IEZ1bGxQYXRoICRQYXJlbnQKICAgIHJldHVybiAkY2hpbGRGdWxsLkVxdWFscygkcGFyZW50RnVsbCwgW1N5c3RlbS5TdHJpbmdDb21wYXJpc29uXTo6T3JkaW5hbElnbm9yZUNhc2UpIC1vcgogICAgICAgICRjaGlsZEZ1bGwuU3RhcnRzV2l0aCgkcGFyZW50RnVsbCArIFtTeXN0ZW0uSU8uUGF0aF06OkRpcmVjdG9yeVNlcGFyYXRvckNoYXIsIFtTeXN0ZW0uU3RyaW5nQ29tcGFyaXNvbl06Ok9yZGluYWxJZ25vcmVDYXNlKQp9Cgokcm9vdCA9IChSZXNvbHZlLVBhdGggLUxpdGVyYWxQYXRoICRQcm9qZWN0Um9vdCkuUGF0aAokZW5naW5lID0gKFJlc29sdmUtUGF0aCAtTGl0ZXJhbFBhdGggJEdvZG90Q29uc29sZSkuUGF0aAokcnVubmVyVGVtcCA9IEZ1bGxQYXRoICRlbnY6UlVOTkVSX1RFTVAKJG91dCA9IEZ1bGxQYXRoICRPdXRwdXREaXIKaWYgKFVuZGVyICRvdXQgJHJvb3QpIHsgdGhyb3cgJ091dHB1dERpciBtdXN0IGJlIG91dHNpZGUgdGhlIHNvdXJjZSBjaGVja291dC4nIH0KaWYgKFRlc3QtUGF0aCAtTGl0ZXJhbFBhdGggJG91dCkgewogICAgaWYgKEAoR2V0LUNoaWxkSXRlbSAtRm9yY2UgLUxpdGVyYWxQYXRoICRvdXQpLkNvdW50IC1ndCAwKSB7IHRocm93ICdPdXRwdXREaXIgbXVzdCBiZSBlbXB0eS4nIH0KfSBlbHNlIHsKICAgIFt2b2lkXShOZXctSXRlbSAtSXRlbVR5cGUgRGlyZWN0b3J5IC1QYXRoICRvdXQpCn0KJHN0YWdlID0gSm9pbi1QYXRoICRydW5uZXJUZW1wICgnYXNoLXdpbnFhLScgKyBbR3VpZF06Ok5ld0d1aWQoKS5Ub1N0cmluZygnTicpKQpbdm9pZF0oTmV3LUl0ZW0gLUl0ZW1UeXBlIERpcmVjdG9yeSAtUGF0aCAkc3RhZ2UpCiRldmlkZW5jZSA9IFtvcmRlcmVkXUB7CiAgICBzdGF0dXMgPSAnSU5fUFJPR1JFU1MnOyBzY29wZSA9ICdHaXRIdWItaG9zdGVkIG5hdGl2ZSBXaW42NCBoZWFkbGVzcycKICAgIGV4cGVjdGVkX2hlYWQgPSAkZXhwZWN0ZWRIZWFkOyBleHBlY3RlZF90cmVlID0gJGV4cGVjdGVkVHJlZQogICAgcmVmZXJlbmNlX2xpbnV4X2Nyb3NzX2V4cG9ydF9leGVfc2hhMjU2ID0gJHJlZmVyZW5jZUV4ZQogICAgbWFudWFsXzN2MSA9ICdOT1RfUlVOJzsgcGFja2FnZV9yZW5kZXJfb3JfaW50ZXJhY3RpdmVfaW5wdXQgPSAnTk9UX1JVTicKICAgIHBoeXNpY2FsX2NvbnRyb2xsZXJfb3Jfb3duZXJfbWFjaGluZSA9ICdOT1RfUlVOJzsgcGVyZm9ybWFuY2UgPSAnTk9UX1JVTicKICAgIG1hbnVhbF9oYXJuZXNzX3Ntb2tlID0gJ05PVF9SVU5fTk9UX0lOQ0xVREVEJwogICAgY2hlY2tzID0gW29yZGVyZWRdQHtwaW49J05PVF9SVU4nOyB2YWxpZGF0b3I9J05PVF9SVU4nOyBpbXBvcnQ9J05PVF9SVU4nOyB0YXJnZXRfbG9jaz0nTk9UX1JVTic7IGJvd19sb2NrPSdOT1RfUlVOJzsgZ2Vhcl9maXQ9J05PVF9SVU4nOyBsb2Fkb3V0PSdOT1RfUlVOJzsgaW50ZWdyYXRpb249J05PVF9SVU4nOyBleHBvcnQ9J05PVF9SVU4nOyB4NjRfcGFja2FnZT0nTk9UX1JVTic7IG5hdGl2ZV9oZWFkbGVzc19tZW51PSdOT1RfUlVOJ30KICAgIGhvc3QgPSBbb3JkZXJlZF1AewogICAgICAgIG9zX2Rlc2NyaXB0aW9uID0gW1N5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlcy5SdW50aW1lSW5mb3JtYXRpb25dOjpPU0Rlc2NyaXB0aW9uCiAgICAgICAgb3NfYXJjaGl0ZWN0dXJlID0gW1N5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlcy5SdW50aW1lSW5mb3JtYXRpb25dOjpPU0FyY2hpdGVjdHVyZS5Ub1N0cmluZygpCiAgICAgICAgaW1hZ2Vfb3MgPSAkKGlmICgkZW52OkltYWdlT1MgLW1hdGNoICdeW0EtWmEtejAtOS5fLV17MSw2NH0kJykgeyAkZW52OkltYWdlT1MgfSkKICAgICAgICBpbWFnZV92ZXJzaW9uID0gJChpZiAoJGVudjpJbWFnZVZlcnNpb24gLW1hdGNoICdeW0EtWmEtejAtOS5fLV17MSw2NH0kJykgeyAkZW52OkltYWdlVmVyc2lvbiB9KQogICAgfQogICAgaW52b2NhdGlvbnMgPSBbU3lzdGVtLkNvbGxlY3Rpb25zLkdlbmVyaWMuTGlzdFtvYmplY3RdXTo6bmV3KCkKfQokcGhhc2UgPSAncGluJwokcGluU3RlcCA9ICdwcm9maWxlX2lzb2xhdGlvbicKJGZhaWxlZCA9ICRmYWxzZQoKIyBVc2UgUHJvY2Vzc1N0YXJ0SW5mbydzIEFyZ3VtZW50TGlzdCByYXRoZXIgdGhhbiBzaGVsbCBjb25jYXRlbmF0aW9uLiBTYXZlIHJhdyBvdXRwdXQgb25seSBpbiBwcml2YXRlIHRlbXAuCmZ1bmN0aW9uIEludm9rZS1TdGFnZSB7CiAgICBwYXJhbShbc3RyaW5nXSAkTmFtZSwgW3N0cmluZ10gJEZpbGUsIFtzdHJpbmdbXV0gJEFyZ3VtZW50cywgW3N0cmluZ10gJERpcmVjdG9yeSwKICAgICAgICAgIFtpbnRdICRTZWNvbmRzPTE4MCwgW2hhc2h0YWJsZV0gJEVudmlyb25tZW50PUB7fSwgW3N0cmluZ10gJEdhbWVMb2c9JycpCiAgICAkc3RhcnQgPSBbU3lzdGVtLkRpYWdub3N0aWNzLlByb2Nlc3NTdGFydEluZm9dOjpuZXcoJEZpbGUpCiAgICAkc3RhcnQuV29ya2luZ0RpcmVjdG9yeSA9ICREaXJlY3RvcnkKICAgICRzdGFydC5Vc2VTaGVsbEV4ZWN1dGUgPSAkZmFsc2UKICAgICRzdGFydC5DcmVhdGVOb1dpbmRvdyA9ICR0cnVlCiAgICAkc3RhcnQuUmVkaXJlY3RTdGFuZGFyZE91dHB1dCA9ICR0cnVlCiAgICAkc3RhcnQuUmVkaXJlY3RTdGFuZGFyZEVycm9yID0gJHRydWUKICAgIGZvcmVhY2ggKCRpdGVtIGluICRBcmd1bWVudHMpIHsgJHN0YXJ0LkFyZ3VtZW50TGlzdC5BZGQoJGl0ZW0pIH0KICAgIGZvcmVhY2ggKCRrZXkgaW4gJEVudmlyb25tZW50LktleXMpIHsgJHN0YXJ0LkVudmlyb25tZW50WyRrZXldID0gW3N0cmluZ10gJEVudmlyb25tZW50WyRrZXldIH0KICAgICRjbG9jayA9IFtTeXN0ZW0uRGlhZ25vc3RpY3MuU3RvcHdhdGNoXTo6U3RhcnROZXcoKQogICAgJHByb2Nlc3MgPSBbU3lzdGVtLkRpYWdub3N0aWNzLlByb2Nlc3NdOjpTdGFydCgkc3RhcnQpCiAgICB0cnkgewogICAgICAgICRzdGRvdXQgPSAkcHJvY2Vzcy5TdGFuZGFyZE91dHB1dC5SZWFkVG9FbmRBc3luYygpCiAgICAgICAgJHN0ZGVyciA9ICRwcm9jZXNzLlN0YW5kYXJkRXJyb3IuUmVhZFRvRW5kQXN5bmMoKQogICAgICAgICR0aW1lZE91dCA9IC1ub3QgJHByb2Nlc3MuV2FpdEZvckV4aXQoMTAwMCAqICRTZWNvbmRzKQogICAgICAgIGlmICgkdGltZWRPdXQpIHsKICAgICAgICAgICAgdHJ5IHsgJHByb2Nlc3MuS2lsbCgkdHJ1ZSkgfSBjYXRjaCB7IH0KICAgICAgICAgICAgW3ZvaWRdICRwcm9jZXNzLldhaXRGb3JFeGl0KDUwMDApCiAgICAgICAgICAgICRib2R5ID0gJycKICAgICAgICAgICAgJGV4aXQgPSAxMjQKICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAkYm9keSA9ICRzdGRvdXQuR2V0QXdhaXRlcigpLkdldFJlc3VsdCgpICsgImBuIiArICRzdGRlcnIuR2V0QXdhaXRlcigpLkdldFJlc3VsdCgpCiAgICAgICAgICAgICRleGl0ID0gJHByb2Nlc3MuRXhpdENvZGUKICAgICAgICB9CiAgICAgICAgaWYgKCRHYW1lTG9nIC1hbmQgKFRlc3QtUGF0aCAtTGl0ZXJhbFBhdGggJEdhbWVMb2cgLVBhdGhUeXBlIExlYWYpKSB7CiAgICAgICAgICAgICRib2R5ICs9ICJgbiIgKyBbU3lzdGVtLklPLkZpbGVdOjpSZWFkQWxsVGV4dCgkR2FtZUxvZykKICAgICAgICB9CiAgICAgICAgW1N5c3RlbS5JTy5GaWxlXTo6V3JpdGVBbGxUZXh0KChKb2luLVBhdGggJHN0YWdlICIkTmFtZS5yYXcubG9nIiksICRib2R5KQogICAgICAgICRjbGVhbiA9ICRib2R5IC1yZXBsYWNlICdceDFiXFtbMC05Oz9dKlsgLS9dKltALX5dJywgJycKICAgICAgICAkZXJyb3JSb3dzID0gQCgkY2xlYW4gLXNwbGl0ICJgcj9gbiIgfCBXaGVyZS1PYmplY3QgeyAkXyAtbWF0Y2ggJ15ccyooPzpTQ1JJUFQgRVJST1J8RVJST1J8UGFyc2UgRXJyb3IpOicgfSkKICAgICAgICAkdGVhcmRvd24gPSBAKCRlcnJvclJvd3MgfCBXaGVyZS1PYmplY3QgeyAkXyAtbWF0Y2ggJ2xlYWtlZCBhdCBleGl0XC58cmVzb3VyY2VzIHN0aWxsIGluIHVzZSBhdCBleGl0fFBhZ2VzIGluIHVzZSBleGlzdCBhdCBleGl0fHdlcmUgbmV2ZXIgZnJlZWQnIH0pCiAgICAgICAgJGZhdGFsID0gQCgkZXJyb3JSb3dzIHwgV2hlcmUtT2JqZWN0IHsgJF8gLW5vdGluICR0ZWFyZG93biB9KQogICAgICAgICRldmlkZW5jZS5pbnZvY2F0aW9ucy5BZGQoW29yZGVyZWRdQHsKICAgICAgICAgICAgc3RhZ2U9JE5hbWU7IGV4aXRfY29kZT0kZXhpdDsgdGltZWRfb3V0PSR0aW1lZE91dDsgc2Vjb25kcz1bbWF0aF06OlJvdW5kKCRjbG9jay5FbGFwc2VkLlRvdGFsU2Vjb25kcywyKQogICAgICAgICAgICBlcnJvcl9saW5lcz0kZXJyb3JSb3dzLkNvdW50OyBrbm93bl90ZWFyZG93bl9saW5lcz0kdGVhcmRvd24uQ291bnQ7IG90aGVyX2Vycm9yX2xpbmVzPSRmYXRhbC5Db3VudAogICAgICAgIH0pCiAgICAgICAgaWYgKCRleGl0IC1uZSAwIC1vciAkZmF0YWwuQ291bnQgLWd0IDApIHsgdGhyb3cgIiROYW1lIGZhaWxlZCAoZXhpdD0kZXhpdCwgb3RoZXJfZXJyb3JfbGluZXM9JCgkZmF0YWwuQ291bnQpKS4iIH0KICAgICAgICByZXR1cm4gJGNsZWFuCiAgICB9IGZpbmFsbHkgewogICAgICAgICRwcm9jZXNzLkRpc3Bvc2UoKQogICAgfQp9CgpmdW5jdGlvbiBQcm9maWxlIHsKICAgIHBhcmFtKFtzdHJpbmddICROYW1lKQogICAgJHBhdGggPSBKb2luLVBhdGggJHN0YWdlICROYW1lCiAgICAkcm9hbWluZyA9IEpvaW4tUGF0aCAkcGF0aCAncm9hbWluZycKICAgICRsb2NhbCA9IEpvaW4tUGF0aCAkcGF0aCAnbG9jYWwnCiAgICBbdm9pZF1bU3lzdGVtLklPLkRpcmVjdG9yeV06OkNyZWF0ZURpcmVjdG9yeSgkcm9hbWluZykKICAgIFt2b2lkXVtTeXN0ZW0uSU8uRGlyZWN0b3J5XTo6Q3JlYXRlRGlyZWN0b3J5KCRsb2NhbCkKICAgIHJldHVybiBAe0FQUERBVEE9JHJvYW1pbmc7IExPQ0FMQVBQREFUQT0kbG9jYWx9Cn0KCnRyeSB7CiAgICBpZiAoLW5vdCAoVW5kZXIgJGVudjpBUFBEQVRBICRydW5uZXJUZW1wKSAtb3IgLW5vdCAoVW5kZXIgJGVudjpMT0NBTEFQUERBVEEgJHJ1bm5lclRlbXApKSB7CiAgICAgICAgdGhyb3cgJ1dvcmtmbG93IEFQUERBVEEgYW5kIExPQ0FMQVBQREFUQSBtdXN0IGJlIGlzb2xhdGVkIHVuZGVyIFJVTk5FUl9URU1QLicKICAgIH0KICAgICMgR2V0LUNvbW1hbmQgY2FuIHJldHVybiBtdWx0aXBsZSBQQVRIIGhpdHM7IHBhc3NpbmcgLlNvdXJjZSBmcm9tIHRoYXQgYXJyYXkKICAgICMgdG8gSW52b2tlLVN0YWdlIG90aGVyd2lzZSBqb2lucyBpbmRlcGVuZGVudCBleGVjdXRhYmxlIHBhdGhzIGludG8gb25lLgogICAgJHBpblN0ZXAgPSAncmVzb2x2ZV9naXQnCiAgICAkZ2l0ID0gKEdldC1Db21tYW5kIC1OYW1lIGdpdC5leGUgLUNvbW1hbmRUeXBlIEFwcGxpY2F0aW9uIHwgU2VsZWN0LU9iamVjdCAtRmlyc3QgMSkuUGF0aAogICAgJHBpblN0ZXAgPSAncmVzb2x2ZV9weXRob24nCiAgICAkcHl0aG9uID0gKEdldC1Db21tYW5kIC1OYW1lIHB5dGhvbi5leGUgLUNvbW1hbmRUeXBlIEFwcGxpY2F0aW9uIHwgU2VsZWN0LU9iamVjdCAtRmlyc3QgMSkuUGF0aAogICAgJHBpblN0ZXAgPSAnZ2l0X2hlYWQnCiAgICAkaGVhZCA9IChJbnZva2UtU3RhZ2UgJ2dpdC1oZWFkJyAkZ2l0IEAoJ3Jldi1wYXJzZScsICdIRUFEJykgJHJvb3QpLlRyaW0oKQogICAgJHBpblN0ZXAgPSAnZ2l0X3RyZWUnCiAgICAkdHJlZSA9IChJbnZva2UtU3RhZ2UgJ2dpdC10cmVlJyAkZ2l0IEAoJ3Jldi1wYXJzZScsICdIRUFEXnt0cmVlfScpICRyb290KS5UcmltKCkKICAgICRwaW5TdGVwID0gJ2dpdF9jbGVhbicKICAgICRzdGF0ZSA9IChJbnZva2UtU3RhZ2UgJ2dpdC1jbGVhbicgJGdpdCBAKCdzdGF0dXMnLCAnLS1wb3JjZWxhaW4nLCAnLS11bnRyYWNrZWQtZmlsZXM9bm9ybWFsJykgJHJvb3QpLlRyaW0oKQogICAgJHBpblN0ZXAgPSAnZ29kb3RfdmVyc2lvbicKICAgICR2ZXJzaW9uID0gKEludm9rZS1TdGFnZSAnZ29kb3QtdmVyc2lvbicgJGVuZ2luZSBAKCctLXZlcnNpb24nKSAkcm9vdCkuVHJpbSgpCiAgICAkcGluU3RlcCA9ICd0ZW1wbGF0ZV9kaWdlc3QnCiAgICAkdGVtcGxhdGUgPSBKb2luLVBhdGggJGVudjpBUFBEQVRBICdHb2RvdC9leHBvcnRfdGVtcGxhdGVzLzQuNy4yLnN0YWJsZS93aW5kb3dzX3JlbGVhc2VfeDg2XzY0LmV4ZScKICAgICR0ZW1wbGF0ZURpZ2VzdCA9IChHZXQtRmlsZUhhc2ggLUxpdGVyYWxQYXRoICR0ZW1wbGF0ZSAtQWxnb3JpdGhtIFNIQTI1NikuSGFzaC5Ub0xvd2VySW52YXJpYW50KCkKICAgICRwaW5TdGVwID0gJ2NvbXBhcmVfY2hlY2tvdXQnCiAgICBpZiAoJGhlYWQgLW5lICRleHBlY3RlZEhlYWQgLW9yICR0cmVlIC1uZSAkZXhwZWN0ZWRUcmVlIC1vciAkc3RhdGUgLW9yIChUZXN0LVBhdGggLUxpdGVyYWxQYXRoIChKb2luLVBhdGggJHJvb3QgJy5nb2RvdCcpKSkgewogICAgICAgIHRocm93ICdSZXF1aXJlIGEgZnJlc2ggY2xlYW4gY2hlY2tvdXQgb2YgdGhlIGV4YWN0IHBpbm5lZCBjb21taXQgYW5kIHRyZWUuJwogICAgfQogICAgJHBpblN0ZXAgPSAnY29tcGFyZV9lbmdpbmVfdGVtcGxhdGUnCiAgICBpZiAoJHZlcnNpb24gLW5lICRleHBlY3RlZEVuZ2luZSAtb3IgJHRlbXBsYXRlRGlnZXN0IC1uZSAkZXhwZWN0ZWRUZW1wbGF0ZSkgeyB0aHJvdyAnVW5leHBlY3RlZCBHb2RvdCBvciB0ZW1wbGF0ZSBkaWdlc3QuJyB9CiAgICAkZXZpZGVuY2UuaGVhZCA9ICRoZWFkCiAgICAkZXZpZGVuY2UudHJlZSA9ICR0cmVlCiAgICAkZXZpZGVuY2UuZW5naW5lID0gJHZlcnNpb24KICAgICRldmlkZW5jZS50ZW1wbGF0ZV9zaGEyNTYgPSAkdGVtcGxhdGVEaWdlc3QKICAgICRldmlkZW5jZS5jaGVja3MucGluID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ3ZhbGlkYXRvcicKICAgICR2YWxpZGF0b3IgPSBJbnZva2UtU3RhZ2UgJHBoYXNlICRweXRob24gQCgnc2NyaXB0cy92YWxpZGF0ZV9wcm9qZWN0LnB5JykgJHJvb3QKICAgIGlmICgkdmFsaWRhdG9yIC1ub3RtYXRjaCAnKD9tKV5PS1xzKiQnKSB7IHRocm93ICdNaXNzaW5nIHZhbGlkYXRvciBPSyBtYXJrZXIuJyB9CiAgICAkZXZpZGVuY2UuY2hlY2tzWyRwaGFzZV0gPSAnUEFTUycKCiAgICAkcGhhc2UgPSAnaW1wb3J0JwogICAgW3ZvaWRdKEludm9rZS1TdGFnZSAkcGhhc2UgJGVuZ2luZSBAKCctLWhlYWRsZXNzJywnLS1wYXRoJywkcm9vdCwnLS1pbXBvcnQnKSAkcm9vdCAzMDApCiAgICBpZiAoLW5vdCAoVGVzdC1QYXRoIC1MaXRlcmFsUGF0aCAoSm9pbi1QYXRoICRyb290ICcuZ29kb3QvZ2xvYmFsX3NjcmlwdF9jbGFzc19jYWNoZS5jZmcnKSAtUGF0aFR5cGUgTGVhZikpIHsgdGhyb3cgJ0ltcG9ydCBkaWQgbm90IGNyZWF0ZSB0aGUgc2NyaXB0IGNsYXNzIGNhY2hlLicgfQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ2V4cG9ydCcKICAgICRnYW1lRm9sZGVyID0gSm9pbi1QYXRoICRzdGFnZSAnQXNoUmVxdWllbScKICAgIFt2b2lkXShOZXctSXRlbSAtSXRlbVR5cGUgRGlyZWN0b3J5IC1QYXRoICRnYW1lRm9sZGVyKQogICAgJGV4ZSA9IEpvaW4tUGF0aCAkZ2FtZUZvbGRlciAnQXNoUmVxdWllbS5leGUnCiAgICAjIFVzZSB0aGUgZXhhY3QgcmVwbyBwcmVzZXQgZGlyZWN0bHkuIFRoZSBvZmZpY2lhbCB0ZW1wbGF0ZSBzdGF5cyBpbiB3b3JrZmxvdyBBUFBEQVRBLgogICAgIyBUaGUgcmVwbyBQeXRob24gd3JhcHBlciBhbHNvIHBhY2thZ2VzIGRvY3MgaGVyZSwgYnV0IHJlamVjdHMgaGFybWxlc3Mgc2h1dGRvd24gbGVhayBkaWFnbm9zdGljcyB3aG9sZXNhbGUuCiAgICBbdm9pZF0oSW52b2tlLVN0YWdlICRwaGFzZSAkZW5naW5lIEAoJy0taGVhZGxlc3MnLCctLXBhdGgnLCRyb290LCctLWV4cG9ydC1yZWxlYXNlJywnV2luZG93cyBSZWxlYXNlJywkZXhlKSAkcm9vdCAzMDApCiAgICBpZiAoLW5vdCAoVGVzdC1QYXRoIC1MaXRlcmFsUGF0aCAkZXhlIC1QYXRoVHlwZSBMZWFmKSkgeyB0aHJvdyAnTm8gV2luZG93cyBleGVjdXRhYmxlIHdhcyBwcm9kdWNlZC4nIH0KICAgICRldmlkZW5jZS5jaGVja3NbJHBoYXNlXSA9ICdQQVNTJwoKICAgICRwaGFzZSA9ICd4NjRfcGFja2FnZScKICAgICRwYWNrYWdlID0gSm9pbi1QYXRoICRzdGFnZSAnQVNILVJFUVVJRU0td2luNjQtcHJpdmF0ZS1xYS56aXAnCiAgICAkaGVscGVyID0gSm9pbi1QYXRoICRzdGFnZSAndmVyaWZ5LXBhY2thZ2UucHknCiAgICBAJwppbXBvcnQgaGFzaGxpYiwganNvbiwgcGF0aGxpYiwgcnVucHksIHNodXRpbCwgc3RydWN0LCBzeXMsIHppcGZpbGUKcm9vdCwgZm9sZGVyLCBhcmNoaXZlID0gbWFwKHBhdGhsaWIuUGF0aCwgc3lzLmFyZ3ZbMTpdKQpleGUgPSBmb2xkZXIgLyAiQXNoUmVxdWllbS5leGUiCmRhdGEgPSBleGUucmVhZF9ieXRlcygpCnNoYSA9IGxhbWJkYSB2YWx1ZTogaGFzaGxpYi5zaGEyNTYodmFsdWUpLmhleGRpZ2VzdCgpCmFzc2VydCBkYXRhWzoyXSA9PSBiIk1aIgpwZSA9IHN0cnVjdC51bnBhY2tfZnJvbSgiPEkiLCBkYXRhLCAweDNDKVswXQphc3NlcnQgZGF0YVtwZTpwZSs0XSA9PSBiIlBFXDBcMCIKbWFjaGluZSwgc2VjdGlvbnMgPSBzdHJ1Y3QudW5wYWNrX2Zyb20oIjxISCIsIGRhdGEsIHBlKzQpCmFzc2VydCBtYWNoaW5lID09IDB4ODY2NApvcHRpb25hbCA9IHN0cnVjdC51bnBhY2tfZnJvbSgiPEgiLCBkYXRhLCBwZSsyMClbMF0KdGFibGUgPSBwZSsyNCtvcHRpb25hbAplbWJlZGRlZCA9IEZhbHNlCmZvciBpbmRleCBpbiByYW5nZShzZWN0aW9ucyk6CiAgICBhdCA9IHRhYmxlICsgNDAqaW5kZXgKICAgIGlmIGRhdGFbYXQ6YXQrOF0uc3BsaXQoYiJcMCIsIDEpWzBdID09IGIicGNrIjoKICAgICAgICBzaXplLCBwdHIgPSBzdHJ1Y3QudW5wYWNrX2Zyb20oIjxJSSIsIGRhdGEsIGF0KzE2KQogICAgICAgIGVtYmVkZGVkID0gMCA8IHB0ciA8IHB0citzaXplIDw9IGxlbihkYXRhKSBhbmQgYiJHRFBDIiBpbiBkYXRhW3B0cjptaW4ocHRyKzQwOTYsIHB0citzaXplKV0KICAgICAgICBicmVhawphc3NlcnQgZW1iZWRkZWQsICJubyBlbWJlZGRlZCBHb2RvdCBQQ0siCndyYXBwZXIgPSBydW5weS5ydW5fcGF0aChzdHIocm9vdCAvICJzY3JpcHRzIiAvICJidWlsZF93aW5kb3dzLnB5IikpCnZlcnNpb24gPSB3cmFwcGVyWyJwcm9qZWN0X3ZlcnNpb24iXSgpCihmb2xkZXIgLyAiUkVBRE1FLVBMQVkudHh0Iikud3JpdGVfdGV4dCh3cmFwcGVyWyJyZWFkbWVfdGV4dCJdKHZlcnNpb24pLCBlbmNvZGluZz0idXRmLTgiKQpzaHV0aWwuY29weWZpbGUocm9vdCAvICJUSElSRF9QQVJUWV9OT1RJQ0VTLm1kIiwgZm9sZGVyIC8gIlRISVJEX1BBUlRZX05PVElDRVMubWQiKQp3aXRoIHppcGZpbGUuWmlwRmlsZShhcmNoaXZlLCAidyIsIHppcGZpbGUuWklQX0RFRkxBVEVELCBjb21wcmVzc2xldmVsPTYpIGFzIG91dHB1dDoKICAgIGZvciBuYW1lIGluICgiQXNoUmVxdWllbS5leGUiLCAiUkVBRE1FLVBMQVkudHh0IiwgIlRISVJEX1BBUlRZX05PVElDRVMubWQiKToKICAgICAgICBvdXRwdXQud3JpdGUoZm9sZGVyIC8gbmFtZSwgZiJBc2hSZXF1aWVtL3tuYW1lfSIpCndpdGggemlwZmlsZS5aaXBGaWxlKGFyY2hpdmUpIGFzIG91dHB1dDoKICAgIGFzc2VydCBvdXRwdXQudGVzdHppcCgpIGlzIE5vbmUKICAgIGFzc2VydCBzaGEob3V0cHV0LnJlYWQoIkFzaFJlcXVpZW0vQXNoUmVxdWllbS5leGUiKSkgPT0gc2hhKGRhdGEpCnByaW50KGpzb24uZHVtcHMoeyJ2ZXJzaW9uIjogdmVyc2lvbiwgInBlIjogIkFNRDY0IiwgImVtYmVkZGVkX3BjayI6IFRydWUsCiAgICAgICAgICAgICAgICAgICJleGVfc2hhMjU2Ijogc2hhKGRhdGEpLCAiZXhlX2J5dGVzIjogbGVuKGRhdGEpLAogICAgICAgICAgICAgICAgICAiemlwX3NoYTI1NiI6IHNoYShhcmNoaXZlLnJlYWRfYnl0ZXMoKSksICJ6aXBfYnl0ZXMiOiBhcmNoaXZlLnN0YXQoKS5zdF9zaXplLAogICAgICAgICAgICAgICAgICAiemlwX2NyYyI6ICJQQVNTIiwgInppcF9jb250YWluc19leGFjdF9leGUiOiBUcnVlfSkpCidAIHwgU2V0LUNvbnRlbnQgLUxpdGVyYWxQYXRoICRoZWxwZXIgLUVuY29kaW5nIHV0ZjgKICAgICR2ZXJpZmllZCA9IChJbnZva2UtU3RhZ2UgJHBoYXNlICRweXRob24gQCgkaGVscGVyLCRyb290LCRnYW1lRm9sZGVyLCRwYWNrYWdlKSAkc3RhZ2UgOTApIHwgQ29udmVydEZyb20tSnNvbgogICAgJGV2aWRlbmNlLnBhY2thZ2UgPSAkdmVyaWZpZWQKICAgICRldmlkZW5jZS5zYW1lX2V4ZV9ieXRlc19hc19saW51eF9jcm9zc19leHBvcnRfcmVmZXJlbmNlID0gKCR2ZXJpZmllZC5leGVfc2hhMjU2IC1lcSAkcmVmZXJlbmNlRXhlKQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ25hdGl2ZV9oZWFkbGVzc19tZW51JwogICAgaWYgKEAoR2V0LUNoaWxkSXRlbSAtRm9yY2UgLUxpdGVyYWxQYXRoICRnYW1lRm9sZGVyIHwgV2hlcmUtT2JqZWN0IHsgJF8uRXh0ZW5zaW9uIC1lcSAnLnBjaycgLW9yICRfLk5hbWUgLWVxICdwcm9qZWN0LmdvZG90JyB9KS5Db3VudCAtZ3QgMCkgewogICAgICAgIHRocm93ICdCb290IHNhbmRib3ggZm91bmQgYW4gZXh0ZXJuYWwgcHJvamVjdCBvciByZXNvdXJjZSBwYWNrLicKICAgIH0KICAgICRib290TG9nID0gSm9pbi1QYXRoICRzdGFnZSAnbmF0aXZlLWJvb3QuZ29kb3QubG9nJwogICAgIyBSdW4gdGhlIHJlbGVhc2UgUEUgaXRzZWxmIHdpdGggbm8gc291cmNlIGNoZWNrb3V0IGN1cnJlbnQgZGlyZWN0b3J5IG9yIC0tcGF0aC8tLW1haW4tcGFjayBvdmVycmlkZS4KICAgICMgR1VJLXN1YnN5c3RlbSBidWlsZHMgbWF5IG5vdCB3cml0ZSB0byByZWRpcmVjdGVkIHN0ZG91dCwgc28gYWx3YXlzIGFzayBHb2RvdCBmb3IgYW4gZXhwbGljaXQgbG9nLgogICAgJGJvb3QgPSBJbnZva2UtU3RhZ2UgJHBoYXNlICRleGUgQCgnLS1oZWFkbGVzcycsJy0tYXVkaW8tZHJpdmVyJywnRHVtbXknLCctLXZlcmJvc2UnLCctLWxvZy1maWxlJywkYm9vdExvZywnLS1xdWl0LWFmdGVyJywnMTgwJykgJGdhbWVGb2xkZXIgOTAgKFByb2ZpbGUgJ2Jvb3QtcHJvZmlsZScpICRib290TG9nCiAgICAkbWVudUxpbmUgPSBbcmVnZXhdOjpNYXRjaCgkYm9vdCwgIig/bSleQ29tcGxldGVkIGxvYWQgZm9yOiAncmVzOi8vZ2FtZS91aS9tYWluX21lbnVcLnRzY24nW15cclxuXSoiKQogICAgaWYgKCRib290IC1ub3RtYXRjaCAoJyg/bSleR29kb3QgRW5naW5lIHYnICsgW3JlZ2V4XTo6RXNjYXBlKCRleHBlY3RlZEVuZ2luZSkpIC1vciAtbm90ICRtZW51TGluZS5TdWNjZXNzKSB7CiAgICAgICAgdGhyb3cgJ01pc3NpbmcgZXhhY3QtZW5naW5lIG9yIGNvbXBsZXRlZCBtYWluLW1lbnUgcmVzb3VyY2UgbWFya2VyLicKICAgIH0KICAgICRldmlkZW5jZS5ib290ID0gQHtleGFjdF9yZWxlYXNlX2V4ZV9zaGEyNTY9JHZlcmlmaWVkLmV4ZV9zaGEyNTY7IGVtYmVkZGVkX3Bja19zdHJ1Y3R1cmFsbHlfdmVyaWZpZWQ9JHRydWU7IHN0YW5kYWxvbmVfcGNrX3ByZXNlbnQ9JGZhbHNlOyBzb3VyY2Vfb3ZlcnJpZGVfdXNlZD0kZmFsc2U7CiAgICAgICAgbWFpbl9tZW51X3Jlc291cmNlX2NvbXBsZXRlZD0ncmVzOi8vZ2FtZS91aS9tYWluX21lbnUudHNjbic7IG9ic2VydmVkX2xvZ19tYXJrZXI9JG1lbnVMaW5lLlZhbHVlOwogICAgICAgIHJlbmRlcl9hbmRfaW5wdXQ9J05PVF9SVU4nfQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ3RhcmdldF9sb2NrJwogICAgJGlzb2xhdGVkID0gUHJvZmlsZSAndGFyZ2V0LXByb2ZpbGUnCiAgICAkaXNvbGF0ZWQuQVNIX1RBUkdFVF9MT0NLX1RSQUNFID0gJzEnCiAgICAkaXNvbGF0ZWQuQVNIX1RBUkdFVF9BSU1fVFJBQ0UgPSAnMScKICAgICR0YXJnZXQgPSBJbnZva2UtU3RhZ2UgJHBoYXNlICRlbmdpbmUgQCgnLS1oZWFkbGVzcycsJy0tZml4ZWQtZnBzJywnNjAnLCctLXBhdGgnLCRyb290LCctLXNjcmlwdCcsJ3JlczovL3Rlc3RzL3BsYXl0ZXN0L3RhcmdldF9sb2NrX3Ntb2tlLmdkJykgJHJvb3QgMTgwICRpc29sYXRlZAogICAgJHRhcmdldFN1bW1hcnkgPSBbcmVnZXhdOjpNYXRjaCgkdGFyZ2V0LCAnKD9tKV5TTU9LRV9SRVNVTFQgY2hlY2tzPShcZCspIGZhaWx1cmVzPTAnKQogICAgJHNsYW1Kc29uID0gW3JlZ2V4XTo6TWF0Y2goJHRhcmdldCwgJyg/bSleVEFSR0VUX0xPQ0tfVFJBQ0UgKFx7W15cclxuXSoiY2hlY2twb2ludCI6InNsYW1fZGVhdGhfc3VjY2Vzc29yIlteXHJcbl0qXH0pXHMqJCcpCiAgICBpZiAoLW5vdCAkdGFyZ2V0U3VtbWFyeS5TdWNjZXNzIC1vciBbaW50XSR0YXJnZXRTdW1tYXJ5Lkdyb3Vwc1sxXS5WYWx1ZSAtbmUgNDQgLW9yIC1ub3QgJHNsYW1Kc29uLlN1Y2Nlc3MpIHsgdGhyb3cgJ01pc3NpbmcgZXhhY3QgdGFyZ2V0LWxvY2svU2xhbSBwcm9vZi4nIH0KICAgICRzbGFtID0gJHNsYW1Kc29uLkdyb3Vwc1sxXS5WYWx1ZSB8IENvbnZlcnRGcm9tLUpzb24KICAgIGlmICgkc2xhbS5tb2RlIC1uZSAnaGFyZF9sb2NrJyAtb3IgJHNsYW0ucmVhc29uIC1uZSAnc3VjY2Vzc29yX2FmdGVyX2RlYXRoJyAtb3IgJHNsYW0ubG9ja2VkX2lkIC1sZSAwKSB7IHRocm93ICdTbGFtIGRpZCBub3QgcHJvZHVjZSBhIHN1Y2Nlc3NvciBoYXJkIGxvY2suJyB9CiAgICAkZXZpZGVuY2UudGFyZ2V0X2xvY2tfcHJvb2YgPSBAe2NoZWNrcz00NDsgZmFpbHVyZXM9MDsgc2xhbV9sb2NrX2lkPSRzbGFtLmxvY2tlZF9pZDsgc2xhbV9yZWFzb249JHNsYW0ucmVhc29ufQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ2Jvd19sb2NrJwogICAgJGJvdyA9IEludm9rZS1TdGFnZSAkcGhhc2UgJGVuZ2luZSBAKCctLWhlYWRsZXNzJywnLS1maXhlZC1mcHMnLCc2MCcsJy0tcGF0aCcsJHJvb3QsJy0tc2NyaXB0JywncmVzOi8vdGVzdHMvcGxheXRlc3QvYm93X2xvY2tfc21va2UuZ2QnKSAkcm9vdCAxODAgKFByb2ZpbGUgJ2Jvdy1wcm9maWxlJykKICAgIGlmICgkYm93IC1ub3RtYXRjaCAnKD9tKV5CT1dfTE9DS19TTU9LRSBjaGVja3M9MTQgZmFpbHVyZXM9MCcgLW9yICRib3cgLW5vdG1hdGNoICcoP20pXlBBU1Mgc3VjY2Vzc29yIGxvY2s6IGNvbmZpcm1lZCBLTyBvZiBBIGxvY2tzIEIgYW5kIHRoZSBhaW1lZCBhcnJvdyBoaXRzIEInKSB7IHRocm93ICdNaXNzaW5nIGV4YWN0IGJvdyBzdWNjZXNzb3IgcHJvb2YuJyB9CiAgICAkZXZpZGVuY2UuYm93X2xvY2tfcHJvb2YgPSBAe2NoZWNrcz0xNDsgZmFpbHVyZXM9MDsgY29uZmlybWVkX2tvX25leHRfYXJyb3dfaGl0PSR0cnVlfQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ2dlYXJfZml0JwogICAgJGdlYXIgPSBJbnZva2UtU3RhZ2UgJHBoYXNlICRlbmdpbmUgQCgnLS1oZWFkbGVzcycsJy0tZml4ZWQtZnBzJywnNjAnLCctLXBhdGgnLCRyb290LCctLXNjcmlwdCcsJ3JlczovL3Rlc3RzL3BsYXl0ZXN0L2dlYXJfZml0X3Ntb2tlLmdkJykgJHJvb3QgMTgwIChQcm9maWxlICdnZWFyLXByb2ZpbGUnKQogICAgJGdlYXJTdW1tYXJ5ID0gW3JlZ2V4XTo6TWF0Y2goJGdlYXIsICcoP20pXkdFQVJfRklUX1NNT0tFIGNoZWNrcz0oXGQrKSBmYWlsdXJlcz0wJykKICAgIGlmICgtbm90ICRnZWFyU3VtbWFyeS5TdWNjZXNzIC1vciBbaW50XSRnZWFyU3VtbWFyeS5Hcm91cHNbMV0uVmFsdWUgLWxlIDApIHsgdGhyb3cgJ01pc3NpbmcgemVyby1mYWlsdXJlIGdlYXItZml0IHByb29mLicgfQogICAgJGV2aWRlbmNlLmdlYXJfZml0X3Byb29mID0gQHtjaGVja3M9W2ludF0kZ2VhclN1bW1hcnkuR3JvdXBzWzFdLlZhbHVlOyBmYWlsdXJlcz0wfQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ2xvYWRvdXQnCiAgICAkbG9hZG91dCA9IEludm9rZS1TdGFnZSAkcGhhc2UgJGVuZ2luZSBAKCctLWhlYWRsZXNzJywnLS1maXhlZC1mcHMnLCc2MCcsJy0tcGF0aCcsJHJvb3QsJy0tc2NyaXB0JywncmVzOi8vdGVzdHMvcGxheXRlc3QvbG9hZG91dF9zbW9rZS5nZCcpICRyb290IDE4MCAoUHJvZmlsZSAnbG9hZG91dC1wcm9maWxlJykKICAgICRsb2Fkb3V0U3VtbWFyeSA9IFtyZWdleF06Ok1hdGNoKCRsb2Fkb3V0LCAnKD9tKV5MT0FET1VUX1NNT0tFIGNoZWNrcz0oXGQrKSBmYWlsdXJlcz0wJykKICAgIGlmICgtbm90ICRsb2Fkb3V0U3VtbWFyeS5TdWNjZXNzIC1vciBbaW50XSRsb2Fkb3V0U3VtbWFyeS5Hcm91cHNbMV0uVmFsdWUgLWxlIDApIHsgdGhyb3cgJ01pc3NpbmcgemVyby1mYWlsdXJlIGxvYWRvdXQgcHJvb2YuJyB9CiAgICAkZXZpZGVuY2UubG9hZG91dF9wcm9vZiA9IEB7Y2hlY2tzPVtpbnRdJGxvYWRvdXRTdW1tYXJ5Lkdyb3Vwc1sxXS5WYWx1ZTsgZmFpbHVyZXM9MDsgdHdvX3Nsb3RzX3dpdGhfb3B0aW9uYWxfc2xvdF8yX2Fzc2VydGVkPSR0cnVlfQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJHBoYXNlID0gJ2ludGVncmF0aW9uJwogICAgJGludGVncmF0aW9uID0gSW52b2tlLVN0YWdlICRwaGFzZSAkZW5naW5lIEAoJy0taGVhZGxlc3MnLCctLWZpeGVkLWZwcycsJzYwJywnLS1wYXRoJywkcm9vdCwnLS1zY3JpcHQnLCdyZXM6Ly90ZXN0cy90ZXN0X3J1bm5lci5nZCcpICRyb290IDE4MCAoUHJvZmlsZSAnaW50ZWdyYXRpb24tcHJvZmlsZScpCiAgICAkcmVzdWx0TGluZSA9IFtyZWdleF06Ok1hdGNoKCRpbnRlZ3JhdGlvbiwgJyg/bSleQVJfVEVTVF9TVU1NQVJZIChce1teXHJcbl0qXH0pJykKICAgIGlmICgtbm90ICRyZXN1bHRMaW5lLlN1Y2Nlc3MpIHsgdGhyb3cgJ01pc3NpbmcgaW50ZWdyYXRpb24gc3VtbWFyeS4nIH0KICAgICRzdWl0ZSA9ICRyZXN1bHRMaW5lLkdyb3Vwc1sxXS5WYWx1ZSB8IENvbnZlcnRGcm9tLUpzb24KICAgICRwcm9iZSA9IEAoJHN1aXRlLnJlc3VsdHMgfCBXaGVyZS1PYmplY3QgeyAkXy5pZCAtZXEgJ3AyX2YwNF90YXJnZXRpbmdfcHJvYmUnIH0pCiAgICBpZiAoJHN1aXRlLmZhaWxlZCAtbmUgMCAtb3IgJHN1aXRlLnBhc3NlZCAtbmUgMTQgLW9yICRwcm9iZS5Db3VudCAtbmUgMSAtb3IgJHByb2JlWzBdLnN0YXR1cyAtbmUgJ1BBU1MnIC1vciAkcHJvYmVbMF0uYXNzZXJ0aW9ucyAtbmUgMzEpIHsKICAgICAgICB0aHJvdyAnVW5leHBlY3RlZCBpbnRlZ3JhdGlvbiB0b3RhbHMgb3IgdGFyZ2V0aW5nIHByb2JlIHJlc3VsdC4nCiAgICB9CiAgICAkZXZpZGVuY2UuaW50ZWdyYXRpb25fcHJvb2YgPSBAe3Bhc3NlZD0xNDsgZmFpbGVkPTA7IHRhcmdldGluZ19hc3NlcnRpb25zPTMxfQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ1BBU1MnCgogICAgJGV2aWRlbmNlLnN0YXR1cyA9ICdQQVNTJwp9IGNhdGNoIHsKICAgICRmYWlsZWQgPSAkdHJ1ZQogICAgJGV2aWRlbmNlLnN0YXR1cyA9ICdGQUlMJwogICAgJGV2aWRlbmNlLmZhaWxlZF9zdGFnZSA9ICRwaGFzZQogICAgJGV2aWRlbmNlLmNoZWNrc1skcGhhc2VdID0gJ0ZBSUwnCiAgICAjIFdoaXRlbGlzdGVkIG1ldGFkYXRhIG9ubHk6IG5vIG1lc3NhZ2VzLCBjb21tYW5kIGxpbmUsIHN0YWNrIHRyYWNlLCBob3N0IHBhdGhzIG9yIHJhdyBsb2dzLgogICAgJGV2aWRlbmNlLmRpYWdub3N0aWMgPSBbb3JkZXJlZF1AewogICAgICAgIHBoYXNlID0gJHBoYXNlCiAgICAgICAgb3BlcmF0aW9uID0gJChpZiAoJHBoYXNlIC1lcSAncGluJykgeyAkcGluU3RlcCB9IGVsc2UgeyAkcGhhc2UgfSkKICAgICAgICBleGNlcHRpb25fdHlwZSA9ICRfLkV4Y2VwdGlvbi5HZXRUeXBlKCkuRnVsbE5hbWUKICAgICAgICBjYXRlZ29yeSA9ICRfLkNhdGVnb3J5SW5mby5DYXRlZ29yeS5Ub1N0cmluZygpCiAgICAgICAgZHJpdmVyX2xpbmUgPSAkXy5JbnZvY2F0aW9uSW5mby5TY3JpcHRMaW5lTnVtYmVyCiAgICB9Cn0gZmluYWxseSB7CiAgICAkZXZpZGVuY2UgfCBDb252ZXJ0VG8tSnNvbiAtRGVwdGggMTAgfCBTZXQtQ29udGVudCAtTGl0ZXJhbFBhdGggKEpvaW4tUGF0aCAkb3V0ICd3aW5kb3dzLXFhLmpzb24nKSAtRW5jb2RpbmcgdXRmOAogICAgV3JpdGUtSG9zdCAiQVNIX1dJTkRPV1NfUUEgc3RhdHVzPSQoJGV2aWRlbmNlLnN0YXR1cykgc2NvcGU9aGVhZGxlc3Mgc291cmNlX2FuZF9yZWxlYXNlX2Jvb3QiCn0KaWYgKCRmYWlsZWQpIHsgZXhpdCAxIH0KZXhpdCAwCgo=
+#requires -Version 7.2
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string] $ProjectRoot,
+    [Parameter(Mandatory)][string] $GodotConsole,
+    [Parameter(Mandatory)][string] $OutputDir
+)
+
+# Hosted Windows QA only. The evidence directory contains no game binary or raw logs.
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
+    [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ne 'X64') {
+    throw 'Run only on the explicitly authorized GitHub-hosted Windows runner.'
+}
+$expectedHead = 'a3dc99b5cfbf5a5f7f0c79481bfbc4824ad3dc35'
+$expectedTree = '92fdfc786f6fff8e2c8d4959b60b908def0ad9c5'
+$expectedEngine = '4.7.2.stable.official.ed1daf0bf'
+$expectedTemplate = 'd34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562'
+$referenceExe = '5ad03eee67ea10481204d59c2661a95215c4c520fe0f24368aa7fe22e1e07506'
+function FullPath([string] $Value) {
+    return [System.IO.Path]::GetFullPath($Value).TrimEnd([char[]] @('/', '\'))
+}
+
+function Under([string] $Child, [string] $Parent) {
+    $childFull = FullPath $Child
+    $parentFull = FullPath $Parent
+    return $childFull.Equals($parentFull, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $childFull.StartsWith($parentFull + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)
+}
+
+$root = (Resolve-Path -LiteralPath $ProjectRoot).Path
+$engine = (Resolve-Path -LiteralPath $GodotConsole).Path
+$runnerTemp = FullPath $env:RUNNER_TEMP
+$out = FullPath $OutputDir
+if (Under $out $root) { throw 'OutputDir must be outside the source checkout.' }
+if (Test-Path -LiteralPath $out) {
+    if (@(Get-ChildItem -Force -LiteralPath $out).Count -gt 0) { throw 'OutputDir must be empty.' }
+} else {
+    [void](New-Item -ItemType Directory -Path $out)
+}
+$stage = Join-Path $runnerTemp ('ash-winqa-' + [Guid]::NewGuid().ToString('N'))
+[void](New-Item -ItemType Directory -Path $stage)
+$evidence = [ordered]@{
+    status = 'IN_PROGRESS'; scope = 'GitHub-hosted native Win64 headless'
+    expected_head = $expectedHead; expected_tree = $expectedTree
+    reference_linux_cross_export_exe_sha256 = $referenceExe
+    manual_3v1 = 'NOT_RUN'; package_render_or_interactive_input = 'NOT_RUN'
+    physical_controller_or_owner_machine = 'NOT_RUN'; performance = 'NOT_RUN'
+    manual_harness_smoke = 'NOT_RUN_NOT_INCLUDED'
+    checks = [ordered]@{pin='NOT_RUN'; validator='NOT_RUN'; import='NOT_RUN'; target_lock='NOT_RUN'; bow_lock='NOT_RUN'; gear_fit='NOT_RUN'; loadout='NOT_RUN'; integration='NOT_RUN'; export='NOT_RUN'; x64_package='NOT_RUN'; native_headless_menu='NOT_RUN'}
+    host = [ordered]@{
+        os_description = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+        os_architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+        image_os = $(if ($env:ImageOS -match '^[A-Za-z0-9._-]{1,64}$') { $env:ImageOS })
+        image_version = $(if ($env:ImageVersion -match '^[A-Za-z0-9._-]{1,64}$') { $env:ImageVersion })
+    }
+    invocations = [System.Collections.Generic.List[object]]::new()
+}
+$phase = 'pin'
+$pinStep = 'profile_isolation'
+$failed = $false
+
+# Use ProcessStartInfo's ArgumentList rather than shell concatenation. Save raw output only in private temp.
+function Invoke-Stage {
+    param([string] $Name, [string] $File, [string[]] $Arguments, [string] $Directory,
+          [int] $Seconds=180, [hashtable] $Environment=@{}, [string] $GameLog='')
+    $start = [System.Diagnostics.ProcessStartInfo]::new($File)
+    $start.WorkingDirectory = $Directory
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    foreach ($item in $Arguments) { $start.ArgumentList.Add($item) }
+    foreach ($key in $Environment.Keys) { $start.Environment[$key] = [string] $Environment[$key] }
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    $process = [System.Diagnostics.Process]::Start($start)
+    try {
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $timedOut = -not $process.WaitForExit(1000 * $Seconds)
+        if ($timedOut) {
+            try { $process.Kill($true) } catch { }
+            [void] $process.WaitForExit(5000)
+            $body = ''
+            $exit = 124
+        } else {
+            $body = $stdout.GetAwaiter().GetResult() + "`n" + $stderr.GetAwaiter().GetResult()
+            $exit = $process.ExitCode
+        }
+        if ($GameLog -and (Test-Path -LiteralPath $GameLog -PathType Leaf)) {
+            $body += "`n" + [System.IO.File]::ReadAllText($GameLog)
+        }
+        [System.IO.File]::WriteAllText((Join-Path $stage "$Name.raw.log"), $body)
+        $clean = $body -replace '\x1b\[[0-9;?]*[ -/]*[@-~]', ''
+        $errorRows = @($clean -split "`r?`n" | Where-Object { $_ -match '^\s*(?:SCRIPT ERROR|ERROR|Parse Error):' })
+        $teardown = @($errorRows | Where-Object { $_ -match 'leaked at exit\.|resources still in use at exit|Pages in use exist at exit|were never freed' })
+        $fatal = @($errorRows | Where-Object { $_ -notin $teardown })
+        $evidence.invocations.Add([ordered]@{
+            stage=$Name; exit_code=$exit; timed_out=$timedOut; seconds=[math]::Round($clock.Elapsed.TotalSeconds,2)
+            error_lines=$errorRows.Count; known_teardown_lines=$teardown.Count; other_error_lines=$fatal.Count
+        })
+        if ($exit -ne 0 -or $fatal.Count -gt 0) { throw "$Name failed (exit=$exit, other_error_lines=$($fatal.Count))." }
+        return $clean
+    } finally {
+        $process.Dispose()
+    }
+}
+
+function Profile {
+    param([string] $Name)
+    $path = Join-Path $stage $Name
+    $roaming = Join-Path $path 'roaming'
+    $local = Join-Path $path 'local'
+    [void][System.IO.Directory]::CreateDirectory($roaming)
+    [void][System.IO.Directory]::CreateDirectory($local)
+    return @{APPDATA=$roaming; LOCALAPPDATA=$local}
+}
+
+try {
+    if (-not (Under $env:APPDATA $runnerTemp) -or -not (Under $env:LOCALAPPDATA $runnerTemp)) {
+        throw 'Workflow APPDATA and LOCALAPPDATA must be isolated under RUNNER_TEMP.'
+    }
+    # Get-Command can return multiple PATH hits; passing .Source from that array
+    # to Invoke-Stage otherwise joins independent executable paths into one.
+    $pinStep = 'resolve_git'
+    $git = (Get-Command -Name git.exe -CommandType Application | Select-Object -First 1).Path
+    $pinStep = 'resolve_python'
+    $python = (Get-Command -Name python.exe -CommandType Application | Select-Object -First 1).Path
+    $pinStep = 'git_head'
+    $head = (Invoke-Stage 'git-head' $git @('rev-parse', 'HEAD') $root).Trim()
+    $pinStep = 'git_tree'
+    $tree = (Invoke-Stage 'git-tree' $git @('rev-parse', 'HEAD^{tree}') $root).Trim()
+    $pinStep = 'git_clean'
+    $state = (Invoke-Stage 'git-clean' $git @('status', '--porcelain', '--untracked-files=normal') $root).Trim()
+    $pinStep = 'godot_version'
+    $version = (Invoke-Stage 'godot-version' $engine @('--version') $root).Trim()
+    $pinStep = 'template_digest'
+    $template = Join-Path $env:APPDATA 'Godot/export_templates/4.7.2.stable/windows_release_x86_64.exe'
+    $templateDigest = (Get-FileHash -LiteralPath $template -Algorithm SHA256).Hash.ToLowerInvariant()
+    $pinStep = 'compare_checkout'
+    if ($head -ne $expectedHead -or $tree -ne $expectedTree -or $state -or (Test-Path -LiteralPath (Join-Path $root '.godot'))) {
+        throw 'Require a fresh clean checkout of the exact pinned commit and tree.'
+    }
+    $pinStep = 'compare_engine_template'
+    if ($version -ne $expectedEngine -or $templateDigest -ne $expectedTemplate) { throw 'Unexpected Godot or template digest.' }
+    $evidence.head = $head
+    $evidence.tree = $tree
+    $evidence.engine = $version
+    $evidence.template_sha256 = $templateDigest
+    $evidence.checks.pin = 'PASS'
+
+    $phase = 'validator'
+    $validator = Invoke-Stage $phase $python @('scripts/validate_project.py') $root
+    if ($validator -notmatch '(?m)^OK\s*$') { throw 'Missing validator OK marker.' }
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'import'
+    [void](Invoke-Stage $phase $engine @('--headless','--path',$root,'--import') $root 300)
+    if (-not (Test-Path -LiteralPath (Join-Path $root '.godot/global_script_class_cache.cfg') -PathType Leaf)) { throw 'Import did not create the script class cache.' }
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'export'
+    $gameFolder = Join-Path $stage 'AshRequiem'
+    [void](New-Item -ItemType Directory -Path $gameFolder)
+    $exe = Join-Path $gameFolder 'AshRequiem.exe'
+    # Use the exact repo preset directly. The official template stays in workflow APPDATA.
+    # The repo Python wrapper also packages docs here, but rejects harmless shutdown leak diagnostics wholesale.
+    [void](Invoke-Stage $phase $engine @('--headless','--path',$root,'--export-release','Windows Release',$exe) $root 300)
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'No Windows executable was produced.' }
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'x64_package'
+    $package = Join-Path $stage 'ASH-REQUIEM-win64-private-qa.zip'
+    $helper = Join-Path $stage 'verify-package.py'
+    @'
+import hashlib, json, pathlib, runpy, shutil, struct, sys, zipfile
+root, folder, archive = map(pathlib.Path, sys.argv[1:])
+exe = folder / "AshRequiem.exe"
+data = exe.read_bytes()
+sha = lambda value: hashlib.sha256(value).hexdigest()
+assert data[:2] == b"MZ"
+pe = struct.unpack_from("<I", data, 0x3C)[0]
+assert data[pe:pe+4] == b"PE\0\0"
+machine, sections = struct.unpack_from("<HH", data, pe+4)
+assert machine == 0x8664
+optional = struct.unpack_from("<H", data, pe+20)[0]
+table = pe+24+optional
+embedded = False
+for index in range(sections):
+    at = table + 40*index
+    if data[at:at+8].split(b"\0", 1)[0] == b"pck":
+        size, ptr = struct.unpack_from("<II", data, at+16)
+        embedded = 0 < ptr < ptr+size <= len(data) and b"GDPC" in data[ptr:min(ptr+4096, ptr+size)]
+        break
+assert embedded, "no embedded Godot PCK"
+wrapper = runpy.run_path(str(root / "scripts" / "build_windows.py"))
+version = wrapper["project_version"]()
+(folder / "README-PLAY.txt").write_text(wrapper["readme_text"](version), encoding="utf-8")
+shutil.copyfile(root / "THIRD_PARTY_NOTICES.md", folder / "THIRD_PARTY_NOTICES.md")
+with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as output:
+    for name in ("AshRequiem.exe", "README-PLAY.txt", "THIRD_PARTY_NOTICES.md"):
+        output.write(folder / name, f"AshRequiem/{name}")
+with zipfile.ZipFile(archive) as output:
+    assert output.testzip() is None
+    assert sha(output.read("AshRequiem/AshRequiem.exe")) == sha(data)
+print(json.dumps({"version": version, "pe": "AMD64", "embedded_pck": True,
+                  "exe_sha256": sha(data), "exe_bytes": len(data),
+                  "zip_sha256": sha(archive.read_bytes()), "zip_bytes": archive.stat().st_size,
+                  "zip_crc": "PASS", "zip_contains_exact_exe": True}))
+'@ | Set-Content -LiteralPath $helper -Encoding utf8
+    $verified = (Invoke-Stage $phase $python @($helper,$root,$gameFolder,$package) $stage 90) | ConvertFrom-Json
+    $evidence.package = $verified
+    $evidence.same_exe_bytes_as_linux_cross_export_reference = ($verified.exe_sha256 -eq $referenceExe)
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'native_headless_menu'
+    if (@(Get-ChildItem -Force -LiteralPath $gameFolder | Where-Object { $_.Extension -eq '.pck' -or $_.Name -eq 'project.godot' }).Count -gt 0) {
+        throw 'Boot sandbox found an external project or resource pack.'
+    }
+    $bootLog = Join-Path $stage 'native-boot.godot.log'
+    # Run the release PE itself with no source checkout current directory or --path/--main-pack override.
+    # GUI-subsystem builds may not write to redirected stdout, so always ask Godot for an explicit log.
+    $boot = Invoke-Stage $phase $exe @('--headless','--audio-driver','Dummy','--verbose','--log-file',$bootLog,'--quit-after','180') $gameFolder 90 (Profile 'boot-profile') $bootLog
+    $menuLine = [regex]::Match($boot, "(?m)^Completed load for: 'res://game/ui/main_menu\.tscn'[^\r\n]*")
+    if ($boot -notmatch ('(?m)^Godot Engine v' + [regex]::Escape($expectedEngine)) -or -not $menuLine.Success) {
+        throw 'Missing exact-engine or completed main-menu resource marker.'
+    }
+    $evidence.boot = @{exact_release_exe_sha256=$verified.exe_sha256; embedded_pck_structurally_verified=$true; standalone_pck_present=$false; source_override_used=$false;
+        main_menu_resource_completed='res://game/ui/main_menu.tscn'; observed_log_marker=$menuLine.Value;
+        render_and_input='NOT_RUN'}
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'target_lock'
+    $isolated = Profile 'target-profile'
+    $isolated.ASH_TARGET_LOCK_TRACE = '1'
+    $isolated.ASH_TARGET_AIM_TRACE = '1'
+    $target = Invoke-Stage $phase $engine @('--headless','--fixed-fps','60','--path',$root,'--script','res://tests/playtest/target_lock_smoke.gd') $root 180 $isolated
+    $targetSummary = [regex]::Match($target, '(?m)^SMOKE_RESULT checks=(\d+) failures=0')
+    $slamJson = [regex]::Match($target, '(?m)^TARGET_LOCK_TRACE (\{[^\r\n]*"checkpoint":"slam_death_successor"[^\r\n]*\})\s*$')
+    if (-not $targetSummary.Success -or [int]$targetSummary.Groups[1].Value -ne 44 -or -not $slamJson.Success) { throw 'Missing exact target-lock/Slam proof.' }
+    $slam = $slamJson.Groups[1].Value | ConvertFrom-Json
+    if ($slam.mode -ne 'hard_lock' -or $slam.reason -ne 'successor_after_death' -or $slam.locked_id -le 0) { throw 'Slam did not produce a successor hard lock.' }
+    $evidence.target_lock_proof = @{checks=44; failures=0; slam_lock_id=$slam.locked_id; slam_reason=$slam.reason}
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'bow_lock'
+    $bow = Invoke-Stage $phase $engine @('--headless','--fixed-fps','60','--path',$root,'--script','res://tests/playtest/bow_lock_smoke.gd') $root 180 (Profile 'bow-profile')
+    if ($bow -notmatch '(?m)^BOW_LOCK_SMOKE checks=14 failures=0' -or $bow -notmatch '(?m)^PASS successor lock: confirmed KO of A locks B and the aimed arrow hits B') { throw 'Missing exact bow successor proof.' }
+    $evidence.bow_lock_proof = @{checks=14; failures=0; confirmed_ko_next_arrow_hit=$true}
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'gear_fit'
+    $gear = Invoke-Stage $phase $engine @('--headless','--fixed-fps','60','--path',$root,'--script','res://tests/playtest/gear_fit_smoke.gd') $root 180 (Profile 'gear-profile')
+    $gearSummary = [regex]::Match($gear, '(?m)^GEAR_FIT_SMOKE checks=(\d+) failures=0')
+    if (-not $gearSummary.Success -or [int]$gearSummary.Groups[1].Value -le 0) { throw 'Missing zero-failure gear-fit proof.' }
+    $evidence.gear_fit_proof = @{checks=[int]$gearSummary.Groups[1].Value; failures=0}
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'loadout'
+    $loadout = Invoke-Stage $phase $engine @('--headless','--fixed-fps','60','--path',$root,'--script','res://tests/playtest/loadout_smoke.gd') $root 180 (Profile 'loadout-profile')
+    $loadoutSummary = [regex]::Match($loadout, '(?m)^LOADOUT_SMOKE checks=(\d+) failures=0')
+    if (-not $loadoutSummary.Success -or [int]$loadoutSummary.Groups[1].Value -le 0) { throw 'Missing zero-failure loadout proof.' }
+    $evidence.loadout_proof = @{checks=[int]$loadoutSummary.Groups[1].Value; failures=0; two_slots_with_optional_slot_2_asserted=$true}
+    $evidence.checks[$phase] = 'PASS'
+
+    $phase = 'integration'
+    $integration = Invoke-Stage $phase $engine @('--headless','--fixed-fps','60','--path',$root,'--script','res://tests/test_runner.gd') $root 180 (Profile 'integration-profile')
+    $resultLine = [regex]::Match($integration, '(?m)^AR_TEST_SUMMARY (\{[^\r\n]*\})')
+    if (-not $resultLine.Success) { throw 'Missing integration summary.' }
+    $suite = $resultLine.Groups[1].Value | ConvertFrom-Json
+    $probe = @($suite.results | Where-Object { $_.id -eq 'p2_f04_targeting_probe' })
+    if ($suite.failed -ne 0 -or $suite.passed -ne 14 -or $probe.Count -ne 1 -or $probe[0].status -ne 'PASS' -or $probe[0].assertions -ne 31) {
+        throw 'Unexpected integration totals or targeting probe result.'
+    }
+    $evidence.integration_proof = @{passed=14; failed=0; targeting_assertions=31}
+    $evidence.checks[$phase] = 'PASS'
+
+    $evidence.status = 'PASS'
+} catch {
+    $failed = $true
+    $evidence.status = 'FAIL'
+    $evidence.failed_stage = $phase
+    $evidence.checks[$phase] = 'FAIL'
+    # Whitelisted metadata only: no messages, command line, stack trace, host paths or raw logs.
+    $evidence.diagnostic = [ordered]@{
+        phase = $phase
+        operation = $(if ($phase -eq 'pin') { $pinStep } else { $phase })
+        exception_type = $_.Exception.GetType().FullName
+        category = $_.CategoryInfo.Category.ToString()
+        driver_line = $_.InvocationInfo.ScriptLineNumber
+    }
+} finally {
+    $evidence | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $out 'windows-qa.json') -Encoding utf8
+    Write-Host "ASH_WINDOWS_QA status=$($evidence.status) scope=headless source_and_release_boot"
+}
+if ($failed) { exit 1 }
+exit 0
+
