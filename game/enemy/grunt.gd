@@ -499,6 +499,7 @@ func _air_hit(event: Dictionary, away: Vector3) -> bool:
 	if not _airborne.apply_hit(event, away, _can_be_launched()):
 		return false
 	if not was_airborne:
+		receiver.confirm_lift(event)
 		_look.soften_lift_flash()
 	_end_attack()
 	state = State.AIRBORNE

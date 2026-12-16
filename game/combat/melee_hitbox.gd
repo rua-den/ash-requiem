@@ -21,6 +21,7 @@ var last_query_result_count := 0
 var last_reason := "idle"
 var last_debug_sphere := Vector3.ZERO
 var last_events: Array[Dictionary] = []
+var _launcher_hits: Dictionary[HitReceiver, Dictionary] = {}
 var feedback_enabled := true
 var local_hitstop := LOCAL_HITSTOP_SCRIPT.new()
 var _instance_id := 0
@@ -35,6 +36,7 @@ func reset() -> void:
 	last_query_result_count = 0
 	last_reason = "reset"
 	last_events.clear()
+	_launcher_hits.clear()
 	_has_last_center = false
 	_instance_id = 0
 	_window_index = -1
@@ -91,6 +93,7 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 	var new_instance := instance != _instance_id
 	if new_instance:
 		accepted_receiver_ids.clear()
+		_launcher_hits.clear()
 		_instance_id = instance
 		_window_index = -1
 		_has_last_center = false
@@ -185,17 +188,30 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 		payload["window_index"] = window
 		payload["latched_direction"] = _latched_facing
 		payload.make_read_only()
-		var event: Dictionary = (candidates[receiver_id] as HitReceiver).apply_damage(payload)
+		var receiver := candidates[receiver_id] as HitReceiver
+		var event := receiver.apply_damage(payload)
 		if not event.is_empty():
 			accepted_receiver_ids[receiver_id] = true
 			last_events.append(event)
+			if action.tags.has(&"launcher"):
+				_launcher_hits[receiver] = event
 			if feedback_enabled:
 				local_hitstop.request(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
-				(candidates[receiver_id] as HitReceiver).request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
+				receiver.request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
 	last_reason = "hit" if not last_events.is_empty() else ("no_receiver" if resolved_count == 0 else "no_overlap")
 	_last_center = motor_position
 	_has_last_center = true
 	return last_events.duplicate()
+
+## A contact alone does not guarantee lift (elite posture, get-up immunity, lethal hit).
+## Keep references outside the deterministic hit payload, valid for only this action.
+func confirms_lift(instance: int) -> bool:
+	if instance != _instance_id:
+		return false
+	for receiver: HitReceiver in _launcher_hits:
+		if is_instance_valid(receiver) and receiver.is_alive() and receiver.was_lifted_by(_launcher_hits[receiver]):
+			return true
+	return false
 
 func snapshot() -> Dictionary:
 	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(), "instance_id": _instance_id, "window_index": _window_index, "feedback_held": is_feedback_held(), "feedback_remaining_ticks": feedback_remaining_ticks()}
