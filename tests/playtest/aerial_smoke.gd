@@ -312,6 +312,8 @@ func _launcher_space_tests() -> void:
 		_device_tap(KEY_O)
 		await _step(2)
 		var aerial: AshPlayerAerial = _player._aerial
+		# Edge's Air Appetite raises the per-flight budget in the max-skill balance subprocesses.
+		var expected_budget: int = SkillRuntime.aerial_tuning(_tuning).player_max_air_actions
 		_check(aerial.launchers == 1 and aerial.follow_jumps == 0, "%s: release launcher after one press" % route)
 		var press_tick: int = _player.physics_tick
 		match route:
@@ -354,7 +356,7 @@ func _launcher_space_tests() -> void:
 		if route in ["startup", "hitstop", "recovery"]:
 			_check(follow_tick >= 0 and target.is_airborne() and aerial.airborne and aerial.jumps == 0, "%s: Space follows the confirmed lift (input-to-follow %d ticks)" % [route, _player.physics_tick - press_tick])
 			if follow_tick >= 0:
-				_check(aerial.snapshot().air_budget == _tuning.player_max_air_actions and not _player.melee_hitbox.is_feedback_held(), "%s: one takeoff, correct air budget, after hitstop" % route)
+				_check(aerial.snapshot().air_budget == expected_budget and not _player.melee_hitbox.is_feedback_held(), "%s: one takeoff, correct air budget, after hitstop" % route)
 				await _step(65)
 				_check(aerial.follow_jumps == 1 and aerial.jumps == 0 and not aerial.airborne, "%s: buffered Space consumed once" % route)
 		else:
