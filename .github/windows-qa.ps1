@@ -111,10 +111,17 @@ function Invoke-Stage {
             $knownImport = @($errorRows | Where-Object { $_.Trim() -cin $knownRows })
             $evidence.known_import_warning_ids = @($refs | Where-Object { "ERROR: Can't open file from path 'res://game/characters/models/third_party/$_'." -cin $knownImport })
         }
-        $fatal = @($errorRows | Where-Object { $_ -notin $teardown -and $_ -cnotin $knownImport })
+        # Qualify only the five dummy-renderer diagnostics reproduced on the same Linux source tree.
+        $knownDummy = @()
+        if ($Name -eq 'gear_fit') {
+            $materialRows = @($errorRows | Where-Object { $_.Trim() -ceq 'ERROR: Parameter "material" is null.' })
+            $dummyFrames = [regex]::Matches($clean, '(?m)^ERROR: Parameter "material" is null\.\r?\n\s+at: material_get_instance_shader_parameters \(servers/rendering/dummy/storage/material_storage\.cpp:264\)\r?$')
+            if ($materialRows.Count -eq 5 -and $dummyFrames.Count -eq 5) { $knownDummy = $materialRows }
+        }
+        $fatal = @($errorRows | Where-Object { $_ -notin $teardown -and $_ -cnotin $knownImport -and $_ -cnotin $knownDummy })
         $evidence.invocations.Add([ordered]@{
             stage=$Name; exit_code=$exit; timed_out=$timedOut; seconds=[math]::Round($clock.Elapsed.TotalSeconds,2)
-            error_lines=$errorRows.Count; known_teardown_lines=$teardown.Count; known_import_lines=$knownImport.Count; other_error_lines=$fatal.Count
+            error_lines=$errorRows.Count; known_teardown_lines=$teardown.Count; known_import_lines=$knownImport.Count; known_dummy_material_lines=$knownDummy.Count; other_error_lines=$fatal.Count
         })
         if ($exit -ne 0 -or $fatal.Count -gt 0) { throw "$Name failed (exit=$exit, other_error_lines=$($fatal.Count))." }
         return $clean
@@ -270,7 +277,7 @@ print(json.dumps({"version": version, "pe": "AMD64", "embedded_pck": True,
     $gear = Invoke-Stage $phase $engine @('--headless','--fixed-fps','60','--path',$root,'--script','res://tests/playtest/gear_fit_smoke.gd') $root 180 (Profile 'gear-profile')
     $gearSummary = [regex]::Match($gear, '(?m)^GEAR_FIT_SMOKE checks=(\d+) failures=0')
     if (-not $gearSummary.Success -or [int]$gearSummary.Groups[1].Value -le 0) { throw 'Missing zero-failure gear-fit proof.' }
-    $evidence.gear_fit_proof = @{checks=[int]$gearSummary.Groups[1].Value; failures=0}
+    $evidence.gear_fit_proof = @{checks=[int]$gearSummary.Groups[1].Value; failures=0; render_quality='NOT_RUN'; known_dummy_material_lines=$evidence.invocations[$evidence.invocations.Count-1].known_dummy_material_lines}
     $evidence.checks[$phase] = 'PASS'
 
     $phase = 'loadout'
