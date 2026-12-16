@@ -5,6 +5,7 @@ extends Control
 ## "soon". Presentation over SkillProfile: every change goes through its own rules and is saved at once.
 
 signal closed
+signal editor_playtest_disabled
 
 const INK := AshUiTheme.INK
 const MUTED := AshUiTheme.MUTED
@@ -115,6 +116,7 @@ var buy_b_button: Button
 var refund_button: Button
 var respec_button: Button
 var cinder_label: Label
+var editor_off_button: Button
 var message_label: Label
 var _body: HBoxContainer
 var _built := false
@@ -148,6 +150,7 @@ func open(p_profile: SkillProfile = null, p_tree: SkillTree = null) -> void:
 	tree = p_tree if p_tree != null else SkillTree.shared()
 	profile = p_profile if p_profile != null else SkillProfile.load_profile()
 	SkillRuntime.profile = profile
+	editor_off_button.visible = SkillTreeFlags.editor_playtest_opted_in()
 	visible = true
 	_disarm_respec()
 	_build_nodes()
@@ -254,6 +257,12 @@ func _build_ui() -> void:
 	cinder_label = AshStatWidgets.label("", 22, GOLD, true)
 	cinder_label.name = "Cinders"
 	header.add_child(cinder_label)
+	editor_off_button = Button.new()
+	editor_off_button.text = "DISABLE EDITOR PLAYTEST"
+	editor_off_button.tooltip_text = "Turn off skill progression in Editor runs. Your purchases and Cinders are kept."
+	AshUiTheme.style_button(editor_off_button, 14)
+	editor_off_button.pressed.connect(func() -> void: editor_playtest_disabled.emit())
+	header.add_child(editor_off_button)
 	var back := Button.new()
 	back.text = "BACK"
 	back.focus_mode = Control.FOCUS_NONE

@@ -15,6 +15,15 @@ The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](
 | Presentation | [Animation](animation/) contains locomotion and guard posing. [VFX](vfx/) contains hit, weapon, and enemy feedback. [Environment](env/) owns the arena backdrop, lighting, and weather. [AudioDirector](audio/audio_director.gd) is an autoload. |
 | Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is behind [SkillTreeFlags](progression/skill_tree/skill_tree_flags.gd). [SkillRuntime](progression/skill_tree/skill_runtime.gd) applies the active profile to gameplay, and the [skill-tree screen](ui/skill_tree/skill_tree_screen.gd) edits unlocks. |
 
+## Playtesting progression from the Editor
+
+In the Editor game window's main menu, choose **Enable Skill Tree (Editor)** under Armory once.
+Subsequent Editor runs show **Skill Tree**. Earn Cinders and Mastery normally in the Combat Lab;
+the opt-in activates nothing in Training and does not grant any unlocks. Choose **Disable Editor
+Playtest** in the tree to turn it off without resetting progress. Exported builds keep the
+existing default off (ADR-0027).
+
+
 ## Common changes
 
 Run the focused commands from the repository root with `GODOT_BIN` set to the Godot executable. Filters match substrings in smoke script names. The unfiltered command also runs the [test runner](../tests/test_runner.gd).
