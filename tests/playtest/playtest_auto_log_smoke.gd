@@ -147,7 +147,13 @@ func _run() -> void:
 	await _frames(1)
 	_key(KEY_SPACE, false)
 	await _frames(50)
-	logger._write({"event": "sample", "payload": {"local": "opened C:\\Users\\PrivateTester\\file", "log_path": "D:\\temp\\file", "nested": ["/home/private-user/file", "retained"], "physical_keycode": 32}})
+	logger._write({"event": "sample", "payload": {
+		"local": "opened C:\\Users\\PrivateTester\\file", "log_path": "D:\\temp\\file",
+		"nested": ["/home/private-user/file", "retained"], "physical_keycode": 32,
+		"label": StringName("C:/VariantPrivateName/file"), "node": NodePath("root/VariantPrivateNode"),
+		"packed": PackedStringArray(["retained-packed", "/tmp/VariantPrivatePacked"]),
+		"object": RefCounted.new(),
+	}})
 	logger._write({"event": "future_user_event", "private": "DO_NOT_SHARE"})
 	logger._write({"event": "key", "key": "NON_GAME_PHYSICAL_KEY", "action": "", "down": true})
 	var before := FileAccess.get_file_as_string(first_path)
@@ -164,7 +170,9 @@ func _run() -> void:
 	_check(jump and landed and mapped_jump, "actual jump and landing are flushed before stopping")
 	_check(not before.contains("PrivateTester") and not before.contains("private-user") and not before.contains("\"log_path\"")
 		and not before.contains("physical_keycode") and not before.contains("\"key\":") and not before.contains("NON_GAME_PHYSICAL_KEY")
-		and not before.contains("DO_NOT_SHARE") and before.contains("retained"), "no local paths, physical keys, or unknown events in repo file")
+		and not before.contains("DO_NOT_SHARE") and not before.contains("VariantPrivate")
+		and before.contains("retained-packed") and before.contains("\"object\":null"),
+		"no paths, physical keys, unknown events or object dumps in repo file")
 	var header: Dictionary = rows.front() if not rows.is_empty() else {}
 	var revision := PlaytestLogger._source_revision()
 	_check(header.get("event") == "session_start" and (revision.is_empty() or header.get("source_head") == revision),

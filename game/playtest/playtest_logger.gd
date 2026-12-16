@@ -191,22 +191,29 @@ static func _make_repo_log_dir(checkout: String) -> String:
 	return folder if DirAccess.make_dir_recursive_absolute(folder) == OK else ""
 
 ## Keep only telemetry values; never leak a local/UNC path if a later diagnostic adds one.
-static func _safe_export_value(value: Variant) -> Variant:
+static func _safe_export_value(value: Variant, depth: int = 0) -> Variant:
+	if depth >= 12:
+		return null
 	if value is Dictionary:
 		var row: Dictionary = {}
 		for field: Variant in value:
+			if not (field is String or field is StringName):
+				continue
 			var key := str(field)
 			if _safe_export_string(key) and key.to_lower() not in PRIVATE_FIELDS:
-				row[key] = _safe_export_value(value[field])
+				row[key] = _safe_export_value(value[field], depth + 1)
 		return row
-	if value is Array:
+	if value is Array or value is PackedStringArray:
 		var items: Array = []
 		for item: Variant in value:
-			items.append(_safe_export_value(item))
+			items.append(_safe_export_value(item, depth + 1))
 		return items
-	if value is String and not _safe_export_string(value):
-		return "[local path omitted]"
-	return value
+	if value is String or value is StringName or value is NodePath:
+		var text := str(value)
+		return text if _safe_export_string(text) else "[local path omitted]"
+	# Unlike a snapshot re-parsed from JSON, live rows can contain arbitrary Variant objects.
+	# Only the simple public telemetry primitives above may enter this sink.
+	return value if value is bool or value is int or value is float else null
 
 static func _safe_export_string(value: String) -> bool:
 	# Authored telemetry labels never need path separators.
