@@ -5,6 +5,7 @@ const INK := AshUiTheme.INK
 const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
 const GOLD_SOUL := Color("f3d9a0")
+const FPS_REFRESH_SECONDS := 0.25
 
 ## "- / =" style text for the current camera zoom bindings (read from InputSettings, so rebinding shows up).
 static func zoom_keys_text() -> String:
@@ -122,6 +123,8 @@ var _center_time := 0.0
 var _center_total := 1.0
 var _center_peak := 1.0  # flash alpha ceiling, scaled by the effects level
 var _hint: Label
+var _fps_label: Label
+var _fps_timer: Timer
 var style_label: Label
 var absorb_prompt: Label
 var absorb_ring: AbsorbRing
@@ -388,6 +391,21 @@ func _ready() -> void:
 	_hint.text = AshUiTheme.spaced("F1 controls")
 	_corner(_hint, false, 20, 14)
 
+	_fps_label = _label(root, 18, INK, false)
+	_fps_label.name = "FpsCounter"
+	_fps_label.focus_mode = Control.FOCUS_NONE
+	_fps_label.add_theme_constant_override("outline_size", 4)
+	_fps_label.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.035, 0.95))
+	_corner(_fps_label, false, 20, 36)
+	_fps_timer = Timer.new()
+	_fps_timer.wait_time = FPS_REFRESH_SECONDS
+	_fps_timer.ignore_time_scale = true
+	_fps_timer.one_shot = true
+	_fps_timer.timeout.connect(_on_fps_counter_timeout)
+	add_child(_fps_timer)
+	add_to_group(GameSettings.FPS_COUNTER_GROUP)
+	set_fps_counter_enabled(GameSettings.show_fps_enabled())
+
 	var stamp := _label(root, 11, Color(MUTED, 0.5))
 	stamp.text = "DEV PLAYTEST  /  Godot %s" % Engine.get_version_info().get("string", "")
 	_corner(stamp, true, 16, 10)
@@ -544,6 +562,26 @@ func set_stats(s: Dictionary) -> void:
 		ability_badge.set_data(s["ability"])
 	if dodge_pips != null and s.has("dodge_charges"):
 		dodge_pips.set_charges(int(s["dodge_charges"]), int(s.get("dodge_max", 3)))
+
+## Presentation only; disabled means no timer wakeups or FPS reads.
+func set_fps_counter_enabled(on: bool) -> void:
+	_fps_label.visible = on
+	if on:
+		_refresh_fps_counter()
+		_fps_timer.start()
+	else:
+		_fps_timer.stop()
+
+func _on_fps_counter_timeout() -> void:
+	if _fps_label.visible:
+		_refresh_fps_counter()
+		# Start a new interval; a slow frame must not create catch-up samples.
+		_fps_timer.start()
+
+func _refresh_fps_counter() -> void:
+	var value := "%d FPS" % Engine.get_frames_per_second()
+	if _fps_label.text != value:
+		_fps_label.text = value
 
 ## Called when the player presses dodge with no charge left.
 func dodge_denied() -> void:

@@ -24,10 +24,9 @@ const MASTERY_HINT: Dictionary = {
 	SkillNode.Style.VIGIL: "Earned by perfect guards and Issen",
 	SkillNode.Style.PYRE: "Earned by absorbs under pressure",
 }
-const NODE_ROW_HEIGHT := 36.0
-const NODE_ROW_HEIGHT_GATED := 52.0
 const NODE_WIDTH := 116.0
 const NODE_HEIGHT := 56.0
+const NODE_ICON_SIZE := 44.0
 const TIER_PITCH := 72.0
 const GRAPH_TOP := 0.0
 const PORT_GAP := TIER_PITCH - NODE_HEIGHT
@@ -60,16 +59,18 @@ class SkillGraph extends Control:
 	var graph_nodes: Array[SkillNode] = []
 	var graph_positions: Dictionary = {}
 	var graph_status: Dictionary = {}
+	var graph_new: Dictionary = {}
 	var graph_selected: StringName = &""
 	var style: SkillNode.Style = SkillNode.Style.EDGE
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	func configure(nodes: Array[SkillNode], positions: Dictionary, statuses: Dictionary, selected_id: StringName) -> void:
+	func configure(nodes: Array[SkillNode], positions: Dictionary, statuses: Dictionary, new_nodes: Dictionary, selected_id: StringName) -> void:
 		graph_nodes = nodes
 		graph_positions = positions
 		graph_status = statuses
+		graph_new = new_nodes
 		graph_selected = selected_id
 		queue_redraw()
 
@@ -94,16 +95,36 @@ class SkillGraph extends Control:
 				draw_circle(start, 3.0, line_color)
 				draw_circle(end, 3.0, line_color)
 		for node in graph_nodes:
-			_draw_tile(node, graph_positions.get(node.id, Vector2.ZERO), graph_status.get(node.id, SkillRuntime.Status.LOCKED), node.id == graph_selected)
+			_draw_tile(graph_positions.get(node.id, Vector2.ZERO), graph_status.get(node.id, SkillRuntime.Status.LOCKED),
+				node.id == graph_selected, graph_new.has(node.id))
 
-	func _draw_tile(node: SkillNode, at: Vector2, status: int, selected_node: bool) -> void:
+	func _draw_tile(at: Vector2, status: int, selected_node: bool, is_new: bool) -> void:
 		var active := status == SkillRuntime.Status.OWNED
-		var ink := Color(0.92, 0.62, 0.36) if active else Color(0.78, 0.48, 0.30) if status == SkillRuntime.Status.AVAILABLE or status == SkillRuntime.Status.UNAFFORDABLE else Color(0.36, 0.31, 0.31)
+		var reachable := status == SkillRuntime.Status.AVAILABLE or status == SkillRuntime.Status.UNAFFORDABLE
+		var ink := EMBER if active else GOLD if status == SkillRuntime.Status.AVAILABLE else Color(0.78, 0.48, 0.30) if reachable else Color(0.36, 0.31, 0.31)
 		var tile_fill := Color(0.12, 0.06, 0.06, 0.96) if active else Color(0.055, 0.04, 0.05, 0.96)
 		var tile_edge := INK if selected_node else ink
-		draw_style_box(AshUiTheme.style(tile_fill, tile_edge, 2 if selected_node else 1), Rect2(at, Vector2(NODE_WIDTH, NODE_HEIGHT)))
+		draw_style_box(AshUiTheme.style(tile_fill, tile_edge, 2 if selected_node else 1, 2 if selected_node else 0),
+			Rect2(at, Vector2(NODE_WIDTH, NODE_HEIGHT)))
 		if selected_node:
 			draw_line(Vector2(at.x + 6, at.y + NODE_HEIGHT - 2), Vector2(at.x + NODE_WIDTH - 6, at.y + NODE_HEIGHT - 2), GOLD, 2.0, true)
+		# The right pane and hover describe each state. Small shapes distinguish states without words or color alone.
+		var marker := at + Vector2(NODE_WIDTH - 13.0, 13.0)
+		match status:
+			SkillRuntime.Status.OWNED:
+				draw_line(marker + Vector2(-4, 0), marker + Vector2(-1, 3), EMBER, 2.0, true)
+				draw_line(marker + Vector2(-1, 3), marker + Vector2(4, -3), EMBER, 2.0, true)
+			SkillRuntime.Status.AVAILABLE:
+				draw_circle(marker, 3.0, GOLD, true, -1.0, true)
+			SkillRuntime.Status.UNAFFORDABLE:
+				draw_circle(marker, 3.4, GOLD, false, 1.4, true)
+			_:
+				draw_arc(marker + Vector2(0, -1.5), 2.8, PI, TAU, 10, MUTED, 1.2, true)
+				draw_rect(Rect2(marker + Vector2(-4, -1), Vector2(8, 6)), MUTED, false, 1.2, true)
+		if is_new:
+			var gem := at + Vector2(13.0, 13.0)
+			draw_colored_polygon(PackedVector2Array([gem + Vector2(0, -3), gem + Vector2(3, 0),
+				gem + Vector2(0, 3), gem + Vector2(-3, 0)]), GOLD)
 
 var tree: SkillTree
 var profile: SkillProfile
@@ -125,8 +146,6 @@ var _action_buttons: Array[Button] = []
 ## Style -> {rank: Label, bar: ProgressBar, xp: Label, ranks: Label, hint: Label} of the Mastery panel in each column header.
 var mastery_ui: Dictionary = {}
 var graph_canvases: Dictionary = {}
-## node id -> the second-line Label of a node button (Mastery reason or NEW tag).
-var gate_labels: Dictionary = {}
 ## Style -> Mastery rank the player has already seen; nodes unlocked above it carry a NEW tag. Rank 0 = every rank-gated
 ## node that is reachable now but not yet bought. A caller that knows the rank before a run (results screen) may set it.
 var seen_ranks: Dictionary = {}
@@ -415,7 +434,6 @@ func _row_key(node: SkillNode) -> String:
 
 func _build_nodes() -> void:
 	node_buttons.clear()
-	gate_labels.clear()
 	columns.clear()
 	graph_canvases.clear()
 	for i in STYLE_ORDER.size():
@@ -439,23 +457,7 @@ func _build_nodes() -> void:
 			b.position = _graph_position(node, nodes)
 			b.focus_mode = Control.FOCUS_ALL
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-			b.clip_text = true
-			b.add_theme_color_override("font_color", Color(0, 0, 0, 0))
-			b.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0))
-			b.add_theme_color_override("font_focus_color", Color(0, 0, 0, 0))
-			var node_label := AshStatWidgets.label(node.display_name.to_upper(), 9, INK, true)
-			node_label.name = "NodeLabel"
-			node_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			node_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			node_label.clip_text = true
-			node_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-			node_label.offset_left = 4.0
-			node_label.offset_right = -4.0
-			node_label.offset_top = -22.0
-			node_label.offset_bottom = -3.0
-			node_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			b.add_child(node_label)
+			b.accessibility_name = node.display_name
 			var art := TextureRect.new()
 			art.name = "Illustration"
 			art.texture = illustration_for_id(node.id)
@@ -463,24 +465,11 @@ func _build_nodes() -> void:
 			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			art.position = Vector2((NODE_WIDTH - 32.0) * 0.5, 2.0)
-			art.size = Vector2(32.0, 32.0)
+			art.position = Vector2((NODE_WIDTH - NODE_ICON_SIZE) * 0.5, (NODE_HEIGHT - NODE_ICON_SIZE) * 0.5)
+			art.size = Vector2(NODE_ICON_SIZE, NODE_ICON_SIZE)
 			b.add_child(art)
-			b.move_child(art, 0)
 			b.pressed.connect(_on_node_pressed.bind(node.id))
 			b.focus_entered.connect(select.bind(node.id))
-			var gate := AshStatWidgets.label("", 10, MUTED, true)
-			gate.name = "Gate"
-			gate.clip_text = true
-			gate.visible = false
-			gate.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-			gate.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			gate.offset_left = 70.0
-			gate.offset_right = -4.0
-			gate.offset_top = 3.0
-			gate.offset_bottom = 18.0
-			b.add_child(gate)
-			gate_labels[node.id] = gate
 			list.add_child(b)
 			node_buttons[node.id] = b
 			col.append(b)
@@ -532,10 +521,13 @@ func _refresh_graph(style: SkillNode.Style) -> void:
 	var nodes := tree.nodes_of_style(style)
 	var positions: Dictionary = {}
 	var statuses: Dictionary = {}
+	var new_nodes: Dictionary = {}
 	for node in nodes:
 		positions[node.id] = _graph_position(node, nodes)
 		statuses[node.id] = status_of(node)
-	graph.configure(nodes, positions, statuses, selected.id if selected != null else &"")
+		if gate_line(node).begins_with("NEW"):
+			new_nodes[node.id] = true
+	graph.configure(nodes, positions, statuses, new_nodes, selected.id if selected != null else &"")
 
 # ------------------------------------------------------------------ state
 
@@ -593,63 +585,19 @@ func _refresh_mastery_panel(style: SkillNode.Style) -> void:
 
 func _style_node_button(b: Button, node: SkillNode) -> void:
 	var st := status_of(node)
-	var tail := "OWNED" if st == SkillRuntime.Status.OWNED else ("SOON" if st == SkillRuntime.Status.COMING or st == SkillRuntime.Status.PENDING else str(node.cost))
-	b.text = "T%d   %s   %s" % [node.tier, node.display_name.to_upper(), tail]
-	var color := INK
-	var fill := Color(0.08, 0.06, 0.07, 0.3)
-	var edge := Color(0.45, 0.32, 0.29, 0.35)
-	var width := 1
-	match st:
-		SkillRuntime.Status.OWNED:
-			color = EMBER
-			fill = Color(0.3, 0.14, 0.11, 0.7)
-			edge = EMBER
-			width = 4
-		SkillRuntime.Status.AVAILABLE:
-			edge = GOLD
-			width = 3
-		SkillRuntime.Status.UNAFFORDABLE:
-			color = MUTED
-		_:
-			color = DIM
-	if node == selected:
-		fill = fill.lerp(Color(0.5, 0.25, 0.2, 0.55), 0.6)
-		edge = INK
-		width = maxi(width, 3)
-	b.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_hover_color", INK)
-	b.add_theme_color_override("font_focus_color", INK)
-	b.add_theme_font_size_override("font_size", 14)
-	var node_label := b.get_node("NodeLabel") as Label
-	node_label.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_color", Color(0, 0, 0, 0))
-	b.add_theme_color_override("font_hover_color", Color(0, 0, 0, 0))
-	b.add_theme_color_override("font_focus_color", Color(0, 0, 0, 0))
 	var gate_text := gate_line(node)
-	var is_new := gate_text.begins_with("NEW")
-	var gate := gate_labels[node.id] as Label
-	gate.text = "NEW" if is_new else "RANK %d" % node.mastery_rank_required if gate_text != "" else ""
-	gate.tooltip_text = gate_text
-	gate.visible = gate_text != ""
-	gate.add_theme_color_override("font_color", GOLD if is_new else EMBER if st != SkillRuntime.Status.PENDING else MUTED)
-	b.custom_minimum_size = Vector2(0, NODE_ROW_HEIGHT_GATED if gate_text != "" else NODE_ROW_HEIGHT)
-	if is_new and node != selected:
-		edge = GOLD
-		width = 3
-	var boxes: Array[StyleBoxFlat] = [
-		AshUiTheme.style(Color(0.02, 0.015, 0.02, 0.08), edge, 0),
-		AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.16), EMBER, 1),
-		AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.18), INK, 1),
-		AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.24), EMBER, 2),
-	]
-	for box in boxes:
-		if gate_text != "":
-			box.content_margin_bottom = 24.0
-			box.content_margin_top = 4.0
-	b.add_theme_stylebox_override("normal", boxes[0])
-	b.add_theme_stylebox_override("hover", boxes[1])
-	b.add_theme_stylebox_override("focus", boxes[2])
-	b.add_theme_stylebox_override("pressed", boxes[3])
+	var description: String = STATUS_TEXT[st]
+	if gate_text != "":
+		description += "\n" + gate_text
+	b.accessibility_description = description
+	b.tooltip_text = "%s\n%s" % [node.display_name, description]
+	var art := b.get_node("Illustration") as TextureRect
+	var locked := st == SkillRuntime.Status.LOCKED or st == SkillRuntime.Status.PENDING or st == SkillRuntime.Status.COMING
+	art.modulate = Color(0.76, 0.76, 0.76) if locked and node != selected else Color.WHITE
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover", AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.16), EMBER, 1, 1))
+	b.add_theme_stylebox_override("focus", AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.12), INK, 1, 1))
+	b.add_theme_stylebox_override("pressed", AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.24), EMBER, 2, 1))
 
 func _refresh_detail() -> void:
 	respec_button.disabled = profile.unlocked.is_empty()
@@ -793,8 +741,8 @@ static func mastery_gate_reason(node: SkillNode, p: SkillProfile, t: SkillTree) 
 		return ""
 	return "Needs %s Mastery rank %d" % [String(node.style_name()).to_upper(), node.mastery_rank_required]
 
-## The second line of a node button: the Mastery reason with the missing xp, a NEW tag for a rank-gated node that the
-## current rank opened and the player has not bought, or "". Owned nodes and Styles that are not enabled show nothing.
+## The rank-gate tooltip/accessibility copy, also used to signal a newly reached Mastery gate with a small marker.
+## Owned nodes and Styles that are not enabled show nothing.
 func gate_line(node: SkillNode) -> String:
 	if profile.is_unlocked(node.id) or not SkillRuntime.ENABLED_STYLES.has(node.style) or node.mastery_rank_required <= 0:
 		return ""
