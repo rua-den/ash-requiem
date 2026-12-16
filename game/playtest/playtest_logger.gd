@@ -302,6 +302,11 @@ func _on_issen(kind: String, target: Node) -> void:
 		tkind = String(scr.get_global_name()) if scr != null else target.get_class()
 	_write({"event": "issen", "kind": kind, "target": tid, "target_hp": thp, "target_kind": tkind})
 
+## The arena removes defeated enemies from the live roster before the next HP poll.
+func log_enemy_killed(stable_id: int) -> void:
+	_stats.kills += 1
+	_write({"event": "grunt_killed", "id": stable_id})
+
 ## Out-of-bounds recovery: who ("player"/"enemy"), where it fell, where the player was put back.
 func log_fall(who: String, from: Vector3, to: Vector3) -> void:
 	_stats["%s_falls" % who] = int(_stats.get("%s_falls" % who, 0)) + 1
@@ -484,9 +489,6 @@ func _poll_grunts() -> void:
 				_stats.hits_landed += 1
 				_write({"event": "hit_dealt", "grunt": id, "damage": snappedf(prev - hp, 0.01), "hp_after": snappedf(hp, 0.01),
 					"move": String(ev.get("style_event", "")), "player_action": _player_state()})
-				if hp <= 0.0:
-					_stats.kills += 1
-					_write({"event": "grunt_killed", "id": id})
 			_grunt_hp[id] = hp
 
 func _sample(player: Node) -> void:

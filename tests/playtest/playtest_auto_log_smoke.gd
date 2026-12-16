@@ -33,6 +33,61 @@ func _rows(path: String) -> Array[Dictionary]:
 				data.append(parsed)
 	return data
 
+func _kill_ids(rows: Array[Dictionary]) -> Array[int]:
+	var ids: Array[int] = []
+	for row: Dictionary in rows:
+		if row.get("event") == "grunt_killed":
+			ids.append(int(row.get("id", -1)))
+	return ids
+
+func _footer_kills(rows: Array[Dictionary]) -> int:
+	for row: Dictionary in rows:
+		if row.get("event") == "session_end":
+			var summary: Dictionary = row.get("summary", {})
+			return int(summary.get("kills", -1))
+	return -1
+
+func _exercise_kills(arena: Node, repo_path: String) -> Array[int]:
+	var at := Vector3(6.0, 0.0, 0.0)
+	var first := arena.spawn_enemy(&"grunt", at) as AshGrunt
+	var first_id := first.stable_id
+	await _frames(2) # Seed the logger's live HP snapshot without driving its poll directly.
+	first.receiver.apply_damage({"damage": 4.0, "style_event": "light"})
+	await _frames(2)
+	var hit_logged := false
+	for row: Dictionary in _rows(repo_path):
+		if row.get("event") == "hit_dealt" and int(row.get("grunt", -1)) == first_id:
+			hit_logged = hit_logged or is_equal_approx(float(row.get("damage", -1.0)), 4.0)
+	_check(hit_logged, "nonlethal live HP polling still records hit and damage")
+	first.receiver.apply_damage({"damage": first.receiver.health, "style_event": "heavy"})
+	await _frames(2)
+	var active: Array = arena.get("grunts")
+	_check(first.is_dead() and not active.has(first) and int(arena.get("kills")) == 1,
+		"lethal HitReceiver result is erased by arena death before its next live HP poll")
+	_check(first.receiver.apply_damage({"damage": 1.0}).is_empty(), "dead receiver cannot be killed twice")
+	var death_frames := ceili(first.tuning.death_seconds * Engine.physics_ticks_per_second) + 3
+	await _frames(death_frames)
+	var second := arena.spawn_enemy(&"grunt", at) as AshGrunt
+	var second_id := second.stable_id
+	_check(second == first and second_id != first_id and second.receiver.is_alive(),
+		"the actual enemy pool reuses the actor with a new stable ID and fresh health")
+	second.receiver.apply_damage({"damage": second.receiver.health, "style_event": "heavy"})
+	await _frames(2)
+	_check(second.is_dead() and int(arena.get("kills")) == 2, "second life can die before even its first HP poll")
+
+	var despawned := arena.spawn_enemy(&"grunt", at) as AshGrunt
+	arena.despawn_enemy(despawned)
+	var fallen := arena.spawn_enemy(&"grunt", at) as AshGrunt
+	fallen.global_position.y = -10.0
+	await _frames(2)
+	var stats: AshRunStats = arena.get("stats")
+	_check(not active.has(fallen) and int(arena.get("enemy_falls")) == 1 and int(arena.get("kills")) == 2 and stats.kills == 2,
+		"living despawn and an out-of-bounds fall do not add an arena or results kill")
+	var expected: Array[int] = [first_id, second_id]
+	var actual := _kill_ids(_rows(repo_path))
+	_check(actual == expected, "live sanitized repo log has each authoritative kill once: expected %s, got %s" % [expected, actual])
+	return expected
+
 func _erase_fixture(path: String) -> void:
 	if not DirAccess.dir_exists_absolute(path):
 		return
@@ -145,6 +200,8 @@ func _run() -> void:
 	await _frames(1)
 	_key(KEY_SPACE, false)
 	await _frames(50)
+	var raw_path := logger.log_path
+	var expected_kills := await _exercise_kills(arena, first_path)
 	logger._write({"event": "sample", "payload": {
 		"local": "opened C:\\Users\\PrivateTester\\file", "log_path": "D:\\temp\\file",
 		"nested": ["/home/private-user/file", "retained"], "physical_keycode": 32,
@@ -193,6 +250,13 @@ func _run() -> void:
 	_check(first_path != second_path and stopped_first.begins_with(before) and stopped_first.contains("session_end")
 		and not FileAccess.get_file_as_string(second_path).contains("retained")
 		and DirAccess.get_files_at(repo_dir).size() == 2, "actual restart keeps first session and creates one separate file")
+	for path: String in [first_path, raw_path]:
+		var closed_rows := _rows(path)
+		var closed_kills := _kill_ids(closed_rows)
+		var footer_kills := _footer_kills(closed_rows)
+		_check(closed_kills == expected_kills and footer_kills == expected_kills.size(),
+			"%s closed log has exact kills and footer: rows=%s footer=%d" % [
+				"repo" if path == first_path else "raw", closed_kills, footer_kills])
 	await _check_abrupt_stop(fixture, checkout)
 	_check(FileAccess.get_file_as_string(first_path) == stopped_first and DirAccess.get_files_at(repo_dir).size() == 3,
 		"stopped child does not overwrite the prior two session files")

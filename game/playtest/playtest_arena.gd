@@ -1,5 +1,7 @@
 extends Node3D
 
+signal enemy_killed(stable_id: int)
+
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const GRUNT_SCENE := "res://game/enemy/grunt.tscn"
 const DIRECTOR_SCRIPT := "res://game/enemy/grunt_director.gd"
@@ -169,6 +171,7 @@ func _ready() -> void:
 	logger = PlaytestLogger.new(self)
 	add_child(logger)
 	logger.bind_player(player)
+	enemy_killed.connect(logger.log_enemy_killed)
 	if pause_menu != null:
 		pause_menu.set("playtest_logger", logger)
 	souls = AshSoulDirector.new()
@@ -454,6 +457,7 @@ func _on_grunt_died(grunt: Node) -> void:
 	grunts.erase(grunt)
 	kills += 1
 	stats.on_kill()
+	enemy_killed.emit(int(grunt.get("stable_id")))
 	mastery.on_kill(grunt.has_meta(&"issen_kill"))  # read before the soul director consumes the flag
 	if souls != null and grunt is Node3D:
 		souls.on_enemy_died(grunt)
