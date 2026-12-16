@@ -205,14 +205,16 @@ func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector
 
 ## A contact alone does not guarantee lift (elite posture, get-up immunity, lethal hit).
 ## Keep references outside the deterministic hit payload, valid for only this action.
-func confirms_lift(instance: int) -> bool:
+func confirms_lift(instance: int, require_airborne := false) -> bool:
 	if instance != _instance_id:
 		return false
 	for receiver: HitReceiver in _launcher_hits:
 		if not is_instance_valid(receiver) or not receiver.is_inside_tree() or not receiver.can_process() or not receiver.is_alive():
 			continue
 		var target: Node = receiver.get_parent()
-		if target != null and not target.is_queued_for_deletion() and receiver.was_lifted_by(_launcher_hits[receiver]):
+		if target == null or target.is_queued_for_deletion() or not receiver.was_lifted_by(_launcher_hits[receiver]):
+			continue
+		if not require_airborne or (target.has_method("is_airborne") and target.call("is_airborne")):
 			return true
 	return false
 

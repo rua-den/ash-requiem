@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_tuning")
+follow_jump_grace_ticks = 6

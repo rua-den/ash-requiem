@@ -25,7 +25,9 @@ var last_slam_events: Array[Dictionary] = []
 var _p: Object
 var _launcher_press_tick := -1000
 var _slam_press_tick := -1000
+var _launcher_runner: ActionRunner
 var _launcher_instance := -1
+var _launcher_last_running_tick := -1000
 var _launcher_hit_tick := -1000
 var _launcher_jump_queued := false
 var _marker: AshGroundMarker
@@ -106,15 +108,21 @@ func _apply_slam_override() -> void:
 	else:
 		slam_active = false
 
-func _pull_presses(tick: int) -> void:
+func _pull_presses(tick: int) -> bool:
 	var collector: Node = _p.collector
 	var latest := int(collector.get("collector_tick"))
 	while not collector.consume_edge(&"launcher", "pressed", latest - 8, latest).is_empty():
 		_launcher_press_tick = tick
 	while not collector.consume_edge(&"slam", "pressed", latest - 8, latest).is_empty():
 		_slam_press_tick = tick
-	while not collector.consume_edge(&"jump", "pressed", latest - 8, latest).is_empty():
+	var fresh_jump := false
+	while true:
+		var edge: Dictionary = collector.consume_edge(&"jump", "pressed", latest - 8, latest)
+		if edge.is_empty():
+			break
 		_jump_press_tick = tick
+		fresh_jump = fresh_jump or latest - int(edge["tick"]) <= 1
+	return fresh_jump
 
 ## Returns the motion request when aerial logic owns this tick (launcher start, follow-jump, anything airborne),
 ## or null to let the ground logic (guard / action steering) run.
@@ -123,19 +131,22 @@ func decide(dir: Vector3) -> Variant:
 	if runner == null:
 		return null
 	var tick: int = _p.physics_tick
-	_pull_presses(tick)
+	var fresh_jump := _pull_presses(tick)
 	var motor: AshPlayerMotor = _p.motor
 	if motor.is_on_floor():
 		_slam_press_tick = -1000
 		_last_ground_tick = tick
 		_jump_used = false
-		return _decide_grounded(runner, tick, dir)
+		return _decide_grounded(runner, tick, dir, fresh_jump)
 	_launcher_press_tick = -1000
+	_clear_launcher_follow()
 	return _decide_airborne(runner, tick, dir)
 
-func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
+func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3, fresh_jump: bool) -> Variant:
 	var fresh_press := tick - _launcher_press_tick <= BUFFER_TICKS
-	if runner.current_action_id == AshAerialMoveset.LAUNCHER and runner.instance_id == _launcher_instance:
+	var same_launcher := runner == _launcher_runner and runner.instance_id == _launcher_instance
+	if same_launcher and runner.current_action_id == AshAerialMoveset.LAUNCHER:
+		_launcher_last_running_tick = tick
 		# Latch a tap for this launcher only, so startup + local hitstop cannot eat a follow input.
 		var guard_held: bool = _p.collector.get_held(&"guard")
 		if guard_held:
@@ -145,14 +156,30 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 			_launcher_jump_queued = true
 		if _p._hit_instance_id == runner.instance_id and not _hitstop_held():
 			var window := int(round(tuning.follow_jump_window_seconds * TICKS_PER_SECOND))
-			if tick - _launcher_hit_tick <= window:
-				var hitbox: MeleeHitbox = _p.melee_hitbox
-				var follow_space: bool = _launcher_jump_queued and not guard_held and hitbox != null and hitbox.confirms_lift(runner.instance_id)
-				if fresh_press or _p.collector.get_held(&"launcher") or follow_space:
+			var in_hit_window := tick - _launcher_hit_tick <= window
+			# Preserve the held/repeated Launcher route and its authored hit window.
+			if in_hit_window and (fresh_press or _p.collector.get_held(&"launcher")):
+				return _follow_jump()
+			var hitbox: MeleeHitbox = _p.melee_hitbox
+			if _launcher_jump_queued and not guard_held and hitbox != null and hitbox.confirms_lift(runner.instance_id, true):
+				# No input gap between the older hit window and natural completion.
+				if in_hit_window or runner.snapshot().get("phase") in ["recovery", "terminal"]:
 					return _follow_jump()
 		return null
 	_launcher_jump_queued = false
+	# The runner ticks after the input decision. The last tick observed running is
+	# the completion tick when this same instance reaches natural neutral.
+	var grace: bool = same_launcher and runner.current_action == null \
+		and runner.last_decision.get("decision") == "natural_end" \
+		and tick - _launcher_last_running_tick <= tuning.follow_jump_grace_ticks
+	if not grace:
+		_clear_launcher_follow()
 	if _jump_wanted(tick):
+		if fresh_jump and grace:
+			var hitbox: MeleeHitbox = _p.melee_hitbox
+			if hitbox != null and hitbox.confirms_lift(_launcher_instance, true):
+				return _follow_jump()
+		_clear_launcher_follow()
 		_start_jump(dir)
 		return {}
 	if not fresh_press or not runner.has_action(AshAerialMoveset.LAUNCHER) or not _p._can_interrupt_action():
@@ -163,7 +190,9 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	_p._guarding = false
 	_p._runner_reset("launcher")
 	runner.force_start(AshAerialMoveset.LAUNCHER)
+	_launcher_runner = runner
 	_launcher_instance = runner.instance_id
+	_launcher_last_running_tick = tick
 	_launcher_hit_tick = -1000
 	_p._hit_instance_id = -1
 	launchers += 1
@@ -190,8 +219,15 @@ func _start_jump(dir: Vector3) -> void:
 	motor.air_drift = dir * tuning.air_move_speed_mps
 	_p.aerial_event.emit(&"jump", {"coyote": not motor.is_on_floor()})
 
-func _follow_jump() -> Dictionary:
+func _clear_launcher_follow() -> void:
+	_launcher_runner = null
+	_launcher_instance = -1
+	_launcher_last_running_tick = -1000
+	_launcher_hit_tick = -1000
 	_launcher_jump_queued = false
+
+func _follow_jump() -> Dictionary:
+	_clear_launcher_follow()
 	_jump_press_tick = -1000
 	_p._runner_reset("follow_jump")
 	_p.motor.launch(tuning.follow_jump_velocity_mps)
@@ -317,7 +353,7 @@ func reset_air_state() -> void:
 	_launcher_press_tick = -1000
 	_slam_press_tick = -1000
 	_jump_press_tick = -1000
-	_launcher_jump_queued = false
+	_clear_launcher_follow()
 	jumping = false
 	_jump_rising = false
 	var motor: AshPlayerMotor = _p.motor
