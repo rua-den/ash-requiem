@@ -111,6 +111,13 @@ static func tutorial_completed() -> bool:
 static func set_tutorial_completed(on: bool) -> void:
 	_store("tutorial_completed", on)
 
+## The editor playtest opt-in never enables shipped progression.
+static func editor_skill_tree_playtest() -> bool:
+	return bool(_cached("editor_skill_tree_playtest", false))
+
+static func set_editor_skill_tree_playtest(on: bool) -> void:
+	_store("editor_skill_tree_playtest", on)
+
 # --- screen / resolution helpers ------------------------------------------
 
 static func screen_size() -> Vector2i:

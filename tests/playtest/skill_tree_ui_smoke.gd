@@ -49,12 +49,14 @@ func _run() -> void:
 	_wipe()
 	PlaytestSession.intro_seen = true
 
-	# --- flag off: the menu is unchanged and applying is a no-op
+	# --- flag off: release keeps the stock menu; the editor shows an explicit opt-in
 	_check(not SkillTreeFlags.enabled, "flag off by default")
 	var plain_menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(plain_menu)
 	await _frames(2)
-	_check(plain_menu.buttons.size() == 7 and plain_menu.skill_tree == null, "flag off: no SKILL TREE button")
+	var editor := SkillTreeFlags.editor_playtest_available()
+	_check(plain_menu.buttons.size() == (8 if editor else 7) and plain_menu.skill_tree == null,
+		"flag off: only Editor offers opt-in; the screen is not built")
 	plain_menu.queue_free()
 	await _frames(2)
 	var base_style := StyleConfig.new()
