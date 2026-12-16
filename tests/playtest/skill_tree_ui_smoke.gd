@@ -99,8 +99,6 @@ func _run() -> void:
 		var first_button: Button = screen.node_buttons[row_nodes[0].id]
 		var second_button: Button = screen.node_buttons[row_nodes[1].id]
 		_check(not first_button.get_global_rect().intersects(second_button.get_global_rect()), "column %d fork tiles do not overlap (%s / %s)" % [c, first_button.position, second_button.position])
-		var tile_label: Label = first_button.get_node("NodeLabel")
-		_check(tile_label.position.y > 20.0 and tile_label.size.y > 0.0, "column %d named label sits below sigil band" % c)
 		_check(first_button.size == Vector2(AshSkillTreeScreen.NODE_WIDTH, AshSkillTreeScreen.NODE_HEIGHT), "column %d uses the readable tile size" % c)
 		for linked: SkillNode in tree.nodes_of_style(graph_style):
 			for req: StringName in linked.requires:
@@ -132,7 +130,16 @@ func _run() -> void:
 		var art_button: Button = screen.node_buttons[node.id]
 		var thumbnail := art_button.get_node("Illustration") as TextureRect
 		_check(thumbnail.texture == crop, "%s tile uses canonical crop" % node.id)
-		_check(thumbnail.size.x > 0.0 and thumbnail.size.y > 0.0, "%s thumbnail has positive size" % node.id)
+		_check(art_button.text.is_empty() and art_button.get_child_count() == 1 and art_button.get_child(0) == thumbnail,
+			"%s tile is illustration-only" % node.id)
+		_check(art_button.accessibility_name == node.display_name and art_button.tooltip_text.begins_with(node.display_name + "\n"),
+			"%s keeps its name for assistive technology and hover" % node.id)
+		_check(art_button.focus_mode == Control.FOCUS_ALL and thumbnail.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+			"%s keeps keyboard focus and the full mouse hit target" % node.id)
+		_check(thumbnail.size == Vector2.ONE * AshSkillTreeScreen.NODE_ICON_SIZE and thumbnail.size.x > 32.0,
+			"%s thumbnail is larger in the same tile" % node.id)
+		_check((thumbnail.position + thumbnail.size * 0.5).is_equal_approx(art_button.size * 0.5),
+			"%s thumbnail is centered" % node.id)
 		_check(absf(thumbnail.size.x - thumbnail.size.y) < 0.1, "%s thumbnail stays square" % node.id)
 		_check(thumbnail.position.x >= 0.0 and thumbnail.position.y >= 0.0 and thumbnail.position.x + thumbnail.size.x <= art_button.size.x and thumbnail.position.y + thumbnail.size.y <= art_button.size.y, "%s thumbnail fits tile" % node.id)
 	screen.select(&"edge_ruinous_chain")
@@ -155,7 +162,7 @@ func _run() -> void:
 	_check(screen.status_of(edge_root) == SkillRuntime.Status.AVAILABLE, "%s root is AVAILABLE" % edge_root.id)
 	screen.select(edge_root.id)
 	_check(not screen.buy_a_button.disabled, "%s: buy enabled" % edge_root.id)
-	_check(not (screen.node_buttons[edge_root.id] as Button).text.ends_with("SOON"), "Edge node button no longer reads SOON")
+	_check((screen.node_buttons[edge_root.id] as Button).accessibility_description.begins_with("READY TO BUY"), "available Edge icon exposes its state")
 	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
 		_check(SkillRuntime.ENABLED_STYLES.has(style), "style %d enabled" % style)
 	var edge_pending := tree.find(&"edge_air_appetite")
@@ -226,20 +233,23 @@ func _run() -> void:
 				_check(xp_text.begins_with("%d / %d xp" % [xp, tree.mastery_xp_thresholds[rank]]) and xp_text.ends_with("to rank %d" % (rank + 1)), "%s: xp toward next rank" % tag)
 			_check((ui["ranks"] as Label).text == "Ranks at 200 / 600 / 1500 xp", "%s: thresholds listed" % tag)
 			_check(profile.mastery_xp == before_xp, "%s: refresh leaves xp alone" % tag)
-			# Every rank-gated node of this Style: reason line below the needed rank, NEW tag at or above it.
+			# Skill art is always text-free. Rank reasons move to hover/accessibility; a new rank has a shape.
+			var graph: AshSkillTreeScreen.SkillGraph = screen.graph_canvases[style]
 			for node in tree.nodes_of_style(style):
+				var tile: Button = screen.node_buttons[node.id]
+				var gate := screen.gate_line(node)
 				if node.mastery_rank_required <= 0:
-					_check(screen.gate_line(node) == "" and not (screen.gate_labels[node.id] as Label).visible, "%s %s: ungated node has no second line" % [tag, node.id])
+					_check(gate.is_empty() and not graph.graph_new.has(node.id), "%s %s: ungated icon has no new marker" % [tag, node.id])
 					continue
-				var gate := screen.gate_labels[node.id] as Label
-				_check(gate.visible, "%s %s: second line visible" % [tag, node.id])
 				if rank < node.mastery_rank_required:
 					var missing: int = tree.mastery_xp_thresholds[node.mastery_rank_required - 1] - xp
-					_check(gate.text == "RANK %d" % node.mastery_rank_required, "%s %s: compact gate chip '%s'" % [tag, node.id, gate.text])
-					_check(gate.tooltip_text == "Needs %s Mastery rank %d, %d xp more" % [upper, node.mastery_rank_required, missing], "%s %s: full gate reason tooltip" % [tag, node.id])
-					_check(screen.status_of(node) == SkillRuntime.Status.LOCKED, "%s %s: locked" % [tag, node.id])
+					var reason := "Needs %s Mastery rank %d, %d xp more" % [upper, node.mastery_rank_required, missing]
+					_check(tile.tooltip_text.ends_with(reason) and tile.accessibility_description.ends_with(reason),
+						"%s %s: full gate reason on hover and accessibility" % [tag, node.id])
+					_check(screen.status_of(node) == SkillRuntime.Status.LOCKED and not graph.graph_new.has(node.id), "%s %s: locked, no new marker" % [tag, node.id])
 				else:
-					_check(gate.text == "NEW" and gate.tooltip_text.begins_with("NEW"), "%s %s: compact NEW gate chip" % [tag, node.id])
+					_check(graph.graph_new.has(node.id) and gate.begins_with("NEW") and tile.tooltip_text.ends_with(gate),
+						"%s %s: new rank gets a non-text marker and hover detail" % [tag, node.id])
 					_check(AshSkillTreeScreen.mastery_gate_reason(node, profile, tree) == "", "%s %s: no Mastery reason once the rank is reached" % [tag, node.id])
 	# Detail panel states the reason and the missing xp for the selected locked node.
 	profile.mastery_xp = {"edge": 250}
@@ -289,7 +299,8 @@ func _run() -> void:
 	screen.select(vigil_root.id)
 	_check(screen.status_of(vigil_root) == SkillRuntime.Status.AVAILABLE and not screen.buy_a_button.disabled, "Steady Guard available")
 	_check(screen._detail_meta.text.contains("VIGIL") and screen._detail_meta.text.contains("10 CINDERS"), "Vigil detail shows style and cost")
-	_check((screen.node_buttons[vigil_root.id] as Button).text.ends_with("10"), "Vigil node button shows its cost")
+	_check((screen.node_buttons[vigil_root.id] as Button).text.is_empty() and screen._detail_meta.text.contains("10 CINDERS"),
+		"Vigil cost is readable in the detail pane without repeating it on the icon")
 	screen.select(vigil_fork.id)
 	_check(screen.status_of(vigil_fork) == SkillRuntime.Status.LOCKED and screen.buy_a_button.disabled and screen.buy_b_button.disabled, "Thin Margin locked without Steady Guard")
 	_check(screen._detail_needs.text.contains("Requires Steady Guard"), "prerequisite listed")
@@ -333,7 +344,8 @@ func _run() -> void:
 	screen.select(pending_node.id)
 	_check(screen.status_of(pending_node) == SkillRuntime.Status.PENDING and not SkillRuntime.is_buyable_kind(pending_node), "pending Vigil node is PENDING")
 	_check(screen.buy_a_button.disabled and screen.buy() != "" and not profile.is_unlocked(pending_node.id) and profile.cinders == 1000, "pending Vigil node refuses a buy")
-	_check((screen.node_buttons[pending_node.id] as Button).text.ends_with("SOON"), "pending Vigil node reads SOON")
+	_check((screen.node_buttons[pending_node.id] as Button).tooltip_text.contains("NOT YET")
+		and screen._detail_status.text.contains("NOT YET"), "pending Vigil icon exposes its state through hover and details")
 	pending_node.pending_field = false
 	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
 		node.pending_field = true
@@ -360,6 +372,19 @@ func _run() -> void:
 	screen.respec_button.pressed.emit()
 	_check(profile.unlocked.is_empty() and profile.cinders == 30, "second press refunds everything (+30)")
 
+	# A click outside the centered art still reaches the full-width icon tile and shows its details.
+	var locked_tile: Button = screen.node_buttons[&"edge_ruinous_chain"]
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = locked_tile.get_global_rect().position + Vector2(7, 26)
+		click.global_position = click.position
+		click.pressed = down
+		root.push_input(click, true)
+		await _frames(1)
+	_check(screen.selected.id == &"edge_ruinous_chain" and screen._detail_name.text == screen.selected.display_name,
+		"click in the tile's side margin selects that icon and shows its name at right")
+
 	# --- keyboard / gamepad focus
 	screen.select(&"pyre_open_hand")
 	await _frames(1)
@@ -378,6 +403,21 @@ func _run() -> void:
 	_check(panel_target == screen.buy_a_button, "Right from Pyre reaches the action panel")
 	var vigil_button: Button = screen.columns[1][0]
 	_check(vigil_button.get_node(vigil_button.focus_neighbor_right) == screen.columns[2][0] and vigil_button.get_node(vigil_button.focus_neighbor_left) == screen.columns[0][0], "Vigil row 0 reaches Edge (Left) and Pyre (Right)")
+	var key := InputEventKey.new()
+	key.keycode = KEY_LEFT
+	key.physical_keycode = KEY_LEFT
+	key.pressed = true
+	root.push_input(key, true)
+	await _frames(1)
+	_check(root.gui_get_focus_owner() == vigil_button and screen.selected.style == SkillNode.Style.VIGIL,
+		"keyboard Left selects the matching icon in Vigil")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_DPAD_RIGHT
+	pad.pressed = true
+	root.push_input(pad, true)
+	await _frames(1)
+	_check(root.gui_get_focus_owner() == open_hand_button and screen._detail_name.text == "Open Hand",
+		"gamepad Right returns focus to the Pyre icon and updates the detail pane")
 	open_hand_button.pressed.emit()
 	await _frames(1)
 	_check(root.gui_get_focus_owner() == screen.buy_a_button, "Accept moves focus to the buy action")
