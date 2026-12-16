@@ -3,6 +3,9 @@ extends SmokeBase
 ## from window settings, and an actually updating/hidden gameplay HUD.
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().has("slow-frame"):
+		await _slow_frame_probe()
+		return
 	IsolatedUserConfig.begin("show_fps")
 	change_scene_to_file(PlaytestSession.MENU_SCENE)
 	await scene_changed
@@ -80,7 +83,50 @@ func _run() -> void:
 	_verify_hud(current_scene, true)
 	_check(GameSettings.max_fps() == 30, "FPS cap stays at its independently applied setting across sessions")
 	IsolatedUserConfig.end()
+	# The normal runner uses --fixed-fps; launch one unpaced child so a long
+	# wall-clock frame actually reaches Timer's unscaled idle clock.
+	var stall_output: Array = []
+	var stall_exit: int = OS.execute(OS.get_executable_path(), PackedStringArray([
+		"--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"--script", "res://tests/playtest/show_fps_smoke.gd", "--", "slow-frame",
+	]), stall_output, true)
+	var stall_log: String = str(stall_output[0]) if not stall_output.is_empty() else ""
+	_check(stall_exit == 0 and not stall_log.contains("SCRIPT ERROR"), "cold-process FPS sampling recovers from a long frame without a burst: %s" % stall_log.strip_edges().right(750))
 	_finish("show_fps")
+
+func _slow_frame_probe() -> void:
+	IsolatedUserConfig.begin("fps_slow_frame")
+	GameSettings.set_show_fps_enabled(true)
+	GameSettings.reload()
+	var hud := (load("res://game/ui/playtest_hud.tscn") as PackedScene).instantiate() as CanvasLayer
+	root.add_child(hud)
+	var label := hud.find_child("FpsCounter", true, false) as Label
+	var timer := hud.get("_fps_timer") as Timer
+	_check(label.is_visible_in_tree(), "child process restores persisted On when HUD is first constructed")
+	var samples: Array[int] = []
+	timer.timeout.connect(func() -> void: samples.append(Time.get_ticks_msec()))
+	label.text = "stale initial sample"
+	await _wait_for_fps_sample(samples, 1)
+	_check(not samples.is_empty() and label.text.ends_with(" FPS"), "cold HUD emits a real sample without toggling")
+	# Settle just after an ordinary sample, then simulate a loading-frame spike.
+	var before_stall: int = samples.size()
+	OS.delay_msec(950)
+	await _wait_for_fps_sample(samples, before_stall + 2)
+	var first_after: int = samples[before_stall] if samples.size() > before_stall else -1
+	var next_after: int = samples[before_stall + 1] if samples.size() > before_stall + 1 else -1
+	var interval: int = next_after - first_after
+	_check(first_after >= 0 and interval >= 180, "after a 950 ms frame, first two samples remain spaced (got %d ms)" % interval)
+	GameSettings.set_show_fps_enabled(false)
+	var at_stop: int = samples.size()
+	await create_timer(0.4, true, false, true).timeout
+	_check(samples.size() == at_stop and not label.is_visible_in_tree(), "Off stops all subsequent FPS sampling")
+	IsolatedUserConfig.end()
+	_finish("fps_slow_frame")
+
+func _wait_for_fps_sample(samples: Array[int], minimum: int) -> void:
+	var deadline := Time.get_ticks_msec() + 1800
+	while samples.size() < minimum and Time.get_ticks_msec() < deadline:
+		await process_frame
 
 func _fps_button(settings: ControlsMenu) -> Button:
 	var button := settings.find_child("ShowFps", true, false) as Button

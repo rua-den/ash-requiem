@@ -400,7 +400,8 @@ func _ready() -> void:
 	_fps_timer = Timer.new()
 	_fps_timer.wait_time = FPS_REFRESH_SECONDS
 	_fps_timer.ignore_time_scale = true
-	_fps_timer.timeout.connect(_refresh_fps_counter)
+	_fps_timer.one_shot = true
+	_fps_timer.timeout.connect(_on_fps_counter_timeout)
 	add_child(_fps_timer)
 	add_to_group(GameSettings.FPS_COUNTER_GROUP)
 	set_fps_counter_enabled(GameSettings.show_fps_enabled())
@@ -570,6 +571,12 @@ func set_fps_counter_enabled(on: bool) -> void:
 		_fps_timer.start()
 	else:
 		_fps_timer.stop()
+
+func _on_fps_counter_timeout() -> void:
+	if _fps_label.visible:
+		_refresh_fps_counter()
+		# Start a new interval; a slow frame must not create catch-up samples.
+		_fps_timer.start()
 
 func _refresh_fps_counter() -> void:
 	var value := "%d FPS" % Engine.get_frames_per_second()
