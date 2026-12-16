@@ -17,6 +17,115 @@ func _frames(count: int) -> void:
 	for _i in count:
 		await process_frame
 
+func _key(code: Key, down: bool, echo: bool = false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	event.echo = echo
+	Input.parse_input_event(event)
+
+func _tap(code: Key) -> void:
+	_key(code, true)
+	await _frames(2)
+	_key(code, false)
+	await _frames(2)
+
+func _pad_tap(button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(2)
+	var released := event.duplicate() as InputEventJoypadButton
+	released.pressed = false
+	Input.parse_input_event(released)
+	await _frames(2)
+
+func _check_results_input(results: AshResultsScreen, menu_hits: Array, retry_hits: Array) -> void:
+	var menu_start := int(menu_hits[0])
+	var retry_start := int(retry_hits[0])
+	var attack_key := InputSettings.current_key("attack")
+	_check(attack_key == KEY_J, "isolated default Light Attack maps to physical J")
+	await _frames(2)
+	_check(root.gui_get_focus_owner() == results.restart_button, "defeat starts focused on Main Menu")
+	await _tap(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == results.retry_button, "native Down moves focus to Retry")
+
+	results.set("_shown_msec", Time.get_ticks_msec())
+	await _tap(KEY_J)
+	_check(retry_hits[0] == retry_start and menu_hits[0] == menu_start, "early mapped tap is ignored by Results grace")
+	results.set("_shown_msec", Time.get_ticks_msec())
+	_key(KEY_J, true)
+	await _frames(2)
+	results.set("_shown_msec", Time.get_ticks_msec() - 1000)
+	_key(KEY_J, true, true)
+	await _frames(2)
+	_check(retry_hits[0] == retry_start, "attack held across the grace window cannot trigger Retry via echo")
+	_key(KEY_J, false)
+	await _frames(2)
+
+	_key(KEY_J, true)
+	await _frames(2)
+	_check(retry_hits[0] == retry_start + 1 and menu_hits[0] == menu_start,
+		"fresh mapped J on focused Retry dispatches exactly once")
+	var after_press := int(retry_hits[0])
+	_key(KEY_J, true, true)
+	await _frames(2)
+	_key(KEY_J, false)
+	await _frames(2)
+	_check(retry_hits[0] == after_press, "repeat and release cannot dispatch another Retry")
+
+	var outside := Button.new()
+	root.add_child(outside)
+	outside.grab_focus()
+	_check(root.gui_get_focus_owner() == outside, "outside-button focus control is active")
+	var before := int(retry_hits[0])
+	await _tap(KEY_J)
+	_check(retry_hits[0] == before and menu_hits[0] == menu_start, "mapped accept never steals outside focus")
+	outside.queue_free()
+	await _frames(2)
+
+	results.retry_button.grab_focus()
+	results.retry_button.disabled = true
+	await _tap(KEY_J)
+	_check(retry_hits[0] == before, "disabled Retry ignores mapped accept")
+	results.retry_button.disabled = false
+	results.retry_button.grab_focus()
+	_check(InputSettings.set_binding("attack", KEY_F8).is_empty(), "Light Attack rebound to an unused keyboard key")
+	await _tap(KEY_J)
+	_check(retry_hits[0] == before, "old J is no longer an accept after rebinding")
+	await _tap(KEY_F8)
+	_check(retry_hits[0] == before + 1, "new mapped keyboard accept dispatches Retry exactly once")
+
+	before = int(retry_hits[0])
+	_check(InputSettings.set_binding("attack", KEY_ENTER).is_empty(), "Light Attack can overlap native Enter")
+	await _tap(KEY_ENTER)
+	_check(retry_hits[0] == before + 1 and menu_hits[0] == menu_start,
+		"native Enter plus mapped attack dispatches one action, not two")
+	_check(InputSettings.set_binding("attack", 0).is_empty(), "Light Attack keyboard binding can be cleared")
+	before = int(retry_hits[0])
+	await _tap(KEY_J)
+	await _tap(KEY_F8)
+	_check(retry_hits[0] == before, "unbound attack keys leave Results alone")
+	await _tap(KEY_ENTER)
+	_check(retry_hits[0] == before + 1, "ordinary Enter still dispatches Retry once")
+	before = int(retry_hits[0])
+	await _pad_tap(JOY_BUTTON_A)
+	_check(retry_hits[0] == before, "attack-only pad button is unchanged by the keyboard alias")
+	var native_pad := InputEventJoypadButton.new()
+	native_pad.button_index = JOY_BUTTON_A
+	InputMap.action_add_event("ui_accept", native_pad)
+	await _pad_tap(JOY_BUTTON_A)
+	InputMap.action_erase_event("ui_accept", native_pad)
+	_check(retry_hits[0] == before + 1, "a native ui_accept pad binding still dispatches Retry once")
+	_check(InputSettings.set_binding("attack", attack_key).is_empty(), "restore default binding for the last control")
+	results.restart_button.grab_focus()
+	before = int(retry_hits[0])
+	await _tap(KEY_J)
+	_check(menu_hits[0] == menu_start + 1 and retry_hits[0] == before,
+		"mapped J dispatches the focused Main Menu action, not Retry")
+
 func _run() -> void:
 	IsolatedUserConfig.begin("run_end")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
@@ -56,6 +165,8 @@ func _run() -> void:
 	results.restart_button.pressed.emit()
 	results.menu_button.pressed.emit()
 	_check(restart_hits[0] == 0 and menu_hits[0] == 1 and retry_hits[0] == 1, "normal defeat actions do not open loadout")
+	results.show_results({"outcome": "DEFEAT", "time": 3.0})
+	await _check_results_input(results, menu_hits, retry_hits)
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	results.show_results({"outcome": "DEFEAT", "time": 3.0})
 	_check(results.restart_button.text == "MAIN MENU" and results.menu_button.text == "RETRY", "training defeat keeps loadout editing in pause")

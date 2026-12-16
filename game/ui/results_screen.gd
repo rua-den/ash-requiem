@@ -136,6 +136,21 @@ func _input(event: InputEvent) -> void:
 	if visible and not accepting_input() and (event.is_action_pressed("ui_accept") or event.is_action_pressed("attack") or event is InputEventMouseButton):
 		get_viewport().set_input_as_handled()
 
+## Let Godot handle native accept first; this adds only the mapped combat key to Results.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not accepting_input() or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed("ui_accept") or not InputSettings.is_accept(event):
+		return
+	var viewport := get_viewport()
+	var focused := viewport.gui_get_focus_owner() as Button
+	if focused == null or (focused != restart_button and focused != menu_button):
+		return
+	if focused.disabled or not focused.is_visible_in_tree():
+		return
+	viewport.set_input_as_handled()
+	focused.pressed.emit()
+
 func _put(key: String, value: String) -> void:
 	(rows[key] as Label).text = value
 
