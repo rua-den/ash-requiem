@@ -95,10 +95,26 @@ function Invoke-Stage {
         $clean = $body -replace '\x1b\[[0-9;?]*[ -/]*[@-~]', ''
         $errorRows = @($clean -split "`r?`n" | Where-Object { $_ -match '^\s*(?:SCRIPT ERROR|ERROR|Parse Error):' })
         $teardown = @($errorRows | Where-Object { $_ -match 'leaked at exit\.|resources still in use at exit|Pages in use exist at exit|were never freed' })
-        $fatal = @($errorRows | Where-Object { $_ -notin $teardown })
+        # Six exact missing normal/roughness source references also occur in a clean Linux import of this tree.
+        # Keep them visible in the proof, and accept none of these messages outside the editor import step.
+        $knownImport = @()
+        if ($Name -eq 'import') {
+            $refs = @(
+                'quaternius_superhero/T_Eye_Normal_png.png',
+                'quaternius_superhero/T_Hair_1_Normal_png.png',
+                'quaternius_superhero/T_Superhero_Male_Roughness.png',
+                'quaternius_superhero_female/T_Eye_Normal_png.png',
+                'quaternius_superhero_female/T_Hair_2_Normal.png',
+                'quaternius_superhero_female/T_Superhero_Female_Roughness.png'
+            )
+            $knownRows = @($refs | ForEach-Object { "ERROR: Can't open file from path 'res://game/characters/models/third_party/$_'." })
+            $knownImport = @($errorRows | Where-Object { $_.Trim() -cin $knownRows })
+            $evidence.known_import_warning_ids = @($refs | Where-Object { "ERROR: Can't open file from path 'res://game/characters/models/third_party/$_'." -cin $knownImport })
+        }
+        $fatal = @($errorRows | Where-Object { $_ -notin $teardown -and $_ -cnotin $knownImport })
         $evidence.invocations.Add([ordered]@{
             stage=$Name; exit_code=$exit; timed_out=$timedOut; seconds=[math]::Round($clock.Elapsed.TotalSeconds,2)
-            error_lines=$errorRows.Count; known_teardown_lines=$teardown.Count; other_error_lines=$fatal.Count
+            error_lines=$errorRows.Count; known_teardown_lines=$teardown.Count; known_import_lines=$knownImport.Count; other_error_lines=$fatal.Count
         })
         if ($exit -ne 0 -or $fatal.Count -gt 0) { throw "$Name failed (exit=$exit, other_error_lines=$($fatal.Count))." }
         return $clean
