@@ -11,6 +11,9 @@ const IMPACT_FLASH_SECONDS: float = 0.08
 const ROUTINE_FLASH_SECONDS: float = 0.06
 const ROUTINE_FLASH_TINT: float = 0.26
 const ROUTINE_FLASH_ENERGY: float = 0.8
+## A launcher needs to show the victim's kicked-back pose, not a saturated white silhouette.
+const LAUNCH_FLASH_TINT: float = 0.16
+const LAUNCH_FLASH_ENERGY: float = 0.22
 const HITSTUN_TINT: float = 0.2
 const CUE_TINT: float = 0.32
 const CUE_GLOW_ENERGY: float = 0.85
@@ -24,6 +27,7 @@ var all_mats: Array = []
 var mats: Array = []
 var flash: float = 0.0
 var _impact_flash: bool = false
+var _launch_flash: bool = false
 var punch := 0.0
 var punch_amount := 0.0
 var armor_flash := 0.0
@@ -130,8 +134,14 @@ func play_hit_flash(impact: bool) -> void:
 	if not impact and _impact_flash and flash > 0.0:
 		return
 	_impact_flash = impact
+	_launch_flash = false
 	flash = IMPACT_FLASH_SECONDS if impact else ROUTINE_FLASH_SECONDS
 
+
+## The enemy just confirmed a real lift. Never desaturate an existing finisher/KO flash.
+func soften_lift_flash() -> void:
+	if not _impact_flash:
+		_launch_flash = true
 
 ## Counts the flash, punch and armor-flash timers down.
 func decay(delta: float) -> void:
@@ -150,9 +160,9 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 		energy = 1.1
 	if flash > 0.0:
 		tint = Color(1, 1, 1)
-		tint_w = 1.0 if _impact_flash else ROUTINE_FLASH_TINT
+		tint_w = 1.0 if _impact_flash else (LAUNCH_FLASH_TINT if _launch_flash else ROUTINE_FLASH_TINT)
 		glow = Color(1, 1, 1)
-		energy = IMPACT_FLASH_ENERGY if _impact_flash else ROUTINE_FLASH_ENERGY
+		energy = IMPACT_FLASH_ENERGY if _impact_flash else (LAUNCH_FLASH_ENERGY if _launch_flash else ROUTINE_FLASH_ENERGY)
 	# Only push the uniforms when the look changed (or a status tint is being blended on top).
 	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
 	var key := [tint, tint_w, glow, energy]
@@ -197,6 +207,7 @@ func death_tick(k: float, sag: bool) -> void:
 func reset() -> void:
 	flash = 0.0
 	_impact_flash = false
+	_launch_flash = false
 	punch = 0.0
 	punch_amount = 0.0
 	armor_flash = 0.0

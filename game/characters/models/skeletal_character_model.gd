@@ -193,7 +193,9 @@ func _mount_weapons() -> void:
 		var rig := _visible_weapon_rig(_sword)
 		if rig != null and rig.mounts_at_palm_center() and not _right_palm.is_zero_approx():
 			mounted.origin = palm_position(false)
-		if _neutral_weapon_pose() and (rig == null or not rig.preserves_authored_grip_basis()):
+		if animator != null and animator.launcher_weight > 0.001:
+			_sword.global_transform = _launcher_grip(mounted, _sword.global_basis.get_scale(), animator.launcher_axis)
+		elif _neutral_weapon_pose() and (rig == null or not rig.preserves_authored_grip_basis()):
 			var neutral := _sword.global_transform
 			neutral.basis = mounted.basis
 			neutral.origin = mounted.origin
@@ -208,13 +210,23 @@ func _mount_weapons() -> void:
 		_find_offhand_hand()
 	if _offhand_hand != null and _offhand_hand.is_inside_tree():
 		var off_mounted := _hand_transform(offhand_attachment, _grip)
-		if _neutral_weapon_pose() and (not is_instance_valid(_offhand_rig) or not _offhand_rig.preserves_authored_grip_basis()):
+		if animator != null and animator.launcher_weight > 0.001 and not animator.launcher_off_axis.is_zero_approx():
+			_offhand_hand.global_transform = _launcher_grip(off_mounted, _offhand_hand.global_basis.get_scale(), animator.launcher_off_axis)
+		elif _neutral_weapon_pose() and (not is_instance_valid(_offhand_rig) or not _offhand_rig.preserves_authored_grip_basis()):
 			var off_neutral := _offhand_hand.global_transform
 			off_neutral.basis = off_mounted.basis
 			off_neutral.origin = off_mounted.origin
 			_offhand_hand.global_transform = off_neutral
 		else:
 			_offhand_hand.global_position = off_mounted.origin
+
+## Rotate at the existing grip pivot. Retain wrist roll and the geometry's imported scale.
+func _launcher_grip(grip: Transform3D, gear_scale: Vector3, axis: Vector3) -> Transform3D:
+	var base_basis := grip.basis.orthonormalized()
+	var target := (skeleton.global_basis * axis).normalized()
+	var rotation := Quaternion(base_basis.x, target * signf(gear_scale.x))
+	var sway := Quaternion.IDENTITY.slerp(rotation, animator.launcher_weight)
+	return Transform3D(Basis(sway) * base_basis * Basis.from_scale(gear_scale), grip.origin)
 
 func _visible_weapon_rig(mount: Node3D) -> WeaponRig:
 	for child: Node in mount.get_children():

@@ -5,3 +5,4 @@
 [resource]
 script = ExtResource("1_jump")
 release_cut_velocity_mps = 5.4
+neutral_descent_gravity_scale = 0.75

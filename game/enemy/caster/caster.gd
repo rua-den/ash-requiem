@@ -448,8 +448,11 @@ func air_height() -> float:
 
 ## Routes a hit through the juggle rules. True when the body is now (or stays) in the air.
 func _air_hit(event: Dictionary, away: Vector3) -> bool:
+	var was_airborne := air.airborne
 	if not _airborne.apply_hit(event, away, state != State.DEAD):
 		return false
+	if not was_airborne:
+		_look.soften_lift_flash()
 	_end_attack()
 	state = State.AIRBORNE
 	_timer = 0.0

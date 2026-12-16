@@ -443,6 +443,7 @@ func _build_gauntlets() -> void:
 		actions.append(act(dir, s))
 	var d := WeaponDef.new()
 	d.id = &"gauntlets"
+	d.launcher_pose = &"uppercut"
 	d.display_name = "Radiant Fists"
 	d.epithet = "Hands of the Last Sun"
 	d.lore = "Forged from the gilded gloves of a martyred paladin, they still burn with a dying radiance. Each blow is a prayer thrown hard enough to break stone."
@@ -677,6 +678,7 @@ func _build_twin() -> void:
 		actions.append(act(dir, s))
 	var d := WeaponDef.new()
 	d.id = &"twin_blades"
+	d.launcher_pose = &"twin_rise"
 	d.display_name = "Ember & Rime"
 	d.epithet = "Fire and Frost Entwined"
 	d.lore = "Two cursed swords bound by a witch who could not choose between flame and winter. Together they dance, each leaving a wound the other envies."
@@ -835,6 +837,7 @@ func _build_whip() -> void:
 		actions.append(act(dir, s))
 	var d := WeaponDef.new()
 	d.id = &"chain_whip"
+	d.launcher_pose = &"chain_snap"
 	d.display_name = "Gravechain"
 	d.epithet = "Chain of the Drowned Gallows"
 	d.lore = "Pulled from the gallows pit, its links still drag whatever they once hanged. It reaches far and lets nothing walk away."

@@ -13,6 +13,11 @@ const TRAIL_BACK := 5
 const GRAB_HOLD := 0.35 # seconds the chain stays pinned to the grappled enemy
 const GRAB_FADE := 0.15
 const GRAB_HEIGHT := 1.0 # aim at the target's chest, not its feet
+## Short rising whip snap: visual extension, not the long-range grapple.
+const LIFT_REACH := 0.25
+const LIFT_CURL := 0.27
+const LIFT_DROOP := 0.32
+const LIFT_WAVE := 0.24
 const GRAB_SAG := 0.12 # slack in the pinned chain (fraction of its length)
 
 ## Chain links are oval torus rings (alternately turned 90 degrees) of dark steel; the head is the CC0
@@ -55,6 +60,8 @@ var _flare := 0.0
 var _sparks: CPUParticles3D
 var _grab: Node3D
 var _grab_left := 0.0
+var _player: Node
+var _lift := 0.0
 
 func _ready() -> void:
 	_restyle()
@@ -144,7 +151,19 @@ func _restyle_handle(steel: ShaderMaterial) -> void:
 func guard_reach_adjustable() -> bool:
 	return true
 
-func on_action(_action_id: StringName, phase: String, _elapsed: float) -> void:
+func on_equipped(player: Node) -> void:
+	_player = player
+
+func on_unequipped() -> void:
+	_player = null
+	_lift = 0.0
+
+func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
+	_lift = 0.0
+	if action_id == AshAerialMoveset.LAUNCHER and is_instance_valid(_player):
+		var runner: ActionRunner = _player.get("action_runner") as ActionRunner
+		if runner != null and runner.current_action != null:
+			_lift = SkeletalAnimator.launcher_rise(SkeletalAnimator.launcher_progress(runner.current_action, elapsed))
 	if phase == "active":
 		_flare = maxf(_flare, 0.5)
 
@@ -174,13 +193,17 @@ func _solve() -> void:
 	var pos := Vector3.ZERO
 	var yaw := 0.0
 	var pitch := 0.0
-	var step := LINK_LEN * lerpf(0.3, 1.0, clampf(reach, 0.0, 1.0))
+	var snap_reach := lerpf(reach, LIFT_REACH, _lift)
+	var snap_curl := lerpf(curl, LIFT_CURL, _lift)
+	var snap_droop := lerpf(droop, LIFT_DROOP, _lift)
+	var snap_wave := lerpf(wave, LIFT_WAVE, _lift)
+	var step := LINK_LEN * lerpf(0.3, 1.0, clampf(snap_reach, 0.0, 1.0))
 	var positions: Array[Vector3] = []
 	var bases: Array[Basis] = []
 	for i in _links.size():
 		var t := float(i) / float(maxi(_links.size() - 1, 1))
-		yaw += curl * _weights[i] + wave * 0.12 * sin(t * 9.0 + _time * 3.0) * t
-		pitch -= droop * _weights[i]
+		yaw += snap_curl * _weights[i] + snap_wave * 0.12 * sin(t * 9.0 + _time * 3.0) * t
+		pitch -= snap_droop * _weights[i]
 		var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, pitch)
 		bases.append(basis)
 		positions.append(pos)

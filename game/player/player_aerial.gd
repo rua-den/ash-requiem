@@ -50,6 +50,16 @@ func _budget() -> int:
 	var runner: ActionRunner = _p.action_runner
 	return runner.air_action_budget if runner != null else -1
 
+## Slot switching keeps each existing budget. Gravity must remember spend in either slot.
+func _neutral_budget_unspent() -> bool:
+	var full_budget: int = tuning.player_max_air_actions
+	if _budget() != full_budget:
+		return false
+	for slot: Variant in _p._slots:
+		if slot != null and ((slot as Dictionary).runner as ActionRunner).air_action_budget != full_budget:
+			return false
+	return true
+
 ## Resets the per-tick motor hooks; the slam dive and hang gravity are re-derived from current state.
 func pre_tick() -> void:
 	var motor: AshPlayerMotor = _p.motor
@@ -60,6 +70,12 @@ func pre_tick() -> void:
 	if hang_ticks > 0:
 		hang_ticks -= 1
 		motor.gravity_scale = tuning.player_hang_gravity_scale
+	elif jumping and motor.velocity.y < 0.0 and not slam_active and air_hits == 0:
+		# Once an air action has spent budget, return to combat gravity even after recovery.
+		# Walk-offs and launcher follow-jumps never set jumping; a Slam owns its own dive.
+		var runner: ActionRunner = _p.action_runner
+		if runner != null and runner.current_action == null and _neutral_budget_unspent():
+			motor.gravity_scale = jump_tuning.neutral_descent_gravity_scale
 	_apply_slam_override()
 
 ## Variable height: releasing jump while still rising fast cuts the rise once.

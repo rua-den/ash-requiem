@@ -90,6 +90,8 @@ func is_ranged() -> bool:
 @export var status_profiles: Dictionary = {}
 ## True when the rig animates the attack itself (a bow draw): the rigged body plays idle instead of a melee swing clip.
 @export var rig_drives_attack := false
+## Silhouette of the shared ground launcher. Presentation only: the CombatAction still owns its hit.
+@export var launcher_pose: StringName = &"rising_cut"
 ## Rigged-body (superhero / UAL) attack clips, as clip kinds the body animator resolves: sword | jab | cross | cast.
 ## light cycles by combo step; empty = the animator default. Heavy, dive, spin and orbit actions use heavy, counters use counter.
 @export var body_light_clips: Array[StringName] = []

@@ -34,6 +34,22 @@ const LAND := "Jump_Land"
 const LAND_SECONDS := 0.3
 const LAND_MIN_FALL := 3.0
 
+## Authored windup-to-impact poses. Axes are in skeleton space (+Z forward).
+## [main arm pitch/yaw/roll, off arm, chest pitch, blade-axis outward sweep].
+const LAUNCH_POSES := {
+	&"rising_cut": [Vector3(-136, 0, -17), Vector3(-32, 0, 10), -10.0, -0.18],
+	&"uppercut": [Vector3(-117, 9, -11), Vector3(-57, 8, 19), -11.0, 0.0],
+	&"twin_rise": [Vector3(-127, -9, -29), Vector3(-109, 10, 28), -6.0, -0.33],
+	&"chain_snap": [Vector3(-111, -16, -39), Vector3(-38, 7, 22), -8.0, -0.27],
+	&"free_hand": [Vector3(-127, 8, -6), Vector3(-15, 0, 29), -12.0, 0.0],
+}
+const LAUNCH_CHAMBER := Vector3(19, 0, -9)
+const LAUNCH_OFF_CHAMBER := Vector3(-9, 0, 10)
+## Three beats remapped to authored action windows: load low, lift at first active frame, recover.
+const LAUNCH_CONTACT := 0.45
+const LAUNCH_APEX := 0.56
+const LAUNCH_ACTIVE_END := 0.7
+
 ## Attack clip per action id: [clip, strike fraction (peak hand speed), end fraction (tail not played)].
 ## Re-measured with tests/tools/diagnostics/measure_strike_frames.gd (weapon tip / fastest hand, smoothed): the KayKit
 ## fractions hold. clip: table -> measured. Slice_Horizontal .25 -> .24, Slice_Diagonal .40 -> .42, Chop .56 -> .55,
@@ -73,6 +89,11 @@ var _last_elapsed := -1.0
 var _land_left := 0.0
 var _last_label := ""
 var _flinch_flip := 1.0
+## Read by the real mounted weapon (launcher only). Zero outside the action.
+var launcher_axis := Vector3.ZERO
+var launcher_off_axis := Vector3.ZERO
+var launcher_weight := 0.0
+var _launcher_override := false
 
 func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	animation_player = player
@@ -153,6 +174,8 @@ func _physics_process(delta: float) -> void:
 	if _motor != null and is_instance_valid(_motor):
 		vel = _motor.get("velocity")
 	var speed := Vector2(vel.x, vel.z).length()
+	if _try_launcher(label, IDLE):
+		return
 	if label.begins_with("attack:") or label == "slam":
 		if _rig_drives_attack():
 			# Archery: the base pose holds still and SkeletalBowPose raises, draws and releases the arms.
@@ -187,6 +210,56 @@ func _physics_process(delta: float) -> void:
 				_play(clip, K_MOVE, AshAnimTuning.pace_scale(clip, speed, 1.6 if walking else RUN_SPEED, _model_scale()))
 			else:
 				_play(IDLE, K_IDLE, 1.0)
+
+## Visual clock mapped to this slot's startup, active and recovery. No hit result is needed to lift.
+static func launcher_progress(action: CombatAction, elapsed: float) -> float:
+	if elapsed < action.startup_seconds:
+		return LAUNCH_CONTACT * elapsed / maxf(action.startup_seconds, 0.001)
+	var active_end := action.startup_seconds + action.active_seconds
+	if elapsed <= active_end:
+		return lerpf(LAUNCH_CONTACT, LAUNCH_ACTIVE_END, (elapsed - action.startup_seconds) / maxf(action.active_seconds, 0.001))
+	return lerpf(LAUNCH_ACTIVE_END, 1.0, clampf((elapsed - active_end) / maxf(action.recovery_seconds, 0.001), 0.0, 1.0))
+
+static func launcher_rise(progress: float) -> float:
+	return smoothstep(0.18, LAUNCH_CONTACT, progress) * (1.0 - smoothstep(LAUNCH_APEX, 0.98, progress))
+
+func _try_launcher(label: String, idle_clip: String) -> bool:
+	if label != "attack:launcher":
+		if _launcher_override:
+			_launcher_override = false
+			launcher_axis = Vector3.ZERO
+			launcher_off_axis = Vector3.ZERO
+			launcher_weight = 0.0
+			pose_layer.launcher_right = Vector3.ZERO
+			pose_layer.launcher_left = Vector3.ZERO
+			pose_layer.launcher_chest = 0.0
+			current_clip = ""  # re-enter the next clip even when its name is also Idle
+		return false
+	if pose_layer == null:
+		return false
+	var runner: ActionRunner = _player.get("action_runner") as ActionRunner
+	if runner == null or runner.current_action == null:
+		return false
+	var weapon: WeaponDef = _player.call("active_weapon") as WeaponDef if _player.has_method("active_weapon") else null
+	var style: StringName = weapon.launcher_pose if weapon != null else &"rising_cut"
+	var rows: Array = LAUNCH_POSES.get(style, LAUNCH_POSES[&"rising_cut"])
+	if not _launcher_override:
+		_play(idle_clip, K_ATTACK, 0.0, true)
+		animation_player.seek(0.0, true)
+		_launcher_override = true
+	_instance_id = -1
+	_step_layers("attack", 0.0)
+	var progress := launcher_progress(runner.current_action, float(runner.elapsed_ticks) / ActionRunner.TICKS_PER_SECOND)
+	var prepare := smoothstep(0.0, 0.18, progress) * (1.0 - smoothstep(0.18, LAUNCH_CONTACT, progress))
+	var rise := launcher_rise(progress)
+	pose_layer.launcher_right = LAUNCH_CHAMBER * prepare + (rows[0] as Vector3) * rise
+	pose_layer.launcher_left = LAUNCH_OFF_CHAMBER * prepare + (rows[1] as Vector3) * rise
+	pose_layer.launcher_chest = 14.0 * prepare + float(rows[2]) * rise
+	var sweep := float(rows[3])
+	launcher_weight = maxf(prepare, rise) if not is_zero_approx(sweep) else 0.0
+	launcher_axis = Vector3(sweep, lerpf(-0.7, 0.92, rise), lerpf(0.45, 0.42, rise)).normalized()
+	launcher_off_axis = Vector3(-sweep, lerpf(-0.54, 0.84, rise), 0.54).normalized() if style == &"twin_rise" else Vector3.ZERO
+	return true
 
 ## Clip spec for an action id; rigs with another clip set override this.
 func _spec_for(action_id: String) -> Array:

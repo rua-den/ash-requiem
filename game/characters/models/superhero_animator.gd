@@ -148,6 +148,8 @@ func _physics_process(delta: float) -> void:
 	if _motor != null and is_instance_valid(_motor):
 		vel = _motor.get("velocity")
 	var speed := Vector2(vel.x, vel.z).length()
+	if _try_launcher(label, S_IDLE):
+		return
 	if label.begins_with("attack:") or label == "slam":
 		if _rig_drives_attack():
 			_instance_id = -1
