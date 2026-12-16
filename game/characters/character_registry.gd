@@ -8,9 +8,8 @@ extends RefCounted
 const DEFS: Array[String] = [
 	"res://game/characters/data/ronin.tres",
 	"res://game/characters/data/kagari.tres",
-	"res://game/characters/data/nokori.tres",
-	"res://game/characters/data/warden.tres",
 ]
+## Kane keeps the original fighter ID so saved selections and skins still resolve.
 const DEFAULT_ID := &"ronin"
 const SECTION := "character"
 const UNLOCK_SECTION := "unlocked"
@@ -74,7 +73,7 @@ static func lock(id: StringName) -> void:
 		cfg.erase_section_key(UNLOCK_SECTION, String(id))
 		UserConfig.save(cfg, config_path)
 
-## Persisted selection (raw; may be locked in Play. apply_to falls back to the ronin).
+## An old or unknown roster ID reads as Kane without rewriting the save.
 static func selected() -> StringName:
 	var id := StringName(String(_load_cfg().get_value(SECTION, "selected", String(DEFAULT_ID))))
 	return id if get_def(id) != null else DEFAULT_ID
@@ -86,7 +85,7 @@ static func select(id: StringName) -> bool:
 	cfg.set_value(SECTION, "selected", String(id))
 	return UserConfig.save(cfg, config_path) == OK
 
-## The id that will actually be played: the requested one when unlocked, else the ronin.
+## The id that will actually be played: the requested one when unlocked, else Kane.
 static func resolve_id(id: StringName) -> StringName:
 	return id if get_def(id) != null and is_unlocked(id) else DEFAULT_ID
 

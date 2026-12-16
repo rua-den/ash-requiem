@@ -10,6 +10,7 @@ const KEY_J := 74
 const KEY_K := 75
 const KEY_O := 79
 const KEY_I := 73
+const KEY_SPACE := 32
 
 const LAUNCH_EVENT := {"damage": 5.0, "style_event": "launcher_hit", "launch_velocity_mps": Vector3(0, 9, 0), "knockback_speed_mps": 1.0}
 const AIR_EVENT := {"damage": 5.0, "style_event": "air_light_1_hit", "launch_velocity_mps": Vector3(0, 0, 0)}
@@ -48,6 +49,17 @@ func _key(code: int, pressed: bool) -> void:
 	event.pressed = pressed
 	_player.collector.accept_input_event(event)
 
+func _device_key(code: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func _device_tap(code: int) -> void:
+	_device_key(code, true)
+	_device_key(code, false)
+
 func _tap(code: int) -> void:
 	_key(code, true)
 	_key(code, false)
@@ -79,6 +91,7 @@ func _run() -> void:
 	await _elite_tests()
 	await _caster_tests()
 	await _player_route_tests()
+	await _launcher_space_tests()
 	await _weapon_fallback_tests()
 
 	print("aerial smoke: %d failure(s)" % _fail)
@@ -287,6 +300,82 @@ func _player_route_tests() -> void:
 	victim.queue_free()
 	_player.queue_free()
 	await _step(2)
+
+## Use real input edges and real hit receivers; never mutate a player's buffer to simulate the result.
+func _launcher_space_tests() -> void:
+	for route: String in ["startup", "hitstop", "recovery", "whiff", "elite", "late", "pooled", "guard_seen", "guard_down"]:
+		_player = _new_player()
+		var target: Node3D = null
+		if route != "whiff":
+			target = _enemy(ELITE if route == "elite" else GRUNT, Vector3(0, 0, -1.3), 440)
+		await _step(8)
+		_device_tap(KEY_O)
+		await _step(2)
+		var aerial: AshPlayerAerial = _player._aerial
+		# Edge's Air Appetite raises the per-flight budget in the max-skill balance subprocesses.
+		var expected_budget: int = SkillRuntime.aerial_tuning(_tuning).player_max_air_actions
+		_check(aerial.launchers == 1 and aerial.follow_jumps == 0, "%s: release launcher after one press" % route)
+		var press_tick: int = _player.physics_tick
+		match route:
+			"startup", "whiff", "elite":
+				_device_tap(KEY_SPACE)
+			"hitstop":
+				var held := await _wait_until(func() -> bool: return _player.melee_hitbox.is_feedback_held(), 20)
+				_check(held >= 0, "Space test reaches real hitstop")
+				press_tick = _player.physics_tick
+				_device_tap(KEY_SPACE)
+			"recovery":
+				var recovered := await _wait_until(func() -> bool: return _player.action_runner.snapshot().get("phase") == "recovery", 35)
+				_check(recovered >= 0, "Space test reaches launcher recovery")
+				press_tick = _player.physics_tick
+				_device_tap(KEY_SPACE)
+			"late":
+				await _step(39)
+				press_tick = _player.physics_tick
+				_device_tap(KEY_SPACE)
+			"pooled":
+				var lifted := await _wait_until(func() -> bool: return target.is_airborne(), 20)
+				_check(lifted >= 0 and target.receiver.is_alive(), "pooled fixture: live lift occurred")
+				target.park()
+				_device_tap(KEY_SPACE)
+			"guard_seen":
+				_device_tap(KEY_SPACE)
+				var held := await _wait_until(func() -> bool: return _player.melee_hitbox.is_feedback_held(), 20)
+				_check(held >= 0, "guard fixture: guard interrupts queued Jump inside hitstop")
+				_device_key(KEY_L, true)
+				await _step(2)
+				_device_key(KEY_L, false)
+			"guard_down":
+				var held := await _wait_until(func() -> bool: return _player.melee_hitbox.is_feedback_held(), 20)
+				_check(held >= 0, "guard fixture: held guard can reject a fresh Jump inside hitstop")
+				_device_key(KEY_L, true)
+				_device_tap(KEY_SPACE)
+				await _step(2)
+				_device_key(KEY_L, false)
+		var follow_tick := await _wait_until(func() -> bool: return aerial.follow_jumps == 1, 35)
+		if route in ["startup", "hitstop", "recovery"]:
+			_check(follow_tick >= 0 and target.is_airborne() and aerial.airborne and aerial.jumps == 0, "%s: Space follows the confirmed lift (input-to-follow %d ticks)" % [route, _player.physics_tick - press_tick])
+			if follow_tick >= 0:
+				_check(aerial.snapshot().air_budget == expected_budget and not _player.melee_hitbox.is_feedback_held(), "%s: one takeoff, correct air budget, after hitstop" % route)
+				await _step(65)
+				_check(aerial.follow_jumps == 1 and aerial.jumps == 0 and not aerial.airborne, "%s: buffered Space consumed once" % route)
+		else:
+			_check(follow_tick == -1 and aerial.follow_jumps == 0, "%s: no follow-jump without a valid lift window" % route)
+			if route == "elite":
+				var receiver := target.get_node("HitReceiver") as HitReceiver
+				_check(receiver.hit_count == 1 and not target.is_airborne(), "the intact elite was hit but never lifted")
+			elif route == "late":
+				_check(aerial.jumps == 1, "after launcher ends Space remains a normal jump")
+			elif route == "whiff":
+				target = _enemy(GRUNT, Vector3(0, 0, -1.3), 441)
+				await _step(4)
+				_device_tap(KEY_O)
+				await _step(22)
+				_check(target.is_airborne() and aerial.launchers == 2 and aerial.follow_jumps == 0, "Space buffered on a whiff never carries into a later confirmed launcher")
+		if target != null:
+			target.queue_free()
+		_player.queue_free()
+		await _step(2)
 
 func _weapon_fallback_tests() -> void:
 	for id in WeaponRegistry.available_ids():

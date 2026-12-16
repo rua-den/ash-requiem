@@ -1,15 +1,15 @@
 extends SceneTree
 
-# Warden (Quaternius Superhero body): registry/select, stats bounds, every combat state maps to a UAL clip,
+# Kane (Quaternius Superhero body): registry/select, stats bounds, every combat state maps to a UAL clip,
 # weapons follow the hand bone, bow pose runs on the UE bone names.
-#   godot --headless --path . --script res://tests/playtest/warden_character_smoke.gd
+#   godot --headless --path . --script res://tests/playtest/kane_character_smoke.gd
 
 const KEY_J := 74
 const KEY_F := 70
 const KEY_L := 76
 const KEY_W := 87
 const KEY_TAB := 4194306
-const CFG := "user://warden_character_smoke.cfg"
+const CFG := "user://kane_character_smoke.cfg"
 const ACTION_IDS: Array[String] = [
 	"light_opener", "light_follow", "light_finish", "heavy_neutral", "heavy_finish", "dash_attack",
 	"launcher", "slam", "air_light_1", "air_light_2", "air_light_3", "air_finisher",
@@ -56,7 +56,7 @@ func _spawn(loadout: Array[StringName]) -> void:
 	root.add_child(_player)
 	_player.set_loadout(WeaponRegistry.build_loadout(loadout))
 	await _frames(6)
-	CharacterRegistry.apply_to(_player, &"warden")
+	CharacterRegistry.apply_to(_player, &"ronin")
 	await _frames(6)
 	_player.motor.global_position = Vector3(0, 0.9, 0)
 	_player.motor.velocity = Vector3.ZERO
@@ -85,44 +85,27 @@ func _run() -> void:
 	root.add_child(floor_body)
 
 	# Registry, unlock, select list, stats bounds.
-	var def := CharacterRegistry.get_def(&"warden")
-	_check(def != null and CharacterRegistry.ids().has(&"warden"), "registry lists warden")
-	_check(CharacterRegistry.is_unlocked(&"warden") and CharacterRegistry.resolve_id(&"warden") == &"warden", "warden playable in PLAY")
-	_check(SkinRegistry.resolve(def) != null and def.kit_script != null and def.display_name == "WARDEN", "def has model, kit, name")
-	var hp_max := 0.0
-	var speed_max := 0.0
-	var dodge_max := 0.0
-	var invuln_max := 0
-	var guard_max := 0
-	var dmg_max := 0.0
-	for other in CharacterRegistry.all():
-		if other.id == &"warden":
-			continue
-		hp_max = maxf(hp_max, other.max_health)
-		speed_max = maxf(speed_max, other.move_speed_mps)
-		dodge_max = maxf(dodge_max, other.dodge_distance_m)
-		invuln_max = maxi(invuln_max, other.dodge_invuln_ticks)
-		guard_max = maxi(guard_max, other.perfect_guard_ticks)
-		dmg_max = maxf(dmg_max, other.damage_mult)
-	_check(def.max_health >= 50.0 and def.max_health <= hp_max, "hp within bounds (%.0f <= %.0f)" % [def.max_health, hp_max])
-	_check(def.move_speed_mps >= 3.0 and def.move_speed_mps <= speed_max, "speed within bounds")
-	_check(def.dodge_distance_m <= dodge_max and def.dodge_invuln_ticks <= invuln_max, "dodge not stronger than the roster")
-	_check(def.perfect_guard_ticks >= 8 and def.perfect_guard_ticks <= guard_max, "perfect guard window within bounds")
-	_check(def.damage_mult <= 1.0 and def.dodge_charges <= 3 and def.dodge_window_ticks >= 72, "damage and dodge budget not stronger")
+	var def := CharacterRegistry.get_def(&"ronin")
+	_check(def != null and CharacterRegistry.ids().has(&"ronin"), "registry lists Kane")
+	_check(CharacterRegistry.is_unlocked(&"ronin") and CharacterRegistry.resolve_id(&"ronin") == &"ronin", "Kane playable in PLAY")
+	_check(SkinRegistry.resolve(def) != null and def.kit_script != null and def.display_name == "Kane", "def has model, kit, name")
+	_check(is_equal_approx(def.max_health, 120.0) and is_equal_approx(def.move_speed_mps, 4.6), "Kane retains Ser's health and speed")
+	_check(is_equal_approx(def.dodge_distance_m, 2.2) and def.dodge_invuln_ticks == 13, "Kane retains Ser's dodge profile")
+	_check(def.perfect_guard_ticks == 20 and is_equal_approx(def.damage_mult, 1.0), "Kane retains Ser's guard and damage")
 	var select := CharacterSelect.new()
 	root.add_child(select)
 	select.open(PlaytestSession.Mode.PLAY)
 	await process_frame
 	await process_frame
-	_check(select.cards.size() == CharacterRegistry.ids().size() and select.cards.size() >= 4, "select screen shows a warden card")
+	_check(select.cards.size() == 2 and select.cards[0].get_meta("character_id") == &"ronin", "select screen shows Kane first")
 	select.queue_free()
 
 	# Model, clips, armour hook.
 	await _spawn([&"katana", &"gauntlets"])
 	var model := _model()
-	_check(model != null and model.skeleton != null and model.animation_player != null, "warden model with skeleton + AnimationPlayer")
+	_check(model != null and model.skeleton != null and model.animation_player != null, "Kane model with skeleton + AnimationPlayer")
 	if model == null:
-		print("WARDEN_CHARACTER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+		print("KANE_CHARACTER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 		quit(1)
 		return
 	_check(model.skeleton.get_bone_count() == 65 and model.skeleton.find_bone("hand_r") >= 0, "65-bone UE skeleton")
@@ -138,7 +121,7 @@ func _run() -> void:
 	_check(model.hand_attachment != null and model.hand_attachment.bone_name == "hand_r", "BoneAttachment3D on hand_r")
 	_check(model.offhand_attachment != null and model.offhand_attachment.bone_name == "hand_l", "BoneAttachment3D on hand_l")
 	_check(not (_player.get_node("Motor/ArmRig/UpperArm") as Node3D).visible, "procedural arm hidden")
-	_check(player_kit_ok(), "WardenKit attached")
+	_check(player_kit_ok(), "RoninKit attached")
 	await _sword_on_hand("katana")
 
 	# States -> clips.
@@ -240,9 +223,9 @@ func _run() -> void:
 
 	_player.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
-	print("WARDEN_CHARACTER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
+	print("KANE_CHARACTER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
 
 func player_kit_ok() -> bool:
 	var kit := CharacterRegistry.current_kit(_player)
-	return kit is WardenKit and kit.def.id == &"warden"
+	return kit is RoninKit and kit.def.id == &"ronin"

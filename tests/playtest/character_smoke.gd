@@ -63,24 +63,33 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 
-	# ---- roster, persistence, locks
-	_check(CharacterRegistry.ids() == [&"ronin", &"kagari", &"nokori", &"warden"], "roster ids %s" % str(CharacterRegistry.ids()))
-	_check(CharacterRegistry.selected() == &"ronin", "default selection ronin")
-	_check(CharacterRegistry.is_unlocked(&"ronin"), "ronin unlocked in PLAY")
-	_check(not CharacterRegistry.is_unlocked(&"kagari") and not CharacterRegistry.is_unlocked(&"nokori"), "kagari/nokori locked in PLAY")
-	_check(not CharacterRegistry.is_unlocked(&"nobody"), "unknown id locked")
-	_check(CharacterRegistry.select(&"nokori") and CharacterRegistry.selected() == &"nokori", "select persists")
-	_check(not CharacterRegistry.select(&"nobody") and CharacterRegistry.selected() == &"nokori", "select rejects unknown")
+	# ---- current roster and old-save compatibility
+	_check(CharacterRegistry.ids() == [&"ronin", &"kagari"], "Kane/Kagari are the only roster ids")
+	_check(CharacterRegistry.get_def(&"ronin").display_name == "Kane", "Kane retains the older ronin ID")
+	_check(CharacterRegistry.get_def(&"kagari").display_name == "Kagari", "Kagari display name")
+	_check(CharacterRegistry.selected() == &"ronin", "fresh selection is Kane")
+	_check(CharacterRegistry.is_unlocked(&"ronin") and CharacterRegistry.is_unlocked(&"kagari"), "both fighters playable in fresh PLAY")
+	_check(CharacterRegistry.select(&"kagari") and CharacterRegistry.selected() == &"kagari", "Kagari selection persists")
 	_check(FileAccess.file_exists(CFG), "character.cfg written")
-	_check(CharacterRegistry.resolve_id(&"nokori") == &"ronin", "locked selection resolves to ronin in PLAY")
-	_check(CharacterRegistry.unlock(&"kagari") and CharacterRegistry.is_unlocked(&"kagari"), "unlock persists flag")
-	_check(not CharacterRegistry.is_unlocked(&"nokori"), "other character still locked")
-	CharacterRegistry.lock(&"kagari")
-	_check(not CharacterRegistry.is_unlocked(&"kagari"), "lock reverts flag")
-	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
-	_check(CharacterRegistry.is_unlocked(&"kagari") and CharacterRegistry.is_unlocked(&"nokori"), "TRAINING unlocks all")
-	_check(CharacterRegistry.resolve_id(&"nokori") == &"nokori", "TRAINING resolves selection")
+	var legacy := ConfigFile.new()
+	legacy.set_value("skin", "ronin", "ronin_chibi")
+	legacy.set_value("skins_unlocked", "ronin_chibi", true)
+	legacy.set_value("unlocked", "nokori", true)
+	for id: StringName in [&"warden", &"nokori", &"nobody"]:
+		legacy.set_value("character", "selected", String(id))
+		_check(legacy.save(CFG) == OK, "seed old selection %s" % id)
+		var saved_md5 := FileAccess.get_md5(CFG)
+		for mode: int in [PlaytestSession.Mode.PLAY, PlaytestSession.Mode.TRAINING]:
+			PlaytestSession.mode = mode
+			_check(CharacterRegistry.get_def(id) == null and not CharacterRegistry.is_unlocked(id), "%s retired in mode %s" % [id, mode])
+			_check(CharacterRegistry.selected() == &"ronin" and CharacterRegistry.resolve_id(id) == &"ronin", "%s resolves to Kane in mode %s" % [id, mode])
+			_check(not CharacterRegistry.select(id) and not CharacterRegistry.unlock(id), "%s cannot be selected or unlocked" % id)
+		_check(FileAccess.get_md5(CFG) == saved_md5, "legacy load never rewrites the save")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	_check(SkinRegistry.resolve(CharacterRegistry.get_def(&"ronin")).id == &"ronin_chibi", "Kane keeps the unlocked ronin skin")
+	_check(CharacterRegistry.select(&"kagari") and CharacterRegistry.selected() == &"kagari" and SkinRegistry.resolve(CharacterRegistry.get_def(&"ronin")).id == &"ronin_chibi", "selecting an active fighter preserves old skin settings")
+	# Exercise the stock rig below.
+	_check(SkinRegistry.select(CharacterRegistry.get_def(&"ronin"), &"ashcroft_plate"), "reset fixture to Kane's default skin")
 
 	# ---- world
 	var floor_body := StaticBody3D.new()
@@ -99,12 +108,11 @@ func _run() -> void:
 	root.add_child(_stub)
 	_stub.global_position = Vector3(0, 0, -5)
 	_player.set_target_candidates([_stub])
-	var receiver: HitReceiver = _stub.get_node("HitReceiver")
 	await _frames(8)
 
-	# ---- PLAY: locked selection falls back to the ronin
+	# ---- PLAY: retired selection falls back to Kane
 	var kit := CharacterRegistry.apply_to(_player, &"nokori")
-	_check(kit is RoninKit and kit.def.id == &"ronin", "PLAY apply_to(locked) falls back to ronin")
+	_check(kit is RoninKit and kit.def.id == &"ronin", "PLAY apply_to(retired) falls back to Kane")
 	_check(_player.get_node_or_null("Motor/Body/CharModel") != null, "ronin uses the rigged model")
 	_check(InputMap.has_action(&"character_ability"), "character_ability action registered")
 	var has_key := false
@@ -131,7 +139,7 @@ func _run() -> void:
 		_check(hud.has("cooldown_ratio") and hud.has("ability_name") and hud.has("ready") and hud.has("active_ratio"), "%s hud data" % id)
 		_check(hud.ability_name == def.ability_name and hud.has_ability == def.has_ability(), "%s hud ability name" % id)
 		await _frames(2)
-	_check(not _kit().def.has_ability() or _kit().def.id != &"ronin", "kit swap ended on nokori")
+	_check(_kit().def.id == &"kagari" and _kit().def.has_ability(), "kit swap ended on Kagari")
 
 	# ---- Kagari: ward, slow, cooldown, perfect-guard heal
 	_reset(Vector3(1.5, 0, 0))
@@ -173,51 +181,6 @@ func _run() -> void:
 	_player.receive_enemy_attack({"damage": 5.0, "attacker_position": Vector3(0, 0, 5), "attacker_id": 601})
 	_check(_player.health < 100.0, "non-perfect-guard hit does not heal")
 
-	# ---- Nokori: blink, crit window, refusal, dodge refund
-	_reset(Vector3(0, 0, -5))
-	kit = CharacterRegistry.apply_to(_player, &"nokori")
-	await _frames(3)
-	_check(kit.trigger_ability(), "nokori ability fires with target in range")
-	var p: Vector3 = _player.motor.global_position
-	_check(absf(p.z + 6.5) < 0.25 and absf(p.x) < 0.25, "blinks behind target (%.2f, %.2f)" % [p.x, p.z])
-	_check(_player.motor.facing.z > 0.9, "faces the target after blink")
-	_check(kit.has_mark() and kit.mark_target == _stub, "target marked")
-	_check(kit.cooldown_ratio() > 0.99 and not kit.trigger_ability(), "cinder step on cooldown")
-	await _frames(3)
-	var hp0 := receiver.health
-	receiver.apply_damage({"damage": 10.0, "style_event": &"light_opener_hit"})
-	await _frames(3)
-	_check(is_equal_approx(hp0 - receiver.health, 18.0), "crit adds 80%% (took %.1f)" % (hp0 - receiver.health))
-	_check(kit.crits == 1, "crit counted")
-	kit.mark_left = 0.0
-	hp0 = receiver.health
-	receiver.apply_damage({"damage": 10.0, "style_event": &"light_opener_hit"})
-	await _frames(3)
-	_check(is_equal_approx(hp0 - receiver.health, 10.0), "no bonus after window closes")
-	# No target in range: refused, cooldown untouched.
-	kit.cooldown_left = 0.0
-	_stub.global_position = Vector3(0, 0, -30)
-	await _frames(3)
-	_check(not kit.trigger_ability() and kit.cooldown_left == 0.0, "refused without target; no cooldown spent")
-	# Passive: kill shortly after a dodge refunds a charge.
-	_reset(Vector3(0, 0, -3))
-	kit.reset_tracking()
-	await _frames(4)
-	_tap(KEY_F)
-	await _frames(4)
-	_check(_player.is_dodging() and _player.get("_dodge_starts").size() == 1, "dodge registered")
-	receiver.apply_damage({"damage": 1.0e9, "style_event": &"light_finish_hit"})
-	await _frames(3)
-	_check(kit.refunds == 1 and _player.get("_dodge_starts").size() == 0, "kill within window refunds dodge charge (refunds %d)" % kit.refunds)
-	await _frames(40)
-	_reset(Vector3(0, 0, -3))
-	kit.reset_tracking()
-	kit.refunds = 0
-	await _frames(4)
-	receiver.apply_damage({"damage": 1.0e9, "style_event": &"light_finish_hit"})
-	await _frames(3)
-	_check(kit.refunds == 0, "kill with no recent dodge does not refund")
-
 	# ---- Ronin: Issen slow-mo lasts longer than the base 0.25 s
 	_reset(Vector3(0, 0, -2.5))
 	kit = CharacterRegistry.apply_to(_player, &"ronin")
@@ -248,16 +211,17 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		var tag := "PLAY" if mode == PlaytestSession.Mode.PLAY else "TRAINING"
-		_check(select.cards.size() == 4, "%s select shows 4 cards" % tag)
+		_check(select.cards.size() == 2, "%s select shows exactly two cards" % tag)
 		var locked_tags := 0
 		for card in select.cards:
 			if card.find_child("LockedTag", true, false) != null:
 				locked_tags += 1
-		_check(locked_tags == (2 if mode == PlaytestSession.Mode.PLAY else 0), "%s select lock overlays (%d)" % [tag, locked_tags])
+		_check(locked_tags == 0, "%s neither fighter has a lock overlay" % tag)
+		var current := CharacterRegistry.ids().find(CharacterRegistry.selected())
+		_check(current >= 0 and select._selected_tags[current].visible, "%s persisted choice is marked on open" % tag)
 		select.cards[1].pressed.emit()
 		_check(confirmed.is_empty(), "%s card selection does not advance" % tag)
-		if mode == PlaytestSession.Mode.PLAY:
-			_check(select.status.text.contains("Unlocks in story"), "PLAY locked message")
+		_check(CharacterRegistry.selected() == &"kagari", "%s Kagari is selectable" % tag)
 		select.cards[0].pressed.emit()
 		_check(confirmed.is_empty() and CharacterRegistry.selected() == &"ronin", "%s card selects without advancing" % tag)
 		select.continue_button.pressed.emit()

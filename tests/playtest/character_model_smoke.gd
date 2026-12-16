@@ -132,8 +132,8 @@ func _run() -> void:
 		_check(model.animator.current_clip == (SuperheroAnimator.S_IDLE if superhero else SkeletalAnimator.IDLE), "%s idles (%s)" % [id, model.animator.current_clip])
 
 	# State -> clip on the last KayKit character (the Quaternius one has its own smoke).
-	SkinRegistry.select(CharacterRegistry.get_def(&"nokori"), &"nokori_chibi")
-	CharacterRegistry.apply_to(player, &"nokori")
+	SkinRegistry.select(CharacterRegistry.get_def(&"kagari"), &"kagari_chibi")
+	CharacterRegistry.apply_to(player, &"kagari")
 	await _frames(4)
 	var model := player.get_node("Motor/Body/CharModel") as SkeletalCharacterModel
 	var animator := model.animator
