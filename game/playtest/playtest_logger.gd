@@ -5,16 +5,25 @@ extends Node
 # On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
 
 const LOG_DIR := "user://playtest_logs"
-const EXPORT_DIR := "docs/playtests"
-const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name"]
+const REPO_LOG_DIR := "docs/playtests"
+## Only authored gameplay telemetry is eligible for a Git-visible file.
+const REPO_EVENTS := [
+	"session_start", "session_end", "key", "aerial", "hitch", "pause", "resume", "wave_start",
+	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
+	"grunt_killed", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
+	"dodge_denied", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
+	"weapon_switch", "weapon_charge_release",
+]
+const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name",
+	"key", "physical_keycode", "keycode", "unicode", "device_name", "hardware_id"]
 const AERIAL_EVENTS := [&"launcher", &"jump", &"follow_jump", &"slam_start", &"slam_land"]
 ## Source build only: exact Git HEAD checked once per game process, not a claim the working tree is clean.
 static var _read_editor_revision := false
 static var _editor_revision := ""
 ## Tests point this elsewhere so scripted sessions never fill the owner's real log folder.
 static var log_dir := LOG_DIR
-## Tests use a disposable checkout instead of writing to the real project.
-static var export_checkout_override := ""
+## Only explicit test fixtures may opt in while headless or running a script.
+static var repo_checkout_fixture := ""
 static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
 ## `move_blocked`: a move input held this many ticks while the motor covered less than MOVE_BLOCKED_MIN_M.
@@ -24,8 +33,10 @@ const LOGGED_KEYS := {KEY_W: "W", KEY_A: "A", KEY_S: "S", KEY_D: "D", KEY_J: "J"
 
 var arena: Node
 var log_path := ""
-var export_error := ""
+var repo_log_path := ""
+var repo_log_error := ""
 var _file: FileAccess
+var _repo_file: FileAccess
 var _t0_usec := 0
 var _tick := 0
 var _sample_timer := 0.0
@@ -63,6 +74,8 @@ func _ready() -> void:
 		log_path = "%s/session_%s_%d.jsonl" % [log_dir, stamp, _serial]
 	_file = FileAccess.open(log_path, FileAccess.WRITE)
 	_t0_usec = Time.get_ticks_usec()
+	if wants_repo_log():
+		_begin_repo_log(stamp)
 	var abs_path := ProjectSettings.globalize_path(log_path)
 	print("PLAYTEST_LOG %s" % abs_path)
 	var header := {"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
@@ -74,6 +87,8 @@ func _ready() -> void:
 	_write(header)
 	if _file != null:
 		_file.flush()
+	if _repo_file != null:
+		print("PLAYTEST_REPO_LOG %s" % repo_log_path)
 
 ## Read HEAD locally when the editor runs from a Git checkout. No shell, credentials, or network.
 static func _source_revision() -> String:
@@ -123,47 +138,46 @@ static func _git_head(project_dir: String) -> String:
 static func _is_sha(value: String) -> bool:
 	return value.length() in [40, 64] and value.is_valid_hex_number(false) and not value.begins_with("-") and not value.begins_with("+")
 
-## Explicit Editor action: save a sanitized snapshot of just this session to the Git checkout.
-## Passive logging stays in user:// and this does not stage, commit, push, or run a Git command.
-func export_snapshot() -> String:
-	export_error = ""
-	if not OS.has_feature("editor_runtime"):
-		return _export_failed("Export is only available when running from Godot Editor.")
-	if _file == null or log_path.is_empty():
-		return _export_failed("No current playtest log to export.")
-	var checkout := ProjectSettings.globalize_path("res://") if export_checkout_override.is_empty() else export_checkout_override
+## F5/F6 run the project on the editor binary; exported games and ordinary scripted/headless tests do not write the repo.
+static func wants_repo_log() -> bool:
+	return OS.has_feature("editor_runtime") and (not UserConfig.in_test_mode() or not repo_checkout_fixture.is_empty())
+
+func _begin_repo_log(stamp: String) -> void:
+	var checkout := repo_checkout_fixture if UserConfig.in_test_mode() else ProjectSettings.globalize_path("res://")
 	if _git_metadata_dir(checkout).is_empty():
-		return _export_failed("Open the project from a Git checkout to export.")
-	var export_dir := _make_repo_export_dir(checkout)
-	if export_dir.is_empty():
-		return _export_failed("Cannot write docs/playtests in this checkout.")
-	_file.flush()
-	var source := FileAccess.open(log_path, FileAccess.READ)
-	if source == null:
-		return _export_failed("Cannot read this session's raw log.")
-	# The ignored temporary file keeps partial or malformed content out of Git Changes.
-	var temp_path := export_dir.path_join(".session_%d_%d.tmp" % [OS.get_process_id(), Time.get_ticks_usec()])
-	var target := FileAccess.open(temp_path, FileAccess.WRITE)
-	if target == null:
-		return _export_failed("Cannot write docs/playtests in this checkout.")
-	var written := _write_sanitized_snapshot(source, target)
-	target.flush()
-	written = written and target.get_error() == OK
-	target.close()
-	if not written:
-		DirAccess.remove_absolute(temp_path)
-		return _export_failed("Log export failed; no snapshot was saved.")
-	var export_path := _next_export_path(export_dir)
-	if DirAccess.rename_absolute(temp_path, export_path) != OK:
-		DirAccess.remove_absolute(temp_path)
-		return _export_failed("Cannot save the snapshot in docs/playtests.")
-	return export_path
+		_stop_repo_log("Open the project from a Git checkout for automatic logs.")
+		return
+	var folder := _make_repo_log_dir(checkout)
+	var directory := DirAccess.open(folder) if not folder.is_empty() else null
+	if directory == null:
+		_stop_repo_log("Cannot write docs/playtests in this checkout.")
+		return
+	# Random suffix avoids collisions across restarted or concurrent Editor processes without touching combat RNG.
+	var nonce_source := Crypto.new()
+	for _attempt in 4:
+		var nonce := nonce_source.generate_random_bytes(8).hex_encode()
+		if nonce.is_empty():
+			break
+		var filename := "session_%s_%s.jsonl" % [stamp, nonce]
+		var path := folder.path_join(filename)
+		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path) or directory.is_link(filename):
+			continue
+		_repo_file = FileAccess.open(path, FileAccess.WRITE)
+		if _repo_file != null:
+			repo_log_path = REPO_LOG_DIR.path_join(filename)
+			return
+		break
+	_stop_repo_log("Cannot create a new file in docs/playtests.")
 
-func _export_failed(message: String) -> String:
-	export_error = message
-	return ""
+func _stop_repo_log(message: String) -> void:
+	if _repo_file != null:
+		_repo_file.close()
+		_repo_file = null
+	if repo_log_error.is_empty():
+		repo_log_error = message
+		push_warning("Playtest repository log: " + message + " Private AppData logging is separate.")
 
-static func _make_repo_export_dir(checkout: String) -> String:
+static func _make_repo_log_dir(checkout: String) -> String:
 	var repo := DirAccess.open(checkout)
 	if repo == null or repo.is_link("docs"):
 		return ""
@@ -173,35 +187,8 @@ static func _make_repo_export_dir(checkout: String) -> String:
 	var docs := DirAccess.open(docs_path)
 	if docs == null or docs.is_link("playtests"):
 		return ""
-	var export_dir := checkout.path_join(EXPORT_DIR)
-	return export_dir if DirAccess.make_dir_recursive_absolute(export_dir) == OK else ""
-
-func _next_export_path(export_dir: String) -> String:
-	var name := log_path.get_file()
-	var directory := DirAccess.open(export_dir)
-	var export_path := export_dir.path_join(name)
-	var already_exported := 0
-	while FileAccess.file_exists(export_path) or DirAccess.dir_exists_absolute(export_path) or (directory != null and directory.is_link(name)):
-		already_exported += 1
-		name = "%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported]
-		export_path = export_dir.path_join(name)
-	return export_path
-
-func _write_sanitized_snapshot(source: FileAccess, target: FileAccess) -> bool:
-	var parser := JSON.new()
-	while source.get_position() < source.get_length():
-		if parser.parse(source.get_line()) != OK or not (parser.data is Dictionary):
-			return false
-		var event := parser.data as Dictionary
-		# Share gameplay actions only, never physical key names or unbound key presses.
-		if event.get("event", "") == "key":
-			if String(event.get("action", "")).is_empty():
-				continue
-			event.erase("key")
-		if not target.store_line(JSON.stringify(_safe_export_value(event))):
-			return false
-	var row := {"event": "session_snapshot", "tick": _tick, "t": snappedf(_t(), 0.001), "summary": _summary()}
-	return target.store_line(JSON.stringify(_safe_export_value(row)))
+	var folder := checkout.path_join(REPO_LOG_DIR)
+	return folder if DirAccess.make_dir_recursive_absolute(folder) == OK else ""
 
 ## Keep only telemetry values; never leak a local/UNC path if a later diagnostic adds one.
 static func _safe_export_value(value: Variant) -> Variant:
@@ -303,11 +290,24 @@ func _t() -> float:
 	return float(Time.get_ticks_usec() - _t0_usec) / 1000000.0
 
 func _write(row: Dictionary) -> void:
-	if _file == null:
+	if _file == null and _repo_file == null:
 		return
 	row["t"] = snappedf(_t(), 0.001)
 	row["tick"] = _tick
-	_file.store_line(JSON.stringify(row))
+	if _file != null:
+		_file.store_line(JSON.stringify(row))
+	if _repo_file == null:
+		return
+	var event := String(row.get("event", ""))
+	if event not in REPO_EVENTS or (event == "key" and String(row.get("action", "")).is_empty()):
+		return
+	if not _repo_file.store_line(JSON.stringify(_safe_export_value(row))):
+		_stop_repo_log("Writing stopped; earlier recorded rows are kept.")
+		return
+	# Flush each accepted event so ordinary Editor Stop / process termination need not run _exit_tree.
+	_repo_file.flush()
+	if _repo_file.get_error() != OK:
+		_stop_repo_log("Writing stopped; earlier recorded rows are kept.")
 
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or event.echo:
@@ -505,12 +505,16 @@ func _on_player_died() -> void:
 	_write({"event": "player_died", "wave": int(arena.get("wave")), "kills": int(arena.get("kills"))})
 
 func _exit_tree() -> void:
-	if _file == null:
+	if _file == null and _repo_file == null:
 		return
 	_write({"event": "session_end", "summary": _summary()})
-	_file.flush()
-	_file.close()
-	_file = null
+	if _file != null:
+		_file.flush()
+		_file.close()
+		_file = null
+	if _repo_file != null:
+		_repo_file.close()
+		_repo_file = null
 
 func _summary() -> Dictionary:
 	var summary := _stats.duplicate(true)

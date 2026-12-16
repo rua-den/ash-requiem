@@ -43,16 +43,19 @@ For a compact module and dependency overview, run `python scripts/inspect_archit
 
 ### Sharing an Editor playtest
 
-Run the project from Godot, play the scenario, then press **Esc → Export Playtest Log** before
-stopping. A sanitized snapshot for that run appears directly in the project's
-`docs/playtests/` folder and Git Changes. The game shows the repo-relative filename and
-prints the full path as `PLAYTEST_EXPORT` in Output. It does not stage, commit, or push.
-The file omits local paths and physical keys. Its `source_head` is the Git
-checkout commit when available, not proof of a clean working tree. The active log keeps running
-after export; export again for a newer snapshot without overwriting the first one.
+Run the project from its Git checkout in Godot Editor (F5), then enter an arena. The game
+automatically records a sanitized `docs/playtests/session_*.jsonl` file in the checkout.
+One arena run is one file. Restart creates a new file and keeps the previous run. Output
+prints the relative name as `PLAYTEST_REPO_LOG`; the Pause menu shows it or reports why
+recording could not start. No Export button is needed.
 
-F8 stops the session. If you stopped before exporting, rerun the scenario and choose
-**Esc → Export Playtest Log** before stopping. Do not stage or push passive logs from
-AppData: they can contain physical keys and private paths. Stage only the sanitized
-`docs/playtests/*.jsonl` snapshot on your QA branch, never Godot `.import` diffs,
-unrelated sessions, or settings files.
+After F8 stops the game, open Git Changes and stage only that run's `docs/playtests/*.jsonl`.
+Rows are flushed as play happens, so completed rows remain even when a hard stop leaves
+no `session_end` row. Skip an incomplete final line if a process ends during a write.
+The game never stages, commits or pushes. `source_head` is the checkout commit when
+available, not proof of a clean working tree. Packaged games and headless/synthetic
+tests do not write the checkout.
+
+Raw AppData logging stays separate. Never stage or push it: raw diagnostics can include
+physical key details and local paths. Do not add Godot `.import` diffs, unrelated sessions
+or settings files.

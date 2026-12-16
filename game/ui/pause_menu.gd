@@ -14,7 +14,6 @@ var player: Node
 var _pending_loadout := false
 var _loadout_button: Button
 var playtest_logger: PlaytestLogger
-var _log_button: Button
 var _log_status: Label
 var _buttons: Array[Button] = []
 var enabled := true
@@ -70,9 +69,7 @@ func _ready() -> void:
 	if can_edit_loadout():
 		_loadout_button = _btn(box, "Loadout", _on_loadout)
 	_controls_button = _btn(box, "Controls", _on_controls)
-	if OS.has_feature("editor_runtime"):
-		_log_button = _btn(box, "Export Playtest Log", _export_playtest_log)
-		_log_button.tooltip_text = "Save only this run as a sanitized JSONL in docs/playtests. Git will not stage it automatically."
+	if PlaytestLogger.wants_repo_log():
 		_log_status = Label.new()
 		_log_status.add_theme_font_size_override("font_size", 14)
 		_log_status.add_theme_color_override("font_color", AshUiTheme.MUTED)
@@ -174,18 +171,15 @@ func _apply_pending_loadout() -> void:
 	if player != null and is_instance_valid(player) and player.has_method("set_loadout"):
 		player.set_loadout(WeaponRegistry.load_loadout())
 
-func _export_playtest_log() -> void:
-	var path := playtest_logger.export_snapshot() if playtest_logger != null else ""
-	_log_status.show()
-	if path.is_empty():
-		_log_status.text = playtest_logger.export_error if playtest_logger != null else "No current playtest log to export."
-		return
-	print("PLAYTEST_EXPORT %s" % path)
-	_log_status.text = "Saved: %s" % PlaytestLogger.EXPORT_DIR.path_join(path.get_file())
-
 func open() -> void:
 	if _log_status != null:
 		_log_status.hide()
+		if playtest_logger != null and not playtest_logger.repo_log_error.is_empty():
+			_log_status.text = "Log unavailable: " + playtest_logger.repo_log_error
+			_log_status.show()
+		elif playtest_logger != null and not playtest_logger.repo_log_path.is_empty():
+			_log_status.text = "Recording: " + playtest_logger.repo_log_path
+			_log_status.show()
 	_root.visible = true
 	get_tree().paused = true
 	_resume.grab_focus()
