@@ -33,6 +33,9 @@ func _rows(path: String) -> Array[Dictionary]:
 
 func _run() -> void:
 	IsolatedUserConfig.begin("playtest_export_smoke")
+	var fixture := "user://playtest_export_smoke_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	PlaytestLogger.log_dir = fixture.path_join("logs")
+	PlaytestLogger.export_dir = fixture.path_join("exports")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	PlaytestSession.tutorial = false
 	var revision := PlaytestLogger._source_revision()
@@ -55,19 +58,25 @@ func _run() -> void:
 	_check(button != null and button.is_visible_in_tree(), "Editor runtime shows Export Playtest Log in pause")
 	if button != null:
 		button.pressed.emit()
-	var copies := DirAccess.get_files_at(PlaytestLogger.EXPORT_DIR)
+	var copies := DirAccess.get_files_at(PlaytestLogger.export_dir)
 	_check(copies.size() == 1, "export click writes exactly one JSONL snapshot")
 	if copies.size() == 1:
-		var export_path := PlaytestLogger.EXPORT_DIR.path_join(copies[0])
+		var export_path := PlaytestLogger.export_dir.path_join(copies[0])
 		var before := FileAccess.get_file_as_string(export_path)
 		var rows := _rows(export_path)
 		var jump := false
 		var landed := false
+		var mapped_jump := false
+		var keys_redacted := true
 		for row in rows:
+			if row.get("event", "") == "key":
+				mapped_jump = mapped_jump or row.get("action") == "jump"
+				keys_redacted = keys_redacted and not row.has("key") and not String(row.get("action", "")).is_empty()
 			if row.get("event", "") == "aerial":
 				jump = jump or row.get("kind") == "jump"
 				landed = landed or (row.get("kind") == "landed" and float(row.get("fall_speed_mps", 0.0)) > 0.0)
 		_check(jump and landed, "real jump input and landing are recorded inside the same session")
+		_check(mapped_jump and keys_redacted, "mapped action is retained without physical key disclosure")
 		_check(not before.contains("SensitiveWindowsUser") and not before.contains("private-test") and not before.contains("\"log_path\"") and before.contains("invariant"), "export removes absolute paths and leaves ordinary telemetry")
 		_check(not rows.is_empty() and rows.front().get("event") == "session_start" and rows.back().get("event") == "session_snapshot", "snapshot has one original header and a snapshot footer")
 		menu.resume()
@@ -90,5 +99,10 @@ func _run() -> void:
 		menu.resume()
 		arena.queue_free()
 	await _frames(3)
+	for folder: String in [PlaytestLogger.log_dir, PlaytestLogger.export_dir]:
+		for file: String in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
+		DirAccess.remove_absolute(folder)
+	DirAccess.remove_absolute(fixture)
 	IsolatedUserConfig.end()
 	quit(1 if _failures > 0 else 0)

@@ -13,6 +13,7 @@ static var _read_editor_revision := false
 static var _editor_revision := ""
 ## Tests point this elsewhere so scripted sessions never fill the owner's real log folder.
 static var log_dir := LOG_DIR
+static var export_dir := EXPORT_DIR
 static var _serial := 0
 const SAMPLE_INTERVAL := 1.0
 ## `move_blocked`: a move input held this many ticks while the motor covered less than MOVE_BLOCKED_MIN_M.
@@ -124,20 +125,29 @@ func export_snapshot() -> String:
 		return ""
 	_file.flush()
 	var source := FileAccess.open(log_path, FileAccess.READ)
-	if source == null or DirAccess.make_dir_recursive_absolute(EXPORT_DIR) != OK:
+	if source == null or DirAccess.make_dir_recursive_absolute(export_dir) != OK:
 		return ""
-	var export_path := EXPORT_DIR.path_join(log_path.get_file())
+	var export_path := export_dir.path_join(log_path.get_file())
 	var already_exported := 0
 	while FileAccess.file_exists(export_path):
 		already_exported += 1
-		export_path = EXPORT_DIR.path_join("%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported])
+		export_path = export_dir.path_join("%s_snapshot_%d.jsonl" % [log_path.get_file().get_basename(), already_exported])
 	var target := FileAccess.open(export_path, FileAccess.WRITE)
 	if target == null:
 		return ""
 	while source.get_position() < source.get_length():
 		var line := source.get_line()
 		var event: Variant = JSON.parse_string(line)
-		if not (event is Dictionary) or not target.store_line(JSON.stringify(_safe_export_value(event))):
+		if not (event is Dictionary):
+			target.close()
+			DirAccess.remove_absolute(export_path)
+			return ""
+		# Share gameplay actions only, never physical key names or unbound key presses.
+		if event.get("event", "") == "key":
+			if String(event.get("action", "")).is_empty():
+				continue
+			event.erase("key")
+		if not target.store_line(JSON.stringify(_safe_export_value(event))):
 			target.close()
 			DirAccess.remove_absolute(export_path)
 			return ""
@@ -169,7 +179,7 @@ static func _safe_export_value(value: Variant) -> Variant:
 	return value
 
 static func _safe_export_string(value: String) -> bool:
-	# Authored telemetry labels never need a backslash or a slash followed by a path segment.
+	# Authored telemetry labels never need path separators.
 	# Percentages and simple dotted ids are left intact; this also filters embedded drive/UNC paths.
 	return "/" not in value and "\\" not in value
 
