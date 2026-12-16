@@ -75,7 +75,7 @@ func _check_abrupt_stop(fixture: String, checkout: String) -> void:
 	var relative_path := FileAccess.get_file_as_string(marker).strip_edges() if FileAccess.file_exists(marker) else ""
 	# Successful OS.kill terminates the owned process; Godot on Unix may reap it in this call.
 	# A subsequent is_process_running check on that non-child falsely logs an engine error.
-	var killed := OS.kill(pid) == OK
+	var killed := OS.is_process_running(pid) and OS.kill(pid) == OK
 	_check(killed, "hard stopped a live Godot child, no graceful callback")
 	if not relative_path.begins_with("docs/playtests/"):
 		_check(false, "child signaled successful auto logging")
