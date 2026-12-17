@@ -77,7 +77,7 @@ Shared tree, weapon-agnostic by default; weapon-flavoured nodes only change that
 ## 5. Anti-power-creep constraints
 
 - Nodes may modify only whitelisted tuning fields (listed in `SkillTree.allowed_targets`), each with a hard cap in data. A validator rejects a tree that exceeds a cap.
-- No node adds raw damage above +12% total (tree uses +8%), no node adds health above +10%, none changes enemy stats.
+- No node adds raw damage above +30% total (raised from +12% on 2026-12-17, ADR-0027 point 3; the tree uses +28%, damage nodes are `edge_honed_edge`, the six tier 5 nodes and the three capstones), no node adds health above +10%, none changes enemy stats.
 - No node removes a contract cost: Issen stays risky, absorption stays manual and interruptible, cancels stay authored per action, aerial stays bounded by juggle decay and action limits.
 - Perfect guard plus Issen/Deflect windows grow by at most 2 ticks in total; waiting must never become optimal (contract section 1).
 - The tree only buffs, never nerfs: every effect moves its field in the player-benefit direction (validator `LOWER_IS_BETTER` lists the fields where smaller is better), so owning a node can never leave the player worse off than not owning it. Nodes never introduce a finite limit on something that is unlimited today.

@@ -68,7 +68,7 @@ Success windows (ticks out of 0..34 that succeed) and defensive numbers, katana 
 Only buffs would move MAX up, so these are proposals for a later decision. Note the tree already carries hard budgets (`damage_budget` 0.12 total `character.damage_mult`, `window_budget` 2 ticks, `health_budget` 8; enforced by `SkillTreeValidator` and the tree smoke), and only 0.04 of the 0.12 damage budget is used today.
 
 1. (APPLIED 2026-12-17, see above) Spend the unused damage budget: add `character.damage_mult` +0.02 to each of the three capstones (`edge_ruinous_chain`, `vigil_unbroken_vow`, `pyre_pyre_ledger`, total +0.10, still inside 0.12). MAX offence about +14%, MID unchanged.
-2. Raise `damage_budget` (design decision) and add +0.03 on each tier 5 node: about +20%.
+2. (APPLIED 2026-12-17, see below) Raise `damage_budget` (design decision) and add +0.03 on each tier 5 node: about +20% predicted, +27% to +30% measured together with option 1.
 3. Anything near +25-35% needs a second damage source (for example +5% damage while Style is B or higher) and a larger budget; check each step with `--quick`, then the full matrix.
 
 Re-run `python scripts/skill_tree_balance.py` after any value change. The per-node golden smokes (`python scripts/run_smokes.py skill_tree`) pin each value, so update their expected numbers in the same commit.
@@ -121,6 +121,33 @@ Verdict:
 - **Offence is still under the owner's MAX target.** Clean reads (dummy): MAX_A +9%, MAX_B +12% across weapons (2026-12-12: +8%, +10%), best weapon +26% (gauntlets). Target +25-35% is only reached by gauntlets MAX_A. Options 2 and 3 above are the remaining levers; not applied.
 - **MID moved against the 2026-12-12 table without any MID change** (dummy +8% -> +3%; twin blades +9% -> -1%, bow +11% -> -5%). MID owns no capstone, so the difference is the baseline: the build changed in between (weapon grips, aerial and presentation commits since 2026-12-12), which shifts the EMPTY tick counts. Compare profiles inside one run of the matrix, not across dates.
 - Brawl scenarios (grunts10, elite6) stay within the +-10% noise band the harness documents; for example MAX_B grunts10 -6% kill speed and +16% damage taken is not evidence that the tree makes the game harder.
+
+## Applied 2026-12-17: option 2 (owner: "increase MAX offence")
+
+`character.damage_mult` +0.03 was added to each of the six tier 5 nodes (`edge_air_appetite`, `edge_charged_fist`, `vigil_deflect_echo`, `vigil_last_stand`, `pyre_weapon_rhythm`, `pyre_pressure_reward`; their descriptions end "Damage +3%."), on top of option 1. `damage_budget` and the `character.damage_mult` field limit were raised from 0.12 to 0.30 (ADR-0027 amended); the worst-case total is now 0.28 (Honed Edge 0.04, six tier 5 nodes 0.18, three capstones 0.06). Tier 5 nodes have no fork, so A and B stay equal. Nothing else changed; the tree still only buffs.
+
+Full matrix re-run (same harness, seeds and weapons as the section above, 520 runs). Across the five weapons vs EMPTY, before (option 1 only) -> after:
+
+| scenario | profile | kill speed | dmg taken | heal |
+|---|---|---|---|---|
+| dummy | MID | +3% -> +3% | n/a | n/a |
+| dummy | MAX_A | +9% -> **+27%** | n/a | n/a |
+| dummy | MAX_B | +12% -> **+30%** | n/a | n/a |
+| passive10 | MAX_A | +7% -> +8% | -75% -> -50% (1 to 3 dmg points) | +14% -> +10% |
+| grunts10 | MAX_A | -1% -> +13% | +7% -> -15% | +23% -> +21% |
+| grunts10 | MAX_B | -6% -> +14% | +16% -> +3% | +20% -> +14% |
+| elite6 | MAX_A | +15% -> +20% | -2% -> -18% | +12% -> +18% |
+| elite6 | MAX_B | +10% -> +11% | -14% -> -17% | +14% -> +25% |
+
+Dummy kill speed per weapon (MID / MAX_A / MAX_B): katana -1% / +22% / +29%; twin blades -1% / +22% / +27%; gauntlets +19% / +46% / +28%; chain whip +5% / +29% / +28%; bow -5% / +17% / +38%. Bot deaths in the full-AI fights (40 runs each): grunts10 0 / 0 / 0 / 1 (EMPTY / MID / MAX_A / MAX_B); elite6 2 / 2 / 0 / 0. Success windows and defensive numbers are identical to the tables above.
+
+Verdict against the owner's targets:
+
+- **MAX +25-35%: met** on the clean read (MAX_A +27%, MAX_B +30% across weapons). The ceiling "never above +50%" holds; the highest single weapon is gauntlets MAX_A at +46%, close to it.
+- **No wave becomes trivial:** the largest drop in damage taken in a real fight is -18% (elite6 MAX_A), inside the -30% limit; bot deaths are flat or fewer (elite6 2 -> 0), which is the expected direction for faster kills.
+- **MID +10-15%: not met** (+3% on the dummy, unchanged). MID owns tiers 1 to 3 only, and the only damage there is Honed Edge (+0.04); all new damage sits at tier 5 and the capstones, so the gain arrives late. A later decision could move some damage to tier 3.
+- The windows did not move, so the Issen and guard criterion from the previous section still holds.
+- The brawl scenarios stay inside the documented +-10% noise band; MAX_A passive10 and grunts10 per-weapon extremes (-13% to +42%) are noise from tick quantisation.
 
 ## Limits of this harness
 

@@ -16,7 +16,7 @@ Add a skill tree as a **supplementary stat layer** that ships after v1 acceptanc
 
 1. It never adds moves, weapons or mechanics. A node changes a number in an existing tuning Resource (or, later, a rule behind an existing system). Current characters keep their kits.
 2. All three Styles are active together. Mastery per Style (rank 1 to 3, persisted between runs) gates tiers 4 to 6. Every tier 2 to 4 node has an equal-cost Temper A/B fork with free respec.
-3. Hard budgets, enforced by `SkillTreeValidator` in data: total damage at most +12% (the tree uses +4% to +8%), shared Issen and guard window budget +2 ticks, health at most +10% (8 HP), no enemy stat changes, every effect capped.
+3. Hard budgets, enforced by `SkillTreeValidator` in data: total damage at most +12% (the tree used +4% to +8%), shared Issen and guard window budget +2 ticks, health at most +10% (8 HP), no enemy stat changes, every effect capped. **Amended 2026-12-17 (owner, "increase MAX offence", see [skill_tree_balance.md](../skill_tree_balance.md)):** the damage budget is +30% (`SkillTree.damage_budget`, `field_limits["character.damage_mult"]`); the tree uses +28% (Honed Edge 4%, six tier 5 nodes 3% each, three capstones 2% each). Measured MAX kill speed is about +27% to +30%, inside the owner's +25 to +35% target and below the +50% ceiling. The window and health budgets are unchanged.
 4. Cinders are computed from base soul value only (50% on a loss, style rank S x1.25, A x1.1, Vow multiplier capped x1.5, per-run cap). Tree effects never touch income.
 5. Vows are optional handicaps (max 3 per run, flat Cinder steps) and may only make a run harder.
 6. Training mode and replays ignore the tree unless the recorded loadout hash says otherwise, so determinism fixtures stay valid.

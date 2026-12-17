@@ -56,11 +56,11 @@ Scope against [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md) (owner start order, n
 | Versioned save/load profile (`user://skills.cfg`, `SkillProfile.VERSION` 1, corrupt/wrong-version loads empty) | Done |
 | Endless mode | Exists (`PlaytestSession.endless`, main menu ENDLESS); no persistent best-score board |
 | Local best-score board | Built (`game/progression/records/run_records.gd`, `user://records.cfg`, top 5 for Lab and Endless, BEST / NEW BEST on Results); independent of the flag; `run_records_smoke` |
-| Balance pass | Option 1 applied: +0.02 `damage_mult` on each of the three capstones (0.10 of the 0.12 budget). Lane report: katana MAX offence about +5% to +16%, still far below the +25 to +35% target; options 2 and 3 not applied |
+| Balance pass | Options 1 and 2 applied (owner, 2026-12-17): +0.02 `damage_mult` on each capstone and +0.03 on each of the six tier 5 nodes; damage budget raised 0.12 to 0.30, tree uses 0.28 (ADR-0027 amended). Full matrix: MAX kill speed **+27% (A) / +30% (B)** on the clean dummy read, inside the +25 to +35% target. MID stays about +3% (target +10 to +15%): all new damage is late-tier |
 | 30-run progression curve (exit criterion) | Harness built (`python scripts/progression_curve.py`, [progression_curve.md](progression_curve.md)). First measurement missed the plan (Combat Lab 13 to 16 Cinders per run, full tree about 93 runs). **Owner chose Cinder x3 and Mastery thresholds 100/300/750 (2026-12-17, ADR-0027 amended); re-measured: Lab about 42 Cinders per run, full tree about 33 to 39 runs (plan: about 30)** with the bot floor |
 | Weapon/character unlock flow | Optional per roadmap, needs an owner decision; not started |
 
-The full balance matrix was re-run on the merged tree on 2026-12-17 ([skill_tree_balance.md](skill_tree_balance.md)): Issen and guard windows unchanged, no profile cuts damage taken in a real fight by more than 30%, so "no stat path trivialises Issen or guard" holds; MAX offence is +9% to +12% on the clean dummy read (target +25 to +35%, still under; options 2 and 3 not applied).
+The full balance matrix was re-run on the merged tree twice on 2026-12-17 ([skill_tree_balance.md](skill_tree_balance.md)): Issen and guard windows unchanged and no profile cuts damage taken in a real fight by more than 30%, so "no stat path trivialises Issen or guard" holds; after option 2 the MAX offence is +27% to +30% on the clean dummy read (target +25 to +35%).
 
 M1.5 is **not** closed: the pacing numbers come from bots, not human play, so they need a real-playtest check; Pyre Mastery xp is still slow in Endless (Pyre rank 3 at run 51 to 229); and Endless now out-earns the Lab per run (114 against 42 Cinders at wave 14). The skill tree flag is still OFF.
 
@@ -79,6 +79,8 @@ Replay baseline hash: `dbd6f0cd8c04da935b4675daed5d68aa4af71b532dc1b8244a1d74cb1
 After merging the three M1.5 lanes (records, capstone balance, progression curve; all uncommitted in the working tree): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 370 s; the extra smoke is `run_records_smoke`), `python scripts/validate_project.py` OK. `user://records.cfg` was added to `UserConfig.PROTECTED_PATHS`.
 
 After the pacing change (Cinder x3, Mastery thresholds 100/300/750; still uncommitted): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 304 s), `python scripts/validate_project.py` OK, progression curve re-run (see M1.5).
+
+After the offence change (tier 5 +0.03 damage, damage budget 0.30; still uncommitted): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 293 s), `python scripts/validate_project.py` OK, full balance matrix re-run (see [skill_tree_balance.md](skill_tree_balance.md)).
 
 ## History
 
