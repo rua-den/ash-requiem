@@ -91,7 +91,8 @@ func submit(board: String, entry: Dictionary) -> Dictionary:
 
 ## Run-end step: loads the saved boards, enters the run if it qualifies, saves, and returns the record block.
 ## A run that does not qualify (Lab defeat) is left off the board; the block then carries the standing best.
-static func settle(board: String, summary: Dictionary, fighter: String) -> Dictionary:
+## With `pending` the file write is appended there as a Callable (the caller runs it later) instead of running now.
+static func settle(board: String, summary: Dictionary, fighter: String, pending: Variant = null) -> Dictionary:
 	var records := load_records()
 	if not qualifies(board, summary):
 		var standing := records.best(board)
@@ -99,7 +100,11 @@ static func settle(board: String, summary: Dictionary, fighter: String) -> Dicti
 	var record := records.submit(board, entry_from_summary(summary, fighter))
 	if record.is_empty():
 		return {}
-	records.save()
+	if pending is Array:
+		var target := config_path
+		(pending as Array).append(func() -> void: records.save(target))
+	else:
+		records.save()
 	return record
 
 ## One-line description of an entry for the results screen.

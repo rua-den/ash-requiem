@@ -132,6 +132,24 @@ func _check_settlement() -> void:
 	_check(String(run["record"]["board"]) == "endless" and bool(run["record"]["is_new_best"]), "an endless defeat enters the endless board")
 	_check(RunRecords.load_records().entries("lab").size() == 2 and RunRecords.load_records().entries("endless").size() == 1, "the boards stay separate on disk")
 
+	# Deferred writes: same record block at once, the file only changes on flush_writes() (kill frame stays I/O free).
+	var lab_before := RunRecords.load_records().entries("lab").size()
+	var late := RunSettlement.new(null, null, null)
+	late.defer_writes = true
+	PlaytestSession.endless = false
+	var later := {"outcome": "VICTORY", "rank": "B", "time": 99.0, "max_combo": 8, "kills": 20}
+	late.add_defeat_context(later, 3)
+	_check(later.has("record") and int(later["record"]["place"]) == 3, "deferred settle still returns the record block: %s" % str(later.get("record")))
+	_check(RunRecords.load_records().entries("lab").size() == lab_before, "deferred settle writes nothing until flushed")
+	late.flush_writes()
+	_check(RunRecords.load_records().entries("lab").size() == lab_before + 1, "flush_writes saves the queued record")
+	late.flush_writes()
+	_check(RunRecords.load_records().entries("lab").size() == lab_before + 1, "a second flush is a no-op")
+	PlaytestSession.endless = true
+	var cleanup := RunRecords.load_records()
+	cleanup.lab.pop_back()
+	cleanup.save()
+
 	# Endless left from Pause: recorded on the Endless board only, nothing else changes.
 	var live := RunSettlement.new(AshRunStats.new(), StyleMeter.new(StyleConfig.new()), MasteryTracker.new())
 	live.record_abandoned(129.0, 10)

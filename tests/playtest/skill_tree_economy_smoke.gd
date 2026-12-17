@@ -234,6 +234,8 @@ func _scripted_run(training: bool, outcome: String) -> Dictionary:
 	(arena.get("stats") as AshRunStats).best_rank = "S"
 	(arena.get("stats") as AshRunStats).best_rank_index = 99
 	arena.call("_finish", outcome)
+	await arena.get_tree().process_frame  # Results are presented a frame after the finish
+	await arena.get_tree().process_frame
 	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
 	summary["_results_economy_visible"] = (arena.get("results") as AshResultsScreen).economy_box.visible
 	summary["_results_text"] = _economy_text(arena.get("results") as AshResultsScreen)

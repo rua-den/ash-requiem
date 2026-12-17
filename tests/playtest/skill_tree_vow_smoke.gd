@@ -434,6 +434,8 @@ func _finish_run(vows: Array, training: bool) -> Dictionary:
 	(arena.get("stats") as AshRunStats).best_rank = "S"
 	(arena.get("stats") as AshRunStats).best_rank_index = 99
 	arena.call("_finish", "VICTORY")
+	await arena.get_tree().process_frame  # Results are presented a frame after the finish
+	await arena.get_tree().process_frame
 	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
 	var results := arena.get("results") as AshResultsScreen
 	var text := ""
