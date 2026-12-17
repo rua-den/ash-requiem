@@ -320,6 +320,7 @@ func recover_player() -> void:
 	var motor := player.get_node("Motor") as CharacterBody3D
 	var from := motor.global_position
 	motor.global_position = _last_safe
+	motor.reset_physics_interpolation()
 	motor.velocity = Vector3.ZERO
 	player_falls += 1
 	if logger != null:

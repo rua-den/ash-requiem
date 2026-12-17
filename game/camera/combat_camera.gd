@@ -125,6 +125,7 @@ func reset_pose() -> void:
 		_camera_position = _nominal_position(focus)
 	global_position = _camera_position
 	_set_fixed_basis()
+	reset_physics_interpolation()
 	_initialized = true
 	_verified_pose = false
 	_unsupported_reason = "unverified_until_first_ray"

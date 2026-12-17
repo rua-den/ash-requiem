@@ -117,6 +117,7 @@ func _check_damage_layout(parent: Node3D) -> void:
 	var camera: Camera3D = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 20.0
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # no physics tick runs here: project from the set pose
 	parent.add_child(camera)
 	camera.position = Vector3(8.0, 8.0, 12.0)
 	camera.look_at(Vector3.ZERO)

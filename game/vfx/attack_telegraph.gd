@@ -115,21 +115,21 @@ func _build() -> void:
 	_base = _add_layer(mesh, _base_mat, 0.04)
 	_fill_mat = _make_mat(0.3)
 	_fill = _add_layer(mesh, _fill_mat, 0.06, false)
-	var shadow: StandardMaterial3D = _make_mat(0.94, EDGE_SHADOW)
+	var shadow: StandardMaterial3D = _make_mat(0.55, EDGE_SHADOW)
 	shadow.render_priority = 1
-	_add_layer(_arc_band(0.87, 1.025, 0.065), shadow, 0.075)
+	_add_layer(_arc_band(0.958, 1.012, 0.02), shadow, 0.075)
 	_edge_mat = _make_mat(1.0, EDGE_COLOR)
 	_edge_mat.render_priority = 2
-	_edge = _add_layer(_arc_band(0.925, 1.0, 0.035), _edge_mat, 0.08)
+	_edge = _add_layer(_arc_band(0.976, 1.0, 0.012), _edge_mat, 0.08)
 	if unblockable:
 		_ring_a_mat = _make_mat(0.9, UNBLOCK_COLOR)
-		_ring_a = _add_layer(_arc_band(0.8, 0.86), _ring_a_mat, 0.09)
+		_ring_a = _add_layer(_arc_band(0.9, 0.925), _ring_a_mat, 0.09)
 		_ring_b_mat = _make_mat(0.9, Color.WHITE)
-		_ring_b = _add_layer(_arc_band(0.58, 0.65), _ring_b_mat, 0.1)
+		_ring_b = _add_layer(_arc_band(0.62, 0.642), _ring_b_mat, 0.1)
 	else:
 		var cue_mat: StandardMaterial3D = _make_mat(1.0, CUE_COLOR)
 		cue_mat.render_priority = 2
-		_cue_band = _add_layer(_arc_band(0.76, 0.83), cue_mat, 0.09)
+		_cue_band = _add_layer(_arc_band(0.9, 0.93), cue_mat, 0.09)
 		_cue_band.visible = false
 	_mark = Label3D.new()
 	_mark.text = "!!" if unblockable else "!"

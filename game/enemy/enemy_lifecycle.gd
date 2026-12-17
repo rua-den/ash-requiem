@@ -16,6 +16,7 @@ static func park(host: Node3D, hurtbox: Hurtbox) -> void:
 ## Wakes a parked enemy at pos (after its reset).
 static func unpark(host: Node3D, pos: Vector3) -> void:
 	host.position = pos
+	host.reset_physics_interpolation()  # a pooled teleport must not slide from its parked spot
 	host.visible = true
 	host.process_mode = Node.PROCESS_MODE_INHERIT
 
