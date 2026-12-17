@@ -6,20 +6,20 @@
 script = ExtResource("1_ttchv")
 action_id = &"twin_blades_light_3"
 animation_key = &"twin_blades_light_3_anim"
-startup_seconds = 0.07
+startup_seconds = 0.12
 active_seconds = 0.07
-recovery_seconds = 0.2
-hit_windows = Array[Vector2]([Vector2(0.07, 0.14)])
-queue_windows = Array[Vector2]([Vector2(0.07, 0.26)])
+recovery_seconds = 0.33
+hit_windows = Array[Vector2]([Vector2(0.12, 0.19)])
+queue_windows = Array[Vector2]([Vector2(0.12, 0.44)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
 follow_up_ids = Array[StringName]([&"twin_blades_light_4"])
 cancels = Array[Dictionary]([{
 "destination_id": &"twin_blades_heavy_orbit",
-"window": Vector2(0.14, 0.27)
+"window": Vector2(0.19, 0.51)
 }])
 max_correction_degrees = 15.0
 payload = {
-&"damage": 7.0,
+&"damage": 9.0,
 &"hitstop_seconds": 0.04,
 &"hitstun_seconds": 0.35,
 &"knockback_speed_mps": 0.6,

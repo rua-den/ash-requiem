@@ -733,13 +733,19 @@ func _build_twin() -> void:
 func twin_specs() -> Array:
 	var s := []
 	var lights := [["twin_blades_light_1", "twin_blades_light_1_hit", "twin_blades_light_2"], ["twin_blades_light_2", "twin_blades_light_2_hit", "twin_blades_light_3"], ["twin_blades_light_3", "twin_blades_light_3_hit", "twin_blades_light_4"], ["twin_blades_light_4", "twin_blades_light_4_hit", "twin_blades_light_5"], ["twin_blades_light_5", "twin_blades_light_finish_hit", ""]]
+	# Weighty rhythm: quick, quick, pause (long windup), quick, heavy finisher. [startup, active, recovery, damage]
+	var rhythm := [[0.09, 0.07, 0.26, 8.0], [0.08, 0.07, 0.27, 8.0], [0.12, 0.07, 0.33, 9.0], [0.09, 0.07, 0.27, 8.0], [0.14, 0.08, 0.42, 11.0]]
 	for i in lights.size():
 		var l: Array = lights[i]
 		var finisher := i == 4
-		var spec := {"id": l[0], "su": 0.07, "ac": 0.07, "rc": 0.2 if not finisher else 0.3, "windows": [Vector2(0.07, 0.14)], "dmg": 7.0, "style": l[1], "tags": ["light"] if not finisher else ["light", "finish"], "hitstop": 0.04,
-			"arc": [5, 0.45, 1.0, 2.4, 60.0 if not finisher else 75.0, 0.6, 0.35], "cancels": [["twin_blades_heavy_orbit", Vector2(0.14, 0.27 if not finisher else 0.37)]], "hcd": 0.04}
+		var r: Array = rhythm[i]
+		var su: float = r[0]
+		var ac: float = r[1]
+		var total: float = su + ac + float(r[2])
+		var spec := {"id": l[0], "su": su, "ac": ac, "rc": r[2], "windows": [Vector2(su, su + ac)], "dmg": r[3], "style": l[1], "tags": ["light"] if not finisher else ["light", "finish"], "hitstop": 0.04,
+			"arc": [5, 0.45, 1.0, 2.4, 60.0 if not finisher else 75.0, 0.6, 0.35], "cancels": [["twin_blades_heavy_orbit", Vector2(su + ac, total - 0.01)]], "hcd": 0.04}
 		if l[2] != "":
-			spec["queue"] = Vector2(0.07, 0.26)
+			spec["queue"] = Vector2(su, total - 0.08)
 			spec["follow"] = [l[2]]
 		s.append(spec)
 	s.append({"id": "twin_blades_heavy_orbit", "ds": 5, "su": 0.2, "ac": 0.7, "rc": 0.35, "windows": [Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)], "dmg": 8.0, "style": "twin_blades_heavy_orbit_hit", "tags": ["heavy"], "hitstop": 0.05,

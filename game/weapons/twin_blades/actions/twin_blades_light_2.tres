@@ -6,20 +6,20 @@
 script = ExtResource("1_r4cy1")
 action_id = &"twin_blades_light_2"
 animation_key = &"twin_blades_light_2_anim"
-startup_seconds = 0.07
+startup_seconds = 0.08
 active_seconds = 0.07
-recovery_seconds = 0.2
-hit_windows = Array[Vector2]([Vector2(0.07, 0.14)])
-queue_windows = Array[Vector2]([Vector2(0.07, 0.26)])
+recovery_seconds = 0.27
+hit_windows = Array[Vector2]([Vector2(0.08, 0.15)])
+queue_windows = Array[Vector2]([Vector2(0.08, 0.34)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
 follow_up_ids = Array[StringName]([&"twin_blades_light_3"])
 cancels = Array[Dictionary]([{
 "destination_id": &"twin_blades_heavy_orbit",
-"window": Vector2(0.14, 0.27)
+"window": Vector2(0.15, 0.41)
 }])
 max_correction_degrees = 15.0
 payload = {
-&"damage": 7.0,
+&"damage": 8.0,
 &"hitstop_seconds": 0.04,
 &"hitstun_seconds": 0.35,
 &"knockback_speed_mps": 0.6,
