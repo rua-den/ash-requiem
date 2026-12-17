@@ -109,19 +109,9 @@ func _palm(side: String) -> Vector3:
 func _bone_origin(bone_name: String) -> Vector3:
 	return (_probes[bone_name] as BoneAttachment3D).global_position
 
-## The Claymore's wrapped handle (DarkBrown + Black surfaces) measured on the real mesh: its middle must be the pivot.
+## The katana's tsuka wrap (kashira cap to the guard collar) in mesh space: its middle must be the pivot.
 func _handle_center_y() -> float:
-	var mesh := AshWeaponModel.load_mesh(String(KatanaRig.SPEC["mesh"]))
-	var lo := INF
-	var hi := -INF
-	for i in mesh.get_surface_count():
-		var material := mesh.surface_get_material(i)
-		if material == null or not String(material.resource_name) in ["DarkBrown", "Black"]:
-			continue
-		for v: Vector3 in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-			lo = minf(lo, v.y)
-			hi = maxf(hi, v.y)
-	return (lo + hi) * 0.5 if lo < hi else NAN
+	return ((AshKatanaMesh.KASHIRA_Y + 0.02) + (AshKatanaMesh.GUARD_Y - 0.02)) * 0.5
 
 func _check_katana_grip(tag: String) -> void:
 	var main := _active_rig(MAIN_MOUNT) as KatanaRig

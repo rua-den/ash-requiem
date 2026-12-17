@@ -20,26 +20,21 @@ const LIFT_DROOP := 0.32
 const LIFT_WAVE := 0.24
 const GRAB_SAG := 0.12 # slack in the pinned chain (fraction of its length)
 
-## Chain links are oval torus rings (alternately turned 90 degrees) of dark steel; the head is the CC0
-## Quaternius scythe blade. The chain solver below is untouched: it only moves the Link nodes.
+## Chain links are oval torus rings (alternately turned 90 degrees) of dark steel; the head is a procedural
+## barbed spike weight (AshWhipHeadMesh). The chain solver below is untouched: it only moves the Link nodes.
 const LINK_RING := 0.062
 const LINK_TUBE := 0.03
 const LINK_STRETCH := 1.55
 const HEAD_SPEC := {
-	"mesh": "res://game/weapons/third_party/quaternius_medieval_weapons/Scythe.obj",
-	"grip_y": -1.0,
-	"tip_y": 3.4,
-	"length": 0.95,
-	"roll": -90.0,
-	"girth": 1.6,
-	"thick": 1.3,
-	"edge_dark": 0.6,
-	"metallic": 0.35,
-	"steel": Color(0.58, 0.6, 0.68),
+	"steel": Color(0.24, 0.26, 0.32),
 	"rim": Color(1.0, 0.45, 0.12),
 	"heat": Color(1.0, 0.3, 0.05),
-	"heat_amount": 0.9,
-	"rim_strength": 1.0,
+	"heat_amount": 0.5,
+	"rim_strength": 0.8,
+	"gem_heat": 1.5,
+	"edge_dark": 0.3,
+	"metallic": 0.7,
+	"accent": Color(0.4, 0.2, 0.08),
 	"wood": Color(0.1, 0.06, 0.05),
 }
 const HAND_SPEC := {"steel": Color(0.24, 0.25, 0.3), "rim": Color(1.0, 0.45, 0.12), "rim_strength": 0.45, "wood": Color(0.1, 0.06, 0.05), "accent": Color(0.4, 0.2, 0.08)}
@@ -116,22 +111,16 @@ func _restyle() -> void:
 			if child is MeshInstance3D and child.name != &"Glow":
 				tip.remove_child(child)
 				child.queue_free()
-		var head := AshWeaponModel.build(HEAD_SPEC)
-		head.name = "Head"
+		var head := AshWhipHeadMesh.build_head(HEAD_SPEC)
 		tip.add_child(head)
 		var glow := tip.get_node_or_null("Glow") as Node3D
 		if glow != null:
-			glow.scale = Vector3.ONE * 0.9
+			glow.scale = Vector3.ONE * 0.4
 
 func _restyle_handle(steel: ShaderMaterial) -> void:
 	var grip := get_node_or_null("Handle") as MeshInstance3D
 	if grip != null:
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.035
-		cyl.bottom_radius = 0.035
-		cyl.height = 0.4
-		cyl.radial_segments = 8
-		grip.mesh = cyl
+		grip.mesh = AshWhipHeadMesh.handle_mesh(0.4, 0.036)
 		grip.rotation = Vector3(0.0, 0.0, PI * 0.5)
 		grip.material_override = AshWeaponModel.make_material(&"wood", HAND_SPEC, 0.0, 1.0)
 	var ring := get_node_or_null("Ring") as MeshInstance3D
@@ -245,6 +234,9 @@ func _solve() -> void:
 			tip = tip.lerp(goal, grab_w)
 	for i in _links.size():
 		_links[i].transform = Transform3D(bases[i] * Basis.from_scale(Vector3(scale_x[i], 1.0, 1.0)), positions[i])
+	if _tip_blade != null:
+		# the head must not squash with the last link's stretch (bunched coil / slack chain).
+		_tip_blade.scale = Vector3(1.0 / maxf(scale_x[scale_x.size() - 1], 0.05), 1.0, 1.0)
 	if _tip_marker != null:
 		_tip_marker.position = tip
 	if _base_marker != null:
