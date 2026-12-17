@@ -131,6 +131,15 @@ func _check_settlement() -> void:
 	settlement.add_defeat_context(run, 4)
 	_check(String(run["record"]["board"]) == "endless" and bool(run["record"]["is_new_best"]), "an endless defeat enters the endless board")
 	_check(RunRecords.load_records().entries("lab").size() == 2 and RunRecords.load_records().entries("endless").size() == 1, "the boards stay separate on disk")
+
+	# Endless left from Pause: recorded on the Endless board only, nothing else changes.
+	var live := RunSettlement.new(AshRunStats.new(), StyleMeter.new(StyleConfig.new()), MasteryTracker.new())
+	live.record_abandoned(129.0, 10)
+	var endless := RunRecords.load_records().entries("endless")
+	_check(endless.size() == 2 and int(endless[0]["wave"]) == 10, "an abandoned Endless run enters the board: %s" % str(endless))
+	PlaytestSession.endless = false
+	live.record_abandoned(50.0, 3)
+	_check(RunRecords.load_records().entries("lab").size() == 2 and RunRecords.load_records().entries("endless").size() == 2, "outside Endless nothing is recorded")
 	_wipe()
 
 func _check_results_screen() -> void:

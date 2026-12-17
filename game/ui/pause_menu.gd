@@ -206,6 +206,9 @@ func _restart() -> void:
 	get_tree().reload_current_scene()
 
 func _menu() -> void:
+	var host := get_parent()
+	if host != null and host.has_method("abandon_run"):
+		host.call("abandon_run")
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)

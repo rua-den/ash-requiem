@@ -40,7 +40,7 @@ Weapons (Requiem Blade/katana, twin blades, gauntlets, Gravechain, Ashen Longbow
 
 ## Known issues
 
-- **Endless run left from Pause is not recorded (found in the 2026-12-17 playtest, not fixed yet):** records and Cinders/Mastery settle only when a run finishes through `_finish` (`game/playtest/playtest_arena.gd`), and Endless finishes only by defeat. Leaving Endless from the Pause menu (`PauseMenu._menu`, `game/ui/pause_menu.gd`) skips settlement, so a wave 10, 32 kill run left `endless=[]` in `user://records.cfg`. Proposed fix (does not exist yet): record the abandoned Endless run on the local board from the Pause exit path; whether it should also bank Cinders at the loss rate is an open design question.
+- **Endless run left from Pause (fixed, not yet re-checked by hand):** `PauseMenu._menu` now calls `PlaytestArena.abandon_run()`, which enters the wave, kills and time into the Endless board (`ArenaRunSettlement.record_abandoned`). Records only: no Cinders or Mastery for an abandoned run (open design question: bank at the loss rate?). Covered by `run_records_smoke`.
 - Windows Editor frame time varied between sessions of the same playtest (see "Playtest 2026-12-17"); the render target was 2880x1620 for a 1920x1080 window.
 - Carried over from the 2026-12-12 status, not re-verified on 2026-12-17: no air dash (dodge is ground-only); afterimage ghosts have no weapon.
 - `tests/integration/validate_conventions.gd` T06 expects the old `bootstrap/main.tscn` main scene (outside `run_smokes.py`).
@@ -57,7 +57,7 @@ Scope against [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md) (owner start order, n
 | Skill tree S0 to S5, Vows, Mastery, Cinder banking | Built, behind OFF flag; replay hash unchanged with an empty profile |
 | Versioned save/load profile (`user://skills.cfg`, `SkillProfile.VERSION` 1, corrupt/wrong-version loads empty) | Done |
 | Endless mode | Exists (`PlaytestSession.endless`, main menu ENDLESS); records a best only when the run ends in defeat (see Known issues) |
-| Local best-score board | Built (`game/progression/records/run_records.gd`, `user://records.cfg`, top 5 for Lab and Endless, BEST / NEW BEST on Results); independent of the flag; `run_records_smoke`. Confirmed end to end in the 2026-12-17 playtest for Lab wins; Endless left via Pause is not recorded |
+| Local best-score board | Built (`game/progression/records/run_records.gd`, `user://records.cfg`, top 5 for Lab and Endless, BEST / NEW BEST on Results); independent of the flag; `run_records_smoke`. Confirmed end to end in the 2026-12-17 playtest for Lab wins; Endless left via Pause is now recorded (fix after the playtest) |
 | Balance pass | Options 1 and 2 applied (owner, 2026-12-17): +0.02 `damage_mult` on each capstone and +0.03 on each of the six tier 5 nodes; damage budget raised 0.12 to 0.30, tree uses 0.28 (ADR-0027 amended). Full matrix: MAX kill speed **+27% (A) / +30% (B)** on the clean dummy read, inside the +25 to +35% target. MID stays about +3% (target +10 to +15%): all new damage is late-tier |
 | 30-run progression curve (exit criterion) | Harness built (`python scripts/progression_curve.py`, [progression_curve.md](progression_curve.md)). First measurement missed the plan (Combat Lab 13 to 16 Cinders per run, full tree about 93 runs). **Owner chose Cinder x3 and Mastery thresholds 100/300/750 (2026-12-17, ADR-0027 amended); re-measured: Lab about 42 Cinders per run, full tree about 33 to 39 runs (plan: about 30)** with the bot floor |
 | Weapon/character unlock flow | Optional per roadmap, needs an owner decision; not started |

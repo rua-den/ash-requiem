@@ -20,6 +20,16 @@ func summarize(outcome: String, elapsed: float, player: Node, souls: AshSoulDire
 	_settle_economy(summary, souls, enemies_alive, outcome == "VICTORY")
 	return summary
 
+## Endless run left from Pause: enters the wave, kills and time reached into the Endless board. Records only: no
+## Cinders or Mastery (open design question), no Results screen. Other modes and Training do nothing.
+func record_abandoned(elapsed: float, wave: int) -> void:
+	if not PlaytestSession.endless or PlaytestSession.is_training():
+		return
+	_stats.observe_style(_style.snapshot())
+	var summary := _stats.summary(elapsed, "ABANDONED")
+	summary["wave"] = wave
+	_settle_records(summary)
+
 ## Adds the last wave, the local-records block and readable defeat copy after the arena has settled the run.
 func add_defeat_context(summary: Dictionary, wave: int) -> void:
 	summary["wave"] = wave

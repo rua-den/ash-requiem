@@ -424,6 +424,13 @@ func restart() -> void:
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
 
+## Leaving an unfinished Endless run from Pause still enters it on the local board.
+func abandon_run() -> void:
+	if finished or not PlaytestSession.endless:
+		return
+	finished = true
+	_settlement.record_abandoned(elapsed, wave)
+
 func _to_menu() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
