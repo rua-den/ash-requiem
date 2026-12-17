@@ -448,12 +448,17 @@ func _apply(upper: Transform3D, hips: Transform3D) -> void:
 		var g: Transform3D = upper if p.group == "upper" else hips if p.group == "hips" else Transform3D.IDENTITY
 		pos = g * pos
 		basis = g.basis * basis
+		# Only touch the node when the pose actually changed: a write dirties the transform and the render instance.
+		var cur_pos := n.position
 		if p.skip_y:
-			n.position.x = pos.x
-			n.position.z = pos.z
-		else:
+			if cur_pos.x != pos.x or cur_pos.z != pos.z:
+				n.position.x = pos.x
+				n.position.z = pos.z
+		elif cur_pos != pos:
 			n.position = pos
-		n.rotation = basis.get_euler()
+		var euler := basis.get_euler()
+		if n.rotation != euler:
+			n.rotation = euler
 
 # ---- state poses ------------------------------------------------------------------------------
 

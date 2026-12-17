@@ -319,7 +319,9 @@ func _clear_lead() -> void:
 func _make_snapshot(tick: int, raw: Vector3, resolved: Vector3, observations: Array[Dictionary], mode: String) -> Dictionary:
 	var diagnostics: Array[Dictionary] = []
 	for item in observations:
-		var copy := item.duplicate(true)
-		copy.erase("bearing")
+		var copy: Dictionary = {}
+		for key in item:
+			if key != "bearing": # diagnostics omit the bearing; built directly instead of duplicate + erase
+				copy[key] = item[key]
 		diagnostics.append(copy)
 	return {"tick": tick, "selected_id": _selected_id, "locked_id": _locked_id, "raw_aim": raw, "resolved_aim": resolved, "reason": _last_reason, "mode": mode, "candidates": diagnostics, "ray_count": _ray_count}

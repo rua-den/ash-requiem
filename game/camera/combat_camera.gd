@@ -134,7 +134,7 @@ func reset_pose() -> void:
 	_last_occlusion_hit = false
 
 func _physics_process(delta: float) -> void:
-	step_camera(delta)
+	_step_pose(delta)
 	apply_shake(delta)
 
 ## Screen shake as a view-only offset on the camera (never touches the rig pose or combat state).
@@ -156,15 +156,21 @@ func apply_shake(delta: float) -> void:
 	camera.v_offset = amp * sin(_shake_time * 83.0 + 1.3)
 	_shake = maxf(_shake - SHAKE_DECAY * delta, 0.0)
 
+## Same step, returning the diagnostics snapshot (tests and the arena read it).
 func step_camera(delta: float) -> Dictionary:
+	_step_pose(delta)
+	return get_camera_snapshot()
+
+## Advances the boom one tick without building a snapshot (the per-tick caller never reads it).
+func _step_pose(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
 		_verified_pose = false
 		_unsupported_reason = "invalid_camera_step"
-		return get_camera_snapshot()
+		return
 	if not _has_valid_player():
 		_verified_pose = false
 		_unsupported_reason = "missing_player_anchor"
-		return get_camera_snapshot()
+		return
 	_last_delta = delta
 	if not _initialized:
 		reset_pose()
@@ -189,7 +195,7 @@ func step_camera(delta: float) -> Dictionary:
 		_last_clearance = _last_hit_distance - HIT_BUFFER
 		if _last_hit_distance < SUPPORTED_HIT_DISTANCE - HIT_DISTANCE_TOLERANCE:
 			_unsupported_reason = "world_hit_inside_supported_envelope"
-			return get_camera_snapshot()
+			return
 		desired_boom = MIN_BOOM_DISTANCE if _last_hit_distance <= SUPPORTED_HIT_DISTANCE + HIT_DISTANCE_TOLERANCE else clampf(_last_clearance, MIN_BOOM_DISTANCE, NOMINAL_BOOM)
 	_focus_current = candidate_focus
 	var moving_inward := desired_boom < _boom_distance
@@ -204,7 +210,7 @@ func step_camera(delta: float) -> Dictionary:
 	_set_fixed_basis()
 	_verified_pose = true
 	_has_verified_display_ever = true
-	return get_camera_snapshot()
+	return
 
 func get_camera_snapshot() -> Dictionary:
 	return {"position": _camera_position, "focus": _focus_current, "requested_focus": _requested_focus, "requested_boom": NOMINAL_BOOM, "actual_boom": _boom_distance, "first_hit_distance": _last_hit_distance, "clearance": _focus_current.distance_to(_camera_position) if not _last_occlusion_hit else _last_hit_distance - _boom_distance, "occlusion_hit": _last_occlusion_hit, "unsupported_reason": _unsupported_reason, "pose_valid": _verified_pose and _unsupported_reason.is_empty(), "display_verified_ever": _has_verified_display_ever, "yaw_deg": BASE_YAW_DEG, "pitch_deg": PITCH_DEG, "ortho_size": camera.size, "last_delta": _last_delta}
