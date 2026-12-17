@@ -5,9 +5,23 @@ extends CanvasLayer
 
 signal dismissed
 
-const PREMISE := "The capital burned for a hundred days. Its dead did not rest \u2014 they rose as ash, hungry for the souls of the living.\n\nYou are a Requiem blade, sworn to walk into the ash and cut it down. Every fallen foe leaves its soul behind. Take it, and live.\n\nSurvive three waves. Read their strikes. Answer with steel."
+const MenuKit := preload("res://game/ui/menu_kit.gd")
+## The premise in three short lines, each with its own glyph: the hook, the goal, one piece of advice.
+const HOOK := "The capital burned. Its dead rose as ash."
+const GOAL := "Survive 3 waves."
+const ADVICE := "Read their strikes. Answer with steel."
 const DISMISS_ACTIONS: Array[StringName] = [&"attack", &"heavy_attack", &"ui_accept"]
 const FADE := 0.4
+const PANEL_WIDTH := 620.0
+const PANEL_MARGIN := 28.0
+const BOX_SEPARATION := 16
+const LINE_TILE := 40.0
+const LINE_FONT_SIZE := 22
+const GOAL_FONT_SIZE := 28
+const RULE_COLOR := Color(0.66, 0.39, 0.29, 0.7)
+const RULE_WIDTH := 200.0
+const BAR_HEIGHT := 4.0
+const CLOCK_SIZE := 16.0
 
 var timeout := 8.0
 var is_open := false
@@ -15,6 +29,7 @@ var _age := 0.0
 var _fading := false
 var _root: Control
 var _prompt: Label
+var _timer_bar: ProgressBar
 var _begin_button: Button
 
 static func show_card(parent: Node) -> AshIntroCard:
@@ -38,30 +53,60 @@ func show_intro(parent: Node) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(760, 0)
+	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
+	var panel_style := AshUiTheme.panel_style()
+	panel_style.content_margin_left = PANEL_MARGIN
+	panel_style.content_margin_right = PANEL_MARGIN
+	panel_style.content_margin_top = PANEL_MARGIN
+	panel_style.content_margin_bottom = PANEL_MARGIN
+	panel.add_theme_stylebox_override("panel", panel_style)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 18)
+	box.add_theme_constant_override("separation", BOX_SEPARATION)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(box)
 	var title := _label(box, 30, AshUiTheme.EMBER)
 	title.text = AshUiTheme.spaced("ash requiem")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var body := _label(box, 20, AshUiTheme.INK)
-	body.text = PREMISE
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt = _label(box, 13, AshUiTheme.MUTED)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_begin_button = Button.new()
-	_begin_button.text = "BEGIN"
-	_begin_button.custom_minimum_size = Vector2(0, 44)
-	_begin_button.focus_mode = Control.FOCUS_ALL
+	var rule := ColorRect.new()
+	rule.color = RULE_COLOR
+	rule.custom_minimum_size = Vector2(RULE_WIDTH, 1.0)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(rule)
+	_line(box, &"skull", HOOK, LINE_FONT_SIZE, AshUiTheme.INK)
+	_line(box, &"waves", GOAL, GOAL_FONT_SIZE, AshUiTheme.GOLD)
+	_line(box, &"shield", ADVICE, LINE_FONT_SIZE, AshUiTheme.INK)
+	_begin_button = MenuKit.make_button("BEGIN", "", &"play")
+	_begin_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_begin_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	_begin_button.pressed.connect(dismiss)
 	box.add_child(_begin_button)
+	var timer_row := HBoxContainer.new()
+	timer_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_row.add_theme_constant_override("separation", 6)
+	box.add_child(timer_row)
+	MenuKit.hint(timer_row, [InputSettings.get_binding_text("attack"), "Enter"], "BEGIN")
+	var spring := Control.new()
+	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	timer_row.add_child(spring)
+	var clock := AshIcon.make(&"clock", CLOCK_SIZE, AshUiTheme.MUTED)
+	clock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	timer_row.add_child(clock)
+	_prompt = _label(timer_row, 13, AshUiTheme.MUTED)
+	_timer_bar = ProgressBar.new()
+	_timer_bar.show_percentage = false
+	_timer_bar.custom_minimum_size = Vector2(0.0, BAR_HEIGHT)
+	_timer_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bar_back := StyleBoxFlat.new()
+	bar_back.bg_color = Color(0.12, 0.09, 0.1, 0.9)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = AshUiTheme.EMBER
+	_timer_bar.add_theme_stylebox_override("background", bar_back)
+	_timer_bar.add_theme_stylebox_override("fill", bar_fill)
+	box.add_child(_timer_bar)
 	_update_prompt()
 	is_open = true
 	parent.add_child(self)
@@ -71,7 +116,23 @@ func _update_prompt() -> void:
 	if _prompt == null:
 		return
 	var remaining := maxi(0, ceili(timeout - _age))
-	_prompt.text = "Press %s or Enter to begin  (starts by itself in %d s)" % [InputSettings.get_binding_text("attack"), remaining]
+	_prompt.text = "%d s" % remaining
+	_timer_bar.max_value = timeout
+	_timer_bar.value = maxf(0.0, timeout - _age)
+
+## One icon-led line: glyph tile on the left, one short sentence.
+func _line(parent: Node, kind: StringName, text: String, font_size: int, color: Color) -> void:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 16)
+	parent.add_child(row)
+	var plate := MenuKit.tile(kind, LINE_TILE)
+	MenuKit.set_tile_lit(plate, true)
+	row.add_child(plate)
+	var label := _label(row, font_size, color)
+	label.text = text
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func _label(parent: Node, size: int, color: Color) -> Label:
 	var l := Label.new()

@@ -1,9 +1,10 @@
 class_name CharacterSelect
 extends Control
-## Fighter select screen (ink / ember, serif). Left: compact list of fighters (the cursor is a cream
-## outline, the chosen fighter an ember bar plus SELECTED). Centre: one large live 3D preview of the
-## highlighted fighter with its skin switcher. Right: ratings, personality, ability and passive.
-## In Play mode locked fighters are greyed with "UNLOCKS IN STORY"; in Training every fighter is available.
+## Fighter select screen (ink / ember, serif), image-led. Left: one portrait card per fighter (a frozen
+## head-and-shoulders render, name, role tag; the cursor is a cream outline, the chosen fighter an ember bar plus a
+## check badge). Centre: one large live 3D preview of the highlighted fighter with its skin switcher. Right: icon + pip
+## ratings and one short line each for ability and passive. In Play mode locked fighters are greyed with a lock;
+## in Training every fighter is available.
 
 signal confirmed(id: StringName)
 signal closed
@@ -12,13 +13,26 @@ const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
 const CREAM := Color("f1e6c8")
+const GOLD := Color("d9b36a")
+const SHADE := Color(0.03, 0.02, 0.035)
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const PREVIEW_SIZE := Vector2i(520, 480)
 const PREVIEW_FOV := 19.0
 ## Headroom around the model's own height when the preview camera is fitted.
 const PREVIEW_MARGIN := 1.14
-const LIST_WIDTH := 290.0
-const INFO_WIDTH := 340.0
+const PORTRAIT_FOV := 22.0
+const PORTRAIT_YAW_DEGREES := 28.0
+## Frames the portrait viewport waits (plus its card index, so the builds stagger) before it is created.
+const PORTRAIT_DELAY_FRAMES := 2
+## Frames a portrait renders (idle pose settles), after which its viewport stops updating.
+const PORTRAIT_RENDER_FRAMES := 8
+const LIST_WIDTH := 300.0
+const INFO_WIDTH := 380.0
+## Ability / passive lines show only this many words of the data text.
+const SHORT_WORDS := 8
+const RATING_ICONS: Dictionary[String, StringName] = {
+	"vitality": &"heart", "mobility": &"chevrons", "defense": &"shield", "offense": &"sword", "complexity": &"gear",
+}
 
 var mode: int = PlaytestSession.Mode.TRAINING
 var cards: Array[Button] = []
@@ -36,17 +50,26 @@ var _preview_defs: Array[CharacterDef] = []
 var skin_prev_buttons: Array[Button] = []
 var skin_next_buttons: Array[Button] = []
 var skin_labels: Array[Label] = []
+var _skin_pips: Array[Control] = []
+## Per fighter: card portrait (a small viewport that renders a few frames, then stops), its figure and placeholder.
+var _portrait_views: Array[SubViewport] = []
+var _portrait_players: Array[Node] = []
+var _portrait_holders: Array[Control] = []
+var _portrait_placeholders: Array[Control] = []
 ## Per fighter: stage widgets shown only while that fighter holds the cursor.
 var _preview_holders: Array[Control] = []
 var _skin_rows: Array[Control] = []
 var _info_panels: Array[Control] = []
-var _selected_tags: Array[Label] = []
+var _selected_tags: Array[Control] = []
 var _chosen_bars: Array[Control] = []
 var _cursor := 0
 var _time := 0.0
+## Bumped whenever the cards are rebuilt or freed, so a pending portrait build knows it is stale.
+var _generation := 0
 var _title: Label
 var _mode_line: Label
-var _hint: Label
+var _mode_icon: AshIcon
+var _hint_bar: HBoxContainer
 var _row: HBoxContainer
 var _list: VBoxContainer
 var _stage: Control
@@ -66,27 +89,31 @@ func _ready() -> void:
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wash)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_title = _label(self, "S E L E C T   F I G H T E R", 15, EMBER)
-	_title.anchor_left = 0.05
-	_title.anchor_top = 0.05
-	_mode_line = _label(self, "", 12, MUTED)
-	_mode_line.anchor_left = 0.05
-	_mode_line.anchor_top = 0.05
-	_mode_line.offset_top = 26.0
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(head)
+	head.anchor_left = 0.05
+	head.anchor_top = 0.04
+	head.offset_top = 6.0
+	_mode_icon = AshIcon.make(&"fighter", 30.0, EMBER)
+	head.add_child(_mode_icon)
+	_title = _label(head, "S E L E C T   F I G H T E R", 17, EMBER)
+	_mode_line = _label(head, "", 12, MUTED)
 	_row = HBoxContainer.new()
-	_row.add_theme_constant_override("separation", 24)
+	_row.add_theme_constant_override("separation", 28)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_row)
 	_row.anchor_left = 0.05
 	_row.anchor_right = 0.95
 	_row.anchor_top = 0.14
-	_row.anchor_bottom = 0.86
+	_row.anchor_bottom = 0.84
 	_row.offset_left = 0.0
 	_row.offset_right = 0.0
 	_row.offset_top = 0.0
 	_row.offset_bottom = 0.0
 	_list = VBoxContainer.new()
-	_list.add_theme_constant_override("separation", 8)
+	_list.add_theme_constant_override("separation", 12)
 	_list.custom_minimum_size = Vector2(LIST_WIDTH, 0)
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.add_child(_list)
@@ -101,7 +128,7 @@ func _ready() -> void:
 	_stage.clip_contents = true
 	centre.add_child(_stage)
 	_skin_stage = Control.new()
-	_skin_stage.custom_minimum_size = Vector2(0, 34)
+	_skin_stage.custom_minimum_size = Vector2(0, 44)
 	_skin_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	centre.add_child(_skin_stage)
 	_info_stage = Control.new()
@@ -112,11 +139,15 @@ func _ready() -> void:
 	status = _label(self, "", 14, EMBER)
 	status.anchor_left = 0.05
 	status.anchor_top = 0.9
-	_hint = _label(self, "", 12, MUTED)
-	_hint.anchor_left = 0.05
-	_hint.anchor_top = 1.0
-	_hint.anchor_bottom = 1.0
-	_hint.offset_top = -40.0
+	_hint_bar = HBoxContainer.new()
+	_hint_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hint_bar)
+	_hint_bar.anchor_left = 0.05
+	_hint_bar.anchor_top = 1.0
+	_hint_bar.anchor_bottom = 1.0
+	_hint_bar.offset_top = -62.0
+	_hint_bar.offset_bottom = -26.0
+	_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	back_button = Button.new()
 	back_button.text = "BACK"
 	back_button.focus_mode = Control.FOCUS_ALL
@@ -132,25 +163,33 @@ func _ready() -> void:
 	back_button.anchor_right = 0.95
 	back_button.anchor_top = 0.04
 	back_button.anchor_bottom = 0.04
-	back_button.offset_left = -110.0
-	back_button.offset_bottom = 38.0
+	back_button.offset_left = -120.0
+	back_button.offset_bottom = 40.0
+	back_button.add_theme_constant_override("h_separation", 0)
+	_attach_icon(back_button, &"back", 18.0, MUTED, -1)
+	back_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	continue_button = Button.new()
 	continue_button.text = "CONTINUE"
 	continue_button.focus_mode = Control.FOCUS_ALL
-	continue_button.add_theme_font_size_override("font_size", 18)
+	continue_button.add_theme_font_size_override("font_size", 22)
 	continue_button.add_theme_color_override("font_color", INK)
-	continue_button.add_theme_color_override("font_focus_color", INK)
-	for state in ["normal", "hover", "pressed", "focus"]:
-		continue_button.add_theme_stylebox_override(state, _style(Color(0.12, 0.07, 0.07, 0.72), EMBER if state != "normal" else Color(0.45, 0.32, 0.29, 0.55), 2 if state != "normal" else 1, 10.0))
+	continue_button.add_theme_color_override("font_hover_color", CREAM)
+	continue_button.add_theme_color_override("font_focus_color", CREAM)
+	continue_button.add_theme_color_override("font_disabled_color", Color(MUTED, 0.5))
+	continue_button.add_theme_stylebox_override("normal", _primary(Color(0.34, 0.19, 0.12, 0.96), GOLD))
+	continue_button.add_theme_stylebox_override("hover", _primary(Color(0.46, 0.24, 0.14, 0.98), CREAM))
+	continue_button.add_theme_stylebox_override("pressed", _primary(Color(0.52, 0.26, 0.15, 1.0), CREAM))
+	continue_button.add_theme_stylebox_override("focus", _primary(Color(0.46, 0.24, 0.14, 0.98), CREAM, 3))
+	continue_button.add_theme_stylebox_override("disabled", _primary(Color(0.08, 0.06, 0.07, 0.5), Color(0.3, 0.25, 0.25, 0.4)))
 	continue_button.pressed.connect(_confirm_choice)
 	add_child(continue_button)
 	continue_button.anchor_left = 0.95
 	continue_button.anchor_right = 0.95
 	continue_button.anchor_top = 0.9
 	continue_button.anchor_bottom = 0.9
-	continue_button.offset_left = -190.0
-	continue_button.offset_right = -20.0
-	continue_button.offset_bottom = 46.0
+	continue_button.offset_left = -250.0
+	continue_button.offset_bottom = 58.0
+	_attach_icon(continue_button, &"play", 22.0, GOLD, 1)
 
 func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -183,6 +222,43 @@ func _outline(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 	s.set_border_width_all(width)
 	return s
 
+## Filled call-to-action box with a full border and room for the corner icon.
+func _primary(fill: Color, edge: Color, width := 2) -> StyleBoxFlat:
+	var s := _outline(fill, edge, width)
+	s.set_corner_radius_all(8)
+	s.content_margin_left = 24.0
+	s.content_margin_right = 24.0
+	s.content_margin_top = 12.0
+	s.content_margin_bottom = 12.0
+	return s
+
+## Puts an AshIcon inside a button: `side` -1 left, 1 right, 0 centred.
+func _attach_icon(button: Button, kind: StringName, px: float, tint: Color, side: int) -> AshIcon:
+	var icon := AshIcon.make(kind, px, tint)
+	icon.name = "Icon"
+	button.add_child(icon)
+	icon.anchor_top = 0.5
+	icon.anchor_bottom = 0.5
+	icon.offset_top = -px * 0.5
+	icon.offset_bottom = px * 0.5
+	match side:
+		-1:
+			icon.anchor_left = 0.0
+			icon.anchor_right = 0.0
+			icon.offset_left = 14.0
+			icon.offset_right = 14.0 + px
+		1:
+			icon.anchor_left = 1.0
+			icon.anchor_right = 1.0
+			icon.offset_left = -(14.0 + px)
+			icon.offset_right = -14.0
+		_:
+			icon.anchor_left = 0.5
+			icon.anchor_right = 0.5
+			icon.offset_left = -px * 0.5
+			icon.offset_right = px * 0.5
+	return icon
+
 # ------------------------------------------------------------------ open / close
 
 func open(p_mode: int) -> void:
@@ -196,8 +272,9 @@ func open(p_mode: int) -> void:
 		back_button.grab_focus.call_deferred()
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
-	_mode_line.text = "TRAINING   /   ALL FIGHTERS AVAILABLE" if training else "THE LAB   /   CHOOSE YOUR FIGHTER"
-	_hint.text = "%s / %s  or  Up / Down  choose     PgUp / PgDn  or  LB / RB  skin     Enter / %s  select     Continue  confirm     Esc  back" % [InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right"), InputSettings.get_binding_text("attack")]
+	_mode_line.text = "TRAINING" if training else "THE LAB"
+	_mode_icon.kind = &"dummy" if training else &"fighter"
+	_build_hints()
 	status.text = ""
 	visible = true
 	var focus_id := CharacterRegistry.resolve_id(CharacterRegistry.selected())
@@ -207,6 +284,19 @@ func open(p_mode: int) -> void:
 	_refresh_chosen()
 	_refresh_continue()
 	cards[idx].grab_focus.call_deferred()
+
+func _build_hints() -> void:
+	for child in _hint_bar.get_children():
+		_hint_bar.remove_child(child)
+		child.queue_free()
+	var accept := InputSettings.get_binding_text("attack")
+	var pick: PackedStringArray = PackedStringArray(["Enter"]) if accept == "Enter" else PackedStringArray(["Enter", accept])
+	_hint_bar.add_child(AshPreviewKit.hint_row([
+		[PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "choose"],
+		[PackedStringArray(["PgUp", "PgDn"]), "skin"],
+		[pick, "pick"],
+		[PackedStringArray(["Esc"]), "back"],
+	]))
 
 func _close() -> void:
 	visible = false
@@ -222,6 +312,7 @@ func _free_hosts() -> void:
 			child.queue_free()
 
 func _clear_previews() -> void:
+	_generation += 1
 	_previews.clear()
 	_preview_players.clear()
 	_preview_defs.clear()
@@ -230,6 +321,11 @@ func _clear_previews() -> void:
 	skin_prev_buttons.clear()
 	skin_next_buttons.clear()
 	skin_labels.clear()
+	_skin_pips.clear()
+	_portrait_views.clear()
+	_portrait_players.clear()
+	_portrait_holders.clear()
+	_portrait_placeholders.clear()
 	_preview_holders.clear()
 	_skin_rows.clear()
 	_info_panels.clear()
@@ -242,6 +338,7 @@ func _clear_previews() -> void:
 func _build_cards() -> void:
 	_clear_previews()
 	_free_hosts()
+	_stage.add_child(StageGlow.new())
 	for def in CharacterRegistry.all():
 		_build_card(def)
 	var n := cards.size()
@@ -293,64 +390,107 @@ func _build_card(def: CharacterDef) -> void:
 	var unlocked := CharacterRegistry.is_unlocked(def.id)
 	var idx := cards.size()
 	var dim := Color.WHITE if unlocked else Color(0.55, 0.53, 0.56, 1.0)
-	# --- list entry
+	# --- list entry: a portrait card
 	var card := Button.new()
 	card.name = "Card_%s" % def.id
 	card.focus_mode = Control.FOCUS_ALL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(0, 72)
+	card.custom_minimum_size = Vector2(0, 150)
 	card.clip_contents = true
 	card.set_meta("character_id", def.id)
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var plain := Color(0.07, 0.055, 0.065, 0.78)
 	var edge := Color(0.45, 0.32, 0.29, 0.4)
 	card.add_theme_stylebox_override("normal", _outline(plain, edge, 1))
-	card.add_theme_stylebox_override("hover", _outline(Color(0.12, 0.08, 0.085, 0.85), Color(0.7, 0.55, 0.45, 0.7), 1))
-	card.add_theme_stylebox_override("pressed", _outline(Color(0.2, 0.1, 0.09, 0.92), CREAM, 2))
-	card.add_theme_stylebox_override("focus", _outline(Color(0.13, 0.095, 0.09, 0.92), CREAM, 2))
+	card.add_theme_stylebox_override("hover", _outline(Color(0.12, 0.08, 0.085, 0.85), Color(0.7, 0.55, 0.45, 0.7), 2))
+	card.add_theme_stylebox_override("pressed", _outline(Color(0.2, 0.1, 0.09, 0.92), CREAM, 3))
+	card.add_theme_stylebox_override("focus", _outline(Color(0.13, 0.095, 0.09, 0.92), CREAM, 3))
 	card.pressed.connect(_on_card_pressed.bind(def.id))
 	card.focus_entered.connect(_set_cursor.bind(idx, true))
 	card.mouse_entered.connect(card.grab_focus)
 	_list.add_child(card)
 	cards.append(card)
+	# Portrait backdrop tinted with the fighter's first palette colour, the portrait viewport above it, then a shade for the caption.
+	var backdrop := ColorRect.new()
+	backdrop.color = (def.palette[0] if def.palette.size() > 0 else Color(0.2, 0.12, 0.12)).darkened(0.62)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_inset(backdrop, 3.0)
+	var placeholder := AshIcon.make(&"fighter", 96.0, Color(1.0, 1.0, 1.0, 0.1))
+	card.add_child(placeholder)
+	placeholder.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	placeholder.offset_left = -48.0
+	placeholder.offset_right = 48.0
+	placeholder.offset_top = -80.0
+	placeholder.offset_bottom = 16.0
+	var portrait := Control.new()
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(portrait)
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_inset(portrait, 3.0)
+	portrait.modulate = dim
+	var shade := TextureRect.new()
+	shade.texture = _shade_texture()
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.anchor_top = 0.5
+	_inset(shade, 3.0)
+	shade.offset_top = 0.0
 	var bar := ColorRect.new()
 	bar.color = EMBER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bar.offset_left = 3.0
-	bar.offset_right = 9.0
-	bar.offset_top = 3.0
+	bar.offset_right = -3.0
+	bar.offset_top = -9.0
 	bar.offset_bottom = -3.0
 	_chosen_bars.append(bar)
-	var text := VBoxContainer.new()
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_theme_constant_override("separation", 0)
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(text)
-	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	text.offset_left = 20.0
-	text.offset_right = -10.0
-	text.offset_top = 4.0
-	text.offset_bottom = -4.0
-	var name_row := HBoxContainer.new()
-	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_child(name_row)
-	var name_label := _label(name_row, def.display_name, 22, INK if unlocked else MUTED)
+	var caption := VBoxContainer.new()
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_constant_override("separation", 0)
+	caption.alignment = BoxContainer.ALIGNMENT_END
+	card.add_child(caption)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.offset_left = 18.0
+	caption.offset_right = -14.0
+	caption.offset_top = 8.0
+	caption.offset_bottom = -16.0
+	var name_label := _label(caption, def.display_name, 30, INK if unlocked else MUTED)
 	name_label.add_theme_font_override("font", _serif)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var sel := _label(name_row, "SELECTED", 10, EMBER)
-	sel.name = "SelectedTag"
-	_selected_tags.append(sel)
-	var epithet := _label(text, def.epithet.to_upper(), 11, EMBER if unlocked else MUTED)
-	epithet.clip_text = true
-	epithet.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	epithet.modulate = dim
+	var role := _label(caption, def.epithet.to_upper(), 11, EMBER if unlocked else MUTED)
+	role.clip_text = true
+	role.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	role.modulate = dim
 	if not unlocked:
-		var tag := _label(text, "UNLOCKS IN STORY", 10, EMBER)
+		var tag := _label(caption, "LOCKED", 10, EMBER)
 		tag.name = "LockedTag"
+	var badge := PanelContainer.new()
+	badge.name = "SelectedTag"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge_box := StyleBoxFlat.new()
+	badge_box.bg_color = EMBER
+	badge_box.set_corner_radius_all(16)
+	badge_box.set_content_margin_all(7.0)
+	badge.add_theme_stylebox_override("panel", badge_box)
+	badge.add_child(AshIcon.make(&"check", 18.0, Color(0.1, 0.06, 0.05)))
+	card.add_child(badge)
+	badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	badge.offset_left = -46.0
+	badge.offset_right = -14.0
+	badge.offset_top = 14.0
+	badge.offset_bottom = 46.0
+	_selected_tags.append(badge)
+	_portrait_holders.append(portrait)
+	_portrait_placeholders.append(placeholder)
+	_portrait_views.append(null)
+	_portrait_players.append(null)
 	# --- centre: big live preview
 	var holder := _fill_stage(_stage)
 	_preview_holders.append(holder)
@@ -362,15 +502,14 @@ func _build_card(def: CharacterDef) -> void:
 	_card_skins.append(skin_list)
 	_card_skin_idx.append(maxi(skin_list.find(current), 0))
 	if not unlocked:
-		var lock := LockIcon.new()
-		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lock := AshIcon.make(&"lock", 64.0, EMBER)
 		holder.add_child(lock)
 		lock.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		lock.offset_left = -27.0
-		lock.offset_right = 27.0
+		lock.offset_left = -32.0
+		lock.offset_right = 32.0
 		lock.offset_top = -44.0
 		lock.offset_bottom = 20.0
-		var lock_text := _label(holder, "UNLOCKS IN STORY", 13, EMBER)
+		var lock_text := _label(holder, "LOCKED", 13, EMBER)
 		lock_text.name = "LockedCaption"
 		lock_text.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		lock_text.offset_left = -90.0
@@ -381,51 +520,160 @@ func _build_card(def: CharacterDef) -> void:
 	var skin_host := _fill_stage(_skin_stage)
 	_skin_rows.append(skin_host)
 	_build_skin_row(skin_host, def, idx, unlocked)
-	# --- right: stats / ability / passive
+	# --- right: ratings / ability / passive
 	var info := VBoxContainer.new()
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info.add_theme_constant_override("separation", 5)
+	info.add_theme_constant_override("separation", 12)
 	_info_stage.add_child(info)
 	info.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_info_panels.append(info)
-	var big_name := _label(info, def.display_name, 34, INK if unlocked else MUTED)
+	var big_name := _label(info, def.display_name, 46, INK if unlocked else MUTED)
 	big_name.add_theme_font_override("font", _serif)
 	big_name.clip_text = true
 	big_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var big_epithet := _label(info, def.epithet.to_upper(), 12, EMBER if unlocked else MUTED)
-	big_epithet.modulate = dim
-	var rating_box := AshStatWidgets.compact_ratings("", AshCharacterStats.for_character(def)["ratings"], AshCharacterStats.RATING_KEYS)
-	rating_box.name = "Ratings"
-	rating_box.modulate = dim
-	info.add_child(rating_box)
+	var tag_row := HBoxContainer.new()
+	tag_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(tag_row)
+	tag_row.add_child(_pill(def.epithet.to_upper(), EMBER if unlocked else MUTED))
+	var ratings := _ratings_panel(def)
+	ratings.modulate = dim
+	info.add_child(ratings)
+	var ability_title := def.ability_name.to_upper() if def.has_ability() else "NO ABILITY"
+	var ability_line := _short(def.ability_text) if def.has_ability() else "Pure blade work."
+	var ability_row := _feature_row(&"bolt", ability_title, ability_line, "%ds" % int(def.ability_cooldown) if def.has_ability() else "")
+	ability_row.name = "Ability"
+	ability_row.modulate = dim
+	info.add_child(ability_row)
+	var passive_row := _feature_row(&"sparkle", def.passive_name.to_upper(), _short(def.passive_text), "")
+	passive_row.name = "Passive"
+	passive_row.modulate = dim
+	info.add_child(passive_row)
 	var quote := _label(info, def.personality, 14, MUTED)
 	quote.add_theme_font_override("font", _serif)
 	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var swatches := HBoxContainer.new()
-	swatches.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	swatches.add_theme_constant_override("separation", 6)
-	info.add_child(swatches)
-	for color in def.palette:
-		var sw := ColorRect.new()
-		sw.color = color if unlocked else color.darkened(0.6)
-		sw.custom_minimum_size = Vector2(26, 8)
-		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		swatches.add_child(sw)
-	_spacer(info, 4)
-	var ability_head := "ABILITY   %s" % def.ability_name if def.has_ability() else "ABILITY   none"
-	if def.has_ability():
-		ability_head += "   %ds" % int(def.ability_cooldown)
-	var ah := _label(info, ability_head.to_upper(), 12, EMBER)
-	ah.modulate = dim
-	var at := _label(info, AshUiTheme.glue_units(def.ability_text) if def.has_ability() else "Pure blade work.", 13, MUTED)
-	at.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	at.modulate = dim
-	var ph := _label(info, ("PASSIVE   %s" % def.passive_name).to_upper(), 12, EMBER)
-	ph.modulate = dim
-	var pt := _label(info, AshUiTheme.glue_units(def.passive_text), 13, MUTED)
-	pt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pt.modulate = dim
+	quote.modulate = dim
 	_refresh_chosen()
+	_build_portrait.call_deferred(idx, _generation)
+
+static func _inset(control: Control, amount: float) -> void:
+	control.offset_left = amount
+	control.offset_top = amount
+	control.offset_right = -amount
+	control.offset_bottom = -amount
+
+## Soft vertical fade from clear to dark, laid under the card caption so the name reads over any portrait.
+func _shade_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(SHADE, 0.0), Color(SHADE, 0.94)])
+	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill_from = Vector2(0.0, 0.0)
+	tex.fill_to = Vector2(0.0, 1.0)
+	tex.width = 4
+	tex.height = 64
+	return tex
+
+## Short tag: dark rounded chip with small ember text.
+func _pill(text: String, color: Color) -> PanelContainer:
+	var pill := PanelContainer.new()
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.1, 0.065, 0.07, 0.9)
+	box.border_color = Color(color, 0.6)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(11)
+	box.content_margin_left = 12.0
+	box.content_margin_right = 12.0
+	box.content_margin_top = 3.0
+	box.content_margin_bottom = 3.0
+	pill.add_theme_stylebox_override("panel", box)
+	_label(pill, text, 12, color)
+	return pill
+
+## Five icon + pip rows (heart / chevrons / shield / sword / gear). No labels: the icon is the label, hover names it.
+func _ratings_panel(def: CharacterDef) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "Ratings"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.06, 0.045, 0.058, 0.85)
+	box.border_color = Color(0.45, 0.32, 0.29, 0.4)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(6)
+	box.set_content_margin_all(14.0)
+	panel.add_theme_stylebox_override("panel", box)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation", 8)
+	panel.add_child(rows)
+	var ratings: Dictionary = AshCharacterStats.for_character(def)["ratings"]
+	for key in AshCharacterStats.RATING_KEYS:
+		var row := HBoxContainer.new()
+		row.name = "Rating_%s" % key
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = key.capitalize()
+		row.add_theme_constant_override("separation", 14)
+		row.add_child(AshIcon.make(RATING_ICONS[key], 24.0, EMBER))
+		row.add_child(AshStatWidgets.RatingBar.new(int(ratings.get(key, 0)), 34.0, 14.0))
+		var tiny := _label(row, key.to_upper(), 10, Color(MUTED, 0.7))
+		tiny.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rows.add_child(row)
+	return panel
+
+## One icon + name + short line (+ optional small cooldown chip) in a dark row.
+func _feature_row(kind: StringName, title: String, line: String, chip: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.06, 0.045, 0.058, 0.85)
+	box.border_color = EMBER
+	box.border_width_left = 3
+	box.set_corner_radius_all(4)
+	box.content_margin_left = 14.0
+	box.content_margin_right = 12.0
+	box.content_margin_top = 9.0
+	box.content_margin_bottom = 9.0
+	panel.add_theme_stylebox_override("panel", box)
+	var hbox := HBoxContainer.new()
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_theme_constant_override("separation", 12)
+	panel.add_child(hbox)
+	var icon := AshIcon.make(kind, 26.0, EMBER)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hbox.add_child(icon)
+	var text := VBoxContainer.new()
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 0)
+	hbox.add_child(text)
+	var head := _label(text, title, 14, EMBER)
+	head.clip_text = true
+	head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var body := _label(text, line, 13, MUTED)
+	body.clip_text = true
+	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if chip != "":
+		var chip_row := HBoxContainer.new()
+		chip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip_row.add_theme_constant_override("separation", 4)
+		chip_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip_row.add_child(AshIcon.make(&"clock", 16.0, MUTED))
+		_label(chip_row, chip, 13, MUTED)
+		hbox.add_child(chip_row)
+	return panel
+
+## First sentence of a data text, cut to SHORT_WORDS words ("..." when cut). The data files stay as they are.
+static func _short(text: String) -> String:
+	var clean := AshUiTheme.glue_units(text).strip_edges()
+	var stop := clean.find(". ")
+	if stop >= 0:
+		clean = clean.substr(0, stop)
+	clean = clean.trim_suffix(".")
+	var words := clean.split(" ", false)
+	if words.size() <= SHORT_WORDS:
+		return " ".join(words)
+	return " ".join(words.slice(0, SHORT_WORDS)) + "..."
 
 ## Builds fighter `idx`'s 3D preview (viewport, scene, lights) once; later calls are no-ops until the screen closes.
 func _ensure_preview(idx: int) -> void:
@@ -448,42 +696,102 @@ func _ensure_preview(idx: int) -> void:
 	svc.add_child(vp)
 	_previews[idx] = _build_preview(vp, def, _card_skins[idx][_card_skin_idx[idx]] as SkinDef, idx)
 
+## Card portrait: built a couple of frames after the card (staggered per fighter), renders briefly, then stops updating.
+func _build_portrait(idx: int, generation: int) -> void:
+	for i in PORTRAIT_DELAY_FRAMES + idx:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+		if generation != _generation:
+			return
+	if generation != _generation or idx >= _portrait_holders.size() or _portrait_views[idx] != null:
+		return
+	var def := _preview_defs[idx]
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_holders[idx].add_child(svc)
+	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.size = Vector2i(int(LIST_WIDTH), int(LIST_WIDTH))
+	svc.add_child(vp)
+	_portrait_views[idx] = vp
+	var figure := _build_figure(vp, def, _card_skins[idx][_card_skin_idx[idx]] as SkinDef, true)
+	_portrait_players[idx] = figure["player"]
+	(figure["pivot"] as Node3D).rotation.y = deg_to_rad(PORTRAIT_YAW_DEGREES)
+	_frame_portrait(idx)
+	_freeze_portrait(idx, generation)
+
+func _frame_portrait(idx: int) -> void:
+	var player := _portrait_players[idx]
+	if not is_instance_valid(player):
+		return
+	for node in _portrait_views[idx].find_children("*", "Camera3D", true, false):
+		var cam := node as Camera3D
+		cam.fov = PORTRAIT_FOV
+		AshPreviewKit.frame_portrait(cam, player, PORTRAIT_FOV)
+
+## Lets the portrait render a few frames (the idle clip needs one to pose the skeleton), then stops its updates.
+func _freeze_portrait(idx: int, generation: int) -> void:
+	var vp := _portrait_views[idx]
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i in PORTRAIT_RENDER_FRAMES:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+		if generation != _generation:
+			return
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_portrait_placeholders[idx].visible = false
+
 func _build_skin_row(host: Control, def: CharacterDef, idx: int, unlocked: bool) -> void:
 	var row := HBoxContainer.new()
 	row.name = "SkinRow"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 12)
 	host.add_child(row)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var prev := _skin_button(row, "<", idx, -1)
-	var label := _label(row, "", 13, EMBER if unlocked else MUTED)
+	var prev := _skin_button(row, &"chevron_left", idx, -1)
+	var middle := VBoxContainer.new()
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	middle.add_theme_constant_override("separation", 2)
+	middle.custom_minimum_size = Vector2(240, 0)
+	middle.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(middle)
+	var label := _label(middle, "", 13, EMBER if unlocked else MUTED)
 	label.name = "SkinName"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(220, 0)
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var next := _skin_button(row, ">", idx, 1)
+	var pips := SkinPips.new()
+	pips.custom_minimum_size = Vector2(0, 8)
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	middle.add_child(pips)
+	var next := _skin_button(row, &"chevron_right", idx, 1)
 	var many: bool = _card_skins[idx].size() > 1
 	prev.visible = many
 	next.visible = many
+	pips.visible = many
 	skin_prev_buttons.append(prev)
 	skin_next_buttons.append(next)
 	skin_labels.append(label)
+	_skin_pips.append(pips)
 	_refresh_skin_label(idx)
 
-func _skin_button(row: HBoxContainer, text: String, card_idx: int, step: int) -> Button:
+func _skin_button(row: HBoxContainer, kind: StringName, card_idx: int, step: int) -> Button:
 	var b := Button.new()
 	b.name = "SkinPrev" if step < 0 else "SkinNext"
-	b.text = text
 	b.focus_mode = Control.FOCUS_ALL
-	b.custom_minimum_size = Vector2(34, 26)
-	b.add_theme_font_size_override("font_size", 15)
-	b.add_theme_color_override("font_color", EMBER)
+	b.custom_minimum_size = Vector2(44, 36)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(state, _style(Color(0.08, 0.06, 0.07, 0.4), EMBER if state != "normal" else Color(0.45, 0.32, 0.29, 0.4), 1 if state == "normal" else 3, 6.0))
 	b.pressed.connect(cycle_skin.bind(card_idx, step))
 	row.add_child(b)
+	_attach_icon(b, kind, 20.0, EMBER, 0)
 	return b
 
 func _refresh_skin_label(idx: int) -> void:
@@ -491,10 +799,11 @@ func _refresh_skin_label(idx: int) -> void:
 	if list.is_empty():
 		return
 	var skin := list[_card_skin_idx[idx]] as SkinDef
-	var text := "SKIN   %s" % skin.display_name
+	var text := skin.display_name.to_upper()
 	if not SkinRegistry.is_unlocked(skin.id):
 		text += "   (LOCKED)"
 	skin_labels[idx].text = text
+	(_skin_pips[idx] as SkinPips).set_state(list.size(), _card_skin_idx[idx])
 
 ## Shows the next/previous skin of fighter `idx` (wraps). An unlocked skin is persisted for that class at once.
 func cycle_skin(idx: int, step: int) -> void:
@@ -510,6 +819,7 @@ func cycle_skin(idx: int, step: int) -> void:
 	else:
 		status.text = "%s skin is locked." % skin.display_name
 	_refresh_skin_label(idx)
+	_reskin_portrait(idx, skin)
 	if _previews[idx] == null:
 		_ensure_preview(idx)  # built straight from the new skin index
 		return
@@ -522,14 +832,27 @@ func cycle_skin(idx: int, step: int) -> void:
 		if cam != null:
 			_frame_camera(cam, player)
 
-func _spacer(parent: Node, height: float) -> void:
-	var space := Control.new()
-	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	space.custom_minimum_size = Vector2(0.0, height)
-	parent.add_child(space)
+## The card portrait follows the shown skin (a portrait not built yet simply picks the skin up when it is).
+func _reskin_portrait(idx: int, skin: SkinDef) -> void:
+	var player := _portrait_players[idx]
+	if not is_instance_valid(player):
+		return
+	CharacterRegistry.apply_visual(player, _preview_defs[idx], skin)
+	_pose_rest(player, skin)
+	_start_idle(player)
+	_hide_for_portrait(player)
+	_frame_portrait(idx)
+	_freeze_portrait(idx, _generation)
 
 ## Body-only preview: the real player scene with processing disabled, posed at rest.
 func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int) -> Node3D:
+	var figure := _build_figure(vp, def, skin, false)
+	_preview_players[idx] = figure["player"]
+	return figure["pivot"] as Node3D
+
+## World, lights, the posed player and a camera framed on the whole body. Returns {pivot, player}; the camera
+## is stored on the pivot's "camera" meta. `portrait` also hides the weapon arm.
+func _build_figure(vp: SubViewport, def: CharacterDef, skin: SkinDef, portrait: bool) -> Dictionary:
 	var world := Node3D.new()
 	vp.add_child(world)
 	var env := Environment.new()
@@ -555,7 +878,6 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int)
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	pivot.add_child(player)
-	_preview_players[idx] = player
 	CharacterRegistry.apply_visual(player, def, skin)
 	_pose_rest(player, skin)
 	_start_idle(player)
@@ -563,6 +885,8 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int)
 		var n := player.get_node_or_null(hidden) as Node3D
 		if n != null:
 			n.visible = false
+	if portrait:
+		_hide_for_portrait(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if motor != null:
 		motor.position = Vector3.ZERO
@@ -573,7 +897,12 @@ func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int)
 	cam.current = true
 	pivot.set_meta("camera", cam)
 	_frame_camera(cam, player)
-	return pivot
+	return {"pivot": pivot, "player": player}
+
+func _hide_for_portrait(player: Node) -> void:
+	var arm := player.get_node_or_null("Motor/ArmRig") as Node3D
+	if arm != null:
+		arm.visible = false
 
 ## Fits the camera to the worn model's real height (a chibi is shorter and wider than the tall bodies), so no skin is cropped.
 func _frame_camera(cam: Camera3D, player: Node) -> void:
@@ -625,13 +954,13 @@ func _process(delta: float) -> void:
 func _on_card_pressed(id: StringName) -> void:
 	if not CharacterRegistry.is_unlocked(id):
 		var def := CharacterRegistry.get_def(id)
-		status.text = "%s is locked. Unlocks in story progression." % def.display_name
+		status.text = "%s is locked." % def.display_name
 		return
 	_chosen_id = id
 	CharacterRegistry.select(id)
 	_refresh_chosen()
 	_refresh_continue()
-	status.text = "%s selected. Continue to choose weapons." % CharacterRegistry.get_def(id).display_name
+	status.text = ""
 
 func _refresh_continue() -> void:
 	if continue_button == null:
@@ -752,16 +1081,44 @@ func _input(event: InputEvent) -> void:
 		continue_button.grab_focus()
 
 
-class LockIcon extends Control:
+## Soft ember glow and a floor ellipse behind the 3D figure.
+class StageGlow extends Control:
+	const GLOW_STEPS := 14
+	const GLOW_COLOR := Color("e08b68")
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		var col := Color(0.88, 0.55, 0.4, 0.95)
-		var body := Rect2(w * 0.08, h * 0.42, w * 0.84, h * 0.54)
-		draw_rect(body, Color(0.1, 0.07, 0.08, 0.95))
-		draw_rect(body, col, false, 3.0)
-		draw_arc(Vector2(w * 0.5, h * 0.42), w * 0.28, PI, TAU, 24, col, 4.0)
-		draw_line(Vector2(w * 0.22, h * 0.42), Vector2(w * 0.22, h * 0.3), col, 4.0)
-		draw_line(Vector2(w * 0.78, h * 0.42), Vector2(w * 0.78, h * 0.3), col, 4.0)
-		draw_circle(Vector2(w * 0.5, h * 0.62), w * 0.07, col)
-		draw_rect(Rect2(w * 0.485, h * 0.62, w * 0.03, h * 0.16), col)
+		var centre := Vector2(size.x * 0.5, size.y * 0.52)
+		var radius := minf(size.x, size.y) * 0.5
+		for i in GLOW_STEPS:
+			var t := float(i) / float(GLOW_STEPS)
+			draw_circle(centre, radius * (1.0 - t * 0.85), Color(GLOW_COLOR, 0.012))
+		var floor_centre := Vector2(size.x * 0.5, size.y * 0.9)
+		var points := PackedVector2Array()
+		for i in 48:
+			var a := TAU * float(i) / 48.0
+			points.append(floor_centre + Vector2(cos(a) * radius * 0.5, sin(a) * radius * 0.09))
+		draw_colored_polygon(points, Color(GLOW_COLOR, 0.09))
+		draw_polyline(points + PackedVector2Array([points[0]]), Color(GLOW_COLOR, 0.35), 1.5, true)
+
+## Row of dots, one per skin; the shown skin is the filled ember one.
+class SkinPips extends Control:
+	const DOT := 4.0
+	const GAP := 14.0
+	var count := 0
+	var index := 0
+
+	func set_state(p_count: int, p_index: int) -> void:
+		count = p_count
+		index = p_index
+		queue_redraw()
+
+	func _draw() -> void:
+		var total := float(count - 1) * GAP
+		var origin := Vector2(size.x * 0.5 - total * 0.5, size.y * 0.5)
+		for i in count:
+			var on := i == index
+			draw_circle(origin + Vector2(float(i) * GAP, 0.0), DOT if on else DOT - 1.0, Color("e08b68") if on else Color(0.45, 0.32, 0.29, 0.6))

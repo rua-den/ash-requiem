@@ -1,14 +1,14 @@
 {
   "goal_id": "AR-CLV1",
-  "active_phase": "P3",
+  "active_phase": "P4",
   "active_features": [
-    "P3-F08"
+    "P4-F05"
   ],
   "phases": {
     "P0": "PASS",
     "P1": "PASS",
     "P2": "PASS",
-    "P3": "IN_PROGRESS",
+    "P3": "PASS",
     "P4": "IN_PROGRESS",
     "P5": "IN_PROGRESS",
     "P6": "IN_PROGRESS",
@@ -38,13 +38,13 @@
     "P2-F10": "PASS",
     "P2-F11": "PASS",
     "P3-F01": "PASS",
-    "P3-F02": "IN_PROGRESS",
-    "P3-F03": "IN_PROGRESS",
-    "P3-F04": "IN_PROGRESS",
-    "P3-F05": "IN_PROGRESS",
-    "P3-F06": "IN_PROGRESS",
-    "P3-F07": "IN_PROGRESS",
-    "P3-F08": "IN_PROGRESS",
+    "P3-F02": "PASS",
+    "P3-F03": "PASS",
+    "P3-F04": "PASS",
+    "P3-F05": "PASS",
+    "P3-F06": "PASS",
+    "P3-F07": "PASS",
+    "P3-F08": "PASS",
     "P4-F01": "IN_PROGRESS",
     "P4-F02": "IN_PROGRESS",
     "P4-F03": "IN_PROGRESS",

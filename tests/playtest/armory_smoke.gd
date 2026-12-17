@@ -49,6 +49,9 @@ func _run() -> void:
 	_check(armory.entry_ids == [&"ronin", &"kagari"], "Armory lists exactly Kane and Kagari")
 	_check(armory.entry_buttons.size() == 2 and armory.entry_buttons[0].text == "KANE" and armory.entry_buttons[1].text == "KAGARI", "Armory uses the two fighter names")
 
+	_check(armory.entry_buttons[0].get_node_or_null("Thumb") != null, "list rows carry a thumbnail tile")
+	_check(AshArmory.short_text("First sentence. Second sentence that is dropped.", 80) == "First sentence." and AshArmory.short_text("one two three four five", 12).ends_with("…"), "flavour text is capped to one short line")
+
 	for t in [AshArmory.Tab.WEAPONS, AshArmory.Tab.CHARACTERS]:
 		armory.set_tab(t)
 		await _frames(2)

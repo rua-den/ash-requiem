@@ -1,7 +1,13 @@
 extends CanvasLayer
 
+const MenuKit := preload("res://game/ui/menu_kit.gd")
 ## Heavy enough that the arena, the lock marker and the controls strip do not read through the buttons.
 const PAUSE_DIM_ALPHA := 0.86
+const BOX_WIDTH := 340.0
+const MARK_SIZE := 18.0
+const HINT_GAP := 12.0
+const LOG_FONT_SIZE := 11
+const LOG_ALPHA := 0.6
 
 var _root: Control
 var _resume: Button
@@ -38,14 +44,19 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(320, 0)
-	box.add_theme_constant_override("separation", 6)
+	box.custom_minimum_size = Vector2(BOX_WIDTH, 0)
+	box.add_theme_constant_override("separation", 4)
 	center.add_child(box)
+	var kicker_row := HBoxContainer.new()
+	kicker_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kicker_row.add_theme_constant_override("separation", 8)
+	box.add_child(kicker_row)
+	kicker_row.add_child(AshIcon.make(&"flame", MARK_SIZE, AshUiTheme.EMBER))
 	var kicker := Label.new()
 	kicker.text = AshUiTheme.spaced("combat lab")
 	kicker.add_theme_font_size_override("font_size", 13)
 	kicker.add_theme_color_override("font_color", AshUiTheme.EMBER)
-	box.add_child(kicker)
+	kicker_row.add_child(kicker)
 	var title := Label.new()
 	title.text = "P A U S E D"
 	title.add_theme_font_override("font", AshUiTheme.serif())
@@ -63,20 +74,34 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 14)
 	box.add_child(gap)
-	_resume = _btn(box, "Resume", resume)
+	_resume = _btn(box, "Resume", resume, &"play")
 	if PlaytestSession.is_training():
-		_btn(box, "Restart tutorial" if PlaytestSession.tutorial else "Restart training", _restart)
+		var tutorial := PlaytestSession.tutorial
+		_btn(box, "Restart tutorial" if tutorial else "Restart training", _restart, &"book" if tutorial else &"dummy")
 	if can_edit_loadout():
-		_loadout_button = _btn(box, "Loadout", _on_loadout)
-	_controls_button = _btn(box, "Controls", _on_controls)
+		_loadout_button = _btn(box, "Loadout", _on_loadout, &"swords")
+	_controls_button = _btn(box, "Controls", _on_controls, &"gear")
+	_btn(box, "Main Menu", _menu, &"back")
+	_btn(box, "Quit", _quit, &"exit")
+	var hint_gap := Control.new()
+	hint_gap.custom_minimum_size = Vector2(0.0, HINT_GAP)
+	hint_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(hint_gap)
+	var hints := HBoxContainer.new()
+	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hints.add_theme_constant_override("separation", 14)
+	box.add_child(hints)
+	MenuKit.hint(hints, ["Esc"], "RESUME")
+	MenuKit.hint(hints, [InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")], "MOVE")
+	MenuKit.hint(hints, [InputSettings.get_binding_text("attack")], "SELECT")
 	if PlaytestLogger.wants_repo_log():
 		_log_status = Label.new()
-		_log_status.add_theme_font_size_override("font_size", 14)
+		_log_status.add_theme_font_size_override("font_size", LOG_FONT_SIZE)
 		_log_status.add_theme_color_override("font_color", AshUiTheme.MUTED)
+		_log_status.modulate.a = LOG_ALPHA
+		_log_status.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		_log_status.hide()
 		box.add_child(_log_status)
-	_btn(box, "Main Menu", _menu)
-	_btn(box, "Quit", _quit)
 	_box = center
 	controls_menu = ControlsMenu.new()
 	controls_menu.visible = false
@@ -89,13 +114,9 @@ func _ready() -> void:
 		loadout_picker.closed.connect(_on_loadout_closed)
 		_root.add_child(loadout_picker)
 
-func _btn(parent: Node, text: String, cb: Callable) -> Button:
-	var b := Button.new()
+func _btn(parent: Node, text: String, cb: Callable, icon_kind: StringName) -> Button:
+	var b := MenuKit.make_button(text.to_upper(), "", icon_kind)
 	_buttons.append(b)
-	b.text = text.to_upper()
-	b.custom_minimum_size = Vector2(0, 46)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	AshUiTheme.style_button(b)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b

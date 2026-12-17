@@ -231,7 +231,7 @@ func _run() -> void:
 				_check(xp_text.contains("MAX RANK") and xp_text.begins_with("%d xp" % xp), "%s: max rank text" % tag)
 			else:
 				_check(xp_text.begins_with("%d / %d xp" % [xp, tree.mastery_xp_thresholds[rank]]) and xp_text.ends_with("to rank %d" % (rank + 1)), "%s: xp toward next rank" % tag)
-			_check((ui["ranks"] as Label).text == "Ranks at 100 / 300 / 750 xp", "%s: thresholds listed" % tag)
+			_check((ui["panel"] as PanelContainer).tooltip_text.contains("Ranks at 100 / 300 / 750 xp"), "%s: thresholds listed in the tooltip" % tag)
 			_check(profile.mastery_xp == before_xp, "%s: refresh leaves xp alone" % tag)
 			# Skill art is always text-free. Rank reasons move to hover/accessibility; a new rank has a shape.
 			var graph: AshSkillTreeScreen.SkillGraph = screen.graph_canvases[style]

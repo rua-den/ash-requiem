@@ -20,16 +20,16 @@ func _run() -> void:
 		IsolatedUserConfig.end()
 		_finish("show_fps")
 		return
-	var scroll := button.get_parent().get_parent() as ScrollContainer
+	var scroll := _scroll_of(button)
 	_check(scroll != null and scroll.get_global_rect().encloses(button.get_global_rect()), "Show FPS fits the initial Settings viewport, above bindings")
-	_check(button.text == "Show FPS: Off", "title Settings labels the persisted Off state")
+	_check(button.text == "OFF", "title Settings labels the persisted Off state")
 	await _focus_fps(settings, button)
 	var original := GameSettings.get_display()
 	var old_cap := Engine.max_fps
 	settings._fps_opt.select(GameSettings.FPS_OPTIONS.find(30))
 	var pending := settings.pending_display()
 	_tap_device(KEY_J)
-	_check(button.text == "Show FPS: On" and _disk_preference(true), "keyboard activation saves On immediately")
+	_check(button.text == "ON" and _disk_preference(true), "keyboard activation saves On immediately")
 	_check(GameSettings.get_display() == original and Engine.max_fps == old_cap and settings.pending_display() == pending, "Show FPS neither applies nor discards pending render/window settings")
 	(settings._apply_button as Button).pressed.emit()
 	_check(Engine.max_fps == 30 and _disk_preference(true), "existing Apply works and leaves Show FPS alone")
@@ -59,10 +59,10 @@ func _run() -> void:
 	settings = pause.controls_menu
 	button = _fps_button(settings)
 	if button != null:
-		_check(button.text == "Show FPS: On", "Pause Settings restores the current On state")
+		_check(button.text == "ON", "Pause Settings restores the current On state")
 		await _focus_fps(settings, button)
 		_tap_device(KEY_J)
-		_check(button.text == "Show FPS: Off" and _disk_preference(false), "pause keyboard activation persists Off")
+		_check(button.text == "OFF" and _disk_preference(false), "pause keyboard activation persists Off")
 		_verify_hud(arena, false)
 	_tap_device(KEY_ESCAPE)
 	_tap_device(KEY_ESCAPE)
@@ -127,6 +127,12 @@ func _wait_for_fps_sample(samples: Array[int], minimum: int) -> void:
 	var deadline := Time.get_ticks_msec() + 1800
 	while samples.size() < minimum and Time.get_ticks_msec() < deadline:
 		await process_frame
+
+func _scroll_of(node: Node) -> ScrollContainer:
+	var up := node.get_parent()
+	while up != null and not (up is ScrollContainer):
+		up = up.get_parent()
+	return up as ScrollContainer
 
 func _fps_button(settings: ControlsMenu) -> Button:
 	var button := settings.find_child("ShowFps", true, false) as Button

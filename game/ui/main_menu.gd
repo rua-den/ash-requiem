@@ -1,10 +1,14 @@
 extends Control
 ## Development menu presentation. Session routes and settings remain unchanged.
 
+const MenuKit := preload("res://game/ui/menu_kit.gd")
 const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
+const COLUMN_SEPARATION := 4
+const FOOTER_FADE := 0.7
+const MARK_SIZE := 18.0
 
 var play_button: Button
 var buttons: Array[Button] = []
@@ -26,7 +30,8 @@ var _endless_button: Button
 var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
 var new_tag: Label
-var _footer: Label
+## Key-cap hints on the left and the version tag on the right; hidden together with the column.
+var _footer: Control
 var _accept_latched := false
 var _run_loadout_confirmed := false
 var _confirmed_loadout_ids: Array = []
@@ -116,10 +121,15 @@ func _build_menu() -> void:
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
 	column.offset_top = -285.0
 	column.offset_bottom = 285.0
-	column.add_theme_constant_override("separation", 5)
+	column.add_theme_constant_override("separation", COLUMN_SEPARATION)
 	_box = column
 	var serif: Font = AshUiTheme.serif()
-	_label(column, "C O M B A T   L A B", 15, EMBER)
+	var kicker := HBoxContainer.new()
+	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kicker.add_theme_constant_override("separation", 8)
+	column.add_child(kicker)
+	kicker.add_child(AshIcon.make(&"flame", MARK_SIZE, EMBER))
+	_label(kicker, "C O M B A T   L A B", 15, EMBER)
 	var ash := _label(column, "ASH", 88, INK)
 	ash.add_theme_font_override("font", serif)
 	ash.add_theme_constant_override("outline_size", 2)
@@ -133,32 +143,19 @@ func _build_menu() -> void:
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(rule)
 	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
-	_spacer(column, 26)
-	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial)
+	_spacer(column, 20)
+	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
-	play_button = _add_button(column, "ENTER THE LAB", "Enter combat and face the arena.", _on_play)
-	_training_button = _add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training)
-	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless)
-	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory)
+	play_button = _add_button(column, "ENTER LAB", "Enter combat and face the arena.", _on_play, &"sword")
+	_training_button = _add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training, &"dummy")
+	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
+	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
 	if SkillTreeFlags.enabled or SkillTreeFlags.editor_playtest_available():
-		_skill_button = _add_button(column, "", "", _on_skill_tree)
+		_skill_button = _add_button(column, "", "", _on_skill_tree, &"tree")
 		_refresh_skill_tree_button()
-	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls)
-	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit)
-	_footer = Label.new()
-	_footer.text = "ENTER / %s  confirm     DEVELOPMENT PLAYTEST   /   NOT FINAL CONTENT" % InputSettings.get_binding_text("attack")
-	if not GameSettings.tutorial_completed():
-		_footer.text = "NEW HERE?  START WITH THE TUTORIAL   /   " + _footer.text
-	_footer.add_theme_font_size_override("font_size", 12)
-	_footer.add_theme_color_override("font_color", MUTED)
-	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_footer)
-	_footer.anchor_left = 0.065
-	_footer.anchor_top = 1.0
-	_footer.anchor_bottom = 1.0
-	_footer.offset_top = -40.0
-	_footer.offset_bottom = -16.0
-	_footer.offset_right = 530.0
+	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls, &"gear")
+	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit, &"exit")
+	_build_footer()
 	# Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
 	for i in range(buttons.size()):
 		var button := buttons[i]
@@ -184,38 +181,35 @@ func _spacer(parent: Node, height: float) -> void:
 	space.custom_minimum_size = Vector2(0.0, height)
 	parent.add_child(space)
 
-func _button_style(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = edge
-	style.border_width_left = width
-	style.content_margin_left = 18.0
-	style.content_margin_right = 12.0
-	style.content_margin_top = 7.0
-	style.content_margin_bottom = 7.0
-	return style
-
-func _add_button(parent: Node, text: String, description: String, callback: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.tooltip_text = description
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 44)
-	b.focus_mode = Control.FOCUS_ALL
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size", 21)
-	b.add_theme_color_override("font_color", MUTED)
-	b.add_theme_color_override("font_hover_color", INK)
-	b.add_theme_color_override("font_pressed_color", INK)
-	b.add_theme_color_override("font_focus_color", INK)
-	b.add_theme_stylebox_override("normal", _button_style(Color(0.08, 0.06, 0.07, 0.22), Color(0.45, 0.32, 0.29, 0.35), 1))
-	b.add_theme_stylebox_override("hover", _button_style(Color(0.26, 0.13, 0.12, 0.75), EMBER, 3))
-	b.add_theme_stylebox_override("pressed", _button_style(Color(0.36, 0.16, 0.12, 0.9), EMBER, 4))
-	b.add_theme_stylebox_override("focus", _button_style(Color(0.25, 0.12, 0.11, 0.38), EMBER, 3))
+func _add_button(parent: Node, text: String, description: String, callback: Callable, icon_kind: StringName) -> Button:
+	var b := MenuKit.make_button(text, description, icon_kind)
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	buttons.append(b)
 	return b
+
+## Key-cap hints bottom left, a quiet version tag bottom right.
+func _build_footer() -> void:
+	var footer := HBoxContainer.new()
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_theme_constant_override("separation", 16)
+	add_child(footer)
+	footer.anchor_left = 0.065
+	footer.anchor_right = 0.95
+	footer.anchor_top = 1.0
+	footer.anchor_bottom = 1.0
+	footer.offset_top = -42.0
+	footer.offset_bottom = -16.0
+	_footer = footer
+	MenuKit.hint(footer, [InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")], "MOVE")
+	MenuKit.hint(footer, [InputSettings.get_binding_text("attack"), "Enter"], "SELECT")
+	var spring := Control.new()
+	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(spring)
+	var version := _label(footer, "v%s  DEV" % str(ProjectSettings.get_setting("application/config/version", "")), 12, MUTED)
+	version.modulate.a = FOOTER_FADE
+	version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 func _add_new_tag(button: Button) -> void:
 	new_tag = Label.new()
@@ -233,8 +227,8 @@ func _add_new_tag(button: Button) -> void:
 	new_tag.visible = not GameSettings.tutorial_completed()
 	button.add_child(new_tag)
 	new_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	new_tag.offset_left = -64.0
-	new_tag.offset_right = -14.0
+	new_tag.offset_left = -92.0
+	new_tag.offset_right = -42.0
 	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:

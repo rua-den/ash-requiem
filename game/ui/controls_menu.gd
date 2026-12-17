@@ -2,17 +2,38 @@ class_name ControlsMenu
 extends Control
 ## Controls / settings screen: view and rebind keys, how to play, display options,
 ## camera shake / effects / damage numbers. Built in code. Emits `closed` when the player goes back.
+## Image-led: section cards with icons, ON/OFF switches, ember sliders, key-cap bindings.
 
 signal closed
 
-var _rows: Dictionary = {}  # action -> {key: Label, button: Button}
+const CONFIRM_SECONDS := 10.0
+const PANEL_WIDTH := 1010.0
+const LABEL_WIDTH := 128.0
+const PCT_WIDTH := 50.0
+const KEY_WIDTH := 84.0
+const PAD_WIDTH := 96.0
+const SWITCH_SIZE := Vector2(84.0, 32.0)
+const SWITCH_PAD := 12.0
+const SWITCH_KNOB_INSET := 4.0
+const SLIDER_TRACK_PAD := 4.0
+const SLIDER_RADIUS := 4
+const SLIDER_HOT_LIGHTEN := 0.2
+const KNOB_PX := 22
+const ROW_HEIGHT := 34.0
+const CELL_GAP := 30
+const HOWTO_COLUMNS := 3
+const DASH := "—"
+
+var _rows: Dictionary = {}  # action -> {button: Button, pad_button: Button}
 var _focusables: Array[Control] = []
+var _scroll: ScrollContainer
 var _status: Label
-var _howto: Label
+var _howto_head: Control
+var _howto_grid: GridContainer
 var _mode_opt: OptionButton
 var _res_opt: OptionButton
 var _scale_opt: OptionButton
-var _vsync_opt: OptionButton
+var _vsync_switch: Button
 var _fps_opt: OptionButton
 var _show_fps_button: Button
 var _apply_button: Button
@@ -23,9 +44,8 @@ var _keep_button: Button
 var _revert_button: Button
 var _confirm_left := 0.0
 var _previous_display: Dictionary = {}
-const CONFIRM_SECONDS := 10.0
 var shake_slider: HSlider
-var _effects_opt: OptionButton
+var _effects_buttons: Array[Button] = []
 var _numbers_button: Button
 var _rumble_button: Button
 var _rumble_slider: HSlider
@@ -33,8 +53,6 @@ var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
 var _listening_pad := false
-## Both the Rebind and the Pad button; equal width so neither reads as clipped next to the scrollbar.
-const BIND_BUTTON_WIDTH := 110.0
 
 ## Sub-headings inside "Key bindings" so the main keys are found at a glance (rows keep InputSettings.ACTIONS order).
 const KEY_GROUPS := {
@@ -44,244 +62,473 @@ const KEY_GROUPS := {
 	"target_lock": "Targeting", "target_switch": "Targeting",
 }
 
+## Cheat sheet tiles: icon, small lead word, key-cap actions, caption. Keys follow the player's current bindings.
+const CHEAT_SHEET: Array = [
+	[&"sword", "", ["attack", "attack", "attack"], "Light chain"],
+	[&"slash", "", ["heavy_attack"], "Heavy attack"],
+	[&"chevrons", "", ["dodge"], "Dodge, then attack = dash attack"],
+	[&"combo", "", ["jump"], "Tap to hop, hold for a full jump"],
+	[&"shield", "hold", ["guard"], "Guard"],
+	[&"star", "tap", ["guard"], "On the gold edge: perfect guard"],
+	[&"focus", "", ["dodge"], "On the gold edge: Issen counter"],
+	[&"bolt", "then", ["attack"], "After a perfect guard: Deflect counter"],
+	[&"swords", "", ["weapon_switch"], "Swap weapon, keep the combo"],
+	[&"flame", "", ["character_ability"], "Character ability"],
+	[&"target", "", ["target_lock"], "Lock on"],
+	[&"skull", "", [], "Fill an elite's posture, Issen to execute"],
+]
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = AshUiTheme.make_theme()
+	theme = _make_theme()
 	var bg := ColorRect.new()
-	bg.color = Color(0.035, 0.03, 0.04, 0.96)
+	bg.color = Color(0.035, 0.03, 0.04, 1.0)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	add_child(margin)
+	var across := HBoxContainer.new()
+	margin.add_child(across)
+	var left_gap := Control.new()
+	left_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	across.add_child(left_gap)
 	var outer := VBoxContainer.new()
-	outer.custom_minimum_size = Vector2(700, 0)
-	outer.add_theme_constant_override("separation", 8)
-	center.add_child(outer)
+	outer.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
+	outer.add_theme_constant_override("separation", 10)
+	across.add_child(outer)
+	var right_gap := Control.new()
+	right_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	across.add_child(right_gap)
+
+	var title_row := HBoxContainer.new()
+	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_row.add_theme_constant_override("separation", 14)
+	outer.add_child(title_row)
+	title_row.add_child(AshIcon.make(&"gear", 28.0))
 	var title := Label.new()
 	title.text = "C O N T R O L S   &   S E T T I N G S"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", AshUiTheme.INK)
-	outer.add_child(title)
+	title_row.add_child(title)
 
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(700, 380)
+	_scroll = ScrollContainer.new()
+	var scroll := _scroll
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	outer.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 14)
 	scroll.add_child(list)
 
-	_section(list, "Visuals & Motion")
-	shake_slider = _add_slider(list, "Camera shake", GameSettings.shake_percent(), func(v: float) -> void: GameSettings.set_shake_percent(int(v)))
-	_effects_opt = _add_option(list, "Effects intensity")
-	for n in GameSettings.EFFECTS_NAMES:
-		_effects_opt.add_item(n)
-	_effects_opt.item_selected.connect(func(i: int) -> void: GameSettings.set_effects_level(i))
-	_numbers_button = _add_button(list, "", _toggle_numbers)
-	_rumble_button = _add_button(list, "", _toggle_rumble)
-	_rumble_slider = _add_slider(list, "Rumble intensity", GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)))
-
-	_section(list, "Display")
-	_show_fps_button = _add_button(list, "", _toggle_show_fps)
-	_show_fps_button.name = "ShowFps"
-	_mode_opt = _add_option(list, "Window mode")
-	for n in GameSettings.MODE_NAMES:
-		_mode_opt.add_item(n)
-	_res_opt = _add_option(list, "Resolution (windowed)")
-	_scale_opt = _add_option(list, "3D render scale")
-	for sc in GameSettings.RENDER_SCALES:
-		_scale_opt.add_item("%d%%" % roundi(sc * 100.0))
-	_vsync_opt = _add_option(list, "VSync")
-	_vsync_opt.add_item("On")
-	_vsync_opt.add_item("Off")
-	_fps_opt = _add_option(list, "Max FPS")
-	for f in GameSettings.FPS_OPTIONS:
-		_fps_opt.add_item("Unlimited" if f == 0 else str(f))
-	_mode_opt.item_selected.connect(func(_i: int) -> void: _update_res_enabled())
-	_apply_button = _add_button(list, "Apply display settings", _on_apply_display)
-	_render_label = Label.new()
-	_render_label.modulate = AshUiTheme.MUTED
-	list.add_child(_render_label)
-	_confirm_box = HBoxContainer.new()
-	_confirm_box.add_theme_constant_override("separation", 10)
-	_confirm_box.visible = false
-	list.add_child(_confirm_box)
-	_confirm_label = Label.new()
-	_confirm_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_confirm_box.add_child(_confirm_label)
-	_keep_button = _add_button(_confirm_box, "Keep", _on_keep)
-	_revert_button = _add_button(_confirm_box, "Revert", _on_revert)
-
-	_section(list, "Key bindings")
-	_add_column_heads(list)
-	var group := ""
-	for a in InputSettings.ACTIONS:
-		var wanted := String(KEY_GROUPS.get(a[0], "Other"))
-		if wanted != group:
-			group = wanted
-			var head := Label.new()
-			head.text = AshUiTheme.spaced(group)
-			head.add_theme_font_size_override("font_size", 12)
-			head.add_theme_color_override("font_color", AshUiTheme.EMBER)
-			list.add_child(head)
-		_add_row(list, a[0], a[1])
-
-	_section(list, "Audio")
-	for bus in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
-		_add_volume(list, StringName(bus[0]), bus[1])
-
-	_section(list, "How to play")
-	_howto = Label.new()
-	_howto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_howto.custom_minimum_size = Vector2(580, 0)
-	list.add_child(_howto)
+	_build_visuals(list)
+	_build_display(list)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 14)
+	list.add_child(pair)
+	_build_audio(pair)
+	_build_controller(pair)
+	_build_bindings(list)
+	_build_howto(list)
 
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.modulate = AshUiTheme.GOLD
+	_status.add_theme_color_override("font_color", AshUiTheme.GOLD)
 	outer.add_child(_status)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	outer.add_child(bottom)
-	_reset_button = _add_button(bottom, "Reset to defaults", _on_reset)
+	_reset_button = _add_button(bottom, "Reset to defaults", _on_reset, &"gear")
 	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_back_button = _add_button(bottom, "Back", close)
+	_back_button = _add_button(bottom, "Back", close, &"back")
 	_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	refresh()
 
-func _section(parent: Node, text: String) -> void:
+## Stock theme plus ember sliders (filled track, round grabber).
+func _make_theme() -> Theme:
+	var t := AshUiTheme.make_theme()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.17, 0.125, 0.13)
+	track.set_corner_radius_all(SLIDER_RADIUS)
+	track.content_margin_top = SLIDER_TRACK_PAD
+	track.content_margin_bottom = SLIDER_TRACK_PAD
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = AshUiTheme.EMBER
+	var fill_hot := fill.duplicate() as StyleBoxFlat
+	fill_hot.bg_color = AshUiTheme.EMBER.lightened(SLIDER_HOT_LIGHTEN)
+	t.set_stylebox("slider", "HSlider", track)
+	t.set_stylebox("grabber_area", "HSlider", fill)
+	t.set_stylebox("grabber_area_highlight", "HSlider", fill_hot)
+	var knob := AshStatWidgets.knob_texture(KNOB_PX, AshUiTheme.INK, AshUiTheme.EMBER)
+	var knob_hot := AshStatWidgets.knob_texture(KNOB_PX, Color.WHITE, AshUiTheme.GOLD)
+	t.set_icon("grabber", "HSlider", knob)
+	t.set_icon("grabber_highlight", "HSlider", knob_hot)
+	t.set_icon("grabber_disabled", "HSlider", knob)
+	return t
+
+# ------------------------------------------------------------------ sections
+
+## Card with an icon + title header; returns the body box that follows the header.
+func _card(parent: Node, kind: StringName, title: String) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", AshStatWidgets.card_style())
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 12)
+	panel.add_child(body)
+	var head := HBoxContainer.new()
+	head.name = "Head"
+	head.add_theme_constant_override("separation", 10)
+	body.add_child(head)
+	head.add_child(AshIcon.make(kind, 24.0))
+	var l := Label.new()
+	l.text = title
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", AshUiTheme.INK)
+	head.add_child(l)
+	return body
+
+func _grid(parent: Node, columns: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", CELL_GAP)
+	grid.add_theme_constant_override("v_separation", 10)
+	parent.add_child(grid)
+	return grid
+
+## One setting: icon + short label, the control is added to the returned row by the caller.
+func _cell(grid: Node, kind: StringName, text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	row.add_theme_constant_override("separation", 10)
+	grid.add_child(row)
+	var icon := AshIcon.make(kind, 20.0, AshUiTheme.MUTED)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", 20)
-	l.modulate = AshUiTheme.EMBER
-	parent.add_child(l)
+	l.custom_minimum_size = Vector2(LABEL_WIDTH, 0)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.add_theme_color_override("font_color", AshUiTheme.INK)
+	row.add_child(l)
+	return row
 
-func _add_button(parent: Node, text: String, cb: Callable) -> Button:
+func _build_visuals(list: Node) -> void:
+	var grid := _grid(_card(list, &"sparkle", "Visuals"), 2)
+	shake_slider = _add_slider(_cell(grid, &"waves", "Camera shake"), GameSettings.shake_percent(), func(v: float) -> void: GameSettings.set_shake_percent(int(v)), 10)
+	var effects_row := _cell(grid, &"sparkle", "Effects")
+	_effects_buttons = _add_segmented(effects_row, GameSettings.EFFECTS_NAMES, func(i: int) -> void: GameSettings.set_effects_level(i))
+	_numbers_button = _add_switch(_cell(grid, &"combo", "Damage numbers"), _toggle_numbers)
+
+func _build_display(list: Node) -> void:
+	var body := _card(list, &"monitor", "Display")
+	var grid := _grid(body, 2)
+	_show_fps_button = _add_switch(_cell(grid, &"clock", "Show FPS"), _toggle_show_fps)
+	_show_fps_button.name = "ShowFps"
+	_mode_opt = _add_option(_cell(grid, &"monitor", "Window"))
+	for n in GameSettings.MODE_NAMES:
+		_mode_opt.add_item(n)
+	_res_opt = _add_option(_cell(grid, &"focus", "Resolution"))
+	_scale_opt = _add_option(_cell(grid, &"reach", "Render scale"))
+	for sc in GameSettings.RENDER_SCALES:
+		_scale_opt.add_item("%d%%" % roundi(sc * 100.0))
+	_vsync_switch = _add_switch(_cell(grid, &"check", "VSync"), func() -> void: _set_switch(_vsync_switch, not bool(_vsync_switch.get_meta("on", false))))
+	_fps_opt = _add_option(_cell(grid, &"bolt", "Max FPS"))
+	for f in GameSettings.FPS_OPTIONS:
+		_fps_opt.add_item("Unlimited" if f == 0 else str(f))
+	_mode_opt.item_selected.connect(func(_i: int) -> void: _update_res_enabled())
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 14)
+	body.add_child(footer)
+	_apply_button = _add_button(footer, "Apply", _on_apply_display, &"check")
+	_apply_button.custom_minimum_size.x = 150.0
+	_render_label = Label.new()
+	_render_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	_render_label.add_theme_font_size_override("font_size", 14)
+	_render_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(_render_label)
+	_confirm_box = HBoxContainer.new()
+	_confirm_box.add_theme_constant_override("separation", 10)
+	_confirm_box.visible = false
+	body.add_child(_confirm_box)
+	_confirm_label = Label.new()
+	_confirm_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm_label.add_theme_color_override("font_color", AshUiTheme.GOLD)
+	_confirm_box.add_child(_confirm_label)
+	_keep_button = _add_button(_confirm_box, "Keep", _on_keep, &"check")
+	_revert_button = _add_button(_confirm_box, "Revert", _on_revert, &"back")
+
+func _build_audio(parent: Node) -> void:
+	var grid := _grid(_card(parent, &"waves", "Audio"), 1)
+	for bus in [[&"master", "Master", &"ember"], [&"music", "Music", &"sparkle"], [&"sfx", "SFX", &"star"]]:
+		_add_volume(_cell(grid, bus[2], bus[1]), bus[0])
+
+func _build_controller(parent: Node) -> void:
+	var grid := _grid(_card(parent, &"gamepad", "Controller"), 1)
+	_rumble_button = _add_switch(_cell(grid, &"bolt", "Rumble"), _toggle_rumble)
+	_rumble_slider = _add_slider(_cell(grid, &"gear", "Strength"), GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)), 10)
+
+func _build_bindings(list: Node) -> void:
+	var body := _card(list, &"keyboard", "Key bindings")
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", CELL_GAP)
+	body.add_child(columns)
+	var left := VBoxContainer.new()
+	var right := VBoxContainer.new()
+	for col: VBoxContainer in [left, right]:
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 6)
+		columns.add_child(col)
+	# Groups keep their order and go to whichever column is shorter so the two stay even.
+	var groups: Array[String] = []
+	var members: Dictionary = {}
+	for a in InputSettings.ACTIONS:
+		var wanted := String(KEY_GROUPS.get(a[0], "Other"))
+		if not members.has(wanted):
+			members[wanted] = []
+			groups.append(wanted)
+		(members[wanted] as Array).append(a)
+	var left_rows := 0
+	var right_rows := 0
+	for g in groups:
+		var into_left := left_rows <= right_rows
+		var col := left if into_left else right
+		var count: int = (members[g] as Array).size()
+		_add_group_head(col, g)
+		for a in members[g]:
+			_add_row(col, a[0], a[1])
+		if into_left:
+			left_rows += count
+		else:
+			right_rows += count
+
+func _add_group_head(parent: Node, group: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var head := Label.new()
+	head.text = AshUiTheme.spaced(group)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_theme_font_size_override("font_size", 12)
+	head.add_theme_color_override("font_color", AshUiTheme.EMBER)
+	row.add_child(head)
+	for pair in [[&"keyboard", KEY_WIDTH], [&"gamepad", PAD_WIDTH]]:
+		var holder := CenterContainer.new()
+		holder.custom_minimum_size = Vector2(float(pair[1]), 0)
+		holder.add_child(AshIcon.make(pair[0], 18.0, AshUiTheme.MUTED))
+		row.add_child(holder)
+
+func _build_howto(list: Node) -> void:
+	var body := _card(list, &"book", "How to play")
+	_howto_head = body.get_node("Head") as Control
+	_howto_grid = _grid(body, HOWTO_COLUMNS)
+	_howto_grid.add_theme_constant_override("h_separation", 10)
+
+# ------------------------------------------------------------------ controls
+
+func _add_button(parent: Node, text: String, cb: Callable, kind: StringName = &"") -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 36)
+	b.custom_minimum_size = Vector2(0, 38)
 	b.focus_mode = Control.FOCUS_ALL
+	AshStatWidgets.style_action_button(b, 17)
+	if kind != &"":
+		AshStatWidgets.icon_button(b, kind, 20.0)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	_focusables.append(b)
 	return b
 
-## Volume slider bound to AudioSettings (0..100 %), saved on change.
-func _add_volume(parent: Node, bus: StringName, label: String) -> HSlider:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	var l := Label.new()
-	l.text = label
-	l.custom_minimum_size = Vector2(200, 0)
-	row.add_child(l)
-	var s := HSlider.new()
-	s.min_value = 0
-	s.max_value = 100
-	s.step = 5
-	s.custom_minimum_size = Vector2(0, 32)
-	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.focus_mode = Control.FOCUS_ALL
-	s.value = roundf(AudioSettings.get_volume(bus) * 100.0)
-	row.add_child(s)
-	var pct := Label.new()
-	pct.custom_minimum_size = Vector2(52, 0)
-	pct.text = "%d%%" % int(s.value)
-	row.add_child(pct)
-	s.value_changed.connect(func(v: float) -> void:
-		AudioSettings.set_volume(bus, v / 100.0)
-		pct.text = "%d%%" % int(v))
-	_focusables.append(s)
-	return s
+func _pct_label(value: int) -> Label:
+	var pct := AshStatWidgets.label("%d%%" % value, 15, AshUiTheme.INK)
+	pct.custom_minimum_size = Vector2(PCT_WIDTH, 0)
+	pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pct.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return pct
 
-## 0..100 % slider; `on_change` gets the new value (saved by the caller's setter).
-func _add_slider(parent: Node, label: String, value: int, on_change: Callable) -> HSlider:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	var l := Label.new()
-	l.text = label
-	l.custom_minimum_size = Vector2(200, 0)
-	row.add_child(l)
+func _make_slider(value: int, step: int) -> HSlider:
 	var s := HSlider.new()
 	s.min_value = 0
 	s.max_value = 100
-	s.step = 10
-	s.custom_minimum_size = Vector2(0, 32)
+	s.step = step
+	s.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.focus_mode = Control.FOCUS_ALL
 	s.value = value
+	_focusables.append(s)
+	return s
+
+## Volume slider bound to AudioSettings (0..100 %), saved on change.
+func _add_volume(row: HBoxContainer, bus: StringName) -> HSlider:
+	var s := _make_slider(int(roundf(AudioSettings.get_volume(bus) * 100.0)), 5)
 	row.add_child(s)
-	var pct := Label.new()
-	pct.custom_minimum_size = Vector2(52, 0)
-	pct.text = "%d%%" % value
+	var pct := _pct_label(int(s.value))
+	row.add_child(pct)
+	s.value_changed.connect(func(v: float) -> void:
+		AudioSettings.set_volume(bus, v / 100.0)
+		pct.text = "%d%%" % int(v))
+	return s
+
+## 0..100 % slider; `on_change` gets the new value (saved by the caller's setter).
+func _add_slider(row: HBoxContainer, value: int, on_change: Callable, step: int) -> HSlider:
+	var s := _make_slider(value, step)
+	row.add_child(s)
+	var pct := _pct_label(value)
 	row.add_child(pct)
 	s.value_changed.connect(func(v: float) -> void:
 		on_change.call(v)
 		pct.text = "%d%%" % int(v))
-	_focusables.append(s)
 	return s
 
-func _add_option(parent: Node, label: String) -> OptionButton:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	var l := Label.new()
-	l.text = label
-	l.custom_minimum_size = Vector2(200, 0)
-	row.add_child(l)
+func _add_option(row: HBoxContainer) -> OptionButton:
 	var o := OptionButton.new()
-	o.custom_minimum_size = Vector2(0, 36)
+	o.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	o.focus_mode = Control.FOCUS_ALL
 	row.add_child(o)
 	_focusables.append(o)
 	return o
 
+## Segmented pill group (one focusable button per choice); `on_pick` gets the chosen index.
+func _add_segmented(row: HBoxContainer, names: Array[String], on_pick: Callable) -> Array[Button]:
+	var group := HBoxContainer.new()
+	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group.add_theme_constant_override("separation", 0)
+	row.add_child(group)
+	var buttons: Array[Button] = []
+	for i in names.size():
+		var b := Button.new()
+		b.text = names[i]
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.focus_mode = Control.FOCUS_ALL
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_color_override("font_pressed_color", AshUiTheme.INK)
+		b.add_theme_color_override("font_hover_pressed_color", AshUiTheme.INK)
+		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			b.add_theme_stylebox_override(state, _segment_style(state, i, names.size()))
+		b.pressed.connect(on_pick.bind(i))
+		group.add_child(b)
+		buttons.append(b)
+		_focusables.append(b)
+	return buttons
+
+func _segment_style(state: String, index: int, count: int) -> StyleBoxFlat:
+	var s := AshStatWidgets.chip_style()
+	s.set_corner_radius_all(0)
+	s.corner_radius_top_left = AshStatWidgets.CHIP_RADIUS if index == 0 else 0
+	s.corner_radius_bottom_left = s.corner_radius_top_left
+	s.corner_radius_top_right = AshStatWidgets.CHIP_RADIUS if index == count - 1 else 0
+	s.corner_radius_bottom_right = s.corner_radius_top_right
+	s.content_margin_top = 2.0
+	s.content_margin_bottom = 2.0
+	s.set_border_width_all(1)
+	if state == "pressed" or state == "hover_pressed":
+		s.bg_color = Color(0.5, 0.22, 0.15)
+		s.border_color = AshUiTheme.EMBER
+	elif state == "hover" or state == "focus":
+		s.bg_color = Color(0.2, 0.11, 0.1)
+		s.border_color = AshUiTheme.EMBER
+	return s
+
+## ON/OFF pill switch: text on one side, knob on the other. State lives in meta "on"; `_set_switch` redraws it.
+func _add_switch(row: HBoxContainer, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = SWITCH_SIZE
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_font_size_override("font_size", 13)
+	var knob := Control.new()
+	knob.name = "Knob"
+	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	knob.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	knob.draw.connect(_draw_knob.bind(b, knob))
+	b.add_child(knob)
+	b.pressed.connect(on_press)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	row.add_child(b)
+	_focusables.append(b)
+	_set_switch(b, false)
+	return b
+
+func _set_switch(b: Button, on: bool) -> void:
+	b.set_meta("on", on)
+	b.text = "ON" if on else "OFF"
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT if on else HORIZONTAL_ALIGNMENT_RIGHT
+	b.add_theme_color_override("font_color", AshUiTheme.INK if on else AshUiTheme.MUTED)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(state, _switch_style(state, on))
+	var knob := b.get_node_or_null("Knob") as Control
+	if knob != null:
+		knob.queue_redraw()
+
+func _switch_style(state: String, on: bool) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.set_corner_radius_all(int(SWITCH_SIZE.y * 0.5))
+	s.set_border_width_all(1)
+	s.content_margin_left = SWITCH_PAD
+	s.content_margin_right = SWITCH_PAD
+	s.content_margin_top = 0.0
+	s.content_margin_bottom = 0.0
+	s.bg_color = Color(0.5, 0.22, 0.15) if on else Color(0.1, 0.08, 0.09)
+	s.border_color = AshUiTheme.EMBER if on else AshUiTheme.PANEL_EDGE
+	if state == "hover":
+		s.bg_color = s.bg_color.lightened(0.15)
+	elif state == "focus":
+		s.border_color = AshUiTheme.GOLD
+		s.set_border_width_all(2)
+	return s
+
+func _draw_knob(b: Button, knob: Control) -> void:
+	var on: bool = bool(b.get_meta("on", false))
+	var d := knob.size.y - SWITCH_KNOB_INSET * 2.0
+	var x := knob.size.x - SWITCH_KNOB_INSET - d * 0.5 if on else SWITCH_KNOB_INSET + d * 0.5
+	knob.draw_circle(Vector2(x, knob.size.y * 0.5), d * 0.5, AshUiTheme.INK if on else AshUiTheme.MUTED)
+
 func _add_row(parent: Node, action: String, friendly: String) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	row.add_theme_constant_override("separation", 8)
 	parent.add_child(row)
 	var name_label := Label.new()
 	name_label.text = friendly
-	name_label.custom_minimum_size = Vector2(190, 0)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_label.add_theme_color_override("font_color", AshUiTheme.INK)
 	row.add_child(name_label)
-	var key_label := Label.new()
-	key_label.custom_minimum_size = Vector2(70, 0)
-	row.add_child(key_label)
-	var btn := _add_button(row, "Rebind", _start_listening.bind(action))
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.custom_minimum_size.x = BIND_BUTTON_WIDTH
-	var pad_label := Label.new()
-	pad_label.custom_minimum_size = Vector2(120, 0)
-	pad_label.modulate = AshUiTheme.MUTED
-	row.add_child(pad_label)
-	var pad_btn := _add_button(row, "Pad", _start_listening.bind(action, true))
-	pad_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad_btn.custom_minimum_size.x = BIND_BUTTON_WIDTH
-	_rows[action] = {"key": key_label, "button": btn, "pad": pad_label, "pad_button": pad_btn}
+	var btn := _add_cap(row, KEY_WIDTH, _start_listening.bind(action), "Click, then press a key")
+	var pad_btn := _add_cap(row, PAD_WIDTH, _start_listening.bind(action, true), "Click, then press a gamepad button")
+	_rows[action] = {"button": btn, "pad_button": pad_btn}
 
-## Column captions above the binding rows; the spacers copy the row's column widths so the captions line up.
-func _add_column_heads(parent: Node) -> void:
-	var row := HBoxContainer.new()
-	row.name = "ColumnHeads"
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	for col in [["", 190.0, false], ["KEY", 70.0, false], ["", BIND_BUTTON_WIDTH, true], ["PAD", 120.0, false], ["", BIND_BUTTON_WIDTH, true]]:
-		var l := Label.new()
-		l.text = String(col[0])
-		l.custom_minimum_size = Vector2(float(col[1]), 0)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if col[2] else Control.SIZE_FILL
-		l.add_theme_font_size_override("font_size", 11)
-		l.add_theme_color_override("font_color", AshUiTheme.MUTED)
-		row.add_child(l)
+## Rebind button drawn as a key cap; its text is the current binding.
+func _add_cap(row: Node, width: float, cb: Callable, tip: String) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(width, ROW_HEIGHT - 4.0)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.focus_mode = Control.FOCUS_ALL
+	b.tooltip_text = tip
+	b.clip_text = true
+	AshStatWidgets.style_keycap_button(b, 15)
+	b.pressed.connect(cb)
+	row.add_child(b)
+	_focusables.append(b)
+	return b
 
 func is_listening() -> bool:
 	return _listening_action != ""
@@ -291,7 +538,16 @@ func open() -> void:
 	_listening_action = ""
 	_status.text = ""
 	refresh()
-	_focusables[0].grab_focus.call_deferred()
+	_focus_first.call_deferred()
+
+## Focus the first control and show the top of the list (follow_focus would otherwise leave it scrolled mid-way).
+func _focus_first() -> void:
+	_scroll.follow_focus = false
+	_focusables[0].grab_focus()
+	_scroll.scroll_vertical = 0
+	await get_tree().process_frame
+	_scroll.scroll_vertical = 0
+	_scroll.follow_focus = true
 
 func close() -> void:
 	_listening_action = ""
@@ -301,22 +557,61 @@ func close() -> void:
 func refresh() -> void:
 	for action in _rows:
 		var r: Dictionary = _rows[action]
-		(r["key"] as Label).text = InputSettings.get_binding_text(action)
 		var key_wait: bool = action == _listening_action and not _listening_pad
 		var pad_wait: bool = action == _listening_action and _listening_pad
-		(r["button"] as Button).text = "Press a key..." if key_wait else "Rebind"
-		(r["pad"] as Label).text = InputSettings.get_pad_text(action)
+		var key_text := InputSettings.get_binding_text(action)
+		(r["button"] as Button).text = "..." if key_wait else (DASH if key_text.begins_with("(") else key_text)
+		var pad_text := InputSettings.get_pad_text(action).trim_prefix("Pad ")
 		var pad_button := r["pad_button"] as Button
-		pad_button.text = "Press..." if pad_wait else "Pad"
+		pad_button.text = "..." if pad_wait else (DASH if pad_text.begins_with("(") else pad_text)
 		pad_button.disabled = not InputSettings.is_pad_rebindable(action)
 	_refresh_display()
 	_refresh_show_fps()
 	shake_slider.set_value_no_signal(GameSettings.shake_percent())
-	_effects_opt.select(GameSettings.effects_level())
-	_numbers_button.text = "Damage numbers: %s (click to change)" % ("On" if GameSettings.damage_numbers_enabled() else "Off")
-	_rumble_button.text = "Gamepad rumble: %s (click to change)" % ("On" if GameSettings.rumble_enabled() else "Off")
+	for i in _effects_buttons.size():
+		_effects_buttons[i].set_pressed_no_signal(i == GameSettings.effects_level())
+	_set_switch(_numbers_button, GameSettings.damage_numbers_enabled())
+	_set_switch(_rumble_button, GameSettings.rumble_enabled())
 	_rumble_slider.set_value_no_signal(GameSettings.rumble_percent())
-	_howto.text = how_to_text()
+	_rebuild_howto()
+
+## Cheat-sheet tiles (icon, key caps, short caption); rebuilt on refresh so the caps follow rebinds.
+func _rebuild_howto() -> void:
+	for child in _howto_grid.get_children():
+		_howto_grid.remove_child(child)
+		child.free()
+	_howto_head.tooltip_text = how_to_text()
+	for tile: Array in CHEAT_SHEET:
+		var panel := PanelContainer.new()
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel.add_theme_stylebox_override("panel", AshStatWidgets.chip_style())
+		_howto_grid.add_child(panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		panel.add_child(row)
+		var icon := AshIcon.make(tile[0], 26.0)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 2)
+		row.add_child(col)
+		var caps := HBoxContainer.new()
+		caps.add_theme_constant_override("separation", 4)
+		if not (tile[2] as Array).is_empty():
+			col.add_child(caps)
+		if String(tile[1]) != "":
+			var lead := AshStatWidgets.label(String(tile[1]), 12, AshUiTheme.MUTED)
+			lead.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			caps.add_child(lead)
+		for action in tile[2]:
+			caps.add_child(AshStatWidgets.keycap(InputSettings.get_binding_text(action), 13))
+		var caption := AshStatWidgets.label(String(tile[3]), 13, AshUiTheme.MUTED)
+		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caption.custom_minimum_size = Vector2(120.0, 0)
+		col.add_child(caption)
+		if (tile[2] as Array).is_empty():
+			caps.free()
 
 static func how_to_text() -> String:
 	var j := InputSettings.get_binding_text("attack")
@@ -339,6 +634,7 @@ static func how_to_text() -> String:
 		"CHARACTERS: %s uses Kagari's Sigil Ward to slow enemies. Her perfect guards heal. Kane has no active ability; his execution slow-motion lasts longer." % InputSettings.get_binding_text("character_ability"),
 		"Esc pauses.",
 	])
+
 
 func _start_listening(action: String, pad := false) -> void:
 	_listening_action = action
@@ -371,7 +667,7 @@ func _refresh_display() -> void:
 		sel = i
 	_res_opt.select(sel)
 	_scale_opt.select(maxi(GameSettings.RENDER_SCALES.find(float(d["render_scale"])), 0))
-	_vsync_opt.select(0 if bool(d["vsync"]) else 1)
+	_set_switch(_vsync_switch, bool(d["vsync"]))
 	_fps_opt.select(maxi(GameSettings.FPS_OPTIONS.find(int(d["max_fps"])), 0))
 	_update_res_enabled()
 	_render_label.text = GameSettings.rendering_text()
@@ -389,7 +685,7 @@ func pending_display() -> Dictionary:
 		"window_mode": _mode_opt.selected,
 		"resolution": res,
 		"render_scale": GameSettings.RENDER_SCALES[_scale_opt.selected],
-		"vsync": _vsync_opt.selected == 0,
+		"vsync": bool(_vsync_switch.get_meta("on", false)),
 		"max_fps": GameSettings.FPS_OPTIONS[_fps_opt.selected],
 	}
 
@@ -441,7 +737,7 @@ func _toggle_numbers() -> void:
 	refresh()
 
 func _refresh_show_fps() -> void:
-	_show_fps_button.text = "Show FPS: %s" % ("On" if GameSettings.show_fps_enabled() else "Off")
+	_set_switch(_show_fps_button, GameSettings.show_fps_enabled())
 
 func _toggle_show_fps() -> void:
 	GameSettings.set_show_fps_enabled(not GameSettings.show_fps_enabled())

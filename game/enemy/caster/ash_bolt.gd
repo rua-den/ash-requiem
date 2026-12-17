@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	if _halo != null:
 		_halo.scale = Vector3.ONE * pulse
 	life -= delta
-	if life <= 0.0 or Vector2(global_position.x, global_position.z).length() > arena_radius:
+	if life <= 0.0 or AshEnemyMotion.edge_distance(global_position) > arena_radius:
 		queue_free()
 		return
 	var motor := _player_motor()

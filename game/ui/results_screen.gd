@@ -1,16 +1,20 @@
 class_name AshResultsScreen
 extends CanvasLayer
-## End-of-run overlay (VICTORY or DEFEAT). Built in code with the shared ink/ember theme.
+## End-of-run overlay (VICTORY or DEFEAT). Built in code with the shared ink/ember theme: a big rank seal, a grid of
+## icon stat tiles, the records line and the skill tree income. Mostly pictures, very little prose.
 
 signal restart_requested
 signal menu_requested
 signal retry_requested
+
+const ICON := preload("res://game/ui/icons/ash_icon.gd")
 
 var restart_button: Button
 var menu_button: Button
 ## Semantic alias for the secondary defeat action; the same button is reused for victory.
 var retry_button: Button
 var title_label: Label
+## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
 ## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
 var economy_box: VBoxContainer
@@ -25,46 +29,95 @@ var hero: AshHeroPreview
 const INPUT_GRACE_SECONDS := 0.6
 var _shown_msec := 0
 var _panel: PanelContainer
-var _stats_box: VBoxContainer
+var _stats_grid: GridContainer
+var _seal: PanelContainer
 var _defeat := false
+var _defeat_reason_row: HBoxContainer
 var _defeat_reason_label: Label
+var _defeat_tip_row: HBoxContainer
 var _defeat_tip_label: Label
+## Stat key -> the tile (icon + number + caption) that holds `rows[key]`.
+var _tiles: Dictionary = {}
+var _restart_icon: Control
+var _menu_icon: Control
+## Caption of the run time: a lost run was survived, not cleared.
+var _time_name_label: Label
 const HERO_PANEL_GAP := 16.0
 const HERO_WIDTH_FRACTION := 0.24
 const HERO_MIN_WIDTH := 180.0
 const HERO_MAX_WIDTH := 400.0
+const PANEL_WIDTH := 620.0
+const SEAL_SIZE := 132.0
+const SEAL_FONT := 84
+const SEAL_FONT_WIDE := 60
+const TILE_ICON_SIZE := 30.0
+const TILE_VALUE_FONT := 32
+const TILE_CAPTION_FONT := 12
+const WIDE_GRID_COLUMNS := 4
+const GRID_COLUMNS := 3
+const TILE_FILL := Color(0.07, 0.05, 0.06, 0.88)
+const CHIP_FILL := Color(0.1, 0.07, 0.08, 0.92)
+## key, icon, caption, icon colour. Order is the grid order on victory.
+const STATS: Array = [
+	["combo", &"combo", "COMBO", AshUiTheme.EMBER],
+	["true", &"slash", "TRUE ISSEN", AshUiTheme.GOLD],
+	["deflect", &"slash", "DEFLECT ISSEN", AshUiTheme.EMBER],
+	["chain", &"slash", "CHAIN ISSEN", AshUiTheme.INK],
+	["damage", &"drop", "DAMAGE", AshUiTheme.CRIMSON],
+	["time", &"clock", "CLEAR TIME", AshUiTheme.MUTED],
+	["wave", &"waves", "WAVE", AshUiTheme.EMBER],
+	["kills", &"skull", "KILLS", AshUiTheme.INK],
+]
 
 func _init() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 
-## Row caption of the run time: a lost run was survived, not cleared.
-var _time_name_label: Label
+## The tile (icon, number, caption) of one stat key; `rows[key]` is its value Label.
+func tile_of(key: String) -> Control:
+	return _tiles.get(key) as Control
+
+## Number of stat tiles currently shown in the grid.
+func visible_tile_count() -> int:
+	var count := 0
+	for tile in _stats_grid.get_children():
+		if (tile as Control).visible:
+			count += 1
+	return count
 
 func show_results(stats: Dictionary) -> void:
 	_build_once()
 	var defeat := String(stats.get("outcome", "")) == "DEFEAT"
+	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	title_label.text = AshUiTheme.spaced(String(stats.get("outcome", "RESULTS")))
-	title_label.add_theme_color_override("font_color", AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD)
+	title_label.add_theme_color_override("font_color", accent)
+	_style_seal(accent)
 	var t := float(stats.get("time", 0.0))
-	_put("rank", String(stats.get("rank", "D")))
+	var rank := String(stats.get("rank", "D"))
+	_put("rank", rank)
+	(rows["rank"] as Label).add_theme_font_size_override("font_size", SEAL_FONT if rank.length() <= 1 else SEAL_FONT_WIDE)
+	(rows["rank"] as Label).add_theme_color_override("font_color", accent)
 	_put("combo", str(int(stats.get("max_combo", 0))))
 	_put("true", str(int(stats.get("issen_true", 0))))
 	_put("deflect", str(int(stats.get("issen_deflect", 0))))
 	_put("chain", str(int(stats.get("issen_chain", 0))))
 	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
 	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
-	_time_name_label.text = "SURVIVAL TIME" if defeat else "CLEAR TIME"
+	_time_name_label.text = "SURVIVED" if defeat else "CLEAR TIME"
 	_put("kills", str(int(stats.get("kills", 0))))
 	_put("wave", str(int(stats.get("wave", 0))))
+	_defeat_reason_row.visible = defeat
+	_defeat_tip_row.visible = defeat
 	_defeat_reason_label.visible = defeat
 	_defeat_tip_label.visible = defeat
 	_defeat_reason_label.text = String(stats.get("defeat_reason", "DEFEATED"))
-	_defeat_tip_label.text = "TIP: %s" % String(stats.get("defeat_tip", "Read the attack cue, then dodge or guard."))
+	var tip := String(stats.get("defeat_tip", "Read the attack cue, then dodge or guard."))
+	_defeat_tip_label.text = tip
+	_defeat_tip_label.tooltip_text = tip
 	for key in ["true", "deflect", "chain"]:
 		var value := int(stats.get("issen_%s" % key, 0))
-		(rows[key] as Label).get_parent().visible = not defeat or value > 0
+		tile_of(key).visible = not defeat or value > 0
 	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
 	hero.set_dimmed(defeat)
@@ -73,13 +126,14 @@ func show_results(stats: Dictionary) -> void:
 	# Defeat deliberately defaults to the loadout path; Retry is available but never the
 	# accidental accept target. Victory keeps the established restart/menu ordering.
 	_defeat = defeat
-	# Defeat prioritizes the run context beside the cause/tip. Victory retains the
-	# established summary order so the two result states do not drift.
-	if _stats_box != null and rows.has("wave"):
-		var wave_row := (rows["wave"] as Label).get_parent()
-		_stats_box.move_child(wave_row, 3 if defeat else 10)
+	# Defeat prioritizes the run context (wave reached) first; victory keeps the established tile order.
+	_stats_grid.move_child(tile_of("wave"), 0 if defeat else _stats_grid.get_child_count() - 1)
+	# 5 or 6 tiles sit best in three columns; 4, 7 and 8 fill four columns without a lonely tile.
+	_stats_grid.columns = GRID_COLUMNS if visible_tile_count() in [5, 6] else WIDE_GRID_COLUMNS
 	restart_button.text = "MAIN MENU" if defeat else "RESTART"
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
+	_restart_icon.set("kind", &"exit" if defeat else &"play")
+	_menu_icon.set("kind", &"play" if defeat else &"exit")
 	restart_button.grab_focus.call_deferred()
 
 ## BEST line from `stats["record"]` (see RunRecords.settle): the standing best after this run, plus NEW BEST on a record.
@@ -89,8 +143,8 @@ func _show_best(record: Dictionary) -> void:
 	best_label.text = text
 	new_best_label.visible = best_row.visible and bool(record.get("is_new_best", false))
 
-## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
-## `vows` = the ids of the Vows taken this run (empty without any): shown with the multiplier they paid.
+## Cinders and Mastery, only with the skill tree flag on and a settled run (`stats["economy"]`).
+## `vows` = the ids of the Vows taken this run (empty without any): shown as chips with the multiplier they paid.
 func _show_economy(economy: Dictionary, vows: Array) -> void:
 	for child in economy_box.get_children():
 		economy_box.remove_child(child)
@@ -99,48 +153,54 @@ func _show_economy(economy: Dictionary, vows: Array) -> void:
 	if not economy_box.visible:
 		return
 	var bank: Dictionary = economy.get("cinders", {})
-	_economy_row("CINDERS", "+%d" % int(bank.get("total", 0)), AshUiTheme.GOLD)
 	var vow_permille := int(bank.get("vow_permille", 1000))
-	_economy_note("%d souls value x%d, x%.2f style%s, %s" % [int(bank.get("base", 0)), int(bank.get("per_value", 1)), float(bank.get("rank_permille", 1000)) / 1000.0,
-		", x%.2f vows" % (float(vow_permille) / 1000.0) if not vows.is_empty() else "",
-		"win" if int(bank.get("loss_permille", 1000)) >= 1000 else "loss pays half"])
+	var cinders_row := HBoxContainer.new()
+	cinders_row.add_theme_constant_override("separation", 10)
+	cinders_row.tooltip_text = "%d souls value x%d" % [int(bank.get("base", 0)), int(bank.get("per_value", 1))]
+	economy_box.add_child(cinders_row)
+	cinders_row.add_child(ICON.make(&"ember", 30.0, AshUiTheme.GOLD))
+	cinders_row.add_child(_label("CINDERS", 14, AshUiTheme.MUTED, false))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cinders_row.add_child(spacer)
+	cinders_row.add_child(_label("+%d" % int(bank.get("total", 0)), 34, AshUiTheme.GOLD, true))
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
+	economy_box.add_child(chips)
+	chips.add_child(_chip(&"star", "STYLE x%.2f" % (float(bank.get("rank_permille", 1000)) / 1000.0), AshUiTheme.GOLD))
 	if not vows.is_empty():
-		_economy_row("VOWS", "x%.2f" % (float(vow_permille) / 1000.0), AshUiTheme.EMBER)
-		var names: Array[String] = []
+		chips.add_child(_chip(&"flame", "VOWS x%.2f" % (float(vow_permille) / 1000.0), AshUiTheme.EMBER))
 		for id: Variant in vows:
 			var vow := VowSet.shared().find(StringName(id))
-			names.append(vow.display_name if vow != null else String(id))
-		_economy_note(", ".join(names))
+			chips.add_child(_chip(VowPicker.icon_for(StringName(id)), vow.display_name if vow != null else String(id), AshUiTheme.MUTED))
+	if int(bank.get("loss_permille", 1000)) < 1000:
+		chips.add_child(_chip(&"skull", "LOSS PAYS HALF", AshUiTheme.CRIMSON))
 	var mastery: Dictionary = economy.get("mastery", {})
+	var grid := HBoxContainer.new()
+	grid.add_theme_constant_override("separation", 8)
+	economy_box.add_child(grid)
 	for style: StringName in SkillNode.STYLE_NAMES:
 		var entry: Dictionary = mastery.get(String(style), {})
-		var text := "+%d xp" % int(entry.get("xp", 0))
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 0)
+		var cell_style := AshUiTheme.style(TILE_FILL, AshUiTheme.EMBER, 2)
+		cell_style.content_margin_left = 10.0
+		var cell_panel := PanelContainer.new()
+		cell_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell_panel.add_theme_stylebox_override("panel", cell_style)
+		cell_panel.add_child(cell)
+		grid.add_child(cell_panel)
+		cell.add_child(_label("%s MASTERY" % String(style).to_upper(), 11, AshUiTheme.MUTED, false))
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		cell.add_child(line)
+		line.add_child(_label("+%d xp" % int(entry.get("xp", 0)), 20, AshUiTheme.INK))
 		if int(entry.get("rank", 0)) > int(entry.get("rank_before", 0)):
-			text += "  RANK %d" % int(entry.get("rank", 0))
-		_economy_row("%s MASTERY" % String(style).to_upper(), text, AshUiTheme.INK)
-
-func _economy_row(label: String, value: String, color: Color) -> void:
-	var row := HBoxContainer.new()
-	economy_box.add_child(row)
-	var name_label := Label.new()
-	name_label.text = label
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.add_theme_font_size_override("font_size", 18)
-	name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
-	row.add_child(name_label)
-	var value_label := Label.new()
-	value_label.text = value
-	value_label.add_theme_font_size_override("font_size", 22)
-	value_label.add_theme_color_override("font_color", color)
-	row.add_child(value_label)
-
-func _economy_note(text: String) -> void:
-	var note := Label.new()
-	note.text = text
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	note.add_theme_font_size_override("font_size", 14)
-	note.add_theme_color_override("font_color", AshUiTheme.MUTED)
-	economy_box.add_child(note)
+			var up := _label("RANK %d" % int(entry.get("rank", 0)), 12, AshUiTheme.GOLD)
+			up.add_theme_stylebox_override("normal", _pill_style(AshUiTheme.GOLD))
+			line.add_child(up)
 
 func accepting_input() -> bool:
 	return visible and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
@@ -167,6 +227,85 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _put(key: String, value: String) -> void:
 	(rows[key] as Label).text = value
 
+# ------------------------------------------------------------------ building blocks
+
+func _label(text: String, font_size: int, color: Color, serif: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	if serif:
+		l.add_theme_font_override("font", AshUiTheme.serif())
+	return l
+
+func _pill_style(color: Color) -> StyleBoxFlat:
+	var s := AshUiTheme.style(Color(color.r, color.g, color.b, 0.16), color, 1, 1)
+	s.set_corner_radius_all(10)
+	s.content_margin_left = 9.0
+	s.content_margin_right = 9.0
+	s.content_margin_top = 1.0
+	s.content_margin_bottom = 1.0
+	return s
+
+## Small rounded tag: icon + short text (a multiplier, a Vow name).
+func _chip(kind: StringName, text: String, color: Color) -> PanelContainer:
+	var chip := PanelContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := AshUiTheme.style(CHIP_FILL, Color(color.r, color.g, color.b, 0.6), 1, 1)
+	look.set_corner_radius_all(12)
+	look.content_margin_left = 8.0
+	look.content_margin_right = 10.0
+	look.content_margin_top = 3.0
+	look.content_margin_bottom = 3.0
+	chip.add_theme_stylebox_override("panel", look)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 6)
+	chip.add_child(row)
+	row.add_child(ICON.make(kind, 16.0, color))
+	row.add_child(_label(text, 13, AshUiTheme.INK))
+	return chip
+
+## One stat: icon, big number, tiny caption. Returns the tile; `value_out[0]` is the number Label.
+func _tile(icon_kind: StringName, caption: String, color: Color, value_out: Array, caption_out: Array) -> PanelContainer:
+	var tile := PanelContainer.new()
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var look := AshUiTheme.style(TILE_FILL, color, 3)
+	look.content_margin_left = 12.0
+	look.content_margin_top = 8.0
+	look.content_margin_bottom = 8.0
+	tile.add_theme_stylebox_override("panel", look)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 10)
+	tile.add_child(row)
+	var icon: Control = ICON.make(icon_kind, TILE_ICON_SIZE, color)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", -4)
+	row.add_child(col)
+	var value := _label("0", TILE_VALUE_FONT, AshUiTheme.INK, true)
+	col.add_child(value)
+	var cap := _label(caption, TILE_CAPTION_FONT, AshUiTheme.MUTED)
+	col.add_child(cap)
+	value_out.append(value)
+	caption_out.append(cap)
+	return tile
+
+func _style_seal(accent: Color) -> void:
+	var look := StyleBoxFlat.new()
+	look.bg_color = Color(0.07, 0.05, 0.06, 0.96)
+	look.border_color = accent
+	look.set_border_width_all(4)
+	look.set_corner_radius_all(int(SEAL_SIZE * 0.5))
+	look.shadow_color = Color(accent.r, accent.g, accent.b, 0.4)
+	look.shadow_size = 26
+	_seal.add_theme_stylebox_override("panel", look)
+
 func _build_once() -> void:
 	if restart_button != null:
 		return
@@ -187,79 +326,102 @@ func _build_once() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel = PanelContainer.new()
-	var panel := _panel
-	panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
-	center.add_child(panel)
+	_panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
+	center.add_child(_panel)
 	var box := VBoxContainer.new()
-	_stats_box = box
-	box.custom_minimum_size = Vector2(420, 0)
-	box.add_theme_constant_override("separation", 8)
-	panel.add_child(box)
-	title_label = Label.new()
-	title_label.add_theme_font_override("font", AshUiTheme.serif())
-	title_label.add_theme_font_size_override("font_size", 44)
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title_label)
-	_defeat_reason_label = Label.new()
-	_defeat_reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_defeat_reason_label.add_theme_font_size_override("font_size", 19)
-	_defeat_reason_label.add_theme_color_override("font_color", AshUiTheme.CRIMSON)
-	_defeat_reason_label.visible = false
-	box.add_child(_defeat_reason_label)
-	_defeat_tip_label = Label.new()
-	_defeat_tip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_defeat_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_defeat_tip_label.add_theme_font_size_override("font_size", 16)
-	_defeat_tip_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
-	_defeat_tip_label.visible = false
-	box.add_child(_defeat_tip_label)
-	for entry in [["rank", "HIGHEST STYLE"], ["combo", "MAX COMBO"], ["true", "TRUE ISSEN"],
-			["deflect", "DEFLECT ISSEN"], ["chain", "CHAIN ISSEN"], ["damage", "DAMAGE TAKEN"],
-			["time", "CLEAR TIME"], ["wave", "WAVE REACHED"], ["kills", "KILLS"]]:
-		var row := HBoxContainer.new()
-		box.add_child(row)
-		var name_label := Label.new()
-		name_label.text = entry[1]
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.add_theme_font_size_override("font_size", 18)
-		name_label.add_theme_color_override("font_color", AshUiTheme.MUTED)
-		row.add_child(name_label)
-		if entry[0] == "time":
-			_time_name_label = name_label
-		var value := Label.new()
-		value.add_theme_font_size_override("font_size", 22)
-		value.add_theme_color_override("font_color", AshUiTheme.INK)
-		row.add_child(value)
-		rows[entry[0]] = value
+	box.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
+	box.add_theme_constant_override("separation", 12)
+	_panel.add_child(box)
+
+	# Header: the rank seal beside the title, the cause of defeat and the records line.
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 22)
+	box.add_child(header)
+	var seal_col := VBoxContainer.new()
+	seal_col.add_theme_constant_override("separation", 4)
+	header.add_child(seal_col)
+	_seal = PanelContainer.new()
+	_seal.custom_minimum_size = Vector2(SEAL_SIZE, SEAL_SIZE)
+	seal_col.add_child(_seal)
+	var rank_label := _label("D", SEAL_FONT, AshUiTheme.GOLD, true)
+	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rank_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_seal.add_child(rank_label)
+	rows["rank"] = rank_label
+	var seal_caption := _label("STYLE", 11, AshUiTheme.MUTED)
+	seal_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	seal_col.add_child(seal_caption)
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	titles.add_theme_constant_override("separation", 8)
+	header.add_child(titles)
+	title_label = _label("", 48, AshUiTheme.GOLD, true)
+	titles.add_child(title_label)
+	_defeat_reason_row = HBoxContainer.new()
+	_defeat_reason_row.add_theme_constant_override("separation", 8)
+	_defeat_reason_row.visible = false
+	titles.add_child(_defeat_reason_row)
+	_defeat_reason_row.add_child(ICON.make(&"skull", 22.0, AshUiTheme.CRIMSON))
+	_defeat_reason_label = _label("", 18, AshUiTheme.CRIMSON)
+	_defeat_reason_label.clip_text = true
+	_defeat_reason_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defeat_reason_row.add_child(_defeat_reason_label)
 	best_row = HBoxContainer.new()
 	best_row.visible = false
-	box.add_child(best_row)
-	var best_name := Label.new()
-	best_name.text = "BEST"
-	best_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	best_name.add_theme_font_size_override("font_size", 18)
-	best_name.add_theme_color_override("font_color", AshUiTheme.MUTED)
-	best_row.add_child(best_name)
-	new_best_label = Label.new()
-	new_best_label.text = "NEW BEST"
-	new_best_label.visible = false
-	new_best_label.add_theme_font_size_override("font_size", 16)
-	new_best_label.add_theme_color_override("font_color", AshUiTheme.GOLD)
-	best_row.add_child(new_best_label)
-	best_label = Label.new()
-	best_label.add_theme_font_size_override("font_size", 22)
-	best_label.add_theme_color_override("font_color", AshUiTheme.INK)
+	best_row.add_theme_constant_override("separation", 8)
+	titles.add_child(best_row)
+	best_row.add_child(ICON.make(&"star", 20.0, AshUiTheme.GOLD))
+	best_row.add_child(_label("BEST", 14, AshUiTheme.MUTED))
+	best_label = _label("", 22, AshUiTheme.INK, true)
 	best_row.add_child(best_label)
+	new_best_label = _label("NEW BEST", 13, AshUiTheme.GOLD)
+	new_best_label.add_theme_stylebox_override("normal", _pill_style(AshUiTheme.GOLD))
+	new_best_label.visible = false
+	best_row.add_child(new_best_label)
+
+	# Stat tiles: icon, number, caption.
+	_stats_grid = GridContainer.new()
+	_stats_grid.columns = GRID_COLUMNS
+	_stats_grid.add_theme_constant_override("h_separation", 8)
+	_stats_grid.add_theme_constant_override("v_separation", 8)
+	box.add_child(_stats_grid)
+	for entry: Array in STATS:
+		var value_out: Array = []
+		var caption_out: Array = []
+		var tile := _tile(entry[1], entry[2], entry[3], value_out, caption_out)
+		_stats_grid.add_child(tile)
+		rows[entry[0]] = value_out[0]
+		_tiles[entry[0]] = tile
+		if entry[0] == "time":
+			_time_name_label = caption_out[0]
+
+	# Defeat tip: one short line behind an icon, the full text on hover.
+	_defeat_tip_row = HBoxContainer.new()
+	_defeat_tip_row.visible = false
+	_defeat_tip_row.add_theme_constant_override("separation", 8)
+	box.add_child(_defeat_tip_row)
+	_defeat_tip_row.add_child(ICON.make(&"book", 18.0, AshUiTheme.MUTED))
+	_defeat_tip_label = _label("", 15, AshUiTheme.MUTED)
+	_defeat_tip_label.clip_text = true
+	_defeat_tip_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_defeat_tip_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_defeat_tip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defeat_tip_label.visible = false
+	_defeat_tip_row.add_child(_defeat_tip_label)
+
 	economy_box = VBoxContainer.new()
-	economy_box.add_theme_constant_override("separation", 4)
+	economy_box.add_theme_constant_override("separation", 8)
 	economy_box.visible = false
 	box.add_child(economy_box)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 10)
+	gap.custom_minimum_size = Vector2(0, 4)
 	box.add_child(gap)
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
 	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
 	retry_button = menu_button
+	_restart_icon = _button_icon(restart_button, &"play")
+	_menu_icon = _button_icon(menu_button, &"exit")
 	restart_button.focus_neighbor_bottom = restart_button.get_path_to(menu_button)
 	restart_button.focus_neighbor_top = restart_button.get_path_to(menu_button)
 	menu_button.focus_neighbor_bottom = menu_button.get_path_to(restart_button)
@@ -290,6 +452,20 @@ func _button(parent: Node, text: String, callback: Callable) -> Button:
 			callback.call())
 	parent.add_child(b)
 	return b
+
+## A glyph pinned to the right edge of a button.
+func _button_icon(button: Button, kind: StringName) -> Control:
+	var icon: Control = ICON.make(kind, 24.0, AshUiTheme.EMBER)
+	button.add_child(icon)
+	icon.anchor_left = 1.0
+	icon.anchor_right = 1.0
+	icon.anchor_top = 0.5
+	icon.anchor_bottom = 0.5
+	icon.offset_left = -42.0
+	icon.offset_right = -18.0
+	icon.offset_top = -12.0
+	icon.offset_bottom = 12.0
+	return icon
 
 func _on_primary_pressed() -> void:
 	if _defeat:

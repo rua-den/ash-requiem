@@ -226,7 +226,7 @@ func _test_reference_config() -> Array:
 		issues.append("engine build expected stable official actual=%s" % version.get("string", "unknown"))
 	if not String(version.get("hash", "")).begins_with("ed1daf0bf"):
 		issues.append("engine hash expected prefix ed1daf0bf actual=%s" % version.get("hash", ""))
-	_expect_setting(issues, "application/run/main_scene", "res://bootstrap/main.tscn")
+	_expect_setting(issues, "application/run/main_scene", "res://game/ui/main_menu.tscn")
 	_expect_setting(issues, "application/run/max_fps", 60)
 	_expect_setting(issues, "display/window/size/viewport_width", 1280)
 	_expect_setting(issues, "display/window/size/viewport_height", 720)

@@ -13,12 +13,21 @@ const EMBER := AshUiTheme.EMBER
 const GOLD := AshUiTheme.GOLD
 const DIM := Color(0.58, 0.53, 0.53)
 const STYLE_ORDER: Array[SkillNode.Style] = [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]
+const ICON := preload("res://game/ui/icons/ash_icon.gd")
+## Tooltip copy of the Style header; the column itself shows a glyph and the name only.
 const STYLE_BLURB: Dictionary = {
 	SkillNode.Style.EDGE: "offense, air, weapons",
 	SkillNode.Style.VIGIL: "guard, Issen, survival",
 	SkillNode.Style.PYRE: "souls, style",
 }
-## One line per Style: how Mastery xp is earned (mirrors MasteryTracker).
+const STYLE_ICONS: Dictionary = {
+	SkillNode.Style.EDGE: &"sword",
+	SkillNode.Style.VIGIL: &"shield",
+	SkillNode.Style.PYRE: &"flame",
+}
+const STYLE_ICON_SIZE := 26.0
+const KEYCAP_FILL := Color(0.1, 0.075, 0.085, 0.95)
+## One line per Style: how Mastery xp is earned (mirrors MasteryTracker). Shown as the Mastery tooltip.
 const MASTERY_HINT: Dictionary = {
 	SkillNode.Style.EDGE: "Earned by variety and aerial hits",
 	SkillNode.Style.VIGIL: "Earned by perfect guards and Issen",
@@ -143,7 +152,8 @@ var _body: HBoxContainer
 var _built := false
 var _respec_armed := false
 var _action_buttons: Array[Button] = []
-## Style -> {rank: Label, bar: ProgressBar, xp: Label, ranks: Label, hint: Label} of the Mastery panel in each column header.
+## Style -> {panel: PanelContainer, rank: Label, bar: ProgressBar, xp: Label} of the Mastery panel in each column header.
+## The panel tooltip carries the rank thresholds and how xp is earned.
 var mastery_ui: Dictionary = {}
 var graph_canvases: Dictionary = {}
 ## Style -> Mastery rank the player has already seen; nodes unlocked above it carry a NEW tag. Rank 0 = every rank-gated
@@ -268,11 +278,13 @@ func _build_ui() -> void:
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_theme_constant_override("separation", 24)
 	root.add_child(header)
+	header.add_child(ICON.make(&"tree", 34.0, EMBER))
 	header.add_child(AshStatWidgets.label("S K I L L   T R E E", 30, INK, true))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(spacer)
+	header.add_child(ICON.make(&"ember", 26.0, GOLD))
 	cinder_label = AshStatWidgets.label("", 22, GOLD, true)
 	cinder_label.name = "Cinders"
 	header.add_child(cinder_label)
@@ -301,8 +313,32 @@ func _build_ui() -> void:
 
 	message_label = AshStatWidgets.label("", 14, GOLD)
 	root.add_child(message_label)
-	var hint := AshStatWidgets.label("Up / Down  choose     Left / Right  column and panel     Accept  open actions     Esc / B  back", 12, MUTED)
-	root.add_child(hint)
+	var hints := HBoxContainer.new()
+	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hints.add_theme_constant_override("separation", 18)
+	root.add_child(hints)
+	for pair: Array in [["UP / DOWN", "CHOOSE"], ["LEFT / RIGHT", "COLUMN"], ["ACCEPT", "ACTIONS"], ["ESC / B", "BACK"]]:
+		hints.add_child(_key_hint(pair[0], pair[1]))
+
+## A key cap pill ("ESC / B") followed by what it does ("BACK").
+func _key_hint(keys: String, action: String) -> Control:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	var cap := PanelContainer.new()
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := AshUiTheme.style(KEYCAP_FILL, Color(0.55, 0.42, 0.38, 0.9), 1, 1)
+	look.set_corner_radius_all(5)
+	look.border_width_bottom = 3
+	look.content_margin_left = 8.0
+	look.content_margin_right = 8.0
+	look.content_margin_top = 1.0
+	look.content_margin_bottom = 1.0
+	cap.add_theme_stylebox_override("panel", look)
+	cap.add_child(AshStatWidgets.label(keys, 12, INK))
+	row.add_child(cap)
+	row.add_child(AshStatWidgets.label(action, 12, MUTED))
+	return row
 
 func _build_column(style: SkillNode.Style) -> Control:
 	var box := VBoxContainer.new()
@@ -312,9 +348,15 @@ func _build_column(style: SkillNode.Style) -> Control:
 	box.custom_minimum_size = Vector2(250, 0)
 	box.add_theme_constant_override("separation", 5)
 	var enabled := SkillRuntime.ENABLED_STYLES.has(style)
-	var title := AshStatWidgets.label(AshUiTheme.spaced(String(SkillNode.STYLE_NAMES[style])), 22, EMBER if enabled else DIM, true)
-	box.add_child(title)
-	box.add_child(AshStatWidgets.label(String(STYLE_BLURB[style]) + ("" if enabled else "   (soon)"), 12, MUTED if enabled else DIM))
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.tooltip_text = String(STYLE_BLURB[style])
+	head.add_theme_constant_override("separation", 10)
+	box.add_child(head)
+	head.add_child(ICON.make(STYLE_ICONS[style], STYLE_ICON_SIZE, EMBER if enabled else DIM))
+	head.add_child(AshStatWidgets.label(AshUiTheme.spaced(String(SkillNode.STYLE_NAMES[style])), 22, EMBER if enabled else DIM, true))
+	if not enabled:
+		head.add_child(ICON.make(&"lock", 16.0, DIM))
 	box.add_child(_build_mastery_panel(style))
 	var list := Control.new()
 	list.name = "Nodes"
@@ -327,7 +369,7 @@ func _build_column(style: SkillNode.Style) -> Control:
 func _build_mastery_panel(style: SkillNode.Style) -> Control:
 	var panel := PanelContainer.new()
 	panel.name = "Mastery"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var look := AshUiTheme.style(Color(0.06, 0.045, 0.055, 0.6), Color(0.45, 0.32, 0.29, 0.5), 2)
 	look.content_margin_left = 10.0
 	look.content_margin_right = 8.0
@@ -357,12 +399,7 @@ func _build_mastery_panel(style: SkillNode.Style) -> Control:
 	box.add_child(bar)
 	var xp := AshStatWidgets.label("", 12, INK)
 	box.add_child(xp)
-	var ranks := AshStatWidgets.label("", 11, MUTED)
-	box.add_child(ranks)
-	var hint := AshStatWidgets.label(String(MASTERY_HINT[style]), 11, MUTED)
-	hint.clip_text = true
-	box.add_child(hint)
-	mastery_ui[style] = {"rank": rank, "bar": bar, "xp": xp, "ranks": ranks, "hint": hint}
+	mastery_ui[style] = {"panel": panel, "rank": rank, "bar": bar, "xp": xp}
 	return panel
 
 func _build_detail() -> Control:
@@ -581,7 +618,7 @@ func _refresh_mastery_panel(style: SkillNode.Style) -> void:
 	var thresholds: PackedStringArray = []
 	for t in view["thresholds"]:
 		thresholds.append(str(t))
-	(ui["ranks"] as Label).text = "Ranks at %s xp" % " / ".join(thresholds)
+	(ui["panel"] as PanelContainer).tooltip_text = "%s\nRanks at %s xp" % [MASTERY_HINT[style], " / ".join(thresholds)]
 
 func _style_node_button(b: Button, node: SkillNode) -> void:
 	var st := status_of(node)

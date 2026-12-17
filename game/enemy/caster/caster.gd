@@ -346,9 +346,9 @@ func _locomotion(dir: Vector3, dist: float, pos: Vector3) -> Vector3:
 	var tangent := Vector3(-dir.z, 0.0, dir.x) * _strafe_sign
 	if dist < tuning.flee_range:
 		var away := -dir
-		var edge := Vector2(pos.x, pos.z).length()
+		var edge := AshEnemyMotion.edge_distance(pos)
 		if _arena_radius > 0.0 and edge > _arena_radius - 1.5:
-			var out := Vector3(pos.x, 0.0, pos.z).normalized()
+			var out := AshEnemyMotion.edge_normal(pos)
 			away -= out * maxf(away.dot(out), 0.0) # drop the part that pushes into the wall
 			away += tangent * 0.8
 		return away.normalized() * tuning.flee_speed

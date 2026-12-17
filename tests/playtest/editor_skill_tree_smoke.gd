@@ -36,7 +36,7 @@ func _run() -> void:
 	var skill_button: Button = menu.get("_skill_button")
 	_check(skill_button != null and skill_button.text == "ENABLE SKILL TREE (EDITOR)" and skill_button.is_visible_in_tree(), "explicit button on main menu")
 	var buttons: Array = menu.get("buttons")
-	var footer: Label = menu.get("_footer")
+	var footer: Control = menu.get("_footer")
 	_check(buttons.back().get_global_rect().end.y <= footer.get_global_rect().position.y, "all eight menu items fit above footer")
 	if skill_button != null:
 		skill_button.pressed.emit()

@@ -11,14 +11,25 @@ static func face(host: Node3D, dir: Vector3, delta: float, turn_rate: float) -> 
 	var want := atan2(-dir.x, -dir.z)
 	host.rotation.y = lerp_angle(host.rotation.y, want, clampf(turn_rate * delta, 0.0, 1.0))
 
-## Moves `host` by `step`, keeps it at `height` and inside the arena circle (arena_radius <= 0 means unbounded).
+## Moves `host` by `step`, keeps it at `height` and inside the arena square of half-extent `arena_radius` (<= 0 means unbounded).
+## The floor and the player's boundary colliders are square: a circular clamp left the corners unreachable for enemies, so a
+## player parked there could never be attacked.
 static func move_clamped(host: Node3D, step: Vector3, height: float, arena_radius: float) -> void:
 	var p := host.global_position + step
 	p.y = height
-	if arena_radius > 0.0 and Vector2(p.x, p.z).length() > arena_radius:
-		var c := Vector2(p.x, p.z).normalized() * arena_radius
-		p = Vector3(c.x, 0.0, c.y)
+	if arena_radius > 0.0 and (absf(p.x) > arena_radius or absf(p.z) > arena_radius):
+		p = Vector3(clampf(p.x, -arena_radius, arena_radius), 0.0, clampf(p.z, -arena_radius, arena_radius))
 	host.global_position = p
+
+## Distance from the arena centre in the same square metric as `move_clamped` (Chebyshev).
+static func edge_distance(pos: Vector3) -> float:
+	return maxf(absf(pos.x), absf(pos.z))
+
+## Outward unit normal of the arena wall nearest `pos` (axis aligned).
+static func edge_normal(pos: Vector3) -> Vector3:
+	if absf(pos.x) >= absf(pos.z):
+		return Vector3(signf(pos.x) if pos.x != 0.0 else 1.0, 0.0, 0.0)
+	return Vector3(0.0, 0.0, signf(pos.z))
 
 ## One DEAD tick: lets a corpse still in the air fall, advances the dissolve and, at the end, hands the body to the
 ## recycler (or frees it). Returns the new death time; the enemy stores it.

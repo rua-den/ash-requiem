@@ -1,6 +1,6 @@
-# Status — 2026-12-17 (P3-F08 evidence recorded, 0.8.3, M1.5 built and first playtested)
+# Status — 2026-12-17 (P3-F08 evidence recorded, 0.8.3, M1.5 built and first playtested; main `9c2abd5` + P3 gate change, smokes 98/98)
 
-Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `5cbcae5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed (`7a223c4`, `5cbcae5`). Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
+Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `9c2abd5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed. Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
 
 ## How the status file is read
 
@@ -8,11 +8,19 @@ The owner ran fast-lane mode (phase gating skipped to reach a playable build soo
 
 | Phase | Built | Still missing to PASS |
 |---|---|---|
-| P3 Ground combat | Light chain, heavy branches, dash attack, dodge, guard/perfect guard, grunts, 3v1 | P3-F08: human feel and readability run, wider wall/crowd/LOS layouts, gate report ([evidence](qa/P3-F08-ground-combat-playtest.md), explicitly "gate remains open") |
+| P3 Ground combat | Light chain, heavy branches, dash attack, dodge, guard/perfect guard, grunts, 3v1 | **PASS by owner direction, 2026-12-17** ([gate report](qa/P3-gate-report.md)); residual risks listed there (no human guard proof, no off-screen rule test, no written feel notes) |
 | P4 Aerial | Launcher, aerial continuation, slam, juggle limits, readability, dedicated jump; launcher follow/Space buffering fixed (#65, #66, #74) | P4-F06 reliability gate (20 consecutive routes) |
 | P5 Precision & souls | Precision windows, True / Deflect / Chain Issen, elite posture, souls with global absorb | P5-F04 gate report (smoke only), P5-F07 accidental-trigger balance gate |
 | P6 Style & feedback | Style score/decay, presentation pass, Ash Caster, options/performance, Show FPS toggle | P6-F06 full-combat tuning gate |
 | P7 Vertical slice | Arena + wave director, 3-wave encounter, results/restart, Windows packaging | P7-F04 physical gamepad test on the packaged exe (owner, ADR-0026), P7-F05 final QA, P7-F06 owner acceptance |
+
+## P3 closed (2026-12-17)
+
+The owner asked to close the phase; P3-F02 to P3-F08 and P3 are `PASS` in `PROJECT_STATUS.json`, active phase is now P4 (active feature P4-F05). The gate found and fixed one real defect: enemies were clamped to a circle of radius 11 while the player can stand in the square corners, so a cornered player could not be attacked (`AshEnemyMotion.move_clamped` is now square; caster edge and bolt cull follow). New `ground_layout_smoke` covers corner, flat wall, stacked crowd, surround and wall-between layouts. Replay trace hash with the fix equals the hash without it (`163fb4a3...0a94`, mode=off, 1320 ticks); the old baseline below predates later tuning commits and is stale.
+
+## Menu redesign (2026-12-17, owner: too much text, too few images)
+
+All menus were reworked to be image-led and short-texted: main menu, pause, intro card, fighter select (portraits), loadout picker, Armory, Controls & Settings, Vows, Results (rank seal and stat tiles) and the skill tree text. Shared pieces: `AshIcon` (`game/ui/icons/ash_icon.gd`, 37 code-drawn glyphs, no image assets) and `game/ui/menu_kit.gd`. Behaviour, signals and persisted settings are unchanged; smokes that asserted on removed text were updated. `python scripts/run_smokes.py` 98/98, `validate_project.py` OK. Before and after screenshots: `tests/tools/capture/menu_audit_capture.gd` (not run by the smokes). Not checked: a real 1280x720 window (all captures were 1600x900), gamepad navigation by hand, and the effect of per-card fighter portraits on frame time. `CONTROLS & SETTINGS` and `ENABLE SKILL TREE (EDITOR)` kept their long labels because smokes and the tutorial hint use them.
 
 ## What changed since 2026-12-12
 
@@ -43,7 +51,7 @@ Weapons (Requiem Blade/katana, twin blades, gauntlets, Gravechain, Ashen Longbow
 - **Endless run left from Pause (fixed, not yet re-checked by hand):** `PauseMenu._menu` now calls `PlaytestArena.abandon_run()`, which enters the wave, kills and time into the Endless board (`ArenaRunSettlement.record_abandoned`). It also banks Cinders and Mastery at the loss rate (owner: do it all, 2026-12-17; flag-gated like any run). Covered by `run_records_smoke`.
 - Windows Editor frame time varied between sessions of the same playtest (see "Playtest 2026-12-17"); the render target was 2880x1620 for a 1920x1080 window.
 - Carried over from the 2026-12-12 status, not re-verified on 2026-12-17: no air dash (dodge is ground-only); afterimage ghosts have no weapon.
-- `tests/integration/validate_conventions.gd` T06 expects the old `bootstrap/main.tscn` main scene (outside `run_smokes.py`).
+- `tests/integration/validate_conventions.gd` (outside `run_smokes.py`) T06 now expects `res://game/ui/main_menu.tscn`; run by hand it passes 7/7 (2026-12-17).
 - The first `build_windows.py` run after a code change reports "export failed" on engine leak errors only; run it again.
 - `weapon_visual_smoke` and `flow_sweep_smoke` can fail once under heavy CPU load and pass alone.
 - Four `.import` files under `game/characters/models/third_party/kaykit_skeletons/` show as modified after reimport. They are caches and are not committed.
@@ -101,6 +109,8 @@ All three runs below were made on the working tree before the owner committed it
 After the pacing change (Cinder x3, Mastery thresholds 100/300/750): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 304 s), `python scripts/validate_project.py` OK, progression curve re-run (see M1.5).
 
 After the offence change (tier 5 +0.03 damage, damage budget 0.30): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 293 s), `python scripts/validate_project.py` OK, full balance matrix re-run (see [skill_tree_balance.md](skill_tree_balance.md)).
+
+After the post-playtest commits (`1c5acd3` katana/twin-blade chain tuning, `4b082e8` air Heavy dive, `755ad61` buffered-input fix, `7f829ab` deferred run-settlement I/O and smaller 3D buffer, `401fa05` and `9c2abd5` abandoned Endless run recorded and banked), `main` at `9c2abd5` equals `origin/main`: `python scripts/run_smokes.py` 97/97 passed (jobs=1, wall 261 s), `python scripts/validate_project.py` OK. After the P3 gate change (square enemy clamp, `ground_layout_smoke`, `validate_conventions` T06): `python scripts/run_smokes.py` **98/98** passed (jobs=1, wall 332 s), `python scripts/validate_project.py` OK, `validate_conventions.gd` 7/7. Not re-run: replay baseline hash, Windows build, physical keyboard/gamepad. The frame-time effect of `7f829ab` (settlement hitch, render target) has not been re-measured in a human session.
 
 ## History
 

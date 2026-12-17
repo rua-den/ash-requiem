@@ -178,7 +178,7 @@ func _check_results_screen() -> void:
 	_check(results.best_label.text == "WAVE 6  31 KILLS" and results.new_best_label.visible, "endless BEST shows wave and kills: %s" % results.best_label.text)
 	results.show_results({"outcome": "VICTORY", "time": 3.0})
 	_check(not results.best_row.visible and not results.new_best_label.visible, "the BEST line clears again without a record")
-	var wave_row: Control = (results.rows["wave"] as Label).get_parent() as Control
-	_check(wave_row.get_index() == 10, "victory stat order is unchanged")
+	var wave_row: Control = results.tile_of("wave")
+	_check(wave_row.get_index() == wave_row.get_parent().get_child_count() - 1, "victory stat order is unchanged")
 	results.queue_free()
 	await _frames(2)

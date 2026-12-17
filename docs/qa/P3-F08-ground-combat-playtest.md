@@ -1,6 +1,6 @@
 # P3-F08 — Ground-combat playtest, 2026-12-16
 
-**Evidence only; gate remains open.** See the [feature criteria](../FEATURE_CATALOG.md#p3-f08--ground-combat-tuning-gate) and [roadmap](../ROADMAP.md#p3--ground-combat-slice). These runs establish bounded behavior, not balance, a release decision, or a status change.
+**Evidence only. Superseded on 2026-12-17: the phase was closed by owner direction, see the [P3 gate report](P3-gate-report.md).** See the [feature criteria](../FEATURE_CATALOG.md#p3-f08--ground-combat-tuning-gate) and [roadmap](../ROADMAP.md#p3--ground-combat-slice). These runs establish bounded behavior, not balance, a release decision, or a status change.
 
 ## Retest procedure
 

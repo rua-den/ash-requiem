@@ -24,7 +24,7 @@ func _run() -> void:
 	card.show_intro(root)
 	await process_frame
 	checks["card shown"] = card.is_open and card.is_inside_tree()
-	checks["card text"] = AshIntroCard.PREMISE.contains("Requiem blade") and AshIntroCard.PREMISE.contains("Answer with steel.")
+	checks["card text"] = AshIntroCard.GOAL.contains("Survive 3 waves") and AshIntroCard.ADVICE.contains("Answer with steel.") and not AshIntroCard.HOOK.is_empty()
 	card._input(_key_event("attack"))
 	checks["card key dismiss"] = not card.is_open and dismissed_count[0] == 1
 	card._input(_key_event("attack"))
