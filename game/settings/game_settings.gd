@@ -266,8 +266,10 @@ static func apply_display(force: bool = false) -> void:
 	var loop := Engine.get_main_loop()
 	if loop is SceneTree:
 		var vp := (loop as SceneTree).root
-		var scale := float(d["render_scale"])
+		var scale := float(d["render_scale"]) * output_oversize_factor(vp)
 		vp.scaling_3d_scale = scale
+		if not vp.size_changed.is_connected(apply_display):
+			vp.size_changed.connect(apply_display)
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if is_equal_approx(scale, 1.0) else Viewport.SCALING_3D_MODE_FSR
 	if _is_headless():
 		return
@@ -277,6 +279,18 @@ static func apply_display(force: bool = false) -> void:
 		return
 	_applied_window_sig = sig
 	_apply_window(int(d["window_mode"]), resolution())
+
+## 3D scale correction (<= 1.0) when the root viewport output is larger than the window client area (an oversized
+## hi-dpi target: 2880x1620 for a 1920x1080 window in the 2026-12-17 playtest). The 3D buffer then follows the
+## window instead of paying for pixels that are never shown. 1.0 for a normal window, headless and tests.
+static func output_oversize_factor(vp: Viewport) -> float:
+	if _is_headless() or vp == null:
+		return 1.0
+	var out := Vector2i(vp.get_texture().get_size()) if vp.get_texture() != null else Vector2i.ZERO
+	var client := DisplayServer.window_get_size()
+	if out.x <= 0 or client.x <= 0 or out.x <= client.x:
+		return 1.0
+	return clampf(float(client.x) / float(out.x), 0.5, 1.0)
 
 static func _apply_window(mode: int, res: Variant) -> void:
 	if _is_headless() or is_embedded_in_editor():

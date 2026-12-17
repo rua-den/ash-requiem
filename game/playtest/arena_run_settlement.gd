@@ -6,11 +6,22 @@ extends RefCounted
 var _stats: AshRunStats
 var _style: StyleMeter
 var _mastery: MasteryTracker
+## With `defer_writes` the summary is complete at once but the disk writes (records.cfg, skills.cfg) are queued;
+## the arena calls `flush_writes()` a frame later so the kill frame carries no file I/O.
+var defer_writes := false
+var _pending_writes: Array = []
 
 func _init(stats: AshRunStats, style: StyleMeter, mastery: MasteryTracker) -> void:
 	_stats = stats
 	_style = style
 	_mastery = mastery
+
+## Runs the queued writes (no-op when none).
+func flush_writes() -> void:
+	var queued := _pending_writes
+	_pending_writes = []
+	for write in queued:
+		(write as Callable).call()
 
 ## The summary for `outcome` ("VICTORY" / "DEFEAT") after `elapsed` seconds. `enemies_alive` is the live enemy count.
 func summarize(outcome: String, elapsed: float, player: Node, souls: AshSoulDirector, enemies_alive: int) -> Dictionary:
@@ -68,7 +79,7 @@ func _settle_records(summary: Dictionary) -> void:
 	if PlaytestSession.is_training():
 		return
 	var board := RunRecords.BOARD_ENDLESS if PlaytestSession.endless else RunRecords.BOARD_LAB
-	var record := RunRecords.settle(board, summary, String(CharacterRegistry.selected()))
+	var record := RunRecords.settle(board, summary, String(CharacterRegistry.selected()), _pending_writes if defer_writes else null)
 	if not record.is_empty():
 		summary["record"] = record
 
@@ -83,5 +94,9 @@ func _settle_economy(summary: Dictionary, souls: AshSoulDirector, enemies_alive:
 	var report := _mastery.settle(profile, won, String(summary.get("rank", "D")), null, VowRun.multiplier())
 	if report.is_empty():
 		return
-	profile.save()
+	if defer_writes:
+		var target := SkillProfile.config_path
+		_pending_writes.append(func() -> void: profile.save(target))
+	else:
+		profile.save()
 	summary["economy"] = report

@@ -201,6 +201,7 @@ func _test_defeat_zero_actions() -> void:
 	await _wait_ready(arena)
 	var player: Node = arena.get("player")
 	player.died.emit()
+	await _frames(3)  # Results are presented a frame after the kill
 	var results: AshResultsScreen = arena.get("results")
 	_check(results.visible and results.title_label.text.replace(" ", "") == "DEFEAT", "player death shows DEFEAT results")
 	var sum: Dictionary = arena.get("_last_summary")

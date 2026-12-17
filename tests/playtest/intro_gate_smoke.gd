@@ -128,6 +128,7 @@ func _test_restart_skips_card() -> void:
 	await _frames(60)
 	_check(arena.wave_one_coach.visible, "first-run coach is present before defeat")
 	arena.player.receive_enemy_attack({"damage": 10000.0})
+	await _frames(3)  # Results are presented a frame after the kill, off the kill frame
 	_check(arena.results.visible and not arena.wave_one_coach.visible, "deliberate Results overlay replaces coaching on defeat")
 	arena.results.retry_requested.emit()
 	for frame in range(20):
