@@ -87,7 +87,7 @@ func _check_arrow_visual() -> void:
 	var model := AshArrowVisual.attach(holder, 1.0)
 	var mesh_node := model.get_child(0) as MeshInstance3D
 	_check(mesh_node != null and mesh_node.mesh != null and mesh_node.mesh.get_surface_count() > 0, "arrow model has a mesh")
-	_check(mesh_node != null and mesh_node.mesh.resource_path.begins_with("res://" + THIRD_PARTY), "arrow uses the CC0 mesh")
+	_check(mesh_node != null and mesh_node.mesh.resource_path == "" and mesh_node.mesh.get_surface_count() == 3, "arrow is the procedural head/shaft/fletching mesh")
 	holder.queue_free()
 
 func _check_katana_rotation_fixture() -> void:
