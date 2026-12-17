@@ -44,6 +44,10 @@ const RECOVERY_MOVE_CANCEL := 0.8
 const KNOCKBACK_SPEED := 4.0
 const KNOCKBACK_TICKS := 8
 const EDGE_WINDOW_TICKS := 8
+## A dodge pressed while an action is still committed stays buffered this long (from the press) until the action opens.
+const DODGE_COMMIT_HOLD_TICKS := 40
+## An attack pressed within this many ticks of a dodge press is a chord: it becomes the dash attack.
+const DODGE_CHORD_TICKS := 2
 const DASH_ACTION_ID := &"dash_attack"
 const LUNGE_LIGHT_M := 0.5
 const LUNGE_HEAVY_M := 0.8
@@ -199,6 +203,7 @@ var _issen_from := Vector3.ZERO
 var _issen_to := Vector3.ZERO
 var _issen_face := Vector3.ZERO
 var _last_dodge_press_tick := -1000
+var _dodge_press_edge_tick := -1000
 var _cue_state: Dictionary = {}
 var _deflect_until_tick := -1000
 var _deflect_target: Node
@@ -625,7 +630,8 @@ func _clear_combat_state() -> void:
 func _runner_reset(reason: String) -> void:
 	_weapons.reset_charge()
 	if action_runner != null:
-		action_runner.reset(reason, collector)
+		# A jump keeps same-frame attack presses so Attack+Jump chords still throw the air attack.
+		action_runner.reset(reason, null if reason == "jump" else collector)
 	if melee_hitbox != null:
 		melee_hitbox.reset()
 
@@ -681,11 +687,26 @@ func _dodge_allowed() -> bool:
 ## Returns true when at least one fresh dodge press was consumed this tick.
 func _pull_dodge_buffer() -> bool:
 	var fresh := false
-	while _consume_edge(&"dodge"):
+	while true:
+		var tick := int(collector.get("collector_tick"))
+		var edge: Dictionary = collector.consume_edge(&"dodge", "pressed", tick - EDGE_WINDOW_TICKS, tick)
+		if edge.is_empty():
+			break
 		_dodge_buffer_tick = physics_tick
 		_last_dodge_press_tick = physics_tick
+		_dodge_press_edge_tick = int(edge["tick"])
 		fresh = true
 	return fresh
+
+## Keeps a pending dodge alive while the current action is still committed, so an early press is not eaten.
+func _hold_dodge_buffer() -> void:
+	if _dodge_buffer_tick > -1000 and _dodge_buffered() and not _can_interrupt_action() \
+		and physics_tick - _last_dodge_press_tick < DODGE_COMMIT_HOLD_TICKS:
+		_dodge_buffer_tick = physics_tick
+
+## Attack pressed together with the dodge (same chord): consumed so the dodge does not silently eat it.
+func _consume_dodge_chord_attack() -> bool:
+	return not collector.consume_edge(&"attack", "pressed", _dodge_press_edge_tick - DODGE_CHORD_TICKS, _dodge_press_edge_tick + DODGE_CHORD_TICKS).is_empty()
 
 ## Emits dodge_denied once per press when a buffered dodge cannot start for lack of charges.
 func _check_dodge_denied() -> void:
@@ -797,11 +818,18 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		else:
 			return _dodge_step()
 	elif grounded:
+		_hold_dodge_buffer()
 		_check_dodge_denied()
 		if _dodge_buffered() and _dodge_allowed():
 			_dodge_buffer_tick = -1000
+			var chord_attack := fresh_dodge and _dash_available() and _consume_dodge_chord_attack()
 			_start_dodge(dir)
-			return _dodge_step()
+			if chord_attack:
+				var carried := _dodge_dir
+				_end_dodge()
+				_start_dash(dir if dir != Vector3.ZERO else carried)
+			else:
+				return _dodge_step()
 		if tick - _dodge_end_tick <= DASH_WINDOW_TICKS and (action_runner == null or action_runner.current_action == null) and _dash_available() and _consume_edge(&"attack"):
 			_dodge_end_tick = -1000
 			_start_dash(dir if dir != Vector3.ZERO else _dodge_dir)
