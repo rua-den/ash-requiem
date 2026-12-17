@@ -40,7 +40,7 @@ Weapons (Requiem Blade/katana, twin blades, gauntlets, Gravechain, Ashen Longbow
 
 ## Known issues
 
-- **Endless run left from Pause (fixed, not yet re-checked by hand):** `PauseMenu._menu` now calls `PlaytestArena.abandon_run()`, which enters the wave, kills and time into the Endless board (`ArenaRunSettlement.record_abandoned`). Records only: no Cinders or Mastery for an abandoned run (open design question: bank at the loss rate?). Covered by `run_records_smoke`.
+- **Endless run left from Pause (fixed, not yet re-checked by hand):** `PauseMenu._menu` now calls `PlaytestArena.abandon_run()`, which enters the wave, kills and time into the Endless board (`ArenaRunSettlement.record_abandoned`). It also banks Cinders and Mastery at the loss rate (owner: do it all, 2026-12-17; flag-gated like any run). Covered by `run_records_smoke`.
 - Windows Editor frame time varied between sessions of the same playtest (see "Playtest 2026-12-17"); the render target was 2880x1620 for a 1920x1080 window.
 - Carried over from the 2026-12-12 status, not re-verified on 2026-12-17: no air dash (dodge is ground-only); afterimage ghosts have no weapon.
 - `tests/integration/validate_conventions.gd` T06 expects the old `bootstrap/main.tscn` main scene (outside `run_smokes.py`).
