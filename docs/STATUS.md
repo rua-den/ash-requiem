@@ -1,6 +1,6 @@
-# Status — 2026-12-17 (P3-F08 evidence recorded, 0.8.3, M1.5 started)
+# Status — 2026-12-17 (P3-F08 evidence recorded, 0.8.3, M1.5 built and first playtested)
 
-Human-readable companion to `PROJECT_STATUS.json`. Local `main` equals `origin/main` (everything from the 2026-12-12 handoff has since been pushed through PRs #63 to #80). Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
+Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `5cbcae5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed (`7a223c4`, `5cbcae5`). Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
 
 ## How the status file is read
 
@@ -35,11 +35,13 @@ Weapons (Requiem Blade/katana, twin blades, gauntlets, Gravechain, Ashen Longbow
 1. Human ground-combat playtest (P3-F08), then gate reports P3 to P7.
 2. Physical Windows keyboard and standard-gamepad proof on the packaged exe (P7-F04); native Windows performance qualification. Both are NOT_RUN.
 3. Windows Editor frame rate dropped to about 45 to 50 FPS in earlier samples, cause not established; measurement procedure is in the P3-F08 note.
-4. Skill tree balance: MAX is only about +8 to +10% damage rate against a +25 to +35% target; options in `skill_tree_balance.md`. Decide capstones, per-weapon mastery nodes and when `SkillTreeFlags` ships ON.
+4. Skill tree: MAX offence now measures +27% to +30% (target met), MID about +3% (target +10 to +15%, all new damage is late-tier). Decide whether to move some damage to tier 3, capstones and per-weapon mastery nodes, and when `SkillTreeFlags` ships ON.
 5. Enemy style: KayKit chibi skeletons stay for now; realistic set is an M2 decision.
 
 ## Known issues
 
+- **Endless run left from Pause is not recorded (found in the 2026-12-17 playtest, not fixed yet):** records and Cinders/Mastery settle only when a run finishes through `_finish` (`game/playtest/playtest_arena.gd`), and Endless finishes only by defeat. Leaving Endless from the Pause menu (`PauseMenu._menu`, `game/ui/pause_menu.gd`) skips settlement, so a wave 10, 32 kill run left `endless=[]` in `user://records.cfg`. Proposed fix (does not exist yet): record the abandoned Endless run on the local board from the Pause exit path; whether it should also bank Cinders at the loss rate is an open design question.
+- Windows Editor frame time varied between sessions of the same playtest (see "Playtest 2026-12-17"); the render target was 2880x1620 for a 1920x1080 window.
 - Carried over from the 2026-12-12 status, not re-verified on 2026-12-17: no air dash (dodge is ground-only); afterimage ghosts have no weapon.
 - `tests/integration/validate_conventions.gd` T06 expects the old `bootstrap/main.tscn` main scene (outside `run_smokes.py`).
 - The first `build_windows.py` run after a code change reports "export failed" on engine leak errors only; run it again.
@@ -54,8 +56,8 @@ Scope against [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md) (owner start order, n
 |---|---|
 | Skill tree S0 to S5, Vows, Mastery, Cinder banking | Built, behind OFF flag; replay hash unchanged with an empty profile |
 | Versioned save/load profile (`user://skills.cfg`, `SkillProfile.VERSION` 1, corrupt/wrong-version loads empty) | Done |
-| Endless mode | Exists (`PlaytestSession.endless`, main menu ENDLESS); no persistent best-score board |
-| Local best-score board | Built (`game/progression/records/run_records.gd`, `user://records.cfg`, top 5 for Lab and Endless, BEST / NEW BEST on Results); independent of the flag; `run_records_smoke` |
+| Endless mode | Exists (`PlaytestSession.endless`, main menu ENDLESS); records a best only when the run ends in defeat (see Known issues) |
+| Local best-score board | Built (`game/progression/records/run_records.gd`, `user://records.cfg`, top 5 for Lab and Endless, BEST / NEW BEST on Results); independent of the flag; `run_records_smoke`. Confirmed end to end in the 2026-12-17 playtest for Lab wins; Endless left via Pause is not recorded |
 | Balance pass | Options 1 and 2 applied (owner, 2026-12-17): +0.02 `damage_mult` on each capstone and +0.03 on each of the six tier 5 nodes; damage budget raised 0.12 to 0.30, tree uses 0.28 (ADR-0027 amended). Full matrix: MAX kill speed **+27% (A) / +30% (B)** on the clean dummy read, inside the +25 to +35% target. MID stays about +3% (target +10 to +15%): all new damage is late-tier |
 | 30-run progression curve (exit criterion) | Harness built (`python scripts/progression_curve.py`, [progression_curve.md](progression_curve.md)). First measurement missed the plan (Combat Lab 13 to 16 Cinders per run, full tree about 93 runs). **Owner chose Cinder x3 and Mastery thresholds 100/300/750 (2026-12-17, ADR-0027 amended); re-measured: Lab about 42 Cinders per run, full tree about 33 to 39 runs (plan: about 30)** with the bot floor |
 | Weapon/character unlock flow | Optional per roadmap, needs an owner decision; not started |
@@ -63,6 +65,24 @@ Scope against [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md) (owner start order, n
 The full balance matrix was re-run on the merged tree twice on 2026-12-17 ([skill_tree_balance.md](skill_tree_balance.md)): Issen and guard windows unchanged and no profile cuts damage taken in a real fight by more than 30%, so "no stat path trivialises Issen or guard" holds; after option 2 the MAX offence is +27% to +30% on the clean dummy read (target +25 to +35%).
 
 M1.5 is **not** closed: the pacing numbers come from bots, not human play, so they need a real-playtest check; Pyre Mastery xp is still slow in Endless (Pyre rank 3 at run 51 to 229); and Endless now out-earns the Lab per run (114 against 42 Cinders at wave 14). The skill tree flag is still OFF.
+
+## Playtest 2026-12-17 (owner, four sessions 17:37 to 17:41, build `5cbcae5`)
+
+Read from the Editor logs in `docs/playtests/` and the user config files. These are measurements of one short session each, not a gate report.
+
+| Session | Mode / loadout | Duration | Kills / wave | Damage taken | FPS median (min) | Result |
+|---|---|---|---|---|---|---|
+| 1 | Combat Lab, chain whip and gauntlets | 103 s | 13 / 3 | 60 | 60 (9 at startup) | Win, rank A, 96.5 s |
+| 2 | Combat Lab, chain whip and gauntlets | 101 s | 12 / 3 | 98 | 60 (38) | Win, rank B, 95.1 s; one 60 ms hitch at the final kill |
+| 3 | left from Pause | 39 s | 5 / 2 | 40 | 60 (49) | Not finished |
+| 4 | Endless (wave 10), katana and twin blades | 129 s | 32 / 10 | 36 | 41 (38) | Left from Pause, nothing recorded |
+
+- **M1.5 works end to end for Lab wins:** `records.cfg` holds the two Lab wins in the right order (A above B); `skills.cfg` shows 86 unspent Cinders, two nodes owned, Mastery xp Edge 462 / Pyre 177 / Vigil 70. The skill tree opt-in was therefore on.
+- **Gap found:** the Endless run was not recorded (see Known issues).
+- **Frame time:** sessions 1 to 3 held 60 FPS (GPU 10 to 15 ms). Session 4 ran at about 41 FPS with GPU 22 ms median; GPU time stepped from 13.5 to 22.8 ms mid-session independent of live grunts, state, draw calls (about 600 to 660) or node count, and had crept up across sessions (10.9, 13.0, 14.9 ms). Cause not established (possible GPU down-clocking or another GPU load; unverified). The render target was 2880x1620 for a 1920x1080 window at 3D scale 1.0, so the GPU load is high at baseline.
+- **Hitch:** one 60 ms frame at the moment the last enemy died in session 2, when run settlement writes `records.cfg` and `skills.cfg` and builds the Results screen. Possibly related; not proven (session 1 won without a hitch).
+- **Combat:** no deaths; 3 True Issen (one on a grunt, two on elites); no guard or perfect guard succeeded (guard pressed 4 times in session 1 with no matching enemy strike); `dodge_no_charge` rejections twice in a row in each of the first three sessions (charges exhausted while mashing dodge); 3 to 9 `buffer_expired` per session.
+- **Not answered by the log:** how the fights felt. No feel notes were recorded for this status.
 
 ## Decisions already made (do not re-ask)
 
@@ -76,11 +96,11 @@ Replay baseline hash: `dbd6f0cd8c04da935b4675daed5d68aa4af71b532dc1b8244a1d74cb1
 
 2026-12-17, `main` at `9c6940a` plus the status edits only (before any M1.5 lane was merged): `python scripts/run_smokes.py` 94/94 passed (jobs=1, wall 494 s), `python scripts/validate_project.py` OK. Not run: Windows build, replay baseline hash, physical keyboard/gamepad.
 
-After merging the three M1.5 lanes (records, capstone balance, progression curve; all uncommitted in the working tree): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 370 s; the extra smoke is `run_records_smoke`), `python scripts/validate_project.py` OK. `user://records.cfg` was added to `UserConfig.PROTECTED_PATHS`.
+All three runs below were made on the working tree before the owner committed it (`7a223c4`, `5cbcae5`); the commits were not re-verified separately. After merging the three M1.5 lanes (records, capstone balance, progression curve): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 370 s; the extra smoke is `run_records_smoke`), `python scripts/validate_project.py` OK. `user://records.cfg` was added to `UserConfig.PROTECTED_PATHS`.
 
-After the pacing change (Cinder x3, Mastery thresholds 100/300/750; still uncommitted): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 304 s), `python scripts/validate_project.py` OK, progression curve re-run (see M1.5).
+After the pacing change (Cinder x3, Mastery thresholds 100/300/750): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 304 s), `python scripts/validate_project.py` OK, progression curve re-run (see M1.5).
 
-After the offence change (tier 5 +0.03 damage, damage budget 0.30; still uncommitted): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 293 s), `python scripts/validate_project.py` OK, full balance matrix re-run (see [skill_tree_balance.md](skill_tree_balance.md)).
+After the offence change (tier 5 +0.03 damage, damage budget 0.30): `python scripts/run_smokes.py` 95/95 passed (jobs=1, wall 293 s), `python scripts/validate_project.py` OK, full balance matrix re-run (see [skill_tree_balance.md](skill_tree_balance.md)).
 
 ## History
 
