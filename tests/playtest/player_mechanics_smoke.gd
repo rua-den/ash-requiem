@@ -128,7 +128,8 @@ func _run() -> void:
 	await _frames(70)
 	# J right after an action ends starts a new opener immediately; K after heavy_neutral then J chains on.
 	_key(KEY_K, true); _key(KEY_K, false)
-	await _frames(25)
+	# heavy_neutral is now 0.8s (48 ticks); J at tick 35 keeps the 18-tick buffer alive until it ends.
+	await _frames(35)
 	_key(KEY_J, true); _key(KEY_J, false)
 	await _frames(20)
 	_check(_player.get_state_label() == "attack:light_opener", "J buffered through heavy_neutral starts opener: " + _player.get_state_label())
@@ -189,9 +190,9 @@ func _run() -> void:
 	_key(KEY_F, true); _key(KEY_F, false)
 	await _frames(1)
 	_check(not _player.is_dodging() and _player.get_state_label().begins_with("attack:"), "no dodge in light active")
-	# whiff: buffered dodge waits until 70% of recovery (active_end 12 ticks + 0.7*12 = 20.4)
+	# whiff: buffered dodge waits until 70% of recovery (opener active_end 0.22s + 0.7*0.28s recovery = 0.416s = ~25 ticks)
 	var seen := await _wait_dodge(40)
-	_check(seen >= 19 and seen <= 23, "whiff dodge cancels at ~70%% recovery (elapsed %d)" % seen)
+	_check(seen >= 24 and seen <= 27, "whiff dodge cancels at ~70%% recovery (elapsed %d)" % seen)
 	await _frames(30)
 	_player.reset_player()
 	await _frames(3)
@@ -207,7 +208,8 @@ func _run() -> void:
 	await _frames(3)
 	# heavy whiff cannot be dodge-cancelled; buffered press fires once it ends
 	_key(KEY_K, true); _key(KEY_K, false)
-	await _frames(30)
+	# heavy_neutral recovery spans 0.42-0.8s; press F at ~41 ticks so the buffer outlives the 48-tick heavy.
+	await _frames(40)
 	_check(_player.get_state_label() == "attack:heavy_neutral", "in heavy recovery: " + _player.get_state_label())
 	_key(KEY_F, true); _key(KEY_F, false)
 	await _frames(4)

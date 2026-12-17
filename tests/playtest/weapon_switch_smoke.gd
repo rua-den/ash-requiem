@@ -131,6 +131,8 @@ func _run() -> void:
 	_tap(KEY_J)
 	await _frames(1)
 	var start_tick: int = _player.physics_tick
+	# The opener's hit-cancel point is now ~16 ticks in (was ~10); press late enough that the 18-tick switch buffer still reaches it.
+	await _frames(5)
 	_tap(KEY_SWITCH)
 	await _frames(3)
 	_check(_switches.is_empty() and _player.action_runner.current_action != null, "switch during startup/active is held back")
