@@ -76,7 +76,7 @@ func _ready() -> void:
 		_log_status.hide()
 		box.add_child(_log_status)
 	_btn(box, "Main Menu", _menu)
-	_btn(box, "Quit", func(): get_tree().quit())
+	_btn(box, "Quit", _quit)
 	_box = center
 	controls_menu = ControlsMenu.new()
 	controls_menu.visible = false
@@ -205,10 +205,17 @@ func _restart() -> void:
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
 
-func _menu() -> void:
+func _abandon_run() -> void:
 	var host := get_parent()
 	if host != null and host.has_method("abandon_run"):
 		host.call("abandon_run")
+
+func _quit() -> void:
+	_abandon_run()
+	get_tree().quit()
+
+func _menu() -> void:
+	_abandon_run()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
