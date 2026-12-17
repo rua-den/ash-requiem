@@ -18,6 +18,14 @@ Rigged, animated character models by Kay Lousberg (https://www.kaylousberg.com),
 
 The glTF files are unmodified; recolouring happens at runtime through Godot materials.
 
+## Ember Warden app icon (OpenAI ChatGPT generated)
+
+`game/ui/branding/ash_requiem_icon.png` was generated with OpenAI ChatGPT, as confirmed by the owner on 2026-12-17. The retained record does not identify the model/version or exact generation date; the asset is present and selected in PR #62 and its branding commit by 2026-12-15. The known generation brief is an Ember Warden helmet app icon. Reference inputs, the full prompt, and a share URL were not supplied, so no further provenance is claimed.
+
+The recorded human edit is a transparent 256x256 downsample. The exact asset and integration are traceable through [PR #62](https://github.com/rua-den/ash-requiem/pull/62) and [commit abaf41ed5e5793726f1a0088cdd901c5af000d8b](https://github.com/rua-den/ash-requiem/commit/abaf41ed5e5793726f1a0088cdd901c5af000d8b). It is used as the project icon and in both Windows Release and Windows Debug export presets.
+
+The applicable provider terms are [OpenAI Terms of Use](https://openai.com/policies/row-terms-of-use/), effective 2026-01-01. Those terms state ownership of content as between the user and OpenAI to the extent permitted by applicable law. This notice makes no CC, open-license, or copyright guarantee claim; the terms and provenance record should be reviewed for the intended distribution.
+
 ## Quaternius LowPoly Medieval Weapons (CC0)
 
 Weapon meshes by Quaternius (https://quaternius.com), released under Creative Commons Zero (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. CC0 is stated on both https://quaternius.com/packs/medievalweapons.html and https://opengameart.org/content/lowpoly-medieval-weapons (verified 2026-12-11); the archive itself ships no license file, so `game/weapons/third_party/quaternius_medieval_weapons/PROVENANCE.txt` records that check. Per-file provenance is in `docs/asset_manifest.csv`.
