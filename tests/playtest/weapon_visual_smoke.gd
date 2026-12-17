@@ -41,6 +41,7 @@ func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check_imported_files()
 	_check_arrow_visual()
+	_check_katana_rotation_fixture()
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1
 	var floor_shape := CollisionShape3D.new()
@@ -88,6 +89,37 @@ func _check_arrow_visual() -> void:
 	_check(mesh_node != null and mesh_node.mesh != null and mesh_node.mesh.get_surface_count() > 0, "arrow model has a mesh")
 	_check(mesh_node != null and mesh_node.mesh.resource_path.begins_with("res://" + THIRD_PARTY), "arrow uses the CC0 mesh")
 	holder.queue_free()
+
+func _check_katana_rotation_fixture() -> void:
+	var scene := load("res://game/weapons/katana/katana_rig.tscn") as PackedScene
+	var stock := scene.instantiate() as KatanaRig
+	var tuned := scene.instantiate() as KatanaRig
+	tuned.sword_rotation_degrees = Vector3(13.0, -17.0, 29.0)
+	root.add_child(stock)
+	root.add_child(tuned)
+	var grip: Vector3 = KatanaRig.SPEC["offset"]
+	var tuned_basis := Basis.from_euler(tuned.sword_rotation_degrees * (PI / 180.0))
+	var stock_tip := stock.model.get_node("Tip") as Marker3D
+	var tuned_tip := tuned.model.get_node("Tip") as Marker3D
+	var stock_mesh := stock.model.get_node("Mesh") as MeshInstance3D
+	var tuned_mesh := tuned.model.get_node("Mesh") as MeshInstance3D
+	var stock_base := stock.get_node(stock.trail_base) as Node3D
+	var stock_trail_tip := stock.get_node(stock.trail_tip) as Node3D
+	var tuned_base := tuned.get_node(tuned.trail_base) as Node3D
+	var tuned_trail_tip := tuned.get_node(tuned.trail_tip) as Node3D
+	_check(stock.model.transform.is_equal_approx(Transform3D(Basis.IDENTITY, -grip)), "zero Katana rotation preserves stock model pose")
+	_check((tuned.model.transform * grip).is_equal_approx(Vector3.ZERO), "tuned Katana rotation keeps the grip pivot fixed")
+	_check(tuned.model.transform.basis.is_equal_approx(tuned_basis), "tuned Katana rotation applies to the whole model")
+	var stock_mesh_grip := stock_mesh.transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
+	var tuned_mesh_grip := tuned_mesh.transform * Vector3(0.0, float(KatanaRig.SPEC["grip_y"]), 0.0)
+	_check((stock.model.transform * stock_mesh_grip).is_equal_approx(Vector3.ZERO), "stock mesh grip remains at the rig pivot")
+	_check((tuned.model.transform * tuned_mesh_grip).is_equal_approx(Vector3.ZERO), "tuned mesh grip remains at the rig pivot")
+	_check(stock_base.position.is_equal_approx((stock.model.transform * stock_tip.position) * KatanaRig.TRAIL_BASE_FRACTION), "stock trail base uses the calibrated tip fraction")
+	_check(stock_trail_tip.position.is_equal_approx(stock.model.transform * stock_tip.position), "stock trail tip matches the model tip")
+	_check(tuned_base.position.is_equal_approx((tuned.model.transform * tuned_tip.position) * KatanaRig.TRAIL_BASE_FRACTION), "tuned trail base follows the rotated model tip")
+	_check(tuned_trail_tip.position.is_equal_approx(tuned.model.transform * tuned_tip.position), "tuned trail tip follows the rotated model tip")
+	stock.queue_free()
+	tuned.queue_free()
 
 func _meshes(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []

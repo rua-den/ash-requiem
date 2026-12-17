@@ -31,6 +31,10 @@ const FIGHTER_BLADE := {
 const TRAIL_BASE_FRACTION := 0.3  # of the visible blade, from the grip
 const FLARE_DECAY := 4.0
 
+## Local X/Y/Z rotation for the entire sword, authored in degrees.
+## Zero preserves the calibrated stock pose and grip pivot.
+@export var sword_rotation_degrees := Vector3.ZERO
+
 var model: Node3D
 var _flare := 0.0
 
@@ -42,11 +46,12 @@ func _ready() -> void:
 		return
 	var base := get_node_or_null(trail_base) as Node3D
 	var tip := get_node_or_null(trail_tip) as Node3D
-	# Keep the original mesh proportions and roll, but make its real grip the
-	# mount pivot. Rotating the authored wrist can no longer displace the handle.
 	var grip: Vector3 = SPEC["offset"]
-	model.position = -grip
-	var blade_tip := model.position + model_tip.position
+	var basis := Basis.from_euler(sword_rotation_degrees * (PI / 180.0))
+	# Keep the calibrated wrapped-handle pivot fixed while rotating the whole
+	# model. The origin is the negative rotated grip in rig-local space.
+	model.transform = Transform3D(basis, -(basis * grip))
+	var blade_tip := model.transform * model_tip.position
 	if base != null:
 		base.position = blade_tip * TRAIL_BASE_FRACTION
 	if tip != null:
