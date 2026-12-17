@@ -444,6 +444,7 @@ func _build_gauntlets() -> void:
 	var d := WeaponDef.new()
 	d.id = &"gauntlets"
 	d.launcher_pose = &"high_kick"
+	d.air_dive_pitch_degrees = 45.0 # the air Heavy is a diagonal dive kick; swords cleave straight down (90)
 	d.display_name = "Radiant Fists"
 	d.epithet = "Hands of the Last Sun"
 	d.lore = "Forged from the gilded gloves of a martyred paladin, they still burn with a dying radiance. Each blow is a prayer thrown hard enough to break stone."
@@ -574,6 +575,12 @@ func gauntlet_clips(rest: Dictionary) -> Dictionary:
 		"l": [L.call(0.0), row(0.1, Vector3(20, -95, 0), Vector2(0, 80), Vector3.ZERO, Vector3(-0.05, 0.1, 0.15), 0.0, 0.6), row(0.2, Vector3(12, 30, 0), Vector2(0, 40), Vector3.ZERO, Vector3(-0.1, 0.1, 0.2), 0.0, 1.0), row(0.48, Vector3(15, 30, 0), Vector2(0, 40), Vector3.ZERO, Vector3(-0.1, 0.1, 0.2), 0.0, 0.5), L.call(0.72)],
 		"extras": leg("R", [[0.0, 0.0, 0.0, 0.0], [0.1, -0.5, 0.0, 0.1, 0.6], [0.2, 1.15, 1.0, -0.2], [0.48, 1.1, 1.0, -0.2, 0.5], [0.72, 0.0, 0.0, 0.0]]) +
 			leg("L", [[0.0, 0.0, 0.0, 0.0], [0.1, -0.5, 0.0, 0.1, 0.6], [0.2, 1.0, 0.8, -0.15], [0.48, 0.95, 0.8, -0.15, 0.5], [0.72, 0.0, 0.0, 0.0]])}
+	# air Heavy dive kick 1.0: knees tucked overhead for the windup, both legs drive out along the 45 degree line, held to impact
+	c["air_dive_anim"] = {"length": 1.0, "r": [R.call(0.0), row(0.14, Vector3(20, -95, 0), Vector2(0, 80), Vector3.ZERO, Vector3(-0.05, 0.1, 0.15), 18.0, 0.6),
+		row(0.28, Vector3(12, 30, 0), Vector2(0, 40), Vector3.ZERO, Vector3(-0.1, 0.1, 0.2), -45.0, 1.0), row(0.7, Vector3(15, 30, 0), Vector2(0, 40), Vector3.ZERO, Vector3(-0.1, 0.1, 0.2), -45.0, 0.5), R.call(1.0)],
+		"l": [L.call(0.0), row(0.14, Vector3(20, -95, 0), Vector2(0, 80), Vector3.ZERO, Vector3(-0.05, 0.1, 0.15), 0.0, 0.6), row(0.28, Vector3(12, 30, 0), Vector2(0, 40), Vector3.ZERO, Vector3(-0.1, 0.1, 0.2), 0.0, 1.0), row(0.7, Vector3(15, 30, 0), Vector2(0, 40), Vector3.ZERO, Vector3(-0.1, 0.1, 0.2), 0.0, 0.5), L.call(1.0)],
+		"extras": leg("R", [[0.0, 0.0, 0.0, 0.0], [0.14, 0.6, 1.2, -0.1, 0.6], [0.28, 1.15, 0.4, -0.2], [0.7, 1.1, 0.4, -0.2, 0.5], [1.0, 0.0, 0.0, 0.0]]) +
+			leg("L", [[0.0, 0.0, 0.0, 0.0], [0.14, 0.5, 1.2, -0.1, 0.6], [0.28, 1.0, 0.3, -0.15], [0.7, 0.95, 0.3, -0.15, 0.5], [1.0, 0.0, 0.0, 0.0]])}
 	# dash: flying knee 0.55
 	c["gauntlets_dash_attack_anim"] = {"length": 0.55, "r": [R.call(0.0), row(0.08, Vector3(75, -40, 0), Vector2(0, 108), Vector3.ZERO, Vector3(0, 0, 0.1), 10.0, 0.6), row(0.2, Vector3(60, 20, 0), Vector2(0, 90), Vector3.ZERO, Vector3(0, 0.05, -0.2), -24.0, 1.0), row(0.34, Vector3(60, 20, 0), Vector2(0, 90), Vector3.ZERO, Vector3(0, 0.05, -0.2), -20.0, 0.5), R.call(0.55)],
 		"l": [L.call(0.0), row(0.2, Vector3(60, 20, 0), Vector2(0, 90), Vector3.ZERO, Vector3(0, 0.05, -0.2), 0.0, 1.0), L.call(0.55)],

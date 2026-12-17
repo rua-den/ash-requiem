@@ -31,7 +31,7 @@ static func templates() -> Array[CombatAction]:
 
 ## Returns `actions` plus the aerial set (skipping ids the weapon authored itself). Returns `actions`
 ## unchanged when no usable clip can be found for the template animation keys.
-static func augment(actions: Array[CombatAction], library: AnimationLibrary, opener_id: StringName, heavy_id: StringName) -> Array[CombatAction]:
+static func augment(actions: Array[CombatAction], library: AnimationLibrary, opener_id: StringName, heavy_id: StringName, dive_pitch := 90.0) -> Array[CombatAction]:
 	if library == null:
 		return actions
 	var by_id: Dictionary = {}
@@ -48,11 +48,15 @@ static func augment(actions: Array[CombatAction], library: AnimationLibrary, ope
 	for template in templates():
 		if by_id.has(template.action_id):
 			continue
-		if library.has_animation(template.animation_key):
+		var pitch_differs := template.dive_pitch_degrees > 0.0 and not is_equal_approx(template.dive_pitch_degrees, dive_pitch)
+		if library.has_animation(template.animation_key) and not pitch_differs:
 			out.append(template)
 			continue
 		var copy := template.duplicate() as CombatAction
-		copy.animation_key = heavy_key if HEAVY_IDS.has(template.action_id) else light_key
+		if template.dive_pitch_degrees > 0.0:
+			copy.dive_pitch_degrees = dive_pitch
+		if not library.has_animation(template.animation_key):
+			copy.animation_key = heavy_key if HEAVY_IDS.has(template.action_id) else light_key
 		out.append(copy)
 	return out
 

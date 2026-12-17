@@ -78,7 +78,7 @@ func build_slots(defs: Array) -> void:
 
 func build_slot(def: WeaponDef) -> Dictionary:
 	def = SkillRuntime.weapon_def(def)
-	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_p._tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id))
+	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_p._tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id, def.air_dive_pitch_degrees))
 	var runner := ActionRunner.new()
 	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
 	if not errors.is_empty():

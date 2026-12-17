@@ -1,6 +1,81 @@
 [gd_resource type="AnimationLibrary" format=3]
 
 [sub_resource type="Animation" id="Animation_n7t83"]
+resource_name = "air_dive_anim"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.22, 0.3, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, -0.57595867, -1.9198622), Vector3(0, 0.6981317, 1.2217305), Vector3(0, 1.0471976, 1.9198622), Vector3(0, 1.6580628, -1.3962634), Vector3(0, 1.7104226, -1.4660766), Vector3(0, -0.57595867, -1.9198622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.22, 0.3, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.23, 0.6, 0.05), Vector3(0.23, 0.75, 0.15), Vector3(0.28, 0.3, -0.35000002), Vector3(0.28, 0.3, -0.35000002), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.22, 0.3, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0.034906585, 1.4660766), Vector3(0, 0.34906584, 0.17453292), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0.034906585, 1.4660766)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.22, 0.3, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, -0.6457718, -0.06981317), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, -0.6457718, -0.06981317)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.22, 0.3, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.10471976, 0, 0), Vector3(0.2443461, 0, 0), Vector3(-0.4537856, 0, 0), Vector3(-0.41887903, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.22, 0.3, 0.7, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -1.977458), Vector3(0, 0, 1.2915436), Vector3(0, 0, 2.024582), Vector3(0, 0, -1.2304571), Vector3(0, 0, -1.2950343), Vector3(0, 0, -1.977458)]
+}
+
+[sub_resource type="Animation" id="Animation_dycwu"]
 resource_name = "dash_attack_anim"
 length = 0.65
 tracks/0/type = "value"
@@ -76,7 +151,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -0.14835298), Vector3(0, 0, 0.13613568), Vector3(0, 0, 0.27052602), Vector3(0, 0, 0.1308997), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_dycwu"]
+[sub_resource type="Animation" id="Animation_fhnhi"]
 resource_name = "heavy_finish_anim"
 length = 0.6
 tracks/0/type = "value"
@@ -152,7 +227,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -0.36651915), Vector3(0, 0, -0.30543262), Vector3(0, 0, 0.15707964), Vector3(0, 0, -0.061086524), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_fhnhi"]
+[sub_resource type="Animation" id="Animation_yctpe"]
 resource_name = "heavy_neutral_anim"
 length = 0.65
 tracks/0/type = "value"
@@ -228,7 +303,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, 1.1170107), Vector3(0, 0, 1.850049), Vector3(0, 0, -0.38397244), Vector3(0, 0, -0.47996554), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_yctpe"]
+[sub_resource type="Animation" id="Animation_r0a28"]
 resource_name = "idle_anim"
 length = 1.6
 loop_mode = 1
@@ -305,7 +380,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -1.9250982), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_r0a28"]
+[sub_resource type="Animation" id="Animation_kcdl3"]
 resource_name = "light_finish_anim"
 length = 0.4
 tracks/0/type = "value"
@@ -381,7 +456,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, 0.9948377), Vector3(0, 0, 1.4486233), Vector3(0, 0, -0.3228859), Vector3(0, 0, -0.41887903), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_kcdl3"]
+[sub_resource type="Animation" id="Animation_c8mu2"]
 resource_name = "light_follow_anim"
 length = 0.4
 tracks/0/type = "value"
@@ -457,7 +532,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, -0.09599311), Vector3(0, 0, -0.1308997), Vector3(0, 0, 0.80285144), Vector3(0, 0, 0.9512044), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_c8mu2"]
+[sub_resource type="Animation" id="Animation_n4dda"]
 resource_name = "light_opener_anim"
 length = 0.4
 tracks/0/type = "value"
@@ -533,7 +608,7 @@ tracks/5/keys = {
 "values": [Vector3(0, 0, -1.977458), Vector3(0, 0, 0.10471976), Vector3(0, 0, -0.15707964), Vector3(0, 0, 0.18325958), Vector3(0, 0, 0.14835298), Vector3(0, 0, -1.977458)]
 }
 
-[sub_resource type="Animation" id="Animation_n4dda"]
+[sub_resource type="Animation" id="Animation_uevkb"]
 resource_name = "move_anim"
 length = 0.5
 loop_mode = 1
@@ -612,12 +687,13 @@ tracks/5/keys = {
 
 [resource]
 _data = {
-&"dash_attack_anim": SubResource("Animation_n7t83"),
-&"heavy_finish_anim": SubResource("Animation_dycwu"),
-&"heavy_neutral_anim": SubResource("Animation_fhnhi"),
-&"idle_anim": SubResource("Animation_yctpe"),
-&"light_finish_anim": SubResource("Animation_r0a28"),
-&"light_follow_anim": SubResource("Animation_kcdl3"),
-&"light_opener_anim": SubResource("Animation_c8mu2"),
-&"move_anim": SubResource("Animation_n4dda")
+&"air_dive_anim": SubResource("Animation_n7t83"),
+&"dash_attack_anim": SubResource("Animation_dycwu"),
+&"heavy_finish_anim": SubResource("Animation_fhnhi"),
+&"heavy_neutral_anim": SubResource("Animation_yctpe"),
+&"idle_anim": SubResource("Animation_r0a28"),
+&"light_finish_anim": SubResource("Animation_kcdl3"),
+&"light_follow_anim": SubResource("Animation_c8mu2"),
+&"light_opener_anim": SubResource("Animation_n4dda"),
+&"move_anim": SubResource("Animation_uevkb")
 }

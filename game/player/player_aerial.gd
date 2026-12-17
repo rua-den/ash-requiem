@@ -22,6 +22,12 @@ var jumps := 0
 ## True from a dedicated jump until landing (presentation reads it; the air chain works the same either way).
 var jumping := false
 var last_slam_events: Array[Dictionary] = []
+## Committed dive of the air Heavy: unit planar direction (latched on the first active tick) and pitch below horizontal.
+var dive_direction := Vector3.ZERO
+var dive_pitch_degrees := 0.0
+var dive_landing_position := Vector3.ZERO
+var dives := 0
+var _dive_latched_instance := -1
 var _p: Object
 var _launcher_press_tick := -1000
 var _slam_press_tick := -1000
@@ -92,21 +98,57 @@ func _apply_jump_release(motor: AshPlayerMotor) -> void:
 		motor.velocity.y = cut
 		_jump_rising = false
 
+## The slam button and the air Heavy (a CombatAction with dive_pitch_degrees) share the committed-dive machinery.
+func _is_dive_action(action: CombatAction) -> bool:
+	return action != null and (action.action_id == AshAerialMoveset.SLAM or action.dive_pitch_degrees > 0.0)
+
 func _apply_slam_override() -> void:
 	if not slam_active:
 		return
 	var runner: ActionRunner = _p.action_runner
-	if runner == null or runner.current_action_id != AshAerialMoveset.SLAM:
+	if runner == null or not _is_dive_action(runner.current_action):
 		slam_active = false
 		return
 	var motor: AshPlayerMotor = _p.motor
+	var action := runner.current_action
 	var phase := String(runner.snapshot().get("phase", "neutral"))
 	if phase == "startup":
 		motor.vertical_override = 0.0
 	elif phase == "active":
-		motor.vertical_override = -tuning.slam_speed_mps
+		if action.dive_pitch_degrees <= 0.0:
+			motor.vertical_override = -tuning.slam_speed_mps
+			return
+		if _dive_latched_instance != runner.instance_id:
+			_latch_dive(action, runner.instance_id)
+		var pitch := deg_to_rad(dive_pitch_degrees)
+		var planar := dive_direction * tuning.dive_speed_mps * cos(pitch)
+		motor.vertical_override = -tuning.dive_speed_mps * sin(pitch)
+		if dive_pitch_degrees < 89.5:
+			motor.velocity.x = planar.x
+			motor.velocity.z = planar.z
+			motor.air_drift = planar
 	else:
 		slam_active = false
+
+## Latches the dive line once per instance: toward the locked target when there is one, else where the player faces.
+func _latch_dive(action: CombatAction, instance: int) -> void:
+	var motor: AshPlayerMotor = _p.motor
+	_dive_latched_instance = instance
+	dive_pitch_degrees = action.dive_pitch_degrees
+	var aim: Vector3 = _p._horizontal_facing(motor.facing)
+	var target: Node3D = _p._targeting.locked_candidate() if _p._targeting != null else null
+	if target != null and is_instance_valid(target):
+		var to_target: Vector3 = target.global_position - motor.global_position
+		to_target.y = 0.0
+		if to_target.length_squared() > 0.01:
+			aim = to_target.normalized()
+	dive_direction = aim
+	motor.facing = aim
+	var drop := height()
+	dive_landing_position = motor.global_position + dive_direction * (drop / tan(deg_to_rad(dive_pitch_degrees))) if dive_pitch_degrees < 89.5 else motor.global_position
+	dive_landing_position.y = STAND_HEIGHT
+	dives += 1
+	_p.aerial_event.emit(&"dive_start", {"pitch": dive_pitch_degrees, "direction": dive_direction, "landing": dive_landing_position})
 
 func _pull_presses(tick: int) -> bool:
 	var collector: Node = _p.collector
@@ -239,6 +281,12 @@ func _decide_airborne(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	var motor: AshPlayerMotor = _p.motor
 	if not slam_active and tick - _last_ground_tick <= jump_tuning.coyote_ticks and motor.velocity.y <= 0.01 and _jump_wanted(tick):
 		_start_jump(dir)
+	if not slam_active and _is_dive_action(runner.current_action) and runner.current_action.dive_pitch_degrees > 0.0:
+		# The air Heavy runs through the normal action path; take over the motion from its first tick.
+		slam_active = true
+		hang_ticks = 0
+		motor.gravity_scale = 1.0
+		_p.aerial_event.emit(&"slam_start", {"height": height(), "dive": true})
 	if slam_active:
 		_apply_slam_override()
 	elif tick - _slam_press_tick <= BUFFER_TICKS and _can_slam(runner):
@@ -278,7 +326,9 @@ func after_motor_step() -> void:
 	if airborne:
 		if _marker == null:
 			_marker = AshGroundMarker.attach(_p as Node3D, tuning)
-		_marker.show_at(motor.global_position, height())
+		# A diagonal dive marks where it will land (ahead), not the ground under the player.
+		var mark_at := dive_landing_position if slam_active and dive_pitch_degrees > 0.0 and dive_pitch_degrees < 89.5 and _dive_latched_instance >= 0 else motor.global_position
+		_marker.show_at(mark_at, height())
 	_last_vy = motor.velocity.y
 
 func _takeoff() -> void:
@@ -290,7 +340,7 @@ func _takeoff() -> void:
 func _land() -> void:
 	var motor: AshPlayerMotor = _p.motor
 	var runner: ActionRunner = _p.action_runner
-	if slam_active and runner != null and runner.current_action_id == AshAerialMoveset.SLAM:
+	if slam_active and runner != null and _is_dive_action(runner.current_action):
 		_slam_shockwave(runner)
 	slam_active = false
 	airborne = false
@@ -312,14 +362,15 @@ func _slam_shockwave(runner: ActionRunner) -> void:
 	var space := motor.get_world_3d().direct_space_state if motor.get_world_3d() != null else null
 	var events: Array[Dictionary] = []
 	if hitbox != null:
-		events = AshSlamShockwave.burst(space, motor.global_position, _p._scaled(action), hitbox.attacker_receiver_id, hitbox.attacker_team, runner.instance_id)
+		var already: Dictionary = hitbox.accepted_receiver_ids if action != null and action.dive_pitch_degrees > 0.0 else {}
+		events = AshSlamShockwave.burst(space, motor.global_position, _p._scaled(action), hitbox.attacker_receiver_id, hitbox.attacker_team, runner.instance_id, already)
 	last_slam_events = events
 	slams += 1
 	if not events.is_empty():
 		_p._hit_instance_id = runner.instance_id
 		_p._after_hit_events(action, runner.snapshot(), events)
 	runner.skip_to_recovery()
-	_p.aerial_event.emit(&"slam_land", {"hits": events.size(), "position": motor.global_position})
+	_p.aerial_event.emit(&"slam_land", {"hits": events.size(), "position": motor.global_position, "pitch": action.dive_pitch_degrees if action != null else 90.0})
 
 func _set_budget(value: int) -> void:
 	if _p.action_runner != null:
@@ -348,6 +399,7 @@ func on_hit_events(action: CombatAction, events: Array[Dictionary]) -> void:
 ## Taking a hit / reset: drop slam and hang (gravity takes over).
 func reset_air_state() -> void:
 	slam_active = false
+	_dive_latched_instance = -1
 	hang_ticks = 0
 	air_hits = 0
 	_launcher_press_tick = -1000

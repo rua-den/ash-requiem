@@ -7,7 +7,7 @@ const HURTBOX_MASK := 1 << 4
 const MAX_RESULTS := 32
 
 ## Applies `action.payload` to every live enemy receiver within the radius. Returns the accepted events.
-static func burst(space_state: PhysicsDirectSpaceState3D, center: Vector3, action: CombatAction, attacker_receiver_id: int, attacker_team: int, instance_id: int) -> Array[Dictionary]:
+static func burst(space_state: PhysicsDirectSpaceState3D, center: Vector3, action: CombatAction, attacker_receiver_id: int, attacker_team: int, instance_id: int, already_hit: Dictionary = {}) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if space_state == null or action == null or not center.is_finite():
 		return events
@@ -26,7 +26,7 @@ static func burst(space_state: PhysicsDirectSpaceState3D, center: Vector3, actio
 		var receiver: HitReceiver = hurtbox.get_hit_receiver() if hurtbox != null else null
 		if receiver == null or receiver.receiver_id <= 0 or receiver.team_id <= 0 or not receiver.is_alive():
 			continue
-		if receiver.receiver_id == attacker_receiver_id or receiver.team_id == attacker_team or seen.has(receiver.receiver_id):
+		if receiver.receiver_id == attacker_receiver_id or receiver.team_id == attacker_team or seen.has(receiver.receiver_id) or already_hit.has(receiver.receiver_id):
 			continue
 		seen[receiver.receiver_id] = true
 		found.append(receiver)

@@ -58,6 +58,8 @@ static func shared() -> AshAerialTuning:
 @export var player_max_air_actions := 6
 @export var air_move_speed_mps := 3.0
 @export var slam_speed_mps := 26.0
+## Speed along the dive line of a committed air Heavy (vertical cleave or 45 degree kick).
+@export var dive_speed_mps := 26.0
 ## Player must be at least this high (m above standing height) for a slam to start.
 @export var slam_min_height_m := 0.35
 

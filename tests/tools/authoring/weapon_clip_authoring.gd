@@ -64,6 +64,14 @@ var CLIPS := {
 		row(0.3, Vector3(190, -10, 0), Vector2.ZERO, Vector3.ZERO, Vector3(0.05, 0, -0.2), -16.0, 1.0),
 		row(0.42, Vector3(215, -25, 0), Vector2(-15, 0), Vector3.ZERO, Vector3(0.05, 0, -0.15), -10.0, 0.5),
 		rest_row(0.6)]},
+	# Air Heavy dive: blade raised overhead, then cleaved straight down (held while the body falls).
+	"air_dive_anim": {"length": 1.0, "rows": [
+		rest_row(0.0),
+		row(0.12, Vector3(40, 70, 0), Vector2(20, 10), Vector3.ZERO, Vector3(-0.05, 0.1, 0.1), 6.0, 0.6),
+		row(0.22, Vector3(60, 110, 0), Vector2.ZERO, Vector3.ZERO, Vector3(-0.05, 0.25, 0.2), 14.0),
+		row(0.3, Vector3(95, -80, 0), Vector2.ZERO, Vector3.ZERO, Vector3(0.0, -0.2, -0.3), -26.0, 1.0),
+		row(0.7, Vector3(98, -84, 0), Vector2.ZERO, Vector3.ZERO, Vector3(0.0, -0.2, -0.3), -24.0, 0.5),
+		rest_row(1.0)]},
 	"heavy_neutral_anim": {"length": 0.65, "rows": [
 		rest_row(0.0),
 		row(0.12, Vector3(40, 60, 0), Vector2(20, 10), Vector3.ZERO, Vector3(-0.05, 0.1, 0.1), 8.0, 0.6),
