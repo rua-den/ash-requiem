@@ -4,47 +4,42 @@ extends WeaponRig
 ## (left hand, under OffhandMount). Emission nodes named "Sparks" / "Mist" are CPUParticles3D whose
 ## rate rises while an action is active.
 
-## CC0 Quaternius daggers (see game/weapons/third_party/): Ember is the fire blade, Rime the ice blade.
-const DAGGER_DIR := "res://game/weapons/third_party/quaternius_medieval_weapons/"
+## Ember is the fire blade, Rime the ice blade; both are procedural serrated falchions (TwinBladeModel).
 const EMBER_SPEC := {
-	"mesh": DAGGER_DIR + "Dagger_2.obj",
-	"grip_y": 0.04,
-	"tip_y": 2.43,
 	"length": 0.55,
-	"roll": 0.0,
-	"girth": 1.8,
-	"width": 1.35,
-	"thick": 1.6,
-	"rim_power": 4.0,
-	"edge_dark": 0.6,
-	"metallic": 0.35,
-	"steel": Color(0.66, 0.54, 0.5),
+	"roll": 90.0,
+	"teeth": 7,
+	"bulge": 0.05,
+	"guard_bias": 1.0,
+	"rim_power": 3.0,
+	"edge_dark": 0.5,
+	"metallic": 0.7,
+	"steel": Color(0.34, 0.31, 0.32),
 	"rim": Color(1.0, 0.45, 0.1),
 	"heat": Color(1.0, 0.3, 0.04),
-	"heat_amount": 1.1,
+	"heat_amount": 0.45,
 	"rim_strength": 1.0,
-	"accent": Color(0.4, 0.17, 0.05),
-	"wood": Color(0.1, 0.05, 0.04),
+	"gem_heat": 1.8,
+	"accent": Color(0.36, 0.24, 0.1),
+	"wood": Color(0.09, 0.05, 0.04),
 }
 const RIME_SPEC := {
-	"mesh": DAGGER_DIR + "Dagger.obj",
-	"grip_y": -0.08,
-	"tip_y": 2.03,
 	"length": 0.5,
-	"roll": 0.0,
-	"girth": 1.8,
-	"width": 1.35,
-	"thick": 1.6,
-	"rim_power": 4.0,
-	"edge_dark": 0.6,
-	"metallic": 0.35,
-	"steel": Color(0.55, 0.68, 0.8),
-	"rim": Color(0.45, 0.85, 1.0),
-	"heat": Color(0.4, 0.8, 1.0),
-	"heat_amount": 0.9,
+	"roll": 90.0,
+	"teeth": 6,
+	"bulge": 0.05,
+	"guard_bias": -1.0,
+	"rim_power": 3.0,
+	"edge_dark": 0.5,
+	"metallic": 0.7,
+	"steel": Color(0.3, 0.34, 0.38),
+	"rim": Color(0.35, 0.9, 0.95),
+	"heat": Color(0.3, 0.85, 0.95),
+	"heat_amount": 0.4,
 	"rim_strength": 1.1,
-	"accent": Color(0.2, 0.3, 0.42),
-	"wood": Color(0.06, 0.08, 0.12),
+	"gem_heat": 1.8,
+	"accent": Color(0.2, 0.3, 0.34),
+	"wood": Color(0.05, 0.07, 0.1),
 }
 const TRAIL_BASE_X := 0.3
 const ORBIT_ACTION := &"twin_blades_heavy_orbit"
@@ -92,7 +87,7 @@ func _strip_solid_echo(container: Node3D) -> void:
 		if child is MeshInstance3D and child.name not in [&"HeatShimmer", &"FrostAura"]:
 			child.queue_free()
 
-## Replaces the procedural meshes under one Blade container with the dagger model; markers and particles stay.
+## Replaces the placeholder meshes under one Blade container with the falchion model; markers and particles stay.
 func _swap_blade(container: Node3D) -> void:
 	var rel := String(get_path_to(container))
 	var ice := rel.contains("Ice") or rel.contains("LHand")
@@ -100,7 +95,7 @@ func _swap_blade(container: Node3D) -> void:
 		if child is MeshInstance3D:
 			container.remove_child(child)
 			child.queue_free()
-	var model := AshWeaponModel.build(RIME_SPEC if ice else EMBER_SPEC)
+	var model := TwinBladeModel.build(RIME_SPEC if ice else EMBER_SPEC)
 	container.add_child(model)
 	var tip_x := (model.get_node("Tip") as Node3D).position.x
 	for pair in [["TrailBase", TRAIL_BASE_X], ["TrailTip", tip_x], ["Sparks", tip_x * 0.5], ["Mist", tip_x * 0.5]]:
