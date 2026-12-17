@@ -1,20 +1,28 @@
 class_name AshBowMesh
 extends RefCounted
-## Ashen Longbow model: slim procedural limb, ember nocks and a procedural ember string.
+## Ashen Longbow model: black horned recurve (swept limbs, bone claws, armoured riser, wrapped grip), ember
+## nocks and a thin taut bone-pale string. Original procedural geometry, three materials.
 ## Local space is the weapon mount's: +X is the aim direction, limbs run along Y, the string sits behind
 ## the grip (-X). Swap this file to replace the bow art; BowRig only calls build(), set_pull() and set_glow().
 
 const HALF_LENGTH := 0.84  # ~1.7 m tip to tip: about 0.9x the 1.8 m chibi character
 const BELLY := 0.26
 const NOCK_RISE := 0.18  # the arrow nocks this far above the grip centre, so the fist does not hide it
-const STRING_WIDTH := 0.01
-const LIMB_WIDTH_RISER := 0.026  # half extents of the limb cross-section (m): across the bow plane / front to back
-const LIMB_WIDTH_TIP := 0.009
-const LIMB_DEPTH_MID := 0.02
-const LIMB_DEPTH_TIP := 0.011
+const STRING_WIDTH := 0.0045
+const LIMB_WIDTH_RISER := 0.05  # half extents of the limb cross-section (m): across the bow plane / front to back
+const LIMB_WIDTH_TIP := 0.02
+const LIMB_DEPTH_MID := 0.034
+const LIMB_DEPTH_TIP := 0.022
 const LIMB_RINGS := 28
-const LIMB_SIDES := 8
-const LIMB_WOOD := Color(0.3, 0.19, 0.12)
+const LIMB_SIDES := 6
+const LIMB_STEEL := Color(0.055, 0.05, 0.065)
+const BONE := Color(0.95, 0.88, 0.7)
+const LEATHER := Color(0.2, 0.09, 0.06)
+const STRING_COLOR := Color(0.9, 0.82, 0.66)
+## Bone claws and tip horns: [limb s, side of the limb plane (+1 forward / -1 back), reach x, reach y, base radius].
+## Mirrored top/bottom. Curved spikes in the bow plane, so they read in profile.
+const CLAWS := [[0.3, 1.0, 0.27, 0.16, 0.04], [0.54, 1.0, 0.2, 0.12, 0.032], [0.42, -1.0, -0.14, 0.14, 0.024]]
+const HORN_REACH := Vector2(0.16, 0.2)
 const ARROW_LENGTH := 0.85
 const ARROW_RADIUS := 0.016
 
@@ -31,7 +39,21 @@ static func build() -> AshBowMesh:
 	var bow := AshBowMesh.new()
 	bow.root.name = "BowModel"
 	bow.root.add_child(_body())
+	bow.root.add_child(_claws())
 	bow.root.add_child(_grip_wrap())
+	for sign_y in [1.0, -1.0]:
+		var gem := MeshInstance3D.new()
+		gem.name = "Gem"
+		var gem_mesh := SphereMesh.new()
+		gem_mesh.radius = 0.02
+		gem_mesh.height = 0.04
+		gem_mesh.radial_segments = 6
+		gem_mesh.rings = 3
+		gem.mesh = gem_mesh
+		gem.set_surface_override_material(0, AshWeaponModel.make_material(&"gem", _spec(), 0.0, 1.0))
+		gem.position = Vector3(0.062, 0.12 * float(sign_y), 0.0)
+		gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bow.root.add_child(gem)
 	bow._nock_material = StandardMaterial3D.new()
 	bow._nock_material.albedo_color = Color(1.0, 0.5, 0.12)
 	bow._nock_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -42,8 +64,8 @@ static func build() -> AshBowMesh:
 		var nock := MeshInstance3D.new()
 		nock.name = "Nock"
 		var sphere := SphereMesh.new()
-		sphere.radius = 0.035
-		sphere.height = 0.07
+		sphere.radius = 0.026
+		sphere.height = 0.052
 		sphere.radial_segments = 8
 		sphere.rings = 4
 		nock.mesh = sphere
@@ -52,10 +74,10 @@ static func build() -> AshBowMesh:
 		bow.root.add_child(nock)
 	bow._string_material = StandardMaterial3D.new()
 	bow._string_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bow._string_material.albedo_color = Color(1.0, 0.62, 0.22)
+	bow._string_material.albedo_color = STRING_COLOR
 	bow._string_material.emission_enabled = true
-	bow._string_material.emission = Color(1.0, 0.45, 0.1)
-	bow._string_material.emission_energy_multiplier = 1.6
+	bow._string_material.emission = Color(1.0, 0.62, 0.3)
+	bow._string_material.emission_energy_multiplier = 0.5
 	bow._string_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	bow._string_node.name = "String"
 	bow._string_node.mesh = bow.string_mesh
@@ -71,100 +93,144 @@ static func build() -> AshBowMesh:
 static func _nocked_arrow() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "NockedArrow"
-	var shaft_mat := StandardMaterial3D.new()
-	shaft_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	shaft_mat.albedo_color = Color(0.9, 0.74, 0.5)
-	var head_mat := StandardMaterial3D.new()
-	head_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	head_mat.albedo_color = Color(1.0, 0.55, 0.14)
-	head_mat.emission_enabled = true
-	head_mat.emission = Color(1.0, 0.4, 0.08)
-	head_mat.emission_energy_multiplier = 2.5
-	var shaft := CylinderMesh.new()
-	shaft.top_radius = ARROW_RADIUS
-	shaft.bottom_radius = ARROW_RADIUS
-	shaft.height = ARROW_LENGTH
-	shaft.radial_segments = 6
-	shaft.rings = 1
-	var head := CylinderMesh.new()
-	head.top_radius = 0.0
-	head.bottom_radius = ARROW_RADIUS * 3.0
-	head.height = 0.14
-	head.radial_segments = 6
-	head.rings = 1
-	# Cylinders run along Y; turn them to +X with the tail on the nock.
-	var turn := Basis(Vector3.BACK, -PI * 0.5)
-	for part in [[shaft, shaft_mat, ARROW_LENGTH * 0.5], [head, head_mat, ARROW_LENGTH + 0.07]]:
-		var node := MeshInstance3D.new()
-		node.mesh = part[0]
-		node.material_override = part[1]
-		node.transform = Transform3D(turn, Vector3(part[2], 0.0, 0.0))
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(node)
+	var shaft := AshArrowVisual.model_node()
+	# The shared model points down -Z with its centre at the origin; turn it to +X, tail on the nock.
+	var scale_to := ARROW_LENGTH / AshArrowVisual.SHAFT_LENGTH
+	shaft.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(Vector3.ONE * scale_to), Vector3(ARROW_LENGTH * 0.5, 0.0, 0.0))
+	holder.add_child(shaft)
 	return holder
 
-## Slim procedural longbow body (original geometry, no third-party asset): one tapered, rounded limb swept along
-## the same centreline the string anchors to (_limb_point), thicker at the riser, fine at the tips. The string is
-## procedural (below) so it can be drawn.
+static func _spec() -> Dictionary:
+	return {"steel": LIMB_STEEL, "edge_dark": 0.3, "metallic": 0.55, "rim": Color(1.0, 0.45, 0.12), "rim_strength": 0.85, "rim_power": 2.0,
+		"wood": LEATHER, "gem_heat": 1.4}
+
+## Black recurve body (original geometry): the swept limb along the centreline the string anchors to
+## (_limb_point), an armoured riser plate on the front and tip horns hooking forward.
 static func _body() -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "Limbs"
-	node.mesh = _limb_mesh()
-	var spec := {"wood": LIMB_WOOD, "rim": Color(1.0, 0.45, 0.12), "rim_strength": 0.9}
-	node.set_surface_override_material(0, AshWeaponModel.make_material(&"wood", spec, 0.0, 1.0))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count: Array[int] = [0]
+	var limb: Array[Vector3] = []
+	var rx: Array[float] = []
+	var rz: Array[float] = []
+	for r in LIMB_RINGS + 1:
+		var s := lerpf(-1.0, 1.0, float(r) / float(LIMB_RINGS))
+		var radii := _limb_radii(s)
+		var cap := 0.3 if (r == 0 or r == LIMB_RINGS) else 1.0
+		limb.append(_limb_point(s))
+		rx.append(radii.x * cap)
+		rz.append(radii.y * cap)
+	_sweep(st, count, limb, rx, rz, LIMB_SIDES)
+	# Armoured riser plate on the enemy-facing side of the grip, tapering to points top and bottom.
+	var plate: Array[Vector3] = []
+	var plate_rx: Array[float] = []
+	var plate_rz: Array[float] = []
+	for i in 9:
+		var t := float(i) / 8.0
+		var y := lerpf(-0.27, 0.27, t)
+		var bulge := sin(t * PI)
+		plate.append(Vector3(0.03 + 0.03 * bulge, y, 0.0))
+		plate_rx.append(0.012 + 0.03 * bulge)
+		plate_rz.append(0.01 + 0.036 * bulge)
+	_sweep(st, count, plate, plate_rx, plate_rz, 6)
+	for sign_y in [1.0, -1.0]:
+		var tip := _limb_point(float(sign_y))
+		_spike(st, count, tip, tip + Vector3(-0.02, 0.09 * float(sign_y), 0.0), tip + Vector3(HORN_REACH.x, HORN_REACH.y * float(sign_y), 0.0), 0.02)
+	st.generate_normals()
+	node.mesh = st.commit()
+	node.set_surface_override_material(0, AshWeaponModel.make_material(&"steel", _spec(), 0.0, 1.0))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+## Bone claws jutting from the limbs, mirrored top and bottom.
+static func _claws() -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = "Claws"
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count: Array[int] = [0]
+	for claw: Array in CLAWS:
+		for sign_y in [1.0, -1.0]:
+			var base := _limb_point(float(claw[0]) * float(sign_y))
+			var reach := Vector3(float(claw[2]), float(claw[3]) * float(sign_y), 0.0)
+			var control := base + Vector3(reach.x * 0.9, reach.y * 0.2, 0.0)
+			_spike(st, count, base, control, base + reach, float(claw[4]))
+	st.generate_normals()
+	node.mesh = st.commit()
+	node.set_surface_override_material(0, AshWeaponModel.make_material(&"wood", {"wood": BONE}, 0.0, 1.0))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 ## Cross-section half extents (in the bow plane, across the bow) at s in [-1, 1] along the limb.
 static func _limb_radii(s: float) -> Vector2:
 	var t := absf(s)
-	var riser := 1.0 - smoothstep(0.1, 0.22, t)
+	var riser := 1.0 - smoothstep(0.1, 0.3, t)
 	var taper := smoothstep(0.1, 1.0, t)
-	return Vector2(lerpf(LIMB_WIDTH_RISER, LIMB_WIDTH_TIP, taper), lerpf(LIMB_DEPTH_TIP, LIMB_DEPTH_MID, 1.0 - taper)) * (1.0 + 0.35 * riser)
+	return Vector2(lerpf(LIMB_WIDTH_RISER, LIMB_WIDTH_TIP, taper), lerpf(LIMB_DEPTH_MID, LIMB_DEPTH_TIP, taper)) * (1.0 + 0.3 * riser)
 
-static func _limb_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rows := LIMB_RINGS
-	for r in rows + 1:
-		var s := lerpf(-1.0, 1.0, float(r) / float(rows))
-		var c := _limb_point(s)
-		var tangent := (_limb_point(s + 0.01) - _limb_point(s - 0.01)).normalized()
-		var across := Vector3(tangent.y, -tangent.x, 0.0).normalized()
-		var radii := _limb_radii(s)
-		if r == 0 or r == rows:
-			radii *= 0.25  # blunt, rounded tip
-		for k in LIMB_SIDES:
-			var a := TAU * float(k) / float(LIMB_SIDES)
-			st.set_uv(Vector2(float(k) / float(LIMB_SIDES), float(r) / float(rows)))
-			st.add_vertex(c + across * cos(a) * radii.x + Vector3.BACK * sin(a) * radii.y)
+## Curved tapering spike in the bow plane (quadratic bezier base -> tip), 5 segments, 5 sides.
+static func _spike(st: SurfaceTool, count: Array[int], base: Vector3, control: Vector3, tip: Vector3, radius: float) -> void:
+	var points: Array[Vector3] = []
+	var rx: Array[float] = []
+	var rz: Array[float] = []
+	var segments := 5
+	for i in segments + 1:
+		var t := float(i) / float(segments)
+		points.append(base.lerp(control, t).lerp(control.lerp(tip, t), t))
+		var r := radius * pow(1.0 - t, 0.9)
+		rx.append(r)
+		rz.append(r * 0.8)
+	_sweep(st, count, points, rx, rz, 5)
+
+## Sweeps an elliptical ring (rx in the bow plane, rz across it) along `points`, appending indexed triangles.
+static func _sweep(st: SurfaceTool, count: Array[int], points: Array[Vector3], rx: Array[float], rz: Array[float], sides: int) -> void:
+	var rows := points.size()
+	var first := count[0]
 	for r in rows:
-		for k in LIMB_SIDES:
-			var n := (k + 1) % LIMB_SIDES
-			var i0 := r * LIMB_SIDES + k
-			var i1 := r * LIMB_SIDES + n
-			var i2 := (r + 1) * LIMB_SIDES + k
-			var i3 := (r + 1) * LIMB_SIDES + n
-			st.add_index(i0)
-			st.add_index(i2)
-			st.add_index(i1)
-			st.add_index(i1)
-			st.add_index(i2)
-			st.add_index(i3)
-	st.generate_normals()
-	return st.commit()
+		var before := points[maxi(r - 1, 0)]
+		var after := points[mini(r + 1, rows - 1)]
+		var tangent := (after - before).normalized()
+		var across := Vector3(tangent.y, -tangent.x, 0.0).normalized()
+		for k in sides:
+			var a := TAU * float(k) / float(sides)
+			st.set_uv(Vector2(float(k) / float(sides), float(r) / float(rows - 1)))
+			st.add_vertex(points[r] + across * cos(a) * rx[r] + Vector3.BACK * sin(a) * rz[r])
+	for r in rows - 1:
+		for k in sides:
+			var n := (k + 1) % sides
+			var i0 := first + r * sides + k
+			var i1 := first + r * sides + n
+			var i2 := first + (r + 1) * sides + k
+			var i3 := first + (r + 1) * sides + n
+			for index in [i0, i2, i1, i1, i2, i3]:
+				st.add_index(index)
+	count[0] = first + rows * sides
 
-## Leather wrap over the riser so the hand has something to hold.
+## Leather wrap over the riser (ribbed so it reads as bound strips) plus a dark pommel ring either end.
 static func _grip_wrap() -> MeshInstance3D:
 	var grip := MeshInstance3D.new()
 	grip.name = "Grip"
-	var wrap := CylinderMesh.new()
-	wrap.top_radius = 0.034
-	wrap.bottom_radius = 0.034
-	wrap.height = 0.17
-	wrap.radial_segments = 8
-	wrap.rings = 1
-	grip.mesh = wrap
-	grip.material_override = AshWeaponModel.make_material(&"wood", {"wood": Color(0.16, 0.07, 0.045)}, 0.0, 1.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count: Array[int] = [0]
+	var points: Array[Vector3] = []
+	var rx: Array[float] = []
+	var rz: Array[float] = []
+	var bands := 12
+	for i in bands + 1:
+		points.append(Vector3(0.0, lerpf(-0.09, 0.09, float(i) / float(bands)), 0.0))
+		var r := 0.034 if i % 2 == 0 else 0.039
+		if i == 0 or i == bands:
+			r = 0.041
+		rx.append(r)
+		rz.append(r)
+	_sweep(st, count, points, rx, rz, 8)
+	st.generate_normals()
+	grip.mesh = st.commit()
+	grip.set_surface_override_material(0, AshWeaponModel.make_material(&"wood", _spec(), 0.0, 1.0))
+	grip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return grip
 
 ## Point on the limb centreline for s in [-1, 1] (0 = grip).
@@ -198,4 +264,4 @@ func nock_position() -> Vector3:
 func set_glow(mult: float) -> void:
 	AshWeaponModel.set_energy(root, mult)
 	_nock_material.emission_energy_multiplier = 2.0 * mult
-	_string_material.emission_energy_multiplier = 1.6 * mult
+	_string_material.emission_energy_multiplier = 0.5 * mult

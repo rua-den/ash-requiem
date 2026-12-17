@@ -29,6 +29,8 @@ const FIST_SPEC := {
 	"accent": Color(0.49, 0.36, 0.72),
 	"wood": Color(0.09, 0.08, 0.12),
 }
+## Glowing violet edge lines on the plates (gem-kind material: emissive, cheap).
+const EDGE_SPEC := {"rim": Color(0.62, 0.38, 1.0), "gem_heat": 1.0}
 const HAND_PARTS := ["Vambrace", "VambraceTrim", "Cuff", "Fist", "Knuckles", "Spike0", "Spike1", "Spike2", "WingL", "WingR"]
 const GREAVE_PARTS := ["Shin", "ShinTrim", "Knee", "Boot", "ToeSpike"]
 const HALO_RADIUS := 0.085
@@ -90,9 +92,9 @@ func _restyle() -> void:
 		var part: Node = hand.get_node(old)
 		hand.remove_child(part)
 		part.queue_free()
-	_build_fist(steel, trim, leather)
+	_build_fist(steel, trim, leather, AshWeaponModel.make_material(&"gem", EDGE_SPEC, 0.0, 1.0))
 
-func _build_fist(steel: Material, trim: Material, leather: Material) -> void:
+func _build_fist(steel: Material, trim: Material, leather: Material, edge: Material) -> void:
 	var turn := Vector3(0.0, 0.0, PI * 0.5)
 	# Short octagonal vambrace, beveled cuff and padded palm cover the wrist and hand.
 	_add(_fist, "Vambrace", _cylinder(0.050, 0.042, 0.124, 8), Vector3(-0.106, 0, 0), turn, steel, Vector3(0.86, 1, 1.08))
@@ -107,7 +109,22 @@ func _build_fist(steel: Material, trim: Material, leather: Material) -> void:
 		var z: float = (float(index) - 1.5) * 0.026
 		_add(_fist, "Knuckle%d" % index, joint, Vector3(0.063 - absf(z) * 0.18, 0.015, z), Vector3.ZERO, steel, Vector3(1.45, 0.85, 0.8))
 	_add(_fist, "ThumbPlate", joint, Vector3(-0.006, -0.014, 0.049 if _left else -0.049), Vector3.ZERO, steel, Vector3(1.37, 0.83, 0.65))
-	_add(_fist, "HandRidge", _cylinder(0.004, 0.004, 0.067, 5), Vector3(0.005, 0.048, 0), turn, trim)
+	_add(_fist, "HandRidge", _cylinder(0.005, 0.005, 0.067, 5), Vector3(0.005, 0.05, 0), turn, edge)
+	# Tall flared cuff fins (the gauntlet's silhouette from the combat camera) with a violet edge line down each.
+	var fin := _cylinder(0.003, 0.05, 0.1, 4)
+	for side: float in [-1.0, 1.0]:
+		_add(_fist, "CuffFin", fin, Vector3(-0.1, 0.045, 0.036 * side), Vector3(side * 0.18, 0, 0.42), steel, Vector3(0.8, 1, 0.22))
+		_add(_fist, "FinEdge", _cylinder(0.0025, 0.0025, 0.1, 4), Vector3(-0.088, 0.047, 0.045 * side), Vector3(side * 0.18, 0, 0.42), edge)
+		_add(_fist, "VambraceEdge", _cylinder(0.0028, 0.0028, 0.115, 4), Vector3(-0.106, 0.002, 0.046 * side), turn, edge)
+	_add(_fist, "CuffRing", _cylinder(0.054, 0.052, 0.008, 8), Vector3(-0.047, 0, 0), turn, edge, Vector3(0.87, 1, 1.08))
+	# Knuckle spikes (reach stays inside FIST_EXTENT + trail margin) and back-of-hand thorns.
+	var spike := _cylinder(0.0, 0.013, 0.042, 5)
+	for index: int in 4:
+		var z: float = (float(index) - 1.5) * 0.026
+		_add(_fist, "KnuckleSpike%d" % index, spike, Vector3(0.081 - absf(z) * 0.2, 0.017, z), Vector3(0, 0, -PI * 0.5), steel, Vector3(1, 1, 1.0 + 0.25 * (1.0 - absf(z) * 15.0)))
+	var thorn := _cylinder(0.0, 0.01, 0.034, 4)
+	for index: int in 3:
+		_add(_fist, "Thorn%d" % index, thorn, Vector3(-0.037 + index * 0.034, 0.066, 0), Vector3(0, 0, 0.5), steel)
 
 func _build_greave(pivot: Node3D, steel: Material, trim: Material) -> void:
 	for part: String in GREAVE_PARTS:

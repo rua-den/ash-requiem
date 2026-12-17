@@ -143,14 +143,14 @@ func _run() -> void:
 		model.queue_free()
 		await _frames(1)
 
-	# Ashen Longbow: slim procedural body, no chunky third-party mesh.
+	# Ashen Longbow: black horned recurve, procedural body (limb + riser plate + tip horns), no third-party mesh.
 	var bow := AshBowMesh.build()
 	root.add_child(bow.root)
 	var limbs := bow.root.get_node("Limbs") as MeshInstance3D
 	var box := limbs.mesh.get_aabb()
-	_check(box.size.z <= 0.07, "bow limbs are thin front to back (%.3f)" % box.size.z)
-	_check(box.size.y > AshBowMesh.HALF_LENGTH * 1.9 and box.size.y < AshBowMesh.HALF_LENGTH * 2.2, "bow limbs span the string anchors (%.2f)" % box.size.y)
-	_check(box.size.x - AshBowMesh.BELLY < 0.08, "bow limbs stay in the arc, no spikes (%.2f)" % box.size.x)
+	_check(box.size.z <= 0.12, "bow limbs are thin front to back (%.3f)" % box.size.z)
+	_check(box.size.y > AshBowMesh.HALF_LENGTH * 1.9 and box.size.y < AshBowMesh.HALF_LENGTH * 2.6, "bow limbs span the string anchors (%.2f)" % box.size.y)
+	_check(box.size.x - AshBowMesh.BELLY < 0.3, "bow limbs and horns stay compact (%.2f)" % box.size.x)
 	_check(limbs.mesh.resource_path == "", "bow body is procedural, not an imported mesh")
 	_check(bow.nock_position().is_finite(), "bow nock position is finite")
 	bow.root.queue_free()
