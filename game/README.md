@@ -15,6 +15,15 @@ The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](
 | Presentation | [Animation](animation/) contains locomotion and guard posing. [VFX](vfx/) contains hit, weapon, and enemy feedback. [Environment](env/) owns the arena backdrop, lighting, and weather. [AudioDirector](audio/audio_director.gd) is an autoload. |
 | Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is behind [SkillTreeFlags](progression/skill_tree/skill_tree_flags.gd). [SkillRuntime](progression/skill_tree/skill_runtime.gd) applies the active profile to gameplay, and the [skill-tree screen](ui/skill_tree/skill_tree_screen.gd) edits unlocks. |
 
+## Local records
+
+[RunRecords](progression/records/run_records.gd) keeps the personal best-score boards in `user://records.cfg`
+(versioned ConfigFile; a missing or corrupt file loads empty). Two boards, top 5 each: **lab** (Combat Lab
+VICTORY runs only; style rank, then faster clear, then max combo) and **endless** (wave, then kills, then longer
+survival). [Run settlement](playtest/arena_run_settlement.gd) enters the run and adds `summary["record"]`; the
+[results screen](ui/results_screen.gd) shows BEST and NEW BEST. Training never records and the board does not
+depend on the skill tree flag. Smoke: `tests/playtest/run_records_smoke.gd`.
+
 ## Playtesting progression from the Editor
 
 In the Editor game window's main menu, choose **Enable Skill Tree (Editor)** under Armory once.

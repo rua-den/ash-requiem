@@ -53,10 +53,10 @@ func _wipe() -> void:
 # --- pure banking ----------------------------------------------------------------------------------
 
 func _test_banking() -> void:
-	_check(CinderBanking.bank(40, true, "S")["total"] == 50, "rank S pays x1.25")
-	_check(CinderBanking.bank(40, true, "A")["total"] == 44, "rank A pays x1.1")
-	_check(CinderBanking.bank(40, true, "B")["total"] == 40 and CinderBanking.bank(40, true, "D")["total"] == 40, "other ranks pay x1")
-	_check(CinderBanking.bank(40, false, "S")["total"] == 25, "a loss pays half before the rank multiplier")
+	_check(CinderBanking.bank(40, true, "S")["total"] == 150, "rank S pays x1.25 (x3 Cinders per soul value)")
+	_check(CinderBanking.bank(40, true, "A")["total"] == 132, "rank A pays x1.1")
+	_check(CinderBanking.bank(40, true, "B")["total"] == 120 and CinderBanking.bank(40, true, "D")["total"] == 120, "other ranks pay x1")
+	_check(CinderBanking.bank(40, false, "S")["total"] == 75, "a loss pays half before the rank multiplier")
 	_check(CinderBanking.bank(10000, true, "S")["total"] == 200 and CinderBanking.RUN_CAP == 200, "one run never banks more than 200")
 
 # --- tracker: caps ---------------------------------------------------------------------------------
@@ -127,14 +127,14 @@ func _test_tracker_events() -> void:
 	# Settlement: ranks follow the shared thresholds, a tracker settles once.
 	var tree := SkillTree.shared()
 	var profile := SkillProfile.new()
-	profile.mastery_xp = {"edge": 190}
+	profile.mastery_xp = {"edge": 90}
 	var edge := MasteryTracker.new()
 	for i in 4:
 		edge.on_hit("move_%d_hit" % i)  # 12 xp
 	var report := edge.settle(profile, true, "B", tree)
 	_check(profile.mastery_rank(SkillNode.Style.EDGE, tree) == 1 and int((report["mastery"] as Dictionary)["edge"]["rank"]) == 1
-		and int((report["mastery"] as Dictionary)["edge"]["rank_before"]) == 0, "190 + 12 xp crosses the 200 threshold to rank 1")
-	_check(edge.settle(profile, true, "B", tree).is_empty() and int(profile.mastery_xp["edge"]) == 202, "a tracker settles only once")
+		and int((report["mastery"] as Dictionary)["edge"]["rank_before"]) == 0, "90 + 12 xp crosses the 100 threshold to rank 1")
+	_check(edge.settle(profile, true, "B", tree).is_empty() and int(profile.mastery_xp["edge"]) == 102, "a tracker settles only once")
 
 # --- the tree never changes income ---------------------------------------------------------------------
 

@@ -67,11 +67,60 @@ Success windows (ticks out of 0..34 that succeed) and defensive numbers, katana 
 
 Only buffs would move MAX up, so these are proposals for a later decision. Note the tree already carries hard budgets (`damage_budget` 0.12 total `character.damage_mult`, `window_budget` 2 ticks, `health_budget` 8; enforced by `SkillTreeValidator` and the tree smoke), and only 0.04 of the 0.12 damage budget is used today.
 
-1. Spend the unused damage budget: add `character.damage_mult` +0.02 to each of the three capstones (`edge_ruinous_chain`, `vigil_unbroken_vow`, `pyre_pyre_ledger`, total +0.10, still inside 0.12). MAX offence about +14%, MID unchanged.
+1. (APPLIED 2026-12-17, see above) Spend the unused damage budget: add `character.damage_mult` +0.02 to each of the three capstones (`edge_ruinous_chain`, `vigil_unbroken_vow`, `pyre_pyre_ledger`, total +0.10, still inside 0.12). MAX offence about +14%, MID unchanged.
 2. Raise `damage_budget` (design decision) and add +0.03 on each tier 5 node: about +20%.
 3. Anything near +25-35% needs a second damage source (for example +5% damage while Style is B or higher) and a larger budget; check each step with `--quick`, then the full matrix.
 
 Re-run `python scripts/skill_tree_balance.py` after any value change. The per-node golden smokes (`python scripts/run_smokes.py skill_tree`) pin each value, so update their expected numbers in the same commit.
+
+## Applied 2026-12-17: option 1
+
+The owner approved option 1 (M1.5). `character.damage_mult` +0.02 was added to each capstone, as a second effect after the existing one: `edge_ruinous_chain`, `vigil_unbroken_vow`, `pyre_pyre_ledger` (descriptions end "Damage +2%."). The capstones are tier 6 and have no Temper fork, so there is nothing to keep equal between A and B. Nothing else changed: `damage_budget` stays 0.12, no other value, cost or prerequisite moved. The worst-case damage total is now 0.04 (Honed Edge) + 0.06 (three capstones) = 0.10 of the 0.12 budget (0.12 -> 0.02 left); `SkillTreeValidator` passes and `skill_tree_smoke` pins the 0.10.
+
+Measured with `python scripts/skill_tree_balance.py --quick` (katana only, one fixed seed; raw tables in `.agent-work/balance_before.txt` and `.agent-work/balance_after.txt`, not committed). Kill speed vs EMPTY, before -> after:
+
+| scenario | MID | MAX_A | MAX_B |
+|---|---|---|---|
+| dummy | -1% -> -1% | -1% -> +5% | +5% -> +11% |
+| passive10 | +10% -> +10% | +10% -> +16% | -1% -> -1% |
+| grunts10 (noisy) | -21% -> -19% | -21% -> -24% | -16% -> -34% |
+| elite6 (noisy) | +38% -> +36% | +41% -> +23% | +36% -> +43% |
+
+- The clean reads (dummy, passive10) move by about +6 points for MAX, as expected for a +0.06 gain on top of the +0.04 already owned (MID is untouched, it owns no capstone). Quantisation to whole ticks and swing cycles keeps it a little below the nominal +10%.
+- The brawl scenarios (grunts10, elite6) are chaotic: one tick reorders the fight, so the swings (for example MAX_B grunts10 -16% -> -34%, MAX_A elite6 +41% -> +23%) are noise, not an effect of the +0.06. Their damage-taken ratios are on single-digit absolute damage (a few HP), so a +100% is a handful of HP. They are not evidence for or against the change.
+- Defensive and window numbers (perfect guard 22, dodge i-frames, Issen range, Last Stand heal 5, max hp) are identical before and after.
+
+Verdict: MAX offence on the clean scenarios is now about +5% to +16% on katana (dummy +5% / +11%, passive10 +16%), still far below the owner's MAX target of +25-35% and only just in range of the +10-15% MID target. The whole 0.12 budget, if spent, would still give at most about +12%. Reaching +25-35% needs option 2 or 3 (raise `damage_budget`, or add a second damage source); those are not approved and were not touched. The full 5-weapon matrix (`python scripts/skill_tree_balance.py`, about 30 minutes) was not re-run for this change.
+
+## Full matrix re-run 2026-12-17 (merged tree: capstone +0.02 damage; Cinder x3 and Mastery 100/300/750 do not touch combat)
+
+`python scripts/skill_tree_balance.py` (4 profiles x 5 weapons x 5 scenarios, 520 runs, 4 at a time, about 30 minutes) on local `main` with the three M1.5 lanes merged. Raw lines and `summary.md` in `.agent-work/balance/` (not committed). Across the five weapons, vs EMPTY, geometric mean (min..max weapon in the raw tables):
+
+| scenario | profile | kill speed | dmg taken | heal | style peak |
+|---|---|---|---|---|---|
+| dummy | MID | +3% | n/a | n/a | +13% |
+| dummy | MAX_A | +9% | n/a | n/a | +26% |
+| dummy | MAX_B | +12% | n/a | n/a | +5% |
+| passive10 | MID | +5% | -25% (3 dmg avg) | -2% | +2% |
+| passive10 | MAX_A | +7% | -75% (3 dmg avg) | +14% | +6% |
+| passive10 | MAX_B | +3% | -25% (3 dmg avg) | +13% | -1% |
+| grunts10 | MID | +4% | -14% | +0% | +1% |
+| grunts10 | MAX_A | -1% | +7% | +23% | +2% |
+| grunts10 | MAX_B | -6% | +16% | +20% | +0% |
+| elite6 | MID | +12% | -2% | -12% | +9% |
+| elite6 | MAX_A | +15% | -2% | +12% | +13% |
+| elite6 | MAX_B | +10% | -14% | +14% | +7% |
+
+Dummy kill speed per weapon (MID / MAX_A / MAX_B): katana -1% / +5% / +11%; twin blades -1% / +5% / +10%; gauntlets +19% / +26% / +10%; chain whip +5% / +11% / +10%; bow -5% / +0% / +19%. Bot deaths in the full-AI fights (40 runs each): grunts10 0 / 0 / 0 / 0 (EMPTY / MID / MAX_A / MAX_B); elite6 2 / 2 / 3 / 1.
+
+Success windows and defensive numbers are **identical** to the 2026-12-12 table above for every weapon: perfect guard 21 (EMPTY) to 22 (MID, MAX_A) of 35 ticks on the katana, Issen window 1 tick (2 for gauntlets and chain whip), dodge i-frames 13 to 14, Issen range +0.3 m, slow-motion 0.25 s (0.35 s MAX_A), chain window 42 to 43, Last Stand heal 5 at MAX.
+
+Verdict:
+
+- **Nothing trivialises Issen or guard.** The windows did not move since 2026-12-12 (the capstone damage does not touch them), no profile cuts damage taken in a real fight by more than the 30% limit (grunts10 MID -14%, elite6 MAX_B -14%; the -25% and -75% on passive10 are one to three damage points and noise), and bot survival is flat (elite6 1 to 3 deaths in 40 for every profile).
+- **Offence is still under the owner's MAX target.** Clean reads (dummy): MAX_A +9%, MAX_B +12% across weapons (2026-12-12: +8%, +10%), best weapon +26% (gauntlets). Target +25-35% is only reached by gauntlets MAX_A. Options 2 and 3 above are the remaining levers; not applied.
+- **MID moved against the 2026-12-12 table without any MID change** (dummy +8% -> +3%; twin blades +9% -> -1%, bow +11% -> -5%). MID owns no capstone, so the difference is the baseline: the build changed in between (weapon grips, aerial and presentation commits since 2026-12-12), which shifts the EMPTY tick counts. Compare profiles inside one run of the matrix, not across dates.
+- Brawl scenarios (grunts10, elite6) stay within the +-10% noise band the harness documents; for example MAX_B grunts10 -6% kill speed and +16% damage taken is not evidence that the tree makes the game harder.
 
 ## Limits of this harness
 

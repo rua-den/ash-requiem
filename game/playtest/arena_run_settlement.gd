@@ -20,9 +20,10 @@ func summarize(outcome: String, elapsed: float, player: Node, souls: AshSoulDire
 	_settle_economy(summary, souls, enemies_alive, outcome == "VICTORY")
 	return summary
 
-## Adds the last wave and readable defeat copy after the arena has settled the run.
+## Adds the last wave, the local-records block and readable defeat copy after the arena has settled the run.
 func add_defeat_context(summary: Dictionary, wave: int) -> void:
 	summary["wave"] = wave
+	_settle_records(summary)
 	if String(summary.get("outcome", "")) != "DEFEAT":
 		return
 	var attack := String(summary.get("defeat_attack", ""))
@@ -50,6 +51,16 @@ func _note_vows(summary: Dictionary, player: Node) -> void:
 	summary["vows"] = vow_ids
 	summary["vow_multiplier"] = VowRun.multiplier()
 	summary["loadout_hash"] = VowRun.loadout_hash(base)
+
+## Local best-score board (independent of the skill tree flag, never in Training): enters a qualifying run into the
+## Lab or Endless board and adds `summary["record"]` = {board, place, is_new_best, best_before, best}.
+func _settle_records(summary: Dictionary) -> void:
+	if PlaytestSession.is_training():
+		return
+	var board := RunRecords.BOARD_ENDLESS if PlaytestSession.endless else RunRecords.BOARD_LAB
+	var record := RunRecords.settle(board, summary, String(CharacterRegistry.selected()))
+	if not record.is_empty():
+		summary["record"] = record
 
 ## Skill tree economy (flag-gated, never in Training): banks Cinders and Mastery into the saved profile and adds
 ## the report to the results summary. With the flag off nothing is read or written.

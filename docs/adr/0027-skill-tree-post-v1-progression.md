@@ -20,7 +20,7 @@ Add a skill tree as a **supplementary stat layer** that ships after v1 acceptanc
 4. Cinders are computed from base soul value only (50% on a loss, style rank S x1.25, A x1.1, Vow multiplier capped x1.5, per-run cap). Tree effects never touch income.
 5. Vows are optional handicaps (max 3 per run, flat Cinder steps) and may only make a run harder.
 6. Training mode and replays ignore the tree unless the recorded loadout hash says otherwise, so determinism fixtures stay valid.
-7. Confirmed numbers (owner, 2026-12-11): the Cinder cap is 200 per run (`CinderBanking.RUN_CAP`); Style Mastery rank 1, 2, 3 needs 200, 600 and 1500 xp (`SkillTree.mastery_xp_thresholds`).
+7. Confirmed numbers (owner, 2026-12-11): the Cinder cap is 200 per run (`CinderBanking.RUN_CAP`); Style Mastery rank 1, 2, 3 needs 200, 600 and 1500 xp (`SkillTree.mastery_xp_thresholds`). **Amended 2026-12-17 (owner, M1.5 pacing, see [progression_curve.md](../progression_curve.md)):** each point of base soul value banks 3 Cinders (`CinderBanking.CINDERS_PER_SOUL_VALUE`; grunt 3, elite 9; healing and the "tree effects never touch income" rule are unchanged) and the Mastery thresholds are 100, 300 and 750 xp. The cap of 200 per run is unchanged.
 8. Everything is behind `SkillTreeFlags.enabled` (default false). Phase S1 ships data, validator, applier, profile, banking and smokes with no UI and no gameplay caller. Phase S2 adds the skill tree screen (main menu, only while the flag is on) and `SkillRuntime`; only Pyre nodes are buyable and applied, nodes with `pending_field` stay excluded.
 
 ## Contract amendment needed (not applied by this ADR)

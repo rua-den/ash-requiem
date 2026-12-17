@@ -3,6 +3,9 @@ extends RefCounted
 ## End-of-run Cinder income. Pure integer math, and deliberately blind to the skill tree: the only inputs are the
 ## base soul value absorbed, win or loss, the final style rank and the Vow multiplier.
 
+## Cinders paid per point of base soul value (owner decision 2026-12-17, M1.5 pacing: grunt 3, elite 9). Healing still
+## reads the soul value itself; this only scales what a run banks.
+const CINDERS_PER_SOUL_VALUE := 3
 const LOSS_PERMILLE := 500
 const RANK_PERMILLE: Dictionary = {"S": 1250, "SS": 1250, "A": 1100}
 const VOW_CAP_PERMILLE := 1500
@@ -16,5 +19,5 @@ static func bank(base_soul_value: int, won: bool, style_rank: String, vow_multip
 	var loss := 1000 if won else LOSS_PERMILLE
 	var rank: int = int(RANK_PERMILLE.get(style_rank, 1000))
 	var vow := clampi(roundi(vow_multiplier * 1000.0), 1000, VOW_CAP_PERMILLE)
-	var total := mini(base * loss * rank * vow / 1000000000, RUN_CAP)
-	return {"base": base, "loss_permille": loss, "rank_permille": rank, "vow_permille": vow, "total": total}
+	var total := mini(base * CINDERS_PER_SOUL_VALUE * loss * rank * vow / 1000000000, RUN_CAP)
+	return {"base": base, "per_value": CINDERS_PER_SOUL_VALUE, "loss_permille": loss, "rank_permille": rank, "vow_permille": vow, "total": total}

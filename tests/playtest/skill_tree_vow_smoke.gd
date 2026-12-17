@@ -95,12 +95,12 @@ func _test_data_and_math() -> void:
 		big.vows.append(v)
 	_check(is_equal_approx(big.multiplier(big.pick([&"big_0", &"big_1", &"big_2"])), 1.5), "the Vow multiplier never exceeds x1.5")
 	# Banking: base soul value, the Vow multiplier, the 200 cap.
-	_check(CinderBanking.bank(40, true, "B", 1.0)["total"] == 40, "no Vows: income unchanged")
-	_check(CinderBanking.bank(40, true, "B", 1.2)["total"] == 48, "x1.2 pays 48 on 40 base")
-	_check(CinderBanking.bank(40, true, "S", 1.35)["total"] == 67, "rank and Vows multiply: 40 x 1.25 x 1.35 = 67")
-	_check(CinderBanking.bank(40, false, "B", 1.2)["total"] == 24, "a loss still pays half, then the Vows")
+	_check(CinderBanking.bank(40, true, "B", 1.0)["total"] == 120, "no Vows: income unchanged (40 base x3 Cinders per soul value)")
+	_check(CinderBanking.bank(40, true, "B", 1.2)["total"] == 144, "x1.2 pays 144 on 40 base")
+	_check(CinderBanking.bank(30, true, "S", 1.35)["total"] == 151, "rank and Vows multiply: 30 x 3 x 1.25 x 1.35 = 151")
+	_check(CinderBanking.bank(40, false, "B", 1.2)["total"] == 72, "a loss still pays half, then the Vows")
 	_check(int(CinderBanking.bank(40, true, "B", 1.2)["base"]) == 40, "the base soul value stays the BASE value")
-	_check(CinderBanking.bank(40, true, "B", 9.0)["total"] == 60, "even a hand-made multiplier is clamped to x1.5 in the bank")
+	_check(CinderBanking.bank(40, true, "B", 9.0)["total"] == 180, "even a hand-made multiplier is clamped to x1.5 in the bank")
 	_check(CinderBanking.bank(10000, true, "S", 1.5)["total"] == 200, "Vows never lift a run above the 200 Cinder cap")
 	# The hash.
 	var key := VowRun.loadout_hash("katana,bow")
@@ -430,7 +430,7 @@ func _finish_run(vows: Array, training: bool) -> Dictionary:
 		VowRun.picked.append(id)
 	var arena := _new_arena()
 	await _wait_ready(arena)
-	(arena.get("mastery") as MasteryTracker).absorbed_base_value = 40
+	(arena.get("mastery") as MasteryTracker).absorbed_base_value = 30
 	(arena.get("stats") as AshRunStats).best_rank = "S"
 	(arena.get("stats") as AshRunStats).best_rank_index = 99
 	arena.call("_finish", "VICTORY")
@@ -455,7 +455,7 @@ func _test_run_summary() -> void:
 	_check(not training.has("vows") and not training.has("economy"), "Training: no Vows in the summary even with the flag on")
 	_flag_on()
 	var none := await _finish_run([], false)
-	_check(not none.has("vows") and not none.has("loadout_hash") and int(((none["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == 50, "flag on, no Vows: no Vow fields, 40 base x1.25 = 50 Cinders")
+	_check(not none.has("vows") and not none.has("loadout_hash") and int(((none["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == 112, "flag on, no Vows: no Vow fields, 30 base x3 x1.25 = 112 Cinders")
 	_check(not String(none["_text"]).contains("VOWS"), "no Vows: results show no Vow line")
 	_wipe()
 	_flag_on()
@@ -464,10 +464,10 @@ func _test_run_summary() -> void:
 	_check(on.get("vows") == ["hard_guard", "hastened_dead", "no_mercy"], "the summary lists the Vows (%s)" % str(on.get("vows")))
 	_check(is_equal_approx(float(on.get("vow_multiplier", 0.0)), 1.35), "the summary stores the multiplier")
 	_check(String(on.get("loadout_hash", "")).length() == 64, "the summary stores the loadout hash")
-	_check(int(bank["base"]) == 40 and int(bank["vow_permille"]) == 1350 and int(bank["total"]) == 67, "Cinders come from the base value x style x Vows (%s)" % str(bank))
+	_check(int(bank["base"]) == 30 and int(bank["vow_permille"]) == 1350 and int(bank["total"]) == 151, "Cinders come from the base value x style x Vows (%s)" % str(bank))
 	var text := String(on["_text"])
 	_check(text.contains("VOWS") and text.contains("x1.35") and text.contains("Hastened Dead") and text.contains("No Mercy") and text.contains("Hard Guard"), "results show the Vows and the multiplier (%s)" % text)
-	_check(SkillProfile.load_profile(PROFILE_PATH).cinders == 67, "the profile banked the Vow-boosted Cinders")
+	_check(SkillProfile.load_profile(PROFILE_PATH).cinders == 151, "the profile banked the Vow-boosted Cinders")
 	var again := await _finish_run(picks, false)
 	_check(again.get("loadout_hash") == on.get("loadout_hash"), "the same Vows and loadout give the same hash")
 	var other := await _finish_run([&"fading_souls"], false)

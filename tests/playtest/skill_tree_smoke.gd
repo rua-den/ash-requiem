@@ -214,7 +214,7 @@ func _run() -> void:
 		var m := SkillApplier.apply(_profile_with(tree, _all_nodes(tree, fork_choice)), [], base)
 		var ch: CharacterDef = m[&"character"]
 		var ch0: CharacterDef = base[&"character"]
-		_check(ch.damage_mult - ch0.damage_mult <= 0.12 + 0.000001, "maxed %s: damage budget" % fork_choice)
+		_check(ch.damage_mult - ch0.damage_mult <= 0.30 + 0.000001, "maxed %s: damage budget" % fork_choice)
 		_check(ch.max_health - ch0.max_health <= 8.0, "maxed %s: health budget" % fork_choice)
 		var window := 0.0
 		for id: StringName in WEAPON_PATHS:
@@ -240,13 +240,13 @@ func _run() -> void:
 	_check(rules.get(&"enemy_speed_mult") == 1.15 and rules.get(&"first_elite_wave") == 1.0, "vow rules merged")
 
 	# --- Cinder banking
-	_check(CinderBanking.bank(40, true, "B")["total"] == 40, "win, rank B: base")
-	_check(CinderBanking.bank(40, true, "S")["total"] == 50, "win, rank S x1.25")
-	_check(CinderBanking.bank(40, true, "A")["total"] == 44, "win, rank A x1.1")
-	_check(CinderBanking.bank(40, false, "B")["total"] == 20, "loss banks 50%")
-	_check(CinderBanking.bank(40, true, "B", 1.35)["total"] == 54, "vow multiplier applies")
-	_check(CinderBanking.bank(40, true, "B", 9.0)["total"] == 60, "vow multiplier clamps at x1.5")
-	_check(CinderBanking.bank(30, true, "A")["total"] == 33, "no float drift (30 x1.1)")
+	_check(CinderBanking.bank(40, true, "B")["total"] == 120, "win, rank B: base x3")
+	_check(CinderBanking.bank(40, true, "S")["total"] == 150, "win, rank S x1.25")
+	_check(CinderBanking.bank(40, true, "A")["total"] == 132, "win, rank A x1.1")
+	_check(CinderBanking.bank(40, false, "B")["total"] == 60, "loss banks 50%")
+	_check(CinderBanking.bank(40, true, "B", 1.35)["total"] == 162, "vow multiplier applies")
+	_check(CinderBanking.bank(40, true, "B", 9.0)["total"] == 180, "vow multiplier clamps at x1.5")
+	_check(CinderBanking.bank(30, true, "A")["total"] == 99, "no float drift (30 x3 x1.1)")
 	_check(CinderBanking.bank(-5, true, "S")["total"] == 0, "negative base banks nothing")
 	_check(CinderBanking.bank(5000, true, "S")["total"] == CinderBanking.RUN_CAP, "per-run cap")
 	var income_off := CinderBanking.bank(37, true, "A", 1.2)
@@ -265,15 +265,15 @@ func _run() -> void:
 		_check(profile.unlock(step[0], step[1], tree) == "", "unlock %s" % step[0])
 	_check(profile.cinders == 2000 - 10 - 20 - 20 - 35 - 35, "cinders are spent")
 	_check(profile.unlock(&"edge_variety_edge", &"a", tree) == "needs edge mastery rank 1", "tier 4 needs mastery rank 1")
-	_check(profile.add_mastery_xp(SkillNode.Style.EDGE, 199, tree) == 0, "199 xp is still rank 0")
+	_check(profile.add_mastery_xp(SkillNode.Style.EDGE, 99, tree) == 0, "99 xp is still rank 0")
 	_check(profile.unlock(&"edge_variety_edge", &"a", tree) != "", "rank 0 still blocked")
-	_check(profile.add_mastery_xp(SkillNode.Style.EDGE, 1, tree) == 1, "200 xp reaches rank 1")
+	_check(profile.add_mastery_xp(SkillNode.Style.EDGE, 1, tree) == 1, "100 xp reaches rank 1")
 	_check(profile.unlock(&"edge_variety_edge", &"", tree) == "choose fork a or b", "forked node needs a fork choice")
 	_check(profile.unlock(&"edge_variety_edge", &"a", tree) == "", "tier 4 opens at rank 1")
 	_check(profile.mastery_rank(SkillNode.Style.VIGIL, tree) == 0, "mastery is per style")
 	_check(profile.unlock(&"edge_air_appetite", &"", tree) == "needs edge mastery rank 2", "tier 5 needs rank 2")
 	profile.add_mastery_xp(SkillNode.Style.EDGE, 99999, tree)
-	_check(profile.mastery_rank(SkillNode.Style.EDGE, tree) == 3 and int(profile.mastery_xp["edge"]) == 1500, "mastery caps at rank 3")
+	_check(profile.mastery_rank(SkillNode.Style.EDGE, tree) == 3 and int(profile.mastery_xp["edge"]) == 750, "mastery caps at rank 3")
 	_check(profile.unlock(&"edge_air_appetite", &"", tree) == "", "tier 5 opens at rank 2+")
 	_check(profile.unlock(&"edge_air_appetite", &"", tree) == "already owned", "no double buy")
 	_check(profile.set_fork(&"edge_variety_edge", &"b", tree) == "" and profile.fork_of(&"edge_variety_edge") == &"b", "fork switch is free")
@@ -281,7 +281,7 @@ func _run() -> void:
 	_check(profile.save_preset(&"warden", 0) and not profile.save_preset(&"warden", 3), "preset slots 0..2")
 	profile.respec(tree)
 	_check(profile.unlocked.is_empty() and profile.cinders == 2000, "respec refunds every Cinder")
-	_check(int(profile.mastery_xp["edge"]) == 1500, "respec keeps mastery")
+	_check(int(profile.mastery_xp["edge"]) == 750, "respec keeps mastery")
 	var skipped := profile.load_preset(&"warden", 0, tree)
 	_check(skipped.is_empty() and profile.cinders == spent and profile.fork_of(&"edge_variety_edge") == &"b", "preset restores the build")
 
@@ -411,6 +411,28 @@ func _check_unpended_fields(tree: SkillTree) -> void:
 		var row: Array = expect[id]
 		var out := _flat(SkillApplier.apply(_profile_with(tree, {id: row[0]}), [], base))
 		_check(is_equal_approx(float(out[row[1]].get(row[2])), float(row[3])), "%s sets %s.%s to %s" % [id, row[1], row[2], row[3]])
+	# M1.5 option 1 + 2: each capstone carries +0.02 and each tier 5 node +0.03 damage; the tree spends 0.28 of the 0.30 budget
+	var damage_total := 0.0
+	for node in tree.nodes:
+		var node_damage := 0.0
+		for variant: Array in node.all_variants():
+			var variant_damage := 0.0
+			for effect: SkillEffect in variant:
+				if effect.limit_key() == "character.damage_mult" and not effect.pending_field:
+					variant_damage += absf(effect.signed_delta())
+			node_damage = maxf(node_damage, variant_damage)
+		damage_total += node_damage
+	_check(is_equal_approx(damage_total, 0.28) and damage_total <= tree.damage_budget, "worst-case damage budget used is 0.28 of 0.30 (got %s)" % damage_total)
+	for id: StringName in [&"edge_ruinous_chain", &"vigil_unbroken_vow", &"pyre_pyre_ledger"]:
+		var applied := SkillApplier.apply(_profile_with(tree, {id: &""}), [], base)
+		var gained := (applied[&"character"] as CharacterDef).damage_mult - (base[&"character"] as CharacterDef).damage_mult
+		_check(is_equal_approx(gained, 0.02), "%s adds +0.02 damage_mult" % id)
+		_check(tree.find(id).description.ends_with("Damage +2%."), "%s description states the damage" % id)
+	for id: StringName in [&"edge_air_appetite", &"edge_charged_fist", &"vigil_deflect_echo", &"vigil_last_stand", &"pyre_weapon_rhythm", &"pyre_pressure_reward"]:
+		var applied5 := SkillApplier.apply(_profile_with(tree, {id: &""}), [], base)
+		var gained5 := (applied5[&"character"] as CharacterDef).damage_mult - (base[&"character"] as CharacterDef).damage_mult
+		_check(is_equal_approx(gained5, 0.03), "%s adds +0.03 damage_mult" % id)
+		_check(tree.find(id).description.ends_with("Damage +3%."), "%s description states the damage" % id)
 	var twin := SkillApplier.apply(_profile_with(tree, {&"edge_twin_cadence": &"a"}), [], base)
 	_check(is_equal_approx(((twin[&"weapons"] as Dictionary)[&"twin_blades"] as WeaponDef).third_light_reach_m, 0.1), "Twin Cadence A adds 0.1 m reach")
 	var all_light := _flat(SkillApplier.apply(_profile_with(tree, {&"edge_opener_haste": &"b"}), [], base))

@@ -101,6 +101,7 @@ func _run() -> void:
 		[&"edge_air_appetite", &"", "aerial", aerial, "player_max_air_actions", aerial.player_max_air_actions + 1],
 		[&"edge_charged_fist", &"", "weapon", gauntlets, "charge_level_ticks", PackedInt32Array([gauntlets.charge_level_ticks[0], gauntlets.charge_level_ticks[1] - 4, gauntlets.charge_level_ticks[2]])],
 		[&"edge_ruinous_chain", &"", "style", style_base, "route_style_bonus", style_base.route_style_bonus + 30.0],
+		[&"edge_ruinous_chain", &"", "character", warden, "damage_mult", warden.damage_mult + 0.02],
 	]
 	var covered: Dictionary = {}
 	for row: Array in rows:
@@ -198,7 +199,7 @@ func _run() -> void:
 	await physics_frame
 	var hero := warden.duplicate() as CharacterDef
 	player.apply_character_stats(hero)
-	_check(is_equal_approx(player.damage_mult, hero.damage_mult + 0.04), "flag on: player damage +4%")
+	_check(is_equal_approx(player.damage_mult, hero.damage_mult + 0.07), "flag on: player damage +7% (Honed Edge 4% + Air Appetite 3%)")
 	var loadout := WeaponLoadout.new()
 	loadout.slots = [katana, bow]
 	player.set_loadout(loadout)

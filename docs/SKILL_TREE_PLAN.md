@@ -25,7 +25,7 @@ Non-goals: stat inflation, new weapons or moves, an item economy, networked or a
 
 ## 2. Currency: Cinders (earned from souls)
 
-- Souls absorbed manually (`game/souls`, `SoulTuning.grunt_value` 1, `elite_value` 3) already create risk/reward. Each absorbed soul banks 1 Cinder per **base** soul value in the run's results. Tree effects never change this number.
+- Souls absorbed manually (`game/souls`, `SoulTuning.grunt_value` 1, `elite_value` 3) already create risk/reward. Each absorbed soul banks 3 Cinders per **base** soul value in the run's results (changed from 1 on 2026-12-17 after the progression curve measurement, ADR-0027 point 7; grunt 3, elite 9). Tree effects never change this number. Mastery rank 1, 2, 3 needs 100, 300, 750 xp (was 200, 600, 1500); the per-run xp and Cinder cap figures elsewhere in this plan predate the change.
 - Cinders are only banked at end of run (win, or loss at a reduced rate of 50%), so uncollected souls and farming are not rewarded: no passive vacuum, no pickup-for-currency outside absorb.
 - A hard per-run cap and the style farm-penalty (`farm_step`) apply to Cinder gain, so grinding one weak enemy is worthless. End-of-run style rank multiplies the banked total (S x1.25, A x1.1, otherwise x1).
 - Cinders are spent on nodes; they never convert back into healing or in-run power. Training mode banks nothing.

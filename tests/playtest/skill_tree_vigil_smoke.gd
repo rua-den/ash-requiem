@@ -82,6 +82,7 @@ func _run() -> void:
 		[&"vigil_deflect_echo", &"", "chain", chain, "window_ticks", chain.window_ticks + 1],
 		[&"vigil_last_stand", &"", "character", warden, "last_stand_heal", warden.last_stand_heal + 5.0],
 		[&"vigil_unbroken_vow", &"", "weapon", katana, "elite_true_issen_posture", katana.elite_true_issen_posture + 1.0],
+		[&"vigil_unbroken_vow", &"", "character", warden, "damage_mult", warden.damage_mult + 0.02],
 	]
 	for row: Array in rows:
 		SkillRuntime.profile = _profile(row[0], row[1])

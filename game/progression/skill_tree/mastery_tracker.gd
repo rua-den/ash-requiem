@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## `settle()` turns both into Cinders and Mastery xp on a SkillProfile at the end of a run.
 
-## Most xp one Style can earn in one run. With rank thresholds 200 / 600 / 1500 a maxed run is a fraction of a rank.
+## Most xp one Style can earn in one run. With rank thresholds 100 / 300 / 750 a maxed run can reach rank 1 on its own but never rank 2.
 const RUN_XP_CAP := 120
 
 # Edge. Variety bucket: first use of each distinct move and each weapon. Aerial bucket: launcher, slam and air hits.

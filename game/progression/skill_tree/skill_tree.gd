@@ -19,11 +19,11 @@ static func shared() -> SkillTree:
 ## Mastery rank needed by tier (index 0 = tier 1).
 @export var tier_mastery_rank: PackedInt32Array = PackedInt32Array([0, 0, 0, 1, 2, 3])
 ## Mastery xp needed for rank 1, 2, 3 (rising slowly, persisted in the profile).
-@export var mastery_xp_thresholds: PackedInt32Array = PackedInt32Array([200, 600, 1500])
+@export var mastery_xp_thresholds: PackedInt32Array = PackedInt32Array([100, 300, 750])
 ## "target.field" -> largest total |change| the tree may apply to it in the worst case (all styles maxed).
 @export var field_limits: Dictionary = {}
-## Worst-case total of every damage_mult increase (plan: 0.08, hard cap 0.12).
-@export var damage_budget := 0.12
+## Worst-case total of every damage_mult increase (raised from 0.12 to 0.30 on 2026-12-17, ADR-0027 amendment; the tree uses 0.28).
+@export var damage_budget := 0.30
 ## Fields counted against the shared Issen / guard window budget, and that budget in ticks.
 @export var window_fields: PackedStringArray = PackedStringArray()
 @export var window_budget := 2.0

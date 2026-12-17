@@ -199,7 +199,7 @@ func _run() -> void:
 	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a", "pyre_grave_harvest": "a", "pyre_richer_souls": "a", "pyre_slow_embers": "a"}
 	screen.refresh()
 	_check(screen.status_of(hold) == SkillRuntime.Status.LOCKED, "Greater Hold locked behind Pyre mastery rank 1")
-	profile.mastery_xp["pyre"] = 200
+	profile.mastery_xp["pyre"] = 100
 	profile.cinders = 10
 	screen.refresh()
 	_check(screen.status_of(hold) == SkillRuntime.Status.UNAFFORDABLE, "Greater Hold unaffordable at 10 Cinders")
@@ -211,7 +211,7 @@ func _run() -> void:
 	profile.unlocked = {}
 	profile.cinders = 500
 	var disk_before := FileAccess.get_md5(PROFILE_PATH)
-	var cases: Array = [[0, 0.0, 0.0], [199, 0.0, 199.0 / 200.0], [200, 1.0, 0.0], [350, 1.0, 150.0 / 400.0], [600, 2.0, 0.0], [1499, 2.0, 899.0 / 900.0], [1500, 3.0, 1.0], [99999, 3.0, 1.0]]
+	var cases: Array = [[0, 0.0, 0.0], [99, 0.0, 99.0 / 100.0], [100, 1.0, 0.0], [200, 1.0, 100.0 / 200.0], [300, 2.0, 0.0], [749, 2.0, 449.0 / 450.0], [750, 3.0, 1.0], [99999, 3.0, 1.0]]
 	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
 		var key := String(SkillNode.STYLE_NAMES[style])
 		var upper := key.to_upper()
@@ -231,7 +231,7 @@ func _run() -> void:
 				_check(xp_text.contains("MAX RANK") and xp_text.begins_with("%d xp" % xp), "%s: max rank text" % tag)
 			else:
 				_check(xp_text.begins_with("%d / %d xp" % [xp, tree.mastery_xp_thresholds[rank]]) and xp_text.ends_with("to rank %d" % (rank + 1)), "%s: xp toward next rank" % tag)
-			_check((ui["ranks"] as Label).text == "Ranks at 200 / 600 / 1500 xp", "%s: thresholds listed" % tag)
+			_check((ui["ranks"] as Label).text == "Ranks at 100 / 300 / 750 xp", "%s: thresholds listed" % tag)
 			_check(profile.mastery_xp == before_xp, "%s: refresh leaves xp alone" % tag)
 			# Skill art is always text-free. Rank reasons move to hover/accessibility; a new rank has a shape.
 			var graph: AshSkillTreeScreen.SkillGraph = screen.graph_canvases[style]
@@ -256,7 +256,7 @@ func _run() -> void:
 	screen.select(&"edge_air_appetite")
 	screen.refresh()
 	_check(screen._detail_status.text == "NEEDS EDGE MASTERY RANK 2", "detail status names the Mastery rank")
-	_check(screen._detail_needs.text.contains("EDGE Mastery is rank 1 now, 350 more xp for rank 2"), "detail needs line shows the missing xp")
+	_check(screen._detail_needs.text.contains("EDGE Mastery is rank 1 now, 50 more xp for rank 2"), "detail needs line shows the missing xp")
 	# Owned and bought nodes lose the tag; a rank seen before suppresses NEW; the rest of the tree stays untagged.
 	profile.mastery_xp = {"edge": 650}
 	var variety := tree.find(&"edge_variety_edge")
@@ -271,11 +271,11 @@ func _run() -> void:
 	_check(screen.gate_line(variety) == "", "owned node carries no tag")
 	# Disabled Styles show no reason lines.
 	var rank_one_view := AshSkillTreeScreen.mastery_view(SkillNode.Style.PYRE, profile, tree)
-	_check(int(rank_one_view["rank"]) == 0 and int(rank_one_view["next"]) == 200 and int(rank_one_view["max_rank"]) == 3, "mastery_view reads the profile")
+	_check(int(rank_one_view["rank"]) == 0 and int(rank_one_view["next"]) == 100 and int(rank_one_view["max_rank"]) == 3, "mastery_view reads the profile")
 	# Nothing above wrote to the profile file or its Cinders / nodes / xp.
 	_check(FileAccess.get_md5(PROFILE_PATH) == disk_before, "Mastery UI never writes the profile file")
 	_check(profile.cinders == 500 and profile.presets.is_empty(), "Mastery UI leaves Cinders and presets alone")
-	profile.mastery_xp = {"pyre": 200}
+	profile.mastery_xp = {"pyre": 100}
 	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a", "pyre_grave_harvest": "a", "pyre_richer_souls": "a", "pyre_slow_embers": "a"}
 	profile.cinders = 50
 	screen.refresh()
@@ -443,7 +443,7 @@ func _run() -> void:
 	_check(absf(style_in.pressure_cap - 0.40) < 0.0001, "input resource not mutated")
 	var char_def := load("res://game/characters/data/warden.tres") as CharacterDef
 	var applied := SkillApplier.apply(SkillRuntime.enabled_only(rt), [], {&"character": char_def})
-	_check(is_equal_approx((applied[&"character"] as CharacterDef).damage_mult, char_def.damage_mult + 0.04), "Honed Edge reaches the runtime profile (damage +4%)")
+	_check(is_equal_approx((applied[&"character"] as CharacterDef).damage_mult, char_def.damage_mult + 0.07), "Honed Edge and Pressure Reward reach the runtime profile (damage +4% and +3%)")
 	var filtered := SkillRuntime.enabled_only(rt)
 	_check(filtered.is_unlocked(&"vigil_steady_guard") and filtered.is_unlocked(&"pyre_pressure_reward") and filtered.is_unlocked(&"edge_honed_edge"), "runtime profile keeps Edge, Vigil and Pyre")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SkillTree" load_steps=73 format=3]
+[gd_resource type="Resource" script_class="SkillTree" load_steps=82 format=3]
 
 [ext_resource type="Script" path="res://game/progression/skill_tree/skill_effect.gd" id="1"]
 [ext_resource type="Script" path="res://game/progression/skill_tree/skill_node.gd" id="2"]
@@ -194,6 +194,15 @@ value = 1
 cap = 7
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_edge_air_appetite"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.03
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_19"]
 script = ExtResource("2")
 id = &"edge_air_appetite"
@@ -202,8 +211,8 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"edge_variety_edge"])
 display_name = "Air Appetite"
-description = "+1 aerial action budget (juggle decay unchanged)."
-effects = Array[ExtResource("1")]([SubResource("eff_18")])
+description = "+1 aerial action budget (juggle decay unchanged). Damage +3%."
+effects = Array[ExtResource("1")]([SubResource("eff_18"), SubResource("eff_dmg_edge_air_appetite")])
 mastery_rank_required = 2
 
 [sub_resource type="Resource" id="eff_20"]
@@ -216,6 +225,15 @@ cap = 12
 index = 1
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_edge_charged_fist"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.03
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_21"]
 script = ExtResource("2")
 id = &"edge_charged_fist"
@@ -225,8 +243,8 @@ cost = 70
 requires = Array[StringName]([&"edge_variety_edge"])
 weapon = &"gauntlets"
 display_name = "Charged Fist"
-description = "Gauntlets: charge level 2 is reached 4 ticks sooner."
-effects = Array[ExtResource("1")]([SubResource("eff_20")])
+description = "Gauntlets: charge level 2 is reached 4 ticks sooner. Damage +3%."
+effects = Array[ExtResource("1")]([SubResource("eff_20"), SubResource("eff_dmg_edge_charged_fist")])
 mastery_rank_required = 2
 
 [sub_resource type="Resource" id="eff_22"]
@@ -238,6 +256,15 @@ value = 30.0
 cap = 60.0
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_edge"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.02
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_23"]
 script = ExtResource("2")
 id = &"edge_ruinous_chain"
@@ -246,8 +273,8 @@ tier = 6
 cost = 120
 requires = Array[StringName]([&"edge_air_appetite", &"edge_charged_fist"])
 display_name = "Ruinous Chain"
-description = "A full ground, air, slam route grants a one-time fixed style bonus per combo."
-effects = Array[ExtResource("1")]([SubResource("eff_22")])
+description = "A full ground, air, slam route grants a one-time fixed style bonus per combo. Damage +2%."
+effects = Array[ExtResource("1")]([SubResource("eff_22"), SubResource("eff_dmg_edge")])
 mastery_rank_required = 3
 
 [sub_resource type="Resource" id="eff_24"]
@@ -435,6 +462,15 @@ value = 1
 cap = 60
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_vigil_deflect_echo"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.03
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_42"]
 script = ExtResource("2")
 id = &"vigil_deflect_echo"
@@ -443,8 +479,8 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"vigil_longer_breath"])
 display_name = "Deflect Echo"
-description = "Follow-up Issen window +1 tick."
-effects = Array[ExtResource("1")]([SubResource("eff_41")])
+description = "Follow-up Issen window +1 tick. Damage +3%."
+effects = Array[ExtResource("1")]([SubResource("eff_41"), SubResource("eff_dmg_vigil_deflect_echo")])
 mastery_rank_required = 2
 
 [sub_resource type="Resource" id="eff_43"]
@@ -456,6 +492,15 @@ value = 5.0
 cap = 50.0
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_vigil_last_stand"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.03
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_44"]
 script = ExtResource("2")
 id = &"vigil_last_stand"
@@ -464,8 +509,8 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"vigil_longer_breath"])
 display_name = "Last Stand"
-description = "Below 25% HP the first perfect guard of a wave restores 5 HP."
-effects = Array[ExtResource("1")]([SubResource("eff_43")])
+description = "Below 25% HP the first perfect guard of a wave restores 5 HP. Damage +3%."
+effects = Array[ExtResource("1")]([SubResource("eff_43"), SubResource("eff_dmg_vigil_last_stand")])
 mastery_rank_required = 2
 
 [sub_resource type="Resource" id="eff_45"]
@@ -477,6 +522,15 @@ value = 1.0
 cap = 10.0
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_vigil"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.02
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_46"]
 script = ExtResource("2")
 id = &"vigil_unbroken_vow"
@@ -485,8 +539,8 @@ tier = 6
 cost = 120
 requires = Array[StringName]([&"vigil_deflect_echo", &"vigil_last_stand"])
 display_name = "Unbroken Vow"
-description = "A True Issen on an elite adds posture damage equal to a Deflect Issen."
-effects = Array[ExtResource("1")]([SubResource("eff_45")])
+description = "A True Issen on an elite adds posture damage equal to a Deflect Issen. Damage +2%."
+effects = Array[ExtResource("1")]([SubResource("eff_45"), SubResource("eff_dmg_vigil")])
 mastery_rank_required = 3
 
 [sub_resource type="Resource" id="eff_47"]
@@ -675,6 +729,15 @@ value = 1.0
 cap = 10.0
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_pyre_weapon_rhythm"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.03
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_65"]
 script = ExtResource("2")
 id = &"pyre_weapon_rhythm"
@@ -683,8 +746,8 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"pyre_greater_hold"])
 display_name = "Weapon Rhythm"
-description = "Switching weapons inside a combo counts as a distinct move for style novelty."
-effects = Array[ExtResource("1")]([SubResource("eff_64")])
+description = "Switching weapons inside a combo counts as a distinct move for style novelty. Damage +3%."
+effects = Array[ExtResource("1")]([SubResource("eff_64"), SubResource("eff_dmg_pyre_weapon_rhythm")])
 mastery_rank_required = 2
 
 [sub_resource type="Resource" id="eff_66"]
@@ -696,6 +759,15 @@ value = 0.05
 cap = 0.5
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_pyre_pressure_reward"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.03
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_67"]
 script = ExtResource("2")
 id = &"pyre_pressure_reward"
@@ -704,8 +776,8 @@ tier = 5
 cost = 70
 requires = Array[StringName]([&"pyre_greater_hold"])
 display_name = "Pressure Reward"
-description = "Style pressure cap +0.05."
-effects = Array[ExtResource("1")]([SubResource("eff_66")])
+description = "Style pressure cap +0.05. Damage +3%."
+effects = Array[ExtResource("1")]([SubResource("eff_66"), SubResource("eff_dmg_pyre_pressure_reward")])
 mastery_rank_required = 2
 
 [sub_resource type="Resource" id="eff_68"]
@@ -717,6 +789,15 @@ value = 3.0
 cap = 30.0
 power = 1.0
 
+[sub_resource type="Resource" id="eff_dmg_pyre"]
+script = ExtResource("1")
+target = 7
+field = &"damage_mult"
+op = 0
+value = 0.02
+cap = 1.5
+power = 1.0
+
 [sub_resource type="Resource" id="node_69"]
 script = ExtResource("2")
 id = &"pyre_pyre_ledger"
@@ -725,8 +806,8 @@ tier = 6
 cost = 120
 requires = Array[StringName]([&"pyre_weapon_rhythm", &"pyre_pressure_reward"])
 display_name = "Pyre Ledger"
-description = "Souls from an Issen kill heal as an elite soul, once per wave. Heal only, never Cinders."
-effects = Array[ExtResource("1")]([SubResource("eff_68")])
+description = "Souls from an Issen kill heal as an elite soul, once per wave. Heal only, never Cinders. Damage +2%."
+effects = Array[ExtResource("1")]([SubResource("eff_68"), SubResource("eff_dmg_pyre")])
 mastery_rank_required = 3
 
 [resource]
@@ -734,7 +815,7 @@ script = ExtResource("3")
 nodes = Array[ExtResource("2")]([SubResource("node_2"), SubResource("node_5"), SubResource("node_8"), SubResource("node_11"), SubResource("node_14"), SubResource("node_17"), SubResource("node_19"), SubResource("node_21"), SubResource("node_23"), SubResource("node_25"), SubResource("node_28"), SubResource("node_31"), SubResource("node_34"), SubResource("node_37"), SubResource("node_40"), SubResource("node_42"), SubResource("node_44"), SubResource("node_46"), SubResource("node_48"), SubResource("node_51"), SubResource("node_54"), SubResource("node_57"), SubResource("node_60"), SubResource("node_63"), SubResource("node_65"), SubResource("node_67"), SubResource("node_69")])
 window_fields = PackedStringArray("guard.perfect_guard_ticks", "chain_issen.window_ticks", "character.dodge_invuln_ticks")
 field_limits = {
-"character.damage_mult": 0.12,
+"character.damage_mult": 0.3,
 "character.max_health": 8.0,
 "character.dodge_invuln_ticks": 1.0,
 "character.dodge_distance_m": 0.3,

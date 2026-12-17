@@ -14,6 +14,11 @@ var title_label: Label
 var rows: Dictionary = {}
 ## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
 var economy_box: VBoxContainer
+## Local records line: BEST value (Lab: rank + clear time, Endless: wave + kills) and the NEW BEST tag.
+## Hidden when the run carries no `record` (Training, old summaries) or the board holds nothing yet.
+var best_row: HBoxContainer
+var best_label: Label
+var new_best_label: Label
 ## Live figure of the selected fighter beside the panel (standing on victory, dimmed on defeat).
 var hero: AshHeroPreview
 ## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
@@ -60,6 +65,7 @@ func show_results(stats: Dictionary) -> void:
 	for key in ["true", "deflect", "chain"]:
 		var value := int(stats.get("issen_%s" % key, 0))
 		(rows[key] as Label).get_parent().visible = not defeat or value > 0
+	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
 	hero.set_dimmed(defeat)
 	_shown_msec = Time.get_ticks_msec()
@@ -76,6 +82,13 @@ func show_results(stats: Dictionary) -> void:
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	restart_button.grab_focus.call_deferred()
 
+## BEST line from `stats["record"]` (see RunRecords.settle): the standing best after this run, plus NEW BEST on a record.
+func _show_best(record: Dictionary) -> void:
+	var text := RunRecords.describe(String(record.get("board", "")), record.get("best", {}) as Dictionary)
+	best_row.visible = text != ""
+	best_label.text = text
+	new_best_label.visible = best_row.visible and bool(record.get("is_new_best", false))
+
 ## Cinders and Mastery lines, only with the skill tree flag on and a settled run (`stats["economy"]`).
 ## `vows` = the ids of the Vows taken this run (empty without any): shown with the multiplier they paid.
 func _show_economy(economy: Dictionary, vows: Array) -> void:
@@ -88,7 +101,7 @@ func _show_economy(economy: Dictionary, vows: Array) -> void:
 	var bank: Dictionary = economy.get("cinders", {})
 	_economy_row("CINDERS", "+%d" % int(bank.get("total", 0)), AshUiTheme.GOLD)
 	var vow_permille := int(bank.get("vow_permille", 1000))
-	_economy_note("%d souls value, x%.2f style%s, %s" % [int(bank.get("base", 0)), float(bank.get("rank_permille", 1000)) / 1000.0,
+	_economy_note("%d souls value x%d, x%.2f style%s, %s" % [int(bank.get("base", 0)), int(bank.get("per_value", 1)), float(bank.get("rank_permille", 1000)) / 1000.0,
 		", x%.2f vows" % (float(vow_permille) / 1000.0) if not vows.is_empty() else "",
 		"win" if int(bank.get("loss_permille", 1000)) >= 1000 else "loss pays half"])
 	if not vows.is_empty():
@@ -218,6 +231,25 @@ func _build_once() -> void:
 		value.add_theme_color_override("font_color", AshUiTheme.INK)
 		row.add_child(value)
 		rows[entry[0]] = value
+	best_row = HBoxContainer.new()
+	best_row.visible = false
+	box.add_child(best_row)
+	var best_name := Label.new()
+	best_name.text = "BEST"
+	best_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	best_name.add_theme_font_size_override("font_size", 18)
+	best_name.add_theme_color_override("font_color", AshUiTheme.MUTED)
+	best_row.add_child(best_name)
+	new_best_label = Label.new()
+	new_best_label.text = "NEW BEST"
+	new_best_label.visible = false
+	new_best_label.add_theme_font_size_override("font_size", 16)
+	new_best_label.add_theme_color_override("font_color", AshUiTheme.GOLD)
+	best_row.add_child(new_best_label)
+	best_label = Label.new()
+	best_label.add_theme_font_size_override("font_size", 22)
+	best_label.add_theme_color_override("font_color", AshUiTheme.INK)
+	best_row.add_child(best_label)
 	economy_box = VBoxContainer.new()
 	economy_box.add_theme_constant_override("separation", 4)
 	economy_box.visible = false
