@@ -301,6 +301,8 @@ func _decide_airborne(runner: ActionRunner, tick: int, dir: Vector3) -> Variant:
 	if not slam_active:
 		var committed: bool = runner.current_action != null and String(runner.snapshot().get("phase", "neutral")) in ["startup", "active"]
 		motor.air_drift = dir * tuning.air_move_speed_mps * (0.3 if committed else 1.0)
+		if not committed:
+			motor.steer_facing_in_air(dir, 1.0 / float(Engine.physics_ticks_per_second))
 	return {}
 
 ## Slam is a deliberate commit: allowed from neutral air or from any air action's recovery.

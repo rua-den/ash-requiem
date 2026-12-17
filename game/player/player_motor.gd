@@ -11,6 +11,7 @@ const GRAVITY := 24.0
 const FALL_SPEED := 35.0
 const AIR_ACCELERATION := 20.0
 const TURN_SPEED := TAU * 2.0
+const AIR_TURN_SPEED := TAU * 2.5
 const MAX_REQUEST_SPEED := 8.0
 const FLOOR_SNAP := 0.15
 
@@ -168,6 +169,11 @@ func _planar(value: Vector3, fallback: Vector3) -> Vector3:
 	if not result.is_finite() or result.length_squared() < 0.000001:
 		result = Vector3(fallback.x, 0.0, fallback.z)
 	return result.normalized() if result.length_squared() > 0.000001 else Vector3.FORWARD
+
+## Turns the facing toward a planar direction at the air turn rate (airborne steering; no-op without input).
+func steer_facing_in_air(direction: Vector3, delta: float) -> void:
+	if direction.length_squared() > 0.000001:
+		facing = _turn_facing(facing, direction, AIR_TURN_SPEED * delta)
 
 func _turn_facing(current: Vector3, target: Vector3, amount: float) -> Vector3:
 	var from_angle := atan2(current.x, current.z)

@@ -8,6 +8,7 @@ const KEY_I := 73
 const KEY_L := 76
 const KEY_SPACE := 32
 const KEY_W := 87
+const KEY_D := 68
 const KEY_TAB := 4194306
 
 var _fail := 0
@@ -343,6 +344,21 @@ func _run() -> void:
 	_tap(KEY_SPACE)
 	await _step(4)
 	_check(_aerial.jumps == count + 1, "jump works again from idle after the attack")
+
+	# airborne steering: a direction pressed mid-jump turns the facing (it used to stay latched at takeoff)
+	await _settle()
+	_key(KEY_W, true)
+	await _step(15)
+	_key(KEY_SPACE, true)
+	await _step(6)
+	var takeoff_facing: Vector3 = _player.motor.facing
+	_key(KEY_W, false)
+	_key(KEY_D, true)
+	await _step(25)
+	_check(not _grounded() and _player.motor.facing.dot(takeoff_facing) < 0.5,
+		"pressing another direction mid-air turns the player (dot %.2f)" % _player.motor.facing.dot(takeoff_facing))
+	_key(KEY_D, false)
+	await _settle()
 
 	print("jump smoke: %d failure(s)" % _fail)
 	quit(1 if _fail > 0 else 0)
