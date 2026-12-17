@@ -94,6 +94,8 @@ func is_ranged() -> bool:
 @export var launcher_pose: StringName = &"rising_cut"
 ## Rigged-body (superhero / UAL) attack clips, as clip kinds the body animator resolves: sword | jab | cross | cast.
 ## light cycles by combo step; empty = the animator default. Heavy, dive, spin and orbit actions use heavy, counters use counter.
+## Angle below the horizontal of the aerial Heavy dive: 90 = cleave straight down (swords), 45 = diagonal kick (gauntlets).
+@export_range(30.0, 90.0, 1.0) var air_dive_pitch_degrees := 90.0
 @export var body_light_clips: Array[StringName] = []
 @export var body_heavy_clip: StringName = &"sword"
 @export var body_counter_clip: StringName = &"jab"

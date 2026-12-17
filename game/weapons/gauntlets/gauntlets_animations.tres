@@ -1,6 +1,201 @@
 [gd_resource type="AnimationLibrary" format=3]
 
 [sub_resource type="Animation" id="Animation_hqf3j"]
+resource_name = "air_dive_anim"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Motor/ArmRig:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.3264502, -0.5934119), Vector3(0, 0.34906584, -1.6580628), Vector3(0, 0.20943952, 0.5235988), Vector3(0, 0.2617994, 0.5235988), Vector3(0, 1.3264502, -0.5934119)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motor/ArmRig:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.28, 0.5, -0.05), Vector3(0.23, 0.6, 0.10000001), Vector3(0.18, 0.6, 0.15), Vector3(0.18, 0.6, 0.15), Vector3(0.28, 0.5, -0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Motor/ArmRig/Forearm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.8849556), Vector3(0, 0, 1.3962634), Vector3(0, 0, 0.6981317), Vector3(0, 0, 0.6981317), Vector3(0, 0, 1.8849556)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Motor/ArmRig/Forearm/Sword:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Motor/MeshInstance3D:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.31415927, 0, 0), Vector3(-0.7853982, 0, 0), Vector3(-0.7853982, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Motor/SwingMarker:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.4607669), Vector3(0, 0, -1.6231562), Vector3(0, 0, 0.54454273), Vector3(0, 0, 0.5497787), Vector3(0, 0, -0.4607669)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 1.3264502, -0.5934119), Vector3(0, 0.34906584, -1.6580628), Vector3(0, 0.20943952, 0.5235988), Vector3(0, 0.2617994, 0.5235988), Vector3(0, 1.3264502, -0.5934119)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Motor/OffhandMount/GauntletRig/LArm:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.05, 0.1, 0.15), Vector3(0.1, 0.1, 0.2), Vector3(0.1, 0.1, 0.2), Vector3(0, 0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 1.8849556), Vector3(0, 0, 1.3962634), Vector3(0, 0, 0.6981317), Vector3(0, 0, 0.6981317), Vector3(0, 0, 1.8849556)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Motor/OffhandMount/GauntletRig/LArm/LFore/LHand:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.6, 0, 0), Vector3(1.15, 0, 0), Vector3(1.1, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:scale")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 2.32, 1), Vector3(1, 1.44, 1), Vector3(1, 1.44, 1), Vector3(1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveR:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, -0.05), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, 0.05)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.5, 0, 0), Vector3(1, 0, 0), Vector3(0.95, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:scale")
+tracks/14/interp = 1
+tracks/14/loop_wrap = false
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1, 2.32, 1), Vector3(1, 1.33, 1), Vector3(1, 1.33, 1), Vector3(1, 1, 1)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Motor/OffhandMount/GauntletRig/GreaveL:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = false
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.28, 0.7, 1),
+"transitions": PackedFloat32Array(1, 0.6, 1, 0.5, 1),
+"update": 0,
+"values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, -0.05), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, 0.05)]
+}
+
+[sub_resource type="Animation" id="Animation_80jeh"]
 resource_name = "gauntlets_counter_anim"
 length = 0.45
 tracks/0/type = "value"
@@ -124,7 +319,7 @@ tracks/9/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_80jeh"]
+[sub_resource type="Animation" id="Animation_0gems"]
 resource_name = "gauntlets_dash_attack_anim"
 length = 0.55
 tracks/0/type = "value"
@@ -284,7 +479,7 @@ tracks/12/keys = {
 "values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0), Vector3(0.41, -0.95, -0.2), Vector3(0.41, -0.95, -0.2), Vector3(0.41, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_0gems"]
+[sub_resource type="Animation" id="Animation_08is8"]
 resource_name = "gauntlets_heavy_charge_anim"
 length = 0.33
 tracks/0/type = "value"
@@ -444,7 +639,7 @@ tracks/12/keys = {
 "values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.1), Vector3(0.41, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_08is8"]
+[sub_resource type="Animation" id="Animation_qko4t"]
 resource_name = "gauntlets_heavy_dive_anim"
 length = 0.72
 tracks/0/type = "value"
@@ -640,7 +835,7 @@ tracks/15/keys = {
 "values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.15), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, -0.10000001), Vector3(0.15, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_qko4t"]
+[sub_resource type="Animation" id="Animation_an80p"]
 resource_name = "gauntlets_heavy_rise_2_anim"
 length = 0.58
 tracks/0/type = "value"
@@ -836,7 +1031,7 @@ tracks/15/keys = {
 "values": [Vector3(0.15, -0.95, 0.05), Vector3(0.15, -0.95, 0.15), Vector3(0.15, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_an80p"]
+[sub_resource type="Animation" id="Animation_kh3yk"]
 resource_name = "gauntlets_heavy_rise_anim"
 length = 0.5
 tracks/0/type = "value"
@@ -996,7 +1191,7 @@ tracks/12/keys = {
 "values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, -0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_kh3yk"]
+[sub_resource type="Animation" id="Animation_c0qqh"]
 resource_name = "gauntlets_light_1_anim"
 length = 0.33
 tracks/0/type = "value"
@@ -1120,7 +1315,7 @@ tracks/9/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_c0qqh"]
+[sub_resource type="Animation" id="Animation_6wony"]
 resource_name = "gauntlets_light_2_anim"
 length = 0.33
 tracks/0/type = "value"
@@ -1244,7 +1439,7 @@ tracks/9/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_6wony"]
+[sub_resource type="Animation" id="Animation_yyv84"]
 resource_name = "gauntlets_light_3_anim"
 length = 0.33
 tracks/0/type = "value"
@@ -1368,7 +1563,7 @@ tracks/9/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_yyv84"]
+[sub_resource type="Animation" id="Animation_7p08q"]
 resource_name = "gauntlets_light_4_anim"
 length = 0.48
 tracks/0/type = "value"
@@ -1528,7 +1723,7 @@ tracks/12/keys = {
 "values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, -0.15), Vector3(0.41, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_7p08q"]
+[sub_resource type="Animation" id="Animation_sb3r7"]
 resource_name = "idle_anim"
 length = 1.6
 loop_mode = 1
@@ -1689,7 +1884,7 @@ tracks/12/keys = {
 "values": [Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05), Vector3(0.41, -0.95, 0.05)]
 }
 
-[sub_resource type="Animation" id="Animation_sb3r7"]
+[sub_resource type="Animation" id="Animation_ntb2y"]
 resource_name = "move_anim"
 length = 0.5
 loop_mode = 1
@@ -1888,16 +2083,17 @@ tracks/15/keys = {
 
 [resource]
 _data = {
-&"gauntlets_counter_anim": SubResource("Animation_hqf3j"),
-&"gauntlets_dash_attack_anim": SubResource("Animation_80jeh"),
-&"gauntlets_heavy_charge_anim": SubResource("Animation_0gems"),
-&"gauntlets_heavy_dive_anim": SubResource("Animation_08is8"),
-&"gauntlets_heavy_rise_2_anim": SubResource("Animation_qko4t"),
-&"gauntlets_heavy_rise_anim": SubResource("Animation_an80p"),
-&"gauntlets_light_1_anim": SubResource("Animation_kh3yk"),
-&"gauntlets_light_2_anim": SubResource("Animation_c0qqh"),
-&"gauntlets_light_3_anim": SubResource("Animation_6wony"),
-&"gauntlets_light_4_anim": SubResource("Animation_yyv84"),
-&"idle_anim": SubResource("Animation_7p08q"),
-&"move_anim": SubResource("Animation_sb3r7")
+&"air_dive_anim": SubResource("Animation_hqf3j"),
+&"gauntlets_counter_anim": SubResource("Animation_80jeh"),
+&"gauntlets_dash_attack_anim": SubResource("Animation_0gems"),
+&"gauntlets_heavy_charge_anim": SubResource("Animation_08is8"),
+&"gauntlets_heavy_dive_anim": SubResource("Animation_qko4t"),
+&"gauntlets_heavy_rise_2_anim": SubResource("Animation_an80p"),
+&"gauntlets_heavy_rise_anim": SubResource("Animation_kh3yk"),
+&"gauntlets_light_1_anim": SubResource("Animation_c0qqh"),
+&"gauntlets_light_2_anim": SubResource("Animation_6wony"),
+&"gauntlets_light_3_anim": SubResource("Animation_yyv84"),
+&"gauntlets_light_4_anim": SubResource("Animation_7p08q"),
+&"idle_anim": SubResource("Animation_sb3r7"),
+&"move_anim": SubResource("Animation_ntb2y")
 }

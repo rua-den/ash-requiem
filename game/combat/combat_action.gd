@@ -20,6 +20,9 @@ enum HitResetPolicy { NONE, RESET_PER_WINDOW }
 ## Fraction of walking speed the held stick keeps during the active phase (0 = rooted, the default). Facing is not steered.
 @export_range(0.0, 1.0, 0.05) var active_move_factor: float = 0.0
 @export var movement_curve: Curve
+## Aerial dive: angle below the horizontal the player drives along from the first active tick (90 = straight down,
+## 45 = diagonal toward the facing). 0 = not a dive. The hit samples follow the same line.
+@export_range(0.0, 90.0, 1.0) var dive_pitch_degrees: float = 0.0
 @export var target_policy: TargetPolicy = TargetPolicy.OPTIONAL
 @export var max_correction_degrees: float = 0.0
 @export var payload: Dictionary = {

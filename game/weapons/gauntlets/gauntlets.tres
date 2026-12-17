@@ -19,7 +19,6 @@
 
 [resource]
 script = ExtResource("15_0b2go")
-launcher_pose = &"high_kick"
 id = &"gauntlets"
 display_name = "Radiant Fists"
 epithet = "Hands of the Last Sun"
@@ -112,5 +111,7 @@ status_profiles = {
 "posture_gain": 18.0
 }
 }
+launcher_pose = &"high_kick"
+air_dive_pitch_degrees = 45.0
 body_light_clips = Array[StringName]([&"jab", &"cross"])
 body_heavy_clip = &"cast"

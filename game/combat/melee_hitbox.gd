@@ -52,9 +52,14 @@ func feedback_remaining_ticks(current_tick: int = Engine.get_physics_frames()) -
 func sample_offsets(action: CombatAction, facing: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	if action.arc_angle_samples <= 1 or action.arc_half_angle_degrees <= 0.0:
-		out.append(facing * HITBOX_FORWARD)
+		if action.dive_pitch_degrees > 0.0:
+			var p := deg_to_rad(action.dive_pitch_degrees)
+			out.append(Vector3(facing.x * cos(p), -sin(p), facing.z * cos(p)) * HITBOX_FORWARD)
+		else:
+			out.append(facing * HITBOX_FORWARD)
 		return out
 	var half := deg_to_rad(action.arc_half_angle_degrees)
+	var pitch := deg_to_rad(action.dive_pitch_degrees)
 	var angles := action.arc_angle_samples
 	var dists := maxi(action.arc_distance_samples, 1)
 	for a in angles:
@@ -62,7 +67,11 @@ func sample_offsets(action: CombatAction, facing: Vector3) -> Array[Vector3]:
 		var dir := facing.rotated(Vector3.UP, angle)
 		for d in dists:
 			var dist := lerpf(action.arc_min_distance, action.arc_max_distance, float(d) / float(dists - 1)) if dists > 1 else action.arc_min_distance
-			out.append(dir * dist)
+			if pitch > 0.0:
+				# Dive: samples run down the dive line (fanned sideways), not across the horizontal arc.
+				out.append(Vector3(dir.x * cos(pitch), -sin(pitch), dir.z * cos(pitch)) * dist)
+			else:
+				out.append(dir * dist)
 	return out
 
 func skip_held_step() -> void:
