@@ -10,6 +10,10 @@ const LOCAL_HITSTOP_SCRIPT := preload("res://game/combat/local_hitstop.gd")
 var health := 100.0
 var hit_count := 0
 var last_event: Dictionary = {}
+# Only enemy AI subscribes; passive receivers keep their snapshot without accumulating a queue.
+var _queue_reactions := false
+var _pending_reactions: Array[Dictionary] = []
+var _dispatching_reactions := false
 var _lift_event: Dictionary = {}
 var reaction_tick := 0
 var local_hitstop := LOCAL_HITSTOP_SCRIPT.new()
@@ -23,6 +27,7 @@ func _physics_process(_delta: float) -> void:
 
 func reset_health() -> void:
 	health = maxf(max_health, 0.0)
+	_pending_reactions.clear()
 	hit_count = 0
 	last_event = {}
 	_lift_event = {}
@@ -45,7 +50,30 @@ func apply_damage(payload: Dictionary) -> Dictionary:
 	event.make_read_only()
 	hit_count += 1
 	last_event = event
+	if _queue_reactions:
+		_pending_reactions.append(event)
 	return event
+
+func enable_reactions() -> void:
+	_queue_reactions = true
+
+func has_pending_reactions() -> bool:
+	return not _pending_reactions.is_empty()
+
+## Pop before invoking the handler: shatter/status may enqueue a new hit during dispatch.
+## Nested drains do not consume another caller's queue or replay the event in flight.
+func drain_reactions(handler: Callable) -> void:
+	if _dispatching_reactions or _pending_reactions.is_empty():
+		return
+	_dispatching_reactions = true
+	while not _pending_reactions.is_empty():
+		var event: Dictionary = _pending_reactions.pop_front()
+		handler.call(event)
+	_dispatching_reactions = false
+
+## HP changes on acceptance; do not emit death before later already-accepted hits have reacted.
+func reaction_is_fatal() -> bool:
+	return health <= 0.0 and _pending_reactions.is_empty()
 
 ## Enemy reaction calls this only for a newly launched body, never for armor, a juggle or a kill.
 func confirm_lift(event: Dictionary) -> void:

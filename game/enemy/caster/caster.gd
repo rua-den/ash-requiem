@@ -42,7 +42,6 @@ var _director: AshGruntDirector
 var _arena_radius := 12.0
 var _timer := 0.0
 var _cooldown := 0.0
-var _seen_hits := 0
 var _knock_velocity := Vector3.ZERO
 var _death_time := 0.0
 var _strafe_sign := 1.0
@@ -76,7 +75,7 @@ func _ready() -> void:
 		receiver.reset_health()
 		if receiver.receiver_id <= 0:
 			receiver.receiver_id = stable_id
-		_seen_hits = receiver.hit_count
+		receiver.enable_reactions()
 	if hurtbox != null:
 		_hurt_layer = hurtbox.collision_layer
 	_cooldown = tuning.first_attack_delay
@@ -202,12 +201,14 @@ func get_threat() -> Dictionary:
 
 ## Issen (counter-slash) hit. kind "true" or "deflect"; payload {damage, posture}. Always interrupts.
 func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
+	if receiver != null and receiver.has_pending_reactions():
+		receiver.drain_reactions(_on_hit)
 	if state == State.DEAD or receiver == null:
 		return {"killed": false, "posture_broken": false}
 	var ev := {"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind, "hitstun_seconds": 0.6, "knockback_speed_mps": tuning.heavy_knockback}
-	receiver.apply_damage(ev)
-	_seen_hits = receiver.hit_count
-	_on_hit()
+	if receiver.apply_damage(ev).is_empty():
+		return {"killed": false, "posture_broken": false}
+	receiver.drain_reactions(_on_hit)
 	return {"killed": receiver.health <= 0.0, "posture_broken": false}
 
 func stagger(seconds: float) -> void:
@@ -266,9 +267,8 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_tick_death(delta)
 		return
-	if receiver != null and receiver.hit_count != _seen_hits:
-		_seen_hits = receiver.hit_count
-		_on_hit()
+	if receiver != null and receiver.has_pending_reactions():
+		receiver.drain_reactions(_on_hit)
 		if state == State.DEAD:
 			return
 	if receiver != null and receiver.is_feedback_held():
@@ -386,8 +386,7 @@ func _fire() -> void:
 func _face(dir: Vector3, delta: float) -> void:
 	AshEnemyMotion.face(self, dir, delta, tuning.turn_rate)
 
-func _on_hit() -> void:
-	var event := receiver.last_event
+func _on_hit(event: Dictionary) -> void:
 	var style := String(event.get("style_event", ""))
 	if EnemyStatus.is_status_damage(style):
 		_on_status_damage(event)
@@ -395,7 +394,7 @@ func _on_hit() -> void:
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
 	_end_attack()
-	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.health <= 0.0)
+	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
 	_look.play_hit_flash(impact)
 	var strong_fx: bool = big or impact
 	var away := Vector3.ZERO
@@ -410,7 +409,7 @@ func _on_hit() -> void:
 	_look.punch_amount = 0.45 if big else 0.28
 	var fx_parent := get_parent()
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
-	var dead := receiver.health <= 0.0
+	var dead := receiver.reaction_is_fatal()
 	if issen:
 		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
 	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
@@ -476,7 +475,7 @@ func _on_status_damage(event: Dictionary) -> void:
 	var shatter := style == EnemyStatus.SHATTER_STYLE
 	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), shatter, Color(0.7, 0.92, 1.0, 1) if shatter else Color(1.0, 0.5, 0.15, 1), shatter)
 	_update_hp_bar()
-	if receiver.health <= 0.0:
+	if receiver.reaction_is_fatal():
 		_die()
 
 func _die() -> void:
@@ -512,8 +511,7 @@ func reset_for_reuse() -> void:
 	_airborne.knock = Vector3.ZERO
 	_airborne.update_marker(self)
 	_death_time = 0.0
-	if AshEnemyLifecycle.reset_shared(self, receiver, hurtbox, _hurt_layer, telegraph):
-		_seen_hits = 0
+	AshEnemyLifecycle.reset_shared(self, receiver, hurtbox, _hurt_layer, telegraph)
 	_look.reset()
 	if model != null:
 		model.reset_pose()

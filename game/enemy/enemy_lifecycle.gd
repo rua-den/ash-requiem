@@ -28,11 +28,10 @@ static func disable_hurtbox_for_death(hurtbox: Hurtbox) -> void:
 		hurtbox.collision_layer = 0
 
 ## Shared part of the pooled reset: facing, receiver health, a hittable hurtbox on its authored layer, hidden telegraph.
-## Returns true when a receiver was reset (the enemy then zeroes its seen-hit counter).
-static func reset_shared(host: Node3D, receiver: HitReceiver, hurtbox: Hurtbox, hurt_layer: int, telegraph: Node3D) -> bool:
+## Reset the receiver and discard any pending reactions from the previous pooled life.
+static func reset_shared(host: Node3D, receiver: HitReceiver, hurtbox: Hurtbox, hurt_layer: int, telegraph: Node3D) -> void:
 	host.rotation = Vector3.ZERO
-	var had_receiver := receiver != null
-	if had_receiver:
+	if receiver != null:
 		receiver.reset_health()
 	if hurtbox != null:
 		hurtbox.enabled = true
@@ -40,4 +39,3 @@ static func reset_shared(host: Node3D, receiver: HitReceiver, hurtbox: Hurtbox, 
 		hurtbox.monitorable = true
 	if telegraph != null:
 		telegraph.visible = false
-	return had_receiver

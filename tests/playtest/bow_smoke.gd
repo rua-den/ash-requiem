@@ -104,6 +104,7 @@ func _run() -> void:
 	await _leak_check()
 	await _dash_backstep()
 	await _air_volley()
+	await _broken_elite_spread()
 	await _bash()
 	DirAccess.remove_absolute(CONFIG)
 	print("BOW_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
@@ -327,3 +328,27 @@ func _bash() -> void:
 	_check(g.receiver.hit_count == 1 and is_equal_approx(g.receiver.health, 1000.0 - 4.0), "bash is weak (%.1f)" % g.receiver.health)
 	_check(_arrows().is_empty(), "no arrow from a bash")
 	g.queue_free()
+
+# Three independently colliding arrows land on the same simulation tick and share an attack ID.
+func _broken_elite_spread() -> void:
+	await _fresh()
+	var elite: AshElite = preload("res://game/enemy/elite.tscn").instantiate()
+	_holder.add_child(elite)
+	elite.global_position = Vector3(0, 0, -4)
+	elite.setup(_player, null, 899, 40.0)
+	elite.receiver.max_health = 300.0
+	elite.receiver.reset_health()
+	elite.add_posture(100.0)
+	await _frames(2)
+	var accepted: Array[int] = []
+	var reacted: Array[int] = []
+	var ticks: Array[int] = []
+	elite.hit_taken.connect(func(_actor, ev): reacted.append(ev["arrow_index"]))
+	var spec := _tuning.shot_for(&"air_light_1")
+	for i in 3:
+		var velocity := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(2.25 * (i - 1))) * 24.0
+		var arrow := BowArrow.spawn(_holder, Vector3(0, 1.2, -0.7), velocity, spec, {"damage": 5.0, "style_event": "bow_air_hit"}, 1, 1, 700, i)
+		arrow.hit.connect(func(ev, _r): accepted.append(ev["arrow_index"]); ticks.append(Engine.get_physics_frames()))
+	await _frames(14)
+	_check(accepted.size() == 3 and ticks.min() == ticks.max(), "three arrows accepted on same tick: indices=%s ticks=%s" % [accepted, ticks])
+	_check(reacted == accepted and reacted.size() == 3 and is_equal_approx(elite.receiver.health, 270.0), "three elite reactions in acceptance order with break multiplier: %s hp=%.0f" % [reacted, elite.receiver.health])

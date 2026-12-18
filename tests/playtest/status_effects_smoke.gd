@@ -50,6 +50,8 @@ func _run() -> void:
 	_root3.add_child(_player)
 	await _step(2)
 
+	await _queue_regressions()
+
 	# --- burn: total damage = dps x seconds, delivered as burn_tick events, no flinch
 	var g := _spawn(GRUNT, Vector3(0, 0, -20), 201)
 	g.receiver.max_health = 100.0
@@ -149,3 +151,38 @@ func _run() -> void:
 
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
+
+func _queue_regressions() -> void:
+	for scene: PackedScene in [GRUNT, ELITE, preload("res://game/enemy/caster/caster.tscn")]:
+		var actor: Variant = scene.instantiate()
+		_root3.add_child(actor)
+		actor.setup(_player, null, 290, 40.0)
+		actor.global_position = Vector3(8, 0, -16)
+		var receiver: HitReceiver = actor.receiver
+		receiver.max_health = 300.0
+		receiver.reset_health()
+		var seen: Array[String] = []
+		actor.hit_taken.connect(func(_a, event): seen.append(event["style_event"]))
+		receiver.apply_damage({"damage": 1.0, "style_event": "twin_blades_light_1_hit"})
+		receiver.apply_damage({"damage": 1.0, "style_event": "light_opener_hit"})
+		await _step(2)
+		_check(seen == ["twin_blades_light_1_hit", "light_opener_hit"] and actor.status.is_burning(), "%s two hits in order and first applies burn: %s" % [actor.name, seen])
+		seen.clear()
+		receiver.apply_damage({"damage": 1.0, "style_event": "twin_blades_light_2_hit"})
+		actor.receive_issen("deflect", {"damage": 1.0, "posture": 0.0})
+		_check(seen == ["twin_blades_light_2_hit", "issen_deflect"] and actor.status.shatter_count == 1 and is_equal_approx(receiver.health, 281.0), "%s Issen flushes pending ice plus nested shatter once: %s hp=%.0f" % [actor.name, seen, receiver.health])
+		await _step(2)
+		_check(seen.size() == 2 and receiver.hit_count == 5, "%s synchronous Issen is not replayed" % actor.name)
+		receiver.apply_damage({"damage": 1.0, "style_event": "stale"})
+		actor.reset_for_reuse()
+		await _step(2)
+		_check(seen.size() == 2 and receiver.hit_count == 0, "%s pooled life drops pending hits" % actor.name)
+		seen.clear()
+		var deaths: Array[int] = []
+		actor.died.connect(func(_a): deaths.append(seen.size()))
+		receiver.apply_damage({"damage": 1.0, "style_event": "first"})
+		receiver.apply_damage({"damage": 1000.0, "style_event": "last"})
+		await _step(3)
+		_check(seen == ["first", "last"] and deaths == [2], "%s accepted reactions precede single death: %s %s" % [actor.name, seen, deaths])
+		actor.queue_free()
+		await _step(1)

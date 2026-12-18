@@ -157,6 +157,8 @@ func get_threat() -> Dictionary:
 	return out
 
 func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
+	if receiver != null and receiver.has_pending_reactions():
+		receiver.drain_reactions(_on_hit)
 	if state == State.DEAD or receiver == null:
 		return {"killed": false, "posture_broken": false, "execution": false}
 	var broken := state == State.STAGGER
@@ -167,9 +169,9 @@ func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 		"style_event": "issen_execute" if broken else "issen_" + kind,
 		"posture_gain": float(payload.get("posture", default_posture)),
 	}
-	receiver.apply_damage(ev)
-	_seen_hits = receiver.hit_count
-	_on_hit()
+	if receiver.apply_damage(ev).is_empty():
+		return {"killed": false, "posture_broken": false, "execution": false}
+	receiver.drain_reactions(_on_hit)
 	return {"killed": receiver.health <= 0.0, "posture_broken": broken or _broke_this_hit, "execution": broken}
 
 ## Chain-whip grapple: the elite is too heavy to yank, so the puller zips to it instead.
@@ -210,8 +212,7 @@ func _exit_broken() -> void:
 
 # ---- hit handling -----------------------------------------------------------
 
-func _on_hit() -> void:
-	var event := receiver.last_event
+func _on_hit(event: Dictionary) -> void:
 	var style := String(event.get("style_event", ""))
 	if EnemyStatus.is_status_damage(style):
 		_on_status_damage(event) # burn / shatter: no break multiplier, flinch or posture-gain pipeline
@@ -231,7 +232,7 @@ func _on_hit() -> void:
 		if gain < 0.0:
 			gain = posture_for_style(style)
 		add_posture(gain)
-	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.health <= 0.0)
+	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
 	_look.play_hit_flash(impact)
 	var strong_fx: bool = big or impact
 	_look.punch = PUNCH_SECONDS
@@ -259,7 +260,7 @@ func _on_hit() -> void:
 	_update_hp_bar()
 	_update_bar()
 	hit_taken.emit(self, event)
-	if receiver.health <= 0.0:
+	if receiver.reaction_is_fatal():
 		_die()
 		return
 	if status != null and not execution:
