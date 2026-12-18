@@ -1,4 +1,4 @@
-# Status — 2026-12-17 (P3-F08 evidence recorded, 0.8.3, M1.5 built and first playtested; main `9c2abd5` + P3 gate change, smokes 98/98)
+# Status — 2026-12-18 (Godot 4.8, Kagari R34 skin, tutorial and armory pass; main `498a6c0`, smokes 99/99)
 
 Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `9c2abd5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed. Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
 
@@ -13,6 +13,17 @@ The owner ran fast-lane mode (phase gating skipped to reach a playable build soo
 | P5 Precision & souls | Precision windows, True / Deflect / Chain Issen, elite posture, souls with global absorb | P5-F04 gate report (smoke only), P5-F07 accidental-trigger balance gate |
 | P6 Style & feedback | Style score/decay, presentation pass, Ash Caster, options/performance, Show FPS toggle | P6-F06 full-combat tuning gate |
 | P7 Vertical slice | Arena + wave director, 3-wave encounter, results/restart, Windows packaging | P7-F04 physical gamepad test on the packaged exe (owner, ADR-0026), P7-F05 final QA, P7-F06 owner acceptance |
+
+## 2026-12-18 session
+
+- **Engine:** upgraded to Godot 4.8 (scripts default to `D:/stu/gd/Godot/`, CI tag `4.8-stable`, `validate_conventions.gd` expects 4.8.0 and hash prefix `6b1d9928d`). Export templates 4.8 must be installed before `build_windows.py` works (not installed on the dev machine when checked). CI on 4.8 not run yet. Charter, roadmap and feature catalog still say 4.7.2.
+- **Dodge afterimage:** ghosts no longer spawn far from the player after a rig-lunge heavy (the ghost skeleton copy kept a local offset that was applied twice; `afterimage_smoke` covers it).
+- **Render scale:** 100% is native (bilinear); the hi-dpi oversize correction applies only to reduced scales. This was the likely cause of the soft image in the 2880x1620 case; not yet confirmed by eye in a real session.
+- **Tutorial:** one device's glyphs at a time (keyboard by default, gamepad after pad input or connect), one key-cap row per action.
+- **Settings:** gamepad status row with live button/axis test and rumble test button. Audit found display, shake, effects, damage numbers, FPS, rumble, rebinds and audio wired; there is no camera zoom slider (zoom keys only) and Reset to defaults resets only key bindings. Pad test not tried on a real controller.
+- **Armory and loadout art:** no tile boxes behind weapons, arms/greaves/particles hidden on the stage via `prepare_for_display()`, icons re-rendered at 512 px from the real rigs.
+- **Roster:** Kagari R34 skin integrated (`feat/kagari-r34-integration`, CC0 inputs recorded in `THIRD_PARTY_NOTICES.md` and `asset_manifest.csv`).
+- **Verification:** `python scripts/run_smokes.py --jobs 4` 99/99, `validate_project.py` OK. Not run: Windows build, replay baseline hash, physical keyboard/gamepad. The Godot 4.8 editor rewrites the `project.godot` input map (format only); do not commit that churn.
 
 ## P3 closed (2026-12-17)
 
