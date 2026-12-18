@@ -95,7 +95,9 @@ func _ready() -> void:
 	if not training and not PlaytestSession.endless and ResourceLoader.exists(ENCOUNTER_PATH):
 		encounter = load(ENCOUNTER_PATH) as AshEncounterDef
 	_build_world()
-	add_child(AshVfxWarmup.new())
+	var warmup := AshVfxWarmup.new()
+	add_child(warmup)
+	AshLoadingScreen.cover_until_freed(self, warmup)
 	var player_scene := _load_scene(PLAYER_SCENE)
 	_grunt_scene = _load_scene(GRUNT_SCENE)
 	if ResourceLoader.exists(ELITE_SCENE):

@@ -393,7 +393,7 @@ func _start(mode: int) -> void:
 	_confirmed_loadout_ids.clear()
 	PlaytestSession.tutorial = false
 	PlaytestSession.mode = mode
-	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
+	AshLoadingScreen.enter_arena(get_tree())
 
 func _on_armory() -> void:
 	_box.visible = false
@@ -436,7 +436,7 @@ func _on_tutorial() -> void:
 	PlaytestSession.endless = false
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	PlaytestSession.tutorial = true
-	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
+	AshLoadingScreen.enter_arena(get_tree())
 
 func _on_controls() -> void:
 	_box.visible = false
