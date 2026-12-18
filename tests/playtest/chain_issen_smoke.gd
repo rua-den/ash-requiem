@@ -5,6 +5,8 @@ extends "res://tests/playtest/support/smoke_base.gd"
 
 const STUB := preload("res://tests/playtest/support/issen_stub_enemy.gd")
 const KEY_F := 70
+const KEY_J := 74
+const KEY_L := 76
 
 var _player: Node3D
 var _chains: Array[int] = []
@@ -99,7 +101,104 @@ func _run() -> void:
 	_check(_player.chain_count() == 0 and not _player._chain_open(), "chain expires one tick after the deadline")
 	_check(_player._chain_advance(first) == 1, "a completion after expiry starts a fresh chain")
 
+	await _obstacle_regressions()
 	_finish("CHAIN_ISSEN_SMOKE")
 
 func _real_wait(seconds: float) -> void:
 	await create_timer(seconds, true, false, true).timeout
+
+func _wall(pos: Vector3, size: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = pos
+	root.add_child(body)
+	return body
+
+func _reset_obstacles(pos := Vector3(0, 0.9, 0)) -> void:
+	_player.reset_player()
+	_player.motor.global_position = pos
+	for stub in _stubs:
+		stub.queue_free()
+	_stubs.clear()
+	_player.set_target_candidates([])
+	_chains.clear()
+	await _frames(4)
+
+func _obstacle_regressions() -> void:
+	await _reset_obstacles()
+	var wall := _wall(Vector3(0, 1, -1.3), Vector3(4, 4, 0.06))
+	var occluded := await _link(Vector3(0, -0.9, -2.5))
+	_check(occluded.issen_calls.is_empty() and _player.chain_count() == 0 and _player.motor.global_position.z > -1.3, "wall blocks True Issen and chain credit: calls=%d z=%.3f" % [occluded.issen_calls.size(), _player.motor.global_position.z])
+
+	# An already-open chain may not count an occluded follow-up.
+	wall.queue_free()
+	await _reset_obstacles()
+	var legal := await _link(Vector3(0, -0.9, -2.5))
+	var start: Vector3 = _player.motor.global_position
+	wall = _wall(start + Vector3(1.3, 0.1, 0), Vector3(0.06, 4, 4))
+	occluded = await _link(Vector3(2.5, -0.9, 0))
+	_check(legal.issen_calls.size() == 1 and occluded.issen_calls.is_empty() and _chains.is_empty() and _player.motor.global_position.x < wall.position.x, "occluded follow-up cannot add to a valid chain")
+	wall.queue_free()
+
+	# The centre ray is clear; the capsule clips an offset, thin strip.
+	await _reset_obstacles()
+	wall = _wall(Vector3(0.30, 0.9, -1.3), Vector3(0.12, 3, 0.06))
+	var clipped := await _link(Vector3(0, -0.9, -2.5))
+	# The fallback normal dodge may slide around the edge; it must not award an Issen.
+	_check(clipped.issen_calls.is_empty() and _player.chain_count() == 0, "capsule sweep rejects passage the centre ray alone would allow: calls=%d z=%.3f" % [clipped.issen_calls.size(), _player.motor.global_position.z])
+	wall.queue_free()
+
+	# A solid blocker inserted after an unobstructed start aborts the strike without crossing it.
+	await _reset_obstacles()
+	var moving := _spawn(Vector3(0, -0.9, -2.5))
+	moving.threatening = true
+	moving.in_cue = true
+	await _frames(2)
+	_tap(KEY_F)
+	await _frames(3)
+	_check(_player.get_state_label() == "issen", "clear path starts True Issen before the new blocker")
+	wall = _wall(Vector3(0, 1, -1.6), Vector3(4, 4, 0.06))
+	await _frames(14)
+	_check(moving.issen_calls.is_empty() and _player.chain_count() == 0 and _player.motor.global_position.z > -1.6, "late wall stops active Issen without awarding damage")
+	wall.queue_free()
+
+	# Deflect travel itself stops early; the clear-path requirement still covers the enemy.
+	await _reset_obstacles()
+	var guarded := _spawn(Vector3(0, -0.9, -2.5))
+	wall = _wall(Vector3(0, 1, -2.0), Vector3(4, 4, 0.06))
+	_key(KEY_L, true)
+	await _frames(3)
+	var parry: String = _player.receive_enemy_attack({"damage": 10.0, "attacker_position": guarded.global_position, "attacker_id": guarded.stable_id})
+	_key(KEY_L, false)
+	_tap(KEY_J)
+	await _frames(14)
+	_check(parry == "perfect_guard" and guarded.issen_calls.is_empty() and _player.chain_count() == 0, "Deflect Issen cannot strike beyond its stop point through a wall")
+	wall.queue_free()
+
+	# At (10,9), the old radial clamp sent the player backwards even in clear space.
+	await _reset_obstacles(Vector3(10, 0.9, 9))
+	var corner := await _link(Vector3(0, -0.9, 1.0))
+	var endpoint: Vector3 = _player.motor.global_position
+	_check(corner.issen_calls.size() == 1 and absf(endpoint.x - 10.0) < 0.03 and endpoint.z > 10.0 and endpoint.z <= 11.01, "clear corner Issen stays collinear and finishes past the target: %s" % endpoint)
+
+	# The same body sweep must stop Gravechain's anchored zip.
+	await _reset_obstacles()
+	wall = _wall(Vector3(0, 1, -1.3), Vector3(4, 4, 0.06))
+	var anchor := _spawn(Vector3(0, -0.9, -4.0))
+	await _frames(2)
+	_player._start_zip(anchor, 10)
+	await _frames(14)
+	_check(_player.motor.global_position.z > -1.3 and _player.get_state_label() != "zip", "anchored zip stops at wall instead of teleporting across")
+
+	wall.queue_free()
+	await _reset_obstacles()
+	anchor = _spawn(Vector3(0, -0.9, -4.0))
+	await _frames(2)
+	_player._start_zip(anchor, 10)
+	await _frames(14)
+	_check(absf(_player.motor.global_position.z + 3.0) < 0.03 and _player.get_state_label() != "zip", "clear zip still finishes 1 m short of its anchor")

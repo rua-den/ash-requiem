@@ -55,7 +55,9 @@ const ISSEN_RANGE := 3.5
 const ISSEN_TRUE_TICKS := 12
 const ISSEN_DEFLECT_TICKS := 9
 const ISSEN_BEHIND_M := 1.5
-const ISSEN_ARENA_RADIUS := 11.0
+## Centre inset from the arena's square wall (11.8 m inside face), leaving room for the capsule.
+const ISSEN_ARENA_CENTER_LIMIT := 11.0
+const ISSEN_SIGHT_HEIGHT := 0.9
 const ISSEN_MASH_TICKS := 15
 const ISSEN_DEFLECT_WINDOW_TICKS := 21
 const SLOWMO_SCALE := 0.25
@@ -1068,8 +1070,8 @@ func _start_zip(target: Node, ticks: int) -> void:
 func _zip_step() -> Dictionary:
 	_zip_left -= 1
 	var t := float(_zip_total - _zip_left) / float(_zip_total)
-	motor.global_position = _zip_from.lerp(_zip_to, t)
-	if _zip_left <= 0:
+	var path_clear := motor.sweep_planar_motion(_zip_from.lerp(_zip_to, t), true)
+	if not path_clear or _zip_left <= 0:
 		_zip_left = 0
 		_zip_target = null
 		_invuln_left = maxi(_invuln_left, 6)
@@ -1140,13 +1142,18 @@ func _issen_candidate() -> Node:
 		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > _issen_range():
 			continue
 		var t := float(threat.get("seconds_to_strike", 0.0))
-		if t < best_t:
+		if t < best_t and candidate is Node3D and _issen_path_clear("true", (candidate as Node3D).global_position):
 			best_t = t
 			best = candidate
 	return best
 
 func _deflect_ready() -> bool:
-	return not _dead and _hitstun_left == 0 and _issen_left == 0 and physics_tick <= _deflect_until_tick and is_instance_valid(_deflect_target) and _deflect_target is Node3D
+	if _dead or _hitstun_left != 0 or _issen_left != 0 or physics_tick > _deflect_until_tick or not is_instance_valid(_deflect_target) or not _deflect_target is Node3D:
+		return false
+	var def := _def()
+	if def != null and def.deflect_mode == &"counter_action" and action_runner != null and action_runner.has_action(def.deflect_counter_action_id):
+		return true  # A normal hitbox will decide this weapon's counter, not an Issen traversal.
+	return _issen_path_clear("deflect", (_deflect_target as Node3D).global_position)
 
 func _issen_ready() -> bool:
 	if _dead or _hitstun_left > 0 or _issen_left > 0:
@@ -1172,6 +1179,36 @@ func _find_attacker(attack: Dictionary, attacker_position: Vector3) -> Node:
 				best = candidate
 	return best
 
+## Clip travel along its original direction, not by projecting onto a circle.
+func _issen_destination(kind: String, origin: Vector3, gap: float, through: Vector3) -> Vector3:
+	if kind != "true":
+		return origin + through * maxf(gap - 1.0, 0.0)
+	var travel := gap + ISSEN_BEHIND_M
+	for axis: int in [Vector3.AXIS_X, Vector3.AXIS_Z]:
+		if not is_zero_approx(through[axis]):
+			var edge := ISSEN_ARENA_CENTER_LIMIT if through[axis] > 0.0 else -ISSEN_ARENA_CENTER_LIMIT
+			travel = minf(travel, maxf((edge - origin[axis]) / through[axis], 0.0))
+	return origin + through * travel
+
+func _issen_sight_clear(target_position: Vector3) -> bool:
+	var origin := motor.global_position
+	var aim := target_position + Vector3.UP * ISSEN_SIGHT_HEIGHT
+	if origin.is_equal_approx(aim):
+		return true
+	var ray := PhysicsRayQueryParameters3D.create(origin, aim, motor.collision_mask, [motor.get_rid()])
+	ray.hit_from_inside = true
+	return motor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _issen_path_clear(kind: String, target_position: Vector3) -> bool:
+	if not target_position.is_finite() or not _issen_sight_clear(target_position):
+		return false
+	var origin := motor.global_position
+	var displacement := target_position - origin
+	displacement.y = 0.0
+	var gap := displacement.length()
+	var through := displacement / gap if gap > 0.001 else _horizontal_facing(motor.facing)
+	return motor.sweep_planar_motion(_issen_destination(kind, origin, gap, through))
+
 func _start_issen(kind: String, target: Node) -> void:
 	_issen_kind = kind
 	_issen_target = target
@@ -1183,34 +1220,31 @@ func _start_issen(kind: String, target: Node) -> void:
 	var enemy_pos := (target as Node3D).global_position if target is Node3D else origin + motor.facing
 	var through := enemy_pos - origin
 	through.y = 0.0
-	through = through.normalized() if through.length_squared() > 0.000001 else _horizontal_facing(motor.facing)
+	var gap := through.length()
+	through = through / gap if gap > 0.001 else _horizontal_facing(motor.facing)
 	_issen_from = origin
-	if kind == "true":
-		var dest := enemy_pos + through * ISSEN_BEHIND_M
-		var flat := Vector2(dest.x, dest.z)
-		if flat.length() > ISSEN_ARENA_RADIUS:
-			flat = flat.normalized() * ISSEN_ARENA_RADIUS
-		_issen_to = Vector3(flat.x, origin.y, flat.y)
-		_issen_total = ISSEN_TRUE_TICKS
-		_issen_face = -through
-	else:
-		var gap := Vector2(enemy_pos.x - origin.x, enemy_pos.z - origin.z).length()
-		_issen_to = origin + through * maxf(gap - 1.0, 0.0)
-		_issen_total = ISSEN_DEFLECT_TICKS
-		_issen_face = through
+	_issen_to = _issen_destination(kind, origin, gap, through)
+	_issen_total = ISSEN_TRUE_TICKS if kind == "true" else ISSEN_DEFLECT_TICKS
+	_issen_face = -through if kind == "true" else through
 	_issen_left = _issen_total
 	motor.facing = through
 
 func _issen_step() -> Dictionary:
 	_issen_left -= 1
+	var t := float(_issen_total - _issen_left) / float(_issen_total)
+	if not motor.sweep_planar_motion(_issen_from.lerp(_issen_to, t), true):
+		_issen_left = 0
+		_issen_target = null
+		return {"velocity": Vector3.ZERO}  # no strike or chain credit for an interrupted path
 	var lead := _def().issen_slowmo_lead_ticks if _def() != null else 0
 	if lead > 0 and _issen_left == mini(lead, _issen_total - 1):
 		_start_slowmo()  # restarted by _finish_issen, so the lead lengthens the slow-motion
-	var t := float(_issen_total - _issen_left) / float(_issen_total)
-	motor.global_position = _issen_from.lerp(_issen_to, t)
 	if _issen_left <= 0:
-		motor.facing = _issen_face
-		_finish_issen()
+		if is_instance_valid(_issen_target) and _issen_target is Node3D and _issen_sight_clear((_issen_target as Node3D).global_position):
+			motor.facing = _issen_face
+			_finish_issen()
+		else:
+			_issen_target = null
 	return {"velocity": Vector3.ZERO}
 
 func _finish_issen() -> void:

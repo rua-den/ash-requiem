@@ -59,6 +59,22 @@ func launch(speed: float) -> void:
 	_launch_pending = true
 	_launch_speed = speed
 
+## Scripted ground traversals use the same collision shape and mask as regular locomotion.
+## Check mode leaves position unchanged; advance mode stops at safe travel on a collision.
+func sweep_planar_motion(destination: Vector3, advance: bool = false) -> bool:
+	var displacement := destination - global_position
+	displacement.y = 0.0
+	if displacement.is_zero_approx():
+		return true
+	var collision := KinematicCollision3D.new() if advance else null
+	var blocked := test_move(global_transform, displacement, collision, safe_margin)
+	if advance:
+		var travel := collision.get_travel() if blocked else displacement
+		# Movement recovery can include a small perpendicular correction; keep this traversal on its path.
+		var direction := displacement.normalized()
+		global_position += direction * clampf(travel.dot(direction), 0.0, displacement.length())
+	return not blocked
+
 func classify_slope(normal: Vector3) -> Dictionary:
 	if not normal.is_finite() or normal.length_squared() < 0.000001:
 		return {"valid": false, "walkable": false, "angle": INF}
