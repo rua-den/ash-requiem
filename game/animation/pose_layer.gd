@@ -29,6 +29,15 @@ var launcher_twist := 0.0
 var launcher_elbow_right := 0.0
 var launcher_elbow_left := 0.0
 var launcher_leg := Vector3.ZERO
+## Leg locomotion override: while the body clip holds the legs still (guard stance, attack clips) the animator hands the
+## layer a walk/run clip, its clock and a 0..1 target; the layer replaces the leg bones with that clip's pose, faded by weight.
+var leg_clip: Animation
+var leg_time := 0.0
+var leg_target := 0.0
+var _leg_w := 0.0
+var _leg_cache_clip: Animation
+var _leg_cache: Array = []  # [track, bone, type]
+var _leg_bones := {}
 var _skeleton: Skeleton3D
 var _spine: Array[int] = []
 var _neck := -1
@@ -70,6 +79,16 @@ func _ready() -> void:
 	_thigh_right = _skeleton.find_bone("thigh_r" if ue else "upperleg.r")
 	_calf_right = _skeleton.find_bone("calf_r" if ue else "lowerleg.r")
 	_foot_right = _skeleton.find_bone("foot_r" if ue else "foot.r")
+	for root_name in (["thigh_l", "thigh_r"] if ue else ["upperleg.l", "upperleg.r"]):
+		var root_bone := _skeleton.find_bone(root_name)
+		if root_bone < 0:
+			continue
+		for b in _skeleton.get_bone_count():
+			var cur := b
+			while cur >= 0 and cur != root_bone:
+				cur = _skeleton.get_bone_parent(cur)
+			if cur == root_bone:
+				_leg_bones[b] = true
 
 ## Metres per skeleton unit (the model's uniform scale), so clip paces measured in skeleton units become world speeds.
 func world_scale() -> float:
@@ -94,6 +113,38 @@ func begin_blend(seconds: float) -> void:
 	_snap_pos = _out_pos.duplicate()
 	_blend_left = seconds
 	_blend_len = seconds
+
+## Current leg override weight 0..1 (test hook).
+func leg_weight() -> float:
+	return _leg_w
+
+func _apply_legs(delta: float) -> void:
+	var goal := leg_target if leg_clip != null else 0.0
+	_leg_w = move_toward(_leg_w, goal, delta * (AshAnimTuning.LEG_FADE if goal > _leg_w else AshAnimTuning.LEG_FADE_OUT))
+	if _leg_w <= 0.0 or leg_clip == null or _leg_bones.is_empty():
+		return
+	if leg_clip != _leg_cache_clip:
+		_leg_cache_clip = leg_clip
+		_leg_cache = []
+		for track in leg_clip.get_track_count():
+			var type := leg_clip.track_get_type(track)
+			if type != Animation.TYPE_ROTATION_3D and type != Animation.TYPE_POSITION_3D:
+				continue
+			var path := leg_clip.track_get_path(track)
+			if path.get_subname_count() == 0:
+				continue
+			var bone := _skeleton.find_bone(String(path.get_subname(0)))
+			if bone >= 0 and _leg_bones.has(bone):
+				_leg_cache.append([track, bone, type])
+	var t := fposmod(leg_time, maxf(leg_clip.length, 0.001))
+	for row in _leg_cache:
+		var bone: int = row[1]
+		if row[2] == Animation.TYPE_ROTATION_3D:
+			var q := leg_clip.rotation_track_interpolate(row[0], t)
+			_skeleton.set_bone_pose_rotation(bone, _skeleton.get_bone_pose_rotation(bone).slerp(q, _leg_w))
+		else:
+			var v := leg_clip.position_track_interpolate(row[0], t)
+			_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_pose_position(bone).lerp(v, _leg_w))
 
 func clear_launcher() -> void:
 	launcher_right = Vector3.ZERO
@@ -142,6 +193,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		for b in count:
 			_skeleton.set_bone_pose_rotation(b, _snap_rot[b].slerp(_skeleton.get_bone_pose_rotation(b), w))
 			_skeleton.set_bone_pose_position(b, _snap_pos[b].lerp(_skeleton.get_bone_pose_position(b), w))
+	_apply_legs(delta)
 	_breath = move_toward(_breath, breath_weight, delta * AshAnimTuning.BREATH_FADE)
 	if _breath > 0.001:
 		var wave := sin(_t * TAU * AshAnimTuning.BREATH_HZ) * AshAnimTuning.BREATH_AMPLITUDE * _breath

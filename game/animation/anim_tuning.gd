@@ -53,6 +53,11 @@ const LEAN_EASE := 10.0
 const BREATH_AMPLITUDE := 0.016
 const BREATH_HZ := 0.30
 const BREATH_FADE := 4.0
+## Leg locomotion override fade (weight per second) and the ground speed that counts as travelling during guard / attacks.
+const LEG_FADE := 10.0
+const LEG_FADE_OUT := 3.0
+const LEG_MOVE_SPEED := 0.6
+const LEG_ATTACK_SPEED := 1.5
 
 ## Hit flinch: additive spine/head kick. rise seconds to peak, decay time constant, radians at strength 1.
 const FLINCH_RISE := 0.04

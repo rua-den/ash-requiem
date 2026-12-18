@@ -135,6 +135,9 @@ static func superhero_spec(action_id: String) -> Array:
 		return CLIP_KINDS[cycle[(maxi(int(digits), 1) - 1) % cycle.size()] if digits != "" else cycle[0]]
 	return SWORD
 
+func _leg_clips() -> Array[String]:
+	return [S_WALK, S_RUN]
+
 func _spec_for(action_id: String) -> Array:
 	return superhero_spec(action_id)
 
@@ -150,6 +153,7 @@ func _physics_process(delta: float) -> void:
 	var speed := Vector2(vel.x, vel.z).length()
 	if _try_launcher(label, S_IDLE):
 		return
+	_drive_legs(label, vel)
 	if label.begins_with("attack:") or label == "slam":
 		if _rig_drives_attack():
 			_instance_id = -1

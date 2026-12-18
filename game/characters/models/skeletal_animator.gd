@@ -180,6 +180,7 @@ func _physics_process(delta: float) -> void:
 	var speed := Vector2(vel.x, vel.z).length()
 	if _try_launcher(label, IDLE):
 		return
+	_drive_legs(label, vel)
 	if label.begins_with("attack:") or label == "slam":
 		if _rig_drives_attack():
 			# Archery: the base pose holds still and SkeletalBowPose raises, draws and releases the arms.
@@ -214,6 +215,51 @@ func _physics_process(delta: float) -> void:
 				_play(clip, K_MOVE, AshAnimTuning.pace_scale(clip, speed, 1.6 if walking else RUN_SPEED, _model_scale()))
 			else:
 				_play(IDLE, K_IDLE, 1.0)
+
+## Walk and run clip names the leg override samples; rigs with another clip set override this.
+func _leg_clips() -> Array[String]:
+	return [WALK, RUN]
+
+## While the body clip holds the legs still (guard stance, attack clips) but the body travels, the pose layer swaps the leg
+## bones for a walk/run clip so the feet step (strafe while guarding, dash attack, the attack after a dodge).
+## Moving backwards against the facing plays the clip in reverse. Presentation only: reads velocity and facing.
+func _drive_legs(label: String, vel: Vector3) -> void:
+	if pose_layer == null:
+		return
+	var guard := label == "guard"
+	var attack := label.begins_with("attack:") or label == "slam"
+	var flat := Vector3(vel.x, 0.0, vel.z)
+	var speed := flat.length()
+	var min_speed := AshAnimTuning.LEG_MOVE_SPEED if guard else AshAnimTuning.LEG_ATTACK_SPEED
+	if not (guard or attack) or speed < min_speed or label == "attack:launcher" or _rig_drives_attack():
+		pose_layer.leg_target = 0.0
+		return
+	var names := _leg_clips()
+	var walking := speed < WALK_BELOW
+	var clip := names[0] if walking else names[1]
+	if not animation_player.has_animation(clip):
+		pose_layer.leg_target = 0.0
+		return
+	var anim := animation_player.get_animation(clip)
+	# Walk and run have different phases: once the override is showing, keep its clip (a swap would pop the feet).
+	if pose_layer.leg_clip != null and pose_layer.leg_weight() > 0.0:
+		anim = pose_layer.leg_clip
+		clip = names[0] if anim == animation_player.get_animation(names[0]) else names[1]
+		walking = clip == names[0]
+	elif pose_layer.leg_clip != anim:
+		pose_layer.leg_clip = anim
+		pose_layer.leg_time = 0.0
+	var pace := AshAnimTuning.pace_scale(clip, speed, 1.6 if walking else RUN_SPEED, _model_scale())
+	var facing := Vector3.ZERO
+	if _motor != null and is_instance_valid(_motor):
+		var f: Variant = _motor.get("facing")
+		if f is Vector3:
+			facing = Vector3((f as Vector3).x, 0.0, (f as Vector3).z)
+	var dir := 1.0
+	if facing.length_squared() > 0.01 and facing.normalized().dot(flat / speed) < -0.3:
+		dir = -1.0
+	pose_layer.leg_time += get_physics_process_delta_time() * pace * dir
+	pose_layer.leg_target = 1.0
 
 ## Visual clock mapped to this slot's startup, active and recovery. No hit result is needed to lift.
 static func launcher_progress(action: CombatAction, elapsed: float) -> float:
