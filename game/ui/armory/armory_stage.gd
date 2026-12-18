@@ -121,6 +121,8 @@ func show_pieces(pieces: Array[Node3D], upright: bool) -> void:
 		var wrapper := Node3D.new()
 		turntable.add_child(wrapper)
 		wrapper.add_child(piece)
+		if upright and piece.has_method("prepare_for_display"):
+			piece.call("prepare_for_display")
 		extents.append(_centre(wrapper, upright))
 		wrappers.append(wrapper)
 	var gap := 0.18

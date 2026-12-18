@@ -24,6 +24,18 @@ func guard_pose_root() -> Node3D:
 func guard_reach_adjustable() -> bool:
 	return false
 
+## Display hook (armory stage, icon capture): strips what only makes sense on a living body, so the weapon reads
+## alone. Hides particle emitters and the bare arm meshes and greaves that offhand rigs carry; rigs may override.
+func prepare_for_display() -> void:
+	for emitter in find_children("*", "CPUParticles3D", true, false):
+		(emitter as Node3D).visible = false
+	for emitter in find_children("*", "GPUParticles3D", true, false):
+		(emitter as Node3D).visible = false
+	for path in ["LArm/UpperArm", "LArm/LFore/Mesh", "GreaveL", "GreaveR"]:
+		var arm := get_node_or_null(path) as Node3D
+		if arm != null:
+			arm.visible = false
+
 func on_equipped(_player: Node) -> void:
 	pass
 

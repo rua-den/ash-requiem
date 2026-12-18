@@ -261,7 +261,7 @@ func _make_entry(id: StringName) -> Button:
 	var tile := PanelContainer.new()
 	tile.name = "Thumb"
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_theme_stylebox_override("panel", _tile_style())
+	tile.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if tab == Tab.WEAPONS else _tile_style())  # weapons: art only, no box
 	tile.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	tile.offset_left = THUMB_INSET
 	tile.offset_right = THUMB_INSET + THUMB_SIZE
