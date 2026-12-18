@@ -41,4 +41,6 @@ static func apply_aa(vp: Viewport) -> void:
 		return
 	var p := preset()
 	vp.msaa_3d = p["msaa"]
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(p["fxaa"]) else Viewport.SCREEN_SPACE_AA_DISABLED
+	# The Web GL backend rejects this setter; MSAA is configured separately above.
+	if not (OS.has_feature("web") and RenderingServer.get_current_rendering_method() == "gl_compatibility"):
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(p["fxaa"]) else Viewport.SCREEN_SPACE_AA_DISABLED
