@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: 4.7.2-stable
-  GODOT_ARCHIVE: Godot_v4.7.2-stable_linux.x86_64.zip
+  GODOT_VERSION: 4.8-stable
+  GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
 
 jobs:
   test:
@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$GODOT_ARCHIVE"
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
-          chmod +x "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
-          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Unit runner and smokes
         run: python scripts/run_smokes.py

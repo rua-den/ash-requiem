@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GODOT = os.environ.get("GODOT_BIN", "D:/stu/gd/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64_console.exe")
+GODOT = os.environ.get("GODOT_BIN", "D:/stu/gd/Godot/Godot_v4.8-stable_win64_console.exe")
 SCRIPT = "res://tests/tools/balance/progression_curve.gd"
 OUT = ROOT / ".agent-work" / "progression"
 BOTS = ["baseline", "guard"]

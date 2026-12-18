@@ -220,12 +220,12 @@ func _test_debug_gate() -> Array:
 func _test_reference_config() -> Array:
 	var issues: Array = []
 	var version := Engine.get_version_info()
-	if int(version.get("major", -1)) != 4 or int(version.get("minor", -1)) != 7 or int(version.get("patch", -1)) != 2:
-		issues.append("engine version expected 4.7.2 actual=%s" % version.get("string", "unknown"))
+	if int(version.get("major", -1)) != 4 or int(version.get("minor", -1)) != 8 or int(version.get("patch", -1)) != 0:
+		issues.append("engine version expected 4.8.0 actual=%s" % version.get("string", "unknown"))
 	if String(version.get("status", "")) != "stable" or String(version.get("build", "")) != "official":
 		issues.append("engine build expected stable official actual=%s" % version.get("string", "unknown"))
-	if not String(version.get("hash", "")).begins_with("ed1daf0bf"):
-		issues.append("engine hash expected prefix ed1daf0bf actual=%s" % version.get("hash", ""))
+	if not String(version.get("hash", "")).begins_with("6b1d9928d"):
+		issues.append("engine hash expected prefix 6b1d9928d actual=%s" % version.get("hash", ""))
 	_expect_setting(issues, "application/run/main_scene", "res://game/ui/main_menu.tscn")
 	_expect_setting(issues, "application/run/max_fps", 60)
 	_expect_setting(issues, "display/window/size/viewport_width", 1280)

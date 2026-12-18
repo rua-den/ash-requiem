@@ -25,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_GODOT = "D:/stu/gd/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64_console.exe"
+DEFAULT_GODOT = "D:/stu/gd/Godot/Godot_v4.8-stable_win64_console.exe"
 TIMEOUT_S = 300
 # Smokes that measure wall-clock time (Time.get_ticks_msec windows, real-time slow-mo/audio fades). Under
 # --fixed-fps 60 headless frames run faster than real time, so these would fail; they run unpaced as before.

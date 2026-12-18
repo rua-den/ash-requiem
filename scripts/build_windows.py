@@ -19,11 +19,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_GODOT = "D:/stu/gd/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64_console.exe"
+DEFAULT_GODOT = "D:/stu/gd/Godot/Godot_v4.8-stable_win64_console.exe"
 PRESET = "Windows Release"
 OUT_DIR = ROOT / "build" / "windows"
 EXE = OUT_DIR / "AshRequiem.exe"
-TEMPLATE_VERSION = "4.7.2.stable"
+TEMPLATE_VERSION = "4.8.stable"
 KEY_NAMES = {32: "Space", 4194305: "Esc", 4194306: "Tab", 4194309: "Enter", 4194325: "Shift", 4194326: "Ctrl",
              4194327: "Alt", 4194319: "Left", 4194320: "Up", 4194321: "Right", 4194322: "Down"}
 PAD_BUTTONS = {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "L-stick", 8: "R-stick",
@@ -107,7 +107,7 @@ def main(argv: list[str]) -> int:
     if not (tdir / "windows_release_x86_64.exe").exists():
         print(f"ERROR: Godot export templates {TEMPLATE_VERSION} not found in {tdir}", file=sys.stderr)
         print("Install: open the Godot editor > Editor > Manage Export Templates > Download and Install,\n"
-              "or download Godot_v4.7.2-stable_export_templates.tpz from godotengine.org and use 'Install from File'.",
+              "or download Godot_v4.8-stable_export_templates.tpz from godotengine.org and use 'Install from File'.",
               file=sys.stderr)
         return 2
     if f'file_version="{version}"' not in (ROOT / "export_presets.cfg").read_text(encoding="utf-8"):

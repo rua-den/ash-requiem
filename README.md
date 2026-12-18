@@ -10,7 +10,7 @@ Phase and feature status are tracked in [PROJECT_STATUS.json](docs/PROJECT_STATU
 
 ## Run and verify
 
-Open `project.godot` in Godot 4.7.2 and run the project. From the repository root, use Python 3 and set `GODOT_BIN` to your Godot executable for the smoke and export scripts.
+Open `project.godot` in Godot 4.8 and run the project. From the repository root, use Python 3 and set `GODOT_BIN` to your Godot executable for the smoke and export scripts.
 
 ```sh
 python scripts/validate_project.py
