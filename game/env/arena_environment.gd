@@ -237,6 +237,7 @@ static func _add_lights(root: Node3D) -> void:
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	moon.directional_shadow_max_distance = 40.0
 	moon.light_volumetric_fog_energy = 1.0
+	moon.shadow_contact_shadows_allow = bool(AshEnvQuality.preset()["contact_shadows"])
 	root.add_child(moon)
 	# faint crimson-ember kicker from the far side so shadows are not dead flat
 	var fill := DirectionalLight3D.new()

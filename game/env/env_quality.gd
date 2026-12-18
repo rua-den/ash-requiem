@@ -10,11 +10,12 @@ const LOW := 0
 const NORMAL := 1
 const HIGH := 2
 
-## Per level: heavy features and the particle budget multiplier.
+## Per level: heavy features and the particle budget multiplier. `contact_shadows` is the Godot 4.8 screen-space
+## contact shadow on the moon (needs the project setting rendering/lights_and_shadows/contact_shadow/enabled).
 const PRESETS: Array[Dictionary] = [
-	{"ssao": false, "volumetric_fog": false, "glow": true, "particle_scale": 0.4, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "ember_cracks": 0.6, "relief": 0.0},
-	{"ssao": true, "volumetric_fog": false, "glow": true, "particle_scale": 1.0, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "ember_cracks": 1.0, "relief": 1.0},
-	{"ssao": true, "volumetric_fog": true, "glow": true, "particle_scale": 1.4, "msaa": Viewport.MSAA_4X, "fxaa": false, "ember_cracks": 1.0, "relief": 1.0},
+	{"ssao": false, "volumetric_fog": false, "glow": true, "particle_scale": 0.4, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "ember_cracks": 0.6, "relief": 0.0, "contact_shadows": false},
+	{"ssao": true, "volumetric_fog": false, "glow": true, "particle_scale": 1.0, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "ember_cracks": 1.0, "relief": 1.0, "contact_shadows": false},
+	{"ssao": true, "volumetric_fog": true, "glow": true, "particle_scale": 1.4, "msaa": Viewport.MSAA_4X, "fxaa": false, "ember_cracks": 1.0, "relief": 1.0, "contact_shadows": true},
 ]
 
 static func level() -> int:
