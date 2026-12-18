@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/characters/models/kagari_r34.gd" id="1_model"]
+
+[node name="KagariR34" type="Node3D"]
+script = ExtResource("1_model")
+body = &"female"
+model_scale = 1.0
+hand_bone = "hand_r"
+offhand_bone = "hand_l"
+grip_rotation_degrees = Vector3(90, 0, 90)
+grip_position = Vector3(0, 0.06, 0)

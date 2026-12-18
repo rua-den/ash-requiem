@@ -19,3 +19,5 @@
 *.gltf binary
 *.wav binary
 *.ogg binary
+
+game/characters/models/kagari_r34/*.bin binary
