@@ -55,6 +55,21 @@ func _run() -> void:
 		root.add_child(model)
 		await _frames(3)
 		var tag := String(skin.id)
+		if skin.id == &"kagari_r34":
+			# R34 uses a skinned fringe under the hood, without a separate cloth ponytail.
+			var fringe := model.visual.find_child("K_Hair", true, false) as MeshInstance3D
+			_check(fringe != null and fringe.skin != null and fringe.is_visible_in_tree(), "R34 skinned fringe")
+			if fringe != null and fringe.mesh != null:
+				var bounds := fringe.get_aabb()
+				_check(bounds.position.y > 0.9 and bounds.end.y <= HEAD_MAX_Y, "R34 fringe stays near head")
+				_check(bounds.size.x < MAX_RADIUS_XZ and bounds.size.z < MAX_RADIUS_XZ, "R34 fringe fits hood")
+				var count := 0
+				for surface in fringe.mesh.get_surface_count():
+					count += fringe.mesh.surface_get_array_len(surface)
+				_check(count > 100 and count < 20000, "R34 hair vertex budget")
+			model.queue_free()
+			await _frames(1)
+			continue
 		if model.armor == null:
 			_check(false, "%s wears the armor kit" % tag)
 			continue

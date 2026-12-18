@@ -119,6 +119,25 @@ func _run() -> void:
 		root.add_child(model)
 		await _frames(3)
 		var tag := String(skin.id)
+		if skin.id == &"kagari_r34":
+			_check(model.armor == null, "R34 has no duplicate kit")
+			var leg_top := 0.0
+			for part: String in ["K_Boots", "K_Outfit", "K_Cape", "K_Hood"]:
+				var mesh := model.visual.find_child(part, true, false) as MeshInstance3D
+				_check(mesh != null and mesh.skin != null and mesh.is_visible_in_tree(), part + " skinned and visible")
+				if mesh == null or mesh.mesh == null:
+					continue
+				var mat := mesh.get_active_material(0) as StandardMaterial3D
+				_check(mat != null and mat.albedo_texture != null and _luminance(mat.albedo_color) >= MIN_LUMINANCE, part + " retains textured albedo")
+				var bounds := mesh.get_aabb()
+				if part == "K_Boots":
+					_check(bounds.position.y < LEG_BOTTOM_Y, "R34 boots reach ankles")
+					leg_top = bounds.end.y
+				elif part == "K_Outfit":
+					_check(bounds.position.y < leg_top and bounds.end.y > LEG_TOP_Y, "R34 trousers overlap boots and reach hips")
+			model.queue_free()
+			await _frames(1)
+			continue
 		_check(model.armor != null, "%s wears the armor kit" % tag)
 		if model.armor == null:
 			model.queue_free()
