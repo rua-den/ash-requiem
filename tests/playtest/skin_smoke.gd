@@ -141,7 +141,7 @@ func _run() -> void:
 					_check(armor != null and armor.name == &"BlockCostume", "Block Kagari builds its rigid costume")
 					if armor != null:
 						var hood_piece := armor.get_node_or_null("Head/Hood") as MeshInstance3D
-						_check(hood_piece != null and hood_piece.mesh is BoxMesh and hood_piece.is_visible_in_tree(), "Block Kagari wears a visible box hood")
+						_check(hood_piece != null and hood_piece.mesh is ArrayMesh and hood_piece.mesh.get_surface_count() > 0 and hood_piece.is_visible_in_tree(), "Block Kagari wears a visible rounded hood")
 						var glove := armor.get_node_or_null("hand_r/Glove") as MeshInstance3D
 						_check(glove != null and glove.global_position.distance_to(model.palm_position(false)) < 0.11, "Block glove follows the existing weapon grip")
 					var body_visible := false

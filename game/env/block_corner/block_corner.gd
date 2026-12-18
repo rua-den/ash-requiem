@@ -5,9 +5,13 @@ extends Node3D
 
 @export var ruin_corner := Vector2(-11.8, -11.8)
 
+const ROUNDED_BLOCK := preload("res://game/env/block_corner/rounded_block_mesh.gd")
+
 const PAVING: Array[Color] = [
 	Color("#3a353c"), Color("#423b41"), Color("#474048"), Color("#50464a"),
 ]
+var _ruin_meshes: Dictionary[Vector3, ArrayMesh] = {}
+
 const BASALT := Color("#39333c")
 const STONE := Color("#534951")
 const EDGE := Color("#786765")
@@ -33,7 +37,14 @@ func _material(color: Color, emission_color: Color = Color.BLACK) -> StandardMat
 	return material
 
 func _build_paving() -> void:
-	_block(self, Vector3(0.0, 0.003, 0.0), Vector3(24.0, 0.004, 24.0), _material(Color("#27232b")), false)
+	var bed := MeshInstance3D.new()
+	var slab := BoxMesh.new()
+	slab.size = Vector3(24.0, 0.004, 24.0)
+	bed.mesh = slab
+	bed.position.y = 0.003
+	bed.material_override = _material(Color("#27232b"))
+	bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bed)
 	var groups: Array[PackedVector3Array] = []
 	for color: Color in PAVING:
 		groups.append(PackedVector3Array())
@@ -95,9 +106,9 @@ func _build_ruin(ruin: Node3D) -> void:
 
 func _block(parent: Node3D, at: Vector3, dimensions: Vector3, material: Material, cast_shadow: bool = true) -> void:
 	var geometry: MeshInstance3D = MeshInstance3D.new()
-	var box: BoxMesh = BoxMesh.new()
-	box.size = dimensions
-	geometry.mesh = box
+	if not _ruin_meshes.has(dimensions):
+		_ruin_meshes[dimensions] = ROUNDED_BLOCK.build(dimensions, 0.035)
+	geometry.mesh = _ruin_meshes[dimensions]
 	geometry.material_override = material
 	geometry.position = at
 	geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
