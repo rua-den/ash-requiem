@@ -35,6 +35,17 @@ const MELEE_ATTACKS := {
 }
 
 var clip_set := &"melee"
+# Snapshot of the authored Idle frame zero (bone-only clips). Sampling the imported 100+ tracks
+# synchronously when several parked enemies spawn can take milliseconds per enemy.
+var _idle_skeleton: Skeleton3D
+var _idle_source: Animation
+const IDLE_POSITION := 1
+const IDLE_ROTATION := 2
+const IDLE_SCALE := 4
+var _idle_channels := PackedByteArray()
+var _idle_positions := PackedVector3Array()
+var _idle_rotations: Array[Quaternion] = []
+var _idle_scales := PackedVector3Array()
 var _owner_enemy: Node
 var _last_pos := Vector3.ZERO
 var _vel := Vector3.ZERO
@@ -52,6 +63,51 @@ func setup(player: AnimationPlayer, owner_enemy: Node) -> void:
 			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	if owner_enemy is Node3D and (owner_enemy as Node3D).is_inside_tree():
 		_last_pos = (owner_enemy as Node3D).global_position
+	_cache_idle_pose()
+
+func _cache_idle_pose() -> void:
+	if pose_layer == null or not animation_player.has_animation(IDLE):
+		return
+	var skeleton := pose_layer.get_parent() as Skeleton3D
+	var anim_root := animation_player.get_node_or_null(animation_player.root_node)
+	var clip := animation_player.get_animation(IDLE)
+	if skeleton == null or anim_root == null or not animation_player.root_motion_track.is_empty():
+		return
+	var channels := PackedByteArray()
+	channels.resize(skeleton.get_bone_count())
+	for index in clip.get_track_count():
+		if not clip.track_is_enabled(index):
+			continue
+		var channel: int
+		match clip.track_get_type(index):
+			Animation.TYPE_POSITION_3D: channel = IDLE_POSITION
+			Animation.TYPE_ROTATION_3D: channel = IDLE_ROTATION
+			Animation.TYPE_SCALE_3D: channel = IDLE_SCALE
+			_: return # A non-bone effect requires full animation evaluation.
+		var path := clip.track_get_path(index)
+		if path.get_subname_count() != 1 or anim_root.get_node_or_null(NodePath(path.get_concatenated_names())) != skeleton:
+			return
+		var bone := skeleton.find_bone(path.get_subname(0))
+		if bone < 0:
+			return
+		channels[bone] |= channel
+	# Evaluate once while the rig is built, not while the wave is being spawned.
+	snap_to(IDLE)
+	animation_player.seek(0.0, true)
+	_idle_skeleton = skeleton
+	_idle_source = clip
+	_idle_channels = channels
+	_idle_positions.resize(channels.size())
+	_idle_rotations.resize(channels.size())
+	_idle_scales.resize(channels.size())
+	for bone in channels.size():
+		_idle_positions[bone] = skeleton.get_bone_pose_position(bone)
+		_idle_rotations[bone] = skeleton.get_bone_pose_rotation(bone)
+		_idle_scales[bone] = skeleton.get_bone_pose_scale(bone)
+	clip.changed.connect(_invalidate_idle_pose)
+
+func _invalidate_idle_pose() -> void:
+	_idle_channels.clear()
 
 ## Every clip the animator can ask for (the model smoke checks the rig has them all).
 static func enemy_clips(for_set: StringName) -> Array[String]:
@@ -76,7 +132,27 @@ func reset() -> void:
 	if animation_player == null:
 		return
 	snap_to(IDLE)
-	animation_player.seek(0.0, true)
+	var cached := (
+		not _idle_channels.is_empty()
+		and animation_player.current_animation == IDLE
+		and animation_player.get_animation(IDLE) == _idle_source
+		and animation_player.root_motion_track.is_empty()
+		and _idle_skeleton.get_bone_count() == _idle_channels.size()
+	)
+	if not cached:
+		animation_player.seek(0.0, true)
+		return
+	animation_player.seek(0.0, false)
+	# Apply only driven channels, just as the engine's seek does. Reapply them immediately:
+	# waiting for the next animation tick could briefly show a death pose.
+	for bone in _idle_channels.size():
+		var channel := _idle_channels[bone]
+		if channel & IDLE_POSITION:
+			_idle_skeleton.set_bone_pose_position(bone, _idle_positions[bone])
+		if channel & IDLE_ROTATION:
+			_idle_skeleton.set_bone_pose_rotation(bone, _idle_rotations[bone])
+		if channel & IDLE_SCALE:
+			_idle_skeleton.set_bone_pose_scale(bone, _idle_scales[bone])
 
 func _physics_process(delta: float) -> void:
 	if animation_player == null or _owner_enemy == null or not is_instance_valid(_owner_enemy):

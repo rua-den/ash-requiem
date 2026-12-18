@@ -121,7 +121,10 @@ func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	process_physics_priority = 1002
 	for clip in LOOPED:
 		if animation_player.has_animation(clip):
-			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			var animation := animation_player.get_animation(clip)
+			# Imported clips are shared; a no-op write can invalidate another rig's pose cache.
+			if animation.loop_mode != Animation.LOOP_LINEAR:
+				animation.loop_mode = Animation.LOOP_LINEAR
 	_attach_pose_layer()
 	if _player != null and _player.has_signal("landed"):
 		_player.connect("landed", _on_landed)

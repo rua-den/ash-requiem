@@ -154,13 +154,46 @@ func _run() -> void:
 		first.call("setup", null, null, 920, 30.0)
 		var m: AshEnemyModel = _models(first)[0]
 		var all0: int = first._all_mats.size()
+		var idle := m.animation_player.get_animation(SkeletalAnimator.IDLE)
+		var driven_positions: Dictionary = {}
+		for track in idle.get_track_count():
+			if idle.track_is_enabled(track) and idle.track_get_type(track) == Animation.TYPE_POSITION_3D:
+				driven_positions[String(idle.track_get_path(track).get_subname(0))] = true
 		await _step(10)
 		for cycle in 3:
 			first.get_node("HitReceiver").apply_damage({"damage": 99999.0, "style_event": "light_1"})
 			await _step(70)
 			_check(pool.is_pooled(first) and not first.visible, "%s parked after death (cycle %d)" % [first.name, cycle])
+			# Runtime pose modifiers, attachments or art tweaks may leave an unkeyed bone channel edited.
+			var original_positions: Dictionary = {}
+			var overrides: Dictionary = {}
+			for bone in m.skeleton.get_bone_count():
+				if not driven_positions.has(m.skeleton.get_bone_name(bone)):
+					original_positions[bone] = m.skeleton.get_bone_pose_position(bone)
+					var edited: Vector3 = original_positions[bone] + Vector3(0.12, 0.01 * (bone + 1), -0.17)
+					m.skeleton.set_bone_pose_position(bone, edited)
+					overrides[bone] = edited
 			var again: Node3D = pool.acquire(scene)
 			_check(again == first, "%s is handed out again" % first.name)
+			var unkeyed_ok := not overrides.is_empty()
+			for bone in overrides:
+				if not m.skeleton.get_bone_pose_position(bone).is_equal_approx(overrides[bone]):
+					unkeyed_ok = false
+			_check(unkeyed_ok, "%s keeps all %d unkeyed position overrides (cycle %d)" % [first.name, overrides.size(), cycle])
+			# Compare the same-tick reset with the authoritative animation sample, before any deferred update.
+			var reset_pose: Array[Transform3D] = []
+			for bone in m.skeleton.get_bone_count():
+				reset_pose.append(m.skeleton.get_bone_pose(bone))
+			var reset_clock_ok := is_zero_approx(m.animation_player.current_animation_position)
+			m.animation_player.seek(0.0, true)
+			var pose_ok := reset_clock_ok
+			for bone in reset_pose.size():
+				if not m.skeleton.get_bone_pose(bone).is_equal_approx(reset_pose[bone]):
+					pose_ok = false
+					break
+			_check(pose_ok, "%s immediate Idle frame-zero bone pose and clock (cycle %d)" % [first.name, cycle])
+			for bone in original_positions:
+				m.skeleton.set_bone_pose_position(bone, original_positions[bone])
 			again.call("unpark", Vector3(18, 0, 18))
 			again.call("setup", null, null, 921 + cycle, 30.0)
 			await _step(4)
