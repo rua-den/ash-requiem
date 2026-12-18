@@ -200,6 +200,15 @@ func _run() -> void:
 	pad.button_index = JOY_BUTTON_LEFT_SHOULDER
 	pad.pressed = true
 	_check(CharacterSelect._skin_cycle_step(pad) == -1, "left shoulder cycles back")
+	# Heavy skin files stream on a worker thread (menu start) and report ready.
+	var r34 := SkinRegistry.get_skin(&"kagari_r34")
+	_check(r34 != null and not r34.preload_paths.is_empty(), "R34 skin lists its heavy glTF for async preload")
+	SkinRegistry.preload_async(r34)
+	var waited := 0
+	while not SkinRegistry.preload_ready(r34) and waited < 1200:
+		await process_frame
+		waited += 1
+	_check(SkinRegistry.preload_ready(r34), "R34 preload finishes without blocking (%d frames)" % waited)
 	select.queue_free()
 	await process_frame
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY

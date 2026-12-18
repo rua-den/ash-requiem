@@ -26,3 +26,6 @@ const BODY_FEMALE := &"female"
 ## Swatches for the select screen (primary, secondary, accent).
 @export var swatches: PackedColorArray = PackedColorArray()
 @export var unlocked_by_default := true
+## Heavy files the model loads in its `_ready` (big glTF). SkinRegistry.preload_async streams them on a worker thread
+## at menu start so no menu click or preview waits on the disk read. Plain resources only (no scripts).
+@export var preload_paths: PackedStringArray = PackedStringArray()

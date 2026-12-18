@@ -28,27 +28,34 @@ func bind(p_player: Node3D) -> void:
 		trail.queue_free()
 	trails.clear()
 	for i in tuning.trail_count:
-		var trail := _make_trail()
-		add_child(trail)
-		trails.append(trail)
+		for layer in _layer_count():
+			var trail := _make_trail(i, layer)
+			add_child(trail)
+			trails.append(trail)
 
-func _make_trail() -> Trail3D:
+func _layer_count() -> int:
+	return maxi(mini(tuning.layer_widths.size(), tuning.layer_alphas.size()), 1)
+
+func _make_trail(index: int, layer: int) -> Trail3D:
 	var trail := Trail3D.new()
 	trail.emitting = false
 	trail.limit_mode = Trail3D.LIMIT_MODE_LIFETIME
-	trail.lifetime = tuning.lifetime
-	trail.width = tuning.width
+	trail.lifetime = tuning.lifetime * (tuning.lifetime_scales[index] if index < tuning.lifetime_scales.size() else 1.0)
+	var layer_width: float = tuning.layer_widths[layer] if layer < tuning.layer_widths.size() else 1.0
+	trail.width = tuning.width * (tuning.width_scales[index] if index < tuning.width_scales.size() else 1.0) * layer_width
 	trail.material_mode = MATERIAL_ADDITIVE
 	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Wind: it swells quickly behind the body and thins to nothing at the tail.
 	var taper := Curve.new()
 	taper.add_point(Vector2(0.0, 0.0))
-	taper.add_point(Vector2(0.2, 1.0))
+	taper.add_point(Vector2(0.12, 1.0))
+	taper.add_point(Vector2(0.55, 0.7))
 	taper.add_point(Vector2(1.0, 0.0))
 	trail.width_curve = taper
+	var peak: float = tuning.alpha * (tuning.layer_alphas[layer] if layer < tuning.layer_alphas.size() else 1.0)
 	var fade := Gradient.new()
 	fade.set_color(0, Color(tuning.tint.r, tuning.tint.g, tuning.tint.b, 0.0))
-	fade.add_point(0.25, Color(tuning.tint.r, tuning.tint.g, tuning.tint.b, tuning.alpha))
+	fade.add_point(0.25, Color(tuning.tint.r, tuning.tint.g, tuning.tint.b, peak))
 	fade.set_color(fade.get_point_count() - 1, Color(tuning.tint.r, tuning.tint.g, tuning.tint.b, 0.0))
 	trail.color_gradient = fade
 	return trail
@@ -90,7 +97,9 @@ func _follow() -> void:
 	forward = forward.normalized() if forward.length_squared() > 0.0001 else Vector3.FORWARD
 	var right := forward.cross(Vector3.UP)
 	var feet := body.global_position - Vector3(0.0, 0.9 if motor != null else 0.0, 0.0)
+	var layers := _layer_count()
 	for i in trails.size():
-		var height := tuning.heights[i] if i < tuning.heights.size() else 1.0
-		var side := tuning.sides[i] if i < tuning.sides.size() else 0.0
+		var streak := i / layers
+		var height := tuning.heights[streak] if streak < tuning.heights.size() else 1.0
+		var side := tuning.sides[streak] if streak < tuning.sides.size() else 0.0
 		trails[i].global_position = feet + Vector3(0.0, height, 0.0) + right * side

@@ -33,7 +33,7 @@ func _run() -> void:
 	pres.bind(fake)
 	for i in 5:
 		await physics_frame
-	_check(pres.trails.size() == pres.tuning.trail_count and not _any_emitting(pres), "idle: streaks built, none drawing")
+	_check(pres.trails.size() == pres.tuning.trail_count * pres._layer_count() and not _any_emitting(pres), "idle: streaks built, none drawing")
 	_check(pres.find_children("*", "Skeleton3D", true, false).is_empty(), "no skeleton copies (the old ghosts were the lag)")
 	fake.label = "dodge"
 	for i in 3:

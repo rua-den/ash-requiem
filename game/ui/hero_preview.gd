@@ -7,6 +7,8 @@ extends SubViewportContainer
 
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const BUILD_DELAY_FRAMES := 3
+## Upper bound on waiting for a streaming skin before building (then it loads synchronously).
+const PRELOAD_WAIT_FRAMES := 600
 ## Turn of the figure in degrees (three-quarter view). The sign picks which side of the screen the face turns to.
 @export var yaw_degrees := 28.0
 
@@ -35,6 +37,15 @@ func _build_after_frames() -> void:
 		if not is_inside_tree():
 			return
 		await get_tree().process_frame
+	if not is_inside_tree() or built:
+		return
+	# A model still streaming from the menu's worker thread: wait for it instead of blocking the frame.
+	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
+	var skin := SkinRegistry.resolve(def) if def != null else null
+	var waited := 0
+	while is_inside_tree() and not SkinRegistry.preload_ready(skin) and waited < PRELOAD_WAIT_FRAMES:
+		await get_tree().process_frame
+		waited += 1
 	if not is_inside_tree() or built:
 		return
 	_build()

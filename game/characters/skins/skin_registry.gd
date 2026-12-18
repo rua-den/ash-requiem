@@ -87,6 +87,32 @@ static func resolve(def: CharacterDef) -> SkinDef:
 		id = def.default_skin
 	return get_skin(id)
 
+# ------------------------------------------------------------------ async preload
+
+## Starts worker-thread loads of the skin's heavy files. Safe to call repeatedly; no-op for skins without any.
+static func preload_async(skin: SkinDef) -> void:
+	if skin == null:
+		return
+	for path in skin.preload_paths:
+		if ResourceLoader.exists(path) and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_request(path)
+
+## True once every heavy file of the skin is in memory (a skin without any is always ready).
+static func preload_ready(skin: SkinDef) -> bool:
+	if skin == null:
+		return true
+	for path in skin.preload_paths:
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+	return true
+
+## Menu start: stream the selected fighter's skin and every unlocked skin with heavy files.
+static func preload_unlocked_async() -> void:
+	for skin in all():
+		if not skin.preload_paths.is_empty() and is_unlocked(skin.id):
+			preload_async(skin)
+
 # ------------------------------------------------------------------ factory
 
 ## Builds the body model for a skin (not yet in the tree). Quaternius skins get a SuperheroCharacterModel

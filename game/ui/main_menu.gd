@@ -38,6 +38,7 @@ var _confirmed_loadout_ids: Array = []
 
 func _ready() -> void:
 	InputSettings.apply_saved()
+	SkinRegistry.preload_unlocked_async() # big models stream in while the menu builds, never on a click
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	Engine.time_scale = 1.0  # never inherit a slow-motion scale from the arena we just left
