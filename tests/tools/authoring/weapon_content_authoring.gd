@@ -484,6 +484,8 @@ func _build_gauntlets() -> void:
 		"gauntlets_heavy_dive_hit": {"posture_gain": 55.0},
 		"gauntlets_dash_attack_hit": {"posture_gain": 15.0},
 		"gauntlets_heavy_counter_hit": {"posture_gain": 45.0},
+		"gauntlets_chain_uppercut_heavy_hit": {"posture_gain": 22.0},
+		"gauntlets_chain_axe_kick_heavy_hit": {"posture_gain": 40.0},
 	}
 	var trail := WeaponTrailStyle.new()
 	trail.color_light = Color(1.0, 0.92, 0.6)
@@ -501,11 +503,17 @@ func gauntlet_specs() -> Array:
 	s.append({"id": "gauntlets_light_1", "su": 0.06, "ac": 0.07, "rc": 0.2, "windows": [Vector2(0.06, 0.13)], "dmg": 6.0, "style": "gauntlets_light_1_hit", "tags": ["light"], "hitstop": 0.04,
 		"arc": [3, 0.4, 0.6, 1.4, 30.0, 0.4, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_2"], "cancels": [["gauntlets_heavy_charge", Vector2(0.13, 0.33)]], "hcd": 0.04})
 	s.append({"id": "gauntlets_light_2", "su": 0.06, "ac": 0.07, "rc": 0.2, "windows": [Vector2(0.06, 0.13)], "dmg": 6.0, "style": "gauntlets_light_2_hit", "tags": ["light"], "hitstop": 0.04,
-		"arc": [5, 0.4, 0.6, 1.4, 50.0, 0.4, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_3"], "cancels": [["gauntlets_heavy_charge", Vector2(0.13, 0.33)]], "hcd": 0.04})
-	s.append({"id": "gauntlets_light_3", "su": 0.06, "ac": 0.07, "rc": 0.2, "windows": [Vector2(0.06, 0.13)], "dmg": 7.0, "style": "gauntlets_light_3_hit", "tags": ["light"], "hitstop": 0.05,
-		"arc": [3, 0.4, 0.6, 1.5, 30.0, 0.5, 0.4], "queue": Vector2(0.06, 0.3), "follow": ["gauntlets_light_4"], "cancels": [["gauntlets_heavy_charge", Vector2(0.13, 0.33)]], "hcd": 0.04})
+		"arc": [5, 0.4, 0.6, 1.4, 50.0, 0.4, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_3"], "cancels": [["gauntlets_chain_uppercut", Vector2(0.13, 0.33)]], "hcd": 0.04})
+	s.append({"id": "gauntlets_light_3", "su": 0.09, "ac": 0.08, "rc": 0.26, "windows": [Vector2(0.09, 0.17)], "dmg": 8.0, "style": "gauntlets_light_3_hit", "tags": ["light"], "hitstop": 0.06,
+		"arc": [5, 0.45, 0.6, 1.6, 35.0, 1.2, 0.45], "queue": Vector2(0.09, 0.36), "follow": ["gauntlets_light_4"], "cancels": [["gauntlets_chain_axe_kick", Vector2(0.17, 0.42)]], "hcd": 0.05})
 	s.append({"id": "gauntlets_light_4", "su": 0.1, "ac": 0.08, "rc": 0.3, "windows": [Vector2(0.1, 0.18)], "dmg": 11.0, "style": "gauntlets_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.08,
 		"arc": [5, 0.45, 0.7, 1.6, 40.0, 3.5, 0.5], "cancels": [["gauntlets_heavy_charge", Vector2(0.18, 0.48)]], "hcd": 0.06})
+	# chain skills: branch off the light chain with Heavy (H) at the cancel window of the named light
+	# light_2 + H: rising combo uppercut (launcher). light_3 + H: axe kick (posture breaker).
+	s.append({"id": "gauntlets_chain_uppercut", "su": 0.08, "ac": 0.12, "rc": 0.3, "windows": [Vector2(0.08, 0.2)], "dmg": 14.0, "style": "gauntlets_chain_uppercut_heavy_hit", "tags": ["heavy"], "hitstop": 0.09,
+		"arc": [5, 0.5, 0.6, 1.6, 40.0, 2.0, 0.6], "launch": Vector3(0, 4.2, 0), "whiff": false, "hcd": 0.1})
+	s.append({"id": "gauntlets_chain_axe_kick", "su": 0.14, "ac": 0.12, "rc": 0.34, "windows": [Vector2(0.14, 0.26)], "dmg": 24.0, "style": "gauntlets_chain_axe_kick_heavy_hit", "tags": ["heavy"], "hitstop": 0.12,
+		"arc": [7, 0.55, 0.6, 1.7, 45.0, 5.0, 0.8], "whiff": false, "hcd": 0.1})
 	# charge heavy: startup is the hold point (level 0), releases are separate actions
 	s.append({"id": "gauntlets_heavy_charge", "su": 0.18, "ac": 0.05, "rc": 0.1, "dmg": 0.0, "style": "gauntlets_heavy_charge", "tags": ["charge"], "hitstop": 0.0, "whiff": true})
 	s.append({"id": "gauntlets_heavy_rise", "su": 0.08, "ac": 0.12, "rc": 0.3, "windows": [Vector2(0.08, 0.2)], "dmg": 18.0, "style": "gauntlets_heavy_rise_hit", "tags": ["heavy"], "hitstop": 0.1,
@@ -515,7 +523,7 @@ func gauntlet_specs() -> Array:
 	s.append({"id": "gauntlets_heavy_dive", "su": 0.16, "ac": 0.16, "rc": 0.4, "windows": [Vector2(0.16, 0.32)], "dmg": 45.0, "style": "gauntlets_heavy_dive_hit", "tags": ["heavy"], "hitstop": 0.14,
 		"arc": [7, 0.6, 0.5, 1.7, 50.0, 6.0, 0.8], "move": 2.0, "launch": Vector3(0, 2.0, 0), "whiff": false, "hcd": 0.12})
 	s.append({"id": "gauntlets_dash_attack", "su": 0.08, "ac": 0.22, "rc": 0.25, "windows": [Vector2(0.08, 0.3)], "dmg": 16.0, "style": "gauntlets_dash_attack_hit", "tags": ["dash"], "hitstop": 0.08,
-		"arc": [3, 0.5, 0.6, 1.8, 25.0, 4.5, -1.0], "move": 2.6, "whiff": false, "hcd": 0.1})
+		"arc": [3, 0.5, 0.6, 1.8, 25.0, 4.5, -1.0], "queue": Vector2(0.2, 0.5), "follow": ["gauntlets_light_3"], "move": 2.6, "whiff": false, "hcd": 0.1})
 	s.append({"id": "gauntlets_counter", "su": 0.05, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.05, 0.15)], "dmg": 20.0, "style": "gauntlets_heavy_counter_hit", "tags": ["heavy", "counter"], "hitstop": 0.14,
 		"arc": [5, 0.5, 0.6, 1.9, 55.0, 5.0, 0.7], "whiff": false, "hcd": 0.1})
 	return s
@@ -532,28 +540,31 @@ func gauntlet_clips(rest: Dictionary) -> Dictionary:
 		"extras": leg("R", [[0.0, 0.5, 0.0, 0.0], [0.25, -0.5, 0.0, 0.0], [0.5, 0.5, 0.0, 0.0]]) + leg("L", [[0.0, -0.5, 0.0, 0.0], [0.25, 0.5, 0.0, 0.0], [0.5, -0.5, 0.0, 0.0]])}
 	var L := func(t: float): return rest_of(lrest, t)
 	var R := func(t: float): return rest_of(gr, t)
-	# light 1: right jab (0.33)
-	c["gauntlets_light_1_anim"] = {"length": 0.33, "r": [R.call(0.0),
-		row(0.04, Vector3(52, -42, 0), Vector2(0, 118), Vector3.ZERO, Vector3(0, 0, 0.1), 8.0, 0.6),
-		row(0.09, Vector3(92, 4, 0), Vector2(0, 3), Vector3.ZERO, Vector3(0, 0, -0.3), -10.0, 1.0),
-		row(0.15, Vector3(94, 6, 0), Vector2(0, 5), Vector3.ZERO, Vector3(0, 0, -0.32), -10.0, 0.5),
-		R.call(0.33)], "l": [L.call(0.0), L.call(0.33)]}
-	# light 2: left hook
-	c["gauntlets_light_2_anim"] = {"length": 0.33, "r": [R.call(0.0), R.call(0.33)], "l": [L.call(0.0),
+	# light 1: left jab (0.33). The lead (left) fist snaps out.
+	c["gauntlets_light_1_anim"] = {"length": 0.33, "r": [R.call(0.0), R.call(0.33)], "l": [L.call(0.0),
 		row(0.04, Vector3(-10, -8, 0), Vector2(-75, 18), Vector3.ZERO, Vector3(0.05, 0, 0.08), 6.0, 0.6),
 		row(0.09, Vector3(118, 2, 0), Vector2(-85, 8), Vector3.ZERO, Vector3(-0.05, 0, -0.22), -8.0, 1.0),
 		row(0.15, Vector3(126, 2, 0), Vector2(-80, 8), Vector3.ZERO, Vector3(-0.05, 0, -0.22), -8.0, 0.5),
 		L.call(0.33)]}
-	# light 3: right rising straight
-	c["gauntlets_light_3_anim"] = {"length": 0.33, "r": [R.call(0.0),
-		row(0.04, Vector3(78, -75, 0), Vector2(0, 55), Vector3.ZERO, Vector3(0, -0.12, 0.1), 10.0, 0.6),
-		row(0.09, Vector3(95, 28, 0), Vector2(0, 2), Vector3.ZERO, Vector3(0, 0.08, -0.32), -14.0, 1.0),
-		row(0.15, Vector3(96, 32, 0), Vector2(0, 2), Vector3.ZERO, Vector3(0, 0.08, -0.34), -14.0, 0.5),
+	# light 2: right cross (0.33). The rear (right) fist drives through with a hip turn.
+	c["gauntlets_light_2_anim"] = {"length": 0.33, "r": [R.call(0.0),
+		row(0.04, Vector3(52, -42, 0), Vector2(0, 118), Vector3.ZERO, Vector3(0, 0, 0.1), 8.0, 0.6),
+		row(0.09, Vector3(92, 4, 0), Vector2(0, 3), Vector3.ZERO, Vector3(0, 0, -0.3), -14.0, 1.0),
+		row(0.15, Vector3(94, 6, 0), Vector2(0, 5), Vector3.ZERO, Vector3(0, 0, -0.32), -14.0, 0.5),
 		R.call(0.33)], "l": [L.call(0.0), L.call(0.33)]}
-	# light 4: kick finisher (right greave)
-	c["gauntlets_light_4_anim"] = {"length": 0.48, "r": [R.call(0.0), row(0.06, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 8.0, 0.6), row(0.14, Vector3(50, -50, 0), Vector2(0, 104), Vector3.ZERO, Vector3(0, 0, 0.05), 14.0), R.call(0.48)],
+	# light 3: high kick (0.43). Right greave chambers then lifts to head height; fists stay up.
+	c["gauntlets_light_3_anim"] = {"length": 0.43, "r": [R.call(0.0), row(0.07, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 10.0, 0.6), row(0.17, Vector3(50, -50, 0), Vector2(0, 104), Vector3.ZERO, Vector3(0, 0, 0.05), 18.0), R.call(0.43)],
+		"l": [L.call(0.0), row(0.07, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 0.0, 0.6), L.call(0.43)],
+		"extras": leg("R", [[0.0, 0.0, 0.0, 0.0], [0.06, 0.9, 0.4, -0.05, 0.6], [0.12, 2.0, 1.0, -0.22], [0.26, 1.95, 1.0, -0.22, 0.5], [0.43, 0.0, 0.0, 0.0]])}
+	# light 4: finisher spin-kick (0.48), left greave drives through after the high kick
+	c["gauntlets_light_4_anim"] = {"length": 0.48, "r": [R.call(0.0), row(0.06, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 8.0, 0.6), row(0.14, Vector3(50, -50, 0), Vector2(0, 104), Vector3.ZERO, Vector3(0, 0, 0.05), -14.0), R.call(0.48)],
 		"l": [L.call(0.0), row(0.06, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 0.0, 0.6), L.call(0.48)],
-		"extras": leg("R", [[0.0, 0.0, 0.0, 0.0], [0.06, 0.8, 0.3, -0.05, 0.6], [0.13, 1.55, 1.0, -0.2], [0.24, 1.5, 1.0, -0.2, 0.5], [0.48, 0.0, 0.0, 0.0]])}
+		"extras": leg("L", [[0.0, 0.0, 0.0, 0.0], [0.06, 0.8, 0.3, -0.05, 0.6], [0.13, 1.6, 1.0, -0.2], [0.24, 1.55, 1.0, -0.2, 0.5], [0.48, 0.0, 0.0, 0.0]])}
+	# chain skill: light_2 + H, rising combo uppercut (same shape as the charged rise, shorter hold)
+	# chain skill: light_3 + H, axe kick (0.6): leg lifts overhead, then chops down through the target
+	c["gauntlets_chain_axe_kick_anim"] = {"length": 0.6, "r": [R.call(0.0), row(0.1, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 12.0, 0.6), row(0.2, Vector3(50, -40, 0), Vector2(0, 104), Vector3.ZERO, Vector3(0, 0, 0.05), -10.0), R.call(0.6)],
+		"l": [L.call(0.0), row(0.1, Vector3(60, -35, 0), Vector2(0, 112), Vector3.ZERO, Vector3(0, 0, 0.1), 0.0, 0.6), L.call(0.6)],
+		"extras": leg("R", [[0.0, 0.0, 0.0, 0.0], [0.08, 1.3, 0.5, -0.1, 0.6], [0.14, 2.5, 1.0, -0.1], [0.2, 0.6, 1.0, -0.28], [0.32, 0.6, 1.0, -0.28, 0.5], [0.6, 0.0, 0.0, 0.0]])}
 	# charge: fists pulled low-back, held at 0.18
 	c["gauntlets_heavy_charge_anim"] = {"length": 0.33, "r": [R.call(0.0), row(0.18, Vector3(30, -88, 0), Vector2(0, 70), Vector3.ZERO, Vector3(-0.05, -0.18, 0.15), 22.0, 0.6), row(0.23, Vector3(30, -88, 0), Vector2(0, 70), Vector3.ZERO, Vector3(-0.05, -0.18, 0.15), 22.0), R.call(0.33)],
 		"l": [L.call(0.0), row(0.18, Vector3(30, -88, 0), Vector2(0, 70), Vector3.ZERO, Vector3(-0.05, -0.18, 0.15), 0.0, 0.6), row(0.23, Vector3(30, -88, 0), Vector2(0, 70), Vector3.ZERO, Vector3(-0.05, -0.18, 0.15), 0.0), L.call(0.33)],
@@ -563,6 +574,8 @@ func gauntlet_clips(rest: Dictionary) -> Dictionary:
 		row(0.13, Vector3(92, 74, 0), Vector2(0, 4), Vector3.ZERO, Vector3(0.0, 0.3, -0.25), -20.0, 1.0), row(0.3, Vector3(92, 78, 0), Vector2(0, 4), Vector3.ZERO, Vector3(0.0, 0.3, -0.25), -14.0, 0.5), R.call(0.5)],
 		"l": [L.call(0.0), row(0.1, Vector3(60, -60, 0), Vector2(0, 100), Vector3.ZERO, Vector3(0, -0.05, 0.1), 0.0), L.call(0.5)],
 		"extras": leg("R", [[0.0, 0.0, 0.0, 0.0], [0.13, 0.7, 0.5, -0.1], [0.4, 0.3, 0.2, 0.0, 0.5], [0.5, 0.0, 0.0, 0.0]])}
+	# chain skill: light_2 + H, rising combo uppercut (the charged rise shape, no hold)
+	c["gauntlets_chain_uppercut_anim"] = (c["gauntlets_heavy_rise_anim"] as Dictionary).duplicate(true)
 	# rise 2: double palm uppercut 0.6
 	c["gauntlets_heavy_rise_2_anim"] = {"length": 0.58, "r": [R.call(0.0), row(0.06, Vector3(40, -88, 0), Vector2(0, 70), Vector3.ZERO, Vector3(-0.05, -0.18, 0.15), 24.0, 0.6),
 		row(0.17, Vector3(82, 80, 0), Vector2(0, 4), Vector3.ZERO, Vector3(0.0, 0.32, -0.22), -22.0, 1.0), row(0.36, Vector3(82, 84, 0), Vector2(0, 4), Vector3.ZERO, Vector3(0.0, 0.32, -0.22), -16.0, 0.5), R.call(0.58)],

@@ -14,7 +14,7 @@ queue_windows = Array[Vector2]([Vector2(0.06, 0.28)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
 follow_up_ids = Array[StringName]([&"gauntlets_light_3"])
 cancels = Array[Dictionary]([{
-"destination_id": &"gauntlets_heavy_charge",
+"destination_id": &"gauntlets_chain_uppercut",
 "window": Vector2(0.13, 0.3295)
 }])
 max_correction_degrees = 15.0
