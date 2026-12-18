@@ -1,4 +1,4 @@
-# Status — 2026-12-18 (Godot 4.8, Kagari R34 skin, tutorial and armory pass; main `498a6c0`, smokes 99/99)
+# Status — 2026-12-18 (Godot 4.8 build, gate reports P4 to P7 in REVIEW, loading screen; main `003d48e`+, smokes 101/101)
 
 Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `9c2abd5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed. Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
 
@@ -24,6 +24,16 @@ The owner ran fast-lane mode (phase gating skipped to reach a playable build soo
 - **Armory and loadout art:** no tile boxes behind weapons, arms/greaves/particles hidden on the stage via `prepare_for_display()`, icons re-rendered at 512 px from the real rigs.
 - **Roster:** Kagari R34 skin integrated (`feat/kagari-r34-integration`, CC0 inputs recorded in `THIRD_PARTY_NOTICES.md` and `asset_manifest.csv`).
 - **Verification:** `python scripts/run_smokes.py --jobs 4` 99/99, `validate_project.py` OK. Not run: Windows build, replay baseline hash, physical keyboard/gamepad. The Godot 4.8 editor rewrites the `project.godot` input map (format only); do not commit that churn.
+
+### Later on 2026-12-18
+
+- **Windows build on Godot 4.8:** `build_windows.py` exported `build/AshRequiem-0.8.3-win64.zip` (130.6 MB, exe 211.4 MB, re-run after the loading screen). Headless launch of the exe exits 0. Not done: a windowed launch, a clean-machine run, the physical keyboard/gamepad proof.
+- **Gate reports started:** [P4](qa/P4-gate-report.md), [P5](qa/P5-gate-report.md), [P6](qa/P6-gate-report.md), [P7](qa/P7-gate-report.md), all verdict REVIEW. `PROJECT_STATUS.json` is unchanged: `validate_project.py` rejects the REVIEW state, so a validator change is needed first. New `aerial_route_20_smoke` (20 ground-opener, launcher, air chain, slam routes, katana, 60 FPS) passes 20/20; it covers only the automated half of P4-F06.
+- **Owner steps blocking the gates (summary):** P4 20 routes by hand across render rates, readability rubric, a live slam (0 in 12 logged sessions). P5 P5-F07 mash and passive-wait runs, Chain Issen wall/bounds/off-screen cases (untested; `max_issen_chain` 0 in all sessions), Deflect (1 in all sessions). P6 P6-F06 tuning notes, frame-time capture on the 4.8 exe, rank-farming test, no caster events in owner logs. P7 final QA, fresh-player run, clean-machine launch, owner acceptance; gamepad proof deferred to when the owner is home.
+- **Open decision, P7:** the roadmap gate asks for a 5 to 10 minute encounter; both Lab wins took about 96 s. Either retune the Lab longer or accept an ADR changing the gate.
+- **Loading screen:** `game/ui/loading_screen.gd` hides the arena instantiate, pool prewarm and 8-frame VFX warm-up behind a progress bar (no fake delay; skipped headless). Before: arena instantiate about 1.3 to 1.6 s as one frozen frame, worst first-second frame 262 to 278 ms, 4.7 s on a cold shader cache. After: **not measured** (contention during the lane; `startup_profile.gd` bypasses the loading screen). Per-frame costs (about 600 to 1300 draw calls, `get_nodes_in_group` scans in `damage_number.gd`, the 91 ms kill-time spike) were not touched.
+- **Plan workbook:** [`wiki/plan_workbook.html`](wiki/plan_workbook.html), an offline page for the campaign + roguelite plan, active and combo skills, skill-tree review and milestones (autosave, JSON/Markdown export). The owner's direction: campaign and roguelite together; skill tree not yet reviewed. Next-phase options: [NEXT_PHASE_BRAINSTORM.md](NEXT_PHASE_BRAINSTORM.md).
+- **Verification:** `python scripts/run_smokes.py --jobs 4` 101/101, `validate_project.py` OK, build exported. Not run: replay baseline hash, physical gamepad.
 
 ## P3 closed (2026-12-17)
 
