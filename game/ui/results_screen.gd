@@ -23,7 +23,7 @@ var economy_box: VBoxContainer
 var best_row: HBoxContainer
 var best_label: Label
 var new_best_label: Label
-## Live figure of the selected fighter beside the panel (standing on victory, dimmed on defeat).
+## Live figure of the selected fighter on the left, never dimmed (the panel sits on the right edge).
 var hero: AshHeroPreview
 ## Accept/click on the results screen is ignored this long after it appears (no accidental restart).
 const INPUT_GRACE_SECONDS := 0.6
@@ -32,6 +32,8 @@ var _panel: PanelContainer
 var _stats_grid: GridContainer
 var _seal: PanelContainer
 var _defeat := false
+var _rank_tween: Tween
+var _rank_embers: CPUParticles2D
 var _defeat_reason_row: HBoxContainer
 var _defeat_reason_label: Label
 var _defeat_tip_row: HBoxContainer
@@ -43,13 +45,30 @@ var _menu_icon: Control
 ## Caption of the run time: a lost run was survived, not cleared.
 var _time_name_label: Label
 const HERO_PANEL_GAP := 16.0
-const HERO_WIDTH_FRACTION := 0.24
+const HERO_WIDTH_FRACTION := 0.5
 const HERO_MIN_WIDTH := 180.0
-const HERO_MAX_WIDTH := 400.0
+const HERO_MAX_WIDTH := 820.0
 const PANEL_WIDTH := 620.0
-const SEAL_SIZE := 132.0
-const SEAL_FONT := 84
-const SEAL_FONT_WIDE := 60
+## Gap between the panel and the right screen edge.
+const PANEL_EDGE_MARGIN := 32.0
+## Right-hand shade behind the panel only (fraction of the width it spans); the figure side stays clear.
+const SHADE_START := 0.42
+const SEAL_SIZE := 160.0
+const SEAL_FONT := 112
+const SEAL_FONT_WIDE := 80
+const RANK_OUTLINE := 10
+const RANK_POP_FROM := 2.4
+const RANK_POP_TIME := 0.32
+## Rank letter -> [fill colour, glow/border colour]. Cheap theme-based gradient from dull (D) to white-hot gold (SS).
+const RANK_LOOK := {
+	"D": [AshUiTheme.MUTED, Color("6d625f")],
+	"C": [AshUiTheme.INK, Color("8a7f78")],
+	"B": [Color("f0a37f"), AshUiTheme.EMBER],
+	"A": [AshUiTheme.GOLD, Color("b9822f")],
+	"S": [Color("ffe29a"), Color("f0a020")],
+	"SS": [Color("fff6d6"), Color("ff7a2a")],
+}
+const RANK_EMBER_AMOUNT := {"S": 14, "SS": 28}
 const TILE_ICON_SIZE := 30.0
 const TILE_VALUE_FONT := 32
 const TILE_CAPTION_FONT := 12
@@ -92,12 +111,10 @@ func show_results(stats: Dictionary) -> void:
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	title_label.text = AshUiTheme.spaced(String(stats.get("outcome", "RESULTS")))
 	title_label.add_theme_color_override("font_color", accent)
-	_style_seal(accent)
 	var t := float(stats.get("time", 0.0))
 	var rank := String(stats.get("rank", "D"))
 	_put("rank", rank)
-	(rows["rank"] as Label).add_theme_font_size_override("font_size", SEAL_FONT if rank.length() <= 1 else SEAL_FONT_WIDE)
-	(rows["rank"] as Label).add_theme_color_override("font_color", accent)
+	_style_rank(rank)
 	_put("combo", str(int(stats.get("max_combo", 0))))
 	_put("true", str(int(stats.get("issen_true", 0))))
 	_put("deflect", str(int(stats.get("issen_deflect", 0))))
@@ -120,7 +137,7 @@ func show_results(stats: Dictionary) -> void:
 		tile_of(key).visible = not defeat or value > 0
 	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
-	hero.set_dimmed(defeat)
+	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
 	# Defeat deliberately defaults to the loadout path; Retry is available but never the
@@ -296,23 +313,69 @@ func _tile(icon_kind: StringName, caption: String, color: Color, value_out: Arra
 	caption_out.append(cap)
 	return tile
 
-func _style_seal(accent: Color) -> void:
+## Per-rank look: fill colour, thick dark outline, glowing seal border, and a one-shot scale-slam. S and SS add embers.
+func _style_rank(rank: String) -> void:
+	var look_pair: Array = RANK_LOOK.get(rank, RANK_LOOK["D"])
+	var fill: Color = look_pair[0]
+	var glow: Color = look_pair[1]
+	var label := rows["rank"] as Label
+	label.add_theme_font_size_override("font_size", SEAL_FONT if rank.length() <= 1 else SEAL_FONT_WIDE)
+	label.add_theme_color_override("font_color", fill)
+	label.add_theme_color_override("font_outline_color", Color(glow.r * 0.35, glow.g * 0.35, glow.b * 0.35, 1.0))
+	label.add_theme_constant_override("outline_size", RANK_OUTLINE)
+	label.add_theme_color_override("font_shadow_color", Color(glow.r, glow.g, glow.b, 0.75))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 0)
+	label.add_theme_constant_override("shadow_outline_size", RANK_OUTLINE + 8)
 	var look := StyleBoxFlat.new()
 	look.bg_color = Color(0.07, 0.05, 0.06, 0.96)
-	look.border_color = accent
-	look.set_border_width_all(4)
+	look.border_color = glow
+	look.set_border_width_all(6 if rank.length() > 1 or rank == "S" else 4)
 	look.set_corner_radius_all(int(SEAL_SIZE * 0.5))
-	look.shadow_color = Color(accent.r, accent.g, accent.b, 0.4)
-	look.shadow_size = 26
+	look.shadow_color = Color(glow.r, glow.g, glow.b, 0.55)
+	look.shadow_size = 34
 	_seal.add_theme_stylebox_override("panel", look)
+	var embers := int(RANK_EMBER_AMOUNT.get(rank, 0))
+	_rank_embers.amount = maxi(embers, 1)
+	_rank_embers.color = fill
+	_rank_embers.emitting = false
+	_seal.pivot_offset = Vector2(SEAL_SIZE, SEAL_SIZE) * 0.5
+	if _rank_tween != null and _rank_tween.is_valid():
+		_rank_tween.kill()
+	_seal.scale = Vector2.ONE * RANK_POP_FROM
+	_seal.modulate.a = 0.0
+	_rank_tween = create_tween()
+	_rank_tween.set_parallel(true)
+	_rank_tween.tween_property(_seal, "scale", Vector2.ONE, RANK_POP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_rank_tween.tween_property(_seal, "modulate:a", 1.0, RANK_POP_TIME * 0.5)
+	if embers > 0:
+		_rank_tween.chain().tween_callback(func() -> void: _rank_embers.emitting = true)
 
 func _build_once() -> void:
 	if restart_button != null:
 		return
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.015, 0.03, 0.82)
-	add_child(dim)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Light backdrop everywhere, a darker gradient only under the right-hand panel: the figure stays readable.
+	var wash := ColorRect.new()
+	wash.color = Color(0.02, 0.015, 0.03, 0.28)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wash)
+	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade := TextureRect.new()
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.02, 0.015, 0.03, 0.0))
+	ramp.set_color(1, Color(0.02, 0.015, 0.03, 0.88))
+	var ramp_tex := GradientTexture2D.new()
+	ramp_tex.gradient = ramp
+	ramp_tex.fill_from = Vector2(0.0, 0.0)
+	ramp_tex.fill_to = Vector2(0.45, 0.0)
+	shade.texture = ramp_tex
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.anchor_left = SHADE_START
+	shade.offset_left = 0.0
 	hero = AshHeroPreview.new()
 	hero.yaw_degrees = 28.0
 	add_child(hero)
@@ -322,12 +385,22 @@ func _build_once() -> void:
 	hero.anchor_bottom = 1.0
 	hero.offset_top = 0.0
 	hero.offset_bottom = 0.0
-	var center := CenterContainer.new()
-	add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var edge := HBoxContainer.new()
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(edge)
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var left_space := Control.new()
+	left_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	edge.add_child(left_space)
 	_panel = PanelContainer.new()
+	_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
-	center.add_child(_panel)
+	edge.add_child(_panel)
+	var right_margin := Control.new()
+	right_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_margin.custom_minimum_size = Vector2(PANEL_EDGE_MARGIN, 0)
+	edge.add_child(right_margin)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	box.add_theme_constant_override("separation", 12)
@@ -347,6 +420,9 @@ func _build_once() -> void:
 	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rank_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_seal.add_child(rank_label)
+	_rank_embers = _make_embers()
+	_seal.add_child(_rank_embers)
+	_rank_embers.position = Vector2(SEAL_SIZE, SEAL_SIZE) * 0.5
 	rows["rank"] = rank_label
 	var seal_caption := _label("STYLE", 11, AshUiTheme.MUTED)
 	seal_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -429,13 +505,35 @@ func _build_once() -> void:
 	get_viewport().size_changed.connect(layout_hero)
 	layout_hero()
 
-## Seats the figure directly left of the centred stat panel (a fixed gap), never under it: the hero column is
-## HERO_WIDTH_FRACTION of the width (clamped), pushed against the panel instead of floating at the screen edge.
+## Few embers rising off the S / SS seal. One emitter, fixed small pool, reused: no per-frame allocation.
+func _make_embers() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.emitting = false
+	p.amount = 1
+	p.lifetime = 1.4
+	p.local_coords = false
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = SEAL_SIZE * 0.45
+	p.direction = Vector2.UP
+	p.spread = 35.0
+	p.gravity = Vector2(0, -40)
+	p.initial_velocity_min = 30.0
+	p.initial_velocity_max = 80.0
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 4.0
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	return p
+
+## Seats the figure on the left, right-aligned against the stat panel (fixed gap), never under it. The panel itself
+## is pinned to the right edge, so the figure gets the whole left side, clamped to HERO_MAX_WIDTH.
 func layout_hero() -> void:
 	if hero == null or _panel == null:
 		return
 	var width := get_viewport().get_visible_rect().size.x
-	var panel_left := (width - _panel.get_combined_minimum_size().x) * 0.5
+	var panel_left := width - PANEL_EDGE_MARGIN - _panel.get_combined_minimum_size().x
 	var right := maxf(panel_left - HERO_PANEL_GAP, 0.0)
 	var hero_width := clampf(width * HERO_WIDTH_FRACTION, HERO_MIN_WIDTH, HERO_MAX_WIDTH)
 	hero.offset_right = right

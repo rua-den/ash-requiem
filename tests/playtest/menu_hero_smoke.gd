@@ -79,11 +79,25 @@ func _run() -> void:
 		var clip := _clip(results.hero)
 		var low := clip.to_lower()
 		_check(not clip.is_empty() and low.contains("idle") and not low.contains("crouch") and not low.contains("sword"), "%s: results plays the standing idle clip (%s)" % [outcome, clip])
-		_check((results.hero.modulate.v < 0.6) == (outcome == "DEFEAT"), "%s: dimmed only on defeat" % outcome)
-		var panel_left: float = (results.get_viewport().get_visible_rect().size.x - results.get("_panel").get_combined_minimum_size().x) * 0.5
-		_check(results.hero.offset_right <= panel_left and results.hero.offset_right > results.hero.offset_left, "%s: hero sits left of the stat panel without overlapping it" % outcome)
+		_check(results.hero.modulate.v > 0.95 and results.hero.modulate.a > 0.95, "%s: results hero is never dimmed" % outcome)
+		var vw: float = results.get_viewport().get_visible_rect().size.x
+		var panel: Control = results.get("_panel")
+		await _frames(2)
+		_check(panel.global_position.x + panel.size.x * 0.5 > vw * 0.6 and panel.global_position.x + panel.size.x <= vw + 0.5, "%s: panel is pinned to the right edge" % outcome)
+		_check(results.hero.offset_right <= panel.global_position.x and results.hero.offset_right > results.hero.offset_left, "%s: hero sits left of the panel without overlapping it" % outcome)
+		_check(results.hero.offset_left < vw * 0.3, "%s: hero starts in the left third" % outcome)
 		results.queue_free()
 		await _frames(2)
+	for rank in ["D", "C", "B", "A", "S", "SS"]:
+		var results := AshResultsScreen.new()
+		root.add_child(results)
+		results.show_results({"outcome": "VICTORY", "rank": rank})
+		var label: Label = results.rows["rank"]
+		_check(label.text == rank and label.get_theme_constant("outline_size") > 0, "rank %s has its own outlined glyph" % rank)
+		_check(label.get_theme_color("font_color") == AshResultsScreen.RANK_LOOK[rank][0], "rank %s uses its own colour" % rank)
+		_check(label.get_theme_font_size("font_size") >= 80, "rank %s is a large display glyph" % rank)
+		results.queue_free()
+		await _frames(1)
 	IsolatedUserConfig.end()
 	print("MENU_HERO_SMOKE failures=%d %s" % [_failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
