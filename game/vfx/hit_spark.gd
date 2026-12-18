@@ -10,6 +10,8 @@ const BASE_RADIUS := 0.14
 static var _pool: Dictionary = {} # amount -> Array[AshHitSpark] (outside the tree, ready to reuse)
 static var _mesh: SphereMesh
 static var _ramp: Gradient
+## Acquires that found the pool empty and built a node mid-fight (the hitch the pool exists to avoid).
+static var pool_misses := 0
 
 ## World position captured at the moment emission started (test hook).
 var emit_origin := Vector3(INF, INF, INF)
@@ -53,6 +55,7 @@ static func _acquire(amount: int) -> AshHitSpark:
 		if is_instance_valid(s) and not (s as Node).is_inside_tree():
 			(s as AshHitSpark)._pooled = false
 			return s
+	pool_misses += 1
 	return _make(amount)
 
 ## Pre-builds `count` nodes for `amount` so the first fight hit does not allocate.

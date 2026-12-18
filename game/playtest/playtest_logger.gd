@@ -398,7 +398,8 @@ func _process(delta: float) -> void:
 		_stats.hitches += 1
 		_stats.worst_frame_ms = maxf(_stats.worst_frame_ms, delta * 1000.0)
 		_write({"event": "hitch", "frame_ms": snappedf(delta * 1000.0, 0.1), "player_state": _player_state(),
-			"live_grunts": (arena.get("grunts") as Array).size() if arena != null else 0, "kills": int(arena.get("kills")) if arena != null else 0})
+			"live_grunts": (arena.get("grunts") as Array).size() if arena != null else 0, "kills": int(arena.get("kills")) if arena != null else 0,
+			"spark_pool_misses": AshHitSpark.pool_misses})
 	var paused := get_tree().paused
 	if paused != _last_paused:
 		_last_paused = paused

@@ -1,7 +1,8 @@
 extends SceneTree
 
 # Headless physics-tick cost benchmark (not a smoke).
-#   godot --headless --fixed-fps 60 --path . --script res://tests/tools/diagnostics/physics_tick_bench.gd -- [ticks] [attribute|-] [weapon_a,weapon_b]
+#   godot --headless --fixed-fps 60 --path . --script res://tests/tools/diagnostics/physics_tick_bench.gd -- [ticks] [attribute|-] [weapon_a,weapon_b] [grunts]
+# `grunts` keeps that many live enemies around the player (default: the mode's own spawns), like a late wave.
 # Drives the playtest arena (1 grunt) with a scripted bot and reports the wall time of the physics step (physics_frame to process_frame)
 # (median / mean / p90 / max, ms). With "attribute" it re-runs with each physics-processing script class switched
 # off in turn and prints the per-class cost (baseline minus variant), to find the biggest per-tick offenders.
@@ -12,6 +13,8 @@ var arena: Node
 var player: Node
 var _held: Dictionary = {}
 var _by_state: Dictionary = {}
+var _keep_grunts := 0
+var _state_worst: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -41,15 +44,18 @@ func _run() -> void:
 	IsolatedUserConfig.begin("physics_tick_bench")
 	var weapons := String(args[2]).split(",") if args.size() > 2 else PackedStringArray(["twin_blades", "katana"])
 	WeaponRegistry.save_loadout(Array(weapons))
+	_keep_grunts = int(args[3]) if args.size() > 3 else 0
 	arena = (load(ARENA_SCENE) as PackedScene).instantiate()
 	root.add_child(arena)
 	for i in 120:
 		await physics_frame
 	player = arena.player
+	var misses_before := AshHitSpark.pool_misses
 	var base := await _measure(ticks)
+	print("BENCH spark_pool_misses_during_run ", AshHitSpark.pool_misses - misses_before)
 	print("BENCH baseline ", _fmt(base))
 	for k in _by_state:
-		print("BENCH state %-10s ticks=%4d mean_phys_ms=%.2f" % [k, _by_state[k][0], _by_state[k][1] / _by_state[k][0]])
+		print("BENCH state %-10s ticks=%4d mean_phys_ms=%.2f worst_ms=%.2f" % [k, _by_state[k][0], _by_state[k][1] / _by_state[k][0], float(_state_worst.get(k, 0.0))])
 	_by_state.clear()
 	if attribute:
 		var by_script: Dictionary = {}
@@ -81,7 +87,14 @@ func _fmt(d: Dictionary) -> String:
 func _fmt1(s: Dictionary) -> String:
 	return "median=%.2f mean=%.2f p90=%.2f max=%.2f ticks=%d" % [s.median, s.mean, s.p90, s.max, s.n]
 
+func _top_up_grunts() -> void:
+	while arena.grunts.size() < _keep_grunts:
+		var angle := randf() * TAU
+		arena.spawn_enemy(&"grunt", player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * 4.0)
+
 func _drive(i: int) -> void:
+	if _keep_grunts > 0 and i % 30 == 0:
+		_top_up_grunts()
 	player.set("health", 100000.0)
 	player.set("max_health", 100000.0)
 	var up := _key_for(&"move_up")
@@ -120,6 +133,7 @@ func _measure(ticks: int) -> Dictionary:
 		bucket[0] += 1
 		bucket[1] += float(t1 - t0) / 1000.0
 		_by_state[state.split(":")[0]] = bucket
+		_state_worst[state.split(":")[0]] = maxf(float(_state_worst.get(state.split(":")[0], 0.0)), float(t1 - t0) / 1000.0)
 		proc.append(float(t2 - t1) / 1000.0)
 	return {"phys": _stats(phys), "proc": _stats(proc)}
 
