@@ -49,6 +49,9 @@ var _effects_buttons: Array[Button] = []
 var _numbers_button: Button
 var _rumble_button: Button
 var _rumble_slider: HSlider
+var _pad_status: Label
+var _pad_test: Label
+var _rumble_test_button: Button
 var _reset_button: Button
 var _back_button: Button
 var _listening_action := ""
@@ -277,6 +280,74 @@ func _build_controller(parent: Node) -> void:
 	var grid := _grid(_card(parent, &"gamepad", "Controller"), 1)
 	_rumble_button = _add_switch(_cell(grid, &"bolt", "Rumble"), _toggle_rumble)
 	_rumble_slider = _add_slider(_cell(grid, &"gear", "Strength"), GameSettings.rumble_percent(), func(v: float) -> void: GameSettings.set_rumble_percent(int(v)), 10)
+	_pad_status = AshStatWidgets.label("", 15, AshUiTheme.INK)
+	_pad_status.name = "GamepadStatus"
+	_pad_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pad_status.custom_minimum_size = Vector2(240.0, 0)
+	_cell(grid, &"gamepad", "Gamepad").add_child(_pad_status)
+	_pad_test = AshStatWidgets.label("", 14, AshUiTheme.MUTED)
+	_pad_test.name = "GamepadTest"
+	_pad_test.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pad_test.custom_minimum_size = Vector2(240.0, 0)
+	_cell(grid, &"check", "Test").add_child(_pad_test)
+	_rumble_test_button = _add_button(grid, "Test rumble", _on_rumble_test, &"bolt")
+	_rumble_test_button.name = "RumbleTest"
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+
+# ------------------------------------------------------------------ gamepad check
+
+const PAD_AXIS_NAMES: Array[String] = ["Left stick X", "Left stick Y", "Right stick X", "Right stick Y", "LT", "RT"]
+const PAD_AXIS_THRESHOLD := 0.25
+const NO_PAD_TEXT := "No gamepad detected"
+
+## Row text: "Connected: <name>" for the first pad, or "No gamepad detected".
+static func gamepad_status_text(devices: Array[int]) -> String:
+	if devices.is_empty():
+		return NO_PAD_TEXT
+	var pad_name := Input.get_joy_name(devices[0])
+	return "Connected: %s" % (pad_name if pad_name != "" else "Gamepad %d" % devices[0])
+
+## "Press a button or move a stick" when idle, else the pressed buttons and deflected axes of `device`.
+static func pad_test_text(device: int) -> String:
+	if device < 0:
+		return "Connect a gamepad to test it"
+	var parts: Array[String] = []
+	for b in JOY_BUTTON_SDL_MAX:
+		if Input.is_joy_button_pressed(device, b as JoyButton):
+			parts.append(InputSettings.pad_text("b%d" % b).trim_prefix("Pad "))
+	for a in PAD_AXIS_NAMES.size():
+		var v := Input.get_joy_axis(device, a as JoyAxis)
+		if absf(v) >= PAD_AXIS_THRESHOLD:
+			parts.append("%s %+.2f" % [PAD_AXIS_NAMES[a], v])
+	return "Press a button or move a stick" if parts.is_empty() else ", ".join(parts)
+
+func _first_pad() -> int:
+	var pads: Array[int] = []
+	pads.assign(Input.get_connected_joypads())
+	return pads[0] if not pads.is_empty() else -1
+
+func _refresh_gamepad() -> void:
+	var pads: Array[int] = []
+	pads.assign(Input.get_connected_joypads())
+	_pad_status.text = gamepad_status_text(pads)
+	_pad_test.text = pad_test_text(pads[0] if not pads.is_empty() else -1)
+	_rumble_test_button.disabled = pads.is_empty()
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	_refresh_gamepad()
+
+## Short pulse on the first pad, scaled by the saved rumble switch and strength.
+func _on_rumble_test() -> void:
+	var device := _first_pad()
+	if device < 0:
+		_status.text = NO_PAD_TEXT
+		return
+	if not GameSettings.rumble_enabled() or GameSettings.rumble_percent() <= 0:
+		_status.text = "Rumble is off"
+		return
+	var k := float(GameSettings.rumble_percent()) / 100.0
+	Input.start_joy_vibration(device, 0.6 * k, 0.8 * k, 0.4)
+	_status.text = "Rumble test sent"
 
 func _build_bindings(list: Node) -> void:
 	var body := _card(list, &"keyboard", "Key bindings")
@@ -573,6 +644,7 @@ func refresh() -> void:
 	_set_switch(_numbers_button, GameSettings.damage_numbers_enabled())
 	_set_switch(_rumble_button, GameSettings.rumble_enabled())
 	_rumble_slider.set_value_no_signal(GameSettings.rumble_percent())
+	_refresh_gamepad()
 	_rebuild_howto()
 
 ## Cheat-sheet tiles (icon, key caps, short caption); rebuilt on refresh so the caps follow rebinds.
@@ -725,6 +797,8 @@ func _on_revert() -> void:
 	_refresh_display()
 
 func _process(delta: float) -> void:
+	if visible:
+		_pad_test.text = pad_test_text(_first_pad())
 	if _confirm_left > 0.0:
 		_confirm_left -= delta
 		if _confirm_left <= 0.0:
