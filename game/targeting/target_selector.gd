@@ -4,8 +4,13 @@ extends Node
 signal target_changed(snapshot: Dictionary)
 signal mode_changed(mode: String, reason: String)
 
+## Soft auto-aim reach and height gate.
 const MAX_RANGE := 8.0
 const MAX_HEIGHT_DELTA := 2.0
+## Hard lock reach: two thirds of the 22 m arena, so a held lock finds enemies across most of the map.
+const LOCK_RANGE := 15.0
+## A held lock survives the player's own jump (and a launched enemy): only a clear vertical gap drops it.
+const LOCK_HEIGHT_DELTA := 7.0
 const MAX_CONE_DEG := 50.0
 const SCORE_TIE_EPSILON := 0.000001
 const LEAD_MARGIN := 0.10
@@ -112,14 +117,16 @@ func step_selection(tick: int, raw_aim: Vector3, commands: Array[StringName] = [
 			_selected_id = _locked_id
 			_last_reason = "successor_after_death"
 	for command in commands:
-		if command == &"target_lock":
+		if command == &"target_release":
 			if _locked_id > 0:
 				_locked_id = 0
 				_selected_id = 0
 				_clear_lead()
 				explicit_reason = "explicit_release"
 				_last_reason = explicit_reason
-			elif not _lock_invalidated_this_step:
+		elif command == &"target_lock":
+			# Hold-to-lock: acquiring never toggles. Release is its own command.
+			if _locked_id <= 0 and not _lock_invalidated_this_step:
 				var acquire := _best_lock(observations)
 				if not acquire.is_empty():
 					_locked_id = int(acquire["id"])
@@ -229,21 +236,23 @@ func _observe_candidates(raw_aim: Vector3) -> Array[Dictionary]:
 		var angle := rad_to_deg(_angle_between(raw_aim, bearing)) if finite_position else 180.0
 		var viewport: Dictionary = _camera.get_viewport_observation(position) if live and is_instance_valid(_camera) and _camera.has_method("get_viewport_observation") else {"on_screen": false, "behind": true}
 		var los := false
-		if live and is_instance_valid(_origin) and _origin.is_inside_tree() and _origin.global_position.is_finite() and is_instance_valid(_camera) and bool(viewport.get("on_screen", false)) and not bool(viewport.get("behind", false)) and distance <= MAX_RANGE and absf(position.y - _origin.global_position.y) <= MAX_HEIGHT_DELTA:
+		if live and is_instance_valid(_origin) and _origin.is_inside_tree() and _origin.global_position.is_finite() and is_instance_valid(_camera) and bool(viewport.get("on_screen", false)) and not bool(viewport.get("behind", false)) and distance <= LOCK_RANGE and absf(position.y - _origin.global_position.y) <= LOCK_HEIGHT_DELTA:
 			_ray_count += 1
 			los = _has_line_of_sight(position)
 		if not finite_position: global_reason = "invalid_position"
 		elif not live: global_reason = "dead_or_disabled"
 		elif bool(viewport.get("behind", false)): global_reason = "behind_camera"
 		elif not bool(viewport.get("on_screen", false)): global_reason = "off_screen"
-		elif distance > MAX_RANGE: global_reason = "out_of_range"
-		elif absf(position.y - _origin.global_position.y) > MAX_HEIGHT_DELTA: global_reason = "height_out_of_range"
+		elif distance > LOCK_RANGE: global_reason = "out_of_range"
+		elif absf(position.y - _origin.global_position.y) > LOCK_HEIGHT_DELTA: global_reason = "height_out_of_range"
 		elif not los: global_reason = "blocked_los"
 		var globally_eligible := global_reason == "eligible"
 		if not globally_eligible: soft_reason = global_reason
+		elif distance > MAX_RANGE: soft_reason = "out_of_range"
+		elif absf(position.y - _origin.global_position.y) > MAX_HEIGHT_DELTA: soft_reason = "height_out_of_range"
 		elif angle > MAX_CONE_DEG: soft_reason = "outside_intent_cone"
-		var soft_eligible := globally_eligible and angle <= MAX_CONE_DEG
-		var score := 0.75 * (1.0 - angle / MAX_CONE_DEG) + 0.25 * (1.0 - distance / MAX_RANGE) if globally_eligible else -1.0
+		var soft_eligible := globally_eligible and soft_reason == "eligible"
+		var score := 0.75 * (1.0 - angle / MAX_CONE_DEG) + 0.25 * (1.0 - minf(distance, MAX_RANGE) / MAX_RANGE) if globally_eligible else -1.0
 		observations.append({"id": id, "score": score, "angle": angle, "distance": distance, "bearing": bearing, "soft_eligible": soft_eligible, "globally_eligible": globally_eligible, "soft_reason": soft_reason, "global_reason": global_reason})
 	return observations
 

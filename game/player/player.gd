@@ -424,8 +424,12 @@ func _step_optional_targeting() -> bool:
 		return false
 	var commands: Array[StringName] = []
 	if not _dead:
+		# Lock is a held button: press acquires, release drops it.
 		while _consume_edge(&"target_lock"):
 			commands.append(&"target_lock")
+		while _consume_edge(&"target_lock", "released"):
+			if not collector.get_held(&"target_lock"):
+				commands.append(&"target_release")
 		while _consume_edge(&"target_switch"):
 			commands.append(&"target_switch")
 	_targeting.step_selection(physics_tick, motor.facing, commands)
@@ -450,6 +454,9 @@ func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3
 	_latched_facing_instance = instance
 	if combat_extras:
 		return _combat_aim_and_lunge(action, instance, raw)
+	var lock_dir := _lock_facing()
+	if lock_dir != Vector3.ZERO and action != null:
+		return lock_dir
 	if action == null or not _target_available or action.max_correction_degrees <= 0.0 or not _turn_window_open(action, float(snapshot.get("elapsed_seconds", 0.0))):
 		return raw
 	return _targeting.soft_attack_facing(raw, action.max_correction_degrees)
@@ -472,17 +479,23 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		_lunge_speed = lunge / maxf(action.startup_seconds - 1.0 / 60.0, 0.02)
 	return aim.facing
 
-## Direction for a released charge: held stick, else locked target, else current facing.
+## Flat direction to the hard-locked target, or ZERO without one. While locked, attacks and shots face it.
+func _lock_facing() -> Vector3:
+	var locked := _targeting.locked_candidate()
+	if locked == null:
+		return Vector3.ZERO
+	var to := locked.global_position - motor.global_position
+	to.y = 0.0
+	return to.normalized() if to.length_squared() > 0.000001 else Vector3.ZERO
+
+## Direction for a released charge: locked target, else held stick, else current facing.
 func _release_facing() -> Vector3:
+	var lock_dir := _lock_facing()
+	if lock_dir != Vector3.ZERO:
+		return lock_dir
 	var dir := _world_direction()
 	if dir.length_squared() > 0.000001:
 		return dir.normalized()
-	var locked := _targeting.locked_candidate()
-	if locked != null:
-		var to := locked.global_position - motor.global_position
-		to.y = 0.0
-		if to.length_squared() > 0.000001:
-			return to.normalized()
 	return _horizontal_facing(motor.facing)
 
 func _turn_window_open(action: CombatAction, elapsed: float) -> bool:
@@ -641,9 +654,9 @@ func _world_direction() -> Vector3:
 	world.y = 0.0
 	return world.limit_length(1.0)
 
-func _consume_edge(action: StringName) -> bool:
+func _consume_edge(action: StringName, edge_type: String = "pressed") -> bool:
 	var tick := int(collector.get("collector_tick"))
-	return not collector.consume_edge(action, "pressed", tick - EDGE_WINDOW_TICKS, tick).is_empty()
+	return not collector.consume_edge(action, edge_type, tick - EDGE_WINDOW_TICKS, tick).is_empty()
 
 ## Startup + active are committed. Recovery opens to dodge/guard at a hit or whiff cancel point.
 func _can_interrupt_action() -> bool:
@@ -890,12 +903,16 @@ func _action_request(dir: Vector3) -> Dictionary:
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	if phase == "startup":
 		if _charge_frozen:
+			var charge_lock := _lock_facing()
+			if charge_lock != Vector3.ZERO:
+				return {"velocity": Vector3.ZERO, "facing": charge_lock}
 			return {"velocity": Vector3.ZERO, "facing": dir.normalized()} if dir != Vector3.ZERO else {"velocity": Vector3.ZERO}
 		if _lunge_speed > 0.0 and action_runner.instance_id == _lunge_instance:
 			return {"velocity": _lunge_dir * _lunge_speed}
 		if dir == Vector3.ZERO:
 			return {"velocity": Vector3.ZERO}
-		return {"velocity": dir * motor.locomotion_speed * STARTUP_STEER_FACTOR, "facing": dir}
+		var steer_lock := _lock_facing()
+		return {"velocity": dir * motor.locomotion_speed * STARTUP_STEER_FACTOR, "facing": steer_lock if steer_lock != Vector3.ZERO else dir}
 	if phase == "active":
 		if action.active_move_factor > 0.0 and dir != Vector3.ZERO:
 			return {"velocity": dir * motor.locomotion_speed * action.active_move_factor}

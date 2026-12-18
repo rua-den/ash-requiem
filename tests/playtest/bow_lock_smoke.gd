@@ -208,7 +208,7 @@ func _trial_lost() -> Dictionary:
 	_player.set_target_candidates([g])
 	_selector.set("_locked_id", sid)
 	await _frames(4)
-	g.global_position = Vector3(0, 0, -12.0)
+	g.global_position = Vector3(0, 0, -20.0)
 	await _frames(3)
 	var before := _logs.size()
 	_tap(KEY_J)

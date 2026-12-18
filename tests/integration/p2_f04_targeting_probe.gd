@@ -57,24 +57,36 @@ func run_fixture(_seed: int) -> Dictionary:
 	c.position = Vector3(0.0, 0.9, -8.0)
 	var range_edge: Dictionary = selector.step_selection(4, Vector3(0.0, 0.0, -1.0))
 	var range_row: Dictionary = _row(range_edge, 3)
-	_check(failures, "P2-F04-T02", String(range_row.get("global_reason", "")) == "eligible", "8m candidate remains globally eligible")
+	_check(failures, "P2-F04-T02", String(range_row.get("global_reason", "")) == "eligible" and bool(range_row.get("soft_eligible", false)), "8m candidate is soft and globally eligible")
 	assertions += 1
 	c.position = Vector3(0.0, 0.9, -8.001)
-	var range_outside: Dictionary = selector.step_selection(5, Vector3(0.0, 0.0, -1.0))
-	_check(failures, "P2-F04-T02", String(_row(range_outside, 3).get("global_reason", "")) == "out_of_range", "just outside 8m rejected")
+	var soft_outside: Dictionary = selector.step_selection(5, Vector3(0.0, 0.0, -1.0))
+	var soft_row := _row(soft_outside, 3)
+	_check(failures, "P2-F04-T02", String(soft_row.get("global_reason", "")) == "eligible" and not bool(soft_row.get("soft_eligible", true))
+		and String(soft_row.get("soft_reason", "")) == "out_of_range", "just outside 8m leaves soft aim but stays lockable")
+	assertions += 1
+	c.position = Vector3(0.0, 0.9, -15.001)
+	var range_outside: Dictionary = selector.step_selection(6, Vector3(0.0, 0.0, -1.0))
+	_check(failures, "P2-F04-T02", String(_row(range_outside, 3).get("global_reason", "")) in ["out_of_range", "off_screen"], "just outside the 15m lock range rejected (off screen counts)")
 	assertions += 1
 	c.position = Vector3(0.0, 3.0, -4.0)
-	var height_outside: Dictionary = selector.step_selection(6, Vector3(0.0, 0.0, -1.0))
-	_check(failures, "P2-F04-T02", String(_row(height_outside, 3).get("global_reason", "")) == "height_out_of_range", "height delta above 2m rejected")
+	var jump_gap: Dictionary = selector.step_selection(7, Vector3(0.0, 0.0, -1.0))
+	var jump_row := _row(jump_gap, 3)
+	_check(failures, "P2-F04-T02", String(jump_row.get("global_reason", "")) == "eligible" and String(jump_row.get("soft_reason", "")) == "height_out_of_range",
+		"height delta above 2m leaves soft aim but a lock survives a jump")
+	assertions += 1
+	c.position = Vector3(0.0, 9.0, -4.0)
+	var height_outside: Dictionary = selector.step_selection(8, Vector3(0.0, 0.0, -1.0))
+	_check(failures, "P2-F04-T02", String(_row(height_outside, 3).get("global_reason", "")) in ["height_out_of_range", "off_screen"], "height delta above 7m rejected (off screen counts)")
 	assertions += 1
 	var edge_angle := deg_to_rad(50.0)
 	c.position = Vector3(sin(edge_angle) * 4.0, 0.9, -cos(edge_angle) * 4.0)
-	var cone_edge: Dictionary = selector.step_selection(7, Vector3(0.0, 0.0, -1.0))
+	var cone_edge: Dictionary = selector.step_selection(9, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T02", bool(_row(cone_edge, 3).get("soft_eligible", false)), "50 degree cone edge accepted")
 	assertions += 1
 	var outside_angle := deg_to_rad(50.01)
 	c.position = Vector3(sin(outside_angle) * 4.0, 0.9, -cos(outside_angle) * 4.0)
-	var cone_outside: Dictionary = selector.step_selection(8, Vector3(0.0, 0.0, -1.0))
+	var cone_outside: Dictionary = selector.step_selection(10, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T02", not bool(_row(cone_outside, 3).get("soft_eligible", true)), "just outside 50 degree cone rejected")
 	assertions += 1
 	c.position = Vector3(-1.69, 0.9, -3.63)
@@ -82,17 +94,17 @@ func run_fixture(_seed: int) -> Dictionary:
 	a.position = Vector3(0.0, 0.9, -4.0)
 	b.position = Vector3(0.0, 0.9, -4.00002)
 	selector.configure(origin, camera, [b, a, c])
-	var tie_reversed: Dictionary = selector.step_selection(9, Vector3(0.0, 0.0, -1.0))
+	var tie_reversed: Dictionary = selector.step_selection(11, Vector3(0.0, 0.0, -1.0))
 	var tie_delta := absf(float(_row(tie_reversed, 1).get("score", 0.0)) - float(_row(tie_reversed, 2).get("score", 0.0)))
 	_check(failures, "P2-F04-T03", int(tie_reversed["selected_id"]) == 1 and tie_delta <= 0.000001, "near tie picks lower ID in reversed roster delta=%f" % tie_delta)
 	assertions += 1
 	selector.configure(origin, camera, [a, b, c])
-	var tie_forward: Dictionary = selector.step_selection(10, Vector3(0.0, 0.0, -1.0))
+	var tie_forward: Dictionary = selector.step_selection(12, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T03", int(tie_forward["selected_id"]) == 1, "near tie picks lower ID in forward roster")
 	assertions += 1
 	a.position = Vector3(0.0, 0.9, -4.00007)
 	selector.reset_selection()
-	var outside_tie: Dictionary = selector.step_selection(11, Vector3(0.0, 0.0, -1.0))
+	var outside_tie: Dictionary = selector.step_selection(13, Vector3(0.0, 0.0, -1.0))
 	var outside_delta := absf(float(_row(outside_tie, 1).get("score", 0.0)) - float(_row(outside_tie, 2).get("score", 0.0)))
 	_check(failures, "P2-F04-T03", int(outside_tie["selected_id"]) == 2 and outside_delta > 0.0000015, "outside epsilon picks higher score delta=%f" % outside_delta)
 	assertions += 1
@@ -102,12 +114,12 @@ func run_fixture(_seed: int) -> Dictionary:
 
 	# Duplicate positive stable IDs are fail-closed rather than order-dependent.
 	c.stable_id = 1
-	var duplicate_ids: Dictionary = selector.step_selection(12, Vector3(0.0, 0.0, -1.0))
+	var duplicate_ids: Dictionary = selector.step_selection(14, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T03", int(duplicate_ids["selected_id"]) != 1 and String(_row(duplicate_ids, 1).get("global_reason", "")) == "duplicate_stable_id", "duplicate stable ID excluded selected=%d" % int(duplicate_ids["selected_id"]))
 	assertions += 1
 	c.stable_id = 3
 	c.position = Vector3.INF
-	var invalid_position: Dictionary = selector.step_selection(13, Vector3(0.0, 0.0, -1.0))
+	var invalid_position: Dictionary = selector.step_selection(15, Vector3(0.0, 0.0, -1.0))
 	var invalid_row := _row(invalid_position, 3)
 	var invalid_distance := float(invalid_row.get("distance", NAN))
 	var invalid_angle := float(invalid_row.get("angle", NAN))
@@ -116,12 +128,12 @@ func run_fixture(_seed: int) -> Dictionary:
 	assertions += 1
 	c.position = Vector3(-1.69, 0.9, -3.63)
 	a.enabled = false
-	var fallback: Dictionary = selector.step_selection(14, Vector3(0.0, 0.0, -1.0))
+	var fallback: Dictionary = selector.step_selection(16, Vector3(0.0, 0.0, -1.0))
 	_check(failures, "P2-F04-T03", int(fallback["selected_id"]) != 1 and (String(fallback["reason"]).contains("fallback") or String(fallback["reason"]).contains("loss")), "disabled incumbent immediately falls back id=%d reason=%s" % [int(fallback["selected_id"]), String(fallback["reason"])])
 	assertions += 1
 	a.enabled = true
 	b.enabled = false
-	var fresh: Dictionary = selector.step_selection(15, Vector3(1.69, 0.0, -3.63))
+	var fresh: Dictionary = selector.step_selection(17, Vector3(1.69, 0.0, -3.63))
 	_check(failures, "P2-F04-T03", int(fresh["selected_id"]) == 1, "legal candidate recovers id=%d reason=%s" % [int(fresh["selected_id"]), String(fresh["reason"])])
 	assertions += 1
 	b.enabled = true
@@ -151,7 +163,8 @@ func run_fixture(_seed: int) -> Dictionary:
 	var cycled: Dictionary = selector.step_selection(22, Vector3(1.0, 0.0, 0.0), switch_command)
 	_check(failures, "P2-F04-T05", int(cycled["locked_id"]) != int(acquired["locked_id"]) and cycled["reason"] == "explicit_cycle", "stable lock cycle")
 	assertions += 1
-	var released: Dictionary = selector.step_selection(23, Vector3(1.0, 0.0, 0.0), lock_command)
+	var release_command: Array[StringName] = [&"target_release"]
+	var released: Dictionary = selector.step_selection(23, Vector3(1.0, 0.0, 0.0), release_command)
 	_check(failures, "P2-F04-T05", int(released["locked_id"]) == 0 and released["reason"] == "explicit_release", "explicit release")
 	assertions += 1
 	var relocked: Dictionary = selector.step_selection(24, Vector3.FORWARD, lock_command)
@@ -169,7 +182,7 @@ func run_fixture(_seed: int) -> Dictionary:
 		and int(successor["locked_id"]) != int(a.stable_id) and successor["reason"] == "successor_after_death",
 		"explicit defeat transfers to the next valid enemy")
 	assertions += 1
-	var dropped: Dictionary = selector.step_selection(28, Vector3.FORWARD, lock_command)
+	var dropped: Dictionary = selector.step_selection(28, Vector3.FORWARD, release_command)
 	_check(failures, "P2-F04-T05", int(dropped["locked_id"]) == 0 and dropped["reason"] == "explicit_release", "explicit release drops a successor lock for good")
 	assertions += 1
 	a.alive = true

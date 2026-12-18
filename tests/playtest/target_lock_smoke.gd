@@ -42,6 +42,14 @@ func _trace_selection(checkpoint: String) -> void:
 		"resolved_aim": _trace_vector(selection.get("resolved_aim", Vector3.ZERO)),
 	})
 
+## Lock is a held button: a fresh press acquires (releasing first so the edge is new), `_lock_up` drops it.
+func _lock_down() -> void:
+	_key(_bound(&"target_lock"), false)
+	_key(_bound(&"target_lock"), true)
+
+func _lock_up() -> void:
+	_key(_bound(&"target_lock"), false)
+
 func _trace_release(checkpoint: String) -> void:
 	if not _trace_enabled:
 		return
@@ -94,7 +102,7 @@ func _run() -> void:
 	var arena_selector: AshTargetSelector = _arena.get("selector")
 	_check(arena_selector != null and _player.get("_target_selector") == arena_selector, "arena wires the selector into the player")
 	_trace_selection("soft_selection")
-	_tap(_bound(&"target_lock"))
+	_lock_down()
 	await _frames(4)
 	var id_a := int(a.get("stable_id"))
 	var id_b := int(b.get("stable_id"))
@@ -132,14 +140,14 @@ func _run() -> void:
 	_place(b, Vector3(2, 0, -4))
 	await _frames(2)
 	# release / reacquire
-	_tap(_bound(&"target_lock"))
+	_lock_down()
 	await _frames(4)
 	var before_off := _locked()
-	_tap(_bound(&"target_lock"))
+	_lock_up()
 	await _frames(4)
-	_check(before_off != 0 and _locked() == 0, "second press releases the lock")
+	_check(before_off != 0 and _locked() == 0, "releasing the held lock button drops the lock")
 	_trace_selection("release")
-	_tap(_bound(&"target_lock"))
+	_lock_down()
 	await _frames(4)
 	var cur := _locked()
 	_check(cur == id_b, "reacquire picks the enemy in range (%d)" % cur)
@@ -166,9 +174,9 @@ func _run() -> void:
 	await _frames(2)
 	if _locked() != 0:
 		# Keep this probe meaningful on the unfixed baseline even after the despawn check fails.
-		_tap(_bound(&"target_lock"))
+		_lock_up()
 		await _frames(4)
-	_tap(_bound(&"target_lock"))
+	_lock_down()
 	await _frames(4)
 	var next_id := int(next_grunt.get("stable_id"))
 	_check(next_id != id_b and _locked() == next_id, "explicit lock acquires new spawn id (%d)" % _locked())
@@ -229,7 +237,7 @@ func _slam_defeat_transfer() -> void:
 			slam_lock_events.append(data)
 	_player.weapon_log.connect(record_lock)
 	await _frames(5)
-	_tap(_bound(&"target_lock"))
+	_lock_down()
 	await _frames(3)
 	_check(_locked() == victim.stable_id, "slam probe hard-locks the nearer victim")
 
@@ -287,7 +295,7 @@ func _melee_aim(a: Node3D, b: Node3D) -> void:
 	_place(a, Vector3(0, 0, -20))
 	_place(b, Vector3(0, 0, -2.2))
 	await _frames(4)
-	_tap(_bound(&"target_lock"))
+	_lock_down()
 	await _frames(2)
 	var locked_id := int(b.get("stable_id"))
 	_check(_locked() == locked_id, "melee probe acquired lock before adding competitor")
@@ -302,6 +310,37 @@ func _melee_aim(a: Node3D, b: Node3D) -> void:
 	_place(b, Vector3(0, 0, 0.8))
 	await _frames(4)
 	await _trace_melee_swing("near_blocker_suppresses_lunge", offset.normalized(), 0, false)
+	await _hold_lock_checks(a, b)
+
+## Hold-to-lock: long reach, survives a jump, and attacks keep facing the target against the stick.
+func _hold_lock_checks(a: Node3D, b: Node3D) -> void:
+	_reset_melee_aim()
+	_lock_up()
+	await _frames(2)
+	_place(b, Vector3(0, 0, -40))
+	_place(a, Vector3(0, 0, -12.0))
+	await _frames(4)
+	_lock_down()
+	await _frames(4)
+	_check(_locked() == int(a.get("stable_id")), "held lock reaches an enemy 12 m away, beyond soft range (%d)" % _locked())
+	# A jump lifts the player well above the 2 m soft height gate; the lock must not drop.
+	_player.motor.global_position += Vector3(0, 4.0, 0)
+	await _frames(3)
+	_check(_locked() == int(a.get("stable_id")), "lock survives the player being 4 m above the target (%d)" % _locked())
+	_player.motor.global_position -= Vector3(0, 4.0, 0)
+	await _frames(2)
+	# Stick points right while locked on an enemy straight ahead: the swing still faces the enemy.
+	_place(a, Vector3(0, 0, -3.0))
+	await _frames(3)
+	_key(_bound(&"move_right"), true)
+	await _frames(2)
+	_tap(_bound(&"attack"))
+	await _frames(4)
+	_key(_bound(&"move_right"), false)
+	_check(_player.motor.facing.dot(Vector3.FORWARD) > 0.95, "locked swing faces the target, not the stick %s" % str(_player.motor.facing))
+	_lock_up()
+	await _frames(2)
+	_check(_locked() == 0, "releasing the held button ends the lock")
 
 func _trace_melee_swing(checkpoint: String, expected_facing: Vector3, expected_lock: int, should_lunge: bool) -> void:
 	var start: Vector3 = _player.motor.global_position

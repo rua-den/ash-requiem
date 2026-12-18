@@ -6,7 +6,7 @@ const ACTIONS: Array[StringName] = [&"attack", &"dodge", &"target_lock"]
 const PROMPTS: Dictionary = {
 	&"attack": "Land an attack",
 	&"dodge": "Roll out of the warning before the gold flash",
-	&"target_lock": "Lock onto a nearby enemy",
+	&"target_lock": "Hold to lock onto an enemy",
 }
 const SUCCESSES: Dictionary = {
 	&"attack": "Hit landed",
