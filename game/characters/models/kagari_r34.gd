@@ -3,7 +3,9 @@ extends SuperheroCharacterModel
 
 func _ready() -> void:
 	# The roster loads all SkinDef scenes. Delay the large model until R34 is displayed.
+	var started := Time.get_ticks_usec()
 	model = load("res://game/characters/models/kagari_r34/motion.gltf") as PackedScene
+	PlaytestLogger.note_model_load("kagari_r34", float(Time.get_ticks_usec() - started) / 1000.0)
 	super._ready()
 
 func _bind_rig(instance: Node3D) -> void:

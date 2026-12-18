@@ -302,6 +302,13 @@ func _run() -> void:
 	var revision := PlaytestLogger._source_revision()
 	_check(header.get("event") == "session_start" and (revision.is_empty() or header.get("source_head") == revision),
 		"automatic header keeps source build provenance")
+	_check(String(header.get("character", "")) != "" and String(header.get("skin", "")) != "",
+		"session_start names the fighter and skin")
+	PlaytestLogger.note_model_load("smoke_model", 12.34)
+	var found_load := false
+	for row in _rows(first_path):
+		found_load = found_load or (row.get("event") == "model_load" and row.get("model") == "smoke_model" and is_equal_approx(float(row.get("load_ms", 0)), 12.3))
+	_check(found_load, "model_load is written with its load time")
 	_key(KEY_ESCAPE, true)
 	for _frame in 3:
 		await process_frame

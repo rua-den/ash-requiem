@@ -13,7 +13,7 @@ const REPO_EVENTS := [
 	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
 	"grunt_killed", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
 	"dodge_denied", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
-	"weapon_switch", "weapon_charge_release",
+	"weapon_switch", "weapon_charge_release", "model_load",
 ]
 const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name",
 	"key", "physical_keycode", "keycode", "unicode", "device_name", "hardware_id"]
@@ -26,6 +26,9 @@ static var log_dir := LOG_DIR
 ## Only explicit test fixtures may opt in while headless or running a script.
 static var repo_checkout_fixture := ""
 static var _serial := 0
+## Model loads that finish before a logger exists (menu previews) wait here; the live logger writes them.
+static var _pending_loads: Array[Dictionary] = []
+static var _live: PlaytestLogger = null
 const SAMPLE_INTERVAL := 1.0
 const PERF_RENDERER_METHODS := ["forward_plus", "mobile", "gl_compatibility"]
 const PERF_RENDERER_DRIVERS := ["vulkan", "d3d12", "metal", "opengl3", "opengl3_es", "opengl3_angle"]
@@ -93,14 +96,32 @@ func _ready() -> void:
 	var header := {"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
 		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
 		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
+	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
+	if def != null:
+		header["character"] = String(def.id)
+		var skin := SkinRegistry.resolve(def)
+		if skin != null:
+			header["skin"] = String(skin.id)
 	var revision := _source_revision()
 	if not revision.is_empty():
 		header["source_head"] = revision
 	_write(header)
+	_live = self
+	for pending in _pending_loads:
+		_write(pending)
+	_pending_loads.clear()
 	if _file != null:
 		_file.flush()
 	if _repo_file != null:
 		print("PLAYTEST_REPO_LOG %s" % repo_log_path)
+
+## Presentation code reports a synchronous asset load so hitches can be matched to it. `ms` is wall time of the load.
+static func note_model_load(model_id: String, ms: float) -> void:
+	var row := {"event": "model_load", "model": model_id, "load_ms": snappedf(ms, 0.1)}
+	if _live != null and is_instance_valid(_live):
+		_live._write(row)
+	elif _pending_loads.size() < 16:
+		_pending_loads.append(row)
 
 ## Read HEAD locally when the editor runs from a Git checkout. No shell, credentials, or network.
 static func _source_revision() -> String:
@@ -580,6 +601,8 @@ func _on_player_died() -> void:
 	_write({"event": "player_died", "wave": int(arena.get("wave")), "kills": int(arena.get("kills"))})
 
 func _exit_tree() -> void:
+	if _live == self:
+		_live = null
 	if _file == null and _repo_file == null:
 		return
 	_write({"event": "session_end", "summary": _summary()})
