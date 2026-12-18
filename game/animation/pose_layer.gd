@@ -29,6 +29,8 @@ var launcher_twist := 0.0
 var launcher_elbow_right := 0.0
 var launcher_elbow_left := 0.0
 var launcher_leg := Vector3.ZERO
+## Same three angles for the left leg (spin kick).
+var launcher_leg_left := Vector3.ZERO
 ## Leg locomotion override: while the body clip holds the legs still (guard stance, attack clips) the animator hands the
 ## layer a walk/run clip, its clock and a 0..1 target; the layer replaces the leg bones with that clip's pose, faded by weight.
 var leg_clip: Animation
@@ -49,6 +51,9 @@ var _fore_left := -1
 var _thigh_right := -1
 var _calf_right := -1
 var _foot_right := -1
+var _thigh_left := -1
+var _calf_left := -1
+var _foot_left := -1
 var _snap_rot: Array[Quaternion] = []
 var _snap_pos: Array[Vector3] = []
 var _out_rot: Array[Quaternion] = []
@@ -79,6 +84,9 @@ func _ready() -> void:
 	_thigh_right = _skeleton.find_bone("thigh_r" if ue else "upperleg.r")
 	_calf_right = _skeleton.find_bone("calf_r" if ue else "lowerleg.r")
 	_foot_right = _skeleton.find_bone("foot_r" if ue else "foot.r")
+	_thigh_left = _skeleton.find_bone("thigh_l" if ue else "upperleg.l")
+	_calf_left = _skeleton.find_bone("calf_l" if ue else "lowerleg.l")
+	_foot_left = _skeleton.find_bone("foot_l" if ue else "foot.l")
 	for root_name in (["thigh_l", "thigh_r"] if ue else ["upperleg.l", "upperleg.r"]):
 		var root_bone := _skeleton.find_bone(root_name)
 		if root_bone < 0:
@@ -154,6 +162,7 @@ func clear_launcher() -> void:
 	launcher_elbow_right = 0.0
 	launcher_elbow_left = 0.0
 	launcher_leg = Vector3.ZERO
+	launcher_leg_left = Vector3.ZERO
 
 func cancel() -> void:
 	_blend_left = 0.0
@@ -225,6 +234,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	_lift_arm(_thigh_right, Vector3(launcher_leg.x, 0.0, 0.0))
 	_lift_arm(_calf_right, Vector3(launcher_leg.y, 0.0, 0.0))
 	_lift_arm(_foot_right, Vector3(launcher_leg.z, 0.0, 0.0))
+	_lift_arm(_thigh_left, Vector3(launcher_leg_left.x, 0.0, 0.0))
+	_lift_arm(_calf_left, Vector3(launcher_leg_left.y, 0.0, 0.0))
+	_lift_arm(_foot_left, Vector3(launcher_leg_left.z, 0.0, 0.0))
 	# Remember what is shown: the next crossfade starts from here.
 	if _out_rot.size() != count:
 		_out_rot.resize(count)

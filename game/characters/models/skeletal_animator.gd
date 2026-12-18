@@ -42,7 +42,22 @@ const LAUNCH_POSES := {
 	&"twin_rise": [Vector3(-127, -9, -29), Vector3(-109, 10, 28), -6.0, -0.33],
 	&"chain_snap": [Vector3(-111, -16, -39), Vector3(-38, 7, 22), -8.0, -0.27],
 	&"free_hand": [Vector3(-127, 8, -6), Vector3(-15, 0, 29), -12.0, 0.0],
+	&"spin_kick": [Vector3(-34, 0, -24), Vector3(-30, 0, 24), -8.0, 0.0],
+	&"axe_kick": [Vector3(-62, 6, -26), Vector3(-48, 8, 24), -6.0, 0.0],
+	&"uppercut": [Vector3(-127, 8, -6), Vector3(-15, 0, 29), -12.0, 0.0],
 }
+## Actions whose body is posed through the launcher layer (arms, chest twist and one leg driven on the bones) instead of a
+## punch clip: the gauntlet chain's high kick (right leg), spin kick (left leg), overhead axe kick (right heel drop) and
+## rising uppercut. Style names are LAUNCH_POSES rows; KICK_LEG says which leg kicks and how far the chest twists.
+const CHAIN_POSES := {
+	&"gauntlets_light_3": &"high_kick", &"gauntlets_light_4": &"spin_kick",
+	&"gauntlets_chain_axe_kick": &"axe_kick", &"gauntlets_chain_uppercut": &"uppercut",
+}
+const KICK_LEG := {&"high_kick": &"right", &"axe_kick": &"right", &"spin_kick": &"left"}
+const TWIST_SCALE := {&"spin_kick": 3.2}
+## Overhead heel drop: [thigh, knee, ankle] raised straight up, held, then dropped through contact.
+const AXE_RAISED := Vector3(-168, 6, -12)
+const AXE_DROP := Vector3(-52, 8, -8)
 const LAUNCH_CHAMBER := Vector3(19, 0, -9)
 const LAUNCH_OFF_CHAMBER := Vector3(-9, 0, 10)
 ## [thigh lift, knee fold, ankle extension] in skeleton space. Left foot stays the planted pivot.
@@ -231,7 +246,7 @@ func _drive_legs(label: String, vel: Vector3) -> void:
 	var flat := Vector3(vel.x, 0.0, vel.z)
 	var speed := flat.length()
 	var min_speed := AshAnimTuning.LEG_MOVE_SPEED if guard else AshAnimTuning.LEG_ATTACK_SPEED
-	if not (guard or attack) or speed < min_speed or label == "attack:launcher" or _rig_drives_attack():
+	if not (guard or attack) or speed < min_speed or _launcher_override or _rig_drives_attack():
 		pose_layer.leg_target = 0.0
 		return
 	var names := _leg_clips()
@@ -273,8 +288,18 @@ static func launcher_progress(action: CombatAction, elapsed: float) -> float:
 static func launcher_rise(progress: float) -> float:
 	return smoothstep(0.18, LAUNCH_CONTACT, progress) * (1.0 - smoothstep(LAUNCH_APEX, 0.98, progress))
 
+## Launcher-layer pose style for this state label, or &"" when the body plays a clip.
+func _launcher_style(label: String) -> StringName:
+	if label == "attack:launcher":
+		var weapon: WeaponDef = _player.call("active_weapon") as WeaponDef if _player.has_method("active_weapon") else null
+		return weapon.launcher_pose if weapon != null else &"rising_cut"
+	if label.begins_with("attack:"):
+		return CHAIN_POSES.get(StringName(label.substr(7)), &"") as StringName
+	return &""
+
 func _try_launcher(label: String, idle_clip: String) -> bool:
-	if label != "attack:launcher":
+	var style := _launcher_style(label)
+	if style == &"":
 		if _launcher_override:
 			_launcher_override = false
 			launcher_axis = Vector3.ZERO
@@ -288,8 +313,6 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	var runner: ActionRunner = _player.get("action_runner") as ActionRunner
 	if runner == null or runner.current_action == null:
 		return false
-	var weapon: WeaponDef = _player.call("active_weapon") as WeaponDef if _player.has_method("active_weapon") else null
-	var style: StringName = weapon.launcher_pose if weapon != null else &"rising_cut"
 	var rows: Array = LAUNCH_POSES.get(style, LAUNCH_POSES[&"rising_cut"])
 	if not _launcher_override:
 		_play(idle_clip, K_ATTACK, 0.0, true)
@@ -304,15 +327,34 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	pose_layer.launcher_left = LAUNCH_OFF_CHAMBER * prepare + (rows[1] as Vector3) * rise
 	pose_layer.launcher_chest = 14.0 * prepare + float(rows[2]) * rise
 	var unwind := smoothstep(0.14, LAUNCH_CONTACT, progress) * (1.0 - smoothstep(LAUNCH_APEX, 0.92, progress))
-	pose_layer.launcher_twist = -17.0 * prepare + 19.0 * unwind
+	var twist_scale: float = TWIST_SCALE.get(style, 1.0)
+	pose_layer.launcher_twist = (-17.0 * prepare + 19.0 * unwind) * twist_scale
 	pose_layer.launcher_elbow_right = -24.0 * prepare + 25.0 * rise
 	pose_layer.launcher_elbow_left = -14.0 * prepare + 12.0 * rise
-	pose_layer.launcher_leg = _launcher_kick(progress) if style == &"high_kick" else Vector3.ZERO
+	var kick := _kick_for(style, progress)
+	var left: bool = KICK_LEG.get(style, &"right") == &"left"
+	pose_layer.launcher_leg = Vector3.ZERO if left else kick
+	pose_layer.launcher_leg_left = kick if left else Vector3.ZERO
 	var sweep := float(rows[3])
 	launcher_weight = maxf(prepare, rise) if not is_zero_approx(sweep) else 0.0
 	launcher_axis = Vector3(sweep, lerpf(-0.7, 0.92, rise), lerpf(0.45, 0.42, rise)).normalized()
 	launcher_off_axis = Vector3(-sweep, lerpf(-0.54, 0.84, rise), 0.54).normalized() if style == &"twin_rise" else Vector3.ZERO
 	return true
+
+static func _kick_for(style: StringName, progress: float) -> Vector3:
+	if style == &"axe_kick":
+		return _axe_kick(progress)
+	return _launcher_kick(progress) if KICK_LEG.has(style) else Vector3.ZERO
+
+## Raise the heel overhead, hold, drop through contact, recover.
+static func _axe_kick(progress: float) -> Vector3:
+	if progress <= 0.3:
+		return Vector3.ZERO.lerp(AXE_RAISED, smoothstep(0.0, 0.3, progress))
+	if progress <= LAUNCH_CONTACT:
+		return AXE_RAISED
+	if progress <= LAUNCH_ACTIVE_END:
+		return AXE_RAISED.lerp(AXE_DROP, smoothstep(LAUNCH_CONTACT, LAUNCH_APEX, progress))
+	return AXE_DROP.lerp(Vector3.ZERO, smoothstep(LAUNCH_ACTIVE_END, 0.98, progress))
 
 ## Four continuous beats: chamber, drive through contact, recoil under control, plant.
 static func _launcher_kick(progress: float) -> Vector3:
