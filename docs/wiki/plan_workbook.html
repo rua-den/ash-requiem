@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASH REQUIEM — Plan Workbook</title>
+<style>
+:root{--bg:#120e14;--panel:#1b151d;--panel2:#241b26;--line:#3a2b3c;--ink:#ece4d6;--muted:#a99aa8;--ember:#e8743b;--gold:#e6c27a;--ok:#6fbf8b;--warn:#e0a94a;--bad:#d9605a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0d0a0f;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;letter-spacing:.12em;color:var(--gold)}
+header .sp{flex:1}
+button,.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button:hover,.btn:hover{border-color:var(--ember)}
+button.primary{background:var(--ember);color:#1a0d06;border-color:var(--ember);font-weight:600}
+#status{font-size:12px;color:var(--muted)}
+#status.dirty{color:var(--warn)} #status.saved{color:var(--ok)}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 54px)}
+nav{border-right:1px solid var(--line);padding:12px;position:sticky;top:54px;align-self:start;height:calc(100vh - 54px);overflow:auto}
+nav a{display:block;padding:6px 8px;border-radius:6px;color:var(--muted);text-decoration:none;cursor:pointer}
+nav a:hover,nav a.on{background:var(--panel2);color:var(--ink)}
+nav .pct{float:right;font-size:11px;color:var(--muted)}
+main{padding:18px 26px 80px;max-width:1100px}
+section.track{display:none} section.track.on{display:block}
+h2{margin:0 0 4px;font-size:22px;color:var(--gold)}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.card h3{margin:0 0 6px;font-size:14px;color:var(--ember);text-transform:uppercase;letter-spacing:.08em}
+.hint{font-size:12px;color:var(--muted);margin:0 0 8px}
+textarea,input[type=text],select{width:100%;background:#0f0b11;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ember)}
+.rows .row{display:grid;gap:8px;align-items:start;margin-bottom:6px}
+.row.task{grid-template-columns:24px 1fr 110px 110px 30px}
+.row.q{grid-template-columns:1fr 1fr 30px}
+.row.ms{grid-template-columns:140px 1fr 1fr 110px 30px}
+.row.dec{grid-template-columns:110px 1fr 1fr 30px}
+.rows .row.hdr{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.x{padding:2px 0;color:var(--bad);border-color:transparent;background:none}
+.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.add{margin-top:4px;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:11px;color:var(--muted);margin-left:6px}
+.legend{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;height:auto}.two{grid-template-columns:1fr}.row.task,.row.q,.row.ms,.row.dec{grid-template-columns:1fr}}
+@media print{header,nav,.add,.x{display:none}.layout{display:block}section.track{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ASH REQUIEM · PLAN WORKBOOK</h1>
+  <span id="status">đang tải…</span>
+  <span class="sp"></span>
+  <button id="bImport">Nạp JSON</button>
+  <button id="bJson">Lưu JSON</button>
+  <button id="bMd">Xuất Markdown</button>
+  <button id="bReset">Về mẫu ban đầu</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Cách dùng: gõ vào các ô, trình duyệt tự lưu (localStorage, theo file này trên máy này).
+   "Lưu JSON" tải ash_plan.json: đặt vào docs/plan/ash_plan.json trong repo để Claude đọc và commit.
+   "Nạp JSON" nạp lại file đó (dùng khi đổi máy). "Xuất Markdown" cho bản đọc / dán vào docs.
+   Sửa mẫu (TEMPLATE) ngay bên dưới nếu muốn thêm track hoặc ô mới.
+   ============================================================ */
+const STORE = "ash_plan_workbook_v1";
+
+// field kinds: text (textarea), tasks, questions, milestones, decisions
+const TEMPLATE = {
+  version: 1,
+  tracks: [
+    { id:"vision", title:"1. Tầm nhìn & cấu trúc game", sub:"Campaign + roguelite: hai thứ này ghép với nhau thế nào?",
+      fields:[
+        {id:"pitch", kind:"text", label:"Pitch một đoạn", hint:"Game là gì, người chơi làm gì trong 30 giây đầu và 30 giờ sau.", value:""},
+        {id:"pillars", kind:"text", label:"Trụ cột (3 đến 5)", hint:"Ví dụ: combat dễ đọc theo không gian, Issen có rủi ro, build quyết định run, câu chuyện dẫn người chơi đi tiếp.", value:"1. Combat không gian dễ đọc, kỹ năng quyết định.\n2. Issen / guard chính xác, có rủi ro.\n3. Mỗi run khác nhau (roguelite).\n4. Campaign cho lý do đi tiếp (câu chuyện, vùng, boss)."},
+        {id:"structure", kind:"text", label:"Mô hình ghép campaign + roguelite (chọn hoặc viết mô hình riêng)", hint:"Gợi ý: (A) Campaign là chuỗi chương, mỗi chương là một run roguelite có boss cuối; (B) Hub + mission: mission là run ngắn, cốt truyện qua hub; (C) Roguelite lõi + 'chương' mở khoá bằng boss, story vào qua meta; (D) Campaign tuyến tính có level thiết kế tay, roguelite là chế độ riêng dùng chung combat và cây kỹ năng.", value:""},
+        {id:"loop", kind:"text", label:"Vòng lặp chính", hint:"Vào run → chiến đấu / chọn boon → boss → thưởng meta → quay hub / chương kế.", value:""},
+        {id:"meta", kind:"text", label:"Meta progression", hint:"Cinders, Mastery, cây kỹ năng, mở khoá vũ khí / nhân vật. Cái gì giữ qua run, cái gì mất.", value:""},
+        {id:"scope", kind:"text", label:"Phạm vi & ngoài phạm vi", hint:"Số chương, số vùng, số boss, số nhân vật. Cái gì tuyệt đối không làm.", value:""},
+      ],
+      questions:[
+        {q:"Campaign có cốt truyện cố định hay kiểu Hades (nhân vật chết và quay lại)?", a:""},
+        {q:"Run dài bao lâu (phút)? Một chương gồm bao nhiêu run / phòng?", a:""},
+        {q:"Chết thì mất gì? Có checkpoint trong campaign không?", a:""},
+      ]},
+    { id:"skills", title:"2. Kỹ năng: passive, active, combo", sub:"Cây kỹ năng hiện có chỉ buff chỉ số. Cần thêm skill chủ động và skill combo.",
+      fields:[
+        {id:"today", kind:"text", label:"Hiện trạng (đọc từ code)", hint:"Cây 27 node, ba nhánh Edge / Vigil / Pyre, chỉ buff chỉ số, Vows, Mastery. Nhân vật có 1 ability (phím riêng). Chưa có hook cho skill hành vi (README: 'no seam yet').", value:"Cây kỹ năng S0..S5 đang TẮT mặc định (SkillTreeFlags). Chỉ có SkillEffect (target, field, op, value). Skill hành vi chưa có seam."},
+        {id:"active", kind:"text", label:"Skill chủ động (active)", hint:"Slot mấy cái? Phím nào (tay cầm?), cooldown hay tài nguyên (souls / style)? Gắn vào nhân vật, vũ khí hay cây? Ví dụ: Ember Nova, Chain Pull, Time Slip.", value:""},
+        {id:"combo", kind:"text", label:"Skill combo", hint:"Combo là gì ở đây: nhánh nối thêm vào chuỗi nhẹ / nặng, finisher mở khoá theo Mastery, combo chéo vũ khí khi đổi vũ khí? Điều kiện kích hoạt (đòn thứ mấy, style rank, trạng thái địch).", value:""},
+        {id:"synergy", kind:"text", label:"Synergy với Issen / guard / souls / style", hint:"Cái gì thưởng cho chơi giỏi, cái gì không được trivial hoá Issen và guard.", value:""},
+        {id:"tech", kind:"text", label:"Ghi chú kỹ thuật", hint:"Hook Resource cho skill hành vi, chạy trên tick mô phỏng 60/s, instance ID đòn đánh, tất định, replay. (Claude điền sau khi có hướng.)", value:""},
+      ],
+      questions:[
+        {q:"Active skill gắn theo nhân vật, vũ khí hay cây kỹ năng?", a:""},
+        {q:"Một run build được tối đa bao nhiêu active / combo?", a:""},
+      ]},
+    { id:"tree", title:"3. Review cây kỹ năng hiện có", sub:"Bạn chưa review kỹ: ghi nhận xét theo nhánh và từng node.",
+      fields:[
+        {id:"overall", kind:"text", label:"Nhận xét chung", hint:"Cây có hợp với hướng roguelite? Có node nào chán / bắt buộc / vô nghĩa? Số liệu: MAX tấn công +27..30%, MID chỉ +3% (mục tiêu +10..15%).", value:""},
+        {id:"edge", kind:"text", label:"Nhánh Edge (tấn công)", hint:"", value:""},
+        {id:"vigil", kind:"text", label:"Nhánh Vigil (phòng thủ)", hint:"", value:""},
+        {id:"pyre", kind:"text", label:"Nhánh Pyre (soul / lửa)", hint:"", value:""},
+        {id:"flag", kind:"text", label:"Khi nào bật SkillTreeFlags mặc định?", hint:"Sau review + kiểm pacing bằng người chơi thật.", value:""},
+      ],
+      tasks:[
+        {t:"Đọc docs/SKILL_TREE_PLAN.md và mở docs/wiki/skill_tree_mockup.html", done:false, owner:"owner", prio:"cao"},
+        {t:"Chơi thử 3 run với cây bật (Editor opt-in), ghi cảm giác từng nhánh", done:false, owner:"owner", prio:"cao"},
+        {t:"Quyết định chuyển bớt damage sang tier 3 / capstone / mastery theo vũ khí", done:false, owner:"owner", prio:"vừa"},
+      ]},
+    { id:"campaign", title:"4. Campaign & thế giới", sub:"Cốt truyện, vùng, nhân vật, boss.",
+      fields:[
+        {id:"story", kind:"text", label:"Cốt truyện cốt lõi", hint:"Soul / lore đã có bản nháp. Viết điểm mở, điểm xoay, kết.", value:""},
+        {id:"chapters", kind:"text", label:"Danh sách chương / vùng", hint:"Mỗi dòng: tên · arena / biome · boss · cơ chế mới.", value:""},
+        {id:"chars", kind:"text", label:"Nhân vật & vai trò", hint:"Kane, Kagari + ai nữa. Ai chơi được, ai là NPC.", value:""},
+        {id:"presentation", kind:"text", label:"Cách kể chuyện", hint:"Thẻ cutscene, hội thoại ngắn ở hub, text trong run.", value:""},
+      ]},
+    { id:"rogue", title:"5. Roguelite", sub:"Boon, phòng, biome, độ khó, meta.",
+      fields:[
+        {id:"boons", kind:"text", label:"Boon / lựa chọn giữa phòng", hint:"Chọn 1 trong 3; tái dùng Vows và SkillEffect làm dữ liệu. Độ hiếm, tag, synergy.", value:""},
+        {id:"rooms", kind:"text", label:"Cấu trúc run", hint:"Loại phòng (combat, elite, shop, nghỉ, sự kiện), số phòng / biome, boss cuối.", value:""},
+        {id:"diff", kind:"text", label:"Độ khó & scale", hint:"Heat / mức rủi ro tự chọn? Scale theo wave như Endless hiện tại?", value:""},
+        {id:"rewards", kind:"text", label:"Thưởng & tiền tệ", hint:"Cinders (meta), vàng trong run, mảnh mở khoá.", value:""},
+        {id:"seed", kind:"text", label:"Seed, tất định, replay", hint:"Combat đã tất định; seed cho sinh run để chia sẻ / replay.", value:""},
+      ],
+      questions:[
+        {q:"Spike nhanh: thêm boon chọn 1/3 giữa các wave Endless (~2 ngày) để thử roguelite?", a:""},
+      ]},
+    { id:"content", title:"6. Nội dung & art", sub:"Enemy, boss, arena, nhân vật, audio.",
+      fields:[
+        {id:"art", kind:"text", label:"Hướng art hero", hint:"Giữ chibi hay gothic giáp trên Quaternius (khoảng 4 ngày hero đầu, 9–10 ngày cả bộ).", value:""},
+        {id:"enemies", kind:"text", label:"Roster địch", hint:"3–4 loại thường, 1–2 elite, boss có phase. Hiện: grunt, elite, caster.", value:""},
+        {id:"arenas", kind:"text", label:"Arena / biome", hint:"", value:""},
+        {id:"audio", kind:"text", label:"Âm thanh & nhạc", hint:"", value:""},
+        {id:"weapons", kind:"text", label:"Vũ khí & mastery", hint:"5 vũ khí hiện có. Mở khoá theo tiến trình? Mastery per weapon?", value:""},
+      ]},
+    { id:"tech", title:"7. Kỹ thuật, feel & performance", sub:"Loading screen, frame time, tay cầm, build.",
+      fields:[
+        {id:"perf", kind:"text", label:"Mục tiêu performance", hint:"60 FPS ổn định, ngân sách draw call, khởi động không giật, GPU thấp.", value:"Giật 30 FPS giây đầu (shader + pool prewarm); proc_ms spike lúc settlement; ~600–1300 draw call; render target hi-dpi."},
+        {id:"loading", kind:"text", label:"Loading screen", hint:"Warm-up shader / pool sau màn loading (đang làm).", value:""},
+        {id:"feel", kind:"text", label:"Feel", hint:"Buffer, dodge-charge, air dash?, hitstop (không dùng global time-scale), camera.", value:""},
+        {id:"save", kind:"text", label:"Save & dữ liệu", hint:"Profile có version, seed run, cloud save sau này.", value:""},
+        {id:"input", kind:"text", label:"Tay cầm", hint:"Chạy proof thật khi về nhà (P7-F04).", value:""},
+      ]},
+    { id:"gates", title:"8. Gate v1 & build", sub:"Đóng v1 trước khi mở hướng mới.",
+      fields:[
+        {id:"gatenote", kind:"text", label:"Ghi chú gate", hint:"Báo cáo P4–P7 ở docs/qa/. Build 4.8 đã export và chạy được (2026-12-18).", value:""},
+      ],
+      tasks:[
+        {t:"Duyệt các gate report P4, P5, P6, P7 (docs/qa)", done:false, owner:"owner", prio:"cao"},
+        {t:"Cài export template 4.8 và build lại bản chốt", done:true, owner:"claude", prio:"cao"},
+        {t:"Chạy proof tay cầm thật trên exe (P7-F04) khi về nhà", done:false, owner:"owner", prio:"cao"},
+        {t:"Chơi P4-F06: 20 lượt launcher → aerial liên tiếp", done:false, owner:"owner", prio:"vừa"},
+        {t:"Chấp nhận v1 (P7-F06)", done:false, owner:"owner", prio:"vừa"},
+      ]},
+    { id:"roadmap", title:"9. Lộ trình & quyết định", sub:"Mốc, thứ tự, nhật ký quyết định.",
+      fields:[],
+      milestones:[
+        {name:"M0 · Đóng v1", goal:"Gate P4–P7, build 4.8, tay cầm, nghiệm thu", exit:"P7 PASS", est:"3–5 ngày"},
+        {name:"M0.5 · Feel & perf", goal:"Loading screen, hết giật khởi động, ngân sách draw call", exit:"60 FPS ổn định ở arena", est:"3–4 ngày"},
+        {name:"M1 · Kỹ năng active & combo", goal:"Seam skill hành vi, 6–8 active, 10+ combo", exit:"Build đa dạng mà không phá Issen / guard", est:"?"},
+        {name:"M2 · Roguelite lõi", goal:"Run có phòng, boon, boss, thưởng meta", exit:"Run 15–20 phút chơi lại được", est:"?"},
+        {name:"M3 · Campaign", goal:"Chương, hub / cốt truyện, boss chương", exit:"Từ đầu đến credits", est:"?"},
+        {name:"M4 · Content & art", goal:"Enemy, boss, arena, hero, audio", exit:"Bản trailer-ready", est:"?"},
+        {name:"M5 · Release", goal:"Perf low-end, localisation, Steam", exit:"Build phát hành", est:"?"},
+      ],
+      decisions:[
+        {date:"2026-12-18", what:"Làm A (đóng v1) + feel/perf trước; tay cầm để sau (đang ở công ty)", why:"Phát hiện lỗi sớm trước khi mở hướng mới"},
+        {date:"2026-12-18", what:"Hướng game: campaign + roguelite", why:"Chủ dự án quyết định; cách ghép còn mở (mục 1)"},
+      ]},
+  ]
+};
+
+/* ---------------- state ---------------- */
+let state = load();
+let current = (location.hash || "#vision").slice(1);
+let dirty = false, saveTimer = null;
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE);
+    if(raw){ return merge(JSON.parse(raw)); }
+  }catch(e){}
+  return clone(TEMPLATE);
+}
+// Keep saved values, but adopt new template tracks / fields added later.
+function merge(saved){
+  const out = clone(TEMPLATE);
+  const byId = Object.fromEntries((saved.tracks||[]).map(t=>[t.id,t]));
+  for(const t of out.tracks){
+    const s = byId[t.id]; if(!s) continue;
+    for(const f of t.fields){ const sf=(s.fields||[]).find(x=>x.id===f.id); if(sf) f.value=sf.value; }
+    for(const k of ["questions","tasks","milestones","decisions"]) if(s[k]) t[k]=s[k];
+    if(s.custom) t.custom=s.custom;
+  }
+  return out;
+}
+function persist(){
+  try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){ setStatus("Không lưu được vào trình duyệt, hãy dùng 'Lưu JSON'", "dirty"); return; }
+  dirty=false; setStatus("Đã lưu " + new Date().toLocaleTimeString(), "saved");
+  renderNav();
+}
+function touch(){
+  dirty=true; setStatus("Chưa lưu…","dirty");
+  clearTimeout(saveTimer); saveTimer=setTimeout(persist, 500);
+}
+function setStatus(t,c){const s=document.getElementById("status"); s.textContent=t; s.className=c||"";}
+
+/* ---------------- helpers ---------------- */
+function el(tag, attrs, ...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,""); else if(v!==false&&v!=null) e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()) if(kid!=null) e.append(kid.nodeType?kid:document.createTextNode(kid));
+  return e;
+}
+function progress(t){
+  let total=0, filled=0;
+  for(const f of t.fields){ total++; if((f.value||"").trim()) filled++; }
+  for(const q of t.questions||[]){ total++; if((q.a||"").trim()) filled++; }
+  for(const k of t.tasks||[]){ total++; if(k.done) filled++; }
+  return total? Math.round(100*filled/total):0;
+}
+
+/* ---------------- render ---------------- */
+function renderNav(){
+  const nav=document.getElementById("nav"); nav.innerHTML="";
+  for(const t of state.tracks){
+    nav.append(el("a",{class:t.id===current?"on":"",onclick:()=>go(t.id)}, t.title, el("span",{class:"pct"}, progress(t)+"%")));
+  }
+}
+function go(id){ current=id; location.hash=id; renderNav(); renderMain(); window.scrollTo(0,0); }
+
+function textCard(f){
+  const ta=el("textarea",{placeholder:"…"}); ta.value=f.value||"";
+  ta.addEventListener("input",()=>{f.value=ta.value; touch();});
+  const grow=()=>{ta.style.height="auto"; ta.style.height=Math.max(90,ta.scrollHeight+2)+"px";};
+  ta.addEventListener("input",grow); setTimeout(grow,0);
+  return el("div",{class:"card"}, el("h3",{},f.label), f.hint?el("p",{class:"hint"},f.hint):null, ta);
+}
+function listCard(title, hint, items, cols, mk, blank){
+  const wrap=el("div",{class:"rows"});
+  const draw=()=>{
+    wrap.innerHTML="";
+    if(cols) wrap.append(el("div",{class:"row hdr "+cols.cls}, cols.h.map(h=>el("span",{},h))));
+    items.forEach((it,i)=> wrap.append(mk(it,i,()=>{items.splice(i,1); draw(); touch();})));
+    wrap.append(el("button",{class:"add",onclick:()=>{items.push(clone(blank)); draw(); touch();}},"+ Thêm"));
+  };
+  draw();
+  return el("div",{class:"card"}, el("h3",{},title), hint?el("p",{class:"hint"},hint):null, wrap);
+}
+function inp(obj,key,ph){const i=el("input",{type:"text",placeholder:ph||""}); i.value=obj[key]||""; i.addEventListener("input",()=>{obj[key]=i.value; touch();}); return i;}
+function sel(obj,key,opts){const s=el("select",{}, opts.map(o=>el("option",{value:o},o))); s.value=obj[key]||opts[0]; s.addEventListener("change",()=>{obj[key]=s.value; touch();}); return s;}
+function xbtn(rm){return el("button",{class:"x",title:"Xoá",onclick:rm},"✕");}
+
+function renderMain(){
+  const t=state.tracks.find(x=>x.id===current)||state.tracks[0];
+  const main=document.getElementById("main"); main.innerHTML="";
+  main.append(el("h2",{},t.title), el("p",{class:"sub"},t.sub));
+  for(const f of t.fields) main.append(textCard(f));
+  if(t.questions) main.append(listCard("Câu hỏi mở","Trả lời ở cột phải. Claude sẽ đọc để lập plan chi tiết.",t.questions,
+    {cls:"q",h:["Câu hỏi","Trả lời",""]},
+    (q,i,rm)=>{const c=el("div",{class:"row q"}); const a=el("textarea",{}); a.value=q.a||""; a.style.minHeight="40px"; a.addEventListener("input",()=>{q.a=a.value; touch();}); c.append(inp(q,"q"),a,xbtn(rm)); return c;},{q:"",a:""}));
+  if(t.tasks) main.append(listCard("Việc cần làm","Ai làm: owner / claude. Ưu tiên: cao / vừa / thấp.",t.tasks,
+    {cls:"task",h:["","Việc","Ai","Ưu tiên",""]},
+    (k,i,rm)=>{const c=el("div",{class:"row task"+(k.done?" done":"")}); const cb=el("input",{type:"checkbox"}); cb.checked=!!k.done; cb.addEventListener("change",()=>{k.done=cb.checked; c.classList.toggle("done",k.done); touch();}); c.append(cb,inp(k,"t"),sel(k,"owner",["owner","claude","cả hai"]),sel(k,"prio",["cao","vừa","thấp"]),xbtn(rm)); return c;},
+    {t:"",done:false,owner:"owner",prio:"vừa"}));
+  if(t.milestones) main.append(listCard("Mốc (milestone)","Ước lượng là ngày làm việc có hỗ trợ agent; chưa biết thì để ?.",t.milestones,
+    {cls:"ms",h:["Mốc","Mục tiêu","Điều kiện xong","Ước lượng",""]},
+    (m,i,rm)=>{const c=el("div",{class:"row ms"}); c.append(inp(m,"name"),inp(m,"goal"),inp(m,"exit"),inp(m,"est"),xbtn(rm)); return c;},
+    {name:"",goal:"",exit:"",est:""}));
+  if(t.decisions) main.append(listCard("Nhật ký quyết định","Quyết định đã chốt, để không hỏi lại.",t.decisions,
+    {cls:"dec",h:["Ngày","Quyết định","Lý do",""]},
+    (d,i,rm)=>{const c=el("div",{class:"row dec"}); c.append(inp(d,"date"),inp(d,"what"),inp(d,"why"),xbtn(rm)); return c;},
+    {date:new Date().toISOString().slice(0,10),what:"",why:""}));
+}
+
+/* ---------------- export / import ---------------- */
+function download(name, text, type){
+  const a=el("a",{href:URL.createObjectURL(new Blob([text],{type})),download:name}); document.body.append(a); a.click(); a.remove();
+}
+function toMarkdown(){
+  const L=["# ASH REQUIEM — Plan Workbook", "", "_Xuất "+new Date().toISOString().slice(0,10)+"_", ""];
+  for(const t of state.tracks){
+    L.push("## "+t.title, "", "_"+t.sub+"_", "");
+    for(const f of t.fields){ L.push("### "+f.label, "", (f.value||"").trim()||"_(trống)_", ""); }
+    if(t.questions&&t.questions.length){ L.push("### Câu hỏi mở",""); for(const q of t.questions) L.push("- **"+q.q+"**  \n  "+((q.a||"").trim()||"_(chưa trả lời)_")); L.push(""); }
+    if(t.tasks&&t.tasks.length){ L.push("### Việc cần làm",""); for(const k of t.tasks) L.push("- ["+(k.done?"x":" ")+"] "+k.t+" — "+k.owner+", "+k.prio); L.push(""); }
+    if(t.milestones&&t.milestones.length){ L.push("### Mốc","","| Mốc | Mục tiêu | Điều kiện xong | Ước lượng |","|---|---|---|---|"); for(const m of t.milestones) L.push("| "+[m.name,m.goal,m.exit,m.est].map(s=>(s||"").replace(/\|/g,"/")).join(" | ")+" |"); L.push(""); }
+    if(t.decisions&&t.decisions.length){ L.push("### Quyết định","","| Ngày | Quyết định | Lý do |","|---|---|---|"); for(const d of t.decisions) L.push("| "+[d.date,d.what,d.why].map(s=>(s||"").replace(/\|/g,"/")).join(" | ")+" |"); L.push(""); }
+  }
+  return L.join("\n");
+}
+document.getElementById("bJson").onclick=()=>{ persist(); download("ash_plan.json", JSON.stringify(state,null,2), "application/json"); };
+document.getElementById("bMd").onclick=()=>download("ash_plan.md", toMarkdown(), "text/markdown");
+document.getElementById("bImport").onclick=()=>document.getElementById("file").click();
+document.getElementById("file").onchange=async(e)=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ state=merge(JSON.parse(await f.text())); persist(); renderNav(); renderMain(); setStatus("Đã nạp "+f.name,"saved"); }
+  catch(err){ alert("File không hợp lệ: "+err.message); }
+  e.target.value="";
+};
+document.getElementById("bReset").onclick=()=>{
+  if(confirm("Xoá toàn bộ nội dung đã nhập và về mẫu ban đầu? (Hãy 'Lưu JSON' trước nếu cần.)")){ state=clone(TEMPLATE); persist(); renderNav(); renderMain(); }
+};
+window.addEventListener("beforeunload",e=>{ if(dirty){ persist(); } });
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h&&h!==current&&state.tracks.some(t=>t.id===h)){ current=h; renderNav(); renderMain(); } });
+
+if(!state.tracks.some(t=>t.id===current)) current="vision";
+renderNav(); renderMain(); setStatus("Sẵn sàng (tự lưu trong trình duyệt)","saved");
+</script>
+</body>
+</html>
