@@ -38,7 +38,7 @@ func _run() -> void:
 	# ---- registry + validator
 	var errors := SkinRegistry.validate()
 	_check(errors.is_empty(), "skin data valid %s" % str(errors))
-	_check(SkinRegistry.all().size() == 5, "five active skins (%d)" % SkinRegistry.all().size())
+	_check(SkinRegistry.all().size() == 6, "six active skins (%d)" % SkinRegistry.all().size())
 	var defaults := {&"ronin": &"ashcroft_plate", &"kagari": &"kagari_hood"}
 	var bodies := {&"ronin": &"male", &"kagari": &"female"}
 	var variants := {&"ronin": &"heavy_plate", &"kagari": &"light_hood"}
@@ -47,7 +47,7 @@ func _run() -> void:
 		_check(def.default_skin == defaults[def.id] and skin != null, "%s default skin %s" % [def.id, def.default_skin])
 		_check(skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.armor_variant == variants[def.id] and skin.unlocked_by_default, "%s default is a realistic unlocked skin (%s)" % [def.id, skin.armor_variant])
 		_check(skin.body == bodies[def.id], "%s default body %s" % [def.id, skin.body])
-		_check(def.skins.size() == (3 if def.id == &"kagari" else 2), "%s skin count %d" % [def.id, def.skins.size()])
+		_check(def.skins.size() == (4 if def.id == &"kagari" else 2), "%s skin count %d" % [def.id, def.skins.size()])
 	_check(SkinRegistry.get_skin(&"nope") == null and not SkinRegistry.is_unlocked(&"nope"), "unknown skin")
 	# Broken data is caught.
 	var broken := CharacterDef.new()
@@ -137,6 +137,17 @@ func _run() -> void:
 					_check(model.skeleton.get_bone_count() == 65, "R34 skeleton")
 					for clip: String in ["KGR_Kick_Rising_V1", "KGR_Slash_TwoHand_Chain_V1"]:
 						_check(model.animation_player.has_animation(clip), "R34 embedded clip %s" % clip)
+				elif skin_id == &"kagari_block":
+					_check(armor != null and armor.name == &"BlockCostume", "Block Kagari builds its rigid costume")
+					if armor != null:
+						var hood_piece := armor.get_node_or_null("Head/Hood") as MeshInstance3D
+						_check(hood_piece != null and hood_piece.mesh is BoxMesh and hood_piece.is_visible_in_tree(), "Block Kagari wears a visible box hood")
+						var glove := armor.get_node_or_null("hand_r/Glove") as MeshInstance3D
+						_check(glove != null and glove.global_position.distance_to(model.palm_position(false)) < 0.11, "Block glove follows the existing weapon grip")
+					var body_visible := false
+					for mesh in model.skeleton.find_children("*", "MeshInstance3D", false, false):
+						body_visible = body_visible or (mesh as MeshInstance3D).visible
+					_check(not body_visible, "Original body is hidden under the rigid costume")
 				else:
 					_check(armor != null and armor.get_meta("variant") == skin.armor_variant, "%s armour variant applied" % tag)
 			_check(model.hand_attachment != null and model.skeleton.find_bone(model.hand_bone) >= 0, "%s hand bone" % tag)
@@ -180,6 +191,9 @@ func _run() -> void:
 	select.skin_next_buttons[1].pressed.emit()
 	await process_frame
 	_check(select.skin_labels[1].text.contains("SILVER HOOD") and SkinRegistry.selected_id(kagari) == &"kagari_hood", "Kagari wraps to Silver Hood")
+	select.skin_next_buttons[1].pressed.emit()
+	await process_frame
+	_check(select.skin_labels[1].text.contains("BLOCK SHROUD") and SkinRegistry.selected_id(kagari) == &"kagari_block", "Block Kagari selectable through the normal roster")
 	select.skin_next_buttons[0].pressed.emit()
 	await process_frame
 	_check(select.skin_labels[0].text.contains("CHIBI") and select.skin_labels[0].text.contains("LOCKED"), "chibi shown as locked in PLAY")

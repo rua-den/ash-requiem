@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/characters/models/female_rigged.tscn" id="1_rig"]
+[ext_resource type="Script" path="res://game/characters/models/kagari_block/kagari_block.gd" id="2_block"]
+
+[node name="KagariBlock" instance=ExtResource("1_rig")]
+script = ExtResource("2_block")

@@ -49,7 +49,8 @@ func _run() -> void:
 	if nokori != null:
 		geometry_skins.append(nokori)
 	for skin in geometry_skins:
-		if skin.model_family != SkinDef.FAMILY_QUATERNIUS:
+		# The rigid costume is covered in skin_smoke and has no sculpted hair or under-armor.
+		if skin.model_family != SkinDef.FAMILY_QUATERNIUS or skin.id == &"kagari_block":
 			continue
 		var model := SkinRegistry.build_model(skin) as SuperheroCharacterModel
 		root.add_child(model)

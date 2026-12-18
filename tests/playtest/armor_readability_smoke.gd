@@ -113,7 +113,8 @@ func _run() -> void:
 	CharacterRegistry.config_path = "user://armor_readability_smoke.cfg"
 	PlaytestSession.intro_seen = true
 	for skin in SkinRegistry.all():
-		if skin.model_family != SkinDef.FAMILY_QUATERNIUS:
+		# The rigid costume is covered in skin_smoke and has no sculpted hair or under-armor.
+		if skin.model_family != SkinDef.FAMILY_QUATERNIUS or skin.id == &"kagari_block":
 			continue
 		var model := SkinRegistry.build_model(skin) as SuperheroCharacterModel
 		root.add_child(model)

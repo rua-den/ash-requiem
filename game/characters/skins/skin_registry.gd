@@ -9,8 +9,10 @@ const DEFS: Array[String] = [
 	"res://game/characters/skins/data/ronin_chibi.tres",
 	"res://game/characters/skins/data/kagari_chibi.tres",
 	"res://game/characters/skins/data/kagari_r34.tres",
+	"res://game/characters/skins/data/kagari_block.tres",
 ]
 const R34_SCENE := "res://game/characters/models/kagari_r34.tscn"
+const BLOCK_SCENE := "res://game/characters/models/kagari_block/kagari_block.tscn"
 const SECTION := "skin"
 const UNLOCK_SECTION := "skins_unlocked"
 
@@ -147,12 +149,16 @@ static func validate() -> Array[String]:
 			errors.append("skin %s: body %s does not match its scene (%s)" % [skin.id, skin.body, scene_body])
 		if superhero != (skin.model_family == SkinDef.FAMILY_QUATERNIUS):
 			errors.append("skin %s: scene does not match family %s" % [skin.id, skin.model_family])
-		# The R34 scene includes its own costume. No other scene may bypass the armour kit.
+		# Only the two authored Kagari scenes include their own costumes.
 		var r34_scene := skin.model_scene.resource_path == R34_SCENE
 		if skin.id == &"kagari_r34" or r34_scene or skin.armor_variant == &"builtin_r34":
 			if not (skin.id == &"kagari_r34" and r34_scene and skin.armor_variant == &"builtin_r34"
 					and skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.body == SkinDef.BODY_FEMALE):
 				errors.append("skin %s: invalid R34 costume binding" % skin.id)
+		elif skin.id == &"kagari_block" or skin.model_scene.resource_path == BLOCK_SCENE or skin.armor_variant == &"builtin_block":
+			if not (skin.id == &"kagari_block" and skin.model_scene.resource_path == BLOCK_SCENE and skin.armor_variant == &"builtin_block"
+					and skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.body == SkinDef.BODY_FEMALE):
+				errors.append("skin %s: invalid Block costume binding" % skin.id)
 		elif skin.model_family == SkinDef.FAMILY_QUATERNIUS and not AshArmorKit.variants().has(skin.armor_variant):
 			errors.append("skin %s: unknown armor variant %s" % [skin.id, skin.armor_variant])
 	if all().size() != DEFS.size():
