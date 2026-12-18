@@ -22,6 +22,7 @@ func _run() -> void:
 		DirAccess.remove_absolute(cfg_abs)
 	GameSettings.reload()
 	_test_persistence()
+	await _test_settings_screen()
 	await _test_camera_shake()
 	await _test_menu_endless()
 	await _test_run_end_lock()
@@ -47,6 +48,37 @@ func _test_persistence() -> void:
 	GameSettings.set_screen_shake_enabled(true)
 	GameSettings.set_damage_numbers_enabled(true)
 	GameSettings.set_effects_level(1)
+
+func _test_settings_screen() -> void:
+	var menu := ControlsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	menu.open()
+	var no_pad: bool = Input.get_connected_joypads().is_empty()
+	if no_pad:
+		var row := menu.find_child("GamepadStatus", true, false) as Label
+		_check(row != null and row.text == "No gamepad detected", "gamepad row says no gamepad detected")
+		_check((menu.find_child("RumbleTest", true, false) as Button).disabled, "rumble test disabled without a pad")
+	_check(ControlsMenu.gamepad_status_text([] as Array[int]) == "No gamepad detected", "status text for an empty pad list")
+	_check(ControlsMenu.gamepad_status_text([0] as Array[int]).begins_with("Connected: "), "status text for a connected pad")
+	# widget -> GameSettings round-trip for the controller and visuals rows
+	menu.shake_slider.value = 30
+	menu._rumble_slider.value = 40
+	menu._toggle_rumble()
+	menu._toggle_numbers()
+	menu._effects_buttons[2].pressed.emit()
+	GameSettings.reload()
+	_check(GameSettings.shake_percent() == 30 and GameSettings.rumble_percent() == 40, "shake and rumble strength sliders persist")
+	_check(not GameSettings.rumble_enabled() and not GameSettings.damage_numbers_enabled(), "rumble and number switches persist")
+	_check(GameSettings.effects_level() == 2, "effects segment persists")
+	menu.refresh()
+	_check(menu._rumble_slider.value == 40 and menu.shake_slider.value == 30, "menu reloads saved values")
+	GameSettings.set_rumble_enabled(true)
+	GameSettings.set_rumble_percent(100)
+	GameSettings.set_damage_numbers_enabled(true)
+	GameSettings.set_effects_level(1)
+	GameSettings.set_shake_percent(100)
+	menu.queue_free()
 
 func _test_camera_shake() -> void:
 	var rig := (load("res://game/camera/combat_camera.tscn") as PackedScene).instantiate() as AshCombatCamera
