@@ -33,7 +33,7 @@ var _pending: Array[String] = []
 var _weapon_ids: Array[StringName] = []
 var _weapon_i := 0
 var _load_i := 0
-var _stage := 0 # 0 scene loads, 1 weapon rigs, 2 hand-over
+var _stage := 0 # 0 scene loads, 1 weapon rigs, 2 selected skin model, 3 hand-over
 
 ## Headless (smokes, CI) and an explicit skip never show the screen.
 static func should_show() -> bool:
@@ -120,6 +120,8 @@ func _process(_delta: float) -> void:
 			_load_next()
 		1:
 			_warm_weapons()
+		2:
+			_warm_skin()
 		_:
 			_finish()
 	_bar.value = progress
@@ -146,10 +148,19 @@ func _warm_weapons() -> void:
 	if _weapon_i < _weapon_ids.size():
 		WeaponRegistry.get_def(_weapon_ids[_weapon_i])
 		_weapon_i += 1
-		progress = 0.8 + 0.2 * float(_weapon_i) / float(maxi(_weapon_ids.size(), 1))
+		progress = 0.8 + 0.15 * float(_weapon_i) / float(maxi(_weapon_ids.size(), 1))
 	else:
 		_stage = 2
-		progress = 1.0
+		progress = 0.95
+
+## The selected fighter's skin may stream a large model on its first frame (Kagari R34); load it here instead.
+func _warm_skin() -> void:
+	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
+	var skin := SkinRegistry.resolve(def) if def != null else null
+	if skin != null and skin.id == KagariR34Model.SKIN_ID:
+		KagariR34Model.preload_assets()
+	_stage = 3
+	progress = 1.0
 
 func _finish() -> void:
 	done = true

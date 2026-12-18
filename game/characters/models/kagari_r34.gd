@@ -1,11 +1,25 @@
+class_name KagariR34Model
 extends SuperheroCharacterModel
 ## The R34 glTF includes its costume, textured materials, cape morphs and UAL clips.
 
+const MODEL_PATH := "res://game/characters/models/kagari_r34/motion.gltf"
+const SKIN_ID := &"kagari_r34"
+
+## Kept for the process lifetime: nothing else references the glTF, so a plain load() would be freed again.
+static var _scene: PackedScene
+
+## Loads the ~70 MB glTF once. The loading screen calls this so the cost lands behind its progress bar.
+static func preload_assets() -> void:
+	if _scene != null:
+		return
+	var started := Time.get_ticks_usec()
+	_scene = load(MODEL_PATH) as PackedScene
+	PlaytestLogger.note_model_load("kagari_r34", float(Time.get_ticks_usec() - started) / 1000.0)
+
 func _ready() -> void:
 	# The roster loads all SkinDef scenes. Delay the large model until R34 is displayed.
-	var started := Time.get_ticks_usec()
-	model = load("res://game/characters/models/kagari_r34/motion.gltf") as PackedScene
-	PlaytestLogger.note_model_load("kagari_r34", float(Time.get_ticks_usec() - started) / 1000.0)
+	preload_assets()
+	model = _scene
 	super._ready()
 
 func _bind_rig(instance: Node3D) -> void:

@@ -32,5 +32,9 @@ func _run() -> void:
 	var arena := current_scene
 	_check(arena != null and arena.scene_file_path == PlaytestSession.ARENA_SCENE, "arena started after loading")
 	_check(arena != null and arena.get("ready_ok") == true, "arena ready")
+	KagariR34Model.preload_assets()
+	var kept := KagariR34Model._scene
+	KagariR34Model.preload_assets()
+	_check(kept != null and KagariR34Model._scene == kept, "R34 model is loaded once and kept for the arena")
 	_finish("LOADING_SCREEN_SMOKE")
 	quit(_failures.size())
