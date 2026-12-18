@@ -346,14 +346,37 @@ func _check_skip_quit_rebind() -> void:
 	# default prompt for the light step
 	director.skip_step()
 	_check(_id(director) == "light", "at light for the rebind checks")
-	_check(_labels(overlay.caps_box).has("J") and _labels(overlay.caps_box).has("A"), "default caps show J and pad A")
+	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_UNKNOWN
+	overlay._render()
+	_check(not AshTutorialKeys.pad_mode(), "no pad connected: keyboard mode")
+	_check(_labels(overlay.caps_box).has("J") and not _labels(overlay.caps_box).has("A"), "default caps show keyboard J only, no pad glyph")
+	# fake gamepad input switches to pad glyphs only
+	var stick_noise := InputEventJoypadMotion.new()
+	stick_noise.axis = JOY_AXIS_LEFT_X
+	stick_noise.axis_value = 0.1
+	overlay._input(stick_noise)
+	_check(not AshTutorialKeys.pad_mode(), "tiny stick noise does not switch to pad")
+	var pad_press := InputEventJoypadButton.new()
+	pad_press.button_index = JOY_BUTTON_A
+	pad_press.pressed = true
+	overlay._input(pad_press)
+	await _ticks(2)
+	_check(AshTutorialKeys.pad_mode(), "pad button switches to pad mode")
+	_check(_labels(overlay.caps_box).has("A") and not _labels(overlay.caps_box).has("J"), "pad mode shows A only, no J (no mixed display)")
+	_check(AshTutorialKeys.both("attack") == "pad A", "running text shows pad only")
+	var key_press := InputEventKey.new()
+	key_press.physical_keycode = KEY_J
+	key_press.pressed = true
+	overlay._input(key_press)
+	await _ticks(2)
+	_check(not AshTutorialKeys.pad_mode() and _labels(overlay.caps_box).has("J") and not _labels(overlay.caps_box).has("A"), "key press switches back to keyboard only")
 
 	# rebind attack to H: caps, text and hint show H, never J
 	_check(InputSettings.set_binding("attack", KEY_H) == "", "rebind attack to H")
 	await _ticks(2)
 	var caps := _labels(overlay.caps_box)
 	_check(caps.has("H") and not caps.has("J"), "after rebind the key cap shows H and not J")
-	_check(AshTutorialKeys.resolve("Press {attack}.") == "Press H or pad A.", "resolve uses the new key")
+	_check(AshTutorialKeys.resolve("Press {attack}.") == "Press H.", "resolve uses the new key (keyboard only)")
 	overlay.show_hint(String(director.current().get("hint", "")))
 	_check(overlay.hint_label.text.contains("H") and not overlay.hint_label.text.contains(" J"), "hint shows H, not J")
 	# rebind again while the hint is on screen: it updates by itself
@@ -363,10 +386,12 @@ func _check_skip_quit_rebind() -> void:
 	_check(overlay.hint_label.text.contains("G") and not overlay.hint_label.text.contains("H or"), "mid-step rebind updates the visible hint")
 	# gamepad button
 	InputSettings.set_pad_binding("attack", JOY_BUTTON_DPAD_DOWN)
+	overlay._input(pad_press)
 	await _ticks(2)
 	_check(_labels(overlay.caps_box).has("D-Pad Down") and not _labels(overlay.caps_box).has("A"), "pad rebind shows D-Pad Down not A")
 	# a different action's rebind shows too (dodge on the dash step)
 	InputSettings.set_binding("dodge", KEY_V)
+	overlay._input(key_press)
 	director.skip_step()
 	director.skip_step()
 	_check(_id(director) == "dash", "at dash")

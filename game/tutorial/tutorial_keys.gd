@@ -9,6 +9,69 @@ const MOVE_ACTIONS: Array[String] = ["move_up", "move_left", "move_down", "move_
 const UNBOUND := "(unbound)"
 const UNBOUND_HELP := "not bound (set it in CONTROLS & SETTINGS)"
 
+## Last device the player used: 0 unknown (decided by connected pads), 1 keyboard/mouse, 2 gamepad.
+const DEVICE_UNKNOWN := 0
+const DEVICE_KEYBOARD := 1
+const DEVICE_PAD := 2
+const STICK_DEADZONE := 0.3
+static var last_device: int = DEVICE_UNKNOWN
+## Bumped whenever the shown device changes so overlays redraw.
+static var device_revision: int = 0
+
+## True when prompts should show gamepad glyphs (otherwise keyboard/mouse).
+static func pad_mode() -> bool:
+	if last_device == DEVICE_PAD:
+		return true
+	if last_device == DEVICE_KEYBOARD:
+		return false
+	return not Input.get_connected_joypads().is_empty()
+
+static func _set_device(device: int) -> void:
+	if device == last_device:
+		return
+	var before := pad_mode()
+	last_device = device
+	if pad_mode() != before:
+		device_revision += 1
+
+## Feed every input event: switches the shown device when the player uses the other one (stick noise ignored).
+static func note_event(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		if event.pressed:
+			_set_device(DEVICE_PAD)
+	elif event is InputEventJoypadMotion:
+		if absf((event as InputEventJoypadMotion).axis_value) >= STICK_DEADZONE:
+			_set_device(DEVICE_PAD)
+	elif event is InputEventKey:
+		if event.pressed:
+			_set_device(DEVICE_KEYBOARD)
+	elif event is InputEventMouseButton:
+		if event.pressed:
+			_set_device(DEVICE_KEYBOARD)
+	elif event is InputEventMouseMotion:
+		if (event as InputEventMouseMotion).relative.length() >= 2.0:
+			_set_device(DEVICE_KEYBOARD)
+
+## A pad connected or disconnected: forget the last device so the connected pads decide again.
+static func on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	var before := pad_mode()
+	last_device = DEVICE_UNKNOWN
+	if pad_mode() != before:
+		device_revision += 1
+
+## What to draw for an action: [key_text, pad_text], only one non-empty. Falls back to the other device only
+## when the active one has no binding for this action.
+static func shown(action: String) -> Array[String]:
+	var key := key_text(action)
+	var pad := pad_text(action)
+	if pad_mode():
+		return _pair("", pad) if pad != "" else _pair(key, "")
+	return _pair(key, "") if key != "" else _pair("", pad)
+
+static func _pair(key: String, pad: String) -> Array[String]:
+	var out: Array[String] = [key, pad]
+	return out
+
 static func is_connector(item: String) -> bool:
 	return CONNECTORS.has(item)
 
@@ -49,17 +112,12 @@ static func pad_kind(label: String) -> String:
 		return "stick"
 	return "pill"
 
-## "J or pad A" for running text; says so when the action is not bound.
+## "J" (keyboard) or "pad A" (gamepad) for running text, one device only; says so when the action is not bound.
 static func both(action: String) -> String:
-	var pad := pad_text(action)
-	var key := key_text(action)
-	if key == "" and pad == "":
+	var d := shown(action)
+	if d[0] == "" and d[1] == "":
 		return UNBOUND_HELP
-	if pad == "":
-		return key
-	if key == "":
-		return "pad " + pad
-	return "%s or pad %s" % [key, pad]
+	return d[0] if d[1] == "" else "pad " + d[1]
 
 ## Replaces every {action} token in `text` with the live "key or pad button".
 static func resolve(text: String) -> String:
