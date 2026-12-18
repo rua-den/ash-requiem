@@ -141,6 +141,9 @@ func _build_ghost(skeleton: Skeleton3D) -> Ghost:
 		return ghost
 	var copy := skeleton.duplicate() as Skeleton3D
 	ghost.add_child(copy)
+	# The ghost root takes the source's global transform at spawn; a leftover local offset on the copy
+	# (rig lunge, model offset) would be applied twice and park the ghost away from the player.
+	copy.transform = Transform3D.IDENTITY
 	ghost.skeleton = copy
 	for child in copy.get_children():
 		if child is MeshInstance3D and (child as MeshInstance3D).visible:

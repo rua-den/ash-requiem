@@ -103,5 +103,18 @@ func _run() -> void:
 		await physics_frame
 	_check(pres2.active_count == 0, "real ghosts return to the pool")
 
+	# A rig lunge / model offset on the live skeleton must not displace ghosts (no double transform).
+	if skinned:
+		var src := pres2._source
+		src.position += Vector3(3.0, 0.0, 0.0)
+		pres2.start_trail()
+		pres2._spawn_ghost()
+		var newest: Node3D = null
+		for g in pres2.ghosts:
+			if g.active and g.age == 0.0:
+				newest = g
+		var copy_origin := pres2.ghosts[0].skeleton.global_position if newest == null else (newest as AshAfterimagePresenter.Ghost).skeleton.global_position
+		_check(newest != null and copy_origin.distance_to(src.global_position) < 0.01, "ghost skeleton lands on the live skeleton, not offset")
+
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)

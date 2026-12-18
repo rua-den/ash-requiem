@@ -266,7 +266,10 @@ static func apply_display(force: bool = false) -> void:
 	var loop := Engine.get_main_loop()
 	if loop is SceneTree:
 		var vp := (loop as SceneTree).root
-		var scale := float(d["render_scale"]) * output_oversize_factor(vp)
+		# 100% means native: render the full output so the picture stays sharp. The oversize correction
+		# (3D buffer follows the window on hi-dpi targets) only applies to the reduced performance scales.
+		var user_scale := float(d["render_scale"])
+		var scale := user_scale if is_equal_approx(user_scale, 1.0) else user_scale * output_oversize_factor(vp)
 		vp.scaling_3d_scale = scale
 		if not vp.size_changed.is_connected(apply_display):
 			vp.size_changed.connect(apply_display)
