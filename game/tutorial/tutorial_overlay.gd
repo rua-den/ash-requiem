@@ -1,7 +1,7 @@
 class_name AshTutorialOverlay
 extends CanvasLayer
 ## On-screen side of the guided tutorial: step title and instruction, progress bar, big pulsing key caps
-## (keyboard key AND gamepad glyph, built live from the InputMap), the hint line, and the completion card.
+## (keyboard keys OR gamepad glyphs, one device at a time, built live from the InputMap), the hint line, and the completion card.
 ## Presentation only: it reads the InputMap and never touches combat or game state.
 
 signal retry_requested
@@ -49,6 +49,7 @@ var _text_override := ""
 var _skip_text := ""
 var _quit_text := ""
 var _revision := -1
+var _device_revision := -1
 var _fraction := 0.0
 var _pulse := 0.0
 var _notice_left := 0.0
@@ -57,6 +58,8 @@ func _ready() -> void:
 	layer = 12
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
+	if not Input.joy_connection_changed.is_connected(AshTutorialKeys.on_joy_connection_changed):
+		Input.joy_connection_changed.connect(AshTutorialKeys.on_joy_connection_changed)
 
 func _build() -> void:
 	_root = Control.new()
@@ -83,7 +86,7 @@ func _build() -> void:
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(head)
 	head.add_child(_label(AshUiTheme.spaced("tutorial"), 13, EMBER))
-	tag_label = _label("", 13, MUTED)
+	tag_label = _label("", 14, Color("d8c8b0"))
 	tag_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(tag_label)
@@ -158,7 +161,7 @@ func _build() -> void:
 	caps_box = HBoxContainer.new()
 	caps_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caps_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	caps_box.add_theme_constant_override("separation", 16)
+	caps_box.add_theme_constant_override("separation", 22)
 	caps_col.add_child(caps_box)
 	progress_label = _label("", 20, GOLD)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -174,7 +177,7 @@ func _build() -> void:
 	_footer_panel.add_theme_stylebox_override("panel", fs)
 	_footer_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bottom.add_child(_footer_panel)
-	_footer = _label("", 14, Color("b8a890"))
+	_footer = _label("", 14, Color("d8c8b0"))
 	_footer_panel.add_child(_footer)
 	_refresh_footer()
 
@@ -246,6 +249,7 @@ func _place_top_panel(clear_centre: bool) -> void:
 ## Redraws everything that shows a binding (text, note, hint, caps) from the InputMap as it is right now.
 func _render() -> void:
 	_revision = InputSettings.revision
+	_device_revision = AshTutorialKeys.device_revision
 	var title := String(_step.get("title", ""))
 	title_label.text = AshUiTheme.spaced(title) if title.length() <= 18 else title
 	text_label.text = AshTutorialKeys.resolve(_text_override if _text_override != "" else String(_step.get("text", "")))
@@ -323,37 +327,34 @@ func _connector(name: String) -> Control:
 func _group(action: String) -> Control:
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override("separation", 5)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", 8)
 	col.add_child(row)
-	var key := AshTutorialKeys.key_text(action)
-	var pad := AshTutorialKeys.pad_text(action)
+	var shown := AshTutorialKeys.shown(action)
+	var key := shown[0]
+	var pad := shown[1]
 	if key == "" and pad == "":
 		row.add_child(AshKeyCap.make("NOT BOUND", AshKeyCap.Kind.PILL, Color("e06a4a")))
-	else:
+	elif key != "":
 		if action == "move":
 			for a in AshTutorialKeys.MOVE_ACTIONS:
 				row.add_child(AshKeyCap.make(AshTutorialKeys.key_text(a), AshKeyCap.Kind.KEY))
-		elif key != "":
+		else:
 			row.add_child(AshKeyCap.make(key, AshKeyCap.Kind.KEY))
-		if key != "" and pad != "":
-			var slash := _label("/", 24, MUTED)
-			slash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(slash)
-		if pad != "":
-			var cap_kind := AshKeyCap.Kind.PILL
-			match AshTutorialKeys.pad_kind(pad):
-				"face":
-					cap_kind = AshKeyCap.Kind.FACE
-				"stick":
-					cap_kind = AshKeyCap.Kind.STICK
-				"dpad":
-					cap_kind = AshKeyCap.Kind.DPAD
-			row.add_child(AshKeyCap.make(pad, cap_kind, AshTutorialKeys.FACE_COLORS.get(pad, EMBER)))
-	var caption := _label("Move" if action == "move" else InputSettings.friendly_name(action), 14, MUTED)
+	else:
+		var cap_kind := AshKeyCap.Kind.PILL
+		match AshTutorialKeys.pad_kind(pad):
+			"face":
+				cap_kind = AshKeyCap.Kind.FACE
+			"stick":
+				cap_kind = AshKeyCap.Kind.STICK
+			"dpad":
+				cap_kind = AshKeyCap.Kind.DPAD
+		row.add_child(AshKeyCap.make(pad, cap_kind, AshTutorialKeys.FACE_COLORS.get(pad, EMBER)))
+	var caption := _label("Move" if action == "move" else InputSettings.friendly_name(action), 16, Color("d8c8b0"))
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(caption)
 	return col
@@ -363,9 +364,13 @@ func _refresh_footer() -> void:
 		return
 	var skip := OS.get_keycode_string(AshTutorialKeys.free_key(AshTutorialSteps.SKIP_KEY_CANDIDATES) as Key)
 	var quit := OS.get_keycode_string(AshTutorialKeys.free_key(AshTutorialSteps.QUIT_KEY_CANDIDATES) as Key)
-	var pad := "" if AshTutorialKeys.pad_in_use(AshTutorialSteps.SKIP_PAD) else " / pad D-Pad Down"
-	_skip_text = skip + pad
-	_quit_text = quit + ("" if pad == "" else " / hold pad D-Pad Down")
+	var pad_free := not AshTutorialKeys.pad_in_use(AshTutorialSteps.SKIP_PAD)
+	if AshTutorialKeys.pad_mode() and pad_free:
+		_skip_text = "D-Pad Down"
+		_quit_text = "hold D-Pad Down"
+	else:
+		_skip_text = skip
+		_quit_text = quit
 	_footer.text = "%s: skip this step      %s: quit tutorial      Esc: pause" % [_skip_text, _quit_text]
 
 func _apply_fill() -> void:
@@ -439,7 +444,7 @@ func _card_button(parent: Node, text: String, callback: Callable) -> Button:
 func _process(delta: float) -> void:
 	if _root == null:
 		return
-	if InputSettings.revision != _revision and not _step.is_empty():
+	if (InputSettings.revision != _revision or AshTutorialKeys.device_revision != _device_revision) and not _step.is_empty():
 		_render()
 	_pulse += delta
 	if _caps_panel.visible:
@@ -453,6 +458,7 @@ func _process(delta: float) -> void:
 			hide_hint()
 
 func _input(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
 	if not is_card_open or not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button

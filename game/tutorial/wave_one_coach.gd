@@ -20,6 +20,7 @@ var _telegraphed: Dictionary = {}
 var _practice_used: bool = false
 var _counter_landed: bool = false
 var _revision: int = -1
+var _device_revision: int = -1
 var _rows: Dictionary = {}
 var _practice_note: Label
 var _player: Node
@@ -53,6 +54,8 @@ func _ready() -> void:
 		_rows[action] = _add_label(rows, "", 15, AshUiTheme.INK)
 	_practice_note = _add_label(rows, "One more opponent to practice on. Defeat it to continue.", 14, AshUiTheme.MUTED)
 	_practice_note.hide()
+	if not Input.joy_connection_changed.is_connected(AshTutorialKeys.on_joy_connection_changed):
+		Input.joy_connection_changed.connect(AshTutorialKeys.on_joy_connection_changed)
 	_refresh()
 
 func _add_label(parent: Node, text: String, font_size: int, color: Color) -> Label:
@@ -140,6 +143,7 @@ func _on_target_changed(snapshot: Dictionary) -> void:
 
 func _refresh() -> void:
 	_revision = InputSettings.revision
+	_device_revision = AshTutorialKeys.device_revision
 	for action in ACTIONS:
 		var label: Label = _rows[action]
 		if completed(action):
@@ -150,8 +154,11 @@ func _refresh() -> void:
 			if action == &"dodge" and _counter_landed:
 				label.text += "\nCounter landed. Roll out earlier to dodge."
 
+func _input(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
+
 func _process(_delta: float) -> void:
-	if _revision != InputSettings.revision:
+	if _revision != InputSettings.revision or _device_revision != AshTutorialKeys.device_revision:
 		_refresh()
 
 ## A roll that clears the warning completely never touches the hit receiver. Compare accepted
