@@ -1,0 +1,53 @@
+{
+  "id": "I12",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I12** · Đặc tả vùng mắt Kane theo đúng đầu mẫu, qua khe giáp nếu có. Mí vừa mở phản một vòng vàng nhạt đứt đoạn, một hạt tro lướt xuống. Bên phải đã trống, không phản hình Tur. Giữ mảng tối tự nhiên để cắt đen, title thêm ở hậu kỳ.\n\nI12 final intro plate: an EXTREME MACRO FILM CLOSEUP, calm after Tur has completely vanished. Camera now so near that a narrow strip of ONE HUMAN EYE beneath the exact Blackened Plate helmet’s horizontal slit fills the upper LEFT third of the image. The physical dome and worn blackened faceplate, horizontal bronze rim and small downward copper central bridge match the first reference. Do NOT swap it for a shattered fantasy mask or bare portrait. Keep truly narrow horizontal eye opening; only one visible human eye behind it. His upper lid has just lifted, iris dark warm brown without red glow. In the small moist eye a thin BROKEN INCOMPLETE PALE-GOLD RING is REFLECTED around part of the pupil, like an interrupted arc of quiet distant light rather than a holographic reticle. One soft pale grain of ash falls past the brow, no snowstorm or stars. After I11 Tur's physical silhouette is completely absent. Compose the filmed eye, chipped metal and expressive eyelid primarily in the left 40–50%; let the entire right side dissolve into absolutely empty near-black/plum darkness for a CUT TO BLACK and editorial title later. No face of anyone and no silhouette or demon shape reflected in the iris, no distant castle/army/sun on the right. Upper subject partly dark, single pale catchlight; bottom 16% very quiet, no blade or body needed; tactile microtextures and painterly chiaroscuro, nothing radiant except the tiny broken ring. The drama is in the barely opened natural eyelid. A still of a character feeling the second heartbeat, not a photograph of a glowing weapon or a UI piece.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No title/credits, letters, diagonal grid, UI/targeting crosshair or complete glowing rings. No reflected horns, demon face, person visible on the right, glowing amber whole eye, laser beam, visor exploding, large eye opening or exposed skin injuries. Do not put the castle or eclipse in the right-hand negative space; no extra face.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No title/credits, letters, diagonal grid, UI/targeting crosshair or complete glowing rings. No reflected horns, demon face, person visible on the right, glowing amber whole eye, laser beam, visor exploding, large eye opening or exposed skin injuries. Do not put the castle or eclipse in the right-hand negative space; no extra face.",
+  "references": [
+    "refs/kane-visor-L01.png",
+    "candidates/AR1_I07_r02.webp",
+    "candidates/AR1_I11_r01.webp"
+  ],
+  "ref_rights": [
+    "Godot 4.8 exact native Blackened Plate skin, 65 joints, anatomically IDLE .35s, then static Blender 4.3.2 offline studio lighting of the runtime evaluated geometry. Quaternius Superhero Male/UAL1 CC0 and ASH REQUIEM repo-provided procedural armor. Studio ref, not a native screenshot.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "bda12a604ab783d7ea57d18a8f1525c5632207e5588670ced1732baa311cbce3",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "355ad22cad01b13149a8c4c858387bd791dad954aaa0b9c43869799e9d4aacb2",
+  "bytes": 140818,
+  "references_sha256": {
+    "refs/kane-visor-L01.png": "54513c30806cf732ecb296377bc1def9ddcba7372c793f2f4209b1dc31a07ddf",
+    "candidates/AR1_I07_r02.webp": "d58a262c3142d0f026abd3342e67e81024affa30922bfd33fea0f3d3343687b5",
+    "candidates/AR1_I11_r01.webp": "6022538884feb976f3b627c3baefed82067932741fb9a9fe8b0f66aefb057c7d"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Macro exact closed bronze-banded helm feel, one naturally narrow eye now awake and partial pale ring reflection; dark negative space, no built-in titles, no remaining physical Tur or Kagari."
+  }
+}

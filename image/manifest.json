@@ -267,25 +267,61 @@
       "id": "I10",
       "group": "intro",
       "target": "image/frames/intro/AR1_I10_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/intro/AR1_I10_r01.webp",
+        "sha256": "13dbb1554587405d712de452ce15f7a570416cb9441c34519caafb9c636e71ee",
+        "record": "image/records/I10/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/intro/AR1_I10_r01.webp",
+          "sha256": "13dbb1554587405d712de452ce15f7a570416cb9441c34519caafb9c636e71ee",
+          "record": "image/records/I10/r01.json"
+        }
+      ]
     },
     {
       "id": "I11",
       "group": "intro",
       "target": "image/frames/intro/AR1_I11_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/intro/AR1_I11_r01.webp",
+        "sha256": "6022538884feb976f3b627c3baefed82067932741fb9a9fe8b0f66aefb057c7d",
+        "record": "image/records/I11/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/intro/AR1_I11_r01.webp",
+          "sha256": "6022538884feb976f3b627c3baefed82067932741fb9a9fe8b0f66aefb057c7d",
+          "record": "image/records/I11/r01.json"
+        }
+      ]
     },
     {
       "id": "I12",
       "group": "intro",
       "target": "image/frames/intro/AR1_I12_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/intro/AR1_I12_r01.webp",
+        "sha256": "355ad22cad01b13149a8c4c858387bd791dad954aaa0b9c43869799e9d4aacb2",
+        "record": "image/records/I12/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/intro/AR1_I12_r01.webp",
+          "sha256": "355ad22cad01b13149a8c4c858387bd791dad954aaa0b9c43869799e9d4aacb2",
+          "record": "image/records/I12/r01.json"
+        }
+      ]
     },
     {
       "id": "L05",
