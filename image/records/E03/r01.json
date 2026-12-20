@@ -1,0 +1,47 @@
+{
+  "id": "E03",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## E · Ngày đầu tiên hòa bình\n\n- **E03** · Lặp I02. Khóa cơ khí mở, một bàn tay binh sĩ tự đẩy nắp từ trong. Các máng đưa quân đã đứng yên. Giáp tháo đặt dưới chân. Một khoảng trời buổi sớm thay ánh lò ở cuối đường ray.\n\nEDIT the exact supplied I02 photographic-layout painting IN PLACE, a locked-off match cut. Preserve angle, lens, horizon, column/arch edge positions, rail vanishing point near far right, arc of transport track curving from foreground x=56% rightward, and the NEAREST bronze inclined cradle with feet in foreground and head toward top-left at exactly the same location. These are old inclined open-front carriers with RETAINER/LID, not horizontal coffins or an anatomical injury. Only living action and light change. Rails now STOPPED (no movement streak, chains/other cradles at rest). Show foreground crate bronze front restraint LATCH VISIBLY OPEN, old bronze jaws apart with a dark empty notch. In this particular cradle a living exhausted human soldier STILL INSIDE reaches upward using their own unarmored hand from INSIDE, elbow connected into the cradle. Clearly put PALM UNDER the dark hinged bronze lid/restraint and LIFT IT UP toward camera-left so the tapered panel rotates out, sufficient gap to read action of liberating themself; leave latch and rail visible together at 320. Shot is specifically from inside to outside, do NOT have another soldier or official lift it from outside. One or two other carriers may remain in original recesses but none travelling, no new giant locomotive or sci-fi. The survivor is still clothed in a simple dark underlayer. One old discarded breastplate, pauldrons, and helmet of the grunt armor lying on the ground immediately below their boots, lower-right of nearest cradle; nearby armor pieces should remain separate from their wearing body, clear in negative space, not a corpse. In the SAME rear right opening where original bright vertical furnace is, REPLACE ORANGE FLAMES with a modest patch of naturally pale gold and blue MORNING SKY, light landing quietly on near rail. Do not move the rows of archways or enlarge/backlight the whole foreground. Peaceful cool stone, human relief; same painted style and footer.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No enslaved loading moment, active loading arm, outside rescuer, clenched fist through solid panel, straps still fastened, closed lock, heavy hardware hovering unsupported, standing new hero, second panel/modern escape pod, violent flames, blood or explicit injury, graphic text, logos, diagram or border.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No enslaved loading moment, active loading arm, outside rescuer, clenched fist through solid panel, straps still fastened, closed lock, heavy hardware hovering unsupported, standing new hero, second panel/modern escape pod, violent flames, blood or explicit injury, graphic text, logos, diagram or border.",
+  "references": [
+    "masters/I02-r01.png"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "05d4fb04c3d852445779d5ec2d09f43014b40dd8793200086b9a0e0c5e505a04",
+  "master_dimensions": [
+    1671,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1671,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "431d94cc72be3002a5a001f919cb4416ff36ddf5023481fb3e97d004a35cfb13",
+  "bytes": 426248,
+  "references_sha256": {
+    "masters/I02-r01.png": "5f0acc4f803cbc55a1a8b7dac665b14ee861d4a15c3260f9aee1e5070385fa75"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920x1080 and 320x180 checked against I02. Retained opening perspective, track curve and cradle placement; bound soldier now awake with palm under lid, stopped mechanisms, black plate on paving, daylight beyond tracks."
+  }
+}
