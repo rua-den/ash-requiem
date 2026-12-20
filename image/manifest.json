@@ -827,25 +827,61 @@
       "id": "B06A",
       "group": "b06",
       "target": "image/frames/b06/AR1_B06A_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/b06/AR1_B06A_r01.webp",
+        "sha256": "eff606a68545fc51164368671eb2a6de35dac47545721e547eecac449deab4aa",
+        "record": "image/records/B06A/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/b06/AR1_B06A_r01.webp",
+          "sha256": "eff606a68545fc51164368671eb2a6de35dac47545721e547eecac449deab4aa",
+          "record": "image/records/B06A/r01.json"
+        }
+      ]
     },
     {
       "id": "B06B",
       "group": "b06",
       "target": "image/frames/b06/AR1_B06B_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r02",
+        "path": "image/frames/b06/AR1_B06B_r02.webp",
+        "sha256": "b609f12126cc60c4cc9645f5cd02dffee67d6d15a1c5ff3b7357a1c37b47f2e1",
+        "record": "image/records/B06B/r02.json"
+      },
+      "history": [
+        {
+          "revision": "r02",
+          "path": "image/frames/b06/AR1_B06B_r02.webp",
+          "sha256": "b609f12126cc60c4cc9645f5cd02dffee67d6d15a1c5ff3b7357a1c37b47f2e1",
+          "record": "image/records/B06B/r02.json"
+        }
+      ]
     },
     {
       "id": "B06C",
       "group": "b06",
       "target": "image/frames/b06/AR1_B06C_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/b06/AR1_B06C_r01.webp",
+        "sha256": "2fd6a2e2acaf92ec2dc6cac813f520b0710a79aa3f176f34355fd3704a04501f",
+        "record": "image/records/B06C/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/b06/AR1_B06C_r01.webp",
+          "sha256": "2fd6a2e2acaf92ec2dc6cac813f520b0710a79aa3f176f34355fd3704a04501f",
+          "record": "image/records/B06C/r01.json"
+        }
+      ]
     },
     {
       "id": "B07A",
