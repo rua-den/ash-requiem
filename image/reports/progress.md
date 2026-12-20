@@ -11,3 +11,4 @@ T0: **2026-12-21 00:32:56 ICT (UTC+7)**. Các kỳ sau giữ nguyên mốc này.
 | 4 | 21/12 02:32:56 | `33106f8d087be76732073ed24a14ac2a857146bd` | 34/61 (+8) | 6/6 · 12/12 · 16/43 | Intro 72 giây, 12 cảnh, 13 câu, SRT đã gửi; 0/5 khóa. B03C duyệt, chưa push ở mốc này; B04A đang làm. |
 | 5 | 21/12 03:02:56 | `e6a23358e48a305b1b4a209bb892b4fc04104248` | 41/61 (+7) | 6/6 · 12/12 · 23/43 | Intro 72 giây, 12 cảnh, 13 câu, SRT và giải mã đạt; 0/5 khóa. B06A duyệt/chưa push, B06B-C đang làm. |
 | 6 | 21/12 03:32:56 | `d88801155ce13d3d45ec847362a5b2ec1620f93c` | 48/61 (+7) | 6/6 · 12/12 · 30/43 | Intro 72 giây, 12 cảnh, 13 câu, SRT đã gửi; 0/5 khóa. B08B/C sau khi hoàn thành Nocthar. |
+| 7 | 21/12 04:02:56 | `650ee78bbd89f1c21d6d6b8385b8459ad098f614` | 52/61 (+4) | 6/6 · 12/12 · 34/43 | Intro đã giao; 12/12 nguồn đối chiếu không đổi; 0/5 khóa. Tiếp F03–E05. |
