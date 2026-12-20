@@ -7,6 +7,16 @@ Kế hoạch đề xuất ngày 20/12/2026 · [main 99e1651](https://github.com/
 [Hiện trạng](#base) · [10 ngày đầu](#first) · [Lỗi và QA](#qa) · [Kỹ năng](#skills) · [Run và boss](#run) · [Campaign](#story) · [Phát hành](#ship) · [Quyết định](#decisions)
 
 <a id="base"></a>
+## 0. Làm trước tiên — tự đọc tầm đánh
+
+Bỏ vùng cảnh báo đòn địch dưới chân trong mọi mode. Grunt và elite mất quạt chém, elite mất vòng quét, caster mất dải ngắm. Không vẽ lại vùng sát thương lúc impact. Người chơi đọc hướng thân, khoảng cách và động tác chuẩn bị. Giữ ! báo nhịp và !! phân biệt đòn không thể đỡ. Ward của Kagari, khóa mục tiêu và mốc rơi vẫn có ý nghĩa riêng.
+
+- Cùng lúc sửa HUD, Controls, hướng dẫn wave đầu và tutorial. Khi ghép #81 phải giữ nội dung trợ giúp mới cả trong PauseMenu.
+- So cùng seed trước/sau ở góc tường, 3v1, caster sau grunt, elite sweep và sau khi tái sử dụng pool. Giữ tick sát thương, tầm, posture, hitbox và cửa sổ Issen. Kiểm cả tắt âm ở 720p.
+- Thử với 5 người, đảo thứ tự hai phiên bản. Sau ba lượt mỗi bản, hỏi họ chỉ ra địch nào đánh, hướng, tầm và vì sao trúng. Ghi tỷ lệ đọc đúng, số hit ngoài màn và số lần chủ động đánh trả. Nếu dưới 4/5 người phân biệt được sweep với chém, sửa tư thế hoặc âm báo trước khi tăng độ khó. Không thưởng thêm vì chờ phản đòn.
+
+**Rủi ro đã kiểm trong mã.** Elite ngừng xoay thân giữa windup nhưng chọn hướng lao lúc xuất chiêu trong [elite.gd](../game/enemy/elite.gd). Bước sớm chưa đảm bảo tránh được. Ghi riêng ca né ngang nửa sau windup. Nếu thân và hướng lao lệch rõ, thử để vai/vũ khí báo hướng thật tới lúc lao trong PR presentation riêng. Đối chiếu caster ngoài khung trước khi chốt. Chưa thay AI, animation hoặc khung né.
+
 ## 1. Điểm xuất phát
 
 - [Trạng thái máy đọc](PROJECT_STATUS.json) ghi P3 PASS, P4–P7 IN_PROGRESS, trọng tâm P4-F05. [Các báo cáo QA](qa/) đã có bản nháp. Thực hiện được trong game, có smoke và được người chơi nghiệm thu là ba mức bằng chứng riêng.
@@ -21,7 +31,7 @@ Kế hoạch đề xuất ngày 20/12/2026 · [main 99e1651](https://github.com/
 | Mốc | Người chơi nhận được gì | Công dự kiến, ngày-người | Điều kiện chuyển tiếp |
 |---|---|---:|---|
 | M0 + M0.5 | Một vòng Lab tin cậy, input rõ, build đo được | 8–14 cho đợt đầu, ước lượng lại lỗi còn mở ngày 3 | Đủ bằng chứng P4–P7, xử lý blocker/major, owner nghiệm thu |
-| M1a | Hai cách đánh thử, mỗi cách có một active và một nhánh combo | 5–8 | Chọn được build và đánh lại được khi tắt hướng dẫn |
+| M1a | Hai chiêu tiến/lùi cho mỗi vũ khí thử | 5–8 | Chọn được build và đánh lại được khi tắt hướng dẫn |
 | M1b | So sánh tiến độ cây và kỹ năng mới | 4–7 | Có quyết định giữ tắt, chỉnh hoặc mở thử cây |
 | M2a | Một lựa chọn giữa hai trận, một mini-boss thử nghiệm | 6–9 | Chơi lại cùng seed để so hai lựa chọn |
 | M2b | Run trọn vẹn có rẽ nhánh và boss hai pha | 10–16 | Chạy hết, thua, Retry và nhận thưởng đúng một lần |
@@ -101,44 +111,49 @@ Mục tiêu charter là 60 FPS trên máy tham chiếu. Dùng 16,67 ms/frame đ�
 <a id="skills"></a>
 ## 4. M1 — kỹ năng làm thay đổi quyết định
 
-### 4.1. M1a — hai build để thử trước
+### 4.1. Cinders mua passive, vũ khí quyết định active
 
-**Câu hỏi thử nghiệm** — sau khi đổi build, người chơi có đổi cách lấy vị trí, thời điểm đánh hoặc cách kết thúc combo không? Nếu họ chỉ nhìn damage, dừng mở rộng và sửa hai mẫu.
+[SkillProfile](../game/progression/skill_tree/skill_profile.gd) đã kiểm giá, tất cả điều kiện đầu vào, Mastery và lựa chọn A/B. [CinderBanking](../game/progression/skill_tree/cinder_banking.gd) quy đổi giá trị soul gốc đã hút ×3, thua ×0,5, hạng A ×1,1, S/SS ×1,25, Vow tối đa ×1,5, lấy phần nguyên và chặn ở 200 mỗi run. Ví dụ 10 giá trị, thắng hạng A, không Vow được 33. Không tính buff hồi máu vào tiền. Cây vẫn tắt trong bản phát hành.
 
-1. Trong Training thử nghiệm, cho chọn một active và một nhánh combo phù hợp với hai vũ khí đang mang. Màn chọn ghi điều kiện, cái giá phải trả, ví dụ theo bind hiện tại và cách bỏ chọn. Giữ nguyên ability của Kagari và bản sắc Kane.
-2. Active có một hành động input riêng, remap được trên bàn phím/pad. Kiểm xung đột trước khi gán. Dùng hồi chiêu theo tick cho mẫu đầu. Không tự tiêu soul, không thay nút Issen, không hồi chiêu khi pause. Nếu lệnh bị từ chối thì không trả chi phí.
-3. Combo đi qua cửa sổ nối chiêu hiện có. Dữ liệu mô tả vũ khí, đòn trước, hit confirm, trạng thái đất/không, lựa chọn kế tiếp và điều kiện thoát. Một lần nhấn chỉ chọn một chuyển tiếp. Không thêm cancel toàn cục.
-4. Đưa hai mẫu vào một trận ba mục tiêu cố định. Lượt đầu hiện gợi ý, lượt sau tắt. Ghi lần dùng hợp lệ, lý do hụt, lần bấm nhầm, thời gian hạ nhóm và damage taken. Hỏi người chơi khi nào họ sẽ **không** dùng chiêu đó.
+**Đề xuất mới.** Cả hai chiêu mỗi vũ khí mở sẵn trong bản thử. Người chơi học bằng thực chiến hoặc Training tự chọn. Không cần mua, không ghi cờ mở khóa mới. U vẫn là ability nhân vật. Boon chỉ thay đổi cách nối trong run.
 
-| Mẫu | Cách đánh thử | Cái giá và ca biên |
-|---|---|---|
-| A · Ash Step + Katana | Sau hit xác nhận, bước chéo sang sườn rồi chọn chém kết thúc hoặc giữ vị trí | Không có bất tử. Kẹt tường thì dừng ở điểm hợp lệ, không xuyên địch hoặc tự tìm mục tiêu khuất |
-| B · Cinder Pull + Gauntlets | Kéo một grunt đang hở vào tầm rồi nối uppercut có sẵn hoặc đánh đất | Có hồi phục sau kéo hụt. Không kéo elite còn posture, không hồi ngân sách juggle, không kích Issen |
+#### Mẫu điều khiển và mười chiêu nguyên bản
 
-**Chia PR** — S1 thêm điều kiện và test Training cho A. S2 thêm B, chỉ tách phần dùng chung khi B thực sự cần. S3 nối lựa chọn vào loadout thử và HUD sẵn có. S4 kiểm replay, tắt cờ và A/B trên cùng seed. Phạm vi chính là [moveset](../game/combat/moveset/), [weapon definitions](../game/weapons/), [input](../game/player/player_input.gd) và [slot](../game/player/player_weapons.gd). Logic chạy trên mô phỏng 60 Hz, hiệu ứng chỉ đọc kết quả.
+Lấy cảm hứng từ cách Devil May Cry 3 gắn lệnh theo hướng với vũ khí. Mọi tên, nhịp và chuyển động dưới đây là đề xuất cho ASH. T là ký hiệu Weapon Art mới, chờ gán phím và nút pad có thể remap. Khi đã giữ khóa (Q mặc định), chiếu hướng di chuyển lên trục tới mục tiêu tại tick nhấn. Tích vô hướng chuẩn hóa ≥ 0,5 chọn tiến, ≤ −0,5 chọn lùi. Trung tính hoặc ngang không tự bước. Khi thả khóa, T với hướng chủ động chỉ đánh tiến theo hướng đó. Nếu vừa mất mục tiêu khi vẫn giữ khóa, hủy lệnh thay vì đổi chiêu. Chốt hướng và vũ khí đến hết chiêu. Thử cả bốn hướng, nhất là Q + A, remap và pad.
 
-**Tiêu chí thử đề xuất** — ít nhất 4/5 người làm lại được một nhánh đã chọn trong ba lần thử không gợi ý. Thu ít nhất một lý do có chủ đích để dùng mỗi build. Kiểm nhả nút, giữ nút, hết cooldown đúng biên, pause, mất focus, đổi vũ khí, chết, Retry. Khi tắt thử nghiệm, so trace cùng input với base. Smoke cần thêm cho active và nhánh combo, chạy kèm player_weapons, weapon_switch, defense_timing, gauntlet_chain, character.
+Chỉ khởi động trên đất từ neutral hoặc cửa sổ nối được khai báo. Mỗi nhấn tạo tối đa một action, giữ không lặp. Không có chi phí, hồi chiêu chung hay i-frame miễn phí. Cam kết bằng thời gian ra đòn và thời gian dễ bị phạt khi hụt. Ba số là chuẩn bị / hoạt động / hồi phục theo tick 60 Hz. Với cung, hoạt động là tick nhả tên, thời gian bay tính riêng. Dừng trước vật cản. Khi hụt không được nối sớm. Đòn trúng chỉ mở nhánh đã ghi, không bỏ qua luật combat hiện tại.
 
-### 4.2. Danh sách ứng viên nếu hai mẫu đạt
+| Vũ khí | Lệnh | Tên | Chuyển động | Cách nối và rủi ro | Tick thử |
+|---|---|---|---|---|---|
+| Requiem Blade | Tiến + T | Ash Step | Bước chéo 1,6 m về phía tay kiếm, chém ngang một nhát khi đặt chân. | Trúng → J chém sườn. Hụt → dừng ở thế thấp, không có bất tử. | 10/4/18 |
+| Requiem Blade | Giữ khóa + lùi + T | Bell Cut | Lùi nửa bước, tra kiếm rồi rút chém thẳng vào khoảng trống vừa bỏ lại. | Dụ địch lao vào → O hất lên nếu trúng. Tầm ngắn, bị ngắt khi tra kiếm. | 18/3/22 |
+| Radiant Fists | Tiến + T | Kiln Drive | Hạ vai, bước tới 1,2 m rồi thúc khuỷu vào ngực. | Trúng → K nối uppercut. Địch giữ posture chỉ chịu áp lực, hụt để lộ sườn. | 9/4/19 |
+| Radiant Fists | Giữ khóa + lùi + T | Heel Drop | Nhún lùi tại chỗ rồi bổ gót xuống phía trước. | Trúng mục tiêu trên không → ép xuống, kết thúc juggle. Không tự bám, không hồi lượt đánh trên không. | 16/5/24 |
+| Ember & Rime | Tiến + T | Scissor Wake | Bước lệch trái rồi khép hai lưỡi vào một điểm, hai lần chạm cách nhau 4 tick. | Chạm thứ hai trúng → Tab đổi vũ khí trong recovery hợp lệ. Không đổi nạn nhân nếu địch chết. | 8/6/15 |
+| Ember & Rime | Giữ khóa + lùi + T | Cold Return | Rút chéo về sau, quét một lưỡi ở vị trí xuất phát. | Đón địch áp sát → J mở chuỗi mới sau hồi phục. Không né sát thương trong lúc lùi. | 7/4/20 |
+| Gravechain | Tiến + T | Cinder Pull | Quăng móc vào mục tiêu đầu tiên, giật grunt đang hở sang bên thuận tay. | Trúng → J quét nhóm. Khác grapple kéo thẳng. Không dời elite còn posture hoặc kéo xuyên tường. | 14/5/23 |
+| Gravechain | Giữ khóa + lùi + T | Grave Tide | Xoay nửa vòng, đẩy mục tiêu gần ra theo hình quạt phía trước. | Tạo khoảng hút soul bằng C sau hồi phục. Để hở sau lưng, mỗi địch nhận tối đa một hit. | 17/6/26 |
+| Ashen Longbow | Tiến + T | Split Flight | Trụ chân, bắn hai mũi tên chéo hai bên hướng ngắm. | Bắt hai địch tản ra, để hở chính giữa. Mỗi tên kiểm va chạm riêng, không tự bám. | 19/1/23 |
+| Ashen Longbow | Giữ khóa + lùi + T | String Recoil | Bật lùi 1,4 m rồi bắn một mũi theo hướng ngắm đã chốt. | Giãn cách để giữ K kéo cung sau hồi phục. Sát tường dừng sớm, tên không xuất hiện bên kia tường. | 12/1/22 |
 
-Mục tiêu workbook là 6–8 active và ít nhất 10 combo. Hai mẫu trên cộng bốn active sau thành sáu. Chỉ chọn thêm khi có vai trò còn thiếu.
+**Thứ tự làm.** A1 thử Ash Step và Bell Cut trong Training. A2 thử Kiln Drive và Heel Drop, kiểm không trùng charge, uppercut hay axe kick hiện có. A3 thêm từng cặp cho song kiếm, roi rồi cung. A4 thử hai vũ khí cùng run, remap, nút giữ, mất focus, đổi slot trong hitstop, đối thủ chết và replay 30/60/120. Dùng CombatAction, ActionRunner và WeaponDef. Sát thương để riêng theo dữ liệu sau thử nghiệm. Không nhân damage chỉ vì chiêu khó bấm.
 
-| Active dự kiến | Quyết định mới | Giới hạn thử |
-|---|---|---|
-| Ember Brand | Đánh dấu một mục tiêu rồi đổi vũ khí để phá dấu | Một dấu, xóa khi chủ thể chết hoặc được pool tái dùng |
-| Hollow Bell | Đẩy lùi nhóm đang áp sát để tạo nhịp hút soul | Không tự hút, không ngắt đòn không thể chặn |
-| Thread Anchor | Đặt mốc rồi chủ động quay lại | Một lần, cùng phòng, cấm qua tường, hủy khi chuyển phòng |
-| Ash Volley | Cam kết đứng yên để bắn quạt theo hướng đã chọn | Có thời gian chuẩn bị, đạn kiểm vật cản, không tự khóa ngoài màn |
+**Bài thử** — đọc hướng grunt → giữ khóa + lùi + T bằng kiếm → khi trúng giữ O để nhảy bám → J trên không → I. Lượt sau đổi sang cung, giữ khóa + lùi + T → giữ K. Tắt gợi ý và yêu cầu 4/5 người làm lại trong ba lần, giải thích vì sao đổi chiêu. Theo dõi tỷ lệ dùng, hụt, bị phạt và nối chiêu trên số cơ hội hợp lệ. Nếu một lệnh giải quyết mọi tình huống, sửa khoảng trống bị phạt trước khi thêm chiêu.
 
-| Vũ khí | Nhánh 1 | Nhánh 2 | Trường hợp phải thử |
-|---|---|---|---|
-| Requiem Blade | Sau bước chéo chọn chém sườn | Sau light thứ hai, kết thúc sớm bằng đòn đẩy | Lệnh hướng trùng tick với heavy |
-| Radiant Fists | Sau kéo nối uppercut sẵn có | Sau kick trúng, chọn lùi giữ khoảng cách | Không đè charge hoặc chuỗi kick hiện tại |
-| Ember & Rime | Sau hai hit cùng mục tiêu, đổi bên | Air hit nối đáp đất nhanh | Địch chết giữa hai hit, góc tường |
-| Gravechain | Trúng ở đầu roi thì thu mục tiêu nhẹ | Sau quét chọn đẩy nhóm thay vì kéo | Nhiều collider, elite giữ posture |
-| Ashen Longbow | Sau bắn trúng, bước ngang nạp phát kế | Sau bash trúng, lùi để lấy góc bắn | Đạn đến sau đổi slot, vật cản sát lưng |
+#### Khám phá tự nguyện và lý do chơi thêm một lượt
 
-Mỗi nhánh cần so với moveset hiện tại, bỏ mẫu trùng chức năng. Đưa vào từng cặp theo vũ khí. Đo tỷ lệ chọn, số nối thành công trên số cơ hội, tỷ lệ ngắt và khả năng đọc đòn trên cả hai fighter. Chưa mở khóa bằng Mastery đến khi chứng minh nhánh có giá trị trong Training.
+- Sau wave đầu, nếu chưa dùng chiêu lùi, hiện một thẻ bỏ qua được ở khoảng nghỉ theo vũ khí và bind thực. Ví dụ “Để hắn bước vào đường kiếm. Giữ khóa, kéo lùi rồi bấm Art. Trúng thì giữ O.” Đợt sau cho một grunt vào trước ở cả hai nhóm. Không chặn input, không thưởng tiền vì làm theo. Với Heel Drop, mục tiêu là kết thúc juggle thay vì ép nối đòn.
+- Results nêu chuỗi đã thực hiện và gợi một đường khác chưa thử. Người tự khám phá trước sẽ không gặp thẻ thừa.
+- A/B định hướng với 20 người mới chia 10/10, cân bằng phím và pad, cùng seed, loadout, Controls và Results. B chỉ khác ở thẻ. Tính trên mọi người được xếp nhóm, kể cả bỏ giữa trận. Đếm người tự vào lượt hai trong 60 giây sau Results đầu và hoàn tất wave 1. Không nhắc Retry. Thử rộng hơn nếu B hơn A ít nhất hai người, ≥6/10 B đánh trúng chiêu lùi trước hết lượt hai và số bỏ trận không tăng. Tách thắng/thua và tự trở lại sau 24–48 giờ. Không cộng lượt bắt buộc của QA. Chưa có kết quả thực nghiệm.
+
+### 4.2. Bản thiết kế cây xoắn ốc
+
+[Wiki tương tác](wiki/index.html#spiral) là bản thử bố cục trước khi chuyển vào Godot. Ba gốc gần tâm cách nhau 120°, mỗi đường xoắn tỏa ra thêm tám nút. Gốc là Honed Edge, Steady Guard, Open Hand. Thứ tự hình học chỉ giúp tìm đường. Không biến hai lựa chọn cùng tier thành chuỗi bắt buộc. Chọn một nút mới hiện đường phụ thuộc thật, tên, tác dụng, giá, Mastery, A/B và lý do đang khóa.
+
+- Edge thiên về nhịp tấn công, Vigil về phòng thủ, Pyre về soul và style. Mỗi nhóm 9 nút, giá tier 10/20/35/50/70/120, tổng 430 mỗi nhóm. Tier 4/5/6 cần Mastery 1/2/3 ở 100/300/750 XP đúng nhóm.
+- Bàn phím và pad di chuyển ra/vào trên một đường và đổi nhóm ở cùng vị trí. Focus đầu trở lại nút cuối từng xem. Xác nhận riêng để mua. Giữ dấu hiệu hình học cho trạng thái sở hữu và khóa. Màn nhỏ đặt chi tiết dưới vòng.
+- Hiện giá cả đường còn thiếu, không đếm đôi gốc chung. Launcher Reach cần 65 từ hồ sơ trắng, gồm Honed Edge 10, Steady Draw 20 chỉ cho cung và Launcher Reach 35 cho kiếm. Cảnh báo trước khi mua. Nếu 3/5 người dùng kiếm bỏ vì phải mua node cung, thử quan hệ thay thế trong bản cân bằng riêng.
+- Giữ ID, quan hệ requires, tự do đổi A/B, chỉ hoàn nút không còn người phụ thuộc, respec hoàn đủ và giữ Mastery. Không ghi profile từ wiki. Khi chuyển sang game dùng lại SkillProfile, kiểm đủ 27 nút bằng chuột/pad, preset, lỗi ghi, màn 720p, focus sau hoàn và đối chiếu save cũ.
 
 ### 4.3. M1b — kiểm cây trước khi ghép với boon
 
@@ -176,7 +191,7 @@ Chuẩn bị lựa chọn dự phòng hợp lệ cho một slot, chẳng hạn k
 
 Dùng [EncounterRunner](../game/playtest/encounter/encounter_runner.gd) cho từng phòng. Bộ điều phối run giữ seed, chỉ số phòng, đường đã chọn, danh sách boon và trạng thái kết thúc. Sinh phòng theo danh sách hợp lệ có thứ tự ổn định, tách ngẫu nhiên VFX khỏi thưởng. Đầu tiên dùng phòng soạn tay. Chỉ thêm sinh thủ tục nếu người chơi đoán được mọi lựa chọn quá sớm.
 
-**Boss thử — Warden, tên tạm.** Dùng hình đại diện có quyền sử dụng, trước hết thử bằng elite trong phòng riêng. Pha 1 có chém ngang báo bằng vai và âm trầm, đâm thẳng có vạch đất. Né ngang để đánh sườn hoặc phản đúng nhịp để bào posture. Pha 2 sau lần phá posture đầu hoặc ngưỡng HP dự phòng chỉ chuyển một lần khi đòn hiện tại kết thúc. Thêm đòn trì hoãn và vùng cấm có lối thoát. Báo rõ đòn không thể guard bằng hình và âm. Issen tạo cơ hội trừng phạt, không bỏ qua pha. Người không dùng Issen vẫn có đường thắng.
+**Boss thử — Warden, tên tạm.** Dùng hình đại diện có quyền sử dụng, trước hết thử bằng elite trong phòng riêng. Pha 1 có chém ngang báo bằng vai và âm trầm, đâm thẳng báo bằng động tác thu tay. Né ngang để đánh sườn hoặc phản đúng nhịp để bào posture. Pha 2 sau lần phá posture đầu hoặc ngưỡng HP dự phòng chỉ chuyển một lần khi đòn hiện tại kết thúc. Thêm đòn trì hoãn và quét rộng có lối thoát. Báo rõ đòn không thể guard bằng hình và âm. Issen tạo cơ hội trừng phạt, không bỏ qua pha. Người không dùng Issen vẫn có đường thắng.
 
 **Điều kiện đạt** — kiểm seed cố định trên cả hai nhánh, 100 seed tự động không có ngõ cụt, thẻ vô dụng hoặc spawn ngoài sàn. Thử chết lúc chuyển pha, pause khi chọn, thoát giữa phòng, rút pad, Retry 10 lần, projectile còn bay và boss chết cùng tick. Không còn token, lock, ward, boon, đạn hay HUD của lượt cũ. So ít nhất năm lượt thắng của người chơi, ghi thời lượng từng phòng, số lần trúng từng đòn boss và lý do chết. Nếu người chơi không giải thích được cách tránh đòn, sửa tín hiệu trước khi chỉnh damage.
 
@@ -219,7 +234,7 @@ Bản đầu chưa lưu giữa phòng. Hiển thị điều này trước khi r�
 
 ### Trình tự ghép và cách quay lại
 
-1. Chụp baseline rồi đối chiếu UX-01. Tách sửa combat, input, record và runner thành các PR có repro riêng. Chạy lại flow sau mỗi lần ghép thay đổi pause, loadout hoặc Retry.
+1. Hoàn tất mục 0 trước, chụp baseline rồi đối chiếu UX-01. Tách sửa combat, input, record và runner thành các PR có repro riêng. Chạy lại flow sau mỗi lần ghép thay đổi pause, loadout hoặc Retry.
 2. Đo M0.5 song song trên bản cố định. Sau khi ghép các sửa đúng hành vi, đo lại trước khi nhận tối ưu. Bản làm thay đổi trace ngoài phạm vi phải tách ra.
 3. Sau nghiệm thu v1 và quyết định phạm vi tiếp, M1a chạy trong Training. M1b đo riêng, không để chỉ số cây che lỗi active. M2a có thể thử với cây tắt. M2b cần M2a và boss thử đạt, M3 cần vòng chơi ổn định.
 4. Mỗi thử nghiệm dùng đường vào riêng hoặc cờ mặc định tắt. Khi thất bại, tắt thử nghiệm, chạy lại Lab/Training/Endless và so profile trước/sau. Nếu đã ghi dữ liệu mới, kiểm kế hoạch tương thích trước khi quay lại build cũ.
@@ -232,7 +247,7 @@ Bản đầu chưa lưu giữa phòng. Hiển thị điều này trước khi r�
 | Trước ghép UX | Dành F1 cho Help và cảnh báo trùng, giữ H làm alias khi rảnh | Nếu có profile đã gán F1, thiết kế xử lý minh bạch, không âm thầm mất bind |
 | Sau ba lần đo Lab | Giữ mục tiêu 5–10 phút và thử biến thể ba wave | Nếu bản dài chỉ thêm thời gian chết, trình phương án Lab ngắn với ADR riêng |
 | Sau P4 | Giữ dodge mặt đất, chưa thêm air dash | Chỉ thử riêng nếu video cho thấy thiếu lựa chọn trên không dù đã đọc đúng tín hiệu |
-| Sau M1a | Một active và một nhánh mỗi lần thử | Tăng slot khi có bằng chứng người chơi đọc được HUD và không xung đột pad |
+| Sau M1a | Một cặp tiến/lùi mỗi vũ khí | Tăng slot khi có bằng chứng người chơi đọc được HUD và không xung đột pad |
 | Sau M1b | Cây mặc định OFF, Training có thể thử build | Chỉ mở khi số liệu, profile và trải nghiệm người mới đều đạt |
 | Sau M2 | Một chương mỗi run, chưa có hub và checkpoint giữa trận | Xét điểm nghỉ nếu bỏ cuộc nhiều vì thời lượng. Xét hub nếu có nhiều hoạt động giữa lượt |
 | Trước M4 | Giữ hai fighter, duyệt model ở camera gameplay | Chỉ đổi đồng loạt sau khi bộ mẫu qua ma trận vũ khí và ngân sách máy tham chiếu |
@@ -250,4 +265,4 @@ GODOT_BIN=godot python scripts/run_smokes.py --no-import --jobs 1 show_fps
 
 Trên Windows dùng đường dẫn Godot console đúng pin trong GODOT_BIN và [quy trình build](BUILD.md). Kiểm tổng số smoke thực chạy và lỗi import. Giữ kết quả lần chạy chung kể cả khi chạy riêng xanh. Khi thay đổi timing, input hoặc replay, so cùng seed và chuỗi input trên các mức render, ghi tick lệch đầu tiên và review độc lập.
 
-**Việc mở đầu cho người nhận kế hoạch** — đối chiếu lại head #81, tái hiện R-2-01 cùng R-4-02 trong một lượt vào Endless, chạy đối chứng R-1-01/R-1-02 và xác minh L01. Đây là bốn đầu việc có thể bắt đầu mà không cần quyết định về campaign hay chỉnh cân bằng.
+**Việc mở đầu cho người nhận kế hoạch** — thử mục 0 trước, sau đó đối chiếu lại head #81, tái hiện R-2-01 cùng R-4-02 trong một lượt vào Endless, chạy đối chứng R-1-01/R-1-02 và xác minh L01. Đây là bốn đầu việc có thể bắt đầu mà không cần quyết định về campaign hay chỉnh cân bằng.
