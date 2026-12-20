@@ -1,0 +1,50 @@
+{
+  "id": "I04",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I04** · Qua vai phải Kane, cận miếng truyền lệnh bằng đồng sát cổ áo, một tia vàng vừa bật. Một lính gần đó hạ mũi kiếm và ngước lên đầy nhẹ nhõm. Phía trên khoảng vòm vỡ có một điểm sáng nhỏ, giữ nguyên vị trí cờ.\n\nI04 cut directly from Kane protecting a comrade. Camera is RIGHT BEHIND Kane's anatomical RIGHT shoulder, tight shoulder-level single frame across the field. His scratched right pauldron is the left foreground framing element, clearly marked by one diagonal gouge; nearby on the raised bronze gorget is a separate small oval BRASS COMMAND RECEIVER with a single narrow golden slit that has just lit, sharp, not the round medallion centered on the chest. The receiver and adjacent bronze edging are the primary focal point. On the open screen-right middleground, the same exhausted fellow soldier lowers the tip of one plain steel sword and tilts his bronze-band CLOSED helmet hopefully to the sky, shoulders visibly relaxing. Far behind aligned with the torn right-leaning standard and characteristic broken pointed arch of Veyr is ONE tiny cool ivory celestial signal in the open sky, deliberately much smaller than the resident sunset; do not make the outer eclipse a second signal. Foreground quiet glow is small, foreground visor remains dark. Ordinary human soldiers, no revealed face, no hovering tech UI, no lettering or icons. Avoid flaunting castle everywhere—world is sensed through the blurred arch, cloth and ash beyond, focused pairing signal shining/device + soldier lowering sword. Keep chest intact, no ray or circle yet. Reddened sunset dims toward bruised violet; field hushes, ember as narrow bounce not hot orange wash. Lower subtitle band contains dull cloth/stone only.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No visible Tur, Kagari, angels, giant light bars, message text, numerical display, microphone, loudspeaker, buttons, bladed glowing weapons or elaborate receiver with screens. No second head fused to the foreground knight.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No visible Tur, Kagari, angels, giant light bars, message text, numerical display, microphone, loudspeaker, buttons, bladed glowing weapons or elaborate receiver with screens. No second head fused to the foreground knight.",
+  "references": [
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L04_r01.webp"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "149cf3c561f57d2c3cbb747aee7809503b11af4f5a064304b467b25bc8bcf439",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "cd02aa48fc13838096fc6ac057bf4db3ec2c8094676d9c770919b2c2f9ec39ac",
+  "bytes": 261504,
+  "references_sha256": {
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Low key transmission angle retains right scratch, brass receiver and far single signal; companion has recognizably lowered plain sword and upward eyeline."
+  }
+}
