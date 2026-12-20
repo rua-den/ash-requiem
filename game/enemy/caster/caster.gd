@@ -1,7 +1,6 @@
 class_name AshCaster
 extends AshTargetCandidate
-## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), telegraphs a
-## thin firing lane, then launches a slow straight ash bolt. Attacks on its own cooldown, not the melee token.
+## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), signals a shot, then launches a slow straight ash bolt. Attacks on its own cooldown, not the melee token.
 ## Public API mirrors AshGrunt so the arena and enemy pool treat both the same.
 
 signal died(caster)
@@ -10,8 +9,6 @@ signal hit_taken(caster, event: Dictionary)
 
 const BAR_HEIGHT := 2.3
 const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
-const LANE_HALF_ANGLE := 5.0
-const LANE_LENGTH := 9.0
 const MUZZLE_HEIGHT := 1.1
 const MODEL_SCENE := preload("res://game/enemy/models/caster_model.tscn")
 
@@ -90,8 +87,6 @@ func _ready() -> void:
 	_look.bar = bar
 	var tele := AshAttackTelegraph.new()
 	tele.name = "Telegraph"
-	tele.radius = LANE_LENGTH
-	tele.half_angle_deg = LANE_HALF_ANGLE
 	add_child(tele)
 	telegraph = tele
 	tele.visible = false
