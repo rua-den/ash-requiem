@@ -27,6 +27,7 @@ var _slot_tag_labels: Array[Label] = []
 var _stat_rows: Array[HBoxContainer] = []
 var _stats_cache: Dictionary[StringName, Dictionary] = {}
 var _hint_bar: HBoxContainer
+var _mode_label: Label
 var _previous_buttons: Array[Button] = []
 var _next_buttons: Array[Button] = []
 var _art_cache: Dictionary[StringName, Texture2D] = {}
@@ -63,6 +64,12 @@ func _init() -> void:
 	var title := _label("Choose weapons", 30, AshUiTheme.INK)
 	title.add_theme_font_override("font", AshUiTheme.serif())
 	head.add_child(title)
+	_mode_label = _label("", 16, AshUiTheme.GOLD)
+	_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_mode_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mode_label.hide()
+	head.add_child(_mode_label)
 	var slots := HBoxContainer.new()
 	slots.add_theme_constant_override("separation", 16)
 	box.add_child(slots)
@@ -112,6 +119,10 @@ func _init() -> void:
 	_hint_bar = HBoxContainer.new()
 	_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_hint_bar)
+	for button: Button in _slot_buttons:
+		button.focus_entered.connect(_on_hint_focus.bind(button))
+	for button: Button in _previous_buttons + _next_buttons + [_confirm, _back, _vows]:
+		button.focus_entered.connect(_on_hint_focus.bind(button))
 
 func _add_slot(slots: HBoxContainer, slot: int) -> void:
 	var card := PanelContainer.new()
@@ -254,7 +265,9 @@ func _open_saved() -> void:
 	for i in 2:
 		if i < saved.slots.size() and saved.slots[i] != null:
 			ids[i] = saved.slots[i].id
-	_build_hints()
+	_mode_label.text = "TRAINING" if PlaytestSession.is_training() else ("ENDLESS" if PlaytestSession.endless else "THE LAB")
+	_mode_label.visible = _run_mode
+	_build_hints(_card_hint())
 	_refresh()
 	visible = true
 	_slot_buttons[0].grab_focus()
@@ -314,14 +327,29 @@ func _ratings_of(id: StringName) -> Dictionary:
 		_stats_cache[id] = (AshWeaponStats.for_weapon(def).get("ratings", {}) as Dictionary) if def != null else {}
 	return _stats_cache[id]
 
-func _build_hints() -> void:
+func _card_hint() -> String:
+	return "focus enter battle" if _run_mode else "focus apply"
+
+func _on_hint_focus(button: Button) -> void:
+	var action_word: String = "confirm"
+	if button in _slot_buttons:
+		action_word = _card_hint()
+	elif button in _previous_buttons or button in _next_buttons:
+		action_word = "change weapon"
+	elif button == _back:
+		action_word = "back"
+	elif button == _vows:
+		action_word = "vows"
+	_build_hints(action_word)
+
+func _build_hints(action_word: String) -> void:
 	for child in _hint_bar.get_children():
 		_hint_bar.remove_child(child)
 		child.queue_free()
 	_hint_bar.add_child(AshPreviewKit.hint_row([
 		[PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "weapon"],
 		[PackedStringArray([InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")]), "slot"],
-		[PackedStringArray(["Enter"]), "confirm"],
+		[PackedStringArray(["Enter"]), action_word],
 		[PackedStringArray(["Esc"]), "back"],
 	]))
 
@@ -452,7 +480,13 @@ func _input(event: InputEvent) -> void:
 	var native_accept := key != null and (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or key.keycode == KEY_J)
 	if (native_accept or InputSettings.is_accept(event)) and not focus.disabled:
 		viewport.set_input_as_handled()
-		focus.pressed.emit()
+		# Accept on a card advances to the CTA, but never confirms in the same event.
+		# Arrow buttons keep their own pressed handlers; mouse card clicks still select.
+		if focus in _slot_buttons:
+			if not _confirm.disabled:
+				_confirm.grab_focus()
+		else:
+			focus.pressed.emit()
 
 func _focused_slot(button: Button) -> int:
 	for slot in 2:

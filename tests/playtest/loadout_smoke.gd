@@ -31,6 +31,19 @@ func _tap_key(keycode: Key) -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 
+func _hold_enter() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_ENTER
+	key.physical_keycode = KEY_ENTER
+	key.pressed = true
+	Input.parse_input_event(key)
+	var repeated := key.duplicate() as InputEventKey
+	repeated.echo = true
+	Input.parse_input_event(repeated)
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+
 func _tap_pad(button: JoyButton) -> void:
 	var event := InputEventJoypadButton.new()
 	event.button_index = button
@@ -39,6 +52,97 @@ func _tap_pad(button: JoyButton) -> void:
 	var release := event.duplicate() as InputEventJoypadButton
 	release.pressed = false
 	Input.parse_input_event(release)
+
+func _click(button: Button) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = button.get_global_rect().get_center()
+	click.global_position = click.position
+	click.pressed = true
+	root.push_input(click, true)
+	var release := click.duplicate() as InputEventMouseButton
+	release.pressed = false
+	root.push_input(release, true)
+
+func _accept_hint(picker: LoadoutPicker) -> String:
+	# The Enter group is the third group in the existing hint row.
+	var row: Node = picker._hint_bar.get_child(0)
+	var group: Node = row.get_child(2)
+	return (group.get_child(1) as Label).text
+
+func _check_run_input(picker: LoadoutPicker, applied: Array, closed: Array) -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	picker.open_for_run()
+	_check(picker._mode_label.visible and picker._mode_label.text == "THE LAB", "Lab loadout shows The Lab")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	picker.open_for_run()
+	_check(picker._mode_label.visible and picker._mode_label.text == "TRAINING", "Training loadout shows Training")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = true
+	picker.open_for_run()
+	_check(picker._mode_label.visible and picker._mode_label.text == "ENDLESS", "Endless loadout shows Endless")
+	PlaytestSession.endless = false
+	picker.open()
+	_check(not picker._mode_label.visible, "pause loadout hides pre-run mode header")
+
+	WeaponRegistry.save_loadout([&"katana", &"gauntlets"])
+	picker.open_for_run()
+	await _frames(3)
+	_tap_key(KEY_S)
+	await _frames(2)
+	_check(root.gui_get_focus_owner() == picker._slot_buttons[1], "S focuses Slot 2")
+	_check(_accept_hint(picker) == "FOCUS ENTER BATTLE", "card Enter hint describes moving to the CTA")
+	var before := applied.size()
+	_hold_enter()
+	await _frames(2)
+	_check(root.gui_get_focus_owner() == picker._confirm, "Enter from Slot 2 focuses Enter Battle")
+	_check(applied.size() == before and picker.visible, "held Enter from card does not also confirm the draft")
+	_check(_accept_hint(picker) == "CONFIRM", "CTA Enter hint describes confirmation")
+	_tap_key(KEY_ENTER)
+	await _frames(2)
+	_check(applied.size() == before + 1 and not picker.visible and applied.back() == ["katana", "gauntlets"], "second Enter launches the two-weapon draft exactly once")
+	_tap_key(KEY_ENTER)
+	await _frames(2)
+	_check(applied.size() == before + 1, "further Enter while hidden cannot launch twice")
+
+	picker.open_for_run()
+	await _frames(2)
+	# Mouse click on the face selects a slot, then Enter on the actual arrow changes it.
+	_click(picker._slot_buttons[1])
+	await _frames(2)
+	_check(root.gui_get_focus_owner() == picker._slot_buttons[1], "mouse click focuses Slot 2")
+	picker._previous_buttons[1].grab_focus()
+	_check(_accept_hint(picker) == "CHANGE WEAPON", "arrow Enter hint describes cycling")
+	_tap_key(KEY_ENTER)
+	await _frames(2)
+	_check(picker.ids == [&"katana", &""] and root.gui_get_focus_owner() == picker._previous_buttons[1], "Enter on previous arrow empties only Slot 2")
+	_check(applied.size() == before + 1 and _ids(WeaponRegistry.load_loadout()) == ["katana", "gauntlets"], "arrow Enter does not confirm or save")
+	_click(picker._slot_buttons[1])
+	await _frames(2)
+	_tap_key(KEY_ENTER)
+	await _frames(2)
+	_check(root.gui_get_focus_owner() == picker._confirm, "Enter on empty Slot 2 focuses enabled launch")
+	_click(picker._confirm)
+	await _frames(2)
+	_check(applied.size() == before + 2 and applied.back() == ["katana"] and not picker.visible, "mouse CTA confirms single-weapon draft exactly once")
+	_check(_ids(WeaponRegistry.load_loadout()) == ["katana", ""], "single-weapon draft persisted without Slot 2")
+
+	picker.open_for_run()
+	await _frames(2)
+	_click(picker._next_buttons[1])
+	await _frames(2)
+	_check(picker.ids[1] != &"" and picker.ids[0] == &"katana", "mouse arrow edits Slot 2")
+	var closed_before := closed.size()
+	_click(picker._back)
+	await _frames(2)
+	_check(closed.size() == closed_before + 1 and not picker.visible and _ids(WeaponRegistry.load_loadout()) == ["katana", ""], "mouse Back closes without persisting draft")
+	picker.open_for_run()
+	await _frames(2)
+	_check(picker.ids == [&"katana", &""], "reopening after Back reloads saved slots")
+	_tap_key(KEY_ESCAPE)
+	await _frames(2)
+	_check(closed.size() == closed_before + 2 and not picker.visible and applied.size() == before + 2, "Esc Back closes without confirming")
 
 func _ids(loadout: WeaponLoadout) -> Array:
 	var out: Array = []
@@ -131,17 +235,19 @@ func _run() -> void:
 	var run_picker := LoadoutPicker.new()
 	root.add_child(run_picker)
 	var run_applied: Array = []
-	var run_closed := 0
+	var run_closed: Array = []
 	run_picker.applied.connect(func(run_ids: Array) -> void: run_applied.append(run_ids))
-	run_picker.closed.connect(func() -> void: run_closed += 1)
+	run_picker.closed.connect(func() -> void: run_closed.append(true))
 	WeaponRegistry.save_loadout([&"katana", &"katana_alt"])
 	run_picker.open_for_run()
 	run_picker.ids = [&"bow", &"katana"] as Array[StringName]
 	var before_review := _ids(WeaponRegistry.load_loadout())
 	_check(not run_picker.confirm(), "public confirm remains scoped away from run mode")
 	run_picker._confirm.pressed.emit()
-	_check(run_applied.size() == 1 and run_closed == 0 and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"] and _ids(WeaponRegistry.load_loadout()) != before_review, "Enter Battle saves and applies in one press")
+	_check(run_applied.size() == 1 and run_closed.is_empty() and _ids(WeaponRegistry.load_loadout()) == ["bow", "katana"] and _ids(WeaponRegistry.load_loadout()) != before_review, "Enter Battle saves and applies in one press")
 
+	picker.hide()
+	await _check_run_input(run_picker, run_applied, run_closed)
 	# Pause menu applies at once when the player is idle, on Resume when it is not.
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1
