@@ -1,0 +1,53 @@
+{
+  "id": "I07",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I07** · Sau chớp, tiêu cự 65 mm sát phiến đá. Kane nằm bên trái, tay phải với về chuôi kiếm gãy cách hai đốt ngón tay. Mảng ngực nứt, truyền lệnh tắt. Cả chiến trường trống, rìa lò than tắt hẳn. Giữ góc tay để lặp lại ở R03.\n\nRecompose the shot from scratch with visibly correct shoulder-to-hand anatomy. ONLY ONE armored person KANE lies on his LEFT side on the left of the frame, prone on a cold wet Veyr flagstone. The camera kneels on Kane's ANATOMICAL RIGHT side, so his marked RIGHT shoulder is NEAR CAMERA, between his face and us and slightly to the RIGHT of his face on screen. His helmet and torso recede LEFT of the near shoulder. His other arm is tucked behind his body, completely invisible. Uppermost NEAR RIGHT arm is visibly reaching, not under his helmet: compose an uninterrupted silhouette running left-to-right from (1) the rounded copper-edged pauldron with the single I03 diagonal gouge at x33% y47%, through (2) its narrow upper arm and exposed articulated elbow at x43% y58%, (3) the long armored vambrace angled toward x52% y62%, (4) the attached segmented RIGHT gauntlet where wrist meets bracer at x56%, to (5) spread reaching fingertips x63%. Ensure there is no visible body/helmet/second arm between any of these five linked parts; the viewer can trace the complete shoulder → humerus → elbow → forearm → hand. A staggered angle at the elbow, not anatomically straight rods. Correct right-hand thumb if viewed from back of hand reaching screen right: tilt thumb to far side in contact with stone where consistent with pronation. Draw all five fingers, no duplicate glove or pauldron. His shut helmet turns right toward the ragged, short plain steel sword hilt which begins just beyond fingertips to the right; true visible TWO-KNUCKLE gap to dull round pommel. His breastplate is visibly cracked, cloth dark intact, and brass command receiver on collar is unlit. Background empty barren Veyr, dead brazier without embers; bring down saturation, have enough room for the entire shoulder, elbow AND hand rather than cutting in too tightly, so adjacent elbow/forearm edges remain visible at phone size, 65mm with low camera. Single contactless reaching action, low-contrast subtitle flooring. Do NOT reinterpret this as one arm stretching out from the opposite distant shoulder: the scratched close shoulder is the top of the reaching arm and head is BEHIND that arm.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No second human, disembodied arm, detached/floating hand, crossed arms, front display of both shoulders, far arm doing the reaching, hand grasping weapon, Tur/shadow cast by a demon, Kagari, Requiem, magic light, half-lit brazier, burning bodies, gore, or blood.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No second human, disembodied arm, detached/floating hand, crossed arms, front display of both shoulders, far arm doing the reaching, hand grasping weapon, Tur/shadow cast by a demon, Kagari, Requiem, magic light, half-lit brazier, burning bodies, gore, or blood.",
+  "references": [
+    "candidates/AR1_I03_r01.webp",
+    "candidates/AR1_I06_r01.webp",
+    "candidates/AR1_L01_r01.webp"
+  ],
+  "ref_rights": [
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "044c69d20bb37ea44cda251a2fc934b95e6e4856880607791019eb56ea261a37",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "d58a262c3142d0f026abd3342e67e81024affa30922bfd33fea0f3d3343687b5",
+  "bytes": 339868,
+  "references_sha256": {
+    "candidates/AR1_I03_r01.webp": "73b413763e7ee572d78c2f99255b2f0bbcdf7ccf93f161d245b0c8fbcf43fd7b",
+    "candidates/AR1_I06_r01.webp": "5ca62ef6acd16bd24b3fa88a1c61aac2148fd55d58e30ef6ad8e0fbb844a9de3",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "R01 rejected for unclear arm assignment. R02 clearly connects right scarred pauldron to extended right glove, small physical gap to broken hilt, dead brazier and dark armor detail, empty field."
+  }
+}
