@@ -5,3 +5,4 @@ T0: **2026-12-21 00:32:56 ICT (UTC+7)**. Các kỳ sau giữ nguyên mốc này.
 | Kỳ | Giờ VN | Commit được kiểm | Ảnh đã đạt | Mẫu / intro / sau | Intro |
 | --- | --- | --- | --- | --- | --- |
 | 0 | 21/12 00:32:56 | `7079ae92273aba351137e1fc3b6c00d9e08b92fa` | 0/61 | 0/6 · 0/12 · 0/43 | Chuẩn bị giọng; chưa xuất |
+| 1 | 21/12 01:02:56 | `287a93527759ebb0c9fcd817ff1309cd71529717` | 10/61 (+10) | 4/6 · 6/12 · 0/43 | 13/13 câu thu nháp, 0/5 giọng khóa, mix 72 giây, I01 thử giải mã 6 giây; chưa xuất intro |
