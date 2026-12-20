@@ -427,17 +427,41 @@
       "id": "B01B",
       "group": "b01",
       "target": "image/frames/b01/AR1_B01B_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r02",
+        "path": "image/frames/b01/AR1_B01B_r02.webp",
+        "sha256": "54698ddfe1ff1dc6e612cb0709904d3c5cab7e052a29eda4f3f1261e92bc346c",
+        "record": "image/records/B01B/r02.json"
+      },
+      "history": [
+        {
+          "revision": "r02",
+          "path": "image/frames/b01/AR1_B01B_r02.webp",
+          "sha256": "54698ddfe1ff1dc6e612cb0709904d3c5cab7e052a29eda4f3f1261e92bc346c",
+          "record": "image/records/B01B/r02.json"
+        }
+      ]
     },
     {
       "id": "B01C",
       "group": "b01",
       "target": "image/frames/b01/AR1_B01C_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/b01/AR1_B01C_r01.webp",
+        "sha256": "98a85b825e542aa153b0baca9fd6f420d18c26cc452597b6155b456f8c1dc553",
+        "record": "image/records/B01C/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/b01/AR1_B01C_r01.webp",
+          "sha256": "98a85b825e542aa153b0baca9fd6f420d18c26cc452597b6155b456f8c1dc553",
+          "record": "image/records/B01C/r01.json"
+        }
+      ]
     },
     {
       "id": "B02A",
