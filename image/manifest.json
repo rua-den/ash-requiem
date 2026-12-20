@@ -1047,17 +1047,41 @@
       "id": "F03",
       "group": "throne",
       "target": "image/frames/throne/AR1_F03_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r02",
+        "path": "image/frames/throne/AR1_F03_r02.webp",
+        "sha256": "22abec9bca3ab9fa5582214c5ced8424052fd8114d7f601fcbbe56ad5eb546f2",
+        "record": "image/records/F03/r02.json"
+      },
+      "history": [
+        {
+          "revision": "r02",
+          "path": "image/frames/throne/AR1_F03_r02.webp",
+          "sha256": "22abec9bca3ab9fa5582214c5ced8424052fd8114d7f601fcbbe56ad5eb546f2",
+          "record": "image/records/F03/r02.json"
+        }
+      ]
     },
     {
       "id": "F04",
       "group": "throne",
       "target": "image/frames/throne/AR1_F04_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/throne/AR1_F04_r01.webp",
+        "sha256": "fea62a592e176860c9c08c0ba18c610f26de06530c45b54051592f2366312f83",
+        "record": "image/records/F04/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/throne/AR1_F04_r01.webp",
+          "sha256": "fea62a592e176860c9c08c0ba18c610f26de06530c45b54051592f2366312f83",
+          "record": "image/records/F04/r01.json"
+        }
+      ]
     },
     {
       "id": "F05",
