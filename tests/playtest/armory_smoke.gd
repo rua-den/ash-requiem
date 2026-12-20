@@ -62,12 +62,22 @@ func _run() -> void:
 			_check(armory.stage.turntable.get_child_count() > 0, tag + ": 3D preview built")
 			_check(armory.stage.base_distance > 0.05 and armory.stage.base_distance < 100.0, tag + ": framed (%.2f)" % armory.stage.base_distance)
 			_check(armory.name_label != null and armory.name_label.text != "", tag + ": name filled")
-			var keys: Array[String] = AshWeaponStats.RATING_KEYS if t == AshArmory.Tab.WEAPONS else AshCharacterStats.RATING_KEYS
-			var bars := 0
-			for child in armory.sheet.get_children():
-				if child is GridContainer and child.get_child_count() == keys.size() * 2 and child.get_child(1) is AshStatWidgets.RatingBar:
+			var ranged: bool = t == AshArmory.Tab.WEAPONS and WeaponRegistry.get_def(id).is_ranged()
+			var expected_bars: int = 4 if ranged else 5
+			var bars: int = 0
+			for child: Node in armory.sheet.get_children():
+				if child is GridContainer and child.get_child_count() >= 2 and child.get_child(1) is AshStatWidgets.RatingBar:
 					bars = child.get_child_count() / 2
-			_check(bars == 5, tag + ": 5 rating bars (got %d)" % bars)
+			_check(bars == expected_bars, tag + ": %d rating bars (got %d)" % [expected_bars, bars])
+			if t == AshArmory.Tab.WEAPONS:
+				var chips: Node = armory.sheet.get_node("Chips")
+				var range_chip: PanelContainer = chips.get_child(3) as PanelContainer
+				var value: String = (range_chip.find_child("Value", true, false) as Label).text
+				var caption: String = (range_chip.find_child("Caption", true, false) as Label).text
+				if ranged:
+					_check(caption == "RANGED ATTACK" and value == "Projectile" and range_chip.tooltip_text.contains("flight"), tag + ": projectile flight is not labelled as a numeric melee reach")
+				else:
+					_check(caption == "MELEE REACH" and value.ends_with("m"), tag + ": melee reach remains numerical and explicitly labelled")
 			if t == AshArmory.Tab.CHARACTERS and SkinRegistry.resolve(CharacterRegistry.get_def(id)) != null:
 				_check(armory.stage.is_idle_playing(), tag + ": idle clip plays")
 			_check(armory.sheet.get_child_count() >= 6, tag + ": detail rows filled")

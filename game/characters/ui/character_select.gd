@@ -3,7 +3,7 @@ extends Control
 ## Fighter select screen (ink / ember, serif), image-led. Left: one portrait card per fighter (a frozen
 ## head-and-shoulders render, name, role tag; the cursor is a cream outline, the chosen fighter an ember bar plus a
 ## check badge). Centre: one large live 3D preview of the highlighted fighter with its skin switcher. Right: icon + pip
-## ratings and one short line each for ability and passive. In Play mode locked fighters are greyed with a lock;
+## ratings and a concise description each for ability and passive. In Play mode locked fighters are greyed with a lock;
 ## in Training every fighter is available.
 
 signal confirmed(id: StringName)
@@ -28,8 +28,6 @@ const PORTRAIT_DELAY_FRAMES := 2
 const PORTRAIT_RENDER_FRAMES := 8
 const LIST_WIDTH := 300.0
 const INFO_WIDTH := 380.0
-## Ability / passive lines show only this many words of the data text.
-const SHORT_WORDS := 8
 const RATING_ICONS: Dictionary[String, StringName] = {
 	"vitality": &"heart", "mobility": &"chevrons", "defense": &"shield", "offense": &"sword", "complexity": &"gear",
 }
@@ -272,8 +270,8 @@ func open(p_mode: int) -> void:
 		back_button.grab_focus.call_deferred()
 		return
 	var training := mode == PlaytestSession.Mode.TRAINING
-	_mode_line.text = "TRAINING" if training else "THE LAB"
-	_mode_icon.kind = &"dummy" if training else &"fighter"
+	_mode_line.text = "TRAINING" if training else ("ENDLESS" if PlaytestSession.endless else "THE LAB")
+	_mode_icon.kind = &"dummy" if training else (&"infinity" if PlaytestSession.endless else &"fighter")
 	_build_hints()
 	status.text = ""
 	visible = true
@@ -539,12 +537,12 @@ func _build_card(def: CharacterDef) -> void:
 	ratings.modulate = dim
 	info.add_child(ratings)
 	var ability_title := def.ability_name.to_upper() if def.has_ability() else "NO ABILITY"
-	var ability_line := _short(def.ability_text) if def.has_ability() else "Pure blade work."
+	var ability_line := AshUiTheme.glue_units(def.ability_text) if def.has_ability() else "Pure blade work."
 	var ability_row := _feature_row(&"bolt", ability_title, ability_line, "%ds" % int(def.ability_cooldown) if def.has_ability() else "")
 	ability_row.name = "Ability"
 	ability_row.modulate = dim
 	info.add_child(ability_row)
-	var passive_row := _feature_row(&"sparkle", def.passive_name.to_upper(), _short(def.passive_text), "")
+	var passive_row := _feature_row(&"sparkle", def.passive_name.to_upper(), AshUiTheme.glue_units(def.passive_text), "")
 	passive_row.name = "Passive"
 	passive_row.modulate = dim
 	info.add_child(passive_row)
@@ -651,8 +649,7 @@ func _feature_row(kind: StringName, title: String, line: String, chip: String) -
 	head.clip_text = true
 	head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var body := _label(text, line, 13, MUTED)
-	body.clip_text = true
-	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if chip != "":
 		var chip_row := HBoxContainer.new()
 		chip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -662,18 +659,6 @@ func _feature_row(kind: StringName, title: String, line: String, chip: String) -
 		_label(chip_row, chip, 13, MUTED)
 		hbox.add_child(chip_row)
 	return panel
-
-## First sentence of a data text, cut to SHORT_WORDS words ("..." when cut). The data files stay as they are.
-static func _short(text: String) -> String:
-	var clean := AshUiTheme.glue_units(text).strip_edges()
-	var stop := clean.find(". ")
-	if stop >= 0:
-		clean = clean.substr(0, stop)
-	clean = clean.trim_suffix(".")
-	var words := clean.split(" ", false)
-	if words.size() <= SHORT_WORDS:
-		return " ".join(words)
-	return " ".join(words.slice(0, SHORT_WORDS)) + "..."
 
 ## Builds fighter `idx`'s 3D preview (viewport, scene, lights) once; later calls are no-ops until the screen closes.
 func _ensure_preview(idx: int) -> void:

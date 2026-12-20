@@ -14,7 +14,7 @@ const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
 const CHILL := Color("7fb7d6")
 const RATING_LABELS := {
-	"power": "Power", "speed": "Speed", "reach": "Reach", "control": "Control", "difficulty": "Difficulty",
+	"power": "Power", "speed": "Speed", "reach": "Melee reach", "control": "Control", "difficulty": "Difficulty",
 	"vitality": "Vitality", "mobility": "Mobility", "defense": "Defense", "offense": "Offense", "complexity": "Complexity",
 }
 const RATING_ICONS := {
@@ -383,7 +383,7 @@ func _show_weapon(def: WeaponDef) -> void:
 			if off != null:
 				pieces.append(off)
 	stage.show_pieces(pieces, true)
-	_fill_weapon(AshWeaponStats.for_weapon(def))
+	_fill_weapon(AshWeaponStats.for_weapon(def), def != null and def.is_ranged())
 
 ## The katana (and any def without a rig scene) uses the sword mesh that ships on the player's arm rig.
 func _builtin_sword() -> Node3D:
@@ -506,12 +506,16 @@ func _chips(rows: Array) -> void:
 		grid.add_child(AshStatWidgets.chip(StringName(row[0]), String(row[1]), String(row[2]), String(row[3]) if row.size() > 3 else ""))
 	sheet.add_child(grid)
 
-func _fill_weapon(stats: Dictionary) -> void:
+func _fill_weapon(stats: Dictionary, ranged: bool) -> void:
 	_head(stats)
 	var lore := String(stats.get("lore", ""))
 	_flavour(lore, lore)
 	_divider()
-	_ratings(stats.get("ratings", {}), AshWeaponStats.RATING_KEYS)
+	var rating_keys: Array[String] = AshWeaponStats.RATING_KEYS.duplicate()
+	# Projectile flight is not represented by the melee hit-volume rating.
+	if ranged:
+		rating_keys.erase("reach")
+	_ratings(stats.get("ratings", {}), rating_keys)
 	_divider()
 	var dmg: Dictionary = stats.get("damage", {})
 	var chain: Dictionary = stats.get("light_chain", {})
@@ -519,15 +523,20 @@ func _fill_weapon(stats: Dictionary) -> void:
 	var posture: Dictionary = stats.get("posture", {})
 	var ticks := int(stats.get("attack_speed_ticks", 0))
 	var arc := float(reach.get("arc_half_angle_deg", 0.0)) * 2.0
+	var reach_chip: Array = [&"reach", "%.1f m" % float(reach.get("max_m", 0.0)), "Melee reach",
+		"Melee reach: light %.1f m, heavy %.1f m, max %.1f m" % [float(reach.get("light_m", 0.0)), float(reach.get("heavy_m", 0.0)), float(reach.get("max_m", 0.0))]]
+	var arc_chip: Array = [&"slash", ("%.0f°" % arc) if arc > 0.0 else "All-round", "Arc", "Swing arc"]
+	if ranged:
+		reach_chip = [&"reach", "Projectile", "Ranged attack", "Projectile flight depends on the shot and trajectory; not a melee reach limit."]
+		arc_chip = [&"slash", "Ballistic", "Trajectory", "Shots travel along a projectile trajectory."]
 	_chips([
 		[&"sword", "%.0f / %.0f / %.0f" % [float(dmg.get("light", 0.0)), float(dmg.get("heavy", 0.0)), float(dmg.get("finisher", 0.0))], "Light/heavy/finish",
 			"Damage: light %.0f, heavy %.0f, finisher %.0f" % [float(dmg.get("light", 0.0)), float(dmg.get("heavy", 0.0)), float(dmg.get("finisher", 0.0))]],
 		[&"combo", "%d %s · %.0f DPS" % [int(chain.get("hits", 0)), "hit" if int(chain.get("hits", 0)) == 1 else "hits", float(chain.get("dps", 0.0))], "Light chain",
 			"Light chain: %d hits, %.0f damage, %.1f DPS" % [int(chain.get("hits", 0)), float(chain.get("damage_total", 0.0)), float(chain.get("dps", 0.0))]],
 		[&"clock", "%d ticks" % ticks, "First hit", "%d ticks (%d ms) to first hit" % [ticks, _ms(ticks)]],
-		[&"reach", "%.1f m" % float(reach.get("max_m", 0.0)), "Reach",
-			"Reach: light %.1f m, heavy %.1f m, max %.1f m" % [float(reach.get("light_m", 0.0)), float(reach.get("heavy_m", 0.0)), float(reach.get("max_m", 0.0))]],
-		[&"slash", ("%.0f°" % arc) if arc > 0.0 else "All-round", "Arc", "Swing arc"],
+		reach_chip,
+		arc_chip,
 		[&"focus", "%.0f / %.0f / %.0f" % [float(posture.get("light", 0.0)), float(posture.get("heavy", 0.0)), float(posture.get("finisher", 0.0))], "Posture",
 			"Posture damage: light %.0f, heavy %.0f, finisher %.0f, full chain %.0f" % [float(posture.get("light", 0.0)), float(posture.get("heavy", 0.0)), float(posture.get("finisher", 0.0)), float(posture.get("per_chain", 0.0))]],
 	])
