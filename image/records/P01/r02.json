@@ -1,0 +1,47 @@
+{
+  "id": "P01",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## P · Mở hành trình\n\n- **P01** · Trung cảnh qua vai trái Kane đứng dậy, bàn tay gạt tro trên thẻ định danh kim loại vỡ. Một khoảng trống sạch trên thẻ cho hậu kỳ đặt K-ANE-0731. Dấu chân khổng lồ màu vàng nhạt hiện dần qua Ma Nhãn về phải. Tur chỉ có tiếng nói. Gợi ý câu Kane “Cứ gọi ta là Kane.”\n\nLocalized inpainting correction, virtually identical to exact source frame. Keep EVERYTHING fixed except a single small incorrect mark on the extreme left foreground shoulder cap, ca. x=12%, y=62%. The near foreground shoulder explicitly is Kane's ANATOMICAL LEFT. Its metal cap in source carries an INCORRECT long bright deep diagonal slash. Erase only that slash completely across its length; replace it by the natural unbroken slightly grainy, dark bronze-lit Blackened Plate surface, tiny ordinary rubbed patina, continuity of local plate curves and lighting. Keep the lower rim/highlight of the metal cap itself. The true lifelong right-shoulder diagonal scar is out of sight around his other side: do NOT move it into this view or add a scratch elsewhere. Preserve original camera exactly, plume/visor, tag, both hand actions, blank space for text with ragged chip, footprints with muted gold, the eclipse and castle on top right, foreground ash, dark bottom and palette. No other revisions to this frame.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No new scratch, single long diagonal seam or gouge, right shoulder moved left, shifted or mirrored composition, additional writing/labels or hands.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No new scratch, single long diagonal seam or gouge, right shoulder moved left, shifted or mirrored composition, additional writing/labels or hands.",
+  "references": [
+    "masters/P01-r01.png"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "6799f9d183d0cc27b25d0062be9ca024e985ec44e125985d36ce7530152466f8",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "62e5ba17eda973120fd5caf54c512c27ea117baa33d3fb2d7593223e6df009ae",
+  "bytes": 400420,
+  "references_sha256": {
+    "masters/P01-r01.png": "e4ce11ce523db577520aac9e1dcaa6f11fc5dc67a544801157c0d11e5eb0715d"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920 and 320 checked: left pauldron clean; plaque blank; brushing gesture, trail at right, no Tur present."
+  }
+}
