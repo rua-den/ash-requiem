@@ -1,6 +1,6 @@
 extends SceneTree
 ## Run-end safety: normal Combat Lab ignores the restart action, while defeat Results
-## exposes a deliberate loadout-first action and a separate Retry action.
+## defaults to Main Menu and exposes a separate Retry action.
 
 const ARENA := "res://game/playtest/playtest_arena.tscn"
 var _failures: Array[String] = []
@@ -49,8 +49,41 @@ func _check_results_input(results: AshResultsScreen, menu_hits: Array, retry_hit
 	_check(attack_key == KEY_J, "isolated default Light Attack maps to physical J")
 	await _frames(2)
 	_check(root.gui_get_focus_owner() == results.restart_button, "defeat starts focused on Main Menu")
+	# The same focus cycle must work through native arrows and the live movement bindings,
+	# even during the accept grace period. Navigation alone must never confirm a choice.
 	await _tap(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == results.retry_button, "native Down moves focus to Retry")
+	await _tap(KEY_UP)
+	_check(root.gui_get_focus_owner() == results.restart_button, "native Up moves focus to Main Menu")
+	_check(InputSettings.current_key("move_down") == KEY_S and InputSettings.current_key("move_up") == KEY_W,
+		"isolated movement defaults are S and W")
+	results.set("_shown_msec", Time.get_ticks_msec())
+	await _tap(KEY_S)
+	_check(root.gui_get_focus_owner() == results.retry_button, "mapped S moves focus to Retry during grace")
+	await _tap(KEY_W)
+	_check(root.gui_get_focus_owner() == results.restart_button, "mapped W moves focus to Main Menu")
+
+	_check(InputSettings.set_binding("move_down", KEY_F6).is_empty(), "remap Move Down to F6")
+	_check(InputSettings.set_binding("move_up", KEY_F7).is_empty(), "remap Move Up to F7")
+	await _tap(KEY_S)
+	_check(root.gui_get_focus_owner() == results.restart_button, "old S no longer moves focus")
+	await _tap(KEY_F6)
+	_check(root.gui_get_focus_owner() == results.retry_button, "remapped F6 moves focus to Retry")
+	await _tap(KEY_W)
+	_check(root.gui_get_focus_owner() == results.retry_button, "old W no longer moves focus")
+	await _tap(KEY_F7)
+	_check(root.gui_get_focus_owner() == results.restart_button, "remapped F7 moves focus to Main Menu")
+	_check(InputSettings.set_binding("move_down", KEY_DOWN).is_empty(), "Move Down can overlap native Down")
+	_check(InputSettings.set_binding("move_up", KEY_UP).is_empty(), "Move Up can overlap native Up")
+	await _tap(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == results.retry_button, "native Down plus mapped Move Down moves once")
+	await _tap(KEY_UP)
+	_check(root.gui_get_focus_owner() == results.restart_button, "native Up plus mapped Move Up moves once")
+	_check(InputSettings.set_binding("move_down", KEY_S).is_empty(), "restore Move Down")
+	_check(InputSettings.set_binding("move_up", KEY_W).is_empty(), "restore Move Up")
+	_check(menu_hits[0] == menu_start and retry_hits[0] == retry_start, "navigation never accepts Results")
+	await _tap(KEY_S)
+	_check(root.gui_get_focus_owner() == results.retry_button, "mapped S puts focus on Retry for confirmation")
 
 	results.set("_shown_msec", Time.get_ticks_msec())
 	await _tap(KEY_J)
@@ -83,6 +116,8 @@ func _check_results_input(results: AshResultsScreen, menu_hits: Array, retry_hit
 	var before := int(retry_hits[0])
 	await _tap(KEY_J)
 	_check(retry_hits[0] == before and menu_hits[0] == menu_start, "mapped accept never steals outside focus")
+	await _tap(KEY_S)
+	_check(root.gui_get_focus_owner() == outside, "mapped navigation never steals outside focus")
 	outside.queue_free()
 	await _frames(2)
 
@@ -151,7 +186,13 @@ func _run() -> void:
 
 	var results := AshResultsScreen.new()
 	root.add_child(results)
-	results.show_results({"outcome": "DEFEAT", "time": 3.0})
+	results.show_results({"outcome": "DEFEAT", "time": 3.0, "damage_taken": 24.0})
+	_check((results.rows["damage"] as Label).text == "24", "damage tile shows damage_taken")
+	var damage_caption_found: bool = false
+	for child: Node in results.tile_of("damage").find_children("*", "Label", true, false):
+		if (child as Label).text == "DAMAGE TAKEN":
+			damage_caption_found = true
+	_check(damage_caption_found, "damage tile caption explicitly reads DAMAGE TAKEN")
 	_check(results.restart_button.text == "MAIN MENU" and results.menu_button.text == "RETRY", "normal defeat keeps loadout out of results")
 	var wave_row: Control = results.tile_of("wave")
 	_check(wave_row.get_index() == 0, "defeat prioritizes wave reached first in the tile grid")

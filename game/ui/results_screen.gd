@@ -82,7 +82,7 @@ const STATS: Array = [
 	["true", &"slash", "TRUE ISSEN", AshUiTheme.GOLD],
 	["deflect", &"slash", "DEFLECT ISSEN", AshUiTheme.EMBER],
 	["chain", &"slash", "CHAIN ISSEN", AshUiTheme.INK],
-	["damage", &"drop", "DAMAGE", AshUiTheme.CRIMSON],
+	["damage", &"drop", "DAMAGE TAKEN", AshUiTheme.CRIMSON],
 	["time", &"clock", "CLEAR TIME", AshUiTheme.MUTED],
 	["wave", &"waves", "WAVE", AshUiTheme.EMBER],
 	["kills", &"skull", "KILLS", AshUiTheme.INK],
@@ -140,7 +140,7 @@ func show_results(stats: Dictionary) -> void:
 	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
-	# Defeat deliberately defaults to the loadout path; Retry is available but never the
+	# Defeat deliberately defaults to Main Menu; Retry is available but never the
 	# accidental accept target. Victory keeps the established restart/menu ordering.
 	_defeat = defeat
 	# Defeat prioritizes the run context (wave reached) first; victory keeps the established tile order.
@@ -226,15 +226,25 @@ func _input(event: InputEvent) -> void:
 	if visible and not accepting_input() and (event.is_action_pressed("ui_accept") or event.is_action_pressed("attack") or event is InputEventMouseButton):
 		get_viewport().set_input_as_handled()
 
-## Let Godot handle native accept first; this adds only the mapped combat key to Results.
+## Let Godot handle native UI keys first, then add the mapped movement and attack keys.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not accepting_input() or not event.is_pressed() or event.is_echo():
-		return
-	if event.is_action_pressed("ui_accept") or not InputSettings.is_accept(event):
+	if not visible or not event.is_pressed() or event.is_echo():
 		return
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner() as Button
 	if focused == null or (focused != restart_button and focused != menu_button):
+		return
+	# Navigation, like the native arrows, is available during grace. Only confirming is blocked.
+	var direction := InputSettings.nav_direction(event)
+	if direction != 0:
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			return
+		var neighbor := focused.find_valid_focus_neighbor(SIDE_TOP if direction < 0 else SIDE_BOTTOM)
+		if neighbor == restart_button or neighbor == menu_button:
+			neighbor.grab_focus()
+			viewport.set_input_as_handled()
+		return
+	if not accepting_input() or event.is_action_pressed("ui_accept") or not InputSettings.is_accept(event):
 		return
 	if focused.disabled or not focused.is_visible_in_tree():
 		return
