@@ -1,0 +1,53 @@
+{
+  "id": "L06",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## L · Khóa hai dạng Kagari sau khi giao intro\n\n- **L06** · Dùng lại đúng khuôn mặt trưởng thành, thân hình, nếp mũ, tà và trang bị L05 đối chiếu R34. Cùng góc và ánh sáng để so trước sau. Không sừng, không khe mũ, mắt không phát sáng, bờ vai hạ và hơi thở ấm. Cánh hoa rơi tự nhiên. Khóa mẫu người duy nhất cho mọi cảnh từ R04.\n\nMake this a direct matched-cut generated edit of reference ONE, her single HUMAN form. Keep the very same adult and face. Retain fixed camera and garden, framing, posture, arch, stone railing, sunlight from upper right, hood outline and rust-crimson mantle with exactly two brass pins, eyes/bangs/bob, double belt, native trouser seams, legs and real boots, panels to the calf, forearm wraps, slack chain in anatomical right hand, recurved bow slung over the back. Change only the story differences: eliminate BOTH HORNS and all holes, restore smooth native rounded soft cloth crown; remove the hairline red rim at pupils, restore entirely natural warm soft brown eyes. The shoulders are a little lower, a hint of warm breath escapes her softly resting lips, one lock of her hair catches the light. Those sparse red petals are now FALLING gently with tiny downward trails, a few resting on damp stone. Same light and lens as L05, without a new sun. Quiet reflection, human again, not posing. Keep the weight and design of her R34 adult face and clothing (original canonical views in refs two and three). Preserve resolved lower negative space.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No horns, antlers, hard hood protrusions, slits, red eye glow, cut skin, big smile, second character, separate panels, new gear or facial replacement.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No horns, antlers, hard hood protrusions, slits, red eye glow, cut skin, big smile, second character, separate panels, new gear or facial replacement.",
+  "references": [
+    "masters/L05-r01.png",
+    "refs/kagari-face.png",
+    "refs/kagari-r34-proof.jpg"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Native studio render of project-authorized Crimson Shroud R34, canonical game/characters/skins/data/kagari_r34.tres SHA256 1296b8ffea03a5d7b6b3ce41a2d9d2f0071449a1fc3bca4eb18be5687e161c6b selects game/characters/models/kagari_r34/motion.gltf SHA256 a1ce31c8e63436328d8646990e0a03a0be4ba72e9ebce0a8468272a7e2b5bb05 at 7079ae9; posed in Blender 4.3.2 with authored original materials (not native game screenshot).",
+    "Native studio render of project-authorized Crimson Shroud R34, canonical game/characters/skins/data/kagari_r34.tres SHA256 1296b8ffea03a5d7b6b3ce41a2d9d2f0071449a1fc3bca4eb18be5687e161c6b selects game/characters/models/kagari_r34/motion.gltf SHA256 a1ce31c8e63436328d8646990e0a03a0be4ba72e9ebce0a8468272a7e2b5bb05 at 7079ae9; posed in Blender 4.3.2 with authored original materials (not native game screenshot)."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "f3765e1aa21805d60250ae961dfd7b0ecab1096eaf0e2b9912e5f4a8b86f947d",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+  "bytes": 304116,
+  "references_sha256": {
+    "masters/L05-r01.png": "bfaaa88705f310762b7612f2ef7a651cfb553a734e664032147e7b4e339a9020",
+    "refs/kagari-face.png": "29ddab1cc1ad4f3ea1a1678866265f33d4661e8e263685dde7c7af001e44b7a0",
+    "refs/kagari-r34-proof.jpg": "17c64250ea5e5e24c94505632f8121fe87cd97d1a2fbc4ae5be399a3657ca861"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Counterpart in same lighting/framing, both horns fully absent and hood smoothly closed, natural iris tone, same adult face/cape/boots/arm wraps/right chain and bow. Keep human this way from R04."
+  }
+}

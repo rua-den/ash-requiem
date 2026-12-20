@@ -1,0 +1,59 @@
+{
+  "id": "L05",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## L · Khóa hai dạng Kagari sau khi giao intro\n\n- **L05** · Dùng R34 nhân dạng người làm mẫu gốc trước khi thêm đặc điểm quỷ. Toàn thân ¾ trái trên nền vườn tĩnh, mũ và tà đỏ, đúng mắt, đường tóc, chiều dài áo, nẹp đồng và bốt mẫu. Hai sừng đen ngắn cong ngược xuyên khe mũ, viền đồng tử đỏ rất mỏng. Roi xích tay phải, cung cong tối đeo sau, cánh hoa đứng yên.\n\nThis is one self-contained 16:9 widescreen painted still of KAGARI in her proposed demon form. The first four pictures are not examples of generic red hoods; they are the actual canon R34 game actor, a STUDIO TURNAROUND only to be interpreted as one single living character. Copy her adult face faithfully (soft full cheeks, straight softly parted lips, natural black lashes, dark blunt fringe touching eyebrows, short bob), her true rounded cloth crimson hood with folded hem, red shoulder mantle joined in front by TWO small rounded brass pins and short leather closure, fitted charcoal leather seams, double belts, native pale linen forearm wraps, dark fingerless hands, long open crimson coat panels stopping near lower calf and the weathered brown knee boots. The fifth still sets only the technique/palette; do not include its man, armor or background. A single full-body figure, comfortable room right/left, 3/4 towards screen left, head high enough for the hood and both horns not to crop, both boots and soles fully visible. Full-size eyes, beautifully human, not doll/anime, barely a hairline rim of red against natural dark irises. Only two deliberate small matte black horns, angled backward, naturally tucked through two narrow seams at the crown of her real hood. One antique CHAIN-WHIP: recognizable oval steel links descending from a short grip of her anatomical right hand, quite relaxed, swings down in a single loop; her other arm relaxed. A single dark recurved bow SLUNG ACROSS HER BACK with its upper limb emerging beyond her left shoulder; not held and not a second whip. Damp pale stone railing behind, out-of-focus abandoned garden, a narrow leaf-shaped shaft of ivory light, red petals visibly arrested midair, worn retaining wall. Asymmetrical, spare, very readable ID at 320 thumbnail. A warm edge picks up cheek and glove. Face is the useful identity reference. Elegant grounded adult, no impractical new ornaments or armor. Keep bottom 16 percent dark and calm under feet.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No brimmed hat, veil, crown, antlers, elf ears, bare midriff, plunging neckline, high heels, giant bull horns, orange glowing eye sockets, long flowing hair, dress redesign, comparative sheet, second subject, text or active combat. No floating weapon grip or duplicated bow.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No brimmed hat, veil, crown, antlers, elf ears, bare midriff, plunging neckline, high heels, giant bull horns, orange glowing eye sockets, long flowing hair, dress redesign, comparative sheet, second subject, text or active combat. No floating weapon grip or duplicated bow.",
+  "references": [
+    "refs/kagari-r34-proof.jpg",
+    "refs/kagari-face.png",
+    "refs/kagari-right3q.png",
+    "refs/kagari-back.png",
+    "candidates/AR1_L01_r01.webp"
+  ],
+  "ref_rights": [
+    "Owner-authorized original ASH REQUIEM Crimson Shroud R34 stipulated by SHOTS; pinned 7079ae92273aba351137e1fc3b6c00d9e08b92fa, canonical game/characters/skins/data/kagari_r34.tres selects game/characters/models/kagari_r34/motion.gltf with authored textures retained, posed at Idle_Loop_Armature frame 5 in Blender 4.3.2 studio; no external character artist material introduced.",
+    "Owner-authorized original ASH REQUIEM Crimson Shroud R34 stipulated by SHOTS; pinned 7079ae92273aba351137e1fc3b6c00d9e08b92fa, canonical game/characters/skins/data/kagari_r34.tres selects game/characters/models/kagari_r34/motion.gltf with authored textures retained, posed at Idle_Loop_Armature frame 5 in Blender 4.3.2 studio; no external character artist material introduced.",
+    "Owner-authorized original ASH REQUIEM Crimson Shroud R34 stipulated by SHOTS; pinned 7079ae92273aba351137e1fc3b6c00d9e08b92fa, canonical game/characters/skins/data/kagari_r34.tres selects game/characters/models/kagari_r34/motion.gltf with authored textures retained, posed at Idle_Loop_Armature frame 5 in Blender 4.3.2 studio; no external character artist material introduced.",
+    "Owner-authorized original ASH REQUIEM Crimson Shroud R34 stipulated by SHOTS; pinned 7079ae92273aba351137e1fc3b6c00d9e08b92fa, canonical game/characters/skins/data/kagari_r34.tres selects game/characters/models/kagari_r34/motion.gltf with authored textures retained, posed at Idle_Loop_Armature frame 5 in Blender 4.3.2 studio; no external character artist material introduced.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "bfaaa88705f310762b7612f2ef7a651cfb553a734e664032147e7b4e339a9020",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "3fae06ab7d6123cb5f9a53664917985671d03c9b96fd2b825e31d071e66db9c0",
+  "bytes": 341232,
+  "references_sha256": {
+    "refs/kagari-r34-proof.jpg": "17c64250ea5e5e24c94505632f8121fe87cd97d1a2fbc4ae5be399a3657ca861",
+    "refs/kagari-face.png": "29ddab1cc1ad4f3ea1a1678866265f33d4661e8e263685dde7c7af001e44b7a0",
+    "refs/kagari-right3q.png": "d68e3fbfdb2bdd876c3e8ffc2bf38959dd80f4ad2fe846bcb7341b5d2c43b709",
+    "refs/kagari-back.png": "dc8f6c8af4f24c85c0060e003daef8edb6030944f00d00a710417ca78c9f66b6",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Cinematic demon proposal matches actual R34 renders in recognizability of adult face, hood, cape/bronze/boots; two short black backward horns, right chain and back bow separated, petals suspended. Folded idle chain is not main gameplay asset."
+  }
+}
