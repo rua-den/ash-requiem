@@ -467,9 +467,21 @@
       "id": "B02A",
       "group": "b02",
       "target": "image/frames/b02/AR1_B02A_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/b02/AR1_B02A_r01.webp",
+        "sha256": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb",
+        "record": "image/records/B02A/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/b02/AR1_B02A_r01.webp",
+          "sha256": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb",
+          "record": "image/records/B02A/r01.json"
+        }
+      ]
     },
     {
       "id": "B02B",
