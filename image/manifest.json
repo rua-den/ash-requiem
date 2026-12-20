@@ -1087,25 +1087,61 @@
       "id": "F05",
       "group": "throne",
       "target": "image/frames/throne/AR1_F05_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/throne/AR1_F05_r01.webp",
+        "sha256": "074bd599f34b47109ba56bac256ca1358a581b37be0630c3bd8d16d4843f1ccc",
+        "record": "image/records/F05/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/throne/AR1_F05_r01.webp",
+          "sha256": "074bd599f34b47109ba56bac256ca1358a581b37be0630c3bd8d16d4843f1ccc",
+          "record": "image/records/F05/r01.json"
+        }
+      ]
     },
     {
       "id": "F06",
       "group": "throne",
       "target": "image/frames/throne/AR1_F06_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/throne/AR1_F06_r01.webp",
+        "sha256": "c9701c29637089da60caa813469142619f6b6d907f3c5fd55f5757a370183b8b",
+        "record": "image/records/F06/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/throne/AR1_F06_r01.webp",
+          "sha256": "c9701c29637089da60caa813469142619f6b6d907f3c5fd55f5757a370183b8b",
+          "record": "image/records/F06/r01.json"
+        }
+      ]
     },
     {
       "id": "E01",
       "group": "ending",
       "target": "image/frames/ending/AR1_E01_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/ending/AR1_E01_r01.webp",
+        "sha256": "c6b5366c565417e1f2b2255be2b65d614874db15c62ce029da12ca0cf33307a2",
+        "record": "image/records/E01/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/ending/AR1_E01_r01.webp",
+          "sha256": "c6b5366c565417e1f2b2255be2b65d614874db15c62ce029da12ca0cf33307a2",
+          "record": "image/records/E01/r01.json"
+        }
+      ]
     },
     {
       "id": "E02",

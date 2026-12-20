@@ -1,0 +1,56 @@
+{
+  "id": "F06",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## F · Ngai vàng / Malachar\n\n- **F06** · Trở lại tỷ lệ người. Malachar quỳ trao vương miện gãy một chấu cho Kane bằng hai tay. Kết giới phía sau chuyển từ sáng lạnh sang lửa ấm khi tay họ chạm nhau. Không rơi thêm ấn, giữ thành phố nguyên vẹn.\n\nNew 50mm medium-wide QUIET eye-level-at-kneeling-height solemn handover composition. The true-form phase has ended. Malachar now fully HUMAN sized again (same gray beard/nose and black-silver old armor, no crown on head anymore, no wings); kneels on one knee at RIGHT in profile facing LEFT, head deliberately lower than an ordinary standing knight. In BOTH separate visible weathered open hands held by left AND right distinct forearms, offers the SAME thin tarnished crown with several separated narrow prongs of which the specific right-side outer one is broken off in a recognizable SHORT squared stump. Center frame places the ONE crown around mid-chest height in negative space, its gold points and broken right tine easily recognizable, no duplicate crown and NOT yet worn by either man. Kane at left stands at normal human height, closed bronze-banded visor with worn red crest, dark armor chest visibly cracked, scarred anatomical right pauldron; one gloved hand reaches and is visibly in CONTACT with the king's hands around the crown at ONE precise moment. This is an act of entrusting custody, not rending or grabbing. OTHER hand low at side or out of view, no hovering Requiem to confuse the only object being given. Behind them, a clear SINGLE transparent ward arc across the INTACT lamp-lit city is changing color FROM cool pearl-blue at its left, feeding into a rightward ember-amber-gold along the SAME continuous surface. Only a little warm light from that change touches their joined hands. No flames burning buildings or sudden explosion, no medallions dropping. The battlefield hall is exhausted and still, no hovering swords, no independent Tur; black armor reads and bare grey face shows relief not triumph. Retain familiar arch stone and muted palette with increasingly warm city lights; foreground footer subdued.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No ninth seal, floating medallion, gold coin/halo/item drop, two crowns, crown still on king’s head, crown already on Kane, disembodied or extra hands; no kneeling king still gigantic, wings/horns, second dome or burning city, new royal uniform, modern graphic, explicit injury, blood, captions, writing or watermark.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No ninth seal, floating medallion, gold coin/halo/item drop, two crowns, crown still on king’s head, crown already on Kane, disembodied or extra hands; no kneeling king still gigantic, wings/horns, second dome or burning city, new royal uniform, modern graphic, explicit injury, blood, captions, writing or watermark.",
+  "references": [
+    "candidates/AR1_F02_r01.webp",
+    "candidates/AR1_F01_r02.webp",
+    "candidates/AR1_I10_r01.webp",
+    "candidates/AR1_F05_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "c866ca6e79c6d67202f8585cf894c95d19e7cae0c7624111e4aa9326758f64f0",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "c9701c29637089da60caa813469142619f6b6d907f3c5fd55f5757a370183b8b",
+  "bytes": 440212,
+  "references_sha256": {
+    "candidates/AR1_F02_r01.webp": "87c6c5da86635bfd781c990c516c61f08b275af607f7d59fb5602a4e3461d0d1",
+    "candidates/AR1_F01_r02.webp": "aaf7922a9cf6a5f3ff3e116e7241238d53e6f8b9d3d3a6dec4658c2747398bbf",
+    "candidates/AR1_I10_r01.webp": "13dbb1554587405d712de452ce15f7a570416cb9441c34519caafb9c636e71ee",
+    "candidates/AR1_F05_r01.webp": "074bd599f34b47109ba56bac256ca1358a581b37be0630c3bd8d16d4843f1ccc"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920x1080 and 320x180 checked; kneeling human-scale Malachar, one crown with a visibly shortened tine, two-handed transfer, intact city and blue-to-amber ward."
+  }
+}
