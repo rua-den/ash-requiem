@@ -1,0 +1,50 @@
+{
+  "id": "B08B",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B08 · Vực sâu khởi nguyên / Azrakar\n\n- **B08B** · Một phiến đá ký ức giữa hai lòng bàn tay khổng lồ phản chiếu Tur thời chinh chiến với cặp sừng chưa gãy, xích chưa có, đứng bên hàng khiên người vỡ. Chỉ đây được đổi sừng. Kane nhìn vào vết thương trên những chiếc khiên giống giáp anh.\n\nSTRICT EDIT OF SOURCE ONE: fix only the two horns of the figure INSIDE the memory tablet. Source TWO is a zoom of the ERROR, not a visual goal: in source TWO the horns have ugly broad, broken flat facets; both are INCORRECT IN THIS HISTORICAL SCENE. Complete the two missing segments. KEEP the existing broad foundation of each horn attached at the same side of Tur's forehead, but continue the bone material seamlessly OUTWARD and up into two FULL-LENGTH crescent curves with SHARP, tapered, unbroken pointed TIPS. His anatomical RIGHT horn should arc outward to the left of picture, away from his forehead; his anatomical LEFT horn should arc outward to the right. At minimum double the length of each present short stub, splay a bit wide so that both individual pointed endings read clearly on dark sky WITHIN the slab, even as a thumbnail. The viewer must see natural triangular POINTS, never a polygonal cut face, chip, fracture or flat top. Both fully grown horns matter more than matching the old broken silhouette from other eras of this story. This is the only ASH flashback before either horn broke. His face, skin, eyes, stance, bare chainless shoulders, the armored knight outside the picture, giant palms, tablet outline, shattered human shields and all original lighting/camera stay as in the source. If space is tight arc the tips more sideways rather than cutting off at the tablet's edge. No glow or text.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. NO BROKEN HORNS. No flat-topped cylinders, snapped ends, square truncations, sawed faces, cracks at the tip, horn tips obscured by the stone bezel or fingers. No chains, no current-day Tur outside the slab, no duplicated figures or new props.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. NO BROKEN HORNS. No flat-topped cylinders, snapped ends, square truncations, sawed faces, cracks at the tip, horn tips obscured by the stone bezel or fingers. No chains, no current-day Tur outside the slab, no duplicated figures or new props.",
+  "references": [
+    "masters/B08B-r01.png",
+    "review/B08B-r01-memory-head.jpg"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "936c8f4ccc63ba8d18e3668c4752ac194f775d8fa7e26f19e569184e0fcfcdff",
+  "master_dimensions": [
+    1671,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1671,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "15bd105eb6200d38e992d1e5fc01f452173547e955686646d418814fd192fa7b",
+  "bytes": 430298,
+  "references_sha256": {
+    "masters/B08B-r01.png": "72aa2721fa2ee576a4842535d453a2402d3685a5bf6fa040b64eed66a740f2b2",
+    "review/B08B-r01-memory-head.jpg": "fc3e8603825f611a65168578b3b77ffd7e088e9d2be6d55a43e635cca23e5f13"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: two intact natural horns without chains specific to younger memory; wounded shields mirror Kane pauldron; memory held in two stone palms."
+  }
+}
