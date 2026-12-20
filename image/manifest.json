@@ -7,9 +7,21 @@
       "id": "L01",
       "group": "locks",
       "target": "image/frames/locks/AR1_L01_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/locks/AR1_L01_r01.webp",
+        "sha256": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+        "record": "image/records/L01/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/locks/AR1_L01_r01.webp",
+          "sha256": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+          "record": "image/records/L01/r01.json"
+        }
+      ]
     },
     {
       "id": "L02",

@@ -1,0 +1,52 @@
+{
+  "id": "L01",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n- **L01** · Khung rộng ngang hông, Kane toàn thân ¾ phải trên đá nguội, chân đứng lệch chịu lực. Khớp Blackened Plate đã áp vật liệu, đúng đầu và giáp vai mẫu, tấm vải đỏ sẫm trĩu sau đùi. Tay phải thả kiếm lính thép xám, không ma thuật. Viền đồng dễ thấy cả khi thu nhỏ.\n\nL01 full-body canonical outfit identity keyframe. The first three references are true 3-D views of the same Blackened Plate skin; maintain the silhouette and the recognisable distinct pieces exactly, do not replace it with a generic knight: high rounded dome with close-fitting two-piece closed faceplate and narrow dark horizontal eye-slot bounded by bronze front band and a short central vertical bronze nose accent; deep oxblood flat rear comb/plume; two substantial round layered pauldrons whose lower rims carry fine bronze; circular small bronze disc on the center breast; separate charcoal torso plates, wide leather belt, long squared oxblood tabard with narrow warm center piping, heavy warm-trimmed hip plates, near-vertical forearm bracers, rounded knee cops and plain greaves. No outer billowing cloak, no fur, spikes, wings, horns, crests or face invented. Helmeted head looks a little right from a three-quarter person viewpoint as in the first ref. Keep the knight full length, dignified, quiet, weight on one leg, cold stone beneath; an understated war-weary knight, not an ornamental fashion render. His anatomical RIGHT hand on the picture's left is the only hand gripping a single ordinary dull gray steel soldier's sword, safely lowered with its silver tip visible to the LEFT, dark gaps around hand and blade. His left hand is empty open palm. Restrained art-directed finely brushed storybook matte painting; cold upper-left stone fill and burnt amber rim from upper RIGHT, muted reflected warmth on wet flagstone. Use the fourth reference for environment and palette only, not a pasted backdrop. The sword remains unenchanted, absolutely no flame groove or supernatural aura. At 320px one reads the charcoal closed helm, round shoulders, vermilion-black cloth and copper edge, then unenchanted ordinary grey blade. Lower 16% empty subdued paving; leave room around feet, plume and blade for 16:9. Single cinematic composition, no typography.\n\nNegative: No captions, no labels, signatures, watermark, frame, map key, UI, collage or multi-panel; no unrelated characters, unnaturally doubled hands or limbs, extra blades, supernatural soldier sword, extra armor silhouette, third-party IP, sci-fi, neon or gore.",
+  "negative": "No captions, no labels, signatures, watermark, frame, map key, UI, collage or multi-panel; no unrelated characters, unnaturally doubled hands or limbs, extra blades, supernatural soldier sword, extra armor silhouette, third-party IP, sci-fi, neon or gore.",
+  "references": [
+    "refs/kane-threequarter.png",
+    "refs/kane-front.png",
+    "refs/kane-rear.png",
+    "refs/menu-preview.jpg"
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "20f3b4d2d7f55812eb79ad2feb512a8e9c97adb60a69aaa96345a425545e4359",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+  "bytes": 365562,
+  "references_sha256": {
+    "refs/kane-threequarter.png": "4cdeae8b202795e05a69ea90256a02efd87e415a0d82da779e73838280b104f6",
+    "refs/kane-front.png": "045d2c5cbf44909407cd9713801175851f4b3061317ed866ff165e6a79a58112",
+    "refs/kane-rear.png": "51c7e593d75ace54be93006ededcf9351b0b10fdfb7a1ab0a37bdebfbd44f2c5",
+    "refs/menu-preview.jpg": "8f4749687cefe8eb2ba67ea34e65deef9e8406d7c71e4c5fd07aa9db3de54d5a"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source_mesh_and_animation": "Quaternius body and Universal Animation Library CC0; project Blackened Plate presentation and source art supplied in owner project.",
+    "provenance": "Native Veyr menu source from owner project at 7079ae9. Story art produced with ChatGPT ImageGen for this project; no new third-party art.",
+    "source_menu_sha256": "a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286"
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "1920x1080 and actual 320x180 comparison to exact rendered front/3-4/rear refs",
+    "notes": "Cinematic look retains bronze eye band, helmet, shoulders and breast disc, red vertical tabard, ordinary unenchanted steel sword in Kane's right hand. Face/grip/blade readable. Footer stone/far boot edge; acceptable for lock reference. Does not claim production mesh parity."
+  }
+}
