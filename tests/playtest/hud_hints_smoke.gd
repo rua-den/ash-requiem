@@ -91,21 +91,16 @@ func _run() -> void:
 	hud._process(1.5)
 	checks["controls hint fades"] = hud.controls_hint.modulate.a == 0.0
 
-	# F1 panel and the strip never show together; the panel starts hidden
-	checks["F1 panel starts hidden"] = not hud.controls_panel.visible
+	# PauseMenu owns the F1 panel now. HUD's half of that contract: cancel and suppress the strip while paused.
 	hud.show_controls_hint()
-	var f1 := InputEventKey.new()
-	f1.keycode = KEY_F1
-	f1.pressed = true
-	hud._unhandled_input(f1)
-	checks["F1 opens panel and hides strip"] = hud.controls_panel.visible and hud.controls_hint.modulate.a == 0.0
+	hud.dismiss_controls_hint()
+	paused = true
+	checks["quick controls hides strip"] = not hud.controls_hint.is_visible_in_tree() and hud.controls_hint.modulate.a == 0.0
 	hud.show_controls_hint()
-	hud._process(0.1)
 	checks["strip skipped while panel open"] = hud.controls_hint.modulate.a == 0.0
-	hud._unhandled_input(f1)
-	checks["F1 closes panel"] = not hud.controls_panel.visible
+	paused = false
 	hud.show_controls_hint()
-	checks["strip returns when panel closed"] = hud.controls_hint.modulate.a > 0.9
+	checks["strip returns when panel closed"] = hud.controls_hint.is_visible_in_tree() and hud.controls_hint.modulate.a > 0.9
 
 	var fails := 0
 	for name in checks:

@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const MenuKit := preload("res://game/ui/menu_kit.gd")
+const Hud := preload("res://game/ui/playtest_hud.gd")
+const HELP_WIDTH := 1000.0
+const HELP_FONT_SIZE := 20
 ## Heavy enough that the arena, the lock marker and the controls strip do not read through the buttons.
 const PAUSE_DIM_ALPHA := 0.86
 const BOX_WIDTH := 340.0
@@ -14,6 +17,9 @@ var _resume: Button
 var _controls_button: Button
 var controls_menu: ControlsMenu
 var _box: Control
+var quick_help: CenterContainer
+var quick_help_label: Label
+var _quick_resume: Button
 var loadout_picker: LoadoutPicker
 ## The arena player; a saved loadout is applied to it at once when it is idle, otherwise on Resume.
 var player: Node
@@ -103,6 +109,7 @@ func _ready() -> void:
 		_log_status.hide()
 		box.add_child(_log_status)
 	_box = center
+	_build_quick_help()
 	controls_menu = ControlsMenu.new()
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
@@ -113,6 +120,73 @@ func _ready() -> void:
 		loadout_picker.applied.connect(_on_loadout_applied)
 		loadout_picker.closed.connect(_on_loadout_closed)
 		_root.add_child(loadout_picker)
+
+func _build_quick_help() -> void:
+	quick_help = CenterContainer.new()
+	quick_help.set_anchors_preset(Control.PRESET_FULL_RECT)
+	quick_help.hide()
+	_root.add_child(quick_help)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = HELP_WIDTH
+	var style := AshUiTheme.panel_style()
+	style.bg_color = Color(0.04, 0.035, 0.05, 0.98)
+	style.content_margin_left = 28.0
+	style.content_margin_right = 28.0
+	style.content_margin_top = 24.0
+	style.content_margin_bottom = 24.0
+	panel.add_theme_stylebox_override("panel", style)
+	quick_help.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "CONTROLS  ·  PAUSED"
+	title.add_theme_font_override("font", AshUiTheme.serif())
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", AshUiTheme.EMBER)
+	box.add_child(title)
+	quick_help_label = Label.new()
+	quick_help_label.add_theme_font_size_override("font_size", HELP_FONT_SIZE)
+	quick_help_label.add_theme_color_override("font_color", AshUiTheme.INK)
+	quick_help_label.add_theme_constant_override("line_spacing", 6)
+	quick_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quick_help_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(quick_help_label)
+	_quick_resume = MenuKit.make_button("RESUME", "", &"play")
+	_quick_resume.pressed.connect(resume)
+	box.add_child(_quick_resume)
+
+## Do not cover any existing modal, or intercept Results during its deferred presentation.
+func _can_open() -> bool:
+	var host := get_parent()
+	if not enabled or get_tree().paused or host == null:
+		return false
+	if host.get("finished") == true or (host.has_method("is_intro_open") and host.is_intro_open()):
+		return false
+	var tutorial: Variant = host.get("tutorial") if "tutorial" in host else null
+	if tutorial is AshTutorialDirector and tutorial.overlay != null and tutorial.overlay.is_card_open:
+		return false
+	for child in host.get_children():
+		if child is CanvasLayer and child.layer == AshLoadingScreen.LAYER and child.visible:
+			return false
+	return true
+
+func _is_help_key(event: InputEventKey) -> bool:
+	var code := event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	return code == KEY_F1 or (code == KEY_H and Hud.help_keys_text() == "F1/H")
+
+func _open_quick_help() -> void:
+	var host := get_parent()
+	if not _can_open() or host.get("dead") == true:
+		return
+	var hud: Node = host.get("hud") if "hud" in host else null
+	if hud != null and hud.has_method("dismiss_controls_hint"):
+		hud.dismiss_controls_hint()
+	open()
+	_box.hide()
+	quick_help_label.text = Hud.controls_text()
+	quick_help.show()
+	_quick_resume.grab_focus()
 
 func _btn(parent: Node, text: String, cb: Callable, icon_kind: StringName) -> Button:
 	var b := MenuKit.make_button(text.to_upper(), "", icon_kind)
@@ -131,9 +205,10 @@ func _input(event: InputEvent) -> void:
 		if enabled and not (host != null and host.get("dead") == true) and not (is_open() and (controls_menu.visible or (loadout_picker != null and loadout_picker.visible))):
 			if is_open():
 				resume()
-			else:
+				get_viewport().set_input_as_handled()
+			elif _can_open():
 				open()
-			get_viewport().set_input_as_handled()
+				get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
@@ -143,12 +218,23 @@ func _input(event: InputEvent) -> void:
 		return  # the controls screen handles its own input; game stays paused
 	if is_open() and loadout_picker != null and loadout_picker.visible:
 		return
-	if event.keycode == KEY_ESCAPE and enabled:
+	if quick_help.visible:
+		if _is_help_key(event) or event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE or event.is_action_pressed("attack"):
+			resume()
+			vp.set_input_as_handled()
+		return
+	if _is_help_key(event):
+		if not is_open() and _can_open() and get_parent().get("dead") != true:
+			_open_quick_help()
+			vp.set_input_as_handled()
+		return
+	if (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE) and enabled:
 		if is_open():
 			resume()
-		else:
+			vp.set_input_as_handled()
+		elif _can_open():
 			open()
-		vp.set_input_as_handled()
+			vp.set_input_as_handled()
 	elif is_open():
 		var f := vp.gui_get_focus_owner() as Button
 		var dir := InputSettings.nav_direction(event)
@@ -193,6 +279,8 @@ func _apply_pending_loadout() -> void:
 		player.set_loadout(WeaponRegistry.load_loadout())
 
 func open() -> void:
+	if is_open() or not _can_open():
+		return
 	if _log_status != null:
 		_log_status.hide()
 		if playtest_logger != null and not playtest_logger.repo_log_error.is_empty():
@@ -207,10 +295,14 @@ func open() -> void:
 
 func resume() -> void:
 	_apply_pending_loadout()
+	if not is_open():
+		return
+	var was_quick_help := quick_help.visible
 	if player != null and is_instance_valid(player):
 		var collector: Variant = player.get("collector")
 		if collector is Node and (collector as Node).has_method("resync_from_devices"):
-			(collector as Node).call("resync_from_devices")
+			(collector as Node).call("resync_from_devices", was_quick_help)
+	quick_help.hide()
 	controls_menu.visible = false
 	if loadout_picker != null:
 		loadout_picker.visible = false

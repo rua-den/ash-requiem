@@ -11,10 +11,17 @@ const FPS_REFRESH_SECONDS := 0.25
 static func zoom_keys_text() -> String:
 	return "%s/%s" % [InputSettings.get_binding_text(InputSettings.ZOOM_IN_ACTION), InputSettings.get_binding_text(InputSettings.ZOOM_OUT_ACTION)]
 
+## F1 is the primary help shortcut. H is an alias only when it is not a rebound combat key.
+static func help_keys_text() -> String:
+	for action in InputSettings.tracked_actions():
+		if InputSettings.current_key(action) == KEY_H:
+			return "F1"
+	return "F1/H"
+
 static func controls_text() -> String:
 	var t := InputSettings.get_binding_text
 	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll out before the gold edge   |   %s during/after dodge = dash attack\n%s guard (tap at the gold double edge on the ground warning = perfect guard)\nISSEN: %s at the gold edge = True Issen   |   perfect guard then %s = Deflect Issen\nPulsing red-and-white ring (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text()]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll out before the gold edge   |   %s during/after dodge = dash attack\n%s guard (tap at the gold double edge on the ground warning = perfect guard)\nISSEN: %s at the gold edge = True Issen   |   perfect guard then %s = Deflect Issen\nPulsing red-and-white ring (!!) = unblockable: dodge or Issen it\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -114,8 +121,6 @@ var dodge_label: Label
 var info_label: Label
 var state_label: Label
 var center_label: Label
-var controls_panel: PanelContainer
-var controls_label: Label
 var death_label: Label
 var _shown_revision := -1
 var death_overlay: ColorRect
@@ -388,7 +393,7 @@ func _ready() -> void:
 	center_label.modulate.a = 0.0
 
 	_hint = _label(root, 12, Color(MUTED, 0.7))
-	_hint.text = AshUiTheme.spaced("F1 controls")
+	_hint.text = AshUiTheme.spaced("%s controls" % help_keys_text())
 	_corner(_hint, false, 20, 14)
 
 	_fps_label = _label(root, 18, INK, false)
@@ -428,18 +433,6 @@ func _ready() -> void:
 	ability_badge.visible = false
 	root.add_child(ability_badge)
 
-	controls_panel = PanelContainer.new()
-	controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	controls_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	controls_panel.offset_left = 20
-	controls_panel.offset_bottom = -84
-	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	controls_panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
-	controls_panel.modulate = Color(1, 1, 1, 0.9)
-	controls_panel.visible = false  # the wave-1 strip teaches the basics; F1/H opens the full list
-	controls_label = _label(controls_panel, 13, Color(INK, 0.88))
-	root.add_child(controls_panel)
-
 	absorb_ring = AbsorbRing.new()
 	absorb_ring.set_anchors_preset(Control.PRESET_CENTER)
 	absorb_ring.offset_left = -36
@@ -470,7 +463,7 @@ func _ready() -> void:
 
 func refresh_controls() -> void:
 	_shown_revision = InputSettings.revision
-	controls_label.text = controls_text()
+	_hint.text = AshUiTheme.spaced("%s controls" % help_keys_text())
 	death_label.text = "YOU DIED\n%s or START to restart" % InputSettings.get_binding_text("restart") if PlaytestSession.is_training() else "YOU DIED"
 
 func _process(delta: float) -> void:
@@ -489,34 +482,18 @@ func _process(delta: float) -> void:
 			center_label.text = ""
 			center_label.modulate.a = 0.0
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F1 or event.keycode == KEY_H):
-		controls_panel.visible = not controls_panel.visible
-		if controls_panel.visible:
-			# the strip and the panel share the bottom-left; never draw both
-			_controls_hint_time = 0.0
-			controls_hint.modulate.a = 0.0
-
-var _panel_was_visible := false
-
-## Pause / loadout / controls overlays must be the only readable layer: the wave banner would freeze behind them
-## and the F1 panel would show through the dim. Both come back on resume.
+## Pause overlays (including the quick controls guide) belong to PauseMenu. Hide HUD hints behind them.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
 		if center_label != null:
 			center_label.visible = false
 		if controls_hint != null:
 			controls_hint.visible = false
-		if controls_panel != null:
-			_panel_was_visible = controls_panel.visible
-			controls_panel.visible = false
 	elif what == NOTIFICATION_UNPAUSED:
 		if center_label != null:
 			center_label.visible = true
 		if controls_hint != null:
 			controls_hint.visible = true
-		if controls_panel != null:
-			controls_panel.visible = _panel_was_visible
 
 func flash(text: String, seconds: float = 1.8) -> void:
 	var up := text.to_upper()
@@ -637,11 +614,15 @@ func bind_souls(director: Node, player: Node) -> void:
 		_souls.connect("absorb_lost", _on_soul_absorb_lost)
 
 func show_controls_hint() -> void:
-	if controls_panel.visible:
+	if get_tree().paused:
 		return
 	controls_hint.text = controls_hint_text()
 	_controls_hint_time = CONTROLS_HINT_SECONDS
 	controls_hint.modulate.a = 1.0
+
+func dismiss_controls_hint() -> void:
+	_controls_hint_time = 0.0
+	controls_hint.modulate.a = 0.0
 
 func _on_soul_absorbed(_souls_taken: int, heal: float) -> void:
 	_show_absorb_result("Absorbed +%d HP" % int(round(heal)))

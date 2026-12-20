@@ -81,7 +81,7 @@ func _controls_checks(menu: Node) -> int:
 	ev.pressed = true
 	checks["InputMap has Y"] = InputMap.event_is_action(ev, "attack")
 	checks["binding text Y"] = InputSettings.get_binding_text("attack") == "Y"
-	checks["hud shows Y"] = hud.controls_label.text.contains("Y light")
+	checks["quick help text shows Y"] = hud.controls_text().contains("Y light")
 	checks["gamepad kept"] = InputMap.action_get_events("attack").size() >= 2
 	# conflict: heavy_attack -> U is rejected (attack keeps Y, heavy_attack keeps K)
 	var rejected := InputSettings.set_binding("heavy_attack", KEY_Y)
@@ -91,7 +91,7 @@ func _controls_checks(menu: Node) -> int:
 	await process_frame
 	await process_frame
 	checks["reset J"] = InputSettings.get_binding_text("attack") == "J" and InputSettings.get_binding_text("heavy_attack") == "K"
-	checks["hud shows J"] = hud.controls_label.text.contains("J light")
+	checks["quick help text shows J"] = hud.controls_text().contains("J light")
 	checks["shake default"] = GameSettings.screen_shake_enabled()
 	GameSettings.set_screen_shake_enabled(false)
 	checks["shake off"] = not GameSettings.screen_shake_enabled()
