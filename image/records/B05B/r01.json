@@ -1,0 +1,59 @@
+{
+  "id": "B05B",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B05 · Biển lãng quên / Nerissa\n\n- **B05B** · Tái hiện góc I05 trên mặt nước, Kane bị vòng thánh quang ký ức khép lại. L06 đứng ngoài vòng, giữ thời gian quanh vết nứt bằng một tay, tay phải dùng roi quấn giáp tay kéo anh khỏi ảnh phản chiếu. Đường biên đỏ cắt ánh ngà.\n\nA sinister MEMORY reenactment, now ON THE BLACK MIRROR SEA. Match I05's high 3/4 angle and original circular blockade perspective, but not its stone/old soldiers: the bright IVORY holy ring of that memory closes around the image of Kane (same scratched right shoulder / cracked plate / plume), knee sinking toward his visibly wrong rippling reflection. Show his real upright torso emerging above surface, one distorted reflection below only, one Requiem. No physical Nerissa needed. Outside the ivory ring at the LEFT in three-quarter view, human Kagari (smooth, hornless red hood/ordinary eyes and pale wrist wraps), feet firmly OUTSIDE, reaches with ANATOMICAL LEFT open palm to halt time at one obvious fracture. A SINGLE finer dark-red boundary passes through the glowing ivory fracture at a visible CROSSING and controls a few suspended drops where they meet. From her ANATOMICAL RIGHT hand on the other side, a linked chain-whip stretches taut and loops precisely around the actual METAL FOREARM GUARD of Kane and starts to draw him out of his dark water reflection THROUGH that gap. Original magic lines may cross each other; they must never read as Kagari's whip circling his neck or the entire world. No second Kagari. Both bodies and both connected forearms/lines fully readable, gather scene around the forearm and crossing of red + ivory, dark water horizon with drowned pillars. Non-graphic rescue, no instructional combat detail. Use I05 only for the overhead protective circle motif, not the Veyr setting or childhood crowds.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No Kagari in circle with both feet, duplicated water hero as separate 3D person, chain clamping neck, both hands holding whip, bow in hand, horns, perfect continuous seal with no fracture, red wash filling ring, HUD arrow or labels.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No Kagari in circle with both feet, duplicated water hero as separate 3D person, chain clamping neck, both hands holding whip, bow in hand, horns, perfect continuous seal with no fracture, red wash filling ring, HUD arrow or labels.",
+  "references": [
+    "candidates/AR1_I05_r03.webp",
+    "candidates/AR1_B05A_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "9e90f17eaa99fdd56e16a500ed439805ce5456e19ed367b8c7a0c537bf9c453a",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "5c356d585d5e1a5a853bbb99060df4ca3f8dd9cfc8b1ea5c42bda948deb40046",
+  "bytes": 426624,
+  "references_sha256": {
+    "candidates/AR1_I05_r03.webp": "32031b173a67a3a1680a2c01b09a08f41b554330c50eeb5d3fb742d16fa94c4f",
+    "candidates/AR1_B05A_r01.webp": "8ec82b6ab922946954521afbed1097df46e8ffe33c62055a7e1c399d08844e30",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: Kane encloses within bright circle, Kagari outside controls fractured red edge and whip wraps only his gauntlet."
+  }
+}
