@@ -527,17 +527,41 @@
       "id": "B02D",
       "group": "b02",
       "target": "image/frames/b02/AR1_B02D_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r02",
+        "path": "image/frames/b02/AR1_B02D_r02.webp",
+        "sha256": "3e1ad647393f14e35f411add69b39cd00a3547e0f65bc43f8fb44af3e3135ac5",
+        "record": "image/records/B02D/r02.json"
+      },
+      "history": [
+        {
+          "revision": "r02",
+          "path": "image/frames/b02/AR1_B02D_r02.webp",
+          "sha256": "3e1ad647393f14e35f411add69b39cd00a3547e0f65bc43f8fb44af3e3135ac5",
+          "record": "image/records/B02D/r02.json"
+        }
+      ]
     },
     {
       "id": "R01",
       "group": "rebirth",
       "target": "image/frames/rebirth/AR1_R01_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r02",
+        "path": "image/frames/rebirth/AR1_R01_r02.webp",
+        "sha256": "8223a0b38ff48a056c1574b3cc51bda854d986942812660d74ee6878ff0d7929",
+        "record": "image/records/R01/r02.json"
+      },
+      "history": [
+        {
+          "revision": "r02",
+          "path": "image/frames/rebirth/AR1_R01_r02.webp",
+          "sha256": "8223a0b38ff48a056c1574b3cc51bda854d986942812660d74ee6878ff0d7929",
+          "record": "image/records/R01/r02.json"
+        }
+      ]
     },
     {
       "id": "R02",

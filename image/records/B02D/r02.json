@@ -1,0 +1,50 @@
+{
+  "id": "B02D",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B02 · Khu vườn tĩnh lặng / Kagari quỷ\n\n- **B02D** · Góc chiến thuật. Vòng đỏ rìa mảnh cắt đài phun, trong vòng là nước treo, ngoài vòng bụi còn rơi. Ma Nhãn vàng nhạt của Kane bắt đường khuyết. Anh bước qua khe, chuôi kiếm ngang hông. Cô vẫn có sừng, vòng thời gian bắt đầu rạn.\n\nLocalized corrective edit of SOURCE ONE. It incorrectly shows a red boundary surrounding the entire basin, with continuous running water inside. REDRAW THE ONE RED WARD SMALLER AND SHIFTED TO LEFT: its farthest RIGHT point must now pass through the middle of the fountain bowl, not through the open pavement beyond it. In the new frame Kane at about 30% width is still crossing through a visible broken lower-left edge of the ellipse, feet on either side of the opening. Its left/floor section and golden missing notch may remain. Replace its right arc so it passes through water and GREY STONE BASIN at about 56–60% of image width, i.e. the bowl’s open middle, touching the front coping and continuing visibly over the water as a fine translucent RED CONTACT SEAM (occluded by stone lip where appropriate); NO red loop remains anywhere on the open pavement to the FAR RIGHT. Show a simple plane of local time: LEFT part of bowl INSIDE the ring has only separate, almost bead-like droplets SUSPENDED above it, even emerging from the left spout as stationary beads. RIGHT part of basin OUTSIDE ring has a thick visible ONLY continuously flowing ribbon cascading over the right stone lip onto wet paving. Split effects meet with a precise visible edge at the narrow red seam. Two sharply contrasting water states must read in a thumbnail! Preserve the same Kane and horned Kagari, original positions, garden architecture, camera, atmosphere and overall value. One clear tiny pale-gold catchlight in Kane's dark visor (NOT his plume) distinct from the footprint/ground gap. Hairline fractures along the new right boundary at the basin. Put a few wispy falling particles on outside right and held dust inside left. No new people.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No ring that encloses the whole basin, no outer rightmost rim behind Kagari or on far right pavement, no two red ellipses, no fountain with both sides flowing, no falling curtains on the frozen inside/left. No huge dome, schematic arrows or labels.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No ring that encloses the whole basin, no outer rightmost rim behind Kagari or on far right pavement, no two red ellipses, no fountain with both sides flowing, no falling curtains on the frozen inside/left. No huge dome, schematic arrows or labels.",
+  "references": [
+    "masters/B02D-r01.png",
+    "candidates/AR1_B02A_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "4b945168bd5ab0d304a978b69aa093260e8055ab0cfe6dac31f157b09ac4eccf",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "3e1ad647393f14e35f411add69b39cd00a3547e0f65bc43f8fb44af3e3135ac5",
+  "bytes": 482580,
+  "references_sha256": {
+    "masters/B02D-r01.png": "661520e86bbf69dfa16d838ff3e9c4d4e6cc97276ac2ad637f891c1507c58c3d",
+    "candidates/AR1_B02A_r01.webp": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full and 320: crimson edge crosses basin, suspended beads and moving water clearly split, Kane crosses the gap, Kagari remains horned."
+  }
+}
