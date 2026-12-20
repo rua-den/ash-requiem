@@ -1,0 +1,50 @@
+{
+  "id": "I02",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I02** · Hồi tưởng, góc cao 35 mm dọc ray hình vòng trong Nôi Khởi Nguyên. Hàng khoang hình quan tài bằng đồng dưới kết cấu nhà thờ, bên trong là binh sĩ trưởng thành cùng giáp kín bất động. Kẹp cơ khí sắp khép vai phải một người, vệt lò nung mỏng. Không hiện mã số trên ảnh.\n\nI02: hard match-cut from I01's curved roadway to a circular bogie track inside the TALL DARK CATHEDRAL-FACTORY called the Cradle, a human memory. This is an entirely NEW indoor location; no sky, eclipse, flag, exterior fortress, marching army or front hero portrait. High overhead OBLIQUE wide 35 mm view along the rails in a lofty rib-vaulted nave. Show a graceful arc of evenly spaced OPEN bronze sarcophagus-shaped cradles radiating like clock spokes beside the rails. Each cradles one motionless ADULT soldier in the same CLOSED Blackened Plate helmet, round bronze-edged pauldrons, square red cloth of ref 1: people sleeping upright or laid back, no human limbs fused with machines, no death, no blood, no infants or naked bodies. One prominent near cradle in the left-to-middle 50% shows a copper articulated two-prong shoulder-fitting clamp, its padded jaws separated from the soldier's anatomical RIGHT pauldron by a finger-width: a specific moment just before it closes; two separate forms easy to read on phone. A thin slot of furnace amber light escapes at the far-right wall and reflects off one bronze edge. More cradles and a sinuous rail arc recede into charcoal haze. Luminous shelf of ash-gray cool window light enough to separate lids, shoulder, clamp; keep warm orange local. Gently converging strips of ribbed bronze are foreground lead-in, no printed inventory numbers or signs. Maintains the art of ref 2, cuts from its nearly horizontal line of troops via the circular floor geometry, without duplicating it. Architectural story painting of clone conscription, not a product cutaway/blueprint. Bottom right negative space for subtitles. Second reference is the accepted L04 Veyr master plate used for the I01 establishing composition and circular groove; use only its curvature match. It is not a factory environment ref.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No more than one person per cradle, no face exposed, no robot limbs surgically attached, no dismemberment, born infants, operating-theatre gore, modern medical screen, lit HUD, serial lettering, coffin labels, external battlefield, or demon.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No more than one person per cradle, no face exposed, no robot limbs surgically attached, no dismemberment, born infants, operating-theatre gore, modern medical screen, lit HUD, serial lettering, coffin labels, external battlefield, or demon.",
+  "references": [
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L04_r01.webp"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "5f0acc4f803cbc55a1a8b7dac665b14ee861d4a15c3260f9aee1e5070385fa75",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "8139716acd78cae2630266c32a77fd4f207588e860734d8a706a04436ae5dd05",
+  "bytes": 422358,
+  "references_sha256": {
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Clearly distinct high camera in vaulted bronze Cradle, curved rail matches I01 floor ring, sealed adult armor and padded clamp readable; no writing."
+  }
+}
