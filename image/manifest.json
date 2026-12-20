@@ -627,9 +627,21 @@
       "id": "R05",
       "group": "rebirth",
       "target": "image/frames/rebirth/AR1_R05_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/rebirth/AR1_R05_r01.webp",
+        "sha256": "26512470f14df9126c237da8747684cb25bfaa2935561557f01de98555799869",
+        "record": "image/records/R05/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/rebirth/AR1_R05_r01.webp",
+          "sha256": "26512470f14df9126c237da8747684cb25bfaa2935561557f01de98555799869",
+          "record": "image/records/R05/r01.json"
+        }
+      ]
     },
     {
       "id": "B03A",
