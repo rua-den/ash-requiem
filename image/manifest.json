@@ -567,25 +567,61 @@
       "id": "R02",
       "group": "rebirth",
       "target": "image/frames/rebirth/AR1_R02_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/rebirth/AR1_R02_r01.webp",
+        "sha256": "a7f43e22fe73f730c0b47db8b19914bde007106e4b6512ce675ec8de63657da2",
+        "record": "image/records/R02/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/rebirth/AR1_R02_r01.webp",
+          "sha256": "a7f43e22fe73f730c0b47db8b19914bde007106e4b6512ce675ec8de63657da2",
+          "record": "image/records/R02/r01.json"
+        }
+      ]
     },
     {
       "id": "R03",
       "group": "rebirth",
       "target": "image/frames/rebirth/AR1_R03_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r02",
+        "path": "image/frames/rebirth/AR1_R03_r02.webp",
+        "sha256": "887adf686a1ee08de568a7ce895b38542b89e0650ae2a9e4a14b21f68fcb3636",
+        "record": "image/records/R03/r02.json"
+      },
+      "history": [
+        {
+          "revision": "r02",
+          "path": "image/frames/rebirth/AR1_R03_r02.webp",
+          "sha256": "887adf686a1ee08de568a7ce895b38542b89e0650ae2a9e4a14b21f68fcb3636",
+          "record": "image/records/R03/r02.json"
+        }
+      ]
     },
     {
       "id": "R04",
       "group": "rebirth",
       "target": "image/frames/rebirth/AR1_R04_r01.webp",
-      "status": "planned",
-      "active": null,
-      "history": []
+      "status": "ready",
+      "active": {
+        "revision": "r01",
+        "path": "image/frames/rebirth/AR1_R04_r01.webp",
+        "sha256": "a3e2f8b59334fc13583477d134241f45655346b3601e58ed2e619ea03ec4f248",
+        "record": "image/records/R04/r01.json"
+      },
+      "history": [
+        {
+          "revision": "r01",
+          "path": "image/frames/rebirth/AR1_R04_r01.webp",
+          "sha256": "a3e2f8b59334fc13583477d134241f45655346b3601e58ed2e619ea03ec4f248",
+          "record": "image/records/R04/r01.json"
+        }
+      ]
     },
     {
       "id": "R05",
