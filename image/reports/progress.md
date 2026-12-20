@@ -9,3 +9,4 @@ T0: **2026-12-21 00:32:56 ICT (UTC+7)**. Các kỳ sau giữ nguyên mốc này.
 | 2 | 21/12 01:32:56 | `12384d689b6db312ad774c704962de8dc9334970` | 21/61 (+11) | 6/6 · 12/12 · 3/43 | Intro có thoại 72 giây 1080p/24 đã gửi riêng; giải mã toàn clip đạt; 13/13 câu, SRT riêng, 0/5 giọng khóa |
 | 3 | 21/12 02:02:56 | `4e5996e61b8f567b15e17e658478d5f21e469db1` | 26/61 (+5) | 6/6 · 12/12 · 8/43 | Intro 72 giây đã gửi; 13/13 câu; SRT và giải mã đạt; 0/5 locked, không xác nhận nghe bằng tai. B02D và R01 đang sửa. |
 | 4 | 21/12 02:32:56 | `33106f8d087be76732073ed24a14ac2a857146bd` | 34/61 (+8) | 6/6 · 12/12 · 16/43 | Intro 72 giây, 12 cảnh, 13 câu, SRT đã gửi; 0/5 khóa. B03C duyệt, chưa push ở mốc này; B04A đang làm. |
+| 5 | 21/12 03:02:56 | `e6a23358e48a305b1b4a209bb892b4fc04104248` | 41/61 (+7) | 6/6 · 12/12 · 23/43 | Intro 72 giây, 12 cảnh, 13 câu, SRT và giải mã đạt; 0/5 khóa. B06A duyệt/chưa push, B06B-C đang làm. |
