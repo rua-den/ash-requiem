@@ -1,5 +1,7 @@
 # Long-term roadmap — ASH REQUIEM (draft, 2026-12-11)
 
+> **2026-12-20 planning update** — [Kế hoạch feature chi tiết trên main 99e1651](NEXT_FEATURES_VI.md) follows the [workbook](wiki/plan_workbook.html) milestone numbering and the campaign + roguelite direction. The alternatives and estimates below preserve the earlier draft.
+
 **Status: draft for owner review.** Per `ROADMAP.md` ("After P7"), nothing here is authorised until v1 passes and the owner accepts an ADR for the next milestone. Backlog ids refer to `BACKLOG.md`.
 
 Estimates are in agent-assisted working days (one orchestrator plus up to four coding agents), excluding owner playtest time. They are rough and should be re-estimated at each milestone start.
