@@ -1,0 +1,50 @@
+{
+  "id": "B03A",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B03 · Thành phố người chết / Morthis\n\n- **B03A** · Dọc phố mộ chìm dưới cầu, Morthis cao gầy mang mặt nạ chuông, mười ngón nối chỉ tro xuống lính hai phe. Một xác còn chiếc thẻ giống P01. Hai đồng hành nhìn từ trái. Dùng ánh ngà loãng xuyên bụi, không xanh độc.\n\nLocalized hand anatomy/string correction to the FIRST picture, with a crop in reference TWO only identifying the previous Morthis hands. Both hands in existing image currently have only FOUR separately readable string lines. Change only Morthis's two hands and their puppet threads. Neither the established bell mask, sleeves/shoulders, ribs, bridge, street, soldiers, tag, companion pair, composition nor palette changes at all. Keep his existing hands in the same general pose but slightly turn the palms outward, relax and fan the fingers so ALL FIVE fingertips of EACH hand can be counted in this full image. Thumb distinctly shorter, spreads inward toward his own center and visibly separate from the four longer relaxed fingers. Each fingertip including each thumb has EXACTLY ONE individual thin ashen marionette string emerging from it; none should emerge between two fingers or directly from the wrist. Use tiny cold backlighting along the threads so that all TEN strings (FIVE separated thread origins from the left hand and FIVE from the right) are individually traceable from fingertip down to existing soldier armor. The missing two strands should visibly descend from the off-axis inner thumbs at a slight angle, without crossing/merging with the index-finger lines; the four other strands on each side continue as in original. Don't add a theatrical marionette bar. Keep all soldiers and face anatomy visible, only an extremely slight wrist turn allowed where needed to prevent overlap. Do not add characters to provide extra targets. Full 1920px should show fingertip → string with breathable spacing; do not turn the picture into a counting demonstration.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No four-finger hands, five lines released from four fingertips with origins fused, common knot at palm, six or more fingers on one hand, extra rays from wrist, detached extra fingers, added figures, luminous blue neon web, labels, zoom, changed mask or new soldiers.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No four-finger hands, five lines released from four fingertips with origins fused, common knot at palm, six or more fingers on one hand, extra rays from wrist, detached extra fingers, added figures, luminous blue neon web, labels, zoom, changed mask or new soldiers.",
+  "references": [
+    "masters/B03A-r01.png",
+    "refs/morthis-B03A-r01.jpg"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "056463efe582cf0594ba55fc62b76266b325b7fab339b212b559a8d1145f628a",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "89f969ee969aa9479483f38adda4c2d3b53212fce34d927216ead54b1f0c6956",
+  "bytes": 522508,
+  "references_sha256": {
+    "masters/B03A-r01.png": "6f395d3980c66eac946198673bdaeafb727b30cee2bb9c289eda1e1efd586d3e",
+    "refs/morthis-B03A-r01.jpg": "5e6688f313a9f95091fb67c016ec39de928eb4a43d423daa2ec6d6404f4e6f35"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: verified 5+5 connected fingertips in zoom; bell mask, ivory grave street, chipped troop tag and hornless two-ally axis."
+  }
+}

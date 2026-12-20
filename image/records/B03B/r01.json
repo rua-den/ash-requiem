@@ -1,0 +1,59 @@
+{
+  "id": "B03B",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B03 · Thành phố người chết / Morthis\n\n- **B03B** · Tầm vai. Kagari giữ cung nhắm vào nút chỉ đỏ trên cao, Kane dùng Ma Nhãn đọc đường nối thay vì chém người lính. Morthis giật tay, chuông nghiêng sang phải. Xác che một phần lối, giữ nút nối nổi trên nền trống.\n\nAnother shot, shoulder-height into the ash-ivory grave street, based on established costume and single bell mask of Morthis only. In foreground, Kane's matched closed bronze-banded visor and twisted scratched right pauldron face a puppet soldier blocking his route. His one black Requiem is deliberately LOWERED/angled clear, not aimed at this soldier. A fine pale gold Demon Eye reflection illuminates under his actual visor slit; he traces a faint visible gold link from that soldier's tarnished blank chest tag UP to ONE SMALL RED KNOT gathering a cluster of ash strings high on empty pale background. The knot is the clear shot objective but not an icon: a small weighted wire binding with a restrained crimson tint where actual puppet strings join. Human, hornless crimson hood Kagari (behind Kane's anatomical LEFT shoulder and offset enough to see full bow) is ALREADY AIMING her single dark bow in anatomical LEFT, draw in RIGHT, arrow pointing physically at that exact red knot, not the puppet human. Chain holstered at right hip. In the middle-right background the slender tall ragged-robed Morthis with a flared brass bell for a head yanks a hand, making the bell MASK tilt distinctly to screen RIGHT. Distant puppets partially occupy the receding path, one standing between Kane and boss, no wound/strike. Warm ivory dust separates knot from silhouette and cold architectural tombs. Low right-negative paving for subtitles. A visual dramatic choice to save, not destroy, the controlled soldier.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No arrow in a person, bright neon reticle, explanatory labels, Kagari horns, shooting a chest tag or exposed eyes, arcade UI, actual human face on Morthis, loose spare bow, second Kane or gore.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No arrow in a person, bright neon reticle, explanatory labels, Kagari horns, shooting a chest tag or exposed eyes, arcade UI, actual human face on Morthis, loose spare bow, second Kane or gore.",
+  "references": [
+    "candidates/AR1_B03A_r01.webp",
+    "refs/morthis-B03A-r01.jpg",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "b762db0ff83fe3cc9ba1c0676a481a7683be0aef89d0eaa44e61456d944fed70",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "58deff508e368d2daee511476af14fd8a6b0c800e9f89a06fa12d34d80c84cd1",
+  "bytes": 552502,
+  "references_sha256": {
+    "candidates/AR1_B03A_r01.webp": "2b3c55739e335c71ef200c9db8780c393b8f53b0867a72346686cd25a58fa391",
+    "refs/morthis-B03A-r01.jpg": "5e6688f313a9f95091fb67c016ec39de928eb4a43d423daa2ec6d6404f4e6f35",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: bow sights distinct red knot, gold Ma Nhan clue and unharmed tagged puppet, sword lowered. Morthis tilts the bell right."
+  }
+}
