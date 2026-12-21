@@ -14,6 +14,17 @@ Hai bảng dưới dùng ảnh chụp từ **Godot đang chạy**: cùng scene n
 | Jupiter R4 | [Đứng](frames/kane-bow.webp) · [tay cầm](frames/kane-bow-grip.webp) · [kéo cung](frames/kane-bow-draw.webp) · [tay khi kéo](frames/kane-bow-draw-grip.webp) | [Đứng](frames/kagari-bow.webp) · [tay cầm](frames/kagari-bow-grip.webp) · [kéo cung](frames/kagari-bow-draw.webp) · [tay khi kéo](frames/kagari-bow-draw-grip.webp) |
 | Mars R5 | [Toàn thân](frames/kane-chain_whip.webp) · [tay](frames/kane-chain_whip-grip.webp) | [Toàn thân](frames/kagari-chain_whip.webp) · [tay](frames/kagari-chain_whip-grip.webp) |
 
+## Trong game thật
+
+Luồng kiểm tra bấm qua các màn hình thật: **Menu → Combat Lab → chọn nhân vật → chọn trang bị → Enter Battle**. Hai ảnh trong đấu trường giữ nguyên góc camera và HUD của game.
+
+| | Chọn trang bị | Vào đấu trường |
+|---|---|---|
+| Kane / Ember & Rime | [Loadout](arena/kane-picker.webp) | [Combat Lab](arena/kane-combat-lab.webp) |
+| Kagari / Jupiter | [Loadout](arena/kagari-picker.webp) | [Combat Lab](arena/kagari-combat-lab.webp) |
+
+[Kết quả kiểm thử và giới hạn](QA.md).
+
 ## Phạm vi
 
 - Vesper và cả hai thanh Ember & Rime hướng **lên** ở tư thế sẵn sàng; hai cạnh sáng của song kiếm quay ra ngoài. Khi nhân vật tấn công, kiếm vẫn đi theo chuyển động của đòn, không bị khóa theo trục thế giới. Trong mẫu idle được kiểm tra, thành phần Y của hướng chuôi → mũi Vesper đổi từ −0,399 thành khoảng +0,81 trên cả hai skin.
