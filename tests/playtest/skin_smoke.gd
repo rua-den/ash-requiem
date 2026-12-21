@@ -50,6 +50,16 @@ func _jaw_lip_pass(player: Node) -> ShaderMaterial:
 		return null
 	return lip
 
+func _jaw_wears_helmet(player: Node) -> bool:
+	if not is_instance_valid(player):
+		return false
+	var model := player.get_node_or_null("Motor/Body/CharModel") as KaneR4GraphiteModel
+	if model == null or model.skeleton == null:
+		return false
+	var helmet := model.skeleton.get_node_or_null("Kane_Helmet") as MeshInstance3D
+	var face := model.skeleton.get_node_or_null("Kane_Face") as MeshInstance3D
+	return helmet != null and helmet.is_visible_in_tree() and face != null and not face.visible and helmet.skin == face.skin
+
 func _run() -> void:
 	CharacterRegistry.config_path = CFG
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
@@ -219,9 +229,13 @@ func _run() -> void:
 	_check(stage_lip != null, "selected JawPinned stage uses the authored face and local lip pass")
 	_check(portrait_lip != null and portrait_lip != stage_lip, "selected JawPinned portrait has its own lip pass")
 	_check(_jaw_lip_pass(select._portrait_players[1]) == null, "Kagari portrait outside JawPinned material scope")
+	_check(_jaw_wears_helmet(select._preview_players[0]), "JawPinned wears the helmet in the live Character Select stage")
+	_check(_jaw_wears_helmet(select._portrait_players[0]), "JawPinned wears the helmet in the actual card portrait")
+	_check(not _jaw_wears_helmet(select._portrait_players[1]), "no JawPinned helmet on Kagari")
 	select.skin_next_buttons[0].pressed.emit()
 	_check(select.skin_labels[0].text.contains("BLACKENED PLATE"), "cycle wraps")
 	_check(_jaw_lip_pass(select._preview_players[0]) == null and _jaw_lip_pass(select._portrait_players[0]) == null, "stock Kane stage and portrait have no lip pass")
+	_check(not _jaw_wears_helmet(select._preview_players[0]) and not _jaw_wears_helmet(select._portrait_players[0]), "stock Kane stays without the JawPinned helmet")
 	SkinRegistry.unlock(&"ronin_chibi")
 	select.skin_next_buttons[0].pressed.emit()
 	await process_frame

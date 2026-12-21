@@ -54,3 +54,10 @@ are derived from the scanned albedos. Scripts apply garment tint, stitch relief,
 ## Lip matte material pass
 
 The material pass is original ASH game work approved after a same-angle visual comparison. Its lossless linear RG weight map is generated from the JawPinned face skin surface's authored UVs and rest-space lip region. The R channel feathers the visible outer lip; G weights the closed-mouth crease across its UV charts. This is a procedural mask, not a copied, redrawn or recompressed face image. The shader samples the existing face albedo and emission, and discards outside the nonzero mask. The unchanged shared glTF material, skin geometry, face morphs, textures, animations and equipment remain the base. The mesh-instance overlay keeps every authored surface material in place, including their ordering. The UV support does not meet the eye and glint charts. It is used only by JawPinned, including its two Character Select previews.
+
+
+## Authored JawPinned helmet
+
+`jaw_pinned_helmet.glb` is the exact 1,936,596-byte Asset Lab [helmet-only GLB](https://github.com/rua-den/ash-asset-lab/blob/55cb4f7ca7a9aad57a692eb9c88379f3f6b5a629/input/kane/r4/Kane-Godot/KaneR4/Kane-Vesper.glb), renamed here to distinguish it from the game's Vesper katana. SHA-256: `68b0eae3c1d8a7e18d261408272d09fcd31b2a97da2ee2fce6c626ae7b5fc8ec`. This GLB contains one helmet mesh, its skinned rig and embedded materials; it contains no weapon or animation. It is original ASH project art on the same Quaternius rig and CC0 material inputs documented above. No artist reference is included.
+
+The JawPinned adapter uses only the donor helmet mesh. It verifies the skin bind table, mounts the mesh to the existing rig, and makes the original face, brows, hair, strands and wisps invisible without deleting them. The optional skin wears it by default in both Character Select viewports and gameplay. Stock Kane and other skins are unchanged.

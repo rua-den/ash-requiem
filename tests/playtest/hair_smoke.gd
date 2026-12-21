@@ -56,9 +56,14 @@ func _run() -> void:
 		await _frames(3)
 		var tag := String(skin.id)
 		if skin.id == &"kane_r4_graphite":
+			var helmet := model.skeleton.get_node_or_null("Kane_Helmet") as MeshInstance3D
+			var face := model.skeleton.get_node_or_null("Kane_Face") as MeshInstance3D
+			var helmeted := helmet != null and helmet.is_visible_in_tree() and face != null and helmet.skin == face.skin
+			_check(helmeted, "JawPinned wears its authored bound helmet by default")
 			for name_: String in ["Kane_Hair", "Kane_Strands", "Kane_Wisps"]:
 				var piece := model.visual.find_child(name_, true, false) as MeshInstance3D
-				_check(piece != null and piece.skin != null and piece.is_visible_in_tree(), name_ + " skinned and visible")
+				_check(piece != null and piece.skin != null, name_ + " original skinned mesh retained")
+				_check(piece != null and piece.is_visible_in_tree() != helmeted, name_ + " hidden only under valid helmet")
 				if piece != null and piece.mesh != null:
 					var bounds := piece.get_aabb()
 					_check(bounds.position.y > 1.0 and bounds.end.y < 2.15, name_ + " retained near head")

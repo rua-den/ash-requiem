@@ -31,7 +31,13 @@ func _run() -> void:
 		_finish("JAWPINNED_EQUIPPED")
 		return
 	var face := body.find_child("Kane_Face", true, false) as MeshInstance3D
-	_check(face != null and face.get_blend_shape_count() == 5, "original visible face and morphs")
+	_check(face != null and face.get_blend_shape_count() == 5, "original face and morphs retained beneath helmet")
+	var helmet := body.skeleton.get_node_or_null("Kane_Helmet") as MeshInstance3D
+	_check(helmet != null and helmet.is_visible_in_tree(), "JawPinned wears authored helmet in gameplay")
+	_check(helmet != null and face != null and helmet.skin == face.skin and helmet.skeleton == NodePath(".."), "helmet driven by the original player's skeleton")
+	for part in ["Kane_Face", "Kane_Brows", "Kane_Hair", "Kane_Strands", "Kane_Wisps"]:
+		var obscured := body.skeleton.get_node_or_null(NodePath(part)) as MeshInstance3D
+		_check(obscured != null and not obscured.visible, "original head retained but occluded: " + part)
 	_check(body.find_child("Kane_OathRaised", true, false) == null, "no Graphite-only extra OathRaised mesh")
 	# The player adapter derives two sword cuts on top of the source’s 45 imported clips.
 	var clip_names := body.animation_player.get_animation_list()
@@ -64,6 +70,7 @@ func _run() -> void:
 	_check(player.motor.global_position.y > grounded + 0.02, "actual jump")
 	await _frames(90)
 	_check(player.motor.is_on_floor(), "returns to ground")
+	_check(helmet != null and helmet.is_visible_in_tree() and not face.is_visible_in_tree(), "helm stays on during natural input and transitions")
 	_tap(KEY_TAB)
 	await _frames(20)
 	var blade: MeshInstance3D
@@ -81,6 +88,7 @@ func _run() -> void:
 	CharacterRegistry.apply_to(player, &"ronin")
 	await _frames(10)
 	_check(not player.get_node("Motor/Body/CharModel") is KaneR4GraphiteModel, "original Kane still selectable")
+	_check(player.get_node("Motor/Body/CharModel").find_child("Kane_Helmet", true, false) == null, "no JawPinned helmet on stock Kane")
 	IsolatedUserConfig.end()
 	_finish("JAWPINNED_EQUIPPED")
 
