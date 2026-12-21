@@ -4,43 +4,9 @@ extends WeaponRig
 ## (left hand, under OffhandMount). Emission nodes named "Sparks" / "Mist" are CPUParticles3D whose
 ## rate rises while an action is active.
 
-## Ember is the fire blade, Rime the ice blade; both are procedural serrated falchions (TwinBladeModel).
-const EMBER_SPEC := {
-	"length": 0.55,
-	"roll": 90.0,
-	"teeth": 7,
-	"bulge": 0.05,
-	"guard_bias": 1.0,
-	"rim_power": 3.0,
-	"edge_dark": 0.5,
-	"metallic": 0.7,
-	"steel": Color(0.34, 0.31, 0.32),
-	"rim": Color(1.0, 0.45, 0.1),
-	"heat": Color(1.0, 0.3, 0.04),
-	"heat_amount": 0.45,
-	"rim_strength": 1.0,
-	"gem_heat": 1.8,
-	"accent": Color(0.36, 0.24, 0.1),
-	"wood": Color(0.09, 0.05, 0.04),
-}
-const RIME_SPEC := {
-	"length": 0.5,
-	"roll": 90.0,
-	"teeth": 6,
-	"bulge": 0.05,
-	"guard_bias": -1.0,
-	"rim_power": 3.0,
-	"edge_dark": 0.5,
-	"metallic": 0.7,
-	"steel": Color(0.3, 0.34, 0.38),
-	"rim": Color(0.35, 0.9, 0.95),
-	"heat": Color(0.3, 0.85, 0.95),
-	"heat_amount": 0.4,
-	"rim_strength": 1.1,
-	"gem_heat": 1.8,
-	"accent": Color(0.2, 0.3, 0.34),
-	"wood": Color(0.05, 0.07, 0.1),
-}
+## Both approved Lab meshes preserve their own PBR materials in combat and armory.
+const EMBER_SPEC := {"part": &"Ember", "length": 0.55}
+const RIME_SPEC := {"part": &"Rime", "length": 0.50}
 const TRAIL_BASE_X := 0.3
 const ORBIT_ACTION := &"twin_blades_heavy_orbit"
 
@@ -50,6 +16,7 @@ var _time := 0.0
 var _particles: Array[CPUParticles3D] = []
 var _held_motes: Array[CPUParticles3D] = []
 var _player: Node
+var _carry_hand: HeldSwordPose
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
 var _blade_rest_basis := Basis.IDENTITY
@@ -110,6 +77,9 @@ func _swap_blade(container: Node3D) -> void:
 func preserves_authored_grip_basis() -> bool:
 	return true
 
+func _exit_tree() -> void:
+	_bind_model(null)
+
 func on_unequipped() -> void:
 	_clear_carry_fit()
 	_orbit_active = false
@@ -119,7 +89,6 @@ func on_unequipped() -> void:
 	for emitter in _held_motes:
 		emitter.emitting = false
 	RigGlow.set_mult(_glows, 1.0)
-	AshWeaponModel.set_energy(self, 0.38)
 
 func on_equipped(player: Node) -> void:
 	_player = player
@@ -154,13 +123,16 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 4.0, 0.0)
 	var glow := 1.0 + _flare + 0.06 * sin(_time * 6.0)
 	RigGlow.set_mult(_glows, glow)
-	AshWeaponModel.set_energy(self, 0.38 + _flare * 1.25)
+
 	for emitter in _held_motes:
 		emitter.emitting = _flare > 0.24
 	for p in _particles:
 		p.speed_scale = move_toward(p.speed_scale, 1.0, delta * 2.0)
 
 func _bind_model(model: SkeletalCharacterModel) -> void:
+	if is_instance_valid(_carry_hand):
+		_carry_hand.release()
+	_carry_hand = HeldSwordPose.bind(model, self, _orbit != null)
 	if is_instance_valid(_model) and _model.skeleton != null and _model.skeleton.skeleton_updated.is_connected(_fit_palm):
 		_model.skeleton.skeleton_updated.disconnect(_fit_palm)
 	_model = model

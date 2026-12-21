@@ -108,6 +108,17 @@ func _restyle() -> void:
 	tip.position.x = LINK_LEN
 	art.free()
 
+## Studio-only silhouette: use the live link solver, then frame its naturally curved chain face-on.
+func prepare_for_display() -> void:
+	super.prepare_for_display()
+	set_process(false)
+	reach = 0.30
+	curl = 5.00
+	droop = 0.0
+	wave = 0.0
+	_solve()
+	(get_node("Chain") as Node3D).rotation.x = PI * 0.5
+
 func mounts_at_palm_center() -> bool:
 	return true
 

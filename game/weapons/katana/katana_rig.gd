@@ -32,8 +32,15 @@ const FLARE_DECAY := 4.0
 
 var model: Node3D
 var _flare := 0.0
+var _wearer: Node
+var _body: SkeletalCharacterModel
+var _carry_hand: HeldSwordPose
+var _rest_basis: Basis
+var _fitted_ready := false
 
 func _ready() -> void:
+	process_priority = 1200
+	_rest_basis = self.basis
 	model = AshKatanaMesh.build(SPEC)
 	add_child(model)
 	var model_tip := model.get_node_or_null("Tip") as Node3D
@@ -58,7 +65,8 @@ func preserves_authored_grip_basis() -> bool:
 func mounts_at_palm_center() -> bool:
 	return true
 
-func on_equipped(_player: Node) -> void:
+func on_equipped(player: Node) -> void:
+	_wearer = player
 	visible = true
 	var tint: Dictionary = FIGHTER_BLADE.get(CharacterRegistry.resolve_id(CharacterRegistry.selected()), {})
 	if not tint.is_empty() and model != null:
@@ -81,6 +89,9 @@ func _tint_blade(tint: Dictionary) -> void:
 				mat.set_shader_parameter("albedo", steel.lightened(0.55) if mat.resource_name == "edge" else steel)
 
 func on_unequipped() -> void:
+	_wearer = null
+	_bind_body(null)
+	_clear_ready()
 	_flare = 0.0
 	AshWeaponModel.set_energy(self, 1.0)
 
@@ -94,7 +105,39 @@ func on_hit(_event: Dictionary) -> void:
 func on_issen(_kind: String) -> void:
 	_flare = 2.2
 
+func _exit_tree() -> void:
+	_bind_body(null)
+
+func _bind_body(body: SkeletalCharacterModel) -> void:
+	if is_instance_valid(_body) and _body.skeleton != null and _body.skeleton.skeleton_updated.is_connected(_fit_ready):
+		_body.skeleton.skeleton_updated.disconnect(_fit_ready)
+	if is_instance_valid(_carry_hand):
+		_carry_hand.release()
+	_body = body
+	_carry_hand = HeldSwordPose.bind(body, self, false)
+	if body != null and body.skeleton != null:
+		body.skeleton.skeleton_updated.connect(_fit_ready)
+
+func _clear_ready() -> void:
+	if _fitted_ready:
+		basis = _rest_basis
+		_fitted_ready = false
+
+func _fit_ready() -> void:
+	if not is_visible_in_tree() or not is_instance_valid(_body):
+		return
+	if _body.is_neutral_carry_pose() and _body.hand_attachment != null and _body.hand_attachment.is_inside_tree():
+		global_basis = _body.weapon_grip_basis(false)
+		_fitted_ready = true
+	else:
+		_clear_ready()
+
 func _process(delta: float) -> void:
+	if is_visible_in_tree() and is_instance_valid(_wearer):
+		var body := _wearer.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
+		if body != _body:
+			_bind_body(body)
+		_fit_ready()
 	if _flare <= 0.0:
 		return
 	_flare = maxf(_flare - delta * FLARE_DECAY, 0.0)

@@ -56,6 +56,14 @@ func _ready() -> void:
 	# World-placed every frame from the hand bone, so the weapon mount moving after this node's update never drags it.
 	bow.root.top_level = true
 
+## A turntable has no character hand. Let the stage center/rotate the complete imported bow.
+func prepare_for_display() -> void:
+	super.prepare_for_display()
+	set_process(false)
+	bow.root.top_level = false
+	bow.root.transform = Transform3D.IDENTITY
+	bow.set_pull(0.0)
+
 func guard_pose_root() -> Node3D:
 	return bow.root if bow != null else null
 
