@@ -18,7 +18,7 @@ passive_name = "Stilled Breath"
 passive_text = "Execution slow-motion lasts three times longer. The world waits for the finishing cut."
 unlocked_by_default = true
 default_skin = &"ashcroft_plate"
-skins = Array[StringName]([&"ashcroft_plate", &"ronin_chibi"])
+skins = Array[StringName]([&"ashcroft_plate", &"ronin_chibi", &"kane_r4_graphite"])
 kit_script = ExtResource("2_kit")
 ; Knight: bulwark. High HP, slower, 3 dodges on a slow 84-tick window, widest perfect guard (+4 ticks).
 max_health = 120.0

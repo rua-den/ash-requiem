@@ -38,7 +38,7 @@ func _run() -> void:
 	# ---- registry + validator
 	var errors := SkinRegistry.validate()
 	_check(errors.is_empty(), "skin data valid %s" % str(errors))
-	_check(SkinRegistry.all().size() == 5, "five active skins (%d)" % SkinRegistry.all().size())
+	_check(SkinRegistry.all().size() == 6, "six active skins (%d)" % SkinRegistry.all().size())
 	var defaults := {&"ronin": &"ashcroft_plate", &"kagari": &"kagari_hood"}
 	var bodies := {&"ronin": &"male", &"kagari": &"female"}
 	var variants := {&"ronin": &"heavy_plate", &"kagari": &"light_hood"}
@@ -47,7 +47,7 @@ func _run() -> void:
 		_check(def.default_skin == defaults[def.id] and skin != null, "%s default skin %s" % [def.id, def.default_skin])
 		_check(skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.armor_variant == variants[def.id] and skin.unlocked_by_default, "%s default is a realistic unlocked skin (%s)" % [def.id, skin.armor_variant])
 		_check(skin.body == bodies[def.id], "%s default body %s" % [def.id, skin.body])
-		_check(def.skins.size() == (3 if def.id == &"kagari" else 2), "%s skin count %d" % [def.id, def.skins.size()])
+		_check(def.skins.size() == 3, "%s skin count %d" % [def.id, def.skins.size()])
 	_check(SkinRegistry.get_skin(&"nope") == null and not SkinRegistry.is_unlocked(&"nope"), "unknown skin")
 	# Broken data is caught.
 	var broken := CharacterDef.new()
@@ -137,6 +137,11 @@ func _run() -> void:
 					_check(model.skeleton.get_bone_count() == 65, "R34 skeleton")
 					for clip: String in ["KGR_Kick_Rising_V1", "KGR_Slash_TwoHand_Chain_V1"]:
 						_check(model.animation_player.has_animation(clip), "R34 embedded clip %s" % clip)
+				elif skin_id == &"kane_r4_graphite":
+					_check(armor == null and model is KaneR4GraphiteModel, "R4 embedded armour, not stock armour")
+					_check(model.skeleton.get_bone_count() == 65, "R4 original rig")
+					for clip: String in ["Sword_Attack", "Punch_Jab", "Jump_Start", "Roll", "Sprint"]:
+						_check(model.animation_player.has_animation(clip), "R4 embedded %s" % clip)
 				else:
 					_check(armor != null and armor.get_meta("variant") == skin.armor_variant, "%s armour variant applied" % tag)
 			_check(model.hand_attachment != null and model.skeleton.find_bone(model.hand_bone) >= 0, "%s hand bone" % tag)
@@ -185,9 +190,12 @@ func _run() -> void:
 	_check(select.skin_labels[0].text.contains("CHIBI") and select.skin_labels[0].text.contains("LOCKED"), "chibi shown as locked in PLAY")
 	_check(SkinRegistry.selected_id(ronin) == &"ashcroft_plate" and select.status.text.contains("locked"), "locked skin not persisted")
 	select.skin_next_buttons[0].pressed.emit()
+	await process_frame
+	_check(select.skin_labels[0].text.contains("ASH SIDE GRAPHITE") and SkinRegistry.selected_id(ronin) == &"kane_r4_graphite", "owner skin selectable in PLAY")
+	select.skin_next_buttons[0].pressed.emit()
 	_check(select.skin_labels[0].text.contains("BLACKENED PLATE"), "cycle wraps")
 	SkinRegistry.unlock(&"ronin_chibi")
-	select.skin_prev_buttons[0].pressed.emit()
+	select.skin_next_buttons[0].pressed.emit()
 	await process_frame
 	_check(SkinRegistry.selected_id(ronin) == &"ronin_chibi", "unlocked skin persists on cycle")
 	var preview_model := select._preview_players[0].get_node_or_null("Motor/Body/CharModel")

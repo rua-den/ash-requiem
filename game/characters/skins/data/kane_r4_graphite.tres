@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkinDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/characters/skins/skin_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://game/characters/models/kane_r4_graphite.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"kane_r4_graphite"
+display_name = "ASH SIDE GRAPHITE"
+description = "Kane R4 in blackened plate, with a burgundy scarf and graphite side locks."
+model_family = &"quaternius"
+body = &"male"
+model_scene = ExtResource("2_model")
+armor_variant = &"builtin_kane_r4"
+swatches = PackedColorArray(0.39, 0.04, 0.06, 1, 0.12, 0.08, 0.07, 1, 0.8, 0.56, 0.23, 1)
+unlocked_by_default = true
+preload_paths = PackedStringArray("res://game/characters/models/kane_r4/ash_side_graphite.gltf")
