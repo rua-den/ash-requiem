@@ -86,8 +86,17 @@ func _fire_tests() -> void:
 	_check(bool(th.threatening) and not bool(th.in_cue) and bool(th.ranged), "get_threat: threatening, not yet in cue")
 	await _step(int((c.tuning.windup_seconds - c.tuning.cue_seconds * 0.5) * 60.0))
 	_check(bool(c.get_threat().in_cue) and c.bolts_fired == 0, "in_cue just before firing")
-	await _step(10)
-	_check(c.bolts_fired == 1, "bolt fired after windup")
+	var released := await _wait_state(c, AshCaster.State.ACTIVE, 20)
+	_check(released and c.bolts_fired == 1, "bolt fired after windup")
+	_check(c.telegraph.is_visible_in_tree() and is_instance_valid(c.last_bolt), "release keeps the strike mark and the live projectile")
+	var purple_parts := 0
+	for entry: Dictionary in c._mats:
+		var mat: ShaderMaterial = entry["mat"]
+		var glow: Color = mat.get_shader_parameter(&"hit_glow")
+		var power := float(mat.get_shader_parameter(&"hit_energy"))
+		if glow.b > glow.r and glow.r > glow.g and glow.g < 0.65 and is_equal_approx(power, AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY):
+			purple_parts += 1
+	_check(purple_parts > 0 and purple_parts == c._mats.size(), "caster body retains its violet role color at release, not a white silhouette")
 	var hit := false
 	for i in 120:
 		await _step(1)

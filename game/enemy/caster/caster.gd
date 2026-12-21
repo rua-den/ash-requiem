@@ -10,6 +10,8 @@ signal hit_taken(caster, event: Dictionary)
 const BAR_HEIGHT := 2.3
 const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
 const MUZZLE_HEIGHT := 1.1
+## Keep the hat and robe readable at release; the overhead strike mark and live bolt stay bright.
+const RELEASE_GLOW := Color(0.57, 0.37, 0.80)
 const MODEL_SCENE := preload("res://game/enemy/models/caster_model.tscn")
 
 enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, AIRBORNE, GETUP }
@@ -135,7 +137,7 @@ func _apply_visuals(_delta: float) -> void:
 		State.ACTIVE:
 			tint = Color(1, 1, 1)
 			tint_w = AshEnemyBodyPresenter.CUE_TINT
-			glow = Color(1, 1, 1)
+			glow = RELEASE_GLOW
 			energy = AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY
 		State.STAGGER:
 			tint = Color(0.3, 0.5, 1.0)
