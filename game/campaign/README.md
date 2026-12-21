@@ -33,5 +33,21 @@ existing all-resources export presets.
 | Veyr | [`media/veyr_intro.ogv`](media/veyr_intro.ogv) | `ab9a4b5f9d723b887a424ea3324df5fdb7003b50a6dc7eb27e8862ac1bb91c0a` |
 | Kane Awakening R3 (Full HD) | [`media/kane_awakening.ogv`](media/kane_awakening.ogv) | `801664b0a6f6b733b76ca3aac980ee99eba3d5fd40f669c3a11500fb57758e95` |
 
-Stage 1 uses the live registry's Kane JawPinned (`kane_r4_graphite`) and Vesper,
-in a one-item chapter loadout. Chapter play does not persist as a Lab selection.
+## Playable opening
+
+Choose **Campaign** to see Veyr, then Kane's awakening. Each film can be skipped
+individually. Both play spaces use the live Kane JawPinned (`kane_r4_graphite`)
+and Vesper. Neither map writes to the Lab selection, economy or records.
+
+1. **[Map I: Veyr Causeway](maps/map_one.tscn).** Defeat the three guards. The exit banner leads to
+   a fresh scene automatically; no menu, key prompt or new run is required.
+2. **[Map II: Bellfoundry](maps/map_two.tscn).** Fight two melee guards and one caster; only after
+   all three are down does Varkhan enter. His defeat completes this opening.
+3. **Retry** on defeat starts the current map at full health with its encounter
+   reset. Results count the cleared opening plus the current attempt, not
+   previous failures. **Replay Chapter** after victory starts both films again.
+
+To expand the maps, change their art builders independently of the combat
+director. Map II's guard composition, stagger timings and boss sequence live
+in [map_two_encounter.tres](maps/map_two_encounter.tres). These are prototype
+campaign maps; finishing them does not mark the separate Combat Lab phases PASS.

@@ -39,12 +39,15 @@ var _stage := 0 # 0 scene loads, 1 weapon rigs, 2 selected skin model, 3 hand-ov
 static func should_show() -> bool:
 	return DisplayServer.get_name() != "headless"
 
+static func _destination() -> String:
+	return VeyrChapter.MAP_ONE_SCENE if PlaytestSession.is_campaign() else PlaytestSession.ARENA_SCENE
+
 ## Menu hand-off: loading screen when visible, otherwise straight to the arena.
 static func enter_arena(tree: SceneTree) -> void:
 	if should_show() and ResourceLoader.exists(SCENE):
 		tree.change_scene_to_file(SCENE)
 	else:
-		tree.change_scene_to_file(PlaytestSession.ARENA_SCENE)
+		tree.change_scene_to_file(_destination())
 
 ## Arena side: cover the window while `watch` (the VFX warmup) still lives and the arena builds under it.
 static func cover_until_freed(parent: Node, watch: Node) -> AshLoadingScreen:
@@ -68,7 +71,7 @@ func _ready() -> void:
 	for path in PRELOAD_PATHS:
 		if ResourceLoader.exists(path):
 			_pending.append(path)
-	_pending.append(PlaytestSession.ARENA_SCENE)
+	_pending.append(_destination())
 	_weapon_ids = WeaponRegistry.available_ids()
 
 func _build() -> void:
@@ -164,4 +167,4 @@ func _warm_skin() -> void:
 
 func _finish() -> void:
 	done = true
-	get_tree().change_scene_to_file(PlaytestSession.ARENA_SCENE)
+	get_tree().change_scene_to_file(_destination())

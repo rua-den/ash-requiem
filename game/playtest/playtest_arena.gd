@@ -12,6 +12,7 @@ const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
 const Roster := preload("res://game/playtest/arena_roster.gd")
 const Waves := preload("res://game/playtest/arena_waves.gd")
+const CampaignRoute := preload("res://game/campaign/maps/campaign_map_route.gd")
 const LabRange := preload("res://game/playtest/arena_lab_range.gd")
 
 const FLOOR_SIZE := 24.0
@@ -32,6 +33,10 @@ const KILL_Y := -3.0
 const BOUNDARY_HEIGHT := 10.0
 const BOUNDARY_THICKNESS := 1.0
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
+
+## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab.
+@export_range(0, 2) var campaign_stage := 0
+var _campaign_route: CampaignRoute
 
 var player: Node3D
 var director: Node
@@ -93,6 +98,15 @@ func _make_style_meter() -> StyleMeter:
 func _ready() -> void:
 	InputSettings.apply_saved()
 	Engine.time_scale = 1.0
+	# F6 on either authored map is also a valid standalone checkpoint.
+	if campaign_stage > 0 and not PlaytestSession.is_campaign():
+		PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+		PlaytestSession.endless = false
+		PlaytestSession.tutorial = false
+		VeyrChapter.reset_opening()
+	if PlaytestSession.is_campaign():
+		campaign_stage = maxi(1, campaign_stage)
+		_campaign_route = CampaignRoute.new(self, campaign_stage)
 	training = PlaytestSession.is_training()
 	if PlaytestSession.fixed_seed >= 0:
 		_rng.seed = PlaytestSession.fixed_seed
@@ -100,8 +114,8 @@ func _ready() -> void:
 		_rng.randomize()
 	if not training and not PlaytestSession.endless and ResourceLoader.exists(ENCOUNTER_PATH):
 		encounter = load(ENCOUNTER_PATH) as AshEncounterDef
-		if PlaytestSession.is_campaign():
-			encounter = VeyrChapter.opening_encounter(encounter)
+		if _campaign_route != null:
+			encounter = _campaign_route.encounter_from(encounter)
 	_build_world()
 	var warmup := AshVfxWarmup.new()
 	add_child(warmup)
@@ -202,7 +216,7 @@ func _ready() -> void:
 	wind.bind(player)
 	_style_wiring.bind_player(player)
 	results = AshResultsScreen.new()
-	results.restart_requested.connect(restart)
+	results.restart_requested.connect(_replay_or_restart)
 	results.menu_requested.connect(_to_menu)
 	results.retry_requested.connect(restart)
 	add_child(results)
@@ -252,10 +266,13 @@ func _build_world() -> void:
 	_add_box("WallS", Vector3(0, WALL_HEIGHT * 0.5, half), Vector3(FLOOR_SIZE, WALL_HEIGHT, 0.2), wall_color)
 	_add_box("WallE", Vector3(half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
 	_add_box("WallW", Vector3(-half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
+	_build_boundary(half)
+	if _campaign_route != null:
+		_campaign_route.build_art()
+		return
 	AshArenaEnvironment.restyle_floor(get_node("Floor"))
 	for wall_name in ["WallN", "WallS", "WallE", "WallW"]:
 		AshArenaEnvironment.restyle_wall(get_node(wall_name))
-	_build_boundary(half)
 	AshArenaEnvironment.build(self)
 
 ## Invisible, tall, thick colliders flush with the inner wall faces. They overlap at the corners and extend past
@@ -293,6 +310,11 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> vo
 	bs.size = size
 	shape.shape = bs
 	body.add_child(shape)
+	if _campaign_route != null:
+		# The authored maps supply their own floor and walls; only retain the
+		# production collision here. No duplicate floors or coplanar flicker.
+		add_child(body)
+		return
 	var mesh := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
@@ -348,6 +370,14 @@ func recover_player() -> void:
 		logger.log_fall("player", from, _last_safe)
 
 func _remove_fallen(grunt: Node) -> void:
+	if _campaign_route != null and is_instance_valid(grunt):
+		enemy_falls += 1
+		var body := grunt as Node3D
+		var previous := body.global_position
+		_campaign_route.recover_fall(body)
+		if logger != null:
+			logger.log_fall("enemy", previous, body.global_position)
+		return
 	grunts.erase(grunt)
 	if not is_instance_valid(grunt):
 		_refresh_candidates()
@@ -424,6 +454,8 @@ func _start_next_wave() -> void:
 	_waves.start_next_wave()
 
 func _on_encounter_completed() -> void:
+	if _campaign_route != null and not _campaign_route.cleared():
+		return
 	_finish("VICTORY")
 
 func _finish(outcome: String) -> void:
@@ -442,6 +474,9 @@ func _finish(outcome: String) -> void:
 	_settlement.add_defeat_context(_last_summary, wave)
 	if PlaytestSession.is_campaign():
 		_last_summary["chapter"] = VeyrChapter.ID
+		_last_summary["campaign_stage"] = campaign_stage
+		if campaign_stage == 2:
+			VeyrChapter.include_opening(_last_summary)
 	_present_results_deferred()
 
 func _present_results_deferred() -> void:
@@ -457,6 +492,15 @@ func _flush_settlement() -> void:
 
 func _exit_tree() -> void:
 	_flush_settlement()  # a restart or menu exit in the gap must not lose the run
+
+## Victory's "Replay Chapter" restarts the films; defeat's Retry reloads this map.
+func _replay_or_restart() -> void:
+	if _campaign_route != null:
+		get_tree().paused = false
+		Engine.time_scale = 1.0
+		get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+	else:
+		restart()
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
 func restart() -> void:
@@ -499,6 +543,8 @@ func despawn_enemy(enemy: Node) -> void:
 	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
+	if _campaign_route != null and grunts.has(grunt):
+		_campaign_route.note_death(grunt)
 	if selector != null and grunts.has(grunt):
 		selector.note_target_defeated(int(grunt.get("stable_id")))
 	grunts.erase(grunt)

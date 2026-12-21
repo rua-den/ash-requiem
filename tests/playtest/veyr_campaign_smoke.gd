@@ -38,6 +38,18 @@ func _enter_intro(menu: Node) -> Node:
 	await _gui_key(KEY_ENTER)
 	return await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE, base_id)
 
+## Exercises stock delayed reactions instead of calling the arena's death signal directly.
+func _clear_until(arena: Node, total: int) -> void:
+	for i in 1600:
+		if not is_instance_valid(arena) or int(arena.kills) >= total:
+			return
+		for enemy: Node in arena.grunts.duplicate():
+			if is_instance_valid(enemy):
+				var hp := enemy.get_node_or_null("HitReceiver") as HitReceiver
+				if hp != null and hp.health > 0.0:
+					hp.apply_damage({"damage": 9999.0, "style_event": "light_1"})
+		await physics_frame
+
 func _entry_snapshot(arena: Node) -> Array:
 	var slots: Array[StringName] = []
 	for weapon: WeaponDef in arena.player.weapon_loadout.slots:
@@ -106,7 +118,7 @@ func _run() -> void:
 	await _gui_key(KEY_ENTER)
 	_check(current_scene == intro and intro.beat == 1 and intro.panel_index == 0, "Replay restarts only the active Awakening")
 	await _gui_key(KEY_ESCAPE)
-	var arena := await _scene(PlaytestSession.ARENA_SCENE, intro_id)
+	var arena := await _scene(VeyrChapter.MAP_ONE_SCENE, intro_id)
 	_check(arena != null and arena.ready_ok and PlaytestSession.is_campaign() and arena.runner != null,
 		"Skipping Awakening enters the real Stage 1 arena")
 	if arena == null or arena.runner == null:
@@ -127,32 +139,69 @@ func _run() -> void:
 	_check(WeaponRegistry.get_def(&"katana").display_name == "Vesper" and CharacterRegistry.selected() == &"kagari"
 		and SkinRegistry.selected_id(kane) == &"ronin_chibi" and _still_unmodified(),
 		"Story overrides neither the global Vesper definition nor saved Lab fighter, skin and armory slots")
-	for i in 1600:
-		if arena.finished:
-			break
-		for enemy: Node in arena.grunts.duplicate():
-			if is_instance_valid(enemy):
-				var receiver: HitReceiver = enemy.get_node_or_null("HitReceiver") as HitReceiver
-				if receiver != null and receiver.health > 0.0:
-					receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
-		await physics_frame
-	for i in 4:
-		await process_frame
-	_check(arena.results.visible and arena.kills == 3 and arena._last_summary.get("outcome") == "VICTORY"
-		and arena.results.title_label.text == AshUiTheme.spaced("CHAPTER COMPLETE"),
-		"Clearing three authored opponents shows the actual chapter ending")
-	if not arena.results.visible:
+	# Kill as soon as the real receiver exists: a player with a powerful weapon may
+	# clear simultaneous adds before authored delays. No missing spawns or false clears.
+	arena._on_encounter_completed()
+	_check(not arena.finished and arena.has_node("CampaignMapOne"), "The causeway cannot be cleared without enemy deaths")
+	await _clear_until(arena, 3)
+	_check(is_instance_valid(arena) and arena.kills == 3 and not arena.results.visible,
+		"Three actual opponents open the crossing without an early Chapter Complete")
+	var second_path := "res://game/campaign/maps/map_two.tscn"
+	var second := await _scene(second_path)
+	_check(second != null and second.ready_ok and second.campaign_stage == 2 and second.encounter.id == &"veyr_02"
+		and second.has_node("CampaignMapTwo") and second.kills == 0, "New Map II scene, live combat and distinct art")
+	if second == null:
 		_quit_clean()
 		return
-	_check(_still_unmodified() and not arena._last_summary.has("record") and not arena._last_summary.has("economy"),
+	var second_entry := _entry_snapshot(second)
+	await _clear_until(second, 3)
+	for i in 250:
+		if not second.grunts.is_empty() and second.grunts[0].has_meta(&"campaign_boss_id"):
+			break
+		await physics_frame
+	var boss: Node = second.grunts[0] if not second.grunts.is_empty() else null
+	_check(boss is AshElite and boss.get_meta(&"campaign_boss_id", &"") == &"varkhan"
+		and second.kills == 3 and not second.finished, "Two guards and the caster are dead before the one named boss arrives")
+	if boss == null or not boss.has_meta(&"campaign_boss_id"):
+		_quit_clean()
+		return
+	var boss_hp := boss.get_node("HitReceiver") as HitReceiver
+	boss_hp.apply_damage({"damage": 1.0, "style_event": "light_1"})
+	var hp_before_fall := boss_hp.health
+	(boss as Node3D).global_position.y = -50.0
+	second._enforce_bounds()
+	_check(second.grunts.has(boss) and boss_hp.health == hp_before_fall and boss_hp.max_health == 560.0
+		and (boss as Node3D).global_position.y > -1.0 and second.kills == 3 and not second.finished,
+		"Boss ring-out recovers the same live opponent, never HP, kills or victory")
+	await _clear_until(second, 4)
+	for i in 8: await process_frame
+	_check(second.results.visible and second._last_summary.get("outcome") == "VICTORY"
+		and second.results.title_label.text == AshUiTheme.spaced("CHAPTER COMPLETE") and second._last_summary.get("kills") == 7,
+		"Only defeating Varkhan completes the chapter, with seven kills across two maps")
+	if not second.results.visible:
+		_quit_clean()
+		return
+	_check(_still_unmodified() and not second._last_summary.has("record") and not second._last_summary.has("economy"),
 		"Clearing a chapter cannot rewrite existing records or skill data")
-	var cleared_id := arena.get_instance_id()
 	OS.delay_msec(650)
 	await _gui_key(KEY_ENTER)
-	arena = await _scene(PlaytestSession.ARENA_SCENE, cleared_id)
-	_check(arena != null and arena.runner != null and _entry_snapshot(arena) == entry,
-		"Replay restarts fresh fight with the same fighter/loadout without intro")
-	if arena == null or arena.runner == null:
+	intro = await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+	_check(intro != null and intro.beat == 0, "Final Replay Chapter revisits Veyr, then Awakening")
+	if intro == null:
+		_quit_clean()
+		return
+	# The two movie skip keys remain independent; no chapter state is retained.
+	await _gui_key(KEY_ESCAPE)
+	await _gui_key(KEY_ESCAPE)
+	arena = await _scene(VeyrChapter.MAP_ONE_SCENE)
+	_check(arena != null and _entry_snapshot(arena) == entry, "Replaying the two films yields a clean first map")
+	if arena == null:
+		_quit_clean()
+		return
+	await _clear_until(arena,3)
+	arena = await _scene(second_path)
+	if arena == null:
+		_check(false, "Replayed Map I crosses into the Bellfoundry")
 		_quit_clean()
 		return
 	arena.player.receive_enemy_attack({"damage": 9999.0, "attack": "fixture", "unblockable": true})
@@ -168,8 +217,8 @@ func _run() -> void:
 	OS.delay_msec(650)
 	await _gui_key(KEY_S)
 	await _gui_key(KEY_ENTER)
-	arena = await _scene(PlaytestSession.ARENA_SCENE, defeated_id)
-	_check(arena != null and _entry_snapshot(arena) == entry, "Keyboard Retry also starts a fresh chapter, not the intro")
+	arena = await _scene(second_path, defeated_id)
+	_check(arena != null and _entry_snapshot(arena) == second_entry, "Map II defeat retries only Map II with fresh health, adds and zero stage kills")
 	if arena == null:
 		_quit_clean()
 		return
@@ -212,7 +261,7 @@ func _run() -> void:
 	_check(not intro.using_video and intro.beat == 1 and intro._panel.texture != null
 		and intro._caption.text.contains("Kane"), "Premature decoder finish falls back without skipping Awakening")
 	intro._process(19.0)
-	arena = await _scene(PlaytestSession.ARENA_SCENE, intro_id)
+	arena = await _scene(VeyrChapter.MAP_ONE_SCENE, intro_id)
 	_check(arena != null and _entry_snapshot(arena) == entry and _still_unmodified(),
 		"Watching both fallbacks starts the identical Stage 1 as skipping both")
 	if arena == null:
