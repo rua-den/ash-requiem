@@ -1,0 +1,56 @@
+{
+  "id": "B02C",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B02 · Khu vườn tĩnh lặng / Kagari quỷ\n\n- **B02C** · Cung. Chếch cao qua cánh tay Kane, roi cuộn bên đai phải. Kagari giữ cung tay trái, kéo dây phải, nhiều tên đã rời dây dừng trên các trục hội tụ. Đầu tên tách khỏi bóng người, đuôi bằng lông đen có vòng chỉ đỏ.\n\nHigh oblique camera just above the lower-left foreground of Kane's armored arm, letting the viewer see in depth into the quiet Garden. Across the fountain line at right stands exactly the same demon Kagari with a rounded crimson hood, TWO short black rear-curving horn stubs, pale wraps and brown boots. This is her BOW beat: her anatomical LEFT hand holds her one recurved bow well in front; her anatomical RIGHT fingertips just released the bowstring near the cheek. Her distinctive single chain-whip is visibly COILED on her right belt only, not in either hand nor across space. Three separated arrows have already left the string and remain held perfectly still in open air on separate converging axes toward the left; they neither touch each other nor anyone. Photograph planes of negative space between a distant head, a middle shaft, and one close fletching: small black feather vanes, a narrow red binding thread at its base. All arrowheads remain separated from bodies. Suspended water/flower petals behind, no time boundary yet. Kane's armored forearm partly frames view; no need for full second helmet if composition is clearer. Readable non-graphic confrontation at 320, professional painterly dark-fantasy game still.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No three arrows simultaneously nocked into the bow, no arrow still touching fingers after flying, shooting in opposite direction, second bow on back, chain whip still waving, duplicate characters or two left hands, no injuries, text or diagrams.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No three arrows simultaneously nocked into the bow, no arrow still touching fingers after flying, shooting in opposite direction, second bow on back, chain whip still waving, duplicate characters or two left hands, no injuries, text or diagrams.",
+  "references": [
+    "candidates/AR1_B02B_r02.webp",
+    "candidates/AR1_B02A_r01.webp",
+    "candidates/AR1_L05_r01.webp",
+    "candidates/AR1_L01_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "011269be5157895a00a2a49d5b43727d28ff7281f9b56885692f4470f3bcdb81",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "02ab3e0d1123dcf1c80e4b608631a3aa9aafdbd23a56c151ecff47a0d021687a",
+  "bytes": 446388,
+  "references_sha256": {
+    "candidates/AR1_B02B_r02.webp": "11c4845cd92e33be1b1254063acbb667e33ab019d8e6212ab5adf5e99b72ccc5",
+    "candidates/AR1_B02A_r01.webp": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb",
+    "candidates/AR1_L05_r01.webp": "3fae06ab7d6123cb5f9a53664917985671d03c9b96fd2b825e31d071e66db9c0",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full and 320: exactly three airborne arrows with clean silhouette gaps; single bow; hooked chain visibly coiled; horn and garden identity intact."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "L03",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n- **L03** · Một đại kiếm Requiem đặt chéo duy nhất trên phiến đá, mũi dưới trái, chuôi trên phải. Lưỡi thẳng đen hai cạnh, sống lõm có một chỉ lửa mảnh, chắn tay đồng hình cung gãy, chuôi quấn da đủ hai tay. Dài khoảng 85% chiều cao Kane. Tách nét cạnh khỏi nền, không rune chữ.\n\nL03: the new greatsword REQUIEM, a cinematic equipment identity lock, absolutely distinct from the small plain steel soldier's sword held in the first ref. Put no people in this image; reference 1 provides Kane's scale and restrained painterly material arrangement; his ordinary sword must NOT be copied. Reference 2 supplies Veyr palette, not composition. Create one totally original straight-edged fantasy sword still life in a single simple very graphic diagonal: tip LOWER LEFT (18%,77%); pommel UPPER RIGHT (82%,22%). The new sword alone across a large cold, chipped flat DARK BASALT offering stone that nearly fills the shot, at rest with a natural contact shadow, ash collecting in the groove. Broad tapered TWO-EDGED blackened-steel blade with one modest thin continuous ember running down its single central recessed fuller under the steel surface. Very distinctive bronze broken-arch crossguard forks like two halves of a broken semicircle; readable silhouette. Long dark leather-wrapped TWO-HANDED grip, worn old bronze pommel, no gemstones, no magical text. Its implied overall length next to Kane would be about 85 percent of his height. No extra weapon, no sheath/chain, no hanging cloth or shields. One physical prop, anatomical sword parts, quiet still-life isolation: low-contrast plum-charcoal ruin far out of focus, foreground corner softened; pale reflected edge separates cool charcoal metal and granite. Very restrained face-on warm rim from upper right with narrow highlights, central slim ember line visible at phone size. Take nearly the entire frame length but keep tip, guard and handle well inside all edges. Lower 16% dispassionate dark stone negative space, clear 16:9 frame. It is a theatrical fantasy prop, not a construction blueprint.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No sword wielder or hands, no Tur or Kane, no scale figure or diagrams, no second blade, ornate hilt jewels, flaming outside blade, sci-fi lightsaber or broad orange halo. No blade direction reversed. Do not copy the L01 plain soldier sword.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No sword wielder or hands, no Tur or Kane, no scale figure or diagrams, no second blade, ornate hilt jewels, flaming outside blade, sci-fi lightsaber or broad orange halo. No blade direction reversed. Do not copy the L01 plain soldier sword.",
+  "references": [
+    "candidates/AR1_L01_r01.webp",
+    "refs/menu-preview.jpg"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Repo-authorized original Veyr menu art game/ui/art/ash_menu_background.webp @ 7079ae92273aba351137e1fc3b6c00d9e08b92fa; SHA-256 a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286. Reduced unchanged-color derivative for composition."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "bd0f80016f649535c52fda87ee5c03905c37a2373f469a361a4bc5caa87bee58",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+  "bytes": 285864,
+  "references_sha256": {
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "refs/menu-preview.jpg": "8f4749687cefe8eb2ba67ea34e65deef9e8406d7c71e4c5fd07aa9db3de54d5a"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Creator-owned ASH REQUIEM project art and accepted cinematic locks as disclosed by source references; project-directed tool-generated illustration. No third-party artwork introduced.",
+    "source_menu_sha256": "a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286"
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "1920x1080 and 320x180",
+    "notes": "One straight black double-edged cinematic Requiem diagonally on basalt, readable thin ember line and broken bronze clasp at both sizes; no glyphs, not a runtime prop. Approximate 85% human-height constraint remains for shared compositions."
+  }
+}

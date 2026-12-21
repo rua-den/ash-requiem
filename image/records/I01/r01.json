@@ -1,0 +1,53 @@
+{
+  "id": "I01",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I01** · Cùng góc L04. Dưới nhật thực, hàng nghìn bóng người mặc cùng giáp ép thành hàng dưới vòm, đoàn quỷ lẫn trong bụi xa bên phải. Tập trung vào tỷ lệ bé nhỏ của lính trước thành, một lá cờ rách đổ về phải. Giữ rãnh đá tiền cảnh để nối sang đường ray.\n\nIntro film, SHOT 1. The FIRST image is an exact continuity plate of the EMPTY Veyr arena; lock its horizon, lens, perspective and camera without zooming/tilting/repositioning. Change this moment by populating the middleground, preserving all the rocks and landmarks. A thousand tiny helmeted human conscripts scale against the vast cathedral, ordered close bronze-black ranks receding under the left arch and across the middle; think scattered pewter glints on a dark flat marching line. Two or three rows closest may have readable hints of the characteristic round blackened shoulders and oxblood rectangular tails of the second ref, but nobody is large or a heroic subject. Far on the right across a genuine strip of open ground there is a second, distinct ragged mass of demonic silhouettes with mismatched stances and no uniforms emerging from a veil of ash, NOT Tur. Enough separated negative space between groups to read them separately on a small screen; no crossed swords or action yet. No separately prominent Kane. Carry over one torn red standard angled right, dying left brazier, wet circular stone groove sweeping from low left, narrow reflected light, spires and eclipse in upper right. Master plate still an establishing shot; the viewer should think how tiny the army is versus Veyr. Keep the bottom ~16% empty of characters for overlay; downplay central orange glare and match cold plum-grays. Soft ash haze beyond the army; art-directed silhouettes and atmospheric perspective. No cathedral roof missing from last shot.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No closer camera, no individual foreground soldier, giant demons, famous fantasy characters, realistic armament blueprint, modern armies, trench guns, dramatic battle injuries, wings or descending angel yet, weapon transfer. No duplicate standards.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No closer camera, no individual foreground soldier, giant demons, famous fantasy characters, realistic armament blueprint, modern armies, trench guns, dramatic battle injuries, wings or descending angel yet, weapon transfer. No duplicate standards.",
+  "references": [
+    "candidates/AR1_L04_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "refs/menu-preview.jpg"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Repo-authorized original Veyr menu art game/ui/art/ash_menu_background.webp @ 7079ae92273aba351137e1fc3b6c00d9e08b92fa; SHA-256 a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286. Reduced unchanged-color derivative for composition."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "caba78371d454668d968deb86ffd1e9150fd6d2bd49a83c0ba92e0089c81b4f2",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "ed40c08c6b5a6959246ab8e1de1d84a0010fdb31de9b1f14fd1ded0cb74efc0a",
+  "bytes": 327844,
+  "references_sha256": {
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "refs/menu-preview.jpg": "8f4749687cefe8eb2ba67ea34e65deef9e8406d7c71e4c5fd07aa9db3de54d5a"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Distinct occupied establishing scene aligns with L04 geometry; ordered soldiers at left and distant demon shapes right, floor arc and dark lower region provide travel/subtitle match."
+  }
+}

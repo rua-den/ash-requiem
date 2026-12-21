@@ -1,0 +1,56 @@
+{
+  "id": "R02",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## R · Từ cái chết đến lựa chọn\n\n- **R02** · Ký ức qua mặt nước. L05 quỳ giữa khu vườn nguyên vẹn, hai tay giữ vòng thời gian quanh những người thân bất động đang sắp ngã dưới mảnh vòm. Một giọt nước mắt dừng giữa đường. Không có Kane trong quá khứ. Hình ảnh giải thích vì sao cô giữ cả khu vườn.\n\nA clear memory glimpsed THROUGH A POOL, not another panel or an upside-down duplicate. Reflected image fills entire frame, quiet dark water ripples only at lower and outer border, interior reads normally upright. Reimagine an EARLIER still-intact garden arcade of living foliage and calmer filtered warm daylight, the same stone forms but not the wartorn present. Kagari demon (crimson R34 hood and pans, short dark bangs, only two short black curved horn stubs; same adult face) kneels in profile in left/central foreground, BOTH arms held out in a deliberate protective effort, palms toward the ones she loves. Within a fine curved local red boundary to the right are TWO adult loved ones in humble period garden clothes, frozen off-balance while reaching to catch one another. A heavy single fragment of a stone ARCH is arrested in air dangerously above, clearly separated from their bodies. Keep relatives' tender familiar relationship and their hands visible. A single visible teardrop suspended halfway down her cheek, fine light accent, not a stream of running tears. Establish with one composition why she started the time field; this is a protective sacrifice, not a present confrontation. Kane does not exist in this memory: do not import him or black armor/huge sword from scene reference. Restrained plum shadow, desaturated dusty gold greenery, wet reflections at margins. Bottom dark/quiet so words can be added separately.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No Kane, Tur, already human Kagari without horns, past loved ones in combat armor, deceased bodies, wounds or actual falling debris impact, duplicate mirrored figures or an explicit label for the memory.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No Kane, Tur, already human Kagari without horns, past loved ones in combat armor, deceased bodies, wounds or actual falling debris impact, duplicate mirrored figures or an explicit label for the memory.",
+  "references": [
+    "candidates/AR1_R01_r02.webp",
+    "candidates/AR1_L05_r01.webp",
+    "refs/kagari-face.png",
+    "candidates/AR1_B02A_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Owner-authorized native studio reference of canonical ASH R34 Crimson Shroud. game/characters/skins/data/kagari_r34.tres SHA256 1296b8ffea03a5d7b6b3ce41a2d9d2f0071449a1fc3bca4eb18be5687e161c6b (see pinned source and separately verified raw views); motion.gltf SHA256 a1ce31c8e63436328d8646990e0a03a0be4ba72e9ebce0a8468272a7e2b5bb05, imported authored materials in Blender 4.3.2, Idle_Loop_Armature f5; not game screenshot.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "a3bcf1bcb8ce152e4ff70625ab94a974f589a1e85a7390c4444af9be5e753279",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "a7f43e22fe73f730c0b47db8b19914bde007106e4b6512ce675ec8de63657da2",
+  "bytes": 572238,
+  "references_sha256": {
+    "candidates/AR1_R01_r02.webp": "8223a0b38ff48a056c1574b3cc51bda854d986942812660d74ee6878ff0d7929",
+    "candidates/AR1_L05_r01.webp": "3fae06ab7d6123cb5f9a53664917985671d03c9b96fd2b825e31d071e66db9c0",
+    "refs/kagari-face.png": "29ddab1cc1ad4f3ea1a1678866265f33d4661e8e263685dde7c7af001e44b7a0",
+    "candidates/AR1_B02A_r01.webp": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full+320: greener reflection memory, horned Kagari protects two suspended relatives beneath falling arch; frozen tear full size; no Kane."
+  }
+}

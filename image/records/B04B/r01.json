@@ -1,0 +1,59 @@
+{
+  "id": "B04B",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B04 · Lò rèn địa ngục / Bragor\n\n- **B04B** · Cận đường chéo giữa búa và Requiem, một lớp vỏ vừa bung khỏi vai, mối nối lớp kế tiếp lộ dưới hơi nước. Kagari quăng roi níu xích búa từ xa, không kéo cả Boss. Búa đổi hướng về đe.\n\nA new tight diagonal action still inside the same cooled black forge, not a repeat of the lineup. Kane's ONE black Requiem rises across the foreground from bottom left, catching the broad block of Bragor's single square sledge diagonally as it sweeps downward toward the iron anvil on the lower right. Bragor's familiar bell-like torso with square helmet/three riveted plates, coarse leather gauntlets. The outer plate on ONE SHOULDER has just peeled off and is clearly visible as a distinct tumbling shell, showing a patent fine seam and rivet joint of the second, still-fastened plate inside; pale steam lifts only near the exposed metal, NOT body damage. The hammer is turning back toward the anvil, its blunt striking surface faces down and a little to the right. Make the geometry physically readable: one substantial chain is actually attached to the pommel of Bragor's hammer, and far in upper-left/downstage HUMAN Kagari (rounded crimson hood, no horns, separate from Kane) casts one *finer* steel-link whip from her RIGHT hand, lassoing only TWO LINKS near that hammer's pommel. The whip's narrow open loop contacts the hanging chain, NOT the boss's body/arm, not the sledge head. These two differently scaled chains form a readable, taut bend, explaining why the head is redirecting; don't entangle the whole character. Her bow stays carried on back. The three anchors are separated: black sword by block, falling shoulder layer/exposed seam, chain check. Fire glow from under anvil alone, surrounding cold as in first ref. An intense but purely fictional non-graphic forge encounter.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No pulling entire Bragor with a lasso, chain around his neck/arm/body, bare wounded shoulder, six hammers, fingers fused with sword, second sword, human Kagari with horns, neon hazard indicator, mechanical engineering diagram, numbers or onomatopoeia.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No pulling entire Bragor with a lasso, chain around his neck/arm/body, bare wounded shoulder, six hammers, fingers fused with sword, second sword, human Kagari with horns, neon hazard indicator, mechanical engineering diagram, numbers or onomatopoeia.",
+  "references": [
+    "candidates/AR1_B04A_r01.webp",
+    "refs/bragor-B04A-r01.jpg",
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_R05_r01.webp",
+    "candidates/AR1_L06_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "17b4c234db6bb4040893e90eebc17a7e49e52574b1001913c6966bce7f9a4197",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "980d664a39752fce664f3eb21ac587c99d69d0c61619fcd189fa7d437b024e76",
+  "bytes": 467718,
+  "references_sha256": {
+    "candidates/AR1_B04A_r01.webp": "915d84e8db20e8818495b3048ed8310c72f35976d7183c0e17a720dfa9efe286",
+    "refs/bragor-B04A-r01.jpg": "115525280ea7898a8b4f19f21959e835aeed60985eb2134f8bd40c6c0a9988a6",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_R05_r01.webp": "26512470f14df9126c237da8747684cb25bfaa2935561557f01de98555799869",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: slim whip catches only hammer pommel chain, shell separates with steam, clear blade-and-hammer contact redirecting head onto anvil."
+  }
+}

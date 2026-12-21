@@ -1,0 +1,50 @@
+{
+  "id": "B07B",
+  "revision": "r03",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B07 · Vương quốc vĩnh dạ / Nocthar\n\n- **B07B** · Tầm nhìn Ma Nhãn, chỉ một hình có đường vàng nối gót tới nền đá bụi. Hình đó ló ra ở mép phải khi các bóng còn lại giương dao. Kagari đã giương cung về đúng dấu chân, chừa trống hướng bắn.\n\nEdit FIRST source r02. Its pose, corrected DOWNWARD arrow angle and ALL elements in the shot are now correct, EXCEPT the arrow has become absurdly long. Perform ONE edit only: TAKE OFF the far 85–90 percent of the shaft projecting IN FRONT OF KAGARI'S BOW GRIP, erase that long tip-to-floor section and restore the SAME ordinary dark floor/air beneath it. Reattach the one little dark arrowhead on the very same diagonal just AFTER the bow grip. In first reference, her drawing fingers/nock stay near (x=22%,y=41%), bow grip near (x=40%,y=50%). The actual arrowhead must now END near (x=44%,y=52%) visually, only 3–4% of image width beyond the grip, a finger's breadth past the front of the bow, similar to the normal shaft length in second reference. Everything along the imagined straight line AFTER the SHORT arrowhead must be completely EMPTY AIR against the ashy paving; there should be a large visible gap from physical arrow tip to the distant gold footprint. The curve of the BOW and ordinary bowstring from tip to nock are not the arrow; leave both bow limbs and string exactly as in r02. Keep the GOLD heel-to-footprint path where it is, but absolutely NO beam, line, trail, laser or extension should connect it to the arrow. A viewer can infer aim just by the ordinary short shaft slope. No arrows touching target. Preserve every other asset and architecture; no need to change camera, cloak, hands, decoys, brazier, bright heel trace or overall lighting.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No second arrow, no javelin-length shaft, no guide line when you remove shaft, no arrow in midst of flight, no change back to horizontal, no new placement of gold track, no text/reticles, no extra projectile after the front hand and no split-screen.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No second arrow, no javelin-length shaft, no guide line when you remove shaft, no arrow in midst of flight, no change back to horizontal, no new placement of gold track, no text/reticles, no extra projectile after the front hand and no split-screen.",
+  "references": [
+    "masters/B07B-r02.png",
+    "masters/B07B-r01.png"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "dbbf038889c36e40a8c6e376778afd6fbf36ba4f1ecc69087d2823ebb740a0b0",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "24d0d4c6011e610e8251f4cc8126eee9dffe5906cb967c7d1011314722a9d4bd",
+  "bytes": 353378,
+  "references_sha256": {
+    "masters/B07B-r02.png": "c4608a19b26bf76f7ba5d5fe686b4a2d979e9edfb57bd499f6c87d8f629d54ac",
+    "masters/B07B-r01.png": "10197d791a07bc9432126b40c5610268b18efa8cea33f6b66bd932b70ca8195b"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: normal nocked arrow and clear directional lane to footprint; heel filament remains sole reality cue and two dim decoys untouched."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "R03",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## R · Từ cái chết đến lựa chọn\n\n- **R03** · Nền tối trong linh hồn, khớp bàn tay I07. Nay găng Kane mở từ trái, không kéo. Tay Kagari tự vươn từ phải nắm lại. Một sợi lửa nhỏ từ khe giáp anh chia đôi qua cái chạm. Khi dựng lặp câu hỏi của Tur bằng giọng Kane “Ngươi có muốn sống không?”\n\nPRECISION EDIT OF THE ATTACHED SHOT. The existing exactly two hands, both arms, poses including Kane's open right gauntlet from left, Kagari's fingerless hand/white forearm wrap from right and free choice of touch are CORRECT. Preserve their placement, size, design, fingertip contact, shadows and lens. (1) Completely replace the entire recognizable outdoor background: remove Eclipse, skyline, all ruined arches, bright horizon and reflective tiled floor. Instead pure near-black plum-gray nonrepresentational smoke void with a little depth, clearly an interior of the soul, absolutely no distinct place or lit orb. (2) Redraw existing separate glowing traces. A single delicately luminous gold filament from the crack in a sliver of Kane's armor on far left visibly travels toward the exact single point where her fingertips touch his metal fingers, then makes an UNMISTAKABLE SMALL Y-JUNCTION at THAT contact. Two short branches physically meet there and then follow each person's arm/hand: one along his metal fingers toward near-left wrist, the other along her hand toward her first pale linen wrap on the right. The Y-joint should read as two distinct narrow amber paths branching from one at actual fingertip contact even in thumbnail. No disconnected arcs, no separate glowing edge under her arm. Only subtle golden glint against the new BLACK background, no lightning storm or large magic display. Lower footer dark and empty. Don't add anything else.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No eclipsed sun, moon, horizon, architecture, garden, stones, reflective water, visible floor, flash, ghost figure, another hand, separate disconnected strands, light passing through but not physically touching the two fingers, text or icon.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No eclipsed sun, moon, horizon, architecture, garden, stones, reflective water, visible floor, flash, ghost figure, another hand, separate disconnected strands, light passing through but not physically touching the two fingers, text or icon.",
+  "references": [
+    "masters/R03-r01.png"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "4502a7a6cfb8035e8277423a0c35c6006e92490afd632c3393d434642f2464a0",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "887adf686a1ee08de568a7ce895b38542b89e0650ae2a9e4a14b21f68fcb3636",
+  "bytes": 196438,
+  "references_sha256": {
+    "masters/R03-r01.png": "1449e0fc1146a9168ba00c34b6e120e8e6c36d0f1706b5860fb1c6a99b21f2f8"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full+320: no exterior geography, open gauntlet and chosen contact, filament branches at actual fingertips."
+  }
+}

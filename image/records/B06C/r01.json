@@ -1,0 +1,59 @@
+{
+  "id": "B06C",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B06 · Rừng xác thịt / Gharoth\n\n- **B06C** · Hốc vỏ trống chứa ấn VI như hạt khô. Một người dân quỷ trả chiếc bát cho đứa trẻ, tay kia chỉ về đường hầm đen. Kane hạ kiếm khi đi ngang. Một nguồn sáng nhỏ hắt từ sau lưng.\n\nQuiet after the roots go still. Tight waist-height tableau, the child's wooden bowl anchors the emotion. Carefully match the small unharmed horned child and the adult horned villager to the true family in the second reference: same short dark hair and little horns, muted simple travel garments, identical plain round turned wooden bowl with thick rim. A kneeling adult puts the bowl BACK into the child's open hands at center left, not giving a reward to Kane; the SAME adult clearly POINTS with the unused hand toward the narrow, very dark tunnel entrance at the RIGHT. Clean separate gesture and direction, no extra arms. In near foreground there is one naturally EMPTY HOLLOW in a piece of Gharoth's shed, petrified bark, with the single SEAL VI shaped like a shriveled dry SEED, small and visibly resting inside the cavity, not a real flower bed or coins; keep it visually apart from the two reaching pairs of hands and bowl. No monster eating anyone, no carcass. Kane proceeds past them on right in worn bronze-edged armor with Requiem deliberately lowered, peace gesture; Kagari optional small friendly red hood behind, no horns on her. A single narrow dim light shaft from behind/left catches child's cheek, bowl rim, seed shell and dull edge of sword; tunnel mouth ahead mostly dark. Ground rust/forest continuity, leave dark footer, restrained warmth of safety.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No hurt or distressed child, weapon directed near a person, trophy of flesh, violence, arms coming out of bark, two bowls, coins replacing the solitary seed-shaped seal, arrows/text marking passage or full flare from the tunnel.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No hurt or distressed child, weapon directed near a person, trophy of flesh, violence, arms coming out of bark, two bowls, coins replacing the solitary seed-shaped seal, arrows/text marking passage or full flare from the tunnel.",
+  "references": [
+    "candidates/AR1_B06A_r01.webp",
+    "refs/gharoth-family-B06A-r01.jpg",
+    "candidates/AR1_B06B_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L06_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "46af144772f8ac40d5ff2953529aa2e2b7cd78f3da8021eaab8e2c0e33935d47",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "2fd6a2e2acaf92ec2dc6cac813f520b0710a79aa3f176f34355fd3704a04501f",
+  "bytes": 480166,
+  "references_sha256": {
+    "candidates/AR1_B06A_r01.webp": "eff606a68545fc51164368671eb2a6de35dac47545721e547eecac449deab4aa",
+    "refs/gharoth-family-B06A-r01.jpg": "cffdfc54b6d60b2016dccb530a4379776123e12732d9a87c0a9e43238282967a",
+    "candidates/AR1_B06B_r01.webp": "383113d8df296007927d332e58b79c744604b3e97080038033f7cd5015551f77",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: dry seed in hollow bark, bowl returned, adult points at dark tunnel, Kane lowers sword; subtle rear light."
+  }
+}

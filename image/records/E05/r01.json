@@ -1,0 +1,59 @@
+{
+  "id": "E05",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## E · Ngày đầu tiên hòa bình\n\n- **E05** · Góc rộng tĩnh từ trong điện hướng ra cửa. Vương miện đặt trên ngai trống. Kane và Kagari người ngồi cạnh nhau trên bậc, mỗi người cầm một quả táo, quả của cô có vết cắn. Roi và cung nghỉ bên cạnh. Nắng vàng dịu trên đá lạnh, không nhật thực đe dọa, để yên bốn giây trước fade.\n\nFINAL single quiet still, a FOUR-SECOND unobtrusive hold after the last words. Wide static painterly 35mm view FROM INSIDE the former throne hall LOOKING OUT THROUGH OPEN PALACE DOORS onto soft golden morning. Change camera axis purposefully: put the throne in near LEFT third of frame in a 3/4 side/rear angle that leaves the worn stone seat plainly visible, otherwise empty, except for the THIN BROKEN GOLD CROWN sitting ALONE on the seat. Its one short snapped right prong recognizable against the empty seat back. No crowned person, no other item on the seat. At the open entry steps to the right, but close enough to see hands, put exactly TWO grown friends close beside one another, seated with natural resting silhouettes, medium distance. Kane identifiable by old blackened soldier armor, closed brass-trimmed helmet/red crest, cracked front disc, NO crown on him; he holds ONE ordinary red apple, wholly INTACT, in his relaxed hand. Next to him HUMAN Kagari exact L06 rounded unhorned burgundy hood, short black bangs, warm human eyes, worn dark coat and pale wraps; shoulder relaxed and face partly visible. In HER near hand turn ONE RED APPLE to camera so a CLEAR realistic, small pale scalloped BITE of exposed cream flesh is silhouetted from the fruit on top-right, immediately distinguishing it from his whole apple at 320. Exactly TWO apples TOTAL in this entire painting: one each, no bowl or other fruit. Each is simply held, not offered to the other. Her ONE dark recurve bow and her one open linked coiled WHIP are both at REST on step beside HER boots, no extra weapon in hands. Let them sit turned slightly toward one another at 3/4 oblique angle so the paired apples can be seen, looking out to the morning, not presenting to camera. No physical Tur, no king anymore, no menacing eclipse: sky visibly ordinary warm natural sunrise. Long soft shaft of gold sunlight on cold stone, settled dust, a simple tree or sleepy quiet rooftops glimpsed beyond doors rather than monsters, lots of still air; no spectacle. Strongly separate the SILHOUETTE OF THE CROWN and separate the two friends and two apples cleanly, allow quiet open subtitle/footer region and safe margins, no writing.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No extra apple or fruit spilled, no red orb/magic instead of apples, no bite on Kane’s apple, no horns/red eyes on Kagari, no crowns on people, no seated figure on throne, populated hall, third companion, weapons held in hands, defiant royal pose, sword raised, battle, threatening eclipse, swirling storm or Part II teaser, no graphic injury, captions, panel lines, watermark, typography, film border or UI.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No extra apple or fruit spilled, no red orb/magic instead of apples, no bite on Kane’s apple, no horns/red eyes on Kagari, no crowns on people, no seated figure on throne, populated hall, third companion, weapons held in hands, defiant royal pose, sword raised, battle, threatening eclipse, swirling storm or Part II teaser, no graphic injury, captions, panel lines, watermark, typography, film border or UI.",
+  "references": [
+    "candidates/AR1_F06_r01.webp",
+    "candidates/AR1_E04_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_F01_r02.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "da985d7bba1f8d4768423ea688965586d4aaaef844b38af61d7a68d24e5a3acf",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "03d8b706775cc92cfabdfbc6c0cdf04d805058fceeb4f65f2f1939362dd2cb26",
+  "bytes": 601344,
+  "references_sha256": {
+    "candidates/AR1_F06_r01.webp": "c9701c29637089da60caa813469142619f6b6d907f3c5fd55f5757a370183b8b",
+    "candidates/AR1_E04_r01.webp": "c08db73155eeee9eadffe792ae83d5e49fa36d29f3d1bbb2918beb6c359f5079",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_F01_r02.webp": "aaf7922a9cf6a5f3ff3e116e7241238d53e6f8b9d3d3a6dec4658c2747398bbf"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920x1080 and 320x180 checked. Wide view from inside, crown on empty seat, two seated figures with one apple each; pale bite mark on human Kagari's apple; her whip and bow rest on stone. Warm daylight, no eclipse. Four-second hold belongs to future edit, not delivered intro."
+  }
+}

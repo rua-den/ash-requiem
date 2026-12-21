@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "revision": "r01",
+  "status": "provisional",
+  "reason": "Đã sinh và đối chiếu ASR/timeline; chưa duyệt nghe bằng tai. Không phải locked.",
+  "lexicon": {
+    "Kane": "Kên",
+    "Veyr": "Vây",
+    "Tur": "Tua",
+    "Kagari": "Ka-ga-ri",
+    "Requiem": "Ré-kwi-êm"
+  },
+  "sample_bundle": "ASH-Requiem-I-Voice-References-r01.zip (owner-private Library, locate by exact filename; no access credentials in Git)",
+  "voices": {
+    "KANE": {
+      "status": "provisional",
+      "provider": "Dogent KorvaTTS local CPU",
+      "model": "KorvaTTS v2.0.0",
+      "package_version": "0.1.3",
+      "model_revision": "e5c8c218e93c1d8daa53bfe0e62b8fbc5a5e991d",
+      "speaker_id": "quang_huy",
+      "locale": "vi",
+      "seed": 6290,
+      "performance": "Giọng trung trầm, giữ nhịp ngắn.",
+      "preset": {
+        "speed": 0.98,
+        "total_steps": 32
+      },
+      "dsp_preview": [
+        "highpass=f=65",
+        "equalizer=f=145:width_type=q:width=0.85:g=1.4"
+      ],
+      "rights": {
+        "license": "Apache-2.0 for released model and bundled voices",
+        "source": "https://github.com/dogenthq/KorvaTTS/blob/main/MODEL_LICENSE.md"
+      },
+      "test_sentence": "Ta muốn sống. Nhưng lần này, ta tự chọn.",
+      "sample_uri": "zip:ASH-Requiem-I-Voice-References-r01.zip!/KANE-dry.wav",
+      "sample_sha256": "ab16385c543bf1a1536f65d710d000c1e6efd5037e9d9c335ac2998e493697ce"
+    },
+    "TUR": {
+      "status": "provisional",
+      "provider": "Dogent KorvaTTS local CPU",
+      "model": "KorvaTTS v2.0.0",
+      "package_version": "0.1.3",
+      "model_revision": "e5c8c218e93c1d8daa53bfe0e62b8fbc5a5e991d",
+      "speaker_id": "thanh_phong",
+      "locale": "vi",
+      "seed": 6291,
+      "performance": "Nhịp chậm, gần, không gầm.",
+      "preset": {
+        "speed": 0.93,
+        "total_steps": 32
+      },
+      "dsp_preview": [
+        "highpass=f=58",
+        "equalizer=f=115:width_type=q:width=0.95:g=1.0"
+      ],
+      "rights": {
+        "license": "Apache-2.0 for released model and bundled voices",
+        "source": "https://github.com/dogenthq/KorvaTTS/blob/main/MODEL_LICENSE.md"
+      },
+      "test_sentence": "Ngươi có muốn sống không?",
+      "sample_uri": "zip:ASH-Requiem-I-Voice-References-r01.zip!/TUR-dry.wav",
+      "sample_sha256": "ff2cf1cc31fb3d67ccb03742c0ac864762005f57aff01d6da71dbe9a06a44303"
+    },
+    "COMMAND": {
+      "status": "provisional",
+      "provider": "Dogent KorvaTTS local CPU",
+      "model": "KorvaTTS v2.0.0",
+      "package_version": "0.1.3",
+      "model_revision": "e5c8c218e93c1d8daa53bfe0e62b8fbc5a5e991d",
+      "speaker_id": "gia_bao",
+      "locale": "vi",
+      "seed": 6292,
+      "performance": "Quân lệnh đều.",
+      "preset": {
+        "speed": 1.03,
+        "total_steps": 32
+      },
+      "dsp_preview": [
+        "highpass=f=320",
+        "lowpass=f=3100",
+        "acompressor=threshold=0.1:ratio=2.5:attack=8:release=55"
+      ],
+      "rights": {
+        "license": "Apache-2.0 for released model and bundled voices",
+        "source": "https://github.com/dogenthq/KorvaTTS/blob/main/MODEL_LICENSE.md"
+      },
+      "test_sentence": "Giữ vững vị trí.",
+      "sample_uri": "zip:ASH-Requiem-I-Voice-References-r01.zip!/COMMAND-dry.wav",
+      "sample_sha256": "6a3faef4d6fa34d51154549da22a0c59ddfe3aecc5d91746cfdaf14b11c82620"
+    },
+    "KAGARI_D": {
+      "status": "provisional",
+      "provider": "Dogent KorvaTTS local CPU",
+      "model": "KorvaTTS v2.0.0",
+      "package_version": "0.1.3",
+      "model_revision": "e5c8c218e93c1d8daa53bfe0e62b8fbc5a5e991d",
+      "speaker_id": "ngoc_huyen",
+      "locale": "vi",
+      "seed": 6293,
+      "performance": "Lạnh, chậm; preset thử ngoài phim.",
+      "preset": {
+        "speed": 0.95,
+        "total_steps": 32
+      },
+      "dsp_preview": [
+        {
+          "dry_plus_delays_ms_amp": [
+            [
+              85,
+              0.14
+            ],
+            [
+              127,
+              0.068
+            ],
+            [
+              193,
+              0.047
+            ],
+            [
+              289,
+              0.034
+            ],
+            [
+              401,
+              0.023
+            ],
+            [
+              541,
+              0.016
+            ],
+            [
+              719,
+              0.011
+            ],
+            [
+              961,
+              0.007
+            ],
+            [
+              1400,
+              0.002
+            ]
+          ]
+        },
+        {
+          "output_gain": 0.86
+        }
+      ],
+      "rights": {
+        "license": "Apache-2.0 for released model and bundled voices",
+        "source": "https://github.com/dogenthq/KorvaTTS/blob/main/MODEL_LICENSE.md"
+      },
+      "test_sentence": "Ngươi vẫn cử động được trong thời gian của ta sao?",
+      "sample_uri": "zip:ASH-Requiem-I-Voice-References-r01.zip!/KAGARI_D-dry.wav",
+      "sample_sha256": "5cca928ebc5705ac97b07d52d3bc02361f58656b2a84807be90297488530c073"
+    },
+    "KAGARI_H": {
+      "status": "provisional",
+      "provider": "Dogent KorvaTTS local CPU",
+      "model": "KorvaTTS v2.0.0",
+      "package_version": "0.1.3",
+      "model_revision": "e5c8c218e93c1d8daa53bfe0e62b8fbc5a5e991d",
+      "speaker_id": "ngoc_huyen",
+      "locale": "vi",
+      "seed": 6294,
+      "performance": "Gần, không vang; preset thử ngoài phim.",
+      "preset": {
+        "speed": 1.02,
+        "total_steps": 32
+      },
+      "dsp_preview": [],
+      "rights": {
+        "license": "Apache-2.0 for released model and bundled voices",
+        "source": "https://github.com/dogenthq/KorvaTTS/blob/main/MODEL_LICENSE.md"
+      },
+      "test_sentence": "Kane… tiếng đập này là tim ta sao?",
+      "sample_uri": "zip:ASH-Requiem-I-Voice-References-r01.zip!/KAGARI_H-dry.wav",
+      "sample_sha256": "902a73283c660dafd09478d1c09271cf5d856487ed3d8d4ed8c7782bd2adc04c"
+    }
+  }
+}

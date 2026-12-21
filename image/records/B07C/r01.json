@@ -1,0 +1,53 @@
+{
+  "id": "B07C",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B07 · Vương quốc vĩnh dạ / Nocthar\n\n- **B07C** · Sau khi bóng tan, cận ấn VII dạng bán nguyệt trên hộp thư sứ giả bị kiếm thánh ghim xuống. Những nhành ô liu khô và nhiều con dấu giống nhau hé lộ các lần cầu hòa thất bại. Bên dưới sàn có khe đá nứt.\n\nOne still, all the false shadows have vanished. LOW, close witness view of an old marked-up MEDIEVAL MESSENGER'S LETTER CASE lying on the ashen flagstones in the hall; this is a rigid small leather-and-brass document box with the corner of rolled paper, not a large treasure chest. An old worn PALE HOLY SWORD (not the story hero's black Requiem) is physically planted through a reinforced empty lip of the mail case into the stone, pinning the case in place. The object is not a person. On the lid sits ONE clearly defined matte-bronze magic seal shaped like a **CRESCENT MOON**, seal VII, distinct from several smaller, matching red wax imprints on the edges of failed/damaged peace letters. No numbers or lettering on them; use a single recurring simple NONVERBAL wax stamp design, e.g. a three-lobed leaf. A few dried olive sprigs with identifiable thin leaves and small wrinkled olives rest across the dusty letters, revealing repeated attempts at peace. A ragged fine crack in the dark stone runs just UNDER the case and off lower/right toward faint depth; it should read as split in the floor, not a painted line. A single soft brazer reflection far behind, charcoal violet gloom, gently warm moon metal, quiet statement rather than loot screen. No remaining illusion bodies, no extra scenes or characters needed. Keep negative space and distinguish large crescent from tiny identical seals.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No full moon ring, crescent etched as letter C or numeral, readable letter text, assorted mismatched wax symbols, several magic seals, black Requiem duplicating the hero, sword through body, blood, hands reaching to loot, UI or caption.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No full moon ring, crescent etched as letter C or numeral, readable letter text, assorted mismatched wax symbols, several magic seals, black Requiem duplicating the hero, sword through body, blood, hands reaching to loot, UI or caption.",
+  "references": [
+    "candidates/AR1_B07B_r01.webp",
+    "candidates/AR1_B07A_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "61eeb286dd5dfe901aefc9f932a48a598456ec64c4b3d737cd96581644aea94d",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "9a7c98e1fda41f339809e838e2df316e5fd996dedebc8326ebbff4c7deb59c98",
+  "bytes": 395762,
+  "references_sha256": {
+    "candidates/AR1_B07B_r01.webp": "49d4f36c314728ebabc63b07df9323b986d5f7b3ce8c0dcdaa6cf6b9830bab30",
+    "candidates/AR1_B07A_r01.webp": "f72064ee302dff71290acd85b58f3c930e7e3a80e38d9c060a3d607c25d1f88c",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: crescent seal distinct from repeated wax seal, pinned messenger case, olive sprig, connected crack in floor."
+  }
+}

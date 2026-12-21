@@ -1,0 +1,59 @@
+{
+  "id": "E04",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## E · Ngày đầu tiên hòa bình\n\n- **E04** · Hai người ngang mắt như I09, lần này Kane đứng vững. Linh hồn Tur với sừng gãy và nét mặt thanh thản đặt tay lên vai xước rồi tan thành hạt tro. Requiem cạnh ngai tắt chỉ lửa. Kagari ở ngoài khung. Lời cuối “Từ giờ hãy thử sống xem sao.”\n\nIntimate NEW two-shot at the eye level of BOTH speakers, a clear visual rhyme with I09: keep Kane LEFT, looking right and Tur RIGHT looking back left, not crouching/kneeling anymore. This occurs at the quiet interior edge of the THRONE hall by dawn, NOT the outdoor violent city where I09 took place. Kane stands firm in his worn cracked black grunt armor, closed brass-visored red-crested helm with acquired thin broken gold CROWN. His body in 3/4 with his ANATOMICAL RIGHT PAULDRON facing the camera so I03's one recognizable diagonal gouge can be seen. At right is one visiting SPIRIT, the EXACT older Tur from L02: tall, broad, masculine, gray skin, anatomical LEFT horn the shorter of TWO broken/sawn horns (NOT full points), cloudy scarred left eye and amber right, broken shackle and loose heavy chains at anatomical LEFT shoulder. He inclines a little so their eyes share the same level. Let his expression rest: relaxed brow, hint of breath, no menace. ONE continuous translucent forearm extends naturally FROM his right elbow toward LEFT, ending with fully connected gentle hand placed ON the scratched near-facing right shoulder cap of Kane; fingers drape around its curved bronze rim and at least part of the scratch remains exposed just beneath fingertips. This touch, not a handshake or hovering gap, is the central farewell. NOT a new living Tur: his still-detailed face and touching fingers remain immediately readable, his silhouetted far shoulder/tail ELSEWHERE gently dissolves into sparse tiny soft ASH MOTES and the background can just be seen through it. No large ghosts or additional actors. Farther back, near the edge of the empty THRONE, show the one recognisable long black Requiem resting AGAINST the throne at an easy angle, guard with broken warm bronze arch, blade’s formerly glowing ember line now COMPLETELY DARK, not in any hand. A quiet throne/arch and warmer neutral morning light replace the eclipse. Compose medium-wide enough to include resting sword, but close enough for finger-to-paul­dron contact at 320. Leave clean dark footer. No text including last words.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No human Kagari or anyone else, no horn tips intact, living younger clean Tur, second or duplicate ghost, giant spectral warrior yelling, lower person lying down, hand on far unscarred shoulder, disconnected fingertips, glowing Requiem, sword held/wielded, violent fantasy battle, corona eclipse in sky, blood, writing, balloons, logos, border, UI or watermark.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No human Kagari or anyone else, no horn tips intact, living younger clean Tur, second or duplicate ghost, giant spectral warrior yelling, lower person lying down, hand on far unscarred shoulder, disconnected fingertips, glowing Requiem, sword held/wielded, violent fantasy battle, corona eclipse in sky, blood, writing, balloons, logos, border, UI or watermark.",
+  "references": [
+    "masters/I09-r01.png",
+    "masters/L02-r01.png",
+    "masters/I03-r01.png",
+    "candidates/AR1_E01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "09cb08bfc134a48e1a34a72dd3995bef7f2dacab041e9e1a7d3e2dcc7723a9a2",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "c08db73155eeee9eadffe792ae83d5e49fa36d29f3d1bbb2918beb6c359f5079",
+  "bytes": 425650,
+  "references_sha256": {
+    "masters/I09-r01.png": "e220087901f1f107d9a2359e792cffdb2cd87765f2610a4cfd7f15f80c94717b",
+    "masters/L02-r01.png": "91856fe140ca33e5b957163f5d1c0dc8375b8ad597c0e220d0123c7e930f953c",
+    "masters/I03-r01.png": "00d00495c142dbf58594b92fadc298f67bdb39343d3a4aefbb7d822addd66c2e",
+    "candidates/AR1_E01_r01.webp": "c6b5366c565417e1f2b2255be2b65d614874db15c62ce029da12ca0cf33307a2",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920x1080 and 320x180 checked. Upright Kane at Tur's eyeline; both visibly broken horns and actual hand-on-scratched-pauldron contact; ash dissolution, empty throne, one dark Requiem and no Kagari."
+  }
+}

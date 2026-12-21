@@ -1,0 +1,50 @@
+{
+  "id": "B01B",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B01 · Pháo đài máu / Varkhan\n\n- **B01B** · Máy thấp ngang lưỡi đao vừa ghim sàn, đường nứt hình quạt chừa một khe an toàn bên trái. Khóa giáp giữa ngực Varkhan bung sáng. Kane xoay kiếm, bóng hai sừng gãy của Thịnh Nộ chồng đúng vai anh, không đứng tách thành đồng đội.\n\nStrict direct localized edit on image one ONLY. Inside Varkhan's existing bronze sternum buckle, at ca x=74%, y=57% of image, change its current matte open split to a CLEAR SMALL, QUIETLY BRILLIANT BONE-GOLD SLIVER glowing THROUGH the opening between the two bronze halves. The two original parts still visibly hinge apart around it. The crack is about the width of a single armor rivet; enough to give 1–2 bright pixels at 320px width, a small halo illuminates ONLY adjacent metal. At full resolution it reads as a vulnerable broken clasp under supernatural stress, not an electric symbol. Everything else is fixed: exact low screen angle, stone, black left escape lane, fan cracks, the cleaver resting in stone, stance, single visor slit, the ghosted small broken horns connected with KANE's screen-left shoulder, plume, skyline and eclipse, exposure and shadow. The second reference only identifies ORIGINAL buckle position/shape below helmet, not a reason to recreate standing pose. Keep whole rest of frame identical.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No matte-only buckle, glowing entire chest or eyes, blaze, showers of sparks, open wound, extra corporeal Tur, changed blade or pose, new bodies, mirrored whole frame, new text, general exposure lift.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No matte-only buckle, glowing entire chest or eyes, blaze, showers of sparks, open wound, extra corporeal Tur, changed blade or pose, new bodies, mirrored whole frame, new text, general exposure lift.",
+  "references": [
+    "masters/B01B-r01.png",
+    "refs/varkhan-B01A-r01.png"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "626ad8bc53401d1f5ddf8e69be4086fd0a993c228b60cd25a442cc37ccb52d0b",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "54698ddfe1ff1dc6e612cb0709904d3c5cab7e052a29eda4f3f1261e92bc346c",
+  "bytes": 378988,
+  "references_sha256": {
+    "masters/B01B-r01.png": "2fc1543c46aa23b45d97bcb65b8a6742aaa6916562036a807b7f5b910f933b88",
+    "refs/varkhan-B01A-r01.png": "2ded028f78713e98955aa3543f2a3c07c949619b537a277e9557bfd93bf09168"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full and 320: localized split clasp visibly glows apart from floor, cracked fan leaves Kane-clear lane, horn silhouette tied to shoulder."
+  }
+}

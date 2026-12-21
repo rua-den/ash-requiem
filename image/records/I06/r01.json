@@ -1,0 +1,53 @@
+{
+  "id": "I06",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I06** · Ngang tầm sàn, sóng sáng trắng ngà đơn độc từ phải phủ cả hai phe, bóng người và quỷ cùng mờ thành vệt than. Kiếm thép gãy đôi ở tiền cảnh, mảnh che ngực văng khỏi mép sáng. Chừa dải tối dưới để người xem đọc bóng dáng. Không máu me.\n\nI06 — a low ground-hugging camera now looking ACROSS Veyr instead of from above. A single overwhelming WAVE OF COLD IVORY LIGHT sweeps across from screen RIGHT to LEFT, like a tall flat curtain of luminous ash; two distinct groups, blackened-plate helmets and irregular demonic shapes, fade equally to weightless charcoal silhouettes on its edge. A betrayal, not a battle glamour shot. Focal foreground: Kane's ORDINARY silver-gray soldier sword from L01 is visibly broken into exactly TWO detached pieces resting on the flagstone lower-left/middle, one hilt with a short stub and the other the recognizable pointed blade fragment, separated by a little black sliver. No weapon in hand, no intact/extra sword. Near but separate from this left sword, ONE small angular dark piece of his blackened steel breastplate tumbles out of the wave at center in profile with a glint on the fracture. Kane himself only a half-seen rounded armor silhouette inside the moving curtain, not a frontal hero; his recognisable rounded plates if visible; from this moment his chest armor is chipped/cracked, not his body. Low horizon, one broad beam/wave, not ground ring repeated, not a new wide master. Brass and dark stone form readable silhouettes and the bottom 16 percent remains near-black, low-contrast flagstone except unobtrusive stone texture, sword above that band. Deliver a single quiet terrible instant, abstraction and disintegration as dry dust only; no exposed mouths, pain closeups, flesh, bodies piled on ground, wounds, limbs or blood. Ash dark violet on the left, bleaching warm bone on right, no all-white blowout. Tur and Kagari never present.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No real-world iconography, no bodies burning, gore, injuries or fragments of a person. No flame explosion, amber lava, weapon grid or crucifix, lightning forks, two intact swords, Requiem or magic in the gruntsword, no giant human-faced angel in frame.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No real-world iconography, no bodies burning, gore, injuries or fragments of a person. No flame explosion, amber lava, weapon grid or crucifix, lightning forks, two intact swords, Requiem or magic in the gruntsword, no giant human-faced angel in frame.",
+  "references": [
+    "candidates/AR1_I03_r01.webp",
+    "candidates/AR1_I01_r01.webp",
+    "candidates/AR1_L01_r01.webp"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "19443780c16a0269a1dda39cdfd35e1572b2aaa66f01c6d4c6eb33ce2f233719",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "5ca62ef6acd16bd24b3fa88a1c61aac2148fd55d58e30ef6ad8e0fbb844a9de3",
+  "bytes": 343050,
+  "references_sha256": {
+    "candidates/AR1_I03_r01.webp": "73b413763e7ee572d78c2f99255b2f0bbcdf7ccf93f161d245b0c8fbcf43fd7b",
+    "candidates/AR1_I01_r01.webp": "ed40c08c6b5a6959246ab8e1de1d84a0010fdb31de9b1f14fd1ded0cb74efc0a",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Single ivory sweep right to left, gray plain soldier sword two readable broken pieces, emblem fragment airborne and lower quiet band; distinct from Requiem, silhouettes rather than gore."
+  }
+}

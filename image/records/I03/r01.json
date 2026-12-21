@@ -1,0 +1,50 @@
+{
+  "id": "I03",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I03** · Trung cảnh thấp bên trái tuyến, Kane ở một phần ba trái, kiếm lính nguyên vẹn chặn móng vuốt từ phải, tay trái đỡ đồng đội cùng bộ giáp. Tro xiên, thấy vết xước trên vai phải qua phản sáng. Mắt vẫn tập trung vào kẻ địch.\n\nI03 cut from the Cradle memory BACK to the Veyr battle. A low three-quarter view along the left front line, framed mid-thigh to just above helmet. THREE separate figures: KANE foreground LEFT third, a stumbling fellow Blackened Plate soldier immediately behind his left arm near center, and only a single LEATHERY CREATURE'S CLAW reaching into frame from right. Instantly readable double purpose: Kane's anatomical RIGHT gauntlet grips the single regular long gray soldier sword (ref 1, no magic), blade INTACT diagonally between him and the black claw, touching its blunt knuckles with a small dust/spark. At the same instant his anatomical LEFT hand hooked firmly under his exhausted fellow soldier's upper arm steadies him. Kane's helmet turns and concentrates on the CLAW, not on the colleague or viewer. Reserve visible negative space between the two helmets and between both human arms to avoid fused elbows. Show one clean diagonal nick on the hero's bronze-edged anatomical RIGHT pauldron in grazing light; this becomes the identity mark from here on. Breastplate still INTACT. Both knights use the same original closed bronze-band dome, crimson rear plume, round shoulders, bronze breast disc, red tabard; only Kane has the diagonal nick. Smear of fine windblown ash, wet Veyr stones and dark structural arches low in haze behind, saturated local sun rim high right, sharp metal/gauntlet/contact. Gritty painterly tenderness in the rescue, not an injury illustration: injured comrade leans but is alive and no wound shown. Low strip intentionally dark, zero gore, only one intact gray ordinary soldier sword in prominence.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No Requiem, Tur, Kagari, magic blade, broken sword, cracked breastplate, missing helmet, duplicate soldier arms or blood. Don't show an extra sword instead of the claw contact. No wings or holy circle yet.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No Requiem, Tur, Kagari, magic blade, broken sword, cracked breastplate, missing helmet, duplicate soldier arms or blood. Don't show an extra sword instead of the claw contact. No wings or holy circle yet.",
+  "references": [
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L04_r01.webp"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "00d00495c142dbf58594b92fadc298f67bdb39343d3a4aefbb7d822addd66c2e",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "73b413763e7ee572d78c2f99255b2f0bbcdf7ccf93f161d245b0c8fbcf43fd7b",
+  "bytes": 355538,
+  "references_sha256": {
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Kane visibly braces intact plain right-hand sword against claw and holds ally with left; distinguishing anatomically right pauldron scratch and body art consistent, no gore. Maintain scratch in later cuts."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "I05",
+  "revision": "r03",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I05** · Góc cực cao nhìn chéo xuống vòng thánh quang khép kín quanh cả hai đội hình. Đôi cánh thiên thần khổng lồ như cửa sắt mở phía phải trên, ánh ngà lạnh. Kane nhỏ sát mép trong phía trái, một tay thử chạm đường biên kín. Không tạo lối thoát giả.\n\nMake one tightly localized INPAINT on the provided exact frame; keep every other portion, resolution, silhouette, light, composition, troops, wing gates, and the sealed elliptical ring completely unchanged. The small person and two boots inside at x19%,y61% already correct; do not move or enlarge him. The little orange spark near his raised hand at x21.5%,y52% is currently floating in air. Replace that spark with a clearly visible, curved, TRANSPARENT UPRIGHT PANE of pale ivory light rising continuously from the nearest segment of the white ring on the FLOOR (approximately x20%, y65%) all the way up to and just above the spread glove at x21.5%,y52%. Integrate with the same curved perimeter: show 2–3 delicate though visibly defined vertical pale refraction streaks, about two pixels at thumbnail scale together, that trace the nearly invisible wall from floor arc, up behind his fingers, and sideways for a few feet ALONG the ellipse. The hand touches this glasslike light surface: fingertips stop flat ON the wall, not an emitting magic fist. Draw two or three small offset traveling contact ripples tracing the SURFACE of that boundary at his fingers, à la fingers on a wet membrane. At normal phone size of 320 pixels across, viewer must see the transparent PARAPET CONNECTED to the white floor rim and the palm in direct contact on its inner face. The tiny hand-highlight ONLY where glove meets the membrane; no glow disconnected from it. Let the local pane fade optically to the left and right several feet away, so architecture and single whole ring are still entirely visible. The barrier does not open or crack. Only edit near-left hand and local 7% wide x 17% high vertical strip. The man is small with his boots INSIDE—the near side of the ground ring runs in front of both boots; preserve this. The rest of the photo is identical. No new objects or fake gates.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. Do not move the entire ring, turn the barrier into a beam or magic wand, emit fire from a hand, put an orange floating star away from the boundary, put Kane's feet outside, change the wing/rank arrangement, add another hero, open a gap or block the whole view with an opaque wall.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. Do not move the entire ring, turn the barrier into a beam or magic wand, emit fire from a hand, put an orange floating star away from the boundary, put Kane's feet outside, change the wing/rank arrangement, add another hero, open a gap or block the whole view with an opaque wall.",
+  "references": [
+    "masters/I05-r02.png"
+  ],
+  "ref_rights": [
+    "Original ASH REQUIEM story production ImageGen frame, retained at master resolution."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "383ebd03ad80935c0f37654e0e3662be4d791298fe595cc9daacf0d80529a005",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "32031b173a67a3a1680a2c01b09a08f41b554330c50eeb5d3fb742d16fa94c4f",
+  "bytes": 383404,
+  "references_sha256": {
+    "masters/I05-r02.png": "d0c4406d54bf6149c667786fca112aa8474986adecdbeed4ba9c2feb5393c638"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "R01 and R02 rejected privately for positioning and ambiguous cast effect. R03 keeps whole sealed ring and separate ranks, both feet inside, continuous translucent ground-to-palm plane at near-left rim, cool wings readable."
+  }
+}

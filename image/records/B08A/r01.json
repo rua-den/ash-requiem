@@ -1,0 +1,59 @@
+{
+  "id": "B08A",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B08 · Vực sâu khởi nguyên / Azrakar\n\n- **B08A** · Máy cực rộng phía sau hai người, phía phải là Azrakar như khối đá đen có sáu tay gấp quanh một lõi ngà. Các lớp cột hóa thạch nghiêng về tâm vực, bụi đi ngược lên. Chỉ cho thấy hai nhân vật nhỏ đang tiến xuống.\n\nPrimordial Abyss, one original extreme-wide rear-view establishing image. From behind two tiny travelers who have just descended into the crater: Kane lower-left foreground carrying his single dark sword, red tabard, hornless crimson-hooded Kagari a half-step behind anatomical left. No other small people, no third physical companion. Far right, almost architectural, AZRAKAR is a towering ancient BLACK STONE body, a collapsed basalt torso without fancy armor. It has **EXACTLY SIX STONE ARMS**, three distinct pairs: upper pair folded high around an ivory core, middle pair folded at mid-chest, lower pair cupping under that one core. Each arm has its own discrete shoulder, elbow, forearm and subdued stone hand; difference in angles lets viewer count six full silhouettes including far arms, no extra fingers poking like spare limbs. Use a narrow strip of pale negative space between the three arms on the left and three on the right. The calm pearl-white CORE sits inside this cradle, not the creature's face. Repeated monumental fossilized stone columns lean in toward the abyss center, layers like a petrified ocean drawn inward. Gravity is strange: a few plain dust granules/stone motes drift UP from the depth; no fire or gore. Small on left, monumental on right, readable in reduced size, horizon mostly obscured, low restrained ash-gray/ivory lighting with tiny ember edge. Threshold awe not battle swing.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No 4 or 8 arms, repeated stone fingers mistaken for extra arms, extra background statues with hands, multiple cores, giant humanoid with a sword, at this point no Tur/other companion, no bright lava, no city skyline, busy action, diagram, fistbump or text.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No 4 or 8 arms, repeated stone fingers mistaken for extra arms, extra background statues with hands, multiple cores, giant humanoid with a sword, at this point no Tur/other companion, no bright lava, no city skyline, busy action, diagram, fistbump or text.",
+  "references": [
+    "candidates/AR1_B07C_r01.webp",
+    "candidates/AR1_R05_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "967137f8ffbfc450d961a9ad25d104590a069251d86377039895ed0001b02925",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "42f478b8ca9d2924ce9a77b1737a63e1ab78fefe799801033af47199b06d732d",
+  "bytes": 398934,
+  "references_sha256": {
+    "candidates/AR1_B07C_r01.webp": "9a7c98e1fda41f339809e838e2df316e5fd996dedebc8326ebbff4c7deb59c98",
+    "candidates/AR1_R05_r01.webp": "26512470f14df9126c237da8747684cb25bfaa2935561557f01de98555799869",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: six folding arms around one ivory core, two small travelers, fossil columns and motes drawn toward dizzy abyss."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "F03",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## F · Ngai vàng / Malachar\n\n- **F03** · Chân thân cao gấp ba, giáp nứt mở thành hai cánh đá. Các thanh kiếm thánh bật ra thành vành trên cao, vẫn giữ chấu vương miện gãy. Nền điện nứt tới chân Kane, ánh đèn thành chao nhẹ.\n\nEDIT THE EXACT SUPPLIED painting. The giant, wings, king's face, giant’s feet, four swords and environment are GOOD. THE ONLY SIZE PROBLEM IS THE HUMAN ON THE FAR LEFT, currently much too tall. Shrink the black armored, plum-crested soldier **and his held black sword** to roughly 55%–58% of their existing silhouette height (not 85%: substantial obvious difference). His helmet-to-boot now must be about ONE THIRD of Malachar's own, not one half. In image-space target for the 16:9 image: Malachar head top remains y≈16%, own feet y≈84% (68% total picture height). Kane REDUCE to only 22–24% of image height, boots still at y≈88%, crest at y≈64–66%, far left at x≈23%, with clear NEGATIVE SPACE above his head (old crest position must be painted in with the same backdrop). Keep feet rooted on SAME STONE LEVEL as Malachar's base, head roughly level with giant’s knee, not near his belt. Less telephoto; do not shrink the WHOLE composition. Keep each of 2 wings exactly as original, exactly four holy swords in a high arch above the original crowned, gray old human face. Restore background physically behind resized Kane. Branch only the last foot of same floor fissure if necessary so its thinning heated crack still reaches smaller forward boot. Preserve dome, sword halo, city, color and hero armor pattern, sword still distinct at small size. This is a scale correction on one figure; no other new design.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No larger or closer Kane, no taller foreground figure, no second copy of Kane or more soldiers, no giant proportions change, no change to helm plume, no extra swords or wings, no gore, text, box, letters, signature or watermark.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No larger or closer Kane, no taller foreground figure, no second copy of Kane or more soldiers, no giant proportions change, no change to helm plume, no extra swords or wings, no gore, text, box, letters, signature or watermark.",
+  "references": [
+    "candidates/AR1_F03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "b4b7f714a530b36bcc16c1b2ca9a7fd2c28341d3555f9b034f116488803e3e2d",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "22abec9bca3ab9fa5582214c5ced8424052fd8114d7f601fcbbe56ad5eb546f2",
+  "bytes": 469916,
+  "references_sha256": {
+    "candidates/AR1_F03_r01.webp": "435c2b4eaa4b7fb60b5f3df1a9a8028af9a81f9e1647614faa093952a120e8a5"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: Kane much smaller, king visually around triple scale; two wings and four ceiling swords, fissure mapped to foreground boot and city ward still visible."
+  }
+}

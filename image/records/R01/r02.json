@@ -1,0 +1,47 @@
+{
+  "id": "R01",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## R · Từ cái chết đến lựa chọn\n\n- **R01** · Sau nhát kết, Kagari quỷ đã gục dưới đài phun bên phải, hình thể có sừng tan vào Requiem. Ấn II hình cánh hoa lộ ở chắn kiếm. Tất cả cánh hoa rơi, nước trở lại thành dòng. Kane khựng cổ tay. Không tạo thêm thân người nằm cạnh.\n\nSurgical edit of source frame only. Wrong: Kagari’s present little ash cloud is blown toward far right, with no visual tie to Requiem. Fix the actual story read with a single continuous hooked ribbon of ash that explicitly CONNECTS the collapsed character to the weapon. The horned red-hooded Kagari is lying on her side on the RIGHT (do not move/redraw her). Her leftward trailing crimson cloak hem starts disintegrating into dark grey fine flakes with copper-lit edges. From that actual hem, draw one slender visible stream ACROSS THE EMPTY PAVING toward Kane on the left, ABOVE the sword blade and below torso height. It should arc slightly up and terminate physically AT THE DISTINCT GOLD PETAL SEAL at the BRASS GUARD of his single Requiem, about x=32% y=61% of original. Taper smaller/coherent into the seal with a tiny white-ember contact point exactly on it. Make it a different texture from falling red flower petals: streaking charcoal flakes and soft copper outline, with just enough tonal contrast to follow the line midair at 320, not disembodied smoke in the background. Cancel ALL opposite-direction trailing particles past her head to the far right, leaving stillness there. Preserve only one original body, horned identity, stopped right wrist on left, unchanged dark sword silhouette, freely falling true red flowers and natural running garden fountain. No energy from the sword attacking her: the ash curve is being drawn into the guard from her cloak. Keep scene sorrowful, without injury.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No second ghost body, violently flying figure, glowing laser beam, fire stream, trails dissolving away into right edge, mere disconnected dots, new architecture, changed faces or camera, broken sword, open wound or lettering.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No second ghost body, violently flying figure, glowing laser beam, fire stream, trails dissolving away into right edge, mere disconnected dots, new architecture, changed faces or camera, broken sword, open wound or lettering.",
+  "references": [
+    "masters/R01-r01.png"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "6b475c7615c20708b381ff0645563c117b47d181e0bc8ab677b736da7f8b659a",
+  "master_dimensions": [
+    1671,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1671,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "8223a0b38ff48a056c1574b3cc51bda854d986942812660d74ee6878ff0d7929",
+  "bytes": 447062,
+  "references_sha256": {
+    "masters/R01-r01.png": "7478f93b601b846a589965cb49bddeeee310fe8c13d83ba9057b24b0a4a64ad5"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full and 320: ash ribbon meets petal seal on Requiem guard; single fallen horned Kagari; water flows and petals fall."
+  }
+}

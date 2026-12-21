@@ -1,0 +1,56 @@
+{
+  "id": "B01A",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B01 · Pháo đài máu / Varkhan\n\n- **B01A** · Establishing 28 mm, sàn vuông có rãnh tròn, cờ đỏ cháy trên cổng. Varkhan vai vuông giáp đinh, mặt nạ thép chỉ một khe ngang, đại đao mẻ tựa vai bên phải khung. Kane trái, khoảng đấu trống giữa họ. Cờ và vòm gợi Veyr.\n\nDistinct new location, the Blood Bastion. A 28 mm widescreen low torso-height establishing frame from the arena entrance, high enough to clearly see a square paved combat floor, with its thin circular drainage/dueling groove incised in the squares, NOT a circular pit. Show a dark standing shape on the left under a side arch: Kane entering from left facing right, right-hand straight black Requiem, cracked chest disc and scratched RIGHT pauldron, one long red tabard. The main new character VARKHAN is standing on the RIGHT under a large old pointed fortress gate with two scorched red flags. He is a solid square-built adult, no horns, an enclosed iron mask with just ONE narrow continuous horizontal slit and no carved mouth, massive square riveted pauldrons, battered black-silver chest plate with a clearly defined rectangular bronze latch centered over sternum, one broad chipped iron fantasy cleaver balanced on a shoulder. Its irregular broad edge contrasted with slender straight black Requiem makes both profiles distinct from thumbnail. Conscious design, quiet opponents; strong negative space of damp paving in between clearly enough to move across. The great banners lean to the right and chipped pointed arch recalls Veyr without reusing its skyline; dull red daylight, ruined military geometry. Cool shadow left, copper overcast through right gate. Cinematic low contrast in footer; no third fighter, no first-person HUD. Use P02 only for continuity of Kane, NOT the prior eight-socket gate in this new Bastion.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No horned ally/avatar/shadow, no Kagari, no Tur, no face visible through an open helmet, no unchipped clean cleaver, no duplicate swords or shields, no sockets on ordinary bastion gate, no photoreal modern weapon, no blood/gore.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No horned ally/avatar/shadow, no Kagari, no Tur, no face visible through an open helmet, no unchipped clean cleaver, no duplicate swords or shields, no sockets on ordinary bastion gate, no photoreal modern weapon, no blood/gore.",
+  "references": [
+    "candidates/AR1_P02_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_L04_r01.webp"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "760203b9a0c6ee7c7ad18207e8ba6306f7da7e77c0525536a03168c8fe33673e",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "04eeec5f95a85896f90e048bbd34905115344c188289824b0206a1c6868ca6de",
+  "bytes": 458802,
+  "references_sha256": {
+    "candidates/AR1_P02_r01.webp": "c89765490d24fe88064bf72a8eeb9e14256d66ce4548800266231d8211b07622",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920 and 320 checked: spatial axis readable, Varkhan visor/buckle and chipped fantasy cleaver locked."
+  }
+}

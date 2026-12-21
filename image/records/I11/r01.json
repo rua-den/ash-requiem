@@ -1,0 +1,56 @@
+{
+  "id": "I11",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I11** · Nghiêng 50 mm theo đường lõm trên kiếm tới khe giáp ngực. Ánh lửa chạy vào trong, tay Kane vẫn nắm chuôi. Từ vai xuống tay, Tur rã thành tro đen ngược chiều gió hút về khe sáng. Không vết thương hở, không hai Tur.\n\nI11 — the gift goes IN, and a friend disappears. Intimate SIDE-ON 50 mm frame from left to right framed by chipped flagstone, new lens and composition (not simply repeat the preceding hand close-up). Mid-left: helmeted Kane, slightly propped but weak, his single RIGHT black gauntlet still securely wrapped around the LEATHER HILT of the one black Requiem, its broken arch brass guard visible. He holds it across his body with the blade directed OUTWARD and away, never stabbing himself. A delicate orange light thread runs along the single recessed fuller then BENDS BACK IN THE AIR through the brass guard to enter a narrow open seam of the damaged BLACK METAL breastplate. Small inward warm glow inside crack; underlying intact black cloth, no skin or wound. Mid-right: exactly ONE exhausted Tur, posture kneeling, offering arm and near shoulder disintegrate gradually into fine BLACK STONE ASH; across a deliberate empty air gap, thin ash ribbons curve visibly LEFTWARD TOWARD that same glowing seam. Show his head/upper body transitioning from solid basalt to black motes along the ONE silhouette, not multiple ghosts. His recognizable asymmetric blunt horn stumps and pale scarred left eye/amber right survive while dissolving (second/fourth refs, do not mirror). Distant pale dust and hanging flag drift gently to screen-right: magical BLACK grains go in the opposite direction into Kane, not ordinary smoke rising or blood. We must be able to trace the glowing-line composition from weapon groove to Kane's armor and the transfer from dissolving Tur's shoulder through hand, with no bright blade edge crossing the neckline. Lower frame quiet dark; top-right narrow warm rim, muted post-flash Veyr. Restrained bittersweet painterly frame, physically clear transition, never a violent injury.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No blade penetrating a body, open wound, blood, visible skin surgery or injury; no multiple Turs; no second Kane, ghost of Kagari, demon face reflected on armor or eye, right hand dropping the sword, both hands on blade, overpowering explosion or ambient fog hiding physical grip and chest seam.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No blade penetrating a body, open wound, blood, visible skin surgery or injury; no multiple Turs; no second Kane, ghost of Kagari, demon face reflected on armor or eye, right hand dropping the sword, both hands on blade, overpowering explosion or ambient fog hiding physical grip and chest seam.",
+  "references": [
+    "candidates/AR1_I10_r01.webp",
+    "candidates/AR1_I09_r01.webp",
+    "candidates/AR1_L03_r01.webp",
+    "refs/tur-face-L02.png"
+  ],
+  "ref_rights": [
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Project-authorized source reference; see source packet."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "7c8909bbfc67bdf874ea95c1db4578f184699c8f78819a429a036e02ad5b9211",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "6022538884feb976f3b627c3baefed82067932741fb9a9fe8b0f66aefb057c7d",
+  "bytes": 419664,
+  "references_sha256": {
+    "candidates/AR1_I10_r01.webp": "13dbb1554587405d712de452ce15f7a570416cb9441c34519caafb9c636e71ee",
+    "candidates/AR1_I09_r01.webp": "aa10d8462eccb747d6867d1d2f03fc0597ef17c9024e0fc2828518ebb2c4bd97",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "refs/tur-face-L02.png": "390a933b20f431caeee4a5921be4647db4ca4f871e6202af7a00b6b68b51960d"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Ash fracture on same Tur and plate seam of Kane, correct asymmetric face/horns, transfer/light clear; only one dark Requiem in right hand, no exposed injury, coherent prior look."
+  }
+}

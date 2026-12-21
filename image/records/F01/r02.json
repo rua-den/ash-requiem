@@ -1,0 +1,50 @@
+{
+  "id": "F01",
+  "revision": "r02",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## F · Ngai vàng / Malachar\n\n- **F01** · Đối xứng gần chính diện. Tám rãnh dẫn vào bệ ngai, Malachar già nua khoác giáp đen bạc, vương miện mảnh gãy một chấu bên phải, nhiều kiếm thánh ghim trên vai. Sau lưng là kết giới che một thành phố có đèn. Kane và Kagari lệch trái.\n\nVery tightly controlled two-region EDIT of the first supplied established F01 painting. Leave its already approved human king, SAME OLD FACE AND BEARD, shoulder swords (four), seat pose, gothic architecture, cool city dome, two heroes grouped left, rest of lighting, vanishing point and framing. CHANGE ONLY the stone floor in lower foreground and the profile of one existing crown prong. FLOOR: use eight negative narrow deep carved grooves, not nine and not seven. Plan it as TWO separate four-string fans with an uninterrupted broad, smooth blank CENTRAL stone lane directly below the seated king; absolutely no center groove, no extra border like a ninth line. Each of eight grooves is paired with one very small subtly light-colored inlet on the riser of his dais, physically separate from the others. FOUR grooves radiate from the under-throne toward the left-hand foreground and FOUR toward the right-hand foreground; space the entrances sectionally; do not make huge confusing raised ribs. Starting at viewer left, the floor grooves meet the nearest *visible* threshold at roughly 5%,17%,29%,41%,59%,71%,83%,95% image width, 8 distinct stations separated by intact pavement; all simultaneously visible near the middle-lower clean open floor despite Kane standing at left. Leave paneled floor seams extremely quiet so no seam falsely reads as a groove. This is the old eight-seal throne, not a decorated numbered diagram, and NO luminous magic on the floor. CROWN: shorten/stump exactly ONE tine on KING'S RIGHT = image LEFT on front view. Make the stump squared off and visibly worn, with the highest adjacent intact tine much taller, a small asymmetric notch in a real old thin crown that can be recognized in subsequent shots. Keep adult height human, old neutral face with actual eyes, cathedral group in unchanged shot scale.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No central ninth groove, seven spokes, extra inset border groove or hidden crossing, crown symbol on ground, graphic layout, giant crown, added gem or text, new characters, added swords, VFX sparks, blood, text, UI, borders or watermark.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No central ninth groove, seven spokes, extra inset border groove or hidden crossing, crown symbol on ground, graphic layout, giant crown, added gem or text, new characters, added swords, VFX sparks, blood, text, UI, borders or watermark.",
+  "references": [
+    "candidates/AR1_F01_r01.webp",
+    "refs/malachar-F01-r01.jpg"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "4a50ca65489ff54cb7cc55d451d898c899c290920e22073ece5d24728c84ebb9",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "aaf7922a9cf6a5f3ff3e116e7241238d53e6f8b9d3d3a6dec4658c2747398bbf",
+  "bytes": 502792,
+  "references_sha256": {
+    "candidates/AR1_F01_r01.webp": "5d7de76b88d925a190e2f5d789d251f6d798f55c4772a0b28c5f116a8ccfdd75",
+    "refs/malachar-F01-r01.jpg": "d43ff016e0539da1f298935420a00c27eb52b1db377d3a330ad023309a7198e5"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: 4+4 countable channels indicated by eight separate visible terminals, central blank lane; aged king, short anatomical right prong, shoulder swords and guarded city."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "F04",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## F · Ngai vàng / Malachar\n\n- **F04** · Đòn cuối đang giáng xuống. Kagari người gồng tay tạo vòm đỏ cục bộ chặn đúng mảnh kiếm phía Kane, ngoài vùng đá vẫn rơi. Vệt máu nhỏ bên khóe mắt, không sừng. Cung trên lưng, roi thả trên đá, không cầm ba vật.\n\nOriginal fresh MID-SHOT focused on HUMANOID HUMAN KAGARI, not the far giant or an arena panorama. In the cracked stone throne hall, face in 3/4 toward us just LEFT of the center: exact accepted rounded wine-red twin-clasp hood and straight cropped black bangs, olive/pale human skin; no horns and ordinary dark human eyes. Both hands with naturally separated fingers strain forward toward upper RIGHT, open and empty, over one small localized TRANSLUCENT RED DOME enclosing just Kagari and Kane. Her shoulders braced, eyes narrowed with determination; a single restrained tiny dark-red tearlike trace from the outer corner of one eye, not a facial gash or horror. Her one dark recurve bow is strapped diagonally to her BACK only, its top curve visible above a shoulder. Distinct single pale linked-chain WHIP with free end rests relaxed on the foreground stone BENEATH her boots, clearly not held. Inside her small red dome to the right Kane is identifiable by closed brass-rimmed dark visor, worn scar on his actual right pauldron, blackened armor: he is the person protected, not the caster, dark Requiem kept lowered partly out of view. Stage a SINGLE large broken metal shard of an old holy sword directly ON the red boundary in the incoming trajectory toward his helmet: visible contact spark plus clear handspan of intact air between tip/visor, NOT hitting anyone and not just missing. A few pieces INSIDE the red dome arrested midair with NO speed lines, while beyond/outside the dome OTHER mundane stone pieces continue to fall VERTICALLY with dust and short falling trails. Larger cool world-city dome is far, faint and visually separate from their local RED shelter. Keep giant and wings only faint unimportant silhouettes if in shot. Create weight with one tight water-red local rim and readable hand tension, not clouds of magic. Reserve dark bottom strip.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No horns on Kagari, no black demon face, no hovering glowing iris or enormous injury, gore, blood spray, eye injury or weapon entering a body; no extra bow held by hands, no duplicate whip, no pentagrams, no text, speech balloons, typography, UI, watermark, second red dome over city or film frame.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No horns on Kagari, no black demon face, no hovering glowing iris or enormous injury, gore, blood spray, eye injury or weapon entering a body; no extra bow held by hands, no duplicate whip, no pentagrams, no text, speech balloons, typography, UI, watermark, second red dome over city or film frame.",
+  "references": [
+    "candidates/AR1_F03_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_R04_r01.webp",
+    "candidates/AR1_I03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "5521b6465adb64262c1c2cc130ea33db47ebab86beea836c4b8a60da2e0f5417",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "fea62a592e176860c9c08c0ba18c610f26de06530c45b54051592f2366312f83",
+  "bytes": 483984,
+  "references_sha256": {
+    "candidates/AR1_F03_r01.webp": "435c2b4eaa4b7fb60b5f3df1a9a8028af9a81f9e1647614faa093952a120e8a5",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_R04_r01.webp": "a3e2f8b59334fc13583477d134241f45655346b3601e58ed2e619ea03ec4f248",
+    "candidates/AR1_I03_r01.webp": "73b413763e7ee572d78c2f99255b2f0bbcdf7ccf93f161d245b0c8fbcf43fd7b"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: small dome intercepts single sword fragment; hornless Kagari with subtle eye mark and two free hands, bow slung, whip grounded; unblocked debris outside."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "R05",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## R · Từ cái chết đến lựa chọn\n\n- **R05** · Trận đầu cùng phe. Góc cao, L06 đứng sau vai trái Kane, roi phải vòng lấy cánh tay xác lính ở bên phải, cung trên lưng. Mũi tên địch dừng ngay mép vùng đỏ trước mặt Kane như B02A. Kane tự do bước xuyên vòng, hướng kiếm vào địch. Khóa trục này cho các tầng sau.\n\nFirst fight as ALLIES, high three-quarter camera behind/beside the heroes. R04 is current continuity, L06 the human design. They BOTH face screen RIGHT, Kane (closed plume visor, scarred right bronze pauldron, cracked chest, dark tabard, one black Requiem) stepping freely forward, while human Kagari stands half a pace BEHIND his ANATOMICAL LEFT shoulder, slightly up-screen and to screen left, visible as a distinct hornless adult red hood with ordinary warm eyes. She is visibly helping, not fighting him. One dark recurved bow on her back. Her anatomical RIGHT hand holds a single chain-whip running along the ground and looping ONCE around an empty gauntlet/forearm of an old reanimated armored infantryman on far right; no injury. A SINGLE enemy arrow suspended HORIZONTALLY, point facing left just in front of Kane's visibly moving head, physically arrested at the thin, partial reddish edge of her local time field, no contact with him; directly reverse the threatening arrow composition of B02A to now mean protection. Kane actually steps through the contour unrestricted and directs his single Requiem toward the enemy; his sword and the steel chain should be two visually different lines, without intersection through hands. Empty wet floor and ruined garden arcade recede left to right, normal water unless inside spell, one crimson edge around the stopped projectile, no explanatory marks. Clear ensemble silhouette with short sword-side negative space. No Kagari horns ever after rebirth.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No Kagari on opposite team now, no horn tips or holes, two bows, two opposing arrows, arrow touching him, chain holding Kane instead of the enemy soldier, ghost Tur, exposed injury or written labels.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No Kagari on opposite team now, no horn tips or holes, two bows, two opposing arrows, arrow touching him, chain holding Kane instead of the enemy soldier, ghost Tur, exposed injury or written labels.",
+  "references": [
+    "candidates/AR1_R04_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_B02A_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "17fd95054a2d6f08927973bfba56d0ae94c1f6c10da5dfdf66ec6e3cdaad1bb7",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "26512470f14df9126c237da8747684cb25bfaa2935561557f01de98555799869",
+  "bytes": 488966,
+  "references_sha256": {
+    "candidates/AR1_R04_r01.webp": "a3e2f8b59334fc13583477d134241f45655346b3601e58ed2e619ea03ec4f248",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_B02A_r01.webp": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full+320: one arrested arrow at red barrier right of Kane, human Kagari behind with bow and one taut chain on enemy wrist; Kane moves freely, ally axis fixed."
+  }
+}

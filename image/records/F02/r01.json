@@ -1,0 +1,59 @@
+{
+  "id": "F02",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## F · Ngai vàng / Malachar\n\n- **F02** · Phase kiếm. Malachar đứng lên tựa trường kiếm bạc mòn, lưỡi chạm Requiem thành chữ thập thấp giữa hai đối thủ. Cánh tay còn lại giữ khiên sáng phía thành. Hình người là chính, không cánh.\n\nAn original subsequent 50mm three-quarter story panel, not seated tableau again. In the cold ward-lit throne hall the aging and completely human king Malachar has stood; he leans forward on ONE long worn SILVER blade. Stage intentionally at an angle so the single silver blade slopes DOWN LEFT from his grip at right hip and the one precisely L03 long straight black Requiem with broken-brass guard slopes DOWN RIGHT from Kane at left, their blades visibly CROSS at a LOW X (knee height), both hilts and tips traceable, swords attach to their respective hands only. The blades gleam separately, NO bright burst. Kane is the shorter human black armored soldier at left, closed visor, scarred anatomical right pauldron, brass chest disc and worn wine-red tabard. The king occupies right third, gray human eyes, gray beard, armor mottled black silver, the same thin tarnished gold crown with one abbreviated tine on HIS right and old holy swords still caught in his pauldrons. His OTHER empty hand is EXTENDED sideways toward the city, palm visibly connected by restrained pale light to the distant translucent, cool static dome shielding a LIVE lamp-lit skyline; keep that hand distinct from his sword hand, easy to read at thumbnail. Privilege self-sacrifice over aggressive duel, an old man splitting his attention between Kane and protecting his city. Eye-level camera; face of king visible between lifted arm and throne silhouette. Kagari may be outside this tight exchange; no extra figure between blades. Below the contact point a darker reserve for captions, clean foreground. Painted original game cinematic, no dialogue drawn.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No wing, demonic transformation, sword halo, additional new weapon in hand, identical mirrored blades, airy crossed swords above waists, shield strapped on arm, shield cast at Kane, second body for either hero, blood, gore, modern object, writing, UI, border or watermark.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No wing, demonic transformation, sword halo, additional new weapon in hand, identical mirrored blades, airy crossed swords above waists, shield strapped on arm, shield cast at Kane, second body for either hero, blood, gore, modern object, writing, UI, border or watermark.",
+  "references": [
+    "candidates/AR1_F01_r01.webp",
+    "refs/malachar-F01-r01.jpg",
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L06_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "7c0bb341ee621c93ce7ad6a8622e0e8bed764d8c9278e0d8a1d1ad0cd6f1a59a",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "87c6c5da86635bfd781c990c516c61f08b275af607f7d59fb5602a4e3461d0d1",
+  "bytes": 517388,
+  "references_sha256": {
+    "candidates/AR1_F01_r01.webp": "5d7de76b88d925a190e2f5d789d251f6d798f55c4772a0b28c5f116a8ccfdd75",
+    "refs/malachar-F01-r01.jpg": "d43ff016e0539da1f298935420a00c27eb52b1db377d3a330ad023309a7198e5",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: low X clearly separates worn silver blade and Requiem; free hand wards lit city, human Malachar, no wings."
+  }
+}

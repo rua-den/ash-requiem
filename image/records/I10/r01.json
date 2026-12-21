@@ -1,0 +1,56 @@
+{
+  "id": "I10",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## I · Veyr / 12 ảnh / 72 giây\nKhóa L01–04. Thứ tự âm thanh và thoại trong INTRO.md. Từ I03 dùng vết xước chéo trên vai phải nhận ra Kane giữa quân đoàn. I06 làm nứt thêm tấm ngực, giữ tới hết hành trình. Đến I07 chưa thấy Tur.\n\n- **I10** · Đặc tả hai bàn tay. Tur đỡ phía dưới chắn tay, Kane chủ động khép găng phải quanh phần da chuôi. Lưỡi đen duy nhất phản đường sáng mảnh chạy về ngực Kane. Chuôi kiếm lính gãy nằm mờ xa, tách rõ hai vật.\n\nI10 — EXTREME CLOSE-UP OF TWO DIFFERENT HANDS, the choice. Calm surrender, not combat. Match the single black Requiem design in ref 1, especially broken bronze pointed arch guard, long dark leather handle and the fine ember line centered on the broad black double-edge blade. The shaft of the hilt ENDS on screen-left; the blade continues diagonally to the right, camera rotated only for this cut. From lower LEFT, Kane's only visible hand is his RIGHT in its fitted blackened iron gauntlet and articulated finger joints. View the back of his thumb near the frame top, fingers confidently CLOSE AROUND THE DARK LEATHER WRAPPED HANDLE, which passes through the fist with an exposed strip of leather at both ends. We see the pommel to the LEFT of his glove and the bronze guard to the RIGHT: his fingers are NOT gripping the sharp blade blade or guard. From upper RIGHT, Tur's thick volcanic stone hand, distinguishable dark fissured skin, is OPEN palm up UNDER THE VERY CENTER OF THE BROKEN BRONZE CROSSGUARD. Tur is SUPPORTING the weight from below, not gripping the handle or any cutting edge. Thus the two hands never merge: one gloved right gripping the leather, one large bare basalt palm nested directly below the brass guard. Show all fingers that physics permits, natural occlusion, no third hand or extra body. One small sharp reflection runs along the black fuller's thin ember groove, pointing the gaze back into Kane's matte cracked chest armor just beyond on left, with no blade touching his body. In deep BACKGROUND poor focus, the silver soldier-sword's broken hilt recognizable as a tiny gray barred object on the stone, spatially distinct from this Requiem. Focal zone bright warm-bone light, deep plum shadows around edges, amber line not flame, clean dark footer; quiet epic pause. No portraits in focus, use film close focus (macro 85 mm). Non-instructional imaginary magical gift.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No two people gripping same section of the hilt, no hand on an edge, no fusing armor and skin, no missing handle, floating guard, double intact blade, bright sparking wand, blade aimed to pierce a torso, other weapon wielded or on back, exposed wound or violence. No natural-language writing engraved on anything.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No two people gripping same section of the hilt, no hand on an edge, no fusing armor and skin, no missing handle, floating guard, double intact blade, bright sparking wand, blade aimed to pierce a torso, other weapon wielded or on back, exposed wound or violence. No natural-language writing engraved on anything.",
+  "references": [
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_I08_r02.webp",
+    "candidates/AR1_I07_r02.webp",
+    "candidates/AR1_L01_r01.webp"
+  ],
+  "ref_rights": [
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately.",
+    "Original ASH REQUIEM story production output from ChatGPT ImageGen, retained for continuity; source ID/revision and project-held master/hash identify it, with acceptance verified by lead separately."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "c6da4e4c51fbf7c9334ecfe4f6432fed19645371383e61624f878616ff20368c",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "13dbb1554587405d712de452ce15f7a570416cb9441c34519caafb9c636e71ee",
+  "bytes": 350638,
+  "references_sha256": {
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_I08_r02.webp": "e0ad13765ca5cfdb7be3c88383c3e854bb576680ba02877444013fa66898603c",
+    "candidates/AR1_I07_r02.webp": "d58a262c3142d0f026abd3342e67e81024affa30922bfd33fea0f3d3343687b5",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Owner-authorized ASH project refs and accepted cinematic shots as listed with hashes, no third-party artwork introduced. Original generated cinematic frame for this project."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "full 1920x1080 and 320x180; compare preceding shot, lock and direction",
+    "notes": "Close handoff, articulated right glove connects to nicked right arm; Tur stone palm bears curved original bronze guard, one black groove and handle; unrelated broken ordinary hilt stays in background."
+  }
+}

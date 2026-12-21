@@ -1,0 +1,59 @@
+{
+  "id": "B05A",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B05 · Biển lãng quên / Nerissa\n\n- **B05A** · Máy sát mặt nước đen như gương. Nerissa khoác nhiều lớp màn bạc ướt, mặt nạ sứ nứt dọc, đứng giữa tháp chìm bên phải. Phản ảnh Kane vẫn mang kiếm lính trong khi tay thật giữ Requiem. Kagari phát hiện sai lệch.\n\nFIRST FRAME ON THE SEA OF OBLIVION. Water-level 40 mm shot along mirror-black water that reflects the scene. Set the waterline at roughly mid-height, providing clear separation ABOVE/BELOW. Kane in left-mid shallow water, human Kagari just behind his anatomical left shoulder. The single sword in Kane's real right hand ABOVE water is the large black, double-edged, straight Requiem, one fine ember channel, broken arched bronze guard, same as reference three. Its conspicuous IMPOSSIBLE reflection on the black water visually still belongs to his hand but reflects INSTEAD his old plain steel-gray INFANTRY SWORD with narrow gray straight blade and simple utilitarian solid crossguard, NO ember, NO broken arched guard. Match the exact mirror angle and hand position; the DIFFERENCE IN WEAPON DESIGN is the only intentional false reflection. In other words: one knight holding one real blade above water, one mirrored image only below, wrong blade below. No additional free-floating swords or weapon display away from his hand. Kagari's gaze follows the WRONG reflected shape, her chin slightly turned downward, rounded crimson human hood/black bangs, no horns. Across RIGHT midground among half-drowned tall columns and roofs the new boss NERISSA: adult silhouette under multiple wet SILVER translucent veils, simple pale porcelain FACE MASK broken by one distinct VERTICAL hairline crack. She and towers glimmer on the mercury-dark water without extra clones. Low horizon and mist, dramatic new different environment, desaturated cool slate and pale silver, a touch of copper only in true Requiem. The two contrasting weapons must be legible reduced to 320px. Empty footer stays dark; this is illusion not another weapon acquisition.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No duplicate standing Kane, no sword laid horizontally on viewer's side of the water as an actual spare, no reflection also showing black Requiem or amber grooves, extra swords with no hand, no crimson hood on Nerissa, no horns on Kagari, no physical Tur, modern cities, runes/text or collage.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No duplicate standing Kane, no sword laid horizontally on viewer's side of the water as an actual spare, no reflection also showing black Requiem or amber grooves, extra swords with no hand, no crimson hood on Nerissa, no horns on Kagari, no physical Tur, modern cities, runes/text or collage.",
+  "references": [
+    "candidates/AR1_B04C_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_R05_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "8640ee15cee9dde6739d38224a386a565124052306da4597bb3e2bb9beddd1f5",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "8ec82b6ab922946954521afbed1097df46e8ffe33c62055a7e1c399d08844e30",
+  "bytes": 468634,
+  "references_sha256": {
+    "candidates/AR1_B04C_r01.webp": "e947c21a2a55ba127a45a7cf774b228ec73b06b81c5967f33e8daaffddab41cc",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_R05_r01.webp": "26512470f14df9126c237da8747684cb25bfaa2935561557f01de98555799869"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: mirror sword differs clearly from physical Requiem; Nerissa right with cracked porcelain and wet layering; Kagari checks the anomaly."
+  }
+}

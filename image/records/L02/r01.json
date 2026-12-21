@@ -1,0 +1,51 @@
+{
+  "id": "L02",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n- **L02** · Tur toàn thân ¾ trái, cao hơn Kane một đầu, vai lệch vì xích gãy, hai sừng đều gãy nhưng sừng trái ngắn hơn, mắt trái mờ sẹo, mắt phải hổ phách. Da như đá núi lửa nguội, bàn tay mở, xích trĩu xuống. Gương mặt kiệt sức, không gầm. Sương tách rõ hai sừng.\n\nL02 identity design LOCK for TUR. Create an ORIGINAL screen character (project-proposed, not an existing model). A solitary tall demon exile, bare-legged muscular basalt humanoid a full head taller than a human, stooped slightly by exhaustion and a massive broken iron shackle hanging from only one shoulder. Turn his upper body slightly toward SCREEN LEFT while orienting the face close enough to frontal that both eyes and both horn stumps are separated against the pale ash haze. Anatomical LEFT of Tur (viewer RIGHT) has the visibly SHORTER jagged broken stump and a closed, pale clouded scarred left eye; anatomical RIGHT (viewer LEFT) has a longer *broken*, blunt jagged horn and a single amber right eye. Neither horn terminates in a point. No flowing hair; skin blue-plum volcanic basalt, tactile chipped facets, local old dark oxide, dull ember seams only around sternum; no full-body molten orange. Muted iron cloth girdle, not priestly robes. Two large empty, open, visibly gentle human-like hands; five digits each, one palm out. Shoulders unequal under a slack broken chain drooping down, not a weapon, no sword. He breathes with a tired expression, no snarl, no predation. Standing in a quiet rubble-strewn ruined Veyr chapel vestibule, adjacent to—not a literal copy of—reference menu arena. Strong sculpture-like silhouette in an ash-gray doorway, rim high right. Single figure complete head to feet with clear broken horns, low empty paving for subtitles. Medium-wide 40mm ¾ screen-left. Art direction: tangible painterly, charcoal, small amber and bronze accents; no other character, no red demon clichés or lava glow wash. First image is Kane: art finish, Veyr location, character-height scale and palette ONLY; physically depict TUR ALONE, do not copy Kane's armor or append a human figure. Second image is the Veyr menu environment.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No Kane or human scale figure, Kagari, sword, duplicate eyes, intact pointed horns, lifted chains, howling monster, spiked fantasy armor, pointed devil tail, reversed short horn or white eye.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No Kane or human scale figure, Kagari, sword, duplicate eyes, intact pointed horns, lifted chains, howling monster, spiked fantasy armor, pointed devil tail, reversed short horn or white eye.",
+  "references": [
+    "candidates/AR1_L01_r01.webp",
+    "refs/menu-preview.jpg"
+  ],
+  "ref_rights": [
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity.",
+    "Repo-authorized original Veyr menu art game/ui/art/ash_menu_background.webp @ 7079ae92273aba351137e1fc3b6c00d9e08b92fa; SHA-256 a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286. Reduced unchanged-color derivative for composition."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "91856fe140ca33e5b957163f5d1c0dc8375b8ad597c0e220d0123c7e930f953c",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "50b7a500556c8aec790c3f7c353546e43fa9e145dc4bf5d2aac167d2630b145b",
+  "bytes": 316136,
+  "references_sha256": {
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "refs/menu-preview.jpg": "8f4749687cefe8eb2ba67ea34e65deef9e8406d7c71e4c5fd07aa9db3de54d5a"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Creator-owned ASH REQUIEM project art and accepted cinematic locks as disclosed by source references; project-directed tool-generated illustration. No third-party artwork introduced.",
+    "source_menu_sha256": "a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286"
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "1920x1080 and 320x180",
+    "notes": "Original cinematic Tur. Both broken horns with shorter anatomical left, cloudy left eye / right amber, broken weighty chain, open hands, basalt skin, exhausted expression at full size and distinct silhouette at small size. Relative one-head height to verify in shared cast compositions."
+  }
+}

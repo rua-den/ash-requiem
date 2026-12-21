@@ -1,0 +1,59 @@
+{
+  "id": "B02A",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B02 · Khu vườn tĩnh lặng / Kagari quỷ\n\n- **B02A** · Toàn 35 mm. Dưới vòm phủ dây leo, vòi nước vỡ dừng thành chuỗi hạt giữa không khí, lính nhiều thời đại bất động. L05 đứng trên lan can phải nhìn Kane bên trái. Một mũi tên treo cách mắt anh vài phân, cung trong tay trái cô.\n\n35mm establishing wide of Garden of Stillness, a new time-frozen garden. Sculptural vine-clad pointed arcade, a broken fountain tracked across center, streams of detached water beads held visibly motionless in the air; silent medieval soldiers in unmistakably different historical armor frozen mid-step under far arches. Few red petals stopped as isolated shapes. One character with tiny horns only: actual L05 demon Kagari balanced atop low balustrade at mid-right, same short black bob under real crimson hood, brass pins, sleeves and tall brown boots, two modest black backswept horn stubs and fine iris-red rim. Bow in HER ANATOMICAL LEFT HAND. Whip holstered at her right hip, not in the hand with bow. At left separated by clear fountain space stands Kane facing right, dark closed visor, rust plume, scratched right pauldron and worn claret tabard. A SINGLE small feathered arrow floats horizontally just a few centimeters off the edge of his eye slit, point directed into his eyeline without making contact; profile silhouette and column of pale mist behind show the gap. The characters and stopped projectile provide the rule at first glance; there is no impact, no flying blood. Keep reddish right, cooler sharply lit left, relaxed subtitle floor. The first ref only bridges by the petal, never depicts Varkhan in this garden. For the match from B01C, a single separate red petal hovers mid-right behind her; the tip of the sole arrested arrow is near portrait-safe space. If the whole court and both leads are small, position the camera just behind and to the side of Kane so that the visor and arrow tip silhouette stand out at thumbnail. Give priority to readability of the actual arrow point separated clearly by a margin from his eye and pointing left, while maintaining the petite full-body archer across the right parapet.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No person impersonating another, no physical Tur/Varkhan, no hands on two bows, no time boundary yet, no bow held upside down, no eyes impaled, no huge arrow through face, no spells or magic circles, no text.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No person impersonating another, no physical Tur/Varkhan, no hands on two bows, no time boundary yet, no bow held upside down, no eyes impaled, no huge arrow through face, no spells or magic circles, no text.",
+  "references": [
+    "candidates/AR1_B01C_r01.webp",
+    "candidates/AR1_L05_r01.webp",
+    "refs/kagari-face.png",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Native studio render of project-authorized Crimson Shroud R34, canonical game/characters/skins/data/kagari_r34.tres SHA256 1296b8ffea03a5d7b6b3ce41a2d9d2f0071449a1fc3bca4eb18be5687e161c6b selects game/characters/models/kagari_r34/motion.gltf SHA256 a1ce31c8e63436328d8646990e0a03a0be4ba72e9ebce0a8468272a7e2b5bb05 at 7079ae9; posed in Blender 4.3.2 with authored original materials (not native game screenshot).",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "690be0f81bd3449bc5764e189cef2925bc32f650729a1823e199fbf962fbe472",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "e10ea6369a092e18a716f18c612321cefcecb97790695e74157b2808f62df0bb",
+  "bytes": 523090,
+  "references_sha256": {
+    "candidates/AR1_B01C_r01.webp": "98a85b825e542aa153b0baca9fd6f420d18c26cc452597b6155b456f8c1dc553",
+    "candidates/AR1_L05_r01.webp": "3fae06ab7d6123cb5f9a53664917985671d03c9b96fd2b825e31d071e66db9c0",
+    "refs/kagari-face.png": "29ddab1cc1ad4f3ea1a1678866265f33d4661e8e263685dde7c7af001e44b7a0",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full and 320 QA: one arrow arrested before eye slit; horned Kagari with bow, static water beads and red petal match transition."
+  }
+}

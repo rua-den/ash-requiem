@@ -1,0 +1,56 @@
+{
+  "id": "P02",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## P · Mở hành trình\n\n- **P02** · Góc cao ¾ gần camera chiến đấu, Kane trái dưới nhìn xuống cầu thang xoắn. Cổng đá có tám ổ trống khắc quanh vòng, tâm là ngai xa mờ. Không yêu cầu AI viết số. Kiểm đếm bằng mắt. Lời Tur khi dựng “Tám kẻ giữ ấn. Sau chúng là ngai vàng. Muốn quân quỷ trở về, ngươi phải ngồi lên đó.”\n\nSingle 35mm establishing view from high 3/4 like a combat camera but no UI. A small armored Kane at LOWER LEFT, in matched scratched weathered armor with claret tabard, black Requiem, looking DOWN into an ancient spiral stair. The central gate is a thick, round elevated stone doorway seen nearly straight on but still high 3/4 perspective. Make its distinct story rule COUNTABLE: EXACTLY EIGHT large dark EMPTY bronze-rimmed socket cups, evenly spaced on ONE circular lip like the hour marks of an eight-hour clock. Place precisely one at each defined azimuth: top, upper right, right, lower right, bottom, lower left, left, upper left. The sockets are plain and identical with a gently lit bevel and universally empty, including the LOW center cup. Deliberately omit any other secondary holes, circles or torches on this gateway. The broad CENTER of the ring is not a socket: it is an OPEN VIEW of a spiral stair winding DEEP DOWN to a tiny, faintly visible solitary THRONE visible in haze. No seals acquired; the throne is empty. Put the bottom rim on a small bridge or raised step that keeps all eight sockets visible and above the subtitle footer (not hidden behind Kane or a railing). Entire ring shown in 16:9, no cutoff. Genuinely inhabited stone and ash atmosphere. Strong asymmetrical diagonal from tiny Kane up through gate, clear silhouettes and depth. The first ref is previous setting/actor; do NOT duplicate the tag or glowing footprints.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No ninth socket, missing sixth-o'clock recess, second row of recesses, extra carved holes, split panels, lettering, Roman numbers, hollow chain circles, medallions already filled or glowing, ghost Tur, Kagari, bright game UI or map icons.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No ninth socket, missing sixth-o'clock recess, second row of recesses, extra carved holes, split panels, lettering, Roman numbers, hollow chain circles, medallions already filled or glowing, ghost Tur, Kagari, bright game UI or map icons.",
+  "references": [
+    "candidates/AR1_P01_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_L04_r01.webp"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "6fbef8d7461ee1d074f5fa59ed61cfc318c68ced7ef43d5447af7bfb64db2ca2",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "c89765490d24fe88064bf72a8eeb9e14256d66ce4548800266231d8211b07622",
+  "bytes": 441412,
+  "references_sha256": {
+    "candidates/AR1_P01_r01.webp": "ca18ffcb4c30e4732d3c18bc2db7d6a4d7798df787cac3d740299a35ce001963",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920 and 320 checked: exactly eight empty recesses, open spiral, empty throne, Kane low left."
+  }
+}

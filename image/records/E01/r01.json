@@ -1,0 +1,56 @@
+{
+  "id": "E01",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## E · Ngày đầu tiên hòa bình\n\n- **E01** · Từ bậc thấp nhìn Kane đội vương miện, vẫn giáp nứt cũ. Tay anh đưa ngang, lòng bàn tay hạ xuống ra lệnh dừng. Hàng quân quỷ hạ giáo. Câu dựng “Rút quân. Mang cả người bị thương về.”\n\nFirst quiet day of peace. ORIGINAL new hero shot looking UP from a LOW STAIR, camera at demon rank's waist height, not a repeat of the crown presentation. On high middle step, an ordinary tired soldier Kane now wears the SAME thin tarnished gold CROWN with exactly one shortened/broken outer right prong (his anatomical right, viewer left). Physically seat the crown outside his familiar closed Blackened Plate brass visor helmet at brow, old wind-softened red crest emerges behind it, cracked brass chest disc, cracked old black armor and the single old scratch on his anatomical right pauldron so he still reads as the grunt from I03. No new robe or gilded emperor gear. Show his ORDER THROUGH GESTURE: one black gauntlet and forearm held horizontally outward to one side at LOW chest height, the four fingers together applied flat HORIZONTALLY with tips facing the side, palm definitely DOWN toward the stone, back of hand to sky. It is a calming, lowering flat gesture, neither welcoming salute nor upraised open-handed wave; show it in profile with distinct wrist and hand. In response TWO orderly flanking rows of fully clothed fantasy DEMON soldiery below step either side, one group nearer in dark foreground, one farther, visibly tilt their long thin polearm shafts DOWN as if lowering weight, all pointed AWAY from Kane and no attack; several spear points at different gentle descending angles, no jubilant crowd. Warm first light in archway following F06; give breathing space around the humble hand against lighter masonry. Hero tired, no triumph. Dark lower strip. Dialogue is a later voiceover, NO WRITTEN WORDS.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No crown on throne yet, replacement plate, throne handover again, realistic real-world militia, saluting/fist raised/palm-forward wave, spear aimed at crown, fans cheering, other crowned heads, mixed-up anatomy, blood/gore, combat sparks, captions, writing, watermark or UI.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No crown on throne yet, replacement plate, throne handover again, realistic real-world militia, saluting/fist raised/palm-forward wave, spear aimed at crown, fans cheering, other crowned heads, mixed-up anatomy, blood/gore, combat sparks, captions, writing, watermark or UI.",
+  "references": [
+    "candidates/AR1_F06_r01.webp",
+    "candidates/AR1_I06_r01.webp",
+    "candidates/AR1_I03_r01.webp",
+    "candidates/AR1_B08C_r02.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "9d848f2edbbf43bcda69ae4858b54b1d969d4e00b773a2d657d08a8f402e57e5",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "c6b5366c565417e1f2b2255be2b65d614874db15c62ce029da12ca0cf33307a2",
+  "bytes": 444858,
+  "references_sha256": {
+    "candidates/AR1_F06_r01.webp": "c9701c29637089da60caa813469142619f6b6d907f3c5fd55f5757a370183b8b",
+    "candidates/AR1_I06_r01.webp": "5ca62ef6acd16bd24b3fa88a1c61aac2148fd55d58e30ef6ad8e0fbb844a9de3",
+    "candidates/AR1_I03_r01.webp": "73b413763e7ee572d78c2f99255b2f0bbcdf7ccf93f161d245b0c8fbcf43fd7b",
+    "candidates/AR1_B08C_r02.webp": "9bb8dbfa0c20e1259426ade08801ef60449a3b8477e34d13ed3efc4a847620d1"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "1920x1080 and 320x180 checked; low stairs, Kane crowned in cracked black plate and palm down; both ranks lower spears; no burned-in dialogue."
+  }
+}

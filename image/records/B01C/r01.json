@@ -1,0 +1,59 @@
+{
+  "id": "B01C",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B01 · Pháo đài máu / Varkhan\n\n- **B01C** · Varkhan sống, quỳ hạ cờ, tay đặt ấn đồng sứt hình răng cưa trên đá trước Kane. Ở cửa phải tro đang bay bỗng treo đứng cạnh một cánh hoa đỏ. Cắt khớp vị trí hạt tro sang Vườn.\n\nNew intimate still AFTER the duel. Varkhan, recognizably the same square single-slit mask and the rectangle brass latch open over his sternum, is ALIVE, kneeling upright on the right, deliberately submitting (no injury). The hand away from Kane lowers his burnt red standard, pole tilted low and cloth lies slack; with the other, his gloved fingertips PUT one small chipped bronze gear-tooth-shaped seal on the paving before Kane's boot. Make its toothed rim and nick visible as the main foreground detail, not a large wheel. Kane remains standing at left in his ash plate, Requiem tip at rest and no triumphant stance. Cleaver quietly on the floor behind Varkhan, no one brandishes it. A wedge of the far-right open gate frames a single distinct red petal with a few suspended ash motes, like an unexpected pause in time; local near-ground dust otherwise settles. Distinct end-beat, not a second battle. Separate the handed seal, dusty empty ground and red petal in layers. Worn stones, palette continuous with B01A.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No deceased Varkhan, no body hidden in blood, no priest, no extra medallions or seal text, no triumphant overhead pose, no physical Tur or Kagari.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermark, collage, modern guns/city, plasticky gloss, gratuitous gore, unrelated characters or duplicated hands and props. No deceased Varkhan, no body hidden in blood, no priest, no extra medallions or seal text, no triumphant overhead pose, no physical Tur or Kagari.",
+  "references": [
+    "candidates/AR1_B01A_r01.webp",
+    "refs/varkhan-B01A-r01.png",
+    "candidates/AR1_B01B_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance.",
+    "Original owner-authorized ASH REQUIEM I ChatGPT ImageGen production image, or a source-identified crop from it; use original receipt for geometry/continuity provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "b777acd528e7f1aaff00035ad351b5344573e5225c3cd5188410897be4d29421",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "98a85b825e542aa153b0baca9fd6f420d18c26cc452597b6155b456f8c1dc553",
+  "bytes": 413294,
+  "references_sha256": {
+    "candidates/AR1_B01A_r01.webp": "04eeec5f95a85896f90e048bbd34905115344c188289824b0206a1c6868ca6de",
+    "refs/varkhan-B01A-r01.png": "2ded028f78713e98955aa3543f2a3c07c949619b537a277e9557bfd93bf09168",
+    "candidates/AR1_B01B_r01.webp": "4fc23fb76fbaa7bdcb4aaaa71b9d3978a62630deb7a8d6ebc9863aaf527e7b3f",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full and 320: living kneeling Varkhan, lowered flag and chipped bronze seal, Kane's blade lowered, red petal at right doorway match cut."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "L04",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n- **L04** · Veyr toàn cảnh 24 mm không người, nhìn dọc đá lát mưa cũ. Vòm khuyết trái, rãnh tròn trên sàn cắt góc dưới, tháp nhọn dưới nhật thực ở một phần ba phải trên. Lò than trái tắt một nửa, cờ rách nghiêng phải. Lấy đúng phối cảnh menu cho I01 và E02.\n\nL04 LOCK: the empty, pre-collapse VEYR ARENA. MATCH THE FIRST REFERENCE'S CAMERA AND RECOGNIZABLE LANDMARK POSITIONS, using its entire 16:9 negative-space composition, not the second reference's centered knight view. No characters anywhere, no sword. A full wide 24mm ground-level establishing plate along cold wet ancient paving. Exact geography we must keep reproducibly for future shots: LEFT ruined pointed arch in shadow, one shallow worn CARVED CIRCULAR FLOOR GROOVE crossing the lower left then curving toward midline; a squat half-extinguished metal brazier beside the left pier at x28% y61%, a few hot coals on only one side and a wispy thread of smoke, NOT a bonfire. A single small torn dark oxblood standard, its broken pole and split end leaning RIGHT at x35% y39%; silhouette it against a gap under the ruined arch. Above under the eclipse in the UPPER RIGHT third a distant sharp Gothic citadel tower, half faded in layers of smoke. Darkest above/left, broken arches lead rightward, recognizable narrow reflections on flagstones. Show the EMPTY foreground expanse, one blade of reflected warmth and subtle salt-white ash, not uniformly orange. Palette charcoal plum and ash gray contrasting the tiny warm sun corona and local brazier. Place the eclipse/citadel sun just above the tower, never a second moon. Secondary ref supplies sharpness, brush finish and materials, not its knight, equipment, gruntsword or close camera. No people, creatures, weapons lying about or shadows shaped as a person. This intact version precedes the earth splitting; no glowing chasm, fissure, lightning, troops, siege fires, enormous ritual fire or language-looking symbols. Keep lower 16% low contrast and preserve the floor arc.\n\nNegative: No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No character, soldiers, Kai/Kane/Tur/Kagari, visible sword or guard, no sundials or rune writing, no copied UI. No montage, no central hero in the empty arena.",
+  "negative": "No writing, lettering, numbers, signatures, border, HUD, logo, captions, watermarks, collage, masked layout, modern city/guns, neon, plastic gloss, gratuitous gore, unrelated characters, malformed hands or duplicated props. No character, soldiers, Kai/Kane/Tur/Kagari, visible sword or guard, no sundials or rune writing, no copied UI. No montage, no central hero in the empty arena.",
+  "references": [
+    "refs/menu-preview.jpg",
+    "candidates/AR1_L01_r01.webp"
+  ],
+  "ref_rights": [
+    "Repo-authorized original Veyr menu art game/ui/art/ash_menu_background.webp @ 7079ae92273aba351137e1fc3b6c00d9e08b92fa; SHA-256 a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286. Reduced unchanged-color derivative for composition.",
+    "Accepted original ASH REQUIEM story production output from ChatGPT ImageGen, held in project for continuity."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "5873a8ba286d42cd2aeeaf4bf46ef3ca224ad27d0dae6a6113754a99d3bc7e47",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace",
+  "bytes": 306096,
+  "references_sha256": {
+    "refs/menu-preview.jpg": "8f4749687cefe8eb2ba67ea34e65deef9e8406d7c71e4c5fd07aa9db3de54d5a",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Creator-owned ASH REQUIEM project art and accepted cinematic locks as disclosed by source references; project-directed tool-generated illustration. No third-party artwork introduced.",
+    "source_menu_sha256": "a9e46657411c05b73fdb72aff02748d0bae40570d2f8d74ea4283cea06ecd286"
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "1920x1080 and 320x180",
+    "notes": "Original empty Veyr design anchor with left shadow and broken arch, upper-right eclipse/spire, foreground circular groove, right-leaning pennant and low brazier. Verified no people, quiet footer and readable silhouette at both sizes."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "B05C",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B05 · Biển lãng quên / Nerissa\n\n- **B05C** · Kane đã lên bờ, lần đầu chủ động đỡ Kagari đang kiệt sức. Mặt nạ vỡ cạnh ấn V như giọt nước. Gợn sóng biến một dải phản quang thành rễ đen nổi sát mép phải.\n\nA quiet new SHORE beat. On the left, helmeted still-damaged Kane is firmly back ON LAND, his grounded boots higher on exposed grey shore stones than the waterline. For the first time HE initiates support: bent toward Kagari, one strong but gentle gauntleted hand supporting her elbow and the other if visible behind her shoulders. She is WORN OUT, leaning her weight into him, one knee dipping, normal brown eyes lowered beneath her smooth crimson human hood; no horns, faint breath. Neither attacking nor romantically posed. Camera at medium distance makes the two hands and genuine transferred weight clear. At their feet on damp dark shore, an identifiable part of Nerissa's cracked white PORCELAIN mask (the split runs vertically) lies broken beside ONE polished thumb-sized TEARDROP-SHAPED seal of antiqued silver, clear metal teardrop silhouette not a drop of water and not a letter. On FAR RIGHT black shallow water forms gentle receding ripples. One narrow silver reflected band naturally curls through those ripples and gradually becomes a BLACK GNARLED ROOT emerging close to the right frame edge, preparing the forest. Do not create a new whole forest yet. Garments hang heavy; stage reads as gratitude after a rescue. Grey cold air, first warm reflected blush of the shore, calm dark bottom space.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No physical Nerissa beside mask, no ghost, undamaged upright mask worn by actor, no separate party, child or dead character, no backslung duplicate bow, grand romantic or injured collapse, new floating seals, letters, UI or written numeral.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No physical Nerissa beside mask, no ghost, undamaged upright mask worn by actor, no separate party, child or dead character, no backslung duplicate bow, grand romantic or injured collapse, new floating seals, letters, UI or written numeral.",
+  "references": [
+    "candidates/AR1_B05B_r01.webp",
+    "candidates/AR1_B05A_r01.webp",
+    "candidates/AR1_L06_r01.webp",
+    "candidates/AR1_L01_r01.webp",
+    "candidates/AR1_L03_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "f2baf87e01ea6a757ef6272c82a9fa280c85825457878ff17e17a48407d2b77e",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "31728693f51333dc831de515c8a7525444c7baed6e76c4c3c58b19b4260ce77f",
+  "bytes": 498924,
+  "references_sha256": {
+    "candidates/AR1_B05B_r01.webp": "5c356d585d5e1a5a853bbb99060df4ca3f8dd9cfc8b1ea5c42bda948deb40046",
+    "candidates/AR1_B05A_r01.webp": "8ec82b6ab922946954521afbed1097df46e8ffe33c62055a7e1c399d08844e30",
+    "candidates/AR1_L06_r01.webp": "f413393826a4ef5f87f0cc058c359cb38e4fcf7a9c0093a20e8fd90a6c0265c2",
+    "candidates/AR1_L01_r01.webp": "01d8d888f477a56c5051343f8602067cf831e6a5ed021e252ee3d8ff120c1897",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: Kane actively supports fatigued Kagari; small teardrop seal beside broken porcelain and reflection bridges to black root on right."
+  }
+}

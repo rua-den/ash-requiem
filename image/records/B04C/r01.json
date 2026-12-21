@@ -1,0 +1,59 @@
+{
+  "id": "B04C",
+  "revision": "r01",
+  "prompt": "One original finished 16:9 cinematic keyframe for ASH REQUIEM. Painterly dark-fantasy game art with tangible 3D forms and the supplied game's readable silhouettes. Ruined pointed arches, chipped cold stone, fine falling ash, soot on dull metal, restrained leather sheen, long soft smoke layers. Deep plum charcoal shadows, desaturated ash-grey midtones, a narrow ember rim from upper right, warm bone highlights. One clear action, foreground framing, legible midground subject, receding landmark. Preserve the exact outfit seams, armor mass, hand dominance, face proportions, weapon length, damage, eyelines and light direction across cuts. Keep essential action inside central 80 percent and lower 16 percent quiet for subtitles. Deliver a clean plate, no writing, numbers, signature, border, HUD, logo, captions, collage, split panels, plastic gloss, neon cyberpunk, modern guns, modern city, gratuitous gore or unrelated characters. Avoid opaque smoke on hands, faces and weapon edges. Respect the specified shot size, physical contact and direction of travel.\n\n## B04 · Lò rèn địa ngục / Bragor\n\n- **B04C** · Bragor tháo găng trao ấn IV hình đe, chỉ vào vết kẹp của Nôi giống I02 dọc sống Requiem. Mặt thép nguội phản chiếu vòm gãy Veyr. Phản chiếu chiếm phần lớn khung để chuyển thành biển.\n\nCinematic end of the Forge. One BIG cold smooth steel surface fills roughly 55–65% of the lower/right image. It is the polished steel face of the anvil/forge slab: the actual edge with a few hairline metal marks makes its material unmistakable. Across its dark reflective plane appears one luminous inverted silhouette of the distinctly BROKEN pointed Veyr arch from the last reference, reflection dominant enough that the image could dissolve directly into a black sea later; no real water in the forge now. Along the upper-left/near strip, Bragor, still a huge bell-bodied smith, has REMOVED a heavy glove (empty glove rests on the stone). One newly bare, weathered artisan hand is offering Kane a thumb-sized antique bronze seal in the unmistakeable squat SHAPE of an anvil (not another full hammer/anvil). His other hand's index finger physically points at a very specific pair of shallow parallel CLAMP IMPRESSIONS along the inner spine groove of the real black Requiem which Kane supports across the cooling plate; the marks echo the old brass mechanical coffin shoulder-clamps of the Cradle from I02, but no actual coffin or soldier flashback should be drawn here. These are simple paired geometry dents NOT writing. Tool-worn bare hand, offer and gesture clear, Kane's metal gauntlet available to receive. Mild forge ember in one far background corner, rest cooled to scrim of ivory light. Don't let crowded hands obscure reflected arch. The hand offering, the finger teaching, the transition reflection are coherent within one still.\n\nNegative: No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No text, Roman numeral, unrelated circular emblem, pointed finger missing its target, seal floating, more than two Bragor hands, unremoved full metal glove holding anvil, separate flashback panel, no actual ocean already, no new boss or gore.",
+  "negative": "No text, numbers, watermark, captions, labels, extra props, split panels, HUD, modern city/guns, neon, plastic gloss, duplicate bodies/arms, unrelated characters or gratuitous gore. No text, Roman numeral, unrelated circular emblem, pointed finger missing its target, seal floating, more than two Bragor hands, unremoved full metal glove holding anvil, separate flashback panel, no actual ocean already, no new boss or gore.",
+  "references": [
+    "candidates/AR1_B04B_r01.webp",
+    "refs/bragor-B04A-r01.jpg",
+    "candidates/AR1_L03_r01.webp",
+    "candidates/AR1_I02_r01.webp",
+    "candidates/AR1_L04_r01.webp"
+  ],
+  "ref_rights": [
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance.",
+    "Original project-generated ASH REQUIEM I story cinematic reference or clearly named crop thereof; refer to original receipt for actual native base rig/accepted cinematic proposal and ancestor provenance."
+  ],
+  "generator": "ChatGPT ImageGen",
+  "generator_model": null,
+  "seed": null,
+  "source_commit": "7079ae92273aba351137e1fc3b6c00d9e08b92fa",
+  "master_sha256": "3c81801ee083d1b204544b0c46dfda6c18d3b03e3d4419c44d4adf73e8dbbee2",
+  "master_dimensions": [
+    1672,
+    941
+  ],
+  "source_crop_box": [
+    0,
+    0,
+    1672,
+    940
+  ],
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "sha256": "e947c21a2a55ba127a45a7cf774b228ec73b06b81c5967f33e8daaffddab41cc",
+  "bytes": 446588,
+  "references_sha256": {
+    "candidates/AR1_B04B_r01.webp": "980d664a39752fce664f3eb21ac587c99d69d0c61619fcd189fa7d437b024e76",
+    "refs/bragor-B04A-r01.jpg": "115525280ea7898a8b4f19f21959e835aeed60985eb2134f8bd40c6c0a9988a6",
+    "candidates/AR1_L03_r01.webp": "00977291a8d72450c42fe4214b0e86decdacad7bf0eed008b14cba9799cf9a4f",
+    "candidates/AR1_I02_r01.webp": "8139716acd78cae2630266c32a77fd4f207588e860734d8a706a04436ae5dd05",
+    "candidates/AR1_L04_r01.webp": "16e63d90dc36deeac73a6a83694a1e9defde1821b4ac3f197c9809d73f5b0ace"
+  },
+  "generator_version": null,
+  "generator_operator": "gpt-6.2-astra / max",
+  "generator_note": "ChatGPT ImageGen tool did not expose a renderer model name/version or seed.",
+  "rights": {
+    "source": "Authorized project references and produced cinematic locks explicitly listed and hashed; original illustration for ASH REQUIEM, not third-party stock art."
+  },
+  "qa": {
+    "result": "pass",
+    "checked_at": "Full 1920x1080 and 320x180, fitted to source visual continuity",
+    "notes": "Full/320: mail glove off; bare hands offer anvil IV and point at spine indentations; large broken Veyr arch reflection establishes sea cut."
+  }
+}
