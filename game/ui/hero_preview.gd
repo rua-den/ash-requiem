@@ -18,6 +18,16 @@ var player: Node
 var built := false
 var _pivot: Node3D
 var _active := true
+## Optional context for results (the main menu still previews the saved Lab fighter).
+var fighter_override: StringName = &""
+var skin_override: SkinDef
+
+func _fighter() -> CharacterDef:
+	var id := fighter_override if fighter_override != &"" else CharacterRegistry.resolve_id(CharacterRegistry.selected())
+	return CharacterRegistry.get_def(id)
+
+func _skin(def: CharacterDef) -> SkinDef:
+	return skin_override if skin_override != null else SkinRegistry.resolve(def)
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,8 +50,8 @@ func _build_after_frames() -> void:
 	if not is_inside_tree() or built:
 		return
 	# A model still streaming from the menu's worker thread: wait for it instead of blocking the frame.
-	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
-	var skin := SkinRegistry.resolve(def) if def != null else null
+	var def := _fighter()
+	var skin := _skin(def) if def != null else null
 	var waited := 0
 	while is_inside_tree() and not SkinRegistry.preload_ready(skin) and waited < PRELOAD_WAIT_FRAMES:
 		await get_tree().process_frame
@@ -68,7 +78,7 @@ func set_dimmed(dimmed: bool) -> void:
 	modulate = Color(0.42, 0.38, 0.4, 0.9) if dimmed else Color.WHITE
 
 func _build() -> void:
-	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
+	var def := _fighter()
 	if def == null:
 		return
 	var world := Node3D.new()
@@ -98,7 +108,7 @@ func _build() -> void:
 	player = (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	_pivot.add_child(player)
-	CharacterRegistry.apply_visual(player, def, SkinRegistry.resolve(def))
+	CharacterRegistry.apply_visual(player, def, _skin(def))
 	_pose_rest(player)
 	_start_idle(player)
 	for hidden in ["SwordTrail", "Motor/GuardShield", "Motor/ArmRig"]:

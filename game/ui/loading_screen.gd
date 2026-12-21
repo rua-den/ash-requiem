@@ -156,7 +156,7 @@ func _warm_weapons() -> void:
 ## The selected fighter's skin may stream a large model on its first frame (Kagari R34); load it here instead.
 func _warm_skin() -> void:
 	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
-	var skin := SkinRegistry.resolve(def) if def != null else null
+	var skin := VeyrChapter.skin() if PlaytestSession.is_campaign() else (SkinRegistry.resolve(def) if def != null else null)
 	if skin != null and skin.id == KagariR34Model.SKIN_ID:
 		KagariR34Model.preload_assets()
 	_stage = 3

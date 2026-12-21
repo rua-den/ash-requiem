@@ -100,6 +100,8 @@ func _ready() -> void:
 		_rng.randomize()
 	if not training and not PlaytestSession.endless and ResourceLoader.exists(ENCOUNTER_PATH):
 		encounter = load(ENCOUNTER_PATH) as AshEncounterDef
+		if PlaytestSession.is_campaign():
+			encounter = VeyrChapter.opening_encounter(encounter)
 	_build_world()
 	var warmup := AshVfxWarmup.new()
 	add_child(warmup)
@@ -167,9 +169,14 @@ func _ready() -> void:
 		player.connect("weapon_switch_denied", func(reason: String) -> void:
 			if hud != null and hud.has_method("weapon_denied"):
 				hud.weapon_denied(reason))
-	if player.has_method("set_loadout"):
-		player.set_loadout(WeaponRegistry.load_loadout())
-	character_kit = CharacterRegistry.apply_to(player, CharacterRegistry.selected())
+	if PlaytestSession.is_campaign():
+		if player.has_method("set_loadout"):
+			player.set_loadout(VeyrChapter.loadout())
+		character_kit = CharacterRegistry.apply_to(player, VeyrChapter.FIGHTER_ID, VeyrChapter.skin())
+	else:
+		if player.has_method("set_loadout"):
+			player.set_loadout(WeaponRegistry.load_loadout())
+		character_kit = CharacterRegistry.apply_to(player, CharacterRegistry.selected())
 	if character_kit != null:
 		character_kit.connect("ability_refused", func(_r: String) -> void:
 			if hud != null and hud.has_method("flash"):
@@ -219,7 +226,7 @@ func _ready() -> void:
 func _prepare_wave_one() -> void:
 	if hud != null and hud.has_method("show_controls_hint"):
 		hud.show_controls_hint()
-	if runner == null or PlaytestSession.intro_seen:
+	if runner == null or PlaytestSession.intro_seen or PlaytestSession.is_campaign():
 		return
 	PlaytestSession.intro_seen = true
 	wave_one_coach = AshWaveOneCoach.new()
@@ -433,6 +440,8 @@ func _finish(outcome: String) -> void:
 	_settlement.defer_writes = true
 	_last_summary = _settlement.summarize(outcome, elapsed, player, souls, grunts.size())
 	_settlement.add_defeat_context(_last_summary, wave)
+	if PlaytestSession.is_campaign():
+		_last_summary["chapter"] = VeyrChapter.ID
 	_present_results_deferred()
 
 func _present_results_deferred() -> void:
