@@ -126,8 +126,10 @@ func _clear_ready() -> void:
 func _fit_ready() -> void:
 	if not is_visible_in_tree() or not is_instance_valid(_body):
 		return
-	if _body.is_neutral_carry_pose() and _body.hand_attachment != null and _body.hand_attachment.is_inside_tree():
-		global_basis = _body.weapon_grip_basis(false)
+	var carry := _carry_hand.carry_weight() if is_instance_valid(_carry_hand) else (1.0 if _body.is_neutral_carry_pose() else 0.0)
+	var mount := get_parent_node_3d()
+	if carry > 0.0 and mount != null and _body.hand_attachment != null and _body.hand_attachment.is_inside_tree():
+		global_basis = HeldSwordPose.blend_grip(mount.global_basis * _rest_basis, _body.weapon_grip_basis(false), carry)
 		_fitted_ready = true
 	else:
 		_clear_ready()

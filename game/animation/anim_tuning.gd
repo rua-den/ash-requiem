@@ -82,3 +82,20 @@ static func blend_seconds(table: Dictionary, from_kind: StringName, to_kind: Str
 ## Clip speed that keeps the feet on the ground at `speed` m/s.
 static func pace_scale(clip: String, speed: float, fallback_pace: float, model_scale: float = 1.0) -> float:
 	return clampf(speed / (float(PACE.get(clip, fallback_pace)) * model_scale), PACE_SCALE_MIN, PACE_SCALE_MAX)
+
+## Two monotonic cubic segments cross the authored contact at the simulation
+## contact time. A shared harmonic-mean tangent avoids the old hard speed
+## change at contact; endpoints/strike fraction never move.
+static func lab_attack_fraction(elapsed: float, contact: float, total: float, strike: float, end: float) -> float:
+	var lead := strike / maxf(contact, 0.001)
+	var tail := (end - strike) / maxf(total - contact, 0.001)
+	var joined := 2.0 * lead * tail / maxf(lead + tail, 0.001)
+	if elapsed <= contact:
+		return _motion_segment(elapsed / maxf(contact, 0.001), 0.0, strike, lead * contact, joined * contact)
+	var dt := maxf(total - contact, 0.001)
+	return _motion_segment((elapsed - contact) / dt, strike, end, joined * dt, tail * dt)
+
+static func _motion_segment(t: float, start: float, finish: float, tangent_a: float, tangent_b: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	var smooth := t * t * (3.0 - 2.0 * t)
+	return lerpf(start, finish, smooth) + t * (1.0 - t) * (tangent_a * (1.0 - t) - tangent_b * t)

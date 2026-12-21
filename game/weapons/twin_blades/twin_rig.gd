@@ -159,8 +159,11 @@ func _fit_palm() -> void:
 	# The skeleton can publish its last update while the blade and attachments leave the arena.
 	if is_instance_valid(palm) and palm.is_inside_tree():
 		_held_blade.global_position = _model.palm_position(left)
-		if _model.is_neutral_carry_pose():
-			_held_blade.global_basis = _model.weapon_grip_basis(left)
+		var carry := _carry_hand.carry_weight() if is_instance_valid(_carry_hand) else (1.0 if _model.is_neutral_carry_pose() else 0.0)
+		var mount := _held_blade.get_parent_node_3d()
+		if carry > 0.0 and mount != null:
+			var authored := mount.global_basis * _blade_rest_basis
+			_held_blade.global_basis = HeldSwordPose.blend_grip(authored, _model.weapon_grip_basis(left), carry)
 			_fitted_carry = true
 		else:
 			_clear_carry_fit()

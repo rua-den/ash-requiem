@@ -113,6 +113,8 @@ var launcher_axis := Vector3.ZERO
 var launcher_off_axis := Vector3.ZERO
 var launcher_weight := 0.0
 var _launcher_override := false
+## Opt-in for exact Lab character assets; keeps other skins on their established clock.
+var phase_locked_lab_motion := false
 
 func setup(player: AnimationPlayer, owner_player: Node) -> void:
 	animation_player = player
@@ -317,15 +319,28 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	if runner == null or runner.current_action == null:
 		return false
 	var rows: Array = LAUNCH_POSES.get(style, LAUNCH_POSES[&"rising_cut"])
-	if not _launcher_override:
+	var authored_spec: Array = _spec_for("launcher") if label == "attack:launcher" else []
+	var authored := _first_active_clip(authored_spec) and animation_player.has_animation(authored_spec[0])
+	if not _launcher_override and not authored:
 		_play(idle_clip, K_ATTACK, 0.0, true)
 		animation_player.seek(0.0, true)
 		_launcher_override = true
-	_instance_id = -1
-	_step_layers("attack", 0.0)
 	var progress := launcher_progress(runner.current_action, float(runner.elapsed_ticks) / ActionRunner.TICKS_PER_SECOND)
 	var prepare := smoothstep(0.0, 0.18, progress) * (1.0 - smoothstep(0.18, LAUNCH_CONTACT, progress))
 	var rise := launcher_rise(progress)
+	var sweep := float(rows[3])
+	launcher_weight = maxf(prepare, rise) if not is_zero_approx(sweep) else 0.0
+	launcher_axis = Vector3(sweep, lerpf(-0.7, 0.92, rise), lerpf(0.45, 0.42, rise)).normalized()
+	launcher_off_axis = Vector3(-sweep, lerpf(-0.54, 0.84, rise), 0.54).normalized() if style == &"twin_rise" else Vector3.ZERO
+	if authored:
+		# The Lab skeleton clip owns the arm, chest and legs. The existing
+		# weapon-axis layer remains responsible only for the held prop.
+		pose_layer.clear_launcher()
+		_launcher_override = true
+		_attack(label)
+		return true
+	_instance_id = -1
+	_step_layers("attack", 0.0)
 	pose_layer.launcher_right = LAUNCH_CHAMBER * prepare + (rows[0] as Vector3) * rise
 	pose_layer.launcher_left = LAUNCH_OFF_CHAMBER * prepare + (rows[1] as Vector3) * rise
 	pose_layer.launcher_chest = 14.0 * prepare + float(rows[2]) * rise
@@ -338,10 +353,6 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	var left: bool = KICK_LEG.get(style, &"right") == &"left"
 	pose_layer.launcher_leg = Vector3.ZERO if left else kick
 	pose_layer.launcher_leg_left = kick if left else Vector3.ZERO
-	var sweep := float(rows[3])
-	launcher_weight = maxf(prepare, rise) if not is_zero_approx(sweep) else 0.0
-	launcher_axis = Vector3(sweep, lerpf(-0.7, 0.92, rise), lerpf(0.45, 0.42, rise)).normalized()
-	launcher_off_axis = Vector3(-sweep, lerpf(-0.54, 0.84, rise), 0.54).normalized() if style == &"twin_rise" else Vector3.ZERO
 	return true
 
 static func _kick_for(style: StringName, progress: float) -> Vector3:
@@ -380,6 +391,10 @@ func _rig_drives_attack() -> bool:
 	var def: Variant = _player.call("active_weapon")
 	return def != null and bool(def.get("rig_drives_attack"))
 
+## Optional Lab clip spec element 3 marks the artist's first-contact frame.
+static func _first_active_clip(spec: Array) -> bool:
+	return spec.size() > 3 and bool(spec[3])
+
 func _attack(label: String) -> void:
 	var runner: Variant = _player.get("action_runner")
 	var action: CombatAction = runner.get("current_action") as CombatAction if runner != null else null
@@ -398,7 +413,13 @@ func _attack(label: String) -> void:
 	var strike_t := 0.0
 	if action != null:
 		total = action.startup_seconds + action.active_seconds + action.recovery_seconds
-		strike_t = maxf(action.startup_seconds + action.active_seconds * 0.5, 0.001)
+		if _first_active_clip(spec):
+			# Lab markers refer to first active frame, not midpoint. Respect
+			# the exact simulation tick, including fractional authored windows.
+			var ticks: float = ActionRunner.TICKS_PER_SECOND
+			strike_t = maxf(1.0, ceilf(action.startup_seconds * ticks - 1e-6)) / ticks
+		else:
+			strike_t = maxf(action.startup_seconds + action.active_seconds * 0.5, 0.001)
 	if total <= 0.0:
 		_play(clip, K_ATTACK, 1.0)
 		return
@@ -406,6 +427,16 @@ func _attack(label: String) -> void:
 	var end: float = spec[2]
 	var fresh := current_clip != clip or instance != _instance_id or elapsed < _last_elapsed
 	_instance_id = instance
+	if phase_locked_lab_motion or _first_active_clip(spec):
+		if fresh:
+			_play(clip, K_ATTACK, 0.0, true)
+		var sample := AshAnimTuning.lab_attack_fraction(elapsed, strike_t, total, strike, end) * length
+		if fresh or not is_equal_approx(elapsed, _last_elapsed):
+			# Pose-only seek from the runner. No animation events, root motion,
+			# or second clock to catch up (including when hitstop freezes time).
+			animation_player.seek(clampf(sample, 0.0, length), true, true)
+		_last_elapsed = elapsed
+		return
 	var before := elapsed <= strike_t
 	var seg_clip := (strike * length) / strike_t if before else ((end - strike) * length) / maxf(total - strike_t, 0.001)
 	var target := strike * length * (elapsed / strike_t) if before else (strike + (end - strike) * ((elapsed - strike_t) / maxf(total - strike_t, 0.001))) * length
