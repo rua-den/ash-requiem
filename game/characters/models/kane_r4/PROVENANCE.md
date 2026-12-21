@@ -49,3 +49,8 @@ Original diffuse and roughness payloads were verified against that repository's 
 The stored PNG copies are resized to 512 × 512, 8 bits per channel, with source metadata removed.
 The leather and metal normals use OpenGL tangent-space convention. Linen and cape weave normals
 are derived from the scanned albedos. Scripts apply garment tint, stitch relief, wear and ORM packing.
+
+
+## Lip matte material pass
+
+The material pass is original ASH game work approved after a same-angle visual comparison. Its lossless linear RG weight map is generated from the JawPinned face skin surface's authored UVs and rest-space lip region. The R channel feathers the visible outer lip; G weights the closed-mouth crease across its UV charts. This is a procedural mask, not a copied, redrawn or recompressed face image. The shader samples the existing face albedo and emission, and discards outside the nonzero mask. The unchanged shared glTF material, skin geometry, face morphs, textures, animations and equipment remain the base. The mesh-instance overlay keeps every authored surface material in place, including their ordering. The UV support does not meet the eye and glint charts. It is used only by JawPinned, including its two Character Select previews.

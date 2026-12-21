@@ -29,6 +29,27 @@ func _rest_height(sk: Skeleton3D) -> float:
 		top = maxf(top, sk.get_bone_global_rest(i).origin.y)
 	return top
 
+func _jaw_lip_pass(player: Node) -> ShaderMaterial:
+	if not is_instance_valid(player):
+		return null
+	var preview := player.get_node_or_null("Motor/Body/CharModel") as KaneR4GraphiteModel
+	if preview == null:
+		return null
+	var face := preview.find_child("Kane_Face", true, false) as MeshInstance3D
+	if face == null or face.mesh == null:
+		return null
+	var authored := face.mesh.surface_get_material(0) as StandardMaterial3D
+	if authored == null or face.get_active_material(0) != authored or authored.next_pass != null:
+		return null
+	var lip := face.material_overlay as ShaderMaterial
+	if lip == null or lip.shader != KaneR4GraphiteModel.LIP_SHADER:
+		return null
+	if lip.get_shader_parameter("lip_weight_map") != KaneR4GraphiteModel.LIP_WEIGHT:
+		return null
+	if lip.get_shader_parameter("face_albedo") != authored.albedo_texture or lip.get_shader_parameter("face_emission") != authored.emission_texture:
+		return null
+	return lip
+
 func _run() -> void:
 	CharacterRegistry.config_path = CFG
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
@@ -192,8 +213,15 @@ func _run() -> void:
 	select.skin_next_buttons[0].pressed.emit()
 	await process_frame
 	_check(select.skin_labels[0].text.contains("KANE R4 · JAWPINNED") and SkinRegistry.selected_id(ronin) == &"kane_r4_graphite", "owner skin selectable in PLAY")
+	# The full figure and the cached card portrait are different SubViewport players.
+	var stage_lip := _jaw_lip_pass(select._preview_players[0])
+	var portrait_lip := _jaw_lip_pass(select._portrait_players[0])
+	_check(stage_lip != null, "selected JawPinned stage uses the authored face and local lip pass")
+	_check(portrait_lip != null and portrait_lip != stage_lip, "selected JawPinned portrait has its own lip pass")
+	_check(_jaw_lip_pass(select._portrait_players[1]) == null, "Kagari portrait outside JawPinned material scope")
 	select.skin_next_buttons[0].pressed.emit()
 	_check(select.skin_labels[0].text.contains("BLACKENED PLATE"), "cycle wraps")
+	_check(_jaw_lip_pass(select._preview_players[0]) == null and _jaw_lip_pass(select._portrait_players[0]) == null, "stock Kane stage and portrait have no lip pass")
 	SkinRegistry.unlock(&"ronin_chibi")
 	select.skin_next_buttons[0].pressed.emit()
 	await process_frame
