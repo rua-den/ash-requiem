@@ -53,8 +53,11 @@ func advance(ticks: int = 1) -> void:
 		if combo > 0 and tick - _combo_event_tick > config.combo_window_ticks:
 			combo = 0
 			_reset_route()
-		if points > 0.0 and tick - _last_event_tick > config.decay_grace_ticks:
+		var idle_ticks := tick - _last_event_tick
+		if points > 0.0 and idle_ticks > config.decay_grace_ticks:
 			var per_sec: float = config.decay_per_second_by_rank[mini(rank_index, config.decay_per_second_by_rank.size() - 1)]
+			if idle_ticks > config.idle_accel_ticks:
+				per_sec *= config.idle_accel_multiplier
 			var drain := minf(per_sec / TICKS_PER_SECOND, points)
 			points -= drain
 			totals["decayed"] += drain

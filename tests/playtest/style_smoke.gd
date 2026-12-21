@@ -209,13 +209,7 @@ func _run() -> void:
 	var idle_rank := idle.rank_index
 	idle.advance(60 * 15)
 	_check(idle.rank_index < idle_rank, "inactivity drops rank")
-	var idle_pts := idle.points
-	idle.advance(60 * 3)
-	var slow := StyleMeter.new(_flat_config())
-	slow.points = idle_pts
-	slow.rank_index = slow.config.rank_index_for(idle_pts)
-	slow.advance(60 * 3)
-	_check(idle.points <= slow.points, "long idle decays no slower than baseline")
+	_check_idle_acceleration()
 
 	var hurt := StyleMeter.new()
 	_play_varied(hurt, 40)
@@ -240,3 +234,65 @@ func _run() -> void:
 
 	print("STYLE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
+
+
+## Compare only acceleration: all three meters replay the same authored scoring history.
+## The delayed config comes from the real Slow Embers B fork.
+func _check_idle_acceleration() -> void:
+	var base_config := StyleConfig.new()
+	var plain_config := StyleConfig.new()
+	plain_config.idle_accel_multiplier = 1.0
+	var owned := SkillProfile.new()
+	owned.unlocked["pyre_slow_embers"] = "b"
+	var applied := SkillApplier.apply(owned, [], {&"style": base_config})
+	var delayed_config := applied[&"style"] as StyleConfig
+	_check(delayed_config.idle_accel_ticks == base_config.idle_accel_ticks + 60
+		and delayed_config.idle_accel_multiplier == base_config.idle_accel_multiplier
+		and delayed_config.decay_grace_ticks == base_config.decay_grace_ticks,
+		"Slow Embers B shifts only the authored acceleration threshold")
+
+	var stock := StyleMeter.new(base_config)
+	var plain := StyleMeter.new(plain_config)
+	var delayed := StyleMeter.new(delayed_config)
+	var meters: Array[StyleMeter] = [stock, plain, delayed]
+	for meter in meters:
+		meter.record(&"hit", &"style_idle_probe")
+		meter.record(&"dodge")
+		meter.record(&"perfect_guard")
+		meter.record(&"issen_true")
+		meter.record(&"kill")
+		meter.advance(base_config.idle_accel_ticks - 1)
+	_check(stock.snapshot() == plain.snapshot() and delayed.snapshot() == plain.snapshot(),
+		"same scoring history decays alike before the acceleration threshold")
+	for meter in meters:
+		meter.advance(1)
+	_check(stock.snapshot() == plain.snapshot() and delayed.snapshot() == plain.snapshot(),
+		"acceleration does not start on the threshold tick")
+
+	var before := stock.points
+	var per_tick := base_config.decay_per_second_by_rank[stock.rank_index] / StyleMeter.TICKS_PER_SECOND
+	for meter in meters:
+		meter.advance(1)
+	_check(before - stock.points > before - plain.points
+		and _near(before - stock.points, per_tick * base_config.idle_accel_multiplier)
+		and _near(before - plain.points, per_tick)
+		and delayed.snapshot() == plain.snapshot(),
+		"first tick past the threshold applies authored multiplier, but not with Slow Embers B or multiplier 1.0")
+
+	var until_delayed_threshold := delayed_config.idle_accel_ticks - delayed.tick
+	delayed.advance(until_delayed_threshold)
+	plain.advance(until_delayed_threshold)
+	_check(delayed.snapshot() == plain.snapshot(), "Slow Embers B remains unaccelerated through its later boundary")
+	before = delayed.points
+	per_tick = base_config.decay_per_second_by_rank[delayed.rank_index] / StyleMeter.TICKS_PER_SECOND
+	delayed.advance(1)
+	plain.advance(1)
+	_check(delayed.points < plain.points
+		and _near(before - delayed.points, per_tick * base_config.idle_accel_multiplier)
+		and _near(before - plain.points, per_tick),
+		"Slow Embers B resumes accelerated decay one tick after its later threshold")
+
+	delayed.record(&"hit", &"style_idle_resume")
+	before = delayed.points
+	delayed.advance(1)
+	_check(_near(delayed.points, before), "a fresh scoring event restarts the ordinary grace window")
