@@ -1,10 +1,19 @@
-# ASH REQUIEM • Design-only weapon rework
+# ASH REQUIEM · Combined weapon test
 
-This combined **test / review** branch is from . It does not change game balance, attack timing or hitboxes and is not a production merge.
+**Test branch only.** Both weapons are equipped, not library thumbnails. No changes to combat actions, balance, animation clips or hitboxes; neither main is modified.
 
-| Weapon | Included | Runtime status |
-|---|---|---|
-| Vesper · Requiem Blade | Owner-approved r02 test mesh and its four-file visual adapter, from . Original grip, reach/trail, rig and game shader hooks. | Equipped as the katana in this test branch. The separate Asset Lab blueprint iteration is not silently substituted here. |
-| Moon (formerly Radiant Fists r03) | [Standalone r03 review folder](radiant-fists/r03/README.md), both left/right gloves and fully separate shin and ankle/toe shells, from . Existing  ID and r03 asset paths stay unchanged. | Draft art only, not integrated or approved for runtime. The equipped gauntlets still use the stock game asset. |
+| Select in Loadout | Included visual | Fitting |
+| --- | --- | --- |
+| Vesper / katana | [Asset Lab Final Fit at 0233f985](https://github.com/rua-den/ash-asset-lab/commit/0233f9854442fbc400f9034327186b5fdbc255b9), GLB SHA-256 `7817d7ccaedc8c6bee38393f79506953122c2a8bae176da0472638176fc7f4c1` | Existing grip/trail adapter and six game shader materials retained. |
+| MOON / gauntlets | [MOON visual correction R01](https://github.com/rua-den/ash-asset-lab/tree/work/moon-visual-correction-r01), GLB SHA-256 `e2bd2cc0c9b2faf7f1312c9b75e61f1dc9324f819aa5a54ea49cedf5452a6f6f` | FistL/R on old FistModel, ShinL/R on ShinShell, FootL/R on FootShell. Both original character boots stay visible; when equipped on Ronin, only the two *old outer shin plates* hide and they return on switch. No replica boot, heel or sole. |
 
-Do not merge or copy either into production based on this design review branch.
+## Local test
+
+Open the project in Godot 4.8, let it import, then **F5 → TRAINING → Ronin → Loadout**. Select the katana and MOON in the two weapon slots, confirm, then **Tab** to switch (default keyboard binding). With MOON active, press light attack at successive combo links to see jab, cross, kick and spin finisher; then run and jump. Set the game keyboard bindings as usual. No Blender build, asset ZIP or release download is required.
+
+## Scope of verification
+
+Both GLBs were exercised by the Linux Godot 4.8 headless fixture and MOON was also captured natively in Compatibility rendering. Native material inspection takes stills with VFX hidden only during that shot; the standalone game does not suppress combat effects.
+
+Reproduce the mount check with `godot --headless --path . --script res://tests/playtest/moon_mounts_smoke.gd`. Scope also included existing gear fit, gauntlet body/chain, weapon content/visual/switch plus a Vesper Final Fit comparison. This is not full production QA, a Windows/FPS signoff or an exact art match. In 225 sampled native MOON poses, a few triangle surface pairs touched at the right ankle and left fist/shin; no guarantee of globally clip-free animation. See the asset branch for the reviewed visuals.
+

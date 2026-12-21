@@ -51,6 +51,23 @@ var _shin_mounts: Array[BoneAttachment3D] = []
 var _boot_frames: Array[Transform3D] = []
 var _shin_frames: Array[Transform3D] = []
 
+var _covered_stock_greaves: Dictionary = {}
+
+const MOON_ART := preload("res://game/weapons/gauntlets/moon.glb")
+
+## Keep the existing six fitting origins. Rigid subparts (claws, thumb, knee, instep)
+## retain their authored pivots and PBR surfaces; never add a second body, boot or skeleton.
+func _mount_moon(anchor: Node3D, part_name: StringName) -> void:
+	var source := MOON_ART.instantiate()
+	var part := source.find_child(String(part_name), true, false) as MeshInstance3D
+	assert(part != null and part.transform.is_equal_approx(Transform3D.IDENTITY))
+	part.owner = null
+	for child in part.find_children("*", "", true, false):
+		child.owner = null
+	part.get_parent().remove_child(part)
+	anchor.add_child(part)
+	source.free()
+
 func _ready() -> void:
 	process_priority = 1200 # Apply the fit to the current skeletal pose after the model's mount update.
 	_left = has_node("LArm/LFore/LHand")
@@ -67,13 +84,10 @@ func on_equipped(player: Node) -> void:
 	visible = true
 
 func _restyle() -> void:
-	var steel: Material = AshWeaponModel.make_material(&"steel", FIST_SPEC, 0.0, 1.0)
-	var trim: Material = AshWeaponModel.make_material(&"accent", FIST_SPEC, 0.0, 1.0)
-	var leather: Material = AshWeaponModel.make_material(&"wood", FIST_SPEC, 0.0, 1.0)
 	for side: String in ["L", "R"]:
 		var pivot := get_node_or_null("Greave" + side) as Node3D
 		if pivot != null:
-			_build_greave(pivot, steel, trim)
+			_build_greave(pivot)
 	var hand: Node3D = get_node("LArm/LFore/LHand") as Node3D if _left else self
 	var halo := hand.get_node("Halo") as MeshInstance3D
 	var sphere := SphereMesh.new()
@@ -92,41 +106,9 @@ func _restyle() -> void:
 		var part: Node = hand.get_node(old)
 		hand.remove_child(part)
 		part.queue_free()
-	_build_fist(steel, trim, leather, AshWeaponModel.make_material(&"gem", EDGE_SPEC, 0.0, 1.0))
+	_mount_moon(_fist, &"FistL" if _left else &"FistR")
 
-func _build_fist(steel: Material, trim: Material, leather: Material, edge: Material) -> void:
-	var turn := Vector3(0.0, 0.0, PI * 0.5)
-	# Short octagonal vambrace, beveled cuff and padded palm cover the wrist and hand.
-	_add(_fist, "Vambrace", _cylinder(0.050, 0.042, 0.124, 8), Vector3(-0.106, 0, 0), turn, steel, Vector3(0.86, 1, 1.08))
-	_add(_fist, "CuffBevel", _cylinder(0.050, 0.048, 0.012, 8), Vector3(-0.051, 0, 0), turn, trim, Vector3(0.87, 1, 1.08))
-	_add(_fist, "Glove", _sphere(0.061, 12), Vector3(0.001, -0.006, 0), Vector3.ZERO, leather, Vector3(1.13, 0.61, 0.86))
-	# Three overlapping facets over the back of the hand, from the cuff to the knuckles.
-	var panel := _cylinder(0.052, 0.039, 0.038, 6)
-	for index: int in 3:
-		_add(_fist, "HandPlate%d" % index, panel, Vector3(-0.037 + index * 0.034, 0.028, 0), turn, steel, Vector3(0.37, 1.10, 1.0))
-	var joint := _sphere(0.019, 8)
-	for index: int in 4:
-		var z: float = (float(index) - 1.5) * 0.026
-		_add(_fist, "Knuckle%d" % index, joint, Vector3(0.063 - absf(z) * 0.18, 0.015, z), Vector3.ZERO, steel, Vector3(1.45, 0.85, 0.8))
-	_add(_fist, "ThumbPlate", joint, Vector3(-0.006, -0.014, 0.049 if _left else -0.049), Vector3.ZERO, steel, Vector3(1.37, 0.83, 0.65))
-	_add(_fist, "HandRidge", _cylinder(0.005, 0.005, 0.067, 5), Vector3(0.005, 0.05, 0), turn, edge)
-	# Tall flared cuff fins (the gauntlet's silhouette from the combat camera) with a violet edge line down each.
-	var fin := _cylinder(0.003, 0.05, 0.1, 4)
-	for side: float in [-1.0, 1.0]:
-		_add(_fist, "CuffFin", fin, Vector3(-0.1, 0.045, 0.036 * side), Vector3(side * 0.18, 0, 0.42), steel, Vector3(0.8, 1, 0.22))
-		_add(_fist, "FinEdge", _cylinder(0.0025, 0.0025, 0.1, 4), Vector3(-0.088, 0.047, 0.045 * side), Vector3(side * 0.18, 0, 0.42), edge)
-		_add(_fist, "VambraceEdge", _cylinder(0.0028, 0.0028, 0.115, 4), Vector3(-0.106, 0.002, 0.046 * side), turn, edge)
-	_add(_fist, "CuffRing", _cylinder(0.054, 0.052, 0.008, 8), Vector3(-0.047, 0, 0), turn, edge, Vector3(0.87, 1, 1.08))
-	# Knuckle spikes (reach stays inside FIST_EXTENT + trail margin) and back-of-hand thorns.
-	var spike := _cylinder(0.0, 0.013, 0.042, 5)
-	for index: int in 4:
-		var z: float = (float(index) - 1.5) * 0.026
-		_add(_fist, "KnuckleSpike%d" % index, spike, Vector3(0.081 - absf(z) * 0.2, 0.017, z), Vector3(0, 0, -PI * 0.5), steel, Vector3(1, 1, 1.0 + 0.25 * (1.0 - absf(z) * 15.0)))
-	var thorn := _cylinder(0.0, 0.01, 0.034, 4)
-	for index: int in 3:
-		_add(_fist, "Thorn%d" % index, thorn, Vector3(-0.037 + index * 0.034, 0.066, 0), Vector3(0, 0, 0.5), steel)
-
-func _build_greave(pivot: Node3D, steel: Material, trim: Material) -> void:
+func _build_greave(pivot: Node3D) -> void:
 	for part: String in GREAVE_PARTS:
 		pivot.get_node(part).queue_free()
 	var shin := Node3D.new()
@@ -140,14 +122,9 @@ func _build_greave(pivot: Node3D, steel: Material, trim: Material) -> void:
 	foot.rotation.y = PI
 	pivot.add_child(foot)
 	_foot_shells.append(foot)
-	# Curved, beveled front shield with a narrow highlight. The underlying boot stays apparent at the cuff.
-	var armor := _cylinder(0.084, 0.052, 0.364, 7)
-	_add(shin, "CalfPlate", armor, Vector3(0, -0.213, 0.064), Vector3.ZERO, steel, Vector3(0.91, 1, 0.59))
-	_add(shin, "KneeLame", _sphere(0.076, 8), Vector3(0, -0.039, 0.073), Vector3.ZERO, steel, Vector3(1.0, 0.72, 0.59))
-	_add(shin, "CalfRidge", _cylinder(0.004, 0.003, 0.268, 5), Vector3(0, -0.212, 0.103), Vector3(-0.066, 0, 0), trim)
-	_add(shin, "AnkleLame", _cylinder(0.057, 0.053, 0.035, 7), Vector3(0, -0.392, 0.072), Vector3.ZERO, steel, Vector3(1.0, 1, 0.62))
-	_add(foot, "FootPlate", _sphere(0.056, 8), Vector3(0, -0.024, 0.106), Vector3.ZERO, steel, Vector3(1.01, 0.48, 1.41))
-	_add(foot, "ToeLame", _sphere(0.044, 8), Vector3(0, -0.039, 0.16), Vector3.ZERO, steel, Vector3(1.1, 0.37, 0.73))
+	var side := "L" if pivot.name == &"GreaveL" else "R"
+	_mount_moon(shin, StringName("Shin" + side))
+	_mount_moon(foot, StringName("Foot" + side))
 	var glow := pivot.get_node("FootGlow") as MeshInstance3D
 	glow.reparent(foot, false)
 	glow.position = Vector3(0, -0.065, 0.068)
@@ -166,7 +143,20 @@ func _sphere(radius: float, sides: int) -> SphereMesh:
 	sphere.rings = 4
 	return sphere
 
+# MOON replaces the stock *outer calf plates*, not the character's leg or boots.
+# Store each exact mesh's prior visibility and restore it on switch, replacement, or teardown.
+func _restore_stock_greaves() -> void:
+	for id: int in _covered_stock_greaves:
+		var piece := instance_from_id(id) as MeshInstance3D
+		if is_instance_valid(piece):
+			piece.visible = bool(_covered_stock_greaves[id])
+	_covered_stock_greaves.clear()
+
+func _exit_tree() -> void:
+	_restore_stock_greaves()
+
 func _bind_fitted_armor(model: SkeletalCharacterModel) -> void:
+	_restore_stock_greaves()
 	if is_instance_valid(_model) and _model.skeleton != null and _model.skeleton.skeleton_updated.is_connected(_apply_fitted_armor):
 		_model.skeleton.skeleton_updated.disconnect(_apply_fitted_armor)
 	_model = model
@@ -178,6 +168,14 @@ func _bind_fitted_armor(model: SkeletalCharacterModel) -> void:
 	if _model == null or _model.skeleton == null:
 		return
 	var skeleton: Skeleton3D = _model.skeleton
+	if _left:
+		var kit := skeleton.get_node_or_null("AshArmorKit")
+		if kit != null:
+			for key in ["greave_l/Mesh","greave_r/Mesh"]:
+				var piece := kit.get_node_or_null(key) as MeshInstance3D
+				if piece != null:
+					_covered_stock_greaves[piece.get_instance_id()] = piece.visible
+					piece.visible = false
 	var side: String = "l" if _left else "r"
 	var hand: int = skeleton.find_bone("hand_" + side)
 	if hand >= 0:
