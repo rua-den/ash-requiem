@@ -96,7 +96,8 @@ func _settle_economy(summary: Dictionary, souls: AshSoulDirector, enemies_alive:
 	var staged := SkillProfile.new()
 	staged.cinders = profile.cinders
 	staged.mastery_xp = profile.mastery_xp.duplicate()
-	var report := _mastery.settle(staged, won, String(summary.get("rank", "D")), null, VowRun.multiplier())
+	var bank_rank := _style.banking_rank(String(summary.get("rank", "D")))
+	var report := _mastery.settle(staged, won, bank_rank, null, VowRun.multiplier())
 	if report.is_empty():
 		return
 	var target := SkillProfile.config_path

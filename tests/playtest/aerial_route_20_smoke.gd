@@ -1,108 +1,125 @@
-extends SceneTree
+extends SmokeBase
 
-# Headless P4-F06 reliability run: ground opener -> launcher -> air continuation -> slam, 20 consecutive times
-# with one player and a fresh grunt each time. Fixed 60 FPS runner only (no render-rate matrix).
-#   godot --headless --path . --script res://tests/playtest/aerial_route_20_smoke.gd
-
-const GRUNT := preload("res://game/enemy/grunt.tscn")
-const KEY_J := 74
-const KEY_O := 79
-const KEY_I := 73
+## P4-F06: 20 consecutive stock Katana routes in Training, all on the same player.
+## run_smokes.py uses headless fixed stepping at 60; this is not a native render-rate or play-feel test.
+const ARENA := preload("res://game/playtest/playtest_arena.tscn")
 const ROUTES := 20
 
-var _fail := 0
+var _arena: Node3D
 var _player: Node3D
 
-func _check(ok: bool, msg: String) -> void:
-	if not ok:
-		print("FAIL " + msg)
-		_fail += 1
-
-func _step(n: int) -> void:
-	for i in n:
-		await physics_frame
-
-func _initialize() -> void:
-	call_deferred("_run")
-
-func _floor() -> void:
-	var body := StaticBody3D.new()
-	body.collision_layer = 1
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(100, 1, 100)
-	shape.shape = box
-	body.add_child(shape)
-	body.position = Vector3(0, -0.5, 0)
-	root.add_child(body)
-
-func _key(code: int, pressed: bool) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = code as Key
-	event.keycode = code as Key
-	event.pressed = pressed
-	_player.collector.accept_input_event(event)
-
-func _tap(code: int) -> void:
-	_key(code, true)
-	_key(code, false)
-
-func _wait_until(cond: Callable, max_frames: int) -> int:
-	for i in max_frames:
-		if cond.call():
-			return i
-		await physics_frame
-	return -1
-
 func _run() -> void:
-	_floor()
-	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate() as Node3D
-	root.add_child(_player)
-	await _step(8)
+	IsolatedUserConfig.begin("aerial_route_20")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	PlaytestSession.intro_seen = true
+	PlaytestSession.tutorial = false
+	PlaytestSession.fixed_seed = 16904
+	CharacterRegistry.select(&"ronin")
+	_arena = ARENA.instantiate() as Node3D
+	root.add_child(_arena)
+	current_scene = _arena
+	# Disable only the arena's automatic Training spawns; camera, input, motor and live enemies still tick.
+	_arena.set_physics_process(false)
+	_player = _arena.player
+	await _frames(24)
+	var loaded: bool = _player.set_loadout(WeaponRegistry.build_loadout([&"katana"]))
+	_check(loaded and _player.active_weapon().id == &"katana", "stock Katana equipped")
+	await _frames(3)
 	var successes := 0
-	for n in ROUTES:
-		var ok := await _route(n)
-		if ok:
+	if _failures.is_empty():
+		for n in ROUTES:
+			if not await _route(n + 1):
+				break
 			successes += 1
-		else:
-			break
-	print("aerial route reliability: %d/%d consecutive successes, %d failure(s)" % [successes, ROUTES, _fail])
-	_check(successes == ROUTES, "all %d consecutive routes succeed" % ROUTES)
-	quit(1 if _fail > 0 else 0)
+	_check(successes == ROUTES, "%d/%d consecutive grounded J → tap O → Space → air J×2 → I → recovery" % [successes, ROUTES])
+	_arena.queue_free()
+	await _frames(8)
+	IsolatedUserConfig.end()
+	print("aerial route reliability: %d/%d consecutive successes" % [successes, ROUTES])
+	_finish("aerial_route_20")
 
-func _route(n: int) -> bool:
-	var tag := "route %d" % (n + 1)
-	var at: Vector3 = _player.motor.global_position
-	var grunt := GRUNT.instantiate() as AshGrunt
-	root.add_child(grunt)
-	grunt.global_position = at + Vector3(0, 0, -1.3)
-	grunt.setup(null, null, 900 + n, 30.0)
-	var rec := grunt.get_node("HitReceiver") as HitReceiver
-	rec.max_health = 100000.0
-	rec.reset_health()
-	await _step(4)
-	var before_fail := _fail
-	_key(KEY_O, true)
-	var lifted := await _wait_until(func() -> bool: return grunt.is_airborne(), 40)
-	_check(lifted >= 0, "%s: launcher lifts the grunt" % tag)
-	var jumped := await _wait_until(func() -> bool: return _player.motor.global_position.y > 1.3, 30)
-	_check(jumped >= 0, "%s: player follows into the air" % tag)
-	_key(KEY_O, false)
-	var hp: float = rec.health
-	_tap(KEY_J)
-	await _step(10)
-	_tap(KEY_J)
-	await _step(12)
-	_check(rec.health < hp, "%s: air chain damages the grunt" % tag)
-	_check(grunt.is_airborne(), "%s: grunt still suspended after the air chain" % tag)
-	_tap(KEY_I)
-	var started := await _wait_until(func() -> bool: return _player.get_state_label() == "slam", 24)
-	_check(started >= 0, "%s: slam starts" % tag)
-	var landed := await _wait_until(func() -> bool: return _player.motor.is_on_floor(), 90)
-	_check(landed >= 0, "%s: slam lands" % tag)
-	await _step(45)
-	_check(_player.action_runner.current_action == null and not _player._aerial.slam_active and not _player._aerial.airborne, "%s: clean ground state after recovery" % tag)
-	grunt.queue_free()
-	await _step(2)
-	# let relaunch immunity and the previous victim's get-up pass for the next fresh grunt
-	return _fail == before_fail
+func _device_tap(code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+
+func _wait_until(condition: Callable, max_ticks: int) -> int:
+	for tick in max_ticks:
+		if condition.call():
+			return tick
+		await physics_frame
+	return max_ticks if condition.call() else -1
+
+func _route(number: int) -> bool:
+	var tag := "route %d" % number
+	var before_failures := _failures.size()
+	var motor: AshPlayerMotor = _player.motor
+	var runner: ActionRunner = _player.action_runner
+	var aerial: AshPlayerAerial = _player._aerial
+	var pos := motor.global_position
+	var forward := motor.facing
+	forward.y = 0.0
+	var target := _arena.spawn_enemy(&"grunt", Vector3(pos.x, 0.0, pos.z) + forward.normalized() * 1.3) as AshGrunt
+	var receiver := target.get_node("HitReceiver") as HitReceiver
+	# Keep one target alive for all five authentic contacts; no fake hits or timing changes.
+	receiver.max_health = 100000.0
+	receiver.reset_health()
+	await _frames(5)
+	var before_launches := aerial.launchers
+	var before_follows := aerial.follow_jumps
+	var before_jumps := aerial.jumps
+	var before_slams := aerial.slams
+	var before_dives := aerial.dives
+
+	_check(motor.is_on_floor() and runner.current_action == null and receiver.hit_count == 0, tag + ": starts fresh and grounded")
+	_device_tap(KEY_J)
+	var ground_hit := await _wait_until(func() -> bool: return receiver.hit_count > 0, 45)
+	_check(ground_hit >= 0 and motor.is_on_floor() and not target.is_airborne() and receiver.hit_count == 1
+		and runner.current_action_id == &"light_opener"
+		and int(receiver.last_event.get("attack_instance", -1)) == runner.instance_id, tag + ": grounded J connects before launcher")
+	var neutral := await _wait_until(func() -> bool: return runner.current_action == null, 80)
+	_check(neutral >= 0, tag + ": grounded opener recovers")
+
+	_device_tap(KEY_O)
+	await _frames(2)
+	_check(runner.current_action_id == &"launcher" and aerial.launchers == before_launches + 1
+		and not _player.collector.get_held(&"launcher") and motor.is_on_floor() and not target.is_airborne()
+		and aerial.follow_jumps == before_follows, tag + ": tap O released before the hit and before Space")
+	_device_tap(KEY_SPACE)
+	var lifted := await _wait_until(func() -> bool: return target.is_airborne(), 38)
+	_check(lifted >= 0 and receiver.hit_count == 2, tag + ": one launcher hit lifts the living target")
+	var followed := await _wait_until(func() -> bool: return aerial.follow_jumps > before_follows, 38)
+	_check(followed >= 0 and aerial.follow_jumps == before_follows + 1 and aerial.jumps == before_jumps
+		and aerial.airborne and target.is_airborne(), tag + ": buffered Space follows the lift once, not a neutral jump")
+
+	var pre_air_hits := receiver.hit_count
+	_device_tap(KEY_J)
+	await _frames(10)
+	_device_tap(KEY_J)
+	await _frames(12)
+	_check(receiver.hit_count == pre_air_hits + 2 and aerial.airborne and target.is_airborne(),
+		tag + ": both air lights hit while both bodies are airborne")
+
+	var pre_slam_hits := receiver.hit_count
+	_device_tap(KEY_I)
+	var slam := await _wait_until(func() -> bool: return runner.current_action_id == &"slam" and aerial.slam_active, 30)
+	var landed := await _wait_until(func() -> bool: return aerial.slams > before_slams, 100)
+	_check(slam >= 0 and landed >= 0 and motor.is_on_floor()
+		and aerial.slams == before_slams + 1 and aerial.dives == before_dives,
+		tag + ": I starts a slam and lands once, not a heavy dive")
+	_check(receiver.hit_count == pre_slam_hits + 1 and aerial.last_slam_events.size() == 1
+		and int(aerial.last_slam_events[0].get("receiver_id", -1)) == receiver.receiver_id,
+		tag + ": landing shockwave hits this target exactly once")
+
+	var recovered := await _wait_until(func() -> bool:
+		return (motor.is_on_floor() and runner.current_action == null and not aerial.slam_active
+			and not aerial.airborne and not target.is_airborne()), 100)
+	_check(recovered >= 0 and aerial.follow_jumps == before_follows + 1 and aerial.jumps == before_jumps,
+		tag + ": clean grounded recovery and no second takeoff")
+	_arena.despawn_enemy(target)
+	await _frames(6)
+	return _failures.size() == before_failures
