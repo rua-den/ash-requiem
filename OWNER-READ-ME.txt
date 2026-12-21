@@ -1,0 +1,20 @@
+ASH REQUIEM — Bàn giao và quyền push của agent
+Cập nhật theo quyết định của chủ repo ngày 21/12/2026.
+
+Agent điều phối được push bản Dev đã chốt lên GitHub main sau khi đúng
+candidate đã qua validator, bộ regression Linux đầy đủ và review độc lập
+không còn blocker. Không cần chờ chủ repo chạy lệnh push. Quyết định này
+thay phần "chỉ chủ repo push" trước đây trong phạm vi trên; không áp dụng
+cho thay đổi chưa duyệt, nhánh của người khác, tag hay release.
+
+Trước push: lấy lại SHA origin/main, kiểm tra CI và quarantine, lưu SHA/tree
+của bản đã test, và chỉ cập nhật fast-forward. Nếu main đã tiến hoặc có
+blocker, dừng và đối chiếu lại; không force-push, reset hay lách branch
+protection. Nếu GitHub tạo SHA mới để phát hành, đối chiếu tree gameplay với
+bản đã test và ghi riêng thay đổi tài liệu.
+
+Sau push: xác nhận SHA thật trên GitHub, theo dõi CI của chính SHA đó và ghi
+kết quả cùng giới hạn. Nếu CI đỏ, giữ log, dừng các lượt push khác và báo
+ngay, không tự xóa lịch sử hay đánh dấu PASS. Linux PASS không thay test
+Windows khi một gate yêu cầu; số test xanh không tự tăng PROJECT_STATUS.json.
+Bản Design chưa được duyệt tích hợp vẫn nằm ở nhánh riêng.
