@@ -20,12 +20,14 @@ const VESPER_LIGHT := {
 const MOON_RISE := ["KGR_Kick_Rising_V1", 15.0 / 35.0, 1.0, true]
 
 func _spec_for(action_id: String) -> Array:
-	var spec: Array = STRIKES.get(StringName(action_id), [])
-	var weapon: WeaponDef = _player.call("active_weapon") as WeaponDef if _player != null else null
-	if weapon != null and weapon.id == &"katana":
-		spec = VESPER_RISE if action_id == "launcher" else VESPER_LIGHT.get(StringName(action_id), [])
-	elif action_id == "launcher" and _launcher_style("attack:launcher") == &"high_kick":
-		spec = MOON_RISE
+	var key := StringName(action_id)
+	var spec: Array = STRIKES.get(key, VESPER_LIGHT.get(key, []))
+	if key == &"launcher":
+		match _launcher_style("attack:launcher"):
+			&"rising_cut":
+				spec = VESPER_RISE
+			&"high_kick":
+				spec = MOON_RISE
 	if not spec.is_empty() and animation_player.has_animation(spec[0]):
 		return spec
 	return super._spec_for(action_id)
