@@ -20,6 +20,7 @@ func _run() -> void:
 	input_target = player
 	await _select(&"kagari_r34")
 	_check(model is KagariR34Model and model.animator is KagariR34Animator, "R34 uses the Lab skin-specific presenter")
+	_check_moon_toes("ready")
 	_tap(KEY_J)
 	await _visit(&"gauntlets_light_1", "KGR_Punch_Lead_V1", 8.0 / 30.0, &"hand_l", true)
 	_tap(KEY_J)
@@ -96,4 +97,26 @@ func _visit(action: StringName, clip: String, contact_s: float, limb: StringName
 		if limb in [&"hand_l", &"hand_r"]:
 			_check(forward_lead > 0.16, "%s %s leads during active window (%.2fm)" % [action, limb, forward_lead])
 	if min_lift > 0.0:
+		_check_moon_toes(String(action))
 		_check(high - base > min_lift and support_height < 0.18, "%s right foot lifted while left plants (%.2fm / %.2fm)" % [action, high, support_height])
+
+## Bring the live rigid toe plate back to the skeleton's rest frame. The leather
+## cap on this R34 source reaches 0.201 m forward from either ankle. Allow 8 mm
+## for the added metal thickness rather than letting an unseated ornament hover.
+func _check_moon_toes(label: String) -> void:
+	for side: String in ["l", "r"]:
+		var toe: MeshInstance3D
+		for candidate: Node in player.find_children("Foot" + side.to_upper(), "MeshInstance3D", true, false):
+			if (candidate as MeshInstance3D).is_visible_in_tree():
+				toe = candidate as MeshInstance3D
+				break
+		var bone := model.skeleton.get_node_or_null("Wearable_ball_" + side) as BoneAttachment3D
+		_check(toe != null and bone != null and toe.is_visible_in_tree(), "%s %s visible MOON toe plate" % [label, side])
+		if toe == null or bone == null:
+			continue
+		var rest := model.skeleton.get_bone_global_rest(bone.bone_idx)
+		var to_rest := rest * bone.global_transform.affine_inverse() * toe.global_transform
+		var bounds := to_rest * toe.get_aabb()
+		var ankle := model.skeleton.get_bone_global_rest(model.skeleton.find_bone("foot_" + side))
+		var toe_end := bounds.end.z - ankle.origin.z
+		_check(toe_end >= 0.186 and toe_end <= 0.209, "%s %s toe plate tracks leather cap (%.3f m)" % [label, side, toe_end])
