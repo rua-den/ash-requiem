@@ -1,10 +1,11 @@
 class_name PlaytestSession
 extends RefCounted
 
-enum Mode { PLAY, TRAINING, LAB }
+enum Mode { PLAY, TRAINING, LAB, CAMPAIGN }
 
 const MENU_SCENE := "res://game/ui/main_menu.tscn"
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
+const CAMPAIGN_INTRO_SCENE := "res://game/campaign/veyr_intro.tscn"
 
 static var mode: int = Mode.PLAY
 ## PLAY runs the Combat Lab encounter unless this is set (endless waves).
@@ -26,6 +27,9 @@ static func consume_challenge_setup() -> bool:
 static func is_lab() -> bool:
 	return mode == Mode.LAB
 
+static func is_campaign() -> bool:
+	return mode == Mode.CAMPAIGN
+
 ## Both practice modes skip SkillRuntime, settlement and records; Tutorial remains TRAINING.
 static func is_training() -> bool:
 	return mode == Mode.TRAINING or is_lab()
@@ -36,4 +40,6 @@ static func mode_title(p_mode: int) -> String:
 			return "TRAINING"
 		Mode.LAB:
 			return "COMBAT LAB"
+		Mode.CAMPAIGN:
+			return "CAMPAIGN · VEYR"
 	return "ENDLESS" if endless else "THE LAB"

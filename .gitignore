@@ -16,3 +16,7 @@ Thumbs.db
 
 # Agent scratch: captures, previews, temp outputs (never committed)
 /.agent-work/
+
+# Provisional voiced cutscene is provisioned only for authorized private exports.
+/game/campaign/media/
+/game/campaign/plates/*.webp.import

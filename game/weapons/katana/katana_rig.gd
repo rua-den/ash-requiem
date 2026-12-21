@@ -33,8 +33,11 @@ const FLARE_DECAY := 4.0
 var model: Node3D
 var _flare := 0.0
 
+func _build_model() -> Node3D:
+	return AshKatanaMesh.build(SPEC)
+
 func _ready() -> void:
-	model = AshKatanaMesh.build(SPEC)
+	model = _build_model()
 	add_child(model)
 	var model_tip := model.get_node_or_null("Tip") as Node3D
 	if model_tip == null:

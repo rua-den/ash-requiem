@@ -74,10 +74,10 @@ func _note_vows(summary: Dictionary, player: Node) -> void:
 	summary["vow_multiplier"] = VowRun.multiplier()
 	summary["loadout_hash"] = VowRun.loadout_hash(base)
 
-## Local best-score board (never in Training): enters a qualifying run into the
+## Local best-score board (never in practice or Campaign): enters a qualifying run into the
 ## Lab or Endless board and adds `summary["record"]` = {board, place, is_new_best, best_before, best}.
 func _settle_records(summary: Dictionary) -> void:
-	if PlaytestSession.is_training():
+	if PlaytestSession.is_training() or PlaytestSession.is_campaign():
 		return
 	var board := RunRecords.BOARD_ENDLESS if PlaytestSession.endless else RunRecords.BOARD_LAB
 	var record := RunRecords.settle(board, summary, String(CharacterRegistry.selected()), _pending_writes if defer_writes else null)

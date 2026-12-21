@@ -1,0 +1,23 @@
+# Veyr runtime plates
+
+Exact byte copies of the active canon shots in the [story manifest](../../image/manifest.json) at base `3be381be69529e13307d6775a299179aaa14031c`. The original `image/` archive intentionally has `.gdignore`. Only these runtime plates are copied for import and export.
+
+| ID | Canon source | SHA-256 |
+|---|---|---|
+| I01 | [`AR1_I01_r01.webp`](../../image/frames/intro/AR1_I01_r01.webp) | `ed40c08c6b5a6959246ab8e1de1d84a0010fdb31de9b1f14fd1ded0cb74efc0a` |
+| I02 | [`AR1_I02_r01.webp`](../../image/frames/intro/AR1_I02_r01.webp) | `8139716acd78cae2630266c32a77fd4f207588e860734d8a706a04436ae5dd05` |
+| I03 | [`AR1_I03_r01.webp`](../../image/frames/intro/AR1_I03_r01.webp) | `73b413763e7ee572d78c2f99255b2f0bbcdf7ccf93f161d245b0c8fbcf43fd7b` |
+| I04 | [`AR1_I04_r01.webp`](../../image/frames/intro/AR1_I04_r01.webp) | `cd02aa48fc13838096fc6ac057bf4db3ec2c8094676d9c770919b2c2f9ec39ac` |
+| I05 | [`AR1_I05_r03.webp`](../../image/frames/intro/AR1_I05_r03.webp) | `32031b173a67a3a1680a2c01b09a08f41b554330c50eeb5d3fb742d16fa94c4f` |
+| I06 | [`AR1_I06_r01.webp`](../../image/frames/intro/AR1_I06_r01.webp) | `5ca62ef6acd16bd24b3fa88a1c61aac2148fd55d58e30ef6ad8e0fbb844a9de3` |
+| I07 | [`AR1_I07_r02.webp`](../../image/frames/intro/AR1_I07_r02.webp) | `d58a262c3142d0f026abd3342e67e81024affa30922bfd33fea0f3d3343687b5` |
+| I08 | [`AR1_I08_r02.webp`](../../image/frames/intro/AR1_I08_r02.webp) | `e0ad13765ca5cfdb7be3c88383c3e854bb576680ba02877444013fa66898603c` |
+| I09 | [`AR1_I09_r01.webp`](../../image/frames/intro/AR1_I09_r01.webp) | `aa10d8462eccb747d6867d1d2f03fc0597ef17c9024e0fc2828518ebb2c4bd97` |
+| I10 | [`AR1_I10_r01.webp`](../../image/frames/intro/AR1_I10_r01.webp) | `13dbb1554587405d712de452ce15f7a570416cb9441c34519caafb9c636e71ee` |
+| I11 | [`AR1_I11_r01.webp`](../../image/frames/intro/AR1_I11_r01.webp) | `6022538884feb976f3b627c3baefed82067932741fb9a9fe8b0f66aefb057c7d` |
+| I12 | [`AR1_I12_r01.webp`](../../image/frames/intro/AR1_I12_r01.webp) | `355ad22cad01b13149a8c4c858387bd791dad954aaa0b9c43869799e9d4aacb2` |
+
+The chapter's Requiem model restores the project's procedural sword geometry from
+`b33312a^:game/weapons/katana/katana_mesh.gd`; it is not the current Vesper GLB or
+a claim of exact cinematic geometry. The chapter rig retains the stock grip and tip markers and
+uses the existing katana actions without modifying the Lab weapon.

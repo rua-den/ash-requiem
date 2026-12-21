@@ -37,6 +37,17 @@ loadout and optional Vow setup for the original encounter. The Challenge and End
 Cinders and Mastery. Purchases still require the listed Cinders, prerequisite
 nodes and Mastery ranks; there are no trial unlocks. The tutorial is also non-scoring.
 
+## Campaign prototype
+
+**Campaign** opens the Veyr prologue directly. In this chapter you play Kane in Blackened Plate with
+the original procedural Requiem blade; Lab fighter, skin and loadout preferences stay untouched. The intro plays the optional in-game video
+when packaged and falls back to the 12 tracked Veyr shots if it cannot load or play. **Skip** or
+**Esc** starts the same chapter as watching to the end. **Replay Intro** restarts the story playback.
+Chapter I reuses the Lab arena and its first authored fight. Victory shows **Chapter Complete**;
+retry/replay returns directly to the fight. Campaign does not bank Cinders/Mastery, enter the Lab
+or Endless boards, or save story progress in this prototype. It does not change the practice or
+scored three-wave routes. Smoke: `tests/playtest/veyr_campaign_smoke.gd`.
+
 
 ## Common changes
 
