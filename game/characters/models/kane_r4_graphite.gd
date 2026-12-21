@@ -1,6 +1,6 @@
 class_name KaneR4GraphiteModel
 extends SuperheroCharacterModel
-## The optional Asset Lab R4 skin has its own rig, clips, armour, materials and face morphs.
+## The optional Asset Lab JawPinned skin keeps the original R4 slot and resource paths for compatibility.
 const MODEL_PATH := "res://game/characters/models/kane_r4/ash_side_graphite.gltf"
 
 func _ready() -> void:
@@ -25,7 +25,7 @@ func _bind_rig(instance: Node3D) -> void:
 	animation_player.add_animation_library(&"", library)
 
 func _apply_materials(_node: Node) -> void:
-	pass # Keep authored graphite vertex colours, PBR textures and skin tones.
+	pass # Keep JawPinned’s authored vertex colours, PBR textures and skin tones.
 
 func _apply_armor() -> void:
 	pass # This model already wears rigged plate and boots.

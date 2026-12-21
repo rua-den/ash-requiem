@@ -1,5 +1,5 @@
 extends SmokeBase
-## Exercise the owner-requested optional model with the real player, rigs and input, never a mesh-only preview.
+## Exercise JawPinned in its original persisted skin slot with the real player, rig and input.
 
 const PLAYER := preload("res://game/player/player_combat.tscn")
 const PARTS := ["FistL", "FistR", "ShinL", "ShinR", "FootL", "FootR"]
@@ -28,10 +28,15 @@ func _run() -> void:
 	var body := player.get_node("Motor/Body/CharModel") as KaneR4GraphiteModel
 	_check(body != null, "live owner skin type")
 	if body == null:
-		_finish("GRAPHITE_EQUIPPED")
+		_finish("JAWPINNED_EQUIPPED")
 		return
 	var face := body.find_child("Kane_Face", true, false) as MeshInstance3D
 	_check(face != null and face.get_blend_shape_count() == 5, "original visible face and morphs")
+	_check(body.find_child("Kane_OathRaised", true, false) == null, "no Graphite-only extra OathRaised mesh")
+	# The player adapter derives two sword cuts on top of the source’s 45 imported clips.
+	var clip_names := body.animation_player.get_animation_list()
+	_check(clip_names.size() == 47 and clip_names.has("Sword_Finishing_Cut") and clip_names.has("Sword_Return_Cut"), "45 authored clips plus the two existing runtime sword cuts")
+	_check(SkinRegistry.selected_id(def) == &"kane_r4_graphite", "original saved skin ID resolves on disk")
 	_check(body.skeleton.get_bone_count() == 65 and body.armor == null, "original host, no duplicate plate kit")
 	_check(body.find_child("Kane_Blackened_Plate", true, false) != null, "original integrated legs/boots remain")
 	for part: String in PARTS:
@@ -77,7 +82,7 @@ func _run() -> void:
 	await _frames(10)
 	_check(not player.get_node("Motor/Body/CharModel") is KaneR4GraphiteModel, "original Kane still selectable")
 	IsolatedUserConfig.end()
-	_finish("GRAPHITE_EQUIPPED")
+	_finish("JAWPINNED_EQUIPPED")
 
 func _visible_part(label: String) -> MeshInstance3D:
 	for child: Node in player.find_children(label, "MeshInstance3D", true, false):

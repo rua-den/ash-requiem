@@ -44,9 +44,9 @@ Project-authored playable skin from [ASH Asset Lab](https://github.com/rua-den/a
 
 Asset Lab used the project's Kagari Goal V1.2 portrait and clothing studies, Blender and procedural detailing to sculpt the hooded character and cape. Motion v1.0 adds a rising kick and three-strike sword chain using Python and the existing rig. These original additions are project assets. The CC0 designations apply to the upstream inputs.
 
-## Kane R4 · Ash Side Graphite (optional skin)
+## Kane R4 · JawPinned (optional skin)
 
-Published source, exact source hashes and packing: [Kane R4 provenance](game/characters/models/kane_r4/PROVENANCE.md). Quaternius Superhero Male and Universal Animation Library, CC0 1.0 (Quaternius). Scanned bases: Metal032, Leather037 and Fabric054 by Lennart Demes / ambientCG, and Rough Linen by Rico Cilliers and colormass / Poly Haven, CC0 1.0. The reworked mappable costume, face, hair and mesh/material pass are ASH project art for this game. No reference boards are bundled.
+Published source, exact source hashes and packing: [Kane R4 provenance](game/characters/models/kane_r4/PROVENANCE.md). Quaternius Superhero Male and Universal Animation Library, CC0 1.0 (Quaternius). Scanned bases: Metal032, Leather037 and Fabric054 by Lennart Demes / ambientCG, and Rough Linen by Rico Cilliers and colormass / Poly Haven, CC0 1.0. The reworked costume, face, hair and mesh/material pass are ASH project art, not CC0 grants. No reference boards are bundled.
 
 ## Vesper (katana) and MOON (gauntlets)
 

@@ -191,7 +191,7 @@ func _run() -> void:
 	_check(SkinRegistry.selected_id(ronin) == &"ashcroft_plate" and select.status.text.contains("locked"), "locked skin not persisted")
 	select.skin_next_buttons[0].pressed.emit()
 	await process_frame
-	_check(select.skin_labels[0].text.contains("ASH SIDE GRAPHITE") and SkinRegistry.selected_id(ronin) == &"kane_r4_graphite", "owner skin selectable in PLAY")
+	_check(select.skin_labels[0].text.contains("KANE R4 · JAWPINNED") and SkinRegistry.selected_id(ronin) == &"kane_r4_graphite", "owner skin selectable in PLAY")
 	select.skin_next_buttons[0].pressed.emit()
 	_check(select.skin_labels[0].text.contains("BLACKENED PLATE"), "cycle wraps")
 	SkinRegistry.unlock(&"ronin_chibi")

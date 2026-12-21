@@ -1,17 +1,19 @@
-# Kane R4 · Ash Side Graphite
-Optional Kane skin. Exact artist handoff: [rua-den/ash-asset-lab@0d171ab](https://github.com/rua-den/ash-asset-lab/tree/0d171ab6d9b3179e80720ca229693446c660b8ea/input/kane/r4/Kane-Godot/KaneR4). Original authored R4 costume, face/hair, side-lock colours and material pass for ASH REQUIEM; project use requested by owner on 2026-12-21. No reference board, donor tool or gallery shipped. No new design or generated concept added. Quaternius base and UAL1; ambientCG and Poly Haven material sources: see notices below and THIRD_PARTY_NOTICES.md.
+# Kane R4 · JawPinned
 
-The upstream glTF references the complete parent Kane-R4.glb as a byte buffer, plus the incremental Kane-Rework.bin and three external maps. We repack only the **referenced buffer views** into 4 MiB-sized groups and embed the exact three published texture bytes. No re-encoding, mesh/weight/key/clip/morph/material edits or copied cameras. The upstream glTF's skeleton, all 45 animation channels/clips, and all accessor/block contents are preserved. Godot imports at the same settings as the existing authored R34.
+Optional Kane skin, replacing Ash Side Graphite at the existing save slot. Exact artist handoff: [Asset Lab source](https://github.com/rua-den/ash-asset-lab/tree/55cb4f7ca7a9aad57a692eb9c88379f3f6b5a629/input/kane/r4/Kane-Godot/KaneR4) · [JawPinned review](https://github.com/rua-den/ash-asset-lab/blob/55cb4f7ca7a9aad57a692eb9c88379f3f6b5a629/reports/kane-r4-62-rework/jaw-pinned-review.md).
+Project-owned costume, face/hair and rework for ASH REQUIEM. Integration authorized by the owner on 2026-12-21. No reference boards, donor scripts, gallery or weapons from the source scene are shipped. CC0 terms apply to the Quaternius, ambientCG and Poly Haven inputs, not to original ASH additions.
+
+The exact upstream glTF views from the parent GLB and the incremental Kane-Rework.bin are repacked into at-most-4 MiB groups. The three external textures are embedded byte-for-byte. This does not re-encode textures, alter mesh/weight/animation/morph/material data, copy any camera or change Godot import settings. 65 skin joints, 45 animation clips, 5 face morphs and all 9,046 source/image payloads are preserved.
 
 Source SHA-256 (before byte-equivalent repack):
-- `d06d13cda4fd3f5581fa46866bb2b5f364bbbefbbd71a9f507723c51b8a38d5b` Kane-Rework.gltf
-- `c14c2c6d9d2567574001d0093280373fffee56c227d3dd8be04103d9a3104be9` Kane-Rework.bin
+- `b9685a07e8341593841042969ab8330e9f5136c0485228557701463b9f44acc3` Kane-Rework.gltf
+- `44bd63a0b332b1ffb34a885515087df182ee42cc82871f51f4b27fa8f0017ef6` Kane-Rework.bin
 - `2b51898f599e32e17302d5244a4fb0d0d92532d30dfdc4aaedac82b634ff6d68` Kane-R4.glb
 - `0f21d69926f07320485b05479f8fc958b86cbd4b8f903825274bed31927ccb61` RW-KaneFace.jpg
 - `a4af03417219fc0e5bd8cc2c030eb035a53187362b1273657ac82dca44b0e5d5` RW-KaneHair.jpg
 - `b7fd0f710419af8c72f1d1b02256322388aa1e49893187bb4bdb816a143a16c8` RW-KaneArmorGilt.png
 
-Quaternius sources:
+Quaternius sources ([CC0 license text](../third_party/quaternius_superhero/LICENSE.txt)):
 
 Quaternius - Superhero Male + Universal Animation Library (UAL1 Standard)
 
@@ -19,10 +21,10 @@ Author:   Quaternius (https://quaternius.com)
 Sources:  https://quaternius.com/packs/universalanimationlibrary.html (Standard tier, CC0)
           https://godotengine.org/asset-library/asset/5235 (Godot Asset Library, "Quaternius_IK_Rigged", CC0)
           https://codeberg.org/jamesonBradfield/Quaternius_IK_Rigged_with_animations at commit 5c4dae72e49ad4e5959571e00a25d3d872cacba5
-License:  CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (repository LICENSE.txt shipped next to this file)
+License:  CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
 Verified: 2026-12-11. Pack page, asset library entry and repository LICENSE all state CC0.
 
-Kagari V2 PBR scan inputs
+CC0 PBR scan inputs shared by the R4 art source
 
 All listed maps are available under CC0 1.0 Universal.
 https://creativecommons.org/publicdomain/zero/1.0/legalcode

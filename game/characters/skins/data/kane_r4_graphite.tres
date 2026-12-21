@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"kane_r4_graphite"
-display_name = "ASH SIDE GRAPHITE"
-description = "Kane R4 in blackened plate, with a burgundy scarf and graphite side locks."
+display_name = "KANE R4 · JAWPINNED"
+description = "Kane R4 with the softer JawPinned jawline, blackened plate and a burgundy scarf."
 model_family = &"quaternius"
 body = &"male"
 model_scene = ExtResource("2_model")
