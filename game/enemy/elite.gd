@@ -53,15 +53,13 @@ var _sweep_tele: Node3D
 var _broke_this_hit := false
 
 func _init() -> void:
-	_cone_tele = _make_tele("Telegraph", REACH, 70.0)
-	_sweep_tele = _make_tele("SweepTelegraph", SWEEP_RADIUS, 180.0, true)
+	_cone_tele = _make_tele("Telegraph")
+	_sweep_tele = _make_tele("SweepTelegraph", true)
 
-func _make_tele(node_name: String, r: float, half_angle: float, unblockable := false) -> Node3D:
+func _make_tele(node_name: String, unblockable := false) -> Node3D:
 	var t := AshAttackTelegraph.new()
 	t.unblockable = unblockable
 	t.name = node_name
-	t.radius = r
-	t.half_angle_deg = half_angle
 	t.mark_height = 4.3 # above the taller elite bar (3.15)
 	t.visible = false
 	add_child(t)

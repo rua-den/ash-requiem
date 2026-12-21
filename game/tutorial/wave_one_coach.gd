@@ -5,7 +5,7 @@ extends CanvasLayer
 const ACTIONS: Array[StringName] = [&"attack", &"dodge", &"target_lock"]
 const PROMPTS: Dictionary = {
 	&"attack": "Land an attack",
-	&"dodge": "Roll out of the warning before the gold flash",
+	&"dodge": "Roll away before the overhead ! flashes",
 	&"target_lock": "Hold to lock onto an enemy",
 }
 const SUCCESSES: Dictionary = {
