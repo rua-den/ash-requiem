@@ -53,7 +53,8 @@ func _run() -> void:
 	_check(skill_button != null and skill_button.text == "SKILL TREE" and skill_button.is_visible_in_tree(), "normal menu shows SKILL TREE with legacy opt-out")
 	var buttons: Array = menu.get("buttons")
 	var footer: Control = menu.get("_footer")
-	_check(buttons.size() == 8 and buttons.back().get_global_rect().end.y <= footer.get_global_rect().position.y, "all eight menu items fit above footer")
+	_check(buttons.size() == 7 and buttons.back().get_global_rect().end.y <= footer.get_global_rect().position.y, "all seven menu items fit above footer")
+	_check(buttons.filter(func(b: Button) -> bool: return b.text == "TRAINING").is_empty(), "Lab is the only practice entry")
 	skill_button.grab_focus()
 	var accept := InputEventKey.new()
 	accept.keycode = KEY_ENTER

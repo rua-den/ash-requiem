@@ -8,10 +8,14 @@ signal closed
 signal vows_requested
 
 const GOLD_DARK := Color(0.1, 0.07, 0.04)
-const FACE_SIZE := 280.0
-const ARROW_SIZE := Vector2(54.0, 132.0)
-const CARD_FILL := Color(0.072, 0.055, 0.072)
-const CARD_FILL_ACTIVE := Color(0.12, 0.074, 0.079)
+const PAPER := Color("f7edda")
+const PANEL_WIDTH := 830.0
+const FACE_SIZE := Vector2(176.0, 132.0)
+const ARROW_SIZE := Vector2(42.0, 44.0)
+const CARD_FILL := Color("1b181c")
+const CARD_FILL_ACTIVE := Color("2e2521")
+const ART_FILL := Color("121116")
+const QUIET_BORDER := Color("59483d")
 ## Weapon rating shown as an icon + pips under the name (power, speed, reach).
 const STAT_ICONS: Dictionary[String, StringName] = {"power": &"flame", "speed": &"bolt", "reach": &"reach"}
 
@@ -46,32 +50,55 @@ func _init() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	var panel_style := AshUiTheme.style(Color(0.035, 0.026, 0.045, 0.98), AshUiTheme.PANEL_EDGE, 1, 1)
-	panel_style.set_corner_radius_all(10)
+	panel.custom_minimum_size.x = PANEL_WIDTH
+	var panel_style := _box(Color("120f14"), QUIET_BORDER, 1, 12)
+	panel_style.border_color = Color("82694d")
+	panel_style.border_width_top = 2
+	panel_style.content_margin_left = 24
+	panel_style.content_margin_right = 24
+	panel_style.content_margin_top = 20
+	panel_style.content_margin_bottom = 16
+	panel_style.shadow_color = Color(0, 0, 0, 0.56)
+	panel_style.shadow_size = 15
+	panel_style.shadow_offset = Vector2(0, 6)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	center.add_child(panel)
-	var margin := MarginContainer.new()
-	for edge in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 20)
-	panel.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	margin.add_child(box)
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
+	head.add_theme_constant_override("separation", 13)
 	box.add_child(head)
-	head.add_child(AshIcon.make(&"swords", 30.0, AshUiTheme.EMBER))
-	var title := _label("Choose weapons", 30, AshUiTheme.INK)
+	var crest := PanelContainer.new()
+	crest.custom_minimum_size = Vector2(52.0, 52.0)
+	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var crest_style := _box(Color("271c19"), QUIET_BORDER, 1, 9)
+	crest_style.set_content_margin_all(0.0)
+	crest.add_theme_stylebox_override("panel", crest_style)
+	head.add_child(crest)
+	var icon_center := CenterContainer.new()
+	crest.add_child(icon_center)
+	icon_center.add_child(AshIcon.make(&"swords", 24.0, AshUiTheme.GOLD))
+	var title_block := VBoxContainer.new()
+	title_block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_block.add_theme_constant_override("separation", 1)
+	head.add_child(title_block)
+	title_block.add_child(_label("W E A P O N   L O A D O U T", 11, AshUiTheme.GOLD))
+	var title := _label("Choose weapons", 34, PAPER)
 	title.add_theme_font_override("font", AshUiTheme.serif())
-	head.add_child(title)
-	_mode_label = _label("", 16, AshUiTheme.GOLD)
-	_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	title_block.add_child(title)
+	_mode_label = _label("", 13, AshUiTheme.GOLD)
 	_mode_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mode_label.hide()
 	head.add_child(_mode_label)
-	var slots := HBoxContainer.new()
-	slots.add_theme_constant_override("separation", 16)
+	var divider := ColorRect.new()
+	divider.color = QUIET_BORDER
+	divider.custom_minimum_size.y = 1.0
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(divider)
+
+	var slots := VBoxContainer.new()
+	slots.add_theme_constant_override("separation", 10)
 	box.add_child(slots)
 	for slot in 2:
 		_add_slot(slots, slot)
@@ -81,7 +108,7 @@ func _init() -> void:
 	box.add_child(footer)
 	_back = Button.new()
 	_back.text = "Back"
-	_back.custom_minimum_size = Vector2(110, 60)
+	_back.custom_minimum_size = Vector2(105, 47)
 	AshUiTheme.style_button(_back, 16)
 	_back.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_back.pressed.connect(_back_pressed)
@@ -89,16 +116,19 @@ func _init() -> void:
 	_attach_icon(_back, &"back", 18.0, AshUiTheme.MUTED, -1)
 	_vows = Button.new()
 	_vows.text = "Vows"
-	_vows.custom_minimum_size = Vector2(130, 60)
+	_vows.custom_minimum_size = Vector2(110, 47)
 	AshUiTheme.style_button(_vows, 16)
 	_vows.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_vows.pressed.connect(_vows_pressed)
 	footer.add_child(_vows)
 	_attach_icon(_vows, &"scroll", 20.0, AshUiTheme.GOLD, -1)
+	var footer_space := Control.new()
+	footer_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_child(footer_space)
 	_confirm = Button.new()
-	_confirm.custom_minimum_size.y = 60
-	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	AshUiTheme.style_button(_confirm, 24)
+	_confirm.custom_minimum_size = Vector2(231, 47)
+	AshUiTheme.style_button(_confirm, 20)
 	_confirm.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_confirm.add_theme_color_override("font_color", AshUiTheme.INK)
 	_confirm.add_theme_color_override("font_hover_color", Color("f1e6c8"))
@@ -124,58 +154,72 @@ func _init() -> void:
 	for button: Button in _previous_buttons + _next_buttons + [_confirm, _back, _vows]:
 		button.focus_entered.connect(_on_hint_focus.bind(button))
 
-func _add_slot(slots: HBoxContainer, slot: int) -> void:
+func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	var card := PanelContainer.new()
 	_cards.append(card)
 	slots.add_child(card)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
 	card.add_child(content)
-	var tag_row := HBoxContainer.new()
-	tag_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_child(tag_row)
-	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", _tag_style(false))
-	tag_row.add_child(tag)
-	var tag_label := _label("SLOT %d" % (slot + 1), 12, AshUiTheme.GOLD)
-	tag.add_child(tag_label)
-	_slot_tags.append(tag)
-	_slot_tag_labels.append(tag_label)
 
 	var browse := HBoxContainer.new()
-	browse.add_theme_constant_override("separation", 10)
+	browse.add_theme_constant_override("separation", 7)
 	content.add_child(browse)
 	_previous_buttons.append(_add_arrow(browse, slot, -1))
 	var face := Button.new()
-	face.custom_minimum_size = Vector2(FACE_SIZE, FACE_SIZE)
+	face.custom_minimum_size = FACE_SIZE
 	face.expand_icon = true
 	face.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	face.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	AshUiTheme.style_button(face, 56)
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	AshUiTheme.style_button(face, 40)
 	face.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	face.add_theme_constant_override("icon_max_width", int(FACE_SIZE) - 28)
-	face.add_theme_stylebox_override("normal", _box(Color(0.13, 0.094, 0.105), Color(0.27, 0.19, 0.18, 0.8), 1, 8))
-	face.add_theme_stylebox_override("hover", _box(Color(0.17, 0.11, 0.115), AshUiTheme.EMBER, 2, 8))
-	face.add_theme_stylebox_override("pressed", _box(Color(0.2, 0.12, 0.11), AshUiTheme.GOLD, 2, 8))
-	face.add_theme_stylebox_override("focus", _box(Color(0.17, 0.11, 0.115), AshUiTheme.GOLD, 3, 8))
+	face.add_theme_constant_override("icon_max_width", int(FACE_SIZE.x) - 14)
+	face.add_theme_stylebox_override("normal", _image_box(ART_FILL, QUIET_BORDER, 1))
+	face.add_theme_stylebox_override("hover", _image_box(Color("201820"), AshUiTheme.EMBER, 2))
+	face.add_theme_stylebox_override("pressed", _image_box(Color("2b1c20"), AshUiTheme.GOLD, 2))
+	face.add_theme_stylebox_override("focus", _image_box(Color.TRANSPARENT, PAPER, 2))
 	face.pressed.connect(_slot_pressed.bind(slot))
 	face.focus_entered.connect(_slot_pressed.bind(slot))
 	browse.add_child(face)
 	_slot_buttons.append(face)
 	_next_buttons.append(_add_arrow(browse, slot, 1))
 
-	var name := _label("", 28, AshUiTheme.INK)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	copy.add_theme_constant_override("separation", 4)
+	content.add_child(copy)
+	var tag_row := HBoxContainer.new()
+	tag_row.add_theme_constant_override("separation", 9)
+	copy.add_child(tag_row)
+	var tag := PanelContainer.new()
+	tag.add_theme_stylebox_override("panel", _tag_style(false))
+	tag_row.add_child(tag)
+	var tag_label := _label("SLOT %02d" % (slot + 1), 11, AshUiTheme.GOLD)
+	tag.add_child(tag_label)
+	_slot_tags.append(tag)
+	_slot_tag_labels.append(tag_label)
+	var role := _label("PRIMARY WEAPON" if slot == 0 else "SECONDARY · OPTIONAL", 11, AshUiTheme.MUTED)
+	role.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tag_row.add_child(role)
+
+	var name := _label("", 36, PAPER)
 	name.add_theme_font_override("font", AshUiTheme.serif())
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	content.add_child(name)
+	copy.add_child(name)
 	_weapon_labels.append(name)
+
 	var stats := HBoxContainer.new()
-	stats.alignment = BoxContainer.ALIGNMENT_CENTER
 	stats.add_theme_constant_override("separation", 18)
-	stats.custom_minimum_size.y = 24.0
-	content.add_child(stats)
+	stats.custom_minimum_size.y = 36.0
+	copy.add_child(stats)
 	_stat_rows.append(stats)
+
+func _image_box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
+	var s := _box(fill, edge, width, 6)
+	s.set_content_margin_all(7.0)
+	return s
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -237,15 +281,15 @@ func _add_arrow(row: HBoxContainer, slot: int, direction: int) -> Button:
 	arrow.tooltip_text = "%s weapon in slot %d" % ["Previous" if direction < 0 else "Next", slot + 1]
 	arrow.custom_minimum_size = ARROW_SIZE
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	arrow.add_theme_stylebox_override("normal", _box(Color(0.18, 0.10, 0.10, 0.9), Color(AshUiTheme.EMBER, 0.6), 1, 8))
-	arrow.add_theme_stylebox_override("hover", _box(Color(0.3, 0.15, 0.12, 0.95), AshUiTheme.EMBER, 2, 8))
-	arrow.add_theme_stylebox_override("pressed", _box(Color(0.4, 0.18, 0.13), AshUiTheme.GOLD, 2, 8))
-	arrow.add_theme_stylebox_override("focus", _box(Color(0.3, 0.15, 0.12, 0.95), AshUiTheme.GOLD, 3, 8))
-	arrow.add_theme_stylebox_override("disabled", _box(Color(0.08, 0.06, 0.07, 0.4), Color(0.3, 0.25, 0.25, 0.3), 1, 8))
+	arrow.add_theme_stylebox_override("normal", _box(Color("251e21"), QUIET_BORDER, 1, 6))
+	arrow.add_theme_stylebox_override("hover", _box(Color("402b24"), AshUiTheme.EMBER, 1, 6))
+	arrow.add_theme_stylebox_override("pressed", _box(Color("553825"), AshUiTheme.GOLD, 2, 6))
+	arrow.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, PAPER, 2, 6))
+	arrow.add_theme_stylebox_override("disabled", _box(Color("1b171a"), Color(QUIET_BORDER, 0.55), 1, 6))
 	arrow.pressed.connect(cycle.bind(slot, direction))
 	arrow.focus_entered.connect(_slot_pressed.bind(slot))
 	row.add_child(arrow)
-	_attach_icon(arrow, &"chevron_left" if direction < 0 else &"chevron_right", 26.0, AshUiTheme.INK, 0)
+	_attach_icon(arrow, &"chevron_left" if direction < 0 else &"chevron_right", 18.0, AshUiTheme.INK, 0)
 	return arrow
 
 func open() -> void:
@@ -265,7 +309,7 @@ func _open_saved() -> void:
 	for i in 2:
 		if i < saved.slots.size() and saved.slots[i] != null:
 			ids[i] = saved.slots[i].id
-	_mode_label.text = "TRAINING" if PlaytestSession.is_training() else ("ENDLESS" if PlaytestSession.endless else "THE LAB")
+	_mode_label.text = PlaytestSession.mode_title(PlaytestSession.mode)
 	_mode_label.visible = _run_mode
 	_build_hints(_card_hint())
 	_refresh()
@@ -291,8 +335,10 @@ func _refresh() -> void:
 		_weapon_labels[slot].text = name
 		_weapon_labels[slot].modulate = Color(1, 1, 1, 0.55) if empty else Color.WHITE
 		var selected := slot == _active_slot
-		_cards[slot].add_theme_stylebox_override("panel", _box(CARD_FILL_ACTIVE if selected else CARD_FILL,
-			AshUiTheme.GOLD if selected else AshUiTheme.PANEL_EDGE, 2 if selected else 1, 10))
+		var card_style := _box(CARD_FILL_ACTIVE if selected else CARD_FILL,
+			AshUiTheme.GOLD if selected else QUIET_BORDER, 1, 8)
+		card_style.border_width_left = 3 if selected else 1
+		_cards[slot].add_theme_stylebox_override("panel", card_style)
 		_slot_tags[slot].add_theme_stylebox_override("panel", _tag_style(selected))
 		_slot_tag_labels[slot].add_theme_color_override("font_color", GOLD_DARK if selected else AshUiTheme.GOLD)
 		_fill_stats(slot)
@@ -311,14 +357,18 @@ func _fill_stats(slot: int) -> void:
 		row.remove_child(child)
 		child.queue_free()
 	if ids[slot] == &"":
+		row.add_child(_label("No secondary weapon equipped", 13, AshUiTheme.MUTED))
 		return
 	var ratings := _ratings_of(ids[slot])
-	for key in STAT_ICONS:
-		var group := HBoxContainer.new()
-		group.add_theme_constant_override("separation", 6)
-		group.tooltip_text = key.capitalize()
-		group.add_child(AshIcon.make(STAT_ICONS[key], 20.0, AshUiTheme.EMBER))
-		group.add_child(AshStatWidgets.RatingBar.new(int(ratings.get(key, 0)), 12.0, 9.0))
+	for key: String in STAT_ICONS:
+		var group := VBoxContainer.new()
+		group.add_theme_constant_override("separation", 3)
+		var label_row := HBoxContainer.new()
+		label_row.add_theme_constant_override("separation", 4)
+		label_row.add_child(AshIcon.make(STAT_ICONS[key], 13.0, AshUiTheme.EMBER))
+		label_row.add_child(_label(key.to_upper(), 11, AshUiTheme.MUTED))
+		group.add_child(label_row)
+		group.add_child(AshStatWidgets.RatingBar.new(int(ratings.get(key, 0)), 10.0, 6.0))
 		row.add_child(group)
 
 func _ratings_of(id: StringName) -> Dictionary:

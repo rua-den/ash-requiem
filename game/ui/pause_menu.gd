@@ -83,7 +83,10 @@ func _ready() -> void:
 	_resume = _btn(box, "Resume", resume, &"play")
 	if PlaytestSession.is_training():
 		var tutorial := PlaytestSession.tutorial
-		_btn(box, "Restart tutorial" if tutorial else "Restart training", _restart, &"book" if tutorial else &"dummy")
+		var restart_text := "Restart Lab" if PlaytestSession.is_lab() else "Restart training"
+		_btn(box, "Restart tutorial" if tutorial else restart_text, _restart, &"book" if tutorial else &"dummy")
+	if PlaytestSession.is_lab():
+		_btn(box, "3-Wave Challenge", _start_challenge, &"sword")
 	if can_edit_loadout():
 		_loadout_button = _btn(box, "Loadout", _on_loadout, &"swords")
 	_controls_button = _btn(box, "Controls", _on_controls, &"gear")
@@ -320,6 +323,13 @@ func _restart() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
+
+## Leave practice without settling anything, then reuse the scored fighter/loadout/Vow setup.
+func _start_challenge() -> void:
+	if not PlaytestSession.is_lab():
+		return
+	PlaytestSession.challenge_setup_pending = true
+	_menu()
 
 func _abandon_run() -> void:
 	var host := get_parent()

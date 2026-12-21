@@ -77,7 +77,7 @@ func _check_mode_and_copy() -> void:
 	root.add_child(menu)
 	await process_frame
 	var select: CharacterSelect = menu.character_select
-	for entry: Array in [[menu.play_button, "THE LAB"], [menu._training_button, "TRAINING"], [menu._endless_button, "ENDLESS"]]:
+	for entry: Array in [[menu.play_button, "COMBAT LAB"], [menu._endless_button, "ENDLESS"]]:
 		(entry[0] as Button).pressed.emit()
 		await process_frame
 		await process_frame

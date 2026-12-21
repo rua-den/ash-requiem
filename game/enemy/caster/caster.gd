@@ -26,6 +26,8 @@ var speed_mult := 1.0
 var last_attack_result := ""
 var attacks_started := 0
 var attacks_landed := 0
+## Lab casters hold their station outside hit reactions and use the normal ranged attack cycle.
+var practice_stationary := false
 var bolts_fired := 0
 var last_bolt: AshCasterBolt
 var status: EnemyStatus
@@ -294,7 +296,8 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.REPOSITION:
 			if live:
-				move = _locomotion(dir, dist, pos) * speed_mult
+				if not practice_stationary:
+					move = _locomotion(dir, dist, pos) * speed_mult
 				_face(dir, delta)
 				if _cooldown <= 0.0 and dist <= tuning.attack_max_range:
 					_begin_windup(dir)
@@ -330,7 +333,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.HITSTUN:
 		move += _knock_velocity
 		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
-	elif state == State.REPOSITION:
+	elif state == State.REPOSITION and not practice_stationary:
 		move += _separation()
 	_move_clamped(move * delta)
 	_apply_visuals(delta)
@@ -493,6 +496,7 @@ func _tick_death(delta: float) -> void:
 
 ## Returns a finished/parked caster to its freshly built state (enemy pool reuse).
 func reset_for_reuse() -> void:
+	practice_stationary = false
 	state = State.REPOSITION
 	alive = true
 	last_attack_result = ""

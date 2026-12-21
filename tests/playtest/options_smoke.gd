@@ -107,8 +107,8 @@ func _test_menu_endless() -> void:
 	menu._on_play()
 	_check(not PlaytestSession.endless, "normal Play clears endless")
 	menu._on_endless()
-	menu._on_training()
-	_check(not PlaytestSession.endless, "Training clears endless")
+	menu._on_lab()
+	_check(not PlaytestSession.endless and PlaytestSession.is_lab(), "Enter Lab clears endless and selects Lab practice")
 	menu.queue_free()
 	await process_frame
 	PlaytestSession.endless = false

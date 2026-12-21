@@ -202,10 +202,20 @@ func _run() -> void:
 	picker.ids = [&"katana", &"gauntlets"] as Array[StringName]
 	picker._refresh()
 	await process_frame
-	var left := picker._slot_buttons[0].get_global_rect()
-	var right := picker._slot_buttons[1].get_global_rect()
-	_check(left.end.x < right.position.x and left.position.y == right.position.y and left.size == right.size,
-		"the equally sized weapon images place slot 1 left and slot 2 right")
+	var primary := picker._slot_buttons[0].get_global_rect()
+	var secondary := picker._slot_buttons[1].get_global_rect()
+	_check(primary.end.y < secondary.position.y and primary.position.x == secondary.position.x
+		and primary.size == secondary.size, "the vertically stacked cards match Up/Down slot navigation")
+	var viewport_bounds := root.get_visible_rect()
+	_check(viewport_bounds.encloses(primary) and viewport_bounds.encloses(secondary)
+		and viewport_bounds.encloses(picker._confirm.get_global_rect()), "both weapon cards and CTA fit the viewport")
+	_check(picker._cards[picker._active_slot].get_theme_stylebox("panel").border_color == AshUiTheme.GOLD
+		and picker._cards[1 - picker._active_slot].get_theme_stylebox("panel").border_color != AshUiTheme.GOLD,
+		"active slot has the distinct gold outline")
+	for id: StringName in WeaponRegistry.ALL:
+		var portrait := picker._weapon_art(id)
+		_check(portrait is AtlasTexture and portrait.get_width() > 0 and portrait.get_height() > 0,
+			"%s has a nonempty weapon portrait" % id)
 	_check(picker._slot_buttons[0].icon is AtlasTexture and picker._slot_buttons[1].icon is AtlasTexture
 		and picker._slot_buttons[0].text.is_empty() and picker._slot_buttons[1].text.is_empty(),
 		"occupied slot buttons contain cropped weapon images rather than text")

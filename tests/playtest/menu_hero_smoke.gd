@@ -43,18 +43,17 @@ func _run() -> void:
 	_check(not box.visible and menu.find_children("*", "AshHeroPreview", true, false).is_empty(), "menu overlay keeps the static backdrop free of 3D previews")
 	box.visible = true
 	await _frames(2)
-	menu._on_play()
+	menu.play_button.pressed.emit()
 	await _frames(2)
 	var character_select := menu.get("character_select") as CharacterSelect
 	_check(character_select.visible and not box.visible, "ENTER THE LAB still routes to character select")
 	character_select._close()
 	await _frames(2)
 	_check(box.visible and menu.get_viewport().gui_get_focus_owner() == menu.get("play_button"), "closing character select restores ENTER THE LAB focus")
-	menu._on_training()
-	await _frames(2)
-	character_select._close()
-	await _frames(2)
-	_check(menu.get_viewport().gui_get_focus_owner() == menu.get("_training_button"), "closing Training character select restores Training focus")
+	var entries: Array[Button] = menu.buttons
+	_check(entries.filter(func(button: Button) -> bool: return button.text == "TRAINING").is_empty()
+		and entries.filter(func(button: Button) -> bool: return button.text == "ENTER LAB").size() == 1,
+		"main menu exposes one Lab entry and no duplicate Training button")
 	menu._on_endless()
 	await _frames(2)
 	character_select._close()

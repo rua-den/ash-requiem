@@ -269,8 +269,8 @@ func open(p_mode: int) -> void:
 		visible = true
 		back_button.grab_focus.call_deferred()
 		return
-	var training := mode == PlaytestSession.Mode.TRAINING
-	_mode_line.text = "TRAINING" if training else ("ENDLESS" if PlaytestSession.endless else "THE LAB")
+	var training := PlaytestSession.is_training()
+	_mode_line.text = PlaytestSession.mode_title(mode)
 	_mode_icon.kind = &"dummy" if training else (&"infinity" if PlaytestSession.endless else &"fighter")
 	_build_hints()
 	status.text = ""

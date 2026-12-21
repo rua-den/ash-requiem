@@ -25,7 +25,6 @@ var _box: VBoxContainer
 var _controls_button: Button
 var _armory_button: Button
 var _skill_button: Button
-var _training_button: Button
 var _endless_button: Button
 var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
@@ -62,7 +61,10 @@ func _ready() -> void:
 	armory.closed.connect(_on_armory_closed)
 	add_child(armory)
 	_prepare_skill_tree()
-	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
+	if PlaytestSession.consume_challenge_setup():
+		_on_play()
+	else:
+		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
 
 func _prepare_skill_tree() -> void:
 	if skill_tree != null:
@@ -144,8 +146,7 @@ func _build_menu() -> void:
 	_spacer(column, 20)
 	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
-	play_button = _add_button(column, "ENTER LAB", "Enter combat and face the arena.", _on_play, &"sword")
-	_training_button = _add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training, &"dummy")
+	play_button = _add_button(column, "ENTER LAB", "Practice against the full enemy roster. No rewards.", _on_lab, &"sword")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
 	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")
@@ -272,13 +273,14 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	focused.pressed.emit()
 
+## Normal scored setup, reached from the Lab pause handoff. Enter Lab itself stays non-scoring.
 func _on_play() -> void:
 	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.PLAY)
 
-func _on_training() -> void:
+func _on_lab() -> void:
 	PlaytestSession.endless = false
-	open_character_select(PlaytestSession.Mode.TRAINING)
+	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_endless() -> void:
 	PlaytestSession.endless = true
@@ -377,8 +379,6 @@ func _on_select_closed() -> void:
 	var return_button := play_button
 	if PlaytestSession.endless:
 		return_button = _endless_button
-	elif _pending_mode == PlaytestSession.Mode.TRAINING:
-		return_button = _training_button
 	return_button.grab_focus()
 
 func _start(mode: int) -> void:

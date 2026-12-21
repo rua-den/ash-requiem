@@ -81,7 +81,7 @@ func _test_launch_from_picker() -> void:
 	root.add_child(menu)
 	current_scene = menu
 	await process_frame
-	menu.play_button.pressed.emit()
+	menu._on_play() # Explicit authored challenge, not the new menu practice route.
 	var picker: CharacterSelect = menu.character_select
 	picker.cards[0].pressed.emit()
 	_check(current_scene == menu and picker.visible and picker.continue_button.is_visible_in_tree(), "fighter click stays on preview with Continue visible")

@@ -526,7 +526,9 @@ func set_stats(s: Dictionary) -> void:
 	hp_bar.set_values(clampf(hp, 0.0, max_hp), max_hp)
 	hp_label.text = "%d / %d" % [int(ceil(hp)), int(max_hp)]
 	var t := float(s.get("time", 0.0))
-	var wave_text := "TRAINING" if s.get("training", false) else "WAVE %d" % int(s.get("wave", 0))
+	var wave_text := "WAVE %d" % int(s.get("wave", 0))
+	if s.get("training", false):
+		wave_text = "LAB · NO REWARDS" if PlaytestSession.is_lab() else "TRAINING"
 	info_label.text = "%s     FOES %d     SLAIN %d     %02d:%02d" % [wave_text, int(s.get("enemies_left", 0)), int(s.get("kills", 0)), int(t) / 60, int(t) % 60]
 	state_label.text = String(s.get("state", "")).to_upper()
 	if weapon_slots != null and s.has("weapons"):

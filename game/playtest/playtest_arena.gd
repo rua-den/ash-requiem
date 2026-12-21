@@ -12,6 +12,7 @@ const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
 const Roster := preload("res://game/playtest/arena_roster.gd")
 const Waves := preload("res://game/playtest/arena_waves.gd")
+const LabRange := preload("res://game/playtest/arena_lab_range.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -66,6 +67,7 @@ var _settlement := RunSettlement.new(stats, style_meter, mastery)
 var _style_wiring := StyleWiring.new(style_meter, stats, mastery)
 var _roster := Roster.new(_rng, FIRST_STABLE_ID, SPAWN_RADIUS)
 var _waves := Waves.new(self)
+var _lab_range: LabRange
 var results: AshResultsScreen
 var finished := false
 ## Legacy diagnostic field. Normal Combat Lab entry starts without a modal intro.
@@ -137,7 +139,7 @@ func _ready() -> void:
 	_pool.prewarm(_grunt_scene, GRUNT_POOL)
 	if _elite_scene != null:
 		_pool.prewarm(_elite_scene, ELITE_POOL)
-	if _caster_scene != null and encounter != null:
+	if _caster_scene != null and (encounter != null or PlaytestSession.is_lab()):
 		_pool.prewarm(_caster_scene, CASTER_POOL)
 	player = player_scene.instantiate()
 	add_child(player)
@@ -209,6 +211,9 @@ func _ready() -> void:
 		tutorial.bind(self)
 	else:
 		_prepare_wave_one()
+		if PlaytestSession.is_lab():
+			_lab_range = LabRange.new(self)
+			_lab_range.start()
 
 ## Prepare the nonblocking Wave 1 coach on the first Combat Lab entry of the session.
 func _prepare_wave_one() -> void:
@@ -303,7 +308,10 @@ func _physics_process(delta: float) -> void:
 		mastery.observe_souls(souls.rules.souls, grunts.size())
 	if tutorial != null:
 		return
-	_waves.advance(delta)
+	if _lab_range != null:
+		_lab_range.advance(delta)
+	else:
+		_waves.advance(delta)
 
 ## Safety net behind the boundary colliders: whatever drops below KILL_Y is recovered (player) or removed (the rest).
 func _enforce_bounds() -> void:

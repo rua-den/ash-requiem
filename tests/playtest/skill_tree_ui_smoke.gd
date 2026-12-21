@@ -56,7 +56,8 @@ func _run() -> void:
 	for b: Button in menu.buttons:
 		if b.text == "SKILL TREE":
 			button = b
-	_check(button != null and menu.buttons.size() == 8, "flag on: SKILL TREE button added (8 buttons)")
+	_check(button != null and menu.buttons.size() == 7, "SKILL TREE stays available in the seven-button menu")
+	_check(menu.buttons.filter(func(b: Button) -> bool: return b.text == "TRAINING").is_empty(), "no separate Training button")
 	_check(menu.buttons.find(button) == menu.buttons.find(menu._armory_button) + 1, "SKILL TREE sits right after ARMORY")
 
 	var tree := _open_tree()

@@ -251,13 +251,18 @@ func _show_detail(id: StringName) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or event is InputEventMouse:
 		return
-	var focus := get_viewport().gui_get_focus_owner() as Button
+	var viewport := get_viewport()
+	var focus := viewport.gui_get_focus_owner() as Button
 	if event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B):
+		viewport.set_input_as_handled()
 		_close()
-	elif focus != null and InputSettings.nav_direction(event) != 0:
+		return
+	if focus != null and InputSettings.nav_direction(event) != 0:
 		_buttons[(maxi(_buttons.find(focus), 0) + InputSettings.nav_direction(event) + _buttons.size()) % _buttons.size()].grab_focus()
 	elif focus != null and InputSettings.is_accept(event) and not focus.disabled:
+		viewport.set_input_as_handled()  # Begin may remove this scene synchronously.
 		focus.pressed.emit()
+		return
 	elif not ((event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed()):
 		return
-	get_viewport().set_input_as_handled()  # nothing behind the picker (fighter select, menu) reacts to a pressed button
+	viewport.set_input_as_handled()  # nothing behind the picker reacts to a pressed button

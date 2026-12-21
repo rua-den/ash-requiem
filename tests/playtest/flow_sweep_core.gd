@@ -187,18 +187,13 @@ func _focus_index(sel: Node) -> int:
 	var cards: Array = sel.get("cards")
 	return cards.find(tree.root.gui_get_focus_owner())
 
-## Main menu -> TRAINING/ENTER THE LAB -> select `id` with keyboard -> confirm. Returns the arena (or null).
+## Explicit legacy Training/authored Play fixtures -> select `id` with the keyboard -> confirm.
 func _enter_arena(menu: Node, id: StringName, training: bool, double_confirm := false) -> Node:
-	for i in 30:
-		if tree.root.gui_get_focus_owner() == (menu.get("tutorial_button") as Control) or tree.root.gui_get_focus_owner() == (menu.get("play_button") as Control):
-			break
-		await _frames(1)
-	if tree.root.gui_get_focus_owner() == (menu.get("tutorial_button") as Control):
-		await _tap("move_down", true)
 	if training:
-		await _tap("move_down", true)
-		_note("menu: Training focused", tree.root.gui_get_focus_owner() == (menu.get("_training_button") as Control))
-	await _tap("attack", true)
+		PlaytestSession.endless = false
+		menu.open_character_select(PlaytestSession.Mode.TRAINING)
+	else:
+		menu._on_play()
 	await _frames(4)
 	var sel: Node = menu.get("character_select")
 	_note("select screen visible", sel.visible)
@@ -781,7 +776,7 @@ func run_play_mode_checks() -> void:
 	(menu.get("play_button") as Button).pressed.emit()
 	await _frames(4)
 	var sel: Node = menu.get("character_select")
-	_note("PLAY opens the fighter select screen", sel.visible)
+	_note("Enter Lab opens the fighter select screen", sel.visible and PlaytestSession.is_lab())
 	await _tap_esc()
 	await _frames(4)
 	_note("ESC closes the select screen back to the menu", not sel.visible and (menu.get("_box") as Control).visible)

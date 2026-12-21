@@ -324,11 +324,11 @@ func _physics_process(delta: float) -> void:
 	var move := Vector3.ZERO
 	match state:
 		State.APPROACH:
-			if target != null and not player_dead:
+			if not practice_dummy and target != null and not player_dead:
 				move = _approach(delta, dir, dist) * speed_mult
 			_face(dir, delta)
 		State.CLOSE:
-			if target == null or player_dead:
+			if practice_dummy or target == null or player_dead:
 				_end_attack()
 				state = State.APPROACH
 			else:
@@ -364,7 +364,8 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_exit_broken()
-	move += _separation()
+	if not practice_dummy:
+		move += _separation()
 	_move_clamped(move * delta)
 	_apply_visuals()
 	_update_bar()

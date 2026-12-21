@@ -23,6 +23,8 @@ enum State { APPROACH, CIRCLE, CLOSE, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER
 var state: State = State.APPROACH
 ## Walk speed factor; the arena sets it from the Hastened Dead Vow (1.0 = authored speed).
 var speed_mult := 1.0
+## A Lab-only target still receives all hits, reactions and physics, but never initiates an attack.
+var practice_dummy := false
 var last_attack_result := ""
 var attacks_started := 0
 var attacks_landed := 0
@@ -259,7 +261,7 @@ func _physics_process(delta: float) -> void:
 	var move := Vector3.ZERO
 	match state:
 		State.APPROACH, State.CIRCLE, State.CLOSE:
-			if target == null or player_dead:
+			if practice_dummy or target == null or player_dead:
 				_end_attack()
 				state = State.CIRCLE
 			else:
@@ -315,7 +317,7 @@ func _physics_process(delta: float) -> void:
 		if _yank_time < 0.0001:
 			_yank_time = 0.0
 		move += _yank_vec / tuning.yank_seconds * (yank_dt / maxf(delta, 0.0001))
-	else:
+	elif not practice_dummy:
 		move += _separation()
 	_move_clamped(move * delta)
 	_apply_visuals()
@@ -593,6 +595,7 @@ func _tick_death(delta: float) -> void:
 ## Returns a finished/parked enemy to its freshly built state so the pool can hand it out again
 ## without rebuilding ~50 nodes (spawn hitch). Subclasses extend this; call super first.
 func reset_for_reuse() -> void:
+	practice_dummy = false
 	state = State.APPROACH
 	alive = true
 	last_attack_result = ""
