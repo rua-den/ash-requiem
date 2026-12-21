@@ -31,7 +31,7 @@ const VEYR_CAPTIONS: Array[String] = [
 	"Tur: Then live.",
 ]
 
-## Symbolic fallback reuses public Veyr illustrations; neither cutscene is stored in Git.
+## Symbolic fallback reuses public Veyr illustrations when a movie cannot play.
 const AWAKENING_PANELS: Array[String] = [
 	"AR1_I07_r02.webp", "AR1_I11_r01.webp", "AR1_I12_r01.webp",
 ]

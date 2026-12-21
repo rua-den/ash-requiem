@@ -19,14 +19,19 @@ Exact byte copies of the active canon shots in the [story manifest](../../image/
 
 ## Kane Awakening fallback
 
-Without the optional films, Awakening reuses three already-public illustrations as
+If a movie is missing or cannot play, Awakening reuses three public illustrations as
 symbolic beats: I07 (struggle), I11 (awakening) and I12 (resolve). The section captions
 describe the actual transition. These are not frames from the 3D Awakening film.
 
 After cloning or fetching the branch, open `project.godot` in Godot 4.8, press F5 and choose
-**Campaign**. No media download is required to enter Stage 1. To play the optional voiced
-films instead, place existing copies named `veyr_intro.ogv` and `kane_awakening.ogv` in
-`game/campaign/media/`. Neither movie is stored in Git.
+**Campaign**. Both approved English movies are included; no extra media download or setup is
+required. The runtime files use Ogg Theora video and Vorbis audio and are included by the
+existing all-resources export presets.
+
+| Film | Runtime file | SHA-256 |
+|---|---|---|
+| Veyr | [`media/veyr_intro.ogv`](media/veyr_intro.ogv) | `ab9a4b5f9d723b887a424ea3324df5fdb7003b50a6dc7eb27e8862ac1bb91c0a` |
+| Kane Awakening R3 (Full HD) | [`media/kane_awakening.ogv`](media/kane_awakening.ogv) | `801664b0a6f6b733b76ca3aac980ee99eba3d5fd40f669c3a11500fb57758e95` |
 
 Stage 1 uses the live registry's Kane JawPinned (`kane_r4_graphite`) and Vesper,
 in a one-item chapter loadout. Chapter play does not persist as a Lab selection.

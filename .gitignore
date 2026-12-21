@@ -17,6 +17,8 @@ Thumbs.db
 # Agent scratch: captures, previews, temp outputs (never committed)
 /.agent-work/
 
-# Provisional voiced cutscene is provisioned only for authorized private exports.
-/game/campaign/media/
+# Keep campaign production inputs private; version only the two approved runtime movies.
+/game/campaign/media/*
+!/game/campaign/media/veyr_intro.ogv
+!/game/campaign/media/kane_awakening.ogv
 /game/campaign/plates/*.webp.import
