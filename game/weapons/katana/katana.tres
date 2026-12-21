@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="WeaponDef" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://game/weapons/framework/weapon_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://game/combat/combat_action.gd" id="2_action"]
-[ext_resource type="Resource" path="res://game/combat/moveset/light_opener.tres" id="3_opener"]
-[ext_resource type="Resource" path="res://game/combat/moveset/light_follow.tres" id="4_follow"]
+[ext_resource type="Resource" path="res://game/weapons/katana/actions/light_opener.tres" id="3_opener"]
+[ext_resource type="Resource" path="res://game/weapons/katana/actions/light_follow.tres" id="4_follow"]
 [ext_resource type="Resource" path="res://game/combat/moveset/light_finish.tres" id="5_finish"]
 [ext_resource type="Resource" path="res://game/combat/moveset/heavy_finish.tres" id="6_heavy"]
+[ext_resource type="Resource" path="res://game/weapons/katana/actions/heavy_sweep.tres" id="11_sweep"]
+[ext_resource type="Resource" path="res://game/weapons/katana/actions/heavy_focus.tres" id="12_focus"]
 [ext_resource type="Resource" path="res://game/combat/moveset/heavy_neutral.tres" id="7_heavy_neutral"]
 [ext_resource type="Resource" path="res://game/combat/moveset/dash_attack.tres" id="8_dash"]
 [ext_resource type="AnimationLibrary" path="res://game/combat/moveset/player_animations.tres" id="9_anims"]
@@ -19,7 +21,7 @@ display_name = "Requiem Blade"
 epithet = "Ashen Edge"
 lore = "A knight-smith quenched this blade in the ash of a fallen citadel. It cuts clean and remembers every wound it has given."
 element = &"none"
-actions = Array[ExtResource("2_action")]([ExtResource("3_opener"), ExtResource("4_follow"), ExtResource("5_finish"), ExtResource("6_heavy"), ExtResource("7_heavy_neutral"), ExtResource("8_dash")])
+actions = Array[ExtResource("2_action")]([ExtResource("3_opener"), ExtResource("4_follow"), ExtResource("5_finish"), ExtResource("6_heavy"), ExtResource("11_sweep"), ExtResource("12_focus"), ExtResource("7_heavy_neutral"), ExtResource("8_dash")])
 animation_library = ExtResource("9_anims")
 rig_scene = ExtResource("10_rig")
 guard_pose = {
@@ -30,3 +32,6 @@ neutral_heavy_id = &"heavy_neutral"
 dash_action_id = &"dash_attack"
 light_chain = Array[StringName]([&"light_opener", &"light_follow", &"light_finish"])
 heavy_by_step = Array[StringName]([&"heavy_neutral", &"heavy_finish", &"heavy_finish", &"heavy_finish"])
+reach_profiles = {
+&"katana_heavy_focus": [11, 0.5, 0.8, 1.9, 30.0, 5.0, -1.0]
+}

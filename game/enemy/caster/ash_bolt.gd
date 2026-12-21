@@ -75,6 +75,20 @@ func _player_motor() -> Node3D:
 		motor = _player.get("motor")
 	return motor as Node3D
 
+## This projectile retains its original shooter life, not just a pool object reference.
+func _live_caster() -> AshTargetCandidate:
+	if not is_instance_valid(_player) or not is_instance_valid(_caster) or not _caster is AshTargetCandidate:
+		return null
+	var owner := _caster as AshTargetCandidate
+	if owner.stable_id != _caster_id or owner.is_queued_for_deletion() or not owner.is_targetable():
+		return null
+	var receiver := owner.get_node_or_null("HitReceiver") as HitReceiver
+	if receiver == null or receiver.receiver_id != _caster_id or not receiver.is_alive():
+		return null
+	if _player.has_method("is_current_deflect_owner") and not _player.call("is_current_deflect_owner", owner, _caster_id):
+		return null
+	return owner
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	global_position += velocity * delta
@@ -92,13 +106,15 @@ func _physics_process(delta: float) -> void:
 	var dy := global_position.y - motor.global_position.y
 	if Vector2(off.x, off.z).length() > hit_radius or dy < -0.2 or dy > PLAYER_HEIGHT:
 		return
-	var attack := {"damage": damage, "attacker_position": global_position, "attacker_id": _caster_id, "attack": "caster_bolt", "projectile": true}
-	if _caster != null and is_instance_valid(_caster):
-		attack["attacker"] = _caster # perfect guard arms the Issen deflect against the caster
+	# Explicit null means the original owner is gone; this bolt can still hit or be guarded normally.
+	var attack := {"damage": damage, "attacker_position": global_position, "attacker_id": _caster_id,
+		"attacker": _live_caster(), "attack": "caster_bolt", "projectile": true}
 	last_result = String(_player.receive_enemy_attack(attack))
 	if last_result == "dodge" or last_result == "invulnerable" or last_result == "ignored":
 		_spent = true # slips through i-frames
 		return
-	if last_result == "perfect_guard" and _caster != null and is_instance_valid(_caster) and _caster.has_method("stagger"):
-		_caster.call("stagger", float(_caster.get("tuning").perfect_guard_stagger))
+	if last_result == "perfect_guard":
+		var owner := _live_caster()
+		if owner != null and owner.has_method("stagger"):
+			owner.call("stagger", float(owner.get("tuning").perfect_guard_stagger))
 	queue_free()

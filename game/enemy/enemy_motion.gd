@@ -18,7 +18,8 @@ static func move_clamped(host: Node3D, step: Vector3, height: float, arena_radiu
 	var p := host.global_position + step
 	p.y = height
 	if arena_radius > 0.0 and (absf(p.x) > arena_radius or absf(p.z) > arena_radius):
-		p = Vector3(clampf(p.x, -arena_radius, arena_radius), 0.0, clampf(p.z, -arena_radius, arena_radius))
+		p.x = clampf(p.x, -arena_radius, arena_radius)
+		p.z = clampf(p.z, -arena_radius, arena_radius)
 	host.global_position = p
 
 ## Distance from the arena centre in the same square metric as `move_clamped` (Chebyshev).

@@ -14,6 +14,7 @@ var _sequence := 0
 var _edges: Array[Dictionary] = []
 var _dropped_edges := 0
 var _held_sources: Dictionary = {}
+var _paused_lock_sources: Dictionary = {}
 var _source_metadata: Dictionary = {}
 var _origins: Dictionary = {}
 var _joy_vectors: Dictionary = {}
@@ -75,22 +76,53 @@ func reset_input() -> void:
 func handle_focus_lost() -> void:
 	reset_input()
 
+## Track only Lock sources that were already down when Pause opened. A key released and
+## re-pressed in a menu is a new hold, not permission to keep the old target locked.
+func begin_pause_input() -> void:
+	_paused_lock_sources = (_held_sources.get(&"target_lock", {}) as Dictionary).duplicate()
+
+func observe_pause_input(event: InputEvent) -> void:
+	if event.is_pressed():
+		return
+	if event is InputEventKey:
+		_paused_lock_sources.erase(_keyboard_source((event as InputEventKey).physical_keycode))
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		_paused_lock_sources.erase(_joy_button_source(button.device, button.button_index))
+
+func resync_after_pause(quick_help: bool, had_lock: bool) -> bool:
+	# A new source held in the menu must not sustain the old lock or swallow a later fresh press.
+	_resync_from_devices(quick_help, true, _paused_lock_sources if had_lock else {})
+	_paused_lock_sources.clear()
+	return get_held(&"target_lock")
+
 ## Rebuilds the held state from the physical devices. Events that arrive while the tree is paused never
 ## reach this node, so a key released during the pause menu would otherwise stay "held" after Resume.
 ## Pending edges are dropped on purpose: a key still down (e.g. the one that clicked Resume) must not fire.
-## `movement_only` rebuilds just the move actions (gate release), so a key that dismissed a card cannot start a charge.
+## `movement_only` rebuilds just move actions, so a key that dismissed a card cannot start a charge.
 func resync_from_devices(movement_only: bool = false) -> void:
+	_resync_from_devices(movement_only, false, {})
+
+## Pause only restores physically held Lock sources that stayed held since the menu opened.
+func _resync_from_devices(movement_only: bool, from_pause: bool, lock_sources: Dictionary) -> void:
 	reset_input()
 	if input_gated:
 		return
 	var pads := Input.get_connected_joypads()
 	for item in InputMap.get_actions():
 		var action := StringName(item)
-		if String(action).begins_with("ui_") or (movement_only and not String(action).begins_with("move_")):
+		if String(action).begins_with("ui_"):
+			continue
+		var pause_lock := from_pause and action == &"target_lock"
+		if movement_only and not String(action).begins_with("move_") and not pause_lock:
+			continue
+		if pause_lock and lock_sources.is_empty():
 			continue
 		for ev in InputMap.action_get_events(action):
 			if ev is InputEventKey:
 				var code: int = (ev as InputEventKey).physical_keycode if (ev as InputEventKey).physical_keycode != 0 else (ev as InputEventKey).keycode
+				if pause_lock and not lock_sources.has(_keyboard_source(code)):
+					continue
 				if code != 0 and Input.is_physical_key_pressed(code as Key):
 					var press := InputEventKey.new()
 					press.physical_keycode = code as Key
@@ -98,11 +130,14 @@ func resync_from_devices(movement_only: bool = false) -> void:
 					press.pressed = true
 					_handle_key(press)
 			elif ev is InputEventJoypadButton:
+				var index := (ev as InputEventJoypadButton).button_index
 				for device in pads:
-					if Input.is_joy_button_pressed(device, (ev as InputEventJoypadButton).button_index):
+					if pause_lock and not lock_sources.has(_joy_button_source(device, index)):
+						continue
+					if Input.is_joy_button_pressed(device, index):
 						var button := InputEventJoypadButton.new()
 						button.device = device
-						button.button_index = (ev as InputEventJoypadButton).button_index
+						button.button_index = index
 						button.pressed = true
 						_handle_button(button)
 	for device in pads:
@@ -166,7 +201,7 @@ func _handle_key(event: InputEventKey) -> void:
 		action = _held_keyboard_action(event.physical_keycode)
 	if action == &"":
 		return
-	var source := "keyboard:%d" % event.physical_keycode
+	var source := _keyboard_source(event.physical_keycode)
 	var sources: Dictionary = _held_sources.get(action, {})
 	if event.pressed and sources.has(source):
 		return
@@ -182,7 +217,7 @@ func _handle_button(event: InputEventJoypadButton) -> void:
 	var action := _action_for_event(event)
 	if action == &"":
 		return
-	var source := "joy:%d:button:%d" % [event.device, event.button_index]
+	var source := _joy_button_source(event.device, event.button_index)
 	_set_source(action, source, event.pressed, "gamepad", event.device, _selected_direction)
 
 func _handle_motion(event: InputEventJoypadMotion) -> void:
@@ -285,8 +320,14 @@ func _action_for_event(event: InputEvent) -> StringName:
 			return action
 	return &""
 
+static func _keyboard_source(physical_keycode: int) -> String:
+	return "keyboard:%d" % physical_keycode
+
+static func _joy_button_source(device: int, index: int) -> String:
+	return "joy:%d:button:%d" % [device, index]
+
 func _held_keyboard_action(physical_keycode: int) -> StringName:
-	var source := "keyboard:%d" % physical_keycode
+	var source := _keyboard_source(physical_keycode)
 	for item in _held_sources.keys():
 		if (_held_sources[item] as Dictionary).has(source):
 			return StringName(item)

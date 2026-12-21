@@ -183,6 +183,42 @@ func _resolve_queue(_simulation_tick: int, grounded: bool, target_available: boo
 func get_buffered_action() -> StringName:
 	return _buffered_action
 
+## Whether the latest fresh press can take an authored follow-up on the next grounded runner step.
+## Read only: locomotion uses this before a movement cancel would discard both owned edges.
+func has_fresh_ground_follow_up(collector: Node, target_available: bool) -> bool:
+	if not _configured or collector == null or current_action == null or current_action.tags.has(&"aerial"):
+		return false
+	var next_time := float(elapsed_ticks + 1) / TICKS_PER_SECOND
+	var total := current_action.startup_seconds + current_action.active_seconds + current_action.recovery_seconds
+	if next_time >= total - TIME_EPSILON:
+		return false
+	var now := int(collector.get("collector_tick"))
+	var input := &""
+	var latest := _buffered_sequence
+	for edge in collector.peek_edges():
+		if edge["edge"] != "pressed" or edge["action"] not in ["attack", "heavy_attack"]:
+			continue
+		var tick := int(edge["tick"])
+		var sequence := int(edge["sequence"])
+		if tick >= now - 1 and tick <= now and sequence > latest:
+			input = StringName(edge["action"])
+			latest = sequence
+	# Match authored Vector2 window precision and its half-open boundary; do not allow
+	# the ordinary stationary buffer's late/neutral fallback to veto movement cancellation.
+	var t := Vector2(next_time, 0.0).x
+	if input == &"attack":
+		for window in current_action.queue_windows:
+			if t >= window.x and t < window.y:
+				for id in current_action.follow_up_ids:
+					if _eligible(_index.get(id), true, target_available):
+						return true
+	elif input == &"heavy_attack":
+		for row in current_action.cancels:
+			var window: Vector2 = row[&"window"]
+			if t >= window.x and t < window.y and _eligible(_index.get(row[&"destination_id"]), true, target_available):
+				return true
+	return false
+
 ## Pulls fresh attack/heavy presses out of the collector into the buffer (latest press wins).
 func buffer_inputs(collector: Node) -> void:
 	if buffer_ticks <= 0 or collector == null:
@@ -235,18 +271,25 @@ func _fire_buffered(grounded: bool, target_available: bool) -> void:
 	var active_end := current_action.startup_seconds + current_action.active_seconds
 	if t < active_end - TIME_EPSILON:
 		return
+	# The grounded combo graph has half-open authored windows, like the unbuffered runner.
+	# Do not change the aerial routes' existing continuation policy in this pass.
+	var authored_ground := grounded and current_action.source_constraint == CombatAction.SourceConstraint.GROUND and not current_action.tags.has(&"aerial")
 	if action == &"attack":
-		for destination in current_action.follow_up_ids:
-			var candidate: CombatAction = _index.get(destination)
-			if _after_window_start(current_action.queue_windows, t) and _eligible(candidate, grounded, target_available):
-				_start(candidate)
-				last_decision = {"action": action, "decision": "start", "reason": "buffered_follow_up", "sequence": sequence}
-				_buffered_action = &""
-				return
+		var in_queue := _in_window(current_action.queue_windows) if authored_ground else _after_window_start(current_action.queue_windows, t)
+		if in_queue:
+			for destination in current_action.follow_up_ids:
+				var candidate: CombatAction = _index.get(destination)
+				if _eligible(candidate, grounded, target_available):
+					_start(candidate)
+					last_decision = {"action": action, "decision": "start", "reason": "buffered_follow_up", "sequence": sequence}
+					_buffered_action = &""
+					return
 	elif action == &"heavy_attack":
 		for row in current_action.cancels:
 			var candidate: CombatAction = _index.get(row[&"destination_id"])
-			if t >= (row[&"window"] as Vector2).x - TIME_EPSILON and _eligible(candidate, grounded, target_available):
+			var window: Vector2 = row[&"window"]
+			var in_cancel := _in_window([window]) if authored_ground else t >= window.x - TIME_EPSILON
+			if in_cancel and _eligible(candidate, grounded, target_available):
 				_start(candidate)
 				last_decision = {"action": action, "decision": "cancel", "reason": "buffered_cancel", "sequence": sequence}
 				_buffered_action = &""

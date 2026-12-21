@@ -44,8 +44,10 @@ func _on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
 		_style.note_weapon_switch(def.id)
 		_mastery.on_weapon_used(def.id)
 
-func _on_issen_chain(_count: int, _kind: String, _target: Node) -> void:
+func _on_issen_chain(count: int, _kind: String, _target: Node) -> void:
 	_style.record(&"issen_chain")
+	if count > 1:
+		_stats.on_issen("chain")  # The primary strike already updated mastery and its kind.
 	_stats.observe_style(_style.snapshot())
 
 func _on_issen(kind: String, _target: Node) -> void:

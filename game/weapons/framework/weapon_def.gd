@@ -56,7 +56,7 @@ func is_ranged() -> bool:
 ## Fraction of an enemy hit's damage taken through a guard (never lethal).
 @export var guard_chip := 0.0
 @export var guard_walk_factor := 0.35
-## Issen slow-motion: real seconds it lasts after a strike lands (was player.gd SLOWMO_REAL_SECONDS).
+## Issen slow-motion seconds after a strike; measured in unscaled, pausable combat ticks.
 @export var issen_slowmo_seconds := 0.25
 ## Ticks before the Issen dash ends at which the slow-motion already starts (0 = starts on the strike).
 @export var issen_slowmo_lead_ticks := 0

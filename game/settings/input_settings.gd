@@ -10,6 +10,8 @@ static var revision := 0
 
 const SECTION := "keys"
 const PAD_SECTION := "pad"
+const QUICK_HELP_KEY := KEY_F1
+const QUICK_HELP_KEY_OWNER := "quick_help"
 
 ## Actions shown in the controls screen (action, friendly name).
 ## Gamepad: jump = L3, launcher = RT, slam = LT (analog triggers, not rebindable here).
@@ -45,7 +47,7 @@ const RUNTIME_ACTIONS := {
 
 static var _defaults: Dictionary = {}
 static var _pad_defaults: Dictionary = {}
-## Actions whose saved binding was dropped on the last apply_saved() because it duplicated another one.
+## Actions whose saved binding was dropped on the last apply_saved() as reserved or duplicate.
 static var last_load_conflicts: Array[String] = []
 
 static func tracked_actions() -> Array[String]:
@@ -55,6 +57,8 @@ static func tracked_actions() -> Array[String]:
 	return out
 
 static func friendly_name(action: String) -> String:
+	if action == QUICK_HELP_KEY_OWNER:
+		return "Quick Help"
 	for a in ACTIONS:
 		if a[0] == action:
 			return a[1]
@@ -163,8 +167,10 @@ static func _set_pad_event(action: String, id: String) -> void:
 	nb.button_index = int(id.substr(1)) as JoyButton
 	InputMap.action_add_event(action, nb)
 
-## Another tracked action already using this key, or "" when it is free.
+## Owner of a reserved or occupied key, or "" when it is free.
 static func key_conflict(action: String, keycode: int) -> String:
+	if keycode == QUICK_HELP_KEY:
+		return QUICK_HELP_KEY_OWNER
 	for other in tracked_actions():
 		if other != action and current_key(other) == keycode:
 			return other
@@ -178,7 +184,8 @@ static func pad_conflict(action: String, id: String) -> String:
 
 ## Drops saved overrides that duplicate another action's effective binding (the action falls back
 ## to its default, a warning is logged). Returns the effective map; `dropped` collects action names.
-static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Array[String], kind: String) -> Dictionary:
+## When migrating a reserved key, remember any override displaced by a restored default too.
+static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Array[String], kind: String, migrated_keys: Dictionary = {}) -> Dictionary:
 	var effective := defaults.duplicate()
 	for action in saved:
 		effective[action] = saved[action]
@@ -192,6 +199,8 @@ static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Arr
 					push_warning("InputSettings: saved %s binding for '%s' duplicates '%s'; using the default" % [kind, action, other])
 					print("InputSettings: duplicate %s binding for '%s' (also '%s'), reset to default" % [kind, action, other])
 					effective[action] = defaults[action]
+					if migrated_keys.has(other):
+						migrated_keys[action] = true
 					if not dropped.has(action):
 						dropped.append(action)
 					changed = true
@@ -200,27 +209,38 @@ static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Arr
 			break
 	return effective
 
-## Load saved overrides and apply them (safe to call repeatedly). Duplicate bindings in the file
-## are rejected per action: the default is restored (see last_load_conflicts).
+## Load saved overrides (safe to call repeatedly). Reserved and duplicate keys fall back to defaults.
+## Only the reserved F1 overrides and overrides displaced by their fallback are removed on load.
 static func apply_saved() -> void:
 	_ensure_defaults()
 	last_load_conflicts = []
 	var cfg := ConfigFile.new()
 	var saved_keys := {}
 	var saved_pads := {}
+	var migrated_keys := {}
 	if cfg.load(config_path) == OK:
 		for action in tracked_actions():
 			if cfg.has_section_key(SECTION, action):
-				saved_keys[action] = int(cfg.get_value(SECTION, action))
+				var key := int(cfg.get_value(SECTION, action))
+				if key == QUICK_HELP_KEY:
+					key = int(_defaults[action])
+					last_load_conflicts.append(action)
+					migrated_keys[action] = true
+					push_warning("InputSettings: F1 is reserved for Quick Help; restored default binding for '%s'" % action)
+				saved_keys[action] = key
 			if cfg.has_section_key(PAD_SECTION, action) and String(cfg.get_value(PAD_SECTION, action)).begins_with("b"):
 				saved_pads[action] = String(cfg.get_value(PAD_SECTION, action))
-	var keys := _resolve_saved(saved_keys, _defaults, last_load_conflicts, "key")
+	var keys := _resolve_saved(saved_keys, _defaults, last_load_conflicts, "key", migrated_keys)
 	var pads := _resolve_saved(saved_pads, _pad_defaults, last_load_conflicts, "gamepad")
 	for action in tracked_actions():
 		if saved_keys.has(action):
 			_set_event(action, int(keys[action]))
 		if saved_pads.has(action):
 			_set_pad_event(action, String(pads[action]))
+	if not migrated_keys.is_empty():
+		for action in migrated_keys:
+			cfg.erase_section_key(SECTION, action)
+		UserConfig.save(cfg, config_path)
 	GameSettings.apply()
 	revision += 1
 
@@ -240,11 +260,10 @@ static func save() -> void:
 			cfg.set_value(PAD_SECTION, action, pad)
 	UserConfig.save(cfg, config_path)
 
-## Rebind an action's key. Rejected (nothing changes) when another tracked action already uses it:
-## returns that action's name, or "" on success.
+## Rebind an action's key. Return the owner of a reserved or occupied key, or "" on success.
 static func set_binding(action: String, keycode: int) -> String:
 	_ensure_defaults()
-	if current_key(action) == keycode:
+	if current_key(action) == keycode and keycode != QUICK_HELP_KEY:
 		return ""
 	var owner := key_conflict(action, keycode)
 	if owner != "":

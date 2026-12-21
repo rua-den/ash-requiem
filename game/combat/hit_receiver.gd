@@ -1,6 +1,13 @@
 class_name HitReceiver
 extends Node
 
+## One synchronous attempt's exact immutable accepted event, or empty if it was refused.
+class DamageReceipt:
+	var accepted: Dictionary = {}
+	var owner_id: int
+	var attempted := false
+	var invalidated := false
+
 const LOCAL_HITSTOP_SCRIPT := preload("res://game/combat/local_hitstop.gd")
 @export var receiver_id: int = 0
 @export var team_id: int = 0
@@ -14,6 +21,7 @@ var last_event: Dictionary = {}
 var _queue_reactions := false
 var _pending_reactions: Array[Dictionary] = []
 var _dispatching_reactions := false
+var _damage_receipt: DamageReceipt
 var _lift_event: Dictionary = {}
 var reaction_tick := 0
 var local_hitstop := LOCAL_HITSTOP_SCRIPT.new()
@@ -28,6 +36,8 @@ func _physics_process(_delta: float) -> void:
 func reset_health() -> void:
 	health = maxf(max_health, 0.0)
 	_pending_reactions.clear()
+	if _damage_receipt != null:
+		_damage_receipt.invalidated = true
 	hit_count = 0
 	last_event = {}
 	_lift_event = {}
@@ -37,7 +47,26 @@ func reset_health() -> void:
 func is_alive() -> bool:
 	return enabled and health > 0.0
 
+## Only a clean, non-draining receiver can start an attempt; nested captures cannot borrow it.
+func begin_damage_receipt() -> DamageReceipt:
+	if _damage_receipt != null or _dispatching_reactions or not _pending_reactions.is_empty():
+		return null
+	_damage_receipt = DamageReceipt.new()
+	_damage_receipt.owner_id = receiver_id
+	return _damage_receipt
+
+func end_damage_receipt(receipt: DamageReceipt) -> void:
+	if _damage_receipt == receipt:
+		_damage_receipt = null
+
 func apply_damage(payload: Dictionary) -> Dictionary:
+	var receipt := _damage_receipt
+	if receipt != null and not receipt.attempted:
+		receipt.attempted = true # Refusal also consumes the one capture in this scope.
+		if receipt.invalidated or receiver_id != receipt.owner_id:
+			return {}
+	else:
+		receipt = null
 	var damage := float(payload.get("damage", 0.0))
 	if not enabled or health <= 0.0 or not is_finite(damage) or damage < 0.0:
 		return {}
@@ -48,6 +77,8 @@ func apply_damage(payload: Dictionary) -> Dictionary:
 	event["health_before"] = before
 	event["health_after"] = health
 	event.make_read_only()
+	if receipt != null:
+		receipt.accepted = event
 	hit_count += 1
 	last_event = event
 	if _queue_reactions:

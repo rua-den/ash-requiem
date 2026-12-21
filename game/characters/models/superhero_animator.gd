@@ -56,6 +56,7 @@ const CLIP_KINDS := {
 const S_ACTION_CLIPS := {
 	&"light_opener": OPENING_CUT, &"light_follow": RETURN_CUT, &"light_finish": FINISHING_CUT,
 	&"heavy_neutral": SWORD, &"heavy_finish": SWORD, &"dash_attack": SWORD,
+	&"katana_heavy_focus": FINISHING_CUT,
 	&"launcher": SWORD, &"slam": CAST, &"air_light_1": SWORD, &"air_light_2": SWORD,
 	&"air_light_3": SWORD, &"air_finisher": SWORD,
 }

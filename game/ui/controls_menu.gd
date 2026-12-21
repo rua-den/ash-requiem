@@ -822,14 +822,16 @@ func _toggle_rumble() -> void:
 	refresh()
 
 ## Apply a captured key to the action being rebound (also used by tests). A key that another
-## action already uses is rejected with an inline message; nothing changes.
+## action already uses or Quick Help reserves is rejected with an inline message.
 func apply_rebind(keycode: int) -> void:
 	var action := _listening_action
 	_listening_action = ""
 	_listening_pad = false
 	var key_name := OS.get_keycode_string(keycode)
 	var owner := InputSettings.set_binding(action, keycode)
-	if owner != "":
+	if owner == InputSettings.QUICK_HELP_KEY_OWNER:
+		_status.text = "%s is reserved for Quick Help" % key_name
+	elif owner != "":
 		_status.text = "%s is already bound to %s" % [key_name, InputSettings.friendly_name(owner)]
 	else:
 		_status.text = "%s is now %s" % [InputSettings.friendly_name(action), key_name]

@@ -61,7 +61,7 @@ const ISSEN_SIGHT_HEIGHT := 0.9
 const ISSEN_MASH_TICKS := 15
 const ISSEN_DEFLECT_WINDOW_TICKS := 21
 const SLOWMO_SCALE := 0.25
-const SLOWMO_REAL_SECONDS := 0.25
+const SLOWMO_SECONDS := 0.25
 const ISSEN_TRUE_PAYLOAD := {"damage": 60.0, "posture": 40.0}
 const ISSEN_DEFLECT_PAYLOAD := {"damage": 40.0, "posture": 50.0}
 ## Per-action production tuning (applied to duplicated actions when combat_extras is on).
@@ -130,6 +130,7 @@ var _target_snapshot: Dictionary:
 var _target_available := false
 var _latched_facing_instance := 0
 var _logged_lock_id := 0
+var _release_lock_after_pause := false
 var _dead := false
 var _dodge_left := 0
 var _dodge_age := 0
@@ -184,6 +185,9 @@ var _issen_left := 0
 var _issen_total := 0
 var _issen_kind := ""
 var _issen_target: Node
+var _issen_deflect_id := 0
+var _issen_attempt_id := 0
+var _deflect_slowmo_preview := 0
 var _issen_chain_state := PlayerIssenChain.new()
 ## Compatibility properties for callers inspecting or changing the chain state.
 var _chain_count: int:
@@ -209,8 +213,12 @@ var _dodge_press_edge_tick := -1000
 var _cue_state: Dictionary = {}
 var _deflect_until_tick := -1000
 var _deflect_target: Node
-var _slowmo_token := 0
-var _slowmo_active := false
+var _deflect_target_id := 0
+var _slowmo_end_tick := -1
+var _slowmo_extension_ticks := 0
+var _slowmo_active: bool:
+	get:
+		return _slowmo_end_tick > physics_tick
 var _weapons := PlayerWeapons.new(self)
 ## Compatibility properties for callers inspecting the slots (aerial controller, smokes, HUD feedback).
 var _slots: Array:
@@ -273,7 +281,8 @@ func _ready() -> void:
 		set_loadout(preset)
 
 func _exit_tree() -> void:
-	_restore_time_scale()
+	_stop_deflect_slowmo_preview(_deflect_slowmo_preview)
+	clear_issen_slowmo()
 
 ## Duplicates actions (shared resources stay untouched for labs/tests) with arc reach + knockback.
 func _tune_actions_for_combat() -> void:
@@ -304,6 +313,7 @@ func _tune_actions(source: Array[CombatAction], profiles: Dictionary) -> Array[C
 func apply_character_stats(def: CharacterDef) -> void:
 	if def == null:
 		return
+	clear_issen_slowmo()
 	def = SkillRuntime.character_def(def)
 	max_health = def.max_health
 	health = max_health
@@ -336,6 +346,8 @@ func _scaled(action: CombatAction) -> CombatAction:
 
 func _physics_process(delta: float) -> void:
 	physics_tick += 1
+	if _slowmo_end_tick >= 0 and physics_tick >= _slowmo_end_tick:
+		clear_issen_slowmo()
 	collector.advance_collector_ticks()
 	if combat_extras:
 		_physics_combat(delta)
@@ -358,6 +370,7 @@ static func horizontal_speed(velocity: Vector3) -> float:
 	return Vector2(velocity.x, velocity.z).length()
 
 func reset_player() -> void:
+	_release_lock_after_pause = false
 	physics_tick = maxi(physics_tick, motor.last_step_tick)
 	collector.reset_input()
 	motor.reset_motion()
@@ -374,7 +387,7 @@ func reset_player() -> void:
 	health = max_health
 	_dead = false
 	_clear_combat_state()
-	_restore_time_scale()
+	clear_issen_slowmo()
 	if combat_extras and melee_hitbox != null:
 		melee_hitbox.reset()
 
@@ -420,12 +433,30 @@ func _valid_candidates() -> Array:
 func _find_candidate(stable_id: int) -> Node:
 	return _targeting.find_candidate(stable_id)
 
+func begin_pause_input() -> void:
+	collector.begin_pause_input()
+
+func observe_pause_input(event: InputEvent) -> void:
+	collector.observe_pause_input(event)
+
+## Pause drops pending combat inputs. If an existing Lock was let go while gameplay was
+## paused, reconcile it on the next targeting tick without manufacturing a new Lock press.
+func resync_after_pause(quick_help: bool) -> void:
+	var had_lock := _target_selector != null and _target_selector.get_locked_id() > 0
+	var continuing_lock: bool = collector.resync_after_pause(quick_help, had_lock)
+	_release_lock_after_pause = _release_lock_after_pause or (had_lock and not continuing_lock)
+
 func _step_optional_targeting() -> bool:
+	var must_release := _release_lock_after_pause
+	_release_lock_after_pause = false
 	if _target_selector == null:
 		_targeting.reset_selection()
 		return false
 	var commands: Array[StringName] = []
 	if not _dead:
+		# Reconcile the old hold before a fresh press captured after Resume.
+		if must_release:
+			commands.append(&"target_release")
 		# Lock is a held button: press acquires, release drops it.
 		while _consume_edge(&"target_lock"):
 			commands.append(&"target_lock")
@@ -568,8 +599,12 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	elif _guarding and not unblockable and _is_frontal(attacker_position):
 		outcome = "perfect_guard" if _guard_state.is_perfect_at(physics_tick, _perfect_guard_ticks()) else "guard"
 		if outcome == "perfect_guard":
-			_deflect_until_tick = physics_tick + ISSEN_DEFLECT_WINDOW_TICKS
-			_deflect_target = _find_attacker(attack, attacker_position)
+			_clear_deflect_arm()
+			var owner := _find_attacker(attack, attacker_position)
+			if owner != null:
+				_deflect_target = owner
+				_deflect_target_id = int(owner.get("stable_id"))
+				_deflect_until_tick = physics_tick + ISSEN_DEFLECT_WINDOW_TICKS
 			_try_last_stand()
 	elif _invuln_left > 0:
 		outcome = "invulnerable"
@@ -594,7 +629,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		_dead = true
 		_hitstun_left = 0
 		_invuln_left = 0
-		_restore_time_scale()
+		clear_issen_slowmo()
 		died.emit()
 	return outcome
 
@@ -630,11 +665,9 @@ func _clear_combat_state() -> void:
 	_dodge_buffer_tick = -1000
 	_dash_lock_until = 0
 	_lunge_speed = 0.0
-	_issen_left = 0
-	_issen_target = null
+	_clear_issen_travel()
 	_chain_reset()
-	_deflect_until_tick = -1000
-	_deflect_target = null
+	_clear_deflect_arm()
 	_zip_left = 0
 	_zip_target = null
 	if _aerial != null:
@@ -816,8 +849,8 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		if def != null and def.deflect_mode == &"counter_action" and action_runner != null and action_runner.has_action(def.deflect_counter_action_id):
 			_start_counter(def)
 			return _action_request(dir)
-		_start_issen("deflect", _deflect_target)
-		return _issen_step()
+		if _start_issen("deflect", _deflect_target):
+			return _issen_step()
 	_weapons.step_switch()
 	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed():
 		var threat := _issen_candidate()
@@ -922,7 +955,8 @@ func _action_request(dir: Vector3) -> Dictionary:
 	if phase == "recovery" and dir != Vector3.ZERO and action_runner.buffer_ticks > 0 and action_runner.get_buffered_action() == &"":
 		var rec_start := action.startup_seconds + action.active_seconds
 		if elapsed >= rec_start + action.recovery_seconds * RECOVERY_MOVE_CANCEL:
-			action_runner.reset("move_cancel", collector)
+			if not motor.is_on_floor() or not action_runner.has_fresh_ground_follow_up(collector, _target_available):
+				action_runner.reset("move_cancel", collector)
 	return {}
 
 ## Current target if live, otherwise the nearest live candidate; ZERO when none.
@@ -1080,15 +1114,17 @@ func _zip_step() -> Dictionary:
 ## Counter-action weapons answer a perfect guard with an attack instead of an Issen dash.
 func _start_counter(def: WeaponDef) -> void:
 	var target := _deflect_target
+	var receiver := _live_deflect_receiver(target, _deflect_target_id)
+	_clear_deflect_arm()
+	if receiver == null:
+		return
 	_guarding = false
 	_dodge_left = 0
-	_deflect_until_tick = -1000
 	_runner_reset("counter")
-	if is_instance_valid(target) and target is Node3D:
-		var to := (target as Node3D).global_position - motor.global_position
-		to.y = 0.0
-		if to.length_squared() > 0.000001:
-			motor.facing = to.normalized()
+	var to := (target as Node3D).global_position - motor.global_position
+	to.y = 0.0
+	if to.length_squared() > 0.000001:
+		motor.facing = to.normalized()
 	_latched_facing_instance = 0
 	action_runner.force_start(def.deflect_counter_action_id)
 	_weapons.rigs_call("on_issen", ["counter"])
@@ -1129,6 +1165,8 @@ func _issen_candidate() -> Node:
 		return null
 	var best: Node = null
 	var best_t := INF
+	var best_id := 0
+	var follow_up := _chain_open()
 	for candidate in _valid_candidates():
 		var threat := _threat_of(candidate)
 		if threat.is_empty() or not bool(threat.get("threatening", false)) or not bool(threat.get("in_cue", false)):
@@ -1136,24 +1174,61 @@ func _issen_candidate() -> Node:
 		var state: Dictionary = _cue_state.get((candidate as Object).get_instance_id(), {})
 		if bool(state.get("locked", false)):
 			continue
-		if _chain_open() and _issen_chain_state.has_used_target((candidate as Object).get_instance_id()):
+		if follow_up and _issen_chain_state.has_used_target((candidate as Object).get_instance_id()):
 			continue
 		var pos: Vector3 = threat.get("position") if threat.get("position") is Vector3 else Vector3.INF
 		if not pos.is_finite() or Vector2(pos.x - motor.global_position.x, pos.z - motor.global_position.z).length() > _issen_range():
 			continue
+		if not candidate is Node3D:
+			continue
 		var t := float(threat.get("seconds_to_strike", 0.0))
-		if t < best_t and candidate is Node3D and _issen_path_clear("true", (candidate as Node3D).global_position):
+		var stable: Variant = candidate.get("stable_id") if follow_up else null
+		var id: int = stable if stable is int else 0
+		# Timing takes priority, even for nearly equal cues. Only exact ties use stable roster identity.
+		var wins_tie := follow_up and best != null and t == best_t and id > 0 and (best_id <= 0 or id < best_id)
+		if not (t < best_t or wins_tie):
+			continue
+		var target_position := (candidate as Node3D).global_position
+		if follow_up and not _targeting.chain_target_visible(target_position):
+			continue
+		if _issen_path_clear("true", target_position):
 			best_t = t
+			best_id = id
 			best = candidate
 	return best
 
+func _clear_deflect_arm() -> void:
+	_deflect_until_tick = -1000
+	_deflect_target = null
+	_deflect_target_id = 0
+
+## The roster and receiver agree on the current life of this particular object.
+func _live_deflect_receiver(candidate: Variant, stable_id: int) -> HitReceiver:
+	if stable_id <= 0 or not is_instance_valid(candidate) or not candidate is Node3D:
+		return null
+	var body := candidate as Node3D
+	if _find_candidate(stable_id) != body or not body.is_inside_tree() or body.is_queued_for_deletion() \
+		or not _targeting.is_aim_candidate(body):
+		return null
+	var receiver := _targeting._receiver_for(body)
+	if receiver == null or receiver.is_queued_for_deletion() or receiver.receiver_id != stable_id or not receiver.is_alive():
+		return null
+	return receiver
+
+## Projectiles recheck this after the synchronous guard callback before staggering their owner.
+func is_current_deflect_owner(candidate: Variant, stable_id: int) -> bool:
+	return _live_deflect_receiver(candidate, stable_id) != null
+
 func _deflect_ready() -> bool:
-	if _dead or _hitstun_left != 0 or _issen_left != 0 or physics_tick > _deflect_until_tick or not is_instance_valid(_deflect_target) or not _deflect_target is Node3D:
+	if _dead or _hitstun_left != 0 or _issen_left != 0 or _deflect_target_id <= 0:
+		return false
+	if physics_tick > _deflect_until_tick or not is_current_deflect_owner(_deflect_target, _deflect_target_id):
+		_clear_deflect_arm()
 		return false
 	var def := _def()
 	if def != null and def.deflect_mode == &"counter_action" and action_runner != null and action_runner.has_action(def.deflect_counter_action_id):
 		return true  # A normal hitbox will decide this weapon's counter, not an Issen traversal.
-	return _issen_path_clear("deflect", (_deflect_target as Node3D).global_position)
+	return _deflect_target.has_method("receive_issen") and _issen_path_clear("deflect", (_deflect_target as Node3D).global_position)
 
 func _issen_ready() -> bool:
 	if _dead or _hitstun_left > 0 or _issen_left > 0:
@@ -1164,19 +1239,31 @@ func _issen_ready() -> bool:
 
 func _find_attacker(attack: Dictionary, attacker_position: Vector3) -> Node:
 	var direct: Variant = attack.get("attacker")
-	if direct is Node and is_instance_valid(direct):
-		return direct
-	var id := int(attack.get("attacker_id", 0))
+	if attack.has("attacker_id"):
+		var id: Variant = attack["attacker_id"]
+		if not id is int or id <= 0:
+			return null
+		var candidate := _find_candidate(id)
+		# An explicit lost projectile owner (null), or a different object, cannot select a replacement.
+		if attack.has("attacker") and (not is_instance_valid(direct) or direct != candidate):
+			return null
+		return candidate if is_current_deflect_owner(candidate, id) else null
+	if attack.has("attacker"):
+		if not is_instance_valid(direct) or not direct is Node3D:
+			return null
+		return direct if is_current_deflect_owner(direct, int(direct.get("stable_id"))) else null
+	if not attacker_position.is_finite():
+		return null
+	# Legacy attacks without identity may resolve by position, but only to a live roster receiver.
 	var best: Node = null
-	var best_d := INF
+	var best_d := 1.5
 	for candidate in _valid_candidates():
-		if id > 0 and int(candidate.get("stable_id")) == id:
-			return candidate
-		if attacker_position.is_finite() and candidate is Node3D:
-			var d := (candidate as Node3D).global_position.distance_to(attacker_position)
-			if d < best_d and d < 1.5:
-				best_d = d
-				best = candidate
+		if not is_current_deflect_owner(candidate, int(candidate.get("stable_id"))):
+			continue
+		var d := (candidate as Node3D).global_position.distance_to(attacker_position)
+		if d < best_d:
+			best_d = d
+			best = candidate
 	return best
 
 ## Clip travel along its original direction, not by projecting onto a circle.
@@ -1209,12 +1296,18 @@ func _issen_path_clear(kind: String, target_position: Vector3) -> bool:
 	var through := displacement / gap if gap > 0.001 else _horizontal_facing(motor.facing)
 	return motor.sweep_planar_motion(_issen_destination(kind, origin, gap, through))
 
-func _start_issen(kind: String, target: Node) -> void:
+func _start_issen(kind: String, target: Node) -> bool:
+	var owner_id := _deflect_target_id if kind == "deflect" else 0
+	_clear_deflect_arm()
+	if kind == "deflect" and not is_current_deflect_owner(target, owner_id):
+		return false
+	_stop_deflect_slowmo_preview(_issen_attempt_id)
+	_issen_attempt_id += 1
 	_issen_kind = kind
 	_issen_target = target
+	_issen_deflect_id = owner_id
 	_dodge_left = 0
 	_guarding = false
-	_deflect_until_tick = -1000
 	_runner_reset("issen")
 	var origin := motor.global_position
 	var enemy_pos := (target as Node3D).global_position if target is Node3D else origin + motor.facing
@@ -1228,32 +1321,58 @@ func _start_issen(kind: String, target: Node) -> void:
 	_issen_face = -through if kind == "true" else through
 	_issen_left = _issen_total
 	motor.facing = through
+	return true
+
+func _clear_issen_travel(keep_preview := false) -> void:
+	_issen_left = 0
+	_issen_target = null
+	_issen_deflect_id = 0
+	if not keep_preview:
+		_stop_deflect_slowmo_preview(_issen_attempt_id)
+		_issen_attempt_id += 1
 
 func _issen_step() -> Dictionary:
+	if _issen_kind == "deflect" and not is_current_deflect_owner(_issen_target, _issen_deflect_id):
+		_clear_issen_travel()
+		return {"velocity": Vector3.ZERO}
 	_issen_left -= 1
 	var t := float(_issen_total - _issen_left) / float(_issen_total)
 	if not motor.sweep_planar_motion(_issen_from.lerp(_issen_to, t), true):
-		_issen_left = 0
-		_issen_target = null
+		_clear_issen_travel()
 		return {"velocity": Vector3.ZERO}  # no strike or chain credit for an interrupted path
 	var lead := _def().issen_slowmo_lead_ticks if _def() != null else 0
 	if lead > 0 and _issen_left == mini(lead, _issen_total - 1):
-		_start_slowmo()  # restarted by _finish_issen, so the lead lengthens the slow-motion
+		if _issen_kind == "deflect":
+			_start_deflect_slowmo_preview()
+		else:
+			_start_slowmo()  # Preserve existing True Issen's lead.
 	if _issen_left <= 0:
 		if is_instance_valid(_issen_target) and _issen_target is Node3D and _issen_sight_clear((_issen_target as Node3D).global_position):
 			motor.facing = _issen_face
 			_finish_issen()
 		else:
-			_issen_target = null
+			_clear_issen_travel()
 	return {"velocity": Vector3.ZERO}
 
 func _finish_issen() -> void:
-	_issen_left = 0
-	_invuln_left = maxi(_invuln_left, 6)
 	var target := _issen_target
 	var kind := _issen_kind
-	_issen_target = null
-	var link := _chain_advance(target)
+	var attempt := _issen_attempt_id
+	var owner_id := _issen_deflect_id
+	_clear_issen_travel(true)
+	var receiver: HitReceiver = null
+	if kind == "deflect":
+		receiver = _prepare_deflect_impact(target, owner_id)
+		if receiver == null or attempt != _issen_attempt_id:
+			_stop_deflect_slowmo_preview(attempt)
+			return
+	# Preview the bonus without consuming or extending the chain on a refused Deflect.
+	var link: int
+	if kind == "deflect":
+		link = _issen_chain_state.count + 1 if _chain_open() and not _issen_chain_state.has_used_target(target.get_instance_id()) else 1
+	else:
+		_invuln_left = maxi(_invuln_left, 6)
+		link = _chain_advance(target)
 	var payload := _issen_payload(kind)
 	var elite_bonus := _def().elite_true_issen_posture if _def() != null else 0.0
 	if kind == "true" and elite_bonus > 0.0 and target is AshElite:
@@ -1263,16 +1382,75 @@ func _finish_issen() -> void:
 		payload["damage"] = float(payload.get("damage", 0.0)) * scale
 		payload["posture"] = float(payload.get("posture", 0.0)) * scale
 		payload["chain"] = link
-	if is_instance_valid(target) and target.has_method("receive_issen"):
-		target.set_meta(&"issen_kill", true)  # read by the soul director when the enemy dies inside this call
+	if kind == "deflect":
+		if not _strike_deflect(target, owner_id, payload, receiver) or attempt != _issen_attempt_id:
+			_stop_deflect_slowmo_preview(attempt)
+			return
+		_invuln_left = maxi(_invuln_left, 6)
+		link = _chain_advance(target)
+	elif is_instance_valid(target) and target.has_method("receive_issen"):
+		target.set_meta(&"issen_kill", true)
 		var struck: Variant = target.call("receive_issen", kind, payload)
-		if not (struck is Dictionary and bool((struck as Dictionary).get("killed", false))) and is_instance_valid(target):
+		if not (struck is Dictionary and bool(struck.get("killed", false))) and is_instance_valid(target):
 			target.remove_meta(&"issen_kill")
 	_start_slowmo()
+	_stop_deflect_slowmo_preview(attempt)
 	_weapons.rigs_call("on_issen", [kind])
 	issen_performed.emit(kind, target)
 	if link > 1:
 		issen_chain.emit(link, kind, target)
+
+## Older accepted events can defeat or even recycle their owner. Let the actor react before
+## rechecking the exact life; never ask receive_issen() to cross that earlier queue boundary.
+func _prepare_deflect_impact(target: Variant, owner_id: int) -> HitReceiver:
+	var receiver := _live_deflect_receiver(target, owner_id)
+	if receiver == null:
+		return null
+	if receiver.has_pending_reactions():
+		var react := Callable(target, &"_on_hit")
+		if not react.is_valid():
+			return null
+		receiver.drain_reactions(react)
+		if not is_instance_valid(receiver) or _live_deflect_receiver(target, owner_id) != receiver \
+			or not _issen_sight_clear((target as Node3D).global_position):
+			return null
+	return receiver
+
+func _is_deflect_hit(event: Dictionary) -> bool:
+	return StringName(event.get("style_event", "")) in [&"issen_deflect", &"issen_execute"]
+
+func _strike_deflect(target: Node, owner_id: int, payload: Dictionary, receiver: HitReceiver) -> bool:
+	if not target.has_method("receive_issen") or _live_deflect_receiver(target, owner_id) != receiver:
+		return false
+	var receipt := receiver.begin_damage_receipt()
+	if receipt == null:
+		return false
+	var listen := Callable()
+	if target.has_signal(&"hit_taken"):
+		# Only this exact lethal event may tag the death. A later queued hit can change live HP.
+		listen = func(owner: Node, event: Dictionary) -> void:
+			if owner == target and int(owner.get("stable_id")) == owner_id and is_instance_valid(receiver) \
+				and _targeting._receiver_for(owner) == receiver and receiver.receiver_id == owner_id \
+				and not receipt.invalidated and is_same(event, receipt.accepted) and _is_deflect_hit(event) \
+				and float(event.get("health_before", 0.0)) > 0.0 and float(event.get("health_after", INF)) <= 0.0 \
+				and not owner.has_meta(&"issen_kill"):
+				owner.set_meta(&"issen_kill", receipt)
+		target.connect(&"hit_taken", listen)
+	target.call("receive_issen", "deflect", payload)
+	if is_instance_valid(receiver):
+		receiver.end_damage_receipt(receipt)
+	if not is_instance_valid(target):
+		return false
+	if listen.is_valid():
+		target.disconnect(&"hit_taken", listen)
+	# Stock death consumes the mark during dispatch. Clear only our original receipt if it remains.
+	if target.has_meta(&"issen_kill") and is_same(target.get_meta(&"issen_kill"), receipt):
+		target.remove_meta(&"issen_kill")
+	# The accepted hit can kill and leave the roster; check exact identity without demanding survival.
+	if receipt.invalidated or not is_instance_valid(receiver) or int(target.get("stable_id")) != owner_id \
+		or _targeting._receiver_for(target) != receiver or receiver.receiver_id != owner_id:
+		return false
+	return _is_deflect_hit(receipt.accepted)
 
 ## True while a completed Issen's follow-up window is still open and the cap is not reached.
 func _chain_open() -> bool:
@@ -1290,19 +1468,49 @@ func _chain_advance(target: Node) -> int:
 func _chain_reset() -> void:
 	_issen_chain_state.reset()
 
-func _start_slowmo() -> void:
+## Vigil Deflect lead is scoped to its travel, not to the timer from an earlier earned strike.
+func _start_deflect_slowmo_preview() -> void:
 	if not is_inside_tree():
 		return
-	_slowmo_token += 1
-	var token := _slowmo_token
-	_slowmo_active = true
+	_deflect_slowmo_preview = _issen_attempt_id
 	Engine.time_scale = SLOWMO_SCALE
-	get_tree().create_timer(_def().issen_slowmo_seconds if _def() != null else SLOWMO_REAL_SECONDS, true, false, true).timeout.connect(func() -> void:
-		if token == _slowmo_token:
-			_restore_time_scale())
 
-func _restore_time_scale() -> void:
-	if _slowmo_active:
-		_slowmo_active = false
-		_slowmo_token += 1
+func _stop_deflect_slowmo_preview(attempt: int) -> void:
+	if _deflect_slowmo_preview == 0 or _deflect_slowmo_preview != attempt:
+		return
+	_deflect_slowmo_preview = 0
+	if not _slowmo_active:
 		Engine.time_scale = 1.0
+
+func _start_slowmo() -> void:
+	if not is_inside_tree() or _dead:
+		return
+	var seconds := _def().issen_slowmo_seconds if _def() != null else SLOWMO_SECONDS
+	var end := physics_tick + _issen_slowmo_ticks(seconds)
+	# A new lead/strike refreshes the weapon duration but must not shorten an ongoing kit extension.
+	_slowmo_end_tick = maxi(_slowmo_end_tick, end) if _slowmo_extension_ticks > 0 else end
+	Engine.time_scale = SLOWMO_SCALE
+
+func _issen_slowmo_ticks(seconds: float) -> int:
+	return ceili(seconds * ActionRunner.TICKS_PER_SECOND - 1e-6)
+
+## Kit passives may extend the existing special effect, but only the player writes its scale.
+func extend_issen_slowmo(minimum_seconds: float) -> bool:
+	if not _slowmo_active or not is_finite(minimum_seconds) or minimum_seconds <= 0.0:
+		return false
+	_slowmo_extension_ticks = _issen_slowmo_ticks(minimum_seconds)
+	_slowmo_end_tick = maxi(_slowmo_end_tick, physics_tick + _slowmo_extension_ticks)
+	return true
+
+func issen_slowmo_extension_ratio() -> float:
+	if not _slowmo_active or _slowmo_extension_ticks <= 0:
+		return 0.0
+	return clampf(float(_slowmo_end_tick - physics_tick) / float(_slowmo_extension_ticks), 0.0, 1.0)
+
+## Also used on a kit boundary. No delayed timer can write the scale after this cleanup.
+func clear_issen_slowmo() -> void:
+	if _slowmo_end_tick >= 0:
+		_slowmo_end_tick = -1
+		_slowmo_extension_ticks = 0
+		if _deflect_slowmo_preview == 0:
+			Engine.time_scale = 1.0

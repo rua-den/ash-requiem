@@ -51,6 +51,21 @@ func valid_candidates() -> Array:
 	return result
 
 
+## Follow-ups may use any on-screen angle, independently of lock/soft-aim selection. No camera
+## observer means the existing unbound/manual test policy applies; projection never steers the view.
+func chain_target_visible(position: Vector3) -> bool:
+	if not is_instance_valid(_camera):
+		return true
+	if _camera is AshCombatCamera:
+		return (_camera as AshCombatCamera).is_in_logical_viewport(position)
+	if not _camera.has_method("get_viewport_observation"):
+		return true
+	if not position.is_finite():
+		return false
+	var observation: Dictionary = _camera.get_viewport_observation(position)
+	return bool(observation.get("on_screen", false)) and not bool(observation.get("behind", true))
+
+
 func find_candidate(stable_id: int) -> Node:
 	for candidate in _candidates:
 		if is_instance_valid(candidate) and candidate is Node and int(candidate.get("stable_id")) == stable_id:

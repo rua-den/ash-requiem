@@ -173,7 +173,7 @@ func _can_open() -> bool:
 
 func _is_help_key(event: InputEventKey) -> bool:
 	var code := event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	return code == KEY_F1 or (code == KEY_H and Hud.help_keys_text() == "F1/H")
+	return code == InputSettings.QUICK_HELP_KEY or (code == KEY_H and Hud.help_keys_text() == "F1/H")
 
 func _open_quick_help() -> void:
 	var host := get_parent()
@@ -199,6 +199,9 @@ func is_open() -> bool:
 	return _root.visible
 
 func _input(event: InputEvent) -> void:
+	if is_open() and (event is InputEventKey or event is InputEventJoypadButton) and not event.is_pressed():
+		if is_instance_valid(player) and player.has_method("observe_pause_input"):
+			player.call("observe_pause_input", event)
 	# Gamepad Start toggles pause while alive; death results require an explicit Results action.
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
 		var host := get_parent()
@@ -289,6 +292,8 @@ func open() -> void:
 		elif playtest_logger != null and not playtest_logger.repo_log_path.is_empty():
 			_log_status.text = "Recording: " + playtest_logger.repo_log_path
 			_log_status.show()
+	if is_instance_valid(player) and player.has_method("begin_pause_input"):
+		player.call("begin_pause_input")
 	_root.visible = true
 	get_tree().paused = true
 	_resume.grab_focus()
@@ -298,10 +303,8 @@ func resume() -> void:
 	if not is_open():
 		return
 	var was_quick_help := quick_help.visible
-	if player != null and is_instance_valid(player):
-		var collector: Variant = player.get("collector")
-		if collector is Node and (collector as Node).has_method("resync_from_devices"):
-			(collector as Node).call("resync_from_devices", was_quick_help)
+	if is_instance_valid(player) and player.has_method("resync_after_pause"):
+		player.call("resync_after_pause", was_quick_help)
 	quick_help.hide()
 	controls_menu.visible = false
 	if loadout_picker != null:

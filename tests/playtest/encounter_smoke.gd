@@ -7,6 +7,7 @@ const ARENA := "res://game/playtest/playtest_arena.tscn"
 const LAB := "res://game/playtest/encounter/combat_lab.tres"
 const GRUNT_PATH := "res://game/enemy/grunt.tscn"
 const SEED := 4242
+const RECORDS_PATH := "user://iso_encounter_chain_count.cfg"
 
 var _failures: Array[String] = []
 var _checks := 0
@@ -25,6 +26,10 @@ func _frames(count: int) -> void:
 		await physics_frame
 
 func _run() -> void:
+	IsolatedUserConfig.begin("encounter_smoke")
+	var saved_records_path := RunRecords.config_path
+	RunRecords.config_path = RECORDS_PATH
+	_seed_legacy_records()
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.intro_seen = true  # the intro card gates the encounter
 	PlaytestSession.endless = false
@@ -33,9 +38,13 @@ func _run() -> void:
 	_test_stats()
 	await _test_full_run()
 	await _test_defeat_zero_actions()
+	await _test_endless_chain_and_retry()
 	await _test_restart_soak()
 	await _test_caster_fallback()
 	PlaytestSession.fixed_seed = -1
+	RunRecords.config_path = saved_records_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(RECORDS_PATH))
+	IsolatedUserConfig.end()
 	print("ENCOUNTER_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
 
@@ -175,18 +184,33 @@ func _test_full_run() -> void:
 	var player: Node = arena.get("player")
 	player.damaged.emit({"outcome": "hit", "damage": 12.0})
 	player.damaged.emit({"outcome": "dodge", "damage": 0.0})
+	var stats: AshRunStats = arena.get("stats")
+	var mastery: MasteryTracker = arena.get("mastery")
 	player.issen_performed.emit("true", null)
+	_check(stats.issen == {"true": 1, "deflect": 0, "chain": 0}, "first Issen is not a chain continuation")
 	player.issen_performed.emit("deflect", null)
-	player.issen_performed.emit("chain", null)
-	player.issen_performed.emit("chain", null)
+	player.issen_chain.emit(2, "deflect", null)
+	_check(stats.issen == {"true": 1, "deflect": 1, "chain": 1}, "link 2 adds exactly one continuation")
+	player.issen_performed.emit("true", null)
+	player.issen_chain.emit(3, "true", null)
+	_check(stats.issen == {"true": 2, "deflect": 1, "chain": 2}, "link 3 adds one, not the max chain length")
+	_check(mastery.run_xp(SkillNode.Style.VIGIL) == 3 * MasteryTracker.ISSEN_STRIKE_XP, "chain signal does not duplicate mastery already awarded for the strike")
+	_check(int(arena.logger.get("_stats")["max_issen_chain"]) == 3, "logger max length stays 3 while run continuations are 2")
 	var waves: Array[int] = await _run_to_end(arena)
+	await _frames(3)  # Results and record file settle after the victory frame.
 	_check(waves == [1, 2, 3], "arena advances waves in order %s" % str(waves))
 	_check(bool(arena.get("finished")), "last wave cleared completes the encounter")
 	var results: AshResultsScreen = arena.get("results")
 	_check(results != null and results.visible, "results screen shown on completion")
 	_check(results.title_label.text.replace(" ", "") == "VICTORY", "results titled VICTORY (%s)" % results.title_label.text)
 	var sum: Dictionary = arena.get("_last_summary")
-	_check(sum["issen_true"] == 1 and sum["issen_deflect"] == 1 and sum["issen_chain"] == 2, "arena fed Issen counts")
+	_check(_count_issen(sum, 2, 1, 2), "arena summary separates True, Deflect and continuation counts")
+	_check(_results_issen(results, 2, 1, 2), "Results shows the same distinct Issen counts")
+	var records := RunRecords.load_records()
+	var lab := records.entries(RunRecords.BOARD_LAB)
+	_check(lab.size() == 2 and _count_issen(lab[0], 2, 1, 2), "new Lab record persisted the same distinct counts")
+	_check(lab.size() == 2 and _count_issen(lab[1], 7, 4, 0)
+		and records.entries(RunRecords.BOARD_ENDLESS) == [_legacy_entry()], "prior v1 Lab and Endless entries are preserved")
 	_check(is_equal_approx(sum["damage_taken"], 12.0), "arena fed damage taken (%.1f)" % sum["damage_taken"])
 	_check(sum["kills"] == 12, "12 kills across three waves (%d)" % sum["kills"])
 	_check(sum["rank"] != "D" and sum["max_combo"] >= 1, "highest style and combo tracked (%s, %d)" % [sum["rank"], sum["max_combo"]])
@@ -207,9 +231,64 @@ func _test_defeat_zero_actions() -> void:
 	var sum: Dictionary = arena.get("_last_summary")
 	_check(sum["rank"] == "D" and sum["max_combo"] == 0 and sum["kills"] == 0 and sum["damage_taken"] == 0.0
 		and sum["issen_true"] + sum["issen_deflect"] + sum["issen_chain"] == 0, "zero-action defeat reports zeros")
+	_check(_results_issen(results, 0, 0, 0), "zero-action Results shows three zero counters")
+	_check(RunRecords.load_records().entries(RunRecords.BOARD_LAB).size() == 2, "Lab defeat does not modify records")
 	arena.queue_free()
 	current_scene = null
 	await _frames(3)
+
+func _legacy_entry() -> Dictionary:
+	# Valid v1 entry previously saved by a build with the chain counter defect. No migration/backfill.
+	return {"rank": "D", "time": 999.0, "fighter": "ronin", "max_combo": 7, "kills": 0, "wave": 0,
+		"damage_taken": 16, "issen_true": 7, "issen_deflect": 4, "issen_chain": 0}
+
+func _seed_legacy_records() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value(RunRecords.SECTION, "version", 1)
+	for board: String in RunRecords.BOARDS:
+		cfg.set_value(RunRecords.SECTION, board, [_legacy_entry()])
+	_check(cfg.save(RECORDS_PATH) == OK, "old-format v1 fixture writes to isolated record path")
+
+func _count_issen(summary: Dictionary, true_count: int, deflect: int, chain: int) -> bool:
+	return summary.get("issen_true") == true_count and summary.get("issen_deflect") == deflect and summary.get("issen_chain") == chain
+
+func _results_issen(results: AshResultsScreen, true_count: int, deflect: int, chain: int) -> bool:
+	return results.rows["true"].text == str(true_count) and results.rows["deflect"].text == str(deflect) and results.rows["chain"].text == str(chain)
+
+func _test_endless_chain_and_retry() -> void:
+	var original_lab := RunRecords.load_records().entries(RunRecords.BOARD_LAB)
+	PlaytestSession.endless = true
+	var arena := _new_arena()
+	await _wait_ready(arena)
+	await _first_spawn_pos(arena)
+	var player: Node = arena.player
+	player.issen_performed.emit("true", null)
+	player.issen_performed.emit("true", null)
+	player.issen_chain.emit(2, "true", null)
+	player.died.emit()
+	await _frames(4)
+	var results: AshResultsScreen = arena.results
+	_check(results.visible and _count_issen(arena._last_summary, 2, 0, 1) and _results_issen(results, 2, 0, 1),
+		"Endless defeat Results and summary show one continuation")
+	var records := RunRecords.load_records()
+	var endless := records.entries(RunRecords.BOARD_ENDLESS)
+	_check(endless.size() == 2 and _count_issen(endless[0], 2, 0, 1) and endless[1] == _legacy_entry()
+		and records.entries(RunRecords.BOARD_LAB) == original_lab, "Endless persisted separately without rewriting old records")
+	var old := arena
+	results.retry_requested.emit()
+	for i in 30:
+		await physics_frame
+		if current_scene != null and current_scene != old and bool(current_scene.get("ready_ok")):
+			break
+	arena = current_scene
+	var stats: AshRunStats = arena.get("stats")
+	_check(arena != old and _count_issen(stats.summary(0.0, "DEFEAT"), 0, 0, 0) and not (arena.results as AshResultsScreen).visible,
+		"Endless Retry creates zero live Issen counters and no stale Results")
+	_check(RunRecords.load_records().entries(RunRecords.BOARD_ENDLESS) == endless, "Retry leaves the saved Endless entries alone")
+	arena.queue_free()
+	current_scene = null
+	await _frames(3)
+	PlaytestSession.endless = false
 
 # --- restart -------------------------------------------------------------------------------------
 
@@ -222,6 +301,7 @@ func _test_restart_soak() -> void:
 		# Dirty the run: kills, style, damage, wave progress.
 		var player: Node = arena.get("player")
 		player.issen_performed.emit("true", null)
+		player.issen_chain.emit(2, "true", null)
 		player.damaged.emit({"outcome": "hit", "damage": 3.0})
 		_kill_all(arena)
 		await _frames(10)
@@ -239,7 +319,7 @@ func _test_restart_soak() -> void:
 		_check((arena.get("grunts") as Array).is_empty() and int(arena.get("kills")) == 0 and int(arena.get("wave")) == 0, "%s: no stale enemies/kills/wave" % tag)
 		var snap: Dictionary = (arena.get("style_meter") as StyleMeter).snapshot()
 		var stats: AshRunStats = arena.get("stats")
-		_check(snap["points"] == 0.0 and snap["combo"] == 0 and stats.issen["true"] == 0 and stats.damage_taken == 0.0 and stats.kills == 0, "%s: style and stats reset" % tag)
+		_check(snap["points"] == 0.0 and snap["combo"] == 0 and stats.issen == {"true": 0, "deflect": 0, "chain": 0} and stats.damage_taken == 0.0 and stats.kills == 0, "%s: style and stats reset" % tag)
 		_check(not bool(arena.get("finished")) and not bool(arena.get("dead")) and not (arena.get("results") as AshResultsScreen).visible, "%s: not finished, results hidden" % tag)
 		_check(root.get_child_count() == baseline, "%s: root child count stable (%d vs %d)" % [tag, root.get_child_count(), baseline])
 		await _wait_ready(arena)

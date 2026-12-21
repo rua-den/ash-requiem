@@ -229,6 +229,18 @@ func get_viewport_observation(world_position: Vector3) -> Dictionary:
 	var on_screen := not behind and normalized.x >= 0.0 and normalized.x <= 1.0 and normalized.y >= 0.0 and normalized.y <= 1.0
 	return {"pixel": pixel, "normalized": normalized, "behind": behind, "on_screen": on_screen, "safe": on_screen and normalized.x >= 0.08 and normalized.x <= 0.92 and normalized.y >= 0.08 and normalized.y <= 0.92}
 
+## Combat visibility for follow-ups: use the same lens and viewport as the display, but the
+## underlying node transform instead of Camera3D's offset (shake) transform.
+func is_in_logical_viewport(world_position: Vector3) -> bool:
+	var size := get_viewport().get_visible_rect().size
+	if not world_position.is_finite() or size.x <= 0.0 or size.y <= 0.0:
+		return false
+	var local := camera.global_transform.orthonormalized().affine_inverse() * world_position
+	if -local.z < camera.near:
+		return false
+	var clip := camera.get_camera_projection() * Vector4(local.x, local.y, local.z, 1.0)
+	return clip.w > 0.0 and absf(clip.x) <= clip.w and absf(clip.y) <= clip.w
+
 func _has_valid_player() -> bool:
 	return is_instance_valid(_player_anchor) and _player_anchor.is_inside_tree() and _player_anchor.global_position.is_finite()
 
