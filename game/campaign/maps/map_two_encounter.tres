@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AshEncounterDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://game/playtest/encounter/encounter_def.gd" id="1"]
+[ext_resource type="Script" path="res://game/playtest/encounter/wave_def.gd" id="2"]
+[ext_resource type="Script" path="res://game/playtest/encounter/spawn_group.gd" id="3"]
+
+[sub_resource type="Resource" id="guard"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 2
+
+[sub_resource type="Resource" id="caster"]
+script = ExtResource("3")
+kind = &"caster"
+delay = 0.5
+
+[sub_resource type="Resource" id="approach"]
+script = ExtResource("2")
+title = "MAP II  /  BELLFOUNDRY  ·  BREAK THE WATCH"
+intro_delay = 1.1
+groups = Array[ExtResource("3")]([SubResource("guard"), SubResource("caster")])
+
+[sub_resource type="Resource" id="warden"]
+script = ExtResource("3")
+kind = &"varkhan"
+
+[sub_resource type="Resource" id="confrontation"]
+script = ExtResource("2")
+title = "VARKHAN  /  THE BELLFOUNDRY COLOSSUS"
+intro_delay = 2.0
+groups = Array[ExtResource("3")]([SubResource("warden")])
+
+[resource]
+script = ExtResource("1")
+id = &"veyr_02"
+waves = Array[ExtResource("2")]([SubResource("approach"), SubResource("confrontation")])

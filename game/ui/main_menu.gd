@@ -1,5 +1,5 @@
 extends Control
-## Development menu presentation. Session routes and settings remain unchanged.
+## Main menu presentation and isolated session routing.
 
 const MenuKit := preload("res://game/ui/menu_kit.gd")
 const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
@@ -26,6 +26,7 @@ var _controls_button: Button
 var _armory_button: Button
 var _skill_button: Button
 var _endless_button: Button
+var campaign_button: Button
 var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
 var new_tag: Label
@@ -37,6 +38,9 @@ var _confirmed_loadout_ids: Array = []
 
 func _ready() -> void:
 	InputSettings.apply_saved()
+	if PlaytestSession.is_campaign():
+		VeyrChapter.reset_opening()
+		PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	SkinRegistry.preload_unlocked_async() # big models stream in while the menu builds, never on a click
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
@@ -147,6 +151,7 @@ func _build_menu() -> void:
 	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
 	play_button = _add_button(column, "ENTER LAB", "Practice against the full enemy roster. No rewards.", _on_lab, &"sword")
+	campaign_button = _add_button(column, "CAMPAIGN", "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan.", _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
 	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")
@@ -281,6 +286,14 @@ func _on_play() -> void:
 func _on_lab() -> void:
 	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.LAB)
+
+func _on_campaign() -> void:
+	# Campaign is Kane's story, not a saved Lab fighter/loadout selection.
+	VowRun.set_picked([])
+	PlaytestSession.endless = false
+	PlaytestSession.tutorial = false
+	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+	get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
 
 func _on_endless() -> void:
 	PlaytestSession.endless = true

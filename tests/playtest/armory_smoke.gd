@@ -32,7 +32,8 @@ func _run() -> void:
 	root.add_child(menu)
 	await _frames(3)
 	var buttons: Array = menu.buttons
-	var expected := 7
+	var expected := 8
+	_check(buttons.filter(func(b: Button) -> bool: return b.text == "CAMPAIGN").size() == 1, "menu has a distinct Campaign entry")
 	_check(buttons.size() == expected, "menu has %d buttons (got %d)" % [expected, buttons.size()])
 	_check(buttons.filter(func(b: Button) -> bool: return b.text == "TRAINING").is_empty(), "menu has no standalone Training entry")
 	var armory_button: Button = menu.get("_armory_button")

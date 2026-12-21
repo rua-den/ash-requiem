@@ -93,13 +93,17 @@ func _ready() -> void:
 		_begin_repo_log(stamp)
 	var abs_path := ProjectSettings.globalize_path(log_path)
 	print("PLAYTEST_LOG %s" % abs_path)
-	var header := {"event": "session_start", "mode": "training" if arena != null and arena.get("training") else "play",
+	var mode := "training" if arena != null and arena.get("training") else "play"
+	if PlaytestSession.is_campaign():
+		mode = "campaign"
+	var header := {"event": "session_start", "mode": mode,
 		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
 		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
-	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
+	var fighter := VeyrChapter.FIGHTER_ID if PlaytestSession.is_campaign() else CharacterRegistry.resolve_id(CharacterRegistry.selected())
+	var def := CharacterRegistry.get_def(fighter)
 	if def != null:
 		header["character"] = String(def.id)
-		var skin := SkinRegistry.resolve(def)
+		var skin := VeyrChapter.skin() if PlaytestSession.is_campaign() else SkinRegistry.resolve(def)
 		if skin != null:
 			header["skin"] = String(skin.id)
 	var revision := _source_revision()

@@ -109,7 +109,12 @@ func show_results(stats: Dictionary) -> void:
 	_build_once()
 	var defeat := String(stats.get("outcome", "")) == "DEFEAT"
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
-	title_label.text = AshUiTheme.spaced(String(stats.get("outcome", "RESULTS")))
+	var heading := String(stats.get("outcome", "RESULTS"))
+	var chapter := StringName(stats.get("chapter", &"")) == VeyrChapter.ID
+	if chapter and not defeat:
+		heading = "CHAPTER COMPLETE"
+	title_label.text = AshUiTheme.spaced(heading)
+	title_label.add_theme_font_size_override("font_size", 35 if chapter and not defeat else 48)
 	title_label.add_theme_color_override("font_color", accent)
 	var t := float(stats.get("time", 0.0))
 	var rank := String(stats.get("rank", "D"))
@@ -147,7 +152,7 @@ func show_results(stats: Dictionary) -> void:
 	_stats_grid.move_child(tile_of("wave"), 0 if defeat else _stats_grid.get_child_count() - 1)
 	# 5 or 6 tiles sit best in three columns; 4, 7 and 8 fill four columns without a lonely tile.
 	_stats_grid.columns = GRID_COLUMNS if visible_tile_count() in [5, 6] else WIDE_GRID_COLUMNS
-	restart_button.text = "MAIN MENU" if defeat else "RESTART"
+	restart_button.text = "MAIN MENU" if defeat else ("REPLAY CHAPTER" if chapter else "RESTART")
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
@@ -392,6 +397,9 @@ func _build_once() -> void:
 	shade.anchor_left = SHADE_START
 	shade.offset_left = 0.0
 	hero = AshHeroPreview.new()
+	if PlaytestSession.is_campaign():
+		hero.fighter_override = VeyrChapter.FIGHTER_ID
+		hero.skin_override = VeyrChapter.skin()
 	hero.yaw_degrees = 28.0
 	add_child(hero)
 	hero.anchor_left = 0.0

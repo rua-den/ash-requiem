@@ -37,6 +37,17 @@ loadout and optional Vow setup for the original encounter. The Challenge and End
 Cinders and Mastery. Purchases still require the listed Cinders, prerequisite
 nodes and Mastery ranks; there are no trial unlocks. The tutorial is also non-scoring.
 
+## Campaign prototype
+
+**Campaign** opens Veyr, then **Kane Awakening**, then Stage 1 on the reused Lab arena.
+Both voiced movies are included in this branch and play directly in Godot 4.8 with F5.
+Each beat has an in-game still fallback if its movie cannot play. **Skip** / **Esc** advances the current scene; **Replay** restarts
+only that scene. The fight uses Kane's JawPinned skin and the actual single-slot Vesper from
+Armory. Lab choices stay untouched. Chapter I reuses the first authored Lab fight. Victory
+shows **Chapter Complete**; retry/replay returns directly to the fight. This prototype does
+not bank Cinders/Mastery, enter Lab/Endless boards, or save story progress. Practice and scored
+three-wave routes are unchanged. Smoke: `tests/playtest/veyr_campaign_smoke.gd`.
+
 
 ## Common changes
 
