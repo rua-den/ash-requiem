@@ -24,12 +24,13 @@
 
 ## Kiểm tra
 
-- Validator project OK. Sau khi đổi bài kiểm tra R34 từ mốc cổ chân cũ sang tâm ốp trên khớp mũi mới, cả 4 bộ kiểm tra liên quan đều đạt (R34 motion, Kagari R34, gear-fit, MOON mounts). Kiểm tra đầy đủ trên cây chốt đang chạy.
-- R34 MOON: 33/33 kiểm tra thực tế, xác nhận tay trái/phải, chân đá/chân trụ và lắp cả bao tay lẫn ốp chân.
-- Focus giữ nguyên đòn và khung active. Cú chuyển từ chém chéo thứ hai vào Focus giảm bước nhảy lòng bàn tay từ 0,720 m xuống 0,411 m; bước nhảy đầu lưỡi từ 1,157 m xuống 0,704 m. Grip và độ cao so với sàn vẫn đạt; test gốc 54/54, không nới ngưỡng.
-- Cả ba lần vào Combat Lab qua giao diện động đều đạt (Kane / Ember & Rime, Kagari / Vesper, Kagari / MOON). Đối chiếu **760/760 tick không khác** ở vị trí motor, action ID, phase, tick hành động và trạng thái ([bảng trace](motion-trace-summary.json)). Đây là kết quả đối chiếu luồng input/sim đã quay, không phải benchmark mọi combo.
+- **121/121 bộ kiểm thử PASS** + validator OK trên [cây mã được chạy](https://github.com/rua-den/ash-requiem/commit/be67f4bd790acf769a43bfc4abd85a6659d67edb); [log tổng hợp](regression.txt).
+- R34 MOON: 33/33 kiểm tra thực tế, xác nhận tay trái/phải, chân đá/chân trụ và tâm bao tay theo lòng bàn tay; cung giữ IK hiện hành, roi đủ 18 mắt chuyển động qua smoke của game.
+- Kiểm tra Focus giữ nguyên đòn, startup/active/recovery và pose cuối. Khi chuyển từ chém chéo thứ hai, bước đổi vị trí lòng bàn tay từ 0,720 m xuống 0,411 m; bước đổi đầu lưỡi từ 1,157 m xuống 0,704 m, grip không rời tâm bàn tay. Test gốc 54/54, không nới ngưỡng.
+- Thật sự vào đúng scene Combat Lab qua giao diện với Kane / Ember & Rime, Kagari / Vesper và Kagari / MOON. Kịch bản so video đối chiếu **760/760 tick không khác** ở vị trí motor, action ID, phase, tick hành động và trạng thái ([bảng trace](motion-trace-summary.json)). Đây là so sánh luồng input/sim đã quay, không phải benchmark mọi combo.
 
 **Ốp chân MOON:** phát hiện tấm mũi chân phải nhìn lơ lửng ở cú đá hất. Ảnh dừng riêng mô hình để kiểm tra đã xác nhận hai bộ phận cứng bị cập nhật lệch nhịp so với boot skinned. Nhánh dùng mẫu xương cuối cùng cho ốp R34, chuyển tấm mũi sang khớp đầu bàn chân rồi cân lại kích cỡ; [cận cảnh live trước/sau](moon-boots.jpg). Các skin khác vẫn dùng cách cập nhật cũ. Đá hất cải thiện rõ; ở góc cận đá trước vẫn có thể thấy mép tấm ốp lệch nhẹ. Không chốt toàn bộ outfit từ vài khung hình.
+
 
 ### Khớp khung chạm
 
