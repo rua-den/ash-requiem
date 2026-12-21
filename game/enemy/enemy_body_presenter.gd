@@ -25,6 +25,8 @@ const CUE_TINT: float = 0.32
 const CUE_GLOW_ENERGY: float = 0.85
 const STRIKE_GLOW_ENERGY: float = 1.1
 const PUNCH_SECONDS := 0.14
+const AIRBORNE_BODY_GLOW: float = 0.35
+const AIRBORNE_STATUS_GLOW: float = 1.4
 
 ## Every body/accent ShaderMaterial (dissolve targets).
 var all_mats: Array = []
@@ -130,6 +132,13 @@ func make_label(host: Node3D, text: String, font_size: int, outline_size: int, c
 # ---- per tick ---------------------------------------------------------------
 
 ## Give finishers, Issen, and defeats stronger visual emphasis.
+## Only reduce the persistent lift glow on neutral bodies. Keep existing burn/chill precedence and colors.
+static func airborne_glow(status: EnemyStatus) -> float:
+	if status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0):
+		return AIRBORNE_STATUS_GLOW
+	return AIRBORNE_BODY_GLOW
+
+
 static func emphasizes_hit(style: String, defeated: bool) -> bool:
 	return defeated or style.begins_with("issen") or style.contains("finisher") or style.begins_with("slam")
 
