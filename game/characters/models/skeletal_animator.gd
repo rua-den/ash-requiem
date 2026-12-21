@@ -396,6 +396,10 @@ func _rig_drives_attack() -> bool:
 static func _first_active_clip(spec: Array) -> bool:
 	return spec.size() > 3 and bool(spec[3])
 
+## Optional presentation transition; never changes clip phase or action timing.
+func _attack_entry_blend(_from_clip: String, _action_id: String) -> float:
+	return AUTO
+
 func _attack(label: String) -> void:
 	var runner: Variant = _player.get("action_runner")
 	var action: CombatAction = runner.get("current_action") as CombatAction if runner != null else null
@@ -430,7 +434,7 @@ func _attack(label: String) -> void:
 	_instance_id = instance
 	if phase_locked_lab_motion or _first_active_clip(spec):
 		if fresh:
-			_play(clip, K_ATTACK, 0.0, true)
+			_play(clip, K_ATTACK, 0.0, true, _attack_entry_blend(current_clip, action_id))
 		var sample := AshAnimTuning.lab_attack_fraction(elapsed, strike_t, total, strike, end) * length
 		if fresh or not is_equal_approx(elapsed, _last_elapsed):
 			# Pose-only seek from the runner. No animation events, root motion,

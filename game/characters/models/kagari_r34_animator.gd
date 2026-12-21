@@ -46,3 +46,12 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 		_attack(label)
 		return true
 	return super._try_launcher(label, idle_clip)
+
+## The Studio's return slash ends high and across the body. The old Focus
+## chamber begins on the other side; blend that one splice before contact.
+const FOCUS_FROM_LAB_RETURN_SECONDS := 0.13
+
+func _attack_entry_blend(from_clip: String, action_id: String) -> float:
+	if from_clip == VESPER_LIGHT[&"light_follow"][0] and action_id == "katana_heavy_focus":
+		return FOCUS_FROM_LAB_RETURN_SECONDS
+	return super._attack_entry_blend(from_clip, action_id)
