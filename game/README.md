@@ -14,7 +14,9 @@ The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](
 | Tutorial | [Director](tutorial/tutorial_director.gd) runs the guided steps from [step data](tutorial/tutorial_steps.gd); the [overlay](tutorial/tutorial_overlay.gd) draws one row of [key caps](tutorial/key_cap.gd) per action. [Key lookup](tutorial/tutorial_keys.gd) shows only the active device (keyboard and mouse by default, gamepad after pad input or a connected pad, live switching); the [Wave 1 coach](tutorial/wave_one_coach.gd) follows the same rule. |
 | Camera and targeting | [Combat camera](camera/combat_camera.gd) owns the orthographic view. [Target selector](targeting/target_selector.gd) scores candidates. The [player targeting adapter](player/player_targeting.gd) owns the player's roster, selection snapshot, receiver validation and attack-facing calculations. The [debug overlay](debug/combat_debug_overlay.gd) exposes combat state. |
 | Presentation | [Animation](animation/) contains locomotion and guard posing. [VFX](vfx/) contains hit, weapon, and enemy feedback. [Environment](env/) owns the arena backdrop, lighting, and weather. [AudioDirector](audio/audio_director.gd) is an autoload. |
-| Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is behind [SkillTreeFlags](progression/skill_tree/skill_tree_flags.gd). [SkillRuntime](progression/skill_tree/skill_runtime.gd) applies the active profile to gameplay, and the [skill-tree screen](ui/skill_tree/skill_tree_screen.gd) edits unlocks. |
+| Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is available in the main menu. Training and the tutorial do not apply or award progression. [SkillRuntime](progression/skill_tree/skill_runtime.gd) applies the active profile to gameplay, and the [skill-tree screen](ui/skill_tree/skill_tree_screen.gd) edits unlocks. |
+
+Normal runs use the existing earned `user://skills.cfg` profile. The old Editor opt-in setting and legacy max-profile environment variable no longer affect normal play. No progress file migration or balance change is required. Optional Vows remain opt-in per run.
 
 ## Local records
 
@@ -23,15 +25,14 @@ The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](
 VICTORY runs only; style rank, then faster clear, then max combo) and **endless** (wave, then kills, then longer
 survival). [Run settlement](playtest/arena_run_settlement.gd) enters the run and adds `summary["record"]`; the
 [results screen](ui/results_screen.gd) shows BEST and NEW BEST. Training never records and the board does not
-depend on the skill tree flag. Smoke: `tests/playtest/run_records_smoke.gd`.
+depend on skill progression. Smoke: `tests/playtest/run_records_smoke.gd`.
 
-## Playtesting progression from the Editor
+## Using the Skill Tree
 
-In the Editor game window's main menu, choose **Enable Skill Tree (Editor)** under Armory once.
-Subsequent Editor runs show **Skill Tree**. Earn Cinders and Mastery normally in the Combat Lab;
-the opt-in activates nothing in Training and does not grant any unlocks. Choose **Disable Editor
-Playtest** in the tree to turn it off without resetting progress. Exported builds keep the
-existing default off (ADR-0027).
+Open **Skill Tree** below **Armory** in the main menu in either an exported build or the Editor.
+Normal Combat Lab and Endless runs earn Cinders and Mastery. Purchases still require the listed
+Cinders, prerequisite nodes and Mastery ranks; there are no trial unlocks. Training and the tutorial
+neither apply nor award progression.
 
 
 ## Common changes

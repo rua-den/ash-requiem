@@ -66,6 +66,7 @@ func _sequence(m: StyleMeter) -> void:
 	m.record(&"perfect_guard")
 
 func _run() -> void:
+	SkillSandbox.use_requested_profile()
 	var c := StyleConfig.new()
 	_check(c.rank_names.size() == c.rank_thresholds.size() and c.rank_names.size() == c.decay_per_second_by_rank.size(), "config tables line up")
 

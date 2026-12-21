@@ -19,7 +19,6 @@ func _shot(path: String) -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var dir := args[0] if args.size() > 0 else "user://"
-	SkillTreeFlags.enabled = true
 	SkillRuntime.profile = SkillProfile.new()
 	IsolatedUserConfig.begin("vow_capture")
 	var menu := (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()

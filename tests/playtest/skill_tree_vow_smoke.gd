@@ -39,7 +39,7 @@ func _run() -> void:
 	SkillProfile.config_path = PROFILE_PATH
 	_wipe()
 	_test_data_and_math()
-	_test_flag_off_and_training()
+	_test_reset_progression_and_training()
 	_test_effects()
 	await _test_enemy_speed()
 	await _test_picker()
@@ -49,7 +49,6 @@ func _run() -> void:
 	await _test_tutorial_has_no_vows()
 	_wipe()
 	VowRun.picked.clear()
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	PlaytestSession.fixed_seed = -1
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
@@ -61,13 +60,11 @@ func _wipe() -> void:
 	if FileAccess.file_exists(PROFILE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PROFILE_PATH))
 
-func _flag_on() -> void:
-	SkillTreeFlags.enabled = true
+func _normal_run() -> void:
 	SkillRuntime.profile = SkillProfile.new()
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 
-func _flag_off() -> void:
-	SkillTreeFlags.enabled = false
+func _reset_progression() -> void:
 	SkillRuntime.profile = null
 	VowRun.picked.clear()
 
@@ -108,23 +105,22 @@ func _test_data_and_math() -> void:
 
 # --- flag off, Training ----------------------------------------------------------------------------
 
-func _test_flag_off_and_training() -> void:
+func _test_reset_progression_and_training() -> void:
 	var soul := load("res://game/souls/soul_tuning.tres") as AshSoulTuning
 	var whip := WeaponRegistry.get_def(&"chain_whip")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	VowRun.set_picked([&"hastened_dead", &"fading_souls", &"hard_guard"])
 	_check(VowRun.picked.size() == 3, "picked Vows are remembered")
-	SkillTreeFlags.enabled = false
-	_check(VowRun.vows().is_empty() and VowRun.ids().is_empty() and is_equal_approx(VowRun.multiplier(), 1.0), "flag off: Vows are inert, multiplier x1.0")
-	_check(is_equal_approx(VowRun.enemy_speed_mult(), 1.0) and VowRun.first_elite_wave() == 0, "flag off: neutral enemy rules")
-	_check(VowRun.loadout_hash("base") == "base", "flag off: hash untouched even with picked ids")
-	_check(SkillRuntime.soul_tuning(soul) == soul and SkillRuntime.weapon_def(whip) == whip, "flag off: the shared tuning resources come back as they are")
-	SkillTreeFlags.enabled = true
+	_check(VowRun.vows().is_empty() and VowRun.ids().is_empty() and is_equal_approx(VowRun.multiplier(), 1.0), "Training: Vows are inert, multiplier x1.0")
+	_check(is_equal_approx(VowRun.enemy_speed_mult(), 1.0) and VowRun.first_elite_wave() == 0, "Training: neutral enemy rules")
+	_check(VowRun.loadout_hash("base") == "base", "Training: hash untouched even with picked ids")
+	_check(SkillRuntime.soul_tuning(soul) == soul and SkillRuntime.weapon_def(whip) == whip, "Training: the shared tuning resources come back as they are")
 	SkillRuntime.profile = SkillProfile.new()
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(VowRun.vows().is_empty() and VowRun.loadout_key() == "", "Training: no Vows even with the flag on")
 	_check(SkillRuntime.soul_tuning(soul) == soul and SkillRuntime.weapon_def(whip) == whip, "Training: the shared tuning resources come back as they are")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	_flag_off()
+	_reset_progression()
 
 # --- tuning effects --------------------------------------------------------------------------------
 
@@ -135,7 +131,7 @@ func _test_effects() -> void:
 	var heal := soul.heal_per_value
 	var heal_cap := soul.max_heal_per_absorb
 	var chip := whip.guard_chip
-	_flag_on()
+	_normal_run()
 	_check(is_equal_approx(VowRun.multiplier(), 1.0) and SkillRuntime.soul_tuning(soul).lifetime_ticks == life, "flag on, no Vows: the tuning is unchanged")
 	VowRun.set_picked([&"fading_souls"])
 	var faded := SkillRuntime.soul_tuning(soul)
@@ -163,7 +159,7 @@ func _test_effects() -> void:
 	_check(with_vows != "katana,bow" and with_vows.length() == 64, "Vows change the loadout hash")
 	VowRun.set_picked([&"fading_souls", &"no_mercy"])
 	_check(VowRun.loadout_hash("katana,bow") != with_vows, "a different pick gives a different hash")
-	_flag_off()
+	_reset_progression()
 
 # --- enemy speed ------------------------------------------------------------------------------------
 
@@ -230,7 +226,7 @@ func _tap(event: InputEvent) -> void:
 		await _send(_pad((event as InputEventJoypadButton).button_index, false))
 
 func _test_picker() -> void:
-	_flag_on()
+	_normal_run()
 	VowRun.picked.clear()
 	var picker := VowPicker.new()
 	root.add_child(picker)
@@ -291,19 +287,12 @@ func _test_picker() -> void:
 	_check(closed[0] == 2 and VowRun.picked == [&"hastened_dead"], "Escape goes back and keeps the stored pick")
 	picker.queue_free()
 	await _frames(2)
-	_flag_off()
+	_reset_progression()
 
 # --- main menu flow ----------------------------------------------------------------------------------
 
 func _test_main_menu_flow() -> void:
-	SkillTreeFlags.enabled = false
-	var off := (load(MENU) as PackedScene).instantiate()
-	root.add_child(off)
-	await _frames(2)
-	_check(off.vow_picker == null, "flag off: the main menu has no Vow picker, the start flow is unchanged")
-	off.queue_free()
-	await _frames(2)
-	_flag_on()
+	_normal_run()
 	var menu := (load(MENU) as PackedScene).instantiate()
 	root.add_child(menu)
 	await _frames(2)
@@ -322,13 +311,16 @@ func _test_main_menu_flow() -> void:
 	vows.pressed.emit()
 	await _frames(1)
 	_check(menu.vow_picker.visible and not menu.loadout_picker.visible, "optional Vows opens on demand")
+	menu.vow_picker.toggle(&"early_elite")
 	menu.vow_picker._close()
 	await _frames(2)
 	_check(not menu.vow_picker.visible and menu.loadout_picker.visible, "Back from Vows returns to loadout")
+	_check(VowRun.picked.is_empty() and not menu._run_loadout_confirmed, "cancelling Vows cannot carry a half-confirmed draft")
 	_check(WeaponRegistry.load_loadout().ids() == before_vow_ids and menu.loadout_picker.ids == [&"bow", &"katana"], "Vows Back preserves draft without saving it")
 	menu.loadout_picker._confirm.pressed.emit()
 	await _frames(4)
 	_check(not menu.vow_picker.visible and not menu.loadout_picker.visible, "direct Enter Battle starts without a Vow gate")
+	_check(VowRun.picked.is_empty(), "direct start does not apply cancelled Vow rewards")
 	_check(menu.vow_picker.confirmed.get_connections().size() > 0, "confirming the picker starts the run")
 	menu.queue_free()
 	await _frames(2)
@@ -352,7 +344,7 @@ func _test_main_menu_flow() -> void:
 	_check(not single_menu.vow_picker.visible, "one-weapon Vow begin launches the run")
 	single_menu.queue_free()
 	await _frames(2)
-	_flag_off()
+	_reset_progression()
 
 # --- arena -------------------------------------------------------------------------------------------
 
@@ -389,7 +381,7 @@ func _has_elite(arena: Node) -> bool:
 	return false
 
 func _test_arena_rules() -> void:
-	_flag_on()
+	_normal_run()
 	VowRun.set_picked([&"hastened_dead", &"early_elite"])
 	var arena := _new_arena()
 	await _wait_ready(arena)
@@ -409,18 +401,19 @@ func _test_arena_rules() -> void:
 	await _frames(5)
 	_check(int(arena.get("wave")) == 1 and not _has_elite(arena), "without Early Elite wave 1 has no elite")
 	await _free_arena(arena)
-	_flag_off()
+	_reset_progression()
 	VowRun.picked = [&"hastened_dead", &"early_elite"]
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	arena = _new_arena()
 	await _wait_ready(arena)
-	await _wait_enemies(arena)
+	arena.call("spawn_enemy", &"grunt")
 	await _frames(5)
 	var plain := true
 	for g in arena.get("grunts") as Array:
 		plain = plain and is_equal_approx(float(g.get("speed_mult")), 1.0)
-	_check(plain and not _has_elite(arena), "flag off: picked Vows change neither speed nor the elite schedule")
+	_check(plain and not _has_elite(arena), "Training: picked Vows change neither speed nor the elite schedule")
 	await _free_arena(arena)
-	_flag_off()
+	_reset_progression()
 
 func _finish_run(vows: Array, training: bool) -> Dictionary:
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING if training else PlaytestSession.Mode.PLAY
@@ -434,7 +427,7 @@ func _finish_run(vows: Array, training: bool) -> Dictionary:
 	(arena.get("stats") as AshRunStats).best_rank = "S"
 	(arena.get("stats") as AshRunStats).best_rank_index = 99
 	arena.call("_finish", "VICTORY")
-	await arena.get_tree().process_frame  # Results are presented a frame after the finish
+	await arena.get_tree().process_frame  # Saves and UI each get a frame after the finish
 	await arena.get_tree().process_frame
 	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
 	var results := arena.get("results") as AshResultsScreen
@@ -447,20 +440,16 @@ func _finish_run(vows: Array, training: bool) -> Dictionary:
 
 func _test_run_summary() -> void:
 	var picks: Array = [&"hastened_dead", &"no_mercy", &"hard_guard"]
-	_flag_off()
+	_reset_progression()
 	_wipe()
-	var off := await _finish_run(picks, false)
-	_check(not off.has("vows") and not off.has("vow_multiplier") and not off.has("loadout_hash") and not off.has("economy"), "flag off: the summary carries no Vow fields at all")
-	_check(String(off["_text"]) == "" and not FileAccess.file_exists(PROFILE_PATH), "flag off: results show nothing, nothing is saved")
-	_flag_on()
 	var training := await _finish_run(picks, true)
 	_check(not training.has("vows") and not training.has("economy"), "Training: no Vows in the summary even with the flag on")
-	_flag_on()
+	_normal_run()
 	var none := await _finish_run([], false)
 	_check(not none.has("vows") and not none.has("loadout_hash") and int(((none["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == 112, "flag on, no Vows: no Vow fields, 30 base x3 x1.25 = 112 Cinders")
 	_check(not String(none["_text"]).contains("VOWS"), "no Vows: results show no Vow line")
 	_wipe()
-	_flag_on()
+	_normal_run()
 	var on := await _finish_run(picks, false)
 	var bank: Dictionary = (on["economy"] as Dictionary)["cinders"]
 	_check(on.get("vows") == ["hard_guard", "hastened_dead", "no_mercy"], "the summary lists the Vows (%s)" % str(on.get("vows")))
@@ -475,10 +464,10 @@ func _test_run_summary() -> void:
 	var other := await _finish_run([&"fading_souls"], false)
 	_check(other.get("loadout_hash") != on.get("loadout_hash"), "other Vows give another hash")
 	_wipe()
-	_flag_off()
+	_reset_progression()
 
 func _test_tutorial_has_no_vows() -> void:
-	_flag_on()
+	_normal_run()
 	VowRun.set_picked([&"hastened_dead", &"early_elite", &"hard_guard"])
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	PlaytestSession.tutorial = true
@@ -491,4 +480,4 @@ func _test_tutorial_has_no_vows() -> void:
 	await _free_arena(arena)
 	PlaytestSession.tutorial = false
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	_flag_off()
+	_reset_progression()

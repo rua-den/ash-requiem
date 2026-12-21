@@ -17,7 +17,7 @@ extends SceneTree
 #         phase=sim samples=<abs path of samples.jsonl> runs=400 shown=30 flat=45
 #
 # scripts/progression_curve.py runs the samples in child processes, calls the sim once, and prints the tables.
-# SkillTreeFlags.enabled is switched on here, inside the sample phase only, never in shipped code.
+# The progression fixture supplies its own profile only inside the sample phase.
 
 const ARENA_SCENE := "res://game/playtest/playtest_arena.tscn"
 const PROFILE_PATH := "user://iso_progression_curve_profile.cfg"
@@ -102,7 +102,6 @@ func _sample_phase() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.endless = scenario == "endless"
 	PlaytestSession.fixed_seed = seed_value
-	SkillTreeFlags.enabled = true
 	SkillRuntime.profile = SkillProfile.new()
 	await _build_arena(weapon_id)
 	var result := await _play(scenario, seed_value, bot, wave_target)
@@ -113,7 +112,6 @@ func _sample_phase() -> void:
 	result["weapon"] = String(weapon_id)
 	print("PROGRESSION_SAMPLE ", JSON.stringify(result))
 	_wipe_profile()
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	PlaytestSession.endless = false
 	PlaytestSession.fixed_seed = -1

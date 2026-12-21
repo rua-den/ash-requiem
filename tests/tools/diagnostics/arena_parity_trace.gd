@@ -82,7 +82,6 @@ func _session(mode: int, endless: bool, intro_seen: bool, tutorial: bool) -> voi
 	PlaytestSession.intro_seen = intro_seen
 	PlaytestSession.tutorial = tutorial
 	PlaytestSession.fixed_seed = _seed
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	VowRun.picked.clear()
 
@@ -455,7 +454,6 @@ func _scenario_skill(label: String, vows: bool) -> void:
 		return
 	_session(PlaytestSession.Mode.PLAY, false, true, false)
 	_wipe_profile()
-	SkillTreeFlags.enabled = true
 	if vows:
 		VowRun.set_picked([&"hastened_dead", &"early_elite", &"fading_souls"])
 	_go(label, 0, {}, 0, false)
@@ -477,7 +475,6 @@ func _scenario_skill(label: String, vows: bool) -> void:
 	_row("MASTERY absorbed=%s" % str(mastery.get("absorbed_base_value")))
 	await _free_arena()
 	_end()
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	VowRun.picked.clear()
 	_wipe_profile()

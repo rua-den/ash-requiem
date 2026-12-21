@@ -6,7 +6,7 @@ extends RefCounted
 ## Entries hold only plain numbers/strings from the run summary (no timestamps), so ordering is deterministic and
 ## equal runs keep their earlier place. Stored as a versioned ConfigFile at `config_path` (settable; tests redirect
 ## it). An unusable file or version loads as empty boards. In v1, invalid boards and rows are skipped independently.
-## Independent of SkillTreeFlags.
+## Separate from skill progression.
 
 const VERSION := 1
 const SECTION := "records"

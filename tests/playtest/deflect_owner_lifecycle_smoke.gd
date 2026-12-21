@@ -61,7 +61,6 @@ func _run() -> void:
 		_arena.queue_free()
 		await _frames(7)
 		Engine.time_scale = 1.0
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	IsolatedUserConfig.end()
 	_finish("DEFLECT_OWNER_LIFECYCLE")
@@ -117,8 +116,8 @@ func _setup(name: String) -> void:
 	_counters.clear()
 	_new_owner = null
 	_guard_replaced_original = false
-	SkillTreeFlags.enabled = name.begins_with("vigil") or name in ["no_accepted_hit", "old_receipt"]
-	SkillRuntime.profile = SkillProfile.new() if SkillTreeFlags.enabled else null
+	var owned := name.begins_with("vigil") or name in ["no_accepted_hit", "old_receipt"]
+	SkillRuntime.profile = SkillProfile.new() if owned else null
 	if SkillRuntime.profile != null:
 		SkillRuntime.profile.unlocked["vigil_longer_breath"] = "b"
 	_arena = (load(PlaytestSession.ARENA_SCENE) as PackedScene).instantiate()
@@ -138,7 +137,7 @@ func _setup(name: String) -> void:
 			fixture.issen_deflect_payload = {&"damage": -1.0, &"posture": 50.0}
 		loadout.slots[0] = fixture
 	_check(_player.set_loadout(loadout) and _player.active_weapon().id == weapon, "%s equips %s" % [name, weapon])
-	_check(_player.active_weapon().issen_slowmo_lead_ticks == (3 if SkillTreeFlags.enabled else 0),
+	_check(_player.active_weapon().issen_slowmo_lead_ticks == (3 if owned else 0),
 		"%s uses actual activated Vigil B +3 or stock zero preview timing" % name)
 	_player.motor.global_position = Vector3.ZERO
 	_player.motor.facing = Vector3.FORWARD

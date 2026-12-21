@@ -1,13 +1,13 @@
 extends SceneTree
 
 # Skill tree S4 (Edge): every Edge node and Temper fork changes exactly its own field by exactly its value through
-# SkillRuntime, flag OFF and Training leave every resource untouched, Mastery gates tiers 4 to 6, pending effects stay
+# SkillRuntime. An empty profile and Training leave every resource untouched; Mastery gates tiers 4 to 6 and pending effects stay
 # excluded, the player reads the aerial budget / weapon offsets / charge thresholds, and the replay regression holds
-# (empty profile = tree off, a fixed max profile replays identically twice) plus the balance smokes pass with a max profile.
+# (a normal fresh profile matches an explicit empty profile, a fixed max profile replays identically twice) plus the balance smokes pass with a max profile.
 #   godot --headless --path . --script res://tests/playtest/skill_tree_edge_smoke.gd
 
 const TRACE_SCRIPT := "res://tests/playtest/support/replay_trace_run.gd"
-## Balance smokes re-run with every node owned (ASH_SKILL_TREE_MAX): fork A everywhere, then fork B.
+## Balance smokes re-run with the explicit test-only skill fixture: fork A everywhere, then fork B.
 const GUARD_A: Array[String] = ["aerial", "issen", "chain_issen", "souls", "style"]
 const GUARD_B: Array[String] = ["aerial", "souls", "style", "weapon"]
 const WEAPON_IDS: Array[StringName] = [&"katana", &"twin_blades", &"gauntlets", &"bow", &"chain_whip"]
@@ -71,12 +71,11 @@ func _run() -> void:
 	_check(SkillTreeValidator.validate(tree).is_empty(), "shipped tree validates")
 
 	# --- flag off and Training: the very same resources come back
-	var everything := SkillRuntime.max_profile(&"a")
+	var everything := SkillSandbox.maxed(&"a")
 	SkillRuntime.profile = everything
-	_check(not SkillTreeFlags.enabled, "flag off by default")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.aerial_tuning(aerial) == aerial and SkillRuntime.weapon_def(katana) == katana, "flag off: aerial and weapon untouched")
 	_check(SkillRuntime.character_def(warden) == warden and SkillRuntime.style_config(style_base) == style_base, "flag off: character and style untouched")
-	SkillTreeFlags.enabled = true
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.aerial_tuning(aerial) == aerial and SkillRuntime.weapon_def(bow) == bow and SkillRuntime.character_def(warden) == warden, "Training ignores the tree")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
@@ -137,7 +136,7 @@ func _run() -> void:
 	_check(_changed(SkillRuntime.weapon_def(twin), twin).is_empty(), "Launcher Reach is inert off the katana")
 
 	# --- the tree only buffs: every Edge value moves in the player's favour; Honed Edge stays within the damage budget
-	SkillRuntime.profile = SkillRuntime.max_profile(&"a")
+	SkillRuntime.profile = SkillSandbox.maxed(&"a")
 	for id in WEAPON_IDS:
 		var def := WeaponRegistry.get_def(id)
 		var out := SkillRuntime.weapon_def(def)
@@ -187,7 +186,7 @@ func _run() -> void:
 	_check(SkillRuntime.status(pending_node, rich, copy) == SkillRuntime.Status.PENDING and not SkillRuntime.is_buyable_kind(pending_node), "a pending Edge node is PENDING and not buyable")
 	_check(_changed(SkillRuntime.aerial_tuning(aerial), aerial).is_empty(), "a pending effect never reaches the aerial tuning")
 	SkillTree._shared = real_tree
-	_check(SkillRuntime.enabled_only(SkillRuntime.max_profile(&"a")).unlocked.size() == real_tree.nodes.size(), "the runtime profile keeps every node of the enabled Styles")
+	_check(SkillRuntime.enabled_only(SkillSandbox.maxed(&"a")).unlocked.size() == real_tree.nodes.size(), "the runtime profile keeps every node of the enabled Styles")
 
 	# --- player read sites: aerial budget, per-action offsets, charge thresholds
 	SkillRuntime.profile = SkillProfile.new()
@@ -221,7 +220,7 @@ func _run() -> void:
 	_check(player.action_runner.air_action_budget == 7, "flag on: takeoff sets the runner air budget to 7")
 	player.queue_free()
 	await process_frame
-	SkillTreeFlags.enabled = false
+	SkillRuntime.profile = SkillProfile.new()
 	var off_player := scene.instantiate()
 	root.add_child(off_player)
 	await physics_frame
@@ -233,16 +232,16 @@ func _run() -> void:
 	await process_frame
 
 	# --- replay regression: cold child processes, identical traces
-	var off_hash := _trace("off", "")
+	var off_hash := _trace("default", "")
 	var empty_hash := _trace("empty", "")
-	var off_again := _trace("off", "")
+	var off_again := _trace("default", "")
 	_check(off_hash != "" and off_hash == off_again, "tree off replays identically twice")
 	_check(off_hash == empty_hash, "empty profile with the flag on is byte-identical to the flag off")
-	var max_one := _trace("env", "a")
-	var max_two := _trace("env", "a")
+	var max_one := _trace("fixture", "a")
+	var max_two := _trace("fixture", "a")
 	_check(max_one != "" and max_one == max_two, "fixed max-Edge profile replays identically twice")
 	_check(max_one != off_hash, "the max profile really changes the run")
-	var max_b := _trace("env", "b")
+	var max_b := _trace("fixture", "b")
 	_check(max_b != "" and max_b != max_one and max_b != off_hash, "fork B plays differently from fork A")
 	print("SKILL_TREE_EDGE_SMOKE replay off=%s max_a=%s max_b=%s" % [off_hash.substr(0, 16), max_one.substr(0, 16), max_b.substr(0, 16)])
 
@@ -253,7 +252,6 @@ func _run() -> void:
 		_check(_guard(name, "b"), "%s smoke passes with the max profile (fork B)" % name)
 
 	SkillTree._shared = real_tree
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	IsolatedUserConfig.end()
 	print("SKILL_TREE_EDGE_SMOKE %s checks=%d fails=%d" % ["FAILED" if _fails > 0 else "OK", _checks, _fails])
@@ -270,11 +268,11 @@ func _child(script: String, args: PackedStringArray, env_fork: String) -> Array:
 	var output: Array = []
 	var all_args := PackedStringArray(["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "--script", script])
 	all_args.append_array(args)
-	# OS.execute inherits this process's environment; the override is set here and cleared right after.
 	if env_fork != "":
-		OS.set_environment(SkillTreeFlags.SMOKE_ENV, env_fork)
+		if not all_args.has("--"):
+			all_args.append("--")
+		all_args.append("skill-fixture=" + env_fork)
 	var code := OS.execute(OS.get_executable_path(), all_args, output, true)
-	OS.unset_environment(SkillTreeFlags.SMOKE_ENV)
 	return [code, "\n".join(PackedStringArray(output))]
 
 func _trace(mode: String, env_fork: String) -> String:

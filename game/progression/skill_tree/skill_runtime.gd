@@ -1,7 +1,7 @@
 class_name SkillRuntime
 extends RefCounted
 ## The bridge between the persisted skill profile and gameplay tuning. Gameplay asks here and gets the unmodified
-## resource back unless the feature flag is on, the mode is not Training and the owned nodes touch that resource.
+## resource back in Training/the tutorial or for an empty profile with no active Vows.
 ## Only the Styles listed in ENABLED_STYLES are ever applied (S2 Pyre, S3 Vigil, S4 Edge), and only their non-pending effects.
 
 ## Styles that are purchasable and applied in this milestone (all three since S4).
@@ -13,23 +13,12 @@ enum Status { OWNED, AVAILABLE, UNAFFORDABLE, LOCKED, PENDING, COMING }
 static var profile: SkillProfile
 
 static func active() -> bool:
-	return SkillTreeFlags.enabled and not PlaytestSession.is_training()
+	return PlaytestSession.mode == PlaytestSession.Mode.PLAY and not PlaytestSession.tutorial
 
 static func current_profile() -> SkillProfile:
 	if profile == null:
-		var override := SkillTreeFlags.smoke_override()
-		profile = max_profile(override) if override != &"" else SkillProfile.load_profile()
+		profile = SkillProfile.load_profile()
 	return profile
-
-## Every node owned (fork `fork` on forked nodes) with full Mastery. For smoke-time balance runs, never saved.
-static func max_profile(fork: StringName = &"a", tree: SkillTree = null) -> SkillProfile:
-	var skill_tree := tree if tree != null else SkillTree.shared()
-	var maxed := SkillProfile.new()
-	for node in skill_tree.nodes:
-		maxed.unlocked[String(node.id)] = String(fork) if node.has_fork() else ""
-	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
-		maxed.add_mastery_xp(style, 1 << 20, skill_tree)
-	return maxed
 
 static func soul_tuning(base: AshSoulTuning) -> AshSoulTuning:
 	return _modified(&"soul", base) as AshSoulTuning
@@ -40,7 +29,11 @@ static func style_config(base: StyleConfig) -> StyleConfig:
 static func _modified(key: StringName, base: Resource) -> Resource:
 	if not active() or base == null:
 		return base
-	var applied := SkillApplier.apply(enabled_only(current_profile()), VowRun.vows(), {key: base})
+	var owned := current_profile()
+	var vows := VowRun.vows()
+	if owned.unlocked.is_empty() and vows.is_empty():
+		return base
+	var applied := SkillApplier.apply(enabled_only(owned), vows, {key: base})
 	return applied.get(key, base) as Resource
 
 ## A copy of `source` that owns only the nodes of ENABLED_STYLES (a hand-edited file cannot switch on a Style that is not enabled).
@@ -86,7 +79,11 @@ static func character_def(base: CharacterDef) -> CharacterDef:
 static func weapon_def(base: WeaponDef) -> WeaponDef:
 	if not active() or base == null:
 		return base
-	var applied := SkillApplier.apply(enabled_only(current_profile()), VowRun.vows(), {&"weapons": {base.id: base}})
+	var owned := current_profile()
+	var vows := VowRun.vows()
+	if owned.unlocked.is_empty() and vows.is_empty():
+		return base
+	var applied := SkillApplier.apply(enabled_only(owned), vows, {&"weapons": {base.id: base}})
 	return (applied.get(&"weapons", {}) as Dictionary).get(base.id, base) as WeaponDef
 
 ## S3 (Vigil): Chain Issen follow-up window.

@@ -7,12 +7,6 @@ extends RefCounted
 ## &"aerial" AshAerialTuning, &"character" CharacterDef, &"weapons" Dictionary of weapon id -> WeaponDef.
 ## Missing keys are skipped. The result has the same shape with duplicated resources.
 
-## Flag-aware entry for gameplay code: returns the unmodified inputs (not duplicates) while the tree is off.
-static func apply_if_enabled(profile: SkillProfile, vows: Array, tuning: Dictionary) -> Dictionary:
-	if not SkillTreeFlags.enabled:
-		return tuning
-	return apply(profile, vows, tuning)
-
 static func apply(profile: SkillProfile, vows: Array, tuning: Dictionary, tree: SkillTree = null) -> Dictionary:
 	var skill_tree := tree if tree != null else SkillTree.shared()
 	var out := _clone_all(tuning)

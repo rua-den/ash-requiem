@@ -60,7 +60,7 @@ var style_meter := StyleMeter.new(SkillRuntime.style_config(StyleConfig.new()))
 var encounter: AshEncounterDef
 var runner: AshEncounterRunner
 var stats := AshRunStats.new()
-## Observes the run for the skill tree economy (Cinders, Mastery); read-only, settled only when the tree flag is on.
+## Observes the run for the skill tree economy (Cinders, Mastery); read-only, settled only for normal combat.
 var mastery := MasteryTracker.new()
 var _settlement := RunSettlement.new(stats, style_meter, mastery)
 var _style_wiring := StyleWiring.new(style_meter, stats, mastery)
@@ -416,8 +416,8 @@ func _finish(outcome: String) -> void:
 	if player != null and player.get("collector") != null:
 		player.get("collector").set_process_input(false)  # no attack/jump presses reach combat after the run ends
 		player.get("collector").reset_input()
-	# The summary is final on this frame; the Results build and the records.cfg / skills.cfg writes follow on the
-	# next two frames so the kill frame carries no UI build or file I/O (60 ms hitch in the 2026-12-17 playtest).
+	# Snapshot the fight now; save on the next frame, then build Results with the real save outcome.
+	# Keep UI and disk I/O off the kill frame (60 ms hitch in the 2026-12-17 playtest).
 	_settlement.defer_writes = true
 	_last_summary = _settlement.summarize(outcome, elapsed, player, souls, grunts.size())
 	_settlement.add_defeat_context(_last_summary, wave)
@@ -426,10 +426,10 @@ func _finish(outcome: String) -> void:
 func _present_results_deferred() -> void:
 	var tree := get_tree()
 	await tree.process_frame
+	_flush_settlement()
+	await tree.process_frame
 	if is_inside_tree() and results != null:
 		results.show_results(_last_summary)
-	await tree.process_frame
-	_flush_settlement()
 
 func _flush_settlement() -> void:
 	_settlement.flush_writes()

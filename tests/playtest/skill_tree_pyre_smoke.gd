@@ -116,8 +116,11 @@ func _run() -> void:
 
 	# flag OFF (defaults): every soul is pulled, at any distance, and the applier hands back the shared tuning
 	_check(_absorb(shipped) == all_souls, "flag off pulls all 5 souls at any distance")
-	var off := SkillApplier.apply_if_enabled(_profile_with({&"pyre_open_hand": &""}), [], {&"soul": shipped})
-	_check(off[&"soul"] == shipped, "flag off returns the tuning untouched")
+	SkillRuntime.profile = _profile_with({&"pyre_open_hand": &""})
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	_check(SkillRuntime.soul_tuning(shipped) == shipped, "Training returns the tuning untouched")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	SkillRuntime.profile = null
 
 	# flag ON, no absorb nodes: absorb identical to OFF (no finite base is ever introduced)
 	var none := SkillApplier.apply(_profile_with({}), [], {&"soul": shipped})[&"soul"] as AshSoulTuning

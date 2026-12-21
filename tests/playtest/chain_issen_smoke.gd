@@ -37,6 +37,7 @@ func _link(offset: Vector3) -> Node3D:
 	return stub
 
 func _run() -> void:
+	SkillSandbox.use_requested_profile()
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1
 	var floor_shape := CollisionShape3D.new()

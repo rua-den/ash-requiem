@@ -49,21 +49,6 @@ func _run() -> void:
 	_wipe()
 	PlaytestSession.intro_seen = true
 
-	# --- flag off: release keeps the stock menu; the editor shows an explicit opt-in
-	_check(not SkillTreeFlags.enabled, "flag off by default")
-	var plain_menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
-	root.add_child(plain_menu)
-	await _frames(2)
-	var editor := SkillTreeFlags.editor_playtest_available()
-	_check(plain_menu.buttons.size() == (8 if editor else 7) and plain_menu.skill_tree == null,
-		"flag off: only Editor offers opt-in; the screen is not built")
-	plain_menu.queue_free()
-	await _frames(2)
-	var base_style := StyleConfig.new()
-	_check(SkillRuntime.style_config(base_style) == base_style, "flag off: style config returned untouched")
-
-	# --- flag on: menu hook
-	SkillTreeFlags.enabled = true
 	var menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
 	await _frames(3)
@@ -109,45 +94,20 @@ func _run() -> void:
 				_check(start.x >= 0.0 and start.x <= graph.size.x and end.x >= 0.0 and end.x <= graph.size.x, "graph link %s -> %s stays in branch bounds" % [req, linked.id])
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
-	# All three generated sheets are part of the shipped UI contract: every canonical ID
-	# must resolve to an in-bounds, distinct crop and every tile must lay it out visibly.
-	var atlas_paths := ["res://game/ui/skill_tree/art/edge.png", "res://game/ui/skill_tree/art/vigil.png", "res://game/ui/skill_tree/art/pyre.png"]
-	var all_art_present := true
-	for atlas_path in atlas_paths:
-		all_art_present = all_art_present and ResourceLoader.exists(atlas_path)
-	_check(all_art_present, "all three skill illustration atlases are present")
-	var crops: Dictionary = {}
 	for node in tree.nodes:
-		var crop := screen.illustration_for_id(node.id)
-		_check(crop != null and crop.atlas != null, "%s has an atlas crop" % node.id)
-		if crop == null or crop.atlas == null:
-			continue
-		_check(crop.region.position.x >= 0.0 and crop.region.position.y >= 0.0, "%s crop starts in bounds" % node.id)
-		_check(crop.region.end.x <= crop.atlas.get_width() and crop.region.end.y <= crop.atlas.get_height(), "%s crop ends in bounds" % node.id)
-		var key := "%s:%s" % [crop.atlas.resource_path, crop.region]
-		_check(not crops.has(key), "%s crop is distinct" % node.id)
-		crops[key] = node.id
-		var art_button: Button = screen.node_buttons[node.id]
-		var thumbnail := art_button.get_node("Illustration") as TextureRect
-		_check(thumbnail.texture == crop, "%s tile uses canonical crop" % node.id)
-		_check(art_button.text.is_empty() and art_button.get_child_count() == 1 and art_button.get_child(0) == thumbnail,
-			"%s tile is illustration-only" % node.id)
-		_check(art_button.accessibility_name == node.display_name and art_button.tooltip_text.begins_with(node.display_name + "\n"),
-			"%s keeps its name for assistive technology and hover" % node.id)
-		_check(art_button.focus_mode == Control.FOCUS_ALL and thumbnail.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		var button_: Button = screen.node_buttons[node.id]
+		var glyph := button_.get_node_or_null("Illustration") as AshIcon
+		_check(glyph != null and glyph.kind == AshSkillTreeScreen.STYLE_ICONS[node.style], "%s uses the built-in style glyph" % node.id)
+		_check(button_.text.is_empty() and button_.get_child_count() == 1, "%s remains icon-only" % node.id)
+		_check(button_.accessibility_name == node.display_name and button_.tooltip_text.begins_with(node.display_name + "\n"),
+			"%s remains named for assistive tools and hover" % node.id)
+		_check(glyph != null and button_.focus_mode == Control.FOCUS_ALL and glyph.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 			"%s keeps keyboard focus and the full mouse hit target" % node.id)
-		_check(thumbnail.size == Vector2.ONE * AshSkillTreeScreen.NODE_ICON_SIZE and thumbnail.size.x > 32.0,
-			"%s thumbnail is larger in the same tile" % node.id)
-		_check((thumbnail.position + thumbnail.size * 0.5).is_equal_approx(art_button.size * 0.5),
-			"%s thumbnail is centered" % node.id)
-		_check(absf(thumbnail.size.x - thumbnail.size.y) < 0.1, "%s thumbnail stays square" % node.id)
-		_check(thumbnail.position.x >= 0.0 and thumbnail.position.y >= 0.0 and thumbnail.position.x + thumbnail.size.x <= art_button.size.x and thumbnail.position.y + thumbnail.size.y <= art_button.size.y, "%s thumbnail fits tile" % node.id)
+		_check(glyph != null and (glyph.position + glyph.size * .5).is_equal_approx(button_.size * .5), "%s glyph centered" % node.id)
 	screen.select(&"edge_ruinous_chain")
-	_check(screen._detail_art.texture == screen.illustration_for_id(&"edge_ruinous_chain"), "largest detail portrait follows selection")
-	screen.select(&"edge_air_appetite")
-	_check(screen._detail_art.texture == screen.illustration_for_id(&"edge_air_appetite"), "locked detail portrait follows selection")
+	_check(screen._detail_art.kind == &"sword", "detail glyph follows Edge selection")
 	screen.select(&"vigil_thin_margin")
-	_check(screen._detail_art.texture == screen.illustration_for_id(&"vigil_thin_margin"), "fork detail portrait follows selection")
+	_check(screen._detail_art.kind == &"shield", "detail glyph follows Vigil selection")
 	_check(screen._detail_scroll.scroll_vertical == 0, "selected detail scroll starts at portrait")
 	var viewport_size := screen.get_viewport_rect().size
 	for action: Button in [screen.buy_a_button, screen.buy_b_button, screen.refund_button, screen.respec_button]:
@@ -449,10 +409,9 @@ func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.style_config(style_in) == style_in, "Training ignores the tree")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	SkillTreeFlags.enabled = false
-	_check(SkillRuntime.style_config(style_in) == style_in, "flag off again: untouched")
+	SkillRuntime.profile = SkillProfile.new()
+	_check(SkillRuntime.style_config(style_in) == style_in, "an empty earned profile keeps base tuning")
 
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	_wipe()
 	menu.queue_free()

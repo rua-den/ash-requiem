@@ -5,7 +5,6 @@ extends Control
 ## "soon". Presentation over SkillProfile: every change goes through its own rules and is saved at once.
 
 signal closed
-signal editor_playtest_disabled
 
 const INK := AshUiTheme.INK
 const MUTED := AshUiTheme.MUTED
@@ -39,20 +38,6 @@ const NODE_ICON_SIZE := 44.0
 const TIER_PITCH := 72.0
 const GRAPH_TOP := 0.0
 const PORT_GAP := TIER_PITCH - NODE_HEIGHT
-const ART_COLUMNS := 3
-const ART_ROWS := 3
-const ART_PATHS: Dictionary = {
-	SkillNode.Style.EDGE: "res://game/ui/skill_tree/art/edge.png",
-	SkillNode.Style.VIGIL: "res://game/ui/skill_tree/art/vigil.png",
-	SkillNode.Style.PYRE: "res://game/ui/skill_tree/art/pyre.png",
-}
-const ART_IDS: Dictionary = {
-	SkillNode.Style.EDGE: [&"edge_honed_edge", &"edge_opener_haste", &"edge_steady_draw", &"edge_twin_cadence", &"edge_launcher_reach", &"edge_variety_edge", &"edge_air_appetite", &"edge_charged_fist", &"edge_ruinous_chain"],
-	SkillNode.Style.VIGIL: [&"vigil_steady_guard", &"vigil_thin_margin", &"vigil_ember_skin", &"vigil_reach_of_resolve", &"vigil_chip_ward", &"vigil_longer_breath", &"vigil_deflect_echo", &"vigil_last_stand", &"vigil_unbroken_vow"],
-	SkillNode.Style.PYRE: [&"pyre_open_hand", &"pyre_quicker_rite", &"pyre_grave_harvest", &"pyre_richer_souls", &"pyre_slow_embers", &"pyre_greater_hold", &"pyre_weapon_rhythm", &"pyre_pressure_reward", &"pyre_pyre_ledger"],
-}
-static var _art_cache: Dictionary = {}
-static var _atlas_cache: Dictionary = {}
 const STATUS_TEXT: Dictionary = {
 	SkillRuntime.Status.OWNED: "OWNED",
 	SkillRuntime.Status.AVAILABLE: "READY TO BUY",
@@ -146,7 +131,6 @@ var buy_b_button: Button
 var refund_button: Button
 var respec_button: Button
 var cinder_label: Label
-var editor_off_button: Button
 var message_label: Label
 var _body: HBoxContainer
 var _built := false
@@ -165,7 +149,7 @@ var _detail_status: Label
 var _detail_text: Label
 var _detail_effects: Label
 var _detail_needs: Label
-var _detail_art: TextureRect
+var _detail_art: AshIcon
 var _detail_scroll: ScrollContainer
 var _detail_scroll_node: StringName = &""
 
@@ -179,7 +163,6 @@ func open(p_profile: SkillProfile = null, p_tree: SkillTree = null) -> void:
 	tree = p_tree if p_tree != null else SkillTree.shared()
 	profile = p_profile if p_profile != null else SkillProfile.load_profile()
 	SkillRuntime.profile = profile
-	editor_off_button.visible = SkillTreeFlags.editor_playtest_opted_in()
 	visible = true
 	_disarm_respec()
 	_build_nodes()
@@ -203,6 +186,7 @@ func close() -> void:
 func buy(fork: StringName = &"") -> String:
 	if selected == null:
 		return "nothing selected"
+	var before := _balances()
 	var reason := ""
 	if not SkillRuntime.is_buyable_kind(selected):
 		reason = "not available yet"
@@ -210,22 +194,31 @@ func buy(fork: StringName = &"") -> String:
 		reason = profile.set_fork(selected.id, fork, tree) if selected.has_fork() else "already owned"
 	else:
 		reason = profile.unlock(selected.id, fork if selected.has_fork() else &"", tree)
-	return _finish(reason, "Updated %s" % selected.display_name)
+	return _finish(reason, "Updated %s" % selected.display_name, before)
 
 func refund_selected() -> String:
 	if selected == null:
 		return "nothing selected"
 	var name := selected.display_name
-	return _finish(profile.refund(selected.id, tree), "Refunded %s" % name)
+	var before := _balances()
+	return _finish(profile.refund(selected.id, tree), "Refunded %s" % name, before)
 
 func respec_all() -> void:
+	var before := _balances()
 	profile.respec(tree)
-	_finish("", "Every node refunded")
+	_finish("", "Every node refunded", before)
 
-func _finish(reason: String, success: String) -> String:
+func _balances() -> Dictionary:
+	# Menu transactions can only alter the balance and owned forks, not Mastery.
+	return {"cinders": profile.cinders, "owned": profile.unlocked.duplicate()}
+
+func _finish(reason: String, success: String, before: Dictionary) -> String:
 	_disarm_respec()
+	if reason == "" and profile.save() != OK:
+		profile.cinders = before["cinders"]
+		profile.unlocked = before["owned"]
+		reason = "could not save skill progress"
 	if reason == "":
-		profile.save()
 		message_label.text = success
 		message_label.add_theme_color_override("font_color", GOLD)
 	else:
@@ -288,12 +281,6 @@ func _build_ui() -> void:
 	cinder_label = AshStatWidgets.label("", 22, GOLD, true)
 	cinder_label.name = "Cinders"
 	header.add_child(cinder_label)
-	editor_off_button = Button.new()
-	editor_off_button.text = "DISABLE EDITOR PLAYTEST"
-	editor_off_button.tooltip_text = "Turn off skill progression in Editor runs. Your purchases and Cinders are kept."
-	AshUiTheme.style_button(editor_off_button, 14)
-	editor_off_button.pressed.connect(func() -> void: editor_playtest_disabled.emit())
-	header.add_child(editor_off_button)
 	var back := Button.new()
 	back.text = "BACK"
 	back.focus_mode = Control.FOCUS_NONE
@@ -420,14 +407,10 @@ func _build_detail() -> Control:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 6)
 	_detail_scroll.add_child(box)
-	_detail_art = TextureRect.new()
+	# Existing vector glyphs only; no unpublished illustration atlas is loaded.
+	_detail_art = ICON.make(&"tree", 78.0, EMBER)
 	_detail_art.name = "Illustration"
-	_detail_art.custom_minimum_size = Vector2(190, 190)
 	_detail_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_detail_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_detail_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_detail_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_detail_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_detail_art)
 	_detail_name = AshStatWidgets.label("", 26, INK, true)
 	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -495,15 +478,10 @@ func _build_nodes() -> void:
 			b.focus_mode = Control.FOCUS_ALL
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			b.accessibility_name = node.display_name
-			var art := TextureRect.new()
+			var art := ICON.make(STYLE_ICONS[node.style], NODE_ICON_SIZE, EMBER)
 			art.name = "Illustration"
-			art.texture = illustration_for_id(node.id)
-			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			art.position = Vector2((NODE_WIDTH - NODE_ICON_SIZE) * 0.5, (NODE_HEIGHT - NODE_ICON_SIZE) * 0.5)
-			art.size = Vector2(NODE_ICON_SIZE, NODE_ICON_SIZE)
+			art.size = Vector2.ONE * NODE_ICON_SIZE
 			b.add_child(art)
 			b.pressed.connect(_on_node_pressed.bind(node.id))
 			b.focus_entered.connect(select.bind(node.id))
@@ -628,7 +606,7 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 		description += "\n" + gate_text
 	b.accessibility_description = description
 	b.tooltip_text = "%s\n%s" % [node.display_name, description]
-	var art := b.get_node("Illustration") as TextureRect
+	var art := b.get_node("Illustration") as AshIcon
 	var locked := st == SkillRuntime.Status.LOCKED or st == SkillRuntime.Status.PENDING or st == SkillRuntime.Status.COMING
 	art.modulate = Color(0.76, 0.76, 0.76) if locked and node != selected else Color.WHITE
 	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -640,14 +618,14 @@ func _refresh_detail() -> void:
 	respec_button.disabled = profile.unlocked.is_empty()
 	if selected == null:
 		_detail_name.text = ""
-		_detail_art.texture = null
+		_detail_art.kind = &"tree"
 		_detail_scroll_node = &""
 		return
 	var node := selected
 	if _detail_scroll_node != node.id:
 		_detail_scroll.scroll_vertical = 0
 		_detail_scroll_node = node.id
-	_detail_art.texture = illustration_for_id(node.id)
+	_detail_art.kind = STYLE_ICONS[node.style]
 	var st := status_of(node)
 	_detail_name.text = node.display_name
 	_detail_meta.text = "%s   TIER %d   %d CINDERS%s" % [String(node.style_name()).to_upper(), node.tier, node.cost, "" if node.weapon == &"" else "   %s only" % String(node.weapon).replace("_", " ")]
@@ -689,36 +667,6 @@ func _refresh_detail() -> void:
 	if owned and refund_button.disabled:
 		refund_button.text = "REFUND  (other nodes need it)"
 	_wire_action_focus()
-
-## Returns a stable, non-distorted 3x3 crop for the canonical node ID.
-## Missing art is a valid development state while the atlas is being staged.
-func illustration_for_id(node_id: StringName) -> AtlasTexture:
-	if _art_cache.has(node_id):
-		return _art_cache[node_id] as AtlasTexture
-	var style := SkillNode.Style.EDGE
-	var index := -1
-	for candidate in STYLE_ORDER:
-		var ids: Array = ART_IDS[candidate]
-		index = ids.find(node_id)
-		if index >= 0:
-			style = candidate
-			break
-	if index < 0:
-		return null
-	var atlas_path: String = ART_PATHS[style]
-	var sheet: Texture2D = _atlas_cache.get(atlas_path) as Texture2D
-	if sheet == null:
-		sheet = load(atlas_path) as Texture2D
-		if sheet == null:
-			return null
-		_atlas_cache[atlas_path] = sheet
-	var cell_size := Vector2(float(sheet.get_width()) / ART_COLUMNS, float(sheet.get_height()) / ART_ROWS)
-	var crop := AtlasTexture.new()
-	crop.atlas = sheet
-	crop.region = Rect2(Vector2(float(index % ART_COLUMNS) * cell_size.x, float(index / ART_COLUMNS) * cell_size.y), cell_size)
-	crop.filter_clip = true
-	_art_cache[node_id] = crop
-	return crop
 
 func _wire_action_focus() -> void:
 	var live: Array[Button] = []

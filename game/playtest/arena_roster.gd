@@ -43,7 +43,7 @@ func spawn(pool: AshEnemyPool, scene: PackedScene, at: Vector3, arena: Node3D, p
 		arena.add_child(enemy)
 	if enemy.has_method("setup"):
 		enemy.setup(player, director, next_id, arena_radius)
-	enemy.set("speed_mult", VowRun.enemy_speed_mult())  # Hastened Dead Vow; 1.0 unless the tree flag, a Vow and a non-Training run
+	enemy.set("speed_mult", VowRun.enemy_speed_mult())  # Hastened Dead Vow; 1.0 unless a Vow is active in normal combat
 	next_id += 1
 	return enemy
 

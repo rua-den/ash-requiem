@@ -56,6 +56,7 @@ func _scenario() -> Array:
 	return log
 
 func _run() -> void:
+	SkillSandbox.use_requested_profile()
 	var tu := _tuning()
 	_check(tu != null and tu.absorb_startup_ticks > 0 and tu.soul_flight_speed > 0.0, "tuning resource loads")
 

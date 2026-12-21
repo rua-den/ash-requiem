@@ -39,6 +39,7 @@ func _hand() -> Vector3:
 	return _player.motor.to_local((_player.get_node("Motor/ArmRig/Forearm/Hand") as Node3D).global_position)
 
 func _run() -> void:
+	SkillSandbox.use_requested_profile()
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1
 	var floor_shape := CollisionShape3D.new()

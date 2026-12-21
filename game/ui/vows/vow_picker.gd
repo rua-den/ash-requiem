@@ -1,6 +1,6 @@
 class_name VowPicker
 extends Control
-## Pre-run screen (skill tree flag on, not Training): take up to three optional Vows, each a handicap that raises the
+## Pre-run screen for normal combat: take up to three optional Vows, each a handicap that raises the
 ## end-of-run Cinder multiplier. Confirming stores the pick in VowRun; `closed` fires on Back. Same look as the loadout picker.
 ## Keyboard and gamepad: up / down moves, the attack or accept button toggles or confirms, cancel goes back.
 

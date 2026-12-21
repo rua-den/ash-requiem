@@ -167,9 +167,6 @@ func sanitize(tree: SkillTree) -> void:
 
 func save(path: String = "") -> int:
 	var target := path if path != "" else config_path
-	# The debug max-profile override must never overwrite the real profile on disk.
-	if SkillTreeFlags.smoke_override() != &"" and target == DEFAULT_PATH:
-		return OK
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "version", VERSION)
 	cfg.set_value(SECTION, "cinders", cinders)

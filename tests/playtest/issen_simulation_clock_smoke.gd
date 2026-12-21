@@ -89,7 +89,6 @@ func _run() -> void:
 	_player.queue_free()
 	_target.queue_free()
 	await _frames(3)
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	IsolatedUserConfig.end()
 	_finish("ISSEN_SIMULATION_CLOCK_SMOKE")
@@ -99,7 +98,6 @@ func _setup(character: StringName, fork: StringName = &"") -> void:
 		_player.queue_free()
 		_target.queue_free()
 		await _frames(3)
-	SkillTreeFlags.enabled = fork != &""
 	SkillRuntime.profile = SkillProfile.new()
 	if fork != &"":
 		SkillRuntime.profile.unlocked["vigil_longer_breath"] = String(fork)

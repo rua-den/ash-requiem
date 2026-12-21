@@ -3,8 +3,8 @@ extends SceneTree
 # Deterministic scripted-input run used by the skill tree replay regression (skill_tree_edge_smoke.gd runs it in cold child
 # processes and compares the trace hash). It only uses APIs that exist on main, so the same file can be copied onto an older
 # checkout to compare hashes byte for byte.
-#   godot --headless --fixed-fps 60 --path . --script res://tests/playtest/support/replay_trace_run.gd -- mode=off|empty|env
-# mode=off: tree flag off. mode=empty: flag on with an empty profile. mode=env: whatever ASH_SKILL_TREE_MAX selects.
+#   godot --headless --fixed-fps 60 --path . --script res://tests/playtest/support/replay_trace_run.gd -- mode=default|empty|fixture
+# mode=default: normal fresh profile; mode=empty: explicit empty profile; mode=fixture: isolated test-only skill-fixture arg.
 # Prints REPLAY_TRACE hash=<sha256> ticks=<n>; trace=<path> also writes the full per-tick trace as text.
 
 const GRUNT := preload("res://game/enemy/grunt.tscn")
@@ -37,7 +37,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var mode := "off"
+	var mode := "default"
 	var trace_path := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("mode="):
@@ -48,9 +48,9 @@ func _run() -> void:
 	PlaytestSession.intro_seen = true
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	if mode == "empty":
-		SkillTreeFlags.enabled = true
 		SkillRuntime.profile = SkillProfile.new()
-	# mode=env leaves the flag and profile to the ASH_SKILL_TREE_MAX hook.
+	elif mode == "fixture":
+		SkillSandbox.use_requested_profile()
 	_floor()
 	var warden := load("res://game/characters/data/warden.tres") as CharacterDef
 	for weapon_id in WEAPONS:

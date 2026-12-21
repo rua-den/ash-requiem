@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Skill tree economy (S5 groundwork): end-of-run Cinder banking and Mastery xp, behind SkillTreeFlags.
+# Skill tree economy (S5 groundwork): normal end-of-run Cinder banking and Mastery xp.
 #   godot --headless --path . --script res://tests/playtest/skill_tree_economy_smoke.gd
 # Writes only to a throwaway user:// profile; the real user://skills.cfg is never touched.
 
@@ -39,7 +39,6 @@ func _run() -> void:
 	_test_income_ignores_tree()
 	await _test_arena()
 	_wipe()
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	PlaytestSession.fixed_seed = -1
 	IsolatedUserConfig.end()
@@ -200,7 +199,7 @@ func _wait_ready(arena: Node) -> void:
 
 ## Plays a scripted mini run: some Edge/Vigil actions, then 8 grunt souls and 1 elite soul absorbed with enemies
 ## alive, then the encounter ends. Returns the arena's summary after `_finish`.
-func _scripted_run(training: bool, outcome: String) -> Dictionary:
+func _scripted_run(training: bool, outcome: String, fail_save_and_retry: bool = false) -> Dictionary:
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING if training else PlaytestSession.Mode.PLAY
 	SkillRuntime.profile = null
 	var arena := _new_arena()
@@ -233,13 +232,50 @@ func _scripted_run(training: bool, outcome: String) -> Dictionary:
 	_check(expected_ok, "the scripted absorb pulled every soul in")
 	(arena.get("stats") as AshRunStats).best_rank = "S"
 	(arena.get("stats") as AshRunStats).best_rank_index = 99
+	var old_file := ""
+	var old_balance := 0
+	var old_mastery: Dictionary = {}
+	const BAD_PATH := "user://skill_economy_missing_parent/skills.cfg"
+	if fail_save_and_retry:
+		var profile := SkillRuntime.current_profile()
+		old_file = FileAccess.get_file_as_string(PROFILE_PATH)
+		old_balance = profile.cinders
+		old_mastery = profile.mastery_xp.duplicate()
+		_check(not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(BAD_PATH.get_base_dir())), "failure fixture points to a nonexistent parent directory")
+		SkillProfile.config_path = BAD_PATH
 	arena.call("_finish", outcome)
-	await arena.get_tree().process_frame  # Results are presented a frame after the finish
-	await arena.get_tree().process_frame
+	# A second finish event for the same actual arena must not bank twice.
+	arena.call("_finish", outcome)
+	_check(not (arena.get("_last_summary") as Dictionary).has("economy"), "nothing promises a reward before the I/O frame")
+	if fail_save_and_retry:
+		_check(SkillRuntime.current_profile().cinders == old_balance and SkillRuntime.current_profile().mastery_xp == old_mastery, "kill frame leaves cached progression unchanged")
+	await process_frame  # writes are performed without building the Results UI
+	await process_frame  # Results are built with the definitive save outcome
 	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
-	summary["_results_economy_visible"] = (arena.get("results") as AshResultsScreen).economy_box.visible
-	summary["_results_text"] = _economy_text(arena.get("results") as AshResultsScreen)
+	var results := arena.get("results") as AshResultsScreen
+	summary["_results_economy_visible"] = results.economy_box.visible
+	summary["_results_text"] = _economy_text(results)
 	summary["_tracker_value"] = (arena.get("mastery") as MasteryTracker).absorbed_base_value
+	if fail_save_and_retry:
+		var message := String(summary["_results_text"])
+		_check(bool(summary.get("progression_save_failed", false)) and not summary.has("economy"), "failed write produces only a failure, not an economy report")
+		_check(results.visible and bool(summary["_results_economy_visible"]) and message.contains("could not be saved") and not message.contains("+"), "actual Results warns without showing earned Cinders or XP")
+		_check(SkillRuntime.current_profile().cinders == old_balance and SkillRuntime.current_profile().mastery_xp == old_mastery, "failed commit does not leak staged Cinders or Mastery into the live profile")
+		_check(not FileAccess.file_exists(BAD_PATH) and FileAccess.get_file_as_string(PROFILE_PATH) == old_file, "failed write leaves the previously earned profile bytes intact")
+		SkillProfile.config_path = PROFILE_PATH
+		arena.call("_flush_settlement")
+		var original_arena_id := arena.get_instance_id()
+		results.retry_requested.emit()
+		await process_frame
+		await process_frame
+		_check(current_scene != null and current_scene.get_instance_id() != original_arena_id, "real Results Retry signal starts a fresh arena")
+		_check(FileAccess.get_file_as_string(PROFILE_PATH) == old_file, "repeated flush and exit/retry do not bank the failed award")
+		var restored := SkillProfile.load_profile(PROFILE_PATH)
+		_check(restored.cinders == old_balance and restored.mastery_xp == old_mastery, "reopening the profile shows the original earned progress")
+		if current_scene != null:
+			arena = current_scene
+		else:
+			return summary
 	await _free_arena(arena)
 	return summary
 
@@ -256,24 +292,15 @@ func _expected_base() -> int:
 func _test_arena() -> void:
 	var expected_total := int(CinderBanking.bank(_expected_base(), true, "S")["total"])
 
-	# Flag OFF: nothing is banked, nothing is written, the results screen shows no economy.
-	SkillTreeFlags.enabled = false
 	_wipe()
-	var off := await _scripted_run(false, "VICTORY")
-	_check(not off.has("economy"), "flag off: the summary carries no economy report")
-	_check(not bool(off["_results_economy_visible"]) and String(off["_results_text"]) == "", "flag off: results screen shows no Cinders or Mastery lines")
-	_check(not FileAccess.file_exists(PROFILE_PATH), "flag off: no profile file is written")
-	_check(SkillRuntime.profile == null, "flag off: the profile is not even loaded")
-	_check(int(off["_tracker_value"]) == 0, "flag off: the tracker observes nothing, the flag-off path stays clean (%d)" % int(off["_tracker_value"]))
-
-	# Flag ON in Training: still nothing.
-	SkillTreeFlags.enabled = true
 	var training := await _scripted_run(true, "VICTORY")
-	_check(not training.has("economy") and not FileAccess.file_exists(PROFILE_PATH), "Training banks nothing even with the flag on")
+	_check(not training.has("economy") and not FileAccess.file_exists(PROFILE_PATH), "Training banks no Cinders and writes no profile")
+	_check(not bool(training["_results_economy_visible"]) and String(training["_results_text"]) == "", "Training results show no progression")
+	_check(SkillRuntime.profile == null and int(training["_tracker_value"]) == 0, "Training never loads or tracks a progression profile")
 
-	# Flag ON, empty profile.
+	# Normal PLAY, empty earned profile.
 	var on := await _scripted_run(false, "VICTORY")
-	_check(on.has("economy"), "flag on: the summary carries the economy report")
+	_check(on.has("economy"), "normal PLAY: the summary carries the economy report")
 	var cinders: Dictionary = (on.get("economy", {}) as Dictionary).get("cinders", {})
 	var mastery: Dictionary = (on.get("economy", {}) as Dictionary).get("mastery", {})
 	_check(int(cinders.get("base", -1)) == _expected_base(), "banked from base soul value (%s)" % str(cinders.get("base")))
@@ -282,11 +309,13 @@ func _test_arena() -> void:
 	_check(int((mastery.get("vigil", {}) as Dictionary).get("xp", -1)) == 3 * MasteryTracker.PERFECT_GUARD_XP + 2 * MasteryTracker.ISSEN_STRIKE_XP, "Vigil xp from perfect guards and Issen")
 	_check(int((mastery.get("pyre", {}) as Dictionary).get("xp", 0)) > 0, "Pyre xp from absorbing with enemies alive")
 	_check(bool(on["_results_economy_visible"]) and String(on["_results_text"]).contains("+%d" % expected_total) and String(on["_results_text"]).contains("EDGE MASTERY"),
-		"flag on: results screen shows Cinders and Mastery (%s)" % String(on["_results_text"]))
+		"normal PLAY: results screen shows Cinders and Mastery (%s)" % String(on["_results_text"]))
 	var saved := SkillProfile.load_profile(PROFILE_PATH)
-	_check(saved.cinders == expected_total and int(saved.mastery_xp.get("edge", 0)) == int((mastery["edge"] as Dictionary)["xp"]), "the profile persisted Cinders and Mastery")
+	_check(saved.cinders == expected_total and int(saved.mastery_xp.get("edge", 0)) == int((mastery["edge"] as Dictionary)["xp"]), "the profile persisted exactly one reward despite duplicate finish")
 
-	# A second run adds on top (Cinders spend elsewhere; here: accumulation) and a run with every node owned pays the same.
+	# A failed defeat awards nothing and real Retry starts fresh; a valid subsequent run still settles normally.
+	await _scripted_run(false, "DEFEAT", true)
+	# A second successful run adds on top, and a run with every node owned pays the same.
 	var second := await _scripted_run(false, "VICTORY")
 	_check(int(((second["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == expected_total
 		and SkillProfile.load_profile(PROFILE_PATH).cinders == 2 * expected_total, "a second run banks on top of the first")
@@ -316,4 +345,3 @@ func _test_arena() -> void:
 	_check(corrupt.has("economy") and int(((corrupt["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == expected_total, "corrupt profile: the run still banks")
 	var healed := SkillProfile.load_profile(PROFILE_PATH)
 	_check(healed.cinders == expected_total, "corrupt profile: replaced by a valid file holding only this run's Cinders")
-	SkillTreeFlags.enabled = false

@@ -16,7 +16,6 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out := args[0] if args.size() > 0 else "user://skill_tree.png"
 	SkillProfile.config_path = "user://skill_tree_capture_profile.cfg"
-	SkillTreeFlags.enabled = true
 	var tree := SkillTree.shared().duplicate(true) as SkillTree
 	for node in tree.nodes_of_style(SkillNode.Style.PYRE):
 		node.pending_field = false

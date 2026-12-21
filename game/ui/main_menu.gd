@@ -17,7 +17,7 @@ var character_select: CharacterSelect
 var loadout_picker: LoadoutPicker
 var armory: AshArmory
 var skill_tree: AshSkillTreeScreen
-## Pre-run Vow picker (skill tree flag on only): between fighter select and a non-Training run.
+## Optional pre-run Vow picker for normal combat.
 var vow_picker: VowPicker
 var _pending_mode: int = PlaytestSession.Mode.PLAY
 var _pending_character_id: StringName = &""
@@ -42,7 +42,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	Engine.time_scale = 1.0  # never inherit a slow-motion scale from the arena we just left
-	SkillTreeFlags.restore_editor_playtest()
 	_build_background()
 	_build_menu()
 	controls_menu = ControlsMenu.new()
@@ -62,8 +61,7 @@ func _ready() -> void:
 	armory = AshArmory.new()
 	armory.closed.connect(_on_armory_closed)
 	add_child(armory)
-	if SkillTreeFlags.enabled:
-		_prepare_skill_tree()
+	_prepare_skill_tree()
 	(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
 
 func _prepare_skill_tree() -> void:
@@ -71,7 +69,6 @@ func _prepare_skill_tree() -> void:
 		return
 	skill_tree = AshSkillTreeScreen.new()
 	skill_tree.closed.connect(_on_skill_tree_closed)
-	skill_tree.editor_playtest_disabled.connect(_disable_editor_skill_tree)
 	add_child(skill_tree)
 	vow_picker = VowPicker.new()
 	vow_picker.visible = false
@@ -151,9 +148,7 @@ func _build_menu() -> void:
 	_training_button = _add_button(column, "TRAINING", "Practice actions in the training mode.", _on_training, &"dummy")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
-	if SkillTreeFlags.enabled or SkillTreeFlags.editor_playtest_available():
-		_skill_button = _add_button(column, "", "", _on_skill_tree, &"tree")
-		_refresh_skill_tree_button()
+	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls, &"gear")
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit, &"exit")
 	_build_footer()
@@ -309,6 +304,7 @@ func _on_run_loadout_applied(ids: Array) -> void:
 	if not _valid_run_loadout(ids):
 		loadout_picker.visible = true
 		return
+	VowRun.set_picked([])  # Direct start never inherits an optional Vow draft.
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
 	_confirmed_loadout_ids = ids.duplicate()
@@ -316,7 +312,7 @@ func _on_run_loadout_applied(ids: Array) -> void:
 
 func _on_vows_requested() -> void:
 	var draft_ids := _nonempty_loadout_ids(loadout_picker.ids)
-	if not SkillTreeFlags.enabled or vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY or not _valid_draft_loadout(draft_ids):
+	if vow_picker == null or _pending_mode != PlaytestSession.Mode.PLAY or not _valid_draft_loadout(draft_ids):
 		return
 	loadout_picker.visible = false
 	_run_loadout_confirmed = true
@@ -335,6 +331,9 @@ func _on_vows_confirmed(_ids: Array) -> void:
 func _on_vows_closed() -> void:
 	if loadout_picker == null:
 		return
+	VowRun.set_picked([])
+	_run_loadout_confirmed = false
+	_confirmed_loadout_ids.clear()
 	vow_picker.visible = false
 	loadout_picker.visible = true
 	loadout_picker.get("_confirm").grab_focus()
@@ -406,26 +405,10 @@ func _on_armory_closed() -> void:
 	_footer.visible = true
 	_armory_button.grab_focus()
 
-func _refresh_skill_tree_button() -> void:
-	_skill_button.text = "SKILL TREE" if SkillTreeFlags.enabled else "ENABLE SKILL TREE (EDITOR)"
-	_skill_button.tooltip_text = ("Spend earned Cinders on Edge, Vigil and Pyre." if SkillTreeFlags.enabled
-		else "Enable the skill tree for Editor playtests only. Earn progression normally; no free unlocks.")
-
 func _on_skill_tree() -> void:
-	if not SkillTreeFlags.enabled:
-		SkillTreeFlags.set_editor_playtest(true)
-	if not SkillTreeFlags.enabled:
-		return
-	_prepare_skill_tree()
-	_refresh_skill_tree_button()
 	_box.visible = false
 	_footer.visible = false
 	skill_tree.open()
-
-func _disable_editor_skill_tree() -> void:
-	SkillTreeFlags.set_editor_playtest(false)
-	_refresh_skill_tree_button()
-	skill_tree.close()
 
 func _on_skill_tree_closed() -> void:
 	_box.visible = true

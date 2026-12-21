@@ -301,7 +301,7 @@ func _refresh() -> void:
 		_next_buttons[slot].disabled = not can_cycle
 	_confirm.disabled = not is_choice_valid()
 	_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY LOADOUT"
-	_vows.visible = _run_mode and SkillTreeFlags.enabled and PlaytestSession.mode == PlaytestSession.Mode.PLAY
+	_vows.visible = _run_mode and PlaytestSession.mode == PlaytestSession.Mode.PLAY
 	_vows.disabled = _confirm.disabled
 
 ## Power / speed / reach as icon + pips under the weapon name; nothing for an empty slot.

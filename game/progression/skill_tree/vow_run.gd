@@ -1,8 +1,7 @@
 class_name VowRun
 extends RefCounted
 ## The Vows chosen for the coming run, and the one place gameplay asks about them. Everything here is read-only
-## and answers "no Vows" (neutral values, empty ids, unchanged hash) unless the skill tree flag is on and the mode
-## is not Training, so the shipped flow and the tutorial never see a Vow.
+## and answers "no Vows" (neutral values, empty ids, unchanged hash) unless the run is normal combat. Training and the tutorial never apply Vows.
 
 ## Picked in the pre-run Vow picker, kept for the game session (a restart keeps them, the main menu can change them).
 static var picked: Array[StringName] = []
@@ -13,7 +12,7 @@ static func set_picked(ids: Array) -> void:
 	for vow in VowSet.shared().pick(ids):
 		picked.append(vow.id)
 
-## The Vows that apply to this run: empty with the flag off, in Training (and so in the tutorial), or with no pick.
+## The Vows that apply to this run: empty in Training/the tutorial or without a pick.
 static func vows() -> Array[Vow]:
 	if picked.is_empty() or not SkillRuntime.active():
 		return []

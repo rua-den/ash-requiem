@@ -9,7 +9,7 @@ extends SceneTree
 #       profile=EMPTY|MID|MID4|MAX_A|MAX_B weapon=katana|twin_blades|gauntlets|chain_whip|bow \
 #       scenario=grunts10|elite6|passive10|dummy|windows variant=0..N
 #
-# The flag is switched on HERE (never in shipped code): SkillTreeFlags.enabled and SkillRuntime.profile are set before the arena
+# The test injects its own transient SkillRuntime.profile before the arena
 # is built, so every gameplay hook (character, weapon, souls, style, aerial, chain issen) reads the profile like in a real run.
 # Scenarios: grunts10 = 10 grunts, elite6 = 1 elite + 6 grunts, passive10 = 10 grunts that never attack (pure offence speed);
 # dummy = one grunt with 1e6 health that never attacks, hit for DUMMY_TICKS (clean damage-per-second of the build); all with the same bot, seed and spawn ring for every profile. One fight is chaotic (a 1-tick change reorders the whole
@@ -104,9 +104,9 @@ static func build_profile(name: String) -> SkillProfile:
 				profile.add_mastery_xp(style, (1 << 20) if top >= 4 else 0, tree)
 			return profile
 		"MAX_A":
-			return SkillRuntime.max_profile(&"a", tree)
+			return SkillSandbox.maxed(&"a", tree)
 		"MAX_B":
-			return SkillRuntime.max_profile(&"b", tree)
+			return SkillSandbox.maxed(&"b", tree)
 	push_error("unknown profile %s" % name)
 	return SkillProfile.new()
 
@@ -129,7 +129,6 @@ func _run() -> void:
 	PlaytestSession.intro_seen = true
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.fixed_seed = SEED
-	SkillTreeFlags.enabled = true
 	var profile := build_profile(profile_name)
 	SkillRuntime.profile = profile
 	await _build_arena(weapon_id)

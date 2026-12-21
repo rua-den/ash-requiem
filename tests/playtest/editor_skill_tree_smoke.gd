@@ -1,5 +1,7 @@
 extends SceneTree
 
+# Migration/normal-menu smoke. Neither legacy editor config nor the obsolete max-profile
+# environment variable can decide whether the tree is available or materialize free ranks.
 var _fails := 0
 
 func _initialize() -> void:
@@ -20,58 +22,84 @@ func _make_menu() -> Control:
 	return menu
 
 func _run() -> void:
-	var fixture := "editor_skill_tree_smoke_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var fixture := "skill_tree_migration_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	IsolatedUserConfig.begin(fixture)
-	var profile_path := "user://%s_skills.cfg" % fixture
-	SkillProfile.config_path = profile_path
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.tutorial = false
+	var profile_path := SkillProfile.config_path
 	var profile := SkillProfile.new()
 	profile.cinders = 37
 	profile.unlocked["edge_honed_edge"] = ""
-	profile.save()
+	profile.mastery_xp = {"edge": 120, "vigil": 16, "pyre": 37}
+	profile.save_preset(&"ronin", 1)
+	_check(profile.save() == OK, "write fixture as a real old-format earned profile")
 	GameSettings.set_shake_percent(17)
+	var old_settings := ConfigFile.new()
+	_check(old_settings.load(InputSettings.config_path) == OK, "read legacy settings fixture")
+	# Settings load tolerates extra keys. Never write or delete this key in normal runtime.
+	old_settings.set_value("game", "editor_skill_tree_playtest", false)
+	_check(UserConfig.save(old_settings, InputSettings.config_path) == OK, "preserve legacy opt-out as inert data")
+	GameSettings.reload()
 	var original_profile := FileAccess.get_file_as_string(profile_path)
+	var original_settings := FileAccess.get_file_as_string(InputSettings.config_path)
+	var previous_env := OS.get_environment("ASH_SKILL_TREE_MAX")
+	OS.set_environment("ASH_SKILL_TREE_MAX", "b")
+	var earned := SkillRuntime.current_profile()
+	_check(earned.unlocked.size() == 1 and earned.cinders == 37, "legacy max env cannot change the normal runtime save")
+	_check(earned.mastery_xp == profile.mastery_xp and earned.presets == profile.presets, "legacy Mastery, ranks and loadout presets survive")
 	var menu := _make_menu()
 	await _frames(3)
-	_check(SkillTreeFlags.editor_playtest_available() and not SkillTreeFlags.enabled, "Editor playtest off until explicit click")
 	var skill_button: Button = menu.get("_skill_button")
-	_check(skill_button != null and skill_button.text == "ENABLE SKILL TREE (EDITOR)" and skill_button.is_visible_in_tree(), "explicit button on main menu")
+	_check(skill_button != null and skill_button.text == "SKILL TREE" and skill_button.is_visible_in_tree(), "normal menu shows SKILL TREE with legacy opt-out")
 	var buttons: Array = menu.get("buttons")
 	var footer: Control = menu.get("_footer")
-	_check(buttons.back().get_global_rect().end.y <= footer.get_global_rect().position.y, "all eight menu items fit above footer")
-	if skill_button != null:
-		skill_button.pressed.emit()
-		await _frames(3)
-		var tree: AshSkillTreeScreen = menu.get("skill_tree")
-		_check(tree != null and tree.visible and SkillTreeFlags.enabled, "open the existing tree with three styles")
-		if tree != null:
-			_check(tree.profile.cinders == 37 and tree.profile.unlocked.size() == 1 and tree.profile.is_unlocked(&"edge_honed_edge"), "preserves saved balance and purchases; no new unlocks")
-			_check(SkillTreeFlags.smoke_override() == &"", "no max-profile override")
-			tree.close()
-		_check(GameSettings.editor_skill_tree_playtest() and GameSettings.shake_percent() == 17, "persists only the Editor preference alongside existing settings")
-	menu.queue_free()
+	_check(buttons.size() == 8 and buttons.back().get_global_rect().end.y <= footer.get_global_rect().position.y, "all eight menu items fit above footer")
+	skill_button.grab_focus()
+	var accept := InputEventKey.new()
+	accept.keycode = KEY_ENTER
+	accept.pressed = true
+	menu._input(accept)
 	await _frames(3)
-	SkillTreeFlags.enabled = false
-	GameSettings.reload()
-	menu = _make_menu()
-	await _frames(3)
-	skill_button = menu.get("_skill_button")
-	_check(SkillTreeFlags.enabled and skill_button.text == "SKILL TREE", "reloaded menu restores opt-in and normal button")
-	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
-	_check(not SkillRuntime.active(), "Training ignores unlocked nodes even after opt-in")
-	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	_check(SkillRuntime.active(), "normal Editor Combat Lab uses the earned profile")
+	var tree: AshSkillTreeScreen = menu.get("skill_tree")
+	_check(tree != null and tree.visible and tree.columns.size() == 3, "keyboard Enter opens three Styles directly")
+	_check(tree.profile.is_unlocked(&"edge_honed_edge") and tree.profile.unlocked.size() == 1 and tree.profile.cinders == 37, "normal UI displays only earned progress")
+	for button in tree.find_children("*", "Button", true, false):
+		_check(not (button as Button).text.contains("PLAYTEST"), "no opt-out or test button")
+	var before := tree.profile.cinders
+	tree.select(&"edge_honed_edge")
+	_check(tree.buy() != "" and tree.profile.cinders == before, "repeated purchase does not double spend")
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	tree._input(cancel)
+	await _frames(2)
+	_check(not tree.visible and root.gui_get_focus_owner() == skill_button, "keyboard Cancel returns to SKILL TREE")
+	_check(FileAccess.get_file_as_string(profile_path) == original_profile and FileAccess.get_file_as_string(InputSettings.config_path) == original_settings, "open/back never rewrites stored progress or settings")
+	_check(GameSettings.shake_percent() == 17, "unrelated legacy setting preserved")
 	skill_button.pressed.emit()
-	await _frames(3)
-	var opened_tree: AshSkillTreeScreen = menu.get("skill_tree")
-	_check(opened_tree.editor_off_button.is_visible_in_tree(), "opt-out control visible only for opted-in Editor")
-	opened_tree.editor_off_button.pressed.emit()
-	await _frames(3)
-	_check(not opened_tree.visible and not SkillTreeFlags.enabled and not GameSettings.editor_skill_tree_playtest(), "opt-out closes screen, restores unmodified Combat Lab")
-	_check(FileAccess.get_file_as_string(profile_path) == original_profile and GameSettings.shake_percent() == 17, "opt-in and opt-out never touched persistent purchases")
+	await _frames(2)
+	tree.select(&"edge_honed_edge")
+	var missing_path := "user://%s_absent/skills.cfg" % fixture
+	SkillProfile.config_path = missing_path
+	_check(tree.refund_selected() == "could not save skill progress" and tree.profile.cinders == before and tree.profile.is_unlocked(&"edge_honed_edge"), "failed profile write does not bank a phantom refund or remove the node")
+	SkillProfile.config_path = profile_path
+	var cost := tree.tree.find(&"edge_honed_edge").cost
+	_check(tree.refund_selected() == "" and tree.profile.cinders == before + cost, "refund applies once")
+	_check(tree.refund_selected() != "" and tree.profile.cinders == before + cost, "a repeated refund gives no extra Cinders")
+	var reloaded := SkillProfile.load_profile()
+	_check(reloaded.cinders == before + cost and not reloaded.is_unlocked(&"edge_honed_edge") and reloaded.mastery_xp == profile.mastery_xp, "normal refund persists, Mastery preserved")
+	var synthetic := SkillSandbox.maxed(&"a")
+	_check(synthetic.save("user://%s_synthetic.cfg" % fixture) == ERR_UNAUTHORIZED, "even an explicitly injected max fixture cannot save")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	_check(not SkillRuntime.active(), "Training ignores purchased progression")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	_check(SkillRuntime.active(), "Combat Lab remains active independent of stale flags")
+	if previous_env.is_empty():
+		OS.unset_environment("ASH_SKILL_TREE_MAX")
+	else:
+		OS.set_environment("ASH_SKILL_TREE_MAX", previous_env)
 	menu.queue_free()
 	await _frames(3)
-	DirAccess.remove_absolute(profile_path)
-	SkillProfile.config_path = SkillProfile.DEFAULT_PATH
-	SkillRuntime.profile = null
 	IsolatedUserConfig.end()
-	quit(1 if _fails > 0 else 0)
+	print("SKILL_MENU_MIGRATION failures=", _fails)
+	quit(1 if _fails else 0)

@@ -84,7 +84,7 @@ func _capture(name: String) -> void:
 			menu._box.visible = false
 			menu.controls_menu.open()
 		"skill":
-			SkillTreeFlags.enabled = true
+
 			SkillProfile.config_path = "user://menu_audit_profile.cfg"
 			var profile := SkillProfile.new()
 			profile.cinders = 95
@@ -95,7 +95,7 @@ func _capture(name: String) -> void:
 			await _frames(3)
 			screen.open(profile, SkillTree.shared())
 		"vows":
-			SkillTreeFlags.enabled = true
+
 			SkillRuntime.profile = SkillProfile.new()
 			menu = await _menu()
 			menu._box.visible = false

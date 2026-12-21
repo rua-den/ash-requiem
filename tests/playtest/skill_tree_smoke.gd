@@ -100,7 +100,7 @@ func _run() -> void:
 	var vow_set := VowSet.shared()
 
 	# --- flag and data validation
-	_check(not SkillTreeFlags.enabled, "flag is off by default")
+	_check(SkillRuntime.active(), "normal play uses earned skill progress without opt-in")
 	_check(SkillProfile.config_path == "user://skills.cfg", "default profile path")
 	var problems := SkillTreeValidator.validate(tree)
 	for p in problems:
@@ -250,12 +250,14 @@ func _run() -> void:
 	_check(CinderBanking.bank(-5, true, "S")["total"] == 0, "negative base banks nothing")
 	_check(CinderBanking.bank(5000, true, "S")["total"] == CinderBanking.RUN_CAP, "per-run cap")
 	var income_off := CinderBanking.bank(37, true, "A", 1.2)
-	SkillTreeFlags.enabled = true
 	var with_tree := SkillApplier.apply(maxed, vow_set.vows, base)
 	var income_on := CinderBanking.bank(37, true, "A", 1.2)
-	SkillTreeFlags.enabled = false
 	_check(income_off == income_on and (with_tree[&"soul"] as AshSoulTuning).grunt_value == (base[&"soul"] as AshSoulTuning).grunt_value, "Cinder income and base soul value are identical with and without the tree")
-	_check(SkillApplier.apply_if_enabled(maxed, [], base)[&"soul"] == base[&"soul"], "flag off returns the inputs untouched")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	SkillRuntime.profile = maxed
+	_check(SkillRuntime.soul_tuning(base[&"soul"]) == base[&"soul"], "Training returns the inputs untouched")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	SkillRuntime.profile = null
 
 	# --- profile: mastery gating, unlocking, respec, presets
 	var profile := SkillProfile.new()

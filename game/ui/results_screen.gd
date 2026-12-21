@@ -16,7 +16,7 @@ var retry_button: Button
 var title_label: Label
 ## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
-## Skill tree income block (Cinders, Mastery per Style). Hidden, and never filled, while SkillTreeFlags is off.
+## Skill tree income block (Cinders, Mastery per Style), present only for a settled progression run.
 var economy_box: VBoxContainer
 ## Local records line: BEST value (Lab: rank + clear time, Endless: wave + kills) and the NEW BEST tag.
 ## Hidden when the run carries no `record` (Training, old summaries) or the board holds nothing yet.
@@ -136,7 +136,7 @@ func show_results(stats: Dictionary) -> void:
 		var value := int(stats.get("issen_%s" % key, 0))
 		tile_of(key).visible = not defeat or value > 0
 	_show_best(stats.get("record", {}) as Dictionary)
-	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array)
+	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array, bool(stats.get("progression_save_failed", false)))
 	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
 	visible = true
@@ -160,13 +160,18 @@ func _show_best(record: Dictionary) -> void:
 	best_label.text = text
 	new_best_label.visible = best_row.visible and bool(record.get("is_new_best", false))
 
-## Cinders and Mastery, only with the skill tree flag on and a settled run (`stats["economy"]`).
+## Cinders and Mastery from a settled run (`stats["economy"]`).
 ## `vows` = the ids of the Vows taken this run (empty without any): shown as chips with the multiplier they paid.
-func _show_economy(economy: Dictionary, vows: Array) -> void:
+func _show_economy(economy: Dictionary, vows: Array, save_failed: bool) -> void:
 	for child in economy_box.get_children():
 		economy_box.remove_child(child)
 		child.queue_free()
-	economy_box.visible = SkillTreeFlags.enabled and not economy.is_empty()
+	economy_box.visible = save_failed or not economy.is_empty()
+	if save_failed:
+		var warning := _label("Cinders and Mastery could not be saved.", 18, AshUiTheme.EMBER)
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		economy_box.add_child(warning)
+		return
 	if not economy_box.visible:
 		return
 	var bank: Dictionary = economy.get("cinders", {})

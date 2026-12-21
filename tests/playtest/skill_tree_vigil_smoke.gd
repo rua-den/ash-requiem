@@ -42,7 +42,7 @@ func _run() -> void:
 	# --- flag off and Training: the very same resources come back
 	var everything := _profile(&"vigil_steady_guard")
 	SkillRuntime.profile = everything
-	_check(not SkillTreeFlags.enabled, "flag off by default")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.character_def(warden) == warden, "flag off: character untouched")
 	_check(SkillRuntime.weapon_def(katana) == katana, "flag off: weapon untouched")
 	_check(SkillRuntime.chain_issen_tuning(chain) == chain, "flag off: chain issen untouched")
@@ -53,7 +53,6 @@ func _run() -> void:
 	_check(director_off.rules.tuning == soul, "flag off: soul director keeps the shared tuning")
 	director_off.free()
 
-	SkillTreeFlags.enabled = true
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_check(SkillRuntime.character_def(warden) == warden and SkillRuntime.weapon_def(katana) == katana, "Training ignores the tree")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
@@ -125,7 +124,7 @@ func _run() -> void:
 	player._chain_advance(null)
 	_check(player._chain_until_tick == 100 + chain.window_ticks + 1 and before_chain < 100, "flag on: Chain Issen window +1 tick")
 
-	SkillTreeFlags.enabled = false
+	SkillRuntime.profile = SkillProfile.new()
 	player.apply_character_stats(hero)
 	player.set_loadout(loadout)
 	player._chain_reset()
@@ -138,12 +137,11 @@ func _run() -> void:
 
 	# --- S2 wiring: soul director honours Pyre when on
 	SkillTree._shared = real_tree
-	SkillTreeFlags.enabled = true
 	SkillRuntime.profile = _profile(&"pyre_quicker_rite", &"b")
 	var director_on := AshSoulDirector.new()
 	_check(director_on.rules.tuning != soul and is_equal_approx(director_on.rules.tuning.soul_flight_speed, soul.soul_flight_speed + 2.0), "flag on: soul director applies Quicker Rite B")
 	director_on.free()
-	SkillTreeFlags.enabled = false
+	SkillRuntime.profile = SkillProfile.new()
 
 	# --- recycled enemies lose the soul-director flags
 	var director := AshSoulDirector.new()
@@ -174,7 +172,6 @@ func _run() -> void:
 	await process_frame
 
 	SkillTree._shared = real_tree
-	SkillTreeFlags.enabled = false
 	SkillRuntime.profile = null
 	IsolatedUserConfig.end()
 	print("SKILL_TREE_VIGIL_SMOKE %s checks=%d fails=%d" % ["FAILED" if _fails > 0 else "OK", _checks, _fails])

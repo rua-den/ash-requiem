@@ -82,6 +82,7 @@ func _wait_until(cond: Callable, max_frames: int) -> int:
 	return -1
 
 func _run() -> void:
+	SkillSandbox.use_requested_profile()
 	_tuning = AshAerialTuning.shared()
 	_floor()
 	_check(_tuning.max_air_hits >= 2 and _tuning.hang_decay < 1.0, "tuning loads with decaying hang and a hit limit")
