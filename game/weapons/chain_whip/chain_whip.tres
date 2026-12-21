@@ -16,7 +16,7 @@
 script = ExtResource("10_fi18n")
 launcher_pose = &"chain_snap"
 id = &"chain_whip"
-display_name = "Gravechain"
+display_name = "Mars"
 epithet = "Chain of the Drowned Gallows"
 lore = "Pulled from the gallows pit, its links still drag whatever they once hanged. It reaches far and lets nothing walk away."
 actions = Array[ExtResource("1_w12lc")]([ExtResource("2_m44cx"), ExtResource("3_ju5lg"), ExtResource("4_iwo4a"), ExtResource("5_lol56"), ExtResource("6_fripj"), ExtResource("7_sct3p")])

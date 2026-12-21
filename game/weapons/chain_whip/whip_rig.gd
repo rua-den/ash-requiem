@@ -1,6 +1,6 @@
 class_name WhipRig
 extends WeaponRig
-## Gravechain rig. A procedural chain of LINKS segments walked from the hand each frame:
+## Mars rig. A procedural chain of LINKS segments walked from the hand each frame:
 ##   reach  0 = bunched coil at the hand .. 1 = fully extended (4.9 m)
 ##   curl   total horizontal bend in radians (positive = counter-clockwise from above)
 ##   droop  total downward sag in radians
@@ -20,24 +20,10 @@ const LIFT_DROOP := 0.32
 const LIFT_WAVE := 0.24
 const GRAB_SAG := 0.12 # slack in the pinned chain (fraction of its length)
 
-## Chain links are oval torus rings (alternately turned 90 degrees) of dark steel; the head is a procedural
-## barbed spike weight (AshWhipHeadMesh). The chain solver below is untouched: it only moves the Link nodes.
-const LINK_RING := 0.062
-const LINK_TUBE := 0.03
-const LINK_STRETCH := 1.55
-const HEAD_SPEC := {
-	"steel": Color(0.24, 0.26, 0.32),
-	"rim": Color(1.0, 0.45, 0.12),
-	"heat": Color(1.0, 0.3, 0.05),
-	"heat_amount": 0.5,
-	"rim_strength": 0.8,
-	"gem_heat": 1.5,
-	"edge_dark": 0.3,
-	"metallic": 0.7,
-	"accent": Color(0.4, 0.2, 0.08),
-	"wood": Color(0.1, 0.06, 0.05),
-}
-const HAND_SPEC := {"steel": Color(0.24, 0.25, 0.3), "rim": Color(1.0, 0.45, 0.12), "rim_strength": 0.45, "wood": Color(0.1, 0.06, 0.05), "accent": Color(0.4, 0.2, 0.08)}
+## Original Lab kit: separate meshes, not the static curled display prop.
+const ART: PackedScene = preload("res://game/weapons/chain_whip/mars/Mars-R5-GripParts.glb")
+const CHAIN_START := 0.198  # centre of the chain-end collar in the source mesh
+const LINK_ART_PITCH := 0.25
 
 @export var reach := 0.12
 @export var curl := 0.0
@@ -51,6 +37,7 @@ var _tip_marker: Node3D
 var _weights: Array[float] = []
 var _time := 0.0
 var _glows: Array = []
+var _finish_flash: MeshInstance3D
 var _flare := 0.0
 var _sparks: CPUParticles3D
 var _grab: Node3D
@@ -80,62 +67,49 @@ func _ready() -> void:
 	_glows = RigGlow.collect(self)
 	_solve()
 
-## Swaps the procedural boxes for the ring links, the leather grip and the scythe head. Nodes the solver and the
-## clips address (Chain/LinkNN, BoneTip, TrailBase/TrailTip) keep their names.
+## Keep the original 18 solver nodes, all animation paths, trail markers and action signals.
+## Bind three authored meshes once; each link instance shares the same GPU mesh/materials.
 func _restyle() -> void:
-	var steel := AshWeaponModel.make_material(&"steel", HAND_SPEC, 0.0, 1.0)
-	steel.set_shader_parameter("energy", 1.0)
-	var ring := TorusMesh.new()
-	ring.inner_radius = LINK_RING - LINK_TUBE
-	ring.outer_radius = LINK_RING + LINK_TUBE
-	ring.rings = 12
-	ring.ring_segments = 5
-	var chain := get_node_or_null("Chain") as Node3D
+	var art := ART.instantiate() as Node3D
+	var grip_source := art.find_child("R2_Grip", true, false) as MeshInstance3D
+	var link_source := art.find_child("R2_Link", true, false) as MeshInstance3D
+	var head_source := art.find_child("R2_AmberHead", true, false) as MeshInstance3D
+	assert(grip_source != null and link_source != null and head_source != null, "Mars part names changed")
+	var handle := get_node("Handle") as MeshInstance3D
+	handle.mesh = grip_source.mesh
+	handle.material_override = null
+	handle.transform = Transform3D.IDENTITY  # source leather waist spans +/- 8 cm around the origin
+	for old_part: String in ["Pommel", "Ring"]:
+		get_node(old_part).free()
+	var chain := get_node("Chain") as Node3D
+	chain.position = Vector3.RIGHT * CHAIN_START
 	for i in LINKS:
-		var link := chain.get_node_or_null("Link%02d" % i) as Node3D if chain != null else null
-		if link == null:
-			continue
+		var link := chain.get_node("Link%02d" % i) as Node3D
 		var rune := link.get_node_or_null("Rune")
 		if rune != null:
-			link.remove_child(rune)
-			rune.queue_free()
-		var mesh := link.get_node_or_null("Mesh") as MeshInstance3D
-		if mesh != null:
-			mesh.mesh = ring
-			mesh.material_override = steel
-			mesh.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * float(i % 2)) * Basis.from_scale(Vector3(LINK_STRETCH, 1.0, 1.0)), Vector3(LINK_LEN * 0.5, 0.0, 0.0))
-	_restyle_handle(steel)
-	var tip := get_node_or_null("Chain/Link%02d/BoneTip" % (LINKS - 1)) as Node3D
-	if tip != null:
-		for child in tip.get_children():
-			if child is MeshInstance3D and child.name != &"Glow":
-				tip.remove_child(child)
-				child.queue_free()
-		var head := AshWhipHeadMesh.build_head(HEAD_SPEC)
-		tip.add_child(head)
-		var glow := tip.get_node_or_null("Glow") as Node3D
-		if glow != null:
-			glow.scale = Vector3.ONE * 0.4
+			rune.free()
+		var mesh := link.get_node("Mesh") as MeshInstance3D
+		mesh.mesh = link_source.mesh
+		mesh.material_override = null
+		mesh.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * (i % 2)) * Basis.from_scale(Vector3(LINK_LEN / LINK_ART_PITCH, 1.0, 1.0)), Vector3.ZERO)
+	var tip := chain.get_node("Link%02d/BoneTip" % (LINKS - 1)) as Node3D
+	for child: Node in tip.get_children():
+		if child.name == &"Glow":
+			_finish_flash = child as MeshInstance3D
+			_finish_flash.position.x = 0.19
+			_finish_flash.scale = Vector3.ONE * 0.40
+			_finish_flash.visible = false
+		else:
+			child.free()
+	var head := MeshInstance3D.new()
+	head.name = "AmberHead"
+	head.mesh = head_source.mesh
+	tip.add_child(head)
+	tip.position.x = LINK_LEN
+	art.free()
 
-func _restyle_handle(steel: ShaderMaterial) -> void:
-	var grip := get_node_or_null("Handle") as MeshInstance3D
-	if grip != null:
-		grip.mesh = AshWhipHeadMesh.handle_mesh(0.4, 0.036)
-		grip.rotation = Vector3(0.0, 0.0, PI * 0.5)
-		grip.material_override = AshWeaponModel.make_material(&"wood", HAND_SPEC, 0.0, 1.0)
-	var ring := get_node_or_null("Ring") as MeshInstance3D
-	if ring != null:
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.04
-		torus.outer_radius = 0.075
-		torus.rings = 12
-		torus.ring_segments = 5
-		ring.mesh = torus
-		ring.rotation = Vector3(PI * 0.5, 0.0, 0.0)
-		ring.material_override = AshWeaponModel.make_material(&"accent", HAND_SPEC, 0.0, 1.0)
-	var pommel := get_node_or_null("Pommel") as MeshInstance3D
-	if pommel != null:
-		pommel.material_override = steel
+func mounts_at_palm_center() -> bool:
+	return true
 
 func guard_reach_adjustable() -> bool:
 	return true
@@ -171,7 +145,8 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 4.0, 0.0)
 	_grab_left = maxf(_grab_left - delta, 0.0)
 	RigGlow.set_mult(_glows, 1.0 + _flare)
-	AshWeaponModel.set_energy(self, 1.0 + _flare)
+	if _finish_flash != null:
+		_finish_flash.visible = _flare > 0.01
 	if _sparks != null:
 		_sparks.emitting = reach > 0.4
 	_solve()

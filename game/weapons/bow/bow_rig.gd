@@ -1,6 +1,6 @@
 class_name BowRig
 extends WeaponRig
-## Ashen Longbow rig: mounts the procedural bow model (game/vfx/weapons/bow/bow_mesh.gd), animates the
+## Jupiter rig: mounts the Lab bow model (game/vfx/weapons/bow/bow_mesh.gd), animates the
 ## string draw from the charge/draw state and owns the BowShooter that fires the arrows from on_action.
 
 const MOUNT_OFFSET := Vector3(0.1, 0.0, 0.0)

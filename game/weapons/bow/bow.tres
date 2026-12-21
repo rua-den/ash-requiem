@@ -17,7 +17,7 @@
 script = ExtResource("2_def")
 launcher_pose = &"free_hand"
 id = &"bow"
-display_name = "Ashen Longbow"
+display_name = "Jupiter"
 lunge_scale = 0.0
 epithet = "Bow of the Cinder Vigil"
 lore = "Strung with the hair of a hanged sentinel, it still watches the burned walls. Every arrow flies true to a target the dead once marked."
