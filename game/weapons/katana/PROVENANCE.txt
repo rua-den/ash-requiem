@@ -1,0 +1,4 @@
+Vesper Blueprint Final Fit, original ASH REQUIEM artwork.
+Source: the owner's private two-view blueprint, exact previous native Update 1 source (SHA256 618b38fefe0cf940d3a91c1f00346bb2b9458a62e66e5caf6e4b794148a6d621), publicly retained predecessor 2ab1409eb4229199d74bf12dd5b6954bda23a3ae.
+Only this small GLB is the published interchange file. Blender 5.0.1 native authoring and validation used the constrained stdio MCP; no pasted image, texture or third-party mesh is embedded. Final private BLEND SHA256 1c5e715c28adcfe6550dec53e40e99ea5ead946c7173ad12a6c0d29c1f87a162.
+This scoped project publication is not a new downstream licensing grant. The bench image's Ronin uses existing ASH authored armor with the Quaternius Superhero Male and UAL Standard motions already documented as CC0 1.0 by ASH REQUIEM. No third-party asset files, owner Goal, or private overlays distributed.

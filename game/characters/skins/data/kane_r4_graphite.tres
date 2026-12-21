@@ -12,6 +12,6 @@ model_family = &"quaternius"
 body = &"male"
 model_scene = ExtResource("2_model")
 armor_variant = &"builtin_kane_r4"
-swatches = PackedColorArray(0.39, 0.04, 0.06, 1, 0.12, 0.08, 0.07, 1, 0.8, 0.56, 0.23, 1)
+swatches = PackedColorArray(0.18, 0.19, 0.22, 1, 0.34, 0.075, 0.095, 1, 0.67, 0.63, 0.56, 1)
 unlocked_by_default = true
 preload_paths = PackedStringArray("res://game/characters/models/kane_r4/ash_side_graphite.gltf")

@@ -47,3 +47,7 @@ Asset Lab used the project's Kagari Goal V1.2 portrait and clothing studies, Ble
 ## Kane R4 · Ash Side Graphite (optional skin)
 
 Published source, exact source hashes and packing: [Kane R4 provenance](game/characters/models/kane_r4/PROVENANCE.md). Quaternius Superhero Male and Universal Animation Library, CC0 1.0 (Quaternius). Scanned bases: Metal032, Leather037 and Fabric054 by Lennart Demes / ambientCG, and Rough Linen by Rico Cilliers and colormass / Poly Haven, CC0 1.0. The reworked mappable costume, face, hair and mesh/material pass are ASH project art for this game. No reference boards are bundled.
+
+## Vesper (katana) and MOON (gauntlets)
+
+Original ASH project visuals, not new combat actions. [Asset Lab bundle and manifest](https://github.com/rua-den/ash-asset-lab/tree/1049fd29265edbfc9f655c2dd8c20589517e8fd4/reports/weapons/combined). Vesper Final Fit (SHA-256 `7817d7ccaedc8c6bee38393f79506953122c2a8bae176da0472638176fc7f4c1`) and MOON R02 (`ae9302a601eedcd561ca05676d8c0132a43c8921e6cd68a8549552b515183159`) are byte-identical to the bundle; no private blueprint is redistributed. Scope: ASH REQUIEM only. See [Vesper project-use notice](game/weapons/katana/vesper.glb.LICENSE.txt), [Vesper provenance](game/weapons/katana/PROVENANCE.txt) and [MOON project-use notice](game/weapons/gauntlets/moon.glb.LICENSE.txt). In the roster these retain the existing katana and gauntlet slot IDs.

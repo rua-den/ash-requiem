@@ -22,7 +22,7 @@
 [resource]
 script = ExtResource("17_7w7sx")
 id = &"gauntlets"
-display_name = "Radiant Fists"
+display_name = "MOON"
 epithet = "Hands of the Last Sun"
 lore = "Forged from the gilded gloves of a martyred paladin, they still burn with a dying radiance. Each blow is a prayer thrown hard enough to break stone."
 element = &"light"

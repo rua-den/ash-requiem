@@ -55,6 +55,19 @@ func _run() -> void:
 		root.add_child(model)
 		await _frames(3)
 		var tag := String(skin.id)
+		if skin.id == &"kane_r4_graphite":
+			for name_: String in ["Kane_Hair", "Kane_Strands", "Kane_Wisps"]:
+				var piece := model.visual.find_child(name_, true, false) as MeshInstance3D
+				_check(piece != null and piece.skin != null and piece.is_visible_in_tree(), name_ + " skinned and visible")
+				if piece != null and piece.mesh != null:
+					var bounds := piece.get_aabb()
+					_check(bounds.position.y > 1.0 and bounds.end.y < 2.15, name_ + " retained near head")
+					if name_ == "Kane_Hair":
+						var mat := piece.get_active_material(0) as StandardMaterial3D
+						_check(mat != null and mat.albedo_texture != null, "Kane keeps published painted hair texture")
+			model.queue_free()
+			await _frames(1)
+			continue
 		if skin.id == &"kagari_r34":
 			# R34 uses a skinned fringe under the hood, without a separate cloth ponytail.
 			var fringe := model.visual.find_child("K_Hair", true, false) as MeshInstance3D

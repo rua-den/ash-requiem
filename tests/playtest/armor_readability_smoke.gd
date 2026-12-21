@@ -119,6 +119,22 @@ func _run() -> void:
 		root.add_child(model)
 		await _frames(3)
 		var tag := String(skin.id)
+		if skin.id == &"kane_r4_graphite":
+			_check(model.armor == null, "Kane R4 wears only its authored plate")
+			var plate := model.visual.find_child("Kane_Blackened_Plate", true, false) as MeshInstance3D
+			_check(plate != null and plate.skin != null and plate.is_visible_in_tree(), "R4 equipped armour is skinned")
+			if plate != null and plate.mesh != null:
+				var bounds := plate.get_aabb()
+				_check(bounds.position.y < LEG_BOTTOM_Y and bounds.end.y > LEG_TOP_Y, "R4 plate reaches boots and torso")
+				var maps := 0
+				for i in plate.mesh.get_surface_count():
+					var mat := plate.get_active_material(i) as StandardMaterial3D
+					if mat != null and mat.albedo_texture != null:
+						maps += 1
+				_check(maps >= 3, "R4 armour keeps its multiple authored PBR colour maps")
+			model.queue_free()
+			await _frames(1)
+			continue
 		if skin.id == &"kagari_r34":
 			_check(model.armor == null, "R34 has no duplicate kit")
 			var leg_top := 0.0
