@@ -24,6 +24,7 @@ func _run() -> void:
 	_check_flash_controls()
 	var parent := Node3D.new()
 	root.add_child(parent)
+	_check_airborne_readability(parent)
 	var pos := Vector3(6, 1, 6)
 	var s := AshHitSpark.spawn(parent, pos, Vector3.FORWARD)
 	_check(s != null and s.get_parent() == parent, "spark spawned under parent")
@@ -158,6 +159,41 @@ func _check_flash_controls() -> void:
 	chill.free()
 	burn.free()
 	GameSettings.set_effects_level(1)
+
+## P4 corner apex: test the continuous airborne material, not a hit-stop screenshot.
+func _check_airborne_readability(parent: Node3D) -> void:
+	for scene: PackedScene in [GRUNT, ELITE, preload("res://game/enemy/caster/caster.tscn")]:
+		var enemy := scene.instantiate()
+		parent.add_child(enemy)
+		# The state selection is explicit here; the 20-route smoke exercises actual launch eligibility.
+		var cast := enemy as AshCaster
+		var melee := enemy as AshGrunt
+		if cast != null:
+			cast.state = AshCaster.State.AIRBORNE
+		else:
+			melee.state = AshGrunt.State.AIRBORNE
+		var fx: AshEnemyBodyPresenter = enemy.get("_look")
+		var status: EnemyStatus = enemy.get("status")
+		for variant: String in ["neutral","chill","burn","both"]:
+			status.chill_left = 1.0 if variant in ["chill", "both"] else 0.0
+			status.burn_ticks_left = 2 if variant in ["burn", "both"] else 0
+			if cast != null:
+				cast._apply_visuals(0.0)
+			else:
+				melee._apply_visuals()
+			var valid_parts := 0
+			for part: Dictionary in fx.mats:
+				var mat: ShaderMaterial = part["mat"]
+				var energy := float(mat.get_shader_parameter(&"hit_energy"))
+				var glow: Color = mat.get_shader_parameter(&"hit_glow")
+				if variant in ["burn", "both"]:
+					if glow.is_equal_approx(Color(1.0, 0.4, 0.08)) and energy > 0.0:
+						valid_parts += 1
+				elif glow.is_equal_approx(Color(0.5, 0.75, 1.0)):
+					if (variant == "neutral" and energy > 0.0 and energy <= 0.4) or (variant == "chill" and is_equal_approx(energy, 1.4)):
+						valid_parts += 1
+			_check(valid_parts > 0 and valid_parts == fx.mats.size(), "%s airborne body: %s keeps lift cue or existing status color" % [scene.resource_path.get_file(), variant])
+		enemy.free()
 
 func _match_flash(material: ShaderMaterial, base: Color, weight: float, energy: float) -> bool:
 	return (material.get_shader_parameter(&"albedo") as Color).is_equal_approx(base.lerp(Color.WHITE, weight)) \

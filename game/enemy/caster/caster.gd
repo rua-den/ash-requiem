@@ -150,7 +150,7 @@ func _apply_visuals(_delta: float) -> void:
 			tint = Color(0.7, 0.85, 1.0)
 			tint_w = 0.45
 			glow = Color(0.5, 0.75, 1.0)
-			energy = 1.4
+			energy = AshEnemyBodyPresenter.airborne_glow(status)
 		State.GETUP:
 			tint = Color(0.8, 0.8, 0.85)
 			tint_w = 0.3
