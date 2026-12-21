@@ -9,8 +9,14 @@ const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
 const IMPACT_FLASH_SECONDS: float = 0.08
 const ROUTINE_FLASH_SECONDS: float = 0.06
-const ROUTINE_FLASH_TINT: float = 0.26
-const ROUTINE_FLASH_ENERGY: float = 0.8
+## Keep material differences visible throughout a hit; impact still reads brighter than a routine hit.
+const ROUTINE_FLASH_TINT: float = 0.18
+const ROUTINE_FLASH_ENERGY: float = 0.36
+const IMPACT_FLASH_TINT: float = 0.25
+const IMPACT_FLASH_ENERGY: float = 0.45
+## Original hit energies used only to preserve the status overlay's existing emission precedence.
+const ROUTINE_STATUS_PRIORITY_ENERGY: float = 0.8
+const IMPACT_STATUS_PRIORITY_ENERGY: float = 3.2
 ## A launcher needs to show the victim's kicked-back pose, not a saturated white silhouette.
 const LAUNCH_FLASH_TINT: float = 0.16
 const LAUNCH_FLASH_ENERGY: float = 0.22
@@ -18,7 +24,6 @@ const HITSTUN_TINT: float = 0.2
 const CUE_TINT: float = 0.32
 const CUE_GLOW_ENERGY: float = 0.85
 const STRIKE_GLOW_ENERGY: float = 1.1
-const IMPACT_FLASH_ENERGY: float = 3.2
 const PUNCH_SECONDS := 0.14
 
 ## Every body/accent ShaderMaterial (dissolve targets).
@@ -158,11 +163,13 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 		tint_w = 0.4
 		glow = Color(0.85, 0.92, 1.0)
 		energy = 1.1
+	var status_energy := energy
 	if flash > 0.0:
-		tint = Color(1, 1, 1)
-		tint_w = 1.0 if _impact_flash else (LAUNCH_FLASH_TINT if _launch_flash else ROUTINE_FLASH_TINT)
-		glow = Color(1, 1, 1)
+		tint = Color.WHITE
+		tint_w = IMPACT_FLASH_TINT if _impact_flash else (LAUNCH_FLASH_TINT if _launch_flash else ROUTINE_FLASH_TINT)
+		glow = Color.WHITE
 		energy = IMPACT_FLASH_ENERGY if _impact_flash else (LAUNCH_FLASH_ENERGY if _launch_flash else ROUTINE_FLASH_ENERGY)
+		status_energy = IMPACT_STATUS_PRIORITY_ENERGY if _impact_flash else (LAUNCH_FLASH_ENERGY if _launch_flash else ROUTINE_STATUS_PRIORITY_ENERGY)
 	# Only push the uniforms when the look changed (or a status tint is being blended on top).
 	var status_active: bool = status != null and (status.burn_ticks_left > 0 or status.chill_left > 0.0)
 	var key := [tint, tint_w, glow, energy]
@@ -172,7 +179,15 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 			var m: ShaderMaterial = e["mat"]
 			m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(tint, tint_w))
 			m.set_shader_parameter(&"hit_glow", glow)
-			m.set_shader_parameter(&"hit_energy", energy)
+			m.set_shader_parameter(&"hit_energy", status_energy if status_active else energy)
+	if status_active:
+		status.apply_tint(mats)
+		if status_energy != energy:
+			# Only dim the neutral pulse that survived the status blend, not a colored status override.
+			for e in mats:
+				var m: ShaderMaterial = e["mat"]
+				if (m.get_shader_parameter(&"hit_glow") as Color) == Color.WHITE:
+					m.set_shader_parameter(&"hit_energy", energy)
 	_vis_status_prev = status_active
 	if stagger_label != null:
 		stagger_label.visible = stagger_on
@@ -183,8 +198,6 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 	var squash := Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)
 	if body != null:
 		body.scale = body_rest_scale * squash
-	if status != null:
-		status.apply_tint(mats)
 
 func update_health(receiver: HitReceiver) -> void:
 	if bar != null and receiver != null:
