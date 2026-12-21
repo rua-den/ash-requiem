@@ -5,7 +5,8 @@ extends RefCounted
 ##   "endless" endless mode; wave reached, then kills, then longer survival.
 ## Entries hold only plain numbers/strings from the run summary (no timestamps), so ordering is deterministic and
 ## equal runs keep their earlier place. Stored as a versioned ConfigFile at `config_path` (settable; tests redirect
-## it). A missing, corrupt, wrong-version or malformed file loads as empty boards. Independent of SkillTreeFlags.
+## it). An unusable file or version loads as empty boards. In v1, invalid boards and rows are skipped independently.
+## Independent of SkillTreeFlags.
 
 const VERSION := 1
 const SECTION := "records"
@@ -19,6 +20,8 @@ const BOARD_SIZE := 5
 const RANK_ORDER: PackedStringArray = ["D", "C", "B", "A", "S", "SS"]
 ## Clear/survival times are kept to the millisecond so a saved entry compares exactly like the live one.
 const TIME_STEP := 0.001
+## The first double outside the nonnegative signed int64 range (also used when displaying time as seconds).
+const INT64_LIMIT_FLOAT := 9223372036854775808.0
 const INT_FIELDS: PackedStringArray = ["max_combo", "kills", "wave", "damage_taken", "issen_true", "issen_deflect", "issen_chain"]
 
 static var config_path := DEFAULT_PATH
@@ -45,16 +48,19 @@ static func rank_index(rank: String) -> int:
 ## Whether a run with `summary` may enter `board` at all (Lab: a cleared run only; Endless: any run).
 static func qualifies(board: String, summary: Dictionary) -> bool:
 	if board == BOARD_LAB:
-		return String(summary.get("outcome", "")) == "VICTORY"
+		var outcome: Variant = summary.get("outcome", "")
+		return (typeof(outcome) == TYPE_STRING or typeof(outcome) == TYPE_STRING_NAME) and String(outcome) == "VICTORY"
 	return board == BOARD_ENDLESS
 
-## The stored entry of a run summary, or {} when the summary has no usable rank.
+## The stored entry of a run summary, or {} when a supplied rank or score is unusable.
 static func entry_from_summary(summary: Dictionary, fighter: String) -> Dictionary:
-	var raw := {"rank": String(summary.get("rank", "D")), "time": float(summary.get("time", 0.0)),
-		"fighter": fighter}
+	var rank: Variant = summary.get("rank", "D")
+	if typeof(rank) == TYPE_STRING_NAME:
+		rank = String(rank)
+	var raw := {"rank": rank, "time": summary.get("time", 0.0), "fighter": fighter}
 	for field in INT_FIELDS:
-		raw[field] = int(round(float(summary.get(field, 0))))
-	return _normalize(raw)
+		raw[field] = summary.get(field, 0)
+	return _normalize(raw, true)
 
 ## True when entry `a` ranks strictly above `b` on `board` (equal entries are not better: the older one keeps its place).
 static func is_better(board: String, a: Dictionary, b: Dictionary) -> bool:
@@ -124,28 +130,37 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, BOARD_ENDLESS, endless)
 	return UserConfig.save(cfg, target)
 
-## Never fails: anything unreadable or malformed yields empty boards.
+## An unusable envelope gives empty boards; inside v1, keep all valid rows of either board.
 static func load_records(path: String = "") -> RunRecords:
 	var records := RunRecords.new()
 	var cfg := ConfigFile.new()
 	if cfg.load(path if path != "" else config_path) != OK:
 		return records
-	if not cfg.has_section(SECTION) or cfg.get_value(SECTION, "version", -1) != VERSION:
+	if not cfg.has_section(SECTION):
 		return records
-	var loaded := RunRecords.new()
+	var version: Variant = cfg.get_value(SECTION, "version", -1)
+	# Float 1.0 also compared equal in v1; don't coerce other types to the version number.
+	if (typeof(version) != TYPE_INT and typeof(version) != TYPE_FLOAT) or version != VERSION:
+		return records
 	for board in BOARDS:
-		var raw: Variant = cfg.get_value(SECTION, board, null)
+		var raw: Variant = cfg.get_value(SECTION, board, false)
 		if typeof(raw) != TYPE_ARRAY:
-			return records
+			continue
 		for item: Variant in (raw as Array):
 			var entry := _normalize(item)
-			if entry.is_empty():
-				return records
-			loaded.submit(board, entry)
-	return loaded
+			if not entry.is_empty():
+				records.submit(board, entry)
+	return records
+
+static func _score_fits_int64(value: Variant) -> bool:
+	if typeof(value) == TYPE_INT:
+		return int(value) >= 0
+	if typeof(value) == TYPE_FLOAT:
+		return is_finite(float(value)) and float(value) >= 0.0 and float(value) < INT64_LIMIT_FLOAT
+	return false
 
 ## The canonical entry for `raw`, or {} when a field is missing, mistyped or out of range.
-static func _normalize(raw: Variant) -> Dictionary:
+static func _normalize(raw: Variant, round_counts: bool = false) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return {}
 	var src := raw as Dictionary
@@ -154,14 +169,20 @@ static func _normalize(raw: Variant) -> Dictionary:
 	var time: Variant = src.get("time", null)
 	if typeof(rank) != TYPE_STRING or rank_index(String(rank)) < 0 or typeof(fighter) != TYPE_STRING:
 		return {}
-	if (typeof(time) != TYPE_FLOAT and typeof(time) != TYPE_INT) or float(time) < 0.0:
+	if not _score_fits_int64(time) or float(time) >= INT64_LIMIT_FLOAT:
 		return {}
-	var entry := {"rank": rank, "time": snappedf(float(time), TIME_STEP), "fighter": fighter}
+	var snapped_time := snappedf(float(time), TIME_STEP)
+	if not _score_fits_int64(snapped_time):
+		return {}
+	var entry := {"rank": rank, "time": snapped_time, "fighter": fighter}
 	for field in INT_FIELDS:
 		var value: Variant = src.get(field, null)
-		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		if not _score_fits_int64(value):
 			return {}
-		if value < 0:
-			return {}
+		# Live summaries round fractions; saved v1 rows keep their original truncation.
+		if round_counts and typeof(value) == TYPE_FLOAT:
+			value = roundf(float(value))
+			if not _score_fits_int64(value):
+				return {}
 		entry[field] = int(value)
 	return entry

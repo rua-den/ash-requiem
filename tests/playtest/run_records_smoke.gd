@@ -5,6 +5,10 @@ extends SmokeBase
 
 const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 const PATH := "user://iso_run_records.cfg"
+const INT64_MAX := 9223372036854775807
+const FLOAT_INT64_LIMIT := 9223372036854775808.0
+const FLOAT_LIMIT_MARKER := "__fixture_float_int64_limit__"
+const SCORE_FIELDS: PackedStringArray = ["time", "max_combo", "kills", "wave", "damage_taken", "issen_true", "issen_deflect", "issen_chain"]
 
 func _lab(rank: String, time: float, combo: int = 10) -> Dictionary:
 	return RunRecords.entry_from_summary({"outcome": "VICTORY", "rank": rank, "time": time, "max_combo": combo,
@@ -30,6 +34,9 @@ func _run() -> void:
 	_check_ordering()
 	_check_truncation()
 	_check_persistence()
+	_check_malformed_envelopes()
+	_check_malformed_rows()
+	_check_summary_numbers()
 	_check_settlement()
 	await _check_results_screen()
 	_wipe()
@@ -101,6 +108,139 @@ func _check_persistence() -> void:
 	_write_raw("[records]\nversion=1\nlab=5\nendless=[]\n")
 	_check(RunRecords.load_records().entries("endless").is_empty(), "a malformed board loads empty")
 	_wipe()
+
+func _write_boards(lab: Variant, endless: Variant, version: Variant = 1) -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("records", "version", version)
+	cfg.set_value("records", "lab", lab)
+	cfg.set_value("records", "endless", endless)
+	_check(cfg.save(PATH) == OK, "fixture saves both payloads with version %s" % [version])
+
+func _boards_empty(records: RunRecords) -> bool:
+	return records != null and records.lab.is_empty() and records.endless.is_empty()
+
+func _check_malformed_envelopes() -> void:
+	var lab := _lab("S", 90.125)
+	var endless := _endless(7, 40, 200.0)
+	_write_raw("[records]\nversion=1\nlab=[\n")
+	_check(_boards_empty(RunRecords.load_records()), "a parser error leaves both boards empty")
+	_write_raw("[unrelated]\nversion=1\n")
+	_check(_boards_empty(RunRecords.load_records()), "a missing records section leaves both boards empty")
+	_write_raw("[records]\nlab=[]\nendless=[]\n")
+	_check(_boards_empty(RunRecords.load_records()), "a missing version leaves both boards empty")
+	for version: Variant in ["1", true, [], 0, 1.25, NAN, INF, -INF]:
+		_write_boards([lab], [endless], version)
+		_check(_boards_empty(RunRecords.load_records()), "invalid version %s (%s) leaves both boards empty" % [version, type_string(typeof(version))])
+	for version: Variant in [1, 1.0]:
+		_write_boards([lab], [endless], version)
+		var valid := RunRecords.load_records()
+		_check(valid != null and valid.lab == [lab] and valid.endless == [endless],
+			"a legacy numeric v1 version (%s) still loads both boards" % type_string(typeof(version)))
+
+	_write_boards([lab], [endless], "wrong")
+	_check(_boards_empty(RunRecords.load_records()), "parseable string version leaves both boards empty")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	var victory := {"outcome": "VICTORY", "rank": "A", "time": 95.125, "kills": 20, "issen_chain": 1}
+	RunSettlement.new(null, null, null).add_defeat_context(victory, 3)
+	var record: Dictionary = victory.get("record", {})
+	_check(record.get("place") == 1 and record.get("is_new_best") == true,
+		"the next qualifying Lab victory recovers from a string version")
+	var rewritten := ConfigFile.new()
+	var ok := rewritten.load(PATH) == OK
+	var rewritten_version: Variant = rewritten.get_value("records", "version", -1) if ok else -1
+	var recovered := RunRecords.load_records() if typeof(rewritten_version) == TYPE_INT and rewritten_version == 1 else null
+	_check(recovered != null and recovered.lab.size() == 1 and recovered.lab[0]["rank"] == "A"
+		and recovered.lab[0]["time"] == 95.125 and recovered.lab[0]["issen_chain"] == 1 and recovered.endless.is_empty(),
+		"recovery writes a canonical v1 file with only the new victory and its Chain count")
+	_wipe()
+
+func _check_malformed_rows() -> void:
+	var old_best := _lab("S", 90.125, 21)
+	old_best["issen_chain"] = 2
+	var old_tie := old_best.duplicate()
+	old_tie["fighter"] = "kagari"
+	var lower := _lab("B", 95.0)
+	var endless := _endless(8, 49, 210.0)
+	endless["issen_chain"] = 3
+	var wrong_type := _lab("SS", 1.0)
+	wrong_type["kills"] = "lots"
+	_write_boards([lower, wrong_type, old_best, 12, old_tie], [endless])
+	var repaired := RunRecords.load_records()
+	_check(repaired != null and repaired.lab == [old_best, old_tie, lower] and repaired.endless == [endless],
+		"malformed Lab neighbors are skipped; rank, stable ties, Chain and Endless survive")
+
+	var bad_endless := _endless(99, 99, 300.0)
+	bad_endless.erase("issen_chain")
+	var earlier := _endless(7, 53, 460.0)
+	_write_boards([old_best], [earlier, bad_endless, endless])
+	repaired = RunRecords.load_records()
+	_check(repaired != null and repaired.lab == [old_best] and repaired.endless == [endless, earlier],
+		"a malformed Endless row does not affect valid neighbors or Lab")
+	_write_boards("not a board", [endless])
+	repaired = RunRecords.load_records()
+	_check(repaired != null and repaired.lab.is_empty() and repaired.endless == [endless], "mistyped Lab board preserves Endless")
+	_write_boards([old_best], 5)
+	repaired = RunRecords.load_records()
+	_check(repaired != null and repaired.lab == [old_best] and repaired.endless.is_empty(), "mistyped Endless board preserves Lab")
+	_write_boards(null, [endless])
+	repaired = RunRecords.load_records()
+	_check(repaired != null and repaired.lab.is_empty() and repaired.endless == [endless], "missing Lab board preserves Endless")
+
+	for field in SCORE_FIELDS:
+		for number: float in [NAN, INF, -INF, FLOAT_INT64_LIMIT]:
+			var invalid := _lab("SS", 1.0)
+			invalid[field] = FLOAT_LIMIT_MARKER if number == FLOAT_INT64_LIMIT else number
+			_write_boards([lower, invalid, old_best], [endless])
+			if number == FLOAT_INT64_LIMIT:
+				# The variant writer abbreviates 2^63 in a dictionary to a smaller double. Supply the exact literal.
+				var encoded := FileAccess.get_file_as_string(PATH)
+				_write_raw(encoded.replace(var_to_str(FLOAT_LIMIT_MARKER), "9223372036854775808.0"))
+				var parsed := ConfigFile.new()
+				_check(parsed.load(PATH) == OK and typeof(parsed.get_value("records", "lab")[1][field]) == TYPE_FLOAT
+					and parsed.get_value("records", "lab")[1][field] == FLOAT_INT64_LIMIT, "fixture preserves exact 2^63 for %s" % field)
+			repaired = RunRecords.load_records()
+			_check(repaired != null and repaired.lab == [old_best, lower] and repaired.endless == [endless],
+				"persisted %s=%s is skipped without losing either good board" % [field, number])
+
+	var exact_int := _lab("A", 92.0)
+	exact_int["kills"] = INT64_MAX
+	var legacy_float := _lab("A", 93.0)
+	legacy_float["time"] = 93.12549
+	legacy_float["damage_taken"] = 12.9
+	var expected_legacy := legacy_float.duplicate()
+	expected_legacy["time"] = 93.125
+	expected_legacy["damage_taken"] = 12
+	_write_boards([legacy_float, exact_int], [endless])
+	repaired = RunRecords.load_records()
+	_check(repaired != null and repaired.lab == [exact_int, expected_legacy] and repaired.endless == [endless],
+		"v1 retains exact typed integers, millisecond snapping and truncation of finite legacy count floats")
+	_wipe()
+
+func _check_summary_numbers() -> void:
+	for field in SCORE_FIELDS:
+		for number: Variant in [NAN, INF, -INF, FLOAT_INT64_LIMIT, "12", null]:
+			_check(RunRecords.entry_from_summary({field: number}, "ronin").is_empty(),
+				"live %s=%s (%s) is rejected before conversion" % [field, number, type_string(typeof(number))])
+	_check(RunRecords.entry_from_summary({"time": 1.0e308}, "ronin").is_empty(), "huge finite time is rejected before snapping")
+	_check(RunRecords.entry_from_summary({"time": INT64_MAX}, "ronin").is_empty(), "time converting to 2^63 is not display-safe")
+	var near_limit := 9223372036854774784.0
+	var exact := RunRecords.entry_from_summary({"time": near_limit, "kills": INT64_MAX}, "ronin")
+	_check(exact.get("time") == near_limit and exact.get("kills") == INT64_MAX,
+		"live signed int64 max counter and largest display-safe double remain valid")
+	var pending: Array = []
+	var bad := {"outcome": "VICTORY", "time": NAN}
+	_check(RunRecords.settle("lab", bad, "ronin", pending).is_empty() and pending.is_empty()
+		and not FileAccess.file_exists(PATH), "invalid summary queues no write and creates no file")
+	_check(RunRecords.entry_from_summary({"rank": []}, "ronin").is_empty(), "malformed live rank is rejected")
+	_check(not RunRecords.qualifies("lab", {"outcome": []}), "malformed live outcome does not qualify")
+	var defaults := _endless(0, 0, 0.0)
+	defaults["rank"] = "D"
+	defaults["max_combo"] = 0
+	_check(RunRecords.entry_from_summary({}, "ronin") == defaults, "missing live values still use the normal defaults")
+	var live := RunRecords.entry_from_summary({"rank": &"S", "time": 90.12549, "damage_taken": 12.6}, "ronin")
+	_check(not live.is_empty() and live["rank"] == "S" and live["time"] == 90.125 and live["damage_taken"] == 13
+		and RunRecords.qualifies("lab", {"outcome": &"VICTORY"}), "valid live time, rounding and string names are preserved")
 
 func _check_settlement() -> void:
 	_wipe()
