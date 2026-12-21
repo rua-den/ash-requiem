@@ -336,6 +336,7 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 		# The Lab skeleton clip owns the arm, chest and legs. The existing
 		# weapon-axis layer remains responsible only for the held prop.
 		pose_layer.clear_launcher()
+		pose_layer.leg_target = 0.0
 		_launcher_override = true
 		_attack(label)
 		return true

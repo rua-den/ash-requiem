@@ -39,6 +39,8 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 	if moon_kick:
 		if _launcher_override:
 			super._try_launcher("idle", idle_clip)
+		if pose_layer != null:
+			pose_layer.leg_target = 0.0
 		_attack(label)
 		return true
 	return super._try_launcher(label, idle_clip)

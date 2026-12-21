@@ -41,7 +41,9 @@ func _bind_rig(instance: Node3D) -> void:
 	animation_player.add_animation_library(&"", library)
 
 func _make_animator() -> SkeletalAnimator:
-	return KagariR34Animator.new()
+	var result := KagariR34Animator.new()
+	result.phase_locked_lab_motion = true
+	return result
 
 func _apply_materials(_node: Node) -> void:
 	# Keep the authored normal maps, roughness and metal finishes.
