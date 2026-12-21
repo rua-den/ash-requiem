@@ -76,6 +76,14 @@ func _photo(out: String, label: String, focus: Vector3, offset: Vector3, height:
 	print("LAB_FRAME ", label, " ", raw.get_size())
 
 
+func _heavy(player: Node, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_K
+	event.keycode = KEY_K
+	event.pressed = pressed
+	player.collector.accept_input_event(event)
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or DisplayServer.get_name() == "headless":
@@ -124,7 +132,18 @@ func _run() -> void:
 			var prefix := ("kane" if fighter == &"ronin" else "kagari") + "-" + String(weapon)
 			await _photo(out, prefix, focus, offset, 2.4)
 			var grip := model.palm_position(weapon == &"bow")
-			await _photo(out, prefix + "-grip", grip, offset, 0.94)
+			var grip_view := (right * 5 + forward + Vector3.UP * 0.6) if weapon == &"chain_whip" else offset
+			await _photo(out, prefix + "-grip", grip, grip_view, 0.94)
+			if weapon == &"bow":
+				_heavy(player, true)
+				for step in 64:
+					await physics_frame
+				var side_on := -right * 4.8 + forward * 2.35 + Vector3.UP * 0.75
+				await _photo(out, prefix + "-draw", focus + forward * 0.19, side_on, 2.22)
+				await _photo(out, prefix + "-draw-grip", model.palm_position(true), side_on, 0.94)
+				_heavy(player, false)
+			if weapon in [&"twin_blades", &"gauntlets"]:
+				await _photo(out, prefix + "-left-grip", model.palm_position(true), forward * 5.0 - right * 2.2 + Vector3.UP * 0.55, 0.94)
 			print("LAB_PAIR ", id, " / ", player.active_weapon().display_name, " palm=", grip, " fighter_state=", player.get_state_label())
 		player.queue_free()
 		await process_frame

@@ -51,3 +51,20 @@ Published source, exact source hashes and packing: [Kane R4 provenance](game/cha
 ## Vesper (katana) and MOON (gauntlets)
 
 Original ASH project visuals, not new combat actions. [Asset Lab bundle and manifest](https://github.com/rua-den/ash-asset-lab/tree/1049fd29265edbfc9f655c2dd8c20589517e8fd4/reports/weapons/combined). Vesper Final Fit (SHA-256 `7817d7ccaedc8c6bee38393f79506953122c2a8bae176da0472638176fc7f4c1`) and MOON R02 (`ae9302a601eedcd561ca05676d8c0132a43c8921e6cd68a8549552b515183159`) are byte-identical to the bundle; no private blueprint is redistributed. Scope: ASH REQUIEM only. See [Vesper project-use notice](game/weapons/katana/vesper.glb.LICENSE.txt), [Vesper provenance](game/weapons/katana/PROVENANCE.txt) and [MOON project-use notice](game/weapons/gauntlets/moon.glb.LICENSE.txt). In the roster these retain the existing katana and gauntlet slot IDs.
+
+## Jupiter R4, Mars R5 and Ember & Rime V5/E
+
+The owner authorized the game integration of these ASH project meshes. Their fixed
+[Asset Lab source and review files](https://github.com/rua-den/ash-asset-lab/tree/b0c1383cfba357326387a35b7c2e729ccc8824b5/input/weapons/goal-95-review)
+include the authored materials and meshes. This project-specific use is not a
+general license to redistribute the source art for unrelated products. No Goal
+painting, blueprint, character source or premounted display pose is bundled from
+this archive. Jupiter replaces the old procedural bow body, Mars supplies three
+pieces to the existing moving chain, and Ember & Rime replaces the paired blades.
+Existing third-party notices still apply to the unchanged arrow and character inputs.
+
+Upstream SHA-256 before any runtime repacking:
+
+- Jupiter: `2ba0d79ffbb90e7c70d1fee23533d14d09257c441f660ccde76c37191b58a783`
+- Mars grip/link/finial kit: `6043a2a756cca5aae6502c376573082daf918fafc2defbb14ecdc2062dc5ac39`
+- Ember & Rime: `7c25b2dcba0d4a05b9c272632dd8435b5f258e96625e8397f5666bce0ac71bc8`

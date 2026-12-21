@@ -47,6 +47,18 @@ func _ready() -> void:
 			emitter.emitting = false
 			_held_motes.append(emitter)
 
+## The armory is an equipment stand, not a paused fighter: remove the left-arm
+## animation transform and hide spectral geometry before stage framing.
+func prepare_for_display() -> void:
+	super.prepare_for_display()
+	if _orbit != null:
+		_orbit.hide()
+	if _held_blade != null:
+		_held_blade.global_transform = global_transform
+		# Both point up after the stage auto-orient, while their silver edges
+		# still open outward. Turn the display faces slightly toward the key.
+		_held_blade.rotate_object_local(Vector3.RIGHT, deg_to_rad(-12.0 if _orbit == null else 12.0))
+
 ## The orbit animation still draws its fiery and frosty wake around the player.
 ## The solid blade meshes stay in the hands throughout that move.
 func _strip_solid_echo(container: Node3D) -> void:
