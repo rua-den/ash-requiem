@@ -55,7 +55,7 @@ var _grunt_scene: PackedScene
 var _elite_scene: PackedScene
 var _rng := RandomNumberGenerator.new()
 var _pool: AshEnemyPool
-var style_meter := StyleMeter.new(SkillRuntime.style_config(StyleConfig.new()))
+var style_meter := _make_style_meter()
 ## Combat Lab encounter (default non-training mode); null in training and endless mode.
 var encounter: AshEncounterDef
 var runner: AshEncounterRunner
@@ -83,6 +83,10 @@ var player_falls := 0
 var enemy_falls := 0
 var _hud_last_feed: Array = []
 var _hud_last_style: Array = []
+
+func _make_style_meter() -> StyleMeter:
+	var base := StyleConfig.new()
+	return StyleMeter.new(SkillRuntime.style_config(base), base)
 
 func _ready() -> void:
 	InputSettings.apply_saved()

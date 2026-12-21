@@ -23,11 +23,33 @@ var _last_active_tick := -1000000
 ## Route kinds (ground / air / slam) hit during the current combo; the route bonus pays once per combo.
 var _route: Dictionary = {}
 var _route_paid := false
+## Optional parallel meter for Cinder banking: the same run without purchased Style tuning.
+## Retain the peak, like the displayed run rank, so late idle/damage cannot change the bank's basis.
+var _banking_meter: StyleMeter
+var _banking_peak_rank_index := 0
 
-func _init(new_config: StyleConfig = null) -> void:
+func _init(new_config: StyleConfig = null, banking_config: StyleConfig = null) -> void:
 	config = new_config if new_config != null else StyleConfig.new()
+	if banking_config != null and banking_config != config and _has_modified_tuning(banking_config):
+		_banking_meter = StyleMeter.new(banking_config)
+
+## The runtime can copy unchanged Style tuning while applying unrelated skills or Vows.
+func _has_modified_tuning(base: StyleConfig) -> bool:
+	const TUNING_USAGE := PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE
+	for property in base.get_property_list():
+		if (int(property.usage) & TUNING_USAGE) == TUNING_USAGE and config.get(property.name) != base.get(property.name):
+			return true
+	return false
+
+func banking_rank(display_peak_rank: String) -> String:
+	if _banking_meter == null:
+		return display_peak_rank
+	return _banking_meter.config.rank_names[_banking_peak_rank_index]
 
 func reset() -> void:
+	if _banking_meter != null:
+		_banking_meter.reset()
+		_banking_peak_rank_index = 0
 	points = 0.0
 	rank_index = 0
 	combo = 0
@@ -48,6 +70,8 @@ func rank_name() -> String:
 
 ## Advances simulation time; applies idle decay and expires the combo window.
 func advance(ticks: int = 1) -> void:
+	if _banking_meter != null:
+		_banking_meter.advance(ticks)
 	for i in maxi(ticks, 0):
 		tick += 1
 		if combo > 0 and tick - _combo_event_tick > config.combo_window_ticks:
@@ -66,6 +90,9 @@ func advance(ticks: int = 1) -> void:
 ## Records one combat event and returns its breakdown row. `move` names the attack for hit events;
 ## `target` (optional) identifies the victim for farming protection.
 func record(event: StringName, move: StringName = &"", target: StringName = &"") -> Dictionary:
+	if _banking_meter != null:
+		_banking_meter.record(event, move, target)
+		_banking_peak_rank_index = maxi(_banking_peak_rank_index, _banking_meter.rank_index)
 	if config.penalty_weights.has(event):
 		return _penalize(event)
 	var base := float(config.event_weights.get(event, 0.0))
@@ -112,6 +139,8 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"")
 
 ## Weapon Rhythm: a weapon switch inside a combo counts as one more distinct move for novelty (rule is off at 0).
 func note_weapon_switch(weapon_id: StringName) -> void:
+	if _banking_meter != null:
+		_banking_meter.note_weapon_switch(weapon_id)
 	if config.weapon_switch_counts_as_move <= 0.0 or combo <= 0:
 		return
 	_history.append(StringName("switch_" + String(weapon_id)))

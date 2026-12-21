@@ -38,6 +38,7 @@ func _run() -> void:
 	_test_tracker_events()
 	_test_income_ignores_tree()
 	await _test_arena()
+	await _test_style_rank_income()
 	_wipe()
 	SkillRuntime.profile = null
 	PlaytestSession.fixed_seed = -1
@@ -345,3 +346,81 @@ func _test_arena() -> void:
 	_check(corrupt.has("economy") and int(((corrupt["economy"] as Dictionary)["cinders"] as Dictionary)["total"]) == expected_total, "corrupt profile: the run still banks")
 	var healed := SkillProfile.load_profile(PROFILE_PATH)
 	_check(healed.cinders == expected_total, "corrupt profile: replaced by a valid file holding only this run's Cinders")
+
+
+## Identical scoring events straddle the A multiplier threshold only with Slow Embers B.
+## Use the real arena, progression reload, soul observer, settlement and profile save.
+func _style_income_run(with_embers: bool, exercise_peak := false) -> Dictionary:
+	_wipe()
+	var profile := SkillProfile.new()
+	if with_embers:
+		var tree := SkillTree.shared()
+		profile.cinders = 65
+		_check(profile.unlock(&"pyre_open_hand", &"", tree) == ""
+			and profile.unlock(&"pyre_grave_harvest", &"a", tree) == ""
+			and profile.unlock(&"pyre_slow_embers", &"b", tree) == ""
+			and profile.cinders == 0 and profile.save(PROFILE_PATH) == OK, "valid earned Slow Embers B fixture starts with zero balance")
+	SkillRuntime.profile = null
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	VowRun.set_picked([])
+	var arena := _new_arena()
+	await _wait_ready(arena)
+	var meter := arena.get("style_meter") as StyleMeter
+	var stats := arena.get("stats") as AshRunStats
+	for i in 18:
+		meter.record(&"hit", StringName("banking_probe_%d" % (i % 6)))
+		stats.observe_style(meter.snapshot())
+		meter.advance(9)
+	meter.record(&"issen_true")
+	stats.observe_style(meter.snapshot())
+	meter.advance(41)
+	for i in 3:
+		meter.record(&"kill")
+		stats.observe_style(meter.snapshot())
+		meter.advance(3)
+	meter.advance(480)
+	meter.record(&"hit", &"banking_probe_follow")
+	stats.observe_style(meter.snapshot())
+	meter.advance(12)
+	meter.record(&"dodge")
+	stats.observe_style(meter.snapshot())
+	meter.advance(2)
+	meter.record(&"issen_true")
+	stats.observe_style(meter.snapshot())
+	if exercise_peak:
+		# The unmodified run also reaches A here. Later decay must not erase that earned peak.
+		for i in 4:
+			meter.record(&"hit", StringName("banking_peak_%d" % i))
+			stats.observe_style(meter.snapshot())
+		meter.advance(60 * 40)
+
+	var mastery := arena.get("mastery") as MasteryTracker
+	mastery.observe_souls([_soul(120, 10, true)], 1)
+	mastery.observe_souls([], 1)
+	arena.call("_finish", "VICTORY")
+	await process_frame
+	await process_frame
+	await process_frame
+	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
+	summary["balance"] = SkillProfile.load_profile(PROFILE_PATH).cinders
+	summary["points"] = meter.points
+	await _free_arena(arena)
+	return summary
+
+func _test_style_rank_income() -> void:
+	var stock := await _style_income_run(false)
+	var embers := await _style_income_run(true)
+	var stock_bank: Dictionary = stock.get("economy", {}).get("cinders", {})
+	var embers_bank: Dictionary = embers.get("economy", {}).get("cinders", {})
+	print("STYLE_INCOME_WITNESS stock=%s/%.5f/%s embers=%s/%.5f/%s" % [stock.get("rank"), stock["points"], stock_bank.get("total"), embers.get("rank"), embers["points"], embers_bank.get("total")])
+	_check(stock.get("rank") == "B" and embers.get("rank") == "A" and float(embers["points"]) > float(stock["points"]),
+		"Slow Embers B still preserves visible Style and moves the same run from B to A")
+	_check(stock_bank == CinderBanking.bank(10, true, "B").merged({"balance": 30}) and stock["balance"] == 30,
+		"stock run preserves historical B-rank income, unchanged formula and save")
+	_check(embers_bank == stock_bank and embers["balance"] == stock["balance"],
+		"identical earned souls and scoring events bank the same Cinders despite Slow Embers B crossing into A")
+	var peaked := await _style_income_run(true, true)
+	var peak_bank: Dictionary = peaked.get("economy", {}).get("cinders", {})
+	_check(peaked.get("rank") == "A" and float(peaked["points"]) < 500.0
+		and peak_bank == CinderBanking.bank(10, true, "A").merged({"balance": 33}) and peaked["balance"] == 33,
+		"after later decay, the bank still pays for the A peak actually earned without any tree bonus")
