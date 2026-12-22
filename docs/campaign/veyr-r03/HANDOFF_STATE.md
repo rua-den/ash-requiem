@@ -12,5 +12,6 @@
     writers = OC complete, designer 9ac5843 and developer eee8cac finished clean, QA SHIP 9fe341a, no active writers
     milestones = M0-M6 Linux complete. No Windows build or Region II.
     tests = 656cb0d runtime validated 138/138, 9fe341a capture 30/30, validator and check_r03 PASS. See LINUX_RESULTS.md and veyr-{720,1080}.jpg
-    wip_and_blockers = B01C temporary, T01/T03 entitlements, T04 fixture only. CPU renderer, no Windows performance claims. Six missing legacy Quaternius textures at import.
+    b01c = in-engine seal handover, held ash and petal built (subdual.gd), owner has not judged it in play yet. Garden not started.
+    wip_and_blockers = T01/T03 entitlements, T04 fixture only. CPU renderer, no Windows performance claims. Six missing legacy Quaternius textures at import.
     next = Owner review of docs/campaign/veyr-r03/LINUX_RESULTS.md. No further development requested.

@@ -22,6 +22,7 @@ var _arena: Node3D
 var _stage: int
 var _crossing := false
 var _outro_left := -1.0
+var _subdual: Node3D
 var _labels: Dictionary[String, Label3D] = {}
 var _pending: Array[Node] = []
 var _hint: Label
@@ -334,16 +335,17 @@ func _retry_write() -> void:
 		_finish_outro()
 
 func _begin_outro() -> void:
-	var subdual := preload("res://game/campaign/veyr/subdual.gd").new()
-	_arena.add_child(subdual)
-	subdual.play(_arena, layout, field.boss)
-	_outro_left = subdual.LENGTH
-	_hint.text = "SEAL I   /   Varkhan lowers the standard     ·     %s to skip" % _prompt
+	_subdual = preload("res://game/campaign/veyr/subdual.gd").new()
+	_arena.add_child(_subdual)
+	_subdual.play(_arena, layout, field.boss, _prompt)
+	_outro_left = _subdual.LENGTH
+	_hint.text = "" # the scene carries its own captions
 
 func _finish_outro() -> void:
 	_blocked = not run.mark_outro_seen()
 	if not _blocked:
 		_hint.hide()
+		_subdual.finish()
 		_arena._on_encounter_completed()
 
 func cleared() -> bool:
