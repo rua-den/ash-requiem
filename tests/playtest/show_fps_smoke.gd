@@ -2,6 +2,8 @@ extends SmokeBase
 ## Real title and in-arena Settings: keyboard action, separate persistence
 ## from window settings, and an actually updating/hidden gameplay HUD.
 
+const STALE := "stale sample"
+
 func _run() -> void:
 	if OS.get_cmdline_user_args().has("slow-frame"):
 		await _slow_frame_probe()
@@ -103,25 +105,48 @@ func _slow_frame_probe() -> void:
 	var label := hud.find_child("FpsCounter", true, false) as Label
 	var timer := hud.get("_fps_timer") as Timer
 	_check(label.is_visible_in_tree(), "child process restores persisted On when HUD is first constructed")
+	# Count real readout refreshes, not raw timeouts: the HUD handler is connected
+	# first, so a timeout that refreshed the counter has replaced the marker.
 	var samples: Array[int] = []
-	timer.timeout.connect(func() -> void: samples.append(Time.get_ticks_msec()))
-	label.text = "stale initial sample"
+	timer.timeout.connect(func() -> void:
+		if label.text != STALE:
+			samples.append(Time.get_ticks_msec())
+			label.text = STALE
+	)
+	label.text = STALE
 	await _wait_for_fps_sample(samples, 1)
-	_check(not samples.is_empty() and label.text.ends_with(" FPS"), "cold HUD emits a real sample without toggling")
-	# Settle just after an ordinary sample, then simulate a loading-frame spike.
-	var before_stall: int = samples.size()
-	OS.delay_msec(950)
-	await _wait_for_fps_sample(samples, before_stall + 2)
-	var first_after: int = samples[before_stall] if samples.size() > before_stall else -1
-	var next_after: int = samples[before_stall + 1] if samples.size() > before_stall + 1 else -1
-	var interval: int = next_after - first_after
-	_check(first_after >= 0 and interval >= 180, "after a 950 ms frame, first two samples remain spaced (got %d ms)" % interval)
+	_check(not samples.is_empty(), "cold HUD emits a real sample without toggling")
+	# Both places a loading spike can land relative to the running interval.
+	await _check_stall(timer, samples, false)
+	await _check_stall(timer, samples, true)
 	GameSettings.set_show_fps_enabled(false)
 	var at_stop: int = samples.size()
 	await create_timer(0.4, true, false, true).timeout
 	_check(samples.size() == at_stop and not label.is_visible_in_tree(), "Off stops all subsequent FPS sampling")
 	IsolatedUserConfig.end()
 	_finish("fps_slow_frame")
+
+## Stall one frame for 950 ms, then require the next two refreshes to stay apart.
+## `expiring` makes the running interval end inside the stalled frame: that frame's
+## delta predates the stall, which the engine then charges to the following frame.
+func _check_stall(timer: Timer, samples: Array[int], expiring: bool) -> void:
+	var phase := "expiring" if expiring else "mid-interval"
+	var seen: int = samples.size()
+	await _wait_for_fps_sample(samples, seen + 1)
+	await process_frame
+	await process_frame
+	if expiring:
+		var wait := timer.wait_time
+		timer.start(0.001)
+		timer.wait_time = wait
+	var before_stall: int = samples.size()
+	OS.delay_msec(950)
+	await _wait_for_fps_sample(samples, before_stall + 2)
+	var got: int = samples.size() - before_stall
+	_check(got >= 2, "%s: the counter keeps refreshing after a 950 ms frame (got %d samples)" % [phase, got])
+	if got >= 2:
+		var interval: int = samples[before_stall + 1] - samples[before_stall]
+		_check(interval >= 180, "%s: after a 950 ms frame, first two samples remain spaced (got %d ms)" % [phase, interval])
 
 func _wait_for_fps_sample(samples: Array[int], minimum: int) -> void:
 	var deadline := Time.get_ticks_msec() + 1800

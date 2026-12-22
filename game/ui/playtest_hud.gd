@@ -130,6 +130,8 @@ var _center_peak := 1.0  # flash alpha ceiling, scaled by the effects level
 var _hint: Label
 var _fps_label: Label
 var _fps_timer: Timer
+var _fps_interval_frame := 0
+var _fps_interval_msec := 0
 var style_label: Label
 var absorb_prompt: Label
 var absorb_ring: AbsorbRing
@@ -547,15 +549,26 @@ func set_fps_counter_enabled(on: bool) -> void:
 	_fps_label.visible = on
 	if on:
 		_refresh_fps_counter()
-		_fps_timer.start()
+		_start_fps_interval()
 	else:
 		_fps_timer.stop()
 
 func _on_fps_counter_timeout() -> void:
-	if _fps_label.visible:
+	if not _fps_label.visible:
+		return
+	# A frame's delta is fixed before the frame runs. If a stall ends the interval
+	# inside that frame, the next delta charges the stall to the new interval too,
+	# which then expires one frame old: a catch-up sample, so skip it.
+	var stale := Engine.get_process_frames() - _fps_interval_frame <= 1 \
+			and Time.get_ticks_msec() - _fps_interval_msec < int(FPS_REFRESH_SECONDS * 1000.0)
+	if not stale:
 		_refresh_fps_counter()
-		# Start a new interval; a slow frame must not create catch-up samples.
-		_fps_timer.start()
+	_start_fps_interval()
+
+func _start_fps_interval() -> void:
+	_fps_interval_frame = Engine.get_process_frames()
+	_fps_interval_msec = Time.get_ticks_msec()
+	_fps_timer.start()
 
 func _refresh_fps_counter() -> void:
 	var value := "%d FPS" % Engine.get_frames_per_second()
