@@ -19,6 +19,8 @@ const POOL_SIZE := 20
 const FOOTSTEP_STRIDE := 1.25
 const FOOTSTEP_MIN_SPEED := 0.6
 const HOVER_QUIET_MS := 450
+## Long enough for the mix thread to drop the stopped voices before the engine counts live resources.
+const EXIT_DRAIN_MS := 100
 
 ## bank: wav basenames; db: base volume; pitch: random +-fraction; voices: max concurrent;
 ## gap: min ms between triggers; bus; duck: [db, hold_s, release_s]
@@ -111,6 +113,17 @@ func _ready() -> void:
 	add_child(_sting)
 	_preload_all()
 	get_tree().node_added.connect(_on_node_added)
+
+## Autoloads leave the tree only at quit. Leaving it merely pauses a player, so the playing streams would
+## still be held by the audio server when the engine checks for resources in use.
+func _exit_tree() -> void:
+	var players: Array[AudioStreamPlayer] = _pool.duplicate()
+	players.append(_sting)
+	players.append_array(_stems.values())
+	for player in players:
+		player.stop()
+		player.stream = null
+	OS.delay_msec(EXIT_DRAIN_MS)
 
 func _preload_all() -> void:
 	for key in SFX:

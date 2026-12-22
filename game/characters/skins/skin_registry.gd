@@ -17,6 +17,8 @@ const SECTION := "skin"
 const UNLOCK_SECTION := "skins_unlocked"
 
 static var _cache: Array[SkinDef] = []
+## Paths handed to worker threads; collected at quit (an uncollected threaded load leaks).
+static var _requested: Array[String] = []
 
 static func all() -> Array[SkinDef]:
 	if _cache.is_empty():
@@ -97,7 +99,22 @@ static func preload_async(skin: SkinDef) -> void:
 		return
 	for path in skin.preload_paths:
 		if ResourceLoader.exists(path) and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			ResourceLoader.load_threaded_request(path)
+			if ResourceLoader.load_threaded_request(path) == OK:
+				_collect_at_quit(path)
+
+static func _collect_at_quit(path: String) -> void:
+	if not _requested.has(path):
+		_requested.append(path)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and not tree.root.tree_exiting.is_connected(_collect_preloads):
+		tree.root.tree_exiting.connect(_collect_preloads)
+
+## Waits for a load still running: the engine would wait for its thread at quit anyway.
+static func _collect_preloads() -> void:
+	for path in _requested:
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_get(path)
+	_requested.clear()
 
 ## True once every heavy file of the skin is in memory (a skin without any is always ready).
 static func preload_ready(skin: SkinDef) -> bool:

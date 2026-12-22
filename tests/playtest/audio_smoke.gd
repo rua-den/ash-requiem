@@ -150,6 +150,16 @@ func _run() -> void:
 	arena.queue_free()
 	current_scene = null
 	await process_frame
+	# Quit: what the autoload does when it leaves the tree, so no stream is still held at exit.
+	ad.set_theme("menu")
+	ad.play("footstep")
+	await process_frame
+	ad._exit_tree()
+	var held := 0
+	for voice in ad.find_children("*", "AudioStreamPlayer", false, false):
+		if (voice as AudioStreamPlayer).playing or (voice as AudioStreamPlayer).stream != null:
+			held += 1
+	_check(held == 0, "leaving the tree stops and releases every player (%d held)" % held)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://audio_smoke.cfg"))
 	InputSettings.config_path = saved_path
 	print("AUDIO_SMOKE %s fails=%d" % ["PASS" if fails == 0 else "FAIL", fails])

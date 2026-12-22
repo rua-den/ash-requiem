@@ -259,6 +259,12 @@ func _run() -> void:
 		await process_frame
 		waited += 1
 	_check(SkinRegistry.preload_ready(r34), "R34 preload finishes without blocking (%d frames)" % waited)
+	# Quit: every threaded load is collected, or the engine reports it as leaked.
+	_check(root.tree_exiting.is_connected(SkinRegistry._collect_preloads), "preloads are collected when the game quits")
+	SkinRegistry._collect_preloads()
+	for path in r34.preload_paths:
+		_check(ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
+			"collected %s" % path.get_file())
 	select.queue_free()
 	await process_frame
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
