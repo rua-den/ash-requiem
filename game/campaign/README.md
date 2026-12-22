@@ -39,9 +39,18 @@ Choose **Campaign** to see Veyr, then Kane's awakening. Each film can be skipped
 individually. Both play spaces use the live Kane JawPinned (`kane_r4_graphite`)
 and Vesper. Neither map writes to the Lab selection, economy or records.
 
-1. **[Map I: Veyr Causeway](maps/map_one.tscn).** Step onto **Aqueduct** (single teal trail) to draw the patrol along one bank, or **North Weir** (double bronze trail) to fight guards approaching from opposite piers. Both trails point to the same north arch. Each waystone has a short, optional inscription about the place and a clue to one of Varkhan's tells. You can ignore both: defeating the first sentry takes the direct North Weir approach. Waiting alone never selects a path. Defeat all three guards and the passage opens automatically; no menu, key prompt or new run is required.
+1. **[Map I: Veyr Causeway](maps/map_one.tscn).** Follow **Aqueduct** (single teal chevrons)
+   to draw the patrol along one bank, or **North Weir** (double bronze chevrons) to fight guards
+   approaching from opposite piers. Both trails point to the same north arch. When close to
+   a waystone you'll see a short **Veyr Echo** from the prologue and a separate boss cue;
+   keep walking to leave it behind. Aqueduct recalls Kane during the trap (I05); North Weir
+   recalls Tur's offer to save him (I09). The lines are from the existing
+   [English Veyr captions](veyr_intro.gd), not new events.
+   Both are optional: defeat the first sentry to take the direct North Weir approach. Waiting
+   alone never selects a path. Defeat all three guards to open the passage automatically.
 2. **[Map II: Bellfoundry](maps/map_two.tscn).** Fight two melee guards and one caster; only after
-   all three are down does Varkhan enter. His defeat completes this opening.
+   all three are down does Varkhan enter. His rush and the boundary of his bell sweep are
+   signalled in the arena whether or not you read a waystone. Defeating him completes the opening.
 3. **Retry** on defeat starts the current map at full health with its encounter
    reset. Results count the cleared opening plus the current attempt, not
    previous failures. **Replay Chapter** after victory starts both films again.
