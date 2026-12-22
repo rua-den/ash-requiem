@@ -1,6 +1,6 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-22 22:30, giữa đêm tự chạy. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-22 khuya, giữa đêm tự chạy. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
@@ -9,7 +9,7 @@ Cập nhật 2026-12-22 22:30, giữa đêm tự chạy. Phiên mới đọc fil
 - Limit 5h chạm 97% thì dừng và viết handoff. Lịch chạy lại: 01:40 ngày 2026-12-23, chỉ còn nếu phiên Claude chưa đóng.
 
 ## Đã vào `main` local, chưa push
-Mốc đã kiểm tra: `ab2b72c`. Bộ test đầy đủ 151/151, `validate_project.py` OK. Bản build Windows mới nhất là từ `c368769`, cần build lại.
+Mốc đã kiểm tra: `e88bc9c`. Bộ test đầy đủ 152/152, `validate_project.py` OK, build Windows và mở thử exe ở chế độ headless đều được.
 - **Model quái mới** thay toàn bộ bộ xương, theo ảnh đã duyệt. Chỉ đổi hình. Bốn quái trên màn hình chậm hơn khoảng 5% mỗi khung hình (đo trước vòng chỉnh màu cuối).
 - **Sát thủ** ở A3, B3, 05c, mỗi nhóm thay một lính thường, giữ nguyên 45 ID. Lỗi cho True Issen khi cú lao đã trượt đã sửa ở `44f36cb`, review lần hai đạt.
 - **Test Issen P5**: mép sân, góc, chuỗi Deflect, bấm loạn.
@@ -17,9 +17,14 @@ Mốc đã kiểm tra: `ab2b72c`. Bộ test đầy đủ 151/151, `validate_proj
 - **Bộ đếm FPS** không còn nhảy số hai lần sau khi game khựng (`c716b29`).
 - **`run_smokes.py`**: một bài treo không còn làm hỏng cả lượt chạy.
 
-## Đang làm, chưa merge
-Xem `git worktree list` và `git log main..<nhánh>`.
-- **UI vũ khí** (`worktree-agent-aef01643296f9fb83`): làm lại Armory và màn chọn vũ khí. Ảnh cũ ở `.agent-work/previews/weapon-ui/before/`.
+- **UI vũ khí** (`e88bc9c`): Armory và màn chọn vũ khí làm lại, nhân vật diễn đòn thật, so sánh với món đang cầm. Ảnh ở `.agent-work/previews/weapon-ui/`.
+
+## Việc tiếp theo, không còn lane nào chạy dở
+1. Review riêng phần UI vũ khí (`4417be2`, `dbdbda5`, `3b938cf`, `216d547`), chưa ai review.
+2. Sửa chỗ yếu của UI: dây xích Mars ra ngoài khung, khựng khi đổi vũ khí (thường 20-47 ms, cache shader nguội có lần 90-142 ms), dòng gợi ý phím ở Armory thiếu nút tay cầm, chưa xem ở màn 2560x1080 thật.
+3. Cảnh B01C: thêm test ghi save lỗi rồi thử lại, pause giữa cảnh, kiểm tra hồn rơi cạnh ấn.
+4. Exe báo `2 resources still in use at exit` khi thoát, lặp lại 4/4 lần, chưa có ở `c368769`. Tìm bằng `--verbose`.
+5. Test UI bằng tay cầm thật cần chủ dự án.
 
 ## Cần chủ dự án chơi thử
 1. Campaign mới, nhánh B tới sân, kéo tời, hạ lính búa, mở lối tắt về ngã rẽ. Không dùng save 17:05 vì save đó đã xong B.

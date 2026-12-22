@@ -13,9 +13,9 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 ### Overnight, 2026-12-22 to 23
 
-- **Merged to local `main`, not pushed** (`ab2b72c`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene. This replaces the "waiting for the owner" notes below; the owner approved the models.
-- **Verification:** Windows headless `run_smokes.py --jobs 6` 151/151, `validate_project.py` OK. Windows export plus a headless launch of the exe were done at `c368769`. Three independent review passes; the one blocker (an assassin lunge that had missed still granted a True Issen) is fixed in `44f36cb`. Not run: hand play, a windowed launch.
-- **In progress:** weapon screens. See [NEXT_SESSION.md](NEXT_SESSION.md).
+- **Merged to local `main`, not pushed** (`e88bc9c`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene, rebuilt weapon selection and preview screens. This replaces the "waiting for the owner" notes below; the owner approved the models.
+- **Verification:** Windows headless `run_smokes.py --jobs 6` 152/152, `validate_project.py` OK, Windows export plus a headless launch of the exe, all at `e88bc9c`. The launch exits 0 but reports 2 resources still in use at exit (new since `c368769`). Three independent review passes; the one blocker (an assassin lunge that had missed still granted a True Issen) is fixed in `44f36cb`. Not run: hand play, a windowed launch.
+- **Next:** independent review of the weapon screens, then their weak spots. See [NEXT_SESSION.md](NEXT_SESSION.md).
 
 ### Handoff, 2026-12-22 evening
 
@@ -24,7 +24,7 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Owner playtest, pending:** use a new campaign for route B. The 17:05 save already has B cleared and the court winch pulled; continuing it, walking from the fork up to the court must bring out the hammer guard.
 - **Enemy variety, waiting for the owner:** the skeleton models will be replaced with CC0 ones. Six candidates (guard, caster, shield guard, hammer guard, Varkhan, assassin) are on local branch `art/enemy-model-candidates` (`83c25bb`), images in `.agent-work/previews/enemy-models/`. Not approved, not merged, nothing in the game has changed.
 - **After the owner approves the images:** lane A swaps the models without touching damage, hitboxes or timing. Lane B adds the assassin (fast, flanks, lunges, retreats, low health, clear telegraph). It then replaces some common guards in A3, B3 and 05c, keeping the 45 actor IDs.
-- **Later:** the B01C seal hand-over scene. Campaign economy, Kagari as companion and Region II stay parked.
+- **Later:** campaign economy, Kagari as companion and Region II stay parked.
 - **Working mode:** the main session only orchestrates; Sonnet lanes write the code.
 - **Tooling note:** the global hook `C:/GitHooks/commit-msg` strips `Co-Authored-By` lines, so the required Bifrost trailer is missing from these commits. Left as is for the owner or admin to decide.
 
