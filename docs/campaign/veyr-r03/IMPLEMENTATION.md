@@ -12,7 +12,7 @@ python scripts/run_smokes.py campaign causeway veyr varkhan
 ```
 
 3. Đọc game/campaign/maps/{map_one,map_two}.tscn, hai resource *_encounter.tres, causeway_fork.gd, campaign_map_route.gd, map_two_boss.*, game/playtest/{playtest_arena,arena_waves}.gd, game/enemy/grunt_director.gd. Tìm VeyrChapter, hệ spawn, ghi save, reset pool, cách test được đăng ký. Tại SHA gốc, cổng tự qua sau 3 kills và nhóm Map II gọi Boss tự động. Đây là hành vi cần thay có chủ đích.
-4. Mặc định Dot giữ tích hợp, phân riêng việc địa hình, trận đánh, tiến trình và QA. Chỉ một người sửa điều phối chung. Mỗi nhóm làm trên worktree riêng khi có nhiều agent. Giao nhau qua ID trong JSON, thống nhất đường dẫn và chủ file trước khi sửa. Gom vào một nhánh test, không tự đẩy main.
+4. Theo [DOT_PROMPT.md](DOT_PROMPT.md), OC tích hợp liên tục. D1 làm địa hình, D2 điều phối nhóm, D3 combat, D4 lưu và phần thưởng. QA kiểm tra độc lập khi có slot và SHA chơi được. Chỉ một người sửa điều phối chung. Mỗi nhóm làm trên worktree riêng khi có nhiều agent. Giao nhau qua ID trong JSON, thống nhất đường dẫn và chủ file trước khi sửa. Gom vào một nhánh test, không tự đẩy main.
 
 ## M1 · Dựng địa hình thử và hai tuyến
 

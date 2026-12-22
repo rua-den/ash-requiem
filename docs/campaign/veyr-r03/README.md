@@ -1,6 +1,6 @@
 # ASH REQUIEM · Veyr R03 | Bắt đầu ở đây
 
-**Dot đọc [DOT_START.md](DOT_START.md) trước.** File này phân công model, effort, lịch làm việc, quyền sửa file và cách bàn giao. [IMPLEMENTATION.md](IMPLEMENTATION.md) là hợp đồng kỹ thuật M0–M6. Mục tiêu từ lúc Kane tỉnh tới khi Varkhan hạ cờ. Không triển khai Region II.
+**Giao Dot đọc [DOT_PROMPT.md](DOT_PROMPT.md) trước.** File này chỉ định bốn dev, một OC và một QA cùng model và effort cụ thể. [DOT_START.md](DOT_START.md) quy định cách phối hợp. [IMPLEMENTATION.md](IMPLEMENTATION.md) mô tả M0–M6. [Bảng benchmark OpenAI Dot](../../agents/OPENAI_DOT_BENCHMARK.md) dùng lại cho các lần soạn prompt sau.
 
 **Trạng thái** — Thiết kế được chọn làm cơ sở triển khai. Chưa phải tính năng trong bản chơi. Mốc đối chiếu [main 9525fc5](https://github.com/rua-den/ash-requiem/tree/9525fc51930331d645a9c55dc478bb52203c8815). Nếu main tiến thêm, kiểm tra diff Campaign và cập nhật kế hoạch tích hợp trước khi sửa. Không ghi đè thay đổi mới của người khác.
 

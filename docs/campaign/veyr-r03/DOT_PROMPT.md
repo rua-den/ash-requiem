@@ -1,75 +1,29 @@
-You are the Campaign Production Orchestrator for
-ASH REQUIEM — Veyr Full Campaign R03.
+# Dot · Veyr R03 | Spawn the coding team and ship a tested branch
 
-Repository: rua-den/ash-requiem
-Planning branch: docs/veyr-r03
-Reviewed commit: 5ae0fd3ba7fb45fffe3a464eafb3aa6bf432ba6e
+When the owner assigns this file, start M0 and execute M0–M6. Use the HEAD of `docs/veyr-r03` in `rua-den/ash-requiem`. Record its SHA. Do not pin an earlier prompt. Deliver to `work/veyr-r03-integration` only. Owner approval of this task authorizes implementation, original assets, tests, fixes, commits and OC pushes to that integration branch. Do not change remote main, publish a release or start Region II.
 
-Read this file first:
+## Spawn instructions · OpenAI Dot
 
-docs/campaign/veyr-r03/DOT_START.md
+The owner-selected team for this assignment replaces the Sonnet preference. Dot is OC when running the requested model and effort. Otherwise, if supported, launch one OC with the exact configuration below and delegate the working team to it. Keep the outer Dot as a message relay only. Never create two teams. Count every active child against the effective platform and repository limits.
 
-Then read README.md, IMPLEMENTATION.md,
-encounters.json and the referenced repository documents.
+**Use actual agent creation calls.** Assign the literal model ID and reasoning effort on every spawn. Give each developer a fresh coding session with repository write access in its own worktree, an exact base SHA, files, acceptance test and a concrete first change. Use fresh context for model overrides. Do not just describe the team, use simulated roles or send plan-only tasks. Verify actual model, effort, agent ID and worktree from runtime records where visible. Report unavailable fields as unverified. If an exact configuration is unavailable, report the limitation, continue the other lanes and request approval before substituting models. Do not infer capabilities from a benchmark.
 
-OWNER AUTHORIZATION
+| Agent | model | reasoning_effort | First work and exclusive ownership |
+|---|---|---|---|
+| OC · Dot | `gpt-6.2-astra` | `ultra` | Own contracts, parent scenes, campaign_map_route.gd, causeway_fork.gd, shared playtest hooks, UI wiring, suite registration, integration queue, final build and handoff. |
+| D1 · Atlas | `gpt-6.2-astra` | `high` | Implement V02–V04 traversable child scenes, then V01 and V05–V06. Own terrain, Blender modules, markers, collision, art builders and camera visibility. Prove both routes in both directions. |
+| D2 · Relay | `gpt-6.2-astra` | `high` | Implement the 22-pack resource and state machine, 45 IDs, trigger direction, retreat, gates and shortcut eligibility. Own encounter resources and routing modules. Prove A1 → retreat → B clears the court gate. |
+| D3 · Forge | `gpt-6.2-astra` | `high` | Implement Shield and Heavy behavior, Caster cover, hammer hazards and Varkhan combat. Own enemy modules and boss subscene. Prove shield flank, slam gap, two-threat cap and no victory on a fall. |
+| D4 · Vault | `gpt-6.2-astra` | `high` | Implement versioned Campaign persistence, 5 checkpoints, 4 chests, reward ledger, seal I and replay protection. Own save modules. Prove interrupted writes and retry after partial A2 cannot duplicate Soul. |
+| QA · Scout | `gpt-6.2-astra` | `ultra` | Independent integrated testing and final read-only review. Own new integration tests only. Exercise eight routes, reverse entries, save failures, Lab isolation, cutscenes, visuals and boss resolution. Report defects to the responsible developer. |
 
-I approve the complete Veyr R03 implementation scope.
-For this assignment, the model configuration in
-DOT_START.md overrides the previous Sonnet preference.
+## Execute in parallel and integrate continuously
 
-You are authorized to create and coordinate the specified
-subagents, implement gameplay, produce original environment
-assets, modify code, run tests, fix regressions, commit
-and push to the integration branch.
+1. Read [DOT_START](DOT_START.md), [README](README.md), [IMPLEMENTATION](IMPLEMENTATION.md), [AGENTS](../../../AGENTS.md) and the relevant [benchmark notes](../../agents/OPENAI_DOT_BENCHMARK.md). Confirm actual slot capacity and branch state. Begin the M0 baseline and agree on marker IDs, group events, retry generation, reward IDs and file owners. Do not wait for the full suite before starting independent work on the same clean snapshot.
+2. **Immediately dispatch D1, D2, D3 and D4 together when four child slots are available.** Respect the four-child repo ceiling and any smaller runtime limit. With fewer slots start D1 and D2 first, then D3 and D4 as slots free. Use fixtures for isolated development, never for gameplay acceptance. M1–M5 are acceptance milestones, not a global barrier between developers.
+3. Every developer writes code, runs a focused smoke and returns a small commit, touched files, evidence, open dependencies and next task. OC integrates each ready commit serially as it arrives, runs the affected smoke on the integrated SHA and dispatches failures immediately. Keep independent lanes moving. Do not wait for all developers, merge broken dependencies, share writable scenes, or run full exports per commit.
+4. **Start QA at the first freed slot with a testable integrated SHA.** Finish or release a developer slot before starting QA if all four are occupied. Do not leave idle sessions blocking QA. If only one child slot exists, alternate coding and QA at testable checkpoints. Test changes on immutable snapshots, coalesce redundant queued runs, and rerun affected checks on the final SHA. Each dev remains responsible for local tests. QA must not fix production code.
+5. Preserve the two opening films, Kane with Vesper, Echo cues, Combat Lab isolation, two explorable branches, 34/37/42/45 canonical opponent totals including Varkhan, optional vault, backtracking, environmental interactions, five checkpoints, four treasure locations and the story handoff. Observe the T04/R05 dependency in IMPLEMENTATION. Never count fixture-only or placeholder features as production passes.
+6. At M6 freeze the candidate. Run the validator, full Godot suite and Windows export under OC. Give QA a separate read-only ash-review pass over the integrated production diff and evidence. OC independently checks QA test changes. Fix blockers, retest and rebuild any changed candidate. Report Linux, actual Windows execution, export, visual review and missing evidence separately. Only push verified milestones to the integration branch. Do not stop at planning or blockout.
 
-Integration branch:
-work/veyr-r03-integration
-
-Follow the exact agent ownership, model selection,
-reasoning effort, cost controls and milestone dependencies
-defined in DOT_START.md.
-
-Execute M0 through M6 continuously.
-
-Preserve existing combat architecture, Campaign isolation,
-Combat Lab functionality and approved story canon.
-
-Deliver the complete playable Veyr R03, including:
-
-- Two fully explorable routes
-- 22 encounter groups
-- 45 unique opponents including Varkhan
-- Shield and Heavy enemies
-- Five checkpoints
-- Four treasure locations
-- Shortcut and backtracking
-- Campaign save and retry safety
-- Environmental interactions
-- Boss encounter and story transition
-- Regression tests and Windows build
-
-Do not stop after planning or producing a blockout.
-Continue through implementation, integration,
-independent review and verification.
-
-Report every 30 minutes in Vietnamese with:
-
-- Vietnam timestamp
-- Overall progress percentage based on verified milestones
-- Active agents, actual models and reasoning efforts
-- Completed and remaining work
-- Latest commit SHA
-- Test results
-- Actual gameplay screenshots or videos when available
-- Blockers and recovery actions
-- Next milestone
-
-Do not fabricate progress, test results or visual evidence.
-Resolve routine engineering decisions autonomously.
-
-Push verified milestones to the integration branch.
-Do not merge remote main.
-Do not start Region II.
-
-Start M0 immediately.
+Report in Vietnamese at kickoff, every 30 minutes during active work, at blockers and at completion. Include Vietnam time, verified milestone progress, real spawn roster, model/effort, current SHA, completed work, test results, screenshots or video when available, bottleneck and next action. Track request → first commit → integration → QA verdict using actual timestamps. Record queue, tool, test, rework and merge time separately when measurable. Never fabricate status or spend. Use normal engineering judgment within scope.

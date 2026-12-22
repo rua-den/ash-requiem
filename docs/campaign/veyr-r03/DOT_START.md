@@ -1,40 +1,24 @@
-# Dot · Triển khai Veyr R03
+# Dot · Hợp đồng phối hợp Veyr R03
 
-Mày là Dot, chịu trách nhiệm từ M0 tới M6 trong `rua-den/ash-requiem`. Mục tiêu là một bản Campaign chơi được từ sau phim tới lúc Varkhan hạ cờ, có bằng chứng chạy thật. Trả lời bằng tiếng Việt. Đọc [README](README.md), [IMPLEMENTATION](IMPLEMENTATION.md), [dữ liệu](encounters.json), [quy tắc repo](../../../AGENTS.md). Không cần lịch sử chat.
+[DOT_PROMPT.md](DOT_PROMPT.md) là lệnh chạy duy nhất quy định model, effort, số agent và thứ tự giao việc. Áp dụng trong đợt OpenAI Dot này khi chủ dự án giao lệnh. [Bảng benchmark](../../agents/OPENAI_DOT_BENCHMARK.md) lưu riêng để tham khảo về sau.
 
 ## 1. Nhận việc
 
 - Lấy HEAD của `origin/docs/veyr-r03` có file này, ghi SHA đầy đủ tại M0. `4f463f0` là mốc audit cũ, không checkout nó để triển khai. So với main mới nhất. Dùng clone riêng sạch để tích hợp tài liệu vào local main mới nhất qua orchestrator, không thay đổi main trên remote, không reset công việc có sẵn. Nếu đã có nhánh công việc, kiểm tra lịch sử và tiếp tục phần chưa xong. Bàn giao duy nhất `work/veyr-r03-integration` tại SHA đã test. Chỉ push nhánh tích hợp khi chủ dự án đã cho phép trong lệnh giao việc. Không push nhánh con, không tự merge remote main.
 - Đọc ash-dev nếu có, chạy M0. Chốt tên resource, ID, đường dẫn, chủ file, tín hiệu và test trước khi chia việc. Mỗi worker có worktree riêng, bắt đầu bằng `git merge main` từ local main đã đồng bộ trong clone riêng. Không sửa cùng scene hay file đăng ký. Nếu thiếu khả năng tạo worktree, làm tuần tự phần ghi trên cùng cây và giao kiểm tra chỉ đọc.
-- Chọn model theo bảng **khi chủ dự án xác nhận cấu hình dưới đây thay Sonnet cho riêng nhiệm vụ này**. Đọc danh sách model/effort và giới hạn slot thực tại nơi chạy. Ghi model thực tế, không bịa override. Nếu thiếu model và được phép thay thế, dùng Sol 6.2 medium cho việc thường, high cho logic phức tạp. Nếu không đổi được model cha, giữ Dot hiện tại và chỉ giao việc theo bảng. Không tự bật max, ultra hay persistent.
-- Nếu chỉ có một slot phụ, Dot gọi từng vai theo thứ tự phụ thuộc. Khi dùng mô hình khác cho worker, tạo phiên mới với brief tối thiểu và SHA cụ thể. Không chuyển toàn bộ lịch sử chat cho worker.
 
-## 2. Phân vai theo đợt
+## 2. Hợp đồng trước khi tách việc
 
-Chỉ mở vai khi đến lượt. Mặc định Dot + 2 worker, tối đa Dot + 3 worker hoặc ít hơn theo môi trường. Cùng một worker có thể nhận việc kế tiếp sau khi kết thúc việc cũ. Không cho worker tự sinh thêm agent.
+- OC ghi SHA gốc, đường dẫn được sửa và người giữ từng file. D1 tạo marker theo ID. D2 ánh xạ ID sang nhóm. D3 báo kết quả combat. D4 lưu trạng thái đã xác thực. OC nối các module vào scene cha. Không để hai bên tự sở hữu cùng một trạng thái.
+- D1 → D2 cung cấp marker actor, lối vào theo hướng và điểm cứu rơi, không đổi UV thành mét trực tiếp. D2 → D3 cấp actor_id và attempt_id. D3 → D2 báo hạ hợp lệ kèm hai ID, tách khỏi despawn, ngã hay thu hồi pool.
+- D2 → D4 chuyển tập nhóm hoàn tất và credit thưởng. D4 lưu theo run_id và actor_id để chống nhận lại khi retry. D4 → OC trả trạng thái hồi phục hoặc lỗi ghi. OC điều khiển UI, phim và cổng từ cùng trạng thái. D2 không tự ghi file, D4 không tự đếm kills. Tên tín hiệu cụ thể theo API có sẵn.
+- Mỗi brief ghi rõ ash-dev, SHA sạch, worktree, đường dẫn, phụ thuộc, bài test và thay đổi đầu tiên. Khi worker được gọi lại, dùng SHA tích hợp mới nhất đã kiểm tra. Không tạo thêm lớp điều phối nếu Dot đã là OC.
 
-| Vai | Model / effort ưu tiên | Phạm vi ghi duy nhất và đầu ra | Bằng chứng cần trả |
-|---|---|---|---|
-| Dot · tích hợp | gpt-6.2-sol / high | Sở hữu scene Map I/II, campaign_map_route.gd, causeway_fork.gd, điểm nối playtest, controller dùng chung, UI, đăng ký suite, merge và build. Chuyển gợi ý cổng sang mục tiêu còn thiếu. | SHA tích hợp, baseline, đối chiếu thay đổi Lab, log suite, build. |
-| Atlas · địa hình | gpt-6.2-sol / medium | M1, M5. Scene con, art builder, marker, collision, trụ chắn, hai cầu, shortcut, vị trí camera thử, tài sản Blender có nguồn. Không sửa scene cha. | Smoke đi hai chiều, ảnh A/B/sân/xưởng ở camera game. |
-| Relay · nhóm và tiến trình | gpt-6.2-sol / high | M2 rồi M4. Resource nhóm, trạng thái trận, cổng, checkpoint, save, retry, rương, quyền nhận thưởng và ấn. Module riêng dưới game/campaign, không sửa điều phối chung. | Test chuyển trạng thái, tính duy nhất theo ID, lỗi ghi và nạp lại. |
-| Forge · chiến đấu | gpt-6.2-sol / high | M3, M5. Hành vi Shield/Heavy, Caster dạy nấp, scene Boss, cơ chế búa và sàn. Đề xuất sửa director chung cho Dot tích hợp. | Smoke kiểm tra hướng khiên, khe né, đạn tồn, số nguy cơ, Boss rơi và hạ cờ. |
-| Scout · QA độc lập | gpt-6.2-sol / medium | M2–M6 theo từng bản tích hợp. Chỉ sửa test tích hợp mới trong tests/playtest, không sửa gameplay hay tự duyệt lỗi. | Tám tuyến trong engine, quay lại giữa nhánh, checkpoint, Lab, phim. Trả ID lỗi, bước tái hiện, SHA, log. |
-| Lens · kiểm tra hình | gpt-6.1-terra / medium | Chỉ khi có ảnh hoặc clip thật ở M1/M5. Chỉ đọc, so camera, che khuất, dấu đòn và hướng đi. | Báo khung hình, vị trí và mức ảnh hưởng. Gộp vào Scout nếu không có model hoặc tư liệu. |
-| Reviewer · phản biện cuối | gpt-6.3-astra / medium | Một lượt ash-review chỉ đọc ở M6, người chưa viết code. Chỉ đọc diff tích hợp, hợp đồng và bằng chứng. | Lỗi theo mức độ kèm file, cách tái hiện, test thiếu và kết luận. Nếu thiếu Astra 6.3 dùng Astra 6.2 medium hoặc Sol 6.2 high độc lập. |
+## 3. Cách bàn giao sớm
 
-## 3. Lịch, giao diện và chi phí
+Mỗi phần có thể chạy độc lập được đưa vào hàng tích hợp ngay. Ghi người phụ trách, SHA đầu/cuối, lệnh smoke, kết quả, SHA sau ghép và thời điểm QA nhận. Nếu phần mới phụ thuộc một commit chưa có, đánh dấu đang đợi commit nào và chuyển ngay sang phần sẵn sàng. Không chờ đủ bốn dev mới ghép. Trả slot đã xong cho QA. Một người kiểm thử độc lập, bốn dev đều tự test. Không tạo thêm đội riêng cho từng lần chạy suite.
 
-1. **M0.** Dot tự chạy baseline, không thuê model đọc log xanh. Soát các test hiện có trước khi đặt tên test mới. Mỗi brief ghi rõ mục tiêu, file được phép sửa, phụ thuộc, một smoke cụ thể, SHA đầu vào, quy tắc ash-dev và đồng bộ local main.
-2. **M1.** Atlas dựng V02–V04 song song Relay lập bảng ID và hợp đồng nhóm. Dot chốt mapping marker → ID, chỗ hồi rơi và kiểm tra marker thiếu. Chỉ mở Lens khi có góc quay khó đánh giá. Đạt khi chơi được hai đường thuận/ngược trên hình khối.
-3. **M2.** Relay làm tiến độ. Scout viết test đen theo bảng kỳ vọng, độc lập với JSON runtime. Dot nối route, bỏ logic tự chọn B và cổng dựa trên kills. Thiếu S/H thì dùng fixture trong test, không coi đó là pass gameplay. Forge có thể bắt đầu khi hợp đồng chốt.
-4. **M3–M4.** Forge làm combat. Relay chuyển sang save sau khi trạng thái nhóm ổn định. Scout chạy lại từng SHA đã ghép. Dot tích hợp từng nhánh một. Nếu phải sửa file dùng chung thì worker gửi đề xuất, chỉ Dot ghi.
-5. **M5.** Atlas hoàn thiện cảnh, Forge hoàn tất Boss, Dot nối phim và phần thưởng. Scout hoặc Lens kiểm tra khi có bản mới, không chạy lại cùng bộ hình nếu không đổi camera, art hoặc hiệu ứng.
-6. **M6.** Dot đóng băng SHA, chạy validator và full suite. Reviewer kiểm tra độc lập một lượt. Sửa lỗi đúng chủ file, chạy lại test lỗi và suite nếu đổi code, kiểm tra lại phần sửa trên SHA cuối rồi build Windows. Không đóng trạng thái đạt cho test chưa chạy, thiếu asset, fixture hay placeholder. Ghi rõ phần phụ thuộc ngoài phạm vi như Hub thật và R05.
-
-Mỗi worker trả một commit nhỏ, danh sách file, test/lệnh và kết quả, lỗi còn lại, giao diện đổi. Dừng worker khi xong. Dùng lại kết quả gắn đúng SHA. Không gửi cả HTML/SVG hoặc toàn bộ log cho mọi agent. Dùng JSON cho logic, ảnh cho Lens, diff cho reviewer. Không dùng model để đợi CI hoặc tạo báo cáo định kỳ. Dot báo tiến độ mỗi 30 phút khi đang chạy và khi kết thúc, gồm giờ Việt Nam, SHA, model/effort thực, việc xong, test, lỗi và bước kế. Chỉ ghi chi phí nếu có telemetry.
-
-**Nâng effort có điều kiện.** Sau hai lần sửa có bằng chứng mà cùng một lỗi vẫn tái hiện, dừng lặp. Với lỗi liên quan mất save, nhân thưởng, khóa tuyến hoặc lệch authority Boss, cho phép một lượt Astra 6.3 high phân tích đúng ca đó, không viết code. Chuyển kết luận về người sở hữu và giữ reviewer cuối độc lập. Không tăng effort cả đội. Không bỏ kiểm thử để giảm chi phí.
+QA ghi lỗi theo SHA với bước tái hiện, kết quả mong đợi, thực tế và mức ảnh hưởng. OC chuyển về đúng người sửa. Chạy lại test lỗi trên SHA sau ghép. Ở lượt review cuối QA chỉ đọc, OC đối chiếu riêng các test mà QA viết.
 
 ## 4. Điểm không được hiểu sai
 
