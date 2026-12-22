@@ -26,7 +26,7 @@ Giữ Campaign tách Lab, người chơi điều khiển Kane cầm Vesper. Gi�
 | Cả hai nhánh | 41 | 1 | 42 |
 | Cả hai nhánh và kho K | 44 | 1 | 45 |
 
-Toàn bản có 31 G, 7 C, 5 S, 1 H và 1 V. H là lính búa ở sân, V là Boss độc lập. Đếm theo ID duy nhất trong một lượt. Không cộng người chơi, cảnh phim, retry, xác hoặc bản sao.
+Toàn bản có 28 G, 3 A (sát thủ, ở A3, B3 và 05c), 7 C, 5 S, 1 H và 1 V. H là lính búa ở sân, V là Boss độc lập. Đếm theo ID duy nhất trong một lượt. Không cộng người chơi, cảnh phim, retry, xác hoặc bản sao.
 
 ## Sổ trận
 
