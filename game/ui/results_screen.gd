@@ -38,6 +38,8 @@ var _defeat_reason_row: HBoxContainer
 var _defeat_reason_label: Label
 var _defeat_tip_row: HBoxContainer
 var _defeat_tip_label: Label
+## Read-only explanation of the existing Campaign card buttons; never shown in the Lab.
+var _chapter_action_hint: Label
 ## Stat key -> the tile (icon + number + caption) that holds `rows[key]`.
 var _tiles: Dictionary = {}
 var _restart_icon: Control
@@ -154,6 +156,17 @@ func show_results(stats: Dictionary) -> void:
 	_stats_grid.columns = GRID_COLUMNS if visible_tile_count() in [5, 6] else WIDE_GRID_COLUMNS
 	restart_button.text = "MAIN MENU" if defeat else ("REPLAY CHAPTER" if chapter else "RESTART")
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
+	_chapter_action_hint.visible = chapter
+	_chapter_action_hint.text = ""
+	if chapter:
+		if defeat:
+			var map_name := "this map"
+			match int(stats.get("campaign_stage", 0)):
+				1: map_name = "Map I: Veyr Causeway"
+				2: map_name = "Map II: Bellfoundry"
+			_chapter_action_hint.text = "Retry restarts %s at full health." % map_name
+		else:
+			_chapter_action_hint.text = "Replay restarts both films. Skip each, then try the other Causeway route."
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
 	restart_button.grab_focus.call_deferred()
@@ -516,6 +529,11 @@ func _build_once() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 4)
 	box.add_child(gap)
+	_chapter_action_hint = _label("", 16, AshUiTheme.INK)
+	_chapter_action_hint.name = "ChapterActionHint"
+	_chapter_action_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_chapter_action_hint.visible = false
+	box.add_child(_chapter_action_hint)
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
 	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
 	retry_button = menu_button
