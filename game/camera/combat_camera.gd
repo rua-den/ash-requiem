@@ -33,6 +33,7 @@ static func request_shake(strength: float) -> void:
 var _player_anchor: Node3D
 var _subject_anchor: Node3D
 var _arena_floor_y := 0.0
+var follow_terrain := false
 var _focus_current := Vector3.ZERO
 var _requested_focus := Vector3.ZERO
 var _camera_position := Vector3.ZERO
@@ -107,6 +108,9 @@ func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_
 	_subject_anchor = relevant_subject
 	_arena_floor_y = arena_floor_y
 	reset_pose()
+
+func follow_floor(y: float) -> void:
+	_arena_floor_y = y
 
 ## Soft camera framing toward a locked enemy (no pose reset); null clears it.
 func set_subject(subject: Node3D) -> void:
@@ -193,10 +197,14 @@ func _step_pose(delta: float) -> void:
 	if not hit.is_empty():
 		_last_hit_distance = candidate_focus.distance_to(hit["position"])
 		_last_clearance = _last_hit_distance - HIT_BUFFER
-		if _last_hit_distance < SUPPORTED_HIT_DISTANCE - HIT_DISTANCE_TOLERANCE:
-			_unsupported_reason = "world_hit_inside_supported_envelope"
-			return
-		desired_boom = MIN_BOOM_DISTANCE if _last_hit_distance <= SUPPORTED_HIT_DISTANCE + HIT_DISTANCE_TOLERANCE else clampf(_last_clearance, MIN_BOOM_DISTANCE, NOMINAL_BOOM)
+		if follow_terrain:
+			# Orthographic projection retains scale even inside the normal Lab boom.
+			desired_boom = clampf(_last_clearance, 0.4, NOMINAL_BOOM)
+		else:
+			if _last_hit_distance < SUPPORTED_HIT_DISTANCE - HIT_DISTANCE_TOLERANCE:
+				_unsupported_reason = "world_hit_inside_supported_envelope"
+				return
+			desired_boom = MIN_BOOM_DISTANCE if _last_hit_distance <= SUPPORTED_HIT_DISTANCE + HIT_DISTANCE_TOLERANCE else clampf(_last_clearance, MIN_BOOM_DISTANCE, NOMINAL_BOOM)
 	_focus_current = candidate_focus
 	var moving_inward := desired_boom < _boom_distance
 	if moving_inward and _last_occlusion_hit:

@@ -199,7 +199,10 @@ func _player_position() -> Variant:
 		motor = _player.get("motor")
 	if motor == null or not (motor is Node3D):
 		return null
-	return (motor as Node3D).global_position
+	var foot := (motor as Node3D).global_position
+	if has_meta(&"veyr_ground") and absf(foot.y - float(get_meta(&"veyr_ground"))) > 3.5:
+		return null
+	return foot
 
 func _end_attack() -> void:
 	if _has_token and is_instance_valid(_director):

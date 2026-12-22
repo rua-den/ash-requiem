@@ -15,6 +15,9 @@ static func face(host: Node3D, dir: Vector3, delta: float, turn_rate: float) -> 
 ## The floor and the player's boundary colliders are square: a circular clamp left the corners unreachable for enemies, so a
 ## player parked there could never be attacked.
 static func move_clamped(host: Node3D, step: Vector3, height: float, arena_radius: float) -> void:
+	if host.has_meta(&"veyr_ground"):
+		host.global_position = preload("res://game/campaign/veyr/ground.gd").step(host, step, height)
+		return
 	var p := host.global_position + step
 	p.y = height
 	if arena_radius > 0.0 and (absf(p.x) > arena_radius or absf(p.z) > arena_radius):
@@ -38,7 +41,7 @@ static func tick_death(host: Node3D, air: AshAirborneBody, airborne: AshEnemyAir
 	if air.airborne:
 		air.force_fall()
 		air.step(delta)
-		host.global_position.y = air.height
+		host.global_position.y = float(host.get_meta(&"veyr_ground", 0.0)) + air.height
 		airborne.update_marker(host)
 	death_time += delta
 	var k := clampf(death_time / death_seconds, 0.0, 1.0)

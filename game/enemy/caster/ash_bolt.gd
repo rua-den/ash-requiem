@@ -16,6 +16,7 @@ var last_result := ""
 var _caster: Node3D
 var _player: Node
 var _caster_id := 0
+var _campaign := false
 var _spent := false ## passed through the player once (dodge i-frames); never hits twice
 var _age := 0.0
 var _mat: StandardMaterial3D
@@ -32,10 +33,14 @@ static func spawn(parent: Node, caster: Node3D, player: Node, from: Vector3, dir
 	b.hit_radius = tuning.bolt_radius
 	b.life = tuning.bolt_lifetime
 	b.arena_radius = arena + 3.0
+	b._campaign = caster.has_meta(&"veyr_ground")
+	if caster.has_meta(&"teaching_cover"):
+		dir = (caster.get_meta(&"teaching_cover") as Vector3) - from
+		caster.remove_meta(&"teaching_cover")
 	dir.y = 0.0
 	b.velocity = dir.normalized() * tuning.bolt_speed
 	parent.add_child(b)
-	b.global_position = Vector3(from.x, HEIGHT, from.z)
+	b.global_position = Vector3(from.x, HEIGHT + float(caster.get_meta(&"veyr_ground", 0.0)), from.z)
 	return b
 
 func _ready() -> void:
@@ -91,6 +96,12 @@ func _live_caster() -> AshTargetCandidate:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	if _campaign:
+		var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + velocity * delta, 1)
+		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			last_result = "cover"
+			queue_free()
+			return
 	global_position += velocity * delta
 	var pulse := 1.0 + 0.2 * sin(_age * 18.0)
 	if _halo != null:

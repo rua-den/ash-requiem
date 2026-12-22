@@ -7,6 +7,8 @@ extends Node
 @export var grunt_cooldown_seconds := 1.0
 @export var request_memory_seconds := 0.25
 
+## Campaign reserves simultaneous threats for live bolts and the hot floor.
+var reserved_threats := 0
 var _time := 0.0
 var _wave := 1
 var _last_grant_time := -100.0
@@ -35,7 +37,7 @@ func request_token(grunt: Object) -> bool:
 	_last_request[id] = _time
 	if not _wait_since.has(id):
 		_wait_since[id] = _time
-	if _holders.size() >= max_attackers:
+	if _holders.size() + reserved_threats >= max_attackers:
 		return false
 	if _time - _last_release_time < min_gap_seconds:
 		return false
