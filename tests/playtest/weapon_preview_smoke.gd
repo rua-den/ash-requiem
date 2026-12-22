@@ -72,6 +72,7 @@ func _run() -> void:
 		var group := stage.turntable.get_child(0) as Node3D
 		_check(stage.turntable.visible and group.position.y > 0.4 and group.scale.x > 0.0, "%s: object framed above the dais" % id)
 		armory.set_view(AshArmoryStage.View.HAND)
+	await _check_framing(armory, stage)
 	armory.set_tab(AshArmory.Tab.CHARACTERS)
 	await _frames(2)
 	var figure := stage.turntable.get_child(0) as Node3D
@@ -124,6 +125,37 @@ func _run() -> void:
 	_check(PlaytestSession.mode == session_mode, "previewing leaves the session alone")
 	print("WEAPON_PREVIEW_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
 	quit(1 if not failures.is_empty() else 0)
+
+## Plays every move of every weapon through once and projects what is actually drawn: nothing may leave the stage.
+func _check_framing(armory: AshArmory, stage: AshArmoryStage) -> void:
+	armory.set_view(AshArmoryStage.View.HAND)
+	for id in WeaponRegistry.available_ids():
+		armory.select(id)
+		await _frames(3)
+		var demo := stage.demo
+		var view := Rect2(Vector2.ZERO, Vector2(stage.viewport.size)).grow(2.0)
+		var worst: Dictionary = {}
+		var seen: Dictionary = {}
+		var last := demo.move_index
+		var wrapped := false
+		for i in 3000:
+			# Start of the next tick: the last frame's final pose and camera.
+			await physics_frame
+			var title := String(demo.current_move()["title"])
+			seen[title] = true
+			for point in AshArmoryStage.motion_points(demo.player):
+				var at := stage.camera.unproject_position(point)
+				var outside := maxf(maxf(view.position.x - at.x, at.x - view.end.x), maxf(view.position.y - at.y, at.y - view.end.y))
+				if outside > float(worst.get(title, 0.0)):
+					worst[title] = outside
+			if demo.move_index != last:
+				last = demo.move_index
+				wrapped = wrapped or last == 0
+				if wrapped and seen.size() == demo.moves.size():
+					break
+		_check(seen.size() == demo.moves.size(), "%s: every move was watched (%d of %d)" % [id, seen.size(), demo.moves.size()])
+		_check(worst.is_empty(), "%s: swings stay in frame (px outside per move: %s)" % [id, worst])
+	armory.set_view(AshArmoryStage.View.HAND)
 
 func _texts(node: Node) -> String:
 	var out := ""

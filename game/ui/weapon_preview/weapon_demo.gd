@@ -10,7 +10,8 @@ signal move_changed(move: Dictionary, step: int)
 const SHELL_NODES: Array[String] = ["HeatShimmer", "FrostAura"]
 
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
-const PAUSE_TICKS := 34
+## Long enough for the preview camera to reframe for the next move before it starts.
+const PAUSE_TICKS := 48
 const FIRST_PAUSE_TICKS := 20
 ## A combo continues this far into the recovery of the current hit.
 const CHAIN_RECOVERY_FRACTION := 0.35
