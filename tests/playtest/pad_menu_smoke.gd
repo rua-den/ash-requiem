@@ -83,6 +83,21 @@ func _swapped_buttons() -> void:
 	var attack_button := int(InputSettings.current_pad("attack").substr(1))
 	_check(InputSettings.set_pad_binding("dodge", JOY_BUTTON_DPAD_DOWN) == "" \
 		and InputSettings.set_pad_binding("attack", JOY_BUTTON_B) == "", "Light Attack takes B")
+	var menu_presses := [0]
+	var count_press := func() -> void: menu_presses[0] += 1
+	_check(await _seek("EXIT"), "swapped: d-pad reaches Exit")
+	var quit_button := _focused()
+	var quit_actions := quit_button.pressed.get_connections()
+	for connection: Dictionary in quit_actions: # a failure must be counted, not close the test
+		quit_button.pressed.disconnect(connection["callable"])
+	quit_button.pressed.connect(count_press)
+	await _pad(JOY_BUTTON_B)
+	_check(menu_presses[0] == 0, "swapped: B does not press the focused main menu button")
+	quit_button.pressed.disconnect(count_press)
+	for connection: Dictionary in quit_actions:
+		quit_button.pressed.connect(connection["callable"])
+	await _tutorial_card_back()
+	menu.play_button.grab_focus() # the card took the menu's focus with it
 	_check(await _seek("ENDLESS"), "swapped: d-pad reaches Endless")
 	await _pad(JOY_BUTTON_A)
 	_check(menu.character_select.visible, "swapped: A opens fighter select")
@@ -104,6 +119,23 @@ func _swapped_buttons() -> void:
 	if menu.character_select.visible:
 		await _pad(JOY_BUTTON_B)
 	InputSettings.reset_to_defaults()
+
+## The tutorial's completion card has no back action: B bound to attack must not press its focused button.
+func _tutorial_card_back() -> void:
+	var overlay := AshTutorialOverlay.new()
+	root.add_child(overlay)
+	var chosen := [0]
+	overlay.retry_requested.connect(func() -> void: chosen[0] += 1)
+	overlay.menu_requested.connect(func() -> void: chosen[0] += 1)
+	overlay.show_completion("done")
+	await _frames(3)
+	_check(_focused() == overlay.retry_button, "the card focuses RETRY")
+	await _pad(JOY_BUTTON_B)
+	_check(chosen[0] == 0, "swapped: B does not press the card's button")
+	await _pad(JOY_BUTTON_A)
+	_check(chosen[0] == 1, "A still does")
+	overlay.queue_free()
+	await _frames(3)
 
 ## Pad B skips a film beat as Esc does; a B still held from before the film does nothing.
 func _intro_back() -> void:
