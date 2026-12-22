@@ -64,7 +64,16 @@ func _still_unmodified() -> bool:
 		and FileAccess.get_file_as_bytes(CharacterRegistry.config_path) == _character_before \
 		and FileAccess.get_file_as_bytes(WeaponRegistry.config_path) == _loadout_before
 
+func _chapter_hint_fits(results: AshResultsScreen, expected: String) -> bool:
+	var hint := results.find_child("ChapterActionHint", true, false) as Label
+	if hint == null or not hint.is_visible_in_tree() or hint.text != expected:
+		return false
+	var bounds := root.get_visible_rect()
+	return hint.size.x > 0.0 and hint.size.y > 0.0 and bounds.encloses(hint.get_global_rect()) \
+		and bounds.encloses(results.restart_button.get_global_rect()) and bounds.encloses(results.menu_button.get_global_rect())
+
 func _run() -> void:
+	root.size = Vector2i(1280, 720)
 	IsolatedUserConfig.begin("veyr_campaign")
 	_records_path = RunRecords.config_path
 	RunRecords.config_path = "user://iso_veyr_campaign_records.cfg"
@@ -181,6 +190,8 @@ func _run() -> void:
 	if not second.results.visible:
 		_quit_clean()
 		return
+	_check(_chapter_hint_fits(second.results, "Replay restarts both films. Skip each, then try the other Causeway route."),
+		"Visible victory card explains the two skippable films and the alternate route without clipping either button")
 	_check(_still_unmodified() and not second._last_summary.has("record") and not second._last_summary.has("economy"),
 		"Clearing a chapter cannot rewrite existing records or skill data")
 	OS.delay_msec(650)
@@ -210,6 +221,9 @@ func _run() -> void:
 	_check(arena.results.visible and arena._last_summary.get("outcome") == "DEFEAT"
 		and arena.results.retry_button.text == "RETRY" and _still_unmodified(),
 		"Defeat exposes Retry but records no awards")
+	_check(arena.results.title_label.text == AshUiTheme.spaced("DEFEAT")
+		and _chapter_hint_fits(arena.results, "Retry restarts Map II: Bellfoundry at full health."),
+		"Map II defeat explains this map's Retry and is not a chapter clear")
 	if not arena.results.visible:
 		_quit_clean()
 		return
@@ -270,6 +284,9 @@ func _run() -> void:
 	arena.player.receive_enemy_attack({"damage": 9999.0, "attack": "fixture", "unblockable": true})
 	for i in 5:
 		await process_frame
+	_check(arena.results.visible and arena.results.title_label.text == AshUiTheme.spaced("DEFEAT")
+		and _chapter_hint_fits(arena.results, "Retry restarts Map I: Veyr Causeway at full health."),
+		"Map I defeat explains this map's Retry without marking a win")
 	OS.delay_msec(650)
 	await _gui_key(KEY_ENTER)
 	menu = await _scene(PlaytestSession.MENU_SCENE)

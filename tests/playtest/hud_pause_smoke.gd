@@ -75,6 +75,9 @@ func _run() -> void:
 	_check(not banner.is_visible_in_tree() and not h.controls_hint.is_visible_in_tree(), "guide hides banner and strip")
 	_check(marker == null or not marker.visible, "pause hides lock marker")
 	_check(pm.quick_help_label.get_theme_font_size("font_size") >= 20 and pm.quick_help_label.text.contains("camera zoom"), "readable full controls guide")
+	var charge_key := InputSettings.get_binding_text("heavy_attack")
+	_check(pm.quick_help_label.text.contains("Hold %s with MOON = charge" % charge_key)
+		and not pm.quick_help_label.text.contains("Radiant Fists"), "F1 shows MOON and the current charge binding")
 	var hp: float = arena.player.health
 	var time_before: float = arena.elapsed
 	var positions: Array[Vector3] = []
@@ -157,6 +160,9 @@ func _run() -> void:
 	_check(root.gui_get_focus_owner() == pm._controls_button, "S moves Pause focus to Controls")
 	await _tap(KEY_J)
 	_check(paused and pm.controls_menu.visible and not panel.visible and not banner.is_visible_in_tree(), "Controls from Pause remain paused")
+	var how_to: String = pm.controls_menu._howto_head.tooltip_text
+	_check(how_to.contains("MOON: hold %s to charge (3 levels)" % charge_key)
+		and not how_to.contains("Radiant Fists"), "Options How To shows MOON and the current charge binding")
 	await _tap(KEY_H)
 	_check(pm.controls_menu.visible and not panel.visible, "H cannot replace Controls")
 	await _tap(KEY_ESCAPE)
