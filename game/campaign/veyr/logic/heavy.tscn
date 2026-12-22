@@ -11,8 +11,9 @@ script = ExtResource("2")
 [node name="Model" parent="Body" index="0"]
 model = ExtResource("4")
 model_scale = 1.85
-tint = Color(0.66, 0.46, 0.38, 1)
-rim_color = Color(1, 0.35, 0.1, 1)
+tint = Color(0.86, 0.63, 0.5, 1)
+rim_color = Color(1, 0.45, 0.16, 1)
+rim_strength = 0.85
 eye_color = Color(1, 0.45, 0.1, 1)
 
 [node name="HitReceiver" parent="." index="2"]

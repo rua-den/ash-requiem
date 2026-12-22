@@ -65,6 +65,7 @@ func _run() -> void:
 	_check(VeyrChapter.resume() and VeyrChapter.run.run_id == "pre-assassin" and VeyrChapter.run.cleared_groups.size() == 6
 		and VeyrChapter.run.has_soul_credit("Veyr.A3.02"), "the earlier save loads as it was")
 	await _arrive(VeyrChapter.MAP_ONE_SCENE)
+	_check_prewarmed()
 	await _clear_swapped("A3")
 	_check(j.route.run.group_state("A4") == "ready", "A3 opens the way to A4")
 	await j.clear("A4")
@@ -80,6 +81,7 @@ func _run() -> void:
 			break
 	await _frames(5)
 	j = Journey.new(self, current_scene, _check)
+	_check_prewarmed()
 	await j.section(["05a", "05b"])
 	await j.use("machine_stop")
 	await _clear_swapped("05c")
@@ -111,6 +113,15 @@ func _check_roster() -> void:
 	_check(actors == 45 and assassins == expected and Run.DATA.validate().is_empty(), "45 actors, one assassin in A3, B3 and 05c")
 	for id: String in SWAPPED:
 		_check(Run.DATA.actor_list(id).any(func(a: Dictionary) -> bool: return a.kind == "G"), id + " keeps a common guard")
+
+## The kinds with a costly first build are parked at map load, as many as the largest group fields.
+func _check_prewarmed() -> void:
+	for kind: String in ["A", "S", "H"]:
+		var most := 0
+		for id: String in Run.DATA.groups_on_map(j.route.run.current_map):
+			most = maxi(most, Run.DATA.actor_list(id).filter(func(a: Dictionary) -> bool: return a.kind == kind).size())
+		var free: int = j.arena._pool.free_count(load(j.route.field.SCENES[kind]) as PackedScene)
+		_check(free >= most, "map %d parks %d of kind %s at load (%d)" % [j.route.run.current_map, most, kind, free])
 
 func _arrive(scene: String) -> void:
 	change_scene_to_file(scene)

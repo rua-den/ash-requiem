@@ -19,9 +19,14 @@ const PART_META := &"enemy_model_part"
 @export var tint := Color(0.62, 0.6, 0.58, 1)
 @export var rim_color := Color(1.0, 0.45, 0.2, 1)
 @export var rim_strength := 0.5
+## Higher keeps the rim to the silhouette's edge.
+@export var rim_power := 2.6
+## Greys the outfit texture before the tint; skin and eyes keep their colour.
+@export_range(0.0, 1.0) var desaturation := 0.0
 @export var eye_color := Color(1.0, 0.35, 0.1, 1)
 @export var eye_energy := 4.0
-## Clip set the animator uses: "melee", "shield" (bashes with the off hand) or "caster".
+## Clip set the animator uses: "melee", "shield" (bashes with the off hand),
+## "assassin" (lunge slash) or "caster".
 @export var clip_set := &"melee"
 
 var visual: Node3D
@@ -105,10 +110,13 @@ func _apply_materials(node: Node) -> void:
 			m.set_shader_parameter(&"seed", randf() * 40.0)
 			m.set_shader_parameter(&"rim_color", Vector3(rim_color.r, rim_color.g, rim_color.b))
 			m.set_shader_parameter(&"rim_strength", rim_strength)
+			m.set_shader_parameter(&"rim_power", rim_power)
 			var surface_tint := tint
 			if base != null:
 				if base.has_meta(&"own_tint"):
 					surface_tint = base.albedo_color
+				else:
+					m.set_shader_parameter(&"desaturate", desaturation)
 				m.set_shader_parameter(&"albedo_texture", base.albedo_texture)
 			if glow:
 				m.set_shader_parameter(&"albedo", Color(0, 0, 0, 1))

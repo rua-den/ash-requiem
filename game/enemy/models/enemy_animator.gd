@@ -242,6 +242,8 @@ func _locomotion() -> void:
 func _spec_for_tag(tag: String) -> Array:
 	if clip_set == &"caster":
 		return CASTER_SHOOT
+	if clip_set == &"assassin" and tag == "strike_2":
+		return E_CHOP # blade drawn back through the windup, then a deep step-in slash that carries the lunge
 	if clip_set == &"shield" and tag == "lunge":
 		return BASH
 	return MELEE_ATTACKS.get(StringName(tag), E_CHOP)

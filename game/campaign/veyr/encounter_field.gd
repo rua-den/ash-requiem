@@ -10,6 +10,8 @@ const SCENES := {
 	"V": "res://game/campaign/veyr/logic/boss.tscn",
 }
 const HAZARD := "res://game/campaign/veyr/logic/hammer_hazard.gd"
+## Kinds built at map load: a first build mid-fight costs a frame hitch.
+const PREWARM: Array[String] = ["A", "S", "H"]
 
 var _arena: Node3D
 var _layout: Node3D
@@ -45,6 +47,7 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 			var kind: String = actor.kind
 			if not _scene.has(kind) and ResourceLoader.exists(SCENES[kind]):
 				_scene[kind] = load(SCENES[kind]) as PackedScene
+	_prewarm()
 	if state.current_map == 2:
 		if ResourceLoader.exists(HAZARD):
 			_hazard = load(HAZARD).new()
@@ -55,6 +58,15 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 			error = "Missing foundry hazard"
 	if not error.is_empty():
 		push_error(error)
+
+## Parks as many of each PREWARM kind as the largest group on this map fields (one group is live at a time).
+func _prewarm() -> void:
+	for kind in PREWARM:
+		var most := 0
+		for id in _groups:
+			most = maxi(most, Run.DATA.actor_list(id).filter(func(a: Dictionary) -> bool: return a.kind == kind).size())
+		if most > 0 and _scene.has(kind):
+			_arena._pool.prewarm(_scene[kind], most)
 
 func tick(foot: Vector3) -> void:
 	if not error.is_empty():

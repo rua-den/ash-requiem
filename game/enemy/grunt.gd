@@ -666,10 +666,13 @@ func _update_telegraph(progress: float) -> void:
 	if telegraph == null:
 		return
 	telegraph.visible = true
-	var cue := maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds
 	var armor: bool = _in_armor()
 	if telegraph.has_method("set_progress"):
-		telegraph.set_progress(progress, cue, armor)
+		telegraph.set_progress(progress, _cue_lit(), armor)
+
+## The windup flash (telegraph and body) that tells the player to answer now.
+func _cue_lit() -> bool:
+	return maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds
 
 func _apply_visuals() -> void:
 	if _look.mats.is_empty():
@@ -681,7 +684,7 @@ func _apply_visuals() -> void:
 	match state:
 		State.WINDUP:
 			var p := clampf(_timer / _windup_len, 0.0, 1.0)
-			if maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds:
+			if _cue_lit():
 				tint = Color(1.0, 0.95, 0.6)
 				tint_w = AshEnemyBodyPresenter.CUE_TINT
 				glow = Color(1.0, 0.95, 0.5)
