@@ -1,16 +1,16 @@
-# Veyr R03 · IN_PROGRESS
+# Veyr R03 · COMPLETE
 
-    status = IN_PROGRESS
+    status = COMPLETE
     owner = Codex
     run_id = veyr-r03-6c35c85-codex
-    updated_at = 2026-12-22T09:54:16Z
+    updated_at = 2026-12-22T09:56:18Z
     planning_sha = 6c35c852750801cb7bd9d85a433c58ed4bd5f079
-    code_sha = 9fe341ade3a81e7a3aefd2a605f9c6fe399125f2
-    last_verified_sha = 656cb0d5c45f7d1362f2c5f1ed04bfca1ba0521b
+    code_sha = 9bd1f508a66e0c64c4a5420596601c93b172f9e2
+    last_verified_sha = 9fe341ade3a81e7a3aefd2a605f9c6fe399125f2
     quota = unknown, account/rateLimits/read unavailable
-    reason = checkpoint
-    writers = OC final visuals, other writers finished, QA runtime SHIP 656cb0d
-    milestones = M0-M5 integrated, M6 headless and independent runtime review passed
-    tests = 656cb0d full Linux PASS 138/138, validator OK. Only docs and camera fixture changed. See LINUX_RESULTS.md
-    wip_and_blockers = Rechecking bridge camera fixture after opening portcullis. Placeholder B01C.
-    next = tests/tools/capture/veyr_r03_capture.gd on Linux GL, check bridge_gate, 30 views and no failures.
+    reason = completion
+    writers = OC complete, designer 9ac5843 and developer eee8cac finished clean, QA SHIP 9fe341a, no active writers
+    milestones = M0-M6 Linux complete. No Windows build or Region II.
+    tests = 656cb0d runtime validated 138/138, 9fe341a capture 30/30, validator and check_r03 PASS. See LINUX_RESULTS.md and veyr-{720,1080}.jpg
+    wip_and_blockers = B01C temporary, T01/T03 entitlements, T04 fixture only. CPU renderer, no Windows performance claims. Six missing legacy Quaternius textures at import.
+    next = Owner review of docs/campaign/veyr-r03/LINUX_RESULTS.md. No further development requested.
