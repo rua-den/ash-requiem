@@ -1,11 +1,12 @@
 extends Node3D
 ## Two inlaid routes lead to the same arch. Walking onto a waystone chooses an
 ## approach. Defeating the sentry directly takes the weir; waiting never chooses.
-## No input binding, physics barrier, profile write or per-frame callback.
+## Presentation only at the passage; no input binding, new collider or profile write.
 
 const AQUEDUCT := &"aqueduct"
 const WEIR := &"weir"
 const GATE := Vector3(0, 0, -10.4)
+const PASSAGE_NOTE_DISTANCE_SQ := 2.25 * 2.25
 const WEST_MARK := Vector3(-3.1, 0, 3.1)
 const WEIR_MARK := Vector3(3.1, 0, -3.1)
 const WEST_COLOR := Color("#75a69d")
@@ -21,15 +22,57 @@ var _arena: Node3D
 var _deployed: int = 0
 var _labels: Dictionary[StringName, Label3D] = {}
 var _tracks: Dictionary[StringName, StandardMaterial3D] = {}
+var _clear_kills: int
+var _passage_note: Label3D
 
-func _init(arena: Node3D) -> void:
+func _init(arena: Node3D, clear_kills: int) -> void:
 	_arena = arena
+	_clear_kills = clear_kills
 
 func _ready() -> void:
 	_make_path(AQUEDUCT, WEST_COLOR,
 		[Vector3(-0.6, 0, 0.6), WEST_MARK, Vector3(-7.1, 0, 1.1), Vector3(-7, 0, -5.4), GATE])
 	_make_path(WEIR, WEIR_COLOR,
 		[Vector3(0.6, 0, -0.6), WEIR_MARK, Vector3(5.5, 0, -6.6), Vector3(3.8, 0, -8.5), GATE])
+	_passage_note = Label3D.new()
+	_passage_note.name = "NorthPassageObjective"
+	_passage_note.position = GATE + Vector3(0.0, 1.65, -0.42)
+	_passage_note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_passage_note.font_size = 48
+	_passage_note.pixel_size = 0.007
+	_passage_note.outline_size = 9
+	_passage_note.modulate = Color("#efdfbf")
+	_passage_note.outline_modulate = Color("#252a2c")
+	_passage_note.hide()
+	add_child(_passage_note)
+	_arena.connect(&"enemy_killed", _update_passage_copy)
+	_update_passage_copy()
+
+func _update_passage_copy(_stable_id: int = 0) -> void:
+	var remaining := _clear_kills - int(_arena.get("kills"))
+	if remaining <= 0:
+		_passage_note.text = ""
+		_passage_note.hide()
+		set_process(false)
+		return
+	_passage_note.text = "NORTH PASSAGE\nDefeat %d remaining %s to open." % [
+		remaining, "guard" if remaining == 1 else "guards"]
+
+func _process(_delta: float) -> void:
+	var player := _arena.get("player") as Node
+	var motor := player.get_node_or_null("Motor") as Node3D if player != null else null
+	if motor == null or _arena.get("finished") or _arena.get("dead"):
+		_passage_note.hide()
+		return
+	var offset := to_local(motor.global_position) - GATE
+	if Vector2(offset.x, offset.z).length_squared() > PASSAGE_NOTE_DISTANCE_SQ:
+		_passage_note.hide()
+		return
+	# A world-space note near the passage, not a new flash over existing HUD copy.
+	var hud := _arena.get("hud") as Node
+	var banner := hud.get("center_label") as Label if hud != null else null
+	_passage_note.visible = banner == null or banner.text.is_empty()
+
 
 func _make_path(id: StringName, tint: Color, points: PackedVector3Array) -> void:
 	var track := MeshInstance3D.new()
