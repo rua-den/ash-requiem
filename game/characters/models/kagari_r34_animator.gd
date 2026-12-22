@@ -12,12 +12,62 @@ const STRIKES := {
 }
 ## R34 Motion v1.0 extension: first high contact, not the later recoil.
 const VESPER_RISE := ["KGR_Slash_Rising_V1", 15.0 / 34.0, 1.0, true]
+## Second descending diagonal in Lab's two-hands-on-one-sword take. The
+## upward return after frame 36 is a different beat, not a downward finisher.
+const VESPER_CHAIN_SOURCE := "KGR_Slash_TwoHand_Chain_V1"
+const VESPER_CHAIN_FPS := 30.0
+const VESPER_DOWN_START := 19
+const VESPER_DOWN_CONTACT := 27
+const VESPER_DOWN_STOP := 36
+const VESPER_DOWN_CLIP := "KGR_Vesper_Downward_Finish_Lab"
+const VESPER_FINISH := [VESPER_DOWN_CLIP, float(VESPER_DOWN_CONTACT - VESPER_DOWN_START) / (VESPER_DOWN_STOP - VESPER_DOWN_START), 1.0, true]
 const VESPER_LIGHT := {
 	&"light_opener": ["KGR_Slash_Diag_LR_V1", 14.0 / 30.0, 1.0, true],
 	&"light_follow": ["KGR_Slash_Diag_RL_V1", 13.0 / 31.0, 1.0, true],
+	&"light_finish": VESPER_FINISH,
 }
 
 const MOON_RISE := ["KGR_Kick_Rising_V1", 15.0 / 35.0, 1.0, true]
+
+func setup(player: AnimationPlayer, owner_player: Node) -> void:
+	super.setup(player, owner_player)
+	if player.has_animation(VESPER_CHAIN_SOURCE):
+		var clip := _slice_vesper_downstroke(player.get_animation(VESPER_CHAIN_SOURCE))
+		player.get_animation_library(&"").add_animation(VESPER_DOWN_CLIP, clip)
+
+## Copy the authored keys in the selected window (bone tracks and cloth morphs).
+## Evaluate only the two trim boundaries, never approximate the sword arc
+## with a generic swing or attach the whole three-beat demo to one hit window.
+static func _slice_vesper_downstroke(source: Animation) -> Animation:
+	var clip := Animation.new()
+	var from := VESPER_DOWN_START / VESPER_CHAIN_FPS
+	var to := VESPER_DOWN_STOP / VESPER_CHAIN_FPS
+	clip.length = to - from
+	clip.step = source.step
+	for t in source.get_track_count():
+		var kind := source.track_get_type(t)
+		if kind not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D, Animation.TYPE_BLEND_SHAPE] or source.track_get_key_count(t) == 0:
+			continue
+		var out := clip.add_track(kind)
+		clip.track_set_path(out, source.track_get_path(t))
+		clip.track_set_interpolation_type(out, source.track_get_interpolation_type(t))
+		for k in source.track_get_key_count(t):
+			var time := source.track_get_key_time(t, k)
+			if time > from + 0.00001 and time < to - 0.00001:
+				clip.track_insert_key(out, time - from, source.track_get_key_value(t, k), source.track_get_key_transition(t, k))
+		for time: float in [from, to]:
+			var sample: Variant = null
+			match kind:
+				Animation.TYPE_POSITION_3D:
+					sample = source.position_track_interpolate(t, time)
+				Animation.TYPE_ROTATION_3D:
+					sample = source.rotation_track_interpolate(t, time)
+				Animation.TYPE_SCALE_3D:
+					sample = source.scale_track_interpolate(t, time)
+				Animation.TYPE_BLEND_SHAPE:
+					sample = source.blend_shape_track_interpolate(t, time)
+			clip.track_insert_key(out, time - from, sample)
+	return clip
 
 func _spec_for(action_id: String) -> Array:
 	var key := StringName(action_id)
@@ -47,11 +97,15 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 		return true
 	return super._try_launcher(label, idle_clip)
 
-## The Studio's return slash ends high and across the body. The old Focus
-## chamber begins on the other side; blend that one splice before contact.
-const FOCUS_FROM_LAB_RETURN_SECONDS := 0.13
+## The Studio return ends across the body. Build the next chamber without a
+## hard hand jump, and finish the blend before first active on either move.
+const FINISH_FROM_LAB_RETURN_SECONDS := 0.11
+const FOCUS_FROM_LAB_RETURN_SECONDS := 0.16
 
 func _attack_entry_blend(from_clip: String, action_id: String) -> float:
-	if from_clip == VESPER_LIGHT[&"light_follow"][0] and action_id == "katana_heavy_focus":
-		return FOCUS_FROM_LAB_RETURN_SECONDS
+	if from_clip == VESPER_LIGHT[&"light_follow"][0]:
+		if action_id == "light_finish":
+			return FINISH_FROM_LAB_RETURN_SECONDS
+		if action_id == "katana_heavy_focus":
+			return FOCUS_FROM_LAB_RETURN_SECONDS
 	return super._attack_entry_blend(from_clip, action_id)

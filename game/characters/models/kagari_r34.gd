@@ -52,3 +52,21 @@ func _apply_materials(_node: Node) -> void:
 func _apply_armor() -> void:
 	# The cloak, gloves and boots are already skinned to this rig.
 	pass
+
+## Motion Studio authors its single-sword pose along hand-local +X. The common
+## R34 grip remains unchanged for other props; Vesper keeps its fixed Studio
+## frame from ready through attack so the sword cannot roll inside the hand.
+const STUDIO_VESPER_GRIP := Vector3(0.0, 0.09, 0.01)
+
+func _uses_studio_vesper_socket(left: bool) -> bool:
+	return not left and is_instance_valid(_sword) and _visible_weapon_rig(_sword) is KatanaRig
+
+func weapon_grip_basis(left: bool) -> Basis:
+	if _uses_studio_vesper_socket(left) and is_instance_valid(hand_attachment):
+		return hand_attachment.global_basis.orthonormalized()
+	return super.weapon_grip_basis(left)
+
+func palm_position(left: bool) -> Vector3:
+	if _uses_studio_vesper_socket(left) and is_instance_valid(hand_attachment) and hand_attachment.is_inside_tree():
+		return hand_attachment.global_transform * STUDIO_VESPER_GRIP
+	return super.palm_position(left)

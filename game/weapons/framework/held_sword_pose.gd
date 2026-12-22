@@ -36,7 +36,11 @@ static func bind(model: SkeletalCharacterModel, rig: WeaponRig, left: bool) -> H
 	var side := "l" if left else "r"
 	pose._fore = model.skeleton.find_bone("lowerarm_" + side)
 	pose._hand = model.skeleton.find_bone("hand_" + side)
-	pose._wrist_axis = Basis.from_euler(model.grip_rotation_degrees * PI / 180.0).x
+	var anchor: BoneAttachment3D = model.offhand_attachment if left else model.hand_attachment
+	if is_instance_valid(anchor):
+		pose._wrist_axis = anchor.global_basis.orthonormalized().inverse() * model.weapon_grip_basis(left).x
+	else:
+		pose._wrist_axis = Basis.from_euler(model.grip_rotation_degrees * PI / 180.0).x
 	if pose._fore < 0 or pose._hand < 0:
 		pose.free()
 		return null # A stock slot-only skeleton keeps its calibrated rest/animation.
