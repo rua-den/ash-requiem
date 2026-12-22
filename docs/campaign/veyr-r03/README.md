@@ -1,6 +1,6 @@
 # ASH REQUIEM · Veyr R03 | Bắt đầu ở đây
 
-**Giao việc cho Dot** — Dựng Veyr từ lúc Kane tỉnh đến khi Varkhan hạ cờ. Đọc tài liệu này, [lệnh triển khai](IMPLEMENTATION.md) và [dữ liệu trận](encounters.json). Làm lần lượt M0–M6 trên nhánh riêng xuất phát từ commit chứa thư mục này. Ghi SHA, kết quả và việc còn lại sau từng mốc. Tự xử lý các lựa chọn có thể đảo ngược theo mặc định trong tài liệu. Chỉ báo chủ dự án khi phải đổi cốt truyện, sửa phạm vi đã duyệt hoặc bị chặn thực sự. Chưa có yêu cầu merge main, phát hành hay làm Region II.
+**Dot đọc [DOT_START.md](DOT_START.md) trước.** File này phân công model, effort, lịch làm việc, quyền sửa file và cách bàn giao. [IMPLEMENTATION.md](IMPLEMENTATION.md) là hợp đồng kỹ thuật M0–M6. Mục tiêu từ lúc Kane tỉnh tới khi Varkhan hạ cờ. Không triển khai Region II.
 
 **Trạng thái** — Thiết kế được chọn làm cơ sở triển khai. Chưa phải tính năng trong bản chơi. Mốc đối chiếu [main 9525fc5](https://github.com/rua-den/ash-requiem/tree/9525fc51930331d645a9c55dc478bb52203c8815). Nếu main tiến thêm, kiểm tra diff Campaign và cập nhật kế hoạch tích hợp trước khi sửa. Không ghi đè thay đổi mới của người khác.
 

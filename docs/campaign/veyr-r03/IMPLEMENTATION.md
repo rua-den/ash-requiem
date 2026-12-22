@@ -29,6 +29,12 @@ python scripts/run_smokes.py campaign causeway veyr varkhan
 - Sau 04c có thể mở chốt, quay lại, hoặc chủ động bước qua vòm sang Map II. Vào lại Map I không reset tiến độ. Dùng mốc an toàn hai bên cửa và chặn tái kích hoạt đến khi rời trigger. Nếu chưa có Hub, cung cấp đường về Map I ngoài giao tranh qua vòm này. Sau 05d, K không nằm trong điều kiện 05e. Vào kho mới kích K, ra khỏi kho thì tách giao tranh. CP2 sau 05e. Chỉ mở cửa đỏ bằng hành động của người chơi.
 - Test nhánh thiếu một nhóm, clear nhánh đối diện, mở chốt từ hai phía, chạy qua lại cửa, retry giữa spawn, và tổng kills lớn khi mục tiêu bắt buộc chưa xong. Không trả Results sau 04c hoặc 05e.
 
+### Quy tắc bổ sung sau review
+
+- Điều kiện duy nhất để vào sân là hoàn tất 02b và đủ bốn nhóm của A hoặc đủ bốn nhóm của B. Nhóm đã clear phải tạo chuỗi hợp lệ từ 01a. Nếu bỏ dở A sau A1 rồi đi trọn B, vẫn mở sân. Không gate theo tổng 34/37/42/45. Khi đi ngược, bắt đầu từ nhóm chưa xong gần nhất sau 04c. Thử riêng trường hợp B3 chưa mở cầu, dùng chốt phía sân để tránh khóa đường.
+- Ở main 9525fc5, causeway_fork.gd tính gợi ý NORTH PASSAGE từ _clear_kills trừ kills. Thay cùng lúc với logic cổng. Hiển thị mục tiêu nhánh còn thiếu, tời, Heavy hay lời mời đi qua theo trạng thái. Kiểm tra lại sau khi quay từ Map II, không hiện số âm hoặc yêu cầu dọn nhánh phụ.
+- Lưu gắn với lần thử. Chết giữa A2 sau khi nhận Soul từ một G rồi quay lại có thể tái tạo nhóm A2, nhưng không cấp Soul cho cùng ID lần hai. Sự kiện từ lượt cũ sau despawn phải bị bỏ qua. Khi mở CP2 và trở về Map I, retry dùng mốc an toàn Map I, quay lại Map II vẫn giữ CP2. Vào K và rút khỏi kho không được mất quyền đánh 05e.
+
 ## M3 · Quái và độ khó
 
 | Loại | Thực thi và tín hiệu | Test phản ứng |

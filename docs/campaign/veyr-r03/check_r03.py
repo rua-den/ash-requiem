@@ -1,6 +1,5 @@
 """Offline consistency check for the Veyr R03 design packet. Python 3, stdlib only."""
 import json
-import re
 from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -13,12 +12,31 @@ def read(name):
 
 
 def check():
+    if not __debug__:
+        raise RuntimeError("Run this checker without -O or PYTHONOPTIMIZE")
     page = read("ASH_Veyr_R03.html")
     svg = read("ASH_Veyr_R03.svg")
     assert svg in page, "The GitHub preview differs from the HTML map"
     info = json.JSONDecoder().raw_decode(page.split("const info=", 1)[1])[0]
     xml = ET.fromstring(svg)
     data = json.loads(read("encounters.json"))
+    assert data["revision"] == "Veyr R03"
+    assert data["legend"] == dict(G="grunt", C="caster", S="shield", H="heavy", V="varkhan"), "Roster mismatch"
+    assert data["segments"] == {
+        "start": ["01a", "01b", "02a", "02b"],
+        "A": ["A1", "A2", "A3", "A4"],
+        "B": ["B1", "B2", "B3", "B4"],
+        "court": ["04a", "04b", "04c"],
+        "forge": ["05a", "05b", "05c", "05d"],
+        "vault": ["K"],
+        "exit": ["05e", "06"],
+    }, "Segment membership or order differs from R03"
+    assert {k: v["requires"] for k, v in data["landmarks"].items()} == {
+        "CP0": "opening complete or skipped", "CPR": "02b clear",
+        "CP1": "04c clear", "CPX": "05b clear and machine stopped", "CP2": "05e clear",
+        "T01": "Aqueduct accessible", "T02": "North Weir accessible", "T03": "K clear",
+        "T04": "R05 ally and wheel latched",
+    }, "Checkpoint or treasure gate mismatch"
     groups = data["groups"]
     assert list(groups) == list(info) and len(groups) == 22
     actors = []
@@ -28,7 +46,9 @@ def check():
         kinds = [item.text for item in node.findall("{*}text")] or ["V"]
         assert len(group["actors"]) == len(circles) == len(kinds) == info[code][3] <= 3
         assert group["action"] == info[code][2]
-        for actor, circle, kind in zip(group["actors"], circles, kinds):
+        assert group["label"] == info[code][0], code
+        for index, (actor, circle, kind) in enumerate(zip(group["actors"], circles, kinds), 1):
+            assert actor["id"] == f"Veyr.{code}.{index:02d}", (code, actor["id"])
             assert actor["kind"] == kind
             assert actor["uv"] == [int(circle.get(k)) for k in ("cx", "cy")]
             actors.append(actor)
