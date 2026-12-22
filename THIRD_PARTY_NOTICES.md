@@ -68,3 +68,7 @@ Upstream SHA-256 before any runtime repacking:
 - Jupiter: `2ba0d79ffbb90e7c70d1fee23533d14d09257c441f660ccde76c37191b58a783`
 - Mars grip/link/finial kit: `6043a2a756cca5aae6502c376573082daf918fafc2defbb14ecdc2062dc5ac39`
 - Ember & Rime: `7c25b2dcba0d4a05b9c272632dd8435b5f258e96625e8397f5666bce0ac71bc8`
+
+## Quaternius Modular Character Outfits - Fantasy, Standard (CC0)
+
+Outfit meshes and textures by Quaternius (https://quaternius.com), released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. Source: https://quaternius.com/packs/modularcharacteroutfitsfantasy.html and https://quaternius.itch.io/modular-character-outfits-fantasy (verified 2026-12-22). Only the free Standard tier is used. Files are in `game/characters/models/third_party/quaternius_fantasy_outfits/` with the archive's licence file; meshes are unmodified and textures are downscaled to 1024x1024. Enemy model candidates for review only; see that folder's `PROVENANCE.txt`.
