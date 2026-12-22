@@ -26,6 +26,7 @@ var error := ""
 var boss: Node3D
 var _groups: Array[String]
 var _previous: Vector3
+var _refused: Dictionary[String, bool] = {} # locked group id -> crossed in reverse
 
 func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 	_arena = arena
@@ -80,25 +81,18 @@ func _check_entry(foot: Vector3) -> void:
 		if _run.cleared_groups.has(id):
 			continue
 		var backwards := foot.z > _previous.z and id.left(1) in ["A", "B"]
-		var threshold: Vector3 = _layout.point(id + "_reverse" if backwards else id)
-		var offset := foot - threshold
-		if absf(offset.y) > 3.2:
-			continue
-		if id == "K":
-			if absf(offset.z) > 5.0 or foot.x < threshold.x or _previous.x >= threshold.x:
+		var crossed := _past(id, backwards, foot) and not _past(id, backwards, _previous) \
+			and _in_lane(id, backwards, foot)
+		# A crossing made while locked still counts if the unlock finds the player
+		# inside that group's area. A real crossing replaces the remembered one.
+		if _refused.has(id) and not _in_area(id, _refused[id], foot):
+			_refused.erase(id)
+		if not crossed:
+			if not _refused.has(id):
 				continue
-		else:
-			var width := 5.0 if id.left(1) in ["A", "B"] else 11.0
-			if id == "04a":
-				width = 20.0
-			if absf(offset.x) > width:
-				continue
-			if backwards:
-				if _previous.z >= threshold.z or foot.z < threshold.z:
-					continue
-			elif _previous.z <= threshold.z or foot.z > threshold.z:
-				continue
+			backwards = _refused[id]
 		if _run.group_state(id, backwards) != "ready":
+			_refused[id] = backwards
 			continue
 		for actor in _run.actors(id):
 			if _scene.get(actor.kind) == null:
@@ -106,8 +100,33 @@ func _check_entry(foot: Vector3) -> void:
 				push_error(error)
 				return
 		if _run.activate(id, backwards):
+			_refused.clear()
 			_begin(id, backwards)
 			return
+
+func _past(id: String, backwards: bool, foot: Vector3) -> bool:
+	var threshold: Vector3 = _layout.point(id + "_reverse" if backwards else id)
+	if id == "K":
+		return foot.x >= threshold.x
+	return foot.z >= threshold.z if backwards else foot.z <= threshold.z
+
+func _in_lane(id: String, backwards: bool, foot: Vector3) -> bool:
+	var offset: Vector3 = foot - _layout.point(id + "_reverse" if backwards else id)
+	if absf(offset.y) > 3.2:
+		return false
+	if id == "K":
+		return absf(offset.z) <= 5.0
+	var width := 5.0 if id.left(1) in ["A", "B"] else 11.0
+	if id == "04a":
+		width = 20.0
+	return absf(offset.x) <= width
+
+## In lane, between the group's two threshold markers.
+func _in_area(id: String, backwards: bool, foot: Vector3) -> bool:
+	var axis := Vector3.AXIS_X if id == "K" else Vector3.AXIS_Z
+	var near: float = _layout.point(id)[axis]
+	var far: float = _layout.point(id + "_reverse")[axis]
+	return _in_lane(id, backwards, foot) and foot[axis] >= minf(near, far) and foot[axis] <= maxf(near, far)
 
 func _begin(id: String, backwards: bool) -> void:
 	_reverse = backwards
