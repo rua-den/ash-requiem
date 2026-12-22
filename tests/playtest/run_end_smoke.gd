@@ -154,10 +154,35 @@ func _check_results_input(results: AshResultsScreen, menu_hits: Array, retry_hit
 	await _tap(KEY_J)
 	_check(menu_hits[0] == menu_start + 1 and retry_hits[0] == before,
 		"mapped J dispatches the focused Main Menu action, not Retry")
-	before = int(retry_hits[0])
+	await _check_pad_b(results, results.restart_button, results.retry_button, menu_hits, retry_hits)
+
+## B is also Dodge: however often it is mashed it only selects MAIN MENU, and A then confirms.
+func _check_pad_b(results: AshResultsScreen, main_menu: Button, other: Button, menu_hits: Array, retry_hits: Array) -> void:
 	var menu_before := int(menu_hits[0])
+	var retry_before := int(retry_hits[0])
+	other.grab_focus()
+	results.set("_shown_msec", Time.get_ticks_msec())
 	await _pad_tap(JOY_BUTTON_B)
-	_check(menu_hits[0] == menu_before + 1 and retry_hits[0] == before, "pad B goes back to the main menu")
+	_check(root.gui_get_focus_owner() == other, "pad B does nothing during the grace")
+	results.set("_shown_msec", Time.get_ticks_msec() - 1000)
+	for i in 6:
+		await _pad_tap(JOY_BUTTON_B)
+	_check(menu_hits[0] == menu_before and retry_hits[0] == retry_before and results.visible, "mashed pad B never leaves Results")
+	_check(root.gui_get_focus_owner() == main_menu, "pad B selects Main Menu")
+	await _pad_tap(JOY_BUTTON_A)
+	_check(menu_hits[0] == menu_before + 1 and retry_hits[0] == retry_before, "pad A then goes to the main menu")
+
+## A real death with B mashed from the last moment of the fight until well past the grace.
+func _check_mash_through_run_end(arena: Node) -> void:
+	arena.set("dead", false)
+	await _pad_tap(JOY_BUTTON_B)
+	arena.call("_on_player_died")
+	var until := Time.get_ticks_msec() + 1600
+	while Time.get_ticks_msec() < until:
+		await _pad_tap(JOY_BUTTON_B)
+	var results: AshResultsScreen = arena.get("results")
+	_check(current_scene == arena and results.visible, "mashing pad B through a death stays on its Results")
+	_check(root.gui_get_focus_owner() == results.restart_button, "Main Menu is selected, waiting for A")
 
 func _run() -> void:
 	IsolatedUserConfig.begin("run_end")
@@ -213,6 +238,9 @@ func _run() -> void:
 	results.show_results({"outcome": "VICTORY", "time": 3.0})
 	_check(wave_row.get_index() == wave_row.get_parent().get_child_count() - 1, "victory keeps the established stat order")
 	await _frames(2)
+	await _check_pad_b(results, results.menu_button, results.restart_button, menu_hits, retry_hits)
+	results.hide()
+	await _check_mash_through_run_end(arena)
 	IsolatedUserConfig.end()
 	print("RUN_END_SMOKE %s" % ("PASS" if _failures.is_empty() else "FAIL %d" % _failures.size()))
 	quit(0 if _failures.is_empty() else 1)

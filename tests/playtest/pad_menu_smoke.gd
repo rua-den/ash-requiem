@@ -77,6 +77,51 @@ func _words(node: Node) -> String:
 func _swap_button(picker: LoadoutPicker) -> Button:
 	return picker.find_child("Swap", true, false) as Button
 
+## Dodge moved off B, then Light Attack and later Switch Weapon bound to B: B still goes back everywhere.
+func _swapped_buttons() -> void:
+	var menu := current_scene
+	var attack_button := int(InputSettings.current_pad("attack").substr(1))
+	_check(InputSettings.set_pad_binding("dodge", JOY_BUTTON_DPAD_DOWN) == "" \
+		and InputSettings.set_pad_binding("attack", JOY_BUTTON_B) == "", "Light Attack takes B")
+	_check(await _seek("ENDLESS"), "swapped: d-pad reaches Endless")
+	await _pad(JOY_BUTTON_A)
+	_check(menu.character_select.visible, "swapped: A opens fighter select")
+	await _pad(JOY_BUTTON_B)
+	_check(not menu.character_select.visible and not menu.loadout_picker.visible, "swapped: B leaves fighter select, it does not pick")
+	_check(await _seek("ENDLESS"), "swapped: back on the menu")
+	_check(InputSettings.set_pad_binding("attack", attack_button) == "" \
+		and InputSettings.set_pad_binding("weapon_switch", JOY_BUTTON_B) == "", "Switch Weapon takes B")
+	await _pad(JOY_BUTTON_A)
+	await _pad(JOY_BUTTON_A)
+	await _pad(JOY_BUTTON_A)
+	var picker: LoadoutPicker = menu.loadout_picker
+	_check(picker.visible, "swapped: weapon slots open")
+	_check(_swap_button(picker).text.ends_with("SWAP SLOTS") and not _words(picker._hint_bar).to_lower().contains("swap"),
+		"no pad swap is advertised when B cannot swap (%s / %s)" % [_swap_button(picker).text, _words(picker._hint_bar)])
+	var before := picker.ids.duplicate()
+	await _pad(JOY_BUTTON_B)
+	_check(not picker.visible and picker.ids == before, "swapped: B goes back without swapping")
+	if menu.character_select.visible:
+		await _pad(JOY_BUTTON_B)
+	InputSettings.reset_to_defaults()
+
+## Pad B skips a film beat as Esc does; a B still held from before the film does nothing.
+func _intro_back() -> void:
+	await _button(JOY_BUTTON_B, true)
+	var intro: Node = (load("res://game/campaign/veyr_intro.tscn") as PackedScene).instantiate()
+	root.add_child(intro)
+	await _frames(10)
+	_check(intro.beat == 0 and not intro._transitioning, "a held B skips nothing")
+	await _button(JOY_BUTTON_B, false)
+	_check(intro.beat == 0, "nor does its release")
+	await _button(JOY_BUTTON_B, true)
+	await _frames(5)
+	_check(intro.beat == 1, "a fresh B skips the first beat")
+	await _button(JOY_BUTTON_B, false)
+	_check(intro.beat == 1, "one press skips one beat")
+	intro.queue_free()
+	await _frames(3)
+
 func _is_menu(scene: Node) -> bool:
 	return "character_select" in scene and scene.is_node_ready()
 
@@ -181,6 +226,9 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_A)
 	_check(await _await_scene(_is_menu), "back at the main menu")
 	_check(_focused() != null, "the menu has a focus again")
+
+	await _swapped_buttons()
+	await _intro_back()
 
 	IsolatedUserConfig.end()
 	print("PAD_MENU_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
