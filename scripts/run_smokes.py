@@ -17,6 +17,7 @@ Exit code is non-zero when anything fails.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -41,18 +42,41 @@ def _isolated_env(user_root: str) -> dict[str, str]:
     return env
 
 
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Kill the process we started and its children, by PID. On Windows the console wrapper's Godot child
+    survives a plain kill(), keeping the pipes and the user:// dir open."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    proc.kill()
+
+
 def run(godot: str, script: str, fixed_fps: bool = True) -> tuple[int, str, float]:
     start = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix="ash_smoke_") as user_root:
+    with tempfile.TemporaryDirectory(prefix="ash_smoke_", ignore_cleanup_errors=True) as user_root:
+        proc = subprocess.Popen(
+            [godot, "--headless", *(["--fixed-fps", "60"] if fixed_fps else []), "--path", str(ROOT), "--script", script],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+            env=_isolated_env(user_root), start_new_session=os.name != "nt",
+        )
         try:
-            proc = subprocess.run(
-                [godot, "--headless", *(["--fixed-fps", "60"] if fixed_fps else []), "--path", str(ROOT), "--script", script],
-                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_S,
-                env=_isolated_env(user_root),
-            )
-            code, out = proc.returncode, proc.stdout + proc.stderr
-        except subprocess.TimeoutExpired as exc:
-            code, out = 124, (exc.stdout or "") if isinstance(exc.stdout, str) else ""
+            stdout, stderr = proc.communicate(timeout=TIMEOUT_S)
+            code, out = proc.returncode, stdout + stderr
+        except subprocess.TimeoutExpired:
+            _kill_tree(proc)
+            code, out = 124, f"FAIL timed out after {TIMEOUT_S} s\n"
+            try:
+                stdout, stderr = proc.communicate(timeout=10)
+                out += stdout + stderr
+            except subprocess.TimeoutExpired:
+                out += "ERROR process tree did not close its output\n"
+        except BaseException:
+            _kill_tree(proc)
+            raise
     return code, out, time.monotonic() - start
 
 
