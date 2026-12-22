@@ -1,6 +1,8 @@
 extends RefCounted
 ## Owns only one stage's exit/boss state. No Campaign progress goes to the Lab profile.
 ## The two play spaces keep the production collision, controls, roster and combat director.
+const CausewayFork := preload("res://game/campaign/maps/causeway_fork.gd")
+const MAP_ONE_ENCOUNTER := preload("res://game/campaign/maps/map_one_encounter.tres")
 const MapOneArt := preload("res://game/campaign/maps/map_one_art.gd")
 const MapTwoArt := preload("res://game/campaign/maps/map_two_art.gd")
 const MapTwoBoss := preload("res://game/campaign/maps/map_two_boss.gd")
@@ -13,6 +15,7 @@ const CROSSING_TIME := 1.25
 var _arena: Node3D
 var _stage: int
 var _crossing := false
+var _fork: CausewayFork
 var _boss: Node
 var _boss_defeated := false
 
@@ -28,15 +31,21 @@ func build_art() -> void:
 	_arena.add_child(art)
 	if _stage == 1:
 		MapOneArt.build(art)
+		_fork = CausewayFork.new(_arena)
+		_fork.name = "CausewayFork"
+		art.add_child(_fork)
 	else:
 		MapTwoArt.build(art)
 
-func encounter_from(base: AshEncounterDef) -> AshEncounterDef:
-	return VeyrChapter.opening_encounter(base) if _stage == 1 else MAP_TWO_ENCOUNTER
+func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
+	return MAP_ONE_ENCOUNTER if _stage == 1 else MAP_TWO_ENCOUNTER
 
-## Special boss spawns only from its encounter data, after the adds. Never falls back
-## to an ordinary elite. Its separate PackedScene also keeps the enemy pools isolated.
+## The fork places Map I's ordinary patrol. Map II's boss is a separate PackedScene
+## spawned only after the adds; it never falls back to a pooled ordinary elite.
 func spawn_special(kind: StringName) -> bool:
+	if _stage == 1 and kind == &"grunt":
+		_arena.call("spawn_enemy", kind, _fork.next_guard_position())
+		return true
 	if _stage != 2 or kind != BOSS_KIND:
 		return false
 	_boss = _arena.call("_spawn_grunt", BOSS_SCENE, Vector3(0.0, 0.0, -8.75)) as Node
@@ -50,6 +59,8 @@ func spawn_special(kind: StringName) -> bool:
 	return true
 
 func note_death(enemy: Node) -> void:
+	if _fork != null:
+		_fork.sentry_down()
 	if _boss != null and enemy == _boss:
 		_boss_defeated = true
 
