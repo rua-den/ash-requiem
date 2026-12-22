@@ -37,13 +37,17 @@ func _run() -> void:
 	run.cleared_groups["05e"] = true
 	run.cleared_groups["06"] = true
 	run.chapter_complete = true
-	root.size = size
-	DisplayServer.window_set_size(size)
 	root.msaa_3d = Viewport.MSAA_4X
 	change_scene_to_file(VeyrChapter.MAP_TWO_SCENE)
 	await scene_changed
 	var arena := current_scene
 	for i in 20:
+		await process_frame
+	# After the arena has applied the saved display settings, which would otherwise win.
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(size)
+	root.size = size
+	for i in 6:
 		await process_frame
 	var scene: Node = arena._campaign_route._subdual
 	scene.set_physics_process(false)

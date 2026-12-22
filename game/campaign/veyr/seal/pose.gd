@@ -67,6 +67,37 @@ static func point_hand(skeleton: Skeleton3D, side: String, direction: Vector3, w
 	var to := from.slerp(direction.normalized(), weight).normalized()
 	turn(skeleton, "hand_" + side, Quaternion(from, to))
 
+## Takes the fingers of hand `side` over from the sampled clip by `weight`: `closed` 0 is a nearly flat hand,
+## 1 folds them towards the palm.
+static func curl(skeleton: Skeleton3D, side: String, closed: float, weight: float) -> void:
+	var hand := skeleton.find_bone("hand_" + side)
+	var thumb := skeleton.find_bone("thumb_01_" + side)
+	if weight <= 0.0 or hand < 0 or thumb < 0 or skeleton.find_bone("index_01_" + side) < 0:
+		return
+	var ahead := joint(skeleton, "middle_01_" + side) - joint(skeleton, "hand_" + side)
+	var across := joint(skeleton, "index_01_" + side) - joint(skeleton, "pinky_01_" + side)
+	var inward := ahead.cross(across).normalized()
+	if inward.dot(joint(skeleton, "thumb_02_" + side) - joint(skeleton, "hand_" + side)) < 0.0:
+		inward = -inward # the thumb rests on the palm's side of the hand
+	for finger: String in ["index", "middle", "ring", "pinky", "thumb"]:
+		var is_thumb := finger == "thumb"
+		var names: Array[String] = []
+		var sampled: Array[Quaternion] = []
+		for index in 3:
+			names.append("%s_%02d_%s" % [finger, index + 1, side])
+			var bone := skeleton.find_bone(names[index])
+			sampled.append(skeleton.get_bone_pose_rotation(bone))
+			skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+		var along := joint(skeleton, names[1]) - joint(skeleton, names[0])
+		var towards := inward + across.normalized() * -0.8 if is_thumb else inward
+		var axis := along.cross(towards).normalized()
+		for index in 3:
+			var full: float = [0.25, 0.5, 0.55][index] if is_thumb else [0.7, 1.0, 0.9][index]
+			turn(skeleton, names[index], Quaternion(axis, full * lerpf(0.1, 1.0, closed)))
+		for index in 3:
+			var bone := skeleton.find_bone(names[index])
+			skeleton.set_bone_pose_rotation(bone, sampled[index].slerp(skeleton.get_bone_pose_rotation(bone), weight))
+
 ## The far end of whatever rides hand `side` of this skinned mesh (the tip of a baked weapon), in hand space.
 static func held_tip(skeleton: Skeleton3D, body: MeshInstance3D, side: String, axis: Vector3) -> Vector3:
 	var hand := skeleton.find_bone("hand_" + side)
