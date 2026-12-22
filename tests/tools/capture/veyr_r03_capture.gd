@@ -45,7 +45,7 @@ func _run() -> void:
 			arena.camera_rig.teleport_to_floor(point.y)
 			await physics_frame
 			await physics_frame
-			motor.global_position.z -= 0.50
+			motor.global_position.z -= 3.5 if id == "06" else 0.50
 			motor.reset_physics_interpolation()
 			await _simulate(5)
 			arena.hud.flash("", 0.0)
@@ -55,22 +55,30 @@ func _run() -> void:
 				_press(&"jump", true)
 				await _simulate(14)
 				_press(&"jump", false)
+				print("JUMP ", id, " height=", arena.player._aerial.height())
 				if arena.player._aerial.height() < 0.4:
 					failures += 1
 				await _capture(id + "-jump", motor, route)
-				await _simulate(35)
-				_press(&"move_up", true)
+				# Wait for a grounded action window after the jump.
+				await _simulate(55)
+				for tick in 60:
+					if motor.is_on_floor() and not arena.player._aerial.airborne:
+						break
+					await _simulate(1)
+				_press(&"move_down", true)
 				_press(&"dodge", true)
-				await _simulate(4)
+				await _simulate(6)
+				print("DASH ", id, " ticks=", arena.player._dodge_left, " grounded=",motor.is_on_floor())
 				if arena.player._dodge_left <= 0:
 					failures += 1
 				_press(&"dodge", false)
-				_press(&"move_up", false)
+				_press(&"move_down", false)
 				await _capture(id + "-dash", motor, route)
 				await _simulate(28)
 			if id == "06":
 				route.field.boss.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})
 				await _simulate(185)
+				print("SEAL complete=",route.run.chapter_complete)
 				if not route.run.chapter_complete:
 					failures += 1
 				await _capture("seal", motor, route)
