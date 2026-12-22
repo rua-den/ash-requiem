@@ -39,14 +39,16 @@ nodes and Mastery ranks; there are no trial unlocks. The tutorial is also non-sc
 
 ## Campaign prototype
 
-**Campaign** opens Veyr, then **Kane Awakening**, then Stage 1 on the reused Lab arena.
-Both voiced movies are included in this branch and play directly in Godot 4.8 with F5.
-Each beat has an in-game still fallback if its movie cannot play. **Skip** / **Esc** advances the current scene; **Replay** restarts
-only that scene. The fight uses Kane's JawPinned skin and the actual single-slot Vesper from
-Armory. Lab choices stay untouched. Chapter I reuses the first authored Lab fight. Victory
-shows **Chapter Complete**; retry/replay returns directly to the fight. This prototype does
-not bank Cinders/Mastery, enter Lab/Endless boards, or save story progress. Practice and scored
-three-wave routes are unchanged. Smoke: `tests/playtest/veyr_campaign_smoke.gd`.
+Press F5 in Godot 4.8 and choose **Campaign**. The two included English-voiced films,
+**Veyr** and **Kane Awakening**, lead into **Map I: Veyr Causeway** with Kane JawPinned
+and Vesper. Follow either waystone or fight straight ahead. Defeating the three guards
+opens the passage to **Map II: Bellfoundry**. Two melee guards and a caster precede
+Varkhan; defeating him opens **Chapter Complete**.
+
+**Skip / Esc** skips only the current film. **Retry** after a defeat restarts the
+current map; **Replay Chapter** after victory starts both films again. Campaign
+does not overwrite Lab loadouts, award Cinders/Mastery, submit leaderboard records,
+or create a story save. See the [playable opening, controls and media](campaign/README.md#playable-opening).
 
 
 ## Common changes

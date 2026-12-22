@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AshEncounterDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/playtest/encounter/encounter_def.gd" id="1"]
+[ext_resource type="Script" path="res://game/playtest/encounter/wave_def.gd" id="2"]
+[ext_resource type="Script" path="res://game/playtest/encounter/spawn_group.gd" id="3"]
+
+[sub_resource type="Resource" id="sentry"]
+script = ExtResource("3")
+kind = &"grunt"
+
+[sub_resource type="Resource" id="patrol"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 2
+delay = 0.5
+stagger = 0.8
+trigger = 1
+
+[sub_resource type="Resource" id="causeway"]
+script = ExtResource("2")
+title = "MAP I  /  FOLLOW A WAYSTONE OR FIGHT STRAIGHT AHEAD"
+intro_delay = 0.6
+groups = Array[ExtResource("3")]([SubResource("sentry"), SubResource("patrol")])
+
+[resource]
+script = ExtResource("1")
+id = &"veyr_01"
+waves = Array[ExtResource("2")]([SubResource("causeway")])

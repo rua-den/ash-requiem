@@ -9,7 +9,6 @@ var souls: Array[Dictionary] = []
 ## True only during the short wind-up (the player is rooted then).
 var absorbing := false
 var absorb_start_tick := 0
-var _healed := 0.0
 var _next_id := 1
 var _ledger_used := false
 
@@ -18,7 +17,6 @@ func _init(p_tuning: AshSoulTuning = null) -> void:
 
 func reset() -> void:
 	souls.clear()
-	_healed = 0.0
 	absorbing = false
 	_next_id = 1
 	_ledger_used = false
@@ -126,40 +124,36 @@ func step(tick: int, pos: Vector3, pressed: bool, _held: bool, can_act: bool) ->
 ## The souls `souls_in_range` picks start their flight; arrival tick comes from distance and flight speed.
 func _launch(tick: int, pos: Vector3) -> void:
 	absorbing = false
-	if _in_flight() == 0:
-		_healed = 0.0
+	# Dictionaries are reference types: only souls from this press share this budget.
+	# The last arrival (or reset) releases it along with the soul records.
+	var budget: Dictionary[String, float] = {"healed": 0.0}
 	var pulled := souls_in_range(pos)
 	for soul in souls:
 		if int(soul["arrive_tick"]) >= 0 or not pulled.has(int(soul["id"])):
 			continue
 		var flight := ceili(_flat_distance(pos, soul["pos"]) / maxf(tuning.soul_flight_speed, 0.01) * 60.0)
+		soul["heal_budget"] = budget
 		soul["launch_tick"] = tick
 		soul["arrive_tick"] = tick + maxi(flight, tuning.min_flight_ticks)
-
-func _in_flight() -> int:
-	var n := 0
-	for soul in souls:
-		if int(soul["arrive_tick"]) >= 0:
-			n += 1
-	return n
 
 func _collect_arrivals(tick: int, out: Dictionary) -> void:
 	var keep: Array[Dictionary] = []
 	var ids: Array[int] = []
-	var value := 0
+	var heal := 0.0
 	var from_issen_kill := false
 	for soul in souls:
 		if int(soul["arrive_tick"]) >= 0 and tick >= int(soul["arrive_tick"]):
 			ids.append(int(soul["id"]))
-			value += int(soul["value"])
+			var budget: Dictionary[String, float] = soul["heal_budget"]
+			var credit := minf(float(soul["value"]) * tuning.heal_per_value, maxf(tuning.max_heal_per_absorb - budget["healed"], 0.0))
+			budget["healed"] += credit
+			heal += credit
 			from_issen_kill = from_issen_kill or bool(soul.get("issen_kill", false))
 		else:
 			keep.append(soul)
 	if ids.is_empty():
 		return
 	souls = keep
-	var heal := minf(float(value) * tuning.heal_per_value, maxf(tuning.max_heal_per_absorb - _healed, 0.0))
-	_healed += heal
 	# Pyre Ledger: heal-only bonus outside the per-absorb cap, once per wave.
 	var bonus := 0.0
 	if from_issen_kill and not _ledger_used and tuning.issen_kill_soul_heal > 0.0:

@@ -39,8 +39,7 @@ Choose **Campaign** to see Veyr, then Kane's awakening. Each film can be skipped
 individually. Both play spaces use the live Kane JawPinned (`kane_r4_graphite`)
 and Vesper. Neither map writes to the Lab selection, economy or records.
 
-1. **[Map I: Veyr Causeway](maps/map_one.tscn).** Defeat the three guards. The exit banner leads to
-   a fresh scene automatically; no menu, key prompt or new run is required.
+1. **[Map I: Veyr Causeway](maps/map_one.tscn).** Step onto **Aqueduct** (single teal trail) to draw the patrol along one bank, or **North Weir** (double bronze trail) to fight guards approaching from opposite piers. Both trails point to the same north arch. Each waystone has a short, optional inscription about the place and a clue to one of Varkhan's tells. You can ignore both: defeating the first sentry takes the direct North Weir approach. Waiting alone never selects a path. Defeat all three guards and the passage opens automatically; no menu, key prompt or new run is required.
 2. **[Map II: Bellfoundry](maps/map_two.tscn).** Fight two melee guards and one caster; only after
    all three are down does Varkhan enter. His defeat completes this opening.
 3. **Retry** on defeat starts the current map at full health with its encounter
@@ -48,6 +47,6 @@ and Vesper. Neither map writes to the Lab selection, economy or records.
    previous failures. **Replay Chapter** after victory starts both films again.
 
 To expand the maps, change their art builders independently of the combat
-director. Map II's guard composition, stagger timings and boss sequence live
+director. Map I's sentry and patrol timing is in [map_one_encounter.tres](maps/map_one_encounter.tres); its approaches and waystones live in [causeway_fork.gd](maps/causeway_fork.gd). Map II's guard composition, stagger timings and boss sequence live
 in [map_two_encounter.tres](maps/map_two_encounter.tres). These are prototype
 campaign maps; finishing them does not mark the separate Combat Lab phases PASS.

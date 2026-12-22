@@ -1,0 +1,146 @@
+extends Node3D
+## Two inlaid routes lead to the same arch. Walking onto a waystone chooses an
+## approach. Defeating the sentry directly takes the weir; waiting never chooses.
+## No input binding, physics barrier, profile write or per-frame callback.
+
+const AQUEDUCT := &"aqueduct"
+const WEIR := &"weir"
+const GATE := Vector3(0, 0, -10.4)
+const WEST_MARK := Vector3(-3.1, 0, 3.1)
+const WEIR_MARK := Vector3(3.1, 0, -3.1)
+const WEST_COLOR := Color("#75a69d")
+const WEIR_COLOR := Color("#bb9c6a")
+const CLEARANCE_SQ := 3.0 * 3.0
+
+var choice: StringName = &""
+var _arena: Node3D
+var _deployed: int = 0
+var _labels: Dictionary[StringName, Label3D] = {}
+var _tracks: Dictionary[StringName, StandardMaterial3D] = {}
+
+func _init(arena: Node3D) -> void:
+	_arena = arena
+
+func _ready() -> void:
+	_make_path(AQUEDUCT, WEST_COLOR,
+		[Vector3(-0.6, 0, 0.6), WEST_MARK, Vector3(-7.1, 0, 1.1), Vector3(-7, 0, -5.4), GATE])
+	_make_path(WEIR, WEIR_COLOR,
+		[Vector3(0.6, 0, -0.6), WEIR_MARK, Vector3(5.5, 0, -6.6), Vector3(3.8, 0, -8.5), GATE])
+
+func _make_path(id: StringName, tint: Color, points: PackedVector3Array) -> void:
+	var track := MeshInstance3D.new()
+	track.name = str(id) + "_inlay"
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = tint.darkened(0.21)
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Flat chevrons (not combat telegraphs); split bars distinguish the weir
+	# from the aqueduct without colour. Both tracks end at the North Weir arch.
+	for i: int in range(points.size() - 1):
+		var a: Vector3 = points[i]
+		var b: Vector3 = points[i + 1]
+		var forward := a.direction_to(b)
+		var side := Vector3.UP.cross(forward)
+		var count := maxi(1, roundi(a.distance_to(b) / 1.35))
+		for j: int in count:
+			var mid := a.lerp(b, (float(j) + 0.5) / float(count))
+			var nose := mid + forward * 0.27
+			_strip(s, nose, mid - forward * 0.19 + side * 0.29, 0.047)
+			_strip(s, nose, mid - forward * 0.19 - side * 0.29, 0.047)
+			if id == WEIR:
+				var tail := mid - forward * 0.32
+				_strip(s, tail - side * 0.23, tail + side * 0.23, 0.036)
+	track.mesh = s.commit()
+	track.material_override = mat
+	track.position.y = 0.034
+	track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(track)
+	_tracks[id] = mat
+
+	var signpost := Area3D.new()
+	signpost.name = str(id) + "_marker"
+	signpost.position = points[1]
+	signpost.collision_layer = 0
+	signpost.collision_mask = 2 # player Motor only; no blocking collider
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 1.18
+	cylinder.height = 4.0
+	shape.position.y = 1.8
+	shape.shape = cylinder
+	signpost.add_child(shape)
+	var label := Label3D.new()
+	label.name = "Waystone"
+	label.text = _title(id)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 48
+	label.pixel_size = 0.0062
+	label.outline_size = 9
+	label.modulate = tint.lightened(0.32)
+	label.outline_modulate = Color("#252a2c")
+	label.position = Vector3(0, 0.68, -0.65)
+	signpost.add_child(label)
+	_labels[id] = label
+	signpost.body_entered.connect(_entered.bind(id))
+	signpost.body_exited.connect(_exited.bind(id))
+	add_child(signpost)
+
+static func _strip(s: SurfaceTool, a: Vector3, b: Vector3, width: float) -> void:
+	var n := a.direction_to(b).cross(Vector3.UP) * width
+	for vertex: Vector3 in [a-n, a+n, b+n, a-n, b+n, b-n]:
+		s.add_vertex(vertex)
+
+static func _title(id: StringName) -> String:
+	return "AQUEDUCT" if id == AQUEDUCT else "NORTH WEIR"
+
+func _is_hero(body: Node3D) -> bool:
+	if not is_instance_valid(_arena) or not _arena.is_inside_tree():
+		return false
+	var player := _arena.get("player") as Node
+	return is_instance_valid(player) and player.get_node_or_null("Motor") == body
+
+func _entered(body: Node3D, id: StringName) -> void:
+	if not _is_hero(body) or _arena.get("dead") or _arena.get("finished"):
+		return
+	_choose(id)
+	if choice == id:
+		# Optional local inscriptions: no modal or HUD covering telegraphs.
+		_labels[id].text = "AQUEDUCT\nThe tide scored this stone.\nBell sweep: clear the ring." if id == AQUEDUCT \
+			else "NORTH WEIR\nCart ruts split at the piers.\nBell rush: step aside."
+
+func _exited(body: Node3D, id: StringName) -> void:
+	if _is_hero(body) and choice == id and is_instance_valid(_labels.get(id)):
+		_labels[id].text = _title(id)
+
+func _choose(id: StringName) -> void:
+	if choice != &"":
+		return
+	choice = id
+	var other: StringName = WEIR if choice == AQUEDUCT else AQUEDUCT
+	_labels[other].hide()
+	_tracks[other].albedo_color = _tracks[other].albedo_color.darkened(0.50)
+
+func sentry_down() -> void:
+	if _deployed == 1 and choice == &"":
+		_choose(WEIR)
+
+func next_guard_position() -> Vector3:
+	var preferred: Vector3
+	var reserve: Vector3
+	match _deployed:
+		0:
+			preferred = Vector3(-4.9, 0, -5.4)
+			reserve = Vector3(2.0, 0, -8.9)
+		1: # Aqueduct patrol files along one bank; weir guards flank from two piers.
+			preferred = Vector3(-8.7, 0, 1.5) if choice == AQUEDUCT else Vector3(-4.9, 0, -8.4)
+			reserve = Vector3(-4.0, 0, 7.0) if choice == AQUEDUCT else Vector3(-9.1, 0, -1.8)
+		_:
+			preferred = Vector3(-8.2, 0, -4.5) if choice == AQUEDUCT else Vector3(5.5, 0, -8.3)
+			reserve = Vector3(-0.5, 0, -9.1) if choice == AQUEDUCT else Vector3(9.4, 0, -1.0)
+	_deployed += 1
+	var motor := (_arena.get("player") as Node).get_node("Motor") as Node3D
+	var foot := motor.global_position
+	foot.y = 0.0
+	return reserve if foot.distance_squared_to(preferred) < CLEARANCE_SQ else preferred

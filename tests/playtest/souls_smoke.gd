@@ -55,6 +55,42 @@ func _scenario() -> Array:
 	log.append(r.souls.size())
 	return log
 
+## Two presses can be active at once: the wind-up ends before far souls arrive.
+func _check_overlapping_pulls() -> void:
+	var tuning := AshSoulTuning.new()
+	tuning.absorb_startup_ticks = 1
+	tuning.min_flight_ticks = 1
+	tuning.soul_flight_speed = 60.0 # one metre per tick
+	var r := AshSoulRules.new(tuning)
+	var first_near := r.spawn(Vector3.RIGHT, tuning.elite_value, 0)
+	var first_far := r.spawn(5.0 * Vector3.RIGHT, tuning.grunt_value, 0)
+	r.step(0, Vector3.ZERO, true, false, true)
+	r.step(1, Vector3.ZERO, false, false, true)
+	var result := r.step(2, Vector3.ZERO, false, false, true)
+	_check(result.ids == [first_near] and is_equal_approx(result.heal, tuning.max_heal_per_absorb), "first near soul spends that pull's whole heal budget")
+	var second_near := r.spawn(Vector3.RIGHT, tuning.grunt_value, 3)
+	var second_far := r.spawn(5.0 * Vector3.RIGHT, tuning.elite_value, 3)
+	r.step(3, Vector3.ZERO, true, false, true)
+	r.step(4, Vector3.ZERO, false, false, true)
+	result = r.step(5, Vector3.ZERO, false, false, true)
+	var grunt_heal := float(tuning.grunt_value) * tuning.heal_per_value
+	_check(result.ids == [second_near] and is_equal_approx(result.heal, grunt_heal), "new press heals independently while an old soul is still flying")
+	result = r.step(6, Vector3.ZERO, false, false, true)
+	_check(result.ids == [first_far] and is_zero_approx(result.heal), "old capped soul cannot spend the new pull's budget")
+	result = r.step(9, Vector3.ZERO, false, false, true)
+	_check(result.ids == [second_far] and is_equal_approx(result.heal, tuning.max_heal_per_absorb - grunt_heal), "second pull retains its own remaining budget")
+
+	# Both elites reach the player on tick 9, one from each uncapped press.
+	r.reset()
+	var a := r.spawn(8.0 * Vector3.RIGHT, tuning.elite_value, 0)
+	r.step(0, Vector3.ZERO, true, false, true)
+	r.step(1, Vector3.ZERO, false, false, true)
+	var b := r.spawn(5.0 * Vector3.RIGHT, tuning.elite_value, 3)
+	r.step(3, Vector3.ZERO, true, false, true)
+	r.step(4, Vector3.ZERO, false, false, true)
+	result = r.step(9, Vector3.ZERO, false, false, true)
+	_check(result.ids == [a, b] and is_equal_approx(result.heal, 2.0 * tuning.max_heal_per_absorb) and r.souls.is_empty(), "same-tick arrivals from two presses each receive their own cap")
+
 func _run() -> void:
 	SkillSandbox.use_requested_profile()
 	var tu := _tuning()
@@ -149,6 +185,8 @@ func _run() -> void:
 		pulled += int(sr["souls"])
 	_check(pulled == 8, "all 8 souls pulled (no per-absorb soul cap)")
 	_check(is_equal_approx(total, tu.max_heal_per_absorb), "heal capped at max_heal_per_absorb (%.1f)" % total)
+
+	_check_overlapping_pulls()
 
 	# --- live-soul cap never drops a soul in flight
 	r = AshSoulRules.new(tu)

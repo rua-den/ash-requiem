@@ -7,7 +7,6 @@ const MAP_ONE_SCENE := "res://game/campaign/maps/map_one.tscn"
 const ID := &"veyr_01"
 const FIGHTER_ID := &"ronin"
 const SKIN_ID := &"kane_r4_graphite"  # Current Kane R4 · JawPinned registry entry.
-const OBJECTIVE := "MAP I  /  VEYR  ·  SURVIVE THE RUINS"
 static var _opening_totals: Dictionary = {}
 
 static func reset_opening() -> void:
@@ -28,17 +27,6 @@ static func include_opening(summary: Dictionary) -> void:
 	var ranks := StyleConfig.new().rank_names
 	if ranks.find(String(_opening_totals.get("rank", "D"))) > ranks.find(String(summary.get("rank", "D"))):
 		summary["rank"] = _opening_totals["rank"]
-
-
-static func opening_encounter(base: AshEncounterDef) -> AshEncounterDef:
-	if base == null or base.waves.is_empty():
-		return base
-	var opening := AshEncounterDef.new()
-	opening.id = ID
-	var wave := base.waves[0].duplicate() as AshWaveDef
-	wave.title = OBJECTIVE
-	opening.waves.append(wave)
-	return opening
 
 ## Canon loadout for this chapter only. Neither registry's saved preferences are mutated.
 static func skin() -> SkinDef:
