@@ -8,15 +8,29 @@ var _records_before: PackedByteArray
 var _character_before: PackedByteArray
 var _loadout_before: PackedByteArray
 
+func _gui_key_event(code: Key, pressed: bool, echo: bool = false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = pressed
+	event.echo = echo
+	Input.parse_input_event(event)
+
 func _gui_key(code: Key) -> void:
 	for pressed: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.keycode = code
-		event.physical_keycode = code
-		event.pressed = pressed
-		Input.parse_input_event(event)
+		_gui_key_event(code, pressed)
 		await process_frame
 		await process_frame
+
+## Drive Godot's focus notifications explicitly in headless; the OS never
+## delivers the original key-up here. Only real GUI key events change a beat.
+func _refocus_with_echo(code: Key, app: bool) -> void:
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT if app else Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	await process_frame
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN if app else Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	_gui_key_event(code, true, true)
+	await process_frame
+	await process_frame
 
 func _scene(path: String, before_id: int = 0) -> Node:
 	for i in 360:
@@ -111,13 +125,19 @@ func _run() -> void:
 	_check(root.gui_get_focus_owner() == intro.skip_button, "Skip has visible keyboard focus")
 	await _gui_key(KEY_LEFT)
 	_check(root.gui_get_focus_owner() == intro.replay_button, "Replay is keyboard reachable")
-	await _gui_key(KEY_ENTER)
+	_gui_key_event(KEY_ENTER, true)
+	await process_frame
+	await process_frame
 	_check(is_instance_valid(intro) and current_scene == intro and intro.panel_index == 0, "Replay restarts intro without launching a second scene")
 	var intro_id := intro.get_instance_id()
+	await _refocus_with_echo(KEY_ENTER, true)
+	_check(is_instance_valid(intro) and current_scene == intro and intro.beat == 0,
+		"Application refocus does not turn a held Replay echo into a skip")
 	await _gui_key(KEY_ESCAPE)
+	_gui_key_event(KEY_ENTER, false)
 	_check(is_instance_valid(intro) and current_scene == intro and intro.beat == 1
-		and intro._chapter.text.contains("KANE AWAKENING"), "Veyr Skip advances only to Kane Awakening")
-	if not is_instance_valid(intro) or current_scene != intro:
+		and intro._chapter.text.contains("KANE AWAKENING"), "First fresh Escape after refocus advances only to Awakening")
+	if not is_instance_valid(intro) or current_scene != intro or intro.beat != 1:
 		_quit_clean()
 		return
 	intro._start_panels()
@@ -201,11 +221,19 @@ func _run() -> void:
 	if intro == null:
 		_quit_clean()
 		return
-	# The two movie skip keys remain independent; no chapter state is retained.
-	await _gui_key(KEY_ESCAPE)
-	await _gui_key(KEY_ESCAPE)
+	# Skip Veyr, omit its Escape key-up, and simulate losing window focus.
+	_gui_key_event(KEY_ESCAPE, true)
+	await process_frame
+	await process_frame
+	await _refocus_with_echo(KEY_ESCAPE, false)
+	_check(is_instance_valid(intro) and current_scene == intro and intro.beat == 1,
+		"Window refocus and a held Escape echo cannot skip Awakening")
+	await _gui_key(KEY_J)
 	arena = await _scene(VeyrChapter.MAP_ONE_SCENE)
-	_check(arena != null and _entry_snapshot(arena) == entry, "Replaying the two films yields a clean first map")
+	_gui_key_event(KEY_ESCAPE, false)
+	_check(arena != null and _entry_snapshot(arena) == entry and not arena.pause_menu.is_open()
+		and arena.player.action_runner.current_action == null,
+		"First fresh J after window refocus skips Awakening into clean first Map I without a latent attack or Pause")
 	if arena == null:
 		_quit_clean()
 		return
