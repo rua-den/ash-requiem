@@ -3,6 +3,7 @@ extends RefCounted
 ## The two play spaces keep the production collision, controls, roster and combat director.
 const CausewayFork := preload("res://game/campaign/maps/causeway_fork.gd")
 const MAP_ONE_ENCOUNTER := preload("res://game/campaign/maps/map_one_encounter.tres")
+const MAP_ONE_CLEAR_KILLS := 3
 const MapOneArt := preload("res://game/campaign/maps/map_one_art.gd")
 const MapTwoArt := preload("res://game/campaign/maps/map_two_art.gd")
 const MapTwoBoss := preload("res://game/campaign/maps/map_two_boss.gd")
@@ -31,7 +32,7 @@ func build_art() -> void:
 	_arena.add_child(art)
 	if _stage == 1:
 		MapOneArt.build(art)
-		_fork = CausewayFork.new(_arena)
+		_fork = CausewayFork.new(_arena, MAP_ONE_CLEAR_KILLS)
 		_fork.name = "CausewayFork"
 		art.add_child(_fork)
 	else:
@@ -74,7 +75,7 @@ func recover_fall(enemy: Node3D) -> void:
 func cleared() -> bool:
 	if _stage == 2:
 		return _boss_defeated and int(_arena.get("kills")) >= 4
-	if _crossing or int(_arena.get("kills")) < 3:
+	if _crossing or int(_arena.get("kills")) < MAP_ONE_CLEAR_KILLS:
 		return false
 	_crossing = true
 	var stats: AshRunStats = _arena.get("stats") as AshRunStats
