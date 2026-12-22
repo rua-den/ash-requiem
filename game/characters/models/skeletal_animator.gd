@@ -392,6 +392,13 @@ func _rig_drives_attack() -> bool:
 	var def: Variant = _player.call("active_weapon")
 	return def != null and bool(def.get("rig_drives_attack"))
 
+## An optional matched hand socket for a reviewed character/weapon pair.
+func has_reviewed_weapon_grip() -> bool:
+	return false
+
+func reviewed_weapon_grip(_left: bool) -> Transform3D:
+	return Transform3D.IDENTITY
+
 ## Optional Lab clip spec element 3 marks the artist's first-contact frame.
 static func _first_active_clip(spec: Array) -> bool:
 	return spec.size() > 3 and bool(spec[3])
@@ -435,7 +442,10 @@ func _attack(label: String) -> void:
 	if phase_locked_lab_motion or _first_active_clip(spec):
 		if fresh:
 			_play(clip, K_ATTACK, 0.0, true, _attack_entry_blend(current_clip, action_id))
-		var sample := AshAnimTuning.lab_attack_fraction(elapsed, strike_t, total, strike, end) * length
+		# Element 4 optionally starts at a slice within the same continuous
+		# artist clip. Keep phase sampling relative to that slice's origin.
+		var start := float(spec[4]) if spec.size() > 4 else 0.0
+		var sample := (start + AshAnimTuning.lab_attack_fraction(elapsed, strike_t, total, strike - start, end - start)) * length
 		if fresh or not is_equal_approx(elapsed, _last_elapsed):
 			# Pose-only seek from the runner. No animation events, root motion,
 			# or second clock to catch up (including when hitstop freezes time).

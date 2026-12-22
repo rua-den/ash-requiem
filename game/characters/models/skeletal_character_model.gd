@@ -242,7 +242,8 @@ func is_neutral_carry_pose() -> bool:
 ## Calibrated weapon axis at the wrist, independent of skeleton scale.
 func weapon_grip_basis(left: bool) -> Basis:
 	var attachment: BoneAttachment3D = offhand_attachment if left else hand_attachment
-	return _hand_transform(attachment, _grip).basis if is_instance_valid(attachment) else Basis.IDENTITY
+	var grip := animator.reviewed_weapon_grip(left) if animator != null and animator.has_reviewed_weapon_grip() else _grip
+	return _hand_transform(attachment, grip).basis if is_instance_valid(attachment) else Basis.IDENTITY
 
 ## Anatomical palm origin for grips whose mesh is authored around a closed fist.
 func palm_position(left: bool) -> Vector3:
@@ -252,6 +253,8 @@ func palm_position(left: bool) -> Vector3:
 	if not is_instance_valid(attachment) or not attachment.is_inside_tree():
 		return global_position
 	var palm_local: Vector3 = _left_palm if left else _right_palm
+	if animator != null and animator.has_reviewed_weapon_grip():
+		palm_local = animator.reviewed_weapon_grip(left).origin
 	return attachment.global_transform * palm_local
 
 ## Extra wearable anchors read the final pose after skeleton modifiers.
