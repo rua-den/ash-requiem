@@ -25,7 +25,9 @@ const ROLE_NAMES: Array[String] = ["MAIN WEAPON", "SECOND · OPTIONAL"]
 
 var ids: Array[StringName] = [&"", &""]
 var preview: AshPreviewPanel
+## The card shown now (a cached page of `_pages`).
 var sheet: VBoxContainer
+var _pages: AshSheetPages
 var _centre: VBoxContainer
 var _slot_buttons: Array[Button] = []
 var _confirm: Button
@@ -116,9 +118,9 @@ func _init() -> void:
 	scroll.name = "SheetScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sheet_panel.add_child(scroll)
-	sheet = VBoxContainer.new()
-	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(sheet)
+	_pages = AshSheetPages.new()
+	scroll.add_child(_pages)
+	sheet = _pages
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
@@ -336,6 +338,7 @@ func _open_saved() -> void:
 	_equipped = ids.duplicate()
 	_staged_id = &""
 	_sheet_key = ""
+	_pages.clear()  # the comparisons follow the loadout saved now
 	_mode_label.text = PlaytestSession.mode_title(PlaytestSession.mode)
 	_mode_label.visible = _run_mode
 	_build_strip()
@@ -344,6 +347,7 @@ func _open_saved() -> void:
 	_ensure_preview()
 	preview.sync_view()
 	_refresh()
+	_queue_cards()
 	_slot_buttons[0].grab_focus()
 
 func _close() -> void:
@@ -411,31 +415,38 @@ func _refresh_preview() -> void:
 	if key == _sheet_key:
 		return
 	_sheet_key = key
-	for child in sheet.get_children():
-		sheet.remove_child(child)
-		child.queue_free()
-	if id == &"":
-		_fill_empty_sheet()
-	else:
-		var saved := _equipped[_active_slot]
-		var equipped := WeaponRegistry.get_def(saved) if saved != &"" else null
-		var status := "Equipped in this slot" if saved == id else ("This slot was empty" if saved == &"" else "")
-		AshWeaponSheet.fill(sheet, def, equipped, status, SHEET_WIDTH - 40.0)
+	sheet = _pages.show_page(key, _fill_card.bind(_active_slot, id))
 	if is_inside_tree():
 		sheet.modulate.a = 0.25
 		create_tween().tween_property(sheet, "modulate:a", 1.0, 0.15)
 
-func _fill_empty_sheet() -> void:
-	sheet.add_child(AshStatWidgets.label("No second weapon", 28, AshUiTheme.INK, true))
+func _fill_card(page: VBoxContainer, slot: int, id: StringName) -> void:
+	if id == &"":
+		_fill_empty_sheet(page)
+		return
+	var saved := _equipped[slot]
+	var equipped := WeaponRegistry.get_def(saved) if saved != &"" else null
+	var status := "Equipped in this slot" if saved == id else ("This slot was empty" if saved == &"" else "")
+	AshWeaponSheet.fill(page, WeaponRegistry.get_def(id), equipped, status, SHEET_WIDTH - 40.0)
+
+## The other weapons of both slots are built one per idle frame, so browsing to them costs nothing.
+func _queue_cards() -> void:
+	for slot: int in [_active_slot, 1 - _active_slot]:
+		for id in _slot_options(slot):
+			if id != &"":
+				_pages.queue_page("%s/%d/%s" % [id, slot, id], _fill_card.bind(slot, id))
+
+func _fill_empty_sheet(page: VBoxContainer) -> void:
+	page.add_child(AshStatWidgets.label("No second weapon", 28, AshUiTheme.INK, true))
 	var text := AshStatWidgets.label("You can fight with one weapon. A second one lets you switch mid-combo.", 14, AshUiTheme.MUTED)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = SHEET_WIDTH - 40.0
-	sheet.add_child(text)
+	page.add_child(text)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.add_child(AshStatWidgets.label("Switch weapon", 13, AshUiTheme.INK))
 	row.add_child(AshWeaponSheet.bindings(["weapon_switch"]))
-	sheet.add_child(row)
+	page.add_child(row)
 
 ## One tile per weapon under the stage (mouse shortcut and overview): the badge says which slot holds it.
 func _build_strip() -> void:
