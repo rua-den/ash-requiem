@@ -8,7 +8,7 @@ const WEIR: Array[String] = ["B1", "B2", "B3", "B4"]
 const COURT: Array[String] = ["04a", "04b", "04c"]
 const FOUNDRY: Array[String] = ["05a", "05b", "05c", "05d", "05e", "06"]
 const VAULT := "K"
-const KINDS: Array[String] = ["G", "C", "S", "H", "V"]
+const KINDS: Array[String] = ["G", "C", "S", "H", "V", "A"]
 
 @export var groups: Dictionary[String, Array] = {}
 @export var landmarks: Dictionary[String, Array] = {}
