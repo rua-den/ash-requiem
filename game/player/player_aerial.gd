@@ -36,6 +36,7 @@ var _launcher_instance := -1
 var _launcher_last_running_tick := -1000
 var _launcher_hit_tick := -1000
 var _launcher_jump_queued := false
+var _floor_y := 0.0
 var _marker: AshGroundMarker
 var _jump_press_tick := -1000
 var _jump_used := false
@@ -50,7 +51,7 @@ func _init(player: Object, p_tuning: AshAerialTuning = null, p_jump_tuning: AshJ
 
 ## Height of the player above standing height (0 on the ground).
 func height() -> float:
-	return maxf(_p.motor.global_position.y - STAND_HEIGHT, 0.0)
+	return maxf(_p.motor.global_position.y - _floor_y - STAND_HEIGHT, 0.0)
 
 func snapshot() -> Dictionary:
 	return {"airborne": airborne, "height": height(), "slam_active": slam_active, "hang_ticks": hang_ticks, "air_hits": air_hits, "air_budget": _budget(), "jumping": jumping, "vertical_velocity": _p.motor.velocity.y}
@@ -146,7 +147,7 @@ func _latch_dive(action: CombatAction, instance: int) -> void:
 	motor.facing = aim
 	var drop := height()
 	dive_landing_position = motor.global_position + dive_direction * (drop / tan(deg_to_rad(dive_pitch_degrees))) if dive_pitch_degrees < 89.5 else motor.global_position
-	dive_landing_position.y = STAND_HEIGHT
+	dive_landing_position.y = _floor_y + STAND_HEIGHT
 	dives += 1
 	_p.aerial_event.emit(&"dive_start", {"pitch": dive_pitch_degrees, "direction": dive_direction, "landing": dive_landing_position})
 
@@ -176,6 +177,7 @@ func decide(dir: Vector3) -> Variant:
 	var fresh_jump := _pull_presses(tick)
 	var motor: AshPlayerMotor = _p.motor
 	if motor.is_on_floor():
+		_floor_y = motor.global_position.y - STAND_HEIGHT if PlaytestSession.is_campaign() else 0.0
 		_slam_press_tick = -1000
 		_last_ground_tick = tick
 		_jump_used = false
@@ -330,7 +332,7 @@ func after_motor_step() -> void:
 			_marker = AshGroundMarker.attach(_p as Node3D, tuning)
 		# A diagonal dive marks where it will land (ahead), not the ground under the player.
 		var mark_at := dive_landing_position if slam_active and dive_pitch_degrees > 0.0 and dive_pitch_degrees < 89.5 and _dive_latched_instance >= 0 else motor.global_position
-		_marker.show_at(mark_at, height())
+		_marker.show_at(mark_at, height(), _floor_y)
 	_last_vy = motor.velocity.y
 
 func _takeoff() -> void:

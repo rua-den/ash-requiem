@@ -13,6 +13,7 @@ func verify_orders(vault: bool) -> void:
 		if not await _order(order, vault):
 			_check(false, "Incomplete route " + order)
 			break
+	await Journey.cleanup(self)
 	DirAccess.remove_absolute(VeyrChapter.save_path)
 	VeyrChapter.reset_opening()
 	VeyrChapter.save_path = VeyrChapter.Run.DEFAULT_SAVE_PATH

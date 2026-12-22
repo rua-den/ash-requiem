@@ -1271,6 +1271,18 @@ func _issen_destination(kind: String, origin: Vector3, gap: float, through: Vect
 	if kind != "true":
 		return origin + through * maxf(gap - 1.0, 0.0)
 	var travel := gap + ISSEN_BEHIND_M
+	if PlaytestSession.is_campaign():
+		# The local sweep blocks walls. Check ground along the path as well,
+		# since a ramp edge or broken bridge has no Lab-style perimeter.
+		var space := motor.get_world_3d().direct_space_state
+		var samples := ceili(travel / 0.35)
+		for i in range(1, samples + 1):
+			var at := origin + through * (travel * i / samples)
+			var ray := PhysicsRayQueryParameters3D.create(at, at - Vector3.UP * 1.65, 1)
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or hit.normal.y < 0.70:
+				return origin + through * (travel * (i - 1) / samples)
+		return origin + through * travel
 	for axis: int in [Vector3.AXIS_X, Vector3.AXIS_Z]:
 		if not is_zero_approx(through[axis]):
 			var edge := ISSEN_ARENA_CENTER_LIMIT if through[axis] > 0.0 else -ISSEN_ARENA_CENTER_LIMIT

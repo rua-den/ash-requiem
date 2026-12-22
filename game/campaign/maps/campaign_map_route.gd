@@ -70,6 +70,7 @@ func place_player(motor: CharacterBody3D) -> Vector3:
 	return motor.global_position
 
 func start() -> void:
+	_refresh_inputs()
 	field = Field.new(_arena, layout, run)
 	var overlay := CanvasLayer.new()
 	overlay.name = "ChapterObjective"
@@ -81,14 +82,15 @@ func start() -> void:
 	_hint.add_theme_color_override("font_color", Color("#ffe5b5"))
 	_hint.add_theme_constant_override("outline_size", 6)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_hint.offset_top = 86
+	_hint.offset_top = 27
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_checkpoint = run.checkpoint
+	_arena.hud.center_label.add_theme_font_size_override("font_size", 27)
 	_refresh()
 	if run.chapter_complete:
 		_begin_outro()
 	elif _stage == 2:
-		_arena.hud.flash("BELLFOUNDRY  /  STEP ASIDE ON THE RUSH  ·  CLEAR THE BELL RING", 3.0)
+		_arena.hud.flash("BELLFOUNDRY  /  DODGE THE RUSH AND RING", 3.0)
 	else:
 		_arena.hud.flash("VEYR  /  FOLLOW THE ASHEN FOOTPRINTS" if _checkpoint == "CP0" else "VEYR  /  " + _checkpoint, 2.0)
 
@@ -106,17 +108,44 @@ func _refresh() -> void:
 		_checkpoint = run.checkpoint
 		_arena.hud.flash("CHECKPOINT  /  " + _checkpoint, 1.5)
 
+# Campaign-only interaction. Preserve existing Lab bindings, including legacy
+# custom controls. Pick a free input and display its actual name after rebinding.
+var _input_revision := -1
+var _key := KEY_G
+var _pad := JOY_BUTTON_DPAD_DOWN
+var _prompt := ""
+
+func _refresh_inputs() -> void:
+	_input_revision = InputSettings.revision
+	for key: int in [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]:
+		if InputSettings.key_conflict("", key).is_empty():
+			_key = key as Key
+			break
+	_pad = JOY_BUTTON_INVALID
+	_prompt = OS.get_keycode_string(_key)
+	for button: int in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]:
+		var id := "b%d" % button
+		if InputSettings.pad_conflict("", id).is_empty():
+			_pad = button as JoyButton
+			_prompt += " / " + InputSettings.pad_text(id)
+			break
+
 func advance(delta: float) -> void:
 	if _crossing:
 		return
-	var down := Input.is_physical_key_pressed(KEY_G) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT)
+	if _input_revision != InputSettings.revision:
+		_refresh_inputs()
+	var down := Input.is_physical_key_pressed(_key)
+	if _pad != JOY_BUTTON_INVALID:
+		for device in Input.get_connected_joypads():
+			down = down or Input.is_joy_button_pressed(device, _pad)
 	var pressed := down and not _pressed
 	_pressed = down
 	if not field.error.is_empty():
 		_hint.text = field.error
 		return
 	if not _pending.is_empty() or _blocked:
-		_hint.text = "SAVE FAILED   /   G or D-pad left to retry"
+		_hint.text = "SAVE FAILED   /   %s to retry" % _prompt
 		if pressed:
 			_retry_write()
 		return
@@ -134,7 +163,7 @@ func advance(delta: float) -> void:
 	passages.show_nearby(foot)
 	var nearest := _nearby(foot)
 	if not nearest.is_empty() and run.active_group.is_empty():
-		_hint.text = "G  /  D-pad left    ·    " + NAMES[nearest]
+		_hint.text = _prompt + "    ·    " + NAMES[nearest]
 		if pressed:
 			interact(nearest)
 	else:
@@ -201,6 +230,11 @@ func interact(id: String) -> bool:
 func _objective() -> String:
 	var clear := run.cleared_groups
 	if run.active_group != "":
+		if field.is_reverse():
+			if run.active_group == "A4":
+				return "Use the pillar to block the caster’s shot"
+			if run.active_group == "B4":
+				return "Sidestep the shield rush and strike from behind"
 		match run.active_group:
 			"A1", "05a": return "Take cover behind a pillar"
 			"B1": return "Dodge the shield rush and strike from behind"
@@ -275,7 +309,7 @@ func _begin_outro() -> void:
 	_arena.add_child(subdual)
 	subdual.play(_arena, layout, field.boss)
 	_outro_left = subdual.LENGTH
-	_hint.text = "SEAL I   /   Varkhan lowers the standard     ·     G to skip"
+	_hint.text = "SEAL I   /   Varkhan lowers the standard     ·     %s to skip" % _prompt
 
 func _finish_outro() -> void:
 	_blocked = not run.mark_outro_seen()

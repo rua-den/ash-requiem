@@ -39,7 +39,7 @@ func fly(host: Node3D, delta: float, move: Callable) -> bool:
 ## Shows the ground marker under an airborne body, hides it otherwise.
 func update_marker(host: Node3D) -> void:
 	if body.airborne:
-		AshGroundMarker.attach(host, body.tuning).show_at(host.global_position, body.height)
+		AshGroundMarker.attach(host, body.tuning).show_at(host.global_position, body.height, host.get_meta(&"veyr_ground", 0.0))
 	else:
 		var marker := host.get_node_or_null(AshGroundMarker.NODE_NAME) as AshGroundMarker
 		if marker != null:

@@ -104,3 +104,23 @@ func forge(vault: bool) -> bool:
 		return false
 	await enter("06")
 	return route.run.active_group == "06"
+
+static func cleanup(tree: SceneTree) -> void:
+	if is_instance_valid(tree.current_scene):
+		tree.current_scene.queue_free()
+	await tree.process_frame
+	await tree.process_frame
+	# Detached hit effects remain in their process-wide pool once their scene frees.
+	for free_list: Array in AshHitSpark._pool.values():
+		for spark: Node in free_list:
+			if is_instance_valid(spark) and not spark.is_inside_tree():
+				spark.free()
+	AshHitSpark._pool.clear()
+	for burst: Node in AshBurst._pool:
+		if is_instance_valid(burst) and not burst.is_inside_tree():
+			burst.free()
+	AshBurst._pool.clear()
+	for steam: Node in AshStatusFx._steam_pool:
+		if is_instance_valid(steam) and not steam.is_inside_tree():
+			steam.free()
+	AshStatusFx._steam_pool.clear()

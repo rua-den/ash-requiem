@@ -49,12 +49,12 @@ func _ready() -> void:
 	add_child(_mesh)
 
 ## Call every frame the owner is alive. `height` is metres above the ground; below the minimum the marker hides.
-func show_at(ground_xz: Vector3, height: float) -> void:
+func show_at(ground_xz: Vector3, height: float, floor_y: float = 0.0) -> void:
 	var show := height >= _min_height
 	visible = show
 	if not show:
 		return
-	global_position = Vector3(ground_xz.x, GROUND_LIFT, ground_xz.z)
+	global_position = Vector3(ground_xz.x, floor_y + GROUND_LIFT, ground_xz.z)
 	var k := clampf(height / HEIGHT_FADE_M, 0.0, 1.0)
 	if _mesh != null:
 		var s := lerpf(1.35, 0.7, k)

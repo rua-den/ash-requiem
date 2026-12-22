@@ -1,4 +1,5 @@
 extends SceneTree
+const Journey := preload("res://tests/playtest/support/veyr_journey.gd")
 ## Render the production map, player and HUD on Linux, with no disk-backed chapter.
 ## godot --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 \
 ##   --script tests/tools/capture/veyr_r03_capture.gd
@@ -48,6 +49,7 @@ func _run() -> void:
 			motor.reset_physics_interpolation()
 			for frame in 5:
 				await physics_frame
+			arena.hud.flash("", 0.0)
 			for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 				root.size = size
 				await process_frame
@@ -63,6 +65,7 @@ func _run() -> void:
 				if not ok or image.save_png(file) != OK:
 					failures += 1
 				print("VIEW ", file, " ", image.get_size(), " hero=", center, " frame_ms=", elapsed / 1000.0, " group=", route.run.active_group)
+	await Journey.cleanup(self)
 	quit(failures)
 
 func _prepare(run, id: String) -> void:

@@ -232,6 +232,13 @@ func _raise_checkpoint(id: String) -> void:
 ## checkpoint remains available after traversing back to an earlier area.
 func retry_checkpoint() -> String:
 	retreat()
+	return local_checkpoint()
+
+## The station and garden consume the same durable seal, including on replay.
+func exit_unlocked(destination: String) -> bool:
+	return destination in ["station", "garden"] and has_entitlement(SEAL_I)
+
+func local_checkpoint() -> String:
 	if current_map == 2:
 		if cleared_groups.has("05e"):
 			return "CP2"

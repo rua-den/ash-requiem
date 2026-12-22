@@ -90,6 +90,7 @@ func _run() -> void:
 	_check(result["boss_subdued"] and result["seal_awarded"] and run.has_entitlement(Run.SEAL_I), "correct active Varkhan earns one Seal I")
 	run = _reload(false)
 	_check(run.chapter_complete and not run.outro_seen and run.has_entitlement(Run.SEAL_I), "seal commits before the outro")
+	_check(run.exit_unlocked("station") and run.exit_unlocked("garden"), "both future exits before outro")
 	_check(not run.record_death(Run.BOSS_ACTOR, old_attempt)["accepted"], "old death cannot grant a second seal")
 	_check(run.mark_outro_seen(), "view or skip records the outro afterward")
 	run = _reload(false)
@@ -97,6 +98,7 @@ func _run() -> void:
 	_check(run.start_new() and run.run_id != first_id and not run.opening_complete, "replay creates a fresh run")
 	run = _reload(false)
 	_check(run.has_entitlement(Run.SEAL_I) and not run.chapter_complete, "replay retains ownership without auto-completing chapter")
+	_check(run.exit_unlocked("station") and run.exit_unlocked("garden"), "permanent exit access")
 	_check(not run.has_soul_credit(actor) and run.opened_chests.is_empty(), "replay resets attempt credits and individual chest state")
 	run.complete_opening()
 	for id: String in Data.START:

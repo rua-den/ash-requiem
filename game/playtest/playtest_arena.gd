@@ -484,7 +484,7 @@ func _finish(outcome: String) -> void:
 		_last_summary["campaign_stage"] = campaign_stage
 		if campaign_stage == 2:
 			VeyrChapter.include_opening(_last_summary)
-		_last_summary["checkpoint"] = _campaign_route.run.checkpoint
+		_last_summary["checkpoint"] = _campaign_route.run.local_checkpoint()
 		_last_summary["kills"] = _campaign_route.unique_kills()
 	_present_results_deferred()
 

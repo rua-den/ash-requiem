@@ -72,6 +72,9 @@ func tick(foot: Vector3) -> void:
 			bolts += 1
 	_arena.director.reserved_threats = bolts
 
+func is_reverse() -> bool:
+	return _reverse
+
 func _check_entry(foot: Vector3) -> void:
 	for id in _groups:
 		if _run.cleared_groups.has(id):
@@ -116,7 +119,8 @@ func _begin(id: String, backwards: bool) -> void:
 	_arena.player.begin_wave()
 	_arena.souls.begin_wave()
 	_arena.director.reset()
-	_arena.director.max_attackers = 1 if id in ["01a", "01b", "A1", "B1", "05a", "05b", "05d", "06"] else 2
+	var teaching := backwards and id in ["A4", "B4"]
+	_arena.director.max_attackers = 1 if teaching or id in ["01a", "01b", "A1", "B1", "05a", "05b", "05d", "06"] else 2
 	if id == "05b":
 		_demonstrating = true
 		_hazard.start_demo()
@@ -188,6 +192,8 @@ func _advance_batch() -> void:
 		body.remove_meta(&"teaching_cover")
 	if group in ["A1", "05a"]:
 		body.set_meta(&"teaching_cover", _layout.point("pillar_a" if group == "A1" else "pillar_forge"))
+	elif group == "A4" and _reverse and actor.kind == "C":
+		body.set_meta(&"teaching_cover", _layout.point("pillar_a_reverse"))
 	if actor.kind == "V":
 		boss = body
 	elif group == "05d" and actor.kind == "S":

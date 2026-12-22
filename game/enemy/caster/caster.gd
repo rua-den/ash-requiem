@@ -1,6 +1,6 @@
 class_name AshCaster
 extends AshTargetCandidate
-## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), signals a shot, then launches a slow straight ash bolt. Attacks on its own cooldown, not the melee token.
+## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), signals a shot, then launches a slow straight ash bolt. Uses its own cooldown and shares the Campaign threat budget.
 ## Public API mirrors AshGrunt so the arena and enemy pool treat both the same.
 
 signal died(caster)
@@ -262,6 +262,8 @@ func _player_position() -> Variant:
 	return foot
 
 func _end_attack() -> void:
+	if has_meta(&"veyr_ground") and _director != null:
+		_director.release_token(self)
 	if telegraph != null:
 		telegraph.visible = false
 
@@ -305,11 +307,16 @@ func _physics_process(delta: float) -> void:
 					move = _locomotion(dir, dist, pos) * speed_mult
 				_face(dir, delta)
 				if _cooldown <= 0.0 and dist <= tuning.attack_max_range:
-					_begin_windup(dir)
+					if not has_meta(&"veyr_ground") or _director == null or _director.request_token(self):
+						_begin_windup(dir)
 		State.WINDUP:
 			_timer += delta
 			if live and _timer < tuning.windup_seconds * tuning.aim_lock_fraction:
 				_aim = dir # tracks early, then locks so a sidestep beats it
+			if has_meta(&"teaching_cover"):
+				_aim = (get_meta(&"teaching_cover") as Vector3) - global_position
+				_aim.y = 0.0
+				_aim = _aim.normalized()
 			_face(_aim, delta)
 			_update_telegraph()
 			if _timer >= tuning.windup_seconds:
@@ -383,6 +390,11 @@ func _fire() -> void:
 	front = front.normalized()
 	var from := global_position + front * 0.6
 	last_bolt = AshCasterBolt.spawn(get_parent(), self, _player, from, front, tuning, _arena_radius)
+	# Transfer the same threat slot to the projectile before another enemy
+	# can request it this physics tick. The field recounts living bolts next tick.
+	if has_meta(&"veyr_ground") and _director != null:
+		_director.release_token(self)
+		_director.reserved_threats += 1
 	bolts_fired += 1
 	last_attack_result = "fired"
 
