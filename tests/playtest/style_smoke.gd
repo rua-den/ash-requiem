@@ -178,6 +178,7 @@ func _run() -> void:
 	_check(capped.breakdown().size() == capped.config.log_limit, "breakdown log is bounded")
 
 	# P6-F02 anti-exploit proofs.
+	_check_issen_kill_credit()
 	var top := StyleConfig.new().rank_names.size() - 1
 	var spam := StyleMeter.new()
 	var spam_best := 0
@@ -234,6 +235,33 @@ func _run() -> void:
 
 	print("STYLE_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
+
+## The death notification is synchronous: kill Style is posted before the Issen that caused it.
+func _check_issen_kill_credit() -> void:
+	var cfg := StyleConfig.new()
+	var counter_kills: Array[StringName] = [&"issen_true", &"issen_deflect", &"issen_execute"]
+	for cause: StringName in counter_kills:
+		var waiting := StyleMeter.new(cfg)
+		var kill := waiting.record(&"kill", cause)
+		_check(_near(kill["base"], cfg.event_weights[&"kill"]) and kill["move"] == &"kill",
+			"%s still gets ordinary kill credit" % cause)
+		var strike := waiting.record(&"issen_true")
+		_check(_near(strike["issen"], cfg.issen_passive_scale), "%s cannot prime its own Issen" % cause)
+		waiting.advance(1)
+		_check(_near(waiting.record(&"issen_chain")["issen"], cfg.issen_passive_scale),
+			"%s cannot prime the next defensive link either" % cause)
+
+	var active := StyleMeter.new(cfg)
+	active.record(&"hit", &"light_opener_hit")
+	active.advance(cfg.issen_active_window_ticks)
+	active.record(&"kill", &"issen_true")
+	_check(_near(active.record(&"issen_true")["issen"], 1.0), "real recent offense still earns full Issen")
+	active.advance(1)
+	_check(_near(active.record(&"issen_true")["issen"], cfg.issen_passive_scale),
+		"counter kill does not extend the genuine offense window")
+	var ordinary := StyleMeter.new(cfg)
+	ordinary.record(&"kill", &"heavy_finish_hit")
+	_check(_near(ordinary.record(&"issen_true")["issen"], 1.0), "a non-Issen kill still counts as activity")
 
 
 ## Compare only acceleration: all three meters replay the same authored scoring history.
