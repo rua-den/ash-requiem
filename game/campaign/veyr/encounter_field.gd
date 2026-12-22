@@ -84,8 +84,8 @@ func _check_entry(foot: Vector3) -> void:
 		var crossed := _past(id, backwards, foot) and not _past(id, backwards, _previous) \
 			and _in_lane(id, backwards, foot)
 		# A crossing made while locked still counts if the unlock finds the player
-		# inside that group's area. A real crossing replaces the remembered one.
-		if _refused.has(id) and not _in_area(id, _refused[id], foot):
+		# still beyond the line. A real crossing replaces the remembered one.
+		if _refused.has(id) and not _holds(id, _refused[id], foot):
 			_refused.erase(id)
 		if not crossed:
 			if not _refused.has(id):
@@ -121,12 +121,13 @@ func _in_lane(id: String, backwards: bool, foot: Vector3) -> bool:
 		width = 20.0
 	return absf(offset.x) <= width
 
-## In lane, between the group's two threshold markers.
-func _in_area(id: String, backwards: bool, foot: Vector3) -> bool:
-	var axis := Vector3.AXIS_X if id == "K" else Vector3.AXIS_Z
-	var near: float = _layout.point(id)[axis]
-	var far: float = _layout.point(id + "_reverse")[axis]
-	return _in_lane(id, backwards, foot) and foot[axis] >= minf(near, far) and foot[axis] <= maxf(near, far)
+## A remembered crossing lasts while the player is still beyond that line, in lane.
+## The A/B groups can be entered from either end: past the far marker the player is
+## on the approach side of the other entry, so that real crossing decides instead.
+func _holds(id: String, backwards: bool, foot: Vector3) -> bool:
+	if id.left(1) in ["A", "B"] and not _past(id, not backwards, foot):
+		return false
+	return _past(id, backwards, foot) and _in_lane(id, backwards, foot)
 
 func _begin(id: String, backwards: bool) -> void:
 	_reverse = backwards

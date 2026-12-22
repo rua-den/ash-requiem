@@ -18,6 +18,8 @@ func _run() -> void:
 	await _bridge_winch_past_line()
 	await _shortcut_then_reverse("A", "B4")
 	await _shortcut_then_reverse("B", "A4")
+	await _look_past_the_court_then_pull()
+	await _forward_memory_then_reverse()
 	await Journey.cleanup(self)
 	DirAccess.remove_absolute(VeyrChapter.save_path)
 	IsolatedUserConfig.end()
@@ -55,6 +57,44 @@ func _shortcut_then_reverse(first: String, target: String) -> void:
 	await _walk(lane)
 	_check(j.route.run.active_group == target and j.route.field.is_reverse(),
 		"%s starts in reverse after the shortcut, active=%s" % [target, j.route.run.active_group])
+
+## Walking on past the far marker to the north arch must not lose the unlock.
+func _look_past_the_court_then_pull() -> void:
+	_check(VeyrChapter.replay() and VeyrChapter.run.complete_opening(), "Fresh run for the arch walk")
+	await _arrive()
+	await j.approach()
+	await j.branch("A")
+	await j.section(["04a", "04b"])
+	var arch: Array[Vector3] = [Vector3(0, 5, -126), Vector3(0, 5, -141), Vector3(5.8, 5, -129.2)]
+	await _walk([arch[0], arch[1]])
+	_check(j.route.run.active_group.is_empty(), "04c stays locked while looking at the arch")
+	await _walk([arch[1], arch[2]])
+	_check(j.route.interact("court_winch"), "Court winch pulled after the arch walk")
+	await _frames(3)
+	_check(j.route.run.active_group == "04c", "04c starts after the arch walk, active=" + j.route.run.active_group)
+
+## B1-B3 cleared, bridge still up: peek into the weir lane from the court and
+## walk back, which crosses B4's forward line while locked. Pulling the bridge
+## winch from the court side must still lead to the reverse fight, not a forward
+## one spawning beyond its own barrier.
+func _forward_memory_then_reverse() -> void:
+	_check(VeyrChapter.replay() and VeyrChapter.run.complete_opening(), "Fresh run for the weir peek")
+	await _arrive()
+	await j.approach()
+	await j.section(["B1", "B2", "B3"])
+	await j.branch("A")
+	await j.court()
+	var layout = j.route.layout
+	var winch_side: Vector3 = layout.point("B4") + Vector3.FORWARD * 9.0
+	await _walk([Vector3(0, 5, -104), Vector3(16, 5, -104), layout.point("court_b"),
+		layout.point("B4") + Vector3.BACK * 3.0, winch_side])
+	_check(j.route.run.active_group.is_empty(), "B4 stays locked during the peek")
+	_check(j.route.interact("bridge_winch"), "Bridge winch pulled after the peek")
+	await _frames(3)
+	_check(j.route.run.active_group.is_empty(), "No forward B4 behind the winch, active=" + j.route.run.active_group)
+	await _walk([winch_side, layout.point("B4") + Vector3.BACK * 3.0])
+	_check(j.route.run.active_group == "B4" and j.route.field.is_reverse(),
+		"B4 starts in reverse after the peek, active=" + j.route.run.active_group)
 
 ## Steps under 1 m so every line is crossed where the player really is.
 ## Stops once a group starts, as its barrier would stop the player.
