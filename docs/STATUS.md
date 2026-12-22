@@ -11,6 +11,16 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Verification:** Windows headless on `df3b8dd`, `run_smokes.py --jobs 4` 140/140, `validate_project.py` OK. Not run: hand play of the fix, a Windows export.
 - **Next:** owner plays B, then A, then leaves A during A2 and takes B. Watch the fork (about 34 s of hesitation) and the court's west edge (3 falls in a row).
 
+### Handoff, 2026-12-22 evening
+
+- **Done:** the gate fix, campaign logging and this status are on local `main` and `work/veyr-r03-integration` (same commit). The owner pushes both.
+- **Owner playtest, pending:** use a new campaign for route B. The 17:05 save already has B cleared and the court winch pulled; continuing it, walking from the fork up to the court must bring out the hammer guard.
+- **Enemy variety, in progress:** the owner chose to replace the skeleton models with CC0 ones. A preview lane is checking the licence and free portion of Quaternius Modular Character Outfits - Fantasy and rendering six candidates (guard, caster, shield guard, hammer guard, Varkhan, assassin) into `.agent-work/previews/enemy-models/`. Nothing in the game has changed yet and no result is in.
+- **After the owner approves the images:** lane A swaps the models without touching damage, hitboxes or timing. Lane B adds the assassin (fast, flanks, lunges, retreats, low health, clear telegraph). It then replaces some common guards in A3, B3 and 05c, keeping the 45 actor IDs.
+- **Later:** the B01C seal hand-over scene. Campaign economy, Kagari as companion and Region II stay parked.
+- **Working mode:** the main session only orchestrates; Sonnet lanes write the code.
+- **Tooling note:** the global hook `C:/GitHooks/commit-msg` strips `Co-Authored-By` lines, so the required Bifrost trailer is missing from these commits. Left as is for the owner or admin to decide.
+
 ## How the status file is read
 
 The owner ran fast-lane mode (phase gating skipped to reach a playable build sooner), and `AGENTS.md` treats phase and status as bookkeeping, not gates. Most P3 to P7 features therefore exist in code with automated smokes but **no gate report and no manual scenario run**. They are `IN_PROGRESS` ("built, awaiting gate"), not `PASS`. Gate features stay `PLANNED` until their evidence exists.
