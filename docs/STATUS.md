@@ -13,9 +13,10 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 ### Handoff, 2026-12-22 evening
 
+- **Start here in a new session:** [NEXT_SESSION.md](NEXT_SESSION.md).
 - **Done:** the gate fix, campaign logging and this status are on local `main` and `work/veyr-r03-integration` (same commit). The owner pushes both.
 - **Owner playtest, pending:** use a new campaign for route B. The 17:05 save already has B cleared and the court winch pulled; continuing it, walking from the fork up to the court must bring out the hammer guard.
-- **Enemy variety, in progress:** the owner chose to replace the skeleton models with CC0 ones. A preview lane is checking the licence and free portion of Quaternius Modular Character Outfits - Fantasy and rendering six candidates (guard, caster, shield guard, hammer guard, Varkhan, assassin) into `.agent-work/previews/enemy-models/`. Nothing in the game has changed yet and no result is in.
+- **Enemy variety, waiting for the owner:** the skeleton models will be replaced with CC0 ones. Six candidates (guard, caster, shield guard, hammer guard, Varkhan, assassin) are on local branch `art/enemy-model-candidates` (`83c25bb`), images in `.agent-work/previews/enemy-models/`. Not approved, not merged, nothing in the game has changed.
 - **After the owner approves the images:** lane A swaps the models without touching damage, hitboxes or timing. Lane B adds the assassin (fast, flanks, lunges, retreats, low health, clear telegraph). It then replaces some common guards in A3, B3 and 05c, keeping the 45 actor IDs.
 - **Later:** the B01C seal hand-over scene. Campaign economy, Kagari as companion and Region II stay parked.
 - **Working mode:** the main session only orchestrates; Sonnet lanes write the code.
