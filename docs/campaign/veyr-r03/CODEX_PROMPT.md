@@ -8,15 +8,20 @@ Read [main compatibility and proposed production sequence](MAIN_REVIEW.md) durin
 
 Inspect actual roster, worktrees, branch heads, unpushed work, previous handoff, baseline and 5-hour quota read-only. If a Dot team might be active, confirm transfer and protect its work before taking ownership. Report in Vietnamese the actual versus proposed team, 2–4 steps, short goal, PASS evidence, quota visibility and the right to push integration checkpoints including clearly labeled WIP for handoff. Wait for explicit confirmation of that briefing. No worker, test, commit or push before approval. If already at the threshold and work exists, propose handoff only.
 
-## Lean team after approval
+## Approved staffing profile · dispatch only after §0A confirmation
 
 | Role | Model | Effort | Task |
 |---|---|---|---|
 | Codex OC | `gpt-6.3-astra` | `medium` | Existing main session, Standard speed where available. Own decisions, shared hooks, integration, targeted reviews, Linux validation, quota and transfer. No second OC. |
-| Developer | `gpt-6.2-sol` | `medium` | One active coding worker. Complete the next independent slice, one focused smoke and a small commit. Reuse this worker across slices. |
-| Independent QA | `gpt-6.2-sol` | `medium` | Separate read-only reviewer at M6 or a high-risk checkpoint. Review integrated diff, save/retry and route evidence. Release the development slot first. |
+| Designer · D1 | `gpt-6.2-sol` | `medium` | Own level design, blockout, child scenes, terrain, collision, marker placement, camera checks and modular Blender assets. Hand off traversal evidence and anchor IDs before final art. |
+| Developer · D2–D4 | `gpt-6.2-sol` | `high` | Own encounter state, gates, enemy behavior, hazards, checkpoints, saves and rewards. Implement in tested slices using the agreed IDs. |
+| Independent QA · rotating | `gpt-6.2-sol` | `medium` | Review and test the integrated SHA read-only at testable milestones and M6. Report reproducible defects and evidence to OC. Do not review your own implementation. |
 
-Keep at most one child active. Confirm actual runtime configuration. If delegation is unavailable, propose OC-only coding in the briefing and explicitly flag independent review as pending until performed. Do not silently swap models. Use concise briefs with scope, paths, base SHA, test and deliverable. No repeated full transcript, bulk HTML, screenshots or long log dumps. Send only changed status in Vietnamese every 30 minutes during execution and when blocked.
+Keep at most two children active in addition to the OC. After approval, reuse current owners and dispatch only vacant Designer and Developer roles in parallel, with separate worktrees and disjoint files. OC owns parent scenes, shared hooks and integration. Confirm actual models, efforts and capacity. If unavailable, propose a fallback for approval. Never silently substitute models.
+
+For the first unfinished V02–V04 slice, agree on IDs and geometry constraints. Designer proves both routes and shortcut while Developer builds route logic and tests against the same IDs. Design the next area while gameplay catches up. Replace blockout meshes only after traversal checks. Treat M1–M5 as acceptance milestones, not serial staffing barriers.
+
+Rotate QA into the first freed slot after a safe handoff from either worker. Use an independent reviewer, never a third concurrent child. Keep the other worker moving on disjoint work. Return the slot after review and resume only unfinished work. Both producers run their own focused checks. Use concise briefs with scope, paths, base SHA, test and deliverable. No repeated full transcript, bulk HTML, screenshots or long log dumps. Send only changed status in Vietnamese every 30 minutes during execution and when blocked.
 
 1. Recover valid previous work. Run missing M0 checks and use [encounters.json](encounters.json) for IDs. Create the integration branch from the reviewed main HEAD containing this packet only on a confirmed fresh start.
 2. M1 map blockout and camera → M2 routing and encounter state → M3 enemies and hazards → M4 save and reward safety → M5 story and visual integration. Skip verified work on unchanged inputs. OC integrates ready commits immediately, runs affected tests and pushes small safe checkpoints. No duplicate owners or repeated full suite per slice.

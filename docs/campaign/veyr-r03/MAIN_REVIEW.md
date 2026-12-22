@@ -20,12 +20,12 @@ Mốc đọc mã [8a8771a](https://github.com/rua-den/ash-requiem/tree/8a8771a07
 
 Đây là trình tự công việc. Không tự thêm agent, đổi model hoặc tăng số slot. Mặc định vẫn theo [Codex](CODEX_PROMPT.md) hoặc [Dot](DOT_PROMPT.md). Trước khi chạy, OC báo người thực, phần còn thiếu, mục tiêu gần nhất và chờ duyệt.
 
-1. **Thiết kế màn và hình ảnh đi trước một khu.** OC phụ trách quyết định thiết kế. D1 hoặc dev Codex dựng V02–V04 bằng khối đơn giản. Bàn giao mặt bằng, cao độ thử, kích thước theo Kane, đường đi hai chiều, ID marker, lối thoát, điểm chắn đạn, ảnh camera và danh sách asset có sẵn/cần làm. Không coi tọa độ SVG là mét.
+1. **Thiết kế màn và hình ảnh đi trước một khu.** OC phụ trách quyết định thiết kế. D1 hoặc Designer Codex dựng V02–V04 bằng khối đơn giản. Bàn giao mặt bằng, cao độ thử, kích thước theo Kane, đường đi hai chiều, ID marker, lối thoát, điểm chắn đạn, ảnh camera và danh sách asset có sẵn/cần làm. Không coi tọa độ SVG là mét.
 2. **Gameplay bắt đầu khi có ID và mặt bằng thử.** D2 nối nhóm và cổng, D3 kiểm tra khiên, đường đạn và búa, D4 làm checkpoint, rương và chống nhận trùng. Các module không phụ thuộc hình học có thể bắt đầu sau khi chốt hợp đồng ID. OC giữ scene cha và tích hợp thay đổi nhỏ. Chưa cần texture cuối để thử trận.
 3. **Asset hoàn thiện sau khi đường đi đạt.** D1 thay khối thử bằng module Blender theo cùng gốc, đơn vị, footprint và điểm nối. Ghi nguồn, collision, vật liệu, ảnh trước/sau. Tách mesh hiển thị khỏi trigger và marker. Chạy lại đường đi khi thay asset, nhất là tầm nhìn, bề rộng lách và che đạn. Chỉ làm thêm asset đã xác định thiếu.
 4. **QA theo từng phần và cuối đợt.** Dev tự smoke từng thay đổi. QA độc lập nhận SHA có thể chạy, thử đường thuận/ngược, checkpoint và các lỗi hồi quy. OC ghép, sửa với đúng người, xác nhận lại SHA cuối trên Linux. M6 theo [IMPLEMENTATION](IMPLEMENTATION.md).
 
-**Codex tiết kiệm** — OC Astra 6.3 medium thiết kế khu tiếp và tích hợp trong khi một Sol 6.2 medium làm phần hiện tại. Một child hoạt động tại một thời điểm, chuyển slot sang QA độc lập khi cần. Đây là các vai luân phiên, không có hai đội dev chạy cùng lúc.
+**Codex đã chốt** — OC Astra 6.3 Medium điều phối và tích hợp. Designer Sol 6.2 Medium làm địa hình và asset song song với Dev Sol 6.2 High làm gameplay. QA độc lập Sol 6.2 Medium luân phiên vào slot trống sau khi một người bàn giao. Tối đa hai agent con hoạt động cùng lúc. Chỉ triển khai sau khi duyệt bản trình tại §0A.
 
 **Dot sau bàn giao** — OC Astra 6.2 ultra, bốn dev Astra 6.2 high gồm D1 Atlas phụ trách không gian và asset, D2 Relay, D3 Forge, D4 Vault. QA Scout Astra 6.2 ultra dùng slot trống đầu tiên khi có SHA kiểm thử. Nếu muốn thêm artist riêng, trình lại §0A và phân bổ lại slot trước.
 
