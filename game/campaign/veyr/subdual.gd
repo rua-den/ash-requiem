@@ -31,6 +31,7 @@ const SEAL_SPOT := Vector3(0.0, 0.0, 3.2)
 ## Clear of the court wall, so the passage is open behind it.
 const GATE_SPOT := Vector3(6.6, 0.0, -0.5)
 const GATE_YAW := PI * 0.25
+const GRIP := 0.17 ## the seal rides this far ahead of his palm, so the fist does not cover it
 const BOSS_REACH := 1.12 ## seal ahead of Varkhan's feet
 const BOSS_SIDE := 1.05 ## and towards his free (left) hand
 const KANE_AHEAD := 0.82
@@ -120,6 +121,10 @@ func play(arena: Node3D, terrain: Layout, opponent: Node3D, skip_prompt: String 
 	if arena.hud != null:
 		_borrow(arena.hud, "visible")
 		arena.hud.visible = false
+	if arena.souls != null: # still awarded, only not drawn: his own soul would sit beside the seal
+		for child: Node in arena.souls.get_children():
+			_hide_soul(child)
+		arena.souls.child_entered_tree.connect(_hide_soul) # his is spawned after this call
 	_borrow(arena.camera_rig, "process_mode")
 	arena.camera_rig.process_mode = Node.PROCESS_MODE_DISABLED
 	_camera_size = arena.camera_rig.camera.size
@@ -131,11 +136,21 @@ func play(arena: Node3D, terrain: Layout, opponent: Node3D, skip_prompt: String 
 	arena.camera_rig.reset_physics_interpolation()
 
 func _physics_process(delta: float) -> void:
-	if finished or boss == null or clock >= LENGTH:
+	if finished or boss == null or clock >= LENGTH or covered():
 		return
 	var before := clock
 	seek(minf(clock + delta, LENGTH))
 	_sound(before)
+
+## A loading cover still hides the arena (reload straight into the ending): nothing may play under it.
+func covered() -> bool:
+	return _arena.get_children().any(func(child: Node) -> bool:
+		return child is CanvasLayer and child.layer == AshLoadingScreen.LAYER and child.visible and not child.is_queued_for_deletion())
+
+func _hide_soul(node: Node) -> void:
+	if node is AshSoulPickup:
+		_borrow(node, "visible")
+		(node as AshSoulPickup).visible = false
 
 ## Poses every participant and the camera for second `time`.
 func seek(time: float) -> void:
@@ -165,6 +180,9 @@ func finish() -> void:
 			var pose := _kane_pose[bone]
 			_kane.skeleton.set_bone_pose_position(bone, pose.origin)
 			_kane.skeleton.set_bone_pose_rotation(bone, pose.basis.get_rotation_quaternion())
+			_kane.skeleton.set_bone_pose_scale(bone, pose.basis.get_scale())
+	if _arena.souls != null and _arena.souls.child_entered_tree.is_connected(_hide_soul):
+		_arena.souls.child_entered_tree.disconnect(_hide_soul)
 	if is_instance_valid(_standard):
 		_standard.rotation.z = _standard_tilt
 	for entry: Array in _borrowed:
@@ -264,7 +282,7 @@ func _pose_boss(time: float) -> void:
 		# The palm is what carries the seal: close the remaining gap with the wrist.
 		var full := _ramp(time, RESTS_AT - 0.5, RESTS_AT) * (1.0 - _ramp(time, RELEASE_AT, RELEASE_AT + 0.25))
 		if full > 0.0:
-			var gap := stone - into * Pose.palm(skeleton, "l")
+			var gap := stone - metres * (ahead * GRIP) - into * Pose.palm(skeleton, "l")
 			Pose.reach(skeleton, "l", Pose.joint(skeleton, "hand_l") + gap * full, pole_left)
 	_ground_sword(skeleton, time, from_right, pole_right, metres * side, metres * ahead, into)
 
@@ -272,7 +290,7 @@ func _pose_boss(time: float) -> void:
 func _ground_sword(skeleton: Skeleton3D, time: float, from_right: Vector3, pole: Vector3, side: Vector3, ahead: Vector3, into: Transform3D) -> void:
 	var down := _ramp(time, 0.3, 1.5)
 	var planted := Pose.joint(skeleton, "upperarm_r") + (skeleton.global_basis.inverse() * (skeleton.global_basis * -side).normalized()) * 0.6 \
-		+ skeleton.global_basis.inverse() * (Vector3.DOWN * 0.95 + _facing * 0.25)
+		+ skeleton.global_basis.inverse() * (Vector3.DOWN * 1.3 + _facing * 0.25)
 	Pose.reach(skeleton, "r", from_right.lerp(planted, down), pole)
 	var hand := skeleton.find_bone("hand_r")
 	var pose := skeleton.get_bone_global_pose(hand)
@@ -281,7 +299,7 @@ func _ground_sword(skeleton: Skeleton3D, time: float, from_right: Vector3, pole:
 	# the rig is wider than tall, so lengths are only constant there.
 	var floor_y := (into * Vector3(boss.global_position.x, _floor + 0.025, boss.global_position.z)).y
 	var drop := clampf((pose.origin.y - floor_y) / (pose.basis * _blade_tip).length(), 0.0, 1.0)
-	var flat := into.basis * ((skeleton.global_basis * -side).normalized() * 0.3 + _facing * 0.95)
+	var flat := into.basis * ((skeleton.global_basis * -side).normalized() * -0.2 + _facing * 0.95)
 	flat.y = 0.0
 	var rest := flat.normalized() * sqrt(1.0 - drop * drop) + Vector3.DOWN * drop
 	Pose.turn(skeleton, "hand_r", Quaternion(now, now.slerp(rest, down).normalized()))
@@ -320,6 +338,8 @@ func _pose_kane(time: float) -> void:
 			var gap := stone - into * Pose.palm(skeleton, "r")
 			Pose.reach(skeleton, "r", Pose.joint(skeleton, "hand_r") + gap * _ramp(time, GRASP_AT - 0.35, GRASP_AT),
 				-side - ahead * 0.5 + up * 0.2)
+	# The hand opens on the way down, then closes over the seal.
+	Pose.curl(skeleton, "r", _ramp(time, GRASP_AT - 0.1, GRASP_AT + 0.25), _ramp(time, 4.8, GRASP_AT - 0.3))
 
 ## The idle clip's staggered fighting feet read as a stair step from above: straighten the legs under him.
 static func _stand_square(skeleton: Skeleton3D, weight: float) -> void:
@@ -341,7 +361,7 @@ func _place_seal(time: float) -> void:
 	if time < RESTS_AT:
 		var skeleton: Skeleton3D = (boss.model as AshEnemyModel).skeleton
 		var settle := _ramp(time, RESTS_AT - 0.5, RESTS_AT)
-		at = (Pose.palm(skeleton, "l") - Vector3.UP * 0.075).lerp(_stone, settle)
+		at = (Pose.palm(skeleton, "l") + _facing * GRIP - Vector3.UP * 0.075).lerp(_stone, settle)
 		tilt = (1.0 - settle) * 0.45
 	elif time > GRASP_AT and _kane != null and _kane.skeleton != null:
 		var lift := _ramp(time, GRASP_AT, GRASP_AT + 0.3)

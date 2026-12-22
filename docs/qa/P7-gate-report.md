@@ -15,10 +15,10 @@ Revision: `main` `b211a5d`. Version 0.8.3.
 
 | Gate item | State | Basis |
 |---|---|---|
-| Complete three-wave run lasts about 5 to 10 minutes | **FAILS on current evidence** | Both owner Lab wins (2026-12-17) took 95 to 96 s (rank A and B). Owner decision needed: retune the encounter to the roadmap duration, or amend the criterion (an ADR; the criterion must not be weakened just to pass). |
+| Complete three-wave run lasts about 5 to 10 minutes | **FAILS on current evidence** | Both owner Lab wins (2026-12-17) took 95 to 96 s (rank A and B); a scripted bot takes 47 to 106 s (below). Owner decision needed: retune the encounter to the roadmap duration, or amend the criterion (an ADR; the criterion must not be weakened just to pass). |
 | A fresh player completes the loop without developer help | NOT RUN | `tutorial_smoke`, `intro_gate_smoke`, `tutorial_exit_smoke` cover the guided flow headless; needs a person who has not seen the game. |
 | Results report highest style, max combo, True/Deflect/Chain Issen, damage taken, clear time | PASS (automated) | `encounter_smoke`: rank, max combo, issen_true/deflect/chain counts, damage_taken, time asserted; zero-action defeat reports zeros; `run_end_smoke` (Results input grace, Retry/Main Menu focus), `run_records_smoke`. |
-| Immediate restart works without stale state | PARTIAL | `encounter_smoke` restart cleanliness, `run_end_smoke`, `orphan_leak_smoke`, `perf_enemy_pool_smoke` (recycled enemies fully reset). Repeated-restart soak by hand not done. |
+| Immediate restart works without stale state | PASS (automated); hand soak not done | `arena_restart_soak_smoke` (18 restarts from awkward states), `encounter_smoke`, `run_end_smoke`, `orphan_leak_smoke`, `perf_enemy_pool_smoke`. |
 | Windows package launches on the accepted clean environment | PARTIAL | Boot check passes on the dev machine (above); no clean machine. |
 | No unresolved BLOCKER or MAJOR | NOT ASSESSED | Needs the P7-F05 known-issues list. Open items in `docs/STATUS.md` (frame-time variance, no off-screen rule test, no air dash) have not been classified. |
 | Final provenance scan passes | NOT RUN | `THIRD_PARTY_NOTICES.md` and `docs/asset_manifest.csv` were updated with the Kagari R34 CC0 inputs on 2026-12-18; no scan against the shipped pack. |
@@ -34,6 +34,23 @@ Revision: `main` `b211a5d`. Version 0.8.3.
 | P7-F04 Windows build, settings, packaging | `options_smoke`, `display_smoke`, `audio_smoke` (settings persist), `user_config_isolation_smoke`, `shell_smoke`, `input_conflict_smoke`, `pad_pause_smoke`, `options_smoke` gamepad status row text; build and headless boot (above) | Editor runs only; no run of the packaged exe | clean-machine launch and keyboard smoke; **physical gamepad proof on the exact candidate: DEFERRED by owner until at home (ADR-0026)**; settings persistence across a real exe restart; notices present in the zip (zip contents not inspected here) |
 | P7-F05 final QA | full suite 99/99 once | n/a | repeated full runs, soak, performance, crash/log review, provenance scan, known-issues list, release-candidate report, all phase gates rerun |
 | P7-F06 owner acceptance | n/a | n/a | owner decision and, if accepted, the next-milestone ADR or explicit stop |
+
+## Automation added 2026-12-23 (no game code changed)
+
+- `encounter_clear_weapons_smoke` and `encounter_clear_more_weapons_smoke` (P7-F02, P7-F03): each weapon clears all three waves through real hits, 12 kills, Victory, matching Results, no bolt or arrow left flying. The bot cannot die and steps straight to targets, so the times are a floor, not a human time:
+
+| Weapon | Clear time | Rank | Max combo |
+|---|---|---|---|
+| katana | 60.4 s | B | 18 |
+| gauntlets | 87.8 s | B | 24 |
+| twin blades | 47.2 s | B | 22 |
+| chain whip | 105.5 s | C | 11 |
+| bow | 57.1 s | C | 22 |
+
+- `arena_restart_soak_smoke` (P7-F01, P7-F03): 18 restarts from mid-Slam, held keys, Issen slow-motion, a bolt in flight, defeat then Retry and victory then Replay. Each new run moves and attacks at normal time scale with clean stats. After warm-up, node, orphan and resource counts are identical and objects differ by under 10.
+- Same file, 30 Endless waves in one session: the enemy pool stays at 7, nodes and objects stay flat between wave 16 and wave 30, orphan peaks do not rise.
+
+Still not covered: restart through the Main Menu on the packaged exe, a soak longer than a few simulated minutes, memory and frame time on real hardware.
 
 ## Owner manual steps still needed (P7)
 

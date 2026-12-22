@@ -18,6 +18,10 @@ func _run() -> void:
 		for moment: float in [-1.0, 0.0, 1.0, 2.8, 3.7, 5.8, 8.2]:
 			await _skip_after_reload(moment)
 		await _interrupt_twice()
+		await _cover_holds_the_clock()
+		await _pause_and_focus_loss()
+		await _leave_to_menu()
+		await _outro_write_fails()
 	await Journey.cleanup(self)
 	DirAccess.remove_absolute(VeyrChapter.save_path)
 	VeyrChapter.reset_opening()
@@ -45,7 +49,21 @@ func _live_play() -> void:
 	var before := _state(map)
 	var tilt := standard.rotation.z
 	var boss: Node3D = route.field.boss
+	var souls_before: int = map.souls.rules._next_id # ids, as the live count is capped
+	# The boss's death cannot be written the first time: no scene until a retry gets it onto disk.
+	_block_writes(route, true)
 	boss.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})
+	for i in 60:
+		if not route._pending.is_empty():
+			break
+		await physics_frame
+	await _frames(5)
+	_check(route._subdual == null and not route._pending.is_empty() and not route.run.chapter_complete,
+		"A death that cannot be saved starts no scene")
+	await _tap(route._key) # still blocked
+	_check(route._subdual == null and not map.results.visible, "A failed retry changes nothing")
+	_block_writes(route, false)
+	await _tap(route._key)
 	for i in 60: # the stock death reaction is delayed
 		if route._subdual != null:
 			break
@@ -57,11 +75,16 @@ func _live_play() -> void:
 	var disk := VeyrChapter.Run.new(VeyrChapter.save_path)
 	_check(disk.load_save() == OK and disk.has_entitlement(disk.SEAL_I) and not disk.outro_seen, "Seal is on disk before the scene plays")
 	_committed = FileAccess.get_file_as_bytes(VeyrChapter.save_path)
+	_check(map.souls.rules._next_id == souls_before + 1, "Varkhan's soul is still awarded")
+	_check(_visible_souls(map) == 0, "No soul pickup is drawn beside the seal (%d visible)" % _visible_souls(map))
+	_check(scene.clock < 0.5 and not scene.finished, "The retry press does not also skip the scene")
 	_check(Subdual.LENGTH >= 7.0 and Subdual.LENGTH <= 10.0, "Scene length is within 7-10 s")
 
 	var carry_gap := 0.0
 	var rest_error := 0.0
 	var taken_gap := 0.0
+	var open_bend := INF
+	var closed_bend := INF
 	var moved_before := false
 	var moved_after := 0.0
 	var frozen: Array[Vector3] = []
@@ -80,6 +103,8 @@ func _live_play() -> void:
 		var skeleton: Skeleton3D = scene.boss.model.skeleton
 		var seal: Vector3 = scene.seal.global_position
 		scale_ok = scale_ok and is_equal_approx(Engine.time_scale, 1.0)
+		if i % 60 == 30:
+			_check(_visible_souls(map) == 0, "Souls stay hidden at %.1f" % t)
 		if t >= Subdual.DRAWN_AT and t <= Subdual.RESTS_AT:
 			carry_gap = maxf(carry_gap, seal.distance_to(Subdual.Pose.palm(skeleton, "l")))
 		if t >= Subdual.RESTS_AT and t <= Subdual.GRASP_AT:
@@ -88,6 +113,10 @@ func _live_play() -> void:
 			palm_at_rest = maxf(palm_at_rest, seal.distance_to(Subdual.Pose.palm(skeleton, "l")))
 		if absf(t - Subdual.GRASP_AT) < 0.05:
 			grasp_gap = minf(grasp_gap, scene._stone.distance_to(Subdual.Pose.palm(scene._kane.skeleton, "r")))
+		if absf(t - (Subdual.GRASP_AT - 0.25)) < 0.05:
+			open_bend = _finger_bend(scene._kane.skeleton)
+		if t >= Subdual.TAKEN_AT and t <= Subdual.TAKEN_AT + 0.5:
+			closed_bend = minf(closed_bend, _finger_bend(scene._kane.skeleton))
 		if t >= Subdual.TAKEN_AT:
 			taken_gap = maxf(taken_gap, seal.distance_to(Subdual.Pose.palm(scene._kane.skeleton, "r")))
 		if t >= 1.7:
@@ -114,12 +143,15 @@ func _live_play() -> void:
 	_check(grasp_gap < 0.2, "Kane's hand reaches the seal on the stone (%.2f m)" % grasp_gap)
 	_check(taken_gap < 0.1, "Kane carries it in his palm (%.2f m)" % taken_gap)
 	print("SEAL_GAPS carry=%.3f rest=%.3f grasp=%.3f taken=%.3f floor=%.3f" % [carry_gap, palm_at_rest, grasp_gap, taken_gap, floor_gap])
+	_check(closed_bend > 1.5 and open_bend < 0.8,
+		"Kane's fingers close around the seal (bend %.2f -> %.2f rad)" % [open_bend, closed_bend])
 	_check(moved_before and not frozen.is_empty() and moved_after < 0.0001, "Ash, grain and petal drift, then really stop (%.5f m)" % moved_after)
 	_check(scale_ok, "No global time-scale change")
 	_check(tip_low > -0.03 and tip_high < 0.15, "The yielded sword's point rests on the stone (%.3f to %.3f m)" % [tip_low, tip_high])
 	_check(chapter_shown and chapter_left, "The chapter line fades once the standard is down")
 	await _frames(8)
 	_check(scene.finished and map.results.visible, "A full play ends in Results")
+	_check(_visible_souls(map) == map.souls.get_child_count() - _non_pickups(map), "Soul pickups are shown again after the scene")
 	_check_clean(map, scene, before, "full play")
 	_check(is_equal_approx(standard.rotation.z, tilt), "Standard is restored after the scene")
 	_check_saved("full play")
@@ -168,6 +200,135 @@ func _interrupt_twice() -> void:
 	last._campaign_route._finish_outro()
 	await _frames(5)
 	_check_saved("after interruptions")
+
+## A loading cover over the arena: neither the clock nor the skip key runs until the view is visible.
+func _cover_holds_the_clock() -> void:
+	var map := await _reload()
+	var route = map._campaign_route
+	var scene: Subdual = route._subdual
+	var cover := CanvasLayer.new()
+	cover.layer = AshLoadingScreen.LAYER
+	map.add_child(cover)
+	var clock := scene.clock
+	var left: float = route._outro_left
+	await _tap(route._key)
+	await _frames(40)
+	_check(not scene.finished and is_equal_approx(scene.clock, clock) and is_equal_approx(route._outro_left, left),
+		"A covered view holds the scene (%.2f -> %.2f)" % [clock, scene.clock])
+	cover.queue_free()
+	await _frames(30)
+	_check(scene.clock > clock + 0.3 and not scene.finished, "The scene starts once the view is visible")
+	# finish() hands back the whole bone transform it borrowed, scale included.
+	var kane := _kane_skeleton(map)
+	var bone := kane.find_bone("hand_l")
+	var borrowed := scene._kane_pose[bone]
+	kane.set_bone_pose_scale(bone, Vector3.ONE * 1.4)
+	route._finish_outro()
+	_check(kane.get_bone_pose_scale(bone).is_equal_approx(borrowed.basis.get_scale()), "Kane's bone scale is given back")
+
+func _pause_and_focus_loss() -> void:
+	var map := await _reload()
+	var route = map._campaign_route
+	var scene: Subdual = route._subdual
+	await _frames(100)
+	map.pause_menu.open()
+	_check(paused and map.pause_menu.is_open(), "Pause opens in the middle of the scene")
+	var clock := scene.clock
+	var left: float = route._outro_left
+	await _tap(route._key)
+	await _frames(40)
+	_check(not scene.finished and is_equal_approx(scene.clock, clock) and is_equal_approx(route._outro_left, left),
+		"Pause holds the scene and ignores the skip key")
+	map.pause_menu.resume()
+	await _frames(30)
+	_check(not scene.finished and scene.clock > clock + 0.3 and not map.hud.visible, "Resume carries on, HUD still hidden")
+	map.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await _frames(20)
+	map.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _frames(20)
+	_check(not scene.finished and map.player.process_mode == Node.PROCESS_MODE_DISABLED, "Focus loss breaks nothing")
+	for i in 700:
+		if scene.finished:
+			break
+		await physics_frame
+	await _frames(8)
+	_check(scene.finished and map.results.visible and map.hud.visible, "It still ends in Results")
+	_check_saved("pause and focus loss")
+
+func _leave_to_menu() -> void:
+	var map := await _reload()
+	await _frames(200)
+	map.pause_menu.open()
+	map.pause_menu._menu()
+	await scene_changed
+	await _frames(5)
+	_check(not paused and Engine.time_scale == 1.0 and current_scene.scene_file_path == PlaytestSession.MENU_SCENE,
+		"Main Menu mid-scene leaves cleanly")
+	_check(FileAccess.get_file_as_bytes(VeyrChapter.save_path) == _committed, "Leaving mid-scene writes nothing")
+	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+
+## The ending cannot be marked seen: the player retries, and it finishes exactly once.
+func _outro_write_fails() -> void:
+	for moment: float in [2.0, Subdual.LENGTH]:
+		var map := await _reload()
+		var route = map._campaign_route
+		var scene: Subdual = route._subdual
+		var label := "blocked at %.1f" % moment
+		_block_writes(route, true)
+		if moment < Subdual.LENGTH:
+			await _frames(int(moment * 60))
+			await _tap(route._key)
+		else:
+			for i in 700:
+				if route._blocked:
+					break
+				await physics_frame
+		await _frames(5)
+		_check(route._blocked and not scene.finished and not map.finished and route._hint.is_visible_in_tree()
+			and route._hint.text.begins_with("SAVE FAILED"), label + ": the failure is shown and nothing finishes")
+		_check(not scene.captions.visible, label + ": the captions make room for the warning")
+		await _tap(route._key)
+		await _frames(5)
+		_check(route._blocked and not scene.finished and not map.finished, label + ": a failed retry is safe")
+		_block_writes(route, false)
+		await _tap(route._key)
+		await _frames(10)
+		_check(scene.finished and map.finished and map.results.visible and not route._blocked, label + ": the retry finishes")
+		_check(map.player.process_mode == Node.PROCESS_MODE_INHERIT and map.camera_rig.process_mode == Node.PROCESS_MODE_INHERIT
+			and map.hud.visible and map.player.motor.get_node("ArmRig").visible and not route._hint.visible, label + ": all restored")
+		_check_saved(label)
+
+func _block_writes(route: RefCounted, blocked: bool) -> void:
+	var staging: String = route.run._store._staging_path
+	if blocked:
+		DirAccess.make_dir_absolute(staging)
+	else:
+		DirAccess.remove_absolute(staging)
+
+func _tap(code: Key) -> void:
+	_key_event(code, true)
+	await _frames(3)
+	_key_event(code, false)
+	await _frames(2)
+
+func _kane_skeleton(map: Node) -> Skeleton3D:
+	return (map.player.motor.get_node("Body/" + CharacterRegistry.MODEL_NODE) as SkeletalCharacterModel).skeleton
+
+func _visible_souls(map: Node) -> int:
+	return map.souls.get_children().filter(func(n: Node) -> bool: return n is AshSoulPickup and n.visible).size()
+
+## Turn from the first to the last segment of his middle and index fingers, the smaller of the two.
+func _finger_bend(skeleton: Skeleton3D) -> float:
+	var least := INF
+	for finger: String in ["index", "middle"]:
+		var at: Array[Vector3] = []
+		for joint: String in ["_01_r", "_02_r", "_03_r", "_04_leaf_r"]:
+			at.append(skeleton.get_bone_global_pose(skeleton.find_bone(finger + joint)).origin)
+		least = minf(least, (at[1] - at[0]).angle_to(at[3] - at[2]))
+	return least
+
+func _non_pickups(map: Node) -> int:
+	return map.souls.get_children().filter(func(n: Node) -> bool: return not n is AshSoulPickup).size()
 
 ## Closing and reopening the game: only what is on disk survives.
 func _reload() -> Node:
