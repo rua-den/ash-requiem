@@ -2,7 +2,8 @@ class_name AshAssassin
 extends AshGrunt
 ## Fragile skirmisher: orbits to the player's flank, telegraphs, lunges through along a heading locked before the
 ## strike, stands open in recovery, then retreats. One director token from the close-in until the recovery ends.
-## Every move is probed against walls, ledges and the arena square first. No randomness.
+## In Veyr (veyr_ground) moves are probed against walls and ledges first; the arena has no inner walls, so there only
+## its square is checked (a wall in the lane still blocks sight and so the blade). No randomness.
 
 const PROBE_STEP := 0.25
 const CHEST := 0.82
@@ -67,22 +68,30 @@ func _attack_tag() -> String:
 func _in_armor() -> bool:
 	return false
 
+## A threat only while the blade can still reach: once the heading is locked, a target off the remaining path gets no
+## cue. seconds_to_strike includes the travel, so the cue opens cue_seconds before the blow, not before the windup ends.
 func get_threat() -> Dictionary:
 	var out := {"threatening": false, "seconds_to_strike": -1.0, "in_cue": false, "unblockable": false, "position": global_position}
-	var secs := -1.0
+	var target: Variant = _player_position()
+	if target == null or not (state == State.WINDUP or (state == State.ACTIVE and not _lunge_hit_done)):
+		return out
+	var committed := state == State.ACTIVE or _locked
+	var heading := _lunge_dir if committed else -global_transform.basis.z
+	var travel := _lunge_left if committed else _t().lunge_distance
+	if committed and not _in_path(target as Vector3, travel, _t().lunge_half_width):
+		return out
+	var ahead := heading.dot(_flat_strike_offset(target as Vector3))
+	var secs := clampf(ahead - _t().lunge_reach, 0.0, travel) / _t().lunge_speed
 	if state == State.WINDUP:
-		secs = maxf(_windup_len - _timer, 0.0)
-	elif state == State.ACTIVE and not _lunge_hit_done:
-		var target: Variant = _player_position()
-		var ahead := _lunge_left
-		if target != null:
-			ahead = clampf(_lunge_dir.dot(_flat_strike_offset(target as Vector3)) - _t().lunge_reach, 0.0, _lunge_left)
-		secs = ahead / _t().lunge_speed
-	if secs >= 0.0:
-		out["threatening"] = true
-		out["seconds_to_strike"] = secs
-		out["in_cue"] = secs <= tuning.cue_seconds
+		secs += maxf(_windup_len - _timer, 0.0)
+	out["threatening"] = true
+	out["seconds_to_strike"] = secs
+	out["in_cue"] = secs <= tuning.cue_seconds
 	return out
+
+## The flash follows the Issen window, so pressing on it is never early.
+func _cue_lit() -> bool:
+	return bool(get_threat()["in_cue"])
 
 ## The lane the lunge sweeps from here: the locked heading once committed, else the current facing.
 func strike_contains(target_position: Vector3) -> bool:
@@ -294,6 +303,7 @@ func _lock_heading(dir: Vector3) -> void:
 	if dir.length_squared() > 0.0001:
 		rotation.y = atan2(-dir.x, -dir.z)
 	_lunge_dir = -global_transform.basis.z
+	_lunge_left = _walk_length(_lunge_dir, _t().lunge_distance)
 
 func _begin_lunge() -> void:
 	state = State.ACTIVE
@@ -324,14 +334,17 @@ func _tick_lunge(delta: float, target: Variant) -> Vector3:
 
 ## Does this tick's stretch of the blade path reach the player? A dodge through the edge of the lane still counts as one.
 func _lunge_reaches(target: Vector3, step: float) -> bool:
+	var slack := tuning.dodge_through_slack if _player_dodging_through() else 0.0
+	return _in_path(target, step, _t().lunge_half_width + slack)
+
+## Is the target inside the blade's sweep over the next `travel` metres of the locked heading?
+func _in_path(target: Vector3, travel: float, half_width: float) -> bool:
 	var t := _t()
 	var offset := _flat_strike_offset(target)
 	var ahead := _lunge_dir.dot(offset)
-	if absf(target.y - global_position.y) > t.strike_height or ahead < -0.1 or ahead > step + t.lunge_reach:
+	if absf(target.y - global_position.y) > t.strike_height or ahead < -0.1 or ahead > travel + t.lunge_reach:
 		return false
-	var side := (offset - _lunge_dir * ahead).length()
-	var width := t.lunge_half_width + (tuning.dodge_through_slack if _player_dodging_through() else 0.0)
-	return side <= width and _sight_clear(target)
+	return (offset - _lunge_dir * ahead).length() <= half_width and _sight_clear(target)
 
 ## One blow per lunge; the lane test above already decided it reaches.
 func _strike(_target: Variant, _dist: float) -> void:
