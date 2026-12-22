@@ -192,6 +192,11 @@ func _process(delta: float) -> void:
 			return
 		_show_panel()
 
+func _notification(what: int) -> void:
+	# A key released outside the focused window may never reach _input.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_hold_for_key_release = false
+
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
