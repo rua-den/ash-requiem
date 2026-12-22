@@ -2,6 +2,15 @@
 
 Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `9c2abd5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed. Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
 
+## 2026-12-22 Veyr R03 campaign
+
+- **State:** both Veyr maps (M0 to M6) are integrated. Milestones, limits and Linux evidence: [handoff state](campaign/veyr-r03/HANDOFF_STATE.md), [Linux results](campaign/veyr-r03/LINUX_RESULTS.md).
+- **Owner playtest on Windows** (log 17:05, build `692a37a`, route B, 270 s, died in A2): the court winch was pulled from north of the 04c line, so the hammer guard never spawned and CP1 was unreachable without stepping back over the line.
+- **Fixed** in `7dcfd12` and `df3b8dd`: an encounter unlocked behind the player now starts, including B4 in reverse and after a walk to the north arch (`veyr_gate_entry_smoke`).
+- **Logging** in `015ee67`: campaign logs record interactions, group start/clear/retreat and checkpoints. A death mid-group shows `group_start` then `player_died`, with no retreat row.
+- **Verification:** Windows headless on `df3b8dd`, `run_smokes.py --jobs 4` 140/140, `validate_project.py` OK. Not run: hand play of the fix, a Windows export.
+- **Next:** owner plays B, then A, then leaves A during A2 and takes B. Watch the fork (about 34 s of hesitation) and the court's west edge (3 falls in a row).
+
 ## How the status file is read
 
 The owner ran fast-lane mode (phase gating skipped to reach a playable build sooner), and `AGENTS.md` treats phase and status as bookkeeping, not gates. Most P3 to P7 features therefore exist in code with automated smokes but **no gate report and no manual scenario run**. They are `IN_PROGRESS` ("built, awaiting gate"), not `PASS`. Gate features stay `PLANNED` until their evidence exists.
