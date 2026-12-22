@@ -63,6 +63,7 @@ var environment := Environment.new()
 var _lights := Node3D.new()
 var _pillars := Node3D.new()
 var _rim := DirectionalLight3D.new()
+var _front := DirectionalLight3D.new()
 var _pool := OmniLight3D.new()
 var _inlay := StandardMaterial3D.new()
 var _sky := ShaderMaterial.new()
@@ -172,6 +173,13 @@ func _build_lights() -> void:
 	_rim.rotation_degrees = Vector3(-18.0, 150.0, 0.0)
 	_rim.light_energy = 1.4
 	_lights.add_child(_rim)
+	# Only for a weapon shown alone: dark plate and black steel need light from the viewer's side.
+	_front.name = "FrontLight"
+	_front.rotation_degrees = Vector3(-14.0, 16.0, 0.0)
+	_front.light_energy = 1.3
+	_front.light_color = Color(0.92, 0.93, 1.0)
+	_front.visible = false
+	_lights.add_child(_front)
 	_pool.position = Vector3(0.0, 0.45, 0.35)
 	_pool.omni_range = 2.4
 	_pool.light_energy = 0.4
@@ -211,6 +219,9 @@ func face(yaw: float) -> void:
 	_lights.rotation.y = yaw
 	_pillars.rotation.y = yaw
 	_pool.position = Basis(Vector3.UP, yaw) * Vector3(0.0, 0.45, 0.35)
+
+func set_showcase(on: bool) -> void:
+	_front.visible = on
 
 func set_accent(accent: Color) -> void:
 	_rim.light_color = accent.lerp(Color(1.0, 0.55, 0.34), 0.25)

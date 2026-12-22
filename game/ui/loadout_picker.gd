@@ -12,7 +12,10 @@ const GOLD_DARK := Color(0.1, 0.07, 0.04)
 const PAPER := Color("f7edda")
 const SLOTS_WIDTH := 296.0
 const SHEET_WIDTH := 372.0
-const FACE_HEIGHT := 92.0
+## Smallest art; it grows into whatever height the card has left.
+const FACE_HEIGHT := 68.0
+const CARD_RATINGS: Array[String] = ["power", "speed", "reach"]
+const CARD_PIP := Vector2(22.0, 7.0)
 ## Keyboard swap (the pad uses the weapon_switch button; its keyboard key, Tab, stays focus navigation here).
 const SWAP_KEY := KEY_Q
 const ARROW_SIZE := Vector2(36.0, 48.0)
@@ -36,6 +39,8 @@ var _vows: Button
 var _swap: Button
 var _cards: Array[PanelContainer] = []
 var _weapon_labels: Array[Label] = []
+var _role_labels: Array[Label] = []
+var _card_ratings: Array[GridContainer] = []
 var _slot_tags: Array[PanelContainer] = []
 var _slot_tag_labels: Array[Label] = []
 var _strip: HBoxContainer
@@ -186,8 +191,7 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	_cards.append(card)
 	slots.add_child(card)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 6)
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 5)
 	card.add_child(content)
 	var tag_row := HBoxContainer.new()
 	tag_row.add_theme_constant_override("separation", 9)
@@ -211,6 +215,7 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 
 	var browse := HBoxContainer.new()
 	browse.add_theme_constant_override("separation", 6)
+	browse.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(browse)
 	_previous_buttons.append(_add_arrow(browse, slot, -1))
 	var face := Button.new()
@@ -231,6 +236,22 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	browse.add_child(face)
 	_slot_buttons.append(face)
 	_next_buttons.append(_add_arrow(browse, slot, 1))
+
+	var role_line := _label("", 12, AshUiTheme.MUTED, true)
+	role_line.name = "Role"
+	role_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	role_line.max_lines_visible = 2
+	role_line.custom_minimum_size = Vector2(SLOTS_WIDTH - 32.0, 34.0)
+	content.add_child(role_line)
+	_role_labels.append(role_line)
+	var ratings := GridContainer.new()
+	ratings.name = "Ratings"
+	ratings.columns = 2
+	ratings.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ratings.add_theme_constant_override("h_separation", 10)
+	ratings.add_theme_constant_override("v_separation", 2)
+	content.add_child(ratings)
+	_card_ratings.append(ratings)
 
 func _image_box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 	var s := _box(fill, edge, width, 6)
@@ -371,6 +392,7 @@ func _refresh() -> void:
 		face.tooltip_text = "Slot %d: %s" % [slot + 1, shown]
 		_weapon_labels[slot].text = shown
 		_weapon_labels[slot].modulate = Color(1, 1, 1, 0.55) if empty else Color.WHITE
+		_fill_slot_summary(slot, WeaponRegistry.get_def(ids[slot]) if not empty else null)
 		var selected := slot == _active_slot
 		var card_style := _box(CARD_FILL_ACTIVE if selected else CARD_FILL,
 			AshUiTheme.GOLD if selected else QUIET_BORDER, 2 if selected else 1, 8)
@@ -400,6 +422,30 @@ func _refresh() -> void:
 	_summary.text = ("You take  " + "  +  ".join(taken)) if not taken.is_empty() else ""
 	_refresh_strip()
 	_refresh_preview()
+
+## What the slot's weapon is for and its three headline ratings; the full card is on the right for the active slot.
+func _fill_slot_summary(slot: int, def: WeaponDef) -> void:
+	_role_labels[slot].text = AshWeaponSheet.role_line(def) if def != null else "Optional: switch weapons in the middle of a fight."
+	var grid := _card_ratings[slot]
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.free()
+	if def == null:
+		return
+	var ratings: Dictionary = AshWeaponSheet.stats_of(def).get("ratings", {})
+	for key in CARD_RATINGS:
+		# Projectile flight is not a melee reach (same rule as the full card).
+		var value := int(ratings.get(key, 0))
+		var text := String(AshWeaponSheet.RATING_LABELS[key]).to_upper()
+		if key == "reach" and def.is_ranged():
+			value = int(ratings.get("control", 0))
+			text = "CONTROL"
+		var head := _label(text, 10, AshUiTheme.MUTED)
+		head.custom_minimum_size.x = 92.0
+		grid.add_child(head)
+		var bar := AshStatWidgets.RatingBar.new(value, CARD_PIP.x, CARD_PIP.y)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		grid.add_child(bar)
 
 ## Left / right walks the footer (Back, Vows, the main button); geometry alone would jump into the slot cards.
 func _link_footer() -> void:

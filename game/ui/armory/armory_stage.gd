@@ -213,6 +213,7 @@ func showing_hand() -> bool:
 func _refresh_view() -> void:
 	var hand := showing_hand()
 	turntable.visible = not hand
+	_set.set_showcase(not hand and _upright)
 	if hand:
 		if demo == null:
 			demo = AshWeaponDemo.new()
