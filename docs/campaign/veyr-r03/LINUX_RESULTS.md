@@ -50,7 +50,11 @@ godot --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --
 
 **Linux headless đạt 138/138** trên `656cb0d5c45f7d1362f2c5f1ed04bfca1ba0521b`. Chạy song song ba tiến trình, 439 giây, không có lỗi script. Validator OK. Kiểm tra dữ liệu đạt 22 nhóm, 45 ID, 5 checkpoint và 4 rương.
 
-Đang kiểm tra ảnh cuối.
+**Đồ họa Linux đạt 30/30 ảnh**. [Bảng ảnh 720p](veyr-720.jpg) · [Bảng ảnh 1080p](veyr-1080.jpg). Mỗi bảng thu nhỏ 15 ảnh gốc, lần lượt từ ngã rẽ qua A, B, sân, lò chuông và cảnh hạ cờ. Camera game giữ Kane trong khung khi nhảy và né trên cả hai tuyến. Ảnh dùng trạng thái dàn sẵn theo từng vị trí, có HUD và thao tác nhảy, né qua input. Hai lượt đi bộ liên tục được đo riêng.
+
+Lượt đầu có một kiểm tra hành động không đạt. Công cụ chụp đã đợi tiếp đất trước khi né. Ảnh giữa cầu từng bị cắt do đặt nhân vật trong cổng đóng. Bản cuối dùng tời sau B3 rồi mới đưa nhân vật đến mốc giữa cầu. QA duyệt thay đổi công cụ ở `9fe341a`. Mã game và bộ smoke giữ nguyên từ `656cb0d`.
+
+Trên Mesa llvmpipe chạy bằng CPU, trung vị khoảng cách giữa hai khung hình tại 15 điểm là 579 ms ở 720p và 1102 ms ở 1080p. Phép đo này chỉ mô tả môi trường dựng ảnh Cloud. Chưa đo hiệu năng GPU máy chơi.
 
 ```text
 VEYR_ORDER A vault=false actors=34 groups=17
