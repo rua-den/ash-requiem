@@ -11,6 +11,8 @@ const WEAPON_SCALE := 0.7
 const CHIBI_WEAPON_SCALE := 0.55
 ## Share of the model's height shown in a head-and-shoulders portrait.
 const PORTRAIT_FRACTION := 0.5
+## A chibi is mostly head: it needs most of its height to read as a figure.
+const CHIBI_PORTRAIT_FRACTION := 0.95
 ## Share of the portrait span left empty above the head.
 const PORTRAIT_HEADROOM := 0.07
 const KEYCAP_FILL := Color(0.14, 0.1, 0.11, 0.95)
@@ -82,13 +84,13 @@ static func hint_row(entries: Array) -> HBoxContainer:
 	return row
 
 ## Camera placement for a head-and-shoulders portrait: the top `PORTRAIT_FRACTION` of the worn model's height.
-static func frame_portrait(cam: Camera3D, player: Node, fov_degrees: float) -> void:
+static func frame_portrait(cam: Camera3D, player: Node, fov_degrees: float, fraction := PORTRAIT_FRACTION) -> void:
 	var box := body_bounds(player)
 	var top := 1.2
 	var span := 0.8
 	if box.size.y > 0.1:
 		top = box.end.y
-		span = box.size.y * PORTRAIT_FRACTION
+		span = box.size.y * fraction
 	var centre_y := top - span * (0.5 - PORTRAIT_HEADROOM)
 	var dist := maxf(span * 0.5 / tan(deg_to_rad(fov_degrees * 0.5)), 1.5)
 	cam.look_at_from_position(Vector3(0.0, centre_y, -dist), Vector3(0.0, centre_y, 0.0), Vector3.UP)

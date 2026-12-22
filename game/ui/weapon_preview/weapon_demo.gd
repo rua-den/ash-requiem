@@ -19,6 +19,8 @@ const CHARGE_HOLD_TICKS := 45
 const HOME := Vector3(0.0, 0.9, 0.0)
 
 var player: Node
+## Stand in the equipped idle stance only (fighter select): no moves are performed.
+var idle_only := false
 var weapon: WeaponDef
 var moves: Array[Dictionary] = []
 var move_index := 0
@@ -112,7 +114,9 @@ func _physics_process(_delta: float) -> void:
 	player.motor.position = HOME  # a bow's backstep must not walk the figure off the dais
 	var runner: ActionRunner = player.action_runner
 	if runner.current_action == null:
-		if _wait > 0:
+		if idle_only:
+			pass
+		elif _wait > 0:
 			_wait -= 1
 		else:
 			_start(runner, 0)

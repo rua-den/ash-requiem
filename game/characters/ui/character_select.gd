@@ -19,7 +19,7 @@ const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 const PREVIEW_SIZE := Vector2i(520, 480)
 const PREVIEW_FOV := 19.0
 ## Headroom around the model's own height when the preview camera is fitted.
-const PREVIEW_MARGIN := 1.14
+const PREVIEW_MARGIN := 1.3
 const PORTRAIT_FOV := 22.0
 const PORTRAIT_YAW_DEGREES := 28.0
 ## Frames the portrait viewport waits (plus its card index, so the builds stagger) before it is created.
@@ -121,11 +121,20 @@ func _ready() -> void:
 	centre.add_theme_constant_override("separation", 6)
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.add_child(centre)
+	# The same framed stage as the weapon screens, with rounded corners over the 3D view.
+	var frame := PanelContainer.new()
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var frame_style := AshStatWidgets.card_style()
+	frame_style.bg_color = Color(0.03, 0.024, 0.036, 1.0)
+	frame_style.set_content_margin_all(0.0)
+	frame.add_theme_stylebox_override("panel", frame_style)
+	centre.add_child(frame)
 	_stage = Control.new()
-	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.clip_contents = true
-	centre.add_child(_stage)
+	frame.add_child(_stage)
 	_skin_stage = Control.new()
 	_skin_stage.custom_minimum_size = Vector2(0, 44)
 	_skin_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -352,7 +361,6 @@ func _clear_previews() -> void:
 func _build_cards() -> void:
 	_clear_previews()
 	_free_hosts()
-	_stage.add_child(StageGlow.new())
 	for def in CharacterRegistry.all():
 		_build_card(def)
 	var n := cards.size()
@@ -691,7 +699,6 @@ func _ensure_preview(idx: int) -> void:
 	svc.modulate = Color.WHITE if CharacterRegistry.is_unlocked(def.id) else Color(0.1, 0.1, 0.13, 1.0)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
-	vp.transparent_bg = true
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.size = PREVIEW_SIZE
 	svc.add_child(vp)
@@ -733,7 +740,9 @@ func _frame_portrait(idx: int) -> void:
 	for node in _portrait_views[idx].find_children("*", "Camera3D", true, false):
 		var cam := node as Camera3D
 		cam.fov = PORTRAIT_FOV
-		AshPreviewKit.frame_portrait(cam, player, PORTRAIT_FOV)
+		var skin := _card_skins[idx][_card_skin_idx[idx]] as SkinDef
+		var chibi := skin != null and skin.model_family == SkinDef.FAMILY_KAYKIT
+		AshPreviewKit.frame_portrait(cam, player, PORTRAIT_FOV, AshPreviewKit.CHIBI_PORTRAIT_FRACTION if chibi else AshPreviewKit.PORTRAIT_FRACTION)
 
 ## Lets the portrait render a few frames (the idle clip needs one to pose the skeleton), then stops its updates.
 func _freeze_portrait(idx: int, generation: int) -> void:
@@ -827,8 +836,6 @@ func cycle_skin(idx: int, step: int) -> void:
 	var player := _preview_players[idx]
 	if is_instance_valid(player):
 		CharacterRegistry.apply_visual(player, def, skin)
-		_pose_rest(player, skin)
-		_start_idle(player)
 		var cam := _previews[idx].get_meta("camera", null) as Camera3D
 		if cam != null:
 			_frame_camera(cam, player)
@@ -845,17 +852,59 @@ func _reskin_portrait(idx: int, skin: SkinDef) -> void:
 	_frame_portrait(idx)
 	_freeze_portrait(idx, _generation)
 
-## Body-only preview: the real player scene with processing disabled, posed at rest.
+## The stage preview: the fighter standing on the shared dais with the default weapon in its in-game idle stance.
 func _build_preview(vp: SubViewport, def: CharacterDef, skin: SkinDef, idx: int) -> Node3D:
 	var figure := _build_figure(vp, def, skin, false)
 	_preview_players[idx] = figure["player"]
 	return figure["pivot"] as Node3D
 
-## World, lights, the posed player and a camera framed on the whole body. Returns {pivot, player}; the camera
-## is stored on the pivot's "camera" meta. `portrait` also hides the weapon arm.
+## World, lights, the fighter and a camera framed on the whole body. Returns {pivot, player}; the camera is stored on
+## the pivot's "camera" meta. `portrait` is the still head-and-shoulders card: body only, on a clear background.
 func _build_figure(vp: SubViewport, def: CharacterDef, skin: SkinDef, portrait: bool) -> Dictionary:
 	var world := Node3D.new()
 	vp.add_child(world)
+	if portrait:
+		_light_portrait(world)
+	else:
+		var stage_set := AshPreviewSet.new()
+		world.add_child(stage_set)
+		stage_set.face(PI)  # the camera below looks from -Z
+	var pivot := Node3D.new()
+	pivot.name = "Pivot"
+	world.add_child(pivot)
+	var player: Node
+	if portrait:
+		player = (load(PLAYER_SCENE) as PackedScene).instantiate()
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		pivot.add_child(player)
+		CharacterRegistry.apply_visual(player, def, skin)
+		_pose_rest(player, skin)
+		_start_idle(player)
+		_hide_for_portrait(player)
+	else:
+		var demo := AshWeaponDemo.new()
+		demo.idle_only = true
+		pivot.add_child(demo)
+		demo.build(def, skin)
+		demo.equip(WeaponRegistry.get_def(WeaponRegistry.DEFAULT_ID))
+		player = demo.player
+	for hidden in ["SwordTrail", "Motor/GuardShield"]:
+		var n := player.get_node_or_null(hidden) as Node3D
+		if n != null:
+			n.visible = false
+	var motor := player.get_node_or_null("Motor") as Node3D
+	if motor != null:
+		motor.position = Vector3.ZERO if portrait else AshWeaponDemo.HOME
+		motor.rotation = Vector3.ZERO
+	var cam := Camera3D.new()
+	cam.fov = PREVIEW_FOV
+	world.add_child(cam)
+	cam.current = true
+	pivot.set_meta("camera", cam)
+	_frame_camera(cam, player)
+	return {"pivot": pivot, "player": player}
+
+func _light_portrait(world: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -873,32 +922,6 @@ func _build_figure(vp: SubViewport, def: CharacterDef, skin: SkinDef, portrait: 
 	rim.light_energy = 0.6
 	rim.light_color = Color(1.0, 0.7, 0.5)
 	world.add_child(rim)
-	var pivot := Node3D.new()
-	pivot.name = "Pivot"
-	world.add_child(pivot)
-	var player := (load(PLAYER_SCENE) as PackedScene).instantiate()
-	player.process_mode = Node.PROCESS_MODE_DISABLED
-	pivot.add_child(player)
-	CharacterRegistry.apply_visual(player, def, skin)
-	_pose_rest(player, skin)
-	_start_idle(player)
-	for hidden in ["SwordTrail", "Motor/GuardShield"]:
-		var n := player.get_node_or_null(hidden) as Node3D
-		if n != null:
-			n.visible = false
-	if portrait:
-		_hide_for_portrait(player)
-	var motor := player.get_node_or_null("Motor") as Node3D
-	if motor != null:
-		motor.position = Vector3.ZERO
-		motor.rotation = Vector3.ZERO
-	var cam := Camera3D.new()
-	cam.fov = PREVIEW_FOV
-	world.add_child(cam)
-	cam.current = true
-	pivot.set_meta("camera", cam)
-	_frame_camera(cam, player)
-	return {"pivot": pivot, "player": player}
 
 func _hide_for_portrait(player: Node) -> void:
 	var arm := player.get_node_or_null("Motor/ArmRig") as Node3D
@@ -914,7 +937,7 @@ func _frame_camera(cam: Camera3D, player: Node) -> void:
 		centre_y = box.position.y + box.size.y * 0.5
 		half_h = box.size.y * 0.5 * PREVIEW_MARGIN
 	var dist := maxf(half_h / tan(deg_to_rad(PREVIEW_FOV * 0.5)), 4.0)
-	cam.look_at_from_position(Vector3(0.0, centre_y + dist * 0.02, -dist), Vector3(0.0, centre_y, 0.0), Vector3.UP)
+	cam.look_at_from_position(Vector3(0.0, centre_y + dist * 0.14, -dist), Vector3(0.0, centre_y, 0.0), Vector3.UP)
 
 ## The preview player is process-disabled, so its rigged body would stay in the bind (T) pose.
 ## Let only the AnimationPlayer run; SkeletalAnimator already queued the idle clip in setup().
@@ -1087,28 +1110,6 @@ func _input(event: InputEvent) -> void:
 
 
 ## Soft ember glow and a floor ellipse behind the 3D figure.
-class StageGlow extends Control:
-	const GLOW_STEPS := 14
-	const GLOW_COLOR := Color("e08b68")
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	func _draw() -> void:
-		var centre := Vector2(size.x * 0.5, size.y * 0.52)
-		var radius := minf(size.x, size.y) * 0.5
-		for i in GLOW_STEPS:
-			var t := float(i) / float(GLOW_STEPS)
-			draw_circle(centre, radius * (1.0 - t * 0.85), Color(GLOW_COLOR, 0.012))
-		var floor_centre := Vector2(size.x * 0.5, size.y * 0.9)
-		var points := PackedVector2Array()
-		for i in 48:
-			var a := TAU * float(i) / 48.0
-			points.append(floor_centre + Vector2(cos(a) * radius * 0.5, sin(a) * radius * 0.09))
-		draw_colored_polygon(points, Color(GLOW_COLOR, 0.09))
-		draw_polyline(points + PackedVector2Array([points[0]]), Color(GLOW_COLOR, 0.35), 1.5, true)
-
 ## Row of dots, one per skin; the shown skin is the filled ember one.
 class SkinPips extends Control:
 	const DOT := 4.0
