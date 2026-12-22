@@ -1,7 +1,7 @@
 class_name AshArmory
 extends Control
-## Armory: inspect every weapon and character up close. Left picture list, centre 3D stage, right stat card.
-## Image-led: rows are thumbnail + name, ratings are icon + pips, numbers sit in small icon chips.
+## Armory: inspect every weapon and character up close. Left picture list, centre preview stage (the weapon in the
+## fighter's hands or as an object), right card in player language (AshWeaponSheet), compared with the equipped weapon.
 ## Data-driven from WeaponRegistry / CharacterRegistry and AshWeaponStats / AshCharacterStats; presentation only.
 
 signal closed
@@ -21,19 +21,18 @@ const RATING_ICONS := {
 	"power": &"sword", "speed": &"bolt", "reach": &"reach", "control": &"target", "difficulty": &"skull",
 	"vitality": &"heart", "mobility": &"chevrons", "defense": &"shield", "offense": &"sword", "complexity": &"gear",
 }
-const WEAPON_ART_DIR := "res://game/ui/art/loadout/%s.png"
 const LIST_WIDTH := 250.0
-const SHEET_WIDTH := 440.0
+const SHEET_WIDTH := 400.0
 const ENTRY_HEIGHT := 68.0
-const THUMB_SIZE := 54.0
+const THUMB_SIZE := 60.0
 const THUMB_INSET := 8.0
 const FLAVOUR_MAX_CHARS := 92
 const ABILITY_MAX_CHARS := 120
 const SECTION_GAP := 8
-const GLOW_SIZE := 256
+const FADE_SECONDS := 0.15
 ## Hint bar: key caps and the one word each does.
 const HINTS: Array = [
-	[["↑", "↓"], "Pick"], [["←", "→"], "Tab"], [["Drag"], "Rotate"], [["Wheel"], "Zoom"], [["R"], "Reset"], [["Esc"], "Back"],
+	[["↑", "↓"], "Pick"], [["←", "→"], "Tab"], [["V"], "View"], [["Drag"], "Rotate"], [["Wheel"], "Zoom"], [["R"], "Reset"], [["Esc"], "Back"],
 ]
 
 var tab: int = Tab.WEAPONS
@@ -41,12 +40,13 @@ var selected_id: StringName = &""
 var entry_buttons: Array[Button] = []
 var entry_ids: Array[StringName] = []
 var stage: AshArmoryStage
+var preview: AshPreviewPanel
 var tab_buttons: Array[Button] = []
 var name_label: Label
 var sheet: VBoxContainer
 var _list: VBoxContainer
 var _sheet_scroll: ScrollContainer
-var _art_cache: Dictionary[StringName, Texture2D] = {}
+var _equipped: Array[WeaponDef] = []
 var _built := false
 var _syncing := false
 
@@ -57,6 +57,8 @@ func _init() -> void:
 func open(p_tab: int = Tab.WEAPONS) -> void:
 	_build_ui()
 	visible = true
+	_equipped = WeaponRegistry.load_loadout().slots.duplicate()
+	preview.sync_view()
 	set_tab(p_tab)
 
 func close() -> void:
@@ -64,7 +66,7 @@ func close() -> void:
 		return
 	visible = false
 	if stage != null:
-		stage.clear()
+		stage.release()
 	closed.emit()
 
 # ------------------------------------------------------------------ layout
@@ -140,7 +142,9 @@ func _build_ui() -> void:
 	_list.add_theme_constant_override("separation", 8)
 	list_scroll.add_child(_list)
 
-	body.add_child(_build_stage_panel())
+	preview = AshPreviewPanel.new()
+	stage = preview.stage
+	body.add_child(preview)
 
 	var sheet_panel := PanelContainer.new()
 	sheet_panel.custom_minimum_size = Vector2(SHEET_WIDTH, 0)
@@ -157,39 +161,9 @@ func _build_ui() -> void:
 
 	root.add_child(_build_hint_bar())
 
-## Framed stage: an ember glow painted behind the transparent 3D viewport.
-func _build_stage_panel() -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var frame := AshStatWidgets.card_style()
-	frame.bg_color = Color(0.03, 0.024, 0.036, 1.0)
-	frame.set_content_margin_all(0.0)
-	panel.add_theme_stylebox_override("panel", frame)
-	var glow := GradientTexture2D.new()
-	glow.width = GLOW_SIZE
-	glow.height = GLOW_SIZE
-	glow.fill = GradientTexture2D.FILL_RADIAL
-	glow.fill_from = Vector2(0.5, 0.52)
-	glow.fill_to = Vector2(0.5, 1.02)
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	ramp.colors = PackedColorArray([Color(EMBER, 0.2), Color(EMBER, 0.06), Color(EMBER, 0.0)])
-	glow.gradient = ramp
-	var backdrop := TextureRect.new()
-	backdrop.texture = glow
-	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(backdrop)
-	stage = AshArmoryStage.new()
-	stage.name = "Stage"
-	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stage.custom_minimum_size = Vector2(300, 300)
-	panel.add_child(stage)
-	return panel
+## Shows the weapon in the fighter's hands (AshArmoryStage.View.HAND) or as an object (OBJECT).
+func set_view(view: int) -> void:
+	preview.set_view(view)
 
 func _build_hint_bar() -> HBoxContainer:
 	var bar := HBoxContainer.new()
@@ -240,7 +214,7 @@ func set_tab(p_tab: int) -> void:
 	if entry_ids.is_empty():
 		selected_id = &""
 		_clear_sheet()
-		stage.clear()
+		stage.release()
 		return
 	select(entry_ids[0])
 	if is_visible_in_tree():
@@ -261,7 +235,7 @@ func _make_entry(id: StringName) -> Button:
 	var tile := PanelContainer.new()
 	tile.name = "Thumb"
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if tab == Tab.WEAPONS else _tile_style())  # weapons: art only, no box
+	tile.add_theme_stylebox_override("panel", _tile_style())
 	tile.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	tile.offset_left = THUMB_INSET
 	tile.offset_right = THUMB_INSET + THUMB_SIZE
@@ -270,6 +244,9 @@ func _make_entry(id: StringName) -> Button:
 	tile.grow_vertical = Control.GROW_DIRECTION_BOTH
 	b.add_child(tile)
 	tile.add_child(_thumb_content(id))
+	var slot := _equipped_slot(id) if tab == Tab.WEAPONS else -1
+	if slot >= 0:
+		b.add_child(_slot_badge(slot))
 	b.pressed.connect(select.bind(id))
 	b.focus_entered.connect(select.bind(id))
 	return b
@@ -277,7 +254,7 @@ func _make_entry(id: StringName) -> Button:
 func _thumb_content(id: StringName) -> Control:
 	if tab == Tab.WEAPONS:
 		var art := TextureRect.new()
-		art.texture = _weapon_art(id)
+		art.texture = AshWeaponArt.texture(id)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -314,26 +291,22 @@ func _entry_style(state: String, selected := false) -> StyleBoxFlat:
 		s.border_color = EMBER
 	return s
 
-## Cropped to the painted area; falls back to the def's own icon. Null when a weapon ships neither.
-func _weapon_art(id: StringName) -> Texture2D:
-	if _art_cache.has(id):
-		return _art_cache[id]
-	var def := WeaponRegistry.get_def(id)
-	var path := WEAPON_ART_DIR % String(id)
-	var art := load(path) as Texture2D if ResourceLoader.exists(path) else null
-	if art == null and def != null:
-		art = def.icon
-	if art != null:
-		var source := art.get_image()
-		var region := source.get_used_rect() if source != null else Rect2i()
-		if region.has_area():
-			var cropped := AtlasTexture.new()
-			cropped.atlas = art
-			cropped.region = Rect2(region)
-			cropped.filter_clip = true
-			art = cropped
-	_art_cache[id] = art
-	return art
+## Index of the saved loadout slot holding `id`, or -1.
+func _equipped_slot(id: StringName) -> int:
+	for i in _equipped.size():
+		if _equipped[i] != null and _equipped[i].id == id:
+			return i
+	return -1
+
+## Small numbered plate on the row of an equipped weapon (1 = main, 2 = second).
+func _slot_badge(slot: int) -> PanelContainer:
+	var badge := AshStatWidgets.keycap(str(slot + 1), 11)
+	badge.name = "EquippedBadge"
+	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge.offset_left = -26.0
+	badge.offset_right = -6.0
+	badge.offset_top = 6.0
+	return badge
 
 func _entry_title(id: StringName) -> String:
 	if tab == Tab.WEAPONS:
@@ -358,7 +331,16 @@ func select(id: StringName) -> void:
 	else:
 		_show_character(CharacterRegistry.get_def(id))
 	_sheet_scroll.scroll_vertical = 0
+	preview.content_changed(tab == Tab.WEAPONS)
+	_fade_in()
 	_syncing = false
+
+## Short, non-blocking transition when the selection changes.
+func _fade_in() -> void:
+	preview.fade_in()
+	if is_inside_tree():
+		sheet.modulate.a = 0.25
+		create_tween().tween_property(sheet, "modulate:a", 1.0, FADE_SECONDS)
 
 func _clear_sheet() -> void:
 	for child in sheet.get_children():
@@ -368,35 +350,8 @@ func _clear_sheet() -> void:
 # ------------------------------------------------------------------ 3D models
 
 func _show_weapon(def: WeaponDef) -> void:
-	var pieces: Array[Node3D] = []
-	if def != null:
-		if def.rig_scene != null:
-			var rig := def.rig_scene.instantiate() as Node3D
-			if rig != null:
-				pieces.append(rig)
-		else:
-			var sword := _builtin_sword()
-			if sword != null:
-				pieces.append(sword)
-		if def.offhand_rig_scene != null:
-			var off := def.offhand_rig_scene.instantiate() as Node3D
-			if off != null:
-				pieces.append(off)
-	stage.show_pieces(pieces, true)
-	_fill_weapon(AshWeaponStats.for_weapon(def), def != null and def.is_ranged())
-
-## The katana (and any def without a rig scene) uses the sword mesh that ships on the player's arm rig.
-func _builtin_sword() -> Node3D:
-	var player := (load(PLAYER_SCENE) as PackedScene).instantiate()
-	var sword := player.get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
-	if sword == null:
-		player.free()
-		return null
-	sword.get_parent().remove_child(sword)
-	player.free()
-	sword.position = Vector3.ZERO
-	sword.rotation = Vector3.ZERO
-	return sword
+	stage.show_weapon(def)
+	_fill_weapon(def)
 
 func _show_character(def: CharacterDef) -> void:
 	var pieces: Array[Node3D] = []
@@ -416,6 +371,9 @@ func _show_character(def: CharacterDef) -> void:
 			motor.rotation = Vector3.ZERO
 		pieces.append(player)
 		anim_root = player.get_node_or_null("Motor/Body/" + CharacterRegistry.MODEL_NODE)
+	stage.release()
+	stage.set_demo_weapon(null)
+	stage.set_accent(EMBER)
 	stage.show_pieces(pieces, false)
 	if anim_root != null:
 		# The preview player is disabled; let the model (skeleton animator, weapon mounting) still tick.
@@ -506,65 +464,13 @@ func _chips(rows: Array) -> void:
 		grid.add_child(AshStatWidgets.chip(StringName(row[0]), String(row[1]), String(row[2]), String(row[3]) if row.size() > 3 else ""))
 	sheet.add_child(grid)
 
-func _fill_weapon(stats: Dictionary, ranged: bool) -> void:
-	_head(stats)
-	var lore := String(stats.get("lore", ""))
-	_flavour(lore, lore)
-	_divider()
-	var rating_keys: Array[String] = AshWeaponStats.RATING_KEYS.duplicate()
-	# Projectile flight is not represented by the melee hit-volume rating.
-	if ranged:
-		rating_keys.erase("reach")
-	_ratings(stats.get("ratings", {}), rating_keys)
-	_divider()
-	var dmg: Dictionary = stats.get("damage", {})
-	var chain: Dictionary = stats.get("light_chain", {})
-	var reach: Dictionary = stats.get("reach", {})
-	var posture: Dictionary = stats.get("posture", {})
-	var ticks := int(stats.get("attack_speed_ticks", 0))
-	var arc := float(reach.get("arc_half_angle_deg", 0.0)) * 2.0
-	var reach_chip: Array = [&"reach", "%.1f m" % float(reach.get("max_m", 0.0)), "Melee reach",
-		"Melee reach: light %.1f m, heavy %.1f m, max %.1f m" % [float(reach.get("light_m", 0.0)), float(reach.get("heavy_m", 0.0)), float(reach.get("max_m", 0.0))]]
-	var arc_chip: Array = [&"slash", ("%.0f°" % arc) if arc > 0.0 else "All-round", "Arc", "Swing arc"]
-	if ranged:
-		reach_chip = [&"reach", "Projectile", "Ranged attack", "Projectile flight depends on the shot and trajectory; not a melee reach limit."]
-		arc_chip = [&"slash", "Ballistic", "Trajectory", "Shots travel along a projectile trajectory."]
-	_chips([
-		[&"sword", "%.0f / %.0f / %.0f" % [float(dmg.get("light", 0.0)), float(dmg.get("heavy", 0.0)), float(dmg.get("finisher", 0.0))], "Light/heavy/finish",
-			"Damage: light %.0f, heavy %.0f, finisher %.0f" % [float(dmg.get("light", 0.0)), float(dmg.get("heavy", 0.0)), float(dmg.get("finisher", 0.0))]],
-		[&"combo", "%d %s · %.0f DPS" % [int(chain.get("hits", 0)), "hit" if int(chain.get("hits", 0)) == 1 else "hits", float(chain.get("dps", 0.0))], "Light chain",
-			"Light chain: %d hits, %.0f damage, %.1f DPS" % [int(chain.get("hits", 0)), float(chain.get("damage_total", 0.0)), float(chain.get("dps", 0.0))]],
-		[&"clock", "%d ticks" % ticks, "First hit", "%d ticks (%d ms) to first hit" % [ticks, _ms(ticks)]],
-		reach_chip,
-		arc_chip,
-		[&"focus", "%.0f / %.0f / %.0f" % [float(posture.get("light", 0.0)), float(posture.get("heavy", 0.0)), float(posture.get("finisher", 0.0))], "Posture",
-			"Posture damage: light %.0f, heavy %.0f, finisher %.0f, full chain %.0f" % [float(posture.get("light", 0.0)), float(posture.get("heavy", 0.0)), float(posture.get("finisher", 0.0)), float(posture.get("per_chain", 0.0))]],
-	])
-	var tags := HFlowContainer.new()
-	tags.name = "Specials"
-	tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tags.add_theme_constant_override("h_separation", 8)
-	tags.add_theme_constant_override("v_separation", 8)
-	for status: Dictionary in stats.get("statuses", []):
-		var kind := String(status.get("kind", ""))
-		tags.add_child(AshStatWidgets.tag(&"flame" if kind == "burn" else (&"drop" if kind == "chill" else &"lock"), kind.capitalize(), String(status.get("text", "")), CHILL if kind == "chill" else EMBER))
-	for special in stats.get("special", []):
-		tags.add_child(AshStatWidgets.tag(_special_icon(String(special)), String(special), String(special)))
-	if tags.get_child_count() > 0:
-		sheet.add_child(tags)
-
-func _special_icon(text: String) -> StringName:
-	if text.begins_with("Projectile"):
-		return &"reach"
-	if text.begins_with("Pierce"):
-		return &"slash"
-	if text.begins_with("Charge"):
-		return &"bolt"
-	if text.begins_with("Grapple"):
-		return &"lock"
-	if text.begins_with("Counter") or text.begins_with("Guard"):
-		return &"shield"
-	return &"sparkle"
+func _fill_weapon(def: WeaponDef) -> void:
+	var main: WeaponDef = _equipped[0] if not _equipped.is_empty() else null
+	var slot := _equipped_slot(def.id) if def != null else -1
+	var status := ""
+	if slot >= 0:
+		status = "Equipped as %s weapon" % ("main" if slot == 0 else "second")
+	name_label = AshWeaponSheet.fill(sheet, def, main if slot != 0 else null, status, SHEET_WIDTH - 40.0)
 
 func _fill_character(stats: Dictionary) -> void:
 	_head(stats)
@@ -636,13 +542,12 @@ func _input(event: InputEvent) -> void:
 		switch_tab(-1)
 	elif event.is_action_pressed("ui_right") and not event.is_echo():
 		switch_tab(1)
+	elif preview.handle_input(event):
+		pass
 	elif event.is_action_pressed("ui_page_down"):
 		_sheet_scroll.scroll_vertical += 160
 	elif event.is_action_pressed("ui_page_up"):
 		_sheet_scroll.scroll_vertical -= 160
-	elif (event is InputEventKey and (event as InputEventKey).pressed and not event.is_echo() and (event as InputEventKey).keycode == KEY_R) \
-			or (event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_Y):
-		stage.reset_view()
 	else:
 		handled = false
 	if handled and is_inside_tree():
