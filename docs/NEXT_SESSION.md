@@ -1,6 +1,6 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23 rạng sáng, giữa đêm tự chạy. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23 rạng sáng, sau khi đợt tự chạy qua đêm kết thúc. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
@@ -9,7 +9,7 @@ Cập nhật 2026-12-23 rạng sáng, giữa đêm tự chạy. Phiên mới đ�
 - Limit 5h chạm 97% thì dừng và viết handoff.
 
 ## Đã vào `main` local, chưa push
-Mốc đã kiểm tra: `b48f10b`. Bộ test đầy đủ 161/161, `validate_project.py` OK, build Windows và mở thử exe ở chế độ headless đều được. Mốc này còn một lỗi review chặn ở menu tay cầm (xem dưới); mốc không có lỗi chặn nào là `bf72031`, nhưng menu ở đó chưa dùng được bằng tay cầm.
+Mốc đã kiểm tra: `d4d80bc`. Bộ test đầy đủ 161/161, `validate_project.py` OK, build Windows và mở thử exe ở chế độ headless đều sạch. Không còn lỗi review chặn nào.
 - **Model quái mới** thay toàn bộ bộ xương, theo ảnh đã duyệt. Chỉ đổi hình. Bốn quái trên màn hình chậm hơn khoảng 5% mỗi khung hình (đo trước vòng chỉnh màu cuối).
 - **Sát thủ** ở A3, B3, 05c, mỗi nhóm thay một lính thường, giữ nguyên 45 ID. Lỗi cho True Issen khi cú lao đã trượt đã sửa ở `44f36cb`, review lần hai đạt.
 - **Test Issen P5**: mép sân, góc, chuỗi Deflect, bấm loạn.
@@ -18,18 +18,14 @@ Mốc đã kiểm tra: `b48f10b`. Bộ test đầy đủ 161/161, `validate_proj
 - **`run_smokes.py`**: một bài treo không còn làm hỏng cả lượt chạy.
 
 - **UI vũ khí và chọn nhân vật** (`e88bc9c`, `b48f10b`): nhân vật diễn đòn thật, so sánh với món đang cầm, mọi đòn nằm trong khung. Ảnh ở `.agent-work/previews/weapon-ui/round2/`. Lần đầu xem một món trên tay thường khựng 18-65 ms.
-- **Tay cầm dùng được mọi menu** (`b48f10b`): A chọn, B quay lại. Mới thử bằng tín hiệu giả lập.
+- **Tay cầm dùng được mọi menu** (`b48f10b`, `277e554`, `d4d80bc`): A chọn, B luôn quay lại kể cả khi gán Đánh nhẹ vào B. Ở màn kết quả B chỉ chuyển sang nút Main Menu. Mới thử bằng tín hiệu giả lập.
+- **Thoát game** không còn báo rò rỉ tài nguyên (`7696d66`).
 - **Test cho gate P4, P6, P7** (`bf72031`): 7 bài mới, số liệu trong `docs/qa/P4-gate-report.md`, `P6-gate-report.md`, `P7-gate-report.md`. Không gate nào được đánh dấu đạt.
 
-## Đang làm, chưa merge
-Lane I (nhánh `worktree-agent-a7682421217c7a77f`):
-- Lỗi chặn: gán Đánh nhẹ vào B thì B ở màn chọn nhân vật lại chọn thay vì quay lại.
-- Màn kết quả: B chỉ được chuyển sang nút Main Menu, không tự thoát.
-- Intro Veyr: B bỏ qua từng đoạn như Esc. Màn chọn vũ khí: ẩn gợi ý đổi ô khi trùng nút.
-- Nhạc menu vẫn phát khi thoát game nên có lúc báo `2 resources still in use at exit`.
-- Gợi ý phím ở pause, nhãn V và nút đổi ô theo thiết bị đang dùng.
-
-Xong thì merge, chạy toàn bộ test, build lại Windows.
+## Việc tiếp theo, không còn lane nào chạy dở
+1. Đọc log chơi mới trong `docs/playtests/`, sửa những gì chủ dự án thấy khi chơi.
+2. Làm theo các quyết định ở mục "Chờ chủ dự án quyết".
+3. Nếu còn thời gian: giảm khựng khi xem một vũ khí trên tay lần đầu (chưa làm nóng shader trước), và phóng to nhân vật ở các đòn dài của Mars.
 
 ## Cần chủ dự án chơi thử
 1. Campaign mới, nhánh B tới sân, kéo tời, hạ lính búa, mở lối tắt về ngã rẽ. Không dùng save 17:05 vì save đó đã xong B.
@@ -37,6 +33,7 @@ Xong thì merge, chạy toàn bộ test, build lại Windows.
 3. Vào A, bỏ giữa chừng ở A2 rồi sang B.
 4. Hạ Varkhan và xem hết cảnh trao ấn, rồi thử bỏ qua cảnh ở lượt sau.
 5. Đánh sát thủ ở A3 hoặc B3: đọc đòn có kịp không, máu 40 và sát thương 16 có hợp không.
+6. Xem Armory, màn chọn vũ khí, màn chọn nhân vật. Nếu có tay cầm thật thì đi hết menu bằng tay cầm.
 
 Có log mới trong `docs/playtests/` thì đọc log trước khi hỏi. Event campaign: `interact`, `group_start`, `group_clear`, `group_retreat`, `checkpoint`.
 
