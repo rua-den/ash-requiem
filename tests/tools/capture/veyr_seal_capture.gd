@@ -38,9 +38,6 @@ func _run() -> void:
 	run.cleared_groups["06"] = true
 	run.chapter_complete = true
 	root.size = size
-	# Borderless, or the desktop clamps a 1080p window to what fits between its bars.
-	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
-	DisplayServer.window_set_position(DisplayServer.screen_get_position())
 	DisplayServer.window_set_size(size)
 	root.msaa_3d = Viewport.MSAA_4X
 	change_scene_to_file(VeyrChapter.MAP_TWO_SCENE)
