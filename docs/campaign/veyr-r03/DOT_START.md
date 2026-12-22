@@ -25,4 +25,4 @@ QA ghi lỗi theo SHA với bước tái hiện, kết quả mong đợi, thực
 - Đối chiếu chính xác [quy tắc M2–M4](IMPLEMENTATION.md). Test Python chỉ kiểm dữ liệu tĩnh. Các con số 34, 37, 42, 45 bao gồm Varkhan ở lượt đi chuẩn. Bỏ dở A sau A1 rồi đi B phải vẫn mở sân dù số địch không còn khớp bốn tổng đó.
 - Chỉ một nơi phát sự kiện chết hợp lệ. Nhóm, save và UI lấy cùng kết quả. Bia, chỉ dẫn cổng, checkpoint và Results không được tự đếm theo kills. Không yêu cầu kho K, T04 hoặc cả hai nhánh cho tuyến chính.
 - Mỗi actor có ID bền vững. Gắn lượt kích hoạt riêng để sự kiện trễ sau reset không xóa nhầm quái mới. Tách trạng thái quái chết trong lượt thử khỏi quyền nhận Soul đã phát. Mô phỏng lỗi ghi cục bộ và thoát game giữa lúc lưu với chuyển cảnh.
-- Hết M6 giao SHA, nhánh, đường dẫn build và bằng chứng, bảng pass/fail/blocked, danh sách việc chưa kiểm tra và hướng dẫn chủ dự án vào chơi. Dừng trước Region II.
+- M6 hoàn tất khi Linux PASS. Windows do chủ dự án tự kiểm tra, không build hoặc chờ Windows. Giao SHA, nhánh và bằng chứng Linux, bảng pass/fail/blocked, danh sách việc chưa kiểm tra và hướng dẫn chủ dự án vào chơi. Dừng trước Region II.

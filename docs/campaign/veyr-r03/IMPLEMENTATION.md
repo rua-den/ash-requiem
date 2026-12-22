@@ -61,7 +61,7 @@ Varkhan bị khuất phục phải khớp đúng Boss đang hoạt động. Bắ
 
 Blender làm bộ vòm, cầu, trụ, song sắt, guồng, tời, khuôn chuông, cờ. Godot ráp scene, collision, camera, vật cản, điểm cứu rơi, tín hiệu nguy hiểm. Tái dùng asset hợp lệ trước. Giữ vòm gãy bên trái, tháp phía phải, đường giữa cho cáng thương theo L04/E02. Dùng một vạch cho A, hai vạch cho B. Xác minh xuất xứ và giấy phép. Không đưa file thiết kế docs vào export.
 
-## M6 · Bằng chứng nghiệm thu
+## M6 · Nghiệm thu trên Linux
 
 | Phép thử | Kết quả bắt buộc |
 |---|---|
@@ -76,7 +76,6 @@ Bổ sung regression tự động trong suite chuẩn. Cập nhật các assert 
 ```sh
 python scripts/validate_project.py
 python scripts/run_smokes.py
-python scripts/build_windows.py
 ```
 
-Ghi rõ thiếu template hoặc thiết bị nếu có. Tách headless, kiểm tra đồ họa, bản export và chạy thực tế trên Windows. Không báo đã test Windows chỉ vì build thành công. Sau từng mốc và mỗi 30 phút khi làm việc, báo giờ VN, SHA, phần hoàn thành, lệnh và kết quả thật, ảnh hoặc clip, lỗi và bước tiếp. Cuối đợt giao một nhánh tích hợp đã review với danh sách placeholder và giới hạn còn lại.
+Linux PASS trên SHA cuối là đủ để kết thúc M6. Báo riêng kết quả headless và kiểm tra đồ họa Linux. Chủ dự án tự kiểm tra Windows. Không yêu cầu export, template hay kết quả Windows cho đợt này, kể cả khi AGENTS.md có bước build mặc định. Sau từng mốc và mỗi 30 phút khi làm việc, báo giờ VN, SHA, phần hoàn thành, lệnh và kết quả thật, ảnh hoặc clip, lỗi và bước tiếp. Cuối đợt giao một nhánh tích hợp đã review với danh sách placeholder và giới hạn còn lại.
