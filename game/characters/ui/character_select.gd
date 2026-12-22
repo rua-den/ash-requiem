@@ -75,6 +75,7 @@ var _skin_stage: Control
 var _info_stage: Control
 var _chosen_id: StringName = &""
 var _accept_latched := false
+var _pad_hints := false
 
 func _ready() -> void:
 	visible = false
@@ -283,10 +284,25 @@ func open(p_mode: int) -> void:
 	_refresh_continue()
 	cards[idx].grab_focus.call_deferred()
 
+## Key hints follow the device in use.
+func _track_device(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
+	if AshTutorialKeys.pad_mode() != _pad_hints:
+		_build_hints()
+
 func _build_hints() -> void:
 	for child in _hint_bar.get_children():
 		_hint_bar.remove_child(child)
 		child.queue_free()
+	_pad_hints = AshTutorialKeys.pad_mode()
+	if _pad_hints:
+		_hint_bar.add_child(AshPreviewKit.hint_row([
+			[PackedStringArray(["D-Pad ←→"]), "choose"],
+			[PackedStringArray(["LB", "RB"]), "skin"],
+			[PackedStringArray(["A"]), "pick"],
+			[PackedStringArray(["B"]), "back"],
+		]))
+		return
 	var accept := InputSettings.get_binding_text("attack")
 	var pick: PackedStringArray = PackedStringArray(["Enter"]) if accept == "Enter" else PackedStringArray(["Enter", accept])
 	_hint_bar.add_child(AshPreviewKit.hint_row([
@@ -1037,17 +1053,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if vp != null:
 		vp.set_input_as_handled()
 
-## Scoped pre-GUI accept path for native Return/KP Enter and the configured attack key.
+## Scoped pre-GUI accept path for native Return/KP Enter, the configured attack input and pad A, so a pad press
+## picks and moves on to CONTINUE exactly like the keyboard.
 func _input(event: InputEvent) -> void:
-	if not visible or not event is InputEventKey:
+	if not visible:
 		return
-	var key := event as InputEventKey
-	if not key.pressed:
+	_track_device(event)
+	if not (event is InputEventKey or event is InputEventJoypadButton):
+		return
+	if not event.is_pressed():
 		_accept_latched = false
 		return
-	if key.echo or _accept_latched:
+	if event.is_echo() or _accept_latched:
 		return
-	var accept := key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or InputSettings.is_accept(key)
+	var key := event as InputEventKey
+	var accept := (key != null and (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER)) or InputSettings.is_accept(event)
 	if not accept:
 		return
 	var viewport := get_viewport()

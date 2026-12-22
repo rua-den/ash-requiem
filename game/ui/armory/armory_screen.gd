@@ -34,6 +34,9 @@ const FADE_SECONDS := 0.15
 const HINTS: Array = [
 	[["↑", "↓"], "Pick"], [["←", "→"], "Tab"], [["V"], "View"], [["Drag"], "Rotate"], [["Wheel"], "Zoom"], [["R"], "Reset"], [["Esc"], "Back"],
 ]
+const PAD_HINTS: Array = [
+	[["D-Pad ↑↓"], "Pick"], [["D-Pad ←→"], "Tab"], [["X"], "View"], [["R-Stick"], "Rotate"], [["LT", "RT"], "Zoom"], [["Y"], "Reset"], [["B"], "Back"],
+]
 
 var tab: int = Tab.WEAPONS
 var selected_id: StringName = &""
@@ -50,6 +53,8 @@ var _list: VBoxContainer
 var _sheet_scroll: ScrollContainer
 var _equipped: Array[WeaponDef] = []
 var _building: VBoxContainer
+var _hint_bar: HBoxContainer
+var _pad_hints := false
 var _built := false
 var _syncing := false
 
@@ -64,6 +69,7 @@ func open(p_tab: int = Tab.WEAPONS) -> void:
 	_pages.clear()  # the comparison follows the loadout saved now
 	sheet = null
 	preview.sync_view()
+	_fill_hints()
 	set_tab(p_tab)
 
 func close() -> void:
@@ -171,7 +177,17 @@ func _build_hint_bar() -> HBoxContainer:
 	var bar := HBoxContainer.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_constant_override("separation", 22)
-	for hint in HINTS:
+	_hint_bar = bar
+	_fill_hints()
+	return bar
+
+## Key hints follow the device in use.
+func _fill_hints() -> void:
+	for child in _hint_bar.get_children():
+		_hint_bar.remove_child(child)
+		child.queue_free()
+	_pad_hints = AshTutorialKeys.pad_mode()
+	for hint in PAD_HINTS if _pad_hints else HINTS:
 		var item := HBoxContainer.new()
 		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		item.add_theme_constant_override("separation", 5)
@@ -180,8 +196,7 @@ func _build_hint_bar() -> HBoxContainer:
 		var word := AshStatWidgets.label(String(hint[1]), 12, MUTED)
 		word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		item.add_child(word)
-		bar.add_child(item)
-	return bar
+		_hint_bar.add_child(item)
 
 # ------------------------------------------------------------------ entries
 
@@ -541,6 +556,9 @@ func switch_tab(direction: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	AshTutorialKeys.note_event(event)
+	if AshTutorialKeys.pad_mode() != _pad_hints:
+		_fill_hints()
 	var handled := true
 	if event.is_action_pressed("ui_cancel"):
 		close()

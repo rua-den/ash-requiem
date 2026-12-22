@@ -147,19 +147,17 @@ func _check_results_input(results: AshResultsScreen, menu_hits: Array, retry_hit
 	_check(retry_hits[0] == before + 1, "ordinary Enter still dispatches Retry once")
 	before = int(retry_hits[0])
 	await _pad_tap(JOY_BUTTON_A)
-	_check(retry_hits[0] == before, "attack-only pad button is unchanged by the keyboard alias")
-	var native_pad := InputEventJoypadButton.new()
-	native_pad.button_index = JOY_BUTTON_A
-	InputMap.action_add_event("ui_accept", native_pad)
-	await _pad_tap(JOY_BUTTON_A)
-	InputMap.action_erase_event("ui_accept", native_pad)
-	_check(retry_hits[0] == before + 1, "a native ui_accept pad binding still dispatches Retry once")
+	_check(retry_hits[0] == before + 1, "pad A (ui_accept) dispatches Retry exactly once")
 	_check(InputSettings.set_binding("attack", attack_key).is_empty(), "restore default binding for the last control")
 	results.restart_button.grab_focus()
 	before = int(retry_hits[0])
 	await _tap(KEY_J)
 	_check(menu_hits[0] == menu_start + 1 and retry_hits[0] == before,
 		"mapped J dispatches the focused Main Menu action, not Retry")
+	before = int(retry_hits[0])
+	var menu_before := int(menu_hits[0])
+	await _pad_tap(JOY_BUTTON_B)
+	_check(menu_hits[0] == menu_before + 1 and retry_hits[0] == before, "pad B goes back to the main menu")
 
 func _run() -> void:
 	IsolatedUserConfig.begin("run_end")

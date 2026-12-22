@@ -48,6 +48,9 @@ var _next_buttons: Array[Button] = []
 var _equipped: Array[StringName] = [&"", &""]
 var _staged_id: StringName = &""
 var _sheet_key := ""
+var _hint_word := ""
+var _pad_hints := false
+var _notice_tween: Tween
 var _run_mode := false
 var _active_slot := 0
 
@@ -389,6 +392,7 @@ func _refresh() -> void:
 	_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY LOADOUT"
 	_vows.visible = _run_mode and PlaytestSession.mode == PlaytestSession.Mode.PLAY
 	_vows.disabled = _confirm.disabled
+	_link_footer()
 	var taken := PackedStringArray()
 	for id in ids:
 		if id != &"":
@@ -396,6 +400,18 @@ func _refresh() -> void:
 	_summary.text = ("You take  " + "  +  ".join(taken)) if not taken.is_empty() else ""
 	_refresh_strip()
 	_refresh_preview()
+
+## Left / right walks the footer (Back, Vows, the main button); geometry alone would jump into the slot cards.
+func _link_footer() -> void:
+	if not is_inside_tree():
+		return
+	var row: Array[Button] = [_back]
+	if _vows.visible:
+		row.append(_vows)
+	row.append(_confirm)
+	for i in row.size():
+		row[i].focus_neighbor_left = row[i].get_path_to(row[maxi(i - 1, 0)])
+		row[i].focus_neighbor_right = row[i].get_path_to(row[mini(i + 1, row.size() - 1)])
 
 ## The stage and card show the active slot's weapon; an empty second slot keeps the main one and says so.
 ## Nothing is built while the screen is hidden.
@@ -491,10 +507,23 @@ func _refresh_strip() -> void:
 
 ## A strip tile: puts that weapon in the active slot, swapping when the other slot holds it.
 func pick(id: StringName) -> void:
-	if ids[1 - _active_slot] == id:
+	if ids[1 - _active_slot] == id and ids[_active_slot] == &"":
+		_refuse_pick(id)
+	elif ids[1 - _active_slot] == id:
 		swap()
 	else:
 		choose(_active_slot, id)
+
+## The weapon is already in the other slot and this one is empty, so there is nothing to swap: say so and flash
+## the card that holds it.
+func _refuse_pick(id: StringName) -> void:
+	preview.set_notice("%s is already in slot %d.\nPick another weapon for slot %d." % [_display_name(id), 2 - _active_slot, _active_slot + 1])
+	var card := _cards[1 - _active_slot]
+	if _notice_tween != null:
+		_notice_tween.kill()
+	card.modulate = Color(1.7, 1.35, 1.1)
+	_notice_tween = create_tween()
+	_notice_tween.tween_property(card, "modulate", Color.WHITE, 0.5)
 
 ## Exchanges the two slots; needs both filled (slot 1 can never be empty).
 func swap() -> void:
@@ -524,6 +553,18 @@ func _build_hints(action_word: String) -> void:
 	for child in _hint_bar.get_children():
 		_hint_bar.remove_child(child)
 		child.queue_free()
+	_hint_word = action_word
+	_pad_hints = AshTutorialKeys.pad_mode()
+	if _pad_hints:
+		_hint_bar.add_child(AshPreviewKit.hint_row([
+			[PackedStringArray(["D-Pad ←→"]), "weapon"],
+			[PackedStringArray(["D-Pad ↑↓"]), "slot"],
+			[PackedStringArray(["A"]), action_word],
+			[PackedStringArray(["B"]), "back"],
+			[PackedStringArray([InputSettings.get_pad_text("weapon_switch").trim_prefix("Pad ")]), "swap"],
+			[PackedStringArray(["X"]), "view"],
+		]))
+		return
 	_hint_bar.add_child(AshPreviewKit.hint_row([
 		[PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "weapon"],
 		[PackedStringArray([InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")]), "slot"],
@@ -618,7 +659,12 @@ func _back_pressed() -> void:
 	_close()
 
 func _input(event: InputEvent) -> void:
-	if not visible or not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+	if not visible:
+		return
+	AshTutorialKeys.note_event(event)
+	if AshTutorialKeys.pad_mode() != _pad_hints:
+		_build_hints(_hint_word)
+	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	var viewport := get_viewport()
 	var focus := viewport.gui_get_focus_owner() as Button
@@ -630,8 +676,11 @@ func _input(event: InputEvent) -> void:
 		_back_pressed()
 		return
 	var pressed_key := event as InputEventKey
-	if (pressed_key != null and pressed_key.pressed and not pressed_key.echo and pressed_key.keycode == SWAP_KEY) \
-			or (event is InputEventJoypadButton and event.is_action_pressed("weapon_switch")):
+	# A key the player bound to accept or to moving keeps that meaning here.
+	var bound := InputSettings.is_accept(event) or InputSettings.nav_direction(event) != 0 \
+		or event.is_action_pressed("move_left") or event.is_action_pressed("move_right")
+	if not bound and ((pressed_key != null and pressed_key.keycode == SWAP_KEY) \
+			or (event is InputEventJoypadButton and event.is_action_pressed("weapon_switch"))):
 		viewport.set_input_as_handled()
 		swap()
 		return

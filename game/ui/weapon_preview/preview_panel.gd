@@ -144,6 +144,10 @@ func handle_input(event: InputEvent) -> bool:
 	var pad := event as InputEventJoypadButton
 	if not event.is_pressed() or event.is_echo():
 		return false
+	# A key or button the player bound to accept or to moving keeps that meaning.
+	if InputSettings.is_accept(event) or InputSettings.nav_direction(event) != 0 \
+			or event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+		return false
 	if (key != null and key.keycode == VIEW_KEY) or (pad != null and pad.button_index == JOY_BUTTON_X):
 		if not _toggle.visible:
 			return false

@@ -216,6 +216,12 @@ func _input(event: InputEvent) -> void:
 				open()
 				get_viewport().set_input_as_handled()
 		return
+	# Pad B backs out of the pause menu (or quick help). Handled before the arena sees it, so it never dodges.
+	if event is InputEventJoypadButton and is_open() and event.is_action_pressed("ui_cancel"):
+		if not controls_menu.visible and not (loadout_picker != null and loadout_picker.visible):
+			get_viewport().set_input_as_handled()
+			resume()
+		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	# A button press below can change the scene and pull this node out of the tree; keep the viewport.
