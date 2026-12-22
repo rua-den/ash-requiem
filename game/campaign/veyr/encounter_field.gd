@@ -3,6 +3,7 @@ extends RefCounted
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
 const SCENES := {
 	"G": "res://game/enemy/grunt.tscn",
+	"A": "res://game/enemy/assassin/assassin.tscn",
 	"C": "res://game/enemy/caster/caster.tscn",
 	"S": "res://game/campaign/veyr/logic/shield.tscn",
 	"H": "res://game/campaign/veyr/logic/heavy.tscn",

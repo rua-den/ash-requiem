@@ -21,7 +21,7 @@ def check():
     xml = ET.fromstring(svg)
     data = json.loads(read("encounters.json"))
     assert data["revision"] == "Veyr R03"
-    assert data["legend"] == dict(G="grunt", C="caster", S="shield", H="heavy", V="varkhan"), "Roster mismatch"
+    assert data["legend"] == dict(G="grunt", C="caster", S="shield", H="heavy", V="varkhan", A="assassin"), "Roster mismatch"
     assert data["segments"] == {
         "start": ["01a", "01b", "02a", "02b"],
         "A": ["A1", "A2", "A3", "A4"],
@@ -53,7 +53,7 @@ def check():
             assert actor["uv"] == [int(circle.get(k)) for k in ("cx", "cy")]
             actors.append(actor)
     assert len(set(a["id"] for a in actors)) == len(actors) == 45
-    assert Counter(a["kind"] for a in actors) == dict(G=31, C=7, S=5, H=1, V=1)
+    assert Counter(a["kind"] for a in actors) == dict(G=28, A=3, C=7, S=5, H=1, V=1)
     for name, marker in data["landmarks"].items():
         u, v = marker["uv"]
         if name.startswith("CP"):
