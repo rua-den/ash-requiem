@@ -12,7 +12,10 @@ const GOLD_DARK := Color(0.1, 0.07, 0.04)
 const PAPER := Color("f7edda")
 const SLOTS_WIDTH := 296.0
 const SHEET_WIDTH := 372.0
-const FACE_HEIGHT := 92.0
+## Smallest art; it grows into whatever height the card has left.
+const FACE_HEIGHT := 68.0
+const CARD_RATINGS: Array[String] = ["power", "speed", "reach"]
+const CARD_PIP := Vector2(22.0, 7.0)
 ## Keyboard swap (the pad uses the weapon_switch button; its keyboard key, Tab, stays focus navigation here).
 const SWAP_KEY := KEY_Q
 const ARROW_SIZE := Vector2(36.0, 48.0)
@@ -25,7 +28,9 @@ const ROLE_NAMES: Array[String] = ["MAIN WEAPON", "SECOND · OPTIONAL"]
 
 var ids: Array[StringName] = [&"", &""]
 var preview: AshPreviewPanel
+## The card shown now (a cached page of `_pages`).
 var sheet: VBoxContainer
+var _pages: AshSheetPages
 var _centre: VBoxContainer
 var _slot_buttons: Array[Button] = []
 var _confirm: Button
@@ -34,6 +39,8 @@ var _vows: Button
 var _swap: Button
 var _cards: Array[PanelContainer] = []
 var _weapon_labels: Array[Label] = []
+var _role_labels: Array[Label] = []
+var _card_ratings: Array[GridContainer] = []
 var _slot_tags: Array[PanelContainer] = []
 var _slot_tag_labels: Array[Label] = []
 var _strip: HBoxContainer
@@ -46,6 +53,9 @@ var _next_buttons: Array[Button] = []
 var _equipped: Array[StringName] = [&"", &""]
 var _staged_id: StringName = &""
 var _sheet_key := ""
+var _hint_word := ""
+var _pad_hints := false
+var _notice_tween: Tween
 var _run_mode := false
 var _active_slot := 0
 
@@ -116,9 +126,9 @@ func _init() -> void:
 	scroll.name = "SheetScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sheet_panel.add_child(scroll)
-	sheet = VBoxContainer.new()
-	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(sheet)
+	_pages = AshSheetPages.new()
+	scroll.add_child(_pages)
+	sheet = _pages
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
@@ -181,8 +191,7 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	_cards.append(card)
 	slots.add_child(card)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 6)
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 5)
 	card.add_child(content)
 	var tag_row := HBoxContainer.new()
 	tag_row.add_theme_constant_override("separation", 9)
@@ -206,6 +215,7 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 
 	var browse := HBoxContainer.new()
 	browse.add_theme_constant_override("separation", 6)
+	browse.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(browse)
 	_previous_buttons.append(_add_arrow(browse, slot, -1))
 	var face := Button.new()
@@ -226,6 +236,22 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	browse.add_child(face)
 	_slot_buttons.append(face)
 	_next_buttons.append(_add_arrow(browse, slot, 1))
+
+	var role_line := _label("", 12, AshUiTheme.MUTED, true)
+	role_line.name = "Role"
+	role_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	role_line.max_lines_visible = 2
+	role_line.custom_minimum_size = Vector2(SLOTS_WIDTH - 32.0, 34.0)
+	content.add_child(role_line)
+	_role_labels.append(role_line)
+	var ratings := GridContainer.new()
+	ratings.name = "Ratings"
+	ratings.columns = 2
+	ratings.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ratings.add_theme_constant_override("h_separation", 10)
+	ratings.add_theme_constant_override("v_separation", 2)
+	content.add_child(ratings)
+	_card_ratings.append(ratings)
 
 func _image_box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 	var s := _box(fill, edge, width, 6)
@@ -336,6 +362,7 @@ func _open_saved() -> void:
 	_equipped = ids.duplicate()
 	_staged_id = &""
 	_sheet_key = ""
+	_pages.clear()  # the comparisons follow the loadout saved now
 	_mode_label.text = PlaytestSession.mode_title(PlaytestSession.mode)
 	_mode_label.visible = _run_mode
 	_build_strip()
@@ -344,6 +371,7 @@ func _open_saved() -> void:
 	_ensure_preview()
 	preview.sync_view()
 	_refresh()
+	_queue_cards()
 	_slot_buttons[0].grab_focus()
 
 func _close() -> void:
@@ -364,6 +392,7 @@ func _refresh() -> void:
 		face.tooltip_text = "Slot %d: %s" % [slot + 1, shown]
 		_weapon_labels[slot].text = shown
 		_weapon_labels[slot].modulate = Color(1, 1, 1, 0.55) if empty else Color.WHITE
+		_fill_slot_summary(slot, WeaponRegistry.get_def(ids[slot]) if not empty else null)
 		var selected := slot == _active_slot
 		var card_style := _box(CARD_FILL_ACTIVE if selected else CARD_FILL,
 			AshUiTheme.GOLD if selected else QUIET_BORDER, 2 if selected else 1, 8)
@@ -385,6 +414,7 @@ func _refresh() -> void:
 	_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY LOADOUT"
 	_vows.visible = _run_mode and PlaytestSession.mode == PlaytestSession.Mode.PLAY
 	_vows.disabled = _confirm.disabled
+	_link_footer()
 	var taken := PackedStringArray()
 	for id in ids:
 		if id != &"":
@@ -392,6 +422,42 @@ func _refresh() -> void:
 	_summary.text = ("You take  " + "  +  ".join(taken)) if not taken.is_empty() else ""
 	_refresh_strip()
 	_refresh_preview()
+
+## What the slot's weapon is for and its three headline ratings; the full card is on the right for the active slot.
+func _fill_slot_summary(slot: int, def: WeaponDef) -> void:
+	_role_labels[slot].text = AshWeaponSheet.role_line(def) if def != null else "Optional: switch weapons in the middle of a fight."
+	var grid := _card_ratings[slot]
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.free()
+	if def == null:
+		return
+	var ratings: Dictionary = AshWeaponSheet.stats_of(def).get("ratings", {})
+	for key in CARD_RATINGS:
+		# Projectile flight is not a melee reach (same rule as the full card).
+		var value := int(ratings.get(key, 0))
+		var text := String(AshWeaponSheet.RATING_LABELS[key]).to_upper()
+		if key == "reach" and def.is_ranged():
+			value = int(ratings.get("control", 0))
+			text = "CONTROL"
+		var head := _label(text, 10, AshUiTheme.MUTED)
+		head.custom_minimum_size.x = 92.0
+		grid.add_child(head)
+		var bar := AshStatWidgets.RatingBar.new(value, CARD_PIP.x, CARD_PIP.y)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		grid.add_child(bar)
+
+## Left / right walks the footer (Back, Vows, the main button); geometry alone would jump into the slot cards.
+func _link_footer() -> void:
+	if not is_inside_tree():
+		return
+	var row: Array[Button] = [_back]
+	if _vows.visible:
+		row.append(_vows)
+	row.append(_confirm)
+	for i in row.size():
+		row[i].focus_neighbor_left = row[i].get_path_to(row[maxi(i - 1, 0)])
+		row[i].focus_neighbor_right = row[i].get_path_to(row[mini(i + 1, row.size() - 1)])
 
 ## The stage and card show the active slot's weapon; an empty second slot keeps the main one and says so.
 ## Nothing is built while the screen is hidden.
@@ -411,31 +477,38 @@ func _refresh_preview() -> void:
 	if key == _sheet_key:
 		return
 	_sheet_key = key
-	for child in sheet.get_children():
-		sheet.remove_child(child)
-		child.queue_free()
-	if id == &"":
-		_fill_empty_sheet()
-	else:
-		var saved := _equipped[_active_slot]
-		var equipped := WeaponRegistry.get_def(saved) if saved != &"" else null
-		var status := "Equipped in this slot" if saved == id else ("This slot was empty" if saved == &"" else "")
-		AshWeaponSheet.fill(sheet, def, equipped, status, SHEET_WIDTH - 40.0)
+	sheet = _pages.show_page(key, _fill_card.bind(_active_slot, id))
 	if is_inside_tree():
 		sheet.modulate.a = 0.25
 		create_tween().tween_property(sheet, "modulate:a", 1.0, 0.15)
 
-func _fill_empty_sheet() -> void:
-	sheet.add_child(AshStatWidgets.label("No second weapon", 28, AshUiTheme.INK, true))
+func _fill_card(page: VBoxContainer, slot: int, id: StringName) -> void:
+	if id == &"":
+		_fill_empty_sheet(page)
+		return
+	var saved := _equipped[slot]
+	var equipped := WeaponRegistry.get_def(saved) if saved != &"" else null
+	var status := "Equipped in this slot" if saved == id else ("This slot was empty" if saved == &"" else "")
+	AshWeaponSheet.fill(page, WeaponRegistry.get_def(id), equipped, status, SHEET_WIDTH - 40.0)
+
+## The other weapons of both slots are built one per idle frame, so browsing to them costs nothing.
+func _queue_cards() -> void:
+	for slot: int in [_active_slot, 1 - _active_slot]:
+		for id in _slot_options(slot):
+			if id != &"":
+				_pages.queue_page("%s/%d/%s" % [id, slot, id], _fill_card.bind(slot, id))
+
+func _fill_empty_sheet(page: VBoxContainer) -> void:
+	page.add_child(AshStatWidgets.label("No second weapon", 28, AshUiTheme.INK, true))
 	var text := AshStatWidgets.label("You can fight with one weapon. A second one lets you switch mid-combo.", 14, AshUiTheme.MUTED)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = SHEET_WIDTH - 40.0
-	sheet.add_child(text)
+	page.add_child(text)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.add_child(AshStatWidgets.label("Switch weapon", 13, AshUiTheme.INK))
 	row.add_child(AshWeaponSheet.bindings(["weapon_switch"]))
-	sheet.add_child(row)
+	page.add_child(row)
 
 ## One tile per weapon under the stage (mouse shortcut and overview): the badge says which slot holds it.
 func _build_strip() -> void:
@@ -480,10 +553,23 @@ func _refresh_strip() -> void:
 
 ## A strip tile: puts that weapon in the active slot, swapping when the other slot holds it.
 func pick(id: StringName) -> void:
-	if ids[1 - _active_slot] == id:
+	if ids[1 - _active_slot] == id and ids[_active_slot] == &"":
+		_refuse_pick(id)
+	elif ids[1 - _active_slot] == id:
 		swap()
 	else:
 		choose(_active_slot, id)
+
+## The weapon is already in the other slot and this one is empty, so there is nothing to swap: say so and flash
+## the card that holds it.
+func _refuse_pick(id: StringName) -> void:
+	preview.set_notice("%s is already in slot %d.\nPick another weapon for slot %d." % [_display_name(id), 2 - _active_slot, _active_slot + 1])
+	var card := _cards[1 - _active_slot]
+	if _notice_tween != null:
+		_notice_tween.kill()
+	card.modulate = Color(1.7, 1.35, 1.1)
+	_notice_tween = create_tween()
+	_notice_tween.tween_property(card, "modulate", Color.WHITE, 0.5)
 
 ## Exchanges the two slots; needs both filled (slot 1 can never be empty).
 func swap() -> void:
@@ -513,6 +599,18 @@ func _build_hints(action_word: String) -> void:
 	for child in _hint_bar.get_children():
 		_hint_bar.remove_child(child)
 		child.queue_free()
+	_hint_word = action_word
+	_pad_hints = AshTutorialKeys.pad_mode()
+	if _pad_hints:
+		_hint_bar.add_child(AshPreviewKit.hint_row([
+			[PackedStringArray(["D-Pad ←→"]), "weapon"],
+			[PackedStringArray(["D-Pad ↑↓"]), "slot"],
+			[PackedStringArray(["A"]), action_word],
+			[PackedStringArray(["B"]), "back"],
+			[PackedStringArray([InputSettings.get_pad_text("weapon_switch").trim_prefix("Pad ")]), "swap"],
+			[PackedStringArray(["X"]), "view"],
+		]))
+		return
 	_hint_bar.add_child(AshPreviewKit.hint_row([
 		[PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "weapon"],
 		[PackedStringArray([InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")]), "slot"],
@@ -607,7 +705,12 @@ func _back_pressed() -> void:
 	_close()
 
 func _input(event: InputEvent) -> void:
-	if not visible or not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+	if not visible:
+		return
+	AshTutorialKeys.note_event(event)
+	if AshTutorialKeys.pad_mode() != _pad_hints:
+		_build_hints(_hint_word)
+	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	var viewport := get_viewport()
 	var focus := viewport.gui_get_focus_owner() as Button
@@ -619,8 +722,11 @@ func _input(event: InputEvent) -> void:
 		_back_pressed()
 		return
 	var pressed_key := event as InputEventKey
-	if (pressed_key != null and pressed_key.pressed and not pressed_key.echo and pressed_key.keycode == SWAP_KEY) \
-			or (event is InputEventJoypadButton and event.is_action_pressed("weapon_switch")):
+	# A key the player bound to accept or to moving keeps that meaning here.
+	var bound := InputSettings.is_accept(event) or InputSettings.nav_direction(event) != 0 \
+		or event.is_action_pressed("move_left") or event.is_action_pressed("move_right")
+	if not bound and ((pressed_key != null and pressed_key.keycode == SWAP_KEY) \
+			or (event is InputEventJoypadButton and event.is_action_pressed("weapon_switch"))):
 		viewport.set_input_as_handled()
 		swap()
 		return

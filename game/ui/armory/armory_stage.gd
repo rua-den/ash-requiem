@@ -37,6 +37,14 @@ const FLOAT_HEIGHT := 0.24
 ## [look-at height, half height, half width] of the framed space per content.
 const FRAME_WEAPON := Vector3(0.98, 1.34, 1.3)
 const FRAME_CHARACTER := Vector3(0.82, 1.2, 1.2)
+## HAND view: share of the half width a move may use, and the pixels the view toggle and move plate cover.
+const HAND_SIDE_FILL := 0.93
+const HAND_TOP_PX := 50.0
+const HAND_BOTTOM_PX := 52.0
+## Camera spring stiffness between moves (critically damped, so it eases in and out and never overshoots). Pulling
+## back is quicker than closing in: a longer swing must be in frame before it starts.
+const EASE_OUT_STIFFNESS := 45.0
+const EASE_IN_STIFFNESS := 18.0
 const HAND_YAW := PI * 0.5 + 0.62
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 
@@ -61,6 +69,13 @@ var _upright := true
 var _weapon: WeaponDef
 var _frame := FRAME_WEAPON
 var _target := Vector3.ZERO
+## HAND view: the outline the current move sweeps, the framing it asks for and the camera's speed towards it.
+var _move_points := PackedVector3Array()
+var _goal_target := Vector3.ZERO
+var _goal_distance := 3.0
+var _target_speed := Vector3.ZERO
+var _distance_speed := 0.0
+var _equip_pending := false
 
 func _init() -> void:
 	stretch = true
@@ -99,6 +114,7 @@ func clear() -> void:
 func release() -> void:
 	clear()
 	_weapon = null
+	_equip_pending = false
 	if demo != null:
 		_world.remove_child(demo)
 		demo.free()
@@ -197,27 +213,28 @@ func showing_hand() -> bool:
 func _refresh_view() -> void:
 	var hand := showing_hand()
 	turntable.visible = not hand
+	_set.set_showcase(not hand and _upright)
 	if hand:
 		if demo == null:
 			demo = AshWeaponDemo.new()
-			demo.move_changed.connect(func(move: Dictionary, step: int) -> void: move_changed.emit(move, step))
+			demo.move_changed.connect(_on_move_changed)
 			_world.add_child(demo)
 			var fighter := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
 			demo.build(fighter, SkinRegistry.resolve(fighter) if fighter != null else null)
-		if demo.weapon != _weapon:
+		if demo.weapon == null:
 			demo.equip(_weapon)
+		elif demo.weapon != _weapon:
+			_equip_pending = true  # next frame: spreads the switch over two frames, behind the cross-fade
 		else:
 			demo.move_changed.emit(demo.current_move(), demo.step)
 	if demo != null:
 		demo.visible = hand
 		demo.process_mode = Node.PROCESS_MODE_INHERIT if hand else Node.PROCESS_MODE_DISABLED
 	if hand:
-		var reach := float((AshWeaponStats.for_weapon(_weapon).get("reach", {}) as Dictionary).get("max_m", 2.0))
-		if _weapon.is_ranged():
-			reach = 2.6
-		_frame = Vector3(0.95, 1.38, clampf(reach * 0.4, 1.35, 1.75))
-		_target = Vector3(0.0, _frame.x, -clampf(reach - 1.6, 0.0, 3.0) * 0.18)
 		default_yaw = HAND_YAW
+		var move := demo.current_move() if demo.weapon == _weapon else {}
+		var moves := AshWeaponDemo.moves_for(_weapon)
+		_move_points = AshPreviewFrames.points_for(_weapon.id, String((move if not move.is_empty() else moves[0]).get("title", "")))
 	else:
 		_frame = FRAME_WEAPON if _upright else FRAME_CHARACTER
 		_target = Vector3(0.0, _frame.x, 0.0)
@@ -226,17 +243,100 @@ func _refresh_view() -> void:
 	_fit_camera()
 	reset_view()
 
+## The camera eases to the box of a move as soon as it is announced, during the pause before it starts.
+func _on_move_changed(move: Dictionary, step: int) -> void:
+	move_changed.emit(move, step)
+	if showing_hand() and demo.weapon == _weapon and not move.is_empty():
+		_move_points = AshPreviewFrames.points_for(_weapon.id, String(move["title"]))
+		_solve_hand_frame()
+
+## Closest camera (and its look-at point) that holds every point of the move's outline at the default view, clear of
+## the overlays at the top and bottom. Exact for a pinhole camera: each axis gives one lower bound on the distance.
+func _solve_hand_frame() -> void:
+	if _move_points.is_empty():
+		return
+	var aspect := size.x / size.y if size.x > 0.0 and size.y > 0.0 else 1.0
+	var height := maxf(size.y, 1.0)
+	var tangent := tan(deg_to_rad(FOV * 0.5))
+	var side := tangent * aspect * HAND_SIDE_FILL
+	var high := tangent * clampf(1.0 - 2.0 * HAND_TOP_PX / height, 0.5, 0.95)
+	var low := tangent * clampf(1.0 - 2.0 * HAND_BOTTOM_PX / height, 0.5, 0.95)
+	var basis := Basis(Vector3.UP, default_yaw) * Basis(Vector3.RIGHT, -DEFAULT_PITCH)
+	var centre := _move_points[0]
+	var right_max := -INF
+	var left_min := INF
+	var top_max := -INF
+	var bottom_min := INF
+	for point in _move_points:
+		var local := point - centre
+		var x := local.dot(basis.x)
+		var y := local.dot(basis.y)
+		var z := local.dot(basis.z)
+		right_max = maxf(right_max, x + side * z)
+		left_min = minf(left_min, x - side * z)
+		top_max = maxf(top_max, y + high * z)
+		bottom_min = minf(bottom_min, y - low * z)
+	var distance := maxf((right_max - left_min) / (2.0 * side), (top_max - bottom_min) / (high + low))
+	var offset_x := (right_max + left_min) * 0.5
+	var offset_y := (top_max - high * distance + bottom_min + low * distance) * 0.5
+	_goal_target = centre + basis.x * offset_x + basis.y * offset_y
+	_goal_distance = distance
+
+func _snap_camera() -> void:
+	_target = _goal_target
+	base_distance = _goal_distance
+	_target_speed = Vector3.ZERO
+	_distance_speed = 0.0
+	_apply_fog()
+
+func _ease_camera(delta: float) -> void:
+	var stiffness := EASE_OUT_STIFFNESS if _goal_distance > base_distance else EASE_IN_STIFFNESS
+	var damping := 2.0 * sqrt(stiffness)
+	# Small sub-steps keep the spring stable across a long frame.
+	var left := minf(delta, 0.1)
+	while left > 0.0:
+		var h := minf(left, 1.0 / 60.0)
+		left -= h
+		_target_speed += ((_goal_target - _target) * stiffness - _target_speed * damping) * h
+		_target += _target_speed * h
+		_distance_speed += ((_goal_distance - base_distance) * stiffness - _distance_speed * damping) * h
+		base_distance += _distance_speed * h
+	_apply_fog()
+	_apply_camera()
+
 ## Distance that shows the whole framed box at the current aspect.
 func _fit_camera() -> void:
-	var aspect := size.x / size.y if size.x > 0.0 and size.y > 0.0 else 1.0
-	var tangent := tan(deg_to_rad(FOV * 0.5))
-	base_distance = maxf(_frame.y / tangent, _frame.z / (tangent * aspect))
-	# Fog starts just behind the subject, so a wide frame (farther camera) does not grey the fighter out.
-	_set.environment.fog_depth_begin = base_distance + 1.5
-	_set.environment.fog_depth_end = base_distance + 12.0
+	if showing_hand() and demo != null:
+		_solve_hand_frame()
+		_snap_camera()
+	else:
+		var aspect := size.x / size.y if size.x > 0.0 and size.y > 0.0 else 1.0
+		var tangent := tan(deg_to_rad(FOV * 0.5))
+		base_distance = maxf(_frame.y / tangent, _frame.z / (tangent * aspect))
+		_apply_fog()
 	camera.near = 0.05
 	camera.far = 60.0
 	_apply_camera()
+
+## Fog starts just behind the subject, so a wide frame (farther camera) does not grey the fighter out.
+func _apply_fog() -> void:
+	_set.environment.fog_depth_begin = base_distance + 1.5
+	_set.environment.fog_depth_end = base_distance + 12.0
+
+## World corners of every mesh currently drawn under `root`: what the HAND view has to keep in frame. The swing
+## trail is left out: it is a fading ribbon behind the measured blade and tip, and its tail can fly far off them.
+static func motion_points(root: Node) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.mesh == null or mesh.layers == 0 or mesh is SwordTrail or not mesh.is_visible_in_tree():
+			continue
+		var local := mesh.get_aabb()
+		if not local.has_surface():
+			continue
+		for i in 8:
+			points.append(mesh.global_transform * local.get_endpoint(i))
+	return points
 
 ## Centres `wrapper` content on its origin; optionally stands the longest axis up, turns the broad side to the
 ## front and leans it. Returns the size.
@@ -366,6 +466,14 @@ func _gui_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if _equip_pending and demo != null:
+		_equip_pending = false
+		demo.equip(_weapon)
+		_solve_hand_frame()
+		_snap_camera()
+		_apply_camera()
+	elif showing_hand():
+		_ease_camera(delta)
 	var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if stick.length() > STICK_DEADZONE:
 		rotate_view(-stick.x * STICK_SPEED * delta, stick.y * STICK_SPEED * delta)

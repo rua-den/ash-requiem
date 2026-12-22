@@ -34,6 +34,9 @@ const FADE_SECONDS := 0.15
 const HINTS: Array = [
 	[["↑", "↓"], "Pick"], [["←", "→"], "Tab"], [["V"], "View"], [["Drag"], "Rotate"], [["Wheel"], "Zoom"], [["R"], "Reset"], [["Esc"], "Back"],
 ]
+const PAD_HINTS: Array = [
+	[["D-Pad ↑↓"], "Pick"], [["D-Pad ←→"], "Tab"], [["X"], "View"], [["R-Stick"], "Rotate"], [["LT", "RT"], "Zoom"], [["Y"], "Reset"], [["B"], "Back"],
+]
 
 var tab: int = Tab.WEAPONS
 var selected_id: StringName = &""
@@ -43,10 +46,15 @@ var stage: AshArmoryStage
 var preview: AshPreviewPanel
 var tab_buttons: Array[Button] = []
 var name_label: Label
+## The card shown now: a cached weapon page or the character page.
 var sheet: VBoxContainer
+var _pages: AshSheetPages
 var _list: VBoxContainer
 var _sheet_scroll: ScrollContainer
 var _equipped: Array[WeaponDef] = []
+var _building: VBoxContainer
+var _hint_bar: HBoxContainer
+var _pad_hints := false
 var _built := false
 var _syncing := false
 
@@ -58,7 +66,10 @@ func open(p_tab: int = Tab.WEAPONS) -> void:
 	_build_ui()
 	visible = true
 	_equipped = WeaponRegistry.load_loadout().slots.duplicate()
+	_pages.clear()  # the comparison follows the loadout saved now
+	sheet = null
 	preview.sync_view()
+	_fill_hints()
 	set_tab(p_tab)
 
 func close() -> void:
@@ -153,11 +164,8 @@ func _build_ui() -> void:
 	_sheet_scroll = ScrollContainer.new()
 	_sheet_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sheet_panel.add_child(_sheet_scroll)
-	sheet = VBoxContainer.new()
-	sheet.name = "Sheet"
-	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sheet.add_theme_constant_override("separation", SECTION_GAP)
-	_sheet_scroll.add_child(sheet)
+	_pages = AshSheetPages.new()
+	_sheet_scroll.add_child(_pages)
 
 	root.add_child(_build_hint_bar())
 
@@ -169,7 +177,17 @@ func _build_hint_bar() -> HBoxContainer:
 	var bar := HBoxContainer.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_constant_override("separation", 22)
-	for hint in HINTS:
+	_hint_bar = bar
+	_fill_hints()
+	return bar
+
+## Key hints follow the device in use.
+func _fill_hints() -> void:
+	for child in _hint_bar.get_children():
+		_hint_bar.remove_child(child)
+		child.queue_free()
+	_pad_hints = AshTutorialKeys.pad_mode()
+	for hint in PAD_HINTS if _pad_hints else HINTS:
 		var item := HBoxContainer.new()
 		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		item.add_theme_constant_override("separation", 5)
@@ -178,8 +196,7 @@ func _build_hint_bar() -> HBoxContainer:
 		var word := AshStatWidgets.label(String(hint[1]), 12, MUTED)
 		word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		item.add_child(word)
-		bar.add_child(item)
-	return bar
+		_hint_bar.add_child(item)
 
 # ------------------------------------------------------------------ entries
 
@@ -213,10 +230,14 @@ func set_tab(p_tab: int) -> void:
 		b.focus_neighbor_bottom = b.get_path_to(entry_buttons[(i + 1) % entry_buttons.size()])
 	if entry_ids.is_empty():
 		selected_id = &""
-		_clear_sheet()
+		_pages.clear()
+		sheet = null
 		stage.release()
 		return
 	select(entry_ids[0])
+	if tab == Tab.WEAPONS:
+		for id in entry_ids:
+			_pages.queue_page(String(id), _fill_weapon.bind(WeaponRegistry.get_def(id)))
 	if is_visible_in_tree():
 		entry_buttons[0].grab_focus()
 
@@ -325,7 +346,6 @@ func select(id: StringName) -> void:
 		var current := entry_ids[i] == id
 		entry_buttons[i].add_theme_color_override("font_color", INK if current else MUTED)
 		entry_buttons[i].add_theme_stylebox_override("normal", _entry_style("normal", current))
-	_clear_sheet()
 	if tab == Tab.WEAPONS:
 		_show_weapon(WeaponRegistry.get_def(id))
 	else:
@@ -342,16 +362,12 @@ func _fade_in() -> void:
 		sheet.modulate.a = 0.25
 		create_tween().tween_property(sheet, "modulate:a", 1.0, FADE_SECONDS)
 
-func _clear_sheet() -> void:
-	for child in sheet.get_children():
-		sheet.remove_child(child)
-		child.free()
-
 # ------------------------------------------------------------------ 3D models
 
 func _show_weapon(def: WeaponDef) -> void:
 	stage.show_weapon(def)
-	_fill_weapon(def)
+	sheet = _pages.show_page(String(def.id), _fill_weapon.bind(def))
+	name_label = sheet.get_node("NameLabel") as Label
 
 func _show_character(def: CharacterDef) -> void:
 	var pieces: Array[Node3D] = []
@@ -379,7 +395,9 @@ func _show_character(def: CharacterDef) -> void:
 		# The preview player is disabled; let the model (skeleton animator, weapon mounting) still tick.
 		anim_root.process_mode = Node.PROCESS_MODE_ALWAYS
 		stage.play_idle(anim_root)
-	_fill_character(AshCharacterStats.for_character(def))
+	var key := "character/%s" % def.id
+	sheet = _pages.show_page(key, _fill_character.bind(AshCharacterStats.for_character(def)))
+	name_label = sheet.get_node("NameLabel") as Label
 
 func _pose_rest(player: Node, skin: SkinDef) -> void:
 	AshPreviewKit.mount_weapon(player, skin != null and skin.model_family == SkinDef.FAMILY_KAYKIT)
@@ -414,7 +432,7 @@ func _head(stats: Dictionary) -> void:
 	name_label = AshStatWidgets.label(String(stats.get("display_name", "")), 36, INK, true)
 	name_label.name = "NameLabel"
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sheet.add_child(name_label)
+	_building.add_child(name_label)
 	var tags := HFlowContainer.new()
 	tags.name = "Tags"
 	tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -429,7 +447,7 @@ func _head(stats: Dictionary) -> void:
 	if element != "" and element != "none":
 		var cold := element.contains("ice")
 		tags.add_child(AshStatWidgets.tag(&"flame" if element.contains("fire") else &"sparkle", element.replace("_", " / ").to_upper(), "Element", CHILL if cold and not element.contains("fire") else EMBER))
-	sheet.add_child(tags)
+	_building.add_child(tags)
 
 func _flavour(text: String, full: String, first_sentence := true) -> void:
 	if text == "":
@@ -441,17 +459,17 @@ func _flavour(text: String, full: String, first_sentence := true) -> void:
 	l.custom_minimum_size = Vector2(SHEET_WIDTH - 60.0, 0)
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	l.tooltip_text = full
-	sheet.add_child(l)
+	_building.add_child(l)
 
 func _divider() -> void:
 	var line := ColorRect.new()
 	line.color = AshUiTheme.PANEL_EDGE
 	line.custom_minimum_size = Vector2(0, 1)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sheet.add_child(line)
+	_building.add_child(line)
 
 func _ratings(ratings: Dictionary, keys: Array[String]) -> void:
-	sheet.add_child(AshStatWidgets.icon_rating_grid(ratings, keys, RATING_ICONS, RATING_LABELS))
+	_building.add_child(AshStatWidgets.icon_rating_grid(ratings, keys, RATING_ICONS, RATING_LABELS))
 
 func _chips(rows: Array) -> void:
 	var grid := GridContainer.new()
@@ -462,17 +480,20 @@ func _chips(rows: Array) -> void:
 	grid.add_theme_constant_override("v_separation", 6)
 	for row in rows:
 		grid.add_child(AshStatWidgets.chip(StringName(row[0]), String(row[1]), String(row[2]), String(row[3]) if row.size() > 3 else ""))
-	sheet.add_child(grid)
+	_building.add_child(grid)
 
-func _fill_weapon(def: WeaponDef) -> void:
+func _fill_weapon(page: VBoxContainer, def: WeaponDef) -> void:
 	var main: WeaponDef = _equipped[0] if not _equipped.is_empty() else null
 	var slot := _equipped_slot(def.id) if def != null else -1
 	var status := ""
 	if slot >= 0:
 		status = "Equipped as %s weapon" % ("main" if slot == 0 else "second")
-	name_label = AshWeaponSheet.fill(sheet, def, main if slot != 0 else null, status, SHEET_WIDTH - 40.0)
+	AshWeaponSheet.fill(page, def, main if slot != 0 else null, status, SHEET_WIDTH - 40.0)
 
-func _fill_character(stats: Dictionary) -> void:
+## Character rows go to `page`; the helpers below write to `_building`.
+func _fill_character(page: VBoxContainer, stats: Dictionary) -> void:
+	page.add_theme_constant_override("separation", SECTION_GAP)
+	_building = page
 	_head(stats)
 	var personality := String(stats.get("personality", ""))
 	var lore := String(stats.get("lore", ""))
@@ -525,7 +546,7 @@ func _skill_card(kind: StringName, title: String, text: String) -> void:
 		body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_child(body)
-	sheet.add_child(panel)
+	_building.add_child(panel)
 
 # ------------------------------------------------------------------ input
 
@@ -535,6 +556,9 @@ func switch_tab(direction: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	AshTutorialKeys.note_event(event)
+	if AshTutorialKeys.pad_mode() != _pad_hints:
+		_fill_hints()
 	var handled := true
 	if event.is_action_pressed("ui_cancel"):
 		close()

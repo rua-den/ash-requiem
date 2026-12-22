@@ -129,7 +129,7 @@ static func fill(box: VBoxContainer, def: WeaponDef, equipped: WeaponDef, status
 		compare.add_theme_color_override("font_color", AshUiTheme.GOLD)
 	compare.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(compare)
-	_ratings(box, def, stats, other, width)
+	_ratings(box, def, stats, other, width, not other.is_empty() and equipped.is_ranged())
 	_numbers(box, def, stats, equipped if not other.is_empty() else null, other)
 	_moves(box, def)
 	return name_label
@@ -188,7 +188,7 @@ static func _strengths(box: VBoxContainer, def: WeaponDef, stats: Dictionary) ->
 	else:
 		tags.free()
 
-static func _ratings(box: VBoxContainer, def: WeaponDef, stats: Dictionary, other: Dictionary, width: float) -> void:
+static func _ratings(box: VBoxContainer, def: WeaponDef, stats: Dictionary, other: Dictionary, width: float, other_ranged: bool) -> void:
 	var grid := GridContainer.new()
 	grid.name = "Ratings"
 	grid.columns = 2
@@ -206,7 +206,9 @@ static func _ratings(box: VBoxContainer, def: WeaponDef, stats: Dictionary, othe
 		head.name = "Name_%s" % key
 		head.custom_minimum_size = Vector2(112.0, 0.0)
 		grid.add_child(head)
-		var bar := CompareBar.new(int(ratings.get(key, 0)), int(theirs.get(key, -1)), key == "difficulty", clampf(seg, 12.0, 46.0))
+		# A bow has no melee reach to beat: like the numbers below, the bar makes no comparison with one.
+		var against := -1 if key == "reach" and other_ranged else int(theirs.get(key, -1))
+		var bar := CompareBar.new(int(ratings.get(key, 0)), against, key == "difficulty", clampf(seg, 12.0, 46.0))
 		bar.name = "Bar_%s" % key
 		bar.tooltip_text = "%s %d of 5" % [RATING_LABELS[key], int(ratings.get(key, 0))]
 		bar.mouse_filter = Control.MOUSE_FILTER_PASS

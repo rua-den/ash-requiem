@@ -10,7 +10,8 @@ signal move_changed(move: Dictionary, step: int)
 const SHELL_NODES: Array[String] = ["HeatShimmer", "FrostAura"]
 
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
-const PAUSE_TICKS := 34
+## Long enough for the preview camera to reframe for the next move before it starts.
+const PAUSE_TICKS := 48
 const FIRST_PAUSE_TICKS := 20
 ## A combo continues this far into the recovery of the current hit.
 const CHAIN_RECOVERY_FRACTION := 0.35
@@ -18,6 +19,8 @@ const CHARGE_HOLD_TICKS := 45
 const HOME := Vector3(0.0, 0.9, 0.0)
 
 var player: Node
+## Stand in the equipped idle stance only (fighter select): no moves are performed.
+var idle_only := false
 var weapon: WeaponDef
 var moves: Array[Dictionary] = []
 var move_index := 0
@@ -111,7 +114,9 @@ func _physics_process(_delta: float) -> void:
 	player.motor.position = HOME  # a bow's backstep must not walk the figure off the dais
 	var runner: ActionRunner = player.action_runner
 	if runner.current_action == null:
-		if _wait > 0:
+		if idle_only:
+			pass
+		elif _wait > 0:
 			_wait -= 1
 		else:
 			_start(runner, 0)

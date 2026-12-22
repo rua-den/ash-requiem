@@ -166,6 +166,8 @@ func _test_other_modes() -> void:
 
 func _test_wave_one_coach(spatial: bool) -> void:
 	PlaytestSession.intro_seen = false
+	# The launch test above played with a pad, and prompts follow the device in use; this one reads keyboard names.
+	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_UNKNOWN
 	var saved_attack: int = InputSettings.current_key("attack")
 	_check(InputSettings.set_binding("attack", KEY_P).is_empty(), "test can rebind Attack")
 	var arena: Node = await _new_arena()

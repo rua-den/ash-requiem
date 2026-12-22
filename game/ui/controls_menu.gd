@@ -857,6 +857,18 @@ func _input(event: InputEvent) -> void:
 		apply_pad_rebind((event as InputEventJoypadButton).button_index)
 		get_viewport().set_input_as_handled()
 		return
+	# Pad B: undo a pending change, stop waiting for a key, or leave the screen.
+	if visible and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if is_confirming():
+			_on_revert()
+		elif is_listening():
+			_listening_action = ""
+			_status.text = "Rebind cancelled"
+			refresh()
+		else:
+			close()
+		return
 	if not visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var key := event as InputEventKey
