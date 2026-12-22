@@ -151,6 +151,9 @@ func _intro_back() -> void:
 	_check(intro.beat == 1, "a fresh B skips the first beat")
 	await _button(JOY_BUTTON_B, false)
 	_check(intro.beat == 1, "one press skips one beat")
+	_check(intro.skip_button.tooltip_text.ends_with("B also skips."), "the skip tooltip names the pad button (%s)" % intro.skip_button.tooltip_text)
+	await _keyboard_used()
+	_check(intro.skip_button.tooltip_text.ends_with("Esc also skips."), "and Esc after a key press (%s)" % intro.skip_button.tooltip_text)
 	intro.queue_free()
 	await _frames(3)
 

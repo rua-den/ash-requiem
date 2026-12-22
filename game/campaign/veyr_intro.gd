@@ -98,11 +98,16 @@ func _build() -> void:
 	replay_button = MenuKit.make_button("REPLAY", "Restart only this scene.", &"play", 16)
 	replay_button.pressed.connect(_replay)
 	bar.add_child(replay_button)
-	skip_button = MenuKit.make_button("SKIP", "Skip only this scene. Esc also skips.", &"sword", 16)
+	skip_button = MenuKit.make_button("SKIP", "", &"sword", 16)
+	_name_skip_key()
 	skip_button.pressed.connect(_advance_beat)
 	bar.add_child(skip_button)
 	replay_button.focus_neighbor_right = replay_button.get_path_to(skip_button)
 	skip_button.focus_neighbor_left = skip_button.get_path_to(replay_button)
+
+## The tooltip names the key of the device in use.
+func _name_skip_key() -> void:
+	skip_button.tooltip_text = "Skip only this scene. %s also skips." % ("B" if AshTutorialKeys.pad_mode() else "Esc")
 
 func _fill_screen(node: Control) -> void:
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -202,6 +207,8 @@ func _notification(what: int) -> void:
 ## Keys, and pad buttons so that B skips a beat like Esc. Only a fresh press acts: a button still held from
 ## the previous screen sends no new one.
 func _input(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
+	_name_skip_key()
 	if not (event is InputEventKey or event is InputEventJoypadButton):
 		return
 	if not event.is_pressed():
