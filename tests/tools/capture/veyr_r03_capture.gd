@@ -133,6 +133,11 @@ func _prepare(run, id: String) -> void:
 			for actor in run.actors(group):
 				run.register_spawn(actor.id, run.active_attempt)
 				run.record_death(actor.id, run.active_attempt)
+	if id == "bridge_gate":
+		# The marker is inside the closed portcullis. Cross only after B3
+		# and the forward winch, as in a playable approach.
+		if not run.open_bridge(false):
+			failures += 1
 	if id == "04c":
 		run.operate_court_winch()
 	if id == "06":
