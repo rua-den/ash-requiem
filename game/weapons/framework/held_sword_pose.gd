@@ -7,6 +7,13 @@ extends SkeletonModifier3D
 ## Seconds to hand the whole held weapon between ready and authored animation.
 ## The weighted carry arm replaces the abrupt ready/attack switch on Lab skins.
 const LAB_CARRY_FADE := 0.0833333
+# The right fist in Kane's shared Lab clip brings the sword broadside
+# through the third cut. Preserve the authored arc and bring the palm/prop
+# around the existing hilt axis, not the prop around the stationary palm.
+const KANE_FINISH_ROLL := deg_to_rad(58.0)
+const CANCEL_UNWIND_SECONDS := 0.14
+var _finishing := false
+var _finish_weight := 0.0
 var _carry := 0.0
 var _uses_lab_carry := false
 var _rig: WeaponRig
@@ -50,10 +57,28 @@ static func bind(model: SkeletalCharacterModel, rig: WeaponRig, left: bool) -> H
 	model.skeleton.add_child(pose)
 	return pose
 
+func set_finishing_cut(enabled: bool) -> void:
+	_finishing = enabled
+
 func _physics_process(delta: float) -> void:
 	if _uses_lab_carry and is_instance_valid(_model):
 		var next := 1.0 if _model.is_neutral_carry_pose() else 0.0
 		_carry = move_toward(_carry, next, delta / LAB_CARRY_FADE)
+		if (_finishing or _finish_weight > 0.0) and not _left and _model is KaneR4GraphiteModel:
+			var player := _model.animation_player
+			if _finishing and player != null and player.current_animation == &"Sword_Finishing_Cut" and player.current_animation_length > 0.0:
+				# Follow the sampled authored pose: frozen clip time freezes the roll,
+				# independent of render rate or weapon-specific startup duration.
+				var u := player.current_animation_position / player.current_animation_length
+				_finish_weight = smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.55, 0.94, u))
+			else:
+				# Input cancellation must not snap the palm back in a single frame.
+				_finish_weight = move_toward(_finish_weight, 0.0, delta / CANCEL_UNWIND_SECONDS)
+
+## The Lab skins have anatomical, animated hand bones, unlike the stock slot rigs.
+## Carry weight only lifts the forearm; it must NOT release the sword from the fist.
+func follows_final_hand() -> bool:
+	return _uses_lab_carry and is_instance_valid(_model)
 
 func carry_weight() -> float:
 	if not is_instance_valid(_model):
@@ -77,6 +102,9 @@ func _process_modification() -> void:
 	var skel := get_skeleton()
 	for id: int in _fingers:
 		skel.set_bone_pose_rotation(id, _fingers[id])
+	if _finish_weight > 0.0:
+		var wrist := skel.get_bone_pose_rotation(_hand)
+		skel.set_bone_pose_rotation(_hand, (wrist * Quaternion(_wrist_axis, KANE_FINISH_ROLL * _finish_weight)).normalized())
 	var carry := carry_weight()
 	if carry <= 0.0:
 		return

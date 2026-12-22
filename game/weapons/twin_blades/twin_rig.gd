@@ -84,8 +84,8 @@ func _swap_blade(container: Node3D) -> void:
 	for emitter in container.find_children("*", "CPUParticles3D", false, false):
 		(emitter as CPUParticles3D).emission_box_extents.x = tip_x * 0.4
 
-## Keep procedural parent mounts for authored attacks/guard. The actual held blade adopts
-## calibrated wrist rotation in carry rather than inheriting the invisible procedural arm.
+## Keep the procedural hierarchy intact. On anatomical Lab skins the actual held
+## blades follow the final wrists instead of inheriting the invisible procedural arms.
 func preserves_authored_grip_basis() -> bool:
 	return true
 
@@ -107,6 +107,8 @@ func on_equipped(player: Node) -> void:
 	_orbit_active = false
 
 func on_action(action_id: StringName, phase: String, _elapsed: float) -> void:
+	if is_instance_valid(_carry_hand):
+		_carry_hand.set_finishing_cut(action_id == &"twin_blades_light_3")
 	_orbit_active = action_id == ORBIT_ACTION and phase != "neutral"
 	if phase == "active":
 		_flare = maxf(_flare, 0.5)
@@ -145,6 +147,10 @@ func _bind_model(model: SkeletalCharacterModel) -> void:
 	if is_instance_valid(_carry_hand):
 		_carry_hand.release()
 	_carry_hand = HeldSwordPose.bind(model, self, _orbit != null)
+	# Only the physical blades/markers follow skinning's current pose. Leave
+	# the procedural arm and spectral orbit on their original interpolation.
+	if is_instance_valid(_held_blade):
+		_held_blade.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if is_instance_valid(_carry_hand) and _carry_hand.follows_final_hand() else Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	if is_instance_valid(_model) and _model.skeleton != null and _model.skeleton.skeleton_updated.is_connected(_fit_palm):
 		_model.skeleton.skeleton_updated.disconnect(_fit_palm)
 	_model = model
@@ -159,6 +165,12 @@ func _fit_palm() -> void:
 	# The skeleton can publish its last update while the blade and attachments leave the arena.
 	if is_instance_valid(palm) and palm.is_inside_tree():
 		_held_blade.global_position = _model.palm_position(left)
+		if is_instance_valid(_carry_hand) and _carry_hand.follows_final_hand():
+			# The two meshes already carry opposite edge rolls in the grip frame.
+			# Keep that frame rigid to the actual hand through attack and recovery.
+			_held_blade.global_basis = _model.weapon_grip_basis(left)
+			_fitted_carry = true
+			return
 		var carry := _carry_hand.carry_weight() if is_instance_valid(_carry_hand) else (1.0 if _model.is_neutral_carry_pose() else 0.0)
 		var mount := _held_blade.get_parent_node_3d()
 		if carry > 0.0 and mount != null:

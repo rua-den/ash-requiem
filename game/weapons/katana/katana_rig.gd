@@ -95,7 +95,9 @@ func on_unequipped() -> void:
 	_flare = 0.0
 	AshWeaponModel.set_energy(self, 1.0)
 
-func on_action(_action_id: StringName, phase: String, _elapsed: float) -> void:
+func on_action(action_id: StringName, phase: String, _elapsed: float) -> void:
+	if is_instance_valid(_carry_hand):
+		_carry_hand.set_finishing_cut(action_id == &"light_finish")
 	if phase == "active":
 		_flare = maxf(_flare, 0.6)
 
@@ -115,6 +117,9 @@ func _bind_body(body: SkeletalCharacterModel) -> void:
 		_carry_hand.release()
 	_body = body
 	_carry_hand = HeldSwordPose.bind(body, self, false)
+	# The skin renders its finalized bones immediately. A second interpolation
+	# on the solid prop would render the blade a physics pose behind the fist.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if is_instance_valid(_carry_hand) and _carry_hand.follows_final_hand() else Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	if body != null and body.skeleton != null:
 		body.skeleton.skeleton_updated.connect(_fit_ready)
 
@@ -125,6 +130,11 @@ func _clear_ready() -> void:
 
 func _fit_ready() -> void:
 	if not is_visible_in_tree() or not is_instance_valid(_body):
+		return
+	if is_instance_valid(_carry_hand) and _carry_hand.follows_final_hand():
+		# Whole prop, including physical tip and trail markers, in the final animated wrist.
+		global_transform = Transform3D(_body.weapon_grip_basis(false), _body.palm_position(false))
+		_fitted_ready = true
 		return
 	var carry := _carry_hand.carry_weight() if is_instance_valid(_carry_hand) else (1.0 if _body.is_neutral_carry_pose() else 0.0)
 	var mount := get_parent_node_3d()
