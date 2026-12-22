@@ -1,6 +1,6 @@
 # ASH REQUIEM · Veyr R03 | Bắt đầu ở đây
 
-**Giao Dot đọc [DOT_PROMPT.md](DOT_PROMPT.md) trước.** File này chỉ định bốn dev, một OC và một QA cùng model và effort cụ thể. [DOT_START.md](DOT_START.md) quy định cách phối hợp. [IMPLEMENTATION.md](IMPLEMENTATION.md) mô tả M0–M6. [Bảng benchmark OpenAI Dot](../../agents/OPENAI_DOT_BENCHMARK.md) dùng lại cho các lần soạn prompt sau.
+**Ưu tiên Codex** — Đọc [CODEX_PROMPT.md](CODEX_PROMPT.md) để bắt đầu bằng Astra 6.3 Medium. Khi chuyển sang Dot, chỉ cần giao [DOT_PROMPT.md](DOT_PROMPT.md). Xem [bàn giao](HANDOFF.md), [phối hợp](DOT_START.md), [M0–M6](IMPLEMENTATION.md) và [benchmark Dot](../../agents/OPENAI_DOT_BENCHMARK.md).
 
 **Nghiệm thu** — Linux PASS là đủ cho M6. Chủ dự án tự kiểm tra Windows.
 
