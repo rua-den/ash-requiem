@@ -33,29 +33,29 @@ existing all-resources export presets.
 | Veyr | [`media/veyr_intro.ogv`](media/veyr_intro.ogv) | `ab9a4b5f9d723b887a424ea3324df5fdb7003b50a6dc7eb27e8862ac1bb91c0a` |
 | Kane Awakening R3 (Full HD) | [`media/kane_awakening.ogv`](media/kane_awakening.ogv) | `801664b0a6f6b733b76ca3aac980ee99eba3d5fd40f669c3a11500fb57758e95` |
 
-## Playable opening
+## Veyr R03
 
-Choose **Campaign** to see Veyr, then Kane's awakening. Each film can be skipped
-individually. Both play spaces use the live Kane JawPinned (`kane_r4_graphite`)
-and Vesper. Neither map writes to the Lab selection, economy or records.
+Choose **Campaign** to start or resume Kane’s chapter. Skip each opening film
+independently. Both maps use Kane JawPinned (`kane_r4_graphite`) and Vesper.
+The Lab retains its own fighter, loadout, economy and records.
 
-1. **[Map I: Veyr Causeway](maps/map_one.tscn).** Follow **Aqueduct** (single teal chevrons)
-   to draw the patrol along one bank, or **North Weir** (double bronze chevrons) to fight guards
-   approaching from opposite piers. Both trails point to the same north arch. When close to
-   a waystone you'll see a short **Veyr Echo** from the prologue and a separate boss cue;
-   keep walking to leave it behind. Aqueduct recalls Kane during the trap (I05); North Weir
-   recalls Tur's offer to save him (I09). The lines are from the existing
-   [English Veyr captions](veyr_intro.gd), not new events.
-   Both are optional: defeat the first sentry to take the direct North Weir approach. Waiting
-   alone never selects a path. Defeat all three guards to open the passage automatically.
-2. **[Map II: Bellfoundry](maps/map_two.tscn).** Fight two melee guards and one caster; only after
-   all three are down does Varkhan enter. His rush and the boundary of his bell sweep are
-   signalled in the arena whether or not you read a waystone. Defeating him completes the opening.
-3. **Retry** on defeat starts the current map at full health with its encounter
-   reset. Results count the cleared opening plus the current attempt, not
-   previous failures. **Replay Chapter** after victory starts both films again.
+1. **[Causeway](maps/map_one.tscn)**. Clear the approach to CPR. Walk across
+   either route threshold to choose the Aqueduct (one teal stripe) or North
+   Weir (two bronze stripes). The two waystone Echoes are optional. Retreating
+   resets the unfinished group after a warning. At the Weir, lower the bridge
+   by its winch. Complete either branch to reach the common court.
+2. **Court**. Use the east winch and defeat the hammer guard. At CP1 you can
+   unlock the shortcut back to the fork, explore the opposite route in reverse
+   or interact at the north arch. Use the displayed interaction prompt, normally
+   G or D-pad Down. Custom bindings may change which free input appears.
+3. **[Bellfoundry](maps/map_two.tscn)**. Watch the hammer demonstration and
+   stop the machine to reach CPX. The vault is optional. Clear the last watch
+   for CP2 and open the red door to confront Varkhan. The game saves Seal I
+   before the skippable surrender sequence. Results end the chapter.
+4. **Retry** restores full health at the local checkpoint. Before CPX, Map II
+   uses its entrance for CP1. A return to Map I preserves later progress.
+   Replay starts a fresh run and retains unique entitlements. Saves live in
+   `user://veyr_r03.cfg`.
 
-To expand the maps, change their art builders independently of the combat
-director. Map I's sentry and patrol timing is in [map_one_encounter.tres](maps/map_one_encounter.tres); its approaches and waystones live in [causeway_fork.gd](maps/causeway_fork.gd). Map II's guard composition, stagger timings and boss sequence live
-in [map_two_encounter.tres](maps/map_two_encounter.tres). These are prototype
-campaign maps; finishing them does not mark the separate Combat Lab phases PASS.
+See [terrain and Blender source](veyr/terrain/README.md), [actor IDs](veyr/logic/encounter_data.tres),
+[run rules](veyr/logic/run.gd) and [live groups](veyr/encounter_field.gd).

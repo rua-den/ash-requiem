@@ -6,7 +6,7 @@
 
 **Nghiệm thu** — Linux PASS là đủ cho M6. Chủ dự án tự kiểm tra Windows.
 
-**Trạng thái** — Thiết kế được chọn làm cơ sở triển khai. Chưa phải tính năng trong bản chơi. Mốc đối chiếu [main 8a8771a](https://github.com/rua-den/ash-requiem/tree/8a8771a07285e36753b42a83fd9d9f23909a4570). Nếu main tiến thêm, kiểm tra diff Campaign và cập nhật kế hoạch tích hợp trước khi sửa. Không ghi đè thay đổi mới của người khác.
+**Bản tích hợp** — Xem [kết quả Linux](LINUX_RESULTS.md), [trạng thái bàn giao](HANDOFF_STATE.md) và [hướng dẫn chơi](../../../game/campaign/README.md). Mốc khởi đầu của R03 là main `6c35c85`.
 
 ![Bản đồ Veyr nhìn từ trên xuống](ASH_Veyr_R03.svg)
 
