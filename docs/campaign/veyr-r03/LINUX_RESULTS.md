@@ -48,7 +48,9 @@ godot --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --
 
 ## Bằng chứng
 
-Đang chạy bộ hồi quy và kiểm tra ảnh cuối.
+**Linux headless đạt 138/138** trên `656cb0d5c45f7d1362f2c5f1ed04bfca1ba0521b`. Chạy song song ba tiến trình, 439 giây, không có lỗi script. Validator OK. Kiểm tra dữ liệu đạt 22 nhóm, 45 ID, 5 checkpoint và 4 rương.
+
+Đang kiểm tra ảnh cuối.
 
 ```text
 VEYR_ORDER A vault=false actors=34 groups=17
@@ -78,3 +80,148 @@ VEYR_WALK checks=3 failures=0 []
 DUEL travel_ticks=83 fight_ticks=105 win_hp=120.0
 DUEL checks=1 failures=0 []
 ```
+
+<details>
+<summary>Kết quả từng bài Linux</summary>
+
+```text
+PASS  test_runner                exit=0    script_errors=0    13.3s
+PASS  aerial_framing_smoke       exit=0    script_errors=0    21.6s
+PASS  aerial_heavy_dive_smoke    exit=0    script_errors=0    11.5s
+PASS  aerial_route_20_smoke      exit=0    script_errors=0    20.4s
+PASS  aerial_smoke               exit=0    script_errors=0    13.2s
+PASS  anim_polish_smoke          exit=0    script_errors=0    11.5s
+PASS  anim_smoke                 exit=0    script_errors=0     4.1s
+PASS  arena_bounds_smoke         exit=0    script_errors=0    12.3s
+PASS  arena_integration_smoke    exit=0    script_errors=0     8.6s
+PASS  arena_look_smoke           exit=0    script_errors=0     0.6s
+PASS  arena_roster_smoke         exit=0    script_errors=0     3.7s
+PASS  armor_kit_smoke            exit=0    script_errors=0     0.8s
+PASS  armor_readability_smoke    exit=0    script_errors=0     5.4s
+PASS  armory_smoke               exit=0    script_errors=0    10.4s
+PASS  audio_smoke                exit=0    script_errors=0     7.3s
+PASS  bow_grip_smoke             exit=0    script_errors=0    12.4s
+PASS  bow_lock_smoke             exit=0    script_errors=0     6.9s
+PASS  bow_pose_smoke             exit=0    script_errors=0    13.4s
+PASS  bow_smoke                  exit=0    script_errors=0    10.2s
+PASS  bow_teardown_smoke         exit=0    script_errors=0     6.5s
+PASS  camera_wall_smoke          exit=0    script_errors=0     9.7s
+PASS  camera_zoom_smoke          exit=0    script_errors=0     0.4s
+PASS  campaign_varkhan_smoke     exit=0    script_errors=0     2.0s
+PASS  caster_smoke               exit=0    script_errors=0     2.8s
+PASS  causeway_fork_smoke        exit=0    script_errors=0    11.4s
+PASS  chain_issen_smoke          exit=0    script_errors=0     1.7s
+PASS  chain_issen_targeting_smoke exit=0    script_errors=0     1.8s
+PASS  character_model_smoke      exit=0    script_errors=0     6.4s
+PASS  character_smoke            exit=0    script_errors=0     6.7s
+PASS  character_stats_smoke      exit=0    script_errors=0     1.8s
+PASS  defense_timing_smoke       exit=0    script_errors=0    10.2s
+PASS  deflect_owner_lifecycle_smoke exit=0    script_errors=0    69.3s
+PASS  display_smoke              exit=0    script_errors=0     0.9s
+PASS  editor_skill_tree_smoke    exit=0    script_errors=0     2.4s
+PASS  elite_smoke                exit=0    script_errors=0     1.6s
+PASS  encounter_smoke            exit=0    script_errors=0    26.3s
+PASS  enemy_fx_smoke             exit=0    script_errors=0     2.0s
+PASS  enemy_grunt_smoke          exit=0    script_errors=0    10.3s
+PASS  enemy_model_smoke          exit=0    script_errors=0     1.9s
+PASS  enemy_token_park_smoke     exit=0    script_errors=0     3.1s
+PASS  enemy_wall_launch_smoke    exit=0    script_errors=0    18.4s
+PASS  env_style_smoke            exit=0    script_errors=0     1.7s
+PASS  feedback_smoke             exit=0    script_errors=0     1.3s
+PASS  flow_sweep_smoke           exit=0    script_errors=0   124.8s
+PASS  gauntlet_body_smoke        exit=0    script_errors=0     3.2s
+PASS  gauntlet_chain_smoke       exit=0    script_errors=0     9.4s
+PASS  gear_fit_smoke             exit=0    script_errors=0    12.2s
+PASS  ground_buffer_window_smoke exit=0    script_errors=0     8.1s
+PASS  ground_combo_recovery_smoke exit=0    script_errors=0     8.2s
+PASS  ground_layout_smoke        exit=0    script_errors=0    69.6s
+PASS  guard_idle_skip_smoke      exit=0    script_errors=0     1.7s
+PASS  guard_pose_smoke           exit=0    script_errors=0     1.8s
+PASS  hair_smoke                 exit=0    script_errors=0     2.2s
+PASS  held_sword_ready_smoke     exit=0    script_errors=0     6.7s
+PASS  hud_hints_smoke            exit=0    script_errors=0     1.1s
+PASS  hud_pause_smoke            exit=0    script_errors=0    13.9s
+PASS  hud_redraw_smoke           exit=0    script_errors=0     0.7s
+PASS  input_chord_smoke          exit=0    script_errors=0     4.7s
+PASS  input_conflict_smoke       exit=0    script_errors=0     1.3s
+PASS  input_modifier_smoke       exit=0    script_errors=0     0.4s
+PASS  intro_gate_smoke           exit=0    script_errors=0    22.6s
+PASS  issen_real_smoke           exit=0    script_errors=0     8.1s
+PASS  issen_simulation_clock_smoke exit=0    script_errors=0     7.2s
+PASS  issen_smoke                exit=0    script_errors=0     4.1s
+PASS  jump_smoke                 exit=0    script_errors=0     4.9s
+PASS  kagari_r34_smoke           exit=0    script_errors=0     8.0s
+PASS  kagari_vesper_lab_motion_smoke exit=0    script_errors=0     4.9s
+PASS  kane_blade_native_hit_smoke exit=0    script_errors=0     5.9s
+PASS  kane_blade_native_smoke    exit=0    script_errors=0     5.9s
+PASS  kane_character_smoke       exit=0    script_errors=0     2.8s
+PASS  kane_graphite_equipped_smoke exit=0    script_errors=0     3.2s
+PASS  katana_finisher_visual_smoke exit=0    script_errors=0     6.1s
+PASS  katana_ground_endings_smoke exit=0    script_errors=0    13.3s
+PASS  lab_r34_motion_smoke       exit=0    script_errors=0     5.7s
+PASS  lab_range_smoke            exit=0    script_errors=0    19.5s
+PASS  lab_ranged_fit_smoke       exit=0    script_errors=0     9.7s
+PASS  launcher_pose_smoke        exit=0    script_errors=0     7.2s
+PASS  leg_drive_smoke            exit=0    script_errors=0     3.8s
+PASS  light_combo_anim_smoke     exit=0    script_errors=0     6.7s
+PASS  loading_screen_smoke       exit=0    script_errors=0     4.0s
+PASS  loadout_smoke              exit=0    script_errors=0     3.4s
+PASS  menu_hero_smoke            exit=0    script_errors=0     5.9s
+PASS  moon_mounts_smoke          exit=0    script_errors=0     4.9s
+PASS  move_blocked_smoke         exit=0    script_errors=0     3.6s
+PASS  options_smoke              exit=0    script_errors=0     9.8s
+PASS  orphan_leak_smoke          exit=0    script_errors=0     1.6s
+PASS  p5_precision_balance_smoke exit=0    script_errors=0    49.5s
+PASS  pad_pause_smoke            exit=0    script_errors=0     5.5s
+PASS  pause_input_regression_smoke exit=0    script_errors=0     3.7s
+PASS  perf_enemy_pool_smoke      exit=0    script_errors=0     9.8s
+PASS  player_mechanics_smoke     exit=0    script_errors=0     3.1s
+PASS  player_weapons_smoke       exit=0    script_errors=0     1.7s
+PASS  playtest_auto_log_smoke    exit=0    script_errors=0    13.1s
+PASS  playtest_ux_flow_smoke     exit=0    script_errors=0     7.8s
+PASS  readability_smoke          exit=0    script_errors=0     2.8s
+PASS  run_end_smoke              exit=0    script_errors=0     4.0s
+PASS  run_records_smoke          exit=0    script_errors=0     2.3s
+PASS  select_lazy_preview_smoke  exit=0    script_errors=0     3.5s
+PASS  shell_smoke                exit=0    script_errors=0    10.1s
+PASS  show_fps_smoke             exit=0    script_errors=0     9.1s
+PASS  skill_tree_economy_smoke   exit=0    script_errors=0    15.7s
+PASS  skill_tree_edge_smoke      exit=0    script_errors=0    97.0s
+PASS  skill_tree_pyre_smoke      exit=0    script_errors=0     1.4s
+PASS  skill_tree_smoke           exit=0    script_errors=0     6.6s
+PASS  skill_tree_ui_smoke        exit=0    script_errors=0     6.4s
+PASS  skill_tree_vigil_smoke     exit=0    script_errors=0     1.9s
+PASS  skill_tree_vow_smoke       exit=0    script_errors=0     7.6s
+PASS  skin_smoke                 exit=0    script_errors=0     8.7s
+PASS  souls_smoke                exit=0    script_errors=0     0.8s
+PASS  stats_smoke                exit=0    script_errors=0     1.5s
+PASS  status_effects_smoke       exit=0    script_errors=0     2.8s
+PASS  status_process_gate_smoke  exit=0    script_errors=0     3.7s
+PASS  style_smoke                exit=0    script_errors=0     0.5s
+PASS  sword_grip_motion_smoke    exit=0    script_errors=0     3.5s
+PASS  target_lock_smoke          exit=0    script_errors=0     9.9s
+PASS  trail_order_smoke          exit=0    script_errors=0     7.2s
+PASS  tutorial_elite_layout_smoke exit=0    script_errors=0     2.3s
+PASS  tutorial_exit_smoke        exit=0    script_errors=0    14.8s
+PASS  tutorial_smoke             exit=0    script_errors=0     8.5s
+PASS  user_config_isolation_smoke exit=0    script_errors=0     2.1s
+PASS  veyr_campaign_smoke        exit=0    script_errors=0    24.9s
+PASS  veyr_ground_smoke          exit=0    script_errors=0     0.9s
+PASS  veyr_logic_combat_smoke    exit=0    script_errors=0     1.9s
+PASS  veyr_logic_routes_smoke    exit=0    script_errors=0     0.9s
+PASS  veyr_logic_save_smoke      exit=0    script_errors=0     0.8s
+PASS  veyr_motion_smoke          exit=0    script_errors=0    13.1s
+PASS  veyr_orders_direct_smoke   exit=0    script_errors=0    23.4s
+PASS  veyr_orders_vault_smoke    exit=0    script_errors=0    21.8s
+PASS  veyr_retry_smoke           exit=0    script_errors=0    18.1s
+PASS  veyr_terrain_smoke         exit=0    script_errors=0     6.6s
+PASS  visual_smoke               exit=0    script_errors=0     0.5s
+PASS  weapon_containment_smoke   exit=0    script_errors=0     2.5s
+PASS  weapon_content_smoke       exit=0    script_errors=0     3.1s
+PASS  weapon_motion_smoke        exit=0    script_errors=0    10.5s
+PASS  weapon_smoke               exit=0    script_errors=0     1.6s
+PASS  weapon_switch_smoke        exit=0    script_errors=0     1.6s
+PASS  weapon_visual_smoke        exit=0    script_errors=0     6.2s
+PASS  wind_trail_smoke           exit=0    script_errors=0     2.6s
+```
+</details>
