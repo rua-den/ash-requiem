@@ -42,6 +42,7 @@ var _palm: Dictionary = {}  # "l"/"r" -> palm centre in the hand bone frame (zer
 var _ready_ok := false
 var _chest := -1
 var _head := -1
+var _finger_row_local := Vector3.ZERO
 
 func _ready() -> void:
 	_skeleton = get_parent() as Skeleton3D
@@ -60,6 +61,13 @@ func _ready() -> void:
 			return
 		_ids[side] = ids
 		_palm[side] = palm_local(_skeleton, ids[ids.size() - 1], side) if ue else Vector3.ZERO
+	if ue:
+		var index := _skeleton.find_bone("index_01_l")
+		var pinky := _skeleton.find_bone("pinky_01_l")
+		if index >= 0 and pinky >= 0:
+			var row := _skeleton.get_bone_global_rest(index).origin - _skeleton.get_bone_global_rest(pinky).origin
+			var left_hand: int = _ids["l"].back()
+			_finger_row_local = (_skeleton.get_bone_global_rest(left_hand).basis.inverse() * row).normalized()
 	_chest = _skeleton.find_bone("spine_03" if ue else "chest")
 	_head = _skeleton.find_bone("Head" if ue else "head")
 	if _chest < 0 or _head < 0:
@@ -170,6 +178,16 @@ func _solve(side: String, target: Vector3, pole: Vector3, weight: float) -> Tran
 	var result: Array[Transform3D] = [upper, lower]
 	for i in range(2, ids.size()):
 		result.append(lower * (inv_low * _skeleton.get_bone_global_rest(ids[i])))
+	# A horizontal row of knuckles would cradle an upright grip from below. As the
+	# bow comes up, roll the grip hand about the forearm, leaving the elbow and wrist
+	# lengths, authored finger curls, and palm-centred IK target intact.
+	if side == "l" and draw > 0.001 and not _finger_row_local.is_zero_approx():
+		var across := (result[last].basis * _finger_row_local).slide(new_dir_b)
+		var up := Vector3.UP.slide(new_dir_b)
+		if across.length_squared() > 0.05 and up.length_squared() > 0.05:
+			var angle := across.normalized().signed_angle_to(up.normalized(), new_dir_b)
+			var roll := clampf(angle, -PI * 0.55, PI * 0.55) * smoothstep(0.10, 0.92, draw)
+			result[last].basis = Basis(new_dir_b, roll) * result[last].basis
 	for i in ids.size():
 		_skeleton.set_bone_global_pose(ids[i], anim[i].interpolate_with(result[i], weight))
 	return anim[last].interpolate_with(result[last], weight)

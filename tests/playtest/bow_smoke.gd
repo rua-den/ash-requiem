@@ -115,7 +115,7 @@ func _run() -> void:
 func _static_checks() -> void:
 	_check(WeaponRegistry.owned_ids().has(&"bow") and WeaponRegistry.available_ids().has(&"bow"), "bow is owned and available")
 	var def := WeaponRegistry.get_def(&"bow")
-	_check(def != null and def.display_name == "Ashen Longbow", "bow def loads")
+	_check(def != null and def.display_name == "Jupiter", "bow def loads")
 	_check(def.validate().is_empty(), "def.validate() clean %s" % str(def.validate()))
 	_check(CombatActionValidator.new().validate(def.actions, def.animation_library).is_empty(), "actions pass CombatActionValidator")
 	_check(def.charge_release_ids.size() == 3 and def.charge_level_ticks.size() == 3, "three charge levels")
@@ -190,7 +190,8 @@ func _switch_checks() -> void:
 	var sword := _player.get_node("Motor/ArmRig/Forearm/Sword") as Node3D
 	var rig := sword.get_node_or_null("BowRig") as BowRig
 	_check(rig != null and rig.visible and rig.shooter != null and rig.bow != null, "bow rig mounted, visible and equipped")
-	_check(rig.bow.root.get_child_count() >= 5, "procedural bow model built (limbs, grip, nocks, string)")
+	var art := rig.bow.root.get_node_or_null("JupiterR4") as Node3D
+	_check(art != null and art.find_children("*", "MeshInstance3D", true, false).size() == 32 and rig.bow.root.has_node("String"), "Jupiter R4 body and gameplay-driven string present")
 	var runner: ActionRunner = _player.action_runner
 	_check(runner.validation_errors.is_empty(), "runner validates with the aerial set %s" % str(runner.validation_errors))
 	_check(runner.has_action(&"launcher") and runner.has_action(&"slam") and runner.air_opener_id == &"air_light_1", "aerial set appended; air opener is the air shot")

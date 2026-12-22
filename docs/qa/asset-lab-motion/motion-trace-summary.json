@@ -1,0 +1,190 @@
+{
+  "kagari-vesper": {
+    "ticks": 190,
+    "gameplay_field_mismatch_count": {
+      "action": 0,
+      "phase": 0,
+      "ticks": 0,
+      "state": 0,
+      "position": 0
+    },
+    "max_displacement_difference_m": 0.0,
+    "clips_before": {
+      "idle": [
+        "Idle",
+        "Jump_Land"
+      ],
+      "light_opener": [
+        "Sword_Attack"
+      ],
+      "light_follow": [
+        "Sword_Return_Cut"
+      ],
+      "light_finish": [
+        "Sword_Finishing_Cut"
+      ],
+      "launcher": [
+        "Idle"
+      ],
+      "air": [
+        "Jump_Start",
+        "Jump"
+      ]
+    },
+    "clips_after": {
+      "idle": [
+        "Idle",
+        "Jump_Land"
+      ],
+      "light_opener": [
+        "KGR_Slash_Diag_LR_V1"
+      ],
+      "light_follow": [
+        "KGR_Slash_Diag_RL_V1"
+      ],
+      "light_finish": [
+        "Sword_Finishing_Cut"
+      ],
+      "launcher": [
+        "KGR_Slash_Rising_V1"
+      ],
+      "air": [
+        "Jump_Start",
+        "Jump"
+      ]
+    }
+  },
+  "kagari-moon": {
+    "ticks": 190,
+    "gameplay_field_mismatch_count": {
+      "action": 0,
+      "phase": 0,
+      "ticks": 0,
+      "state": 0,
+      "position": 0
+    },
+    "max_displacement_difference_m": 0.0,
+    "clips_before": {
+      "idle": [
+        "Idle"
+      ],
+      "gauntlets_light_1": [
+        "Punch_Jab"
+      ],
+      "gauntlets_light_2": [
+        "Punch_Cross"
+      ],
+      "gauntlets_light_3": [
+        "Idle"
+      ],
+      "launcher": [
+        "Idle"
+      ]
+    },
+    "clips_after": {
+      "idle": [
+        "Idle"
+      ],
+      "gauntlets_light_1": [
+        "KGR_Punch_Lead_V1"
+      ],
+      "gauntlets_light_2": [
+        "KGR_Punch_Rear_V1"
+      ],
+      "gauntlets_light_3": [
+        "KGR_Kick_Front_V1"
+      ],
+      "launcher": [
+        "KGR_Kick_Rising_V1"
+      ]
+    }
+  },
+  "kane-vesper": {
+    "ticks": 190,
+    "gameplay_field_mismatch_count": {
+      "action": 0,
+      "phase": 0,
+      "ticks": 0,
+      "state": 0,
+      "position": 0
+    },
+    "max_displacement_difference_m": 0.0,
+    "clips_before": {
+      "idle": [
+        "Idle",
+        "Jump_Land"
+      ],
+      "light_opener": [
+        "Sword_Attack"
+      ],
+      "light_follow": [
+        "Sword_Return_Cut"
+      ],
+      "light_finish": [
+        "Sword_Finishing_Cut"
+      ],
+      "launcher": [
+        "Idle"
+      ],
+      "air": [
+        "Jump_Start",
+        "Jump"
+      ]
+    },
+    "clips_after": {
+      "idle": [
+        "Idle",
+        "Jump_Land"
+      ],
+      "light_opener": [
+        "Sword_Attack"
+      ],
+      "light_follow": [
+        "Sword_Return_Cut"
+      ],
+      "light_finish": [
+        "Sword_Finishing_Cut"
+      ],
+      "launcher": [
+        "Idle"
+      ],
+      "air": [
+        "Jump_Start",
+        "Jump"
+      ]
+    }
+  },
+  "kagari-jupiter": {
+    "ticks": 190,
+    "gameplay_field_mismatch_count": {
+      "action": 0,
+      "phase": 0,
+      "ticks": 0,
+      "state": 0,
+      "position": 0
+    },
+    "max_displacement_difference_m": 0.0,
+    "clips_before": {
+      "idle": [
+        "Idle"
+      ],
+      "bow_heavy_draw": [
+        "Idle"
+      ],
+      "bow_heavy_3": [
+        "Idle"
+      ]
+    },
+    "clips_after": {
+      "idle": [
+        "Idle"
+      ],
+      "bow_heavy_draw": [
+        "Idle"
+      ],
+      "bow_heavy_3": [
+        "Idle"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "samples": 143,
+  "identical_by": [
+    "t",
+    "action",
+    "phase",
+    "ticks",
+    "state",
+    "position"
+  ],
+  "matches": 143,
+  "third_first_active": {
+    "action": "light_finish",
+    "clip": "KGR_Vesper_Downward_Finish_Lab",
+    "phase": "active",
+    "position": [
+      0.0,
+      0.900999963283539,
+      -1.82703936100006
+    ],
+    "state": "attack:light_finish",
+    "t": 57,
+    "ticks": 14,
+    "time": 0.266666666666667
+  }
+}

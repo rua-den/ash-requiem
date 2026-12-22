@@ -1,0 +1,7 @@
+Ember & Rime V5/E — original ASH Asset Lab game artwork, authorized by the project owner for ASH REQUIEM.
+Scope is project use; this notice does not grant general reuse or claim independent verification of copyright ownership.
+Source: https://github.com/rua-den/ash-asset-lab/blob/f2d5a9d3ad059ec8ec924df4ae11140256aaaf6f/input/weapons/goal-95-review/Ember-Rime/ASH-Ember-Rime-V5.glb
+SHA-256 of the source: 7c25b2dcba0d4a05b9c272632dd8435b5f258e96625e8397f5666bce0ac71bc8
+Runtime derivative: scripts/pack_ember_rime.py folds per-material draw surfaces; retains all 66,628 triangles,
+normals, UVs, 42 authored materials and 18 embedded image payloads. No hand, character, external texture or VFX is baked.
+Lab display translations are removed, handles stay centered at the grip; physical tips are on mesh +Y (0.55/0.50 m).

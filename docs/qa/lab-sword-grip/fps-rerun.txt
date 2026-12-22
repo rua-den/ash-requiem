@@ -1,0 +1,3 @@
+PASS  show_fps_smoke             exit=0    script_errors=0    11.6s
+
+1/1 passed  (jobs=1, wall 12s)

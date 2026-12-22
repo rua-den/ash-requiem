@@ -37,6 +37,11 @@ const HALO_RADIUS := 0.085
 const GREAVE_GLOW_SCALE := 0.42
 const FIST_EXTENT := 0.098
 const FITTED_FIST_SCALE := 1.14
+## R34's leather toe cap ends 0.201 m ahead of the ankle, versus 0.248 m for the
+## Lab sabaton. Re-seat the module over the shorter, downward sloping boot.
+const R34_FOOT_SCALE := Vector3(1.0, 1.0, 0.70)
+const R34_FOOT_SEAT := Vector3(0.0, -0.012, 0.033)
+const R34_FOOT_DROP_DEG := 5.0
 
 var _player: Node
 var _model: SkeletalCharacterModel
@@ -166,6 +171,8 @@ func _bind_fitted_armor(model: SkeletalCharacterModel) -> void:
 	_shin_frames.clear()
 	_boot_frames.clear()
 	if _model == null or _model.skeleton == null:
+		for shell: Node3D in _shin_shells + _foot_shells:
+			shell.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 		return
 	var skeleton: Skeleton3D = _model.skeleton
 	if _left:
@@ -190,8 +197,15 @@ func _bind_fitted_armor(model: SkeletalCharacterModel) -> void:
 		var leg: String = "l" if index == 0 else "r"
 		var shin: int = skeleton.find_bone("calf_" + leg)
 		var foot: int = skeleton.find_bone("foot_" + leg)
+		var r34_ball: int = skeleton.find_bone("ball_" + leg) if _model is KagariR34Model else -1
 		_shin_mounts.append(_model.wearable_attachment("calf_" + leg))
-		_boot_mounts.append(_model.wearable_attachment("foot_" + leg))
+		var boot_bone: String = "ball_" + leg if r34_ball >= 0 else "foot_" + leg
+		# The skeleton signal already supplies the final skin pose. Independently
+		# interpolating these rigid render children lags the fast R34 leg by a frame.
+		var interpolation := Node.PHYSICS_INTERPOLATION_MODE_OFF if r34_ball >= 0 else Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+		_shin_shells[index].physics_interpolation_mode = interpolation
+		_foot_shells[index].physics_interpolation_mode = interpolation
+		_boot_mounts.append(_model.wearable_attachment(boot_bone))
 		if shin < 0 or foot < 0:
 			_shin_frames.append(Transform3D.IDENTITY)
 			_boot_frames.append(Transform3D.IDENTITY)
@@ -202,7 +216,14 @@ func _bind_fitted_armor(model: SkeletalCharacterModel) -> void:
 		var x: Vector3 = y.cross(Vector3.BACK).normalized()
 		var shin_basis := Basis(x, y, x.cross(y))
 		_shin_frames.append(knee.affine_inverse() * Transform3D(shin_basis, knee.origin))
-		_boot_frames.append(ankle.affine_inverse() * Transform3D(Basis.IDENTITY, ankle.origin))
+		var boot_fit := Transform3D(Basis.IDENTITY, ankle.origin)
+		if r34_ball >= 0:
+			# The authored kicks articulate the toe separately from the ankle.
+			# Retain the original rest-pose assembly; drive it from the toe joint.
+			boot_fit.basis = Basis(Vector3.RIGHT, deg_to_rad(R34_FOOT_DROP_DEG)) * Basis.from_scale(R34_FOOT_SCALE)
+			boot_fit.origin += R34_FOOT_SEAT
+		var driver_rest := skeleton.get_bone_global_rest(r34_ball) if r34_ball >= 0 else ankle
+		_boot_frames.append(driver_rest.affine_inverse() * boot_fit)
 
 	# The final modifier pose is temporary. The attachments cache it for this frame.
 	_model.skeleton.skeleton_updated.connect(_apply_fitted_armor)
