@@ -1,0 +1,52 @@
+{
+  "fields": [
+    "t",
+    "action",
+    "phase",
+    "ticks",
+    "position",
+    "state"
+  ],
+  "cases": {
+    "kane-vesper": {
+      "ticks": 163,
+      "matched": 163,
+      "actions": [
+        "launcher",
+        "light_finish",
+        "light_follow",
+        "light_opener"
+      ]
+    },
+    "kagari-vesper": {
+      "ticks": 163,
+      "matched": 163,
+      "actions": [
+        "launcher",
+        "light_finish",
+        "light_follow",
+        "light_opener"
+      ]
+    },
+    "kane-ember-rime": {
+      "ticks": 163,
+      "matched": 163,
+      "actions": [
+        "launcher",
+        "twin_blades_light_1",
+        "twin_blades_light_2",
+        "twin_blades_light_3"
+      ]
+    },
+    "kagari-ember-rime": {
+      "ticks": 163,
+      "matched": 163,
+      "actions": [
+        "launcher",
+        "twin_blades_light_1",
+        "twin_blades_light_2",
+        "twin_blades_light_3"
+      ]
+    }
+  }
+}

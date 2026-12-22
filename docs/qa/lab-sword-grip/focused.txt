@@ -1,0 +1,18 @@
+done  PASS  guard_pose_smoke
+done  PASS  gear_fit_smoke
+done  PASS  held_sword_ready_smoke
+done  PASS  katana_finisher_visual_smoke
+done  PASS  sword_grip_motion_smoke
+done  PASS  launcher_pose_smoke
+done  PASS  trail_order_smoke
+done  PASS  weapon_visual_smoke
+PASS  gear_fit_smoke             exit=0    script_errors=0    14.0s
+PASS  guard_pose_smoke           exit=0    script_errors=0     9.0s
+PASS  held_sword_ready_smoke     exit=0    script_errors=0    15.5s
+PASS  katana_finisher_visual_smoke exit=0    script_errors=0    24.9s
+PASS  launcher_pose_smoke        exit=0    script_errors=0    26.9s
+PASS  sword_grip_motion_smoke    exit=0    script_errors=0    19.9s
+PASS  trail_order_smoke          exit=0    script_errors=0    16.5s
+PASS  weapon_visual_smoke        exit=0    script_errors=0    22.4s
+
+8/8 passed  (jobs=3, wall 58s)
