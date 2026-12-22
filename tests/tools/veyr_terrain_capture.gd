@@ -8,7 +8,7 @@ const CAMERA := preload("res://game/camera/combat_camera.tscn")
 const OUTPUT := "res://.agent-work/previews/veyr-terrain"
 const VIEWS := {
 	1: {"fork": "CPR", "canal": "A1", "weir": "B3", "court": "04b"},
-	2: {"bellfoundry": "05b", "banner_court": "06"},
+	2: {"bellfoundry": "05b", "banner_court": "Veyr.06.01"},
 }
 
 

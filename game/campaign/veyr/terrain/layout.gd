@@ -3,6 +3,10 @@ extends Node3D
 ## The parent map owns encounter activation, interaction and gate state.
 
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
+const RITUAL_INLAY := preload("res://game/campaign/veyr/terrain/ritual_inlay.gdshader")
+const BRIDGE_CHAIN := preload("res://game/campaign/veyr/terrain/modules/bridge_chain.glb")
+const FURNACE_STACK := preload("res://game/campaign/veyr/terrain/modules/furnace_stack.glb")
+const TRIP_HAMMER := preload("res://game/campaign/veyr/terrain/modules/trip_hammer.glb")
 const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader")
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
@@ -29,6 +33,14 @@ const WALL := Color("4b4645")
 const WATER := Color("364f54")
 const TEAL := Color("69b5ac")
 const BRASS := Color("d7a55d")
+const STONE_DEPOSITS := {
+	ROCK: Color("403d47"), CANAL: Color("314e4d"), WEIR: Color("514438"),
+	COURT: Color("50414a"), FOUNDRY: Color("443a42"), BANNER: Color("573a40"),
+}
+const STONE_INLAYS := {
+	CANAL: Color("395753"), WEIR: Color("6f513b"), COURT: Color("65504e"),
+	FOUNDRY: Color("4f4448"),
+}
 
 const CAUSEWAY_POINTS := {
 	"02a": Vector3(0, 1.5, -16), "02a_reverse": Vector3(0, 3, -20),
@@ -47,6 +59,7 @@ const CAUSEWAY_POINTS := {
 	"Veyr.A3.01": Vector3(-18.5, -2, -72), "Veyr.A3.02": Vector3(-13.5, -2, -73),
 	"A4": Vector3(-16, -2, -79), "A4_reverse": Vector3(-16, -2, -87),
 	"Veyr.A4.01": Vector3(-13.8, -2, -83), "Veyr.A4.02": Vector3(-18, -2, -86),
+	"pillar_a_reverse": Vector3(-18, -2, -84),
 	"B1": Vector3(16, 8, -46), "B1_reverse": Vector3(16, 8, -53),
 	"Veyr.B1.01": Vector3(16, 8, -51),
 	"B2": Vector3(16, 8, -56), "B2_reverse": Vector3(16, 8, -65),
@@ -112,6 +125,7 @@ var points: Dictionary[String, Vector3] = {}
 var _geometry: Node3D
 var _anchors: Node3D
 var _materials: Dictionary[Color, Material] = {}
+var _dressed: bool
 
 
 func build(stage: int, dressed: bool = true) -> void:
@@ -121,6 +135,7 @@ func build(stage: int, dressed: bool = true) -> void:
 			remove_child(root)
 			root.queue_free()
 	points.clear()
+	_dressed = dressed
 	_geometry = Node3D.new()
 	_geometry.name = "Geometry"
 	add_child(_geometry)
@@ -219,6 +234,7 @@ func _build_causeway() -> void:
 		Vector3(4.6, 5, -102)], ROCK)
 	_box("A1Cover", point("pillar_a") + Vector3(0, 1.15, 0), Vector3(1.35, 2.3, 1.35), WALL)
 	_box("CanalBaffle", Vector3(-13.5, -1.1, -64.5), Vector3(1.4, 1.8, 1.4), WALL)
+	_box("A4Cover", point("pillar_a_reverse") + Vector3(0, 1.15, 0), Vector3(1.35, 2.3, 1.35), WALL)
 	_box("LeftBridgePier", Vector3(13.4, 8.8, -58), Vector3(1.25, 1.6, 1.25), WALL)
 	_box("RightBridgePier", Vector3(18.7, 8.8, -64.5), Vector3(1.25, 1.6, 1.25), WALL)
 
@@ -259,6 +275,7 @@ func _build_foundry() -> void:
 	_box("VaultWestNorth", Vector3(12.5, 8.7, -46.4), Vector3(0.4, 1.4, 3.2), WALL)
 	_box("VaultWestSouth", Vector3(12.5, 8.7, -37.6), Vector3(0.4, 1.4, 3.2), WALL)
 	_box("ForgeCover", point("pillar_forge") + Vector3(0, 1.15, 0), Vector3(1.4, 2.3, 1.4), WALL)
+	_box("ForgeSidePier", Vector3(5.6, 8.69, -6), Vector3(1.08, 1.38, 1.08), WALL)
 	_box("Furnace", Vector3(5.9, 9.05, -28), Vector3(2.9, 2.1, 4.3), WALL)
 	_box("RedDoorCover", Vector3(3.1, 8.8, -58.3), Vector3(1.3, 1.6, 1.3), WALL)
 	_strip("RedRamp", 0, [Vector3(6, 8, -65), Vector3(6, 12, -75), Vector3(6, 12, -79)], FOUNDRY)
@@ -312,6 +329,7 @@ func _dress_causeway() -> void:
 	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("A1Cover", PILLAR, point("pillar_a"))
+	_replace("A4Cover", PILLAR, point("pillar_a_reverse"))
 	_replace("CanalBaffle", PILLAR, Vector3(-13.5, -2, -64.5), 0, Vector3(1, 0.78, 1))
 	_replace("LeftBridgePier", PILLAR, Vector3(13.4, 8, -58), 0, Vector3(0.93, 0.7, 0.93))
 	_replace("RightBridgePier", PILLAR, Vector3(18.7, 8, -64.5), 0, Vector3(0.93, 0.7, 0.93))
@@ -321,10 +339,19 @@ func _dress_causeway() -> void:
 	_module(WHEEL, point("wheel"), 90)
 	_module(WINCH, point("bridge_winch") + Vector3(0.82, 0, 0.15), -80)
 	_module(WINCH, point("bridge_winch_forward") + Vector3(0.83, 0, 0.28), -82)
+	_module(BRIDGE_CHAIN, Vector3(13.53, 8, -72.5))
+	_module(BRIDGE_CHAIN, Vector3(18.47, 8, -72.5))
 	_module(WINCH, point("shortcut_winch") + Vector3(0.65, 0, 0.4), 18)
 	_module(WINCH, point("court_winch") + Vector3(0.66, 0, -0.08), -25, Vector3(1.28, 1.28, 1.28))
 	_module(BROKEN_ARCH, Vector3(-12.4, 4.15, -125), 8)
 	_module(TOWER, Vector3(13.1, 3.4, -131), 17)
+	_terrace(Vector3(-12.2, 3.26, -116), Vector2(5.5, 10.4), COURT)
+	_terrace(Vector3(12.6, 3.26, -125), Vector2(6.3, 14.2), COURT)
+	_terrace(Vector3(-12.7, 2.55, -137), Vector2(6.08, 9.2), COURT)
+	_module(BROKEN_ARCH, Vector3(-11.7, 4.42, -113.5), 73, Vector3(0.74, 0.78, 0.74))
+	_module(PILLAR, Vector3(-9.85, 4.42, -121.7))
+	_module(PILLAR, Vector3(10.1, 4.42, -119.8))
+	_module(STANDARD, Vector3(10.55, 4.42, -125.5), 10, Vector3(0.61, 0.61, 0.61))
 	_module(ARCH, point("map_exit") + Vector3(0, 0, -0.3))
 	for z: float in [-51.0, -62.0, -82.0]:
 		_module(ARCH, Vector3(16, 0.95, z), 90, Vector3(1.1, 1.32, 1.1))
@@ -338,12 +365,12 @@ func _dress_causeway() -> void:
 		Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27),
 		Vector3(-23.8, -2.7, -43), Vector3(-26, -2.76, -53), Vector3(-26, -2.8, -77),
 		Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
-		Vector3(-22, 1.3, -106), Vector3(-13.5, 3.1, -117), Vector3(14.8, 2.4, -118),
-		Vector3(-12.8, 2.85, -137), Vector3(13.9, 2.1, -142)])
+		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)])
 
 
 func _dress_foundry() -> void:
 	_replace("ForgeCover", PILLAR, point("pillar_forge"))
+	_replace("ForgeSidePier", PILLAR, Vector3(5.6, 8, -6), 0, Vector3(0.8, 0.6, 0.8))
 	_replace("Furnace", MOLD, Vector3(5.9, 8, -28), 90, Vector3(1.0, 1.16, 1.0))
 	_replace("RedDoorCover", PILLAR, Vector3(3.1, 8, -58.3), 0, Vector3(0.95, 0.7, 0.95))
 	_module(ARCH, point("map_return"))
@@ -353,20 +380,51 @@ func _dress_foundry() -> void:
 	_module(MOLD, Vector3(-7.2, 8, -21.4), 30, Vector3(0.58, 0.66, 0.58))
 	_module(WINCH, point("machine_stop") + Vector3(0.8, 0, -0.38), 21)
 	_module(WINCH, point("vault_winch") + Vector3(0.8, 0, -0.25), -75)
+	_terrace(Vector3(10.92, 6.84, -15.4), Vector2(6.2, 14.0), FOUNDRY)
+	_terrace(Vector3(-10.64, 6.84, -20.6), Vector2(5.82, 13.2), FOUNDRY)
+	_module(TRIP_HAMMER, Vector3(9.65, 8, -15.0), 0, Vector3(0.97, 1.0, 1.0))
+	_module(FURNACE_STACK, Vector3(10.33, 8, -22.35), 12)
+	_module(FURNACE_STACK, Vector3(-10.25, 8, -16.80), 155, Vector3(0.92, 1.0, 0.92))
+	_module(BROKEN_ARCH, Vector3(-10.3, 8, -23.2), 87, Vector3(0.9, 0.9, 0.9))
+	_ritual_floor(Vector3(0, 12, -94))
+	_terrace(Vector3(-14.88, 10.09, -98.9), Vector2(7.02, 16.35), BANNER)
+	_terrace(Vector3(14.3, 10.09, -96.3), Vector2(6.35, 18), BANNER)
+	_module(PILLAR, Vector3(-12.89, 11.25, -90.3), 0, Vector3(1.0, 1.15, 1.0))
+	_module(PILLAR, Vector3(12.9, 11.28, -92.6), 0, Vector3(1.0, 1.15, 1.0))
 	_module(STANDARD, point("banner"))
 	_module(TOWER, Vector3(-14, 9, -95), -11)
 	_module(BROKEN_ARCH, Vector3(15.8, 9, -99), -24)
-	_module(STANDARD, Vector3(-12.6, 10.7, -105), -5, Vector3(0.7, 0.7, 0.7))
-	_module(STANDARD, Vector3(12.6, 10.7, -105), 12, Vector3(0.7, 0.7, 0.7))
+	_module(STANDARD, Vector3(-12.6, 11.25, -105), -5, Vector3(0.7, 0.7, 0.7))
+	_module(STANDARD, Vector3(12.6, 11.25, -105), 12, Vector3(0.7, 0.7, 0.7))
 	_scree([Vector3(-12, 4.9, 2), Vector3(13, 4.4, -12), Vector3(-12, 5.2, -24),
 		Vector3(14, 5.5, -28), Vector3(-13, 5.4, -46), Vector3(25, 5.9, -52),
-		Vector3(11, 5.15, -64), Vector3(11.5, 7.3, -81), Vector3(-11, 7.0, -84),
-		Vector3(16, 8.5, -96), Vector3(-16, 8.7, -103)])
+		Vector3(11, 5.15, -64), Vector3(11.5, 7.3, -81), Vector3(-11, 7.0, -84)])
 	for flowers: Vector3 in [Vector3(-2, 12, -105.5), Vector3(1.6, 12, -105.7),
 			Vector3(2.3, 12, -104.7), Vector3(-1.7, 12, -103.4)]:
 		_module(FLOWERS, flowers, flowers.x * 51)
 	_glow(Vector3(6.05, 9.46, -28), Color("ffab66"), 0.95)
 	_glow(Vector3(-5.8, 9.07, -17.8), Color("f1a761"), 0.65)
+	_glow(Vector3(9.17, 9.54, -15.65), Color("ffb46d"), 0.83)
+
+
+func _terrace(base: Vector3, footprint: Vector2, cap_color: Color) -> void:
+	_box("TerraceFoundation", base, Vector3(footprint.x, 1.52, footprint.y), WALL, false)
+	_box("TerraceCourse", base + 0.75 * Vector3.UP, Vector3(footprint.x - 0.37, 0.43, footprint.y - 0.37), ROCK, false)
+	_box("TerraceCap", base + 1.05 * Vector3.UP, Vector3(footprint.x - 0.56, 0.22, footprint.y - 0.56), cap_color, false)
+
+
+func _ritual_floor(at: Vector3) -> void:
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(18, 18)
+	var material := ShaderMaterial.new()
+	material.shader = RITUAL_INLAY
+	var mark := MeshInstance3D.new()
+	mark.name = "BellRiteInlay"
+	mark.mesh = mesh
+	mark.material_override = material
+	mark.position = at + Vector3.UP * 0.016
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_geometry.add_child(mark)
 
 
 func _scree(positions: Array[Vector3]) -> void:
@@ -419,6 +477,33 @@ func _strip(label: String, x: float, sections: Array[Vector3], color: Color, rai
 				var finish_rail := Vector3(0.24, finish.y + 0.9, finish.z)
 				_prism(label + "Parapet", x + side * start.x * 0.5, x + side * finish.x * 0.5,
 					start_rail, finish_rail, 0.95, WALL)
+		if _dressed and STONE_INLAYS.has(color) and deck_name != "NorthWeirDeck":
+			_lane_inlay(label, x, start, finish, STONE_INLAYS[color])
+
+
+func _lane_inlay(label: String, x: float, start: Vector3, finish: Vector3, color: Color) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		var edge_start: float = x + side * (start.x * 0.5 - 0.33)
+		var edge_finish: float = x + side * (finish.x * 0.5 - 0.33)
+		var start_left := Vector3(edge_start - 0.045, start.y + 0.009, start.z)
+		var finish_left := Vector3(edge_finish - 0.045, finish.y + 0.009, finish.z)
+		var bar_width: Vector3 = 0.09 * Vector3.RIGHT
+		for vertex: Vector3 in [start_left, finish_left, finish_left + bar_width,
+				start_left, finish_left + bar_width, start_left + bar_width]:
+			surface.add_vertex(vertex)
+		var span: float = start.z - finish.z
+		for tick: int in range(1, floori(span / 1.72) + 1):
+			var base: Vector3 = start_left.lerp(finish_left, tick * 1.67 / span)
+			var along: Vector3 = (finish_left - start_left).normalized() * 0.07
+			var lead: Vector3 = base - along
+			var tail: Vector3 = base + along
+			var tip: Vector3 = base + Vector3(-side * 0.26, 0, 0)
+			for vertex: Vector3 in ([lead, tail, tip] if side < 0.0 else [lead, tip, tail]):
+				surface.add_vertex(vertex)
+	surface.generate_normals()
+	_piece(label + "Engraving", Vector3.ZERO, surface.commit(), null, color)
 
 
 func _prism(label: String, start_x: float, finish_x: float, start: Vector3, finish: Vector3,
@@ -487,6 +572,7 @@ func _material(color: Color) -> Material:
 			var stone := ShaderMaterial.new()
 			stone.shader = STONEWORK
 			stone.set_shader_parameter("stone_color", color)
+			stone.set_shader_parameter("deposit_color", STONE_DEPOSITS.get(color, Color("3c3841")))
 			_materials[color] = stone
 		else:
 			var material := StandardMaterial3D.new()

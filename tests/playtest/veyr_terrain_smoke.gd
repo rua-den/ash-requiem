@@ -24,7 +24,8 @@ func _run() -> void:
 	_layout.build(1)
 	await _place("CP0")
 	_check_anchors(plan, true)
-	_check_cover("Veyr.A1.01", "pillar_a", Vector3(-18, -0.8, -46))
+	_check_cover(_layout.point("Veyr.A1.01"), "pillar_a", Vector3(-18, -0.8, -46))
+	_check_cover(Vector3(-18, -2, -80), "pillar_a_reverse", Vector3(-18, -0.8, -87))
 	for id: String in ["bridge_gate", "bridge_winch", "bridge_winch_forward", "court_a", "court_b",
 			"court_winch", "wheel", "shortcut_gate", "shortcut_gate_court", "shortcut_winch", "map_exit"]:
 		_check_floor(id)
@@ -37,7 +38,7 @@ func _run() -> void:
 	_layout.build(2)
 	await _place("map_entry")
 	_check_anchors(plan, false)
-	_check_cover("Veyr.05a.01", "pillar_forge", Vector3(-2, 9.2, 3))
+	_check_cover(_layout.point("Veyr.05a.01"), "pillar_forge", Vector3(-2, 9.2, 3))
 	for id: String in ["map_entry", "map_return", "machine_stop", "vault_gate", "vault_winch", "red_door", "boss_entry", "banner"]:
 		_check_floor(id)
 	for id: String in ["forge", "vault", "boss"]:
@@ -73,8 +74,8 @@ func _check_floor(id: String) -> void:
 		id + " rests on its authored floor")
 
 
-func _check_cover(actor_id: String, cover_id: String, target: Vector3) -> void:
-	var actor: Vector3 = _layout.point(actor_id) + Vector3.UP * 1.2
+func _check_cover(actor_feet: Vector3, cover_id: String, target: Vector3) -> void:
+	var actor: Vector3 = actor_feet + Vector3.UP * 1.2
 	var cover: Vector3 = _layout.point(cover_id)
 	var hit: Dictionary = _ray(actor, target)
 	_check(not hit.is_empty() and absf((hit.get("position", Vector3.INF) as Vector3).z - cover.z) < 0.8,

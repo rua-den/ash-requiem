@@ -260,6 +260,66 @@ def red_flowers():
         cylinder("Pollen", (x, y, height + 0.02), 0.022, 0.012, "bronze", vertices=5)
 
 
+
+def trip_hammer():
+    for y in (-2.03, 2.03):
+        box("Stone footing", (0, y, 0.22), (3.04, 0.67, 0.44), "slate", 0.06)
+        box("Cross brace", (0, y, 2.92), (3.12, 0.26, 0.3), "wood_light", 0.04)
+        for x in (-1.29, 1.29):
+            box("Hammer frame post", (x, y, 1.61), (0.32, 0.31, 2.93), "wood", 0.055)
+    for x in (-1.29, 1.29):
+        box("Overhead frame beam", (x, 0, 3.07), (0.29, 4.61, 0.27), "wood_light", 0.05)
+    cylinder("Cam shaft", (0, -0.16, 2.46), 0.17, 3.09, "iron", axis="x")
+    for x, angle in ((-0.62, -0.2), (0.62, 0.13)):
+        cylinder("Bronze cam", (x, -0.15, 2.59), 0.39, 0.2, "bronze", axis="x", vertices=12)
+        lever = box("Hammer helve", (x, 0.17, 1.92), (0.21, 2.55, 0.21), "wood_light", 0.023)
+        lever.rotation_euler.x = angle
+        box("Forged strike head", (x, 1.49, 1.72 + angle), (0.46, 0.53, 0.67), "iron", 0.062)
+        box("Bed anvil", (x, 1.49, 0.55), (0.91, 0.64, 0.35), "slate", 0.064)
+        box("Anvil face", (x, 1.49, 0.78), (0.73, 0.6, 0.12), "bronze", 0.03)
+    for i in range(12):
+        start = tau * i / 12
+        ring_sector("Flywheel rim", 0.68, 0.87, start + 0.013, start + tau / 12 - 0.013,
+                    1.11, 0.2, "iron", x=0.0, y=-1.42)
+        if i % 2 == 0:
+            box("Flywheel spoke", (0.42 * cos(start), -1.42, 1.11 + 0.42 * sin(start)),
+                (0.65, 0.13, 0.07), "bronze", 0.013, -start)
+    cylinder("Flywheel hub", (0, -1.42, 1.11), 0.23, 0.36, "bronze", axis="y")
+
+
+def bridge_chain():
+    for y in (-2.11, 2.11):
+        box("Pier shoe", (0, y, 0.15), (0.45, 0.69, 0.3), "stone", 0.044)
+        box("Chain post", (0, y, 0.87), (0.23, 0.23, 1.35), "iron", 0.04)
+        box("Post cap", (0, y, 1.53), (0.34, 0.34, 0.18), "bronze", 0.04)
+    for i in range(-9, 10):
+        y = i * 0.22
+        height = 0.83 + 0.091 * y * y
+        if i % 2 == 0:
+            link = cylinder("Edge link", (0, y, height), 0.105, 0.235, "iron", axis="y", vertices=8)
+            link.scale.x = 0.45
+        else:
+            ring_sector("Forged link", 0.063, 0.119, 0, pi, height, 0.08, "bronze", y=y)
+            ring_sector("Forged link return", 0.063, 0.119, pi, tau, height, 0.08, "bronze", y=y)
+
+
+def furnace_stack():
+    box("Stack foundation", (0, 0, 0.17), (2.56, 2.77, 0.34), "slate", 0.055)
+    cylinder("Refractory crucible", (0, 0, 0.88), 1.13, 1.31, "stone", vertices=12, radius_top=0.89)
+    cylinder("Riveted smoke hood", (0, 0, 1.75), 1.15, 0.68, "iron", vertices=12, radius_top=0.54)
+    cylinder("Flue", (0, 0, 2.76), 0.43, 1.45, "iron", vertices=12)
+    cylinder("Weather hood", (0, 0, 3.57), 0.63, 0.29, "bronze", vertices=12, radius_top=0.49)
+    cylinder("Soot mouth", (0, 0, 3.721), 0.37, 0.023, "basalt", vertices=12)
+    for z in (0.43, 1.38, 2.41, 3.11):
+        radius = 1.02 if z < 2 else 0.47
+        cylinder("Retaining band", (0, 0, z), radius, 0.09, "bronze", vertices=12)
+    for x in (-0.66, 0.66):
+        box("Stove leg", (x, -0.87, 0.53), (0.32, 0.45, 0.84), "iron", 0.033)
+    box("Grate back", (0, -0.92, 0.9), (0.92, 0.18, 0.6), "iron", 0.053)
+    for x in (-0.36, -0.18, 0, 0.18, 0.36):
+        box("Hot vent", (x, -1.02, 0.94), (0.07, 0.055, 0.36), "bronze", 0.012)
+
+
 def export_module(name, sculpt):
     before = set(bpy.context.scene.objects)
     sculpt()
@@ -308,5 +368,8 @@ for name, sculpt in {
     "sluice_wheel": wheel,
     "weir_tower": tower,
     "winding_drum": winch,
+    "bridge_chain": bridge_chain,
+    "furnace_stack": furnace_stack,
+    "trip_hammer": trip_hammer,
 }.items():
     export_module(name, sculpt)

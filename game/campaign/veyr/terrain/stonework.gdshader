@@ -2,11 +2,19 @@ shader_type spatial;
 render_mode diffuse_burley;
 
 uniform vec4 stone_color : source_color = vec4(0.52, 0.47, 0.42, 1.0);
+uniform vec4 deposit_color : source_color = vec4(0.21, 0.22, 0.20, 1.0);
 varying vec3 world_position;
 varying vec3 world_normal;
 
 float hash_cell(vec2 cell) {
 	return fract(sin(dot(cell, vec2(53.193, 127.111))) * 3129.238);
+}
+
+float weather(vec2 p) {
+	vec2 tile = floor(p);
+	vec2 blend = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+	return mix(mix(hash_cell(tile), hash_cell(tile + vec2(1.0, 0.0)), blend.x),
+		mix(hash_cell(tile + vec2(0.0, 1.0)), hash_cell(tile + vec2(1.0, 1.0)), blend.x), blend.y);
 }
 
 void vertex() {
@@ -29,6 +37,8 @@ void fragment() {
 	float seam = smoothstep(0.009, 0.027, min(border.x, border.y));
 	float mottling = hash_cell(floor(stone));
 	float speckle = hash_cell(floor(metres * 32.0));
-	ALBEDO = stone_color.rgb * (0.83 + 0.20 * mottling + 0.05 * speckle) * mix(0.64, 1.0, seam);
-	ROUGHNESS = 0.86;
+	float deposit = smoothstep(0.27, 0.79, weather(metres * 0.37) * 0.74 + weather(metres * 1.74) * 0.26);
+	vec3 worn_color = mix(stone_color.rgb, deposit_color.rgb, deposit * 0.48);
+	ALBEDO = worn_color * (0.83 + 0.20 * mottling + 0.05 * speckle) * mix(0.58, 1.0, seam);
+	ROUGHNESS = mix(0.80, 0.95, deposit);
 }
