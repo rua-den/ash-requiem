@@ -38,6 +38,9 @@ func _run() -> void:
 	run.cleared_groups["06"] = true
 	run.chapter_complete = true
 	root.size = size
+	# Borderless, or the desktop clamps a 1080p window to what fits between its bars.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(DisplayServer.screen_get_position())
 	DisplayServer.window_set_size(size)
 	root.msaa_3d = Viewport.MSAA_4X
 	change_scene_to_file(VeyrChapter.MAP_TWO_SCENE)
@@ -48,6 +51,14 @@ func _run() -> void:
 	var scene: Node = arena._campaign_route._subdual
 	scene.set_physics_process(false)
 	arena._campaign_route._outro_left = 1000.0
+	var strip := OS.get_environment("SEAL_STRIP")
+	if strip != "": # "from,to,step": a dense run of frames to check motion
+		var range_of := strip.split(",")
+		beats = []
+		var at := float(range_of[0])
+		while at <= float(range_of[1]) + 0.001:
+			beats.append(at)
+			at += float(range_of[2])
 	for beat: float in beats:
 		scene.seek(beat)
 		arena.camera_rig.reset_physics_interpolation()

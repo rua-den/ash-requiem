@@ -8,6 +8,9 @@ const Pose := preload("res://game/campaign/veyr/seal/pose.gd")
 const SealMesh := preload("res://game/campaign/veyr/seal/seal_mesh.gd")
 const StillGate := preload("res://game/campaign/veyr/seal/still_gate.gd")
 const KNEEL_CLIP := "Kneel"
+## Where the baked enemy swords point while the rig idles (rig space); CARRY in enemy_model_bake.gd.
+const CARRIED := Vector3(-0.34, 0.74, 0.58)
+const LEGS: Array[String] = ["thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "ball_l", "ball_r"]
 const KANE_KNEEL_CLIP := "Fixing_Kneeling"
 const KANE_KNEEL_AT := 2.0
 
@@ -21,10 +24,12 @@ const WITHDRAWN_AT := 4.9
 const GRASP_AT := 5.6 ## Kane's hand closes on it
 const TAKEN_AT := 6.5
 const FREEZE_AT := 7.7
+const CHAPTER_LINE := "SEAL I   /   Varkhan lowers the standard"
 
 ## Staging, metres. SEAL_SPOT is from the standard; the gate stands at the right edge of the court.
 const SEAL_SPOT := Vector3(0.0, 0.0, 3.2)
-const GATE_SPOT := Vector3(5.6, 0.0, -2.3)
+## Clear of the court wall, so the passage is open behind it.
+const GATE_SPOT := Vector3(6.6, 0.0, -0.5)
 const GATE_YAW := PI * 0.25
 const BOSS_REACH := 1.12 ## seal ahead of Varkhan's feet
 const BOSS_SIDE := 1.05 ## and towards his free (left) hand
@@ -35,6 +40,11 @@ const BOOM := AshCombatCamera.NOMINAL_BOOM
 var clock := 0.0
 var finished := false
 var seal: MeshInstance3D
+var captions: CanvasLayer
+var chapter: Label
+var _blade_axis := Vector3.ZERO ## hand space
+var _blade_tip := Vector3.ZERO ## hand space
+var _floor := 0.0
 var gate: StillGate
 var boss: Node3D
 var _arena: Node3D
@@ -48,9 +58,11 @@ var _kane_pose: Array[Transform3D] = []
 var _borrowed: Array[Array] = [] ## [object, property, value] restored by finish()
 var _camera_size := 0.0
 
-func play(arena: Node3D, terrain: Layout, opponent: Node3D) -> void:
+func play(arena: Node3D, terrain: Layout, opponent: Node3D, skip_prompt: String = "") -> void:
 	_arena = arena
+	_caption(skip_prompt)
 	var anchor := terrain.point("banner")
+	_floor = anchor.y
 	_stone = anchor + SEAL_SPOT + Vector3.UP * (SealMesh.HALF_HEIGHT + 0.02)
 	var right := Vector3(1, 0, -1).normalized() # screen right under the fixed combat camera
 	var near := Vector3(1, 0, 1).normalized()
@@ -93,6 +105,7 @@ func play(arena: Node3D, terrain: Layout, opponent: Node3D) -> void:
 	if model.animator.pose_layer != null:
 		model.animator.pose_layer.cancel()
 	model.animation_player.stop()
+	_measure_blade(model)
 	for part: Node in terrain.get_node("Geometry").get_children():
 		if part is Node3D and part.scene_file_path == Layout.STANDARD.resource_path and part.position.is_equal_approx(anchor):
 			_standard = part
@@ -129,6 +142,7 @@ func seek(time: float) -> void:
 	if finished:
 		return
 	clock = time
+	chapter.modulate.a = 1.0 - _ramp(time, 2.4, 3.1)
 	_pose_boss(time)
 	_pose_kane(time)
 	_place_seal(time)
@@ -143,6 +157,7 @@ func finish() -> void:
 		return
 	finished = true
 	set_physics_process(false)
+	captions.hide()
 	seal.hide()
 	gate.hide()
 	if _kane != null and is_instance_valid(_kane):
@@ -161,6 +176,37 @@ func finish() -> void:
 
 func _borrow(object: Object, property: String) -> void:
 	_borrowed.append([object, property, object.get(property)])
+
+## The chapter line leaves with the standard; only a small skip prompt stays.
+func _caption(skip_prompt: String) -> void:
+	captions = CanvasLayer.new()
+	add_child(captions)
+	chapter = _line(CHAPTER_LINE, 17, 27.0)
+	_line("%s to skip" % skip_prompt, 14, 52.0)
+
+func _line(text: String, size: int, top: float) -> Label:
+	var label := Label.new()
+	captions.add_child(label)
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", Color("#ffe5b5"))
+	label.add_theme_constant_override("outline_size", 5)
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	label.offset_top = top
+	return label
+
+func _measure_blade(model: AshEnemyModel) -> void:
+	var skeleton := model.skeleton
+	Pose.sample(skeleton, model.animation_player, SkeletalAnimator.IDLE, 0.0)
+	var held := skeleton.get_bone_global_pose(skeleton.find_bone("hand_r")).basis.orthonormalized()
+	_blade_axis = held.inverse() * CARRIED.normalized()
+	_blade_tip = Pose.held_tip(skeleton, skeleton.get_node("Body") as MeshInstance3D, "r", _blade_axis)
+
+## World position of the sword's point, for staging checks.
+func blade_tip() -> Vector3:
+	var skeleton: Skeleton3D = (boss.model as AshEnemyModel).skeleton
+	return skeleton.global_transform * (skeleton.get_bone_global_pose(skeleton.find_bone("hand_r")) * _blade_tip)
 
 ## Health bar, nameplate, rings and fight tells would read as HUD inside the scene.
 func _hide_combat_marks(node: Node, model: Node) -> void:
@@ -220,14 +266,25 @@ func _pose_boss(time: float) -> void:
 		if full > 0.0:
 			var gap := stone - into * Pose.palm(skeleton, "l")
 			Pose.reach(skeleton, "l", Pose.joint(skeleton, "hand_l") + gap * full, pole_left)
-	# The sword is grounded point down beside him: a yielded blade, not one held at Kane.
-	var lower_blade := _ramp(time, 0.3, 1.5)
-	var planted := Pose.joint(skeleton, "upperarm_r") + metres * (-side * 0.45 - up * 1.05 + ahead * 0.2)
-	Pose.reach(skeleton, "r", from_right.lerp(planted, lower_blade), pole_right)
-	# The baked weapons run along the hand's +Z.
-	var blade := skeleton.get_bone_global_pose(skeleton.find_bone("hand_r")).basis.z.normalized()
-	var grounded := (metres * (-up - ahead * 0.35 - side * 0.3)).normalized()
-	Pose.turn(skeleton, "hand_r", Quaternion(blade, blade.slerp(grounded, lower_blade).normalized()))
+	_ground_sword(skeleton, time, from_right, pole_right, metres * side, metres * ahead, into)
+
+## The sword is lowered until its point rests on the stone beside him: a yielded blade, not one held at Kane.
+func _ground_sword(skeleton: Skeleton3D, time: float, from_right: Vector3, pole: Vector3, side: Vector3, ahead: Vector3, into: Transform3D) -> void:
+	var down := _ramp(time, 0.3, 1.5)
+	var planted := Pose.joint(skeleton, "upperarm_r") + (skeleton.global_basis.inverse() * (skeleton.global_basis * -side).normalized()) * 0.6 \
+		+ skeleton.global_basis.inverse() * (Vector3.DOWN * 0.95 + _facing * 0.25)
+	Pose.reach(skeleton, "r", from_right.lerp(planted, down), pole)
+	var hand := skeleton.find_bone("hand_r")
+	var pose := skeleton.get_bone_global_pose(hand)
+	var now := (pose.basis * _blade_tip).normalized()
+	# Aim the point at a spot on the floor, out to his side and a little behind. Solved in skeleton space:
+	# the rig is wider than tall, so lengths are only constant there.
+	var floor_y := (into * Vector3(boss.global_position.x, _floor + 0.025, boss.global_position.z)).y
+	var drop := clampf((pose.origin.y - floor_y) / (pose.basis * _blade_tip).length(), 0.0, 1.0)
+	var flat := into.basis * ((skeleton.global_basis * -side).normalized() * 0.3 + _facing * 0.95)
+	flat.y = 0.0
+	var rest := flat.normalized() * sqrt(1.0 - drop * drop) + Vector3.DOWN * drop
+	Pose.turn(skeleton, "hand_r", Quaternion(now, now.slerp(rest, down).normalized()))
 
 func _pose_kane(time: float) -> void:
 	if _kane == null or _kane.skeleton == null:
@@ -235,10 +292,16 @@ func _pose_kane(time: float) -> void:
 	var skeleton := _kane.skeleton
 	var player := _kane.animation_player
 	var down := _ramp(time, 4.4, 5.4) - 0.45 * _ramp(time, GRASP_AT + 0.15, TAKEN_AT)
-	Pose.sample(skeleton, player, SkeletalAnimator.IDLE, 0.0, KANE_KNEEL_CLIP,
+	var breath := fmod(time, player.get_animation(SkeletalAnimator.IDLE).length)
+	Pose.sample(skeleton, player, SkeletalAnimator.IDLE, breath, KANE_KNEEL_CLIP,
 		minf(KANE_KNEEL_AT, player.get_animation(KANE_KNEEL_CLIP).length), down)
+	_stand_square(skeleton, 1.0 - clampf(down * 2.0, 0.0, 1.0))
+	# Standing he watches Varkhan; kneeling he turns to the seal.
+	var to_boss := boss.global_position - _hero.global_position
+	var to_seal := _stone - _hero.global_position
+	_hero.rotation.y = lerp_angle(atan2(-to_boss.x, -to_boss.z), atan2(-to_seal.x, -to_seal.z), _ramp(time, 4.3, 5.2))
 	var into := skeleton.global_transform.affine_inverse()
-	var ahead := (into.basis * -_facing).normalized()
+	var ahead := (into.basis * -_hero.global_basis.z).normalized()
 	var up := Vector3.UP
 	var side := up.cross(ahead).normalized()
 	var lean := _ramp(time, 4.7, GRASP_AT) * (1.0 - 0.8 * _ramp(time, GRASP_AT + 0.1, TAKEN_AT))
@@ -257,6 +320,18 @@ func _pose_kane(time: float) -> void:
 			var gap := stone - into * Pose.palm(skeleton, "r")
 			Pose.reach(skeleton, "r", Pose.joint(skeleton, "hand_r") + gap * _ramp(time, GRASP_AT - 0.35, GRASP_AT),
 				-side - ahead * 0.5 + up * 0.2)
+
+## The idle clip's staggered fighting feet read as a stair step from above: straighten the legs under him.
+static func _stand_square(skeleton: Skeleton3D, weight: float) -> void:
+	for bone_name: String in LEGS:
+		var bone := skeleton.find_bone(bone_name)
+		if bone >= 0:
+			skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(
+				skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), weight * 0.9))
+	var pelvis := skeleton.find_bone("pelvis")
+	skeleton.set_bone_pose_position(pelvis, skeleton.get_bone_pose_position(pelvis).lerp(skeleton.get_bone_rest(pelvis).origin, weight * 0.9))
+	skeleton.set_bone_pose_rotation(pelvis, skeleton.get_bone_pose_rotation(pelvis).slerp(
+		skeleton.get_bone_rest(pelvis).basis.get_rotation_quaternion(), weight * 0.7))
 
 ## The seal rides in whichever palm holds it and lies flat on the stone in between.
 func _place_seal(time: float) -> void:

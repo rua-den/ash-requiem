@@ -337,9 +337,9 @@ func _retry_write() -> void:
 func _begin_outro() -> void:
 	_subdual = preload("res://game/campaign/veyr/subdual.gd").new()
 	_arena.add_child(_subdual)
-	_subdual.play(_arena, layout, field.boss)
+	_subdual.play(_arena, layout, field.boss, _prompt)
 	_outro_left = _subdual.LENGTH
-	_hint.text = "SEAL I   /   Varkhan lowers the standard     ·     %s to skip" % _prompt
+	_hint.text = "" # the scene carries its own captions
 
 func _finish_outro() -> void:
 	_blocked = not run.mark_outro_seen()

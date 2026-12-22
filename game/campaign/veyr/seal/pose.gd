@@ -67,6 +67,28 @@ static func point_hand(skeleton: Skeleton3D, side: String, direction: Vector3, w
 	var to := from.slerp(direction.normalized(), weight).normalized()
 	turn(skeleton, "hand_" + side, Quaternion(from, to))
 
+## The far end of whatever rides hand `side` of this skinned mesh (the tip of a baked weapon), in hand space.
+static func held_tip(skeleton: Skeleton3D, body: MeshInstance3D, side: String, axis: Vector3) -> Vector3:
+	var hand := skeleton.find_bone("hand_" + side)
+	var bind := -1
+	for index in body.skin.get_bind_count():
+		if body.skin.get_bind_name(index) == &"hand_" + side:
+			bind = index
+	var tip := Vector3.ZERO
+	for surface in body.mesh.get_surface_count():
+		var arrays := body.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var per := bones.size() / vertices.size()
+		for vertex in vertices.size():
+			for k in per:
+				if weights[vertex * per + k] > 0.99 and (bones[vertex * per + k] == bind or (bind < 0 and bones[vertex * per + k] == hand)):
+					var local := body.skin.get_bind_pose(bind if bind >= 0 else hand) * vertices[vertex]
+					if local.dot(axis) > tip.dot(axis):
+						tip = local
+	return tip
+
 ## World position of the middle of the palm.
 static func palm(skeleton: Skeleton3D, side: String) -> Vector3:
 	return skeleton.global_transform * joint(skeleton, "hand_" + side).lerp(joint(skeleton, "middle_01_" + side), 0.6)

@@ -67,6 +67,10 @@ func _live_play() -> void:
 	var frozen: Array[Vector3] = []
 	var last := Vector3.INF
 	var scale_ok := true
+	var tip_low := INF
+	var tip_high := -INF
+	var chapter_shown := false
+	var chapter_left := false
 	var palm_at_rest := 0.0
 	var grasp_gap := INF
 	for i in 700:
@@ -86,6 +90,12 @@ func _live_play() -> void:
 			grasp_gap = minf(grasp_gap, scene._stone.distance_to(Subdual.Pose.palm(scene._kane.skeleton, "r")))
 		if t >= Subdual.TAKEN_AT:
 			taken_gap = maxf(taken_gap, seal.distance_to(Subdual.Pose.palm(scene._kane.skeleton, "r")))
+		if t >= 1.7:
+			var tip: float = scene.blade_tip().y - scene.boss.global_position.y
+			tip_low = minf(tip_low, tip)
+			tip_high = maxf(tip_high, tip)
+		chapter_shown = chapter_shown or (t < 2.0 and scene.chapter.modulate.a > 0.99)
+		chapter_left = chapter_left or (t > 3.2 and is_zero_approx(scene.chapter.modulate.a))
 		var now: Array[Vector3] = [scene.gate.fleck(0), scene.gate.fleck(101), scene.gate.grain.position, scene.gate.petal.position]
 		if t < Subdual.FREEZE_AT - 0.1:
 			moved_before = moved_before or (last.is_finite() and not now[0].is_equal_approx(last))
@@ -106,6 +116,8 @@ func _live_play() -> void:
 	print("SEAL_GAPS carry=%.3f rest=%.3f grasp=%.3f taken=%.3f floor=%.3f" % [carry_gap, palm_at_rest, grasp_gap, taken_gap, floor_gap])
 	_check(moved_before and not frozen.is_empty() and moved_after < 0.0001, "Ash, grain and petal drift, then really stop (%.5f m)" % moved_after)
 	_check(scale_ok, "No global time-scale change")
+	_check(tip_low > -0.03 and tip_high < 0.15, "The yielded sword's point rests on the stone (%.3f to %.3f m)" % [tip_low, tip_high])
+	_check(chapter_shown and chapter_left, "The chapter line fades once the standard is down")
 	await _frames(8)
 	_check(scene.finished and map.results.visible, "A full play ends in Results")
 	_check_clean(map, scene, before, "full play")

@@ -48,8 +48,9 @@ var _specs := {
 		"metal": IRON, "cloth": Color(0.16, 0.07, 0.24), "tint": Color(0.50, 0.42, 0.62), "hooded": true,
 		"off": ["staff", 1.0]},
 	"elite": {"parts": MALE_RANGER + ["Male_Ranger_Acc_Pauldron", "Male_Ranger_Body_Belts"], "tex": "T_Ranger_BaseColor", "width": 1.22,
-		"pieces": [&"helm", &"helm_trim", &"helm_plume", &"gorget", &"pauldron_mid", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"belt", &"fauld", &"skirt_plate", &"cape_upper_ragged", &"cape_lower_ragged", &"vambrace", &"greave", &"boot"],
+		"pieces": [&"helm", &"helm_trim", &"helm_plume", &"gorget", &"pauldron_mid", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"belt", &"fauld", &"skirt_plate", &"vambrace", &"greave", &"boot"],
 		"metal": Color(0.22, 0.22, 0.26), "cloth": Color(0.40, 0.03, 0.035), "tint": Color(0.50, 0.46, 0.50),
+		"cloak": {"neck": 0.16, "hem": 0.27, "tatter": 0.11},
 		"main": ["sword", 1.15]},
 	"shield": {"parts": MALE_RANGER + ["Male_Ranger_Feet_KneePads"], "tex": "T_Ranger_2_BaseColor", "width": 1.18,
 		"pieces": [&"helm", &"helm_trim", &"helm_plume", &"gorget", &"pauldron_mid", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"belt", &"fauld", &"vambrace", &"greave"],
@@ -60,9 +61,9 @@ var _specs := {
 		"metal": Color(0.28, 0.17, 0.12), "cloth": Color(0.11, 0.035, 0.03), "trim": Color(0.2, 0.08, 0.05), "tint": Color(0.66, 0.46, 0.38),
 		"hooded": true, "main": ["hammer", 0.95]},
 	"varkhan": {"parts": MALE_RANGER + ["Male_Ranger_Acc_Pauldron", "Male_Ranger_Arms_Bracer"], "tex": "T_Ranger_2_BaseColor", "width": 1.22,
-		"pieces": [&"helm", &"helm_trim", &"gorget", &"gorget_trim", &"pauldron_heavy", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"fauld", &"skirt_plate", &"tabard_front", &"vambrace", &"cuisse", &"greave", &"boot", &"cape_upper", &"cape_lower", &"belt", &"buckle"],
+		"pieces": [&"helm", &"helm_trim", &"gorget", &"gorget_trim", &"pauldron_heavy", &"pauldron_trim", &"cuirass_heavy", &"cuirass_trim", &"fauld", &"skirt_plate", &"tabard_front", &"vambrace", &"cuisse", &"greave", &"boot", &"belt", &"buckle"],
 		"metal": Color(0.16, 0.15, 0.16), "cloth": Color(0.46, 0.035, 0.03), "accent": Color(0.85, 0.55, 0.2), "tint": Color(0.55, 0.36, 0.34),
-		"crown": true, "main": ["sword", 1.15]},
+		"crown": true, "cloak": {"neck": 0.17, "hem": 0.3, "tatter": 0.07}, "main": ["sword", 1.15]},
 	"assassin": {"parts": ["Female_Ranger_Body", "Female_Ranger_Arms", "Female_Ranger_Legs", "Female_Ranger_Feet_Boots", "Female_Ranger_Head_Hood", "Female_Ranger_Body_Belts"],
 		"tex": "T_Ranger_2_BaseColor", "width": 0.94, "female": true, "hooded": true,
 		"pieces": [&"scarf", &"scarf_tail_back", &"sash_tail", &"bandolier", &"bracer"],
@@ -176,6 +177,8 @@ func _build(spec: Dictionary) -> Node3D:
 				_add_skinned(cloth, mi.mesh.surface_get_arrays(s), mi.skin, Color.WHITE, Vector2.ZERO)
 		donor.free()
 	_add_kit(cloth, spec)
+	if spec.has("cloak"):
+		_add_cloak(cloth, spec)
 	_add_weapons(cloth, spec)
 
 	var body := ArrayMesh.new()
@@ -373,6 +376,71 @@ func _kit_color(kind: int, row: Dictionary, mask: Color, hang: float, point: Vec
 	var lum := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
 	col = col.lerp(Color(lum, lum, lum), 0.15)
 	return Color(pow(col.r, 0.88), pow(col.g, 0.88), pow(col.b, 0.88), 0.25 * (0.35 if kind == KIT.CLOTH else 1.0))
+
+
+# --- Cloak ------------------------------------------------------------------
+
+## One static cloth from the nape to the knees, skinned by height over the spine and pelvis so it follows a bent
+## back as a single sheet (the kit's two rigid cape plates come apart there). `neck` and `hem` are half widths.
+func _add_cloak(into: Surface, spec: Dictionary) -> void:
+	const ROWS := 12
+	const COLUMNS := 12
+	var cut: Dictionary = spec["cloak"]
+	var spine := ["pelvis", "spine_01", "spine_02", "spine_03"].map(func(n: String) -> int: return _skeleton.find_bone(n))
+	var heights := spine.map(func(b: int) -> float: return _skeleton.get_bone_global_rest(b).origin.y)
+	var top := _skeleton.get_bone_global_rest(_skeleton.find_bone("neck_01")).origin.y - 0.03
+	var bottom := _skeleton.get_bone_global_rest(_skeleton.find_bone("calf_l")).origin.y + 0.05
+	var anchor: int = spine[3]
+	var to_mesh := _binds[anchor].affine_inverse() * _skeleton.get_bone_global_rest(anchor).affine_inverse()
+	var points: Array[Vector3] = []
+	for row in ROWS + 1:
+		var v := float(row) / ROWS
+		var half := lerpf(cut["neck"], cut["hem"], v) + 0.05 * sin(minf(v * 3.0, 1.0) * PI * 0.5) * (1.0 - v)
+		for column in COLUMNS + 1:
+			var u := 2.0 * column / COLUMNS - 1.0
+			var y := lerpf(top, bottom, v)
+			if row >= ROWS - 1:
+				# Torn hem: every column hangs a different length, with two deep rips.
+				var tear := fposmod(sin(column * 91.7) * 4375.85, 1.0)
+				if column == 3 or column == 8:
+					tear = 2.2
+				y += float(cut["tatter"]) * tear * (1.0 if row == ROWS else 0.35)
+			var z := -0.19 - 0.11 * smoothstep(0.0, 0.55, v)
+			z += 0.07 * u * u # the edges wrap round the sides
+			z -= 0.022 * cos(u * PI * 3.0) * v # hanging folds
+			points.append(Vector3(u * half, y, z))
+	var cloth: Color = spec["cloth"]
+	var base := into.vertices.size() # one sheet: the enemy shader draws both sides
+	for row in ROWS + 1:
+		for column in COLUMNS + 1:
+			var p := points[row * (COLUMNS + 1) + column]
+			var along := points[row * (COLUMNS + 1) + mini(column + 1, COLUMNS)] - points[row * (COLUMNS + 1) + maxi(column - 1, 0)]
+			var down := points[mini(row + 1, ROWS) * (COLUMNS + 1) + column] - points[maxi(row - 1, 0) * (COLUMNS + 1) + column]
+			var normal := down.cross(along).normalized()
+			if normal.z > 0.0:
+				normal = -normal # away from the back
+			var u := 2.0 * column / COLUMNS - 1.0
+			var shade := (1.0 - 0.4 * smoothstep(0.55, 1.0, float(row) / ROWS)) * (1.0 + 0.14 * cos(u * PI * 3.0))
+			into.vertices.append(to_mesh * p)
+			into.normals.append((to_mesh.basis * normal).normalized())
+			into.uvs.append(Vector2.ZERO)
+			into.uv2s.append(Vector2(0.0, 1.0))
+			into.colors.append(_solid(Color(cloth.r * shade, cloth.g * shade, cloth.b * shade), 0.1))
+			_weigh_by_height(into, p.y, spine, heights)
+	for row in ROWS:
+		for column in COLUMNS:
+			var a := base + row * (COLUMNS + 1) + column
+			var c := a + COLUMNS + 1
+			into.indices.append_array(PackedInt32Array([a, a + 1, c, a + 1, c + 1, c]))
+
+
+func _weigh_by_height(into: Surface, y: float, bones: Array, heights: Array) -> void:
+	var upper := 1
+	while upper < bones.size() - 1 and y > float(heights[upper]):
+		upper += 1
+	var share := clampf(inverse_lerp(heights[upper - 1], heights[upper], y), 0.0, 1.0)
+	into.bones.append_array([bones[upper - 1], bones[upper], 0, 0])
+	into.weights.append_array([1.0 - share, share, 0.0, 0.0])
 
 
 # --- Head ------------------------------------------------------------------
