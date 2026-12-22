@@ -3,6 +3,8 @@ extends AshElite
 signal opening_bash_resolved
 
 const TUNING := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
+const SHIELD_UP_Y := 1.3
+const BAR_Y := 3.45
 
 var _bash_direction: Vector3 = Vector3.FORWARD
 var _opening_resolved: bool = false
@@ -11,22 +13,44 @@ var _plate: MeshInstance3D
 func _ready() -> void:
 	_plate = MeshInstance3D.new()
 	_plate.name = "WeirShieldPlate"
-	var plate: CylinderMesh = CylinderMesh.new()
-	plate.radial_segments = 8
-	plate.top_radius = 0.50
-	plate.bottom_radius = 0.55
-	plate.height = 0.13
-	_plate.mesh = plate
-	var metal: StandardMaterial3D = StandardMaterial3D.new()
-	metal.albedo_color = Color("#946948")
-	metal.metallic = 0.55
-	metal.roughness = 0.45
-	_plate.material_override = metal
-	_plate.position = Vector3(0.0, 1.05, -0.65)
-	_plate.rotation.x = PI * 0.5
-	_plate.scale.z = 1.35
+	# A tower shield: red field, bronze rim bars and a boss. Presentation only; blocking is angle logic below.
+	_plate.mesh = _slab(Vector3(1.0, 1.5, 0.1))
+	_plate.material_override = _shield_metal(Color("#7A2A1E"), 0.2)
+	_plate.position = Vector3(0.0, SHIELD_UP_Y, -0.75)
+	var bronze: StandardMaterial3D = _shield_metal(Color("#B4854F"), 0.55)
+	for bar: Array in [[Vector3(1.1, 0.11, 0.14), Vector3(0.0, 0.75, 0.0)], [Vector3(1.1, 0.11, 0.14), Vector3(0.0, -0.75, 0.0)],
+			[Vector3(0.11, 1.56, 0.14), Vector3(0.52, 0.0, 0.0)], [Vector3(0.11, 1.56, 0.14), Vector3(-0.52, 0.0, 0.0)],
+			[Vector3(0.09, 1.5, 0.12), Vector3.ZERO]]:
+		_shield_part(_slab(bar[0]), bar[1], bronze)
+	var knob: SphereMesh = SphereMesh.new()
+	knob.radius = 0.17
+	knob.height = 0.34
+	knob.radial_segments = 8
+	knob.rings = 4
+	_shield_part(knob, Vector3(0.0, 0.05, -0.08), _shield_metal(Color("#D9C3A0"), 0.6))
 	get_node("Body").add_child(_plate)
 	super._ready()
+	_look.bar.position.y = BAR_Y
+
+func _slab(size: Vector3) -> BoxMesh:
+	var slab: BoxMesh = BoxMesh.new()
+	slab.size = size
+	return slab
+
+func _shield_metal(color: Color, metallic: float) -> StandardMaterial3D:
+	var metal: StandardMaterial3D = StandardMaterial3D.new()
+	metal.albedo_color = color
+	metal.metallic = metallic
+	metal.roughness = 0.5
+	return metal
+
+func _shield_part(mesh: Mesh, at: Vector3, material: Material) -> void:
+	var part: MeshInstance3D = MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = material
+	part.position = at
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_plate.add_child(part)
 
 func reset_for_reuse() -> void:
 	super.reset_for_reuse()
@@ -124,5 +148,5 @@ func _recovery_len() -> float:
 func _apply_visuals() -> void:
 	super._apply_visuals()
 	if _plate != null:
-		_plate.position.y = 1.05 if shield_raised() else 0.59
-		_plate.rotation.x = PI * 0.5 if shield_raised() else PI * 0.73
+		_plate.position.y = SHIELD_UP_Y if shield_raised() else 0.85
+		_plate.rotation.x = 0.0 if shield_raised() else 0.72

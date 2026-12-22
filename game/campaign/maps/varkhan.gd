@@ -8,18 +8,16 @@ var bell_ring: MeshInstance3D
 var nameplate: Label3D
 
 func _ready() -> void:
-	# Before the stock presenter registers meshes: new armor then shares hits, cues and death dissolve.
-	KIT.mount_regalia(model)
 	super._ready()
 	bell_ring = KIT.make_sweep_ring(self, BELL_RADIUS)
 	nameplate = KIT.make_nameplate(self)
-	_look.bar.position.y = 5.86
-	_look.stagger_label.position.y = 4.58
-	_look.armor_label.position.y = 4.76
+	_look.bar.position.y = 4.45
+	_look.stagger_label.position.y = 2.85
+	_look.armor_label.position.y = 3.05
 	for mark in [_cone_tele, _sweep_tele]:
 		# Keep attack punctuation near the shoulders in a close camera, not high off-screen.
-		mark.mark_height = 4.70
-		mark._mark.position.y = 4.70
+		mark.mark_height = 3.30
+		mark._mark.position.y = 3.30
 	KIT.configure(self)
 
 func reset_for_reuse() -> void:

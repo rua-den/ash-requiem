@@ -117,8 +117,8 @@ func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
 		if hit_tick < 0 and victim.receiver.health < original_hp:
 			hit_tick = tick
 		if victim.is_airborne():
-			saw_air_recoil = saw_air_recoil or victim_anim.current_clip == SkeletalAnimator.HIT
-			saw_suspended = saw_suspended or victim_anim.current_clip == SkeletalAnimator.AIR
+			saw_air_recoil = saw_air_recoil or victim_anim.current_clip == AshEnemyAnimator.HIT_CLIP
+			saw_suspended = saw_suspended or victim_anim.current_clip == AshEnemyAnimator.AIR_CLIP
 			apex_v = maxf(apex_v, victim.air.vy)
 			max_height = maxf(max_height, victim.global_position.y)
 	print("LAUNCH_POSE %s right=%.3f left=%.3f tip=%.3f off_tip=%.3f hit_tick=%d max_height=%.3f vy=%.3f" 		% [id, main_rise, off_rise, right_tip_y, left_tip_y, hit_tick, max_height, apex_v])

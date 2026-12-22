@@ -1,12 +1,17 @@
 shader_type spatial;
-// Textured enemy body material for the rigged KayKit models. Same uniform contract as
+render_mode cull_disabled;
+// Textured enemy body material for the rigged enemy models. Same uniform contract as
 // vfx/shaders/ash_body.gdshader (albedo, hit_glow, hit_energy, base_emission, dissolve, ...) so the
 // enemy scripts' hit flash, telegraph tint, status tint and ash death drive it unchanged. `albedo`
-// multiplies the pack's palette texture (grey-white = keep the texture), a rim and a little self fill
-// keep the figures readable against the dark arena.
-
-uniform sampler2D albedo_texture : source_color, filter_nearest_mipmap, repeat_disable;
+// multiplies the albedo texture, a rim and a little self fill keep the figures readable against the
+// dark arena. The baked rigs (tests/tools/authoring/enemy_model_bake.gd) merge untextured armor and
+// weapons into the same surface: vertex COLOR.a below 1 marks them, COLOR.rgb is their linear colour,
+// COLOR.a / 0.25 scales the rim, UV.x is self light and UV2 their metallic and roughness.
+// cull_disabled: capes and tabards are single sheets.
+uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 albedo : source_color = vec4(1.0);
+// The resting `albedo` of this surface: untextured vertices shift by how far a tint has moved it.
+uniform vec4 rest_albedo : source_color = vec4(1.0);
 uniform vec3 base_emission : source_color = vec3(0.0);
 uniform float base_energy = 0.0;
 uniform vec3 hit_glow : source_color = vec3(0.0);
@@ -48,10 +53,21 @@ void fragment() {
 	vec3 tex = texture(albedo_texture, UV).rgb;
 	vec3 col = tex * albedo.rgb;
 	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power);
+	float surface_metallic = metallic;
+	float surface_roughness = roughness;
+	float self_lit = 0.0;
+	if (COLOR.a < 0.5) {
+		col = max(COLOR.rgb + (albedo.rgb - rest_albedo.rgb) * 0.6, vec3(0.0));
+		tex = vec3(0.55);
+		rim *= COLOR.a * 4.0;
+		self_lit = UV.x;
+		surface_metallic = UV2.x;
+		surface_roughness = UV2.y;
+	}
 	// Weak glows (status, posture break) follow the palette texture so the bones keep their detail;
 	// strong flashes (hit, telegraph cue) go flat on purpose.
 	vec3 glow_shape = mix(vec3(1.0), clamp(tex * 1.8, 0.0, 1.0), 1.0 - clamp(hit_energy * 0.5, 0.0, 1.0));
-	vec3 emit = base_emission * base_energy + hit_glow * hit_energy * glow_shape + col * fill + rim_color * rim * rim_strength;
+	vec3 emit = base_emission * base_energy + hit_glow * hit_energy * glow_shape + col * (fill + self_lit) + rim_color * rim * rim_strength;
 	if (dissolve > 0.0) {
 		vec3 q = wpos * noise_scale + vec3(seed);
 		float n = vnoise(q) * 0.65 + vnoise(q * 2.3) * 0.35;
@@ -67,7 +83,7 @@ void fragment() {
 		emit += ember_color * edge * 5.0 * smoothstep(0.0, 0.1, dissolve);
 	}
 	ALBEDO = col;
-	ROUGHNESS = roughness;
-	METALLIC = metallic;
+	ROUGHNESS = surface_roughness;
+	METALLIC = surface_metallic;
 	EMISSION = emit;
 }

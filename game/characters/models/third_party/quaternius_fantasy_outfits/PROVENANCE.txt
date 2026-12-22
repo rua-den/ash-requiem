@@ -18,4 +18,5 @@ Included (glTF + bin, unmodified): Male_Peasant_*, Male_Ranger_*, Female_Ranger_
 Textures (modified): Peasant and Ranger BaseColor, 2_BaseColor, Normal and ORM, downscaled from
 4096x4096 to 1024x1024 and saved as RGB PNG.
 
-Used only by tests/tools/enemy_model_preview.gd (review candidates; no enemy uses them yet).
+Used by the enemy rigs in game/enemy/models/baked/ (meshes merged and baked by
+tests/tools/authoring/enemy_model_bake.gd) and by tests/tools/enemy_model_preview.gd.

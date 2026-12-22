@@ -2,6 +2,7 @@ extends AshElite
 
 const SlamArc := preload("res://game/campaign/veyr/logic/slam_arc.gd")
 const TUNING := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
+const BAR_Y := 3.9
 
 var _arc: SlamArc
 var _exposure: Label3D
@@ -11,6 +12,7 @@ func _ready() -> void:
 	_arc.name = "HammerFan"
 	add_child(_arc)
 	super._ready()
+	_look.bar.position.y = BAR_Y
 	_exposure = _look.make_label(self, "CHEST LOCK OPEN", 60, 14, Color("#FFDF8E"), Color("#321C18"), 2.8)
 	_exposure.hide()
 

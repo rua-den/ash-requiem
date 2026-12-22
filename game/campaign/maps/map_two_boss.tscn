@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/enemy/elite.tscn" id="1_elite"]
 [ext_resource type="Script" path="res://game/campaign/maps/varkhan.gd" id="2_boss"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/baked/varkhan.scn" id="3_rig"]
 
 [sub_resource type="CapsuleShape3D" id="ColossusVolume"]
 radius = 1.08
@@ -11,8 +12,9 @@ height = 5.2
 script = ExtResource("2_boss")
 
 [node name="Model" parent="Body" index="0"]
-model_scale = 3.65
-tint = Color(0.68, 0.46, 0.31, 1)
+model = ExtResource("3_rig")
+model_scale = 2.11
+tint = Color(0.55, 0.36, 0.34, 1)
 rim_color = Color(1, 0.46, 0.10, 1)
 rim_strength = 0.6
 eye_color = Color(1, 0.73, 0.30, 1)
