@@ -45,7 +45,9 @@ func _cycle_focus_until(target: Button, key: Key, attempts: int) -> bool:
 	return root.gui_get_focus_owner() == target
 
 func _scored_challenge(arena: Node, with_vow: bool) -> Node:
+	var lab_hint: Label = arena.hud.controls_hint
 	await _gui_key(KEY_ESCAPE)
+	_check(not lab_hint.is_visible_in_tree(), "Pause hides the initial Lab controls hint")
 	var challenge := _menu_button(arena.pause_menu, "3-WAVE CHALLENGE")
 	var navigated := await _cycle_focus_until(challenge, KEY_S, 7)
 	_check(paused and navigated, "Lab Pause keyboard exposes authored Challenge")
@@ -95,6 +97,8 @@ func _scored_challenge(arena: Node, with_vow: bool) -> Node:
 		"Launch starts a clean scored 3-wave encounter with no Lab state")
 	if stock == null:
 		return null
+	_check(stock.hud.controls_hint.text == stock.hud.controls_hint_text(),
+		"scored battle keeps normal controls without the Lab Challenge hint")
 	if with_vow:
 		_check(VowRun.ids() == ["early_elite"] and VowRun.multiplier() > 1.0 and VowRun.first_elite_wave() == 1,
 			"the selected Vow is active and its stock banking/encounter effects are retained")
@@ -140,6 +144,29 @@ func _enter_lab(menu: Node) -> Node:
 	await _gui_key(KEY_ENTER)
 	return await _scene(PlaytestSession.ARENA_SCENE, menu_id)
 
+func _check_lab_hint(arena: Node) -> void:
+	var hint: Label = arena.hud.controls_hint
+	var lines := hint.text.split("\n")
+	_check(hint.is_visible_in_tree() and hint.modulate.a > 0.0 and lines.size() == 2
+		and lines[0] == arena.hud.controls_hint_text()
+		and lines[1].contains("Esc") and lines[1].contains("3-Wave Challenge"),
+		"Lab opens with unchanged controls plus one Esc / 3-Wave Challenge line")
+	var original_size := root.size
+	for resolution: Vector2i in GameSettings.RESOLUTIONS.slice(0, 2):
+		root.size = resolution
+		await process_frame
+		await process_frame
+		var font := hint.get_theme_font("font")
+		var font_size := hint.get_theme_font_size("font_size")
+		var width := 0.0
+		for line in lines:
+			width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		_check(root.size == resolution and hint.size.x >= width and hint.get_visible_line_count() == lines.size()
+			and root.get_visible_rect().encloses(hint.get_global_rect()),
+			"Lab controls and Challenge hint fit the viewport at %s" % GameSettings.resolution_text(resolution))
+	root.size = original_size
+	await process_frame
+
 func _run() -> void:
 	IsolatedUserConfig.begin("lab_range")
 	PlaytestSession.fixed_seed = 19
@@ -158,6 +185,7 @@ func _run() -> void:
 	if arena == null:
 		_quit_clean()
 		return
+	await _check_lab_hint(arena)
 	var row := _row(arena)
 	_check(row.size() == 3 and arena.grunts.size() == 3, "the authored grunt, elite and caster are present at entry")
 	if row.size() != 3:

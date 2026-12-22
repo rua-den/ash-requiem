@@ -11,6 +11,10 @@ const WEIR_MARK := Vector3(3.1, 0, -3.1)
 const WEST_COLOR := Color("#75a69d")
 const WEIR_COLOR := Color("#bb9c6a")
 const CLEARANCE_SQ := 3.0 * 3.0
+# Exact shipped captions (veyr_intro.gd, I05 and I09). These are echoes of
+# the prologue for the player, not new events at the waystones.
+const AQUEDUCT_ECHO := "Kane: Why are they targeting their own?"
+const WEIR_ECHO := "Tur: Do you want to live?"
 
 var choice: StringName = &""
 var _arena: Node3D
@@ -106,9 +110,10 @@ func _entered(body: Node3D, id: StringName) -> void:
 		return
 	_choose(id)
 	if choice == id:
-		# Optional local inscriptions: no modal or HUD covering telegraphs.
-		_labels[id].text = "AQUEDUCT\nThe tide scored this stone.\nBell sweep: clear the ring." if id == AQUEDUCT \
-			else "NORTH WEIR\nCart ruts split at the piers.\nBell rush: step aside."
+		# Optional and local; no modal or HUD covering telegraphs.
+		var echo := AQUEDUCT_ECHO if id == AQUEDUCT else WEIR_ECHO
+		var tell := "Bell sweep: clear the ring." if id == AQUEDUCT else "Bell rush: step aside."
+		_labels[id].text = "%s / VEYR ECHO\n%s\n%s" % [_title(id), echo, tell]
 
 func _exited(body: Node3D, id: StringName) -> void:
 	if _is_hero(body) and choice == id and is_instance_valid(_labels.get(id)):

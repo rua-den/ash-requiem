@@ -619,6 +619,8 @@ func show_controls_hint() -> void:
 	if get_tree().paused:
 		return
 	controls_hint.text = controls_hint_text()
+	if PlaytestSession.is_lab():
+		controls_hint.text += "\nEsc → 3-Wave Challenge"
 	_controls_hint_time = CONTROLS_HINT_SECONDS
 	controls_hint.modulate.a = 1.0
 
