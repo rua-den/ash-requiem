@@ -94,6 +94,8 @@ def _passed(name: str, code: int, out: str) -> bool:
 
 
 def main(argv: list[str]) -> int:
+    # Failure lines quote game text; a cp1252 console must escape what it cannot show, not crash.
+    sys.stdout.reconfigure(errors="backslashreplace")
     godot = os.environ.get("GODOT_BIN", DEFAULT_GODOT)
     workers = 1
     rest: list[str] = []
