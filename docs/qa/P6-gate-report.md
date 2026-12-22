@@ -8,10 +8,10 @@ Revision: `main` `b211a5d`.
 
 | Gate item | State | Basis |
 |---|---|---|
-| Repeated safe actions cannot optimally sustain high style | PARTIAL | `style_smoke`: repeated move scores below varied, novelty drops but respects its floor, idle decay after grace, inactivity drops rank, damage resets combo. No scripted "repeat the safest move for N minutes" run against the rank ceiling. |
-| Issen contributes strongly without rewarding passive waiting | NOT PROVEN | `style_smoke` shows precision outscores a plain hit and Issen adds weight, but no test or session compares waiting vs active play. |
+| Repeated safe actions cannot optimally sustain high style | PARTIAL (measured) | `style_farming_smoke` (2026-12-23): one move scores below varied play and does not reach SS inside a minute, but a fast one-move grind on fresh targets does reach SS at 75 s (see below). Owner decision. |
+| Issen contributes strongly without rewarding passive waiting | PARTIAL (scripted) | `style_farming_smoke`: 3 min of only waiting peaks at rank C (Perfect Guard every 3 s), D (True Issen every 5 s) or B (True Issen plus its kill), against SS for varied play in 36 s. No human session compares the two. |
 | Effects preserve telegraph and target readability | NOT PROVEN | `readability_smoke` (telegraph "!" vs lock ring vs HP bar, damage-number separation, guard pose) and `enemy_fx_smoke` run with effects on; no eyes-on review with effects High. |
-| Second enemy creates a new spatial decision | PARTIAL | Ash Caster is built (`caster_smoke`: backs off when close, closes in when far, telegraph, bolt dodge/guard/Perfect Guard, passes under an airborne player, pooled). No role-comparison review; the owner logs contain **no caster events** (the logger records grunt/elite events only), so owner exposure is unproven. |
+| Second enemy creates a new spatial decision | PARTIAL | `caster_smoke` (behaviour), `caster_mixed_pressure_smoke` (mixed group, numbers below). No role-comparison review; the owner logs contain **no caster events**, so owner exposure is unproven. |
 | Reference build meets frame-time and stability gate | NOT PROVEN | Owner Editor sessions: 60 FPS median in the 2026-12-17 Lab runs, 41 FPS median and GPU 22 ms in the Endless session, hitches of 55 to 120 ms in several 2026-12-16 sessions (`worst_frame_ms`). No accepted reference-hardware benchmark and no packaged-exe run on 4.8. |
 | Full regression green with presentation enabled and disabled | PARTIAL | Suite 99/99 (effects Normal). `feedback_smoke` covers effects Low/High scaling; there is no suite pass with all presentation switched off. |
 
@@ -25,6 +25,49 @@ Revision: `main` `b211a5d`.
 | P6-F04 second enemy | `caster_smoke` (above); `encounter_smoke` asserts the Lab spawns 9 grunts, 2 casters, 1 elite | no caster events logged | role-comparison review, mixed-group review, off-screen behaviour (no off-screen rule test exists, carried from P3) |
 | P6-F05 readability, performance, options | `options_smoke` (shake, effects, damage numbers, rumble persist; shake 0 keeps camera still), `display_smoke` (persistence, resolution, render scale, max FPS), `show_fps_smoke`, `perf_enemy_pool_smoke` (no allocation on spawn, node count flat over 12 cycles, median spawn < 5 ms), `hud_redraw_smoke`, `hud_hints_smoke` | 12 sessions of FPS samples (see gate table); no reference-hardware capture | accepted frame-time budget and worst-case mixed encounter capture on the 4.8 build; 100% render-scale sharpness after the 4.8 change is unconfirmed by eye (STATUS) |
 | P6-F06 tuning gate | all of the above | none | frozen tuning set, written combat playtest script, notes for ground/air/precision/souls/style/mixed/performance/reset. **Cannot be closed from automated tests.** |
+
+## Automation added 2026-12-23 (no game code changed)
+
+### Style farming (`style_farming_smoke`)
+
+Scripted StyleMeter streams, 3 minutes each, one event every 0.5 s unless stated:
+
+| Stream | End points | Peak rank |
+|---|---|---|
+| one move, one target | 139 | C |
+| one move, new target every 4 hits | 833 | A |
+| varied moves, dodge and kill | 1800 | SS (first at 36 s) |
+| only Perfect Guard every 3 s | 242 | C |
+| only True Issen every 5 s | 0 | D |
+| True Issen and its kill | 371 | B |
+
+One move every 8 ticks on fresh targets for 20 minutes reaches SS, first at 75 s: nothing drains points while events keep arriving. SS drops to D within a minute of doing nothing.
+
+Real player against passive grunts, 20 s per cell (points, peak):
+
+| Weapon | Light mash | Heavy mash | Varied script | Varied / best mash |
+|---|---|---|---|---|
+| katana | 375, B | 134, C | 447, B | 1.19 |
+| gauntlets | 506, A | 139, C | 548, A | 1.08 |
+| bow | 249, C | 146, C | 488, B | 1.95 |
+
+Light mashing is a chain of different moves, so novelty does not punish it much.
+
+### Caster with grunts (`caster_mixed_pressure_smoke`, 40 s each, player only walks)
+
+| Director setting | Bolts | Grunt strikes | Strike and bolt together (share of threatened time) | Most threats at once | Shots starting off screen |
+|---|---|---|---|---|---|
+| wave 2 (1 grunt token) | 20 | 8 | 27% | 3 | 1/20 |
+| wave 3 (2 grunt tokens) | 20 | 14 | 42% | 4 | 1/20 |
+
+Asserted: grunt attackers stay within the token limit, both roles attack, a bolt never resolves twice, nothing is left after the group dies.
+
+### Open design questions (nothing changed)
+
+1. Should a one-move grind be able to reach SS at all (75 s in the worst script), and is 1.08 to 1.2 times Light mashing enough reward for varied play with Katana and Gauntlets?
+2. In the Lab, casters do not take a director token (only the campaign does). Is up to 3 or 4 simultaneous threats inside the contract's "bounded coordination"?
+3. A shot can start off screen (about 1 in 20 here). The contract asks for an indicator, audio cue, camera response or rule; none is tested.
+4. "Regression with presentation disabled" has no global off switch to test against (Effects has Low, Normal, High). Define what "disabled" means.
 
 ## Owner manual steps still needed (P6)
 
