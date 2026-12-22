@@ -3,6 +3,8 @@ extends RefCounted
 ## Writes bone poses only; baked clips are never edited. Everything is solved in skeleton space, so a rig
 ## with a non-uniform scale (Varkhan is wider than tall) still puts the hand exactly on the target.
 
+const FINGERS: Array[String] = ["index", "middle", "ring", "pinky", "thumb"]
+
 ## Writes `clip_a` at `time_a`, blended by `weight` towards `clip_b` at `time_b`, into the bone poses.
 static func sample(skeleton: Skeleton3D, player: AnimationPlayer, clip_a: String, time_a: float,
 		clip_b: String = "", time_b: float = 0.0, weight: float = 0.0) -> void:
@@ -70,16 +72,18 @@ static func point_hand(skeleton: Skeleton3D, side: String, direction: Vector3, w
 ## Takes the fingers of hand `side` over from the sampled clip by `weight`: `closed` 0 is a nearly flat hand,
 ## 1 folds them towards the palm.
 static func curl(skeleton: Skeleton3D, side: String, closed: float, weight: float) -> void:
-	var hand := skeleton.find_bone("hand_" + side)
-	var thumb := skeleton.find_bone("thumb_01_" + side)
-	if weight <= 0.0 or hand < 0 or thumb < 0 or skeleton.find_bone("index_01_" + side) < 0:
+	if weight <= 0.0 or skeleton.find_bone("hand_" + side) < 0:
 		return
+	for finger: String in FINGERS:
+		for index in 3: # a partial rig keeps the clip's hand
+			if skeleton.find_bone("%s_%02d_%s" % [finger, index + 1, side]) < 0:
+				return
 	var ahead := joint(skeleton, "middle_01_" + side) - joint(skeleton, "hand_" + side)
 	var across := joint(skeleton, "index_01_" + side) - joint(skeleton, "pinky_01_" + side)
 	var inward := ahead.cross(across).normalized()
 	if inward.dot(joint(skeleton, "thumb_02_" + side) - joint(skeleton, "hand_" + side)) < 0.0:
 		inward = -inward # the thumb rests on the palm's side of the hand
-	for finger: String in ["index", "middle", "ring", "pinky", "thumb"]:
+	for finger: String in FINGERS:
 		var is_thumb := finger == "thumb"
 		var names: Array[String] = []
 		var sampled: Array[Quaternion] = []
