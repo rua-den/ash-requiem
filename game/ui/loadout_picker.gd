@@ -409,7 +409,7 @@ func _refresh() -> void:
 		_previous_buttons[slot].disabled = not can_cycle
 		_next_buttons[slot].disabled = not can_cycle
 	_swap.disabled = ids[0] == &"" or ids[1] == &""
-	_swap.text = "⇅  SWAP SLOTS   [%s / %s]" % [OS.get_keycode_string(SWAP_KEY), InputSettings.get_pad_text("weapon_switch")]
+	_refresh_swap_label()
 	_confirm.disabled = not is_choice_valid()
 	_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY LOADOUT"
 	_vows.visible = _run_mode and PlaytestSession.mode == PlaytestSession.Mode.PLAY
@@ -601,6 +601,7 @@ func _build_hints(action_word: String) -> void:
 		child.queue_free()
 	_hint_word = action_word
 	_pad_hints = AshTutorialKeys.pad_mode()
+	_refresh_swap_label()
 	if _pad_hints:
 		_hint_bar.add_child(AshPreviewKit.hint_row([
 			[PackedStringArray(["D-Pad ←→"]), "weapon"],
@@ -619,6 +620,11 @@ func _build_hints(action_word: String) -> void:
 		[PackedStringArray([OS.get_keycode_string(SWAP_KEY)]), "swap"],
 		[PackedStringArray([OS.get_keycode_string(AshPreviewPanel.VIEW_KEY)]), "view"],
 	]))
+
+## The swap button names the key of the device in use.
+func _refresh_swap_label() -> void:
+	var key := InputSettings.get_pad_text("weapon_switch") if AshTutorialKeys.pad_mode() else OS.get_keycode_string(SWAP_KEY)
+	_swap.text = "⇅  SWAP SLOTS   [%s]" % key
 
 func _slot_pressed(slot: int) -> void:
 	if _active_slot != slot:

@@ -58,6 +58,25 @@ func _await_scene(ready: Callable) -> bool:
 			return true
 	return false
 
+## A key that does nothing on its own, to switch the shown device back to the keyboard.
+func _keyboard_used() -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_F9
+		event.physical_keycode = KEY_F9
+		event.pressed = down
+		Input.parse_input_event(event)
+		await _frames(2)
+
+func _words(node: Node) -> String:
+	var words: PackedStringArray = []
+	for label: Node in node.find_children("*", "Label", true, false):
+		words.append((label as Label).text)
+	return " ".join(words)
+
+func _swap_button(picker: LoadoutPicker) -> Button:
+	return picker.find_child("Swap", true, false) as Button
+
 func _is_menu(scene: Node) -> bool:
 	return "character_select" in scene and scene.is_node_ready()
 
@@ -93,6 +112,10 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_A)
 	var picker: LoadoutPicker = menu.loadout_picker
 	_check(picker.visible and _focused() != null, "A on CONTINUE opens the weapon slots with a focus")
+	var view_cap: Label = picker.preview._view_cap
+	_check(_swap_button(picker).text.ends_with("[Pad RB]") and view_cap.text == "X", "pad names the swap and view keys (%s, %s)" % [_swap_button(picker).text, view_cap.text])
+	await _keyboard_used()
+	_check(_swap_button(picker).text.ends_with("[Q]") and view_cap.text == "V", "keyboard names them after a key press (%s, %s)" % [_swap_button(picker).text, view_cap.text])
 	var before := picker.ids.duplicate()
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
 	_check(picker.ids != before, "d-pad browses the weapons")
@@ -126,6 +149,9 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_START)
 	var pause: Node = arena.pause_menu
 	_check(pause.is_open() and _text() == "RESUME", "Start pauses on RESUME")
+	_check(_words(pause._hints) == "B RESUME D-Pad ↑↓ MOVE A SELECT", "pause footer names pad buttons (%s)" % _words(pause._hints))
+	await _keyboard_used()
+	_check(_words(pause._hints).begins_with("Esc RESUME"), "pause footer follows the keyboard (%s)" % _words(pause._hints))
 	await _button(JOY_BUTTON_B, true)
 	_check(not pause.is_open() and not paused, "B closes the pause menu")
 	await _frames(3)
