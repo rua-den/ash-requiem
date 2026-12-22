@@ -128,9 +128,13 @@ func _test_flank_and_telegraph() -> void:
 		_tick(enemy)
 		ticks += 1
 	_check(absi(ticks - roundi(Tuning.windup_seconds / DT)) <= 1, "windup lasts %.2fs (%d ticks)" % [Tuning.windup_seconds, ticks])
-	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 1, "cue window is the last %.2fs (%d ticks)" % [Tuning.cue_seconds, cue_ticks])
 	var info := enemy.presentation_info()
 	_check(info["phase"] == "active" and info["attack"] == "strike_2", "animator sees an active slash")
+	while _hero.attacks.is_empty() and ticks < 200:
+		cue_ticks += 1 if enemy.get_threat()["in_cue"] else 0
+		_tick(enemy)
+		ticks += 1
+	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 2, "cue spans the last %.2fs before the blow (%d ticks)" % [Tuning.cue_seconds, cue_ticks])
 	enemy.free()
 
 func _test_lunge() -> void:
@@ -410,17 +414,7 @@ func _test_real_player() -> void:
 	for i in 900:
 		await physics_frame
 		if not pressed and bool(enemy.get_threat().get("in_cue", false)) and player.get_state_label() == "idle":
-			for down: bool in [true, false]:
-				var key := KEY_F
-				for e in InputMap.action_get_events(&"dodge"):
-					if e is InputEventKey:
-						key = (e as InputEventKey).physical_keycode
-						break
-				var ev := InputEventKey.new()
-				ev.physical_keycode = key
-				ev.keycode = key
-				ev.pressed = down
-				player.collector.accept_input_event(ev)
+			_press_dodge(player)
 			pressed = true
 		if not issen.is_empty():
 			break
@@ -429,7 +423,149 @@ func _test_real_player() -> void:
 		await physics_frame
 	_check(enemy.is_dead() or enemy.receiver.health < 40.0, "Issen damaged it")
 	Engine.time_scale = 1.0
+	await _test_real_cue_length(arena, player, issen)
+	await _test_real_passed(arena, player, issen)
+	await _test_real_dwell(arena, player)
+	await _test_real_wall_stop(arena, player)
+	await _test_real_approach_issen(arena, player, issen)
+	Engine.time_scale = 1.0
 	arena.queue_free()
 	await _frames(5)
 	PlaytestSession.fixed_seed = -1
 	IsolatedUserConfig.end()
+
+func _press_dodge(player: Node3D) -> void:
+	for down: bool in [true, false]:
+		var key := KEY_F
+		for e in InputMap.action_get_events(&"dodge"):
+			if e is InputEventKey:
+				key = (e as InputEventKey).physical_keycode
+				break
+		var ev := InputEventKey.new()
+		ev.physical_keycode = key
+		ev.keycode = key
+		ev.pressed = down
+		player.collector.accept_input_event(ev)
+
+## A lone assassin 5 m in front of a settled, idle player in the middle of the arena.
+func _real_assassin(arena: Node, player: Node3D) -> AshAssassin:
+	Engine.time_scale = 1.0
+	for other: Node in arena.grunts.duplicate():
+		arena.director.unregister(other)
+		arena.despawn_enemy(other)
+	for i in 90:
+		await physics_frame
+	player.motor.global_position = Vector3(0, player.motor.global_position.y, 0)
+	for i in 30:
+		await physics_frame
+	return arena._spawn_grunt(SCENE, Vector3(0, 0, -5))
+
+func _real_locked(enemy: AshAssassin) -> bool:
+	for i in 600:
+		if enemy._locked:
+			return true
+		await physics_frame
+	return false
+
+func _ahead(enemy: AshAssassin, player: Node3D) -> float:
+	var to: Vector3 = player.motor.global_position - enemy.global_position
+	to.y = 0.0
+	return enemy._lunge_dir.dot(to)
+
+## Ticks of cue one lunge offers a player who stands and takes it.
+func _test_real_cue_length(arena: Node, player: Node3D, issen: Array[String]) -> void:
+	var enemy := await _real_assassin(arena, player)
+	issen.clear()
+	var before: float = player.health
+	var cue_ticks := 0
+	for i in 600:
+		await physics_frame
+		cue_ticks += 1 if enemy.get_threat()["in_cue"] else 0
+		if enemy.state == AshGrunt.State.RECOVERY:
+			break
+	print("ASSASSIN_SMOKE cue ticks standing in the lane: %d" % cue_ticks)
+	_check(player.health < before, "standing in the lane is hit")
+	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 2, "cue lasts about %.2fs before the blow (%d ticks)" % [Tuning.cue_seconds, cue_ticks])
+
+## Sidestep after the lock and let it go by: never a threat, never an Issen.
+func _test_real_passed(arena: Node, player: Node3D, issen: Array[String]) -> void:
+	var enemy := await _real_assassin(arena, player)
+	issen.clear()
+	_check(await _real_locked(enemy), "real lunge locks")
+	player.motor.global_position += enemy._lunge_dir.cross(Vector3.UP) * 1.6
+	var threats := 0
+	var pressed := false
+	for i in 200:
+		await physics_frame
+		if enemy.is_dead() or enemy.state == AshGrunt.State.RECOVERY:
+			break
+		var threat := enemy.get_threat()
+		threats += 1 if threat["threatening"] else 0
+		if not pressed and enemy.state == AshGrunt.State.ACTIVE and _ahead(enemy, player) < -0.3:
+			_press_dodge(player)
+			pressed = true
+	for i in 10:
+		await physics_frame
+	_check(pressed and threats == 0, "a sidestepped lunge is no threat (%d ticks, pressed %s)" % [threats, pressed])
+	_check(issen.is_empty() and not enemy.is_dead() and enemy.receiver.health == 40.0 and enemy.last_attack_result == "miss",
+		"no Issen off a lunge that missed (%s)" % str(issen))
+
+## Stopped at the end of its path, the blade only threatens what is still within its reach.
+func _test_real_dwell(arena: Node, player: Node3D) -> void:
+	var enemy := await _real_assassin(arena, player)
+	_check(await _real_locked(enemy), "real lunge locks (dwell)")
+	var side: Vector3 = enemy._lunge_dir.cross(Vector3.UP)
+	player.motor.global_position += side * 2.5
+	for i in 120:
+		await physics_frame
+		if enemy.state == AshGrunt.State.ACTIVE and enemy._lunge_left <= 0.001:
+			break
+	_check(enemy.state == AshGrunt.State.ACTIVE and enemy._lunge_left <= 0.001, "reaches the end of its path")
+	var y: float = player.motor.global_position.y
+	var at := Vector3(enemy.global_position.x, y, enemy.global_position.z)
+	player.motor.global_position = at - enemy._lunge_dir * 0.9
+	_check(not enemy.get_threat()["threatening"], "dwell: behind it is no threat")
+	player.motor.global_position = at + enemy._lunge_dir * 2.0
+	_check(not enemy.get_threat()["threatening"], "dwell: beyond reach is no threat")
+	player.motor.global_position = at + enemy._lunge_dir * 0.8
+	var threat := enemy.get_threat()
+	_check(threat["threatening"] and threat["in_cue"], "dwell: within reach still threatens")
+
+## A wall that stops the lunge ends the threat to whoever stands behind it.
+func _test_real_wall_stop(arena: Node, player: Node3D) -> void:
+	var enemy := await _real_assassin(arena, player)
+	enemy.set_meta(&"veyr_ground", 0.0) # campaign ground step, so the wall physically stops the body
+	_check(await _real_locked(enemy), "real lunge locks (wall)")
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3, 2, 0.3)
+	wall.add_child(shape)
+	root.add_child(wall)
+	var mid: Vector3 = enemy.global_position.lerp(player.motor.global_position, 0.5)
+	wall.global_position = Vector3(mid.x, 1.0, mid.z)
+	wall.rotation.y = atan2(-enemy._lunge_dir.x, -enemy._lunge_dir.z)
+	var before: float = player.health
+	var active_threats := 0
+	for i in 200:
+		await physics_frame
+		if enemy.state == AshGrunt.State.RECOVERY:
+			break
+		active_threats += 1 if enemy.get_threat()["threatening"] else 0
+	_check(player.health == before and active_threats == 0, "a wall between them is no threat (%d ticks)" % active_threats)
+	enemy.remove_meta(&"veyr_ground")
+	wall.queue_free()
+
+## The press that waits until the blade is already travelling still earns a True Issen.
+func _test_real_approach_issen(arena: Node, player: Node3D, issen: Array[String]) -> void:
+	var enemy := await _real_assassin(arena, player)
+	issen.clear()
+	for i in 600:
+		await physics_frame
+		if enemy.state == AshGrunt.State.ACTIVE:
+			_check(enemy.get_threat()["in_cue"], "approach part of the lunge is in cue")
+			_press_dodge(player)
+			break
+	for i in 30:
+		await physics_frame
+	_check(issen == ["true"], "True Issen during the approach (%s)" % str(issen))
