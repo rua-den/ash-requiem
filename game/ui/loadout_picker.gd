@@ -1,6 +1,7 @@
 class_name LoadoutPicker
 extends Control
-## Shared loadout screen for pause/training and the pre-run character flow.
+## Weapon-slot screen for pause/training and the pre-run character flow: both slots on the left, the fighter holding
+## the choice for the active slot in the middle, its card (compared with the saved weapon) on the right.
 ## Run mode confirms the bounded two-slot choice directly from this screen.
 
 signal applied(ids: Array)
@@ -9,32 +10,42 @@ signal vows_requested
 
 const GOLD_DARK := Color(0.1, 0.07, 0.04)
 const PAPER := Color("f7edda")
-const PANEL_WIDTH := 830.0
-const FACE_SIZE := Vector2(176.0, 132.0)
-const ARROW_SIZE := Vector2(42.0, 44.0)
+const SLOTS_WIDTH := 296.0
+const SHEET_WIDTH := 372.0
+const FACE_HEIGHT := 92.0
+## Keyboard swap (the pad uses the weapon_switch button; its keyboard key, Tab, stays focus navigation here).
+const SWAP_KEY := KEY_Q
+const ARROW_SIZE := Vector2(36.0, 48.0)
+const STRIP_SIZE := Vector2(72.0, 56.0)
 const CARD_FILL := Color("1b181c")
 const CARD_FILL_ACTIVE := Color("2e2521")
 const ART_FILL := Color("121116")
 const QUIET_BORDER := Color("59483d")
-## Weapon rating shown as an icon + pips under the name (power, speed, reach).
-const STAT_ICONS: Dictionary[String, StringName] = {"power": &"flame", "speed": &"bolt", "reach": &"reach"}
+const ROLE_NAMES: Array[String] = ["MAIN WEAPON", "SECOND · OPTIONAL"]
 
 var ids: Array[StringName] = [&"", &""]
+var preview: AshPreviewPanel
+var sheet: VBoxContainer
+var _centre: VBoxContainer
 var _slot_buttons: Array[Button] = []
 var _confirm: Button
 var _back: Button
 var _vows: Button
+var _swap: Button
 var _cards: Array[PanelContainer] = []
 var _weapon_labels: Array[Label] = []
 var _slot_tags: Array[PanelContainer] = []
 var _slot_tag_labels: Array[Label] = []
-var _stat_rows: Array[HBoxContainer] = []
-var _stats_cache: Dictionary[StringName, Dictionary] = {}
+var _strip: HBoxContainer
+var _strip_buttons: Dictionary[StringName, Button] = {}
+var _summary: Label
 var _hint_bar: HBoxContainer
 var _mode_label: Label
 var _previous_buttons: Array[Button] = []
 var _next_buttons: Array[Button] = []
-var _art_cache: Dictionary[StringName, Texture2D] = {}
+var _equipped: Array[StringName] = [&"", &""]
+var _staged_id: StringName = &""
+var _sheet_key := ""
 var _run_mode := false
 var _active_slot := 0
 
@@ -43,69 +54,75 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var wash := ColorRect.new()
 	wash.set_anchors_preset(Control.PRESET_FULL_RECT)
-	wash.color = Color(0.015, 0.01, 0.025, 0.86)
+	wash.color = Color(0.03, 0.025, 0.035, 1.0)
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wash)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = PANEL_WIDTH
-	var panel_style := _box(Color("120f14"), QUIET_BORDER, 1, 12)
-	panel_style.border_color = Color("82694d")
-	panel_style.border_width_top = 2
-	panel_style.content_margin_left = 24
-	panel_style.content_margin_right = 24
-	panel_style.content_margin_top = 20
-	panel_style.content_margin_bottom = 16
-	panel_style.shadow_color = Color(0, 0, 0, 0.56)
-	panel_style.shadow_size = 15
-	panel_style.shadow_offset = Vector2(0, 6)
-	panel.add_theme_stylebox_override("panel", panel_style)
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 16)
-	panel.add_child(box)
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 36)
+	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(margin)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 12)
+	margin.add_child(root)
+
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 13)
-	box.add_child(head)
-	var crest := PanelContainer.new()
-	crest.custom_minimum_size = Vector2(52.0, 52.0)
-	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var crest_style := _box(Color("271c19"), QUIET_BORDER, 1, 9)
-	crest_style.set_content_margin_all(0.0)
-	crest.add_theme_stylebox_override("panel", crest_style)
-	head.add_child(crest)
-	var icon_center := CenterContainer.new()
-	crest.add_child(icon_center)
-	icon_center.add_child(AshIcon.make(&"swords", 24.0, AshUiTheme.GOLD))
-	var title_block := VBoxContainer.new()
-	title_block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_block.add_theme_constant_override("separation", 1)
-	head.add_child(title_block)
-	title_block.add_child(_label("W E A P O N   L O A D O U T", 11, AshUiTheme.GOLD))
-	var title := _label("Choose weapons", 34, PAPER)
-	title.add_theme_font_override("font", AshUiTheme.serif())
-	title_block.add_child(title)
-	_mode_label = _label("", 13, AshUiTheme.GOLD)
+	head.add_theme_constant_override("separation", 14)
+	root.add_child(head)
+	head.add_child(_label("C H O O S E   W E A P O N S", 30, AshUiTheme.INK, true))
+	var head_space := Control.new()
+	head_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(head_space)
+	_mode_label = _label("", 15, AshUiTheme.GOLD)
 	_mode_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_mode_label.hide()
 	head.add_child(_mode_label)
-	var divider := ColorRect.new()
-	divider.color = QUIET_BORDER
-	divider.custom_minimum_size.y = 1.0
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(divider)
+
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	root.add_child(body)
 
 	var slots := VBoxContainer.new()
-	slots.add_theme_constant_override("separation", 10)
-	box.add_child(slots)
-	for slot in 2:
-		_add_slot(slots, slot)
+	slots.custom_minimum_size.x = SLOTS_WIDTH
+	slots.add_theme_constant_override("separation", 8)
+	body.add_child(slots)
+	_add_slot(slots, 0)
+	_swap = Button.new()
+	_swap.name = "Swap"
+	AshStatWidgets.style_action_button(_swap, 14)
+	_swap.pressed.connect(swap)
+	slots.add_child(_swap)
+	_add_slot(slots, 1)
+
+	_centre = VBoxContainer.new()
+	_centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_centre.add_theme_constant_override("separation", 8)
+	body.add_child(_centre)
+	_strip = HBoxContainer.new()
+	_strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	_strip.add_theme_constant_override("separation", 8)
+	_centre.add_child(_strip)
+
+	var sheet_panel := PanelContainer.new()
+	sheet_panel.custom_minimum_size.x = SHEET_WIDTH
+	sheet_panel.add_theme_stylebox_override("panel", AshStatWidgets.card_style())
+	body.add_child(sheet_panel)
+	var scroll := ScrollContainer.new()
+	scroll.name = "SheetScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sheet_panel.add_child(scroll)
+	sheet = VBoxContainer.new()
+	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(sheet)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
-	box.add_child(footer)
+	root.add_child(footer)
 	_back = Button.new()
 	_back.text = "Back"
 	_back.custom_minimum_size = Vector2(105, 47)
@@ -122,12 +139,15 @@ func _init() -> void:
 	_vows.pressed.connect(_vows_pressed)
 	footer.add_child(_vows)
 	_attach_icon(_vows, &"scroll", 20.0, AshUiTheme.GOLD, -1)
-	var footer_space := Control.new()
-	footer_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_child(footer_space)
+	_summary = _label("", 18, PAPER, true)
+	_summary.name = "Summary"
+	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_summary.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_summary.clip_text = true
+	footer.add_child(_summary)
 	_confirm = Button.new()
-	_confirm.custom_minimum_size = Vector2(231, 47)
+	_confirm.custom_minimum_size = Vector2(250, 47)
 	AshUiTheme.style_button(_confirm, 20)
 	_confirm.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_confirm.add_theme_color_override("font_color", AshUiTheme.INK)
@@ -148,84 +168,77 @@ func _init() -> void:
 	_attach_icon(_confirm, &"play", 24.0, AshUiTheme.GOLD, 1)
 	_hint_bar = HBoxContainer.new()
 	_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(_hint_bar)
+	root.add_child(_hint_bar)
 	for button: Button in _slot_buttons:
 		button.focus_entered.connect(_on_hint_focus.bind(button))
-	for button: Button in _previous_buttons + _next_buttons + [_confirm, _back, _vows]:
+	for button: Button in _previous_buttons + _next_buttons + [_confirm, _back, _vows, _swap]:
 		button.focus_entered.connect(_on_hint_focus.bind(button))
 
 func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	var card := PanelContainer.new()
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	_cards.append(card)
 	slots.add_child(card)
-	var content := HBoxContainer.new()
-	content.add_theme_constant_override("separation", 14)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 6)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(content)
+	var tag_row := HBoxContainer.new()
+	tag_row.add_theme_constant_override("separation", 9)
+	content.add_child(tag_row)
+	var tag := PanelContainer.new()
+	tag.add_theme_stylebox_override("panel", _tag_style(false))
+	tag_row.add_child(tag)
+	var tag_label := _label("SLOT %d" % (slot + 1), 11, AshUiTheme.GOLD)
+	tag.add_child(tag_label)
+	_slot_tags.append(tag)
+	_slot_tag_labels.append(tag_label)
+	var role := _label(ROLE_NAMES[slot], 11, AshUiTheme.MUTED)
+	role.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tag_row.add_child(role)
+
+	var name_label := _label("", 26, PAPER, true)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.clip_text = true
+	content.add_child(name_label)
+	_weapon_labels.append(name_label)
 
 	var browse := HBoxContainer.new()
-	browse.add_theme_constant_override("separation", 7)
+	browse.add_theme_constant_override("separation", 6)
 	content.add_child(browse)
 	_previous_buttons.append(_add_arrow(browse, slot, -1))
 	var face := Button.new()
-	face.custom_minimum_size = FACE_SIZE
+	face.custom_minimum_size = Vector2(0.0, FACE_HEIGHT)
+	face.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	face.expand_icon = true
 	face.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	face.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	AshUiTheme.style_button(face, 40)
 	face.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	face.add_theme_constant_override("icon_max_width", int(FACE_SIZE.x) - 14)
 	face.add_theme_stylebox_override("normal", _image_box(ART_FILL, QUIET_BORDER, 1))
 	face.add_theme_stylebox_override("hover", _image_box(Color("201820"), AshUiTheme.EMBER, 2))
 	face.add_theme_stylebox_override("pressed", _image_box(Color("2b1c20"), AshUiTheme.GOLD, 2))
-	face.add_theme_stylebox_override("focus", _image_box(Color.TRANSPARENT, PAPER, 2))
+	face.add_theme_stylebox_override("focus", _image_box(Color.TRANSPARENT, PAPER, 3))
 	face.pressed.connect(_slot_pressed.bind(slot))
 	face.focus_entered.connect(_slot_pressed.bind(slot))
 	browse.add_child(face)
 	_slot_buttons.append(face)
 	_next_buttons.append(_add_arrow(browse, slot, 1))
 
-	var copy := VBoxContainer.new()
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	copy.add_theme_constant_override("separation", 4)
-	content.add_child(copy)
-	var tag_row := HBoxContainer.new()
-	tag_row.add_theme_constant_override("separation", 9)
-	copy.add_child(tag_row)
-	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", _tag_style(false))
-	tag_row.add_child(tag)
-	var tag_label := _label("SLOT %02d" % (slot + 1), 11, AshUiTheme.GOLD)
-	tag.add_child(tag_label)
-	_slot_tags.append(tag)
-	_slot_tag_labels.append(tag_label)
-	var role := _label("PRIMARY WEAPON" if slot == 0 else "SECONDARY · OPTIONAL", 11, AshUiTheme.MUTED)
-	role.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tag_row.add_child(role)
-
-	var name := _label("", 36, PAPER)
-	name.add_theme_font_override("font", AshUiTheme.serif())
-	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	copy.add_child(name)
-	_weapon_labels.append(name)
-
-	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 18)
-	stats.custom_minimum_size.y = 36.0
-	copy.add_child(stats)
-	_stat_rows.append(stats)
-
 func _image_box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 	var s := _box(fill, edge, width, 6)
 	s.set_content_margin_all(7.0)
 	return s
 
-func _label(text: String, size: int, color: Color) -> Label:
+func _label(text: String, size: int, color: Color, serif := false) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
+	if serif:
+		label.add_theme_font_override("font", AshUiTheme.serif())
 	return label
 
 ## Rounded box with a full border (cards, weapon faces, arrows, buttons).
@@ -278,19 +291,30 @@ func _attach_icon(button: Button, kind: StringName, px: float, tint: Color, side
 
 func _add_arrow(row: HBoxContainer, slot: int, direction: int) -> Button:
 	var arrow := Button.new()
+	arrow.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	arrow.tooltip_text = "%s weapon in slot %d" % ["Previous" if direction < 0 else "Next", slot + 1]
 	arrow.custom_minimum_size = ARROW_SIZE
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	arrow.add_theme_stylebox_override("normal", _box(Color("251e21"), QUIET_BORDER, 1, 6))
 	arrow.add_theme_stylebox_override("hover", _box(Color("402b24"), AshUiTheme.EMBER, 1, 6))
 	arrow.add_theme_stylebox_override("pressed", _box(Color("553825"), AshUiTheme.GOLD, 2, 6))
-	arrow.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, PAPER, 2, 6))
+	arrow.add_theme_stylebox_override("focus", _box(Color("402b24"), PAPER, 2, 6))
 	arrow.add_theme_stylebox_override("disabled", _box(Color("1b171a"), Color(QUIET_BORDER, 0.55), 1, 6))
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		(arrow.get_theme_stylebox(state) as StyleBoxFlat).set_content_margin_all(0.0)
 	arrow.pressed.connect(cycle.bind(slot, direction))
 	arrow.focus_entered.connect(_slot_pressed.bind(slot))
 	row.add_child(arrow)
 	_attach_icon(arrow, &"chevron_left" if direction < 0 else &"chevron_right", 18.0, AshUiTheme.INK, 0)
 	return arrow
+
+## The 3D stage is built on first open, so the hidden picker costs the menus nothing.
+func _ensure_preview() -> void:
+	if preview != null:
+		return
+	preview = AshPreviewPanel.new()
+	_centre.add_child(preview)
+	_centre.move_child(preview, 0)
 
 func open() -> void:
 	_run_mode = false
@@ -309,11 +333,17 @@ func _open_saved() -> void:
 	for i in 2:
 		if i < saved.slots.size() and saved.slots[i] != null:
 			ids[i] = saved.slots[i].id
+	_equipped = ids.duplicate()
+	_staged_id = &""
+	_sheet_key = ""
 	_mode_label.text = PlaytestSession.mode_title(PlaytestSession.mode)
 	_mode_label.visible = _run_mode
+	_build_strip()
 	_build_hints(_card_hint())
-	_refresh()
 	visible = true
+	_ensure_preview()
+	preview.sync_view()
+	_refresh()
 	_slot_buttons[0].grab_focus()
 
 func _close() -> void:
@@ -327,55 +357,140 @@ func _display_name(id: StringName) -> String:
 func _refresh() -> void:
 	for slot in 2:
 		var empty := ids[slot] == &""
-		var name := "Empty" if empty else _display_name(ids[slot])
+		var shown := "Empty" if empty else _display_name(ids[slot])
 		var face := _slot_buttons[slot]
 		face.icon = _weapon_art(ids[slot])
 		face.text = "+" if empty else ""
-		face.tooltip_text = "Slot %d: %s" % [slot + 1, name]
-		_weapon_labels[slot].text = name
+		face.tooltip_text = "Slot %d: %s" % [slot + 1, shown]
+		_weapon_labels[slot].text = shown
 		_weapon_labels[slot].modulate = Color(1, 1, 1, 0.55) if empty else Color.WHITE
 		var selected := slot == _active_slot
 		var card_style := _box(CARD_FILL_ACTIVE if selected else CARD_FILL,
-			AshUiTheme.GOLD if selected else QUIET_BORDER, 1, 8)
-		card_style.border_width_left = 3 if selected else 1
+			AshUiTheme.GOLD if selected else QUIET_BORDER, 2 if selected else 1, 8)
+		card_style.border_width_left = 5 if selected else 1
+		card_style.content_margin_left = 12.0
+		card_style.content_margin_right = 12.0
+		card_style.content_margin_top = 8.0
+		card_style.content_margin_bottom = 10.0
 		_cards[slot].add_theme_stylebox_override("panel", card_style)
 		_slot_tags[slot].add_theme_stylebox_override("panel", _tag_style(selected))
+		_slot_tag_labels[slot].text = "SLOT %d · CHOOSING" % (slot + 1) if selected else "SLOT %d" % (slot + 1)
 		_slot_tag_labels[slot].add_theme_color_override("font_color", GOLD_DARK if selected else AshUiTheme.GOLD)
-		_fill_stats(slot)
 		var can_cycle := _slot_options(slot).size() > 1
 		_previous_buttons[slot].disabled = not can_cycle
 		_next_buttons[slot].disabled = not can_cycle
+	_swap.disabled = ids[0] == &"" or ids[1] == &""
+	_swap.text = "⇅  SWAP SLOTS   [%s / %s]" % [OS.get_keycode_string(SWAP_KEY), InputSettings.get_pad_text("weapon_switch")]
 	_confirm.disabled = not is_choice_valid()
 	_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY LOADOUT"
 	_vows.visible = _run_mode and PlaytestSession.mode == PlaytestSession.Mode.PLAY
 	_vows.disabled = _confirm.disabled
+	var taken := PackedStringArray()
+	for id in ids:
+		if id != &"":
+			taken.append(_display_name(id))
+	_summary.text = ("You take  " + "  +  ".join(taken)) if not taken.is_empty() else ""
+	_refresh_strip()
+	_refresh_preview()
 
-## Power / speed / reach as icon + pips under the weapon name; nothing for an empty slot.
-func _fill_stats(slot: int) -> void:
-	var row := _stat_rows[slot]
-	for child in row.get_children():
-		row.remove_child(child)
-		child.queue_free()
-	if ids[slot] == &"":
-		row.add_child(_label("No secondary weapon equipped", 13, AshUiTheme.MUTED))
+## The stage and card show the active slot's weapon; an empty second slot keeps the main one and says so.
+## Nothing is built while the screen is hidden.
+func _refresh_preview() -> void:
+	if not visible or preview == null:
 		return
-	var ratings := _ratings_of(ids[slot])
-	for key: String in STAT_ICONS:
-		var group := VBoxContainer.new()
-		group.add_theme_constant_override("separation", 3)
-		var label_row := HBoxContainer.new()
-		label_row.add_theme_constant_override("separation", 4)
-		label_row.add_child(AshIcon.make(STAT_ICONS[key], 13.0, AshUiTheme.EMBER))
-		label_row.add_child(_label(key.to_upper(), 11, AshUiTheme.MUTED))
-		group.add_child(label_row)
-		group.add_child(AshStatWidgets.RatingBar.new(int(ratings.get(key, 0)), 10.0, 6.0))
-		row.add_child(group)
+	var id := ids[_active_slot]
+	var shown := id if id != &"" else ids[0]
+	preview.set_notice("Slot 2 is empty: you fight with %s only.\nPress left / right to add a second weapon." % _display_name(ids[0]) if id == &"" and ids[0] != &"" else "")
+	var def := WeaponRegistry.get_def(shown) if shown != &"" else null
+	if shown != _staged_id:
+		_staged_id = shown
+		preview.stage.show_weapon(def)
+		preview.content_changed()
+		preview.fade_in()
+	var key := "%s/%d/%s" % [shown, _active_slot, id]
+	if key == _sheet_key:
+		return
+	_sheet_key = key
+	for child in sheet.get_children():
+		sheet.remove_child(child)
+		child.queue_free()
+	if id == &"":
+		_fill_empty_sheet()
+	else:
+		var saved := _equipped[_active_slot]
+		var equipped := WeaponRegistry.get_def(saved) if saved != &"" else null
+		var status := "Equipped in this slot" if saved == id else ("This slot was empty" if saved == &"" else "")
+		AshWeaponSheet.fill(sheet, def, equipped, status, SHEET_WIDTH - 40.0)
+	if is_inside_tree():
+		sheet.modulate.a = 0.25
+		create_tween().tween_property(sheet, "modulate:a", 1.0, 0.15)
 
-func _ratings_of(id: StringName) -> Dictionary:
-	if not _stats_cache.has(id):
-		var def := WeaponRegistry.get_def(id)
-		_stats_cache[id] = (AshWeaponStats.for_weapon(def).get("ratings", {}) as Dictionary) if def != null else {}
-	return _stats_cache[id]
+func _fill_empty_sheet() -> void:
+	sheet.add_child(AshStatWidgets.label("No second weapon", 28, AshUiTheme.INK, true))
+	var text := AshStatWidgets.label("You can fight with one weapon. A second one lets you switch mid-combo.", 14, AshUiTheme.MUTED)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = SHEET_WIDTH - 40.0
+	sheet.add_child(text)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(AshStatWidgets.label("Switch weapon", 13, AshUiTheme.INK))
+	row.add_child(AshWeaponSheet.bindings(["weapon_switch"]))
+	sheet.add_child(row)
+
+## One tile per weapon under the stage (mouse shortcut and overview): the badge says which slot holds it.
+func _build_strip() -> void:
+	for child in _strip.get_children():
+		_strip.remove_child(child)
+		child.queue_free()
+	_strip_buttons.clear()
+	for id in WeaponRegistry.available_ids():
+		var tile := Button.new()
+		tile.name = "Tile_%s" % id
+		tile.custom_minimum_size = STRIP_SIZE
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tile.icon = _weapon_art(id)
+		tile.expand_icon = true
+		tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		tile.tooltip_text = _display_name(id)
+		tile.pressed.connect(pick.bind(id))
+		var badge := AshStatWidgets.keycap("1", 10)
+		badge.name = "Badge"
+		badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		badge.position = Vector2(2.0, 2.0)
+		tile.add_child(badge)
+		_strip.add_child(tile)
+		_strip_buttons[id] = tile
+
+func _refresh_strip() -> void:
+	for id: StringName in _strip_buttons:
+		var tile := _strip_buttons[id]
+		var slot := ids.find(id)
+		var badge := tile.get_node("Badge") as PanelContainer
+		badge.visible = slot >= 0
+		if slot >= 0:
+			(badge.get_child(0) as Label).text = str(slot + 1)
+		var active := slot == _active_slot
+		for state in ["normal", "hover", "pressed"]:
+			var box := _image_box(CARD_FILL_ACTIVE if active else ART_FILL,
+				AshUiTheme.EMBER if state != "normal" else (AshUiTheme.GOLD if active else QUIET_BORDER), 2 if active or state != "normal" else 1)
+			box.set_content_margin_all(4.0)
+			tile.add_theme_stylebox_override(state, box)
+
+## A strip tile: puts that weapon in the active slot, swapping when the other slot holds it.
+func pick(id: StringName) -> void:
+	if ids[1 - _active_slot] == id:
+		swap()
+	else:
+		choose(_active_slot, id)
+
+## Exchanges the two slots; needs both filled (slot 1 can never be empty).
+func swap() -> void:
+	if ids[0] == &"" or ids[1] == &"":
+		return
+	ids = [ids[1], ids[0]] as Array[StringName]
+	_refresh()
 
 func _card_hint() -> String:
 	return "focus enter battle" if _run_mode else "focus apply"
@@ -390,6 +505,8 @@ func _on_hint_focus(button: Button) -> void:
 		action_word = "back"
 	elif button == _vows:
 		action_word = "vows"
+	elif button == _swap:
+		action_word = "swap"
 	_build_hints(action_word)
 
 func _build_hints(action_word: String) -> void:
@@ -401,6 +518,8 @@ func _build_hints(action_word: String) -> void:
 		[PackedStringArray([InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")]), "slot"],
 		[PackedStringArray(["Enter"]), action_word],
 		[PackedStringArray(["Esc"]), "back"],
+		[PackedStringArray([OS.get_keycode_string(SWAP_KEY)]), "swap"],
+		[PackedStringArray([OS.get_keycode_string(AshPreviewPanel.VIEW_KEY)]), "view"],
 	]))
 
 func _slot_pressed(slot: int) -> void:
@@ -417,28 +536,18 @@ func _slot_options(slot: int) -> Array[StringName]:
 			choices.append(id)
 	return choices
 
-## Crop the transparent margins from the existing armory assets before scaling.
-## The card stays useful even when a weapon only supplies its definition icon.
 func _weapon_art(id: StringName) -> Texture2D:
-	if id == &"":
-		return null
-	if not _art_cache.has(id):
-		var def := WeaponRegistry.get_def(id)
-		var art_path := "res://game/ui/art/loadout/%s.png" % String(id)
-		var art := load(art_path) as Texture2D if ResourceLoader.exists(art_path) else null
-		if art == null and def != null:
-			art = def.icon
-		if art != null:
-			var source := art.get_image()
-			var region := source.get_used_rect() if source != null else Rect2i()
-			if region.has_area():
-				var cropped := AtlasTexture.new()
-				cropped.atlas = art
-				cropped.region = Rect2(region)
-				cropped.filter_clip = true
-				art = cropped
-		_art_cache[id] = art
-	return _art_cache[id]
+	return AshWeaponArt.texture(id)
+
+## The preview is freed while the screen is hidden and rebuilt when it returns (Vows, pause).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_VISIBILITY_CHANGED or preview == null:
+		return
+	if not is_visible_in_tree():
+		preview.stage.release()
+		_staged_id = &""
+	elif ids[0] != &"":
+		_refresh_preview()
 
 func is_choice_valid() -> bool:
 	if ids.size() != 2 or ids[0] == &"":
@@ -509,6 +618,15 @@ func _input(event: InputEvent) -> void:
 		viewport.set_input_as_handled()
 		_back_pressed()
 		return
+	var pressed_key := event as InputEventKey
+	if (pressed_key != null and pressed_key.pressed and not pressed_key.echo and pressed_key.keycode == SWAP_KEY) \
+			or (event is InputEventJoypadButton and event.is_action_pressed("weapon_switch")):
+		viewport.set_input_as_handled()
+		swap()
+		return
+	if preview.handle_input(event):
+		viewport.set_input_as_handled()
+		return
 	var slot := _focused_slot(focus)
 	if slot >= 0:
 		var horizontal := int(event.is_action_pressed("ui_right") or event.is_action_pressed("move_right")) \
@@ -518,6 +636,10 @@ func _input(event: InputEvent) -> void:
 			cycle(slot, horizontal)
 			return
 	var vertical := InputSettings.nav_direction(event)
+	if vertical != 0 and focus == _swap:
+		viewport.set_input_as_handled()
+		_slot_buttons[0 if vertical < 0 else 1].grab_focus()
+		return
 	if vertical != 0 and (slot >= 0 or vertical < 0):
 		viewport.set_input_as_handled()
 		if slot == 0 and vertical > 0 or slot < 0:

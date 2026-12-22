@@ -1,0 +1,134 @@
+extends SceneTree
+## Weapon preview: framing after the HAND view, the in-hand moves of every weapon, the player-language card,
+## equipped comparison, the weapon-slot screen's swap / empty slot, and that previewing writes nothing.
+
+var checks := 0
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		failures.append(what)
+		print("FAIL ", what)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+func _save_stamp() -> String:
+	var out := ""
+	for file in DirAccess.get_files_at("user://"):
+		if file.ends_with(".cfg") or file.ends_with(".json") or file.ends_with(".save"):
+			out += file + ":" + FileAccess.get_md5("user://" + file) + ";"
+	return out
+
+func _run() -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	var menu := (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await _frames(4)
+	var saves := _save_stamp()
+	var session_mode := PlaytestSession.mode
+	var armory: AshArmory = menu.armory
+	armory.open(AshArmory.Tab.WEAPONS)
+	var stage := armory.stage
+	armory.set_view(AshArmoryStage.View.HAND)
+	for id in WeaponRegistry.available_ids():
+		var def := WeaponRegistry.get_def(id)
+		armory.select(id)
+		await _frames(2)
+		_check(stage.demo != null and stage.demo.weapon == def, "%s: fighter holds it" % id)
+		_check(not stage.turntable.visible and stage.demo.visible, "%s: hand view shows the fighter only" % id)
+		var moves := AshWeaponDemo.moves_for(def)
+		_check(moves.size() >= 3, "%s: at least three moves" % id)
+		for move in moves:
+			for action_id: StringName in move["ids"]:
+				_check(stage.demo.player.action_runner.has_action(action_id), "%s: move %s exists" % [id, action_id])
+		var played: Array[String] = []
+		for i in 200:
+			await physics_frame
+			var action: CombatAction = stage.demo.player.action_runner.current_action
+			if action != null and not played.has(String(action.action_id)):
+				played.append(String(action.action_id))
+		_check(not played.is_empty(), "%s: an attack plays" % id)
+		_check(stage.demo.player.motor.position.distance_to(AshWeaponDemo.HOME) < 0.5, "%s: fighter stays on the dais" % id)
+		_check(armory.sheet.get_node_or_null("Moves") != null and armory.sheet.get_node("Moves").get_child_count() == moves.size(), "%s: card lists the moves" % id)
+		var texts := _texts(armory.sheet)
+		_check(not " ticks" in texts, "%s: no tick counts on the card" % id)
+		var tags := armory.sheet.get_node_or_null("Specials")
+		if tags != null:
+			var seen: Array[String] = []
+			for tag in tags.get_children():
+				var text := _texts(tag)
+				_check(not seen.has(text), "%s: strength '%s' listed once" % [id, text])
+				seen.append(text)
+		# Switching to the object view after the hand view still frames the weapon.
+		armory.set_view(AshArmoryStage.View.OBJECT)
+		await _frames(1)
+		var group := stage.turntable.get_child(0) as Node3D
+		_check(stage.turntable.visible and group.position.y > 0.4 and group.scale.x > 0.0, "%s: object framed above the dais" % id)
+		armory.set_view(AshArmoryStage.View.HAND)
+	armory.set_tab(AshArmory.Tab.CHARACTERS)
+	await _frames(2)
+	var figure := stage.turntable.get_child(0) as Node3D
+	_check(figure.position.y > 0.7, "character stands on the dais after the hand view (y %.2f)" % figure.position.y)
+	_check(stage.demo == null, "characters tab frees the fighter preview")
+	armory.set_tab(AshArmory.Tab.WEAPONS)
+	var saved := WeaponRegistry.load_loadout()
+	var main: WeaponDef = saved.slots[0]
+	armory.select(main.id)
+	_check("Equipped as main weapon".to_upper() in _texts(armory.sheet), "equipped weapon is marked")
+	for id in WeaponRegistry.available_ids():
+		if id != main.id:
+			armory.select(id)
+			_check(("COMPARED WITH " + main.display_name.to_upper()) in _texts(armory.sheet).to_upper(), "%s compared with the equipped one" % id)
+			_check("▲" in _texts(armory.sheet) or "▼" in _texts(armory.sheet), "%s difference marked by shape" % id)
+	for pair: Array in [[&"bow", &"katana"], [&"chain_whip", &"bow"], [&"bow", &"gauntlets"]]:
+		armory.select(pair[0])
+		await _frames(30)
+		armory.select(pair[1])
+		await _frames(2)
+	armory.close()
+	_check(stage.demo == null and stage.turntable.get_child_count() == 0, "closing frees the preview")
+
+	var picker: LoadoutPicker = menu.loadout_picker
+	picker.open_for_run()
+	await _frames(4)
+	var two := WeaponRegistry.available_ids()
+	picker.choose(0, two[0])
+	picker.choose(1, two[1])
+	picker._slot_pressed(0)
+	picker.swap()
+	_check(picker.ids[0] == two[1] and picker.ids[1] == two[0], "swap exchanges the slots")
+	picker.pick(picker.ids[1])
+	_check(picker.ids[0] == two[0] and picker.ids[1] == two[1], "picking the other slot's weapon swaps")
+	picker.choose(1, &"")
+	picker.swap()
+	_check(picker.ids[0] == two[0] and picker.ids[1] == &"", "an empty slot cannot be swapped into slot 1")
+	picker._slot_buttons[1].grab_focus()
+	await _frames(2)
+	_check("Slot 2 is empty" in _texts(picker.preview), "empty slot says so")
+	_check(picker.preview.stage.demo != null, "the fighter is on the weapon screen")
+	picker.visible = false
+	_check(picker.preview.stage.demo == null, "hidden weapon screen frees the preview")
+	picker.visible = true
+	await _frames(2)
+	_check(picker.preview.stage.demo != null, "shown again, it rebuilds")
+	picker.hide()
+
+	_check(_save_stamp() == saves, "previewing writes no save")
+	_check(PlaytestSession.mode == session_mode, "previewing leaves the session alone")
+	print("WEAPON_PREVIEW_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
+	quit(1 if not failures.is_empty() else 0)
+
+func _texts(node: Node) -> String:
+	var out := ""
+	if node is Label:
+		out += (node as Label).text + "\n"
+	for child in node.get_children():
+		out += _texts(child)
+	return out
