@@ -13,7 +13,8 @@ const REPO_EVENTS := [
 	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
 	"grunt_killed", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
 	"dodge_denied", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
-	"weapon_switch", "weapon_charge_release", "model_load",
+	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
+	"checkpoint",
 ]
 const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name",
 	"key", "physical_keycode", "keycode", "unicode", "device_name", "hardware_id"]
@@ -339,6 +340,18 @@ func _on_issen(kind: String, target: Node) -> void:
 func log_enemy_killed(stable_id: int) -> void:
 	_stats.kills += 1
 	_write({"event": "grunt_killed", "id": stable_id})
+
+## Campaign progression. Only the campaign route calls these, so Lab logs never carry them.
+## `outcome` is "ok", "refused" or "save_failed".
+func log_interaction(id: String, outcome: String, pos: Vector3) -> void:
+	_write({"event": "interact", "id": id, "outcome": outcome, "pos": _v(pos)})
+
+## `event` is "group_start", "group_clear" or "group_retreat".
+func log_group(event: String, group: String, reverse: bool) -> void:
+	_write({"event": event, "group": group, "reverse": reverse})
+
+func log_checkpoint(id: String) -> void:
+	_write({"event": "checkpoint", "id": id})
 
 ## Out-of-bounds recovery: who ("player"/"enemy"), where it fell, where the player was put back.
 func log_fall(who: String, from: Vector3, to: Vector3) -> void:

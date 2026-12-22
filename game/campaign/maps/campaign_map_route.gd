@@ -26,6 +26,8 @@ var _labels: Dictionary[String, Label3D] = {}
 var _pending: Array[Node] = []
 var _hint: Label
 var _last_group := ""
+var _last_attempt := 0
+var _last_reverse := false
 var _checkpoint := ""
 var _pressed := false
 var _blocked := false
@@ -107,6 +109,8 @@ func _refresh() -> void:
 	if run.checkpoint != _checkpoint:
 		_checkpoint = run.checkpoint
 		_arena.hud.flash("CHECKPOINT  /  " + _checkpoint, 1.5)
+		if _arena.logger != null:
+			_arena.logger.log_checkpoint(_checkpoint)
 
 # Campaign-only interaction. Preserve existing Lab bindings, including legacy
 # custom controls. Pick a free input and display its actual name after rebinding.
@@ -156,10 +160,7 @@ func advance(delta: float) -> void:
 		return
 	var foot: Vector3 = _arena.player.motor.global_position
 	field.tick(foot)
-	if run.active_group != _last_group:
-		_last_group = run.active_group
-		if _fork != null and _last_group.left(1) in ["A", "B"]:
-			_fork.choice = Fork.AQUEDUCT if _last_group.begins_with("A") else Fork.WEIR
+	_observe_group()
 	passages.show_nearby(foot)
 	var nearest := _nearby(foot)
 	if not nearest.is_empty() and run.active_group.is_empty():
@@ -168,6 +169,23 @@ func advance(delta: float) -> void:
 			interact(nearest)
 	else:
 		_hint.text = _objective()
+
+## Attempt numbers tell a re-entry of the same group apart from a group that never ended.
+func _observe_group() -> void:
+	var group := run.active_group
+	if group == _last_group and (group.is_empty() or run.active_attempt == _last_attempt):
+		return
+	var logger: PlaytestLogger = _arena.logger
+	if logger != null and not _last_group.is_empty():
+		var ended := "group_clear" if run.cleared_groups.has(_last_group) else "group_retreat"
+		logger.log_group(ended, _last_group, _last_reverse)
+	_last_group = group
+	_last_attempt = run.active_attempt
+	_last_reverse = not group.is_empty() and field.is_reverse()
+	if logger != null and not group.is_empty():
+		logger.log_group("group_start", group, _last_reverse)
+	if _fork != null and group.left(1) in ["A", "B"]:
+		_fork.choice = Fork.AQUEDUCT if group.begins_with("A") else Fork.WEIR
 
 func _nearby(foot: Vector3) -> String:
 	var nearest := ""
@@ -195,9 +213,11 @@ func _show(id: String) -> bool:
 
 func interact(id: String) -> bool:
 	if _crossing or not run.active_group.is_empty() or not _labels.has(id) or not _show(id):
+		_log_interaction(id, "refused")
 		return false
 	var motor: Node3D = _arena.player.motor
 	if motor.global_position.distance_to(layout.point(id)) > 2.45:
+		_log_interaction(id, "refused")
 		return false
 	var changed := false
 	match id:
@@ -210,22 +230,29 @@ func interact(id: String) -> bool:
 		"red_door": changed = run.open_red_door()
 		"map_exit", "map_return":
 			if run.change_map(3 - _stage):
+				_log_interaction(id, "ok")
 				_cross()
 				return true
 		_:
 			if not run.can_open_chest(id):
 				_arena.hud.flash("LOCKED  /  " + NAMES[id], 1.5)
+				_log_interaction(id, "refused")
 				return false
 			var reward := run.open_chest(id)
 			changed = run.opened_chests.has(id)
 			if changed:
 				var message := "ALREADY CLAIMED" if reward.is_empty() else "CLAIMED"
 				_arena.hud.flash(message + "  /  " + NAMES[id], 1.5)
+	_log_interaction(id, "ok" if changed else ("save_failed" if run.save_error != OK else "refused"))
 	if changed:
 		_refresh()
 	elif run.save_error != OK:
 		_arena.hud.flash("SAVE FAILED  /  TRY AGAIN", 2.0)
 	return changed
+
+func _log_interaction(id: String, outcome: String) -> void:
+	if _arena.logger != null:
+		_arena.logger.log_interaction(id, outcome, _arena.player.motor.global_position)
 
 func _objective() -> String:
 	var clear := run.cleared_groups
@@ -292,6 +319,8 @@ func note_death(enemy: Node) -> Dictionary:
 	elif result.accepted:
 		_pending.erase(enemy)
 		if result.group_cleared:
+			# Observe here: the boss outro and a same-tick next entry would hide this from advance().
+			_observe_group()
 			_refresh()
 		if result.boss_subdued:
 			_begin_outro()
