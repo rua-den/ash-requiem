@@ -13,9 +13,10 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 ### Overnight, 2026-12-22 to 23
 
-- **Merged to local `main`, not pushed** (`e88bc9c`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene, rebuilt weapon selection and preview screens. This replaces the "waiting for the owner" notes below; the owner approved the models.
-- **Verification:** Windows headless `run_smokes.py --jobs 6` 152/152, `validate_project.py` OK, Windows export plus a headless launch of the exe, all at `e88bc9c`. The launch exits 0 but reports 2 resources still in use at exit (new since `c368769`). Three independent review passes; the one blocker (an assassin lunge that had missed still granted a True Issen) is fixed in `44f36cb`. Not run: hand play, a windowed launch.
-- **Next:** independent review of the weapon screens, then their weak spots. See [NEXT_SESSION.md](NEXT_SESSION.md).
+- **Merged to local `main`, not pushed** (`b48f10b`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene, rebuilt weapon selection, preview and fighter select screens, gamepad menus, automated coverage for gates P4, P6 and P7. This replaces the "waiting for the owner" notes below; the owner approved the models.
+- **Verification:** Windows headless `run_smokes.py --jobs 7` 161/161, `validate_project.py` OK, Windows export plus a headless launch of the exe, all at `b48f10b`. Not run: hand play, a windowed launch, a physical gamepad.
+- **Open review blocker:** with Light Attack rebound to pad B, B accepts instead of going back on fighter select. The fix is in progress.
+- **Next:** see [NEXT_SESSION.md](NEXT_SESSION.md).
 
 ### Handoff, 2026-12-22 evening
 
