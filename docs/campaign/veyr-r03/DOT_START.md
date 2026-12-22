@@ -4,7 +4,7 @@
 
 ## 1. Nhận việc
 
-**Luôn chạy audit tại mục 0 của [DOT_PROMPT.md](DOT_PROMPT.md) trước.** Khi đọc lại lệnh, OC hiện tại tiếp tục cùng team, worktree và SHA. Không setup lại, chạy lại M0, tạo team thứ hai hay merge main vào cây đang sửa. Nếu chuyển từ Dot sang Codex phải xác nhận bàn giao. CODEX_LEAN chỉ áp dụng khi chủ dự án chọn rõ.
+**Luôn chạy audit tại mục 0 của [DOT_PROMPT.md](DOT_PROMPT.md) trước.** Ngay sau audit, gửi một bản tóm tắt bằng tiếng Việt theo mục 0A gồm lực lượng thực tế và đề xuất, kế hoạch, short goal và tiêu chí PASS. Dừng ở CHỜ XÁC NHẬN. Chỉ khi chủ dự án duyệt bản vừa trình mới được chạy hoặc tiếp tục với team, worktree và SHA hiện có. Áp dụng cho cả Dot và CODEX_LEAN. Không setup lại, chạy lại M0, tạo team thứ hai hay merge main vào cây đang sửa. Nếu chuyển từ Dot sang Codex phải xác nhận bàn giao. CODEX_LEAN chỉ áp dụng khi chủ dự án chọn rõ.
 
 Các bước khởi tạo sau chỉ áp dụng cho lượt mới đã xác nhận, không áp dụng để resume.
 
