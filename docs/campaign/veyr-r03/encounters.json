@@ -1,0 +1,608 @@
+{
+  "revision": "Veyr R03",
+  "space": "SVG viewBox 1500x2040, absolute diagram units from top left, +u east, +v south. Not metres.",
+  "legend": {
+    "G": "grunt",
+    "C": "caster",
+    "S": "shield",
+    "H": "heavy",
+    "V": "varkhan"
+  },
+  "segments": {
+    "start": [
+      "01a",
+      "01b",
+      "02a",
+      "02b"
+    ],
+    "A": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ],
+    "B": [
+      "B1",
+      "B2",
+      "B3",
+      "B4"
+    ],
+    "court": [
+      "04a",
+      "04b",
+      "04c"
+    ],
+    "forge": [
+      "05a",
+      "05b",
+      "05c",
+      "05d"
+    ],
+    "vault": [
+      "K"
+    ],
+    "exit": [
+      "05e",
+      "06"
+    ]
+  },
+  "landmarks": {
+    "CP0": {
+      "uv": [
+        410,
+        1905
+      ],
+      "requires": "opening complete or skipped"
+    },
+    "CPR": {
+      "uv": [
+        530,
+        1601
+      ],
+      "requires": "02b clear"
+    },
+    "CP1": {
+      "uv": [
+        728,
+        1010
+      ],
+      "requires": "04c clear"
+    },
+    "CPX": {
+      "uv": [
+        170,
+        639
+      ],
+      "requires": "05b clear and machine stopped"
+    },
+    "CP2": {
+      "uv": [
+        530,
+        466
+      ],
+      "requires": "05e clear"
+    },
+    "T01": {
+      "uv": [
+        290,
+        1448
+      ],
+      "requires": "Aqueduct accessible"
+    },
+    "T02": {
+      "uv": [
+        780,
+        1450
+      ],
+      "requires": "North Weir accessible"
+    },
+    "T03": {
+      "uv": [
+        889,
+        805
+      ],
+      "requires": "K clear"
+    },
+    "T04": {
+      "uv": [
+        118,
+        1200
+      ],
+      "requires": "R05 ally and wheel latched"
+    }
+  },
+  "groups": {
+    "01a": {
+      "label": "Bãi tro",
+      "action": "Lính gác quay lại sau khi Kane đọc dấu chân. Chừa lối lùi về CP0.",
+      "actors": [
+        {
+          "id": "Veyr.01a.01",
+          "kind": "G",
+          "uv": [
+            482,
+            1892
+          ]
+        }
+      ]
+    },
+    "01b": {
+      "label": "Xe đổ",
+      "action": "Qua xe đổ, lính thứ hai kéo kiếm trên đá. Cho thử phản đòn.",
+      "actors": [
+        {
+          "id": "Veyr.01b.01",
+          "kind": "G",
+          "uv": [
+            575,
+            1803
+          ]
+        }
+      ]
+    },
+    "02a": {
+      "label": "Chân thang",
+      "action": "Hai lính chân thang thay nhau áp sát. Khoảng trống giữa hai trụ là lối thoát.",
+      "actors": [
+        {
+          "id": "Veyr.02a.01",
+          "kind": "G",
+          "uv": [
+            477,
+            1674
+          ]
+        },
+        {
+          "id": "Veyr.02a.02",
+          "kind": "G",
+          "uv": [
+            576,
+            1674
+          ]
+        }
+      ]
+    },
+    "02b": {
+      "label": "Trên vòm",
+      "action": "Đội trên vòm tách hai bên. Khi sân yên bật CP ngã rẽ, cả hai đường cùng mở.",
+      "actors": [
+        {
+          "id": "Veyr.02b.01",
+          "kind": "G",
+          "uv": [
+            425,
+            1605
+          ]
+        },
+        {
+          "id": "Veyr.02b.02",
+          "kind": "G",
+          "uv": [
+            638,
+            1605
+          ]
+        }
+      ]
+    },
+    "A1": {
+      "label": "Trụ đầu kênh",
+      "action": "Phát đầu trúng trụ. Học cách tiếp cận pháp sư qua chỗ nấp.",
+      "actors": [
+        {
+          "id": "Veyr.A1.01",
+          "kind": "C",
+          "uv": [
+            186,
+            1464
+          ]
+        }
+      ]
+    },
+    "A2": {
+      "label": "Bờ kênh",
+      "action": "Hai lính giữ bờ, Caster bắn dọc kênh. Kéo lính ra sau trụ để cắt tầm nhìn.",
+      "actors": [
+        {
+          "id": "Veyr.A2.01",
+          "kind": "G",
+          "uv": [
+            177,
+            1384
+          ]
+        },
+        {
+          "id": "Veyr.A2.02",
+          "kind": "G",
+          "uv": [
+            253,
+            1395
+          ]
+        },
+        {
+          "id": "Veyr.A2.03",
+          "kind": "C",
+          "uv": [
+            301,
+            1350
+          ]
+        }
+      ]
+    },
+    "A3": {
+      "label": "Cửa xả",
+      "action": "Tuần tra canh cửa xả. Có thể rẽ xem buồng T04 trước khi lên cầu.",
+      "actors": [
+        {
+          "id": "Veyr.A3.01",
+          "kind": "G",
+          "uv": [
+            178,
+            1298
+          ]
+        },
+        {
+          "id": "Veyr.A3.02",
+          "kind": "G",
+          "uv": [
+            245,
+            1308
+          ]
+        }
+      ]
+    },
+    "A4": {
+      "label": "Dốc đá",
+      "action": "Một lính giữ chân dốc, Caster sau bậc. Luôn để khoảng lùi xuống bờ.",
+      "actors": [
+        {
+          "id": "Veyr.A4.01",
+          "kind": "G",
+          "uv": [
+            263,
+            1238
+          ]
+        },
+        {
+          "id": "Veyr.A4.02",
+          "kind": "C",
+          "uv": [
+            307,
+            1197
+          ]
+        }
+      ]
+    },
+    "B1": {
+      "label": "Lối vào đập",
+      "action": "Khiên húc thẳng rồi hạ thấp. Cả hai bên trụ đều đủ chỗ lách.",
+      "actors": [
+        {
+          "id": "Veyr.B1.01",
+          "kind": "S",
+          "uv": [
+            879,
+            1465
+          ]
+        }
+      ]
+    },
+    "B2": {
+      "label": "Hai cầu tàu",
+      "action": "Tù và báo hai cánh nhập trận lệch nhau. Dụ khiên vào chân trụ trước khi vòng lưng.",
+      "actors": [
+        {
+          "id": "Veyr.B2.01",
+          "kind": "S",
+          "uv": [
+            855,
+            1380
+          ]
+        },
+        {
+          "id": "Veyr.B2.02",
+          "kind": "G",
+          "uv": [
+            770,
+            1380
+          ]
+        },
+        {
+          "id": "Veyr.B2.03",
+          "kind": "G",
+          "uv": [
+            929,
+            1370
+          ]
+        }
+      ]
+    },
+    "B3": {
+      "label": "Xích cầu",
+      "action": "Hai lính canh xích cầu. Hạ cầu bằng tời sau trận, mở đường ngược từ sân khi đi tuyến A trước.",
+      "actors": [
+        {
+          "id": "Veyr.B3.01",
+          "kind": "G",
+          "uv": [
+            793,
+            1306
+          ]
+        },
+        {
+          "id": "Veyr.B3.02",
+          "kind": "G",
+          "uv": [
+            889,
+            1300
+          ]
+        }
+      ]
+    },
+    "B4": {
+      "label": "Cầu cao",
+      "action": "Khiên chặn đường xuống sân, lính kia đánh sườn. Dùng phần cầu rộng để đổi góc.",
+      "actors": [
+        {
+          "id": "Veyr.B4.01",
+          "kind": "G",
+          "uv": [
+            795,
+            1238
+          ]
+        },
+        {
+          "id": "Veyr.B4.02",
+          "kind": "S",
+          "uv": [
+            752,
+            1197
+          ]
+        }
+      ]
+    },
+    "04a": {
+      "label": "Sân ngoài",
+      "action": "Hai lối nhập sân cùng kích hoạt một đội. Ba lính tuần tra đổi lượt, không gọi nhóm bên kia.",
+      "actors": [
+        {
+          "id": "Veyr.04a.01",
+          "kind": "G",
+          "uv": [
+            450,
+            1106
+          ]
+        },
+        {
+          "id": "Veyr.04a.02",
+          "kind": "G",
+          "uv": [
+            530,
+            1080
+          ]
+        },
+        {
+          "id": "Veyr.04a.03",
+          "kind": "G",
+          "uv": [
+            610,
+            1106
+          ]
+        }
+      ]
+    },
+    "04b": {
+      "label": "Tời chuông",
+      "action": "Qua hàng trụ mới báo động tốp giữ tời. Một lính chạy tới chuông báo hướng kẹp, không sinh viện binh.",
+      "actors": [
+        {
+          "id": "Veyr.04b.01",
+          "kind": "G",
+          "uv": [
+            388,
+            1038
+          ]
+        },
+        {
+          "id": "Veyr.04b.02",
+          "kind": "G",
+          "uv": [
+            452,
+            1010
+          ]
+        },
+        {
+          "id": "Veyr.04b.03",
+          "kind": "G",
+          "uv": [
+            668,
+            1035
+          ]
+        }
+      ]
+    },
+    "04c": {
+      "label": "Lính búa",
+      "action": "Kéo tời. Heavy đơn bước xuống, bổ ghim rồi lộ khóa ngực. Thắng mở CP1, chốt tắt và vòm sang xưởng.",
+      "actors": [
+        {
+          "id": "Veyr.04c.01",
+          "kind": "H",
+          "uv": [
+            530,
+            988
+          ]
+        }
+      ]
+    },
+    "05a": {
+      "label": "Dãy trụ",
+      "action": "Caster đơn bắn thử vào trụ. Người từ B học nấp, người từ A có đường áp sát nhanh.",
+      "actors": [
+        {
+          "id": "Veyr.05a.01",
+          "kind": "C",
+          "uv": [
+            305,
+            794
+          ]
+        }
+      ]
+    },
+    "05b": {
+      "label": "Khuôn đúc",
+      "action": "Cho búa chạy thử trước. Khi rãnh nóng chỉ một lính được đánh. Tắt máy mở CP xưởng.",
+      "actors": [
+        {
+          "id": "Veyr.05b.01",
+          "kind": "G",
+          "uv": [
+            209,
+            722
+          ]
+        },
+        {
+          "id": "Veyr.05b.02",
+          "kind": "G",
+          "uv": [
+            354,
+            695
+          ]
+        }
+      ]
+    },
+    "05c": {
+      "label": "Lò nguội",
+      "action": "Sàn đã nguội. Lính tuần dọc lò, pháp sư giữ đường nối trên cao. Dùng khuôn làm vật chắn.",
+      "actors": [
+        {
+          "id": "Veyr.05c.01",
+          "kind": "G",
+          "uv": [
+            235,
+            623
+          ]
+        },
+        {
+          "id": "Veyr.05c.02",
+          "kind": "G",
+          "uv": [
+            323,
+            626
+          ]
+        },
+        {
+          "id": "Veyr.05c.03",
+          "kind": "C",
+          "uv": [
+            370,
+            598
+          ]
+        }
+      ]
+    },
+    "05d": {
+      "label": "Tời kho",
+      "action": "Cho khiên húc một mình trước, hai lính vào sau. Tuyến A được học khiên ngay tại đây. Mở tời và quyền vào kho phụ.",
+      "actors": [
+        {
+          "id": "Veyr.05d.01",
+          "kind": "S",
+          "uv": [
+            601,
+            611
+          ]
+        },
+        {
+          "id": "Veyr.05d.02",
+          "kind": "G",
+          "uv": [
+            657,
+            641
+          ]
+        },
+        {
+          "id": "Veyr.05d.03",
+          "kind": "G",
+          "uv": [
+            702,
+            602
+          ]
+        }
+      ]
+    },
+    "05e": {
+      "label": "Cửa đỏ",
+      "action": "Khiên chắn lối thẳng, Caster giữ góc chéo. Hạ nhóm mở CP2, người chơi tự mở cửa đỏ.",
+      "actors": [
+        {
+          "id": "Veyr.05e.01",
+          "kind": "G",
+          "uv": [
+            798,
+            584
+          ]
+        },
+        {
+          "id": "Veyr.05e.02",
+          "kind": "C",
+          "uv": [
+            732,
+            527
+          ]
+        },
+        {
+          "id": "Veyr.05e.03",
+          "kind": "S",
+          "uv": [
+            611,
+            479
+          ]
+        }
+      ]
+    },
+    "K": {
+      "label": "Kho phụ",
+      "action": "Chỉ kích hoạt khi chủ động vào kho T03, sau 05d. Cửa chính không đợi nhóm này. Rút lui an toàn khi chưa mở rương.",
+      "actors": [
+        {
+          "id": "Veyr.K.01",
+          "kind": "G",
+          "uv": [
+            877,
+            754
+          ]
+        },
+        {
+          "id": "Veyr.K.02",
+          "kind": "G",
+          "uv": [
+            967,
+            754
+          ]
+        },
+        {
+          "id": "Veyr.K.03",
+          "kind": "C",
+          "uv": [
+            963,
+            819
+          ]
+        }
+      ]
+    },
+    "06": {
+      "label": "Varkhan",
+      "action": "Varkhan đấu đơn. Bổ khe trái, ghim đao, lộ khóa ngực rồi đổi nhịp. Hạ cờ khi thua, trao ấn I và mở hai đường ra.",
+      "actors": [
+        {
+          "id": "Veyr.06.01",
+          "kind": "V",
+          "uv": [
+            530,
+            309
+          ]
+        }
+      ]
+    }
+  }
+}
