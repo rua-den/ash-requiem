@@ -8,8 +8,8 @@ Revision: `main` `b211a5d` (Godot 4.8) plus the new `tests/playtest/aerial_route
 
 | Gate item | State | Basis |
 |---|---|---|
-| Ground opener -> launcher -> aerial continuation -> slam succeeds 20 consecutive times | PARTIAL | New `aerial_route_20_smoke`: 20/20 consecutive on one player (launcher held, follow jump, two air lights, slam, clean ground state), fixed 60 FPS runner, katana, fresh grunt each time. The roadmap also wants the render-rate matrix and the "defined scenario" signed off by the owner: NOT done. |
-| Player and target readable, acceptable framing | NOT PROVEN | Smokes check the ground marker exists and shows/hides (`aerial_smoke`) and camera wall/zoom limits (`camera_wall_smoke`, `camera_zoom_smoke`). No readability rubric at min/max height was filled in; needs eyes. |
+| Ground opener -> launcher -> aerial continuation -> slam succeeds 20 consecutive times | PARTIAL | `aerial_route_20_smoke`: 20/20 on one player (Katana, 60 FPS). `aerial_route_matrix_smoke` (2026-12-23): the route lands with all five weapons at 30, 60 and 144 rendered FPS in headless fixed stepping. Still open: the owner's sign-off of the scenario and a native-window run. |
+| Player and target readable, acceptable framing | NOT PROVEN (geometry automated) | `aerial_framing_smoke` projects both bodies and ground cues through the live camera at the centre and in an occluded corner up to the height cap; `aerial_smoke` marker, `camera_wall_smoke`, `camera_zoom_smoke`. Whether it reads well needs eyes. |
 | Normal enemies cannot be juggled indefinitely | PASS (automated) | `aerial_smoke`: spam juggle forced down after the hit budget (body, grunt, caster, and a 1500-frame player mash route), limit-forced fall knocks down with get-up and relaunch immunity. |
 | Elite-ineligible launch behaviour deterministic | PASS (automated) | `aerial_smoke`: intact elite not launched while posture holds, still hit; launchable once posture is broken; `launcher_pose_smoke`: protected elite hit but not launched. |
 | Ground combat regressions green | PASS (automated) | 99/99 on 2026-12-18. |
@@ -26,6 +26,17 @@ Revision: `main` `b211a5d` (Godot 4.8) plus the new `tests/playtest/aerial_route
 | P4-F04 juggle limits | see gate table above; `aerial_smoke` body, grunt, elite, caster, player mash scripts | `enemy_falls` 0 in all sessions (no evidence either way) | multiple-enemy exploit script and a repeated-route-on-same-target script; no human exploit attempt |
 | P4-F05 readability | `aerial_smoke` ground marker under airborne grunt and player, hidden after landing; `camera_wall_smoke`, `camera_zoom_smoke`, `readability_smoke` (ground-level telegraph, lock ring and HP bar placement; not airborne) | none (logs do not record framing) | readability rubric at min and max height, occlusion cases, effects-off comparison, off-screen correction; all by eye |
 | P4-F06 reliability gate | `aerial_route_20_smoke` 20/20 (see above) | owner never ran a scripted 20 routes | render-rate matrix, owner sign-off of the canonical scenario, ground-regression report beyond "suite green" |
+
+## Automation added 2026-12-23 (no game code changed)
+
+Headless fixed-step simulation. It says nothing about native-window frame pacing or feel.
+
+- `aerial_route_matrix_smoke` (P4-F03, P4-F06): for each of the five weapons, ground Light, Launcher, Space follow, then 0, 2 or 3 air Lights and Slam (15 routes). The shockwave hits once, both bodies return to ground. Children at 30 and 144 FPS (2.0 and 0.42 physics ticks per rendered frame) fly the three-air-Light route with each weapon and give the same tick milestones and damage as 60 FPS (5 of 5 per rate).
+- Same file, Slam edge cases per weapon: a hit during the dive cancels it with no late shockwave; target killed or despawned mid-dive (lands, hits nothing); Slam from a plain jump with no target.
+- `aerial_juggle_exploit_smoke` (P4-F04): 18 s per weapon of Launcher / Space / air attack / Slam mashing against three unkillable grunts and an elite. Longest enemy air time 1.42 s, longest player air time 1.98 s (test bound 5 s); no relaunch inside get-up or immunity; an elite held at empty posture is never launched; all back down when input stops.
+- Already present and missing from the tables below: `enemy_wall_launch_smoke` (launch against walls and corners), `aerial_framing_smoke` (above), `aerial_heavy_dive_smoke`.
+
+Still not covered by automation: Slam and air routes over ground-height changes (the Lab floor is flat), readability rubric and effects-off comparison by eye, a human exploit attempt, the owner's first-ever Slam on a live build.
 
 ## Owner manual steps still needed (P4)
 
