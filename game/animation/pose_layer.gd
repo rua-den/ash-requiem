@@ -154,6 +154,11 @@ func _apply_legs(delta: float) -> void:
 			var v := leg_clip.position_track_interpolate(row[0], t)
 			_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_pose_position(bone).lerp(v, _leg_w))
 
+## A fully authored clip supplies its own footwork, including its entry.
+func clear_leg_override() -> void:
+	leg_target = 0.0
+	_leg_w = 0.0
+
 func clear_launcher() -> void:
 	launcher_right = Vector3.ZERO
 	launcher_left = Vector3.ZERO

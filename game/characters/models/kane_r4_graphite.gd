@@ -12,7 +12,7 @@ func _ready() -> void:
 	super._ready()
 
 func _make_animator() -> SkeletalAnimator:
-	var result := SuperheroAnimator.new()
+	var result := preload("res://game/weapons/twin_blades/kane_twin_animator.gd").new()
 	result.phase_locked_lab_motion = true
 	return result
 

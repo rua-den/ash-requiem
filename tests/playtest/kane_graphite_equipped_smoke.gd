@@ -2,6 +2,8 @@ extends SmokeBase
 ## Exercise JawPinned in its original persisted skin slot with the real player, rig and input.
 
 const PLAYER := preload("res://game/player/player_combat.tscn")
+const BLADE_NATIVE := &"Kane_Ember_Rime_Blade_Native"
+const BLADE_NATIVE_PATH := "res://game/weapons/twin_blades/kane_ember_rime_blade_native.res"
 const PARTS := ["FistL", "FistR", "ShinL", "ShinR", "FootL", "FootR"]
 var player: Node3D
 
@@ -39,9 +41,7 @@ func _run() -> void:
 		var obscured := body.skeleton.get_node_or_null(NodePath(part)) as MeshInstance3D
 		_check(obscured != null and not obscured.visible, "original head retained but occluded: " + part)
 	_check(body.find_child("Kane_OathRaised", true, false) == null, "no Graphite-only extra OathRaised mesh")
-	# The player adapter derives two sword cuts on top of the source’s 45 imported clips.
-	var clip_names := body.animation_player.get_animation_list()
-	_check(clip_names.size() == 47 and clip_names.has("Sword_Finishing_Cut") and clip_names.has("Sword_Return_Cut"), "45 authored clips plus the two existing runtime sword cuts")
+	_check_animation_inventory(body.animation_player)
 	_check(SkinRegistry.selected_id(def) == &"kane_r4_graphite", "original saved skin ID resolves on disk")
 	_check(body.skeleton.get_bone_count() == 65 and body.armor == null, "original host, no duplicate plate kit")
 	_check(body.find_child("Kane_Blackened_Plate", true, false) != null, "original integrated legs/boots remain")
@@ -91,6 +91,23 @@ func _run() -> void:
 	_check(player.get_node("Motor/Body/CharModel").find_child("Kane_Helmet", true, false) == null, "no JawPinned helmet on stock Kane")
 	IsolatedUserConfig.end()
 	_finish("JAWPINNED_EQUIPPED")
+
+func _check_animation_inventory(live_player: AnimationPlayer) -> void:
+	# The isolated source has no adapter-generated cuts or Blade Native library entries.
+	var source := (load(KaneR4GraphiteModel.MODEL_PATH) as PackedScene).instantiate()
+	var source_player := source.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var authored := source_player.get_animation_list() if source_player != null else PackedStringArray()
+	source.free()
+	_check(authored.size() == 45, "all 45 authored JawPinned clips in the original scene")
+	# Normalization is part of the existing skin adapter naming contract.
+	var expected := PackedStringArray(["Sword_Finishing_Cut", "Sword_Return_Cut", String(BLADE_NATIVE)])
+	for clip in authored:
+		expected.append(clip.trim_suffix("_Loop"))
+	expected.sort()
+	var actual := live_player.get_animation_list()
+	actual.sort()
+	_check(actual == expected, "exact live inventory: all 45 authored clips, both existing cuts and one named Blade Native asset")
+	_check(live_player.has_animation(BLADE_NATIVE) and live_player.get_animation(BLADE_NATIVE).resource_path == BLADE_NATIVE_PATH, "the sole Blade Native clip uses the pinned Lab bake")
 
 func _visible_part(label: String) -> MeshInstance3D:
 	for child: Node in player.find_children(label, "MeshInstance3D", true, false):
