@@ -1,48 +1,66 @@
 class_name AshArmoryStage
 extends SubViewportContainer
-## 3D inspection stage: transparent backdrop (the screen paints the glow behind it), key + rim light, slow turntable,
-## drag to orbit, wheel / triggers to zoom. Pieces handed to show_pieces() are centred, auto-framed and, for weapons,
-## stood up, leaned over and floated above a glowing ring (characters stand inside one).
+## 3D preview stage (AshPreviewSet: dais, pillars, lights, embers) with two views of a weapon: OBJECT (the weapon
+## itself, stood up over the dais, swaying; characters turn on it) and HAND (the fighter performing its moves,
+## AshWeaponDemo). Drag to orbit, wheel / triggers to zoom, reset restores. Content is scaled to one frame, so a
+## long sword, a pair, a chain and a bow all fill the stage alike.
+
+## HAND view: a new move or combo step began.
+signal move_changed(move: Dictionary, step: int)
+
+enum View { OBJECT, HAND }
 
 const FOV := 30.0
-const AUTO_SPIN_DEG := 22.0
+const SPIN_DEG := 22.0
+## Weapons sway instead of turning so a flat one (chain, bow) is never seen edge-on.
+const SWAY_DEG := 34.0
+const SWAY_SPEED := 0.55
 const SPIN_RESUME_SECONDS := 1.6
 const DRAG_SENSITIVITY := 0.01
 const STICK_SPEED := 2.4
 const ZOOM_STEP := 0.9
 const MIN_ZOOM := 0.35
 const MAX_ZOOM := 2.2
-const DEFAULT_PITCH := 0.2
+const DEFAULT_PITCH := 0.13
+const MIN_PITCH := -0.04
+const MAX_PITCH := 1.25
 const STICK_DEADZONE := 0.2
-## Weapons lean this far from vertical so a long blade reads as a displayed relic, not a stick on a disc.
-const WEAPON_TILT_DEG := 38.0
+const SINGLE_TILT_DEG := 30.0
+const PAIR_TILT_DEG := 14.0
 const BOB_SPEED := 1.3
-## Float amplitude as a fraction of the weapon's height.
-const BOB_FRACTION := 0.012
-const RING_INNER := 0.47
-const RING_OUTER := 0.5
-## Ring radius for a weapon, as a fraction of its height.
-const RING_RADIUS_FRACTION := 0.34
-const FRAME_MARGIN := 1.1
-const WEAPON_FRAME_MARGIN := 1.4
-## Gap between the weapon's lowest point and the ring, as a fraction of its height.
-const RING_GAP_FRACTION := 0.07
+## A piece this much deeper than wide is flat and gets turned to face the camera.
+const FLAT_RATIO := 1.8
+const BOB_M := 0.022
+## The space above the dais a weapon is scaled into, and how high it floats.
+const WEAPON_BOX := Vector2(2.3, 1.95)
+const FLOAT_HEIGHT := 0.24
+## [look-at height, half height, half width] of the framed space per content.
+const FRAME_WEAPON := Vector3(0.98, 1.34, 1.3)
+const FRAME_CHARACTER := Vector3(0.82, 1.2, 1.2)
+const HAND_YAW := PI * 0.5 + 0.62
+const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 
 var viewport: SubViewport
 var camera: Camera3D
 var turntable: Node3D
+var view: int = View.OBJECT
 var yaw := 0.0
 var pitch := DEFAULT_PITCH
 var zoom := 1.0
 var base_distance := 3.0
-## Characters face -Z in game, so their default view looks from -Z; weapons keep +Z.
 var default_yaw := 0.0
 var spin := 0.0
+var demo: AshWeaponDemo
+var _set: AshPreviewSet
+var _world: Node3D
 var _idle_time := SPIN_RESUME_SECONDS
-var _plinth: MeshInstance3D
+var _sway_time := 0.0
 var _anim: AnimationPlayer
-var _bob_amp := 0.0
 var _bob_time := 0.0
+var _upright := true
+var _weapon: WeaponDef
+var _frame := FRAME_WEAPON
+var _target := Vector3.ZERO
 
 func _init() -> void:
 	stretch = true
@@ -51,108 +69,178 @@ func _init() -> void:
 	viewport = SubViewport.new()
 	viewport.own_world_3d = true
 	viewport.msaa_3d = Viewport.MSAA_4X
-	viewport.transparent_bg = true
 	viewport.size = Vector2i(640, 640)
 	add_child(viewport)
-	var world := Node3D.new()
-	viewport.add_child(world)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.32, 0.34, 0.48)
-	env.ambient_light_energy = 0.55
-	var we := WorldEnvironment.new()
-	we.environment = env
-	world.add_child(we)
-	var key := DirectionalLight3D.new()
-	key.name = "KeyLight"
-	key.rotation_degrees = Vector3(-35.0, -40.0, 0.0)
-	key.light_energy = 1.25
-	key.light_color = Color(1.0, 0.92, 0.82)
-	world.add_child(key)
-	var rim := DirectionalLight3D.new()
-	rim.name = "RimLight"
-	rim.rotation_degrees = Vector3(-18.0, 160.0, 0.0)
-	rim.light_energy = 1.7
-	rim.light_color = Color(1.0, 0.55, 0.34)
-	world.add_child(rim)
+	_world = Node3D.new()
+	viewport.add_child(_world)
+	_set = AshPreviewSet.new()
+	_world.add_child(_set)
 	turntable = Node3D.new()
 	turntable.name = "Turntable"
-	world.add_child(turntable)
-	_plinth = MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.inner_radius = RING_INNER
-	ring.outer_radius = RING_OUTER
-	ring.rings = 64
-	ring.ring_segments = 8
-	_plinth.mesh = ring
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.05, 0.04, 0.05)
-	mat.emission_enabled = true
-	mat.emission = Color(0.7, 0.28, 0.14)
-	mat.emission_energy_multiplier = 0.55
-	_plinth.material_override = mat
-	_plinth.visible = false
-	world.add_child(_plinth)
+	_world.add_child(turntable)
 	camera = Camera3D.new()
 	camera.fov = FOV
 	camera.current = true
-	world.add_child(camera)
+	_world.add_child(camera)
+	resized.connect(_fit_camera)
 
 func _ready() -> void:
-	_apply_camera()
+	_fit_camera()
 
+## Drops the shown object (the fighter of the HAND view stays for the next weapon; see release()).
 func clear() -> void:
 	_anim = null
-	_bob_amp = 0.0
 	turntable.position = Vector3.ZERO
 	for child in turntable.get_children():
 		turntable.remove_child(child)
 		child.free()
-	_plinth.visible = false
+
+## Frees everything built, including the HAND view's fighter. For when the screen is hidden.
+func release() -> void:
+	clear()
+	_weapon = null
+	if demo != null:
+		_world.remove_child(demo)
+		demo.free()
+		demo = null
+	turntable.visible = true
 
 ## Replaces the stage content. `upright` stands each piece's longest axis vertical (weapons).
 func show_pieces(pieces: Array[Node3D], upright: bool) -> void:
 	clear()
-	default_yaw = 0.0 if upright else PI
+	turntable.visible = true  # bounds only count visible meshes (the HAND view hides the turntable)
+	_upright = upright
+	var group := Node3D.new()
+	turntable.add_child(group)
 	var wrappers: Array[Node3D] = []
 	var extents: Array[Vector3] = []
-	for piece in pieces:
+	for i in pieces.size():
 		var wrapper := Node3D.new()
-		turntable.add_child(wrapper)
-		wrapper.add_child(piece)
-		if upright and piece.has_method("prepare_for_display"):
-			piece.call("prepare_for_display")
-		extents.append(_centre(wrapper, upright))
+		group.add_child(wrapper)
+		wrapper.add_child(pieces[i])
+		if upright and pieces[i].has_method("prepare_for_display"):
+			pieces[i].call("prepare_for_display")
+		var tilt := SINGLE_TILT_DEG if pieces.size() < 2 else (PAIR_TILT_DEG if i == 0 else -PAIR_TILT_DEG)
+		extents.append(_centre(wrapper, upright, tilt))
 		wrappers.append(wrapper)
-	var gap := 0.18
-	var total_w := gap * float(maxi(extents.size() - 1, 0))
+	var gap := 0.08 if extents.is_empty() else extents[0].y * 0.1
+	var total := Vector2(gap * float(maxi(extents.size() - 1, 0)), 0.0)
 	for e in extents:
-		total_w += e.x
-	var cursor := -total_w * 0.5
-	var all := Vector3(total_w, 0.0, 0.0)
+		total.x += e.x
+		total.y = maxf(total.y, e.y)
+	var cursor := -total.x * 0.5
 	for i in wrappers.size():
 		wrappers[i].position.x = cursor + extents[i].x * 0.5
 		cursor += extents[i].x + gap
-		all.y = maxf(all.y, extents[i].y)
-		all.z = maxf(all.z, extents[i].z)
-	var radius := maxf(all.length() * 0.5, 0.1)
-	base_distance = radius / sin(deg_to_rad(FOV * 0.5)) * (WEAPON_FRAME_MARGIN if upright else FRAME_MARGIN)
-	var ring_radius := all.y * RING_RADIUS_FRACTION if upright else maxf(all.x, all.z) * 0.4 + 0.1
-	var ring_scale := ring_radius / RING_OUTER
-	_plinth.scale = Vector3(ring_scale, ring_scale, ring_scale)
-	if upright:
-		_plinth.position = Vector3(0.0, -all.y * (0.5 + RING_GAP_FRACTION), 0.0)
-		_bob_amp = all.y * BOB_FRACTION
+	if upright and total.x > 0.0 and total.y > 0.0:
+		var fit := minf(WEAPON_BOX.x / total.x, WEAPON_BOX.y / total.y)
+		group.scale = Vector3.ONE * fit
+		group.position.y = FLOAT_HEIGHT + total.y * fit * 0.5
 	else:
-		_plinth.position = Vector3(0.0, -all.y * 0.5 - 0.02, 0.0)
-	_plinth.visible = true
-	camera.near = maxf(base_distance * 0.02, 0.01)
-	camera.far = base_distance * 20.0
+		group.position.y = total.y * 0.5
+	_refresh_view()
+
+## Shows a weapon: its rig pieces for the OBJECT view and the fighter holding it for HAND.
+func show_weapon(def: WeaponDef) -> void:
+	set_demo_weapon(def)
+	show_pieces(weapon_pieces(def), true)
+
+## Fresh display nodes of a weapon (main and off hand).
+static func weapon_pieces(def: WeaponDef) -> Array[Node3D]:
+	var pieces: Array[Node3D] = []
+	if def == null:
+		return pieces
+	if def.rig_scene != null:
+		var rig := def.rig_scene.instantiate() as Node3D
+		if rig != null:
+			pieces.append(rig)
+	else:
+		var sword := _builtin_sword()
+		if sword != null:
+			pieces.append(sword)
+	if def.offhand_rig_scene != null:
+		var off := def.offhand_rig_scene.instantiate() as Node3D
+		if off != null:
+			pieces.append(off)
+	return pieces
+
+## A def without a rig scene uses the sword mesh that ships on the player's arm rig.
+static func _builtin_sword() -> Node3D:
+	var player := (load(PLAYER_SCENE) as PackedScene).instantiate()
+	var sword := player.get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
+	if sword == null:
+		player.free()
+		return null
+	sword.get_parent().remove_child(sword)
+	player.free()
+	sword.position = Vector3.ZERO
+	sword.rotation = Vector3.ZERO
+	return sword
+
+## The weapon the HAND view equips.
+func set_demo_weapon(def: WeaponDef) -> void:
+	_weapon = def
+	if def != null:
+		_set.set_accent(AshWeaponArt.accent(def))
+
+func set_accent(accent: Color) -> void:
+	_set.set_accent(accent)
+
+func set_view(value: int) -> void:
+	view = value
+	_refresh_view()
+
+func showing_hand() -> bool:
+	return view == View.HAND and _upright and _weapon != null
+
+## Applies the current view to the content and reframes.
+func _refresh_view() -> void:
+	var hand := showing_hand()
+	turntable.visible = not hand
+	if hand:
+		if demo == null:
+			demo = AshWeaponDemo.new()
+			demo.move_changed.connect(func(move: Dictionary, step: int) -> void: move_changed.emit(move, step))
+			_world.add_child(demo)
+			var fighter := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
+			demo.build(fighter, SkinRegistry.resolve(fighter) if fighter != null else null)
+		if demo.weapon != _weapon:
+			demo.equip(_weapon)
+		else:
+			demo.move_changed.emit(demo.current_move(), demo.step)
+	if demo != null:
+		demo.visible = hand
+		demo.process_mode = Node.PROCESS_MODE_INHERIT if hand else Node.PROCESS_MODE_DISABLED
+	if hand:
+		var reach := float((AshWeaponStats.for_weapon(_weapon).get("reach", {}) as Dictionary).get("max_m", 2.0))
+		if _weapon.is_ranged():
+			reach = 2.6
+		_frame = Vector3(0.95, 1.38, clampf(reach * 0.4, 1.35, 1.75))
+		_target = Vector3(0.0, _frame.x, -clampf(reach - 1.6, 0.0, 3.0) * 0.18)
+		default_yaw = HAND_YAW
+	else:
+		_frame = FRAME_WEAPON if _upright else FRAME_CHARACTER
+		_target = Vector3(0.0, _frame.x, 0.0)
+		default_yaw = 0.0 if _upright else PI
+	_set.face(default_yaw)
+	_fit_camera()
 	reset_view()
 
-## Centres `wrapper` content on its origin; optionally rotates the longest axis to vertical, then leans it. Returns the size.
-func _centre(wrapper: Node3D, upright: bool) -> Vector3:
+## Distance that shows the whole framed box at the current aspect.
+func _fit_camera() -> void:
+	var aspect := size.x / size.y if size.x > 0.0 and size.y > 0.0 else 1.0
+	var tangent := tan(deg_to_rad(FOV * 0.5))
+	base_distance = maxf(_frame.y / tangent, _frame.z / (tangent * aspect))
+	# Fog starts just behind the subject, so a wide frame (farther camera) does not grey the fighter out.
+	_set.environment.fog_depth_begin = base_distance + 1.5
+	_set.environment.fog_depth_end = base_distance + 12.0
+	camera.near = 0.05
+	camera.far = 60.0
+	_apply_camera()
+
+## Centres `wrapper` content on its origin; optionally stands the longest axis up, turns the broad side to the
+## front and leans it. Returns the size.
+func _centre(wrapper: Node3D, upright: bool, tilt_deg: float) -> Vector3:
 	var box := _bounds(wrapper)
 	if upright and box.has_surface():
 		var s := box.size
@@ -160,7 +248,10 @@ func _centre(wrapper: Node3D, upright: bool) -> Vector3:
 			wrapper.rotation.z = PI * 0.5
 		elif s.z > s.y and s.z > s.x:
 			wrapper.rotation.x = PI * 0.5
-		wrapper.basis = Basis(Vector3.BACK, deg_to_rad(WEAPON_TILT_DEG)) * wrapper.basis
+		box = _bounds(wrapper)
+		if box.size.z > box.size.x * FLAT_RATIO:
+			wrapper.basis = Basis(Vector3.UP, PI * 0.5) * wrapper.basis
+		wrapper.basis = Basis(Vector3.BACK, deg_to_rad(tilt_deg)) * wrapper.basis
 		box = _bounds(wrapper)
 	var centre := box.get_center() if box.has_surface() else Vector3.ZERO
 	var extent := box.size if box.has_surface() else Vector3.ONE * 0.5
@@ -231,7 +322,7 @@ func is_idle_playing() -> bool:
 
 func rotate_view(d_yaw: float, d_pitch: float) -> void:
 	yaw += d_yaw
-	pitch = clampf(pitch + d_pitch, -1.2, 1.35)
+	pitch = clampf(pitch + d_pitch, MIN_PITCH, MAX_PITCH)
 	_idle_time = 0.0
 	_apply_camera()
 
@@ -245,6 +336,7 @@ func reset_view() -> void:
 	pitch = DEFAULT_PITCH
 	zoom = 1.0
 	spin = 0.0
+	_sway_time = 0.0
 	turntable.rotation.y = 0.0
 	_idle_time = SPIN_RESUME_SECONDS
 	_apply_camera()
@@ -253,7 +345,7 @@ func _apply_camera() -> void:
 	if camera == null or not camera.is_inside_tree():
 		return
 	var orbit := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
-	camera.look_at_from_position(orbit * Vector3(0.0, 0.0, base_distance * zoom), Vector3.ZERO, Vector3.UP)
+	camera.look_at_from_position(_target + orbit * Vector3(0.0, 0.0, base_distance * zoom), _target, Vector3.UP)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -280,10 +372,14 @@ func _process(delta: float) -> void:
 	var trigger := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
 	if absf(trigger) > STICK_DEADZONE:
 		zoom_view(trigger * 6.0 * delta)
-	if _bob_amp > 0.0:
+	if _upright:
 		_bob_time += delta
-		turntable.position.y = sin(_bob_time * BOB_SPEED * TAU * 0.5) * _bob_amp
+		turntable.position.y = sin(_bob_time * BOB_SPEED * PI) * BOB_M
 	_idle_time += delta
 	if _idle_time >= SPIN_RESUME_SECONDS:
-		spin += deg_to_rad(AUTO_SPIN_DEG) * delta
+		if _upright:
+			_sway_time += delta
+			spin = sin(_sway_time * SWAY_SPEED) * deg_to_rad(SWAY_DEG)
+		else:
+			spin += deg_to_rad(SPIN_DEG) * delta
 		turntable.rotation.y = spin
