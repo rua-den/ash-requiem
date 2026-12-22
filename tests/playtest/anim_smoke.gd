@@ -138,7 +138,7 @@ func _run() -> void:
 		e.global_position = Vector3(0, 0, 14 if kind == "grunt" else 4.4) # the elite lunges from afar; walk it in from melee range
 		await _frames(30)
 		var clip := emodel.animator.current_clip
-		_check(clip == AshEnemyAnimator.WALK_CLIP or clip == SkeletalAnimator.RUN, "%s plays a walk clip while approaching (%s)" % [kind, clip])
+		_check(clip == AshEnemyAnimator.WALK_CLIP or clip == AshEnemyAnimator.RUN_CLIP, "%s plays a walk clip while approaching (%s)" % [kind, clip])
 		r3.queue_free()
 		await _frames(2)
 

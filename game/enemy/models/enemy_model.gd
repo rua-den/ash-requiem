@@ -1,27 +1,32 @@
 class_name AshEnemyModel
 extends Node3D
-## A rigged KayKit skeleton that is the visible body of a grunt, elite or caster. Presentation only:
+## A rigged, outfitted figure (baked/*.scn) that is the visible body of a grunt, elite or caster. Presentation only:
 ## it builds once (the enemy pool keeps the node), recolours every surface with enemy_model.gdshader
 ## (the uniform contract the enemy scripts already drive for hit flash, telegraph tint and ash death),
-## mounts the prop meshes on the hand slots and runs AshEnemyAnimator from the owner's state.
+## mounts any extra prop meshes on the hands and runs AshEnemyAnimator from the owner's state.
 
 const SHADER := preload("res://game/enemy/models/enemy_model.gdshader")
 const PART_META := &"enemy_model_part"
 
 @export var model: PackedScene
-## Weapons / shields mounted on the right and left hand slot bones (null = bare hand).
+## Extra props mounted on the right and left hand bones. The baked rigs already carry their weapons.
 @export var main_hand: PackedScene
 @export var off_hand: PackedScene
 @export var main_hand_rotation_degrees := Vector3.ZERO
 @export var off_hand_rotation_degrees := Vector3.ZERO
 @export var model_scale := 1.2
-## Multiplies the pack palette texture: darkens and recolours the bone.
+## Multiplies the outfit texture: darkens and recolours it.
 @export var tint := Color(0.62, 0.6, 0.58, 1)
 @export var rim_color := Color(1.0, 0.45, 0.2, 1)
 @export var rim_strength := 0.5
+## Higher keeps the rim to the silhouette's edge.
+@export var rim_power := 2.6
+## Greys the outfit texture before the tint; skin and eyes keep their colour.
+@export_range(0.0, 1.0) var desaturation := 0.0
 @export var eye_color := Color(1.0, 0.35, 0.1, 1)
 @export var eye_energy := 4.0
-## Attack clip set the animator uses ("melee" or "caster").
+## Clip set the animator uses: "melee", "shield" (bashes with the off hand),
+## "assassin" (lunge slash) or "caster".
 @export var clip_set := &"melee"
 
 var visual: Node3D
@@ -48,8 +53,8 @@ func _ready() -> void:
 	if skeleton == null or animation_player == null:
 		push_warning("AshEnemyModel: model has no Skeleton3D/AnimationPlayer")
 		return
-	_mount(main_hand, "handslot.r", main_hand_rotation_degrees)
-	_mount(off_hand, "handslot.l", off_hand_rotation_degrees)
+	_mount(main_hand, "hand_r", main_hand_rotation_degrees)
+	_mount(off_hand, "hand_l", off_hand_rotation_degrees)
 	_apply_materials(visual)
 	animator = AshEnemyAnimator.new()
 	animator.name = "Animator"
@@ -105,7 +110,13 @@ func _apply_materials(node: Node) -> void:
 			m.set_shader_parameter(&"seed", randf() * 40.0)
 			m.set_shader_parameter(&"rim_color", Vector3(rim_color.r, rim_color.g, rim_color.b))
 			m.set_shader_parameter(&"rim_strength", rim_strength)
+			m.set_shader_parameter(&"rim_power", rim_power)
+			var surface_tint := tint
 			if base != null:
+				if base.has_meta(&"own_tint"):
+					surface_tint = base.albedo_color
+				else:
+					m.set_shader_parameter(&"desaturate", desaturation)
 				m.set_shader_parameter(&"albedo_texture", base.albedo_texture)
 			if glow:
 				m.set_shader_parameter(&"albedo", Color(0, 0, 0, 1))
@@ -115,8 +126,9 @@ func _apply_materials(node: Node) -> void:
 				m.set_shader_parameter(&"rim_strength", 0.0)
 				eye_materials.append(m)
 			else:
-				m.set_shader_parameter(&"albedo", tint)
-				body_materials.append({"mat": m, "base": tint})
+				m.set_shader_parameter(&"albedo", surface_tint)
+				m.set_shader_parameter(&"rest_albedo", surface_tint)
+				body_materials.append({"mat": m, "base": surface_tint})
 			mi.set_surface_override_material(s, m)
 	for c in node.get_children():
 		_apply_materials(c)

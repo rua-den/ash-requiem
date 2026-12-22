@@ -67,7 +67,7 @@ func _run() -> void:
 
 	# Ash death: material stays the same ShaderMaterial, dissolve uniform rises, node frees.
 	var model_mat: Variant = g.model.body_materials[0]["mat"] if g.model != null else null
-	_check(g._all_mats.size() >= 10 and model_mat is ShaderMaterial, "parts use per-instance ShaderMaterial (%d)" % g._all_mats.size())
+	_check(g._all_mats.size() >= 2 and model_mat is ShaderMaterial, "parts use per-instance ShaderMaterial (%d)" % g._all_mats.size())
 	g.get_node("HitReceiver").apply_damage({"damage": 5.0, "style_event": "air_finisher_hit"})
 	await _step(2)
 	var finisher_energy: float = float(flash_material.get_shader_parameter(&"hit_energy"))

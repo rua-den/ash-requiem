@@ -50,12 +50,12 @@ func _run() -> void:
 	plain.setup(null,null,724,12.0)
 	await _frames(4)
 	_check(boss is AshElite and boss.is_in_group(&"campaign_boss") and boss.get_meta(&"campaign_boss_id")==&"varkhan" and boss.is_targetable(), "Varkhan is a real targetable campaign Elite")
-	_check(boss.model.model_scale > plain.model.model_scale*2.0 and is_equal_approx(boss.receiver.health,560.0) and is_equal_approx(plain.receiver.health,300.0),"2.09x stock model scale / 560 HP; Lab stock remains 300 HP")
+	_check(boss.model.model_scale > plain.model.model_scale*1.15 and is_equal_approx(boss.receiver.health,560.0) and is_equal_approx(plain.receiver.health,300.0),"1.17x stock elite model scale (2.1x Kane) / 560 HP; Lab stock remains 300 HP")
 	_check(boss.hurtbox.get_node("CollisionShape3D").shape is CapsuleShape3D and plain.hurtbox.get_node("CollisionShape3D").shape is SphereShape3D and not plain.is_in_group(&"campaign_boss"),"separate capsule and stock sphere, no shared pool/shape mutation")
 	var crown := (boss.model.skeleton as Skeleton3D).find_child("CrownTine0",true,false) as MeshInstance3D
-	var plate := (boss.model.skeleton as Skeleton3D).find_child("BellPlateL",true,false) as MeshInstance3D
-	_check(crown!=null and crown.get_parent() is BoneAttachment3D and crown.global_position.y>5.0 and plate!=null and plate.get_parent() is BoneAttachment3D and crown.material_override is ShaderMaterial,"forged head and chest pieces follow animated skeleton and share the death shader")
-	_check(boss.nameplate.text.contains("VARKHAN") and boss.nameplate.visible and boss.nameplate.position.y>5.2 and boss._look.bar.position.y>5.2,"boss name and posture/HP are above the body")
+	var plate := (boss.model.skeleton as Skeleton3D).find_child("Body",true,false) as MeshInstance3D
+	_check(crown!=null and crown.get_parent() is BoneAttachment3D and crown.global_position.y>3.6 and plate!=null and plate.skin!=null and crown.get_active_material(0) is ShaderMaterial,"crown horns and skinned armor follow animated skeleton and share the death shader")
+	_check(boss.nameplate.text.contains("VARKHAN") and boss.nameplate.visible and boss.nameplate.position.y>4.4 and boss._look.bar.position.y>4.0,"boss name and posture/HP are above the body")
 	var space := stage.get_world_3d().direct_space_state
 	for height in [0.3,0.9,2.65,4.55,6.0]:
 		var params := PhysicsRayQueryParameters3D.create(Vector3(-2,height,0),Vector3(2,height,0),16)

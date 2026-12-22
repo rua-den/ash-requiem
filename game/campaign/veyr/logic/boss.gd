@@ -15,7 +15,7 @@ func _ready() -> void:
 	_arc.name = "BladeFan"
 	add_child(_arc)
 	super._ready()
-	_exposure = _look.make_label(self, "CHEST LOCK OPEN", 70, 15, Color("#FFDF8E"), Color("#321C18"), 4.60)
+	_exposure = _look.make_label(self, "CHEST LOCK OPEN", 70, 15, Color("#FFDF8E"), Color("#321C18"), 3.0)
 	_exposure.hide()
 
 func reset_for_reuse() -> void:

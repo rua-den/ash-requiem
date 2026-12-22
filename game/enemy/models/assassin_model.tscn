@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/enemy/models/enemy_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/baked/assassin.scn" id="2_rig"]
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1_model")
+model = ExtResource("2_rig")
+model_scale = 1.34
+tint = Color(0.4, 0.42, 0.48, 1)
+rim_color = Color(0.9, 0.04, 0.1, 1)
+rim_strength = 0.9
+rim_power = 3.6
+desaturation = 0.92
+eye_color = Color(1, 0.15, 0.12, 1)
+eye_energy = 4.0
+clip_set = &"assassin"

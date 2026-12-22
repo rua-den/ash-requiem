@@ -1,37 +1,48 @@
 class_name AshEnemyAnimator
 extends SkeletalAnimator
-## Plays a KayKit rig's own clips from an enemy's state. Same clip set, looping and attack re-timing
+## Plays a baked enemy rig's clips (retargeted UAL1) from an enemy's state. Same looping and attack re-timing
 ## as the player's SkeletalAnimator (the strike frame of the clip lands on the end of the windup, the
 ## rest plays out over the active and recovery time), but it samples the enemy's presentation_info()
 ## and its own measured movement instead of the player's action runner. Read-only: it only ever writes
-## to the model's AnimationPlayer.
+## to the model's AnimationPlayer. IDLE is inherited.
 
-const WALK_CLIP := "Walking_D_Skeletons"
-const BACK_CLIP := "Walking_Backwards"
-const STRAFE_L := "Running_Strafe_Left"
-const STRAFE_R := "Running_Strafe_Right"
-const STAGGER_CLIP := "Hit_B"
-const GETUP_CLIP := "Lie_StandUp"
-const WALK_PACE := 1.4 # m/s the walk clip covers at speed 1.0
-## Above this speed the run clip (slowed) replaces the walk clip: the skeleton walk only covers about 0.6 m/s at speed 1, so
-## at the grunt's 2.6 m/s it would skate; the run clip at 0.6x matches the ground.
-const RUN_FROM := 1.4
+const WALK_CLIP := "Walk"
+const BACK_CLIP := "Walk_Back"
+const STRAFE_L := "Strafe_L"
+const STRAFE_R := "Strafe_R"
+const RUN_CLIP := "Jog_Fwd"
+const HIT_CLIP := "Hit_Chest"
+const DEATH_CLIP := "Death"
+const AIR_CLIP := "Jump"
+const STAGGER_CLIP := "Stagger"
+const GETUP_CLIP := "GetUp"
+const WALK_PACE := 1.0 # m/s the walk clip covers at speed 1.0 and model scale 1
+const JOG_PACE := 6.0
 const TELEPORT_STEP := 1.5 # a bigger single-frame jump is a spawn / yank, not movement
 const MOVE_EPS := 0.2
-const HIT_SPEED := 1.6
+const HIT_SPEED := 1.0
 ## An impact beat on the actual off-the-ground transition, before the suspended idle.
 const LIFT_RECOIL_SECONDS := 0.21
 const AFTER_STRIKE_SECONDS := 0.55
-const CASTER_SHOOT := ["Spellcast_Shoot", 0.42, 1.0]
-## Attack clip per attack tag from the enemy; the strike fraction is where the blow lands.
+## [clip, strike fraction (where the blow lands), end fraction]. Checked against the clips by
+## tests/tools/diagnostics/measure_enemy_strikes.gd.
+const E_CHOP := SuperheroAnimator.SWORD
+const E_RETURN := SuperheroAnimator.RETURN_CUT
+const E_FINISH := SuperheroAnimator.FINISHING_CUT
+const THRUST := ["Punch_Cross", 0.192, 0.85]
+const BASH := ["Punch_Jab", 0.183, 0.80]
+const SPIN := ["Spin_Slash", SuperheroAnimator.SWORD_STRIKE, 0.85]
+## The arm raise (Spell_Simple_Enter) takes the whole windup; the shot leaves at its end.
+const CASTER_SHOOT := ["Cast", 0.516, 1.0]
+## Attack clip per attack tag from the enemy.
 const MELEE_ATTACKS := {
-	&"strike_1": SkeletalAnimator.CHOP,
-	&"strike_2": SkeletalAnimator.SLICE_D,
-	&"combo_1": SkeletalAnimator.CHOP,
-	&"combo_2": SkeletalAnimator.SLICE_H,
-	&"combo_3": SkeletalAnimator.SLICE_D,
-	&"sweep": SkeletalAnimator.SPINNING,
-	&"lunge": SkeletalAnimator.STAB,
+	&"strike_1": E_CHOP,
+	&"strike_2": E_RETURN,
+	&"combo_1": E_CHOP,
+	&"combo_2": E_RETURN,
+	&"combo_3": E_FINISH,
+	&"sweep": SPIN,
+	&"lunge": THRUST,
 }
 
 var clip_set := &"melee"
@@ -58,9 +69,6 @@ func setup(player: AnimationPlayer, owner_enemy: Node) -> void:
 	blend_table = AshAnimTuning.ENEMY
 	super.setup(player, owner_enemy)
 	_owner_enemy = owner_enemy
-	for clip in [WALK_CLIP, BACK_CLIP, STRAFE_L, STRAFE_R]:
-		if animation_player.has_animation(clip):
-			animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	if owner_enemy is Node3D and (owner_enemy as Node3D).is_inside_tree():
 		_last_pos = (owner_enemy as Node3D).global_position
 	_cache_idle_pose()
@@ -111,11 +119,14 @@ func _invalidate_idle_pose() -> void:
 
 ## Every clip the animator can ask for (the model smoke checks the rig has them all).
 static func enemy_clips(for_set: StringName) -> Array[String]:
-	var clips: Array[String] = [IDLE, RUN, HIT, DEATH, WALK_CLIP, BACK_CLIP, STRAFE_L, STRAFE_R, STAGGER_CLIP, GETUP_CLIP, AIR]
+	var clips: Array[String] = [IDLE, RUN_CLIP, HIT_CLIP, DEATH_CLIP, WALK_CLIP, BACK_CLIP, STRAFE_L, STRAFE_R, STAGGER_CLIP, GETUP_CLIP, AIR_CLIP]
 	if for_set == &"caster":
 		clips.append(CASTER_SHOOT[0])
 	else:
-		for spec in MELEE_ATTACKS.values():
+		var specs: Array = MELEE_ATTACKS.values()
+		if for_set == &"shield":
+			specs.append(BASH)
+		for spec in specs:
 			if not clips.has(spec[0]):
 				clips.append(spec[0])
 	return clips
@@ -167,10 +178,10 @@ func _physics_process(delta: float) -> void:
 		_attack_key = ""
 	match phase:
 		"dead":
-			_play(DEATH, K_DEAD, _death_speed(DEATH))
+			_play(DEATH_CLIP, K_DEAD, 1.0)
 		"hitstun":
 			var hits := int(info.get("hits", 0))
-			_play(HIT, K_HIT, HIT_SPEED, hits != _hits)
+			_play(HIT_CLIP, K_HIT, HIT_SPEED, hits != _hits)
 			if hits != _hits and pose_layer != null:
 				_flinch_flip = -_flinch_flip
 				pose_layer.flinch(0.8, _flinch_flip)
@@ -183,9 +194,9 @@ func _physics_process(delta: float) -> void:
 				if pose_layer != null:
 					pose_layer.flinch(1.1, 1.0)
 			if _lift_recoil_left > 0.0:
-				_play(HIT, K_HIT, HIT_SPEED, just_launched)
+				_play(HIT_CLIP, K_HIT, HIT_SPEED, just_launched)
 			else:
-				_play(AIR, K_AIR, 1.0)
+				_play(AIR_CLIP, K_AIR, 1.0)
 		"getup":
 			if current_clip != GETUP_CLIP and animation_player.has_animation(GETUP_CLIP):
 				# Fit the whole stand-up into the remaining get-up window, once, on entry.
@@ -213,23 +224,29 @@ func _locomotion() -> void:
 		_play(IDLE, K_IDLE, 1.0)
 		return
 	var basis := (_owner_enemy as Node3D).global_transform.basis
-	var forward := -basis.z
-	var right := basis.x
+	var forward := -basis.z.normalized()
+	var right := basis.x.normalized()
 	var f := _vel.dot(forward)
 	var r := _vel.dot(right)
+	var scale := _model_scale()
 	if absf(r) > absf(f) * 1.2:
-		_play(STRAFE_R if r > 0.0 else STRAFE_L, K_MOVE, AshAnimTuning.pace_scale(STRAFE_R, speed, 3.0, _model_scale()))
+		var side := STRAFE_R if r > 0.0 else STRAFE_L
+		_play(side, K_MOVE, AshAnimTuning.pace_scale(side, speed, WALK_PACE, scale))
 	elif f < 0.0:
-		_play(BACK_CLIP, K_MOVE, AshAnimTuning.pace_scale(BACK_CLIP, speed, WALK_PACE, _model_scale()))
-	elif speed < RUN_FROM:
-		_play(WALK_CLIP, K_MOVE, AshAnimTuning.pace_scale(WALK_CLIP, speed, WALK_PACE, _model_scale()))
+		_play(BACK_CLIP, K_MOVE, AshAnimTuning.pace_scale(BACK_CLIP, speed, WALK_PACE, scale))
+	elif speed <= WALK_PACE * scale * AshAnimTuning.PACE_SCALE_MAX * 1.15:
+		_play(WALK_CLIP, K_MOVE, AshAnimTuning.pace_scale(WALK_CLIP, speed, WALK_PACE, scale))
 	else:
-		_play(RUN, K_MOVE, AshAnimTuning.pace_scale(RUN, speed, RUN_SPEED, _model_scale()))
+		_play(RUN_CLIP, K_MOVE, AshAnimTuning.pace_scale(RUN_CLIP, speed, JOG_PACE, scale))
 
 func _spec_for_tag(tag: String) -> Array:
 	if clip_set == &"caster":
 		return CASTER_SHOOT
-	return MELEE_ATTACKS.get(StringName(tag), SkeletalAnimator.CHOP)
+	if clip_set == &"assassin" and tag == "strike_2":
+		return E_CHOP # blade drawn back through the windup, then a deep step-in slash that carries the lunge
+	if clip_set == &"shield" and tag == "lunge":
+		return BASH
+	return MELEE_ATTACKS.get(StringName(tag), E_CHOP)
 
 func _play_attack(phase: String, info: Dictionary) -> void:
 	var tag := String(info.get("attack", ""))
