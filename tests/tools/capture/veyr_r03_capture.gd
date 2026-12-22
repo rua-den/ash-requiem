@@ -47,26 +47,66 @@ func _run() -> void:
 			await physics_frame
 			motor.global_position.z -= 0.50
 			motor.reset_physics_interpolation()
-			for frame in 5:
-				await physics_frame
+			await _simulate(5)
 			arena.hud.flash("", 0.0)
-			for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
-				root.size = size
-				await process_frame
-				await RenderingServer.frame_post_draw
-				var begin := Time.get_ticks_usec()
-				await RenderingServer.frame_post_draw
-				var elapsed := Time.get_ticks_usec() - begin
-				var image := root.get_texture().get_image()
-				var camera := root.get_camera_3d()
-				var center := camera.unproject_position(motor.global_position)
-				var file := "%s/%s-%dp.png" % [OUTPUT, id, size.y]
-				var ok: bool = image.get_size() == size and root.get_visible_rect().has_point(center)
-				if not ok or image.save_png(file) != OK:
+			await _capture(id, motor, route)
+			if id in ["A1", "B2"]:
+				arena.player.grant_invulnerability(200)
+				_press(&"jump", true)
+				await _simulate(14)
+				_press(&"jump", false)
+				if arena.player._aerial.height() < 0.4:
 					failures += 1
-				print("VIEW ", file, " ", image.get_size(), " hero=", center, " frame_ms=", elapsed / 1000.0, " group=", route.run.active_group)
+				await _capture(id + "-jump", motor, route)
+				await _simulate(35)
+				_press(&"move_up", true)
+				_press(&"dodge", true)
+				await _simulate(4)
+				if arena.player._dodge_left <= 0:
+					failures += 1
+				_press(&"dodge", false)
+				_press(&"move_up", false)
+				await _capture(id + "-dash", motor, route)
+				await _simulate(28)
+			if id == "06":
+				route.field.boss.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})
+				await _simulate(185)
+				if not route.run.chapter_complete:
+					failures += 1
+				await _capture("seal", motor, route)
 	await Journey.cleanup(self)
+	print("CAPTURE failures=", failures)
 	quit(failures)
+
+func _press(action: StringName, down: bool) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = InputSettings.current_key(action)
+	key.pressed = down
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+
+func _simulate(frames: int) -> void:
+	RenderingServer.render_loop_enabled = false
+	for frame in frames:
+		await physics_frame
+	RenderingServer.render_loop_enabled = true
+
+func _capture(id: String, motor: CharacterBody3D, route) -> void:
+	for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = size
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var begin := Time.get_ticks_usec()
+		await RenderingServer.frame_post_draw
+		var elapsed := Time.get_ticks_usec() - begin
+		var image := root.get_texture().get_image()
+		var camera := root.get_camera_3d()
+		var center := camera.unproject_position(motor.global_position)
+		var file := "%s/%s-%dp.png" % [OUTPUT, id, size.y]
+		var ok: bool = image.get_size() == size and root.get_visible_rect().has_point(center)
+		if not ok or image.save_png(file) != OK:
+			failures += 1
+		print("VIEW ", file, " ", image.get_size(), " hero=", center, " frame_ms=", elapsed / 1000.0, " group=", route.run.active_group)
 
 func _prepare(run, id: String) -> void:
 	var order := ["01a", "01b", "02a", "02b", "A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "04a", "04b", "04c"]
