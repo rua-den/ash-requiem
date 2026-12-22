@@ -409,7 +409,7 @@ func _refresh() -> void:
 		_previous_buttons[slot].disabled = not can_cycle
 		_next_buttons[slot].disabled = not can_cycle
 	_swap.disabled = ids[0] == &"" or ids[1] == &""
-	_swap.text = "⇅  SWAP SLOTS   [%s / %s]" % [OS.get_keycode_string(SWAP_KEY), InputSettings.get_pad_text("weapon_switch")]
+	_refresh_swap_label()
 	_confirm.disabled = not is_choice_valid()
 	_confirm.text = "ENTER BATTLE" if _run_mode else "APPLY LOADOUT"
 	_vows.visible = _run_mode and PlaytestSession.mode == PlaytestSession.Mode.PLAY
@@ -601,15 +601,18 @@ func _build_hints(action_word: String) -> void:
 		child.queue_free()
 	_hint_word = action_word
 	_pad_hints = AshTutorialKeys.pad_mode()
+	_refresh_swap_label()
 	if _pad_hints:
-		_hint_bar.add_child(AshPreviewKit.hint_row([
+		var row := [
 			[PackedStringArray(["D-Pad ←→"]), "weapon"],
 			[PackedStringArray(["D-Pad ↑↓"]), "slot"],
 			[PackedStringArray(["A"]), action_word],
 			[PackedStringArray(["B"]), "back"],
-			[PackedStringArray([InputSettings.get_pad_text("weapon_switch").trim_prefix("Pad ")]), "swap"],
-			[PackedStringArray(["X"]), "view"],
-		]))
+		]
+		if _pad_can_swap():
+			row.append([PackedStringArray([InputSettings.get_pad_text("weapon_switch").trim_prefix("Pad ")]), "swap"])
+		row.append([PackedStringArray(["X"]), "view"])
+		_hint_bar.add_child(AshPreviewKit.hint_row(row))
 		return
 	_hint_bar.add_child(AshPreviewKit.hint_row([
 		[PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "weapon"],
@@ -619,6 +622,29 @@ func _build_hints(action_word: String) -> void:
 		[PackedStringArray([OS.get_keycode_string(SWAP_KEY)]), "swap"],
 		[PackedStringArray([OS.get_keycode_string(AshPreviewPanel.VIEW_KEY)]), "view"],
 	]))
+
+## The swap button names the key of the device in use.
+func _refresh_swap_label() -> void:
+	var key := OS.get_keycode_string(SWAP_KEY)
+	if AshTutorialKeys.pad_mode():
+		key = InputSettings.get_pad_text("weapon_switch") if _pad_can_swap() else ""
+	_swap.text = "⇅  SWAP SLOTS" + ("" if key == "" else "   [%s]" % key)
+
+## False when Switch Weapon sits on a button the screen needs for accept, back or focus: those keep it.
+func _pad_can_swap() -> bool:
+	for bound in InputMap.action_get_events("weapon_switch"):
+		if not (bound is InputEventJoypadButton):
+			continue
+		var press := bound.duplicate() as InputEventJoypadButton
+		press.pressed = true
+		if not press.is_action_pressed("ui_cancel") and not _keeps_meaning(press):
+			return true
+	return false
+
+## An input the player bound to accept or to moving keeps that meaning here.
+func _keeps_meaning(event: InputEvent) -> bool:
+	return InputSettings.is_accept(event) or InputSettings.nav_direction(event) != 0 \
+		or event.is_action_pressed("move_left") or event.is_action_pressed("move_right")
 
 func _slot_pressed(slot: int) -> void:
 	if _active_slot != slot:
@@ -722,10 +748,7 @@ func _input(event: InputEvent) -> void:
 		_back_pressed()
 		return
 	var pressed_key := event as InputEventKey
-	# A key the player bound to accept or to moving keeps that meaning here.
-	var bound := InputSettings.is_accept(event) or InputSettings.nav_direction(event) != 0 \
-		or event.is_action_pressed("move_left") or event.is_action_pressed("move_right")
-	if not bound and ((pressed_key != null and pressed_key.keycode == SWAP_KEY) \
+	if not _keeps_meaning(event) and ((pressed_key != null and pressed_key.keycode == SWAP_KEY) \
 			or (event is InputEventJoypadButton and event.is_action_pressed("weapon_switch"))):
 		viewport.set_input_as_handled()
 		swap()

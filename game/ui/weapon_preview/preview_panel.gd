@@ -12,6 +12,7 @@ static var last_view: int = AshArmoryStage.View.HAND
 var stage: AshArmoryStage
 var view_buttons: Array[Button] = []
 var _toggle: HBoxContainer
+var _view_cap: Label
 var _move_box: PanelContainer
 var _move_title: Label
 var _move_keys: HBoxContainer
@@ -63,6 +64,7 @@ func _init() -> void:
 		_toggle.add_child(button)
 		view_buttons.append(button)
 	var key := AshStatWidgets.keycap(OS.get_keycode_string(VIEW_KEY), 11)
+	_view_cap = key.get_child(0) as Label
 	_toggle.add_child(key)
 	_move_box = PanelContainer.new()
 	_move_box.name = "Move"
@@ -138,6 +140,14 @@ func fade_in() -> void:
 	_fade.modulate.a = 0.85
 	create_tween().tween_property(_fade, "modulate:a", 0.0, FADE_SECONDS)
 
+## The key badge follows the device in use.
+func _input(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
+	_refresh_view_cap()
+
+func _refresh_view_cap() -> void:
+	_view_cap.text = "X" if AshTutorialKeys.pad_mode() else OS.get_keycode_string(VIEW_KEY)
+
 ## V / pad X switches the view, R / pad Y resets the camera. True when the event was used.
 func handle_input(event: InputEvent) -> bool:
 	var key := event as InputEventKey
@@ -159,6 +169,7 @@ func handle_input(event: InputEvent) -> bool:
 	return false
 
 func _refresh_overlay() -> void:
+	_refresh_view_cap()
 	for button in view_buttons:
 		button.set_pressed_no_signal(int(button.get_meta("view")) == stage.view)
 	_move_box.visible = stage.showing_hand() and _toggle.visible

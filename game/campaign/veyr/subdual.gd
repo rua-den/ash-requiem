@@ -145,7 +145,8 @@ func _physics_process(delta: float) -> void:
 ## A loading cover still hides the arena (reload straight into the ending): nothing may play under it.
 func covered() -> bool:
 	return _arena.get_children().any(func(child: Node) -> bool:
-		return child is CanvasLayer and child.layer == AshLoadingScreen.LAYER and child.visible and not child.is_queued_for_deletion())
+		return child is CanvasLayer and child.visible and not child.is_queued_for_deletion() \
+			and child.get_children().any(func(screen: Node) -> bool: return screen is AshLoadingScreen))
 
 func _hide_soul(node: Node) -> void:
 	if node is AshSoulPickup:

@@ -248,12 +248,12 @@ func accepting_input() -> bool:
 func _input(event: InputEvent) -> void:
 	if visible and not accepting_input() and (event.is_action_pressed("ui_accept") or event.is_action_pressed("attack") or event is InputEventMouseButton):
 		get_viewport().set_input_as_handled()
-	# Pad B goes back to the main menu, after the same grace as confirming.
-	elif visible and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel") and accepting_input():
+	# Pad B is also Dodge, so it never leaves this screen: it only selects MAIN MENU, and A confirms.
+	elif visible and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		var back := restart_button if _defeat else menu_button  # the button that reads MAIN MENU
-		if back.is_visible_in_tree() and not back.disabled:
-			get_viewport().set_input_as_handled()
-			back.pressed.emit()
+		if accepting_input() and back.is_visible_in_tree() and not back.disabled:
+			back.grab_focus()
 
 ## Let Godot handle native UI keys first, then add the mapped movement and attack keys.
 func _unhandled_key_input(event: InputEvent) -> void:

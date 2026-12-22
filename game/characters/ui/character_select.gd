@@ -1089,6 +1089,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_echo() or _accept_latched:
 		return
+	# Pad back wins over accept: with Light Attack bound to B it must still reach the ui_cancel check.
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		return
 	var key := event as InputEventKey
 	var accept := (key != null and (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER)) or InputSettings.is_accept(event)
 	if not accept:

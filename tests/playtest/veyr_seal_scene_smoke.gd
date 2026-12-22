@@ -19,6 +19,7 @@ func _run() -> void:
 			await _skip_after_reload(moment)
 		await _interrupt_twice()
 		await _cover_holds_the_clock()
+		await _real_cover_releases_itself()
 		await _pause_and_focus_loss()
 		await _leave_to_menu()
 		await _outro_write_fails()
@@ -208,7 +209,9 @@ func _cover_holds_the_clock() -> void:
 	var scene: Subdual = route._subdual
 	var cover := CanvasLayer.new()
 	cover.layer = AshLoadingScreen.LAYER
+	cover.add_child(AshLoadingScreen.new())
 	map.add_child(cover)
+	cover.get_child(0).set_process(false) # a still picture: it must not load or leave by itself
 	var clock := scene.clock
 	var left: float = route._outro_left
 	await _tap(route._key)
@@ -225,6 +228,51 @@ func _cover_holds_the_clock() -> void:
 	kane.set_bone_pose_scale(bone, Vector3.ONE * 1.4)
 	route._finish_outro()
 	_check(kane.get_bone_pose_scale(bone).is_equal_approx(borrowed.basis.get_scale()), "Kane's bone scale is given back")
+
+## The arena's own cover (built by hand: `cover_until_freed` skips headless) watching a real warmup: it holds
+## the scene, then removes itself. Another layer at the same depth is not a cover.
+func _real_cover_releases_itself() -> void:
+	_partial_rig_keeps_its_hand()
+	var map := await _reload()
+	var scene: Subdual = map._campaign_route._subdual
+	var warmup := AshVfxWarmup.new()
+	warmup.process_mode = Node.PROCESS_MODE_DISABLED
+	map.add_child(warmup)
+	var cover := CanvasLayer.new()
+	cover.layer = AshLoadingScreen.LAYER
+	var screen := AshLoadingScreen.new()
+	screen._watch = warmup
+	screen._covering = true
+	cover.add_child(screen)
+	map.add_child(cover)
+	await _frames(5)
+	_check(scene.covered(), "The real loading cover covers the scene")
+	warmup.process_mode = Node.PROCESS_MODE_INHERIT
+	for i in 120:
+		if not is_instance_valid(cover):
+			break
+		await physics_frame
+		await process_frame
+	_check(not is_instance_valid(cover) and not scene.covered(), "The cover releases itself and the view is clear")
+	var other := CanvasLayer.new()
+	other.layer = AshLoadingScreen.LAYER
+	map.add_child(other)
+	var clock := scene.clock
+	await _frames(20)
+	_check(not scene.covered() and scene.clock > clock, "A layer without a loading screen holds nothing")
+	other.queue_free()
+
+func _partial_rig_keeps_its_hand() -> void:
+	var rig := Skeleton3D.new()
+	for bone_name: String in ["hand_r", "thumb_01_r", "index_01_r"]:
+		rig.add_bone(bone_name)
+	rig.set_bone_parent(1, 0)
+	rig.set_bone_parent(2, 0)
+	var posed := Quaternion(Vector3.RIGHT, 0.4)
+	rig.set_bone_pose_rotation(2, posed)
+	Subdual.Pose.curl(rig, "r", 1.0, 1.0)
+	_check(rig.get_bone_pose_rotation(2).is_equal_approx(posed), "A partial rig is left as the clip posed it")
+	rig.free()
 
 func _pause_and_focus_loss() -> void:
 	var map := await _reload()

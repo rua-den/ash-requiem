@@ -27,6 +27,8 @@ var _pending_loadout := false
 var _loadout_button: Button
 var playtest_logger: PlaytestLogger
 var _log_status: Label
+var _hints: HBoxContainer
+var _pad_hints := false
 var _buttons: Array[Button] = []
 var enabled := true
 
@@ -96,13 +98,11 @@ func _ready() -> void:
 	hint_gap.custom_minimum_size = Vector2(0.0, HINT_GAP)
 	hint_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(hint_gap)
-	var hints := HBoxContainer.new()
-	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hints.add_theme_constant_override("separation", 14)
-	box.add_child(hints)
-	MenuKit.hint(hints, ["Esc"], "RESUME")
-	MenuKit.hint(hints, [InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")], "MOVE")
-	MenuKit.hint(hints, [InputSettings.get_binding_text("attack")], "SELECT")
+	_hints = HBoxContainer.new()
+	_hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hints.add_theme_constant_override("separation", 14)
+	box.add_child(_hints)
+	_fill_hints()
 	if PlaytestLogger.wants_repo_log():
 		_log_status = Label.new()
 		_log_status.add_theme_font_size_override("font_size", LOG_FONT_SIZE)
@@ -123,6 +123,21 @@ func _ready() -> void:
 		loadout_picker.applied.connect(_on_loadout_applied)
 		loadout_picker.closed.connect(_on_loadout_closed)
 		_root.add_child(loadout_picker)
+
+## Footer keys follow the device in use.
+func _fill_hints() -> void:
+	for child in _hints.get_children():
+		_hints.remove_child(child)
+		child.queue_free()
+	_pad_hints = AshTutorialKeys.pad_mode()
+	if _pad_hints:
+		MenuKit.hint(_hints, ["B"], "RESUME")
+		MenuKit.hint(_hints, ["D-Pad ↑↓"], "MOVE")
+		MenuKit.hint(_hints, ["A"], "SELECT")
+		return
+	MenuKit.hint(_hints, ["Esc"], "RESUME")
+	MenuKit.hint(_hints, [InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")], "MOVE")
+	MenuKit.hint(_hints, [InputSettings.get_binding_text("attack")], "SELECT")
 
 func _build_quick_help() -> void:
 	quick_help = CenterContainer.new()
@@ -202,6 +217,9 @@ func is_open() -> bool:
 	return _root.visible
 
 func _input(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
+	if AshTutorialKeys.pad_mode() != _pad_hints:
+		_fill_hints()
 	if is_open() and (event is InputEventKey or event is InputEventJoypadButton) and not event.is_pressed():
 		if is_instance_valid(player) and player.has_method("observe_pause_input"):
 			player.call("observe_pause_input", event)
@@ -303,6 +321,7 @@ func open() -> void:
 			_log_status.show()
 	if is_instance_valid(player) and player.has_method("begin_pause_input"):
 		player.call("begin_pause_input")
+	_fill_hints()
 	_root.visible = true
 	get_tree().paused = true
 	_resume.grab_focus()

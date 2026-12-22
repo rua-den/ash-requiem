@@ -199,8 +199,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_hold_for_key_release = false
 
+## Keys, and pad buttons so that B skips a beat like Esc. Only a fresh press acts: a button still held from
+## the previous screen sends no new one.
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventKey):
+	if not (event is InputEventKey or event is InputEventJoypadButton):
 		return
 	if not event.is_pressed():
 		_hold_for_key_release = false
@@ -212,7 +214,7 @@ func _input(event: InputEvent) -> void:
 		_hold_for_key_release = true
 		get_viewport().set_input_as_handled()
 		_advance_beat()
-	elif InputSettings.is_accept(event) and target in [skip_button, replay_button]:
+	elif event is InputEventKey and InputSettings.is_accept(event) and target in [skip_button, replay_button]:
 		_hold_for_key_release = true
 		get_viewport().set_input_as_handled()
 		target.pressed.emit()

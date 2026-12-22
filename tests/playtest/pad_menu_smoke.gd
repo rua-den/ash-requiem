@@ -58,6 +58,70 @@ func _await_scene(ready: Callable) -> bool:
 			return true
 	return false
 
+## A key that does nothing on its own, to switch the shown device back to the keyboard.
+func _keyboard_used() -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_F9
+		event.physical_keycode = KEY_F9
+		event.pressed = down
+		Input.parse_input_event(event)
+		await _frames(2)
+
+func _words(node: Node) -> String:
+	var words: PackedStringArray = []
+	for label: Node in node.find_children("*", "Label", true, false):
+		words.append((label as Label).text)
+	return " ".join(words)
+
+func _swap_button(picker: LoadoutPicker) -> Button:
+	return picker.find_child("Swap", true, false) as Button
+
+## Dodge moved off B, then Light Attack and later Switch Weapon bound to B: B still goes back everywhere.
+func _swapped_buttons() -> void:
+	var menu := current_scene
+	var attack_button := int(InputSettings.current_pad("attack").substr(1))
+	_check(InputSettings.set_pad_binding("dodge", JOY_BUTTON_DPAD_DOWN) == "" \
+		and InputSettings.set_pad_binding("attack", JOY_BUTTON_B) == "", "Light Attack takes B")
+	_check(await _seek("ENDLESS"), "swapped: d-pad reaches Endless")
+	await _pad(JOY_BUTTON_A)
+	_check(menu.character_select.visible, "swapped: A opens fighter select")
+	await _pad(JOY_BUTTON_B)
+	_check(not menu.character_select.visible and not menu.loadout_picker.visible, "swapped: B leaves fighter select, it does not pick")
+	_check(await _seek("ENDLESS"), "swapped: back on the menu")
+	_check(InputSettings.set_pad_binding("attack", attack_button) == "" \
+		and InputSettings.set_pad_binding("weapon_switch", JOY_BUTTON_B) == "", "Switch Weapon takes B")
+	await _pad(JOY_BUTTON_A)
+	await _pad(JOY_BUTTON_A)
+	await _pad(JOY_BUTTON_A)
+	var picker: LoadoutPicker = menu.loadout_picker
+	_check(picker.visible, "swapped: weapon slots open")
+	_check(_swap_button(picker).text.ends_with("SWAP SLOTS") and not _words(picker._hint_bar).to_lower().contains("swap"),
+		"no pad swap is advertised when B cannot swap (%s / %s)" % [_swap_button(picker).text, _words(picker._hint_bar)])
+	var before := picker.ids.duplicate()
+	await _pad(JOY_BUTTON_B)
+	_check(not picker.visible and picker.ids == before, "swapped: B goes back without swapping")
+	if menu.character_select.visible:
+		await _pad(JOY_BUTTON_B)
+	InputSettings.reset_to_defaults()
+
+## Pad B skips a film beat as Esc does; a B still held from before the film does nothing.
+func _intro_back() -> void:
+	await _button(JOY_BUTTON_B, true)
+	var intro: Node = (load("res://game/campaign/veyr_intro.tscn") as PackedScene).instantiate()
+	root.add_child(intro)
+	await _frames(10)
+	_check(intro.beat == 0 and not intro._transitioning, "a held B skips nothing")
+	await _button(JOY_BUTTON_B, false)
+	_check(intro.beat == 0, "nor does its release")
+	await _button(JOY_BUTTON_B, true)
+	await _frames(5)
+	_check(intro.beat == 1, "a fresh B skips the first beat")
+	await _button(JOY_BUTTON_B, false)
+	_check(intro.beat == 1, "one press skips one beat")
+	intro.queue_free()
+	await _frames(3)
+
 func _is_menu(scene: Node) -> bool:
 	return "character_select" in scene and scene.is_node_ready()
 
@@ -93,6 +157,10 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_A)
 	var picker: LoadoutPicker = menu.loadout_picker
 	_check(picker.visible and _focused() != null, "A on CONTINUE opens the weapon slots with a focus")
+	var view_cap: Label = picker.preview._view_cap
+	_check(_swap_button(picker).text.ends_with("[Pad RB]") and view_cap.text == "X", "pad names the swap and view keys (%s, %s)" % [_swap_button(picker).text, view_cap.text])
+	await _keyboard_used()
+	_check(_swap_button(picker).text.ends_with("[Q]") and view_cap.text == "V", "keyboard names them after a key press (%s, %s)" % [_swap_button(picker).text, view_cap.text])
 	var before := picker.ids.duplicate()
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
 	_check(picker.ids != before, "d-pad browses the weapons")
@@ -126,6 +194,9 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_START)
 	var pause: Node = arena.pause_menu
 	_check(pause.is_open() and _text() == "RESUME", "Start pauses on RESUME")
+	_check(_words(pause._hints) == "B RESUME D-Pad ↑↓ MOVE A SELECT", "pause footer names pad buttons (%s)" % _words(pause._hints))
+	await _keyboard_used()
+	_check(_words(pause._hints).begins_with("Esc RESUME"), "pause footer follows the keyboard (%s)" % _words(pause._hints))
 	await _button(JOY_BUTTON_B, true)
 	_check(not pause.is_open() and not paused, "B closes the pause menu")
 	await _frames(3)
@@ -155,6 +226,9 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_A)
 	_check(await _await_scene(_is_menu), "back at the main menu")
 	_check(_focused() != null, "the menu has a focus again")
+
+	await _swapped_buttons()
+	await _intro_back()
 
 	IsolatedUserConfig.end()
 	print("PAD_MENU_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
