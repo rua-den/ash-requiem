@@ -120,6 +120,10 @@ func play(arena: Node3D, terrain: Layout, opponent: Node3D, skip_prompt: String 
 	if arena.hud != null:
 		_borrow(arena.hud, "visible")
 		arena.hud.visible = false
+	if arena.souls != null: # still awarded, only not drawn: his own soul would sit beside the seal
+		for child: Node in arena.souls.get_children():
+			_hide_soul(child)
+		arena.souls.child_entered_tree.connect(_hide_soul) # his is spawned after this call
 	_borrow(arena.camera_rig, "process_mode")
 	arena.camera_rig.process_mode = Node.PROCESS_MODE_DISABLED
 	_camera_size = arena.camera_rig.camera.size
@@ -131,11 +135,21 @@ func play(arena: Node3D, terrain: Layout, opponent: Node3D, skip_prompt: String 
 	arena.camera_rig.reset_physics_interpolation()
 
 func _physics_process(delta: float) -> void:
-	if finished or boss == null or clock >= LENGTH:
+	if finished or boss == null or clock >= LENGTH or covered():
 		return
 	var before := clock
 	seek(minf(clock + delta, LENGTH))
 	_sound(before)
+
+## A loading cover still hides the arena (reload straight into the ending): nothing may play under it.
+func covered() -> bool:
+	return _arena.get_children().any(func(child: Node) -> bool:
+		return child is CanvasLayer and child.layer == AshLoadingScreen.LAYER and child.visible and not child.is_queued_for_deletion())
+
+func _hide_soul(node: Node) -> void:
+	if node is AshSoulPickup:
+		_borrow(node, "visible")
+		(node as AshSoulPickup).visible = false
 
 ## Poses every participant and the camera for second `time`.
 func seek(time: float) -> void:
@@ -165,6 +179,9 @@ func finish() -> void:
 			var pose := _kane_pose[bone]
 			_kane.skeleton.set_bone_pose_position(bone, pose.origin)
 			_kane.skeleton.set_bone_pose_rotation(bone, pose.basis.get_rotation_quaternion())
+			_kane.skeleton.set_bone_pose_scale(bone, pose.basis.get_scale())
+	if _arena.souls != null and _arena.souls.child_entered_tree.is_connected(_hide_soul):
+		_arena.souls.child_entered_tree.disconnect(_hide_soul)
 	if is_instance_valid(_standard):
 		_standard.rotation.z = _standard_tilt
 	for entry: Array in _borrowed:

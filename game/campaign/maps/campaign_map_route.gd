@@ -155,6 +155,8 @@ func advance(delta: float) -> void:
 			_retry_write()
 		return
 	if _outro_left >= 0.0:
+		if _subdual.finished or _subdual.covered():
+			return
 		_outro_left -= delta
 		if pressed or _outro_left <= 0.0:
 			_finish_outro()
@@ -347,6 +349,8 @@ func _finish_outro() -> void:
 		_hint.hide()
 		_subdual.finish()
 		_arena._on_encounter_completed()
+	else:
+		_subdual.captions.hide() # the save warning takes their place
 
 func cleared() -> bool:
 	return _stage == 2 and run.chapter_complete and run.outro_seen
