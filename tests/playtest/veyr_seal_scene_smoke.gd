@@ -83,6 +83,8 @@ func _live_play() -> void:
 	var carry_gap := 0.0
 	var rest_error := 0.0
 	var taken_gap := 0.0
+	var open_bend := INF
+	var closed_bend := INF
 	var moved_before := false
 	var moved_after := 0.0
 	var frozen: Array[Vector3] = []
@@ -111,6 +113,10 @@ func _live_play() -> void:
 			palm_at_rest = maxf(palm_at_rest, seal.distance_to(Subdual.Pose.palm(skeleton, "l")))
 		if absf(t - Subdual.GRASP_AT) < 0.05:
 			grasp_gap = minf(grasp_gap, scene._stone.distance_to(Subdual.Pose.palm(scene._kane.skeleton, "r")))
+		if absf(t - (Subdual.GRASP_AT - 0.25)) < 0.05:
+			open_bend = _finger_bend(scene._kane.skeleton)
+		if t >= Subdual.TAKEN_AT and t <= Subdual.TAKEN_AT + 0.5:
+			closed_bend = minf(closed_bend, _finger_bend(scene._kane.skeleton))
 		if t >= Subdual.TAKEN_AT:
 			taken_gap = maxf(taken_gap, seal.distance_to(Subdual.Pose.palm(scene._kane.skeleton, "r")))
 		if t >= 1.7:
@@ -137,6 +143,8 @@ func _live_play() -> void:
 	_check(grasp_gap < 0.2, "Kane's hand reaches the seal on the stone (%.2f m)" % grasp_gap)
 	_check(taken_gap < 0.1, "Kane carries it in his palm (%.2f m)" % taken_gap)
 	print("SEAL_GAPS carry=%.3f rest=%.3f grasp=%.3f taken=%.3f floor=%.3f" % [carry_gap, palm_at_rest, grasp_gap, taken_gap, floor_gap])
+	_check(closed_bend > 1.5 and open_bend < 0.8,
+		"Kane's fingers close around the seal (bend %.2f -> %.2f rad)" % [open_bend, closed_bend])
 	_check(moved_before and not frozen.is_empty() and moved_after < 0.0001, "Ash, grain and petal drift, then really stop (%.5f m)" % moved_after)
 	_check(scale_ok, "No global time-scale change")
 	_check(tip_low > -0.03 and tip_high < 0.15, "The yielded sword's point rests on the stone (%.3f to %.3f m)" % [tip_low, tip_high])
@@ -308,6 +316,16 @@ func _kane_skeleton(map: Node) -> Skeleton3D:
 
 func _visible_souls(map: Node) -> int:
 	return map.souls.get_children().filter(func(n: Node) -> bool: return n is AshSoulPickup and n.visible).size()
+
+## Turn from the first to the last segment of his middle and index fingers, the smaller of the two.
+func _finger_bend(skeleton: Skeleton3D) -> float:
+	var least := INF
+	for finger: String in ["index", "middle"]:
+		var at: Array[Vector3] = []
+		for joint: String in ["_01_r", "_02_r", "_03_r", "_04_leaf_r"]:
+			at.append(skeleton.get_bone_global_pose(skeleton.find_bone(finger + joint)).origin)
+		least = minf(least, (at[1] - at[0]).angle_to(at[3] - at[2]))
+	return least
 
 func _non_pickups(map: Node) -> int:
 	return map.souls.get_children().filter(func(n: Node) -> bool: return not n is AshSoulPickup).size()
