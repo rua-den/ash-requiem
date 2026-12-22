@@ -1,0 +1,21 @@
+Quaternius - Modular Character Outfits - Fantasy (Standard, free tier)
+
+Author:   Quaternius (https://quaternius.com)
+Sources:  https://quaternius.com/packs/modularcharacteroutfitsfantasy.html ("CC0 License")
+          https://quaternius.itch.io/modular-character-outfits-fantasy (author's page, asset license
+          "Creative Commons Zero v1.0 Universal"; "No generative AI was used")
+License:  CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+          (License_Standard.txt from the archive, shipped here unchanged as LICENSE.txt)
+Archive:  Modular Character Outfits - Fantasy[Standard].zip, 268858174 bytes,
+          SHA-256 d7d1196601ddeadedfb7288f8e5624c35ad1a7287fc68de97c223b6e8ce2b926
+Obtained: 2026-12-22 through the author's itch.io "name your own price" download at 0, no account or email.
+Verified: 2026-12-22.
+
+Note: quaternius.com/license.html publishes a different "Quaternius Asset License" for some other packs.
+It does not apply here: this archive and its pages state CC0. Re-check before downloading a newer version.
+
+Included (glTF + bin, unmodified): Male_Peasant_*, Male_Ranger_*, Female_Ranger_* modular parts.
+Textures (modified): Peasant and Ranger BaseColor, 2_BaseColor, Normal and ORM, downscaled from
+4096x4096 to 1024x1024 and saved as RGB PNG.
+
+Used only by tests/tools/enemy_model_preview.gd (review candidates; no enemy uses them yet).
