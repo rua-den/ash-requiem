@@ -702,7 +702,7 @@ static func how_to_text() -> String:
 		"Judge reach from the attacker's stance. !! means unblockable. Dodge or Issen it.",
 		"Elites have a posture bar: fill it to BREAK them; an Issen on a broken elite executes it.",
 		"WEAPONS: you carry 2 (pick them in Pause > Loadout). %s switches instantly; switching right after a hit keeps the combo going." % InputSettings.get_binding_text("weapon_switch"),
-		"MOON: hold %s to charge (3 levels). Ember & Rime: fire burns, ice chills, mixing them shatters. Gravechain: neutral %s grapples (pulls grunts in, pulls you to elites)." % [k, k],
+		"MOON: hold %s to charge (3 levels). Ember & Rime: fire burns, ice chills, mixing them shatters. Mars: neutral %s grapples (pulls grunts in, pulls you to elites)." % [k, k],
 		"CHARACTERS: %s uses Kagari's Sigil Ward to slow enemies. Her perfect guards heal. Kane has no active ability; his execution slow-motion lasts longer." % InputSettings.get_binding_text("character_ability"),
 		"Esc pauses.",
 	])

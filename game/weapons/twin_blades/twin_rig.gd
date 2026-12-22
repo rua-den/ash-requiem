@@ -4,43 +4,9 @@ extends WeaponRig
 ## (left hand, under OffhandMount). Emission nodes named "Sparks" / "Mist" are CPUParticles3D whose
 ## rate rises while an action is active.
 
-## Ember is the fire blade, Rime the ice blade; both are procedural serrated falchions (TwinBladeModel).
-const EMBER_SPEC := {
-	"length": 0.55,
-	"roll": 90.0,
-	"teeth": 7,
-	"bulge": 0.05,
-	"guard_bias": 1.0,
-	"rim_power": 3.0,
-	"edge_dark": 0.5,
-	"metallic": 0.7,
-	"steel": Color(0.34, 0.31, 0.32),
-	"rim": Color(1.0, 0.45, 0.1),
-	"heat": Color(1.0, 0.3, 0.04),
-	"heat_amount": 0.45,
-	"rim_strength": 1.0,
-	"gem_heat": 1.8,
-	"accent": Color(0.36, 0.24, 0.1),
-	"wood": Color(0.09, 0.05, 0.04),
-}
-const RIME_SPEC := {
-	"length": 0.5,
-	"roll": 90.0,
-	"teeth": 6,
-	"bulge": 0.05,
-	"guard_bias": -1.0,
-	"rim_power": 3.0,
-	"edge_dark": 0.5,
-	"metallic": 0.7,
-	"steel": Color(0.3, 0.34, 0.38),
-	"rim": Color(0.35, 0.9, 0.95),
-	"heat": Color(0.3, 0.85, 0.95),
-	"heat_amount": 0.4,
-	"rim_strength": 1.1,
-	"gem_heat": 1.8,
-	"accent": Color(0.2, 0.3, 0.34),
-	"wood": Color(0.05, 0.07, 0.1),
-}
+## Both approved Lab meshes preserve their own PBR materials in combat and armory.
+const EMBER_SPEC := {"part": &"Ember", "length": 0.55}
+const RIME_SPEC := {"part": &"Rime", "length": 0.50}
 const TRAIL_BASE_X := 0.3
 const ORBIT_ACTION := &"twin_blades_heavy_orbit"
 
@@ -50,6 +16,7 @@ var _time := 0.0
 var _particles: Array[CPUParticles3D] = []
 var _held_motes: Array[CPUParticles3D] = []
 var _player: Node
+var _carry_hand: HeldSwordPose
 var _model: SkeletalCharacterModel
 var _held_blade: Node3D
 var _blade_rest_basis := Basis.IDENTITY
@@ -80,6 +47,18 @@ func _ready() -> void:
 			emitter.emitting = false
 			_held_motes.append(emitter)
 
+## The armory is an equipment stand, not a paused fighter: remove the left-arm
+## animation transform and hide spectral geometry before stage framing.
+func prepare_for_display() -> void:
+	super.prepare_for_display()
+	if _orbit != null:
+		_orbit.hide()
+	if _held_blade != null:
+		_held_blade.global_transform = global_transform
+		# Both point up after the stage auto-orient, while their silver edges
+		# still open outward. Turn the display faces slightly toward the key.
+		_held_blade.rotate_object_local(Vector3.RIGHT, deg_to_rad(-12.0 if _orbit == null else 12.0))
+
 ## The orbit animation still draws its fiery and frosty wake around the player.
 ## The solid blade meshes stay in the hands throughout that move.
 func _strip_solid_echo(container: Node3D) -> void:
@@ -105,10 +84,13 @@ func _swap_blade(container: Node3D) -> void:
 	for emitter in container.find_children("*", "CPUParticles3D", false, false):
 		(emitter as CPUParticles3D).emission_box_extents.x = tip_x * 0.4
 
-## Keep procedural parent mounts for authored attacks/guard. The actual held blade adopts
-## calibrated wrist rotation in carry rather than inheriting the invisible procedural arm.
+## Keep the procedural hierarchy intact. On anatomical Lab skins the actual held
+## blades follow the final wrists instead of inheriting the invisible procedural arms.
 func preserves_authored_grip_basis() -> bool:
 	return true
+
+func _exit_tree() -> void:
+	_bind_model(null)
 
 func on_unequipped() -> void:
 	_clear_carry_fit()
@@ -119,13 +101,14 @@ func on_unequipped() -> void:
 	for emitter in _held_motes:
 		emitter.emitting = false
 	RigGlow.set_mult(_glows, 1.0)
-	AshWeaponModel.set_energy(self, 0.38)
 
 func on_equipped(player: Node) -> void:
 	_player = player
 	_orbit_active = false
 
 func on_action(action_id: StringName, phase: String, _elapsed: float) -> void:
+	if is_instance_valid(_carry_hand):
+		_carry_hand.set_finishing_cut(action_id == &"twin_blades_light_3")
 	_orbit_active = action_id == ORBIT_ACTION and phase != "neutral"
 	if phase == "active":
 		_flare = maxf(_flare, 0.5)
@@ -154,13 +137,20 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 4.0, 0.0)
 	var glow := 1.0 + _flare + 0.06 * sin(_time * 6.0)
 	RigGlow.set_mult(_glows, glow)
-	AshWeaponModel.set_energy(self, 0.38 + _flare * 1.25)
+
 	for emitter in _held_motes:
 		emitter.emitting = _flare > 0.24
 	for p in _particles:
 		p.speed_scale = move_toward(p.speed_scale, 1.0, delta * 2.0)
 
 func _bind_model(model: SkeletalCharacterModel) -> void:
+	if is_instance_valid(_carry_hand):
+		_carry_hand.release()
+	_carry_hand = HeldSwordPose.bind(model, self, _orbit != null)
+	# Only the physical blades/markers follow skinning's current pose. Leave
+	# the procedural arm and spectral orbit on their original interpolation.
+	if is_instance_valid(_held_blade):
+		_held_blade.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if is_instance_valid(_carry_hand) and _carry_hand.follows_final_hand() else Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	if is_instance_valid(_model) and _model.skeleton != null and _model.skeleton.skeleton_updated.is_connected(_fit_palm):
 		_model.skeleton.skeleton_updated.disconnect(_fit_palm)
 	_model = model
@@ -175,8 +165,17 @@ func _fit_palm() -> void:
 	# The skeleton can publish its last update while the blade and attachments leave the arena.
 	if is_instance_valid(palm) and palm.is_inside_tree():
 		_held_blade.global_position = _model.palm_position(left)
-		if _model.is_neutral_carry_pose():
+		if is_instance_valid(_carry_hand) and _carry_hand.follows_final_hand():
+			# The two meshes already carry opposite edge rolls in the grip frame.
+			# Keep that frame rigid to the actual hand through attack and recovery.
 			_held_blade.global_basis = _model.weapon_grip_basis(left)
+			_fitted_carry = true
+			return
+		var carry := _carry_hand.carry_weight() if is_instance_valid(_carry_hand) else (1.0 if _model.is_neutral_carry_pose() else 0.0)
+		var mount := _held_blade.get_parent_node_3d()
+		if carry > 0.0 and mount != null:
+			var authored := mount.global_basis * _blade_rest_basis
+			_held_blade.global_basis = HeldSwordPose.blend_grip(authored, _model.weapon_grip_basis(left), carry)
 			_fitted_carry = true
 		else:
 			_clear_carry_fit()

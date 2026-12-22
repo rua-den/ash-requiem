@@ -180,7 +180,10 @@ func _check_gloves(tag: String) -> void:
 		var shin := off.get_node("Greave%s/ShinShell" % side.to_upper()) as Node3D
 		var foot := off.get_node("Greave%s/FootShell" % side.to_upper()) as Node3D
 		_check(shin.global_position.distance_to(_bone_origin("calf_" + side)) < FIT_TOLERANCE_M, "%s %s greave follows the calf" % [tag, side])
-		_check(foot.global_position.distance_to(_bone_origin("foot_" + side)) < FIT_TOLERANCE_M, "%s %s boot plate articulates at the ankle" % [tag, side])
+		_check(foot.global_position.distance_to(_expected_boot_mount(side)) < FIT_TOLERANCE_M, "%s %s boot plate articulates at its fitted socket" % [tag, side])
+
+func _expected_boot_mount(side: String) -> Vector3:
+	return _bone_origin("foot_" + side)
 
 func _check_at_palm(piece: Node3D, side: String, label: String) -> void:
 	var distance: float = piece.global_position.distance_to(_palm(side))

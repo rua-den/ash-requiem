@@ -1,0 +1,10 @@
+Godot 4.8: four live contacts in the actual arena, with the same Grunt fixture and real J input.
+ce831c9 and final production tree d7910a9 have identical contact rows.
+
+LIVE_CONTACT ronin/katana sim_tick=45 action=light_finish attack_tick=14 damage=20.00 receiver=201 contacts=1 style=light_finish_hit
+LIVE_CONTACT ronin/twin_blades sim_tick=32 action=twin_blades_light_3 attack_tick=8 damage=9.00 receiver=201 contacts=1 style=twin_blades_light_3_hit
+LIVE_CONTACT kagari/katana sim_tick=45 action=light_finish attack_tick=14 damage=20.00 receiver=201 contacts=1 style=light_finish_hit
+LIVE_CONTACT kagari/twin_blades sim_tick=32 action=twin_blades_light_3 attack_tick=8 damage=9.00 receiver=201 contacts=1 style=twin_blades_light_3_hit
+
+Base: CONTACT_AB checks=10 failures=0 []
+Candidate: CONTACT_AB checks=10 failures=0 []

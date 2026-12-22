@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SWORD_SIM ronin/twin_blades samples=220 sha256=82030e8ca69d7674202dde8ef2b3553e285ed63655011e14fa1b89c3249d0048
+SWORD_POSE ronin/twin_blades right peak_step_deg=0.040 max_slip_deg=0.040 worst_tick=0 peak_chain3_step_deg=0.040 max_gap_mm=0.001 tip_error_mm=0.153 sweep_m=1.786
+SWORD_CUT3 ronin/twin_blades right active_peak_step_deg=0.040 edge_lead=0.802 positive=4/4
+SWORD_POSE ronin/twin_blades left peak_step_deg=0.040 max_slip_deg=0.040 worst_tick=0 peak_chain3_step_deg=0.040 max_gap_mm=0.001 tip_error_mm=0.139 sweep_m=1.228
+SWORD_SIM ronin/katana samples=220 sha256=5ff9a5692e4a6526eeea9b6b2f4d87b96901fd96a30d471801ee6cf1c30d4e5f
+SWORD_POSE ronin/katana right peak_step_deg=0.040 max_slip_deg=0.040 worst_tick=0 peak_chain3_step_deg=0.040 max_gap_mm=0.000 tip_error_mm=0.001 sweep_m=2.427
+SWORD_CUT3 ronin/katana right active_peak_step_deg=0.040 edge_lead=0.698 positive=6/6
+SWORD_SIM kagari/twin_blades samples=220 sha256=82030e8ca69d7674202dde8ef2b3553e285ed63655011e14fa1b89c3249d0048
+SWORD_POSE kagari/twin_blades right peak_step_deg=0.040 max_slip_deg=0.040 worst_tick=0 peak_chain3_step_deg=0.040 max_gap_mm=0.001 tip_error_mm=0.153 sweep_m=1.714
+SWORD_CUT3 kagari/twin_blades right active_peak_step_deg=0.040 edge_lead=0.686 positive=4/4
+SWORD_POSE kagari/twin_blades left peak_step_deg=0.040 max_slip_deg=0.040 worst_tick=1 peak_chain3_step_deg=0.040 max_gap_mm=0.001 tip_error_mm=0.139 sweep_m=1.153
+SWORD_SIM kagari/katana samples=220 sha256=5ff9a5692e4a6526eeea9b6b2f4d87b96901fd96a30d471801ee6cf1c30d4e5f
+SWORD_POSE kagari/katana right peak_step_deg=0.040 max_slip_deg=0.040 worst_tick=0 peak_chain3_step_deg=0.040 max_gap_mm=0.000 tip_error_mm=0.001 sweep_m=2.366
+SWORD_CUT3 kagari/katana right active_peak_step_deg=0.040 edge_lead=0.523 positive=6/6
+SWORD_GRIP_MOTION checks=56 failures=0 []

@@ -11,6 +11,11 @@ func _ready() -> void:
 	model = load(MODEL_PATH) as PackedScene
 	super._ready()
 
+func _make_animator() -> SkeletalAnimator:
+	var result := SuperheroAnimator.new()
+	result.phase_locked_lab_motion = true
+	return result
+
 func _bind_rig(instance: Node3D) -> void:
 	skeleton = instance.find_child("Skeleton3D", true, false) as Skeleton3D
 	animation_player = instance.find_child("AnimationPlayer", true, false) as AnimationPlayer

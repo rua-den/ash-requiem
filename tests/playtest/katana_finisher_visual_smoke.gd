@@ -227,7 +227,8 @@ func _three_lights() -> void:
 		_tap(KEY_J)
 		_check(await _wait_id(id), "%s light chain reaches %s" % [_skin, id])
 		await _frames(10)
-	_check(_model.animator.current_clip == FINISH_CLIP, "%s original third Light still uses finishing cut" % _skin)
+	var expected_clip: String = KagariR34Animator.VESPER_DOWN_CLIP if _model is KagariR34Model else FINISH_CLIP
+	_check(_model.animator.current_clip == expected_clip, "%s third Light plays its intended finisher" % _skin)
 	_tap(KEY_K)
 	_check(await _wait_id(LEGACY), "%s third Light still reaches original legacy Heavy" % _skin)
 	await _frames(5)

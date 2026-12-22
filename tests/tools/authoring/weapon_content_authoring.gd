@@ -864,7 +864,7 @@ func _build_whip() -> void:
 	var d := WeaponDef.new()
 	d.id = &"chain_whip"
 	d.launcher_pose = &"chain_snap"
-	d.display_name = "Gravechain"
+	d.display_name = "Mars"
 	d.epithet = "Chain of the Drowned Gallows"
 	d.lore = "Pulled from the gallows pit, its links still drag whatever they once hanged. It reaches far and lets nothing walk away."
 	d.element = &"none"

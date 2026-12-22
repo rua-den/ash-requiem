@@ -36,7 +36,7 @@ func _run() -> void:
 func _check_asset() -> void:
 	_check((_model as SuperheroCharacterModel).armor == null, "no second armor layer")
 	_check(_model.skeleton.get_bone_count() == 65, "R34 skeleton")
-	for bone: String in ["hand_r", "hand_l", "calf_r", "calf_l", "foot_r", "foot_l"]:
+	for bone: String in ["hand_r", "hand_l", "calf_r", "calf_l", "foot_r", "foot_l", "ball_r", "ball_l"]:
 		_check(_model.skeleton.find_bone(bone) >= 0, "anchor " + bone)
 		var probe := BoneAttachment3D.new()
 		probe.bone_name = bone
@@ -48,7 +48,8 @@ func _check_asset() -> void:
 		_check(mesh != null and mesh.get_blend_shape_count() == shapes[part], part + " morphs")
 	var clips := _model.animation_player
 	var target := clips.get_node(clips.root_node)
-	_check(clips.get_animation_list().size() == 57, "55 authored clips plus two derived cuts")
+	_check(clips.get_animation_list().size() == 58, "55 authored clips plus three derived cuts")
+	_check(clips.has_animation(KagariR34Animator.VESPER_DOWN_CLIP), "includes the Lab-sourced Vesper downstroke")
 	for key in clips.get_animation_list():
 		var motion := clips.get_animation(key)
 		var missing := 0
@@ -117,3 +118,14 @@ func _check_motion_and_gear() -> void:
 		_check(nock.distance_to(_bone_origin("hand_r")) <= 0.12, "draw hand on nock")
 	_key(KEY_K, false)
 	await _settle(40)
+
+
+func _expected_boot_mount(side: String) -> Vector3:
+	# R34 fits the MOON toe shell to the live ball joint with its measured
+	# rest seat; check the visible shell, not the former ankle-only pivot.
+	var skeleton := _model.skeleton
+	var ankle := skeleton.get_bone_global_rest(skeleton.find_bone("foot_" + side))
+	var ball := skeleton.get_bone_global_rest(skeleton.find_bone("ball_" + side))
+	var probe := _probes["ball_" + side] as BoneAttachment3D
+	var measured_seat := ankle.origin + Vector3(0.0, -0.012, 0.035)
+	return probe.global_transform * (ball.affine_inverse() * measured_seat)

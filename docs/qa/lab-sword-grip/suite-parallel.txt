@@ -1,0 +1,249 @@
+done  PASS  aerial_heavy_dive_smoke
+done  PASS  anim_smoke
+done  PASS  test_runner
+done  PASS  arena_integration_smoke
+done  PASS  arena_look_smoke
+done  PASS  anim_polish_smoke
+done  PASS  aerial_smoke
+done  PASS  arena_bounds_smoke
+done  PASS  aerial_route_20_smoke
+done  PASS  armor_kit_smoke
+done  PASS  arena_roster_smoke
+done  PASS  armor_readability_smoke
+done  PASS  armory_smoke
+done  PASS  bow_grip_smoke
+done  PASS  audio_smoke
+done  PASS  bow_pose_smoke
+done  PASS  camera_zoom_smoke
+done  PASS  chain_issen_smoke
+done  PASS  bow_smoke
+done  PASS  caster_smoke
+done  PASS  chain_issen_targeting_smoke
+done  PASS  camera_wall_smoke
+done  PASS  bow_teardown_smoke
+done  PASS  character_smoke
+done  PASS  character_stats_smoke
+done  PASS  display_smoke
+done  PASS  character_model_smoke
+done  PASS  editor_skill_tree_smoke
+done  PASS  elite_smoke
+done  PASS  bow_lock_smoke
+done  PASS  defense_timing_smoke
+done  PASS  enemy_fx_smoke
+done  PASS  enemy_model_smoke
+done  PASS  env_style_smoke
+done  PASS  enemy_grunt_smoke
+done  PASS  enemy_token_park_smoke
+done  PASS  feedback_smoke
+done  PASS  gauntlet_body_smoke
+done  PASS  enemy_wall_launch_smoke
+done  PASS  gauntlet_chain_smoke
+done  PASS  ground_buffer_window_smoke
+done  PASS  gear_fit_smoke
+done  PASS  guard_idle_skip_smoke
+done  PASS  guard_pose_smoke
+done  PASS  ground_combo_recovery_smoke
+done  PASS  encounter_smoke
+done  PASS  hair_smoke
+done  PASS  hud_hints_smoke
+done  PASS  hud_redraw_smoke
+done  PASS  deflect_owner_lifecycle_smoke
+done  PASS  held_sword_ready_smoke
+done  PASS  input_modifier_smoke
+done  PASS  input_conflict_smoke
+done  PASS  hud_pause_smoke
+done  PASS  input_chord_smoke
+done  PASS  issen_real_smoke
+done  PASS  issen_simulation_clock_smoke
+done  PASS  issen_smoke
+done  PASS  jump_smoke
+done  PASS  kagari_r34_smoke
+done  PASS  kane_graphite_equipped_smoke
+done  PASS  intro_gate_smoke
+done  PASS  kane_character_smoke
+done  PASS  lab_r34_motion_smoke
+done  PASS  katana_finisher_visual_smoke
+done  PASS  katana_ground_endings_smoke
+done  PASS  leg_drive_smoke
+done  PASS  lab_ranged_fit_smoke
+done  PASS  lab_range_smoke
+done  PASS  light_combo_anim_smoke
+done  PASS  loading_screen_smoke
+done  PASS  launcher_pose_smoke
+done  PASS  ground_layout_smoke
+done  PASS  menu_hero_smoke
+done  PASS  loadout_smoke
+done  PASS  moon_mounts_smoke
+done  PASS  orphan_leak_smoke
+done  PASS  move_blocked_smoke
+done  PASS  pad_pause_smoke
+done  PASS  options_smoke
+done  PASS  pause_input_regression_smoke
+done  PASS  player_weapons_smoke
+done  PASS  player_mechanics_smoke
+done  PASS  perf_enemy_pool_smoke
+done  PASS  readability_smoke
+done  PASS  playtest_auto_log_smoke
+done  PASS  run_records_smoke
+done  PASS  run_end_smoke
+done  PASS  playtest_ux_flow_smoke
+done  PASS  select_lazy_preview_smoke
+done  PASS  shell_smoke
+done  PASS  skill_tree_pyre_smoke
+done  PASS  skill_tree_smoke
+done  FAIL  show_fps_smoke
+done  PASS  flow_sweep_smoke
+done  PASS  skill_tree_vigil_smoke
+done  PASS  skill_tree_ui_smoke
+done  PASS  souls_smoke
+done  PASS  skill_tree_economy_smoke
+done  PASS  skin_smoke
+done  PASS  stats_smoke
+done  PASS  status_effects_smoke
+done  PASS  style_smoke
+done  PASS  status_process_gate_smoke
+done  PASS  p5_precision_balance_smoke
+done  PASS  tutorial_elite_layout_smoke
+done  PASS  skill_tree_vow_smoke
+done  PASS  trail_order_smoke
+done  PASS  sword_grip_motion_smoke
+done  PASS  target_lock_smoke
+done  PASS  user_config_isolation_smoke
+done  PASS  visual_smoke
+done  PASS  weapon_containment_smoke
+done  PASS  weapon_content_smoke
+done  PASS  tutorial_exit_smoke
+done  PASS  weapon_smoke
+done  PASS  tutorial_smoke
+done  PASS  weapon_motion_smoke
+done  PASS  weapon_switch_smoke
+done  PASS  wind_trail_smoke
+done  PASS  weapon_visual_smoke
+done  PASS  skill_tree_edge_smoke
+PASS  test_runner                exit=0    script_errors=0    35.5s
+PASS  aerial_heavy_dive_smoke    exit=0    script_errors=0     9.9s
+PASS  aerial_route_20_smoke      exit=0    script_errors=0    47.4s
+PASS  aerial_smoke               exit=0    script_errors=0    45.3s
+PASS  anim_polish_smoke          exit=0    script_errors=0    45.0s
+PASS  anim_smoke                 exit=0    script_errors=0    17.0s
+PASS  arena_bounds_smoke         exit=0    script_errors=0    36.0s
+PASS  arena_integration_smoke    exit=0    script_errors=0    23.8s
+PASS  arena_look_smoke           exit=0    script_errors=0     6.9s
+PASS  arena_roster_smoke         exit=0    script_errors=0     8.8s
+PASS  armor_kit_smoke            exit=0    script_errors=0     5.7s
+PASS  armor_readability_smoke    exit=0    script_errors=0     8.8s
+PASS  armory_smoke               exit=0    script_errors=0    18.0s
+PASS  audio_smoke                exit=0    script_errors=0    27.4s
+PASS  bow_grip_smoke             exit=0    script_errors=0    21.6s
+PASS  bow_lock_smoke             exit=0    script_errors=0    91.8s
+PASS  bow_pose_smoke             exit=0    script_errors=0    25.8s
+PASS  bow_smoke                  exit=0    script_errors=0    39.2s
+PASS  bow_teardown_smoke         exit=0    script_errors=0    44.5s
+PASS  camera_wall_smoke          exit=0    script_errors=0    36.5s
+PASS  camera_zoom_smoke          exit=0    script_errors=0     3.4s
+PASS  caster_smoke               exit=0    script_errors=0    19.8s
+PASS  chain_issen_smoke          exit=0    script_errors=0     9.8s
+PASS  chain_issen_targeting_smoke exit=0    script_errors=0    16.2s
+PASS  character_model_smoke      exit=0    script_errors=0    32.6s
+PASS  character_smoke            exit=0    script_errors=0    16.9s
+PASS  character_stats_smoke      exit=0    script_errors=0    14.1s
+PASS  defense_timing_smoke       exit=0    script_errors=0    38.1s
+PASS  deflect_owner_lifecycle_smoke exit=0    script_errors=0   113.2s
+PASS  display_smoke              exit=0    script_errors=0     9.1s
+PASS  editor_skill_tree_smoke    exit=0    script_errors=0    13.4s
+PASS  elite_smoke                exit=0    script_errors=0    18.3s
+PASS  encounter_smoke            exit=0    script_errors=0    83.6s
+PASS  enemy_fx_smoke             exit=0    script_errors=0    13.6s
+PASS  enemy_grunt_smoke          exit=0    script_errors=0    22.0s
+PASS  enemy_model_smoke          exit=0    script_errors=0    15.8s
+PASS  enemy_token_park_smoke     exit=0    script_errors=0    19.6s
+PASS  enemy_wall_launch_smoke    exit=0    script_errors=0    32.0s
+PASS  env_style_smoke            exit=0    script_errors=0     4.9s
+PASS  feedback_smoke             exit=0    script_errors=0     6.0s
+PASS  flow_sweep_smoke           exit=0    script_errors=0   197.2s
+PASS  gauntlet_body_smoke        exit=0    script_errors=0    10.7s
+PASS  gauntlet_chain_smoke       exit=0    script_errors=0     9.9s
+PASS  gear_fit_smoke             exit=0    script_errors=0    17.2s
+PASS  ground_buffer_window_smoke exit=0    script_errors=0    10.5s
+PASS  ground_combo_recovery_smoke exit=0    script_errors=0    27.4s
+PASS  ground_layout_smoke        exit=0    script_errors=0   107.8s
+PASS  guard_idle_skip_smoke      exit=0    script_errors=0     6.0s
+PASS  guard_pose_smoke           exit=0    script_errors=0     6.7s
+PASS  hair_smoke                 exit=0    script_errors=0     6.1s
+PASS  held_sword_ready_smoke     exit=0    script_errors=0    17.2s
+PASS  hud_hints_smoke            exit=0    script_errors=0     4.5s
+PASS  hud_pause_smoke            exit=0    script_errors=0    18.0s
+PASS  hud_redraw_smoke           exit=0    script_errors=0     5.3s
+PASS  input_chord_smoke          exit=0    script_errors=0    12.5s
+PASS  input_conflict_smoke       exit=0    script_errors=0     3.1s
+PASS  input_modifier_smoke       exit=0    script_errors=0     2.3s
+PASS  intro_gate_smoke           exit=0    script_errors=0    27.6s
+PASS  issen_real_smoke           exit=0    script_errors=0    10.5s
+PASS  issen_simulation_clock_smoke exit=0    script_errors=0    11.3s
+PASS  issen_smoke                exit=0    script_errors=0    10.6s
+PASS  jump_smoke                 exit=0    script_errors=0     8.7s
+PASS  kagari_r34_smoke           exit=0    script_errors=0    10.0s
+PASS  kane_character_smoke       exit=0    script_errors=0    12.1s
+PASS  kane_graphite_equipped_smoke exit=0    script_errors=0     6.3s
+PASS  katana_finisher_visual_smoke exit=0    script_errors=0    12.8s
+PASS  katana_ground_endings_smoke exit=0    script_errors=0    14.8s
+PASS  lab_r34_motion_smoke       exit=0    script_errors=0     7.4s
+PASS  lab_range_smoke            exit=0    script_errors=0    27.0s
+PASS  lab_ranged_fit_smoke       exit=0    script_errors=0    17.4s
+PASS  launcher_pose_smoke        exit=0    script_errors=0    31.3s
+PASS  leg_drive_smoke            exit=0    script_errors=0     8.1s
+PASS  light_combo_anim_smoke     exit=0    script_errors=0    10.0s
+PASS  loading_screen_smoke       exit=0    script_errors=0    17.1s
+PASS  loadout_smoke              exit=0    script_errors=0    16.1s
+PASS  menu_hero_smoke            exit=0    script_errors=0    14.5s
+PASS  moon_mounts_smoke          exit=0    script_errors=0     6.7s
+PASS  move_blocked_smoke         exit=0    script_errors=0    18.1s
+PASS  options_smoke              exit=0    script_errors=0    21.1s
+PASS  orphan_leak_smoke          exit=0    script_errors=0     8.9s
+PASS  p5_precision_balance_smoke exit=0    script_errors=0    75.0s
+PASS  pad_pause_smoke            exit=0    script_errors=0    14.1s
+PASS  pause_input_regression_smoke exit=0    script_errors=0    13.5s
+PASS  perf_enemy_pool_smoke      exit=0    script_errors=0    22.2s
+PASS  player_mechanics_smoke     exit=0    script_errors=0    13.6s
+PASS  player_weapons_smoke       exit=0    script_errors=0     6.7s
+PASS  playtest_auto_log_smoke    exit=0    script_errors=0    17.7s
+PASS  playtest_ux_flow_smoke     exit=0    script_errors=0    24.0s
+PASS  readability_smoke          exit=0    script_errors=0     7.4s
+PASS  run_end_smoke              exit=0    script_errors=0     8.6s
+PASS  run_records_smoke          exit=0    script_errors=0     4.2s
+PASS  select_lazy_preview_smoke  exit=0    script_errors=0     9.2s
+PASS  shell_smoke                exit=0    script_errors=0     9.9s
+FAIL  show_fps_smoke             exit=1    script_errors=0    14.4s
+      FAIL cold-process FPS sampling recovers from a long frame without a burst: Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+      FAIL after a 950 ms frame, first two samples remain spaced (got 3 ms)
+      show_fps checks=27 failures=1 ["cold-process FPS sampling recovers from a long frame without a burst: Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nFAIL after a 950 ms frame
+PASS  skill_tree_economy_smoke   exit=0    script_errors=0    18.7s
+PASS  skill_tree_edge_smoke      exit=0    script_errors=0   107.7s
+PASS  skill_tree_pyre_smoke      exit=0    script_errors=0     2.4s
+PASS  skill_tree_smoke           exit=0    script_errors=0     5.3s
+PASS  skill_tree_ui_smoke        exit=0    script_errors=0     5.0s
+PASS  skill_tree_vigil_smoke     exit=0    script_errors=0     4.2s
+PASS  skill_tree_vow_smoke       exit=0    script_errors=0    15.7s
+PASS  skin_smoke                 exit=0    script_errors=0     6.6s
+PASS  souls_smoke                exit=0    script_errors=0     2.8s
+PASS  stats_smoke                exit=0    script_errors=0     4.1s
+PASS  status_effects_smoke       exit=0    script_errors=0     5.2s
+PASS  status_process_gate_smoke  exit=0    script_errors=0     4.2s
+PASS  style_smoke                exit=0    script_errors=0     1.6s
+PASS  sword_grip_motion_smoke    exit=0    script_errors=0     8.5s
+PASS  target_lock_smoke          exit=0    script_errors=0     8.4s
+PASS  trail_order_smoke          exit=0    script_errors=0     5.8s
+PASS  tutorial_elite_layout_smoke exit=0    script_errors=0     2.1s
+PASS  tutorial_exit_smoke        exit=0    script_errors=0    12.8s
+PASS  tutorial_smoke             exit=0    script_errors=0    13.1s
+PASS  user_config_isolation_smoke exit=0    script_errors=0     2.6s
+PASS  visual_smoke               exit=0    script_errors=0     2.8s
+PASS  weapon_containment_smoke   exit=0    script_errors=0     3.1s
+PASS  weapon_content_smoke       exit=0    script_errors=0     6.3s
+PASS  weapon_motion_smoke        exit=0    script_errors=0     7.7s
+PASS  weapon_smoke               exit=0    script_errors=0     5.4s
+PASS  weapon_switch_smoke        exit=0    script_errors=0     3.7s
+PASS  weapon_visual_smoke        exit=0    script_errors=0     5.1s
+PASS  wind_trail_smoke           exit=0    script_errors=0     3.3s
+
+121/122 passed  (jobs=6, wall 454s)
