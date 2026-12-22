@@ -592,7 +592,9 @@ func _on_player_damaged(result: Variant = null) -> void:
 	if result is Dictionary and str(result.get("outcome", result.get("result", ""))) == "perfect_guard" and hud != null and hud.has_method("flash"):
 		hud.flash("PERFECT GUARD!", 0.9)
 		if _campaign_route != null and _campaign_route.run.has_entitlement("Veyr.CrackedBell"):
-			AudioDirector.play("issen_ring", {"pitch": 1.4, "db": -8.0})
+			var audio := get_tree().root.get_node_or_null("AudioDirector")
+			if audio != null:
+				audio.call("play", "issen_ring", {"pitch": 1.4, "db": -8.0})
 
 func _on_player_died() -> void:
 	dead = true

@@ -67,7 +67,9 @@ func play(arena: Node3D, terrain: Layout, opponent: Node3D) -> void:
 	kneel.tween_property(medal, "global_position", hero.global_position + Vector3.UP, 1.9).set_delay(1.8)
 	kneel.tween_property(medal, "rotation:y", TAU, 2.6).set_delay(1.4)
 	kneel.tween_property(medal, "scale", Vector3.ONE * 0.01, 0.45).set_delay(3.8)
-	AudioDirector.play("issen_ring", {"pitch": 0.65})
+	var audio := get_tree().root.get_node_or_null("AudioDirector")
+	if audio != null:
+		audio.call("play", "issen_ring", {"pitch": 0.65})
 
 func _pose(rotation: Quaternion, rig: Skeleton3D, index: int) -> void:
 	rig.set_bone_pose_rotation(index, rotation)
