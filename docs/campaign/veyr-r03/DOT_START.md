@@ -4,6 +4,10 @@
 
 ## 1. Nhận việc
 
+**Luôn chạy audit tại mục 0 của [DOT_PROMPT.md](DOT_PROMPT.md) trước.** Khi đọc lại lệnh, OC hiện tại tiếp tục cùng team, worktree và SHA. Không setup lại, chạy lại M0, tạo team thứ hai hay merge main vào cây đang sửa. Nếu chuyển từ Dot sang Codex phải xác nhận bàn giao. CODEX_LEAN chỉ áp dụng khi chủ dự án chọn rõ.
+
+Các bước khởi tạo sau chỉ áp dụng cho lượt mới đã xác nhận, không áp dụng để resume.
+
 - Lấy HEAD của `origin/docs/veyr-r03` có file này, ghi SHA đầy đủ tại M0. `4f463f0` là mốc audit cũ, không checkout nó để triển khai. So với main mới nhất. Dùng clone riêng sạch để tích hợp tài liệu vào local main mới nhất qua orchestrator, không thay đổi main trên remote, không reset công việc có sẵn. Nếu đã có nhánh công việc, kiểm tra lịch sử và tiếp tục phần chưa xong. Bàn giao duy nhất `work/veyr-r03-integration` tại SHA đã test. Chỉ push nhánh tích hợp khi chủ dự án đã cho phép trong lệnh giao việc. Không push nhánh con, không tự merge remote main.
 - Đọc ash-dev nếu có, chạy M0. Chốt tên resource, ID, đường dẫn, chủ file, tín hiệu và test trước khi chia việc. Mỗi worker có worktree riêng, bắt đầu bằng `git merge main` từ local main đã đồng bộ trong clone riêng. Không sửa cùng scene hay file đăng ký. Nếu thiếu khả năng tạo worktree, làm tuần tự phần ghi trên cùng cây và giao kiểm tra chỉ đọc.
 
