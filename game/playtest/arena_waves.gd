@@ -19,8 +19,6 @@ func advance(delta: float) -> void:
 	var grunts: Array = _arena.grunts
 	if runner != null:
 		for kind in runner.advance(delta, grunts.size()):
-			if _arena._campaign_route != null and _arena._campaign_route.spawn_special(kind):
-				continue
 			_arena._spawn_grunt(scene_for(kind))
 		return
 	if grunts.is_empty():

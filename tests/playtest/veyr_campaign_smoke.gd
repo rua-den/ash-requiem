@@ -2,6 +2,7 @@ extends SmokeBase
 ## F5 keyboard entry plus real authored encounter end/defeat transitions. The
 ## receiver fixture supplies decisive hits; this does not measure human run time.
 
+const Journey := preload("res://tests/playtest/support/veyr_journey.gd")
 var _records_path := ""
 var _profile_before: PackedByteArray
 var _records_before: PackedByteArray
@@ -89,6 +90,7 @@ func _chapter_hint_fits(results: AshResultsScreen, expected: String) -> bool:
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	IsolatedUserConfig.begin("veyr_campaign")
+	VeyrChapter.save_path = "user://iso_veyr_campaign_%d.cfg" % OS.get_process_id()
 	_records_path = RunRecords.config_path
 	RunRecords.config_path = "user://iso_veyr_campaign_records.cfg"
 	var profile := SkillProfile.new()
@@ -148,14 +150,14 @@ func _run() -> void:
 	_check(current_scene == intro and intro.beat == 1 and intro.panel_index == 0, "Replay restarts only the active Awakening")
 	await _gui_key(KEY_ESCAPE)
 	var arena := await _scene(VeyrChapter.MAP_ONE_SCENE, intro_id)
-	_check(arena != null and arena.ready_ok and PlaytestSession.is_campaign() and arena.runner != null,
+	_check(arena != null and arena.ready_ok and PlaytestSession.is_campaign() and arena._campaign_route != null,
 		"Skipping Awakening enters the real Stage 1 arena")
-	if arena == null or arena.runner == null:
+	if arena == null or arena._campaign_route == null:
 		_quit_clean()
 		return
-	_check(arena.encounter.id == VeyrChapter.ID and arena.encounter.waves.size() == 1
+	_check(arena.encounter.id == VeyrChapter.ID and arena.runner == null and arena._campaign_route.run.opening_complete
 		and not arena.training and not SkillRuntime.active() and not PlaytestSession.intro_seen and VowRun.ids().is_empty(),
-		"Chapter reuses one authored wave without coach or ranked systems")
+		"Chapter uses the authored group director without coach or ranked systems")
 	var entry := _entry_snapshot(arena)
 	var blade: WeaponDef = arena.player.weapon_loadout.slots[0]
 	var body := arena.player.get_node_or_null("Motor/Body/CharModel") as SuperheroCharacterModel
@@ -172,9 +174,15 @@ func _run() -> void:
 	# clear simultaneous adds before authored delays. No missing spawns or false clears.
 	arena._on_encounter_completed()
 	_check(not arena.finished and arena.has_node("CampaignMapOne"), "The causeway cannot be cleared without enemy deaths")
-	await _clear_until(arena, 3)
-	_check(is_instance_valid(arena) and arena.kills == 3 and not arena.results.visible,
-		"Three actual opponents open the crossing without an early Chapter Complete")
+	var journey := Journey.new(self, arena, _check)
+	if not await journey.approach() or not await journey.branch("A") or not await journey.court():
+		_quit_clean()
+		return
+	_check(arena.kills == 21 and not arena.results.visible and not arena.finished,
+		"Map I waits for deliberate arch entry after the Heavy")
+	if not await journey.use("map_exit"):
+		_quit_clean()
+		return
 	var second_path := "res://game/campaign/maps/map_two.tscn"
 	var second := await _scene(second_path)
 	_check(second != null and second.ready_ok and second.campaign_stage == 2 and second.encounter.id == &"veyr_02"
@@ -183,14 +191,17 @@ func _run() -> void:
 		_quit_clean()
 		return
 	var second_entry := _entry_snapshot(second)
-	await _clear_until(second, 3)
+	journey = Journey.new(self, second, _check)
+	if not await journey.forge(false):
+		_quit_clean()
+		return
 	for i in 250:
 		if not second.grunts.is_empty() and second.grunts[0].has_meta(&"campaign_boss_id"):
 			break
 		await physics_frame
 	var boss: Node = second.grunts[0] if not second.grunts.is_empty() else null
 	_check(boss is AshElite and boss.get_meta(&"campaign_boss_id", &"") == &"varkhan"
-		and second.kills == 3 and not second.finished, "Two guards and the caster are dead before the one named boss arrives")
+		and second.kills == 12 and not second.finished, "05e and manual red door precede the one named boss")
 	if boss == null or not boss.has_meta(&"campaign_boss_id"):
 		_quit_clean()
 		return
@@ -200,13 +211,16 @@ func _run() -> void:
 	(boss as Node3D).global_position.y = -50.0
 	second._enforce_bounds()
 	_check(second.grunts.has(boss) and boss_hp.health == hp_before_fall and boss_hp.max_health == 560.0
-		and (boss as Node3D).global_position.y > -1.0 and second.kills == 3 and not second.finished,
+		and (boss as Node3D).global_position.y > -1.0 and second.kills == 12 and not second.finished,
 		"Boss ring-out recovers the same live opponent, never HP, kills or victory")
-	await _clear_until(second, 4)
+	await _clear_until(second, 13)
+	_check(second._campaign_route.run.chapter_complete and not second.results.visible,
+		"The real boss grants the seal before the skippable presentation")
+	second._campaign_route._finish_outro()
 	for i in 8: await process_frame
 	_check(second.results.visible and second._last_summary.get("outcome") == "VICTORY"
-		and second.results.title_label.text == AshUiTheme.spaced("CHAPTER COMPLETE") and second._last_summary.get("kills") == 7,
-		"Only defeating Varkhan completes the chapter, with seven kills across two maps")
+		and second.results.title_label.text == AshUiTheme.spaced("CHAPTER COMPLETE") and second._last_summary.get("kills") == 34,
+		"Only defeating Varkhan completes the chapter, with 34 unique kills across two maps")
 	if not second.results.visible:
 		_quit_clean()
 		return
@@ -237,7 +251,10 @@ func _run() -> void:
 	if arena == null:
 		_quit_clean()
 		return
-	await _clear_until(arena,3)
+	journey = Journey.new(self, arena, _check)
+	if not await journey.cross():
+		_quit_clean()
+		return
 	arena = await _scene(second_path)
 	if arena == null:
 		_check(false, "Replayed Map I crosses into the Bellfoundry")
@@ -250,7 +267,7 @@ func _run() -> void:
 		and arena.results.retry_button.text == "RETRY" and _still_unmodified(),
 		"Defeat exposes Retry but records no awards")
 	_check(arena.results.title_label.text == AshUiTheme.spaced("DEFEAT")
-		and _chapter_hint_fits(arena.results, "Retry restarts Map II: Bellfoundry at full health."),
+		and _chapter_hint_fits(arena.results, "Retry at CP1 in Map II: Bellfoundry with full health."),
 		"Map II defeat explains this map's Retry and is not a chapter clear")
 	if not arena.results.visible:
 		_quit_clean()
@@ -260,7 +277,7 @@ func _run() -> void:
 	await _gui_key(KEY_S)
 	await _gui_key(KEY_ENTER)
 	arena = await _scene(second_path, defeated_id)
-	_check(arena != null and _entry_snapshot(arena) == second_entry, "Map II defeat retries only Map II with fresh health, adds and zero stage kills")
+	_check(arena != null and _entry_snapshot(arena) == second_entry, "Map II defeat retries the Map II entry with fresh health and zero stage kills")
 	if arena == null:
 		_quit_clean()
 		return
@@ -275,6 +292,17 @@ func _run() -> void:
 	if menu == null:
 		_quit_clean()
 		return
+	# The menu restores the last committed region. A fresh fixture exercises both fallback movies.
+	menu._on_campaign()
+	var resumed := await _scene(second_path)
+	_check(resumed != null and resumed._campaign_route.run.current_map == 2
+		and resumed._campaign_route.run.checkpoint == "CP1", "Menu resumes Bellfoundry after a new load")
+	if resumed == null:
+		_quit_clean()
+		return
+	_check(VeyrChapter.replay(), "Clean replay fixture retains entitlements")
+	change_scene_to_file(PlaytestSession.MENU_SCENE)
+	menu = await _scene(PlaytestSession.MENU_SCENE)
 	intro = await _enter_intro(menu)
 	if intro == null:
 		_quit_clean()
@@ -313,7 +341,7 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 	_check(arena.results.visible and arena.results.title_label.text == AshUiTheme.spaced("DEFEAT")
-		and _chapter_hint_fits(arena.results, "Retry restarts Map I: Veyr Causeway at full health."),
+		and _chapter_hint_fits(arena.results, "Retry at CP0 in Map I: Veyr Causeway with full health."),
 		"Map I defeat explains this map's Retry without marking a win")
 	OS.delay_msec(650)
 	await _gui_key(KEY_ENTER)
@@ -344,6 +372,10 @@ func _run() -> void:
 	_quit_clean()
 
 func _quit_clean() -> void:
+	if FileAccess.file_exists(VeyrChapter.save_path):
+		DirAccess.remove_absolute(VeyrChapter.save_path)
+	VeyrChapter.reset_opening()
+	VeyrChapter.save_path = VeyrChapter.Run.DEFAULT_SAVE_PATH
 	if FileAccess.file_exists(RunRecords.config_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RunRecords.config_path))
 	RunRecords.config_path = _records_path

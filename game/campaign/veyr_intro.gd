@@ -57,6 +57,8 @@ var _chapter: Label
 var _bar_frame: MarginContainer
 
 func _ready() -> void:
+	if VeyrChapter.run != null and VeyrChapter.run.opening_films == 1:
+		beat = Beat.AWAKENING
 	AudioDirector.set_theme("", 0.2) # leave room for the voiced mix, not the menu music
 	_build()
 	_replay()
@@ -222,6 +224,10 @@ func _advance_beat() -> void:
 	_finish_beat.call_deferred()
 
 func _finish_beat() -> void:
+	if VeyrChapter.run != null and not VeyrChapter.run.mark_opening_film_seen(beat + 1):
+		_transitioning = false
+		_chapter.text = "SAVE FAILED  /  SKIP TO RETRY"
+		return
 	if beat == Beat.VEYR:
 		beat = Beat.AWAKENING
 		_transitioning = false

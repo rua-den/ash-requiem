@@ -1,0 +1,257 @@
+extends RefCounted
+## Runtime boundary between durable campaign IDs and transient pooled enemies.
+const Run := preload("res://game/campaign/veyr/logic/run.gd")
+const SCENES := {
+	"G": "res://game/enemy/grunt.tscn",
+	"C": "res://game/enemy/caster/caster.tscn",
+	"S": "res://game/campaign/veyr/logic/shield.tscn",
+	"H": "res://game/campaign/veyr/logic/heavy.tscn",
+	"V": "res://game/campaign/veyr/logic/boss.tscn",
+}
+const HAZARD := "res://game/campaign/veyr/logic/hammer_hazard.gd"
+
+var _arena: Node3D
+var _layout: Node3D
+var _run: Run
+var _batch: Array[Dictionary] = []
+var _frames := 0
+var _reverse := false
+var _leaving := false
+var _hazard: Node3D
+var _shield_wait := false
+var _demonstrating := false
+var _limit: StaticBody3D
+var _scene: Dictionary[String, PackedScene] = {}
+var error := ""
+var boss: Node3D
+var _groups: Array[String]
+var _previous: Vector3
+
+func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
+	_arena = arena
+	_layout = terrain
+	_run = state
+	_groups = Run.DATA.groups_on_map(state.current_map)
+	_previous = arena.player.motor.global_position
+	error = Run.DATA.validate()
+	for id in _groups:
+		if not terrain.point(id).is_finite():
+			error = "Missing group marker " + id
+		for actor in state.actors(id):
+			if not terrain.point(actor.id).is_finite():
+				error = "Missing spawn marker " + actor.id
+			var kind: String = actor.kind
+			if not _scene.has(kind) and ResourceLoader.exists(SCENES[kind]):
+				_scene[kind] = load(SCENES[kind]) as PackedScene
+	if state.current_map == 2:
+		if ResourceLoader.exists(HAZARD):
+			_hazard = load(HAZARD).new()
+			arena.add_child(_hazard)
+			_hazard.configure(arena.player, terrain.point("05b") + Vector3.FORWARD * 4.0, Vector2(3.5, 6.0))
+			_hazard.demo_finished.connect(_begin_live)
+		else:
+			error = "Missing foundry hazard"
+	if not error.is_empty():
+		push_error(error)
+
+func tick(foot: Vector3) -> void:
+	if not error.is_empty():
+		return
+	if _run.active_group.is_empty():
+		_check_entry(foot)
+	else:
+		_check_retreat(foot)
+	_previous = foot
+	if _run.active_group.is_empty():
+		return
+	if not _demonstrating:
+		_advance_batch()
+	var bolts := 0
+	for child in _arena.get_children():
+		if child is AshCasterBolt and not child.is_queued_for_deletion():
+			bolts += 1
+	_arena.director.reserved_threats = bolts
+
+func _check_entry(foot: Vector3) -> void:
+	for id in _groups:
+		if _run.cleared_groups.has(id):
+			continue
+		var backwards := foot.z > _previous.z and id.left(1) in ["A", "B"]
+		var threshold: Vector3 = _layout.point(id + "_reverse" if backwards else id)
+		var offset := foot - threshold
+		if absf(offset.y) > 3.2:
+			continue
+		if id == "K":
+			if absf(offset.z) > 5.0 or foot.x < threshold.x or _previous.x >= threshold.x:
+				continue
+		else:
+			var width := 5.0 if id.left(1) in ["A", "B"] else 11.0
+			if id == "04a":
+				width = 20.0
+			if absf(offset.x) > width:
+				continue
+			if backwards:
+				if _previous.z >= threshold.z or foot.z < threshold.z:
+					continue
+			elif _previous.z <= threshold.z or foot.z > threshold.z:
+				continue
+		if _run.group_state(id, backwards) != "ready":
+			continue
+		for actor in _run.actors(id):
+			if _scene.get(actor.kind) == null:
+				error = "Missing campaign scene " + actor.kind
+				push_error(error)
+				return
+		if _run.activate(id, backwards):
+			_begin(id, backwards)
+			return
+
+func _begin(id: String, backwards: bool) -> void:
+	_reverse = backwards
+	_leaving = false
+	_frames = 0
+	_batch = _run.actors(id)
+	_guard_far_edge(id, backwards)
+	_arena.wave = _run.cleared_groups.size() + 1
+	_arena.player.begin_wave()
+	_arena.souls.begin_wave()
+	_arena.director.reset()
+	_arena.director.max_attackers = 1 if id in ["01a", "01b", "A1", "B1", "05a", "05b", "05d", "06"] else 2
+	if id == "05b":
+		_demonstrating = true
+		_hazard.start_demo()
+	elif id == "05d":
+		_batch.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.kind == "S" and b.kind != "S")
+	elif id == "06":
+		_arena.hud.flash("VARKHAN  /  STEP ASIDE ON THE RUSH  ·  CLEAR THE RING", 3.0)
+
+## Keep the next trigger ahead of the player while combat is live. The
+## approach stays open for retreat, including the reverse route from court.
+func _guard_far_edge(id: String, backwards: bool) -> void:
+	if id in ["K", "06"]:
+		return
+	var at: Vector3 = _layout.point(id if backwards else id + "_reverse")
+	var width := 9.0 if id.left(1) in ["A", "B"] else 18.0
+	if id in ["02b", "04a"]:
+		width = 42.0
+	if id == "02b":
+		at.z += 0.2
+	_limit = StaticBody3D.new()
+	_limit.name = "EngagementLimit"
+	_limit.position = at
+	var barrier := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(width, 8.0, 0.1)
+	barrier.shape = shape
+	barrier.position.y = 2.0
+	_limit.add_child(barrier)
+	var band := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(width, 0.08, 0.05)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("#ed7856")
+	band.mesh = mesh
+	band.material_override = mat
+	band.position.y = 0.24
+	_limit.add_child(band)
+	_arena.add_child(_limit)
+	_arena.camera_rig.occlusion_excludes.append(_limit.get_rid())
+
+func _begin_live() -> void:
+	if _run.active_group == "05b":
+		_demonstrating = false
+		_hazard.start_live()
+
+func _advance_batch() -> void:
+	if _batch.is_empty() or _shield_wait:
+		return
+	if _frames > 0:
+		_frames -= 1
+		return
+	var actor: Dictionary = _batch.pop_front()
+	var group := _run.active_group
+	var at: Vector3 = _layout.point(actor.id)
+	if _reverse:
+		# Reflect the authored order so the back line does not ambush Kane on entry.
+		at.z = _layout.point(group).z + _layout.point(group + "_reverse").z - at.z
+	var body: Node3D = _arena._spawn_grunt(_scene[actor.kind], at)
+	if body == null or not _run.register_spawn(actor.id, _run.active_attempt):
+		error = "Unregistered campaign spawn " + actor.id
+		push_error(error)
+		return
+	body.set_meta(&"veyr_actor", actor.id)
+	body.set_meta(&"veyr_attempt", _run.active_attempt)
+	body.set_meta(&"veyr_spawn", at)
+	body.set_meta(&"veyr_ground", at.y)
+	if body.has_meta(&"teaching_cover"):
+		body.remove_meta(&"teaching_cover")
+	if group in ["A1", "05a"]:
+		body.set_meta(&"teaching_cover", _layout.point("pillar_a" if group == "A1" else "pillar_forge"))
+	if actor.kind == "V":
+		boss = body
+	elif group == "05d" and actor.kind == "S":
+		_shield_wait = true
+		body.opening_bash_resolved.connect(_release_guards.bind(_run.active_attempt), CONNECT_ONE_SHOT)
+	_frames = 0
+	if group == "B2":
+		_frames = 47 if _batch.size() == 2 else 23
+	elif group == "05d" and actor.kind == "G":
+		_frames = 19
+
+func _release_guards(attempt: int) -> void:
+	if attempt == _run.active_attempt:
+		_shield_wait = false
+
+func _check_retreat(foot: Vector3) -> void:
+	var id := _run.active_group
+	var origin: Vector3 = _layout.point(id)
+	var delta := foot - origin
+	var back: float = delta.z if not _reverse else _layout.point(id + "_reverse").z - foot.z
+	if id == "K":
+		back = -delta.x
+	if back > 3.0 and not _leaving:
+		_arena.hud.flash("LEAVING COMBAT  /  UNFINISHED GROUP WILL RESET", 1.2)
+	_leaving = back > 3.0
+	if back > (5.0 if id == "K" else 7.0) or absf(delta.y) > 5.0:
+		retreat()
+
+func retreat() -> void:
+	if not _run.retreat():
+		return
+	for enemy in _arena.grunts.duplicate():
+		_arena.director.unregister(enemy)
+		_arena.despawn_enemy(enemy)
+	boss = null
+	_cleanup()
+
+func _cleanup() -> void:
+	if is_instance_valid(_limit):
+		_arena.camera_rig.occlusion_excludes.erase(_limit.get_rid())
+		_limit.collision_layer = 0
+		_limit.queue_free()
+		_limit = null
+	for child in _arena.get_children():
+		if child is AshCasterBolt:
+			child.set_physics_process(false)
+			child.queue_free()
+	_arena.director.reset()
+	_arena.director.reserved_threats = 0
+	_batch.clear()
+	_shield_wait = false
+	_demonstrating = false
+	if _hazard != null:
+		_hazard.stop()
+
+func note_death(body: Node) -> Dictionary:
+	var actor: String = body.get_meta(&"veyr_actor", "")
+	var attempt: int = body.get_meta(&"veyr_attempt", -1)
+	if actor == Run.BOSS_ACTOR and (body != boss or not body.is_in_group(&"campaign_boss")):
+		return {"accepted": false, "error": OK}
+	var result := _run.record_death(actor, attempt)
+	if result.accepted:
+		if _shield_wait:
+			_release_guards(attempt)
+		if result.group_cleared:
+			_cleanup()
+	return result

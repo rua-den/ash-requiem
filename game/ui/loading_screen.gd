@@ -40,7 +40,7 @@ static func should_show() -> bool:
 	return DisplayServer.get_name() != "headless"
 
 static func _destination() -> String:
-	return VeyrChapter.MAP_ONE_SCENE if PlaytestSession.is_campaign() else PlaytestSession.ARENA_SCENE
+	return VeyrChapter.destination() if PlaytestSession.is_campaign() else PlaytestSession.ARENA_SCENE
 
 ## Menu hand-off: loading screen when visible, otherwise straight to the arena.
 static func enter_arena(tree: SceneTree) -> void:

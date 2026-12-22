@@ -160,8 +160,11 @@ func _ready() -> void:
 	player = player_scene.instantiate()
 	add_child(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
+	if _campaign_route != null:
+		_last_safe = _campaign_route.place_player(motor)
 	if camera_rig != null and camera_rig.has_method("bind_anchors") and motor != null:
-		camera_rig.bind_anchors(motor, null, 0.0)
+		camera_rig.follow_terrain = _campaign_route != null
+		camera_rig.bind_anchors(motor, null, _last_safe.y - 0.91 if _campaign_route != null else 0.0)
 	if player.has_method("configure_targeting"):
 		player.configure_targeting(selector, camera_rig, grunts)
 		_target_marker = AshTargetMarker.new()
@@ -220,13 +223,15 @@ func _ready() -> void:
 	results.menu_requested.connect(_to_menu)
 	results.retry_requested.connect(restart)
 	add_child(results)
-	if encounter != null:
+	if encounter != null and _campaign_route == null:
 		runner = AshEncounterRunner.new(encounter)
 		runner.wave_started.connect(_waves.on_runner_wave_started)
 		runner.completed.connect(_on_encounter_completed)
 	ready_ok = true
 	_wave_timer = 0.5
-	if training and PlaytestSession.tutorial:
+	if _campaign_route != null:
+		_campaign_route.start()
+	elif training and PlaytestSession.tutorial:
 		tutorial = AshTutorialDirector.new()
 		add_child(tutorial)
 		tutorial.bind(self)
@@ -259,6 +264,9 @@ func _load_scene(path: String) -> PackedScene:
 	return load(path) as PackedScene
 
 func _build_world() -> void:
+	if _campaign_route != null:
+		_campaign_route.build_art()
+		return
 	_add_box("Floor", Vector3(0, -0.1, 0), Vector3(FLOOR_SIZE, 0.2, FLOOR_SIZE), Color(0.08, 0.1, 0.15))
 	var half := FLOOR_SIZE * 0.5 - 0.1
 	var wall_color := Color(0.25, 0.22, 0.2)
@@ -267,9 +275,6 @@ func _build_world() -> void:
 	_add_box("WallE", Vector3(half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
 	_add_box("WallW", Vector3(-half, WALL_HEIGHT * 0.5, 0), Vector3(0.2, WALL_HEIGHT, FLOOR_SIZE), wall_color)
 	_build_boundary(half)
-	if _campaign_route != null:
-		_campaign_route.build_art()
-		return
 	AshArenaEnvironment.restyle_floor(get_node("Floor"))
 	for wall_name in ["WallN", "WallS", "WallE", "WallW"]:
 		AshArenaEnvironment.restyle_wall(get_node(wall_name))
@@ -310,11 +315,6 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> vo
 	bs.size = size
 	shape.shape = bs
 	body.add_child(shape)
-	if _campaign_route != null:
-		# The authored maps supply their own floor and walls; only retain the
-		# production collision here. No duplicate floors or coplanar flicker.
-		add_child(body)
-		return
 	var mesh := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
@@ -337,7 +337,9 @@ func _physics_process(delta: float) -> void:
 		mastery.observe_souls(souls.rules.souls, grunts.size())
 	if tutorial != null:
 		return
-	if _lab_range != null:
+	if _campaign_route != null:
+		_campaign_route.advance(delta)
+	elif _lab_range != null:
 		_lab_range.advance(delta)
 	else:
 		_waves.advance(delta)
@@ -347,8 +349,11 @@ func _enforce_bounds() -> void:
 	var motor := player.get_node_or_null("Motor") as CharacterBody3D if player != null else null
 	if motor != null:
 		var p := motor.global_position
-		if p.y < KILL_Y or not p.is_finite():
+		if p.y < KILL_Y or not p.is_finite() or (_campaign_route != null and p.y < _last_safe.y - 3.5):
 			recover_player()
+		elif motor.is_on_floor() and _campaign_route != null:
+			_last_safe = p + Vector3.UP * 0.08
+			camera_rig.follow_floor(p.y - 0.9)
 		elif motor.is_on_floor() and absf(p.x) < ARENA_RADIUS and absf(p.z) < ARENA_RADIUS:
 			_last_safe = Vector3(p.x, 0.1, p.z)
 	for g in grunts.duplicate():
@@ -365,6 +370,8 @@ func recover_player() -> void:
 	motor.global_position = _last_safe
 	motor.reset_physics_interpolation()
 	motor.velocity = Vector3.ZERO
+	if _campaign_route != null:
+		camera_rig.teleport_to_floor(motor.global_position.y - 0.9)
 	player_falls += 1
 	if logger != null:
 		logger.log_fall("player", from, _last_safe)
@@ -477,6 +484,8 @@ func _finish(outcome: String) -> void:
 		_last_summary["campaign_stage"] = campaign_stage
 		if campaign_stage == 2:
 			VeyrChapter.include_opening(_last_summary)
+		_last_summary["checkpoint"] = _campaign_route.run.checkpoint
+		_last_summary["kills"] = _campaign_route.unique_kills()
 	_present_results_deferred()
 
 func _present_results_deferred() -> void:
@@ -498,7 +507,10 @@ func _replay_or_restart() -> void:
 	if _campaign_route != null:
 		get_tree().paused = false
 		Engine.time_scale = 1.0
-		get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+		if VeyrChapter.replay():
+			get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+		else:
+			hud.flash("SAVE FAILED  /  TRY REPLAY AGAIN", 3.0)
 	else:
 		restart()
 
@@ -522,7 +534,7 @@ func _to_menu() -> void:
 
 ## Spawns one enemy (default grunt) at `at`, or at a random point of the spawn ring when `at` is not finite.
 func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
-	var grunt: Node = _roster.spawn(_pool, scene if scene != null else _grunt_scene, at, self, player, director, ARENA_RADIUS)
+	var grunt: Node = _roster.spawn(_pool, scene if scene != null else _grunt_scene, at, self, player, director, 0.0 if _campaign_route != null else ARENA_RADIUS)
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)
@@ -543,8 +555,14 @@ func despawn_enemy(enemy: Node) -> void:
 	_refresh_candidates()
 
 func _on_grunt_died(grunt: Node) -> void:
-	if _campaign_route != null and grunts.has(grunt):
-		_campaign_route.note_death(grunt)
+	var award := true
+	if _campaign_route != null:
+		if not grunts.has(grunt):
+			return
+		var result := _campaign_route.note_death(grunt)
+		if not result.accepted:
+			return
+		award = result.soul_awarded
 	if selector != null and grunts.has(grunt):
 		selector.note_target_defeated(int(grunt.get("stable_id")))
 	grunts.erase(grunt)
@@ -552,7 +570,7 @@ func _on_grunt_died(grunt: Node) -> void:
 	stats.on_kill()
 	enemy_killed.emit(int(grunt.get("stable_id")))
 	mastery.on_kill(grunt.has_meta(&"issen_kill"))  # read before the soul director consumes the flag
-	if souls != null and grunt is Node3D:
+	if award and souls != null and grunt is Node3D:
 		souls.on_enemy_died(grunt)
 	_refresh_candidates()
 	if grunts.is_empty() and runner == null:
@@ -573,6 +591,8 @@ func _on_player_damaged(result: Variant = null) -> void:
 		stats.on_damaged(result)
 	if result is Dictionary and str(result.get("outcome", result.get("result", ""))) == "perfect_guard" and hud != null and hud.has_method("flash"):
 		hud.flash("PERFECT GUARD!", 0.9)
+		if _campaign_route != null and _campaign_route.run.has_entitlement("Veyr.CrackedBell"):
+			AudioDirector.play("issen_ring", {"pitch": 1.4, "db": -8.0})
 
 func _on_player_died() -> void:
 	dead = true

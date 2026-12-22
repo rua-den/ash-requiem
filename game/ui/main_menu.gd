@@ -292,8 +292,14 @@ func _on_campaign() -> void:
 	VowRun.set_picked([])
 	PlaytestSession.endless = false
 	PlaytestSession.tutorial = false
+	if not VeyrChapter.resume():
+		campaign_button.text = "SAVE ERROR  /  RETRY"
+		return
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
-	get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+	if VeyrChapter.run.opening_complete:
+		AshLoadingScreen.enter_arena(get_tree())
+	else:
+		get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
 
 func _on_endless() -> void:
 	PlaytestSession.endless = true

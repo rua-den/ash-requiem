@@ -119,6 +119,14 @@ func set_subject(subject: Node3D) -> void:
 func clear_subject() -> void:
 	_subject_anchor = null
 
+## Explicit discontinuities (fall recovery or a new checkpoint) cannot be
+## smoothed through walls or several rooms of empty space.
+func teleport_to_floor(y: float) -> void:
+	_arena_floor_y = y
+	_has_verified_display_ever = false
+	_subject_anchor = null
+	reset_pose()
+
 func reset_pose() -> void:
 	var preserve_display := _has_verified_display_ever
 	var focus := _desired_focus()

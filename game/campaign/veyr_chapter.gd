@@ -1,7 +1,11 @@
 class_name VeyrChapter
 extends RefCounted
-## Kane's two-map opening, independent of scored Lab records. The only checkpoint
-## data carried across scenes is the successful first map's unsaved Results subtotal.
+## Campaign alone owns this save. No arena nodes survive a map change.
+const Run := preload("res://game/campaign/veyr/logic/run.gd")
+const MAP_TWO_SCENE := "res://game/campaign/maps/map_two.tscn"
+static var save_path := Run.DEFAULT_SAVE_PATH
+static var run: Run
+static var arrival := ""
 
 const MAP_ONE_SCENE := "res://game/campaign/maps/map_one.tscn"
 const ID := &"veyr_01"
@@ -9,7 +13,43 @@ const FIGHTER_ID := &"ronin"
 const SKIN_ID := &"kane_r4_graphite"  # Current Kane R4 · JawPinned registry entry.
 static var _opening_totals: Dictionary = {}
 
+static func destination() -> String:
+	return MAP_TWO_SCENE if run != null and run.current_map == 2 else MAP_ONE_SCENE
+
+static func resume() -> bool:
+	reset_opening()
+	run = Run.new(save_path)
+	var error := run.load_save()
+	if error != OK and error != ERR_FILE_NOT_FOUND:
+		run = null
+		return false
+	if error == ERR_FILE_NOT_FOUND or run.outro_seen:
+		return replay()
+	return true
+
+static func replay() -> bool:
+	if run == null:
+		run = Run.new(save_path)
+	if not run.start_new():
+		return false
+	_opening_totals.clear()
+	arrival = ""
+	return true
+
+static func for_map(stage: int) -> Run:
+	# F6 never overwrites a real save. Map II can be previewed independently.
+	if run == null or run.current_map != stage:
+		run = Run.new()
+		run.complete_opening()
+		if stage == 2:
+			run.current_map = 2
+			run.cleared_groups["04c"] = true
+			run.checkpoint = "CP1"
+	return run
+
 static func reset_opening() -> void:
+	run = null
+	arrival = ""
 	_opening_totals = {}
 
 static func record_opening(summary: Dictionary) -> void:

@@ -164,7 +164,7 @@ func show_results(stats: Dictionary) -> void:
 			match int(stats.get("campaign_stage", 0)):
 				1: map_name = "Map I: Veyr Causeway"
 				2: map_name = "Map II: Bellfoundry"
-			_chapter_action_hint.text = "Retry restarts %s at full health." % map_name
+			_chapter_action_hint.text = "Retry at %s in %s with full health." % [stats.get("checkpoint", "entry"), map_name]
 		else:
 			_chapter_action_hint.text = "Replay restarts both films. Skip each, then try the other Causeway route."
 	_restart_icon.set("kind", &"exit" if defeat else &"play")

@@ -32,7 +32,7 @@ static func spawn(parent: Node, caster: Node3D, player: Node, from: Vector3, dir
 	b.damage = tuning.damage
 	b.hit_radius = tuning.bolt_radius
 	b.life = tuning.bolt_lifetime
-	b.arena_radius = arena + 3.0
+	b.arena_radius = arena + 3.0 if arena > 0.0 else INF
 	b._campaign = caster.has_meta(&"veyr_ground")
 	if caster.has_meta(&"teaching_cover"):
 		dir = (caster.get_meta(&"teaching_cover") as Vector3) - from

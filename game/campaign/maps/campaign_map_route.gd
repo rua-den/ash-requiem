@@ -1,100 +1,287 @@
 extends RefCounted
-## Owns only one stage's exit/boss state. No Campaign progress goes to the Lab profile.
-## The two play spaces keep the production collision, controls, roster and combat director.
-const CausewayFork := preload("res://game/campaign/maps/causeway_fork.gd")
-const MAP_ONE_ENCOUNTER := preload("res://game/campaign/maps/map_one_encounter.tres")
-const MAP_ONE_CLEAR_KILLS := 3
-const MapOneArt := preload("res://game/campaign/maps/map_one_art.gd")
-const MapTwoArt := preload("res://game/campaign/maps/map_two_art.gd")
-const MapTwoBoss := preload("res://game/campaign/maps/map_two_boss.gd")
-const MAP_TWO_SCENE := "res://game/campaign/maps/map_two.tscn"
-const MAP_TWO_ENCOUNTER := preload("res://game/campaign/maps/map_two_encounter.tres")
-const BOSS_SCENE := preload("res://game/campaign/maps/map_two_boss.tscn")
-const BOSS_KIND := &"varkhan"
-const CROSSING_TIME := 1.25
-
+## One campaign map. The chapter holds only the serializable run across scene changes.
+const Fork := preload("res://game/campaign/maps/causeway_fork.gd")
+const Layout := preload("res://game/campaign/veyr/terrain/layout.gd")
+const Passage := preload("res://game/campaign/veyr/passage.gd")
+const Field := preload("res://game/campaign/veyr/encounter_field.gd")
+const Run := preload("res://game/campaign/veyr/logic/run.gd")
+const NAMES := {
+	"bridge_winch": "Lower the bridge", "bridge_winch_forward": "Lower the bridge",
+	"court_winch": "Raise the hammer lift", "shortcut_winch": "Open the shortcut",
+	"wheel": "Latch the wheel", "machine_stop": "Stop the forge", "vault_winch": "Open the vault",
+	"red_door": "Open the red door", "map_exit": "Enter the Bellfoundry",
+	"map_return": "Return to the Causeway", "T01": "Vesper shard", "T02": "Cracked bell",
+	"T03": "Vault Soul", "T04": "Memory  /  Requires Kagari",
+}
+var run: Run
+var layout := Layout.new()
+var passages := Passage.new()
+var field: Field
+var _fork: Fork
 var _arena: Node3D
 var _stage: int
 var _crossing := false
-var _fork: CausewayFork
-var _boss: Node
-var _boss_defeated := false
+var _outro_left := -1.0
+var _labels: Dictionary[String, Label3D] = {}
+var _pending: Array[Node] = []
+var _hint: Label
+var _last_group := ""
+var _checkpoint := ""
+var _pressed := false
+var _blocked := false
 
 func _init(arena: Node3D, stage: int) -> void:
 	_arena = arena
 	_stage = stage
-	if stage == 1:
-		VeyrChapter.reset_opening()
+	run = VeyrChapter.for_map(stage)
 
 func build_art() -> void:
-	var art := Node3D.new()
-	art.name = "CampaignMapOne" if _stage == 1 else "CampaignMapTwo"
-	_arena.add_child(art)
+	layout.name = "CampaignMapOne" if _stage == 1 else "CampaignMapTwo"
+	_arena.add_child(layout)
+	layout.build(_stage)
+	layout.add_child(passages)
+	passages.build(layout, _stage)
 	if _stage == 1:
-		MapOneArt.build(art)
-		_fork = CausewayFork.new(_arena, MAP_ONE_CLEAR_KILLS)
+		_fork = Fork.new()
 		_fork.name = "CausewayFork"
-		art.add_child(_fork)
-	else:
-		MapTwoArt.build(art)
+		layout.add_child(_fork)
+		_fork.build(_arena, layout)
+	for id: String in NAMES:
+		if layout.points.has(id):
+			_labels[id] = Passage.label_at(layout, NAMES[id], layout.point(id) + Vector3.UP * 1.35)
+			_labels[id].hide()
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
-	return MAP_ONE_ENCOUNTER if _stage == 1 else MAP_TWO_ENCOUNTER
+	var encounter := AshEncounterDef.new()
+	encounter.id = VeyrChapter.ID if _stage == 1 else &"veyr_02"
+	return encounter
 
-## The fork places Map I's ordinary patrol. Map II's boss is a separate PackedScene
-## spawned only after the adds; it never falls back to a pooled ordinary elite.
-func spawn_special(kind: StringName) -> bool:
-	if _stage == 1 and kind == &"grunt":
-		_arena.call("spawn_enemy", kind, _fork.next_guard_position())
-		return true
-	if _stage != 2 or kind != BOSS_KIND:
+func place_player(motor: CharacterBody3D) -> Vector3:
+	var id := run.retry_checkpoint()
+	if _stage == 2 and id == "CP1":
+		id = "map_entry"
+	if VeyrChapter.arrival != "":
+		id = VeyrChapter.arrival
+		VeyrChapter.arrival = ""
+	if not layout.points.has(id):
+		id = "CP0" if _stage == 1 else "map_entry"
+	motor.global_position = layout.point(id) + Vector3.UP * 0.91
+	motor.reset_physics_interpolation()
+	return motor.global_position
+
+func start() -> void:
+	field = Field.new(_arena, layout, run)
+	var overlay := CanvasLayer.new()
+	overlay.name = "ChapterObjective"
+	_arena.add_child(overlay)
+	_hint = Label.new()
+	overlay.add_child(_hint)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 17)
+	_hint.add_theme_color_override("font_color", Color("#ffe5b5"))
+	_hint.add_theme_constant_override("outline_size", 6)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_hint.offset_top = 86
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_checkpoint = run.checkpoint
+	_refresh()
+	if run.chapter_complete:
+		_begin_outro()
+	elif _stage == 2:
+		_arena.hud.flash("BELLFOUNDRY  /  STEP ASIDE ON THE RUSH  ·  CLEAR THE BELL RING", 3.0)
+	else:
+		_arena.hud.flash("VEYR  /  FOLLOW THE ASHEN FOOTPRINTS" if _checkpoint == "CP0" else "VEYR  /  " + _checkpoint, 2.0)
+
+func _refresh() -> void:
+	if _stage == 1:
+		for id in ["court_a", "court_b"]:
+			passages.update_gate(id, run.court_open())
+		for id in ["shortcut_gate", "shortcut_gate_court"]:
+			passages.update_gate(id, run.court_shortcut_open)
+		passages.update_gate("bridge_gate", run.bridge_open)
+	else:
+		passages.update_gate("red_door", run.red_door_open)
+		passages.update_gate("vault_gate", run.vault_open)
+	if run.checkpoint != _checkpoint:
+		_checkpoint = run.checkpoint
+		_arena.hud.flash("CHECKPOINT  /  " + _checkpoint, 1.5)
+
+func advance(delta: float) -> void:
+	if _crossing:
+		return
+	var down := Input.is_physical_key_pressed(KEY_G) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT)
+	var pressed := down and not _pressed
+	_pressed = down
+	if not field.error.is_empty():
+		_hint.text = field.error
+		return
+	if not _pending.is_empty() or _blocked:
+		_hint.text = "SAVE FAILED   /   G or D-pad left to retry"
+		if pressed:
+			_retry_write()
+		return
+	if _outro_left >= 0.0:
+		_outro_left -= delta
+		if pressed or _outro_left <= 0.0:
+			_finish_outro()
+		return
+	var foot: Vector3 = _arena.player.motor.global_position
+	field.tick(foot)
+	if run.active_group != _last_group:
+		_last_group = run.active_group
+		if _fork != null and _last_group.left(1) in ["A", "B"]:
+			_fork.choice = Fork.AQUEDUCT if _last_group.begins_with("A") else Fork.WEIR
+	passages.show_nearby(foot)
+	var nearest := _nearby(foot)
+	if not nearest.is_empty() and run.active_group.is_empty():
+		_hint.text = "G  /  D-pad left    ·    " + NAMES[nearest]
+		if pressed:
+			interact(nearest)
+	else:
+		_hint.text = _objective()
+
+func _nearby(foot: Vector3) -> String:
+	var nearest := ""
+	var best := 2.45 * 2.45
+	for id in _labels:
+		var distance := foot.distance_squared_to(layout.point(id))
+		_labels[id].visible = distance < 64 and _show(id)
+		if _labels[id].visible and distance <= best:
+			best = distance
+			nearest = id
+	return nearest
+
+func _show(id: String) -> bool:
+	match id:
+		"bridge_winch_forward": return not run.bridge_open and run.cleared_groups.has("B3")
+		"bridge_winch": return not run.bridge_open and run.cleared_groups.has("04c")
+		"court_winch": return not run.court_winch_operated and run.cleared_groups.has("04b")
+		"shortcut_winch": return not run.court_shortcut_open and run.cleared_groups.has("04c")
+		"wheel": return not run.wheel_latched and run.cleared_groups.has("A3")
+		"machine_stop": return not run.machine_stopped and run.cleared_groups.has("05b")
+		"vault_winch": return not run.vault_open and run.cleared_groups.has("05d")
+		"red_door": return not run.red_door_open and run.cleared_groups.has("05e")
+		"map_exit", "map_return": return run.cleared_groups.has("04c")
+		_: return not run.opened_chests.has(id)
+
+func interact(id: String) -> bool:
+	if _crossing or not run.active_group.is_empty() or not _labels.has(id) or not _show(id):
 		return false
-	_boss = _arena.call("_spawn_grunt", BOSS_SCENE, Vector3(0.0, 0.0, -8.75)) as Node
-	if _boss == null:
-		push_error("Campaign: the Varkhan scene could not be spawned.")
-		return true
-	_boss.set_meta(&"campaign_boss", true)
-	if not _boss.is_in_group(&"campaign_boss"):
-		_boss.add_to_group(&"campaign_boss")
-	MapTwoBoss.configure(_boss)
-	return true
+	var motor: Node3D = _arena.player.motor
+	if motor.global_position.distance_to(layout.point(id)) > 2.45:
+		return false
+	var changed := false
+	match id:
+		"bridge_winch", "bridge_winch_forward": changed = run.open_bridge(id == "bridge_winch")
+		"court_winch": changed = run.operate_court_winch()
+		"shortcut_winch": changed = run.open_court_shortcut()
+		"machine_stop": changed = run.stop_machine()
+		"vault_winch": changed = run.open_vault()
+		"wheel": changed = run.latch_wheel()
+		"red_door": changed = run.open_red_door()
+		"map_exit", "map_return":
+			if run.change_map(3 - _stage):
+				_cross()
+				return true
+		_:
+			if not run.can_open_chest(id):
+				_arena.hud.flash("LOCKED  /  " + NAMES[id], 1.5)
+				return false
+			var reward := run.open_chest(id)
+			changed = run.opened_chests.has(id)
+			if changed:
+				var message := "ALREADY CLAIMED" if reward.is_empty() else "CLAIMED"
+				_arena.hud.flash(message + "  /  " + NAMES[id], 1.5)
+	if changed:
+		_refresh()
+	elif run.save_error != OK:
+		_arena.hud.flash("SAVE FAILED  /  TRY AGAIN", 2.0)
+	return changed
 
-func note_death(enemy: Node) -> void:
-	if _fork != null:
-		_fork.sentry_down()
-	if _boss != null and enemy == _boss:
-		_boss_defeated = true
+func _objective() -> String:
+	var clear := run.cleared_groups
+	if run.active_group != "":
+		match run.active_group:
+			"A1", "05a": return "Take cover behind a pillar"
+			"B1": return "Dodge the shield rush and strike from behind"
+			"04c": return "Avoid the hammer and strike the exposed clasp"
+			"05b": return "Stay clear of the glowing hammer lane"
+			"06": return "Varkhan   /   Sidestep the rush, leave the bell ring"
+			_: return "Clear the watch   /   " + run.active_group
+	if _stage == 1:
+		if not clear.has("02b"):
+			return "Follow the footprints north and clear the gate"
+		if not run.court_open():
+			if clear.has("B3") and not run.bridge_open:
+				return "Lower the bridge at the east winch or take the aqueduct"
+			return "Clear the aqueduct (I) or the north weir (II)"
+		if not clear.has("04b"):
+			return "Enter the northern court and clear the guard"
+		if not run.court_winch_operated:
+			return "Operate the winch on the east side of the court"
+		if not clear.has("04c"):
+			return "Approach the hammer lift"
+		return "Open the shortcut or enter the Bellfoundry through the north arch"
+	if clear.has("05e"):
+		return "Confront Varkhan" if run.red_door_open else "Open the red door"
+	if clear.has("05b") and not run.machine_stopped:
+		return "Stop the forge at the eastern lever"
+	if clear.has("05d"):
+		return "Clear the red door watch   /   Vault optional"
+	return "Cross the foundry   /   Watch the hammer"
 
-## A fallen opponent is still alive. Move it back in-bounds without refreshing HP,
-## creating souls or incrementing kill count. A ring-out cannot award the boss clear.
+func _cross() -> void:
+	_crossing = true
+	if _stage == 1:
+		VeyrChapter.record_opening(_arena.stats.summary(_arena.elapsed, "VICTORY"))
+	VeyrChapter.arrival = "map_entry" if _stage == 1 else "CP1"
+	_arena.get_tree().change_scene_to_file.call_deferred(VeyrChapter.destination())
+
 func recover_fall(enemy: Node3D) -> void:
-	enemy.global_position = Vector3(0.0, 0.08, -7.0)
+	var at: Vector3 = enemy.get_meta(&"veyr_spawn", layout.point(run.active_group))
+	enemy.set_meta(&"veyr_ground", at.y)
+	enemy.global_position = at
 	enemy.reset_physics_interpolation()
 
-## True only on the final clear, so Map I never settles a score or presents Results.
-func cleared() -> bool:
-	if _stage == 2:
-		return _boss_defeated and int(_arena.get("kills")) >= 4
-	if _crossing or int(_arena.get("kills")) < MAP_ONE_CLEAR_KILLS:
-		return false
-	_crossing = true
-	var stats: AshRunStats = _arena.get("stats") as AshRunStats
-	var meter: StyleMeter = _arena.get("style_meter") as StyleMeter
-	stats.observe_style(meter.snapshot())
-	VeyrChapter.record_opening(stats.summary(float(_arena.get("elapsed")), "VICTORY"))
-	_arena.set("finished", true)
-	var hud := _arena.get("hud") as Node
-	if hud != null and hud.has_method("flash"):
-		hud.call("flash", "PASSAGE OPEN  /  ENTERING THE BELLFOUNDRY", CROSSING_TIME)
-	# Arena-owned tween: quitting while the exit banner is visible cancels the handoff.
-	var crossing := _arena.create_tween()
-	crossing.tween_interval(CROSSING_TIME)
-	crossing.tween_callback(_enter_next_stage)
-	return false
+func unique_kills() -> int:
+	var total := 0
+	for id in run.cleared_groups:
+		total += run.actors(id).size()
+	return total
 
-func _enter_next_stage() -> void:
-	if not is_instance_valid(_arena) or not _arena.is_inside_tree():
-		return
-	var tree := _arena.get_tree()
-	if tree.current_scene == _arena:
-		tree.change_scene_to_file(MAP_TWO_SCENE)
+func note_death(enemy: Node) -> Dictionary:
+	var result := field.note_death(enemy)
+	if result.error != OK:
+		enemy.set_physics_process(false)
+		if not _pending.has(enemy):
+			_pending.append(enemy)
+	elif result.accepted:
+		_pending.erase(enemy)
+		if result.group_cleared:
+			_refresh()
+		if result.boss_subdued:
+			_begin_outro()
+	return result
+
+func _retry_write() -> void:
+	for body: Node in _pending.duplicate():
+		body.set_physics_process(true)
+		_arena._on_grunt_died(body)
+	if _blocked:
+		_finish_outro()
+
+func _begin_outro() -> void:
+	var subdual := preload("res://game/campaign/veyr/subdual.gd").new()
+	_arena.add_child(subdual)
+	subdual.play(_arena, layout, field.boss)
+	_outro_left = subdual.LENGTH
+	_hint.text = "SEAL I   /   Varkhan lowers the standard     ·     G to skip"
+
+func _finish_outro() -> void:
+	_blocked = not run.mark_outro_seen()
+	if not _blocked:
+		_hint.hide()
+		_arena._on_encounter_completed()
+
+func cleared() -> bool:
+	return _stage == 2 and run.chapter_complete and run.outro_seen
