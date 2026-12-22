@@ -160,7 +160,7 @@ func _run() -> void:
 	# 5c. The other kinds build one outfitted model with every clip, and Varkhan's surrender kneel really poses him.
 	var extras := {
 		"shield": "res://game/campaign/veyr/logic/shield.tscn", "hammer": "res://game/campaign/veyr/logic/heavy.tscn",
-		"varkhan": "res://game/campaign/veyr/logic/boss.tscn", "assassin": "res://game/enemy/models/assassin_model.tscn",
+		"varkhan": "res://game/campaign/veyr/logic/boss.tscn", "assassin": "res://game/enemy/assassin/assassin.tscn",
 	}
 	for kind: String in extras:
 		var node := (load(extras[kind]) as PackedScene).instantiate() as Node3D
@@ -190,6 +190,17 @@ func _run() -> void:
 			var lowest: float = down.values().min()
 			_check(minf(down["calf_l"], down["calf_r"]) < 0.5 and lowest > -0.1, "one knee is down and nothing is through the floor (knees %.2f / %.2f, lowest %.2f)" % [down["calf_l"], down["calf_r"], lowest])
 			_check(minf(down["foot_l"], down["foot_r"]) < 0.3, "the front sole reaches the floor (feet %.2f / %.2f)" % [down["foot_l"], down["foot_r"]])
+		if kind == "assassin":
+			_check(m.clip_set == &"assassin" and m.scene_file_path.ends_with("assassin_model.tscn"), "the real assassin wears its own model (%s)" % m.scene_file_path)
+			node.set_physics_process(false)
+			m.animator.set_physics_process(false)
+			var tag: String = (node.call("presentation_info") as Dictionary).get("attack", "")
+			tag = tag if not tag.is_empty() else String(node.call("_attack_tag"))
+			m.animator._play_attack("windup", {"attack": tag, "progress": 1.0})
+			var spec: Array = AshEnemyAnimator.E_CHOP
+			var at := m.animation_player.current_animation_position
+			var want: float = float(spec[1]) * m.animation_player.get_animation(spec[0]).length
+			_check(m.animator.current_clip == spec[0] and absf(at - want) < 0.005, "assassin %s ends its windup on the lunge slash's strike frame (%.3f / %.3f s)" % [tag, at, want])
 		node.queue_free()
 	await _step(3)
 

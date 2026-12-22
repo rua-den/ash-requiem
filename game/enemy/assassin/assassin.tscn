@@ -1,11 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/enemy/assassin/assassin.gd" id="1_assassin"]
 [ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
 [ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
-[ext_resource type="PackedScene" path="res://game/enemy/models/grunt_model.tscn" id="5_model"]
-[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb" id="6_rogue"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/assassin_model.tscn" id="5_model"]
 
 [sub_resource type="SphereShape3D" id="HurtShape"]
 radius = 0.5
@@ -35,9 +34,3 @@ max_health = 40.0
 [node name="Body" type="Node3D" parent="."]
 
 [node name="Model" parent="Body" instance=ExtResource("5_model")]
-model = ExtResource("6_rogue")
-off_hand = null
-model_scale = 1.1
-tint = Color(0.34, 0.28, 0.42, 1)
-rim_color = Color(0.75, 0.4, 1, 1)
-eye_color = Color(0.8, 0.35, 1, 1)

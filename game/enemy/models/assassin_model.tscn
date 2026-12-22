@@ -6,10 +6,12 @@
 [node name="Model" type="Node3D"]
 script = ExtResource("1_model")
 model = ExtResource("2_rig")
-model_scale = 1.4
-tint = Color(0.4, 0.44, 0.58, 1)
-rim_color = Color(0.95, 0.2, 0.32, 1)
-rim_strength = 0.6
+model_scale = 1.34
+tint = Color(0.4, 0.42, 0.48, 1)
+rim_color = Color(0.9, 0.04, 0.1, 1)
+rim_strength = 0.9
+rim_power = 3.6
+desaturation = 0.92
 eye_color = Color(1, 0.15, 0.12, 1)
 eye_energy = 4.0
-clip_set = &"melee"
+clip_set = &"assassin"

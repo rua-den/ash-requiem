@@ -19,7 +19,17 @@ const IRON := Color(0.30, 0.30, 0.32)
 const BRONZE := Color(0.55, 0.36, 0.17)
 const DARK_RED := Color(0.34, 0.05, 0.045)
 const ASH := Color(0.46, 0.43, 0.40)
-const STEEL := Color(0.80, 0.83, 0.90)
+## Blade steel: the two shades follow the pack's bevel faces, dim enough that they shade instead of blowing out.
+const STEEL := Color(0.56, 0.61, 0.70)
+const STEEL_SHADE := Color(0.32, 0.36, 0.44)
+## Where an edged weapon points in the idle pose, rig space (+Z forward, -X the right hand's side): up and out, so
+## the whole blade shows from the front and from the camera above instead of foreshortening into a stub.
+const CARRY := {
+	"sword": {"hand_r": Vector3(-0.34, 0.74, 0.58)},
+	"dagger": {"hand_r": Vector3(-0.62, 0.45, 0.64), "hand_l": Vector3(0.62, 0.45, 0.64)},
+}
+## The broad face of a carried blade.
+const BLADE_FACE := Vector3(0.0, 0.45, 0.9)
 ## Fraction of the source Sword_Attack that SuperheroAnimator measured as the strike.
 const SWORD_STRIKE := 0.255
 const FPS := 30.0
@@ -57,7 +67,7 @@ var _specs := {
 		"tex": "T_Ranger_2_BaseColor", "width": 0.94, "female": true, "hooded": true,
 		"pieces": [&"scarf", &"scarf_tail_back", &"sash_tail", &"bandolier", &"bracer"],
 		"metal": IRON, "cloth": Color(0.46, 0.035, 0.07), "trim": Color(0.6, 0.57, 0.55), "accent": Color(0.75, 0.76, 0.82), "tint": Color(0.40, 0.44, 0.58),
-		"main": ["dagger", 2.0], "off": ["dagger2", 1.8]},
+		"main": ["dagger", 1.65], "off": ["dagger", 1.5]},
 }
 
 var _skeleton: Skeleton3D
@@ -431,6 +441,38 @@ func _grip(size: float) -> Transform3D:
 	return Transform3D(basis.scaled_local(Vector3.ONE * size), Vector3(0, 0.06, 0))
 
 
+## The hand-space transform that holds a weapon's +Y along `direction` while the rig stands in its idle pose.
+func _carry(bone: int, direction: Vector3, size: float) -> Transform3D:
+	_pose_idle()
+	# Composed by hand: outside the tree get_bone_global_pose() still answers with the rest pose.
+	var posed := _skeleton.get_bone_pose(bone)
+	var parent := _skeleton.get_bone_parent(bone)
+	while parent >= 0:
+		posed = _skeleton.get_bone_pose(parent) * posed
+		parent = _skeleton.get_bone_parent(parent)
+	var hand := posed.basis.orthonormalized()
+	_reset_pose()
+	var up := direction.normalized()
+	var face := (BLADE_FACE - up * BLADE_FACE.dot(up)).normalized()
+	var held := hand.inverse() * Basis(up.cross(face), up, face)
+	return Transform3D(held.scaled_local(Vector3.ONE * size), Vector3(0, 0.06, 0))
+
+
+func _pose_idle() -> void:
+	var idle := CLIPS.instantiate()
+	var clip := (idle.find_child("AnimationPlayer", true, false) as AnimationPlayer).get_animation("Idle")
+	for track in clip.get_track_count():
+		var target := _skeleton.find_bone(String(clip.track_get_path(track).get_concatenated_subnames()))
+		if target >= 0 and clip.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			_skeleton.set_bone_pose_rotation(target, clip.rotation_track_interpolate(track, 0.0))
+	idle.free()
+
+
+func _reset_pose() -> void:
+	for i in _skeleton.get_bone_count():
+		_skeleton.reset_bone_pose(i)
+
+
 func _add_weapons(into: Surface, spec: Dictionary) -> void:
 	for slot: Array in [["main", "hand_r"], ["off", "hand_l"]]:
 		if not spec.has(slot[0]):
@@ -441,7 +483,7 @@ func _add_weapons(into: Surface, spec: Dictionary) -> void:
 		if kind == "buckler":
 			_add_buckler(into, bone, size)
 			continue
-		var at := _grip(size)
+		var at := _grip(size) if not CARRY.has(kind) else _carry(bone, CARRY[kind][slot[1]], size)
 		for piece: Array in _weapon(kind):
 			var mesh: Mesh = piece[0]
 			var local: Transform3D = piece[1]
@@ -455,18 +497,12 @@ func _add_weapons(into: Surface, spec: Dictionary) -> void:
 				for i in vertices.size():
 					indices[i] = i
 			_add_rigid(into, bone, at * local, vertices, arrays[Mesh.ARRAY_NORMAL], indices,
-				PackedColorArray([_solid(piece[2])]), piece[3], Vector2(piece[4], 0.4))
+				PackedColorArray([_solid(piece[2], piece[5] if piece.size() > 5 else 1.0)]), piece[3], Vector2(piece[4], 0.4))
 
 
 ## The shield faces forward and stays upright in the idle pose. Mesh and palette come from the KayKit Knight.
 func _add_buckler(into: Surface, bone: int, size: float) -> void:
-	var idle := CLIPS.instantiate()
-	var clip := (idle.find_child("AnimationPlayer", true, false) as AnimationPlayer).get_animation("Idle")
-	for track in clip.get_track_count():
-		var target := _skeleton.find_bone(String(clip.track_get_path(track).get_concatenated_subnames()))
-		if target >= 0 and clip.track_get_type(track) == Animation.TYPE_ROTATION_3D:
-			_skeleton.set_bone_pose_rotation(target, clip.rotation_track_interpolate(track, 0.0))
-	idle.free()
+	_pose_idle()
 	var posed := _skeleton.get_bone_global_pose(bone)
 	var donor := (load(KNIGHT) as PackedScene).instantiate()
 	var source := donor.find_child("Round_Shield", true, false) as MeshInstance3D
@@ -490,20 +526,19 @@ func _add_buckler(into: Surface, bone: int, size: float) -> void:
 			colors.append(_solid(pixel * Color(0.74, 0.62, 0.52)))
 		_add_rigid(into, bone, at, arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL], arrays[Mesh.ARRAY_INDEX],
 			colors, 0.06, Vector2(0.25, 0.55))
-	for i in _skeleton.get_bone_count():
-		_skeleton.reset_bone_pose(i)
+	_reset_pose()
 	donor.free()
 
 
-## Pieces of a weapon whose long axis is +Y with the grip at the origin: [mesh, transform, colour, self light, metallic].
+## Pieces of a weapon whose long axis is +Y with the grip at the origin: [mesh, transform, colour, self light, metallic, rim (optional)].
 func _weapon(kind: String) -> Array:
 	var pieces: Array = []
 	match kind:
 		"sword":
-			# Thicker than the pack blade and pale, so it reads from the gameplay camera.
+			# Thicker than the pack blade, so it reads from the gameplay camera.
 			_obj(pieces, "Claymore", Transform3D(Basis.from_scale(Vector3(0.17 * 1.7, 0.17, 0.17 * 2.4)), Vector3.ZERO))
-		"dagger", "dagger2":
-			_obj(pieces, "Dagger" if kind == "dagger" else "Dagger_2", Transform3D(Basis.from_scale(Vector3(0.2 * 1.25, 0.2, 0.2 * 1.8)), Vector3.ZERO))
+		"dagger":
+			_obj(pieces, "Dagger", Transform3D(Basis.from_scale(Vector3(0.2 * 1.25, 0.2, 0.2 * 1.8)), Vector3.ZERO))
 		"staff":
 			var wood := Color(0.30, 0.19, 0.12)
 			pieces.append([_cylinder(0.035, 0.045, 1.7), Transform3D(Basis.IDENTITY, Vector3(0, 0.35, 0)), wood, 0.0, 0.0])
@@ -530,10 +565,10 @@ func _obj(pieces: Array, file: String, at: Transform3D) -> void:
 		# Surfaces that start above the guard are the blade: the pack paints the claymore's red, which vanishes in play.
 		var color := (mesh.surface_get_material(s) as BaseMaterial3D).albedo_color
 		var blade := lowest > (1.5 if file == "Claymore" else 0.25)
-		var shade := STEEL if color.get_luminance() > 0.15 else STEEL.darkened(0.16)
+		var shade := STEEL if color.get_luminance() > 0.15 else STEEL_SHADE
 		var single := ArrayMesh.new()
 		single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		pieces.append([single, at, shade if blade else color.lightened(0.2), 0.3 if blade else 0.05, 0.35 if blade else 0.3])
+		pieces.append([single, at, shade if blade else color.lightened(0.2), 0.02 if blade else 0.05, 0.3, 0.3 if blade else 1.0])
 
 
 func _cylinder(top: float, bottom: float, height: float, sides := 8) -> CylinderMesh:

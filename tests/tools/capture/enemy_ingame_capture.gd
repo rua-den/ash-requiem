@@ -1,6 +1,6 @@
 extends SceneTree
 ## Review renders of the enemy models from the real enemy scenes: a lineup with Kane, the gameplay camera in the
-## arena mid-attack and in a live four-enemy fight, Varkhan's surrender kneel and a pose sheet per kind.
+## arena mid-attack and in a live four-enemy fight, an assassin caught mid-lunge, Varkhan's surrender kneel and a pose sheet per kind.
 ## Needs a real window:
 ##   godot --path . -s res://tests/tools/capture/enemy_ingame_capture.gd -- <output_dir>
 
@@ -13,7 +13,7 @@ const KINDS := {
 	"shield": "res://game/campaign/veyr/logic/shield.tscn",
 	"hammer": "res://game/campaign/veyr/logic/heavy.tscn",
 	"varkhan": "res://game/campaign/veyr/logic/boss.tscn",
-	"assassin": "res://game/enemy/models/assassin_model.tscn",
+	"assassin": "res://game/enemy/assassin/assassin.tscn",
 }
 
 var _out := ""
@@ -227,14 +227,45 @@ func _arena_shots() -> void:
 	var last: Array[Node3D] = []
 	for row: Array in [["elite", Vector3(-2.6, 0.1, -1.0)], ["varkhan", Vector3(1.6, 0.1, -3.4)]]:
 		last.append(arena.call("_spawn_grunt", load(KINDS[row[0]]) as PackedScene, row[1]) as Node3D)
-	# The assassin has no behaviour yet: stand its model in the same light to judge the contrast.
-	var assassin := (load(KINDS["assassin"]) as PackedScene).instantiate() as Node3D
-	arena.add_child(assassin)
-	assassin.global_position = Vector3(-3.6, 0.0, 2.2)
-	assassin.rotation.y = PI * 1.25
+	last.append(arena.call("_spawn_grunt", load(KINDS["assassin"]) as PackedScene, Vector3(-4.2, 0.1, 2.0)) as Node3D)
+	last[2].rotation.y = PI * 1.25
+	last[2].process_mode = Node.PROCESS_MODE_DISABLED
 	for i in 150:
 		await physics_frame
 		player.set("health", player.get("max_health"))
 	paused = true
 	await _shot("05_elite_and_varkhan.png")
+	paused = false
+
+	for enemy in last:
+		arena.call("despawn_enemy", enemy)
+	motor.global_position = Vector3(0, 0.1, 0)
+	await _lunge_shot(arena, player)
+
+
+## A live assassin, frozen in the middle of its lunge, from a low camera beside the lane.
+func _lunge_shot(arena: Node3D, player: Node3D) -> void:
+	var assassin := arena.call("_spawn_grunt", load(KINDS["assassin"]) as PackedScene, Vector3(0.0, 0.1, -5.0)) as AshAssassin
+	for i in 1800:
+		await physics_frame
+		player.set("health", player.get("max_health"))
+		if assassin.state == AshGrunt.State.ACTIVE and float(assassin.get("_lunge_left")) < assassin.tuning.get("lunge_distance") - 1.6:
+			break
+	paused = true
+	var toward := (player.get("motor") as Node3D).global_position - assassin.global_position
+	toward.y = 0.0
+	var side := toward.normalized().cross(Vector3.UP)
+	var camera := Camera3D.new()
+	arena.add_child(camera)
+	camera.fov = 40.0
+	camera.position = assassin.global_position + side * 6.0 + toward.normalized() * 2.0 + Vector3(0, 3.2, 0)
+	camera.look_at(assassin.global_position + toward.normalized() * 0.6 + Vector3(0, 1.1, 0))
+	camera.current = true
+	await _shot("06_assassin_lunge.png")
+	# The same frame without the strike flash (grunt.gd whitens every attacker while ACTIVE), to judge the pose.
+	for entry: Dictionary in _model(assassin).body_materials:
+		var material := entry["mat"] as ShaderMaterial
+		material.set_shader_parameter(&"albedo", entry["base"])
+		material.set_shader_parameter(&"hit_energy", 0.0)
+	await _shot("07_assassin_lunge_no_flash.png")
 	paused = false

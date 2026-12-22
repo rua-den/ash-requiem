@@ -97,7 +97,7 @@ func reset_for_reuse() -> void:
 func _build_bar() -> void:
 	var bar := AshEnemyBar.new()
 	bar.name = "PostureBar" # HP + posture rows
-	bar.position = Vector3(0, 3.15, 0)
+	bar.position = Vector3(0, 3.75, 0)
 	add_child(bar)
 	bar.configure(2.1, 0.26, true, true)
 	_look.bar = bar

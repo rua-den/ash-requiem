@@ -21,6 +21,8 @@ uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.45, 0.2);
 uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
 uniform float rim_strength : hint_range(0.0, 4.0) = 0.5;
+// Greys the outfit texture before `albedo` multiplies it (the assassin's charcoal from a brown-and-green outfit).
+uniform float desaturate : hint_range(0.0, 1.0) = 0.0;
 uniform float fill : hint_range(0.0, 1.0) = 0.16;
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 ash_color : source_color = vec3(0.45, 0.44, 0.43);
@@ -51,6 +53,7 @@ void vertex() {
 
 void fragment() {
 	vec3 tex = texture(albedo_texture, UV).rgb;
+	tex = mix(tex, vec3(dot(tex, vec3(0.299, 0.587, 0.114))), desaturate);
 	vec3 col = tex * albedo.rgb;
 	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power);
 	float surface_metallic = metallic;
