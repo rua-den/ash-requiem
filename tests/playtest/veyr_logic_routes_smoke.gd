@@ -82,6 +82,8 @@ func _test_route(first: String, both: bool, vault: bool) -> void:
 	_check(not run.activate("K"), "vault waits for 05d")
 	_clear(run, "05d", defeated)
 	if vault:
+		_check(not run.activate("K"), "player must open the optional vault")
+		_check(run.open_vault(), "05d winch opens the optional vault")
 		_clear(run, "K", defeated)
 	_clear(run, "05e", defeated)
 	_check(run.checkpoint == "CP2" and not run.chapter_complete, "05e raises CP2")
