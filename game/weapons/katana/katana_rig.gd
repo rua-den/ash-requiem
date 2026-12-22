@@ -62,6 +62,9 @@ func _ready() -> void:
 func preserves_authored_grip_basis() -> bool:
 	return true
 
+func requests_authored_hand_socket() -> bool:
+	return true
+
 func mounts_at_palm_center() -> bool:
 	return true
 

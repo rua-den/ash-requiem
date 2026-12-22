@@ -59,7 +59,10 @@ func _apply_armor() -> void:
 const STUDIO_VESPER_GRIP := Vector3(0.0, 0.09, 0.01)
 
 func _uses_studio_vesper_socket(left: bool) -> bool:
-	return not left and is_instance_valid(_sword) and _visible_weapon_rig(_sword) is KatanaRig
+	if left or not is_instance_valid(_sword):
+		return false
+	var rig := _visible_weapon_rig(_sword)
+	return rig != null and rig.requests_authored_hand_socket()
 
 func weapon_grip_basis(left: bool) -> Basis:
 	if _uses_studio_vesper_socket(left) and is_instance_valid(hand_attachment):

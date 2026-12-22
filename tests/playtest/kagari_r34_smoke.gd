@@ -48,7 +48,8 @@ func _check_asset() -> void:
 		_check(mesh != null and mesh.get_blend_shape_count() == shapes[part], part + " morphs")
 	var clips := _model.animation_player
 	var target := clips.get_node(clips.root_node)
-	_check(clips.get_animation_list().size() == 57, "55 authored clips plus two derived cuts")
+	_check(clips.get_animation_list().size() == 58, "55 authored clips plus three derived cuts")
+	_check(clips.has_animation(KagariR34Animator.VESPER_DOWN_CLIP), "includes the Lab-sourced Vesper downstroke")
 	for key in clips.get_animation_list():
 		var motion := clips.get_animation(key)
 		var missing := 0

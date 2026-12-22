@@ -1,0 +1,8 @@
+done  PASS  weapon_containment_smoke
+done  PASS  kagari_r34_smoke
+done  PASS  sword_grip_motion_smoke
+PASS  kagari_r34_smoke           exit=0    script_errors=0    16.1s
+PASS  sword_grip_motion_smoke    exit=0    script_errors=0    27.8s
+PASS  weapon_containment_smoke   exit=0    script_errors=0     8.9s
+
+3/3 passed  (jobs=3, wall 28s)

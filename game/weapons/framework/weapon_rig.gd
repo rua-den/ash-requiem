@@ -11,6 +11,11 @@ extends Node3D
 func preserves_authored_grip_basis() -> bool:
 	return false
 
+## For models with a compatible authored hand socket, request that frame
+## instead of the common stock grip. Models without one keep the usual mount.
+func requests_authored_hand_socket() -> bool:
+	return false
+
 ## Rigs with their actual grip at the mount origin can use the anatomical palm on fingered bodies.
 func mounts_at_palm_center() -> bool:
 	return false
