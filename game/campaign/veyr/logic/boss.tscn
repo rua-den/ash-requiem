@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/campaign/maps/map_two_boss.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/veyr/logic/boss.gd" id="2"]
+[ext_resource type="Script" path="res://game/campaign/veyr/logic/armored_receiver.gd" id="3"]
+
+[node name="VarkhanR03" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="HitReceiver" parent="." index="2"]
+script = ExtResource("3")

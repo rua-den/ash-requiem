@@ -1,0 +1,167 @@
+extends SmokeBase
+
+const ShieldScene := preload("res://game/campaign/veyr/logic/shield.tscn")
+const HeavyScene := preload("res://game/campaign/veyr/logic/heavy.tscn")
+const BossScene := preload("res://game/campaign/veyr/logic/boss.tscn")
+const Hazard := preload("res://game/campaign/veyr/logic/hammer_hazard.gd")
+const Tuning := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
+const TEST_TICK := 1.0 / 60.0
+const HIT: Dictionary = {"damage": 10.0, "style_event": "light_1"}
+
+class ProbePlayer extends Node3D:
+	var motor: Node3D
+	var attacks: Array[Dictionary] = []
+
+	func _ready() -> void:
+		motor = Node3D.new()
+		motor.name = "Motor"
+		add_child(motor)
+
+	func receive_enemy_attack(attack: Dictionary) -> String:
+		attacks.append(attack)
+		return "hit"
+
+var _hero: ProbePlayer
+var _first_bashes: int = 0
+var _demos_finished: int = 0
+
+func _run() -> void:
+	_hero = ProbePlayer.new()
+	root.add_child(_hero)
+	_test_shield()
+	_test_heavy()
+	_test_boss()
+	_test_hazard()
+	await _frames(20)
+	_finish("VEYR_LOGIC_COMBAT")
+
+func _test_shield() -> void:
+	var shield: AshElite = _make_enemy(ShieldScene, 1)
+	_hero.motor.position = Vector3(0, 0.9, -2)
+	var before: float = shield.receiver.health
+	var hit: Dictionary = shield.receiver.apply_damage(HIT)
+	_check(hit.get("shield_blocked", false) and shield.receiver.health == before, "raised shield absorbs a frontal contact")
+	shield.receiver.drain_reactions(shield._on_hit)
+	_hero.motor.position.z = 2.0
+	hit = shield.receiver.apply_damage(HIT)
+	_check(hit["damage"] == 10.0 and shield.receiver.health == before - 10.0, "back hit bypasses the raised shield")
+	shield.receiver.reset_health()
+	shield.connect("opening_bash_resolved", func() -> void: _first_bashes += 1)
+	_hero.motor.position.z = -2.5
+	shield.state = AshGrunt.State.CLOSE
+	shield._close(TEST_TICK, Vector3.FORWARD, 2.5)
+	_check(shield.state == AshGrunt.State.WINDUP and shield.get_threat()["threatening"], "shield uses a readable bash windup")
+	_hero.motor.position = Vector3(1.5, 0.9, -2.5)
+	var before_heading: Vector3 = -shield.global_transform.basis.z
+	_step(shield, 74)
+	_check(_hero.attacks.is_empty(), "stepping outside the locked lane avoids the bash")
+	_check(before_heading.is_equal_approx(-shield.global_transform.basis.z), "shield does not track after bash windup starts")
+	_check(_first_bashes == 1 and shield.state == AshGrunt.State.RECOVERY, "opening bash releases the escort after the charge")
+	var current_front: Vector3 = shield.position - shield.global_transform.basis.z * 2.0
+	_hero.motor.position = current_front + Vector3.UP * 0.9
+	hit = shield.receiver.apply_damage(HIT)
+	_check(hit["damage"] == 10.0 and not bool(shield.call("shield_raised")), "a frontal recovery hit lands while shield is lowered")
+	shield.reset_for_reuse()
+	shield.position = Vector3.ZERO
+	_hero.motor.position = Vector3(0.0, 0.9, -2.5)
+	shield.state = AshGrunt.State.CLOSE
+	shield._close(TEST_TICK, Vector3.FORWARD, 2.5)
+	_step(shield, 74)
+	_check(_hero.attacks.size() == 1 and _hero.attacks[0]["damage"] == Tuning.shield_bash_damage, "locked bash can hit a player who remains in its lane")
+	_check(_first_bashes == 2, "a pooled shield rearms the opening encounter signal")
+	_hero.attacks.clear()
+	shield.free()
+
+func _test_heavy() -> void:
+	var heavy: AshElite = _make_enemy(HeavyScene, 2)
+	_hero.motor.position = Vector3(0, 0.9, -2.5)
+	heavy.state = AshGrunt.State.CLOSE
+	heavy._close(TEST_TICK, Vector3.FORWARD, 2.5)
+	var arc: MeshInstance3D = heavy.get_node("HammerFan")
+	_check(arc.visible and heavy.get_threat()["unblockable"], "heavy projects the unblockable fan before impact")
+	_check(not bool(arc.call("contains", Vector3(-0.8, 0.9, -2.5))), "the teaching fan leaves a dodge gap on camera left")
+	_check(bool(arc.call("contains", Vector3(0.8, 0.9, -2.5))), "the opposite side matches the hazardous fan")
+	_hero.motor.position = Vector3(-0.8, 0.9, -2.5)
+	_step(heavy, 75)
+	_check(_hero.attacks.is_empty() and heavy.state == AshGrunt.State.RECOVERY, "ordinary sidestep avoids the heavy and gives a punish")
+	var hit: Dictionary = heavy.receiver.apply_damage(HIT)
+	_check(is_equal_approx(hit["damage"], 14.0), "the heavy's exposed chest takes additional damage")
+	_check(not heavy.is_in_group("campaign_boss"), "the heavy has no Varkhan identity")
+	heavy.free()
+
+func _test_boss() -> void:
+	var boss: AshElite = _make_enemy(BossScene, 3)
+	_check(boss.get_meta("campaign_boss_id", "") == &"varkhan", "boss retains campaign identity")
+	_hero.motor.position = Vector3(0, 0.9, -1.9)
+	boss._pick_kind(1.9)
+	boss._close(TEST_TICK, Vector3.FORWARD, 1.9)
+	var arc: MeshInstance3D = boss.get_node("BladeFan")
+	_check(boss.get_state_label() == "blade_slam" and arc.visible, "Varkhan's first close attack is the directed slam")
+	var left: Vector3 = Vector3(-1.0, 0.9, -1.9)
+	var right: Vector3 = Vector3(1.0, 0.9, -1.9)
+	_check(not bool(arc.call("contains", left)) and bool(arc.call("contains", right)), "first Varkhan fan leaves the camera-left gap")
+	_hero.motor.position = left
+	_step(boss, 80)
+	_check(_hero.attacks.is_empty() and boss.state == AshGrunt.State.RECOVERY, "Varkhan's blade pins after a missed slam")
+	var hit: Dictionary = boss.receiver.apply_damage(HIT)
+	_check(is_equal_approx(hit["damage"], 14.0), "Varkhan's pin exposes the chest")
+	_hero.motor.position = Vector3(0, 0.9, -1.9)
+	boss._end_attack()
+	boss._pick_kind(1.9)
+	boss._begin_windup(boss._kind)
+	_check(boss.get_state_label() == "sweep", "sweep remains in the boss cycle")
+	boss._apply_visuals()
+	_check(boss.get_node("BellSweepBoundary").visible, "Varkhan keeps his bell boundary telegraph")
+	boss._end_attack()
+	boss._pick_kind(1.9)
+	boss._begin_windup(boss._kind)
+	_check(boss.get_state_label() == "windup", "regular blade combo remains available")
+	boss._end_attack()
+	boss._pick_kind(1.9)
+	boss._begin_windup(boss._kind)
+	_check(bool(arc.call("contains", left)) and not bool(arc.call("contains", right)), "second directed slam mirrors the gap")
+	boss._end_attack()
+	boss._pick_kind(6.0)
+	_check(boss._kind == "lunge", "Varkhan's existing rush remains available at range")
+	boss.free()
+
+func _test_hazard() -> void:
+	var hazard: Hazard = Hazard.new()
+	root.add_child(hazard)
+	hazard.configure(_hero, Vector3(0, 2.0, 0), Vector2(2.0, 6.0))
+	hazard.demo_finished.connect(func() -> void: _demos_finished += 1)
+	_hero.motor.position = Vector3(0, 2.9, 0)
+	hazard.start_demo()
+	hazard.set_physics_process(false)
+	_step(hazard, Tuning.demo_warning_ticks - 1)
+	_check(not hazard.is_hot(), "hammer displays its full warning before the hot stroke")
+	_step(hazard, 1)
+	_check(hazard.is_hot(), "demo lights up the channel")
+	_step(hazard, Tuning.demo_hot_ticks + Tuning.demo_cooldown_ticks)
+	_check(_hero.attacks.is_empty() and _demos_finished == 1 and not hazard.is_hot(), "demo finishes its cycle without dealing damage")
+	hazard.start_live()
+	hazard.set_physics_process(false)
+	_hero.motor.position.x = 1.2
+	_step(hazard, Tuning.live_warning_ticks + 2)
+	_check(_hero.attacks.is_empty(), "safe space beside channel remains traversable while hot")
+	_hero.motor.position = Vector3(0, 4.0, 0)
+	_step(hazard, 2)
+	_check(_hero.attacks.is_empty(), "forge does not hit a separate floor")
+	_hero.motor.position = Vector3(0, 2.9, 0)
+	_step(hazard, 6)
+	_check(_hero.attacks.size() == 1 and _hero.attacks[0]["unblockable"], "live channel deals one normally dodgeable attack per stroke")
+	hazard.stop()
+	_check(not hazard.is_hot() and not hazard.get_node("HammerStrikeChannel").visible, "stopping machine clears live hazard immediately")
+	hazard.free()
+
+func _make_enemy(scene: PackedScene, id: int) -> AshElite:
+	var enemy: AshElite = scene.instantiate() as AshElite
+	root.add_child(enemy)
+	enemy.set_physics_process(false)
+	enemy.setup(_hero, null, id, 0.0)
+	enemy.reset_for_reuse()
+	return enemy
+
+func _step(node: Node, ticks: int) -> void:
+	for i: int in ticks:
+		node.call("_physics_process", TEST_TICK)

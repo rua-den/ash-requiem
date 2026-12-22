@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/elite.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/veyr/logic/heavy.gd" id="2"]
+[ext_resource type="Script" path="res://game/campaign/veyr/logic/armored_receiver.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/campaign/veyr/logic/hammer.tscn" id="4"]
+
+[node name="CourtHammer" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Model" parent="Body" index="0"]
+model_scale = 1.90
+tint = Color(0.67, 0.43, 0.27, 1)
+main_hand = ExtResource("4")
+off_hand = null
+
+[node name="HitReceiver" parent="." index="2"]
+script = ExtResource("3")
+max_health = 135.0
