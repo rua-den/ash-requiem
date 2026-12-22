@@ -13,9 +13,9 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 ### Overnight, 2026-12-22 to 23
 
-- **Merged to local `main`, not pushed** (`c368769`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix. This replaces the "waiting for the owner" notes below; the owner approved the models.
-- **Verification:** Windows headless `run_smokes.py --jobs 6` 150/150, `validate_project.py` OK, Windows export plus a headless launch of the exe. Two independent review passes; the one blocker (an assassin lunge that had missed still granted a True Issen) is fixed in `44f36cb`. Not run: hand play, a windowed launch.
-- **In progress:** B01C seal scene, weapon screens, flaky `show_fps_smoke`. See [NEXT_SESSION.md](NEXT_SESSION.md).
+- **Merged to local `main`, not pushed** (`ab2b72c`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene. This replaces the "waiting for the owner" notes below; the owner approved the models.
+- **Verification:** Windows headless `run_smokes.py --jobs 6` 151/151, `validate_project.py` OK. Windows export plus a headless launch of the exe were done at `c368769`. Three independent review passes; the one blocker (an assassin lunge that had missed still granted a True Issen) is fixed in `44f36cb`. Not run: hand play, a windowed launch.
+- **In progress:** weapon screens. See [NEXT_SESSION.md](NEXT_SESSION.md).
 
 ### Handoff, 2026-12-22 evening
 
