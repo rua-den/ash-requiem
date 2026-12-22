@@ -2,10 +2,27 @@ extends Node3D
 ## Authored metre-space geometry for the two Veyr maps. Positions are layout-local.
 ## The parent map owns encounter activation, interaction and gate state.
 
-const ROCK := Color("766e68")
+const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
+const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader")
+const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
+const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
+const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
+const PILLAR := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
+const MOLD := preload("res://game/campaign/veyr/terrain/modules/bell_mold.glb")
+const BRIDGE := preload("res://game/campaign/veyr/terrain/modules/bridge_deck.glb")
+const BROKEN_ARCH := preload("res://game/campaign/veyr/terrain/modules/broken_arch.glb")
+const STANDARD := preload("res://game/campaign/veyr/terrain/modules/crimson_standard.glb")
+const ARCH := preload("res://game/campaign/veyr/terrain/modules/gate_arch.glb")
+const GRILLE := preload("res://game/campaign/veyr/terrain/modules/iron_portcullis.glb")
+const WHEEL := preload("res://game/campaign/veyr/terrain/modules/sluice_wheel.glb")
+const TOWER := preload("res://game/campaign/veyr/terrain/modules/weir_tower.glb")
+const WINCH := preload("res://game/campaign/veyr/terrain/modules/winding_drum.glb")
+
+const ASH := Color("5c5356")
+const ROCK := Color("6a6059")
 const CANAL := Color("547773")
 const WEIR := Color("8a775c")
-const COURT := Color("8c8072")
+const COURT := Color("786960")
 const FOUNDRY := Color("715f58")
 const BANNER := Color("856365")
 const WALL := Color("4b4645")
@@ -94,10 +111,10 @@ const FOUNDRY_POINTS := {
 var points: Dictionary[String, Vector3] = {}
 var _geometry: Node3D
 var _anchors: Node3D
-var _materials: Dictionary[Color, StandardMaterial3D] = {}
+var _materials: Dictionary[Color, Material] = {}
 
 
-func build(stage: int) -> void:
+func build(stage: int, dressed: bool = true) -> void:
 	assert(stage == 1 or stage == 2, "Unknown Veyr terrain stage")
 	for root: Node3D in [_geometry, _anchors]:
 		if is_instance_valid(root):
@@ -110,6 +127,7 @@ func build(stage: int) -> void:
 	_anchors = Node3D.new()
 	_anchors.name = "Anchors"
 	add_child(_anchors)
+	_build_light(stage)
 	if stage == 1:
 		_markers(ASH_FIELD_POINTS)
 		_markers(CAUSEWAY_POINTS)
@@ -118,6 +136,8 @@ func build(stage: int) -> void:
 	else:
 		_markers(FOUNDRY_POINTS)
 		_build_foundry()
+	if dressed:
+		_dress(stage)
 
 
 func point(id: String) -> Vector3:
@@ -137,6 +157,8 @@ func path(id: String) -> PackedVector3Array:
 				Vector3(16, 5, -104), Vector3(0, 5, -104), "04a", "04b", "04c", "CP1"])
 		"shortcut":
 			return _path_through(["CP1", "04c", "04b", "04a", "shortcut_gate_court", "shortcut_gate", "CPR"])
+		"wheel_access":
+			return _path_through(["A3", Vector3(-16, -2, -78.7), Vector3(-23, -2, -78.7), "T04"])
 		"forge":
 			return _path_through(["map_entry", "05a", "05b", "05c", "05d", "05e", "CP2"])
 		"vault":
@@ -164,8 +186,9 @@ func _markers(positions: Dictionary) -> void:
 
 
 func _build_ash_field() -> void:
-	_strip("AshField", 0, [Vector3(14, 0, 13), Vector3(14, 0, -14),
-		Vector3(14, 3, -18), Vector3(14, 3, -31)], ROCK)
+	_strip("AshField", 0, [Vector3(14, 0, 13), Vector3(14, 0, -14)], ASH)
+	_strip("GateApproach", 0, [Vector3(14, 0, -14), Vector3(14, 3, -18),
+		Vector3(14, 3, -31)], ROCK)
 	_box("SouthEmbankment", Vector3(0, 0.6, 13), Vector3(14, 1.2, 0.4), WALL)
 	_box("BrokenCart", Vector3(4.8, 0.45, -8), Vector3(2.4, 0.9, 2.2), WALL)
 	_box("GatePierWest", Vector3(-5.6, 4.4, -23.7), Vector3(1.3, 2.8, 2.1), WALL)
@@ -183,7 +206,11 @@ func _build_causeway() -> void:
 	_box("ForkNorthEast", Vector3(7, 3.5, -36), Vector3(9.4, 1, 0.3), WALL)
 
 	_strip("Aqueduct", -16, [Vector3(8.6, 3, -36), Vector3(8.6, -2, -44),
-		Vector3(8.6, -2, -87), Vector3(6.4, -2, -88), Vector3(6.4, 5, -102)], CANAL)
+		Vector3(8.6, -2, -77)], CANAL)
+	_strip("AqueductLedge", -16, [Vector3(8.6, -2, -77), Vector3(8.6, -2, -80.5)], CANAL, false)
+	_box("LedgeEastParapet", Vector3(-11.7, -1.56, -78.75), Vector3(0.24, 0.95, 3.5), WALL)
+	_strip("AqueductNorth", -16, [Vector3(8.6, -2, -80.5), Vector3(8.6, -2, -87),
+		Vector3(6.4, -2, -88), Vector3(6.4, 5, -102)], CANAL)
 	_strip("NorthWeir", 16, [Vector3(8.6, 3, -36), Vector3(8.6, 8, -44),
 		Vector3(8.6, 8, -68), Vector3(4.6, 8, -71), Vector3(4.6, 8, -74),
 		Vector3(8.6, 8, -76), Vector3(8.6, 8, -87), Vector3(6.4, 8, -88),
@@ -209,6 +236,8 @@ func _build_causeway() -> void:
 	_box("CourtNorthWallWest", Vector3(-5.9, 6.1, -145.5), Vector3(6.2, 2.2, 0.5), WALL)
 	_box("CourtNorthWallEast", Vector3(5.9, 6.1, -145.5), Vector3(6.2, 2.2, 0.5), WALL)
 	_box("CourtEnd", Vector3(0, 5.55, -147), Vector3(5.6, 1.1, 0.5), WALL)
+	_route_signal(-6.6, 3, -32.75, 1, TEAL)
+	_route_signal(6.6, 3, -32.75, 2, BRASS)
 	_route_signal(-16, 3, -34, 1, TEAL)
 	_route_signal(16, 3, -34, 2, BRASS)
 
@@ -238,6 +267,139 @@ func _build_foundry() -> void:
 	_box("BannerEnd", Vector3(0, 12.55, -108), Vector3(24, 1.1, 0.4), WALL)
 
 
+func _build_light(stage: int) -> void:
+	var world := WorldEnvironment.new()
+	world.name = "VeyrAtmosphere"
+	var atmosphere := Environment.new()
+	atmosphere.background_mode = Environment.BG_COLOR
+	atmosphere.background_color = Color("282831") if stage == 1 else Color("29232e")
+	atmosphere.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	atmosphere.ambient_light_color = Color("c3c2d7") if stage == 1 else Color("d0b8cf")
+	atmosphere.ambient_light_energy = 0.72
+	atmosphere.fog_enabled = true
+	atmosphere.fog_mode = Environment.FOG_MODE_DEPTH
+	atmosphere.fog_light_color = Color("655965") if stage == 1 else Color("6e5051")
+	atmosphere.fog_density = 0.64
+	atmosphere.fog_depth_begin = 36.0
+	atmosphere.fog_depth_end = 88.0
+	world.environment = atmosphere
+	_geometry.add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.name = "AshLight"
+	sun.rotation_degrees = Vector3(-53, -29, 11)
+	sun.light_color = Color("ffe4cd") if stage == 1 else Color("ffcfaa")
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 49.0
+	_geometry.add_child(sun)
+
+
+func _dress(stage: int) -> void:
+	# Imported meshes are visual siblings. Existing footprints stay authoritative.
+	_box("ValleyAsh", Vector3(0, -8, -69), Vector3(150, 1, 191), Color("413a44"), false)
+	if stage == 1:
+		_dress_causeway()
+	else:
+		_dress_foundry()
+
+
+func _dress_causeway() -> void:
+	for step: int in range(5):
+		var left: bool = step % 2 == 0
+		var print_center := Vector3(-0.8 - (0.17 if left else -0.17), 0.013, 4.48 - step * 0.43)
+		_box("AshTrack", print_center, Vector3(0.12, 0.024, 0.24), Color("3e373d"), false)
+	_replace("BrokenCart", ASH_CART, Vector3(4.8, 0, -8), 18)
+	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
+	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
+	_replace("A1Cover", PILLAR, point("pillar_a"))
+	_replace("CanalBaffle", PILLAR, Vector3(-13.5, -2, -64.5), 0, Vector3(1, 0.78, 1))
+	_replace("LeftBridgePier", PILLAR, Vector3(13.4, 8, -58), 0, Vector3(0.93, 0.7, 0.93))
+	_replace("RightBridgePier", PILLAR, Vector3(18.7, 8, -64.5), 0, Vector3(0.93, 0.7, 0.93))
+	_replace("NorthWeirDeck", BRIDGE, Vector3(16, 8, -72.5))
+	_module(BROKEN_ARCH, Vector3(-10.9, -0.2, -24.8), -12)
+	_module(TOWER, Vector3(10.7, -1.2, -29.6), 22)
+	_module(WHEEL, point("wheel"), 90)
+	_module(WINCH, point("bridge_winch") + Vector3(0.82, 0, 0.15), -80)
+	_module(WINCH, point("bridge_winch_forward") + Vector3(0.83, 0, 0.28), -82)
+	_module(WINCH, point("shortcut_winch") + Vector3(0.65, 0, 0.4), 18)
+	_module(WINCH, point("court_winch") + Vector3(0.66, 0, -0.08), -25, Vector3(1.28, 1.28, 1.28))
+	_module(BROKEN_ARCH, Vector3(-12.4, 4.15, -125), 8)
+	_module(TOWER, Vector3(13.1, 3.4, -131), 17)
+	_module(ARCH, point("map_exit") + Vector3(0, 0, -0.3))
+	for z: float in [-51.0, -62.0, -82.0]:
+		_module(ARCH, Vector3(16, 0.95, z), 90, Vector3(1.1, 1.32, 1.1))
+	for z: float in [-44.0, -53.0, -62.0, -80.0, -90.0]:
+		var deck_y: float = lerpf(3.0, 5.0, (-z - 36.0) / 65.0)
+		var support_y: float = (deck_y - 0.8 + 6.2) / 2.3
+		_module(PILLAR, Vector3(0, -6.2, z), 0, Vector3(1.24, support_y, 1.24))
+	_module(PILLAR, point("waystone_a") + Vector3(0, 0, -1.3), 25, Vector3(0.54, 0.42, 0.54))
+	_module(PILLAR, point("waystone_b") + Vector3(0, 0, -1.3), -25, Vector3(0.54, 0.42, 0.54))
+	_scree([Vector3(-11, -1.1, -3), Vector3(11, -1.1, -6), Vector3(-12, -1.1, -12),
+		Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27),
+		Vector3(-23.8, -2.7, -43), Vector3(-26, -2.76, -53), Vector3(-26, -2.8, -77),
+		Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
+		Vector3(-22, 1.3, -106), Vector3(-13.5, 3.1, -117), Vector3(14.8, 2.4, -118),
+		Vector3(-12.8, 2.85, -137), Vector3(13.9, 2.1, -142)])
+
+
+func _dress_foundry() -> void:
+	_replace("ForgeCover", PILLAR, point("pillar_forge"))
+	_replace("Furnace", MOLD, Vector3(5.9, 8, -28), 90, Vector3(1.0, 1.16, 1.0))
+	_replace("RedDoorCover", PILLAR, Vector3(3.1, 8, -58.3), 0, Vector3(0.95, 0.7, 0.95))
+	_module(ARCH, point("map_return"))
+	_module(ARCH, point("red_door"), 0, Vector3(1.12, 1, 1))
+	_module(GRILLE, Vector3(-7.6, 8, -35.35), 90)
+	_module(MOLD, Vector3(7.05, 8, -13.0), 0, Vector3(0.64, 0.85, 0.64))
+	_module(MOLD, Vector3(-7.2, 8, -21.4), 30, Vector3(0.58, 0.66, 0.58))
+	_module(WINCH, point("machine_stop") + Vector3(0.8, 0, -0.38), 21)
+	_module(WINCH, point("vault_winch") + Vector3(0.8, 0, -0.25), -75)
+	_module(STANDARD, point("banner"))
+	_module(TOWER, Vector3(-14, 9, -95), -11)
+	_module(BROKEN_ARCH, Vector3(15.8, 9, -99), -24)
+	_module(STANDARD, Vector3(-12.6, 10.7, -105), -5, Vector3(0.7, 0.7, 0.7))
+	_module(STANDARD, Vector3(12.6, 10.7, -105), 12, Vector3(0.7, 0.7, 0.7))
+	_scree([Vector3(-12, 4.9, 2), Vector3(13, 4.4, -12), Vector3(-12, 5.2, -24),
+		Vector3(14, 5.5, -28), Vector3(-13, 5.4, -46), Vector3(25, 5.9, -52),
+		Vector3(11, 5.15, -64), Vector3(11.5, 7.3, -81), Vector3(-11, 7.0, -84),
+		Vector3(16, 8.5, -96), Vector3(-16, 8.7, -103)])
+	for flowers: Vector3 in [Vector3(-2, 12, -105.5), Vector3(1.6, 12, -105.7),
+			Vector3(2.3, 12, -104.7), Vector3(-1.7, 12, -103.4)]:
+		_module(FLOWERS, flowers, flowers.x * 51)
+	_glow(Vector3(6.05, 9.46, -28), Color("ffab66"), 0.95)
+	_glow(Vector3(-5.8, 9.07, -17.8), Color("f1a761"), 0.65)
+
+
+func _scree(positions: Array[Vector3]) -> void:
+	for index: int in range(positions.size()):
+		var scale_factor: float = 1.5 + (index % 4) * 0.18
+		_module(OUTCROP, positions[index], index * 47.0, Vector3.ONE * scale_factor)
+
+
+func _glow(at: Vector3, color: Color, energy: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.position = at
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = 7.2
+	_geometry.add_child(lamp)
+
+
+func _replace(block: String, scene: PackedScene, at: Vector3, yaw: float = 0.0,
+		size: Vector3 = Vector3.ONE) -> void:
+	var body: StaticBody3D = _geometry.get_node(block)
+	var old_mesh: MeshInstance3D = body.get_child(0)
+	old_mesh.hide()
+	_module(scene, at, yaw, size)
+
+
+func _module(scene: PackedScene, at: Vector3, yaw: float = 0.0, size: Vector3 = Vector3.ONE) -> void:
+	var visual: Node3D = scene.instantiate()
+	visual.position = at
+	visual.rotation_degrees.y = yaw
+	visual.scale = size
+	_geometry.add_child(visual, true)
+
+
 func _route_signal(x: float, y: float, z: float, bars: int, color: Color) -> void:
 	for index: int in range(bars):
 		var bar_x: float = x + (index - (bars - 1) * 0.5) * 0.6
@@ -249,7 +411,8 @@ func _strip(label: String, x: float, sections: Array[Vector3], color: Color, rai
 	for index: int in range(sections.size() - 1):
 		var start: Vector3 = sections[index]
 		var finish: Vector3 = sections[index + 1]
-		_prism(label, x, x, start, finish, 0.8, color)
+		var deck_name: String = "NorthWeirDeck" if label == "NorthWeir" and start.z == -71 else label
+		_prism(deck_name, x, x, start, finish, 0.8, color)
 		if rails:
 			for side: float in [-1.0, 1.0]:
 				var start_rail := Vector3(0.24, start.y + 0.9, start.z)
@@ -314,10 +477,20 @@ func _piece(label: String, center: Vector3, mesh: Mesh, shape: Shape3D, color: C
 	body.add_child(collider)
 
 
-func _material(color: Color) -> StandardMaterial3D:
+func _material(color: Color) -> Material:
 	if not _materials.has(color):
-		var material := StandardMaterial3D.new()
-		material.albedo_color = color
-		material.roughness = 0.91
-		_materials[color] = material
+		if color == WATER:
+			var water := ShaderMaterial.new()
+			water.shader = RESERVOIR
+			_materials[color] = water
+		elif color in [ROCK, CANAL, WEIR, COURT, FOUNDRY, BANNER, WALL]:
+			var stone := ShaderMaterial.new()
+			stone.shader = STONEWORK
+			stone.set_shader_parameter("stone_color", color)
+			_materials[color] = stone
+		else:
+			var material := StandardMaterial3D.new()
+			material.albedo_color = color
+			material.roughness = 0.91
+			_materials[color] = material
 	return _materials[color]

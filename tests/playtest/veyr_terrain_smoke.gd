@@ -25,15 +25,21 @@ func _run() -> void:
 	await _place("CP0")
 	_check_anchors(plan, true)
 	_check_cover("Veyr.A1.01", "pillar_a", Vector3(-18, -0.8, -46))
-	for id: String in ["approach", "A", "B", "shortcut"]:
+	for id: String in ["bridge_gate", "bridge_winch", "bridge_winch_forward", "court_a", "court_b",
+			"court_winch", "wheel", "shortcut_gate", "shortcut_gate_court", "shortcut_winch", "map_exit"]:
+		_check_floor(id)
+	for id: String in ["approach", "A", "B", "shortcut", "wheel_access"]:
 		await _walk_route(id)
 	await _jump_at("A1", Vector3.FORWARD)
 	await _jump_at("bridge_gate", Vector3.FORWARD)
+	await _dodge_at("A4")
 	await _dodge_at("B4")
 	_layout.build(2)
 	await _place("map_entry")
 	_check_anchors(plan, false)
 	_check_cover("Veyr.05a.01", "pillar_forge", Vector3(-2, 9.2, 3))
+	for id: String in ["map_entry", "map_return", "machine_stop", "vault_gate", "vault_winch", "red_door", "boss_entry", "banner"]:
+		_check_floor(id)
 	for id: String in ["forge", "vault", "boss"]:
 		await _walk_route(id)
 	_finish("veyr_terrain_smoke")
