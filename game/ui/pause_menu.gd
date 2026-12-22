@@ -280,6 +280,7 @@ func _on_controls() -> void:
 	controls_menu.open()
 
 func _on_controls_closed() -> void:
+	_fill_hints() # Move or Light Attack may have been rebound
 	_box.visible = true
 	_controls_button.grab_focus()
 

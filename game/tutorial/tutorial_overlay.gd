@@ -465,6 +465,8 @@ func _input(event: InputEvent) -> void:
 	if InputSettings.nav_direction(event) != 0 and focused != null:
 		(menu_button if focused == retry_button else retry_button).grab_focus()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled() # the card has no back action, and B bound to attack must not pick
 	elif InputSettings.is_accept(event) and focused != null:
 		focused.pressed.emit()
 		get_viewport().set_input_as_handled()

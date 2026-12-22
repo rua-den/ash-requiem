@@ -165,8 +165,13 @@ func _run() -> void:
 		and not how_to.contains("Radiant Fists"), "Options How To shows MOON and the current charge binding")
 	await _tap(KEY_H)
 	_check(pm.controls_menu.visible and not panel.visible, "H cannot replace Controls")
+	var move_up := InputSettings.current_key("move_up")
+	_check(InputSettings.set_binding("move_up", KEY_Y).is_empty(), "rebind Move while Controls is open")
 	await _tap(KEY_ESCAPE)
 	_check(paused and pm._box.visible and root.gui_get_focus_owner() == pm._controls_button and not panel.visible, "Controls Back restores Pause focus, not combat")
+	var footer: Array = pm._hints.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	_check(footer.has("Y"), "pause footer shows the rebound Move key at once (%s)" % [footer])
+	InputSettings.set_binding("move_up", move_up)
 	await _tap(KEY_ESCAPE)
 	_check(not paused and not pm.is_open() and h.controls_hint.visible, "Esc resumes and restores controls strip node")
 	# Banner expires after unpause: nothing stale comes back.
