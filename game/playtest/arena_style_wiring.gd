@@ -68,6 +68,10 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 	_mastery.on_hit(move)
 	_stats.observe_style(_style.snapshot())
 
-func _on_died(_enemy: Variant = null) -> void:
-	_style.record(&"kill")
+func _on_died(enemy: Node = null) -> void:
+	var finisher := &""
+	var receiver := enemy.get_node_or_null("HitReceiver") as HitReceiver if is_instance_valid(enemy) else null
+	if receiver != null and float(receiver.last_event.get("health_after", INF)) <= 0.0:
+		finisher = StringName(receiver.last_event.get("style_event", &""))
+	_style.record(&"kill", finisher)
 	_stats.observe_style(_style.snapshot())

@@ -87,7 +87,7 @@ func advance(ticks: int = 1) -> void:
 			totals["decayed"] += drain
 			rank_index = config.rank_index_for(points)
 
-## Records one combat event and returns its breakdown row. `move` names the attack for hit events;
+## Records one combat event and returns its breakdown row. `move` names the source attack for hits and kills;
 ## `target` (optional) identifies the victim for farming protection.
 func record(event: StringName, move: StringName = &"", target: StringName = &"") -> Dictionary:
 	if _banking_meter != null:
@@ -119,7 +119,9 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"")
 	var issen := 1.0
 	if config.issen_events.has(event) and tick - _last_active_tick > config.issen_active_window_ticks:
 		issen = config.issen_passive_scale
-	if config.active_events.has(event):
+	# A counter's own kill still earns points, but is not separate offensive activity.
+	var counter_kill := event == &"kill" and String(move).begins_with("issen_")
+	if config.active_events.has(event) and not counter_kill:
 		_last_active_tick = tick
 	var gained := base * novelty * variety * pressure * farm * issen
 	var precise := config.precision_events.has(event)
