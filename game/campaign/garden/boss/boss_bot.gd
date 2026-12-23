@@ -44,6 +44,7 @@ var _phase_at: Array[float] = []
 var _attacks: Array[String] = []
 ## Every sweep that struck ("outcome at distance, degrees off its middle") and how every arrow ended.
 var _sweeps: Array[String] = []
+var _bursts: Array[String] = []
 var _arrows: Dictionary = {}
 var _watched: Dictionary = {}
 
@@ -96,6 +97,7 @@ func _fight(value: int) -> Dictionary:
 	_phase_at.clear()
 	_attacks.clear()
 	_sweeps.clear()
+	_bursts.clear()
 	_arrows.clear()
 	_watched.clear()
 	_room = ROOM.instantiate() as Node3D
@@ -112,7 +114,7 @@ func _fight(value: int) -> Dictionary:
 	_player.damaged.connect(_on_damaged)
 	_boss.hit_taken.connect(_on_boss_hit)
 	_boss.phase_changed.connect(func(_phase: int) -> void: _phase_at.append(snappedf(_tick / 60.0, 0.1)))
-	_boss.attack_started.connect(func(attack: StringName) -> void: _attacks.append("%s%s@%.1f" % ["hop+" if _boss.state == AshGardenKagari.State.HOP else "", attack, _tick / 60.0]))
+	_boss.attack_started.connect(func(attack: StringName) -> void: _attacks.append("%s%s@%.1f" % [{AshGardenKagari.State.HOP: "hop+", AshGardenKagari.State.BURST: "burst+"}.get(_boss.state, ""), attack, _tick / 60.0]))
 	_boss.begin()
 	while _tick < LIMIT_TICKS and not _boss.is_dead() and not _player.is_dead():
 		_watch()
@@ -125,7 +127,7 @@ func _fight(value: int) -> Dictionary:
 		"seconds": snappedf(_tick / 60.0, 0.1), "phase": _boss.phase, "gate_at_s": _phase_at.duplicate(),
 		"boss_health": _boss.receiver.health, "player_health": _player.health, "player_max": _player.max_health,
 		"damage_by_attack": _taken.duplicate(true), "outcomes": _outcomes.duplicate(), "issen": _issen.duplicate(),
-		"attacks": _attacks.duplicate(), "sweeps": _sweeps.duplicate(), "arrows": _arrows.duplicate(),
+		"attacks": _attacks.duplicate(), "sweeps": _sweeps.duplicate(), "bursts": _bursts.duplicate(), "arrows": _arrows.duplicate(),
 	}
 	_release_all()
 	_room.queue_free()
@@ -140,6 +142,10 @@ func _watch() -> void:
 	if is_instance_valid(arc) and not _watched.has(arc.get_instance_id()):
 		_watched[arc.get_instance_id()] = true
 		arc.struck.connect(_on_sweep.bind(arc))
+	var burst := _boss.burst
+	if is_instance_valid(burst) and not _watched.has(burst.get_instance_id()):
+		_watched[burst.get_instance_id()] = true
+		burst.struck.connect(func(outcome: String) -> void: _bursts.append(outcome))
 	for arrow: AshGardenArrow in get_nodes_in_group(AshGardenArrow.GROUP):
 		if not _watched.has(arrow.get_instance_id()):
 			_watched[arrow.get_instance_id()] = true
@@ -307,8 +313,12 @@ func _frames_left(seconds: float) -> float:
 	return seconds * 60.0 / maxf(Engine.time_scale, 0.05)
 
 
+## The sweep or the burst whose warning is up. The sweep is stepped into; the burst, a full disc, is stepped out of.
 func _answer_arc() -> bool:
 	var arc := _boss.arc
+	var burst := is_instance_valid(_boss.burst) and _boss.burst.phase == AshGardenLowArc.Phase.WARN
+	if burst:
+		arc = _boss.burst
 	if not is_instance_valid(arc) or arc.phase != AshGardenLowArc.Phase.WARN:
 		return false
 	var id := arc.get_instance_id()
@@ -323,7 +333,8 @@ func _answer_arc() -> bool:
 		if not arc.contains(_me()):
 			plan.done = true
 			return false
-		var walk_frames := (to_her.length() - arc.def.inner_radius_m + 0.25) / 5.0 * 60.0
+		var walk := arc.def.outer_radius_m - to_her.length() if burst else to_her.length() - arc.def.inner_radius_m
+		var walk_frames := (walk + 0.25) / 5.0 * 60.0
 		var roll := _rng.randf()
 		if roll < 0.3 and walk_frames + 3.0 <= left:
 			plan.answer = "in"
@@ -335,10 +346,12 @@ func _answer_arc() -> bool:
 			plan.answer = "guard"
 		plan.lead = float(_rng.randi_range(5, 11)) if plan.answer != "jump" else float(_rng.randi_range(9, 15))
 		_release_all()
+	var away := -to_her if to_her.length() > 0.05 else Vector3.RIGHT
+	var clear_way := away if burst else to_her
 	match String(plan.answer):
 		"in":
 			if arc.contains(_me()):
-				_steer(to_her)
+				_steer(clear_way)
 			else:
 				plan.done = true
 				_steer(Vector3.ZERO)
@@ -350,7 +363,7 @@ func _answer_arc() -> bool:
 				_run_queue()
 				_next_attack = _tick + 30
 		"dodge":
-			_steer(to_her)
+			_steer(clear_way)
 			if left <= float(plan.lead):
 				plan.done = true
 				_press(KEY_F)
