@@ -4,6 +4,8 @@ Compiled 2026-12-23 against `b1f1a6a` (code identical to `fbd78cb`). Sources: [f
 
 Severity is a **proposal**. `[owner]` marks a row where the level is a judgement call, or differs from the review's; the owner decides. Line numbers are at the revision above. "Code" means read in the source; "probe" means reproduced headless on this revision.
 
+**Update, 2026-12-23 evening (`526329f`):** every MAJOR is fixed. Open: QA-01 (BLOCKER, owner) and the MINOR rows without a "Fixed" mark.
+
 ## BLOCKER
 
 | ID | Issue | Why | Where | Basis |
@@ -28,44 +30,45 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 
 | ID | Issue (one-line reason for MINOR) | Where |
 |---|---|---|
-| R-1-06 | Pausing during local hitstop uses up the hitstop (a few ticks, feel only). Review: BLOCKER `[owner]` | `game/combat/local_hitstop.gd:30` |
+| R-1-06 | **Fixed in `5569afa`.** Pausing during local hitstop uses up the hitstop (a few ticks, feel only). Review: BLOCKER `[owner]` | `game/combat/local_hitstop.gd:30` |
 | R-1-09 | Per-move tuning table in the player hub (house rule, no visible fault) | `game/player/player.gd:69` |
-| R-2-02 | With the stick held, tapping and releasing a movement key stops the player until the stick moves (mixed-device edge case). Review: BLOCKER `[owner]` (probe) | `game/player/player_input.gd:217-220` |
+| R-2-02 | **Fixed in `3bad6ba`.** With the stick held, tapping and releasing a movement key stops the player until the stick moves (mixed-device edge case). Review: BLOCKER `[owner]` (probe) | `game/player/player_input.gd:217-220` |
 | R-2-03 | Character ability polls global `Input`, so collector-only replay misses it (test replay only). Review: MAJOR `[owner]` | `game/characters/character_kit.gd:58` |
-| R-2-04 | Hand-edited pad aliases (`b0`, `b00`) or a non-number key value pass load validation | `game/settings/input_settings.gd:214-240` |
-| R-2-05 | A remapped pad Restart does not restart a dead Training run (Start only) | `game/playtest/playtest_arena.gd:615` |
-| R-3-01 | Hard-lock choice between two nearly equidistant targets depends on roster order | `game/targeting/target_selector.gd:277` |
-| R-3-02 | Melee aim assist ignores height and sight that the selector rejects (helps air combat; rarely seen on a flat Lab floor). Review: BLOCKER `[owner]` | `game/player/player_targeting.gd:152-182` |
-| R-3-03 | First Issen on equal-time threats follows insertion order and has no on-screen test (the chain path now has both). Review: MAJOR `[owner]` | `game/player/player.gd:1167-1204` |
-| R-5-06 | A pooled enemy inherits the previous life's anti-farming penalty. Review: MAJOR `[owner]` | `game/playtest/arena_style_wiring.gd:63` |
-| BL-caster-1 | The on-screen test runs only when a shot starts; a dash during wind-up can leave the shooter off screen | `game/enemy/caster/caster.gd:310-320` |
-| BL-caster-2 | Casters may jitter at the screen edge at closest zoom (not reproduced) `[owner]` | `game/camera/combat_camera.gd` |
-| BL-assassin | An assassin killed while its cue is lit keeps the gold rim until it dissolves | `game/enemy/assassin/assassin.gd:101-120` |
-| BL-dodge | A True Issen refused by the dodge-rhythm rule gives almost no feedback, also in the tutorial `[owner]` | `game/player/player_dodge_economy.gd:36` |
+| R-2-04 | **Fixed in `0db0a67`.** Hand-edited pad aliases (`b0`, `b00`) or a non-number key value pass load validation | `game/settings/input_settings.gd:214-240` |
+| R-2-05 | **Fixed in `0b0d825`.** A remapped pad Restart does not restart a dead Training run (Start only) | `game/playtest/playtest_arena.gd:615` |
+| R-3-01 | **Fixed in `7376c8f`.** Hard-lock choice between two nearly equidistant targets depends on roster order | `game/targeting/target_selector.gd:277` |
+| R-3-02 | **Fixed in `b9b00a7`, `83591d8`.** Melee aim assist ignores height and sight that the selector rejects (helps air combat; rarely seen on a flat Lab floor). Review: BLOCKER `[owner]` | `game/player/player_targeting.gd:152-182` |
+| R-3-03 | **Fixed in `9de220d`.** First Issen on equal-time threats follows insertion order and has no on-screen test (the chain path now has both). Review: MAJOR `[owner]` | `game/player/player.gd:1167-1204` |
+| R-5-06 | **Open, needs a Style retune.** Keying by `stable_id` fixes it, but varied play then beats one repeated button by only 1.23x (katana) and 1.10x (gauntlets); `style_farming` requires 1.4x. A pooled enemy inherits the previous life's anti-farming penalty. Review: MAJOR `[owner]` | `game/playtest/arena_style_wiring.gd:63` |
+| BL-caster-1 | **Fixed in `a357ad1`.** The on-screen test runs only when a shot starts; a dash during wind-up can leave the shooter off screen | `game/enemy/caster/caster.gd:310-320` |
+| BL-caster-2 | **Fixed in `78408a3`.** Casters may jitter at the screen edge at closest zoom (not reproduced) `[owner]` | `game/camera/combat_camera.gd` |
+| BL-assassin | **Fixed in `52ca9f4`.** An assassin killed while its cue is lit keeps the gold rim until it dissolves | `game/enemy/assassin/assassin.gd:101-120` |
+| BL-dodge | **Fixed in `18eddca`.** A True Issen refused by the dodge-rhythm rule gives almost no feedback, also in the tutorial `[owner]` | `game/player/player_dodge_economy.gd:36` |
 | BL-style | Free mixing of only three moves may count as a loop (reasoned, not measured) | `game/style/style_meter.gd` |
-| R-6-03 | Equidistant bash targets depend on roster order | `game/weapons/bow/bow_shooter.gd` `_bash` |
+| R-6-03 | **Fixed in `d0c40de`.** Equidistant bash targets depend on roster order | `game/weapons/bow/bow_shooter.gd` `_bash` |
 | R-6-04 | The bow's visual rig owns the authoritative shooter (house rule) | `game/weapons/bow/bow_rig.gd:74` |
 
 ### Presentation, UI, settings, performance
 
 | ID | Issue | Where |
 |---|---|---|
-| R-4-01 | Stings bypass the 96-entry cap on the audio play log (one string per wave clear) | `game/audio/audio_director.gd:385` |
-| R-4-03 | Loading screen discards the loaded resources, so the arena may load them twice | `game/ui/loading_screen.gd:141-146` |
+| R-4-01 | **Fixed in `6f2062b`.** Stings bypass the 96-entry cap on the audio play log (one string per wave clear) | `game/audio/audio_director.gd:385` |
+| R-4-03 | **Fixed in `c4bc970`.** Loading screen discards the loaded resources, so the arena may load them twice | `game/ui/loading_screen.gd:141-146` |
 | R-4-04 | Melee sweeps allocate shape and query objects every active tick (no spike attributed) | `game/combat/melee_hitbox.gd:151-155` |
 | R-4-05 | Detached VFX pools are not drained at quit (RID leak lines at exit; flat during play in the soak) | `game/vfx/hit_spark.gd:10` |
-| R-4-06 | Steam prewarm returns the same puff; some spark sizes are not prewarmed | `game/vfx/weapons/status_fx.gd:235-237`, `game/vfx/vfx_warmup.gd:14` |
+| R-4-06 | **Fixed in `de54ac2`.** Steam prewarm returns the same puff; some spark sizes are not prewarmed | `game/vfx/weapons/status_fx.gd:235-237`, `game/vfx/vfx_warmup.gd:14` |
 | R-4-07 | Each damage number rescans bars and labels | `game/vfx/damage_number.gd:74-80` |
-| R-7-01 | KayKit (chibi) skins open the gauntlet chain with the wrong hand. Review: MAJOR `[owner]` | `game/characters/models/skeletal_animator.gd` `attack_spec` |
-| R-7-02 | A stationary launcher can keep a frozen stride on the legs (code path only partly re-read; not re-probed) | `game/characters/models/skeletal_animator.gd:201-203` |
+| R-7-01 | **Fixed in `3fc25d4`.** KayKit (chibi) skins open the gauntlet chain with the wrong hand. Review: MAJOR `[owner]` | `game/characters/models/skeletal_animator.gd` `attack_spec` |
+| R-7-02 | **Fixed in `a0a161f`.** A stationary launcher can keep a frozen stride on the legs (code path only partly re-read; not re-probed) | `game/characters/models/skeletal_animator.gd:201-203` |
 | R-7-03, R-7-04 | Skin validation and chain poses name concrete models and actions (house rule) | `skin_registry.gd:162-180`, `skeletal_animator.gd:52` |
 | R-7-05 | The ward's visual node owns its lifetime and area (house rule) | `game/characters/kits/kagari_kit.gd:28-45` |
-| R-8-03 | Applying display settings twice before Keep overwrites the rollback; closing the screen keeps them. Review: MAJOR `[owner]` | `game/ui/controls_menu.gd:768-774`, `:623` |
-| R-8-06 | Malformed display values in the settings file raise script errors | `game/settings/game_settings.gd:162`, `:180`, `:190` |
-| R-8-07 | Effects segmented buttons can show a different level from the saved one after keyboard confirm (not re-probed) | `game/ui/controls_menu.gd:476-498` |
-| R-8-08 | A literal J still confirms the loadout picker after rebinding | `game/ui/loadout_picker.gd:781` |
+| R-8-03 | **Fixed in `5195542`.** Applying display settings twice before Keep overwrites the rollback; closing the screen keeps them. Review: MAJOR `[owner]` | `game/ui/controls_menu.gd:768-774`, `:623` |
+| R-8-03b | Display settings are written on Apply, so killing the process during the 10 s countdown keeps unconfirmed values | `game/ui/controls_menu.gd` `_on_apply_display` |
+| R-8-06 | **Fixed in `8119a60`.** Malformed display values in the settings file raise script errors | `game/settings/game_settings.gd:162`, `:180`, `:190` |
+| R-8-07 | **Fixed in `fbdec9f`.** Effects segmented buttons can show a different level from the saved one after keyboard confirm (not re-probed) | `game/ui/controls_menu.gd:476-498` |
+| R-8-08 | **Fixed in `f17fcff`.** A literal J still confirms the loadout picker after rebinding | `game/ui/loadout_picker.gd:781` |
 | R-8-09 | **Fixed** (`1a3f3bf`, `bec47d5`): a malformed preset is dropped alone and the file is backed up before the next save. A malformed skill preset can error after the respec | `game/progression/skill_tree/skill_profile.gd` `load_preset` |
-| R-9-02 | Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
+| R-9-02 | **Fixed in `2f6732e`.** Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
 | ST-court | Campaign: three falls in a row at the court's west edge in one owner run (not reproduced) | [STATUS](../STATUS.md) |
 
@@ -73,10 +76,10 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 
 | ID | Issue | Where |
 |---|---|---|
-| R-5-02 | Logger's per-enemy dictionaries are never pruned in Endless (two small entries per enemy) | `game/playtest/playtest_logger.gd:513-541` |
-| R-5-07 | Logger misses killing blows and merges hits between polls (diagnostics only). Review: MAJOR `[owner]` | `game/playtest/playtest_logger.gd:513-541` |
-| R-5-08 | A failed save still shows NEW BEST or banked rewards (needs a disk failure). Review: MAJOR `[owner]` | `game/playtest/arena_run_settlement.gd:23-27`, `:86` |
-| R-5-09 | Raw local log and console print an absolute path, which can contain the account name; the shareable log is sanitized. Whoever shares raw logs is responsible for checking them | `game/playtest/playtest_logger.gd:95-96` |
+| R-5-02 | **Fixed in `524f3b6`.** Logger's per-enemy dictionaries are never pruned in Endless (two small entries per enemy) | `game/playtest/playtest_logger.gd:513-541` |
+| R-5-07 | **Fixed in `524f3b6`.** Logger misses killing blows and merges hits between polls (diagnostics only). Review: MAJOR `[owner]` | `game/playtest/playtest_logger.gd:513-541` |
+| R-5-08 | **Fixed in `62bd7ea`.** A failed save still shows NEW BEST or banked rewards (needs a disk failure). Review: MAJOR `[owner]` | `game/playtest/arena_run_settlement.gd:23-27`, `:86` |
+| R-5-09 | **Fixed in `524f3b6`.** Raw local log and console print an absolute path, which can contain the account name; the shareable log is sanitized. Whoever shares raw logs is responsible for checking them | `game/playtest/playtest_logger.gd:95-96` |
 | R-5-10 | Wave director holds an untyped arena reference | `game/playtest/arena_waves.gd:11` |
 
 ### Provenance, tests, build, docs
@@ -86,12 +89,12 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | QA-03 | **Fixed in `bf11050`.** 29 shipped assets are recorded only outside the notices and manifest (12 story plates, 16 terrain modules, 1 blade animation) `[owner]` | scan output |
 | QA-04 | **Fixed in `bf11050`.** Notices point to `docs/provenance.md`, which does not exist | `THIRD_PARTY_NOTICES.md:10` |
 | R-11-01 | Skill atlases: **no longer shipped** (excluded from both presets, absent from the pack), but still tracked with no record | `export_presets.cfg`, `game/ui/skill_tree/art/` |
-| R-10-02 | Spawn timing smoke has a wall-clock limit and can fail under load | `tests/playtest/perf_enemy_pool_smoke.gd:60` |
-| R-10-04 | Feature catalog describes gauntlet legs as greave-only | `docs/FEATURE_CATALOG.md:254` |
-| R-10-05 | Burn assertion ends in `or true` | `tests/playtest/status_effects_smoke.gd:64` |
-| R-10-06 | Orphan smoke frees the VFX warm-up before it finishes | `tests/playtest/orphan_leak_smoke.gd:20-28` |
-| R-10-07 | Smoke runner passes an empty selection and ignores a failed import | `scripts/run_smokes.py` |
-| R-10-08 | Flow sweep pairs omit the bow | `tests/playtest/flow_sweep_core.gd:9-12` |
+| R-10-02 | **Fixed in `c71537c`.** Spawn timing smoke has a wall-clock limit and can fail under load | `tests/playtest/perf_enemy_pool_smoke.gd:60` |
+| R-10-04 | **Fixed in `05cda22`.** Feature catalog describes gauntlet legs as greave-only | `docs/FEATURE_CATALOG.md:254` |
+| R-10-05 | **Fixed in `c71537c`.** Burn assertion ends in `or true` | `tests/playtest/status_effects_smoke.gd:64` |
+| R-10-06 | **Fixed in `c71537c`.** Orphan smoke frees the VFX warm-up before it finishes | `tests/playtest/orphan_leak_smoke.gd:20-28` |
+| R-10-07 | **Fixed in `cbbc250`.** Smoke runner passes an empty selection and ignores a failed import | `scripts/run_smokes.py` |
+| R-10-08 | **Fixed in `c71537c`.** Flow sweep pairs omit the bow | `tests/playtest/flow_sweep_core.gd:9-12` |
 | ST-build | The first build after a code change can report "export failed" on engine leak lines | [STATUS](../STATUS.md) |
 
 ## Dropped as fixed

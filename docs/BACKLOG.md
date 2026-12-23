@@ -33,10 +33,11 @@ The physical standard-gamepad procedure reserved as P2-F02-T13 is now mandatory 
 
 ## Review leftovers, 2026-12-23 (minor, none blocks)
 
-- Caster: the on-screen test runs only when a shot starts, so a player who dashes away during the 0.9 s wind-up can be shot from off screen. At the closest camera zoom a caster may jitter at the screen edge, and `combat_camera.gd` still says combat code never reads zoom.
-- Assassin killed while its cue is lit keeps the gold rim until it dissolves.
-- Dodge rhythm rule: a refused True Issen gives almost no feedback, and it also applies in the tutorial. Two evasive dodges within 1.5 s make a well-timed third press a plain dodge.
+- Dodge rhythm rule: it also applies in the tutorial, and two evasive dodges within 1.5 s make a well-timed third press a plain dodge.
 - Style loop rule: free mixing of only three moves may sometimes count as a loop (reasoned, not measured).
+- A reused enemy body keeps the previous life's farming penalty (R-5-06). Fix it together with a Style retune: alone it drops varied play to 1.10x to 1.23x of one repeated button, and the test requires 1.4x.
+- No signal for a soul that drops or expires uncollected, or for a refused absorb press, so the playtest log cannot show them.
+- Display settings are written on Apply: killing the game during the 10 s countdown keeps unconfirmed values.
 
 ## Idea template
 

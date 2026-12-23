@@ -15,6 +15,7 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 - **Merged to local `main`** (`fbd78cb`): longer Lab with turn-taking casters, loop rule for Style, dodge-rhythm rule for True Issen, Varkhan hit capsule, assassin cue, Lab payout and Mastery scale, fresh Lab records board, soft Cinder Step and soul visuals.
 - **Verification:** `run_smokes.py --jobs 10` 165/165, `validate_project.py` OK, Windows export plus a headless launch of the exe, all at `fbd78cb`. Not run: hand play, a windowed launch, a physical gamepad.
+- **Afternoon** (`526329f`): caster bolt visuals, all six P7 MAJOR fixes, live Effects, Godot licence notices, about 32 MINOR fixes, richer playtest log, faster smoke runner. `run_smokes.py --jobs 10` 169/169, `validate_project.py` OK, Windows export and headless exe launch clean. One read-only review per batch, no blocker. Not run: hand play, a windowed launch, a physical gamepad.
 - **Gates:** P4 to P7 stay open, mostly for hand play. The list is in [NEXT_SESSION.md](NEXT_SESSION.md).
 
 ### Overnight, 2026-12-22 to 23

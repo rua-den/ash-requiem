@@ -1,16 +1,16 @@
 # P7 — Combat Lab vertical slice: release-candidate report (updated 2026-12-23)
 
-**Verdict: not a PASS.** The candidate builds, boots and survives the soak, but it has 2 proposed BLOCKERs and 6 proposed MAJORs ([known issues](P7-known-issues.md)), the provenance scan fails, and the human steps have not been run. Accepting or rejecting it is the owner's decision (P7-F06).
+**Verdict: not a PASS.** The candidate builds, boots and survives the soak, but one proposed BLOCKER is open: the two films have no provenance record ([known issues](P7-known-issues.md)), so the provenance scan fails, and the human steps have not been run. Accepting or rejecting it is the owner's decision (P7-F06).
 
-Candidate: `fbd78cb` (version 0.8.3; `b1f1a6a` on top changes documents only). Release zip `AshRequiem-0.8.3-win64.zip`, SHA-256 `465c49f193e14f2c3a45c06a419673729983d105cc6518bea329395128c38884`, exe 281 MB.
+Candidate: `526329f` (version 0.8.3; later commits change documents only). Release zip `AshRequiem-0.8.3-win64.zip`, SHA-256 `56c77aa8a0b99c71f852d69a1477335f29c3b62cd3bd352d027090c8bfb3980a`, exe 281 MB.
 
 ## Build and suite facts
 
 | Check | Result | Run by |
 |---|---|---|
-| `python scripts/run_smokes.py --jobs 10` on `fbd78cb` | 165/165 passed, 477 s | recorded at merge ([STATUS](../STATUS.md)); not rerun for this report |
+| `python scripts/run_smokes.py --jobs 10` on `526329f` | 169/169 passed, 361 s | main session, before the build |
 | `python scripts/validate_project.py` | OK | rerun for this report |
-| Windows build plus headless exe boot | built; exit 0 | build recorded at merge; 23 further headless boots of the zip's exe here, all exit 0, no error lines |
+| Windows build plus headless exe boot | built; one headless boot, exit 0, no error lines | main session; the 23 repeated boots below were on the earlier `fbd78cb` build |
 | CI, replay baseline hash, `validate_conventions.gd` | not run | |
 | Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
@@ -23,8 +23,8 @@ Candidate: `fbd78cb` (version 0.8.3; `b1f1a6a` on top changes documents only). R
 | Results report highest style, max combo, True/Deflect/Chain Issen, damage taken, clear time | PASS (automated) | `encounter_smoke`, `run_end_smoke`, `run_records_smoke`. Not read by hand on this build. |
 | Immediate restart works without stale state | PASS (automated); hand check not run | `arena_restart_soak_smoke`; soak below: 30 restarts and 4 main-menu round trips with no problem reported. |
 | Windows package launches on the accepted clean environment | PARTIAL | Boots headless on the development machine only. |
-| No unresolved BLOCKER or MAJOR | **NOT MET** | [P7-known-issues.md](P7-known-issues.md): QA-01, QA-02 (BLOCKER); R-1-07, R-5-04, R-9-01, R-6-01, R-6-02, R-8-02 (MAJOR). Severities are proposals for the owner. |
-| Final provenance scan passes | **FAILS** | `python scripts/scan_provenance.py <zip>` exits 1: 164 assets in the pack, 2 with no record (both films), no Godot licence text in the notices, one dangling document link. The notices file is in the zip and matches the checkout. |
+| No unresolved BLOCKER or MAJOR | **NOT MET** | [P7-known-issues.md](P7-known-issues.md): QA-01 (BLOCKER) is open. QA-02 and all six MAJORs are fixed. Severities are proposals for the owner. |
+| Final provenance scan passes | **FAILS** | `python scripts/scan_provenance.py <zip>` exits 1: 164 assets in the pack, 2 with no record (both films). Both notice files are in the zip and match the checkout. |
 | Owner explicitly accepts or rejects AR-CLV1 | NOT YET | P7-F06. |
 
 The entry criterion "P6 is `PASS`" is also not met: the [P4](P4-gate-report.md), [P5](P5-gate-report.md) and [P6](P6-gate-report.md) reports are still REVIEW, mostly for hand play. Their automated halves are covered by the suite run above; their manual steps were not rerun.
@@ -32,6 +32,8 @@ The entry criterion "P6 is `PASS`" is also not met: the [P4](P4-gate-report.md),
 ## Soak (P7-F05)
 
 `scripts/run_soak.py` with `tests/tools/soak/soak.gd`. Headless, the exported pack of the release zip run by the editor's debug engine (`--main-pack`), because the release exe ignores `--script`. Four processes in parallel, 500 s wall each, fixed 60 Hz steps, on a machine that was also running other Godot work. It says nothing about frame time, GPU memory or a windowed session.
+
+**Rerun on the current candidate (`526329f` pack, 4 jobs, 480 s each): PASS, 0 errors during play.** Lab: 16 full clears, 48 restarts, 8 main-menu trips; memory shows the same single step after the first menu visit (282 to 445 MB), then stays flat. Endless reached wave 223 with real hits and wave 669 with forced kills, 276 to 278 MB throughout. The leaked-RID lines still appear only at quit (R-4-05). The table below is the earlier run on `fbd78cb`.
 
 | Job | Play | Simulated | Memory (MB) | Nodes | Orphans | Objects | Resources | Errors during play |
 |---|---|---|---|---|---|---|---|---|

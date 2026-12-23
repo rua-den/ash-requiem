@@ -1,6 +1,6 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23 chiều. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23 tối. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
 1. Chạy `git status -sb` và `git log --oneline -5`. Chủ dự án có thể đã push hoặc commit thêm.
@@ -18,7 +18,7 @@ P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án ch
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
 ## Đã vào `main` ngày 23/12
-Mốc code đã kiểm tra: `421b2fc`. Bộ test đầy đủ 167/167, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
+Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
 - **Lab dài hơn:** 40 quái thay vì 12, vẫn 3 wave, tối đa 5 con sống, máu không đổi. Bot mất 144-309 giây. Ước tính người chơi 5-8 phút, chưa đo.
 - **Pháp sư trong Lab** chờ lượt đánh, đạn đang bay tính là một mối đe dọa, chỉ bắt đầu bắn khi ở trong màn hình. Campaign, Endless, Training không đổi.
 - **Style:** một đòn hoặc chuỗi cố định tới 4 đòn dừng ở A (700 điểm). Một nhát trúng nhiều quái tính là một đòn. Đỡ hoàn hảo và Issen không bị phạt.
@@ -30,22 +30,25 @@ Mốc code đã kiểm tra: `421b2fc`. Bộ test đầy đủ 167/167, `validate
 - **Đạn pháp sư** là cầu lửa tím có đuôi, tầm trúng không đổi. Ảnh ở `.agent-work/previews/caster-bolt/`.
 - **Sửa lỗi chiến đấu:** trúng đòn không còn trả lại lượt né, Alt-Tab không thoát choáng, pháp sư không kẹt trên không, cung không xuyên tường, roi kéo được lính và sát thủ đang bay.
 - **Phần vỏ:** Effects đổi ngay trong Pause, cây kỹ năng có sao lưu khi file hỏng, bản phát hành kèm `GODOT_ENGINE_NOTICES.txt`.
+- **Khoảng 32 lỗi nhỏ đã sửa.** Dễ thấy nhất: pháp sư Lab hủy phát bắn khi ra ngoài màn hình, True Issen bị từ chối có báo trên HUD, hỗ trợ ngắm không xoay về quái sau tường, skin chibi đấm đúng tay, vệt gió cho găng, song đao và roi, hoàn tác cài đặt màn hình đúng.
+- **Log chơi** ghi thêm từng đòn trúng kể cả đòn kết liễu, hút hồn, True Issen bị từ chối, rank và thời gian từng wave (`hit_dealt`, `soul_absorbed`, `absorb_lost`, `issen_refused`, `style_rank`, `wave_clear`).
 - Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, còn một lỗi chặn là nguồn hai phim mở đầu.
 
 ## Đợt đang làm
-Bốn lane Sonnet dọn lỗi MINOR trong danh sách P7, mỗi lane một worktree trong `.claude/worktrees/`: điều khiển và chọn mục tiêu, hình ảnh quái và nhân vật, menu cài đặt, log và test. Lane nào chưa merge thì đọc diff, chạy test của lane rồi mới merge.
+Không còn lane nào chạy. Việc kế có thể làm không cần chủ dự án: cân lại điểm Style rồi sửa R-5-06, cùng các lỗi MINOR chưa đánh dấu "Fixed".
 
 ## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
 Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
 1. Ba trận Lab trọn vẹn: thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
 2. Trong Training, 20 lần liền: đánh thường, hất, hai đòn trên không, Slam. (P4)
 3. Một trận cố lặp một đòn, một trận đánh đa dạng: rank mỗi trận. (P6)
-4. Một lần Deflect, một lần True Issen, một lần Chain Issen. Để ý lần né đúng nhịp mà không ra Issen. (P5)
+4. Một lần Deflect, một lần True Issen, một lần Chain Issen. Để ý lần né đúng nhịp mà không ra Issen, và dòng "NO ISSEN · DODGING TOO OFTEN". (P5)
 5. Hút hồn lúc an toàn và lúc bị đánh. Màu hồn mới có dễ thấy không. (P5)
 6. Restart nhanh 10 lần: thắng, thua, Retry, Main Menu. (P7)
 7. Nhờ một người chưa chơi bao giờ chơi thử, và mở zip trên máy Windows khác không có Godot. (P7)
 8. Tay cầm thật, khi có. (P7)
-9. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
+9. Zoom gần nhất trong Lab: pháp sư ở mép màn hình có đi giật không. Skin chibi: cú đấm trái đầu chuỗi găng có tự nhiên không. Trong Pause gạt Effects Low rồi High xem có đổi ngay không.
+10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
 - Nguồn của `veyr_intro.ogv` và `kane_awakening.ogv`: công cụ làm phim, giọng đọc, nhạc, quyền phát hành. Thiếu thì P7 không đạt.
