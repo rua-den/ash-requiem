@@ -25,3 +25,10 @@ extends AshGruntTuning
 @export var retreat_speed := 4.4
 @export var retreat_distance := 5.0
 @export var retreat_seconds := 1.4
+## Look while the windup cue or the strike is lit (presentation only). Low tint and glow keep the silhouette dark;
+## the rim draws the cue around it.
+@export var cue_color := Color(1.0, 0.8, 0.28)
+@export_range(0.0, 1.0) var cue_tint_weight := 0.03
+@export var cue_glow_energy := 0.05
+@export var cue_rim_strength := 1.6
+@export var cue_rim_power := 2.8
