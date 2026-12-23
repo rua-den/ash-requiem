@@ -4,17 +4,14 @@
 [ext_resource type="Script" path="res://game/enemy/models/looks/enemy_look_set.gd" id="2"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion.glb" id="3"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Blade.gltf" id="4"]
-[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Small_A.gltf" id="5"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb" id="6"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Axe.gltf" id="7"]
-[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Large_A.gltf" id="8"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb" id="9"]
 
 [sub_resource type="Resource" id="look0"]
 script = ExtResource("1")
 model = ExtResource("3")
 main_hand = ExtResource("4")
-off_hand = ExtResource("5")
 tint = Color(0.62, 0.6, 0.56, 1)
 eye_color = Color(1, 0.3, 0.08, 1)
 model_scale = 1.2
@@ -23,7 +20,6 @@ model_scale = 1.2
 script = ExtResource("1")
 model = ExtResource("6")
 main_hand = ExtResource("7")
-off_hand = ExtResource("8")
 tint = Color(0.62, 0.46, 0.38, 1)
 eye_color = Color(1, 0.12, 0.05, 1)
 model_scale = 1.17
@@ -51,7 +47,6 @@ hidden_parts = PackedStringArray("Hood")
 script = ExtResource("1")
 model = ExtResource("6")
 main_hand = ExtResource("4")
-off_hand = ExtResource("5")
 tint = Color(0.42, 0.46, 0.55, 1)
 eye_color = Color(1, 0.5, 0.1, 1)
 model_scale = 1.15

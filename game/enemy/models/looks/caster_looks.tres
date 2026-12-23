@@ -17,10 +17,10 @@ model_scale = 1.2
 script = ExtResource("1")
 model = ExtResource("3")
 main_hand = ExtResource("4")
-tint = Color(0.54, 0.32, 0.38, 1)
-eye_color = Color(1, 0.45, 0.85, 1)
+tint = Color(0.78, 1.05, 0.66, 1)
+eye_color = Color(0.9, 1, 0.55, 1)
 model_scale = 1.2
-hidden_parts = PackedStringArray("Hat")
+desaturation = 1.0
 
 [resource]
 script = ExtResource("2")
