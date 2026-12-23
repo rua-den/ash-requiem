@@ -17,6 +17,13 @@ P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án ch
 - Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy này.
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
+## Đợt mới nhất 23/12, code tới `20d48e2`
+Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Test 172/172 trên Linux, review không có lỗi chặn.
+- **Log chơi:** gom lại ghi mỗi giây một lần. Có thêm `session_kind` (lab, endless, training, tutorial, combat_lab, campaign), loại quái, `soul_dropped`, `soul_expired`, `absorb_refused`, `run_end` (rank, điểm, thưởng), và số liệu cho từng lần khựng hình. Trên Linux không đo được là nhẹ hơn. Chưa kiểm trên Windows, nhất là đoạn cuối log khi bấm Stop.
+- **Rơi vực map 1:** tường vô hình trên lan can (lớp vật lý 6, chỉ chặn người chơi trong Campaign), lan can thật ở mép nam của sân, chỗ hồi sinh chỉ lưu trên sàn. Bệ bánh xe nước không còn nhảy tắt xuống kênh được, phải đi cầu thang; chủ dự án đã được báo. Map 2 có chỗ hồi sinh mới nhưng chưa có tường vô hình.
+- **Giao diện:** hai nhánh Steady Draw ghi rõ mức, hai thẻ vũ khí bằng nhau (`loadout_smoke` xanh cả trên Linux), kiểu cửa sổ và độ phân giải chỉ lưu khi bấm Keep.
+- **Giới hạn nhỏ:** trên dốc gắt, lan can sát người vẫn tính là sàn, nên chỗ hồi sinh có thể sát mép (vẫn trên sàn). Đi từ map 2 về map 1 thì log vẫn ghi `unfinished`.
+
 ## Phiên cloud 23/12, code tới `f7181df`
 Nằm trên nhánh `claude/modest-shannon-cd7j37`, chưa vào `origin/main`. Chủ dự án tự merge và push `main`.
 - **Log 14:38 và 14:40** đều là Campaign, Kane, katana, không có trận Lab. Số liệu nằm trong báo cáo P4 đến P7.
@@ -24,7 +31,7 @@ Nằm trên nhánh `claude/modest-shannon-cd7j37`, chưa vào `origin/main`. Ch�
 - **Skill tree:** dùng lại 27 tranh của chủ dự án, có trong bản build. Chủ dự án xác nhận tự gen và giữ quyền ngày 23/12; tên công cụ chưa ghi. Hình vẽ bằng code chỉ là dự phòng.
 - **Armory:** camera đứng yên theo từng vũ khí, nhân vật không bị giật khi cầm cung. Roi Mars được kéo gần, đầu roi ra ngoài khung. Test bao cả skin Crimson Shroud và Kane R4.
 - **Áo choàng Kagari** (skin tím mặc định): nửa dưới không còn tách khỏi nửa trên khi vung nhanh.
-- **Kiểm tra trên Linux:** 169/170. `loadout_smoke` đỏ vì hai thẻ lệch 1 px do thiếu font Windows, đỏ y hệt ở `c370a9c`. Cần chạy lại trên Windows. Review không có lỗi chặn.
+- **Kiểm tra trên Linux:** 169/170, cái đỏ là `loadout_smoke`, đã sửa ở đợt trên. Nguyên nhân là chiều cao lẻ, không phải thiếu font. Review không có lỗi chặn.
 
 ## Đã vào `main` ngày 23/12
 Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
@@ -49,7 +56,8 @@ Không còn lane, worktree hay tiến trình nào của phiên trước đang ch
 **Khi có log chơi mới:**
 1. Ưu tiên trận Lab, vì hai log ngày 23/12 chiều đều là Campaign. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
 2. So rank và thưởng Lab với số Style mới (0,40). Chỉ chỉnh tiếp khi log Lab cho thấy lệch. Không hạ chuẩn test.
-3. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
+3. Xem các dòng `hitch`: `logger_ms`, `physics_ticks`, `pipelines_new`. Đó là căn cứ để chọn chỗ sửa cho BL-hitch. Hai lần khựng nặng nhất trước đây xảy ra khi không còn quái, nên đừng tối ưu code chiến đấu khi chưa có số.
+4. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
 
 **Khi chưa có log:** chỉ còn các dòng MINOR chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Đừng chỉnh số cân bằng khi chưa có log.
 

@@ -18,6 +18,11 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Afternoon** (`526329f`): caster bolt visuals, all six P7 MAJOR fixes, live Effects, Godot licence notices, about 32 MINOR fixes, richer playtest log, faster smoke runner. `run_smokes.py --jobs 10` 169/169, `validate_project.py` OK, Windows export and headless exe launch clean. One read-only review per batch, no blocker. Not run: hand play, a windowed launch, a physical gamepad.
 - **Gates:** P4 to P7 stay open, mostly for hand play. The list is in [NEXT_SESSION.md](NEXT_SESSION.md).
 
+### Cloud session, 2026-12-23, second batch
+
+- **Merged** (`20d48e2`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): batched playtest log with run-end, soul and hitch evidence; campaign fall protection and safer respawn; Steady Draw fork text, equal loadout cards, display settings saved on Keep.
+- **Verification** on Linux: smokes 172/172, validator OK, Windows export, provenance scan. Not run: Windows suite, exe launch, hand play. Details: [P7 report](qa/P7-gate-report.md).
+
 ### Cloud session, 2026-12-23 afternoon
 
 - **Merged** (`f7181df`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): Style farming per enemy life with a 0.40 loop scale (R-5-06), the owner's painted skill artwork, one steady Armory framing per weapon, a cape seam that stays attached.

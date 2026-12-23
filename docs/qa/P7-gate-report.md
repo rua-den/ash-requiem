@@ -14,6 +14,19 @@ Candidate: `526329f` (version 0.8.3; later commits change documents only). Relea
 | CI, replay baseline hash, `validate_conventions.gd` | not run | |
 | Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
+### Latest candidate, built in the Linux cloud session (2026-12-23, second batch)
+
+Built from the code of `20d48e2` (later commits change documents only). Zip SHA-256 `261ce6eb22be6a93e2020b99c1f8bcd293709b6bac8a0c484b009ff05382779f`; the file stays in that container, so rebuild on Windows.
+
+| Check | Result |
+|---|---|
+| `run_smokes.py --jobs 4` | 172/172 on Linux, 312 s, including `loadout_smoke` (it was an odd pixel in the layout, not a font) |
+| `validate_project.py` | OK |
+| Export | built, exe 288 MB; the exe itself was not launched (no Windows) |
+| `run_soak.py --pack`, 150 s: Lab katana, Lab gauntlets, Endless bow | PASS, no errors during play, Endless reached wave 66 at 276 MB. Lab ended near 445 MB, the level of the longer soak below, which stayed flat there |
+| `scan_provenance.py` | exit 0; both notice files in the zip match the checkout |
+| Read-only `ash-review` at `8f9d431` | no BLOCKER, 3 MINOR: two fixed in `6622d2e` (read by the main session, not reviewed again), one is a design note (the wheel ledge shortcut is closed) |
+
 ### Newer candidate, built in the Linux cloud session (2026-12-23 afternoon)
 
 Built at `f7181df`. Zip SHA-256 `f786e43156e240ac7753a970ba9f560aed3b75ecf8274e5f7794793fcfcbdad8`; the file stays in that container, so rebuild on Windows.
