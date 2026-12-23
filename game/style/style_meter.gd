@@ -26,6 +26,8 @@ var _last_action: StringName = &""
 var _steps: Array[String] = []
 var _predicted: Array[bool] = []
 var _looping := false
+## Attacks already counted as an action: "move#instance" to the tick of the latest hit.
+var _attacks: Dictionary = {}
 ## Route kinds (ground / air / slam) hit during the current combo; the route bonus pays once per combo.
 var _route: Dictionary = {}
 var _route_paid := false
@@ -102,10 +104,11 @@ func advance(ticks: int = 1) -> void:
 			_reset_loop()
 
 ## Records one combat event and returns its breakdown row. `move` names the source attack for hits and kills;
-## `target` (optional) identifies the victim for farming protection.
-func record(event: StringName, move: StringName = &"", target: StringName = &"") -> Dictionary:
+## `target` (optional) identifies the victim for farming protection. `attack` (optional) is the attack instance, so
+## one swing through several enemies is one action; without it every event is its own action.
+func record(event: StringName, move: StringName = &"", target: StringName = &"", attack: int = 0) -> Dictionary:
 	if _banking_meter != null:
-		_banking_meter.record(event, move, target)
+		_banking_meter.record(event, move, target, attack)
 		_banking_peak_rank_index = maxi(_banking_peak_rank_index, _banking_meter.rank_index)
 	if config.penalty_weights.has(event):
 		return _penalize(event)
@@ -137,11 +140,13 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"")
 	var counter_kill := event == &"kill" and String(move).begins_with("issen_")
 	if config.active_events.has(event) and not counter_kill:
 		_last_active_tick = tick
-	if not config.loop_ignored_events.has(event):
+	var precise := config.precision_events.has(event)
+	if precise:
+		_looping = false  # answering an attack is not repetition; the next repeated action is a loop again
+	elif not config.loop_ignored_events.has(event) and _is_new_attack(key, attack):
 		_note_action(key)
 	var loop := config.loop_gain_scale if _looping else 1.0
 	var gained := base * novelty * variety * pressure * farm * issen * loop
-	var precise := config.precision_events.has(event)
 	_apply_gain(gained, precise)
 	var route_bonus := _route_bonus(event, key)
 	if route_bonus > 0.0:
@@ -194,6 +199,19 @@ func _farm_factor(key: StringName, target: StringName) -> float:
 	_farm[id] = ticks
 	return factor
 
+## False for a further hit of an attack that was already counted. Instance numbers are per weapon, so the move id is
+## part of the identity and old entries expire.
+func _is_new_attack(key: StringName, attack: int) -> bool:
+	if attack <= 0:
+		return true
+	for id: String in _attacks.keys():
+		if tick - int(_attacks[id]) > config.loop_attack_memory_ticks:
+			_attacks.erase(id)
+	var attack_id := "%s#%d" % [key, attack]
+	var seen := _attacks.has(attack_id)
+	_attacks[attack_id] = tick
+	return not seen
+
 ## Updates the repeated-chain state with one action.
 func _note_action(key: StringName) -> void:
 	if _last_action != &"":
@@ -215,6 +233,7 @@ func _reset_loop() -> void:
 	_last_action = &""
 	_steps.clear()
 	_predicted.clear()
+	_attacks.clear()
 	_looping = false
 
 func _loop_ceiling() -> float:

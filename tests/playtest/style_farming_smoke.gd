@@ -17,6 +17,7 @@ const MELEE_VARIED_RATIO := 1.4
 func _run() -> void:
 	IsolatedUserConfig.begin("style_farming")
 	_scripted()
+	await _area_swings()
 	for weapon in WEAPONS:
 		var rows := {}
 		for pattern: String in ["light", "heavy", "varied"]:
@@ -78,12 +79,13 @@ func _scripted() -> void:
 			continue
 		_check(cases[name].points < best.points, "%s ends below varied play" % name)
 	_check(cases["one move, one target"].peak_index < SS, "3 min of one move on one target never reaches SS")
-	for name: String in cases:
-		if name.begins_with("wait:"):
-			_check(cases[name].peak_index <= 2, "%s: waiting never passes rank B (%s)" % [name, cases[name].peak])
+	var waiting := {"wait: Perfect Guard each 3 s": "C", "wait: True Issen each 5 s": "D", "wait: Issen + kill each 5 s": "B"}
+	for name: String in waiting:
+		_check(cases[name].peak == waiting[name], "%s: still peaks at rank %s (%s)" % [name, waiting[name], cases[name].peak])
 	# Sixty seconds, about one wave: the grind must not have topped out.
 	_check(_stream(one, 8, MINUTES, 4).peak_index < SS, "the fastest one-move grind does not reach SS within a minute")
 	_loops()
+	_areas_and_precision()
 	# Stopping: the rank is not held.
 	var meter := StyleMeter.new()
 	for i in 200:
@@ -149,6 +151,111 @@ func _loops() -> void:
 		else:
 			again.advance(MINUTES)
 		_check(float(again.record(&"hit", &"a", &"y")["loop"]) == 1.0, "%s clears the chain memory" % how)
+
+
+## `moves` in turn, one swing every 20 ticks through 4 enemies (two hit windows each), for `swings` swings.
+func _swings(meter: StyleMeter, moves: Array, swings: int) -> Dictionary:
+	var looped := 0
+	var peak := 0
+	for i in swings:
+		for part in 2:
+			meter.advance(10)
+			for enemy in 4:
+				var row := meter.record(&"hit", moves[i % moves.size()], StringName("t%d" % enemy), i + 1)
+				looped += int(float(row["loop"]) < 1.0)
+				peak = maxi(peak, meter.rank_index)
+	return {"looped": looped, "peak": peak, "points": meter.points}
+
+
+func _areas_and_precision() -> void:
+	var off := StyleConfig.new()
+	off.loop_matches = off.loop_window + 1
+	var moves: Array = [&"a", &"b", &"c", &"d", &"e", &"f"]
+	var area := _swings(StyleMeter.new(), moves, 120)
+	var free := _swings(StyleMeter.new(off), moves, 120)
+	_check(area.looped == 0 and is_equal_approx(area.points, free.points) and area.peak == free.peak and area.peak >= S,
+		"varied moves through 4 enemies never loop (%d hits looped, %.0f / %.0f pts)" % [area.looped, area.points, free.points])
+	var single := _swings(StyleMeter.new(), [&"a"], 600)
+	_check(single.looped > 0 and single.peak < S, "one move through 4 enemies still loops and never reaches S (peak %d)" % single.peak)
+
+	# A chain of precision events, cold or right after a grind, is paid like a meter without the rule.
+	var chain: Array[StringName] = [&"issen_true", &"issen_chain", &"issen_chain", &"issen_chain", &"issen_deflect",
+		&"issen_deflect", &"perfect_guard", &"perfect_guard", &"perfect_guard", &"issen_chain", &"issen_chain"]
+	var ruled := StyleMeter.new()
+	var unruled := StyleMeter.new(off)
+	for meter: StyleMeter in [ruled, unruled]:
+		meter.record(&"hit", &"a")
+		for event in chain:
+			meter.advance(20)
+			meter.record(event)
+	_check(is_equal_approx(ruled.points, unruled.points), "a chain of Issens and Guards is not penalised (%.0f / %.0f pts)" % [ruled.points, unruled.points])
+	var grinder := StyleMeter.new()
+	for i in 20:
+		grinder.record(&"hit", &"a", &"x")
+		grinder.advance(10)
+	for event in chain:
+		grinder.advance(20)
+		_check(float(grinder.record(event)["loop"]) == 1.0, "%s after a grind is not scaled" % event)
+	_check(float(grinder.record(&"hit", &"a", &"y")["loop"]) < 1.0, "the grind is still a loop after the precision events")
+
+	# One move for twenty minutes with a precision event every tenth action: S is never held.
+	for period: int in [8, 30]:
+		var meter := StyleMeter.new()
+		var at_s := 0
+		var longest := 0
+		var run := 0
+		var precision: Array[StringName] = [&"perfect_guard", &"issen_true", &"issen_deflect", &"issen_chain"]
+		for tick in MINUTES * 20:
+			meter.advance(1)
+			if tick % period == 0:
+				var n := tick / period
+				if n % 10 == 9:
+					meter.record(precision[(n / 10) % precision.size()])
+				else:
+					meter.record(&"hit", &"a", StringName("t%d" % (n / 4)))
+			run = run + 1 if meter.rank_index >= S else 0
+			longest = maxi(longest, run)
+			at_s += int(meter.rank_index >= S)
+		print("stream one move + precision each 10th, every %2d ticks: end %4.0f pts, S or SS for %d ticks, longest %d" % [period, meter.points, at_s, longest])
+		_check(longest < 60 and meter.rank_index < S, "one move with an occasional precision event never holds S (longest %d ticks)" % longest)
+
+
+## Real wiring and real katana hitbox: four grunts in one arc, so each swing lands several hits.
+func _area_swings() -> void:
+	await _open_arena(&"katana", 16904)
+	var style: StyleMeter = _arena.get("style_meter")
+	_place_player(Vector3.ZERO)
+	var grunts: Array[Node3D] = []
+	for i in 4:
+		var grunt: Node3D = _arena.call("spawn_enemy", &"grunt", Vector3(-0.9 + 0.6 * i, 0.0, -1.3))
+		grunt.set("practice_dummy", true)
+		grunts.append(grunt)
+	await _frames(2)
+	var rows: Array[Dictionary] = []
+	var swings := 0
+	var first_loop := -1
+	for tick in 60 * 12:
+		if _player.action_runner.current_action == null and swings < 12:
+			for i in grunts.size():
+				grunts[i].global_position = Vector3(-0.9 + 0.6 * i, grunts[i].global_position.y, -1.3)
+				grunts[i].get_node("HitReceiver").set("health", 1000.0)
+			_place_player(Vector3.ZERO)
+			_tap(KEY_K)
+			swings += 1
+		var at := style.tick
+		await physics_frame
+		for row in style.breakdown():
+			if row.event == &"hit" and int(row.tick) == at:
+				rows.append(row)
+				if first_loop < 0 and float(row.loop) < 1.0:
+					first_loop = rows.size()
+		style.advance(1)
+	var per_swing := rows.size() / 12.0
+	print("real area swings: %d hits from 12 heavy swings, first looped hit number %d" % [rows.size(), first_loop])
+	_check(per_swing >= 2.0, "one real swing hits several grunts (%.1f hits per swing)" % per_swing)
+	# Six swings make five predictable actions; before that no hit may be scaled, however many enemies each swing struck.
+	_check(first_loop > per_swing * 5.0, "one move through several grunts loops by swings, not by hits (hit %d)" % first_loop)
+	await _close_arena()
 
 
 func _drive(pattern: String, tick: int) -> void:

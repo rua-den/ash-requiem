@@ -30,7 +30,7 @@ Revision: `main` `b211a5d`.
 
 ### Style farming (`style_farming_smoke`)
 
-Loop rule (numbers in `StyleConfig`): a scoring action (kills excluded) is predictable when it repeats the previous one, or when the step from the previous action to it is among the last 4 steps between different actions. With 5 of the last 6 predictable, play is a loop (one move, or a chain of up to 4 moves): gains are scaled by 0.65, they stop at 700 points (mid A) and points above that drain at 150 per second. `reset()` and decay back to rank D clear the memory.
+Loop rule (numbers in `StyleConfig`): a scoring action (one per attack however many enemies or hit windows it has; kills and precision events excluded) is predictable when it repeats the previous one, or when the step from the previous action to it is among the last 4 steps between different actions. With 5 of the last 6 predictable, play is a loop (one move, or a chain of up to 4 moves): gains are scaled by 0.65, they stop at 700 points (mid A) and points above that drain at 150 per second. A Perfect Guard or Issen is never scaled or capped and lifts the loop state until the next action. `reset()` and decay back to rank D clear the memory.
 
 Scripted StyleMeter streams, 3 minutes each, one event every 0.5 s:
 
@@ -39,19 +39,19 @@ Scripted StyleMeter streams, 3 minutes each, one event every 0.5 s:
 | one move, one target | 139 / 99 | C / D |
 | one move, new target every 4 hits | 833 / 551 | A / A |
 | varied moves, dodge and kill | 1800 / 1800 | SS / SS (first at 36 s, unchanged) |
-| only Perfect Guard every 3 s | 242 / 107 | C / C |
+| only Perfect Guard every 3 s | 242 / 242 | C / C |
 | only True Issen every 5 s | 0 / 0 | D / D |
-| True Issen and its kill | 371 / 248 | B / B |
+| True Issen and its kill | 371 / 371 | B / B |
 
-One move, one move with a dodge every fifth action, and chains of 2, 3 and 4 moves, every 8 or 30 ticks on fresh targets for 20 minutes: all end at 700, peak A. Before, one move every 8 ticks reached SS at 75 s. An SS earned with varied play falls below S within ten seconds of grinding one move.
+One move, one move with a dodge every fifth action, and chains of 2, 3 and 4 moves, every 8 or 30 ticks on fresh targets for 20 minutes: all end at 700, peak A. Before, one move every 8 ticks reached SS at 75 s. One move with a precision event every tenth action for 20 minutes ends at about 800 to 850 and never reaches S. An SS earned with varied play falls below S within ten seconds of grinding one move.
 
 Real player against passive grunts, 20 s per cell (points, peak), before / after:
 
 | Weapon | Light mash | Heavy mash | Varied script | Varied / best mash |
 |---|---|---|---|---|
-| katana | 375 B / 286 B | 134 C / 108 C | 447 B / 447 B | 1.19 / 1.56 |
-| gauntlets | 506 A / 378 B | 139 C / 111 C | 548 A / 548 A | 1.08 / 1.45 |
-| bow | 249 C / 175 C | 146 C / 115 C | 488 B / 448 B | 1.95 / 2.56 |
+| katana | 375 B / 300 B | 134 C / 117 C | 447 B / 447 B | 1.19 / 1.49 |
+| gauntlets | 506 A / 383 B | 139 C / 112 C | 548 A / 548 A | 1.08 / 1.43 |
+| bow | 249 C / 175 C | 146 C / 115 C | 488 B / 488 B | 1.95 / 2.79 |
 
 Cinder banking reads the peak rank (S and SS pay 1.25, A pays 1.1, lower pays 1.0); the economy is not changed. A loop can now bank at most the A rate where a long grind could bank 1.25. A light-only gauntlet run of this length drops from 1.1 to 1.0.
 
