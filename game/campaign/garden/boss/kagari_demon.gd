@@ -40,6 +40,8 @@ var zone: AshGardenStillZone
 var arrows: Array[AshGardenArrow] = []
 var _player: Node
 var _arena_radius := 0.0
+## The middle of the floor she fights on; unset, where she was when she first acted.
+var _arena_center := Vector3.INF
 var _ticks := 0.0
 var _rest := 0.0
 var _walked := 0.0
@@ -51,9 +53,11 @@ var _shots := 0
 var _pose := &"idle"
 var _bar: AshEnemyBar
 
-func setup(player: Node, _director: Variant, p_stable_id: int, arena_radius := 0.0) -> void:
+## `arena_center` is the middle of her floor (the court's "09_center"): the still zone opens its way out toward it.
+func setup(player: Node, _director: Variant, p_stable_id: int, arena_radius := 0.0, arena_center := Vector3.INF) -> void:
 	_player = player
 	_arena_radius = arena_radius
+	_arena_center = arena_center
 	stable_id = p_stable_id
 	if receiver != null:
 		receiver.receiver_id = p_stable_id
@@ -105,6 +109,7 @@ func get_state_label() -> String:
 func perform(p_name: StringName, warn_override := -1.0) -> bool:
 	if state != State.IDLE or not ATTACKS.has(p_name) or _player_position() == null:
 		return false
+	_note_home()
 	attack = p_name
 	state = State.WINDUP
 	_ticks = 0.0
@@ -129,6 +134,10 @@ func perform(p_name: StringName, warn_override := -1.0) -> bool:
 
 ## Stop everything she is doing, arrows and zone included (a gate, a True Issen, death).
 func cancel_attack() -> void:
+	_clear_hazards()
+	_end_attack()
+
+func _clear_hazards() -> void:
 	if is_instance_valid(arc):
 		arc.cancel()
 	arc = null
@@ -136,7 +145,13 @@ func cancel_attack() -> void:
 	if is_instance_valid(zone):
 		zone.clear()
 	zone = null
-	_end_attack()
+
+## Freed mid-attack (a retreat, a retry): her arc, arrows, zone and lanes are siblings and must not stay behind.
+func _exit_tree() -> void:
+	_clear_hazards()
+	if state != State.DEAD:
+		attack = &""
+		state = State.IDLE
 
 ## One Deflect wipes the whole volley: what hangs, what flies and what was still to be shot.
 func clear_volley() -> void:
@@ -147,13 +162,14 @@ func clear_volley() -> void:
 	_clear_previews()
 	_lanes.clear()
 
+## Listeners of attack_finished may order the next attack, so her state is settled before it is emitted: a caller that
+## must not be interrupted (death) takes its state first and this leaves it alone.
 func _end_attack() -> void:
-	if state == State.DEAD:
-		return
 	var finished := attack
 	attack = &""
-	state = State.IDLE
-	_ticks = 0.0
+	if state != State.DEAD:
+		state = State.IDLE
+		_ticks = 0.0
 	_rest = 0.0
 	_clear_previews()
 	telegraph.visible = false
@@ -327,7 +343,7 @@ func _start_zone() -> void:
 	var reach := maxf(Vector2(at.x - global_position.x, at.z - global_position.z).length(), tuning.zone.radius_m + maxf(tuning.zone_clearance_m, tuning.hang_offset_m + 0.5))
 	var center := global_position + _aim * reach
 	var side := _aim.cross(Vector3.UP).normalized()
-	var gap := side if side.dot(-center) >= 0.0 else -side
+	var gap := side if side.dot(_arena_center - center) >= 0.0 else -side
 	zone = AshGardenStillZone.spawn(get_parent(), tuning.zone, center, gap)
 	_lanes.clear()
 	for offset in tuning.zone_lane_offsets_m:
@@ -336,6 +352,10 @@ func _start_zone() -> void:
 
 func _prune() -> void:
 	arrows = arrows.filter(func(a: Variant) -> bool: return is_instance_valid(a) and (a as AshGardenArrow).state != AshGardenArrow.State.GONE)
+
+func _note_home() -> void:
+	if not _arena_center.is_finite():
+		_arena_center = global_position
 
 func _player_position() -> Variant:
 	var motor := AshGardenTarget.motor_of(_player)
@@ -384,10 +404,10 @@ func _on_hit(event: Dictionary) -> void:
 		_die()
 
 func _die() -> void:
-	cancel_attack()
-	state = State.DEAD
+	state = State.DEAD  # first: orders are refused while the cleanup reports the attack over
 	alive = false
 	_ticks = 0.0
+	cancel_attack()
 	_bar.set_dead()
 	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
 	died.emit(self)

@@ -156,7 +156,12 @@ func _finish() -> void:
 	finished.emit()
 	queue_free()
 
+## Freed without finishing (its owner or the room went away): what hangs in it would hang for ever, so it is removed.
 func _exit_tree() -> void:
+	if phase != Phase.DONE:
+		_prune()
+		for arrow in _arrows:
+			arrow.clear()
 	_release_all()
 
 func _release_all() -> void:

@@ -1,5 +1,5 @@
 extends SmokeBase
-## Demon Kagari with the real Kane: her look leaves the playable Kagari's materials alone, each of her three attacks
+## Demon Kagari with the real Kane in the fountain court: her look leaves the playable Kagari's materials alone, each of her three attacks
 ## works in the room, True Issen and Deflect Issen answer them, and hitstop, death, delta x 60 and pause hold.
 
 const ROOM := preload("res://game/campaign/garden/boss/test_room.tscn")
@@ -17,6 +17,7 @@ var _original: Dictionary = {}
 func _run() -> void:
 	_original = _source_colours()
 	_room = ROOM.instantiate() as Node3D
+	_room.court = true
 	root.add_child(_room)
 	current_scene = _room
 	_player = _room.player
@@ -34,6 +35,9 @@ func _run() -> void:
 	await _still_zone()
 	await _clock()
 	await _choosing()
+	await _way_out()
+	await _freed_mid_attack()
+	await _death_reentry()
 	await _death()
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("GARDEN_BOSS")
@@ -93,16 +97,21 @@ func _stage(distance: float) -> void:
 	for code: int in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_L]:
 		_key(code, false)
 	_boss.cancel_attack()
-	_boss.global_position = Vector3(-5.0, 0.0, 0.0)
+	_boss.global_position = _at(-5.0, 0.0)
 	_boss.rotation.y = AshGardenShape.yaw_of(Vector3.RIGHT)
 	_boss.receiver.reset_health()
 	_player.reset_player()
-	_room.place_player(Vector3(-5.0 + distance, 0.0, 0.0), Vector3.LEFT)
+	_room.place_player(_at(-5.0 + distance, 0.0), Vector3.LEFT)
 	await _frames(40)
-	_room.place_player(Vector3(-5.0 + distance, 0.0, 0.0), Vector3.LEFT)
+	_room.place_player(_at(-5.0 + distance, 0.0), Vector3.LEFT)
 	await _frames(2)
 	_started.clear()
 	_finished.clear()
+
+
+## A spot on the court floor, measured from its middle.
+func _at(x: float, z: float) -> Vector3:
+	return _room.center + Vector3(x, 0.0, z)
 
 
 func _until(condition: Callable, limit := 600) -> int:
@@ -130,10 +139,10 @@ func _sweep() -> void:
 	_check(arc.warn_ticks == 48.0 and arc.def == _boss.tuning.low_arc, "her sweep warns 48 ticks")
 	await _frames(10)
 	_check(_boss.telegraph.visible and bool(_boss.get_threat().threatening) and not bool(_boss.get_threat().in_cue), "warned, not yet in the cue")
-	_room.place_player(Vector3(-2.0, 0.0, 1.5))
+	_room.place_player(_at(-2.0, 1.5))
 	await _frames(2)
 	_check(arc.facing == facing and AshGardenShape.flat_dir(-_boss.global_basis.z).dot(facing) > 0.999, "the swing does not follow Kane")
-	_room.place_player(Vector3(-2.0, 0.0, 0.0), Vector3.LEFT)
+	_room.place_player(_at(-2.0, 0.0), Vector3.LEFT)
 	await _until(func() -> bool: return arc.phase != AshGardenLowArc.Phase.WARN, 80)
 	_check(arc.outcome == "hit" and is_equal_approx(health - _player.health, 16.0), "standing in it costs 16 (%s)" % arc.outcome)
 	var recovery: int = await _until(func() -> bool: return _boss.state == AshGardenKagari.State.IDLE, 200)
@@ -271,7 +280,7 @@ func _choosing() -> void:
 		walked = maxf(walked, _boss.global_position.distance_to(start))
 		if frame % 60 == 0:
 			_player.reset_player()
-			_room.place_player(Vector3(1.0, 0.0, 0.0), Vector3.LEFT)
+			_room.place_player(_at(1.0, 0.0), Vector3.LEFT)
 		if _started.size() >= 3:
 			break
 	_boss.auto_attack = false
@@ -290,3 +299,71 @@ func _death() -> void:
 	_check(get_nodes_in_group(AshGardenArrow.GROUP).is_empty() and get_nodes_in_group(AshGardenStillZone.GROUP).is_empty() and _previews().is_empty(),
 		"and takes her arrows, zone and lanes with her")
 	_check(not _boss.perform(&"low_arc") and not bool(_boss.get_threat().threatening), "the dead order nothing")
+
+
+## The still zone's way out stays inside the court, whichever way she faces.
+func _way_out() -> void:
+	var inside := true
+	var said := ""
+	for spec: Array in [[Vector2(-6.0, 9.0), Vector2(2.0, 9.0)], [Vector2(6.0, 9.0), Vector2(-2.0, 9.0)],
+			[Vector2(-6.0, -9.0), Vector2(2.0, -9.0)], [Vector2(9.0, -4.0), Vector2(9.0, 4.0)], [Vector2(-9.0, 4.0), Vector2(-9.0, -4.0)]]:
+		await _stage(6.0)
+		_boss.global_position = _at(spec[0].x, spec[0].y)
+		_room.place_player(_at(spec[1].x, spec[1].y))
+		_boss.perform(&"still_zone")
+		var zone := _boss.zone
+		var exit_point: Vector3 = zone.global_position + zone.gap_direction * zone.def.radius_m - _room.center
+		if absf(exit_point.x) > 12.0 or absf(exit_point.z) > 12.0:
+			inside = false
+			said = "%s for her at %s" % [str(exit_point), str(spec[0])]
+	_check(inside, "the way out lies inside the court %s" % said)
+	_boss.cancel_attack()
+
+
+func _leftovers() -> int:
+	var count := get_nodes_in_group(AshGardenArrow.GROUP).size() + get_nodes_in_group(AshGardenStillZone.GROUP).size() + _previews().size()
+	for child in _room.get_children():
+		if child is AshGardenLowArc and not child.is_queued_for_deletion():
+			count += 1
+	return count
+
+
+## A retreat or a retry frees her in the middle of anything: nothing of hers stays behind.
+func _freed_mid_attack() -> void:
+	await _stage(6.0)
+	for spec: Array in [[&"low_arc", 20], [&"held_arrows", 20], [&"held_arrows", 70], [&"still_zone", 90]]:
+		var other: AshGardenKagari = _room.add_boss()
+		other.auto_attack = false
+		other.global_position = _at(-5.0, 4.0)
+		other.perform(spec[0])
+		await _frames(spec[1])
+		var out := _leftovers()
+		_room.enemies.erase(other)
+		other.free()
+		await _frames(1)
+		_check(out > 0 and _leftovers() == 0, "freed during %s at tick %d: %d left of %d" % [spec[0], spec[1], _leftovers(), out])
+	_room.boss = _boss
+	# A zone removed directly (not through clear()) takes what it holds with it.
+	var zone := AshGardenStillZone.spawn(_room, BOSS_ZONE, _at(3.0, 0.0))
+	await _frames(int(BOSS_ZONE.warn_ticks) + 2)
+	var arrow := AshGardenArrow.spawn(_room, _boss.tuning.arrow, _at(-4.0, 0.0) + Vector3.UP * 1.1, Vector3.RIGHT, _player)
+	await _frames(20)
+	_check(arrow.is_held(), "the arrow hangs on the rim")
+	zone.free()
+	await _frames(2)
+	_check(_leftovers() == 0, "a zone freed while active leaves no arrow hanging")
+
+
+## A phase controller chaining attacks from attack_finished cannot start one on the killing blow.
+func _death_reentry() -> void:
+	await _stage(3.0)
+	var accepted: Array[bool] = []
+	var chain := func(_attack: StringName) -> void: accepted.append(_boss.perform(&"low_arc"))
+	_boss.attack_finished.connect(chain)
+	_boss.perform(&"low_arc")
+	await _frames(10)
+	_boss.receiver.apply_damage({"damage": 9999.0})
+	await _frames(20)
+	_boss.attack_finished.disconnect(chain)
+	_check(_boss.is_dead() and accepted == [false] and _leftovers() == 0 and not _boss.telegraph.visible,
+		"the killing blow refuses the chained order %s, %d left" % [str(accepted), _leftovers()])
