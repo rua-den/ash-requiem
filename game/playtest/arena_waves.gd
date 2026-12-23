@@ -40,10 +40,12 @@ func start_next_wave() -> void:
 		_flash("WAVE %d — ELITE" % wave)
 		_arena._spawn_grunt(_arena._elite_scene)
 		grunt_count = maxi(grunt_count - 2, 0)
-	# Endless: some grunt slots go to newer kinds. Same number of spawns, so the same spawn-ring draws.
+	# Endless: some grunt slots go to newer kinds. Waves 1-6 keep the formula's number of spawns; an act's opening
+	# wave may field fewer.
 	var variety: EndlessVariety = _arena._variety
 	var newer: Array[StringName] = []
 	if variety != null:
+		grunt_count = variety.bodies_for(wave, grunt_count)
 		newer = variety.kinds_for(wave, grunt_count)
 	for i in grunt_count - newer.size():
 		_arena._spawn_grunt()
@@ -67,7 +69,7 @@ func scene_for(kind: StringName) -> PackedScene:
 		_:
 			var variety: EndlessVariety = _arena._variety
 			if variety != null:
-				scene = variety.scenes.get(kind)
+				scene = variety.scenes.get(kind, variety.endless_scenes.get(kind))
 	return scene if scene != null else _arena._grunt_scene
 
 ## Early Elite Vow: the wave named by the Vow gets an elite unless the authored wave already has one.

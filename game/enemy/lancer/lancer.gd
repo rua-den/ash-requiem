@@ -114,6 +114,12 @@ func _judge_reach() -> int:
 		_cue_in_reach = 1 if _flat_strike_offset(target as Vector3).length() <= reach else 0
 	return _cue_in_reach
 
+## Where the arena tests the screen (Endless), no thrust starts off it. Invalid in the Campaign and ENTER LAB.
+func _on_screen() -> bool:
+	if has_meta(&"veyr_ground") or _director == null or not _director.ranged_view.is_valid():
+		return true
+	return bool(_director.ranged_view.call(global_position + Vector3.UP * CHEST))
+
 # ---- presentation -----------------------------------------------------------
 
 func _update_telegraph(progress: float) -> void:
@@ -233,6 +239,12 @@ func _physics_process(delta: float) -> void:
 			else:
 				move = _locomotion(delta, dir, dist) * speed_mult
 		State.WINDUP:
+			# Dashed off screen: drop the thrust and the turn, but never once the cue has lit.
+			if _windup_len - _timer > tuning.cue_seconds and not _on_screen():
+				_end_attack()
+				state = State.CIRCLE
+				_apply_visuals()
+				return
 			if not _locked:
 				_face(dir, delta)
 			_timer += delta
@@ -294,6 +306,8 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 	if dist > t.hold_range + 1.5:
 		state = State.APPROACH
 		return Vector3.ZERO
+	if not _on_screen():
+		return _steer(dir) * t.approach_speed # it may not attack from here, so it walks into view
 	if _director == null or _director.request_token(self):
 		_has_token = _director != null
 		state = State.CLOSE
@@ -316,7 +330,8 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 		state = State.CIRCLE
 		return Vector3.ZERO
 	var target := _player_position() as Vector3
-	if dist <= t.thrust_start_range and absf(target.y - global_position.y) <= t.strike_height and _sight_clear(target):
+	if dist <= t.thrust_start_range and absf(target.y - global_position.y) <= t.strike_height and _sight_clear(target) \
+			and _on_screen():
 		_begin_windup(dir)
 		return Vector3.ZERO
 	return _steer(dir) * t.approach_speed

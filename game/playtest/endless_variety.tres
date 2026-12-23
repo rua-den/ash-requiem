@@ -1,14 +1,18 @@
-[gd_resource type="Resource" script_class="EndlessVariety" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="EndlessVariety" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://game/playtest/endless_variety.gd" id="1_variety"]
 [ext_resource type="PackedScene" path="res://game/enemy/lancer/lancer.tscn" id="2_lancer"]
 [ext_resource type="PackedScene" path="res://game/enemy/burster/burster.tscn" id="3_burster"]
+[ext_resource type="PackedScene" path="res://game/enemy/assassin/assassin.tscn" id="4_assassin"]
 
 [resource]
 script = ExtResource("1_variety")
 scenes = Dictionary[StringName, PackedScene]({
 &"lancer": ExtResource("2_lancer"),
 &"burster": ExtResource("3_burster")
+})
+endless_scenes = Dictionary[StringName, PackedScene]({
+&"assassin": ExtResource("4_assassin")
 })
 first_wave = 4
 opening = Array[Dictionary]([{
@@ -17,22 +21,49 @@ opening = Array[Dictionary]([{
 &"lancer": 1
 }, {
 &"lancer": 1
-}, {
-&"burster": 1
-}, {
-&"burster": 1,
-&"lancer": 1
-}, {
-&"burster": 1
 }])
 cycle = Array[Dictionary]([{
-&"burster": 1,
-&"lancer": 1
+&"bodies": 3,
+&"burster": 1
 }, {
-&"burster": 1,
 &"lancer": 2
 }, {
 &"burster": 1,
 &"lancer": 1
+}, {
+&"lancer": 1,
+&"burster": 1
+}, {
+&"burster": 1,
+&"lancer": 2
+}, {
+&"bodies": 2,
+&"caster": 1
+}, {
+&"caster": 1
+}, {
+&"caster": 1,
+&"lancer": 2
+}, {
+&"caster": 1,
+&"lancer": 1
+}, {
+&"caster": 2,
+&"lancer": 1
+}, {
+&"bodies": 3,
+&"assassin": 1
+}, {
+&"assassin": 1,
+&"caster": 1
+}, {
+&"assassin": 2,
+&"burster": 1
+}, {
+&"assassin": 1,
+&"caster": 2
+}, {
+&"assassin": 1,
+&"burster": 1
 }])
 min_grunts = 1

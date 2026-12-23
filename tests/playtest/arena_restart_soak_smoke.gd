@@ -165,9 +165,11 @@ func _endless_session() -> void:
 		var mid: Dictionary = rows[ENDLESS_WAVES / 2]
 		var end: Dictionary = rows.back()
 		print("endless: wave %d %s, wave %d %s" % [ENDLESS_WAVES / 2 + 1, str(mid), ENDLESS_WAVES, str(end)])
-		# Endless now also prewarms the lancer and burster (endless_variety.tres): nothing is built beyond the prewarm.
+		# Endless also prewarms every kind of endless_variety.tres: nothing is built beyond the prewarm.
 		var variety := load("res://game/playtest/endless_variety.tres") as EndlessVariety
-		var prewarmed := 6 + 1 + variety.pool_size(&"lancer") + variety.pool_size(&"burster")
+		var prewarmed: int = _arena.GRUNT_POOL + _arena.ELITE_POOL
+		for kind: StringName in [&"lancer", &"burster", &"caster", &"assassin"]:
+			prewarmed += variety.pool_size(kind)
 		_check(end.pooled == mid.pooled and end.pooled <= prewarmed, "the enemy pool stops growing (%d -> %d)" % [mid.pooled, end.pooled])
 		_check(absi(end.nodes - mid.nodes) <= 30, "node count holds over a long session (%d -> %d)" % [mid.nodes, end.nodes])
 		_check(end.objects - mid.objects <= 150, "object count holds over a long session (%d -> %d)" % [mid.objects, end.objects])

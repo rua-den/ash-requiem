@@ -1,22 +1,36 @@
 extends SmokeBase
-## Lancer and burster in the arena: the Endless wave table, unchanged early waves and spawn-ring draws, pools built
-## before the fight, the scored encounter untouched, a self-burst paying nothing (the kit's kill passive included),
-## a real melee kill on a burster, and ENTER LAB practice.
+## The newer kinds in the arena: the Endless wave table and its three acts, unchanged early waves and spawn-ring draws,
+## pools built before the fight, no line-up repeated soon, five bodies and two attack turns at most, casters and lancers
+## holding fire off screen, the scored encounter untouched, a self-burst paying nothing (the kit's kill passive
+## included), a real melee kill on a burster, and ENTER LAB practice.
 
 const ARENA := "res://game/playtest/playtest_arena.tscn"
 const ENCOUNTER := "res://game/playtest/encounter/combat_lab.tres"
 const SEED := 77
 
-## Wave -> [elites, grunts, lancers, bursters].
-const TABLE := {1: [0, 1, 0, 0], 2: [0, 2, 0, 0], 3: [1, 1, 0, 0], 4: [0, 3, 1, 0], 5: [0, 4, 1, 0],
-	6: [1, 2, 1, 0], 7: [0, 4, 0, 1], 8: [0, 3, 1, 1], 9: [1, 2, 0, 1], 10: [0, 3, 1, 1], 11: [0, 2, 2, 1],
-	12: [1, 1, 1, 1], 13: [0, 3, 1, 1], 14: [0, 2, 2, 1], 15: [1, 1, 1, 1]}
+const KINDS: Array[String] = ["elite", "grunt", "lancer", "burster", "caster", "assassin"]
+const LAST_WAVE := 30
+## Wave -> [elites, grunts, lancers, bursters, casters, assassins]. From wave 22 the acts (7-21) come round again.
+const TABLE := {1: [0, 1, 0, 0, 0, 0], 2: [0, 2, 0, 0, 0, 0], 3: [1, 1, 0, 0, 0, 0], 4: [0, 3, 1, 0, 0, 0],
+	5: [0, 4, 1, 0, 0, 0], 6: [1, 2, 1, 0, 0, 0],
+	# Distance.
+	7: [0, 2, 0, 1, 0, 0], 8: [0, 3, 2, 0, 0, 0], 9: [1, 1, 1, 1, 0, 0], 10: [0, 3, 1, 1, 0, 0], 11: [0, 2, 2, 1, 0, 0],
+	# Sight.
+	12: [1, 1, 0, 0, 1, 0], 13: [0, 4, 0, 0, 1, 0], 14: [0, 2, 2, 0, 1, 0], 15: [1, 1, 1, 0, 1, 0], 16: [0, 2, 1, 0, 2, 0],
+	# Flank.
+	17: [0, 2, 0, 0, 0, 1], 18: [1, 1, 0, 0, 1, 1], 19: [0, 2, 0, 1, 0, 2], 20: [0, 2, 0, 0, 2, 1], 21: [1, 1, 0, 1, 0, 1]}
+
+static func _expected(wave: int) -> Array:
+	return TABLE[wave if wave <= 21 else 7 + (wave - 7) % 15]
 
 func _run() -> void:
 	IsolatedUserConfig.begin("endless_variety")
 	PlaytestSession.intro_seen = true
 	PlaytestSession.fixed_seed = SEED
+	_test_lineups()
 	await _test_waves()
+	await _test_ranged_gate()
+	await _test_live_turns()
 	await _test_scored()
 	await _test_self_burst()
 	await _test_kill_passive()
@@ -54,7 +68,7 @@ func _clear(arena: Node) -> void:
 	for enemy: Node in arena.grunts.duplicate():
 		arena.despawn_enemy(enemy)
 
-## Waves 1..15 started by hand on a stopped arena: [{kinds, counts, positions, ids, new_nodes}].
+## Waves 1..LAST_WAVE started by hand on a stopped arena: [{counts, positions, ids, new_nodes, built}].
 func _play_table(variety: bool) -> Array:
 	var arena := await _open(PlaytestSession.Mode.PLAY, true)
 	arena.set_physics_process(false)
@@ -62,17 +76,19 @@ func _play_table(variety: bool) -> Array:
 	if not variety:
 		arena._variety = null
 	var motor := arena.player.get_node("Motor") as Node3D
+	var pooled: int = arena._pool._all.size()
 	var out: Array = []
-	for wave in range(1, 16):
+	for wave in range(1, LAST_WAVE + 1):
 		motor.global_position = Vector3(0.0, 0.1, 0.0)
 		var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		arena._start_next_wave()
-		var row := {"counts": [0, 0, 0, 0], "positions": [], "ids": [],
+		var row := {"counts": [0, 0, 0, 0, 0, 0], "positions": [], "ids": [],
 			"new_nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - nodes}
 		for enemy: Node3D in arena.grunts:
-			row.counts[["elite", "grunt", "lancer", "burster"].find(_kind(enemy))] += 1
+			row.counts[KINDS.find(_kind(enemy))] += 1
 			row.positions.append(enemy.global_position)
 			row.ids.append(enemy.get("stable_id"))
+		row["built"] = arena._pool._all.size() - pooled
 		out.append(row)
 		_clear(arena)
 	await _close(arena)
@@ -81,20 +97,113 @@ func _play_table(variety: bool) -> Array:
 func _test_waves() -> void:
 	var plain := await _play_table(false)
 	var mixed := await _play_table(true)
-	for wave in range(1, 16):
+	for wave in range(1, LAST_WAVE + 1):
 		var was: Dictionary = plain[wave - 1]
 		var now: Dictionary = mixed[wave - 1]
-		_check(now.counts == TABLE[wave], "wave %d is %s [elite, grunt, lancer, burster], got %s" % [wave, str(TABLE[wave]), str(now.counts)])
-		_check(now.positions == was.positions and now.ids == was.ids,
-			"wave %d keeps the spawn-ring draws, ids and body count of the old formula" % wave)
-		_check(now.new_nodes <= was.new_nodes, "wave %d builds nothing for the newer kinds (%d vs %d nodes)" % [wave, now.new_nodes, was.new_nodes])
+		_check(now.counts == _expected(wave), "wave %d is %s %s, got %s" % [wave, str(_expected(wave)), str(KINDS), str(now.counts)])
+		_check(now.built == 0, "wave %d takes every body from the pool (%d built)" % [wave, now.built])
+		if wave <= 6:
+			_check(now.positions == was.positions and now.ids == was.ids,
+				"wave %d keeps the spawn-ring draws, ids and body count of the old formula" % wave)
+			_check(now.new_nodes <= was.new_nodes, "wave %d builds nothing for the newer kinds (%d vs %d nodes)" % [wave, now.new_nodes, was.new_nodes])
 		if wave < 4:
 			_check(now.counts == was.counts, "wave %d is unchanged" % wave)
+
+## The Resource alone, over elite (3 slots) and plain (5) waves far past the table.
+func _test_lineups() -> void:
 	var variety := load("res://game/playtest/endless_variety.tres") as EndlessVariety
-	for wave in range(16, 80):
-		for slots in [1, 3, 5]:
-			var newer := variety.kinds_for(wave, slots)
-			_check(newer.size() < slots and newer.count(&"burster") <= 1, "wave %d keeps a grunt and at most one burster" % wave)
+	_check(variety.cycle.size() % 3 == 0, "the act cycle keeps step with the elite waves")
+	var lineups: Array = []
+	for wave in range(7, 97):
+		var elite := 1 if wave % 3 == 0 else 0
+		var bodies := variety.bodies_for(wave, 3 if elite == 1 else 5)
+		var newer := variety.kinds_for(wave, bodies)
+		var lineup: Array = [elite, bodies - newer.size()]
+		for kind: StringName in [&"lancer", &"burster", &"caster", &"assassin"]:
+			lineup.append(newer.count(kind))
+		lineups.append(lineup)
+		var lancers: int = lineup[2]
+		var bursters: int = lineup[3]
+		var casters: int = lineup[4]
+		var assassins: int = lineup[5]
+		_check(elite + bodies <= 5 and lineup[1] >= 1 and lancers <= 2 and bursters <= 1 and casters <= 2 and assassins <= 2,
+			"wave %d stays inside the caps %s" % [wave, str(lineup)])
+		var act := (wave - 7) % 15 / 5
+		var fits := false
+		match act:
+			0: fits = casters == 0 and assassins == 0 and lancers + bursters > 0
+			1: fits = casters > 0 and bursters == 0 and assassins == 0 and lancers + lineup[1] > 0
+			2: fits = assassins > 0 and lancers == 0
+		_check(fits, "wave %d belongs to act %d %s" % [wave, act + 1, str(lineup)])
+		if (wave - 7) % 5 == 0:
+			_check(elite + bodies <= 3, "wave %d opens its act light (%d bodies)" % [wave, elite + bodies])
+	for i in lineups.size():
+		for j in range(i + 1, mini(i + 10, lineups.size())):
+			_check(lineups[i] != lineups[j], "waves %d and %d share the line-up %s within ten waves" % [i + 7, j + 7, str(lineups[i])])
+
+## Casters and lancers attack only from on screen. The arena wires the camera's test; a stub then stands in for it.
+func _test_ranged_gate() -> void:
+	var arena := await _open(PlaytestSession.Mode.PLAY, true)
+	arena.set_physics_process(false)
+	_clear(arena)
+	var director: AshGruntDirector = arena.director
+	_check(director.ranged_view == arena.camera_rig.is_in_logical_viewport, "Endless gates ranged attacks on the camera")
+	director.set_wave(12)
+	var motor := arena.player.get_node("Motor") as Node3D
+	await _frames(30)
+	var seen := [false]
+	director.ranged_view = func(_at: Vector3) -> bool: return seen[0]
+	for kind: StringName in [&"lancer", &"caster"]:
+		motor.global_position = Vector3(0.0, motor.global_position.y, 0.0)
+		var enemy: Node3D = arena.spawn_enemy(kind, Vector3(0.0, 0.0, -5.0))
+		seen[0] = false
+		await _frames(240)
+		_check(int(enemy.get("attacks_started")) == 0 and not director.has_token(enemy),
+			"a %s off screen neither attacks nor holds a turn" % kind)
+		seen[0] = true
+		var winding := false
+		for i in 900:
+			await physics_frame
+			if String(enemy.call("get_state_label")).begins_with("windup"):
+				winding = true
+				break
+		_check(winding, "a %s on screen winds up" % kind)
+		seen[0] = false
+		await _frames(2)
+		_check(not String(enemy.call("get_state_label")).begins_with("windup") and not director.has_token(enemy),
+			"a %s dashed off screen before its cue drops the attack and the turn" % kind)
+		arena.despawn_enemy(enemy)
+	await _close(arena)
+
+## Waves of every act fought live for a while: never more than two attack turns, no ranged attack from off screen.
+func _test_live_turns() -> void:
+	var arena := await _open(PlaytestSession.Mode.PLAY, true)
+	arena.set_physics_process(false)
+	var director: AshGruntDirector = arena.director
+	for wave: int in [11, 16, 19, 20]:
+		_clear(arena)
+		arena.wave = wave - 1
+		arena._start_next_wave()
+		var most := 0
+		var shots := [0, 0] # ranged attacks started, of those from off screen
+		var listeners: Array = []
+		for enemy: Node3D in arena.grunts:
+			if not (enemy is AshCaster or enemy is AshLancer):
+				continue
+			var listener := func(who: Node3D, _seconds: float) -> void:
+				shots[0] += 1
+				if not arena.camera_rig.is_in_logical_viewport(who.global_position + Vector3.UP):
+					shots[1] += 1
+			enemy.connect("attack_telegraphed", listener)
+			listeners.append([enemy, listener])
+		for i in 900:
+			await physics_frame
+			most = maxi(most, director.attacker_count() + director.live_bolt_count())
+		_check(director.max_attackers == 2 and most <= 2, "wave %d takes at most two attack turns (%d)" % [wave, most])
+		_check((shots[0] > 0 or listeners.is_empty()) and shots[1] == 0, "wave %d: ranged attacks start on screen (%d, %d off)" % [wave, shots[0], shots[1]])
+		for pair: Array in listeners:
+			(pair[0] as Node).disconnect("attack_telegraphed", pair[1])
+	await _close(arena)
 
 func _test_scored() -> void:
 	var encounter := load(ENCOUNTER) as AshEncounterDef
