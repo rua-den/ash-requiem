@@ -309,16 +309,21 @@ func _boss() -> void:
 		return
 	boss.auto_attack = false
 	var kills: int = _arena.kills
+	_check(DirAccess.make_dir_absolute(_run_now._store._staging_path) == OK, "block the save before she yields")
 	for i in 60:
 		if boss.is_dead():
 			break
 		boss.receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
 		await _wait(10)
-	await _wait(3)
+	await _wait(75)
+	_check(boss.is_dead() and not _run_now.chapter_complete and _run_now.active_group == "09" and not _arena.finished \
+		and _route._hint.text.begins_with("SAVE FAILED"), "a failed write holds the end of her fight")
+	_check(DirAccess.remove_absolute(_run_now._store._staging_path) == OK, "unblock the save")
+	await _wait(75)
 	_check(boss.is_dead() and _run_now.chapter_complete and _run_now.rebirth_pending and _run_now.has_entitlement(Run.SEAL_II),
 		"Kagari yields and the run holds it")
 	_check(_arena.kills == kills and _arena.grunts.is_empty() and boss.visible, "she is not a kill, and she stays")
 	_check(_hazards().is_empty() and _route.field.doors().is_empty(), "her court is clear")
-	await _wait(230)
+	await _wait(180)
 	_check(_arena.finished and String(_arena._last_summary.get("outcome", "")) == "VICTORY", "the chapter ends in Results")
 	_reopen(_run_now, "the finished chapter")
