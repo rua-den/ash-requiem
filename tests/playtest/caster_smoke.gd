@@ -56,6 +56,7 @@ func _run() -> void:
 	await _death_tests()
 	await _pool_tests()
 	await _turn_tests()
+	await _air_stagger_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
 
@@ -236,3 +237,35 @@ func _turn_tests() -> void:
 	await _step(2)
 	_check(c.is_dead() and dir.attacker_count() == 0, "dead holder gives the turn back")
 	f.root.queue_free()
+
+## A stagger (perfect-guarded bolt) on a caster in the air knocks it down; it never hangs or attacks up there.
+func _air_stagger_tests() -> void:
+	for when: String in ["rising", "falling"]:
+		var f := _fresh(Vector3(7, 0, 0), 101)
+		var c: AshCaster = f.caster
+		var dir: AshGruntDirector = c.get("_director")
+		await _wait_state(c, AshCaster.State.WINDUP, 200)
+		c.air.launch(9.0)
+		c.state = AshCaster.State.AIRBORNE
+		await _step(9 if when == "rising" else 28)
+		var was_up := c.air_height() > 0.3 and (c.air.vy > 0.0) == (when == "rising")
+		c.stagger(c.tuning.perfect_guard_stagger)
+		_check(was_up and not dir.has_token(c), "%s: staggered in the air, turn returned (h=%.2f)" % [when, c.air_height()])
+		var attacked_up := false
+		var landed := false
+		for i in 300:
+			await _step(1)
+			landed = landed or not c.air.airborne
+			attacked_up = attacked_up or (c.air_height() > 0.0 and (c.state == AshCaster.State.WINDUP or c.state == AshCaster.State.REPOSITION))
+			if landed and c.state == AshCaster.State.REPOSITION:
+				break
+		_check(landed and not attacked_up and is_zero_approx(c.air_height()) and is_zero_approx(c.global_position.y), "%s: falls, lands and recovers (h=%.2f %s)" % [when, c.air_height(), c.get_state_label()])
+		f.root.queue_free()
+	var g := _fresh(Vector3(7, 0, 0), 101)
+	var cg: AshCaster = g.caster
+	await _step(5)
+	cg.stagger(0.5)
+	_check(cg.state == AshCaster.State.STAGGER, "grounded stagger is unchanged")
+	await _step(40)
+	_check(cg.state == AshCaster.State.REPOSITION, "grounded stagger ends after its time")
+	g.root.queue_free()

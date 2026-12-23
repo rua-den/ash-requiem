@@ -387,6 +387,7 @@ func reset_player() -> void:
 	health = max_health
 	_dead = false
 	_clear_combat_state()
+	_dodge_economy.reset()
 	_dodge_economy.clear_presses()
 	clear_issen_slowmo()
 	if combat_extras and melee_hitbox != null:
@@ -404,7 +405,10 @@ func _notification(what: int) -> void:
 			_targeting.reset_selection()
 			_target_available = false
 			_latched_facing_instance = 0
-			_clear_combat_state()
+			var air_hits := _aerial.air_hits if _aerial != null else 0
+			_interrupt_combat_state()
+			if _aerial != null:
+				_aerial.air_hits = air_hits  # the air hang already spent stays spent
 
 func _configure_optional_targeting() -> void:
 	if target_selector_path.is_empty() or target_candidate_path.is_empty() or target_camera_path.is_empty():
@@ -653,15 +657,20 @@ func _is_frontal(attacker_position: Vector3) -> bool:
 		return true
 	return _horizontal_facing(motor.facing).dot(to_attacker.normalized()) > 0.0
 
+## A hit or a reset: what was under way stops, and any earlier reaction goes with it.
 func _clear_combat_state() -> void:
-	_dodge_left = 0
-	_dodge_age = 0
-	_dodge_end_tick = -1000
-	_dodge_economy.reset()
-	_guard_state.reset()
+	_interrupt_combat_state()
 	_hitstun_left = 0
 	_invuln_left = 0
 	_knock_dir = Vector3.ZERO
+
+## Stops what the player was doing. Hitstun, i-frames and dodge costs stay (focus loss must not grant them).
+func _interrupt_combat_state() -> void:
+	if _dodge_left > 0:
+		_end_dodge()
+	_dodge_age = 0
+	_dodge_end_tick = -1000
+	_guard_state.reset()
 	_hit_instance_id = -1
 	_dodge_buffer_tick = -1000
 	_dash_lock_until = 0
