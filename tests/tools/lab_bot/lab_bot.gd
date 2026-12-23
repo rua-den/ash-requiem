@@ -6,6 +6,13 @@ extends SceneTree
 ## Habits (only the attack side differs): varied, normal, repeat (light button), repeat_heavy. Movement, defence and
 ## soul absorbing are the same code for all of them. Everything goes through the player's input collector and real
 ## hitboxes; the bot reads enemy threats, bolts and souls but never writes combat state.
+##
+## mode=endless plays an Endless run instead, at the fighter's normal health, until the bot dies or limit_s of
+## simulation passes: `... -- mode=endless variety=on|off weapons=bow seed=2 limit_s=600 out=... scratch=...`
+## (variety=off makes every newer-kind slot a plain grunt). The same attack and defence code plays, with two
+## additions that only the newer kinds reach: it dodges out of a burster's circle instead of sideways, and answers a
+## lancer's thrust from as far as the lane reaches. Its result has its own fields (waves, bursts, lancer cue flashes).
+## `python3 scripts/run_lab_bot.py --endless` runs the whole comparison.
 
 const ShadowStyleMeter := preload("res://tests/tools/lab_bot/shadow_style_meter.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
@@ -50,6 +57,16 @@ var _outcomes: Dictionary = {}
 var _defence := {"threats": 0, "dodges": 0, "guards": 0, "ignored": 0}
 var _actions: Dictionary = {}
 var _presses: Dictionary = {}
+var _endless := false
+var _variety_on := true
+var _limit_s := 600.0
+var _seen_enemies: Dictionary = {}
+var _deaths: Dictionary = {}
+var _spawned: Dictionary = {}
+var _lancer_cue: Dictionary = {}
+var _cue_flashes := {"total": 0, "beyond_issen_range": 0}
+var _last_progress := 0
+var _stalls: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -64,6 +81,9 @@ func _initialize() -> void:
 			"seed": _seed = int(pair[1])
 			"out": _out = pair[1]
 			"scratch": _scratch = pair[1]
+			"mode": _endless = pair[1] == "endless"
+			"variety": _variety_on = pair[1] != "off"
+			"limit_s": _limit_s = float(pair[1])
 	call_deferred("_run")
 
 
@@ -93,7 +113,7 @@ func _run() -> void:
 	_attack_rng.seed = hash("attack %d" % _seed)
 	_defence_rng.seed = hash("defence %d" % _seed)
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	PlaytestSession.endless = false
+	PlaytestSession.endless = _endless
 	PlaytestSession.tutorial = false
 	PlaytestSession.intro_seen = true
 	PlaytestSession.fixed_seed = _seed
@@ -118,7 +138,12 @@ func _run() -> void:
 		_fail("cannot equip %s" % str(_weapons))
 		return
 	_player.connect("damaged", _on_damaged)
-	await _play()
+	if _endless:
+		if not _variety_on:
+			_arena.set("_variety", null)  # before the first wave: every slot is the formula's grunt
+		await _play_endless()
+	else:
+		await _play()
 
 
 func _play() -> void:
@@ -182,24 +207,34 @@ func _play() -> void:
 		"cinder_detail": economy.get("cinders", {}), "mastery": economy.get("mastery", {}),
 		"souls_absorbed": int((_arena.get("mastery") as MasteryTracker).souls_absorbed),
 		"actions": _actions, "presses": _presses,
-		"isolation": {"user_data_dir": OS.get_user_data_dir(), "blocked_real_writes": UserConfig.blocked_count,
-			"wrote_skills": FileAccess.file_exists(SkillProfile.config_path),
-			"wrote_records": FileAccess.file_exists(RunRecords.config_path),
-			"real_skills_exists": FileAccess.file_exists(SkillProfile.DEFAULT_PATH),
-			"real_records_exists": FileAccess.file_exists(RunRecords.DEFAULT_PATH),
-			"repo_log": (_arena.get("logger") as PlaytestLogger).repo_log_path},
+		"isolation": _isolation(),
 	}
-	var file := FileAccess.open(_out, FileAccess.WRITE)
-	if file == null:
-		_fail("cannot write %s" % _out)
+	if not _write(result):
 		return
-	file.store_string(JSON.stringify(result, "\t"))
-	file.close()
 	_arena.queue_free()
 	for i in 6:
 		await process_frame
 	print("LAB_BOT_DONE %s %s seed=%d %s sim=%.1f" % [",".join(_weapons), _habit, _seed, result.outcome, _tick / 60.0])
 	quit(0)
+
+
+func _isolation() -> Dictionary:
+	return {"user_data_dir": OS.get_user_data_dir(), "blocked_real_writes": UserConfig.blocked_count,
+		"wrote_skills": FileAccess.file_exists(SkillProfile.config_path),
+		"wrote_records": FileAccess.file_exists(RunRecords.config_path),
+		"real_skills_exists": FileAccess.file_exists(SkillProfile.DEFAULT_PATH),
+		"real_records_exists": FileAccess.file_exists(RunRecords.DEFAULT_PATH),
+		"repo_log": (_arena.get("logger") as PlaytestLogger).repo_log_path}
+
+
+func _write(result: Dictionary) -> bool:
+	var file := FileAccess.open(_out, FileAccess.WRITE)
+	if file == null:
+		_fail("cannot write %s" % _out)
+		return false
+	file.store_string(JSON.stringify(result, "\t"))
+	file.close()
+	return true
 
 
 func _on_damaged(result: Dictionary) -> void:
@@ -399,11 +434,11 @@ func _defend() -> bool:
 		var threat: Dictionary = enemy.call("get_threat")
 		if not bool(threat.get("threatening", false)) or bool(threat.get("ranged", false)):
 			continue
-		if _flat(enemy.global_position).length() > MELEE_THREAT_M:
+		if _flat(enemy.global_position).length() > _threat_range(enemy):
 			continue
 		var key := "e%d" % int(enemy.get("stable_id"))
 		seen[key] = true
-		if _answer(key, float(threat.seconds_to_strike), _flat(enemy.global_position), bool(threat.get("unblockable", false))):
+		if _answer(key, float(threat.seconds_to_strike), _flat(enemy.global_position), bool(threat.get("unblockable", false)), enemy is AshBurster):
 			return true
 	for child in _arena.get_children():
 		if not child is AshCasterBolt:
@@ -424,7 +459,7 @@ func _defend() -> bool:
 
 
 ## True on the tick the bot acts.
-func _answer(key: String, seconds: float, off: Vector3, unblockable: bool) -> bool:
+func _answer(key: String, seconds: float, off: Vector3, unblockable: bool, blast: bool = false) -> bool:
 	var plan: Dictionary = _threats.get(key, {})
 	# A countdown that jumps up is the next strike of a string: a new decision.
 	if plan.is_empty() or seconds > float(plan.seconds) + 0.1:
@@ -445,7 +480,7 @@ func _answer(key: String, seconds: float, off: Vector3, unblockable: bool) -> bo
 	_absorb_until = -1
 	_busy_until = _tick + 20
 	if bool(plan.dodge) or unblockable:
-		_steer(Vector3(-off.z, 0.0, off.x) * float(plan.side))
+		_steer(-off if blast else Vector3(-off.z, 0.0, off.x) * float(plan.side))
 		_press(KEY_F)
 		_run_queue()
 		_defence.dodges += 1
@@ -480,3 +515,105 @@ func _absorb() -> bool:
 	_press(KEY_C, 4)
 	_absorb_until = _tick + 12
 	return true
+
+
+## Only a lancer strikes from further off than the bot's melee range.
+func _threat_range(enemy: Node3D) -> float:
+	return (enemy as AshLancer)._t().lane_reach if enemy is AshLancer else MELEE_THREAT_M
+
+
+# ---------------------------------------------------------------- endless
+
+func _kind(enemy: Node) -> String:
+	return (enemy.get_script() as Script).resource_path.get_file().get_basename()
+
+
+## New spawns (pooled bodies come back with a new stable id) and the lancer cue flashes the player is shown.
+func _watch_enemies() -> void:
+	for enemy: Node3D in _arena.get("grunts"):
+		var id := int(enemy.get("stable_id"))
+		if not _seen_enemies.has(id):
+			_seen_enemies[id] = true
+			var kind := _kind(enemy)
+			_spawned[kind] = int(_spawned.get(kind, 0)) + 1
+			if not enemy.has_meta(&"bot_watched"):
+				enemy.set_meta(&"bot_watched", true)
+				if enemy.has_signal("died"):
+					enemy.connect("died", _on_enemy_died)
+		if enemy is AshLancer:
+			var lit := bool((enemy as AshLancer).get_threat()["in_cue"])
+			if lit and not bool(_lancer_cue.get(id, false)):
+				_cue_flashes.total += 1
+				if _flat(enemy.global_position).length() > float(_player.call("_issen_range")):
+					_cue_flashes.beyond_issen_range += 1
+			_lancer_cue[id] = lit
+
+
+func _on_enemy_died(enemy: Node) -> void:
+	var kind := _kind(enemy)
+	if enemy.has_meta(AshBurster.SELF_BURST):
+		kind += "_self_burst"
+	_deaths[kind] = int(_deaths.get(kind, 0)) + 1
+	_last_progress = _tick
+
+
+func _alive_report() -> Array[String]:
+	var out: Array[String] = []
+	for enemy: Node3D in _arena.get("grunts"):
+		var label := String(enemy.call("get_state_label")) if enemy.has_method("get_state_label") else ""
+		out.append("%s %s %.1fm y=%.1f" % [_kind(enemy), label, _flat(enemy.global_position).length(), enemy.global_position.y])
+	return out
+
+
+func _play_endless() -> void:
+	var limit := int(_limit_s * 60.0)
+	var waves: Array[Dictionary] = []
+	var stats: AshRunStats = _arena.get("stats")
+	var kills := 0
+	var damage := 0.0
+	var stalled := false
+	while _tick < limit and not bool(_arena.get("finished")):
+		_think()
+		await physics_frame
+		_tick += 1
+		_watch_enemies()
+		var wave := int(_arena.get("wave"))
+		if wave > waves.size():
+			waves.append({"wave": wave, "start": _tick, "damage_before": stats.damage_taken})
+			_last_progress = _tick
+			stalled = false
+		if int(_arena.get("kills")) != kills or stats.damage_taken != damage:
+			kills = int(_arena.get("kills"))
+			damage = stats.damage_taken
+			_last_progress = _tick
+		if not stalled and _tick - _last_progress > 60 * 30:
+			stalled = true
+			_stalls.append({"wave": wave, "at_s": snappedf(_tick / 60.0, 0.1), "alive": _alive_report()})
+	_release_all()
+	var died := bool(_arena.get("dead"))
+	for i in waves.size():
+		var row := waves[i]
+		var last := i + 1 >= waves.size()
+		row.seconds = snappedf(((_tick if last else int(waves[i + 1].start)) - int(row.start)) / 60.0, 0.1)
+		row.damage = snappedf((stats.damage_taken if last else float(waves[i + 1].damage_before)) - float(row.damage_before), 0.1)
+		row.erase("start")
+		row.erase("damage_before")
+	var result := {
+		"source": "BOT (tests/tools/lab_bot), not human play",
+		"mode": "endless", "variety": _variety_on, "seed": _seed, "habit": _habit,
+		"weapons": _weapons.map(func(id: StringName) -> String: return String(id)),
+		"outcome": "DIED" if died else "TIME_LIMIT", "sim_s": snappedf(_tick / 60.0, 0.1),
+		"wave_reached": waves.size(), "waves": waves, "kills": int(_arena.get("kills")),
+		"hits_taken": stats.hits_taken, "damage_taken": stats.damage_taken, "damage_by_attack": _taken_by_attack,
+		"attack_outcomes": _outcomes, "defence": _defence, "issen": stats.issen,
+		"spawned": _spawned, "deaths": _deaths, "lancer_cues": _cue_flashes, "stalls": _stalls,
+		"alive_at_end": _alive_report(), "max_health": float(_player.get("max_health")),
+		"isolation": _isolation(),
+	}
+	if not _write(result):
+		return
+	_arena.queue_free()
+	for i in 6:
+		await process_frame
+	print("LAB_BOT_DONE endless variety=%s %s seed=%d %s wave=%d sim=%.1f" % ["on" if _variety_on else "off", ",".join(_weapons), _seed, result.outcome, waves.size(), _tick / 60.0])
+	quit(0)
