@@ -1,24 +1,39 @@
 class_name AshGardenKagari
 extends AshTargetCandidate
-## Demon Kagari, driven by AI: she walks, sweeps the low arc, looses arrows that hang, and stills a circle and shoots
-## into it. Prototype scope: no phases, health gates or story (lane G7 drives those through perform(), cancel_attack()
-## and `auto_attack`). Every timer counts delta x 60; hitstop holds her and her sweep.
+## Demon Kagari, the Garden's boss: one body, one attack turn, three phases. Each phase keeps the earlier attacks:
+## P1 the low arc (with a return sweep from the second one), P2 adds held arrows, P3 adds the still zone. Health stops
+## at each gate (see AshGardenKagariReceiver); there her attack, arrows and zone go, she is immune behind a warning ring
+## and then opens the new phase with its signature attack. At zero she is subdued, not killed. Nothing she does holds
+## or freezes Kane. Every timer counts delta x 60; hitstop holds her and her sweep.
+##
+## Using her (the route): setup(player, null, stable_id, 0.0, court.point("09_center")), add_child, put her on the
+## court floor, add her to the player's targets, connect `subdued`, then begin().
 
-signal died(boss: AshGardenKagari)
+## Once, when her health reaches zero.
+signal subdued(boss: AshGardenKagari)
+## At a gate, with the phase it opens (2 or 3).
+signal phase_changed(phase: int)
 signal hit_taken(boss: AshGardenKagari, event: Dictionary)
 signal attack_started(attack: StringName)
 ## Her opening is over and she is free again (her arrows or zone may still be out).
 signal attack_finished(attack: StringName)
 
-enum State { IDLE, WINDUP, FIRING, RECOVERY, DEAD }
+enum State { IDLE, WINDUP, FIRING, RECOVERY, GATE, SUBDUED }
 
 const ATTACKS: Array[StringName] = [&"low_arc", &"held_arrows", &"still_zone"]
+## Her turn order per phase. The first of each is the signature she opens it with.
+const CYCLES: Array = [[&"low_arc"], [&"held_arrows", &"low_arc"], [&"still_zone", &"low_arc", &"held_arrows"]]
 const BODY_HEIGHT := 0.9
 const HURT_RADIUS := 0.5
 const MARK_HEIGHT := 3.15
 const BAR_HEIGHT := 2.35
 const SWING_TICKS := 14.0
-const DEATH_TICKS := 90.0
+## The follow-through of the first sweep shown before she winds back for the return.
+const FOLLOW_TICKS := 10.0
+const KNEEL_TICKS := 60.0
+const FALL_HEIGHT_M := 5.0
+const FALL_SPREAD_M := 6.0
+const HURT_LAYER := 16
 ## The lanes of a volley still being drawn.
 const PREVIEW_GROUP := &"garden_lane_previews"
 
@@ -29,12 +44,19 @@ const PREVIEW_GROUP := &"garden_lane_previews"
 @onready var receiver: HitReceiver = $HitReceiver
 @onready var telegraph: AshAttackTelegraph = $Telegraph
 
+## The gate ring, her lines and the fall of water and petals (presentation).
+var presence: AshGardenKagariPresence
+## 1, 2 or 3.
+var phase := 1
+
 var state := State.IDLE
 ## The attack under way, &"" when idle.
 var attack := &""
 ## False: she only does what perform() asks.
 var auto_attack := true
 var arc: AshGardenLowArc
+## The first sweep of a double, fading by itself once the return has started.
+var _spent_arc: AshGardenLowArc
 var zone: AshGardenStillZone
 ## Her arrows still in the air (held ones included).
 var arrows: Array[AshGardenArrow] = []
@@ -51,6 +73,12 @@ var _lanes: Array = []  # [from, direction] of the volley being drawn
 var _previews: Array[Node3D] = []
 var _shots := 0
 var _pose := &"idle"
+## Low arcs begun this fight; from the second on each comes back.
+var _arcs := 0
+var _returning := false
+var _sweeping_back := false
+var _intro_left := 0.0
+var _entry_arrow: AshGardenArrow
 var _bar: AshEnemyBar
 
 ## `arena_center` is the middle of her floor (the court's "09_center"): the still zone opens its way out toward it.
@@ -67,11 +95,24 @@ func _ready() -> void:
 	receiver.max_health = tuning.max_health
 	receiver.reset_health()
 	receiver.enable_reactions()
+	_gates().floor_health = _floor_of(phase)
+	_gates().floor_reached.connect(_on_floor)
 	_bar = AshEnemyBar.new()
 	_bar.name = "HealthBar"
 	add_child(_bar)
 	_bar.configure(2.1, 0.26, true, false)
+	presence = AshGardenKagariPresence.new()
+	presence.name = "Presence"
+	add_child(presence)
+	presence.build_ring(tuning.gate_ring_radius_m)
 	set_demon(true)
+
+func _gates() -> AshGardenKagariReceiver:
+	return receiver as AshGardenKagariReceiver
+
+## The health this phase cannot go below.
+func _floor_of(p_phase: int) -> float:
+	return tuning.gate_health[p_phase - 1] if p_phase <= tuning.gate_health.size() else 0.0
 
 ## Demon form at `size` (default: tuning.demon_scale) or her human form at 1.0. Moves the hurt sphere and the marks.
 func set_demon(demon: bool, size := 0.0) -> void:
@@ -85,8 +126,12 @@ func set_demon(demon: bool, size := 0.0) -> void:
 	if _bar != null:
 		_bar.position.y = BAR_HEIGHT * s
 
+## The fight's end, under the name targeting and the player ask by. She is alive: see `subdued`.
 func is_dead() -> bool:
-	return state == State.DEAD
+	return state == State.SUBDUED
+
+func is_immune() -> bool:
+	return _gates().immune
 
 ## Idle, with nothing of hers left out there.
 func is_free() -> bool:
@@ -95,8 +140,10 @@ func is_free() -> bool:
 
 func get_state_label() -> String:
 	match state:
-		State.DEAD:
-			return "dead"
+		State.SUBDUED:
+			return "subdued"
+		State.GATE:
+			return "gate"
 		State.IDLE:
 			return "idle"
 		State.RECOVERY:
@@ -105,9 +152,11 @@ func get_state_label() -> String:
 
 # ---- orders ------------------------------------------------------------------
 
-## Starts `name` now if she is idle. `warn_override` >= 0 changes the low arc's warning (the return sweep).
-func perform(p_name: StringName, warn_override := -1.0) -> bool:
+## Starts `name` now if she is idle. One still zone at a time.
+func perform(p_name: StringName) -> bool:
 	if state != State.IDLE or not ATTACKS.has(p_name) or _player_position() == null:
+		return false
+	if p_name == &"still_zone" and not get_tree().get_nodes_in_group(AshGardenStillZone.GROUP).is_empty():
 		return false
 	_note_home()
 	attack = p_name
@@ -115,22 +164,71 @@ func perform(p_name: StringName, warn_override := -1.0) -> bool:
 	_ticks = 0.0
 	_walked = 0.0
 	_shots = 0
-	_aim = AshGardenShape.flat_dir((_player_position() as Vector3) - global_position)
-	rotation.y = AshGardenShape.yaw_of(_aim)
-	reset_physics_interpolation()
+	_face_player()
 	match p_name:
 		&"low_arc":
-			arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_override)
-			arc.auto_step = false
+			_arcs += 1
+			_returning = _arcs >= 2
+			_sweeping_back = false
+			_start_sweep(-1.0)
 		&"held_arrows":
 			_lanes.clear()
 			for degrees in tuning.volley_lane_degrees:
 				var dir := _aim.rotated(Vector3.UP, deg_to_rad(-degrees))
-				_add_lane(_nock(dir), dir)
+				_add_lane(_nock(signf(degrees) * tuning.volley_nock_spread_m), dir)
 		&"still_zone":
 			_start_zone()
 	attack_started.emit(p_name)
 	return true
+
+## Turn to Kane where Kane stands now. What is aimed from here stays aimed here.
+func _face_player() -> void:
+	_aim = AshGardenShape.flat_dir((_player_position() as Vector3) - global_position)
+	rotation.y = AshGardenShape.yaw_of(_aim)
+	reset_physics_interpolation()
+
+func _start_sweep(warn_ticks: float) -> void:
+	_ticks = 0.0
+	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_ticks)
+	arc.auto_step = false
+
+## Her entry: she speaks, and one arrow flies at Kane, stops short of Kane's face and hangs. She waits with it, then fights.
+func begin() -> void:
+	_note_home()
+	presence.say(tuning.entry_line, tuning.line_ticks)
+	if _player_position() == null:
+		return
+	_intro_left = tuning.entry_ticks
+	_face_player()
+	_entry_arrow = AshGardenArrow.spawn(get_parent(), tuning.arrow, _nock(0.0), _aim, _player, self)
+	_entry_arrow.slipped = true  # a picture of her power: it never harms
+	(_entry_arrow.get_node("Lane") as Node3D).hide()
+	arrows.append(_entry_arrow)
+
+## True while the entry plays out.
+func is_entering() -> bool:
+	return _intro_left > 0.0
+
+## Back to the start of the fight (a retry, the smokes).
+func reset_fight() -> void:
+	cancel_attack()
+	state = State.IDLE
+	alive = true
+	phase = 1
+	_next = 0
+	_arcs = 0
+	_rest = 0.0
+	_ticks = 0.0
+	_intro_left = 0.0
+	receiver.reset_health()
+	_gates().immune = false
+	_gates().floor_health = _floor_of(1)
+	hurtbox.enabled = true
+	hurtbox.collision_layer = HURT_LAYER
+	hurtbox.set_deferred("monitorable", true)
+	_bar.reset()
+	_bar.set_health(1.0, false)
+	presence.clear()
 
 ## Stop everything she is doing, arrows and zone included (a gate, a True Issen, death).
 func cancel_attack() -> void:
@@ -141,6 +239,9 @@ func _clear_hazards() -> void:
 	if is_instance_valid(arc):
 		arc.cancel()
 	arc = null
+	if is_instance_valid(_spent_arc):
+		_spent_arc.cancel()
+	_spent_arc = null
 	clear_volley()
 	if is_instance_valid(zone):
 		zone.clear()
@@ -149,7 +250,7 @@ func _clear_hazards() -> void:
 ## Freed mid-attack (a retreat, a retry): her arc, arrows, zone and lanes are siblings and must not stay behind.
 func _exit_tree() -> void:
 	_clear_hazards()
-	if state != State.DEAD:
+	if state != State.SUBDUED and state != State.GATE:
 		attack = &""
 		state = State.IDLE
 
@@ -162,12 +263,12 @@ func clear_volley() -> void:
 	_clear_previews()
 	_lanes.clear()
 
-## Listeners of attack_finished may order the next attack, so her state is settled before it is emitted: a caller that
-## must not be interrupted (death) takes its state first and this leaves it alone.
+## Listeners of attack_finished may order the next attack, so her state is settled before it is emitted. A gate or the
+## end takes its state first and this leaves it alone.
 func _end_attack() -> void:
 	var finished := attack
 	attack = &""
-	if state != State.DEAD:
+	if state != State.SUBDUED and state != State.GATE:
 		state = State.IDLE
 		_ticks = 0.0
 	_rest = 0.0
@@ -176,14 +277,67 @@ func _end_attack() -> void:
 	if finished != &"":
 		attack_finished.emit(finished)
 
+# ---- gates and the end -------------------------------------------------------
+
+func _on_floor() -> void:
+	if state == State.SUBDUED:
+		return
+	if receiver.health > 0.0:
+		_open_gate()
+	else:
+		_subdue()
+
+func _open_gate() -> void:
+	_gates().immune = true
+	phase += 1
+	state = State.GATE
+	_ticks = 0.0
+	_intro_left = 0.0
+	_clear_hazards()
+	_end_attack()
+	presence.show_ring(true)
+	if phase - 2 < tuning.phase_lines.size():
+		presence.say(tuning.phase_lines[phase - 2], tuning.line_ticks)
+	phase_changed.emit(phase)
+
+## Code that takes health without apply_damage (a crit bonus, a break bonus) stops at the gate here.
+func _hold_gate() -> void:
+	var floor_health := _gates().floor_health
+	if state == State.SUBDUED or receiver.health > floor_health:
+		return
+	if receiver.health < floor_health:
+		receiver.health = floor_health
+		_bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
+	if not _gates().immune:
+		_gates().immune = true
+		_on_floor()
+
+func _subdue() -> void:
+	if state == State.SUBDUED:
+		return
+	state = State.SUBDUED  # first: orders are refused while the cleanup reports the attack over
+	alive = false
+	_ticks = 0.0
+	_intro_left = 0.0
+	_gates().immune = true
+	_clear_hazards()
+	_end_attack()
+	presence.show_ring(false)
+	presence.fall(FALL_HEIGHT_M, FALL_SPREAD_M)
+	_bar.set_dead()
+	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
+	subdued.emit(self)
+
 # ---- clock -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_note_home()
 	if receiver.has_pending_reactions():
 		receiver.drain_reactions(_on_hit)
-	if state == State.DEAD:
+	_hold_gate()
+	if state == State.SUBDUED:
 		_ticks += AshGardenClock.ticks(delta)
-		body.present(&"dead", _ticks / DEATH_TICKS)
+		body.present(&"kneel", _ticks / KNEEL_TICKS)
 		return
 	if receiver.is_feedback_held():
 		return
@@ -192,6 +346,8 @@ func _physics_process(delta: float) -> void:
 	_prune()
 	if is_instance_valid(arc):
 		arc.step(delta)
+	if is_entering():
+		_entry(step_ticks)
 	match state:
 		State.IDLE:
 			_idle(delta, step_ticks)
@@ -201,7 +357,36 @@ func _physics_process(delta: float) -> void:
 			_firing()
 		State.RECOVERY:
 			_recovery()
+		State.GATE:
+			_gate(delta)
 	_present()
+
+func _entry(step_ticks: float) -> void:
+	_intro_left -= step_ticks
+	var at: Variant = _player_position()
+	if is_instance_valid(_entry_arrow) and at != null and not _entry_arrow.is_held():
+		var to := (at as Vector3) - _entry_arrow.global_position
+		to.y = 0.0
+		if to.dot(_entry_arrow.direction) <= tuning.entry_arrow_gap_m:
+			_entry_arrow.hold()
+	if _intro_left <= 0.0 and is_instance_valid(_entry_arrow):
+		_entry_arrow.clear()
+
+## Where she shoots or casts from: `distance` from Kane on the side of the floor's middle, so that what she aims past Kane
+## stays over the floor.
+func _stance(at: Vector3, distance: float) -> Vector3:
+	var inward := _arena_center - at
+	inward.y = 0.0
+	if inward.length() < 3.0:
+		inward = global_position - at
+		inward.y = 0.0
+	return at + AshGardenShape.flat_dir(inward) * distance
+
+## A walking step toward `move`; false when something is in the way.
+func _walk(move: Vector3, delta: float) -> bool:
+	var before := global_position
+	AshEnemyMotion.move_clamped(self, move * tuning.walk_speed * delta, 0.0, _arena_radius)
+	return global_position.distance_to(before) > 0.001
 
 func _idle(delta: float, step_ticks: float) -> void:
 	_pose = &"idle"
@@ -213,34 +398,65 @@ func _idle(delta: float, step_ticks: float) -> void:
 	var distance := to.length()
 	var dir := AshGardenShape.flat_dir(to)
 	AshEnemyMotion.face(self, dir, delta, tuning.turn_rate)
-	if not auto_attack:
+	if not auto_attack or is_entering():
 		return
 	if arrows.is_empty() and not is_instance_valid(zone):
 		_rest += step_ticks
-	var next := ATTACKS[_next % ATTACKS.size()]
+	var cycle: Array = CYCLES[phase - 1]
+	var next: StringName = cycle[_next % cycle.size()]
 	var move := Vector3.ZERO
 	if next == &"low_arc":
 		if distance > tuning.arc_start_range_m:
 			move = dir
-	elif distance < tuning.ranged_min_m:
-		move = -dir
-	elif distance > tuning.ranged_max_m:
-		move = dir
+	else:
+		var least := tuning.zone.radius_m + tuning.zone_clearance_m if next == &"still_zone" else tuning.ranged_min_m
+		if distance < least or distance > maxf(tuning.ranged_max_m, least):
+			var spot := _stance(at as Vector3, maxf(least + 0.2, 6.0))
+			var way := spot - global_position
+			way.y = 0.0
+			if way.length() > 0.15:
+				move = way.normalized()
 	if move != Vector3.ZERO and _walked < tuning.reposition_ticks:
 		_walked += step_ticks
-		var before := global_position
-		AshEnemyMotion.move_clamped(self, move * tuning.walk_speed * delta, 0.0, _arena_radius)
-		if global_position.distance_to(before) > 0.001:
+		if _walk(move, delta):
 			_pose = &"walk"
 			return
 		_walked = tuning.reposition_ticks  # against a wall: attack from here
 	if AshGardenClock.reached(_rest, tuning.rest_ticks) and perform(next):
 		_next += 1
 
+## Behind the warning ring: she draws back from Kane, then opens the phase with its signature.
+func _gate(delta: float) -> void:
+	_pose = &"idle"
+	var at: Variant = _player_position()
+	if at != null:
+		var to := (at as Vector3) - global_position
+		to.y = 0.0
+		AshEnemyMotion.face(self, AshGardenShape.flat_dir(to), delta, tuning.turn_rate)
+		if to.length() < tuning.ranged_min_m:
+			var way := _stance(at as Vector3, tuning.ranged_min_m + 3.0) - global_position
+			way.y = 0.0
+			if way.length() > 0.15 and _walk(way.normalized(), delta):
+				_pose = &"walk"
+	if not AshGardenClock.reached(_ticks, tuning.gate_ticks):
+		return
+	_gates().floor_health = _floor_of(phase)
+	_gates().immune = false
+	presence.show_ring(false)
+	state = State.IDLE
+	_ticks = 0.0
+	_rest = 0.0
+	_walked = 0.0
+	_next = 0
+	if auto_attack and perform((CYCLES[phase - 1] as Array)[0]):
+		_next = 1
+
 func _windup() -> void:
 	match attack:
 		&"low_arc":
-			_pose = &"arc_windup"
+			_pose = &"arc_windup_back" if _sweeping_back else &"arc_windup"
+			if _sweeping_back and _ticks < FOLLOW_TICKS:
+				_pose = &"arc_swing"
 			if not is_instance_valid(arc):
 				_end_attack()
 				return
@@ -249,7 +465,14 @@ func _windup() -> void:
 			telegraph.set_progress(arc.age_ticks / maxf(arc.warn_ticks, 1.0), cue)
 			if arc.phase != AshGardenLowArc.Phase.WARN:
 				telegraph.set_strike()
-				_enter(State.RECOVERY)
+				if _returning and not _sweeping_back and _player_position() != null:
+					_sweeping_back = true
+					_spent_arc = arc
+					_spent_arc.auto_step = true
+					_face_player()
+					_start_sweep(tuning.return_warn_ticks)
+				else:
+					_enter(State.RECOVERY)
 		&"held_arrows":
 			_pose = &"draw"
 			telegraph.visible = true
@@ -278,9 +501,10 @@ func _firing() -> void:
 		_enter(State.RECOVERY)
 
 func _recovery() -> void:
-	var length := tuning.arc_recovery_ticks
+	var length := tuning.return_recovery_ticks if _returning else tuning.arc_recovery_ticks
 	if attack == &"low_arc":
-		_pose = &"arc_swing" if _ticks < SWING_TICKS else &"recover"
+		var swing := &"arc_swing_back" if _sweeping_back else &"arc_swing"
+		_pose = swing if _ticks < SWING_TICKS else &"recover"
 	else:
 		length = tuning.volley_recovery_ticks if attack == &"held_arrows" else tuning.zone_recovery_ticks
 		_pose = &"loose" if _ticks < SWING_TICKS else &"recover"
@@ -296,10 +520,12 @@ func _enter(next: State) -> void:
 func _present() -> void:
 	var progress := 0.0
 	match _pose:
-		&"arc_windup":
+		&"arc_windup", &"arc_windup_back":
 			progress = arc.age_ticks / maxf(arc.warn_ticks, 1.0) if is_instance_valid(arc) else 1.0
-		&"arc_swing", &"loose":
-			progress = _ticks / SWING_TICKS
+			if _pose == &"arc_windup_back":
+				progress = clampf((_ticks - FOLLOW_TICKS) / maxf(tuning.return_warn_ticks - FOLLOW_TICKS, 1.0), 0.0, 1.0)
+		&"arc_swing", &"arc_swing_back", &"loose":
+			progress = _ticks / (FOLLOW_TICKS if state == State.WINDUP else SWING_TICKS)
 		&"draw":
 			progress = _ticks / tuning.volley_draw_ticks if state == State.WINDUP else 1.0
 		&"cast":
@@ -308,8 +534,9 @@ func _present() -> void:
 
 # ---- the volleys -------------------------------------------------------------
 
-func _nock(dir: Vector3) -> Vector3:
-	return global_position + dir * tuning.hang_offset_m + Vector3.UP * tuning.arrow.height_m
+## The nock ahead of her, `aside` metres to her right of her line of fire.
+func _nock(aside: float) -> Vector3:
+	return global_position + _aim * tuning.hang_offset_m + _aim.cross(Vector3.UP) * aside + Vector3.UP * tuning.arrow.height_m
 
 ## Draws the lane now and shoots along exactly it later.
 func _add_lane(from: Vector3, dir: Vector3) -> void:
@@ -337,18 +564,32 @@ func _loose(index: int) -> AshGardenArrow:
 	return arrow
 
 ## The circle goes over Kane, pushed out so that she stands outside it; the way out is beside her line of fire, on the
-## side nearer the arena's middle. Five lanes cross it.
+## side of the floor's middle unless only the other side keeps it over the floor. Five lanes cross it.
 func _start_zone() -> void:
 	var at := _player_position() as Vector3
 	var reach := maxf(Vector2(at.x - global_position.x, at.z - global_position.z).length(), tuning.zone.radius_m + maxf(tuning.zone_clearance_m, tuning.hang_offset_m + 0.5))
 	var center := global_position + _aim * reach
-	var side := _aim.cross(Vector3.UP).normalized()
-	var gap := side if side.dot(_arena_center - center) >= 0.0 else -side
-	zone = AshGardenStillZone.spawn(get_parent(), tuning.zone, center, gap)
+	var right := _aim.cross(Vector3.UP).normalized()
+	var side := 1.0 if right.dot(_arena_center - center) >= 0.0 else -1.0
+	var spill := _exit_spill(center, side)
+	if spill > 0.0 and _exit_spill(center, -side) < spill:
+		side = -side
+	var gap := _aim.rotated(Vector3.UP, -deg_to_rad(side * tuning.zone_gap_from_degrees))
+	zone = AshGardenStillZone.spawn(get_parent(), tuning.zone, center, gap, side)
 	_lanes.clear()
 	for offset in tuning.zone_lane_offsets_m:
-		var dir := AshGardenShape.flat_dir(center + side * offset - global_position)
-		_add_lane(_nock(dir), dir)
+		var from := _nock(offset * tuning.zone_nock_share)
+		var through := center + right * offset + Vector3.UP * tuning.arrow.height_m
+		_add_lane(from, AshGardenShape.flat_dir(through - from))
+
+## How far past the floor's edge the way out reaches on `side`, over its whole slide.
+func _exit_spill(center: Vector3, side: float) -> float:
+	var worst := 0.0
+	for share: float in [0.0, 0.5, 1.0]:
+		var degrees := tuning.zone_gap_from_degrees + tuning.zone.gap_sweep_degrees * share
+		var out := center + _aim.rotated(Vector3.UP, -deg_to_rad(side * degrees)) * tuning.zone.radius_m - _arena_center
+		worst = maxf(worst, maxf(absf(out.x), absf(out.z)) - (tuning.arena_half_m - 0.3))
+	return worst
 
 func _prune() -> void:
 	arrows = arrows.filter(func(a: Variant) -> bool: return is_instance_valid(a) and (a as AshGardenArrow).state != AshGardenArrow.State.GONE)
@@ -372,27 +613,31 @@ func get_threat() -> Dictionary:
 		out["in_cue"] = seconds >= 0.0 and seconds <= tuning.cue_seconds
 	return out
 
-## True Issen cuts the sweep short; a Deflect clears the volley.
+## Either Issen cuts a sweep short (return included); a Deflect clears the whole volley. A gate or the end that the
+## blow itself brings keeps its own state.
 func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	if receiver.has_pending_reactions():
 		receiver.drain_reactions(_on_hit)
-	if state == State.DEAD or receiver.apply_damage({"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind}).is_empty():
+	if state == State.SUBDUED or receiver.apply_damage({"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind}).is_empty():
 		return {"killed": false, "posture_broken": false}
 	receiver.drain_reactions(_on_hit)
-	if state != State.DEAD:
-		if kind == "deflect":
-			clear_volley()
-			if state != State.RECOVERY and attack != &"low_arc":
-				_enter(State.RECOVERY)
-		elif attack == &"low_arc" and state == State.WINDUP:
+	if state != State.SUBDUED and state != State.GATE:
+		if attack == &"low_arc" and state == State.WINDUP:
 			if is_instance_valid(arc):
 				arc.cancel()
 			telegraph.visible = false
 			_enter(State.RECOVERY)
+		elif kind == "deflect":
+			clear_volley()
+			if state == State.WINDUP or state == State.FIRING:
+				_enter(State.RECOVERY)
+			elif state == State.IDLE:
+				_rest = 0.0
 	return {"killed": receiver.health <= 0.0, "posture_broken": false}
 
-## Prototype: she flinches visually only; hits never interrupt, launch or push her.
+## She flinches visually only: hits never interrupt, launch, pull or push her, and she has no posture to break.
 func _on_hit(event: Dictionary) -> void:
+	_hold_gate()
 	var issen := String(event.get("style_event", "")).begins_with("issen")
 	var at := global_position + Vector3(0.0, 1.1 * body.model_scale, 0.0)
 	AshHitSpark.spawn(get_parent(), at, Vector3.UP, Color.WHITE if issen else Color(1.0, 0.9, 0.4), 36 if issen else 20, 7.0)
@@ -401,13 +646,4 @@ func _on_hit(event: Dictionary) -> void:
 	_bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
 	hit_taken.emit(self, event)
 	if receiver.reaction_is_fatal():
-		_die()
-
-func _die() -> void:
-	state = State.DEAD  # first: orders are refused while the cleanup reports the attack over
-	alive = false
-	_ticks = 0.0
-	cancel_attack()
-	_bar.set_dead()
-	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
-	died.emit(self)
+		_subdue()

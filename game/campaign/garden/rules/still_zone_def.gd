@@ -13,3 +13,6 @@ extends Resource
 @export var max_held := 2
 ## Width of the yellow way out, 0 for none. The boss aims no lane through it.
 @export var gap_degrees := 0.0
+## The way out slides this far round the rim from the first warning to the crack, 0 for a fixed one. Positive is
+## clockwise seen from above; the spawner may mirror it.
+@export var gap_sweep_degrees := 0.0
