@@ -53,6 +53,109 @@ func _reset(stub_pos: Vector3) -> void:
 	_stub.issen_calls.clear()
 	_stub.get_node("HitReceiver").reset_health()
 
+## A fresh cue after `gap` idle ticks, answered by one press. True when it performed an Issen.
+func _answer_cue(gap: int) -> bool:
+	_stub.issen_calls.clear()
+	_stub.threatening = false
+	_stub.in_cue = false
+	_player.motor.global_position = Vector3.ZERO
+	_player.motor.velocity = Vector3.ZERO
+	_stub.global_position = Vector3(0, 0, -2.5)
+	await _frames(gap)
+	_stub.threatening = true
+	_stub.in_cue = true
+	await _frames(2)
+	_tap(KEY_F)
+	await _frames(16)
+	_stub.threatening = false
+	_stub.in_cue = false
+	return not _stub.issen_calls.is_empty()
+
+## Blind presses every `cadence` ticks while cues open on their own unrelated beat; returns the Issens
+## landed after the first three presses.
+func _blind_rhythm(cadence: int) -> int:
+	_reset(Vector3(0, 0, -2.5))
+	var landed := 0
+	for tick in cadence * 3 + 1200:
+		if tick % cadence == 0:
+			_tap(KEY_F)
+		# 12-tick cue on a 67-tick beat: coprime with every cadence, so all phases occur.
+		_stub.threatening = tick % 67 >= 30
+		_stub.in_cue = tick % 67 >= 55
+		if _player.get_state_label() != "dodge" and _player.get_state_label() != "issen":
+			# x/z only: the resting height must stay, or the floor blocks every Issen path.
+			_player.motor.global_position = Vector3(0, _player.motor.global_position.y, 0)
+			_stub.global_position = Vector3(0, 0, -2.5)
+		await physics_frame
+		if tick == cadence * 3:
+			_stub.issen_calls.clear()
+	landed = _stub.issen_calls.size()
+	_stub.threatening = false
+	_stub.in_cue = false
+	await _frames(40)
+	return landed
+
+## Press rhythm: blind repetition loses True Issen, deliberate dodges keep it.
+func _check_dodge_rhythm() -> void:
+	_reset(Vector3(0, 0, -2.5))
+	await _frames(100)
+	_tap(KEY_F)
+	await _frames(2)
+	_check(await _answer_cue(20), "one earlier evasive dodge keeps True Issen")
+	# 45 ticks clears the chain window (same target) yet stays inside the press window of the evasive dodge.
+	_check(await _answer_cue(45), "a landed Issen is not mashing: the next cue still answers")
+	_check(await _answer_cue(45), "a third Issen in a row still answers")
+
+	_reset(Vector3(0, 0, -2.5))
+	await _frames(100)
+	_tap(KEY_F)
+	await _frames(60)
+	_tap(KEY_F)
+	await _frames(40)
+	_check(await _answer_cue(5), "two earlier dodges spread over more than the window keep True Issen")
+
+	_reset(Vector3(0, 0, -2.5))
+	await _frames(100)
+	for i in 2:
+		_tap(KEY_F)
+		await _frames(30)
+	_stub.threatening = true
+	_stub.in_cue = true
+	await _frames(2)
+	_check(not _player.get_feedback_state().issen_ready, "issen_ready is off after repeated blind presses")
+	_tap(KEY_F)
+	await _frames(3)
+	_check(_player.is_dodging() and _player.get_feedback_state().invulnerable, "a refused Issen is still a normal invulnerable dodge")
+	await _frames(20)
+	_check(_stub.issen_calls.is_empty(), "third rapid press gives no True Issen")
+	_stub.threatening = false
+	_stub.in_cue = false
+	await _frames(100)
+	_check(await _answer_cue(5), "True Issen returns once the rhythm stops")
+
+	_reset(Vector3(0, 0, -2.5))
+	await _frames(100)
+	for i in 2:
+		_tap(KEY_F)
+		await _frames(30)
+	_reset(Vector3(0, 0, -2.5))
+	_check(await _answer_cue(2), "reset clears the press history")
+
+	_reset(Vector3(0, 0, -2.5))
+	await _frames(100)
+	_tap(KEY_F)
+	await _frames(20)
+	_player.receive_enemy_attack({"damage": 1.0, "attacker_position": _stub.global_position, "attacker_id": 501})
+	_check(_player.get_state_label() != "dodge", "hit lands after the dodge ends")
+	await _frames(2)
+	_tap(KEY_F)
+	await _frames(30)
+	_check(not await _answer_cue(2), "a hit neither clears the rhythm nor hides a press made in hitstun")
+
+	for cadence: int in [12, 18, 24, 32, 40]:
+		var landed := await _blind_rhythm(cadence)
+		_check(landed == 0, "blind dodge every %d ticks lands no True Issen once established (got %d)" % [cadence, landed])
+
 func _run() -> void:
 	SkillSandbox.use_requested_profile()
 	var floor_body := StaticBody3D.new()
@@ -191,6 +294,8 @@ func _run() -> void:
 	_check(_stub.issen_calls.is_empty() and not _player.get_feedback_state().issen_ready, "no issen while dead")
 	_player.reset_player()
 	_check(is_equal_approx(Engine.time_scale, 1.0), "time scale 1.0 at end")
+
+	await _check_dodge_rhythm()
 
 	print("ISSEN_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)

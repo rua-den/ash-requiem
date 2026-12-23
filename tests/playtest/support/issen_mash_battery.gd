@@ -43,6 +43,11 @@ func _tag() -> String:
 	return ""
 
 
+## Per-file limits on the aggregated "weapon pattern" totals.
+func _check_totals(_rates: Dictionary) -> void:
+	pass
+
+
 func _set_held(code: int, down: bool) -> void:
 	if bool(_held.get(code, false)) != down:
 		_held[code] = down
@@ -170,5 +175,6 @@ func _run() -> void:
 		print("ISSEN_RATE %s cues=%d true=%d (%.0f%%) deflect_or_counter=%d (%.0f%%) chain=%d perfect_guard=%d" % [
 			key, total["cues"], total["true"], 100.0 * total["true"] / cues, total["deflect"] + total["counter"],
 			100.0 * (total["deflect"] + total["counter"]) / cues, total["chain"], total["perfect_guard"]])
+	_check_totals(_totals)
 	IsolatedUserConfig.end()
 	_finish(_tag())

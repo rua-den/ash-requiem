@@ -387,6 +387,7 @@ func reset_player() -> void:
 	health = max_health
 	_dead = false
 	_clear_combat_state()
+	_dodge_economy.clear_presses()
 	clear_issen_slowmo()
 	if combat_extras and melee_hitbox != null:
 		melee_hitbox.reset()
@@ -742,6 +743,7 @@ func _pull_dodge_buffer() -> bool:
 			break
 		_dodge_buffer_tick = physics_tick
 		_last_dodge_press_tick = physics_tick
+		_dodge_economy.record_press(physics_tick)
 		_dodge_press_edge_tick = int(edge["tick"])
 		fresh = true
 	return fresh
@@ -833,7 +835,8 @@ func _physics_combat(delta: float) -> void:
 func _drain_edges() -> void:
 	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch", &"jump"]:
 		while _consume_edge(action):
-			pass
+			if action == &"dodge":
+				_dodge_economy.record_press(physics_tick)  # Swallowed presses still count as rhythm.
 
 func _decide_request(dir: Vector3) -> Dictionary:
 	var grounded := motor.is_on_floor()
@@ -852,11 +855,12 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		if _start_issen("deflect", _deflect_target):
 			return _issen_step()
 	_weapons.step_switch()
-	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed():
+	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed() and _dodge_economy.issen_allowed(physics_tick):
 		var threat := _issen_candidate()
 		if threat != null:
 			_dodge_buffer_tick = -1000
-			_start_issen("true", threat)
+			if _start_issen("true", threat):
+				_dodge_economy.forgive_last_press()
 			return _issen_step()
 	if _dodge_left > 0:
 		if _dash_available() and _consume_edge(&"attack"):
@@ -1235,7 +1239,7 @@ func _issen_ready() -> bool:
 		return false
 	if _deflect_ready():
 		return true
-	return _dodge_left == 0 and not is_committed() and _issen_candidate() != null
+	return _dodge_left == 0 and not is_committed() and _dodge_economy.issen_allowed(physics_tick) and _issen_candidate() != null
 
 func _find_attacker(attack: Dictionary, attacker_position: Vector3) -> Node:
 	var direct: Variant = attack.get("attacker")
