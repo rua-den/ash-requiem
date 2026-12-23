@@ -8,6 +8,11 @@ extends AshGrunt
 ## The drawn lane, the hit test, strike_contains and get_threat all go through _in_lane / _lane_far.
 
 const Lane := preload("res://game/enemy/lancer/lancer_lane.gd")
+const Player := preload("res://game/player/player.gd")
+## The answer-now warning for a player beyond True Issen reach (the lane goes to Mode.WARN with it).
+const WARN_COLOR := Color(1.0, 0.08, 0.12)
+const WARN_OUTLINE := Color(1.0, 1.0, 1.0)
+const WARN_TINT := 0.9
 const CHEST := 0.82
 const STEER_PROBE := 0.7
 const PROBE_STEP := 0.25
@@ -20,6 +25,8 @@ var _lane_dir := Vector3.FORWARD
 var _hit_done := false
 var _retreat_left := 0.0
 var _retreat_rest := 0.0
+## Whether the player was in True Issen reach when this attack's cue started: -1 until then.
+var _cue_in_reach := -1
 
 func _init() -> void:
 	tuning = preload("res://game/enemy/lancer/lancer_tuning.tres")
@@ -47,6 +54,7 @@ func _clear_attack() -> void:
 	_lane_dir = Vector3.FORWARD
 	_hit_done = false
 	_retreat_left = 0.0
+	_cue_in_reach = -1
 	lane.visible = false
 
 ## Every interruption (hit, stagger, launch, grapple, death, park, timeout) comes through here and frees the token.
@@ -87,9 +95,40 @@ func get_threat() -> Dictionary:
 func strike_contains(target_position: Vector3) -> bool:
 	return _in_lane(target_position)
 
-## The flash follows the Issen window: none for a player the lane no longer covers.
+## The cream flash promises True Issen: only for a player the lane covers and the sword can answer from.
 func _cue_lit() -> bool:
-	return bool(get_threat()["in_cue"])
+	return bool(get_threat()["in_cue"]) and _judge_reach() == 1
+
+## The other half of the same window: covered by the lane, but too far off to True Issen.
+func _warn_lit() -> bool:
+	return bool(get_threat()["in_cue"]) and _judge_reach() == 0
+
+## Judged once, on the first tick of the cue, so the look never changes halfway. The reach is the held weapon's.
+func _judge_reach() -> int:
+	if _cue_in_reach < 0:
+		var target: Variant = _player_position()
+		if target == null:
+			return -1
+		var weapon: WeaponDef = _player.active_weapon() if _player.has_method("active_weapon") else null
+		var reach: float = weapon.issen_range_m if weapon != null else Player.ISSEN_RANGE
+		_cue_in_reach = 1 if _flat_strike_offset(target as Vector3).length() <= reach else 0
+	return _cue_in_reach
+
+# ---- presentation -----------------------------------------------------------
+
+func _update_telegraph(progress: float) -> void:
+	super._update_telegraph(progress)
+	var mark := telegraph.get_child(0) as Label3D if telegraph != null and telegraph.get_child_count() > 0 else null
+	if mark != null and state == State.WINDUP and _warn_lit():
+		mark.modulate = WARN_COLOR
+		mark.outline_modulate = WARN_OUTLINE
+		mark.scale *= 1.0 + 0.25 * sin(Time.get_ticks_msec() * 0.04)
+
+func _apply_visuals() -> void:
+	if state != State.WINDUP or _look.mats.is_empty() or not _warn_lit():
+		super._apply_visuals()
+		return
+	_look.apply(WARN_COLOR, WARN_TINT, WARN_COLOR, AshEnemyBodyPresenter.CUE_GLOW_ENERGY, status, false, false)
 
 # ---- the lane ---------------------------------------------------------------
 
@@ -200,7 +239,8 @@ func _physics_process(delta: float) -> void:
 			if not _locked and _windup_len - _timer <= _t().lock_seconds:
 				_lock_heading(dir)
 			_update_telegraph(_timer / _windup_len)
-			_show_lane(_timer / _windup_len, Lane.Mode.LOCKED if _locked else Lane.Mode.TRACKING)
+			var mode := Lane.Mode.LOCKED if _locked else Lane.Mode.TRACKING
+			_show_lane(_timer / _windup_len, Lane.Mode.WARN if _warn_lit() else mode)
 			if _timer >= _windup_len:
 				_begin_thrust(target)
 		State.ACTIVE:

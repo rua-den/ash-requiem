@@ -15,6 +15,11 @@ class ProbePlayer extends Node3D:
 	var outcome := "hit"
 	var dead := false
 	var dodging := false
+	## Null: the lancer falls back to the player's default True Issen reach.
+	var weapon: WeaponDef = null
+
+	func active_weapon() -> WeaponDef:
+		return weapon
 
 	func _init() -> void:
 		motor.name = "Motor"
@@ -49,6 +54,7 @@ func _run() -> void:
 	_test_telegraph()
 	_test_thrust()
 	_test_lane_agreement()
+	_test_cue_reach()
 	_test_crowding()
 	_test_token_exits()
 	_test_defense_outcomes()
@@ -78,6 +84,7 @@ func _reset_hero(at := Vector3.ZERO) -> void:
 	_hero.outcome = "hit"
 	_hero.dead = false
 	_hero.dodging = false
+	_hero.weapon = null
 
 func _fresh(at := Vector3(0, 0, -5), player_at := Vector3.ZERO) -> AshLancer:
 	_reset_hero(player_at)
@@ -251,6 +258,65 @@ func _test_lane_agreement() -> void:
 		_until(enemy, AshGrunt.State.RECOVERY)
 		_check(_hero.attacks.size() == (1 if expected else 0), "the blow follows the drawing at %s" % spot)
 		enemy.free()
+
+## The cream flash promises True Issen, so it only lights for a player inside that reach when the cue starts. Further
+## out the lane still warns "answer now", in a look of its own. The choice holds for the whole cue.
+func _test_cue_reach() -> void:
+	var reach: float = preload("res://game/player/player.gd").ISSEN_RANGE
+	var wide := WeaponDef.new()
+	wide.issen_range_m = 5.0
+	var narrow := WeaponDef.new()
+	narrow.issen_range_m = 2.5
+	# [weapon, distance at the cue's first tick, distance afterwards, cream]
+	for row: Array in [[null, reach - 0.1, 5.0, true], [null, reach + 0.1, 2.5, false], [null, 5.5, 5.5, false],
+			[wide, 4.5, 4.5, true], [narrow, 3.0, 3.0, false]]:
+		var enemy := _fresh()
+		_hero.weapon = row[0]
+		_until_locked(enemy)
+		var forward := -enemy.global_transform.basis.z
+		_hero.motor.position = enemy.global_position + forward * float(row[1])
+		var label := "%.1f m, reach %.1f" % [row[1], row[0].issen_range_m if row[0] != null else reach]
+		var seen: Array = []
+		while enemy.state == AshGrunt.State.WINDUP:
+			_tick(enemy)
+			if enemy.state != AshGrunt.State.WINDUP or not enemy.get_threat()["in_cue"]:
+				continue
+			seen.append(_cue_look(enemy))
+			_hero.motor.position = enemy.global_position + forward * float(row[2])
+		var wanted := "cream" if row[3] else "far"
+		_check(seen.size() > 5 and seen.count(wanted) == seen.size(), "cue at %s is %s from start to end (%s)" % [label, wanted, seen])
+		_check(enemy.presentation_info()["phase"] == "active", "the thrust still follows (%s)" % label)
+		enemy.free()
+	# A pooled body forgets the last cue.
+	var again := _fresh()
+	_until_locked(again)
+	_hero.motor.position = again.global_position - again.global_transform.basis.z * 5.0
+	while not again.get_threat()["in_cue"]:
+		_tick(again)
+	_tick(again)
+	again.reset_for_reuse()
+	_reset_hero()
+	again.setup(_hero, _director, 9, 11.0)
+	again.global_position = Vector3(0, 0, -5)
+	_until_locked(again)
+	while not again.get_threat()["in_cue"]:
+		_tick(again)
+	_tick(again)
+	_check(_cue_look(again) == "cream", "a reused lancer judges the reach again")
+	again.free()
+
+## What the player sees: "cream" is the shared True Issen flash, "far" an answer-now warning unlike both it and the
+## ordinary windup.
+func _cue_look(enemy: AshLancer) -> String:
+	var mark := enemy.telegraph.get_child(0) as Label3D
+	var body := enemy.model.body_materials[0]["mat"] as ShaderMaterial
+	var glow: Color = body.get_shader_parameter(&"hit_glow")
+	var cream_body := glow.is_equal_approx(Color(1.0, 0.95, 0.5))
+	if mark.modulate.is_equal_approx(AshAttackTelegraph.CUE_COLOR):
+		return "cream" if cream_body else "cream mark only"
+	if cream_body or mark.modulate.is_equal_approx(AshAttackTelegraph.MARK_COLOR):
+		return "no warning"
+	return "far" if enemy.lane.mode != AshLancer.Lane.Mode.LOCKED else "lane unchanged"
 
 func _test_crowding() -> void:
 	var enemy := _fresh(Vector3(0, 0, -1.6))
