@@ -108,6 +108,7 @@ func _run() -> void:
 	await _bash()
 	await _near_wall()
 	await _bash_cover_and_height()
+	await _bash_ties()
 	DirAccess.remove_absolute(CONFIG)
 	print("BOW_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
@@ -412,3 +413,37 @@ func _broken_elite_spread() -> void:
 	await _frames(14)
 	_check(accepted.size() == 3 and ticks.min() == ticks.max(), "three arrows accepted on same tick: indices=%s ticks=%s" % [accepted, ticks])
 	_check(reacted == accepted and reacted.size() == 3 and is_equal_approx(elite.receiver.health, 270.0), "three elite reactions in acceptance order with break multiplier: %s hp=%.0f" % [reacted, elite.receiver.health])
+
+## R-6-03: two equally near bash targets resolve by lock then stable ID, never by roster order.
+func _bash_ties() -> void:
+	for row: Array in [["listed low first", false, false, 650], ["listed high first", true, false, 650], ["locked, low first", false, true, 651], ["locked, high first", true, true, 651]]:
+		await _fresh()
+		# 651 is in front, so a held lock picks it; 650 is the lower ID behind.
+		var behind := _grunt(Vector3(0, 0, 1.2), 650)
+		var front := _grunt(Vector3(0, 0, -1.2), 651)
+		var roster: Array = [behind, front]
+		if row[1]:
+			roster.reverse()
+		var selector := AshTargetSelector.new()
+		_holder.add_child(selector)
+		var camera := (load("res://game/camera/combat_camera.tscn") as PackedScene).instantiate() as AshCombatCamera
+		_holder.add_child(camera)
+		camera.bind_anchors(_player.motor, null, 0.0)
+		_player.configure_targeting(selector, camera, roster)
+		await _frames(8)
+		_recentre()
+		var lock_key := 0
+		for ev in InputMap.action_get_events(&"target_lock"):
+			if ev is InputEventKey:
+				lock_key = int((ev as InputEventKey).physical_keycode)
+		if row[2]:
+			_key(lock_key, true)
+			await _frames(3)
+			_check(selector.get_locked_id() == 651, "bash %s: lock held (%d)" % [row[0], selector.get_locked_id()])
+		_tap(KEY_J)
+		await _frames(30)
+		if row[2]:
+			_key(lock_key, false)
+		var hit := 650 if behind.receiver.hit_count > 0 else (651 if front.receiver.hit_count > 0 else 0)
+		_check(hit == row[3] and behind.receiver.hit_count + front.receiver.hit_count == 1,
+			"bash %s: hits %d (expected %d)" % [row[0], hit, row[3]])

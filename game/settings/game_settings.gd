@@ -27,6 +27,20 @@ static func _load() -> ConfigFile:
 	cfg.load(InputSettings.config_path)
 	return cfg
 
+## The file is hand-editable: a value that is not a number (or a bool) reads as the default.
+static func _num(value: Variant, default: float) -> float:
+	match typeof(value):
+		TYPE_BOOL, TYPE_INT, TYPE_FLOAT:
+			return float(value)
+		TYPE_STRING:
+			return (value as String).to_float() if (value as String).is_valid_float() else default
+	return default
+
+static func _flag(value: Variant, default: bool) -> bool:
+	if typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT]:
+		return bool(value)
+	return default
+
 static func _store(key: String, value: Variant) -> void:
 	var cfg := _load()
 	cfg.set_value(SECTION, key, value)
@@ -53,8 +67,8 @@ static func _cached(key: String, default: Variant) -> Variant:
 
 ## Screen shake strength, 0..100 percent (legacy on/off bool maps to 100/0).
 static func shake_percent() -> int:
-	var legacy: bool = bool(_cached("screen_shake", true))
-	return clampi(int(_cached("shake_percent", 100 if legacy else 0)), 0, 100)
+	var legacy := 100 if _flag(_cached("screen_shake", true), true) else 0
+	return clampi(int(_num(_cached("shake_percent", legacy), legacy)), 0, 100)
 
 static func set_shake_percent(percent: int) -> void:
 	_store("shake_percent", clampi(percent, 0, 100))
@@ -68,7 +82,7 @@ static func set_screen_shake_enabled(on: bool) -> void:
 
 ## Combat camera zoom as an ortho size (clamped to AshCombatCamera.ZOOM_MIN..ZOOM_MAX).
 static func camera_zoom() -> float:
-	return clampf(float(_cached("camera_zoom", AshCombatCamera.ZOOM_DEFAULT)), AshCombatCamera.ZOOM_MIN, AshCombatCamera.ZOOM_MAX)
+	return clampf(_num(_cached("camera_zoom", AshCombatCamera.ZOOM_DEFAULT), AshCombatCamera.ZOOM_DEFAULT), AshCombatCamera.ZOOM_MIN, AshCombatCamera.ZOOM_MAX)
 
 static func set_camera_zoom(size: float) -> void:
 	_store("camera_zoom", clampf(size, AshCombatCamera.ZOOM_MIN, AshCombatCamera.ZOOM_MAX))
@@ -78,7 +92,7 @@ const EFFECTS_SCALES: Array[float] = [0.5, 1.0, 1.5]
 
 ## Effects intensity index: 0 Low, 1 Normal, 2 High. Scales hit-spark particle counts.
 static func effects_level() -> int:
-	return clampi(int(_cached("effects_level", 1)), 0, 2)
+	return clampi(int(_num(_cached("effects_level", 1), 1)), 0, 2)
 
 static func set_effects_level(level: int) -> void:
 	_store("effects_level", clampi(level, 0, 2))
@@ -87,14 +101,14 @@ static func effects_scale() -> float:
 	return EFFECTS_SCALES[effects_level()]
 
 static func damage_numbers_enabled() -> bool:
-	return bool(_cached("damage_numbers", true))
+	return _flag(_cached("damage_numbers", true), true)
 
 static func set_damage_numbers_enabled(on: bool) -> void:
 	_store("damage_numbers", on)
 
 ## An immediate HUD preference, independent of applying/confirming display-mode changes.
 static func show_fps_enabled() -> bool:
-	return bool(_cached("show_fps", false))
+	return _flag(_cached("show_fps", false), false)
 
 static func set_show_fps_enabled(on: bool) -> void:
 	_store("show_fps", on)
@@ -104,20 +118,20 @@ static func set_show_fps_enabled(on: bool) -> void:
 
 ## Gamepad rumble: on/off plus intensity 0..100 % (default on, 100 %).
 static func rumble_enabled() -> bool:
-	return bool(_cached("rumble", true))
+	return _flag(_cached("rumble", true), true)
 
 static func set_rumble_enabled(on: bool) -> void:
 	_store("rumble", on)
 
 static func rumble_percent() -> int:
-	return clampi(int(_cached("rumble_percent", 100)), 0, 100)
+	return clampi(int(_num(_cached("rumble_percent", 100), 100)), 0, 100)
 
 static func set_rumble_percent(p: int) -> void:
 	_store("rumble_percent", clampi(p, 0, 100))
 
 ## Set once the guided tutorial has been finished (drives the NEW tag on its menu button).
 static func tutorial_completed() -> bool:
-	return bool(_cached("tutorial_completed", false))
+	return _flag(_cached("tutorial_completed", false), false)
 
 static func set_tutorial_completed(on: bool) -> void:
 	_store("tutorial_completed", on)
@@ -159,9 +173,9 @@ static func resolution_text(r: Vector2i) -> String:
 static func window_mode() -> int:
 	var cfg := _load()
 	if cfg.has_section_key(SECTION, "window_mode"):
-		return clampi(int(cfg.get_value(SECTION, "window_mode")), 0, 2)
+		return clampi(int(_num(cfg.get_value(SECTION, "window_mode"), MODE_WINDOWED)), 0, 2)
 	# legacy bool
-	return MODE_BORDERLESS if bool(cfg.get_value(SECTION, "fullscreen", false)) else MODE_WINDOWED
+	return MODE_BORDERLESS if _flag(cfg.get_value(SECTION, "fullscreen", false), false) else MODE_WINDOWED
 
 ## "native" or a Vector2i (clamped to what fits the screen).
 static func resolution() -> Variant:
@@ -177,17 +191,17 @@ static func resolution() -> Variant:
 	return default_resolution()
 
 static func render_scale() -> float:
-	var f := float(_load().get_value(SECTION, "render_scale", 1.0))
+	var f := _num(_load().get_value(SECTION, "render_scale", 1.0), 1.0)
 	for s in RENDER_SCALES:
 		if is_equal_approx(s, f):
 			return s
 	return 1.0
 
 static func vsync_enabled() -> bool:
-	return bool(_load().get_value(SECTION, "vsync", true))
+	return _flag(_load().get_value(SECTION, "vsync", true), true)
 
 static func max_fps() -> int:
-	var f := int(_load().get_value(SECTION, "max_fps", DEFAULT_FPS))
+	var f := int(_num(_load().get_value(SECTION, "max_fps", DEFAULT_FPS), DEFAULT_FPS))
 	return f if f in FPS_OPTIONS else DEFAULT_FPS
 
 static func is_fullscreen() -> bool:

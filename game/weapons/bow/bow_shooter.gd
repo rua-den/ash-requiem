@@ -124,15 +124,24 @@ func _on_arrow_hit(event: Dictionary, _receiver: HitReceiver) -> void:
 ## Weak melee bash on the nearest enemy inside the spec's range. False when nobody is that close.
 func _bash(action: CombatAction, spec: BowShotSpec, instance: int) -> bool:
 	var motor: CharacterBody3D = _p.motor
-	var best: Node3D = null
-	var best_d := spec.bash_range_m
+	var reachable: Array = []  # [distance, candidate]
+	var minimum := spec.bash_range_m
 	for candidate in _p.call("_valid_candidates"):
 		var c := candidate as Node3D
 		if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
 			continue
 		var d := Vector2(c.global_position.x - motor.global_position.x, c.global_position.z - motor.global_position.z).length()
-		if d < best_d and _bash_reaches(c):
-			best_d = d
+		if d < spec.bash_range_m and _bash_reaches(c):
+			reachable.append([d, c])
+			minimum = minf(minimum, d)
+	# Equally near bodies: the hard-locked one, then the lowest stable ID, never roster order.
+	var locked := _locked_target()
+	var best: Node3D = null
+	for row: Array in reachable:
+		if float(row[0]) - minimum > AshTargetSelector.DISTANCE_TIE_EPSILON:
+			continue
+		var c := row[1] as Node3D
+		if best == null or c == locked or (best != locked and int(c.get("stable_id")) < int(best.get("stable_id"))):
 			best = c
 	if best == null:
 		return false

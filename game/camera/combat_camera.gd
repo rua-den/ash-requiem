@@ -2,7 +2,8 @@ class_name AshCombatCamera
 extends Node3D
 
 const ORTHO_SIZE := 14.0  # legacy framing, kept for reference
-## Zoom is the ortho size (bigger = farther). Presentation only: never read by combat code.
+## Zoom is the ortho size (bigger = farther). Combat reads it only through is_in_logical_viewport (Lab: ranged shots
+## and follow-up targets must be on screen).
 const ZOOM_DEFAULT := 16.5
 const ZOOM_MIN := 5.0
 const ZOOM_MAX := 24.0

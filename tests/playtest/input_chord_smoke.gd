@@ -98,4 +98,29 @@ func _run() -> void:
 	_key(KEY_K, true)
 	var f := await _started(40)
 	_check(f.size() >= 1 and f[0] == "heavy_neutral", "F attack+heavy starts the heavy %s" % str(f))
+	_stick_survives_key_tap()
 	_finish("input_chord_smoke")
+
+## R-2-02: releasing the last movement key hands the direction back to a stick that never moved.
+func _stick_survives_key_tap() -> void:
+	var c: Node = (load("res://game/player/player_input.gd") as Script).new()
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = 0.9
+	c.accept_input_event(stick)
+	var held: Vector2 = c.get_direction()
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_W as Key
+	key.keycode = KEY_W as Key
+	key.pressed = true
+	c.accept_input_event(key)
+	_check(c.get_direction().y < 0.0 and c.get_selected_device().kind == "keyboard", "G a held key overrides the stick")
+	key.pressed = false
+	c.accept_input_event(key)
+	_check(held.x > 0.0 and c.get_direction() == held and c.get_selected_device().kind == "gamepad",
+		"G tapping a key leaves the held stick steering (%s)" % str(c.get_direction()))
+	stick.axis_value = 0.0
+	c.accept_input_event(stick)
+	_check(c.get_direction() == Vector2.ZERO, "G neutral stick stops")
+	c.free()
+

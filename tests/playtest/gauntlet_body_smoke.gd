@@ -8,6 +8,7 @@ const PLAYER := preload("res://game/player/player_combat.tscn")
 const KEY_H_HEAVY := 75
 const BONES: Array[String] = ["hand_l", "hand_r", "foot_l", "foot_r", "pelvis"]
 
+var _bones: Array[String] = BONES
 var _player: Node3D
 var _skel: Skeleton3D
 var _anim: SkeletalAnimator
@@ -35,6 +36,7 @@ func _run() -> void:
 	_check(_skel != null and _anim != null, "player has a skeleton and animator")
 	if _skel != null:
 		await _chain_checks()
+	await _kaykit_checks()
 	IsolatedUserConfig.end()
 	_finish("GAUNTLET_BODY_SMOKE")
 
@@ -66,7 +68,7 @@ func _spawn() -> void:
 
 
 func _record() -> void:
-	for n in BONES:
+	for n in _bones:
 		var b := _skel.find_bone(n)
 		if b >= 0:
 			_drawn[n] = _skel.get_bone_global_pose(b).origin
@@ -90,7 +92,7 @@ func _watch(action_id: StringName, queue_key := -1) -> bool:
 				_tap(queue_key)
 			var t := float(_player.action_runner.elapsed_ticks) / ActionRunner.TICKS_PER_SECOND
 			var in_strike := t >= action.startup_seconds * 0.6 and t <= action.startup_seconds + action.active_seconds + 0.08
-			for n in BONES:
+			for n in _bones:
 				if in_strike and _drawn.has(n) and _rest.has(n):
 					var d: Vector3 = (_drawn[n] as Vector3) - (_rest[n] as Vector3)
 					_reach[n] = maxf(float(_reach.get(n, 0.0)), d.length())
@@ -141,3 +143,38 @@ func _wait_strike(action_id: StringName) -> void:
 			var elapsed := float(_player.action_runner.elapsed_ticks) / ActionRunner.TICKS_PER_SECOND
 			if elapsed >= action.startup_seconds + action.active_seconds * 0.5:
 				return
+
+
+## The chibi (KayKit) skins open with the same hands as the reference body: left jab, then right cross.
+func _kaykit_checks() -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	_bones = ["hand.l", "hand.r"]
+	var skins := 0
+	for def in CharacterRegistry.all():
+		for skin_id in def.skins:
+			if SkinRegistry.get_skin(skin_id).model_family != &"kaykit":
+				continue
+			skins += 1
+			_player.queue_free()
+			await _frames(4)
+			_drawn.clear()
+			_rest.clear()
+			SkinRegistry.select(def, skin_id)
+			_player = PLAYER.instantiate()
+			root.add_child(_player)
+			CharacterRegistry.apply_to(_player, def.id)
+			_player.set_loadout(WeaponRegistry.build_loadout([&"gauntlets", &"katana"]))
+			input_target = _player
+			await _frames(12)
+			_anim = _player.find_children("*", "SkeletalAnimator", true, false)[0] as SkeletalAnimator
+			_skel = _anim.pose_layer.get_parent() as Skeleton3D
+			_skel.skeleton_updated.connect(_record)
+			await _frames(20)
+			await process_frame
+			_rest = _drawn.duplicate()
+			_tap(KEY_J)
+			for row: Array in [[&"gauntlets_light_1", "hand.l", "hand.r"], [&"gauntlets_light_2", "hand.r", "hand.l"]]:
+				var ran := await _watch(row[0], KEY_J if row[0] == &"gauntlets_light_1" else -1)
+				_check(ran and float(_reach.get(row[1], 0.0)) > float(_reach.get(row[2], 0.0)) + 0.1, "%s %s leads with %s (%.2f vs %.2f)" % [skin_id, row[0], row[1], _reach.get(row[1], 0.0), _reach.get(row[2], 0.0)])
+			await _frames(60)
+	_check(skins == 2, "both chibi skins checked (%d)" % skins)

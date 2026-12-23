@@ -71,6 +71,26 @@ func _test_settings_screen() -> void:
 	_check(GameSettings.shake_percent() == 30 and GameSettings.rumble_percent() == 40, "shake and rumble strength sliders persist")
 	_check(not GameSettings.rumble_enabled() and not GameSettings.damage_numbers_enabled(), "rumble and number switches persist")
 	_check(GameSettings.effects_level() == 2, "effects segment persists")
+	var lit := func() -> Array: return menu._effects_buttons.map(func(b: Button) -> bool: return b.button_pressed)
+	menu._effects_buttons[0].grab_focus()
+	var key := InputEventKey.new()
+	key.physical_keycode = InputSettings.current_key("attack") as Key
+	key.keycode = key.physical_keycode
+	key.pressed = true
+	menu._input(key)
+	_check(GameSettings.effects_level() == 0 and lit.call() == [true, false, false], "attack key confirm lights the saved effects level %s" % str(lit.call()))
+	for i in 2: # Enter on the already lit segment must not switch it off
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.physical_keycode = KEY_ENTER
+		enter.pressed = true
+		Input.parse_input_event(enter)
+		var up := enter.duplicate() as InputEventKey
+		up.pressed = false
+		Input.parse_input_event(up)
+		await process_frame
+		await process_frame
+	_check(GameSettings.effects_level() == 0 and lit.call() == [true, false, false], "Enter on the lit segment keeps it lit %s" % str(lit.call()))
 	menu.refresh()
 	_check(menu._rumble_slider.value == 40 and menu.shake_slider.value == 30, "menu reloads saved values")
 	GameSettings.set_rumble_enabled(true)

@@ -8,10 +8,10 @@ extends Node3D
 
 const HIDE_POS := Vector3(0.0, -3.0, 0.0)
 const LIFETIME_FRAMES := 8
-# Particle counts used by combat code (grunt/elite hits, issen, armor).
+# Particle counts used by combat code (grunt/elite hits, issen, armor, air landing 16, guard ring 40).
 # amount -> pooled nodes. 24/30/34 = character kits, 27/34/51 = shatter (grunt and elite scale).
 # Sized for the heaviest burst: a 4-window orbit on 5 grunts lands ~20 hits in 0.7 s while a spark lives 0.4 s.
-const SPARK_POOL := {14: 6, 18: 10, 20: 12, 24: 3, 27: 3, 30: 3, 34: 5, 36: 10, 51: 3, 70: 6}
+const SPARK_POOL := {14: 6, 16: 5, 18: 10, 20: 12, 24: 3, 27: 3, 30: 3, 34: 5, 36: 10, 40: 3, 51: 3, 70: 6}
 const STEAM_PUFFS := 4
 const ASH_BURSTS := 4
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")

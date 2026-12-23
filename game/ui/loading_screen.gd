@@ -23,6 +23,10 @@ const HINTS: Array[String] = [
 ]
 const LAYER := 100
 
+## Loaded resources, kept until the arena has built: Godot frees an unreferenced resource at once,
+## and the arena would load it from disk a second time.
+static var _held: Array[Resource] = []
+
 var progress := 0.0
 var done := false
 ## Set when the arena cover is shown over a live arena instead of this standalone screen.
@@ -51,6 +55,7 @@ static func enter_arena(tree: SceneTree) -> void:
 
 ## Arena side: cover the window while `watch` (the VFX warmup) still lives and the arena builds under it.
 static func cover_until_freed(parent: Node, watch: Node) -> AshLoadingScreen:
+	_release_held.call_deferred() # runs after the calling arena's _ready, which has taken what it needs
 	if not should_show():
 		return null
 	var layer := CanvasLayer.new()
@@ -61,6 +66,9 @@ static func cover_until_freed(parent: Node, watch: Node) -> AshLoadingScreen:
 	layer.add_child(screen)
 	parent.add_child(layer)
 	return screen
+
+static func _release_held() -> void:
+	_held.clear()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -140,7 +148,7 @@ func _process_cover() -> void:
 ## One scene per frame on the main thread (threaded loads race the global script classes and print parse errors).
 func _load_next() -> void:
 	if _load_i < _pending.size():
-		load(_pending[_load_i])
+		_held.append(load(_pending[_load_i]))
 		_load_i += 1
 		progress = 0.8 * float(_load_i) / float(maxi(_pending.size(), 1))
 	else:

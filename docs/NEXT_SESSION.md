@@ -1,6 +1,6 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23 trưa. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23 chiều. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
 1. Chạy `git status -sb` và `git log --oneline -5`. Chủ dự án có thể đã push hoặc commit thêm.
@@ -18,7 +18,7 @@ P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án ch
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
 ## Đã vào `main` ngày 23/12
-Mốc code đã kiểm tra: `fbd78cb`. Bộ test đầy đủ 165/165, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch. Review một lượt trên `357f26f` không có lỗi chặn; phần sau mốc đó (Cinder, Mastery, bảng kỷ lục, hiệu ứng) chỉ được phiên chính đọc diff.
+Mốc code đã kiểm tra: `421b2fc`. Bộ test đầy đủ 167/167, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
 - **Lab dài hơn:** 40 quái thay vì 12, vẫn 3 wave, tối đa 5 con sống, máu không đổi. Bot mất 144-309 giây. Ước tính người chơi 5-8 phút, chưa đo.
 - **Pháp sư trong Lab** chờ lượt đánh, đạn đang bay tính là một mối đe dọa, chỉ bắt đầu bắn khi ở trong màn hình. Campaign, Endless, Training không đổi.
 - **Style:** một đòn hoặc chuỗi cố định tới 4 đòn dừng ở A (700 điểm). Một nhát trúng nhiều quái tính là một đòn. Đỡ hoàn hảo và Issen không bị phạt.
@@ -27,11 +27,13 @@ Mốc code đã kiểm tra: `fbd78cb`. Bộ test đầy đủ 165/165, `validate
 - **Thưởng Lab** về mức cũ: Cinder nhân 0,319 (42/46/52 ở B/A/S), Mastery nhân 0,68 Edge, 0,335 Vigil, 0,24 Pyre. Các số nằm trong `combat_lab.tres`.
 - **Bảng kỷ lục Lab mới** thay bảng cũ theo quyết định của chủ dự án (`records_revision = 2`). Endless giữ nguyên.
 - **Hiệu ứng Cinder Step và hồn** làm lại, ảnh ở `.agent-work/previews/cinder-fx/`. Màu hồn đổi từ xanh nhạt sang vàng ngà, chờ chủ dự án xem.
-- Lỗi nhỏ còn lại nằm trong [BACKLOG.md](BACKLOG.md), mục "Review leftovers".
+- **Đạn pháp sư** là cầu lửa tím có đuôi, tầm trúng không đổi. Ảnh ở `.agent-work/previews/caster-bolt/`.
+- **Sửa lỗi chiến đấu:** trúng đòn không còn trả lại lượt né, Alt-Tab không thoát choáng, pháp sư không kẹt trên không, cung không xuyên tường, roi kéo được lính và sát thủ đang bay.
+- **Phần vỏ:** Effects đổi ngay trong Pause, cây kỹ năng có sao lưu khi file hỏng, bản phát hành kèm `GODOT_ENGINE_NOTICES.txt`.
+- Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, còn một lỗi chặn là nguồn hai phim mở đầu.
 
 ## Đợt đang làm
-1. Làm mềm đạn pháp sư (`game/enemy/caster/ash_bolt.gd`), chủ dự án đã đồng ý.
-2. Phần P7 làm được không cần người chơi: danh sách lỗi đã biết có phân loại, chạy lặp dài, quét bản quyền theo file build, báo cáo bản ứng viên.
+Bốn lane Sonnet dọn lỗi MINOR trong danh sách P7, mỗi lane một worktree trong `.claude/worktrees/`: điều khiển và chọn mục tiêu, hình ảnh quái và nhân vật, menu cài đặt, log và test. Lane nào chưa merge thì đọc diff, chạy test của lane rồi mới merge.
 
 ## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
 Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
@@ -46,6 +48,7 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 9. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
+- Nguồn của `veyr_intro.ogv` và `kane_awakening.ogv`: công cụ làm phim, giọng đọc, nhạc, quyền phát hành. Thiếu thì P7 không đạt.
 - Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
 - Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.
 - Hook `C:/GitHooks/commit-msg` xóa dòng `Co-Authored-By: Bifrost`. Chủ dự án bảo bỏ qua, không lách hook.

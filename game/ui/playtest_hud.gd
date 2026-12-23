@@ -142,6 +142,10 @@ var _controls_hint_time := 0.0
 var _absorb_flash := 0.0
 var _absorb_flash_label: Label
 const CONTROLS_HINT_SECONDS := 15.0
+const DODGE_CAPTION := "DODGE CHARGES"
+const ISSEN_RHYTHM_CUE := "NO ISSEN · DODGING TOO OFTEN"
+const ISSEN_RHYTHM_CUE_SECONDS := 1.4
+var _rhythm_cue_left := 0.0
 const ABSORB_FLASH_SECONDS := 1.6
 
 ## Radial progress for a soul absorb commit.
@@ -372,7 +376,7 @@ func _ready() -> void:
 	top.add_child(hp_bar)
 	hp_label = _label(top, 13, MUTED)
 	dodge_label = _label(top, 11, MUTED)
-	dodge_label.text = "DODGE CHARGES"
+	dodge_label.text = DODGE_CAPTION
 	dodge_pips = DodgePips.new()
 	top.add_child(dodge_pips)
 	info_label = _label(top, 15, INK)
@@ -470,6 +474,11 @@ func refresh_controls() -> void:
 
 func _process(delta: float) -> void:
 	_update_soul_hints(delta)
+	if _rhythm_cue_left > 0.0:
+		_rhythm_cue_left -= delta
+		if _rhythm_cue_left <= 0.0:
+			dodge_label.text = DODGE_CAPTION
+			dodge_label.add_theme_color_override("font_color", MUTED)
 	if _shown_revision != InputSettings.revision:
 		refresh_controls()
 	if _center_time > 0.0:
@@ -575,8 +584,14 @@ func _refresh_fps_counter() -> void:
 	if _fps_label.text != value:
 		_fps_label.text = value
 
-## Called when the player presses dodge with no charge left.
+## Called when the player presses dodge with no charge left, or a True Issen is refused for dodging too often.
 func dodge_denied() -> void:
+	if _soul_player != null and is_instance_valid(_soul_player) and str(_soul_player.get("denied_reason")) == "issen_rhythm":
+		if dodge_label != null:
+			dodge_label.text = ISSEN_RHYTHM_CUE
+			dodge_label.add_theme_color_override("font_color", EMBER)
+			_rhythm_cue_left = ISSEN_RHYTHM_CUE_SECONDS
+		return
 	if dodge_pips != null:
 		dodge_pips.deny()
 

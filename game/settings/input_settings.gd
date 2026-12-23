@@ -47,7 +47,7 @@ const RUNTIME_ACTIONS := {
 
 static var _defaults: Dictionary = {}
 static var _pad_defaults: Dictionary = {}
-## Actions whose saved binding was dropped on the last apply_saved() as reserved or duplicate.
+## Actions whose saved binding was dropped on the last apply_saved() as invalid, reserved or duplicate.
 static var last_load_conflicts: Array[String] = []
 
 static func tracked_actions() -> Array[String]:
@@ -182,6 +182,25 @@ static func pad_conflict(action: String, id: String) -> String:
 			return other
 	return ""
 
+## Saved key code, or -1 when the hand-editable value is not a whole non-negative number.
+static func _parse_key(value: Variant) -> int:
+	match typeof(value):
+		TYPE_INT:
+			return maxi(int(value), -1)
+		TYPE_FLOAT:
+			return int(value) if value >= 0.0 and value == floorf(value) else -1
+		TYPE_STRING:
+			return maxi((value as String).to_int(), -1) if (value as String).is_valid_int() else -1
+	return -1
+
+## Only the canonical spelling of a real button ("b0", never "b00"), so duplicates compare equal.
+static func _is_pad_button_id(value: Variant) -> bool:
+	if typeof(value) != TYPE_STRING:
+		return false
+	var id := value as String
+	var button := id.substr(1).to_int()
+	return button >= 0 and button < JOY_BUTTON_MAX and id == "b%d" % button
+
 ## Drops saved overrides that duplicate another action's effective binding (the action falls back
 ## to its default, a warning is logged). Returns the effective map; `dropped` collects action names.
 ## When migrating a reserved key, remember any override displaced by a restored default too.
@@ -209,7 +228,7 @@ static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Arr
 			break
 	return effective
 
-## Load saved overrides (safe to call repeatedly). Reserved and duplicate keys fall back to defaults.
+## Load saved overrides (safe to call repeatedly). Invalid, reserved and duplicate bindings fall back to defaults.
 ## Only the reserved F1 overrides and overrides displaced by their fallback are removed on load.
 static func apply_saved() -> void:
 	_ensure_defaults()
@@ -221,15 +240,25 @@ static func apply_saved() -> void:
 	if cfg.load(config_path) == OK:
 		for action in tracked_actions():
 			if cfg.has_section_key(SECTION, action):
-				var key := int(cfg.get_value(SECTION, action))
-				if key == QUICK_HELP_KEY:
+				var key := _parse_key(cfg.get_value(SECTION, action))
+				if key < 0:
+					key = int(_defaults[action])
+					last_load_conflicts.append(action)
+					push_warning("InputSettings: saved key for '%s' is not a key code; using the default" % action)
+				elif key == QUICK_HELP_KEY:
 					key = int(_defaults[action])
 					last_load_conflicts.append(action)
 					migrated_keys[action] = true
 					push_warning("InputSettings: F1 is reserved for Quick Help; restored default binding for '%s'" % action)
 				saved_keys[action] = key
-			if cfg.has_section_key(PAD_SECTION, action) and String(cfg.get_value(PAD_SECTION, action)).begins_with("b"):
-				saved_pads[action] = String(cfg.get_value(PAD_SECTION, action))
+			if cfg.has_section_key(PAD_SECTION, action) and is_pad_rebindable(action):
+				var pad: Variant = cfg.get_value(PAD_SECTION, action)
+				if _is_pad_button_id(pad):
+					saved_pads[action] = String(pad)
+				else:
+					saved_pads[action] = String(_pad_defaults[action])
+					last_load_conflicts.append(action)
+					push_warning("InputSettings: saved gamepad binding for '%s' is not a button; using the default" % action)
 	var keys := _resolve_saved(saved_keys, _defaults, last_load_conflicts, "key", migrated_keys)
 	var pads := _resolve_saved(saved_pads, _pad_defaults, last_load_conflicts, "gamepad")
 	for action in tracked_actions():

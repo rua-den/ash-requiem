@@ -152,8 +152,8 @@ func soft_attack_facing(raw: Vector3, max_correction_degrees: float) -> Vector3:
 func melee_aim(origin: Vector3, raw: Vector3) -> MeleeAim:
 	var result := MeleeAim.new()
 	result.facing = raw
-	var best: Node3D = null
-	var best_distance := INF
+	var reachable: Array = []  # [distance, candidate]
+	var minimum := INF
 	var max_angle := deg_to_rad(AIM_ASSIST_DEGREES)
 	for candidate in valid_candidates():
 		var c := candidate as Node3D
@@ -168,9 +168,14 @@ func melee_aim(origin: Vector3, raw: Vector3) -> MeleeAim:
 			continue
 		if acos(clampf(raw.dot(to / distance), -1.0, 1.0)) > max_angle:
 			continue
-		if distance < best_distance:
-			best_distance = distance
-			best = c
+		if not _assist_allowed(origin, c):
+			continue
+		reachable.append([distance, c])
+		minimum = minf(minimum, distance)
+	var best: Node3D = null
+	for row: Array in reachable:
+		if float(row[0]) - minimum <= AshTargetSelector.DISTANCE_TIE_EPSILON and (best == null or _stable_id(row[1]) < _stable_id(best)):
+			best = row[1]
 	var locked := locked_candidate()
 	if locked != null:
 		best = locked
@@ -180,6 +185,29 @@ func melee_aim(origin: Vector3, raw: Vector3) -> MeleeAim:
 		result.facing = direction.normalized()
 		result.has_target = true
 	return result
+
+
+## The selector's sight and height rules, applied to melee aim assist. A launched enemy keeps its assist at any
+## height (juggles), and so does a strike from above: only a grounded body well overhead is out of reach.
+func _assist_allowed(origin: Vector3, candidate: Node3D) -> bool:
+	var airborne: bool = candidate.has_method("is_airborne") and bool(candidate.call("is_airborne"))
+	if not airborne and candidate.global_position.y - origin.y > AshTargetSelector.MAX_HEIGHT_DELTA:
+		return false
+	var id := _stable_id(candidate)
+	for observation: Dictionary in snapshot.get("candidates", []):
+		if int(observation.get("id", 0)) != id:
+			continue
+		match String(observation.get("global_reason", "")):
+			"blocked_los", "duplicate_stable_id":
+				return false
+			"off_screen", "behind_camera":
+				return airborne
+	return true
+
+
+static func _stable_id(candidate: Node) -> int:
+	var id: Variant = candidate.get("stable_id")
+	return id if id is int else 0
 
 
 static func horizontal_facing(value: Vector3) -> Vector3:

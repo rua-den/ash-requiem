@@ -614,5 +614,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("restart"):
 		restart()
-	elif event is InputEventJoypadButton and event.pressed and dead and event.button_index == JOY_BUTTON_START:
+	elif event is InputEventJoypadButton and dead and event.is_action_pressed("restart"):
 		restart()

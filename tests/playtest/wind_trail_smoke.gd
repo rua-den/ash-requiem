@@ -8,6 +8,9 @@ var _fail := 0
 
 class FakePlayer extends Node3D:
 	var label := "idle"
+	var weapon: WeaponDef
+	func active_weapon() -> WeaponDef:
+		return weapon
 	func get_state_label() -> String:
 		return label
 
@@ -54,6 +57,19 @@ func _run() -> void:
 	fake.label = "idle"
 	for i in 3:
 		await physics_frame
+
+	# Every weapon with a blade or limb dash path gets the wind; the bow's shot does not.
+	for id in WeaponRegistry.available_ids():
+		fake.weapon = WeaponRegistry.get_def(id)
+		fake.label = "attack:" + String(fake.weapon.dash_action_id)
+		for i in 3:
+			await physics_frame
+		_check(pres.active != fake.weapon.rig_drives_attack, "%s dash attack wind (%s)" % [id, pres.active])
+		fake.label = "idle"
+		for i in 3:
+			await physics_frame
+		_check(not pres.active and not _any_emitting(pres), "%s dash attack wind stops" % id)
+	fake.weapon = null
 
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1

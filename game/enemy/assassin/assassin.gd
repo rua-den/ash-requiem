@@ -53,6 +53,7 @@ func _clear_moves() -> void:
 func _end_attack() -> void:
 	super._end_attack()
 	_clear_moves()
+	_set_cue_rim(false) # a corpse never reaches _apply_visuals again
 
 # ---- public contracts -------------------------------------------------------
 

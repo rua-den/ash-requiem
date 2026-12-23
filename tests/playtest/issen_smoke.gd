@@ -13,6 +13,7 @@ var _checks := 0
 var _player: Node3D
 var _stub: Node3D
 var _issen_signals: Array[String] = []
+var _denied: Array[String] = []
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -95,6 +96,23 @@ func _blind_rhythm(cadence: int) -> int:
 	await _frames(40)
 	return landed
 
+## The HUD answers the rejected-dodge signal: a short note for the rhythm rule, the red shake for no charge.
+func _check_rhythm_cue_hud() -> void:
+	var hud := (load("res://game/ui/playtest_hud.gd") as Script).new() as CanvasLayer
+	root.add_child(hud)
+	await process_frame
+	hud.bind_souls(null, _player)
+	var caption: String = hud.dodge_label.text
+	_player.set("denied_reason", "issen_rhythm")
+	hud.dodge_denied()
+	_check(hud.dodge_label.text.contains("ISSEN") and hud.dodge_pips.get("_deny") == 0.0, "rhythm cue shows a note without the no-charge shake")
+	hud._process(2.0)
+	_check(hud.dodge_label.text == caption, "the note clears (%s)" % hud.dodge_label.text)
+	_player.set("denied_reason", "no_charge")
+	hud.dodge_denied()
+	_check(hud.dodge_label.text == caption and float(hud.dodge_pips.get("_deny")) > 0.0, "no charge keeps the old shake")
+	hud.queue_free()
+
 ## Press rhythm: blind repetition loses True Issen, deliberate dodges keep it.
 func _check_dodge_rhythm() -> void:
 	_reset(Vector3(0, 0, -2.5))
@@ -116,9 +134,11 @@ func _check_dodge_rhythm() -> void:
 
 	_reset(Vector3(0, 0, -2.5))
 	await _frames(100)
+	_denied.clear()
 	for i in 2:
 		_tap(KEY_F)
 		await _frames(30)
+	_check(_denied.is_empty(), "no rhythm cue without a threat to answer %s" % str(_denied))
 	_stub.threatening = true
 	_stub.in_cue = true
 	await _frames(2)
@@ -128,10 +148,15 @@ func _check_dodge_rhythm() -> void:
 	_check(_player.is_dodging() and _player.get_feedback_state().invulnerable, "a refused Issen is still a normal invulnerable dodge")
 	await _frames(20)
 	_check(_stub.issen_calls.is_empty(), "third rapid press gives no True Issen")
+	_check(_denied == ["issen_rhythm"], "a refused True Issen is explained once %s" % str(_denied))
+	_tap(KEY_F)
+	await _frames(30)
+	_check(_denied == ["issen_rhythm"], "the cue is rate limited %s" % str(_denied))
 	_stub.threatening = false
 	_stub.in_cue = false
 	await _frames(100)
 	_check(await _answer_cue(5), "True Issen returns once the rhythm stops")
+	await _check_rhythm_cue_hud()
 
 	_reset(Vector3(0, 0, -2.5))
 	await _frames(100)
@@ -170,6 +195,7 @@ func _run() -> void:
 	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate()
 	root.add_child(_player)
 	_player.issen_performed.connect(func(kind: String, _target: Node) -> void: _issen_signals.append(kind))
+	_player.dodge_denied.connect(func(reason: String) -> void: _denied.append(reason))
 	_stub = STUB.new()
 	_stub.stable_id = 501
 	root.add_child(_stub)

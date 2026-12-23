@@ -106,6 +106,26 @@ func _check_run_input(picker: LoadoutPicker, applied: Array, closed: Array) -> v
 	await _frames(2)
 	_check(applied.size() == before + 1, "further Enter while hidden cannot launch twice")
 
+	# A rebound Light Attack takes over the confirm; the old J no longer does anything.
+	var input_path := InputSettings.config_path
+	InputSettings.config_path = "user://loadout_smoke_input.cfg"
+	InputSettings.apply_saved()
+	_check(InputSettings.set_binding("attack", KEY_Y) == "", "Light Attack rebound to Y")
+	picker.open_for_run()
+	await _frames(2)
+	picker._confirm.grab_focus()
+	var launched := applied.size()
+	_tap_key(KEY_J)
+	await _frames(2)
+	_check(applied.size() == launched and picker.visible, "literal J no longer confirms after rebinding")
+	_tap_key(KEY_Y)
+	await _frames(2)
+	_check(applied.size() == launched + 1 and not picker.visible, "the rebound key confirms")
+	InputSettings.reset_to_defaults()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(InputSettings.config_path))
+	InputSettings.config_path = input_path
+	before = applied.size() - 1
+
 	picker.open_for_run()
 	await _frames(2)
 	# Mouse click on the face selects a slot, then Enter on the actual arrow changes it.
