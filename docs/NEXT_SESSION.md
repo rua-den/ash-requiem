@@ -17,12 +17,12 @@ P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án ch
 - Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy này.
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
-## Phiên cloud 23/12, code tới `456fd4c`
+## Phiên cloud 23/12, code tới `f7181df`
 Nằm trên nhánh `claude/modest-shannon-cd7j37`, chưa vào `origin/main`. Chủ dự án tự merge và push `main`.
 - **Log 14:38 và 14:40** đều là Campaign, Kane, katana, không có trận Lab. Số liệu nằm trong báo cáo P4 đến P7.
 - **Style:** R-5-06 đã sửa, `loop_gain_scale` 0,65 xuống 0,40. Đánh đa dạng hơn lặp một nút 1,69 lần (katana), 1,51 lần (găng). Spam găng giờ lên A, cung đánh đa dạng lên S. Chưa kiểm bằng trận Lab thật.
 - **Skill tree:** dùng lại 27 tranh của chủ dự án, có trong bản build. Chủ dự án xác nhận tự gen và giữ quyền ngày 23/12; tên công cụ chưa ghi. Hình vẽ bằng code chỉ là dự phòng.
-- **Armory:** camera đứng yên theo từng vũ khí, nhân vật không bị giật khi cầm cung. Test bao cả skin Crimson Shroud và Kane R4.
+- **Armory:** camera đứng yên theo từng vũ khí, nhân vật không bị giật khi cầm cung. Roi Mars được kéo gần, đầu roi ra ngoài khung. Test bao cả skin Crimson Shroud và Kane R4.
 - **Áo choàng Kagari** (skin tím mặc định): nửa dưới không còn tách khỏi nửa trên khi vung nhanh.
 - **Kiểm tra trên Linux:** 169/170. `loadout_smoke` đỏ vì hai thẻ lệch 1 px do thiếu font Windows, đỏ y hệt ở `c370a9c`. Cần chạy lại trên Windows. Review không có lỗi chặn.
 

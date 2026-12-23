@@ -16,16 +16,16 @@ Candidate: `526329f` (version 0.8.3; later commits change documents only). Relea
 
 ### Newer candidate, built in the Linux cloud session (2026-12-23 afternoon)
 
-Built at `ddd9dc9` (code of `456fd4c`; later commits change documents only). Zip SHA-256 `4a11190a5cfc34c5f06113d0cbf36411430149b7a8303011778ba13d32b66081`; the file stays in that container, so rebuild on Windows.
+Built at `f7181df`. Zip SHA-256 `f786e43156e240ac7753a970ba9f560aed3b75ecf8274e5f7794793fcfcbdad8`; the file stays in that container, so rebuild on Windows.
 
 | Check | Result |
 |---|---|
 | `run_smokes.py --jobs 4` | 169/170 on Linux. `loadout_smoke` fails on a 1 px height difference between two cards (Windows UI font missing); it fails the same way at `c370a9c`. Rerun on Windows. |
 | `validate_project.py` | OK |
 | Export with the official 4.8 templates (checksum verified) | built, exe 288 MB; the exe itself was not launched (no Windows) |
-| `run_soak.py --pack`, 150 s: Lab katana, Lab gauntlets, Endless bow | no problems, Endless reached wave 69, memory flat |
-| `scan_provenance.py` | 167 assets, 2 unrecorded: the two films |
-| Read-only `ash-review` | no BLOCKER; MINOR rows added to the known issues |
+| `run_soak.py --pack`, 150 s, on the previous `ddd9dc9` build (only the Armory framing changed since): Lab katana, Lab gauntlets, Endless bow | no problems, Endless reached wave 69, memory flat |
+| `scan_provenance.py` | exit 0: 167 assets, all recorded |
+| Read-only `ash-review` up to `456fd4c` | no BLOCKER; MINOR rows added to the known issues |
 
 ## Exit-gate checklist (docs/ROADMAP.md)
 
@@ -36,8 +36,8 @@ Built at `ddd9dc9` (code of `456fd4c`; later commits change documents only). Zip
 | Results report highest style, max combo, True/Deflect/Chain Issen, damage taken, clear time | PASS (automated) | `encounter_smoke`, `run_end_smoke`, `run_records_smoke`. Not read by hand on this build. |
 | Immediate restart works without stale state | PASS (automated); hand check not run | `arena_restart_soak_smoke`; soak below: 30 restarts and 4 main-menu round trips with no problem reported. |
 | Windows package launches on the accepted clean environment | PARTIAL | Boots headless on the development machine only. |
-| No unresolved BLOCKER or MAJOR | **NOT MET** | [P7-known-issues.md](P7-known-issues.md): QA-01 (BLOCKER) is open. QA-02 and all six MAJORs are fixed. Severities are proposals for the owner. |
-| Final provenance scan passes | **FAILS** | `python scripts/scan_provenance.py <zip>` exits 1: 164 assets in the pack, 2 with no record (both films). Both notice files are in the zip and match the checkout. |
+| No unresolved BLOCKER or MAJOR | MET, pending the owner | [P7-known-issues.md](P7-known-issues.md): QA-01 is recorded from the owner's confirmation; QA-02 and all six MAJORs are fixed. Severities are proposals for the owner. |
+| Final provenance scan passes | PASS (2026-12-23) | `python scripts/scan_provenance.py <zip>` exits 0 on the `f7181df` build: 167 assets, all recorded. Both notice files are in the zip and match the checkout. |
 | Owner explicitly accepts or rejects AR-CLV1 | NOT YET | P7-F06. |
 
 The entry criterion "P6 is `PASS`" is also not met: the [P4](P4-gate-report.md), [P5](P5-gate-report.md) and [P6](P6-gate-report.md) reports are still REVIEW, mostly for hand play. Their automated halves are covered by the suite run above; their manual steps were not rerun.

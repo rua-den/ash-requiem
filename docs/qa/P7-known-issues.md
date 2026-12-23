@@ -71,7 +71,7 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | R-8-09 | **Fixed** (`1a3f3bf`, `bec47d5`): a malformed preset is dropped alone and the file is backed up before the next save. A malformed skill preset can error after the respec | `game/progression/skill_tree/skill_profile.gd` `load_preset` |
 | R-9-02 | **Fixed in `2f6732e`.** Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
 | BL-cape | The cape seam may move vertices up to 0.8 m and the cloth has no `extra_cull_margin`; it could pop at a screen edge (reasoned, not reproduced) | `game/characters/models/quaternius_armor/armor_cloth.gd` |
-| BL-whip | Armory in-hand view: the chain whip needs a wide frame, so the fighter is 43 to 69 px tall in a 596 px view `[owner]` | `game/ui/armory/armory_stage.gd` |
+| BL-whip | **Fixed in `8b4d758`.** Armory in-hand view: the chain whip needed a wide frame, so the fighter was tiny. The far end of the chain now leaves the frame | `game/ui/armory/armory_stage.gd` |
 | BL-hitch | 15 hitches (worst 134 ms) in the owner Campaign run of 2026-12-23 14:40, none in the run before it (cause unknown) | playtest log |
 | BL-fork | Steady Draw shows the same effect line for Fork A and Fork B although they change different draw levels | `game/ui/skill_tree/skill_tree_screen.gd` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |

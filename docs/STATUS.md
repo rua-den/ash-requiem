@@ -20,7 +20,7 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 ### Cloud session, 2026-12-23 afternoon
 
-- **Merged** (`456fd4c`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): Style farming per enemy life with a 0.40 loop scale (R-5-06), the owner's painted skill artwork, one steady Armory framing per weapon, a cape seam that stays attached.
+- **Merged** (`f7181df`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): Style farming per enemy life with a 0.40 loop scale (R-5-06), the owner's painted skill artwork, one steady Armory framing per weapon, a cape seam that stays attached.
 - **Verification** on Linux: smokes 169/170 (one font-dependent 1 px check, red before this work too), validator OK, Windows export and a 150 s soak clean. Not run: Windows suite, hand play. Details: [P7 report](qa/P7-gate-report.md).
 
 ### Overnight, 2026-12-22 to 23
