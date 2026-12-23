@@ -102,6 +102,17 @@ func _look(arena: Node) -> Array:
 
 func _campaign_case(path: String) -> void:
 	var label := path.get_file().get_basename()
+	for level: int in [2, 0]:
+		GameSettings.set_effects_level(level)
+		# leave the viewport on the other preset so only the map's own entry can explain a match
+		var other: Dictionary = AshEnvQuality.PRESETS[2 - level]
+		root.msaa_3d = other["msaa"]
+		root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(other["fxaa"]) else Viewport.SCREEN_SPACE_AA_DISABLED
+		var entered := await _open(path, PlaytestSession.Mode.CAMPAIGN, false)
+		_check(_aa_matches(level), "%s entry applies the saved level %d anti-aliasing" % [label, level])
+		entered.queue_free()
+		for i in 3:
+			await process_frame
 	GameSettings.set_effects_level(2)
 	var arena := await _open(path, PlaytestSession.Mode.CAMPAIGN, false)
 	var menu := await _menu()
