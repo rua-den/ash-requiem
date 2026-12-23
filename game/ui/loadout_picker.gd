@@ -778,7 +778,7 @@ func _input(event: InputEvent) -> void:
 		elif slot == 1 and vertical > 0 and not _confirm.disabled:
 			_confirm.grab_focus()
 		return
-	var native_accept := key != null and (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or key.keycode == KEY_J)
+	var native_accept := key != null and (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER)
 	if (native_accept or InputSettings.is_accept(event)) and not focus.disabled:
 		viewport.set_input_as_handled()
 		# Accept on a card advances to the CTA, but never confirms in the same event.
