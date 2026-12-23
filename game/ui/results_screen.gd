@@ -118,6 +118,9 @@ func show_results(stats: Dictionary) -> void:
 	var chapter_id := StringName(stats.get("chapter", &""))
 	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID]
 	var offer_garden := not defeat and chapter_id == VeyrChapter.ID and CampaignBook.garden_available()
+	# A finished Garden has nothing to continue: resume() would start it over, so no one-press button for that.
+	var garden_done := offer_garden and _garden_finished()
+	offer_garden = offer_garden and not garden_done
 	if chapter and not defeat:
 		heading = "CHAPTER COMPLETE"
 	title_label.text = AshUiTheme.spaced(heading)
@@ -179,7 +182,13 @@ func show_results(stats: Dictionary) -> void:
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
 	_offer_garden(offer_garden)
-	(garden_button if offer_garden else restart_button).grab_focus.call_deferred()
+	var first := garden_button if offer_garden else (menu_button if garden_done else restart_button)
+	first.grab_focus.call_deferred()
+
+## Complete with no rebirth waiting. A missing or unreadable save is not finished: Continue handles both.
+func _garden_finished() -> bool:
+	var garden := GardenChapter.peek()
+	return garden.save_error == OK and garden.chapter_complete and not garden.rebirth_pending
 
 ## Shows or hides the Garden button and closes the vertical focus ring around the visible buttons.
 func _offer_garden(offer: bool) -> void:

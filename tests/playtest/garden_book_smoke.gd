@@ -57,7 +57,7 @@ func _run() -> void:
 	await _test_garden_arena()
 	await _test_bad_saves()
 	await _test_veyr_replay_and_results()
-	_test_rebirth_hook()
+	await _test_rebirth_hook()
 	_restore_statics()
 	_wipe()
 	IsolatedUserConfig.end()
@@ -88,6 +88,8 @@ func _restore_statics() -> void:
 func _test_closed_by_default() -> void:
 	_check(not CampaignBook.GARDEN_OPEN and not CampaignBook.test_garden_open and not CampaignBook.garden_open(),
 		"the Garden is closed unless a test opens it")
+	_check(not CampaignBook.GARDEN_OPEN or not GardenChapter.rebirth_scene.is_empty(),
+		"an open Garden has its rebirth scene")
 	var writers: Array[String] = []
 	_find_writers("res://game", writers)
 	_check(writers.is_empty(), "no game script sets the test override %s" % str(writers))
@@ -307,9 +309,37 @@ func _test_rebirth_hook() -> void:
 	var shipped := GardenChapter.rebirth_scene
 	GardenChapter.rebirth_scene = ""
 	_check(GardenChapter.resume() == OK and GardenChapter.destination() == MAP_FOUR, "without a rebirth scene: the boss map")
+	var results := AshResultsScreen.new()
+	root.add_child(results)
+	_check(await _garden_offered(results), "a waiting rebirth is offered from Veyr Results")
+	var menu := await _menu()
+	menu._on_campaign()
+	_check(menu.garden_replay_button.disabled and not menu._chapter_ring.has(menu.garden_replay_button)
+		and not menu.garden_continue_button.disabled,
+		"a waiting rebirth cannot be replayed away")
 	GardenChapter.rebirth_scene = "res://rebirth.tscn"
+	_check(GardenChapter.resume() == OK, "the menu dropped the run; Continue reads it again")
 	_check(GardenChapter.destination() == "res://rebirth.tscn", "a pending rebirth goes to the G9 scene")
 	_check(GardenChapter.run.finish_rebirth() and GardenChapter.destination() == MAP_FOUR, "and only while pending")
+	_check(not await _garden_offered(results) and _focus() == results.menu_button
+		and results.restart_button.get_node(results.restart_button.focus_neighbor_top) == results.menu_button,
+		"a finished Garden has no Continue on Veyr Results")
+	menu._refresh_chapters()
+	_check(menu.garden_continue_button.disabled and not menu.garden_replay_button.disabled, "it is replayed from the chooser")
+	GardenChapter.save_path = "user://no_such_folder/garden.cfg"
+	_check(await _garden_offered(results), "no Garden save: offered")
+	GardenChapter.save_path = _veyr_path # Not a Garden save: reads as an unreadable one.
+	_check(await _garden_offered(results), "an unreadable Garden save: offered, Continue names the error")
+	GardenChapter.save_path = _save_path
+	_veyr_untouched("the Results looks")
+	results.free()
 	_check(GardenChapter.resume() == OK and GardenChapter.destination() == MAP_THREE
 		and GardenChapter.run.has_entitlement(Run.SEAL_II), "a finished chapter starts over and keeps Seal II")
 	GardenChapter.rebirth_scene = shipped
+
+## Shows Veyr's victory on a bare Results screen; true when it offers the Garden.
+func _garden_offered(results: AshResultsScreen) -> bool:
+	results.show_results({"outcome": "VICTORY", "chapter": VeyrChapter.ID})
+	for i in 3:
+		await process_frame
+	return results.garden_button.visible
