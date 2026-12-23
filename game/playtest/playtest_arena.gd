@@ -91,7 +91,7 @@ var tutorial: AshTutorialDirector
 ## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
 var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
-## Lancer and burster: loaded only for Endless and ENTER LAB, null everywhere else.
+## Newer kinds and the Endless line-ups: loaded only for Endless and ENTER LAB, null everywhere else.
 var _variety: EndlessVariety
 var _last_summary: Dictionary = {}
 var _last_safe := Vector3(0.0, 0.1, 0.0)
@@ -163,7 +163,9 @@ func _ready() -> void:
 		var director_script := load(DIRECTOR_SCRIPT) as GDScript
 		director = director_script.new()
 		add_child(director)
-		if encounter != null and _campaign_route == null and camera_rig != null:
+		# Ranged enemies hold fire off screen: the scored challenge and Endless.
+		var gated := encounter != null or (_variety != null and not PlaytestSession.is_lab())
+		if gated and _campaign_route == null and camera_rig != null:
 			director.set("ranged_view", camera_rig.is_in_logical_viewport)
 	selector = AshTargetSelector.new()
 	add_child(selector)
@@ -176,6 +178,11 @@ func _ready() -> void:
 	if _variety != null:
 		for kind: StringName in _variety.scenes:
 			_pool.prewarm(_variety.scenes[kind], 1 if PlaytestSession.is_lab() else _variety.pool_size(kind))
+		if not PlaytestSession.is_lab():
+			for kind: StringName in _variety.endless_scenes:
+				_pool.prewarm(_variety.endless_scenes[kind], _variety.pool_size(kind))
+			if _caster_scene != null:
+				_pool.prewarm(_caster_scene, _variety.pool_size(&"caster"))
 	player = player_scene.instantiate()
 	add_child(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
