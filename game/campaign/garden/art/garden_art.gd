@@ -92,12 +92,6 @@ func _light(geometry: Node3D) -> void:
 	sky.ambient_light_color = look.ambient
 	sky.ambient_light_energy = look.ambient_energy
 	# Linear tonemap: the warning colours must reach the screen as they are authored.
-	sky.glow_intensity = 0.5
-	sky.glow_strength = 0.9
-	sky.glow_hdr_threshold = 1.15
-	sky.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	sky.ssao_radius = 1.2
-	sky.ssao_intensity = 1.6
 	sky.fog_enabled = true
 	sky.fog_mode = Environment.FOG_MODE_DEPTH
 	sky.fog_light_color = look.fog
@@ -220,9 +214,7 @@ func _apply_quality() -> void:
 	_level = AshEnvQuality.level()
 	var sky: Environment = (get_node("ArenaEnvironment") as WorldEnvironment).environment
 	var preset := AshEnvQuality.preset()
-	# Glow and occlusion only at High: Veyr's maps have neither, and the Garden must not cost much more than they do.
-	sky.glow_enabled = _level == AshEnvQuality.HIGH
-	sky.ssao_enabled = _level == AshEnvQuality.HIGH
+	# No glow or ambient occlusion at any level: Veyr's maps have neither, and here they cost about 2 ms at High.
 	sky.volumetric_fog_enabled = bool(preset.volumetric_fog)
 	(get_node("Moonlight") as DirectionalLight3D).shadow_contact_shadows_allow = bool(preset.contact_shadows)
 	scenery.apply_quality(_level)
