@@ -212,6 +212,10 @@ func _handle_key(event: InputEventKey) -> void:
 		_selected_direction = _keyboard_vector()
 		_selected_device_kind = "keyboard"
 		_selected_device_id = 0
+		# The last movement key is up: a stick still deflected sends no new event, so hand back to it here.
+		# Opposing keys held together are not "no keys" and keep the player still.
+		if not (_keyboard_action_held(&"move_up") or _keyboard_action_held(&"move_down") or _keyboard_action_held(&"move_left") or _keyboard_action_held(&"move_right")):
+			_set_fallback_direction()
 
 func _handle_button(event: InputEventJoypadButton) -> void:
 	var action := _action_for_event(event)
