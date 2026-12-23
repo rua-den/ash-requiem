@@ -61,9 +61,18 @@ func _run() -> void:
 	_check(float(st["burn_s"]) > 2.0 and float(st["chill_s"]) == 0.0, "fire hit applies burn (%s)" % str(st))
 	var hp_after_hit := g.receiver.health
 	await _step(40)
-	_check(g.state != AshGrunt.State.HITSTUN or g.get_state_label() != "hitstun" or true, "burn ticking")
+	_check(g.receiver.health < hp_after_hit and g.status.is_burning(), "burn ticking")
+	_check(g.get_state_label() != "hitstun", "the opening hitstun is over while the burn still ticks")
 	var ticks_before := g.receiver.hit_count
-	await _step(190)
+	# Every later pulse is watched: none of them may flinch the grunt.
+	var pulses := 0
+	var flinched := false
+	for _i in 190:
+		var before := g.receiver.hit_count
+		await _step(1)
+		pulses += g.receiver.hit_count - before
+		flinched = flinched or g.get_state_label() == "hitstun"
+	_check(pulses > 0 and not flinched, "no hitstun during %d watched burn pulses" % pulses)
 	var burned := hp_after_hit - g.receiver.health
 	_check(absf(burned - 15.0) < 0.01, "burn total = dps x seconds (5 x 3 = 15, got %.3f)" % burned)
 	_check(float(g.get_status()["burn_s"]) == 0.0 and not g.status.is_burning(), "burn expired")

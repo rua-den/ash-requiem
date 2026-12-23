@@ -9,6 +9,7 @@ const MENU_SCENE := "res://game/ui/main_menu.tscn"
 const PAIRS: Array = [
 	["katana", "gauntlets"], ["katana", "twin_blades"], ["katana", "chain_whip"],
 	["gauntlets", "twin_blades"], ["gauntlets", "chain_whip"], ["twin_blades", "chain_whip"],
+	["katana", "bow"], ["gauntlets", "bow"], ["twin_blades", "bow"], ["chain_whip", "bow"],
 ]
 const IGNORE_TEXT: Array[String] = ["leaked at exit", "resources still in use", "PagedAllocator", "never freed", "Leaked instance dependency"]
 
@@ -814,6 +815,11 @@ func run_all() -> Dictionary:
 	PlaytestLogger.log_dir = "user://flow_sweep_logs_%s" % tag
 	DirAccess.remove_absolute(CharacterRegistry.config_path)
 	DirAccess.remove_absolute(WeaponRegistry.config_path)
+	var ids := WeaponRegistry.available_ids()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			_note("the sweep pairs %s with %s" % [ids[i], ids[j]], PAIRS.any(
+				func(pair: Array) -> bool: return pair.has(String(ids[i])) and pair.has(String(ids[j]))))
 	await run_play_mode_checks()
 	if options.get("full", false) and options.get("tag", "main") == "ronin":
 		await run_direct_arena()

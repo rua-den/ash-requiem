@@ -17,12 +17,20 @@ func _check(ok: bool, label: String) -> void:
 func _orphans() -> int:
 	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
-func _cycle(make: Callable) -> int:
+## With `self_freeing` the entry lives until the node has reclaimed itself (bounded), like a real arena entry.
+func _cycle(make: Callable, self_freeing := false) -> int:
 	var host := Node3D.new()
 	root.add_child(host)
-	host.add_child(make.call())
+	var entry: Node = make.call()
+	host.add_child(entry)
 	for i in 4:
 		await process_frame
+	if self_freeing:
+		for i in 120:
+			if not is_instance_valid(entry):
+				break
+			await process_frame
+		_check(not is_instance_valid(entry), "VFX warmup finished and freed itself")
 	host.queue_free()
 	for i in 3:
 		await process_frame
@@ -47,11 +55,12 @@ func _run() -> void:
 	_check(_orphans() == before, "AshBowMesh.build leaves no stray Node3D (%d -> %d)" % [before, _orphans()])
 	# Warmup (steam, sparks, bursts, weapon rigs): later entries add no orphans.
 	var make_warm := func() -> Node: return AshVfxWarmup.new()
-	await _cycle(make_warm)
-	var warm_base := await _cycle(make_warm)
+	await _cycle(make_warm, true)
+	var warm_base := await _cycle(make_warm, true)
 	for i in 3:
-		await _cycle(make_warm)
-	var warm_after := await _cycle(make_warm)
+		await _cycle(make_warm, true)
+	var warm_after := await _cycle(make_warm, true)
+	_check(warm_base > before, "a finished warmup leaves its pooled nodes parked (%d -> %d)" % [before, warm_base])
 	_check(warm_after == warm_base, "VFX warmup entries leave the orphan count flat (%d -> %d)" % [warm_base, warm_after])
 	IsolatedUserConfig.end()
 	print("ORPHAN_LEAK_SMOKE failures=%d %s" % [_failures.size(), str(_failures)])
