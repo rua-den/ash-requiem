@@ -4,7 +4,9 @@ extends AshTargetCandidate
 ## P1 the low arc (with a return sweep from the second one), P2 adds held arrows, P3 adds the still zone. Health stops
 ## at each gate (see AshGardenKagariReceiver); there her attack, arrows and zone go, she is immune behind a warning ring
 ## and then opens the new phase with its signature attack. At zero she is subdued, not killed. Nothing she does holds
-## or freezes Kane. Every timer counts delta x 60; hitstop holds her and her sweep.
+## or freezes Kane. Every timer counts delta x 60; hitstop holds her and her sweep. Picking an attack with Kane at
+## point blank, she hops clear first: the arc's inner radius and the ground ahead of her nocks are safe to step into, not
+## to stand in.
 ##
 ## Using her (the route): setup(player, null, stable_id, 0.0, court.point("09_center")), add_child, put her on the
 ## court floor, add her to the player's targets, connect `subdued`, then begin().
@@ -18,7 +20,7 @@ signal attack_started(attack: StringName)
 ## Her opening is over and she is free again (her arrows or zone may still be out).
 signal attack_finished(attack: StringName)
 
-enum State { IDLE, WINDUP, FIRING, RECOVERY, GATE, SUBDUED }
+enum State { IDLE, HOP, WINDUP, FIRING, RECOVERY, GATE, SUBDUED }
 
 const ATTACKS: Array[StringName] = [&"low_arc", &"held_arrows", &"still_zone"]
 ## Her turn order per phase. The first of each is the signature she opens it with.
@@ -34,6 +36,11 @@ const KNEEL_TICKS := 60.0
 const FALL_HEIGHT_M := 5.0
 const FALL_SPREAD_M := 6.0
 const HURT_LAYER := 16
+const WORLD_MASK := 1
+const CHEST_M := 0.82
+## Half the width of the way a hop must find clear, and how many movable bodies a probe may pass through.
+const HOP_HALF_WIDTH_M := 0.4
+const PROBE_RETRIES := 4
 ## The lanes of a volley still being drawn.
 const PREVIEW_GROUP := &"garden_lane_previews"
 
@@ -77,6 +84,8 @@ var _pose := &"idle"
 var _arcs := 0
 var _returning := false
 var _sweeping_back := false
+var _hop_from := Vector3.ZERO
+var _hop_to := Vector3.ZERO
 var _intro_left := 0.0
 var _entry_arrow: AshGardenArrow
 var _bar: AshEnemyBar
@@ -146,13 +155,15 @@ func get_state_label() -> String:
 			return "gate"
 		State.IDLE:
 			return "idle"
+		State.HOP:
+			return "hop:%s" % attack
 		State.RECOVERY:
 			return "recovery"
 	return "%s:%s" % ["windup" if state == State.WINDUP else "firing", attack]
 
 # ---- orders ------------------------------------------------------------------
 
-## Starts `name` now if she is idle. One still zone at a time.
+## Starts `name` now if she is idle (after a hop when Kane is at point blank). One still zone at a time.
 func perform(p_name: StringName) -> bool:
 	if state != State.IDLE or not ATTACKS.has(p_name) or _player_position() == null:
 		return false
@@ -160,12 +171,28 @@ func perform(p_name: StringName) -> bool:
 		return false
 	_note_home()
 	attack = p_name
+	_walked = 0.0
+	var at := _player_position() as Vector3
+	var to_kane := Vector2(at.x - global_position.x, at.z - global_position.z)
+	var spot := _hop_spot(at) if to_kane.length() < tuning.low_arc.inner_radius_m else Vector3.INF
+	if spot.is_finite():
+		state = State.HOP
+		_ticks = 0.0
+		_hop_from = global_position
+		_hop_to = spot
+		presence.dust(get_parent(), _hop_from)
+	else:
+		_open_attack()
+	attack_started.emit(p_name)
+	return true
+
+## The attack itself, aimed from where she now stands.
+func _open_attack() -> void:
 	state = State.WINDUP
 	_ticks = 0.0
-	_walked = 0.0
 	_shots = 0
 	_face_player()
-	match p_name:
+	match attack:
 		&"low_arc":
 			_arcs += 1
 			_returning = _arcs >= 2
@@ -178,8 +205,74 @@ func perform(p_name: StringName) -> bool:
 				_add_lane(_nock(signf(degrees) * tuning.volley_nock_spread_m), dir)
 		&"still_zone":
 			_start_zone()
-	attack_started.emit(p_name)
+
+## Where a hop from here would land, INF when nowhere will do: straight back, else turned toward the open side, else
+## over Kane.
+func _hop_spot(kane: Vector3) -> Vector3:
+	var away := global_position - kane
+	away.y = 0.0
+	if away.length() < 0.05:
+		away = _arena_center - kane
+		away.y = 0.0
+	away = AshGardenShape.flat_dir(away)
+	for turn in tuning.hop_turns_degrees:
+		var spots: Array[Vector3] = []
+		for side: float in [1.0, -1.0]:
+			var spot := kane + away.rotated(Vector3.UP, deg_to_rad(turn * side)) * tuning.hop_distance_m
+			spot.y = global_position.y
+			spots.append(spot)
+		if spots[1].distance_squared_to(_arena_center) < spots[0].distance_squared_to(_arena_center):
+			spots.reverse()
+		for spot in spots:
+			if _on_floor_area(spot) and _way_clear(global_position, spot):
+				return spot
+	return Vector3.INF
+
+func _on_floor_area(spot: Vector3) -> bool:
+	var reach := tuning.arena_half_m - tuning.hop_wall_margin_m
+	if absf(spot.x - _arena_center.x) > reach or absf(spot.z - _arena_center.z) > reach:
+		return false
+	return _arena_radius <= 0.0 or (absf(spot.x) <= _arena_radius and absf(spot.z) <= _arena_radius)
+
+## Floor under the landing, and no wall or prop across the way or within the margin past it.
+func _way_clear(from: Vector3, to: Vector3) -> bool:
+	if _probe(to + Vector3.UP * 0.46, to + Vector3.DOWN * 0.51).is_empty():
+		return false
+	var dir := AshGardenShape.flat_dir(to - from)
+	var side := dir.cross(Vector3.UP)
+	for offset: float in [-HOP_HALF_WIDTH_M, 0.0, HOP_HALF_WIDTH_M]:
+		var start := from + side * offset + Vector3.UP * CHEST_M
+		var end := to + side * offset + dir * tuning.hop_wall_margin_m + Vector3.UP * CHEST_M
+		if not _probe(start, end).is_empty():
+			return false
 	return true
+
+## The first piece of static geometry on the segment, {} if none. Bodies that move (Kane, enemies) are passed.
+func _probe(from: Vector3, to: Vector3) -> Dictionary:
+	var passed: Array[RID] = []
+	for attempt in PROBE_RETRIES:
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, passed))
+		if hit.is_empty() or hit.collider is StaticBody3D:
+			return hit
+		passed.append(hit.rid)
+	return {}
+
+func _hop(delta: float) -> void:
+	var at: Variant = _player_position()
+	if at == null:
+		_end_attack()
+		return
+	var share := clampf(_ticks / tuning.hop_ticks, 0.0, 1.0)
+	global_position = _hop_from.lerp(_hop_to, smoothstep(0.0, 1.0, share))
+	var to := (at as Vector3) - global_position
+	to.y = 0.0
+	AshEnemyMotion.face(self, AshGardenShape.flat_dir(to), delta, tuning.turn_rate)
+	_pose = &"hop"
+	if AshGardenClock.reached(_ticks, tuning.hop_ticks):
+		global_position = _hop_to
+		presence.dust(get_parent(), _hop_to)
+		_pose = &"idle"
+		_open_attack()
 
 ## Turn to Kane where Kane stands now. What is aimed from here stays aimed here.
 func _face_player() -> void:
@@ -191,6 +284,8 @@ func _start_sweep(warn_ticks: float) -> void:
 	_ticks = 0.0
 	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_ticks)
 	arc.auto_step = false
+	if _sweeping_back:
+		presence.mark_return(arc, tuning.low_arc)
 
 ## Her entry: she speaks, and one arrow flies at Kane, stops short of Kane's face and hangs. She waits with it, then fights.
 func begin() -> void:
@@ -273,6 +368,7 @@ func _end_attack() -> void:
 		_ticks = 0.0
 	_rest = 0.0
 	_clear_previews()
+	_land()
 	telegraph.visible = false
 	if finished != &"":
 		attack_finished.emit(finished)
@@ -349,6 +445,8 @@ func _physics_process(delta: float) -> void:
 	if is_entering():
 		_entry(step_ticks)
 	match state:
+		State.HOP:
+			_hop(delta)
 		State.IDLE:
 			_idle(delta, step_ticks)
 		State.WINDUP:
@@ -465,6 +563,7 @@ func _windup() -> void:
 			telegraph.set_progress(arc.age_ticks / maxf(arc.warn_ticks, 1.0), cue)
 			if arc.phase != AshGardenLowArc.Phase.WARN:
 				telegraph.set_strike()
+				presence.clear_return_mark(arc)
 				if _returning and not _sweeping_back and _player_position() != null:
 					_sweeping_back = true
 					_spent_arc = arc
@@ -530,7 +629,17 @@ func _present() -> void:
 			progress = _ticks / tuning.volley_draw_ticks if state == State.WINDUP else 1.0
 		&"cast":
 			progress = _ticks / tuning.zone.warn_ticks
+		&"hop":
+			progress = _ticks / tuning.hop_ticks
 	body.present(_pose, progress)
+	if state == State.HOP:
+		($Body as Node3D).position.y = sin(PI * clampf(progress, 0.0, 1.0)) * tuning.hop_height_m
+	else:
+		_land()
+
+## The model back on the floor (a hop may be cut short by a gate, the end or a retry).
+func _land() -> void:
+	($Body as Node3D).position.y = 0.0
 
 # ---- the volleys -------------------------------------------------------------
 

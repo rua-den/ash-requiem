@@ -48,6 +48,9 @@ func _run() -> void:
 	await _sweep_answers()
 	await _true_issen()
 	await _return_sweep()
+	await _hop()
+	_hop_room()
+	await _hop_cut_short()
 	await _volley()
 	await _volley_answers()
 	await _deflect()
@@ -307,6 +310,8 @@ func _return_sweep() -> void:
 	_room.place_player(_at(-5.0, 3.0), Vector3.FORWARD)
 	await _struck(first)
 	var second := _boss.arc
+	var mark := second.get_node_or_null("ReturnMark") as Node3D
+	_check(first.get_node_or_null("ReturnMark") == null and mark != null and mark.visible, "only the return sweep wears its arrowheads")
 	_check(second != first and second.warn_ticks == 30.0 and second.facing.dot(Vector3.BACK) > 0.95 and _boss.state == State.WINDUP,
 		"the second sweep returns at Kane with 30 ticks (%.0f, %s)" % [second.warn_ticks, str(second.facing)])
 	await _struck(second)
@@ -355,6 +360,128 @@ func _return_sweep() -> void:
 	await _struck(second)
 	_key(KEY_L, false)
 	_check(opened.ends_with("guard") and second.outcome.ends_with("guard") and _player.health > health - 16.0, "each can be guarded (%s, %s)" % [opened, second.outcome])
+
+
+# ---- the hop out of point blank ----------------------------------------------
+
+func _lift() -> float:
+	return (_boss.get_node("Body") as Node3D).position.y
+
+
+func _flat_gap(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _hop() -> void:
+	await _stage(1.6)
+	_boss.perform(&"low_arc")
+	_check(_boss.state == State.WINDUP, "with Kane outside the inner radius she does not hop")
+	await _stage(0.8)
+	var kane: Vector3 = _player.motor.global_position
+	var health: float = _player.health
+	var accepted := _boss.perform(&"low_arc")
+	_check(accepted and _boss.get_state_label() == "hop:low_arc" and _boss.arc == null, "at point blank she hops first (%s)" % _boss.get_state_label())
+	await _frames(8)
+	var held := _boss.global_position
+	var up := _lift()
+	paused = true
+	await _frames(20)
+	paused = false
+	_check(up > 0.4 and _boss.global_position == held and _lift() == up, "pause holds the hop in the air (%.2f m up)" % up)
+	_boss.receiver.apply_damage({"damage": 20.0})
+	await _frames(1)
+	_check(_boss.receiver.health == _tuning.max_health - 20.0 and _boss.state == State.HOP, "she can be hit on the way and does not stop")
+	var rest: int = await _until(func() -> bool: return _boss.state != State.HOP, 60)
+	var away := _flat_gap(_boss.global_position, kane)
+	_check(absi(9 + rest - 20) <= 2 and _boss.state == State.WINDUP and is_instance_valid(_boss.arc) and _lift() == 0.0 and away > 2.7 and away < 3.3,
+		"20 ticks later she is %.1f m off and winding up (%d)" % [away, 9 + rest])
+	_check(_player.health == health, "the hop harms nobody")
+	# The warning's answer is still there: a late reaction, then in.
+	var arc := _boss.arc
+	await _frames(21)
+	await _walk(AshGardenShape.flat_dir(_boss.global_position - _player.motor.global_position), func() -> bool: return _from_boss() < 1.1, 30)
+	await _struck(arc)
+	_check(arc.outcome == "miss" and _player.health == health, "stepping inside after the warning still answers it (%s, %.1f m)" % [arc.outcome, _from_boss()])
+	# Followed to point blank mid-hop, she attacks anyway: one hop for each attack. Slow motion stretches it.
+	await _stage(0.8)
+	Engine.time_scale = 0.25
+	_boss.perform(&"held_arrows")
+	await _frames(20)
+	_room.place_player(_boss._hop_to + Vector3(0.6, 0.0, 0.0), Vector3.LEFT)
+	rest = await _until(func() -> bool: return _boss.state != State.HOP, 200)
+	Engine.time_scale = 1.0
+	_check(absi(20 + rest - 80) <= 4, "at time_scale 0.25 the hop takes four times the frames (%d)" % (20 + rest))
+	_check(_boss.state == State.WINDUP and _previews().size() == 3 and _started == [&"held_arrows"],
+		"and then draws where it landed, without hopping again (%s)" % _boss.get_state_label())
+
+
+## From anywhere on the court, whichever side Kane crowds her: the landing is on the floor, 3 m from Kane, and nothing
+## stands in the way. Corners and walls included.
+func _hop_room() -> void:
+	_release()
+	_boss.reset_fight()
+	var space := _boss.get_world_3d().direct_space_state
+	var tried := 0
+	var wrong: Array[String] = []
+	var spots: Array[Vector2] = []
+	for x: float in [-11.3, -8.0, -4.0, 0.0, 4.0, 8.0, 11.3]:
+		for z: float in [-11.3, -8.0, -4.0, 0.0, 4.0, 8.0, 11.3]:
+			spots.append(Vector2(x, z))
+	for spot in spots:
+		var her := _at(spot.x, spot.y)
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(her + Vector3.UP * 4.0, her + Vector3.UP * 0.3, 1)).is_empty():
+			continue  # a prop stands there
+		for turn in 8:
+			var kane := her + Vector3.RIGHT.rotated(Vector3.UP, TAU * turn / 8.0) * 0.9
+			if absf(kane.x - _room.center.x) > 11.6 or absf(kane.z - _room.center.z) > 11.6:
+				continue
+			_boss.global_position = her
+			var land := _boss._hop_spot(kane)
+			tried += 1
+			var good := land.is_finite() and absf(land.x - _room.center.x) <= 11.21 and absf(land.z - _room.center.z) <= 11.21 \
+				and absf(_flat_gap(land, kane) - 3.0) < 0.05 and _flat_gap(land, her) > 1.0 \
+				and space.intersect_ray(PhysicsRayQueryParameters3D.create(her + Vector3.UP * 0.8, land + Vector3.UP * 0.8, 1, [_player.motor.get_rid()])).is_empty()
+			if not good:
+				wrong.append("%s/%d" % [str(spot), turn * 45])
+	_check(tried > 250 and wrong.is_empty(), "%d crowded spots, corners included, all have a landing inside and clear %s" % [tried, str(wrong.slice(0, 4))])
+	# A wall right behind her: she goes another way.
+	_boss.global_position = _at(0.0, 0.0)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 3.0, 3.0)
+	shape.shape = box
+	wall.add_child(shape)
+	_room.add_child(wall)
+	wall.global_position = _at(-1.2, 0.0) + Vector3.UP * 1.5
+	wall.force_update_transform()
+	PhysicsServer3D.body_set_state(wall.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, wall.global_transform)
+	var round := _boss._hop_spot(_at(0.9, 0.0))
+	_check(round.is_finite() and round.x - _room.center.x > -0.7, "a wall behind her turns the hop aside (%s)" % str(round - _room.center))
+	wall.free()
+
+
+## A gate, the end and a retry in mid-air: down on the floor, nothing started, nothing left.
+func _hop_cut_short() -> void:
+	for spec: Array in [["gate", 1], ["defeat", 3], ["retry", 1]]:
+		await _stage(0.8)
+		if spec[1] == 3:
+			_open_phase(3)
+		_boss.perform(&"low_arc")
+		await _frames(8)
+		var mid := _boss.state == State.HOP and _lift() > 0.4
+		if spec[0] == "retry":
+			_boss.reset_fight()
+		else:
+			_boss.receiver.apply_damage({"damage": 9999.0})
+		await _frames(1)
+		var at := _boss.global_position
+		var want: int = {"gate": State.GATE, "defeat": State.SUBDUED, "retry": State.IDLE}[spec[0]]
+		var down := _lift() == 0.0
+		await _frames(30)
+		_check(mid and down and _boss.state == want and _boss.arc == null and _leftovers() == 0 and (spec[0] == "gate" or _boss.global_position == at),
+			"%s mid-hop: on the floor, no sweep follows (%s)" % [spec[0], _boss.get_state_label()])
+	_check(_boss.presence._puffs.is_empty(), "the hop's dust does not stay")
 
 
 # ---- the held arrows ---------------------------------------------------------
