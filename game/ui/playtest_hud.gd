@@ -470,7 +470,7 @@ func _ready() -> void:
 func refresh_controls() -> void:
 	_shown_revision = InputSettings.revision
 	_hint.text = AshUiTheme.spaced("%s controls" % help_keys_text())
-	death_label.text = "YOU DIED\n%s or START to restart" % InputSettings.get_binding_text("restart") if PlaytestSession.is_training() else "YOU DIED"
+	death_label.text = "YOU DIED\n%s to restart" % action_label("restart") if PlaytestSession.is_training() else "YOU DIED"
 
 func _process(delta: float) -> void:
 	_update_soul_hints(delta)

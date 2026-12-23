@@ -102,6 +102,22 @@ func _run() -> void:
 	hud.show_controls_hint()
 	checks["strip returns when panel closed"] = hud.controls_hint.is_visible_in_tree() and hud.controls_hint.modulate.a > 0.9
 
+	# Training death text names the bound pad button and follows a remap (the pad restart does).
+	var mode_before := PlaytestSession.mode
+	var pad_before := InputSettings.current_pad("restart")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	InputSettings.set_pad_binding("restart", JOY_BUTTON_PADDLE1)
+	hud._process(0.016)
+	var bound := hud.action_label("restart") as String
+	checks["death text names the bound pad restart"] = hud.death_label.text == "YOU DIED\n%s to restart" % bound and bound.contains("Pad ")
+	checks["death text has no hard-coded START"] = not hud.death_label.text.contains("START")
+	InputSettings.set_pad_binding("restart", JOY_BUTTON_PADDLE2)
+	hud._process(0.016)
+	checks["death text follows a pad remap"] = hud.action_label("restart") != bound and hud.death_label.text.contains(hud.action_label("restart"))
+	if pad_before.begins_with("b"):
+		InputSettings.set_pad_binding("restart", int(pad_before.substr(1)))
+	PlaytestSession.mode = mode_before
+
 	var fails := 0
 	for name in checks:
 		if checks[name]:
