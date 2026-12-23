@@ -7,6 +7,12 @@ extends Node
 signal absorbed(souls: int, heal: float)
 signal absorb_started
 signal absorb_lost(reason: String)
+## Telemetry only (playtest log): nothing in combat listens to these.
+signal soul_dropped(soul_id: int, value: int, enemy_id: int, live: int)
+## `cause` is "timeout" or "cap" (evicted by a newer soul).
+signal soul_expired(soul_id: int, cause: String, live: int)
+## A fresh absorb press that started nothing: "absorbing", "busy" or "no_soul".
+signal absorb_refused(reason: String)
 
 const TUNING_PATH := "res://game/souls/soul_tuning.tres"
 const EDGE_WINDOW_TICKS := 8
@@ -36,7 +42,12 @@ func on_enemy_died(enemy: Node3D) -> void:
 	enemy.remove_meta(&"chain_pulled")
 	enemy.remove_meta(&"issen_kill")
 	var lifetime_bonus := rules.tuning.chain_pull_soul_lifetime_ticks if pulled else 0
-	rules.spawn(enemy.global_position, rules.value_for(enemy is AshElite), tick, lifetime_bonus, issen_kill)
+	var value := rules.value_for(enemy is AshElite)
+	var before := _grounded_ids()
+	var id := rules.spawn(enemy.global_position, value, tick, lifetime_bonus, issen_kill)
+	var enemy_id: Variant = enemy.get("stable_id")
+	soul_dropped.emit(id, value, int(enemy_id) if enemy_id != null else -1, rules.souls.size())
+	_report_gone(before, [], "cap")
 	_sync_pickups()
 
 func _physics_process(_delta: float) -> void:
@@ -52,7 +63,13 @@ func _physics_process(_delta: float) -> void:
 	while not collector.consume_edge(&"absorb_souls", "pressed", now - EDGE_WINDOW_TICKS, now).is_empty():
 		pressed = true
 	var held: bool = collector.get_held(&"absorb_souls")
-	var result := rules.step(tick, motor.global_position, pressed, held, _can_act(rules.absorbing))
+	var was_absorbing := rules.absorbing
+	var can_act := _can_act(was_absorbing)
+	var grounded := _grounded_ids()
+	var result := rules.step(tick, motor.global_position, pressed, held, can_act)
+	_report_gone(grounded, result["ids"], "timeout")
+	if pressed and String(result["event"]) != "started":
+		absorb_refused.emit("absorbing" if was_absorbing else ("busy" if not can_act else "no_soul"))
 	match String(result["event"]):
 		"started":
 			absorb_started.emit()
@@ -63,6 +80,25 @@ func _physics_process(_delta: float) -> void:
 		absorbed.emit(int(result["souls"]), float(result["heal"]))
 	_set_rooted(rules.absorbing)
 	_sync_pickups(motor.global_position)
+
+## Ids of souls still on the ground: the only ones the rules can expire or evict.
+func _grounded_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for soul in rules.souls:
+		if int(soul["arrive_tick"]) < 0:
+			ids.append(int(soul["id"]))
+	return ids
+
+## Reports the grounded souls of `before` that are gone and were not collected (`arrived`).
+func _report_gone(before: Array[int], arrived: Array, cause: String) -> void:
+	if before.is_empty():
+		return
+	var live: Dictionary = {}
+	for soul in rules.souls:
+		live[int(soul["id"])] = true
+	for id in before:
+		if not live.has(id) and not arrived.has(id):
+			soul_expired.emit(id, cause, rules.souls.size())
 
 func _can_act(was_absorbing: bool) -> bool:
 	if player == null or bool(player.call("is_dead")):

@@ -50,7 +50,14 @@ func _key(code: Key, down: bool) -> void:
 	event.pressed = down
 	Input.parse_input_event(event)
 
+## Rows are batched: write the live logger's buffer out before reading. The periodic flush itself is proven by
+## the hard-stopped child, which never calls this.
+func _flush_live() -> void:
+	if PlaytestLogger._live != null and is_instance_valid(PlaytestLogger._live):
+		PlaytestLogger._live.flush_now(false)
+
 func _rows(path: String) -> Array[Dictionary]:
+	_flush_live()
 	var data: Array[Dictionary] = []
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file != null:
@@ -271,6 +278,12 @@ func _abrupt_child(fixture: String) -> void:
 		quit(2)
 		return
 	logger._write({"event": "aerial", "kind": "jump", "weapon": "katana"})
+	# No explicit flush: the parent is only signaled once the periodic batch made the row visible on disk.
+	var repo_path := PlaytestLogger.repo_checkout_fixture.path_join(logger.repo_log_path)
+	var deadline := Time.get_ticks_msec() + 8000
+	while not FileAccess.get_file_as_string(repo_path).contains("\"jump\"") and Time.get_ticks_msec() < deadline:
+		await process_frame
+		OS.delay_msec(5)
 	var marker := FileAccess.open(fixture.path_join("child_ready"), FileAccess.WRITE)
 	marker.store_line(logger.repo_log_path)
 	marker.close()
@@ -396,6 +409,7 @@ func _run() -> void:
 	}})
 	logger._write({"event": "future_user_event", "private": "DO_NOT_SHARE"})
 	logger._write({"event": "key", "key": "NON_GAME_PHYSICAL_KEY", "action": "", "down": true})
+	_flush_live()
 	var before := FileAccess.get_file_as_string(first_path)
 	var rows := _rows(first_path)
 	var jump := false
@@ -465,9 +479,8 @@ func _run() -> void:
 	root.add_child(short_read)
 	_check(short_read._repo_file != null and short_read.repo_log_error.is_empty(), "independent header readback confirms initial logging")
 	short_read._repo_expected_bytes += 1 # Model a flush that reported no error but left fewer bytes visible.
-	short_read._repo_verify_at_ms = 0
 	short_read._write({"event": "aerial", "kind": "jump"})
-	short_read._file.flush()
+	short_read._write({"event": "pause"}) # a flush that verifies
 	_check(short_read._repo_file == null and short_read.repo_log_error.contains("could not be verified")
 		and FileAccess.get_file_as_string(short_read.log_path).contains("jump"),
 		"short readback disables only the repo sink and keeps the private log running")
