@@ -27,6 +27,26 @@ func _write_raw(text: String) -> void:
 	f.store_string(text)
 	f.close()
 
+## A board that could not be written claims no place and no NEW BEST, whether saved at once or deferred.
+func _check_failed_save() -> void:
+	_wipe()
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	var blocked := "user://records_blocked.cfg"
+	DirAccess.make_dir_recursive_absolute(blocked) # a directory cannot be written as a file
+	RunRecords.config_path = blocked
+	for deferred in [false, true]:
+		var settlement := RunSettlement.new(null, null, null)
+		settlement.defer_writes = deferred
+		var victory := {"outcome": "VICTORY", "rank": "A", "time": 95.0, "kills": 20}
+		settlement.add_defeat_context(victory, 3)
+		settlement.flush_writes()
+		var record: Dictionary = victory.get("record", {})
+		_check(record.get("is_new_best") == false and int(record.get("place", -1)) == 0 and (record.get("best", {"x": 1}) as Dictionary).is_empty(),
+			"a failed %s save shows no new best: %s" % ["deferred" if deferred else "direct", record])
+	DirAccess.remove_absolute(blocked)
+	RunRecords.config_path = PATH
+
 func _run() -> void:
 	IsolatedUserConfig.begin("run_records")
 	RunRecords.config_path = PATH
@@ -39,6 +59,7 @@ func _run() -> void:
 	_check_summary_numbers()
 	_check_settlement()
 	_check_lab_revision()
+	_check_failed_save()
 	await _check_results_screen()
 	_wipe()
 	RunRecords.config_path = RunRecords.DEFAULT_PATH
