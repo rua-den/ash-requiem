@@ -30,7 +30,7 @@ Revision: `main` `b211a5d`.
 
 ### Style farming (`style_farming_smoke`)
 
-Loop rule (numbers in `StyleConfig`): a scoring action (one per attack however many enemies or hit windows it has; kills and precision events excluded) is predictable when it repeats the previous one, or when the step from the previous action to it is among the last 4 steps between different actions. With 5 of the last 6 predictable, play is a loop (one move, or a chain of up to 4 moves): gains are scaled by 0.65, they stop at 700 points (mid A) and points above that drain at 150 per second. A Perfect Guard or Issen is never scaled or capped and lifts the loop state until the next action. `reset()` and decay back to rank D clear the memory.
+Loop rule (numbers in `StyleConfig`): a scoring action (one per attack however many enemies or hit windows it has; kills and precision events excluded) is predictable when it repeats the previous one, or when the step from the previous action to it is among the last 4 steps between different actions. With 5 of the last 6 predictable, play is a loop (one move, or a chain of up to 4 moves): gains are scaled by 0.40 (0.65 before the retune at the end of this report), they stop at 700 points (mid A) and points above that drain at 150 per second. A Perfect Guard or Issen is never scaled or capped and lifts the loop state until the next action. `reset()` and decay back to rank D clear the memory.
 
 Scripted StyleMeter streams, 3 minutes each, one event every 0.5 s:
 

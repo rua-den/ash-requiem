@@ -35,9 +35,9 @@ The physical standard-gamepad procedure reserved as P2-F02-T13 is now mandatory 
 
 - Dodge rhythm rule: it also applies in the tutorial, and two evasive dodges within 1.5 s make a well-timed third press a plain dodge.
 - Style loop rule: free mixing of only three moves may sometimes count as a loop (reasoned, not measured).
-- A reused enemy body keeps the previous life's farming penalty (R-5-06). Fix it together with a Style retune: alone it drops varied play to 1.10x to 1.23x of one repeated button, and the test requires 1.4x.
-- No signal for a soul that drops or expires uncollected, or for a refused absorb press, so the playtest log cannot show them.
-- Display settings are written on Apply: killing the game during the 10 s countdown keeps unconfirmed values.
+- **Fixed in `87655ab`, with the Style retune.** A reused enemy body keeps the previous life's farming penalty (R-5-06). Fix it together with a Style retune: alone it drops varied play to 1.10x to 1.23x of one repeated button, and the test requires 1.4x.
+- **Fixed in `99eef27`.** No signal for a soul that drops or expires uncollected, or for a refused absorb press, so the playtest log cannot show them.
+- **Fixed in `6f7497f`.** Display settings are written on Apply: killing the game during the 10 s countdown keeps unconfirmed values.
 
 ## Idea template
 

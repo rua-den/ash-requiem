@@ -64,7 +64,7 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | R-7-03, R-7-04 | Skin validation and chain poses name concrete models and actions (house rule) | `skin_registry.gd:162-180`, `skeletal_animator.gd:52` |
 | R-7-05 | The ward's visual node owns its lifetime and area (house rule) | `game/characters/kits/kagari_kit.gd:28-45` |
 | R-8-03 | **Fixed in `5195542`.** Applying display settings twice before Keep overwrites the rollback; closing the screen keeps them. Review: MAJOR `[owner]` | `game/ui/controls_menu.gd:768-774`, `:623` |
-| R-8-03b | Display settings are written on Apply, so killing the process during the 10 s countdown keeps unconfirmed values | `game/ui/controls_menu.gd` `_on_apply_display` |
+| R-8-03b | **Fixed in `6f7497f`.** Display settings are written on Apply, so killing the process during the 10 s countdown keeps unconfirmed values | `game/ui/controls_menu.gd` `_on_apply_display` |
 | R-8-06 | **Fixed in `8119a60`.** Malformed display values in the settings file raise script errors | `game/settings/game_settings.gd:162`, `:180`, `:190` |
 | R-8-07 | **Fixed in `fbdec9f`.** Effects segmented buttons can show a different level from the saved one after keyboard confirm (not re-probed) | `game/ui/controls_menu.gd:476-498` |
 | R-8-08 | **Fixed in `f17fcff`.** A literal J still confirms the loadout picker after rebinding | `game/ui/loadout_picker.gd:781` |
@@ -72,10 +72,10 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | R-9-02 | **Fixed in `2f6732e`.** Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
 | BL-cape | The cape seam may move vertices up to 0.8 m and the cloth has no `extra_cull_margin`; it could pop at a screen edge (reasoned, not reproduced) | `game/characters/models/quaternius_armor/armor_cloth.gd` |
 | BL-whip | **Fixed in `8b4d758`.** Armory in-hand view: the chain whip needed a wide frame, so the fighter was tiny. The far end of the chain now leaves the frame | `game/ui/armory/armory_stage.gd` |
-| BL-hitch | 15 hitches (worst 134 ms) in the owner Campaign run of 2026-12-23 14:40, none in the run before it (cause unknown) | playtest log |
-| BL-fork | Steady Draw shows the same effect line for Fork A and Fork B although they change different draw levels | `game/ui/skill_tree/skill_tree_screen.gd` |
+| BL-hitch | 15 hitches (worst 134 ms) in the owner Campaign run of 2026-12-23 14:40, none in the run before it. Cause unknown: the two worst came with no enemy alive, so combat code is unlikely. Since `99eef27` each `hitch` row carries logger time, physics ticks and new shader pipelines; decide from the next log | playtest log |
+| BL-fork | **Fixed in `6f7497f`.** Steady Draw shows the same effect line for Fork A and Fork B although they change different draw levels | `game/ui/skill_tree/skill_tree_screen.gd` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
-| ST-court | Campaign: three falls in a row at the court's west edge in one owner run (not reproduced) | [STATUS](../STATUS.md) |
+| ST-court | **Fixed in `b7bddcb`.** Campaign: three falls in a row at the court's west edge in one owner run. The player landed on the parapet and the respawn point was saved there | [STATUS](../STATUS.md) |
 
 ### Telemetry, persistence, records
 
