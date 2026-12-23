@@ -84,6 +84,10 @@ const HEAVY_SPIN := ["2H_Melee_Attack_Spin", 0.49, 0.90]
 const SLICE_2H := ["2H_Melee_Attack_Slice", 0.36, 0.75]
 const SPINNING := ["2H_Melee_Attack_Spinning", 0.40, 0.95]
 const LIGHT_CYCLE := [SLICE_H, SLICE_D, CHOP, STAB]
+## Bare-fist openers. The pack only throws Punch_A with the right hand, so the left jab is its mirror image (setup).
+const CROSS_PUNCH := ["Unarmed_Melee_Attack_Punch_A", 0.32, 0.70]
+const JAB_PUNCH := ["Unarmed_Jab_L", 0.32, 0.70]
+const PUNCH_CLIPS := {&"jab": JAB_PUNCH, &"cross": CROSS_PUNCH}
 const ACTION_CLIPS := {
 	&"light_opener": SLICE_H, &"light_follow": SLICE_D, &"light_finish": CHOP,
 	&"heavy_neutral": HEAVY_CHOP, &"heavy_finish": HEAVY_SPIN, &"dash_attack": STAB,
@@ -127,10 +131,34 @@ func setup(player: AnimationPlayer, owner_player: Node) -> void:
 			# Imported clips are shared; a no-op write can invalidate another rig's pose cache.
 			if animation.loop_mode != Animation.LOOP_LINEAR:
 				animation.loop_mode = Animation.LOOP_LINEAR
+	_install_left_jab()
 	_attach_pose_layer()
 	if _player != null and _player.has_signal("landed"):
 		_player.connect("landed", _on_landed)
 	_play(IDLE, K_IDLE, 1.0)
+
+func _install_left_jab() -> void:
+	if animation_player.has_animation(CROSS_PUNCH[0]) and not animation_player.has_animation(JAB_PUNCH[0]):
+		animation_player.get_animation_library(&"").add_animation(JAB_PUNCH[0], _mirrored(animation_player.get_animation(CROSS_PUNCH[0])))
+
+## Left/right mirror of a clip on a symmetric rig whose sided bones end in ".l" / ".r".
+static func _mirrored(source: Animation) -> Animation:
+	var clip := source.duplicate(true) as Animation
+	for track in clip.get_track_count():
+		var path := String(clip.track_get_path(track))
+		if path.ends_with(".l"):
+			clip.track_set_path(track, NodePath(path.left(-2) + ".r"))
+		elif path.ends_with(".r"):
+			clip.track_set_path(track, NodePath(path.left(-2) + ".l"))
+		for key in clip.track_get_key_count(track):
+			match clip.track_get_type(track):
+				Animation.TYPE_POSITION_3D:
+					var p: Vector3 = clip.track_get_key_value(track, key)
+					clip.track_set_key_value(track, key, Vector3(-p.x, p.y, p.z))
+				Animation.TYPE_ROTATION_3D:
+					var q: Quaternion = clip.track_get_key_value(track, key)
+					clip.track_set_key_value(track, key, Quaternion(q.x, -q.y, -q.z, q.w))
+	return clip
 
 ## Adds the AshPoseLayer as the first modifier on the clips' skeleton (so IK modifiers such as the bow pose run after it).
 func _attach_pose_layer() -> void:
@@ -169,6 +197,9 @@ static func attack_spec(action_id: String) -> Array:
 	var key := StringName(action_id)
 	if ACTION_CLIPS.has(key):
 		return ACTION_CLIPS[key]
+	var punch := _punch_spec(action_id)
+	if not punch.is_empty():
+		return punch
 	if action_id.contains("dash") or action_id.contains("counter"):
 		return STAB
 	if action_id.contains("spin") or action_id.contains("orbit"):
@@ -183,6 +214,17 @@ static func attack_spec(action_id: String) -> Array:
 	if digits != "":
 		return LIGHT_CYCLE[(int(digits) - 1) % LIGHT_CYCLE.size()]
 	return SLICE_H
+
+## Light hits of a bare-fist weapon (its body clips are only jabs and crosses) follow the weapon's hand order.
+static func _punch_spec(action_id: String) -> Array:
+	for id in WeaponRegistry.owned_ids():
+		if not action_id.begins_with(String(id) + "_light_"):
+			continue
+		var def := WeaponRegistry.get_def(id)
+		if def == null or def.body_light_clips.is_empty() or not def.body_light_clips.all(func(kind: StringName) -> bool: return PUNCH_CLIPS.has(kind)):
+			break
+		return PUNCH_CLIPS[def.body_light_clips[(maxi(action_id.to_int(), 1) - 1) % def.body_light_clips.size()]]
+	return []
 
 func _on_landed(fall_speed: float) -> void:
 	if absf(fall_speed) >= LAND_MIN_FALL:
