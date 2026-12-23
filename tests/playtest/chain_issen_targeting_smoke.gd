@@ -31,10 +31,17 @@ func _run() -> void:
 	await _shake_edge(0, false)
 	await _shake_edge(100, false)
 	await _projection_parity()
+	await _first_strike("first equal high first", LOW_ID)
+	await _first_strike("first equal low first", LOW_ID)
+	await _first_strike("first unequal high earlier", HIGH_ID)
+	await _first_strike("first visible fallback", LOW_ID)
+	await _first_strike("first all offscreen", 0)
+	await _first_strike("first unbound camera", HIGH_ID)
+	await _first_strike("first feet below view", HIGH_ID)
 	IsolatedUserConfig.end()
 	_finish("CHAIN_ISSEN_TARGETING_SMOKE")
 
-func _setup(zoom: float, use_camera: bool) -> void:
+func _setup(zoom: float, use_camera: bool, open_chain: bool = true) -> void:
 	_host = Node3D.new()
 	root.add_child(_host)
 	_add_box(Vector3(0, -0.5, 0), Vector3(22, 1, 22))
@@ -59,6 +66,8 @@ func _setup(zoom: float, use_camera: bool) -> void:
 			_links.append(target.stable_id)
 	)
 	await _frames(12)
+	if not open_chain:
+		return
 	var first := _spawn(601, SIDE * 2.3, 0.2)
 	_player.set_target_candidates([first])
 	await _open_cues([first])
@@ -262,5 +271,55 @@ func _projection_parity() -> void:
 		print("CHAIN_PROJECTION viewport=%s keep_aspect=%d edge_flips=%s near_reject=%s" % [
 			viewport, keep, edges, not _rig.is_in_logical_viewport(points[-1])
 		])
+	_host.queue_free()
+	await _frames(3)
+
+## R-3-03: the first Issen (no chain yet) ties by stable ID and ignores threats the player cannot see.
+func _first_strike(label: String, expected: int) -> void:
+	var offscreen := label.ends_with("offscreen") or label.ends_with("visible fallback") or label.ends_with("unbound camera")
+	var edge := label.ends_with("feet below view")
+	await _setup(AshCombatCamera.ZOOM_MIN if offscreen or edge else AshCombatCamera.ZOOM_DEFAULT, not label.ends_with("unbound camera"), false)
+	var earlier := offscreen or label.ends_with("high earlier")
+	var hi := _spawn(HIGH_ID, BACK * (3.45 if offscreen else 2.2), 0.15 if earlier else 0.2)
+	var lo := _spawn(LOW_ID, -BACK * (1.75 if offscreen else 2.2), 0.2)
+	var roster: Array[Node3D] = [hi, lo]
+	if label.ends_with("low first") or label.ends_with("high earlier"):
+		roster.reverse()
+	if label.ends_with("all offscreen") or edge:
+		roster = [hi]
+	if edge:
+		# Feet just under the bottom edge, body still in view: the player sees it, so it must answer.
+		_rig.set_physics_process(false)
+		var origin: Vector3 = _player.motor.global_position
+		origin.y = 0.0
+		var near := 1.0
+		var far := 3.49
+		for i in 20:
+			var mid := (near + far) * 0.5
+			if float(_rig.get_viewport_observation(origin + BACK * mid).normalized.y) > 1.01:
+				far = mid
+			else:
+				near = mid
+		hi.global_position = origin + BACK * far
+		_check(not _rig.is_in_logical_viewport(hi.global_position) and _rig.is_in_logical_viewport(hi.global_position + Vector3.UP)
+			and far < _player._issen_range(), "%s: fixture straddles the view edge" % label)
+	if offscreen:
+		# A tighter view than the game allows, so the far threat is out of sight from feet to head.
+		_rig.camera.size = 3.5
+		for height: float in [0.0, 1.0, 1.7]:
+			_check(not bool(_rig.get_viewport_observation(hi.global_position + Vector3.UP * height).on_screen),
+				"%s: far threat hidden at %.1f m" % [label, height])
+		_check(bool(_rig.get_viewport_observation(lo.global_position).on_screen), "%s: near threat stays visible" % label)
+	_player.set_target_candidates(roster)
+	await _open_cues(roster)
+	var picked: Node = _player._issen_candidate()
+	var picked_id: int = picked.stable_id if picked != null else 0
+	_check(picked_id == expected, "%s: selected stable ID %d (expected %d)" % [label, picked_id, expected])
+	_tap(KEY_F)
+	await _frames(18)
+	var expected_performed: Array[int] = []
+	if expected != 0:
+		expected_performed.append(expected)
+	_check(_performed == expected_performed, "%s: the Issen lands on the expected target %s" % [label, _performed])
 	_host.queue_free()
 	await _frames(3)

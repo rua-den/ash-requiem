@@ -13,6 +13,8 @@ const LOCK_RANGE := 15.0
 const LOCK_HEIGHT_DELTA := 7.0
 const MAX_CONE_DEG := 50.0
 const SCORE_TIE_EPSILON := 0.000001
+## Distances this close (metres) are a tie, broken by stable ID rather than roster order.
+const DISTANCE_TIE_EPSILON := 0.001
 const LEAD_MARGIN := 0.10
 const LEAD_TICKS := 6
 const MAX_CORRECTION_DEG := 15.0
@@ -270,11 +272,14 @@ func _best_lock(observations: Array[Dictionary]) -> Dictionary:
 	var soft := _best_soft(observations)
 	if not soft.is_empty():
 		return soft
+	var minimum := INF
+	for item in observations:
+		if bool(item["globally_eligible"]):
+			minimum = minf(minimum, float(item["distance"]))
 	var nearest: Dictionary = {}
 	for item in observations:
-		if not bool(item["globally_eligible"]):
-			continue
-		if nearest.is_empty() or float(item["distance"]) < float(nearest["distance"]) or (is_equal_approx(float(item["distance"]), float(nearest["distance"])) and int(item["id"]) < int(nearest["id"])):
+		if bool(item["globally_eligible"]) and float(item["distance"]) - minimum <= DISTANCE_TIE_EPSILON \
+				and (nearest.is_empty() or int(item["id"]) < int(nearest["id"])):
 			nearest = item
 	return nearest
 
