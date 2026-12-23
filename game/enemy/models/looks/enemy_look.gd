@@ -14,3 +14,11 @@ extends Resource
 @export var model_scale := 1.2
 ## Body meshes to leave off, by name suffix ("Hood", "Cape", "Hat").
 @export var hidden_parts := PackedStringArray()
+## Another KayKit figure to take parts from (same skeleton): each named mesh is mounted on the bone it hangs on
+## there, and recoloured on its own.
+@export var parts_from: PackedScene
+@export var borrowed_parts := PackedStringArray()
+@export var borrowed_tint := Color.WHITE
+@export_range(0.0, 1.0) var borrowed_desaturation := 1.0
+## Size of a borrowed hand prop about its grip, to keep a weapon as long as the attack it shows.
+@export var borrowed_weapon_scale := 1.0
