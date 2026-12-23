@@ -18,6 +18,7 @@ func _run() -> void:
 	IsolatedUserConfig.begin("style_farming")
 	_scripted()
 	await _area_swings()
+	await _pooled_reuse()
 	for weapon in WEAPONS:
 		var rows := {}
 		for pattern: String in ["light", "heavy", "varied"]:
@@ -255,6 +256,24 @@ func _area_swings() -> void:
 	_check(per_swing >= 2.0, "one real swing hits several grunts (%.1f hits per swing)" % per_swing)
 	# Six swings make five predictable actions; before that no hit may be scaled, however many enemies each swing struck.
 	_check(first_loop > per_swing * 5.0, "one move through several grunts loops by swings, not by hits (hit %d)" % first_loop)
+	await _close_arena()
+
+
+## A pooled enemy's next life must not inherit the farming penalty earned against its previous one.
+func _pooled_reuse() -> void:
+	await _open_arena(&"katana", 16904)
+	var style: StyleMeter = _arena.get("style_meter")
+	var first: Node3D = _arena.call("spawn_enemy", &"grunt", Vector3(0.0, 0.0, -1.3))
+	var first_id := int(first.get("stable_id"))
+	for i in 4:
+		first.emit_signal("hit_taken", first, {"style_event": &"light_opener_hit", "attack_instance": i + 1})
+	_check(float(style.breakdown()[-1]["farm"]) < 1.0, "repeating one move on one enemy is farmed")
+	_arena.call("despawn_enemy", first)
+	var second: Node3D = _arena.call("spawn_enemy", &"grunt", Vector3(0.0, 0.0, -1.3))
+	_check(second == first and int(second.get("stable_id")) != first_id, "the pool reuses the node under a new stable id")
+	second.emit_signal("hit_taken", second, {"style_event": &"light_opener_hit", "attack_instance": 5})
+	var farm := float(style.breakdown()[-1]["farm"])
+	_check(farm == 1.0, "a reused pooled enemy starts without the old farming penalty (farm %.2f)" % farm)
 	await _close_arena()
 
 
