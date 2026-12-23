@@ -3,12 +3,25 @@ extends AshElite
 signal opening_bash_resolved
 
 const TUNING := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
+const ArmHold := preload("res://game/enemy/models/enemy_arm_hold.gd")
 const SHIELD_UP_Y := 1.3
+const SHIELD_Z := -0.72
+## Where the off hand holds the shield, on its back face.
+const GRIP := Vector3(-0.12, 0.45, 0.12)
+const ARM: Array = ["upperarm_l", "lowerarm_l", "hand_l"]
+## Hand positions (Body space): bash drawn back, bash thrust, and dropped to the side while it recovers.
+const HAND_DRAWN := Vector3(-0.14, 1.86, -0.62)
+const HAND_THRUST := Vector3(-0.1, 1.85, -0.98)
+const HAND_LOW := Vector3(-0.7, 1.45, -0.22)
 const BAR_Y := 3.45
 
 var _bash_direction: Vector3 = Vector3.FORWARD
 var _opening_resolved: bool = false
 var _plate: MeshInstance3D
+var _hold: ArmHold
+var _grip_basis := Basis.IDENTITY
+## Turns the hand bone's rotation into the carried shield's, so a limp arm takes the shield with it.
+var _carried := Basis.IDENTITY
 
 func _ready() -> void:
 	_plate = MeshInstance3D.new()
@@ -16,12 +29,13 @@ func _ready() -> void:
 	# A tower shield: red field, bronze rim bars and a boss. Presentation only; blocking is angle logic below.
 	_plate.mesh = _slab(Vector3(1.0, 1.5, 0.1))
 	_plate.material_override = _shield_metal(Color("#7A2A1E"), 0.2)
-	_plate.position = Vector3(0.0, SHIELD_UP_Y, -0.75)
-	var bronze: StandardMaterial3D = _shield_metal(Color("#B4854F"), 0.55)
+	_plate.position = Vector3(0.0, SHIELD_UP_Y, SHIELD_Z)
+	var bronze: SurfaceTool = SurfaceTool.new()
 	for bar: Array in [[Vector3(1.1, 0.11, 0.14), Vector3(0.0, 0.75, 0.0)], [Vector3(1.1, 0.11, 0.14), Vector3(0.0, -0.75, 0.0)],
 			[Vector3(0.11, 1.56, 0.14), Vector3(0.52, 0.0, 0.0)], [Vector3(0.11, 1.56, 0.14), Vector3(-0.52, 0.0, 0.0)],
-			[Vector3(0.09, 1.5, 0.12), Vector3.ZERO]]:
-		_shield_part(_slab(bar[0]), bar[1], bronze)
+			[Vector3(0.09, 1.5, 0.12), Vector3.ZERO], [Vector3(0.4, 0.09, 0.08), Vector3(GRIP.x, GRIP.y, 0.08)]]:
+		bronze.append_from(_slab(bar[0]), 0, Transform3D(Basis.IDENTITY, bar[1]))
+	_shield_part(bronze.commit(), Vector3.ZERO, _shield_metal(Color("#B4854F"), 0.55))
 	var knob: SphereMesh = SphereMesh.new()
 	knob.radius = 0.17
 	knob.height = 0.34
@@ -31,6 +45,49 @@ func _ready() -> void:
 	get_node("Body").add_child(_plate)
 	super._ready()
 	_look.bar.position.y = BAR_Y
+	_take_up_shield()
+
+## The off arm holds the shield wherever the body faces; guard facing and blocking stay angle logic.
+func _take_up_shield() -> void:
+	var skeleton: Skeleton3D = model.skeleton
+	_hold = ArmHold.new()
+	_hold.name = "ShieldArm"
+	skeleton.add_child(_hold)
+	_hold.frame = get_node("Body")
+	_hold.add_arm(skeleton, ARM, _raised_hand(), Vector3(-1.0, -0.5, 0.4))
+	_carried = _hold.bone_in_frame(ARM[2]).basis.inverse() * Basis(Vector3.UP, 1.35)
+	_hold.drive = _drive_shield_arm
+	_hold.placed = _place_shield
+
+func _raised_hand() -> Vector3:
+	return Vector3(0.0, SHIELD_UP_Y, SHIELD_Z) + GRIP
+
+## Raised: in front, drawn back through the windup and thrust out with the bash. Recovering: dropped to the side,
+## the front left open. Hit, broken, launched, getting up or dying: the arm plays its clip and drags the shield.
+func _drive_shield_arm(delta: float) -> void:
+	var hand: Vector3 = _raised_hand()
+	var facing: Basis = Basis.IDENTITY
+	_hold.want = 1.0
+	if state == State.WINDUP:
+		hand = hand.lerp(HAND_DRAWN, clampf(_timer / _windup_len, 0.0, 1.0))
+	elif state == State.ACTIVE:
+		hand = HAND_THRUST
+	elif state == State.RECOVERY:
+		hand = HAND_LOW
+		facing = Basis(Vector3.UP, 1.1) * Basis(Vector3.RIGHT, 0.4)
+	elif not shield_raised():
+		_hold.want = 0.0
+	var k: float = 1.0 - exp(-18.0 * delta)
+	_hold.aim(0, _hold.target_of(0).lerp(hand, k))
+	_grip_basis = _grip_basis.slerp(facing, k)
+
+func _place_shield() -> void:
+	var hand: Transform3D = _hold.bone_in_frame(ARM[2])
+	var limp: Basis = hand.basis * _carried
+	var held: Basis = limp.slerp(_grip_basis, _hold.weight).orthonormalized()
+	var at: Vector3 = hand.origin - held * GRIP
+	at.y = maxf(at.y, 0.1)
+	_plate.transform = Transform3D(held, at)
 
 func _slab(size: Vector3) -> BoxMesh:
 	var slab: BoxMesh = BoxMesh.new()
@@ -56,6 +113,11 @@ func reset_for_reuse() -> void:
 	super.reset_for_reuse()
 	_bash_direction = Vector3.FORWARD
 	_opening_resolved = false
+	_grip_basis = Basis.IDENTITY
+	_plate.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, SHIELD_UP_Y, SHIELD_Z))
+	_hold.aim(0, _raised_hand())
+	_hold.want = 1.0
+	_hold.weight = 1.0
 
 func shield_raised() -> bool:
 	return state in [State.APPROACH, State.CLOSE, State.WINDUP, State.ACTIVE]
@@ -144,9 +206,3 @@ func _finish_active() -> void:
 
 func _recovery_len() -> float:
 	return TUNING.shield_recovery_seconds
-
-func _apply_visuals() -> void:
-	super._apply_visuals()
-	if _plate != null:
-		_plate.position.y = SHIELD_UP_Y if shield_raised() else 0.85
-		_plate.rotation.x = 0.0 if shield_raised() else 0.72
