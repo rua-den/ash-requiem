@@ -93,6 +93,43 @@ func _check_dodge_needs_front() -> void:
 	_grunt.call("_strike", p, dist)
 	_check(String(_grunt.get("last_attack_result")) == "dodge", "dodge out of reach in front of the grunt is credited (got '%s')" % String(_grunt.get("last_attack_result")))
 
+func _spend_all_dodges() -> void:
+	var tick: int = _player.physics_tick
+	for i in int(_player.dodge_max_in_window):
+		_player._dodge_starts.append(tick)
+	_player._dodge_lockout_until = tick + 120
+
+## A hit and a focus loss cost nothing back: charges, lockout, hitstun and i-frames stay. Only reset_player refills.
+func _check_hit_and_focus_keep_costs() -> void:
+	_player.reset_player()
+	_grunt.set_physics_process(false)
+	for i in 10:
+		await physics_frame
+	_spend_all_dodges()
+	var lockout: int = _player._dodge_lockout_until
+	var front: Vector3 = _player.motor.global_position + _player.motor.facing
+	_check(_player.receive_enemy_attack({"damage": 1.0, "attacker_position": front, "unblockable": true}) == "hit", "setup: the attack lands")
+	_check(_player._dodge_charges() == 0 and _player._dodge_lockout_until == lockout, "a hit keeps spent charges and the lockout (%d charges)" % _player._dodge_charges())
+	var stun: int = _player._hitstun_left
+	var invuln: int = _player._invuln_left
+	_player.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(stun > 0 and _player._hitstun_left == stun and _player._invuln_left == invuln, "focus loss keeps hitstun and i-frames (%d/%d, %d/%d)" % [_player._hitstun_left, stun, _player._invuln_left, invuln])
+	_check(_player._dodge_charges() == 0 and _player._dodge_lockout_until == lockout, "focus loss refills nothing")
+	_player.reset_player()
+	_check(_player._dodge_charges() == _player.dodge_max_in_window and _player._dodge_lockout_until == 0, "reset_player gives full charges")
+	# A dodge cut short by focus loss stops, and still costs what a finished one does.
+	for i in 10:
+		await physics_frame
+	_key(&"dodge", true)
+	_key(&"dodge", false)
+	for i in 3:
+		await physics_frame
+	var dodging: bool = _player.is_dodging()
+	_player.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(dodging and not _player.is_dodging() and _player._dodge_ready_tick > _player.physics_tick and _player._dodge_charges() == _player.dodge_max_in_window - 1, "focus loss ends a dodge without giving its cost back")
+	_player.reset_player()
+	_grunt.set_physics_process(true)
+
 func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.intro_seen = true  # the intro card gates the encounter
@@ -126,6 +163,7 @@ func _run() -> void:
 	_check(r == "hit" or r == "", "a dodge far too early does not register (got '%s')" % r)
 
 	await _check_dodge_needs_front()
+	await _check_hit_and_focus_keep_costs()
 
 	print("DEFENSE_TIMING_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
