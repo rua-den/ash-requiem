@@ -245,7 +245,8 @@ func _leave_point_blank() -> void:
 	_ticks = 0.0
 	_hop_from = global_position
 	_hop_to = spot
-	presence.dust(get_parent(), _hop_from)
+	if not _burst_fired:  # the spent disc marks the spot; a ring of dust inside it reads as a target
+		presence.dust(get_parent(), _hop_from)
 
 ## The attack itself, aimed from where she now stands.
 func _open_attack() -> void:
