@@ -245,18 +245,35 @@ func _test_wave_one_practice_enemy() -> void:
 	PlaytestSession.intro_seen = false
 	var arena: Node = await _new_arena()
 	var coach: AshWaveOneCoach = arena.wave_one_coach
+	# The authored size and pacing of Wave 1 come from the encounter itself.
+	var wave_one: AshWaveDef = arena.encounter.waves[0]
+	var authored: int = 0
+	var authored_casters: int = 0
+	var authored_seconds: float = wave_one.intro_delay
+	for group: AshSpawnGroup in wave_one.groups:
+		authored += group.count
+		authored_casters += group.count if group.kind == &"caster" else 0
+		authored_seconds += group.delay + group.stagger * group.count
 	var seen: Dictionary = {}
-	var practice_visible: bool = false
-	for tick in range(600):
+	var casters: int = 0
+	var seen_when_note_appeared: int = -1
+	var last_is_grunt: bool = false
+	for tick in range(int(authored_seconds * 60.0) + 600):
 		await physics_frame
 		if arena.wave > 1:
 			break
-		for enemy: AshGrunt in arena.grunts.duplicate():
-			seen[enemy.stable_id] = true
-			if coach._practice_note.is_visible_in_tree():
-				practice_visible = true
+		# Targets are candidates, not grunts: the wave now mixes in casters.
+		for enemy: AshTargetCandidate in arena.grunts.duplicate():
+			if not seen.has(enemy.stable_id):
+				seen[enemy.stable_id] = true
+				casters += 1 if enemy is AshCaster else 0
+				last_is_grunt = enemy is AshGrunt and not enemy is AshElite
+			if seen_when_note_appeared < 0 and coach._practice_note.is_visible_in_tree():
+				seen_when_note_appeared = seen.size()
 			enemy.receiver.apply_damage({"damage": 10000.0, "style_event": "light"})
-	_check(seen.size() == 4 and practice_visible, "fast clearing the authored roster offers one visible Wave 1 practice opponent")
+	_check(seen.size() == authored + 1 and casters == authored_casters and last_is_grunt,
+		"fast clearing Wave 1 meets the %d authored enemies plus exactly one practice grunt (saw %d, %d casters)" % [authored, seen.size(), casters])
+	_check(seen_when_note_appeared == authored + 1, "the practice note appears with the extra opponent, not before (at enemy %d)" % seen_when_note_appeared)
 	_check(arena.wave == 2 and not coach.visible, "the extra opponent can be defeated to continue without completing every lesson")
 	await _free_arena(arena)
 

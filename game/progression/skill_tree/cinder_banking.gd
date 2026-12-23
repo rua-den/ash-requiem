@@ -14,10 +14,15 @@ const RUN_CAP := 200
 
 ## base_soul_value: sum of the BASE value (AshSoulTuning grunt/elite value) of every manually absorbed soul.
 ## vow_multiplier: VowSet.multiplier(...), re-capped here as a second line of defence.
-static func bank(base_soul_value: int, won: bool, style_rank: String, vow_multiplier: float = 1.0) -> Dictionary:
+## encounter_permille: AshEncounterDef.cinder_permille of the scored encounter (1000 = unscaled). Any absorbed soul
+## banks at least 1 Cinder, so a scaled-down encounter never rounds a short run to nothing.
+static func bank(base_soul_value: int, won: bool, style_rank: String, vow_multiplier: float = 1.0, encounter_permille: int = 1000) -> Dictionary:
 	var base := maxi(base_soul_value, 0)
 	var loss := 1000 if won else LOSS_PERMILLE
 	var rank: int = int(RANK_PERMILLE.get(style_rank, 1000))
 	var vow := clampi(roundi(vow_multiplier * 1000.0), 1000, VOW_CAP_PERMILLE)
-	var total := mini(base * CINDERS_PER_SOUL_VALUE * loss * rank * vow / 1000000000, RUN_CAP)
-	return {"base": base, "per_value": CINDERS_PER_SOUL_VALUE, "loss_permille": loss, "rank_permille": rank, "vow_permille": vow, "total": total}
+	var scale := maxi(encounter_permille, 0)
+	var total := mini(base * CINDERS_PER_SOUL_VALUE * loss * rank * vow * scale / 1000000000000, RUN_CAP)
+	if base > 0 and scale > 0:
+		total = maxi(total, 1)
+	return {"base": base, "per_value": CINDERS_PER_SOUL_VALUE, "loss_permille": loss, "rank_permille": rank, "vow_permille": vow, "encounter_permille": scale, "total": total}
