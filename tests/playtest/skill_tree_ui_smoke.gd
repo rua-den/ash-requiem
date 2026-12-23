@@ -111,7 +111,7 @@ func _run() -> void:
 	for b: Button in menu.buttons:
 		if b.text == "SKILL TREE":
 			button = b
-	_check(button != null and menu.buttons.size() == 8, "SKILL TREE and Campaign coexist in the eight-button menu")
+	_check(button != null and menu.buttons.size() == 9, "SKILL TREE and Campaign coexist in the nine-button menu")
 	_check(menu.buttons.filter(func(b: Button) -> bool: return b.text == "TRAINING").is_empty(), "no separate Training button")
 	_check(menu.buttons.find(button) == menu.buttons.find(menu._armory_button) + 1, "SKILL TREE sits right after ARMORY")
 

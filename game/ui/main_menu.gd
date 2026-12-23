@@ -6,7 +6,7 @@ const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
 const EMBER := Color("e08b68")
-const COLUMN_SEPARATION := 4
+const COLUMN_SEPARATION := 3
 const FOOTER_FADE := 0.7
 const MARK_SIZE := 18.0
 
@@ -27,6 +27,8 @@ var _armory_button: Button
 var _skill_button: Button
 var _endless_button: Button
 var campaign_button: Button
+## The scored three-wave run; ENTER LAB above it is the unscored practice.
+var challenge_button: Button
 var tutorial_button: Button
 ## Small tag on the TUTORIAL button until the tutorial has been finished once.
 var new_tag: Label
@@ -147,10 +149,11 @@ func _build_menu() -> void:
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(rule)
 	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
-	_spacer(column, 20)
+	_spacer(column, 8)
 	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
 	play_button = _add_button(column, "ENTER LAB", "Practice against the full enemy roster. No rewards.", _on_lab, &"sword")
+	challenge_button = _add_button(column, "3-WAVE CHALLENGE", "Scored three-wave run. Pays rewards.", _on_play, &"waves")
 	campaign_button = _add_button(column, "CAMPAIGN", "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan.", _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -278,7 +281,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	focused.pressed.emit()
 
-## Normal scored setup, reached from the Lab pause handoff. Enter Lab itself stays non-scoring.
+## Normal scored setup, reached from 3-WAVE CHALLENGE or the Lab pause handoff. Enter Lab itself stays non-scoring.
 func _on_play() -> void:
 	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.PLAY)
@@ -398,6 +401,8 @@ func _on_select_closed() -> void:
 	var return_button := play_button
 	if PlaytestSession.endless:
 		return_button = _endless_button
+	elif _pending_mode == PlaytestSession.Mode.PLAY:
+		return_button = challenge_button
 	return_button.grab_focus()
 
 func _start(mode: int) -> void:

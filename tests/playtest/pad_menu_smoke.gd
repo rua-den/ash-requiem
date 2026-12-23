@@ -212,6 +212,10 @@ func _run() -> void:
 		await _pad(JOY_BUTTON_B)
 
 	_check(await _seek("ENTER LAB", JOY_BUTTON_DPAD_UP), "d-pad reaches Enter Lab")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	_check(_text() == "3-WAVE CHALLENGE", "d-pad down from Enter Lab reaches the 3-Wave Challenge")
+	await _pad(JOY_BUTTON_DPAD_UP)
+	_check(_text() == "ENTER LAB", "d-pad up returns to Enter Lab")
 	await _pad(JOY_BUTTON_A)
 	await _pad(JOY_BUTTON_A)
 	await _pad(JOY_BUTTON_A)

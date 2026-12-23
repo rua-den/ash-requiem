@@ -54,6 +54,34 @@ func _run() -> void:
 	_check(entries.filter(func(button: Button) -> bool: return button.text == "TRAINING").is_empty()
 		and entries.filter(func(button: Button) -> bool: return button.text == "ENTER LAB").size() == 1,
 		"main menu exposes one Lab entry and no duplicate Training button")
+	var found := entries.filter(func(button: Button) -> bool: return button.text == "3-WAVE CHALLENGE")
+	_check(found.size() == 1, "main menu offers the 3-Wave Challenge")
+	if found.size() == 1:
+		var challenge: Button = found[0]
+		var at := entries.find(challenge)
+		_check(at == entries.find(menu.get("play_button")) + 1, "3-Wave Challenge sits directly under ENTER LAB")
+		_check(challenge.tooltip_text.contains("Scored") and challenge.tooltip_text.contains("rewards")
+			and menu.play_button.tooltip_text.contains("No rewards"), "descriptions tell the scored run from practice")
+		_check(menu.play_button.get_node(menu.play_button.focus_neighbor_bottom) == challenge
+			and menu.play_button.get_node(menu.play_button.focus_next) == challenge
+			and challenge.get_node(challenge.focus_neighbor_top) == menu.play_button
+			and challenge.get_node(challenge.focus_neighbor_bottom) == entries[at + 1], "focus order runs through the Challenge")
+		for pressed: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			click.position = challenge.get_global_rect().get_center()
+			click.global_position = click.position
+			root.push_input(click, true)
+		await _frames(2)
+		_check(character_select.visible and PlaytestSession.mode != PlaytestSession.Mode.CAMPAIGN and not PlaytestSession.endless,
+			"clicking the Challenge opens fighter select")
+		character_select._close()
+		await _frames(2)
+		_check(menu.get_viewport().gui_get_focus_owner() == challenge, "closing its fighter select restores Challenge focus")
+		var footer: Control = menu.get("_footer")
+		_check(box.get_global_rect().position.y >= 0.0 and box.get_global_rect().end.y <= footer.get_global_rect().position.y,
+			"menu column fits above the footer")
 	menu._on_endless()
 	await _frames(2)
 	character_select._close()
