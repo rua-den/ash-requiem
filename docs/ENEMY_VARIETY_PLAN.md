@@ -2,7 +2,7 @@
 
 Lập 2026-12-23 theo góp ý của chủ dự án: model người chỉ dành cho boss và quái mạnh. Quái cũ (xương) vẫn ổn, chỉ cần đa dạng thêm. Commit `a398937` (22/12) đã đổi toàn bộ quái sang người, sai bối cảnh.
 
-**Trạng thái: đợt 1 và đợt 2 xong, code tới `a438370`, đã push lên nhánh của phiên, chưa vào `main`.** Test 179/179, review không có lỗi chặn, build và soak sạch: [báo cáo P7](qa/P7-gate-report.md). Đợt 3 trở đi: xem "Kế hoạch dài" bên dưới, không còn chờ chủ dự án chơi thử. Ảnh xem trước nằm trong `.agent-work/previews/enemy-looks/` của máy cloud, không vào git.
+**Trạng thái: đợt 1 và đợt 2 xong, code tới `a438370`, đã vào `main`.** Test 179/179, review không có lỗi chặn, build và soak sạch: [báo cáo P7](qa/P7-gate-report.md). Đợt 3 trở đi: xem "Kế hoạch dài" bên dưới, không còn chờ chủ dự án chơi thử. Ảnh xem trước nằm trong `.agent-work/previews/enemy-looks/` của máy cloud, không vào git.
 
 ## Kết quả
 - **Dáng xương:** lính 5 dáng, pháp sư 2 dáng, sát thủ trùm đầu. Dữ liệu ở `game/enemy/models/looks/`. Mỗi con 11 lệnh vẽ (trước khi gộp mesh là 39-54, lính người là 11; lính giáo 14).
@@ -43,7 +43,7 @@ Lập 2026-12-23 theo góp ý của chủ dự án: model người chỉ dành c
 **Không đổi trong đợt này:** trận tính điểm 3-WAVE CHALLENGE (đội hình, 40 quái, bảng kỷ lục) và 45 ID quái của Campaign. Hai thứ này đang chờ chủ dự án chơi để đóng P7, đổi bây giờ thì số đo cũ mất giá trị.
 
 ## Kế hoạch dài, từ đợt 3 (chốt 23/12 sau vòng phản biện của ba advisor: gameplay, hình ảnh, kỹ thuật)
-Mỗi lane là một Sonnet trong một worktree tách từ **nhánh của phiên**, không từ `main`. Lane xong là merge và push ngay, vì máy cloud có thể mất. Cột trạng thái cập nhật sau mỗi lần merge.
+Mỗi lane là một Sonnet trong một worktree tách từ `main` local. Lane xong là merge vào `main` local; chủ dự án push. Cột trạng thái cập nhật sau mỗi lần merge.
 
 | Đợt | Lane | Việc | File sở hữu | Xong khi | Trạng thái |
 |---|---|---|---|---|---|

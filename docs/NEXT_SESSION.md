@@ -3,9 +3,7 @@
 Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
-1. Toàn bộ việc ngày 23/12 nằm trên nhánh `claude/modest-shannon-cd7j37`. `origin/main` vẫn ở `c370a9c`, cũ hơn nhiều. Chạy:
-   `git fetch origin main claude/modest-shannon-cd7j37`, rồi `git log --oneline -3 origin/main origin/claude/modest-shannon-cd7j37`.
-   Nếu chủ dự án chưa merge thì làm tiếp từ nhánh này, đừng bắt đầu từ `main`.
+1. Mọi việc ngày 23/12 của phiên cloud đã vào `main` (`fde35c1`, khớp với GitHub). Làm tiếp từ `main` local, lane cũng tách từ đó. Nhánh `claude/modest-shannon-cd7j37` không còn dùng.
 2. Nếu `docs/playtests/` có log mới hơn 2026-12-23 16:48 thì đọc trước khi hỏi.
 3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
 4. Làm theo mục "Việc kế tiếp".
@@ -15,7 +13,7 @@ Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file n�
 - Lần kiểm tra cuối (Linux, code `a438370`): test 179/179, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
 
 ## Đợt tối 23/12, đã xong (code game `6a5e513`)
-Trên nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
+Trên nhánh `claude/modest-shannon-cd7j37`, đã push, nay đã vào `main`. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
 - **P4, P5, P6** là PASS theo quyết định của chủ dự án. Phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
 - **Map 2:** tường vô hình trên mọi mép rơi được (`a828830`). Đọc code thì quái không bị tường này chặn; cú lao thật của Varkhan đã thử ở đợt quái.
 - **Roi:** đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì khoảng 20 giây, vẫn thua 3/3. Phần còn sót sửa ở đợt quái.
@@ -29,7 +27,7 @@ Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, cò
 - Hai loại mới, **quái nổ** và **lính giáo**, có trong Endless và ENTER LAB. Trận tính điểm và đội hình Campaign không đổi.
 - Roi: giữ phím tiến khi quái đã sát người không còn đẩy người chơi vào vùng mù (`581aabb`). Varkhan lao thật cạnh tường map 2 không kẹt, không rơi (`e41dea0`).
 - **Map mới tới màn Kagari** (chủ dự án chốt 23/12): [kế hoạch Garden R01](campaign/garden-r01/PLAN.md), có bảng lane và trạng thái. Chạy song song với kế hoạch quái.
-- **Việc kế tiếp: bảng "Kế hoạch dài" trong [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).** Lấy lane đầu tiên chưa xong. Lane tách từ nhánh của phiên, không từ `main`. Lane ghi "đang chạy" mà code không có trên nhánh thì máy cũ đã mất, làm lại. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
+- **Việc kế tiếp: bảng "Kế hoạch dài" trong [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).** Lấy lane đầu tiên chưa xong. Lane tách từ `main` local. Lane ghi "đang chạy" mà code không có trên nhánh thì máy cũ đã mất, làm lại. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
@@ -41,7 +39,7 @@ Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, cò
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
 ## Đợt mới nhất 23/12, code game tới `6f10858`
-Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Kết quả kiểm tra nằm trong [báo cáo P7](qa/P7-gate-report.md).
+Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, nay đã vào `main`. Kết quả kiểm tra nằm trong [báo cáo P7](qa/P7-gate-report.md).
 - **Log 16:46 và 16:48** là chế độ luyện (`combat_lab`), không phải trận tính điểm. Số liệu nằm trong báo cáo P4 đến P7.
 - **Menu chính** có nút **3-WAVE CHALLENGE** cho trận tính điểm.
 - **Render scale "Auto"** là mặc định: GPU quá tải kéo dài thì hạ 100, 85, 70%, không tăng lại giữa trận. Mức 100% lưu từ trước được đọc thành Auto; chọn lại 100% thì giữ. Chưa có số đo GPU thật.
@@ -50,14 +48,14 @@ Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`
 - **Bot trận tính điểm:** `python scripts/run_lab_bot.py`, 57 trận, bảng số trong [báo cáo P6](qa/P6-gate-report.md). Chưa chỉnh số cân bằng nào.
 
 ## Đợt trước 23/12, code tới `20d48e2`
-Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Test 172/172 trên Linux, review không có lỗi chặn.
+Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, nay đã vào `main`. Test 172/172 trên Linux, review không có lỗi chặn.
 - **Log chơi:** gom lại ghi mỗi giây một lần. Có thêm `session_kind` (lab, endless, training, tutorial, combat_lab, campaign), loại quái, `soul_dropped`, `soul_expired`, `absorb_refused`, `run_end` (rank, điểm, thưởng), và số liệu cho từng lần khựng hình. Trên Linux không đo được là nhẹ hơn. Chưa kiểm trên Windows, nhất là đoạn cuối log khi bấm Stop.
 - **Rơi vực map 1:** tường vô hình trên lan can (lớp vật lý 6, chỉ chặn người chơi trong Campaign), lan can thật ở mép nam của sân, chỗ hồi sinh chỉ lưu trên sàn. Bệ bánh xe nước không còn nhảy tắt xuống kênh được, phải đi cầu thang; chủ dự án đã được báo. Map 2 có chỗ hồi sinh mới; tường vô hình đã thêm ở đợt tối 23/12.
 - **Giao diện:** hai nhánh Steady Draw ghi rõ mức, hai thẻ vũ khí bằng nhau (`loadout_smoke` xanh cả trên Linux), kiểu cửa sổ và độ phân giải chỉ lưu khi bấm Keep.
 - **Giới hạn nhỏ:** trên dốc gắt, lan can sát người vẫn tính là sàn, nên chỗ hồi sinh có thể sát mép (vẫn trên sàn). Đi từ map 2 về map 1 thì log vẫn ghi `unfinished`.
 
 ## Phiên cloud 23/12, code tới `f7181df`
-Nằm trên nhánh `claude/modest-shannon-cd7j37`, chưa vào `origin/main`. Chủ dự án tự merge và push `main`.
+Nằm trên nhánh `claude/modest-shannon-cd7j37`, nay đã vào `main`. Chủ dự án tự merge và push `main`.
 - **Log 14:38 và 14:40** đều là Campaign, Kane, katana, không có trận Lab. Số liệu nằm trong báo cáo P4 đến P7.
 - **Style:** R-5-06 đã sửa, `loop_gain_scale` 0,65 xuống 0,40. Đánh đa dạng hơn lặp một nút 1,69 lần (katana), 1,51 lần (găng). Spam găng giờ lên A, cung đánh đa dạng lên S. Chưa kiểm bằng trận Lab thật.
 - **Skill tree:** dùng lại 27 tranh của chủ dự án, có trong bản build. Chủ dự án xác nhận tự gen và giữ quyền ngày 23/12; tên công cụ chưa ghi. Hình vẽ bằng code chỉ là dự phòng.

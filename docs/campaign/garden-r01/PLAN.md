@@ -29,6 +29,8 @@ Màu: **đỏ đặc là sát thương; viền đỏ mảnh, mép trong sáng l�
 
 Quái mới duy nhất: **Chainbearer (R)**, xương cầm xích, quét cung 1,8-3,8 m. Đây là con duy nhất dạy người chơi áp sát.
 
+**Độ cao thật.** Độ cao ở hai mục dưới là số tương đối. Khi dựng phải nâng cả map 3 thêm 4 m và cả map 4 thêm 3 m, vì `playtest_arena.gd` coi mọi thứ dưới `KILL_Y` (−3 m) là đã rơi. Không sàn nào thấp hơn −2 m.
+
 ## Map 3 · Đường tro (khoảng 120 m, 0 đến −4 m)
 Đi thẳng về −Z, bắt đầu ngay ngoài sân Varkhan. Gờ đông +1,5 m là đường phụ, có N1 và rương T05. Checkpoint: lối vào, sau 07c, sau 07g. "/" là đợt sau.
 
