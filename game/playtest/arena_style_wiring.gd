@@ -71,6 +71,8 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 	_stats.observe_style(_style.snapshot())
 
 func _on_died(enemy: Node = null) -> void:
+	if is_instance_valid(enemy) and enemy.has_meta(AshBurster.SELF_BURST):
+		return  # the burster killed itself: not the player's kill
 	var finisher := &""
 	var receiver := enemy.get_node_or_null("HitReceiver") as HitReceiver if is_instance_valid(enemy) else null
 	if receiver != null and float(receiver.last_event.get("health_after", INF)) <= 0.0:

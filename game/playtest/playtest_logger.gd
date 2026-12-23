@@ -24,7 +24,7 @@ const PIPELINE_MONITORS := {"canvas": Performance.PIPELINE_COMPILATIONS_CANVAS, 
 const REPO_EVENTS := [
 	"session_start", "session_end", "key", "aerial", "hitch", "pause", "resume", "wave_start",
 	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
-	"grunt_killed", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
+	"grunt_killed", "grunt_self_burst", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
 	"dodge_denied", "issen_refused", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
 	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
 	"checkpoint", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
@@ -782,6 +782,9 @@ func _on_enemy_died(enemy: Node) -> void:
 	var receiver: Node = enemy.get_node_or_null("HitReceiver")
 	if receiver != null:
 		_account_hp(int(enemy.get("stable_id")), float(receiver.health), String(receiver.last_event.get("style_event", "")), 0)
+	# The arena writes `grunt_killed` only for the player's kills; a burster's own burst gets its own row.
+	if enemy.has_meta(AshBurster.SELF_BURST):
+		_write({"event": "grunt_self_burst", "id": int(enemy.get("stable_id")), "kind": _enemy_kind(enemy)})
 
 ## Writes one `hit_dealt` for the health lost since the last accounted value, then remembers `hp`.
 func _account_hp(id: int, hp: float, move: String, instance: int) -> void:

@@ -21,7 +21,11 @@ func _scene(path: String, before_id: int = 0) -> Node:
 func _row(arena: Node) -> Dictionary:
 	var out: Dictionary = {}
 	for enemy: Node in arena.grunts:
-		if enemy is AshElite:
+		if enemy is AshLancer:  # both newer kinds extend AshGrunt: match them before it
+			out["lancer"] = enemy
+		elif enemy is AshBurster:
+			out["burster"] = enemy
+		elif enemy is AshElite:
 			out["elite"] = enemy
 		elif enemy is AshGrunt:
 			out["grunt"] = enemy
@@ -187,8 +191,8 @@ func _run() -> void:
 		return
 	await _check_lab_hint(arena)
 	var row := _row(arena)
-	_check(row.size() == 3 and arena.grunts.size() == 3, "the authored grunt, elite and caster are present at entry")
-	if row.size() != 3:
+	_check(row.size() == 5 and arena.grunts.size() == 5, "the authored grunt, elite, caster, lancer and burster are present at entry")
+	if row.size() != 5:
 		_quit_clean()
 		return
 	var grunt: AshGrunt = row.grunt
@@ -216,13 +220,17 @@ func _run() -> void:
 	_check(grunt.attacks_started == 0 and elite.attacks_started == 0
 		and not grunt.get_threat().threatening and not elite.get_threat().threatening,
 		"neither melee archetype retaliates during multiple ranged casts")
+	_check(row.lancer.practice_dummy and row.burster.practice_dummy and row.lancer.attacks_started == 0
+		and row.burster.attacks_started == 0 and row.lancer.position.is_equal_approx(Vector3(-7.5, 0, 1))
+		and row.burster.position.is_equal_approx(Vector3(7.5, 0, 1)),
+		"lancer and burster wait at their side stations while the player keeps to the middle")
 	var old_id := grunt.stable_id
 	var live_caster_id := caster.stable_id
 	grunt.receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
 	await _frames(150)
 	var renewed := _row(arena)
 	var fresh: AshGrunt = renewed.get("grunt")
-	_check(renewed.size() == 3 and arena.grunts.size() == 3 and fresh != null and fresh.stable_id != old_id
+	_check(renewed.size() == 5 and arena.grunts.size() == 5 and fresh != null and fresh.stable_id != old_id
 		and fresh.practice_dummy and is_equal_approx(fresh.receiver.health, fresh.receiver.max_health)
 		and (renewed.caster as AshCaster).stable_id == live_caster_id, "only the slain slot replenishes, at full HP and still passive")
 	_check(not arena.results.visible and not FileAccess.file_exists(RunRecords.config_path),
@@ -230,7 +238,7 @@ func _run() -> void:
 	var arena_id := arena.get_instance_id()
 	await _gui_key(InputSettings.current_key("restart"))
 	var reset := await _scene(PlaytestSession.ARENA_SCENE, arena_id)
-	_check(reset != null and reset.kills == 0 and _row(reset).size() == 3, "the existing restart binding resets all stations")
+	_check(reset != null and reset.kills == 0 and _row(reset).size() == 5, "the existing restart binding resets all stations")
 	if reset == null:
 		_quit_clean()
 		return
@@ -249,7 +257,7 @@ func _run() -> void:
 		_quit_clean()
 		return
 	arena = await _enter_lab(menu)
-	_check(arena != null and _row(arena).size() == 3, "menu re-entry restores the same three full stations")
+	_check(arena != null and _row(arena).size() == 5, "menu re-entry restores the same five full stations")
 	if arena == null:
 		_quit_clean()
 		return

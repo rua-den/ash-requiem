@@ -40,8 +40,15 @@ func start_next_wave() -> void:
 		_flash("WAVE %d — ELITE" % wave)
 		_arena._spawn_grunt(_arena._elite_scene)
 		grunt_count = maxi(grunt_count - 2, 0)
-	for i in grunt_count:
+	# Endless: some grunt slots go to newer kinds. Same number of spawns, so the same spawn-ring draws.
+	var variety: EndlessVariety = _arena._variety
+	var newer: Array[StringName] = []
+	if variety != null:
+		newer = variety.kinds_for(wave, grunt_count)
+	for i in grunt_count - newer.size():
 		_arena._spawn_grunt()
+	for kind in newer:
+		_arena._spawn_grunt(scene_for(kind))
 
 ## Authored encounter: a wave begins (`index` is zero based).
 func on_runner_wave_started(index: int, title: String) -> void:
@@ -49,7 +56,7 @@ func on_runner_wave_started(index: int, title: String) -> void:
 	_begin_wave(_arena.wave, title)
 	_spawn_vow_elite(index)
 
-## Encounter kind -> scene. Missing caster/elite scenes fall back to grunts.
+## Enemy kind -> scene. A scene that is missing or not loaded in this mode falls back to the grunt.
 func scene_for(kind: StringName) -> PackedScene:
 	var scene: PackedScene = null
 	match kind:
@@ -57,6 +64,10 @@ func scene_for(kind: StringName) -> PackedScene:
 			scene = _arena._caster_scene
 		&"elite":
 			scene = _arena._elite_scene
+		_:
+			var variety: EndlessVariety = _arena._variety
+			if variety != null:
+				scene = variety.scenes.get(kind)
 	return scene if scene != null else _arena._grunt_scene
 
 ## Early Elite Vow: the wave named by the Vow gets an elite unless the authored wave already has one.
