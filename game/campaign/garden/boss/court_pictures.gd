@@ -28,7 +28,8 @@ func _run() -> void:
 	current_scene = _room
 	_boss = _room.boss
 	_boss.auto_attack = false
-	await _frames(20)
+	_room.camera_rig.set_zoom_target(AshCombatCamera.ZOOM_DEFAULT)  # not whatever this machine last used
+	await _frames(60)
 	print("camera size ", _room.camera_rig.camera.size, " (default ", AshCombatCamera.ZOOM_DEFAULT, ")")
 	_stand(Vector2(1.5, 1.0), Vector2(-4.0, -1.0))
 	await _entry()
