@@ -70,6 +70,7 @@ const SILENT_DB := -80.0
 
 var play_counts: Dictionary = {}
 var play_log: Array[String] = []
+const PLAY_LOG_LIMIT := 96
 var theme := ""
 var layer_mode := ""
 var bound_player: Node = null
@@ -194,9 +195,7 @@ func play(sfx_name: String, opts: Dictionary = {}) -> AudioStreamPlayer:
 	_pool_name[player] = sfx_name
 	_pool_start[player] = now
 	play_counts[sfx_name] = int(play_counts.get(sfx_name, 0)) + 1
-	play_log.append(sfx_name)
-	if play_log.size() > 96:
-		play_log.remove_at(0)
+	_log_play(sfx_name)
 	if def.has("duck") and not opts.get("no_duck", false):
 		var d: Array = def["duck"]
 		duck(float(d[0]), float(d[1]), float(d[2]))
@@ -382,7 +381,13 @@ func play_sting(sting_name: String, db: float = -3.0) -> void:
 	_sting.volume_db = db
 	_sting.play()
 	play_counts[sting_name] = int(play_counts.get(sting_name, 0)) + 1
-	play_log.append(sting_name)
+	_log_play(sting_name)
+
+## `play_log` keeps only the newest entries: it lives as long as the application.
+func _log_play(entry: String) -> void:
+	play_log.append(entry)
+	while play_log.size() > PLAY_LOG_LIMIT:
+		play_log.remove_at(0)
 
 # ------------------------------------------------------------------ frame loop
 

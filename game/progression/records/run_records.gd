@@ -116,11 +116,19 @@ static func settle(board: String, summary: Dictionary, fighter: String, pending:
 	var record := records.submit(board, entry_from_summary(summary, fighter))
 	if record.is_empty():
 		return {}
+	var target := config_path
+	var commit := func() -> void:
+		var error := records.save(target)
+		if error != OK:
+			# An unsaved run holds no place: the block falls back to the standing best.
+			record["place"] = 0
+			record["is_new_best"] = false
+			record["best"] = record["best_before"]
+			push_warning("Could not save the run records (error %d)." % error)
 	if pending is Array:
-		var target := config_path
-		(pending as Array).append(func() -> void: records.save(target))
+		(pending as Array).append(commit)
 	else:
-		records.save()
+		commit.call()
 	return record
 
 ## One-line description of an entry for the results screen.

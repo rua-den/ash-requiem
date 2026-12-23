@@ -537,6 +537,8 @@ func _to_menu() -> void:
 ## Spawns one enemy (default grunt) at `at`, or at a random point of the spawn ring when `at` is not finite.
 func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 	var grunt: Node = _roster.spawn(_pool, scene if scene != null else _grunt_scene, at, self, player, director, 0.0 if _campaign_route != null else ARENA_RADIUS)
+	if logger != null:
+		logger.bind_enemy(grunt)  # before the arena's own listeners, so a killing blow is logged before grunt_killed
 	if grunt.has_signal("died") and not grunt.is_connected("died", _on_grunt_died):
 		grunt.connect("died", _on_grunt_died)
 	grunts.append(grunt)

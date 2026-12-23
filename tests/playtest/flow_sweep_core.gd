@@ -9,6 +9,7 @@ const MENU_SCENE := "res://game/ui/main_menu.tscn"
 const PAIRS: Array = [
 	["katana", "gauntlets"], ["katana", "twin_blades"], ["katana", "chain_whip"],
 	["gauntlets", "twin_blades"], ["gauntlets", "chain_whip"], ["twin_blades", "chain_whip"],
+	["katana", "bow"], ["gauntlets", "bow"], ["twin_blades", "bow"], ["chain_whip", "bow"],
 ]
 const IGNORE_TEXT: Array[String] = ["leaked at exit", "resources still in use", "PagedAllocator", "never freed", "Leaked instance dependency"]
 
@@ -168,7 +169,9 @@ func _bind_arena(arena: Node) -> void:
 		if event == "weapon_switch" and bool(data.get("cancel", false)):
 			_stat("switch_cancel"))
 	player.connect("issen_performed", func(kind: String, _t: Node) -> void: _stat("issen_" + kind))
-	player.connect("dodge_denied", func(_r: String) -> void: _stat("dodge_denied"))
+	player.connect("dodge_denied", func(reason: String) -> void:
+		if reason == "no_charge":
+			_stat("dodge_denied"))
 	player.connect("died", func() -> void: _stat("died"))
 	player.connect("damaged", func(result: Dictionary) -> void: _stat("hit_" + String(result.get("outcome", "?"))))
 	player.connect("charge_changed", func(level: int, _r: float) -> void: _stat("charge_lv%d" % level))
@@ -571,6 +574,7 @@ func _phase_pause_held_keys(arena: Node) -> void:
 func _kill_player(arena: Node) -> void:
 	var player: Node = arena.get("player")
 	_release_all()
+	player.set("health", minf(float(player.get("health")), 1.0))
 	for i in 90:
 		if bool(player.call("is_dead")):
 			break
@@ -680,6 +684,10 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 		ids.append(String(def.id))
 	_note("arena loadout is the saved pair %s (got %s)" % [str(pair), str(ids)], ids == pair)
 	_note("arena applied character %s" % char_id, player.get_meta("character_id", &"") == char_id)
+	if not training:
+		# A finished run refuses Pause, and spawns are random: the script must outlive them. _kill_player still kills.
+		player.set("max_health", 100000.0)
+		player.set("health", 100000.0)
 	var started := Time.get_ticks_msec()
 	await _phase_spawn_and_refusal(arena)
 	await _phase_fight(arena, 220)
@@ -814,6 +822,11 @@ func run_all() -> Dictionary:
 	PlaytestLogger.log_dir = "user://flow_sweep_logs_%s" % tag
 	DirAccess.remove_absolute(CharacterRegistry.config_path)
 	DirAccess.remove_absolute(WeaponRegistry.config_path)
+	var ids := WeaponRegistry.available_ids()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			_note("the sweep pairs %s with %s" % [ids[i], ids[j]], PAIRS.any(
+				func(pair: Array) -> bool: return pair.has(String(ids[i])) and pair.has(String(ids[j]))))
 	await run_play_mode_checks()
 	if options.get("full", false) and options.get("tag", "main") == "ronin":
 		await run_direct_arena()

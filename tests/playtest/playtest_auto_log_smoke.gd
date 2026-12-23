@@ -4,6 +4,33 @@ const SELF := "res://tests/playtest/playtest_auto_log_smoke.gd"
 const ABRUPT_CHILD := "auto-log-abrupt-child"
 var _failures := 0
 
+class Console extends Logger:
+	var lines: Array[String] = []
+	func _log_message(message: String, _error: bool) -> void:
+		lines.append(message)
+
+## The arena fields the logger reads, so run events can be driven without playing a fight.
+class StubGrunt extends Node3D:
+	var stable_id := 1
+
+class StubArena extends Node:
+	var player: Node
+	var grunts: Array = []
+	var wave := 0
+	var kills := 0
+	var elapsed := 0.0
+	var training := false
+	var runner: AshEncounterRunner
+	var souls: AshSoulDirector
+	var style_meter := StyleMeter.new()
+
+func _named(rows: Array[Dictionary], event: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		if row.get("event") == event:
+			found.append(row)
+	return found
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -125,6 +152,13 @@ func _exercise_kills(arena: Node, repo_path: String) -> Array[int]:
 		if row.get("event") == "hit_dealt" and int(row.get("grunt", -1)) == first_id:
 			hit_logged = hit_logged or is_equal_approx(float(row.get("damage", -1.0)), 4.0)
 	_check(hit_logged, "nonlethal live HP polling still records hit and damage")
+	first.receiver.apply_damage({"damage": 2.0, "style_event": "light"})
+	first.receiver.apply_damage({"damage": 3.0, "style_event": "heavy"})
+	await _frames(2)
+	var merged := _hits_on(repo_path, first_id)
+	_check(merged.size() == 3 and is_equal_approx(float(merged[1].get("damage", 0.0)), 2.0)
+		and merged[1].get("move") == "light" and is_equal_approx(float(merged[2].get("damage", 0.0)), 3.0)
+		and merged[2].get("move") == "heavy", "two hits on one tick are two rows: %s" % [merged])
 	first.receiver.apply_damage({"damage": first.receiver.health, "style_event": "heavy"})
 	await _frames(2)
 	var active: Array = arena.get("grunts")
@@ -141,6 +175,12 @@ func _exercise_kills(arena: Node, repo_path: String) -> Array[int]:
 	await _frames(2)
 	_check(second.is_dead() and int(arena.get("kills")) == 2, "second life can die before even its first HP poll")
 
+	for id: int in [first_id, second_id]:
+		var blows := _hits_on(repo_path, id)
+		var last: Dictionary = blows.back() if not blows.is_empty() else {}
+		_check(is_zero_approx(float(last.get("hp_after", -1.0))) and last.get("lethal") == true
+			and last.get("move") == "heavy", "killing blow on %d is logged: %s" % [id, last])
+
 	var despawned := arena.spawn_enemy(&"grunt", at) as AshGrunt
 	arena.despawn_enemy(despawned)
 	var fallen := arena.spawn_enemy(&"grunt", at) as AshGrunt
@@ -149,10 +189,68 @@ func _exercise_kills(arena: Node, repo_path: String) -> Array[int]:
 	var stats: AshRunStats = arena.get("stats")
 	_check(not active.has(fallen) and int(arena.get("enemy_falls")) == 1 and int(arena.get("kills")) == 2 and stats.kills == 2,
 		"living despawn and an out-of-bounds fall do not add an arena or results kill")
+	var logger: PlaytestLogger = arena.get("logger")
+	_check(logger._grunt_hp.size() <= active.size() and logger._grunt_states.size() <= active.size(),
+		"per-enemy entries are pruned: hp=%d states=%d live=%d" % [logger._grunt_hp.size(), logger._grunt_states.size(), active.size()])
 	var expected: Array[int] = [first_id, second_id]
 	var actual := _kill_ids(_rows(repo_path))
 	_check(actual == expected, "live sanitized repo log has each authoritative kill once: expected %s, got %s" % [expected, actual])
 	return expected
+
+func _hits_on(path: String, id: int) -> Array[Dictionary]:
+	var hits: Array[Dictionary] = []
+	for row: Dictionary in _named(_rows(path), "hit_dealt"):
+		if int(row.get("grunt", -1)) == id:
+			hits.append(row)
+	return hits
+
+func _check_run_events(checkout: String) -> void:
+	var arena := StubArena.new()
+	arena.souls = AshSoulDirector.new()
+	var def := AshEncounterDef.new()
+	arena.runner = AshEncounterRunner.new(def)
+	var logger := PlaytestLogger.new(arena)
+	root.add_child(arena)
+	arena.add_child(logger)
+	var path := checkout.path_join(logger.repo_log_path)
+	await _frames(2)
+	arena.wave = 1
+	arena.grunts = [StubGrunt.new()]
+	arena.add_child(arena.grunts[0])
+	await _frames(2)
+	arena.souls.absorb_started.emit()
+	arena.souls.absorbed.emit(2, 6.0)
+	arena.souls.absorb_lost.emit("hit")
+	while arena.style_meter.rank_index == 0:
+		arena.style_meter.record(&"issen_true")
+		arena.style_meter.record(&"perfect_guard")
+	await _frames(2)
+	arena.elapsed = 12.5
+	arena.runner.wave_cleared.emit(0)
+	var rows := _rows(path)
+	_check(_named(rows, "absorb_start").size() == 1, "absorb start is logged")
+	var soul := _named(rows, "soul_absorbed")
+	_check(soul.size() == 1 and int(soul[0].get("souls", 0)) == 2 and is_equal_approx(float(soul[0].get("heal", 0)), 6.0), "soul reward is logged")
+	var lost := _named(rows, "absorb_lost")
+	_check(lost.size() == 1 and lost[0].get("reason") == "hit", "interrupted absorb is logged with its reason")
+	var rank := _named(rows, "style_rank")
+	_check(rank.size() == 1 and rank[0].get("from") == "D" and rank[0].get("to") == arena.style_meter.rank_name(), "style rank change is logged: %s" % [rank])
+	var cleared := _named(rows, "wave_clear")
+	_check(cleared.size() == 1 and int(cleared[0].get("wave", 0)) == 1 and is_equal_approx(float(cleared[0].get("seconds", 0)), 12.5), "encounter wave clear time is logged: %s" % [cleared])
+	# Endless has no runner: the wave is clear when its last enemy leaves.
+	arena.runner = null
+	arena.wave = 2
+	arena.elapsed = 20.0
+	await _frames(2)
+	arena.elapsed = 27.0
+	(arena.grunts.pop_back() as Node).queue_free()
+	await _frames(3)
+	cleared = _named(_rows(path), "wave_clear")
+	_check(cleared.size() == 2 and int(cleared[1].get("wave", 0)) == 2 and is_equal_approx(float(cleared[1].get("seconds", 0)), 7.0), "endless wave clear time is logged once: %s" % [cleared])
+	arena.souls.free()
+	arena.queue_free()
+	await _frames(2)
+	DirAccess.remove_absolute(path)
 
 func _erase_fixture(path: String) -> void:
 	if not DirAccess.dir_exists_absolute(path):
@@ -224,12 +322,20 @@ func _run() -> void:
 	PlaytestSession.tutorial = false
 	PlaytestSession.intro_seen = true
 
+	var console := Console.new()
+	OS.add_logger(console)
+	PlaytestLogger.log_dir = "user://%s/raw" % tag
 	var ordinary := PlaytestLogger.new()
 	root.add_child(ordinary)
+	OS.remove_logger(console)
+	var printed := "".join(PackedStringArray(console.lines))
+	_check(printed.contains("PLAYTEST_LOG user://") and not printed.contains(ProjectSettings.globalize_path("user://")),
+		"console names the log by its user:// path only")
 	_check(not PlaytestLogger.wants_repo_log() and ordinary.repo_log_path.is_empty()
 		and FileAccess.file_exists(ordinary.log_path), "regular headless/script runs only write private raw logs")
 	ordinary.queue_free()
 	await _frames(2)
+	PlaytestLogger.log_dir = fixture.path_join("raw")
 
 	PlaytestLogger.repo_checkout_fixture = checkout
 	var no_git := PlaytestLogger.new()
@@ -256,6 +362,7 @@ func _run() -> void:
 	await _frames(2)
 	DirAccess.remove_absolute(repo_dir)
 
+	await _check_run_events(checkout)
 	change_scene_to_file(PlaytestSession.ARENA_SCENE)
 	await scene_changed
 	await _frames(35)
@@ -271,6 +378,14 @@ func _run() -> void:
 	await _frames(50)
 	var raw_path := logger.log_path
 	var expected_kills := await _exercise_kills(arena, first_path)
+	var player: Node = arena.get("player")
+	player.dodge_denied.emit("issen_rhythm")
+	player.dodge_denied.emit("no_charge")
+	var refused := _named(_rows(first_path), "issen_refused")
+	var denied := _named(_rows(first_path), "dodge_denied")
+	_check(refused.size() == 1 and refused[0].get("reason") == "issen_rhythm" and denied.size() == 1
+		and denied[0].get("reason") == "no_charge" and not logger._stats.inputs_rejected.has("dodge_issen_rhythm"),
+		"a refused True Issen has its own row and is not a denied dodge: %s / %s" % [refused, denied])
 	await _check_perf_config(first_path)
 	logger._write({"event": "sample", "payload": {
 		"local": "opened C:\\Users\\PrivateTester\\file", "log_path": "D:\\temp\\file",

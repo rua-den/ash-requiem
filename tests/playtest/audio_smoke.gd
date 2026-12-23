@@ -147,6 +147,11 @@ func _run() -> void:
 	_check(int(ad.play_counts.get("player_death", 0)) == 1 and int(ad.play_counts.get("sting_death", 0)) == 1, "player death + sting")
 	_check(ad.theme == "", "music fades out on death")
 
+	# The play log stays bounded, stings included.
+	for i in 110:
+		ad.play_sting("sting_death")
+	_check(ad.play_log.size() == 96 and ad.play_log.back() == "sting_death", "play log capped through repeated stings (%d)" % ad.play_log.size())
+
 	arena.queue_free()
 	current_scene = null
 	await process_frame

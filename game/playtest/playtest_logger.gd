@@ -12,9 +12,9 @@ const REPO_EVENTS := [
 	"session_start", "session_end", "key", "aerial", "hitch", "pause", "resume", "wave_start",
 	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
 	"grunt_killed", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
-	"dodge_denied", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
+	"dodge_denied", "issen_refused", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
 	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
-	"checkpoint",
+	"checkpoint", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
 ]
 const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name",
 	"key", "physical_keycode", "keycode", "unicode", "device_name", "hardware_id"]
@@ -65,6 +65,10 @@ var _blocked_ticks := 0
 var _blocked_start := Vector3.ZERO
 var _blocked_logged := false
 var _grunt_hp: Dictionary = {}
+var _last_rank_index := 0
+var _last_rank := "D"
+var _wave_open := false
+var _wave_started_s := 0.0
 var _stats := {
 	"outcomes": {"hit": 0, "guard": 0, "perfect_guard": 0, "dodge": 0, "invulnerable": 0},
 	"damage_taken": 0.0, "damage_dealt": 0.0, "hits_landed": 0,
@@ -92,8 +96,7 @@ func _ready() -> void:
 	_t0_usec = Time.get_ticks_usec()
 	if wants_repo_log():
 		_begin_repo_log(stamp)
-	var abs_path := ProjectSettings.globalize_path(log_path)
-	print("PLAYTEST_LOG %s" % abs_path)
+	print("PLAYTEST_LOG %s" % log_path) # user:// only: an absolute path can name the account
 	var mode := "training" if arena != null and arena.get("training") else "play"
 	if PlaytestSession.is_campaign():
 		mode = "campaign"
@@ -313,6 +316,10 @@ func _on_weapon_log(event: String, data: Dictionary) -> void:
 	_write(row)
 
 func _on_dodge_denied(reason: String) -> void:
+	if reason == "issen_rhythm":
+		# The dodge still happens: only the True Issen was refused (at most one cue per 90 ticks).
+		_write({"event": "issen_refused", "reason": reason})
+		return
 	var r := "dodge_" + reason
 	_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
 	_write({"event": "dodge_denied", "reason": reason})
@@ -432,6 +439,9 @@ func _physics_process(delta: float) -> void:
 		_last_wave = wave
 		_stats.max_wave = maxi(_stats.max_wave, wave)
 		_write({"event": "wave_start", "wave": wave})
+		_wave_open = true
+		_wave_started_s = _sim_seconds()
+	_watch_run(player)
 	if player != null and is_instance_valid(player):
 		_poll_player(player)
 		_watch_move_blocked(player)
@@ -512,13 +522,110 @@ func _watch_move_blocked(player: Node) -> void:
 		"airborne": bool(feedback.get("airborne", false)), "nearest_enemy_m": snappedf(nearest, 0.01),
 		"hp": player.get("health")})
 
+## Connects the run's own signals (the souls and the encounter are built after the logger) and reports the
+## values that have no signal: style rank changes and, without an encounter runner, an emptied wave.
+func _watch_run(player: Node) -> void:
+	var souls: Variant = arena.get("souls")
+	if souls != null and not souls.absorbed.is_connected(_on_souls_absorbed):
+		souls.absorb_started.connect(_on_absorb_started)
+		souls.absorbed.connect(_on_souls_absorbed)
+		souls.absorb_lost.connect(_on_absorb_lost)
+	var runner: Variant = arena.get("runner")
+	if runner != null and not runner.wave_cleared.is_connected(_on_wave_cleared):
+		runner.wave_cleared.connect(_on_wave_cleared)
+	var meter: Variant = arena.get("style_meter")
+	if meter != null and meter.rank_index != _last_rank_index:
+		_write({"event": "style_rank", "from": _last_rank, "to": meter.rank_name(), "points": snappedf(meter.points, 0.1),
+			"player_state": _player_state() if player != null else ""})
+		_last_rank_index = meter.rank_index
+		_last_rank = meter.rank_name()
+	# Training refills forever and Campaign logs its own group clears.
+	if runner == null and _wave_open and (arena.get("grunts") as Array).is_empty() and arena.get("training") != true \
+			and not PlaytestSession.is_campaign():
+		_log_wave_clear(_last_wave)
+
+## Simulation seconds of the run (paused time excluded).
+func _sim_seconds() -> float:
+	var elapsed: Variant = arena.get("elapsed")
+	return float(elapsed) if elapsed != null else float(_tick) / float(Engine.physics_ticks_per_second)
+
+func _on_wave_cleared(index: int) -> void:
+	_log_wave_clear(index + 1)
+
+func _log_wave_clear(wave: int) -> void:
+	_wave_open = false
+	_write({"event": "wave_clear", "wave": wave, "seconds": snappedf(_sim_seconds() - _wave_started_s, 0.01),
+		"kills": int(arena.get("kills"))})
+
+func _on_absorb_started() -> void:
+	_write({"event": "absorb_start", "player_state": _player_state()})
+
+func _on_souls_absorbed(souls: int, heal: float) -> void:
+	var row := {"event": "soul_absorbed", "souls": souls, "heal": snappedf(heal, 0.01)}
+	var player: Variant = arena.get("player")
+	if player != null and is_instance_valid(player):
+		row["hp_after"] = player.get("health")
+	_write(row)
+
+func _on_absorb_lost(reason: String) -> void:
+	_write({"event": "absorb_lost", "reason": reason})
+
+## Call when an enemy enters play, before it can be hit: its hits and killing blow are then logged as they happen.
+func bind_enemy(enemy: Node) -> void:
+	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _on_enemy_hit):
+		enemy.connect("hit_taken", _on_enemy_hit)
+	if enemy.has_signal("died") and not enemy.is_connected("died", _on_enemy_died):
+		enemy.connect("died", _on_enemy_died)
+	var id := int(enemy.get("stable_id"))
+	if _grunt_states.has(id):
+		return
+	_write({"event": "grunt_spawn", "id": id, "pos": _v(enemy.global_position)})
+	_grunt_states[id] = ""
+	var receiver: Node = enemy.get_node_or_null("HitReceiver")
+	if receiver != null:
+		_grunt_hp[id] = float(receiver.health)
+
+func _on_enemy_hit(enemy: Node, event: Dictionary) -> void:
+	if not event.has("health_before") or not event.has("health_after"):
+		return
+	var id := int(enemy.get("stable_id"))
+	var before := float(event["health_before"])
+	if not _grunt_hp.has(id):
+		_grunt_hp[id] = before
+	_account_hp(id, before, "status", 0) # status ticks since the last row report no signal
+	_account_hp(id, float(event["health_after"]), String(event.get("style_event", "")), int(event.get("attack_instance", 0)))
+
+## A status tick can kill without `hit_taken`.
+func _on_enemy_died(enemy: Node) -> void:
+	var receiver: Node = enemy.get_node_or_null("HitReceiver")
+	if receiver != null:
+		_account_hp(int(enemy.get("stable_id")), float(receiver.health), String(receiver.last_event.get("style_event", "")), 0)
+
+## Writes one `hit_dealt` for the health lost since the last accounted value, then remembers `hp`.
+func _account_hp(id: int, hp: float, move: String, instance: int) -> void:
+	var prev := float(_grunt_hp.get(id, hp))
+	_grunt_hp[id] = hp
+	if hp >= prev - 0.0001:
+		return
+	_stats.damage_dealt += prev - hp
+	_stats.hits_landed += 1
+	var row := {"event": "hit_dealt", "grunt": id, "damage": snappedf(prev - hp, 0.01), "hp_after": snappedf(hp, 0.01),
+		"move": move, "player_action": _player_state()}
+	if instance > 0:
+		row["instance"] = instance
+	if hp <= 0.0:
+		row["lethal"] = true
+	_write(row)
+
 func _poll_grunts() -> void:
+	var live: Dictionary = {}
 	for g in arena.get("grunts"):
 		if not is_instance_valid(g):
 			continue
 		var id := int(g.get("stable_id"))
+		live[id] = true
 		if not _grunt_states.has(id):
-			_write({"event": "grunt_spawn", "id": id, "pos": _v(g.global_position)})
+			bind_enemy(g)
 		var state: String = String(g.get_state_label()) if g.has_method("get_state_label") else ""
 		if _grunt_states.get(id, "") != state:
 			var row := {"event": "grunt_state", "id": id, "from": _grunt_states.get(id, ""), "to": state}
@@ -526,17 +633,14 @@ func _poll_grunts() -> void:
 				row["attack_result"] = String(g.get("last_attack_result"))
 			_write(row)
 			_grunt_states[id] = state
+		# Damage that reports no signal (status ticks). A queued hit is left for its own `hit_taken`.
 		var receiver: Node = g.get_node_or_null("HitReceiver")
-		if receiver != null:
-			var hp := float(receiver.health)
-			var prev := float(_grunt_hp.get(id, hp))
-			if hp < prev:
-				var ev: Dictionary = receiver.last_event
-				_stats.damage_dealt += prev - hp
-				_stats.hits_landed += 1
-				_write({"event": "hit_dealt", "grunt": id, "damage": snappedf(prev - hp, 0.01), "hp_after": snappedf(hp, 0.01),
-					"move": String(ev.get("style_event", "")), "player_action": _player_state()})
-			_grunt_hp[id] = hp
+		if receiver != null and not (receiver.has_method("has_pending_reactions") and receiver.has_pending_reactions()):
+			_account_hp(id, float(receiver.health), String(receiver.last_event.get("style_event", "")), 0)
+	for table: Dictionary in [_grunt_states, _grunt_hp]:
+		for id: int in table.keys():
+			if not live.has(id):
+				table.erase(id)
 
 ## An allowlisted runtime snapshot, not a dump of project settings, hardware or command-line flags.
 func _perf_config(viewport: Viewport) -> Dictionary:
