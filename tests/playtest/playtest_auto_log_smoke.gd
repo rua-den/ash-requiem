@@ -378,6 +378,14 @@ func _run() -> void:
 	await _frames(50)
 	var raw_path := logger.log_path
 	var expected_kills := await _exercise_kills(arena, first_path)
+	var player: Node = arena.get("player")
+	player.dodge_denied.emit("issen_rhythm")
+	player.dodge_denied.emit("no_charge")
+	var refused := _named(_rows(first_path), "issen_refused")
+	var denied := _named(_rows(first_path), "dodge_denied")
+	_check(refused.size() == 1 and refused[0].get("reason") == "issen_rhythm" and denied.size() == 1
+		and denied[0].get("reason") == "no_charge" and not logger._stats.inputs_rejected.has("dodge_issen_rhythm"),
+		"a refused True Issen has its own row and is not a denied dodge: %s / %s" % [refused, denied])
 	await _check_perf_config(first_path)
 	logger._write({"event": "sample", "payload": {
 		"local": "opened C:\\Users\\PrivateTester\\file", "log_path": "D:\\temp\\file",

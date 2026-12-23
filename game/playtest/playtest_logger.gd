@@ -12,7 +12,7 @@ const REPO_EVENTS := [
 	"session_start", "session_end", "key", "aerial", "hitch", "pause", "resume", "wave_start",
 	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
 	"grunt_killed", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
-	"dodge_denied", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
+	"dodge_denied", "issen_refused", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
 	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
 	"checkpoint", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
 ]
@@ -316,6 +316,10 @@ func _on_weapon_log(event: String, data: Dictionary) -> void:
 	_write(row)
 
 func _on_dodge_denied(reason: String) -> void:
+	if reason == "issen_rhythm":
+		# The dodge still happens: only the True Issen was refused (at most one cue per 90 ticks).
+		_write({"event": "issen_refused", "reason": reason})
+		return
 	var r := "dodge_" + reason
 	_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
 	_write({"event": "dodge_denied", "reason": reason})

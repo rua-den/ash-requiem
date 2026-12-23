@@ -169,7 +169,9 @@ func _bind_arena(arena: Node) -> void:
 		if event == "weapon_switch" and bool(data.get("cancel", false)):
 			_stat("switch_cancel"))
 	player.connect("issen_performed", func(kind: String, _t: Node) -> void: _stat("issen_" + kind))
-	player.connect("dodge_denied", func(_r: String) -> void: _stat("dodge_denied"))
+	player.connect("dodge_denied", func(reason: String) -> void:
+		if reason == "no_charge":
+			_stat("dodge_denied"))
 	player.connect("died", func() -> void: _stat("died"))
 	player.connect("damaged", func(result: Dictionary) -> void: _stat("hit_" + String(result.get("outcome", "?"))))
 	player.connect("charge_changed", func(level: int, _r: float) -> void: _stat("charge_lv%d" % level))
