@@ -13,6 +13,13 @@ class Stub extends Node3D:
 	func is_airborne() -> bool:
 		return airborne
 
+## Sees only points between the two heights, like a view edge cutting a body.
+class ViewBand extends Node:
+	var lowest := 0.5
+	var highest := 100.0
+	func get_viewport_observation(position: Vector3) -> Dictionary:
+		return {"on_screen": position.y >= lowest and position.y <= highest, "behind": false}
+
 func _stub(id: int, at: Vector3) -> Stub:
 	var stub := Stub.new()
 	stub.stable_id = id
@@ -24,6 +31,7 @@ func _run() -> void:
 	_lock_ties()
 	_melee_ties()
 	_melee_height_and_sight()
+	await _melee_partly_visible()
 	_finish("TARGET_TIE_SMOKE")
 
 func _row(id: int, distance: float) -> Dictionary:
@@ -74,4 +82,40 @@ func _melee_height_and_sight() -> void:
 	_check(_facing(targeting, [stub]).x > 0.4, "a launched enemy above the view edge is still assisted")
 	targeting.snapshot = {"candidates": [{"id": 7, "global_reason": "blocked_los"}]}
 	_check(_facing(targeting, [stub]) == Vector3.FORWARD, "a wall still blocks assist on a launched enemy")
+	stub.free()
+
+## Feet under the view edge: a visible chest or head keeps the assist, as for the first Issen.
+func _melee_partly_visible() -> void:
+	var targeting: RefCounted = TARGETING.new()
+	var view := ViewBand.new()
+	root.add_child(view)
+	var origin := _stub(90, Vector3.ZERO)
+	var stub := _stub(7, Vector3(1.0, 0.0, -2.0))
+	var selector := AshTargetSelector.new()
+	root.add_child(selector)
+	selector.configure(origin, view, [stub])
+	targeting.selector = selector
+	targeting._camera = view
+	targeting.snapshot = {"candidates": [{"id": 7, "global_reason": "off_screen"}]}
+	await _frames(2)
+	_check(_facing(targeting, [stub]).x > 0.4, "feet out of view, chest in view: assisted")
+	view.lowest = 1.5
+	_check(_facing(targeting, [stub]).x > 0.4, "only the head in view: assisted")
+	view.lowest = 2.0
+	_check(_facing(targeting, [stub]) == Vector3.FORWARD, "a fully off-screen grounded enemy gets no assist")
+	view.lowest = 0.5
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6.0, 4.0, 0.2)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = Vector3(0.0, 2.0, -1.0)
+	root.add_child(wall)
+	await _frames(2)
+	_check(_facing(targeting, [stub]) == Vector3.FORWARD, "a wall still blocks a partly visible enemy")
+	wall.free()
+	selector.free()
+	view.free()
+	origin.free()
 	stub.free()

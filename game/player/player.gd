@@ -1221,12 +1221,9 @@ func _issen_candidate() -> Node:
 			best = candidate
 	return best
 
-## Follow-ups keep the feet test. The first strike answers any threat the player can see, so a body whose feet
-## are just under the view edge still counts.
+## Follow-ups keep the feet test. The first strike answers any threat the player can see.
 func _issen_target_visible(feet: Vector3, follow_up: bool) -> bool:
-	if _targeting.chain_target_visible(feet):
-		return true
-	return not follow_up and (_targeting.chain_target_visible(feet + Vector3.UP) or _targeting.chain_target_visible(feet + Vector3.UP * 1.7))
+	return _targeting.chain_target_visible(feet) if follow_up else _targeting.body_visible(feet)
 
 func _clear_deflect_arm() -> void:
 	_deflect_until_tick = -1000
