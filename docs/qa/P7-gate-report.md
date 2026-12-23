@@ -4,6 +4,8 @@
 
 Candidate: `526329f` (version 0.8.3; later commits change documents only). Release zip `AshRequiem-0.8.3-win64.zip`, SHA-256 `56c77aa8a0b99c71f852d69a1477335f29c3b62cd3bd352d027090c8bfb3980a`, exe 281 MB.
 
+**Owner decision, 2026-12-23:** results from the Linux container count as the pass for this candidate. The Windows suite, the exe launch on Windows and GPU frame time stay listed as not run; they no longer block. The human scored run and accepting AR-CLV1 (P7-F06) are not covered by this decision.
+
 ## Build and suite facts
 
 | Check | Result | Run by |
