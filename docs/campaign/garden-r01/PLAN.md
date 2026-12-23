@@ -109,9 +109,9 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 |---|---|---|---|---|---|
 | G1 thử nghiệm | Kagari quỷ chạy dưới AI: thân, roi, cung; vệt cung, tên treo, vùng tĩnh trong một phòng thử | `garden/boss/`, `garden/rules/` | | ba luật có smoke; ảnh dáng và màu | xong |
 | G2 save | run, kho, dữ liệu nhóm của Vườn | `garden/logic/` | | tắt và mở lại ở mọi mốc; ghi lỗi thì lùi nguyên vẹn; save Veyr không đổi byte | xong |
-| G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | đang chạy |
+| G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | xong |
 | G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | xong |
-| G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | |
+| G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | đang chạy |
 | G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | Chainbearer xong; nhóm quái chờ G5 |
 | G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | đang chạy |
 | G8 hình | sàn, vườn, nước và hoa đứng yên | `garden/art/` | G4, ảnh thử | số lệnh vẽ không quá map Veyr nặng nhất 10% | đang chạy |
@@ -127,6 +127,8 @@ G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../.
 **Từ G4, cho lane sau:** chưa có cổng chắn; G5 phải chặn lối tắt tới khi dùng tời và chặn đầu ra của nhánh không chọn. Kích hoạt nhóm theo vùng chứ không chỉ theo z, vì gờ N1 trùng z với 07e và 07f, U1 trùng D1. Mọi quái cần meta `veyr_ground` bằng độ cao chỗ xuất hiện, kể cả Kagari (5,0). Smoke của Vườn hiện khoảng 105-110 trên 120 giây; G10 đo lại và cắt bớt, không tự nâng trần.
 
 **Từ G6a:** Chainbearer báo trước 36 tick, vì ở 48 tick đi lùi cũng thoát. Bot ở 250-350 ms: bước vào, nhảy, đỡ đều thoát; đi lùi và bước ngang trúng; né lùi thoát, né ngang trúng. G5 phải nối loại `R`, tạo sẵn trong pool và đưa nó vào `enemy_provider` của vùng.
+
+**Từ G3:** route của Vườn là `garden/route/garden_route.gd`, kế thừa `campaign_route.gd`; map là `map_three.tscn`, `map_four.tscn` cùng thư mục. G9 đặt `GardenChapter.rebirth_scene` và gọi `run.finish_rebirth()`. Smoke mở cờ bằng `CampaignBook.test_garden_open`, bản phát hành không dùng được cờ này.
 
 ## Ảnh cho chủ dự án duyệt, theo thứ tự
 1. Một góc đài phun với ba độ sáng sàn, có Kane, xương và ba màu báo đòn.

@@ -1,0 +1,315 @@
+extends "res://tests/playtest/garden_save_base.gd"
+## The chapter book: closed Garden is today's menu; open (test override only) it offers a chooser whose
+## Continue, Replay and Retry each touch one chapter's save. The Garden's maps and route are not built yet,
+## so user:// stand-ins take their place.
+
+const MAP_THREE := "user://iso_garden_book_map3.tscn"
+const MAP_FOUR := "user://iso_garden_book_map4.tscn"
+const ROUTE := "user://iso_garden_book_route.gd"
+const ROUTE_SOURCE := """extends "res://game/campaign/campaign_route.gd"
+var run: GardenChapter.Run
+var _arena: Node3D
+
+func _init(arena: Node3D, stage: int) -> void:
+	_arena = arena
+	run = GardenChapter.for_map(stage)
+
+func build_art() -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(12, 1, 12)
+	shape.shape = box
+	body.add_child(shape)
+	body.position.y = -0.5
+	_arena.add_child(body)
+
+func place_player(motor: CharacterBody3D) -> Vector3:
+	motor.global_position = Vector3(0, 0.95, 0)
+	return motor.global_position
+
+func local_checkpoint() -> String:
+	return run.local_checkpoint()
+
+func cleared() -> bool:
+	return true
+"""
+
+var _fresh_veyr_sha: String
+
+func _run() -> void:
+	PlaytestSession.intro_seen = true
+	PlaytestSession.fixed_seed = 5
+	IsolatedUserConfig.begin("garden_book")
+	PlaytestLogger.log_dir = "user://iso_garden_book_logs"
+	_setup("garden_book")
+	_stand_ins()
+	_test_closed_by_default()
+	var veyr := Veyr.new(_veyr_path)
+	veyr.load_save()
+	_check(veyr.mark_outro_seen(), "fixture Veyr run is finished")
+	_veyr_sha = FileAccess.get_sha256(_veyr_path)
+	VeyrChapter.save_path = _veyr_path
+	GardenChapter.save_path = _save_path
+	await _test_flag_off()
+	CampaignBook.test_garden_open = true
+	await _test_chooser()
+	await _test_garden_arena()
+	await _test_bad_saves()
+	await _test_veyr_replay_and_results()
+	_test_rebirth_hook()
+	_restore_statics()
+	_wipe()
+	IsolatedUserConfig.end()
+	_finish("GARDEN_BOOK_SMOKE")
+
+func _stand_ins() -> void:
+	_store_text(ROUTE, ROUTE_SOURCE)
+	for entry: Array in [[MAP_THREE, 3], [MAP_FOUR, 4]]:
+		_store_text(entry[0], "[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"PackedScene\" path=\"%s\" id=\"1\"]\n\n[node name=\"Stand\" instance=ExtResource(\"1\")]\ncampaign_stage = %d\n"
+			% [PlaytestSession.ARENA_SCENE, entry[1]])
+	GardenChapter.map_scenes = {3: MAP_THREE, 4: MAP_FOUR}
+	GardenChapter.route_script = ROUTE
+
+func _restore_statics() -> void:
+	CampaignBook.test_garden_open = false
+	CampaignBook.reset()
+	GardenChapter.save_path = GardenChapter.Run.DEFAULT_SAVE_PATH
+	GardenChapter.map_scenes = {3: GardenChapter.MAP_THREE_SCENE, 4: GardenChapter.MAP_FOUR_SCENE}
+	GardenChapter.route_script = GardenChapter.ROUTE_SCRIPT
+	VeyrChapter.save_path = VeyrChapter.Run.DEFAULT_SAVE_PATH
+	PlaytestLogger.log_dir = PlaytestLogger.LOG_DIR
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.fixed_seed = -1
+	for path: String in [MAP_THREE, MAP_FOUR, ROUTE]:
+		DirAccess.remove_absolute(path)
+
+## The shipped flag is off and only tests write the override.
+func _test_closed_by_default() -> void:
+	_check(not CampaignBook.GARDEN_OPEN and not CampaignBook.test_garden_open and not CampaignBook.garden_open(),
+		"the Garden is closed unless a test opens it")
+	var writers: Array[String] = []
+	_find_writers("res://game", writers)
+	_check(writers.is_empty(), "no game script sets the test override %s" % str(writers))
+
+func _find_writers(folder: String, found: Array[String]) -> void:
+	for file_name: String in DirAccess.get_files_at(folder):
+		if file_name.ends_with(".gd"):
+			var source := FileAccess.get_file_as_string(folder.path_join(file_name))
+			if source.contains("test_garden_open =") and not source.contains("static var test_garden_open := false"):
+				found.append(file_name)
+	for sub: String in DirAccess.get_directories_at(folder):
+		_find_writers(folder.path_join(sub), found)
+
+func _scene(path: String, before_id: int = 0) -> Node:
+	for i in 240:
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.get_instance_id() != before_id \
+				and current_scene.scene_file_path == path and current_scene.is_node_ready():
+			return current_scene
+	_check(false, "scene %s loaded" % path)
+	return null
+
+func _menu() -> Node:
+	var before := current_scene.get_instance_id() if is_instance_valid(current_scene) else 0
+	change_scene_to_file(PlaytestSession.MENU_SCENE)
+	var menu := await _scene(PlaytestSession.MENU_SCENE, before)
+	await process_frame
+	return menu
+
+func _press(code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+		await process_frame
+
+func _pad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+		await process_frame
+
+func _focus() -> Control:
+	return root.gui_get_focus_owner()
+
+## Every file of this smoke in user://, with its bytes.
+func _files() -> Dictionary:
+	var result: Dictionary = {}
+	var prefix := _save_path.get_file().trim_suffix("_garden.cfg")
+	for file_name: String in DirAccess.get_files_at("user://"):
+		if file_name.begins_with(prefix):
+			result[file_name] = FileAccess.get_sha256("user://" + file_name)
+	return result
+
+func _test_flag_off() -> void:
+	var finished := FileAccess.get_file_as_string(_veyr_path)
+	var menu := await _menu()
+	menu.campaign_button.grab_focus()
+	var before := menu.get_instance_id()
+	await _press(KEY_ENTER)
+	_check(await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE, before) != null,
+		"closed: Campaign goes straight to Veyr, a finished run replaying as it does today")
+	_check(not FileAccess.file_exists(_save_path), "closed: no Garden file appears")
+	_check(not CampaignBook.garden_available(), "closed: Seal I alone does not open the Garden")
+	var results := AshResultsScreen.new()
+	root.add_child(results)
+	results.show_results({"outcome": "VICTORY", "chapter": VeyrChapter.ID})
+	_check(not results.garden_button.visible and results.restart_button.get_node(results.restart_button.focus_neighbor_top) == results.menu_button,
+		"closed: Veyr Results has its two buttons")
+	results.free()
+	# Put the finished Veyr run back for the open cases.
+	_store_text(_veyr_path, finished)
+
+func _test_chooser() -> void:
+	var menu := await _menu()
+	_check(menu.chapter_box == null and menu.buttons.size() == 9, "the title screen is unchanged until Campaign is pressed")
+	menu.campaign_button.grab_focus()
+	var files := _files()
+	await _press(KEY_ENTER)
+	_check(current_scene == menu and menu.chapter_box.visible and not menu._box.visible, "open: Campaign shows the chooser")
+	_check(_files() == files, "opening the chooser writes nothing")
+	_check(menu.veyr_continue_button.disabled and menu.veyr_status.text == "Complete" and menu.garden_status.text == "Not started",
+		"each chapter says where it stands")
+	_check(_focus() == menu.garden_continue_button and not menu.garden_set_aside_button.visible, "focus starts on the next thing to play")
+	await _press(KEY_DOWN)
+	_check(_focus() == menu.garden_replay_button and menu.chapter_line.text.contains("Veyr is not touched"), "keyboard moves and describes")
+	await _press(KEY_DOWN)
+	await _press(KEY_DOWN)
+	_check(_focus() == menu.veyr_replay_button, "the ring skips the disabled Continue")
+	await _press(KEY_ESCAPE)
+	_check(not menu.chapter_box.visible and menu._box.visible and _focus() == menu.campaign_button, "Escape returns to Campaign")
+	await _pad(JOY_BUTTON_B)
+	_check(not menu.chapter_box.visible and _focus() == menu.campaign_button, "pad B returns too")
+	await _pad(JOY_BUTTON_A)
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	_check(menu.chapter_box.visible and _focus() == menu.garden_replay_button, "pad A opens, the d-pad moves")
+	menu.garden_replay_button.grab_focus()
+	var before := menu.get_instance_id()
+	await _press(KEY_ENTER)
+	await _scene(MAP_THREE, before)
+	_veyr_untouched("Garden Replay from the chooser")
+	_check(FileAccess.file_exists(_save_path), "Garden Replay writes the Garden save")
+
+func _test_garden_arena() -> void:
+	var arena := current_scene
+	if arena == null or not arena.get("ready_ok"):
+		_check(false, "the Garden arena is ready")
+		return
+	_check(CampaignBook.in_garden() and arena.campaign_stage == 3 and arena._campaign_route.run == GardenChapter.run
+		and PlaytestSession.mode_title(PlaytestSession.mode) == "CAMPAIGN · GARDEN"
+		and AshLoadingScreen._destination() == MAP_THREE, "map 3 runs as the Garden")
+	var header: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arena.logger.log_path).get_slice("\n", 0))
+	_check(header.get("chapter") == "garden_01" and int(header.get("map", 0)) == 3, "the log names the Garden and its map")
+	var saved := FileAccess.get_sha256(_save_path)
+	arena._on_player_died()
+	for i in 4:
+		await process_frame
+	_check(arena.results.visible and arena.results.find_child("ChapterActionHint", true, false).text.contains("Map III: Ash Road")
+		and not arena.results.garden_button.visible, "defeat names the Garden map")
+	var before := arena.get_instance_id()
+	arena.results.retry_requested.emit()
+	arena = await _scene(MAP_THREE, before)
+	if arena == null:
+		return
+	_check(CampaignBook.in_garden() and arena.campaign_stage == 3 and FileAccess.get_sha256(_save_path) == saved, "Retry reloads the Garden")
+	arena._on_encounter_completed()
+	for i in 4:
+		await process_frame
+	_check(arena.results.visible and arena.results.title_label.text == AshUiTheme.spaced("CHAPTER COMPLETE")
+		and not arena.results.garden_button.visible, "the Garden's own victory offers no Continue")
+	before = arena.get_instance_id()
+	arena.results.restart_requested.emit()
+	arena = await _scene(MAP_THREE, before)
+	_check(FileAccess.get_sha256(_save_path) != saved, "Replay from Garden Results starts a new Garden run")
+	_veyr_untouched("Garden Replay from Results")
+
+func _test_bad_saves() -> void:
+	var menu := await _menu()
+	menu._on_campaign()
+	GardenChapter.save_path = "user://no_such_folder/garden.cfg"
+	for button: Button in [menu.garden_continue_button, menu.garden_replay_button]:
+		button.pressed.emit()
+		for i in 3:
+			await process_frame
+		_check(current_scene == menu and menu.chapter_box.visible and menu.garden_status.text.begins_with("Save error"),
+			"a failed write stays on the chooser")
+	_store_text(_save_path, "not a save [")
+	var broken := FileAccess.get_sha256(_save_path)
+	GardenChapter.save_path = _save_path
+	menu._refresh_chapters()
+	_check(menu.garden_set_aside_button.visible and menu.garden_status.text.begins_with("Save error"), "an unreadable save is named")
+	for button: Button in [menu.garden_continue_button, menu.garden_replay_button]:
+		button.pressed.emit()
+		for i in 3:
+			await process_frame
+		_check(current_scene == menu and FileAccess.get_sha256(_save_path) == broken, "it is neither played nor overwritten")
+	menu.garden_set_aside_button.pressed.emit()
+	var kept := _files().keys().filter(func(n: String) -> bool: return n.contains(".unreadable-"))
+	_check(kept.size() == 1 and _files()[kept[0]] == broken and not FileAccess.file_exists(_save_path)
+		and menu.garden_status.text == "Not started", "set aside keeps the old file, on request only")
+	# The same button works once the save can be written: Retry reloads the Garden.
+	var before := menu.get_instance_id()
+	menu.garden_continue_button.pressed.emit()
+	await _scene(MAP_THREE, before)
+	_check(CampaignBook.in_garden() and FileAccess.file_exists(_save_path), "Continue after the fix enters the Garden")
+	_veyr_untouched("the bad Garden saves")
+
+func _test_veyr_replay_and_results() -> void:
+	var garden_sha := FileAccess.get_sha256(_save_path)
+	var menu := await _menu()
+	menu._on_campaign()
+	var before := menu.get_instance_id()
+	menu.veyr_replay_button.pressed.emit()
+	await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE, before)
+	_check(FileAccess.get_sha256(_save_path) == garden_sha, "Veyr Replay leaves the Garden save byte-identical")
+	_check(FileAccess.get_sha256(_veyr_path) != _veyr_sha and GardenChapter.unlocked(), "it restarts Veyr and keeps Seal I")
+	_veyr_sha = FileAccess.get_sha256(_veyr_path)
+	# A stand-in arena shows Veyr's victory: every arena wires the Continue button the same way.
+	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+	before = current_scene.get_instance_id()
+	change_scene_to_file(MAP_THREE)
+	var arena := await _scene(MAP_THREE, before)
+	if arena == null:
+		return
+	var results: AshResultsScreen = arena.results
+	results.show_results({"outcome": "VICTORY", "chapter": VeyrChapter.ID, "campaign_stage": 2})
+	for i in 3:
+		await process_frame
+	_check(results.visible and results.garden_button.visible and _focus() == results.garden_button, "Veyr Results offers the Garden")
+	results._shown_msec = -10000 # skip the accept grace period
+	await _press(KEY_S)
+	_check(_focus() == results.restart_button, "keys walk down the three buttons")
+	await _press(KEY_UP)
+	_check(_focus() == results.garden_button, "and back up")
+	GardenChapter.save_path = "user://no_such_folder/garden.cfg"
+	before = arena.get_instance_id()
+	await _press(KEY_ENTER)
+	_check(current_scene == arena and results.visible
+		and results.find_child("ChapterActionHint", true, false).text.begins_with("GARDEN SAVE ERROR"), "a failed save keeps Results up")
+	GardenChapter.save_path = _save_path
+	await _press(KEY_ENTER)
+	await _scene(MAP_THREE, before)
+	_check(CampaignBook.in_garden() and FileAccess.get_sha256(_save_path) == garden_sha, "Continue resumes the saved Garden run")
+	_veyr_untouched("Continue to the Garden")
+
+func _test_rebirth_hook() -> void:
+	var run: Run = _open()
+	_clear_all(run, ["07a", "07b", "07c", "07d", "07e", "07f", "07g"])
+	_check(run.change_map(4), "fixture reaches map 4")
+	_clear_all(run, ["08a", "08b", "U1", "U2", "U3", "08c", "08d", "09"])
+	var shipped := GardenChapter.rebirth_scene
+	GardenChapter.rebirth_scene = ""
+	_check(GardenChapter.resume() == OK and GardenChapter.destination() == MAP_FOUR, "without a rebirth scene: the boss map")
+	GardenChapter.rebirth_scene = "res://rebirth.tscn"
+	_check(GardenChapter.destination() == "res://rebirth.tscn", "a pending rebirth goes to the G9 scene")
+	_check(GardenChapter.run.finish_rebirth() and GardenChapter.destination() == MAP_FOUR, "and only while pending")
+	_check(GardenChapter.resume() == OK and GardenChapter.destination() == MAP_THREE
+		and GardenChapter.run.has_entitlement(Run.SEAL_II), "a finished chapter starts over and keeps Seal II")
+	GardenChapter.rebirth_scene = shipped

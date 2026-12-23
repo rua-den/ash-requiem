@@ -41,5 +41,5 @@ static func mode_title(p_mode: int) -> String:
 		Mode.LAB:
 			return "COMBAT LAB"
 		Mode.CAMPAIGN:
-			return "CAMPAIGN · VEYR"
+			return "CAMPAIGN · GARDEN" if CampaignBook.in_garden() else "CAMPAIGN · VEYR"
 	return "ENDLESS" if endless else "THE LAB"

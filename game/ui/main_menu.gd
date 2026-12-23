@@ -41,6 +41,20 @@ var tutorial_button: Button
 var new_tag: Label
 ## Key-cap hints on the left and the version tag on the right; hidden together with the column.
 var _footer: Control
+## Chapter chooser behind CAMPAIGN once the Garden is available. Built on first use, so the title screen is
+## untouched while the Garden is closed; its buttons are not part of `buttons`.
+var chapter_box: VBoxContainer
+var chapter_line: Label
+var veyr_continue_button: Button
+var veyr_replay_button: Button
+var garden_continue_button: Button
+var garden_replay_button: Button
+## Shown only when the Garden save cannot be read.
+var garden_set_aside_button: Button
+var chapter_back_button: Button
+var veyr_status: Label
+var garden_status: Label
+var _chapter_ring: Array[Button] = []
 var _accept_latched := false
 var _run_loadout_confirmed := false
 var _confirmed_loadout_ids: Array = []
@@ -48,7 +62,7 @@ var _confirmed_loadout_ids: Array = []
 func _ready() -> void:
 	InputSettings.apply_saved()
 	if PlaytestSession.is_campaign():
-		VeyrChapter.reset_opening()
+		CampaignBook.reset()
 		PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	SkinRegistry.preload_unlocked_async() # big models stream in while the menu builds, never on a click
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -123,7 +137,8 @@ func _fullscreen(node: Control) -> void:
 	add_child(node)
 	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-func _build_menu() -> void:
+## The left-hand column shared by the title and the chapter chooser.
+func _new_column() -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
@@ -135,6 +150,10 @@ func _build_menu() -> void:
 	column.offset_top = COLUMN_TOP
 	column.offset_bottom = COLUMN_BOTTOM
 	column.add_theme_constant_override("separation", COLUMN_SEPARATION)
+	return column
+
+func _build_menu() -> void:
+	var column := _new_column()
 	_box = column
 	var serif: Font = AshUiTheme.serif()
 	var kicker := HBoxContainer.new()
@@ -170,11 +189,14 @@ func _build_menu() -> void:
 	description_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
 	description_line.clip_text = true # a long text must never widen the column
 	_build_footer()
-	# Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
-	for i in range(buttons.size()):
-		var button := buttons[i]
-		var previous := buttons[(i - 1 + buttons.size()) % buttons.size()]
-		var next := buttons[(i + 1) % buttons.size()]
+	_link_ring(buttons)
+
+## Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
+func _link_ring(ring: Array[Button]) -> void:
+	for i in range(ring.size()):
+		var button := ring[i]
+		var previous := ring[(i - 1 + ring.size()) % ring.size()]
+		var next := ring[(i + 1) % ring.size()]
 		button.focus_neighbor_top = button.get_path_to(previous)
 		button.focus_neighbor_bottom = button.get_path_to(next)
 		button.focus_previous = button.get_path_to(previous)
@@ -261,6 +283,10 @@ func _add_new_tag(button: Button) -> void:
 	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _chapters_open() and event.is_action_pressed("ui_cancel"):
+		_close_chapters()
+		get_viewport().set_input_as_handled()
+		return
 	if not (event is InputEventKey) or controls_menu.visible or character_select.visible or loadout_picker.visible or armory.visible or (skill_tree != null and skill_tree.visible) or (vow_picker != null and vow_picker.visible):
 		return
 	if not event.pressed:
@@ -270,13 +296,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
-	if focused == null or not buttons.has(focused):
-		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus()
+	var list := _chapter_ring if _chapters_open() else buttons
+	if focused == null or not list.has(focused):
+		if _chapters_open():
+			_default_chapter_button().grab_focus()
+		else:
+			(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus()
 		return
-	var idx := buttons.find(focused)
+	var idx := list.find(focused)
 	var dir := InputSettings.nav_direction(event)
 	if dir != 0:
-		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
+		list[(idx + dir + list.size()) % list.size()].grab_focus()
 	elif InputSettings.is_accept(event):
 		_accept_latched = true
 		focused.pressed.emit()
@@ -299,7 +329,8 @@ func _input(event: InputEvent) -> void:
 	if not accept:
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
-	if focused == null or not buttons.has(focused) or focused.disabled:
+	var list := _chapter_ring if _chapters_open() else buttons
+	if focused == null or not list.has(focused) or focused.disabled:
 		return
 	_accept_latched = true
 	get_viewport().set_input_as_handled()
@@ -315,18 +346,183 @@ func _on_lab() -> void:
 	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_campaign() -> void:
-	# Campaign is Kane's story, not a saved Lab fighter/loadout selection.
+	if CampaignBook.garden_available():
+		_open_chapters()
+	else:
+		_resume_veyr(campaign_button)
+
+## Campaign is Kane's story, not a saved Lab fighter/loadout selection.
+func _prepare_campaign() -> void:
 	VowRun.set_picked([])
 	PlaytestSession.endless = false
 	PlaytestSession.tutorial = false
+
+## `source` reads "retry" when the Veyr save cannot be read or written.
+func _resume_veyr(source: Button) -> void:
+	_prepare_campaign()
 	if not VeyrChapter.resume():
-		campaign_button.text = "SAVE ERROR  /  RETRY"
+		source.text = "SAVE ERROR  /  RETRY"
 		return
+	_start_chapter(VeyrChapter.ID)
+
+func _start_chapter(id: StringName) -> void:
+	CampaignBook.chapter = id
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
-	if VeyrChapter.run.opening_complete:
-		AshLoadingScreen.enter_arena(get_tree())
-	else:
-		get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+	CampaignBook.start(get_tree())
+
+# ------------------------------------------------------------------ chapter chooser
+
+func _chapters_open() -> bool:
+	return chapter_box != null and chapter_box.visible
+
+## Reads both saves and writes nothing.
+func _open_chapters() -> void:
+	if chapter_box == null:
+		_build_chapters()
+	_box.visible = false
+	chapter_box.visible = true
+	_refresh_chapters()
+	_default_chapter_button().grab_focus()
+
+func _close_chapters() -> void:
+	chapter_box.visible = false
+	_box.visible = true
+	campaign_button.grab_focus()
+
+func _build_chapters() -> void:
+	var column := _new_column()
+	chapter_box = column
+	var kicker := HBoxContainer.new()
+	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kicker.add_theme_constant_override("separation", 8)
+	column.add_child(kicker)
+	kicker.add_child(AshIcon.make(&"flame", MARK_SIZE, EMBER))
+	_label(kicker, "C A M P A I G N", 15, EMBER)
+	_label(column, "Choose a chapter", 34, INK).add_theme_font_override("font", AshUiTheme.serif())
+	_spacer(column, 14)
+	_label(column, "I  ·  VEYR", 18, EMBER)
+	veyr_status = _status_label(column)
+	veyr_continue_button = _chapter_button(column, "CONTINUE", &"play", func() -> void: _resume_veyr(veyr_continue_button))
+	veyr_replay_button = _chapter_button(column, "REPLAY", &"flame", _on_veyr_replay)
+	_spacer(column, 14)
+	_label(column, "II  ·  THE GARDEN", 18, EMBER)
+	garden_status = _status_label(column)
+	garden_continue_button = _chapter_button(column, "CONTINUE", &"play", _on_garden_continue)
+	garden_replay_button = _chapter_button(column, "REPLAY", &"flame", _on_garden_replay)
+	garden_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _on_garden_set_aside)
+	_spacer(column, 14)
+	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
+	chapter_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
+	chapter_line.clip_text = true
+
+func _status_label(parent: Node) -> Label:
+	var status := _label(parent, " ", 13, MUTED)
+	status.clip_text = true
+	return status
+
+func _chapter_button(parent: Node, text: String, icon_kind: StringName, callback: Callable) -> Button:
+	var b := MenuKit.make_button(text, "", icon_kind)
+	b.add_theme_color_override("font_disabled_color", MUTED)
+	b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("normal"))
+	b.pressed.connect(callback)
+	var describe := func() -> void: chapter_line.text = b.get_meta(DESCRIPTION_META, " ")
+	b.focus_entered.connect(describe)
+	b.mouse_entered.connect(describe)
+	b.mouse_exited.connect(_describe_chapter_focused)
+	parent.add_child(b)
+	return b
+
+func _describe_chapter_focused() -> void:
+	if not is_inside_tree():
+		return
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	if focused != null and _chapter_ring.has(focused):
+		chapter_line.text = focused.get_meta(DESCRIPTION_META)
+
+func _offer(button: Button, text: String, description: String, enabled: bool = true) -> void:
+	button.text = text
+	button.set_meta(DESCRIPTION_META, description)
+	button.disabled = not enabled
+	button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	button.modulate.a = 1.0 if enabled else 0.45
+
+func _set_status(status: Label, text: String, bad: bool = false) -> void:
+	status.text = text
+	status.add_theme_color_override("font_color", AshUiTheme.CRIMSON if bad else MUTED)
+
+func _refresh_chapters() -> void:
+	var veyr := VeyrChapter.Run.new(VeyrChapter.save_path)
+	var veyr_done := veyr.load_save() == OK and veyr.outro_seen
+	_set_status(veyr_status, "Complete" if veyr_done else "In progress")
+	_offer(veyr_continue_button, "CONTINUE", "Chapter complete. Replay plays it again." if veyr_done else "Resume Veyr from its last checkpoint.", not veyr_done)
+	_offer(veyr_replay_button, "REPLAY", "Start Veyr again. Its rewards are kept; the Garden is not touched.")
+	var garden := GardenChapter.peek()
+	var unreadable := garden.save_error not in [OK, ERR_FILE_NOT_FOUND]
+	var done := not unreadable and garden.chapter_complete and not garden.rebirth_pending
+	var state := "In progress"
+	var resume := "Resume the Garden from its last checkpoint."
+	if unreadable:
+		state = "Save error: %s" % error_string(garden.save_error)
+		resume = "The Garden save could not be read. Continue reads it again."
+	elif garden.save_error == ERR_FILE_NOT_FOUND:
+		state = "Not started"
+		resume = "Enter the Garden."
+	elif done:
+		state = "Complete"
+		resume = "Chapter complete. Replay plays it again."
+	elif garden.rebirth_pending:
+		state = "Kagari's rebirth is waiting"
+		resume = "See what happens to Kagari."
+	_set_status(garden_status, state, unreadable)
+	_offer(garden_continue_button, "CONTINUE", resume, not done)
+	_offer(garden_replay_button, "REPLAY", "Start the Garden again. Its rewards are kept; Veyr is not touched.")
+	_offer(garden_set_aside_button, "SET THE SAVE ASIDE", "Renames the unreadable Garden save, keeping it, so a new run can start.")
+	garden_set_aside_button.visible = unreadable
+	_offer(chapter_back_button, "BACK", "Return to the title menu.")
+	_chapter_ring.clear()
+	for button: Button in [veyr_continue_button, veyr_replay_button, garden_continue_button, garden_replay_button, garden_set_aside_button, chapter_back_button]:
+		if button.visible and not button.disabled:
+			_chapter_ring.append(button)
+	_link_ring(_chapter_ring)
+	_describe_chapter_focused()
+
+## The next thing to play: an unfinished Veyr, else the Garden.
+func _default_chapter_button() -> Button:
+	for button: Button in [veyr_continue_button, garden_continue_button]:
+		if not button.disabled:
+			return button
+	return garden_replay_button
+
+func _on_veyr_replay() -> void:
+	_prepare_campaign()
+	if not CampaignBook.replay_saved_veyr():
+		veyr_replay_button.text = "SAVE ERROR  /  RETRY"
+		return
+	_start_chapter(VeyrChapter.ID)
+
+func _on_garden_continue() -> void:
+	_prepare_campaign()
+	_enter_garden(GardenChapter.resume())
+
+func _on_garden_replay() -> void:
+	_prepare_campaign()
+	GardenChapter.reset()
+	_enter_garden(GardenChapter.replay())
+
+## Any load or write error stays on the chooser; the same button tries again.
+func _enter_garden(error: Error) -> void:
+	if error == OK:
+		_start_chapter(GardenChapter.ID)
+		return
+	_refresh_chapters()
+	_set_status(garden_status, "Save error: %s  /  choose again to retry" % error_string(error), true)
+
+func _on_garden_set_aside() -> void:
+	if not GardenChapter.set_aside_unreadable_save():
+		_set_status(garden_status, "The save could not be renamed", true)
+		return
+	_refresh_chapters()
+	garden_continue_button.grab_focus()
 
 func _on_endless() -> void:
 	PlaytestSession.endless = true
