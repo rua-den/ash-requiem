@@ -187,9 +187,14 @@ func stagger(seconds: float) -> void:
 	if state == State.DEAD:
 		return
 	_end_attack()
+	_look.flash = 0.0
+	if air.airborne:
+		# Knocked out of the air: the fall and the knockdown get-up are the stun. Only the air states move the body down.
+		state = State.AIRBORNE
+		air.force_fall()
+		return
 	state = State.STAGGER
 	_timer = maxf(seconds, 0.0)
-	_look.flash = 0.0
 
 func _player_position() -> Variant:
 	if _player == null or not is_instance_valid(_player):
