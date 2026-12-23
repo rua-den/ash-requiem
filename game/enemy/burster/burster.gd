@@ -101,6 +101,9 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 		_end_attack()
 		state = State.CIRCLE
 		return Vector3.ZERO
+	# Out of the burst's height: wait where it would light the fuse, never walk in underneath.
+	if target != null and dist <= _t().fuse_start_range and absf((target as Vector3).y - global_position.y) > _t().blast_height:
+		return Vector3.ZERO
 	return dir * tuning.approach_speed
 
 func _light_fuse() -> void:

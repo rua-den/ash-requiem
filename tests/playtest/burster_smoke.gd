@@ -51,6 +51,7 @@ func _run() -> void:
 	_test_burst_once()
 	_test_radius_and_height()
 	_test_leaving()
+	_test_airborne_target()
 	_test_interruptions()
 	_test_armored_end_of_fuse()
 	_test_outcomes()
@@ -209,6 +210,37 @@ func _test_leaving() -> void:
 	_burn_out(enemy)
 	_check(_hero.attacks.is_empty() and enemy.last_attack_result == "miss", "walking out of the circle avoids it")
 	enemy.free()
+
+## Out of the burst's height it waits where it would light its fuse, never walking in underneath; it lights as soon as the
+## target is back down. The wait still gives its turn back after close_timeout.
+func _test_airborne_target() -> void:
+	for start: Vector3 in [Vector3(0, 0, -5), Vector3(4, 0, 4)]:
+		var enemy := _fresh(start)
+		_hero.motor.position = Vector3(0, Tuning.blast_height + 0.3, 0)
+		var nearest := INF
+		var released := false
+		for i in roundi((Tuning.close_timeout + 2.0) / DT):
+			_tick(enemy)
+			nearest = minf(nearest, Vector2(enemy.global_position.x, enemy.global_position.z).length())
+			released = released or enemy.state == AshGrunt.State.CIRCLE and _director.attacker_count() == 0
+		_check(nearest >= Tuning.fuse_start_range - 0.1 and enemy.attacks_started == 0, "waits at fuse range under an airborne target (%.2f m)" % nearest)
+		_check(released, "a long wait gives the turn back")
+		_hero.motor.position.y = 0.0
+		var ticks := 0
+		while enemy.state != AshGrunt.State.WINDUP and ticks < 120:
+			_tick(enemy)
+			ticks += 1
+		_check(enemy.state == AshGrunt.State.WINDUP, "comes on as soon as the target lands (%d ticks)" % ticks)
+		enemy.free()
+	# Already at fuse range when the target jumps: it stands, it does not creep to the spot below.
+	var close := _fresh()
+	_until(close, AshGrunt.State.CLOSE)
+	close.global_position = Vector3(0, 0, -1.2)
+	_hero.motor.position = Vector3(0, Tuning.blast_height + 0.3, 0)
+	var at := close.global_position
+	_tick(close, 60)
+	_check(at.is_equal_approx(close.global_position), "stands still under a jumping target (moved %.2f m)" % at.distance_to(close.global_position))
+	close.free()
 
 func _exits() -> Dictionary:
 	return {
