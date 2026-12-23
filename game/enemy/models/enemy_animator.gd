@@ -1,11 +1,14 @@
 class_name AshEnemyAnimator
 extends SkeletalAnimator
-## Plays a baked enemy rig's clips (retargeted UAL1) from an enemy's state. Same looping and attack re-timing
+## Plays an enemy rig's clips from its state: the baked human rigs (retargeted UAL1) or the KayKit skeletons
+## (their own clips), chosen by `rig` from the tables in RIGS. Same looping and attack re-timing
 ## as the player's SkeletalAnimator (the strike frame of the clip lands on the end of the windup, the
 ## rest plays out over the active and recovery time), but it samples the enemy's presentation_info()
 ## and its own measured movement instead of the player's action runner. Read-only: it only ever writes
 ## to the model's AnimationPlayer. IDLE is inherited.
 
+const RIG_UAL := &"ual"
+const RIG_KAYKIT := &"kaykit"
 const WALK_CLIP := "Walk"
 const BACK_CLIP := "Walk_Back"
 const STRAFE_L := "Strafe_L"
@@ -45,7 +48,48 @@ const MELEE_ATTACKS := {
 	&"lunge": THRUST,
 }
 
+## Clip names, strike fractions and paces per rig family. Everything that differs between the two lives here.
+## hit_speed: hit clip speed. walk_pace / run_pace: m/s at speed 1.0 and model scale 1. run_from: speed above
+## which the run clip takes over (0 = derived from the walk pace). death_ease: slow the death clip as it lands.
+## attacks: clip spec per attack tag; overrides: per clip_set replacements; loops: clips to force looping.
+const RIGS := {
+	RIG_UAL: {
+		"main_bone": "hand_r", "off_bone": "hand_l",
+		"walk": WALK_CLIP, "back": BACK_CLIP, "strafe_l": STRAFE_L, "strafe_r": STRAFE_R, "run": RUN_CLIP,
+		"hit": HIT_CLIP, "death": DEATH_CLIP, "air": AIR_CLIP, "stagger": STAGGER_CLIP, "getup": GETUP_CLIP,
+		"hit_speed": HIT_SPEED, "walk_pace": WALK_PACE, "run_pace": JOG_PACE, "run_from": 0.0, "death_ease": false,
+		"cast": CASTER_SHOOT, "attacks": MELEE_ATTACKS, "fallback": E_CHOP,
+		# assassin strike_2: blade drawn back through the windup, then a deep step-in slash that carries the lunge
+		"overrides": {&"assassin": {&"strike_2": E_CHOP}, &"shield": {&"lunge": BASH}},
+		"loops": [],
+	},
+	RIG_KAYKIT: {
+		"main_bone": "handslot.r", "off_bone": "handslot.l",
+		"walk": "Walking_D_Skeletons", "back": "Walking_Backwards", "strafe_l": "Running_Strafe_Left",
+		"strafe_r": "Running_Strafe_Right", "run": SkeletalAnimator.RUN,
+		"hit": SkeletalAnimator.HIT, "death": SkeletalAnimator.DEATH, "air": SkeletalAnimator.AIR,
+		"stagger": "Hit_B", "getup": "Lie_StandUp",
+		# The skeleton walk only covers about 0.6 m/s at speed 1, so the run clip (slowed) takes over early.
+		"hit_speed": 1.6, "walk_pace": 1.4, "run_pace": SkeletalAnimator.RUN_SPEED, "run_from": 1.4, "death_ease": true,
+		"cast": ["Spellcast_Shoot", 0.42, 1.0],
+		"attacks": {
+			&"strike_1": SkeletalAnimator.CHOP,
+			&"strike_2": SkeletalAnimator.SLICE_D,
+			&"combo_1": SkeletalAnimator.CHOP,
+			&"combo_2": SkeletalAnimator.SLICE_H,
+			&"combo_3": SkeletalAnimator.SLICE_D,
+			&"sweep": SkeletalAnimator.SPINNING,
+			&"lunge": SkeletalAnimator.STAB,
+		},
+		"fallback": SkeletalAnimator.CHOP,
+		"overrides": {},
+		"loops": ["Walking_D_Skeletons", "Walking_Backwards", "Running_Strafe_Left", "Running_Strafe_Right"],
+	},
+}
+
 var clip_set := &"melee"
+## Rig family (a RIGS key); set before setup().
+var rig := RIG_UAL
 # Snapshot of the authored Idle frame zero (bone-only clips). Sampling the imported 100+ tracks
 # synchronously when several parked enemies spawn can take milliseconds per enemy.
 var _idle_skeleton: Skeleton3D
@@ -69,6 +113,12 @@ func setup(player: AnimationPlayer, owner_enemy: Node) -> void:
 	blend_table = AshAnimTuning.ENEMY
 	super.setup(player, owner_enemy)
 	_owner_enemy = owner_enemy
+	for clip: String in RIGS[rig]["loops"]:
+		if animation_player.has_animation(clip):
+			var animation := animation_player.get_animation(clip)
+			# Imported clips are shared; a no-op write can invalidate another rig's pose cache.
+			if animation.loop_mode != Animation.LOOP_LINEAR:
+				animation.loop_mode = Animation.LOOP_LINEAR
 	if owner_enemy is Node3D and (owner_enemy as Node3D).is_inside_tree():
 		_last_pos = (owner_enemy as Node3D).global_position
 	_cache_idle_pose()
@@ -118,18 +168,28 @@ func _invalidate_idle_pose() -> void:
 	_idle_channels.clear()
 
 ## Every clip the animator can ask for (the model smoke checks the rig has them all).
-static func enemy_clips(for_set: StringName) -> Array[String]:
-	var clips: Array[String] = [IDLE, RUN_CLIP, HIT_CLIP, DEATH_CLIP, WALK_CLIP, BACK_CLIP, STRAFE_L, STRAFE_R, STAGGER_CLIP, GETUP_CLIP, AIR_CLIP]
+static func enemy_clips(for_set: StringName, for_rig: StringName = RIG_UAL) -> Array[String]:
+	var table: Dictionary = RIGS[for_rig]
+	var clips: Array[String] = [IDLE]
+	for key: String in ["run", "hit", "death", "walk", "back", "strafe_l", "strafe_r", "stagger", "getup", "air"]:
+		clips.append(table[key])
 	if for_set == &"caster":
-		clips.append(CASTER_SHOOT[0])
+		clips.append(table["cast"][0])
 	else:
-		var specs: Array = MELEE_ATTACKS.values()
-		if for_set == &"shield":
-			specs.append(BASH)
-		for spec in specs:
+		var specs: Array = (table["attacks"] as Dictionary).values()
+		specs.append_array((table["overrides"] as Dictionary).get(for_set, {}).values())
+		for spec: Array in specs:
 			if not clips.has(spec[0]):
 				clips.append(spec[0])
 	return clips
+
+## The [clip, strike fraction, end fraction] this rig plays for an attack tag.
+func rig_attack_spec(tag: String) -> Array:
+	var table: Dictionary = RIGS[rig]
+	if clip_set == &"caster":
+		return table["cast"]
+	var own: Dictionary = (table["overrides"] as Dictionary).get(clip_set, {})
+	return own.get(StringName(tag), (table["attacks"] as Dictionary).get(StringName(tag), table["fallback"]))
 
 ## Idle pose, no blend: the enemy is being reused from the pool.
 func reset() -> void:
@@ -176,32 +236,34 @@ func _physics_process(delta: float) -> void:
 	_track_motion(delta)
 	if phase != "windup" and phase != "active" and phase != "recovery" and phase != "link":
 		_attack_key = ""
+	var table: Dictionary = RIGS[rig]
 	match phase:
 		"dead":
-			_play(DEATH_CLIP, K_DEAD, 1.0)
+			_play(table["death"], K_DEAD, _death_speed(table["death"]) if table["death_ease"] else 1.0)
 		"hitstun":
 			var hits := int(info.get("hits", 0))
-			_play(HIT_CLIP, K_HIT, HIT_SPEED, hits != _hits)
+			_play(table["hit"], K_HIT, table["hit_speed"], hits != _hits)
 			if hits != _hits and pose_layer != null:
 				_flinch_flip = -_flinch_flip
 				pose_layer.flinch(0.8, _flinch_flip)
 			_hits = hits
 		"stagger":
-			_play(STAGGER_CLIP, K_HIT, 1.0)
+			_play(table["stagger"], K_HIT, 1.0)
 		"airborne":
 			if just_launched:
 				_lift_recoil_left = LIFT_RECOIL_SECONDS
 				if pose_layer != null:
 					pose_layer.flinch(1.1, 1.0)
 			if _lift_recoil_left > 0.0:
-				_play(HIT_CLIP, K_HIT, HIT_SPEED, just_launched)
+				_play(table["hit"], K_HIT, table["hit_speed"], just_launched)
 			else:
-				_play(AIR_CLIP, K_AIR, 1.0)
+				_play(table["air"], K_AIR, 1.0)
 		"getup":
-			if current_clip != GETUP_CLIP and animation_player.has_animation(GETUP_CLIP):
+			var getup: String = table["getup"]
+			if current_clip != getup and animation_player.has_animation(getup):
 				# Fit the whole stand-up into the remaining get-up window, once, on entry.
-				_getup_speed = animation_player.get_animation(GETUP_CLIP).length / maxf(float(info.get("getup_left", 1.0)), 0.3)
-			_play(GETUP_CLIP, &"getup", _getup_speed)
+				_getup_speed = animation_player.get_animation(getup).length / maxf(float(info.get("getup_left", 1.0)), 0.3)
+			_play(getup, &"getup", _getup_speed)
 		"windup", "active", "recovery", "link":
 			_play_attack(phase, info)
 		_:
@@ -229,28 +291,24 @@ func _locomotion() -> void:
 	var f := _vel.dot(forward)
 	var r := _vel.dot(right)
 	var scale := _model_scale()
+	var table: Dictionary = RIGS[rig]
+	var walk_pace: float = table["walk_pace"]
+	var run_from: float = table["run_from"]
+	if run_from <= 0.0:
+		run_from = walk_pace * scale * AshAnimTuning.PACE_SCALE_MAX * 1.15
 	if absf(r) > absf(f) * 1.2:
-		var side := STRAFE_R if r > 0.0 else STRAFE_L
-		_play(side, K_MOVE, AshAnimTuning.pace_scale(side, speed, WALK_PACE, scale))
+		var side: String = table["strafe_r"] if r > 0.0 else table["strafe_l"]
+		_play(side, K_MOVE, AshAnimTuning.pace_scale(side, speed, walk_pace, scale))
 	elif f < 0.0:
-		_play(BACK_CLIP, K_MOVE, AshAnimTuning.pace_scale(BACK_CLIP, speed, WALK_PACE, scale))
-	elif speed <= WALK_PACE * scale * AshAnimTuning.PACE_SCALE_MAX * 1.15:
-		_play(WALK_CLIP, K_MOVE, AshAnimTuning.pace_scale(WALK_CLIP, speed, WALK_PACE, scale))
+		_play(table["back"], K_MOVE, AshAnimTuning.pace_scale(table["back"], speed, walk_pace, scale))
+	elif speed <= run_from:
+		_play(table["walk"], K_MOVE, AshAnimTuning.pace_scale(table["walk"], speed, walk_pace, scale))
 	else:
-		_play(RUN_CLIP, K_MOVE, AshAnimTuning.pace_scale(RUN_CLIP, speed, JOG_PACE, scale))
-
-func _spec_for_tag(tag: String) -> Array:
-	if clip_set == &"caster":
-		return CASTER_SHOOT
-	if clip_set == &"assassin" and tag == "strike_2":
-		return E_CHOP # blade drawn back through the windup, then a deep step-in slash that carries the lunge
-	if clip_set == &"shield" and tag == "lunge":
-		return BASH
-	return MELEE_ATTACKS.get(StringName(tag), E_CHOP)
+		_play(table["run"], K_MOVE, AshAnimTuning.pace_scale(table["run"], speed, table["run_pace"], scale))
 
 func _play_attack(phase: String, info: Dictionary) -> void:
 	var tag := String(info.get("attack", ""))
-	var spec := _spec_for_tag(tag)
+	var spec := rig_attack_spec(tag)
 	var clip: String = spec[0]
 	if not animation_player.has_animation(clip):
 		_locomotion()
