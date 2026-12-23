@@ -29,9 +29,11 @@ const ELITE_POOL := 1
 const CASTER_SCENE := "res://game/enemy/caster/caster.tscn"
 const CASTER_POOL := 2
 ## Campaign safe spot: the deck must carry this far out in every direction, so
-## recovery never lands on a rail or at an edge. Ramps stay within the tolerance; a parapet top does not.
+## recovery never lands on a rail or at an edge. Heights are measured from the capsule's feet, which ride above a
+## slope: on the steepest ramp (0.75) the downhill sample reads 0.84. A parapet top is 0.9 above flat deck.
+## (On a steep ramp a rail beside the player reads 0.81-0.84 and passes as deck; an open edge still does not.)
 const SAFE_MARGIN := 1.0
-const SAFE_STEP_TOLERANCE := 0.75
+const SAFE_STEP_TOLERANCE := 0.86
 ## Anything below this height has left the arena for good (floor top is y = 0).
 const KILL_Y := -3.0
 const BOUNDARY_HEIGHT := 10.0

@@ -31,7 +31,7 @@ func _run() -> void:
 	change_scene_to_file(VeyrChapter.MAP_ONE_SCENE)
 	await _arrive()
 	await _map_one()
-	await Journey.cleanup(self)
+	await _quit_map_one()
 	DirAccess.remove_absolute(VeyrChapter.save_path)
 	VeyrChapter.reset_opening()
 	VeyrChapter.save_path = Run.DEFAULT_SAVE_PATH
@@ -103,6 +103,8 @@ func _map_one() -> void:
 	j = Journey.new(self, current_scene, _check)
 	_check(_story(repo).back() == "interact map_exit ok", "Map exit survives the scene change")
 	_check_copy(raw, repo)
+	_check(_run_results(raw) == ["map_cleared"], "Clearing map one ends its run as map_cleared: %s" % [_run_results(raw)])
+	_check(_run_results(repo) == ["map_cleared"], "The repo copy says the same: %s" % [_run_results(repo)])
 	await _map_two()
 
 func _map_two() -> void:
@@ -126,6 +128,24 @@ func _map_two() -> void:
 	# The live private log is buffered; the repo copy flushes every row.
 	current_scene.logger._file.flush()
 	_check_copy(raw, repo)
+
+## Leaving map one any other way than through its exit is still a quit.
+func _quit_map_one() -> void:
+	await Journey.cleanup(self)
+	_check(VeyrChapter.replay() and VeyrChapter.run.complete_opening(), "Second run")
+	change_scene_to_file(VeyrChapter.MAP_ONE_SCENE)
+	await _arrive()
+	var raw: String = current_scene.logger.log_path
+	await Journey.cleanup(self)
+	_check(_run_results(raw) == ["unfinished"], "Quitting map one stays unfinished: %s" % [_run_results(raw)])
+
+func _run_results(path: String) -> Array:
+	var results := []
+	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+		var parsed: Variant = JSON.parse_string(line)
+		if parsed is Dictionary and parsed.get("event") == "run_end":
+			results.append(parsed.get("result"))
+	return results
 
 func _arrive() -> void:
 	await scene_changed

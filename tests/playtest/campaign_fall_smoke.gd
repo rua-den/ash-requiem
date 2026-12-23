@@ -36,6 +36,8 @@ func _run() -> void:
 	await _forced_fall(Vector3(-8, 5, -136.5), Vector3.LEFT, Vector3(-10.5, 3.2, -136.5), "deck beside the rail")
 	await _forced_fall(Vector3(-9, 5.9, -136.5), Vector3.LEFT, Vector3(-10.5, 3.2, -136.5), "from the rail top")
 	await _safe_spot_set_back()
+	await _gate_ramp_saves_a_spot()
+	await _rail_is_never_saved()
 	await _ramp_along_the_rail()
 	await _sight_ignores_the_fence()
 	await _other_modes_unaffected()
@@ -131,6 +133,26 @@ func _safe_spot_set_back() -> void:
 	await _frames(20)
 	safe = _arena._last_safe
 	_check(safe.x <= -21.3, "Safe spot is set back from the open wheel ledge edge: " + str(safe))
+
+## The steepest ramp in map one (slope 0.75): the spot underfoot is the one saved.
+func _gate_ramp_saves_a_spot() -> void:
+	for z: float in [-15.0, -15.5, -16.0, -16.5, -16.75]:
+		await _place(Vector3(0, (-14.0 - z) * 0.75 + 0.1, z))
+		_arena._last_safe = Vector3.ZERO
+		await _frames(5)
+		var off: float = _arena._last_safe.distance_to(_motor.global_position)
+		_check(_motor.is_on_floor() and off < 0.2, "Gate ramp z=%.2f saves the spot underfoot (off by %.2f)" % [z, off])
+
+## A parapet top 0.9 m up never counts as deck. The fence keeps the motor off it, so the probe is asked directly.
+func _rail_is_never_saved() -> void:
+	await _place(Vector3(-8, 5, -128))
+	var space := _motor.get_world_3d().direct_space_state
+	_check(_arena._toward_deck(space, _motor.global_position) != Vector3.ZERO, "A rail 1 m away does not count as deck")
+	_motor.global_position = Vector3(-9, 6.8, -128)
+	_arena._last_safe = Vector3.ZERO
+	_arena._save_safe_spot(_motor)
+	var safe: Vector3 = _arena._last_safe
+	_check(safe == Vector3.ZERO or safe.x >= -8.11, "Standing on the rail never saves the rail: " + str(safe))
 
 ## A long descent close to a parapet must not read as a fall.
 func _ramp_along_the_rail() -> void:
