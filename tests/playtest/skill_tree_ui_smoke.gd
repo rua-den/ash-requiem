@@ -43,6 +43,24 @@ func _open_tree() -> SkillTree:
 				effect.pending_field = false
 	return copy
 
+## Every skill in the shipped data has a picture of its own, made of drawable shapes; an unknown id has none.
+func _check_pictures(tree: SkillTree) -> void:
+	var seen: Dictionary = {}
+	for node in tree.nodes:
+		var shapes := AshSkillIllustration.shapes_for(node.id)
+		_check(AshSkillIllustration.has_picture(node.id) and shapes.size() >= 4, "%s has a picture" % node.id)
+		var key := str(shapes)
+		_check(not seen.has(key), "%s picture differs from %s" % [node.id, seen.get(key, "")])
+		seen[key] = node.id
+		var broken := 0
+		for shape in shapes:
+			var points: PackedVector2Array = shape["points"]
+			if float(shape["width"]) <= 0.0 and Geometry2D.triangulate_polygon(points).is_empty():
+				broken += 1
+		_check(broken == 0, "%s: every filled shape triangulates (%d broken)" % [node.id, broken])
+	_check(seen.size() == 27, "27 distinct pictures")
+	_check(not AshSkillIllustration.has_picture(&"no_such_skill") and AshSkillIllustration.shapes_for(&"no_such_skill").is_empty(), "unknown id has no picture (glyph fallback)")
+
 func _run() -> void:
 	IsolatedUserConfig.begin("skill_tree_ui_smoke")
 	SkillProfile.config_path = PROFILE_PATH
@@ -95,10 +113,12 @@ func _run() -> void:
 				_check(start.x >= 0.0 and start.x <= graph.size.x and end.x >= 0.0 and end.x <= graph.size.x, "graph link %s -> %s stays in branch bounds" % [req, linked.id])
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
+	_check_pictures(tree)
 	for node in tree.nodes:
 		var button_: Button = screen.node_buttons[node.id]
-		var glyph := button_.get_node_or_null("Illustration") as AshIcon
-		_check(glyph != null and glyph.kind == AshSkillTreeScreen.STYLE_ICONS[node.style], "%s uses the built-in style glyph" % node.id)
+		var glyph := button_.get_node_or_null("Illustration") as AshSkillIllustration
+		_check(glyph != null and glyph.skill_id == node.id and glyph.branch == node.style, "%s shows its own picture" % node.id)
+		_check(glyph != null and glyph.kind == AshSkillTreeScreen.STYLE_ICONS[node.style], "%s falls back to the style glyph" % node.id)
 		_check(button_.text.is_empty() and button_.get_child_count() == 1, "%s remains icon-only" % node.id)
 		_check(button_.accessibility_name == node.display_name and button_.tooltip_text.begins_with(node.display_name + "\n"),
 			"%s remains named for assistive tools and hover" % node.id)
@@ -106,9 +126,12 @@ func _run() -> void:
 			"%s keeps keyboard focus and the full mouse hit target" % node.id)
 		_check(glyph != null and (glyph.position + glyph.size * .5).is_equal_approx(button_.size * .5), "%s glyph centered" % node.id)
 	screen.select(&"edge_ruinous_chain")
-	_check(screen._detail_art.kind == &"sword", "detail glyph follows Edge selection")
+	_check(screen._detail_art.skill_id == &"edge_ruinous_chain" and screen._detail_art.kind == &"sword", "detail picture follows Edge selection")
+	_check(screen._detail_art.custom_minimum_size.x > AshSkillTreeScreen.NODE_ICON_SIZE and not screen._detail_art.dimmed, "detail picture is larger and never dimmed")
+	_check((screen.node_buttons[&"edge_ruinous_chain"].get_node("Illustration") as AshSkillIllustration).dimmed == false, "selected locked node keeps full colour")
+	_check((screen.node_buttons[&"edge_air_appetite"].get_node("Illustration") as AshSkillIllustration).dimmed, "locked node picture is dimmed")
 	screen.select(&"vigil_thin_margin")
-	_check(screen._detail_art.kind == &"shield", "detail glyph follows Vigil selection")
+	_check(screen._detail_art.skill_id == &"vigil_thin_margin" and screen._detail_art.kind == &"shield", "detail picture follows Vigil selection")
 	_check(screen._detail_scroll.scroll_vertical == 0, "selected detail scroll starts at portrait")
 	var viewport_size := screen.get_viewport_rect().size
 	for action: Button in [screen.buy_a_button, screen.buy_b_button, screen.refund_button, screen.respec_button]:
