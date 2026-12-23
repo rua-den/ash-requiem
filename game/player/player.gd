@@ -1195,20 +1195,27 @@ func _issen_candidate() -> Node:
 		if not candidate is Node3D:
 			continue
 		var t := float(threat.get("seconds_to_strike", 0.0))
-		var stable: Variant = candidate.get("stable_id") if follow_up else null
+		var stable: Variant = candidate.get("stable_id")
 		var id: int = stable if stable is int else 0
 		# Timing takes priority, even for nearly equal cues. Only exact ties use stable roster identity.
-		var wins_tie := follow_up and best != null and t == best_t and id > 0 and (best_id <= 0 or id < best_id)
+		var wins_tie := best != null and t == best_t and id > 0 and (best_id <= 0 or id < best_id)
 		if not (t < best_t or wins_tie):
 			continue
 		var target_position := (candidate as Node3D).global_position
-		if follow_up and not _targeting.chain_target_visible(target_position):
+		if not _issen_target_visible(target_position, follow_up):
 			continue
 		if _issen_path_clear("true", target_position):
 			best_t = t
 			best_id = id
 			best = candidate
 	return best
+
+## Follow-ups keep the feet test. The first strike answers any threat the player can see, so a body whose feet
+## are just under the view edge still counts.
+func _issen_target_visible(feet: Vector3, follow_up: bool) -> bool:
+	if _targeting.chain_target_visible(feet):
+		return true
+	return not follow_up and (_targeting.chain_target_visible(feet + Vector3.UP) or _targeting.chain_target_visible(feet + Vector3.UP * 1.7))
 
 func _clear_deflect_arm() -> void:
 	_deflect_until_tick = -1000
