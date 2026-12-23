@@ -19,7 +19,8 @@ func _run() -> void:
 	_test_failed_write()
 	await _test_leaving_after_a_failed_write()
 	await _test_skip_and_leave()
-	_check(_results.size() == 6 and _results.count(_results[0]) == _results.size(),
+	await _test_accidental_presses()
+	_check(_results.size() == 7 and _results.count(_results[0]) == _results.size(),
 		"every way through leaves a byte-identical Garden save %s" % str(_results))
 	_veyr_untouched("the rebirth scene")
 	GardenChapter.reset()
@@ -103,6 +104,7 @@ func _test_quit_midway() -> void:
 	_check(GardenChapter.resume() == OK and GardenChapter.destination() == _scene_path, "reopening replays the rebirth only")
 	scene = _open_scene()
 	_check(scene.beat == 0, "from R01")
+	scene.advance(1.0) # past the first moment, in which SKIP ignores a click
 	scene.skip_button.pressed.emit()
 	_check(scene.done, "SKIP ends it")
 	scene.free()
@@ -142,7 +144,7 @@ func _test_leaving_after_a_failed_write() -> void:
 	_check(DirAccess.remove_absolute(store._staging_path) == OK, "unblock")
 	scene.free()
 
-## Esc, pad B and accept each skip once the first moment has passed. Esc runs on the real scene change, which
+## Esc, pad B and accept each skip once the first moment has passed (accept after a quiet moment). Esc runs on the real scene change, which
 ## leaves for the title menu.
 func _test_skip_and_leave() -> void:
 	for how: String in ["pad B", "Enter on SKIP", "Esc"]:
@@ -159,7 +161,7 @@ func _test_skip_and_leave() -> void:
 		await process_frame
 		await _skip_input(how)
 		_check(not scene.done, how + " in the first moment is ignored")
-		scene.advance(1.0)
+		scene.advance(1.2)
 		await _skip_input(how)
 		if how == "Esc":
 			var menu := await _scene(PlaytestSession.MENU_SCENE)
@@ -169,6 +171,24 @@ func _test_skip_and_leave() -> void:
 			_check(scene.done, how + " skips")
 			scene.free()
 		_settled(how)
+
+## A click on SKIP in the first moment, then accept tapped without a pause, do not skip; a press after a pause does.
+func _test_accidental_presses() -> void:
+	_resume()
+	var scene := _open_scene()
+	await process_frame
+	scene.skip_button.pressed.emit()
+	_check(not scene.done, "SKIP clicked in the first moment is ignored")
+	_unwritten("after that click")
+	for i in 10:
+		scene.advance(0.3)
+		await _skip_input("Enter on SKIP")
+	_check(not scene.done, "tapping accept does not skip")
+	scene.advance(1.2)
+	await _skip_input("Enter on SKIP")
+	_check(scene.done, "a press after a pause skips")
+	scene.free()
+	_settled("a deliberate press")
 
 func _skip_input(how: String) -> void:
 	var events: Array[InputEvent] = []
