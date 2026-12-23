@@ -9,6 +9,11 @@ extends Node
 
 ## Campaign reserves simultaneous threats for live bolts and the hot floor.
 var reserved_threats := 0
+## Set by the Combat Lab arena to the camera's on-screen test. While valid, casters outside the Campaign wait for a
+## turn and only start a shot when visible. Invalid everywhere else.
+var ranged_view := Callable()
+## Lab bolts in flight; each counts as a threat until it is freed (expiry, wall, hit, restart).
+var _live_bolts: Array[Node] = []
 var _time := 0.0
 var _wave := 1
 var _last_grant_time := -100.0
@@ -37,7 +42,7 @@ func request_token(grunt: Object) -> bool:
 	_last_request[id] = _time
 	if not _wait_since.has(id):
 		_wait_since[id] = _time
-	if _holders.size() + reserved_threats >= max_attackers:
+	if _holders.size() + reserved_threats + live_bolt_count() >= max_attackers:
 		return false
 	if _time - _last_release_time < min_gap_seconds:
 		return false
@@ -61,6 +66,16 @@ func request_token(grunt: Object) -> bool:
 	_last_grant_time = _time
 	_wait_since.erase(id)
 	return true
+
+func track_bolt(bolt: Node) -> void:
+	_live_bolts.append(bolt)
+
+func live_bolt_count() -> int:
+	for i in range(_live_bolts.size() - 1, -1, -1):
+		var bolt: Variant = _live_bolts[i]
+		if not is_instance_valid(bolt) or (bolt as Node).is_queued_for_deletion():
+			_live_bolts.remove_at(i)
+	return _live_bolts.size()
 
 func release_token(grunt: Object) -> void:
 	if grunt == null:
@@ -89,6 +104,7 @@ func unregister(grunt: Object) -> void:
 
 func reset() -> void:
 	_holders.clear()
+	_live_bolts.clear()
 	_cooldown_until.clear()
 	_wait_since.clear()
 	_last_request.clear()

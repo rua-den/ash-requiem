@@ -4,12 +4,13 @@ extends "res://tests/playtest/support/issen_arena_harness.gd"
 ## deaths), ending in a Victory whose numbers match what happened. The bot cannot die, steps straight to the
 ## nearest enemy and presses attack, so the clear times printed are a floor for a script, not a human time.
 
-const LIMIT_TICKS := 60 * 60 * 6
+const LIMIT_TICKS := 60 * 60 * 10
 
 
-## Weapons this file covers; the other two are in encounter_clear_more_weapons_smoke so each stays near a minute.
+## The weapon this file covers. Each other weapon has its own encounter_clear_*_smoke that overrides this, so no
+## single smoke gets near the runner's per-smoke timeout.
 func _weapons() -> Array[StringName]:
-	return [&"katana", &"gauntlets", &"twin_blades"]
+	return [&"katana"]
 
 
 func _run() -> void:
@@ -58,16 +59,18 @@ func _clear(weapon: StringName) -> void:
 		await physics_frame
 		ticks += 1
 	var summary: Dictionary = _arena.get("_last_summary")
+	var built: int = (_arena.get("_pool") as AshEnemyPool)._all.size()
+	_check(built == 9, "%s: the prewarmed pool covers every spawn (%d built)" % [weapon, built])
 	print("clear %-12s %6.1f s, waves %s, kills %d, rank %s, combo %d, moves %s" % [weapon, ticks / 60.0, str(waves),
 		int(_arena.get("kills")), str(summary.get("rank", "-")), int(summary.get("max_combo", 0)), str(hits)])
 	_check(bool(_arena.get("finished")) and summary.get("outcome") == "VICTORY", "%s: the encounter completes (%.0f s)" % [weapon, ticks / 60.0])
 	_check(waves == [1, 2, 3], "%s: waves in order %s" % [weapon, str(waves)])
-	_check(summary.get("kills") == 12 and (_arena.get("grunts") as Array).is_empty(), "%s: 12 kills and nobody left" % weapon)
+	_check(summary.get("kills") == 40 and (_arena.get("grunts") as Array).is_empty(), "%s: 40 kills and nobody left" % weapon)
 	_check(absf(float(summary.get("time", 0.0)) - ticks / 60.0) < 1.0, "%s: the reported clear time is the simulated time (%.1f / %.1f)" % [weapon, float(summary.get("time", 0.0)), ticks / 60.0])
 	for i in 6:
 		await process_frame
 	var results: AshResultsScreen = _arena.get("results")
-	_check(results.visible and String(results.rows["kills"].text) == "12", "%s: Results shows the run" % weapon)
+	_check(results.visible and String(results.rows["kills"].text) == "40", "%s: Results shows the run" % weapon)
 	var strays := _arena.get_children().filter(func(child: Node) -> bool: return child is AshCasterBolt or child is BowArrow)
 	await _frames(180)
 	strays = _arena.get_children().filter(func(child: Node) -> bool: return child is AshCasterBolt or child is BowArrow)

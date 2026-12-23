@@ -37,15 +37,17 @@ Revision: `main` `b211a5d`. Version 0.8.3.
 
 ## Automation added 2026-12-23 (no game code changed)
 
-- `encounter_clear_weapons_smoke` and `encounter_clear_more_weapons_smoke` (P7-F02, P7-F03): each weapon clears all three waves through real hits, 12 kills, Victory, matching Results, no bolt or arrow left flying. The bot cannot die and steps straight to targets, so the times are a floor, not a human time:
+- `encounter_clear_{katana,gauntlets,twin_blades,chain_whip,bow}_smoke`, one file per weapon (P7-F02, P7-F03): each weapon clears all three waves through real hits, 40 kills (12 before the encounter was lengthened), Victory, matching Results, no bolt or arrow left flying. The bot cannot die and steps straight to targets, so the times are a floor, not a human time:
 
-| Weapon | Clear time | Rank | Max combo |
-|---|---|---|---|
-| katana | 60.4 s | B | 18 |
-| gauntlets | 87.8 s | B | 24 |
-| twin blades | 47.2 s | B | 22 |
-| chain whip | 105.5 s | C | 11 |
-| bow | 57.1 s | C | 22 |
+| Weapon | Clear time | Rank | Max combo | Before lengthening (12 kills) |
+|---|---|---|---|---|
+| katana | 304.6 s | B | 29 | 60.4 s |
+| gauntlets | 307.1 s | B | 33 | 87.8 s |
+| twin blades | 144.3 s | B | 34 | 47.2 s |
+| chain whip | 309.2 s | C | 19 | 105.5 s |
+| bow | 177.6 s | C | 30 | 57.1 s |
+
+No human time has been measured on the longer encounter; the exit-gate verdict above still refers to the 12-kill one.
 
 - `arena_restart_soak_smoke` (P7-F01, P7-F03): 18 restarts from mid-Slam, held keys, Issen slow-motion, a bolt in flight, defeat then Retry and victory then Replay. Each new run moves and attacks at normal time scale with clean stats. After warm-up, node, orphan and resource counts are identical and objects differ by under 10.
 - Same file, 30 Endless waves in one session: the enemy pool stays at 7, nodes and objects stay flat between wave 16 and wave 30, orphan peaks do not rise.

@@ -55,6 +55,7 @@ func _run() -> void:
 	await _guard_tests()
 	await _death_tests()
 	await _pool_tests()
+	await _turn_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
 
@@ -200,3 +201,38 @@ func _pool_tests() -> void:
 	var got := await _wait_state(c2, AshCaster.State.WINDUP, 200)
 	_check(got, "reused caster attacks again")
 	r.queue_free()
+
+## Combat Lab rules (the director has a `ranged_view`): off screen no shot, the live bolt holds the turn, and every way
+## a turn holder can leave the fight gives the turn back.
+func _turn_tests() -> void:
+	var f := _fresh(Vector3(7, 0, 0), 101)
+	var c: AshCaster = f.caster
+	var pl: FakePlayer = f.player
+	var dir: AshGruntDirector = c.get("_director")
+	pl.result = "ignored"
+	dir.ranged_view = func(at: Vector3) -> bool: return at.x < 5.5
+	await _step(30)
+	_check(c.attacks_started == 0 and c.global_position.x < 6.5, "off screen: walks in and does not start a shot (%.2f)" % c.global_position.x)
+	var got := await _wait_state(c, AshCaster.State.WINDUP, 240)
+	_check(got and c.global_position.x < 5.5 and dir.has_token(c), "on screen: takes the turn and winds up")
+	c.stagger(0.5)
+	_check(not dir.has_token(c), "staggered holder gives the turn back")
+	got = await _wait_state(c, AshCaster.State.ACTIVE, 400)
+	var other := RefCounted.new()
+	await _step(40)
+	_check(got and dir.live_bolt_count() == 1 and not dir.has_token(c) and not dir.request_token(other), "a live bolt holds the only turn")
+	c.stagger(c.tuning.bolt_lifetime + 0.5)  # keeps the caster from asking again while its bolt runs out
+	await _step(int(c.tuning.bolt_lifetime * 60.0))
+	_check(dir.live_bolt_count() == 0 and dir.request_token(other), "an expired bolt frees the turn")
+	dir.release_token(other)
+	got = await _wait_state(c, AshCaster.State.WINDUP, 400)
+	c.park()
+	_check(got and dir.attacker_count() == 0, "parked holder gives the turn back")
+	c.reset_for_reuse()
+	c.unpark(Vector3(5, 0, 0))
+	got = await _wait_state(c, AshCaster.State.WINDUP, 400)
+	_check(got, "reused caster gets a turn again")
+	c.get_node("HitReceiver").apply_damage({"damage": 100.0})
+	await _step(2)
+	_check(c.is_dead() and dir.attacker_count() == 0, "dead holder gives the turn back")
+	f.root.queue_free()
