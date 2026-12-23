@@ -582,7 +582,8 @@ func _watch_run_end() -> void:
 	if settled or _tick - _finished_tick >= RUN_END_WAIT_TICKS:
 		_log_run_end()
 
-## Once per session. A run left before it finished has result "unfinished".
+## Once per session. A run left before it finished has result "unfinished", except map one left through its exit:
+## that scene change builds no summary, so the route's crossing flag tells it apart from a quit: "map_cleared".
 func _log_run_end() -> void:
 	var meter: Variant = arena.get("style_meter") if arena != null else null
 	if _run_ended or meter == null:
@@ -595,7 +596,9 @@ func _log_run_end() -> void:
 	if stats != null and stats.best_rank_index > _peak_rank_index:
 		_peak_rank_index = stats.best_rank_index
 		_peak_rank = stats.best_rank
-	var row := {"event": "run_end", "result": result.get("outcome", "unfinished"), "rank": meter.rank_name(),
+	var route: Variant = arena.get("_campaign_route")
+	var crossed: bool = route != null and arena.get("campaign_stage") == 1 and route.get("_crossing") == true
+	var row := {"event": "run_end", "result": result.get("outcome", "map_cleared" if crossed else "unfinished"), "rank": meter.rank_name(),
 		"points": snappedf(meter.points, 0.1), "peak_rank": _peak_rank, "peak_points": snappedf(_peak_points, 0.1),
 		"best_combo": meter.best_combo, "kills": int(arena.get("kills")), "seconds": snappedf(_sim_seconds(), 0.01)}
 	if result.has("economy"):
