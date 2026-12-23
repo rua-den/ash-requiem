@@ -59,8 +59,35 @@ func _shape() -> void:
 				inside += int(drawn)
 				wrong += int(drawn != arc.contains(point))
 		_check(inside > 500 and wrong == 0, "drawn fan and hit fan agree (%d points inside, %d differ)" % [inside, wrong])
+		_rim(arc, def)
 		arc.cancel()
 		await _frames(1)
+	# The point-blank burst is the same node as a full disc.
+	var disc := (preload("res://game/campaign/garden/boss/kagari_tuning.tres").burst as AshGardenLowArcDef)
+	var burst := _spawn(disc)
+	burst.auto_step = false
+	_rim(burst, disc)
+	burst.cancel()
+	await _frames(1)
+
+
+## The bright hairline lies on the hit edge: it reaches both radii and no vertex leaves the fan.
+func _rim(arc: AshGardenLowArc, def: AshGardenLowArcDef) -> void:
+	var rim := arc.get_node_or_null("Rim") as MeshInstance3D
+	_check(rim != null, "the sweep has a bright rim")
+	if rim == null:
+		return
+	var near := INF
+	var far := 0.0
+	var wide := 0.0
+	for v: Vector3 in rim.mesh.get_faces():
+		var r := Vector2(v.x, v.z).length()
+		near = minf(near, r)
+		far = maxf(far, r)
+		wide = maxf(wide, rad_to_deg(absf(atan2(v.x, -v.z))))
+	var inner := def.inner_radius_m if def.inner_radius_m > 0.0 else def.outer_radius_m - AshGardenShape.LOOK.hazard_rim_width_m
+	_check(absf(far - def.outer_radius_m) < 0.001 and absf(near - inner) < 0.001 and wide <= def.angle_degrees * 0.5 + 0.01,
+		"the rim sits on the hit edge (%.3f-%.3f m, %.1f deg)" % [near, far, wide])
 
 
 func _near_border(local: Vector3, def: AshGardenLowArcDef) -> bool:

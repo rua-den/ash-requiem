@@ -132,6 +132,22 @@ static func lane(length: float, half_width: float, mat: Material) -> Node3D:
 	set_lane_length(root, length)
 	return root
 
+## A border `width` wide just inside the edge of a lane() (both sides and both caps). It hangs under the lane's parts,
+## so set_lane_length moves it with them.
+static func add_lane_border(lane_node: Node3D, half_width: float, width: float, mat: Material, node_name: String, height: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var inner := half_width - width
+	for side: float in [-1.0, 1.0]:
+		var a := side * inner
+		var b := side * half_width
+		_quad(st, Vector3(a, 0, 0), Vector3(b, 0, 0), Vector3(b, 0, -1), Vector3(a, 0, -1))
+	var meshes := {"Body": st.commit(), "Near": band_mesh(inner, half_width, 90.0, 270.0), "Far": band_mesh(inner, half_width, -90.0, 90.0)}
+	for part: String in meshes:
+		var mi := instance(meshes[part], mat, height)
+		mi.name = node_name
+		lane_node.get_node(part).add_child(mi)
+
 static func set_lane_length(lane_node: Node3D, length: float) -> void:
 	(lane_node.get_node("Body") as Node3D).scale.z = maxf(length, 0.001)
 	(lane_node.get_node("Far") as Node3D).position.z = -maxf(length, 0.0)
