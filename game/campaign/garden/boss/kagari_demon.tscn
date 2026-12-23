@@ -1,0 +1,37 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/boss/kagari_demon.gd" id="1_boss"]
+[ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
+[ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
+[ext_resource type="PackedScene" path="res://game/campaign/garden/boss/kagari_body.tscn" id="5_body"]
+
+[sub_resource type="SphereShape3D" id="HurtShape"]
+resource_local_to_scene = true
+radius = 0.5
+
+[node name="KagariDemon" type="Node3D"]
+script = ExtResource("1_boss")
+
+[node name="Telegraph" type="Node3D" parent="."]
+visible = false
+script = ExtResource("4_telegraph")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+position = Vector3(0, 0.9, 0)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_hurtbox")
+receiver_path = NodePath("../HitReceiver")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("HurtShape")
+
+[node name="HitReceiver" type="Node" parent="."]
+script = ExtResource("3_receiver")
+team_id = 2
+max_health = 600.0
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Model" parent="Body" instance=ExtResource("5_body")]

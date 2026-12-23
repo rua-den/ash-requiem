@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AshGardenZoneDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/rules/still_zone_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+radius_m = 5.0
+warn_ticks = 48.0
+active_ticks = 180.0
+crack_ticks = 45.0
+enemy_speed_scale = 0.5
+max_held = 2
