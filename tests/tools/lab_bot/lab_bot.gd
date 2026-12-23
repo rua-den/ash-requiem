@@ -13,6 +13,8 @@ extends SceneTree
 ## additions that only the newer kinds reach: it dodges out of a burster's circle instead of sideways, and answers a
 ## lancer's thrust from as far as the lane reaches. Its result has its own fields (waves, bursts, lancer cue flashes).
 ## `python3 scripts/run_lab_bot.py --endless` runs the whole comparison.
+## Endless also takes character=<id> (default ronin, Kane) and start_wave=N: the first wave played is N, at full
+## health and with nothing carried over from earlier waves. Such a run is not a natural run and is reported apart.
 
 const ShadowStyleMeter := preload("res://tests/tools/lab_bot/shadow_style_meter.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
@@ -60,6 +62,9 @@ var _presses: Dictionary = {}
 var _endless := false
 var _variety_on := true
 var _limit_s := 600.0
+var _character := &"ronin"
+var _start_wave := 1
+var _killed_by := ""
 var _seen_enemies: Dictionary = {}
 var _deaths: Dictionary = {}
 var _spawned: Dictionary = {}
@@ -84,6 +89,8 @@ func _initialize() -> void:
 			"mode": _endless = pair[1] == "endless"
 			"variety": _variety_on = pair[1] != "off"
 			"limit_s": _limit_s = float(pair[1])
+			"character": _character = StringName(pair[1])
+			"start_wave": _start_wave = maxi(int(pair[1]), 1)
 	call_deferred("_run")
 
 
@@ -110,6 +117,9 @@ func _run() -> void:
 		_fail("need out=, scratch= and habit in %s" % str(HABITS))
 		return
 	_isolate()
+	if not CharacterRegistry.select(_character) or CharacterRegistry.resolve_id(_character) != _character:
+		_fail("cannot play %s" % _character)
+		return
 	_attack_rng.seed = hash("attack %d" % _seed)
 	_defence_rng.seed = hash("defence %d" % _seed)
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
@@ -141,6 +151,7 @@ func _run() -> void:
 	if _endless:
 		if not _variety_on:
 			_arena.set("_variety", null)  # before the first wave: every slot is the formula's grunt
+		_arena.set("wave", _start_wave - 1)  # before the first wave too: the director counts on from here
 		await _play_endless()
 	else:
 		await _play()
@@ -243,6 +254,7 @@ func _on_damaged(result: Dictionary) -> void:
 	var damage := float(result.get("damage", 0.0))
 	if damage > 0.0:
 		var attack := String(result.get("attack", ""))
+		_killed_by = attack
 		var row: Dictionary = _taken_by_attack.get(attack, {"count": 0, "damage": 0.0})
 		row.count += 1
 		row.damage += damage
@@ -578,7 +590,7 @@ func _play_endless() -> void:
 		_tick += 1
 		_watch_enemies()
 		var wave := int(_arena.get("wave"))
-		if wave > waves.size():
+		if wave >= _start_wave and (waves.is_empty() or wave > int(waves.back().wave)):
 			waves.append({"wave": wave, "start": _tick, "damage_before": stats.damage_taken})
 			_last_progress = _tick
 			stalled = false
@@ -603,7 +615,8 @@ func _play_endless() -> void:
 		"mode": "endless", "variety": _variety_on, "seed": _seed, "habit": _habit,
 		"weapons": _weapons.map(func(id: StringName) -> String: return String(id)),
 		"outcome": "DIED" if died else "TIME_LIMIT", "sim_s": snappedf(_tick / 60.0, 0.1),
-		"wave_reached": waves.size(), "waves": waves, "kills": int(_arena.get("kills")),
+		"wave_reached": int(waves.back().wave) if not waves.is_empty() else 0, "waves": waves,
+		"character": String(_character), "start_wave": _start_wave, "killed_by": _killed_by if died else "", "kills": int(_arena.get("kills")),
 		"hits_taken": stats.hits_taken, "damage_taken": stats.damage_taken, "damage_by_attack": _taken_by_attack,
 		"attack_outcomes": _outcomes, "defence": _defence, "issen": stats.issen,
 		"spawned": _spawned, "deaths": _deaths, "lancer_cues": _cue_flashes, "stalls": _stalls,
@@ -615,5 +628,5 @@ func _play_endless() -> void:
 	_arena.queue_free()
 	for i in 6:
 		await process_frame
-	print("LAB_BOT_DONE endless variety=%s %s seed=%d %s wave=%d sim=%.1f" % ["on" if _variety_on else "off", ",".join(_weapons), _seed, result.outcome, waves.size(), _tick / 60.0])
+	print("LAB_BOT_DONE endless variety=%s %s seed=%d %s wave=%d sim=%.1f" % ["on" if _variety_on else "off", ",".join(_weapons), _seed, result.outcome, result.wave_reached, _tick / 60.0])
 	quit(0)

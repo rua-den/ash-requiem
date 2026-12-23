@@ -52,8 +52,8 @@ Mỗi lane là một Sonnet trong một worktree tách từ `main` local. Lane x
 | 3 | G | Khiên lính khiên phải có tay cầm; dáng 4 khác dáng 1; quái nổ mang bom | `shield.tscn`, `grunt_looks.tres`, `burster.tscn`, `enemy/models/` | ảnh trước/sau, tối đa 14 lệnh vẽ mỗi con | xong, `653b52d` |
 | 4 | 4a | Công bằng của hai quái mới: tín hiệu lính giáo chỉ báo khi True Issen với tới; quái nổ không đi mãi dưới người đang ở trên không. Tái hiện trước, chỉ sửa cái tái hiện được | chỉ `.gd` và `.tres` số trong `lancer/`, `burster/`, smoke của chúng | mỗi lỗi một smoke đỏ trước, xanh sau | xong, `89909e4` |
 | 4 | 4b | Hình: (1) bỏ khiên ở dáng lính thường 1, 2, 5 vì không đỡ được gì; (2) màu nghỉ không trùng màu trạng thái: lính giáo hết xanh ngọc, pháp sư 7 hết đỏ hồng và hết đầu trọc, quái nổ thân cháy đen và chỉ bom có màu cam; (3) ảnh thử đầu xương 1,0 / 0,72 / 0,62 | `looks/`, `enemy_model.gd`, `enemy_mesh_merge.gd`, `lancer.tscn`, `burster.tscn`, `spear.tscn`, `enemy_model_smoke` | bảng ảnh ở camera thật, có bản đen trắng, có cháy, lạnh, choáng, tín hiệu đòn; mũ, mắt, đầu khớp nhau; bot tính điểm y hệt | xong, `0b6a243`; còn chờ chủ dự án chọn cỡ đầu |
-| 5 | 5a | **Endless theo hồi.** Wave 1-6 y như cũ. 7-11 "Khoảng cách": quái nổ, lính giáo. 12-16 "Tầm nhìn": pháp sư với lính giáo hoặc lính thường. 17-21 "Sườn": sát thủ với pháp sư hoặc quái nổ. Rồi xoay vòng đội hình. Mỗi hồi mở bằng một wave nhẹ | `arena_waves.gd`, `playtest_arena.gd`, `endless_variety.*`, smoke của nó | không đội hình nào lặp trong 10 wave liền (7 đến 30); tối đa 5 quái, 2 lượt đánh; pháp sư và lính giáo không đánh từ ngoài màn hình; không tạo quái mới giữa trận; soak sạch; ảnh thật wave 7, 12, 17 | chờ 4a, 4b |
-| 5 | 5b | Đo lại bằng bot sau 5a | báo cáo | bảng ghép cặp như mục "Cách đọc số" | chờ 5a |
+| 5 | 5a | **Endless theo hồi.** Wave 1-6 y như cũ. 7-11 "Khoảng cách": quái nổ, lính giáo. 12-16 "Tầm nhìn": pháp sư với lính giáo hoặc lính thường. 17-21 "Sườn": sát thủ với pháp sư hoặc quái nổ. Rồi xoay vòng đội hình. Mỗi hồi mở bằng một wave nhẹ | `arena_waves.gd`, `playtest_arena.gd`, `endless_variety.*`, smoke của nó | không đội hình nào lặp trong 10 wave liền (7 đến 30); tối đa 5 quái, 2 lượt đánh; pháp sư và lính giáo không đánh từ ngoài màn hình; không tạo quái mới giữa trận; soak sạch; ảnh thật wave 7, 12, 17 | xong, `d946f345` |
+| 5 | 5b | Đo lại bằng bot sau 5a | báo cáo | bảng ghép cặp như mục "Cách đọc số" | xong phần trận tự nhiên; chưa chạy trận bắt đầu ở wave 7, 12, 17 (xem "Số của 5b") |
 | 6 | 6a | Thêm 2 dáng lính thường bằng kiếm và mũ có sẵn trong repo, không khiên; dáng 5 hết giống dáng 2 | `looks/` | phân biệt được 7 dáng ở camera thật, cả đen trắng | xong; nâng số lính tạo sẵn lên 7 |
 | 6 | 6b | Ảnh thử quái bay: đầu lâu có cánh xương, dựng từ đồ có sẵn, có bóng dưới đất. **Chỉ ảnh, chưa có gameplay** | thư mục tạm | ảnh gửi chủ dự án | lane rảnh |
 | 6 | 6c | Ảnh và mô tả "kẻ cướp hồn": xương đi tới hút hồn rơi, đánh trúng thì ngắt. **Chỉ ảnh và mô tả** | thư mục tạm | gửi chủ dự án | sau 5b |
@@ -65,6 +65,45 @@ Mỗi lane là một Sonnet trong một worktree tách từ `main` local. Lane x
 - Lính giáo: đi lùi trúng 100%, bước ngang thoát. Quái nổ: chạy ra, giết sớm hoặc hất đều được.
 - Endless, 3 seed, wave đạt được khi bật / tắt quái mới: katana 16, 16, 13 / 9, 6, 9; găng 9, 8, 5 / 7, 9, 5; cung 5, 5, 6 / 5, 7, 6. Wave 4 và 7 không phải bức tường; wave 3 (elite đầu tiên) mới là chỗ mất nhiều máu nhất.
 - Quái nổ bị bot giết 32 con, chưa nổ trúng lần nào. Có thể quá hiền, nhưng 3 seed chưa đủ để chỉnh.
+
+**Số của 5b** (bot, không phải người chơi; 24/12, sau 5a). 120 trận Kane (20 seed × 3 vũ khí × bật/tắt) và 33 trận Kagari (seed 1-6, dừng sớm vì sắp hết hạn mức). Không lỗi script, không trận nào chạm 600 giây, không kẹt. "Tắt" = chỉ còn lính thường và elite. Ghép cặp cùng seed.
+
+| Kane | wave đạt được, trung vị bật / tắt | số cặp bật hơn / kém / bằng | giây sống, bật / tắt | Đạt ngưỡng 20% và 8/10 |
+|---|---|---|---|---|
+| katana | 15 / 9,5 | 16 / 3 / 1 | 160 / 90 | **có** |
+| găng | 6 / 7,5 | 5 / 9 / 6 | 68 / 81 | không |
+| cung | 6 / 6 | 8 / 7 / 5 | 89 / 94 | không |
+
+| Sát thương mỗi con ra sân (Kane, bật) | lính thường | lính giáo | pháp sư | sát thủ | quái nổ | elite |
+|---|---|---|---|---|---|---|
+| katana | 2,8 | 3,0 | 8,6 | 1,6 | 0,3 | 32 |
+| găng | 5,1 | 10,3 | chưa đủ | - | 1,3 | 36 |
+| cung | 3,5 | 15,5 | - | - | 0 | 47 |
+
+| Chết theo hồi (Kane, bật) | 1-6 | 7-11 | 12-16 | 17-21 | 22+ | Đòn kết liễu |
+|---|---|---|---|---|---|---|
+| katana | 0 | 4 | 7 | 7 | 2 | elite 12, lính 5, pháp sư 2, giáo 1 |
+| găng | 11 | 8 | 1 | 0 | 0 | lính 8, elite 7, giáo 5 |
+| cung | 13 | 7 | 0 | 0 | 0 | giáo 8, elite 8, lính 4 |
+
+- **Tường là wave elite (bội số của 3), không phải wave mở hồi.** Chết / tới được, bật: wave 6 15/51, wave 9 11/33, wave 12 4/17, wave 15 3/12; wave 7 1/36, wave 17 1/9 (mẫu nhỏ). Elite gây 46% sát thương của Kane ở cả bật và tắt.
+- **Quái mới giúp katana đi xa hơn**, không đổi gì rõ cho găng và cung. Nguyên nhân chưa tìm.
+- **Lính giáo đắt cho găng và cung:** mỗi con gây 2 đến 4 lần lính thường. Đây là tỉ số trong cùng trận, không phải so ghép cặp.
+- **Quái nổ quá hiền:** bot giết 124, tự nổ 5, nổ trúng 2 lần (Kane).
+- **Sát thủ:** mẫu nhỏ, chỉ katana tới được. Các trận không ghi sát thủ có đánh từ ngoài màn hình hay không.
+- **Kagari so Kane** (5-6 cặp mỗi ô): không ô nào đạt ngưỡng; katana 12 / 12, găng 6 / 7, cung 6 / 6 (bật). Cung của Kagari kém hơn khi bật quái mới ở cả 5 cặp (79 / 115 giây), nhưng mẫu chưa đủ 10.
+- So với số cũ 3 seed: katana vẫn cùng chiều (bật đi xa hơn). Găng và cung vẫn không khác rõ.
+
+Đo lại đường né (`--escape`, một lần mỗi ô, trễ 0-700 ms tính từ lúc quái bắt đầu vung):
+
+| | đi bộ, lính giáo | né, lính giáo | đi bộ / né, quái nổ |
+|---|---|---|---|
+| Kane | thoát tới 350 ms | trúng ở 0, 100, 700 ms | thoát mọi độ trễ |
+| Kagari | thoát tới 350 ms | trúng ở 0, 700 ms | thoát mọi độ trễ |
+
+Né quá sớm thì trúng vì lính giáo còn xoay theo. Kagari giờ né thoát được (lỗi ở lane H đã hết).
+
+**Đề xuất, chưa đổi số nào:** (1) nếu muốn đổi độ khó thì xem elite trước; (2) chạy các trận bắt đầu ở wave 7, 12, 17 (`--start-wave`) và đủ 20 seed Kagari; (3) xem lại lính giáo với găng, cung và ngòi quái nổ sau khi có người chơi thử.
 
 Quái mới vào Campaign ở map 3, không đổi roster Veyr: [Garden R01](campaign/garden-r01/PLAN.md).
 
