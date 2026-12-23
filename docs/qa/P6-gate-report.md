@@ -87,6 +87,19 @@ Light mashing with gauntlets now peaks at A (it was B) and varied bow play at S 
 
 Owner logs (Campaign, Kane, katana): time in rank D / C / B was 62 / 64 / 36 s and 104 / 30 / 37 s, peak rank B in both. Replaying both logs through the new numbers gives no lower score, and the loop scale never triggered. Casters now appear in owner logs (one bolt hit in each run). The first run had no hitch; the second had 15, worst 134 ms, cause not investigated.
 
+## Owner logs, 2026-12-23 16:46 and 16:48 (practice Lab, Kane, chain whip and twin blades)
+
+Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no waves, rewards or records. The scored run is Pause, then 3-Wave Challenge. A third log (16:45) is a 3 s tutorial start.
+
+| | 16:46 | 16:48 |
+|---|---|---|
+| Play | 85 s, 19 kills, 11 weapon switches | 98 s, 14 kills, 8 switches |
+| Hits by move | spread; largest move 19 of 185 | `twin_blades_heavy_orbit` 56 of 198 |
+| Peak rank (points) | S (1076) | B (439) |
+| Damage taken | 84, all caster bolts (6 hits) | 140, all caster bolts (10 hits) |
+
+Varied play ranked higher, as intended, but the second run also took more hits, which cost rank. Two practice runs do not settle the 0.40 scale or the rewards. Casters were 13 of 22 and 10 of 17 spawns in this practice roster, and did all the damage.
+
 ## Owner manual steps still needed (P6)
 
 - [ ] Run Combat Lab three times on the 4.8 packaged exe; record rank, clear time, damage taken, FPS (Show FPS on) and any hitch. Repeat once with Effects Low and once High.

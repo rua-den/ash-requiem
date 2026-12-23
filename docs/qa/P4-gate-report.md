@@ -42,6 +42,12 @@ Still not covered by automation: Slam and air routes over ground-height changes 
 
 Two Campaign runs (162 s and 171 s) at `7d7f4f2`. Launcher started 11 and 10 times, air lights 29 and 31, `air_finisher` 0 and 6. Slam was pressed once and no Slam hit is logged. Neither run is the Training route, so the 20-route sign-off stays open.
 
+## Owner logs, 2026-12-23 16:46 and 16:48 (practice Lab, Kane, chain whip and twin blades)
+
+Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no waves, rewards or records. The scored run is Pause, then 3-Wave Challenge. A third log (16:45) is a 3 s tutorial start.
+
+Launchers 12 and 4, follow jumps 8 and 2, air lights 52 and 7 started. One Slam, 0 hits. No fall. The 20-route hand check is still open.
+
 ## Owner manual steps still needed (P4)
 
 - [ ] On the 4.8 build, with the Katana and the Gauntlets, perform ground opener -> launcher -> air light x2 -> slam 20 times in a row on a grunt in Combat Lab Training; record successes, any camera loss, and the first failure.

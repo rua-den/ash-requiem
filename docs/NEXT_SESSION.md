@@ -4,7 +4,7 @@ Cập nhật 2026-12-23, phiên cloud buổi chiều. Phiên mới đọc file n
 
 ## Bắt đầu phiên mới
 1. Chạy `git status -sb` và `git log --oneline -5`. Chủ dự án có thể đã push hoặc commit thêm.
-2. Xem `docs/playtests/` có log mới hơn phiên 2026-12-23 14:40 không. Có thì đọc trước khi hỏi.
+2. Xem `docs/playtests/` có log mới hơn phiên 2026-12-23 16:48 không. Có thì đọc trước khi hỏi.
 3. Làm theo mục "Việc kế tiếp".
 
 ## Đang ở đâu
@@ -54,7 +54,7 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 Không còn lane, worktree hay tiến trình nào của phiên trước đang chạy. Bài lặp dài gần nhất trên bản build `526329f` sạch: 16 trận Lab, 48 lần restart, Endless tới wave 223, bộ nhớ không tăng dần ([báo cáo P7](qa/P7-gate-report.md)).
 
 **Khi có log chơi mới:**
-1. Ưu tiên trận Lab, vì hai log ngày 23/12 chiều đều là Campaign. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
+1. Ưu tiên trận Lab tính điểm (`session_kind: lab`). Hai log 16:46 và 16:48 là `combat_lab`, chế độ luyện từ nút ENTER LAB, không có wave hay thưởng. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
 2. So rank và thưởng Lab với số Style mới (0,40). Chỉ chỉnh tiếp khi log Lab cho thấy lệch. Không hạ chuẩn test.
 3. Xem các dòng `hitch`: `logger_ms`, `physics_ticks`, `pipelines_new`. Đó là căn cứ để chọn chỗ sửa cho BL-hitch. Hai lần khựng nặng nhất trước đây xảy ra khi không còn quái, nên đừng tối ưu code chiến đấu khi chưa có số.
 4. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
@@ -65,7 +65,7 @@ Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoả
 
 ## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
 Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
-1. Ba trận Lab trọn vẹn: thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
+1. Ba trận Lab tính điểm trọn vẹn (ENTER LAB, bấm Esc, chọn **3-Wave Challenge**): thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
 2. Trong Training, 20 lần liền: đánh thường, hất, hai đòn trên không, Slam. (P4)
 3. Một trận cố lặp một đòn, một trận đánh đa dạng: rank mỗi trận. (P6)
 4. Một lần Deflect, một lần True Issen, một lần Chain Issen. Để ý lần né đúng nhịp mà không ra Issen, và dòng "NO ISSEN · DODGING TOO OFTEN". (P5)

@@ -75,6 +75,13 @@ No document sets a pass line for the blind Dodge or Guard rows. The contract's w
 
 No absorb was interrupted, so absorbing under attack is still unproven. Two runs by one person do not close P5-F07.
 
+## Owner logs, 2026-12-23 16:46 and 16:48 (practice Lab, Kane, chain whip and twin blades)
+
+Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no waves, rewards or records. The scored run is Pause, then 3-Wave Challenge. A third log (16:45) is a 3 s tutorial start.
+
+- True Issen: 0 and 1. No refusal, Deflect or Chain.
+- Souls collected: 5 of 19 and 11 of 14; the rest timed out after 8 s. Refused absorb presses: 3 and 7 while busy, 3 and 2 while already absorbing. No absorb was lost to a hit.
+
 ## Owner manual steps still needed (P5)
 
 - [ ] Mash Light/Heavy/Dodge/Guard for a full Combat Lab run without ever timing anything; record any Issen or Perfect Guard that fired (expected: none).
