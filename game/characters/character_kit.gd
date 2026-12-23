@@ -202,7 +202,9 @@ func _track_enemies() -> void:
 		var alive_now := bool(e.get("alive")) and receiver.health > 0.0
 		if bool(_alive[id]) and not alive_now:
 			_alive[id] = false
-			_on_enemy_killed(e)
+			# A burster's own burst is not the player's kill. The pool clears the mark only when it revives the body.
+			if not (e as Node).has_meta(AshBurster.SELF_BURST):
+				_on_enemy_killed(e)
 		elif alive_now:
 			_alive[id] = true
 

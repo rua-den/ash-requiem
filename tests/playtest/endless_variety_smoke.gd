@@ -1,6 +1,7 @@
 extends SmokeBase
 ## Lancer and burster in the arena: the Endless wave table, unchanged early waves and spawn-ring draws, pools built
-## before the fight, the scored encounter untouched, a self-burst paying nothing, and ENTER LAB practice.
+## before the fight, the scored encounter untouched, a self-burst paying nothing (the kit's kill passive included),
+## a real melee kill on a burster, and ENTER LAB practice.
 
 const ARENA := "res://game/playtest/playtest_arena.tscn"
 const ENCOUNTER := "res://game/playtest/encounter/combat_lab.tres"
@@ -18,6 +19,7 @@ func _run() -> void:
 	await _test_waves()
 	await _test_scored()
 	await _test_self_burst()
+	await _test_kill_passive()
 	await _test_lab()
 	PlaytestSession.fixed_seed = -1
 	PlaytestSession.endless = false
@@ -157,6 +159,86 @@ func _test_self_burst() -> void:
 			"grunt_killed": killed.append(int(row.id))
 	_check(spawned.has("burster") and spawned.has("lancer"), "the log names both kinds (%s)" % str(spawned.keys()))
 	_check(bursts == 2 and killed == [victim], "the log tells two self-bursts from the one player kill (%d, %s)" % [bursts, str(killed)])
+
+## The character kit polls the bodies instead of hearing `died`. Nokori's "Ember Reprieve" (a kill just after a dodge
+## refunds the charge) is the one kill passive, so it is attached here although the fighter is retired from the roster.
+func _test_kill_passive() -> void:
+	var arena := await _open(PlaytestSession.Mode.PLAY, true)
+	arena.set_physics_process(false)
+	_clear(arena)
+	var player: Node = arena.player
+	input_target = player
+	var kit := NokoriKit.new()
+	player.add_child(kit)
+	var motor := player.get_node("Motor") as Node3D
+	await _frames(30)
+	var full: int = player.get_feedback_state().dodge_charges
+
+	# A real burster, its fuse dodged.
+	var burster: AshBurster = arena.spawn_enemy(&"burster", motor.global_position + Vector3(0, -motor.global_position.y, -3.0))
+	var dodged := false
+	for i in 600:
+		await physics_frame
+		var threat := burster.get_threat()
+		if not dodged and bool(threat.threatening) and float(threat.seconds_to_strike) * 60.0 <= 14.001:
+			_tap(KEY_F)
+			dodged = true
+		if burster.is_dead():
+			break
+	await _frames(4)
+	_check(dodged and burster.has_meta(AshBurster.SELF_BURST) and player.health == player.max_health,
+		"the burst is dodged (%s, %s)" % [str(dodged), burster.last_attack_result])
+	_check(kit.refunds == 0 and player.get_feedback_state().dodge_charges == full - 1,
+		"a dodged self-burst refunds nothing (refunds %d, charges %d of %d)" % [kit.refunds, player.get_feedback_state().dodge_charges, full])
+
+	# Burst and reuse the body between two polls: the meta is gone, and so is any death to see.
+	_clear(arena)
+	await _frames(180)
+	var reused: AshBurster = arena.spawn_enemy(&"burster", Vector3(0, 0, -8))
+	await _frames(10)
+	_tap(KEY_F)
+	await _frames(4)
+	var before := kit.refunds
+	reused._burn_up()
+	arena.despawn_enemy(reused)
+	var again: AshBurster = arena.spawn_enemy(&"burster", Vector3(0, 0, -8))
+	await _frames(4)
+	_check(again == reused and not again.has_meta(AshBurster.SELF_BURST) and kit.refunds == before,
+		"a body reused before the poll saw its burst refunds nothing")
+	# Burst and park it without reuse: the poll still sees a dead body and must read the meta.
+	_tap(KEY_F)
+	await _frames(4)
+	again._burn_up()
+	arena.despawn_enemy(again)
+	await _frames(4)
+	_check(kit.refunds == before, "a burst body parked before the poll refunds nothing")
+
+	# The player's own melee kill still pays the passive, the kill and the soul.
+	_clear(arena)
+	await _frames(180)
+	var victim: AshBurster = arena.spawn_enemy(&"burster", motor.global_position + Vector3(0, -motor.global_position.y, -1.4))
+	victim.practice_dummy = true  # it holds still and lights no fuse: the kill is the sword's
+	victim.receiver.health = 1.0
+	await _frames(10)
+	var kills: int = arena.kills
+	var souls: int = arena.souls.rules.souls.size()
+	before = kit.refunds
+	_tap(KEY_F)
+	await _frames(30)  # past the dodge, so the attack is a plain light strike; still inside the 1 s refund window
+	var to := victim.global_position - motor.global_position
+	to.y = 0.0
+	motor.global_position = victim.global_position - to.normalized() * 1.4 + Vector3.UP * motor.global_position.y
+	motor.set("facing", to.normalized())
+	_tap(KEY_J)
+	for i in 30:
+		await physics_frame
+		if victim.is_dead():
+			break
+	await _frames(4)
+	_check(victim.is_dead() and not victim.has_meta(AshBurster.SELF_BURST) and arena.kills == kills + 1
+		and arena.souls.rules.souls.size() == souls + 1, "a melee hit kills the burster and pays a kill and a soul")
+	_check(kit.refunds == before + 1, "a burster the player kills still refunds the dodge (%d -> %d)" % [before, kit.refunds])
+	await _close(arena)
 
 func _test_lab() -> void:
 	var arena := await _open(PlaytestSession.Mode.LAB, false)
