@@ -4,6 +4,7 @@ extends RefCounted
 class MeleeAim:
 	var facing: Vector3
 	var has_target: bool = false
+	var target_distance: float = 0.0  # flat, to the aimed target; only meaningful with has_target
 	var lunge_blocked: bool = false
 
 
@@ -190,6 +191,7 @@ func melee_aim(origin: Vector3, raw: Vector3) -> MeleeAim:
 		direction.y = 0.0
 		result.facing = direction.normalized()
 		result.has_target = true
+		result.target_distance = direction.length()
 	return result
 
 

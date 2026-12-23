@@ -33,7 +33,7 @@ const WALL := Color("4b4645")
 const WATER := Color("364f54")
 const TEAL := Color("69b5ac")
 const BRASS := Color("d7a55d")
-## Physics layer of the unseen walls over map one's parapets. Only the campaign's player
+## Physics layer of the unseen walls over both maps' parapets. Only the campaign's player
 ## motor collides with it, so bolts, arrows, sight lines and ground rays pass straight over.
 const PLAYER_FENCE_LAYER := 1 << 5
 ## Above the parapet top; jumps and follow-jumps peak under 2 m.
@@ -131,7 +131,6 @@ var _geometry: Node3D
 var _anchors: Node3D
 var _materials: Dictionary[Color, Material] = {}
 var _dressed: bool
-var _fenced: bool
 
 
 func build(stage: int, dressed: bool = true) -> void:
@@ -142,7 +141,6 @@ func build(stage: int, dressed: bool = true) -> void:
 			root.queue_free()
 	points.clear()
 	_dressed = dressed
-	_fenced = stage == 1
 	_geometry = Node3D.new()
 	_geometry.name = "Geometry"
 	add_child(_geometry)
@@ -274,17 +272,17 @@ func _build_foundry() -> void:
 	_strip("FoundryVaultJunction", 0, [Vector3(16, 8, -39.2), Vector3(16, 8, -44.8)], FOUNDRY, false)
 	_strip("FoundryApproach", 0, [Vector3(16, 8, -44.8), Vector3(16, 8, -63),
 		Vector3(6, 8, -65)], FOUNDRY)
-	_box("FoundrySouthWall", Vector3(0, 8.5, 12), Vector3(16, 1, 0.4), WALL)
-	_box("VaultLeftRail", Vector3(-8, 8.5, -42), Vector3(0.3, 1, 5.6), WALL)
+	_parapet("FoundrySouthWall", Vector3(0, 8.5, 12), Vector3(16, 1, 0.4))
+	_parapet("VaultLeftRail", Vector3(-8, 8.5, -42), Vector3(0.3, 1, 5.6))
 	_box("VaultPassage", Vector3(10.25, 7.6, -42), Vector3(4.5, 0.8, 5.6), FOUNDRY)
-	_box("VaultPassageSouth", Vector3(10.25, 8.5, -39.2), Vector3(4.5, 1, 0.25), WALL)
-	_box("VaultPassageNorth", Vector3(10.25, 8.5, -44.8), Vector3(4.5, 1, 0.25), WALL)
+	_parapet("VaultPassageSouth", Vector3(10.25, 8.5, -39.2), Vector3(4.5, 1, 0.25))
+	_parapet("VaultPassageNorth", Vector3(10.25, 8.5, -44.8), Vector3(4.5, 1, 0.25))
 	_strip("Vault", 19.5, [Vector3(14, 8, -36), Vector3(14, 8, -48)], FOUNDRY, false)
-	_box("VaultEast", Vector3(26.5, 8.7, -42), Vector3(0.4, 1.4, 12), WALL)
-	_box("VaultNorth", Vector3(19.5, 8.7, -48), Vector3(14, 1.4, 0.4), WALL)
-	_box("VaultSouth", Vector3(19.5, 8.7, -36), Vector3(14, 1.4, 0.4), WALL)
-	_box("VaultWestNorth", Vector3(12.5, 8.7, -46.4), Vector3(0.4, 1.4, 3.2), WALL)
-	_box("VaultWestSouth", Vector3(12.5, 8.7, -37.6), Vector3(0.4, 1.4, 3.2), WALL)
+	_parapet("VaultEast", Vector3(26.5, 8.7, -42), Vector3(0.4, 1.4, 12))
+	_parapet("VaultNorth", Vector3(19.5, 8.7, -48), Vector3(14, 1.4, 0.4))
+	_parapet("VaultSouth", Vector3(19.5, 8.7, -36), Vector3(14, 1.4, 0.4))
+	_parapet("VaultWestNorth", Vector3(12.5, 8.7, -46.4), Vector3(0.4, 1.4, 3.2))
+	_parapet("VaultWestSouth", Vector3(12.5, 8.7, -37.6), Vector3(0.4, 1.4, 3.2))
 	_box("ForgeCover", point("pillar_forge") + Vector3(0, 1.15, 0), Vector3(1.4, 2.3, 1.4), WALL)
 	_box("ForgeSidePier", Vector3(5.6, 8.69, -6), Vector3(1.08, 1.38, 1.08), WALL)
 	_box("Furnace", Vector3(5.9, 9.05, -28), Vector3(2.9, 2.1, 4.3), WALL)
@@ -292,7 +290,7 @@ func _build_foundry() -> void:
 	_strip("RedRamp", 0, [Vector3(6, 8, -65), Vector3(6, 12, -75), Vector3(6, 12, -79)], FOUNDRY)
 	_strip("BannerCourt", 0, [Vector3(6, 12, -79), Vector3(24, 12, -84),
 		Vector3(24, 12, -108)], BANNER)
-	_box("BannerEnd", Vector3(0, 12.55, -108), Vector3(24, 1.1, 0.4), WALL)
+	_parapet("BannerEnd", Vector3(0, 12.55, -108), Vector3(24, 1.1, 0.4))
 
 
 func _build_light(stage: int) -> void:
@@ -488,9 +486,8 @@ func _strip(label: String, x: float, sections: Array[Vector3], color: Color, rai
 				var finish_rail := Vector3(0.24, finish.y + 0.9, finish.z)
 				_prism(label + "Parapet", x + side * start.x * 0.5, x + side * finish.x * 0.5,
 					start_rail, finish_rail, 0.95, WALL)
-				if _fenced:
-					var rise: Vector3 = Vector3.UP * FENCE_HEIGHT
-					_fence(_prism_points(x + side * start.x * 0.5, x + side * finish.x * 0.5,
+				var rise: Vector3 = Vector3.UP * FENCE_HEIGHT
+				_fence(_prism_points(x + side * start.x * 0.5, x + side * finish.x * 0.5,
 						start_rail + rise, finish_rail + rise, FENCE_HEIGHT))
 		if _dressed and STONE_INLAYS.has(color) and deck_name != "NorthWeirDeck":
 			_lane_inlay(label, x, start, finish, STONE_INLAYS[color])
@@ -555,10 +552,9 @@ func _prism_points(start_x: float, finish_x: float, start: Vector3, finish: Vect
 ## A visible wall with the same unseen player wall above it as the deck rails.
 func _parapet(label: String, center: Vector3, size: Vector3) -> void:
 	_box(label, center, size, WALL)
-	if _fenced:
-		var top: Vector3 = center + Vector3.UP * (size.y * 0.5 + FENCE_HEIGHT)
-		_fence(_prism_points(center.x, center.x, Vector3(size.x, top.y, top.z + size.z * 0.5),
-			Vector3(size.x, top.y, top.z - size.z * 0.5), FENCE_HEIGHT))
+	var top: Vector3 = center + Vector3.UP * (size.y * 0.5 + FENCE_HEIGHT)
+	_fence(_prism_points(center.x, center.x, Vector3(size.x, top.y, top.z + size.z * 0.5),
+		Vector3(size.x, top.y, top.z - size.z * 0.5), FENCE_HEIGHT))
 
 
 func _fence(corners: PackedVector3Array) -> void:

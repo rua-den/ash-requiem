@@ -11,14 +11,21 @@ Cập nhật 2026-12-23, cuối phiên cloud. Phiên mới đọc file này trư
 4. Làm theo mục "Việc kế tiếp".
 
 ## Đang ở đâu
-- P0 đến P3 đạt. P4 đến P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
+- P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
 - Lần kiểm tra cuối (Linux): test 173/173, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
-- Không còn lane, worktree hay tiến trình nào đang chạy.
 
-## Hai việc đã hỏi, chủ dự án chưa trả lời
-Chủ dự án nói ngày 23/12: "số của mày test là được mà". Phiên trước đã trình bày và hỏi lại hai việc dưới đây, sau đó chủ dự án yêu cầu viết handoff mà chưa trả lời. **Chưa việc nào được làm.** Hỏi gọn một câu, có đồng ý mới làm:
-1. Đánh dấu P4, P5, P6 là "PASS theo quyết định của chủ dự án", như P3 ngày 17/12, và ghi rõ phần chưa kiểm bằng tay. Trước đó chủ dự án dặn không tự đánh dấu PASS.
-2. Nâng luật chống lặp của Style từ 4 lên 5 đòn (`loop_transition_memory`). Spam đánh thường bằng song đao là chuỗi 5 đòn nên vẫn chạm S. Làm xong thì chạy lại bot để so, để ý đánh đa dạng có bị tính lặp oan không.
+## Đang dở, tối 23/12 trên máy Windows (làm tiếp từ đây)
+Chủ dự án đã đồng ý cả hai việc từng hỏi: P4, P5, P6 là PASS theo quyết định của chủ dự án, và luật chống lặp của Style lên 5 đòn.
+
+**Đã merge vào `claude/modest-shannon-cd7j37`, mỗi lane mới chạy test riêng của nó:**
+- P4, P5, P6 ghi PASS, phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
+- Map 2: tường vô hình trên mọi mép rơi được (`a828830`). Cú lao thật của Varkhan vào tường chưa thử.
+- Roi: đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì 19-22 giây, vẫn thua cả 3 trận. Đánh xa giữ nguyên.
+- Menu chính: mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
+
+**Còn lại:**
+1. Style: `loop_transition_memory` 4 lên 5, thêm test chuỗi 5 đòn. **Chưa đổi trong code.** Nếu máy vẫn còn worktree `.claude/worktrees/agent-a7b11b780fa4044d7` thì phần đếm đòn bị tính lặp cho bot nằm ở đó, chưa commit; số của luật 4 đòn nằm trong `.agent-work/lab-bot-mem4` của worktree đó (kiểm lại số trận trước khi dùng). Còn phải chạy bot với luật 5 đòn, cùng seed, cùng code nền. Đừng tính thay đổi do bản sửa roi vào luật Style.
+2. Bộ test đầy đủ trên bản đã merge, `validate_project.py`, một `ash-review` chỉ đọc, build Windows, rồi cập nhật báo cáo P6, P7 và `P7-known-issues.md`.
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
@@ -31,7 +38,7 @@ Chủ dự án nói ngày 23/12: "số của mày test là được mà". Phiên
 ## Đợt mới nhất 23/12, code game tới `6f10858`
 Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Kết quả kiểm tra nằm trong [báo cáo P7](qa/P7-gate-report.md).
 - **Log 16:46 và 16:48** là chế độ luyện (`combat_lab`), không phải trận tính điểm. Số liệu nằm trong báo cáo P4 đến P7.
-- **Menu chính** có nút **3-WAVE CHALLENGE** cho trận tính điểm. Mô tả nút chỉ hiện khi rê chuột, bàn phím và tay cầm không thấy.
+- **Menu chính** có nút **3-WAVE CHALLENGE** cho trận tính điểm.
 - **Render scale "Auto"** là mặc định: GPU quá tải kéo dài thì hạ 100, 85, 70%, không tăng lại giữa trận. Mức 100% lưu từ trước được đọc thành Auto; chọn lại 100% thì giữ. Chưa có số đo GPU thật.
 - **"2880x1620" trong log cũ không phải số điểm ảnh**, chỉ là cửa sổ nhân tỉ lệ giao diện. Dùng `render_px`. Hệ số sửa sai theo số đó đã bỏ, nên 85% và 70% giờ nét hơn và nặng hơn trước.
 - **GPU 25 ms ở 1080p, Effects High:** chưa rõ nguyên nhân, độ phân giải không giải thích hết.
@@ -40,7 +47,7 @@ Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`
 ## Đợt trước 23/12, code tới `20d48e2`
 Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Test 172/172 trên Linux, review không có lỗi chặn.
 - **Log chơi:** gom lại ghi mỗi giây một lần. Có thêm `session_kind` (lab, endless, training, tutorial, combat_lab, campaign), loại quái, `soul_dropped`, `soul_expired`, `absorb_refused`, `run_end` (rank, điểm, thưởng), và số liệu cho từng lần khựng hình. Trên Linux không đo được là nhẹ hơn. Chưa kiểm trên Windows, nhất là đoạn cuối log khi bấm Stop.
-- **Rơi vực map 1:** tường vô hình trên lan can (lớp vật lý 6, chỉ chặn người chơi trong Campaign), lan can thật ở mép nam của sân, chỗ hồi sinh chỉ lưu trên sàn. Bệ bánh xe nước không còn nhảy tắt xuống kênh được, phải đi cầu thang; chủ dự án đã được báo. Map 2 có chỗ hồi sinh mới nhưng chưa có tường vô hình.
+- **Rơi vực map 1:** tường vô hình trên lan can (lớp vật lý 6, chỉ chặn người chơi trong Campaign), lan can thật ở mép nam của sân, chỗ hồi sinh chỉ lưu trên sàn. Bệ bánh xe nước không còn nhảy tắt xuống kênh được, phải đi cầu thang; chủ dự án đã được báo. Map 2 có chỗ hồi sinh mới; tường vô hình đã thêm ở đợt tối 23/12.
 - **Giao diện:** hai nhánh Steady Draw ghi rõ mức, hai thẻ vũ khí bằng nhau (`loadout_smoke` xanh cả trên Linux), kiểu cửa sổ và độ phân giải chỉ lưu khi bấm Keep.
 - **Giới hạn nhỏ:** trên dốc gắt, lan can sát người vẫn tính là sàn, nên chỗ hồi sinh có thể sát mép (vẫn trên sàn). Đi từ map 2 về map 1 thì log vẫn ghi `unfinished`.
 
@@ -83,9 +90,7 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 4. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
 
 **Khi chưa có log:** xem các dòng chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Việc cụ thể còn lại:
-- Map 2 của Campaign chưa có tường vô hình trên lan can.
-- Mô tả nút ở menu chính chỉ hiện khi rê chuột, bàn phím và tay cầm không thấy.
-- Bot: spam đòn nặng bằng roi chết sau khoảng 20 giây ở wave 1 (3/3 trận), chưa rõ là lỗi hay do đòn không hợp để spam. Cung mới có 1-2 trận mỗi kiểu (`--budget 900` để chạy đủ).
+- Bot: cung mới có 1-2 trận mỗi kiểu (`--budget 900` để chạy đủ).
 - Thưởng Cinder gần như không theo cách đánh. Đây là số cân bằng, đừng tự chỉnh.
 
 Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.
@@ -104,7 +109,6 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
-- Hai việc ở mục "Hai việc đã hỏi" phía trên.
 - Skill bị khóa ở nhánh Edge hơi tối, có cần sáng hơn không. Tên công cụ đã gen ba tấm tranh skill.
 - Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
 - Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.
@@ -116,5 +120,5 @@ Kinh tế Campaign, Kagari đồng hành và Region II.
 ## Lưu ý riêng cho máy Windows của chủ dự án
 - Bốn worktree trong `.codex/worktrees/` không phải của phiên này, đừng xóa.
 - Ảnh xem trước (`.agent-work/previews/`) và số thô của bot (`.agent-work/lab-bot/`) không vào git. Bản của phiên cloud mất khi máy cloud bị thu hồi; chạy lại bot để có số thô mới.
-- Không có `gh`, SSH tới GitHub bị từ chối từ phiên Claude, nên chưa xem được CI và không biết remote có gì mới.
+- `origin` bị từ chối SSH từ phiên Claude; dùng `git@github-personal:rua-den/ash-requiem.git` thì đọc được. Không có `gh` nên chưa xem được CI.
 - Import của Godot có thể sửa nhiều file `.import` đang được git theo dõi. Hoàn lại, đừng commit.

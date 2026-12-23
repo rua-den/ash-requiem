@@ -52,14 +52,14 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 
 ## How the status file is read
 
-The owner ran fast-lane mode (phase gating skipped to reach a playable build sooner), and `AGENTS.md` treats phase and status as bookkeeping, not gates. Most P3 to P7 features therefore exist in code with automated smokes but **no gate report and no manual scenario run**. They are `IN_PROGRESS` ("built, awaiting gate"), not `PASS`. Gate features stay `PLANNED` until their evidence exists.
+The owner ran fast-lane mode (phase gating skipped to reach a playable build sooner), and `AGENTS.md` treats phase and status as bookkeeping, not gates. P3 to P6 are `PASS` by the owner's decision, with the parts nobody checked by hand listed in each gate report. P7 is `IN_PROGRESS`.
 
 | Phase | Built | Still missing to PASS |
 |---|---|---|
 | P3 Ground combat | Light chain, heavy branches, dash attack, dodge, guard/perfect guard, grunts, 3v1 | **PASS by owner direction, 2026-12-17** ([gate report](qa/P3-gate-report.md)); residual risks listed there (no human guard proof, no off-screen rule test, no written feel notes) |
-| P4 Aerial | Launcher, aerial continuation, slam, juggle limits, readability, dedicated jump; launcher follow/Space buffering fixed (#65, #66, #74) | P4-F06 reliability gate (20 consecutive routes) |
-| P5 Precision & souls | Precision windows, True / Deflect / Chain Issen, elite posture, souls with global absorb | P5-F04 gate report (smoke only), P5-F07 accidental-trigger balance gate |
-| P6 Style & feedback | Style score/decay, presentation pass, Ash Caster, options/performance, Show FPS toggle | P6-F06 full-combat tuning gate |
+| P4 Aerial | Launcher, aerial continuation, slam, juggle limits, readability, dedicated jump; launcher follow/Space buffering fixed (#65, #66, #74) | **PASS by owner decision, 2026-12-23** ([gate report](qa/P4-gate-report.md)); the hand checks that were not done are listed there |
+| P5 Precision & souls | Precision windows, True / Deflect / Chain Issen, elite posture, souls with global absorb | **PASS by owner decision, 2026-12-23** ([gate report](qa/P5-gate-report.md)); the hand checks that were not done are listed there |
+| P6 Style & feedback | Style score/decay, presentation pass, Ash Caster, options/performance, Show FPS toggle | **PASS by owner decision, 2026-12-23** ([gate report](qa/P6-gate-report.md)); the hand checks that were not done are listed there |
 | P7 Vertical slice | Arena + wave director, 3-wave encounter, results/restart, Windows packaging | P7-F04 physical gamepad test on the packaged exe (owner, ADR-0026), P7-F05 final QA, P7-F06 owner acceptance |
 
 ## 2026-12-18 session
