@@ -516,16 +516,17 @@ func _defend() -> bool:
 			limit = 5.0
 		elif enemy is AshChainbearer:
 			limit = 4.0
-		elif enemy is AshGardenKagari:
-			var arc: AshGardenLowArc = enemy.get("arc")
-			if not is_instance_valid(arc) or not arc.contains(kane):
+		var bursting := enemy is AshGardenKagari and String(enemy.call("get_state_label")).begins_with("burst")
+		if enemy is AshGardenKagari:
+			var ring: AshGardenLowArc = enemy.get("burst" if bursting else "arc")
+			if not is_instance_valid(ring) or not ring.contains(kane):
 				continue
 			limit = 6.0
 		if _flat(enemy.global_position).length() > limit:
 			continue
 		var key := "e%d" % int(enemy.get("stable_id"))
 		seen[key] = true
-		if _answer(key, float(threat.seconds_to_strike), _flat(enemy.global_position), enemy is AshBurster, enemy is AshLancer):
+		if _answer(key, float(threat.seconds_to_strike), _flat(enemy.global_position), enemy is AshBurster or bursting, enemy is AshLancer):
 			return true
 	for child in _arena.get_children():
 		var speed := 0.0

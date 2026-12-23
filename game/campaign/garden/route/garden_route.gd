@@ -9,8 +9,7 @@ const Field := preload("res://game/campaign/garden/route/garden_field.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Passage := preload("res://game/campaign/veyr/passage.gd")
 const ARROW := preload("res://game/campaign/garden/rules/held_arrow.tres")
-## G8's entry point: `static func dress(layout: Node3D, map: int)`. While it is missing the maps stay grey-box.
-const ART := "res://game/campaign/garden/art/garden_art.gd"
+const Art := preload("res://game/campaign/garden/art/garden_art.gd")
 const NAMES := {
 	"winch": "Turn the winch  /  open the middle way", "map_exit": "Climb to the terraces",
 	"T05": "Ledge reliquary", "T06": "Channel reliquary",
@@ -84,10 +83,8 @@ func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 func build_art() -> void:
 	layout.name = "GardenMapThree" if _stage == Run.FIRST_MAP else "GardenMapFour"
 	_arena.add_child(layout)
-	AshEnvQuality.apply_aa(_arena.get_viewport())
 	layout.build(_stage)
-	if ResourceLoader.exists(ART):
-		(load(ART) as GDScript).call(&"dress", layout, _stage)
+	Art.dress(layout, _stage)  # its own sky, moon and anti-aliasing; dress again after any rebuild
 	for id: String in BAR_MARKS:
 		if layout.points.has(id):
 			_bars[id] = Bars.make(layout, id, layout.point(id), Layout.GATE_WIDTHS[id], BAR_MARKS[id])

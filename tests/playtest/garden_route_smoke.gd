@@ -4,6 +4,7 @@ extends "res://tests/playtest/garden_save_base.gd"
 ## enemies are damaged directly; fighting for real is tests/tools/garden_bot.
 
 const Field := preload("res://game/campaign/garden/route/garden_field.gd")
+const Art := preload("res://game/campaign/garden/art/garden_art.gd")
 const HAZARDS := "garden_lane_previews"
 
 var _arena: Node
@@ -267,12 +268,24 @@ func _map_four() -> void:
 	await _retreat("08d")
 	await _fight("08d")
 	_checkpoint("M4_STEPS")
+	await _rebuild()
 	var old := _arena
 	_arena.restart()
 	await _arrive(old)
 	_check(_arena.player.motor.global_position.distance_to(_point("M4_STEPS")) < 1.5, "Retry starts at M4_STEPS")
 	await _nothing_left("retry")
 	await _boss()
+
+## A rebuilt layout throws its art away; dressed again it has one sky and moon, and the route's bars stay.
+func _rebuild() -> void:
+	_route.layout.build(4)
+	Art.dress(_route.layout, 4)
+	await _wait(3)
+	var art: Array = _route.layout.get_children().filter(func(c: Node) -> bool: return c.get_script() == Art)
+	_check(art.size() == 1 and art[0].has_node("ArenaEnvironment") and art[0].has_node("Moonlight") \
+		and _arena.find_children("*", "WorldEnvironment", true, false).size() == 1, "a rebuilt map is dressed once")
+	_check(_barred("D_exit") == false and not _barred("winch_gate"), "open ways stay open through a rebuild")
+	_check(_route.layout.has_node("Chest_T06"), "the route's own props stay")
 
 ## A bolt hanging at a still rim takes no attack turn; one in flight does.
 func _held_shots_are_no_turn() -> void:
