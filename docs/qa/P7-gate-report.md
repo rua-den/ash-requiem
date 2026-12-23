@@ -37,7 +37,7 @@ Revision: `main` `b211a5d`. Version 0.8.3.
 
 ## Automation added 2026-12-23 (no game code changed)
 
-- `encounter_clear_weapons_smoke` and `encounter_clear_more_weapons_smoke` (P7-F02, P7-F03): each weapon clears all three waves through real hits, 40 kills (12 before the encounter was lengthened), Victory, matching Results, no bolt or arrow left flying. The bot cannot die and steps straight to targets, so the times are a floor, not a human time:
+- `encounter_clear_{katana,gauntlets,twin_blades,chain_whip,bow}_smoke`, one file per weapon (P7-F02, P7-F03): each weapon clears all three waves through real hits, 40 kills (12 before the encounter was lengthened), Victory, matching Results, no bolt or arrow left flying. The bot cannot die and steps straight to targets, so the times are a floor, not a human time:
 
 | Weapon | Clear time | Rank | Max combo | Before lengthening (12 kills) |
 |---|---|---|---|---|

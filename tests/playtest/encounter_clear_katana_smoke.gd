@@ -7,9 +7,10 @@ extends "res://tests/playtest/support/issen_arena_harness.gd"
 const LIMIT_TICKS := 60 * 60 * 10
 
 
-## Weapons this file covers; the other two are in encounter_clear_more_weapons_smoke so each stays near a minute.
+## The weapon this file covers. Each other weapon has its own encounter_clear_*_smoke that overrides this, so no
+## single smoke gets near the runner's per-smoke timeout.
 func _weapons() -> Array[StringName]:
-	return [&"katana", &"gauntlets", &"twin_blades"]
+	return [&"katana"]
 
 
 func _run() -> void:
