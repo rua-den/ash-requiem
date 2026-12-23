@@ -80,7 +80,7 @@ Both new logs are Campaign runs from the editor, so no Lab clear time, rank or r
 
 Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no waves, rewards or records. The scored run is Pause, then 3-Wave Challenge. A third log (16:45) is a 3 s tutorial start.
 
-- **Frame rate:** median 34 and 36 FPS, GPU 25 to 26 ms, physics about 3 ms. The 3D image was 2880x1620 for a 1920x1080 window at 100% render scale, Effects High. Earlier today at 1600x900 (2000x1125) a `play` run (Lab or Endless, the old log does not say) took 8 ms and held 60. On 2026-12-17 and 18, 2880x1620 at 67% scale with Medium effects took about 12 ms and held 60.
+- **Frame rate:** median 34 and 36 FPS, GPU 25 to 26 ms, physics about 3 ms, at 1920x1080, 100% scale, Effects High. The logged 2880x1620 is not a pixel count: Godot reports window size times the UI stretch, and every older log fits that. A `play` run (Lab or Endless, the old log does not say) at 1600x900 the same morning took 8 ms. 1.44 times the pixels does not explain three times the GPU time, so the cause is open. The 2026-12-17/18 runs at "0.667" probably drew 1280x720.
 - **Hitches:** none over 50 ms in either run, so BL-hitch has no new evidence.
 - **Logger on Windows:** the new fields and the final rows are present after a normal exit. Editor Stop is not proven by these logs.
 - **Run length, waves, rewards:** no data, because neither run was scored.

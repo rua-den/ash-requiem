@@ -34,7 +34,7 @@ depend on skill progression. Smoke: `tests/playtest/run_records_smoke.gd`.
 Open **Skill Tree** below **Armory** in the main menu in either an exported build or the Editor.
 Choose **Enter Lab** for the full-health practice lineup: passive melee targets and an active ranged
 caster, all replenished individually after defeat. Lab practice does not apply or award progression.
-Choose **3-Wave Challenge** in the Lab pause menu to leave practice and open the normal fighter,
+Choose **3-WAVE CHALLENGE** on the main menu, or **3-Wave Challenge** in the Lab pause menu, to leave practice and open the normal fighter,
 loadout and optional Vow setup for the original encounter. The Challenge and Endless still earn
 Cinders and Mastery. Purchases still require the listed Cinders, prerequisite
 nodes and Mastery ranks; there are no trial unlocks. The tutorial is also non-scoring.

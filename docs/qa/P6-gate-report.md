@@ -100,6 +100,26 @@ Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no wav
 
 Varied play ranked higher, as intended, but the second run also took more hits, which cost rank. Two practice runs do not settle the 0.40 scale or the rewards. Casters were 13 of 22 and 10 of 17 spawns in this practice roster, and did all the damage.
 
+## Bot runs of the scored Lab, 2026-12-23 (not human play)
+
+`python scripts/run_lab_bot.py`: 57 full runs, 0 script errors. The bot can be hit and die, reacts to 60% of threats at the same seeded rate in every habit, and has no skills or Vows. Three seeds per cell, bow 1 to 2. Median Style points gained per minute, hit penalties not included:
+
+| Weapon | Varied | Mashing light | Ratio | Share of time at S or SS, penalties removed (varied / mashing) |
+|---|---|---|---|---|
+| Katana | 1292 | 784 | 1.65 | 59% / 0% |
+| Gauntlets | 1467 | 923 | 1.59 | 70% / 2% |
+| Chain whip | 1436 | 976 | 1.47 | 72% / 1% |
+| Twin blades | 1143 | 890 | 1.29 | 58% / 4% |
+| Bow | 1030 | 313 | 3.29 | 34% / 0% |
+
+Findings, none acted on:
+- The loop rule remembers four transitions, so a repeated five-move chain is never a loop. Mashing light with twin blades (a five-move chain) peaked at S in 2 of 3 runs, for about 1% of the time.
+- Winning pays about 40 to 51 Cinders whatever the habit; the rank bonus uses the peak rank. Edge Mastery does separate habits with katana (36 against 6).
+- Mashing heavy with the chain whip (the grapple) died in wave 1 after about 20 s in 3 of 3 runs.
+- Varied gauntlets lost 3 of 3 in wave 3, mashing won 2 of 3. Too few runs to call.
+
+Wins, hits taken and time at S or SS vary a lot between seeds; gained per minute mostly within 10%.
+
 ## Owner manual steps still needed (P6)
 
 - [ ] Run Combat Lab three times on the 4.8 packaged exe; record rank, clear time, damage taken, FPS (Show FPS on) and any hitch. Repeat once with Effects Low and once High.
