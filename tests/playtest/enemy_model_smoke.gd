@@ -91,11 +91,11 @@ func _check_looks(world: Node3D) -> void:
 			var look: AshEnemyLook = m.look
 			signatures[[look.model, look.main_hand, look.off_hand, look.tint, look.hidden_parts]] = true
 			var missing: Array = AshEnemyAnimator.enemy_clips(m.clip_set, m.rig).filter(func(c: String) -> bool: return not m.animation_player.has_animation(c))
-			var props := int(look.main_hand != null) + int(look.off_hand != null)
-			var mounts := m.skeleton.find_children("Mount_*", "BoneAttachment3D", false, false)
 			_check(m.rig == KAYKIT and missing.is_empty() and m.animator.current_clip == SkeletalAnimator.IDLE, "%s look %d is an idling skeleton with every clip" % [kind, n])
 			var lit: bool = m.eye_materials.size() == 1 and m.eye_materials[0].get_shader_parameter(&"base_emission") == look.eye_color
-			_check(mounts.size() == props and lit, "%s look %d mounts its %d props and lights its eyes" % [kind, n, props])
+			_check(lit, "%s look %d lights its eyes" % [kind, n])
+			_check(_holds(m, "handslot.r", look.main_hand) and _holds(m, "handslot.l", look.off_hand), "%s look %d carries its props on the right hand bones" % [kind, n])
+			_check(_body_verts(m) == _source_verts(look.model, look.hidden_parts, [look.main_hand, look.off_hand]), "%s look %d body is exactly its parts and props (%d vertices)" % [kind, n, _body_verts(m)])
 			var hidden_gone := true
 			for part in look.hidden_parts:
 				hidden_gone = hidden_gone and m.visual.find_children("*_" + part, "MeshInstance3D", true, false).is_empty()
@@ -104,6 +104,95 @@ func _check_looks(world: Node3D) -> void:
 			_check(_combat_numbers(e) == numbers, "%s look %d keeps health, hurtbox and tuning" % [kind, n])
 		_check(signatures.size() == count, "%s looks all differ (%d)" % [kind, signatures.size()])
 		for e: Node in batch + again:
+			e.get_parent().queue_free()
+		await _step(2)
+
+## The merged body of a skeleton, every surface's arrays.
+func _body_arrays(m: AshEnemyModel) -> Array:
+	var body := m.skeleton.get_node("Body") as MeshInstance3D
+	var out: Array = []
+	for surface in body.mesh.get_surface_count():
+		out.append(body.mesh.surface_get_arrays(surface))
+	return out
+
+func _body_verts(m: AshEnemyModel) -> int:
+	var total := 0
+	for arrays: Array in _body_arrays(m):
+		total += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	return total
+
+## Vertices the imported rig (without its eyes and hidden parts) and the props have between them.
+func _source_verts(model: PackedScene, hidden: PackedStringArray, props: Array) -> int:
+	var total := 0
+	for scene: PackedScene in [model] + props:
+		if scene == null:
+			continue
+		var node := scene.instantiate()
+		var meshes := node.find_children("*", "MeshInstance3D", true, false)
+		if node is MeshInstance3D:
+			meshes.append(node)
+		for mi: MeshInstance3D in meshes:
+			var part := String(mi.name).get_slice("_", String(mi.name).get_slice_count("_") - 1)
+			if scene == model and (part == "Eyes" or hidden.has(part)):
+				continue
+			for surface in mi.mesh.get_surface_count():
+				total += (mi.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		node.free()
+	return total
+
+## The vertices riding wholly on `bone` span exactly the prop held there (nothing when `prop` is null).
+func _holds(m: AshEnemyModel, bone: String, prop: PackedScene) -> bool:
+	var body := m.skeleton.get_node("Body") as MeshInstance3D
+	var bind := -1
+	for b in body.skin.get_bind_count():
+		if body.skin.get_bind_name(b) == bone:
+			bind = b
+	var points: PackedVector3Array = []
+	for arrays: Array in _body_arrays(m):
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		for v in verts.size():
+			if bones[v * 4] == bind and weights[v * 4] > 0.999:
+				points.append(body.skin.get_bind_pose(bind) * verts[v])
+	if prop == null:
+		return points.is_empty()
+	var node := prop.instantiate() as Node3D
+	var meshes := node.find_children("*", "MeshInstance3D", true, false)
+	var mesh: MeshInstance3D = node as MeshInstance3D if node is MeshInstance3D else meshes[0]
+	var want := mesh.get_aabb()
+	if mesh != node:
+		want = mesh.transform * want
+	node.free()
+	if points.is_empty():
+		return false
+	var got := AABB(points[0], Vector3.ZERO)
+	for point in points:
+		got = got.expand(point)
+	return got.position.distance_to(want.position) < 0.01 and got.size.distance_to(want.size) < 0.01
+
+## Draw-call budget: a skeleton body is at most three surfaces plus its eyes, whatever it wears or carries.
+func _check_surface_budget(world: Node3D) -> void:
+	var rows := {"grunt": [GRUNT, GRUNT_LOOKS.looks.size()], "caster": [CASTER, CASTER_LOOKS.looks.size()], "assassin": [ASSASSIN, 1],
+		"burster": [load("res://game/enemy/burster/burster.tscn"), 1], "lancer": [load("res://game/enemy/lancer/lancer.tscn"), 1]}
+	for kind: String in rows:
+		var batch := await _batch(world, rows[kind][0], rows[kind][1])
+		for n in batch.size():
+			var m: AshEnemyModel = _models(batch[n])[0]
+			var body := 0
+			var eyes := 0
+			for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+				if String(mi.name).contains("Eyes"):
+					eyes += mi.mesh.get_surface_count()
+				else:
+					body += mi.mesh.get_surface_count()
+			_check(body >= 1 and body <= 3 and eyes == 1 and m.body_materials.size() == body, "%s body %d draws %d surfaces plus %d for the eyes" % [kind, n, body, eyes])
+		var first: AshEnemyModel = _models(batch[0])[0]
+		var second := await _batch(world, rows[kind][0], 1)
+		var other: AshEnemyModel = _models(second[0])[0]
+		_check((first.skeleton.get_node("Body") as MeshInstance3D).mesh == (other.skeleton.get_node("Body") as MeshInstance3D).mesh
+			and first.body_materials[0]["mat"] != other.body_materials[0]["mat"], "%s bodies share the merged mesh, not the material" % kind)
+		for e: Node in batch + second:
 			e.get_parent().queue_free()
 		await _step(2)
 
@@ -125,7 +214,7 @@ func _check_pinned_look(world: Node3D) -> void:
 			holder.add_child(m)
 			var body := m.body_materials[0]["mat"] as ShaderMaterial
 			var own: bool = m.look == null and m.main_hand == main and m.off_hand == null and is_equal_approx(m.visual.scale.x, 1.26) \
-				and m.skeleton.find_children("Mount_*", "BoneAttachment3D", false, false).size() == int(main != null) \
+				and _holds(m, "handslot.r", main) and _holds(m, "handslot.l", null) and _body_verts(m) == _source_verts(m.model, PackedStringArray(), [main]) \
 				and body.get_shader_parameter(&"albedo") == Color(0.95, 0.34, 0.12, 1) and is_equal_approx(float(body.get_shader_parameter(&"desaturate")), 0.4) \
 				and body.get_shader_parameter(&"rim_color") == Vector3(1, 0.55, 0.08) and m.eye_materials[0].get_shader_parameter(&"base_emission") == Color(1, 0.8, 0.15, 1)
 			_check(own, "grunt_model instance %d keeps its own look (%s)" % [n, "own prop" if main != null else "unarmed"])
@@ -254,6 +343,7 @@ func _run() -> void:
 
 	await _check_looks(world)
 	await _check_pinned_look(world)
+	await _check_surface_budget(world)
 
 	# 5c. The other kinds build one outfitted model with every clip, and Varkhan's surrender kneel really poses him.
 	var extras := {

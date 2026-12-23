@@ -2,7 +2,8 @@ class_name AshEnemyModel
 extends Node3D
 ## A rigged figure (a baked human outfit rig in baked/, or a KayKit skeleton) that is the visible body of an enemy.
 ## Presentation only:
-## it builds once (the enemy pool keeps the node), recolours every surface with enemy_model.gdshader
+## it builds once (the enemy pool keeps the node; AshEnemyMeshMerge folds a skeleton's parts into one mesh),
+## recolours every surface with enemy_model.gdshader
 ## (the uniform contract the enemy scripts already drive for hit flash, telegraph tint and ash death),
 ## mounts any extra prop meshes on the hands and runs AshEnemyAnimator from the owner's state.
 
@@ -71,6 +72,10 @@ func _ready() -> void:
 	var bones: Dictionary = AshEnemyAnimator.RIGS[rig]
 	_mount(main_hand, bones["main_bone"], main_hand_rotation_degrees)
 	_mount(off_hand, bones["off_bone"], off_hand_rotation_degrees)
+	if rig == AshEnemyAnimator.RIG_KAYKIT:
+		var hidden := look.hidden_parts if look != null else PackedStringArray()
+		AshEnemyMeshMerge.merge_body(skeleton, str([model.resource_path, hidden, main_hand.resource_path if main_hand != null else "",
+			main_hand_rotation_degrees, off_hand.resource_path if off_hand != null else "", off_hand_rotation_degrees]))
 	_apply_materials(visual)
 	animator = AshEnemyAnimator.new()
 	animator.name = "Animator"
@@ -141,6 +146,8 @@ func _mount(prop: PackedScene, bone: String, rot_deg: Vector3) -> void:
 	var node := prop.instantiate() as Node3D
 	node.rotation = rot_deg * (PI / 180.0)
 	attachment.add_child(node)
+	if node.get_script() != null:
+		AshEnemyMeshMerge.merge_static(node, prop.resource_path)
 
 func _apply_materials(node: Node) -> void:
 	if node is MeshInstance3D:
