@@ -9,13 +9,15 @@ Usage:
 Every job (except WALL_CLOCK_SMOKES) runs with `--fixed-fps 60` (deterministic frame step, no wall-clock jitter) and its own private
 user:// directory (APPDATA on Windows, XDG_DATA_HOME elsewhere points at a per-job temp dir), so parallel jobs
 never share skills.cfg, playtest_logs or the IsolatedUserConfig files. The summary table is always in stable
-name order, whatever order jobs finish in.
+name order, whatever order jobs finish in. Parallel runs start the longest jobs first (scripts/smoke_durations.json,
+seconds; a smoke missing from it starts before all others) so no long job is left running alone at the end.
 
 Godot binary: $GODOT_BIN, else the console build under D:/stu/gd.
-Exit code is non-zero when anything fails.
+Exit code is non-zero when anything fails, when the import fails and when the filters match nothing.
 """
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
@@ -28,6 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GODOT = "D:/stu/gd/Godot/Godot_v4.8-stable_win64_console.exe"
 TIMEOUT_S = 300
+# The sweep of every fighter and weapon pair took 227 s of a loaded --jobs 4 run.
+LONG_TIMEOUTS_S = {"flow_sweep_smoke": 600}
+DURATIONS_FILE = ROOT / "scripts" / "smoke_durations.json"
 # Smokes that measure wall-clock time (Time.get_ticks_msec windows, real-time slow-mo/audio fades). Under
 # --fixed-fps 60 headless frames run faster than real time, so these would fail; they run unpaced as before.
 WALL_CLOCK_SMOKES = {"audio_smoke", "character_smoke"}
@@ -55,7 +60,7 @@ def _kill_tree(proc: subprocess.Popen) -> None:
     proc.kill()
 
 
-def run(godot: str, script: str, fixed_fps: bool = True) -> tuple[int, str, float]:
+def run(godot: str, script: str, fixed_fps: bool = True, timeout_s: int = TIMEOUT_S) -> tuple[int, str, float]:
     start = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="ash_smoke_", ignore_cleanup_errors=True) as user_root:
         proc = subprocess.Popen(
@@ -64,11 +69,11 @@ def run(godot: str, script: str, fixed_fps: bool = True) -> tuple[int, str, floa
             env=_isolated_env(user_root), start_new_session=os.name != "nt",
         )
         try:
-            stdout, stderr = proc.communicate(timeout=TIMEOUT_S)
+            stdout, stderr = proc.communicate(timeout=timeout_s)
             code, out = proc.returncode, stdout + stderr
         except subprocess.TimeoutExpired:
             _kill_tree(proc)
-            code, out = 124, f"FAIL timed out after {TIMEOUT_S} s\n"
+            code, out = 124, f"FAIL timed out after {timeout_s} s\n"
             try:
                 stdout, stderr = proc.communicate(timeout=10)
                 out += stdout + stderr
@@ -82,7 +87,7 @@ def run(godot: str, script: str, fixed_fps: bool = True) -> tuple[int, str, floa
 
 def _run_live(godot: str, job: tuple[str, str], live: bool) -> tuple[int, str, float]:
     """Run one job; with parallel jobs, print a one-line result the moment it finishes."""
-    result = run(godot, job[1], job[0] not in WALL_CLOCK_SMOKES)
+    result = run(godot, job[1], job[0] not in WALL_CLOCK_SMOKES, LONG_TIMEOUTS_S.get(job[0], TIMEOUT_S))
     if live:
         print(f"done  {'PASS' if _passed(job[0], *result[:2]) else 'FAIL'}  {job[0]}", flush=True)
     return result
@@ -91,6 +96,15 @@ def _run_live(godot: str, job: tuple[str, str], live: bool) -> tuple[int, str, f
 def _passed(name: str, code: int, out: str) -> bool:
     ok = code == 0 and out.count("SCRIPT ERROR") == 0
     return ok and '"failed":0' in out if name == "test_runner" else ok
+
+
+def _longest_first(names: list[str]) -> list[int]:
+    """Indexes of `names` in start order: unknown jobs first, then by recorded duration, longest first."""
+    try:
+        seconds = json.loads(DURATIONS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        seconds = {}
+    return sorted(range(len(names)), key=lambda i: -seconds.get(names[i], float("inf")))
 
 
 def main(argv: list[str]) -> int:
@@ -109,7 +123,13 @@ def main(argv: list[str]) -> int:
             rest.append(a)
     filters = [a for a in rest if not a.startswith("--")]
     if "--no-import" not in rest:
-        subprocess.run([godot, "--headless", "--path", str(ROOT), "--import"], capture_output=True)
+        imported = subprocess.run([godot, "--headless", "--path", str(ROOT), "--import"], capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace")
+        if imported.returncode != 0:
+            print(f"FAIL  asset import exit={imported.returncode}")
+            for line in (imported.stdout + imported.stderr).splitlines()[-20:]:
+                print(f"      {line[:200]}")
+            return 1
     jobs: list[tuple[str, str]] = []
     if not filters:
         jobs.append(("test_runner", "res://tests/test_runner.gd"))
@@ -117,10 +137,15 @@ def main(argv: list[str]) -> int:
         name = path.stem
         if not filters or any(f in name for f in filters):
             jobs.append((name, f"res://tests/playtest/{path.name}"))
+    if not jobs:
+        print(f"FAIL  no smoke matches {' '.join(filters)}")
+        return 1
     failed = 0
     wall = time.monotonic()
+    order = _longest_first([name for name, _script in jobs]) if workers > 1 else list(range(len(jobs)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda j: _run_live(godot, j, workers > 1), jobs))
+        futures = {i: pool.submit(_run_live, godot, jobs[i], workers > 1) for i in order}
+        results = [futures[i].result() for i in range(len(jobs))]
     for (name, _script), (code, out, secs) in zip(jobs, results):
         errors = out.count("SCRIPT ERROR")
         ok = _passed(name, code, out)
@@ -139,7 +164,6 @@ def main(argv: list[str]) -> int:
 
 def _runner_failures(out: str) -> list[tuple[str, str]]:
     """Failing test ids and reasons from the runner's AR_TEST_SUMMARY JSON line."""
-    import json
     for line in out.splitlines():
         if "AR_TEST_SUMMARY" in line:
             try:
