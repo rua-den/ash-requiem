@@ -14,6 +14,19 @@ Candidate: `526329f` (version 0.8.3; later commits change documents only). Relea
 | CI, replay baseline hash, `validate_conventions.gd` | not run | |
 | Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
+### Newer candidate, built in the Linux cloud session (2026-12-23 afternoon)
+
+Built at `ddd9dc9` (code of `456fd4c`; later commits change documents only). Zip SHA-256 `4a11190a5cfc34c5f06113d0cbf36411430149b7a8303011778ba13d32b66081`; the file stays in that container, so rebuild on Windows.
+
+| Check | Result |
+|---|---|
+| `run_smokes.py --jobs 4` | 169/170 on Linux. `loadout_smoke` fails on a 1 px height difference between two cards (Windows UI font missing); it fails the same way at `c370a9c`. Rerun on Windows. |
+| `validate_project.py` | OK |
+| Export with the official 4.8 templates (checksum verified) | built, exe 288 MB; the exe itself was not launched (no Windows) |
+| `run_soak.py --pack`, 150 s: Lab katana, Lab gauntlets, Endless bow | no problems, Endless reached wave 69, memory flat |
+| `scan_provenance.py` | 167 assets, 2 unrecorded: the two films |
+| Read-only `ash-review` | no BLOCKER; MINOR rows added to the known issues |
+
 ## Exit-gate checklist (docs/ROADMAP.md)
 
 | Gate item | State | Basis |

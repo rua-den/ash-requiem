@@ -18,6 +18,11 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Afternoon** (`526329f`): caster bolt visuals, all six P7 MAJOR fixes, live Effects, Godot licence notices, about 32 MINOR fixes, richer playtest log, faster smoke runner. `run_smokes.py --jobs 10` 169/169, `validate_project.py` OK, Windows export and headless exe launch clean. One read-only review per batch, no blocker. Not run: hand play, a windowed launch, a physical gamepad.
 - **Gates:** P4 to P7 stay open, mostly for hand play. The list is in [NEXT_SESSION.md](NEXT_SESSION.md).
 
+### Cloud session, 2026-12-23 afternoon
+
+- **Merged** (`456fd4c`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): Style farming per enemy life with a 0.40 loop scale (R-5-06), the owner's painted skill artwork, one steady Armory framing per weapon, a cape seam that stays attached.
+- **Verification** on Linux: smokes 169/170 (one font-dependent 1 px check, red before this work too), validator OK, Windows export and a 150 s soak clean. Not run: Windows suite, hand play. Details: [P7 report](qa/P7-gate-report.md).
+
 ### Overnight, 2026-12-22 to 23
 
 - **Merged to `main`, pushed by the owner on 2026-12-23** (`d4d80bc`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene, rebuilt weapon selection, preview and fighter select screens, gamepad menus, automated coverage for gates P4, P6 and P7. This replaces the "waiting for the owner" notes below; the owner approved the models.

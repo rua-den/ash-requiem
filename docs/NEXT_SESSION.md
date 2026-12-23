@@ -1,10 +1,10 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23 tối. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23, phiên cloud buổi chiều. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
 1. Chạy `git status -sb` và `git log --oneline -5`. Chủ dự án có thể đã push hoặc commit thêm.
-2. Xem `docs/playtests/` có log mới hơn phiên 2026-12-23 09:25 không. Có thì đọc trước khi hỏi.
+2. Xem `docs/playtests/` có log mới hơn phiên 2026-12-23 14:40 không. Có thì đọc trước khi hỏi.
 3. Làm theo mục "Việc kế tiếp".
 
 ## Đang ở đâu
@@ -16,6 +16,15 @@ P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án ch
 - Worktree mới có thể xuất phát từ `origin/main` cũ, nên lane phải chạy `git merge main` trước.
 - Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy này.
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
+
+## Phiên cloud 23/12, code tới `456fd4c`
+Nằm trên nhánh `claude/modest-shannon-cd7j37`, chưa vào `origin/main`. Chủ dự án tự merge và push `main`.
+- **Log 14:38 và 14:40** đều là Campaign, Kane, katana, không có trận Lab. Số liệu nằm trong báo cáo P4 đến P7.
+- **Style:** R-5-06 đã sửa, `loop_gain_scale` 0,65 xuống 0,40. Đánh đa dạng hơn lặp một nút 1,69 lần (katana), 1,51 lần (găng). Spam găng giờ lên A, cung đánh đa dạng lên S. Chưa kiểm bằng trận Lab thật.
+- **Skill tree:** dùng lại 27 tranh của chủ dự án, có trong bản build. Chủ dự án xác nhận tự gen và giữ quyền ngày 23/12; tên công cụ chưa ghi. Hình vẽ bằng code chỉ là dự phòng.
+- **Armory:** camera đứng yên theo từng vũ khí, nhân vật không bị giật khi cầm cung. Test bao cả skin Crimson Shroud và Kane R4.
+- **Áo choàng Kagari** (skin tím mặc định): nửa dưới không còn tách khỏi nửa trên khi vung nhanh.
+- **Kiểm tra trên Linux:** 169/170. `loadout_smoke` đỏ vì hai thẻ lệch 1 px do thiếu font Windows, đỏ y hệt ở `c370a9c`. Cần chạy lại trên Windows. Review không có lỗi chặn.
 
 ## Đã vào `main` ngày 23/12
 Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
@@ -35,11 +44,11 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 - Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, còn một lỗi chặn là nguồn hai phim mở đầu.
 
 ## Việc kế tiếp
-Không còn lane, worktree hay tiến trình nào của phiên trước đang chạy. Bài lặp dài trên bản build `526329f` sạch: 16 trận Lab, 48 lần restart, Endless tới wave 223, bộ nhớ không tăng dần ([báo cáo P7](qa/P7-gate-report.md)).
+Không còn lane, worktree hay tiến trình nào của phiên trước đang chạy. Bài lặp dài gần nhất trên bản build `526329f` sạch: 16 trận Lab, 48 lần restart, Endless tới wave 223, bộ nhớ không tăng dần ([báo cáo P7](qa/P7-gate-report.md)).
 
 **Khi có log chơi mới:**
-1. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
-2. Giao một lane cân lại điểm Style và sửa R-5-06 cùng lúc. Quái tái sử dụng đang mang mức phạt "farm" của con trước. Khóa theo `stable_id` trong `arena_style_wiring.gd` `_on_hit` là sửa được, nhưng riêng nó làm đánh đa dạng chỉ hơn lặp một nút 1,23 lần (katana) và 1,10 lần (găng), còn `style_farming` đòi 1,4. Không hạ chuẩn test.
+1. Ưu tiên trận Lab, vì hai log ngày 23/12 chiều đều là Campaign. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
+2. So rank và thưởng Lab với số Style mới (0,40). Chỉ chỉnh tiếp khi log Lab cho thấy lệch. Không hạ chuẩn test.
 3. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
 
 **Khi chưa có log:** chỉ còn các dòng MINOR chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Đừng chỉnh số cân bằng khi chưa có log.
@@ -62,7 +71,9 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
-- Nguồn của `veyr_intro.ogv` và `kane_awakening.ogv`: công cụ làm phim, giọng đọc, nhạc, quyền phát hành. Thiếu thì P7 không đạt.
+- Roi Mars trong Armory: nhân vật rất nhỏ vì khung phải chứa cú vung 6 m. Đề xuất kéo gần và cho đầu roi ra ngoài khung.
+- Skill bị khóa ở nhánh Edge hơi tối, có cần sáng hơn không. Tên công cụ đã gen ba tấm tranh skill.
+- Chủ dự án nói đồ trong repo là của mình hoặc đồ free, nhưng chưa nêu riêng hai phim gồm những gì. Nguồn của `veyr_intro.ogv` và `kane_awakening.ogv`: công cụ làm phim, giọng đọc, nhạc, quyền phát hành. Thiếu thì P7 không đạt.
 - Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
 - Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.
 - Hook `C:/GitHooks/commit-msg` xóa dòng `Co-Authored-By: Bifrost`. Chủ dự án bảo bỏ qua, không lách hook.
