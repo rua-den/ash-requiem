@@ -1,22 +1,31 @@
 extends SmokeBase
-## Demon Kagari with the real Kane: her look leaves the playable Kagari's materials alone, each of her three attacks
-## works in the room, True Issen and Deflect Issen answer them, and hitstop, death, delta x 60 and pause hold.
+## Demon Kagari with the real Kane in the fountain court. Her look leaves the playable Kagari's materials alone; every
+## attack has a walk, a dodge and a guard answer (Perfect Guard into Deflect for arrows, True Issen for the arc); every
+## damage route stops at both gates; a gate or the end during any attack leaves nothing behind; pause and time_scale
+## 0.25 keep the timing; left alone she takes her turns per phase. Timing numbers are checked against the real
+## Resources; the answer cases use copies with a shorter hang and zone so the run stays short.
 
 const ROOM := preload("res://game/campaign/garden/boss/test_room.tscn")
 const PLAYABLE := preload("res://game/characters/models/kagari_r34.tscn")
 const BOSS_ZONE := preload("res://game/campaign/garden/rules/still_zone_boss.tres")
+const BOW := preload("res://game/weapons/bow/bow_tuning.tres")
+const State := AshGardenKagari.State
 
 var _room: Node3D
 var _player: Node3D
 var _boss: AshGardenKagari
+var _tuning: AshGardenKagariTuning
+var _quick: AshGardenKagariTuning
 var _started: Array[StringName] = []
 var _finished: Array[StringName] = []
+var _fallen: Array = []
 var _original: Dictionary = {}
 
 
 func _run() -> void:
 	_original = _source_colours()
 	_room = ROOM.instantiate() as Node3D
+	_room.court = true
 	root.add_child(_room)
 	current_scene = _room
 	_player = _room.player
@@ -24,17 +33,34 @@ func _run() -> void:
 	_boss.auto_attack = false
 	_boss.attack_started.connect(func(attack: StringName) -> void: _started.append(attack))
 	_boss.attack_finished.connect(func(attack: StringName) -> void: _finished.append(attack))
+	_boss.subdued.connect(func(who: AshGardenKagari) -> void: _fallen.append(who))
 	input_target = _player
-	await _frames(20)
+	_tuning = _boss.tuning
+	_quick = _tuning.duplicate()
+	_quick.arrow = _tuning.arrow.duplicate()
+	_quick.arrow.hang_ticks = 12.0
+	_quick.zone = _tuning.zone.duplicate()
+	_quick.zone.active_ticks = 45.0
+	await _frames(12)
 	await _look()
+	_numbers()
 	await _sweep()
+	await _sweep_answers()
 	await _true_issen()
+	await _return_sweep()
 	await _volley()
+	await _volley_answers()
 	await _deflect()
 	await _still_zone()
-	await _clock()
+	await _zone_answers()
+	await _way_out()
+	await _routes()
+	await _gate_during_attacks()
+	await _gate_timing()
 	await _choosing()
-	await _death()
+	await _entry()
+	await _freed_mid_attack()
+	await _defeat()
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("GARDEN_BOSS")
 
@@ -42,7 +68,8 @@ func _run() -> void:
 ## Albedo of every surface material in the shared R34 model, read before any boss exists.
 func _source_colours() -> Dictionary:
 	var out := {}
-	var model := (load(KagariR34Model.MODEL_PATH) as PackedScene).instantiate()
+	KagariR34Model.preload_assets()
+	var model := KagariR34Model._scene.instantiate()
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		for surface in mesh.mesh.get_surface_count():
@@ -72,7 +99,7 @@ func _look() -> void:
 	_check((body.find_child("Horns", true, false) as Node3D).visible, "demon: horns")
 	var playable := PLAYABLE.instantiate() as KagariR34Model
 	root.add_child(playable)
-	await _frames(3)
+	await _frames(2)
 	_check(_overrides(playable) == 0, "the playable Kagari gets no override")
 	var changed: Array[String] = []
 	for key: String in _original:
@@ -88,21 +115,75 @@ func _look() -> void:
 	_boss.set_demon(true)
 
 
-## Kane `distance` in front of her, both reset, nothing of hers left out.
-func _stage(distance: float) -> void:
-	for code: int in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_L]:
-		_key(code, false)
-	_boss.cancel_attack()
-	_boss.global_position = Vector3(-5.0, 0.0, 0.0)
+## The plan's table, as the Resources hold it.
+func _numbers() -> void:
+	var arc := _tuning.low_arc
+	_check([arc.warn_ticks, arc.inner_radius_m, arc.outer_radius_m, arc.angle_degrees, arc.damage] == [48.0, 1.4, 4.8, 150.0, 16.0],
+		"arc: 48 ticks, 1.4-4.8 m, 150 degrees, 16")
+	_check([_tuning.arc_recovery_ticks, _tuning.return_warn_ticks, _tuning.return_recovery_ticks] == [60.0, 30.0, 75.0], "arc openings 60 / return 30 then 75")
+	_check([_tuning.volley_draw_ticks, _tuning.arrow.hang_ticks, _tuning.volley_release_interval_ticks, _tuning.volley_recovery_ticks,
+		_tuning.arrow.range_m, _tuning.arrow.damage] == [54.0, 60.0, 18.0, 66.0, 12.0, 12.0], "arrows: draw 54, hang 60, every 18, open 66, 12 m, 12")
+	_check([_tuning.zone.warn_ticks, _tuning.zone_recovery_ticks, _tuning.zone_lane_offsets_m.size()] == [48.0, 90.0, 5], "zone: 48, open 90, five arrows")
+	_check(_tuning.max_health == 600.0 and Array(_tuning.gate_health) == [400.0, 200.0] and _tuning.gate_ticks == 75.0, "600 health, gates 400 and 200, 75 ticks")
+
+
+# ---- staging -----------------------------------------------------------------
+
+## A spot on the court floor, measured from its middle.
+func _at(x: float, z: float) -> Vector3:
+	return _room.center + Vector3(x, 0.0, z)
+
+
+func _hurt() -> AshGardenKagariReceiver:
+	return _boss.receiver as AshGardenKagariReceiver
+
+
+## Her fight reset, Kane `distance` in front of her, nothing of hers left out.
+func _stage(distance: float, tuning: AshGardenKagariTuning = null, facing := Vector3.LEFT) -> void:
+	_release()
+	_boss.reset_fight()
+	_boss.tuning = tuning if tuning != null else _tuning
+	_boss.global_position = _at(-5.0, 0.0)
 	_boss.rotation.y = AshGardenShape.yaw_of(Vector3.RIGHT)
-	_boss.receiver.reset_health()
 	_player.reset_player()
-	_room.place_player(Vector3(-5.0 + distance, 0.0, 0.0), Vector3.LEFT)
-	await _frames(40)
-	_room.place_player(Vector3(-5.0 + distance, 0.0, 0.0), Vector3.LEFT)
-	await _frames(2)
+	_room.place_player(_at(-5.0 + distance, 0.0), facing)
+	_room.camera_rig.reset_pose()
+	await _frames(8)
+	_room.place_player(_at(-5.0 + distance, 0.0), facing)
+	await _frames(1)
 	_started.clear()
 	_finished.clear()
+
+
+func _release() -> void:
+	for code: int in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_L]:
+		_key(code, false)
+
+
+## Holds WASD toward a world direction, as the camera reads it; ZERO lets go.
+func _steer(world: Vector3) -> void:
+	var dir := world.normalized()
+	var x := dir.dot(_player.camera_right)
+	var y := dir.dot(_player.camera_back)
+	_key(KEY_D, x > 0.38)
+	_key(KEY_A, x < -0.38)
+	_key(KEY_S, y > 0.38)
+	_key(KEY_W, y < -0.38)
+
+
+## Walks with the player's own controls until `done` or `limit` frames.
+func _walk(direction: Vector3, done: Callable, limit := 90) -> void:
+	for i in limit:
+		if done.call():
+			break
+		_steer(direction)
+		await physics_frame
+	_steer(Vector3.ZERO)
+
+
+func _from_boss() -> float:
+	var at: Vector3 = _player.motor.global_position - _boss.global_position
+	return Vector2(at.x, at.z).length()
 
 
 func _until(condition: Callable, limit := 600) -> int:
@@ -113,6 +194,20 @@ func _until(condition: Callable, limit := 600) -> int:
 	return frames
 
 
+func _struck(arc: AshGardenLowArc, limit := 90) -> void:
+	await _until(func() -> bool: return not is_instance_valid(arc) or arc.phase != AshGardenLowArc.Phase.WARN, limit)
+
+
+## Frames until the sweep is this close to striking.
+func _near_strike(arc: AshGardenLowArc, ticks: float) -> void:
+	await _until(func() -> bool: return arc.warn_ticks - arc.age_ticks <= ticks, 90)
+
+
+## The arrow is flying and about to reach Kane.
+func _close_in(arrow: AshGardenArrow) -> bool:
+	return arrow.state == AshGardenArrow.State.FLYING and AshGardenShape.flat(arrow.global_position - _player.motor.global_position).length() < 1.5
+
+
 func _previews() -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for node in get_nodes_in_group(AshGardenKagari.PREVIEW_GROUP):
@@ -121,23 +216,68 @@ func _previews() -> Array[Node3D]:
 	return out
 
 
+## Everything of hers lying about: arrows, zones, lane previews and sweeps still to strike or fading.
+func _leftovers() -> int:
+	var count := get_nodes_in_group(AshGardenArrow.GROUP).size() + get_nodes_in_group(AshGardenStillZone.GROUP).size() + _previews().size()
+	for child in _room.get_children():
+		if child is AshGardenLowArc and not child.is_queued_for_deletion() and child.phase != AshGardenLowArc.Phase.DONE:
+			count += 1
+	return count
+
+
+# ---- the low arc -------------------------------------------------------------
+
 func _sweep() -> void:
 	await _stage(3.0)
 	var health: float = _player.health
 	_check(_boss.perform(&"low_arc") and not _boss.perform(&"held_arrows"), "she takes one order at a time")
 	var arc := _boss.arc
 	var facing := arc.facing
-	_check(arc.warn_ticks == 48.0 and arc.def == _boss.tuning.low_arc, "her sweep warns 48 ticks")
+	_check(arc.warn_ticks == 48.0 and arc.def == _tuning.low_arc, "her sweep warns 48 ticks")
 	await _frames(10)
 	_check(_boss.telegraph.visible and bool(_boss.get_threat().threatening) and not bool(_boss.get_threat().in_cue), "warned, not yet in the cue")
-	_room.place_player(Vector3(-2.0, 0.0, 1.5))
+	_room.place_player(_at(-2.0, 1.5))
 	await _frames(2)
 	_check(arc.facing == facing and AshGardenShape.flat_dir(-_boss.global_basis.z).dot(facing) > 0.999, "the swing does not follow Kane")
-	_room.place_player(Vector3(-2.0, 0.0, 0.0), Vector3.LEFT)
-	await _until(func() -> bool: return arc.phase != AshGardenLowArc.Phase.WARN, 80)
+	_room.place_player(_at(-2.0, 0.0), Vector3.LEFT)
+	await _struck(arc)
 	_check(arc.outcome == "hit" and is_equal_approx(health - _player.health, 16.0), "standing in it costs 16 (%s)" % arc.outcome)
-	var recovery: int = await _until(func() -> bool: return _boss.state == AshGardenKagari.State.IDLE, 200)
-	_check(absi(recovery - 60) <= 2 and _finished == [&"low_arc"], "open for 60 ticks after it (%d)" % recovery)
+	var recovery: int = await _until(func() -> bool: return _boss.state == State.IDLE, 200)
+	_check(absi(recovery - 60) <= 2 and _finished == [&"low_arc"] and _leftovers() == 0, "one sweep the first time, open 60 ticks (%d)" % recovery)
+
+
+func _sweep_answers() -> void:
+	# Walk out past the rim, then walk in under the whip.
+	for spec: Array in [["out", 3.0, Vector3.RIGHT], ["in", 2.6, Vector3.LEFT]]:
+		await _stage(spec[1])
+		var health: float = _player.health
+		_boss.perform(&"low_arc")
+		var arc := _boss.arc
+		await _frames(18)  # reaction
+		var far: bool = spec[0] == "out"
+		await _walk(spec[2], func() -> bool: return _from_boss() > 5.1 if far else _from_boss() < 1.1, 30)
+		await _struck(arc)
+		_check(arc.outcome == "miss" and _player.health == health, "walking %s answers the sweep (%s, %.1f m)" % [spec[0], arc.outcome, _from_boss()])
+	# A dodge from outside Issen reach, and a guard.
+	await _stage(4.2)
+	var health: float = _player.health
+	_boss.perform(&"low_arc")
+	var arc := _boss.arc
+	await _near_strike(arc, 7.0)
+	_steer(Vector3.LEFT)
+	_tap(KEY_F)
+	await _struck(arc)
+	_steer(Vector3.ZERO)
+	_check(arc.outcome == "dodge" and _player.health == health, "a dodge passes through it (%s)" % arc.outcome)
+	await _stage(3.0)
+	health = _player.health
+	_boss.perform(&"low_arc")
+	arc = _boss.arc
+	await _frames(20)
+	_key(KEY_L, true)
+	await _struck(arc)
+	_key(KEY_L, false)
+	_check(arc.outcome == "guard" and _player.health >= health - 16.0 * 0.5, "guard blocks it (%s)" % arc.outcome)
 
 
 func _true_issen() -> void:
@@ -148,10 +288,76 @@ func _true_issen() -> void:
 	await _until(func() -> bool: return bool(_boss.get_threat().in_cue), 80)
 	await _frames(2)
 	_tap(KEY_F)
-	await _frames(40)
-	_check(_boss.receiver.health < _boss.tuning.max_health, "True Issen reaches her")
+	await _frames(30)
+	_check(_boss.receiver.health < _tuning.max_health, "True Issen within 3.5 m reaches her")
 	_check(_player.health == health and (not is_instance_valid(arc) or arc.outcome != "hit"), "and the sweep never lands")
 
+
+func _return_sweep() -> void:
+	# The second sweep comes back, aimed afresh, after 30 ticks, and she is then open for 75.
+	await _stage(2.8)
+	_boss.perform(&"low_arc")
+	await _until(func() -> bool: return _boss.state == State.IDLE, 200)
+	_player.reset_player()
+	_room.place_player(_at(-2.2, 0.0), Vector3.LEFT)
+	await _frames(2)
+	_boss.perform(&"low_arc")
+	var first := _boss.arc
+	await _near_strike(first, 3.0)
+	_room.place_player(_at(-5.0, 3.0), Vector3.FORWARD)
+	await _struck(first)
+	var second := _boss.arc
+	_check(second != first and second.warn_ticks == 30.0 and second.facing.dot(Vector3.BACK) > 0.95 and _boss.state == State.WINDUP,
+		"the second sweep returns at Kane with 30 ticks (%.0f, %s)" % [second.warn_ticks, str(second.facing)])
+	await _struck(second)
+	var opening: int = await _until(func() -> bool: return _boss.state == State.IDLE, 200)
+	_check(absi(opening - 75) <= 2, "open 75 ticks after the return (%d)" % opening)
+	# Walk: under the whip, both miss. Dodge: each one. Guard: each one.
+	await _stage(2.6)
+	_boss._arcs = 1
+	var health: float = _player.health
+	_boss.perform(&"low_arc")
+	first = _boss.arc
+	await _frames(18)
+	await _walk(Vector3.LEFT, func() -> bool: return _from_boss() < 1.0, 30)
+	await _struck(first)
+	var opened := first.outcome
+	await _frames(1)
+	second = _boss.arc
+	await _struck(second)
+	_check(opened == "miss" and second.outcome == "miss" and _player.health == health, "staying inside answers both (%s, %s)" % [opened, second.outcome])
+	await _stage(4.4)
+	_boss._arcs = 1
+	health = _player.health
+	_boss.perform(&"low_arc")
+	var outcomes: Array[String] = []
+	for i in 2:
+		var arc := _boss.arc
+		# The second is pressed just before the True Issen cue opens, so it stays a plain dodge.
+		await _near_strike(arc, 7.0 if i == 0 else 13.5)
+		_steer(Vector3.LEFT if i == 0 else Vector3.RIGHT)
+		_tap(KEY_F)
+		await _struck(arc)
+		_steer(Vector3.ZERO)
+		outcomes.append(arc.outcome)
+		await _frames(1)
+	_check(outcomes == ["dodge", "dodge"] and _player.health == health, "each sweep can be dodged %s" % str(outcomes))
+	await _stage(3.0)
+	_boss._arcs = 1
+	health = _player.health
+	_boss.perform(&"low_arc")
+	_key(KEY_L, true)
+	first = _boss.arc
+	await _struck(first)
+	opened = first.outcome
+	await _frames(1)
+	second = _boss.arc
+	await _struck(second)
+	_key(KEY_L, false)
+	_check(opened.ends_with("guard") and second.outcome.ends_with("guard") and _player.health > health - 16.0, "each can be guarded (%s, %s)" % [opened, second.outcome])
+
+
+# ---- the held arrows ---------------------------------------------------------
 
 func _volley() -> void:
 	await _stage(6.0)
@@ -171,6 +377,10 @@ func _volley() -> void:
 		if (shots[i] as AshGardenArrow).direction.dot(drawn[i]) > 0.9999:
 			matching += 1
 	_check(matching == 3 and shots.all(func(a: AshGardenArrow) -> bool: return a.is_held()), "they hang along exactly the drawn lanes")
+	var apart := INF
+	for i in 2:
+		apart = minf(apart, (shots[i] as AshGardenArrow).global_position.distance_to((shots[i + 1] as AshGardenArrow).global_position))
+	_check(apart > 0.9, "the hung arrows are clearly apart (%.2f m)" % apart)
 	var released: Array[int] = [-1, -1, -1]
 	var outcomes: Array[String] = ["", "", ""]
 	for i in 3:
@@ -188,8 +398,32 @@ func _volley() -> void:
 	_check(outcomes[1] == "hit" and is_equal_approx(health - _player.health, 12.0), "standing on the middle lane costs 12 %s" % str(outcomes))
 
 
+func _volley_answers() -> void:
+	# Walk between the lanes while they hang.
+	await _stage(6.0, _quick)
+	var health: float = _player.health
+	_boss.perform(&"held_arrows")
+	await _frames(18)  # reaction
+	await _walk(Vector3.FORWARD, func() -> bool: return absf(_player.motor.global_position.z - _room.center.z) > 1.05, 40)
+	await _until(func() -> bool: return _boss.arrows.size() == 3, 80)
+	await _until(func() -> bool: return _boss.is_free(), 200)
+	_check(_player.health == health, "a step between the lanes answers the volley")
+	# Dodge along the middle lane, through its arrow.
+	await _stage(6.0, _quick)
+	health = _player.health
+	_boss.perform(&"held_arrows")
+	await _until(func() -> bool: return _boss.arrows.size() == 3, 120)
+	var middle := _boss.arrows[1]
+	await _until(_close_in.bind(middle), 90)
+	_steer(Vector3.LEFT)
+	_tap(KEY_F)
+	await _frames(8)
+	_steer(Vector3.ZERO)
+	_check(is_instance_valid(middle) and middle.slipped and _player.health == health, "a dodge lets the arrow through")
+
+
 func _deflect() -> void:
-	await _stage(5.0)
+	await _stage(5.0, _quick)
 	var health: float = _player.health
 	_boss.perform(&"held_arrows")
 	await _until(func() -> bool: return _boss.arrows.size() == 3, 120)
@@ -197,7 +431,7 @@ func _deflect() -> void:
 	var last := _boss.arrows[2]
 	var result: Array[String] = [""]
 	middle.resolved.connect(func(outcome: String) -> void: result[0] = outcome)
-	await _until(func() -> bool: return middle.state == AshGardenArrow.State.FLYING and middle.travelled_m > 2.2, 200)
+	await _until(func() -> bool: return middle.state == AshGardenArrow.State.FLYING and middle.travelled_m > 2.0, 200)
 	_key(KEY_L, true)
 	await _until(func() -> bool: return result[0] != "", 30)
 	_check(result[0] == "perfect_guard" and is_instance_valid(last) and last.is_held(), "a late guard is perfect, one arrow still hanging (%s)" % result[0])
@@ -205,10 +439,24 @@ func _deflect() -> void:
 	await _frames(2)
 	_tap(KEY_J)
 	await _frames(30)
-	_check(_boss.receiver.health < _boss.tuning.max_health, "Deflect Issen reaches her")
+	_check(_boss.receiver.health < _tuning.max_health, "Deflect Issen reaches her")
 	_check(_boss.arrows.is_empty() and get_nodes_in_group(AshGardenArrow.GROUP).is_empty(), "one Deflect clears the whole volley")
 	_check(_player.health == health, "and costs Kane nothing")
+	# A held guard (not perfect) also answers it.
+	await _stage(6.0, _quick)
+	health = _player.health
+	_boss.perform(&"held_arrows")
+	await _until(func() -> bool: return _boss.arrows.size() == 3, 120)
+	middle = _boss.arrows[1]
+	var seen: Array[String] = [""]
+	middle.resolved.connect(func(outcome: String) -> void: seen[0] = outcome)
+	_key(KEY_L, true)
+	await _until(func() -> bool: return seen[0] != "", 90)
+	_key(KEY_L, false)
+	_check(seen[0] == "guard" and _player.health > health - 6.0, "a held guard blocks the arrow (%s)" % seen[0])
 
+
+# ---- the still zone ----------------------------------------------------------
 
 func _still_zone() -> void:
 	await _stage(6.0)
@@ -219,74 +467,331 @@ func _still_zone() -> void:
 	var centre := zone.global_position
 	var from_boss := Vector2(centre.x - _boss.global_position.x, centre.z - _boss.global_position.z).length()
 	_check(zone.def == BOSS_ZONE and zone.contains(_player.motor.global_position), "the circle opens over Kane")
-	_check(from_boss >= BOSS_ZONE.radius_m + _boss.tuning.zone_clearance_m - 0.01, "she stays outside it (%.2f m)" % from_boss)
+	_check(from_boss >= BOSS_ZONE.radius_m + _tuning.zone_clearance_m - 0.01, "she stays outside it (%.2f m)" % from_boss)
+	_check(not _boss.perform(&"still_zone") and get_nodes_in_group(AshGardenStillZone.GROUP).size() == 1, "one still zone at a time")
 	var lanes := _previews()
+	_check(lanes.size() == 5, "five lanes")
+	var segments: Array = []
+	for lane in lanes:
+		var start := AshGardenShape.flat(lane.global_position)
+		segments.append([start, start + AshGardenShape.flat(-lane.global_basis.z).normalized() * _tuning.arrow.range_m])
+	var first_gap := zone.gap_direction
 	var blocked := 0
-	for degrees: float in [-BOSS_ZONE.gap_degrees * 0.5, 0.0, BOSS_ZONE.gap_degrees * 0.5]:
-		var exit_point := centre + zone.gap_direction.rotated(Vector3.UP, deg_to_rad(degrees)) * BOSS_ZONE.radius_m
-		for lane in lanes:
-			var start := AshGardenShape.flat(lane.global_position)
-			var end := start + AshGardenShape.flat(-lane.global_basis.z).normalized() * _boss.tuning.arrow.range_m
-			if AshGardenShape.distance_to_segment(AshGardenShape.flat(exit_point), start, end) <= _boss.tuning.arrow.hit_radius_m:
-				blocked += 1
-	_check(lanes.size() == 5 and blocked == 0, "five lanes, none across the way out")
 	await _until(func() -> bool: return is_instance_valid(zone) and zone.held_count() == 5, 200)
 	_check(zone.held_count() == 5 and _boss.arrows.size() == 5 and _player.health == health, "all five hang on the rim, harming nobody")
 	_check(not _boss.is_free(), "she does not count as free while they hang")
+	while is_instance_valid(zone) and zone.phase != AshGardenStillZone.Phase.CRACK:
+		for degrees: float in [-BOSS_ZONE.gap_degrees * 0.5, 0.0, BOSS_ZONE.gap_degrees * 0.5]:
+			var exit_point := centre + zone.gap_direction.rotated(Vector3.UP, deg_to_rad(degrees)) * BOSS_ZONE.radius_m
+			for segment: Array in segments:
+				if AshGardenShape.distance_to_segment(AshGardenShape.flat(exit_point), segment[0], segment[1]) <= _tuning.arrow.hit_radius_m:
+					blocked += 1
+		await _frames(6)
+	var slid := rad_to_deg(first_gap.angle_to(zone.gap_direction))
+	_check(absf(slid - absf(BOSS_ZONE.gap_sweep_degrees)) < 3.0 and blocked == 0, "the way out slides %.0f degrees and no lane ever crosses it (%d)" % [slid, blocked])
 	await _until(func() -> bool: return _boss.is_free(), 500)
 	_check(_boss.is_free() and is_equal_approx(health - _player.health, 12.0), "standing still at the crack costs one arrow")
 
 
-func _clock() -> void:
+func _zone_answers() -> void:
+	for answer: String in ["walk", "dodge", "guard"]:
+		await _stage(6.0, _quick)
+		var health: float = _player.health
+		_boss.perform(&"still_zone")
+		var zone := _boss.zone
+		await _until(func() -> bool: return zone.phase == AshGardenStillZone.Phase.CRACK, 200)
+		var middle := _boss.arrows[2]
+		match answer:
+			"walk":
+				await _frames(12)
+				await _walk(Vector3.FORWARD, func() -> bool: return absf(_player.motor.global_position.z - _room.center.z) > 0.65, 30)
+			"dodge":
+				await _until(_close_in.bind(middle), 90)
+				_steer(Vector3.LEFT)
+				_tap(KEY_F)
+				await _frames(8)
+				_steer(Vector3.ZERO)
+			"guard":
+				_key(KEY_L, true)
+		await _until(func() -> bool: return _boss.is_free(), 200)
+		_release()
+		_check(health - _player.health < 6.0 and (answer != "walk" or _player.health == health), "the returning arrows: %s (%.0f lost)" % [answer, health - _player.health])
+
+
+## The way out stays inside the court, whichever way she faces.
+func _way_out() -> void:
+	var inside := true
+	var said := ""
+	for spec: Array in [[Vector2(-6.0, 9.0), Vector2(2.0, 9.0)], [Vector2(6.0, 9.0), Vector2(-2.0, 9.0)],
+			[Vector2(-6.0, -9.0), Vector2(2.0, -9.0)], [Vector2(9.0, -4.0), Vector2(9.0, 4.0)], [Vector2(-9.0, 4.0), Vector2(-9.0, -4.0)],
+			[Vector2(0.0, 2.0), Vector2(0.0, 10.0)], [Vector2(10.0, 0.0), Vector2(3.0, 0.0)]]:
+		_boss.cancel_attack()
+		_boss.global_position = _at(spec[0].x, spec[0].y)
+		_room.place_player(_at(spec[1].x, spec[1].y))
+		_boss.perform(&"still_zone")
+		var zone := _boss.zone
+		for share: float in [0.0, 1.0]:
+			var direction := zone.gap_direction.rotated(Vector3.UP, -deg_to_rad(zone.def.gap_sweep_degrees * zone.sweep_sign * share))
+			var exit_point: Vector3 = zone.global_position + direction * zone.def.radius_m - _room.center
+			if absf(exit_point.x) > 12.0 or absf(exit_point.z) > 12.0:
+				inside = false
+				said = "%s for her at %s" % [str(exit_point), str(spec[0])]
+	_check(inside, "the way out lies inside the court %s" % said)
+	_boss.cancel_attack()
+
+
+# ---- the gates ---------------------------------------------------------------
+
+## Her fight at the start of `phase`, without walking through the earlier ones.
+func _open_phase(phase: int) -> void:
+	_boss.reset_fight()
+	_boss.phase = phase
+	if phase > 1:
+		_boss.receiver.health = _tuning.gate_health[phase - 2]
+	_hurt().floor_health = _tuning.gate_health[phase - 1] if phase < 3 else 0.0
+
+
+## One damage route, as it would really be used. Returns when the blow has landed.
+func _strike(route: String) -> void:
+	var health := _boss.receiver.health
+	match route:
+		"swing":  # the real melee hitbox, at 500 times the damage
+			_player.damage_mult = 500.0
+			_room.place_player(_boss.global_position + Vector3.RIGHT * 1.4, Vector3.LEFT)
+			_tap(KEY_J)
+			await _until(func() -> bool: return _boss.receiver.health < health, 40)
+			_player.damage_mult = 1.0
+			await _frames(30)
+		"true", "deflect":
+			_boss.receive_issen(route, {"damage": 9999.0})
+		"chain":
+			_boss.receive_issen("true", {"damage": 9999.0, "chain": 3, "posture": 9999.0})
+		"arrow":  # the player's bow arrow
+			var payload := {"damage": 9999.0, "style_event": "bow_hit"}
+			var from: Vector3 = _boss.global_position + Vector3(2.5, 1.1, 0.0)
+			BowArrow.spawn(_room, from, Vector3.LEFT * 30.0, BOW.shot_for(&"bow_light"), payload, _player.melee_hitbox.attacker_receiver_id,
+				_player.melee_hitbox.attacker_team, 7000 + randi() % 1000)
+			await _until(func() -> bool: return _boss.receiver.health < health, 30)
+		"burn":
+			var status := EnemyStatus.attach(_boss)
+			status.apply_burn(40000.0, 0.25)
+			await _until(func() -> bool: return _boss.receiver.health < health, 40)
+			status.queue_free()
+		"shatter":
+			_boss.receiver.health = _hurt().floor_health + 5.0
+			var status := EnemyStatus.attach(_boss)
+			status.shatter()
+			status.queue_free()
+		"same tick":
+			for i in 3:
+				_boss.receiver.apply_damage({"damage": 9999.0})
+		"direct write":  # a break bonus or a crit that takes health itself
+			_boss.receiver.apply_damage({"damage": 10.0})
+			_boss.receiver.health -= 9999.0
+	await _frames(1)
+
+
+func _routes() -> void:
 	await _stage(6.0)
+	for route: String in ["swing", "true", "deflect", "chain", "arrow", "burn", "shatter", "same tick", "direct write"]:
+		var stopped: Array[float] = []
+		for phase in [1, 2]:
+			_open_phase(phase)
+			await _frames(1)
+			var floor_health := _tuning.gate_health[phase - 1]
+			await _strike(route)
+			var at_gate: bool = _boss.receiver.health == floor_health and _boss.phase == phase + 1 and _boss.state == State.GATE and _boss.is_immune()
+			_boss.receiver.apply_damage({"damage": 9999.0})
+			_boss.receive_issen("true", {"damage": 9999.0})
+			await _frames(1)
+			_check(at_gate and _boss.receiver.health == floor_health, "%s stops at %.0f and is refused after (%.0f, phase %d, %s)" % [route,
+				floor_health, _boss.receiver.health, _boss.phase, _boss.get_state_label()])
+		_open_phase(3)
+		if route == "shatter":
+			_boss.receiver.health = 10.0
+		var before := _fallen.size()
+		if route == "shatter":
+			var status := EnemyStatus.attach(_boss)
+			status.shatter()
+			status.queue_free()
+		elif route != "swing":
+			await _strike(route)
+		if route != "swing":
+			await _frames(2)
+			_check(_boss.receiver.health == 0.0 and _fallen.size() == before + 1 and _boss.is_dead(), "%s in the last phase subdues her once (%.0f, %d)" % [route,
+				_boss.receiver.health, _fallen.size() - before])
+	# A launcher or a grapple moves nothing: she has no airborne state and answers no pull.
+	_boss.reset_fight()
+	var y := _boss.global_position.y
+	_boss.receiver.apply_damage({"damage": 5.0, "launch_velocity_mps": Vector3(0.0, 9.0, 0.0)})
+	await _frames(12)
+	_check(is_equal_approx(_boss.global_position.y, y) and not _boss.has_method("grapple_response"), "she cannot be launched or pulled")
+
+
+func _gate_during_attacks() -> void:
+	var cases := [["sweep", &"low_arc", 20], ["return", &"low_arc", 60], ["draw", &"held_arrows", 20], ["hung", &"held_arrows", 62],
+		["zone warning", &"still_zone", 20], ["zone volley", &"still_zone", 62], ["zone held", &"still_zone", 100], ["opening", &"low_arc", 70]]
+	for spec: Array in cases:
+		await _stage(4.0)
+		if spec[0] == "return":
+			_boss._arcs = 1
+		var health: float = _player.health
+		_boss.perform(spec[1])
+		await _frames(spec[2])
+		var out := _leftovers() + int(_boss.telegraph.visible)
+		var kept: float = _player.health
+		_boss.receiver.apply_damage({"damage": 9999.0})
+		var at_once := _leftovers()
+		await _frames(40)
+		var clean := at_once == 0 and _leftovers() == 0 and not _boss.telegraph.visible and _boss.state == State.GATE and _boss.attack == &""
+		_check(clean and _player.health == kept and (out > 0 or spec[0] == "opening"), "a gate during %s leaves nothing behind (%d, %d, %.0f)" % [spec[0],
+			at_once, _leftovers(), health - _player.health])
+
+
+func _gate_timing() -> void:
+	await _stage(2.0)
+	_boss.auto_attack = true
+	_boss.receiver.apply_damage({"damage": 9999.0})
+	await _frames(1)
+	_check(_boss.presence.ring_visible() and _boss.presence.line() == "KAGARI: \"Then read the arrow.\"", "the gate shows its ring and line (%s)" % _boss.presence.line())
+	_started.clear()
+	var from: Vector3 = _player.motor.global_position
+	await _walk(Vector3.BACK, func() -> bool: return false, 20)
+	_check(_player.motor.global_position.distance_to(from) > 1.0, "Kane stays free during the gate")
+	paused = true
+	await _frames(60)
+	paused = false
+	var rest: int = await _until(func() -> bool: return not _started.is_empty(), 200)
+	_check(absi(rest + 21 - 75) <= 2 and _started == [&"held_arrows"] and not _boss.is_immune() and not _boss.presence.ring_visible(),
+		"75 ticks immune (pause held them), then the arrows (%d, %s)" % [rest + 21, str(_started)])
+	_boss.auto_attack = false
+	_boss.cancel_attack()
+	await _frames(2)
+	_boss.auto_attack = true
+	Engine.time_scale = 0.25
+	await _frames(1)
+	_boss.receiver.apply_damage({"damage": 9999.0})
+	_started.clear()
+	var slow: int = await _until(func() -> bool: return not _started.is_empty(), 500)
+	Engine.time_scale = 1.0
+	_check(absi(slow - 300) <= 8 and _started == [&"still_zone"] and _boss.presence.line() == "KAGARI: \"Stay. Nothing falls here.\"",
+		"at time_scale 0.25 the gate lasts four times the frames, then the zone (%d, %s)" % [slow, str(_started)])
+	# The draw and her hitstop keep the same clock.
+	await _stage(6.0)
+	_boss.auto_attack = false
 	_boss.perform(&"held_arrows")
 	await _frames(10)
-	paused = true
-	await _frames(90)
-	_check(_boss.arrows.is_empty() and _boss.state == AshGardenKagari.State.WINDUP, "paused: she does not draw on")
-	paused = false
 	_boss.receiver.request_feedback(1.0)
-	await _frames(50)
-	_check(_boss.arrows.is_empty(), "her hitstop holds the draw")
-	var rest: int = await _until(func() -> bool: return _boss.arrows.size() == 3, 120)
-	_check(rest >= 44, "and it resumes from where it was (%d)" % rest)
-	await _stage(6.0)
-	Engine.time_scale = 0.25
-	await _frames(2)
-	_boss.perform(&"held_arrows")
-	var slow: int = await _until(func() -> bool: return _boss.arrows.size() == 3, 400)
-	Engine.time_scale = 1.0
-	_check(absi(slow - 216) <= 8, "time_scale 0.25: the 54 tick draw takes four times the frames (%d)" % slow)
-	await _frames(2)
+	await _frames(30)
+	_check(_boss.arrows.is_empty() and _boss.state == State.WINDUP, "her hitstop holds the draw")
 
 
-## Left to herself she walks into range and gets through all three.
+## Left to herself: her turns per phase, each opening with its signature, and arc and arrows 30 ticks apart.
 func _choosing() -> void:
+	var cycles := {1: [&"low_arc", &"low_arc"], 2: [&"held_arrows", &"low_arc", &"held_arrows"], 3: [&"still_zone", &"low_arc", &"held_arrows"]}
+	var closest := INF
+	for phase: int in cycles:
+		var want: Array = cycles[phase]
+		await _stage(6.0, _quick)
+		_open_phase(phase)
+		_started.clear()
+		var start := _boss.global_position
+		var walked := 0.0
+		var clear_for := 0.0
+		var last := 0
+		_boss.auto_attack = true
+		for frame in 1200:
+			await physics_frame
+			walked = maxf(walked, _boss.global_position.distance_to(start))
+			if _started.size() > last:
+				var after: StringName = _started[last - 1] if last > 0 else &""
+				if (after == &"low_arc" and _started[last] == &"held_arrows") or (after == &"held_arrows" and _started[last] == &"low_arc"):
+					closest = minf(closest, clear_for)
+				last = _started.size()
+			var clear := _boss.state == State.IDLE and get_nodes_in_group(AshGardenArrow.GROUP).is_empty()
+			clear_for = clear_for + 1.0 if clear else 0.0
+			_player.health = _player.max_health
+			if _started.size() >= want.size():
+				break
+		_boss.auto_attack = false
+		var expect: Array = []
+		expect.assign(want)
+		_check(_started == expect, "phase %d on her own: %s" % [phase, str(_started)])
+		if phase == 1:
+			_check(walked > 0.5 and _boss.arc.warn_ticks == 48.0, "she walks in and sweeps")
+	_check(closest >= 30.0 and closest < INF, "arc and arrows are at least 30 ticks apart (%.0f)" % closest)
+
+
+func _entry() -> void:
 	await _stage(6.0)
 	_boss.auto_attack = true
-	var start := _boss.global_position
-	var walked := 0.0
-	for frame in 1500:
-		await physics_frame
-		walked = maxf(walked, _boss.global_position.distance_to(start))
-		if frame % 60 == 0:
-			_player.reset_player()
-			_room.place_player(Vector3(1.0, 0.0, 0.0), Vector3.LEFT)
-		if _started.size() >= 3:
-			break
+	var health: float = _player.health
+	_boss.begin()
+	await _frames(40)
+	var arrow := _boss.arrows[0] if _boss.arrows.size() == 1 else null
+	var gap := AshGardenShape.flat(arrow.global_position - _player.motor.global_position).length() if arrow != null else -1.0
+	_check(_boss.presence.line() == "KAGARI: \"You can still move in my time?\"" and arrow != null and arrow.is_held() and gap > 0.8 and gap < 1.8,
+		"entry: her line, and an arrow hanging %.1f m from Kane" % gap)
+	await _walk(Vector3.LEFT, func() -> bool: return _from_boss() < 3.0, 40)
+	_check(_player.health == health and _started.is_empty(), "it harms nobody and she waits")
+	var waited: int = await _until(func() -> bool: return not _started.is_empty(), 200)
 	_boss.auto_attack = false
-	_check(_started == [&"low_arc", &"held_arrows", &"still_zone"] and walked > 1.0, "on her own: sweep, volley, still zone %s" % str(_started))
+	_check(not _started.is_empty() and get_nodes_in_group(AshGardenArrow.GROUP).is_empty() and waited > 40, "then she fights (%d)" % waited)
 
 
-func _death() -> void:
-	await _stage(6.0)
-	_boss.perform(&"still_zone")
-	await _until(func() -> bool: return _boss.arrows.size() >= 2, 200)
-	var died: Array[int] = [0]
-	_boss.died.connect(func(_who: AshGardenKagari) -> void: died[0] += 1)
-	_boss.receiver.apply_damage({"damage": _boss.tuning.max_health})
+## Puts her in or takes her out of the player's targets.
+func _retarget(present: bool) -> void:
+	var targets: Array[Node] = []
+	if present:
+		targets.append(_boss)
+	_player.configure_targeting(_room.selector, _room.camera_rig, targets)
+
+
+## A retreat or a retry frees her in the middle of anything: nothing of hers stays behind.
+func _freed_mid_attack() -> void:
+	for spec: Array in [[&"low_arc", 20], [&"held_arrows", 20], [&"held_arrows", 62], [&"still_zone", 90]]:
+		await _stage(4.0)
+		_boss.perform(spec[0])
+		await _frames(spec[1])
+		var out := _leftovers()
+		_retarget(false)
+		_room.remove_child(_boss)  # what freeing her does first
+		await _frames(1)
+		_check(out > 0 and _leftovers() == 0, "gone during %s at tick %d: %d left of %d" % [spec[0], spec[1], _leftovers(), out])
+		_room.add_child(_boss)
+		_retarget(true)
+		await _frames(1)
+	# A zone removed directly (not through clear()) takes what it holds with it.
+	_boss.reset_fight()
+	var zone := AshGardenStillZone.spawn(_room, _quick.zone, _at(3.0, 0.0))
+	await _frames(int(_quick.zone.warn_ticks) + 2)
+	var arrow := AshGardenArrow.spawn(_room, _tuning.arrow, _at(-4.0, 0.0) + Vector3.UP * 1.1, Vector3.RIGHT, _player)
 	await _frames(20)
-	_check(_boss.is_dead() and died[0] == 1 and _boss.get_state_label() == "dead", "she dies once")
-	_check(get_nodes_in_group(AshGardenArrow.GROUP).is_empty() and get_nodes_in_group(AshGardenStillZone.GROUP).is_empty() and _previews().is_empty(),
-		"and takes her arrows, zone and lanes with her")
-	_check(not _boss.perform(&"low_arc") and not bool(_boss.get_threat().threatening), "the dead order nothing")
+	_check(arrow.is_held(), "the arrow hangs on the rim")
+	zone.free()
+	await _frames(2)
+	_check(_leftovers() == 0, "a zone freed while active leaves no arrow hanging")
+
+
+func _defeat() -> void:
+	# The killing blow with a phase controller chaining from attack_finished: the order is refused.
+	await _stage(3.0)
+	_open_phase(3)
+	var accepted: Array[bool] = []
+	var chain := func(_attack: StringName) -> void: accepted.append(_boss.perform(&"low_arc"))
+	_boss.attack_finished.connect(chain)
+	_boss.perform(&"low_arc")
+	await _frames(10)
+	_fallen.clear()
+	for i in 3:
+		_boss.receiver.apply_damage({"damage": 9999.0})
+	await _frames(20)
+	_boss.attack_finished.disconnect(chain)
+	_check(accepted == [false] and _leftovers() == 0 and not _boss.telegraph.visible, "the killing blow refuses the chained order %s, %d left" % [str(accepted), _leftovers()])
+	_check(_fallen.size() == 1 and _boss.is_dead() and _boss.get_state_label() == "subdued", "subdued once (%d)" % _fallen.size())
+	_boss.receiver.apply_damage({"damage": 9999.0})
+	_boss.receive_issen("true", {"damage": 9999.0})
+	await _frames(5)
+	_check(_fallen.size() == 1 and not _boss.perform(&"low_arc") and not bool(_boss.get_threat().threatening) and not _boss.hurtbox.enabled,
+		"and stays so: no orders, no threat, not to be hit")
+	_check(not _boss.presence.line().to_lower().contains("kill") and not _boss.presence.ring_visible(), "no word of killing")

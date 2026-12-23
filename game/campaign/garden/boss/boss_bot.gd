@@ -1,0 +1,441 @@
+extends SceneTree
+## A bot fights demon Kagari in the fountain court with Kane's own controls. BOT NUMBERS, NOT HUMAN PLAY: they show
+## that the fight can be answered and roughly how it paces, not how hard it is for a person.
+##   godot --headless --fixed-fps 60 --path . --script res://game/campaign/garden/boss/boss_bot.gd -- \
+##     weapon=katana seeds=1,2,3,4,5 [style=cautious] [defence=off] [out=<results.json>]
+## style=press (default) attacks whenever it is in reach. style=cautious waits a few metres off and goes in only during
+## her openings. defence=off ignores every attack (the control).
+## It sees what is on screen (the arc's fan, the lanes and arrows, where she is), 250-350 ms after it appears, and
+## writes no combat state: every action is a key through the input collector.
+
+const ROOM := preload("res://game/campaign/garden/boss/test_room.tscn")
+const LIMIT_TICKS := 60 * 60 * 6
+const REACTION_MIN_TICKS := 15
+const REACTION_MAX_TICKS := 21
+const REACH := {&"katana": 2.3, &"gauntlets": 1.7, &"twin_blades": 2.3, &"chain_whip": 4.0, &"bow": 7.0}
+## How far inside a lane's edge or past it the bot still counts as in the way.
+const LANE_MARGIN_M := 0.12
+const FLOOR_HALF_M := 11.4
+
+var _weapon := &"katana"
+var _seeds: Array[int] = [1]
+var _defence := true
+var _cautious := false
+var _out := ""
+
+var _room: Node3D
+var _player: Node3D
+var _boss: AshGardenKagari
+var _rng := RandomNumberGenerator.new()
+var _tick := 0
+var _held: Dictionary = {}
+var _queue: Array[Dictionary] = []
+var _next_attack := 0
+var _swings := 0
+var _arc_plans: Dictionary = {}
+var _lane_seen: Dictionary = {}
+var _arrow_plans: Dictionary = {}
+var _guard_until := -1
+var _deflect_at := -1
+var _taken: Dictionary = {}
+var _outcomes: Dictionary = {}
+var _issen: Dictionary = {}
+var _phase_at: Array[float] = []
+var _attacks: Array[String] = []
+## Every sweep that struck ("outcome at distance, degrees off its middle") and how every arrow ended.
+var _sweeps: Array[String] = []
+var _arrows: Dictionary = {}
+var _watched: Dictionary = {}
+
+
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		var pair := arg.split("=")
+		if pair.size() != 2:
+			continue
+		match pair[0]:
+			"weapon": _weapon = StringName(pair[1])
+			"seeds": _seeds.assign(Array(pair[1].split(",")).map(func(s: String) -> int: return int(s)))
+			"defence": _defence = pair[1] != "off"
+			"style": _cautious = pair[1] == "cautious"
+			"out": _out = pair[1]
+	_run.call_deferred()
+
+
+func _run() -> void:
+	IsolatedUserConfig.begin("g7_boss_bot")
+	var rows: Array[Dictionary] = []
+	for value in _seeds:
+		var row: Dictionary = await _fight(value)
+		rows.append(row)
+		print("BOT ", JSON.stringify(row))
+	IsolatedUserConfig.end()
+	if not _out.is_empty():
+		var file := FileAccess.open(_out, FileAccess.WRITE)
+		file.store_string(JSON.stringify(rows, "\t"))
+		file.close()
+	quit(0)
+
+
+func _fight(value: int) -> Dictionary:
+	_rng.seed = hash("garden boss %s %d" % [_weapon, value])
+	seed(value)
+	_tick = 0
+	_held.clear()
+	_queue.clear()
+	_next_attack = 0
+	_swings = 0
+	_arc_plans.clear()
+	_lane_seen.clear()
+	_arrow_plans.clear()
+	_guard_until = -1
+	_deflect_at = -1
+	_taken.clear()
+	_outcomes.clear()
+	_issen.clear()
+	_phase_at.clear()
+	_attacks.clear()
+	_sweeps.clear()
+	_arrows.clear()
+	_watched.clear()
+	_room = ROOM.instantiate() as Node3D
+	_room.court = true
+	root.add_child(_room)
+	current_scene = _room
+	_player = _room.player
+	_boss = _room.boss
+	for i in 20:
+		await physics_frame
+	if _weapon != &"katana" and not bool(_player.set_loadout(WeaponRegistry.build_loadout([_weapon]))):
+		push_error("cannot equip %s" % _weapon)
+		quit(2)
+	_player.damaged.connect(_on_damaged)
+	_boss.hit_taken.connect(_on_boss_hit)
+	_boss.phase_changed.connect(func(_phase: int) -> void: _phase_at.append(snappedf(_tick / 60.0, 0.1)))
+	_boss.attack_started.connect(func(attack: StringName) -> void: _attacks.append("%s@%.1f" % [attack, _tick / 60.0]))
+	_boss.begin()
+	while _tick < LIMIT_TICKS and not _boss.is_dead() and not _player.is_dead():
+		_watch()
+		_think()
+		await physics_frame
+		_tick += 1
+	var row := {
+		"seed": value, "weapon": String(_weapon), "style": "cautious" if _cautious else "press", "defence": _defence,
+		"result": "win" if _boss.is_dead() else ("loss" if _player.is_dead() else "timeout"),
+		"seconds": snappedf(_tick / 60.0, 0.1), "phase": _boss.phase, "gate_at_s": _phase_at.duplicate(),
+		"boss_health": _boss.receiver.health, "player_health": _player.health, "player_max": _player.max_health,
+		"damage_by_attack": _taken.duplicate(true), "outcomes": _outcomes.duplicate(), "issen": _issen.duplicate(),
+		"attacks": _attacks.duplicate(), "sweeps": _sweeps.duplicate(), "arrows": _arrows.duplicate(),
+	}
+	_release_all()
+	_room.queue_free()
+	for i in 10:
+		await physics_frame
+	return row
+
+
+## Listens to each new sweep and arrow, for the report only.
+func _watch() -> void:
+	var arc := _boss.arc
+	if is_instance_valid(arc) and not _watched.has(arc.get_instance_id()):
+		_watched[arc.get_instance_id()] = true
+		arc.struck.connect(_on_sweep.bind(arc))
+	for arrow: AshGardenArrow in get_nodes_in_group(AshGardenArrow.GROUP):
+		if not _watched.has(arrow.get_instance_id()):
+			_watched[arrow.get_instance_id()] = true
+			arrow.resolved.connect(func(how: String) -> void: _arrows[how] = int(_arrows.get(how, 0)) + 1)
+
+
+func _on_sweep(outcome: String, arc: AshGardenLowArc) -> void:
+	var off := _flat(_me() - arc.global_position)
+	_sweeps.append("%s %.1fm %.0fdeg" % [outcome, off.length(), rad_to_deg(arc.facing.angle_to(off.normalized()))])
+
+
+func _on_damaged(result: Dictionary) -> void:
+	var outcome := String(result.get("outcome", ""))
+	_outcomes[outcome] = int(_outcomes.get(outcome, 0)) + 1
+	var damage := float(result.get("damage", 0.0))
+	if damage > 0.0:
+		var attack := String(result.get("attack", ""))
+		var row: Dictionary = _taken.get(attack, {"hits": 0, "damage": 0.0})
+		row.hits += 1
+		row.damage += damage
+		_taken[attack] = row
+	if outcome == "perfect_guard" and String(result.get("attack", "")) == "garden_arrow":
+		_deflect_at = _tick + _rng.randi_range(8, 14)
+
+
+func _on_boss_hit(_boss_hit: AshGardenKagari, event: Dictionary) -> void:
+	var style := String(event.get("style_event", ""))
+	if style.begins_with("issen"):
+		_issen[style] = int(_issen.get(style, 0)) + 1
+
+
+# ---- input -------------------------------------------------------------------
+
+func _hold(code: int, on: bool) -> void:
+	if bool(_held.get(code, false)) == on:
+		return
+	_held[code] = on
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.keycode = code as Key
+	event.pressed = on
+	_player.collector.accept_input_event(event)
+
+
+func _release_all() -> void:
+	_queue.clear()
+	for code: int in _held.keys():
+		_hold(code, false)
+
+
+func _press(code: int, delay := 0) -> void:
+	_queue.append({"at": _tick + delay, "code": code, "on": true})
+	_queue.append({"at": _tick + delay + 2, "code": code, "on": false})
+
+
+func _run_queue() -> void:
+	var later: Array[Dictionary] = []
+	for row in _queue:
+		if int(row.at) <= _tick:
+			_hold(int(row.code), bool(row.on))
+		else:
+			later.append(row)
+	_queue = later
+
+
+func _steer(world: Vector3) -> void:
+	var x := 0.0
+	var y := 0.0
+	if world.length_squared() > 0.0001:
+		var dir := world.normalized()
+		x = dir.dot(_player.camera_right)
+		y = dir.dot(_player.camera_back)
+	_hold(KEY_D, x > 0.38)
+	_hold(KEY_A, x < -0.38)
+	_hold(KEY_S, y > 0.38)
+	_hold(KEY_W, y < -0.38)
+
+
+# ---- what is on screen -------------------------------------------------------
+
+func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+
+func _me() -> Vector3:
+	return _player.motor.global_position
+
+
+## Lanes the bot has had time to notice: {from, dir, length, radius, arrow (null while only drawn)}.
+func _lanes() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for node: Node3D in get_nodes_in_group(AshGardenKagari.PREVIEW_GROUP):
+		if not node.is_queued_for_deletion():
+			found.append({"from": node.global_position, "dir": AshGardenShape.flat_dir(-node.global_basis.z),
+				"length": _boss.tuning.arrow.range_m, "arrow": null})
+	for arrow: AshGardenArrow in get_nodes_in_group(AshGardenArrow.GROUP):
+		if arrow.state != AshGardenArrow.State.GONE and not arrow.slipped:
+			found.append({"from": arrow.global_position, "dir": arrow.direction, "length": arrow.remaining_m(), "arrow": arrow})
+	var known: Array[Dictionary] = []
+	var live: Dictionary = {}
+	for lane in found:
+		var dir: Vector3 = lane.dir
+		var from: Vector3 = lane.from
+		# The line itself names the lane, so an arrow loosed along a drawn lane is not new.
+		var key := "%d:%d" % [roundi(atan2(dir.x, dir.z) * 30.0), roundi((from.x * dir.z - from.z * dir.x) * 2.0)]
+		live[key] = true
+		if not _lane_seen.has(key):
+			_lane_seen[key] = _tick + _rng.randi_range(REACTION_MIN_TICKS, REACTION_MAX_TICKS)
+		if _tick >= int(_lane_seen[key]):
+			known.append(lane)
+	for key: String in _lane_seen.keys():
+		if not live.has(key):
+			_lane_seen.erase(key)
+	return known
+
+
+func _in_lane(at: Vector3, lanes: Array[Dictionary]) -> bool:
+	for lane in lanes:
+		var from := AshGardenShape.flat(lane.from)
+		var to := from + AshGardenShape.flat(lane.dir) * float(lane.length)
+		if AshGardenShape.distance_to_segment(AshGardenShape.flat(at), from, to) < _boss.tuning.arrow.hit_radius_m + LANE_MARGIN_M:
+			return true
+	return false
+
+
+func _safe_spot(lanes: Array[Dictionary]) -> Vector3:
+	var me := _me()
+	for step in range(1, 9):
+		for turn in 16:
+			var at := me + Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 16.0) * (0.35 * step)
+			var off: Vector3 = at - _room.center
+			if absf(off.x) < FLOOR_HALF_M and absf(off.z) < FLOOR_HALF_M and not _in_lane(at, lanes):
+				return at
+	return me
+
+
+# ---- behaviour ---------------------------------------------------------------
+
+func _think() -> void:
+	_run_queue()
+	if _player.is_dead():
+		return
+	if _deflect_at >= 0 and _tick >= _deflect_at:
+		_deflect_at = -1
+		_guard_until = -1
+		_hold(KEY_L, false)
+		_press(KEY_J)
+		_run_queue()
+		_next_attack = _tick + 20
+		return
+	if _guard_until >= 0:
+		if _tick < _guard_until:
+			_steer(Vector3.ZERO)
+			return
+		_guard_until = -1
+		_hold(KEY_L, false)
+	var lanes := _lanes()
+	if _defence and (_answer_arc() or _answer_arrows(lanes)):
+		return
+	_approach(lanes)
+
+
+## Frames left before something `seconds` of game time away happens.
+func _frames_left(seconds: float) -> float:
+	return seconds * 60.0 / maxf(Engine.time_scale, 0.05)
+
+
+func _answer_arc() -> bool:
+	var arc := _boss.arc
+	if not is_instance_valid(arc) or arc.phase != AshGardenLowArc.Phase.WARN:
+		return false
+	var id := arc.get_instance_id()
+	if not _arc_plans.has(id):
+		_arc_plans[id] = {"at": _tick + _rng.randi_range(REACTION_MIN_TICKS, REACTION_MAX_TICKS), "answer": "", "done": false}
+	var plan: Dictionary = _arc_plans[id]
+	if _tick < int(plan.at) or bool(plan.done):
+		return false
+	var to_her := _flat(arc.global_position - _me())
+	var left := _frames_left(arc.seconds_to_strike())
+	if String(plan.answer).is_empty():
+		if not arc.contains(_me()):
+			plan.done = true
+			return false
+		var walk_frames := (to_her.length() - arc.def.inner_radius_m + 0.25) / 5.0 * 60.0
+		var roll := _rng.randf()
+		if roll < 0.3 and walk_frames + 3.0 <= left:
+			plan.answer = "in"
+		elif roll < 0.55:
+			plan.answer = "jump"
+		elif roll < 0.8:
+			plan.answer = "dodge"
+		else:
+			plan.answer = "guard"
+		plan.lead = float(_rng.randi_range(5, 11)) if plan.answer != "jump" else float(_rng.randi_range(9, 15))
+		_release_all()
+	match String(plan.answer):
+		"in":
+			if arc.contains(_me()):
+				_steer(to_her)
+			else:
+				plan.done = true
+				_steer(Vector3.ZERO)
+			return true
+		"jump":
+			if left <= float(plan.lead):
+				plan.done = true
+				_press(KEY_SPACE)
+				_run_queue()
+				_next_attack = _tick + 30
+		"dodge":
+			_steer(to_her)
+			if left <= float(plan.lead):
+				plan.done = true
+				_press(KEY_F)
+				_run_queue()
+				_next_attack = _tick + 22
+		"guard":
+			_steer(to_her if left > float(plan.lead) else Vector3.ZERO)
+			if left <= float(plan.lead):
+				plan.done = true
+				_hold(KEY_L, true)
+				_guard_until = _tick + int(left) + 8
+	return true
+
+
+func _answer_arrows(lanes: Array[Dictionary]) -> bool:
+	var me := _me()
+	var soon: AshGardenArrow = null
+	var soon_frames := 999.0
+	for lane in lanes:
+		var arrow := lane.arrow as AshGardenArrow
+		if arrow == null or arrow.state != AshGardenArrow.State.FLYING:
+			continue
+		var off := _flat(me - arrow.global_position)
+		var along := off.dot(arrow.direction)
+		if along <= 0.0 or along > arrow.remaining_m() or (off - arrow.direction * along).length() > arrow.def.hit_radius_m:
+			continue
+		var frames := _frames_left(along / arrow.def.speed_mps)
+		if frames < soon_frames:
+			soon = arrow
+			soon_frames = frames
+	if soon != null:
+		var id := soon.get_instance_id()
+		if not _arrow_plans.has(id):
+			var roll := _rng.randf()
+			_arrow_plans[id] = {"answer": "guard" if roll < 0.4 else ("dodge" if roll < 0.65 else "walk"), "done": false,
+				"lead": float(_rng.randi_range(3, 8))}
+		var plan: Dictionary = _arrow_plans[id]
+		if not bool(plan.done) and soon_frames <= float(plan.lead) + 2.0:
+			match String(plan.answer):
+				"guard":
+					plan.done = true
+					_release_all()
+					_steer(Vector3.ZERO)
+					_hold(KEY_L, true)
+					_guard_until = _tick + int(soon_frames) + 6
+					return true
+				"dodge":
+					plan.done = true
+					_release_all()
+					_steer(soon.direction.cross(Vector3.UP))
+					_press(KEY_F)
+					_run_queue()
+					_next_attack = _tick + 22
+					return true
+		if String(plan.answer) == "guard" and not bool(plan.done):
+			_steer(-soon.direction if soon_frames > 14.0 else Vector3.ZERO)  # turn into it
+			return true
+	if _in_lane(me, lanes):
+		_steer(_flat(_safe_spot(lanes) - me))
+		return true
+	return false
+
+
+func _approach(lanes: Array[Dictionary]) -> void:
+	if _boss.is_entering():
+		_steer(Vector3.ZERO)
+		return
+	var off := _flat(_boss.global_position - _me())
+	if _cautious and _boss.state != AshGardenKagari.State.RECOVERY:
+		var keep := Vector3.ZERO
+		if off.length() > 3.6:
+			keep = off
+		elif off.length() < 2.8:
+			keep = -off
+		_steer(keep if not _in_lane(_me() + keep.normalized() * 0.5, lanes) else Vector3.ZERO)
+		return
+	var reach := float(REACH.get(_weapon, 2.0))
+	if off.length() > reach:
+		var ahead := _me() + off.normalized() * 0.5
+		_steer(off if not _defence or not _in_lane(ahead, lanes) else Vector3.ZERO)
+		return
+	var facing: Vector3 = _player.motor.facing
+	_steer(off if facing.dot(off.normalized()) < 0.7 else Vector3.ZERO)
+	if _boss.is_immune() or _tick < _next_attack:
+		return
+	_swings += 1
+	_press(KEY_K if _swings % 4 == 0 else KEY_J)
+	_next_attack = _tick + (30 if _swings % 4 == 0 else 14)

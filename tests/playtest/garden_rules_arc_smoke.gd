@@ -23,6 +23,7 @@ func _run() -> void:
 	_numbers()
 	await _shape()
 	await _answers()
+	await _out_of_reach()
 	await _clock()
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("GARDEN_ARC")
@@ -138,6 +139,37 @@ func _answers() -> void:
 	var chain_in: Array = await _trial(1.6, Callable(), 0, CHAIN_ARC)
 	var chain_hit: Array = await _trial(2.6, Callable(), 0, CHAIN_ARC)
 	_check(chain_in[0] == "miss" and chain_hit[0] == "hit", "Chainbearer radii use the same rule (%s %s)" % [chain_in[0], chain_hit[0]])
+
+
+## Inside the fan on the floor plan, but a level below it or behind a wall: not hit.
+func _out_of_reach() -> void:
+	for spec: Array in [["a level below", 1.5, false, "miss"], ["a small step below", 0.6, false, "hit"], ["behind a wall", 0.0, true, "miss"]]:
+		_player.reset_player()
+		_room.place_player(TOWARD * 3.0, -TOWARD)
+		await _frames(30)
+		_room.place_player(TOWARD * 3.0, -TOWARD)
+		var wall: StaticBody3D = null
+		if spec[2]:
+			wall = StaticBody3D.new()
+			wall.collision_layer = 1
+			var shape := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(1.4, 1.0, 0.3)
+			shape.shape = box
+			wall.add_child(shape)
+			_room.add_child(wall)
+			wall.global_position = TOWARD * 2.0 + Vector3.UP * 0.5
+			wall.rotation.y = AshGardenShape.yaw_of(TOWARD)
+		await _frames(2)
+		var health: float = _player.health
+		var arc := AshGardenLowArc.spawn(_room, BOSS_ARC, Vector3(0.0, spec[1], 0.0), TOWARD, _player)
+		var seen: Array = []
+		arc.struck.connect(func(result: String) -> void: seen.append(result))
+		await _frames(int(BOSS_ARC.warn_ticks) + 2)
+		var result: String = seen[0] if not seen.is_empty() else "none"
+		_check(result == spec[3] and (_player.health == health) == (spec[3] == "miss"), "%s: %s" % [spec[0], result])
+		if wall != null:
+			wall.free()
 
 
 func _flat() -> float:

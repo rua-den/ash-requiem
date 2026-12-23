@@ -11,3 +11,4 @@ crack_ticks = 45.0
 enemy_speed_scale = 0.5
 max_held = 5
 gap_degrees = 40.0
+gap_sweep_degrees = -35.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/campaign/garden/boss/kagari_demon.gd" id="1_boss"]
 [ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
-[ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3_receiver"]
+[ext_resource type="Script" path="res://game/campaign/garden/boss/kagari_receiver.gd" id="3_receiver"]
 [ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
 [ext_resource type="PackedScene" path="res://game/campaign/garden/boss/kagari_body.tscn" id="5_body"]
 
