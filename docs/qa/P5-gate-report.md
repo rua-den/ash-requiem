@@ -1,6 +1,16 @@
 # P5 — Precision defense, posture and souls: phase-gate report (started 2026-12-18)
 
-**Verdict: REVIEW (evidence compiled 2026-12-18, owner steps pending).** Rules and windows are heavily unit-tested; the accidental-trigger balance gate (P5-F07) and any "feels right" proof need the owner. Not a PASS. Full suite 99/99 on 2026-12-18 (`python scripts/run_smokes.py --jobs 4`); Windows build on Godot 4.8 exported and launched (`build/AshRequiem-0.8.3-win64.zip`, 211 MB exe, headless launch exit 0).
+**Verdict: PASS, by owner decision (2026-12-23).** The owner accepted the automated and bot results as enough to close this phase, as for P3. That decision is the acceptance; it does not turn the open rows below into proof. The gate table and the hand-check list keep their original states.
+
+**Not checked by hand at acceptance:**
+
+- How True and Deflect Issen compare in feel and risk. Owner logs hold 1 Deflect and no Chain Issen.
+- A full run of untimed mashing, a run that only waits for Issen, and an offence-only run (P5-F07); only scripts did these.
+- Absorbing souls while under attack: no owner absorb was ever interrupted.
+- The elite fought with Issen only and with normal offence only.
+- No pass line was ever set for blind Dodge or Guard input; the measured rates stand as they are.
+
+**Evidence verdict before the decision: REVIEW (compiled 2026-12-18).** Rules and windows are heavily unit-tested; the accidental-trigger balance gate (P5-F07) and any "feels right" proof need the owner. Not a PASS. Full suite 99/99 on 2026-12-18 (`python scripts/run_smokes.py --jobs 4`); Windows build on Godot 4.8 exported and launched (`build/AshRequiem-0.8.3-win64.zip`, 211 MB exe, headless launch exit 0).
 
 Revision: `main` `b211a5d`.
 
@@ -82,7 +92,9 @@ Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no wav
 - True Issen: 0 and 1. No refusal, Deflect or Chain.
 - Souls collected: 5 of 19 and 11 of 14; the rest timed out after 8 s. Refused absorb presses: 3 and 7 while busy, 3 and 2 while already absorbing. No absorb was lost to a hit.
 
-## Owner manual steps still needed (P5)
+## Hand checks not done at acceptance (P5)
+
+No longer required to close the phase. Left unticked because nobody ran them.
 
 - [ ] Mash Light/Heavy/Dodge/Guard for a full Combat Lab run without ever timing anything; record any Issen or Perfect Guard that fired (expected: none).
 - [ ] Play one run without ever attacking first (wait for Issen only) and one with offence only; record clear time, damage taken, rank for each. Closes passive-waiting and offence-vs-defence.
@@ -92,4 +104,4 @@ Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no wav
 
 ## State bookkeeping
 
-No state change (validator rejects `REVIEW`; scripts are outside this lane). P5-F07 stays `PLANNED`; the other P5 features stay `IN_PROGRESS`.
+2026-12-23: P5 and all its features are `PASS` in `PROJECT_STATUS.json` by the owner's decision above.

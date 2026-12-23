@@ -1,6 +1,17 @@
 # P6 — Style, feedback, second enemy and performance: phase-gate report (started 2026-12-18)
 
-**Verdict: REVIEW (evidence compiled 2026-12-18, owner steps pending).** Rules and settings are covered by smokes; the full-combat tuning notes (P6-F06), the reference-hardware performance gate and any readability-with-effects judgement are not done. Not a PASS. Full suite 99/99 on 2026-12-18 (`python scripts/run_smokes.py --jobs 4`); Windows build on Godot 4.8 exported and launched (`build/AshRequiem-0.8.3-win64.zip`, 211 MB exe, headless launch exit 0).
+**Verdict: PASS, by owner decision (2026-12-23).** The owner accepted the automated and bot results as enough to close this phase, as for P3. That decision is the acceptance; it does not turn the open rows below into proof. The gate table and the hand-check list keep their original states.
+
+**Not checked by hand at acceptance:**
+
+- A scored 3-Wave Challenge played by a person: rank, time and rewards come from the bot.
+- Farming one move against varied play, by hand.
+- Readability of telegraphs and the locked target with Effects High.
+- What the caster adds to a fight, in the owner's words.
+- Frame time on the packaged exe or any reference machine. GPU 25 ms at 1080p with Effects High is still unexplained.
+- The written tuning notes of P6-F06. The numbers are accepted as they are, not tuned from play.
+
+**Evidence verdict before the decision: REVIEW (compiled 2026-12-18).** Rules and settings are covered by smokes; the full-combat tuning notes (P6-F06), the reference-hardware performance gate and any readability-with-effects judgement are not done. Not a PASS. Full suite 99/99 on 2026-12-18 (`python scripts/run_smokes.py --jobs 4`); Windows build on Godot 4.8 exported and launched (`build/AshRequiem-0.8.3-win64.zip`, 211 MB exe, headless launch exit 0).
 
 Revision: `main` `b211a5d`.
 
@@ -120,7 +131,9 @@ Findings, none acted on:
 
 Wins, hits taken and time at S or SS vary a lot between seeds; gained per minute mostly within 10%.
 
-## Owner manual steps still needed (P6)
+## Hand checks not done at acceptance (P6)
+
+No longer required to close the phase. Left unticked because nobody ran them.
 
 - [ ] Run Combat Lab three times on the 4.8 packaged exe; record rank, clear time, damage taken, FPS (Show FPS on) and any hitch. Repeat once with Effects Low and once High.
 - [ ] Try to farm rank: repeat one safe move for a full wave, then play varied; record the rank reached each way (expected: varied wins).
@@ -130,4 +143,4 @@ Wins, hits taken and time at S or SS vary a lot between seeds; gained per minute
 
 ## State bookkeeping
 
-No state change (validator rejects `REVIEW`; scripts are outside this lane). P6-F06 stays `PLANNED`.
+2026-12-23: P6 and all its features are `PASS` in `PROJECT_STATUS.json` by the owner's decision above.

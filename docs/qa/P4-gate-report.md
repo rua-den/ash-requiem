@@ -1,6 +1,16 @@
 # P4 — Aerial combat slice: phase-gate report (started 2026-12-18)
 
-**Verdict: REVIEW (evidence compiled 2026-12-18, owner steps pending).** Automated coverage is broad and the headless 20-route run passes; the manual and render-rate parts of the exit gate are not done, so this is not a PASS. `PROJECT_STATUS.json` stays `IN_PROGRESS` (see "State bookkeeping").
+**Verdict: PASS, by owner decision (2026-12-23).** The owner accepted the automated and bot results as enough to close this phase, as for P3. That decision is the acceptance; it does not turn the open rows below into proof. The gate table and the hand-check list keep their original states.
+
+**Not checked by hand at acceptance:**
+
+- The 20 consecutive ground, launcher, air, slam routes: 20/20 in a headless script only, never by a person.
+- Any route in a native window at different render rates; 30, 60 and 144 FPS were headless.
+- Whether player and target read well in the air, near walls and at full height (geometry is tested, eyes are not).
+- A person trying to juggle forever, with several grunts or an elite.
+- A Slam that hits in an owner log: two were pressed in the logs of 2026-12-23, none hit.
+
+**Evidence verdict before the decision: REVIEW (compiled 2026-12-18).** Automated coverage is broad and the headless 20-route run passes; the manual and render-rate parts of the exit gate are not done, so this is not a PASS. `PROJECT_STATUS.json` stays `IN_PROGRESS` (see "State bookkeeping").
 
 Revision: `main` `b211a5d` (Godot 4.8) plus the new `tests/playtest/aerial_route_20_smoke.gd`. Full suite 99/99 on 2026-12-18 (`python scripts/run_smokes.py --jobs 4`, before the new smoke was added, so 100 with it; the new smoke alone was run and passes). Windows build on Godot 4.8 exported and launched: `build/AshRequiem-0.8.3-win64.zip`, 211 MB exe, headless launch exit 0 (reported by the orchestrator, 2026-12-18).
 
@@ -48,7 +58,9 @@ Both logs are `session_kind: combat_lab`: the menu's ENTER LAB, which has no wav
 
 Launchers 12 and 4, follow jumps 8 and 2, air lights 52 and 7 started. One Slam, 0 hits. No fall. The 20-route hand check is still open.
 
-## Owner manual steps still needed (P4)
+## Hand checks not done at acceptance (P4)
+
+No longer required to close the phase. Left unticked because nobody ran them.
 
 - [ ] On the 4.8 build, with the Katana and the Gauntlets, perform ground opener -> launcher -> air light x2 -> slam 20 times in a row on a grunt in Combat Lab Training; record successes, any camera loss, and the first failure.
 - [ ] Repeat once at the lowest and once at the highest allowed render rate (VSync off and capped 30 FPS); record whether the route still lands. Closes the render-rate matrix.
@@ -57,4 +69,4 @@ Launchers 12 and 4, follow jumps 8 and 2, air lights 52 and 7 started. One Slam,
 
 ## State bookkeeping
 
-`scripts/validate_project.py` accepts only `PLANNED, READY, IN_PROGRESS, PASS, BLOCKED`; the roadmap's `REVIEW` is rejected, and scripts are outside this lane. No state was changed. P4-F06 should move `PLANNED` -> `IN_PROGRESS` once the owner agrees the 20-route smoke counts as the start of the gate (left as is).
+2026-12-23: P4 and all its features are `PASS` in `PROJECT_STATUS.json` by the owner's decision above.
