@@ -42,5 +42,6 @@ extends Resource
 @export var zone_lane_offsets_m := PackedFloat32Array([-2.8, -1.4, 0.0, 1.4, 2.8])
 @export var zone_shot_interval_ticks := 6.0
 @export var zone_recovery_ticks := 90.0
-## The zone is placed so that she stays at least this far outside its rim.
-@export var zone_clearance_m := 1.2
+## The zone is placed so that she stays at least this far outside its rim. More than hang_offset_m, so her arrows are
+## seen to fly before the rim takes them.
+@export var zone_clearance_m := 2.2

@@ -15,10 +15,12 @@ enum State { IDLE, WINDUP, FIRING, RECOVERY, DEAD }
 const ATTACKS: Array[StringName] = [&"low_arc", &"held_arrows", &"still_zone"]
 const BODY_HEIGHT := 0.9
 const HURT_RADIUS := 0.5
-const MARK_HEIGHT := 2.7
+const MARK_HEIGHT := 3.15
 const BAR_HEIGHT := 2.35
 const SWING_TICKS := 14.0
 const DEATH_TICKS := 90.0
+## The lanes of a volley still being drawn.
+const PREVIEW_GROUP := &"garden_lane_previews"
 
 @export var tuning: AshGardenKagariTuning = preload("res://game/campaign/garden/boss/kagari_tuning.tres")
 
@@ -300,6 +302,7 @@ func _add_lane(from: Vector3, dir: Vector3) -> void:
 	var preview := AshGardenShape.lane(tuning.arrow.range_m, tuning.arrow.hit_radius_m,
 		AshGardenShape.material(Color(look.damage, look.lane_alpha * 0.6), 1))
 	preview.name = "LanePreview"
+	preview.add_to_group(PREVIEW_GROUP)
 	get_parent().add_child(preview)
 	preview.global_position = Vector3(from.x, global_position.y + 0.025, from.z)
 	preview.rotation.y = AshGardenShape.yaw_of(dir)
@@ -321,7 +324,7 @@ func _loose(index: int) -> AshGardenArrow:
 ## side nearer the arena's middle. Five lanes cross it.
 func _start_zone() -> void:
 	var at := _player_position() as Vector3
-	var reach := maxf(Vector2(at.x - global_position.x, at.z - global_position.z).length(), tuning.zone.radius_m + tuning.zone_clearance_m)
+	var reach := maxf(Vector2(at.x - global_position.x, at.z - global_position.z).length(), tuning.zone.radius_m + maxf(tuning.zone_clearance_m, tuning.hang_offset_m + 0.5))
 	var center := global_position + _aim * reach
 	var side := _aim.cross(Vector3.UP).normalized()
 	var gap := side if side.dot(-center) >= 0.0 else -side

@@ -4,20 +4,26 @@ extends KagariR34Model
 ## Presentation only; the boss tells it what to show. Materials are changed on this instance's surface overrides with
 ## copies, so the playable Kagari, who shares the meshes, keeps hers.
 
-## Albedo multiplier per cloth mesh. The hood (K_Hood) keeps its red.
+## Albedo multiplier per cloth mesh. The hood (K_Hood) keeps its red and glows faintly.
 const DARK_CLOTH := {
-	"K_Outfit": 0.35, "K_TunicPanels": 0.4, "K_Wraps": 0.35, "K_Cape_R2_Seamed": 0.5, "K_Collar": 0.45,
-	"KGR_V4_Three_Panel_Mantle": 0.45, "K_MantleLap": 0.45, "K_Belt": 0.5, "K_Boots": 0.45, "K_BootWelts": 0.45,
-	"K_LeatherRig": 0.45, "K_Pouch": 0.45, "K_Gloves": 0.45,
+	"K_Outfit": 0.55, "K_TunicPanels": 0.6, "K_Wraps": 0.55, "K_Cape_R2_Seamed": 0.7, "K_Collar": 0.6,
+	"KGR_V4_Three_Panel_Mantle": 0.6, "K_MantleLap": 0.6, "K_Belt": 0.65, "K_Boots": 0.6, "K_BootWelts": 0.6,
+	"K_LeatherRig": 0.6, "K_Pouch": 0.6, "K_Gloves": 0.6,
 }
+const HOOD_GLOW := Color(0.55, 0.015, 0.02)
+const RIM_SHADER := preload("res://game/campaign/garden/boss/demon_rim.gdshader")
+## Eye glints just clear of the hood's brow, from the head bone (skeleton metres).
+const EYE_GLINT := Vector3(0.033, 0.098, 0.128)
 const EYE_RED := Color(1.0, 0.04, 0.03)
 const HORN_COLOR := Color(0.86, 0.8, 0.68)
 ## Horn root from the head bone, in skeleton space (metres, +Z is her front).
 const HORN_ROOT := Vector3(0.085, 0.17, 0.035)
+const HORN_SIZE := 1.2
 const WHIP_SCENE := preload("res://game/weapons/chain_whip/whip_rig.tscn")
 
 var demon := false
 var _horns: Node3D
+var _glints: Array[MeshInstance3D] = []
 var _swaps: Array = []  # [mesh instance, surface, demon material]
 var _whip: WhipRig
 var _bow: AshBowMesh
@@ -49,6 +55,8 @@ func set_demon(on: bool, size := 1.0) -> void:
 	model_scale = size if on else 1.0
 	visual.scale = Vector3.ONE * model_scale
 	_horns.visible = on
+	for glint in _glints:
+		glint.visible = on
 	for swap: Array in _swaps:
 		(swap[0] as MeshInstance3D).set_surface_override_material(swap[1], swap[2] if on else null)
 
@@ -59,19 +67,27 @@ func _collect_swaps() -> void:
 	eyes.emission_enabled = true
 	eyes.emission = EYE_RED
 	eyes.emission_energy_multiplier = 3.0
+	var rim := ShaderMaterial.new()
+	rim.shader = RIM_SHADER
 	for node in visual.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
-		var shade: float = DARK_CLOTH.get(String(mesh.name), 1.0)
+		var mesh_name := String(mesh.name)
+		var shade: float = DARK_CLOTH.get(mesh_name, 1.0)
 		for surface in mesh.mesh.get_surface_count():
-			if String(mesh.name) == "Eyes":
+			if mesh_name == "Eyes":
 				_swaps.append([mesh, surface, eyes])
-			elif shade < 1.0:
-				var source := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
-				if source == null:
-					continue
-				var copy := source.duplicate() as BaseMaterial3D
-				copy.albedo_color = Color(source.albedo_color.r * shade, source.albedo_color.g * shade, source.albedo_color.b * shade, source.albedo_color.a)
-				_swaps.append([mesh, surface, copy])
+				continue
+			var source := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			if source == null or source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var copy := source.duplicate() as BaseMaterial3D
+			copy.albedo_color = Color(source.albedo_color.r * shade, source.albedo_color.g * shade, source.albedo_color.b * shade, source.albedo_color.a)
+			if mesh_name == "K_Hood":
+				copy.emission_enabled = true
+				copy.emission = HOOD_GLOW
+				copy.emission_energy_multiplier = 0.35
+			copy.next_pass = rim
+			_swaps.append([mesh, surface, copy])
 
 func _build_horns() -> void:
 	var anchor := wearable_attachment("Head")
@@ -86,14 +102,25 @@ func _build_horns() -> void:
 	mat.emission = HORN_COLOR
 	mat.emission_energy_multiplier = 0.18
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var glow := AshGardenShape.material(EYE_RED, 4)
+	var bead := SphereMesh.new()
+	bead.radius = 0.022
+	bead.height = 0.03
+	bead.radial_segments = 8
+	bead.rings = 4
 	for side: float in [-1.0, 1.0]:
 		var horn := MeshInstance3D.new()
 		horn.name = "HornR" if side < 0.0 else "HornL"
 		horn.mesh = _horn_mesh(side)
 		horn.material_override = mat
-		var root := Transform3D(Basis.IDENTITY, head.origin + Vector3(HORN_ROOT.x * side, HORN_ROOT.y, HORN_ROOT.z))
+		var root := Transform3D(Basis.from_scale(Vector3.ONE * HORN_SIZE), head.origin + Vector3(HORN_ROOT.x * side, HORN_ROOT.y, HORN_ROOT.z))
 		horn.transform = head.affine_inverse() * root
 		_horns.add_child(horn)
+		var glint := AshGardenShape.instance(bead, glow)
+		glint.transform = head.affine_inverse() * Transform3D(Basis.IDENTITY, head.origin + Vector3(EYE_GLINT.x * side, EYE_GLINT.y, EYE_GLINT.z))
+		anchor.add_child(glint)
+		_glints.append(glint)
+		glint.visible = false
 	_horns.visible = false
 
 ## A tapering horn that curves out, up and slightly back. Skeleton axes.
@@ -182,25 +209,25 @@ func _place_weapons() -> void:
 	var aiming := _pose == &"draw" or _pose == &"loose"
 	_bow.root.visible = aiming
 	_whip.visible = not aiming and _pose != &"cast" and _pose != &"dead"
-	# The boss root turns; the model's parent keeps its -Z on her facing.
-	var front := -(get_parent() as Node3D).global_basis.z
-	front = AshGardenShape.flat_dir(front)
+	# Her facing is the parent's -Z (the model itself is not turned).
+	var parent := get_parent() as Node3D
+	var front := AshGardenShape.flat_dir(-(parent if parent != null else self as Node3D).global_basis.z)
 	if aiming:
 		var aim := (skeleton.global_basis * SkeletalBowPose.aim_dir()).normalized()
 		var side := aim.cross(Vector3.UP).normalized()
 		_bow.root.global_transform = Transform3D(Basis(aim, side.cross(aim).normalized(), side), palm_position(true))
 		return
 	# The chain grows along the rig's +X. `swing` is degrees from her front, positive to her right.
-	var swing := 25.0
-	_whip.reach = 0.2
-	_whip.droop = 2.2
-	_whip.curl = 1.4
+	var swing := 70.0
+	_whip.reach = 0.12
+	_whip.droop = 2.7
+	_whip.curl = 1.6
 	_whip.wave = 0.0
 	if _pose == &"arc_windup":
-		swing = lerpf(25.0, 115.0, _progress)
-		_whip.reach = lerpf(0.2, 0.55, _progress)
-		_whip.droop = lerpf(2.2, 0.5, _progress)
-		_whip.curl = lerpf(1.4, 1.9, _progress)
+		swing = lerpf(70.0, 115.0, _progress)
+		_whip.reach = lerpf(0.12, 0.55, _progress)
+		_whip.droop = lerpf(2.7, 0.5, _progress)
+		_whip.curl = lerpf(1.6, 1.9, _progress)
 		_whip.wave = 0.3
 	elif _pose == &"arc_swing":
 		swing = lerpf(75.0, -75.0, _progress)

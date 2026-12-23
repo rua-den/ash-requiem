@@ -34,7 +34,7 @@ static func distance_to_segment(point: Vector2, a: Vector2, b: Vector2) -> float
 	var t := clampf((point - a).dot(ab) / length_squared, 0.0, 1.0) if length_squared > 0.0000001 else 0.0
 	return point.distance_to(a + ab * t)
 
-## Fraction (0..1] of the step from -> to at which it first touches the circle, or -1. Swept, so a step longer than the
+## Fraction 0..1 of the step from -> to at which it first touches the circle, or -1. Swept, so a step longer than the
 ## whole circle is still caught at the near side.
 static func first_circle_crossing(from: Vector2, to: Vector2, center: Vector2, radius: float) -> float:
 	var d := to - from
@@ -47,7 +47,11 @@ static func first_circle_crossing(from: Vector2, to: Vector2, center: Vector2, r
 	if disc < 0.0:
 		return -1.0
 	var root := sqrt(disc)
-	for t: float in [(-b - root) / (2.0 * a), (-b + root) / (2.0 * a)]:
+	var enter := (-b - root) / (2.0 * a)
+	# A step that starts on the circle heading in still enters it, whatever the last decimal says.
+	if b < 0.0 and enter >= -0.0001 and enter <= 1.0:
+		return maxf(enter, 0.0)
+	for t: float in [enter, (-b + root) / (2.0 * a)]:
 		if t > 0.000001 and t <= 1.0:
 			return t
 	return -1.0

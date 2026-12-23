@@ -88,6 +88,11 @@ func _arrows() -> void:
 	_check(is_instance_valid(early) and not early.is_held() and _from_centre(early) < 4.0, "the warning rim holds nothing")
 	early.clear()
 	await _until_phase(zone, AshGardenStillZone.Phase.ACTIVE)
+	var nocked := _shoot(ARROW, Vector3(-5.0, 1.1, 0.0))
+	await _frames(20)
+	_check(is_instance_valid(nocked) and nocked.is_held() and _from_centre(nocked) > 4.99, "a shot nocked on the rim is held there")
+	if is_instance_valid(nocked):
+		nocked.clear()
 	var arrow := _shoot()
 	await _frames(40)
 	_check(arrow.is_held() and absf(_from_centre(arrow) - 5.0) < 0.001, "stops on the rim (%.3f m)" % _from_centre(arrow))
