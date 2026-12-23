@@ -17,6 +17,19 @@ Exact byte copies of the active canon shots in the [story manifest](../../image/
 | I11 | [`AR1_I11_r01.webp`](../../image/frames/intro/AR1_I11_r01.webp) | `6022538884feb976f3b627c3baefed82067932741fb9a9fe8b0f66aefb057c7d` |
 | I12 | [`AR1_I12_r01.webp`](../../image/frames/intro/AR1_I12_r01.webp) | `355ad22cad01b13149a8c4c858387bd791dad954aaa0b9c43869799e9d4aacb2` |
 
+## Garden rebirth plates
+
+Exact byte copies of R01-R04 from `image/frames/rebirth`, shown by
+[`garden/rebirth`](garden/rebirth/rebirth.gd) after Kagari yields. R05 is not copied. R03 starts with her hand
+in shadow (a shader, the file is unchanged). The art shows Kane with a plumed helm and a greatsword, unlike in game.
+
+| ID | Canon source | SHA-256 |
+|---|---|---|
+| R01 | [`AR1_R01_r02.webp`](../../image/frames/rebirth/AR1_R01_r02.webp) | `8223a0b38ff48a056c1574b3cc51bda854d986942812660d74ee6878ff0d7929` |
+| R02 | [`AR1_R02_r01.webp`](../../image/frames/rebirth/AR1_R02_r01.webp) | `a7f43e22fe73f730c0b47db8b19914bde007106e4b6512ce675ec8de63657da2` |
+| R03 | [`AR1_R03_r02.webp`](../../image/frames/rebirth/AR1_R03_r02.webp) | `887adf686a1ee08de568a7ce895b38542b89e0650ae2a9e4a14b21f68fcb3636` |
+| R04 | [`AR1_R04_r01.webp`](../../image/frames/rebirth/AR1_R04_r01.webp) | `a3e2f8b59334fc13583477d134241f45655346b3601e58ed2e619ea03ec4f248` |
+
 ## Kane Awakening fallback
 
 If a movie is missing or cannot play, Awakening reuses three public illustrations as

@@ -15,9 +15,9 @@ static var save_path := Run.DEFAULT_SAVE_PATH
 static var run: Run
 ## Layout marker the next map places Kane on; "" means the run's local checkpoint.
 static var arrival := ""
-## G9 HOOK: the R01-R04 scene. When set, a run waiting on its rebirth goes there instead of to its map;
+## The R01-R04 scene. A run waiting on its rebirth goes there instead of to its map;
 ## the scene calls run.finish_rebirth() when watched or skipped.
-static var rebirth_scene := ""
+static var rebirth_scene := "res://game/campaign/garden/rebirth/rebirth.tscn"
 ## Variables so a smoke can stand in for scenes and a route that are not built yet.
 static var map_scenes: Dictionary[int, String] = {3: MAP_THREE_SCENE, 4: MAP_FOUR_SCENE}
 static var route_script := ROUTE_SCRIPT
