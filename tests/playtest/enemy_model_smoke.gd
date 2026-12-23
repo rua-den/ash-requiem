@@ -3,6 +3,8 @@ extends SceneTree
 # Headless: grunt, caster and assassin wear KayKit skeletons, elite, shield, hammer and Varkhan human outfit
 # rigs. Each animates from the enemy state, dies with the enemy, and a pooled enemy reuses the same single model
 # without leaks or duplicates. Grunt and caster looks cycle by build order and never change the combat numbers.
+# A grunt look carries no shield (grunts cannot block), resting colours stay clear of the state colours, and the
+# head-size knob ships at 1.0 and resizes only the head.
 #   godot --headless --path . --script res://tests/playtest/enemy_model_smoke.gd
 
 const GRUNT := preload("res://game/enemy/grunt.tscn")
@@ -66,6 +68,104 @@ func _combat_numbers(e: Node) -> Array:
 	var radius: float = (shape.shape as SphereShape3D).radius
 	return [e.get_node("HitReceiver").max_health, e.get_node("HitReceiver").health, radius,
 		(e.get_node("Hurtbox") as Node3D).position, shape.position, e.get("tuning")]
+
+## Hue in degrees of a colour that is saturated enough to read as a hue at all, else -1.
+func _hue(c: Color) -> float:
+	return c.h * 360.0 if c.s >= 0.2 else -1.0
+
+func _in_band(c: Color, from: float, to: float) -> bool:
+	var h := _hue(c)
+	return h >= 0.0 and (h >= from and h <= to if from <= to else h >= from or h <= to)
+
+func _lum(c: Color) -> float:
+	return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+
+## A grunt cannot block, so none of its looks may show a shield.
+func _check_no_shields() -> void:
+	for n in GRUNT_LOOKS.looks.size():
+		var look: AshEnemyLook = GRUNT_LOOKS.looks[n]
+		var shielded := false
+		for prop: PackedScene in [look.main_hand, look.off_hand]:
+			shielded = shielded or (prop != null and prop.resource_path.contains("Shield"))
+		_check(not shielded, "grunt look %d shows no shield it cannot block with" % n)
+
+## Resting colours must not pass for a state: cyan to blue is chill, stagger and airborne; pink to red is the windup;
+## an orange body is burning or a lit fuse.
+func _check_rest_colours(world: Node3D) -> void:
+	var lancer := await _batch(world, load("res://game/enemy/lancer/lancer.tscn"), 1)
+	var lm: AshEnemyModel = _models(lancer[0])[0]
+	var cold := 0
+	for c: Color in [lm.tint, lm.rim_color, lm.eye_color]:
+		cold += 1 if _in_band(c, 160.0, 260.0) else 0
+	_check(cold == 0, "lancer body, rim and eyes carry no chill or stagger colour (%s / %s / %s)" % [lm.tint, lm.rim_color, lm.eye_color])
+
+	var second: AshEnemyLook = CASTER_LOOKS.looks[1]
+	var casters := await _batch(world, CASTER, 2)
+	var cm: AshEnemyModel = _models(casters[1])[0]
+	var wears_hat := cm.look == second and second.hidden_parts.is_empty()
+	_check(wears_hat, "the second caster keeps its hat (no bald head)")
+	_check(not _in_band(second.tint, 280.0, 20.0) and not _in_band(second.eye_color, 280.0, 20.0),
+		"the second caster is not pink or red at rest (%s / %s)" % [second.tint, second.eye_color])
+	_check(is_equal_approx(float((cm.body_materials[0]["mat"] as ShaderMaterial).get_shader_parameter(&"desaturate")), second.desaturation)
+		and second.desaturation > (CASTER_LOOKS.looks[0] as AshEnemyLook).desaturation, "the second caster's robe loses the texture's own purple")
+
+	var burster := await _batch(world, load("res://game/enemy/burster/burster.tscn"), 1)
+	var bm: AshEnemyModel = _models(burster[0])[0]
+	var keg := ((burster[0] as Node).get_node("Body/Keg/Wood") as MeshInstance3D).material_override as ShaderMaterial
+	var wood: Color = keg.get_shader_parameter(&"albedo")
+	_check(bm.tint.v < 0.15 and _hue(bm.rim_color) < 0.0 and _hue(bm.eye_color) < 0.0,
+		"burster body is charred black with no orange of its own (%s / %s / %s)" % [bm.tint, bm.rim_color, bm.eye_color])
+	_check(_in_band(wood, 15.0, 40.0) and wood.v > 0.8 and _lum(wood) > _lum(bm.tint) * 4.0,
+		"only the bomb is orange, and it stands off the body in greyscale too (%s)" % wood)
+	for e: Node in lancer + casters + burster:
+		e.get_parent().queue_free()
+	await _step(2)
+
+## Binds of `skin` that differ from `source`, by bone name.
+func _changed_binds(skin: Skin, source: Skin) -> Array:
+	var out: Array = []
+	for bind in source.get_bind_count():
+		if not skin.get_bind_pose(bind).is_equal_approx(source.get_bind_pose(bind)):
+			out.append(String(source.get_bind_name(bind)))
+	return out
+
+## The head-size knob: ships at 1.0 on the shared Skin; a trial size moves only the head bind of this body's own copy,
+## for the merged body and the separate eyes alike, on every skeleton kind.
+func _check_head_scale(world: Node3D) -> void:
+	for scene: PackedScene in [GRUNT, CASTER, ASSASSIN, load("res://game/enemy/burster/burster.tscn"), load("res://game/enemy/lancer/lancer.tscn")]:
+		# A fresh parent each, so both wear the same look and therefore start on the same Skin.
+		var batch := await _batch(world, scene, 1)
+		batch += await _batch(world, scene, 1)
+		var m: AshEnemyModel = _models(batch[0])[0]
+		var other: AshEnemyModel = _models(batch[1])[0]
+		var kind := scene.resource_path.get_file().get_basename()
+		var body := m.skeleton.get_node("Body") as MeshInstance3D
+		var eyes := m.skeleton.find_children("*_Eyes", "MeshInstance3D", false, false)[0] as MeshInstance3D
+		var source := body.skin
+		var mesh := body.mesh
+		var head := -1
+		for bind in source.get_bind_count():
+			if source.get_bind_name(bind) == "head":
+				head = bind
+		var skull := 0
+		for arrays: Array in _body_arrays(m):
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			for v in bones.size() / 4:
+				skull += 1 if bones[v * 4] == head else 0
+		_check(is_equal_approx(m.head_scale, 1.0) and eyes.skin == source, "%s ships with a full-size head" % kind)
+		var original := source.get_bind_pose(head)
+		m.head_scale = 0.62
+		var sized := body.skin
+		_check(sized != source and eyes.skin == sized and _changed_binds(sized, source) == ["head"] and skull > 0
+			and sized.get_bind_pose(head).is_equal_approx(Transform3D(Basis.from_scale(Vector3.ONE * 0.62)) * original),
+			"%s at 0.62 resizes only the head, eyes with it (%d head vertices)" % [kind, skull])
+		_check(source.get_bind_pose(head).is_equal_approx(original) and (other.skeleton.get_node("Body") as MeshInstance3D).skin == source
+			and body.mesh == mesh, "%s resizing leaves the shared skin, mesh and other bodies alone" % kind)
+		m.head_scale = 1.0
+		_check(body.skin == source and eyes.skin == source, "%s goes back to full size" % kind)
+		for e: Node in batch:
+			e.get_parent().queue_free()
+		await _step(2)
 
 ## Every look of both kinds: cycles by build order, repeats in a fresh arena, dresses a KayKit body with its
 ## props and eyes, and leaves health and hurtbox alone.
@@ -347,6 +447,9 @@ func _run() -> void:
 		striker.queue_free()
 
 	await _check_looks(world)
+	_check_no_shields()
+	await _check_rest_colours(world)
+	await _check_head_scale(world)
 	await _check_pinned_look(world)
 	await _check_surface_budget(world)
 

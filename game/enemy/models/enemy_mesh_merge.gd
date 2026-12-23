@@ -48,6 +48,14 @@ static func merge_body(skeleton: Skeleton3D, key: String) -> void:
 	skeleton.add_child(body)
 	body.skeleton = NodePath("..")
 
+## A copy of `skin` whose bind for `bone` is scaled about the bone's own origin, so everything riding it (skinned or
+## rigid) resizes together. The bone itself is left alone: the clips key its scale. `skin` is shared and not written.
+static func scaled_skin(skin: Skin, skeleton: Skeleton3D, bone: StringName, factor: float) -> Skin:
+	var out := skin.duplicate() as Skin
+	var bind := _bind_of(out, skeleton, bone)
+	out.set_bind_pose(bind, Transform3D(Basis.from_scale(Vector3.ONE * factor)) * out.get_bind_pose(bind))
+	return out
+
 ## Merges sibling meshes that share a material inside a prop that stays a node of its own (the lancer's spear aims
 ## itself): the parent keeps moving them as one.
 static func merge_static(prop: Node, key: String) -> void:

@@ -14,7 +14,7 @@ const BACK := Vector3(0.0, 0.12, 0.92)
 const BACK_SIZE := 0.85
 const FUSE_TIP := Vector3(0.24, 0.72, -0.14)
 const ARMS: Array = [["upperarm.l", "lowerarm.l", "hand.l"], ["upperarm.r", "lowerarm.r", "hand.r"]]
-const WOOD := Color(0.42, 0.2, 0.07)
+const WOOD := Color(0.95, 0.42, 0.04)
 const BANDS := Color(0.3, 0.33, 0.4)
 
 var spark: MeshInstance3D

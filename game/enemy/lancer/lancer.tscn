@@ -36,6 +36,7 @@ max_health = 60.0
 
 [node name="Model" parent="Body" instance=ExtResource("5_model")]
 main_hand = ExtResource("6_spear")
-tint = Color(0.34, 0.56, 0.62, 1)
-rim_color = Color(0.3, 0.9, 1, 1)
-eye_color = Color(0.3, 0.95, 1, 1)
+tint = Color(0.64, 0.5, 0.2, 1)
+rim_color = Color(1, 0.92, 0.72, 1)
+eye_color = Color(1, 0.96, 0.86, 1)
+desaturation = 0.8

@@ -31,8 +31,14 @@ const PART_META := &"enemy_model_part"
 ## "assassin" (lunge slash) or "caster".
 @export var clip_set := &"melee"
 ## Optional variety: each body built under the same parent takes the next look in turn, which then replaces
-## model, props, tint, eye colour and scale above.
+## model, props, tint, desaturation, eye colour and scale above.
 @export var looks: AshEnemyLookSet
+## Size of a skeleton's head (skull, jaw, eyes and headgear) about the neck, kept as a trial knob for the owner's
+## choice. 1.0 ships.
+@export_range(0.4, 1.0) var head_scale := 1.0:
+	set(value):
+		head_scale = value
+		_size_head()
 
 ## The look this body wears (null when `looks` is unset).
 var look: AshEnemyLook
@@ -47,6 +53,8 @@ var animator: AshEnemyAnimator
 var body_materials: Array = []
 ## Eye glow materials: dissolved on death, never tinted.
 var eye_materials: Array[ShaderMaterial] = []
+## The model's own Skin, shared by every body of this model; a resized head wears a copy.
+var _source_skin: Skin
 
 func _ready() -> void:
 	if visual != null:
@@ -76,6 +84,8 @@ func _ready() -> void:
 		var hidden := look.hidden_parts if look != null else PackedStringArray()
 		AshEnemyMeshMerge.merge_body(skeleton, str([model.resource_path, hidden, main_hand.resource_path if main_hand != null else "",
 			main_hand_rotation_degrees, off_hand.resource_path if off_hand != null else "", off_hand_rotation_degrees]))
+		if not is_equal_approx(head_scale, 1.0):
+			_size_head()
 	_apply_materials(visual)
 	animator = AshEnemyAnimator.new()
 	animator.name = "Animator"
@@ -121,6 +131,22 @@ func _wear_next_look() -> void:
 	tint = look.tint
 	eye_color = look.eye_color
 	model_scale = look.model_scale
+	desaturation = look.desaturation
+
+## Puts `head_scale` on a built skeleton body: the merged body and the separate eyes share one Skin.
+func _size_head() -> void:
+	if skeleton == null or rig != AshEnemyAnimator.RIG_KAYKIT:
+		return
+	var body := skeleton.get_node_or_null("Body") as MeshInstance3D
+	if body == null:
+		return
+	if _source_skin == null:
+		_source_skin = body.skin
+	var skin := _source_skin
+	if not is_equal_approx(head_scale, 1.0):
+		skin = AshEnemyMeshMerge.scaled_skin(_source_skin, skeleton, &"head", head_scale)
+	for node in skeleton.find_children("*", "MeshInstance3D", false, false):
+		(node as MeshInstance3D).skin = skin
 
 ## Drops the body meshes the look does without (hood, cape, hat), before materials are built.
 func _hide_parts(instance: Node) -> void:
