@@ -99,6 +99,15 @@ func _check_markers(label: String, build: Dictionary) -> void:
 			_check(_inside(_layout.area(group), spawn, 0.5), actor.id + " stands inside its fight floor")
 		_check(not _layout.point("Garden.%s.%02d" % [group, spawns.size() + 1]).is_finite(),
 			group + " has no spare spawn marker")
+	if build.map == 4 and build.script == Layout:
+		# The assassin only gets its turn while Kane is busy with the grunt: the grunt stands nearer the line and
+		# too far off for one combo to take both.
+		var assassin: Vector3 = _layout.point("Garden.U3.01")
+		var grunt: Vector3 = _layout.point("Garden.U3.02")
+		var line: Vector3 = _layout.point("U3")
+		_check(Data.actor_list("U3")[0].kind == "A" and Data.actor_list("U3")[1].kind == "G" \
+			and grunt.distance_to(line) < assassin.distance_to(line) and grunt.distance_to(assassin) >= 8.0,
+			"U3's assassin stands behind and apart from the grunt that opens with it")
 
 
 ## A bar as wide as the opening, standing at the marker, leaves no body-sized way past on either side.

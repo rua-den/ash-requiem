@@ -61,7 +61,7 @@ func _flow_test_unlock() -> void:
 func _flow_test_table() -> void:
 	var expected: Dictionary = {
 		"07a": "P", "07b": "GP/G", "07c": "X/G", "07d": "AG/X", "N1": "CP", "07e": "R", "07f": "RG/G",
-		"07g": "PR/GX", "08a": "C", "08b": "CG/G", "U1": "CR", "U2": "PC/G", "U3": "AC/G", "D1": "RG",
+		"07g": "PR/GX", "08a": "C", "08b": "CG/G", "U1": "CR", "U2": "PC/G", "U3": "AG/C", "D1": "G/R",
 		"D2": "XG/G", "D3": "RA/G", "08c": "RC/G", "08d": "PR/CG", "09": "K",
 	}
 	var found: Dictionary = {}
