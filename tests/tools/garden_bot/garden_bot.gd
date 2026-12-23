@@ -4,7 +4,8 @@ extends SceneTree
 ## input collector, presses the interact key, and after a death takes Results' Retry from the checkpoint.
 ## Run it through tests/tools/garden_bot/run_garden_bot.py, which gives every job a private user directory:
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/tools/garden_bot/garden_bot.gd -- \
-##     branch=U n1=1 seed=1 out=<result.json> scratch=<dir>
+##     branch=U n1=1 seed=1 profile=standard out=<result.json> scratch=<dir>
+## profile=weak plays a poorer fighter: the same walking and attacking, but it never dodges, guards or jumps.
 ## pictures=<dir> (windowed, not --headless) also saves screenshots at the real camera along the way.
 
 ## Defence: the share of incoming attacks it answers, the share of answers that are a dodge (else a guard) and how
@@ -19,10 +20,13 @@ const GROUP_LIMIT_TICKS := 60 * 240
 const TRAVEL_LIMIT_TICKS := 60 * 60
 const RUN_LIMIT_TICKS := 60 * 60 * 25
 const MAX_DEATHS := 12
+## Script name of an enemy -> its letter in the plan's tables.
+const KINDS := {"grunt": "G", "lancer": "P", "burster": "X", "caster": "C", "assassin": "A", "chainbearer": "R", "kagari_demon": "K"}
 
 var _branch := "U"
 var _n1 := true
 var _seed := 1
+var _profile := "standard"
 var _out := ""
 var _scratch := ""
 var _pictures := ""
@@ -47,6 +51,8 @@ var _detour_until := -1
 var _detour_side := 1.0
 ## group -> {attempts, ticks, damage, deaths, hits}
 var _groups: Dictionary = {}
+## "actor/attempt" -> {group, kind, body, started, delivered, was_active, dead}: one row per enemy that entered a fight.
+var _foes: Dictionary = {}
 var _order: Array[String] = []
 var _group := ""
 var _attempt := 0
@@ -74,6 +80,7 @@ func _initialize() -> void:
 			"branch": _branch = pair[1]
 			"n1": _n1 = pair[1] != "0"
 			"seed": _seed = int(pair[1])
+			"profile": _profile = pair[1]
 			"out": _out = pair[1]
 			"scratch": _scratch = pair[1]
 			"pictures": _pictures = pair[1]
@@ -96,8 +103,8 @@ func _isolate() -> void:
 
 
 func _run() -> void:
-	if _out.is_empty() or _scratch.is_empty() or _branch not in ["U", "D"]:
-		printerr("GARDEN_BOT needs out=, scratch= and branch=U|D")
+	if _out.is_empty() or _scratch.is_empty() or _branch not in ["U", "D"] or _profile not in ["standard", "weak"]:
+		printerr("GARDEN_BOT needs out=, scratch=, branch=U|D and profile=standard|weak")
 		quit(2)
 		return
 	_isolate()
@@ -241,7 +248,39 @@ func _die() -> void:
 	await _enter_map()
 
 
+## What each enemy did with its turn: attacks begun (the tell was shown) and attacks carried through to the blow.
+func _watch_foes() -> void:
+	for enemy: Node3D in _arena.get("grunts"):
+		if not enemy.has_meta(&"garden_actor"):
+			continue
+		var actor := String(enemy.get_meta(&"garden_actor"))
+		var attempt := int(enemy.get_meta(&"garden_attempt"))
+		var key := "%s/%d" % [actor, attempt]
+		if not _foes.has(key):
+			_foes[key] = {"actor": actor, "attempt": attempt, "group": actor.get_slice(".", 1), "body": enemy,
+				"kind": KINDS.get(_kind(enemy), _kind(enemy)), "started": 0, "delivered": 0, "was_active": false, "dead": false}
+	for row: Dictionary in _foes.values():
+		if not is_instance_valid(row.body):
+			continue
+		var body: Node3D = row.body
+		# A pooled body that has been given to another enemy no longer speaks for this one.
+		if String(body.get_meta(&"garden_actor", "")) != row.actor or int(body.get_meta(&"garden_attempt", -1)) != row.attempt:
+			continue
+		var started: Variant = body.get("attacks_started")
+		if started != null:
+			row.started = maxi(row.started, int(started))
+		if body is AshBurster:  # it dies on the tick it strikes, so its blow is read from the mark it leaves
+			row.delivered = 1 if body.has_meta(AshBurster.SELF_BURST) else int(row.delivered)
+		else:
+			var active: bool = String(body.call("get_state_label")) == "active"
+			if active and not bool(row.was_active):
+				row.delivered += 1
+			row.was_active = active
+		row.dead = bool(row.dead) or bool(body.call("is_dead"))
+
+
 func _observe() -> void:
+	_watch_foes()
 	var run: Variant = _route.run
 	var group: String = run.active_group
 	var alive := 0
@@ -267,7 +306,7 @@ func _observe() -> void:
 		_attempt = run.active_attempt
 		_group_ticks = 0
 		if not _groups.has(group):
-			_groups[group] = {"attempts": 0, "ticks": 0, "damage": 0.0, "deaths": 0, "hits": 0, "by": {}}
+			_groups[group] = {"attempts": 0, "ticks": 0, "damage": 0.0, "deaths": 0, "hits": 0, "by": {}, "hit": {}, "answered": {}}
 			_order.append(group)
 		_groups[group]["attempts"] += 1
 		print("GROUP %s try %d at %.1f s hp=%.0f" % [group, _groups[group]["attempts"], _tick / 60.0, _player.get("health")])
@@ -291,6 +330,10 @@ func _kind(enemy: Node) -> String:
 
 func _on_damaged(result: Dictionary) -> void:
 	var damage := float(result.get("damage", 0.0))
+	if _groups.has(_group):
+		var tag := String(result.get("attack", "?"))
+		var into: Dictionary = _groups[_group]["hit" if String(result.get("outcome", "")) == "hit" else "answered"]
+		into[tag] = int(into.get(tag, 0)) + 1
 	if damage <= 0.0:
 		return
 	_damage_total += damage
@@ -407,7 +450,7 @@ func _think() -> void:
 	_run_queue()
 	if _player.is_dead():
 		return
-	if _defend():
+	if _profile != "weak" and _defend():
 		return
 	if _tick < _guard_until:
 		_steer(Vector3.ZERO)
@@ -676,10 +719,11 @@ func _finish_run() -> void:
 	for id: String in _order:
 		var row: Dictionary = _groups[id]
 		rows.append({"group": id, "attempts": row.attempts, "seconds": snappedf(row.ticks / 60.0, 0.1),
-			"damage": snappedf(row.damage, 0.1), "hits": row.hits, "deaths": row.deaths, "damage_by": row.by})
+			"damage": snappedf(row.damage, 0.1), "hits": row.hits, "deaths": row.deaths, "damage_by": row.by,
+			"hit_by": row.hit, "answered_by": row.answered, "enemies": _foe_rows(id)})
 	var result := {
 		"source": "BOT (tests/tools/garden_bot), not human play",
-		"seed": _seed, "branch": _branch, "n1": _n1, "outcome": outcome, "problem": _problem,
+		"seed": _seed, "profile": _profile, "branch": _branch, "n1": _n1, "outcome": outcome, "problem": _problem,
 		"sim_s": snappedf(_tick / 60.0, 0.1), "deaths": _deaths, "damage_total": snappedf(_damage_total, 0.1),
 		"falls": _falls, "groups": rows, "maps": _maps, "checkpoint": checkpoint,
 		"seal": run != null and run.has_entitlement("Garden.Seal.II"), "chapter_complete": run != null and run.chapter_complete,
@@ -690,6 +734,24 @@ func _finish_run() -> void:
 	var file := FileAccess.open(_out, FileAccess.WRITE)
 	file.store_string(JSON.stringify(result, "\t"))
 	file.close()
-	print("GARDEN_BOT_DONE branch=%s n1=%s seed=%d %s sim=%.1f deaths=%d %s" % [_branch, _n1, _seed, outcome,
+	print("GARDEN_BOT_DONE profile=%s branch=%s n1=%s seed=%d %s sim=%.1f deaths=%d %s" % [_profile, _branch, _n1, _seed, outcome,
 		_tick / 60.0, _deaths, _problem])
 	quit(0 if outcome == "VICTORY" else 1)
+
+
+## Per kind in one group, over every attempt: enemies fielded, attacks begun, blows carried through, enemies that
+## died without ever beginning one.
+func _foe_rows(group: String) -> Dictionary:
+	var out: Dictionary = {}
+	for row: Dictionary in _foes.values():
+		if row.group != group:
+			continue
+		if not out.has(row.kind):
+			out[row.kind] = {"fielded": 0, "started": 0, "delivered": 0, "died": 0, "died_silent": 0}
+		var sum: Dictionary = out[row.kind]
+		sum["fielded"] += 1
+		sum["started"] += row.started
+		sum["delivered"] += row.delivered
+		sum["died"] += int(row.dead)
+		sum["died_silent"] += int(row.dead and row.started == 0)
+	return out

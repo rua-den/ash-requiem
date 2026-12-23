@@ -6,6 +6,8 @@ extends AshGruntTuning
 
 @export var arc: AshGardenLowArcDef
 @export var max_health := 60.0
+## The first sweep of each life starts even when crowded and is not stopped by light hits, so the fight shows it.
+@export var first_sweep_forced := true
 ## Distance it likes to stand at while it waits for its turn.
 @export var hold_range := 3.0
 ## It starts a sweep from this distance or closer: near enough that stepping in works and stepping back does not...

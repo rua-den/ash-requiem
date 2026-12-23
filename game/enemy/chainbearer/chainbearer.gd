@@ -4,6 +4,10 @@ extends AshGrunt
 ## inside the fan, jumping, dodging and guarding answer it; a step back or aside does not. Crowded, it back-pedals one
 ## short burst and then has to stand. One director token from the close-in until the recovery ends. No randomness.
 ##
+## The first sweep of each life is the lesson (tuning.first_sweep_forced): it starts even against a player who has
+## crowded in, and a light hit does not stop it. Heavy, launch, stagger, grapple and Issen still do, and it stays owed
+## until one blow has fallen.
+##
 ## The hit, the drawing and the sweep's clock are AshGardenLowArc's: it is spawned at the start of the windup, facing
 ## locked, and this body steps it with its own delta, so hitstop, chill, a still zone and slow motion all reach it.
 ## Every interruption goes through _end_attack, which removes the arc.
@@ -22,6 +26,8 @@ var _arc_mount: Node3D
 var _chain: Chain
 var _retreat_left := 0.0
 var _retreat_rest := 0.0
+## True until the first blow of this life has fallen.
+var _lesson_owed := true
 ## Whether the player was in True Issen reach when this sweep's cue started: -1 until then.
 var _cue_in_reach := -1
 
@@ -57,6 +63,7 @@ func reset_for_reuse() -> void:
 	_end_attack() # before the base forgets the token: a body reset without park() must still hand it back
 	super.reset_for_reuse()
 	_retreat_rest = 0.0
+	_lesson_owed = true
 	_windup_len = _warn_seconds()
 	last_windup_seconds = _windup_len
 	_chain.reset()
@@ -100,8 +107,12 @@ func get_state_label() -> String:
 func _attack_tag() -> String:
 	return "combo_2" # the animator's horizontal slice
 
+## Only the lesson sweep shrugs off light hits.
 func _in_armor() -> bool:
-	return false
+	return state == State.WINDUP and _forced()
+
+func _forced() -> bool:
+	return _lesson_owed and _t().first_sweep_forced
 
 ## A threat only while the fan covers the player and the one blow is still to come.
 func get_threat() -> Dictionary:
@@ -227,6 +238,8 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 		return -dir * t.retreat_speed
 	_retreat_rest = maxf(_retreat_rest - delta, 0.0)
 	if dist < t.crowd_range:
+		if _forced() and _take_turn():
+			return Vector3.ZERO
 		state = State.CIRCLE
 		if _retreat_rest <= 0.0:
 			_retreat_left = t.retreat_seconds
@@ -238,20 +251,26 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 	if dist > t.hold_range + 1.5:
 		state = State.APPROACH
 		return Vector3.ZERO
-	if _director == null or _director.request_token(self):
-		_has_token = _director != null
-		state = State.CLOSE
-		_close_time = 0.0
+	if _take_turn():
 		return Vector3.ZERO
 	var wanted := Vector3(-dir.z, 0.0, dir.x) * _strafe_sign
 	if absf(dist - t.hold_range) > 0.3:
 		wanted += dir * signf(dist - t.hold_range)
 	return wanted.normalized() * t.circle_speed
 
+## Asks for the attack token and, with it, starts closing in.
+func _take_turn() -> bool:
+	if _director != null and not _director.request_token(self):
+		return false
+	_has_token = _director != null
+	state = State.CLOSE
+	_close_time = 0.0
+	return true
+
 func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	var t := _t()
 	_close_time += delta
-	if dist < t.crowd_range or _close_time > t.close_timeout:
+	if (dist < t.crowd_range and not _forced()) or _close_time > t.close_timeout:
 		_end_attack()
 		state = State.CIRCLE
 		return Vector3.ZERO
@@ -311,6 +330,7 @@ func _tick_windup(delta: float) -> void:
 		return
 	state = State.ACTIVE
 	_timer = 0.0
+	_lesson_owed = false
 	telegraph.set_strike()
 	last_attack_result = arc.outcome
 	if arc.outcome == "hit":
