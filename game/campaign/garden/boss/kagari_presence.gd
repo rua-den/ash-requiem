@@ -4,7 +4,7 @@ extends Node3D
 ## and petals that fall when she is subdued. Presentation only; it reads nothing and writes no combat state. Times count
 ## delta x 60, so pause and slow motion hold them.
 
-const PETAL := Color(0.42, 0.05, 0.13)
+const PETAL := Color(0.9, 0.55, 0.64)
 const DROP := Color(0.62, 0.78, 0.84, 0.75)
 const SPEAKER := "KAGARI"
 
@@ -86,12 +86,25 @@ func _build_label() -> void:
 
 ## Water and petals fall over the floor around her; none is left lying on it.
 func fall(height: float, spread: float) -> void:
-	var petal := QuadMesh.new()
-	petal.size = Vector2(0.17, 0.11)
-	_falls.append(_emitter("Petals", petal, PETAL, 120, height, spread, 1.6))
+	_falls.append(_emitter("Petals", _petal_mesh(0.3, 0.17), PETAL, 120, height, spread, 1.6))
 	var drop := BoxMesh.new()
 	drop.size = Vector3(0.028, 0.3, 0.028)
 	_falls.append(_emitter("Water", drop, DROP, 140, height, spread, 6.0))
+
+## A flat pointed oval, so a falling petal does not read as a scrap of paper.
+func _petal_mesh(length: float, width: float) -> ArrayMesh:
+	var outline: Array[Vector2] = [Vector2(0.5, 0.0), Vector2(0.18, 0.42), Vector2(-0.22, 0.5), Vector2(-0.5, 0.16),
+		Vector2(-0.34, 0.0), Vector2(-0.5, -0.16), Vector2(-0.22, -0.5), Vector2(0.18, -0.42)]
+	var faces := PackedVector3Array()
+	for i in outline.size():
+		for corner: Vector2 in [Vector2.ZERO, outline[i], outline[(i + 1) % outline.size()]]:
+			faces.append(Vector3(corner.x * length, 0.0, corner.y * width))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = faces
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 func _emitter(node_name: String, mesh: Mesh, color: Color, amount: int, height: float, spread: float, speed: float) -> CPUParticles3D:
 	var particles := CPUParticles3D.new()
@@ -112,6 +125,7 @@ func _emitter(node_name: String, mesh: Mesh, color: Color, amount: int, height: 
 	particles.initial_velocity_max = speed
 	particles.angle_min = 0.0
 	particles.angle_max = 360.0
+	particles.particle_flag_rotate_y = true
 	particles.position.y = height
 	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(particles)
