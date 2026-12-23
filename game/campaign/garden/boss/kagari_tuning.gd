@@ -51,6 +51,26 @@ extends Resource
 ## ...and, for the outer ones, this far to the side, so three hanging arrows read as three.
 @export var volley_nock_spread_m := 1.0
 
+@export_group("Point-blank burst")
+## Off: she only hops. (Not yet seen by the owner.)
+@export var burst_enabled := true
+## Picking an attack with Kane inside the low arc's inner radius, she first bursts all round herself, then hops. The
+## same shape, strike and answers as the arc, as a full disc; its numbers are in kagari_tuning.tres.
+@export var burst: AshGardenLowArcDef
+
+@export_group("Hop out of point blank")
+## Picking an attack with Kane inside the low arc's inner radius, she first hops this far from where Kane stands...
+@export var hop_distance_m := 3.0
+## ...in this long (she stays hittable, and nothing interrupts it)...
+@export var hop_ticks := 20.0
+## ...rising this high (picture only).
+@export var hop_height_m := 0.9
+## Degrees from "straight away from Kane", tried in this order until the landing is on the floor and the way is clear.
+## Of each left and right pair the side nearer the floor's middle goes first; 180 is over Kane's head.
+@export var hop_turns_degrees := PackedFloat32Array([0.0, 45.0, 90.0, 135.0, 180.0])
+## Least gap between the landing and the floor's edge or a wall.
+@export var hop_wall_margin_m := 0.8
+
 @export_group("P3 still zone")
 ## Lanes of the zone volley, as sideways distances from the zone's centre.
 @export var zone_lane_offsets_m := PackedFloat32Array([-3.2, -1.6, 0.0, 1.6, 3.2])

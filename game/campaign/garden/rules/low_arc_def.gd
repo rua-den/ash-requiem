@@ -12,3 +12,5 @@ extends Resource
 @export var clear_height_m := 0.3
 ## The spent shape stays drawn this long (presentation only).
 @export var linger_ticks := 12.0
+## The name a hit from it carries (damage reports and listeners).
+@export var attack_tag := "garden_low_arc"

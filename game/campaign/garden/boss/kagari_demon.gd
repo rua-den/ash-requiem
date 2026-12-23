@@ -4,7 +4,9 @@ extends AshTargetCandidate
 ## P1 the low arc (with a return sweep from the second one), P2 adds held arrows, P3 adds the still zone. Health stops
 ## at each gate (see AshGardenKagariReceiver); there her attack, arrows and zone go, she is immune behind a warning ring
 ## and then opens the new phase with its signature attack. At zero she is subdued, not killed. Nothing she does holds
-## or freezes Kane. Every timer counts delta x 60; hitstop holds her and her sweep.
+## or freezes Kane. Every timer counts delta x 60; hitstop holds her and her sweep. Picking an attack with Kane at
+## point blank, she bursts all round herself (tuning.burst_enabled) and hops clear before it: the arc's inner radius and
+## the ground ahead of her nocks are safe to step into, not to stand in.
 ##
 ## Using her (the route): setup(player, null, stable_id, 0.0, court.point("09_center")), add_child, put her on the
 ## court floor, add her to the player's targets, connect `subdued`, then begin().
@@ -18,7 +20,7 @@ signal attack_started(attack: StringName)
 ## Her opening is over and she is free again (her arrows or zone may still be out).
 signal attack_finished(attack: StringName)
 
-enum State { IDLE, WINDUP, FIRING, RECOVERY, GATE, SUBDUED }
+enum State { IDLE, BURST, HOP, WINDUP, FIRING, RECOVERY, GATE, SUBDUED }
 
 const ATTACKS: Array[StringName] = [&"low_arc", &"held_arrows", &"still_zone"]
 ## Her turn order per phase. The first of each is the signature she opens it with.
@@ -34,6 +36,11 @@ const KNEEL_TICKS := 60.0
 const FALL_HEIGHT_M := 5.0
 const FALL_SPREAD_M := 6.0
 const HURT_LAYER := 16
+const WORLD_MASK := 1
+const CHEST_M := 0.82
+## Half the width of the way a hop must find clear, and how many movable bodies a probe may pass through.
+const HOP_HALF_WIDTH_M := 0.4
+const PROBE_RETRIES := 4
 ## The lanes of a volley still being drawn.
 const PREVIEW_GROUP := &"garden_lane_previews"
 
@@ -55,6 +62,11 @@ var attack := &""
 ## False: she only does what perform() asks.
 var auto_attack := true
 var arc: AshGardenLowArc
+## The point-blank burst: the same thing as a sweep, as a full disc.
+var burst: AshGardenLowArc
+## The burst of this turn has gone off; an Issen then cut it, and the attack behind it with it.
+var _burst_fired := false
+var _burst_cut := false
 ## The first sweep of a double, fading by itself once the return has started.
 var _spent_arc: AshGardenLowArc
 var zone: AshGardenStillZone
@@ -77,6 +89,8 @@ var _pose := &"idle"
 var _arcs := 0
 var _returning := false
 var _sweeping_back := false
+var _hop_from := Vector3.ZERO
+var _hop_to := Vector3.ZERO
 var _intro_left := 0.0
 var _entry_arrow: AshGardenArrow
 var _bar: AshEnemyBar
@@ -146,13 +160,17 @@ func get_state_label() -> String:
 			return "gate"
 		State.IDLE:
 			return "idle"
+		State.BURST:
+			return "burst:%s" % attack
+		State.HOP:
+			return "hop:%s" % attack
 		State.RECOVERY:
 			return "recovery"
 	return "%s:%s" % ["windup" if state == State.WINDUP else "firing", attack]
 
 # ---- orders ------------------------------------------------------------------
 
-## Starts `name` now if she is idle. One still zone at a time.
+## Starts `name` now if she is idle (after the burst and the hop when Kane is at point blank). One still zone at a time.
 func perform(p_name: StringName) -> bool:
 	if state != State.IDLE or not ATTACKS.has(p_name) or _player_position() == null:
 		return false
@@ -160,12 +178,83 @@ func perform(p_name: StringName) -> bool:
 		return false
 	_note_home()
 	attack = p_name
+	_walked = 0.0
+	var at := _player_position() as Vector3
+	var to_kane := Vector2(at.x - global_position.x, at.z - global_position.z)
+	_burst_fired = false
+	_burst_cut = false
+	if to_kane.length() >= tuning.low_arc.inner_radius_m:
+		_open_attack()
+	elif tuning.burst_enabled and tuning.burst != null:
+		_start_burst()
+	else:
+		_leave_point_blank()
+	attack_started.emit(p_name)
+	return true
+
+func _start_burst() -> void:
+	state = State.BURST
+	_ticks = 0.0
+	_face_player()
+	burst = AshGardenLowArc.spawn(get_parent(), tuning.burst, global_position, _aim, _player, self)
+	burst.auto_step = false
+	presence.mark_burst(burst, tuning.burst)
+
+func _burst_windup() -> void:
+	_pose = &"burst"
+	if not is_instance_valid(burst):
+		_end_attack()
+		return
+	telegraph.visible = true
+	telegraph.set_progress(burst.age_ticks / maxf(burst.warn_ticks, 1.0), burst.seconds_to_strike() <= tuning.cue_seconds)
+	presence.fill_burst(burst, burst.age_ticks / maxf(burst.warn_ticks, 1.0))
+	if burst.phase != AshGardenLowArc.Phase.WARN:
+		burst.auto_step = true  # it fades by itself while she moves on
+		_burst_fired = true
+		telegraph.visible = false
+		_leave_point_blank()
+
+## An Issen answering the burst: the attack behind it never comes, she is open as after a sweep, and that attack is
+## still her next one. Kane's blade can still be on its way when the burst goes off, so this also covers the hop, which
+## she finishes first.
+func _cut_burst() -> void:
+	if _burst_cut:
+		return
+	_burst_cut = true
+	telegraph.visible = false
+	if auto_attack:
+		_next = maxi(_next - 1, 0)
+	if state == State.BURST:
+		if is_instance_valid(burst):
+			burst.cancel()
+		burst = null
+		_enter(State.RECOVERY)
+
+## The hop, unless Kane has already left her that much room or nowhere will do.
+func _leave_point_blank() -> void:
+	var at: Variant = _player_position()
+	if at == null:
+		_end_attack()
+		return
+	var to_kane := Vector2((at as Vector3).x - global_position.x, (at as Vector3).z - global_position.z)
+	var spot := _hop_spot(at as Vector3) if to_kane.length() < tuning.hop_distance_m else Vector3.INF
+	if not spot.is_finite():
+		_open_attack()
+		return
+	state = State.HOP
+	_ticks = 0.0
+	_hop_from = global_position
+	_hop_to = spot
+	if not _burst_fired:  # the spent disc marks the spot; a ring of dust inside it reads as a target
+		presence.dust(get_parent(), _hop_from)
+
+## The attack itself, aimed from where she now stands.
+func _open_attack() -> void:
 	state = State.WINDUP
 	_ticks = 0.0
-	_walked = 0.0
 	_shots = 0
 	_face_player()
-	match p_name:
+	match attack:
 		&"low_arc":
 			_arcs += 1
 			_returning = _arcs >= 2
@@ -178,8 +267,77 @@ func perform(p_name: StringName) -> bool:
 				_add_lane(_nock(signf(degrees) * tuning.volley_nock_spread_m), dir)
 		&"still_zone":
 			_start_zone()
-	attack_started.emit(p_name)
+
+## Where a hop from here would land, INF when nowhere will do: straight back, else turned toward the open side, else
+## over Kane.
+func _hop_spot(kane: Vector3) -> Vector3:
+	var away := global_position - kane
+	away.y = 0.0
+	if away.length() < 0.05:
+		away = _arena_center - kane
+		away.y = 0.0
+	away = AshGardenShape.flat_dir(away)
+	for turn in tuning.hop_turns_degrees:
+		var spots: Array[Vector3] = []
+		for side: float in [1.0, -1.0]:
+			var spot := kane + away.rotated(Vector3.UP, deg_to_rad(turn * side)) * tuning.hop_distance_m
+			spot.y = global_position.y
+			spots.append(spot)
+		if spots[1].distance_squared_to(_arena_center) < spots[0].distance_squared_to(_arena_center):
+			spots.reverse()
+		for spot in spots:
+			if _on_floor_area(spot) and _way_clear(global_position, spot):
+				return spot
+	return Vector3.INF
+
+func _on_floor_area(spot: Vector3) -> bool:
+	var reach := tuning.arena_half_m - tuning.hop_wall_margin_m
+	if absf(spot.x - _arena_center.x) > reach or absf(spot.z - _arena_center.z) > reach:
+		return false
+	return _arena_radius <= 0.0 or (absf(spot.x) <= _arena_radius and absf(spot.z) <= _arena_radius)
+
+## Floor under the landing, and no wall or prop across the way or within the margin past it.
+func _way_clear(from: Vector3, to: Vector3) -> bool:
+	if _probe(to + Vector3.UP * 0.46, to + Vector3.DOWN * 0.51).is_empty():
+		return false
+	var dir := AshGardenShape.flat_dir(to - from)
+	var side := dir.cross(Vector3.UP)
+	for offset: float in [-HOP_HALF_WIDTH_M, 0.0, HOP_HALF_WIDTH_M]:
+		var start := from + side * offset + Vector3.UP * CHEST_M
+		var end := to + side * offset + dir * tuning.hop_wall_margin_m + Vector3.UP * CHEST_M
+		if not _probe(start, end).is_empty():
+			return false
 	return true
+
+## The first piece of static geometry on the segment, {} if none. Bodies that move (Kane, enemies) are passed.
+func _probe(from: Vector3, to: Vector3) -> Dictionary:
+	var passed: Array[RID] = []
+	for attempt in PROBE_RETRIES:
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, passed))
+		if hit.is_empty() or hit.collider is StaticBody3D:
+			return hit
+		passed.append(hit.rid)
+	return {}
+
+func _hop(delta: float) -> void:
+	var at: Variant = _player_position()
+	if at == null:
+		_end_attack()
+		return
+	var share := clampf(_ticks / tuning.hop_ticks, 0.0, 1.0)
+	global_position = _hop_from.lerp(_hop_to, smoothstep(0.0, 1.0, share))
+	var to := (at as Vector3) - global_position
+	to.y = 0.0
+	AshEnemyMotion.face(self, AshGardenShape.flat_dir(to), delta, tuning.turn_rate)
+	_pose = &"hop"
+	if AshGardenClock.reached(_ticks, tuning.hop_ticks):
+		global_position = _hop_to
+		presence.dust(get_parent(), _hop_to)
+		_pose = &"idle"
+		if _burst_cut:
+			_enter(State.RECOVERY)
+		else:
+			_open_attack()
 
 ## Turn to Kane where Kane stands now. What is aimed from here stays aimed here.
 func _face_player() -> void:
@@ -191,6 +349,8 @@ func _start_sweep(warn_ticks: float) -> void:
 	_ticks = 0.0
 	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_ticks)
 	arc.auto_step = false
+	if _sweeping_back:
+		presence.mark_return(arc, tuning.low_arc)
 
 ## Her entry: she speaks, and one arrow flies at Kane, stops short of Kane's face and hangs. She waits with it, then fights.
 func begin() -> void:
@@ -239,6 +399,9 @@ func _clear_hazards() -> void:
 	if is_instance_valid(arc):
 		arc.cancel()
 	arc = null
+	if is_instance_valid(burst):
+		burst.cancel()
+	burst = null
 	if is_instance_valid(_spent_arc):
 		_spent_arc.cancel()
 	_spent_arc = null
@@ -273,6 +436,7 @@ func _end_attack() -> void:
 		_ticks = 0.0
 	_rest = 0.0
 	_clear_previews()
+	_land()
 	telegraph.visible = false
 	if finished != &"":
 		attack_finished.emit(finished)
@@ -346,9 +510,15 @@ func _physics_process(delta: float) -> void:
 	_prune()
 	if is_instance_valid(arc):
 		arc.step(delta)
+	if is_instance_valid(burst) and not burst.auto_step:
+		burst.step(delta)
 	if is_entering():
 		_entry(step_ticks)
 	match state:
+		State.BURST:
+			_burst_windup()
+		State.HOP:
+			_hop(delta)
 		State.IDLE:
 			_idle(delta, step_ticks)
 		State.WINDUP:
@@ -465,6 +635,7 @@ func _windup() -> void:
 			telegraph.set_progress(arc.age_ticks / maxf(arc.warn_ticks, 1.0), cue)
 			if arc.phase != AshGardenLowArc.Phase.WARN:
 				telegraph.set_strike()
+				presence.clear_return_mark(arc)
 				if _returning and not _sweeping_back and _player_position() != null:
 					_sweeping_back = true
 					_spent_arc = arc
@@ -502,7 +673,10 @@ func _firing() -> void:
 
 func _recovery() -> void:
 	var length := tuning.return_recovery_ticks if _returning else tuning.arc_recovery_ticks
-	if attack == &"low_arc":
+	if _burst_cut:
+		length = tuning.arc_recovery_ticks
+		_pose = &"recover"
+	elif attack == &"low_arc":
 		var swing := &"arc_swing_back" if _sweeping_back else &"arc_swing"
 		_pose = swing if _ticks < SWING_TICKS else &"recover"
 	else:
@@ -530,7 +704,19 @@ func _present() -> void:
 			progress = _ticks / tuning.volley_draw_ticks if state == State.WINDUP else 1.0
 		&"cast":
 			progress = _ticks / tuning.zone.warn_ticks
+		&"hop":
+			progress = _ticks / tuning.hop_ticks
+		&"burst":
+			progress = burst.age_ticks / maxf(burst.warn_ticks, 1.0) if is_instance_valid(burst) else 1.0
 	body.present(_pose, progress)
+	if state == State.HOP:
+		($Body as Node3D).position.y = sin(PI * clampf(progress, 0.0, 1.0)) * tuning.hop_height_m
+	else:
+		_land()
+
+## The model back on the floor (a hop may be cut short by a gate, the end or a retry).
+func _land() -> void:
+	($Body as Node3D).position.y = 0.0
 
 # ---- the volleys -------------------------------------------------------------
 
@@ -606,15 +792,20 @@ func _player_position() -> Variant:
 
 func get_threat() -> Dictionary:
 	var out := {"threatening": false, "seconds_to_strike": -1.0, "in_cue": false, "unblockable": false, "position": global_position}
-	if state == State.WINDUP and attack == &"low_arc" and is_instance_valid(arc):
-		var seconds := arc.seconds_to_strike()
+	var coming: AshGardenLowArc = null
+	if state == State.BURST:
+		coming = burst
+	elif state == State.WINDUP and attack == &"low_arc":
+		coming = arc
+	if is_instance_valid(coming):
+		var seconds := coming.seconds_to_strike()
 		out["threatening"] = seconds >= 0.0
 		out["seconds_to_strike"] = seconds
 		out["in_cue"] = seconds >= 0.0 and seconds <= tuning.cue_seconds
 	return out
 
-## Either Issen cuts a sweep short (return included); a Deflect clears the whole volley. A gate or the end that the
-## blow itself brings keeps its own state.
+## Either Issen cuts a sweep short (return included) or the burst; a Deflect clears the whole volley. A gate or the end
+## that the blow itself brings keeps its own state.
 func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	if receiver.has_pending_reactions():
 		receiver.drain_reactions(_on_hit)
@@ -622,7 +813,11 @@ func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 		return {"killed": false, "posture_broken": false}
 	receiver.drain_reactions(_on_hit)
 	if state != State.SUBDUED and state != State.GATE:
-		if attack == &"low_arc" and state == State.WINDUP:
+		if state == State.BURST or (state == State.HOP and _burst_fired and kind != "deflect"):
+			_cut_burst()
+			if kind == "deflect":
+				clear_volley()
+		elif attack == &"low_arc" and state == State.WINDUP:
 			if is_instance_valid(arc):
 				arc.cancel()
 			telegraph.visible = false

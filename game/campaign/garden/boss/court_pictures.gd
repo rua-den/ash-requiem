@@ -34,6 +34,8 @@ func _run() -> void:
 	_stand(Vector2(1.5, 1.0), Vector2(-4.0, -1.0))
 	await _entry()
 	await _phase_one()
+	await _burst()
+	await _hops()
 	await _gate("04_gate1", &"held_arrows")
 	await _phase_two()
 	await _gate("08_gate2", &"still_zone")
@@ -107,6 +109,40 @@ func _phase_one() -> void:
 	await _frames(18)
 	await _shot("03_p1_return_sweep")
 	await _until(func() -> bool: return _boss.state == AshGardenKagari.State.IDLE)
+
+
+## The point-blank burst: warning just up, nearly full, and struck.
+func _burst() -> void:
+	_stand(Vector2(0.5, 0.5), Vector2(-0.3, 0.2))
+	await _frames(30)
+	_stand(Vector2(0.5, 0.5), Vector2(-0.3, 0.2))
+	await _frames(2)
+	_boss.perform(&"low_arc")
+	await _frames(10)
+	await _shot("19_burst_warning_early")
+	await _frames(30)
+	await _shot("20_burst_warning_late")
+	await _until(func() -> bool: return _boss.state != AshGardenKagari.State.BURST)
+	await _frames(1)
+	await _shot("21_burst_strike")
+	await _until(func() -> bool: return _boss.state == AshGardenKagari.State.IDLE)
+
+
+## Crowded in the open (she hops straight back), then pinned in a corner (she goes over or around Kane).
+func _hops() -> void:
+	for spec: Array in [["15_hop_open", Vector2(0.5, 0.5), Vector2(-0.3, 0.2)], ["17_hop_corner", Vector2(0.0, -14.4), Vector2(0.0, -15.3)]]:
+		_stand(spec[1], spec[2])
+		await _frames(30)
+		_stand(spec[1], spec[2])
+		await _frames(2)
+		_boss.perform(&"low_arc")
+		await _until(func() -> bool: return _boss.state == AshGardenKagari.State.HOP)
+		await _frames(9)
+		await _shot(spec[0])
+		await _until(func() -> bool: return _boss.state == AshGardenKagari.State.WINDUP)
+		await _frames(20)
+		await _shot(spec[0] + "_landed")
+		await _until(func() -> bool: return _boss.state == AshGardenKagari.State.IDLE)
 
 
 func _gate(file: String, signature: StringName) -> void:

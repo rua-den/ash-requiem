@@ -1,12 +1,26 @@
-[gd_resource type="Resource" script_class="AshGardenKagariTuning" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AshGardenKagariTuning" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/campaign/garden/boss/kagari_tuning.gd" id="1_tuning"]
 [ext_resource type="Resource" path="res://game/campaign/garden/rules/low_arc_boss.tres" id="2_arc"]
 [ext_resource type="Resource" path="res://game/campaign/garden/rules/held_arrow.tres" id="3_arrow"]
 [ext_resource type="Resource" path="res://game/campaign/garden/rules/still_zone_boss.tres" id="4_zone"]
 
+[ext_resource type="Script" path="res://game/campaign/garden/rules/low_arc_def.gd" id="5_arc_def"]
+
+[sub_resource type="Resource" id="burst"]
+script = ExtResource("5_arc_def")
+inner_radius_m = 0.0
+outer_radius_m = 2.0
+angle_degrees = 360.0
+damage = 16.0
+warn_ticks = 48.0
+clear_height_m = 0.3
+linger_ticks = 12.0
+attack_tag = "garden_burst"
+
 [resource]
 script = ExtResource("1_tuning")
 low_arc = ExtResource("2_arc")
 arrow = ExtResource("3_arrow")
 zone = ExtResource("4_zone")
+burst = SubResource("burst")
