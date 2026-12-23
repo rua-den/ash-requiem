@@ -99,6 +99,31 @@ func _run() -> void:
 		seen[k] = true
 	_check(unique, "all key bindings unique after loading a duplicated file")
 
+	# Hand-edited values: a bad binding falls back alone, the good ones survive.
+	for bad_pad: Variant in ["b00", "b0x", "b", "b-1", "b999", [1]]:
+		InputSettings.reset_to_defaults()
+		_write_cfg({"jump": KEY_X}, {"guard": bad_pad, "heavy_attack": "b12"})
+		InputSettings.apply_saved()
+		_check(InputSettings.current_pad("guard") == "b9" and InputSettings.current_pad("heavy_attack") == "b12" and InputSettings.get_binding_text("jump") == "X", "bad pad value %s -> default alone" % str(bad_pad))
+	InputSettings.reset_to_defaults()
+	var attack_pad := InputSettings.current_pad("attack")
+	_write_cfg({}, {"guard": attack_pad.replace("b", "b0")})
+	InputSettings.apply_saved()
+	_check(InputSettings.current_pad("guard") == "b9" and InputSettings.current_pad("attack") == attack_pad, "aliased pad id cannot share a button")
+	var launcher_events := InputMap.action_get_events("launcher").size()
+	_write_cfg({}, {"launcher": "b12"})
+	InputSettings.apply_saved()
+	_check(InputMap.action_get_events("launcher").size() == launcher_events, "a fixed trigger action takes no saved button")
+	for bad_key: Variant in [[1], "abc", -5, 1.5, true]:
+		InputSettings.reset_to_defaults()
+		_check(InputSettings.set_binding("attack", KEY_Y) == "", "rebind before bad value")
+		_write_cfg({"attack": bad_key, "jump": KEY_X}, {})
+		InputSettings.apply_saved()
+		_check(InputSettings.get_binding_text("attack") == "J" and InputSettings.get_binding_text("jump") == "X", "bad key value %s -> default alone" % str(bad_key))
+	_write_cfg({"attack": str(KEY_Y)}, {})
+	InputSettings.apply_saved()
+	_check(InputSettings.get_binding_text("attack") == "Y", "a numeric string key still loads")
+
 	InputSettings.reset_to_defaults()
 	if FileAccess.file_exists(InputSettings.config_path):
 		DirAccess.remove_absolute(cfg_abs)
