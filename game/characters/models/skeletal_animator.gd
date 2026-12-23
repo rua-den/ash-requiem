@@ -315,6 +315,7 @@ func _try_launcher(label: String, idle_clip: String) -> bool:
 		return false
 	if pose_layer == null:
 		return false
+	pose_layer.leg_target = 0.0 # the early return skips _drive_legs: a walking stride must not stay frozen under the pose
 	var runner: ActionRunner = _player.get("action_runner") as ActionRunner
 	if runner == null or runner.current_action == null:
 		return false
