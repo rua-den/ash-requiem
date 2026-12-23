@@ -284,7 +284,7 @@ func _edge_spots() -> Array[Vector3]:
 		var z1: float = deck.z1 + 0.5
 		for side: Array in [[Vector2(x0, z0), Vector2(x1, z0), Vector2(0, 1)], [Vector2(x0, z1), Vector2(x1, z1), Vector2(0, -1)],
 				[Vector2(x0, z0), Vector2(x0, z1), Vector2(-1, 0)], [Vector2(x1, z0), Vector2(x1, z1), Vector2(1, 0)]]:
-			var count: int = ceili((side[0] as Vector2).distance_to(side[1]) / 1.5)
+			var count: int = ceili((side[0] as Vector2).distance_to(side[1]) / 2.0)
 			for part: int in count + 1:
 				var at: Vector2 = (side[0] as Vector2).lerp(side[1], float(part) / maxf(count, 1))
 				var y: float = _deck_height(deck, at.y)
