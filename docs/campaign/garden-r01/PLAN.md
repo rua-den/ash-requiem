@@ -111,7 +111,7 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 | G2 save | run, kho, dữ liệu nhóm của Vườn | `garden/logic/` | | tắt và mở lại ở mọi mốc; ghi lỗi thì lùi nguyên vẹn; save Veyr không đổi byte | xong |
 | G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | xong |
 | G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | xong |
-| G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | đang chạy |
+| G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | có code trên nhánh, dừng giữa chừng, chưa kiểm; xem NEXT_SESSION |
 | G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | Chainbearer xong; nhóm quái chờ G5 |
 | G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | xong |
 | G8 hình | sàn, vườn, nước và hoa đứng yên | `garden/art/` | G4, ảnh thử | số lệnh vẽ không quá map Veyr nặng nhất 10% | xong; còn viền cho đường tên |

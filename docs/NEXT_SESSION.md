@@ -1,19 +1,35 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23, 23:05, cuối phiên local. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
-1. Mọi việc ngày 23/12 của phiên cloud đã vào `main` (`fde35c1`, khớp với GitHub). Làm tiếp từ `main` local, lane cũng tách từ đó. Nhánh `claude/modest-shannon-cd7j37` không còn dùng.
+1. Làm tiếp từ `main` **local**. GitHub vẫn ở `fde35c1`, toàn bộ việc tối 23/12 chưa push. Lane tách từ `main` local. Mọi lane của phiên trước đã dừng.
 2. Nếu `docs/playtests/` có log mới hơn 2026-12-23 16:48 thì đọc trước khi hỏi.
 3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
 4. Làm theo mục "Việc kế tiếp".
 
-## Phiên local tối 23/12, mốc đã kiểm `ad75b7d`
-Trên `main` local, chưa push. Test 187/187, validator OK, build Windows và mở exe headless sạch (chạy trên Windows), review không có lỗi chặn. Chưa ai chơi tay.
-- **Đã merge:** né đúng tầm cho mọi nhân vật (H), dáng và màu quái (4b), save của Vườn (G2), ba luật và Kagari thử nghiệm (G1), hai map thô và đài phun (G4).
-- **Đang chạy, mỗi lane một worktree trong `.claude/worktrees/`:** G3 nối chương, G6a Chainbearer, G7 boss, lane sửa ghi save lỗi hai lần liền. Trạng thái từng lane nằm ở bảng trong [Garden R01](campaign/garden-r01/PLAN.md). Phiên đứt thì xem commit trong các worktree đó trước khi làm lại.
-- **Sau đó:** G5 khi có G3; 6a khi có chỗ; 5a sau G3.
-- **Chờ chủ dự án:** cỡ đầu xương (đang để 1,0), và có sửa các đòn của găng, song đao bị chặn ở 8 m/s không (`BL-speedcap`). Ảnh ở `.agent-work/previews/`: `enemy-looks-4b`, `garden-g1`, `garden-g4`.
+## Phiên local tối 23/12: làm tiếp từ đây
+**Mốc kiểm đầy đủ gần nhất là `ad75b7d`:** test 187/187, review không có lỗi chặn, build Windows và mở exe headless sạch. Mọi thứ merge sau mốc đó mới chỉ chạy smoke liên quan và validator (đều đạt), **chưa** có full suite, review hay build mới. File trong `build/` là bản của `ad75b7d`. Chưa ai chơi tay.
+
+**Đã merge sau `ad75b7d`:** sửa ghi save lỗi hai lần liền, Chainbearer, G3 nối chương, G7 boss Kagari ba phase, 6a bảy dáng lính xương, G8 hình hai map. Vườn vẫn khóa (`CampaignBook.GARDEN_OPEN = false`).
+
+**Còn dở:**
+- **G5 route, chưa merge.** Nhánh `worktree-agent-a294d52cd2fc84093`, `4a08f833`, worktree sạch, đã có `main` tới `543957bc`. Có `garden/route/`, hai map, `garden_route_smoke`, bot ở `tests/tools/garden_bot/`; commit cuối gắn hình G8. Lane bị dừng trước khi báo cáo, nên **chưa rõ** smoke và bot có đạt không, đã dùng boss thật chưa, dựng lại map có gắn lại hình không. Đọc diff và chạy lại trước khi merge.
+- **Viền sáng cho vùng nguy hiểm, chưa có code.** Bỏ màu đi thì đường tên mất hẳn vào nền, vệt cung chỉ còn viền giống khe gạch (`.agent-work/previews/garden-g8/grey/09_rules.png`). Thêm viền sáng mảnh cho đường tên, vệt cung và vòng nổ, trong `garden/rules/`. Không đổi vùng trúng đòn hay thời gian, không giống viền kem dày của vùng tĩnh. Dùng được worktree `agent-a00fe8004f2537680`.
+
+**Thứ tự tiếp theo:**
+1. Kiểm và merge G5; làm viền sáng (hai việc không đụng file nhau).
+2. Full suite, một `ash-review` chỉ đọc cho `ad75b7d..main`, build Windows.
+3. G9 hồi sinh và phần nhóm quái của G6 (cần G5), 5a Endless theo màn (đã đủ điều kiện), rồi 5b đo lại bot.
+4. G10: mở cờ, bot chơi từ đầu tới cuối, và giảm thời gian smoke Vườn. Trần là 120 giây cộng dồn; lần đo gần nhất 8 smoke đã khoảng 123 giây, chưa tính smoke hình và route.
+
+**Chờ chủ dự án** (việc khác vẫn chạy):
+- Đòn nổ khi đứng sát Kagari là điều phối tự thêm, ngoài plan. Tắt bằng `burst_enabled = false` trong `boss/kagari_tuning.tres`. Số bot ở [Garden R01](campaign/garden-r01/PLAN.md).
+- Có sửa các đòn của găng, song đao bị chặn ở 8 m/s không (`BL-speedcap`). Đề xuất: sửa, nhưng điểm và kỷ lục cũ không còn so được.
+- Cỡ đầu xương, đang để 1,0 (đề xuất giữ).
+- Xem ảnh trong `.agent-work/previews/`: `garden-g7`, `garden-g8`, `grunt-looks-6a`, `enemy-looks-4b`. Ảnh `garden-g8` chụp trước khi bỏ glow và ambient occlusion.
+
+**Worktree đã merge xong, còn để lại:** `agent-a2b78dcbb8e32c073` (6a), `agent-a84858eb158a1041e` (G8; script đo hiệu năng chưa commit ở `.agent-work/tmp/measure.gd`). `agent-a7b11b780fa4044d7` và `agent-aa479baac06c23d9d` có từ trước phiên này.
 
 ## Đang ở đâu
 - P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, và Campaign tới hết màn Kagari theo lệnh mới 23/12.
