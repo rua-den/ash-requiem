@@ -1,0 +1,15 @@
+class_name AshGardenZoneDef
+extends Resource
+## "Vùng tĩnh": a circle of stilled time. The rim shows first, then holds projectiles that reach it and slows ordinary
+## enemies inside, then cracks and lets everything go. It never slows or holds Kane.
+
+@export var radius_m := 5.0
+@export var warn_ticks := 48.0
+@export var active_ticks := 180.0
+## Held projectiles blink for the whole crack and fly when it ends.
+@export var crack_ticks := 45.0
+@export var enemy_speed_scale := 0.5
+## Most projectiles held at once; one more is snuffed at the rim. Two for ordinary fights: at most two shots come back.
+@export var max_held := 2
+## Width of the yellow way out, 0 for none. The boss aims no lane through it.
+@export var gap_degrees := 0.0
