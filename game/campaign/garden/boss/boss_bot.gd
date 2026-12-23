@@ -112,7 +112,7 @@ func _fight(value: int) -> Dictionary:
 	_player.damaged.connect(_on_damaged)
 	_boss.hit_taken.connect(_on_boss_hit)
 	_boss.phase_changed.connect(func(_phase: int) -> void: _phase_at.append(snappedf(_tick / 60.0, 0.1)))
-	_boss.attack_started.connect(func(attack: StringName) -> void: _attacks.append("%s@%.1f" % [attack, _tick / 60.0]))
+	_boss.attack_started.connect(func(attack: StringName) -> void: _attacks.append("%s%s@%.1f" % ["hop+" if _boss.state == AshGardenKagari.State.HOP else "", attack, _tick / 60.0]))
 	_boss.begin()
 	while _tick < LIMIT_TICKS and not _boss.is_dead() and not _player.is_dead():
 		_watch()

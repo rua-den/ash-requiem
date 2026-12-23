@@ -7,7 +7,7 @@ extends Node3D
 const PETAL := Color(0.9, 0.55, 0.64)
 const DROP := Color(0.62, 0.78, 0.84, 0.75)
 const SPEAKER := "KAGARI"
-const DUST := Color(0.93, 0.86, 0.76, 0.85)
+const DUST := Color(0.74, 0.62, 0.52, 0.6)
 const DUST_TICKS := 18.0
 const RETURN_MARK := &"ReturnMark"
 
@@ -58,10 +58,10 @@ func show_ring(on: bool) -> void:
 func ring_visible() -> bool:
 	return _ring != null and _ring.visible
 
-## A pale ring spreading on the floor where she leaves it or comes down.
+## A faint, small ring of floor dust where she takes off or comes down; small and dull so it is not read as a marker.
 func dust(parent: Node, at: Vector3) -> void:
 	var mat := AshGardenShape.material(DUST, 5)
-	var ring := AshGardenShape.instance(AshGardenShape.band_mesh(0.42, 0.62, 0.0, 360.0), mat)
+	var ring := AshGardenShape.instance(AshGardenShape.band_mesh(0.2, 0.42, 0.0, 360.0), mat)
 	ring.name = "HopDust"
 	parent.add_child(ring)
 	ring.global_position = at + Vector3.UP * 0.05
