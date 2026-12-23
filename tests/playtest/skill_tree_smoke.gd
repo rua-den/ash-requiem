@@ -302,6 +302,13 @@ func _run() -> void:
 		"[skills]\nversion=1\ncinders=5\nunlocked=[1,2]\nmastery_xp={}\npresets={}\n",
 		"[skills]\nversion=1\ncinders=5\nunlocked={ \"edge_honed_edge\": 3 }\nmastery_xp={}\npresets={}\n",
 		"[skills]\nversion=1\ncinders=-5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=\"1\"\ncinders=5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=[1]\ncinders=5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion={}\ncinders=5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=true\ncinders=5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\ncinders=5\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=1\nunlocked={}\nmastery_xp={}\npresets={}\n",
+		"[skills]\nversion=1\ncinders=5\nunlocked={}\nmastery_xp={ \"edge\": \"9\" }\npresets={}\n",
 		"",
 	]
 	for text in bad_texts:
@@ -309,7 +316,7 @@ func _run() -> void:
 		f.store_string(text)
 		f.close()
 		var empty := SkillProfile.load_profile()
-		_check(empty.cinders == 0 and empty.unlocked.is_empty() and empty.mastery_xp.is_empty() and empty.presets.is_empty(), "corrupt file loads empty: %s" % text.substr(0, 28).replace("\n", " "))
+		_check(empty != null and empty.cinders == 0 and empty.unlocked.is_empty() and empty.mastery_xp.is_empty() and empty.presets.is_empty(), "corrupt file loads empty: %s" % text.substr(0, 28).replace("\n", " "))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
 	_check(SkillProfile.load_profile().cinders == 0, "missing file loads empty")
 	var cheat := FileAccess.open(TMP, FileAccess.WRITE)
@@ -317,6 +324,56 @@ func _run() -> void:
 	cheat.close()
 	_check(SkillProfile.load_profile().unlocked.is_empty(), "hand-edited unreachable nodes are dropped on load")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
+	# --- a malformed preset is dropped alone; the rest of the profile survives
+	var good := "{ \"edge_honed_edge\": \"\" }"
+	var kept := "\"nokori\": { \"1\": %s }" % good
+	# [presets text, expected presets after load]
+	var sound := {"nokori": {"1": {"edge_honed_edge": ""}}}
+	var both := {"nokori": {"1": {"edge_honed_edge": ""}}, "warden": {"1": {"edge_honed_edge": ""}}}
+	var cases: Array = [
+		["3", {}],
+		["[1]", {}],
+		["{ \"warden\": 3, %s }" % kept, sound],
+		["{ 7: { \"0\": %s }, %s }" % [good, kept], sound],
+		["{ \"warden\": { \"0\": [1], \"1\": %s }, %s }" % [good, kept], both],
+		["{ \"warden\": { \"0\": { \"edge_honed_edge\": 3 }, \"1\": %s }, %s }" % [good, kept], both],
+		["{ \"warden\": { \"0\": { 3: \"\" }, \"1\": %s }, %s }" % [good, kept], both],
+		["{ \"warden\": { 0: %s, \"1\": %s }, %s }" % [good, good, kept], both],
+	]
+	for i in cases.size():
+		var text := "[skills]\nversion=1\ncinders=5\nunlocked=%s\nmastery_xp={ \"edge\": 120 }\npresets=%s\n" % [good, cases[i][0]]
+		var backup := TMP + ".bak"
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(backup))
+		var file := FileAccess.open(TMP, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		var partial := SkillProfile.load_profile()
+		_check(partial.cinders == 5 and partial.unlocked == {"edge_honed_edge": ""} and partial.mastery_xp == {"edge": 120},
+			"bad preset %d keeps Cinders, unlocks and Mastery" % i)
+		_check(partial.presets == cases[i][1], "bad preset %d drops only the bad entry: %s" % [i, str(partial.presets)])
+		partial.respec(tree)
+		for character: StringName in [&"warden", &"nokori"]:
+			for slot in SkillProfile.PRESET_SLOTS:
+				partial.load_preset(character, slot, tree)
+		_check(partial.save() == OK and FileAccess.get_file_as_string(backup) == text, "bad preset %d file is kept before the save drops it" % i)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(backup))
+		_check(partial.save() == OK and not FileAccess.file_exists(backup), "bad preset %d: the cleaned file needs no backup" % i)
+
+	# --- a damaged file is copied aside before a save replaces it
+	var backups: Array[String] = [TMP + ".bak", TMP + ".bak2", TMP + ".bak3"]
+	for path: String in [TMP] + backups:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_check(profile.save() == OK and profile.save() == OK and not FileAccess.file_exists(backups[0]), "saving over a good file makes no backup")
+	var damaged: Array[String] = ["not a config ][", "[skills]\nversion=99\ncinders=5\n"]
+	for i in damaged.size():
+		var broken := FileAccess.open(TMP, FileAccess.WRITE)
+		broken.store_string(damaged[i])
+		broken.close()
+		_check(profile.save() == OK and SkillProfile.load_profile().cinders == profile.cinders, "save replaces damaged file %d" % i)
+		_check(FileAccess.get_file_as_string(backups[i]) == damaged[i], "damaged file %d is kept beside it" % i)
+	_check(FileAccess.get_file_as_string(backups[0]) == damaged[0] and not FileAccess.file_exists(backups[2]), "earlier backup is not overwritten")
+	for path: String in [TMP] + backups:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	SkillProfile.config_path = saved_path
 	# the real file is guarded in test mode
 	var blocked_before := UserConfig.blocked_count
