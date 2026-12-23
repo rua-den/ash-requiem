@@ -173,6 +173,7 @@ func _play() -> void:
 		"gained": snappedf(_meter.totals["gained"], 0.1), "lost": snappedf(_meter.totals["lost"], 0.1),
 		"decayed": snappedf(_meter.totals["decayed"], 0.1),
 		"gained_per_min": snappedf(_meter.totals["gained"] / minutes, 0.1),
+		"scoring_events": _meter.scoring_events, "looped_events": _meter.looped_events,
 		"gained_by_event": _meter.gained_by_event, "gained_by_move": _meter.gained_by_move,
 		"hitless": {"rank_share": hitless_share, "peak_rank": names[hitless_peak],
 			"final_rank": _meter.hitless.rank_name(), "points_final": snappedf(_meter.hitless.points, 0.1),

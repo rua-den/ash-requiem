@@ -104,8 +104,8 @@ def table(rows: list[dict]) -> str:
         groups.setdefault(("+".join(row["weapons"]), row["habit"]), []).append(row)
     lines = ["BOT NUMBERS, NOT HUMAN PLAY. Median (min-max) over the seeds.", "",
              "| weapons | habit | n | win | sim s | waves s | hits taken | gained/min | % time S+SS | peak | final "
-             "| no-hit-penalty: % S+SS | Cinders | Mastery E/V/P |",
-             "|" + "---|" * 14]
+             "| no-hit-penalty: % S+SS | Cinders | Mastery E/V/P | % looped |",
+             "|" + "---|" * 15]
     for (weapons, habit), group in sorted(groups.items(), key=lambda g: (g[0][0], HABITS.index(g[0][1]))):
         high = [100 * (r["rank_share"]["S"] + r["rank_share"]["SS"]) for r in group]
         free = [100 * (r["hitless"]["rank_share"]["S"] + r["hitless"]["rank_share"]["SS"]) for r in group]
@@ -118,7 +118,8 @@ def table(rows: list[dict]) -> str:
             spread([r["sim_s"] for r in group]), waves, spread([r["hits_taken"] for r in group]),
             spread([r["gained_per_min"] for r in group]), spread(high),
             " ".join(r["peak_rank"] for r in group), " ".join(r["final_rank"] for r in group), spread(free),
-            spread([r["cinders"] for r in group]), mastery]) + " |")
+            spread([r["cinders"] for r in group]), mastery,
+            spread([100 * r["looped_events"] / max(r["scoring_events"], 1) for r in group], 1)]) + " |")
     lines += ["", "Varied / best single button, gained per minute (hit penalties are never part of 'gained'):", ""]
     for weapons in sorted({w for w, _ in groups}):
         medians = {h: statistics.median(r["gained_per_min"] for r in g) for (w, h), g in groups.items() if w == weapons}

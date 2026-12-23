@@ -91,7 +91,7 @@ func _scripted() -> void:
 	var meter := StyleMeter.new()
 	for i in 200:
 		meter.advance(10)
-		meter.record(&"hit", StringName("m%d" % (i % 5)), StringName("t%d" % i))
+		meter.record(&"hit", StringName("m%d" % (i % 7)), StringName("t%d" % i))
 	var top := meter.rank_index
 	meter.advance(MINUTES)
 	_check(top == SS and meter.rank_index == 0, "SS is gone after a minute of doing nothing (%.0f pts)" % meter.points)
@@ -106,6 +106,8 @@ func _loops() -> void:
 		"3-move chain": [&"a", &"b", &"c"],
 		"4-move chain": [&"a", &"b", &"c", &"d"],
 		"4-move chain, stutters": [&"a", &"b", &"b", &"c", &"d", &"a", &"b", &"c", &"c", &"d"],
+		"5-move chain": [&"a", &"b", &"c", &"d", &"e"],
+		"5-move chain, stutters": [&"a", &"b", &"b", &"c", &"d", &"e", &"a", &"b", &"c", &"c", &"d", &"e"],
 	}
 	for name: String in grinds:
 		var events: Array = []
@@ -117,6 +119,19 @@ func _loops() -> void:
 			_check(row.peak_index < S, "%s every %d ticks never reaches S (%s)" % [name, period, row.peak])
 			if period == 8:
 				_check(row.peak_index >= 2, "%s every %d ticks still earns rank B (%s)" % [name, period, row.peak])
+
+	# Six or seven moves in turn are longer than the chain memory: never a loop, and they still reach SS.
+	for count: int in [6, 7]:
+		for period: int in [8, 30]:
+			var varied := StyleMeter.new()
+			var looped := 0
+			var peak := 0
+			for i in MINUTES * 20 / period:
+				varied.advance(period)
+				var row := varied.record(&"hit", StringName("m%d" % (i % count)), StringName("t%d" % (i / 4)))
+				looped += int(float(row["loop"]) < 1.0)
+				peak = maxi(peak, varied.rank_index)
+			_check(looped == 0 and peak == SS, "%d moves in turn every %d ticks never loop and reach SS (%d looped, peak %d)" % [count, period, looped, peak])
 
 	# An earned top rank is lost by grinding, even on fresh targets, and the banking meter agrees.
 	var base := StyleConfig.new()
@@ -294,12 +309,12 @@ func _drive(pattern: String, tick: int) -> void:
 				if phase % 10 == 0:
 					_tap(KEY_K)
 			elif phase == 130:
-				_tap(KEY_O)
-			elif phase == 133:
-				_tap(KEY_SPACE)
-			elif phase == 160 or phase == 172:
+				_key(KEY_O, true)  # held, so the launcher carries the follow jump; a tap never lifts anyone
+			elif phase == 158:
+				_key(KEY_O, false)
+			elif phase == 172 or phase == 184 or phase == 196:
 				_tap(KEY_J)
-			elif phase == 186:
+			elif phase == 210:
 				_tap(KEY_I)
 
 

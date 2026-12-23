@@ -67,7 +67,7 @@ extends Resource
 ## state until the next action, leaving the memory as it was. The memory is cleared by reset() and when idle decay
 ## returns the meter to the lowest rank.
 @export var loop_ignored_events: Array[StringName] = [&"kill"]
-@export var loop_transition_memory := 4
+@export var loop_transition_memory := 5
 @export var loop_window := 6
 @export var loop_matches := 5
 @export var loop_gain_scale := 0.4

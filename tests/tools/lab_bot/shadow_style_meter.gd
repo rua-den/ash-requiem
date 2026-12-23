@@ -8,6 +8,9 @@ var hitless := StyleMeter.new()
 var gained_by_event: Dictionary = {}
 ## Gains of hit events per move id.
 var gained_by_move: Dictionary = {}
+## Scoring events of the arena's meter, and how many of them the repeated-chain rule scaled down (loop < 1).
+var scoring_events := 0
+var looped_events := 0
 
 
 func advance(ticks: int = 1) -> void:
@@ -20,6 +23,8 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"",
 	if not config.penalty_weights.has(event):
 		hitless.record(event, move, target, attack)
 		if not row.is_empty():
+			scoring_events += 1
+			looped_events += int(float(row.get("loop", 1.0)) < 1.0)
 			var amount := float(row.get("delta", 0.0)) + float(row.get("route_bonus", 0.0))
 			gained_by_event[String(event)] = float(gained_by_event.get(String(event), 0.0)) + amount
 			if event == &"hit":
