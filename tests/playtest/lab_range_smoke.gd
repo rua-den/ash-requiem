@@ -276,7 +276,40 @@ func _run() -> void:
 		arena = await _enter_lab(menu)
 		_check(arena != null and arena.runner == null and VowRun.ids().is_empty()
 			and VowRun.picked.is_empty() and not SkillRuntime.active(), "fresh Lab cannot inherit challenge Vows or banking")
+		if arena != null:
+			menu = await _leave_for_menu(arena)
+			if menu != null:
+				await _challenge_from_menu(menu)
 	_quit_clean()
+
+## The scored run starts straight from the title screen, with no Lab visit first.
+func _challenge_from_menu(menu: Node) -> void:
+	await process_frame
+	await process_frame
+	var menu_id := menu.get_instance_id()
+	var entry: Button = null
+	for button: Button in menu.buttons:
+		if button.text == "3-WAVE CHALLENGE":
+			entry = button
+	var reached := await _cycle_focus_until(entry, KEY_S, 9)
+	_check(reached, "keyboard reaches 3-Wave Challenge on the main menu")
+	if not reached:
+		return
+	await _gui_key(KEY_ENTER)
+	_check(menu.character_select.visible and PlaytestSession.mode != PlaytestSession.Mode.LAB,
+		"main menu Challenge opens the fighter select")
+	await _gui_key(KEY_ENTER)
+	await _gui_key(KEY_ENTER)
+	_check(menu.loadout_picker.visible and menu.loadout_picker._vows.visible, "main menu Challenge offers the scored loadout")
+	if not menu.loadout_picker.visible:
+		return
+	await _gui_key(KEY_S)
+	await _gui_key(KEY_ENTER)
+	await _gui_key(KEY_ENTER)
+	var run := await _scene(PlaytestSession.ARENA_SCENE, menu_id)
+	_check(run != null and run.runner != null and not run.training and PlaytestSession.mode == PlaytestSession.Mode.PLAY
+		and not PlaytestSession.endless and not PlaytestSession.is_training() and SkillRuntime.active(),
+		"main menu Challenge starts the scored three-wave run")
 
 func _quit_clean() -> void:
 	paused = false
