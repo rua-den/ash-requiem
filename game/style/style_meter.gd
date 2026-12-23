@@ -20,6 +20,14 @@ var _combo_event_tick := 0
 var _log: Array[Dictionary] = []
 var _farm: Dictionary = {}
 var _last_active_tick := -1000000
+## Repeated-chain state: the previous action, the last steps between actions and which of the last ones were
+## predictable.
+var _last_action: StringName = &""
+var _steps: Array[String] = []
+var _predicted: Array[bool] = []
+var _looping := false
+## Attacks already counted as an action: "move#instance" to the tick of the latest hit.
+var _attacks: Dictionary = {}
 ## Route kinds (ground / air / slam) hit during the current combo; the route bonus pays once per combo.
 var _route: Dictionary = {}
 var _route_paid := false
@@ -63,6 +71,7 @@ func reset() -> void:
 	_log.clear()
 	_farm.clear()
 	_last_active_tick = -1000000
+	_reset_loop()
 	_reset_route()
 
 func rank_name() -> String:
@@ -78,6 +87,11 @@ func advance(ticks: int = 1) -> void:
 			combo = 0
 			_reset_route()
 		var idle_ticks := tick - _last_event_tick
+		if _looping and points > _loop_ceiling():
+			var excess := minf(config.loop_drain_per_second / TICKS_PER_SECOND, points - _loop_ceiling())
+			points -= excess
+			totals["decayed"] += excess
+			rank_index = config.rank_index_for(points)
 		if points > 0.0 and idle_ticks > config.decay_grace_ticks:
 			var per_sec: float = config.decay_per_second_by_rank[mini(rank_index, config.decay_per_second_by_rank.size() - 1)]
 			if idle_ticks > config.idle_accel_ticks:
@@ -86,12 +100,15 @@ func advance(ticks: int = 1) -> void:
 			points -= drain
 			totals["decayed"] += drain
 			rank_index = config.rank_index_for(points)
+		if idle_ticks > config.decay_grace_ticks and rank_index == 0:
+			_reset_loop()
 
 ## Records one combat event and returns its breakdown row. `move` names the source attack for hits and kills;
-## `target` (optional) identifies the victim for farming protection.
-func record(event: StringName, move: StringName = &"", target: StringName = &"") -> Dictionary:
+## `target` (optional) identifies the victim for farming protection. `attack` (optional) is the attack instance, so
+## one swing through several enemies is one action; without it every event is its own action.
+func record(event: StringName, move: StringName = &"", target: StringName = &"", attack: int = 0) -> Dictionary:
 	if _banking_meter != null:
-		_banking_meter.record(event, move, target)
+		_banking_meter.record(event, move, target, attack)
 		_banking_peak_rank_index = maxi(_banking_peak_rank_index, _banking_meter.rank_index)
 	if config.penalty_weights.has(event):
 		return _penalize(event)
@@ -123,8 +140,13 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"")
 	var counter_kill := event == &"kill" and String(move).begins_with("issen_")
 	if config.active_events.has(event) and not counter_kill:
 		_last_active_tick = tick
-	var gained := base * novelty * variety * pressure * farm * issen
 	var precise := config.precision_events.has(event)
+	if precise:
+		_looping = false  # answering an attack is not repetition; the next repeated action is a loop again
+	elif not config.loop_ignored_events.has(event) and _is_new_attack(key, attack):
+		_note_action(key)
+	var loop := config.loop_gain_scale if _looping else 1.0
+	var gained := base * novelty * variety * pressure * farm * issen * loop
 	_apply_gain(gained, precise)
 	var route_bonus := _route_bonus(event, key)
 	if route_bonus > 0.0:
@@ -134,7 +156,7 @@ func record(event: StringName, move: StringName = &"", target: StringName = &"")
 	_combo_event_tick = tick
 	_last_event_tick = tick
 	var row := {"event": event, "move": key, "base": base, "novelty": novelty, "variety": variety,
-		"pressure": pressure, "farm": farm, "issen": issen, "precision": precise, "delta": gained}
+		"pressure": pressure, "farm": farm, "issen": issen, "loop": loop, "precision": precise, "delta": gained}
 	if route_bonus > 0.0:
 		row["route_bonus"] = route_bonus
 	return _log_row(row)
@@ -177,8 +199,49 @@ func _farm_factor(key: StringName, target: StringName) -> float:
 	_farm[id] = ticks
 	return factor
 
+## False for a further hit of an attack that was already counted. Instance numbers are per weapon, so the move id is
+## part of the identity and old entries expire.
+func _is_new_attack(key: StringName, attack: int) -> bool:
+	if attack <= 0:
+		return true
+	for id: String in _attacks.keys():
+		if tick - int(_attacks[id]) > config.loop_attack_memory_ticks:
+			_attacks.erase(id)
+	var attack_id := "%s#%d" % [key, attack]
+	var seen := _attacks.has(attack_id)
+	_attacks[attack_id] = tick
+	return not seen
+
+## Updates the repeated-chain state with one action.
+func _note_action(key: StringName) -> void:
+	if _last_action != &"":
+		# A move repeated straight away is predictable by itself and leaves the chain's steps as they were, so a
+		# mashed chain that stutters on one move is still the same chain.
+		var again := key == _last_action
+		var step := "%s>%s" % [_last_action, key]
+		_predicted.append(again or _steps.has(step))
+		while _predicted.size() > config.loop_window:
+			_predicted.pop_front()
+		if not again:
+			_steps.append(step)
+			while _steps.size() > config.loop_transition_memory:
+				_steps.pop_front()
+	_last_action = key
+	_looping = _predicted.count(true) >= config.loop_matches
+
+func _reset_loop() -> void:
+	_last_action = &""
+	_steps.clear()
+	_predicted.clear()
+	_attacks.clear()
+	_looping = false
+
+func _loop_ceiling() -> float:
+	return config.band_point(config.loop_rank_cap, config.loop_cap_fraction)
+
 func _apply_gain(amount: float, precise: bool) -> void:
-	points = minf(points + amount, config.max_points)
+	var ceiling := maxf(_loop_ceiling(), points) if _looping else config.max_points
+	points = minf(points + amount, minf(ceiling, config.max_points))
 	totals["gained"] += amount
 	if precise:
 		totals["precision"] += amount
@@ -197,7 +260,7 @@ func _penalize(event: StringName) -> Dictionary:
 	_reset_route()
 	_last_event_tick = tick
 	return _log_row({"event": event, "move": event, "base": float(config.penalty_weights[event]),
-		"novelty": 1.0, "variety": 1.0, "pressure": 1.0, "farm": 1.0, "issen": 1.0, "precision": false, "delta": points - before})
+		"novelty": 1.0, "variety": 1.0, "pressure": 1.0, "farm": 1.0, "issen": 1.0, "loop": 1.0, "precision": false, "delta": points - before})
 
 func _log_row(row: Dictionary) -> Dictionary:
 	row["tick"] = tick

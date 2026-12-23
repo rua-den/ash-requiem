@@ -8,7 +8,7 @@ Revision: `main` `b211a5d`.
 
 | Gate item | State | Basis |
 |---|---|---|
-| Repeated safe actions cannot optimally sustain high style | PARTIAL (measured) | `style_farming_smoke` (2026-12-23): one move scores below varied play and does not reach SS inside a minute, but a fast one-move grind on fresh targets does reach SS at 75 s (see below). Owner decision. |
+| Repeated safe actions cannot optimally sustain high style | PARTIAL (measured) | `style_farming_smoke` (2026-12-23): one move and chains of up to 4 moves stay at rank A or lower for 20 minutes on fresh targets (see below). Longer fixed rotations are not treated as repetition; no human session yet. |
 | Issen contributes strongly without rewarding passive waiting | PARTIAL (scripted) | `style_farming_smoke`: 3 min of only waiting peaks at rank C (Perfect Guard every 3 s), D (True Issen every 5 s) or B (True Issen plus its kill), against SS for varied play in 36 s. No human session compares the two. |
 | Effects preserve telegraph and target readability | NOT PROVEN | `readability_smoke` (telegraph "!" vs lock ring vs HP bar, damage-number separation, guard pose) and `enemy_fx_smoke` run with effects on; no eyes-on review with effects High. |
 | Second enemy creates a new spatial decision | PARTIAL | `caster_smoke` (behaviour), `caster_mixed_pressure_smoke` (mixed group, numbers below). No role-comparison review; the owner logs contain **no caster events**, so owner exposure is unproven. |
@@ -30,28 +30,30 @@ Revision: `main` `b211a5d`.
 
 ### Style farming (`style_farming_smoke`)
 
-Scripted StyleMeter streams, 3 minutes each, one event every 0.5 s unless stated:
+Loop rule (numbers in `StyleConfig`): a scoring action (one per attack however many enemies or hit windows it has; kills and precision events excluded) is predictable when it repeats the previous one, or when the step from the previous action to it is among the last 4 steps between different actions. With 5 of the last 6 predictable, play is a loop (one move, or a chain of up to 4 moves): gains are scaled by 0.65, they stop at 700 points (mid A) and points above that drain at 150 per second. A Perfect Guard or Issen is never scaled or capped and lifts the loop state until the next action. `reset()` and decay back to rank D clear the memory.
 
-| Stream | End points | Peak rank |
+Scripted StyleMeter streams, 3 minutes each, one event every 0.5 s:
+
+| Stream | End points before / after | Peak rank before / after |
 |---|---|---|
-| one move, one target | 139 | C |
-| one move, new target every 4 hits | 833 | A |
-| varied moves, dodge and kill | 1800 | SS (first at 36 s) |
-| only Perfect Guard every 3 s | 242 | C |
-| only True Issen every 5 s | 0 | D |
-| True Issen and its kill | 371 | B |
+| one move, one target | 139 / 99 | C / D |
+| one move, new target every 4 hits | 833 / 551 | A / A |
+| varied moves, dodge and kill | 1800 / 1800 | SS / SS (first at 36 s, unchanged) |
+| only Perfect Guard every 3 s | 242 / 242 | C / C |
+| only True Issen every 5 s | 0 / 0 | D / D |
+| True Issen and its kill | 371 / 371 | B / B |
 
-One move every 8 ticks on fresh targets for 20 minutes reaches SS, first at 75 s: nothing drains points while events keep arriving. SS drops to D within a minute of doing nothing.
+One move, one move with a dodge every fifth action, and chains of 2, 3 and 4 moves, every 8 or 30 ticks on fresh targets for 20 minutes: all end at 700, peak A. Before, one move every 8 ticks reached SS at 75 s. One move with a precision event every tenth action for 20 minutes ends at about 800 to 850 and never reaches S. An SS earned with varied play falls below S within ten seconds of grinding one move.
 
-Real player against passive grunts, 20 s per cell (points, peak):
+Real player against passive grunts, 20 s per cell (points, peak), before / after:
 
 | Weapon | Light mash | Heavy mash | Varied script | Varied / best mash |
 |---|---|---|---|---|
-| katana | 375, B | 134, C | 447, B | 1.19 |
-| gauntlets | 506, A | 139, C | 548, A | 1.08 |
-| bow | 249, C | 146, C | 488, B | 1.95 |
+| katana | 375 B / 300 B | 134 C / 117 C | 447 B / 447 B | 1.19 / 1.49 |
+| gauntlets | 506 A / 383 B | 139 C / 112 C | 548 A / 548 A | 1.08 / 1.43 |
+| bow | 249 C / 175 C | 146 C / 115 C | 488 B / 488 B | 1.95 / 2.79 |
 
-Light mashing is a chain of different moves, so novelty does not punish it much.
+Cinder banking reads the peak rank (S and SS pay 1.25, A pays 1.1, lower pays 1.0); the economy is not changed. A loop can now bank at most the A rate where a long grind could bank 1.25. A light-only gauntlet run of this length drops from 1.1 to 1.0.
 
 ### Caster with grunts (`caster_mixed_pressure_smoke`, 40 s each, player only walks)
 
@@ -66,7 +68,7 @@ Asserted: threats (strikes, aims, live bolts) stay within the token limit, no sh
 
 ### Open design questions (nothing changed)
 
-1. Should a one-move grind be able to reach SS at all (75 s in the worst script), and is 1.08 to 1.2 times Light mashing enough reward for varied play with Katana and Gauntlets?
+1. A fixed habit of up to 4 moves (for example three Lights and a Heavy, over and over) counts as a loop and stops at A. Confirm that in play.
 2. In the Lab, casters do not take a director token (only the campaign does). Is up to 3 or 4 simultaneous threats inside the contract's "bounded coordination"?
 3. A shot can start off screen (about 1 in 20 here). The contract asks for an indicator, audio cue, camera response or rule; none is tested.
 4. "Regression with presentation disabled" has no global off switch to test against (Effects has Low, Normal, High). Define what "disabled" means.

@@ -64,7 +64,7 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 	var target := &""
 	if enemy is Object and is_instance_valid(enemy):
 		target = StringName(str((enemy as Object).get_instance_id()))
-	_style.record(&"hit", StringName(move), target)
+	_style.record(&"hit", StringName(move), target, int(event.get("attack_instance", 0)))
 	_mastery.on_hit(move)
 	_stats.observe_style(_style.snapshot())
 
