@@ -64,7 +64,7 @@ Changing this statement requires a new owner-accepted scope ADR, synchronized ch
 
 ## Explicit non-goals before P7 PASS
 
-- open world, hub world, campaign, quests, dialogue, cinematics, or lore production;
+- open world, hub world, campaign, quests, dialogue, cinematics, or lore production (exception by the owner: the Veyr chapter, and the Garden up to the Kagari stage, [ADR-0028](adr/0028-campaign-to-the-kagari-stage.md));
 - loot rarity, inventory, crafting, shops, economy, permanent progression, or skill trees;
 - procedural runs or roguelite metaprogression;
 - multiplayer, network code, replay networking, co-op, or PvP;

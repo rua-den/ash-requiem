@@ -1,6 +1,6 @@
 # Khu vườn tĩnh lặng · Garden R01
 
-**Chủ dự án chốt 23/12/2026:** làm tiếp map mới từ cuối Veyr cho tới hết màn Kagari, có gì hỏng cứ sửa. Quyết định này thay câu "chưa mở nội dung mới trước P7" cho riêng phần này. Bốn advisor (màn chơi, boss và truyện, hình ảnh, kỹ thuật) đã mổ xẻ bản nháp; các chỗ lệch nhau do điều phối chốt.
+**Chủ dự án chốt 23/12/2026:** làm tiếp map mới từ cuối Veyr cho tới hết màn Kagari, có gì hỏng cứ sửa. Quyết định này thay câu "chưa mở nội dung mới trước P7" cho riêng phần này ([ADR-0028](../../adr/0028-campaign-to-the-kagari-stage.md)). Bốn advisor (màn chơi, boss và truyện, hình ảnh, kỹ thuật) đã mổ xẻ bản nháp; các chỗ lệch nhau do điều phối chốt.
 
 **Trong phạm vi:** hai map mới, trận Kagari, ấn II, cảnh hồi sinh R01-R04 bỏ qua được.
 **Ngoài phạm vi:** Kagari đi theo hỗ trợ (R05), Morthis trở đi, Hub, kinh tế, lồng tiếng, phim mới. T04 ở map 1 vẫn khóa. Veyr, trận 3-WAVE CHALLENGE và roster 45 quái của Veyr không đổi.
@@ -105,7 +105,7 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 
 | Lane | Việc | Sở hữu | Cần | Xong khi | Trạng thái |
 |---|---|---|---|---|---|
-| G1 thử nghiệm | Kagari quỷ chạy dưới AI: thân, roi, cung; vệt cung, tên treo, vùng tĩnh trong một phòng thử | `garden/boss/`, `garden/rules/` | | ba luật có smoke; ảnh dáng và màu | |
+| G1 thử nghiệm | Kagari quỷ chạy dưới AI: thân, roi, cung; vệt cung, tên treo, vùng tĩnh trong một phòng thử | `garden/boss/`, `garden/rules/` | | ba luật có smoke; ảnh dáng và màu | đang chạy |
 | G2 save | run, kho, dữ liệu nhóm của Vườn | `garden/logic/` | | tắt và mở lại ở mọi mốc; ghi lỗi thì lùi nguyên vẹn; save Veyr không đổi byte | |
 | G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | |
 | G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | |
