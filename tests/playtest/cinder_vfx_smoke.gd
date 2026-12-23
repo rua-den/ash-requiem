@@ -21,6 +21,34 @@ func _meshes(node: Node) -> Array[MeshInstance3D]:
 			out.append(child)
 	return out
 
+## Caster bolts: shared resources, nothing drawn past the hit radius, the tail grows out of the muzzle, no leftovers.
+func _bolt_checks() -> void:
+	var baseline := root.get_child_count()
+	var bolts: Array[AshCasterBolt] = []
+	for i in 2:
+		var bolt := AshCasterBolt.new()
+		bolt.velocity = Vector3(0, 0, 8.5)
+		root.add_child(bolt)
+		bolts.append(bolt)
+	var one := _meshes(bolts[0])
+	var two := _meshes(bolts[1])
+	_check(one.size() == 2 and two.size() == 2, "a bolt is one orb and one tail (%d)" % one.size())
+	for i in mini(one.size(), two.size()):
+		_check(one[i].mesh == two[i].mesh and one[i].material_override == two[i].material_override, "bolts share mesh and material %d" % i)
+	var orb := one[1]
+	var reach := (orb.mesh as QuadMesh).size.x * orb.scale.x * 0.5
+	_check(is_equal_approx(reach, bolts[0].hit_radius), "the orb reaches the hit radius and no further (%.2f)" % reach)
+	var short := float(one[0].get_instance_shader_parameter(&"length_m"))
+	for i in 20:
+		await physics_frame
+	var long := float(one[0].get_instance_shader_parameter(&"length_m"))
+	_check(short < long and long <= AshCasterBolt.TRAIL_LENGTH, "the tail grows out of the muzzle (%.2f -> %.2f)" % [short, long])
+	for bolt in bolts:
+		bolt.queue_free()
+	await process_frame
+	await process_frame
+	_check(root.get_child_count() == baseline, "bolts leave nothing behind")
+
 func _run() -> void:
 	var a := AshSoulPickup.new()
 	var b := AshSoulPickup.new()
@@ -59,6 +87,7 @@ func _run() -> void:
 	for i in 90:
 		await process_frame
 	_check(root.get_child_count() == baseline, "the burst frees itself")
+	await _bolt_checks()
 	a.queue_free()
 	b.queue_free()
 	await process_frame
