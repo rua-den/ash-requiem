@@ -703,6 +703,9 @@ func _wire_action_focus() -> void:
 
 static func effect_line(effect: SkillEffect) -> String:
 	var field := String(effect.field).replace("_", " ")
+	if effect.index >= 0: # an element of a per-level array: name the level (1-based) it changes
+		var level := "level %d" % (effect.index + 1)
+		field = field.replace("level", level) if field.contains("level") else "%s %s" % [field, level]
 	var change := ("+" if effect.value >= 0.0 else "") + String.num(effect.value) if effect.op == SkillEffect.Op.ADD else "x" + String.num(effect.value)
 	return "%s %s%s" % [field, change, " (pending)" if effect.pending_field else ""]
 
