@@ -1,0 +1,46 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/logic/encounter_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+groups = {
+	"07a": {"map": 3, "waves": [["P"]]},
+	"07b": {"map": 3, "after": ["07a"], "waves": [["G", "P"], ["G"]]},
+	"07c": {"map": 3, "after": ["07b"], "attackers": 1, "waves": [["X"], ["G"]]},
+	"07d": {"map": 3, "after": ["07c"], "waves": [["A", "G"], ["X"]]},
+	"N1": {"map": 3, "after": ["07d"], "optional": true, "waves": [["C", "P"]]},
+	"07e": {"map": 3, "after": ["07d"], "waves": [["R"]]},
+	"07f": {"map": 3, "after": ["07e"], "waves": [["R", "G"], ["G"]]},
+	"07g": {"map": 3, "after": ["07f"], "waves": [["P", "R"], ["G", "X"]]},
+	"08a": {"map": 4, "attackers": 1, "zone": true, "waves": [["C"]]},
+	"08b": {"map": 4, "after": ["08a"], "zone": true, "waves": [["C", "G"], ["G"]]},
+	"U1": {"map": 4, "after": ["08b"], "waves": [["C", "R"]]},
+	"U2": {"map": 4, "after": ["U1"], "zone": true, "waves": [["P", "C"], ["G"]]},
+	"U3": {"map": 4, "after": ["U2"], "zone": true, "waves": [["A", "C"], ["G"]]},
+	"D1": {"map": 4, "after": ["08b"], "waves": [["R", "G"]]},
+	"D2": {"map": 4, "after": ["D1"], "zone": true, "waves": [["X", "G"], ["G"]]},
+	"D3": {"map": 4, "after": ["D2"], "waves": [["R", "A"], ["G"]]},
+	"08c": {"map": 4, "after_any": ["U3", "D3"], "zone": true, "waves": [["R", "C"], ["G"]]},
+	"08d": {"map": 4, "after": ["08c"], "zone": true, "waves": [["P", "R"], ["C", "G"]]},
+	"09": {"map": 4, "after": ["08d"], "attackers": 1, "boss": true, "waves": [["K"]]},
+}
+gates = {
+	"winch": {"map": 4, "after": ["08c"]},
+}
+chests = {
+	"T05": {"map": 3, "after": ["N1"], "reward": "Garden.Chest.T05"},
+	"T06": {"map": 4, "after": ["D3"], "reward": "Garden.Chest.T06"},
+}
+checkpoints = Array[Dictionary]([
+	{"id": "M3_ENTRY", "map": 3},
+	{"id": "M3_07C", "map": 3, "after_any": ["07c"]},
+	{"id": "M3_07G", "map": 3, "after_any": ["07g"]},
+	{"id": "M4_ENTRY", "map": 4},
+	{"id": "M4_FORK", "map": 4, "after_any": ["08b"]},
+	{"id": "M4_POOL", "map": 4, "after_any": ["U3", "D3"]},
+	{"id": "M4_STEPS", "map": 4, "after_any": ["08d"]},
+])
+map_entry = {
+	4: "07g",
+}
