@@ -310,8 +310,7 @@ func _boss() -> void:
 	_check(boss is AshGardenKagari and _arena.grunts == [boss] and _route.field.doors().size() == 1, "Kagari wakes, the door shuts")
 	if not boss is AshGardenKagari:
 		return
-	boss.auto_attack = false  # her recovery pose trips the playtest logger today
-	await _wait(30)
+	await _logs_her_recovery(boss)
 	_go(_point("08d"))
 	_route.field.retreat()
 	await _nothing_left("boss retreat")
@@ -320,7 +319,7 @@ func _boss() -> void:
 	boss = _route.field.boss
 	if not is_instance_valid(boss):
 		return
-	boss.auto_attack = false
+	boss.auto_attack = false  # quiet: this part is about her gates and the failed write, not her attacks
 	var kills: int = _arena.kills
 	_check(DirAccess.make_dir_absolute(_run_now._store._staging_path) == OK, "block the save before she yields")
 	for i in 60:
@@ -340,3 +339,18 @@ func _boss() -> void:
 	await _wait(180)
 	_check(_arena.finished and String(_arena._last_summary.get("outcome", "")) == "VICTORY", "the chapter ends in Results")
 	_reopen(_run_now, "the finished chapter")
+
+## She attacks for real until she recovers. The playtest log must take that state although she has no
+## `last_attack_result` (the runner fails this smoke on any script error).
+func _logs_her_recovery(boss: Node) -> void:
+	for i in 900:
+		if boss.get_state_label() == "recovery":
+			break
+		await _wait(1)
+	_check(boss.get_state_label() == "recovery", "Kagari attacks and recovers")
+	await _wait(2)
+	_arena.logger.flush_now(false)
+	var rows := Array(FileAccess.get_file_as_string(_arena.logger.log_path).split("\n", false)).map(
+		func(line: String) -> Variant: return JSON.parse_string(line))
+	_check(rows.any(func(row: Variant) -> bool: return row is Dictionary and row.get("event") == "grunt_state" \
+		and int(row.id) == boss.stable_id and row.to == "recovery" and not row.has("attack_result")), "her recovery is logged")

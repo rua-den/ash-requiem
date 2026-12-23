@@ -820,7 +820,9 @@ func _poll_grunts() -> void:
 		if _grunt_states.get(id, "") != state:
 			var row := {"event": "grunt_state", "id": id, "from": _grunt_states.get(id, ""), "to": state}
 			if state in ["recovery", "stagger"]:
-				row["attack_result"] = String(g.get("last_attack_result"))
+				var attack_result: Variant = g.get("last_attack_result")
+				if attack_result != null: # Kagari keeps none
+					row["attack_result"] = String(attack_result)
 			_write(row)
 			_grunt_states[id] = state
 		# Damage that reports no signal (status ticks). A queued hit is left for its own `hit_taken`.
