@@ -28,6 +28,10 @@ const GRUNT_POOL := 6
 const ELITE_POOL := 1
 const CASTER_SCENE := "res://game/enemy/caster/caster.tscn"
 const CASTER_POOL := 2
+## Campaign safe spot: the deck must carry this far out in every direction, so
+## recovery never lands on a rail or at an edge. Ramps stay within the tolerance; a parapet top does not.
+const SAFE_MARGIN := 1.0
+const SAFE_STEP_TOLERANCE := 0.75
 ## Anything below this height has left the arena for good (floor top is y = 0).
 const KILL_Y := -3.0
 const BOUNDARY_HEIGHT := 10.0
@@ -85,6 +89,8 @@ var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
 var _last_summary: Dictionary = {}
 var _last_safe := Vector3(0.0, 0.1, 0.0)
+## Campaign: height of the last footing of any kind; a long drop is measured from here, not from the safe spot.
+var _floor_y := 0.0
 ## Times the player (or an enemy) fell out of the arena and was recovered / removed.
 var player_falls := 0
 var enemy_falls := 0
@@ -164,6 +170,8 @@ func _ready() -> void:
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if _campaign_route != null:
 		_last_safe = _campaign_route.place_player(motor)
+		_floor_y = _last_safe.y
+		(motor as CharacterBody3D).collision_mask |= CampaignRoute.Layout.PLAYER_FENCE_LAYER
 	if camera_rig != null and camera_rig.has_method("bind_anchors") and motor != null:
 		camera_rig.follow_terrain = _campaign_route != null
 		camera_rig.bind_anchors(motor, null, _last_safe.y - 0.91 if _campaign_route != null else 0.0)
@@ -351,10 +359,11 @@ func _enforce_bounds() -> void:
 	var motor := player.get_node_or_null("Motor") as CharacterBody3D if player != null else null
 	if motor != null:
 		var p := motor.global_position
-		if p.y < KILL_Y or not p.is_finite() or (_campaign_route != null and p.y < _last_safe.y - 3.5):
+		if p.y < KILL_Y or not p.is_finite() or (_campaign_route != null and not motor.is_on_floor() and p.y < _floor_y - 3.5):
 			recover_player()
 		elif motor.is_on_floor() and _campaign_route != null:
-			_last_safe = p + Vector3.UP * 0.08
+			_floor_y = p.y
+			_save_safe_spot(motor)
 			camera_rig.follow_floor(p.y - 0.9)
 		elif motor.is_on_floor() and absf(p.x) < ARENA_RADIUS and absf(p.z) < ARENA_RADIUS:
 			_last_safe = Vector3(p.x, 0.1, p.z)
@@ -365,6 +374,39 @@ func _enforce_bounds() -> void:
 		if (child is AshCasterBolt or child is BowArrow) and (child as Node3D).global_position.y < KILL_Y:
 			child.queue_free()
 
+## Saves where the player stands, or, near an edge, a spot set in from it. Saves nothing on a rail.
+func _save_safe_spot(motor: CharacterBody3D) -> void:
+	var space := motor.get_world_3d().direct_space_state
+	var spot := motor.global_position
+	var inward := _toward_deck(space, spot)
+	if inward != Vector3.ZERO:
+		if not inward.is_finite():
+			return
+		var shifted := spot + inward * SAFE_MARGIN
+		var line := PhysicsRayQueryParameters3D.create(spot, shifted, 1)
+		if not space.intersect_ray(line).is_empty() or _toward_deck(space, shifted) != Vector3.ZERO:
+			return
+		spot = shifted
+	_last_safe = spot + Vector3.UP * 0.08
+
+## ZERO when deck surrounds `at`; otherwise the direction away from the missing sides, or INF when none is clear.
+func _toward_deck(space: PhysicsDirectSpaceState3D, at: Vector3) -> Vector3:
+	var feet := at.y - 0.9
+	var away := Vector3.ZERO
+	var clear := true
+	for index: int in range(9):
+		var side := Vector3.ZERO if index == 8 else Vector3.RIGHT.rotated(Vector3.UP, index * TAU / 8.0)
+		var sample := at + side * SAFE_MARGIN
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(sample.x, feet + 1.0, sample.z),
+			Vector3(sample.x, feet - 1.0, sample.z), 1)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or absf((hit.position as Vector3).y - feet) > SAFE_STEP_TOLERANCE:
+			clear = false
+			away -= side
+	if clear:
+		return Vector3.ZERO
+	return away.normalized() if away.length_squared() > 0.01 else Vector3.INF
+
 ## Returns the player to the last safe ground position (spawn before any), upright and at rest; counts a fall.
 func recover_player() -> void:
 	var motor := player.get_node("Motor") as CharacterBody3D
@@ -373,6 +415,7 @@ func recover_player() -> void:
 	motor.reset_physics_interpolation()
 	motor.velocity = Vector3.ZERO
 	if _campaign_route != null:
+		_floor_y = _last_safe.y
 		camera_rig.teleport_to_floor(motor.global_position.y - 0.9)
 	player_falls += 1
 	if logger != null:

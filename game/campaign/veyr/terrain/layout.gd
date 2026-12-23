@@ -33,6 +33,11 @@ const WALL := Color("4b4645")
 const WATER := Color("364f54")
 const TEAL := Color("69b5ac")
 const BRASS := Color("d7a55d")
+## Physics layer of the unseen walls over map one's parapets. Only the campaign's player
+## motor collides with it, so bolts, arrows, sight lines and ground rays pass straight over.
+const PLAYER_FENCE_LAYER := 1 << 5
+## Above the parapet top; jumps and follow-jumps peak under 2 m.
+const FENCE_HEIGHT := 6.0
 const STONE_DEPOSITS := {
 	ROCK: Color("403d47"), CANAL: Color("314e4d"), WEIR: Color("514438"),
 	COURT: Color("50414a"), FOUNDRY: Color("443a42"), BANNER: Color("573a40"),
@@ -126,6 +131,7 @@ var _geometry: Node3D
 var _anchors: Node3D
 var _materials: Dictionary[Color, Material] = {}
 var _dressed: bool
+var _fenced: bool
 
 
 func build(stage: int, dressed: bool = true) -> void:
@@ -136,6 +142,7 @@ func build(stage: int, dressed: bool = true) -> void:
 			root.queue_free()
 	points.clear()
 	_dressed = dressed
+	_fenced = stage == 1
 	_geometry = Node3D.new()
 	_geometry.name = "Geometry"
 	add_child(_geometry)
@@ -204,7 +211,7 @@ func _build_ash_field() -> void:
 	_strip("AshField", 0, [Vector3(14, 0, 13), Vector3(14, 0, -14)], ASH)
 	_strip("GateApproach", 0, [Vector3(14, 0, -14), Vector3(14, 3, -18),
 		Vector3(14, 3, -31)], ROCK)
-	_box("SouthEmbankment", Vector3(0, 0.6, 13), Vector3(14, 1.2, 0.4), WALL)
+	_parapet("SouthEmbankment", Vector3(0, 0.6, 13), Vector3(14, 1.2, 0.4))
 	_box("BrokenCart", Vector3(4.8, 0.45, -8), Vector3(2.4, 0.9, 2.2), WALL)
 	_box("GatePierWest", Vector3(-5.6, 4.4, -23.7), Vector3(1.3, 2.8, 2.1), WALL)
 	_box("GatePierEast", Vector3(5.6, 4.4, -23.7), Vector3(1.3, 2.8, 2.1), WALL)
@@ -213,17 +220,17 @@ func _build_ash_field() -> void:
 func _build_causeway() -> void:
 	_strip("Fork", 0, [Vector3(41, 3, -31), Vector3(41, 3, -36)], ROCK, false)
 	# Close the fork shoulder except where the three decks leave it.
-	_box("ForkSouthWest", Vector3(-13.75, 3.5, -31), Vector3(13.5, 1, 0.3), WALL)
-	_box("ForkSouthEast", Vector3(13.75, 3.5, -31), Vector3(13.5, 1, 0.3), WALL)
-	_box("ForkOuterWest", Vector3(-20.5, 3.5, -33.5), Vector3(0.3, 1, 5), WALL)
-	_box("ForkOuterEast", Vector3(20.5, 3.5, -33.5), Vector3(0.3, 1, 5), WALL)
-	_box("ForkNorthWest", Vector3(-7, 3.5, -36), Vector3(9.4, 1, 0.3), WALL)
-	_box("ForkNorthEast", Vector3(7, 3.5, -36), Vector3(9.4, 1, 0.3), WALL)
+	_parapet("ForkSouthWest", Vector3(-13.75, 3.5, -31), Vector3(13.5, 1, 0.3))
+	_parapet("ForkSouthEast", Vector3(13.75, 3.5, -31), Vector3(13.5, 1, 0.3))
+	_parapet("ForkOuterWest", Vector3(-20.5, 3.5, -33.5), Vector3(0.3, 1, 5))
+	_parapet("ForkOuterEast", Vector3(20.5, 3.5, -33.5), Vector3(0.3, 1, 5))
+	_parapet("ForkNorthWest", Vector3(-7, 3.5, -36), Vector3(9.4, 1, 0.3))
+	_parapet("ForkNorthEast", Vector3(7, 3.5, -36), Vector3(9.4, 1, 0.3))
 
 	_strip("Aqueduct", -16, [Vector3(8.6, 3, -36), Vector3(8.6, -2, -44),
 		Vector3(8.6, -2, -77)], CANAL)
 	_strip("AqueductLedge", -16, [Vector3(8.6, -2, -77), Vector3(8.6, -2, -80.5)], CANAL, false)
-	_box("LedgeEastParapet", Vector3(-11.7, -1.56, -78.75), Vector3(0.24, 0.95, 3.5), WALL)
+	_parapet("LedgeEastParapet", Vector3(-11.7, -1.56, -78.75), Vector3(0.24, 0.95, 3.5))
 	_strip("AqueductNorth", -16, [Vector3(8.6, -2, -80.5), Vector3(8.6, -2, -87),
 		Vector3(6.4, -2, -88), Vector3(6.4, 5, -102)], CANAL)
 	_strip("NorthWeir", 16, [Vector3(8.6, 3, -36), Vector3(8.6, 8, -44),
@@ -241,17 +248,21 @@ func _build_causeway() -> void:
 	# The reservoir is visual. Only the aqueduct ledge and its stone decks bear weight.
 	_box("Water", Vector3(-15, -2.85, -67), Vector3(29, 0.12, 60), WATER, false)
 	_box("WheelLedge", Vector3(-23, -0.25, -70), Vector3(5, 0.5, 6), CANAL)
-	_box("WheelFront", Vector3(-22, 0.85, -67), Vector3(6.8, 1.7, 0.4), WALL)
-	_box("WheelLip", Vector3(-25.5, 0.85, -70), Vector3(0.4, 1.7, 6), WALL)
+	_parapet("WheelFront", Vector3(-22, 0.85, -67), Vector3(6.8, 1.7, 0.4))
+	_parapet("WheelLip", Vector3(-25.5, 0.85, -70), Vector3(0.4, 1.7, 6))
 	# A2 signalled detour into the gated relic ledge. The upper footprint lands in the ledge.
 	_strip("WheelSteps", -23, [Vector3(4.5, 0, -73), Vector3(4.5, -2, -78)], CANAL)
 	_box("WheelLanding", Vector3(-20.2, -2.28, -78.4), Vector3(6, 0.56, 3), CANAL)
 
 	_strip("CourtShoulders", 0, [Vector3(39, 5, -102), Vector3(39, 5, -108)], COURT)
 	_strip("Court", 0, [Vector3(39, 5, -108), Vector3(18, 5, -113), Vector3(18, 5, -147)], COURT)
-	_box("CourtNorthWallWest", Vector3(-5.9, 6.1, -145.5), Vector3(6.2, 2.2, 0.5), WALL)
-	_box("CourtNorthWallEast", Vector3(5.9, 6.1, -145.5), Vector3(6.2, 2.2, 0.5), WALL)
-	_box("CourtEnd", Vector3(0, 5.55, -147), Vector3(5.6, 1.1, 0.5), WALL)
+	# The court's south edge between and beside the three route mouths.
+	for span: Vector2 in [Vector2(-19.5, -19.2), Vector2(-12.8, -2.3), Vector2(2.3, 12.8), Vector2(19.2, 19.5)]:
+		_parapet("CourtSouthParapet", Vector3((span.x + span.y) * 0.5, 5.425, -102),
+			Vector3(span.y - span.x, 0.95, 0.24))
+	_parapet("CourtNorthWallWest", Vector3(-5.9, 6.1, -145.5), Vector3(6.2, 2.2, 0.5))
+	_parapet("CourtNorthWallEast", Vector3(5.9, 6.1, -145.5), Vector3(6.2, 2.2, 0.5))
+	_parapet("CourtEnd", Vector3(0, 5.55, -147), Vector3(5.6, 1.1, 0.5))
 	_route_signal(-6.6, 3, -32.75, 1, TEAL)
 	_route_signal(6.6, 3, -32.75, 2, BRASS)
 	_route_signal(-16, 3, -34, 1, TEAL)
@@ -477,6 +488,10 @@ func _strip(label: String, x: float, sections: Array[Vector3], color: Color, rai
 				var finish_rail := Vector3(0.24, finish.y + 0.9, finish.z)
 				_prism(label + "Parapet", x + side * start.x * 0.5, x + side * finish.x * 0.5,
 					start_rail, finish_rail, 0.95, WALL)
+				if _fenced:
+					var rise: Vector3 = Vector3.UP * FENCE_HEIGHT
+					_fence(_prism_points(x + side * start.x * 0.5, x + side * finish.x * 0.5,
+						start_rail + rise, finish_rail + rise, FENCE_HEIGHT))
 		if _dressed and STONE_INLAYS.has(color) and deck_name != "NorthWeirDeck":
 			_lane_inlay(label, x, start, finish, STONE_INLAYS[color])
 
@@ -508,15 +523,7 @@ func _lane_inlay(label: String, x: float, start: Vector3, finish: Vector3, color
 
 func _prism(label: String, start_x: float, finish_x: float, start: Vector3, finish: Vector3,
 		depth: float, color: Color) -> void:
-	var top := PackedVector3Array([
-		Vector3(start_x - start.x * 0.5, start.y, start.z),
-		Vector3(start_x + start.x * 0.5, start.y, start.z),
-		Vector3(finish_x + finish.x * 0.5, finish.y, finish.z),
-		Vector3(finish_x - finish.x * 0.5, finish.y, finish.z),
-	])
-	var vertices := top.duplicate()
-	for corner: Vector3 in top:
-		vertices.append(corner - Vector3.UP * depth)
+	var vertices: PackedVector3Array = _prism_points(start_x, finish_x, start, finish, depth)
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Godot front faces use clockwise winding.
@@ -529,6 +536,42 @@ func _prism(label: String, start_x: float, finish_x: float, start: Vector3, fini
 	var shape := ConvexPolygonShape3D.new()
 	shape.points = vertices
 	_piece(label, Vector3.ZERO, surface.commit(), shape, color)
+
+
+## Top face first (four corners), then the same corners `depth` lower.
+func _prism_points(start_x: float, finish_x: float, start: Vector3, finish: Vector3,
+		depth: float) -> PackedVector3Array:
+	var vertices := PackedVector3Array([
+		Vector3(start_x - start.x * 0.5, start.y, start.z),
+		Vector3(start_x + start.x * 0.5, start.y, start.z),
+		Vector3(finish_x + finish.x * 0.5, finish.y, finish.z),
+		Vector3(finish_x - finish.x * 0.5, finish.y, finish.z),
+	])
+	for corner: int in range(4):
+		vertices.append(vertices[corner] - Vector3.UP * depth)
+	return vertices
+
+
+## A visible wall with the same unseen player wall above it as the deck rails.
+func _parapet(label: String, center: Vector3, size: Vector3) -> void:
+	_box(label, center, size, WALL)
+	if _fenced:
+		var top: Vector3 = center + Vector3.UP * (size.y * 0.5 + FENCE_HEIGHT)
+		_fence(_prism_points(center.x, center.x, Vector3(size.x, top.y, top.z + size.z * 0.5),
+			Vector3(size.x, top.y, top.z - size.z * 0.5), FENCE_HEIGHT))
+
+
+func _fence(corners: PackedVector3Array) -> void:
+	var body := StaticBody3D.new()
+	body.name = "PlayerFence"
+	body.collision_layer = PLAYER_FENCE_LAYER
+	body.collision_mask = 0
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = corners
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	body.add_child(collider)
+	_geometry.add_child(body, true)
 
 
 func _box(label: String, center: Vector3, size: Vector3, color: Color, solid: bool = true) -> void:

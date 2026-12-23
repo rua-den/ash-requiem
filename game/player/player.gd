@@ -1322,7 +1322,7 @@ func _issen_sight_clear(target_position: Vector3) -> bool:
 	var aim := target_position + Vector3.UP * ISSEN_SIGHT_HEIGHT
 	if origin.is_equal_approx(aim):
 		return true
-	var ray := PhysicsRayQueryParameters3D.create(origin, aim, motor.collision_mask, [motor.get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(origin, aim, motor.collision_mask & 1, [motor.get_rid()])
 	ray.hit_from_inside = true
 	return motor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
