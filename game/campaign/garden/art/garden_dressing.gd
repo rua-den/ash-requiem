@@ -59,6 +59,8 @@ func build() -> void:
 		_planters(rail_data)
 	if _has("Road07a"):
 		_road_landmarks()
+	if _has("Gate08a"):
+		_terrace_landmarks()
 	_colonnade()
 	_scatter()
 	_drift()
@@ -325,6 +327,18 @@ func _road_landmarks() -> void:
 			func(_material: Material) -> Color: return _look.skirt)
 
 
+func _terrace_landmarks() -> void:
+	for spec: Array in [[Vector3(-9.2, 3, -5), 90.0, 0.95], [Vector3(-19.6, 3, -19), 90.0, 1.05],
+			[Vector3(-12.4, 4, -96), 90.0, 1.0], [Vector3(-12.4, 4, -104), 86.0, 0.8]]:
+		_arch(spec[0], spec[1], spec[2])
+	for at: Vector3 in [Vector3(-7.4, 3, -1), Vector3(-18, 3, -13), Vector3(-18, 3, -25), Vector3(-10.4, 4, -91.5),
+			Vector3(-10.4, 4, -100), Vector3(-8.6, 4, -112), Vector3(-8.6, 4, -119)]:
+		_lantern(at)
+	# Water stopped in the air between the shortcut and the dry channel.
+	for z: float in [-43.0, -55.5, -68.0]:
+		_cascade(z)
+
+
 ## Piers under the upper colonnade's columns and what is left of the beams on top of them.
 func _colonnade() -> void:
 	for index: int in _columns.size():
@@ -441,6 +455,19 @@ func _fountain(foot: Vector3, size: Vector3) -> void:
 			var out := Vector3(cos(turn), 0.0, sin(turn))
 			_stream(center + out * bowl[1], out * 0.75 + Vector3.UP * 0.35, sqrt(2.0 * (center.y - top) / 9.8) + 0.04, 0.024, 10)
 	_stream(high, Vector3(0, 4.2, 0), 0.43, 0.06, 7)
+
+
+## A spout on the shortcut's east side, its fall stopped halfway to the land.
+func _cascade(z: float) -> void:
+	var lip := Vector3(2.0, 3.6, z)
+	_art.batch.box(&"stone", lip + Vector3(0.12, -0.1, 0), Vector3(0.5, 0.2, 0.9), _look.coping)
+	for index: int in 5:
+		var from: Vector3 = lip + Vector3(0.34, 0.0, (index - 2) * 0.15)
+		_stream(from, Vector3(1.9 + _rng.randf_range(-0.2, 0.2), 0.3, 0.0), 1.06, 0.05 if index == 2 else 0.028, 16)
+	for index: int in 26:
+		var at := Vector3(4.3, BASE_Y + _rng.randf_range(0.05, 0.9), z) + Vector3(_rng.randf_range(-0.7, 0.7), 0,
+			_rng.randf_range(-0.8, 0.8))
+		_drop(at, Vector3.UP, _rng.randf_range(0.03, 0.06), 1.3)
 
 
 ## Water on a ballistic path, frozen: a glassy thread for the first half, loose drops after it.
