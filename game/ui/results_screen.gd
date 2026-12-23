@@ -6,6 +6,7 @@ extends CanvasLayer
 signal restart_requested
 signal menu_requested
 signal retry_requested
+signal garden_requested
 
 const ICON := preload("res://game/ui/icons/ash_icon.gd")
 
@@ -13,6 +14,8 @@ var restart_button: Button
 var menu_button: Button
 ## Semantic alias for the secondary defeat action; the same button is reused for victory.
 var retry_button: Button
+## Veyr victory with the Garden available; hidden otherwise.
+var garden_button: Button
 var title_label: Label
 ## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
@@ -112,7 +115,9 @@ func show_results(stats: Dictionary) -> void:
 	var defeat := String(stats.get("outcome", "")) == "DEFEAT"
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	var heading := String(stats.get("outcome", "RESULTS"))
-	var chapter := StringName(stats.get("chapter", &"")) == VeyrChapter.ID
+	var chapter_id := StringName(stats.get("chapter", &""))
+	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID]
+	var offer_garden := not defeat and chapter_id == VeyrChapter.ID and CampaignBook.garden_available()
 	if chapter and not defeat:
 		heading = "CHAPTER COMPLETE"
 	title_label.text = AshUiTheme.spaced(heading)
@@ -164,12 +169,32 @@ func show_results(stats: Dictionary) -> void:
 			match int(stats.get("campaign_stage", 0)):
 				1: map_name = "Map I: Veyr Causeway"
 				2: map_name = "Map II: Bellfoundry"
+				3: map_name = "Map III: Ash Road"
+				4: map_name = "Map IV: Fountain Stairs"
 			_chapter_action_hint.text = "Retry at %s in %s with full health." % [stats.get("checkpoint", "entry"), map_name]
+		elif chapter_id == GardenChapter.ID:
+			_chapter_action_hint.text = "Replay starts the Garden again from the Ash Road."
 		else:
 			_chapter_action_hint.text = "Replay restarts both films. Skip each, then try the other Causeway route."
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
-	restart_button.grab_focus.call_deferred()
+	_offer_garden(offer_garden)
+	(garden_button if offer_garden else restart_button).grab_focus.call_deferred()
+
+## Shows or hides the Garden button and closes the vertical focus ring around the visible buttons.
+func _offer_garden(offer: bool) -> void:
+	garden_button.visible = offer
+	var ring: Array[Button] = [restart_button, menu_button]
+	if offer:
+		ring.push_front(garden_button)
+	for i in ring.size():
+		ring[i].focus_neighbor_top = ring[i].get_path_to(ring[i - 1])
+		ring[i].focus_neighbor_bottom = ring[i].get_path_to(ring[(i + 1) % ring.size()])
+
+## One line above the buttons, for a chapter action that could not be done.
+func show_notice(text: String) -> void:
+	_chapter_action_hint.text = text
+	_chapter_action_hint.visible = true
 
 ## BEST line from `stats["record"]` (see RunRecords.settle): the standing best after this run, plus NEW BEST on a record.
 func _show_best(record: Dictionary) -> void:
@@ -264,7 +289,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner() as Button
-	if focused == null or (focused != restart_button and focused != menu_button):
+	if focused == null or focused not in [garden_button, restart_button, menu_button]:
 		return
 	# Navigation, like the native arrows, is available during grace. Only confirming is blocked.
 	var direction := InputSettings.nav_direction(event)
@@ -272,7 +297,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 			return
 		var neighbor := focused.find_valid_focus_neighbor(SIDE_TOP if direction < 0 else SIDE_BOTTOM)
-		if neighbor == restart_button or neighbor == menu_button:
+		if neighbor in [garden_button, restart_button, menu_button]:
 			neighbor.grab_focus()
 			viewport.set_input_as_handled()
 		return
@@ -543,15 +568,14 @@ func _build_once() -> void:
 	_chapter_action_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_chapter_action_hint.visible = false
 	box.add_child(_chapter_action_hint)
+	garden_button = _button(box, "CONTINUE TO THE GARDEN", func() -> void: garden_requested.emit())
+	garden_button.visible = false
+	_button_icon(garden_button, &"chevron_right")
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
 	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
 	retry_button = menu_button
 	_restart_icon = _button_icon(restart_button, &"play")
 	_menu_icon = _button_icon(menu_button, &"exit")
-	restart_button.focus_neighbor_bottom = restart_button.get_path_to(menu_button)
-	restart_button.focus_neighbor_top = restart_button.get_path_to(menu_button)
-	menu_button.focus_neighbor_bottom = menu_button.get_path_to(restart_button)
-	menu_button.focus_neighbor_top = menu_button.get_path_to(restart_button)
 	get_viewport().size_changed.connect(layout_hero)
 	layout_hero()
 

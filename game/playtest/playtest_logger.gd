@@ -132,6 +132,10 @@ func _ready() -> void:
 	var header := {"event": "session_start", "mode": mode, "session_kind": _session_kind(),
 		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
 		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
+	# Campaign maps: 1-2 are Veyr's, 3-4 the Garden's.
+	if PlaytestSession.is_campaign() and arena != null:
+		header["chapter"] = String(CampaignBook.chapter)
+		header["map"] = int(arena.get("campaign_stage"))
 	var fighter := VeyrChapter.FIGHTER_ID if PlaytestSession.is_campaign() else CharacterRegistry.resolve_id(CharacterRegistry.selected())
 	var def := CharacterRegistry.get_def(fighter)
 	if def != null:
@@ -582,7 +586,8 @@ func _watch_run_end() -> void:
 	if settled or _tick - _finished_tick >= RUN_END_WAIT_TICKS:
 		_log_run_end()
 
-## Once per session. A run left before it finished has result "unfinished", except map one left through its exit:
+## Once per session. A run left before it finished has result "unfinished", except a chapter's first map left
+## through its exit (Veyr's map 1, the Garden's map 3):
 ## that scene change builds no summary, so the route's crossing flag tells it apart from a quit: "map_cleared".
 func _log_run_end() -> void:
 	var meter: Variant = arena.get("style_meter") if arena != null else null
@@ -597,7 +602,7 @@ func _log_run_end() -> void:
 		_peak_rank_index = stats.best_rank_index
 		_peak_rank = stats.best_rank
 	var route: Variant = arena.get("_campaign_route")
-	var crossed: bool = route != null and arena.get("campaign_stage") == 1 and route.get("_crossing") == true
+	var crossed: bool = route != null and arena.get("campaign_stage") in [1, 3] and route.crossing()
 	var row := {"event": "run_end", "result": result.get("outcome", "map_cleared" if crossed else "unfinished"), "rank": meter.rank_name(),
 		"points": snappedf(meter.points, 0.1), "peak_rank": _peak_rank, "peak_points": snappedf(_peak_points, 0.1),
 		"best_combo": meter.best_combo, "kills": int(arena.get("kills")), "seconds": snappedf(_sim_seconds(), 0.01)}

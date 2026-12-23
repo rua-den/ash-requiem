@@ -12,7 +12,7 @@ const RunSettlement := preload("res://game/playtest/arena_run_settlement.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
 const Roster := preload("res://game/playtest/arena_roster.gd")
 const Waves := preload("res://game/playtest/arena_waves.gd")
-const CampaignRoute := preload("res://game/campaign/maps/campaign_map_route.gd")
+const CampaignRoute := preload("res://game/campaign/campaign_route.gd")
 const LabRange := preload("res://game/playtest/arena_lab_range.gd")
 
 const FLOOR_SIZE := 24.0
@@ -41,8 +41,9 @@ const BOUNDARY_HEIGHT := 10.0
 const BOUNDARY_THICKNESS := 1.0
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
-## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab.
-@export_range(0, 2) var campaign_stage := 0
+## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
+## 1-2 are Veyr's maps, 3-4 the Garden's.
+@export_range(0, 4) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 
 var player: Node3D
@@ -109,15 +110,15 @@ func _make_style_meter() -> StyleMeter:
 func _ready() -> void:
 	InputSettings.apply_saved()
 	Engine.time_scale = 1.0
-	# F6 on either authored map is also a valid standalone checkpoint.
+	# F6 on any authored map is also a valid standalone checkpoint.
 	if campaign_stage > 0 and not PlaytestSession.is_campaign():
 		PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
 		PlaytestSession.endless = false
 		PlaytestSession.tutorial = false
-		VeyrChapter.reset_opening()
+		CampaignBook.reset()
 	if PlaytestSession.is_campaign():
 		campaign_stage = maxi(1, campaign_stage)
-		_campaign_route = CampaignRoute.new(self, campaign_stage)
+		_campaign_route = CampaignBook.new_route(self, campaign_stage)
 	training = PlaytestSession.is_training()
 	if PlaytestSession.fixed_seed >= 0:
 		_rng.seed = PlaytestSession.fixed_seed
@@ -181,7 +182,7 @@ func _ready() -> void:
 	if _campaign_route != null:
 		_last_safe = _campaign_route.place_player(motor)
 		_floor_y = _last_safe.y
-		(motor as CharacterBody3D).collision_mask |= CampaignRoute.Layout.PLAYER_FENCE_LAYER
+		(motor as CharacterBody3D).collision_mask |= _campaign_route.fence_mask()
 	if camera_rig != null and camera_rig.has_method("bind_anchors") and motor != null:
 		camera_rig.follow_terrain = _campaign_route != null
 		camera_rig.bind_anchors(motor, null, _last_safe.y - 0.91 if _campaign_route != null else 0.0)
@@ -242,6 +243,7 @@ func _ready() -> void:
 	results.restart_requested.connect(_replay_or_restart)
 	results.menu_requested.connect(_to_menu)
 	results.retry_requested.connect(restart)
+	results.garden_requested.connect(_continue_to_garden)
 	add_child(results)
 	if encounter != null and _campaign_route == null:
 		runner = AshEncounterRunner.new(encounter)
@@ -535,11 +537,10 @@ func _finish(outcome: String) -> void:
 	_last_summary = _settlement.summarize(outcome, elapsed, player, souls, grunts.size())
 	_settlement.add_defeat_context(_last_summary, wave)
 	if PlaytestSession.is_campaign():
-		_last_summary["chapter"] = VeyrChapter.ID
+		_last_summary["chapter"] = CampaignBook.chapter
 		_last_summary["campaign_stage"] = campaign_stage
-		if campaign_stage == 2:
-			VeyrChapter.include_opening(_last_summary)
-		_last_summary["checkpoint"] = _campaign_route.run.local_checkpoint()
+		_campaign_route.include_earlier_maps(_last_summary)
+		_last_summary["checkpoint"] = _campaign_route.local_checkpoint()
 		_last_summary["kills"] = _campaign_route.unique_kills()
 	_present_results_deferred()
 
@@ -557,17 +558,30 @@ func _flush_settlement() -> void:
 func _exit_tree() -> void:
 	_flush_settlement()  # a restart or menu exit in the gap must not lose the run
 
-## Victory's "Replay Chapter" restarts the films; defeat's Retry reloads this map.
+## Victory's "Replay Chapter" starts this chapter over (Veyr's films first); defeat's Retry reloads this map.
 func _replay_or_restart() -> void:
 	if _campaign_route != null:
 		get_tree().paused = false
 		Engine.time_scale = 1.0
-		if VeyrChapter.replay():
-			get_tree().change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+		if CampaignBook.replay():
+			CampaignBook.start(get_tree())
 		else:
 			hud.flash("SAVE FAILED  /  TRY REPLAY AGAIN", 3.0)
+			if CampaignBook.in_garden():
+				results.show_notice("SAVE FAILED  /  TRY REPLAY AGAIN")
 	else:
 		restart()
+
+## Veyr Results: on into the Garden. A save that cannot be read or written keeps Results up.
+func _continue_to_garden() -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	var error := GardenChapter.resume()
+	if error != OK:
+		results.show_notice("GARDEN SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
+		return
+	CampaignBook.chapter = GardenChapter.ID
+	CampaignBook.start(get_tree())
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
 func restart() -> void:
@@ -656,10 +670,8 @@ func _on_player_damaged(result: Variant = null) -> void:
 		stats.on_damaged(result)
 	if result is Dictionary and str(result.get("outcome", result.get("result", ""))) == "perfect_guard" and hud != null and hud.has_method("flash"):
 		hud.flash("PERFECT GUARD!", 0.9)
-		if _campaign_route != null and _campaign_route.run.has_entitlement("Veyr.CrackedBell"):
-			var audio := get_tree().root.get_node_or_null("AudioDirector")
-			if audio != null:
-				audio.call("play", "issen_ring", {"pitch": 1.4, "db": -8.0})
+		if _campaign_route != null:
+			_campaign_route.on_perfect_guard()
 
 func _on_player_died() -> void:
 	dead = true
