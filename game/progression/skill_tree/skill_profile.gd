@@ -2,7 +2,8 @@ class_name SkillProfile
 extends RefCounted
 ## Persistent skill progress: Cinders, owned nodes with their Temper fork, Mastery per Style, presets.
 ## Stored as a versioned ConfigFile at `config_path` (settable; tests redirect it). A missing, corrupt or
-## wrong-version file loads as an empty profile, and is copied to "<path>.bak" (.bak2, ...) before a save replaces it.
+## wrong-version file loads as an empty profile. A malformed preset is dropped alone. Either kind of damaged file is
+## copied to "<path>.bak" (.bak2, ...) before a save replaces it.
 
 const VERSION := 1
 const SECTION := "skills"
@@ -19,6 +20,8 @@ var unlocked: Dictionary = {}
 var mastery_xp: Dictionary = {}
 ## character id (String) -> slot (String "0".."2") -> {node id -> fork}.
 var presets: Dictionary = {}
+## Set by `_read` when the file held presets that had to be dropped.
+var _dropped_presets := false
 
 func is_unlocked(node_id: StringName) -> bool:
 	return unlocked.has(String(node_id))
@@ -173,11 +176,13 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, "unlocked", unlocked)
 	cfg.set_value(SECTION, "mastery_xp", mastery_xp)
 	cfg.set_value(SECTION, "presets", presets)
-	if not UserConfig.is_blocked(target) and FileAccess.file_exists(target) and _read(target) == null and not _back_up(target):
-		return ERR_CANT_CREATE
+	if not UserConfig.is_blocked(target) and FileAccess.file_exists(target):
+		var stored := _read(target)
+		if (stored == null or stored._dropped_presets) and not _back_up(target):
+			return ERR_CANT_CREATE
 	return UserConfig.save(cfg, target)
 
-## Never fails: anything unreadable or malformed yields an empty profile.
+## Never fails: an unreadable file or malformed progress yields an empty profile; a malformed preset is left out.
 static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProfile:
 	var profile := _read(path if path != "" else config_path)
 	if profile == null:
@@ -185,7 +190,7 @@ static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProf
 	profile.sanitize(tree if tree != null else SkillTree.shared())
 	return profile
 
-## The stored profile as written, or null when the file is missing, unreadable or malformed.
+## The stored profile without its malformed presets, or null when the file is missing, unreadable or malformed.
 static func _read(path: String) -> SkillProfile:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK or not cfg.has_section(SECTION):
@@ -199,24 +204,36 @@ static func _read(path: String) -> SkillProfile:
 	var u: Variant = cfg.get_value(SECTION, "unlocked", false)
 	var m: Variant = cfg.get_value(SECTION, "mastery_xp", false)
 	var p: Variant = cfg.get_value(SECTION, "presets", false)
-	if typeof(c) != TYPE_INT or c < 0 or not _is_build(u) or typeof(m) != TYPE_DICTIONARY or typeof(p) != TYPE_DICTIONARY:
+	if typeof(c) != TYPE_INT or c < 0 or not _is_build(u) or typeof(m) != TYPE_DICTIONARY:
 		return null
 	for key: Variant in (m as Dictionary):
 		if typeof(key) != TYPE_STRING or typeof((m as Dictionary)[key]) != TYPE_INT or (m as Dictionary)[key] < 0:
 			return null
-	for character: Variant in (p as Dictionary):
-		var slots: Variant = (p as Dictionary)[character]
-		if typeof(character) != TYPE_STRING or typeof(slots) != TYPE_DICTIONARY:
-			return null
-		for slot: Variant in (slots as Dictionary):
-			if typeof(slot) != TYPE_STRING or not _is_build((slots as Dictionary)[slot]):
-				return null
 	var profile := SkillProfile.new()
 	profile.cinders = c
 	profile.unlocked = (u as Dictionary).duplicate()
 	profile.mastery_xp = (m as Dictionary).duplicate()
-	profile.presets = (p as Dictionary).duplicate(true)
+	profile._read_presets(p)
 	return profile
+
+## Takes the well-formed character -> slot -> build entries of `value` and notes whether any had to be left out.
+func _read_presets(value: Variant) -> void:
+	if typeof(value) != TYPE_DICTIONARY:
+		_dropped_presets = true
+		return
+	for character: Variant in (value as Dictionary):
+		var slots: Variant = (value as Dictionary)[character]
+		if typeof(character) != TYPE_STRING or typeof(slots) != TYPE_DICTIONARY:
+			_dropped_presets = true
+			continue
+		var kept: Dictionary = {}
+		for slot: Variant in (slots as Dictionary):
+			var build: Variant = (slots as Dictionary)[slot]
+			if typeof(slot) != TYPE_STRING or not _is_build(build):
+				_dropped_presets = true
+				continue
+			kept[slot] = (build as Dictionary).duplicate()
+		presets[character] = kept
 
 ## A node id -> fork map, both Strings.
 static func _is_build(value: Variant) -> bool:
