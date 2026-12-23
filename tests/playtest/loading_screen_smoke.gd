@@ -10,6 +10,15 @@ func _run() -> void:
 	var screen := (load(AshLoadingScreen.SCENE) as PackedScene).instantiate() as AshLoadingScreen
 	root.add_child(screen)
 	current_scene = screen
+	# Checked as the arena enters the tree, before its _ready loads anything.
+	var dropped: Array[String] = ["arena never entered the tree"]
+	node_added.connect(func(node: Node) -> void:
+		if node.scene_file_path != PlaytestSession.ARENA_SCENE:
+			return
+		dropped.clear()
+		for path in AshLoadingScreen.PRELOAD_PATHS + [PlaytestSession.ARENA_SCENE]:
+			if not ResourceLoader.has_cached(path):
+				dropped.append(path))
 	var seen: Array[float] = []
 	var guard := 0
 	var finished := false
@@ -32,6 +41,8 @@ func _run() -> void:
 	var arena := current_scene
 	_check(arena != null and arena.scene_file_path == PlaytestSession.ARENA_SCENE, "arena started after loading")
 	_check(arena != null and arena.get("ready_ok") == true, "arena ready")
+	_check(dropped.is_empty(), "loaded resources are still cached when the arena builds %s" % str(dropped))
+	_check(not ResourceLoader.has_cached("res://game/ui/playtest_hud.tscn"), "held resources are released once the arena is built")
 	KagariR34Model.preload_assets()
 	var kept := KagariR34Model._scene
 	KagariR34Model.preload_assets()
