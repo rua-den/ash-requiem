@@ -84,6 +84,8 @@ static func sector_outline_mesh(inner: float, outer: float, half_deg: float, wid
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	add_band(st, outer - width, outer, -half_deg, half_deg)
+	if half_deg >= 180.0 and inner <= 0.0:
+		return st.commit()  # a full disc has one edge: no seam, no dot in the middle
 	add_band(st, inner, inner + width, -half_deg, half_deg)
 	for side: float in [-1.0, 1.0]:
 		var edge := half_deg * side

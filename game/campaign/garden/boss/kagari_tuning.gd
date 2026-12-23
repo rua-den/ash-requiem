@@ -51,6 +51,13 @@ extends Resource
 ## ...and, for the outer ones, this far to the side, so three hanging arrows read as three.
 @export var volley_nock_spread_m := 1.0
 
+@export_group("Point-blank burst")
+## Off: she only hops. (Not yet seen by the owner.)
+@export var burst_enabled := true
+## Picking an attack with Kane inside the low arc's inner radius, she first bursts all round herself, then hops. The
+## same shape, strike and answers as the arc, as a full disc; its numbers are in kagari_tuning.tres.
+@export var burst: AshGardenLowArcDef
+
 @export_group("Hop out of point blank")
 ## Picking an attack with Kane inside the low arc's inner radius, she first hops this far from where Kane stands...
 @export var hop_distance_m := 3.0

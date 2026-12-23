@@ -154,7 +154,7 @@ static func _horn_mesh(side: float) -> ArrayMesh:
 # ---- poses -------------------------------------------------------------------
 
 ## pose: &"idle", &"walk", &"arc_windup", &"arc_swing", &"arc_windup_back", &"arc_swing_back", &"draw", &"loose",
-## &"cast", &"recover", &"hop" or &"kneel" (subdued).
+## &"cast", &"recover", &"burst", &"hop" or &"kneel" (subdued).
 ## `progress` is 0..1 through that pose. Call once per physics tick.
 func present(pose: StringName, progress: float) -> void:
 	var changed := pose != _pose or _clip == ""
@@ -173,6 +173,8 @@ func present(pose: StringName, progress: float) -> void:
 			_scrub("KGR_Slash_Diag_RL_V1", lerpf(0.47, 0.95, _progress), changed)
 		&"cast":
 			_scrub("Spell_Simple_Shoot", lerpf(0.0, 0.3, _progress), changed)
+		&"burst":
+			_scrub("Jump_Start", lerpf(0.0, 0.32, _progress), changed)
 		&"hop":
 			_scrub("Jump", lerpf(0.12, 0.8, _progress), changed)
 		&"kneel":

@@ -16,6 +16,8 @@ var _player: Node3D
 var _boss: AshGardenKagari
 var _tuning: AshGardenKagariTuning
 var _quick: AshGardenKagariTuning
+## The burst switched off: the hop on its own.
+var _calm: AshGardenKagariTuning
 var _started: Array[StringName] = []
 var _finished: Array[StringName] = []
 var _fallen: Array = []
@@ -41,6 +43,8 @@ func _run() -> void:
 	_quick.arrow.hang_ticks = 12.0
 	_quick.zone = _tuning.zone.duplicate()
 	_quick.zone.active_ticks = 45.0
+	_calm = _tuning.duplicate()
+	_calm.burst_enabled = false
 	await _frames(12)
 	await _look()
 	_numbers()
@@ -51,6 +55,9 @@ func _run() -> void:
 	await _hop()
 	_hop_room()
 	await _hop_cut_short()
+	await _burst()
+	await _burst_answers()
+	await _burst_cut_short()
 	await _volley()
 	await _volley_answers()
 	await _deflect()
@@ -376,11 +383,11 @@ func _hop() -> void:
 	await _stage(1.6)
 	_boss.perform(&"low_arc")
 	_check(_boss.state == State.WINDUP, "with Kane outside the inner radius she does not hop")
-	await _stage(0.8)
+	await _stage(0.8, _calm)
 	var kane: Vector3 = _player.motor.global_position
 	var health: float = _player.health
 	var accepted := _boss.perform(&"low_arc")
-	_check(accepted and _boss.get_state_label() == "hop:low_arc" and _boss.arc == null, "at point blank she hops first (%s)" % _boss.get_state_label())
+	_check(accepted and _boss.get_state_label() == "hop:low_arc" and _boss.arc == null, "with the burst switched off she only hops (%s)" % _boss.get_state_label())
 	await _frames(8)
 	var held := _boss.global_position
 	var up := _lift()
@@ -403,7 +410,7 @@ func _hop() -> void:
 	await _struck(arc)
 	_check(arc.outcome == "miss" and _player.health == health, "stepping inside after the warning still answers it (%s, %.1f m)" % [arc.outcome, _from_boss()])
 	# Followed to point blank mid-hop, she attacks anyway: one hop for each attack. Slow motion stretches it.
-	await _stage(0.8)
+	await _stage(0.8, _calm)
 	Engine.time_scale = 0.25
 	_boss.perform(&"held_arrows")
 	await _frames(20)
@@ -464,7 +471,7 @@ func _hop_room() -> void:
 ## A gate, the end and a retry in mid-air: down on the floor, nothing started, nothing left.
 func _hop_cut_short() -> void:
 	for spec: Array in [["gate", 1], ["defeat", 3], ["retry", 1]]:
-		await _stage(0.8)
+		await _stage(0.8, _calm)
 		if spec[1] == 3:
 			_open_phase(3)
 		_boss.perform(&"low_arc")
@@ -482,6 +489,115 @@ func _hop_cut_short() -> void:
 		_check(mid and down and _boss.state == want and _boss.arc == null and _leftovers() == 0 and (spec[0] == "gate" or _boss.global_position == at),
 			"%s mid-hop: on the floor, no sweep follows (%s)" % [spec[0], _boss.get_state_label()])
 	_check(_boss.presence._puffs.is_empty(), "the hop's dust does not stay")
+
+
+# ---- the point-blank burst ---------------------------------------------------
+
+## Kane 0.8 m from her and an attack just picked.
+func _crowd(attack: StringName = &"low_arc") -> AshGardenLowArc:
+	await _stage(0.8)
+	_boss.perform(attack)
+	return _boss.burst
+
+
+func _burst() -> void:
+	var def := _tuning.burst
+	_check(_tuning.burst_enabled and [def.inner_radius_m, def.outer_radius_m, def.angle_degrees, def.damage, def.warn_ticks, def.clear_height_m]
+		== [0.0, 2.0, 360.0, 16.0, 48.0, _tuning.low_arc.clear_height_m], "burst: a 2 m disc, 16 damage, 48 ticks, the arc's jump height")
+	var disc: AshGardenLowArc = await _crowd(&"held_arrows")
+	var health: float = _player.health
+	_check(_boss.get_state_label() == "burst:held_arrows" and disc != null and _boss.arc == null and disc.contains(_boss.global_position - _boss.global_basis.z * -1.8),
+		"at point blank she bursts first, all round (%s)" % _boss.get_state_label())
+	await _frames(12)
+	var age := disc.age_ticks
+	paused = true
+	await _frames(20)
+	paused = false
+	_boss.receiver.request_feedback(0.5)
+	await _frames(10)
+	_check(disc.age_ticks <= age + 1.0 and _player.health == health, "pause and her hitstop hold the warning (%.0f, %.0f)" % [age, disc.age_ticks])
+	await _struck(disc, 120)
+	_check(disc.outcome == "hit" and _player.health == health - 16.0, "standing still is hit for 16 (%s)" % disc.outcome)
+	await _until(func() -> bool: return _boss.state != State.BURST, 5)
+	_check(_boss.state == State.HOP, "then she hops (%s)" % _boss.get_state_label())
+	_room.place_player(_boss._hop_to + Vector3(0.6, 0.0, 0.0), Vector3.LEFT)
+	await _until(func() -> bool: return _boss.state != State.HOP, 60)
+	_check(_boss.state == State.WINDUP and _started == [&"held_arrows"],
+		"followed, she attacks without a second burst (%s)" % _boss.get_state_label())
+	# The whole detour, and the same in slow motion.
+	await _crowd()
+	var frames: int = await _until(func() -> bool: return _boss.state == State.WINDUP, 120)
+	_check(frames >= 66 and frames <= 70, "burst and hop cost %d ticks" % frames)
+	await _stage(0.8)
+	Engine.time_scale = 0.25
+	_boss.perform(&"low_arc")
+	disc = _boss.burst
+	frames = await _until(func() -> bool: return not is_instance_valid(disc) or disc.phase != AshGardenLowArc.Phase.WARN, 250)
+	Engine.time_scale = 1.0
+	_check(absi(frames - 192) <= 4, "at time_scale 0.25 the warning takes four times the frames (%d)" % frames)
+
+
+## Picks the burst, does `act` after `after` frames and returns [its outcome, the health Kane lost].
+func _against_burst(after: int, act: Callable) -> Array:
+	var disc: AshGardenLowArc = await _crowd()
+	var health: float = _player.health
+	await _frames(after)
+	act.call()
+	await _struck(disc)
+	_release()
+	return [disc.outcome, health - _player.health]
+
+
+func _burst_answers() -> void:
+	# A late reaction (350 ms) walks out, dodges out or raises the guard.
+	var out: Array = await _against_burst(21, func() -> void: _steer(Vector3.RIGHT))
+	_check(out == ["miss", 0.0], "walking out at 350 ms answers it %s, %.1f m" % [str(out), _from_boss()])
+	out = await _against_burst(21, func() -> void:
+		_steer(Vector3.RIGHT)
+		_tap(KEY_F))
+	_check(out[0] != "hit" and out[1] == 0.0, "a dodge answers it %s" % str(out))
+	out = await _against_burst(15, func() -> void: _key(KEY_L, true))
+	_check(out[0] == "guard" and out[1] < 16.0, "a held guard blocks it %s" % str(out))
+	out = await _against_burst(42, func() -> void: _key(KEY_L, true))
+	_check(out == ["perfect_guard", 0.0], "a late guard is a Perfect Guard %s" % str(out))
+	out = await _against_burst(36, func() -> void: _tap(KEY_SPACE))
+	_check(out == ["jump", 0.0], "a jump clears it as it clears the arc %s" % str(out))
+	# True Issen: the burst and the attack behind it are cut, and she is open.
+	var disc: AshGardenLowArc = await _crowd()
+	var health: float = _player.health
+	await _until(func() -> bool: return bool(_boss.get_threat().in_cue), 60)
+	await _frames(2)
+	_tap(KEY_F)
+	await _until(func() -> bool: return _boss.state == State.RECOVERY, 300)
+	_check(_boss.receiver.health < _tuning.max_health and _player.health == health and _boss.state == State.RECOVERY
+		and _boss.arc == null and _lift() == 0.0, "True Issen reaches her and leaves her open (%s)" % _boss.get_state_label())
+	await _until(func() -> bool: return _boss.state == State.IDLE, 300)
+	await _frames(14)  # the spent disc fades
+	_check(_boss.state == State.IDLE and _leftovers() == 0 and _player.health == health, "and the attack behind it never comes")
+
+
+func _burst_cut_short() -> void:
+	for spec: Array in [["gate", State.GATE], ["defeat", State.SUBDUED], ["retry", State.IDLE], ["removal", State.IDLE]]:
+		await _stage(0.8)
+		if spec[0] == "defeat":
+			_open_phase(3)
+		var health: float = _player.health
+		_boss.perform(&"low_arc")
+		await _frames(20)
+		var mid := _boss.state == State.BURST
+		if spec[0] == "retry":
+			_boss.reset_fight()
+		elif spec[0] == "removal":
+			_retarget(false)
+			_room.remove_child(_boss)
+		else:
+			_boss.receiver.apply_damage({"damage": 9999.0})
+		await _frames(40)
+		_check(mid and _boss.state == spec[1] and _leftovers() == 0 and _player.health == health,
+			"%s mid-burst: nothing strikes, nothing left (%s, %d)" % [spec[0], _boss.get_state_label(), _leftovers()])
+		if spec[0] == "removal":
+			_room.add_child(_boss)
+			_retarget(true)
 
 
 # ---- the held arrows ---------------------------------------------------------
