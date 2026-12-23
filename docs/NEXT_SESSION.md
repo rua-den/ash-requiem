@@ -33,6 +33,7 @@ Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, cò
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
 - Test xanh và review hết blocker thì merge luôn vào `main` local rồi báo SHA. Chủ dự án tự push `main`. Ở phiên cloud, chủ dự án đã cho push việc xong lên nhánh của phiên để khỏi mất code.
+- **Tự test, đừng đẩy sang chủ dự án** (chốt 23/12): cho bot chơi đúng chế độ thật, chụp ảnh ở camera thật rồi tự xem, đo bằng số. Chỉ nhờ chủ dự án việc máy không làm được: máy Windows và GPU của họ, tay cầm thật, gu, quyết định nhận bản. Số của bot không ghi thành người chơi.
 - Chủ dự án không thích bị hỏi nhiều: tự tra trước, chỉ hỏi khi thật cần quyết.
 - Worktree mới có thể xuất phát từ `origin/main` cũ, nên lane phải chạy `git merge main` trước.
 - Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy của chủ dự án.
