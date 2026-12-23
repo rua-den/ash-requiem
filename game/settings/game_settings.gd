@@ -170,8 +170,17 @@ static func resolution_text(r: Vector2i) -> String:
 
 # --- getters ---------------------------------------------------------------
 
-static func window_mode() -> int:
+## Display values applied but not kept yet (the Keep / Revert countdown): read over the file, never written to it.
+static var _preview: Dictionary = {}
+
+static func _display_cfg() -> ConfigFile:
 	var cfg := _load()
+	for k: String in _preview:
+		cfg.set_value(SECTION, k, _preview[k])
+	return cfg
+
+static func window_mode() -> int:
+	var cfg := _display_cfg()
 	if cfg.has_section_key(SECTION, "window_mode"):
 		return clampi(int(_num(cfg.get_value(SECTION, "window_mode"), MODE_WINDOWED)), 0, 2)
 	# legacy bool
@@ -179,7 +188,7 @@ static func window_mode() -> int:
 
 ## "native" or a Vector2i (clamped to what fits the screen).
 static func resolution() -> Variant:
-	var v: Variant = _load().get_value(SECTION, "resolution", "")
+	var v: Variant = _display_cfg().get_value(SECTION, "resolution", "")
 	var s := str(v)
 	if s == NATIVE:
 		return NATIVE
@@ -191,17 +200,17 @@ static func resolution() -> Variant:
 	return default_resolution()
 
 static func render_scale() -> float:
-	var f := _num(_load().get_value(SECTION, "render_scale", 1.0), 1.0)
+	var f := _num(_display_cfg().get_value(SECTION, "render_scale", 1.0), 1.0)
 	for s in RENDER_SCALES:
 		if is_equal_approx(s, f):
 			return s
 	return 1.0
 
 static func vsync_enabled() -> bool:
-	return _flag(_load().get_value(SECTION, "vsync", true), true)
+	return _flag(_display_cfg().get_value(SECTION, "vsync", true), true)
 
 static func max_fps() -> int:
-	var f := int(_num(_load().get_value(SECTION, "max_fps", DEFAULT_FPS), DEFAULT_FPS))
+	var f := int(_num(_display_cfg().get_value(SECTION, "max_fps", DEFAULT_FPS), DEFAULT_FPS))
 	return f if f in FPS_OPTIONS else DEFAULT_FPS
 
 static func is_fullscreen() -> bool:
@@ -224,12 +233,22 @@ static func set_display(d: Dictionary, apply_now: bool = true) -> void:
 	var cfg := _load()
 	for k in d:
 		cfg.set_value(SECTION, k, d[k])
+		_preview.erase(k)
 	if cfg.has_section_key(SECTION, "fullscreen"):
 		cfg.erase_section_key(SECTION, "fullscreen")
 	UserConfig.save(cfg, InputSettings.config_path)
 	reload()
 	if apply_now:
 		apply_display()
+
+## Apply a display dictionary without saving it: a game killed now starts with the last kept settings.
+static func preview_display(d: Dictionary) -> void:
+	_preview.merge(d, true)
+	apply_display()
+
+## Save what preview_display() applied (Keep).
+static func keep_display() -> void:
+	set_display(_preview.duplicate(), false)
 
 static func set_fullscreen(on: bool) -> void:
 	set_display({"window_mode": MODE_BORDERLESS if on else MODE_WINDOWED})

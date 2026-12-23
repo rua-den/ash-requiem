@@ -108,6 +108,7 @@ func _init() -> void:
 	_swap.pressed.connect(swap)
 	slots.add_child(_swap)
 	_add_slot(slots, 1)
+	slots.resized.connect(_even_slot_cards.bind(slots))
 
 	_centre = VBoxContainer.new()
 	_centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -252,6 +253,12 @@ func _add_slot(slots: VBoxContainer, slot: int) -> void:
 	ratings.add_theme_constant_override("v_separation", 2)
 	content.add_child(ratings)
 	_card_ratings.append(ratings)
+
+## The two cards share the column's height: an odd leftover pixel goes to the swap button, not to one card.
+func _even_slot_cards(slots: VBoxContainer) -> void:
+	var swap_height := int(_swap.get_minimum_size().y)
+	var free := int(slots.size.y) - swap_height - 2 * slots.get_theme_constant("separation")
+	_swap.custom_minimum_size.y = swap_height + posmod(free, 2)
 
 func _image_box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
 	var s := _box(fill, edge, width, 6)

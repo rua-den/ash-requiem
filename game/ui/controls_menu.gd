@@ -777,8 +777,11 @@ func pending_display() -> Dictionary:
 func _on_apply_display() -> void:
 	var before := GameSettings.get_display()
 	var after := pending_display()
-	GameSettings.set_display(after)
 	var window_changed: bool = before["window_mode"] != after["window_mode"] or (after["window_mode"] == GameSettings.MODE_WINDOWED and before["resolution"] != after["resolution"])
+	if window_changed or is_confirming():
+		GameSettings.preview_display(after) # saved only by Keep
+	else:
+		GameSettings.set_display(after)
 	if window_changed:
 		if not is_confirming():
 			_previous_display = before # the last kept settings, not an earlier unkept Apply
@@ -802,6 +805,7 @@ func _end_confirm() -> void:
 		_apply_button.grab_focus()
 
 func _on_keep() -> void:
+	GameSettings.keep_display()
 	_status.text = "Display settings kept"
 	_end_confirm()
 

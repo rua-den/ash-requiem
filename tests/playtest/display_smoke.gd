@@ -3,6 +3,12 @@ extends SceneTree
 ## Window calls are skipped under the headless display server. Pass `-- --fullscreen`
 ## (non-headless) to also verify the fullscreen window size equals the screen size.
 
+## What the config file holds right now (no cache, no unkept preview).
+func _saved(key: String, default: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	cfg.load(InputSettings.config_path)
+	return cfg.get_value("game", key, default)
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -92,6 +98,8 @@ func _run() -> void:
 	checks["menu res options"] = menu._res_opt.item_count == 4
 	menu._on_apply_display()
 	checks["menu apply persists"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS and Engine.max_fps == 60
+	checks["unkept apply leaves the file alone"] = _saved("window_mode", GameSettings.MODE_WINDOWED) == GameSettings.MODE_WINDOWED \
+		and is_equal_approx(_saved("render_scale", 1.0), 1.0) and _saved("max_fps", 0) == 0
 	checks["menu confirm shown"] = menu.is_confirming()
 	menu._on_revert()
 	checks["menu revert"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
@@ -120,6 +128,7 @@ func _run() -> void:
 	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
 	menu._on_apply_display()
 	menu._on_keep()
+	checks["keep writes the file"] = _saved("window_mode", GameSettings.MODE_WINDOWED) == GameSettings.MODE_BORDERLESS
 	menu.close()
 	checks["keep survives close"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
 	menu.open()
@@ -127,6 +136,22 @@ func _run() -> void:
 	menu._on_apply_display()
 	menu.free() # scene change or quit while the countdown runs
 	checks["free reverts"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
+	checks["revert keeps the kept file"] = _saved("window_mode", GameSettings.MODE_WINDOWED) == GameSettings.MODE_BORDERLESS
+	menu = ControlsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	menu.open()
+	menu._fps_opt.select(GameSettings.FPS_OPTIONS.find(30))
+	menu._on_apply_display()
+	checks["no-confirm change saves at once"] = not menu.is_confirming() and _saved("max_fps", 0) == 30
+	menu._mode_opt.select(GameSettings.MODE_EXCLUSIVE)
+	menu._on_apply_display()
+	menu._fps_opt.select(GameSettings.FPS_OPTIONS.find(120))
+	menu._on_apply_display()
+	checks["apply during countdown is unsaved"] = Engine.max_fps == 120 and _saved("max_fps", 0) == 30 and _saved("window_mode", 0) == GameSettings.MODE_BORDERLESS
+	menu._on_keep()
+	checks["keep saves both applies"] = _saved("max_fps", 0) == 120 and _saved("window_mode", 0) == GameSettings.MODE_EXCLUSIVE
+	menu.free()
 
 	if "--fullscreen" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		GameSettings.set_display({"window_mode": GameSettings.MODE_BORDERLESS, "render_scale": 1.0})

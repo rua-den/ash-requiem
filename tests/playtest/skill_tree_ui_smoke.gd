@@ -198,6 +198,16 @@ func _run() -> void:
 	_check(screen.buy_a_button.disabled and screen.buy() != "" and not profile.is_unlocked(edge_pending.id) and profile.cinders == pending_profile_cinders, "pending Edge node refuses a buy")
 	edge_pending.pending_field = false
 
+	# --- effects on a per-level array name the level (Steady Draw: A = level 3, B = level 2)
+	var draw := tree.find(&"edge_steady_draw")
+	var draw_a := AshSkillTreeScreen.variant_text(draw.fork_a)
+	var draw_b := AshSkillTreeScreen.variant_text(draw.fork_b)
+	_check(draw_a != draw_b and draw_a.contains("level 3") and draw_b.contains("level 2"), "Steady Draw forks read differently: %s / %s" % [draw_a, draw_b])
+	for node: SkillNode in tree.nodes:
+		for effect: SkillEffect in node.effects + node.fork_a + node.fork_b:
+			if effect.index >= 0:
+				_check(AshSkillTreeScreen.effect_line(effect).contains("level %d " % (effect.index + 1)), "%s names the level it changes: %s" % [node.id, AshSkillTreeScreen.effect_line(effect)])
+
 	# --- Pyre buy / fork / refund
 	screen.select(&"pyre_quicker_rite")
 	_check(screen.status_of(tree.find(&"pyre_quicker_rite")) == SkillRuntime.Status.LOCKED, "Quicker Rite locked without Open Hand")
