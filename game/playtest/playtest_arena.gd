@@ -28,6 +28,7 @@ const GRUNT_POOL := 6
 const ELITE_POOL := 1
 const CASTER_SCENE := "res://game/enemy/caster/caster.tscn"
 const CASTER_POOL := 2
+const VARIETY_PATH := "res://game/playtest/endless_variety.tres"
 ## Campaign safe spot: the deck must carry this far out in every direction, so
 ## recovery never lands on a rail or at an edge. Heights are measured from the capsule's feet, which ride above a
 ## slope: on the steepest ramp (0.75) the downhill sample reads 0.84. A parapet top is 0.9 above flat deck.
@@ -89,6 +90,8 @@ var tutorial: AshTutorialDirector
 ## Overridable before add_child (tests): where the caster scene is looked up. Missing -> grunts stand in.
 var caster_scene_path := CASTER_SCENE
 var _caster_scene: PackedScene
+## Lancer and burster: loaded only for Endless and ENTER LAB, null everywhere else.
+var _variety: EndlessVariety
 var _last_summary: Dictionary = {}
 var _last_safe := Vector3(0.0, 0.1, 0.0)
 ## Campaign: height of the last footing of any kind; a long drop is measured from here, not from the safe spot.
@@ -134,6 +137,8 @@ func _ready() -> void:
 		_elite_scene = load(ELITE_SCENE) as PackedScene
 	if ResourceLoader.exists(caster_scene_path):
 		_caster_scene = load(caster_scene_path) as PackedScene
+	if PlaytestSession.is_lab() or (PlaytestSession.endless and not training and _campaign_route == null):
+		_variety = load(VARIETY_PATH) as EndlessVariety
 	var camera_scene := _load_scene(CAMERA_SCENE)
 	if camera_scene != null:
 		camera_rig = camera_scene.instantiate()
@@ -167,6 +172,9 @@ func _ready() -> void:
 		_pool.prewarm(_elite_scene, ELITE_POOL)
 	if _caster_scene != null and (encounter != null or PlaytestSession.is_lab()):
 		_pool.prewarm(_caster_scene, CASTER_POOL)
+	if _variety != null:
+		for kind: StringName in _variety.scenes:
+			_pool.prewarm(_variety.scenes[kind], 1 if PlaytestSession.is_lab() else _variety.pool_size(kind))
 	player = player_scene.instantiate()
 	add_child(player)
 	var motor := player.get_node_or_null("Motor") as Node3D
@@ -615,12 +623,20 @@ func _on_grunt_died(grunt: Node) -> void:
 	if selector != null and grunts.has(grunt):
 		selector.note_target_defeated(int(grunt.get("stable_id")))
 	grunts.erase(grunt)
+	# A burster that burst by itself leaves the roster and the wave, but pays the player nothing.
+	if grunt.has_meta(AshBurster.SELF_BURST):
+		_close_death()
+		return
 	kills += 1
 	stats.on_kill()
 	enemy_killed.emit(int(grunt.get("stable_id")))
 	mastery.on_kill(grunt.has_meta(&"issen_kill"))  # read before the soul director consumes the flag
 	if award and souls != null and grunt is Node3D:
 		souls.on_enemy_died(grunt)
+	_close_death()
+
+## After a death has left the roster: the player's candidates, and the next wave when this was the last body.
+func _close_death() -> void:
 	_refresh_candidates()
 	if grunts.is_empty() and runner == null:
 		_wave_timer = WAVE_DELAY

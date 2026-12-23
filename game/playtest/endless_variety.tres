@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EndlessVariety" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/playtest/endless_variety.gd" id="1_variety"]
+[ext_resource type="PackedScene" path="res://game/enemy/lancer/lancer.tscn" id="2_lancer"]
+[ext_resource type="PackedScene" path="res://game/enemy/burster/burster.tscn" id="3_burster"]
+
+[resource]
+script = ExtResource("1_variety")
+scenes = Dictionary[StringName, PackedScene]({
+&"lancer": ExtResource("2_lancer"),
+&"burster": ExtResource("3_burster")
+})
+first_wave = 4
+opening = Array[Dictionary]([{
+&"lancer": 1
+}, {
+&"lancer": 1
+}, {
+&"lancer": 1
+}, {
+&"burster": 1
+}, {
+&"burster": 1,
+&"lancer": 1
+}, {
+&"burster": 1
+}])
+cycle = Array[Dictionary]([{
+&"burster": 1,
+&"lancer": 1
+}, {
+&"burster": 1,
+&"lancer": 2
+}, {
+&"burster": 1,
+&"lancer": 1
+}])
+min_grunts = 1

@@ -165,7 +165,10 @@ func _endless_session() -> void:
 		var mid: Dictionary = rows[ENDLESS_WAVES / 2]
 		var end: Dictionary = rows.back()
 		print("endless: wave %d %s, wave %d %s" % [ENDLESS_WAVES / 2 + 1, str(mid), ENDLESS_WAVES, str(end)])
-		_check(end.pooled == mid.pooled and end.pooled <= 9, "the enemy pool stops growing (%d -> %d)" % [mid.pooled, end.pooled])
+		# Endless now also prewarms the lancer and burster (endless_variety.tres): nothing is built beyond the prewarm.
+		var variety := load("res://game/playtest/endless_variety.tres") as EndlessVariety
+		var prewarmed := 6 + 1 + variety.pool_size(&"lancer") + variety.pool_size(&"burster")
+		_check(end.pooled == mid.pooled and end.pooled <= prewarmed, "the enemy pool stops growing (%d -> %d)" % [mid.pooled, end.pooled])
 		_check(absi(end.nodes - mid.nodes) <= 30, "node count holds over a long session (%d -> %d)" % [mid.nodes, end.nodes])
 		_check(end.objects - mid.objects <= 150, "object count holds over a long session (%d -> %d)" % [mid.objects, end.objects])
 		# Short-lived effects make single samples wobble by a few, so compare the two halves' peaks.
