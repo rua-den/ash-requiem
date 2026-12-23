@@ -6,7 +6,7 @@
 
 [sub_resource type="CapsuleShape3D" id="ColossusVolume"]
 radius = 1.08
-height = 5.2
+height = 4.1
 
 [node name="Varkhan" instance=ExtResource("1_elite")]
 script = ExtResource("2_boss")
@@ -21,7 +21,7 @@ eye_color = Color(1, 0.73, 0.30, 1)
 eye_energy = 3.2
 
 [node name="Hurtbox" parent="." index="1"]
-position = Vector3(0, 2.6, 0)
+position = Vector3(0, 2.05, 0)
 
 [node name="CollisionShape3D" parent="Hurtbox" index="0"]
 shape = SubResource("ColossusVolume")

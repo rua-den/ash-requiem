@@ -22,7 +22,7 @@ Revision: `main` `b211a5d`.
 | P6-F01 style model | `style_smoke`: config tables, per-event weights, kill/Issen/precision bonus, rank thresholds and names, variety/pressure/novelty, combo window, explain text names factors | style rank is only visible via Results (rank A and B in the two 2026-12-17 Lab wins, from `docs/STATUS.md`); the JSONL has no style events | deterministic replay of an event sequence is only in `tests/integration/deterministic_smoke`; not re-run here. Replay baseline hash not re-run on 4.8 |
 | P6-F02 decay and anti-exploit | `style_smoke` (decay grace, idle bottom-out, inactivity drops rank, damage penalty and reset, novelty repeat penalty) | none | repeated-move script against top rank, passive-Issen waiting underperforms, farming protection |
 | P6-F03 presentation | `feedback_smoke` (rumble per event, off, persistence, flash scaling by effects level), `audio_smoke` (streams, buses, stems, voice pool and rate limit), `trail_order_smoke`, `enemy_fx_smoke` (sparks, pooled reuse, death ash), `afterimage_smoke`, `readability_smoke` damage numbers | none measured | mechanics-with-effects-off run, licensing check beyond `asset_manifest.csv`, felt force/clarity by owner, real rumble on a pad (deferred) |
-| P6-F04 second enemy | `caster_smoke` (above); `encounter_smoke` asserts the Lab spawns 9 grunts, 2 casters, 1 elite | no caster events logged | role-comparison review, mixed-group review, off-screen behaviour (no off-screen rule test exists, carried from P3) |
+| P6-F04 second enemy | `caster_smoke` (above); `encounter_smoke` asserts the Lab spawns 29 grunts, 9 casters, 2 elites (was 9 / 2 / 1 until the 2026-12-23 lengthening) | no caster events logged | role-comparison review, mixed-group review, off-screen behaviour (no off-screen rule test exists, carried from P3) |
 | P6-F05 readability, performance, options | `options_smoke` (shake, effects, damage numbers, rumble persist; shake 0 keeps camera still), `display_smoke` (persistence, resolution, render scale, max FPS), `show_fps_smoke`, `perf_enemy_pool_smoke` (no allocation on spawn, node count flat over 12 cycles, median spawn < 5 ms), `hud_redraw_smoke`, `hud_hints_smoke` | 12 sessions of FPS samples (see gate table); no reference-hardware capture | accepted frame-time budget and worst-case mixed encounter capture on the 4.8 build; 100% render-scale sharpness after the 4.8 change is unconfirmed by eye (STATUS) |
 | P6-F06 tuning gate | all of the above | none | frozen tuning set, written combat playtest script, notes for ground/air/precision/souls/style/mixed/performance/reset. **Cannot be closed from automated tests.** |
 
@@ -59,10 +59,12 @@ Cinder banking reads the peak rank (S and SS pay 1.25, A pays 1.1, lower pays 1.
 
 | Director setting | Bolts | Grunt strikes | Strike and bolt together (share of threatened time) | Most threats at once | Shots starting off screen |
 |---|---|---|---|---|---|
-| wave 2 (1 grunt token) | 20 | 8 | 27% | 3 | 1/20 |
-| wave 3 (2 grunt tokens) | 20 | 14 | 42% | 4 | 1/20 |
+| wave 2 (1 token) | 11 | 4 | 0% | 1 | 0/11 |
+| wave 3 (2 tokens) | 16 | 10 | 18% | 2 | 0/16 |
 
-Asserted: grunt attackers stay within the token limit, both roles attack, a bolt never resolves twice, nothing is left after the group dies.
+Re-measured after Lab casters were put under attack turns (before: wave 2 20 bolts, 8 strikes, 27%, 3 threats, 1/20 off screen; wave 3 20, 14, 42%, 4, 1/20). Questions 2 and 3 below are closed by that change.
+
+Asserted: threats (strikes, aims, live bolts) stay within the token limit, no shot starts off screen, both roles attack, a bolt never resolves twice, nothing is left after the group dies.
 
 ### Open design questions (nothing changed)
 

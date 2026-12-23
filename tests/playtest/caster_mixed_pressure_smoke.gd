@@ -1,9 +1,9 @@
 extends "res://tests/playtest/support/issen_arena_harness.gd"
 
 ## P6-F04: casters together with grunts, under the wave 2 and wave 3 director settings, against a player who only
-## walks. Asserted: the grunts stay inside their attack-token limit, both roles keep attacking, one bolt never
-## resolves twice and no bolt outlives the group. Printed for the owner because no document sets a line: how often
-## a bolt and a strike threaten together, and how many shots start off screen.
+## walks, with the Combat Lab caster rules on. Asserted: threats (strikes, aims and live bolts together) stay
+## inside the attack-token limit, no shot starts off screen, both roles keep attacking, one bolt never resolves twice
+## and no bolt outlives the group. Printed for the owner: how often a bolt and a strike threaten together.
 
 const TICKS := 60 * 40
 
@@ -20,6 +20,7 @@ func _sample(wave: int) -> void:
 	await _open_arena(&"katana", 16904)
 	var director: AshGruntDirector = _arena.get("director")
 	director.set_wave(wave)
+	director.ranged_view = _arena.get("camera_rig").is_in_logical_viewport
 	_player.set("max_health", 999999.0)
 	_player.set("health", 999999.0)
 	var grunts: Array = []
@@ -60,7 +61,7 @@ func _sample(wave: int) -> void:
 						off_screen += 1
 			windup[caster] = now
 		var bolts := _arena.get_children().filter(func(c: Node) -> bool: return c is AshCasterBolt).size()
-		var threats := striking + maxi(aiming, bolts)
+		var threats := striking + aiming + bolts
 		if threats > 0:
 			threat_ticks += 1
 			if striking > 0 and aiming + bolts > 0:
@@ -73,6 +74,8 @@ func _sample(wave: int) -> void:
 	print("wave %d: %d bolts, %d grunt strikes, strike+bolt together %.0f%% of threatened time, most threats at once %d, shots starting off screen %d/%d, hits taken bolt %d strike %d" % [
 		wave, fired, strikes, 100.0 * together / maxi(threat_ticks, 1), most, off_screen, shots, outcomes.bolt, outcomes.strike])
 	_check(holders <= director.max_attackers, "wave %d: grunt attackers stay within %d (%d)" % [wave, director.max_attackers, holders])
+	_check(most <= director.max_attackers, "wave %d: threats at once stay within %d (%d)" % [wave, director.max_attackers, most])
+	_check(shots > 0 and off_screen == 0, "wave %d: no shot starts off screen (%d/%d)" % [wave, off_screen, shots])
 	_check(fired > 0 and strikes > 0, "wave %d: casters and grunts both attack" % wave)
 	_check(outcomes.bolt <= fired, "wave %d: no bolt resolves against the player twice (%d/%d)" % [wave, outcomes.bolt, fired])
 	for enemy: Node in grunts + casters:
