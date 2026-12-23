@@ -1,0 +1,268 @@
+class_name AshGardenStillZone
+extends Node3D
+## One still zone, centred on the floor. WARN (rim only) -> ACTIVE (holds, slows) -> CRACK (held shots blink) -> gone.
+## Garden arrows ask it as they fly; other projectiles (the Ash Caster's bolt) are stopped here, before their own
+## physics step, by switching that step off, which keeps their heading and life. It touches only those projectiles and
+## the enemies its provider names: never Kane.
+
+signal phase_changed(phase: Phase)
+signal finished
+
+enum Phase { WARN, ACTIVE, CRACK, DONE }
+
+const GROUP := &"garden_still_zones"
+const HELD_META := &"garden_held"
+const HEIGHT_BAND_M := 3.0
+
+var def: AshGardenZoneDef
+var auto_step := true
+var phase := Phase.WARN
+var age_ticks := 0.0
+## Unit direction of the way out from the centre (only drawn and queried; see in_gap).
+var gap_direction := Vector3.RIGHT
+## () -> Array of enemies to slow. Unset: nobody is slowed.
+var enemy_provider := Callable()
+## () -> Array of projectiles that do not ask for themselves. Default: caster bolts beside this zone.
+var projectile_provider := Callable()
+var _seen: Dictionary = {}
+var _arrows: Array[AshGardenArrow] = []
+var _bolts: Array[Node3D] = []
+var _slowed: Dictionary = {}
+var _source := &""
+var _solid: Node3D
+var _dashed: Node3D
+var _mats: Array[StandardMaterial3D] = []
+var _alphas: Array[float] = []
+
+static func spawn(parent: Node, p_def: AshGardenZoneDef, center: Vector3, gap_dir := Vector3.RIGHT) -> AshGardenStillZone:
+	var zone := AshGardenStillZone.new()
+	zone.name = "StillZone"
+	zone.def = p_def
+	zone.gap_direction = AshGardenShape.flat_dir(gap_dir)
+	parent.add_child(zone)
+	zone.global_position = center
+	zone.reset_physics_interpolation()
+	return zone
+
+## For turn counting and targeting: is this projectile hanging (harmless)?
+static func is_held(projectile: Node) -> bool:
+	if projectile is AshGardenArrow:
+		return (projectile as AshGardenArrow).is_held()
+	return projectile.has_meta(HELD_META)
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_source = StringName("garden_zone_%d" % get_instance_id())
+	process_physics_priority = -10  # ahead of the projectiles it stops
+	_build_look()
+	_refresh_look()
+
+func contains(point: Vector3) -> bool:
+	return AshGardenShape.flat(point - global_position).length() <= def.radius_m
+
+## Is `point` in the direction of the way out?
+func in_gap(point: Vector3) -> bool:
+	if def.gap_degrees <= 0.0:
+		return false
+	var to := AshGardenShape.flat(point - global_position)
+	return to.length() > 0.001 and absf(AshGardenShape.flat(gap_direction).angle_to(to)) <= deg_to_rad(def.gap_degrees * 0.5)
+
+func catches() -> bool:
+	return phase == Phase.ACTIVE
+
+func held_count() -> int:
+	_prune()
+	return _arrows.size() + _bolts.size()
+
+## Swept rim test for one step of a projectile. Returns the fraction of the step at which it stops on the rim, or -1.
+## The caller moves there and hangs; a shot past `max_held` is snuffed there. One zone takes a projectile only once.
+func catch_projectile(projectile: Node3D, from: Vector3, to: Vector3) -> float:
+	if not catches() or _seen.has(projectile.get_instance_id()) or absf(from.y - global_position.y) > HEIGHT_BAND_M:
+		return -1.0
+	var t := AshGardenShape.first_circle_crossing(AshGardenShape.flat(from), AshGardenShape.flat(to),
+		AshGardenShape.flat(global_position), def.radius_m)
+	if t < 0.0:
+		return -1.0
+	_seen[projectile.get_instance_id()] = true
+	var full := held_count() >= def.max_held
+	if projectile is AshGardenArrow:
+		if full:
+			(projectile as AshGardenArrow).clear.call_deferred("snuffed")
+		else:
+			_arrows.append(projectile as AshGardenArrow)
+	elif full:
+		projectile.queue_free()
+	else:
+		_bolts.append(projectile)
+		projectile.set_meta(HELD_META, true)
+		projectile.set_physics_process(false)
+	return t
+
+## Break now: held shots still get their full blink.
+func cancel() -> void:
+	if phase == Phase.WARN or phase == Phase.ACTIVE:
+		age_ticks = def.warn_ticks + def.active_ticks
+		_enter(Phase.CRACK)
+
+## Remove at once, taking the held shots with it (a gate or a reset): nothing comes back unannounced.
+func clear() -> void:
+	_prune()
+	for arrow in _arrows:
+		arrow.clear()
+	for bolt in _bolts:
+		bolt.queue_free()
+	_arrows.clear()
+	_bolts.clear()
+	_finish()
+
+func _physics_process(delta: float) -> void:
+	if auto_step:
+		step(delta)
+
+func step(delta: float) -> void:
+	if phase == Phase.DONE:
+		return
+	age_ticks += AshGardenClock.ticks(delta)
+	if phase == Phase.WARN and AshGardenClock.reached(age_ticks, def.warn_ticks):
+		_enter(Phase.ACTIVE)
+	elif phase == Phase.ACTIVE and AshGardenClock.reached(age_ticks, def.warn_ticks + def.active_ticks):
+		_enter(Phase.CRACK)
+	elif phase == Phase.CRACK and AshGardenClock.reached(age_ticks, def.warn_ticks + def.active_ticks + def.crack_ticks):
+		_finish()
+		return
+	if phase == Phase.ACTIVE:
+		_stop_bolts(delta)
+	if phase != Phase.WARN:
+		_slow_enemies()
+	_refresh_look()
+
+func _enter(next: Phase) -> void:
+	phase = next
+	if next == Phase.CRACK:
+		_prune()
+		for arrow in _arrows:
+			arrow.release_after(def.crack_ticks)
+	phase_changed.emit(next)
+	_refresh_look()
+
+func _finish() -> void:
+	if phase == Phase.DONE:
+		return
+	phase = Phase.DONE
+	_release_all()
+	remove_from_group(GROUP)
+	hide()
+	phase_changed.emit(phase)
+	finished.emit()
+	queue_free()
+
+func _exit_tree() -> void:
+	_release_all()
+
+func _release_all() -> void:
+	_prune()
+	for bolt in _bolts:
+		bolt.remove_meta(HELD_META)
+		bolt.visible = true
+		bolt.set_physics_process(true)
+	_bolts.clear()
+	_arrows.clear()
+	for enemy: Variant in _slowed.keys():
+		_unslow(enemy)
+
+func _prune() -> void:
+	_arrows = _arrows.filter(func(a: Variant) -> bool: return is_instance_valid(a) and (a as AshGardenArrow).is_held())
+	_bolts = _bolts.filter(func(b: Variant) -> bool: return is_instance_valid(b) and not (b as Node).is_queued_for_deletion())
+
+func _default_projectiles() -> Array:
+	return get_parent().get_children().filter(func(c: Node) -> bool: return c is AshCasterBolt and not c.is_queued_for_deletion())
+
+func _stop_bolts(delta: float) -> void:
+	var projectiles: Array = projectile_provider.call() if projectile_provider.is_valid() else _default_projectiles()
+	for bolt: Node3D in projectiles:
+		var velocity: Variant = bolt.get("velocity")
+		if not velocity is Vector3:
+			continue
+		var from := bolt.global_position
+		var to := from + (velocity as Vector3) * delta
+		var t := catch_projectile(bolt, from, to)
+		if t >= 0.0:
+			bolt.global_position = from.lerp(to, t)
+			bolt.reset_physics_interpolation()
+
+func _slow_enemies() -> void:
+	var inside: Dictionary = {}
+	if enemy_provider.is_valid():
+		for enemy: Variant in enemy_provider.call():
+			if is_instance_valid(enemy) and enemy is Node3D and not (enemy as Node).has_method("receive_enemy_attack") \
+					and contains((enemy as Node3D).global_position):
+				inside[enemy] = true
+				_slow(enemy)
+	for enemy: Variant in _slowed.keys():
+		if not inside.has(enemy):
+			_unslow(enemy)
+
+## EnemyStatus slows walking and windups alike, is keyed by source (so nothing has to be restored by hand) and is
+## emptied when a pooled body is reused. A body without one is left alone.
+func _slow(enemy: Node) -> void:
+	var status: Variant = enemy.get("status")
+	if status is EnemyStatus:
+		(status as EnemyStatus).set_external_slow(_source, def.enemy_speed_scale)
+		_slowed[enemy] = true
+
+func _unslow(enemy: Variant) -> void:
+	if is_instance_valid(enemy):
+		var status: Variant = (enemy as Node).get("status")
+		if status is EnemyStatus:
+			(status as EnemyStatus).clear_external_slow(_source)
+	_slowed.erase(enemy)
+
+# ---- presentation ------------------------------------------------------------
+
+func _build_look() -> void:
+	var look := AshGardenShape.LOOK
+	var rim := def.radius_m - look.rim_red_width_m
+	var inner := rim - look.rim_bright_width_m
+	var half := def.gap_degrees * 0.5
+	var gap := rad_to_deg(atan2(gap_direction.x, -gap_direction.z))
+	var from := gap + half
+	var span := 360.0 - def.gap_degrees
+	add_child(_part(AshGardenShape.band_mesh(0.0, inner, 0.0, 360.0), look.zone_tint, 0.015, 0))
+	_solid = Node3D.new()
+	add_child(_solid)
+	_dashed = Node3D.new()
+	add_child(_dashed)
+	for spec: Array in [[inner, rim, look.rim_bright, 4], [rim, def.radius_m, look.rim_red, 5]]:
+		_solid.add_child(_part(AshGardenShape.band_mesh(spec[0], spec[1], from, from + span), spec[2], 0.045, spec[3]))
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var dashes := int(span / 12.0)
+		for i in dashes:
+			var at := from + span * float(i) / float(dashes)
+			AshGardenShape.add_band(st, spec[0], spec[1], at, at + span / float(dashes) * 0.62)
+		_dashed.add_child(_part(st.commit(), spec[2], 0.045, spec[3]))
+	if def.gap_degrees > 0.0:
+		add_child(_part(AshGardenShape.band_mesh(inner - 0.1, def.radius_m + 0.1, gap - half, gap + half), look.exit_gap, 0.05, 6))
+
+func _part(mesh: Mesh, color: Color, height: float, priority: int) -> MeshInstance3D:
+	var mat := AshGardenShape.material(color, priority)
+	_mats.append(mat)
+	_alphas.append(color.a)
+	return AshGardenShape.instance(mesh, mat, height)
+
+## Dashes while it forms, a solid rim while it holds, flickering dashes while it cracks.
+func _refresh_look() -> void:
+	if _solid == null:
+		return
+	_solid.visible = phase == Phase.ACTIVE
+	_dashed.visible = phase == Phase.WARN or phase == Phase.CRACK
+	var strength := 1.0
+	if phase == Phase.WARN:
+		strength = lerpf(0.45, 1.0, clampf(age_ticks / maxf(def.warn_ticks, 1.0), 0.0, 1.0))
+	elif phase == Phase.CRACK and fmod(age_ticks, 8.0) >= 4.0:
+		strength = 0.4
+	for i in _mats.size():
+		_mats[i].albedo_color.a = _alphas[i] * strength
+	for bolt in _bolts:
+		if is_instance_valid(bolt):
+			bolt.visible = phase != Phase.CRACK or fmod(age_ticks, 10.0) < 5.0

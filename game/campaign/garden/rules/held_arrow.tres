@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AshGardenArrowDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/rules/held_arrow_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+damage = 12.0
+hang_ticks = 60.0
+blink_ticks = 45.0
