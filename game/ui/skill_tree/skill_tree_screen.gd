@@ -34,7 +34,8 @@ const MASTERY_HINT: Dictionary = {
 }
 const NODE_WIDTH := 116.0
 const NODE_HEIGHT := 56.0
-const NODE_ICON_SIZE := 44.0
+const NODE_ICON_SIZE := 52.0
+const DETAIL_ART_SIZE := 128.0
 const TIER_PITCH := 72.0
 const GRAPH_TOP := 0.0
 const PORT_GAP := TIER_PITCH - NODE_HEIGHT
@@ -149,7 +150,7 @@ var _detail_status: Label
 var _detail_text: Label
 var _detail_effects: Label
 var _detail_needs: Label
-var _detail_art: AshIcon
+var _detail_art: AshSkillIllustration
 var _detail_scroll: ScrollContainer
 var _detail_scroll_node: StringName = &""
 
@@ -407,8 +408,8 @@ func _build_detail() -> Control:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 6)
 	_detail_scroll.add_child(box)
-	# Existing vector glyphs only; no unpublished illustration atlas is loaded.
-	_detail_art = ICON.make(&"tree", 78.0, EMBER)
+	# Vector art drawn in code; no unpublished illustration atlas is loaded.
+	_detail_art = _make_art(&"", SkillNode.Style.EDGE, &"tree", DETAIL_ART_SIZE)
 	_detail_art.name = "Illustration"
 	_detail_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_detail_art)
@@ -435,6 +436,17 @@ func _build_detail() -> Control:
 	refund_button = _action_button(outer, "REFUND", refund_selected)
 	respec_button = _action_button(outer, "RESPEC ALL", _on_respec_pressed)
 	return panel
+
+## The skill's own picture; `glyph` is what an id without one shows.
+func _make_art(id: StringName, style: SkillNode.Style, glyph: StringName, px: float) -> AshSkillIllustration:
+	var art := AshSkillIllustration.new()
+	art.skill_id = id
+	art.branch = style
+	art.kind = glyph
+	art.tint = EMBER
+	art.custom_minimum_size = Vector2(px, px)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return art
 
 func _action_button(parent: Node, text: String, callback: Callable) -> Button:
 	var b := Button.new()
@@ -478,7 +490,7 @@ func _build_nodes() -> void:
 			b.focus_mode = Control.FOCUS_ALL
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			b.accessibility_name = node.display_name
-			var art := ICON.make(STYLE_ICONS[node.style], NODE_ICON_SIZE, EMBER)
+			var art := _make_art(node.id, node.style, STYLE_ICONS[node.style], NODE_ICON_SIZE)
 			art.name = "Illustration"
 			art.position = Vector2((NODE_WIDTH - NODE_ICON_SIZE) * 0.5, (NODE_HEIGHT - NODE_ICON_SIZE) * 0.5)
 			art.size = Vector2.ONE * NODE_ICON_SIZE
@@ -606,9 +618,9 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 		description += "\n" + gate_text
 	b.accessibility_description = description
 	b.tooltip_text = "%s\n%s" % [node.display_name, description]
-	var art := b.get_node("Illustration") as AshIcon
+	var art := b.get_node("Illustration") as AshSkillIllustration
 	var locked := st == SkillRuntime.Status.LOCKED or st == SkillRuntime.Status.PENDING or st == SkillRuntime.Status.COMING
-	art.modulate = Color(0.76, 0.76, 0.76) if locked and node != selected else Color.WHITE
+	art.dimmed = locked and node != selected
 	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	b.add_theme_stylebox_override("hover", AshUiTheme.style(Color(0.26, 0.13, 0.12, 0.16), EMBER, 1, 1))
 	b.add_theme_stylebox_override("focus", AshUiTheme.style(Color(0.25, 0.12, 0.11, 0.12), INK, 1, 1))
@@ -618,6 +630,7 @@ func _refresh_detail() -> void:
 	respec_button.disabled = profile.unlocked.is_empty()
 	if selected == null:
 		_detail_name.text = ""
+		_detail_art.skill_id = &""
 		_detail_art.kind = &"tree"
 		_detail_scroll_node = &""
 		return
@@ -625,6 +638,8 @@ func _refresh_detail() -> void:
 	if _detail_scroll_node != node.id:
 		_detail_scroll.scroll_vertical = 0
 		_detail_scroll_node = node.id
+	_detail_art.skill_id = node.id
+	_detail_art.branch = node.style
 	_detail_art.kind = STYLE_ICONS[node.style]
 	var st := status_of(node)
 	_detail_name.text = node.display_name
