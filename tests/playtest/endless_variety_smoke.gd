@@ -263,6 +263,21 @@ func _test_lab() -> void:
 			break
 	_check(lancer.attacks_landed > 0, "the lancer thrusts and hits once approached")
 	_check(burster.practice_dummy and burster.attacks_started == 0, "the burster across the room still waits")
+	# The player walks off to the grunt's station: the woken lancer goes home instead of following.
+	var lancer_id := lancer.stable_id
+	motor.global_position = Vector3(-3.0, motor.global_position.y, -2.7)
+	var home: AshLancer
+	for i in 900:
+		await physics_frame
+		for enemy: Node in arena.grunts:
+			if enemy is AshLancer and enemy.stable_id != lancer_id:
+				home = enemy
+		if home != null:
+			break
+	_check(home != null and home.practice_dummy, "a woken lancer goes home when the player practises elsewhere")
+	if home != null:
+		await _frames(240)
+		_check(home.practice_dummy and home.attacks_started == 0, "and leaves that practice alone")
 	var old_id := burster.stable_id
 	motor.global_position = Vector3(5.0, motor.global_position.y, 1.0)
 	var burst := false

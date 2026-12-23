@@ -7,6 +7,13 @@ Usage:
     python3 scripts/run_lab_bot.py --smoke          # one run, to check the tool
     python3 scripts/run_lab_bot.py --weapons katana --habits varied,repeat --seeds 1,2,3,4,5 --budget 0
 
+Endless (BOT NUMBERS too), separate from the scored run and its table:
+    python3 scripts/run_lab_bot.py --endless                      # katana, gauntlets, bow x seeds 1,2,3 x variety on/off
+    python3 scripts/run_lab_bot.py --endless --weapons bow --seeds 1 --variety on --limit 300 --jobs 4
+Each run plays at normal health until the bot dies or --limit seconds of simulation pass. It writes
+<out>/endless-table.txt and endless-summary.json (default --out .agent-work/lab-bot-endless/) and exits 1 on the same
+failures as the scored mode. --jobs may go up to 4 here.
+
 Weapon sets are joined with "+" (katana+gauntlets carries two and lets the varied habit switch).
 At most 2 runs at once. Every run gets a private HOME / APPDATA / XDG_DATA_HOME and scratch folder, so no save,
 record, setting or playtest log of the player is read or written. Results go to --out (default .agent-work/lab-bot/).
@@ -47,9 +54,11 @@ def real_config_state() -> dict[str, tuple[int, int] | None]:
     return {str(p): ((p.stat().st_size, p.stat().st_mtime_ns) if p.exists() else None) for p in paths}
 
 
-def start(job: tuple[str, str, int], godot: str, out: Path, tmp: Path) -> dict:
+def start(job: tuple[str, str, int], godot: str, out: Path, tmp: Path, extra: tuple[str, ...] = ()) -> dict:
     weapons, habit, seed = job
     name = f"{weapons}_{habit}_{seed}"
+    if extra:
+        name += "_" + "_".join(a.partition("=")[2] for a in extra if a.startswith("variety="))
     user = tmp / name
     scratch = user / "scratch"
     scratch.mkdir(parents=True)
@@ -60,7 +69,7 @@ def start(job: tuple[str, str, int], godot: str, out: Path, tmp: Path) -> dict:
     log = out / "logs" / f"{name}.log"
     handle = log.open("w", encoding="utf-8")
     cmd = [godot, "--headless", "--fixed-fps", "60", "--path", str(ROOT), "--script", SCRIPT, "--",
-           f"weapons={weapons.replace('+', ',')}", f"habit={habit}", f"seed={seed}", f"out={result}", f"scratch={scratch}"]
+           f"weapons={weapons.replace('+', ',')}", f"habit={habit}", f"seed={seed}", f"out={result}", f"scratch={scratch}", *extra]
     proc = subprocess.Popen(cmd, stdout=handle, stderr=subprocess.STDOUT, cwd=scratch, env=env)
     return {"name": name, "proc": proc, "handle": handle, "log": log, "result": result, "user": user,
             "started": time.monotonic()}
@@ -130,19 +139,110 @@ def table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def endless_table(rows: list[dict]) -> str:
+    groups: dict[tuple[str, bool], list[dict]] = {}
+    for row in rows:
+        groups.setdefault(("+".join(row["weapons"]), row["variety"]), []).append(row)
+    lines = ["BOT NUMBERS, NOT HUMAN PLAY. Endless at normal health; one value per seed, in seed order.", "",
+             "| weapons | variety | wave reached | time alive s | died | kills | damage by attack (sum) | bursters killed / "
+             "self-burst | lancer cues (beyond Issen range) | stalls |", "|" + "---|" * 10]
+    for (weapons, variety), group in sorted(groups.items()):
+        group.sort(key=lambda r: r["seed"])
+        damage: dict[str, float] = {}
+        for row in group:
+            for attack, value in row["damage_by_attack"].items():
+                damage[attack] = damage.get(attack, 0.0) + value["damage"]
+        lines.append("| " + " | ".join([
+            weapons, "on" if variety else "off", " ".join(str(r["wave_reached"]) for r in group),
+            " ".join(f"{r['sim_s']:.0f}" for r in group), f"{sum(r['outcome'] == 'DIED' for r in group)}/{len(group)}",
+            " ".join(str(r["kills"]) for r in group),
+            ", ".join(f"{k} {v:.0f}" for k, v in sorted(damage.items(), key=lambda kv: -kv[1])),
+            f"{sum(r['deaths'].get('burster', 0) for r in group)} / {sum(r['deaths'].get('burster_self_burst', 0) for r in group)}",
+            f"{sum(r['lancer_cues']['total'] for r in group)} ({sum(r['lancer_cues']['beyond_issen_range'] for r in group)})",
+            str(sum(len(r["stalls"]) for r in group))]) + " |")
+    lines += ["", "Damage taken per wave (seconds the wave lasted), '*' = the wave the run ended in:", ""]
+    for (weapons, variety), group in sorted(groups.items()):
+        for r in group:
+            cells = [f"{w['wave']}:{w['damage']:.0f}({w['seconds']:.0f}s)" for w in r["waves"]]
+            if cells:
+                cells[-1] += "*"
+            lines.append(f"- {weapons} {'on' if variety else 'off'} seed {r['seed']}: " + " ".join(cells))
+    return "\n".join(lines)
+
+
+def run_endless(args: argparse.Namespace, godot: str) -> int:
+    weapons = [w for w in args.weapons.split(",") if w] if args.weapons else ["katana", "gauntlets", "bow"]
+    switches = ["on", "off"] if args.variety == "both" else [args.variety]
+    queue = [((w, "varied", int(s)), ("mode=endless", f"variety={v}", f"limit_s={args.limit}"))
+             for s in args.seeds.split(",") for w in weapons for v in switches]
+    out = Path(args.out or ROOT / ".agent-work" / "lab-bot-endless").resolve()
+    rows, problems = run_jobs(queue, godot, out, args.jobs)
+    text = endless_table(rows) if rows else "no runs"
+    (out / "endless-summary.json").write_text(json.dumps({"source": "BOT, not human play", "problems": problems, "runs": rows}, indent=1), encoding="utf-8")
+    (out / "endless-table.txt").write_text(text + "\n", encoding="utf-8")
+    print("\n" + text)
+    print(f"\nruns={len(rows)} problems={len(problems)} out={out}")
+    for line in problems[:20]:
+        print("  ", line)
+    return 1 if problems else 0
+
+
+def run_jobs(queue: list, godot: str, out: Path, jobs: int) -> tuple[list[dict], list[str]]:
+    for folder in ("runs", "logs"):
+        (out / folder).mkdir(parents=True, exist_ok=True)
+    before = real_config_state()
+    running: list[dict] = []
+    rows: list[dict] = []
+    problems: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="ash_lab_bot_", ignore_cleanup_errors=True) as tmp:
+        try:
+            while queue or running:
+                while queue and len(running) < jobs:
+                    job, extra = queue.pop(0)
+                    running.append(start(job, godot, out, Path(tmp), extra))
+                for run in list(running):
+                    if run["proc"].poll() is None:
+                        if time.monotonic() - run["started"] < RUN_TIMEOUT_S:
+                            continue
+                        run["proc"].kill()
+                    running.remove(run)
+                    row, bad = finish(run)
+                    problems += bad
+                    if row:
+                        rows.append(row)
+                        print(f"{run['name']}: {row['outcome']} wave={row['wave_reached']} sim={row['sim_s']}s", flush=True)
+                time.sleep(0.5)
+        finally:
+            for run in running:
+                if run["proc"].poll() is None:
+                    run["proc"].kill()
+    if before != real_config_state():
+        problems.append("a real user config or docs/playtests changed during the run")
+    return rows, problems
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--weapons", default="katana,gauntlets", help="weapon sets always run")
+    parser.add_argument("--weapons", help="weapon sets always run (default katana,gauntlets; --endless adds bow)")
+    parser.add_argument("--endless", action="store_true", help="Endless runs instead of the scored Combat Lab")
+    parser.add_argument("--variety", choices=("on", "off", "both"), default="both", help="--endless: newer enemy kinds")
+    parser.add_argument("--limit", type=float, default=600.0, help="--endless: simulated seconds per run at most")
     parser.add_argument("--extra", default="katana+gauntlets:varied,twin_blades,chain_whip,bow",
                         help="sets run while --budget lasts; set[:habit]")
     parser.add_argument("--habits", default=",".join(HABITS))
     parser.add_argument("--seeds", default="1,2,3")
     parser.add_argument("--budget", type=float, default=600.0, help="no extra run starts after this many wall seconds")
     parser.add_argument("--jobs", type=int, default=MAX_PARALLEL)
-    parser.add_argument("--out", default=str(ROOT / ".agent-work" / "lab-bot"))
+    parser.add_argument("--out", help="default .agent-work/lab-bot/")
     parser.add_argument("--smoke", action="store_true", help="one katana varied run")
     args = parser.parse_args()
     godot = os.environ.get("GODOT_BIN") or shutil.which("godot")
+    if args.endless:
+        if not godot or not 1 <= args.jobs <= 4:
+            print("ERROR: need godot and --jobs 1..4", file=sys.stderr)
+            return 2
+        return run_endless(args, godot)
+    args.weapons = args.weapons or "katana,gauntlets"
     habits = args.habits.split(",")
     seeds = [int(s) for s in args.seeds.split(",")]
     if not godot or not 1 <= args.jobs <= MAX_PARALLEL or any(h not in HABITS for h in habits):
@@ -157,7 +257,7 @@ def main() -> int:
         main_jobs, extra_jobs = [("katana", "varied", 1)], []
     if args.budget <= 0:
         extra_jobs = []
-    out = Path(args.out).resolve()
+    out = Path(args.out or ROOT / ".agent-work" / "lab-bot").resolve()
     for folder in ("runs", "logs"):
         (out / folder).mkdir(parents=True, exist_ok=True)
     before = real_config_state()
