@@ -14,8 +14,11 @@ const TURN_SPEED := TAU * 2.0
 const AIR_TURN_SPEED := TAU * 2.5
 const MAX_REQUEST_SPEED := 8.0
 ## Ceiling for a request marked "dodge" only: the skill tree caps dodge distance at 3.6 m over the 0.3 s dodge
-## (12 m/s), plus float32 rounding. Every other request keeps MAX_REQUEST_SPEED.
+## (12 m/s), plus float32 rounding. Every other unmarked request keeps MAX_REQUEST_SPEED.
 const MAX_DODGE_REQUEST_SPEED := 12.001
+## Ceiling for a request marked "attack": the fastest authored move is the gauntlet counter lunge
+## (0.8 m over its 0.05 s startup less one tick, 24 m/s), plus rounding. dodge_distance_smoke checks every attack.
+const MAX_ATTACK_REQUEST_SPEED := 24.001
 const FLOOR_SNAP := 0.15
 
 @export var reset_position := Vector3(0.0, 0.9, 0.0)
@@ -105,6 +108,8 @@ func step_motor(delta: float, tick: int, intent: Vector2, camera_right: Vector3,
 		var requested_velocity := raw_velocity as Vector3 if raw_velocity is Vector3 else Vector3.INF
 		var requested_facing := raw_facing as Vector3 if raw_facing is Vector3 else Vector3.ZERO
 		var max_speed := MAX_DODGE_REQUEST_SPEED if motion_request.get("dodge", false) else MAX_REQUEST_SPEED
+		if motion_request.get("attack", false):
+			max_speed = MAX_ATTACK_REQUEST_SPEED
 		if is_on_floor() and _valid_request(requested_velocity, max_speed):
 			velocity.x = requested_velocity.x
 			velocity.z = requested_velocity.z
@@ -150,6 +155,11 @@ func step_motor(delta: float, tick: int, intent: Vector2, camera_right: Vector3,
 		velocity.x = 0.0
 		velocity.z = 0.0
 		velocity.y = 0.0
+	# A lunge that runs off a ledge must not keep its burst speed through the fall.
+	if accepted_request and motion_request.get("attack", false) and not is_on_floor():
+		var carried := Vector3(velocity.x, 0.0, velocity.z).limit_length(MAX_REQUEST_SPEED)
+		velocity.x = carried.x
+		velocity.z = carried.z
 	last_step_tick = tick
 	step_count += 1
 	if invalid_intent:
