@@ -107,9 +107,9 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 
 | Lane | Việc | Sở hữu | Cần | Xong khi | Trạng thái |
 |---|---|---|---|---|---|
-| G1 thử nghiệm | Kagari quỷ chạy dưới AI: thân, roi, cung; vệt cung, tên treo, vùng tĩnh trong một phòng thử | `garden/boss/`, `garden/rules/` | | ba luật có smoke; ảnh dáng và màu | đang chạy |
+| G1 thử nghiệm | Kagari quỷ chạy dưới AI: thân, roi, cung; vệt cung, tên treo, vùng tĩnh trong một phòng thử | `garden/boss/`, `garden/rules/` | | ba luật có smoke; ảnh dáng và màu | xong |
 | G2 save | run, kho, dữ liệu nhóm của Vườn | `garden/logic/` | | tắt và mở lại ở mọi mốc; ghi lỗi thì lùi nguyên vẹn; save Veyr không đổi byte | xong |
-| G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | |
+| G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | đang chạy |
 | G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | đang chạy |
 | G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | |
 | G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | |
@@ -121,6 +121,8 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../../ENEMY_VARIETY_PLAN.md)) vì cùng sửa `playtest_arena.gd`.
 
 **Bẫy đã biết:** `encounter_field.gd:83-87` tính mọi đạn đang bay là một lượt đánh, tên đang treo phải được trừ ra. `encounter_field.gd` và `run.gd` viết cứng theo ID Veyr, nên Vườn dùng bản riêng chạy bằng dữ liệu. `map_one_art.gd`, `map_two_art.gd` không còn ai dùng. Blender 4.0.2 có sẵn trong container.
+
+**Từ G1, cho lane sau:** điều phối tạm chọn Kagari quỷ cỡ 1,25. Sàn sáng làm nhạt vệt cung và làn tên, nên G8 giữ sàn tối vừa. G5 phải đặt `zone.enemy_provider` thì vùng mới làm chậm quái, và trừ tên treo bằng `AshGardenStillZone.is_held()`. Chưa làm: khe vàng di chuyển, chuỗi cung về, giới hạn một vùng mỗi lúc, giáo của lính giáo khi gặp vùng. Smoke của Vườn đang dùng khoảng 77 trên 120 giây.
 
 ## Ảnh cho chủ dự án duyệt, theo thứ tự
 1. Một góc đài phun với ba độ sáng sàn, có Kane, xương và ba màu báo đòn.
