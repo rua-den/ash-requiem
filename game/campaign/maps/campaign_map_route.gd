@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://game/campaign/campaign_route.gd"
 ## One campaign map. The chapter holds only the serializable run across scene changes.
 const Fork := preload("res://game/campaign/maps/causeway_fork.gd")
 const Layout := preload("res://game/campaign/veyr/terrain/layout.gd")
@@ -307,6 +307,25 @@ func recover_fall(enemy: Node3D) -> void:
 	enemy.set_meta(&"veyr_ground", at.y)
 	enemy.global_position = at
 	enemy.reset_physics_interpolation()
+
+func local_checkpoint() -> String:
+	return run.local_checkpoint()
+
+func fence_mask() -> int:
+	return Layout.PLAYER_FENCE_LAYER
+
+func include_earlier_maps(summary: Dictionary) -> void:
+	if _stage == 2:
+		VeyrChapter.include_opening(summary)
+
+func crossing() -> bool:
+	return _crossing
+
+func on_perfect_guard() -> void:
+	if run.has_entitlement("Veyr.CrackedBell"):
+		var audio := _arena.get_tree().root.get_node_or_null("AudioDirector")
+		if audio != null:
+			audio.call("play", "issen_ring", {"pitch": 1.4, "db": -8.0})
 
 func unique_kills() -> int:
 	var total := 0
