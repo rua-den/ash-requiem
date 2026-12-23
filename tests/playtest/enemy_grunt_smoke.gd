@@ -111,6 +111,7 @@ func _run() -> void:
 	await _step(60)
 	_check(not is_instance_valid(g0), "dead grunt freed")
 	await _armor_tests()
+	await _air_stagger_tests()
 	await _string_tests()
 	await _wave3_tests()
 	await _threat_tests()
@@ -255,4 +256,25 @@ func _issen_tests() -> void:
 	var r2: Dictionary = g.receive_issen("deflect", {"damage": 500.0, "posture": 50.0})
 	await _step(2)
 	_check(bool(r2.killed) and g.is_dead(), "issen kills grunt")
+	f.root.queue_free()
+
+## A stagger on a grunt in the air knocks it down; it never hangs or attacks up there.
+func _air_stagger_tests() -> void:
+	var f := _fresh(1, 1, 300)
+	var g: AshGrunt = f.grunts[0]
+	await _step(2)
+	g.air.launch(9.0)
+	g.state = AshGrunt.State.AIRBORNE
+	await _step(9)
+	var up := g.air_height()
+	g.stagger(1.0)
+	var attacked_up := false
+	var landed := false
+	for i in 300:
+		await _step(1)
+		landed = landed or not g.air.airborne
+		attacked_up = attacked_up or (g.air_height() > 0.0 and g.state != AshGrunt.State.AIRBORNE and g.state != AshGrunt.State.GETUP)
+		if landed and g.state != AshGrunt.State.AIRBORNE and g.state != AshGrunt.State.GETUP:
+			break
+	_check(up > 0.3 and landed and not attacked_up and is_zero_approx(g.air_height()), "staggered in the air: falls, lands and recovers (h %.2f -> %.2f, %s)" % [up, g.air_height(), g.get_state_label()])
 	f.root.queue_free()

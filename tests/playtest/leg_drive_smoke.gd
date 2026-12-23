@@ -133,5 +133,17 @@ func _run() -> void:
 	_press(fwd_k, false)
 	await _frames(60)
 	_check(layer.leg_target == 0.0, "override released after the attack")
+	# A launcher pressed on the tick the walk ends must not keep the frozen stride on the legs.
+	var launch_k := _key_for(&"launcher", KEY_L)
+	_press(guard_k, true)
+	_press(fwd_k, true)
+	await _frames(32)
+	_check(layer.leg_weight() > 0.9, "walking under guard before the launcher")
+	_press(guard_k, false)
+	_press(fwd_k, false)
+	_tap(launch_k)
+	await _frames(24) # the override fades out, then stays out
+	_check(String(_player.get_state_label()) == "attack:launcher", "launcher started (%s)" % _player.get_state_label())
+	_check(layer.leg_target == 0.0 and layer.leg_weight() == 0.0, "launcher drops the walking stride (weight %.2f)" % layer.leg_weight())
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)

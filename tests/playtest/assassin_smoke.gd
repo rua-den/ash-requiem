@@ -181,6 +181,13 @@ func _test_cue_look() -> void:
 	material = enemy.model.body_materials[0]["mat"]
 	_check(is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "pooled reuse starts with the resting rim")
 	enemy.free()
+	enemy = _fresh()
+	_until(enemy, AshGrunt.State.ACTIVE)
+	material = enemy.model.body_materials[0]["mat"]
+	enemy.receiver.apply_damage({"damage": 9999.0})
+	_tick(enemy)
+	_check(enemy.is_dead() and is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "killed while the cue is lit: the gold rim goes at once")
+	enemy.free()
 
 func _test_lunge() -> void:
 	# Standing still: one blow, and the lunge carries on past the player.
