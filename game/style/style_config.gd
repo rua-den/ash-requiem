@@ -58,6 +58,22 @@ extends Resource
 @export var farm_step := 0.2
 @export var farm_floor := 0.1
 
+## Repeated-chain protection, whatever the targets. Each scoring event except `loop_ignored_events` is an action;
+## it is predictable when it repeats the previous one, or when the step from the previous action to it is among the
+## last `loop_transition_memory` steps between different actions.
+## With `loop_matches` of the last `loop_window` steps predictable, play is a loop (one move, or a chain of up to
+## `loop_transition_memory` moves): gains are scaled, they stop at the loop ceiling and points above it drain.
+## The memory is cleared by reset() and when idle decay returns the meter to the lowest rank.
+@export var loop_ignored_events: Array[StringName] = [&"kill"]
+@export var loop_transition_memory := 4
+@export var loop_window := 6
+@export var loop_matches := 5
+@export var loop_gain_scale := 0.65
+## The ceiling is `loop_cap_fraction` of the way up this rank's band; it must stay below S.
+@export var loop_rank_cap := 3
+@export var loop_cap_fraction := 0.5
+@export var loop_drain_per_second := 150.0
+
 ## Issen balance: Issen events earn `issen_passive_scale` of their value when no active event
 ## (hit, kill, dodge) happened within `issen_active_window_ticks`, so waiting cannot beat varied play.
 @export var issen_events: Array[StringName] = [&"issen_true", &"issen_deflect", &"issen_chain"]

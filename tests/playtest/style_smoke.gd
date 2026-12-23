@@ -28,6 +28,7 @@ func _flat_config() -> StyleConfig:
 	c.issen_passive_scale = 1.0
 	c.damage_rank_drop = 0
 	c.idle_accel_multiplier = 1.0
+	c.loop_matches = c.loop_window + 1  # never a loop
 	return c
 
 ## Plays a varied, active script for `seconds`; returns the highest rank index reached.

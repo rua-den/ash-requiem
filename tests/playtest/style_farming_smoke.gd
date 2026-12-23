@@ -3,12 +3,15 @@ extends "res://tests/playtest/support/issen_arena_harness.gd"
 ## P6-F02 mandatory proof: can repeating one safe thing reach or hold a high rank? Two halves: scripted event
 ## streams on the StyleMeter (exact, long), and the real player mashing real grunts. The ordering against varied
 ## play is asserted; how long the grind takes to the top rank is printed for the owner, because no document
-## sets that number.
+## sets that number. A repeated move or short chain must never hold S or SS, on any number of targets.
 
 const MINUTES := 60 * 60
 const REAL_TICKS := 60 * 20
 const WEAPONS: Array[StringName] = [&"katana", &"gauntlets", &"bow"]
+const S := 4
 const SS := 5
+## Varied play must beat the best single button by this much with the melee weapons.
+const MELEE_VARIED_RATIO := 1.4
 
 
 func _run() -> void:
@@ -23,7 +26,11 @@ func _run() -> void:
 		var best_single := maxf(rows.light.points, rows.heavy.points)
 		_check(rows.varied.hits > 0 and rows.light.hits > 0, "%s: the scripts really hit" % weapon)
 		_check(rows.light.peak_index < SS and rows.heavy.peak_index < SS, "%s: 20 s of one button does not reach SS (%s / %s)" % [weapon, rows.light.peak, rows.heavy.peak])
-		print("real %-10s varied / best single button = %.2f" % [weapon, rows.varied.points / maxf(best_single, 1.0)])
+		var ratio: float = rows.varied.points / maxf(best_single, 1.0)
+		print("real %-10s varied / best single button = %.2f" % [weapon, ratio])
+		if weapon != &"bow":
+			_check(ratio >= MELEE_VARIED_RATIO, "%s: varied play is at least %.1fx the best single button (%.2f)" % [weapon, MELEE_VARIED_RATIO, ratio])
+			_check(rows.light.peak_index >= 2, "%s: a light chain is still rewarded with rank B (%s)" % [weapon, rows.light.peak])
 	IsolatedUserConfig.end()
 	_finish("STYLE_FARMING")
 
@@ -65,7 +72,7 @@ func _scripted() -> void:
 		print("stream %-30s end %6.0f pts, peak %-2s, first SS at %s" % [name, row.points, row.peak,
 			"never" if row.first_top < 0.0 else "%.0f s" % row.first_top])
 	var best: Dictionary = cases["varied"]
-	_check(best.peak_index == SS and best.first_top > 0.0, "varied play reaches SS")
+	_check(best.peak_index == SS and best.first_top > 0.0 and best.first_top <= 37.0, "varied play reaches SS as fast as before (36 s)")
 	for name: String in cases:
 		if name == "varied":
 			continue
@@ -76,9 +83,7 @@ func _scripted() -> void:
 			_check(cases[name].peak_index <= 2, "%s: waiting never passes rank B (%s)" % [name, cases[name].peak])
 	# Sixty seconds, about one wave: the grind must not have topped out.
 	_check(_stream(one, 8, MINUTES, 4).peak_index < SS, "the fastest one-move grind does not reach SS within a minute")
-	var long_grind := _stream(one, 8, MINUTES * 20, 4)
-	print("stream one move every 8 ticks, new target each 4, 20 min: peak %s, first SS at %s" % [long_grind.peak,
-		"never" if long_grind.first_top < 0.0 else "%.0f s" % long_grind.first_top])
+	_loops()
 	# Stopping: the rank is not held.
 	var meter := StyleMeter.new()
 	for i in 200:
@@ -87,6 +92,63 @@ func _scripted() -> void:
 	var top := meter.rank_index
 	meter.advance(MINUTES)
 	_check(top == SS and meter.rank_index == 0, "SS is gone after a minute of doing nothing (%.0f pts)" % meter.points)
+
+
+## Twenty minutes of one move or one repeated chain, a new target every few hits: never S, and still worth something.
+func _loops() -> void:
+	var grinds := {
+		"one move": [&"a"],
+		"one move, a dodge each 5": [&"a", &"a", &"a", &"a", &""],
+		"2-move chain": [&"a", &"b"],
+		"3-move chain": [&"a", &"b", &"c"],
+		"4-move chain": [&"a", &"b", &"c", &"d"],
+		"4-move chain, stutters": [&"a", &"b", &"b", &"c", &"d", &"a", &"b", &"c", &"c", &"d"],
+	}
+	for name: String in grinds:
+		var events: Array = []
+		for move: StringName in grinds[name]:
+			events.append([&"dodge", &""] if move == &"" else [&"hit", move])
+		for period: int in [8, 30]:
+			var row := _stream(events, period, MINUTES * 20, 4)
+			print("stream %-26s every %2d ticks, 20 min: end %4.0f pts, peak %s" % [name, period, row.points, row.peak])
+			_check(row.peak_index < S, "%s every %d ticks never reaches S (%s)" % [name, period, row.peak])
+			if period == 8:
+				_check(row.peak_index >= 2, "%s every %d ticks still earns rank B (%s)" % [name, period, row.peak])
+
+	# An earned top rank is lost by grinding, even on fresh targets, and the banking meter agrees.
+	var base := StyleConfig.new()
+	base.decay_grace_ticks += 1
+	var meter := StyleMeter.new(StyleConfig.new(), base)
+	for i in 200:
+		meter.advance(10)
+		meter.record(&"hit", StringName("m%d" % (i % 7)), StringName("t%d" % i))
+	_check(meter.rank_index == SS, "seven moves in turn hold SS")
+	var held := 0
+	for i in 600:
+		for t in 8:
+			meter.advance(1)
+		meter.record(&"hit", &"m0", StringName("g%d" % i))
+		if i >= 75 and meter.rank_index >= S:
+			held += 1
+	_check(held == 0, "ten seconds of one move lose S and it does not come back (%.0f pts)" % meter.points)
+	var banked := StyleMeter.new(StyleConfig.new(), base)
+	for i in 600:
+		banked.advance(8)
+		banked.record(&"hit", &"m0", StringName("t%d" % i))
+	_check(base.rank_names.find(banked.banking_rank("D")) == base.loop_rank_cap, "the banking meter caps the same grind (%s)" % banked.banking_rank("D"))
+
+	# The chain memory goes with reset() and with decay to the lowest rank.
+	for how: String in ["reset", "decay"]:
+		var again := StyleMeter.new()
+		for i in 20:
+			again.record(&"hit", &"a", &"x")
+			again.advance(10)
+		_check(float(again.breakdown()[-1]["loop"]) == again.config.loop_gain_scale, "one move is scaled as a loop")
+		if how == "reset":
+			again.reset()
+		else:
+			again.advance(MINUTES)
+		_check(float(again.record(&"hit", &"a", &"y")["loop"]) == 1.0, "%s clears the chain memory" % how)
 
 
 func _drive(pattern: String, tick: int) -> void:
