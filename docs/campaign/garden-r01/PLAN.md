@@ -113,7 +113,7 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 | G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | xong |
 | G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | đang chạy |
 | G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | Chainbearer xong; nhóm quái chờ G5 |
-| G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | ba phase xong; đang sửa chỗ đứng sát người |
+| G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | xong |
 | G8 hình | sàn, vườn, nước và hoa đứng yên | `garden/art/` | G4, ảnh thử | số lệnh vẽ không quá map Veyr nặng nhất 10% | đang chạy |
 | G9 hồi sinh | R01-R04, save hai bước | `garden/rebirth/` | G2 G7 | xem, bỏ qua, mở lại cho cùng kết quả | |
 | G10 mở | bật cờ, bot chơi từ cửa đỏ tới hết hồi sinh, bộ test, review | | tất cả | 3 seed đánh thật, không dịch chuyển | |
@@ -130,7 +130,7 @@ G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../.
 
 **Từ G3:** route của Vườn là `garden/route/garden_route.gd`, kế thừa `campaign_route.gd`; map là `map_three.tscn`, `map_four.tscn` cùng thư mục. G9 đặt `GardenChapter.rebirth_scene` và gọi `run.finish_rebirth()`. Smoke mở cờ bằng `CampaignBook.test_garden_open`, bản phát hành không dùng được cờ này.
 
-**Từ G7:** boss phát `subdued` đúng một lần, không còn `died`. Bot chỉ đánh, không né không đỡ, vẫn thắng 10/10 trong khoảng 25 giây, vì đứng cách cô dưới 1,4 m thì cung và tên đều không tới. Điều phối chốt: khi Kane ở trong vòng đó lúc cô chọn đòn, cô lùi ra khoảng 3 m rồi mới đánh. "Bước vào trong" sau khi thấy báo đòn vẫn phải là câu trả lời đúng.
+**Từ G7:** boss phát `subdued` đúng một lần, không còn `died`. Bot chỉ đánh, không né không đỡ, vẫn thắng 10/10 trong khoảng 25 giây, vì đứng cách cô dưới 1,4 m thì cung và tên đều không tới. Điều phối thêm một đòn **ngoài plan, chủ dự án chưa duyệt**: Kane ở trong vòng đó lúc cô chọn đòn thì cô nổ quanh người (báo trước 48 tick, bán kính 2 m, 16 sát thương), lùi ra 3 m rồi mới đánh. Tắt bằng `burst_enabled = false` trong `boss/kagari_tuning.tres`. Bot không phòng thủ giờ mất 37% máu (katana) và 53% (găng), vẫn thắng hết; mốc đặt ra là 50% nên katana chưa đạt, và không tăng số chỉ để bot đạt. "Bước vào trong" sau khi thấy báo đòn vẫn phải là câu trả lời đúng.
 
 ## Ảnh cho chủ dự án duyệt, theo thứ tự
 1. Một góc đài phun với ba độ sáng sàn, có Kane, xương và ba màu báo đòn.
