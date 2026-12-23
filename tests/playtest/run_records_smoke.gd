@@ -38,6 +38,7 @@ func _run() -> void:
 	_check_malformed_rows()
 	_check_summary_numbers()
 	_check_settlement()
+	_check_lab_revision()
 	await _check_results_screen()
 	_wipe()
 	RunRecords.config_path = RunRecords.DEFAULT_PATH
@@ -112,6 +113,7 @@ func _check_persistence() -> void:
 func _write_boards(lab: Variant, endless: Variant, version: Variant = 1) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("records", "version", version)
+	cfg.set_value("records", "lab_revision", RunRecords.current_lab_revision())
 	cfg.set_value("records", "lab", lab)
 	cfg.set_value("records", "endless", endless)
 	_check(cfg.save(PATH) == OK, "fixture saves both payloads with version %s" % [version])
@@ -298,6 +300,58 @@ func _check_settlement() -> void:
 	PlaytestSession.endless = false
 	live.record_abandoned(50.0, 3)
 	_check(RunRecords.load_records().entries("lab").size() == 2 and RunRecords.load_records().entries("endless").size() == 2, "outside Endless nothing is recorded")
+	_wipe()
+
+## A file from the short Lab (no revision) loses its Lab board and keeps Endless; the first long-Lab run starts fresh.
+func _check_lab_revision() -> void:
+	_wipe()
+	var revision := RunRecords.current_lab_revision()
+	_check(revision == 2, "the long Lab is on records revision 2")
+	var old_lab := _lab("SS", 40.0, 30)
+	var endless: Array[Dictionary] = [_endless(7, 40, 200.0), _endless(5, 30, 150.5)]  # typed, as the game wrote it
+	var cfg := ConfigFile.new()
+	cfg.set_value("records", "version", 1)
+	cfg.set_value("records", "lab", [old_lab])
+	cfg.set_value("records", "endless", endless)
+	cfg.save(PATH)
+	var old_text := FileAccess.get_file_as_string(PATH)
+	var endless_text := old_text.substr(old_text.find("endless="))
+	var loaded := RunRecords.load_records()
+	_check(loaded.lab.is_empty() and loaded.endless == endless, "the old Lab board is not loaded, Endless is")
+	_check(FileAccess.get_file_as_string(PATH) == old_text, "reading an old file writes nothing")
+
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	var settlement := RunSettlement.new(null, null, null)
+	var lost := {"outcome": "DEFEAT", "rank": "S", "time": 100.0}
+	settlement.add_defeat_context(lost, 2)
+	_check((lost["record"]["best"] as Dictionary).is_empty() and FileAccess.get_file_as_string(PATH) == old_text,
+		"a defeat shows no old best and leaves the file alone")
+	var won := {"outcome": "VICTORY", "rank": "B", "time": 240.0, "max_combo": 9, "kills": 40}
+	settlement.add_defeat_context(won, 3)
+	var rec: Dictionary = won["record"]
+	_check(int(rec["place"]) == 1 and bool(rec["is_new_best"]) and (rec["best_before"] as Dictionary).is_empty(),
+		"the first long-Lab clear is a new best over the dropped SS: %s" % str(rec))
+	var text := FileAccess.get_file_as_string(PATH)
+	_check(text.substr(text.find("endless=")) == endless_text, "Endless rows are byte for byte unchanged")
+	loaded = RunRecords.load_records()
+	_check(loaded.lab.size() == 1 and float(loaded.lab[0]["time"]) == 240.0 and loaded.endless == endless,
+		"only the new clear is on the Lab board")
+	_check(text.contains("lab_revision=%d" % revision) and not text.contains('"time": 40.0'), "the old row is gone from disk")
+
+	var lab := load(RunRecords.LAB_ENCOUNTER_PATH) as AshEncounterDef
+	lab.records_revision = revision + 1
+	_check(RunRecords.load_records().lab.is_empty() and RunRecords.load_records().endless == endless,
+		"raising the number starts another fresh Lab board")
+	lab.records_revision = revision - 1
+	var newer := RunRecords.load_records()
+	_check(newer.lab.is_empty() and newer.endless == endless, "a board from a newer build reads as empty")
+	newer.submit("lab", _lab("C", 500.0))
+	newer.save()
+	lab.records_revision = revision
+	_check(RunRecords.load_records().lab == loaded.lab, "saving on an older build keeps the newer Lab board")
+	_write_raw('[records]\nversion=1\nlab_revision="two"\nlab=[]\nendless=[]\n')
+	_check(_boards_empty(RunRecords.load_records()), "a mistyped revision loads safely")
 	_wipe()
 
 func _check_results_screen() -> void:

@@ -21,7 +21,9 @@ Normal runs use the existing earned `user://skills.cfg` profile. The old Editor 
 ## Local records
 
 [RunRecords](progression/records/run_records.gd) keeps the personal best-score boards in `user://records.cfg`
-(versioned ConfigFile; a missing or corrupt file loads empty). Two boards, top 5 each: **lab** (Combat Lab
+(versioned ConfigFile; a missing or corrupt file loads empty). The Lab board belongs to the `records_revision` of
+[the Lab encounter](playtest/encounter/combat_lab.tres): raise that number when a length change makes old clear times
+incomparable, and the old Lab board is dropped (Endless is kept). Two boards, top 5 each: **lab** (Combat Lab
 VICTORY runs only; style rank, then faster clear, then max combo) and **endless** (wave, then kills, then longer
 survival). [Run settlement](playtest/arena_run_settlement.gd) enters the run and adds `summary["record"]`; the
 [results screen](ui/results_screen.gd) shows BEST and NEW BEST. Training never records and the board does not

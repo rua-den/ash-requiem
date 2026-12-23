@@ -6,11 +6,15 @@ extends RefCounted
 ## Entries hold only plain numbers/strings from the run summary (no timestamps), so ordering is deterministic and
 ## equal runs keep their earlier place. Stored as a versioned ConfigFile at `config_path` (settable; tests redirect
 ## it). An unusable file or version loads as empty boards. In v1, invalid boards and rows are skipped independently.
+## The Lab board carries the encounter's `records_revision` (`lab_revision`, missing = 1): an older board is not loaded,
+## so the next save replaces it; a newer one (written by a later build) reads as empty and is saved back untouched.
 ## Separate from skill progression.
 
 const VERSION := 1
 const SECTION := "records"
 const DEFAULT_PATH := "user://records.cfg"
+const REVISION_KEY := "lab_revision"
+const LAB_ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 const BOARD_LAB := "lab"
 const BOARD_ENDLESS := "endless"
@@ -28,6 +32,12 @@ static var config_path := DEFAULT_PATH
 
 var lab: Array[Dictionary] = []
 var endless: Array[Dictionary] = []
+## {revision, rows} of a Lab board newer than this build, carried through `save` as read.
+var _newer_lab: Dictionary = {}
+
+## The records revision of the Lab as it is authored now.
+static func current_lab_revision() -> int:
+	return (load(LAB_ENCOUNTER_PATH) as AshEncounterDef).records_revision
 
 ## The entries of `board`, best first (live array; empty for an unknown board).
 func entries(board: String) -> Array[Dictionary]:
@@ -126,7 +136,8 @@ func save(path: String = "") -> int:
 	var target := path if path != "" else config_path
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "version", VERSION)
-	cfg.set_value(SECTION, BOARD_LAB, lab)
+	cfg.set_value(SECTION, REVISION_KEY, _newer_lab.get("revision", current_lab_revision()))
+	cfg.set_value(SECTION, BOARD_LAB, _newer_lab.get("rows", lab))
 	cfg.set_value(SECTION, BOARD_ENDLESS, endless)
 	return UserConfig.save(cfg, target)
 
@@ -142,7 +153,14 @@ static func load_records(path: String = "") -> RunRecords:
 	# Float 1.0 also compared equal in v1; don't coerce other types to the version number.
 	if (typeof(version) != TYPE_INT and typeof(version) != TYPE_FLOAT) or version != VERSION:
 		return records
+	var revision: Variant = cfg.get_value(SECTION, REVISION_KEY, 1)
+	var numeric := typeof(revision) == TYPE_INT or typeof(revision) == TYPE_FLOAT
+	var lab_current: bool = numeric and revision == current_lab_revision()
+	if numeric and revision > current_lab_revision():
+		records._newer_lab = {"revision": revision, "rows": cfg.get_value(SECTION, BOARD_LAB, [])}
 	for board in BOARDS:
+		if board == BOARD_LAB and not lab_current:
+			continue
 		var raw: Variant = cfg.get_value(SECTION, board, false)
 		if typeof(raw) != TYPE_ARRAY:
 			continue

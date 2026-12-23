@@ -222,9 +222,8 @@ func _test_full_run() -> void:
 	_check(_results_issen(results, 2, 1, 2), "Results shows the same distinct Issen counts")
 	var records := RunRecords.load_records()
 	var lab := records.entries(RunRecords.BOARD_LAB)
-	_check(lab.size() == 2 and _count_issen(lab[0], 2, 1, 2), "new Lab record persisted the same distinct counts")
-	_check(lab.size() == 2 and _count_issen(lab[1], 7, 4, 0)
-		and records.entries(RunRecords.BOARD_ENDLESS) == [_legacy_entry()], "prior v1 Lab and Endless entries are preserved")
+	_check(lab.size() == 1 and _count_issen(lab[0], 2, 1, 2), "new Lab record persisted the same distinct counts")
+	_check(records.entries(RunRecords.BOARD_ENDLESS) == [_legacy_entry()], "the short-Lab row is dropped, prior v1 Endless entries are preserved")
 	_check(is_equal_approx(sum["damage_taken"], 12.0), "arena fed damage taken (%.1f)" % sum["damage_taken"])
 	_check(sum["kills"] == 40, "40 kills across three waves (%d)" % sum["kills"])
 	_check(sum["rank"] != "D" and sum["max_combo"] >= 1, "highest style and combo tracked (%s, %d)" % [sum["rank"], sum["max_combo"]])
@@ -246,7 +245,7 @@ func _test_defeat_zero_actions() -> void:
 	_check(sum["rank"] == "D" and sum["max_combo"] == 0 and sum["kills"] == 0 and sum["damage_taken"] == 0.0
 		and sum["issen_true"] + sum["issen_deflect"] + sum["issen_chain"] == 0, "zero-action defeat reports zeros")
 	_check(_results_issen(results, 0, 0, 0), "zero-action Results shows three zero counters")
-	_check(RunRecords.load_records().entries(RunRecords.BOARD_LAB).size() == 2, "Lab defeat does not modify records")
+	_check(RunRecords.load_records().entries(RunRecords.BOARD_LAB).size() == 1, "Lab defeat does not modify records")
 	arena.queue_free()
 	current_scene = null
 	await _frames(3)
