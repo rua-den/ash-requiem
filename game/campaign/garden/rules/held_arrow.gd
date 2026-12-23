@@ -52,6 +52,9 @@ func _ready() -> void:
 	_lane = AshGardenShape.lane(def.range_m, def.hit_radius_m, _lane_mat)
 	_lane.name = "Lane"
 	_lane.position.y = 0.04 - def.height_m
+	# The same red border and bright hairline as a sweep: the lane reads without colour, hanging or flying.
+	AshGardenShape.add_lane_border(_lane, def.hit_radius_m, look.outline_width_m, AshGardenShape.material(look.damage, 2), "Edge", 0.003)
+	AshGardenShape.add_lane_border(_lane, def.hit_radius_m, look.hazard_rim_width_m, AshGardenShape.material(look.hazard_rim, 5), "Rim", 0.006)
 	add_child(_lane)
 	# The stock arrow is hair-thin at the combat camera: thicken it and give it a red head.
 	var model := AshArrowVisual.model_node()

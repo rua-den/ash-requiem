@@ -57,6 +57,10 @@ func _ready() -> void:
 		AshGardenShape.material(look.damage, 2), 0.035)
 	_outline.name = "Outline"
 	add_child(_outline)
+	var rim := AshGardenShape.instance(AshGardenShape.sector_outline_mesh(def.inner_radius_m, def.outer_radius_m, half, look.hazard_rim_width_m),
+		AshGardenShape.material(look.hazard_rim, 5), 0.04)
+	rim.name = "Rim"
+	add_child(rim)
 
 func contains(point: Vector3) -> bool:
 	return AshGardenShape.sector_contains(point, global_position, facing, def.inner_radius_m, def.outer_radius_m, def.angle_degrees * 0.5)
