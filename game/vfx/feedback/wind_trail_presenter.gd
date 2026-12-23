@@ -64,11 +64,18 @@ func _physics_process(_delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	var label := String(player.call("get_state_label")) if player.has_method("get_state_label") else ""
-	var moving := label == "dodge" or label == DASH_LABEL
+	var moving := label == "dodge" or label == _dash_label()
 	if moving and not active:
 		_begin()
 	elif not moving and active:
 		_end()
+
+## The equipped weapon's dash attack, unless its rig animates the attack itself (bow: a shot, no blade or limb path).
+func _dash_label() -> String:
+	var weapon: WeaponDef = player.call("active_weapon") as WeaponDef if player.has_method("active_weapon") else null
+	if weapon == null:
+		return DASH_LABEL
+	return "" if weapon.rig_drives_attack else "attack:" + String(weapon.dash_action_id)
 
 func _process(_delta: float) -> void:
 	if active:
