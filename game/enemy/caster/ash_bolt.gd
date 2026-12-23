@@ -6,6 +6,10 @@ extends Node3D
 
 const HEIGHT := 1.1
 const PLAYER_HEIGHT := 1.8
+# Presentation only.
+const TRAIL_LENGTH := 1.5
+const TRAIL_START := 0.6
+const EMBERS := 14
 
 var velocity := Vector3.ZERO
 var damage := 14.0
@@ -19,9 +23,7 @@ var _caster_id := 0
 var _campaign := false
 var _spent := false ## passed through the player once (dodge i-frames); never hits twice
 var _age := 0.0
-var _mat: StandardMaterial3D
-var _core: MeshInstance3D
-var _halo: MeshInstance3D
+var _trail: MeshInstance3D
 
 static func spawn(parent: Node, caster: Node3D, player: Node, from: Vector3, dir: Vector3, tuning: AshCasterTuning, arena: float) -> AshCasterBolt:
 	var b := AshCasterBolt.new()
@@ -41,36 +43,46 @@ static func spawn(parent: Node, caster: Node3D, player: Node, from: Vector3, dir
 	b.velocity = dir.normalized() * tuning.bolt_speed
 	parent.add_child(b)
 	b.global_position = Vector3(from.x, HEIGHT + float(caster.get_meta(&"veyr_ground", 0.0)), from.z)
+	b.reset_physics_interpolation() # or the tail and embers would start from the world origin
 	return b
 
+## Violet burning orb, tail and shed embers. The orb quad reaches exactly hit_radius, so the look never
+## claims a bigger danger than the hit test. Meshes and materials are shared by every bolt.
 func _ready() -> void:
-	_mat = StandardMaterial3D.new()
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.albedo_color = Color(0.85, 0.7, 1.0)
-	_core = MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.2
-	s.height = 0.4
-	s.radial_segments = 12
-	s.rings = 6
-	_core.mesh = s
-	_core.material_override = _mat
-	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_core)
-	var halo_mat := StandardMaterial3D.new()
-	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	halo_mat.albedo_color = Color(0.6, 0.35, 1.0, 0.4)
-	_halo = MeshInstance3D.new()
-	var h := SphereMesh.new()
-	h.radius = 0.36
-	h.height = 0.72
-	h.radial_segments = 12
-	h.rings = 6
-	_halo.mesh = h
-	_halo.material_override = halo_mat
-	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_halo)
+	var axis := velocity.normalized() if velocity.length_squared() > 0.0001 else Vector3.FORWARD
+	_trail = AshCinderFxLib.instance(AshCinderFxLib.bolt_trail_mesh(), AshCinderFxLib.bolt_trail_material())
+	_trail.set_instance_shader_parameter(&"axis", axis)
+	_trail.set_instance_shader_parameter(&"length_m", TRAIL_START)
+	add_child(_trail)
+	var orb := AshCinderFxLib.instance(AshCinderFxLib.quad(Vector2.ONE), AshCinderFxLib.bolt_material())
+	orb.scale = Vector3.ONE * hit_radius * 2.0
+	orb.set_instance_shader_parameter(&"axis", axis)
+	orb.set_instance_shader_parameter(&"seed", float(_caster_id % 17) * 0.7)
+	orb.sorting_offset = 0.1 # over its own tail
+	add_child(orb)
+	_add_embers(axis)
+
+func _add_embers(axis: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.mesh = AshCinderFxLib.ember_mesh(0.08)
+	p.amount = maxi(roundi(float(EMBERS) * GameSettings.effects_scale()), 4)
+	p.lifetime = 0.22
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.16
+	p.direction = -axis
+	p.spread = 70.0
+	p.initial_velocity_min = 0.2
+	p.initial_velocity_max = 1.0
+	p.gravity = Vector3(0.0, 1.2, 0.0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.2
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	ramp.colors = PackedColorArray([Color(0.85, 0.6, 1.0, 0.9), Color(0.55, 0.2, 1.0, 0.7), Color(0.25, 0.03, 0.6, 0.0)])
+	p.color_ramp = ramp
+	add_child(p)
 
 func _player_motor() -> Node3D:
 	if _player == null or not is_instance_valid(_player):
@@ -103,9 +115,9 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	global_position += velocity * delta
-	var pulse := 1.0 + 0.2 * sin(_age * 18.0)
-	if _halo != null:
-		_halo.scale = Vector3.ONE * pulse
+	if _trail != null:
+		# Grows out of the muzzle instead of reaching back through the caster.
+		_trail.set_instance_shader_parameter(&"length_m", minf(TRAIL_START + velocity.length() * _age, TRAIL_LENGTH))
 	life -= delta
 	if life <= 0.0 or AshEnemyMotion.edge_distance(global_position) > arena_radius:
 		queue_free()
