@@ -1,12 +1,18 @@
 extends SceneTree
 
-# Headless: grunt, elite and caster wear a rigged outfit model; it animates from the enemy state,
-# dies with the enemy, and a pooled enemy reuses the same single model without leaks or duplicates.
+# Headless: grunt, caster and assassin wear KayKit skeletons, elite, shield, hammer and Varkhan human outfit
+# rigs. Each animates from the enemy state, dies with the enemy, and a pooled enemy reuses the same single model
+# without leaks or duplicates. Grunt and caster looks cycle by build order and never change the combat numbers.
 #   godot --headless --path . --script res://tests/playtest/enemy_model_smoke.gd
 
 const GRUNT := preload("res://game/enemy/grunt.tscn")
 const ELITE := preload("res://game/enemy/elite.tscn")
 const CASTER := preload("res://game/enemy/caster/caster.tscn")
+const ASSASSIN := preload("res://game/enemy/assassin/assassin.tscn")
+const GRUNT_LOOKS := preload("res://game/enemy/models/looks/grunt_looks.tres")
+const CASTER_LOOKS := preload("res://game/enemy/models/looks/caster_looks.tres")
+const UAL := AshEnemyAnimator.RIG_UAL
+const KAYKIT := AshEnemyAnimator.RIG_KAYKIT
 
 class FakePlayer extends Node3D:
 	var motor := Node3D.new()
@@ -45,6 +51,87 @@ func _spawn(parent: Node, scene: PackedScene, pos: Vector3, player: Node, id: in
 	e.call("setup", player, null, id, 30.0)
 	return e
 
+## Builds `count` enemies under a fresh parent and returns them; the parent is the node to free.
+func _batch(world: Node3D, scene: PackedScene, count: int) -> Array:
+	var holder := Node3D.new()
+	world.add_child(holder)
+	var out: Array = []
+	for n in count:
+		out.append(_spawn(holder, scene, Vector3(40 + n * 3, 0, 40), null, 1000 + n))
+	await _step(2)
+	return out
+
+func _combat_numbers(e: Node) -> Array:
+	var shape := e.get_node("Hurtbox/CollisionShape3D") as CollisionShape3D
+	var radius: float = (shape.shape as SphereShape3D).radius
+	return [e.get_node("HitReceiver").max_health, e.get_node("HitReceiver").health, radius,
+		(e.get_node("Hurtbox") as Node3D).position, shape.position, e.get("tuning")]
+
+## Every look of both kinds: cycles by build order, repeats in a fresh arena, dresses a KayKit body with its
+## props and eyes, and leaves health and hurtbox alone.
+func _check_looks(world: Node3D) -> void:
+	for row: Array in [["grunt", GRUNT, GRUNT_LOOKS, 4], ["caster", CASTER, CASTER_LOOKS, 2]]:
+		var kind: String = row[0]
+		var looks: AshEnemyLookSet = row[2]
+		var count := looks.looks.size()
+		_check(count >= int(row[3]), "%s has at least %d looks (%d)" % [kind, row[3], count])
+		var batch := await _batch(world, row[1], count * 2)
+		var worn: Array = batch.map(func(e: Node) -> AshEnemyLook: return (_models(e)[0] as AshEnemyModel).look)
+		var cycles := true
+		for n in worn.size():
+			cycles = cycles and worn[n] == looks.looks[n % count]
+		_check(cycles, "%s looks cycle in build order" % kind)
+		var again := await _batch(world, row[1], count)
+		_check(again.map(func(e: Node) -> AshEnemyLook: return (_models(e)[0] as AshEnemyModel).look) == worn.slice(0, count), "%s looks repeat under a fresh parent" % kind)
+		var signatures := {}
+		var numbers := _combat_numbers(batch[0])
+		for n in count:
+			var e: Node3D = batch[n]
+			var m: AshEnemyModel = _models(e)[0]
+			var look: AshEnemyLook = m.look
+			signatures[[look.model, look.main_hand, look.off_hand, look.tint, look.hidden_parts]] = true
+			var missing: Array = AshEnemyAnimator.enemy_clips(m.clip_set, m.rig).filter(func(c: String) -> bool: return not m.animation_player.has_animation(c))
+			var props := int(look.main_hand != null) + int(look.off_hand != null)
+			var mounts := m.skeleton.find_children("Mount_*", "BoneAttachment3D", false, false)
+			_check(m.rig == KAYKIT and missing.is_empty() and m.animator.current_clip == SkeletalAnimator.IDLE, "%s look %d is an idling skeleton with every clip" % [kind, n])
+			var lit: bool = m.eye_materials.size() == 1 and m.eye_materials[0].get_shader_parameter(&"base_emission") == look.eye_color
+			_check(mounts.size() == props and lit, "%s look %d mounts its %d props and lights its eyes" % [kind, n, props])
+			var hidden_gone := true
+			for part in look.hidden_parts:
+				hidden_gone = hidden_gone and m.visual.find_children("*_" + part, "MeshInstance3D", true, false).is_empty()
+			_check(hidden_gone, "%s look %d leaves off %s" % [kind, n, str(look.hidden_parts)])
+			_check(m.model_scale >= 1.2 * 0.95 - 0.001 and m.model_scale <= 1.2 * 1.05 + 0.001, "%s look %d stays within 5%% of the base size (%.2f)" % [kind, n, m.model_scale])
+			_check(_combat_numbers(e) == numbers, "%s look %d keeps health, hurtbox and tuning" % [kind, n])
+		_check(signatures.size() == count, "%s looks all differ (%d)" % [kind, signatures.size()])
+		for e: Node in batch + again:
+			e.get_parent().queue_free()
+		await _step(2)
+
+## A scene that instances grunt_model.tscn pins its look just by overriding exports: no rotation reaches it, even
+## as one of several under the same parent. `main` is its own prop (lancer's spear) or null (the unarmed burster).
+func _check_pinned_look(world: Node3D) -> void:
+	for main: PackedScene in [null, load("res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf")]:
+		var holder := Node3D.new()
+		world.add_child(holder)
+		for n in 3:
+			var m := (load("res://game/enemy/models/grunt_model.tscn") as PackedScene).instantiate() as AshEnemyModel
+			m.main_hand = main
+			m.off_hand = null
+			m.model_scale = 1.26
+			m.tint = Color(0.95, 0.34, 0.12, 1)
+			m.rim_color = Color(1, 0.55, 0.08, 1)
+			m.eye_color = Color(1, 0.8, 0.15, 1)
+			m.desaturation = 0.4
+			holder.add_child(m)
+			var body := m.body_materials[0]["mat"] as ShaderMaterial
+			var own: bool = m.look == null and m.main_hand == main and m.off_hand == null and is_equal_approx(m.visual.scale.x, 1.26) \
+				and m.skeleton.find_children("Mount_*", "BoneAttachment3D", false, false).size() == int(main != null) \
+				and body.get_shader_parameter(&"albedo") == Color(0.95, 0.34, 0.12, 1) and is_equal_approx(float(body.get_shader_parameter(&"desaturate")), 0.4) \
+				and body.get_shader_parameter(&"rim_color") == Vector3(1, 0.55, 0.08) and m.eye_materials[0].get_shader_parameter(&"base_emission") == Color(1, 0.8, 0.15, 1)
+			_check(own, "grunt_model instance %d keeps its own look (%s)" % [n, "own prop" if main != null else "unarmed"])
+		holder.queue_free()
+	await _step(2)
+
 func _run() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
@@ -65,9 +152,11 @@ func _run() -> void:
 		var m: AshEnemyModel = models[0]
 		_check(m.skeleton != null and m.animation_player != null and m.animator != null, "%s model has skeleton, animation player and animator" % kind)
 		var missing: Array[String] = []
-		for clip in AshEnemyAnimator.enemy_clips(m.clip_set):
+		for clip in AshEnemyAnimator.enemy_clips(m.clip_set, m.rig):
 			if not m.animation_player.has_animation(clip):
 				missing.append(clip)
+		var want_rig := UAL if kind == "elite" else KAYKIT
+		_check(m.rig == want_rig, "%s is on the %s rig (%s)" % [kind, want_rig, m.rig])
 		_check(missing.is_empty(), "%s rig has every clip the animator uses %s" % [kind, str(missing)])
 		_check(m.animator.current_clip == SkeletalAnimator.IDLE, "%s idles (%s), not T-pose" % [kind, m.animator.current_clip])
 		_check(m.body_materials.size() >= 2 and not m.eye_materials.is_empty(), "%s model has body and eye materials (%d / %d)" % [kind, m.body_materials.size(), m.eye_materials.size()])
@@ -87,7 +176,8 @@ func _run() -> void:
 	g.setup(fake, null, 910, 30.0)
 	g.global_position = Vector3(0, 0, 12)
 	await _step(30)
-	var walk_clips := [AshEnemyAnimator.WALK_CLIP, AshEnemyAnimator.RUN_CLIP]
+	var names: Dictionary = AshEnemyAnimator.RIGS[gm.rig]
+	var walk_clips := [names["walk"], names["run"]]
 	_check(g.state == AshGrunt.State.APPROACH and walk_clips.has(gm.animator.current_clip), "approaching grunt plays a walk clip (%s)" % gm.animator.current_clip)
 
 	# 3. Windup follows the logic's own timer; the strike clip is an attack clip.
@@ -95,7 +185,7 @@ func _run() -> void:
 	g.set("_windup_len", 0.7)
 	g.set("_timer", 0.1)
 	await _step(2)
-	var chop: String = AshEnemyAnimator.E_CHOP[0]
+	var chop: String = gm.animator.rig_attack_spec("strike_1")[0]
 	_check(gm.animator.current_clip == chop, "windup plays the attack clip (%s)" % gm.animator.current_clip)
 	var pos_early: float = gm.animation_player.current_animation_position
 	g.set("_timer", 0.6)
@@ -110,7 +200,7 @@ func _run() -> void:
 	# 4. Hit reaction, elite attack kinds, caster shot.
 	g.get_node("HitReceiver").apply_damage({"damage": 1.0, "style_event": "light_1"})
 	await _step(2)
-	_check(gm.animator.current_clip == AshEnemyAnimator.HIT_CLIP, "hit plays the hit clip (%s)" % gm.animator.current_clip)
+	_check(gm.animator.current_clip == names["hit"], "hit plays the hit clip (%s)" % gm.animator.current_clip)
 	var el := spawned["elite"] as AshElite
 	el.setup(fake, null, 911, 30.0)
 	el.global_position = Vector3(0, 0, 14)
@@ -130,12 +220,12 @@ func _run() -> void:
 	ca.set("_timer", 0.3)
 	await _step(2)
 	var cm: AshEnemyModel = _models(ca)[0]
-	_check(cm.animator.current_clip == AshEnemyAnimator.CASTER_SHOOT[0], "caster windup plays the spell clip (%s)" % cm.animator.current_clip)
+	_check(cm.animator.current_clip == cm.animator.rig_attack_spec("shoot")[0], "caster windup plays the spell clip (%s)" % cm.animator.current_clip)
 
 	# 5. Death: the clip plays and the model dissolves with the enemy.
 	g.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})
 	await _step(12)
-	_check(g.is_dead() and gm.animator.current_clip == AshEnemyAnimator.DEATH_CLIP, "dying grunt plays the death clip (%s)" % gm.animator.current_clip)
+	_check(g.is_dead() and gm.animator.current_clip == names["death"], "dying grunt plays the death clip (%s)" % gm.animator.current_clip)
 	var dissolve := float((gm.body_materials[0]["mat"] as ShaderMaterial).get_shader_parameter(&"dissolve"))
 	var eye_dissolve := float(gm.eye_materials[0].get_shader_parameter(&"dissolve"))
 	_check(dissolve > 0.1 and eye_dissolve > 0.1, "model body and eyes dissolve (%.2f / %.2f)" % [dissolve, eye_dissolve])
@@ -143,19 +233,27 @@ func _run() -> void:
 		e.queue_free()
 	await _step(3)
 
-	# 5b. At the end of the windup every attack tag sits on its clip's strike frame.
-	var striker := _spawn(world, ELITE, Vector3(30, 0, 30), null, 915) as AshElite
-	await _step(2)
-	var sm: AshEnemyModel = _models(striker)[0]
-	sm.animator.set_physics_process(false)
-	striker.set_physics_process(false)
-	for tag: StringName in AshEnemyAnimator.MELEE_ATTACKS:
-		var spec: Array = AshEnemyAnimator.MELEE_ATTACKS[tag]
-		sm.animator._play_attack("windup", {"attack": tag, "progress": 1.0})
-		var at := sm.animation_player.current_animation_position
-		var want: float = float(spec[1]) * sm.animation_player.get_animation(spec[0]).length
-		_check(sm.animator.current_clip == spec[0] and absf(at - want) < 0.005, "%s ends its windup on the strike frame of %s (%.3f / %.3f s)" % [tag, spec[0], at, want])
-	striker.queue_free()
+	# 5b. At the end of the windup every attack tag sits on its clip's strike frame, on both rig families.
+	for row: Array in [["elite", ELITE, UAL], ["grunt", GRUNT, KAYKIT], ["caster", CASTER, KAYKIT], ["assassin", ASSASSIN, KAYKIT]]:
+		var striker := _spawn(world, row[1], Vector3(30, 0, 30), null, 915) as Node3D
+		await _step(2)
+		var sm: AshEnemyModel = _models(striker)[0]
+		sm.animator.set_physics_process(false)
+		striker.set_physics_process(false)
+		var tags: Array = (AshEnemyAnimator.RIGS[row[2]]["attacks"] as Dictionary).keys()
+		if sm.clip_set == &"caster":
+			tags = [&"shoot"]
+		for tag: StringName in tags:
+			var spec := sm.animator.rig_attack_spec(tag)
+			sm.animator._attack_key = ""
+			sm.animator._play_attack("windup", {"attack": tag, "progress": 1.0})
+			var at := sm.animation_player.current_animation_position
+			var want: float = float(spec[1]) * sm.animation_player.get_animation(spec[0]).length
+			_check(sm.rig == row[2] and sm.animator.current_clip == spec[0] and absf(at - want) < 0.005, "%s %s ends its windup on the strike frame of %s (%.3f / %.3f s)" % [row[0], tag, spec[0], at, want])
+		striker.queue_free()
+
+	await _check_looks(world)
+	await _check_pinned_look(world)
 
 	# 5c. The other kinds build one outfitted model with every clip, and Varkhan's surrender kneel really poses him.
 	var extras := {
@@ -168,10 +266,11 @@ func _run() -> void:
 		await _step(2)
 		var m: AshEnemyModel = node as AshEnemyModel if node is AshEnemyModel else _models(node)[0]
 		var missing: Array[String] = []
-		for clip in AshEnemyAnimator.enemy_clips(m.clip_set):
+		for clip in AshEnemyAnimator.enemy_clips(m.clip_set, m.rig):
 			if not m.animation_player.has_animation(clip):
 				missing.append(clip)
-		_check(missing.is_empty() and m.skeleton.find_bone("hand_r") >= 0 and not m.eye_materials.is_empty(), "%s has its rig, eyes and clips %s" % [kind, str(missing)])
+		var rig := KAYKIT if kind == "assassin" else UAL
+		_check(missing.is_empty() and m.rig == rig and m.skeleton.find_bone(AshEnemyAnimator.RIGS[rig]["main_bone"]) >= 0 and not m.eye_materials.is_empty(), "%s has its rig, eyes and clips %s" % [kind, str(missing)])
 		if kind == "varkhan":
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			var subdual := load("res://game/campaign/veyr/subdual.gd") as GDScript
@@ -197,16 +296,16 @@ func _run() -> void:
 			var tag: String = (node.call("presentation_info") as Dictionary).get("attack", "")
 			tag = tag if not tag.is_empty() else String(node.call("_attack_tag"))
 			m.animator._play_attack("windup", {"attack": tag, "progress": 1.0})
-			var spec: Array = AshEnemyAnimator.E_CHOP
+			var spec := m.animator.rig_attack_spec(tag)
 			var at := m.animation_player.current_animation_position
 			var want: float = float(spec[1]) * m.animation_player.get_animation(spec[0]).length
-			_check(m.animator.current_clip == spec[0] and absf(at - want) < 0.005, "assassin %s ends its windup on the lunge slash's strike frame (%.3f / %.3f s)" % [tag, at, want])
+			_check(m.animator.current_clip == spec[0] and absf(at - want) < 0.005, "assassin %s ends its windup on its slash's strike frame (%.3f / %.3f s)" % [tag, at, want])
 		node.queue_free()
 	await _step(3)
 
 	# 6. Pool: park / unpark / reuse keeps one model, resets pose and materials, and does not leak nodes.
 	var pool := AshEnemyPool.new(world)
-	for scene in [GRUNT, ELITE, CASTER]:
+	for scene in [GRUNT, ELITE, CASTER, ASSASSIN]:
 		pool.prewarm(scene, 1)
 		var first: Node3D = pool.acquire(scene)
 		var nodes0 := first.find_children("*", "", true, false).size()
@@ -215,6 +314,7 @@ func _run() -> void:
 		first.call("setup", null, null, 920, 30.0)
 		var m: AshEnemyModel = _models(first)[0]
 		var all0: int = first._all_mats.size()
+		var look0 := m.look
 		var idle := m.animation_player.get_animation(SkeletalAnimator.IDLE)
 		var driven_positions: Dictionary = {}
 		for track in idle.get_track_count():
@@ -258,7 +358,7 @@ func _run() -> void:
 			again.call("unpark", Vector3(18, 0, 18))
 			again.call("setup", null, null, 921 + cycle, 30.0)
 			await _step(4)
-			_check(_models(again).size() == 1 and m.visual.get_child_count() == 1, "%s still has exactly one model after reuse" % first.name)
+			_check(_models(again).size() == 1 and m.visual.get_child_count() == 1 and m.look == look0, "%s still has exactly one model in the same look after reuse" % first.name)
 			_check(m.animator.current_clip == SkeletalAnimator.IDLE, "%s reuse starts in the idle pose (%s)" % [first.name, m.animator.current_clip])
 			var clean := true
 			for mat in again._all_mats:

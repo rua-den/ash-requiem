@@ -1,6 +1,7 @@
 class_name AshEnemyModel
 extends Node3D
-## A rigged, outfitted figure (baked/*.scn) that is the visible body of a grunt, elite or caster. Presentation only:
+## A rigged figure (a baked human outfit rig in baked/, or a KayKit skeleton) that is the visible body of an enemy.
+## Presentation only:
 ## it builds once (the enemy pool keeps the node), recolours every surface with enemy_model.gdshader
 ## (the uniform contract the enemy scripts already drive for hit flash, telegraph tint and ash death),
 ## mounts any extra prop meshes on the hands and runs AshEnemyAnimator from the owner's state.
@@ -9,7 +10,7 @@ const SHADER := preload("res://game/enemy/models/enemy_model.gdshader")
 const PART_META := &"enemy_model_part"
 
 @export var model: PackedScene
-## Extra props mounted on the right and left hand bones. The baked rigs already carry their weapons.
+## Extra props mounted on the right and left hand bones (null = bare hand). The baked rigs already carry theirs.
 @export var main_hand: PackedScene
 @export var off_hand: PackedScene
 @export var main_hand_rotation_degrees := Vector3.ZERO
@@ -28,6 +29,14 @@ const PART_META := &"enemy_model_part"
 ## Clip set the animator uses: "melee", "shield" (bashes with the off hand),
 ## "assassin" (lunge slash) or "caster".
 @export var clip_set := &"melee"
+## Optional variety: each body built under the same parent takes the next look in turn, which then replaces
+## model, props, tint, eye colour and scale above.
+@export var looks: AshEnemyLookSet
+
+## The look this body wears (null when `looks` is unset).
+var look: AshEnemyLook
+## Rig family, an AshEnemyAnimator.RIGS key, read from the skeleton.
+var rig := AshEnemyAnimator.RIG_UAL
 
 var visual: Node3D
 var skeleton: Skeleton3D
@@ -39,7 +48,10 @@ var body_materials: Array = []
 var eye_materials: Array[ShaderMaterial] = []
 
 func _ready() -> void:
-	if model == null or visual != null:
+	if visual != null:
+		return
+	_wear_next_look()
+	if model == null:
 		return
 	visual = Node3D.new()
 	visual.name = "Visual"
@@ -53,12 +65,17 @@ func _ready() -> void:
 	if skeleton == null or animation_player == null:
 		push_warning("AshEnemyModel: model has no Skeleton3D/AnimationPlayer")
 		return
-	_mount(main_hand, "hand_r", main_hand_rotation_degrees)
-	_mount(off_hand, "hand_l", off_hand_rotation_degrees)
+	if skeleton.find_bone("handslot.r") >= 0:
+		rig = AshEnemyAnimator.RIG_KAYKIT
+	_hide_parts(instance)
+	var bones: Dictionary = AshEnemyAnimator.RIGS[rig]
+	_mount(main_hand, bones["main_bone"], main_hand_rotation_degrees)
+	_mount(off_hand, bones["off_bone"], off_hand_rotation_degrees)
 	_apply_materials(visual)
 	animator = AshEnemyAnimator.new()
 	animator.name = "Animator"
 	animator.clip_set = clip_set
+	animator.rig = rig
 	add_child(animator)
 	animator.setup(animation_player, _find_owner())
 
@@ -78,6 +95,35 @@ func register_materials(tinted: Array, all: Array) -> void:
 func reset_pose() -> void:
 	if animator != null:
 		animator.reset()
+
+## Picks by build order, counted on the enemy's parent: a fresh arena repeats the same sequence, and a pooled
+## body keeps its look for good (no rebuilding on reuse). A model with no enemy above it takes the first look.
+func _wear_next_look() -> void:
+	if looks == null or looks.looks.is_empty():
+		return
+	var index := 0
+	var enemy := _find_owner()
+	if enemy != null and enemy.get_parent() != null:
+		var parent := enemy.get_parent()
+		var counts: Dictionary = parent.get_meta(&"enemy_look_counts", {})
+		index = counts.get(looks.resource_path, 0)
+		counts[looks.resource_path] = index + 1
+		parent.set_meta(&"enemy_look_counts", counts)
+	look = looks.looks[index % looks.looks.size()]
+	model = look.model
+	main_hand = look.main_hand
+	off_hand = look.off_hand
+	tint = look.tint
+	eye_color = look.eye_color
+	model_scale = look.model_scale
+
+## Drops the body meshes the look does without (hood, cape, hat), before materials are built.
+func _hide_parts(instance: Node) -> void:
+	if look == null:
+		return
+	for part in look.hidden_parts:
+		for mesh in instance.find_children("*_" + part, "MeshInstance3D", true, false):
+			mesh.free()
 
 func _find_owner() -> Node:
 	var n := get_parent()
