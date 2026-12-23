@@ -1,8 +1,9 @@
 class_name AshSkillIllustration
 extends AshIcon
-## One original vector picture per skill, on a branch-coloured medallion (project-owned art, drawn in code; no image
-## files). A picture is a list of shapes in a 64 x 64 space, so smokes can check it headless. A skill id without a
-## picture falls back to the plain branch glyph (`kind`).
+## The picture of one skill: its own painting, cut from the sheet of its Style (owner-generated art, see
+## THIRD_PARTY_NOTICES.md), in a branch-coloured frame. When the sheet is missing it falls back to vector art drawn in
+## code on a medallion (a list of shapes in a 64 x 64 space, so smokes can check it headless), and a skill id without
+## either falls back to the plain branch glyph (`kind`).
 
 const UNITS := 64.0
 const OUTLINE := Color(0.045, 0.025, 0.04)
@@ -52,7 +53,11 @@ const PICTURES: Dictionary = {
 var skill_id: StringName = &"":
 	set(value):
 		skill_id = value
+		painting = painting_for(value)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if painting != null else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		queue_redraw()
+## This skill's region of its sheet; null draws the vector art instead.
+var painting: AtlasTexture
 var branch: SkillNode.Style = SkillNode.Style.EDGE:
 	set(value):
 		branch = value
@@ -64,6 +69,62 @@ var dimmed := false:
 		queue_redraw()
 
 var _shapes: Array[Dictionary] = []
+
+## Each sheet is a SHEET_GRID x SHEET_GRID grid; its cells hold these skills row by row.
+const SHEET_GRID := 3
+## Source pixels trimmed from every side of a cell, so the grid lines between paintings never show.
+const CELL_INSET := 8.0
+const SHEET_CELLS: Dictionary = {
+	SkillNode.Style.EDGE: [&"edge_honed_edge", &"edge_opener_haste", &"edge_steady_draw", &"edge_twin_cadence",
+		&"edge_launcher_reach", &"edge_variety_edge", &"edge_air_appetite", &"edge_charged_fist", &"edge_ruinous_chain"],
+	SkillNode.Style.VIGIL: [&"vigil_steady_guard", &"vigil_thin_margin", &"vigil_ember_skin", &"vigil_reach_of_resolve",
+		&"vigil_chip_ward", &"vigil_longer_breath", &"vigil_deflect_echo", &"vigil_last_stand", &"vigil_unbroken_vow"],
+	SkillNode.Style.PYRE: [&"pyre_open_hand", &"pyre_quicker_rite", &"pyre_grave_harvest", &"pyre_richer_souls",
+		&"pyre_slow_embers", &"pyre_greater_hold", &"pyre_weapon_rhythm", &"pyre_pressure_reward", &"pyre_pyre_ledger"],
+}
+## Loaded on first use (when the screen builds its nodes), not at boot. A variable so a smoke can point at a missing file.
+static var sheet_paths: Dictionary = {
+	SkillNode.Style.EDGE: "res://game/ui/skill_tree/art/edge.png",
+	SkillNode.Style.VIGIL: "res://game/ui/skill_tree/art/vigil.png",
+	SkillNode.Style.PYRE: "res://game/ui/skill_tree/art/pyre.png",
+}
+## path -> WeakRef of the mipmapped sheet, so it is built once and freed with the last picture that shows it.
+static var _sheets: Dictionary = {}
+
+## The sheet with mipmaps (node pictures are about a sixth of a cell and shimmer without them), or null when missing.
+static func _sheet(path: String) -> Texture2D:
+	var held := _sheets.get(path) as WeakRef
+	var out: Texture2D = held.get_ref() if held != null else null
+	if out != null or not ResourceLoader.exists(path):
+		return out
+	var source := load(path) as Texture2D
+	if source == null:
+		return null
+	var image := source.get_image()
+	if image == null:
+		return source
+	image.generate_mipmaps()
+	out = ImageTexture.create_from_image(image)
+	_sheets[path] = weakref(out)
+	return out
+
+static func painting_for(id: StringName) -> AtlasTexture:
+	for style: SkillNode.Style in SHEET_CELLS:
+		var cell: int = (SHEET_CELLS[style] as Array).find(id)
+		if cell < 0:
+			continue
+		var sheet := _sheet(sheet_paths[style])
+		if sheet == null:
+			return null
+		var side := sheet.get_size() / float(SHEET_GRID)
+		var out := AtlasTexture.new()
+		out.atlas = sheet
+		@warning_ignore("integer_division")
+		var at := Vector2(cell % SHEET_GRID, cell / SHEET_GRID) * side
+		out.region = Rect2(at, side).grow(-CELL_INSET)
+		out.filter_clip = true
+		return out
+	return null
 
 static func has_picture(id: StringName) -> bool:
 	return PICTURES.has(id)
@@ -80,6 +141,9 @@ static func shapes_for(id: StringName) -> Array[Dictionary]:
 	return out
 
 func _draw() -> void:
+	if painting != null:
+		_draw_painting()
+		return
 	if not PICTURES.has(skill_id):
 		super._draw()
 		return
@@ -94,6 +158,17 @@ func _draw() -> void:
 		else:
 			draw_polyline(shape["points"], _shade(shape["color"]), shape["width"], true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The painting in a square frame: dark outer edge, branch rim inside it. Locked skills are darkened.
+func _draw_painting() -> void:
+	var side := minf(size.x, size.y)
+	if side <= 0.0:
+		return
+	var frame := Rect2((size - Vector2.ONE * side) * 0.5, Vector2.ONE * side)
+	var edge := maxf(1.5, side * 0.018)
+	draw_rect(frame, OUTLINE)
+	draw_texture_rect(painting, frame.grow(-edge), false, Color(0.7, 0.67, 0.7) if dimmed else Color.WHITE)
+	draw_rect(frame.grow(-edge), _shade(_branch_colors()[0]).darkened(0.15), false, edge)
 
 func _shade(color: Color) -> Color:
 	if not dimmed:

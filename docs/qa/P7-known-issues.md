@@ -88,7 +88,7 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 |---|---|---|
 | QA-03 | **Fixed in `bf11050`.** 29 shipped assets are recorded only outside the notices and manifest (12 story plates, 16 terrain modules, 1 blade animation) `[owner]` | scan output |
 | QA-04 | **Fixed in `bf11050`.** Notices point to `docs/provenance.md`, which does not exist | `THIRD_PARTY_NOTICES.md:10` |
-| R-11-01 | Skill atlases: **no longer shipped** (excluded from both presets, absent from the pack), but still tracked with no record | `export_presets.cfg`, `game/ui/skill_tree/art/` |
+| R-11-01 | Skill atlases: **shipped again**. The project owner confirmed on 2026-12-23 that they generated them and hold the rights (recorded in the notices and manifest); the generation tool/version, date, prompt and inputs are still not recorded | `THIRD_PARTY_NOTICES.md`, `docs/asset_manifest.csv`, `game/ui/skill_tree/art/` |
 | R-10-02 | **Fixed in `c71537c`.** Spawn timing smoke has a wall-clock limit and can fail under load | `tests/playtest/perf_enemy_pool_smoke.gd:60` |
 | R-10-04 | **Fixed in `05cda22`.** Feature catalog describes gauntlet legs as greave-only | `docs/FEATURE_CATALOG.md:254` |
 | R-10-05 | **Fixed in `c71537c`.** Burn assertion ends in `or true` | `tests/playtest/status_effects_smoke.gd:64` |

@@ -33,10 +33,10 @@ const MASTERY_HINT: Dictionary = {
 	SkillNode.Style.PYRE: "Earned by absorbs under pressure",
 }
 const NODE_WIDTH := 116.0
-const NODE_HEIGHT := 56.0
-const NODE_ICON_SIZE := 52.0
-const DETAIL_ART_SIZE := 128.0
-const TIER_PITCH := 72.0
+const NODE_HEIGHT := 62.0
+const NODE_ICON_SIZE := 58.0
+const DETAIL_ART_SIZE := 136.0
+const TIER_PITCH := 78.0
 const GRAPH_TOP := 0.0
 const PORT_GAP := TIER_PITCH - NODE_HEIGHT
 const STATUS_TEXT: Dictionary = {
@@ -349,7 +349,7 @@ func _build_column(style: SkillNode.Style) -> Control:
 	var list := Control.new()
 	list.name = "Nodes"
 	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	list.custom_minimum_size = Vector2(0, 432)
+	list.custom_minimum_size = Vector2(0, TIER_PITCH * 5.0 + NODE_HEIGHT)
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(list)
 	return box
@@ -406,9 +406,8 @@ func _build_detail() -> Control:
 	outer.add_child(_detail_scroll)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 3)
 	_detail_scroll.add_child(box)
-	# Vector art drawn in code; no unpublished illustration atlas is loaded.
 	_detail_art = _make_art(&"", SkillNode.Style.EDGE, &"tree", DETAIL_ART_SIZE)
 	_detail_art.name = "Illustration"
 	_detail_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

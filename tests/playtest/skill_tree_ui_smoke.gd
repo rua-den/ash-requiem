@@ -43,6 +43,43 @@ func _open_tree() -> SkillTree:
 				effect.pending_field = false
 	return copy
 
+## Every skill shows its own region of a painted sheet, on its node and in the detail panel.
+func _check_paintings(screen: AshSkillTreeScreen, tree: SkillTree) -> void:
+	var seen: Dictionary = {}
+	for node in tree.nodes:
+		var art := (screen.node_buttons[node.id] as Button).get_node("Illustration") as AshSkillIllustration
+		var painting := art.painting
+		_check(painting != null and painting.atlas != null, "%s shows a painting" % node.id)
+		if painting == null or painting.atlas == null:
+			continue
+		var region := painting.region
+		_check(region.has_area() and Rect2(Vector2.ZERO, painting.atlas.get_size()).encloses(region), "%s region lies inside its sheet" % node.id)
+		var key := "%s %s" % [painting.atlas.get_instance_id(), region]
+		for other: String in seen:
+			var at: Array = seen[other]
+			_check(at[0] != painting.atlas or not (at[1] as Rect2).intersects(region), "%s region does not overlap %s" % [node.id, other])
+		_check(not seen.values().has([painting.atlas, region]), "%s region is its own (%s)" % [node.id, key])
+		seen[String(node.id)] = [painting.atlas, region]
+		screen.select(node.id)
+		var detail := screen._detail_art.painting
+		_check(detail != null and detail.atlas == painting.atlas and detail.region == region, "%s: detail shows the node's painting" % node.id)
+	_check(seen.size() == 27, "27 distinct paintings")
+
+## With the sheets absent the nodes and the detail panel draw the vector art instead.
+func _check_fallback(screen: AshSkillTreeScreen, profile: SkillProfile, tree: SkillTree) -> void:
+	var shipped := AshSkillIllustration.sheet_paths.duplicate()
+	for style in AshSkillIllustration.sheet_paths:
+		AshSkillIllustration.sheet_paths[style] = "res://game/ui/skill_tree/art/no_such_sheet.png"
+	screen.open(profile, tree)
+	await _frames(3)
+	for node in tree.nodes:
+		var art := (screen.node_buttons[node.id] as Button).get_node("Illustration") as AshSkillIllustration
+		_check(art.painting == null and AshSkillIllustration.has_picture(art.skill_id), "%s falls back to vector art" % node.id)
+	_check(screen._detail_art.painting == null and AshSkillIllustration.has_picture(screen._detail_art.skill_id), "detail falls back to vector art")
+	AshSkillIllustration.sheet_paths = shipped
+	screen.open(profile, tree)
+	await _frames(3)
+
 ## Every skill in the shipped data has a picture of its own, made of drawable shapes; an unknown id has none.
 func _check_pictures(tree: SkillTree) -> void:
 	var seen: Dictionary = {}
@@ -114,6 +151,9 @@ func _run() -> void:
 	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
 	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
 	_check_pictures(tree)
+	await _check_fallback(screen, profile, tree)
+	_check_paintings(screen, tree)
+	screen.select(&"pyre_open_hand")
 	for node in tree.nodes:
 		var button_: Button = screen.node_buttons[node.id]
 		var glyph := button_.get_node_or_null("Illustration") as AshSkillIllustration
