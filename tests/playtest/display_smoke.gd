@@ -74,7 +74,38 @@ func _run() -> void:
 	checks["menu confirm shown"] = menu.is_confirming()
 	menu._on_revert()
 	checks["menu revert"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
-	menu.queue_free()
+	# Applying twice before Keep still rolls back to the last kept settings.
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu._mode_opt.select(GameSettings.MODE_EXCLUSIVE)
+	menu._on_apply_display()
+	menu._on_revert()
+	checks["double apply reverts to kept"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED
+	# Every way of leaving without Keep reverts.
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu.close()
+	checks["close reverts"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
+	menu.open()
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu.visible = false # the pause menu hides the screen directly on resume
+	checks["hide reverts"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
+	menu.open()
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu._process(ControlsMenu.CONFIRM_SECONDS + 1.0)
+	checks["timeout reverts"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu._on_keep()
+	menu.close()
+	checks["keep survives close"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
+	menu.open()
+	menu._mode_opt.select(GameSettings.MODE_EXCLUSIVE)
+	menu._on_apply_display()
+	menu.free() # scene change or quit while the countdown runs
+	checks["free reverts"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
 
 	if "--fullscreen" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		GameSettings.set_display({"window_mode": GameSettings.MODE_BORDERLESS, "render_scale": 1.0})
