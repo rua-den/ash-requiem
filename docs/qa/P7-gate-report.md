@@ -1,30 +1,60 @@
-# P7 — Combat Lab vertical slice: phase-gate report (started 2026-12-18)
+# P7 — Combat Lab vertical slice: release-candidate report (updated 2026-12-23)
 
-**Verdict: REVIEW (evidence compiled 2026-12-18, owner steps pending).** The loop, results and package exist and are tested headless. Physical gamepad proof (P7-F04) is deferred by the owner until they are at home; final QA (P7-F05) and owner acceptance (P7-F06) have not started. Not a PASS.
+**Verdict: not a PASS.** The candidate builds, boots and survives the soak, but it has 2 proposed BLOCKERs and 6 proposed MAJORs ([known issues](P7-known-issues.md)), the provenance scan fails, and the human steps have not been run. Accepting or rejecting it is the owner's decision (P7-F06).
 
-Revision: `main` `b211a5d`. Version 0.8.3.
+Candidate: `fbd78cb` (version 0.8.3; `b1f1a6a` on top changes documents only). Release zip `AshRequiem-0.8.3-win64.zip`, SHA-256 `465c49f193e14f2c3a45c06a419673729983d105cc6518bea329395128c38884`, exe 281 MB.
 
-## Build and suite facts (2026-12-18)
+## Build and suite facts
 
-- Windows build on Godot 4.8 exported and launched: `build/AshRequiem-0.8.3-win64.zip`, 211 MB exe, headless launch exit 0 (`build/windows/AshRequiem.exe --headless --quit-after 300` per `docs/BUILD.md`). This proves the package boots; it is not the clean-machine keyboard smoke or the gamepad proof.
-- `python scripts/run_smokes.py --jobs 4`: **99/99** passed. The new `aerial_route_20_smoke` (P4 lane) adds one more smoke.
-- `python scripts/validate_project.py`: run at the end of this lane (see commit message).
-- CI on 4.8 not run; replay baseline hash and `validate_conventions.gd` not re-run on 4.8 in this lane.
+| Check | Result | Run by |
+|---|---|---|
+| `python scripts/run_smokes.py --jobs 10` on `fbd78cb` | 165/165 passed, 477 s | recorded at merge ([STATUS](../STATUS.md)); not rerun for this report |
+| `python scripts/validate_project.py` | OK | rerun for this report |
+| Windows build plus headless exe boot | built; exit 0 | build recorded at merge; 23 further headless boots of the zip's exe here, all exit 0, no error lines |
+| CI, replay baseline hash, `validate_conventions.gd` | not run | |
+| Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
 ## Exit-gate checklist (docs/ROADMAP.md)
 
 | Gate item | State | Basis |
 |---|---|---|
-| Complete three-wave run lasts about 5 to 10 minutes | **FAILS on current evidence** | Both owner Lab wins (2026-12-17) took 95 to 96 s (rank A and B); a scripted bot takes 47 to 106 s (below). Owner decision needed: retune the encounter to the roadmap duration, or amend the criterion (an ADR; the criterion must not be weakened just to pass). |
-| A fresh player completes the loop without developer help | NOT RUN | `tutorial_smoke`, `intro_gate_smoke`, `tutorial_exit_smoke` cover the guided flow headless; needs a person who has not seen the game. |
-| Results report highest style, max combo, True/Deflect/Chain Issen, damage taken, clear time | PASS (automated) | `encounter_smoke`: rank, max combo, issen_true/deflect/chain counts, damage_taken, time asserted; zero-action defeat reports zeros; `run_end_smoke` (Results input grace, Retry/Main Menu focus), `run_records_smoke`. |
-| Immediate restart works without stale state | PASS (automated); hand soak not done | `arena_restart_soak_smoke` (18 restarts from awkward states), `encounter_smoke`, `run_end_smoke`, `orphan_leak_smoke`, `perf_enemy_pool_smoke`. |
-| Windows package launches on the accepted clean environment | PARTIAL | Boot check passes on the dev machine (above); no clean machine. |
-| No unresolved BLOCKER or MAJOR | NOT ASSESSED | Needs the P7-F05 known-issues list. Open items in `docs/STATUS.md` (frame-time variance, no off-screen rule test, no air dash) have not been classified. |
-| Final provenance scan passes | NOT RUN | `THIRD_PARTY_NOTICES.md` and `docs/asset_manifest.csv` were updated with the Kagari R34 CC0 inputs on 2026-12-18; no scan against the shipped pack. |
+| Complete three-wave run lasts about 5 to 10 minutes | **NOT PROVEN** | The encounter was lengthened (40 kills). Only bot times exist: 144 to 309 s by weapon (smokes), 163 to 302 s in the soak. A bot cannot die and steps straight to targets. Owner times of 95 to 96 s belong to the old 12-kill encounter. |
+| A fresh player completes the loop without developer help | NOT RUN | Needs a person who has not seen the game. |
+| Results report highest style, max combo, True/Deflect/Chain Issen, damage taken, clear time | PASS (automated) | `encounter_smoke`, `run_end_smoke`, `run_records_smoke`. Not read by hand on this build. |
+| Immediate restart works without stale state | PASS (automated); hand check not run | `arena_restart_soak_smoke`; soak below: 30 restarts and 4 main-menu round trips with no problem reported. |
+| Windows package launches on the accepted clean environment | PARTIAL | Boots headless on the development machine only. |
+| No unresolved BLOCKER or MAJOR | **NOT MET** | [P7-known-issues.md](P7-known-issues.md): QA-01, QA-02 (BLOCKER); R-1-07, R-5-04, R-9-01, R-6-01, R-6-02, R-8-02 (MAJOR). Severities are proposals for the owner. |
+| Final provenance scan passes | **FAILS** | `python scripts/scan_provenance.py <zip>` exits 1: 164 assets in the pack, 2 with no record (both films), no Godot licence text in the notices, one dangling document link. The notices file is in the zip and matches the checkout. |
 | Owner explicitly accepts or rejects AR-CLV1 | NOT YET | P7-F06. |
 
-## Per-feature evidence
+The entry criterion "P6 is `PASS`" is also not met: the [P4](P4-gate-report.md), [P5](P5-gate-report.md) and [P6](P6-gate-report.md) reports are still REVIEW, mostly for hand play. Their automated halves are covered by the suite run above; their manual steps were not rerun.
+
+## Soak (P7-F05)
+
+`scripts/run_soak.py` with `tests/tools/soak/soak.gd`. Headless, the exported pack of the release zip run by the editor's debug engine (`--main-pack`), because the release exe ignores `--script`. Four processes in parallel, 500 s wall each, fixed 60 Hz steps, on a machine that was also running other Godot work. It says nothing about frame time, GPU memory or a windowed session.
+
+| Job | Play | Simulated | Memory (MB) | Nodes | Orphans | Objects | Resources | Errors during play |
+|---|---|---|---|---|---|---|---|---|
+| Lab A | 5 full clears, 15 restarts, 2 menu trips | 23.2 min | 277 to 449; 282, then 445 after the first menu trip, then flat | 1906 to 2165 | 75 to 84 | 7427 to 8344 | 1389 to 1738 | 0 |
+| Lab B | same, other weapon order | 23.2 min | 277 to 449, same step | 1912 to 2167 | 73 to 83 | 7473 to 8400 | 1389 to 1738 | 0 |
+| Endless, real hits | one session to wave 143, 653 kills | 20.7 min | 276 to 277 | 1870 to 1930 | 55 to 91 | 7318 to 7421 | 1364, flat | 0 |
+| Endless, forced kills | one session to wave 428 | 25.2 min | 276 to 277 | 1828 to 1848 | 80 to 84 | 7257 to 7292 | 1364, flat | 0 |
+
+- No growth across repeats. The one step in the Lab (about 163 MB and 250 resources) appears after the first visit to the main menu and does not grow on the second.
+- The 55 to 91 orphans are the pooled effect nodes. At quit the engine reports leaked RIDs for them (R-4-05); those lines come after play ends and are the only errors.
+- Release exe itself (`run_soak.py --exe`, 150 s): 23 boot-and-quit cycles, 0 bad exits, 0 error lines; one instance idle in the menu held 362.7 to 362.8 MB from 34 s to 150 s.
+
+## Owner manual steps still needed (P7)
+
+- [ ] Time three full Combat Lab runs on the packaged exe (clean user profile); record clear time, rank, FPS with Show FPS on.
+- [ ] Give the exe to someone who has not played it; record whether they finish without help and where they stalled.
+- [ ] Do 10 quick restarts (win, defeat, Retry, Main Menu); record any stale enemy, HUD value or input lock.
+- [ ] Unzip on a second Windows machine with no Godot; record launch, keyboard controls, settings after restart.
+- [ ] DEFERRED (at home): physical gamepad proof per P7-F04, with notes or video.
+- [ ] Supply the tool, voice, music and rights record for both films, or drop them from the pack.
+- [ ] Confirm or change each proposed severity, then accept or reject AR-CLV1.
+
+## Per-feature evidence (2026-12-18, kept as history)
 
 | Feature | Automated smokes (assertions read) | Owner sessions | Not covered / needs owner |
 |---|---|---|---|
@@ -47,22 +77,13 @@ Revision: `main` `b211a5d`. Version 0.8.3.
 | chain whip | 309.2 s | C | 19 | 105.5 s |
 | bow | 177.6 s | C | 30 | 57.1 s |
 
-No human time has been measured on the longer encounter; the exit-gate verdict above still refers to the 12-kill one.
+No human time has been measured on the longer encounter.
 
 - `arena_restart_soak_smoke` (P7-F01, P7-F03): 18 restarts from mid-Slam, held keys, Issen slow-motion, a bolt in flight, defeat then Retry and victory then Replay. Each new run moves and attacks at normal time scale with clean stats. After warm-up, node, orphan and resource counts are identical and objects differ by under 10.
 - Same file, 30 Endless waves in one session: the enemy pool stays at 7, nodes and objects stay flat between wave 16 and wave 30, orphan peaks do not rise.
 
-Still not covered: restart through the Main Menu on the packaged exe, a soak longer than a few simulated minutes, memory and frame time on real hardware.
-
-## Owner manual steps still needed (P7)
-
-- [ ] Time three full Combat Lab runs on the packaged exe (clean user profile); record clear time. Decide: lengthen the encounter or amend the 5 to 10 minute criterion (record the ADR).
-- [ ] Give the exe to someone who has not played it; record whether they finish without help and where they stalled.
-- [ ] Do 10 quick restarts (win, defeat, Retry, Main Menu); record any stale enemy, HUD value or input lock.
-- [ ] Unzip on a second Windows machine with no Godot; record launch, keyboard controls, settings after restart. Check the notices file is in the zip.
-- [ ] DEFERRED (at home): physical gamepad proof per P7-F04 (connection, neutral drift, cardinal and diagonal movement, press/release, disconnect and reconnect, keyboard fallback), with notes or video.
-- [ ] After the above: review the known-issues list, mark each BLOCKER/MAJOR/MINOR, then record accept or reject of AR-CLV1.
+Still not covered: restart through the Main Menu by hand on the packaged exe, frame time and GPU memory on real hardware.
 
 ## State bookkeeping
 
-No state change (validator rejects `REVIEW`; scripts are outside this lane). P7-F05 and P7-F06 stay `PLANNED`; P7-F04 stays `IN_PROGRESS` because the gamepad proof is outstanding.
+No state change: phase and feature states in `PROJECT_STATUS.json` are left as they were.

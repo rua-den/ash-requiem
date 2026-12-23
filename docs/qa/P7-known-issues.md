@@ -1,0 +1,123 @@
+# P7 — Known issues (P7-F05)
+
+Compiled 2026-12-23 against `b1f1a6a` (code identical to `fbd78cb`). Sources: [full review 2026-12-18](../reviews/full-review-2026-12-18.md) (64 findings), [BACKLOG](../BACKLOG.md) "Review leftovers", [STATUS](../STATUS.md), gate reports P4 to P7, and this lane's soak and provenance scan.
+
+Severity is a **proposal**. `[owner]` marks a row where the level is a judgement call, or differs from the review's; the owner decides. Line numbers are at the revision above. "Code" means read in the source; "probe" means reproduced headless on this revision.
+
+## BLOCKER
+
+| ID | Issue | Why | Where | Basis |
+|---|---|---|---|---|
+| QA-01 | The two cutscene films ship with no source, tool or rights record (picture, voices, music). | Policy sections 1 and 11: unknown material cannot pass P7. | `game/campaign/media/kane_awakening.ogv`, `veyr_intro.ogv`; `game/campaign/README.md:33` records hashes only | `scripts/scan_provenance.py` on the release zip |
+| QA-02 | The shipped notices have no Godot Engine MIT licence text (nor the engine's bundled third-party notices). | Policy section 11 fails P7 on missing notice text; the exe embeds the engine. | `THIRD_PARTY_NOTICES.md` | scan; text search |
+
+## MAJOR
+
+| ID | Issue | Why | Where | Basis |
+|---|---|---|---|---|
+| R-1-07 | Any damaging hit refills all dodge charges and clears the lockout; losing window focus also cancels hitstun and invulnerability. | Removes the dodge economy's cost in every fight; Alt-Tab escapes a combo. | `game/player/player.gd:395-406`, `:628-631`, `:656-664` | code, probe |
+| R-5-04 | A caster staggered while airborne (perfect-guarded bolt) leaves the air states, so it stays at its stale height and can attack from there. | Visible broken enemy in a normal P5 + P4 combination. Review: BLOCKER `[owner]`. | `game/enemy/caster/caster.gd:213-219`, `:294-297` | code, probe |
+| R-9-01 | Lowering Effects from the pause menu does not change the running arena (SSAO, MSAA, fog, contact shadows stay). | The player's performance fix appears to do nothing until the next arena load. | `game/env/arena_environment.gd` (no refresh path), `game/ui/controls_menu.gd:233` | code |
+| R-6-01 | Arrows spawn beyond a wall that is directly in front of the archer (no sweep over the 0.7 m muzzle offset). | Hits through cover (campaign pillars). `[owner]` | `game/weapons/bow/bow_shooter.gd` `_fire` (`origin += flat * muzzle_forward_m`) | code |
+| R-6-02 | Point-blank bow bash damages through cover and at any height. | Same; no sight or vertical test before damage. `[owner]` | `game/weapons/bow/bow_shooter.gd` `_bash` | code |
+| R-8-02 | A skill profile with a non-numeric version makes `load_profile` raise a script error and return null instead of an empty profile. | The skill tree is now the normal path; only a damaged or hand-edited file triggers it. Review: BLOCKER `[owner]`. | `game/progression/skill_tree/skill_profile.gd:184` | code, probe |
+
+## MINOR
+
+### Combat, targeting, enemies
+
+| ID | Issue (one-line reason for MINOR) | Where |
+|---|---|---|
+| R-1-06 | Pausing during local hitstop uses up the hitstop (a few ticks, feel only). Review: BLOCKER `[owner]` | `game/combat/local_hitstop.gd:30` |
+| R-1-09 | Per-move tuning table in the player hub (house rule, no visible fault) | `game/player/player.gd:69` |
+| R-2-02 | With the stick held, tapping and releasing a movement key stops the player until the stick moves (mixed-device edge case). Review: BLOCKER `[owner]` (probe) | `game/player/player_input.gd:217-220` |
+| R-2-03 | Character ability polls global `Input`, so collector-only replay misses it (test replay only). Review: MAJOR `[owner]` | `game/characters/character_kit.gd:58` |
+| R-2-04 | Hand-edited pad aliases (`b0`, `b00`) or a non-number key value pass load validation | `game/settings/input_settings.gd:214-240` |
+| R-2-05 | A remapped pad Restart does not restart a dead Training run (Start only) | `game/playtest/playtest_arena.gd:615` |
+| R-3-01 | Hard-lock choice between two nearly equidistant targets depends on roster order | `game/targeting/target_selector.gd:277` |
+| R-3-02 | Melee aim assist ignores height and sight that the selector rejects (helps air combat; rarely seen on a flat Lab floor). Review: BLOCKER `[owner]` | `game/player/player_targeting.gd:152-182` |
+| R-3-03 | First Issen on equal-time threats follows insertion order and has no on-screen test (the chain path now has both). Review: MAJOR `[owner]` | `game/player/player.gd:1167-1204` |
+| R-5-06 | A pooled enemy inherits the previous life's anti-farming penalty. Review: MAJOR `[owner]` | `game/playtest/arena_style_wiring.gd:63` |
+| BL-caster-1 | The on-screen test runs only when a shot starts; a dash during wind-up can leave the shooter off screen | `game/enemy/caster/caster.gd:310-320` |
+| BL-caster-2 | Casters may jitter at the screen edge at closest zoom (not reproduced) `[owner]` | `game/camera/combat_camera.gd` |
+| BL-assassin | An assassin killed while its cue is lit keeps the gold rim until it dissolves | `game/enemy/assassin/assassin.gd:101-120` |
+| BL-dodge | A True Issen refused by the dodge-rhythm rule gives almost no feedback, also in the tutorial `[owner]` | `game/player/player_dodge_economy.gd:36` |
+| BL-style | Free mixing of only three moves may count as a loop (reasoned, not measured) | `game/style/style_meter.gd` |
+| R-6-03 | Equidistant bash targets depend on roster order | `game/weapons/bow/bow_shooter.gd` `_bash` |
+| R-6-04 | The bow's visual rig owns the authoritative shooter (house rule) | `game/weapons/bow/bow_rig.gd:74` |
+
+### Presentation, UI, settings, performance
+
+| ID | Issue | Where |
+|---|---|---|
+| R-4-01 | Stings bypass the 96-entry cap on the audio play log (one string per wave clear) | `game/audio/audio_director.gd:385` |
+| R-4-03 | Loading screen discards the loaded resources, so the arena may load them twice | `game/ui/loading_screen.gd:141-146` |
+| R-4-04 | Melee sweeps allocate shape and query objects every active tick (no spike attributed) | `game/combat/melee_hitbox.gd:151-155` |
+| R-4-05 | Detached VFX pools are not drained at quit (RID leak lines at exit; flat during play in the soak) | `game/vfx/hit_spark.gd:10` |
+| R-4-06 | Steam prewarm returns the same puff; some spark sizes are not prewarmed | `game/vfx/weapons/status_fx.gd:235-237`, `game/vfx/vfx_warmup.gd:14` |
+| R-4-07 | Each damage number rescans bars and labels | `game/vfx/damage_number.gd:74-80` |
+| R-7-01 | KayKit (chibi) skins open the gauntlet chain with the wrong hand. Review: MAJOR `[owner]` | `game/characters/models/skeletal_animator.gd` `attack_spec` |
+| R-7-02 | A stationary launcher can keep a frozen stride on the legs (code path only partly re-read; not re-probed) | `game/characters/models/skeletal_animator.gd:201-203` |
+| R-7-03, R-7-04 | Skin validation and chain poses name concrete models and actions (house rule) | `skin_registry.gd:162-180`, `skeletal_animator.gd:52` |
+| R-7-05 | The ward's visual node owns its lifetime and area (house rule) | `game/characters/kits/kagari_kit.gd:28-45` |
+| R-8-03 | Applying display settings twice before Keep overwrites the rollback; closing the screen keeps them. Review: MAJOR `[owner]` | `game/ui/controls_menu.gd:768-774`, `:623` |
+| R-8-06 | Malformed display values in the settings file raise script errors | `game/settings/game_settings.gd:162`, `:180`, `:190` |
+| R-8-07 | Effects segmented buttons can show a different level from the saved one after keyboard confirm (not re-probed) | `game/ui/controls_menu.gd:476-498` |
+| R-8-08 | A literal J still confirms the loadout picker after rebinding | `game/ui/loadout_picker.gd:781` |
+| R-8-09 | A malformed skill preset can error after the respec | `game/progression/skill_tree/skill_profile.gd` `load_preset` |
+| R-9-02 | Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
+| ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
+| ST-court | Campaign: three falls in a row at the court's west edge in one owner run (not reproduced) | [STATUS](../STATUS.md) |
+
+### Telemetry, persistence, records
+
+| ID | Issue | Where |
+|---|---|---|
+| R-5-02 | Logger's per-enemy dictionaries are never pruned in Endless (two small entries per enemy) | `game/playtest/playtest_logger.gd:513-541` |
+| R-5-07 | Logger misses killing blows and merges hits between polls (diagnostics only). Review: MAJOR `[owner]` | `game/playtest/playtest_logger.gd:513-541` |
+| R-5-08 | A failed save still shows NEW BEST or banked rewards (needs a disk failure). Review: MAJOR `[owner]` | `game/playtest/arena_run_settlement.gd:23-27`, `:86` |
+| R-5-09 | Raw local log and console print an absolute path, which can contain the account name; the shareable log is sanitized. Whoever shares raw logs is responsible for checking them | `game/playtest/playtest_logger.gd:95-96` |
+| R-5-10 | Wave director holds an untyped arena reference | `game/playtest/arena_waves.gd:11` |
+
+### Provenance, tests, build, docs
+
+| ID | Issue | Where |
+|---|---|---|
+| QA-03 | 29 shipped assets are recorded only outside the notices and manifest (12 story plates, 16 terrain modules, 1 blade animation) `[owner]` | scan output |
+| QA-04 | Notices point to `docs/provenance.md`, which does not exist | `THIRD_PARTY_NOTICES.md:10` |
+| R-11-01 | Skill atlases: **no longer shipped** (excluded from both presets, absent from the pack), but still tracked with no record | `export_presets.cfg`, `game/ui/skill_tree/art/` |
+| R-10-02 | Spawn timing smoke has a wall-clock limit and can fail under load | `tests/playtest/perf_enemy_pool_smoke.gd:60` |
+| R-10-04 | Feature catalog describes gauntlet legs as greave-only | `docs/FEATURE_CATALOG.md:254` |
+| R-10-05 | Burn assertion ends in `or true` | `tests/playtest/status_effects_smoke.gd:64` |
+| R-10-06 | Orphan smoke frees the VFX warm-up before it finishes | `tests/playtest/orphan_leak_smoke.gd:20-28` |
+| R-10-07 | Smoke runner passes an empty selection and ignores a failed import | `scripts/run_smokes.py` |
+| R-10-08 | Flow sweep pairs omit the bow | `tests/playtest/flow_sweep_core.gd:9-12` |
+| ST-build | The first build after a code change can report "export failed" on engine leak lines | [STATUS](../STATUS.md) |
+
+## Dropped as fixed
+
+| ID | Evidence on this revision |
+|---|---|
+| R-1-01 | Queued reactions, `game/combat/hit_receiver.gd:84-101`; enemies call `drain_reactions` |
+| R-1-02 | Sight ray plus swept path and per-axis limit, `game/player/player.gd:1280-1312`; `issen_chain_arena_smoke` |
+| R-1-03 | Owner rechecked by stable id and roster, `player.gd:1210-1224`; `deflect_owner_lifecycle_smoke` |
+| R-1-04 | `ground_combo_recovery_smoke`; movement cancel now checks legal buffered windows in `action_runner.gd` |
+| R-1-05 | Half-open ground windows, `game/combat/action_runner.gd` `_fire_buffered`; `ground_buffer_window_smoke` (air routes unchanged on purpose) |
+| R-1-08 | Slow motion counts simulation ticks; `issen_simulation_clock_smoke` |
+| R-2-01 | `player.gd` `resync_after_pause`; `pause_input_regression_smoke` |
+| R-4-02 | Pause refused while the loading cover is up, `game/ui/pause_menu.gd:187-189` |
+| R-5-01 | Clamp keeps height, `game/enemy/enemy_motion.gd`; `enemy_wall_launch_smoke` |
+| R-5-03 | Version type and finite checks in `run_records.gd`; `run_records_smoke` |
+| R-5-05 | `arena_style_wiring.gd` forwards chain counts; `encounter_smoke` |
+| R-8-01 | `ui_accept` has a pad button in `project.godot`; `pad_menu_smoke` |
+| R-8-04 | Failed save rolls back and reports, `skill_tree_screen.gd:215-226` |
+| R-8-05 | `pause_menu.gd` `_can_open` refuses a finished run |
+| R-10-01 | Restart sweep waits for the Results grace, `flow_sweep_core.gd:582-592`; suite green |
+| R-10-03 | FPS catch-up sample dropped after a stall (`c716b29`) |
+| R-11-02 | Covered by `scripts/scan_provenance.py` (run it at each release; not wired into `validate_project.py`) |
+| STATUS: Endless run lost from Pause | Recorded through `abandon_run`; `run_records_smoke` |
+| P6 report questions 2 and 3 | Lab casters take attack turns and start no shot off screen; `caster_mixed_pressure_smoke` |
+
+Not an issue for v1: "no air dash" (dodge is ground-only by design). The caster bolt's angular look was being changed by another lane while this was written and is not assessed here.
+
+Open design questions that are choices, not defects (P4 to P6 reports): 60-tick dodge rhythm still lands about 1 cue in 6; Guard taps during a mash turn into Deflects; corner True Issen can leave the player facing away; Chain window counts physics ticks under slow motion; a fixed 4-move habit stops at style rank A.
