@@ -153,7 +153,8 @@ static func _horn_mesh(side: float) -> ArrayMesh:
 
 # ---- poses -------------------------------------------------------------------
 
-## pose: &"idle", &"walk", &"arc_windup", &"arc_swing", &"draw", &"loose", &"cast", &"recover" or &"dead".
+## pose: &"idle", &"walk", &"arc_windup", &"arc_swing", &"arc_windup_back", &"arc_swing_back", &"draw", &"loose",
+## &"cast", &"recover" or &"kneel" (subdued).
 ## `progress` is 0..1 through that pose. Call once per physics tick.
 func present(pose: StringName, progress: float) -> void:
 	var changed := pose != _pose or _clip == ""
@@ -166,10 +167,14 @@ func present(pose: StringName, progress: float) -> void:
 			_scrub("KGR_Slash_Diag_LR_V1", lerpf(0.0, 0.4, _progress), changed)
 		&"arc_swing":
 			_scrub("KGR_Slash_Diag_LR_V1", lerpf(0.47, 0.95, _progress), changed)
+		&"arc_windup_back":
+			_scrub("KGR_Slash_Diag_RL_V1", lerpf(0.0, 0.4, _progress), changed)
+		&"arc_swing_back":
+			_scrub("KGR_Slash_Diag_RL_V1", lerpf(0.47, 0.95, _progress), changed)
 		&"cast":
 			_scrub("Spell_Simple_Shoot", lerpf(0.0, 0.3, _progress), changed)
-		&"dead":
-			_scrub("Death01", _progress, changed)
+		&"kneel":
+			_scrub("Fixing_Kneeling", lerpf(0.0, 0.2, _progress), changed)
 		_:
 			_loop("Idle", changed)
 	var aiming := pose == &"draw" or pose == &"loose"
@@ -208,7 +213,7 @@ func _place_weapons() -> void:
 		return
 	var aiming := _pose == &"draw" or _pose == &"loose"
 	_bow.root.visible = aiming
-	_whip.visible = not aiming and _pose != &"cast" and _pose != &"dead"
+	_whip.visible = not aiming and _pose != &"cast" and _pose != &"kneel"
 	# Her facing is the parent's -Z (the model itself is not turned).
 	var parent := get_parent() as Node3D
 	var front := AshGardenShape.flat_dir(-(parent if parent != null else self as Node3D).global_basis.z)
@@ -234,5 +239,16 @@ func _place_weapons() -> void:
 		_whip.reach = 1.0
 		_whip.droop = 0.75
 		_whip.curl = -0.5
+	elif _pose == &"arc_windup_back":
+		swing = lerpf(-70.0, -115.0, _progress)
+		_whip.reach = lerpf(0.12, 0.55, _progress)
+		_whip.droop = lerpf(2.7, 0.5, _progress)
+		_whip.curl = -lerpf(1.6, 1.9, _progress)
+		_whip.wave = 0.3
+	elif _pose == &"arc_swing_back":
+		swing = lerpf(-75.0, 75.0, _progress)
+		_whip.reach = 1.0
+		_whip.droop = 0.75
+		_whip.curl = 0.5
 	var out := front.rotated(Vector3.UP, -deg_to_rad(swing))
 	_whip.global_transform = Transform3D(Basis(out, Vector3.UP, out.cross(Vector3.UP)), palm_position(false))

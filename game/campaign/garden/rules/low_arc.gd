@@ -8,6 +8,13 @@ signal struck(outcome: String)
 
 enum Phase { WARN, SPENT, DONE }
 
+## Feet this far under the sweep's floor are on another level and are not reached.
+const DROP_M := 1.0
+## The sweep is stopped by static geometry that crosses this height between its centre and Kane.
+const SIGHT_HEIGHT_M := 0.6
+const WORLD_MASK := 1
+const SIGHT_RETRIES := 4
+
 var def: AshGardenLowArcDef
 var auto_step := true
 var phase := Phase.WARN
@@ -94,9 +101,26 @@ func _strike() -> void:
 	_set_fill(AshGardenShape.LOOK.strike_fill_alpha)
 	outcome = "miss"
 	var motor := AshGardenTarget.motor_of(_player)
-	if motor != null and contains(motor.global_position):
+	if motor != null and contains(motor.global_position) and _reaches(motor):
 		if AshGardenTarget.feet_height(motor, global_position.y) >= def.clear_height_m:
 			outcome = "jump"
 		else:
 			outcome = AshGardenTarget.strike(_player, def.damage, global_position, _attacker, _attacker_id, "garden_low_arc")
 	struck.emit(outcome)
+
+## Not a level below, and not behind a wall or a prop. Bodies that move (Kane, enemies) block nothing.
+func _reaches(motor: Node3D) -> bool:
+	if AshGardenTarget.feet_height(motor, global_position.y) <= -DROP_M:
+		return false
+	var from := global_position + Vector3.UP * SIGHT_HEIGHT_M
+	var to := Vector3(motor.global_position.x, from.y, motor.global_position.z)
+	var passed: Array[RID] = []
+	for attempt in SIGHT_RETRIES:
+		var ray := PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, passed)
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty():
+			break
+		if hit.collider is StaticBody3D:
+			return false
+		passed.append(hit.rid)
+	return true
