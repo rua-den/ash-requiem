@@ -5,7 +5,7 @@ Cập nhật 2026-12-23 tối. Phiên mới đọc file này trước, rồi `AG
 ## Bắt đầu phiên mới
 1. Chạy `git status -sb` và `git log --oneline -5`. Chủ dự án có thể đã push hoặc commit thêm.
 2. Xem `docs/playtests/` có log mới hơn phiên 2026-12-23 09:25 không. Có thì đọc trước khi hỏi.
-3. Xem mục "Đợt đang làm": có lane nào chưa merge thì đọc diff trước.
+3. Làm theo mục "Việc kế tiếp".
 
 ## Đang ở đâu
 P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án chơi tay. Ưu tiên đã đề xuất: chốt v1 Combat Lab trước, chưa mở nội dung lớn mới.
@@ -34,8 +34,19 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 - **Log chơi** ghi thêm từng đòn trúng kể cả đòn kết liễu, hút hồn, True Issen bị từ chối, rank và thời gian từng wave (`hit_dealt`, `soul_absorbed`, `absorb_lost`, `issen_refused`, `style_rank`, `wave_clear`).
 - Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, còn một lỗi chặn là nguồn hai phim mở đầu.
 
-## Đợt đang làm
-Không còn lane nào chạy. Việc kế có thể làm không cần chủ dự án: cân lại điểm Style rồi sửa R-5-06, cùng các lỗi MINOR chưa đánh dấu "Fixed".
+## Việc kế tiếp
+Không còn lane, worktree hay tiến trình nào của phiên trước đang chạy. Bài lặp dài trên bản build `526329f` sạch: 16 trận Lab, 48 lần restart, Endless tới wave 223, bộ nhớ không tăng dần ([báo cáo P7](qa/P7-gate-report.md)).
+
+**Khi có log chơi mới:**
+1. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
+2. Giao một lane cân lại điểm Style và sửa R-5-06 cùng lúc. Quái tái sử dụng đang mang mức phạt "farm" của con trước. Khóa theo `stable_id` trong `arena_style_wiring.gd` `_on_hit` là sửa được, nhưng riêng nó làm đánh đa dạng chỉ hơn lặp một nút 1,23 lần (katana) và 1,10 lần (găng), còn `style_farming` đòi 1,4. Không hạ chuẩn test.
+3. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
+
+**Khi chưa có log:** chỉ còn các dòng MINOR chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Đừng chỉnh số cân bằng khi chưa có log.
+
+**Khi biết nguồn hai phim:** ghi vào `THIRD_PARTY_NOTICES.md` và manifest, build lại, `python scripts/scan_provenance.py <zip>` phải thoát 0. Nếu chủ dự án chọn bỏ phim thì loại khỏi bản phát hành và kiểm tra Campaign vẫn vào được. Không đoán nguồn.
+
+Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.
 
 ## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
 Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
