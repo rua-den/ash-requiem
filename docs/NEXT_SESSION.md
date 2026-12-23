@@ -12,19 +12,23 @@ Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file n�
 
 ## Đang ở đâu
 - P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
-- Lần kiểm tra cuối (Linux, bản gộp tối 23/12): test 176/176, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test bản gộp trên Windows, chưa đo GPU.
+- Lần kiểm tra cuối (Linux, code `a438370`): test 179/179, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
 
 ## Đợt tối 23/12, đã xong (code game `6a5e513`)
 Trên nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
 - **P4, P5, P6** là PASS theo quyết định của chủ dự án. Phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
-- **Map 2:** tường vô hình trên mọi mép rơi được (`a828830`). Đọc code thì quái không bị tường này chặn; cú lao thật của Varkhan vào tường chưa thử.
-- **Roi:** đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì khoảng 20 giây, vẫn thua 3/3. Quái tự áp sát trong lúc vung thì vẫn có thể lọt vào vùng mù.
+- **Map 2:** tường vô hình trên mọi mép rơi được (`a828830`). Đọc code thì quái không bị tường này chặn; cú lao thật của Varkhan đã thử ở đợt quái.
+- **Roi:** đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì khoảng 20 giây, vẫn thua 3/3. Phần còn sót sửa ở đợt quái.
 - **Menu chính:** mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
 - **Style:** chuỗi 5 đòn lặp lại bị tính là lặp (`a31a3f0`). Bot 60 trận mỗi luật, bảng trong [báo cáo P6](qa/P6-gate-report.md): spam nhẹ song đao hết chạm S, spam nhẹ katana và roi mất khoảng 30% điểm mỗi phút, đánh đa dạng gần như không đổi. Cung đánh đa dạng bị tính lặp 21% số lần ghi điểm (trước 16%) nhưng không mất điểm; chưa rõ vì sao bị tính lặp.
 - **Kịch bản "đa dạng" trong `style_farming_smoke`** đổi là đúng: bản cũ với katana chỉ lặp 5 đòn mặt đất, chưa từng trúng đòn hất, đòn trên không hay Slam. Ngưỡng của test giữ nguyên.
 
-## Đang làm: quái
-Kế hoạch và trạng thái: [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md). Đợt 1 đang chạy từ tối 23/12.
+## Đợt quái, đêm 23/12, đã xong (code game `a438370`)
+Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, còn lại là xương. Kế hoạch, kết quả và số liệu: [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).
+- Lính, pháp sư, sát thủ là xương trở lại, nhiều dáng. Elite, lính khiên, lính búa, Varkhan vẫn là người.
+- Hai loại mới, **quái nổ** và **lính giáo**, có trong Endless và ENTER LAB. Trận tính điểm và đội hình Campaign không đổi.
+- Roi: giữ phím tiến khi quái đã sát người không còn đẩy người chơi vào vùng mù (`581aabb`). Varkhan lao thật cạnh tường map 2 không kẹt, không rơi (`e41dea0`).
+- **Việc kế tiếp là đợt 3 trong kế hoạch, cần chủ dự án chơi thử trước.** Chờ góp ý về dáng xương và hai loại mới. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
@@ -94,6 +98,8 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.
 
 ## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
+**Quái mới, xem trước tiên:** vào ENTER LAB, lại gần con xanh (lính giáo) và con cam (quái nổ). Bước ngang có né được giáo không, vòng nổ có dễ thấy không, dáng xương nào chưa ưng. Rồi chơi Endless qua wave 7.
+
 Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
 1. Ba trận Lab tính điểm trọn vẹn (nút **3-WAVE CHALLENGE** ở menu chính): thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
 2. Trong Training, 20 lần liền: đánh thường, hất, hai đòn trên không, Slam. (P4)

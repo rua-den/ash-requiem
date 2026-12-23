@@ -18,6 +18,11 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Afternoon** (`526329f`): caster bolt visuals, all six P7 MAJOR fixes, live Effects, Godot licence notices, about 32 MINOR fixes, richer playtest log, faster smoke runner. `run_smokes.py --jobs 10` 169/169, `validate_project.py` OK, Windows export and headless exe launch clean. One read-only review per batch, no blocker. Not run: hand play, a windowed launch, a physical gamepad.
 - **Gates:** P4 to P7 stay open, mostly for hand play. The list is in [NEXT_SESSION.md](NEXT_SESSION.md).
 
+### Cloud session, 2026-12-23, enemy batch
+
+- **Merged** (`a438370`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): skeleton looks for grunt, caster and assassin; the burster and lancer in Endless and ENTER LAB; the second whip grapple fix. Humans stay for elites, Veyr's guards and Varkhan. [Plan and results](ENEMY_VARIETY_PLAN.md).
+- **Verification** and candidate: [P7 report](qa/P7-gate-report.md). Not run: Windows suite, exe launch, any GPU timing, hand play of the new enemies.
+
 ### Cloud session, 2026-12-23, evening batch
 
 - **Merged** (`6a5e513`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): player walls on map two's fall edges, chain whip grapple step fix, main menu description line, five-move Style loop rule. P4 to P6 passed by owner decision.

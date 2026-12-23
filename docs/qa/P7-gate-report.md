@@ -14,7 +14,21 @@ Candidate: `526329f` (version 0.8.3; later commits change documents only). Relea
 | CI, replay baseline hash, `validate_conventions.gd` | not run | |
 | Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
-### Latest candidate, built in the Linux cloud session (2026-12-23, evening batch)
+### Latest candidate, built in the Linux cloud session (2026-12-23, enemy batch)
+
+Game code `a438370`; later commits change documents only. It adds skeleton looks, the burster and lancer (Endless and ENTER LAB only) and the second whip fix: [plan and results](../ENEMY_VARIETY_PLAN.md). Zip SHA-256 `6df1c7221e69cd20173e0d8e0d0899907a76612cdf2873a5d058c2579c170a73`; the file stays in that container, so rebuild on Windows.
+
+| Check | Result |
+|---|---|
+| `run_smokes.py --jobs 4` | 179/179 on Linux, 310 s |
+| `validate_project.py`, `scan_provenance.py` | OK, exit 0: 167 assets, all recorded |
+| Export | built, exe 288 MB; not launched (no Windows) |
+| `run_soak.py --pack`, 150 s: Lab katana, Endless bow, Endless katana | PASS, no errors during play; Endless reached waves 147 and 129 at 290 MB (270 MB before the two new kinds), Lab ended at 456 MB (438 before) |
+| Scored Lab bot, 8 runs against the evening batch | 6 identical in time, hits and Style; the 2 whip heavy-mash runs differ, as that move was fixed |
+| Read-only `ash-review` of `202ef3a..a438370` | no BLOCKER, 8 notes, recorded as BL-newfoes and BL-meshmerge |
+| Windows suite, windowed launch, GPU frame time, hand play | not run |
+
+### Earlier candidate, built in the Linux cloud session (2026-12-23, evening batch)
 
 Game code `6a5e513`, built at `446b27c`; later commits change documents only. It adds the map two walls, the chain whip grapple fix, the menu description line and the five-move Style rule. Zip SHA-256 `697cbac0d4f27c36e90a7e9680e808c5ac3682f07889fe2b4e54e6a7970eb2b5`; the file stays in that container, so rebuild on Windows.
 
