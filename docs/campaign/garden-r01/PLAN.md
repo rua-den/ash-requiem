@@ -103,7 +103,7 @@ Dùng ảnh R01-R04 có sẵn trong `image/frames/rebirth`, chép nguyên byte v
 - Quái tự nổ trong Vườn: tính là đã hạ để mở nhóm, không tiêu quyền nhận soul.
 
 ## Lane
-Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. Mỗi lần merge game vẫn chơi được.
+Tất cả nằm sau `CampaignBook.GARDEN_OPEN`, bật ở G10 (`ea710335`, 24/12). Mỗi lần merge game vẫn chơi được.
 
 | Lane | Việc | Sở hữu | Cần | Xong khi | Trạng thái |
 |---|---|---|---|---|---|
@@ -111,12 +111,12 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 | G2 save | run, kho, dữ liệu nhóm của Vườn | `garden/logic/` | | tắt và mở lại ở mọi mốc; ghi lỗi thì lùi nguyên vẹn; save Veyr không đổi byte | xong |
 | G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | xong |
 | G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | xong |
-| G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | có code trên nhánh, dừng giữa chừng, chưa kiểm; xem NEXT_SESSION |
-| G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | Chainbearer xong; nhóm quái chờ G5 |
+| G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | xong |
+| G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | xong; U3, D1 và 07c chưa cho thấy đòn cần dạy |
 | G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | xong |
-| G8 hình | sàn, vườn, nước và hoa đứng yên | `garden/art/` | G4, ảnh thử | số lệnh vẽ không quá map Veyr nặng nhất 10% | xong; còn viền cho đường tên |
-| G9 hồi sinh | R01-R04, save hai bước | `garden/rebirth/` | G2 G7 | xem, bỏ qua, mở lại cho cùng kết quả | |
-| G10 mở | bật cờ, bot chơi từ cửa đỏ tới hết hồi sinh, bộ test, review | | tất cả | 3 seed đánh thật, không dịch chuyển | |
+| G8 hình | sàn, vườn, nước và hoa đứng yên | `garden/art/` | G4, ảnh thử | số lệnh vẽ không quá map Veyr nặng nhất 10% | xong |
+| G9 hồi sinh | R01-R04, save hai bước | `garden/rebirth/` | G2 G7 | xem, bỏ qua, mở lại cho cùng kết quả | xong |
+| G10 mở | bật cờ, bot chơi từ cửa đỏ tới hết hồi sinh, bộ test, review | | tất cả | 3 seed đánh thật, không dịch chuyển | cờ đã bật `ea710335`; bot 3 seed đạt; smoke Vườn còn quá 120 giây |
 
 G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../../ENEMY_VARIETY_PLAN.md)) vì cùng sửa `playtest_arena.gd`.
 

@@ -1,6 +1,6 @@
 # ADR-0028: Campaign work up to the Kagari stage before P7 closes
 
-**Status:** ACCEPTED (2026-12-23, by direct owner instruction, quoted below). Nothing reaches players until `CampaignBook.GARDEN_OPEN` is switched on.
+**Status:** ACCEPTED (2026-12-23, by direct owner instruction, quoted below). `CampaignBook.GARDEN_OPEN` was switched on in `ea710335` (2026-12-24).
 **Related:** [Garden R01 plan](../campaign/garden-r01/PLAN.md), [Veyr R03](../campaign/veyr-r03/README.md), [story](../story/README.md), [PROJECT_CHARTER.md](../PROJECT_CHARTER.md).
 
 ## Context

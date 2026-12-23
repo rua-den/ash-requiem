@@ -1,35 +1,41 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23, 23:05, cuối phiên local. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-24, rạng sáng, phiên local. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
-1. Làm tiếp từ `main` **local**. GitHub vẫn ở `fde35c1`, toàn bộ việc tối 23/12 chưa push. Lane tách từ `main` local. Mọi lane của phiên trước đã dừng.
+1. Trên máy chủ dự án: làm tiếp từ `main` **local**, đang hơn GitHub. Trên cloud: làm tiếp từ nhánh `handoff/...` mới nhất. Lane tách từ đó.
 2. Nếu `docs/playtests/` có log mới hơn 2026-12-23 16:48 thì đọc trước khi hỏi.
 3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
-4. Làm theo mục "Việc kế tiếp".
+4. Làm theo mục ngay dưới đây.
 
-## Phiên local tối 23/12: làm tiếp từ đây
-**Mốc kiểm đầy đủ gần nhất là `ad75b7d`:** test 187/187, review không có lỗi chặn, build Windows và mở exe headless sạch. Mọi thứ merge sau mốc đó mới chỉ chạy smoke liên quan và validator (đều đạt), **chưa** có full suite, review hay build mới. File trong `build/` là bản của `ad75b7d`. Chưa ai chơi tay.
+## Phiên local đêm 23 rạng 24/12: làm tiếp từ đây
+**Chương Vườn đã mở** (`CampaignBook.GARDEN_OPEN = true`, `ea710335`). Người chơi có ấn I (xong Veyr) thấy nút "CONTINUE TO THE GARDEN" ở Results và màn chọn chương ở Campaign. Chưa ai chơi tay.
 
-**Đã merge sau `ad75b7d`:** sửa ghi save lỗi hai lần liền, Chainbearer, G3 nối chương, G7 boss Kagari ba phase, 6a bảy dáng lính xương, G8 hình hai map. Vườn vẫn khóa (`CampaignBook.GARDEN_OPEN = false`).
+**Phiên cloud:** `main` trên GitHub còn cũ. Bắt đầu từ nhánh `handoff/...` mới nhất, không từ `main`. Ảnh xem trước và số thô của bot chỉ có trên máy chủ dự án. Clone mới phải chạy `godot --headless --import` một lần trước khi test: thiếu nó thì `garden_rebirth_smoke` và `garden_route_smoke` đỏ giả ("no resource loaders" ở `AR1_R0*.webp`).
 
-**Còn dở:**
-- **G5 route, chưa merge.** Nhánh `worktree-agent-a294d52cd2fc84093`, `4a08f833`, worktree sạch, đã có `main` tới `543957bc`. Có `garden/route/`, hai map, `garden_route_smoke`, bot ở `tests/tools/garden_bot/`; commit cuối gắn hình G8. Lane bị dừng trước khi báo cáo, nên **chưa rõ** smoke và bot có đạt không, đã dùng boss thật chưa, dựng lại map có gắn lại hình không. Đọc diff và chạy lại trước khi merge.
-- **Viền sáng cho vùng nguy hiểm, chưa có code.** Bỏ màu đi thì đường tên mất hẳn vào nền, vệt cung chỉ còn viền giống khe gạch (`.agent-work/previews/garden-g8/grey/09_rules.png`). Thêm viền sáng mảnh cho đường tên, vệt cung và vòng nổ, trong `garden/rules/`. Không đổi vùng trúng đòn hay thời gian, không giống viền kem dày của vùng tĩnh. Dùng được worktree `agent-a00fe8004f2537680`.
+**Kiểm tra:** code game ở `ea710335` (các commit sau đó chỉ đổi tài liệu và công cụ bot). Trên Windows, 190/190 smoke đạt, nhưng không phải trong một lượt: lượt đầu 178/190, 12 cái dài bị ngắt vì quá 300 giây khi máy bị việc khác chiếm CPU; chạy lại 12 cái đó với giờ chờ dài hơn thì đạt hết. Validator OK. Build Windows được, exe mở headless 600 frame không lỗi. Review chỉ đọc tới `d46a0237` cộng `bc7504e9`: không có lỗi chặn; phần đòn đầu của quái (`dd2d0638`) và commit mở cờ thì điều phối tự đọc diff, chưa có review riêng.
 
-**Thứ tự tiếp theo:**
-1. Kiểm và merge G5; làm viền sáng (hai việc không đụng file nhau).
-2. Full suite, một `ash-review` chỉ đọc cho `ad75b7d..main`, build Windows.
-3. G9 hồi sinh và phần nhóm quái của G6 (cần G5), 5a Endless theo màn (đã đủ điều kiện), rồi 5b đo lại bot.
-4. G10: mở cờ, bot chơi từ đầu tới cuối, và giảm thời gian smoke Vườn. Trần là 120 giây cộng dồn; lần đo gần nhất 8 smoke đã khoảng 123 giây, chưa tính smoke hình và route.
+**Đã merge trong phiên này:** viền sáng cho vùng nguy hiểm; G5 route; sửa lỗi logger ở trận Kagari; 5a Endless theo màn; sửa nút Continue và Replay của Vườn; G9 hồi sinh; G6 đo nhóm quái và cú quét đầu của Chainbearer; gộp smoke Vườn; bot đi trọn đường từ Results của Veyr tới hết hồi sinh (`run_garden_bot.py --journey`); ghi save Veyr an toàn hơn; đòn đầu của lính giáo 07a, quái nổ 07c, pháp sư 08a không bị đòn nhẹ cắt; mở Vườn; 5b.
 
-**Chờ chủ dự án** (việc khác vẫn chạy):
-- Đòn nổ khi đứng sát Kagari là điều phối tự thêm, ngoài plan. Tắt bằng `burst_enabled = false` trong `boss/kagari_tuning.tres`. Số bot ở [Garden R01](campaign/garden-r01/PLAN.md).
-- Có sửa các đòn của găng, song đao bị chặn ở 8 m/s không (`BL-speedcap`). Đề xuất: sửa, nhưng điểm và kỷ lục cũ không còn so được.
-- Cỡ đầu xương, đang để 1,0 (đề xuất giữ).
-- Xem ảnh trong `.agent-work/previews/`: `garden-g7`, `garden-g8`, `grunt-looks-6a`, `enemy-looks-4b`. Ảnh `garden-g8` chụp trước khi bỏ glow và ambient occlusion.
+**Lane chưa merge:** `worktree-agent-a00fe8004f2537680` (`859d600b`, "wip"), sửa `BL-speedcap`: đòn găng và song đao lướt đúng tầm thiết kế (song đao 0 → 3,07 m, găng 0 → 2,46 m; katana, cung, roi không đổi). **Chưa merge vì:** `issen_mash_twin_smoke` đỏ ở seed 47 ("enemies offered at least one cue"), do bot bấm loạn giờ lướt ra xa quái; và chưa đo cân bằng găng, song đao. Đề xuất: đếm số lần báo đòn gộp qua các seed thay vì từng seed, đo bằng `run_lab_bot.py` trước và sau, rồi mới merge. Merge xong thì điểm và kỷ lục cũ không còn so được.
 
-**Worktree đã merge xong, còn để lại:** `agent-a2b78dcbb8e32c073` (6a), `agent-a84858eb158a1041e` (G8; script đo hiệu năng chưa commit ở `.agent-work/tmp/measure.gd`). `agent-a7b11b780fa4044d7` và `agent-aa479baac06c23d9d` có từ trước phiên này.
+**Việc còn lại, theo thứ tự:**
+1. Tên nội bộ lộ ra màn hình, ví dụ "CHECKPOINT / M4_FORK": `garden_route.gd`, hai chỗ gọi `hud.flash("CHECKPOINT  /  " + ...)`. Veyr cũng hiện `CP...` (`campaign_map_route.gd:113`). Cho mỗi checkpoint một tên đọc được.
+2. Lời thoại lớn của Kagari đè lên người cô và thanh máu lúc vào trận.
+3. Vòng báo ở 08a tràn ra ngoài mép sàn; nhãn của tời bị Kane che một phần.
+4. Quái nổ ở 07c vẫn chưa nổ lần nào trong 2 lượt bot sau khi sửa, chưa rõ bot chặn bằng cách nào. Đo lại 07a, 07c, 08a với cả hai kiểu bot và nhánh D: mới có 2 lượt, nhánh U, bot thường.
+5. Sát thủ ở U3 và Chainbearer ở D1 chết trước khi ra đòn (0 lần trên 5 lượt). Sửa thì phải đổi chỗ xuất hiện hoặc thứ tự đợt trong bảng của plan.
+6. Sát thủ trong Endless không có kiểm tra ngoài màn hình (`assassin.gd:276`): nghi ngờ của review, chưa đo.
+7. Smoke Vườn quá trần 120 giây: ước tính 140-150 giây, chưa đo được trên máy rảnh. Phần còn lại là mô phỏng thật (nhảy mép map, boss, nạp map). Không tự nâng trần, không bỏ ca.
+8. 5b còn thiếu: trận bắt đầu ở wave 7, 12, 17 (`--start-wave`) và Kagari đủ 10 seed. Số đã có ở [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).
+
+**Chủ dự án chốt trong phiên này:** câu hỏi nào có đề xuất thì làm theo đề xuất, khỏi hỏi. Theo đó: cho sửa ghi save Veyr, cho sửa `BL-speedcap`, đầu xương giữ cỡ 1,0. **Khi bàn giao thì push** `main` local lên `handoff/<ngày-giờ>` và mọi nhánh liên quan chưa merge; không push thẳng lên `main`; nhánh nào không lên được thì liệt kê kèm lệnh. Ngoài lúc bàn giao thì không push. Chủ dự án đang chơi game thì không mở cửa sổ và chạy nhẹ.
+
+**Chờ chủ dự án xem khi rảnh** (việc khác vẫn chạy):
+- Chơi thử Vườn. Bot không né, không đỡ vẫn thắng trọn chương, 0 lần chết.
+- Đòn nổ khi đứng sát Kagari là điều phối tự thêm, tắt bằng `burst_enabled = false` trong `boss/kagari_tuning.tres`.
+- Cảnh R03: tranh vẽ hai tay đã nắm nhau, nên cô "đưa tay" chỉ là ánh sáng lan tới. Muốn đúng kịch bản thì cần tranh mới. Tiếng tim đập đang mượn tiếng bước chân.
+- Ảnh trên máy chủ dự án, trong `.agent-work/previews/`: `garden-g10`, `garden-g9`, `garden-rims`, `endless-5a`, `garden-g7`, `garden-g8`, `grunt-looks-6a`, `enemy-looks-4b`.
 
 ## Đang ở đâu
 - P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, và Campaign tới hết màn Kagari theo lệnh mới 23/12.
