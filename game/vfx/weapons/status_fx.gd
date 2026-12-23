@@ -233,8 +233,11 @@ static func _recycle_steam(steam: CPUParticles3D) -> void:
 
 ## Pre-builds `count` steam puffs so the first shatter does not allocate.
 static func prewarm_steam(count: int) -> void:
+	# Take them all before returning any, or each acquire hands back the puff just pooled.
+	var puffs: Array = []
 	for i in count:
-		_steam_pool.append(_acquire_steam(22))
+		puffs.append(_acquire_steam(22))
+	_steam_pool.append_array(puffs)
 
 ## Returns every steam puff still under `node` to the pool (used when the hidden warmup holder goes away).
 static func reclaim_under(node: Node) -> void:

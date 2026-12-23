@@ -53,6 +53,23 @@ func _run() -> void:
 		await _cycle(make_warm)
 	var warm_after := await _cycle(make_warm)
 	_check(warm_after == warm_base, "VFX warmup entries leave the orphan count flat (%d -> %d)" % [warm_base, warm_after])
+	# Warmup really holds separate steam puffs and the spark sizes that landing and guard rings use.
+	var full := AshVfxWarmup.new()
+	root.add_child(full)
+	for i in AshVfxWarmup.LIFETIME_FRAMES + 3: # let it finish and hand its nodes back
+		await process_frame
+	var puffs := {}
+	for c in AshStatusFx._steam_pool:
+		puffs[c] = true
+	_check(puffs.size() >= AshVfxWarmup.STEAM_PUFFS, "warmup pools %d separate steam puffs" % puffs.size())
+	var misses := AshHitSpark.pool_misses
+	var spark_host := Node3D.new()
+	root.add_child(spark_host)
+	for amount in [16, 16, 40]:
+		AshHitSpark.spawn(spark_host, Vector3.ZERO, Vector3.UP, Color.WHITE, amount)
+	_check(AshHitSpark.pool_misses == misses, "landing and guard-ring sparks come from the warmed pool (%d misses)" % (AshHitSpark.pool_misses - misses))
+	AshHitSpark.reclaim_under(spark_host)
+	spark_host.free()
 	IsolatedUserConfig.end()
 	print("ORPHAN_LEAK_SMOKE failures=%d %s" % [_failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
