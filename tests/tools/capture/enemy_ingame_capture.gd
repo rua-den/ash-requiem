@@ -164,9 +164,16 @@ func _studio() -> void:
 			for extra in node.find_children("*", "Label3D", true, false):
 				(extra as Label3D).hide()
 			var clip: String = poses[i][0]
+			var model := _model(node)
+			var names: Dictionary = AshEnemyAnimator.RIGS[model.rig]
+			var fraction := float(poses[i][1])
 			if clip == "strike":
-				clip = "Cast" if kind == "caster" else "Sword_Attack"
-			_pose(node, clip, 0.516 if clip == "Cast" else float(poses[i][1]))
+				var spec := model.animator.rig_attack_spec("strike_1")
+				clip = spec[0]
+				fraction = spec[1]
+			elif clip != "Idle":
+				clip = names[{"Walk": "walk", "Strafe_L": "strafe_l", "Hit_Chest": "hit", "Stagger": "stagger", "Jump": "air", "GetUp": "getup", "Death": "death"}[clip]]
+			_pose(node, clip, fraction)
 			_label(clip, Vector3((i - 4) * 4.6, -0.6, 1.5), 50)
 		_front(Vector3(0, 1.8, 0), 43.0, 20.0)
 		await _shot("sheet_%s.png" % kind)

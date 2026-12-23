@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AshEnemyLookSet" format=3]
+
+[ext_resource type="Script" path="res://game/enemy/models/looks/enemy_look.gd" id="1"]
+[ext_resource type="Script" path="res://game/enemy/models/looks/enemy_look_set.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb" id="3"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf" id="4"]
+
+[sub_resource type="Resource" id="look0"]
+script = ExtResource("1")
+model = ExtResource("3")
+main_hand = ExtResource("4")
+tint = Color(0.5, 0.45, 0.65, 1)
+eye_color = Color(0.8, 0.65, 1, 1)
+model_scale = 1.2
+
+[sub_resource type="Resource" id="look1"]
+script = ExtResource("1")
+model = ExtResource("3")
+main_hand = ExtResource("4")
+tint = Color(0.54, 0.32, 0.38, 1)
+eye_color = Color(1, 0.45, 0.85, 1)
+model_scale = 1.2
+hidden_parts = PackedStringArray("Hat")
+
+[resource]
+script = ExtResource("2")
+looks = Array[ExtResource("1")]([SubResource("look0"), SubResource("look1")])

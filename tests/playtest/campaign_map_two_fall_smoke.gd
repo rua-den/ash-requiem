@@ -1,7 +1,7 @@
 extends SmokeBase
 ## Campaign map two: jumps, follow-up jumps and dodges into every edge of the deck with
 ## real input, then the whole walkable route on foot, and the things that must ignore
-## the unseen player walls.
+## the unseen player walls: a real grunt, a caster bolt and Varkhan's charge.
 
 const Layout := preload("res://game/campaign/veyr/terrain/layout.gd")
 ## [label, start (deck height), outward direction]
@@ -24,6 +24,15 @@ const EDGES := [
 	["vault east", Vector3(25.5, 8, -40), Vector3.RIGHT],
 	["vault west, south corner", Vector3(13.5, 8, -37.5), Vector3.LEFT],
 	["vault west, north corner", Vector3(13.5, 8, -46.5), Vector3.LEFT],
+]
+## Varkhan against a player by a wall: [label, player feet, boss feet (6 m off: a charge, within its reach)].
+const CHARGES := [
+	["forge west wall", Vector3(-7.4, 8, -30), Vector3(-1.4, 8, -30)],
+	["forge west wall, along it", Vector3(-7.4, 8, -30), Vector3(-5, 8, -24.5)],
+	["forge south wall", Vector3(4, 8, 11.3), Vector3(4, 8, 5.3)],
+	["vault north corner", Vector3(25.9, 8, -47.4), Vector3(21, 8, -43.9)],
+	["banner court west wall", Vector3(-11.4, 12, -95), Vector3(-5.4, 12, -95)],
+	["approach narrowing east wall", Vector3(4.6, 8, -63.8), Vector3(2, 8, -58.4)],
 ]
 const MOVES: Array[String] = ["walk", "jump", "follow jump", "dodge", "jump+dodge", "high jump"]
 
@@ -158,13 +167,107 @@ func _others_ignore_the_fence() -> void:
 	_check(space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty(),
 		"Layer one passes above the parapet")
 	_check(_arena.player._issen_sight_clear(Vector3(-11, 9.3, -30)), "Sight ray passes above the parapet")
-	for kind: String in ["grunt/G", "boss/V"]:
-		var path: String = "res://game/enemy/grunt.tscn" if kind == "grunt/G" \
-			else "res://game/campaign/maps/map_two_boss.tscn"
-		var enemy: Node = (load(path) as PackedScene).instantiate()
-		var masked := 0
-		for body: Node in enemy.find_children("*", "CollisionObject3D", true, false) + [enemy]:
-			if body is CollisionObject3D:
-				masked |= (body as CollisionObject3D).collision_mask & Layout.PLAYER_FENCE_LAYER
-		_check(masked == 0, "The player wall does not block %s" % kind)
-		enemy.free()
+	await _grunt_against_the_fence()
+	await _bolt_crosses_the_fence()
+	for charge: Array in CHARGES:
+		await _varkhan_charges(charge)
+
+## The arena's own spawn path plus the floor meta the campaign field gives each actor.
+func _spawn_enemy(path: String, feet: Vector3) -> Node3D:
+	var enemy: Node3D = _arena._spawn_grunt(load(path) as PackedScene, feet)
+	enemy.set_meta(&"veyr_ground", feet.y)
+	enemy.set_meta(&"veyr_spawn", feet)
+	return enemy
+
+## Floor under the body at the level it walks on (its height while airborne does not matter).
+func _on_deck(body: Node3D) -> bool:
+	var at := body.global_position
+	at.y = float(body.get_meta(&"veyr_ground")) + 0.4
+	var ray := PhysicsRayQueryParameters3D.create(at, at - Vector3.UP * 1.0, 1)
+	return not body.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+## Real hits knock a grunt into the west rail, grounded then launched; its own motion holds it on the deck
+## and it walks away again afterwards.
+func _grunt_against_the_fence() -> void:
+	for launch: float in [0.0, 9.0]:
+		var label := "launched" if launch > 0.0 else "grounded"
+		await _place(Vector3(-5, 8, -30))
+		var grunt: AshGrunt = _spawn_enemy("res://game/enemy/grunt.tscn", Vector3(-7, 8, -30))
+		await _frames(2)
+		grunt.receiver.apply_damage({"damage": 1.0, "style_event": "probe_heavy", "hitstun_seconds": 0.6,
+			"knockback_speed_mps": 14.0, "launch_velocity_mps": Vector3(0, launch, 0)})
+		var west := INF
+		var highest := 0.0
+		var on_deck := true
+		for frame: int in range(90):
+			_arena.player.health = _arena.player.max_health
+			await physics_frame
+			west = minf(west, grunt.global_position.x)
+			highest = maxf(highest, grunt.global_position.y - 8.0)
+			on_deck = on_deck and _on_deck(grunt)
+		_check(launch == 0.0 or highest > 0.9, "The %s grunt really left the ground (%.2f m)" % [label, highest])
+		_check(west < -7.3, "The %s grunt reaches the west rail (x %.2f)" % [label, west])
+		_check(west >= -8.0 and on_deck, "The %s grunt never leaves the deck (x %.2f)" % [label, west])
+		_motor.global_position.x = 0.0
+		for frame: int in range(240):
+			_arena.player.health = _arena.player.max_health
+			await physics_frame
+		_check(grunt.global_position.x > -4.0, "The %s grunt walks off the rail again (x %.2f)" % [label, grunt.global_position.x])
+		_arena.despawn_enemy(grunt)
+		await _frames(2)
+
+## A real caster bolt flies out across the rail and through the player wall above it.
+func _bolt_crosses_the_fence() -> void:
+	await _place(Vector3(0, 8, -20))
+	var caster: AshCaster = _spawn_enemy("res://game/enemy/caster/caster.tscn", Vector3(-6, 8, -30))
+	caster.set_physics_process(false)
+	var bolt := AshCasterBolt.spawn(caster.get_parent(), caster, _arena.player, caster.global_position,
+		Vector3.LEFT, caster.tuning, 0.0)
+	var farthest := bolt.global_position.x
+	for frame: int in range(60):
+		await physics_frame
+		if not is_instance_valid(bolt):
+			break
+		farthest = minf(farthest, bolt.global_position.x)
+	_check(farthest < -9.0, "The bolt passes the forge's west wall line (x %.2f)" % farthest)
+	if is_instance_valid(bolt):
+		bolt.queue_free()
+	_arena.despawn_enemy(caster)
+	await _frames(2)
+
+## Varkhan's own brain picks the charge from range. The wall must not stop him short of the player, he stays
+## on the floor the whole time, and afterwards he can still walk back out.
+func _varkhan_charges(charge: Array) -> void:
+	var label: String = charge[0]
+	await _place(charge[1])
+	var boss: AshElite = _spawn_enemy("res://game/campaign/veyr/logic/boss.tscn", charge[2])
+	var charged := false
+	var struck := false
+	var nearest := INF
+	var on_deck := true
+	for frame: int in range(240):
+		_arena.player.health = _arena.player.max_health
+		await physics_frame
+		on_deck = on_deck and _on_deck(boss)
+		if boss.last_kind == "lunge" and boss.state in [AshGrunt.State.ACTIVE, AshGrunt.State.RECOVERY]:
+			charged = true
+			struck = struck or boss.last_attack_result != "miss"
+			var gap := boss.global_position - _motor.global_position
+			nearest = minf(nearest, Vector2(gap.x, gap.z).length())
+			if boss.state == AshGrunt.State.RECOVERY:
+				break
+	_check(charged and struck and nearest < 2.0, "%s: Varkhan's charge reaches the player (charged %s, %s, %.2f m)"
+		% [label, charged, boss.last_attack_result, nearest])
+	_check(on_deck, "%s: Varkhan stays over the floor (at %s)" % [label, boss.global_position])
+	# Walk the player back to where he started: a stuck boss could not follow.
+	_motor.global_position = (charge[2] as Vector3) + Vector3.UP * 0.91
+	var closest := INF
+	for frame: int in range(360):
+		_arena.player.health = _arena.player.max_health
+		await physics_frame
+		on_deck = on_deck and _on_deck(boss)
+		var gap := boss.global_position - _motor.global_position
+		closest = minf(closest, Vector2(gap.x, gap.z).length())
+	_check(closest < 3.3 and on_deck, "%s: Varkhan leaves the wall again (%.2f m from the player)" % [label, closest])
+	_arena.despawn_enemy(boss)
+	await _frames(2)
