@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GODOT = "D:/stu/gd/Godot/Godot_v4.8-stable_win64_console.exe"
 PRESET = "Windows Release"
+# Licence files that ship beside the exe. The engine one comes from scripts/generate_engine_notices.gd.
+NOTICE_FILES = ("THIRD_PARTY_NOTICES.md", "GODOT_ENGINE_NOTICES.txt")
 OUT_DIR = ROOT / "build" / "windows"
 EXE = OUT_DIR / "AshRequiem.exe"
 TEMPLATE_VERSION = "4.8.stable"
@@ -96,7 +98,7 @@ CONTROLS (defaults)
 
 NOTES
   This is a playtest build. Please report anything that feels unfair or unreadable.
-  Third-party licenses: THIRD_PARTY_NOTICES.md
+  Third-party licenses: THIRD_PARTY_NOTICES.md, GODOT_ENGINE_NOTICES.txt
 """
 
 
@@ -125,7 +127,8 @@ def main(argv: list[str]) -> int:
         print("ERROR: export failed", file=sys.stderr)
         return 1
 
-    shutil.copy(ROOT / "THIRD_PARTY_NOTICES.md", OUT_DIR / "THIRD_PARTY_NOTICES.md")
+    for name in NOTICE_FILES:
+        shutil.copy(ROOT / name, OUT_DIR / name)
     (OUT_DIR / "README-PLAY.txt").write_text(readme_text(version), encoding="utf-8")
     print(f"exported {EXE} ({EXE.stat().st_size / 1e6:.1f} MB)")
     if "--no-zip" in argv:

@@ -9,6 +9,10 @@ The project has inspected external references for planning purposes only:
 
 When third-party material is imported, this file must contain every notice required by its license before the material is committed or distributed. See `docs/THIRD_PARTY_POLICY.md`, `docs/provenance.md`, and `docs/asset_manifest.csv`.
 
+## Godot Engine
+
+The game is built with and embeds Godot Engine (https://godotengine.org), released under the MIT licence. The engine licence and the notices for the third-party components bundled in the engine are in `GODOT_ENGINE_NOTICES.txt`, shipped beside this file.
+
 ## KayKit Character Packs (CC0)
 
 Rigged, animated character models by Kay Lousberg (https://www.kaylousberg.com), released under Creative Commons Zero (CC0 1.0, http://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. Each pack's license file ships next to its models. Per-file provenance is in `docs/asset_manifest.csv`.

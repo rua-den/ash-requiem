@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTICES = "THIRD_PARTY_NOTICES.md"
+ENGINE_NOTICES = "GODOT_ENGINE_NOTICES.txt"  # written by scripts/generate_engine_notices.gd
 # Compiled project code and scenes; everything else in the pack counts as an asset.
 NOT_ASSETS = (".gd", ".gdc", ".uid", ".tscn", ".tres", ".scn", ".gdshader", ".gdshaderinc")
 # pattern, document that records it, text that must be in that document, short basis
@@ -48,16 +49,17 @@ RECORDS = [
 ]
 
 
-def read_pack(path: Path) -> tuple[list[str], str | None]:
-    """Source paths in the pack, and the zip's notices text (None when the input is not a zip or has none)."""
-    notices = None
+def read_pack(path: Path) -> tuple[list[str], dict[str, str]]:
+    """Source paths in the pack, and the notices texts the zip carries (empty when the input is not a zip)."""
+    notices: dict[str, str] = {}
     if path.suffix == ".zip":
         with zipfile.ZipFile(path) as archive:
             names = {Path(n).name: n for n in archive.namelist()}
             exe = next(n for n in archive.namelist() if n.endswith(".exe"))
             data = archive.read(exe)
-            if NOTICES in names:
-                notices = archive.read(names[NOTICES]).decode("utf-8")
+            for name in (NOTICES, ENGINE_NOTICES):
+                if name in names:
+                    notices[name] = archive.read(names[name]).decode("utf-8")
     else:
         data = path.read_bytes()
     if data[-4:] == b"GDPC":  # embedded in an exe
@@ -89,7 +91,7 @@ def main(argv: list[str]) -> int:
         return 2
     path = Path(paths[0])
     try:
-        assets, shipped_notices = read_pack(path)
+        assets, shipped = read_pack(path)
     except (OSError, ValueError, StopIteration, struct.error, zipfile.BadZipFile) as error:
         print(f"ERROR: cannot read {path.name}: {error}", file=sys.stderr)
         return 2
@@ -120,19 +122,22 @@ def main(argv: list[str]) -> int:
     weak = [a for a, basis in records.items() if "not in notices or manifest" in basis]
     print(f"{len(weak)} recorded outside THIRD_PARTY_NOTICES.md and the manifest")
 
+    in_checkout = {name: (ROOT / name).read_text(encoding="utf-8").replace("\r\n", "\n")
+                   for name in (NOTICES, ENGINE_NOTICES) if (ROOT / name).is_file()}
     if path.suffix == ".zip":
-        current = (ROOT / NOTICES).read_text(encoding="utf-8").replace("\r\n", "\n")
-        if shipped_notices is None:
-            print(f"FINDING: {NOTICES} is not in the zip")
-            findings += 1
-        else:
-            same = shipped_notices.replace("\r\n", "\n") == current
-            print(f"{NOTICES} is in the zip; matches the checkout: {same}")
-            findings += 0 if same else 1
-    notices = shipped_notices or (ROOT / NOTICES).read_text(encoding="utf-8")
-    if "Godot Engine" not in notices:
+        for name in (NOTICES, ENGINE_NOTICES):
+            if name not in shipped:
+                print(f"FINDING: {name} is not in the zip")
+                findings += 1
+            else:
+                same = shipped[name].replace("\r\n", "\n") == in_checkout.get(name)
+                print(f"{name} is in the zip; matches the checkout: {same}")
+                findings += 0 if same else 1
+    engine = (shipped if path.suffix == ".zip" else in_checkout).get(ENGINE_NOTICES, "")
+    if "Godot Engine" not in engine or "Permission is hereby granted" not in engine:
         print("FINDING: the notices carry no Godot Engine (MIT) licence text")
         findings += 1
+    notices = shipped.get(NOTICES) or in_checkout.get(NOTICES, "")
     if "docs/provenance.md" in notices and not (ROOT / "docs" / "provenance.md").is_file():
         print("FINDING: the notices point to docs/provenance.md, which does not exist")
         findings += 1
