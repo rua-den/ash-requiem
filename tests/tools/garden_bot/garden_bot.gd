@@ -119,16 +119,13 @@ func _run() -> void:
 	if not _pictures.is_empty():
 		DirAccess.make_dir_recursive_absolute(_pictures)
 		root.size = Vector2i(1280, 720)
-	CampaignBook.chapter = GardenChapter.ID
-	if GardenChapter.resume() != OK:
-		printerr("GARDEN_BOT cannot start a run")
-		quit(2)
+	if not await _enter_chapter():
 		return
-	change_scene_to_file(GardenChapter.destination())
-	await _enter_map()
 	while _tick < RUN_LIMIT_TICKS and _problem.is_empty():
 		if not is_instance_valid(_arena) or current_scene != _arena:
 			await _enter_map()
+			continue
+		if await _interlude():
 			continue
 		if bool(_arena.get("finished")):
 			var summary: Dictionary = _arena.get("_last_summary")
@@ -142,6 +139,33 @@ func _run() -> void:
 		await physics_frame
 		_tick += 1
 	await _finish_run()
+
+
+# ---- hooks for journey_bot.gd ------------------------------------------------
+
+## Straight into map III with a new run.
+func _enter_chapter() -> bool:
+	CampaignBook.chapter = GardenChapter.ID
+	if GardenChapter.resume() != OK:
+		printerr("GARDEN_BOT cannot start a run")
+		quit(2)
+		return false
+	change_scene_to_file(GardenChapter.destination())
+	await _enter_map()
+	return true
+
+
+## True when something other than the fight had the frame.
+func _interlude() -> bool:
+	return false
+
+
+func _press_retry() -> void:
+	_arena.call("restart")
+
+
+func _after_run(_result: Dictionary) -> void:
+	pass
 
 
 ## Waits for the next arena to be ready and plans its map.
@@ -239,7 +263,7 @@ func _die() -> void:
 	_group = ""
 	var dead := _arena
 	_release_all()
-	_arena.call("restart")
+	await _press_retry()
 	for i in 1200:
 		await process_frame
 		if current_scene != null and current_scene != dead and bool(current_scene.get("ready_ok")):
@@ -731,6 +755,7 @@ func _finish_run() -> void:
 		"zones_seen": _zones_seen,
 		"isolation": {"user_data_dir": OS.get_user_data_dir(), "blocked_real_writes": UserConfig.blocked_count},
 	}
+	await _after_run(result)
 	var file := FileAccess.open(_out, FileAccess.WRITE)
 	file.store_string(JSON.stringify(result, "\t"))
 	file.close()

@@ -62,6 +62,48 @@ def play(godot: str, out_dir: Path, profile: str, branch: str, seed: int, n1: in
     return result
 
 
+# name, branch, seed, rebirth, die_in
+JOURNEYS = [("watch", "U", 1, "watch", ""), ("retry_skip", "D", 2, "skip", "08c"), ("quit_continue", "U", 3, "quit", "")]
+
+
+def journey(godot: str, out_dir: Path, name: str, branch: str, seed: int, rebirth: str, die_in: str, pictures: str) -> list[dict]:
+    """One whole way through the menus; a quit run is two processes on the same private folder."""
+    results = []
+    with tempfile.TemporaryDirectory(prefix="ash_garden_journey_", ignore_cleanup_errors=True) as user_root:
+        for step in range(2 if rebirth == "quit" else 1):
+            label = f"journey_{name}_{branch}_seed{seed}" + ("_reopened" if step else "")
+            out = out_dir / f"{label}.json"
+            out.unlink(missing_ok=True)
+            args = [godot, "--fixed-fps", "60", "--path", str(ROOT), "--script", "res://tests/tools/garden_bot/journey_bot.gd",
+                    "--", f"branch={branch}", f"seed={seed}", f"n1={seed % 2}", f"out={out.as_posix()}",
+                    f"scratch={Path(user_root).as_posix()}", f"rebirth={'watch' if step else rebirth}",
+                    f"die_in={die_in}", f"continue={step}"]
+            if pictures:
+                args.append(f"pictures={(Path(pictures) / name).as_posix()}")
+            else:
+                args.insert(1, "--headless")
+            started = time.monotonic()
+            proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                    errors="replace", env=_isolated_env(user_root), start_new_session=os.name != "nt")
+            try:
+                output, _ = proc.communicate(timeout=TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                _kill_tree(proc)
+                output, _ = proc.communicate()
+                output += "\nFAIL timed out\n"
+            (out_dir / f"{label}.log").write_text(output, encoding="utf-8")
+            result = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"outcome": "NO RESULT"}
+            result.update(name=label, wall_s=round(time.monotonic() - started, 1),
+                          script_errors=output.count("SCRIPT ERROR"), errors=output.count("\nERROR:"))
+            save = result.get("garden_save", {})
+            print(f"done {label} {result['outcome']} sim={result.get('sim_s')} deaths={result.get('deaths')} "
+                  f"damage={result.get('damage_total')} falls={result.get('falls')} veyr_same={result.get('veyr_same')} "
+                  f"script_errors={result['script_errors']} errors={result['errors']} wall={result['wall_s']}s "
+                  f"failures={result.get('journey_failures')} save={save} {result.get('problem', '')}", flush=True)
+            results.append(result)
+    return results
+
+
 def group_table(results: list[dict]) -> None:
     """One row per group and enemy kind. "hit" counts blows that damaged Kane, "answered" ones he dodged or guarded."""
     groups = [g for r in results for g in r.get("groups", [])]
@@ -110,10 +152,19 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--out", default=str(ROOT / ".agent-work" / "garden_bot"))
     parser.add_argument("--pictures", default="")
+    parser.add_argument("--journey", action="store_true", help="the whole way through the menus (journey_bot.gd)")
+    parser.add_argument("--only", nargs="+", default=[], help="journey names to run")
     options = parser.parse_args()
     out_dir = Path(options.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     godot = os.environ.get("GODOT_BIN", DEFAULT_GODOT)
+    if options.journey:
+        chosen = [j for j in JOURNEYS if not options.only or j[0] in options.only]
+        with ThreadPoolExecutor(max_workers=max(options.jobs, 1)) as pool:
+            done = [r for rs in pool.map(lambda j: journey(godot, out_dir, *j, options.pictures), chosen) for r in rs]
+        good = {"VICTORY", "QUIT", "CONTINUED"}
+        return 0 if all(r["outcome"] in good and not r["script_errors"] and r.get("journey_failures") == []
+                        and r.get("veyr_same") for r in done) else 1
     jobs = [(p, b, s, s % 2 if options.n1 is None else options.n1)
             for p in options.profiles for b in options.branches for s in options.seeds]
     with ThreadPoolExecutor(max_workers=max(options.jobs, 1)) as pool:
