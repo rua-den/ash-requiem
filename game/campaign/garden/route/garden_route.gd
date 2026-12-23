@@ -31,6 +31,14 @@ const OBJECTIVES := {
 	"07g": "The garden gate   /   everything at once",
 	"08a": "Watch the still rim   /   what reaches it hangs",
 	"08b": "Fight from outside the lines of fire",
+	"U1": "West colonnade   /   close on the caster between sweeps",
+	"U2": "West colonnade   /   a spear and a still rim",
+	"U3": "West colonnade   /   watch your back",
+	"D1": "East channel   /   mind the low chain",
+	"D2": "East channel   /   the fuse and the still rim",
+	"D3": "East channel   /   the chain ahead, the blade behind",
+	"08c": "The pool court",
+	"08d": "The fountain steps",
 	"09": "Kagari",
 }
 
@@ -339,7 +347,7 @@ func _observe_group() -> void:
 func _objective() -> String:
 	var clear := run.cleared_groups
 	if not run.active_group.is_empty():
-		return OBJECTIVES.get(run.active_group, "Clear the watch   /   " + run.active_group)
+		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	if _stage == Run.FIRST_MAP:
 		if not clear.has("07g"):
 			return "Follow the ash road north" if not clear.has("07d") or clear.has("N1") \
