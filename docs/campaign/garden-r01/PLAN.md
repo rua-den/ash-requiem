@@ -110,10 +110,10 @@ Tất cả nằm sau `CampaignBook.GARDEN_OPEN = false`, chỉ bật ở G9. M�
 | G1 thử nghiệm | Kagari quỷ chạy dưới AI: thân, roi, cung; vệt cung, tên treo, vùng tĩnh trong một phòng thử | `garden/boss/`, `garden/rules/` | | ba luật có smoke; ảnh dáng và màu | xong |
 | G2 save | run, kho, dữ liệu nhóm của Vườn | `garden/logic/` | | tắt và mở lại ở mọi mốc; ghi lỗi thì lùi nguyên vẹn; save Veyr không đổi byte | xong |
 | G3 khớp nối | sổ chương, menu, Results, loading, log, lớp gốc của route | `campaign_book.gd`, `playtest_arena.gd`, menu, Results | | smoke Veyr xanh, không sửa; bot tính điểm y hệt; cờ tắt thì như hôm nay | đang chạy |
-| G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | đang chạy |
+| G4 khối thô | hai map và đài phun, đi được hết | `garden/terrain/` | | bot đi hết mọi đường, 0 lần rơi | xong |
 | G5 route | cửa, checkpoint, nhóm quái, boss giả | `garden/route/` | G2 G3 G4 | bot tới cuối, save Veyr không đổi | |
 | G6 quái | Chainbearer và các nhóm | `game/enemy/chainbearer/`, dữ liệu nhóm | G1 G5 | tối đa 5 quái, 2 lượt đánh; bot đánh thật 5 seed mỗi nhánh | Chainbearer đang chạy; nhóm quái chờ G5 |
-| G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | |
+| G7 boss | ba phase, chốt máu | `garden/boss/` | G1 G4 | mỗi đòn có ca đi, né, đỡ; 9.999 sát thương vẫn dừng ở chốt | đang chạy |
 | G8 hình | sàn, vườn, nước và hoa đứng yên | `garden/art/` | G4, ảnh thử | số lệnh vẽ không quá map Veyr nặng nhất 10% | |
 | G9 hồi sinh | R01-R04, save hai bước | `garden/rebirth/` | G2 G7 | xem, bỏ qua, mở lại cho cùng kết quả | |
 | G10 mở | bật cờ, bot chơi từ cửa đỏ tới hết hồi sinh, bộ test, review | | tất cả | 3 seed đánh thật, không dịch chuyển | |
@@ -123,6 +123,8 @@ G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../.
 **Bẫy đã biết:** `encounter_field.gd:83-87` tính mọi đạn đang bay là một lượt đánh, tên đang treo phải được trừ ra. `encounter_field.gd` và `run.gd` viết cứng theo ID Veyr, nên Vườn dùng bản riêng chạy bằng dữ liệu. `map_one_art.gd`, `map_two_art.gd` không còn ai dùng. Blender 4.0.2 có sẵn trong container.
 
 **Từ G1, cho lane sau:** điều phối tạm chọn Kagari quỷ cỡ 1,25. Sàn sáng làm nhạt vệt cung và làn tên, nên G8 giữ sàn tối vừa. G5 phải đặt `zone.enemy_provider` thì vùng mới làm chậm quái, và trừ tên treo bằng `AshGardenStillZone.is_held()`. Chưa làm: khe vàng di chuyển, chuỗi cung về, giới hạn một vùng mỗi lúc, giáo của lính giáo khi gặp vùng. Smoke của Vườn đang dùng khoảng 77 trên 120 giây.
+
+**Từ G4, cho lane sau:** chưa có cổng chắn; G5 phải chặn lối tắt tới khi dùng tời và chặn đầu ra của nhánh không chọn. Kích hoạt nhóm theo vùng chứ không chỉ theo z, vì gờ N1 trùng z với 07e và 07f, U1 trùng D1. Mọi quái cần meta `veyr_ground` bằng độ cao chỗ xuất hiện, kể cả Kagari (5,0). Smoke của Vườn hiện khoảng 105-110 trên 120 giây; G10 đo lại và cắt bớt, không tự nâng trần.
 
 ## Ảnh cho chủ dự án duyệt, theo thứ tự
 1. Một góc đài phun với ba độ sáng sàn, có Kane, xương và ba màu báo đòn.
