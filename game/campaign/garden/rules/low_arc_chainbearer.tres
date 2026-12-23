@@ -8,4 +8,4 @@ inner_radius_m = 1.8
 outer_radius_m = 3.8
 angle_degrees = 150.0
 damage = 16.0
-warn_ticks = 48.0
+warn_ticks = 36.0
