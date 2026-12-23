@@ -66,6 +66,12 @@ func chain_target_visible(position: Vector3) -> bool:
 	return bool(observation.get("on_screen", false)) and not bool(observation.get("behind", true))
 
 
+## A threat counts as seen when its feet, chest or head is in view: a body whose feet are just under the view
+## edge is still one the player can see.
+func body_visible(feet: Vector3) -> bool:
+	return chain_target_visible(feet) or chain_target_visible(feet + Vector3.UP) or chain_target_visible(feet + Vector3.UP * 1.7)
+
+
 func find_candidate(stable_id: int) -> Node:
 	for candidate in _candidates:
 		if is_instance_valid(candidate) and candidate is Node and int(candidate.get("stable_id")) == stable_id:
@@ -201,8 +207,13 @@ func _assist_allowed(origin: Vector3, candidate: Node3D) -> bool:
 			"blocked_los", "duplicate_stable_id":
 				return false
 			"off_screen", "behind_camera":
-				return airborne
+				return airborne or _partly_visible(candidate.global_position)
 	return true
+
+
+## The selector stops at "off screen" from the feet and never casts its sight ray, so a wall is checked here.
+func _partly_visible(feet: Vector3) -> bool:
+	return is_instance_valid(_camera) and body_visible(feet) and (selector == null or selector._has_line_of_sight(feet))
 
 
 static func _stable_id(candidate: Node) -> int:
