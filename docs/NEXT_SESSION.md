@@ -1,20 +1,31 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23, phiên cloud buổi chiều. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23, cuối phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
-1. Chạy `git status -sb` và `git log --oneline -5`. Chủ dự án có thể đã push hoặc commit thêm.
-2. Xem `docs/playtests/` có log mới hơn phiên 2026-12-23 16:48 không. Có thì đọc trước khi hỏi.
-3. Làm theo mục "Việc kế tiếp".
+1. Toàn bộ việc ngày 23/12 nằm trên nhánh `claude/modest-shannon-cd7j37`. `origin/main` vẫn ở `c370a9c`, cũ hơn nhiều. Chạy:
+   `git fetch origin main claude/modest-shannon-cd7j37`, rồi `git log --oneline -3 origin/main origin/claude/modest-shannon-cd7j37`.
+   Nếu chủ dự án chưa merge thì làm tiếp từ nhánh này, đừng bắt đầu từ `main`.
+2. Nếu `docs/playtests/` có log mới hơn 2026-12-23 16:48 thì đọc trước khi hỏi.
+3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
+4. Làm theo mục "Việc kế tiếp".
 
 ## Đang ở đâu
-P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án chơi tay. Ưu tiên đã đề xuất: chốt v1 Combat Lab trước, chưa mở nội dung lớn mới.
+- P0 đến P3 đạt. P4 đến P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
+- Lần kiểm tra cuối (Linux): test 173/173, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
+- Không còn lane, worktree hay tiến trình nào đang chạy.
+
+## Hai việc đã hỏi, chủ dự án chưa trả lời
+Chủ dự án nói ngày 23/12: "số của mày test là được mà". Phiên trước đã trình bày và hỏi lại hai việc dưới đây, sau đó chủ dự án yêu cầu viết handoff mà chưa trả lời. **Chưa việc nào được làm.** Hỏi gọn một câu, có đồng ý mới làm:
+1. Đánh dấu P4, P5, P6 là "PASS theo quyết định của chủ dự án", như P3 ngày 17/12, và ghi rõ phần chưa kiểm bằng tay. Trước đó chủ dự án dặn không tự đánh dấu PASS.
+2. Nâng luật chống lặp của Style từ 4 lên 5 đòn (`loop_transition_memory`). Spam đánh thường bằng song đao là chuỗi 5 đòn nên vẫn chạm S. Làm xong thì chạy lại bot để so, để ý đánh đa dạng có bị tính lặp oan không.
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
-- Test xanh và review hết blocker thì merge luôn vào `main` local rồi báo SHA. Chủ dự án tự push.
+- Test xanh và review hết blocker thì merge luôn vào `main` local rồi báo SHA. Chủ dự án tự push `main`. Ở phiên cloud, chủ dự án đã cho push việc xong lên nhánh của phiên để khỏi mất code.
+- Chủ dự án không thích bị hỏi nhiều: tự tra trước, chỉ hỏi khi thật cần quyết.
 - Worktree mới có thể xuất phát từ `origin/main` cũ, nên lane phải chạy `git merge main` trước.
-- Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy này.
+- Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy của chủ dự án.
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
 ## Đợt mới nhất 23/12, code game tới `6f10858`
@@ -60,7 +71,10 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 - Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, nguồn hai phim mở đầu đã ghi theo xác nhận của chủ dự án ngày 23/12. Đừng hỏi lại.
 
 ## Việc kế tiếp
-Không còn lane, worktree hay tiến trình nào của phiên trước đang chạy. Bài lặp dài gần nhất trên bản build `526329f` sạch: 16 trận Lab, 48 lần restart, Endless tới wave 223, bộ nhớ không tăng dần ([báo cáo P7](qa/P7-gate-report.md)).
+**Việc còn thiếu để đóng P7** (số của bot không thay được):
+- Một trận 3-WAVE CHALLENGE do người chơi tới màn kết quả. Mục tiêu là 5-10 phút, bot chỉ mất khoảng 2-3,5 phút, nên có thể trận còn ngắn. Log đó cho luôn FPS thật.
+- Mở exe trên máy Windows khác không có Godot, một người mới chơi thử, và tay cầm thật. Chủ dự án có thể quyết định bỏ, khi đó ghi là bỏ, không ghi là đã test.
+- Chủ dự án nhận hay không nhận v1.
 
 **Khi có log chơi mới:**
 1. Ưu tiên trận Lab tính điểm (`session_kind: lab`). Hai log 16:46 và 16:48 là `combat_lab`, chế độ luyện từ nút ENTER LAB, không có wave hay thưởng. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
@@ -68,7 +82,11 @@ Không còn lane, worktree hay tiến trình nào của phiên trước đang ch
 3. Xem các dòng `hitch`: `logger_ms`, `physics_ticks`, `pipelines_new`. Đó là căn cứ để chọn chỗ sửa cho BL-hitch. Hai lần khựng nặng nhất trước đây xảy ra khi không còn quái, nên đừng tối ưu code chiến đấu khi chưa có số.
 4. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
 
-**Khi chưa có log:** chỉ còn các dòng MINOR chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Đừng chỉnh số cân bằng khi chưa có log.
+**Khi chưa có log:** xem các dòng chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Việc cụ thể còn lại:
+- Map 2 của Campaign chưa có tường vô hình trên lan can.
+- Mô tả nút ở menu chính chỉ hiện khi rê chuột, bàn phím và tay cầm không thấy.
+- Bot: spam đòn nặng bằng roi chết sau khoảng 20 giây ở wave 1 (3/3 trận), chưa rõ là lỗi hay do đòn không hợp để spam. Cung mới có 1-2 trận mỗi kiểu (`--budget 900` để chạy đủ).
+- Thưởng Cinder gần như không theo cách đánh. Đây là số cân bằng, đừng tự chỉnh.
 
 Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.
 
@@ -86,7 +104,7 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
-- Luật chống lặp có nên bắt cả chuỗi 5 đòn không (`loop_transition_memory` 4 lên 5). Hiện spam đánh thường bằng song đao vẫn chạm S. Đề xuất: có, rồi chạy lại bot để so.
+- Hai việc ở mục "Hai việc đã hỏi" phía trên.
 - Skill bị khóa ở nhánh Edge hơi tối, có cần sáng hơn không. Tên công cụ đã gen ba tấm tranh skill.
 - Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
 - Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.
@@ -95,8 +113,8 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 ## Để sau
 Kinh tế Campaign, Kagari đồng hành và Region II.
 
-## Lưu ý máy này
+## Lưu ý riêng cho máy Windows của chủ dự án
 - Bốn worktree trong `.codex/worktrees/` không phải của phiên này, đừng xóa.
-- Ảnh xem trước nằm trong `.agent-work/previews/`, không vào git.
+- Ảnh xem trước (`.agent-work/previews/`) và số thô của bot (`.agent-work/lab-bot/`) không vào git. Bản của phiên cloud mất khi máy cloud bị thu hồi; chạy lại bot để có số thô mới.
 - Không có `gh`, SSH tới GitHub bị từ chối từ phiên Claude, nên chưa xem được CI và không biết remote có gì mới.
 - Import của Godot có thể sửa nhiều file `.import` đang được git theo dõi. Hoàn lại, đừng commit.
