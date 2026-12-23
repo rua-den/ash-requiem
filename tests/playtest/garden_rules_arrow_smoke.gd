@@ -93,6 +93,14 @@ func _lane() -> void:
 		var lane := arrow.get_node("Lane") as Node3D
 		var width: float = (lane.get_node("Body") as MeshInstance3D).mesh.get_aabb().size.x
 		_check(absf(width - DEF.hit_radius_m * 2.0) < 0.001, "lane is drawn %.2f m wide" % width)
+		for part: String in ["Body", "Near", "Far"]:
+			var rim := lane.get_node_or_null(part + "/Rim") as MeshInstance3D
+			# The sides span the full width; each cap reaches the hit radius from its end of the path.
+			var reach := 0.0
+			if rim != null:
+				for v: Vector3 in rim.mesh.get_faces():
+					reach = maxf(reach, absf(v.x) if part == "Body" else Vector2(v.x, v.z).length())
+			_check(absf(reach - DEF.hit_radius_m) < 0.001, "bright rim on the lane's %s edge (%.3f m)" % [part, reach])
 		var result: String = await _end_of(arrow)
 		_check(result == spec[1], "Kane %.2f m off the line: %s" % [spec[0], result])
 
