@@ -138,11 +138,19 @@ func run_xp(style: SkillNode.Style) -> int:
 
 # --- end of run ---
 
+## `xp` scaled by `permille`, rounded to nearest; any earned xp awards at least 1.
+static func scaled_xp(xp: int, permille: int) -> int:
+	if xp <= 0 or permille <= 0:
+		return 0
+	return maxi((xp * permille + 500) / 1000, 1)
+
 ## Banks Cinders and awards Mastery on `profile`. Cinders come from the BASE soul value only, through CinderBanking;
 ## nothing about the profile's owned nodes is read. Returns the report the results screen prints:
 ## {cinders: CinderBanking.bank() + {balance}, mastery: {style name: {xp, total, rank_before, rank}}}.
-## `vow_multiplier` is VowRun.multiplier() (1.0 without Vows). Runs once per tracker; a second call returns an empty dictionary.
-func settle(profile: SkillProfile, won: bool, style_rank: String, tree: SkillTree = null, vow_multiplier: float = 1.0) -> Dictionary:
+## `vow_multiplier` is VowRun.multiplier() (1.0 without Vows). `xp_permille` maps a SkillNode.Style to the encounter's
+## Mastery scale (absent = unscaled). Runs once per tracker; a second call returns an empty dictionary.
+func settle(profile: SkillProfile, won: bool, style_rank: String, tree: SkillTree = null, vow_multiplier: float = 1.0,
+		xp_permille: Dictionary = {}) -> Dictionary:
 	if settled or profile == null:
 		return {}
 	settled = true
@@ -154,7 +162,7 @@ func settle(profile: SkillProfile, won: bool, style_rank: String, tree: SkillTre
 	for style: SkillNode.Style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
 		var key := String(SkillNode.STYLE_NAMES[style])
 		var before := profile.mastery_rank(style, skill_tree)
-		var gained := run_xp(style)
+		var gained := scaled_xp(run_xp(style), int(xp_permille.get(style, 1000)))
 		var rank := profile.add_mastery_xp(style, gained, skill_tree)
 		mastery[key] = {"xp": gained, "total": int(profile.mastery_xp.get(key, 0)), "rank_before": before, "rank": rank}
 	return {"cinders": bank, "mastery": mastery}

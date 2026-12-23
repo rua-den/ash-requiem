@@ -190,4 +190,7 @@ script = ExtResource("1")
 id = &"combat_lab"
 cinder_permille = 319
 records_revision = 2
+edge_xp_permille = 680
+vigil_xp_permille = 335
+pyre_xp_permille = 240
 waves = Array[ExtResource("2")]([SubResource("w1"), SubResource("w2"), SubResource("w3")])

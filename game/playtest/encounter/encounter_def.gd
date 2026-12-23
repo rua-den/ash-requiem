@@ -9,3 +9,7 @@ extends Resource
 ## Which local records board this script belongs to. Raise it when the encounter changes so much that older clear times
 ## no longer compare; the older board is then dropped. 1 = the original short Lab.
 @export var records_revision := 1
+## Scales the Mastery xp a scored run of this encounter awards, per Style (1000 = unscaled).
+@export var edge_xp_permille := 1000
+@export var vigil_xp_permille := 1000
+@export var pyre_xp_permille := 1000

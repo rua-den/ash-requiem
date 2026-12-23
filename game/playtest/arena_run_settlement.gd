@@ -3,7 +3,7 @@ extends RefCounted
 ## results screen shows and adds the Vow and skill-tree economy lines. It only reads combat state and writes the
 ## summary Dictionary (and, for normal combat, the saved profile); the arena stays the owner of `finished` and `results`.
 
-## The scored encounter whose `cinder_permille` scales the Combat Lab's Cinders.
+## The scored encounter whose payout numbers scale the Combat Lab's Cinders and Mastery.
 const LAB_ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 var _stats: AshRunStats
@@ -100,21 +100,28 @@ func _settle_economy(summary: Dictionary, souls: AshSoulDirector, enemies_alive:
 	staged.cinders = profile.cinders
 	staged.mastery_xp = profile.mastery_xp.duplicate()
 	var bank_rank := _style.banking_rank(String(summary.get("rank", "D")))
-	var report := _mastery.settle(staged, won, bank_rank, null, VowRun.multiplier())
+	var lab := _scored_lab()
+	var xp_permille: Dictionary = {} if lab == null else {SkillNode.Style.EDGE: lab.edge_xp_permille,
+		SkillNode.Style.VIGIL: lab.vigil_xp_permille, SkillNode.Style.PYRE: lab.pyre_xp_permille}
+	var report := _mastery.settle(staged, won, bank_rank, null, VowRun.multiplier(), xp_permille)
 	if report.is_empty():
 		return
-	_apply_encounter_payout(report, staged, profile.cinders, won, bank_rank)
+	if lab != null:
+		_apply_encounter_payout(lab, report, staged, profile.cinders, won, bank_rank)
 	var target := SkillProfile.config_path
 	if defer_writes:
 		_pending_writes.append(func() -> void: _commit_economy(profile, staged, target, report, summary))
 	else:
 		_commit_economy(profile, staged, target, report, summary)
 
-## Only the scored Combat Lab (not Endless, not Campaign) re-banks its Cinders at the encounter's payout.
-func _apply_encounter_payout(report: Dictionary, staged: SkillProfile, balance_before: int, won: bool, bank_rank: String) -> void:
+## The encounter whose payout applies: only the scored Combat Lab, so null in Endless, Campaign and practice.
+func _scored_lab() -> AshEncounterDef:
 	if PlaytestSession.mode != PlaytestSession.Mode.PLAY or PlaytestSession.endless:
-		return
-	var lab := load(LAB_ENCOUNTER_PATH) as AshEncounterDef
+		return null
+	return load(LAB_ENCOUNTER_PATH) as AshEncounterDef
+
+## Re-banks the scored Lab's Cinders at the encounter's payout.
+func _apply_encounter_payout(lab: AshEncounterDef, report: Dictionary, staged: SkillProfile, balance_before: int, won: bool, bank_rank: String) -> void:
 	var bank := CinderBanking.bank(_mastery.absorbed_base_value, won, bank_rank, VowRun.multiplier(), lab.cinder_permille)
 	staged.cinders = balance_before + int(bank["total"])
 	bank["balance"] = staged.cinders

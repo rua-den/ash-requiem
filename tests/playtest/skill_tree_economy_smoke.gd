@@ -36,6 +36,7 @@ func _run() -> void:
 	_wipe()
 	_test_banking()
 	_test_lab_payout()
+	_test_lab_mastery()
 	_test_tracker_caps()
 	_test_tracker_events()
 	_test_income_ignores_tree()
@@ -83,6 +84,16 @@ func _test_lab_payout() -> void:
 		var won: int = CinderBanking.bank(base, true, "B", 1.0, lab.cinder_permille)["total"]
 		_check(loss >= previous and loss <= won and (base == 0) == (loss == 0), "a defeat at %d base grows with progress, never beats a win, never rounds to nothing" % base)
 		previous = loss
+
+## Mastery: the Lab scales each Style by its own number, from the bot means measured old against new Lab.
+func _test_lab_mastery() -> void:
+	var lab := load(LAB_ENCOUNTER) as AshEncounterDef
+	# [permille, old mean xp per win, unscaled long-Lab mean xp per win] (seeds 1-6, both bots)
+	for row: Array in [[lab.edge_xp_permille, 29, 43], [lab.vigil_xp_permille, 17, 51], [lab.pyre_xp_permille, 20, 81]]:
+		var now := MasteryTracker.scaled_xp(row[2], row[0])
+		_check(absi(now - row[1]) <= 1, "a full Lab win's %d xp awards about the old %d (got %d)" % [row[2], row[1], now])
+		_check(MasteryTracker.scaled_xp(0, row[0]) == 0 and MasteryTracker.scaled_xp(1, row[0]) == 1, "no activity awards nothing, any activity at least 1")
+	_check(MasteryTracker.scaled_xp(37, 1000) == 37, "unscaled xp is unchanged")
 
 # --- tracker: caps ---------------------------------------------------------------------------------
 
@@ -282,6 +293,7 @@ func _scripted_run(training: bool, outcome: String, fail_save_and_retry: bool = 
 	summary["_results_economy_visible"] = results.economy_box.visible
 	summary["_results_text"] = _economy_text(results)
 	summary["_tracker_value"] = (arena.get("mastery") as MasteryTracker).absorbed_base_value
+	summary["_pyre_raw"] = (arena.get("mastery") as MasteryTracker).run_xp(SkillNode.Style.PYRE)
 	if fail_save_and_retry:
 		var message := String(summary["_results_text"])
 		_check(bool(summary.get("progression_save_failed", false)) and not summary.has("economy"), "failed write produces only a failure, not an economy report")
@@ -334,8 +346,15 @@ func _test_arena() -> void:
 	var mastery: Dictionary = (on.get("economy", {}) as Dictionary).get("mastery", {})
 	_check(int(cinders.get("base", -1)) == _expected_base(), "banked from base soul value (%s)" % str(cinders.get("base")))
 	_check(int(cinders.get("total", -1)) == expected_total and expected_total > 0, "rank S win banks %d Cinders (%s)" % [expected_total, str(cinders.get("total"))])
-	_check(int((mastery.get("edge", {}) as Dictionary).get("xp", -1)) == 3 * MasteryTracker.DISTINCT_MOVE_XP + 2 * MasteryTracker.AERIAL_HIT_XP, "Edge xp from the three distinct hits, two aerial")
-	_check(int((mastery.get("vigil", {}) as Dictionary).get("xp", -1)) == 3 * MasteryTracker.PERFECT_GUARD_XP + 2 * MasteryTracker.ISSEN_STRIKE_XP, "Vigil xp from perfect guards and Issen")
+	var lab := load(LAB_ENCOUNTER) as AshEncounterDef
+	var edge_raw := 3 * MasteryTracker.DISTINCT_MOVE_XP + 2 * MasteryTracker.AERIAL_HIT_XP
+	var vigil_raw := 3 * MasteryTracker.PERFECT_GUARD_XP + 2 * MasteryTracker.ISSEN_STRIKE_XP
+	_check(int((mastery.get("edge", {}) as Dictionary).get("xp", -1)) == MasteryTracker.scaled_xp(edge_raw, lab.edge_xp_permille), "Edge xp from the three distinct hits, two aerial, at the Lab scale")
+	_check(int((mastery.get("vigil", {}) as Dictionary).get("xp", -1)) == MasteryTracker.scaled_xp(vigil_raw, lab.vigil_xp_permille), "Vigil xp from perfect guards and Issen, at the Lab scale")
+	for style: String in ["edge", "vigil", "pyre"]:
+		var shown := int((mastery.get(style, {}) as Dictionary).get("xp", -1))
+		_check(String(on["_results_text"]).contains("+%d xp" % shown) and SkillProfile.load_profile(PROFILE_PATH).mastery_xp.get(style, 0) == shown,
+			"Results shows the %s xp that was saved (%d)" % [style, shown])
 	_check(int((mastery.get("pyre", {}) as Dictionary).get("xp", 0)) > 0, "Pyre xp from absorbing with enemies alive")
 	_check(bool(on["_results_economy_visible"]) and String(on["_results_text"]).contains("+%d" % expected_total) and String(on["_results_text"]).contains("EDGE MASTERY"),
 		"normal PLAY: results screen shows Cinders and Mastery (%s)" % String(on["_results_text"]))
@@ -372,6 +391,10 @@ func _test_arena() -> void:
 	var endless := await _scripted_run(false, "DEFEAT")
 	PlaytestSession.endless = false
 	var endless_bank: Dictionary = (endless["economy"] as Dictionary)["cinders"]
+	var endless_mastery: Dictionary = (endless["economy"] as Dictionary)["mastery"]
+	_check(int((endless_mastery["edge"] as Dictionary)["xp"]) == edge_raw and int((endless_mastery["vigil"] as Dictionary)["xp"]) == vigil_raw
+		and int((endless_mastery["pyre"] as Dictionary)["xp"]) == int(endless["_pyre_raw"]) and int(endless["_pyre_raw"]) > 0,
+		"Endless awards unscaled Mastery xp (%s)" % str(endless_mastery))
 	_check(int(endless_bank["total"]) == int(CinderBanking.bank(_expected_base(), false, "S")["total"]) and int(endless_bank["encounter_permille"]) == 1000,
 		"Endless banks the same Cinders as before (%s)" % str(endless_bank))
 
