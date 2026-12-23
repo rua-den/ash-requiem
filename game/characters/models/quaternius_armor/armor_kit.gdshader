@@ -22,6 +22,10 @@ uniform float wear_amount : hint_range(0.0, 1.0) = 0.8;
 instance uniform vec3 sway = vec3(0.0);
 // Lower pieces of a two-part cloth: shift of the pinned top edge so it follows the upper piece's hem (weight fades down the piece).
 instance uniform vec3 seam_shift = vec3(0.0);
+// ... and its turn: the edge is wide, so when the two bones twist apart its ends need their own shift. `seam_axis` is the
+// edge direction (xyz) and the offset (w) that puts zero at the edge's middle; `seam_twist` is the shift per metre along it.
+instance uniform vec3 seam_twist = vec3(0.0);
+instance uniform vec4 seam_axis = vec4(0.0);
 uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
 uniform float rim_strength : hint_range(0.0, 4.0) = 0.8;
 // Cloth sheets are thin and often seen edge-on, where the Fresnel rim peaks: scale it down so streamers stay cloth coloured.
@@ -61,7 +65,7 @@ void vertex() {
 	dirt = COLOR.b;
 	mark = COLOR.a;
 	float pin = 1.0 - COLOR.g;
-	VERTEX += sway * COLOR.g + seam_shift * (pin * pin * pin);
+	VERTEX += sway * COLOR.g + (seam_shift + seam_twist * (dot(VERTEX, seam_axis.xyz) + seam_axis.w)) * (pin * pin * pin);
 }
 
 void fragment() {
