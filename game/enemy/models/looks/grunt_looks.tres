@@ -7,14 +7,17 @@
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb" id="6"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Axe.gltf" id="7"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb" id="9"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_adventurers/Knight.glb" id="10"]
 
 [sub_resource type="Resource" id="look0"]
 script = ExtResource("1")
 model = ExtResource("3")
 main_hand = ExtResource("4")
-tint = Color(0.62, 0.6, 0.56, 1)
+tint = Color(0.6, 0.62, 0.63, 1)
+desaturation = 0.85
 eye_color = Color(1, 0.3, 0.08, 1)
-model_scale = 1.2
+model_scale = 1.15
+hidden_parts = PackedStringArray("Cloak")
 
 [sub_resource type="Resource" id="look1"]
 script = ExtResource("1")
@@ -28,29 +31,61 @@ model_scale = 1.17
 script = ExtResource("1")
 model = ExtResource("9")
 main_hand = ExtResource("4")
-tint = Color(0.55, 0.64, 0.46, 1)
+tint = Color(0.7, 0.84, 0.44, 1)
+desaturation = 0.95
 eye_color = Color(0.75, 1, 0.25, 1)
 model_scale = 1.16
-hidden_parts = PackedStringArray("Hood", "Cape")
+hidden_parts = PackedStringArray("Cape")
 
 [sub_resource type="Resource" id="look3"]
 script = ExtResource("1")
 model = ExtResource("9")
-main_hand = ExtResource("7")
-off_hand = ExtResource("7")
-tint = Color(0.72, 0.7, 0.66, 1)
+main_hand = ExtResource("4")
+off_hand = ExtResource("4")
+tint = Color(0.42, 0.36, 0.3, 1)
+desaturation = 0.95
 eye_color = Color(1, 0.75, 0.2, 1)
-model_scale = 1.15
+model_scale = 1.18
 hidden_parts = PackedStringArray("Hood")
 
 [sub_resource type="Resource" id="look4"]
 script = ExtResource("1")
 model = ExtResource("6")
 main_hand = ExtResource("4")
-tint = Color(0.42, 0.46, 0.55, 1)
+tint = Color(0.4, 0.42, 0.46, 1)
+desaturation = 0.8
 eye_color = Color(1, 0.5, 0.1, 1)
 model_scale = 1.15
+hidden_parts = PackedStringArray("Helmet")
+parts_from = ExtResource("10")
+borrowed_parts = PackedStringArray("Knight_Helmet")
+borrowed_tint = Color(0.36, 0.35, 0.35, 1)
+
+[sub_resource type="Resource" id="look5"]
+script = ExtResource("1")
+model = ExtResource("3")
+tint = Color(0.56, 0.56, 0.58, 1)
+desaturation = 0.85
+eye_color = Color(1, 0.35, 0.1, 1)
+model_scale = 1.23
+hidden_parts = PackedStringArray("Cloak")
+parts_from = ExtResource("10")
+borrowed_parts = PackedStringArray("Knight_Helmet", "Knight_Cape", "1H_Sword")
+borrowed_tint = Color(0.82, 0.83, 0.86, 1)
+borrowed_weapon_scale = 0.84
+
+[sub_resource type="Resource" id="look6"]
+script = ExtResource("1")
+model = ExtResource("3")
+main_hand = ExtResource("7")
+tint = Color(0.4, 0.4, 0.44, 1)
+desaturation = 1.0
+eye_color = Color(1, 0.6, 0.2, 1)
+model_scale = 1.2
+parts_from = ExtResource("9")
+borrowed_parts = PackedStringArray("Skeleton_Rogue_Hood")
+borrowed_tint = Color(1.45, 1.52, 1.62, 1)
 
 [resource]
 script = ExtResource("2")
-looks = Array[ExtResource("1")]([SubResource("look0"), SubResource("look1"), SubResource("look2"), SubResource("look3"), SubResource("look4")])
+looks = Array[ExtResource("1")]([SubResource("look0"), SubResource("look1"), SubResource("look2"), SubResource("look3"), SubResource("look4"), SubResource("look5"), SubResource("look6")])

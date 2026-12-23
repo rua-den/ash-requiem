@@ -82,8 +82,9 @@ func _ready() -> void:
 	_mount(off_hand, bones["off_bone"], off_hand_rotation_degrees)
 	if rig == AshEnemyAnimator.RIG_KAYKIT:
 		var hidden := look.hidden_parts if look != null else PackedStringArray()
+		var borrowed := _borrow_parts()
 		AshEnemyMeshMerge.merge_body(skeleton, str([model.resource_path, hidden, main_hand.resource_path if main_hand != null else "",
-			main_hand_rotation_degrees, off_hand.resource_path if off_hand != null else "", off_hand_rotation_degrees]))
+			main_hand_rotation_degrees, off_hand.resource_path if off_hand != null else "", off_hand_rotation_degrees, borrowed]))
 		if not is_equal_approx(head_scale, 1.0):
 			_size_head()
 	_apply_materials(visual)
@@ -148,6 +149,35 @@ func _size_head() -> void:
 	for node in skeleton.find_children("*", "MeshInstance3D", false, false):
 		(node as MeshInstance3D).skin = skin
 
+## Mounts the parts the look takes from another figure, each on the bone it hangs on there, with a material of their
+## own that carries their colours through the merge. Returns what identifies them in the merged mesh's key.
+func _borrow_parts() -> Array:
+	if look == null or look.parts_from == null:
+		return []
+	var donor := look.parts_from.instantiate()
+	for part in look.borrowed_parts:
+		var source := donor.find_child(part, true, false) as MeshInstance3D
+		var from := source.get_parent() as BoneAttachment3D if source != null else null
+		if from == null or skeleton.find_bone(from.bone_name) < 0:
+			push_warning("AshEnemyModel: no part '%s' to borrow" % part)
+			continue
+		var copy := source.duplicate() as MeshInstance3D
+		for s in copy.mesh.get_surface_count():
+			var own := copy.get_active_material(s).duplicate() as StandardMaterial3D
+			own.albedo_color = look.borrowed_tint
+			own.set_meta(&"own_tint", true)
+			own.set_meta(&"own_desaturation", look.borrowed_desaturation)
+			copy.set_surface_override_material(s, own)
+		if from.bone_name.begins_with("handslot"):
+			copy.scale *= look.borrowed_weapon_scale
+		var attachment := BoneAttachment3D.new()
+		attachment.name = "Borrowed_" + part
+		attachment.bone_name = from.bone_name
+		skeleton.add_child(attachment)
+		attachment.add_child(copy)
+	donor.free()
+	return [look.parts_from.resource_path, look.borrowed_parts, look.borrowed_tint, look.borrowed_desaturation, look.borrowed_weapon_scale]
+
 ## Drops the body meshes the look does without (hood, cape, hat), before materials are built.
 func _hide_parts(instance: Node) -> void:
 	if look == null:
@@ -194,6 +224,7 @@ func _apply_materials(node: Node) -> void:
 			if base != null:
 				if base.has_meta(&"own_tint"):
 					surface_tint = base.albedo_color
+					m.set_shader_parameter(&"desaturate", float(base.get_meta(&"own_desaturation", 0.0)))
 				else:
 					m.set_shader_parameter(&"desaturate", desaturation)
 				m.set_shader_parameter(&"albedo_texture", base.albedo_texture)

@@ -4,7 +4,8 @@ extends SceneTree
 # rigs. Each animates from the enemy state, dies with the enemy, and a pooled enemy reuses the same single model
 # without leaks or duplicates. Grunt and caster looks cycle by build order and never change the combat numbers.
 # A grunt look carries no shield (grunts cannot block), resting colours stay clear of the state colours, and the
-# head-size knob ships at 1.0 and resizes only the head.
+# head-size knob ships at 1.0 and resizes only the head. The seven grunt looks stay apart: no two share an outline,
+# two that wear the same headgear differ clearly in brightness, and no weapon looks longer than the attack.
 #   godot --headless --path . --script res://tests/playtest/enemy_model_smoke.gd
 
 const GRUNT := preload("res://game/enemy/grunt.tscn")
@@ -121,6 +122,80 @@ func _check_rest_colours(world: Node3D) -> void:
 		e.get_parent().queue_free()
 	await _step(2)
 
+func _headgear(look: AshEnemyLook) -> String:
+	if look.borrowed_parts.has("Knight_Helmet"):
+		return "knight helm"
+	if look.borrowed_parts.has("Skeleton_Rogue_Hood") or (look.model.resource_path.contains("Rogue") and not look.hidden_parts.has("Hood")):
+		return "hood"
+	if look.model.resource_path.contains("Warrior") and not look.hidden_parts.has("Helmet"):
+		return "horned helm"
+	return "bare skull"
+
+func _long_cape(look: AshEnemyLook) -> bool:
+	return look.borrowed_parts.has("Knight_Cape") or (look.model.resource_path.contains("Rogue") and not look.hidden_parts.has("Cape"))
+
+## [mesh, transform in the bone's space, bone] for each part the look borrows.
+func _borrowed(look: AshEnemyLook) -> Array:
+	var out: Array = []
+	if look == null or look.parts_from == null:
+		return out
+	var donor := look.parts_from.instantiate()
+	for part in look.borrowed_parts:
+		var mi := donor.find_child(part, true, false) as MeshInstance3D
+		if mi == null or not mi.get_parent() is BoneAttachment3D:
+			continue
+		var bone := (mi.get_parent() as BoneAttachment3D).bone_name
+		var xf := mi.transform
+		if bone.begins_with("handslot"):
+			xf.basis = xf.basis.scaled(Vector3.ONE * look.borrowed_weapon_scale)
+		out.append([mi.mesh, xf, bone])
+	donor.free()
+	return out
+
+## What a hand holds, in its slot's space: its prop or the part borrowed for it; an empty box for a bare hand.
+func _held_box(prop: PackedScene, look: AshEnemyLook, bone: String) -> AABB:
+	if prop != null:
+		var node := prop.instantiate() as Node3D
+		var mesh: MeshInstance3D = node as MeshInstance3D if node is MeshInstance3D else node.find_children("*", "MeshInstance3D", true, false)[0]
+		var box := mesh.get_aabb() if mesh == node else mesh.transform * mesh.get_aabb()
+		node.free()
+		return box
+	for row: Array in _borrowed(look):
+		if row[2] == bone:
+			return (row[1] as Transform3D) * (row[0] as Mesh).get_aabb()
+	return AABB()
+
+## Seven silhouettes: told apart by headgear, cape and hands, then by brightness where the headgear is shared.
+func _check_grunt_outlines() -> void:
+	var looks := GRUNT_LOOKS.looks
+	_check(looks.size() == 7, "there are seven grunt looks (%d)" % looks.size())
+	var outlines := {}
+	var by_head := {}
+	var blade: PackedScene = (looks[0] as AshEnemyLook).main_hand
+	var reach := _held_box(blade, null, "handslot.r").end.y * 1.2
+	for n in looks.size():
+		var look: AshEnemyLook = looks[n]
+		var head := _headgear(look)
+		var right := _held_box(look.main_hand, look, "handslot.r")
+		var left := _held_box(look.off_hand, look, "handslot.l")
+		outlines[[head, _long_cape(look), right, left]] = true
+		var head_tint := look.borrowed_tint if look.borrowed_parts.has("Knight_Helmet") or look.borrowed_parts.has("Skeleton_Rogue_Hood") else look.tint
+		by_head.get_or_add(head, []).append(_lum(head_tint))
+		var length := right.end.y * look.model_scale / reach
+		_check(right.has_volume() and length >= 0.8 and length <= 1.1, "grunt look %d's weapon looks as long as its attack (%.2f of the blade)" % [n, length])
+		_check(look.off_hand == null or not look.off_hand.resource_path.contains("Axe"), "grunt look %d holds no off-hand axe head that reads as a small shield" % n)
+		for c: Color in [look.tint, look.borrowed_tint]:
+			_check(not _in_band(c, 150.0, 260.0) and not (_in_band(c, 340.0, 45.0) and c.v > 0.75), "grunt look %d rests in no state colour (%s)" % [n, c])
+		if look.parts_from != null:
+			_check(is_equal_approx(look.borrowed_desaturation, 1.0) and _hue(look.borrowed_tint) < 0.0, "grunt look %d keeps none of its borrowed parts' colours" % n)
+	_check(outlines.size() == looks.size(), "no two grunt looks share an outline (%d)" % outlines.size())
+	_check(by_head.size() == 4, "grunts wear four kinds of head (%s)" % str(by_head.keys()))
+	for head: String in by_head:
+		var values: Array = by_head[head]
+		values.sort()
+		for i in range(1, values.size()):
+			_check(values[i] / values[i - 1] >= 1.5, "grunts sharing a %s differ in brightness (%.2f / %.2f)" % [head, values[i - 1], values[i]])
+
 ## Binds of `skin` that differ from `source`, by bone name.
 func _changed_binds(skin: Skin, source: Skin) -> Array:
 	var out: Array = []
@@ -170,7 +245,7 @@ func _check_head_scale(world: Node3D) -> void:
 ## Every look of both kinds: cycles by build order, repeats in a fresh arena, dresses a KayKit body with its
 ## props and eyes, and leaves health and hurtbox alone.
 func _check_looks(world: Node3D) -> void:
-	for row: Array in [["grunt", GRUNT, GRUNT_LOOKS, 4], ["caster", CASTER, CASTER_LOOKS, 2]]:
+	for row: Array in [["grunt", GRUNT, GRUNT_LOOKS, 7], ["caster", CASTER, CASTER_LOOKS, 2]]:
 		var kind: String = row[0]
 		var looks: AshEnemyLookSet = row[2]
 		var count := looks.looks.size()
@@ -189,13 +264,31 @@ func _check_looks(world: Node3D) -> void:
 			var e: Node3D = batch[n]
 			var m: AshEnemyModel = _models(e)[0]
 			var look: AshEnemyLook = m.look
-			signatures[[look.model, look.main_hand, look.off_hand, look.tint, look.hidden_parts]] = true
+			signatures[[look.model, look.main_hand, look.off_hand, look.tint, look.hidden_parts, look.borrowed_parts]] = true
 			var missing: Array = AshEnemyAnimator.enemy_clips(m.clip_set, m.rig).filter(func(c: String) -> bool: return not m.animation_player.has_animation(c))
 			_check(m.rig == KAYKIT and missing.is_empty() and m.animator.current_clip == SkeletalAnimator.IDLE, "%s look %d is an idling skeleton with every clip" % [kind, n])
 			var lit: bool = m.eye_materials.size() == 1 and m.eye_materials[0].get_shader_parameter(&"base_emission") == look.eye_color
 			_check(lit, "%s look %d lights its eyes" % [kind, n])
-			_check(_holds(m, "handslot.r", look.main_hand) and _holds(m, "handslot.l", look.off_hand), "%s look %d carries its props on the right hand bones" % [kind, n])
-			_check(_body_verts(m) == _source_verts(look.model, look.hidden_parts, [look.main_hand, look.off_hand]), "%s look %d body is exactly its parts and props (%d vertices)" % [kind, n, _body_verts(m)])
+			_check(_holds(m, "handslot.r", look.main_hand, look) and _holds(m, "handslot.l", look.off_hand, look), "%s look %d carries its props on the right hand bones" % [kind, n])
+			var extra := 0
+			for part: Array in _borrowed(look):
+				var mesh: Mesh = part[0]
+				for surface in mesh.get_surface_count():
+					extra += (mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+				var rides := _bound_box(m, part[2])
+				_check(rides.grow(0.01).encloses((part[1] as Transform3D) * mesh.get_aabb()), "%s look %d's borrowed part rides %s" % [kind, n, part[2]])
+			_check(_body_verts(m) == _source_verts(look.model, look.hidden_parts, [look.main_hand, look.off_hand]) + extra, "%s look %d body is exactly its parts and props (%d vertices)" % [kind, n, _body_verts(m)])
+			_check(_borrowed(look).size() == look.borrowed_parts.size(), "%s look %d finds every part it borrows" % [kind, n])
+			var colours_ok := true
+			var borrowed_surfaces := 0
+			for entry: Dictionary in m.body_materials:
+				var mat := entry["mat"] as ShaderMaterial
+				if entry["base"] == look.borrowed_tint and look.parts_from != null:
+					borrowed_surfaces += 1
+					colours_ok = colours_ok and is_equal_approx(float(mat.get_shader_parameter(&"desaturate")), look.borrowed_desaturation)
+				else:
+					colours_ok = colours_ok and entry["base"] == look.tint
+			_check(colours_ok and borrowed_surfaces == (1 if look.parts_from != null else 0), "%s look %d colours its own and its borrowed parts" % [kind, n])
 			var hidden_gone := true
 			for part in look.hidden_parts:
 				hidden_gone = hidden_gone and m.visual.find_children("*_" + part, "MeshInstance3D", true, false).is_empty()
@@ -245,35 +338,30 @@ func _source_verts(model: PackedScene, hidden: PackedStringArray, props: Array) 
 		node.free()
 	return total
 
-## The vertices riding wholly on `bone` span exactly the prop held there (nothing when `prop` is null).
-func _holds(m: AshEnemyModel, bone: String, prop: PackedScene) -> bool:
+## The span, in the bone's space, of the vertices riding wholly on it (an empty box when there are none).
+func _bound_box(m: AshEnemyModel, bone: String) -> AABB:
 	var body := m.skeleton.get_node("Body") as MeshInstance3D
 	var bind := -1
 	for b in body.skin.get_bind_count():
 		if body.skin.get_bind_name(b) == bone:
 			bind = b
-	var points: PackedVector3Array = []
+	var out := AABB()
+	var first := true
 	for arrays: Array in _body_arrays(m):
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 		for v in verts.size():
 			if bones[v * 4] == bind and weights[v * 4] > 0.999:
-				points.append(body.skin.get_bind_pose(bind) * verts[v])
-	if prop == null:
-		return points.is_empty()
-	var node := prop.instantiate() as Node3D
-	var meshes := node.find_children("*", "MeshInstance3D", true, false)
-	var mesh: MeshInstance3D = node as MeshInstance3D if node is MeshInstance3D else meshes[0]
-	var want := mesh.get_aabb()
-	if mesh != node:
-		want = mesh.transform * want
-	node.free()
-	if points.is_empty():
-		return false
-	var got := AABB(points[0], Vector3.ZERO)
-	for point in points:
-		got = got.expand(point)
+				var point := body.skin.get_bind_pose(bind) * verts[v]
+				out = AABB(point, Vector3.ZERO) if first else out.expand(point)
+				first = false
+	return out
+
+## The vertices riding wholly on `bone` span exactly the prop or borrowed part held there (nothing when neither).
+func _holds(m: AshEnemyModel, bone: String, prop: PackedScene, look: AshEnemyLook = null) -> bool:
+	var want := _held_box(prop, look, bone)
+	var got := _bound_box(m, bone)
 	return got.position.distance_to(want.position) < 0.01 and got.size.distance_to(want.size) < 0.01
 
 ## Draw-call budget: a skeleton body is at most three surfaces plus its eyes, whatever it wears or carries.
@@ -448,6 +536,7 @@ func _run() -> void:
 
 	await _check_looks(world)
 	_check_no_shields()
+	_check_grunt_outlines()
 	await _check_rest_colours(world)
 	await _check_head_scale(world)
 	await _check_pinned_look(world)
