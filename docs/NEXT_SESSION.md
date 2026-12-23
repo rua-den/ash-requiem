@@ -28,14 +28,14 @@ Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, cò
 - Lính, pháp sư, sát thủ là xương trở lại, nhiều dáng. Elite, lính khiên, lính búa, Varkhan vẫn là người.
 - Hai loại mới, **quái nổ** và **lính giáo**, có trong Endless và ENTER LAB. Trận tính điểm và đội hình Campaign không đổi.
 - Roi: giữ phím tiến khi quái đã sát người không còn đẩy người chơi vào vùng mù (`581aabb`). Varkhan lao thật cạnh tường map 2 không kẹt, không rơi (`e41dea0`).
-- **Việc kế tiếp là đợt 3 trong kế hoạch, cần chủ dự án chơi thử trước.** Chờ góp ý về dáng xương và hai loại mới. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
+- **Việc kế tiếp: bảng "Kế hoạch dài" trong [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).** Lấy lane đầu tiên chưa xong. Lane tách từ nhánh của phiên, không từ `main`. Lane ghi "đang chạy" mà code không có trên nhánh thì máy cũ đã mất, làm lại. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
 - Test xanh và review hết blocker thì merge luôn vào `main` local rồi báo SHA. Chủ dự án tự push `main`. Ở phiên cloud, chủ dự án đã cho push việc xong lên nhánh của phiên để khỏi mất code.
 - **Tự test, đừng đẩy sang chủ dự án** (chốt 23/12): cho bot chơi đúng chế độ thật, chụp ảnh ở camera thật rồi tự xem, đo bằng số. Kết quả trên Linux tính là pass, không đòi chạy lại trên Windows, nhưng ghi đúng là "pass trên Linux". Chuyện thích hay không thì chụp ảnh gửi chủ dự án xem. Chỉ còn nhờ: tay cầm thật và quyết định nhận bản. Số của bot không ghi thành người chơi.
 - Chủ dự án không thích bị hỏi nhiều: tự tra trước, chỉ hỏi khi thật cần quyết.
-- Worktree mới có thể xuất phát từ `origin/main` cũ, nên lane phải chạy `git merge main` trước.
+- Worktree mới có thể xuất phát từ `origin/main` cũ, nên lane phải chạy `git merge main` trước (ở phiên cloud thì tách thẳng từ nhánh của phiên, vì `origin/main` cũ hơn nhiều).
 - Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy của chủ dự án.
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
