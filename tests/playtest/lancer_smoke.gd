@@ -57,6 +57,7 @@ func _run() -> void:
 	_test_cue_reach()
 	_test_crowding()
 	_test_token_exits()
+	_test_first_thrust_forced()
 	_test_defense_outcomes()
 	_test_death_and_pool()
 	_test_determinism()
@@ -382,6 +383,35 @@ func _test_token_exits() -> void:
 	_tick(stuck, roundi(Tuning.close_timeout / DT) + 2)
 	_check(stuck.state != AshGrunt.State.CLOSE and _director.attacker_count() == 0, "close timeout releases the token")
 	stuck.free()
+
+## The route's lesson switch: light hits cannot stop the first thrust; everything else can, and only that one.
+func _test_first_thrust_forced() -> void:
+	var route: Resource = load("res://game/campaign/garden/route/garden_route_tuning.tres")
+	_check(route.first_attack_forced == {"07a": "P", "07c": "X", "08a": "C"}, "the route switches it on in three groups only")
+	var enemy := _fresh()
+	_check(not enemy.first_attack_forced, "off by default")
+	enemy.first_attack_forced = true
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage(HIT)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.WINDUP and enemy.receiver.health == Tuning.max_health - 5.0 and _director.has_token(enemy), "a light hit damages but the first thrust goes on")
+	_until(enemy, AshGrunt.State.RECOVERY)
+	_check(_hero.attacks.size() == 1 and not enemy.first_attack_forced, "the thrust is delivered")
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage(HIT)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.HITSTUN, "the second windup is stopped by a light hit")
+	enemy.free()
+	for style: String in ["heavy", "launcher"]:
+		enemy = _fresh()
+		enemy.first_attack_forced = true
+		_until(enemy, AshGrunt.State.WINDUP)
+		enemy.receiver.apply_damage({"damage": 1.0, "style_event": style, "launch_velocity_mps": Vector3(0, 9, 0) if style == "launcher" else Vector3.ZERO})
+		_tick(enemy)
+		_check(enemy.state != AshGrunt.State.WINDUP and enemy.first_attack_forced, style + " still stops it")
+		enemy.reset_for_reuse()
+		_check(not enemy.first_attack_forced, "reuse clears it")
+		enemy.free()
 
 func _test_defense_outcomes() -> void:
 	var enemy := _fresh()

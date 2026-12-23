@@ -27,6 +27,9 @@ var _retreat_left := 0.0
 var _retreat_rest := 0.0
 ## Whether the player was in True Issen reach when this attack's cue started: -1 until then.
 var _cue_in_reach := -1
+## Set by whoever spawns this body to teach the attack: until one thrust has left, a light hit damages but does not stop
+## the windup. Heavy, launch, stagger, grapple and Issen still do. Off by default; reset_for_reuse() clears it.
+var first_attack_forced := false
 
 func _init() -> void:
 	tuning = preload("res://game/enemy/lancer/lancer_tuning.tres")
@@ -45,6 +48,7 @@ func _t() -> AshLancerTuning:
 
 func reset_for_reuse() -> void:
 	super.reset_for_reuse()
+	first_attack_forced = false
 	_clear_attack()
 	_retreat_rest = 0.0
 	_strafe_sign = 1.0
@@ -76,7 +80,7 @@ func _attack_tag() -> String:
 	return "lunge" # the animator's thrust clip
 
 func _in_armor() -> bool:
-	return false
+	return state == State.WINDUP and first_attack_forced
 
 ## A threat only while the lane covers the player and the one blow is still to come.
 func get_threat() -> Dictionary:
@@ -361,6 +365,7 @@ func _begin_thrust(target: Variant) -> void:
 	state = State.ACTIVE
 	_timer = 0.0
 	_hit_done = false
+	first_attack_forced = false
 	last_attack_result = "miss"
 	telegraph.set_strike()
 	_show_lane(1.0, Lane.Mode.STRIKE)
