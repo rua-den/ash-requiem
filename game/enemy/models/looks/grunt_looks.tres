@@ -39,11 +39,13 @@ hidden_parts = PackedStringArray("Hood", "Cape")
 
 [sub_resource type="Resource" id="look3"]
 script = ExtResource("1")
-model = ExtResource("3")
+model = ExtResource("9")
 main_hand = ExtResource("7")
+off_hand = ExtResource("7")
 tint = Color(0.72, 0.7, 0.66, 1)
 eye_color = Color(1, 0.75, 0.2, 1)
 model_scale = 1.15
+hidden_parts = PackedStringArray("Hood")
 
 [sub_resource type="Resource" id="look4"]
 script = ExtResource("1")
