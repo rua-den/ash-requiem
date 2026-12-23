@@ -9,9 +9,16 @@ const EMBER := Color("e08b68")
 const COLUMN_SEPARATION := 3
 const FOOTER_FADE := 0.7
 const MARK_SIZE := 18.0
+## Centred a little above the middle so the nine rows and the description line end above the footer hints.
+const COLUMN_TOP := -297.0
+const COLUMN_BOTTOM := 273.0
+const DESCRIPTION_FONT_SIZE := 12
+const DESCRIPTION_META := &"menu_description"
 
 var play_button: Button
 var buttons: Array[Button] = []
+## One quiet line under the buttons: what the focused or hovered one does, for every input device.
+var description_line: Label
 var controls_menu: ControlsMenu
 var character_select: CharacterSelect
 var loadout_picker: LoadoutPicker
@@ -125,8 +132,8 @@ func _build_menu() -> void:
 	column.anchor_top = 0.5
 	column.anchor_bottom = 0.5
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-	column.offset_top = -285.0
-	column.offset_bottom = 285.0
+	column.offset_top = COLUMN_TOP
+	column.offset_bottom = COLUMN_BOTTOM
 	column.add_theme_constant_override("separation", COLUMN_SEPARATION)
 	_box = column
 	var serif: Font = AshUiTheme.serif()
@@ -160,6 +167,8 @@ func _build_menu() -> void:
 	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls, &"gear")
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit, &"exit")
+	description_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
+	description_line.clip_text = true # a long text must never widen the column
 	_build_footer()
 	# Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
 	for i in range(buttons.size()):
@@ -187,11 +196,26 @@ func _spacer(parent: Node, height: float) -> void:
 	parent.add_child(space)
 
 func _add_button(parent: Node, text: String, description: String, callback: Callable, icon_kind: StringName) -> Button:
-	var b := MenuKit.make_button(text, description, icon_kind)
+	var b := MenuKit.make_button(text, "", icon_kind) # no tooltip: the description line shows it
 	b.pressed.connect(callback)
+	b.focus_entered.connect(_describe.bind(description))
+	b.mouse_entered.connect(_describe.bind(description))
+	b.mouse_exited.connect(_describe_focused)
+	b.set_meta(DESCRIPTION_META, description)
 	parent.add_child(b)
 	buttons.append(b)
 	return b
+
+func _describe(description: String) -> void:
+	description_line.text = description
+
+## The mouse left a button: the line goes back to the one that holds the focus.
+func _describe_focused() -> void:
+	if not is_inside_tree():
+		return
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	if focused != null and buttons.has(focused):
+		_describe(focused.get_meta(DESCRIPTION_META))
 
 ## Key-cap hints bottom left, a quiet version tag bottom right.
 func _build_footer() -> void:
