@@ -493,7 +493,12 @@ func _add_segmented(row: HBoxContainer, names: Array[String], on_pick: Callable)
 		b.add_theme_color_override("font_hover_pressed_color", AshUiTheme.INK)
 		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			b.add_theme_stylebox_override(state, _segment_style(state, i, names.size()))
-		b.pressed.connect(on_pick.bind(i))
+		# The lit segment is always the picked one: keyboard confirm emits `pressed` without toggling,
+		# and a toggle button pressed again would switch itself off.
+		b.pressed.connect(func() -> void:
+			on_pick.call(i)
+			for j in buttons.size():
+				buttons[j].set_pressed_no_signal(j == i))
 		group.add_child(b)
 		buttons.append(b)
 		_focusables.append(b)
