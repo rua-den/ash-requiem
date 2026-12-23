@@ -29,6 +29,7 @@ func _run() -> void:
 	_hero = ProbePlayer.new()
 	root.add_child(_hero)
 	_test_shield()
+	await _test_shield_carry()
 	_test_heavy()
 	_test_boss()
 	_test_hazard()
@@ -70,6 +71,35 @@ func _test_shield() -> void:
 	_check(_hero.attacks.size() == 1 and _hero.attacks[0]["damage"] == Tuning.shield_bash_damage, "locked bash can hit a player who remains in its lane")
 	_check(_first_bashes == 2, "a pooled shield rearms the opening encounter signal")
 	_hero.attacks.clear()
+	shield.free()
+
+## Presentation: the shield rides the off hand in every state, covers the front while it guards, and the body
+## never needs more than three draws for it.
+func _test_shield_carry() -> void:
+	var shield: AshElite = _make_enemy(ShieldScene, 5)
+	var model: AshEnemyModel = shield.model
+	var plate := shield.get_node("Body/WeirShieldPlate") as MeshInstance3D
+	var hand := BoneAttachment3D.new()
+	hand.bone_name = "hand_l"
+	model.skeleton.add_child(hand)
+	_check(plate.get_child_count() == 2, "the shield is three meshes: field, bronze and boss")
+	for row: Array in [["guard", AshGrunt.State.APPROACH], ["bash windup", AshGrunt.State.WINDUP], ["bash", AshGrunt.State.ACTIVE],
+			["recovery", AshGrunt.State.RECOVERY], ["stagger", AshGrunt.State.STAGGER], ["airborne", AshGrunt.State.AIRBORNE], ["death", AshGrunt.State.DEAD]]:
+		shield.state = row[1]
+		shield._windup_len = 1.0
+		shield._timer = 0.8
+		await _frames(90)
+		var grip: Vector3 = plate.global_transform * (shield.get("GRIP") if shield.get("GRIP") != null else Vector3.ZERO)
+		var gap: float = grip.distance_to(hand.global_position)
+		_check(gap < 0.12, "shield is in the off hand through %s (%.2f m)" % [row[0], gap])
+		var front: float = plate.global_transform.basis.z.normalized().dot(shield.global_transform.basis.z)
+		if shield.shield_raised():
+			_check(front > 0.99 and (shield.to_local(plate.global_position)).z < -0.55, "shield faces where the body guards through %s" % row[0])
+		else:
+			_check(front < 0.8, "the front is visibly open through %s" % row[0])
+	shield.reset_for_reuse()
+	await _frames(2)
+	_check(shield.to_local(plate.global_position).distance_to(Vector3(0.0, 1.3, -0.72)) < 0.15, "a pooled shield is raised again")
 	shield.free()
 
 func _test_heavy() -> void:

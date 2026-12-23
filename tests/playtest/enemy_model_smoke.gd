@@ -103,6 +103,11 @@ func _check_looks(world: Node3D) -> void:
 			_check(m.model_scale >= 1.2 * 0.95 - 0.001 and m.model_scale <= 1.2 * 1.05 + 0.001, "%s look %d stays within 5%% of the base size (%.2f)" % [kind, n, m.model_scale])
 			_check(_combat_numbers(e) == numbers, "%s look %d keeps health, hurtbox and tuning" % [kind, n])
 		_check(signatures.size() == count, "%s looks all differ (%d)" % [kind, signatures.size()])
+		if kind == "grunt":
+			# The fourth used to be the first in a different tint and hand: it must stand apart in outline.
+			var fourth: AshEnemyLook = looks.looks[3]
+			var shares := looks.looks.filter(func(l: AshEnemyLook) -> bool: return l.model == fourth.model and l.hidden_parts == fourth.hidden_parts)
+			_check(shares.size() == 1 and fourth.main_hand != null and fourth.off_hand != null, "grunt look 3 has a body of its own and arms both hands")
 		for e: Node in batch + again:
 			e.get_parent().queue_free()
 		await _step(2)

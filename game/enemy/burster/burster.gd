@@ -11,10 +11,12 @@ extends AshGrunt
 ## paying a kill the player did not make. No randomness.
 
 const Ring := preload("res://game/enemy/burster/burster_ring.gd")
+const Keg := preload("res://game/enemy/burster/burster_keg.gd")
 const SELF_BURST := &"self_burst"
 const CHEST := 0.82
 
 var _ring: Ring
+var _keg: Keg
 var _cue_played := false
 ## Seconds left of a spent body that a True Issen already in flight may still cut down.
 var _spent_left := 0.0
@@ -25,7 +27,11 @@ func _init() -> void:
 	last_windup_seconds = tuning.windup_seconds
 
 func _ready() -> void:
+	_keg = Keg.new()
+	_keg.build()
+	get_node("Body").add_child(_keg)
 	super._ready()
+	_keg.setup(self, _look.mats)
 	receiver.max_health = _t().max_health
 	receiver.reset_health()
 	_ring = Ring.new()
@@ -41,6 +47,7 @@ func reset_for_reuse() -> void:
 	remove_meta(SELF_BURST)
 	_spent_left = 0.0
 	_clear_fuse()
+	_keg.reset()
 
 ## Every interruption (hit, stagger, launch, grapple, death, park) comes through here and frees the token.
 func _end_attack() -> void:
@@ -142,12 +149,14 @@ func _strike(target: Variant, dist: float) -> void:
 	# A True Issen travels for longer than the last ticks of the fuse: a player already cutting keeps the kill.
 	if last_attack_result == "invulnerable" and _player.has_method("get_state_label") and String(_player.get_state_label()) == "issen":
 		_spent_left = _t().issen_grace_seconds
+		_keg.vanish()
 		return
 	_burn_up()
 
 func _burn_up() -> void:
 	_spent_left = 0.0
 	set_meta(SELF_BURST, true)
+	_keg.vanish()
 	_die()
 
 func _physics_process(delta: float) -> void:
