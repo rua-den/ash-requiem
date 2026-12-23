@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/route/garden_route_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+zone_spots = {
+"08a": Vector2(0, -2.5),
+"08b": Vector2(0, -16),
+"U2": Vector2(-11, -53),
+"U3": Vector2(-11, -66),
+"D2": Vector2(10, -55),
+"08c": Vector2(0, -95),
+"08d": Vector2(0, -111.5)
+}
+door_extra_east = {
+"07d": 6.5
+}
