@@ -803,8 +803,8 @@ func get_threat() -> Dictionary:
 		out["in_cue"] = seconds >= 0.0 and seconds <= tuning.cue_seconds
 	return out
 
-## Either Issen cuts a sweep short (return included) or the burst; a Deflect clears the whole volley. A gate or the end that the
-## blow itself brings keeps its own state.
+## Either Issen cuts a sweep short (return included) or the burst; a Deflect clears the whole volley. A gate or the end
+## that the blow itself brings keeps its own state.
 func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	if receiver.has_pending_reactions():
 		receiver.drain_reactions(_on_hit)
@@ -814,6 +814,8 @@ func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 	if state != State.SUBDUED and state != State.GATE:
 		if state == State.BURST or (state == State.HOP and _burst_fired and kind != "deflect"):
 			_cut_burst()
+			if kind == "deflect":
+				clear_volley()
 		elif attack == &"low_arc" and state == State.WINDUP:
 			if is_instance_valid(arc):
 				arc.cancel()

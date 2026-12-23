@@ -577,6 +577,18 @@ func _burst_answers() -> void:
 
 
 func _burst_cut_short() -> void:
+	# A Deflect Issen earned on an arrow still in the air can land during the burst: the volley goes, as at any time.
+	await _stage(6.0)
+	_boss.perform(&"held_arrows")
+	await _until(func() -> bool: return _boss.state == State.RECOVERY, 120)
+	await _until(func() -> bool: return _boss.state == State.IDLE, 120)
+	_room.place_player(_boss.global_position + Vector3(0.8, 0.0, 0.0), Vector3.LEFT)
+	_boss.perform(&"low_arc")
+	await _frames(2)
+	var out := not _boss.arrows.is_empty()
+	_boss.receive_issen("deflect", {"damage": 1.0})
+	await _frames(2)
+	_check(out and _boss.arrows.is_empty() and _boss.state == State.RECOVERY, "a Deflect mid-burst still clears the volley (%s, %d)" % [_boss.get_state_label(), _boss.arrows.size()])
 	for spec: Array in [["gate", State.GATE], ["defeat", State.SUBDUED], ["retry", State.IDLE], ["removal", State.IDLE]]:
 		await _stage(0.8)
 		if spec[0] == "defeat":
