@@ -13,6 +13,8 @@ const OVER_FRAMES := 90  # a window with this many over budget steps down, so sp
 
 ## GPU time of the last rendered frame in ms, 0 when the renderer cannot tell. Tests inject their own.
 var gpu_ms_source := Callable()
+## Whether the window is minimized. Tests inject their own.
+var minimized_source := Callable()
 var _key := ""
 var _settle := SETTLE_FRAMES
 var _seen := 0
@@ -23,11 +25,15 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 static func budget_ms() -> float:
-	var cap := GameSettings.max_fps()
+	var cap := GameSettings.live_max_fps()
 	return 1000.0 / float(TARGET_FPS if cap == 0 else mini(cap, TARGET_FPS))
 
 func _process(_delta: float) -> void:
-	if GameSettings.render_scale() != GameSettings.SCALE_AUTO:
+	# Nothing is drawn while minimized, so the last GPU time repeats: judging it would act on stale data.
+	if _is_minimized():
+		_restart()
+		return
+	if GameSettings.live_render_scale() != GameSettings.SCALE_AUTO:
 		_restart()
 		return
 	var key := GameSettings.auto_key()
@@ -71,6 +77,12 @@ func _arena_running() -> bool:
 		if child is CanvasLayer and child.layer == AshLoadingScreen.LAYER and child.visible:
 			return false
 	return true
+
+func _is_minimized() -> bool:
+	if minimized_source.is_valid():
+		return bool(minimized_source.call())
+	# The headless display server reports "minimized" although it has no window at all.
+	return DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
 
 func _gpu_ms() -> float:
 	if gpu_ms_source.is_valid():

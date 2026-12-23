@@ -9,6 +9,7 @@ const FAST_MS := 9.0
 
 var _failures: Array[String] = []
 var _ms := 0.0
+var _minimized := false
 var _ctl: AshAutoRenderScale
 
 func _initialize() -> void:
@@ -46,6 +47,8 @@ func _run() -> void:
 	GameSettings.reload()
 	_test_choice()
 	await _test_controller()
+	await _test_no_file_reads()
+	await _test_minimized()
 	await _test_real_arena()
 	if FileAccess.file_exists(InputSettings.config_path):
 		DirAccess.remove_absolute(cfg_abs)
@@ -166,12 +169,76 @@ func _test_controller() -> void:
 		_check(GameSettings.render_scale() == s and _scale_is(s), "explicit %d%% is left alone" % roundi(s * 100.0))
 	arena.free()
 
+## A stub arena with the controller judging it, Auto back at 100%.
+func _stub_arena() -> Node:
+	var stub := GDScript.new()
+	stub.source_code = "extends Node\nvar ready_ok := true\nvar finished := false\n"
+	stub.reload()
+	var arena: Node = stub.new()
+	root.add_child(arena)
+	current_scene = arena
+	return arena
+
+func _test_no_file_reads() -> void:
+	if _ctl == null:
+		return
+	_write({})
+	GameSettings.set_display({"render_scale": GameSettings.SCALE_AUTO, "max_fps": 60})
+	GameSettings.set_effects_level(1)
+	var arena := _stub_arena()
+	_ms = FAST_MS
+	await _frames(5)
+	var loads := GameSettings.file_loads
+	await _frames(600)
+	_check(GameSettings.file_loads == loads, "600 judged frames read the config file 0 times (%d)" % (GameSettings.file_loads - loads))
+	# Each way a setting can change must reach the controller on its next frame.
+	_check(is_equal_approx(AshAutoRenderScale.budget_ms(), 1000.0 / 60.0), "budget at max_fps 60")
+	GameSettings.set_display({"max_fps": 30})
+	_check(is_equal_approx(AshAutoRenderScale.budget_ms(), 1000.0 / 30.0), "set_display is seen at once")
+	GameSettings.preview_display({"max_fps": 120, "render_scale": 0.7})
+	_check(is_equal_approx(AshAutoRenderScale.budget_ms(), 1000.0 / 60.0) and GameSettings.live_render_scale() == 0.7, "preview_display is seen at once")
+	GameSettings.keep_display()
+	_check(GameSettings.live_render_scale() == 0.7, "keep is seen at once")
+	GameSettings.set_display({"max_fps": 30, "render_scale": GameSettings.SCALE_AUTO})  # what Revert does
+	_check(is_equal_approx(AshAutoRenderScale.budget_ms(), 1000.0 / 30.0) and GameSettings.live_render_scale() == GameSettings.SCALE_AUTO, "revert is seen at once")
+	_write({"max_fps": 60, "render_scale": 0.85})  # ends in reload()
+	_check(is_equal_approx(AshAutoRenderScale.budget_ms(), 1000.0 / 60.0) and GameSettings.live_render_scale() == 0.85, "reload() is seen at once")
+	var path := InputSettings.config_path
+	InputSettings.config_path = "user://test_auto_scale_other.cfg"
+	_check(GameSettings.live_render_scale() == GameSettings.SCALE_AUTO, "a changed config path is seen at once")
+	InputSettings.config_path = path
+	_check(GameSettings.live_render_scale() == 0.85, "and so is changing it back")
+	arena.free()
+
+func _test_minimized() -> void:
+	if _ctl == null:
+		return
+	_write({})
+	GameSettings.set_display({"render_scale": GameSettings.SCALE_AUTO, "max_fps": 60})
+	GameSettings.set_effects_level(2)  # a new level: back to 100%
+	_ctl.minimized_source = func() -> bool: return _minimized
+	var arena := _stub_arena()
+	_ms = SLOW_MS  # the last frame drawn, repeated while nothing is drawn
+	_minimized = true
+	await _frames(900)
+	_check(_scale_is(1.0), "a minimized window never steps down")
+	_minimized = false
+	await _frames(AshAutoRenderScale.SETTLE_FRAMES + AshAutoRenderScale.WINDOW_FRAMES - 20)
+	_minimized = true
+	await _frames(5)
+	_minimized = false
+	await _frames(60)
+	_check(_scale_is(1.0), "minimizing restarts the count")
+	await _one_step()
+	_check(_scale_is(0.85), "judging resumes once restored")
+	arena.free()
+
 ## The real arena needs no wiring of its own for the controller to act on it.
 func _test_real_arena() -> void:
 	if _ctl == null:
 		return
 	GameSettings.set_display({"render_scale": GameSettings.SCALE_AUTO})
-	GameSettings.set_effects_level(2)
+	GameSettings.set_effects_level(1)
 	_ms = FAST_MS
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.endless = false

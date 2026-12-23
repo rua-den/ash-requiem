@@ -27,7 +27,11 @@ const FPS_COUNTER_GROUP := &"ash_fps_counter"
 ## Tests set this to fake the screen size (Vector2i.ZERO = ask DisplayServer).
 static var screen_size_override := Vector2i.ZERO
 
+## Disk reads of the config so far (tests: nothing may read the file per frame).
+static var file_loads := 0
+
 static func _load() -> ConfigFile:
+	file_loads += 1
 	var cfg := ConfigFile.new()
 	cfg.load(InputSettings.config_path)
 	return cfg
@@ -61,6 +65,7 @@ static var _cache_path := ""
 
 static func reload() -> void:
 	_cache = {}
+	_live_path = ""
 
 static func _cached(key: String, default: Variant) -> Variant:
 	if _cache_path != InputSettings.config_path:
@@ -248,6 +253,28 @@ static func step_auto_down() -> bool:
 	_auto_step += 1
 	return true
 
+# --- per-frame reads ----------------------------------------------------------
+
+static var _live_scale := SCALE_AUTO
+static var _live_fps := DEFAULT_FPS
+static var _live_path := ""  # the config path the two values came from; "" = stale
+
+## render_scale() and max_fps() resolved once, for per-frame callers: the getters read the file. Stale after
+## reload() (every save goes through it), preview_display() and a changed config path.
+static func _refresh_live() -> void:
+	if _live_path != InputSettings.config_path:
+		_live_path = InputSettings.config_path
+		_live_scale = render_scale()
+		_live_fps = max_fps()
+
+static func live_render_scale() -> float:
+	_refresh_live()
+	return _live_scale
+
+static func live_max_fps() -> int:
+	_refresh_live()
+	return _live_fps
+
 ## The step the 3D buffer uses right now.
 static func active_scale() -> float:
 	var choice := render_scale()
@@ -293,6 +320,7 @@ static func set_display(d: Dictionary, apply_now: bool = true) -> void:
 ## Apply a display dictionary without saving it: a game killed now starts with the last kept settings.
 static func preview_display(d: Dictionary) -> void:
 	_preview.merge(d, true)
+	_live_path = ""
 	apply_display()
 
 ## Save what preview_display() applied (Keep).
