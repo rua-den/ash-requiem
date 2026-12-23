@@ -330,20 +330,26 @@ func _physics_process(delta: float) -> void:
 						_begin_windup(dir)
 		State.WINDUP:
 			_timer += delta
-			if live and _timer < tuning.windup_seconds * tuning.aim_lock_fraction:
-				_aim = dir # tracks early, then locks so a sidestep beats it
-			if has_meta(&"teaching_cover"):
-				_aim = (get_meta(&"teaching_cover") as Vector3) - global_position
-				_aim.y = 0.0
-				_aim = _aim.normalized()
-			_face(_aim, delta)
-			_update_telegraph()
-			if _timer >= tuning.windup_seconds:
-				state = State.ACTIVE
+			# Lab only: dashed off screen. Drop the shot and the turn, but never once the "about to fire" cue has lit.
+			if tuning.windup_seconds - _timer > tuning.cue_seconds and not _visible_to_player():
+				_end_attack()
+				state = State.REPOSITION
 				_timer = 0.0
-				if telegraph.has_method("set_strike"):
-					telegraph.set_strike()
-				_fire()
+			else:
+				if live and _timer < tuning.windup_seconds * tuning.aim_lock_fraction:
+					_aim = dir # tracks early, then locks so a sidestep beats it
+				if has_meta(&"teaching_cover"):
+					_aim = (get_meta(&"teaching_cover") as Vector3) - global_position
+					_aim.y = 0.0
+					_aim = _aim.normalized()
+				_face(_aim, delta)
+				_update_telegraph()
+				if _timer >= tuning.windup_seconds:
+					state = State.ACTIVE
+					_timer = 0.0
+					if telegraph.has_method("set_strike"):
+						telegraph.set_strike()
+					_fire()
 		State.ACTIVE:
 			_timer += delta
 			if _timer >= tuning.active_seconds:

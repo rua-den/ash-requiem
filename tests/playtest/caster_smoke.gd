@@ -56,6 +56,7 @@ func _run() -> void:
 	await _death_tests()
 	await _pool_tests()
 	await _turn_tests()
+	await _offscreen_windup_tests()
 	await _air_stagger_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
@@ -269,3 +270,28 @@ func _air_stagger_tests() -> void:
 	await _step(40)
 	_check(cg.state == AshCaster.State.REPOSITION, "grounded stagger ends after its time")
 	g.root.queue_free()
+
+## Combat Lab: a dash that leaves the shooter off screen cancels the wind-up (turn returned, retried later), but not
+## once the "about to fire" cue has lit.
+func _offscreen_windup_tests() -> void:
+	for late: bool in [false, true]:
+		var f := _fresh(Vector3(7, 0, 0), 101)
+		var c: AshCaster = f.caster
+		var dir: AshGruntDirector = c.get("_director")
+		var view := [true]
+		dir.ranged_view = func(_at: Vector3) -> bool: return view[0]
+		var winding := await _wait_state(c, AshCaster.State.WINDUP, 200)
+		await _step(int((c.tuning.windup_seconds - (c.tuning.cue_seconds * 0.5 if late else c.tuning.cue_seconds + 0.2)) * 60.0))
+		view[0] = false
+		await _step(2)
+		if late:
+			await _step(int(c.tuning.cue_seconds * 60.0))
+			_check(winding and c.bolts_fired == 1, "off screen after the cue lit: the shot still fires (%d)" % c.bolts_fired)
+		else:
+			_check(winding and c.state == AshCaster.State.REPOSITION and not dir.has_token(c) and not c.telegraph.visible, "off screen mid wind-up: cancels and returns the turn (%s)" % c.get_state_label())
+			await _step(90)
+			_check(c.bolts_fired == 0, "off screen mid wind-up: nothing fires (%d)" % c.bolts_fired)
+			view[0] = true
+			var again := await _wait_state(c, AshCaster.State.ACTIVE, 200)
+			_check(again and c.bolts_fired == 1, "back on screen: it retries and fires")
+		f.root.queue_free()
