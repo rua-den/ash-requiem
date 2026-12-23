@@ -108,6 +108,11 @@ func _check_looks(world: Node3D) -> void:
 			var fourth: AshEnemyLook = looks.looks[3]
 			var shares := looks.looks.filter(func(l: AshEnemyLook) -> bool: return l.model == fourth.model and l.hidden_parts == fourth.hidden_parts)
 			_check(shares.size() == 1 and fourth.main_hand != null and fourth.off_hand != null, "grunt look 3 has a body of its own and arms both hands")
+			# A shield on screen means "blocks": only the shield soldier, whose shield does, may carry one.
+			for n in count:
+				var props := [looks.looks[n].main_hand, looks.looks[n].off_hand]
+				var shields := props.filter(func(p: PackedScene) -> bool: return p != null and p.resource_path.to_lower().contains("shield"))
+				_check(shields.is_empty(), "grunt look %d carries no shield" % n)
 		for e: Node in batch + again:
 			e.get_parent().queue_free()
 		await _step(2)
