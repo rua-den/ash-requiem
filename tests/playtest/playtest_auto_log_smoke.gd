@@ -90,7 +90,7 @@ func _check_perf_config(path: String) -> void:
 	_check(int(initial.get("max_fps", -1)) == 60 and int(initial.get("effects_level", -1)) == 1
 		and is_equal_approx(float(initial.get("viewport_scale_3d", -1.0)), 1.0)
 		and initial.get("viewport_scaling_3d_mode_requested") == "bilinear", "initial snapshot reports applied runtime options")
-	var display_keys: Array[String] = ["renderer_method", "renderer_driver", "window_client_px", "viewport_texture_px", "vsync_mode"]
+	var display_keys: Array[String] = ["renderer_method", "renderer_driver", "window_client_px", "viewport_texture_px", "vsync_mode", "render_px"]
 	var rendered := DisplayServer.get_name() != "headless"
 	if rendered:
 		var client := DisplayServer.window_get_size()
@@ -100,12 +100,13 @@ func _check_perf_config(path: String) -> void:
 			and initial.get("viewport_texture_px") == [float(viewport_texture.x), float(viewport_texture.y)]
 			and initial.get("renderer_method") == RenderingServer.get_current_rendering_method()
 			and initial.get("renderer_driver") == RenderingServer.get_current_rendering_driver_name()
-			and int(initial.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode(),
+			and int(initial.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode()
+			and initial.get("render_px") == [float(client.x), float(client.y)],
 			"rendered snapshot matches actual backend, client, output texture and runtime VSync")
-		_check(initial.size() == 9, "rendered snapshot has only allowlisted performance fields")
+		_check(initial.size() == 10, "rendered snapshot has only allowlisted performance fields")
 	else:
 		_check(initial.size() == 4 and display_keys.all(
-			func(k: String) -> bool: return not initial.has(k)), "headless snapshot omits all five display-only values")
+			func(k: String) -> bool: return not initial.has(k)), "headless snapshot omits all six display-only values")
 
 	GameSettings.set_display({"max_fps": 30, "vsync": false, "render_scale": 0.85}, false)
 	await _frames(65)
@@ -120,6 +121,8 @@ func _check_perf_config(path: String) -> void:
 		and latest.get("viewport_scaling_3d_mode_requested") == "fsr1", "applied display and FX changes emit one updated sample")
 	if rendered:
 		var before := DisplayServer.window_get_size()
+		var at_85 := GameSettings.render_size(before, 0.85)
+		_check(latest.get("render_px") == [float(at_85.x), float(at_85.y)], "85% reports 85% of the window as the 3D pixels")
 		_check(int(latest.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode(),
 			"updated runtime VSync follows backend readback, not the requested value")
 		root.size = before - Vector2i(96, 32)
@@ -128,7 +131,9 @@ func _check_perf_config(path: String) -> void:
 		var texture_size := Vector2i(root.get_texture().get_size())
 		var resized_rows := _perf_snapshots(path)
 		var after: Dictionary = resized_rows.back() if not resized_rows.is_empty() else {}
+		var resized_3d := GameSettings.render_size(resized, 0.85)
 		_check(resized != before and resized_rows.size() == 3
+			and after.get("render_px") == [float(resized_3d.x), float(resized_3d.y)]
 			and after.get("window_client_px") == [float(resized.x), float(resized.y)]
 			and after.get("viewport_texture_px") == [float(texture_size.x), float(texture_size.y)],
 			"actual window resize emits new client and output texture dimensions only once")

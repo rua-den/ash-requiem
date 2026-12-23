@@ -5,7 +5,9 @@ extends RefCounted
 ##
 ## Display keys: window_mode (0 windowed, 1 borderless fullscreen, 2 exclusive
 ## fullscreen), resolution ("WxH" or "native", windowed only), render_scale
-## (3D scale 1.0/0.85/0.7), vsync (bool), max_fps (0 = unlimited).
+## (0 = Auto, the default; or 3D scale 1.0/0.85/0.7), vsync (bool), max_fps (0 = unlimited).
+## render_scale_chosen (bool) marks a render_scale written since Auto exists: a 1.0 without it was the old
+## default, which cannot be told apart from a picked 100%, and reads as Auto.
 
 const SECTION := "game"
 const MODE_WINDOWED := 0
@@ -14,6 +16,9 @@ const MODE_EXCLUSIVE := 2
 const MODE_NAMES: Array[String] = ["Windowed", "Borderless fullscreen", "Exclusive fullscreen"]
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const RENDER_SCALES: Array[float] = [1.0, 0.85, 0.7]
+## render_scale value for Auto: AshAutoRenderScale picks the step from RENDER_SCALES while the arena runs.
+const SCALE_AUTO := 0.0
+const SCALE_CHOSEN_KEY := "render_scale_chosen"
 const FPS_OPTIONS: Array[int] = [30, 60, 120, 144, 0]  # 0 = unlimited
 const NATIVE := "native"
 const DEFAULT_FPS := 60
@@ -177,6 +182,8 @@ static func _display_cfg() -> ConfigFile:
 	var cfg := _load()
 	for k: String in _preview:
 		cfg.set_value(SECTION, k, _preview[k])
+	if _preview.has("render_scale"):
+		cfg.set_value(SECTION, SCALE_CHOSEN_KEY, true)
 	return cfg
 
 static func window_mode() -> int:
@@ -199,12 +206,52 @@ static func resolution() -> Variant:
 			return r
 	return default_resolution()
 
+## The player's choice: SCALE_AUTO or one of RENDER_SCALES.
 static func render_scale() -> float:
-	var f := _num(_display_cfg().get_value(SECTION, "render_scale", 1.0), 1.0)
+	var cfg := _display_cfg()
+	var f := _num(cfg.get_value(SECTION, "render_scale", SCALE_AUTO), SCALE_AUTO)
 	for s in RENDER_SCALES:
 		if is_equal_approx(s, f):
+			if s == 1.0 and not _flag(cfg.get_value(SECTION, SCALE_CHOSEN_KEY, false), false):
+				return SCALE_AUTO
 			return s
-	return 1.0
+	return SCALE_AUTO
+
+# --- the step Auto found (kept for the session, never saved) -------------------
+
+static var _auto_step := 0
+static var _auto_key := ""
+
+## A new window size or Effects level starts again from the top; returns the key for those two.
+static func auto_key() -> String:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return _auto_key
+	var minimized := not _is_headless() and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
+	if not minimized:
+		var size: Vector2i = (loop as SceneTree).root.size if _is_headless() else DisplayServer.window_get_size()
+		var key := "%s|%d" % [size, effects_level()]
+		if key != _auto_key:
+			_auto_key = key
+			_auto_step = 0
+	return _auto_key
+
+static func auto_scale() -> float:
+	auto_key()
+	return RENDER_SCALES[_auto_step]
+
+## One step down the list; false at the floor. There is no way up: only auto_key() or a new session restarts.
+static func step_auto_down() -> bool:
+	auto_key()
+	if _auto_step >= RENDER_SCALES.size() - 1:
+		return false
+	_auto_step += 1
+	return true
+
+## The step the 3D buffer uses right now.
+static func active_scale() -> float:
+	var choice := render_scale()
+	return auto_scale() if choice == SCALE_AUTO else choice
 
 static func vsync_enabled() -> bool:
 	return _flag(_display_cfg().get_value(SECTION, "vsync", true), true)
@@ -234,6 +281,8 @@ static func set_display(d: Dictionary, apply_now: bool = true) -> void:
 	for k in d:
 		cfg.set_value(SECTION, k, d[k])
 		_preview.erase(k)
+	if d.has("render_scale"):
+		cfg.set_value(SECTION, SCALE_CHOSEN_KEY, true)
 	if cfg.has_section_key(SECTION, "fullscreen"):
 		cfg.erase_section_key(SECTION, "fullscreen")
 	UserConfig.save(cfg, InputSettings.config_path)
@@ -259,6 +308,7 @@ static func set_fullscreen(on: bool) -> void:
 static func apply() -> void:
 	apply_display()
 	_install_hotkey()
+	_install_auto_scale()
 
 ## True when the game runs inside the editor's Game tab (F5 with "Embed Game" on).
 ## Godot refuses window mode/size changes there ("Embedded window can't be resized").
@@ -284,22 +334,23 @@ static func toggle_fullscreen() -> void:
 	var mode := MODE_WINDOWED if int(d["window_mode"]) != MODE_WINDOWED else MODE_BORDERLESS
 	set_display({"window_mode": mode})
 
+static func _install_auto_scale() -> void:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return
+	var root := (loop as SceneTree).root
+	if root.has_meta("ar_auto_render_scale"):
+		return
+	root.set_meta("ar_auto_render_scale", true)
+	var node := preload("res://game/settings/auto_render_scale.gd").new()
+	root.add_child.call_deferred(node)
+
 static var _applied_window_sig := ""
 
 static func apply_display(force: bool = false) -> void:
 	var d := get_display()
 	Engine.max_fps = int(d["max_fps"])
-	var loop := Engine.get_main_loop()
-	if loop is SceneTree:
-		var vp := (loop as SceneTree).root
-		# 100% means native: render the full output so the picture stays sharp. The oversize correction
-		# (3D buffer follows the window on hi-dpi targets) only applies to the reduced performance scales.
-		var user_scale := float(d["render_scale"])
-		var scale := user_scale if is_equal_approx(user_scale, 1.0) else user_scale * output_oversize_factor(vp)
-		vp.scaling_3d_scale = scale
-		if not vp.size_changed.is_connected(apply_display):
-			vp.size_changed.connect(apply_display)
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if is_equal_approx(scale, 1.0) else Viewport.SCALING_3D_MODE_FSR
+	apply_scale()
 	if _is_headless():
 		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(d["vsync"]) else DisplayServer.VSYNC_DISABLED)
@@ -309,17 +360,22 @@ static func apply_display(force: bool = false) -> void:
 	_applied_window_sig = sig
 	_apply_window(int(d["window_mode"]), resolution())
 
-## 3D scale correction (<= 1.0) when the root viewport output is larger than the window client area (an oversized
-## hi-dpi target: 2880x1620 for a 1920x1080 window in the 2026-12-17 playtest). The 3D buffer then follows the
-## window instead of paying for pixels that are never shown. 1.0 for a normal window, headless and tests.
-static func output_oversize_factor(vp: Viewport) -> float:
-	if _is_headless() or vp == null:
-		return 1.0
-	var out := Vector2i(vp.get_texture().get_size()) if vp.get_texture() != null else Vector2i.ZERO
-	var client := DisplayServer.window_get_size()
-	if out.x <= 0 or client.x <= 0 or out.x <= client.x:
-		return 1.0
-	return clampf(float(client.x) / float(out.x), 0.5, 1.0)
+## The 3D buffer part of apply_display(): touches nothing but the root viewport's scaling.
+static func apply_scale() -> void:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return
+	var vp := (loop as SceneTree).root
+	# The scale is a fraction of the window: the root renders at the window's pixel size. (Do not correct it by
+	# root.get_texture().get_size(): under canvas_items stretch that reports window x window/base, not pixels.)
+	var scale := active_scale()
+	vp.scaling_3d_scale = scale
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if is_equal_approx(scale, 1.0) else Viewport.SCALING_3D_MODE_FSR
+
+## Pixels of the 3D buffer for a window of `window` pixels at `scale`. Godot truncates; the small addend absorbs
+## the 32-bit scale read back as a double (1920 x 0.7 must give 1344).
+static func render_size(window: Vector2i, scale: float) -> Vector2i:
+	return Vector2i(int(window.x * scale + 0.001), int(window.y * scale + 0.001))
 
 static func _apply_window(mode: int, res: Variant) -> void:
 	if _is_headless() or is_embedded_in_editor():
@@ -347,7 +403,8 @@ static func rendering_text() -> String:
 	var t := "Rendering %d×%d" % [size.x, size.y]
 	var s := vp.scaling_3d_scale
 	if not is_equal_approx(s, 1.0):
-		t += " (3D %d%% = %d×%d)" % [roundi(s * 100.0), roundi(size.x * s), roundi(size.y * s)]
+		var buffer := render_size(size, s)
+		t += " (3D %d%% = %d×%d)" % [roundi(s * 100.0), buffer.x, buffer.y]
 	if is_embedded_in_editor():
 		t += "\n" + EMBEDDED_NOTE
 	return t
