@@ -19,7 +19,7 @@ Revision: `main` `b211a5d`.
 
 | Gate item | State | Basis |
 |---|---|---|
-| Repeated safe actions cannot optimally sustain high style | PARTIAL (measured) | `style_farming_smoke` (2026-12-23): one move and chains of up to 4 moves stay at rank A or lower for 20 minutes on fresh targets (see below). Longer fixed rotations are not treated as repetition; no human session yet. |
+| Repeated safe actions cannot optimally sustain high style | PARTIAL (measured) | `style_farming_smoke` (2026-12-23): one move and chains of up to 5 moves stay at rank A or lower for 20 minutes on fresh targets (see below). Longer fixed rotations are not treated as repetition; no human session yet. |
 | Issen contributes strongly without rewarding passive waiting | PARTIAL (scripted) | `style_farming_smoke`: 3 min of only waiting peaks at rank C (Perfect Guard every 3 s), D (True Issen every 5 s) or B (True Issen plus its kill), against SS for varied play in 36 s. No human session compares the two. |
 | Effects preserve telegraph and target readability | NOT PROVEN | `readability_smoke` (telegraph "!" vs lock ring vs HP bar, damage-number separation, guard pose) and `enemy_fx_smoke` run with effects on; no eyes-on review with effects High. |
 | Second enemy creates a new spatial decision | PARTIAL | `caster_smoke` (behaviour), `caster_mixed_pressure_smoke` (mixed group, numbers below). No role-comparison review; the owner logs contain **no caster events**, so owner exposure is unproven. |
@@ -40,6 +40,8 @@ Revision: `main` `b211a5d`.
 ## Automation added 2026-12-23 (no game code changed)
 
 ### Style farming (`style_farming_smoke`)
+
+**Later change:** the chain memory is five steps since `a31a3f0`; this section was measured with four. See "Five-move loop rule" below.
 
 Loop rule (numbers in `StyleConfig`): a scoring action (one per attack however many enemies or hit windows it has; kills and precision events excluded) is predictable when it repeats the previous one, or when the step from the previous action to it is among the last 4 steps between different actions. With 5 of the last 6 predictable, play is a loop (one move, or a chain of up to 4 moves): gains are scaled by 0.40 (0.65 before the retune at the end of this report), they stop at 700 points (mid A) and points above that drain at 150 per second. A Perfect Guard or Issen is never scaled or capped and lifts the loop state until the next action. `reset()` and decay back to rank D clear the memory.
 
@@ -79,7 +81,7 @@ Asserted: threats (strikes, aims, live bolts) stay within the token limit, no sh
 
 ### Open design questions (nothing changed)
 
-1. A fixed habit of up to 4 moves (for example three Lights and a Heavy, over and over) counts as a loop and stops at A. Confirm that in play.
+1. (Settled: the owner chose five moves on 2026-12-23.) A fixed habit of up to 4 moves (for example three Lights and a Heavy, over and over) counts as a loop and stops at A. Confirm that in play.
 2. In the Lab, casters do not take a director token (only the campaign does). Is up to 3 or 4 simultaneous threats inside the contract's "bounded coordination"?
 3. A shot can start off screen (about 1 in 20 here). The contract asks for an indicator, audio cue, camera response or rule; none is tested.
 4. "Regression with presentation disabled" has no global off switch to test against (Effects has Low, Normal, High). Define what "disabled" means.
@@ -130,6 +132,35 @@ Findings, none acted on:
 - Varied gauntlets lost 3 of 3 in wave 3, mashing won 2 of 3. Too few runs to call.
 
 Wins, hits taken and time at S or SS vary a lot between seeds; gained per minute mostly within 10%.
+
+## Five-move loop rule, 2026-12-23 evening (bot, not human play)
+
+`loop_transition_memory` went from 4 to 5 in `a31a3f0`, by owner decision. 60 scored Lab runs per rule on the same code (`446b27c`, Linux, seeds 1 to 3, only that number changed): 0 script errors. Fights are the same under both rules; only the score differs. Median over three seeds, four moves then five:
+
+| Weapon | Habit | % of scoring events looped | Style gained per minute | Peak rank per seed |
+|---|---|---|---|---|
+| Katana | varied | 0 / 0 | 1292 / 1292 | SS A S / same |
+| Katana | normal | 28.6 / 45.5 | 816 / 764 | A A A / same |
+| Katana | mash light | 33.6 / 72.5 | 784 / 544 | A A B / A B C |
+| Gauntlets | varied | 0 / 0 | 1467 / 1467 | SS SS SS / same |
+| Gauntlets | normal | 19.9 / 24.3 | 1250 / 1241 | S A S / same |
+| Gauntlets | mash light | 79.6 / 80.4 | 923 / 923 | A A A / same |
+| Twin blades | varied | 0 / 0 | 1143 / 1143 | A S S / same |
+| Twin blades | normal | 9.9 / 23.9 | 965 / 946 | S S A / S A A |
+| Twin blades | mash light | 33.5 / 46.6 | 890 / 792 | S S A / A A A |
+| Chain whip | varied | 0 / 1.0 | 1470 / 1460 | SS SS A / same |
+| Chain whip | normal | 31.8 / 45.0 | 1019 / 870 | A A B / same |
+| Chain whip | mash light | 43.1 / 82.2 | 976 / 704 | A A A / A B A |
+| Bow | varied | 15.8 / 20.8 | 971 / 971 | A S A / same |
+| Bow | normal | 65.3 / 67.2 | 579 / 574 | B B B / same |
+| Bow | mash light | 79.2 / 79.2 | 352 / 352 | C B C / same |
+
+- Mashing heavy is unchanged with every weapon.
+- Varied over the best single button: katana 1.65 to 2.37, chain whip 1.51 to 2.07, twin blades 1.29 to 1.44, gauntlets 1.59 and bow 2.76 unchanged.
+- Varied bow play is flagged in about a fifth of its events (it was a sixth), with no visible cost in points. Cause not investigated.
+- Chain whip heavy mashing after the grapple fix: lives 51 to 112 s and still loses 3 of 3 (about 20 s before).
+
+**The smoke's "varied" script changed with the rule, and had to.** Its katana script tapped the launcher, which never lifted anyone: the recorded moves were the same five ground attacks over and over, with no launcher, air or Slam hit. Under the new rule that is a loop, so its ratio fell to 1.06 against the required 1.4. The script now holds the launcher and really lands the launcher, air attacks and Slam: ratio 2.38 (gauntlets 1.66, bow 4.40, bow not asserted). No threshold was changed. Under the old rule the new script also gives 2.38, so it hides no drop for real varied play.
 
 ## Hand checks not done at acceptance (P6)
 

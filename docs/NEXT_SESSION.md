@@ -1,6 +1,6 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-23, cuối phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
 
 ## Bắt đầu phiên mới
 1. Toàn bộ việc ngày 23/12 nằm trên nhánh `claude/modest-shannon-cd7j37`. `origin/main` vẫn ở `c370a9c`, cũ hơn nhiều. Chạy:
@@ -12,39 +12,16 @@ Cập nhật 2026-12-23, cuối phiên cloud. Phiên mới đọc file này trư
 
 ## Đang ở đâu
 - P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
-- Lần kiểm tra cuối (Linux): test 173/173, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
+- Lần kiểm tra cuối (Linux, bản gộp tối 23/12): test 176/176, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test bản gộp trên Windows, chưa đo GPU.
 
-## Đang dở, tối 23/12 (phiên cloud làm tiếp từ đây)
-Chủ dự án đã đồng ý cả hai việc từng hỏi: P4, P5, P6 là PASS theo quyết định của chủ dự án, và luật chống lặp của Style lên 5 đòn.
-
-**Đã merge vào `claude/modest-shannon-cd7j37`, mỗi lane mới chạy test riêng của nó:**
-- P4, P5, P6 ghi PASS, phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
-- Map 2: tường vô hình trên mọi mép rơi được (`a828830`). Cú lao thật của Varkhan vào tường chưa thử.
-- Roi: đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì 19-22 giây, vẫn thua cả 3 trận. Đánh xa giữ nguyên.
-- Menu chính: mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
-
-- Style: chuỗi 5 đòn lặp lại giờ bị tính là lặp (`a31a3f0`, `loop_transition_memory` 5). `run_smokes.py style` 3/3 trên Windows trước khi merge. Bot có thêm cột "% looped".
-
-**Số bot của luật Style, Windows, seed 1, cùng một trận, chỉ khác luật (4 đòn rồi 5 đòn).** Đo trước bản sửa roi. Lượt 4 đòn đủ 45 trận cộng 6 trận đòn nặng; lượt 5 đòn mới xong 10 trận thì chủ dự án bảo dừng.
-
-| Vũ khí, kiểu đánh | % bị tính lặp | Style mỗi phút | Rank cao nhất |
-|---|---|---|---|
-| Song đao, spam nhẹ | 33,5 / 46,6 | 914 / 829 | S / A |
-| Song đao, thường | 9,9 / 23,9 | 1033 / 961 | S / S |
-| Katana, spam nhẹ | 35,8 / 83,3 | 784 / 542 | A / A |
-| Katana, thường | 28,6 / 57,7 | 790 / 652 | A / A |
-| Găng, spam nhẹ | 64,1 / 64,1 | 978 / 978 | A / A |
-| Găng, thường | 19,9 / 24,3 | 1270 / 1241 | S / S |
-| Roi, đa dạng | 0 / 1,0 | 1536 / 1528 | SS / SS |
-| Katana, găng, song đao, đa dạng | 0 / 0 | không đổi | không đổi |
-
-Đánh đa dạng bằng cung chưa có số với luật 5 đòn. Với luật 4 đòn nó đã bị tính lặp khoảng 16%, nên xem kỹ.
-
-**Còn lại:**
-1. Chạy bot đủ 3 seed cho cả hai luật trên code hiện tại (đổi tạm số 5 về 4 cho lượt đối chứng, đừng commit). Số thô trên Windows không lên git: `python scripts/run_lab_bot.py --weapons katana,gauntlets,twin_blades,chain_whip,bow --habits varied,normal,repeat --seeds 1,2,3 --budget 0`, `--out` riêng cho mỗi lượt. Đừng sửa code khi bot đang chạy.
-2. Khi review, đọc kỹ `tests/playtest/style_farming_smoke.gd`: lane đã đổi kịch bản "đánh đa dạng" (giữ phím hất thay vì chạm, đổi nhịp) và đổi một test từ 5 sang 7 đòn. Lane bị dừng trước khi giải thích, phiên chính chưa kiểm hai chỗ này.
-3. Bộ test đầy đủ trên bản đã merge, `validate_project.py`, một `ash-review` chỉ đọc, build Windows. **Chưa bước nào chạy trên bản gộp**, trừ validator. Riêng lane menu đã chạy đủ 174/174.
-4. Cập nhật báo cáo P6, P7 và `P7-known-issues.md` (BL-loop5, map 2, roi, mô tả nút).
+## Đợt tối 23/12, đã xong (code game `6a5e513`)
+Trên nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Không còn việc dở. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
+- **P4, P5, P6** là PASS theo quyết định của chủ dự án. Phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
+- **Map 2:** tường vô hình trên mọi mép rơi được (`a828830`). Đọc code thì quái không bị tường này chặn; cú lao thật của Varkhan vào tường chưa thử.
+- **Roi:** đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì khoảng 20 giây, vẫn thua 3/3. Quái tự áp sát trong lúc vung thì vẫn có thể lọt vào vùng mù.
+- **Menu chính:** mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
+- **Style:** chuỗi 5 đòn lặp lại bị tính là lặp (`a31a3f0`). Bot 60 trận mỗi luật, bảng trong [báo cáo P6](qa/P6-gate-report.md): spam nhẹ song đao hết chạm S, spam nhẹ katana và roi mất khoảng 30% điểm mỗi phút, đánh đa dạng gần như không đổi. Cung đánh đa dạng bị tính lặp 21% số lần ghi điểm (trước 16%) nhưng không mất điểm; chưa rõ vì sao bị tính lặp.
+- **Kịch bản "đa dạng" trong `style_farming_smoke`** đổi là đúng: bản cũ với katana chỉ lặp 5 đòn mặt đất, chưa từng trúng đòn hất, đòn trên không hay Slam. Ngưỡng của test giữ nguyên.
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
@@ -83,7 +60,7 @@ Nằm trên nhánh `claude/modest-shannon-cd7j37`, chưa vào `origin/main`. Ch�
 Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
 - **Lab dài hơn:** 40 quái thay vì 12, vẫn 3 wave, tối đa 5 con sống, máu không đổi. Bot mất 144-309 giây. Ước tính người chơi 5-8 phút, chưa đo.
 - **Pháp sư trong Lab** chờ lượt đánh, đạn đang bay tính là một mối đe dọa, chỉ bắt đầu bắn khi ở trong màn hình. Campaign, Endless, Training không đổi.
-- **Style:** một đòn hoặc chuỗi cố định tới 4 đòn dừng ở A (700 điểm). Một nhát trúng nhiều quái tính là một đòn. Đỡ hoàn hảo và Issen không bị phạt.
+- **Style:** một đòn hoặc chuỗi cố định tới 4 đòn (nay là 5) dừng ở A (700 điểm). Một nhát trúng nhiều quái tính là một đòn. Đỡ hoàn hảo và Issen không bị phạt.
 - **True Issen:** từ 2 lần bấm né không ra Issen trong 90 tick thì lần sau chỉ là né thường. Nhịp 60 tick vẫn ra 17,1%, cố ý không chặn.
 - **Varkhan:** vùng trúng đòn 4,1 m, khớp model. **Sát thủ:** viền vàng thay cho trắng xóa, thời điểm giữ nguyên.
 - **Thưởng Lab** về mức cũ: Cinder nhân 0,319 (42/46/52 ở B/A/S), Mastery nhân 0,68 Edge, 0,335 Vigil, 0,24 Pyre. Các số nằm trong `combat_lab.tres`.
@@ -109,7 +86,6 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 4. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
 
 **Khi chưa có log:** xem các dòng chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Việc cụ thể còn lại:
-- Bot: cung mới có 1-2 trận mỗi kiểu (`--budget 900` để chạy đủ).
 - Thưởng Cinder gần như không theo cách đánh. Đây là số cân bằng, đừng tự chỉnh.
 
 Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.

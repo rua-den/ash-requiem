@@ -74,7 +74,10 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | BL-whip | **Fixed in `8b4d758`.** Armory in-hand view: the chain whip needed a wide frame, so the fighter was tiny. The far end of the chain now leaves the frame | `game/ui/armory/armory_stage.gd` |
 | BL-hitch | 15 hitches (worst 134 ms) in the owner Campaign run of 2026-12-23 14:40, none in the run before it. Cause unknown: the two worst came with no enemy alive, so combat code is unlikely. Since `99eef27` each `hitch` row carries logger time, physics ticks and new shader pipelines; decide from the next log | playtest log |
 | BL-fork | **Fixed in `6f7497f`.** Steady Draw shows the same effect line for Fork A and Fork B although they change different draw levels | `game/ui/skill_tree/skill_tree_screen.gd` |
-| BL-loop5 | The Style loop rule never flags a repeated five-move chain, so mashing light with twin blades can touch S (bot, 2 of 3 runs, about 1% of the time) `[owner]` | `game/style/style_config.gd` |
+| BL-loop5 | **Fixed in `a31a3f0`** (owner decision: five moves). The Style loop rule never flagged a repeated five-move chain, so mashing light with twin blades could touch S. With `loop_transition_memory` 5 it peaks at A in 3 of 3 bot runs. A fixed rotation of six or more moves is still not a loop, by design | `game/style/style_config.gd` |
+| BL-map2 | **Fixed in `a828830`.** Campaign map two: the player could jump over the Bellfoundry's rails and boundary walls. Player-only walls now cover them. Enemies ignore them by reading only; Varkhan's real leap at a wall was not tried | `game/campaign/veyr/terrain/layout.gd` |
+| BL-grapple | **Fixed in `65153f0`** for a target standing outside the blind reach. The chain whip's heavy stepped into its own 1.8 m blind reach. The room is measured once at the start, so an enemy that walks in during the startup can still end up inside it (by reading) | `game/player/player.gd`, `game/player/player_targeting.gd` |
+| BL-menu | **Fixed in `9e1804b`.** Main menu button descriptions were mouse-only tooltips; one fixed line now serves mouse, keyboard and pad | `game/ui/main_menu.gd` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
 | ST-court | **Fixed in `b7bddcb`.** Campaign: three falls in a row at the court's west edge in one owner run. The player landed on the parapet and the respawn point was saved there | [STATUS](../STATUS.md) |
 
@@ -129,4 +132,4 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 
 Not an issue for v1: "no air dash" (dodge is ground-only by design). The caster bolt's angular look was being changed by another lane while this was written and is not assessed here.
 
-Open design questions that are choices, not defects (P4 to P6 reports): 60-tick dodge rhythm still lands about 1 cue in 6; Guard taps during a mash turn into Deflects; corner True Issen can leave the player facing away; Chain window counts physics ticks under slow motion; a fixed 4-move habit stops at style rank A.
+Open design questions that are choices, not defects (P4 to P6 reports): 60-tick dodge rhythm still lands about 1 cue in 6; Guard taps during a mash turn into Deflects; corner True Issen can leave the player facing away; Chain window counts physics ticks under slow motion; a fixed habit of up to 5 moves stops at style rank A.

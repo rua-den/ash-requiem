@@ -14,7 +14,21 @@ Candidate: `526329f` (version 0.8.3; later commits change documents only). Relea
 | CI, replay baseline hash, `validate_conventions.gd` | not run | |
 | Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
-### Latest candidate, built in the Linux cloud session (2026-12-23, third batch)
+### Latest candidate, built in the Linux cloud session (2026-12-23, evening batch)
+
+Game code `6a5e513`, built at `446b27c`; later commits change documents only. It adds the map two walls, the chain whip grapple fix, the menu description line and the five-move Style rule. Zip SHA-256 `697cbac0d4f27c36e90a7e9680e808c5ac3682f07889fe2b4e54e6a7970eb2b5`; the file stays in that container, so rebuild on Windows.
+
+| Check | Result |
+|---|---|
+| `run_smokes.py --jobs 4` | 176/176 on Linux, 314 s |
+| `validate_project.py`, `scan_provenance.py` | OK, exit 0: 167 assets, all recorded; both notice files match |
+| Export | built, exe 288 MB; not launched (no Windows) |
+| `run_soak.py --pack`, 150 s: Lab katana, Lab gauntlets, Endless bow | PASS, no errors during play; Lab flat near 440 MB, Endless reached wave 154 at 270 MB. RID leak lines only at quit (R-4-05) |
+| Scored Lab bot | 120 runs, 0 script errors; numbers in the [P6 report](P6-gate-report.md) |
+| Read-only `ash-review` of `6f10858..446b27c` | no BLOCKER, 4 notes: the grapple step is measured once (BL-grapple), the player can still steer slowly into the blind reach, the map two smoke's enemy check is weak (it reads masks only), and the Style smoke's changed script (measured, justified) |
+| Windows suite, windowed launch, GPU frame time, hand play | not run |
+
+### Earlier candidate, built in the Linux cloud session (2026-12-23, third batch)
 
 Game code `6f10858`; later commits change tests and documents only. Zip SHA-256 `b8f23eef7c79aa49f09af933adbe26d2e694f63dfe11509bbc8bd4294eda56d5`; the file stays in that container, so rebuild on Windows.
 
@@ -66,7 +80,7 @@ Built at `f7181df`. Zip SHA-256 `f786e43156e240ac7753a970ba9f560aed3b75ecf8274e5
 | Final provenance scan passes | PASS (2026-12-23) | `python scripts/scan_provenance.py <zip>` exits 0 on the `f7181df` build: 167 assets, all recorded. Both notice files are in the zip and match the checkout. |
 | Owner explicitly accepts or rejects AR-CLV1 | NOT YET | P7-F06. |
 
-The entry criterion "P6 is `PASS`" is also not met: the [P4](P4-gate-report.md), [P5](P5-gate-report.md) and [P6](P6-gate-report.md) reports are still REVIEW, mostly for hand play. Their automated halves are covered by the suite run above; their manual steps were not rerun.
+The entry criterion "P6 is `PASS`" is met by that decision: the [P4](P4-gate-report.md), [P5](P5-gate-report.md) and [P6](P6-gate-report.md) reports were passed by owner decision on 2026-12-23, without the hand play listed at the top of each.
 
 ## Soak (P7-F05)
 
