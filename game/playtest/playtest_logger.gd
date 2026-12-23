@@ -843,7 +843,9 @@ func _perf_config(viewport: Viewport) -> Dictionary:
 	if viewport != null:
 		var texture := viewport.get_texture()
 		if texture != null:
-			var output := Vector2i(texture.get_size()) # metadata only; no image readback or guessed 3D buffer size
+			# Kept for old readers, but not a pixel count: under canvas_items stretch get_size() reports
+			# window x window/1280x720 while the image is window-sized. The pixels drawn are render_px.
+			var output := Vector2i(texture.get_size())
 			if output.x > 0 and output.y > 0:
 				config["viewport_texture_px"] = [output.x, output.y]
 	var window := get_window()
@@ -853,6 +855,9 @@ func _perf_config(viewport: Viewport) -> Dictionary:
 			var client := DisplayServer.window_get_size(window_id)
 			if client.x > 0 and client.y > 0:
 				config["window_client_px"] = [client.x, client.y]
+				if viewport != null:
+					var buffer := GameSettings.render_size(client, viewport.scaling_3d_scale)
+					config["render_px"] = [buffer.x, buffer.y]
 				var vsync := DisplayServer.window_get_vsync_mode(window_id)
 				if vsync >= DisplayServer.VSYNC_DISABLED and vsync <= DisplayServer.VSYNC_MAILBOX:
 					config["vsync_mode"] = int(vsync)

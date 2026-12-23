@@ -366,26 +366,16 @@ static func apply_scale() -> void:
 	if not (loop is SceneTree):
 		return
 	var vp := (loop as SceneTree).root
-	# 100% means native: render the full output so the picture stays sharp. The oversize correction
-	# (3D buffer follows the window on hi-dpi targets) only applies to the reduced performance scales.
-	var step := active_scale()
-	var scale := step if is_equal_approx(step, 1.0) else step * output_oversize_factor(vp)
+	# The scale is a fraction of the window: the root renders at the window's pixel size. (Do not correct it by
+	# root.get_texture().get_size(): under canvas_items stretch that reports window x window/base, not pixels.)
+	var scale := active_scale()
 	vp.scaling_3d_scale = scale
-	if not vp.size_changed.is_connected(apply_display):
-		vp.size_changed.connect(apply_display)
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if is_equal_approx(scale, 1.0) else Viewport.SCALING_3D_MODE_FSR
 
-## 3D scale correction (<= 1.0) when the root viewport output is larger than the window client area (an oversized
-## hi-dpi target: 2880x1620 for a 1920x1080 window in the 2026-12-17 playtest). The 3D buffer then follows the
-## window instead of paying for pixels that are never shown. 1.0 for a normal window, headless and tests.
-static func output_oversize_factor(vp: Viewport) -> float:
-	if _is_headless() or vp == null:
-		return 1.0
-	var out := Vector2i(vp.get_texture().get_size()) if vp.get_texture() != null else Vector2i.ZERO
-	var client := DisplayServer.window_get_size()
-	if out.x <= 0 or client.x <= 0 or out.x <= client.x:
-		return 1.0
-	return clampf(float(client.x) / float(out.x), 0.5, 1.0)
+## Pixels of the 3D buffer for a window of `window` pixels at `scale`. Godot truncates; the small addend absorbs
+## the 32-bit scale read back as a double (1920 x 0.7 must give 1344).
+static func render_size(window: Vector2i, scale: float) -> Vector2i:
+	return Vector2i(int(window.x * scale + 0.001), int(window.y * scale + 0.001))
 
 static func _apply_window(mode: int, res: Variant) -> void:
 	if _is_headless() or is_embedded_in_editor():
@@ -413,7 +403,8 @@ static func rendering_text() -> String:
 	var t := "Rendering %d×%d" % [size.x, size.y]
 	var s := vp.scaling_3d_scale
 	if not is_equal_approx(s, 1.0):
-		t += " (3D %d%% = %d×%d)" % [roundi(s * 100.0), roundi(size.x * s), roundi(size.y * s)]
+		var buffer := render_size(size, s)
+		t += " (3D %d%% = %d×%d)" % [roundi(s * 100.0), buffer.x, buffer.y]
 	if is_embedded_in_editor():
 		t += "\n" + EMBEDDED_NOTE
 	return t

@@ -81,6 +81,9 @@ func _run() -> void:
 	checks["viewport scale 0.7"] = is_equal_approx(root.scaling_3d_scale, 0.7)
 	checks["viewport FSR"] = root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR
 	checks["engine max_fps 120"] = Engine.max_fps == 120
+	checks["3D pixels are a fraction of the window"] = GameSettings.render_size(Vector2i(1920, 1080), 0.7) == Vector2i(1344, 756) \
+		and GameSettings.render_size(Vector2i(1920, 1080), 0.85) == Vector2i(1632, 918) \
+		and GameSettings.render_size(Vector2i(1024, 576), 0.85) == Vector2i(870, 489)
 	GameSettings.set_display({"render_scale": 1.0, "max_fps": 0})
 	checks["viewport scale 1.0"] = is_equal_approx(root.scaling_3d_scale, 1.0)
 	checks["engine unlimited"] = Engine.max_fps == 0
