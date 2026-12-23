@@ -34,7 +34,7 @@ func _run() -> void:
 	var d := GameSettings.get_display()
 	checks["default windowed"] = d["window_mode"] == GameSettings.MODE_WINDOWED
 	checks["default res"] = d["resolution"] == "1600x900"
-	checks["default scale"] = is_equal_approx(d["render_scale"], 1.0)
+	checks["default scale Auto"] = d["render_scale"] == GameSettings.SCALE_AUTO
 	checks["default fps"] = d["max_fps"] == 60 and d["vsync"] == true
 
 	# persist and reload
@@ -62,7 +62,7 @@ func _run() -> void:
 	bad.save(InputSettings.config_path)
 	GameSettings.reload()
 	var b := GameSettings.get_display()
-	checks["bad values: display defaults"] = b["window_mode"] == GameSettings.MODE_WINDOWED and is_equal_approx(b["render_scale"], 1.0) and b["vsync"] == true and b["max_fps"] == 60
+	checks["bad values: display defaults"] = b["window_mode"] == GameSettings.MODE_WINDOWED and b["render_scale"] == GameSettings.SCALE_AUTO and b["vsync"] == true and b["max_fps"] == 60
 	checks["bad values: visual defaults"] = not GameSettings.show_fps_enabled() and GameSettings.shake_percent() == 100 and GameSettings.effects_level() == 1 and is_equal_approx(GameSettings.camera_zoom(), AshCombatCamera.ZOOM_DEFAULT)
 	bad = ConfigFile.new()
 	bad.set_value("game", "fullscreen", "yes")
@@ -84,6 +84,9 @@ func _run() -> void:
 	GameSettings.set_display({"render_scale": 1.0, "max_fps": 0})
 	checks["viewport scale 1.0"] = is_equal_approx(root.scaling_3d_scale, 1.0)
 	checks["engine unlimited"] = Engine.max_fps == 0
+	GameSettings.set_display({"render_scale": GameSettings.SCALE_AUTO})
+	checks["Auto starts native"] = is_equal_approx(root.scaling_3d_scale, 1.0) and root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR
+	GameSettings.set_display({"render_scale": 1.0})
 
 	# menu wiring
 	var menu := ControlsMenu.new()
@@ -91,7 +94,7 @@ func _run() -> void:
 	await process_frame
 	menu.open()
 	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
-	menu._scale_opt.select(1)
+	menu._scale_opt.select(2)
 	menu._fps_opt.select(1)
 	var p: Dictionary = menu.pending_display()
 	checks["menu pending"] = p["window_mode"] == 1 and is_equal_approx(p["render_scale"], 0.85) and p["max_fps"] == 60
@@ -99,7 +102,7 @@ func _run() -> void:
 	menu._on_apply_display()
 	checks["menu apply persists"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS and Engine.max_fps == 60
 	checks["unkept apply leaves the file alone"] = _saved("window_mode", GameSettings.MODE_WINDOWED) == GameSettings.MODE_WINDOWED \
-		and is_equal_approx(_saved("render_scale", 1.0), 1.0) and _saved("max_fps", 0) == 0
+		and is_equal_approx(_saved("render_scale", -1.0), 1.0) and _saved("max_fps", 0) == 0
 	checks["menu confirm shown"] = menu.is_confirming()
 	menu._on_revert()
 	checks["menu revert"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()

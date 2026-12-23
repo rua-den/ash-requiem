@@ -91,6 +91,8 @@ func _test_settings_screen() -> void:
 		await process_frame
 		await process_frame
 	_check(GameSettings.effects_level() == 0 and lit.call() == [true, false, false], "Enter on the lit segment keeps it lit %s" % str(lit.call()))
+	_check(menu._scale_opt.item_count == GameSettings.RENDER_SCALES.size() + 1 and menu._scale_opt.selected == 0
+		and menu._scale_opt.get_item_text(0).begins_with("Auto ("), "render scale defaults to Auto and names its step")
 	menu.refresh()
 	_check(menu._rumble_slider.value == 40 and menu.shake_slider.value == 30, "menu reloads saved values")
 	GameSettings.set_rumble_enabled(true)

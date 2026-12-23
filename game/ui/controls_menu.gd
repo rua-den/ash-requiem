@@ -245,6 +245,7 @@ func _build_display(list: Node) -> void:
 		_mode_opt.add_item(n)
 	_res_opt = _add_option(_cell(grid, &"focus", "Resolution"))
 	_scale_opt = _add_option(_cell(grid, &"reach", "Render scale"))
+	_scale_opt.add_item(auto_scale_text())  # item 0; item i is RENDER_SCALES[i - 1]
 	for sc in GameSettings.RENDER_SCALES:
 		_scale_opt.add_item("%d%%" % roundi(sc * 100.0))
 	_vsync_switch = _add_switch(_cell(grid, &"check", "VSync"), func() -> void: _set_switch(_vsync_switch, not bool(_vsync_switch.get_meta("on", false))))
@@ -751,10 +752,23 @@ func _refresh_display() -> void:
 	if cur is String:
 		sel = i
 	_res_opt.select(sel)
-	_scale_opt.select(maxi(GameSettings.RENDER_SCALES.find(float(d["render_scale"])), 0))
+	_scale_opt.set_item_text(0, auto_scale_text())
+	_scale_opt.select(GameSettings.RENDER_SCALES.find(float(d["render_scale"])) + 1)  # Auto is not in the list: item 0
 	_set_switch(_vsync_switch, bool(d["vsync"]))
 	_fps_opt.select(maxi(GameSettings.FPS_OPTIONS.find(int(d["max_fps"])), 0))
 	_update_res_enabled()
+	_render_label.text = GameSettings.rendering_text()
+
+## "Auto (85%)": the step Auto uses at this window size and Effects level.
+static func auto_scale_text() -> String:
+	return "Auto (%d%%)" % roundi(GameSettings.auto_scale() * 100.0)
+
+## An Effects or window change restarts Auto while the screen is open; keep the shown step true.
+func _refresh_auto_scale() -> void:
+	var text := auto_scale_text()
+	if _scale_opt.get_item_text(0) == text:
+		return
+	_scale_opt.set_item_text(0, text)
 	_render_label.text = GameSettings.rendering_text()
 
 func _update_res_enabled() -> void:
@@ -769,7 +783,7 @@ func pending_display() -> Dictionary:
 	return {
 		"window_mode": _mode_opt.selected,
 		"resolution": res,
-		"render_scale": GameSettings.RENDER_SCALES[_scale_opt.selected],
+		"render_scale": GameSettings.SCALE_AUTO if _scale_opt.selected == 0 else GameSettings.RENDER_SCALES[_scale_opt.selected - 1],
 		"vsync": bool(_vsync_switch.get_meta("on", false)),
 		"max_fps": GameSettings.FPS_OPTIONS[_fps_opt.selected],
 	}
@@ -818,6 +832,7 @@ func _on_revert() -> void:
 func _process(delta: float) -> void:
 	if visible:
 		_pad_test.text = pad_test_text(_first_pad())
+		_refresh_auto_scale()
 	if _confirm_left > 0.0:
 		_confirm_left -= delta
 		if _confirm_left <= 0.0:
