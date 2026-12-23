@@ -15,11 +15,11 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 
 | ID | Issue | Why | Where | Basis |
 |---|---|---|---|---|
-| R-1-07 | Any damaging hit refills all dodge charges and clears the lockout; losing window focus also cancels hitstun and invulnerability. | Removes the dodge economy's cost in every fight; Alt-Tab escapes a combo. | `game/player/player.gd:395-406`, `:628-631`, `:656-664` | code, probe |
-| R-5-04 | A caster staggered while airborne (perfect-guarded bolt) leaves the air states, so it stays at its stale height and can attack from there. | Visible broken enemy in a normal P5 + P4 combination. Review: BLOCKER `[owner]`. | `game/enemy/caster/caster.gd:213-219`, `:294-297` | code, probe |
+| R-1-07 | **Fixed in `3e616dd`.** Any damaging hit refills all dodge charges and clears the lockout; losing window focus also cancels hitstun and invulnerability. | Removes the dodge economy's cost in every fight; Alt-Tab escapes a combo. | `game/player/player.gd:395-406`, `:628-631`, `:656-664` | code, probe |
+| R-5-04 | **Fixed in `a990b58`.** A caster staggered while airborne (perfect-guarded bolt) leaves the air states, so it stays at its stale height and can attack from there. | Visible broken enemy in a normal P5 + P4 combination. Review: BLOCKER `[owner]`. | `game/enemy/caster/caster.gd:213-219`, `:294-297` | code, probe |
 | R-9-01 | **Fixed in `54ac4b7`** (campaign map entry: `5fec230`). Lowering Effects from the pause menu does not change the running arena (SSAO, MSAA, fog, contact shadows stay). | The player's performance fix appears to do nothing until the next arena load. | `game/env/arena_environment.gd` (no refresh path), `game/ui/controls_menu.gd:233` | code |
-| R-6-01 | Arrows spawn beyond a wall that is directly in front of the archer (no sweep over the 0.7 m muzzle offset). | Hits through cover (campaign pillars). `[owner]` | `game/weapons/bow/bow_shooter.gd` `_fire` (`origin += flat * muzzle_forward_m`) | code |
-| R-6-02 | Point-blank bow bash damages through cover and at any height. | Same; no sight or vertical test before damage. `[owner]` | `game/weapons/bow/bow_shooter.gd` `_bash` | code |
+| R-6-01 | **Fixed in `dc9847b`.** Arrows spawn beyond a wall that is directly in front of the archer (no sweep over the 0.7 m muzzle offset). | Hits through cover (campaign pillars). `[owner]` | `game/weapons/bow/bow_shooter.gd` `_fire` (`origin += flat * muzzle_forward_m`) | code |
+| R-6-02 | **Fixed in `dc9847b`.** Point-blank bow bash damages through cover and at any height. | Same; no sight or vertical test before damage. `[owner]` | `game/weapons/bow/bow_shooter.gd` `_bash` | code |
 | R-8-02 | **Fixed in `1a3f3bf`.** A skill profile with a non-numeric version makes `load_profile` raise a script error and return null instead of an empty profile. | The skill tree is now the normal path; only a damaged or hand-edited file triggers it. Review: BLOCKER `[owner]`. | `game/progression/skill_tree/skill_profile.gd:184` | code, probe |
 
 ## MINOR
