@@ -100,7 +100,9 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	last_shot["lock"] = _lock_state(locked)
 	last_shot["lead_m"] = lead.length()
 	dir = Vector3(flat.x * cos(pitch), sin(pitch), flat.z * cos(pitch))
-	origin += flat * tuning.muzzle_forward_m
+	# A wall nearer than the muzzle: loose from the chest, so the arrow's own sweep sticks in it.
+	if not _wall_between(origin, origin + flat * tuning.muzzle_forward_m):
+		origin += flat * tuning.muzzle_forward_m
 	var parent := _p.get_parent() if _p.get_parent() != null else _p.get_tree().root
 	var melee: MeleeHitbox = _p.get("melee_hitbox") as MeleeHitbox
 	var attacker_id := melee.attacker_receiver_id if melee != null else 0
@@ -129,7 +131,7 @@ func _bash(action: CombatAction, spec: BowShotSpec, instance: int) -> bool:
 		if c == null or not bool(c.get("alive")) or not bool(c.get("enabled")):
 			continue
 		var d := Vector2(c.global_position.x - motor.global_position.x, c.global_position.z - motor.global_position.z).length()
-		if d < best_d:
+		if d < best_d and _bash_reaches(c):
 			best_d = d
 			best = c
 	if best == null:
@@ -157,6 +159,41 @@ func _bash(action: CombatAction, spec: BowShotSpec, instance: int) -> bool:
 	_p.set("_hit_instance_id", instance)
 	_p.call("_after_hit_events", action, (_p.action_runner as ActionRunner).snapshot(), events)
 	return true
+
+## A live body at melee height (the melee sphere at the player's level touches its hurtbox) with no wall between.
+func _bash_reaches(target: Node3D) -> bool:
+	var motor: CharacterBody3D = _p.motor
+	var receiver := target.get_node_or_null("HitReceiver") as HitReceiver
+	var hurtbox := target.get_node_or_null("Hurtbox") as Hurtbox
+	if receiver == null or not receiver.is_alive() or hurtbox == null:
+		return false
+	var probe := SphereShape3D.new()
+	probe.radius = MeleeHitbox.HITBOX_RADIUS
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = probe
+	params.transform = Transform3D(Basis.IDENTITY, Vector3(hurtbox.global_position.x, motor.global_position.y, hurtbox.global_position.z))
+	params.collision_mask = BowArrow.HURT_MASK
+	params.collide_with_areas = true
+	params.collide_with_bodies = false
+	var level := motor.get_world_3d().direct_space_state.intersect_shape(params, BowArrow.MAX_RESULTS)
+	if not level.any(func(hit: Dictionary) -> bool: return hit["collider"] == hurtbox):
+		return false
+	return not _wall_between(motor.global_position, hurtbox.global_position)
+
+## True when an arena static crosses the segment (enemy bodies share the layer and are skipped).
+func _wall_between(from: Vector3, to: Vector3) -> bool:
+	var space: PhysicsDirectSpaceState3D = _p.motor.get_world_3d().direct_space_state
+	var excluded: Array[RID] = []
+	for attempt in BowArrow.MAX_WORLD_RETRIES:
+		var params := PhysicsRayQueryParameters3D.create(from, to, BowArrow.WORLD_MASK)
+		params.exclude = excluded
+		var result := space.intersect_ray(params)
+		if result.is_empty():
+			return false
+		if result["collider"] is StaticBody3D:
+			return true
+		excluded.append(result["rid"])
+	return false
 
 func _target() -> Node3D:
 	if not bool(_p.get("_target_available")):

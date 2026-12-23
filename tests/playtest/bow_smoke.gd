@@ -106,6 +106,8 @@ func _run() -> void:
 	await _air_volley()
 	await _broken_elite_spread()
 	await _bash()
+	await _near_wall()
+	await _bash_cover_and_height()
 	DirAccess.remove_absolute(CONFIG)
 	print("BOW_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
@@ -329,6 +331,63 @@ func _bash() -> void:
 	_check(g.receiver.hit_count == 1 and is_equal_approx(g.receiver.health, 1000.0 - 4.0), "bash is weak (%.1f)" % g.receiver.health)
 	_check(_arrows().is_empty(), "no arrow from a bash")
 	g.queue_free()
+
+## The weapon switch can drift the body back; the distances below are measured from the origin.
+func _recentre() -> void:
+	_player.motor.global_position = Vector3(0, 0.9, 0)
+	_player.motor.facing = Vector3.FORWARD
+
+func _wall(z: float) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.0, 4.0, 0.1)
+	shape.shape = box
+	body.add_child(shape)
+	_holder.add_child(body)
+	body.global_position = Vector3(0, 2.0, z)
+	return body
+
+## A wall right in front of the archer (inside the muzzle offset, or just past it) stops the arrow.
+func _near_wall() -> void:
+	for z: float in [-0.6, -1.2]:
+		await _fresh()
+		var g := _grunt(Vector3(0, 0, -4.0), 660)
+		_wall(z)
+		_player.set_target_candidates([])
+		await _frames(4)
+		_recentre()
+		_tap(KEY_J)
+		await _frames(30)
+		var arrows := _arrows()
+		var stuck: bool = arrows.size() == 1 and (arrows[0] as BowArrow).stuck_in_world
+		_check(g.receiver.hit_count == 0 and stuck, "wall at z=%.1f stops the arrow (hits=%d stuck=%s)" % [z, g.receiver.hit_count, stuck])
+
+func _bash_cover_and_height() -> void:
+	for row: Array in [["behind a wall", Vector3(0, 0, -1.2), true], ["5 m up", Vector3(0, 5.0, -1.2), false]]:
+		await _fresh()
+		var g := _grunt(row[1], 670)
+		if row[2]:
+			_wall(-0.6)
+		_player.set_target_candidates([g])
+		await _frames(4)
+		_recentre()
+		_tap(KEY_J)
+		await _frames(30)
+		_check(_shooter().bashes == 0 and not bool(_shooter().last_shot.get("bash", true)), "no bash on a target %s" % row[0])
+		if row[2]:
+			_check(g.receiver.hit_count == 0, "cover keeps the target %s unhurt" % row[0])
+	# A dead or unreachable nearer body does not swallow the bash on a clear one.
+	await _fresh()
+	var high := _grunt(Vector3(0, 5.0, -1.0), 671)
+	var clear := _grunt(Vector3(0, 0, -1.3), 672)
+	_player.set_target_candidates([high, clear])
+	await _frames(4)
+	_recentre()
+	_tap(KEY_J)
+	await _frames(30)
+	_check(_shooter().bashes == 1 and clear.receiver.hit_count == 1 and high.receiver.hit_count == 0, "bash picks the reachable target (%d, %d)" % [clear.receiver.hit_count, high.receiver.hit_count])
 
 # Three independently colliding arrows land on the same simulation tick and share an attack ID.
 func _broken_elite_spread() -> void:
