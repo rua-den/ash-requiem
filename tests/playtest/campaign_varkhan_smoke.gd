@@ -23,6 +23,51 @@ func _frames(n: int) -> void:
 	for i in n:
 		await physics_frame
 
+## Highest point of the posed body and crown, CPU-skinned, in metres above the boss origin. The sword and the
+## hands holding it are left out: a raised blade is not part of the body.
+func _posed_top(boss: Node3D, clip: String, fraction: float) -> float:
+	var model: AshEnemyModel = boss.model
+	var skeleton := model.skeleton
+	model.animator.pose_layer.cancel()
+	model.animation_player.play(clip)
+	model.animation_player.seek(model.animation_player.get_animation(clip).length * fraction, true)
+	model.animation_player.pause()
+	skeleton.force_update_all_bone_transforms()
+	var top := -INF
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.skin == null:
+			if String(mi.name).begins_with("CrownTine"):
+				var attach := mi.get_parent() as BoneAttachment3D
+				var xf := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(attach.bone_name)) * mi.transform
+				top = maxf(top, (xf * mi.get_aabb()).end.y)
+			continue
+		var binds: Array[Transform3D] = []
+		var held: Array[bool] = []
+		for b in mi.skin.get_bind_count():
+			var bone := mi.skin.get_bind_bone(b)
+			if bone < 0:
+				bone = skeleton.find_bone(mi.skin.get_bind_name(b))
+			binds.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone) * mi.skin.get_bind_pose(b))
+			var bone_name := skeleton.get_bone_name(bone).get_slice("_", 0)
+			held.append(bone_name in ["hand", "thumb", "index", "middle", "ring", "pinky"])
+		for s in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(s)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / vertices.size()
+			for i in vertices.size():
+				var point := Vector3.ZERO
+				var best := i * per
+				for j in range(i * per, (i + 1) * per):
+					point += (binds[bones[j]] * vertices[i]) * weights[j]
+					if weights[j] > weights[best]:
+						best = j
+				if not held[bones[best]]:
+					top = maxf(top, point.y)
+	return top - boss.global_position.y
+
 func _run() -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
@@ -56,13 +101,25 @@ func _run() -> void:
 	var plate := (boss.model.skeleton as Skeleton3D).find_child("Body",true,false) as MeshInstance3D
 	_check(crown!=null and crown.get_parent() is BoneAttachment3D and crown.global_position.y>3.6 and plate!=null and plate.skin!=null and crown.get_active_material(0) is ShaderMaterial,"crown horns and skinned armor follow animated skeleton and share the death shader")
 	_check(boss.nameplate.text.contains("VARKHAN") and boss.nameplate.visible and boss.nameplate.position.y>4.4 and boss._look.bar.position.y>4.0,"boss name and posture/HP are above the body")
+	var volume := boss.hurtbox.get_node("CollisionShape3D") as CollisionShape3D
+	var capsule := volume.shape as CapsuleShape3D
+	var shape_top: float = volume.global_position.y - boss.global_position.y + capsule.height * 0.5
+	var idle_top := _posed_top(boss, "Idle", 0.0)
+	_check(absf(shape_top - idle_top) <= 0.2, "hurt capsule top %.2f m matches the posed idle model %.2f m" % [shape_top, idle_top])
+	var attack_top := 0.0
+	for spec: Array in AshEnemyAnimator.MELEE_ATTACKS.values():
+		for fraction: float in [0.0, float(spec[1]), float(spec[2])]:
+			attack_top = maxf(attack_top, _posed_top(boss, spec[0], fraction))
+	_check(absf(shape_top - attack_top) <= 0.2, "and the tallest attack pose %.2f m" % attack_top)
+	_check(absf(shape_top - capsule.height) <= 0.01, "hurt capsule bottom rests on the floor")
+	boss.model.reset_pose()
 	var space := stage.get_world_3d().direct_space_state
-	for height in [0.3,0.9,2.65,4.55,6.0]:
+	for height in [0.3,0.9,2.65,3.9,4.55,6.0]:
 		var params := PhysicsRayQueryParameters3D.create(Vector3(-2,height,0),Vector3(2,height,0),16)
 		params.collide_with_areas = true
 		params.collide_with_bodies = false
 		var hit := space.intersect_ray(params)
-		_check((hit.get("collider")==boss.hurtbox) == (height<5.2), "Jolt hurt-volume ray at %.2f m: %s" %[height,"hits" if not hit.is_empty() else "clear"])
+		_check((hit.get("collider")==boss.hurtbox) == (height<shape_top), "Jolt hurt-volume ray at %.2f m: %s" %[height,"hits" if not hit.is_empty() else "clear"])
 	# J is the stock light binding. Feed the input collector, not the hit receiver or an attack callback.
 	var hp_before_key: float = boss.receiver.health
 	for pressed in [true, false]:

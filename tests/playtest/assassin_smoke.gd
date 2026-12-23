@@ -44,6 +44,7 @@ func _run() -> void:
 	_world.add_child(_director)
 	await _frames(2)
 	_test_flank_and_telegraph()
+	_test_cue_look()
 	_test_lunge()
 	_test_retreat_and_punish()
 	_test_token_exits()
@@ -135,6 +136,50 @@ func _test_flank_and_telegraph() -> void:
 		_tick(enemy)
 		ticks += 1
 	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 2, "cue spans the last %.2fs before the blow (%d ticks)" % [Tuning.cue_seconds, cue_ticks])
+	enemy.free()
+
+## The lit look keeps its old moments (windup cue, then the whole strike state) without whitening the body.
+func _test_cue_look() -> void:
+	var enemy := _fresh()
+	var entry: Dictionary = enemy.model.body_materials[0]
+	var material := entry["mat"] as ShaderMaterial
+	var base: Color = entry["base"]
+	var lit_ticks := 0
+	var active_ticks := 0
+	var wrong := 0
+	var tint := 0.0
+	var energy := 0.0
+	for i in 600:
+		_tick(enemy)
+		var expected: bool = enemy.state == AshGrunt.State.ACTIVE \
+			or (enemy.state == AshGrunt.State.WINDUP and bool(enemy.get_threat()["in_cue"]))
+		var lit := is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), Tuning.cue_rim_strength)
+		wrong += 0 if lit == expected else 1
+		if lit:
+			var albedo: Color = material.get_shader_parameter(&"albedo")
+			tint = maxf(tint, maxf(albedo.r - base.r, maxf(albedo.g - base.g, albedo.b - base.b)))
+			energy = maxf(energy, float(material.get_shader_parameter(&"hit_energy")))
+			lit_ticks += 1
+			active_ticks += 1 if enemy.state == AshGrunt.State.ACTIVE else 0
+		if enemy.state == AshGrunt.State.RECOVERY:
+			break
+	_check(wrong == 0 and active_ticks > 0 and lit_ticks > active_ticks, "cue lights on the same ticks (%d, %d of them striking, %d wrong)" % [lit_ticks, active_ticks, wrong])
+	_check(tint <= 0.08 and energy <= 0.15 and energy > 0.0, "lit body stays dark (albedo +%.3f, glow %.2f)" % [tint, energy])
+	_check(is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "recovery restores the rim")
+	enemy.free()
+	enemy = _fresh()
+	_until(enemy, AshGrunt.State.ACTIVE)
+	enemy.receiver.apply_damage(HIT)
+	_tick(enemy)
+	material = enemy.model.body_materials[0]["mat"]
+	_check((material.get_shader_parameter(&"hit_glow") as Color) == Color.WHITE
+		and is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "a hit mid-lunge shows the usual hit flash")
+	enemy.free()
+	enemy = _fresh()
+	_until(enemy, AshGrunt.State.ACTIVE)
+	enemy.reset_for_reuse()
+	material = enemy.model.body_materials[0]["mat"]
+	_check(is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "pooled reuse starts with the resting rim")
 	enemy.free()
 
 func _test_lunge() -> void:

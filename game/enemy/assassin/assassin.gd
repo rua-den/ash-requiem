@@ -19,6 +19,7 @@ var _locked := false
 var _lunge_dir := Vector3.FORWARD
 var _lunge_left := 0.0
 var _lunge_hit_done := false
+var _cue_rim_on := false
 
 func _init() -> void:
 	tuning = preload("res://game/enemy/assassin/assassin_tuning.tres")
@@ -37,6 +38,7 @@ func reset_for_reuse() -> void:
 	super.reset_for_reuse()
 	_clear_moves()
 	_flank_side = 1.0
+	_set_cue_rim(false)
 
 func _clear_moves() -> void:
 	_flank_time = 0.0
@@ -92,6 +94,30 @@ func get_threat() -> Dictionary:
 ## The flash follows the Issen window, so pressing on it is never early.
 func _cue_lit() -> bool:
 	return bool(get_threat()["in_cue"])
+
+## The shared windup cue and strike flash whiten the whole body, which swallowed this dark figure for the length of
+## the lunge. Same moments here, but the body stays dark and a bright rim carries the cue. Hit flash, armor and status
+## tints still come from the presenter.
+func _apply_visuals() -> void:
+	var lit := state == State.ACTIVE or (state == State.WINDUP and _cue_lit())
+	_set_cue_rim(lit)
+	if not lit:
+		super._apply_visuals()
+	elif not _look.mats.is_empty():
+		var t := _t()
+		_look.apply(t.cue_color, t.cue_tint_weight, t.cue_color, t.cue_glow_energy, status, false, false)
+
+func _set_cue_rim(on: bool) -> void:
+	if on == _cue_rim_on or model == null:
+		return
+	_cue_rim_on = on
+	var t := _t()
+	var color := t.cue_color if on else model.rim_color
+	for entry: Dictionary in model.body_materials:
+		var material := entry["mat"] as ShaderMaterial
+		material.set_shader_parameter(&"rim_color", Vector3(color.r, color.g, color.b))
+		material.set_shader_parameter(&"rim_strength", t.cue_rim_strength if on else model.rim_strength)
+		material.set_shader_parameter(&"rim_power", t.cue_rim_power if on else model.rim_power)
 
 ## The lane the lunge sweeps from here: the locked heading once committed, else the current facing.
 func strike_contains(target_position: Vector3) -> bool:
