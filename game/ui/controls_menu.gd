@@ -230,7 +230,9 @@ func _build_visuals(list: Node) -> void:
 	var grid := _grid(_card(list, &"sparkle", "Visuals"), 2)
 	shake_slider = _add_slider(_cell(grid, &"waves", "Camera shake"), GameSettings.shake_percent(), func(v: float) -> void: GameSettings.set_shake_percent(int(v)), 10)
 	var effects_row := _cell(grid, &"sparkle", "Effects")
-	_effects_buttons = _add_segmented(effects_row, GameSettings.EFFECTS_NAMES, func(i: int) -> void: GameSettings.set_effects_level(i))
+	_effects_buttons = _add_segmented(effects_row, GameSettings.EFFECTS_NAMES, func(i: int) -> void:
+		GameSettings.set_effects_level(i)
+		AshArenaEnvironment.refresh_live(get_tree()))
 	_numbers_button = _add_switch(_cell(grid, &"combo", "Damage numbers"), _toggle_numbers)
 
 func _build_display(list: Node) -> void:
