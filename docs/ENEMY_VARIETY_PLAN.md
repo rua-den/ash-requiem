@@ -66,6 +66,8 @@ Mỗi lane là một Sonnet trong một worktree tách từ **nhánh của phiê
 - Endless, 3 seed, wave đạt được khi bật / tắt quái mới: katana 16, 16, 13 / 9, 6, 9; găng 9, 8, 5 / 7, 9, 5; cung 5, 5, 6 / 5, 7, 6. Wave 4 và 7 không phải bức tường; wave 3 (elite đầu tiên) mới là chỗ mất nhiều máu nhất.
 - Quái nổ bị bot giết 32 con, chưa nổ trúng lần nào. Có thể quá hiền, nhưng 3 seed chưa đủ để chỉnh.
 
+Quái mới vào Campaign ở map 3, không đổi roster Veyr: [Garden R01](campaign/garden-r01/PLAN.md).
+
 **Bẫy đã biết**
 - Thu đầu: nhân bản `Skin` rồi mới sửa, làm **sau** khi gộp mesh, nếu không mũ và nón giữ nguyên cỡ. Mắt là mesh riêng. Lính giáo và quái nổ không dùng bộ dáng, nên thông số phải nằm ở `AshEnemyModel`. Không phóng xương `head`, vì clip có khóa tỉ lệ của nó. Mấy điều này đọc từ code, chưa thử.
 - Endless không có `encounter`, nên `ranged_view` không bao giờ được đặt (`playtest_arena.gd:165`). Đặt nó cũng chỉ chặn pháp sư; lính giáo cần kiểm tra riêng. Pháp sư và sát thủ chưa được tạo sẵn trong pool của Endless.
@@ -88,7 +90,6 @@ Smoke của lane, rồi một lần full suite, `validate_project.py`, một `as
 ### Chờ chủ dự án quyết (việc khác vẫn chạy)
 | Việc | Advisor khuyên |
 |---|---|
-| Đưa quái mới vào Campaign: đổi loại 4 con, giữ ID và vị trí. 04a.02 và 05e.01 thành lính giáo, 05d.03 và K.01 thành quái nổ | nên, không cần chờ P7 vì P7 chỉ xét Combat Lab |
 | Cỡ đầu xương, sau khi có ảnh | giữ 1,0 nếu không chọn khác |
 | Varkhan đổi nhịp ở 50% máu | để sau |
 | Thú bốn chân từ gói CC0 bên ngoài; giấy phép và nội dung gói chưa kiểm | chỉ khi vẫn thấy thiếu sau đợt 5 |

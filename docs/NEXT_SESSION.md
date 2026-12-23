@@ -11,7 +11,7 @@ Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file n�
 4. Làm theo mục "Việc kế tiếp".
 
 ## Đang ở đâu
-- P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
+- P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, và Campaign tới hết màn Kagari theo lệnh mới 23/12.
 - Lần kiểm tra cuối (Linux, code `a438370`): test 179/179, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
 
 ## Đợt tối 23/12, đã xong (code game `6a5e513`)
@@ -28,6 +28,7 @@ Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, cò
 - Lính, pháp sư, sát thủ là xương trở lại, nhiều dáng. Elite, lính khiên, lính búa, Varkhan vẫn là người.
 - Hai loại mới, **quái nổ** và **lính giáo**, có trong Endless và ENTER LAB. Trận tính điểm và đội hình Campaign không đổi.
 - Roi: giữ phím tiến khi quái đã sát người không còn đẩy người chơi vào vùng mù (`581aabb`). Varkhan lao thật cạnh tường map 2 không kẹt, không rơi (`e41dea0`).
+- **Map mới tới màn Kagari** (chủ dự án chốt 23/12): [kế hoạch Garden R01](campaign/garden-r01/PLAN.md), có bảng lane và trạng thái. Chạy song song với kế hoạch quái.
 - **Việc kế tiếp: bảng "Kế hoạch dài" trong [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).** Lấy lane đầu tiên chưa xong. Lane tách từ nhánh của phiên, không từ `main`. Lane ghi "đang chạy" mà code không có trên nhánh thì máy cũ đã mất, làm lại. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
 
 ## Cách làm việc chủ dự án đã chốt
