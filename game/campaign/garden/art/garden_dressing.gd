@@ -23,6 +23,8 @@ const SHARE: Array[float] = [0.45, 0.75, 1.0]
 
 ## Bounds of every tall thing placed here (layout space), for the sight check.
 var tall: Array[AABB] = []
+## [Transform3D, Color] of every hanging petal.
+var petals: Array = []
 
 var _art: Node3D
 var _layout: Node3D
@@ -32,7 +34,6 @@ var _rng := RandomNumberGenerator.new()
 var _decks: Array[Dictionary] = []
 var _rails: Array[Dictionary] = []
 var _columns: Array[Vector3] = []
-var _petals: Array = []
 var _drops: Array = []
 var _multimeshes: Array[MultiMesh] = []
 var _mist: MeshInstance3D
@@ -66,7 +67,7 @@ func build() -> void:
 	_colonnade()
 	_scatter()
 	_drift()
-	_multimesh("Petals", _petals, _petal_mesh(), _petal_material())
+	_multimesh("Petals", petals, _petal_mesh(), _petal_material())
 	_multimesh("Droplets", _drops, _drop_mesh(), _drop_material())
 
 
@@ -446,11 +447,12 @@ func _basin(foot: Vector3, size: Vector3) -> void:
 			_look.coping)
 	for index: int in 3:
 		var at: Vector3 = foot + Vector3(0.0, size.y + 0.05, (index - 1) * 2.5)
-		var height: float = 2.0 if index == 1 else 1.35
+		# Kept low: the basin stands inside a fight floor.
+		var height: float = 0.6 if index == 1 else 0.4
 		_stream(at, Vector3(0, sqrt(19.6 * height), 0), sqrt(2.0 * height / 9.8), 0.05, 9)
 		for spoke: int in 6:
 			var turn: float = TAU * spoke / 6.0 + index
-			_stream(at + Vector3.UP * height, Vector3(cos(turn) * 0.95, 0.7, sin(turn) * 0.95), 0.72, 0.022, 9)
+			_stream(at + Vector3.UP * height, Vector3(cos(turn) * 0.95, 0.5, sin(turn) * 0.95), 0.5, 0.022, 9)
 
 
 func _fountain(foot: Vector3, size: Vector3) -> void:
@@ -626,7 +628,7 @@ func _petal(at: Vector3, color: Color) -> void:
 	if _overlaps_floor(box, 0.25) or not clear_of_sight(box):
 		return
 	var turn := Basis.from_euler(Vector3(_rng.randf_range(-1.2, 1.2), _rng.randf_range(0.0, TAU), _rng.randf_range(-1.2, 1.2)))
-	_petals.append([Transform3D(turn.scaled(Vector3.ONE * _rng.randf_range(0.7, 1.25)), at), color])
+	petals.append([Transform3D(turn.scaled(Vector3.ONE * _rng.randf_range(0.7, 1.25)), at), color])
 
 
 # ---- helpers -------------------------------------------------------------------
