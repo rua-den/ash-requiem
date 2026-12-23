@@ -6,7 +6,20 @@ extends Node
 
 const LOG_DIR := "user://playtest_logs"
 const REPO_LOG_DIR := "docs/playtests"
-const REPO_VERIFY_INTERVAL_MS := 1000
+## Rows are buffered and written in one batch this often (and at once for FLUSH_EVENTS), so an abrupt kill loses
+## at most about this much. The repo file is reopened to verify growth only for VERIFY_EVENTS.
+const FLUSH_INTERVAL_MS := 1000
+## Campaign progression rows are rare and mark saved state, so they are written at once too.
+const FLUSH_EVENTS := ["session_start", "session_end", "pause", "player_died", "run_end",
+	"interact", "group_start", "group_clear", "group_retreat", "checkpoint"]
+const VERIFY_EVENTS := ["session_start", "session_end", "pause", "run_end"]
+## At most one `absorb_refused` row per reason in this many ticks; the rest are counted in `suppressed`.
+const REFUSAL_REPEAT_TICKS := 60
+## Ticks to wait for the settlement to report its rewards before `run_end` is written without them.
+const RUN_END_WAIT_TICKS := 30
+const PIPELINE_MONITORS := {"canvas": Performance.PIPELINE_COMPILATIONS_CANVAS, "mesh": Performance.PIPELINE_COMPILATIONS_MESH,
+	"surface": Performance.PIPELINE_COMPILATIONS_SURFACE, "draw": Performance.PIPELINE_COMPILATIONS_DRAW,
+	"specialization": Performance.PIPELINE_COMPILATIONS_SPECIALIZATION}
 ## Only authored gameplay telemetry is eligible for a Git-visible file.
 const REPO_EVENTS := [
 	"session_start", "session_end", "key", "aerial", "hitch", "pause", "resume", "wave_start",
@@ -15,6 +28,7 @@ const REPO_EVENTS := [
 	"dodge_denied", "issen_refused", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
 	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
 	"checkpoint", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
+	"soul_dropped", "soul_expired", "absorb_refused", "run_end",
 ]
 const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name",
 	"key", "physical_keycode", "keycode", "unicode", "device_name", "hardware_id"]
@@ -51,7 +65,22 @@ var _file: FileAccess
 var _repo_file: FileAccess
 var _repo_absolute := ""
 var _repo_expected_bytes := 0
-var _repo_verify_at_ms := 0
+var _repo_pending := PackedByteArray()
+var _flush_at_ms := 0
+## Time this logger itself spent: the current frame window and the one before (Godot's delta lags one frame).
+var _busy_depth := 0
+var _busy_start := 0
+var _busy_usec := 0
+var _prev_busy_usec := 0
+var _frame_ticks := 0
+var _prev_frame_ticks := 0
+var _pipelines: Dictionary = {}
+var _refusals: Dictionary = {}
+var _peak_points := 0.0
+var _peak_rank_index := 0
+var _peak_rank := "D"
+var _finished_tick := -1
+var _run_ended := false
 var _t0_usec := 0
 var _tick := 0
 var _sample_timer := 0.0
@@ -100,7 +129,7 @@ func _ready() -> void:
 	var mode := "training" if arena != null and arena.get("training") else "play"
 	if PlaytestSession.is_campaign():
 		mode = "campaign"
-	var header := {"event": "session_start", "mode": mode,
+	var header := {"event": "session_start", "mode": mode, "session_kind": _session_kind(),
 		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
 		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
 	var fighter := VeyrChapter.FIGHTER_ID if PlaytestSession.is_campaign() else CharacterRegistry.resolve_id(CharacterRegistry.selected())
@@ -113,15 +142,27 @@ func _ready() -> void:
 	var revision := _source_revision()
 	if not revision.is_empty():
 		header["source_head"] = revision
+	_pipelines = _pipeline_counts()
 	_write(header)
 	_live = self
 	for pending in _pending_loads:
 		_write(pending)
 	_pending_loads.clear()
-	if _file != null:
-		_file.flush()
+	flush_now()
 	if _repo_file != null:
 		print("PLAYTEST_REPO_LOG %s" % repo_log_path)
+
+## Mode alone cannot tell The Lab from Endless (both log mode "play"), nor Tutorial from Training.
+static func _session_kind() -> String:
+	if PlaytestSession.is_campaign():
+		return "campaign"
+	if PlaytestSession.tutorial:
+		return "tutorial"
+	if PlaytestSession.is_lab():
+		return "combat_lab"
+	if PlaytestSession.is_training():
+		return "training"
+	return "endless" if PlaytestSession.endless else "lab"
 
 ## Presentation code reports a synchronous asset load so hitches can be matched to it. `ms` is wall time of the load.
 static func note_model_load(model_id: String, ms: float) -> void:
@@ -228,7 +269,33 @@ func _verify_repo_growth() -> void:
 		reader.close()
 	if visible_bytes != _repo_expected_bytes:
 		_stop_repo_log("Recording could not be verified in docs/playtests; check the private raw log.")
-	_repo_verify_at_ms = Time.get_ticks_msec() + REPO_VERIFY_INTERVAL_MS
+
+## Writes the buffered rows of both sinks to disk. `verify` also re-reads the repo file's size.
+func flush_now(verify: bool = true) -> void:
+	_busy_begin()
+	_flush_at_ms = Time.get_ticks_msec() + FLUSH_INTERVAL_MS
+	if _file != null:
+		_file.flush()
+	if _repo_file != null and not _repo_pending.is_empty():
+		var stored := _repo_file.store_buffer(_repo_pending)
+		_repo_expected_bytes += _repo_pending.size()
+		_repo_pending.clear()
+		_repo_file.flush()
+		if not stored or _repo_file.get_error() != OK:
+			_stop_repo_log("Writing stopped in docs/playtests; check the private raw log.")
+	if verify and _repo_file != null:
+		_verify_repo_growth()
+	_busy_end()
+
+func _busy_begin() -> void:
+	if _busy_depth == 0:
+		_busy_start = Time.get_ticks_usec()
+	_busy_depth += 1
+
+func _busy_end() -> void:
+	_busy_depth -= 1
+	if _busy_depth == 0:
+		_busy_usec += Time.get_ticks_usec() - _busy_start
 
 static func _make_repo_log_dir(checkout: String) -> String:
 	var repo := DirAccess.open(checkout)
@@ -373,6 +440,14 @@ func _t() -> float:
 func _write(row: Dictionary) -> void:
 	if _file == null and _repo_file == null:
 		return
+	_busy_begin()
+	_append_row(row)
+	var event := String(row.get("event", ""))
+	if event in FLUSH_EVENTS or Time.get_ticks_msec() >= _flush_at_ms:
+		flush_now(event in VERIFY_EVENTS)
+	_busy_end()
+
+func _append_row(row: Dictionary) -> void:
 	row["t"] = snappedf(_t(), 0.001)
 	row["tick"] = _tick
 	if _file != null:
@@ -382,19 +457,19 @@ func _write(row: Dictionary) -> void:
 	var event := String(row.get("event", ""))
 	if event not in REPO_EVENTS or (event == "key" and String(row.get("action", "")).is_empty()):
 		return
-	var bytes := (JSON.stringify(_safe_export_value(row)) + "\n").to_utf8_buffer()
-	if not _repo_file.store_buffer(bytes):
-		_stop_repo_log("Writing stopped in docs/playtests; check the private raw log.")
-		return
-	_repo_expected_bytes += bytes.size()
-	# Flush each accepted event so ordinary Editor Stop / process termination need not run _exit_tree.
-	_repo_file.flush()
-	if _repo_file.get_error() != OK:
-		_stop_repo_log("Writing stopped in docs/playtests; check the private raw log.")
-	elif event == "session_start" or event == "session_end" or Time.get_ticks_msec() >= _repo_verify_at_ms:
-		_verify_repo_growth()
+	_repo_pending.append_array((JSON.stringify(_safe_export_value(row)) + "\n").to_utf8_buffer())
+
+## Editor Stop takes focus from the game first and then kills it, so write what is buffered right away.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		flush_now(false)
 
 func _input(event: InputEvent) -> void:
+	_busy_begin()
+	_log_key(event)
+	_busy_end()
+
+func _log_key(event: InputEvent) -> void:
 	if not (event is InputEventKey) or event.echo:
 		return
 	var action := ""
@@ -418,21 +493,59 @@ func _input(event: InputEvent) -> void:
 			_stats.actions_pressed[action] = int(_stats.actions_pressed.get(action, 0)) + 1
 
 func _process(delta: float) -> void:
+	_busy_begin()
 	if delta > 0.05 and _t() > 1.0:
-		_stats.hitches += 1
-		_stats.worst_frame_ms = maxf(_stats.worst_frame_ms, delta * 1000.0)
-		_write({"event": "hitch", "frame_ms": snappedf(delta * 1000.0, 0.1), "player_state": _player_state(),
-			"live_grunts": (arena.get("grunts") as Array).size() if arena != null else 0, "kills": int(arena.get("kills")) if arena != null else 0,
-			"spark_pool_misses": AshHitSpark.pool_misses})
+		_log_hitch(delta)
 	var paused := get_tree().paused
 	if paused != _last_paused:
 		_last_paused = paused
 		_write({"event": "pause" if paused else "resume"})
+	if Time.get_ticks_msec() >= _flush_at_ms:
+		flush_now(false)
+	_busy_end()
+	_prev_busy_usec = _busy_usec
+	_busy_usec = 0
+	_prev_frame_ticks = _frame_ticks
+	_frame_ticks = 0
+
+func _log_hitch(delta: float) -> void:
+	_stats.hitches += 1
+	_stats.worst_frame_ms = maxf(_stats.worst_frame_ms, delta * 1000.0)
+	var row := {"event": "hitch", "frame_ms": snappedf(delta * 1000.0, 0.1), "player_state": _player_state(),
+		"live_grunts": (arena.get("grunts") as Array).size() if arena != null else 0, "kills": int(arena.get("kills")) if arena != null else 0,
+		"spark_pool_misses": AshHitSpark.pool_misses,
+		"physics_ticks": _frame_ticks, "prev_physics_ticks": _prev_frame_ticks,
+		"logger_ms": snappedf(float(_prev_busy_usec + _busy_usec + Time.get_ticks_usec() - _busy_start) / 1000.0, 0.01),
+		"proc_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01),
+		"phys_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01),
+		"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))}
+	_add_pipelines(row)
+	_write(row)
+
+static func _pipeline_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for key: String in PIPELINE_MONITORS:
+		counts[key] = int(Performance.get_monitor(PIPELINE_MONITORS[key]))
+	return counts
+
+## `pipelines_new`: shader pipelines compiled since the previous sample or hitch row (at most about 1 s).
+func _add_pipelines(row: Dictionary) -> void:
+	var counts := _pipeline_counts()
+	var fresh: Dictionary = {}
+	for key: String in counts:
+		fresh[key] = counts[key] - int(_pipelines.get(key, 0))
+	_pipelines = counts
+	row["pipelines_new"] = fresh
 
 func _physics_process(delta: float) -> void:
+	_busy_begin()
 	_tick += 1
-	if arena == null:
-		return
+	_frame_ticks += 1
+	if arena != null:
+		_poll_arena(delta)
+	_busy_end()
+
+func _poll_arena(delta: float) -> void:
 	var player: Node = arena.get("player")
 	var wave := int(arena.get("wave"))
 	if wave != _last_wave:
@@ -446,10 +559,48 @@ func _physics_process(delta: float) -> void:
 		_poll_player(player)
 		_watch_move_blocked(player)
 	_poll_grunts()
+	_watch_run_end()
 	_sample_timer += delta
 	if _sample_timer >= SAMPLE_INTERVAL:
 		_sample_timer = 0.0
 		_sample(player)
+
+## `run_end` waits a few ticks after the run finishes so the settlement's rewards are in the summary.
+func _watch_run_end() -> void:
+	var meter: Variant = arena.get("style_meter")
+	if meter != null:
+		_peak_points = maxf(_peak_points, meter.points)
+		if meter.rank_index > _peak_rank_index:
+			_peak_rank_index = meter.rank_index
+			_peak_rank = meter.rank_name()
+	if _run_ended or arena.get("finished") != true:
+		return
+	if _finished_tick < 0:
+		_finished_tick = _tick
+	var summary: Variant = arena.get("_last_summary")
+	var settled: bool = summary is Dictionary and (summary.has("economy") or summary.has("progression_save_failed"))
+	if settled or _tick - _finished_tick >= RUN_END_WAIT_TICKS:
+		_log_run_end()
+
+## Once per session. A run left before it finished has result "unfinished".
+func _log_run_end() -> void:
+	var meter: Variant = arena.get("style_meter") if arena != null else null
+	if _run_ended or meter == null:
+		return
+	_run_ended = true
+	var stats: Variant = arena.get("stats")
+	var summary: Variant = arena.get("_last_summary")
+	var result: Dictionary = summary if summary is Dictionary else {}
+	# The run stats see every style event; the per-tick poll can miss a rank that a hit took away the same tick.
+	if stats != null and stats.best_rank_index > _peak_rank_index:
+		_peak_rank_index = stats.best_rank_index
+		_peak_rank = stats.best_rank
+	var row := {"event": "run_end", "result": result.get("outcome", "unfinished"), "rank": meter.rank_name(),
+		"points": snappedf(meter.points, 0.1), "peak_rank": _peak_rank, "peak_points": snappedf(_peak_points, 0.1),
+		"best_combo": meter.best_combo, "kills": int(arena.get("kills")), "seconds": snappedf(_sim_seconds(), 0.01)}
+	if result.has("economy"):
+		row["rewards"] = result["economy"]
+	_write(row)
 
 func _player_state() -> String:
 	var player: Node = arena.get("player") if arena != null else null
@@ -530,6 +681,9 @@ func _watch_run(player: Node) -> void:
 		souls.absorb_started.connect(_on_absorb_started)
 		souls.absorbed.connect(_on_souls_absorbed)
 		souls.absorb_lost.connect(_on_absorb_lost)
+		souls.soul_dropped.connect(_on_soul_dropped)
+		souls.soul_expired.connect(_on_soul_expired)
+		souls.absorb_refused.connect(_on_absorb_refused)
 	var runner: Variant = arena.get("runner")
 	if runner != null and not runner.wave_cleared.is_connected(_on_wave_cleared):
 		runner.wave_cleared.connect(_on_wave_cleared)
@@ -570,6 +724,31 @@ func _on_souls_absorbed(souls: int, heal: float) -> void:
 func _on_absorb_lost(reason: String) -> void:
 	_write({"event": "absorb_lost", "reason": reason})
 
+func _on_soul_dropped(soul_id: int, value: int, enemy_id: int, live: int) -> void:
+	_write({"event": "soul_dropped", "soul": soul_id, "value": value, "enemy": enemy_id, "live": live})
+
+func _on_soul_expired(soul_id: int, cause: String, live: int) -> void:
+	_write({"event": "soul_expired", "soul": soul_id, "cause": cause, "live": live})
+
+## Mashing the absorb key must not flood the log; the summary keeps the full count per reason.
+func _on_absorb_refused(reason: String) -> void:
+	var totals: Dictionary = _stats.get("absorb_refused", {})
+	totals[reason] = int(totals.get(reason, 0)) + 1
+	_stats["absorb_refused"] = totals
+	var last: Dictionary = _refusals.get(reason, {"tick": -REFUSAL_REPEAT_TICKS, "suppressed": 0})
+	if _tick - int(last["tick"]) < REFUSAL_REPEAT_TICKS:
+		last["suppressed"] = int(last["suppressed"]) + 1
+		_refusals[reason] = last
+		return
+	_refusals[reason] = {"tick": _tick, "suppressed": 0}
+	_write({"event": "absorb_refused", "reason": reason, "player_state": _player_state(), "suppressed": last["suppressed"]})
+
+## Enemy type from its script's file name: grunt, caster, elite, assassin, or a campaign variant.
+static func _enemy_kind(enemy: Node) -> String:
+	var script := enemy.get_script() as Script
+	var kind := script.resource_path.get_file().get_basename() if script != null else ""
+	return kind if not kind.is_empty() and "::" not in script.resource_path else "unknown"
+
 ## Call when an enemy enters play, before it can be hit: its hits and killing blow are then logged as they happen.
 func bind_enemy(enemy: Node) -> void:
 	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _on_enemy_hit):
@@ -579,7 +758,7 @@ func bind_enemy(enemy: Node) -> void:
 	var id := int(enemy.get("stable_id"))
 	if _grunt_states.has(id):
 		return
-	_write({"event": "grunt_spawn", "id": id, "pos": _v(enemy.global_position)})
+	_write({"event": "grunt_spawn", "id": id, "kind": _enemy_kind(enemy), "pos": _v(enemy.global_position)})
 	_grunt_states[id] = ""
 	var receiver: Node = enemy.get_node_or_null("HitReceiver")
 	if receiver != null:
@@ -694,6 +873,7 @@ func _sample(player: Node) -> void:
 	if config != _last_perf_config:
 		row["perf_config"] = config
 		_last_perf_config = config
+	_add_pipelines(row)
 	if player != null and is_instance_valid(player):
 		row["hp"] = player.get("health")
 		row["state"] = _player_state()
@@ -701,8 +881,6 @@ func _sample(player: Node) -> void:
 		if motor != null:
 			row["pos"] = _v(motor.global_position)
 	_write(row)
-	if _file != null:
-		_file.flush()
 
 func _on_player_damaged(result: Dictionary) -> void:
 	var outcome := String(result.get("outcome", ""))
@@ -727,9 +905,9 @@ func _exit_tree() -> void:
 		_live = null
 	if _file == null and _repo_file == null:
 		return
-	_write({"event": "session_end", "summary": _summary()})
+	_log_run_end()
+	_write({"event": "session_end", "summary": _summary()}) # flushes and verifies
 	if _file != null:
-		_file.flush()
 		_file.close()
 		_file = null
 	if _repo_file != null:
