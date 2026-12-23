@@ -61,6 +61,8 @@ func build() -> void:
 		_road_landmarks()
 	if _has("Gate08a"):
 		_terrace_landmarks()
+	if _has("FountainCourt"):
+		_court_landmarks()
 	_colonnade()
 	_scatter()
 	_drift()
@@ -337,6 +339,25 @@ func _terrace_landmarks() -> void:
 	# Water stopped in the air between the shortcut and the dry channel.
 	for z: float in [-43.0, -55.5, -68.0]:
 		_cascade(z)
+
+
+func _court_landmarks() -> void:
+	for index: int in 5:
+		var z: float = -129.0 - index * 4.8
+		_stand(Vector3(-14.0, 5.0, z), 0.75)
+		_art.batch.module(&"stone", PILLAR, _at(Vector3(-14.0, 5.0, z), 0.0, Vector3(0.72, 1.45 if index != 2 else 0.6, 0.72)), _tint)
+		_note(Vector3(-14.0, 5.0, z), 0.5, 3.35, 0.5)
+		if index == 3 or index == 0:
+			_art.batch.box(&"stone", Vector3(-14.0, 8.5, z - 2.4), Vector3(0.8, 0.32, 5.6), _look.coping)
+		_strands(Vector3(-13.5, 7.6, z), Vector3.RIGHT, 1.9, 3)
+	_arch(Vector3(0, 5, -153.8), 0.0, 1.35)
+	_arch(Vector3(-8.6, 5, -152.6), 18.0, 0.9)
+	_arch(Vector3(8.6, 5, -152.6), -18.0, 0.9)
+	for at: Vector3 in [Vector3(-4.6, 5, -151.6), Vector3(4.6, 5, -151.6), Vector3(-13.4, 5, -150.8), Vector3(13.4, 5, -150.8)]:
+		_lantern(at)
+	for at: Vector3 in [Vector3(-6.4, BASE_Y, -155), Vector3(6.6, BASE_Y, -155.5), Vector3(-16, BASE_Y, -154),
+			Vector3(15.5, BASE_Y, -153)]:
+		_tree(at, 5.4 + _rng.randf_range(0.0, 1.2), true)
 
 
 ## Piers under the upper colonnade's columns and what is left of the beams on top of them.
