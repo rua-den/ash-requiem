@@ -15,13 +15,16 @@ Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file n�
 - Lần kiểm tra cuối (Linux, bản gộp tối 23/12): test 176/176, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test bản gộp trên Windows, chưa đo GPU.
 
 ## Đợt tối 23/12, đã xong (code game `6a5e513`)
-Trên nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Không còn việc dở. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
+Trên nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
 - **P4, P5, P6** là PASS theo quyết định của chủ dự án. Phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
 - **Map 2:** tường vô hình trên mọi mép rơi được (`a828830`). Đọc code thì quái không bị tường này chặn; cú lao thật của Varkhan vào tường chưa thử.
 - **Roi:** đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì khoảng 20 giây, vẫn thua 3/3. Quái tự áp sát trong lúc vung thì vẫn có thể lọt vào vùng mù.
 - **Menu chính:** mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
 - **Style:** chuỗi 5 đòn lặp lại bị tính là lặp (`a31a3f0`). Bot 60 trận mỗi luật, bảng trong [báo cáo P6](qa/P6-gate-report.md): spam nhẹ song đao hết chạm S, spam nhẹ katana và roi mất khoảng 30% điểm mỗi phút, đánh đa dạng gần như không đổi. Cung đánh đa dạng bị tính lặp 21% số lần ghi điểm (trước 16%) nhưng không mất điểm; chưa rõ vì sao bị tính lặp.
 - **Kịch bản "đa dạng" trong `style_farming_smoke`** đổi là đúng: bản cũ với katana chỉ lặp 5 đòn mặt đất, chưa từng trúng đòn hất, đòn trên không hay Slam. Ngưỡng của test giữ nguyên.
+
+## Đang làm: quái
+Kế hoạch và trạng thái: [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md). Đợt 1 đang chạy từ tối 23/12.
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
