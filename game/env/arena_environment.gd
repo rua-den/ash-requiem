@@ -15,12 +15,17 @@ const VIGNETTE_SHADER := preload("res://game/vfx/shaders/vignette_grain.gdshader
 const FLAME_SHADER := preload("res://game/vfx/shaders/flame_glow.gdshader")
 
 const HALF := 12.0
+## Arena roots built here; a change of the Effects setting is applied to each of them in place.
+const LIVE_GROUP := &"ash_env_live"
+const PARTICLE_AMOUNT_META := &"ash_base_amount"
+const STONE_KIND_META := &"ash_stone_kind"
 const MOON_DIR_DEG := Vector3(-55, -35, 0)
 
 static var _rng := RandomNumberGenerator.new()
 
 static func build(root: Node3D) -> void:
 	_rng.seed = 20261210
+	root.add_to_group(LIVE_GROUP)
 	if root.is_inside_tree():
 		AshEnvQuality.apply_aa(root.get_viewport())
 	_add_environment(root)
@@ -42,6 +47,48 @@ static func build(root: Node3D) -> void:
 	_add_mist(root)
 	_add_grounding(root)
 	_add_post_fx(root)
+
+## Applies the current quality preset to the viewport and every live arena without rebuilding it. Scenes that
+## were not built here (campaign maps) keep their own environment and lights.
+static func refresh_live(tree: SceneTree) -> void:
+	AshEnvQuality.apply_aa(tree.root)
+	for arena in tree.get_nodes_in_group(LIVE_GROUP):
+		var we := arena.get_node_or_null("ArenaEnvironment") as WorldEnvironment
+		if we != null:
+			_apply_environment_quality(we.environment)
+		var moon := arena.get_node_or_null("Moonlight") as DirectionalLight3D
+		if moon != null:
+			_apply_moon_quality(moon)
+		for node in arena.find_children("*", "GPUParticles3D", true, false):
+			if node.has_meta(PARTICLE_AMOUNT_META):
+				var amount := AshEnvQuality.scaled(int(node.get_meta(PARTICLE_AMOUNT_META)))
+				# assigning restarts the emitter, so leave an unchanged one alone
+				if (node as GPUParticles3D).amount != amount:
+					(node as GPUParticles3D).amount = amount
+		for node in arena.find_children("*", "MeshInstance3D", true, false):
+			var mat := (node as MeshInstance3D).material_override as ShaderMaterial
+			if mat != null and mat.has_meta(STONE_KIND_META):
+				_apply_stone_quality(mat)
+
+static func _apply_environment_quality(env: Environment) -> void:
+	var q := AshEnvQuality.preset()
+	env.glow_enabled = bool(q["glow"])
+	env.ssao_enabled = bool(q["ssao"])
+	env.volumetric_fog_enabled = bool(q["volumetric_fog"])
+
+static func _apply_moon_quality(moon: DirectionalLight3D) -> void:
+	moon.shadow_contact_shadows_allow = bool(AshEnvQuality.preset()["contact_shadows"])
+
+static func _apply_stone_quality(m: ShaderMaterial) -> void:
+	var q := AshEnvQuality.preset()
+	var cracks := float(q["ember_cracks"])
+	match String(m.get_meta(STONE_KIND_META)):
+		"floor":
+			m.set_shader_parameter("crack_glow", 0.55 * cracks)
+			m.set_shader_parameter("seam_glow", 0.5 * cracks)
+			m.set_shader_parameter("relief", float(q["relief"]))
+		"ground":
+			m.set_shader_parameter("crack_glow", 0.7 * cracks)
 
 # ---------------------------------------------------------------- floor / walls
 
@@ -65,9 +112,6 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("puddle_amount", 0.25)
 			m.set_shader_parameter("flatten", 0.1)
 			m.set_shader_parameter("grid_strength", 0.72)
-			m.set_shader_parameter("crack_glow", 0.55 * float(AshEnvQuality.preset()["ember_cracks"]))
-			m.set_shader_parameter("seam_glow", 0.5 * float(AshEnvQuality.preset()["ember_cracks"]))
-			m.set_shader_parameter("relief", float(AshEnvQuality.preset()["relief"]))
 			m.set_shader_parameter("dust_amount", 0.35)
 		"wall":
 			m.set_shader_parameter("tile_size", 0.9)
@@ -83,7 +127,6 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("edge_half", 18.5)
 			m.set_shader_parameter("moss_amount", 0.6)
 			m.set_shader_parameter("puddle_amount", 0.3)
-			m.set_shader_parameter("crack_glow", 0.7 * float(AshEnvQuality.preset()["ember_cracks"]))
 			m.set_shader_parameter("crack_scale", 0.4)
 			m.set_shader_parameter("dust_amount", 0.7)
 		"prop":
@@ -92,6 +135,8 @@ static func make_stone(kind: String) -> ShaderMaterial:
 			m.set_shader_parameter("stone_b", Color(0.21, 0.205, 0.225))
 			m.set_shader_parameter("puddle_amount", 0.0)
 			m.set_shader_parameter("moss_amount", 0.5)
+	m.set_meta(STONE_KIND_META, kind)
+	_apply_stone_quality(m)
 	return m
 
 static func restyle_floor(body: Node) -> void:
@@ -155,7 +200,6 @@ static func _first_mesh(body: Node) -> MeshInstance3D:
 # ---------------------------------------------------------------- environment
 
 static func _add_environment(root: Node3D) -> void:
-	var q := AshEnvQuality.preset()
 	var env := Environment.new()
 	# the sky is a canvas layer drawn behind the 3D world (see _add_sky)
 	env.background_mode = Environment.BG_CANVAS
@@ -165,13 +209,11 @@ static func _add_environment(root: Node3D) -> void:
 	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
-	env.glow_enabled = bool(q["glow"])
 	env.glow_intensity = 0.55
 	env.glow_strength = 0.9
 	env.glow_bloom = 0.015
 	env.glow_hdr_threshold = 1.25  # only flames, embers and glyphs bloom; telegraphs and UI stay crisp
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.ssao_enabled = bool(q["ssao"])
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 2.2
 	env.ssao_power = 1.6
@@ -179,18 +221,15 @@ static func _add_environment(root: Node3D) -> void:
 	env.fog_light_color = Color(0.17, 0.12, 0.12)
 	env.fog_density = 0.004
 	env.fog_sky_affect = 0.0
-	if bool(q["volumetric_fog"]):
-		# light ash-smoke haze: lamps and the ember kicker catch it, the arena stays readable
-		env.volumetric_fog_enabled = true
-		env.volumetric_fog_density = 0.012
-		env.volumetric_fog_albedo = Color(0.55, 0.52, 0.55)
-		env.volumetric_fog_emission = Color(0.05, 0.03, 0.03)
-		env.volumetric_fog_emission_energy = 0.4
-		env.volumetric_fog_length = 40.0
-		env.volumetric_fog_anisotropy = 0.45
-		env.volumetric_fog_ambient_inject = 0.0
-	else:
-		env.volumetric_fog_enabled = false
+	# light ash-smoke haze: lamps and the ember kicker catch it, the arena stays readable
+	env.volumetric_fog_density = 0.012
+	env.volumetric_fog_albedo = Color(0.55, 0.52, 0.55)
+	env.volumetric_fog_emission = Color(0.05, 0.03, 0.03)
+	env.volumetric_fog_emission_energy = 0.4
+	env.volumetric_fog_length = 40.0
+	env.volumetric_fog_anisotropy = 0.45
+	env.volumetric_fog_ambient_inject = 0.0
+	_apply_environment_quality(env)
 	# grade: desaturated ash, firm contrast, cold-blue shadows and ash-gold highlights
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.16
@@ -237,7 +276,7 @@ static func _add_lights(root: Node3D) -> void:
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	moon.directional_shadow_max_distance = 40.0
 	moon.light_volumetric_fog_energy = 1.0
-	moon.shadow_contact_shadows_allow = bool(AshEnvQuality.preset()["contact_shadows"])
+	_apply_moon_quality(moon)
 	root.add_child(moon)
 	# faint crimson-ember kicker from the far side so shadows are not dead flat
 	var fill := DirectionalLight3D.new()
@@ -730,6 +769,7 @@ static func _particles(parent: Node3D, node_name: String, amount: int, lifetime:
 	var p := GPUParticles3D.new()
 	p.name = node_name
 	p.amount = AshEnvQuality.scaled(amount)
+	p.set_meta(PARTICLE_AMOUNT_META, amount)
 	p.lifetime = lifetime
 	p.preprocess = lifetime
 	p.position = at

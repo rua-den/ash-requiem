@@ -41,6 +41,7 @@ func _init(arena: Node3D, stage: int) -> void:
 func build_art() -> void:
 	layout.name = "CampaignMapOne" if _stage == 1 else "CampaignMapTwo"
 	_arena.add_child(layout)
+	AshEnvQuality.apply_aa(_arena.get_viewport())
 	layout.build(_stage)
 	layout.add_child(passages)
 	passages.build(layout, _stage)

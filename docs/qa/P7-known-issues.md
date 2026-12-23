@@ -9,7 +9,7 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | ID | Issue | Why | Where | Basis |
 |---|---|---|---|---|
 | QA-01 | The two cutscene films ship with no source, tool or rights record (picture, voices, music). | Policy sections 1 and 11: unknown material cannot pass P7. | `game/campaign/media/kane_awakening.ogv`, `veyr_intro.ogv`; `game/campaign/README.md:33` records hashes only | `scripts/scan_provenance.py` on the release zip |
-| QA-02 | The shipped notices have no Godot Engine MIT licence text (nor the engine's bundled third-party notices). | Policy section 11 fails P7 on missing notice text; the exe embeds the engine. | `THIRD_PARTY_NOTICES.md` | scan; text search |
+| QA-02 | **Fixed in `e3d917a`.** The shipped notices have no Godot Engine MIT licence text (nor the engine's bundled third-party notices). | Policy section 11 fails P7 on missing notice text; the exe embeds the engine. | `THIRD_PARTY_NOTICES.md` | scan; text search |
 
 ## MAJOR
 
@@ -17,10 +17,10 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 |---|---|---|---|---|
 | R-1-07 | Any damaging hit refills all dodge charges and clears the lockout; losing window focus also cancels hitstun and invulnerability. | Removes the dodge economy's cost in every fight; Alt-Tab escapes a combo. | `game/player/player.gd:395-406`, `:628-631`, `:656-664` | code, probe |
 | R-5-04 | A caster staggered while airborne (perfect-guarded bolt) leaves the air states, so it stays at its stale height and can attack from there. | Visible broken enemy in a normal P5 + P4 combination. Review: BLOCKER `[owner]`. | `game/enemy/caster/caster.gd:213-219`, `:294-297` | code, probe |
-| R-9-01 | Lowering Effects from the pause menu does not change the running arena (SSAO, MSAA, fog, contact shadows stay). | The player's performance fix appears to do nothing until the next arena load. | `game/env/arena_environment.gd` (no refresh path), `game/ui/controls_menu.gd:233` | code |
+| R-9-01 | **Fixed in `54ac4b7`** (campaign map entry: `5fec230`). Lowering Effects from the pause menu does not change the running arena (SSAO, MSAA, fog, contact shadows stay). | The player's performance fix appears to do nothing until the next arena load. | `game/env/arena_environment.gd` (no refresh path), `game/ui/controls_menu.gd:233` | code |
 | R-6-01 | Arrows spawn beyond a wall that is directly in front of the archer (no sweep over the 0.7 m muzzle offset). | Hits through cover (campaign pillars). `[owner]` | `game/weapons/bow/bow_shooter.gd` `_fire` (`origin += flat * muzzle_forward_m`) | code |
 | R-6-02 | Point-blank bow bash damages through cover and at any height. | Same; no sight or vertical test before damage. `[owner]` | `game/weapons/bow/bow_shooter.gd` `_bash` | code |
-| R-8-02 | A skill profile with a non-numeric version makes `load_profile` raise a script error and return null instead of an empty profile. | The skill tree is now the normal path; only a damaged or hand-edited file triggers it. Review: BLOCKER `[owner]`. | `game/progression/skill_tree/skill_profile.gd:184` | code, probe |
+| R-8-02 | **Fixed in `1a3f3bf`.** A skill profile with a non-numeric version makes `load_profile` raise a script error and return null instead of an empty profile. | The skill tree is now the normal path; only a damaged or hand-edited file triggers it. Review: BLOCKER `[owner]`. | `game/progression/skill_tree/skill_profile.gd:184` | code, probe |
 
 ## MINOR
 
@@ -64,7 +64,7 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | R-8-06 | Malformed display values in the settings file raise script errors | `game/settings/game_settings.gd:162`, `:180`, `:190` |
 | R-8-07 | Effects segmented buttons can show a different level from the saved one after keyboard confirm (not re-probed) | `game/ui/controls_menu.gd:476-498` |
 | R-8-08 | A literal J still confirms the loadout picker after rebinding | `game/ui/loadout_picker.gd:781` |
-| R-8-09 | A malformed skill preset can error after the respec | `game/progression/skill_tree/skill_profile.gd` `load_preset` |
+| R-8-09 | **Fixed** (`1a3f3bf`, `bec47d5`): a malformed preset is dropped alone and the file is backed up before the next save. A malformed skill preset can error after the respec | `game/progression/skill_tree/skill_profile.gd` `load_preset` |
 | R-9-02 | Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
 | ST-court | Campaign: three falls in a row at the court's west edge in one owner run (not reproduced) | [STATUS](../STATUS.md) |
@@ -83,8 +83,8 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 
 | ID | Issue | Where |
 |---|---|---|
-| QA-03 | 29 shipped assets are recorded only outside the notices and manifest (12 story plates, 16 terrain modules, 1 blade animation) `[owner]` | scan output |
-| QA-04 | Notices point to `docs/provenance.md`, which does not exist | `THIRD_PARTY_NOTICES.md:10` |
+| QA-03 | **Fixed in `bf11050`.** 29 shipped assets are recorded only outside the notices and manifest (12 story plates, 16 terrain modules, 1 blade animation) `[owner]` | scan output |
+| QA-04 | **Fixed in `bf11050`.** Notices point to `docs/provenance.md`, which does not exist | `THIRD_PARTY_NOTICES.md:10` |
 | R-11-01 | Skill atlases: **no longer shipped** (excluded from both presets, absent from the pack), but still tracked with no record | `export_presets.cfg`, `game/ui/skill_tree/art/` |
 | R-10-02 | Spawn timing smoke has a wall-clock limit and can fail under load | `tests/playtest/perf_enemy_pool_smoke.gd:60` |
 | R-10-04 | Feature catalog describes gauntlet legs as greave-only | `docs/FEATURE_CATALOG.md:254` |

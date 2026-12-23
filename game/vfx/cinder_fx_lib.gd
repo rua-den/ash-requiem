@@ -10,6 +10,8 @@ const TRAIL_SHADER := preload("res://game/vfx/shaders/soul_trail.gdshader")
 const SLASH_SHADER := preload("res://game/vfx/shaders/cinder_slash.gdshader")
 const WRAITH_SHADER := preload("res://game/vfx/shaders/cinder_wraith.gdshader")
 const SOUL_SHADER := preload("res://game/vfx/shaders/soul_glow.gdshader")
+const BOLT_SHADER := preload("res://game/vfx/shaders/bolt_glow.gdshader")
+const BOLT_TRAIL_SHADER := preload("res://game/vfx/shaders/bolt_trail.gdshader")
 const RIBBON_POINTS := 18
 
 static var _noise: ImageTexture
@@ -55,6 +57,12 @@ static func soul_material() -> ShaderMaterial:
 
 static func soul_trail_material() -> ShaderMaterial:
 	return _shader_material(&"soul_trail", TRAIL_SHADER, {&"tear": 0.25, &"hot": 0.35})
+
+static func bolt_material() -> ShaderMaterial:
+	return _shader_material(&"bolt", BOLT_SHADER)
+
+static func bolt_trail_material() -> ShaderMaterial:
+	return _shader_material(&"bolt_trail", BOLT_TRAIL_SHADER, {&"tear": 0.55, &"hot": 0.16})
 
 static func streak_smoke_material() -> ShaderMaterial:
 	return _shader_material(&"streak_smoke", RIBBON_MIX_SHADER, {&"tear": 0.75})
@@ -131,6 +139,29 @@ static func soul_trail_mesh() -> ArrayMesh:
 		mesh = ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
 		_meshes[&"soul_trail"] = mesh
+	return mesh
+
+## The strip every bolt tail shares, deep violet at the tip to bright violet at the head (bolt_trail.gdshader).
+static func bolt_trail_mesh() -> ArrayMesh:
+	var mesh: ArrayMesh = _meshes.get(&"bolt_trail")
+	if mesh == null:
+		var verts := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var colors := PackedColorArray()
+		for i in RIBBON_POINTS:
+			var k := float(i) / float(RIBBON_POINTS - 1)
+			for side in 2:
+				verts.append(Vector3(k, float(side), 0.0))
+				uvs.append(Vector2(k, float(side)))
+				colors.append(Color(Color(0.3, 0.06, 0.7).lerp(Color(0.72, 0.4, 1.0), k * k), minf(k * 1.5, 1.0)))
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		arrays[Mesh.ARRAY_COLOR] = colors
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+		_meshes[&"bolt_trail"] = mesh
 	return mesh
 
 ## Appends one view-facing ribbon surface to `mesh`. points run tail to head; the three arrays match in size.

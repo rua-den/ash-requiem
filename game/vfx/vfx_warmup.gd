@@ -118,7 +118,7 @@ func _warm_weapon_assets() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 
-## Cinder Step burst, soul (idle and in-flight trail), crit reticle and the ward seal (they free/expire on their
+## Cinder Step burst, soul (idle and in-flight trail), crit reticle, ward seal and caster bolt (they free/expire on their
 ## own or with this node). World positions: all of them stay under the floor with this node.
 func _warm_character_vfx() -> void:
 	AshCinderBurst.spawn(self, global_position, global_position + Vector3(1.0, 0.0, 0.0))
@@ -132,6 +132,11 @@ func _warm_character_vfx() -> void:
 	add_child(dummy)
 	AshCritMark.spawn(self, dummy, 0.3)
 	AshWardSeal.spawn(self, Vector3.ZERO, 3.2, 0.4)
+	# The caster's bolt: orb and tail shaders. Physics off so it neither flies nor expires here.
+	var bolt := AshCasterBolt.new()
+	bolt.velocity = Vector3.RIGHT
+	add_child(bolt)
+	bolt.set_physics_process(false)
 
 ## Stone/floor shader (ember cracks + dust variant), the soft additive ember quad and the grade LUT.
 func _warm_env_fx() -> void:
