@@ -64,6 +64,17 @@ No document sets a pass line for the blind Dodge or Guard rows. The contract's w
 3. In a corner, the 11 m centre limit stops True Issen on top of the target (same position). If the player already stands past 11 m and strikes outward, the player does not move and ends facing away from the target.
 4. The chain window counts physics ticks while Issen slow-motion also slows enemy wind-ups, so a follow-up attacker has to be almost at its cue already. Intended?
 
+## Owner logs, 2026-12-23 14:38 and 14:40 (Campaign, Kane, katana)
+
+| | 14:38 | 14:40 |
+|---|---|---|
+| True Issen / refused by dodge rhythm | 1 / 1 | 2 / 0 |
+| Deflect, Chain, Perfect Guard | 0 | 0 |
+| Dodge pressed / denied for no charge | 139 / 25 | 123 / 18 |
+| Souls absorbed / lost, HP healed | 21 / 0, 129 | 11 / 0, 69 |
+
+No absorb was interrupted, so absorbing under attack is still unproven. Two runs by one person do not close P5-F07.
+
 ## Owner manual steps still needed (P5)
 
 - [ ] Mash Light/Heavy/Dodge/Guard for a full Combat Lab run without ever timing anything; record any Issen or Perfect Guard that fired (expected: none).

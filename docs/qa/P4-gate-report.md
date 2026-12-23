@@ -38,6 +38,10 @@ Headless fixed-step simulation. It says nothing about native-window frame pacing
 
 Still not covered by automation: Slam and air routes over ground-height changes (the Lab floor is flat), readability rubric and effects-off comparison by eye, a human exploit attempt, the owner's first-ever Slam on a live build.
 
+## Owner logs, 2026-12-23 14:38 and 14:40 (Campaign, Kane, katana)
+
+Two Campaign runs (162 s and 171 s) at `7d7f4f2`. Launcher started 11 and 10 times, air lights 29 and 31, `air_finisher` 0 and 6. Slam was pressed once and no Slam hit is logged. Neither run is the Training route, so the 20-route sign-off stays open.
+
 ## Owner manual steps still needed (P4)
 
 - [ ] On the 4.8 build, with the Katana and the Gauntlets, perform ground opener -> launcher -> air light x2 -> slam 20 times in a row on a grunt in Combat Lab Training; record successes, any camera loss, and the first failure.

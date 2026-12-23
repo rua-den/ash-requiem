@@ -73,6 +73,20 @@ Asserted: threats (strikes, aims, live bolts) stay within the token limit, no sh
 3. A shot can start off screen (about 1 in 20 here). The contract asks for an indicator, audio cue, camera response or rule; none is tested.
 4. "Regression with presentation disabled" has no global off switch to test against (Effects has Low, Normal, High). Define what "disabled" means.
 
+## Style retune and owner logs, 2026-12-23 afternoon
+
+R-5-06 is fixed: farming protection is keyed by the enemy's `stable_id`, so a pooled enemy no longer inherits the previous life's penalty. `StyleConfig.loop_gain_scale` went from 0.65 to 0.40 in the same change; the tables above were measured with 0.65. Varied / best single button, 20 s per cell (`style_farming_smoke`):
+
+| Weapon | Before | Key fix only | Fix and 0.40 | Light / varied points now |
+|---|---|---|---|---|
+| katana | 1.49 | 1.23 | 1.69 | 404 B / 680 A |
+| gauntlets | 1.43 | 1.10 | 1.51 | 511 A / 769 A |
+| bow | 2.79 | 4.12 | 6.08 | 151 C / 916 S |
+
+Light mashing with gauntlets now peaks at A (it was B) and varied bow play at S (it was B), so Lab payouts that read rank can rise. Not tuned: there is no Lab log yet.
+
+Owner logs (Campaign, Kane, katana): time in rank D / C / B was 62 / 64 / 36 s and 104 / 30 / 37 s, peak rank B in both. Replaying both logs through the new numbers gives no lower score, and the loop scale never triggered. Casters now appear in owner logs (one bolt hit in each run). The first run had no hitch; the second had 15, worst 134 ms, cause not investigated.
+
 ## Owner manual steps still needed (P6)
 
 - [ ] Run Combat Lab three times on the 4.8 packaged exe; record rank, clear time, damage taken, FPS (Show FPS on) and any hitch. Repeat once with Effects Low and once High.

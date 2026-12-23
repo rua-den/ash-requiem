@@ -46,6 +46,10 @@ The entry criterion "P6 is `PASS`" is also not met: the [P4](P4-gate-report.md),
 - The 55 to 91 orphans are the pooled effect nodes. At quit the engine reports leaked RIDs for them (R-4-05); those lines come after play ends and are the only errors.
 - Release exe itself (`run_soak.py --exe`, 150 s): 23 boot-and-quit cycles, 0 bad exits, 0 error lines; one instance idle in the menu held 362.7 to 362.8 MB from 34 s to 150 s.
 
+## Owner logs, 2026-12-23 afternoon
+
+Both new logs are Campaign runs from the editor, so no Lab clear time, rank or restart evidence was added. Damage taken: 54 (grunts 40, bolt 14) and 214 (elites 162, grunt 20, forge hammer 18, bolt 14). The second run ended in a death to the 560 HP elite with 132 HP left on it.
+
 ## Owner manual steps still needed (P7)
 
 - [ ] Time three full Combat Lab runs on the packaged exe (clean user profile); record clear time, rank, FPS with Show FPS on.

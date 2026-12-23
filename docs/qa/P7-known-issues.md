@@ -39,12 +39,13 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | R-3-01 | **Fixed in `7376c8f`.** Hard-lock choice between two nearly equidistant targets depends on roster order | `game/targeting/target_selector.gd:277` |
 | R-3-02 | **Fixed in `b9b00a7`, `83591d8`.** Melee aim assist ignores height and sight that the selector rejects (helps air combat; rarely seen on a flat Lab floor). Review: BLOCKER `[owner]` | `game/player/player_targeting.gd:152-182` |
 | R-3-03 | **Fixed in `9de220d`.** First Issen on equal-time threats follows insertion order and has no on-screen test (the chain path now has both). Review: MAJOR `[owner]` | `game/player/player.gd:1167-1204` |
-| R-5-06 | **Open, needs a Style retune.** Keying by `stable_id` fixes it, but varied play then beats one repeated button by only 1.23x (katana) and 1.10x (gauntlets); `style_farming` requires 1.4x. A pooled enemy inherits the previous life's anti-farming penalty. Review: MAJOR `[owner]` | `game/playtest/arena_style_wiring.gd:63` |
+| R-5-06 | **Fixed in `87655ab`** with a retune (`loop_gain_scale` 0.65 to 0.40; varied play beats one button 1.69x katana, 1.51x gauntlets). A pooled enemy inherits the previous life's anti-farming penalty. Review: MAJOR `[owner]` | `game/playtest/arena_style_wiring.gd:63` |
 | BL-caster-1 | **Fixed in `a357ad1`.** The on-screen test runs only when a shot starts; a dash during wind-up can leave the shooter off screen | `game/enemy/caster/caster.gd:310-320` |
 | BL-caster-2 | **Fixed in `78408a3`.** Casters may jitter at the screen edge at closest zoom (not reproduced) `[owner]` | `game/camera/combat_camera.gd` |
 | BL-assassin | **Fixed in `52ca9f4`.** An assassin killed while its cue is lit keeps the gold rim until it dissolves | `game/enemy/assassin/assassin.gd:101-120` |
 | BL-dodge | **Fixed in `18eddca`.** A True Issen refused by the dodge-rhythm rule gives almost no feedback, also in the tutorial `[owner]` | `game/player/player_dodge_economy.gd:36` |
 | BL-style | Free mixing of only three moves may count as a loop (reasoned, not measured) | `game/style/style_meter.gd` |
+| BL-farm | `StyleMeter._farm` now grows by one small entry per enemy life and move until `reset()` (long Endless runs) | `game/style/style_meter.gd` `_farm_factor` |
 | R-6-03 | **Fixed in `d0c40de`.** Equidistant bash targets depend on roster order | `game/weapons/bow/bow_shooter.gd` `_bash` |
 | R-6-04 | The bow's visual rig owns the authoritative shooter (house rule) | `game/weapons/bow/bow_rig.gd:74` |
 
@@ -69,6 +70,10 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | R-8-08 | **Fixed in `f17fcff`.** A literal J still confirms the loadout picker after rebinding | `game/ui/loadout_picker.gd:781` |
 | R-8-09 | **Fixed** (`1a3f3bf`, `bec47d5`): a malformed preset is dropped alone and the file is backed up before the next save. A malformed skill preset can error after the respec | `game/progression/skill_tree/skill_profile.gd` `load_preset` |
 | R-9-02 | **Fixed in `2f6732e`.** Wind trail on dash attack only for the default blade | `game/vfx/feedback/wind_trail_presenter.gd:8` |
+| BL-cape | The cape seam may move vertices up to 0.8 m and the cloth has no `extra_cull_margin`; it could pop at a screen edge (reasoned, not reproduced) | `game/characters/models/quaternius_armor/armor_cloth.gd` |
+| BL-whip | Armory in-hand view: the chain whip needs a wide frame, so the fighter is 43 to 69 px tall in a 596 px view `[owner]` | `game/ui/armory/armory_stage.gd` |
+| BL-hitch | 15 hitches (worst 134 ms) in the owner Campaign run of 2026-12-23 14:40, none in the run before it (cause unknown) | playtest log |
+| BL-fork | Steady Draw shows the same effect line for Fork A and Fork B although they change different draw levels | `game/ui/skill_tree/skill_tree_screen.gd` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
 | ST-court | Campaign: three falls in a row at the court's west edge in one owner run (not reproduced) | [STATUS](../STATUS.md) |
 
