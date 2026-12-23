@@ -10,6 +10,11 @@ Usage:
 Endless (BOT NUMBERS too), separate from the scored run and its table:
     python3 scripts/run_lab_bot.py --endless                      # katana, gauntlets, bow x seeds 1,2,3 x variety on/off
     python3 scripts/run_lab_bot.py --endless --weapons bow --seeds 1 --variety on --limit 300 --jobs 4
+    python3 scripts/run_lab_bot.py --endless --character kagari   # another fighter (default ronin, Kane)
+    python3 scripts/run_lab_bot.py --endless --start-wave 12      # begins at wave 12, fresh; not a natural run
+    python3 scripts/run_lab_bot.py --escape                       # can Kane / Kagari leave the lancer's and burster's
+                                                                  # strike, by reaction delay (tests/tools/lab_bot/escape_probe.gd)
+Tables across several --endless output folders: python3 tests/tools/lab_bot/endless_report.py <folder>...
 Each run plays at normal health until the bot dies or --limit seconds of simulation pass. It writes
 <out>/endless-table.txt and endless-summary.json (default --out .agent-work/lab-bot-endless/) and exits 1 on the same
 failures as the scored mode. --jobs may go up to 4 here.
@@ -36,6 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = "res://tests/tools/lab_bot/lab_bot.gd"
+ESCAPE_SCRIPT = "res://tests/tools/lab_bot/escape_probe.gd"
 PROTECTED = ("input_settings.cfg", "character.cfg", "loadout.cfg", "skills.cfg", "records.cfg")
 HABITS = ("varied", "normal", "repeat", "repeat_heavy")
 MAX_PARALLEL = 2
@@ -54,7 +60,8 @@ def real_config_state() -> dict[str, tuple[int, int] | None]:
     return {str(p): ((p.stat().st_size, p.stat().st_mtime_ns) if p.exists() else None) for p in paths}
 
 
-def start(job: tuple[str, str, int], godot: str, out: Path, tmp: Path, extra: tuple[str, ...] = ()) -> dict:
+def start(job: tuple[str, str, int], godot: str, out: Path, tmp: Path, extra: tuple[str, ...] = (),
+          script: str = SCRIPT) -> dict:
     weapons, habit, seed = job
     name = f"{weapons}_{habit}_{seed}"
     if extra:
@@ -68,7 +75,7 @@ def start(job: tuple[str, str, int], godot: str, out: Path, tmp: Path, extra: tu
     result.unlink(missing_ok=True)
     log = out / "logs" / f"{name}.log"
     handle = log.open("w", encoding="utf-8")
-    cmd = [godot, "--headless", "--fixed-fps", "60", "--path", str(ROOT), "--script", SCRIPT, "--",
+    cmd = [godot, "--headless", "--fixed-fps", "60", "--path", str(ROOT), "--script", script, "--",
            f"weapons={weapons.replace('+', ',')}", f"habit={habit}", f"seed={seed}", f"out={result}", f"scratch={scratch}", *extra]
     proc = subprocess.Popen(cmd, stdout=handle, stderr=subprocess.STDOUT, cwd=scratch, env=env)
     return {"name": name, "proc": proc, "handle": handle, "log": log, "result": result, "user": user,
@@ -173,7 +180,8 @@ def endless_table(rows: list[dict]) -> str:
 def run_endless(args: argparse.Namespace, godot: str) -> int:
     weapons = [w for w in args.weapons.split(",") if w] if args.weapons else ["katana", "gauntlets", "bow"]
     switches = ["on", "off"] if args.variety == "both" else [args.variety]
-    queue = [((w, "varied", int(s)), ("mode=endless", f"variety={v}", f"limit_s={args.limit}"))
+    queue = [((w, "varied", int(s)), ("mode=endless", f"variety={v}", f"limit_s={args.limit}",
+                                      f"character={args.character}", f"start_wave={args.start_wave}"))
              for s in args.seeds.split(",") for w in weapons for v in switches]
     out = Path(args.out or ROOT / ".agent-work" / "lab-bot-endless").resolve()
     rows, problems = run_jobs(queue, godot, out, args.jobs)
@@ -187,7 +195,24 @@ def run_endless(args: argparse.Namespace, godot: str) -> int:
     return 1 if problems else 0
 
 
-def run_jobs(queue: list, godot: str, out: Path, jobs: int) -> tuple[list[dict], list[str]]:
+def run_escape(args: argparse.Namespace, godot: str) -> int:
+    out = Path(args.out or ROOT / ".agent-work" / "lab-bot-escape").resolve()
+    queue = [((c, "escape", 1), (f"character={c}",)) for c in ("ronin", "kagari")]
+    rows, problems = run_jobs(queue, godot, out, args.jobs, ESCAPE_SCRIPT)
+    lines = ["BOT NUMBERS, NOT HUMAN PLAY. Delay after the windup starts: . escaped, X hit.", ""]
+    for row in sorted(rows, key=lambda r: r["character"], reverse=True):
+        lines.append(f"{row['character']}, delays ms {row['delays_ms']}")
+        for case in row["cases"]:
+            lines.append(f"  {case['enemy']:8} {case['answer']:6} {''.join('X' if hit else '.' for hit in case['hit'])}")
+    text = "\n".join(lines)
+    (out / "escape-table.txt").write_text(text + "\n", encoding="utf-8")
+    print(text)
+    for line in problems[:20]:
+        print("  ", line)
+    return 1 if problems else 0
+
+
+def run_jobs(queue: list, godot: str, out: Path, jobs: int, script: str = SCRIPT) -> tuple[list[dict], list[str]]:
     for folder in ("runs", "logs"):
         (out / folder).mkdir(parents=True, exist_ok=True)
     before = real_config_state()
@@ -199,7 +224,7 @@ def run_jobs(queue: list, godot: str, out: Path, jobs: int) -> tuple[list[dict],
             while queue or running:
                 while queue and len(running) < jobs:
                     job, extra = queue.pop(0)
-                    running.append(start(job, godot, out, Path(tmp), extra))
+                    running.append(start(job, godot, out, Path(tmp), extra, script))
                 for run in list(running):
                     if run["proc"].poll() is None:
                         if time.monotonic() - run["started"] < RUN_TIMEOUT_S:
@@ -210,7 +235,8 @@ def run_jobs(queue: list, godot: str, out: Path, jobs: int) -> tuple[list[dict],
                     problems += bad
                     if row:
                         rows.append(row)
-                        print(f"{run['name']}: {row['outcome']} wave={row['wave_reached']} sim={row['sim_s']}s", flush=True)
+                        if "wave_reached" in row:
+                            print(f"{run['name']}: {row['outcome']} wave={row['wave_reached']} sim={row['sim_s']}s", flush=True)
                 time.sleep(0.5)
         finally:
             for run in running:
@@ -226,6 +252,9 @@ def main() -> int:
     parser.add_argument("--weapons", help="weapon sets always run (default katana,gauntlets; --endless adds bow)")
     parser.add_argument("--endless", action="store_true", help="Endless runs instead of the scored Combat Lab")
     parser.add_argument("--variety", choices=("on", "off", "both"), default="both", help="--endless: newer enemy kinds")
+    parser.add_argument("--character", default="ronin", help="--endless: fighter id (ronin, kagari)")
+    parser.add_argument("--start-wave", type=int, default=1, help="--endless: first wave played (1 = a natural run)")
+    parser.add_argument("--escape", action="store_true", help="the escape-by-reaction-delay probe")
     parser.add_argument("--limit", type=float, default=600.0, help="--endless: simulated seconds per run at most")
     parser.add_argument("--extra", default="katana+gauntlets:varied,twin_blades,chain_whip,bow",
                         help="sets run while --budget lasts; set[:habit]")
@@ -237,6 +266,11 @@ def main() -> int:
     parser.add_argument("--smoke", action="store_true", help="one katana varied run")
     args = parser.parse_args()
     godot = os.environ.get("GODOT_BIN") or shutil.which("godot")
+    if args.escape:
+        if not godot or not 1 <= args.jobs <= 4:
+            print("ERROR: need godot and --jobs 1..4", file=sys.stderr)
+            return 2
+        return run_escape(args, godot)
     if args.endless:
         if not godot or not 1 <= args.jobs <= 4:
             print("ERROR: need godot and --jobs 1..4", file=sys.stderr)
