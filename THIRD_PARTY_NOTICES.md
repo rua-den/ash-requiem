@@ -42,6 +42,15 @@ The PNG files are unmodified in the repository; the game cuts each painting out 
 - `vigil.png`: `e2efc7cd2784c8773ec9d50eb43f2ab26735a3ce3f5f9d1d791e451c9ba7e6f4`
 - `pyre.png`: `d1afae12189486c271d833c177df42d62bd450ea1b5c00d04972b002ae7974de`
 
+## Campaign opening films (made by the project owner)
+
+On 2026-12-23 the project owner confirmed that both films are their own work and that everything used in them is free to use. One was made with ffmpeg code the owner wrote and the other from images rendered with Godot.
+
+- `game/campaign/media/veyr_intro.ogv` (72 s): story illustrations assembled with ffmpeg. SHA-256 `ab9a4b5f9d723b887a424ea3324df5fdb7003b50a6dc7eb27e8862ac1bb91c0a`.
+- `game/campaign/media/kane_awakening.ogv` (22 s): a 3D scene rendered with Godot. SHA-256 `801664b0a6f6b733b76ca3aac980ee99eba3d5fd40f669c3a11500fb57758e95`.
+
+Which film used which method was matched from the picture content of the files. The individual voice and music sources are **not** itemised in the record. This notice makes no CC, open-license, or copyright guarantee claim.
+
 ## Quaternius LowPoly Medieval Weapons (CC0)
 
 Weapon meshes by Quaternius (https://quaternius.com), released under Creative Commons Zero (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. CC0 is stated on both https://quaternius.com/packs/medievalweapons.html and https://opengameart.org/content/lowpoly-medieval-weapons (verified 2026-12-11); the archive itself ships no license file, so `game/weapons/third_party/quaternius_medieval_weapons/PROVENANCE.txt` records that check. Per-file provenance is in `docs/asset_manifest.csv`.

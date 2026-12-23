@@ -4,13 +4,13 @@ Compiled 2026-12-23 against `b1f1a6a` (code identical to `fbd78cb`). Sources: [f
 
 Severity is a **proposal**. `[owner]` marks a row where the level is a judgement call, or differs from the review's; the owner decides. Line numbers are at the revision above. "Code" means read in the source; "probe" means reproduced headless on this revision.
 
-**Update, 2026-12-23 evening (`526329f`):** every MAJOR is fixed. Open: QA-01 (BLOCKER, owner) and the MINOR rows without a "Fixed" mark.
+**Update, 2026-12-23 evening (`526329f`):** every MAJOR is fixed. Open: the MINOR rows without a "Fixed" mark. QA-01 was recorded later the same day.
 
 ## BLOCKER
 
 | ID | Issue | Why | Where | Basis |
 |---|---|---|---|---|
-| QA-01 | The two cutscene films ship with no source, tool or rights record (picture, voices, music). | Policy sections 1 and 11: unknown material cannot pass P7. | `game/campaign/media/kane_awakening.ogv`, `veyr_intro.ogv`; `game/campaign/README.md:33` records hashes only | `scripts/scan_provenance.py` on the release zip |
+| QA-01 | **Recorded on 2026-12-23** from the owner's confirmation (own work, free to use; one made with ffmpeg, one rendered with Godot). Voice and music sources are not itemised. The two cutscene films ship with no source, tool or rights record (picture, voices, music). | Policy sections 1 and 11: unknown material cannot pass P7. | `game/campaign/media/kane_awakening.ogv`, `veyr_intro.ogv`; `game/campaign/README.md:33` records hashes only | `scripts/scan_provenance.py` on the release zip |
 | QA-02 | **Fixed in `e3d917a`.** The shipped notices have no Godot Engine MIT licence text (nor the engine's bundled third-party notices). | Policy section 11 fails P7 on missing notice text; the exe embeds the engine. | `THIRD_PARTY_NOTICES.md` | scan; text search |
 
 ## MAJOR

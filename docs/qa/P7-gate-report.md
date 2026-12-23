@@ -1,6 +1,6 @@
 # P7 — Combat Lab vertical slice: release-candidate report (updated 2026-12-23)
 
-**Verdict: not a PASS.** The candidate builds, boots and survives the soak, but one proposed BLOCKER is open: the two films have no provenance record ([known issues](P7-known-issues.md)), so the provenance scan fails, and the human steps have not been run. Accepting or rejecting it is the owner's decision (P7-F06).
+**Verdict: not a PASS.** The candidate builds, boots and survives the soak, and the two films are now recorded from the owner's confirmation of 2026-12-23 ([known issues](P7-known-issues.md)), but the human steps have not been run. Accepting or rejecting it is the owner's decision (P7-F06).
 
 Candidate: `526329f` (version 0.8.3; later commits change documents only). Release zip `AshRequiem-0.8.3-win64.zip`, SHA-256 `56c77aa8a0b99c71f852d69a1477335f29c3b62cd3bd352d027090c8bfb3980a`, exe 281 MB.
 
@@ -70,7 +70,7 @@ Both new logs are Campaign runs from the editor, so no Lab clear time, rank or r
 - [ ] Do 10 quick restarts (win, defeat, Retry, Main Menu); record any stale enemy, HUD value or input lock.
 - [ ] Unzip on a second Windows machine with no Godot; record launch, keyboard controls, settings after restart.
 - [ ] DEFERRED (at home): physical gamepad proof per P7-F04, with notes or video.
-- [ ] Supply the tool, voice, music and rights record for both films, or drop them from the pack.
+- [x] Rights record for both films: owner confirmation, 2026-12-23 (voice and music sources not itemised).
 - [ ] Confirm or change each proposed severity, then accept or reject AR-CLV1.
 
 ## Per-feature evidence (2026-12-18, kept as history)

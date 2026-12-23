@@ -41,7 +41,7 @@ Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate
 - **Phần vỏ:** Effects đổi ngay trong Pause, cây kỹ năng có sao lưu khi file hỏng, bản phát hành kèm `GODOT_ENGINE_NOTICES.txt`.
 - **Khoảng 32 lỗi nhỏ đã sửa.** Dễ thấy nhất: pháp sư Lab hủy phát bắn khi ra ngoài màn hình, True Issen bị từ chối có báo trên HUD, hỗ trợ ngắm không xoay về quái sau tường, skin chibi đấm đúng tay, vệt gió cho găng, song đao và roi, hoàn tác cài đặt màn hình đúng.
 - **Log chơi** ghi thêm từng đòn trúng kể cả đòn kết liễu, hút hồn, True Issen bị từ chối, rank và thời gian từng wave (`hit_dealt`, `soul_absorbed`, `absorb_lost`, `issen_refused`, `style_rank`, `wave_clear`).
-- Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, còn một lỗi chặn là nguồn hai phim mở đầu.
+- Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, nguồn hai phim mở đầu đã ghi theo xác nhận của chủ dự án ngày 23/12. Đừng hỏi lại.
 
 ## Việc kế tiếp
 Không còn lane, worktree hay tiến trình nào của phiên trước đang chạy. Bài lặp dài gần nhất trên bản build `526329f` sạch: 16 trận Lab, 48 lần restart, Endless tới wave 223, bộ nhớ không tăng dần ([báo cáo P7](qa/P7-gate-report.md)).
@@ -52,8 +52,6 @@ Không còn lane, worktree hay tiến trình nào của phiên trước đang ch
 3. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
 
 **Khi chưa có log:** chỉ còn các dòng MINOR chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Đừng chỉnh số cân bằng khi chưa có log.
-
-**Khi biết nguồn hai phim:** ghi vào `THIRD_PARTY_NOTICES.md` và manifest, build lại, `python scripts/scan_provenance.py <zip>` phải thoát 0. Nếu chủ dự án chọn bỏ phim thì loại khỏi bản phát hành và kiểm tra Campaign vẫn vào được. Không đoán nguồn.
 
 Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.
 
@@ -71,9 +69,7 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
-- Roi Mars trong Armory: nhân vật rất nhỏ vì khung phải chứa cú vung 6 m. Đề xuất kéo gần và cho đầu roi ra ngoài khung.
 - Skill bị khóa ở nhánh Edge hơi tối, có cần sáng hơn không. Tên công cụ đã gen ba tấm tranh skill.
-- Chủ dự án nói đồ trong repo là của mình hoặc đồ free, nhưng chưa nêu riêng hai phim gồm những gì. Nguồn của `veyr_intro.ogv` và `kane_awakening.ogv`: công cụ làm phim, giọng đọc, nhạc, quyền phát hành. Thiếu thì P7 không đạt.
 - Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
 - Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.
 - Hook `C:/GitHooks/commit-msg` xóa dòng `Co-Authored-By: Bifrost`. Chủ dự án bảo bỏ qua, không lách hook.
