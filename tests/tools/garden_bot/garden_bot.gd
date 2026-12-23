@@ -53,6 +53,8 @@ var _detour_side := 1.0
 var _groups: Dictionary = {}
 ## "actor/attempt" -> {group, kind, body, started, delivered, was_active, dead}: one row per enemy that entered a fight.
 var _foes: Dictionary = {}
+## body instance id -> style of the last hit it took.
+var _last_hit: Dictionary = {}
 var _order: Array[String] = []
 var _group := ""
 var _attempt := 0
@@ -282,7 +284,11 @@ func _watch_foes() -> void:
 		var key := "%s/%d" % [actor, attempt]
 		if not _foes.has(key):
 			_foes[key] = {"actor": actor, "attempt": attempt, "group": actor.get_slice(".", 1), "body": enemy,
-				"kind": KINDS.get(_kind(enemy), _kind(enemy)), "started": 0, "delivered": 0, "was_active": false, "dead": false}
+				"kind": KINDS.get(_kind(enemy), _kind(enemy)), "started": 0, "delivered": 0, "was_active": false, "dead": false,
+				"state": "", "spawn_tick": _tick, "lived_ticks": 0, "windup_at": 0.0, "stops": [], "death": ""}
+			_last_hit.erase(enemy.get_instance_id())
+			if enemy.has_signal(&"hit_taken") and not enemy.hit_taken.is_connected(_on_foe_hit):
+				enemy.hit_taken.connect(_on_foe_hit)
 	for row: Dictionary in _foes.values():
 		if not is_instance_valid(row.body):
 			continue
@@ -290,6 +296,7 @@ func _watch_foes() -> void:
 		# A pooled body that has been given to another enemy no longer speaks for this one.
 		if String(body.get_meta(&"garden_actor", "")) != row.actor or int(body.get_meta(&"garden_attempt", -1)) != row.attempt:
 			continue
+		_trace(row, body)
 		var started: Variant = body.get("attacks_started")
 		if started != null:
 			row.started = maxi(row.started, int(started))
@@ -301,6 +308,26 @@ func _watch_foes() -> void:
 				row.delivered += 1
 			row.was_active = active
 		row.dead = bool(row.dead) or bool(body.call("is_dead"))
+
+
+func _on_foe_hit(body: Node, event: Dictionary) -> void:
+	_last_hit[body.get_instance_id()] = String(event.get("style_event", "?"))
+
+
+## Read only. How a telegraphed attack that never landed its blow ended (state it went to, the last hit on the body,
+## how far the windup had got, Kane's distance), and what killed the body.
+func _trace(row: Dictionary, body: Node3D) -> void:
+	var state := String(body.call("get_state_label"))
+	var last: String = _last_hit.get(body.get_instance_id(), "none")
+	if String(row.state).begins_with("windup") and not state.begins_with("windup") and not state.begins_with("active") \
+			and not body.has_meta(AshBurster.SELF_BURST):
+		row.stops.append("%s by %s at %.2f s, %.1f m" % [state, last, row.windup_at, _flat(body.global_position).length()])
+	if state.begins_with("windup"):
+		row.windup_at = body.get("_timer") if body.get("_timer") != null else 0.0
+	if state == "dead" and row.state != "dead":
+		row.death = last
+		row.lived_ticks = _tick - int(row.spawn_tick)
+	row.state = state
 
 
 func _observe() -> void:
@@ -772,11 +799,15 @@ func _foe_rows(group: String) -> Dictionary:
 		if row.group != group:
 			continue
 		if not out.has(row.kind):
-			out[row.kind] = {"fielded": 0, "started": 0, "delivered": 0, "died": 0, "died_silent": 0}
+			out[row.kind] = {"fielded": 0, "started": 0, "delivered": 0, "died": 0, "died_silent": 0, "stops": [],
+				"deaths": []}
 		var sum: Dictionary = out[row.kind]
 		sum["fielded"] += 1
 		sum["started"] += row.started
 		sum["delivered"] += row.delivered
 		sum["died"] += int(row.dead)
 		sum["died_silent"] += int(row.dead and row.started == 0)
+		sum["stops"].append_array(row.stops)
+		if row.dead:
+			sum["deaths"].append("%s after %.1f s%s" % [row.death, row.lived_ticks / 60.0, " silent" if row.started == 0 else ""])
 	return out
