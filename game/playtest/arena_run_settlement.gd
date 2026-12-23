@@ -3,6 +3,9 @@ extends RefCounted
 ## results screen shows and adds the Vow and skill-tree economy lines. It only reads combat state and writes the
 ## summary Dictionary (and, for normal combat, the saved profile); the arena stays the owner of `finished` and `results`.
 
+## The scored encounter whose `cinder_permille` scales the Combat Lab's Cinders.
+const LAB_ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
+
 var _stats: AshRunStats
 var _style: StyleMeter
 var _mastery: MasteryTracker
@@ -100,11 +103,22 @@ func _settle_economy(summary: Dictionary, souls: AshSoulDirector, enemies_alive:
 	var report := _mastery.settle(staged, won, bank_rank, null, VowRun.multiplier())
 	if report.is_empty():
 		return
+	_apply_encounter_payout(report, staged, profile.cinders, won, bank_rank)
 	var target := SkillProfile.config_path
 	if defer_writes:
 		_pending_writes.append(func() -> void: _commit_economy(profile, staged, target, report, summary))
 	else:
 		_commit_economy(profile, staged, target, report, summary)
+
+## Only the scored Combat Lab (not Endless, not Campaign) re-banks its Cinders at the encounter's payout.
+func _apply_encounter_payout(report: Dictionary, staged: SkillProfile, balance_before: int, won: bool, bank_rank: String) -> void:
+	if PlaytestSession.mode != PlaytestSession.Mode.PLAY or PlaytestSession.endless:
+		return
+	var lab := load(LAB_ENCOUNTER_PATH) as AshEncounterDef
+	var bank := CinderBanking.bank(_mastery.absorbed_base_value, won, bank_rank, VowRun.multiplier(), lab.cinder_permille)
+	staged.cinders = balance_before + int(bank["total"])
+	bank["balance"] = staged.cinders
+	report["cinders"] = bank
 
 func _commit_economy(profile: SkillProfile, staged: SkillProfile, target: String, report: Dictionary, summary: Dictionary) -> void:
 	var previous_cinders := profile.cinders

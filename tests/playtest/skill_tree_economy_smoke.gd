@@ -6,6 +6,7 @@ extends SceneTree
 
 const ARENA := "res://game/playtest/playtest_arena.tscn"
 const SOUL_TUNING := "res://game/souls/soul_tuning.tres"
+const LAB_ENCOUNTER := "res://game/playtest/encounter/combat_lab.tres"
 const PROFILE_PATH := "user://iso_skill_economy_profile.cfg"
 const SEED := 4242
 
@@ -34,6 +35,7 @@ func _run() -> void:
 	SkillProfile.config_path = PROFILE_PATH
 	_wipe()
 	_test_banking()
+	_test_lab_payout()
 	_test_tracker_caps()
 	_test_tracker_events()
 	_test_income_ignores_tree()
@@ -58,6 +60,29 @@ func _test_banking() -> void:
 	_check(CinderBanking.bank(40, true, "B")["total"] == 120 and CinderBanking.bank(40, true, "D")["total"] == 120, "other ranks pay x1")
 	_check(CinderBanking.bank(40, false, "S")["total"] == 75, "a loss pays half before the rank multiplier")
 	_check(CinderBanking.bank(10000, true, "S")["total"] == 200 and CinderBanking.RUN_CAP == 200, "one run never banks more than 200")
+
+## The Lab grew from 14 to 44 base soul value; a full win must still pay what the short Lab paid.
+func _test_lab_payout() -> void:
+	const OLD_BASE := 14  # 9 grunts, 2 casters and one elite
+	var tuning := load(SOUL_TUNING) as AshSoulTuning
+	var lab := load(LAB_ENCOUNTER) as AshEncounterDef
+	var full := 0
+	for wave in lab.waves:
+		for group in wave.groups:
+			full += group.count * (tuning.elite_value if group.kind == &"elite" else tuning.grunt_value)
+	for rank: String in ["B", "A", "S"]:
+		var old_total: int = CinderBanking.bank(OLD_BASE, true, rank)["total"]
+		var new_total: int = CinderBanking.bank(full, true, rank, 1.0, lab.cinder_permille)["total"]
+		_check(new_total == old_total, "a full Lab win at rank %s pays the old %d Cinders (%d base banks %d)" % [rank, old_total, full, new_total])
+	var half: int = full / 2
+	var partial: int = CinderBanking.bank(half, false, "B", 1.0, lab.cinder_permille)["total"]
+	_check(partial == 10, "a defeat halfway through banks half of half a win (%d)" % partial)
+	var previous := 0
+	for base in range(full + 1):
+		var loss: int = CinderBanking.bank(base, false, "B", 1.0, lab.cinder_permille)["total"]
+		var won: int = CinderBanking.bank(base, true, "B", 1.0, lab.cinder_permille)["total"]
+		_check(loss >= previous and loss <= won and (base == 0) == (loss == 0), "a defeat at %d base grows with progress, never beats a win, never rounds to nothing" % base)
+		previous = loss
 
 # --- tracker: caps ---------------------------------------------------------------------------------
 
@@ -290,8 +315,11 @@ func _expected_base() -> int:
 	var tuning := load(SOUL_TUNING) as AshSoulTuning
 	return 8 * tuning.grunt_value + tuning.elite_value
 
+func _lab_permille() -> int:
+	return (load(LAB_ENCOUNTER) as AshEncounterDef).cinder_permille
+
 func _test_arena() -> void:
-	var expected_total := int(CinderBanking.bank(_expected_base(), true, "S")["total"])
+	var expected_total := int(CinderBanking.bank(_expected_base(), true, "S", 1.0, _lab_permille())["total"])
 
 	_wipe()
 	var training := await _scripted_run(true, "VICTORY")
@@ -336,7 +364,16 @@ func _test_arena() -> void:
 	_wipe()
 	var loss := await _scripted_run(false, "DEFEAT")
 	var loss_total := int(((loss["economy"] as Dictionary)["cinders"] as Dictionary)["total"])
-	_check(loss_total == int(CinderBanking.bank(_expected_base(), false, "S")["total"]) and loss_total < expected_total, "a defeat banks the reduced amount (%d)" % loss_total)
+	_check(loss_total == int(CinderBanking.bank(_expected_base(), false, "S", 1.0, _lab_permille())["total"]) and loss_total < expected_total, "a defeat banks the reduced amount (%d)" % loss_total)
+
+	# Endless keeps the unscaled income.
+	_wipe()
+	PlaytestSession.endless = true
+	var endless := await _scripted_run(false, "DEFEAT")
+	PlaytestSession.endless = false
+	var endless_bank: Dictionary = (endless["economy"] as Dictionary)["cinders"]
+	_check(int(endless_bank["total"]) == int(CinderBanking.bank(_expected_base(), false, "S")["total"]) and int(endless_bank["encounter_permille"]) == 1000,
+		"Endless banks the same Cinders as before (%s)" % str(endless_bank))
 
 	# Corrupted profile file: falls back to an empty profile, then the run banks into a fresh valid file.
 	var file := FileAccess.open(PROFILE_PATH, FileAccess.WRITE)
@@ -415,12 +452,12 @@ func _test_style_rank_income() -> void:
 	print("STYLE_INCOME_WITNESS stock=%s/%.5f/%s embers=%s/%.5f/%s" % [stock.get("rank"), stock["points"], stock_bank.get("total"), embers.get("rank"), embers["points"], embers_bank.get("total")])
 	_check(stock.get("rank") == "B" and embers.get("rank") == "A" and float(embers["points"]) > float(stock["points"]),
 		"Slow Embers B still preserves visible Style and moves the same run from B to A")
-	_check(stock_bank == CinderBanking.bank(10, true, "B").merged({"balance": 30}) and stock["balance"] == 30,
-		"stock run preserves historical B-rank income, unchanged formula and save")
+	_check(stock_bank == CinderBanking.bank(10, true, "B", 1.0, _lab_permille()).merged({"balance": 9}) and stock["balance"] == 9,
+		"stock run banks the Lab B-rank income (10 base x3 x0.319) and saves it")
 	_check(embers_bank == stock_bank and embers["balance"] == stock["balance"],
 		"identical earned souls and scoring events bank the same Cinders despite Slow Embers B crossing into A")
 	var peaked := await _style_income_run(true, true)
 	var peak_bank: Dictionary = peaked.get("economy", {}).get("cinders", {})
 	_check(peaked.get("rank") == "A" and float(peaked["points"]) < 500.0
-		and peak_bank == CinderBanking.bank(10, true, "A").merged({"balance": 33}) and peaked["balance"] == 33,
+		and peak_bank == CinderBanking.bank(10, true, "A", 1.0, _lab_permille()).merged({"balance": 10}) and peaked["balance"] == 10,
 		"after later decay, the bank still pays for the A peak actually earned without any tree bonus")

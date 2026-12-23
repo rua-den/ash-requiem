@@ -197,6 +197,9 @@ func _show_economy(economy: Dictionary, vows: Array, save_failed: bool) -> void:
 	var cinders_row := HBoxContainer.new()
 	cinders_row.add_theme_constant_override("separation", 10)
 	cinders_row.tooltip_text = "%d souls value x%d" % [int(bank.get("base", 0)), int(bank.get("per_value", 1))]
+	var encounter_permille := int(bank.get("encounter_permille", 1000))
+	if encounter_permille != 1000:
+		cinders_row.tooltip_text += ", Lab payout x%.3f" % (float(encounter_permille) / 1000.0)
 	economy_box.add_child(cinders_row)
 	cinders_row.add_child(ICON.make(&"ember", 30.0, AshUiTheme.GOLD))
 	cinders_row.add_child(_label("CINDERS", 14, AshUiTheme.MUTED, false))

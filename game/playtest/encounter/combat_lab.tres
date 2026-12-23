@@ -188,4 +188,5 @@ groups = Array[ExtResource("3")]([SubResource("g3a"), SubResource("g3b"), SubRes
 [resource]
 script = ExtResource("1")
 id = &"combat_lab"
+cinder_permille = 319
 waves = Array[ExtResource("2")]([SubResource("w1"), SubResource("w2"), SubResource("w3")])
