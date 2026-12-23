@@ -1,6 +1,6 @@
 class_name AshCaster
 extends AshTargetCandidate
-## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), signals a shot, then launches a slow straight ash bolt. Uses its own cooldown and shares the Campaign threat budget.
+## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), signals a shot, then launches a slow straight ash bolt. Uses its own cooldown; in the Campaign and the Combat Lab it also waits for an attack turn.
 ## Public API mirrors AshGrunt so the arena and enemy pool treat both the same.
 
 signal died(caster)
@@ -261,8 +261,15 @@ func _player_position() -> Variant:
 		return null
 	return foot
 
+## Combat Lab rules (turns, on-screen shots). Campaign casters have their own (`veyr_ground`).
+func _gated() -> bool:
+	return not has_meta(&"veyr_ground") and _director != null and _director.ranged_view.is_valid()
+
+func _visible_to_player() -> bool:
+	return not _gated() or bool(_director.ranged_view.call(global_position + Vector3.UP * MUZZLE_HEIGHT))
+
 func _end_attack() -> void:
-	if has_meta(&"veyr_ground") and _director != null:
+	if _director != null:
 		_director.release_token(self)
 	if telegraph != null:
 		telegraph.visible = false
@@ -303,11 +310,14 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.REPOSITION:
 			if live:
+				var seen := _visible_to_player()
 				if not practice_stationary:
-					move = _locomotion(dir, dist, pos) * speed_mult
+					# Off screen it cannot shoot, so it walks back toward the player until it can.
+					move = (_locomotion(dir, dist, pos) if seen else dir * tuning.approach_speed) * speed_mult
 				_face(dir, delta)
-				if _cooldown <= 0.0 and dist <= tuning.attack_max_range:
-					if not has_meta(&"veyr_ground") or _director == null or _director.request_token(self):
+				if seen and _cooldown <= 0.0 and dist <= tuning.attack_max_range:
+					var takes_turns := has_meta(&"veyr_ground") or _gated()
+					if not takes_turns or _director == null or _director.request_token(self):
 						_begin_windup(dir)
 		State.WINDUP:
 			_timer += delta
@@ -395,6 +405,9 @@ func _fire() -> void:
 	if has_meta(&"veyr_ground") and _director != null:
 		_director.release_token(self)
 		_director.reserved_threats += 1
+	elif _gated():
+		_director.release_token(self)
+		_director.track_bolt(last_bolt)
 	bolts_fired += 1
 	last_attack_result = "fired"
 
@@ -536,6 +549,9 @@ func reset_for_reuse() -> void:
 
 ## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
 func park() -> void:
+	# A living caster handed back to the pool (despawn, fall removal) must not keep its attack turn.
+	if is_instance_valid(_director):
+		_director.unregister(self)
 	state = State.DEAD
 	alive = false
 	AshEnemyLifecycle.park(self, hurtbox)

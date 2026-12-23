@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AshEncounterDef" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="AshEncounterDef" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://game/playtest/encounter/encounter_def.gd" id="1"]
 [ext_resource type="Script" path="res://game/playtest/encounter/wave_def.gd" id="2"]
@@ -17,11 +17,35 @@ count = 1
 delay = 1.5
 trigger = 1
 
+[sub_resource type="Resource" id="g1c"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 3
+delay = 1.5
+stagger = 2.0
+trigger = 1
+
+[sub_resource type="Resource" id="g1d"]
+script = ExtResource("3")
+kind = &"caster"
+count = 1
+delay = 1.5
+trigger = 1
+
+[sub_resource type="Resource" id="g1e"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 2
+delay = 2.0
+stagger = 2.0
+trigger = 2
+alive_at_most = 1
+
 [sub_resource type="Resource" id="w1"]
 script = ExtResource("2")
 title = "WAVE 1 - LEARNING"
 intro_delay = 0.5
-groups = Array[ExtResource("3")]([SubResource("g1a"), SubResource("g1b")])
+groups = Array[ExtResource("3")]([SubResource("g1a"), SubResource("g1b"), SubResource("g1c"), SubResource("g1d"), SubResource("g1e")])
 
 [sub_resource type="Resource" id="g2a"]
 script = ExtResource("3")
@@ -40,15 +64,67 @@ stagger = 3.0
 script = ExtResource("3")
 kind = &"grunt"
 count = 2
-delay = 1.0
+delay = 1.5
 stagger = 2.0
+trigger = 2
+alive_at_most = 2
+
+[sub_resource type="Resource" id="g2d"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 3
+delay = 2.0
+stagger = 1.5
 trigger = 1
+
+[sub_resource type="Resource" id="g2e"]
+script = ExtResource("3")
+kind = &"caster"
+count = 1
+delay = 1.5
+trigger = 2
+alive_at_most = 2
+
+[sub_resource type="Resource" id="g2f"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 2
+delay = 1.5
+stagger = 2.0
+trigger = 2
+alive_at_most = 2
+
+[sub_resource type="Resource" id="g2g"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 3
+delay = 2.0
+stagger = 1.5
+trigger = 1
+
+[sub_resource type="Resource" id="g2h"]
+script = ExtResource("3")
+kind = &"caster"
+count = 2
+delay = 1.5
+stagger = 2.0
+trigger = 2
+alive_at_most = 2
+
+[sub_resource type="Resource" id="g2i"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 2
+delay = 1.5
+stagger = 2.0
+trigger = 2
+alive_at_most = 2
 
 [sub_resource type="Resource" id="w2"]
 script = ExtResource("2")
 title = "WAVE 2 - PRESSURE"
 intro_delay = 3.0
-groups = Array[ExtResource("3")]([SubResource("g2a"), SubResource("g2b"), SubResource("g2c")])
+groups = Array[ExtResource("3")]([SubResource("g2a"), SubResource("g2b"), SubResource("g2c"), SubResource("g2d"), SubResource("g2e"), SubResource("g2f"), SubResource("g2g"), SubResource("g2h"), SubResource("g2i")])
 
 [sub_resource type="Resource" id="g3a"]
 script = ExtResource("3")
@@ -62,11 +138,52 @@ count = 2
 delay = 6.0
 stagger = 3.0
 
+[sub_resource type="Resource" id="g3c"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 3
+delay = 2.0
+stagger = 1.5
+trigger = 1
+
+[sub_resource type="Resource" id="g3d"]
+script = ExtResource("3")
+kind = &"caster"
+count = 2
+delay = 1.5
+stagger = 2.0
+trigger = 2
+alive_at_most = 2
+
+[sub_resource type="Resource" id="g3e"]
+script = ExtResource("3")
+kind = &"elite"
+count = 1
+delay = 2.5
+trigger = 1
+
+[sub_resource type="Resource" id="g3f"]
+script = ExtResource("3")
+kind = &"caster"
+count = 1
+delay = 4.0
+trigger = 2
+alive_at_most = 1
+
+[sub_resource type="Resource" id="g3g"]
+script = ExtResource("3")
+kind = &"grunt"
+count = 2
+delay = 4.0
+stagger = 3.0
+trigger = 2
+alive_at_most = 2
+
 [sub_resource type="Resource" id="w3"]
 script = ExtResource("2")
 title = "WAVE 3 - ELITE"
 intro_delay = 3.0
-groups = Array[ExtResource("3")]([SubResource("g3a"), SubResource("g3b")])
+groups = Array[ExtResource("3")]([SubResource("g3a"), SubResource("g3b"), SubResource("g3c"), SubResource("g3d"), SubResource("g3e"), SubResource("g3f"), SubResource("g3g")])
 
 [resource]
 script = ExtResource("1")

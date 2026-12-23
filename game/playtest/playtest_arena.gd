@@ -149,6 +149,8 @@ func _ready() -> void:
 		var director_script := load(DIRECTOR_SCRIPT) as GDScript
 		director = director_script.new()
 		add_child(director)
+		if encounter != null and _campaign_route == null and camera_rig != null:
+			director.set("ranged_view", camera_rig.is_in_logical_viewport)
 	selector = AshTargetSelector.new()
 	add_child(selector)
 	_pool = AshEnemyPool.new(self)

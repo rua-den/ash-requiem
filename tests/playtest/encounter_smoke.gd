@@ -80,21 +80,34 @@ func _test_runner() -> void:
 	var alive := 0
 	var spawned := {}
 	var since_spawn := 0
-	for tick in 60 * 120:
+	var living: Array[StringName] = []
+	var most := {&"all": 0, &"grunt": 0, &"caster": 0, &"elite": 0}
+	var by_wave: Array[Dictionary] = [{}, {}, {}]
+	for tick in 60 * 600:
 		for kind in runner.advance(1.0 / 60.0, alive):
 			spawned[kind] = int(spawned.get(kind, 0)) + 1
+			by_wave[runner.wave_index][kind] = int(by_wave[runner.wave_index].get(kind, 0)) + 1
+			living.append(kind)
 			alive += 1
 			since_spawn = 0
+			most[&"all"] = maxi(most[&"all"], alive)
+			most[kind] = maxi(most[kind], living.count(kind))
 		since_spawn += 1
 		if alive > 0 and since_spawn > 90:
-			alive = 0  # player kills everything 1.5 s after the last spawn
+			living.pop_front()  # player kills the oldest enemy every 1.5 s once nothing new arrives
+			alive -= 1
+			since_spawn = 60
 		if runner.is_done():
 			break
 	_check(started == [0, 1, 2], "waves start in order %s" % str(started))
 	_check(cleared == [0, 1, 2], "waves clear in order %s" % str(cleared))
 	_check(done[0] and runner.is_done(), "completion fires after the last wave")
-	_check(int(spawned.get(&"grunt", 0)) == 9 and int(spawned.get(&"caster", 0)) == 2 and int(spawned.get(&"elite", 0)) == 1,
-		"spawn totals grunt 9 / caster 2 / elite 1 (%s)" % str(spawned))
+	_check(int(spawned.get(&"grunt", 0)) == 29 and int(spawned.get(&"caster", 0)) == 9 and int(spawned.get(&"elite", 0)) == 2,
+		"spawn totals grunt 29 / caster 9 / elite 2 (%s)" % str(spawned))
+	_check(by_wave[0] == {&"grunt": 8, &"caster": 1} and by_wave[1] == {&"grunt": 14, &"caster": 5}
+		and by_wave[2] == {&"grunt": 7, &"caster": 3, &"elite": 2}, "per wave composition: learning, pressure, two elite beats (%s)" % str(by_wave))
+	_check(most[&"all"] <= 5 and most[&"grunt"] <= 5 and most[&"caster"] <= 2 and most[&"elite"] <= 1,
+		"alive stays within the pools (%s)" % str(most))
 	# Previous-down group must not release while something is alive.
 	var r2 := AshEncounterRunner.new(def)
 	for i in 60:
@@ -181,6 +194,7 @@ func _test_full_run() -> void:
 	var arena := _new_arena()
 	await _wait_ready(arena)
 	_check(arena.get("encounter") != null and arena.get("runner") != null, "play mode uses the combat lab encounter")
+	_check((arena.get("director") as AshGruntDirector).ranged_view.is_valid(), "Lab casters take turns and shoot only on screen")
 	var player: Node = arena.get("player")
 	player.damaged.emit({"outcome": "hit", "damage": 12.0})
 	player.damaged.emit({"outcome": "dodge", "damage": 0.0})
@@ -212,10 +226,10 @@ func _test_full_run() -> void:
 	_check(lab.size() == 2 and _count_issen(lab[1], 7, 4, 0)
 		and records.entries(RunRecords.BOARD_ENDLESS) == [_legacy_entry()], "prior v1 Lab and Endless entries are preserved")
 	_check(is_equal_approx(sum["damage_taken"], 12.0), "arena fed damage taken (%.1f)" % sum["damage_taken"])
-	_check(sum["kills"] == 12, "12 kills across three waves (%d)" % sum["kills"])
+	_check(sum["kills"] == 40, "40 kills across three waves (%d)" % sum["kills"])
 	_check(sum["rank"] != "D" and sum["max_combo"] >= 1, "highest style and combo tracked (%s, %d)" % [sum["rank"], sum["max_combo"]])
 	_check(sum["time"] > 5.0, "clear time recorded (%.1f s)" % sum["time"])
-	_check(String(results.rows["kills"].text) == "12", "results screen shows kills")
+	_check(String(results.rows["kills"].text) == "40", "results screen shows kills")
 	arena.queue_free()
 	current_scene = null
 	await _frames(3)
@@ -338,7 +352,7 @@ func _test_caster_fallback() -> void:
 	await _run_to_end(arena, paths)
 	_check(bool(arena.get("finished")), "run completes with the caster scene missing")
 	var sum: Dictionary = arena.get("_last_summary")
-	_check(sum["kills"] == 12, "casters replaced by grunts, still 12 enemies (%d)" % sum["kills"])
+	_check(sum["kills"] == 40, "casters replaced by grunts, still 40 enemies (%d)" % sum["kills"])
 	var ok := true
 	for p in paths.keys():
 		if p != GRUNT_PATH and not String(p).ends_with("elite.tscn"):

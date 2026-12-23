@@ -54,7 +54,7 @@ func advance(delta: float, alive: int) -> Array[StringName]:
 				var gd := g["def"] as AshSpawnGroup
 				if not g["released"]:
 					var ready := gd.trigger == AshSpawnGroup.Trigger.WAVE_START or i == 0 \
-						or (prev_spawned and live == 0)
+						or (prev_spawned and live <= (gd.alive_at_most if gd.trigger == AshSpawnGroup.Trigger.REINFORCE else 0))
 					if ready:
 						g["released"] = true
 						g["timer"] = gd.delay
