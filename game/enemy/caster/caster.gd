@@ -246,7 +246,11 @@ func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
 	goal.y = 0.0
 	_end_attack()
 	_knock_velocity = Vector3.ZERO
-	global_position = Vector3(goal.x, 0.0, goal.z)
+	global_position = Vector3(goal.x, air.height, goal.z)
+	if air.airborne:
+		# Pulled across the air: the air states alone bring the body down.
+		_airborne.knock = Vector3.ZERO
+		return &"yank"
 	state = State.HITSTUN
 	_timer = 0.45
 	return &"yank"

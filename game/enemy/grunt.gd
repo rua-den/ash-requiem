@@ -315,11 +315,7 @@ func _physics_process(delta: float) -> void:
 		move += _knock_velocity
 		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
 	if _yank_time > 0.0:
-		var yank_dt := minf(delta, _yank_time)
-		_yank_time -= yank_dt
-		if _yank_time < 0.0001:
-			_yank_time = 0.0
-		move += _yank_vec / tuning.yank_seconds * (yank_dt / maxf(delta, 0.0001))
+		move += _yank_step(delta)
 	elif not practice_dummy:
 		move += _separation()
 	_move_clamped(move * delta)
@@ -510,7 +506,17 @@ func _air_hit(event: Dictionary, away: Vector3) -> bool:
 	_timer = 0.0
 	return true
 
+## This tick's share of a chain-whip pull, as a velocity.
+func _yank_step(delta: float) -> Vector3:
+	var yank_dt := minf(delta, _yank_time)
+	_yank_time -= yank_dt
+	if _yank_time < 0.0001:
+		_yank_time = 0.0
+	return _yank_vec / tuning.yank_seconds * (yank_dt / maxf(delta, 0.0001))
+
 func _tick_air(delta: float) -> void:
+	if _yank_time > 0.0:
+		_move_clamped(_yank_step(delta) * delta)
 	if state == State.AIRBORNE:
 		if _airborne.fly(self, delta, _move_clamped):
 			state = State.GETUP
@@ -557,6 +563,11 @@ func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
 	_end_attack()
 	_yank_vec = step
 	_yank_time = tuning.yank_seconds
+	if air.airborne:
+		# Pulled across the air: the air states alone bring the body down.
+		_airborne.knock = Vector3.ZERO
+		_knock_velocity = Vector3.ZERO
+		return &"yank"
 	state = State.HITSTUN
 	_timer = maxf(_timer, tuning.yank_stun)
 	_knock_velocity = Vector3.ZERO
