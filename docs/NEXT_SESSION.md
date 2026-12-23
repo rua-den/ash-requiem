@@ -8,6 +8,13 @@ Cập nhật 2026-12-23, tối, cuối phiên cloud. Phiên mới đọc file n�
 3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
 4. Làm theo mục "Việc kế tiếp".
 
+## Phiên local tối 23/12, mốc đã kiểm `ad75b7d`
+Trên `main` local, chưa push. Test 187/187, validator OK, build Windows và mở exe headless sạch (chạy trên Windows), review không có lỗi chặn. Chưa ai chơi tay.
+- **Đã merge:** né đúng tầm cho mọi nhân vật (H), dáng và màu quái (4b), save của Vườn (G2), ba luật và Kagari thử nghiệm (G1), hai map thô và đài phun (G4).
+- **Đang chạy, mỗi lane một worktree trong `.claude/worktrees/`:** G3 nối chương, G6a Chainbearer, G7 boss, lane sửa ghi save lỗi hai lần liền. Trạng thái từng lane nằm ở bảng trong [Garden R01](campaign/garden-r01/PLAN.md). Phiên đứt thì xem commit trong các worktree đó trước khi làm lại.
+- **Sau đó:** G5 khi có G3; 6a khi có chỗ; 5a sau G3.
+- **Chờ chủ dự án:** cỡ đầu xương (đang để 1,0), và có sửa các đòn của găng, song đao bị chặn ở 8 m/s không (`BL-speedcap`). Ảnh ở `.agent-work/previews/`: `enemy-looks-4b`, `garden-g1`, `garden-g4`.
+
 ## Đang ở đâu
 - P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, và Campaign tới hết màn Kagari theo lệnh mới 23/12.
 - Lần kiểm tra cuối (Linux, code `a438370`): test 179/179, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.

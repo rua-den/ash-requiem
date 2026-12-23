@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AshChainbearerTuning" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/enemy/chainbearer/chainbearer_tuning.gd" id="1_tuning"]
+[ext_resource type="Resource" path="res://game/campaign/garden/rules/low_arc_chainbearer.tres" id="2_arc"]
+
+[resource]
+script = ExtResource("1_tuning")
+arc = ExtResource("2_arc")
+max_health = 60.0
+approach_speed = 2.6
+circle_speed = 1.3
+close_timeout = 2.5
+cue_seconds = 0.2
+active_seconds = 0.1
+recovery_seconds = 1.1
+turn_rate = 10.0
+hold_range = 3.0
+sweep_start_range = 2.4
+crowd_range = 1.9
+strike_height = 1.0
+retreat_speed = 2.4
+retreat_seconds = 0.6
+retreat_rest_seconds = 1.8

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AshEnemyLookSet" format=3]
+
+[ext_resource type="Script" path="res://game/enemy/models/looks/enemy_look.gd" id="1"]
+[ext_resource type="Script" path="res://game/enemy/models/looks/enemy_look_set.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb" id="3"]
+
+[sub_resource type="Resource" id="look0"]
+script = ExtResource("1")
+model = ExtResource("3")
+tint = Color(0.4, 0.2, 0.5, 1)
+eye_color = Color(0.62, 0.2, 1, 1)
+model_scale = 1.3
+desaturation = 0.9
+hidden_parts = PackedStringArray("Cloak", "Helmet")
+
+[resource]
+script = ExtResource("2")
+looks = Array[ExtResource("1")]([SubResource("look0")])

@@ -1,10 +1,25 @@
 extends "res://tests/playtest/garden_save_base.gd"
 ## A failed write at every atomic step, and save files that are damaged, newer or half published.
 
+const Store := preload("res://game/campaign/garden/logic/run_store.gd")
+
+## Fails the next `fails` publications the way Godot's Windows rename does: the save is already
+## removed when the move fails.
+class FlakyStore extends Store:
+	var fails: int = 0
+
+	func _publish(staged: String) -> Error:
+		if fails <= 0:
+			return super(staged)
+		fails -= 1
+		DirAccess.remove_absolute(_path)
+		return FAILED
+
 func _run() -> void:
 	_setup("garden_save_failure")
 	_test_every_write()
 	_test_rename_failure()
+	_test_repeated_failures()
 	_test_damaged_files()
 	_test_truncation()
 	_test_interrupted_publication()
@@ -75,6 +90,94 @@ func _test_rename_failure() -> void:
 	_check(not FileAccess.file_exists(run._store._staging_path), "and leaves no staged file to be mistaken for a save")
 	DirAccess.remove_absolute(path)
 	_check(run.start_new(), "publication succeeds once possible")
+
+func _flaky(run: Run) -> FlakyStore:
+	var store := FlakyStore.new(_save_path)
+	run._store = store
+	return store
+
+func _staged() -> Array:
+	return Array(DirAccess.get_files_at("user://")).filter(func(n: String) -> bool:
+		return n.begins_with(_save_path.get_file() + ".") and n.ends_with(".pending"))
+
+## The save is gone and exactly one whole staged copy holds `expected`.
+func _only_staged(expected: Dictionary, label: String) -> void:
+	_check(not FileAccess.file_exists(_save_path), label + ": the save is gone")
+	_check(_staged().size() == 1, "%s: one staged copy (%d)" % [label, _staged().size()])
+	var record: Dictionary = Store.new(_save_path).read()
+	_check(record["error"] == OK and record["state"] == expected, label + ": the newest copy is read")
+
+## Publication fails after the old save is removed, then keeps failing.
+func _test_repeated_failures() -> void:
+	DirAccess.remove_absolute(_save_path)
+	var run: Run = _open()
+	var store := _flaky(run)
+	run.start_new()
+	_clear(run, "07a")
+	_begin(run, "07b")
+	var expected: Dictionary = run._snapshot()
+	expected["soul_credits"]["Garden.07b.01"] = true
+	store.fails = 2
+	_check(not _death(run, "Garden.07b.01"), "the first publication fails")
+	_only_staged(expected, "one failure")
+	# The retry must write beside the only copy, never into it.
+	_check(DirAccess.make_dir_absolute(store._spare_path) == OK, "block the retry's staged write")
+	_check(not _death(run, "Garden.07b.01"), "a retry that cannot be staged fails")
+	_check(store.fails == 1, "it stops at the blocked spare path, before publishing")
+	_only_staged(expected, "a retry that cannot be staged")
+	DirAccess.remove_absolute(store._spare_path)
+	_check(not _death(run, "Garden.07b.01"), "the retry fails too")
+	_only_staged(expected, "two failures")
+
+	var reopened: Run = Run.new(_save_path)
+	var blind := _flaky(reopened)
+	_check(reopened.load_save() == OK and reopened._snapshot() == expected, "a new Run loads the staged copy")
+	_check(DirAccess.make_dir_absolute(blind._staging_path) == OK, "block the next staged write")
+	_check(not reopened.start_new() and reopened._snapshot() == expected, "a write that cannot be staged fails")
+	DirAccess.remove_absolute(blind._staging_path)
+	_only_staged(expected, "a staged write that fails")
+
+	for attempt: int in 6:
+		var again: Run = Run.new(_save_path)
+		var flaky := _flaky(again)
+		_check(again.load_save() == OK and again._snapshot() == expected, "reopening %d" % attempt)
+		flaky.fails = 3
+		for retry: int in 3:
+			_check(not again.start_new(), "failure %d.%d" % [attempt, retry])
+			_check(_staged().size() == 1, "nothing piles up (%d staged)" % _staged().size())
+			_check(Store.new(_save_path).read()["error"] == OK, "a whole copy is always left")
+		# Each failed Replay is now the newest attempted state.
+		expected = Store.new(_save_path).read()["state"]
+		_check(expected["cleared_groups"].is_empty(), "the newest copy is the last attempt")
+
+	_check(run.record_death("Garden.07b.02", run.active_attempt)["accepted"], "a later write succeeds")
+	_check(FileAccess.file_exists(_save_path) and _staged().is_empty(), "and clears the staged copies")
+	_reopen(run, "repeated failures")
+	DirAccess.remove_absolute(_save_path)
+	_test_copy_order()
+
+## Two whole staged copies can share a modification second: the one written later wins.
+func _test_copy_order() -> void:
+	var run: Run = _open()
+	var store := _flaky(run)
+	run.start_new()
+	store.fails = 1
+	_check(not run.start_new(), "a publication fails")
+	var first: String = "user://" + _staged()[0]
+	var older := FileAccess.get_file_as_string(first)
+	var newer_state: Dictionary = Store.new(_save_path).read()["state"].duplicate(true)
+	newer_state["run_id"] = "newer"
+	store.fails = 1
+	_check(store.write(newer_state) != OK, "the next one fails too")
+	var newer := FileAccess.get_file_as_string("user://" + _staged()[0])
+	for names: Array in [[".1.1.pending", ".2.2.pending"], [".2.2.pending", ".1.1.pending"]]:
+		for file_name: String in _staged():
+			DirAccess.remove_absolute("user://" + file_name)
+		_store_text(_save_path + names[0], newer)
+		_store_text(_save_path + names[1], older)
+		_check(Store.new(_save_path).read()["state"]["run_id"] == "newer", "the later copy is read, %s first" % names[0])
+	for file_name: String in _staged():
+		DirAccess.remove_absolute("user://" + file_name)
 
 ## A save that cannot be trusted: nothing loads, nothing is written over it, and it can be set aside.
 func _refused(text: String, label: String) -> void:

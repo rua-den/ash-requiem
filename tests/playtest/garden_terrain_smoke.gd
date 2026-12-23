@@ -13,10 +13,12 @@ const SPAWN_REACH := 11.0
 ## Body centre above the floor, and the radius that must be clear around a marker.
 const CENTER := 0.9
 const RADIUS := 0.35
-const DODGE_SPEED := 8.0
+## The fastest real dodge (the skill tree's 3.6 m cap over 18 ticks), sent as player.gd marks it.
+const DODGE_SPEED := 12.0
 const DODGE_TICKS := 18
 ## The higher of the two player jumps (the air follow-jump), taken from the ground with a running start.
 const JUMP_SPEED := 9.5
+const RUN_START := 8.0
 const BUILDS := {
 	"map 3": {"script": Layout, "map": 3, "paths": ["road", "ledge"]},
 	"map 4": {"script": Layout, "map": 4, "paths": ["approach", "U", "D", "shortcut", "court"]},
@@ -237,7 +239,7 @@ func _check_edges(label: String, least: int) -> void:
 			for jump: bool in [false, true]:
 				await _place(spot)
 				if jump:
-					_motor.velocity = direction * DODGE_SPEED
+					_motor.velocity = direction * RUN_START
 					_motor.air_drift = direction * _motor.locomotion_speed
 					_motor.launch(JUMP_SPEED)
 					for frame: int in range(90):
@@ -246,7 +248,7 @@ func _check_edges(label: String, least: int) -> void:
 							break
 				else:
 					for frame: int in range(DODGE_TICKS):
-						await _step(Vector2.ZERO, {"velocity": direction * DODGE_SPEED, "facing": direction})
+						await _step(Vector2.ZERO, {"velocity": direction * DODGE_SPEED, "facing": direction, "dodge": true})
 					for frame: int in range(4):
 						await _step(Vector2.ZERO)
 				moves += 1
@@ -265,7 +267,7 @@ func _control(label: String) -> void:
 	var spot := Vector3(deck.x1 - 0.6, deck.y0, (deck.z0 + deck.z1) * 0.5)
 	_motor.collision_mask &= ~Layout.PLAYER_FENCE_LAYER
 	await _place(spot)
-	_motor.velocity = Vector3.RIGHT * DODGE_SPEED
+	_motor.velocity = Vector3.RIGHT * RUN_START
 	_motor.air_drift = Vector3.RIGHT * _motor.locomotion_speed
 	_motor.launch(JUMP_SPEED)
 	for frame: int in range(60):
