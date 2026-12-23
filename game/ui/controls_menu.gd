@@ -493,7 +493,12 @@ func _add_segmented(row: HBoxContainer, names: Array[String], on_pick: Callable)
 		b.add_theme_color_override("font_hover_pressed_color", AshUiTheme.INK)
 		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			b.add_theme_stylebox_override(state, _segment_style(state, i, names.size()))
-		b.pressed.connect(on_pick.bind(i))
+		# The lit segment is always the picked one: keyboard confirm emits `pressed` without toggling,
+		# and a toggle button pressed again would switch itself off.
+		b.pressed.connect(func() -> void:
+			on_pick.call(i)
+			for j in buttons.size():
+				buttons[j].set_pressed_no_signal(j == i))
 		group.add_child(b)
 		buttons.append(b)
 		_focusables.append(b)
@@ -602,6 +607,12 @@ func _add_cap(row: Node, width: float, cb: Callable, tip: String) -> Button:
 	row.add_child(b)
 	_focusables.append(b)
 	return b
+
+## Leaving the screen any way (Back, resume, scene change, quit) without Keep reverts.
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()) or what == NOTIFICATION_EXIT_TREE:
+		if is_confirming():
+			_on_revert()
 
 func is_listening() -> bool:
 	return _listening_action != ""
@@ -769,7 +780,8 @@ func _on_apply_display() -> void:
 	GameSettings.set_display(after)
 	var window_changed: bool = before["window_mode"] != after["window_mode"] or (after["window_mode"] == GameSettings.MODE_WINDOWED and before["resolution"] != after["resolution"])
 	if window_changed:
-		_previous_display = before
+		if not is_confirming():
+			_previous_display = before # the last kept settings, not an earlier unkept Apply
 		_confirm_left = CONFIRM_SECONDS
 		_confirm_box.visible = true
 		_update_confirm_text()
@@ -786,7 +798,8 @@ func is_confirming() -> bool:
 func _end_confirm() -> void:
 	_confirm_left = 0.0
 	_confirm_box.visible = false
-	_apply_button.grab_focus()
+	if _apply_button.is_visible_in_tree():
+		_apply_button.grab_focus()
 
 func _on_keep() -> void:
 	_status.text = "Display settings kept"

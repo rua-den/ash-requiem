@@ -49,6 +49,27 @@ func _run() -> void:
 	legacy.save(InputSettings.config_path)
 	checks["legacy fullscreen"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
 
+	# malformed hand-edited values fall back to their defaults without script errors
+	var bad := ConfigFile.new()
+	for key in ["window_mode", "render_scale", "vsync", "max_fps", "show_fps", "screen_shake", "shake_percent", "effects_level", "camera_zoom"]:
+		bad.set_value("game", key, [1, 2])
+	bad.save(InputSettings.config_path)
+	GameSettings.reload()
+	var b := GameSettings.get_display()
+	checks["bad values: display defaults"] = b["window_mode"] == GameSettings.MODE_WINDOWED and is_equal_approx(b["render_scale"], 1.0) and b["vsync"] == true and b["max_fps"] == 60
+	checks["bad values: visual defaults"] = not GameSettings.show_fps_enabled() and GameSettings.shake_percent() == 100 and GameSettings.effects_level() == 1 and is_equal_approx(GameSettings.camera_zoom(), AshCombatCamera.ZOOM_DEFAULT)
+	bad = ConfigFile.new()
+	bad.set_value("game", "fullscreen", "yes")
+	bad.set_value("game", "vsync", "off")
+	bad.save(InputSettings.config_path)
+	checks["bad bool strings"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and GameSettings.vsync_enabled()
+	bad = ConfigFile.new()
+	bad.set_value("game", "window_mode", "2")
+	bad.set_value("game", "max_fps", 120.0)
+	bad.set_value("game", "vsync", 0)
+	bad.save(InputSettings.config_path)
+	checks["numeric forms still load"] = GameSettings.window_mode() == GameSettings.MODE_EXCLUSIVE and GameSettings.max_fps() == 120 and not GameSettings.vsync_enabled()
+
 	# applied to engine / viewport
 	GameSettings.set_display({"window_mode": GameSettings.MODE_WINDOWED, "render_scale": 0.7, "max_fps": 120})
 	checks["viewport scale 0.7"] = is_equal_approx(root.scaling_3d_scale, 0.7)
@@ -74,7 +95,38 @@ func _run() -> void:
 	checks["menu confirm shown"] = menu.is_confirming()
 	menu._on_revert()
 	checks["menu revert"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
-	menu.queue_free()
+	# Applying twice before Keep still rolls back to the last kept settings.
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu._mode_opt.select(GameSettings.MODE_EXCLUSIVE)
+	menu._on_apply_display()
+	menu._on_revert()
+	checks["double apply reverts to kept"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED
+	# Every way of leaving without Keep reverts.
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu.close()
+	checks["close reverts"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
+	menu.open()
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu.visible = false # the pause menu hides the screen directly on resume
+	checks["hide reverts"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
+	menu.open()
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu._process(ControlsMenu.CONFIRM_SECONDS + 1.0)
+	checks["timeout reverts"] = GameSettings.window_mode() == GameSettings.MODE_WINDOWED and not menu.is_confirming()
+	menu._mode_opt.select(GameSettings.MODE_BORDERLESS)
+	menu._on_apply_display()
+	menu._on_keep()
+	menu.close()
+	checks["keep survives close"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
+	menu.open()
+	menu._mode_opt.select(GameSettings.MODE_EXCLUSIVE)
+	menu._on_apply_display()
+	menu.free() # scene change or quit while the countdown runs
+	checks["free reverts"] = GameSettings.window_mode() == GameSettings.MODE_BORDERLESS
 
 	if "--fullscreen" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		GameSettings.set_display({"window_mode": GameSettings.MODE_BORDERLESS, "render_scale": 1.0})

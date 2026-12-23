@@ -18,15 +18,18 @@ func _frames(n: int) -> void:
 		await process_frame
 
 func _start_button() -> void:
+	_pad_button(JOY_BUTTON_START)
+
+func _pad_button(button: JoyButton) -> void:
 	var e := InputEventJoypadButton.new()
-	e.button_index = JOY_BUTTON_START
+	e.button_index = button
 	e.pressed = true
 	Input.parse_input_event(e)
+	var up := e.duplicate() as InputEventJoypadButton
+	up.pressed = false
+	Input.parse_input_event(up)
 
-func _run() -> void:
-	IsolatedUserConfig.begin("pad_pause")
-	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
-	PlaytestSession.intro_seen = true
+func _training_arena() -> Node:
 	var arena: Node = (load(ARENA) as PackedScene).instantiate()
 	root.add_child(arena)
 	current_scene = arena
@@ -35,6 +38,13 @@ func _run() -> void:
 		if bool(arena.get("ready_ok")):
 			break
 	await _frames(10)
+	return arena
+
+func _run() -> void:
+	IsolatedUserConfig.begin("pad_pause")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	PlaytestSession.intro_seen = true
+	var arena: Node = await _training_arena()
 	var pm: Node = arena.pause_menu
 	_check(not pm.is_open() and not paused, "starts unpaused")
 	_start_button()
@@ -48,5 +58,20 @@ func _run() -> void:
 	await _frames(3)
 	_check(not is_instance_valid(pm) or not pm.is_open(), "after death pad Start does not open pause")
 	_check(not is_instance_valid(arena), "after death pad Start restarts the scene (old arena freed)")
+
+	# A remapped Restart button restarts a dead run; Start no longer does once Restart left it.
+	if current_scene != null:
+		current_scene.free()
+	InputSettings.apply_saved()
+	_check(InputSettings.set_pad_binding("restart", JOY_BUTTON_DPAD_DOWN) == "", "pad Restart moved to D-pad down")
+	arena = await _training_arena()
+	arena.set("dead", true)
+	_start_button()
+	await _frames(3)
+	_check(is_instance_valid(arena), "after the remap pad Start does not restart")
+	_pad_button(JOY_BUTTON_DPAD_DOWN)
+	await _frames(3)
+	_check(not is_instance_valid(arena), "after death the remapped pad Restart restarts")
+	InputSettings.reset_to_defaults()
 	print("FAILED: %d" % _failures.size() if not _failures.is_empty() else "ALL PASS")
 	quit(1 if not _failures.is_empty() else 0)
