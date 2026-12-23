@@ -2,6 +2,9 @@ extends SceneTree
 ## Weapon preview: framing after the HAND view, the in-hand moves of every weapon, the player-language card,
 ## equipped comparison, the weapon-slot screen's swap / empty slot, and that previewing writes nothing.
 
+## The skins the owner plays: each is its own model and animator, so the HAND view is checked in them too.
+const OWNER_SKINS := {&"ronin": &"kane_r4_graphite", &"kagari": &"kagari_r34"}
+
 var checks := 0
 var failures: Array[String] = []
 
@@ -145,46 +148,59 @@ func _run() -> void:
 	print("WEAPON_PREVIEW_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
 	quit(1 if not failures.is_empty() else 0)
 
-## Both fighters: over a whole loop of every weapon the camera does not move between moves and the figure stays put.
+## Both fighters in their default and owner skins: over a whole loop of every weapon the camera does not move between
+## moves and the figure stays put.
 func _check_steady(armory: AshArmory) -> void:
 	var config := CharacterRegistry.config_path
 	CharacterRegistry.config_path = "user://weapon_preview_fighter.tmp"
 	for fighter in CharacterRegistry.ids():
+		var def := CharacterRegistry.get_def(fighter)
 		CharacterRegistry.select(fighter)
-		armory.open(AshArmory.Tab.WEAPONS)
-		armory.set_view(AshArmoryStage.View.HAND)
-		var stage := armory.stage
-		for id in WeaponRegistry.available_ids():
-			armory.select(id)
-			await _frames(3)
-			var demo := stage.demo
-			var held := stage.camera.global_transform
-			var moved := 0.0
-			var drift := 0.0
-			var last := demo.move_index
-			for i in 3000:
-				await physics_frame
-				moved = maxf(moved, stage.camera.global_position.distance_to(held.origin))
-				drift = maxf(drift, demo.player.motor.position.distance_to(AshWeaponDemo.HOME))
-				if demo.move_index != last:
-					last = demo.move_index
-					if last == 0:
-						break
-			_check(moved < 0.001, "%s %s: camera holds still over all moves (moved %.3f m)" % [fighter, id, moved])
-			_check(drift < 0.001, "%s %s: figure holds its place (moved %.3f m)" % [fighter, id, drift])
-		await _check_framing(armory, stage)
-		armory.close()
+		for skin: StringName in [def.default_skin, OWNER_SKINS[fighter]]:
+			_check(SkinRegistry.select(def, skin) and SkinRegistry.resolve(def).id == skin, "%s: skin %s selected" % [fighter, skin])
+			armory.open(AshArmory.Tab.WEAPONS)
+			armory.set_view(AshArmoryStage.View.HAND)
+			var stage := armory.stage
+			for id in WeaponRegistry.available_ids():
+				armory.select(id)
+				await _frames(3)
+				var demo := stage.demo
+				var held := stage.camera.global_transform
+				var moved := 0.0
+				var drift := 0.0
+				var last := demo.move_index
+				for i in 3000:
+					await physics_frame
+					moved = maxf(moved, stage.camera.global_position.distance_to(held.origin))
+					drift = maxf(drift, demo.player.motor.position.distance_to(AshWeaponDemo.HOME))
+					if demo.move_index != last:
+						last = demo.move_index
+						if last == 0:
+							break
+				_check(moved < 0.001, "%s %s: camera holds still over all moves (moved %.3f m)" % [skin, id, moved])
+				_check(drift < 0.001, "%s %s: figure holds its place (moved %.3f m)" % [skin, id, drift])
+			await _check_framing(armory, stage, skin)
+			armory.close()
 	DirAccess.remove_absolute(CharacterRegistry.config_path)
 	CharacterRegistry.config_path = config
 
 ## Plays every move of every weapon through once and projects what is actually drawn: nothing may leave the stage.
-func _check_framing(armory: AshArmory, stage: AshArmoryStage) -> void:
+## A skinned mesh keeps its bind-pose box, so the posed bones are projected as well.
+func _check_framing(armory: AshArmory, stage: AshArmoryStage, skin: StringName) -> void:
 	armory.set_view(AshArmoryStage.View.HAND)
 	for id in WeaponRegistry.available_ids():
 		armory.select(id)
 		await _frames(3)
 		var demo := stage.demo
 		var view := Rect2(Vector2.ZERO, Vector2(stage.viewport.size)).grow(2.0)
+		var skeleton := demo.player.get_node("Motor/Body").find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		# Read where the pose layer's blend is applied: after the skeleton's modifiers.
+		var bones := PackedVector3Array()
+		var read := func() -> void:
+			bones.clear()
+			for bone in skeleton.get_bone_count():
+				bones.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin)
+		skeleton.skeleton_updated.connect(read)
 		var worst: Dictionary = {}
 		var seen: Dictionary = {}
 		var last := demo.move_index
@@ -194,7 +210,7 @@ func _check_framing(armory: AshArmory, stage: AshArmoryStage) -> void:
 			await physics_frame
 			var title := String(demo.current_move()["title"])
 			seen[title] = true
-			for point in AshArmoryStage.motion_points(demo.player):
+			for point in AshArmoryStage.motion_points(demo.player) + bones:
 				var at := stage.camera.unproject_position(point)
 				var outside := maxf(maxf(view.position.x - at.x, at.x - view.end.x), maxf(view.position.y - at.y, at.y - view.end.y))
 				if outside > float(worst.get(title, 0.0)):
@@ -204,8 +220,10 @@ func _check_framing(armory: AshArmory, stage: AshArmoryStage) -> void:
 				wrapped = wrapped or last == 0
 				if wrapped and seen.size() == demo.moves.size():
 					break
-		_check(seen.size() == demo.moves.size(), "%s: every move was watched (%d of %d)" % [id, seen.size(), demo.moves.size()])
-		_check(worst.is_empty(), "%s: swings stay in frame (px outside per move: %s)" % [id, worst])
+		skeleton.skeleton_updated.disconnect(read)
+		_check(not bones.is_empty(), "%s %s: posed bones were read" % [skin, id])
+		_check(seen.size() == demo.moves.size(), "%s %s: every move was watched (%d of %d)" % [skin, id, seen.size(), demo.moves.size()])
+		_check(worst.is_empty(), "%s %s: swings stay in frame (px outside per move: %s)" % [skin, id, worst])
 	armory.set_view(AshArmoryStage.View.HAND)
 
 func _texts(node: Node) -> String:
