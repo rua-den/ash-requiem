@@ -49,6 +49,7 @@ func _run() -> void:
 	_test_sweep()
 	_test_shape()
 	_test_crowding()
+	_test_lesson()
 	_test_exits()
 	_test_outcomes()
 	await _test_owner_clock()
@@ -79,6 +80,11 @@ func _fresh(at := Vector3(0, 0, -5), player_at := Vector3(0, 0.9, 0)) -> AshChai
 	_hero.dead = false
 	_hero.on_attack = Callable()
 	return _make(at)
+
+## Past its first sweep: the ordinary body.
+func _taught(enemy: AshChainbearer) -> AshChainbearer:
+	enemy._lesson_owed = false
+	return enemy
 
 func _tick(enemy: AshGrunt, count: int = 1) -> void:
 	for i in count:
@@ -164,7 +170,7 @@ func _test_shape() -> void:
 	enemy.free()
 
 func _test_crowding() -> void:
-	var enemy := _fresh(Vector3(0, 0, -1.6))
+	var enemy := _taught(_fresh(Vector3(0, 0, -1.6)))
 	_tick(enemy, 2)
 	_check(enemy.get_state_label() == "retreat" and _director.attacker_count() == 0 and _arcs() == 0, "crowded, it backs off without sweeping")
 	var ticks := 0
@@ -177,11 +183,49 @@ func _test_crowding() -> void:
 	_tick(enemy, roundi(Tuning.retreat_rest_seconds / DT) - 4)
 	_check(_flat(at, enemy.global_position) < 0.01 and enemy.attacks_started == 0, "then it stands, open to be hit")
 	enemy.free()
-	enemy = _fresh()
+	enemy = _taught(_fresh())
 	_until(enemy, AshGrunt.State.CLOSE)
 	_hero.motor.position = enemy.global_position + Vector3(0, 0.9, 1.5)
 	_tick(enemy)
 	_check(enemy.state == AshGrunt.State.CIRCLE and _director.attacker_count() == 0, "rushed while closing in, it gives the turn back")
+	enemy.free()
+
+## The first sweep of a life is shown whatever the player does with light blows; after it the body is as before.
+func _test_lesson() -> void:
+	var enemy := _fresh(Vector3(0, 0, -1.4)) # hugged, inside the fan's inner edge
+	_tick(enemy, 2)
+	_check(enemy.state == AshGrunt.State.WINDUP and not enemy.is_retreating() and _director.has_token(enemy), "hugged, the first turn still sweeps")
+	_check(not enemy.get_threat()["threatening"], "and the player who stepped in is safe from it")
+	enemy.receiver.apply_damage(HIT)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.WINDUP and _arcs() == 1 and enemy.receiver.health == Tuning.max_health - 5.0,
+		"a light hit hurts but does not stop it")
+	_until(enemy, AshGrunt.State.ACTIVE)
+	_check(enemy.last_attack_result == "miss" and _hero.attacks.is_empty(), "the blow falls, past the hugger")
+	_until(enemy, AshGrunt.State.CIRCLE)
+	_tick(enemy, 2)
+	_check(enemy.is_retreating() and enemy.attacks_started == 1, "shown once, it gives ground to a hugger as before")
+	enemy.free()
+	enemy = _fresh()
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage({"damage": 5.0, "style_event": "heavy"})
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.HITSTUN and _arcs() == 0 and _director.attacker_count() == 0, "a heavy blow still stops the first sweep")
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage(HIT)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.WINDUP, "which is then still owed")
+	_until(enemy, AshGrunt.State.CIRCLE)
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage(HIT)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.HITSTUN and _arcs() == 0, "later sweeps flinch from a light hit")
+	enemy.free()
+	enemy = _fresh(Vector3(0, 0, -1.6))
+	enemy.tuning = Tuning.duplicate()
+	(enemy.tuning as AshChainbearerTuning).first_sweep_forced = false
+	_tick(enemy, 2)
+	_check(enemy.get_state_label() == "retreat" and enemy.attacks_started == 0, "switched off in tuning, no forced sweep")
 	enemy.free()
 
 # ---- interruptions ----------------------------------------------------------
@@ -211,7 +255,7 @@ func _test_exits() -> void:
 	}
 	for phase: int in [AshGrunt.State.WINDUP, AshGrunt.State.ACTIVE, AshGrunt.State.RECOVERY]:
 		for exit_name: String in exits:
-			var enemy := _fresh()
+			var enemy := _taught(_fresh())
 			_until(enemy, phase)
 			var label := "%s during %s" % [exit_name, AshGrunt.State.keys()[phase]]
 			var blows := _hero.attacks.size()
@@ -317,7 +361,7 @@ func _test_pool() -> void:
 		enemy.unpark(Vector3(0, 0, -2.4))
 		enemy.setup(_hero, _director, 10 + life, 11.0)
 		clean = clean and enemy == first and enemy.state == AshGrunt.State.APPROACH and enemy.alive and enemy.receiver.health == Tuning.max_health \
-			and enemy.sweep_arc() == null and not enemy.is_retreating() and enemy._retreat_rest == 0.0 and enemy._cue_in_reach == -1 \
+			and enemy.sweep_arc() == null and enemy._lesson_owed and not enemy.is_retreating() and enemy._retreat_rest == 0.0 and enemy._cue_in_reach == -1 \
 			and enemy.attacks_started == 0 and not enemy._has_token and not enemy.telegraph.visible and enemy.status.speed_scale() == 1.0 and _arcs() == 0
 		if life == 1:
 			nodes = enemy.find_children("*", "", true, false).size()
