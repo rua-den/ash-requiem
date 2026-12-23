@@ -186,6 +186,7 @@ var _dash_lock_until := 0
 var _lunge_instance := -1
 var _lunge_dir := Vector3.ZERO
 var _lunge_speed := 0.0
+var _reach_hold_instance := -1  # grapple whose target started inside the arc start: no steering toward it
 var _issen_left := 0
 var _issen_total := 0
 var _issen_kind := ""
@@ -506,6 +507,7 @@ func _facing_for_instance(action: CombatAction, snapshot: Dictionary) -> Vector3
 
 func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) -> Vector3:
 	_lunge_speed = 0.0
+	_reach_hold_instance = -1
 	if action == null or action.action_id == _dash_id() or action.movement_distance_m > 0.0:
 		return raw
 	var aim := _targeting.melee_aim(motor.global_position, raw)
@@ -516,12 +518,16 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 	var weapon := _def()
 	if weapon != null:
 		lunge *= weapon.lunge_scale
+	var grapple := aim.has_target and weapon != null and weapon.grapple_action_ids.has(action.action_id)
+	if grapple and aim.target_distance <= action.arc_min_distance:
+		_reach_hold_instance = instance
+		_lunge_dir = aim.facing
 	if lunge > 0.0 and not aim.lunge_blocked:
 		_lunge_instance = instance
 		_lunge_dir = aim.facing
 		_lunge_speed = lunge / maxf(action.startup_seconds - 1.0 / 60.0, 0.02)
 		# A grapple only hits from its reach start outward: the step (run over the whole startup) stops there.
-		if aim.has_target and weapon != null and weapon.grapple_action_ids.has(action.action_id):
+		if grapple:
 			var room := maxf(aim.target_distance - action.arc_min_distance, 0.0)
 			_lunge_speed = minf(_lunge_speed, room / maxf(action.startup_seconds, 0.02))
 	return aim.facing
@@ -975,7 +981,10 @@ func _action_request(dir: Vector3) -> Dictionary:
 		if dir == Vector3.ZERO:
 			return {"velocity": Vector3.ZERO}
 		var steer_lock := _lock_facing()
-		return {"velocity": dir * motor.locomotion_speed * STARTUP_STEER_FACTOR, "facing": steer_lock if steer_lock != Vector3.ZERO else dir}
+		var steer := dir * motor.locomotion_speed * STARTUP_STEER_FACTOR
+		if action_runner.instance_id == _reach_hold_instance:
+			steer -= _lunge_dir * maxf(steer.dot(_lunge_dir), 0.0)
+		return {"velocity": steer, "facing": steer_lock if steer_lock != Vector3.ZERO else dir}
 	if phase == "active":
 		if action.active_move_factor > 0.0 and dir != Vector3.ZERO:
 			return {"velocity": dir * motor.locomotion_speed * action.active_move_factor}
