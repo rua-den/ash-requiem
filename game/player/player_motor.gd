@@ -13,6 +13,9 @@ const AIR_ACCELERATION := 20.0
 const TURN_SPEED := TAU * 2.0
 const AIR_TURN_SPEED := TAU * 2.5
 const MAX_REQUEST_SPEED := 8.0
+## Ceiling for a request marked "dodge" only: the skill tree caps dodge distance at 3.6 m over the 0.3 s dodge
+## (12 m/s), plus float32 rounding. Every other request keeps MAX_REQUEST_SPEED.
+const MAX_DODGE_REQUEST_SPEED := 12.001
 const FLOOR_SNAP := 0.15
 
 @export var reset_position := Vector3(0.0, 0.9, 0.0)
@@ -101,7 +104,8 @@ func step_motor(delta: float, tick: int, intent: Vector2, camera_right: Vector3,
 		var raw_facing: Variant = motion_request.get("facing", Vector3.ZERO)
 		var requested_velocity := raw_velocity as Vector3 if raw_velocity is Vector3 else Vector3.INF
 		var requested_facing := raw_facing as Vector3 if raw_facing is Vector3 else Vector3.ZERO
-		if is_on_floor() and _valid_request(requested_velocity):
+		var max_speed := MAX_DODGE_REQUEST_SPEED if motion_request.get("dodge", false) else MAX_REQUEST_SPEED
+		if is_on_floor() and _valid_request(requested_velocity, max_speed):
 			velocity.x = requested_velocity.x
 			velocity.z = requested_velocity.z
 			accepted_request = true
@@ -177,8 +181,8 @@ func _intent_world(intent: Vector2, right: Vector3, back: Vector3) -> Vector3:
 	var world := right * clamped.x + back * clamped.y
 	return world.limit_length(1.0)
 
-func _valid_request(requested_velocity: Vector3) -> bool:
-	return requested_velocity.is_finite() and absf(requested_velocity.y) <= 0.000001 and Vector2(requested_velocity.x, requested_velocity.z).length() <= MAX_REQUEST_SPEED + 0.000001
+func _valid_request(requested_velocity: Vector3, max_speed := MAX_REQUEST_SPEED) -> bool:
+	return requested_velocity.is_finite() and absf(requested_velocity.y) <= 0.000001 and Vector2(requested_velocity.x, requested_velocity.z).length() <= max_speed + 0.000001
 
 func _planar(value: Vector3, fallback: Vector3) -> Vector3:
 	var result := Vector3(value.x, 0.0, value.z)

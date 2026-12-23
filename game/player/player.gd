@@ -944,7 +944,7 @@ func _dodge_step() -> Dictionary:
 	_dodge_left -= 1
 	if _dodge_left <= 0:
 		_end_dodge()
-	return {"velocity": _dodge_dir * dodge_speed, "facing": _dodge_dir}
+	return {"velocity": _dodge_dir * dodge_speed, "facing": _dodge_dir, "dodge": true}
 
 func _end_dodge() -> void:
 	_dodge_left = 0
