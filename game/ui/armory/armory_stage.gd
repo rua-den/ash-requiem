@@ -42,6 +42,12 @@ const HAND_SIDE_FILL := 0.93
 const HAND_TOP_PX := 50.0
 const HAND_BOTTOM_PX := 52.0
 const HAND_YAW := PI * 0.5 + 0.62
+## HAND view: the farthest the frame reaches for a swing, in metres: out from the fighter, and above and below the dais.
+## Just past the longest blade's sweep; what goes farther (the far end of the chain whip) leaves the frame, so a long
+## weapon does not shrink the fighter.
+const HAND_REACH := 1.8
+const HAND_REACH_HIGH := 2.65
+const HAND_REACH_LOW := -0.2
 const PLAYER_SCENE := "res://game/player/player_combat.tscn"
 
 var viewport: SubViewport
@@ -248,13 +254,13 @@ func _solve_hand_frame() -> void:
 	var high := tangent * clampf(1.0 - 2.0 * HAND_TOP_PX / height, 0.5, 0.95)
 	var low := tangent * clampf(1.0 - 2.0 * HAND_BOTTOM_PX / height, 0.5, 0.95)
 	var basis := Basis(Vector3.UP, default_yaw) * Basis(Vector3.RIGHT, -DEFAULT_PITCH)
-	var centre := _hand_points[0]
+	var centre := _within_reach(_hand_points[0])
 	var right_max := -INF
 	var left_min := INF
 	var top_max := -INF
 	var bottom_min := INF
 	for point in _hand_points:
-		var local := point - centre
+		var local := _within_reach(point) - centre
 		var x := local.dot(basis.x)
 		var y := local.dot(basis.y)
 		var z := local.dot(basis.z)
@@ -268,6 +274,11 @@ func _solve_hand_frame() -> void:
 	_target = centre + basis.x * offset_x + basis.y * offset_y
 	base_distance = distance
 	_apply_fog()
+
+## `point` of a swept outline, pulled in to the reach the HAND view frames.
+static func _within_reach(point: Vector3) -> Vector3:
+	var flat := Vector2(point.x - AshWeaponDemo.HOME.x, point.z - AshWeaponDemo.HOME.z).limit_length(HAND_REACH)
+	return Vector3(AshWeaponDemo.HOME.x + flat.x, clampf(point.y, HAND_REACH_LOW, HAND_REACH_HIGH), AshWeaponDemo.HOME.z + flat.y)
 
 ## Distance that shows the whole framed box at the current aspect.
 func _fit_camera() -> void:

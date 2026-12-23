@@ -4,6 +4,10 @@ extends SceneTree
 
 ## The skins the owner plays: each is its own model and animator, so the HAND view is checked in them too.
 const OWNER_SKINS := {&"ronin": &"kane_r4_graphite", &"kagari": &"kagari_r34"}
+## Weapons whose swing is longer than the HAND view frames: their far end may leave the stage, the fighter may not.
+const CUT_REACH: Array[StringName] = [&"chain_whip"]
+## For those, the least the standing fighter may measure, as a share of the stage height.
+const MIN_FIGHTER_HEIGHT := 0.3
 
 var checks := 0
 var failures: Array[String] = []
@@ -185,14 +189,20 @@ func _check_steady(armory: AshArmory) -> void:
 	CharacterRegistry.config_path = config
 
 ## Plays every move of every weapon through once and projects what is actually drawn: nothing may leave the stage.
-## A skinned mesh keeps its bind-pose box, so the posed bones are projected as well.
+## A skinned mesh keeps its bind-pose box, so the posed bones are projected as well. A weapon in CUT_REACH is held to
+## the fighter alone (every bone, hands on the grip included), clear of the overlays, and to a minimum size.
 func _check_framing(armory: AshArmory, stage: AshArmoryStage, skin: StringName) -> void:
 	armory.set_view(AshArmoryStage.View.HAND)
 	for id in WeaponRegistry.available_ids():
 		armory.select(id)
 		await _frames(3)
 		var demo := stage.demo
-		var view := Rect2(Vector2.ZERO, Vector2(stage.viewport.size)).grow(2.0)
+		var cut := CUT_REACH.has(id)
+		var full := Vector2(stage.viewport.size)
+		var view := Rect2(Vector2.ZERO, full).grow(2.0)
+		if cut:
+			view = Rect2(0.0, AshArmoryStage.HAND_TOP_PX, full.x, full.y - AshArmoryStage.HAND_TOP_PX - AshArmoryStage.HAND_BOTTOM_PX)
+		var standing := 0.0
 		var skeleton := demo.player.get_node("Motor/Body").find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 		# Read where the pose layer's blend is applied: after the skeleton's modifiers.
 		var bones := PackedVector3Array()
@@ -210,7 +220,16 @@ func _check_framing(armory: AshArmory, stage: AshArmoryStage, skin: StringName) 
 			await physics_frame
 			var title := String(demo.current_move()["title"])
 			seen[title] = true
-			for point in AshArmoryStage.motion_points(demo.player) + bones:
+			if standing == 0.0 and not bones.is_empty() and demo.player.action_runner.current_action == null:
+				var top := INF
+				var bottom := -INF
+				for bone in bones:
+					var y := stage.camera.unproject_position(bone).y
+					top = minf(top, y)
+					bottom = maxf(bottom, y)
+				standing = bottom - top
+			var drawn := bones if cut else AshArmoryStage.motion_points(demo.player) + bones
+			for point in drawn:
 				var at := stage.camera.unproject_position(point)
 				var outside := maxf(maxf(view.position.x - at.x, at.x - view.end.x), maxf(view.position.y - at.y, at.y - view.end.y))
 				if outside > float(worst.get(title, 0.0)):
@@ -223,7 +242,11 @@ func _check_framing(armory: AshArmory, stage: AshArmoryStage, skin: StringName) 
 		skeleton.skeleton_updated.disconnect(read)
 		_check(not bones.is_empty(), "%s %s: posed bones were read" % [skin, id])
 		_check(seen.size() == demo.moves.size(), "%s %s: every move was watched (%d of %d)" % [skin, id, seen.size(), demo.moves.size()])
-		_check(worst.is_empty(), "%s %s: swings stay in frame (px outside per move: %s)" % [skin, id, worst])
+		if cut:
+			_check(worst.is_empty(), "%s %s: the fighter stays in frame (px outside per move: %s)" % [skin, id, worst])
+			_check(standing >= full.y * MIN_FIGHTER_HEIGHT, "%s %s: the fighter is not dwarfed (%.0f px of %.0f)" % [skin, id, standing, full.y])
+		else:
+			_check(worst.is_empty(), "%s %s: swings stay in frame (px outside per move: %s)" % [skin, id, worst])
 	armory.set_view(AshArmoryStage.View.HAND)
 
 func _texts(node: Node) -> String:
