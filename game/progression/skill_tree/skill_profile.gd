@@ -2,7 +2,7 @@ class_name SkillProfile
 extends RefCounted
 ## Persistent skill progress: Cinders, owned nodes with their Temper fork, Mastery per Style, presets.
 ## Stored as a versioned ConfigFile at `config_path` (settable; tests redirect it). A missing, corrupt or
-## wrong-version file loads as an empty profile.
+## wrong-version file loads as an empty profile, and is copied to "<path>.bak" (.bak2, ...) before a save replaces it.
 
 const VERSION := 1
 const SECTION := "skills"
@@ -173,31 +173,68 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, "unlocked", unlocked)
 	cfg.set_value(SECTION, "mastery_xp", mastery_xp)
 	cfg.set_value(SECTION, "presets", presets)
+	if not UserConfig.is_blocked(target) and FileAccess.file_exists(target) and _read(target) == null and not _back_up(target):
+		return ERR_CANT_CREATE
 	return UserConfig.save(cfg, target)
 
 ## Never fails: anything unreadable or malformed yields an empty profile.
 static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProfile:
-	var profile := SkillProfile.new()
+	var profile := _read(path if path != "" else config_path)
+	if profile == null:
+		return SkillProfile.new()
+	profile.sanitize(tree if tree != null else SkillTree.shared())
+	return profile
+
+## The stored profile as written, or null when the file is missing, unreadable or malformed.
+static func _read(path: String) -> SkillProfile:
 	var cfg := ConfigFile.new()
-	if cfg.load(path if path != "" else config_path) != OK:
-		return profile
-	if not cfg.has_section(SECTION) or cfg.get_value(SECTION, "version", -1) != VERSION:
-		return profile
-	var c: Variant = cfg.get_value(SECTION, "cinders", null)
-	var u: Variant = cfg.get_value(SECTION, "unlocked", null)
-	var m: Variant = cfg.get_value(SECTION, "mastery_xp", null)
-	var p: Variant = cfg.get_value(SECTION, "presets", null)
-	if typeof(c) != TYPE_INT or c < 0 or typeof(u) != TYPE_DICTIONARY or typeof(m) != TYPE_DICTIONARY or typeof(p) != TYPE_DICTIONARY:
-		return profile
-	for key: Variant in (u as Dictionary):
-		if typeof(key) != TYPE_STRING or typeof((u as Dictionary)[key]) != TYPE_STRING:
-			return profile
+	if cfg.load(path) != OK or not cfg.has_section(SECTION):
+		return null
+	# false stands for a missing key: no field accepts a bool, and get_value rejects a null default.
+	var version: Variant = cfg.get_value(SECTION, "version", false)
+	# Check the type first: comparing a String or Array with an int is a script error.
+	if (typeof(version) != TYPE_INT and typeof(version) != TYPE_FLOAT) or version != VERSION:
+		return null
+	var c: Variant = cfg.get_value(SECTION, "cinders", false)
+	var u: Variant = cfg.get_value(SECTION, "unlocked", false)
+	var m: Variant = cfg.get_value(SECTION, "mastery_xp", false)
+	var p: Variant = cfg.get_value(SECTION, "presets", false)
+	if typeof(c) != TYPE_INT or c < 0 or not _is_build(u) or typeof(m) != TYPE_DICTIONARY or typeof(p) != TYPE_DICTIONARY:
+		return null
 	for key: Variant in (m as Dictionary):
 		if typeof(key) != TYPE_STRING or typeof((m as Dictionary)[key]) != TYPE_INT or (m as Dictionary)[key] < 0:
-			return profile
+			return null
+	for character: Variant in (p as Dictionary):
+		var slots: Variant = (p as Dictionary)[character]
+		if typeof(character) != TYPE_STRING or typeof(slots) != TYPE_DICTIONARY:
+			return null
+		for slot: Variant in (slots as Dictionary):
+			if typeof(slot) != TYPE_STRING or not _is_build((slots as Dictionary)[slot]):
+				return null
+	var profile := SkillProfile.new()
 	profile.cinders = c
 	profile.unlocked = (u as Dictionary).duplicate()
 	profile.mastery_xp = (m as Dictionary).duplicate()
 	profile.presets = (p as Dictionary).duplicate(true)
-	profile.sanitize(tree if tree != null else SkillTree.shared())
 	return profile
+
+## A node id -> fork map, both Strings.
+static func _is_build(value: Variant) -> bool:
+	if typeof(value) != TYPE_DICTIONARY:
+		return false
+	for key: Variant in (value as Dictionary):
+		if typeof(key) != TYPE_STRING or typeof((value as Dictionary)[key]) != TYPE_STRING:
+			return false
+	return true
+
+## Copies `path` to the first free backup name; a backup with the same bytes already counts.
+static func _back_up(path: String) -> bool:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var number := 1
+	var backup := path + ".bak"
+	while FileAccess.file_exists(backup):
+		if FileAccess.get_file_as_bytes(backup) == bytes:
+			return true
+		number += 1
+		backup = "%s.bak%d" % [path, number]
+	return DirAccess.copy_absolute(path, backup) == OK
