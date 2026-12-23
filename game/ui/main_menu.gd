@@ -475,7 +475,10 @@ func _refresh_chapters() -> void:
 		resume = "See what happens to Kagari."
 	_set_status(garden_status, state, unreadable)
 	_offer(garden_continue_button, "CONTINUE", resume, not done)
-	_offer(garden_replay_button, "REPLAY", "Start the Garden again. Its rewards are kept; Veyr is not touched.")
+	# Replay would drop a waiting rebirth for good (start_new clears it unwatched).
+	var waiting := not unreadable and garden.rebirth_pending
+	_offer(garden_replay_button, "REPLAY", "Continue first: Kagari's rebirth has not been seen." if waiting
+		else "Start the Garden again. Its rewards are kept; Veyr is not touched.", not waiting)
 	_offer(garden_set_aside_button, "SET THE SAVE ASIDE", "Renames the unreadable Garden save, keeping it, so a new run can start.")
 	garden_set_aside_button.visible = unreadable
 	_offer(chapter_back_button, "BACK", "Return to the title menu.")
