@@ -47,9 +47,10 @@ Mỗi lane là một Sonnet trong một worktree tách từ **nhánh của phiê
 
 | Đợt | Lane | Việc | File sở hữu | Xong khi | Trạng thái |
 |---|---|---|---|---|---|
-| 3 | F | Bot chơi Endless tới chết, bật/tắt quái mới; đo né được hay không theo thời gian phản xạ; ảnh camera thật; quái ở ENTER LAB tự về chỗ | `tests/tools/lab_bot/`, `scripts/run_lab_bot.py`, `arena_lab_range.gd`, số của hai quái mới | bảng số, ảnh, smoke liên quan xanh | đang chạy |
+| 3 | F | Bot chơi Endless tới chết, bật/tắt quái mới; đo né được hay không theo thời gian phản xạ; ảnh camera thật; quái ở ENTER LAB tự về chỗ | `tests/tools/lab_bot/`, `scripts/run_lab_bot.py`, `arena_lab_range.gd`, số của hai quái mới | bảng số, ảnh, smoke liên quan xanh | xong, `b700d39` |
+| 3 | H | **Lỗi cũ, làm trước:** Kagari bấm né nhưng đi 0,00 m (thiết kế 3 m), vì `player_motor.gd` bác mọi yêu cầu trên 8 m/s. Skill tăng tầm né có thể làm Kane và Warden dính theo | `player_motor.gd`, `player.gd`, smoke | mọi nhân vật né đúng tầm đã ghi, có và không có skill; bot tính điểm của Kane y hệt | đang chạy |
 | 3 | G | Khiên lính khiên phải có tay cầm; dáng 4 khác dáng 1; quái nổ mang bom | `shield.tscn`, `grunt_looks.tres`, `burster.tscn`, `enemy/models/` | ảnh trước/sau, tối đa 14 lệnh vẽ mỗi con | đang chạy |
-| 4 | 4a | Công bằng của hai quái mới: tín hiệu lính giáo chỉ báo khi True Issen với tới; quái nổ không đi mãi dưới người đang ở trên không. Tái hiện trước, chỉ sửa cái tái hiện được | chỉ `.gd` và `.tres` số trong `lancer/`, `burster/`, smoke của chúng | mỗi lỗi một smoke đỏ trước, xanh sau | chờ F |
+| 4 | 4a | Công bằng của hai quái mới: tín hiệu lính giáo chỉ báo khi True Issen với tới; quái nổ không đi mãi dưới người đang ở trên không. Tái hiện trước, chỉ sửa cái tái hiện được | chỉ `.gd` và `.tres` số trong `lancer/`, `burster/`, smoke của chúng | mỗi lỗi một smoke đỏ trước, xanh sau | đang chạy |
 | 4 | 4b | Hình: (1) bỏ khiên ở dáng lính thường 1, 2, 5 vì không đỡ được gì; (2) màu nghỉ không trùng màu trạng thái: lính giáo hết xanh ngọc, pháp sư 7 hết đỏ hồng và hết đầu trọc, quái nổ thân cháy đen và chỉ bom có màu cam; (3) ảnh thử đầu xương 1,0 / 0,72 / 0,62 | `looks/`, `enemy_model.gd`, `enemy_mesh_merge.gd`, `lancer.tscn`, `burster.tscn`, `spear.tscn`, `enemy_model_smoke` | bảng ảnh ở camera thật, có bản đen trắng, có cháy, lạnh, choáng, tín hiệu đòn; mũ, mắt, đầu khớp nhau; bot tính điểm y hệt | chờ G |
 | 5 | 5a | **Endless theo hồi.** Wave 1-6 y như cũ. 7-11 "Khoảng cách": quái nổ, lính giáo. 12-16 "Tầm nhìn": pháp sư với lính giáo hoặc lính thường. 17-21 "Sườn": sát thủ với pháp sư hoặc quái nổ. Rồi xoay vòng đội hình. Mỗi hồi mở bằng một wave nhẹ | `arena_waves.gd`, `playtest_arena.gd`, `endless_variety.*`, smoke của nó | không đội hình nào lặp trong 10 wave liền (7 đến 30); tối đa 5 quái, 2 lượt đánh; pháp sư và lính giáo không đánh từ ngoài màn hình; không tạo quái mới giữa trận; soak sạch; ảnh thật wave 7, 12, 17 | chờ 4a, 4b |
 | 5 | 5b | Đo lại bằng bot sau 5a | báo cáo | bảng ghép cặp như mục "Cách đọc số" | chờ 5a |
@@ -58,6 +59,12 @@ Mỗi lane là một Sonnet trong một worktree tách từ **nhánh của phiê
 | 6 | 6c | Ảnh và mô tả "kẻ cướp hồn": xương đi tới hút hồn rơi, đánh trúng thì ngắt. **Chỉ ảnh và mô tả** | thư mục tạm | gửi chủ dự án | sau 5b |
 | rảnh | 7a | Dọn khóa cũ trong bộ nhớ chống lặp Style (`style_meter.gd:192-199`) | `style_meter.gd`, smoke | số khóa có chặn qua 1.000 mạng, điểm y hệt | lane rảnh |
 | rảnh | 7b | Cập nhật `smoke_durations.json` | file đó | cùng số test | sau 5a |
+
+**Số của lane F** (bot, không phải người chơi)
+- Phản xạ 250-350 ms thì đi bộ thoát được cả hai con. Né thoát được với Kane; Kagari trượt vì lỗi ở lane H.
+- Lính giáo: đi lùi trúng 100%, bước ngang thoát. Quái nổ: chạy ra, giết sớm hoặc hất đều được.
+- Endless, 3 seed, wave đạt được khi bật / tắt quái mới: katana 16, 16, 13 / 9, 6, 9; găng 9, 8, 5 / 7, 9, 5; cung 5, 5, 6 / 5, 7, 6. Wave 4 và 7 không phải bức tường; wave 3 (elite đầu tiên) mới là chỗ mất nhiều máu nhất.
+- Quái nổ bị bot giết 32 con, chưa nổ trúng lần nào. Có thể quá hiền, nhưng 3 seed chưa đủ để chỉnh.
 
 **Bẫy đã biết**
 - Thu đầu: nhân bản `Skin` rồi mới sửa, làm **sau** khi gộp mesh, nếu không mũ và nón giữ nguyên cỡ. Mắt là mesh riêng. Lính giáo và quái nổ không dùng bộ dáng, nên thông số phải nằm ở `AshEnemyModel`. Không phóng xương `head`, vì clip có khóa tỉ lệ của nó. Mấy điều này đọc từ code, chưa thử.
