@@ -60,8 +60,8 @@ func _run() -> void:
 		var challenge: Button = found[0]
 		var at := entries.find(challenge)
 		_check(at == entries.find(menu.get("play_button")) + 1, "3-Wave Challenge sits directly under ENTER LAB")
-		_check(challenge.tooltip_text.contains("Scored") and challenge.tooltip_text.contains("rewards")
-			and menu.play_button.tooltip_text.contains("No rewards"), "descriptions tell the scored run from practice")
+		_check(String(challenge.get_meta(&"menu_description")).contains("Scored") and String(challenge.get_meta(&"menu_description")).contains("rewards")
+			and String(menu.play_button.get_meta(&"menu_description")).contains("No rewards"), "descriptions tell the scored run from practice")
 		_check(menu.play_button.get_node(menu.play_button.focus_neighbor_bottom) == challenge
 			and menu.play_button.get_node(menu.play_button.focus_next) == challenge
 			and challenge.get_node(challenge.focus_neighbor_top) == menu.play_button
