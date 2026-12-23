@@ -520,6 +520,10 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		_lunge_instance = instance
 		_lunge_dir = aim.facing
 		_lunge_speed = lunge / maxf(action.startup_seconds - 1.0 / 60.0, 0.02)
+		# A grapple only hits from its reach start outward: the step (run over the whole startup) stops there.
+		if aim.has_target and weapon != null and weapon.grapple_action_ids.has(action.action_id):
+			var room := maxf(aim.target_distance - action.arc_min_distance, 0.0)
+			_lunge_speed = minf(_lunge_speed, room / maxf(action.startup_seconds, 0.02))
 	return aim.facing
 
 ## Flat direction to the hard-locked target, or ZERO without one. While locked, attacks and shots face it.
