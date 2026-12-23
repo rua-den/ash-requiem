@@ -42,7 +42,7 @@ var new_tag: Label
 ## Key-cap hints on the left and the version tag on the right; hidden together with the column.
 var _footer: Control
 ## Chapter chooser behind CAMPAIGN once the Garden is available. Built on first use, so the title screen is
-## untouched while the Garden is closed; its buttons are not part of `buttons`.
+## untouched until then; its buttons are not part of `buttons`.
 var chapter_box: VBoxContainer
 var chapter_line: Label
 var veyr_continue_button: Button
@@ -180,7 +180,9 @@ func _build_menu() -> void:
 	_add_new_tag(tutorial_button)
 	play_button = _add_button(column, "ENTER LAB", "Practice against the full enemy roster. No rewards.", _on_lab, &"sword")
 	challenge_button = _add_button(column, "3-WAVE CHALLENGE", "Scored three-wave run. Pays rewards.", _on_play, &"waves")
-	campaign_button = _add_button(column, "CAMPAIGN", "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan.", _on_campaign, &"book")
+	var story := "Kane's story. Chapter I: Veyr, or Chapter II: the Garden." if CampaignBook.garden_available() \
+		else "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan."
+	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
 	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")

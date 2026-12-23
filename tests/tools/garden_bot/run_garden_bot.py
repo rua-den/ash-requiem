@@ -86,7 +86,7 @@ def journey(godot: str, out_dir: Path, name: str, branch: str, seed: int, rebirt
             proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                     errors="replace", env=_isolated_env(user_root), start_new_session=os.name != "nt")
             try:
-                output, _ = proc.communicate(timeout=TIMEOUT_S)
+                output, _ = proc.communicate(timeout=TIMEOUT_S * (3 if pictures else 1))  # windowed renders every frame
             except subprocess.TimeoutExpired:
                 _kill_tree(proc)
                 output, _ = proc.communicate()

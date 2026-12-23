@@ -6,7 +6,7 @@ BOT NUMBERS, NOT HUMAN PLAY. `run_garden_bot.py` alone plays map III to Results 
 
 The whole way through the real menus: a throwaway Veyr save holding Seal I, Campaign -> Veyr CONTINUE -> outro ->
 Results -> CONTINUE TO THE GARDEN, maps III and IV, the rebirth, Results, MAIN MENU and the chooser.
-`GARDEN_OPEN` stays false; the tool sets `CampaignBook.test_garden_open`. BOT NUMBERS, NOT HUMAN PLAY.
+It plays the shipped `GARDEN_OPEN` flag. BOT NUMBERS, NOT HUMAN PLAY.
 
     python tests/tools/garden_bot/run_garden_bot.py --journey --jobs 3
     python tests/tools/garden_bot/run_garden_bot.py --journey --only watch --pictures <dir>

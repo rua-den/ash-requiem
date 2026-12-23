@@ -42,7 +42,6 @@ func _check(ok: bool, label: String) -> bool:
 
 
 func _enter_chapter() -> bool:
-	CampaignBook.test_garden_open = true  # GARDEN_OPEN stays false
 	if _continue:
 		await _continue_from_menu()
 		return false
@@ -61,7 +60,7 @@ func _enter_chapter() -> bool:
 	for i in 60 * 180:
 		await physics_frame
 		var scene := current_scene
-		if scene != null and bool(scene.get("ready_ok")) and bool(scene.get("finished")) \
+		if scene != null and scene.get("ready_ok") == true and bool(scene.get("finished")) \
 				and scene.get("results") != null and bool(scene.get("results").get("visible")):
 			veyr_arena = scene
 			break

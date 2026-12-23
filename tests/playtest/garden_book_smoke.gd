@@ -1,7 +1,7 @@
 extends "res://tests/playtest/garden_save_base.gd"
-## The chapter book: closed Garden is today's menu; open (test override only) it offers a chooser whose
-## Continue, Replay and Retry each touch one chapter's save. The Garden's maps and route are not built yet,
-## so user:// stand-ins take their place.
+## The chapter book: without Seal I the menu has Veyr only; with it Campaign offers a chooser whose Continue,
+## Replay and Retry each touch one chapter's save. user:// stand-ins take the Garden's maps and route, so this
+## checks the book, not the chapter's content.
 
 const MAP_THREE := "user://iso_garden_book_map3.tscn"
 const MAP_FOUR := "user://iso_garden_book_map4.tscn"
@@ -44,15 +44,16 @@ func _run() -> void:
 	PlaytestLogger.log_dir = "user://iso_garden_book_logs"
 	_setup("garden_book")
 	_stand_ins()
-	_test_closed_by_default()
+	_test_shipped_state()
+	VeyrChapter.save_path = _veyr_path
+	GardenChapter.save_path = _save_path
+	var sealed := FileAccess.get_file_as_string(_veyr_path)
+	await _test_without_seal()
+	_store_text(_veyr_path, sealed)
 	var veyr := Veyr.new(_veyr_path)
 	veyr.load_save()
 	_check(veyr.mark_outro_seen(), "fixture Veyr run is finished")
 	_veyr_sha = FileAccess.get_sha256(_veyr_path)
-	VeyrChapter.save_path = _veyr_path
-	GardenChapter.save_path = _save_path
-	await _test_flag_off()
-	CampaignBook.test_garden_open = true
 	await _test_chooser()
 	await _test_garden_arena()
 	await _test_bad_saves()
@@ -72,7 +73,6 @@ func _stand_ins() -> void:
 	GardenChapter.route_script = ROUTE
 
 func _restore_statics() -> void:
-	CampaignBook.test_garden_open = false
 	CampaignBook.reset()
 	GardenChapter.save_path = GardenChapter.Run.DEFAULT_SAVE_PATH
 	GardenChapter.map_scenes = {3: GardenChapter.MAP_THREE_SCENE, 4: GardenChapter.MAP_FOUR_SCENE}
@@ -84,12 +84,11 @@ func _restore_statics() -> void:
 	for path: String in [MAP_THREE, MAP_FOUR, ROUTE]:
 		DirAccess.remove_absolute(path)
 
-## The shipped flag is off and only tests write the override.
-func _test_closed_by_default() -> void:
-	_check(not CampaignBook.GARDEN_OPEN and not CampaignBook.test_garden_open and not CampaignBook.garden_open(),
-		"the Garden is closed unless a test opens it")
-	_check(not CampaignBook.GARDEN_OPEN or not GardenChapter.rebirth_scene.is_empty(),
-		"an open Garden has its rebirth scene")
+## The shipped flag is on, this smoke leaves the override alone, and no game script writes it.
+func _test_shipped_state() -> void:
+	_check(CampaignBook.GARDEN_OPEN and not CampaignBook.test_garden_open and CampaignBook.garden_open(),
+		"the Garden ships open")
+	_check(ResourceLoader.exists(GardenChapter.rebirth_scene), "an open Garden has its rebirth scene")
 	var writers: Array[String] = []
 	_find_writers("res://game", writers)
 	_check(writers.is_empty(), "no game script sets the test override %s" % str(writers))
@@ -150,28 +149,43 @@ func _files() -> Dictionary:
 			result[file_name] = FileAccess.get_sha256("user://" + file_name)
 	return result
 
-func _test_flag_off() -> void:
-	var finished := FileAccess.get_file_as_string(_veyr_path)
+## No Seal I: a fresh install (no save at all) and a player in the middle of Veyr see the menu of the one-chapter
+## game, and Campaign goes straight into Veyr.
+func _test_without_seal() -> void:
+	DirAccess.remove_absolute(_veyr_path)
+	await _expect_veyr_only("fresh install", PlaytestSession.CAMPAIGN_INTRO_SCENE)
+	_mid_veyr()
+	await _expect_veyr_only("mid-Veyr", VeyrChapter.MAP_ONE_SCENE)
+	var results := AshResultsScreen.new()
+	root.add_child(results)
+	_check(not await _garden_offered(results)
+		and results.restart_button.get_node(results.restart_button.focus_neighbor_top) == results.menu_button,
+		"no Seal I: Veyr Results has its two buttons")
+	results.free()
+
+## Opening watched and the first group of map I cleared.
+func _mid_veyr() -> void:
+	var veyr := Veyr.new(_veyr_path)
+	veyr.load_save()
+	veyr.complete_opening()
+	_veyr_clear(veyr, ["01a"])
+
+func _expect_veyr_only(who: String, destination: String) -> void:
 	var menu := await _menu()
+	_check(menu.chapter_box == null and menu.buttons.size() == 9
+		and menu.campaign_button.get_meta(menu.DESCRIPTION_META).begins_with("Chapter I: Veyr. Play as Kane"),
+		who + ": the title screen has its nine buttons and today's Campaign text")
 	menu.campaign_button.grab_focus()
 	var before := menu.get_instance_id()
 	await _press(KEY_ENTER)
-	_check(await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE, before) != null,
-		"closed: Campaign goes straight to Veyr, a finished run replaying as it does today")
-	_check(not FileAccess.file_exists(_save_path), "closed: no Garden file appears")
-	_check(not CampaignBook.garden_available(), "closed: Seal I alone does not open the Garden")
-	var results := AshResultsScreen.new()
-	root.add_child(results)
-	results.show_results({"outcome": "VICTORY", "chapter": VeyrChapter.ID})
-	_check(not results.garden_button.visible and results.restart_button.get_node(results.restart_button.focus_neighbor_top) == results.menu_button,
-		"closed: Veyr Results has its two buttons")
-	results.free()
-	# Put the finished Veyr run back for the open cases.
-	_store_text(_veyr_path, finished)
+	_check(await _scene(destination, before) != null and not CampaignBook.in_garden(), who + ": Campaign goes straight to Veyr")
+	_check(not CampaignBook.garden_available() and not FileAccess.file_exists(_save_path), who + ": no Garden, no Garden file")
 
 func _test_chooser() -> void:
 	var menu := await _menu()
-	_check(menu.chapter_box == null and menu.buttons.size() == 9, "the title screen is unchanged until Campaign is pressed")
+	_check(menu.chapter_box == null and menu.buttons.size() == 9
+		and menu.campaign_button.get_meta(menu.DESCRIPTION_META).contains("Chapter II"),
+		"with Seal I the title screen only names Chapter II until Campaign is pressed")
 	menu.campaign_button.grab_focus()
 	var files := _files()
 	await _press(KEY_ENTER)
@@ -272,6 +286,15 @@ func _test_veyr_replay_and_results() -> void:
 	await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE, before)
 	_check(FileAccess.get_sha256(_save_path) == garden_sha, "Veyr Replay leaves the Garden save byte-identical")
 	_check(FileAccess.get_sha256(_veyr_path) != _veyr_sha and GardenChapter.unlocked(), "it restarts Veyr and keeps Seal I")
+	_mid_veyr()
+	menu = await _menu()
+	menu.campaign_button.grab_focus()
+	await _press(KEY_ENTER)
+	_check(menu.chapter_box.visible and _focus() == menu.veyr_continue_button, "a Veyr run under way is the default choice")
+	before = menu.get_instance_id()
+	await _press(KEY_ENTER)
+	_check(await _scene(VeyrChapter.MAP_ONE_SCENE, before) != null and not CampaignBook.in_garden()
+		and FileAccess.get_sha256(_save_path) == garden_sha, "Continue goes to Veyr, the Garden save untouched")
 	_veyr_sha = FileAccess.get_sha256(_veyr_path)
 	# A stand-in arena shows Veyr's victory: every arena wires the Continue button the same way.
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN

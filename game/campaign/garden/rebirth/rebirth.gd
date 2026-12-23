@@ -34,6 +34,9 @@ const DUB_DELAY := 0.24
 const FADE_SECONDS := 0.5
 ## A press in flight from the fight cannot skip the scene.
 const INPUT_GRACE := 0.6
+## Accept skips only after this long without an accept press (the scene's start counts as one), so a player
+## still tapping attack does not skip by accident. Esc and B skip directly.
+const ACCEPT_QUIET := 1.0
 
 var beat := 0
 var beat_time := 0.0
@@ -49,6 +52,7 @@ var title_label: Label
 var _picture: TextureRect
 var _reach_material: ShaderMaterial
 var _age := 0.0
+var _accept_at := 0.0
 var _thumps := 0
 var _pulse := 0.0
 var _theme_before := ""
@@ -114,7 +118,7 @@ func _build() -> void:
 	menu_button.hide()
 	bar.add_child(menu_button)
 	skip_button = MenuKit.make_button("SKIP", "Skip the scene. Esc or B also skips.", &"sword", 16)
-	skip_button.pressed.connect(finish)
+	skip_button.pressed.connect(_on_skip)
 	bar.add_child(skip_button)
 	menu_button.focus_neighbor_right = menu_button.get_path_to(skip_button)
 	skip_button.focus_neighbor_left = skip_button.get_path_to(menu_button)
@@ -191,7 +195,12 @@ func _present() -> void:
 	line_label.modulate.a = 1.0 if beat != HEART_BEAT \
 		else clampf((beat_time - LINE_AFTER_HEARTS) / FADE_SECONDS, 0.0, 1.0)
 
-## Keys and pad buttons: Esc or B skips, accept presses the focused button. Only a fresh press acts.
+## SKIP by mouse or accept, and RETRY after a failed write, which has no grace to wait out.
+func _on_skip() -> void:
+	if failed or _age >= INPUT_GRACE:
+		finish()
+
+## Keys and pad buttons: Esc or B skips, a deliberate accept presses the focused button. Only a fresh press acts.
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
@@ -201,7 +210,10 @@ func _input(event: InputEvent) -> void:
 	if not cancel and not accept:
 		return
 	get_viewport().set_input_as_handled()
-	if done or _age < INPUT_GRACE:
+	var quiet := _age - _accept_at >= ACCEPT_QUIET
+	if accept:
+		_accept_at = _age
+	if done or _age < INPUT_GRACE or (not cancel and not quiet):
 		return
 	if cancel:
 		finish()
