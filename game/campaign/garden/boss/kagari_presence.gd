@@ -1,12 +1,17 @@
 class_name AshGardenKagariPresence
 extends Node3D
-## What the fight shows around demon Kagari: the warning ring of a gate, her spoken lines as subtitles, and the water
-## and petals that fall when she is subdued. Presentation only; it reads nothing and writes no combat state. Times count
+## What the fight shows around demon Kagari: the warning ring of a gate, her spoken lines as subtitles, the dust of a
+## hop, the teeth and filling core of the point-blank burst, the arrowheads of a returning sweep, and the water and petals that fall when she is subdued. Presentation only; it reads nothing and writes no combat state. Times count
 ## delta x 60, so pause and slow motion hold them.
 
 const PETAL := Color(0.9, 0.55, 0.64)
 const DROP := Color(0.62, 0.78, 0.84, 0.75)
 const SPEAKER := "KAGARI"
+const DUST := Color(0.74, 0.62, 0.52, 0.6)
+const DUST_TICKS := 18.0
+const RETURN_MARK := &"ReturnMark"
+const BURST_CORE := &"BurstCore"
+const BURST_TEETH := 12
 
 var _ring: Node3D
 var _ring_mats: Array[StandardMaterial3D] = []
@@ -17,6 +22,8 @@ var _layer: CanvasLayer
 var _label: Label
 var _line_left := 0.0
 var _falls: Array[CPUParticles3D] = []
+## {node, material, left} of each dust ring still spreading.
+var _puffs: Array[Dictionary] = []
 
 func build_ring(radius: float) -> void:
 	var bright := AshGardenShape.LOOK.rim_bright
@@ -53,6 +60,74 @@ func show_ring(on: bool) -> void:
 func ring_visible() -> bool:
 	return _ring != null and _ring.visible
 
+## A faint, small ring of floor dust where she takes off or comes down; small and dull so it is not read as a marker.
+func dust(parent: Node, at: Vector3) -> void:
+	var mat := AshGardenShape.material(DUST, 5)
+	var ring := AshGardenShape.instance(AshGardenShape.band_mesh(0.2, 0.42, 0.0, 360.0), mat)
+	ring.name = "HopDust"
+	parent.add_child(ring)
+	ring.global_position = at + Vector3.UP * 0.05
+	ring.reset_physics_interpolation()
+	_puffs.append({"node": ring, "material": mat, "left": DUST_TICKS})
+
+## The burst's own look inside its disc, so it reads as neither sweep nor zone: teeth pointing out from the rim, and a
+## core that fills to the rim as the warning runs out. Both go with the disc.
+func mark_burst(disc: AshGardenLowArc, def: AshGardenLowArcDef) -> void:
+	var red := AshGardenShape.LOOK.damage
+	var radius := def.outer_radius_m
+	var core := AshGardenShape.instance(AshGardenShape.band_mesh(0.0, radius, -180.0, 180.0), AshGardenShape.material(Color(red, 0.45), 3), 0.04)
+	core.name = BURST_CORE
+	core.scale = Vector3(0.001, 1.0, 0.001)
+	disc.add_child(core)
+	var faces := PackedVector3Array()
+	for i in BURST_TEETH:
+		var a := TAU * i / BURST_TEETH
+		var half := TAU / BURST_TEETH * 0.36
+		for spot: Vector2 in [Vector2(a - half, radius * 0.7), Vector2(a + half, radius * 0.7), Vector2(a, radius - 0.05)]:
+			faces.append(Vector3(sin(spot.x), 0.0, -cos(spot.x)) * spot.y)
+	var teeth := AshGardenShape.instance(_flat_mesh(faces), AshGardenShape.material(Color(red, 0.95), 4), 0.05)
+	disc.add_child(teeth)
+
+func fill_burst(disc: AshGardenLowArc, share: float) -> void:
+	var core := disc.get_node_or_null(NodePath(BURST_CORE)) as Node3D
+	if core != null:
+		var size := clampf(share, 0.001, 1.0)
+		core.scale = Vector3(size, 1.0, size)
+
+static func _flat_mesh(faces: PackedVector3Array) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = faces
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+## Arrowheads on the returning sweep, pointing the way it will travel (from Kagari's left to her right). Drawn inside the
+## fan, so they say nothing about where it hits; they go with the arc.
+func mark_return(arc: AshGardenLowArc, def: AshGardenLowArcDef) -> void:
+	var mark := Node3D.new()
+	mark.name = RETURN_MARK
+	var mat := AshGardenShape.material(AshGardenShape.LOOK.rim_bright, 6)
+	var radius := def.outer_radius_m - 0.75
+	var faces := PackedVector3Array()
+	for degrees: float in [-42.0, -14.0, 14.0, 42.0]:
+		var a := deg_to_rad(degrees)
+		var out := Vector3(sin(a), 0.0, -cos(a))
+		var along := Vector3(cos(a), 0.0, sin(a))
+		var centre := out * radius
+		var tip := centre + along * 0.42
+		for wing: float in [1.0, -1.0]:
+			var end := centre - along * 0.18 + out * 0.45 * wing
+			var thick := along * -0.24
+			faces.append_array(PackedVector3Array([tip, end, end + thick, tip, end + thick, tip + thick]))
+	mark.add_child(AshGardenShape.instance(_flat_mesh(faces), mat, 0.06))
+	arc.add_child(mark)
+
+func clear_return_mark(arc: AshGardenLowArc) -> void:
+	var mark := arc.get_node_or_null(NodePath(RETURN_MARK)) as Node3D
+	if mark != null:
+		mark.hide()
+
 ## Shows `text` for `ticks`, replacing any line still up.
 func say(text: String, ticks: float) -> void:
 	if _layer == null:
@@ -72,8 +147,9 @@ func _build_label() -> void:
 	add_child(_layer)
 	_label = Label.new()
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_label.anchor_top = 0.7
-	_label.anchor_bottom = 0.84
+	# Above the still zone's circle (which lies over Kane, mid-screen) and below the HUD's centre message.
+	_label.anchor_top = 0.165
+	_label.anchor_bottom = 0.25
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -99,12 +175,7 @@ func _petal_mesh(length: float, width: float) -> ArrayMesh:
 	for i in outline.size():
 		for corner: Vector2 in [Vector2.ZERO, outline[i], outline[(i + 1) % outline.size()]]:
 			faces.append(Vector3(corner.x * length, 0.0, corner.y * width))
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = faces
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	return _flat_mesh(faces)
 
 func _emitter(node_name: String, mesh: Mesh, color: Color, amount: int, height: float, spread: float, speed: float) -> CPUParticles3D:
 	var particles := CPUParticles3D.new()
@@ -139,9 +210,31 @@ func clear() -> void:
 	for particles in _falls:
 		particles.queue_free()
 	_falls.clear()
+	for puff in _puffs:
+		_drop(puff)
+	_puffs.clear()
+
+func _drop(puff: Dictionary) -> void:
+	if is_instance_valid(puff.node):
+		(puff.node as Node).queue_free()
+
+## The puffs are the room's children (she moves on), so they leave with her.
+func _exit_tree() -> void:
+	for puff in _puffs:
+		_drop(puff)
+	_puffs.clear()
 
 func _physics_process(delta: float) -> void:
 	var ticks := AshGardenClock.ticks(delta)
+	for puff in _puffs.duplicate():
+		puff.left -= ticks
+		var share := 1.0 - clampf(float(puff.left) / DUST_TICKS, 0.0, 1.0)
+		if puff.left <= 0.0 or not is_instance_valid(puff.node):
+			_drop(puff)
+			_puffs.erase(puff)
+			continue
+		(puff.node as Node3D).scale = Vector3(1.0 + share * 1.6, 1.0, 1.0 + share * 1.6)
+		(puff.material as StandardMaterial3D).albedo_color.a = DUST.a * (1.0 - share)
 	if _line_left > 0.0:
 		_line_left -= ticks
 		if _line_left <= 0.0:
