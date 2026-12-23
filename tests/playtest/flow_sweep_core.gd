@@ -572,6 +572,7 @@ func _phase_pause_held_keys(arena: Node) -> void:
 func _kill_player(arena: Node) -> void:
 	var player: Node = arena.get("player")
 	_release_all()
+	player.set("health", minf(float(player.get("health")), 1.0))
 	for i in 90:
 		if bool(player.call("is_dead")):
 			break
@@ -681,6 +682,10 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 		ids.append(String(def.id))
 	_note("arena loadout is the saved pair %s (got %s)" % [str(pair), str(ids)], ids == pair)
 	_note("arena applied character %s" % char_id, player.get_meta("character_id", &"") == char_id)
+	if not training:
+		# A finished run refuses Pause, and spawns are random: the script must outlive them. _kill_player still kills.
+		player.set("max_health", 100000.0)
+		player.set("health", 100000.0)
 	var started := Time.get_ticks_msec()
 	await _phase_spawn_and_refusal(arena)
 	await _phase_fight(arena, 220)
