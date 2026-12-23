@@ -14,7 +14,7 @@ Cập nhật 2026-12-23, cuối phiên cloud. Phiên mới đọc file này trư
 - P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, chưa mở nội dung mới.
 - Lần kiểm tra cuối (Linux): test 173/173, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
 
-## Đang dở, tối 23/12 trên máy Windows (làm tiếp từ đây)
+## Đang dở, tối 23/12 (phiên cloud làm tiếp từ đây)
 Chủ dự án đã đồng ý cả hai việc từng hỏi: P4, P5, P6 là PASS theo quyết định của chủ dự án, và luật chống lặp của Style lên 5 đòn.
 
 **Đã merge vào `claude/modest-shannon-cd7j37`, mỗi lane mới chạy test riêng của nó:**
@@ -23,9 +23,28 @@ Chủ dự án đã đồng ý cả hai việc từng hỏi: P4, P5, P6 là PASS
 - Roi: đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì 19-22 giây, vẫn thua cả 3 trận. Đánh xa giữ nguyên.
 - Menu chính: mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
 
+- Style: chuỗi 5 đòn lặp lại giờ bị tính là lặp (`a31a3f0`, `loop_transition_memory` 5). `run_smokes.py style` 3/3 trên Windows trước khi merge. Bot có thêm cột "% looped".
+
+**Số bot của luật Style, Windows, seed 1, cùng một trận, chỉ khác luật (4 đòn rồi 5 đòn).** Đo trước bản sửa roi. Lượt 4 đòn đủ 45 trận cộng 6 trận đòn nặng; lượt 5 đòn mới xong 10 trận thì chủ dự án bảo dừng.
+
+| Vũ khí, kiểu đánh | % bị tính lặp | Style mỗi phút | Rank cao nhất |
+|---|---|---|---|
+| Song đao, spam nhẹ | 33,5 / 46,6 | 914 / 829 | S / A |
+| Song đao, thường | 9,9 / 23,9 | 1033 / 961 | S / S |
+| Katana, spam nhẹ | 35,8 / 83,3 | 784 / 542 | A / A |
+| Katana, thường | 28,6 / 57,7 | 790 / 652 | A / A |
+| Găng, spam nhẹ | 64,1 / 64,1 | 978 / 978 | A / A |
+| Găng, thường | 19,9 / 24,3 | 1270 / 1241 | S / S |
+| Roi, đa dạng | 0 / 1,0 | 1536 / 1528 | SS / SS |
+| Katana, găng, song đao, đa dạng | 0 / 0 | không đổi | không đổi |
+
+Đánh đa dạng bằng cung chưa có số với luật 5 đòn. Với luật 4 đòn nó đã bị tính lặp khoảng 16%, nên xem kỹ.
+
 **Còn lại:**
-1. Style: `loop_transition_memory` 4 lên 5, thêm test chuỗi 5 đòn. **Chưa đổi trong code.** Nếu máy vẫn còn worktree `.claude/worktrees/agent-a7b11b780fa4044d7` thì phần đếm đòn bị tính lặp cho bot nằm ở đó, chưa commit; số của luật 4 đòn nằm trong `.agent-work/lab-bot-mem4` của worktree đó (kiểm lại số trận trước khi dùng). Còn phải chạy bot với luật 5 đòn, cùng seed, cùng code nền. Đừng tính thay đổi do bản sửa roi vào luật Style.
-2. Bộ test đầy đủ trên bản đã merge, `validate_project.py`, một `ash-review` chỉ đọc, build Windows, rồi cập nhật báo cáo P6, P7 và `P7-known-issues.md`.
+1. Chạy bot đủ 3 seed cho cả hai luật trên code hiện tại (đổi tạm số 5 về 4 cho lượt đối chứng, đừng commit). Số thô trên Windows không lên git: `python scripts/run_lab_bot.py --weapons katana,gauntlets,twin_blades,chain_whip,bow --habits varied,normal,repeat --seeds 1,2,3 --budget 0`, `--out` riêng cho mỗi lượt. Đừng sửa code khi bot đang chạy.
+2. Khi review, đọc kỹ `tests/playtest/style_farming_smoke.gd`: lane đã đổi kịch bản "đánh đa dạng" (giữ phím hất thay vì chạm, đổi nhịp) và đổi một test từ 5 sang 7 đòn. Lane bị dừng trước khi giải thích, phiên chính chưa kiểm hai chỗ này.
+3. Bộ test đầy đủ trên bản đã merge, `validate_project.py`, một `ash-review` chỉ đọc, build Windows. **Chưa bước nào chạy trên bản gộp**, trừ validator. Riêng lane menu đã chạy đủ 174/174.
+4. Cập nhật báo cáo P6, P7 và `P7-known-issues.md` (BL-loop5, map 2, roi, mô tả nút).
 
 ## Cách làm việc chủ dự án đã chốt
 - Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
