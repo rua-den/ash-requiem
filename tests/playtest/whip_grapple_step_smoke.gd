@@ -1,10 +1,14 @@
 extends SceneTree
 
 # The chain-whip grapple's step-in never carries the wielder inside the whip's blind inner reach (its arc start), and
-# still extends the far reach: 6.5 m connects only thanks to the step.
+# still extends the far reach: 6.5 m connects only thanks to the step. Holding the stick toward the target does not
+# carry the wielder in either, so a really approaching grunt that starts outside the arc's contact edge (about 0.8 m
+# with its hurtbox) is hit.
 #   godot --headless --path . --script res://tests/playtest/whip_grapple_step_smoke.gd
 
 const KEY_K := 75
+const KEY_S := 83
+const KEY_W := 87
 
 var _failures: Array[String] = []
 var _checks := 0
@@ -25,12 +29,15 @@ func _frames(count: int) -> void:
 		await physics_frame
 
 func _tap(code: int) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code as Key
-		event.keycode = code as Key
-		event.pressed = pressed
-		_player.collector.accept_input_event(event)
+	_key(code, true)
+	_key(code, false)
+
+func _key(code: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code as Key
+	event.keycode = code as Key
+	event.pressed = pressed
+	_player.collector.accept_input_event(event)
 
 func _run() -> void:
 	var floor_body := StaticBody3D.new()
@@ -46,10 +53,46 @@ func _run() -> void:
 	await _case(1.25, 0.0)
 	await _case(2.5, 0.7)
 	await _case(6.5, 0.87)
+	# A walking grunt, stick held toward it: [starting gap].
+	for gap: float in [0.9, 1.0, 1.2, 1.8, 2.6]:
+		await _approach_case(gap)
+	# The stick still backs away during the startup.
+	await _retreat_case(1.5)
 	print("WHIP_GRAPPLE_STEP_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
 
 func _case(gap: float, step: float) -> void:
+	var enemy := await _spawn(gap)
+	var from: Vector3 = _player.motor.global_position
+	_tap(KEY_K)
+	await _frames(30)
+	var moved := Vector2(_player.motor.global_position.x - from.x, _player.motor.global_position.z - from.z).length()
+	_check(not _logs.is_empty(), "%.2f m: the grapple hits" % gap)
+	_check(absf(moved - step) < 0.05, "%.2f m: steps %.2f m (moved %.2f m)" % [gap, step, moved])
+	await _despawn(enemy)
+
+func _approach_case(gap: float) -> void:
+	var enemy := await _spawn(gap)
+	enemy.set_physics_process(true)
+	_key(KEY_W, true)
+	_tap(KEY_K)
+	await _frames(30)
+	_key(KEY_W, false)
+	_check(not _logs.is_empty(), "%.2f m walking grunt, stick forward: the grapple hits" % gap)
+	await _despawn(enemy)
+
+func _retreat_case(gap: float) -> void:
+	var enemy := await _spawn(gap)
+	var from: Vector3 = _player.motor.global_position
+	_key(KEY_S, true)
+	_tap(KEY_K)
+	await _frames(10)
+	var back: float = _player.motor.global_position.z - from.z
+	_key(KEY_S, false)
+	_check(back > 0.1, "%.2f m: stick back still retreats (moved %.2f m)" % [gap, back])
+	await _despawn(enemy)
+
+func _spawn(gap: float) -> Node3D:
 	_player = (load("res://game/player/player_combat.tscn") as PackedScene).instantiate()
 	root.add_child(_player)
 	_player.set_loadout(WeaponRegistry.build_loadout([&"chain_whip"]))
@@ -70,13 +113,11 @@ func _case(gap: float, step: float) -> void:
 	enemy.set_physics_process(false)  # holds the gap: only the player's own movement can change it
 	_player.set_target_candidates([enemy])
 	await _frames(2)
-	var from: Vector3 = _player.motor.global_position
-	_tap(KEY_K)
-	await _frames(30)
-	var moved := Vector2(_player.motor.global_position.x - from.x, _player.motor.global_position.z - from.z).length()
-	_check(not _logs.is_empty(), "%.2f m: the grapple hits" % gap)
-	_check(absf(moved - step) < 0.05, "%.2f m: steps %.2f m (moved %.2f m)" % [gap, step, moved])
+	enemy.set_meta(&"director", director)
+	return enemy
+
+func _despawn(enemy: Node3D) -> void:
+	(enemy.get_meta(&"director") as Node).queue_free()
 	enemy.queue_free()
-	director.queue_free()
 	_player.queue_free()
 	await process_frame
