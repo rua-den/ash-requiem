@@ -27,9 +27,6 @@ NOT_ASSETS = (".gd", ".gdc", ".uid", ".tscn", ".tres", ".scn", ".gdshader", ".gd
 # pattern, document that records it, text that must be in that document, short basis
 RECORDS = [
     ("game/audio/*.wav", "game/audio/tools/generate_audio.py", "no third-party audio", "project generator"),
-    ("game/campaign/plates/*", "image/PROVENANCE.md", "ChatGPT ImageGen", "generated; not in notices or manifest"),
-    ("game/campaign/veyr/terrain/modules/*", "game/campaign/veyr/terrain/README.md",
-     "original Veyr assets", "project Blender source; not in notices or manifest"),
     ("game/characters/models/kane_r4/*", NOTICES, "Kane R4", "notices + PROVENANCE.md"),
     ("game/characters/models/kagari_r34/*", NOTICES, "Kagari R34", "notices"),
     ("game/enemy/models/baked/*", NOTICES, "game/enemy/models/baked/", "notices (merged CC0 outfits)"),
@@ -43,9 +40,6 @@ RECORDS = [
     ("game/weapons/bow/jupiter/*", NOTICES, "Jupiter", "notices (project use)"),
     ("game/weapons/chain_whip/mars/*", NOTICES, "Mars", "notices (project use)"),
     ("game/weapons/twin_blades/ember_rime_v5.glb", NOTICES, "Ember & Rime", "notices + licence file"),
-    ("game/weapons/twin_blades/kane_ember_rime_blade_native.res",
-     "game/weapons/twin_blades/kane_ember_rime_blade_native.PROVENANCE.md",
-     "Original ASH game artwork", "project animation; not in notices or manifest"),
 ]
 
 
@@ -119,8 +113,6 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         for asset, basis in records.items():
             print(f"  ok  {asset}  [{basis}]")
-    weak = [a for a, basis in records.items() if "not in notices or manifest" in basis]
-    print(f"{len(weak)} recorded outside THIRD_PARTY_NOTICES.md and the manifest")
 
     in_checkout = {name: (ROOT / name).read_text(encoding="utf-8").replace("\r\n", "\n")
                    for name in (NOTICES, ENGINE_NOTICES) if (ROOT / name).is_file()}
