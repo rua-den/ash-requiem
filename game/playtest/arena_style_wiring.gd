@@ -61,9 +61,11 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 	# Issen strikes score through issen_performed; burn/shatter ticks are not player moves.
 	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
 		return
+	# Farming protection is per life: the pool reuses nodes, the arena gives every spawn a fresh stable id.
 	var target := &""
 	if enemy is Object and is_instance_valid(enemy):
-		target = StringName(str((enemy as Object).get_instance_id()))
+		var life: Variant = (enemy as Object).get("stable_id")
+		target = StringName(str(life if life != null else (enemy as Object).get_instance_id()))
 	_style.record(&"hit", StringName(move), target, int(event.get("attack_instance", 0)))
 	_mastery.on_hit(move)
 	_stats.observe_style(_style.snapshot())

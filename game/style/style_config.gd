@@ -70,7 +70,7 @@ extends Resource
 @export var loop_transition_memory := 4
 @export var loop_window := 6
 @export var loop_matches := 5
-@export var loop_gain_scale := 0.65
+@export var loop_gain_scale := 0.4
 ## The ceiling is `loop_cap_fraction` of the way up this rank's band; it must stay below S.
 @export var loop_rank_cap := 3
 @export var loop_cap_fraction := 0.5
