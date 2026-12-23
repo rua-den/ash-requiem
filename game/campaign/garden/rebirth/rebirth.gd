@@ -1,7 +1,8 @@
 extends Control
 ## R01-R04: what happens after Kagari yields. The boss write already holds `rebirth_pending`; watching and skipping
 ## both end in the one `run.finish_rebirth()` write, so quitting halfway only replays this scene.
-## As the current scene it leaves for the title menu. As a child of another scene it only emits `finished`.
+## As the current scene it leaves for the title menu. As a child of another scene (the route plays it over the
+## paused arena) it puts the music and mouse mode back and only emits `finished`.
 
 signal finished
 
@@ -50,11 +51,15 @@ var _reach_material: ShaderMaterial
 var _age := 0.0
 var _thumps := 0
 var _pulse := 0.0
+var _theme_before := ""
+var _mouse_before := Input.MOUSE_MODE_VISIBLE
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_mouse_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_theme_before = AudioDirector.theme
 	AudioDirector.set_theme("", 1.0) # the heartbeats need quiet
 	_build()
 	_show_beat(0)
@@ -220,9 +225,13 @@ func finish() -> void:
 		skip_button.grab_focus()
 		return
 	done = true
-	finished.emit()
 	if get_tree().current_scene == self:
+		finished.emit()
 		_to_menu()
+		return
+	Input.mouse_mode = _mouse_before
+	AudioDirector.set_theme(_theme_before)
+	finished.emit()
 
 func _to_menu() -> void:
 	done = true

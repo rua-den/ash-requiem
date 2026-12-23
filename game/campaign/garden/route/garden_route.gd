@@ -19,6 +19,8 @@ const BAR_MARKS := {"winch_gate": 1.8, "winch_gate_fork": 1.8, "U_exit": 1.8, "D
 ## Each branch's exit is barred while the other branch is done and this one is not.
 const BRANCH_EXITS := {"U_exit": ["U3", "D3"], "D_exit": ["D3", "U3"]}
 const REACH_M := 2.45
+## Above the HUD, pause menu and Results; below the loading screen.
+const REBIRTH_LAYER := 90
 const OBJECTIVES := {
 	"07a": "A spear on the road   /   step aside, then cut",
 	"07b": "Step aside while the others press",
@@ -444,14 +446,27 @@ func _cross() -> void:
 	GardenChapter.arrival = "map_entry"
 	_arena.get_tree().change_scene_to_file.call_deferred(GardenChapter.destination())
 
-## Kagari is down and the run holds it: on to the rebirth scene when there is one, else Results.
+## Kagari is down and the run holds it: the rebirth scene plays over the stopped arena, then Results shows this
+## run. Leaving from the scene loses nothing: a Campaign run banks no record, Cinders or Mastery.
 func _finish_chapter() -> void:
 	_hint.hide()
-	if run.rebirth_pending and not GardenChapter.rebirth_scene.is_empty():
-		_crossing = true
-		_arena.get_tree().change_scene_to_file.call_deferred(GardenChapter.destination())
-	else:
+	if not run.rebirth_pending or GardenChapter.rebirth_scene.is_empty():
 		_arena._on_encounter_completed()
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "Rebirth"
+	layer.layer = REBIRTH_LAYER
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var scene: Node = (load(GardenChapter.rebirth_scene) as PackedScene).instantiate()
+	var tree := _arena.get_tree()
+	Engine.time_scale = 1.0
+	tree.paused = true
+	_arena.add_child(layer)
+	layer.add_child(scene)
+	scene.connect(&"finished", func() -> void:
+		layer.queue_free()
+		tree.paused = false
+		_arena._on_encounter_completed())
 
 func _retry_deaths() -> void:
 	_retry_left = Field.TUNING.save_retry_ticks

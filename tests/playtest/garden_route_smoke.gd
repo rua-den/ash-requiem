@@ -336,9 +336,63 @@ func _boss() -> void:
 		"Kagari yields and the run holds it")
 	_check(_arena.kills == kills and _arena.grunts.is_empty() and boss.visible, "she is not a kill, and she stays")
 	_check(_hazards().is_empty() and _route.field.doors().is_empty(), "her court is clear")
-	await _wait(180)
-	_check(_arena.finished and String(_arena._last_summary.get("outcome", "")) == "VICTORY", "the chapter ends in Results")
+	await _rebirth_then_results()
 	_reopen(_run_now, "the finished chapter")
+
+## The rebirth plays over the stopped arena, nothing opens over it, and Results then shows this run.
+func _rebirth_then_results() -> void:
+	for i in 180:
+		if _arena.has_node("Rebirth"):
+			break
+		await physics_frame
+	var layer := _arena.get_node_or_null("Rebirth") as CanvasLayer
+	_check(layer != null and paused and not _arena.finished, "the rebirth plays over a stopped arena")
+	if layer == null:
+		return
+	var scene: Node = layer.get_child(0)
+	var over: Array = _arena.find_children("*", "CanvasLayer", true, false).filter(func(n: CanvasLayer) -> bool:
+		return n != layer and n.layer >= layer.layer)
+	_check(over.is_empty() and _arena.hud.layer < layer.layer, "it sits above the HUD and every arena overlay")
+	_check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and root.get_node("AudioDirector").theme.is_empty(), "quiet, with a pointer")
+	var elapsed: float = _arena.elapsed
+	await _wait(45)  # past the scene's grace for presses still in flight from the fight
+	_press_start_and_help()
+	await _wait(2)
+	_check(not _arena.pause_menu.is_open() and paused and _arena.elapsed == elapsed,
+		"Start and help open nothing and the simulation stays stopped")
+	_check(DirAccess.make_dir_absolute(_run_now._store._staging_path) == OK, "block the rebirth write")
+	_key_event(KEY_ESCAPE)
+	await _wait(2)
+	_check(scene.failed and _run_now.rebirth_pending and paused and not _arena.pause_menu.is_open(),
+		"Esc skips without opening pause, and a failed write stays")
+	_check(DirAccess.remove_absolute(_run_now._store._staging_path) == OK, "unblock the rebirth write")
+	scene.skip_button.pressed.emit()
+	await _wait(4)
+	var summary: Dictionary = _arena._last_summary
+	_check(not paused and not _arena.has_node("Rebirth") and not _run_now.rebirth_pending and _run_now.kagari_reborn,
+		"the retry settles the rebirth and the arena resumes")
+	_check(_arena.finished and _arena.results.visible and String(summary.get("outcome", "")) == "VICTORY" \
+		and summary.kills == _route.unique_kills() and summary.kills > 0 and float(summary.time) > 0.0,
+		"Results shows this run")
+	_check(not SkillRuntime.active() and not summary.has("economy") and not summary.has("record"),
+		"a Campaign run banks nothing")
+	_check(root.get_node("AudioDirector").theme == "combat", "the music is back")
+
+func _press_start_and_help() -> void:
+	for pressed: bool in [true, false]:
+		var start := InputEventJoypadButton.new()
+		start.button_index = JOY_BUTTON_START
+		start.pressed = pressed
+		Input.parse_input_event(start)
+	_key_event(KEY_F1)
+
+func _key_event(code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.pressed = pressed
+		Input.parse_input_event(key)
 
 ## She attacks for real until she recovers. The playtest log must take that state although she has no
 ## `last_attack_result` (the runner fails this smoke on any script error).

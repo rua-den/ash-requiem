@@ -17,6 +17,7 @@ func _run() -> void:
 	_test_watch()
 	_test_quit_midway()
 	_test_failed_write()
+	await _test_leaving_after_a_failed_write()
 	await _test_skip_and_leave()
 	_check(_results.size() == 6 and _results.count(_results[0]) == _results.size(),
 		"every way through leaves a byte-identical Garden save %s" % str(_results))
@@ -127,6 +128,20 @@ func _test_failed_write() -> void:
 	scene.free()
 	_settled("a retry")
 
+## MAIN MENU from a scene laid over a paused game: the menu loads unpaused and the rebirth still waits.
+func _test_leaving_after_a_failed_write() -> void:
+	_resume()
+	var scene := _open_scene()
+	var store: Store = GardenChapter.run._store
+	_check(DirAccess.make_dir_absolute(store._staging_path) == OK, "block the write again")
+	paused = true
+	scene.finish()
+	scene.menu_button.pressed.emit()
+	_check(await _scene(PlaytestSession.MENU_SCENE) != null and not paused, "MAIN MENU leaves, unpaused")
+	_unwritten("after leaving a failed write")
+	_check(DirAccess.remove_absolute(store._staging_path) == OK, "unblock")
+	scene.free()
+
 ## Esc, pad B and accept each skip once the first moment has passed. Esc runs on the real scene change, which
 ## leaves for the title menu.
 func _test_skip_and_leave() -> void:
@@ -147,7 +162,9 @@ func _test_skip_and_leave() -> void:
 		scene.advance(1.0)
 		await _skip_input(how)
 		if how == "Esc":
-			_check(await _scene(PlaytestSession.MENU_SCENE) != null, "the scene leaves for the title menu")
+			var menu := await _scene(PlaytestSession.MENU_SCENE)
+			_check(menu != null and menu.find_children("*", "CanvasLayer", true, false).all(
+				func(n: Node) -> bool: return not n is AshResultsScreen), "Continue ends at the menu, without Results")
 		else:
 			_check(scene.done, how + " skips")
 			scene.free()
