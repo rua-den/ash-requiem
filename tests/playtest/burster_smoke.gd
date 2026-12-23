@@ -56,6 +56,7 @@ func _run() -> void:
 	_test_outcomes()
 	_test_chill()
 	_test_pool()
+	await _test_keg()
 	_test_determinism()
 	await _test_wall()
 	_world.queue_free()
@@ -113,6 +114,41 @@ func _burn_out(enemy: AshBurster) -> void:
 		if enemy.state != AshGrunt.State.WINDUP:
 			return
 		_tick(enemy)
+
+## Presentation: the keg is carried in both hands, stays out of the fuse tint, goes with the burst and comes back.
+func _test_keg() -> void:
+	var enemy := _fresh()
+	var keg := enemy.get_node_or_null("Body/Keg") as Node3D
+	_check(keg != null, "carries a powder keg")
+	if keg == null:
+		enemy.free()
+		return
+	var wood := (keg.get_node("Wood") as MeshInstance3D).material_override as ShaderMaterial
+	var spark := keg.get_node("Spark") as Node3D
+	_check(wood != null and enemy._all_mats.has(wood) and not enemy._mats.any(func(e: Dictionary) -> bool: return e["mat"] == wood),
+		"the keg dissolves with the body but takes no body tint")
+	var hands: Array = ["hand.l", "hand.r"].map(func(bone: String) -> BoneAttachment3D:
+		var attachment := BoneAttachment3D.new()
+		attachment.bone_name = bone
+		enemy.model.skeleton.add_child(attachment)
+		return attachment)
+	await _frames(30)
+	for hand: BoneAttachment3D in hands:
+		var gap := hand.global_position.distance_to(keg.global_position)
+		_check(gap < 0.65 and hand.global_position.z < enemy.global_position.z - 0.25, "%s holds the keg in front (%.2f m from its middle)" % [hand.bone_name, gap])
+	var ember := spark.scale.x
+	_until(enemy, AshGrunt.State.WINDUP)
+	_burn_to(enemy, 20)
+	await _frames(2)
+	_check(keg.visible and spark.scale.x > ember * 1.2, "the fuse spark swells while the fuse burns (%.2f)" % spark.scale.x)
+	_burn_out(enemy)
+	_check(enemy.is_dead() and not keg.visible, "the keg is gone with the burst")
+	enemy.reset_for_reuse()
+	await _frames(2)
+	_check(keg.visible and spark.visible and is_equal_approx(spark.scale.x, ember) and float(wood.get_shader_parameter(&"dissolve")) == 0.0,
+		"a pooled burster has its keg back, fuse cold")
+	_reset_probe()
+	enemy.free()
 
 # ---- behaviour --------------------------------------------------------------
 
