@@ -7,6 +7,8 @@ enum Mode { TRACKING, LOCKED, STRIKE }
 
 const LIFT := 0.04
 const EDGE := 0.07
+## Drawn after other ground warnings on the same plane: a burster's lit disc must not wash the lane out.
+const DRAW_PRIORITY := 1
 const EDGE_COLORS: Array[Color] = [Color(1.0, 0.55, 0.1, 0.55), Color(1.0, 0.16, 0.05, 1.0), Color(1.0, 1.0, 1.0, 1.0)]
 const FILL_COLORS: Array[Color] = [Color(1.0, 0.45, 0.1, 0.14), Color(1.0, 0.14, 0.05, 0.38), Color(1.0, 0.95, 0.8, 0.6)]
 
@@ -63,4 +65,5 @@ func _material() -> StandardMaterial3D:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.render_priority = DRAW_PRIORITY
 	return material

@@ -112,6 +112,20 @@ func _drawn(enemy: AshLancer, point: Vector3) -> bool:
 	var local := enemy.lane.to_local(point)
 	return enemy.lane.visible and -local.z >= enemy.lane.near and -local.z <= enemy.lane.far and absf(local.x) <= enemy.lane.half_width
 
+func _priorities(node: Node) -> Array[int]:
+	var out: Array[int] = []
+	for child in node.get_children():
+		var mesh := child as MeshInstance3D
+		var material := mesh.material_override if mesh.material_override != null else mesh.mesh.surface_get_material(0)
+		out.append(material.render_priority)
+	return out
+
+func _lowest_priority(node: Node) -> int:
+	return _priorities(node).min()
+
+func _highest_priority(node: Node) -> int:
+	return _priorities(node).max()
+
 # ---- behaviour --------------------------------------------------------------
 
 func _test_telegraph() -> void:
@@ -128,6 +142,10 @@ func _test_telegraph() -> void:
 	_check(start_dist <= Tuning.thrust_start_range and start_dist > Tuning.attack_start_range + 0.8, "thrusts from longer than the grunt (%.2f m)" % start_dist)
 	_check(_director.has_token(enemy) and telegraphed == [Tuning.windup_seconds], "one token and one telegraph per attack")
 	_check(enemy.telegraph.visible and enemy.lane.visible, "cue mark and ground lane show")
+	var ring := preload("res://game/enemy/burster/burster_ring.gd").new()
+	ring.setup(1.0)
+	_check(_lowest_priority(enemy.lane) > _highest_priority(ring), "the lane draws over a burster's disc on the same ground")
+	ring.free()
 	_check(is_equal_approx(enemy.lane.near, Tuning.lane_near) and is_equal_approx(enemy.lane.far, Tuning.lane_reach)
 		and is_equal_approx(enemy.lane.half_width, Tuning.lane_half_width), "lane is the exact reach and width")
 	_check(enemy.model.body_materials.size() > 0 and enemy.model.skeleton.find_child("Spear", true, false) != null, "spear is mounted")
