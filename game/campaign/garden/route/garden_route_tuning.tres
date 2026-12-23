@@ -13,6 +13,11 @@ zone_spots = {
 "08c": Vector2(0, -95),
 "08d": Vector2(0, -111.5)
 }
+first_attack_forced = {
+"07a": "P",
+"07c": "X",
+"08a": "C"
+}
 door_extra_east = {
 "07d": 6.5
 }

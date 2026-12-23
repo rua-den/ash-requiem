@@ -54,6 +54,7 @@ func _run() -> void:
 	_test_airborne_target()
 	_test_interruptions()
 	_test_armored_end_of_fuse()
+	_test_first_fuse_forced()
 	_test_outcomes()
 	_test_chill()
 	_test_pool()
@@ -324,6 +325,27 @@ func _test_interruptions() -> void:
 	_tick(again)
 	_check(_until(again, AshGrunt.State.WINDUP) and again.attacks_started == 2 and again._timer == 0.0, "relights with a full fuse")
 	again.free()
+
+## The route's lesson switch: a light hit anywhere in the first fuse does not snuff it; heavy does.
+func _test_first_fuse_forced() -> void:
+	var enemy := _fresh()
+	enemy.first_attack_forced = true
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage(LIGHT)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.WINDUP and enemy.receiver.health == 30.0, "early light hit: damaged but still burning")
+	_burn_out(enemy)
+	_check(_hero.attacks.size() == 1 and not enemy.first_attack_forced, "and it bursts")
+	enemy.free()
+	enemy = _fresh()
+	enemy.first_attack_forced = true
+	_until(enemy, AshGrunt.State.WINDUP)
+	enemy.receiver.apply_damage(HEAVY)
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.HITSTUN, "heavy still snuffs the first fuse")
+	enemy.reset_for_reuse()
+	_check(not enemy.first_attack_forced, "reuse clears it")
+	enemy.free()
 
 ## Early in the fuse any hit cancels it; in the last armor_seconds a light hit no longer does.
 func _test_armored_end_of_fuse() -> void:

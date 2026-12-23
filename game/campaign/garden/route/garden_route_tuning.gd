@@ -16,6 +16,8 @@ extends Resource
 @export var teaching_group := "08a"
 ## Wait after a zone ends before the next one. One at a time.
 @export var zone_gap_ticks := 210.0
+## group id -> enemy kind letter whose first attack of each life is the lesson: a light hit does not stop it.
+@export var first_attack_forced: Dictionary[String, String] = {}
 ## group id -> extra width east of the floor that its far door must also cover (the ledge mouth).
 @export var door_extra_east: Dictionary[String, float] = {}
 ## Pause between the boss falling and Results or the rebirth scene.

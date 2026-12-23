@@ -33,6 +33,9 @@ var attacks_landed := 0
 ## Lab casters hold their station outside hit reactions and use the normal ranged attack cycle.
 var practice_stationary := false
 var bolts_fired := 0
+## Set by whoever spawns this body to teach the attack: until one bolt has left, a light hit damages but does not stop
+## the windup. Heavy, launch, stagger, grapple and Issen still do. Off by default; reset_for_reuse() clears it.
+var first_attack_forced := false
 ## True from leaving the screen until the caster is VIEW_MARGIN inside it again.
 var _closing := false
 var last_bolt: AshCasterBolt
@@ -158,7 +161,7 @@ func _apply_visuals(_delta: float) -> void:
 		State.GETUP:
 			tint = Color(0.8, 0.8, 0.85)
 			tint_w = 0.3
-	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER, false)
+	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER, _in_armor())
 
 # ---------------------------------------------------------------- public API (mirrors AshGrunt)
 
@@ -431,6 +434,7 @@ func _update_telegraph() -> void:
 		telegraph.set_progress(_timer / tuning.windup_seconds, cue, false)
 
 func _fire() -> void:
+	first_attack_forced = false
 	var front := -global_transform.basis.z
 	front.y = 0.0
 	front = front.normalized()
@@ -457,6 +461,9 @@ func _on_hit(event: Dictionary) -> void:
 		return
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
+	if _in_armor() and style.contains("light") and not big:
+		_on_armored_hit(event)
+		return
 	_end_attack()
 	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
 	_look.play_hit_flash(impact)
@@ -500,6 +507,19 @@ func _on_hit(event: Dictionary) -> void:
 		_knock_velocity = Vector3.ZERO
 	state = State.HITSTUN
 	_timer = stun
+
+func _in_armor() -> bool:
+	return state == State.WINDUP and first_attack_forced
+
+func _on_armored_hit(event: Dictionary) -> void:
+	_look.armor_flash = 0.25
+	_look.flash = 0.0
+	AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 1.1, 0), Vector3.UP, Color(0.75, 0.82, 0.95), 14, 5.0)
+	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), false, AshEnemyBodyPresenter.ARMOR_COLOR)
+	_update_hp_bar()
+	hit_taken.emit(self, event)
+	if receiver.reaction_is_fatal():
+		_die()
 
 # ---- aerial (launch / juggle / land / get-up) -------------------------------
 
@@ -569,6 +589,7 @@ func reset_for_reuse() -> void:
 	attacks_started = 0
 	attacks_landed = 0
 	bolts_fired = 0
+	first_attack_forced = false
 	_closing = false
 	_timer = 0.0
 	_cooldown = tuning.first_attack_delay

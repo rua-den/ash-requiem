@@ -4,7 +4,8 @@ extends AshGrunt
 ## dies. One director token from the close-in until the burst or an interruption.
 ##
 ## The fuse (State.WINDUP) is interrupted like a grunt windup, through _end_attack: death, launch, stagger, grapple and
-## any hit, except that in its last armor_seconds a non-lethal light hit no longer stops it. A Perfect Guard snuffs the
+## any hit, except that in its last armor_seconds a non-lethal light hit no longer stops it (the whole fuse, on a
+## body with first_attack_forced). A Perfect Guard snuffs the
 ## burst: the body staggers and survives, so the deflect Issen can follow. The burst only hurts the player.
 ##
 ## Its own burst sets the SELF_BURST meta before `died`, so the arena can end the wave and take the body back without
@@ -20,6 +21,9 @@ var _keg: Keg
 var _cue_played := false
 ## Seconds left of a spent body that a True Issen already in flight may still cut down.
 var _spent_left := 0.0
+## Set by whoever spawns this body to teach the attack: until one burst has left, a light hit damages but does not stop
+## the windup. Heavy, launch, stagger, grapple and Issen still do. Off by default; reset_for_reuse() clears it.
+var first_attack_forced := false
 
 func _init() -> void:
 	tuning = preload("res://game/enemy/burster/burster_tuning.tres")
@@ -45,6 +49,7 @@ func _t() -> AshBursterTuning:
 func reset_for_reuse() -> void:
 	super.reset_for_reuse()
 	remove_meta(SELF_BURST)
+	first_attack_forced = false
 	_spent_left = 0.0
 	_clear_fuse()
 	_keg.reset()
@@ -53,6 +58,9 @@ func reset_for_reuse() -> void:
 func _end_attack() -> void:
 	super._end_attack()
 	_clear_fuse()
+
+func _in_armor() -> bool:
+	return (state == State.WINDUP and first_attack_forced) or super._in_armor()
 
 func _clear_fuse() -> void:
 	_cue_played = false
@@ -134,6 +142,7 @@ func _separation() -> Vector3:
 ## The grunt's tick calls this when the fuse runs out (state is already ACTIVE).
 func _strike(target: Variant, dist: float) -> void:
 	last_attack_result = "miss"
+	first_attack_forced = false
 	_clear_fuse()
 	_burst_effects()
 	if target != null and _player.has_method("receive_enemy_attack"):

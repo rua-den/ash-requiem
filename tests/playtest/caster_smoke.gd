@@ -59,6 +59,7 @@ func _run() -> void:
 	await _offscreen_windup_tests()
 	await _view_edge_tests()
 	await _air_stagger_tests()
+	await _first_shot_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
 
@@ -176,6 +177,33 @@ func _death_tests() -> void:
 	_check(c.is_dead() and died.size() == 1, "lethal damage -> dead + died emitted")
 	await _step(70)
 	_check(not is_instance_valid(c), "dead caster freed")
+	f.root.queue_free()
+
+## The route's lesson switch: light hits cannot stop the first shot; heavy can, and only the first is protected.
+func _first_shot_tests() -> void:
+	var f := _fresh(Vector3(7, 0, 0), 301)
+	var c: AshCaster = f.caster
+	c.first_attack_forced = true
+	_check(await _wait_state(c, AshCaster.State.WINDUP, 200), "lesson caster winds up")
+	var health: float = c.receiver.health
+	c.receiver.apply_damage({"damage": 5.0, "style_event": "light_1"})
+	await _step(2)
+	_check(c.state == AshCaster.State.WINDUP and c.receiver.health == health - 5.0, "a light hit damages but the first shot goes on")
+	_check(await _wait_state(c, AshCaster.State.ACTIVE, 200) and c.bolts_fired == 1 and not c.first_attack_forced, "the bolt leaves")
+	_check(await _wait_state(c, AshCaster.State.WINDUP, 600), "second windup")
+	c.receiver.apply_damage({"damage": 1.0, "style_event": "light_1"})
+	await _step(2)
+	_check(c.state == AshCaster.State.HITSTUN, "a light hit stops the second")
+	f.root.queue_free()
+	f = _fresh(Vector3(7, 0, 0), 302)
+	c = f.caster
+	c.first_attack_forced = true
+	await _wait_state(c, AshCaster.State.WINDUP, 200)
+	c.receiver.apply_damage({"damage": 1.0, "style_event": "heavy"})
+	await _step(2)
+	_check(c.state == AshCaster.State.HITSTUN, "heavy still stops the first shot")
+	c.reset_for_reuse()
+	_check(not c.first_attack_forced, "reuse clears it")
 	f.root.queue_free()
 
 func _pool_tests() -> void:

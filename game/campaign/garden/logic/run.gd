@@ -37,15 +37,9 @@ var _blocked: Error = OK
 
 static var _last_attempt: int = 0
 
-## The chapter is offered when the Veyr save grants Seal I. Reads that file only.
+## The chapter is offered when the Veyr save grants Seal I. The Veyr store decides what that save is,
+## including an interrupted publication that it puts back.
 static func unlocked(veyr_path: String = VeyrStore.DEFAULT_PATH) -> bool:
-	# Veyr's reader compares its header without type checks, so a mistyped one is refused first.
-	var cfg: ConfigFile = ConfigFile.new()
-	if veyr_path.is_empty() or not FileAccess.file_exists(veyr_path) or cfg.load(veyr_path) != OK:
-		return false
-	if typeof(cfg.get_value(VeyrStore.SECTION, "schema", 0)) != TYPE_INT \
-			or typeof(cfg.get_value(VeyrStore.SECTION, "revision", "")) != TYPE_STRING:
-		return false
 	var record: Dictionary = VeyrStore.new(veyr_path).read()
 	if record["error"] != OK:
 		return false

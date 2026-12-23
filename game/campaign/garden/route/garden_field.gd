@@ -207,6 +207,8 @@ func _advance_spawns(ticks: float) -> void:
 		error = "Unregistered Garden spawn " + actor.id
 		push_error(error)
 		return
+	if TUNING.first_attack_forced.get(_group, "") == actor.kind:
+		body.set(&"first_attack_forced", true)  # after the pool's reset, which clears it
 	body.set_meta(&"garden_actor", actor.id)
 	body.set_meta(&"garden_attempt", _run.active_attempt)
 	body.set_meta(&"garden_spawn", at)
