@@ -1,7 +1,7 @@
 extends SceneTree
 ## A bot fights demon Kagari in the fountain court with Kane's own controls. BOT NUMBERS, NOT HUMAN PLAY: they show
 ## that the fight can be answered and roughly how it paces, not how hard it is for a person.
-##   godot --headless --fixed-fps 60 --path . --script res://game/campaign/garden/boss/boss_bot.gd -- \
+##   godot --headless --fixed-fps 60 --path . --script res://tests/tools/garden_boss_bot/boss_bot.gd -- \
 ##     weapon=katana seeds=1,2,3,4,5 [style=cautious] [defence=off] [out=<results.json>]
 ## style=press (default) attacks whenever it is in reach. style=cautious waits a few metres off and goes in only during
 ## her openings. defence=off ignores every attack (the control).

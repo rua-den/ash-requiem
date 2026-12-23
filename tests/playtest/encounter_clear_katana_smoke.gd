@@ -60,7 +60,7 @@ func _clear(weapon: StringName) -> void:
 		ticks += 1
 	var summary: Dictionary = _arena.get("_last_summary")
 	var built: int = (_arena.get("_pool") as AshEnemyPool)._all.size()
-	_check(built == 9, "%s: the prewarmed pool covers every spawn (%d built)" % [weapon, built])
+	_check(built == _arena.GRUNT_POOL + _arena.ELITE_POOL + _arena.CASTER_POOL, "%s: the prewarmed pool covers every spawn (%d built)" % [weapon, built])
 	print("clear %-12s %6.1f s, waves %s, kills %d, rank %s, combo %d, moves %s" % [weapon, ticks / 60.0, str(waves),
 		int(_arena.get("kills")), str(summary.get("rank", "-")), int(summary.get("max_combo", 0)), str(hits)])
 	_check(bool(_arena.get("finished")) and summary.get("outcome") == "VICTORY", "%s: the encounter completes (%.0f s)" % [weapon, ticks / 60.0])
