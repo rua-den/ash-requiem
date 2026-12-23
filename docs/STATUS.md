@@ -11,6 +11,12 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Verification:** Windows headless on `df3b8dd`, `run_smokes.py --jobs 4` 140/140, `validate_project.py` OK. Not run: hand play of the fix, a Windows export.
 - **Next:** owner plays B, then A, then leaves A during A2 and takes B. Watch the fork (about 34 s of hesitation) and the court's west edge (3 falls in a row).
 
+### Day work, 2026-12-23
+
+- **Merged to local `main`** (`fbd78cb`): longer Lab with turn-taking casters, loop rule for Style, dodge-rhythm rule for True Issen, Varkhan hit capsule, assassin cue, Lab payout and Mastery scale, fresh Lab records board, soft Cinder Step and soul visuals.
+- **Verification:** `run_smokes.py --jobs 10` 165/165, `validate_project.py` OK, Windows export plus a headless launch of the exe, all at `fbd78cb`. Not run: hand play, a windowed launch, a physical gamepad.
+- **Gates:** P4 to P7 stay open, mostly for hand play. The list is in [NEXT_SESSION.md](NEXT_SESSION.md).
+
 ### Overnight, 2026-12-22 to 23
 
 - **Merged to `main`, pushed by the owner on 2026-12-23** (`d4d80bc`): CC0 enemy models, the assassin in A3, B3 and 05c, P5 Issen coverage, smoke-runner timeout fix, FPS readout fix, B01C seal hand-over scene, rebuilt weapon selection, preview and fighter select screens, gamepad menus, automated coverage for gates P4, P6 and P7. This replaces the "waiting for the owner" notes below; the owner approved the models.
