@@ -3,6 +3,8 @@ extends SmokeBase
 ## player motor, and jumps and dodges at every edge Kane could fall from.
 
 const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
+const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
+const Base := preload("res://game/campaign/garden/terrain/garden_base.gd")
 const Data := preload("res://game/campaign/garden/logic/encounter_data.tres")
 const PLAYER_SCENE := preload("res://game/player/player.tscn")
 const STEP := 1.0 / 60.0
@@ -17,9 +19,12 @@ const DODGE_TICKS := 18
 const JUMP_SPEED := 9.5
 const BUILDS := {
 	"map 3": {"script": Layout, "map": 3, "paths": ["road", "ledge"]},
+	"map 4": {"script": Layout, "map": 4, "paths": ["approach", "U", "D", "shortcut", "court"]},
+	"fountain alone": {"script": Fountain, "map": 4, "paths": ["arena"], "groups": ["09"], "edges": 40,
+		"ids": ["09", "Garden.09.01", "09_center", "court_start", "map_exit"]},
 }
 
-var _layout: Layout
+var _layout: Base
 var _motor: AshPlayerMotor
 var _tick: int = 0
 var _since_frame: int = 0
@@ -40,11 +45,14 @@ func _run() -> void:
 		_layout.build(build.map)
 		await _frames(3)
 		_check_markers(label, build)
+		_check_gates(label)
+		for group: String in build.get("groups", Data.groups_on_map(build.map)):
+			_check(_layout.area(group).has_surface(), label + " has a fight floor for " + group)
 		_check_floors(label)
 		_check_sight(label, build.paths)
 		for id: String in build.paths:
 			await _walk_route(label, id)
-		await _check_edges(label)
+		await _check_edges(label, build.get("edges", 100))
 		print(label, " took ", (Time.get_ticks_msec() - started) / 1000.0, " s")
 		root.remove_child(_layout)
 		_layout.queue_free()
@@ -79,7 +87,7 @@ func _check_markers(label: String, build: Dictionary) -> void:
 		var marker: Marker3D = _layout.get_node_or_null("Anchors/" + id.replace(".", "_"))
 		_check(marker != null and marker.position == point and marker.get_meta("garden_id") == id,
 			id + " Marker3D matches the runtime point")
-	for group: String in Data.groups_on_map(build.map):
+	for group: String in build.get("groups", Data.groups_on_map(build.map)):
 		var entry: Vector3 = _layout.point(group)
 		var spawns: Array[Dictionary] = Data.actor_list(group)
 		for actor: Dictionary in spawns:
@@ -89,6 +97,21 @@ func _check_markers(label: String, build: Dictionary) -> void:
 			_check(_inside(_layout.area(group), spawn, 0.5), actor.id + " stands inside its fight floor")
 		_check(not _layout.point("Garden.%s.%02d" % [group, spawns.size() + 1]).is_finite(),
 			group + " has no spare spawn marker")
+
+
+## A bar as wide as the opening, standing at the marker, leaves no body-sized way past on either side.
+func _check_gates(label: String) -> void:
+	if _layout.get_script() != Layout:
+		return
+	for id: String in Layout.GATE_WIDTHS:
+		var at: Vector3 = _layout.point(id)
+		if not at.is_finite():
+			continue
+		for side: float in [-1.0, 1.0]:
+			var past: Vector3 = at + Vector3.RIGHT * side * (Layout.GATE_WIDTHS[id] * 0.5 + RADIUS)
+			var floor_hit: Dictionary = _ray(past + Vector3.UP * 0.4, past - Vector3.UP * 0.4)
+			_check(floor_hit.is_empty() or _blocked(Vector3(past.x, at.y, past.z)),
+				"%s %s cannot be walked round" % [label, id])
 
 
 func _inside(box: AABB, point: Vector3, margin: float) -> bool:
@@ -139,12 +162,17 @@ func _check_sight(label: String, paths: Array) -> void:
 			z += 0.5
 	for id: String in paths:
 		var route: PackedVector3Array = _layout.path(id)
+		var floating := 0
 		for index: int in range(1, route.size()):
 			var count: int = ceili(route[index - 1].distance_to(route[index]))
 			for part: int in count + 1:
 				var at: Vector3 = route[index - 1].lerp(route[index], float(part) / maxf(count, 1))
-				var floor_hit: Dictionary = _ray(at + Vector3.UP * 1.5, at - Vector3.UP * 1.5)
-				spots.append(floor_hit.get("position", at))
+				# A path is a ground path: a waypoint at every change of slope.
+				var floor_hit: Dictionary = _ray(at + Vector3.UP * 0.35, at - Vector3.UP * 0.35)
+				if floor_hit.is_empty() or (floor_hit.position as Vector3).distance_to(at) > 0.05:
+					floating += 1
+				spots.append(at)
+		_check(floating == 0, "%s path %s leaves the ground at %d samples" % [label, id, floating])
 	var hidden: Array[Vector3] = []
 	for spot: Vector3 in spots:
 		if _blocked(spot):
@@ -198,9 +226,9 @@ func _walk_to(target: Vector3, faults: Dictionary) -> bool:
 
 
 ## Samples every deck edge with nothing walkable beyond it, then jumps and dodges eight ways from each.
-func _check_edges(label: String) -> void:
+func _check_edges(label: String, least: int) -> void:
 	var spots: Array[Vector3] = _edge_spots()
-	_check(spots.size() > 100, "%s has edge samples (%d)" % [label, spots.size()])
+	_check(spots.size() > least, "%s has edge samples (%d)" % [label, spots.size()])
 	var escapes: Array[String] = []
 	var moves := 0
 	for spot: Vector3 in spots:

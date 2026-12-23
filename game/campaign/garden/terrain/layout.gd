@@ -1,24 +1,46 @@
-extends "res://game/campaign/garden/terrain/garden_base.gd"
-## Map 3, the ash road (+4 m down to 0 m). Marker IDs are the ones in garden/logic/encounter_data.tres.
+extends "res://game/campaign/garden/terrain/fountain.gd"
+## Map 3, the ash road (+4 m down to 0 m), and map 4, the terraces (0 m to +7 m) ending in the fountain
+## court. Marker IDs are the ones in garden/logic/encounter_data.tres. build(3) or build(4).
+
+## Widths, along X, of the openings map 4 may have to bar. Each has a marker of the same name.
+const GATE_WIDTHS := {"winch_gate": 4.0, "winch_gate_fork": 4.0, "U_exit": 9.0, "D_exit": 9.0}
 
 
 func _has_map(map: int) -> bool:
-	return map == 3
+	return map == 3 or map == 4
 
 
-func _author(_map: int) -> void:
-	_map_three()
+func _author(map: int) -> void:
+	if map == 3:
+		_map_three()
+	else:
+		_map_four()
+		_court()
 
 
-## Ground path through ramps and yards, in the listed direction.
+## Ground path in the listed direction, with a waypoint at every change of slope.
 func path(id: String) -> PackedVector3Array:
 	match id:
 		"road":
-			return _path_through(["map_entry", "07a", "07b", "07c", "M3_07C", "07d", Vector3(0, 2, -68),
-				"07e", "07f", "07g", "M3_07G", "map_exit"])
+			return _path_through(["map_entry", "07a", "07b", Vector3(0, 4, -30), Vector3(0, 2, -38), "07c",
+				"M3_07C", "07d", Vector3(0, 2, -68), Vector3(0, 0, -76), "07e", "07f", "07g", "M3_07G", "map_exit"])
 		"ledge":
 			return _path_through(["07d", Vector3(8.5, 2, -64), Vector3(11.5, 2, -65), Vector3(11.5, 2, -68),
 				Vector3(11.5, 3.5, -76), "N1", Vector3(18.5, 3.5, -81), Vector3(18.5, 3.5, -90), "T05"])
+		"approach":
+			return _path_through(["map_entry", "08a", "08b", "M4_FORK"])
+		"U":
+			return _path_through(["M4_FORK", Vector3(-10, 3, -24), Vector3(-10, 3, -26), Vector3(-10, 7, -36),
+				"U1", "U2", "U3", Vector3(-10, 7, -75), "U_exit", "M4_POOL"])
+		"D":
+			return _path_through(["M4_FORK", Vector3(10, 3, -24), Vector3(10, 3, -26), Vector3(10, 0, -36),
+				"D1", "D2", "D3", "T06", Vector3(10, 0, -75), "D_exit", "M4_POOL"])
+		"shortcut":
+			return _path_through(["M4_POOL", "winch", "winch_gate", Vector3(0, 4, -34), "winch_gate_fork",
+				Vector3(0, 3, -26), "M4_FORK"])
+		"court":
+			return _path_through(["M4_POOL", "08c", "08d", "M4_STEPS", Vector3(0, 4, -120), Vector3(0, 5, -126),
+				"09", "Garden.09.01", "map_exit"])
 	return PackedVector3Array()
 
 
@@ -71,3 +93,57 @@ func _map_three() -> void:
 	_box("ArchLintel", Vector3(-6.4, 4.2, -98.4), Vector3(0.9, 0.6, 2.6), WALL)
 	_prop(-4.2, 0, -121, Vector3(1.2, 3.5, 1.2))  # garden gate posts
 	_prop(4.2, 0, -121, Vector3(1.2, 3.5, 1.2))
+
+
+func _map_four() -> void:
+	_deck("Gate08a", -6, 6, 3, 3, -12, 3, COURT)
+	_deck("Fork08b", -14.5, 14.5, -12, 3, -26, 3, COURT)
+	# Upper colonnade west, dry channel east, shortcut between them. West is the high side, so neither
+	# the colonnade nor the shortcut ever stands between the camera and a lower floor.
+	_deck("ColonnadeRise", -14.5, -5.5, -26, 3, -36, 7, ROCK)
+	_deck("ColonnadeU1", -14.5, -5.5, -36, 7, -49, 7, FOUNDRY)
+	_deck("ColonnadeU2", -14.5, -5.5, -49, 7, -62, 7, FOUNDRY)
+	_deck("ColonnadeU3", -14.5, -5.5, -62, 7, -75, 7, FOUNDRY)
+	_deck("ColonnadeFall", -14.5, -5.5, -75, 7, -85, 4, ROCK)
+	_deck("ChannelFall", 5.5, 14.5, -26, 3, -36, 0, ROCK)
+	_deck("ChannelD1", 5.5, 14.5, -36, 0, -49, 0, CANAL)
+	_deck("ChannelD2", 5.5, 14.5, -49, 0, -62, 0, CANAL)
+	_deck("ChannelD3", 5.5, 14.5, -62, 0, -75, 0, CANAL)
+	_deck("ChannelRise", 5.5, 14.5, -75, 0, -85, 4, ROCK)
+	_deck("ShortcutRise", -2, 2, -26, 3, -34, 4, ROCK)
+	_deck("Shortcut", -2, 2, -34, 4, -85, 4, WEIR)
+	_deck("PoolLanding", -14.5, 14.5, -85, 4, -90, 4, COURT)
+	_deck("Pool08c", -9, 9, -90, 4, -106, 4, COURT)
+	_deck("Approach08d", -7, 7, -106, 4, -120, 4, COURT)
+	_deck("FountainSteps", -6, 6, -120, 4, COURT_SOUTH, COURT_FLOOR, WEIR)
+
+	_group("08a", "Gate08a", Vector2(0, -3), [Vector2(0, -10)])
+	_group("08b", "Fork08b", Vector2(0, -13.5), [Vector2(0, -22.5), Vector2(-4, -20), Vector2(4, -21)])
+	_group("U1", "ColonnadeU1", Vector2(-10, -37.5), [Vector2(-10, -46), Vector2(-10, -43)])
+	_group("U2", "ColonnadeU2", Vector2(-10, -50.5), [Vector2(-12, -59), Vector2(-8, -59.5), Vector2(-10, -56)])
+	_group("U3", "ColonnadeU3", Vector2(-10, -63.5), [Vector2(-12, -70), Vector2(-9, -72.5), Vector2(-10, -69)])
+	_group("D1", "ChannelD1", Vector2(10, -37.5), [Vector2(10, -45), Vector2(11.5, -43)])
+	_group("D2", "ChannelD2", Vector2(10, -50.5), [Vector2(10, -58), Vector2(8, -56.5), Vector2(12, -59)])
+	_group("D3", "ChannelD3", Vector2(10, -63.5), [Vector2(10, -71), Vector2(7.5, -72), Vector2(12, -69)])
+	_group("08c", "Pool08c", Vector2(0, -91.5), [Vector2(0, -99), Vector2(4, -101), Vector2(-3, -100)])
+	_group("08d", "Approach08d", Vector2(0, -107.5), [Vector2(-3, -115), Vector2(3, -115), Vector2(0, -117.5),
+		Vector2(2.5, -112)])
+
+	_mark("map_entry", 0, 3, 0)
+	_mark("M4_ENTRY", 0, 3, 0)
+	_mark("M4_FORK", 0, 3, -24)
+	_mark("M4_POOL", 0, 4, -88)
+	_mark("M4_STEPS", 0, 4, -119)
+	_mark("T06", 13, 0, -73)
+	_mark("winch", 3.4, 4, -87.2)
+	_mark("winch_gate", 0, 4, -84.5)
+	_mark("winch_gate_fork", 0, 3.0625, -26.5)  # inside the walls, so a bar there cannot be walked round
+	_mark("U_exit", -10, 4, -85)
+	_mark("D_exit", 10, 4, -85)
+
+	_prop(4.6, 4, -87.2, Vector3(0.9, 1.0, 0.9))  # winch drum
+	_prop(-7.6, 4, -98, Vector3(2.4, 1.0, 8.0))  # pool basin
+	_box("PoolWater", Vector3(-7.6, 5.02, -98), Vector3(1.9, 0.06, 7.4), WATER, false)
+	# Colonnade columns, outside the west rail.
+	for column: int in 8:
+		_box("Column", Vector3(-15.2, 8.5, -38.5 - column * 5.0), Vector3(0.8, 3.0, 0.8), WALL)
