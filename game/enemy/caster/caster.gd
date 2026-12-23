@@ -10,6 +10,8 @@ signal hit_taken(caster, event: Dictionary)
 const BAR_HEIGHT := 2.3
 const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
 const MUZZLE_HEIGHT := 1.1
+## Lab casters keep this far inside the screen edge, so kiting cannot flip between stepping out and walking back.
+const VIEW_MARGIN := 0.75
 ## Keep the hat and robe readable at release; the overhead strike mark and live bolt stay bright.
 const RELEASE_GLOW := Color(0.57, 0.37, 0.80)
 const MODEL_SCENE := preload("res://game/enemy/models/caster_model.tscn")
@@ -31,6 +33,8 @@ var attacks_landed := 0
 ## Lab casters hold their station outside hit reactions and use the normal ranged attack cycle.
 var practice_stationary := false
 var bolts_fired := 0
+## True from leaving the screen until the caster is VIEW_MARGIN inside it again.
+var _closing := false
 var last_bolt: AshCasterBolt
 var status: EnemyStatus
 ## Launch / juggle / get-up state (aerial combat).
@@ -322,7 +326,7 @@ func _physics_process(delta: float) -> void:
 				var seen := _visible_to_player()
 				if not practice_stationary:
 					# Off screen it cannot shoot, so it walks back toward the player until it can.
-					move = (_locomotion(dir, dist, pos) if seen else dir * tuning.approach_speed) * speed_mult
+					move = _station_move(seen, dir, dist, pos) * speed_mult
 				_face(dir, delta)
 				if seen and _cooldown <= 0.0 and dist <= tuning.attack_max_range:
 					var takes_turns := has_meta(&"veyr_ground") or _gated()
@@ -374,6 +378,23 @@ func _physics_process(delta: float) -> void:
 		move += _separation()
 	_move_clamped(move * delta)
 	_apply_visuals(delta)
+
+## Station keeping. Off screen (Lab) it walks toward the player until it is a little inside the screen, and it does not
+## take a step that would carry it out again.
+func _station_move(seen: bool, dir: Vector3, dist: float, pos: Vector3) -> Vector3:
+	if not _gated():
+		return _locomotion(dir, dist, pos)
+	var muzzle := pos + Vector3.UP * MUZZLE_HEIGHT
+	if not seen:
+		_closing = true
+	elif _closing and bool(_director.ranged_view.call(muzzle - dir * VIEW_MARGIN)):
+		_closing = false
+	if _closing:
+		return dir * tuning.approach_speed
+	var move := _locomotion(dir, dist, pos)
+	if not bool(_director.ranged_view.call(muzzle + move.normalized() * VIEW_MARGIN)):
+		return Vector3.ZERO
+	return move
 
 ## Kiting: back away when the player is inside flee_range, close in beyond preferred_max, otherwise drift sideways.
 ## Near the arena wall the retreat bends into a tangent so the caster slides along the wall instead of pinning.
@@ -548,6 +569,7 @@ func reset_for_reuse() -> void:
 	attacks_started = 0
 	attacks_landed = 0
 	bolts_fired = 0
+	_closing = false
 	_timer = 0.0
 	_cooldown = tuning.first_attack_delay
 	_knock_velocity = Vector3.ZERO

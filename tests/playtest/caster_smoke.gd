@@ -57,6 +57,7 @@ func _run() -> void:
 	await _pool_tests()
 	await _turn_tests()
 	await _offscreen_windup_tests()
+	await _view_edge_tests()
 	await _air_stagger_tests()
 	print("SMOKE_RESULT fail=%d" % _fail)
 	quit(1 if _fail > 0 else 0)
@@ -295,3 +296,24 @@ func _offscreen_windup_tests() -> void:
 			var again := await _wait_state(c, AshCaster.State.ACTIVE, 200)
 			_check(again and c.bolts_fired == 1, "back on screen: it retries and fires")
 		f.root.queue_free()
+
+## A view tighter than the kiting distance (closest zoom) must not make the caster step in and out forever.
+func _view_edge_tests() -> void:
+	var f := _fresh(Vector3(7, 0, 0), 101)
+	var c: AshCaster = f.caster
+	var dir: AshGruntDirector = c.get("_director")
+	dir.ranged_view = func(at: Vector3) -> bool: return Vector2(at.x, at.z).length() < 5.0
+	c.set("_cooldown", 999.0)
+	var last := Vector2(c.global_position.x, c.global_position.z).length()
+	var heading := 0.0
+	var reversals := 0
+	for i in 600:
+		await _step(1)
+		var now := Vector2(c.global_position.x, c.global_position.z).length()
+		if absf(now - last) > 0.005:
+			if heading != 0.0 and signf(now - last) != heading:
+				reversals += 1
+			heading = signf(now - last)
+		last = now
+	_check(reversals <= 2 and last < 5.0, "screen edge inside the kiting distance: settles, no jitter (%d reversals, at %.2f)" % [reversals, last])
+	f.root.queue_free()
