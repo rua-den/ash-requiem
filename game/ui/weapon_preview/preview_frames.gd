@@ -18,3 +18,10 @@ static func points_for(weapon: StringName, move: String) -> PackedVector3Array:
 		for i in 8:
 			points.append(FALLBACK.get_endpoint(i))
 	return points
+
+## The outlines of every move of a weapon together: what the HAND view frames.
+static func points_for_weapon(def: WeaponDef) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for move in AshWeaponDemo.moves_for(def):
+		points.append_array(points_for(def.id, String(move["title"])))
+	return points

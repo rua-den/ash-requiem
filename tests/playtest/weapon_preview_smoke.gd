@@ -31,6 +31,7 @@ func _run() -> void:
 	var menu := (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
 	await _frames(4)
+	await _check_steady(menu.armory)
 	var saves := _save_stamp()
 	var session_mode := PlaytestSession.mode
 	var armory: AshArmory = menu.armory
@@ -72,7 +73,6 @@ func _run() -> void:
 		var group := stage.turntable.get_child(0) as Node3D
 		_check(stage.turntable.visible and group.position.y > 0.4 and group.scale.x > 0.0, "%s: object framed above the dais" % id)
 		armory.set_view(AshArmoryStage.View.HAND)
-	await _check_framing(armory, stage)
 	armory.set_tab(AshArmory.Tab.CHARACTERS)
 	await _frames(2)
 	var figure := stage.turntable.get_child(0) as Node3D
@@ -144,6 +144,38 @@ func _run() -> void:
 	_check(PlaytestSession.mode == session_mode, "previewing leaves the session alone")
 	print("WEAPON_PREVIEW_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
 	quit(1 if not failures.is_empty() else 0)
+
+## Both fighters: over a whole loop of every weapon the camera does not move between moves and the figure stays put.
+func _check_steady(armory: AshArmory) -> void:
+	var config := CharacterRegistry.config_path
+	CharacterRegistry.config_path = "user://weapon_preview_fighter.tmp"
+	for fighter in CharacterRegistry.ids():
+		CharacterRegistry.select(fighter)
+		armory.open(AshArmory.Tab.WEAPONS)
+		armory.set_view(AshArmoryStage.View.HAND)
+		var stage := armory.stage
+		for id in WeaponRegistry.available_ids():
+			armory.select(id)
+			await _frames(3)
+			var demo := stage.demo
+			var held := stage.camera.global_transform
+			var moved := 0.0
+			var drift := 0.0
+			var last := demo.move_index
+			for i in 3000:
+				await physics_frame
+				moved = maxf(moved, stage.camera.global_position.distance_to(held.origin))
+				drift = maxf(drift, demo.player.motor.position.distance_to(AshWeaponDemo.HOME))
+				if demo.move_index != last:
+					last = demo.move_index
+					if last == 0:
+						break
+			_check(moved < 0.001, "%s %s: camera holds still over all moves (moved %.3f m)" % [fighter, id, moved])
+			_check(drift < 0.001, "%s %s: figure holds its place (moved %.3f m)" % [fighter, id, drift])
+		await _check_framing(armory, stage)
+		armory.close()
+	DirAccess.remove_absolute(CharacterRegistry.config_path)
+	CharacterRegistry.config_path = config
 
 ## Plays every move of every weapon through once and projects what is actually drawn: nothing may leave the stage.
 func _check_framing(armory: AshArmory, stage: AshArmoryStage) -> void:

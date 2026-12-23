@@ -52,6 +52,16 @@ static func moves_for(def: WeaponDef) -> Array[Dictionary]:
 		out.append({"title": "Dash attack", "ids": [def.dash_action_id] as Array[StringName], "inputs": ["dodge", "attack"], "charge": false, "note": ""})
 	return out
 
+## Holds the figure on the dais at the end of every physics tick.
+class HomePin extends Node:
+	var motor: Node3D
+
+	func _init() -> void:
+		process_physics_priority = 100
+
+	func _physics_process(_delta: float) -> void:
+		motor.position = HOME
+
 func _init() -> void:
 	name = "WeaponDemo"
 	# Ahead of the presenter and animators, so they read this tick's action.
@@ -70,6 +80,10 @@ func build(fighter: CharacterDef, skin: SkinDef) -> void:
 		if node != null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 	CharacterRegistry.apply_visual(player, fighter, skin)
+	# Weapon nodes move the motor after this node's tick (a bow's backstep hop): put it back once they have run.
+	var pin := HomePin.new()
+	pin.motor = player.motor
+	add_child(pin)
 	var shield := player.get_node_or_null("Motor/GuardShield") as Node3D
 	if shield != null:
 		shield.visible = false
@@ -78,7 +92,7 @@ func equip(def: WeaponDef) -> bool:
 	if player == null or def == null or def == weapon:
 		return def == weapon
 	for arrow in get_children():
-		if arrow != player:
+		if arrow != player and not arrow is HomePin:
 			arrow.queue_free()
 	var loadout := WeaponLoadout.new()
 	var slots: Array[WeaponDef] = [def, null]
@@ -111,7 +125,6 @@ func _announce() -> void:
 func _physics_process(_delta: float) -> void:
 	if player == null or weapon == null or moves.is_empty() or not is_visible_in_tree():
 		return
-	player.motor.position = HOME  # a bow's backstep must not walk the figure off the dais
 	var runner: ActionRunner = player.action_runner
 	if runner.current_action == null:
 		if idle_only:
