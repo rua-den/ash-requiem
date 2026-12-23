@@ -19,6 +19,13 @@ const MAX_ACTORS := 5
 @export var map_entry: Dictionary[int, String] = {}
 
 ## Actor IDs are Garden.<group>.NN, numbered through the waves in authored order.
+## What the screen calls a checkpoint; the id stays in saves and logs.
+func checkpoint_name(id: String) -> String:
+	for checkpoint: Dictionary in checkpoints:
+		if checkpoint["id"] == id:
+			return checkpoint["name"]
+	return ""
+
 func actor_list(group_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var waves: Array = groups.get(group_id, {}).get("waves", [])

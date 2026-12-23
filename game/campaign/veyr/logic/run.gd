@@ -6,6 +6,11 @@ const Store := preload("res://game/campaign/veyr/logic/run_store.gd")
 const EncounterData := preload("res://game/campaign/veyr/logic/encounter_data.gd")
 const DATA := preload("res://game/campaign/veyr/logic/encounter_data.tres")
 const CHECKPOINTS: Array[String] = ["CP0", "CPR", "CP1", "CPX", "CP2"]
+## What the screen calls them; the ids stay in saves and logs. CP1 is the arch between the two maps.
+const CHECKPOINT_NAMES: Dictionary[String, String] = {
+	"CP0": "Ash Field", "CPR": "Causeway Fork", "CP1": "Bellfoundry Gate",
+	"CPX": "Cooled Forge", "CP2": "Red Door",
+}
 const BOSS_ACTOR := "Veyr.06.01"
 const DEFAULT_SAVE_PATH := Store.DEFAULT_PATH
 const SEAL_I := "Veyr.Seal.I"

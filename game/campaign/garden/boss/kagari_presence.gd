@@ -7,6 +7,8 @@ extends Node3D
 const PETAL := Color(0.9, 0.55, 0.64)
 const DROP := Color(0.62, 0.78, 0.84, 0.75)
 const SPEAKER := "KAGARI"
+const LINE_TOP := 0.77
+const LINE_BOTTOM := 0.84
 const DUST := Color(0.74, 0.62, 0.52, 0.6)
 const DUST_TICKS := 18.0
 const RETURN_MARK := &"ReturnMark"
@@ -147,14 +149,15 @@ func _build_label() -> void:
 	add_child(_layer)
 	_label = Label.new()
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# Above the still zone's circle (which lies over Kane, mid-screen) and below the HUD's centre message.
-	_label.anchor_top = 0.165
-	_label.anchor_bottom = 0.25
+	# A subtitle: below Kane (always mid-screen), the still zone around Kane and the absorb prompt, above the
+	# controls hint. Higher up it lay over her and her health bar.
+	_label.anchor_top = LINE_TOP
+	_label.anchor_bottom = LINE_BOTTOM
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_override("font", AshUiTheme.serif())
-	_label.add_theme_font_size_override("font_size", 34)
+	_label.add_theme_font_size_override("font_size", 28)
 	_label.add_theme_color_override("font_color", AshUiTheme.INK)
 	_label.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.03, 0.95))
 	_label.add_theme_constant_override("outline_size", 10)

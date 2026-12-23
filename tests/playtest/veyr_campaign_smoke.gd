@@ -273,7 +273,7 @@ func _run() -> void:
 		and arena.results.retry_button.text == "RETRY" and _still_unmodified(),
 		"Defeat exposes Retry but records no awards")
 	_check(arena.results.title_label.text == AshUiTheme.spaced("DEFEAT")
-		and _chapter_hint_fits(arena.results, "Retry at CP1 in Map II: Bellfoundry with full health."),
+		and _chapter_hint_fits(arena.results, "Retry at Bellfoundry Gate in Map II: Bellfoundry with full health."),
 		"Map II defeat explains this map's Retry and is not a chapter clear")
 	if not arena.results.visible:
 		_quit_clean()
@@ -350,7 +350,7 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 	_check(arena.results.visible and arena.results.title_label.text == AshUiTheme.spaced("DEFEAT")
-		and _chapter_hint_fits(arena.results, "Retry at CP0 in Map I: Veyr Causeway with full health."),
+		and _chapter_hint_fits(arena.results, "Retry at Ash Field in Map I: Veyr Causeway with full health."),
 		"Map I defeat explains this map's Retry without marking a win")
 	OS.delay_msec(650)
 	await _gui_key(KEY_ENTER)

@@ -33,13 +33,13 @@ chests = {
 	"T06": {"map": 4, "after": ["D3"], "reward": "Garden.Chest.T06"},
 }
 checkpoints = Array[Dictionary]([
-	{"id": "M3_ENTRY", "map": 3},
-	{"id": "M3_07C", "map": 3, "after_any": ["07c"]},
-	{"id": "M3_07G", "map": 3, "after_any": ["07g"]},
-	{"id": "M4_ENTRY", "map": 4},
-	{"id": "M4_FORK", "map": 4, "after_any": ["08b"]},
-	{"id": "M4_POOL", "map": 4, "after_any": ["U3", "D3"]},
-	{"id": "M4_STEPS", "map": 4, "after_any": ["08d"]},
+	{"id": "M3_ENTRY", "name": "Ash Road", "map": 3},
+	{"id": "M3_07C", "name": "Sunken Road", "map": 3, "after_any": ["07c"]},
+	{"id": "M3_07G", "name": "Garden Gate", "map": 3, "after_any": ["07g"]},
+	{"id": "M4_ENTRY", "name": "Terrace Gate", "map": 4},
+	{"id": "M4_FORK", "name": "Terrace Fork", "map": 4, "after_any": ["08b"]},
+	{"id": "M4_POOL", "name": "Pool Court", "map": 4, "after_any": ["U3", "D3"]},
+	{"id": "M4_STEPS", "name": "Fountain Steps", "map": 4, "after_any": ["08d"]},
 ])
 map_entry = {
 	4: "07g",
