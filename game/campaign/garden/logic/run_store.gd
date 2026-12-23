@@ -2,6 +2,7 @@ extends RefCounted
 ## The Garden's own config; the Veyr save is never touched. A complete sibling file is flushed
 ## before publication. Godot replaces a file on Windows by deleting it and then renaming, so a
 ## missing save with a whole staged sibling is an interrupted publication and is read from there.
+## Until a newer whole copy is in place that sibling is never opened for writing or removed.
 
 const DEFAULT_PATH := "user://garden_r01.cfg"
 const SCHEMA := 1
@@ -10,11 +11,15 @@ const SECTION := "garden"
 
 var _path: String
 var _staging_path: String
+## Used when the newest whole copy already sits at _staging_path.
+var _spare_path: String
 
 func _init(path: String) -> void:
 	_path = path
 	if not path.is_empty():
-		_staging_path = "%s.%d.%d.pending" % [path, OS.get_process_id(), get_instance_id()]
+		var stem: String = "%s.%d.%d" % [path, OS.get_process_id(), get_instance_id()]
+		_staging_path = stem + ".pending"
+		_spare_path = stem + ".spare.pending"
 
 ## {"error", "state", "source"}; "source" is the file that was looked at, and is never modified.
 func read() -> Dictionary:
@@ -22,18 +27,26 @@ func read() -> Dictionary:
 		return {"error": ERR_FILE_NOT_FOUND}
 	if FileAccess.file_exists(_path):
 		return _read_file(_path)
-	var newest: Dictionary = {"error": ERR_FILE_NOT_FOUND}
-	var newest_time: int = -1
+	return _newest(_staged_files())
+
+func _staged_files() -> PackedStringArray:
+	var found := PackedStringArray()
 	var folder: String = _path.get_base_dir()
 	for file_name: String in DirAccess.get_files_at(folder):
-		if not (file_name.begins_with(_path.get_file() + ".") and file_name.ends_with(".pending")):
-			continue
-		var candidate: String = folder.path_join(file_name)
+		if file_name.begins_with(_path.get_file() + ".") and file_name.ends_with(".pending"):
+			found.append(folder.path_join(file_name))
+	return found
+
+## The whole copy written last: by serial, since modification times have one-second steps.
+func _newest(candidates: PackedStringArray) -> Dictionary:
+	var newest: Dictionary = {"error": ERR_FILE_NOT_FOUND}
+	var newest_order: Array = [-1, -1]
+	for candidate: String in candidates:
 		var record: Dictionary = _read_file(candidate)
-		var time: int = FileAccess.get_modified_time(candidate)
-		if record["error"] == OK and time > newest_time:
+		var order: Array = [record.get("serial", 0), FileAccess.get_modified_time(candidate)]
+		if record["error"] == OK and order > newest_order:
 			newest = record
-			newest_time = time
+			newest_order = order
 	return newest
 
 func _read_file(source: String) -> Dictionary:
@@ -49,28 +62,45 @@ func _read_file(source: String) -> Dictionary:
 	var state: Variant = cfg.get_value(SECTION, "state", {})
 	if typeof(state) != TYPE_DICTIONARY or (state as Dictionary).is_empty():
 		return {"error": ERR_FILE_CORRUPT, "source": source}
-	return {"error": OK, "state": state, "source": source}
+	var serial: Variant = cfg.get_value(SECTION, "serial", 0)
+	return {"error": OK, "state": state, "source": source, "serial": serial if typeof(serial) == TYPE_INT else 0}
 
 func write(state: Dictionary) -> Error:
 	if _path.is_empty():
 		return OK
+	var older: PackedStringArray = _staged_files()
+	var newest: Dictionary = _newest(older)
+	var target: String = _spare_path if newest.get("source", "") == _staging_path else _staging_path
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value(SECTION, "schema", SCHEMA)
 	cfg.set_value(SECTION, "revision", REVISION)
+	cfg.set_value(SECTION, "serial", newest.get("serial", 0) + 1)
 	cfg.set_value(SECTION, "state", state)
-	var file: FileAccess = FileAccess.open(_staging_path, FileAccess.WRITE)
+	var text: String = cfg.encode_to_text()
+	var file: FileAccess = FileAccess.open(target, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	var stored: bool = file.store_string(cfg.encode_to_text())
+	var stored: bool = file.store_string(text)
 	file.flush()
 	var error: Error = file.get_error()
 	file.close()
-	if not stored and error == OK:
+	# Read back: a failed flush is not always reported, and older copies are removed on this word.
+	if error == OK and (not stored or FileAccess.get_file_as_string(target) != text):
 		error = ERR_FILE_CANT_WRITE
+	var staged: bool = error == OK
 	var published: bool = FileAccess.file_exists(_path)
-	if error == OK:
-		error = DirAccess.rename_absolute(_staging_path, _path)
-	# If the failed rename already removed the old save, the staged file is the only copy left.
-	if error != OK and not (published and not FileAccess.file_exists(_path)):
-		DirAccess.remove_absolute(_staging_path)
+	if staged:
+		error = _publish(target)
+	# With no save left, a whole new copy stays if it takes over from the save or from an older copy.
+	var keep: bool = staged and not FileAccess.file_exists(_path) and (published or newest["error"] == OK)
+	if error == OK or keep:
+		for old: String in older:
+			if old != target:
+				DirAccess.remove_absolute(old)
+	else:
+		DirAccess.remove_absolute(target)
 	return error
+
+## Separate so a smoke can fail it: Godot's rename can remove the old save and then fail.
+func _publish(staged: String) -> Error:
+	return DirAccess.rename_absolute(staged, _path)
