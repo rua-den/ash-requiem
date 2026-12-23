@@ -173,9 +173,9 @@ func _enter_map() -> void:
 	_release_all()
 	for i in 1200:
 		await process_frame
-		if current_scene != null and current_scene != _arena and bool(current_scene.get("ready_ok")):
+		if current_scene != null and current_scene != _arena and current_scene.get("ready_ok") == true:
 			break
-	if current_scene == null or not bool(current_scene.get("ready_ok")):
+	if current_scene == null or current_scene.get("ready_ok") != true:
 		_problem = "no arena"
 		return
 	_arena = current_scene
@@ -266,7 +266,7 @@ func _die() -> void:
 	await _press_retry()
 	for i in 1200:
 		await process_frame
-		if current_scene != null and current_scene != dead and bool(current_scene.get("ready_ok")):
+		if current_scene != null and current_scene != dead and current_scene.get("ready_ok") == true:
 			break
 	_arena = null
 	await _enter_map()

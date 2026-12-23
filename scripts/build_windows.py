@@ -92,6 +92,7 @@ def readme_text(version: str) -> str:
 HOW TO START
   Double-click AshRequiem.exe (Windows 10/11, 64-bit). No install needed.
   Pick the combat lab from the main menu. Keyboard or gamepad both work.
+  Campaign: finishing Veyr unlocks Chapter II, the Garden.
 
 CONTROLS (defaults)
 {controls}

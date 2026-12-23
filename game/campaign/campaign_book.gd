@@ -2,18 +2,18 @@ class_name CampaignBook
 extends RefCounted
 ## Which campaign chapter is being played, and the calls that differ between chapters.
 
-## Lane G10 switches this on. Off, the game has Veyr only.
-const GARDEN_OPEN := false
+## Chapter II is in the game. A player sees it once the Veyr save holds Seal I.
+const GARDEN_OPEN := true
 const VEYR_ROUTE := "res://game/campaign/maps/campaign_map_route.gd"
 
 static var chapter := VeyrChapter.ID
-## Smokes set this to open the Garden. Exported builds lack the "editor" feature, so it cannot open a shipped game.
+## Test override for a closed flag. Exported builds lack the "editor" feature, so it does nothing there.
 static var test_garden_open := false
 
 static func garden_open() -> bool:
 	return GARDEN_OPEN or (test_garden_open and OS.has_feature("editor"))
 
-## The Garden is open and the Veyr save holds Seal I. Reads only, and nothing while the Garden is closed.
+## The Garden is open and the Veyr save holds Seal I. Reads only.
 static func garden_available() -> bool:
 	return garden_open() and GardenChapter.unlocked()
 

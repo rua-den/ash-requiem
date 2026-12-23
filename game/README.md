@@ -52,6 +52,7 @@ current map; **Replay Chapter** after victory starts both films again. Campaign
 does not overwrite Lab loadouts, award Cinders/Mastery, submit leaderboard records,
 or create a story save. See the [playable opening, controls and media](campaign/README.md#playable-opening).
 
+Finishing Veyr unlocks Chapter II, the Garden: Veyr's Results offers it, and **Campaign** then shows a chapter chooser.
 
 ## Common changes
 

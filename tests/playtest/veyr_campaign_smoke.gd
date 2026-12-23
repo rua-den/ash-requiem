@@ -51,6 +51,10 @@ func _enter_intro(menu: Node) -> Node:
 	if root.gui_get_focus_owner() != button:
 		return null
 	await _gui_key(KEY_ENTER)
+	# Seal I in the save: Campaign shows the chapter chooser, with Veyr CONTINUE focused.
+	if current_scene == menu and menu.chapter_box != null and menu.chapter_box.visible:
+		_check(root.gui_get_focus_owner() == menu.veyr_continue_button, "A Veyr run under way is the chooser's default")
+		await _gui_key(KEY_ENTER)
 	return await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE, base_id)
 
 ## Exercises stock delayed reactions instead of calling the arena's death signal directly.
@@ -229,6 +233,8 @@ func _run() -> void:
 	_check(_still_unmodified() and not second._last_summary.has("record") and not second._last_summary.has("economy"),
 		"Clearing a chapter cannot rewrite existing records or skill data")
 	OS.delay_msec(650)
+	_check(root.gui_get_focus_owner() == second.results.garden_button, "Victory offers the Garden first")
+	await _gui_key(KEY_S)
 	await _gui_key(KEY_ENTER)
 	intro = await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE)
 	_check(intro != null and intro.beat == 0, "Final Replay Chapter revisits Veyr, then Awakening")
@@ -294,6 +300,9 @@ func _run() -> void:
 		return
 	# The menu restores the last committed region. A fresh fixture exercises both fallback movies.
 	menu._on_campaign()
+	_check(menu.chapter_box.visible and root.gui_get_focus_owner() == menu.veyr_continue_button,
+		"With Seal I, Campaign offers the chapters and defaults to the Veyr run under way")
+	await _gui_key(KEY_ENTER)
 	var resumed := await _scene(second_path)
 	_check(resumed != null and resumed._campaign_route.run.current_map == 2
 		and resumed._campaign_route.run.checkpoint == "CP1", "Menu resumes Bellfoundry after a new load")
