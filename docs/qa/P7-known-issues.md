@@ -74,6 +74,7 @@ Severity is a **proposal**. `[owner]` marks a row where the level is a judgement
 | BL-whip | **Fixed in `8b4d758`.** Armory in-hand view: the chain whip needed a wide frame, so the fighter was tiny. The far end of the chain now leaves the frame | `game/ui/armory/armory_stage.gd` |
 | BL-hitch | 15 hitches (worst 134 ms) in the owner Campaign run of 2026-12-23 14:40, none in the run before it. Cause unknown: the two worst came with no enemy alive, so combat code is unlikely. Since `99eef27` each `hitch` row carries logger time, physics ticks and new shader pipelines; decide from the next log | playtest log |
 | BL-fork | **Fixed in `6f7497f`.** Steady Draw shows the same effect line for Fork A and Fork B although they change different draw levels | `game/ui/skill_tree/skill_tree_screen.gd` |
+| BL-loop5 | The Style loop rule never flags a repeated five-move chain, so mashing light with twin blades can touch S (bot, 2 of 3 runs, about 1% of the time) `[owner]` | `game/style/style_config.gd` |
 | ST-perf | Frame time varied between Editor sessions (about 41 to 60 FPS, cause unknown); no measurement on the packaged exe `[owner]` | [STATUS](../STATUS.md) |
 | ST-court | **Fixed in `b7bddcb`.** Campaign: three falls in a row at the court's west edge in one owner run. The player landed on the parapet and the respawn point was saved there | [STATUS](../STATUS.md) |
 

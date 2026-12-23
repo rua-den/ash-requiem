@@ -14,7 +14,20 @@ Candidate: `526329f` (version 0.8.3; later commits change documents only). Relea
 | CI, replay baseline hash, `validate_conventions.gd` | not run | |
 | Windowed launch, clean machine, physical keyboard or gamepad | not run | |
 
-### Latest candidate, built in the Linux cloud session (2026-12-23, second batch)
+### Latest candidate, built in the Linux cloud session (2026-12-23, third batch)
+
+Game code `6f10858`; later commits change tests and documents only. Zip SHA-256 `b8f23eef7c79aa49f09af933adbe26d2e694f63dfe11509bbc8bd4294eda56d5`; the file stays in that container, so rebuild on Windows.
+
+| Check | Result |
+|---|---|
+| `run_smokes.py --jobs 4` | 173/173 on Linux, 293 s. The run before it was 170/173: two checks still expected eight menu buttons (now nine; the footer-fit condition is unchanged) and one failed on a stale class cache |
+| `validate_project.py`, `scan_provenance.py` | OK, exit 0 |
+| Export | built, exe 288 MB; not launched (no Windows) |
+| `run_soak.py --pack`, 150 s: Lab katana, Lab gauntlets, Endless bow | PASS, 12 Lab clears, 36 restarts, no errors during play |
+| Read-only `ash-review` at `ace644d` | no BLOCKER, 4 MINOR: two fixed in `1fd0de7` (read by the main session, not reviewed again). Open: saved 85% and 70% now draw more pixels than before (intended), and the bot's save guard checks the wrong folder on macOS |
+| GPU frame time with Auto scale | not measured; this container has no GPU |
+
+### Earlier candidate, built in the Linux cloud session (2026-12-23, second batch)
 
 Built from the code of `20d48e2` (later commits change documents only). Zip SHA-256 `261ce6eb22be6a93e2020b99c1f8bcd293709b6bac8a0c484b009ff05382779f`; the file stays in that container, so rebuild on Windows.
 

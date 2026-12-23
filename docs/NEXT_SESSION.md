@@ -17,7 +17,16 @@ P0 đến P3 đạt. P4 đến P7 còn mở, chủ yếu chờ chủ dự án ch
 - Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy này.
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
 
-## Đợt mới nhất 23/12, code tới `20d48e2`
+## Đợt mới nhất 23/12, code game tới `6f10858`
+Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Kết quả kiểm tra nằm trong [báo cáo P7](qa/P7-gate-report.md).
+- **Log 16:46 và 16:48** là chế độ luyện (`combat_lab`), không phải trận tính điểm. Số liệu nằm trong báo cáo P4 đến P7.
+- **Menu chính** có nút **3-WAVE CHALLENGE** cho trận tính điểm. Mô tả nút chỉ hiện khi rê chuột, bàn phím và tay cầm không thấy.
+- **Render scale "Auto"** là mặc định: GPU quá tải kéo dài thì hạ 100, 85, 70%, không tăng lại giữa trận. Mức 100% lưu từ trước được đọc thành Auto; chọn lại 100% thì giữ. Chưa có số đo GPU thật.
+- **"2880x1620" trong log cũ không phải số điểm ảnh**, chỉ là cửa sổ nhân tỉ lệ giao diện. Dùng `render_px`. Hệ số sửa sai theo số đó đã bỏ, nên 85% và 70% giờ nét hơn và nặng hơn trước.
+- **GPU 25 ms ở 1080p, Effects High:** chưa rõ nguyên nhân, độ phân giải không giải thích hết.
+- **Bot trận tính điểm:** `python scripts/run_lab_bot.py`, 57 trận, bảng số trong [báo cáo P6](qa/P6-gate-report.md). Chưa chỉnh số cân bằng nào.
+
+## Đợt trước 23/12, code tới `20d48e2`
 Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, chưa vào `origin/main`. Test 172/172 trên Linux, review không có lỗi chặn.
 - **Log chơi:** gom lại ghi mỗi giây một lần. Có thêm `session_kind` (lab, endless, training, tutorial, combat_lab, campaign), loại quái, `soul_dropped`, `soul_expired`, `absorb_refused`, `run_end` (rank, điểm, thưởng), và số liệu cho từng lần khựng hình. Trên Linux không đo được là nhẹ hơn. Chưa kiểm trên Windows, nhất là đoạn cuối log khi bấm Stop.
 - **Rơi vực map 1:** tường vô hình trên lan can (lớp vật lý 6, chỉ chặn người chơi trong Campaign), lan can thật ở mép nam của sân, chỗ hồi sinh chỉ lưu trên sàn. Bệ bánh xe nước không còn nhảy tắt xuống kênh được, phải đi cầu thang; chủ dự án đã được báo. Map 2 có chỗ hồi sinh mới nhưng chưa có tường vô hình.
@@ -65,7 +74,7 @@ Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoả
 
 ## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
 Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
-1. Ba trận Lab tính điểm trọn vẹn (ENTER LAB, bấm Esc, chọn **3-Wave Challenge**): thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
+1. Ba trận Lab tính điểm trọn vẹn (nút **3-WAVE CHALLENGE** ở menu chính): thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
 2. Trong Training, 20 lần liền: đánh thường, hất, hai đòn trên không, Slam. (P4)
 3. Một trận cố lặp một đòn, một trận đánh đa dạng: rank mỗi trận. (P6)
 4. Một lần Deflect, một lần True Issen, một lần Chain Issen. Để ý lần né đúng nhịp mà không ra Issen, và dòng "NO ISSEN · DODGING TOO OFTEN". (P5)
@@ -77,6 +86,7 @@ Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log 
 10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
 
 ## Chờ chủ dự án quyết
+- Luật chống lặp có nên bắt cả chuỗi 5 đòn không (`loop_transition_memory` 4 lên 5). Hiện spam đánh thường bằng song đao vẫn chạm S. Đề xuất: có, rồi chạy lại bot để so.
 - Skill bị khóa ở nhánh Edge hơi tối, có cần sáng hơn không. Tên công cụ đã gen ba tấm tranh skill.
 - Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
 - Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.

@@ -18,6 +18,11 @@ Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/
 - **Afternoon** (`526329f`): caster bolt visuals, all six P7 MAJOR fixes, live Effects, Godot licence notices, about 32 MINOR fixes, richer playtest log, faster smoke runner. `run_smokes.py --jobs 10` 169/169, `validate_project.py` OK, Windows export and headless exe launch clean. One read-only review per batch, no blocker. Not run: hand play, a windowed launch, a physical gamepad.
 - **Gates:** P4 to P7 stay open, mostly for hand play. The list is in [NEXT_SESSION.md](NEXT_SESSION.md).
 
+### Cloud session, 2026-12-23, third batch
+
+- **Merged** (`6f10858`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): Auto render scale as the default, true percentages for 85% and 70%, a main menu entry for the scored 3-Wave Challenge, a bot tool for the scored Lab.
+- **Verification** and candidate: [P7 report](qa/P7-gate-report.md). Bot numbers: [P6 report](qa/P6-gate-report.md). Not run: Windows suite, exe launch, any GPU timing, a human scored run.
+
 ### Cloud session, 2026-12-23, second batch
 
 - **Merged** (`20d48e2`, on branch `claude/modest-shannon-cd7j37`, not on `origin/main`): batched playtest log with run-end, soul and hitch evidence; campaign fall protection and safer respawn; Steady Draw fork text, equal loadout cards, display settings saved on Keep.
