@@ -45,4 +45,4 @@ extends Resource
 @export var keep_max_m := 8.5
 ## Half side of the floor he stays on.
 @export var arena_half_m := 9.0
-@export var knot_height_m := 4.6
+@export var knot_height_m := 3.0
