@@ -285,6 +285,9 @@ func _pull() -> String:
 		foe.global_position.y = float(foe.get_meta(&"veyr_ground")) + (foe.call("air_height") if foe.has_method("air_height") else 0.0)
 		foe.reset_physics_interpolation()
 	_pull_used = true
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		fx.pull(from, centre)
 	_thread_to = foe
 	_thread_left = THREAD_TICKS
 	_face_at(foe.global_position, 1.0)
@@ -498,6 +501,9 @@ func _advance_arrows(ticks: float) -> void:
 			node.queue_free()
 			shot.done = true
 			landed.append(at)
+			var fx := AshCombatFx.find(self)
+			if fx != null:
+				fx.arrow_lands(at, from)
 	_arrows = _arrows.filter(func(s: Dictionary) -> bool: return not s.has("done"))
 	for at: Vector3 in landed:
 		arrow_landed.emit(at)

@@ -245,6 +245,9 @@ func _ready() -> void:
 	var wind := AshWindTrailPresenter.new()
 	add_child(wind)
 	wind.bind(player)
+	var combat_fx := AshCombatFx.new()
+	add_child(combat_fx)
+	_style_wiring.fx = combat_fx
 	_style_wiring.bind_player(player)
 	results = AshResultsScreen.new()
 	results.restart_requested.connect(_replay_or_restart)

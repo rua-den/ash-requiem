@@ -299,6 +299,9 @@ func _subdue() -> void:
 	_bar.set_dead()
 	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
 	subdued.emit(self)
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		fx.subdual(Vector3(global_position.x, _center.y, global_position.z))
 	Sound.play("morthis_toll", {"pitch": 0.75})
 
 func _on_floor() -> void:
@@ -527,6 +530,9 @@ func _strike() -> void:
 		for held: Node in strung_bodies():
 			if held.is_slack() and not held.uncuttable:
 				held.rise_now()
+	var fx := AshCombatFx.find(self)
+	if toll and fx != null:
+		fx.toll(Vector3(global_position.x, _center.y, global_position.z), tuning.toll_radius_m, global_position + Vector3.UP * 3.0)
 	var foot: Variant = _player_position()
 	if foot == null or not _player.has_method("receive_enemy_attack"):
 		return

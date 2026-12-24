@@ -2,7 +2,7 @@ class_name AshGuardPresenter
 extends Node
 ## Guard presentation. While the player guards, each weapon is brought into its own pose (AshGuardPoses:
 ## blade across the chest, crossed blades, raised fists, taut chain, bow held upright) on top of whatever the rig animates; the old blue frame is removed (no floor quad).
-## A blocked hit throws a small spark, a perfect guard a gold spark plus an expanding ring.
+## A blocked hit throws a small spark, a perfect guard a gold spark (the spark crown and ripple are AshCombatFx).
 ## Reads player state and the `damaged` signal only; never writes combat state.
 
 const BLEND_SPEED := 9.0
@@ -188,31 +188,6 @@ func _on_damaged(result: Dictionary) -> void:
 	if outcome == "perfect_guard":
 		perfect_flashes += 1
 		AshHitSpark.spawn(host, pos, facing, RING_COLOR, 40, 9.0, 0.12)
-		_ring_flash(host, pos, facing)
 	else:
 		guard_sparks += 1
 		AshHitSpark.spawn(host, pos, facing, Color(0.8, 0.88, 1.0), 14, 5.0, 0.09)
-
-func _ring_flash(host: Node, pos: Vector3, facing: Vector3) -> void:
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.42
-	torus.outer_radius = 0.5
-	torus.rings = 24
-	torus.ring_segments = 4
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = RING_COLOR
-	var mi := MeshInstance3D.new()
-	mi.mesh = torus
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	host.add_child(mi)
-	mi.global_position = pos
-	mi.look_at(pos + facing, Vector3.UP)
-	mi.rotate_object_local(Vector3.RIGHT, PI * 0.5) # torus lies flat; stand it up facing the attacker
-	mi.scale = Vector3.ONE * 0.4
-	var tw := mi.create_tween().set_parallel(true)
-	tw.tween_property(mi, "scale", Vector3.ONE * 1.8, 0.22)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.22)
-	tw.chain().tween_callback(mi.queue_free)
