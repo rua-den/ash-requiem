@@ -30,12 +30,31 @@ func _build_visuals() -> void:
 	model.main_hand = null
 	model.off_hand = null
 	model.model_scale = 1.42
-	model.tint = Color(0.95, 0.82, 0.62)
+	model.tint = Color(2.4, 1.9, 1.1)
 	model.desaturation = 0.2
 	model.rim_color = GOLD
 	model.rim_strength = 0.9
 	model.eye_color = GOLD
 	_body.add_child(model)
+	_add_mantle()
+
+## A broad gold mantle: from above it is the one bright shape among the dark strung bodies.
+func _add_mantle() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.62, 0.2)
+	mat.emission_enabled = true
+	mat.emission = GOLD
+	mat.emission_energy_multiplier = 0.25
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.16
+	cone.bottom_radius = 0.66
+	cone.height = 0.62
+	cone.radial_segments = 9
+	var mantle := MeshInstance3D.new()
+	mantle.mesh = cone
+	mantle.material_override = mat
+	mantle.position.y = 1.6
+	_body.add_child(mantle)
 
 ## Where its puppets' strings run to.
 func hand_point() -> Vector3:

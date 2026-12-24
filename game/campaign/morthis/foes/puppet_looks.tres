@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="red"]
 script = ExtResource("1")
 model = ExtResource("3")
-tint = Color(0.92, 0.82, 0.80, 1)
+tint = Color(2.1, 0.9, 0.82, 1)
 desaturation = 0.15
 eye_color = Color(0.85, 0.95, 1, 1)
 model_scale = 1.3
@@ -16,7 +16,7 @@ model_scale = 1.3
 [sub_resource type="Resource" id="white"]
 script = ExtResource("1")
 model = ExtResource("4")
-tint = Color(1.0, 0.98, 0.94, 1)
+tint = Color(1.25, 1.22, 1.14, 1)
 desaturation = 0.45
 eye_color = Color(0.85, 0.95, 1, 1)
 model_scale = 1.3
