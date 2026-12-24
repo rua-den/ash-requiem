@@ -1,5 +1,5 @@
 extends "res://tests/playtest/garden_save_base.gd"
-## Chapter III in the book: with the flag closed the menu and Results are today's; open, the chooser has a third
+## Chapter III in the book: before Kagari's rebirth the menu and Results say nothing of it; after it, the chooser has a third
 ## chapter, Garden Results lead down, a lost run names its map and tip, and the ending survives a quit. Also the
 ## subtitles' queue. The arena is the real map with the stand-ins of morthis_stubs.
 
@@ -27,12 +27,12 @@ func _run() -> void:
 	GardenChapter.save_path = _save_path
 	MorthisChapter.save_path = _morthis_path
 	await _subtitles()
-	await _closed()
-	CampaignBook.test_morthis_open = true
+	GardenChapter.save_path = _save_path + ".none"
+	await _locked()
+	GardenChapter.save_path = _save_path
 	await _chooser()
 	await _results()
 	await _ending()
-	CampaignBook.test_morthis_open = false
 	_veyr_untouched("chapter III's menus")
 	_check(FileAccess.get_sha256(_save_path) == _garden_sha, "the Garden save is byte-identical")
 	StandIns.restore()
@@ -89,18 +89,18 @@ func _shown(results: AshResultsScreen, summary: Dictionary) -> void:
 	for i in 3:
 		await process_frame
 
-func _closed() -> void:
-	_check(not CampaignBook.MORTHIS_OPEN and not CampaignBook.morthis_available(), "chapter III ships closed")
+func _locked() -> void:
+	_check(CampaignBook.MORTHIS_OPEN and not CampaignBook.morthis_available(), "chapter III waits for the rebirth")
 	var menu := await _menu()
-	_check(not menu.campaign_button.get_meta(menu.DESCRIPTION_META).contains("Morthis"), "closed: today's title text")
+	_check(not menu.campaign_button.get_meta(menu.DESCRIPTION_META).contains("Morthis"), "locked: today's title text")
 	menu._on_campaign()
 	_check(menu.chapter_box.visible and menu.morthis_continue_button == null and menu.morthis_status == null
-		and menu.veyr_continue_button.get_parent() == menu.chapter_box, "closed: the two-chapter chooser")
+		and menu.veyr_continue_button.get_parent() == menu.chapter_box, "locked: the two-chapter chooser")
 	var results := AshResultsScreen.new()
 	root.add_child(results)
 	await _shown(results, {"outcome": "VICTORY", "chapter": GardenChapter.ID})
 	_check(not results.morthis_button.visible and results.title_label.text == AshUiTheme.spaced("CHAPTER COMPLETE"),
-		"closed: the Garden ends as before")
+		"locked: the Garden ends as before")
 	results.free()
 
 func _chooser() -> void:

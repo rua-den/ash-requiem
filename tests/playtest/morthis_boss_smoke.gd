@@ -26,10 +26,14 @@ func _run() -> void:
 	for attack: StringName in [AshMorthis.FINGER, AshMorthis.TOLL, AshMorthis.TUG]:
 		await _answers(attack)
 	await _tug_issen()
+	await _tug_launched()
 	await _strings_protect()
 	await _fight_through()
 	await _bounds()
 	await _turns()
+	var route: Resource = load("res://game/campaign/morthis/route/morthis_route_tuning.tres")
+	_check(AshMorthisTuning.new().knot_timeout_ticks > route.knot_auto_mark_ticks + route.knot_hesitate_ticks
+		+ route.knot_shot_ticks + route.knot_arrow_ticks, "he never cuts the last knot before her arrow can")
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("MORTHIS_BOSS")
 
@@ -143,6 +147,27 @@ func _tug_issen() -> void:
 	await _frames(45)
 	_check(puppet.is_dead() and not puppet.has_meta(AshBurster.SELF_BURST), "a True Issen on the tug cuts it")
 
+## A launcher on the flung body lifts it off its lane, and Morthis goes on to his next blow.
+func _tug_launched() -> void:
+	await _stage()
+	var puppet: Node3D = _boss.strung_bodies()[0]
+	puppet.global_position = Vector3(0, 0, -4)
+	_room.place_player(Vector3(0, 0, 1))
+	_boss.strung_bodies()[1].drop(9999.0)
+	_boss.phase = 2
+	await _frames(2)
+	_check(_boss.perform(AshMorthis.TUG) and puppet.is_flung(), "the tug takes hold")
+	await _frames(5)
+	puppet.receiver.apply_damage({"damage": 5.0, "style_event": "launcher_hit", "launch_velocity_mps": Vector3(0, 9, 0)})
+	var peak := 0.0
+	for i in 40:
+		await _frames(1)
+		peak = maxf(peak, puppet.air_height())
+	_check(peak > 0.5 and not puppet.is_flung(), "a launcher lifts it off its lane (%.1f m)" % peak)
+	await _until(func() -> bool: return not puppet.air.airborne, 240)
+	_check(not puppet.air.airborne and _boss.state != State.TELL, "it lands, and the tug is over")
+	_player.health = _player.max_health
+
 # ---- strings, gate, knot -----------------------------------------------------
 
 func _strings_protect() -> void:
@@ -154,8 +179,8 @@ func _strings_protect() -> void:
 	_tap(KEY_K)
 	await _frames(60)
 	await _blow(9999.0)
-	_check(_boss.receiver.health == 810.0 and _boss._refused_instance != -1, "no hit lands, and it is said (%.0f)" % _boss.receiver.health)
-	_check(not _boss.receive_issen("true", {"damage": 60.0}).killed and _boss.receiver.health == 810.0, "nor an Issen")
+	_check(_boss.receiver.health == 720.0 and _boss._refused_instance != -1, "no hit lands, and it is said (%.0f)" % _boss.receiver.health)
+	_check(not _boss.receive_issen("true", {"damage": 60.0}).killed and _boss.receiver.health == 720.0, "nor an Issen")
 	var puppets := _boss.strung_bodies()
 	puppets[0].receiver.apply_damage({"damage": 999.0, "style_event": "light_finish_hit"})
 	puppets[1].receiver.apply_damage({"damage": 999.0, "style_event": "heavy_neutral_hit"})
@@ -165,7 +190,7 @@ func _strings_protect() -> void:
 	await _frames(4)
 	_check(_boss.state == State.KNEEL and not _boss.is_protected(), "the last string cut, he kneels")
 	await _blow(20.0)
-	_check(_boss.receiver.health == 790.0, "and can be hurt")
+	_check(_boss.receiver.health == 700.0, "and can be hurt")
 	var knelt: int = await _until(func() -> bool: return _boss.state != State.KNEEL, 400)
 	await _frames(40)
 	_check(knelt > 225 and knelt <= 242 and _boss.strung_bodies().size() == 2, "240 ticks, then two more strings (%d)" % knelt)
@@ -185,9 +210,9 @@ func _fight_through() -> void:
 		_cut_all()
 		await _until(func() -> bool: return _boss.state == State.KNEEL, 30)
 		await _blow(9999.0)
-		_check(_boss.receiver.health == 405.0 and _boss.phase == 2 and _boss.state == State.GATE, "the gate holds against 9999")
+		_check(_boss.receiver.health == 360.0 and _boss.phase == 2 and _boss.state == State.GATE, "the gate holds against 9999")
 		await _blow(9999.0)
-		_check(_boss.receiver.health == 405.0, "and against the next")
+		_check(_boss.receiver.health == 360.0, "and against the next")
 		await _until(func() -> bool: return _boss.strung_bodies().size() == 3, 200)
 		var fixed: Node3D = _boss._fixed()
 		_check(fixed != null and fixed.uncuttable and _boss.knot_point().y > 3.0, "phase two has plate 0730")

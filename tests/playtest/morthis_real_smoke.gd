@@ -133,11 +133,14 @@ func _boss() -> void:
 		boss.receiver.apply_damage({"damage": 9999.0, "style_event": "heavy_neutral_hit"})
 		await _wait(8 if phase == 1 else int(boss.tuning.gate_ticks) + 30)
 	_check(boss.state == AshMorthis.State.LAST_KNOT, "the last knot holds")
-	for i in 900:
+	# Nobody presses: she marks it herself, hesitates and shoots, before his own timeout could end it.
+	var landed: Array[Vector3] = []
+	_route.companion.arrow_landed.connect(func(at: Vector3) -> void: landed.append(at))
+	for i in 1400:
 		if boss.state != AshMorthis.State.LAST_KNOT:
 			break
 		await _wait(1)
-	_check(boss.state == AshMorthis.State.CLOSING, "her arrow cuts it")
+	_check(boss.state == AshMorthis.State.CLOSING and landed.size() == 1, "her arrow cuts it")
 	await _wait(20)
 	boss.receiver.apply_damage({"damage": 1.0, "style_event": "light_opener_hit"})
 	for i in 300:

@@ -2,8 +2,8 @@ class_name AshMorthisTuning
 extends Resource
 ## Morthis' numbers (plan section 4). Ticks are 60 per second of simulation time.
 
-@export var max_health := 810.0
-@export var gate_health := 405.0
+@export var max_health := 720.0
+@export var gate_health := 360.0
 @export var kneel_ticks := 240.0
 @export var gate_ticks := 90.0
 ## After a kneel, before new strings go up.
@@ -34,7 +34,8 @@ extends Resource
 ## A string asked for and never raised is forgotten.
 @export var pending_timeout_ticks := 120.0
 ## The last knot cuts itself if nobody does.
-@export var knot_timeout_ticks := 900.0
+## Longer than the route's own wait, hesitation, shot and arrow together: he lets go only if no arrow ever comes.
+@export var knot_timeout_ticks := 1500.0
 @export var closing_timeout_ticks := 1800.0
 ## Longest he waits for a puppet's swing to finish before his own.
 @export var turn_wait_ticks := 300.0

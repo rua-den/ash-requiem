@@ -110,6 +110,8 @@ func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
 func _on_hit(event: Dictionary) -> void:
 	var was_slack: bool = _strings.slack
 	super._on_hit(event)
+	if _strings.flung and air.airborne:
+		_strings._stop_fling()  # launched off its lane: the air has it now
 	if was_slack and state != State.DEAD:
 		# Only plate 0730 survives a cut: it stays down and its rise starts over.
 		state = State.STAGGER

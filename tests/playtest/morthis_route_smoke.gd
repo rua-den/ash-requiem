@@ -321,7 +321,9 @@ func _boss() -> void:
 	_check(boss.extra_strings == 0 and boss.raised.size() == 2, "without them he has two strings")
 	_flush_lines()
 	boss.threatening = true
+	var loose: int = _arena.souls.rules.souls.size()
 	boss.phase_changed.emit(2)
+	_check(_arena.souls.rules.souls.size() == loose + 3, "the gate frees three souls")
 	await _wait(20)
 	_check(_route.subtitles.line().is_empty() and _route.subtitles.pending() >= 2, "no line starts on a boss tell")
 	boss.threatening = false

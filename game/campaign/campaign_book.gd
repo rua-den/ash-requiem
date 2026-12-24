@@ -6,8 +6,8 @@ extends RefCounted
 const GARDEN_OPEN := true
 const VEYR_ROUTE := "res://game/campaign/maps/campaign_map_route.gd"
 
-## Chapter III is still being built; players see it once this is on and the Garden save holds Kagari's rebirth.
-const MORTHIS_OPEN := false
+## Chapter III is in the game. A player sees it once the Garden save holds Kagari's rebirth.
+const MORTHIS_OPEN := true
 
 static var chapter := VeyrChapter.ID
 ## Test override for a closed flag. Exported builds lack the "editor" feature, so it does nothing there.

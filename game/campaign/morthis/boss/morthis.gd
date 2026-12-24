@@ -395,9 +395,8 @@ func _idle(delta: float, step: float) -> void:
 	var next := _choose(foot)
 	if not _my_turn(step):
 		return
-	if perform(next):
-		_next += 1
-	else:
+	_next += 1  # a blow that cannot start is passed over, never waited on
+	if not perform(next):
 		_release_turn()
 
 func _walk(to_player: Vector3, delta: float) -> void:

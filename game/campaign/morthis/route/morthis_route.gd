@@ -36,6 +36,8 @@ const OBJECTIVES := {
 }
 const CHECKPOINT_COURT := "M5_COURT"
 const UNCUT_FALLS := 3
+const FREED_SOULS := 3
+const FREED_SOUL_BONUS_TICKS := 240
 const EDGE_WINDOW_TICKS := AshSoulDirector.EDGE_WINDOW_TICKS
 const COMMAND := &"character_ability"
 
@@ -154,6 +156,8 @@ func advance(delta: float) -> void:
 		return
 	if _end_left >= 0.0:
 		if _end_left > 0.0:
+			if is_instance_valid(companion):
+				companion.call(&"step", delta)
 			_end_left -= AshGardenClock.ticks(delta)
 			if _end_left <= 0.0:
 				_finish_chapter()
@@ -298,12 +302,22 @@ func _on_boss_woken(boss: Node) -> void:
 	subtitles.avoid(boss, -1.0, 3.6)
 	boss.connect(&"phase_changed", func(phase: int) -> void:
 		if phase == 2:
+			_free_souls(boss)
 			_say("phase_two"))
 	boss.connect(&"last_knot", _on_last_knot)
 	_say("bell_court")
 	_say("phase_one")
 	if not run.cleared_groups.has("W"):
 		_say("those_two")
+
+## The gate shakes loose souls he was keeping, once a fight: nothing he raises leaves any, so this is the one breath in
+## it, to heal with or to give to Kagari.
+func _free_souls(boss: Node3D) -> void:
+	var souls: AshSoulDirector = _arena.souls
+	for i in FREED_SOULS:
+		var at := boss.global_position + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / FREED_SOULS) * 1.6
+		var id := souls.rules.spawn(at, souls.rules.tuning.grunt_value, souls.tick, FREED_SOUL_BONUS_TICKS)
+		souls.soul_dropped.emit(id, souls.rules.tuning.grunt_value, int(boss.get("stable_id")), souls.rules.souls.size())
 
 ## No line starts while his warning is up, wherever Kane stands (his threat only speaks for a Kane inside the mark).
 func _boss_telling() -> bool:
@@ -393,9 +407,12 @@ func _say(moment: String) -> void:
 	for entry: Array in Lines.LINES[moment]:
 		subtitles.say(entry[0], entry[1])
 
-## Falls in a row with no string cut: a Kane who only strikes light would fight the same body for ever.
-func _on_puppet_slack(_body: Node) -> void:
-	_falls += 1
+## Falls in a row with no string cut: a Kane who only strikes light would fight the same body for ever. Under a living
+## holder a heavy blow drops a body too, so those falls say nothing.
+func _on_puppet_slack(body: Node) -> void:
+	var strings: Variant = body.get("_strings")
+	if strings == null or not strings._holder_stands():
+		_falls += 1
 	_say("first_fall")
 
 func _on_puppet_cut(_body: Node) -> void:
@@ -411,6 +428,7 @@ func _on_summoned(body: Node, tag: String) -> void:
 	body.connect(&"hit_taken", heard, CONNECT_ONE_SHOT)
 
 func _on_group_started(id: String) -> void:
+	_falls = 0
 	match id:
 		"10b":
 			_say("tombs")
