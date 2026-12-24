@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 groups = {
-	"10a": {"map": 5, "attackers": 1, "waves": [["g"]]},
-	"10b": {"map": 5, "after": ["10a"], "waves": [["g", "G"], ["g"]]},
+	"10a": {"map": 5, "attackers": 1, "waves": [["g"], ["g", "g"]]},
+	"10b": {"map": 5, "after": ["10a"], "waves": [["g", "G"], ["g", "g"]]},
 	"10c": {"map": 5, "after": ["10b"], "waves": [["H", "g", "g"]]},
 	"W": {"map": 5, "after": ["10c"], "optional": true, "waves": [["G", "C"]]},
 	"10d": {"map": 5, "after": ["10c"], "waves": [["C", "p"], ["p"]]},

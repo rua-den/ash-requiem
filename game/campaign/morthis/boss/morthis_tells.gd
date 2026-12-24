@@ -4,9 +4,8 @@ extends Node3D
 
 const LINGER := 0.18
 
-var _lanes: Array = [] # [from, direction]
+var _lanes: Array = [] # [from, direction, length]
 var _half := 0.0
-var _length := 0.0
 var _ring_at := Vector3.ZERO
 var _ring := 0.0
 var _root: Node3D
@@ -39,15 +38,15 @@ func _fresh() -> void:
 func _mat(color: Color, priority: int) -> StandardMaterial3D:
 	return AshGardenShape.material(color, priority)
 
-func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, length: float) -> void:
+func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, longest: float, floor_area: Rect2) -> void:
 	_fresh()
 	_half = half
-	_length = length
 	var look := AshGardenShape.LOOK
 	var side := aim.cross(Vector3.UP).normalized()
 	for offset in [-spacing, 0.0, spacing]:
 		var from: Vector3 = origin + side * offset
-		_lanes.append([from, aim])
+		var length := minf(longest, _to_edge(from, aim, floor_area))
+		_lanes.append([from, aim, length])
 		var fill_mat := _mat(Color(look.damage, look.warn_fill_alpha_from), 2)
 		var lane := AshGardenShape.lane(length, half, _mat(Color(look.damage, look.warn_fill_alpha_from), 1))
 		AshGardenShape.add_lane_border(lane, half, look.outline_width_m, _mat(look.damage, 3), "Edge", 0.005)
@@ -61,6 +60,15 @@ func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, leng
 		AshGardenShape.set_lane_length(fill, 0.001)
 		_fills.append(fill)
 		_fill_mats.append(fill_mat)
+
+## How far a lane runs before it leaves the floor.
+func _to_edge(from: Vector3, aim: Vector3, area: Rect2) -> float:
+	var out := INF
+	for axis: int in [Vector3.AXIS_X, Vector3.AXIS_Z]:
+		var flat := 0 if axis == Vector3.AXIS_X else 1
+		if absf(aim[axis]) > 0.001:
+			out = minf(out, ((area.end[flat] if aim[axis] > 0.0 else area.position[flat]) - from[axis]) / aim[axis])
+	return maxf(out, 0.5)
 
 func show_ring(center: Vector3, radius: float) -> void:
 	_fresh()
@@ -90,7 +98,7 @@ func fill(progress: float) -> void:
 		if _ring > 0.0:
 			_fills[i].scale = Vector3(p, 1.0, p)
 		else:
-			AshGardenShape.set_lane_length(_fills[i], _length * p)
+			AshGardenShape.set_lane_length(_fills[i], _lanes[i][2] * p)
 		_fill_mats[i].albedo_color.a = lerpf(look.warn_fill_alpha_from, look.warn_fill_alpha_to, p)
 
 ## One flash, then gone.
@@ -104,7 +112,7 @@ func contains(point: Vector3) -> bool:
 		return Vector2(point.x - _ring_at.x, point.z - _ring_at.z).length() <= _ring
 	for lane: Array in _lanes:
 		var from := AshGardenShape.flat(lane[0])
-		var to := from + AshGardenShape.flat(lane[1]) * _length
+		var to := from + AshGardenShape.flat(lane[1]) * float(lane[2])
 		if AshGardenShape.distance_to_segment(AshGardenShape.flat(point), from, to) <= _half:
 			return true
 	return false

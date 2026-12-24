@@ -60,8 +60,8 @@ func set_progress(progress: float, cue: bool, armor := false) -> void:
 ## True while the attacker's own "ARMOR" label is up (the grunt); other attackers have none.
 func _owner_shows_armor_label() -> bool:
 	var parent := get_parent()
-	var label: Variant = parent.get("_armor_label") if parent != null else null
-	return label is Label3D and (label as Label3D).visible
+	var look: Variant = parent.get("_look") if parent != null else null
+	return look is AshEnemyBodyPresenter and look.armor_label != null and look.armor_label.visible
 
 func set_strike() -> void:
 	_build()

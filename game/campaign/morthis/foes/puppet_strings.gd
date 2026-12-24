@@ -4,6 +4,7 @@ extends RefCounted
 ## cut makes it slack, it rises again, its holder or the zone change the terms, and Morthis may fling it down a lane.
 ## All timers count delta x 60 and hold still in hitstop.
 
+const Sound := preload("res://game/campaign/morthis/sound.gd")
 const Rules := preload("res://game/campaign/morthis/foes/puppet_rules.gd")
 const ThreadLook := preload("res://game/campaign/morthis/foes/puppet_thread.gd")
 const Bend := preload("res://game/campaign/morthis/foes/pose_bend.gd")
@@ -126,6 +127,7 @@ func rise() -> void:
 	else:
 		body.state = AshGrunt.State.AIRBORNE
 	body.rose.emit(body)
+	Sound.play("thread_rise")
 
 ## One tick of a slack body: it only falls (if it was in the air) and counts down.
 func tick_slack(delta: float) -> void:

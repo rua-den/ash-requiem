@@ -318,6 +318,68 @@ def dodge_empty():
     return finish(x, 0.4)
 
 
+def thread_cut():
+    n = int(0.7 * SR)
+    t = tt(n, SR)
+    x = np.sin(S.phase_sweep(2100, 640, n, SR)) * np.exp(-t / 0.05) * 0.8  # the string lets go
+    x += hp(noise(n), 3500, SR) * np.exp(-t / 0.006) * 0.9
+    for r, a, tau in [(1.0, 0.5, 0.22), (2.76, 0.25, 0.12)]:
+        x += a * np.sin(2 * np.pi * 415 * r * t) * np.exp(-t / tau)
+    x += lp(noise(n), 500, SR) * env_bump(n, SR, 0.16, 0.05) * 0.9  # what it held comes down
+    return finish(reverb(x, SR, 0.6, 0.18), 0.7)
+
+
+def thread_rise():
+    n = int(0.8 * SR)
+    t = tt(n, SR)
+    creak = np.sign(np.sin(S.phase_sweep(14, 46, n, SR))) * bp(noise(n), 500, 1800, SR)
+    x = creak * env_bump(n, SR, 0.35, 0.16) * 0.7
+    x += np.sin(S.phase_sweep(180, 420, n, SR)) * env_bump(n, SR, 0.45, 0.16) * 0.35
+    return finish(reverb(x, SR, 0.5, 0.15), 0.5)
+
+
+def bell(f, dur, partials):
+    n = int(dur * SR)
+    t = tt(n, SR)
+    x = np.zeros(n)
+    for r, a, tau in partials:
+        for d in (0.0, 0.7):
+            x += a * 0.5 * np.sin(2 * np.pi * (f * r + d * r) * t) * np.exp(-t / tau)
+    return x + bp(noise(n), 800, 4000, SR) * np.exp(-t / 0.008) * 0.6
+
+
+def morthis_tell():
+    x = bell(311, 0.9, [(1.0, 0.8, 0.4), (2.4, 0.5, 0.25), (4.1, 0.25, 0.12)])
+    n = len(x)
+    x += moving_band(n, SR, 700, 3200, 1.0) * env_bump(n, SR, 0.55, 0.2) * 0.35  # strings drawn tight
+    return finish(reverb(x, SR, 0.6, 0.15), 0.72)
+
+
+def morthis_toll():
+    x = bell(98, 2.4, [(0.5, 0.9, 1.6), (1.0, 1.0, 1.2), (1.19, 0.5, 0.9), (2.0, 0.5, 0.6), (3.01, 0.3, 0.3)])
+    n = len(x)
+    x += np.sin(S.phase_sweep(85, 40, n, SR)) * np.exp(-tt(n, SR) / 0.2) * 1.2
+    return finish(np.tanh(reverb(x, SR, 1.2, 0.25, damp=4000) * 0.7), 0.9)
+
+
+def kagari_still():
+    n = int(1.1 * SR)
+    t = tt(n, SR)
+    x = np.zeros(n)
+    swell = np.clip(t / 0.4, 0, 1) ** 2 * (t < 0.4)
+    for f in (740.0, 1108.7, 1480.0):
+        x += np.sin(2 * np.pi * f * t) * (swell * 0.4 + (t >= 0.4) * np.exp(-(t - 0.4) / 0.18) * 0.25)
+    x += hp(noise(n), 5000, SR) * swell * 0.25  # drawn in, then held
+    return finish(reverb(x, SR, 0.8, 0.22, damp=7000), 0.55)
+
+
+def morthis_sfx():
+    """Chapter III. Its own seed, so the older sounds stay byte-identical."""
+    S.seed(7003)
+    return {"thread_cut": thread_cut(), "thread_rise": thread_rise(), "morthis_tell": morthis_tell(),
+            "morthis_toll": morthis_toll(), "kagari_still": kagari_still()}
+
+
 def all_sfx():
     S.seed(7001)
     out = {}
@@ -361,6 +423,6 @@ def all_sfx():
 
 def render(outdir):
     os.makedirs(outdir, exist_ok=True)
-    for name, x in all_sfx().items():
+    for name, x in {**all_sfx(), **morthis_sfx()}.items():
         assert np.max(np.abs(x)) <= 0.97, name
         S.save_wav(os.path.join(outdir, name + ".wav"), x, SR)
