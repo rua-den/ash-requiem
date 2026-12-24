@@ -169,6 +169,7 @@ class AbsorbRing extends Control:
 		var c := size * 0.5
 		draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.05, 0.03, 0.04, 0.8), 8.0, true)
 		if offering:
+			draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.05, 0.03, 0.04, 0.9), 16.0, true)  # an edge on a pale floor
 			draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.78, 0.55, 0.14), 8.0, true)
 			draw_arc(c, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color(1.0, 0.98, 0.9), 11.0, true)
 			return
