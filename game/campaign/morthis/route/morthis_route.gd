@@ -35,6 +35,7 @@ const OBJECTIVES := {
 	"10z": "Morthis",
 }
 const CHECKPOINT_COURT := "M5_COURT"
+const UNCUT_FALLS := 3
 const EDGE_WINDOW_TICKS := AshSoulDirector.EDGE_WINDOW_TICKS
 const COMMAND := &"character_ability"
 
@@ -71,6 +72,7 @@ var _input_revision := -1
 var _key := KEY_G
 var _pad := JOY_BUTTON_DPAD_DOWN
 var _prompt := ""
+var _falls := 0
 var _pressed := false
 
 func _init(arena: Node3D, stage: int) -> void:
@@ -391,10 +393,13 @@ func _say(moment: String) -> void:
 	for entry: Array in Lines.LINES[moment]:
 		subtitles.say(entry[0], entry[1])
 
+## Falls in a row with no string cut: a Kane who only strikes light would fight the same body for ever.
 func _on_puppet_slack(_body: Node) -> void:
+	_falls += 1
 	_say("first_fall")
 
 func _on_puppet_cut(_body: Node) -> void:
+	_falls = 0
 	if run.active_group != "10a":
 		_say("first_cut")
 
@@ -559,6 +564,8 @@ func _observe_group() -> void:
 
 func _objective() -> String:
 	if not run.active_group.is_empty():
+		if _falls >= UNCUT_FALLS:
+			return "%s    ·    A heavy blow cuts the string" % InputSettings.get_binding_text("heavy_attack")
 		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	var clear := run.cleared_groups
 	if not clear.has("10b"):
