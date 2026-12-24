@@ -17,8 +17,8 @@ const STATUE := Color("8d877d")
 const HOLLOW := Color("161215")
 const SHOE := Color("2b211e")
 const PLATE := Color("cfc9b8")
-const BRONZE := Color("9a7440")
-const EMBER := Color("d9631f")
+const BRONZE := Color("7a5c34")
+const EMBER := Color("b44d18")
 const THREAD := Color(0.93, 0.88, 0.74, 0.3)
 
 ## Bounds of every tall thing placed here (layout space).
@@ -108,8 +108,9 @@ func well(center: Vector3, size: Vector3) -> void:
 		var at: Vector3 = foot + Vector3(cos(turn) * radius, size.y * 0.5, sin(turn) * radius)
 		_batch.box(&"stone", at, Vector3(0.34, size.y, 0.56), _look.wall, -turn)
 		_batch.box(&"stone", at + Vector3.UP * (size.y * 0.5), Vector3(0.44, 0.12, 0.58), _look.coping, -turn)
-	_disc(&"glow", foot + Vector3.UP * 0.08, radius - 0.1, Color("5a200c"))
-	_disc(&"glow", foot + Vector3.UP * 0.1, radius * 0.55, EMBER)
+	# Held high in the throat, or the kerb would hide it from the camera.
+	_disc(&"glow", foot + Vector3.UP * (size.y - 0.24), radius - 0.14, Color("5a200c"))
+	_disc(&"glow", foot + Vector3.UP * (size.y - 0.22), radius * 0.55, EMBER)
 	for index: int in 9:
 		var t: float = index / 8.0
 		var at := foot + Vector3(radius * (1.0 - t * 0.9) + 0.1, size.y + 0.1 - t * t * 0.7, 0.45)
@@ -239,7 +240,7 @@ func _niche(at: Vector3, yaw: float) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
 	_batch.box(&"base", xf * Vector3(0, 0.0, 0), Vector3(0.62, 0.9, 0.04), HOLLOW, yaw)
 	for side: float in [-1.0, 1.0]:
-		_batch.limb(&"stone", xf * Vector3(side * 0.37, 0.38, 0.04), xf * Vector3(0, 0.82, 0.04), 0.07, 0.06, _look.wall, 4)
+		_cone(_batch, &"stone", xf * Vector3(side * 0.37, 0.38, 0.04), xf * Vector3(0, 0.82, 0.04), 0.07, 0.06, _look.wall, 4)
 
 
 # ---- masonry kit -------------------------------------------------------------
@@ -260,13 +261,46 @@ func _tri(a: Vector3, b: Vector3, c: Vector3, inside: Vector3, color: Color) -> 
 
 
 func _disc(bin: StringName, at: Vector3, radius: float, color: Color) -> void:
-	_batch.limb(bin, at, at + Vector3.UP * 0.02, radius, 0.01, color, 12)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for index: int in 14:
+		for corner: Vector3 in [Vector3.ZERO, Vector3.RIGHT.rotated(Vector3.UP, TAU * (index + 1) / 14.0),
+				Vector3.RIGHT.rotated(Vector3.UP, TAU * index / 14.0)]:
+			vertices.append(at + corner * radius)
+			normals.append(Vector3.UP)
+	_faces(_batch, bin, vertices, normals, color)
+
+
+## A tapered round limb facing outward. (The shared batch's `limb` winds its sides inward, which only twigs forgive.)
+func _cone(batch: Batch, bin: StringName, from: Vector3, to: Vector3, radius_from: float, radius_to: float, color: Color,
+		sides := 6) -> void:
+	var along := (to - from).normalized()
+	var side := along.cross(Vector3.FORWARD if absf(along.y) > 0.9 else Vector3.UP).normalized()
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for index: int in sides:
+		var a := side.rotated(along, TAU * index / sides)
+		var b := side.rotated(along, TAU * (index + 1) / sides)
+		var corners: Array[Vector3] = [from + a * radius_from, to + a * radius_to, to + b * radius_to, from + b * radius_from]
+		var normal := (a + b).normalized()
+		for corner: int in [0, 1, 2, 0, 2, 3]:
+			vertices.append(corners[corner])
+			normals.append(normal)
+	_faces(batch, bin, vertices, normals, color)
+
+
+func _faces(batch: Batch, bin: StringName, vertices: PackedVector3Array, normals: PackedVector3Array, color: Color) -> void:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	batch.add(bin, arrays, Transform3D.IDENTITY, color)
 
 
 ## A robed, hooded mourner, about `height` tall.
 func _statue(at: Vector3, height: float) -> void:
-	_batch.limb(&"stone", at, at + Vector3.UP * height * 0.58, height * 0.17, height * 0.09, STATUE, 7)
-	_batch.limb(&"stone", at + Vector3.UP * height * 0.56, at + Vector3.UP * height * 0.76, height * 0.13, height * 0.1, STATUE, 7)
+	_cone(_batch, &"stone", at, at + Vector3.UP * height * 0.58, height * 0.17, height * 0.09, STATUE, 7)
+	_cone(_batch, &"stone", at + Vector3.UP * height * 0.56, at + Vector3.UP * height * 0.76, height * 0.13, height * 0.1, STATUE, 7)
 	_batch.clump(&"stone", at + Vector3.UP * height * 0.86, Vector3.ONE * height * 0.105, STATUE, _rng)
 
 
@@ -283,7 +317,7 @@ func _tomb(at: Vector3, yaw: float, width: float, wall: float, depth: float, sta
 	for end: float in [depth * 0.5, -depth * 0.5]:
 		_tri(xf * Vector3(-half, top, end), xf * Vector3(half, top, end), xf * Vector3(0, top + rise, end), inside, _look.wall)
 		for side: float in [-1.0, 1.0]:
-			_batch.limb(&"stone", xf * Vector3(side * (half + 0.06), top - 0.02, end + signf(end) * 0.05),
+			_cone(_batch, &"stone", xf * Vector3(side * (half + 0.06), top - 0.02, end + signf(end) * 0.05),
 				xf * Vector3(0, top + rise + 0.06, end + signf(end) * 0.05), 0.09, 0.08, _look.coping.darkened(0.1), 4)
 	for side: float in [-1.0, 1.0]:
 		var eave := Vector3(side * half, top, depth * 0.5)
@@ -300,7 +334,7 @@ func _tomb(at: Vector3, yaw: float, width: float, wall: float, depth: float, sta
 	for side: float in [-1.0, 1.0]:
 		var post: float = side * (door * 0.5 + 0.09)
 		_batch.box(&"stone", xf * Vector3(post, 0.24 + door_top * 0.5, face + 0.05), Vector3(0.16, door_top, 0.18), _look.coping.darkened(0.2), yaw)
-		_batch.limb(&"stone", xf * Vector3(post, 0.22 + door_top, face + 0.08), xf * Vector3(0, 0.3 + door_top + door * 0.55, face + 0.08),
+		_cone(_batch, &"stone", xf * Vector3(post, 0.22 + door_top, face + 0.08), xf * Vector3(0, 0.3 + door_top + door * 0.55, face + 0.08),
 			0.09, 0.08, _look.coping.darkened(0.15), 4)
 	_tri(xf * Vector3(-door * 0.5, 0.24 + door_top, face), xf * Vector3(door * 0.5, 0.24 + door_top, face),
 		xf * Vector3(0, 0.24 + door_top + door * 0.5, face), xf * Vector3.ZERO, HOLLOW)
@@ -312,7 +346,7 @@ func _tomb(at: Vector3, yaw: float, width: float, wall: float, depth: float, sta
 	for side: float in [-1.0, 1.0]:
 		var pin: Vector3 = xf * Vector3(side * width * 0.5, 0.2, depth * 0.5)
 		_batch.box(&"stone", pin + Vector3.UP * (wall + 0.1) * 0.5, Vector3(0.2, wall + 0.1, 0.2), _look.wall.lightened(0.08), yaw)
-		_batch.limb(&"stone", pin + Vector3.UP * (wall + 0.1), pin + Vector3.UP * (wall + 0.62), 0.13, 0.01, _look.coping.darkened(0.1), 4)
+		_cone(_batch, &"stone", pin + Vector3.UP * (wall + 0.1), pin + Vector3.UP * (wall + 0.62), 0.13, 0.01, _look.coping.darkened(0.1), 4)
 
 
 ## A pointed arch between two piers standing at `a` and `b` (their feet), flat on top at `top`.
@@ -339,7 +373,7 @@ func _arch(batch: Batch, a: Vector3, b: Vector3, spring: float, top: float, dept
 				corners.append(xf * Vector3(corner.x, top if high else edge.y, corner.y * 0.5))
 		batch.prism(&"stone", corners, color)
 		# The pale ring of voussoirs that draws the arch against the dark.
-		batch.limb(&"stone", xf * Vector3(previous.x, previous.y, depth * 0.5 + 0.03), xf * Vector3(next.x, next.y, depth * 0.5 + 0.03),
+		_cone(batch, &"stone", xf * Vector3(previous.x, previous.y, depth * 0.5 + 0.03), xf * Vector3(next.x, next.y, depth * 0.5 + 0.03),
 			0.09, 0.09, _look.coping.darkened(trim), 4)
 		previous = next
 	batch.box(&"stone", xf * Vector3(span * 0.5, top + 0.08, 0), Vector3(span, 0.16, depth + 0.3), _look.coping.darkened(trim),
@@ -355,7 +389,7 @@ func _creeper(batch: Batch, head: Vector3, face: Vector3, drop: float, strands: 
 		var steps: int = maxi(2, ceili(length / 0.24))
 		for step: int in steps:
 			var to: Vector3 = from + Vector3.DOWN * (length / steps) + across * _rng.randf_range(-0.1, 0.1)
-			batch.limb(&"foliage", from, to, 0.018, 0.014, _look.wine_dark, 3)
+			_cone(batch, &"foliage", from, to, 0.018, 0.014, _look.wine_dark, 3)
 			for side: float in [-1.0, 1.0]:
 				batch.leaf(&"foliage", to + across * side * 0.09 + face * 0.03,
 					face + across * _rng.randf_range(-0.5, 0.5) + Vector3.UP * _rng.randf_range(0.2, 0.9),
@@ -384,9 +418,9 @@ func _far_gate() -> void:
 		_batch.box(&"stone", at + Vector3.UP * 0.2, Vector3(1.65, 0.4, 1.45), _look.coping.darkened(0.2))
 		_niche(at + Vector3(0, 1.5, 0.61), 0.0)
 		if spec[2]:
-			_batch.limb(&"stone", at + Vector3.UP * height, at + Vector3.UP * (height + 1.0), 0.45, 0.02, _look.iron, 4)
+			_cone(_batch, &"stone", at + Vector3.UP * height, at + Vector3.UP * (height + 1.0), 0.45, 0.02, _look.iron, 4)
 			# The stump of the arch that once closed it.
-			_batch.limb(&"stone", at + Vector3(0.6, height - 0.3, 0), at + Vector3(2.0, height + 0.55, 0), 0.32, 0.18, _look.wall, 4)
+			_cone(_batch, &"stone", at + Vector3(0.6, height - 0.3, 0), at + Vector3(2.0, height + 0.55, 0), 0.32, 0.18, _look.wall, 4)
 		_creeper(_batch, at + Vector3(0, height - 0.1, 0.66), Vector3.BACK, 2.6, 6)
 
 
@@ -514,29 +548,31 @@ func _city_below() -> void:
 			continue
 		var shade: Color = _look.skirt.lerp(_look.fog, 0.25)
 		_batch.box(&"base", at + Vector3.UP * height * 0.5, Vector3(2.4, height, 2.4), shade)
-		_batch.limb(&"base", at + Vector3.UP * height, at + Vector3.UP * (height + 3.6), 1.5, 0.02, shade, 4)
+		_cone(_batch, &"base", at + Vector3.UP * height, at + Vector3.UP * (height + 3.6), 1.5, 0.02, shade, 4)
 		for side: Vector3 in [Vector3(1.1, 0, 1.1), Vector3(-1.1, 0, 1.1), Vector3(1.1, 0, -1.1)]:
-			_batch.limb(&"base", at + side + Vector3.UP * height, at + side + Vector3.UP * (height + 1.6), 0.3, 0.02, shade, 4)
+			_cone(_batch, &"base", at + side + Vector3.UP * height, at + side + Vector3.UP * (height + 1.6), 0.3, 0.02, shade, 4)
 		_batch.box(&"glow", at + Vector3(0, height - 1.4, 1.22), Vector3(0.24, 0.8, 0.04), Color("6b4526"))
 
 
 ## North of the court: the great bell in its frame, and a long stair going on up out of the city.
 func _bell_and_far_stair() -> void:
-	var at := Vector3(2.0, 0.0, -112.6)
+	var at := Vector3(0.0, 0.0, -111.6)
+	# Hung low: the camera sees little that is high up.
+	var hang := Vector3.DOWN * 1.3
 	for side: float in [-1.0, 1.0]:
 		var x: float = at.x + side * 2.7
 		_batch.box(&"stone", Vector3(x, (BASE_Y + 6.2) * 0.5, at.z), Vector3(0.9, 6.2 - BASE_Y, 0.9), _look.wall)
 		_batch.box(&"stone", Vector3(x, 0.25, at.z), Vector3(1.3, 0.5, 1.3), _look.coping.darkened(0.2))
-		_batch.limb(&"stone", Vector3(x, 6.2, at.z), Vector3(x, 7.8, at.z), 0.6, 0.02, _look.coping, 4)
+		_cone(_batch, &"stone", Vector3(x, 6.2, at.z), Vector3(x, 7.8, at.z), 0.6, 0.02, _look.coping, 4)
 		_creeper(_batch, Vector3(x, 5.6, at.z + 0.5), Vector3.BACK, 3.4, 5, 0.35)
-	_batch.box(&"stone", Vector3(at.x, 5.6, at.z), Vector3(6.0, 0.5, 0.7), _look.wall)
-	_batch.box(&"winch", Vector3(at.x, 5.2, at.z), Vector3(0.5, 0.42, 0.4), BRONZE.darkened(0.3))
-	_batch.limb(&"winch", Vector3(at.x, 5.05, at.z), Vector3(at.x, 4.4, at.z), 0.5, 0.78, BRONZE, 16)
-	_batch.limb(&"winch", Vector3(at.x, 4.4, at.z), Vector3(at.x, 3.0, at.z), 0.78, 0.98, BRONZE, 16)
-	_batch.limb(&"winch", Vector3(at.x, 3.0, at.z), Vector3(at.x, 2.55, at.z), 0.98, 1.42, BRONZE, 16)
-	_batch.limb(&"winch", Vector3(at.x, 2.58, at.z), Vector3(at.x, 2.4, at.z), 1.48, 1.48, BRONZE.lightened(0.15), 16)
-	_disc(&"glow", Vector3(at.x, 2.41, at.z), 1.25, HOLLOW)
-	_lamp(Vector3(at.x, 3.4, at.z + 2.4), _look.lantern, 1.3, 7.0)
+	_batch.box(&"stone", Vector3(at.x, 5.6, at.z) + hang, Vector3(6.0, 0.5, 0.7), _look.wall)
+	_batch.box(&"winch", Vector3(at.x, 5.2, at.z) + hang, Vector3(0.5, 0.42, 0.4), BRONZE.darkened(0.3))
+	_cone(_batch, &"winch", Vector3(at.x, 5.05, at.z) + hang, Vector3(at.x, 4.4, at.z) + hang, 0.5, 0.78, BRONZE, 16)
+	_cone(_batch, &"winch", Vector3(at.x, 4.4, at.z) + hang, Vector3(at.x, 3.0, at.z) + hang, 0.78, 0.98, BRONZE, 16)
+	_cone(_batch, &"winch", Vector3(at.x, 3.0, at.z) + hang, Vector3(at.x, 2.55, at.z) + hang, 0.98, 1.42, BRONZE, 16)
+	_cone(_batch, &"winch", Vector3(at.x, 2.58, at.z) + hang, Vector3(at.x, 2.4, at.z) + hang, 1.48, 1.48, BRONZE.lightened(0.15), 16)
+	_disc(&"glow", Vector3(at.x, 2.41, at.z) + hang, 1.25, HOLLOW)
+	_lamp(Vector3(at.x, 3.4, at.z + 2.4) + hang, _look.lantern, 1.3, 7.0)
 	tall.append(AABB(at - Vector3(3.4, -BASE_Y, 0.8), Vector3(6.8, 8.0 - BASE_Y, 1.6)))
 	for step: int in 22:
 		var y: float = -2.6 + step * 0.42
@@ -546,10 +582,10 @@ func _bell_and_far_stair() -> void:
 		if step % 5 == 0:
 			for side: float in [-1.0, 1.0]:
 				_batch.box(&"stone", Vector3(2.0 + side * 3.2, y + 0.9, z), Vector3(0.5, 1.8, 0.5), _look.wall)
-				_batch.limb(&"stone", Vector3(2.0 + side * 3.2, y + 1.8, z), Vector3(2.0 + side * 3.2, y + 2.7, z), 0.3, 0.02, _look.coping, 4)
+				_cone(_batch, &"stone", Vector3(2.0 + side * 3.2, y + 1.8, z), Vector3(2.0 + side * 3.2, y + 2.7, z), 0.3, 0.02, _look.coping, 4)
 	# The well at the head of that stair, the one the ending speaks of.
 	var head := Vector3(2.0, -2.6 + 22 * 0.42, -131.0)
-	_batch.limb(&"stone", head, head + Vector3.UP * 0.9, 1.4, 1.4, _look.wall, 12)
+	_cone(_batch, &"stone", head, head + Vector3.UP * 0.9, 1.4, 1.4, _look.wall, 12)
 	_disc(&"glow", head + Vector3.UP * 0.91, 1.1, EMBER.darkened(0.2))
 
 
@@ -651,8 +687,8 @@ func _finds() -> void:
 	var bell: Vector3 = _layout.point("small_bell")
 	_batch.box(&"stone", bell + Vector3(0.22, 0.5, 0), Vector3(0.09, 1.0, 0.09), _look.iron)
 	_batch.box(&"stone", bell + Vector3(0.05, 1.0, 0), Vector3(0.44, 0.08, 0.08), _look.iron)
-	_batch.limb(&"winch", bell + Vector3(-0.1, 0.94, 0), bell + Vector3(-0.1, 0.72, 0), 0.07, 0.11, BRONZE.lightened(0.2), 10)
-	_batch.limb(&"winch", bell + Vector3(-0.1, 0.72, 0), bell + Vector3(-0.1, 0.66, 0), 0.11, 0.17, BRONZE.lightened(0.2), 10)
+	_cone(_batch, &"winch", bell + Vector3(-0.1, 0.94, 0), bell + Vector3(-0.1, 0.72, 0), 0.07, 0.11, BRONZE.lightened(0.2), 10)
+	_cone(_batch, &"winch", bell + Vector3(-0.1, 0.72, 0), bell + Vector3(-0.1, 0.66, 0), 0.11, 0.17, BRONZE.lightened(0.2), 10)
 	_lamp(bell + Vector3(-0.4, 1.2, 0.4), _look.lantern, 0.7, 2.6)
 
 
@@ -666,8 +702,8 @@ func _lamps() -> void:
 		_batch.box(&"stone", at + Vector3.UP * 0.82, Vector3(0.42, 0.1, 0.42), _look.coping)
 		for index: int in 3:
 			var wick: Vector3 = at + Vector3(_rng.randf_range(-0.12, 0.12), 0.84, _rng.randf_range(-0.12, 0.12))
-			_batch.limb(&"stone", wick, wick + Vector3.UP * (0.12 + index * 0.05), 0.035, 0.03, _look.coping.lightened(0.3), 5)
-			_batch.limb(&"glow", wick + Vector3.UP * (0.14 + index * 0.05), wick + Vector3.UP * (0.24 + index * 0.05), 0.03, 0.005,
+			_cone(_batch, &"stone", wick, wick + Vector3.UP * (0.12 + index * 0.05), 0.035, 0.03, _look.coping.lightened(0.3), 5)
+			_cone(_batch, &"glow", wick + Vector3.UP * (0.14 + index * 0.05), wick + Vector3.UP * (0.24 + index * 0.05), 0.03, 0.005,
 				Color("ffd9a0"), 4)
 		if spec[3]:
 			_lamp(at + Vector3.UP * 1.7, Color("ffd6a0"), 0.9, 4.6)
@@ -696,7 +732,7 @@ func _threads() -> void:
 			var turn: float = TAU * index / float(knot[1])
 			var end := at + Vector3(cos(turn) * _rng.randf_range(3.0, 8.0), -_rng.randf_range(4.5, 8.0),
 				sin(turn) * _rng.randf_range(2.0, 5.0))
-			_batch.limb(&"glass", at, end, 0.014, 0.01, THREAD, 3)
+			_cone(_batch, &"glass", at, end, 0.014, 0.01, THREAD, 3)
 
 
 ## Broad pale shafts falling from the north, which is up and to the right on the screen.
