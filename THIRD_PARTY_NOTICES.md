@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-ASH REQUIEM uses CC0 third-party models and material inputs listed below. The Kagari R34 derivative also includes project-authored artwork and motion.
+ASH REQUIEM uses CC0 third-party models and material inputs and CC0 and CC BY 4.0 audio, listed below. The Kagari R34 derivative also includes project-authored artwork and motion.
 
 The project has inspected external references for planning purposes only:
 
@@ -97,3 +97,16 @@ Upstream SHA-256 before any runtime repacking:
 ## Quaternius Modular Character Outfits - Fantasy, Standard (CC0)
 
 Outfit meshes and textures by Quaternius (https://quaternius.com), released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here anyway. Source: https://quaternius.com/packs/modularcharacteroutfitsfantasy.html and https://quaternius.itch.io/modular-character-outfits-fantasy (verified 2026-12-22). Only the free Standard tier is used. Files are in `game/characters/models/third_party/quaternius_fantasy_outfits/` with the archive's licence file; meshes are unmodified and textures are downscaled to 1024x1024. The enemy rigs in `game/enemy/models/baked/` are merged from these meshes (see that folder's `PROVENANCE.txt` and `tests/tools/authoring/enemy_model_bake.gd`).
+
+## Music
+
+The following music is licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: cut to a loop with a crossfade, level-matched and re-encoded as Ogg Vorbis.
+
+- "Lightless Dawn", "Five Armies", "Mountain Emperor" and "Halls of the Undead" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.
+- "Song Of The Forge" by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+
+The following music is CC0 1.0; credit is not required and is given anyway: "Epic Endgame Cinematic" by cynicmusic (https://opengameart.org/content/epic-endgame-cinematic), "Determined Pursuit" by Emma_MA (https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) and "Production Theme Intro" by nene (https://opengameart.org/content/production-theme-intro-epic-orchestra).
+
+## Sound effects (CC0)
+
+Sound effects mix project synthesis with CC0 1.0 recordings (https://creativecommons.org/publicdomain/zero/1.0/) by artisticdude, StarNinjas, Jan Schupke (Vehicle), rubberduck, Fantozzi / qubodup, Zane Little Music, ezduzziteh and Jordan Irwin (AntumDeluge), from OpenGameArt. Per-source records: `game/audio/PROVENANCE.md`.

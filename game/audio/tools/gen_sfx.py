@@ -1,9 +1,7 @@
-"""Renders every sound effect to game/audio/sfx/*.wav (32 kHz mono 16-bit).
+"""Synthesised layers for the sound effects (32 kHz mono); build_audio.py mixes them with recordings.
 
 Layered synthesis: noise bursts + filtered transients + pitched/inharmonic partials + envelopes.
-Run: python game/audio/tools/generate_audio.py
 """
-import os
 import numpy as np
 import synth as S
 from synth import SFX_SR as SR, tt, noise, bp, lp, hp, finish, reverb, moving_band, env_exp, env_bump
@@ -371,58 +369,3 @@ def kagari_still():
         x += np.sin(2 * np.pi * f * t) * (swell * 0.4 + (t >= 0.4) * np.exp(-(t - 0.4) / 0.18) * 0.25)
     x += hp(noise(n), 5000, SR) * swell * 0.25  # drawn in, then held
     return finish(reverb(x, SR, 0.8, 0.22, damp=7000), 0.55)
-
-
-def morthis_sfx():
-    """Chapter III. Its own seed, so the older sounds stay byte-identical."""
-    S.seed(7003)
-    return {"thread_cut": thread_cut(), "thread_rise": thread_rise(), "morthis_tell": morthis_tell(),
-            "morthis_toll": morthis_toll(), "kagari_still": kagari_still()}
-
-
-def all_sfx():
-    S.seed(7001)
-    out = {}
-    for i in range(3):
-        out[f"swing_light_{i+1}"] = swing("light", i)
-    out["swing_heavy"] = swing("heavy", 0)
-    out["swing_finish"] = swing("finish", 0)
-    for i in range(3):
-        out[f"hit_flesh_light_{i+1}"] = hit_flesh(False, i)
-    for i in range(2):
-        out[f"hit_flesh_heavy_{i+1}"] = hit_flesh(True, i)
-    for i in range(2):
-        out[f"hit_armor_{i+1}"] = clank(False, i)
-    out["hit_armor_heavy"] = clank(True, 0)
-    out["hit_armored_clank"] = clank(False, 2, dull=True)
-    out["perfect_guard"] = perfect_guard()
-    for i in range(2):
-        out[f"guard_block_{i+1}"] = guard_block(i)
-    out["dodge"] = dodge()
-    out["dash"] = dash()
-    out["issen_draw"] = issen_draw()
-    out["issen_ring"] = issen_ring()
-    out["windup_cue"] = windup_cue()
-    out["unblockable_cue"] = unblockable_cue()
-    out["unblockable_ping"] = unblockable_ping()
-    out["posture_break"] = posture_break()
-    out["enemy_death_1"] = enemy_death()
-    out["enemy_death_2"] = enemy_death()
-    out["player_hurt"] = player_hurt()
-    out["player_death"] = player_death()
-    for i in range(4):
-        out[f"footstep_{i+1}"] = footstep(i)
-    out["wave_start"] = wave_start()
-    out["elite_arrival"] = elite_arrival()
-    out["ui_hover"] = ui_hover()
-    out["ui_confirm"] = ui_confirm()
-    out["ui_back"] = ui_back()
-    out["dodge_empty"] = dodge_empty()
-    return out
-
-
-def render(outdir):
-    os.makedirs(outdir, exist_ok=True)
-    for name, x in {**all_sfx(), **morthis_sfx()}.items():
-        assert np.max(np.abs(x)) <= 0.97, name
-        S.save_wav(os.path.join(outdir, name + ".wav"), x, SR)
