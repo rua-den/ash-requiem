@@ -19,7 +19,7 @@ Ticks are 60 per second of simulation time. Numbers are starting values and live
 - A strung puppet's health stops at 1. A lethal **cutting hit** ends it by the normal death path, with its soul. A lethal hit of any other kind makes it **slack**: it falls, cannot attack, and stands again after 150 ticks with 60% health.
 - Cutting hits: every Issen kind, heavy hits, launcher, air finisher, slam. Light hits, burn and shatter never cut.
 - A slack puppet ignores light hits; any cutting hit ends it.
-- **Holder (H):** a caster that holds the strings of the puppets in its group. While it stands, slack puppets rise after 90 ticks instead of 150. When it dies, its remaining puppets lie down for good and give no soul. The choice: souls and style one by one, or the quick way through the holder.
+- **Holder (H):** a caster that holds the strings of the puppets in its group. While it stands the strings are taut: a cutting hit makes a standing puppet fall but ends it only where it lies. Issen and Kagari's zone still cut at once. While it stands, slack puppets rise after 90 ticks instead of 150. When it dies, its remaining puppets lie down for good and give no soul. The choice: souls and style one by one, or the quick way through the holder.
 - Inside Kagari's zone strings are loose: a cutting hit ends a puppet at **any** health.
 - On screen: a thin thread rises from the body and fades; slack = the thread hangs and a knot blinks in the last 45 ticks; ended = the thread snaps and the weapon drops.
 

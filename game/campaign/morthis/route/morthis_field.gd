@@ -352,7 +352,7 @@ func _drop_lying() -> void:
 func _prepare_boss() -> void:
 	_sleeper = _boss_scene.instantiate() as Node3D
 	var center: Vector3 = _layout.point(BOSS_HOME)
-	_sleeper.call(&"setup", _arena.player, null, _arena._roster.next_id, 0.0, center)
+	_sleeper.call(&"setup", _arena.player, _arena.director, _arena._roster.next_id, 0.0, center)
 	_arena._roster.next_id += 1
 	_sleeper.position = center
 	_arena.add_child(_sleeper)
@@ -451,12 +451,14 @@ func _open_doors() -> void:
 func doors() -> Array[Node3D]:
 	return _doors
 
-## A bolt in flight is an attack turn.
+## A bolt in flight is an attack turn, and so is Morthis's own attack.
 func _count_bolts() -> void:
 	var bolts := 0
 	for child: Node in _arena.get_children():
 		if child is AshCasterBolt and not child.is_queued_for_deletion() and not AshGardenStillZone.is_held(child):
 			bolts += 1
+	if is_instance_valid(boss) and String(boss.call(&"get_state_label")).begins_with("tell"):
+		bolts += 1
 	_arena.director.reserved_threats = bolts
 
 # ---- deaths ------------------------------------------------------------------

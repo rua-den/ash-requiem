@@ -69,12 +69,12 @@ func adjust(payload: Dictionary) -> Dictionary:
 	var sent := payload
 	if cut:
 		var issen := String(payload.get("style_event", "")).begins_with("issen")
-		var ends := slack or issen or _loose() or damage >= health
-		if not ends:
-			return payload
-		sent = payload.duplicate(true)
-		sent["damage"] = maxf(health - 1.0, 0.0) if uncuttable else maxf(health, damage)
-	elif damage > health - 1.0:
+		# A living holder keeps the string taut: a standing body then only falls, and is cut where it lies.
+		if slack or issen or _loose() or (damage >= health and not _holder_stands()):
+			sent = payload.duplicate(true)
+			sent["damage"] = maxf(health - 1.0, 0.0) if uncuttable else maxf(health, damage)
+			return sent
+	if damage > health - 1.0:
 		sent = payload.duplicate(true)
 		sent["damage"] = maxf(health - 1.0, 0.0)
 	return sent

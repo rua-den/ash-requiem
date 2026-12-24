@@ -36,3 +36,6 @@ func get_threat() -> Dictionary:
 
 func is_dead() -> bool:
 	return false
+
+func get_state_label() -> String:
+	return "idle"
