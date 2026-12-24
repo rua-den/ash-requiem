@@ -41,5 +41,7 @@ static func mode_title(p_mode: int) -> String:
 		Mode.LAB:
 			return "COMBAT LAB"
 		Mode.CAMPAIGN:
+			if CampaignBook.in_morthis():
+				return "CAMPAIGN · THE DEAD CITY"
 			return "CAMPAIGN · GARDEN" if CampaignBook.in_garden() else "CAMPAIGN · VEYR"
 	return "ENDLESS" if endless else "THE LAB"

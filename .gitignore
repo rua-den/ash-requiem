@@ -22,3 +22,5 @@ Thumbs.db
 !/game/campaign/media/veyr_intro.ogv
 !/game/campaign/media/kane_awakening.ogv
 /game/campaign/plates/*.webp.import
+
+__pycache__/

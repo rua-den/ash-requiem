@@ -42,8 +42,8 @@ const BOUNDARY_THICKNESS := 1.0
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 ## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
-## 1-2 are Veyr's maps, 3-4 the Garden's.
-@export_range(0, 4) var campaign_stage := 0
+## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis's.
+@export_range(0, 5) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 
 var player: Node3D

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://game/campaign/morthis/logic/encounter_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+groups = {
+	"10a": {"map": 5, "attackers": 1, "waves": [["g"]]},
+	"10b": {"map": 5, "after": ["10a"], "waves": [["g", "G"], ["g"]]},
+	"10c": {"map": 5, "after": ["10b"], "waves": [["H", "g", "g"]]},
+	"W": {"map": 5, "after": ["10c"], "optional": true, "waves": [["G", "C"]]},
+	"10d": {"map": 5, "after": ["10c"], "waves": [["C", "p"], ["p"]]},
+	"10e": {"map": 5, "after": ["10d"], "waves": [["S", "H", "g"]]},
+	"10f": {"map": 5, "after": ["10e"], "waves": [["H", "p", "g"], ["R", "g"]]},
+	"10z": {"map": 5, "after": ["10f"], "attackers": 1, "boss": true, "waves": [["M"]]},
+}
+checkpoints = Array[Dictionary]([
+	{"id": "M5_ENTRY", "name": "Far Gate", "map": 5},
+	{"id": "M5_WELL", "name": "Well Bridge", "map": 5, "after_any": ["10c"]},
+	{"id": "M5_COURT", "name": "Bell Court", "map": 5, "after_any": ["10f"]},
+])
