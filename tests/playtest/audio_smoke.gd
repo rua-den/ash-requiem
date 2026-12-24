@@ -150,8 +150,10 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		_check(ad.layer_mode == "boss" and ad.current_track == "boss_varkhan", "boss theme (%s)" % ad.current_track)
-		for script_file in ad.BOSS_SCRIPTS:
-			_check(ad.TRACKS.has("boss_" + ad.BOSS_SCRIPTS[script_file]), "track for " + script_file)
+		for boss: Array in [["garden/boss/kagari_demon", "kagari"], ["morthis/boss/morthis", "morthis"]]:
+			var body := (load("res://game/campaign/%s.tscn" % boss[0]) as PackedScene).instantiate()
+			_check(ad._boss_of(body) == boss[1] and body.has_method("is_dead"), "%s is heard as a boss" % boss[1])
+			body.free()
 	# death
 	player.set("_dead", true)
 	player.died.emit()
