@@ -34,6 +34,12 @@ func holds(at: Vector3) -> bool:
 func recharge_ratio() -> float:
 	return ready_share
 
+func offer_ticks() -> int:
+	return 18
+
+func can_take_offer() -> bool:
+	return true
+
 func offer(value: int) -> void:
 	offered += value
 

@@ -238,18 +238,10 @@ func _spawn_companion(at: Vector3) -> void:
 	_wire_offer()
 	_build_badge()
 
-## Offering souls: the chapter turns the hold on and hands each take to her, unless she has wired it herself.
+## Offering souls: the soul director switches the hold on and asks her how long and whether she can take.
 func _wire_offer() -> void:
-	var souls: AshSoulDirector = _arena.souls
-	var tuning: Object = souls.rules.tuning
-	if tuning.get(&"offer_ticks") != null and int(tuning.get(&"offer_ticks")) == 0:
-		var own: Resource = (tuning as Resource).duplicate()  # the shared tuning stays as every other mode has it
-		own.set(&"offer_ticks", Field.TUNING.offer_ticks)
-		souls.rules.tuning = own
-	if souls.has_signal(&"offered") and souls.get_signal_connection_list(&"offered").is_empty():
-		souls.connect(&"offered", func(value: int) -> void:
-			if is_instance_valid(companion):
-				companion.call(&"offer", value))
+	if _arena.souls.has_method(&"offer_to"):
+		_arena.souls.call(&"offer_to", companion)
 
 func _still_holds(at: Vector3) -> bool:
 	return is_instance_valid(companion) and bool(companion.call(&"holds", at))

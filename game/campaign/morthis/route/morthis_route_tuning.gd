@@ -24,5 +24,3 @@ extends Resource
 @export var knot_shot_ticks := 60.0
 ## An arrow that reports nothing by then counts as landed.
 @export var knot_arrow_ticks := 240.0
-## Wait between her zone's offer hold and its take, set when the shared soul tuning still has none.
-@export var offer_ticks := 18

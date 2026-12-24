@@ -287,6 +287,8 @@ func _boss() -> void:
 	_check(boss.raised.size() == 4 and _arena.grunts.size() == 5
 		and boss.raised.all(func(b: Node) -> bool: return b.has_meta(&"morthis_summon") and b.still_query.is_valid()),
 		"the field raises what he asks for")
+	_check(boss.raised[0].uncuttable and boss.raised.slice(1).all(func(b: Node) -> bool: return not b.uncuttable),
+		"only 0730's string cannot be cut")
 	_check(await _hear("MORTHIS: Softly") and await _hear("KAGARI: Those two again."), "the bell court and phase one")
 	var bytes := FileAccess.get_sha256(_morthis_path)
 	var souls: int = _arena.souls.rules.souls.size()

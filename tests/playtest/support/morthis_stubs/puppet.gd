@@ -6,6 +6,7 @@ signal rose(body)
 signal cut(body)
 
 var still_query: Callable
+var uncuttable := false
 var holder: Node
 var lying := false
 var released := 0

@@ -263,8 +263,10 @@ func _advance_spawns(ticks: float) -> void:
 	if actor.wave > 1:
 		AshBurst.spawn(_arena, at)
 
-func _string_puppet(body: Node) -> void:
+## `uncuttable`: his comrade's string, which no cut from below ends. A pooled body keeps the last value, so always set.
+func _string_puppet(body: Node, uncuttable := false) -> void:
 	body.set(&"still_query", still_query)
+	body.set(&"uncuttable", uncuttable)
 	for pair: Array in [[&"went_slack", _on_slack], [&"cut", _on_cut]]:
 		if body.has_signal(pair[0]) and not body.is_connected(pair[0], pair[1]):
 			body.connect(pair[0], pair[1])
@@ -397,7 +399,7 @@ func _on_wants_string(at: Vector3, kind: String, tag: String) -> void:
 	body.set_meta(&"morthis_kind", puppet)
 	body.set_meta(&"morthis_spawn", at)
 	body.set_meta(&"veyr_ground", at.y)
-	_string_puppet(body)
+	_string_puppet(body, tag.contains("0730"))
 	_summons.append(body)
 	AshBurst.spawn(_arena, at)
 	boss.call(&"string_raised", body)
