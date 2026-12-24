@@ -49,6 +49,11 @@ func is_slack() -> bool:
 func slack_ticks_left() -> float:
 	return _strings.slack_left if _strings.slack else 0.0
 
+## Sags without being cut and stays down `ticks` (plate 0730 while its keeper kneels).
+func drop(ticks: float) -> void:
+	_strings.fall()
+	_strings.slack_left = ticks
+
 ## Stands up now (the toll).
 func rise_now() -> void:
 	_strings.rise()
