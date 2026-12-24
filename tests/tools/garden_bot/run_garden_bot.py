@@ -4,6 +4,8 @@
     python tests/tools/garden_bot/run_garden_bot.py --profiles standard weak --seeds 1 2 3 4 5 --jobs 3
 
 --profiles weak is the poorer player: it attacks and never dodges, guards or jumps.
+--weapons picks what Kane holds (the shipped chapter only gives katana); --no-soul never absorbs; --reach overrides
+how close it stands.
 
 Every job gets its own private user:// (the same isolation scripts/run_smokes.py uses), so the owner's saves are
 never touched. N1 (the optional ledge) is walked on odd seeds and skipped on even ones unless --n1 says otherwise.
@@ -31,15 +33,16 @@ TIMEOUT_S = 1200
 TAGS = {"G": "grunt", "P": "lancer", "X": "burster", "C": "caster", "A": "assassin", "R": "garden_low_arc"}
 
 
-def play(godot: str, out_dir: Path, profile: str, branch: str, seed: int, n1: int, pictures: str) -> dict:
-    name = f"{profile}_{branch}_seed{seed}_n1{n1}"
+def play(godot: str, out_dir: Path, profile: str, branch: str, seed: int, n1: int, pictures: str,
+         weapon: str = "katana", absorb: int = 1, reach: float = 0.0) -> dict:
+    name = f"{weapon}_{profile}_{branch}_seed{seed}_n1{n1}" + ("" if absorb else "_nosoul") + (f"_reach{reach:g}" if reach else "")
     out = out_dir / f"{name}.json"
     out.unlink(missing_ok=True)
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="ash_garden_bot_", ignore_cleanup_errors=True) as user_root:
         args = [godot, "--fixed-fps", "60", "--path", str(ROOT), "--script", "res://tests/tools/garden_bot/garden_bot.gd",
                 "--", f"branch={branch}", f"seed={seed}", f"n1={n1}", f"profile={profile}", f"out={out.as_posix()}",
-                f"scratch={Path(user_root).as_posix()}"]
+                f"scratch={Path(user_root).as_posix()}", f"weapon={weapon}", f"absorb={absorb}", f"reach={reach}"]
         if pictures:
             args.append(f"pictures={Path(pictures).as_posix()}")
         else:
@@ -56,6 +59,8 @@ def play(godot: str, out_dir: Path, profile: str, branch: str, seed: int, n1: in
     result = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"outcome": "NO RESULT"}
     result["name"] = name
     result["profile"] = profile
+    result["weapon"] = weapon
+    result["errors"] = output.count("\nERROR:")
     result["wall_s"] = round(time.monotonic() - started, 1)
     result["script_errors"] = output.count("SCRIPT ERROR")
     print(f"done {name} {result['outcome']} wall={result['wall_s']}s script_errors={result['script_errors']}", flush=True)
@@ -149,6 +154,9 @@ def main() -> int:
     parser.add_argument("--branches", nargs="+", default=["U", "D"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     parser.add_argument("--n1", type=int, choices=[0, 1], default=None)
+    parser.add_argument("--weapons", nargs="+", choices=["katana", "gauntlets", "bow", "chain_whip"], default=["katana"])
+    parser.add_argument("--no-soul", action="store_true", help="never press absorb")
+    parser.add_argument("--reach", type=float, default=0.0, help="metres the bot stands at, instead of the weapon's")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--out", default=str(ROOT / ".agent-work" / "garden_bot"))
     parser.add_argument("--pictures", default="")
@@ -165,10 +173,11 @@ def main() -> int:
         good = {"VICTORY", "QUIT", "CONTINUED"}
         return 0 if all(r["outcome"] in good and not r["script_errors"] and r.get("journey_failures") == []
                         and r.get("veyr_same") for r in done) else 1
-    jobs = [(p, b, s, s % 2 if options.n1 is None else options.n1)
-            for p in options.profiles for b in options.branches for s in options.seeds]
+    jobs = [(w, p, b, s, s % 2 if options.n1 is None else options.n1)
+            for w in options.weapons for p in options.profiles for b in options.branches for s in options.seeds]
     with ThreadPoolExecutor(max_workers=max(options.jobs, 1)) as pool:
-        results = list(pool.map(lambda j: play(godot, out_dir, j[0], j[1], j[2], j[3], options.pictures), jobs))
+        results = list(pool.map(lambda j: play(godot, out_dir, j[1], j[2], j[3], j[4], options.pictures,
+                                               j[0], 0 if options.no_soul else 1, options.reach), jobs))
     table(results)
     return 0 if all(r["outcome"] == "VICTORY" and r["script_errors"] == 0 for r in results) else 1
 
