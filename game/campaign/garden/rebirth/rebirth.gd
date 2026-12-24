@@ -16,7 +16,7 @@ const PLATES: Array[Texture2D] = [
 ]
 const TITLES: Array[String] = ["SEAL II", "", "", ""]
 const LINES: Array[String] = [
-	"The garden moves again",
+	"The garden moves again. So does the arch.",
 	"KAGARI:  \"If I let go, they fall.\"",
 	"KANE:  \"Do you want to live?\"",
 	"KAGARI:  \"Will it always do this?\"",

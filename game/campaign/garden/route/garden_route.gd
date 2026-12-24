@@ -21,6 +21,8 @@ const BAR_MARKS := {"winch_gate": 1.8, "winch_gate_fork": 1.8, "U_exit": 1.8, "D
 ## Each branch's exit is barred while the other branch is done and this one is not.
 const BRANCH_EXITS := {"U_exit": ["U3", "D3"], "D_exit": ["D3", "U3"]}
 const REACH_M := 2.45
+## Kane this close to the hanging arrow speaks of it.
+const ARROW_NOTE_M := 9.0
 ## Over Kane's head: lower, Kane stood in front of the winch's words.
 const LABEL_HEIGHT_M := 2.6
 ## Above the HUD, pause menu and Results; below the loading screen.
@@ -68,6 +70,10 @@ var _checkpoint := ""
 var _last_group := ""
 var _last_attempt := 0
 var _story: AshGardenArrow
+## Spoken story lines (text only; they read the run and change nothing).
+var subtitles: AshCampaignSubtitles
+var _arrow_noted := false
+var _water_noted := false
 var _input_revision := -1
 var _key := KEY_G
 var _pad := JOY_BUTTON_DPAD_DOWN
@@ -122,6 +128,9 @@ func start() -> void:
 	field = Field.new(_arena, layout, run)
 	field.boss_down.connect(_on_boss_down)
 	_build_hint()
+	subtitles = AshCampaignSubtitles.new()
+	_arena.add_child(subtitles)
+	subtitles.avoid(_arena.player.motor)
 	_checkpoint = run.local_checkpoint()
 	_build_story()
 	_refresh()
@@ -151,6 +160,7 @@ func advance(delta: float) -> void:
 	field.tick(foot, delta)
 	_observe_group()
 	_tell_story()
+	_note_arrow(foot)
 	var nearest := _nearby(foot)
 	for id: String in _labels:
 		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() and _pending.is_empty() else NAMES[id]
@@ -348,6 +358,9 @@ func _observe_group() -> void:
 		logger.log_group("group_clear" if run.cleared_groups.has(_last_group) else "group_retreat", _last_group, false)
 	_last_group = group
 	_last_attempt = run.active_attempt
+	if group == "08d" and not _water_noted:
+		_water_noted = true
+		subtitles.say("KANE", "Even the water is afraid to fall.")
 	if logger != null and not group.is_empty():
 		logger.log_group("group_start", group, false)
 
@@ -431,6 +444,13 @@ func _build_story() -> void:
 func _tell_story() -> void:
 	if is_instance_valid(_story) and _story.is_held() and _story.hold_left == INF and run.cleared_groups.has("07f"):
 		_story.release_after()
+
+## Said once, standing by the arrow that hangs.
+func _note_arrow(foot: Vector3) -> void:
+	if not _arrow_noted and is_instance_valid(_story) and _story.is_held() \
+			and foot.distance_to(layout.point("arrow_hang")) < ARROW_NOTE_M:
+		_arrow_noted = true
+		subtitles.say("KANE", "It never landed. Someone would not let it.")
 
 func _on_story_done(_outcome: String) -> void:
 	_stick_arrow()
