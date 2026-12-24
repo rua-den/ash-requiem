@@ -27,12 +27,10 @@ Boss 720 máu cộng ba hồn thoát ra ở nửa máu: 6 seed chết 6 lần c�
 
 **Việc còn lại:**
 1. Chủ dự án chơi thử chương III và duyệt bốn đề xuất truyện: vòm đổ giết hai người của Kagari; tên Kane từ lô K-ANE; xác 0730 là đồng đội cũ; Morthis sống.
-2. Trận 10a và 10b rất ngắn (1 tới 8 giây với bot). Nếu người chơi cũng thấy vậy thì thêm quái hoặc gộp.
-3. Người chỉ bấm đòn nhẹ không cắt được dây; sau ba lần ngã màn hình chỉ phím đòn nặng. Chưa rõ người chơi có hiểu không.
-4. Hình: dấu "!" đè chữ ARMOR; ba vệt ngón tay của boss vẽ tràn mép sân; tên Kagari trên huy hiệu mờ khi nền sáng.
-5. Results đếm cả xác nằm xuống theo con giữ dây là quái đã hạ. HUD trong trận đếm đúng.
-6. Chưa có âm thanh riêng cho Morthis, dây và xác.
-7. Công cụ bot: `python3 tests/tools/morthis_bot/run_morthis_bot.py --configs base nocmd holder jjj --seeds 1 2 3`.
+2. Người chỉ bấm đòn nhẹ không cắt được dây; sau ba lần ngã màn hình chỉ phím đòn nặng. Chưa rõ người chơi có hiểu không.
+3. Results đếm cả xác nằm xuống theo con giữ dây là quái đã hạ. HUD trong trận đếm đúng.
+4. Đã sửa sau đó: 10a và 10b thêm quái (hết 10a là 3 xác, 10b là 4); âm thanh riêng cho dây, Morthis và vùng của Kagari; dấu "!" không đè chữ ARMOR; vệt ngón tay dừng ở mép sân; tên Kagari có viền tối.
+5. Công cụ bot: `python3 tests/tools/morthis_bot/run_morthis_bot.py --configs base nocmd holder jjj --seeds 1 2 3`.
 
 ## Phiên cloud 24/12, phần một
 Phần chính đã vào `main` qua PR #93 (`50411e07`). Phần đo Vườn và biển ở Veyr (`d7697551`) đi PR kế tiếp. Push thẳng lên `main` từ cloud bị hook của môi trường chặn, nên đi qua PR rồi merge khi CI xanh; chủ dự án đã cho toàn quyền làm vậy.
@@ -62,6 +60,8 @@ Phần chính đã vào `main` qua PR #93 (`50411e07`). Phần đo Vườn và b
 4. D2: vùng tĩnh rộng hơn kênh 0,5 m mỗi bên, chỉ là hình, để nguyên.
 
 **Advisor đề xuất, không làm:** đổi số elite, quái nổ hay lính giáo (chỉ có bằng chứng từ bot); xóa bảng kỷ lục Lab (mất cả kỷ lục katana, cung, roi).
+
+**Chủ dự án chốt 24/12, lần hai:** được merge luôn; test lỏng (chỉ test liên quan, validator, CI) để đi nhanh; thêm nhiều VFX và làm lại nhạc nền, SFX bằng nguồn miễn phí.
 
 **Chủ dự án chốt 24/12:** từ giờ điều phối tự gọi advisor bàn rồi tự quyết, xong tới đâu push tới đó, được merge vào `main`. Quyết định này thay các câu "không push" ở dưới và trong `AGENTS.md`.
 

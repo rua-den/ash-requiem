@@ -49,8 +49,9 @@ func _author(_map: int) -> void:
 	_deck("CourtFall", 1, 9, -87, 1, -90, 0, ROCK)
 	_deck("BellCourt", -8, 12, -90, 0, -110, 0, COURT)
 
-	_group("10a", "FarGate", Vector2(0, 0), [Vector2(0, -4.5)])
-	_group("10b", "StreetA", Vector2(0, -16.5), [Vector2(-2.5, -22), Vector2(2.5, -23), Vector2(0, -25.5)])
+	_group("10a", "FarGate", Vector2(0, 0), [Vector2(0, -4.5), Vector2(-4, -4), Vector2(4, -4)])
+	_group("10b", "StreetA", Vector2(0, -16.5), [Vector2(-2.5, -22), Vector2(2.5, -23), Vector2(-2, -25.5),
+		Vector2(2.5, -25)])
 	# The holder stands behind its two puppets.
 	_group("10c", "StreetB", Vector2(0, -28.5), [Vector2(0, -36.5), Vector2(-3, -33), Vector2(3, -33.5)])
 	_group("W", "WellYard", Vector2(-7, -43), [Vector2(-10, -48.5), Vector2(-14, -50)])

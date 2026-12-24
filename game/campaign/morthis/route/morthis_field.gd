@@ -3,6 +3,7 @@ extends RefCounted
 ## hold a fight, holders and their puppets, the strings Morthis raises, and everything a reset has to sweep away.
 ## The run decides what is allowed; this only asks it. One per arena. Nothing here is saved.
 
+const Sound := preload("res://game/campaign/morthis/sound.gd")
 const Run := preload("res://game/campaign/morthis/logic/run.gd")
 const Tuning := preload("res://game/campaign/morthis/route/morthis_route_tuning.gd")
 const TUNING: Tuning = preload("res://game/campaign/morthis/route/morthis_route_tuning.tres")
@@ -275,6 +276,7 @@ func _on_slack(body: Node) -> void:
 	puppet_slack.emit(body)
 
 func _on_cut(body: Node) -> void:
+	Sound.play("thread_cut")
 	puppet_cut.emit(body)
 
 ## The standing holder of the group takes every puppet that has none yet.

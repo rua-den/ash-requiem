@@ -43,8 +43,8 @@ Markers (`point(id)`), all on the floor: `map_entry`, `M5_ENTRY`, `M5_WELL`, `M5
 
 | Group | Enemies | The question |
 |---|---|---|
-| 10a | puppet | which hit ends it? |
-| 10b | puppet + living grunt, then puppet | who deserves the heavy? |
+| 10a | puppet, then 2 puppets | which hit ends it? |
+| 10b | puppet + living grunt, then 2 puppets | who deserves the heavy? |
 | 10c | holder + 2 puppets | cut them one by one, or reach the holder? |
 | W (optional) | living grunt + caster | cut the two at the well, or walk past? |
 | 10d | caster + lancer puppet, then lancer puppet | where does the zone go? |

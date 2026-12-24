@@ -10,6 +10,7 @@ extends Node3D
 
 signal arrow_landed(at: Vector3)
 
+const Sound := preload("res://game/campaign/morthis/sound.gd")
 const SCENE_PATH := "res://game/campaign/morthis/companion/companion.tscn"
 const BODY := preload("res://game/campaign/garden/boss/kagari_body.tscn")
 const TUNING := preload("res://game/campaign/morthis/companion/companion_tuning.tres")
@@ -214,6 +215,7 @@ func _still() -> void:
 	_recharge_started = false
 	_face_at(at, 1.0)
 	_set_pose(&"cast")
+	Sound.play("kagari_still")
 
 ## Elites she slows: the zone applies and lifts the slow itself. Nothing is slowed outside the active time.
 func _slowable() -> Array:
@@ -287,6 +289,7 @@ func _pull() -> String:
 	_thread_left = THREAD_TICKS
 	_face_at(foe.global_position, 1.0)
 	_set_pose(&"whip")
+	Sound.play("swing_finish")
 	return "pull"
 
 # ---- who is who --------------------------------------------------------------

@@ -22,6 +22,7 @@ signal opened
 
 enum State { WAITING, IDLE, TELL, RECOVERY, KNEEL, GATE, LAST_KNOT, CLOSING, SUBDUED }
 
+const Sound := preload("res://game/campaign/morthis/sound.gd")
 const Body := preload("res://game/campaign/morthis/boss/morthis_body.gd")
 const Tells := preload("res://game/campaign/morthis/boss/morthis_tells.gd")
 const FIXED_TAG := "0730"
@@ -29,6 +30,8 @@ const RECOVERY_TICKS := 40.0
 const FINGER := &"finger_lines"
 const TOLL := &"toll"
 const TUG := &"tug"
+## The ear can tell the blows apart before the eye has read the floor.
+const TELL_PITCH := {FINGER: 1.0, TOLL: 0.7, TUG: 1.4}
 const CYCLES: Array = [[FINGER, TOLL, FINGER], [FINGER, TUG, TOLL, TUG]]
 const HURT_LAYER := 1 << 4
 
@@ -276,6 +279,7 @@ func _open_knot() -> void:
 func knot_cut() -> void:
 	if state != State.LAST_KNOT:
 		return
+	Sound.play("thread_cut", {"pitch": 0.8})
 	AshHitSpark.spawn(get_parent(), knot_point(), Vector3.UP, Color(1.0, 0.8, 0.35), 40, 7.0, 0.16)
 	_release_strings(false)
 	enabled = true
@@ -295,6 +299,7 @@ func _subdue() -> void:
 	_bar.set_dead()
 	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
 	subdued.emit(self)
+	Sound.play("morthis_toll", {"pitch": 0.75})
 
 func _on_floor() -> void:
 	if state == State.CLOSING:
@@ -362,6 +367,7 @@ func _kneel() -> void:
 	if held != null:
 		held.drop(tuning.kneel_ticks)
 	opened.emit()
+	Sound.play("posture_break")
 
 func _stand() -> void:
 	_enter(State.IDLE)
@@ -484,10 +490,12 @@ func perform(p_name: StringName) -> bool:
 	attack = p_name
 	_enter(State.TELL)
 	if p_name == FINGER:
-		tells.show_lanes(floor_at, _aim, tuning.finger_spacing_m, tuning.finger_half_width_m, tuning.finger_length_m)
+		tells.show_lanes(floor_at, _aim, tuning.finger_spacing_m, tuning.finger_half_width_m, tuning.finger_length_m,
+			Rect2(Vector2(_center.x, _center.z), Vector2.ZERO).grow(tuning.arena_half_m + 1.0))
 	elif p_name == TOLL:
 		tells.show_ring(floor_at, tuning.toll_radius_m)
 	attack_started.emit(p_name)
+	Sound.play("morthis_tell", {"pitch": TELL_PITCH[p_name]})
 	return true
 
 func _tell_length() -> float:
@@ -514,6 +522,7 @@ func _tell() -> void:
 
 func _strike() -> void:
 	var toll := attack == TOLL
+	Sound.play("morthis_toll" if toll else "swing_finish")
 	if toll:
 		for held: Node in strung_bodies():
 			if held.is_slack() and not held.uncuttable:

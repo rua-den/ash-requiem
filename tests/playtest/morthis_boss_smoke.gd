@@ -27,6 +27,7 @@ func _run() -> void:
 		await _answers(attack)
 	await _tug_issen()
 	await _tug_launched()
+	_lanes_stay_on_the_floor()
 	await _strings_protect()
 	await _fight_through()
 	await _bounds()
@@ -34,6 +35,8 @@ func _run() -> void:
 	var route: Resource = load("res://game/campaign/morthis/route/morthis_route_tuning.tres")
 	_check(AshMorthisTuning.new().knot_timeout_ticks > route.knot_auto_mark_ticks + route.knot_hesitate_ticks
 		+ route.knot_shot_ticks + route.knot_arrow_ticks, "he never cuts the last knot before her arrow can")
+	for sound: String in ["morthis_tell", "morthis_toll", "thread_rise"]:
+		_check(int(root.get_node("AudioDirector").play_counts.get(sound, 0)) > 0, sound + " is heard")
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("MORTHIS_BOSS")
 
@@ -167,6 +170,13 @@ func _tug_launched() -> void:
 	await _until(func() -> bool: return not puppet.air.airborne, 240)
 	_check(not puppet.air.airborne and _boss.state != State.TELL, "it lands, and the tug is over")
 	_player.health = _player.max_health
+
+## His lanes end where the floor does, drawn and dealt alike.
+func _lanes_stay_on_the_floor() -> void:
+	var tells: Node3D = _boss.tells
+	tells.show_lanes(Vector3.ZERO, Vector3.BACK, 2.0, 0.6, 16.0, Rect2(-10, -10, 20, 20))
+	_check(tells.contains(Vector3(0, 0, 9.8)) and not tells.contains(Vector3(0, 0, 11.0)), "a lane ends at the floor's edge")
+	tells.clear()
 
 # ---- strings, gate, knot -----------------------------------------------------
 

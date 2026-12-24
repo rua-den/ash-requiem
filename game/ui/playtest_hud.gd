@@ -245,8 +245,10 @@ class AbilityBadge extends Control:
 			draw_arc(c, r + 5.0, -PI / 2.0, -PI / 2.0 + TAU * active, 40, Color(1.0, 0.85, 0.45), 3.0, true)
 		var key := String(data.get("key_hint", ""))
 		draw_string(_font, c + Vector2(-20, 7), key, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.08, 0.04, 0.03) if ready else Color(0.85, 0.82, 0.8))
+		draw_string_outline(_font, Vector2(64, 26), String(data.get("ability_name", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 160, 14, 4, Color("191219"))
 		draw_string(_font, Vector2(64, 26), String(data.get("ability_name", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 160, 14, Color(0.93, 0.88, 0.82))
 		var sub_text := "READY" if ready else "%.1fs" % float(data.get("cooldown_left", 0.0))
+		draw_string_outline(_font, Vector2(64, 46), sub_text, HORIZONTAL_ALIGNMENT_LEFT, 160, 12, 4, Color("191219"))
 		draw_string(_font, Vector2(64, 46), sub_text, HORIZONTAL_ALIGNMENT_LEFT, 160, 12, Color(0.95, 0.55, 0.22) if ready else Color(0.6, 0.57, 0.58))
 
 class WeaponSlots extends Control:

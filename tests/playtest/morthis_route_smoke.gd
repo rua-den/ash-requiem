@@ -200,7 +200,9 @@ func _street() -> void:
 	for enemy: Node in _alive():
 		_strike(enemy)
 	await _wait(75)
-	_check(_mrun.active_wave() == 2 and _alive().size() == 1, "10b's second wave")
+	_check(_mrun.active_wave() == 2 and _alive().size() == 2, "10b's second wave")
+	_strike(_alive()[0])
+	await _wait(75)
 	_block(true)
 	_strike(_alive()[0])
 	await _wait(75)
@@ -225,6 +227,7 @@ func _strings_and_well() -> void:
 	_check(puppets.size() == 2 and puppets.all(func(p: Node) -> bool: return p.holder == holder), "the holder has both strings")
 	_check(await _hear("KAGARI: That one is holding"), "she points at it")
 	var kills: int = _arena.kills
+	_arena.souls.rules.souls.clear()  # older ones would fade while this waits
 	var souls: int = _arena.souls.rules.souls.size()
 	_mrun._soul_credits["Morthis.10c.01"] = true  # his own death then writes nothing; the last puppet's does
 	souls -= 1
