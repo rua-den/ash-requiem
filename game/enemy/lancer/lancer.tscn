@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/enemy/lancer/lancer.gd" id="1_grunt"]
 [ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2_hurtbox"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/vfx/attack_telegraph.gd" id="4_telegraph"]
 [ext_resource type="PackedScene" path="res://game/enemy/models/grunt_model.tscn" id="5_model"]
 [ext_resource type="PackedScene" path="res://game/enemy/lancer/spear.tscn" id="6_spear"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/props/lancer_helm.tscn" id="7_helm"]
 
 [sub_resource type="SphereShape3D" id="HurtShape"]
 radius = 0.5
@@ -36,6 +37,10 @@ max_health = 60.0
 
 [node name="Model" parent="Body" instance=ExtResource("5_model")]
 main_hand = ExtResource("6_spear")
-tint = Color(0.34, 0.56, 0.62, 1)
-rim_color = Color(0.3, 0.9, 1, 1)
-eye_color = Color(0.3, 0.95, 1, 1)
+head_prop = ExtResource("7_helm")
+tint = Color(0.68, 0.67, 0.63, 1)
+rim_color = Color(0.78, 0.76, 0.72, 1)
+rim_strength = 0.35
+desaturation = 0.85
+eye_color = Color(0.95, 0.9, 0.8, 1)
+eye_energy = 3.0

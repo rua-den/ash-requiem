@@ -6,6 +6,8 @@ extends Resource
 @export var model: PackedScene
 @export var main_hand: PackedScene
 @export var off_hand: PackedScene
+## Headgear (AshEnemyModel.head_prop).
+@export var head_prop: PackedScene
 ## Multiplies the body's palette texture.
 @export var tint := Color.WHITE
 @export var eye_color := Color(1.0, 0.35, 0.1, 1)

@@ -14,8 +14,15 @@ const BACK := Vector3(0.0, 0.12, 0.92)
 const BACK_SIZE := 0.85
 const FUSE_TIP := Vector3(0.24, 0.72, -0.14)
 const ARMS: Array = [["upperarm.l", "lowerarm.l", "hand.l"], ["upperarm.r", "lowerarm.r", "hand.r"]]
-const WOOD := Color(0.42, 0.2, 0.07)
+## The bomb is the only warm thing on the charred body: red-hot wood, with a low glow of its own.
+const WOOD := Color(0.6, 0.16, 0.04)
+const WOOD_GLOW := 0.3
 const BANDS := Color(0.3, 0.33, 0.4)
+## Pale canvas straps over the shoulders: the kegs stay on the chest when the arms let go, and this shows why.
+const STRAP := Color(0.52, 0.42, 0.27)
+## One side's strap, keg space: down the front keg, over the shoulder, down the back keg.
+const STRAP_PATH: Array[Vector3] = [Vector3(0.2, -0.3, -0.52), Vector3(0.24, 0.42, -0.52), Vector3(0.36, 0.55, 0.0),
+	Vector3(0.4, 0.55, 0.62), Vector3(0.3, 0.5, 1.3)]
 
 var spark: MeshInstance3D
 var _owner: AshGrunt
@@ -36,8 +43,20 @@ func build() -> void:
 	var cord := FUSE_TIP - cord_from
 	iron.append_from(_cylinder(0.035, 0.035, cord.length()), 0,
 		Transform3D(Basis(Quaternion(Vector3.UP, cord.normalized())), cord_from + cord * 0.5))
-	_part("Wood", wood.commit(), WOOD)
+	_part("Wood", wood.commit(), WOOD, WOOD_GLOW)
 	_part("Iron", iron.commit(), BANDS)
+	_part("Strap", _straps(), STRAP)
+
+func _straps() -> ArrayMesh:
+	var strap := SurfaceTool.new()
+	for side: float in [-1.0, 1.0]:
+		for i in STRAP_PATH.size() - 1:
+			var from := STRAP_PATH[i] * Vector3(side, 1.0, 1.0)
+			var along := STRAP_PATH[i + 1] * Vector3(side, 1.0, 1.0) - from
+			var box := BoxMesh.new()
+			box.size = Vector3(0.09, along.length() + 0.06, 0.05)
+			strap.append_from(box, 0, Transform3D(Basis(Quaternion(Vector3.UP, along.normalized())), from + along * 0.5))
+	return strap.commit()
 
 func _barrel(wood: SurfaceTool, iron: SurfaceTool, at: Vector3, size: float) -> void:
 	var grow := Basis.from_scale(Vector3.ONE * size)
@@ -132,10 +151,14 @@ func _cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
 	mesh.rings = 0
 	return mesh
 
-func _part(part_name: String, mesh: Mesh, color: Color) -> void:
+func _part(part_name: String, mesh: Mesh, color: Color, glow := 0.0) -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.7
+	if glow > 0.0:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = glow
 	var instance := MeshInstance3D.new()
 	instance.name = part_name
 	instance.mesh = mesh

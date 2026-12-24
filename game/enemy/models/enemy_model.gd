@@ -16,6 +16,8 @@ const PART_META := &"enemy_model_part"
 @export var off_hand: PackedScene
 @export var main_hand_rotation_degrees := Vector3.ZERO
 @export var off_hand_rotation_degrees := Vector3.ZERO
+## Headgear of our own (a helm, a crown) worn on the head bone of a skeleton; folded into the body mesh.
+@export var head_prop: PackedScene
 @export var model_scale := 1.2
 ## Multiplies the outfit texture: darkens and recolours it.
 @export var tint := Color(0.62, 0.6, 0.58, 1)
@@ -72,10 +74,12 @@ func _ready() -> void:
 	var bones: Dictionary = AshEnemyAnimator.RIGS[rig]
 	_mount(main_hand, bones["main_bone"], main_hand_rotation_degrees)
 	_mount(off_hand, bones["off_bone"], off_hand_rotation_degrees)
+	_mount(head_prop, "head", Vector3.ZERO)
 	if rig == AshEnemyAnimator.RIG_KAYKIT:
 		var hidden := look.hidden_parts if look != null else PackedStringArray()
 		AshEnemyMeshMerge.merge_body(skeleton, str([model.resource_path, hidden, main_hand.resource_path if main_hand != null else "",
-			main_hand_rotation_degrees, off_hand.resource_path if off_hand != null else "", off_hand_rotation_degrees]))
+			main_hand_rotation_degrees, off_hand.resource_path if off_hand != null else "", off_hand_rotation_degrees,
+			head_prop.resource_path if head_prop != null else ""]))
 	_apply_materials(visual)
 	animator = AshEnemyAnimator.new()
 	animator.name = "Animator"
@@ -118,6 +122,7 @@ func _wear_next_look() -> void:
 	model = look.model
 	main_hand = look.main_hand
 	off_hand = look.off_hand
+	head_prop = look.head_prop
 	tint = look.tint
 	eye_color = look.eye_color
 	model_scale = look.model_scale

@@ -7,6 +7,8 @@ extends RefCounted
 ## and shared; materials stay per instance (AshEnemyModel). Presentation only; no source asset is copied to disk.
 
 static var _cache: Dictionary = {}
+## The surface material of a prop made only of plain colours (merge_static).
+static var _flat_material: StandardMaterial3D
 
 ## Replaces the loose meshes under `skeleton` (bone attachments included) with a single skinned "Body" mesh.
 ## `key` identifies the combination of rig, hidden parts and props, which all share one mesh.
@@ -25,7 +27,10 @@ static func merge_body(skeleton: Skeleton3D, key: String) -> void:
 	parts = parts.filter(func(mi: MeshInstance3D) -> bool: return mi.skin == null or mi.skin == skin)
 	if not _cache.has(key):
 		var groups: Dictionary = {} # albedo texture -> {material, arrays}
-		for mi in parts:
+		# Plain-coloured parts (our own headgear) go last: they join a textured surface as vertex colour, at no extra draw.
+		var ordered := parts.duplicate()
+		ordered.sort_custom(func(a: MeshInstance3D, b: MeshInstance3D) -> bool: return not _is_flat(a) and _is_flat(b))
+		for mi: MeshInstance3D in ordered:
 			var bone := _bone_of(mi, skeleton)
 			var xf := Transform3D.IDENTITY
 			var bind := -1
@@ -48,14 +53,14 @@ static func merge_body(skeleton: Skeleton3D, key: String) -> void:
 	skeleton.add_child(body)
 	body.skeleton = NodePath("..")
 
-## Merges sibling meshes that share a material inside a prop that stays a node of its own (the lancer's spear aims
+## Merges sibling meshes that share a material (plain-coloured ones share one, whatever their colours) inside a prop that stays a node of its own (the lancer's spear aims
 ## itself): the parent keeps moving them as one.
 static func merge_static(prop: Node, key: String) -> void:
 	var by_parent: Dictionary = {}
 	for node in prop.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.get_child_count() == 0 and mi.mesh.get_surface_count() == 1:
-			var group: Array = [mi.get_parent(), mi.get_active_material(0)]
+			var group: Array = [mi.get_parent(), null if _is_flat(mi) else mi.get_active_material(0)]
 			by_parent.get_or_add(group, []).append(mi)
 	for group: Array in by_parent:
 		var list: Array = by_parent[group]
@@ -65,9 +70,10 @@ static func merge_static(prop: Node, key: String) -> void:
 		if not _cache.has(cache_key):
 			var groups: Dictionary = {}
 			for mi: MeshInstance3D in list:
-				_append(groups, group[1], mi.mesh.surface_get_arrays(0), mi.transform, -1)
+				_append(groups, mi.get_active_material(0), mi.mesh.surface_get_arrays(0), mi.transform, -1)
 			_cache[cache_key] = _build(groups)
 		var merged := list[0] as MeshInstance3D
+		merged.material_override = null
 		merged.transform = Transform3D.IDENTITY
 		merged.mesh = _cache[cache_key]
 		for n in range(1, list.size()):
@@ -110,8 +116,14 @@ static func _bind_of(skin: Skin, skeleton: Skeleton3D, bone: StringName) -> int:
 
 ## Appends one surface to the group of its texture, moved by `xf`; `bind` >= 0 skins it rigidly to that bind.
 static func _append(groups: Dictionary, material: Material, source: Array, xf: Transform3D, bind: int) -> void:
-	var texture: Variant = (material as StandardMaterial3D).albedo_texture
-	var group_key: Variant = texture if texture != null else material
+	var standard := material as StandardMaterial3D
+	var texture: Variant = standard.albedo_texture
+	var group_key: Variant = texture
+	if texture == null:
+		# Vertex colour in the first textured surface, or a plain-colour surface of its own when there is none.
+		group_key = groups.keys()[0] if not groups.is_empty() else &"flat"
+		if group_key is StringName:
+			material = _plain_surface()
 	if not groups.has(group_key):
 		var empty: Array = []
 		empty.resize(Mesh.ARRAY_MAX)
@@ -131,6 +143,12 @@ static func _append(groups: Dictionary, material: Material, source: Array, xf: T
 	if uv == null:
 		uv = PackedVector2Array()
 		uv.resize(count)
+	if texture == null:
+		uv = PackedVector2Array()
+		uv.resize(count) # UV.x is self light in the shader's vertex-colour path
+		_append_colors(out, first, count, standard)
+	elif out[Mesh.ARRAY_COLOR] != null:
+		_append_colors(out, first, count, null)
 	out[Mesh.ARRAY_TEX_UV].append_array(uv)
 	var index: Variant = source[Mesh.ARRAY_INDEX]
 	if index == null:
@@ -153,6 +171,42 @@ static func _append(groups: Dictionary, material: Material, source: Array, xf: T
 			out[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array()
 		out[Mesh.ARRAY_BONES].append_array(bones)
 		out[Mesh.ARRAY_WEIGHTS].append_array(weights)
+
+static func _is_flat(mi: MeshInstance3D) -> bool:
+	var material := mi.get_active_material(0) as StandardMaterial3D
+	return material != null and material.albedo_texture == null
+
+## The vertex-colour contract of enemy_model.gdshader: COLOR.a below 0.5 marks an untextured vertex (0.25 keeps the
+## full rim), COLOR.rgb is its linear colour, UV2 its metallic and roughness. Textured vertices are padded with
+## white, alpha 1, so a surface without any plain part carries no colour array at all.
+static func _append_colors(out: Array, first: int, count: int, plain: StandardMaterial3D) -> void:
+	if out[Mesh.ARRAY_COLOR] == null:
+		var white := PackedColorArray()
+		white.resize(first)
+		white.fill(Color.WHITE)
+		var none := PackedVector2Array()
+		none.resize(first)
+		out[Mesh.ARRAY_COLOR] = white
+		out[Mesh.ARRAY_TEX_UV2] = none
+	var colors := PackedColorArray()
+	colors.resize(count)
+	var surface := PackedVector2Array()
+	surface.resize(count)
+	var color := Color.WHITE
+	if plain != null:
+		color = plain.albedo_color.srgb_to_linear()
+		color.a = 0.25
+		surface.fill(Vector2(plain.metallic, plain.roughness))
+	colors.fill(color)
+	out[Mesh.ARRAY_COLOR].append_array(colors)
+	out[Mesh.ARRAY_TEX_UV2].append_array(surface)
+
+static func _plain_surface() -> StandardMaterial3D:
+	if _flat_material == null:
+		_flat_material = StandardMaterial3D.new()
+		_flat_material.albedo_color = Color(0.5, 0.5, 0.5) # the rest tint a status colour is measured against
+		_flat_material.set_meta(&"own_tint", true)
+	return _flat_material
 
 static func _build(groups: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()

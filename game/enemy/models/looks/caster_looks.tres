@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://game/enemy/models/looks/enemy_look_set.gd" id="2"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb" id="3"]
 [ext_resource type="PackedScene" path="res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/props/caster_crown.tscn" id="5"]
 
 [sub_resource type="Resource" id="look0"]
 script = ExtResource("1")
@@ -17,8 +18,9 @@ model_scale = 1.2
 script = ExtResource("1")
 model = ExtResource("3")
 main_hand = ExtResource("4")
-tint = Color(0.54, 0.32, 0.38, 1)
-eye_color = Color(1, 0.45, 0.85, 1)
+head_prop = ExtResource("5")
+tint = Color(0.44, 0.41, 0.58, 1)
+eye_color = Color(0.7, 0.55, 1, 1)
 model_scale = 1.2
 hidden_parts = PackedStringArray("Hat")
 

@@ -89,13 +89,13 @@ func _check_looks(world: Node3D) -> void:
 			var e: Node3D = batch[n]
 			var m: AshEnemyModel = _models(e)[0]
 			var look: AshEnemyLook = m.look
-			signatures[[look.model, look.main_hand, look.off_hand, look.tint, look.hidden_parts]] = true
+			signatures[[look.model, look.main_hand, look.off_hand, look.head_prop, look.tint, look.hidden_parts]] = true
 			var missing: Array = AshEnemyAnimator.enemy_clips(m.clip_set, m.rig).filter(func(c: String) -> bool: return not m.animation_player.has_animation(c))
 			_check(m.rig == KAYKIT and missing.is_empty() and m.animator.current_clip == SkeletalAnimator.IDLE, "%s look %d is an idling skeleton with every clip" % [kind, n])
 			var lit: bool = m.eye_materials.size() == 1 and m.eye_materials[0].get_shader_parameter(&"base_emission") == look.eye_color
 			_check(lit, "%s look %d lights its eyes" % [kind, n])
 			_check(_holds(m, "handslot.r", look.main_hand) and _holds(m, "handslot.l", look.off_hand), "%s look %d carries its props on the right hand bones" % [kind, n])
-			_check(_body_verts(m) == _source_verts(look.model, look.hidden_parts, [look.main_hand, look.off_hand]), "%s look %d body is exactly its parts and props (%d vertices)" % [kind, n, _body_verts(m)])
+			_check(_body_verts(m) == _source_verts(look.model, look.hidden_parts, [look.main_hand, look.off_hand, look.head_prop]), "%s look %d body is exactly its parts and props (%d vertices)" % [kind, n, _body_verts(m)])
 			var hidden_gone := true
 			for part in look.hidden_parts:
 				hidden_gone = hidden_gone and m.visual.find_children("*_" + part, "MeshInstance3D", true, false).is_empty()
