@@ -166,6 +166,12 @@ func _warm_combat_fx() -> void:
 	pool.ring(at, 1.0, 1.0)
 	pool.crack(at, 1.0, 1.0)
 	pool.crown(at, 1.0, 1.0, Color.WHITE)
+	var clock := MeshInstance3D.new()
+	clock.mesh = PlaneMesh.new()
+	var clock_material := ShaderMaterial.new()
+	clock_material.shader = AshZoneFx.CLOCK
+	clock.material_override = clock_material
+	add_child(clock)
 	for kind: StringName in AshFxPool.BURSTS:
 		pool.burst(kind, at, Vector3.UP, 30.0, 1.0, Color.WHITE)
 

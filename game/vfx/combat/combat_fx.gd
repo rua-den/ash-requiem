@@ -11,6 +11,7 @@ const EMBER := Color(1.0, 0.46, 0.14)
 const BLOOD := Color(0.66, 0.04, 0.06)
 const ASH := Color(0.07, 0.055, 0.06, 0.92)
 const RANK_S := 4
+const GROUP := &"combat_fx"
 
 var pool: AshFxPool
 var _player: Node
@@ -25,7 +26,12 @@ var _veil_age := 0.0
 var _veil_life := 0.0
 var _veil_peak := 0.0
 
+## The fight's effects, or null where a room has none (test rooms, menus).
+static func find(from: Node) -> AshCombatFx:
+	return from.get_tree().get_first_node_in_group(GROUP) as AshCombatFx if from != null and from.is_inside_tree() else null
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	pool = AshFxPool.new()
 	add_child(pool)
 	var layer := CanvasLayer.new()
@@ -204,6 +210,72 @@ func dodge_smear() -> void:
 	var back := chest - facing * 1.2
 	pool.stroke(back, _screen_angle(chest, facing), 2.4, 0.55, 0.26, 0.0, {&"edge": Color(0.6, 0.55, 0.52), &"bleed": Color(0.1, 0.07, 0.07), &"boost": 1.0, &"ink_width": 1.4, &"opacity": 0.55})
 	pool.burst(&"petals", back, -facing, 40.0, 3.0, Color(0.16, 0.12, 0.12, 0.85))
+
+# ---- chapter III and Kagari's time ---------------------------------------
+
+## A string parts: a white-gold glint where it breaks and threads of light thrown off both ends.
+func string_snap(at: Vector3, top: Vector3) -> void:
+	var up := (top - at).normalized()
+	pool.crown(at, 2.0, 0.22, GOLD, 8.0)
+	pool.stroke(at, _screen_angle(at, up) + 1.35, 2.4, 0.2, 0.24, 0.0, {&"edge": IVORY, &"bleed": Color(0.7, 0.45, 0.1), &"boost": 1.7})
+	pool.burst(&"needles", at, up, 35.0, 10.0, IVORY)
+	pool.burst(&"petals", at, Vector3.UP, 90.0, 3.5, Color(1.0, 0.85, 0.5, 0.9))
+
+## A puppet is drawn upright: threads of light run up as they tighten.
+func puppet_rise(floor_at: Vector3) -> void:
+	pool.ring(floor_at + Vector3(0, 0.06, 0), 1.3, 0.45, false, {&"edge": IVORY, &"width": 0.12})
+	for k in 3:
+		pool.stroke(floor_at + Vector3((k - 1) * 0.5, 2.2 + 0.25 * k, 0), PI * 0.5, 4.4, 0.34, 0.45, 0.05 * k, {&"edge": IVORY, &"bleed": Color(0.6, 0.42, 0.12), &"boost": 1.7, &"ink_width": 0.7})
+	pool.burst(&"motes", floor_at + Vector3(0, 0.2, 0), Vector3.UP, 25.0, 5.5, GOLD)
+	pool.burst(&"needles", floor_at + Vector3(0, 0.3, 0), Vector3.UP, 20.0, 10.0, IVORY)
+
+## The bell speaks: ivory waves roll out over the floor he struck.
+func toll(floor_at: Vector3, radius: float, bell: Vector3) -> void:
+	for k in 3:
+		pool.ring(floor_at + Vector3(0, 0.1 + 0.01 * k, 0), radius * (1.15 - 0.22 * k), 0.55, false, {&"edge": IVORY if k < 2 else GOLD, &"width": 0.075 - 0.015 * k, &"strength": 0.9}, 0.09 * k)
+	pool.ring(bell, radius * 0.7, 0.45, true, {&"edge": GOLD, &"width": 0.05, &"strength": 0.55})
+	pool.crack(floor_at, radius * 0.6, 1.4)
+	pool.burst(&"debris", floor_at + Vector3(0, 0.15, 0), Vector3.UP, 70.0, 7.0, Color(0.17, 0.12, 0.11))
+	pool.burst(&"ash", floor_at + Vector3(0, 0.3, 0), Vector3(1, 0.05, 0), 180.0, radius * 3.0, ASH)
+
+## He kneels for good: the last strings fall as light.
+func subdual(floor_at: Vector3) -> void:
+	var chest := floor_at + Vector3(0, 1.4, 0)
+	pool.ring(floor_at + Vector3(0, 0.08, 0), 5.0, 0.9, false, {&"edge": IVORY, &"width": 0.07})
+	pool.crown(chest, 4.5, 0.35, IVORY, 20.0)
+	pool.burst(&"petals", chest + Vector3.UP, Vector3.UP, 90.0, 6.5, Color(0.93, 0.88, 0.78, 0.9))
+	pool.burst(&"motes", floor_at + Vector3(0, 0.5, 0), Vector3.UP, 45.0, 4.0, GOLD)
+	veil(0.45, 0.8, chest)
+
+func time_stops(floor_at: Vector3, radius: float) -> void:
+	pool.ring(floor_at + Vector3(0, 0.07, 0), radius, 0.4, false, {&"edge": GOLD, &"width": 0.06, &"ink": Color(0.3, 0.17, 0.04)})
+
+## The held hour breaks like a pane.
+func time_shatters(floor_at: Vector3, radius: float) -> void:
+	for k in 5:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 5.0 + 0.4) * radius * 0.55
+		var at := floor_at + ray + Vector3(0, 0.9, 0)
+		pool.stroke(at, TAU * k / 5.0 * 2.3, radius * 0.75, 0.16, 0.28, 0.02 * k, {&"edge": IVORY, &"bleed": Color(0.75, 0.52, 0.14), &"boost": 1.6})
+		pool.crown(at, 1.5, 0.24, GOLD, 7.0)
+	pool.ring(floor_at + Vector3(0, 0.09, 0), radius * 1.1, 0.35, false, {&"edge": IVORY, &"width": 0.05})
+	pool.burst(&"petals", floor_at + Vector3(0, 1.2, 0), Vector3.UP, 120.0, radius * 1.3, Color(1.0, 0.87, 0.55, 0.9))
+	pool.burst(&"needles", floor_at + Vector3(0, 1.0, 0), Vector3.UP, 100.0, radius * 2.2, GOLD)
+
+## Her whip of light from a dragged foe back to the heart of the zone.
+func pull(from: Vector3, to: Vector3) -> void:
+	var a := from + Vector3(0, 1.0, 0)
+	var b := to + Vector3(0, 1.0, 0)
+	var length := a.distance_to(b)
+	if length > 0.3:
+		pool.stroke(a.lerp(b, 0.5), _screen_angle(a, b - a), length * 1.15, 0.45, 0.3, 0.0, {&"edge": GOLD, &"bleed": Color(0.6, 0.35, 0.05), &"boost": 1.6})
+	pool.ring(to + Vector3(0, 0.07, 0), 1.6, 0.35, false, {&"edge": GOLD, &"width": 0.09})
+	pool.burst(&"motes", a, (b - a).normalized(), 20.0, 7.0, GOLD)
+
+func arrow_lands(at: Vector3, from: Vector3) -> void:
+	pool.stroke(at, _screen_angle(at, at - from), 4.0, 0.3, 0.26, 0.0, {&"edge": IVORY, &"bleed": Color(0.75, 0.52, 0.14), &"boost": 1.8})
+	pool.crown(at, 2.8, 0.26, GOLD, 16.0)
+	pool.ring(at, 1.6, 0.3, true, {&"edge": GOLD, &"width": 0.08})
+	pool.burst(&"needles", at, at - from, 60.0, 11.0, GOLD)
 
 # ---- screen ------------------------------------------------------------------
 
