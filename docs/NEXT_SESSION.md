@@ -9,7 +9,7 @@ Cập nhật 2026-12-24, phiên cloud. Phiên mới đọc file này trước, r
 4. Làm theo mục ngay dưới đây.
 
 ## Phiên cloud 24/12: làm tiếp từ đây
-Code game ở `5594d1df`, trên nhánh `claude/modest-shannon-cd7j37` (đã push). **`main` trên GitHub vẫn ở `820d188b`:** chủ dự án đã cho merge vào `main`, nhưng hook `/opt/git-hooks/pre-push` của môi trường cloud chặn push thẳng. Không lách hook; chờ chủ dự án chọn mở PR hay tự push.
+Phần chính đã vào `main` qua PR #93 (`50411e07`). Phần đo Vườn và biển ở Veyr (`d7697551`) đi PR kế tiếp. Push thẳng lên `main` từ cloud bị hook của môi trường chặn, nên đi qua PR rồi merge khi CI xanh; chủ dự án đã cho toàn quyền làm vậy.
 
 **Kiểm tra (Linux):** 192/192 test đạt, validator OK, review không có lỗi chặn (chỉ đọc tới `4e430120`; phần K6 sau đó do điều phối tự đọc diff), soak 120 giây sạch, build Windows được, gói mở headless 600 frame không lỗi script. Chưa chạy exe trên Windows, chưa ai chơi tay.
 
@@ -25,15 +25,15 @@ Code game ở `5594d1df`, trên nhánh `claude/modest-shannon-cd7j37` (đã push
 
 **Ngoài danh sách:** HUD Campaign chỉ còn số quái, thời gian, Style; tiêu đề dời lên sát dòng mục tiêu. `BL-speedcap` đã merge.
 
-**Cần chủ dự án để ý, găng yếu đi với bot:** đòn lướt giờ đi đúng tầm thiết kế, nhưng cùng seed thì găng trong Endless kém hơn ở 27 cặp, hơn ở 9, bằng ở 4. Kane 7,5 xuống 6 wave, Kagari 6 xuống 4 (bật quái mới); mỗi phút nhận thêm khoảng 10-13% sát thương và giết ít hơn 10-13%. Trận Lab thì vẫn thắng 9/20 như cũ. Chưa tìm nguyên nhân, chưa chỉnh số. Muốn bỏ thì revert merge `4e430120`. Bảng kỷ lục Lab giữ nguyên, nên điểm găng và song đao cũ nằm chung với điểm mới.
+**Găng kém đi trong Endless là do bot, không phải lỗi:** sau khi sửa đòn lướt, cùng 40 cặp seed thì găng kém hơn ở 27, hơn ở 9, bằng ở 4. Bot bấm đòn lao theo nhịp cố định cả khi đã sát quái; trước đây găng không nhúc nhích, giờ lao 2,8 m và xuyên qua đám quái. Bỏ riêng đòn lao khỏi nhịp của bot: 17 kém, 19 hơn, 4 bằng. Riêng Kane vẫn thấp hơn một chút (7 xuống 6 wave), chưa rõ có phải nhiễu. Đòn lao của katana cũng xuyên qua mục tiêu y như vậy. Không đổi code. Bảng kỷ lục Lab giữ nguyên, nên điểm găng và song đao cũ nằm chung với điểm mới.
 
-**Việc còn lại, theo thứ tự (điều phối chốt sau khi hỏi ba advisor):**
-1. Đưa nhánh này vào `main`.
-2. Tìm vì sao găng kém hơn: ghi khoảng cách và trạng thái Kane ở mỗi cú trúng, so trước và sau `51a8f0aa`. Chỉ sửa khi có lỗi cấu trúc, không chỉnh số vì bot.
-3. Đo Vườn với bốn vũ khí, hai kiểu bot, 5 seed: máu thấp nhất, sát thương mỗi nhóm, thời gian trận Kagari, và một lượt không hút hồn.
-4. Lính giáo với cung: ghi Kane đang làm gì lúc trúng đòn. Cung chịu nhiều nhất.
-5. Biển "AQUEDUCT" và "NORTH WEIR" ở ngã rẽ Veyr nhỏ, khó đọc trên sàn sáng (`causeway_fork.gd`).
-6. D2: vùng tĩnh rộng hơn kênh 0,5 m mỗi bên, chỉ là hình, để nguyên.
+**Vườn, 80 lượt bot (4 vũ khí, có và không phòng thủ, 5 seed, hai nhánh):** Campaign chỉ phát Vesper (katana), ba vũ khí kia là giả định. Katana 20/20 lượt thắng, 0 lần chết; máu thấp nhất 55 (có phòng thủ) và 20 (không). Không kẹt, không rơi, không lỗi script. Kagari là chỗ nguy hiểm duy nhất; với katana và găng, đòn nổ sát người (điều phối tự thêm, chưa duyệt) gây nhiều sát thương nhất. Không hút hồn, không phòng thủ, 1 lượt mỗi vũ khí: katana chết 1 lần rồi thắng. Roi không phòng thủ thua Kagari 10/10 khi bot đứng 3,5 m, thắng 5/5 khi đứng 1,3 m: do khoảng cách, không phải vũ khí hỏng.
+
+**Việc còn lại, theo thứ tự:**
+1. **Chờ chủ dự án chơi thử:** đòn lao khi đã sát quái thì xuyên qua mục tiêu, mọi vũ khí. `P3-F03` trong `FEATURE_CATALOG.md` có nhắc "bounded target magnetism". Sửa thì đổi cả katana và làm lệch điểm trận Lab, nên không tự làm trước khi có người thấy khó chịu.
+2. Bot: chỉ lao khi còn ngoài tầm, để số găng sau này đúng hơn.
+3. Lính giáo với cung: ghi Kane đang làm gì lúc trúng đòn. Cung chịu nhiều nhất.
+4. D2: vùng tĩnh rộng hơn kênh 0,5 m mỗi bên, chỉ là hình, để nguyên.
 
 **Advisor đề xuất, không làm:** đổi số elite, quái nổ hay lính giáo (chỉ có bằng chứng từ bot); xóa bảng kỷ lục Lab (mất cả kỷ lục katana, cung, roi).
 

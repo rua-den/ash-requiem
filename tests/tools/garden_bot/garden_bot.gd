@@ -6,6 +6,9 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/tools/garden_bot/garden_bot.gd -- \
 ##     branch=U n1=1 seed=1 profile=standard out=<result.json> scratch=<dir>
 ## profile=weak plays a poorer fighter: the same walking and attacking, but it never dodges, guards or jumps.
+## weapon=katana|gauntlets|bow|chain_whip arms Kane after each map load. The shipped chapter only gives Vesper (katana),
+## so the other three are a measurement, not something a player can do. reach=<m> overrides how close it stands, which
+## separates a stance from a weapon. absorb=0 never presses the absorb key.
 ## pictures=<dir> (windowed, not --headless) also saves screenshots at the real camera along the way.
 
 ## Defence: the share of incoming attacks it answers, the share of answers that are a dodge (else a guard) and how
@@ -14,7 +17,11 @@ const REACT_CHANCE := 0.7
 const DODGE_SHARE := 0.45
 const LEAD_MIN := 0.04
 const LEAD_MAX := 0.30
-const REACH_M := 2.0
+## How close each weapon stands before it swings (metres).
+const REACH := {"katana": 2.0, "gauntlets": 1.3, "chain_whip": 3.5, "bow": 7.0}
+## A bow or whip that has landed nothing for this long walks in: something is between it and the foe.
+const CLOSE_IN_TICKS := 60 * 6
+const CLOSE_IN_M := 1.5
 const MELEE_THREAT_M := 3.6
 const GROUP_LIMIT_TICKS := 60 * 240
 const TRAVEL_LIMIT_TICKS := 60 * 60
@@ -27,6 +34,9 @@ var _branch := "U"
 var _n1 := true
 var _seed := 1
 var _profile := "standard"
+var _weapon := "katana"
+var _souls_on := true
+var _reach := 0.0
 var _out := ""
 var _scratch := ""
 var _pictures := ""
@@ -71,6 +81,13 @@ var _shot: Dictionary = {}
 var _zones_seen := 0
 var _zone_ids: Dictionary = {}
 var _problem := ""
+var _last_health := 0.0
+var _lowest := INF
+var _lowest_group := ""
+var _soul_heal := 0.0
+var _soul_count := 0
+var _progress_tick := 0
+var _fall_log: Array[String] = []
 
 
 func _initialize() -> void:
@@ -83,6 +100,9 @@ func _initialize() -> void:
 			"n1": _n1 = pair[1] != "0"
 			"seed": _seed = int(pair[1])
 			"profile": _profile = pair[1]
+			"weapon": _weapon = pair[1]
+			"absorb": _souls_on = pair[1] != "0"
+			"reach": _reach = float(pair[1])
 			"out": _out = pair[1]
 			"scratch": _scratch = pair[1]
 			"pictures": _pictures = pair[1]
@@ -105,8 +125,9 @@ func _isolate() -> void:
 
 
 func _run() -> void:
-	if _out.is_empty() or _scratch.is_empty() or _branch not in ["U", "D"] or _profile not in ["standard", "weak"]:
-		printerr("GARDEN_BOT needs out=, scratch=, branch=U|D and profile=standard|weak")
+	if _out.is_empty() or _scratch.is_empty() or _branch not in ["U", "D"] or _profile not in ["standard", "weak"] \
+			or not REACH.has(_weapon):
+		printerr("GARDEN_BOT needs out=, scratch=, branch=U|D, profile=standard|weak and a known weapon=")
 		quit(2)
 		return
 	_isolate()
@@ -184,6 +205,11 @@ func _enter_map() -> void:
 	_player = _arena.get("player") as Node3D
 	_route = _arena.get("_campaign_route")
 	_player.connect("damaged", _on_damaged)
+	if _weapon != "katana" and not _player.call("set_loadout", WeaponRegistry.build_loadout([StringName(_weapon)])):
+		_problem = "cannot arm " + _weapon
+		return
+	(_arena.get("souls") as AshSoulDirector).absorbed.connect(_on_absorbed)
+	_last_health = float(_player.get("health"))
 	var stage := int(_arena.get("campaign_stage"))
 	if not _maps.has(stage):
 		_maps.append(stage)
@@ -310,7 +336,26 @@ func _watch_foes() -> void:
 		row.dead = bool(row.dead) or bool(body.call("is_dead"))
 
 
+func _on_absorbed(count: int, heal: float) -> void:
+	_soul_count += count
+	var gained := clampf(float(_player.get("health")) - _last_health, 0.0, heal)
+	_soul_heal += gained
+	_last_health = float(_player.get("health"))
+	if _groups.has(_group):
+		_groups[_group]["soul_heal"] += gained
+
+
+func _note_health() -> void:
+	_last_health = float(_player.get("health"))
+	if _groups.has(_group):
+		_groups[_group]["lowest"] = minf(_groups[_group]["lowest"], _last_health)
+	if _last_health < _lowest:
+		_lowest = _last_health
+		_lowest_group = _group if not _group.is_empty() else "travel"
+
+
 func _on_foe_hit(body: Node, event: Dictionary) -> void:
+	_progress_tick = _tick
 	_last_hit[body.get_instance_id()] = String(event.get("style_event", "?"))
 
 
@@ -332,6 +377,7 @@ func _trace(row: Dictionary, body: Node3D) -> void:
 
 func _observe() -> void:
 	_watch_foes()
+	_note_health()
 	var run: Variant = _route.run
 	var group: String = run.active_group
 	var alive := 0
@@ -345,7 +391,11 @@ func _observe() -> void:
 		if not _zone_ids.has(zone.get_instance_id()):
 			_zone_ids[zone.get_instance_id()] = true
 			_zones_seen += 1
-	_falls = maxi(_falls, int(_arena.get("player_falls")) + int(_arena.get("enemy_falls")))
+	var falls := int(_arena.get("player_falls")) + int(_arena.get("enemy_falls"))
+	if falls > _falls:
+		_falls = falls
+		_fall_log.append("%s at %.1f s (player %d, enemy %d)" % [group if not group.is_empty() else "travel", _tick / 60.0,
+			int(_arena.get("player_falls")), int(_arena.get("enemy_falls"))])
 	if group.is_empty():
 		_group = ""
 		_idle_ticks += 1
@@ -356,14 +406,17 @@ func _observe() -> void:
 		_group = group
 		_attempt = run.active_attempt
 		_group_ticks = 0
+		_progress_tick = _tick
 		if not _groups.has(group):
-			_groups[group] = {"attempts": 0, "ticks": 0, "damage": 0.0, "deaths": 0, "hits": 0, "by": {}, "hit": {}, "answered": {}}
+			_groups[group] = {"attempts": 0, "ticks": 0, "damage": 0.0, "deaths": 0, "hits": 0, "by": {}, "hit": {}, "answered": {},
+				"lowest": float(_player.get("health")), "soul_heal": 0.0, "dry_ticks": 0}
 			_order.append(group)
 		_groups[group]["attempts"] += 1
 		print("GROUP %s try %d at %.1f s hp=%.0f" % [group, _groups[group]["attempts"], _tick / 60.0, _player.get("health")])
 	_idle_ticks = 0
 	_group_ticks += 1
 	_groups[group]["ticks"] += 1
+	_groups[group]["dry_ticks"] = maxi(_groups[group]["dry_ticks"], _tick - _progress_tick)
 	if _group_ticks > GROUP_LIMIT_TICKS:
 		_problem = "stuck in %s: %s" % [group, str(_alive_report())]
 
@@ -371,7 +424,9 @@ func _observe() -> void:
 func _alive_report() -> Array[String]:
 	var out: Array[String] = ["kane %s hp=%.0f" % [_player.motor.global_position, _player.get("health")]]
 	for enemy: Node3D in _arena.get("grunts"):
-		out.append("%s %s %s" % [_kind(enemy), enemy.get_state_label(), enemy.global_position])
+		var receiver: Variant = enemy.get("receiver")
+		out.append("%s %s %s hp=%s" % [_kind(enemy), enemy.get_state_label(), enemy.global_position,
+			"?" if receiver == null else "%.0f" % receiver.health])
 	return out
 
 
@@ -388,6 +443,7 @@ func _on_damaged(result: Dictionary) -> void:
 	if damage <= 0.0:
 		return
 	_damage_total += damage
+	_note_health()
 	if _groups.has(_group):
 		var row: Dictionary = _groups[_group]
 		row["damage"] += damage
@@ -570,13 +626,19 @@ func _fight() -> void:
 		return
 	var off := _flat(target.global_position)
 	var mid_step := _tick < _busy_until
-	if off.length() > REACH_M:
+	var reach: float = _reach if _reach > 0.0 else float(REACH[_weapon])
+	if _weapon in ["bow", "chain_whip"] and _tick - _progress_tick > CLOSE_IN_TICKS:
+		reach = minf(reach, CLOSE_IN_M)
+	if off.length() > reach:
 		_walk_toward(off)
 		return
 	_stuck_ticks = 0
 	var facing: Vector3 = _player.motor.facing
 	_steer(off if facing.dot(off.normalized()) < 0.6 else Vector3.ZERO)
 	if mid_step:
+		return
+	if _weapon == "bow":
+		_shoot()
 		return
 	var presses := 3 + _attack_rng.randi_range(0, 1)
 	for i in presses:
@@ -589,6 +651,16 @@ func _fight() -> void:
 	else:
 		end += 14
 	_busy_until = _tick + end
+
+
+## Light shots, and sometimes a full draw of the heavy.
+func _shoot() -> void:
+	if _attack_rng.randf() < 0.3:
+		_press(KEY_K, 0, 70)
+		_busy_until = _tick + 90
+		return
+	_press(KEY_J)
+	_busy_until = _tick + 26
 
 
 # ---------------------------------------------------------------- defence
@@ -689,6 +761,8 @@ func _answer(key: String, seconds: float, off: Vector3, blast: bool, aside: bool
 # ---------------------------------------------------------------- souls
 
 func _absorb() -> bool:
+	if not _souls_on:
+		return false
 	var souls: AshSoulDirector = _arena.get("souls")
 	if souls.rules.absorbing:
 		_steer(Vector3.ZERO)
@@ -771,10 +845,15 @@ func _finish_run() -> void:
 		var row: Dictionary = _groups[id]
 		rows.append({"group": id, "attempts": row.attempts, "seconds": snappedf(row.ticks / 60.0, 0.1),
 			"damage": snappedf(row.damage, 0.1), "hits": row.hits, "deaths": row.deaths, "damage_by": row.by,
-			"hit_by": row.hit, "answered_by": row.answered, "enemies": _foe_rows(id)})
+			"hit_by": row.hit, "answered_by": row.answered, "lowest_health": snappedf(row.lowest, 0.1),
+			"soul_heal": snappedf(row.soul_heal, 0.1), "longest_dry_s": snappedf(row.dry_ticks / 60.0, 0.1),
+			"enemies": _foe_rows(id)})
 	var result := {
 		"source": "BOT (tests/tools/garden_bot), not human play",
-		"seed": _seed, "profile": _profile, "branch": _branch, "n1": _n1, "outcome": outcome, "problem": _problem,
+		"seed": _seed, "profile": _profile, "weapon": _weapon, "absorb": _souls_on, "reach": _reach,
+		"lowest_health": snappedf(_lowest, 0.1), "lowest_group": _lowest_group, "soul_heal": snappedf(_soul_heal, 0.1),
+		"souls_absorbed": _soul_count, "fall_log": _fall_log,
+		"max_health": float(_player.get("max_health")) if is_instance_valid(_player) else 0.0, "branch": _branch, "n1": _n1, "outcome": outcome, "problem": _problem,
 		"sim_s": snappedf(_tick / 60.0, 0.1), "deaths": _deaths, "damage_total": snappedf(_damage_total, 0.1),
 		"falls": _falls, "groups": rows, "maps": _maps, "checkpoint": checkpoint,
 		"seal": run != null and run.has_entitlement("Garden.Seal.II"), "chapter_complete": run != null and run.chapter_complete,

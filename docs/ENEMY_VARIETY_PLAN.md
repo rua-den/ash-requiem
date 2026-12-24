@@ -104,7 +104,7 @@ Mỗi lane là một Sonnet trong một worktree tách từ `main` local. Lane x
 
 - Kagari, trận tự nhiên: katana 10,5 / 10 và cung 6,5 / 5,5 (seed 7-10, bổ sung cho seed 1-6 ở trên), găng 4 / 4 (seed 1-10).
 - Găng đo **sau** khi sửa `BL-speedcap`, katana và cung đo trước đó; đối chứng katana, cung, roi trong Lab y hệt trước và sau.
-- Găng trước / sau `BL-speedcap`, trận tự nhiên, cùng 10 seed: Kane bật 7,5 / 6, tắt 7 / 6; Kagari bật 6 / 4, tắt 5,5 / 4. Kém hơn 27 cặp, hơn 9, bằng 4.
+- Găng trước / sau `BL-speedcap`, trận tự nhiên, cùng 10 seed: Kane bật 7,5 / 6, tắt 7 / 6; Kagari bật 6 / 4, tắt 5,5 / 4. Kém hơn 27 cặp, hơn 9, bằng 4. Nguyên nhân là nhịp bấm đòn lao của bot, xem [NEXT_SESSION.md](NEXT_SESSION.md).
 - Cung vẫn chịu lính giáo nặng nhất: mỗi con 13 đến 19 sát thương khi bắt đầu ở wave 7 và 12, lính thường 2 đến 7.
 - Quái nổ vẫn hiền: ở wave 17 trúng 4 trên 63 con bị giết (katana và cung).
 
