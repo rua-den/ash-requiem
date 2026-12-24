@@ -13,6 +13,16 @@ const NAMES := {
 	"map_return": "Return to the Causeway", "T01": "Vesper shard", "T02": "Cracked bell",
 	"T03": "Vault Soul", "T04": "Memory  /  Requires Kagari",
 }
+## Where each watch without its own objective line stands.
+const GROUP_NAMES: Dictionary[String, String] = {
+	"01a": "Ash Field", "01b": "Ash Field", "02a": "Causeway", "02b": "Causeway Gate",
+	"A2": "Aqueduct", "A3": "Aqueduct", "A4": "Aqueduct",
+	"B2": "North Weir", "B3": "North Weir", "B4": "North Weir",
+	"04a": "Northern Court", "04b": "Northern Court",
+	"05c": "Cooled Forge", "05d": "Vault Stair", "05e": "Red Door", "K": "Vault",
+}
+## Over Kane's head: lower, Kane stood in front of a winch's words.
+const LABEL_HEIGHT_M := 2.6
 var run: Run
 var layout := Layout.new()
 var passages := Passage.new()
@@ -52,7 +62,7 @@ func build_art() -> void:
 		_fork.build(_arena, layout)
 	for id: String in NAMES:
 		if layout.points.has(id):
-			_labels[id] = Passage.label_at(layout, NAMES[id], layout.point(id) + Vector3.UP * 1.35)
+			_labels[id] = Passage.label_at(layout, NAMES[id], layout.point(id) + Vector3.UP * LABEL_HEIGHT_M)
 			_labels[id].hide()
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
@@ -96,7 +106,10 @@ func start() -> void:
 	elif _stage == 2:
 		_arena.hud.flash("BELLFOUNDRY  /  DODGE THE RUSH AND RING", 3.0)
 	else:
-		_arena.hud.flash("VEYR  /  FOLLOW THE ASHEN FOOTPRINTS" if _checkpoint == "CP0" else "VEYR  /  " + _checkpoint, 2.0)
+		_arena.hud.flash("VEYR  /  FOLLOW THE ASHEN FOOTPRINTS" if _checkpoint == "CP0" else "VEYR  /  " + _checkpoint_name(), 2.0)
+
+func _checkpoint_name() -> String:
+	return Run.CHECKPOINT_NAMES.get(_checkpoint, "").to_upper()
 
 func _refresh() -> void:
 	if _stage == 1:
@@ -110,7 +123,7 @@ func _refresh() -> void:
 		passages.update_gate("vault_gate", run.vault_open)
 	if run.checkpoint != _checkpoint:
 		_checkpoint = run.checkpoint
-		_arena.hud.flash("CHECKPOINT  /  " + _checkpoint, 1.5)
+		_arena.hud.flash("CHECKPOINT  /  " + _checkpoint_name(), 1.5)
 		if _arena.logger != null:
 			_arena.logger.log_checkpoint(_checkpoint)
 
@@ -272,7 +285,7 @@ func _objective() -> String:
 			"04c": return "Avoid the hammer and strike the exposed clasp"
 			"05b": return "Stay clear of the glowing hammer lane"
 			"06": return "Varkhan   /   Sidestep the rush, leave the bell ring"
-			_: return "Clear the watch   /   " + run.active_group
+			_: return "Clear the watch   /   " + GROUP_NAMES.get(run.active_group, "Veyr")
 	if _stage == 1:
 		if not clear.has("02b"):
 			return "Follow the footprints north and clear the gate"

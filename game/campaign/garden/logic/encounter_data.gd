@@ -18,6 +18,13 @@ const MAX_ACTORS := 5
 ## map -> group that must be cleared before the map can be entered.
 @export var map_entry: Dictionary[int, String] = {}
 
+## What the screen calls a checkpoint; the id stays in saves and logs.
+func checkpoint_name(id: String) -> String:
+	for checkpoint: Dictionary in checkpoints:
+		if checkpoint["id"] == id:
+			return checkpoint["name"]
+	return ""
+
 ## Actor IDs are Garden.<group>.NN, numbered through the waves in authored order.
 func actor_list(group_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

@@ -174,7 +174,7 @@ func show_results(stats: Dictionary) -> void:
 				2: map_name = "Map II: Bellfoundry"
 				3: map_name = "Map III: Ash Road"
 				4: map_name = "Map IV: Fountain Stairs"
-			_chapter_action_hint.text = "Retry at %s in %s with full health." % [stats.get("checkpoint", "entry"), map_name]
+			_chapter_action_hint.text = "Retry at %s in %s with full health." % [_checkpoint_name(String(stats.get("checkpoint", ""))), map_name]
 		elif chapter_id == GardenChapter.ID:
 			_chapter_action_hint.text = "Replay starts the Garden again from the Ash Road."
 		else:
@@ -184,6 +184,11 @@ func show_results(stats: Dictionary) -> void:
 	_offer_garden(offer_garden)
 	var first := garden_button if offer_garden else (menu_button if garden_done else restart_button)
 	first.grab_focus.call_deferred()
+
+## The place a Retry starts at, by name: the summary carries the checkpoint's id.
+func _checkpoint_name(id: String) -> String:
+	var name_of: String = VeyrChapter.Run.CHECKPOINT_NAMES.get(id, GardenChapter.Run.DATA.checkpoint_name(id))
+	return "entry" if name_of.is_empty() else name_of
 
 ## Complete with no rebirth waiting. A missing or unreadable save is not finished: Continue handles both.
 func _garden_finished() -> bool:
