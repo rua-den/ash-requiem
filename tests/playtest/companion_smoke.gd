@@ -4,7 +4,7 @@ extends SmokeBase
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/playtest/companion_smoke.gd
 
 const Room := preload("res://game/campaign/morthis/companion/test_room.gd")
-const KEY_J := 74
+const KEY_F := 70
 const KEY_Q := 81
 const KEY_U := 85
 
@@ -64,9 +64,9 @@ func _spot(body: Node3D) -> Vector3:
 
 func _hold_and_credit() -> Array:
 	await _reset()
-	var a: Node3D = _room.spawn(Room.GRUNT, Vector3(0.5, 0.0, -3.0))
-	var b: Node3D = _room.spawn(Room.GRUNT, Vector3(-1.5, 0.0, -4.0))
-	var up: Node3D = _room.spawn(Room.GRUNT, Vector3(2.5, 0.0, -3.0))
+	var a: Node3D = _room.spawn(Room.GRUNT, Vector3(0.5, 0.0, -3.0), true)
+	var b: Node3D = _room.spawn(Room.GRUNT, Vector3(-1.5, 0.0, -4.0), true)
+	var up: Node3D = _room.spawn(Room.GRUNT, Vector3(2.5, 0.0, -3.0), true)
 	var far: Node3D = _room.spawn(Room.GRUNT, Vector3(-9.0, 0.0, 9.0), true)
 	await _frames(20)
 	up.receiver.apply_damage({"damage": 1.0, "style_event": "launcher", "launch_velocity_mps": Vector3(0, 12.0, 0)})
@@ -241,9 +241,11 @@ func _true_issen() -> void:
 	var logical := 0.0
 	var frames := 0
 	var slowed := false
+	var pressed := false
 	while is_instance_valid(_zone()) and _zone().phase == AshGardenStillZone.Phase.ACTIVE and frames < 900:
-		if seen.is_empty() and bool(elite.get_threat().get("in_cue", false)):
-			_tap(KEY_J)
+		if not pressed and bool(elite.get_threat().get("in_cue", false)):
+			pressed = true
+			_tap(KEY_F)
 		slowed = slowed or Engine.time_scale < 1.0
 		await physics_frame
 		logical += root.get_physics_process_delta_time() * 60.0
