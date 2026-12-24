@@ -15,6 +15,8 @@ extends SceneTree
 ## `python3 scripts/run_lab_bot.py --endless` runs the whole comparison.
 ## Endless also takes character=<id> (default ronin, Kane) and start_wave=N: the first wave played is N, at full
 ## health and with nothing carried over from earlier waves. Such a run is not a natural run and is reported apart.
+## zoom=<ortho size> (Endless) holds the camera there, 5 closest to 24 farthest; without it the camera's default.
+## `assassin_attacks` lists every assassin wind-up with whether its chest was on screen at the start and at the strike.
 
 const ShadowStyleMeter := preload("res://tests/tools/lab_bot/shadow_style_meter.gd")
 const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
@@ -64,6 +66,10 @@ var _variety_on := true
 var _limit_s := 600.0
 var _character := &"ronin"
 var _start_wave := 1
+var _zoom := 0.0
+var _assassin_state: Dictionary = {}
+var _assassin_open: Dictionary = {}
+var _assassin_attacks: Array[Dictionary] = []
 var _killed_by := ""
 var _seen_enemies: Dictionary = {}
 var _deaths: Dictionary = {}
@@ -91,6 +97,7 @@ func _initialize() -> void:
 			"limit_s": _limit_s = float(pair[1])
 			"character": _character = StringName(pair[1])
 			"start_wave": _start_wave = maxi(int(pair[1]), 1)
+			"zoom": _zoom = float(pair[1])
 	call_deferred("_run")
 
 
@@ -152,6 +159,8 @@ func _run() -> void:
 		if not _variety_on:
 			_arena.set("_variety", null)  # before the first wave: every slot is the formula's grunt
 		_arena.set("wave", _start_wave - 1)  # before the first wave too: the director counts on from here
+		if _zoom > 0.0:
+			(_arena.get("camera_rig") as AshCombatCamera).set_zoom_target(_zoom)
 		await _play_endless()
 	else:
 		await _play()
@@ -559,6 +568,33 @@ func _watch_enemies() -> void:
 				if _flat(enemy.global_position).length() > float(_player.call("_issen_range")):
 					_cue_flashes.beyond_issen_range += 1
 			_lancer_cue[id] = lit
+		if enemy is AshAssassin:
+			_watch_assassin(enemy as AshAssassin, id)
+
+
+## One row per wind-up. `edge` is how far from the screen centre the chest is (1.0 = on the edge, above it = off).
+func _watch_assassin(enemy: AshAssassin, id: int) -> void:
+	var was := int(_assassin_state.get(id, -1))
+	var now := int(enemy.state)
+	_assassin_state[id] = now
+	if now == was:
+		return
+	var camera := (_arena.get("camera_rig") as AshCombatCamera).camera
+	var size := camera.get_viewport().get_visible_rect().size
+	var chest := enemy.global_position + Vector3.UP * AshAssassin.CHEST
+	var at := camera.unproject_position(chest) / size * 2.0 - Vector2.ONE
+	var on := (_arena.get("camera_rig") as AshCombatCamera).is_in_logical_viewport(chest)
+	var edge := snappedf(maxf(absf(at.x), absf(at.y)), 0.001)
+	if now == AshGrunt.State.WINDUP:
+		var row := {"wave": int(_arena.get("wave")), "start_on": on, "start_edge": edge,
+			"start_m": snappedf(_flat(enemy.global_position).length(), 0.01), "zoom": snappedf(camera.size, 0.1),
+			"viewport": "%dx%d" % [int(size.x), int(size.y)]}
+		_assassin_open[id] = row
+		_assassin_attacks.append(row)
+	elif now == AshGrunt.State.ACTIVE and was == AshGrunt.State.WINDUP and _assassin_open.has(id):
+		var row: Dictionary = _assassin_open[id]
+		row.strike_on = on
+		row.strike_edge = edge
 
 
 func _on_enemy_died(enemy: Node) -> void:
@@ -618,6 +654,7 @@ func _play_endless() -> void:
 		"wave_reached": int(waves.back().wave) if not waves.is_empty() else 0, "waves": waves,
 		"character": String(_character), "start_wave": _start_wave, "killed_by": _killed_by if died else "", "kills": int(_arena.get("kills")),
 		"hits_taken": stats.hits_taken, "damage_taken": stats.damage_taken, "damage_by_attack": _taken_by_attack,
+		"assassin_attacks": _assassin_attacks,
 		"attack_outcomes": _outcomes, "defence": _defence, "issen": stats.issen,
 		"spawned": _spawned, "deaths": _deaths, "lancer_cues": _cue_flashes, "stalls": _stalls,
 		"alive_at_end": _alive_report(), "max_health": float(_player.get("max_health")),
