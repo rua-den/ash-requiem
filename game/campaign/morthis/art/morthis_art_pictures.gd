@@ -108,6 +108,11 @@ func _tells(kane: Vector3) -> void:
 		kane + Vector3(-2.5, 0, -1.2), Vector3(2.5, 0, 1.2), _player)
 	arc.auto_step = false
 	arc.step(arc.def.warn_ticks * 0.7 / 60.0)
+	# And the pale zone, which is what Kagari's command will look like.
+	var zone := AshGardenStillZone.spawn(_extras, preload("res://game/campaign/garden/rules/still_zone.tres"),
+		kane + Vector3(3.6, 0, 1.0), Vector3(-0.4, 0, 1))
+	zone.auto_step = false
+	zone.step(zone.def.warn_ticks / 60.0 + 1.0 / 60.0)
 	await _frames(4)
 
 

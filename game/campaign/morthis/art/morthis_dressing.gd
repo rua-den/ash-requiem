@@ -662,10 +662,10 @@ func _lamps() -> void:
 			[2.5, 2.5, -52.4, true], [13.5, 2.5, -52.4, false], [4.0, 1.0, -64.9, true], [12.0, 1.0, -64.9, false],
 			[0.5, 0.0, -89.6, true], [9.5, 0.0, -89.6, false]]:
 		var at := Vector3(spec[0], spec[1], spec[2])
-		_batch.box(&"stone", at + Vector3.UP * 0.5, Vector3(0.26, 1.0, 0.26), _look.wall)
-		_batch.box(&"stone", at + Vector3.UP * 1.02, Vector3(0.42, 0.1, 0.42), _look.coping)
+		_batch.box(&"stone", at + Vector3.UP * 0.4, Vector3(0.26, 0.8, 0.26), _look.wall)
+		_batch.box(&"stone", at + Vector3.UP * 0.82, Vector3(0.42, 0.1, 0.42), _look.coping)
 		for index: int in 3:
-			var wick: Vector3 = at + Vector3(_rng.randf_range(-0.12, 0.12), 1.07, _rng.randf_range(-0.12, 0.12))
+			var wick: Vector3 = at + Vector3(_rng.randf_range(-0.12, 0.12), 0.84, _rng.randf_range(-0.12, 0.12))
 			_batch.limb(&"stone", wick, wick + Vector3.UP * (0.12 + index * 0.05), 0.035, 0.03, _look.coping.lightened(0.3), 5)
 			_batch.limb(&"glow", wick + Vector3.UP * (0.14 + index * 0.05), wick + Vector3.UP * (0.24 + index * 0.05), 0.03, 0.005,
 				Color("ffd9a0"), 4)
