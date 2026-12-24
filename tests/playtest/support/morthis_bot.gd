@@ -15,6 +15,7 @@ var priority := "nearest"
 var defend := true
 ## Never presses attack inside a cue window, so it cannot Issen by accident.
 var no_issen := false
+var trace := false
 var damage_taken := 0.0
 var hits_taken := 0
 var _step := 0
@@ -28,6 +29,8 @@ func _init(p_room: Node, p_key: Callable) -> void:
 	room.player.damaged.connect(_on_damaged)
 
 func _on_damaged(result: Dictionary) -> void:
+	if trace:
+		print("    hurt ", result.get("outcome"), " ", result.get("attack"), " ", result.get("damage"), " hp=", result.get("health"), " doing ", room.player.get_state_label())
 	if float(result.get("damage", 0.0)) > 0.0:
 		hits_taken += 1
 		damage_taken += float(result.get("damage", 0.0))
@@ -91,7 +94,7 @@ func step() -> void:
 		steer(to)
 		return
 	steer(Vector3.ZERO)
-	if _wait > 0 or (no_issen and (_in_cue() or bool(room.player.get_feedback_state().get("issen_ready", false)))):
+	if (defend and _soon(foot, 0.75)) or _wait > 0 or (no_issen and (_in_cue() or bool(room.player.get_feedback_state().get("issen_ready", false)))):
 		return
 	if player.is_neutral():
 		_step = 0
@@ -101,6 +104,16 @@ func step() -> void:
 	key.call(KEY_J if press == "J" else KEY_K, false)
 	_step += 1
 	_wait = 14 if _step % pattern.size() != 0 else 30
+
+## A blow is on its way: not the moment to start a swing.
+func _soon(foot: Vector3, within: float) -> bool:
+	for body: Node in room.enemies:
+		if is_instance_valid(body) and body.has_method("get_threat"):
+			var threat: Dictionary = body.get_threat()
+			if bool(threat.get("threatening", false)) and float(threat.get("seconds_to_strike", 9.0)) < within \
+					and _flat((body as Node3D).global_position - foot).length() < 9.0:
+				return true
+	return false
 
 func _in_cue() -> bool:
 	for body: Node in room.enemies:

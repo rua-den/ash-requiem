@@ -58,6 +58,7 @@ var _delay := 1.0
 var _ticks := 0.0
 var _rest := 0.0
 var _waited := 0.0
+var _reserved := false
 var _next := 0
 var _raises := 0
 var _aim := Vector3.FORWARD
@@ -309,8 +310,7 @@ func _on_floor() -> void:
 
 ## Freed mid-fight (a retreat, a retry): what he drew goes with him.
 func _exit_tree() -> void:
-	if is_instance_valid(_director):
-		_director.release_token(self)
+	_release_turn()
 
 # ---- clock -------------------------------------------------------------------
 
@@ -330,6 +330,7 @@ func _physics_process(delta: float) -> void:
 		State.IDLE:
 			_idle(delta, step)
 		State.TELL:
+			_hold_turn()
 			_tell()
 		State.RECOVERY:
 			if _ticks >= RECOVERY_TICKS:
@@ -396,6 +397,8 @@ func _idle(delta: float, step: float) -> void:
 		return
 	if perform(next):
 		_next += 1
+	else:
+		_release_turn()
 
 func _walk(to_player: Vector3, delta: float) -> void:
 	var distance := to_player.length()
@@ -438,17 +441,28 @@ func _tug_body(foot: Vector3) -> Node3D:
 			best = held
 	return best
 
-## One blow at a time: take the attack turn and wait out any swing already started, but never for ever.
+## One blow at a time: reserve the attack turn (no new swing starts) and wait out the ones already under way,
+## but never for ever.
 func _my_turn(step: float) -> bool:
 	_waited += step
-	var granted := _director == null or _director.request_token(self)
+	_hold_turn()
 	var swinging := false
 	for held: Node in strung_bodies():
-		swinging = swinging or held.state in [AshGrunt.State.WINDUP, AshGrunt.State.ACTIVE, AshGrunt.State.LINK]
-	if _waited < tuning.turn_wait_ticks and (not granted or swinging):
+		swinging = swinging or held.state in [AshGrunt.State.CLOSE, AshGrunt.State.WINDUP, AshGrunt.State.ACTIVE, AshGrunt.State.LINK]
+	if swinging and _waited < tuning.turn_wait_ticks:
 		return false
 	_waited = 0.0
 	return true
+
+## Kept up every tick: a route that counts its own hazards writes the same number.
+func _hold_turn() -> void:
+	if _director == null:
+		return
+	if not _reserved:
+		_reserved = true
+		_director.reserved_threats += 1
+	else:
+		_director.reserved_threats = maxi(_director.reserved_threats, 1)
 
 ## Starts `name` now if he is idle.
 func perform(p_name: StringName) -> bool:
@@ -509,8 +523,9 @@ func _strike() -> void:
 			"attacker_position": global_position, "attacker_id": stable_id, "attack": "morthis_%s" % attack})
 
 func _release_turn() -> void:
-	if is_instance_valid(_director):
-		_director.release_token(self)
+	if _reserved and is_instance_valid(_director):
+		_director.reserved_threats = maxi(_director.reserved_threats - 1, 0)
+	_reserved = false
 
 func _end_attack() -> void:
 	attack = &""

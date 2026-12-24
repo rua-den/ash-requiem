@@ -37,7 +37,7 @@ extends Resource
 @export var knot_timeout_ticks := 900.0
 @export var closing_timeout_ticks := 1800.0
 ## Longest he waits for a puppet's swing to finish before his own.
-@export var turn_wait_ticks := 180.0
+@export var turn_wait_ticks := 300.0
 
 @export_group("Movement")
 @export var walk_speed := 1.6
