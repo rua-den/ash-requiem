@@ -49,6 +49,9 @@ var _last_reverse := false
 var _checkpoint := ""
 var _pressed := false
 var _blocked := false
+## Spoken story lines (text only; they read the run and change nothing).
+var subtitles: AshCampaignSubtitles
+var _gate_asked := false
 
 func _init(arena: Node3D, stage: int) -> void:
 	_arena = arena
@@ -105,7 +108,15 @@ func start() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_hint.offset_top = 27
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	subtitles = AshCampaignSubtitles.new()
+	_arena.add_child(subtitles)
+	subtitles.avoid(_arena.player.motor)
 	_checkpoint = run.checkpoint
+	if _stage == 1 and run.cleared_groups.is_empty():
+		subtitles.say("KANE", "K-ANE-0731. Only the letters are worth keeping.")
+		subtitles.say("TUR", "Eight hold the seals. Behind them stands a throne.")
+		subtitles.say("KANE", "I only want the war to stop.")
+		subtitles.say("TUR", "Then someone must sit there and say so.")
 	_refresh()
 	if run.chapter_complete:
 		_begin_outro()
@@ -207,10 +218,17 @@ func _observe_group() -> void:
 	_last_group = group
 	_last_attempt = run.active_attempt
 	_last_reverse = not group.is_empty() and field.is_reverse()
+	if group == "06":
+		_ask_at_gate()
 	if logger != null and not group.is_empty():
 		logger.log_group("group_start", group, _last_reverse)
 	if _fork != null and group.left(1) in ["A", "B"]:
 		_fork.choice = Fork.AQUEDUCT if group.begins_with("A") else Fork.WEIR
+
+func _ask_at_gate() -> void:
+	if not _gate_asked:
+		_gate_asked = true
+		subtitles.say("VARKHAN", "That armour was ordered to hold. Why do you walk?")
 
 func _nearby(foot: Vector3) -> String:
 	var nearest := ""
@@ -252,7 +270,10 @@ func interact(id: String) -> bool:
 		"machine_stop": changed = run.stop_machine()
 		"vault_winch": changed = run.open_vault()
 		"wheel": changed = run.latch_wheel()
-		"red_door": changed = run.open_red_door()
+		"red_door":
+			changed = run.open_red_door()
+			if changed:
+				_ask_at_gate()
 		"map_exit", "map_return":
 			if run.change_map(3 - _stage):
 				_log_interaction(id, "ok")
@@ -382,12 +403,15 @@ func _begin_outro() -> void:
 	_arena.add_child(_subdual)
 	_subdual.play(_arena, layout, field.boss, _prompt)
 	_outro_left = _subdual.LENGTH
+	subtitles.clear()
+	subtitles.say("VARKHAN", "Seven more will ask what you want. Have an answer.", 4.0)
 	_hint.text = "" # the scene carries its own captions
 
 func _finish_outro() -> void:
 	_blocked = not run.mark_outro_seen()
 	if not _blocked:
 		_hint.hide()
+		subtitles.clear()
 		_subdual.finish()
 		_arena._on_encounter_completed()
 	else:

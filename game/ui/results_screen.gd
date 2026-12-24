@@ -7,6 +7,7 @@ signal restart_requested
 signal menu_requested
 signal retry_requested
 signal garden_requested
+signal morthis_requested
 
 const ICON := preload("res://game/ui/icons/ash_icon.gd")
 
@@ -16,6 +17,8 @@ var menu_button: Button
 var retry_button: Button
 ## Veyr victory with the Garden available; hidden otherwise.
 var garden_button: Button
+## Garden victory with chapter III available; hidden otherwise.
+var morthis_button: Button
 var title_label: Label
 ## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
@@ -116,11 +119,15 @@ func show_results(stats: Dictionary) -> void:
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	var heading := String(stats.get("outcome", "RESULTS"))
 	var chapter_id := StringName(stats.get("chapter", &""))
-	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID]
+	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID, MorthisChapter.ID]
 	var offer_garden := not defeat and chapter_id == VeyrChapter.ID and CampaignBook.garden_available()
 	# A finished Garden has nothing to continue: resume() would start it over, so no one-press button for that.
 	var garden_done := offer_garden and _garden_finished()
 	offer_garden = offer_garden and not garden_done
+	# Offered once, like the Garden after Veyr: a finished Morthis is replayed from the chooser.
+	var offer_morthis := not defeat and chapter_id == GardenChapter.ID and CampaignBook.morthis_available()
+	var morthis_done := offer_morthis and _morthis_finished()
+	offer_morthis = offer_morthis and not morthis_done
 	if chapter and not defeat:
 		heading = "CHAPTER COMPLETE"
 	title_label.text = AshUiTheme.spaced(heading)
@@ -174,20 +181,26 @@ func show_results(stats: Dictionary) -> void:
 				2: map_name = "Map II: Bellfoundry"
 				3: map_name = "Map III: Ash Road"
 				4: map_name = "Map IV: Fountain Stairs"
+				5: map_name = "Map V: Morthis"
 			_chapter_action_hint.text = "Retry at %s in %s with full health." % [_checkpoint_name(String(stats.get("checkpoint", ""))), map_name]
+		elif chapter_id == MorthisChapter.ID:
+			_chapter_action_hint.text = "Replay starts Morthis again from the Far Gate."
 		elif chapter_id == GardenChapter.ID:
 			_chapter_action_hint.text = "Replay starts the Garden again from the Ash Road."
 		else:
 			_chapter_action_hint.text = "Replay restarts both films. Skip each, then try the other Causeway route."
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
-	_offer_garden(offer_garden)
-	var first := garden_button if offer_garden else (menu_button if garden_done else restart_button)
+	_offer_next(offer_garden, offer_morthis)
+	var first := garden_button if offer_garden else (morthis_button if offer_morthis \
+		else (menu_button if garden_done or morthis_done else restart_button))
 	first.grab_focus.call_deferred()
 
 ## The place a Retry starts at, by name: the summary carries the checkpoint's id.
 func _checkpoint_name(id: String) -> String:
 	var name_of: String = VeyrChapter.Run.CHECKPOINT_NAMES.get(id, GardenChapter.Run.DATA.checkpoint_name(id))
+	if name_of.is_empty():
+		name_of = MorthisChapter.Run.DATA.checkpoint_name(id)
 	return "entry" if name_of.is_empty() else name_of
 
 ## Complete with no rebirth waiting. A missing or unreadable save is not finished: Continue handles both.
@@ -195,12 +208,19 @@ func _garden_finished() -> bool:
 	var garden := GardenChapter.peek()
 	return garden.save_error == OK and garden.chapter_complete and not garden.rebirth_pending
 
-## Shows or hides the Garden button and closes the vertical focus ring around the visible buttons.
-func _offer_garden(offer: bool) -> void:
-	garden_button.visible = offer
+func _morthis_finished() -> bool:
+	var morthis := MorthisChapter.peek()
+	return morthis.save_error == OK and morthis.chapter_complete and not morthis.ending_pending
+
+## Shows or hides the next chapter's button and closes the vertical focus ring around the visible buttons.
+func _offer_next(garden: bool, morthis: bool) -> void:
+	garden_button.visible = garden
+	morthis_button.visible = morthis
 	var ring: Array[Button] = [restart_button, menu_button]
-	if offer:
+	if garden:
 		ring.push_front(garden_button)
+	if morthis:
+		ring.push_front(morthis_button)
 	for i in ring.size():
 		ring[i].focus_neighbor_top = ring[i].get_path_to(ring[i - 1])
 		ring[i].focus_neighbor_bottom = ring[i].get_path_to(ring[(i + 1) % ring.size()])
@@ -303,7 +323,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner() as Button
-	if focused == null or focused not in [garden_button, restart_button, menu_button]:
+	if focused == null or focused not in [garden_button, morthis_button, restart_button, menu_button]:
 		return
 	# Navigation, like the native arrows, is available during grace. Only confirming is blocked.
 	var direction := InputSettings.nav_direction(event)
@@ -311,7 +331,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 			return
 		var neighbor := focused.find_valid_focus_neighbor(SIDE_TOP if direction < 0 else SIDE_BOTTOM)
-		if neighbor in [garden_button, restart_button, menu_button]:
+		if neighbor in [garden_button, morthis_button, restart_button, menu_button]:
 			neighbor.grab_focus()
 			viewport.set_input_as_handled()
 		return
@@ -585,6 +605,9 @@ func _build_once() -> void:
 	garden_button = _button(box, "CONTINUE TO THE GARDEN", func() -> void: garden_requested.emit())
 	garden_button.visible = false
 	_button_icon(garden_button, &"chevron_right")
+	morthis_button = _button(box, "CONTINUE TO THE DEAD CITY", func() -> void: morthis_requested.emit())
+	morthis_button.visible = false
+	_button_icon(morthis_button, &"chevron_right")
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
 	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
 	retry_button = menu_button

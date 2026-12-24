@@ -52,8 +52,13 @@ var garden_replay_button: Button
 ## Shown only when the Garden save cannot be read.
 var garden_set_aside_button: Button
 var chapter_back_button: Button
+## Chapter III's buttons: built only when it is offered, so the two-chapter chooser stays as it was.
+var morthis_continue_button: Button
+var morthis_replay_button: Button
+var morthis_set_aside_button: Button
 var veyr_status: Label
 var garden_status: Label
+var morthis_status: Label
 var _chapter_ring: Array[Button] = []
 var _accept_latched := false
 var _run_loadout_confirmed := false
@@ -182,6 +187,8 @@ func _build_menu() -> void:
 	challenge_button = _add_button(column, "3-WAVE CHALLENGE", "Scored three-wave run. Pays rewards.", _on_play, &"waves")
 	var story := "Kane's story. Chapter I: Veyr, or Chapter II: the Garden." if CampaignBook.garden_available() \
 		else "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan."
+	if CampaignBook.morthis_available():
+		story = "Kane's story. Veyr, the Garden, or Chapter III: Morthis."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -348,7 +355,7 @@ func _on_lab() -> void:
 	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_campaign() -> void:
-	if CampaignBook.garden_available():
+	if CampaignBook.garden_available() or CampaignBook.morthis_available():
 		_open_chapters()
 	else:
 		_resume_veyr(campaign_button)
@@ -392,6 +399,8 @@ func _close_chapters() -> void:
 	campaign_button.grab_focus()
 
 func _build_chapters() -> void:
+	var three := CampaignBook.morthis_available()
+	var gap := 4.0 if three else 14.0
 	var column := _new_column()
 	chapter_box = column
 	var kicker := HBoxContainer.new()
@@ -401,21 +410,41 @@ func _build_chapters() -> void:
 	kicker.add_child(AshIcon.make(&"flame", MARK_SIZE, EMBER))
 	_label(kicker, "C A M P A I G N", 15, EMBER)
 	_label(column, "Choose a chapter", 34, INK).add_theme_font_override("font", AshUiTheme.serif())
-	_spacer(column, 14)
+	_spacer(column, gap)
 	_label(column, "I  ·  VEYR", 18, EMBER)
 	veyr_status = _status_label(column)
-	veyr_continue_button = _chapter_button(column, "CONTINUE", &"play", func() -> void: _resume_veyr(veyr_continue_button))
-	veyr_replay_button = _chapter_button(column, "REPLAY", &"flame", _on_veyr_replay)
-	_spacer(column, 14)
+	var row := _chapter_row(column, three)
+	veyr_continue_button = _chapter_button(row, "CONTINUE", &"play", func() -> void: _resume_veyr(veyr_continue_button))
+	veyr_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_veyr_replay)
+	_spacer(column, gap)
 	_label(column, "II  ·  THE GARDEN", 18, EMBER)
 	garden_status = _status_label(column)
-	garden_continue_button = _chapter_button(column, "CONTINUE", &"play", _on_garden_continue)
-	garden_replay_button = _chapter_button(column, "REPLAY", &"flame", _on_garden_replay)
+	row = _chapter_row(column, three)
+	garden_continue_button = _chapter_button(row, "CONTINUE", &"play", _on_garden_continue)
+	garden_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_garden_replay)
 	garden_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _on_garden_set_aside)
-	_spacer(column, 14)
+	if three:
+		_spacer(column, gap)
+		_label(column, "III  ·  MORTHIS", 18, EMBER)
+		morthis_status = _status_label(column)
+		row = _chapter_row(column, three)
+		morthis_continue_button = _chapter_button(row, "CONTINUE", &"play", _on_morthis_continue)
+		morthis_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_morthis_replay)
+		morthis_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _on_morthis_set_aside)
+	_spacer(column, gap)
 	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
 	chapter_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
 	chapter_line.clip_text = true
+
+## Three chapters do not fit one under the other: each then has its two buttons side by side.
+func _chapter_row(column: VBoxContainer, side_by_side: bool) -> Container:
+	if not side_by_side:
+		return column
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	return row
 
 func _status_label(parent: Node) -> Label:
 	var status := _label(parent, " ", 13, MUTED)
@@ -431,6 +460,8 @@ func _chapter_button(parent: Node, text: String, icon_kind: StringName, callback
 	b.focus_entered.connect(describe)
 	b.mouse_entered.connect(describe)
 	b.mouse_exited.connect(_describe_chapter_focused)
+	if parent is HBoxContainer:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(b)
 	return b
 
@@ -483,20 +514,51 @@ func _refresh_chapters() -> void:
 		else "Start the Garden again. Its rewards are kept; Veyr is not touched.", not waiting)
 	_offer(garden_set_aside_button, "SET THE SAVE ASIDE", "Renames the unreadable Garden save, keeping it, so a new run can start.")
 	garden_set_aside_button.visible = unreadable
+	if morthis_status != null:
+		_refresh_morthis()
 	_offer(chapter_back_button, "BACK", "Return to the title menu.")
 	_chapter_ring.clear()
-	for button: Button in [veyr_continue_button, veyr_replay_button, garden_continue_button, garden_replay_button, garden_set_aside_button, chapter_back_button]:
-		if button.visible and not button.disabled:
+	for button: Button in [veyr_continue_button, veyr_replay_button, garden_continue_button, garden_replay_button, garden_set_aside_button,
+			morthis_continue_button, morthis_replay_button, morthis_set_aside_button, chapter_back_button]:
+		if button != null and button.visible and not button.disabled:
 			_chapter_ring.append(button)
 	_link_ring(_chapter_ring)
 	_describe_chapter_focused()
 
-## The next thing to play: an unfinished Veyr, else the Garden.
+## The Garden's rows, for chapter III.
+func _refresh_morthis() -> void:
+	var morthis := MorthisChapter.peek()
+	var unreadable := morthis.save_error not in [OK, ERR_FILE_NOT_FOUND]
+	var done := not unreadable and morthis.chapter_complete and not morthis.ending_pending
+	var waiting := not unreadable and morthis.ending_pending
+	var state := "In progress"
+	var resume := "Resume Morthis from its last checkpoint."
+	if unreadable:
+		state = "Save error: %s" % error_string(morthis.save_error)
+		resume = "The Morthis save could not be read. Continue reads it again."
+	elif morthis.save_error == ERR_FILE_NOT_FOUND:
+		state = "Not started"
+		resume = "Go down to the city of the dead."
+	elif done:
+		state = "Complete"
+		resume = "Chapter complete. Replay plays it again."
+	elif waiting:
+		state = "The ending is waiting"
+		resume = "See how Morthis ends."
+	_set_status(morthis_status, state, unreadable)
+	_offer(morthis_continue_button, "CONTINUE", resume, not done)
+	# Replay would drop a waiting ending for good.
+	_offer(morthis_replay_button, "REPLAY", "Continue first: the ending has not been seen." if waiting
+		else "Start Morthis again. Its rewards are kept; the other chapters are not touched.", not waiting)
+	_offer(morthis_set_aside_button, "SET THE SAVE ASIDE", "Renames the unreadable Morthis save, keeping it, so a new run can start.")
+	morthis_set_aside_button.visible = unreadable
+
+## The next thing to play: an unfinished Veyr, else the Garden, else Morthis.
 func _default_chapter_button() -> Button:
-	for button: Button in [veyr_continue_button, garden_continue_button]:
-		if not button.disabled:
+	for button: Button in [veyr_continue_button, garden_continue_button, morthis_continue_button]:
+		if button != null and not button.disabled:
 			return button
-	return garden_replay_button
+	return garden_replay_button if morthis_replay_button == null or morthis_replay_button.disabled else morthis_replay_button
 
 func _on_veyr_replay() -> void:
 	_prepare_campaign()
@@ -528,6 +590,29 @@ func _on_garden_set_aside() -> void:
 		return
 	_refresh_chapters()
 	garden_continue_button.grab_focus()
+
+func _on_morthis_continue() -> void:
+	_prepare_campaign()
+	_enter_morthis(MorthisChapter.resume())
+
+func _on_morthis_replay() -> void:
+	_prepare_campaign()
+	MorthisChapter.reset()
+	_enter_morthis(MorthisChapter.replay())
+
+func _enter_morthis(error: Error) -> void:
+	if error == OK:
+		_start_chapter(MorthisChapter.ID)
+		return
+	_refresh_chapters()
+	_set_status(morthis_status, "Save error: %s  /  choose again to retry" % error_string(error), true)
+
+func _on_morthis_set_aside() -> void:
+	if not MorthisChapter.set_aside_unreadable_save():
+		_set_status(morthis_status, "The save could not be renamed", true)
+		return
+	_refresh_chapters()
+	morthis_continue_button.grab_focus()
 
 func _on_endless() -> void:
 	PlaytestSession.endless = true

@@ -251,6 +251,7 @@ func _ready() -> void:
 	results.menu_requested.connect(_to_menu)
 	results.retry_requested.connect(restart)
 	results.garden_requested.connect(_continue_to_garden)
+	results.morthis_requested.connect(_continue_to_morthis)
 	add_child(results)
 	if encounter != null and _campaign_route == null:
 		runner = AshEncounterRunner.new(encounter)
@@ -574,7 +575,7 @@ func _replay_or_restart() -> void:
 			CampaignBook.start(get_tree())
 		else:
 			hud.flash("SAVE FAILED  /  TRY REPLAY AGAIN", 3.0)
-			if CampaignBook.in_garden():
+			if CampaignBook.in_garden() or CampaignBook.in_morthis():
 				results.show_notice("SAVE FAILED  /  TRY REPLAY AGAIN")
 	else:
 		restart()
@@ -588,6 +589,17 @@ func _continue_to_garden() -> void:
 		results.show_notice("GARDEN SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
 		return
 	CampaignBook.chapter = GardenChapter.ID
+	CampaignBook.start(get_tree())
+
+## Garden Results: down into Morthis, the same way.
+func _continue_to_morthis() -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	var error := MorthisChapter.resume()
+	if error != OK:
+		results.show_notice("MORTHIS SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
+		return
+	CampaignBook.chapter = MorthisChapter.ID
 	CampaignBook.start(get_tree())
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
