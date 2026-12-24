@@ -1,5 +1,5 @@
 extends Node
-## AudioDirector (autoload "AudioDirector"): all sound effects + the generative requiem score.
+## AudioDirector (autoload "AudioDirector"): all sound effects + the requiem score.
 ##
 ## It touches no gameplay file. It watches the running scene from outside: connects to the
 ## player/enemy signals that exist and polls cheap state labels where no signal exists.
@@ -10,7 +10,7 @@ extends Node
 ##   AudioDirector.play("hit_flesh_heavy")        one-shot SFX by logical name (see SFX table)
 ##   AudioDirector.duck(6.0, 0.4, 1.0)            dip the music (db, hold s, release s)
 ##   AudioDirector.set_theme("menu"|"combat"|"") music theme (crossfades)
-##   AudioDirector.request_layers("calm"|"battle"|"elite")  combat intensity (beat-quantised)
+##   AudioDirector.request_layers("calm"|"battle"|"elite"|"boss")  combat intensity: rises at once, falls after a hold
 ##   AudioDirector.play_counts / play_log          what was triggered (used by tests)
 
 const SFX_DIR := "res://game/audio/sfx/"
@@ -25,17 +25,20 @@ const EXIT_DRAIN_MS := 100
 ## bank: wav basenames; db: base volume; pitch: random +-fraction; voices: max concurrent;
 ## gap: min ms between triggers; bus; duck: [db, hold_s, release_s]
 const SFX := {
-	"swing_light": {"bank": ["swing_light_1", "swing_light_2", "swing_light_3"], "db": -6.0, "pitch": 0.07, "voices": 2, "gap": 60},
-	"swing_heavy": {"bank": ["swing_heavy"], "db": -3.0, "pitch": 0.05, "voices": 2, "gap": 80},
-	"swing_finish": {"bank": ["swing_finish"], "db": -2.0, "pitch": 0.04, "voices": 2, "gap": 80},
-	"hit_flesh_light": {"bank": ["hit_flesh_light_1", "hit_flesh_light_2", "hit_flesh_light_3"], "db": -5.0, "pitch": 0.08, "voices": 3, "gap": 30},
-	"hit_flesh_heavy": {"bank": ["hit_flesh_heavy_1", "hit_flesh_heavy_2"], "db": -2.0, "pitch": 0.06, "voices": 2, "gap": 50, "duck": [3.0, 0.12, 0.5]},
-	"hit_armor": {"bank": ["hit_armor_1", "hit_armor_2"], "db": -5.0, "pitch": 0.06, "voices": 2, "gap": 40},
-	"hit_armor_heavy": {"bank": ["hit_armor_heavy"], "db": -3.0, "pitch": 0.05, "voices": 2, "gap": 60},
-	"hit_armored_clank": {"bank": ["hit_armored_clank"], "db": -4.0, "pitch": 0.05, "voices": 2, "gap": 40},
+	"swing_light": {"bank": ["swing_light_1", "swing_light_2", "swing_light_3", "swing_light_4"], "db": -6.0, "pitch": 0.07, "voices": 2, "gap": 60},
+	"swing_heavy": {"bank": ["swing_heavy_1", "swing_heavy_2", "swing_heavy_3"], "db": -3.0, "pitch": 0.05, "voices": 2, "gap": 80},
+	"swing_finish": {"bank": ["swing_finish_1", "swing_finish_2"], "db": -2.0, "pitch": 0.04, "voices": 2, "gap": 80},
+	"hit_flesh_light": {"bank": ["hit_flesh_light_1", "hit_flesh_light_2", "hit_flesh_light_3", "hit_flesh_light_4"], "db": -5.0, "pitch": 0.08, "voices": 3, "gap": 30},
+	"hit_flesh_heavy": {"bank": ["hit_flesh_heavy_1", "hit_flesh_heavy_2", "hit_flesh_heavy_3"], "db": -2.0, "pitch": 0.06, "voices": 2, "gap": 50, "duck": [3.0, 0.12, 0.5]},
+	"hit_armor": {"bank": ["hit_armor_1", "hit_armor_2", "hit_armor_3"], "db": -5.0, "pitch": 0.06, "voices": 2, "gap": 40},
+	"hit_armor_heavy": {"bank": ["hit_armor_heavy_1", "hit_armor_heavy_2"], "db": -3.0, "pitch": 0.05, "voices": 2, "gap": 60},
+	"hit_armored_clank": {"bank": ["hit_armored_clank_1", "hit_armored_clank_2"], "db": -4.0, "pitch": 0.05, "voices": 2, "gap": 40},
 	"perfect_guard": {"bank": ["perfect_guard"], "db": -1.0, "pitch": 0.01, "voices": 1, "gap": 120, "duck": [6.0, 0.35, 1.0]},
-	"guard_block": {"bank": ["guard_block_1", "guard_block_2"], "db": -3.0, "pitch": 0.06, "voices": 2, "gap": 60},
-	"dodge": {"bank": ["dodge"], "db": -8.0, "pitch": 0.06, "voices": 2, "gap": 80},
+	"guard_block": {"bank": ["guard_block_1", "guard_block_2", "guard_block_3"], "db": -3.0, "pitch": 0.06, "voices": 2, "gap": 60},
+	"dodge": {"bank": ["dodge_1", "dodge_2", "dodge_3"], "db": -8.0, "pitch": 0.06, "voices": 2, "gap": 80},
+	"bow_shot": {"bank": ["bow_shot_1", "bow_shot_2"], "db": -5.0, "pitch": 0.06, "voices": 2, "gap": 60},
+	"bow_draw": {"bank": ["bow_draw"], "db": -7.0, "pitch": 0.05, "voices": 1, "gap": 150},
+	"whip": {"bank": ["whip_1", "whip_2"], "db": -4.0, "pitch": 0.07, "voices": 2, "gap": 60},
 	"dash": {"bank": ["dash"], "db": -5.0, "pitch": 0.05, "voices": 1, "gap": 100},
 	"issen_draw": {"bank": ["issen_draw"], "db": -3.0, "pitch": 0.02, "voices": 1, "gap": 150, "duck": [4.0, 0.25, 0.6]},
 	"issen_ring": {"bank": ["issen_ring"], "db": -1.0, "pitch": 0.01, "voices": 1, "gap": 150, "duck": [9.0, 0.5, 1.4]},
@@ -43,10 +46,10 @@ const SFX := {
 	"unblockable_cue": {"bank": ["unblockable_cue"], "db": 0.0, "pitch": 0.0, "voices": 1, "gap": 300, "duck": [5.0, 0.9, 0.8]},
 	"unblockable_ping": {"bank": ["unblockable_ping"], "db": -3.0, "pitch": 0.0, "voices": 1, "gap": 200},
 	"posture_break": {"bank": ["posture_break"], "db": -1.0, "pitch": 0.02, "voices": 1, "gap": 300, "duck": [6.0, 0.4, 1.4]},
-	"enemy_death": {"bank": ["enemy_death_1", "enemy_death_2"], "db": -5.0, "pitch": 0.1, "voices": 3, "gap": 60},
-	"player_hurt": {"bank": ["player_hurt"], "db": -3.0, "pitch": 0.04, "voices": 1, "gap": 150, "duck": [4.0, 0.2, 0.8]},
+	"enemy_death": {"bank": ["enemy_death_1", "enemy_death_2", "enemy_death_3"], "db": -5.0, "pitch": 0.1, "voices": 3, "gap": 60},
+	"player_hurt": {"bank": ["player_hurt_1", "player_hurt_2", "player_hurt_3"], "db": -3.0, "pitch": 0.04, "voices": 1, "gap": 150, "duck": [4.0, 0.2, 0.8]},
 	"player_death": {"bank": ["player_death"], "db": -1.0, "pitch": 0.0, "voices": 1, "gap": 500},
-	"footstep": {"bank": ["footstep_1", "footstep_2", "footstep_3", "footstep_4"], "db": -13.0, "pitch": 0.1, "voices": 3, "gap": 100},
+	"footstep": {"bank": ["footstep_1", "footstep_2", "footstep_3", "footstep_4", "footstep_5", "footstep_6"], "db": -13.0, "pitch": 0.1, "voices": 3, "gap": 100},
 	"wave_start": {"bank": ["wave_start"], "db": -2.0, "pitch": 0.02, "voices": 1, "gap": 400, "duck": [4.0, 0.5, 1.0]},
 	"elite_arrival": {"bank": ["elite_arrival"], "db": -1.0, "pitch": 0.0, "voices": 1, "gap": 500, "duck": [6.0, 1.2, 1.5]},
 	"thread_cut": {"bank": ["thread_cut"], "db": -3.0, "pitch": 0.06, "voices": 3, "gap": 60},
@@ -60,24 +63,31 @@ const SFX := {
 	"dodge_empty": {"bank": ["dodge_empty"], "db": -9.0, "pitch": 0.03, "voices": 1, "gap": 120, "bus": "UI"},
 }
 
-## theme -> beat length + stems (name -> base db). All stems of a theme share one length.
+## Whole tracks (music/<name>.ogg, all about the same loudness) and their level on the Music bus.
+const TRACKS := {
+	"menu": -6.0, "calm": -6.0, "battle": -7.0, "elite": -6.0,
+	"boss_varkhan": -5.0, "boss_kagari": -6.0, "boss_morthis": -5.0,
+}
 const THEMES := {
-	"menu": {"beat": 60.0 / 54.0, "stems": {"menu_ambience": -8.0, "menu_melody": -4.0}},
-	"combat": {"beat": 0.6, "stems": {"combat_drone": -8.0, "combat_taiko": -7.0, "combat_shamisen": -9.0, "combat_elite": -8.0}},
+	"menu": ["menu"],
+	"combat": ["calm", "battle", "elite", "boss_varkhan", "boss_kagari", "boss_morthis"],
 }
-const LAYERS := {
-	"menu": {"menu_ambience": 1.0, "menu_melody": 1.0},
-	"calm": {"combat_drone": 1.0, "combat_shamisen": 0.3, "combat_taiko": 0.0, "combat_elite": 0.0},
-	"battle": {"combat_drone": 0.8, "combat_shamisen": 1.0, "combat_taiko": 1.0, "combat_elite": 0.0},
-	"elite": {"combat_drone": 0.8, "combat_shamisen": 1.0, "combat_taiko": 1.0, "combat_elite": 1.0},
-}
+## Combat modes from quiet to loud. A louder one takes over at once, a quieter one only after it has held.
+const LAYERS := ["calm", "battle", "elite", "boss"]
 const SILENT_DB := -80.0
+const RELEASE_MS := 6000
+const RISE_FADE := 1.6
+const FALL_FADE := 4.0
+## Boss scripts that carry no campaign_boss_id meta -> the boss's track.
+const BOSS_SCRIPTS := {"kagari_demon.gd": "kagari", "morthis.gd": "morthis"}
 
 var play_counts: Dictionary = {}
 var play_log: Array[String] = []
 const PLAY_LOG_LIMIT := 96
 var theme := ""
 var layer_mode := ""
+## Which boss the "boss" mode plays for: varkhan, kagari or morthis.
+var boss_id := "varkhan"
 var bound_player: Node = null
 var arena: Node = null
 var arena_kind := ""
@@ -89,14 +99,17 @@ var _pool_start: Dictionary = {}
 var _last_play: Dictionary = {}
 var _last_bank: Dictionary = {}
 var _delayed: Array = []
-var _stems: Dictionary = {}
-var _stem_tween: Dictionary = {}
+var _tracks: Dictionary = {}
+var _track_tween: Dictionary = {}
+## 0..1 fade position of each track, and where a faded-out track resumes.
+var _track_level: Dictionary = {}
+var _resume: Dictionary = {}
+var current_track := ""
 var _sting: AudioStreamPlayer
 var _duck_tween: Tween
 var _scene: Node
 var _pending_mode := ""
 var _pending_since := 0
-var _last_beat := -1
 var _lowpass := AshAudioMixer.LOWPASS_OPEN
 var _enemies: Dictionary = {}
 var _last_wave := 0
@@ -125,7 +138,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	var players: Array[AudioStreamPlayer] = _pool.duplicate()
 	players.append(_sting)
-	players.append_array(_stems.values())
+	players.append_array(_tracks.values())
 	for player in players:
 		player.stop()
 		player.stream = null
@@ -136,10 +149,10 @@ func _preload_all() -> void:
 		for base in SFX[key]["bank"]:
 			_load_stream(SFX_DIR + String(base) + ".wav")
 	for key in ["sting_death", "sting_clear"]:
-		_load_stream(MUSIC_DIR + key + ".wav")
-	for th in THEMES:
-		for stem in THEMES[th]["stems"]:
-			_load_stream(MUSIC_DIR + String(stem) + ".wav", true)
+		_load_stream(MUSIC_DIR + key + ".ogg")
+	# Ogg streams keep the compressed file and decode while playing.
+	for track in TRACKS:
+		_load_stream(MUSIC_DIR + String(track) + ".ogg", true)
 
 func _load_stream(path: String, looped: bool = false) -> AudioStream:
 	if _streams.has(path):
@@ -149,14 +162,8 @@ func _load_stream(path: String, looped: bool = false) -> AudioStream:
 		stream = load(path) as AudioStream
 	if stream == null:
 		push_warning("AudioDirector: missing audio %s (run the Godot import)" % path)
-	elif looped and stream is AudioStreamWAV:
-		var wav := stream as AudioStreamWAV
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
-		var frames := int(round(wav.get_length() * float(wav.mix_rate)))
-		if wav.format == AudioStreamWAV.FORMAT_16_BITS:
-			frames = wav.data.size() / (4 if wav.stereo else 2)
-		wav.loop_end = frames
+	elif looped and stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
 	_streams[path] = stream
 	return stream
 
@@ -275,29 +282,58 @@ func set_theme(new_theme: String, fade: float = 1.6) -> void:
 		return
 	theme = new_theme
 	layer_mode = ""
+	current_track = ""
 	_pending_mode = ""
-	var keep: Dictionary = THEMES[new_theme]["stems"] if THEMES.has(new_theme) else {}
-	for stem in _stems.keys():
-		if not keep.has(stem):
-			_fade_stem(stem, SILENT_DB, fade, true)
-	if not THEMES.has(new_theme):
-		return
-	for stem in keep:
-		var player := _stem_player(stem)
-		if player == null:
-			continue
-		_kill_stem_tween(stem)
-		player.volume_db = SILENT_DB
-		if not player.playing:
-			player.play()
-	# Start every stem in the same frame so the loops stay phase-locked.
-	_last_beat = -1
-	request_layers("menu" if new_theme == "menu" else "calm", true, fade)
+	_resume.clear()
+	var keep: Array = THEMES.get(new_theme, [])
+	for track in _tracks:
+		if not keep.has(track):
+			_fade_track(track, 0.0, fade)
+	if THEMES.has(new_theme):
+		request_layers("menu" if new_theme == "menu" else "calm", true, fade)
 
-func _stem_player(stem: String) -> AudioStreamPlayer:
-	if _stems.has(stem):
-		return _stems[stem]
-	var stream := _streams.get(MUSIC_DIR + stem + ".wav") as AudioStream
+## Combat intensity of the running theme. The same request every frame is fine.
+func request_layers(mode: String, immediate: bool = false, fade: float = -1.0) -> void:
+	if not THEMES.has(theme) or not (mode == "menu" or LAYERS.has(mode)):
+		return
+	if mode == layer_mode and not immediate:
+		_pending_mode = ""
+		if _track_of(mode) != current_track:  # another boss
+			_apply_layers(mode)
+		return
+	if immediate or LAYERS.find(mode) > LAYERS.find(layer_mode):
+		_apply_layers(mode, fade)
+	elif mode != _pending_mode:
+		_pending_mode = mode
+		_pending_since = Time.get_ticks_msec()
+
+func _track_of(mode: String) -> String:
+	return "boss_" + boss_id if mode == "boss" else mode
+
+func _apply_layers(mode: String, fade: float = -1.0) -> void:
+	var rising := LAYERS.find(mode) > LAYERS.find(layer_mode)
+	layer_mode = mode
+	_pending_mode = ""
+	var track := _track_of(mode)
+	if track == current_track:
+		return
+	var duration := fade if fade >= 0.0 else (RISE_FADE if rising else FALL_FADE)
+	if current_track != "":
+		_fade_track(current_track, 0.0, duration)
+	current_track = track
+	var player := _track_player(track)
+	if player == null:
+		return
+	if not player.playing:
+		_set_track_level(0.0, track)
+		# A boss theme starts from its opening; the others carry on where they were left.
+		player.play(0.0 if mode == "boss" else float(_resume.get(track, 0.0)))
+	_fade_track(track, 1.0, duration)
+
+func _track_player(track: String) -> AudioStreamPlayer:
+	if _tracks.has(track):
+		return _tracks[track]
+	var stream := _streams.get(MUSIC_DIR + track + ".ogg") as AudioStream
 	if stream == null:
 		return null
 	var p := AudioStreamPlayer.new()
@@ -305,81 +341,36 @@ func _stem_player(stem: String) -> AudioStreamPlayer:
 	p.bus = AshAudioMixer.MUSIC
 	p.volume_db = SILENT_DB
 	add_child(p)
-	_stems[stem] = p
+	_tracks[track] = p
 	return p
 
-func _kill_stem_tween(stem: String) -> void:
-	var tw: Tween = _stem_tween.get(stem)
-	if tw != null and tw.is_valid():
-		tw.kill()
+## Equal-power curve, so two tracks crossing keep about the same loudness.
+func _set_track_level(level: float, track: String) -> void:
+	_track_level[track] = level
+	var player: AudioStreamPlayer = _tracks[track]
+	player.volume_db = maxf(SILENT_DB, float(TRACKS[track]) + linear_to_db(sin(level * PI * 0.5)))
 
-func _fade_stem(stem: String, to_db: float, duration: float, stop_after: bool) -> void:
-	var player: AudioStreamPlayer = _stems.get(stem)
-	if player == null:
+func _fade_track(track: String, to: float, duration: float) -> void:
+	var player: AudioStreamPlayer = _tracks.get(track)
+	if player == null or not player.playing:
 		return
-	_kill_stem_tween(stem)
+	var old: Tween = _track_tween.get(track)
+	if old != null and old.is_valid():
+		old.kill()
 	var tw := create_tween().set_ignore_time_scale(true)
-	tw.tween_property(player, "volume_db", to_db, maxf(duration, 0.01)).set_trans(Tween.TRANS_SINE)
-	if stop_after:
+	tw.tween_method(_set_track_level.bind(track), float(_track_level.get(track, 0.0)), to, maxf(duration, 0.01))
+	if to <= 0.0:
 		tw.tween_callback(func() -> void:
-			if player.volume_db <= SILENT_DB + 1.0 and not _theme_has_stem(stem):
-				player.stop())
-	_stem_tween[stem] = tw
+			_resume[track] = player.get_playback_position()
+			player.stop())
+	_track_tween[track] = tw
 
-func _theme_has_stem(stem: String) -> bool:
-	return THEMES.has(theme) and THEMES[theme]["stems"].has(stem)
-
-## Combat intensity. Changes land on the next beat of the running score and fade over two beats.
-func request_layers(mode: String, immediate: bool = false, fade: float = -1.0) -> void:
-	if not LAYERS.has(mode) or (mode == layer_mode and not immediate):
-		return
-	if immediate or not _any_stem_playing():
-		_apply_layers(mode, fade)
-		return
-	_pending_mode = mode
-	_pending_since = Time.get_ticks_msec()
-
-func _any_stem_playing() -> bool:
-	for stem in _stems:
-		if (_stems[stem] as AudioStreamPlayer).playing and _theme_has_stem(stem):
-			return true
-	return false
-
-func _apply_layers(mode: String, fade: float = -1.0) -> void:
-	layer_mode = mode
-	_pending_mode = ""
-	if not THEMES.has(theme):
-		return
-	var beat := float(THEMES[theme]["beat"])
-	var duration := fade if fade >= 0.0 else beat * 2.0
-	var levels: Dictionary = LAYERS[mode]
-	for stem in THEMES[theme]["stems"]:
-		var level := float(levels.get(stem, 0.0))
-		var db := SILENT_DB if level <= 0.001 else float(THEMES[theme]["stems"][stem]) + linear_to_db(level)
-		_fade_stem(stem, db, duration, false)
-
-func _tick_beats() -> void:
-	if _pending_mode == "" or not THEMES.has(theme):
-		return
-	var ref: AudioStreamPlayer = null
-	for stem in THEMES[theme]["stems"]:
-		var p: AudioStreamPlayer = _stems.get(stem)
-		if p != null and p.playing:
-			ref = p
-			break
-	var failsafe := Time.get_ticks_msec() - _pending_since > 2500
-	if ref == null or failsafe:
+func _tick_music() -> void:
+	if _pending_mode != "" and Time.get_ticks_msec() - _pending_since >= RELEASE_MS:
 		_apply_layers(_pending_mode)
-		return
-	var beat := float(THEMES[theme]["beat"])
-	var pos := ref.get_playback_position() + AudioServer.get_time_since_last_mix()
-	var idx := int(pos / beat)
-	if _last_beat != -1 and idx != _last_beat:
-		_apply_layers(_pending_mode)
-	_last_beat = idx
 
 func play_sting(sting_name: String, db: float = -3.0) -> void:
-	var stream := _streams.get(MUSIC_DIR + sting_name + ".wav") as AudioStream
+	var stream := _streams.get(MUSIC_DIR + sting_name + ".ogg") as AudioStream
 	if stream == null:
 		return
 	_sting.stream = stream
@@ -398,7 +389,7 @@ func _log_play(entry: String) -> void:
 
 func _process(delta: float) -> void:
 	_update_slowmo_filter(delta)
-	_tick_beats()
+	_tick_music()
 	if not _delayed.is_empty():
 		var now := Time.get_ticks_msec()
 		for i in range(_delayed.size() - 1, -1, -1):
@@ -429,6 +420,8 @@ func _on_scene_changed(scene: Node) -> void:
 		arena_kind = "arena"
 		_last_wave = 0
 		_prev_enemy_count = 0
+		if layer_mode == "boss":
+			request_layers("calm", true)
 		set_theme("combat")
 	elif script != null and script.resource_path.ends_with("main_menu.gd"):
 		arena_kind = "menu"
@@ -466,13 +459,28 @@ func _update_music_mode(enemies: Array, dead: bool) -> void:
 	if not enemies.is_empty():
 		mode = "battle"
 		for e in enemies:
-			if is_instance_valid(e) and (e as Object).has_method("is_broken") and not bool(e.is_dead()):
-				mode = "elite"
+			if not is_instance_valid(e) or not (e as Object).has_method("is_dead") or bool(e.is_dead()):
+				continue
+			var boss := _boss_of(e)
+			if boss != "":
+				boss_id = boss
+				mode = "boss"
 				break
+			if (e as Object).has_method("is_broken"):
+				mode = "elite"
 	if enemies.is_empty() and _prev_enemy_count > 0 and not bool(arena.get("training")) and _scene_time > 1.0:
 		play_sting("sting_clear")
+		duck(5.0, 2.5, 1.5)
 	_prev_enemy_count = enemies.size()
 	request_layers(mode)
+
+## "" for an ordinary enemy, else whose theme this enemy brings.
+func _boss_of(e: Object) -> String:
+	if e.has_meta(&"campaign_boss_id"):
+		var id := String(e.get_meta(&"campaign_boss_id"))
+		return id if TRACKS.has("boss_" + id) else "varkhan"
+	var script := e.get_script() as Script
+	return String(BOSS_SCRIPTS.get(script.resource_path.get_file(), "")) if script != null else ""
 
 func _bind_player(player: Node) -> void:
 	bound_player = player
@@ -533,6 +541,13 @@ func _poll_player(delta: float) -> void:
 func _on_player_action(action_id: String) -> void:
 	if action_id.contains("dash"):
 		play("dash")
+	elif action_id.begins_with("bow_"):
+		if action_id.ends_with("_draw"):
+			play("bow_draw")
+		else:
+			play_delayed("bow_shot", 0.08)
+	elif action_id.begins_with("chain_whip_"):
+		play_delayed("whip", 0.05)
 	elif action_id.contains("finish"):
 		play_delayed("swing_finish", 0.08)
 	elif action_id.contains("heavy"):

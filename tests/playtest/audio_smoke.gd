@@ -27,9 +27,13 @@ func _run() -> void:
 	_check(ad.missing_stream_count() == 0, "all streams load (loaded=%d missing=%d)" % [ad.loaded_stream_count(), ad.missing_stream_count()])
 	for bus_name in ["Master", "Music", "SFX", "UI"]:
 		_check(AudioServer.get_bus_index(bus_name) != -1, "bus " + bus_name)
-	# looped stems really loop
-	var stem := load("res://game/audio/music/combat_taiko.wav") as AudioStreamWAV
-	_check(stem != null and stem.loop_mode == AudioStreamWAV.LOOP_FORWARD and stem.loop_end > 100000, "music stems loop")
+	# every music track streams from Ogg and loops
+	var looping := 0
+	for track in ad.TRACKS:
+		var ogg := load("res://game/audio/music/%s.ogg" % track) as AudioStreamOggVorbis
+		if ogg != null and ogg.loop and ogg.get_length() > 60.0:
+			looping += 1
+	_check(looping == ad.TRACKS.size(), "music tracks loop (%d of %d)" % [looping, ad.TRACKS.size()])
 
 	# settings
 	AudioSettings.set_music(0.35)
@@ -56,11 +60,7 @@ func _run() -> void:
 	for i in 4:
 		await process_frame
 	_check(ad.theme == "menu", "menu theme starts (%s)" % ad.theme)
-	var menu_playing := 0
-	for s in ["menu_ambience", "menu_melody"]:
-		if ad._stems.has(s) and (ad._stems[s] as AudioStreamPlayer).playing:
-			menu_playing += 1
-	_check(menu_playing == 2, "menu stems playing")
+	_check(ad.current_track == "menu" and (ad._tracks["menu"] as AudioStreamPlayer).playing, "menu track playing")
 	var hover_btn: Button = menu.play_button
 	hover_btn.set_meta("_ad_born", 0)
 	var hover_before: int = ad.play_counts.get("ui_hover", 0)
@@ -87,11 +87,7 @@ func _run() -> void:
 	_check(ad.bound_player == arena.player and arena.player != null, "director bound the player")
 	_check(int(ad.play_counts.get("wave_start", 0)) >= 1, "wave_start fired")
 	_check(ad.layer_mode == "battle", "battle layers during wave (%s)" % ad.layer_mode)
-	var combat_playing := 0
-	for s in ["combat_drone", "combat_taiko", "combat_shamisen", "combat_elite"]:
-		if ad._stems.has(s) and (ad._stems[s] as AudioStreamPlayer).playing:
-			combat_playing += 1
-	_check(combat_playing == 4, "all combat stems running in sync")
+	_check(ad.current_track == "battle" and (ad._tracks["battle"] as AudioStreamPlayer).playing, "battle track playing (%s)" % ad.current_track)
 
 	var player: Node = arena.player
 	var n_hurt: int = ad.play_counts.get("player_hurt", 0)
@@ -139,7 +135,25 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		_check(int(ad.play_counts.get("posture_break", 0)) >= 1, "posture break gong")
-		_check(ad.layer_mode == "elite" or ad._pending_mode == "elite", "elite layer requested")
+		_check(ad.layer_mode == "elite" and ad.current_track == "elite", "elite track takes over (%s)" % ad.layer_mode)
+		# a quieter request waits out the hold, so the score does not flip-flop
+		ad.request_layers("calm")
+		_check(ad.layer_mode == "elite" and ad._pending_mode == "calm", "a drop in intensity is held")
+		ad.request_layers("elite")
+		_check(ad._pending_mode == "", "the hold is cancelled when the fight picks up again")
+		ad.request_layers("calm")
+		ad._pending_since -= ad.RELEASE_MS
+		ad._tick_music()
+		_check(ad.layer_mode == "calm" and ad.current_track == "calm", "after the hold the score settles (%s)" % ad.current_track)
+		# a boss brings its own theme at once
+		elite.set_meta(&"campaign_boss_id", &"varkhan")
+		await process_frame
+		await process_frame
+		_check(ad.layer_mode == "boss" and ad.current_track == "boss_varkhan", "boss theme (%s)" % ad.current_track)
+		for boss: Array in [["garden/boss/kagari_demon", "kagari"], ["morthis/boss/morthis", "morthis"]]:
+			var body := (load("res://game/campaign/%s.tscn" % boss[0]) as PackedScene).instantiate()
+			_check(ad._boss_of(body) == boss[1] and body.has_method("is_dead"), "%s is heard as a boss" % boss[1])
+			body.free()
 	# death
 	player.set("_dead", true)
 	player.died.emit()
