@@ -13,6 +13,8 @@ var pattern: Array = ["J", "J", "K"]
 ## "nearest" or "holder".
 var priority := "nearest"
 var defend := true
+## Never presses attack inside a cue window, so it cannot Issen by accident.
+var no_issen := false
 var damage_taken := 0.0
 var hits_taken := 0
 var _step := 0
@@ -89,7 +91,7 @@ func step() -> void:
 		steer(to)
 		return
 	steer(Vector3.ZERO)
-	if _wait > 0:
+	if _wait > 0 or (no_issen and (_in_cue() or bool(room.player.get_feedback_state().get("issen_ready", false)))):
 		return
 	if player.is_neutral():
 		_step = 0
@@ -99,6 +101,12 @@ func step() -> void:
 	key.call(KEY_J if press == "J" else KEY_K, false)
 	_step += 1
 	_wait = 14 if _step % pattern.size() != 0 else 30
+
+func _in_cue() -> bool:
+	for body: Node in room.enemies:
+		if is_instance_valid(body) and body.has_method("get_threat") and bool(body.get_threat().get("in_cue", false)):
+			return true
+	return false
 
 ## Guards a blow about to land, facing it. True while the guard is up.
 func _answer(foot: Vector3) -> bool:

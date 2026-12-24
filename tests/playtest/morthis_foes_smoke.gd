@@ -70,7 +70,8 @@ func _fresh(kind := "puppet", at := Vector3(0, 0, -5)) -> Node3D:
 	await _frames(2)
 	_room.place_player(Vector3(0, 0, 8))
 	var body: Node3D = _room.spawn(kind, at)
-	body.practice_dummy = true
+	if kind != "holder":
+		body.practice_dummy = true
 	await _frames(2)
 	return body
 
@@ -189,7 +190,7 @@ func _issen() -> void:
 		_player.motor.facing = Vector3.FORWARD
 		await physics_frame
 		waited += 1
-	_tap(KEY_J)
+	_tap(KEY_F) # True Issen is the dodge button inside the cue
 	await _frames(40)
 	_check(body.is_dead() and not body.has_meta(AshBurster.SELF_BURST), "a True Issen cuts the string (%d)" % waited)
 
@@ -235,6 +236,7 @@ func _light_only() -> void:
 	_room.spawn("puppet", Vector3(2, 0, -1))
 	var bot := Bot.new(_room, _key)
 	bot.pattern = ["J", "J", "J"]
+	bot.no_issen = true
 	for i in 3600:
 		bot.step()
 		await physics_frame
@@ -247,8 +249,20 @@ func _light_only() -> void:
 		deaths += int(line.contains(" died "))
 	_check(deaths == 0 and _room.enemies.size() == 2 and falls >= 4, "60 s of light hits ends nothing (%d falls, %d deaths)" % [falls, deaths])
 
+## A new room, so the pool hands out its bodies in the same order.
+func _new_room() -> void:
+	_room.queue_free()
+	await _frames(2)
+	_room = ROOM.instantiate() as Node3D
+	_room.demo = false
+	root.add_child(_room)
+	current_scene = _room
+	_player = _room.player
+	input_target = _player
+	await _frames(5)
+
 func _fight() -> PackedStringArray:
-	_room.clear()
+	await _new_room()
 	await _frames(2)
 	_room.place_player(Vector3(0, 0, 6))
 	_player.motor.facing = Vector3.FORWARD
@@ -276,5 +290,5 @@ func _same_seed() -> void:
 	var second := await _fight()
 	_check(first.size() > 5 and first == second, "one seed, one log (%d and %d lines)" % [first.size(), second.size()])
 	if first != second:
-		print(first)
-		print(second)
+		for i in maxi(first.size(), second.size()):
+			print(first[i] if i < first.size() else "-", " | ", second[i] if i < second.size() else "-")

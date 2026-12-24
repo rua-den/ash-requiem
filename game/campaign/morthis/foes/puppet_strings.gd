@@ -235,6 +235,7 @@ func reset() -> void:
 	body.enabled = true
 	body.remove_meta(AshBurster.SELF_BURST)
 	body.remove_meta(SUMMON_META)
+	body.remove_meta(&"veyr_ground") # whoever spawns it sets its floor again; a stale one would hang it in the air
 	if body._look.bar != null:
 		body._look.bar.visible = true
 	if thread != null:
