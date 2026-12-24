@@ -127,6 +127,8 @@
  "morthis_book_smoke": 4,
  "morthis_route_smoke": 10,
  "morthis_place_smoke": 3,
+ "morthis_boss_smoke": 9,
+ "morthis_foes_smoke": 13,
  "move_blocked_smoke": 12,
  "options_smoke": 14,
  "orphan_leak_smoke": 5,

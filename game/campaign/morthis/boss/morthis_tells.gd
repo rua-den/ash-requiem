@@ -1,0 +1,116 @@
+extends Node3D
+## Morthis' warnings on the floor, in the Garden's colours: solid red is damage. The same shapes answer the hit test
+## (`contains`), so what is drawn is what hurts. Presentation apart from that.
+
+const LINGER := 0.18
+
+var _lanes: Array = [] # [from, direction]
+var _half := 0.0
+var _length := 0.0
+var _ring_at := Vector3.ZERO
+var _ring := 0.0
+var _root: Node3D
+var _fills: Array[Node3D] = []
+var _fill_mats: Array[StandardMaterial3D] = []
+var _linger := 0.0
+
+func _ready() -> void:
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+
+func clear() -> void:
+	_lanes.clear()
+	_ring = 0.0
+	_drop()
+
+func _drop() -> void:
+	_fills.clear()
+	_fill_mats.clear()
+	_linger = 0.0
+	if _root != null:
+		_root.queue_free()
+		_root = null
+
+func _fresh() -> void:
+	clear()
+	_root = Node3D.new()
+	add_child(_root)
+
+func _mat(color: Color, priority: int) -> StandardMaterial3D:
+	return AshGardenShape.material(color, priority)
+
+func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, length: float) -> void:
+	_fresh()
+	_half = half
+	_length = length
+	var look := AshGardenShape.LOOK
+	var side := aim.cross(Vector3.UP).normalized()
+	for offset in [-spacing, 0.0, spacing]:
+		var from: Vector3 = origin + side * offset
+		_lanes.append([from, aim])
+		var fill_mat := _mat(Color(look.damage, look.warn_fill_alpha_from), 2)
+		var lane := AshGardenShape.lane(length, half, _mat(Color(look.damage, look.warn_fill_alpha_from), 1))
+		AshGardenShape.add_lane_border(lane, half, look.outline_width_m, _mat(look.damage, 3), "Edge", 0.005)
+		AshGardenShape.add_lane_border(lane, half, look.hazard_rim_width_m, _mat(look.hazard_rim, 4), "Rim", 0.01)
+		AshGardenShape.set_lane_length(lane, length)
+		var fill := AshGardenShape.lane(length, half, fill_mat)
+		for node: Node3D in [lane, fill]:
+			_root.add_child(node)
+			node.position = from + Vector3.UP * (0.05 if node == lane else 0.055)
+			node.rotation.y = AshGardenShape.yaw_of(aim)
+		AshGardenShape.set_lane_length(fill, 0.001)
+		_fills.append(fill)
+		_fill_mats.append(fill_mat)
+
+func show_ring(center: Vector3, radius: float) -> void:
+	_fresh()
+	_ring = radius
+	_ring_at = center
+	var look := AshGardenShape.LOOK
+	var parts := [[0.0, radius, Color(look.damage, look.warn_fill_alpha_from), 1, 0.05],
+		[radius - look.outline_width_m, radius, look.damage, 3, 0.055],
+		[radius - look.hazard_rim_width_m, radius, look.hazard_rim, 4, 0.06]]
+	for p: Array in parts:
+		var mesh := AshGardenShape.instance(AshGardenShape.band_mesh(p[0], p[1], 0.0, 360.0), _mat(p[2], p[3]))
+		_root.add_child(mesh)
+		mesh.position = center + Vector3.UP * float(p[4])
+	var fill_mat := _mat(Color(look.damage, look.warn_fill_alpha_from), 2)
+	var fill := AshGardenShape.instance(AshGardenShape.band_mesh(0.0, radius, 0.0, 360.0), fill_mat)
+	_root.add_child(fill)
+	fill.position = center + Vector3.UP * 0.052
+	fill.scale = Vector3(0.001, 1.0, 0.001)
+	_fills.append(fill)
+	_fill_mats.append(fill_mat)
+
+## The fill runs out from his end: full means now.
+func fill(progress: float) -> void:
+	var p := clampf(progress, 0.001, 1.0)
+	var look := AshGardenShape.LOOK
+	for i in _fills.size():
+		if _ring > 0.0:
+			_fills[i].scale = Vector3(p, 1.0, p)
+		else:
+			AshGardenShape.set_lane_length(_fills[i], _length * p)
+		_fill_mats[i].albedo_color.a = lerpf(look.warn_fill_alpha_from, look.warn_fill_alpha_to, p)
+
+## One flash, then gone.
+func strike() -> void:
+	for mat in _fill_mats:
+		mat.albedo_color.a = AshGardenShape.LOOK.strike_fill_alpha
+	_linger = LINGER
+
+func contains(point: Vector3) -> bool:
+	if _ring > 0.0:
+		return Vector2(point.x - _ring_at.x, point.z - _ring_at.z).length() <= _ring
+	for lane: Array in _lanes:
+		var from := AshGardenShape.flat(lane[0])
+		var to := from + AshGardenShape.flat(lane[1]) * _length
+		if AshGardenShape.distance_to_segment(AshGardenShape.flat(point), from, to) <= _half:
+			return true
+	return false
+
+func _process(delta: float) -> void:
+	if _linger > 0.0:
+		_linger -= delta
+		if _linger <= 0.0:
+			_drop()
