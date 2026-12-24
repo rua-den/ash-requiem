@@ -15,6 +15,7 @@ const BODY := preload("res://game/campaign/garden/boss/kagari_body.tscn")
 const TUNING := preload("res://game/campaign/morthis/companion/companion_tuning.tres")
 const ACTION := &"character_ability"
 const EDGE_WINDOW_TICKS := 8
+const BODY_HEIGHT := 0.9
 ## A body in one of these states is left as it is: already helpless, in the air, or gone.
 const LEAVE_STATES: Array[String] = ["stagger", "hitstun", "airborne", "getup", "dead"]
 const WORLD_MASK := 1
@@ -26,6 +27,8 @@ const LOOSE_TICKS := 14.0
 const SIGN_TICKS := 40.0
 const THREAD_TICKS := 20.0
 const GOLD := Color(1.0, 0.76, 0.24)
+## Reads on a pale floor where ivory does not.
+const AMBER := Color(0.95, 0.68, 0.08)
 const IVORY := Color(1.0, 0.95, 0.78)
 const UMBER := Color(0.16, 0.1, 0.02)
 
@@ -74,7 +77,9 @@ func _ready() -> void:
 	_body = BODY.instantiate() as AshGardenKagariBody
 	add_child(_body)
 	_body.set_demon(false)
+	_body.position.y = BODY_HEIGHT  # the rig hangs its feet this far under its origin
 	_build_look()
+	_light_her_edge()
 
 func _exit_tree() -> void:
 	_drop_zone()
@@ -500,6 +505,16 @@ func _arrow_node() -> Node3D:
 
 # ---- presentation ------------------------------------------------------------
 
+## An ivory-gold edge on her, the demon's rim in her own colour: her dark clothes keep a silhouette on a dark floor.
+func _light_her_edge() -> void:
+	var rim := ShaderMaterial.new()
+	rim.shader = AshGardenKagariBody.RIM_SHADER
+	rim.set_shader_parameter(&"rim_color", GOLD)
+	rim.set_shader_parameter(&"power", 2.2)
+	rim.set_shader_parameter(&"strength", 1.1)
+	for mesh: Node in _body.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_overlay = rim
+
 func _build_look() -> void:
 	_fx = Node3D.new()
 	_fx.name = "Fx"
@@ -507,8 +522,10 @@ func _build_look() -> void:
 	_fx.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_fx)
 	_ring_track = _flat_part(AshGardenShape.band_mesh(0.52, 0.72, 0.0, 360.0), Color(UMBER, 0.75), 2)
+	_ring_track.add_child(AshGardenShape.instance(AshGardenShape.band_mesh(0.72, 0.76, 0.0, 360.0),
+		AshGardenShape.material(Color(GOLD, 0.8), 3)))
 	_ring_fill = _flat_part(AshGardenShape.band_mesh(0.56, 0.68, 0.0, 360.0), GOLD, 3)
-	_countdown = _flat_part(AshGardenShape.band_mesh(4.3, 4.4, 0.0, 360.0), IVORY, 4)
+	_countdown = _flat_part(AshGardenShape.band_mesh(4.3, 4.4, 0.0, 360.0), AMBER, 4)
 	_mark_mesh = AshGardenShape.band_mesh(0.55, 0.68, 0.0, 360.0)
 	var strip := BoxMesh.new()
 	strip.size = Vector3(0.09, 0.09, 1.0)
@@ -595,7 +612,7 @@ func _present_zone() -> void:
 			if _held.has(foe) or (foe is AshElite and not _ignores(foe) and _inside(foe.global_position)):
 				at.append(Vector3(foe.global_position.x, _floor_of(foe) + 0.06, foe.global_position.z))
 	while _marks.size() < at.size():
-		_marks.append(_flat_part(_mark_mesh, IVORY, 5))
+		_marks.append(_flat_part(_mark_mesh, AMBER, 5))
 	for i in _marks.size():
 		_marks[i].visible = i < at.size()
 		if i < at.size():
