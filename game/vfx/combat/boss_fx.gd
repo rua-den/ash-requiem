@@ -11,13 +11,13 @@ const GOLD := Color(1.0, 0.8, 0.34)
 const LIGHT := Color(1.0, 0.96, 0.82)
 ## The brush colours of a hot iron edge and of her light.
 const FORGE := {&"edge": WHITE_HOT, &"ink": Color(0.05, 0.035, 0.035), &"bleed": Color(0.75, 0.24, 0.02), &"boost": 1.6, &"ink_width": 1.35}
-const TIME := {&"edge": LIGHT, &"ink": Color(0.42, 0.26, 0.04), &"bleed": Color(0.95, 0.66, 0.14), &"boost": 1.6, &"ink_width": 0.8, &"weight": 1.5}
+const TIME := {&"edge": LIGHT, &"ink": Color(0.42, 0.26, 0.04), &"bleed": Color(0.95, 0.66, 0.14), &"boost": 1.6, &"ink_width": 0.8, &"weight": 1.1}
 
 # ---- Varkhan ---------------------------------------------------------------
 
 ## The blade comes down on stone: a cleft of hot iron at `at` (floor).
 static func cleave(pool: AshFxPool, at: Vector3, forward: Vector3, heavy: bool) -> void:
-	pool.stroke(at + Vector3(0, 1.3, 0), PI * 0.5 + 0.22, 4.6 if heavy else 3.6, 0.95 if heavy else 0.65, 0.28, 0.0, FORGE)
+	pool.stroke(at + Vector3(0, 0.7, 0), PI * 0.5 + 0.5, 3.0 if heavy else 2.3, 0.75 if heavy else 0.55, 0.24, 0.0, FORGE)
 	_impact(pool, at, 2.3 if heavy else 1.5, forward)
 
 ## His rush ends in the floor.
@@ -37,7 +37,7 @@ static func bell(pool: AshFxPool, at: Vector3, radius: float) -> void:
 
 ## The foundry slam: the floor splits along the middle of the fan and the forge breathes out of it.
 static func slam(pool: AshFxPool, at: Vector3, heading: Vector3, reach: float) -> void:
-	pool.stroke(at + heading * 1.6 + Vector3(0, 1.7, 0), PI * 0.5 - 0.15, 6.0, 1.4, 0.34, 0.0, FORGE)
+	pool.stroke(at + heading * 2.4 + Vector3(0, 0.8, 0), PI * 0.5 - 0.45, 3.2, 1.0, 0.26, 0.0, FORGE)
 	for k in 3:
 		var p := at + heading * reach * (0.25 + 0.27 * k)
 		pool.crack(p, 1.4 + 0.35 * k, 1.8)
@@ -49,7 +49,7 @@ static func slam(pool: AshFxPool, at: Vector3, heading: Vector3, reach: float) -
 static func forge_channel(pool: AshFxPool, centre: Vector3, along: Vector3, length: float) -> void:
 	for k in 3:
 		var p := centre + along * length * (k - 1) * 0.3
-		pool.stroke(p + Vector3(0, 1.7, 0), -PI * 0.5 + 0.08 * (k - 1), 3.8, 0.55, 0.3, 0.04 * k, FORGE)
+		pool.stroke(p + Vector3(0, 0.9, 0), -PI * 0.5 + 0.25 * (k - 1), 2.0, 0.5, 0.24, 0.04 * k, FORGE)
 		pool.crack(p, 1.3, 1.2)
 		pool.burst(&"needles", p + Vector3(0, 0.2, 0), Vector3.UP, 55.0, 10.0, HOT)
 		pool.burst(&"motes", p + Vector3(0, 0.2, 0), Vector3.UP, 25.0, 4.0, WHITE_HOT)

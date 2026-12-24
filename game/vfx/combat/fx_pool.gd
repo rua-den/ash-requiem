@@ -238,7 +238,7 @@ static func _shape(key: StringName) -> Mesh:
 			b.material = _unshaded(false, false)
 			m = b
 		&"motes": m = AshCinderFxLib.ember_mesh(0.16)
-		&"frozen": m = _sliver(0.13, 0.26, true, true)
+		&"frozen": m = _sliver(0.06, 0.24, true, true)
 	_meshes[key] = m
 	return m
 
