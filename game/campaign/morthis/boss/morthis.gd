@@ -95,7 +95,7 @@ func _ready() -> void:
 	add_child(tells)
 	telegraph = AshAttackTelegraph.new()
 	telegraph.name = "Telegraph"
-	telegraph.mark_height = 5.6
+	telegraph.mark_height = 6.1
 	add_child(telegraph)
 	_bar = AshEnemyBar.new()
 	_bar.name = "HealthBar"

@@ -4,6 +4,8 @@ extends SkeletonModifier3D
 
 var bends: Dictionary = {}
 var weight := 1.0
+## Radians about the rig's forward axis, to hold an arm out from the side.
+var spreads: Dictionary = {}
 
 func _process_modification() -> void:
 	var skeleton := get_skeleton()
@@ -15,4 +17,11 @@ func _process_modification() -> void:
 			continue
 		var pose := skeleton.get_bone_global_pose(bone)
 		pose.basis = Basis(Vector3.RIGHT, float(bends[bone_name]) * weight) * pose.basis
+		skeleton.set_bone_global_pose(bone, pose)
+	for bone_name: String in spreads:
+		var bone := skeleton.find_bone(bone_name)
+		if bone < 0:
+			continue
+		var pose := skeleton.get_bone_global_pose(bone)
+		pose.basis = Basis(Vector3.BACK, float(spreads[bone_name]) * weight) * pose.basis
 		skeleton.set_bone_global_pose(bone, pose)
