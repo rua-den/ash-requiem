@@ -234,13 +234,22 @@ func _hold_foes() -> void:
 			continue
 		foe.call("stagger", maxf(left, 0.0))
 		_held[foe] = int(foe.get("stable_id"))
+		_show_held(foe, true)
 
 ## The crack: whoever she is still holding stirs at once. A body since recycled is not touched.
 func _release() -> void:
 	for body: Variant in _held.keys():
+		if _same_life(body, _held[body]):
+			_show_held(body, false)
 		if _same_life(body, _held[body]) and String((body as Node).call("get_state_label")) == "stagger":
 			(body as Node).call("stagger", 0.0)
 	_held.clear()
+
+## Still and golden instead of the blue STAGGER; a body's own reset clears it too.
+func _show_held(body: Node, on: bool) -> void:
+	var look: AshEnemyBodyPresenter = body.get("_look")
+	if look != null:
+		look.held = on
 
 func _same_life(body: Variant, id: int) -> bool:
 	return is_instance_valid(body) and int((body as Node).get("stable_id")) == id and not bool((body as Node).call("is_dead"))
