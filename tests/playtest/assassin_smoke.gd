@@ -52,6 +52,7 @@ func _run() -> void:
 	_test_death_and_pool()
 	_test_determinism()
 	_test_lab_bounds()
+	_test_on_screen_rule()
 	await _test_ledge_and_wall()
 	await _test_veyr_terrain()
 	_world.queue_free()
@@ -363,6 +364,44 @@ func _test_lab_bounds() -> void:
 			inside = inside and absf(enemy.global_position.x) <= 11.0 and absf(enemy.global_position.z) <= 11.0
 		_check(inside and enemy.attacks_started >= 2, "keeps fighting inside the arena at %s (%d attacks)" % [corner, enemy.attacks_started])
 		enemy.free()
+
+## Endless wires the director's on-screen test (ranged_view): no turn and no windup off screen, it walks into view, and
+## leaving the screen drops the attack only before the cue. A stub stands in for the camera. Veyr ignores it.
+func _test_on_screen_rule() -> void:
+	var seen := [false]
+	var enemy := _fresh()
+	_director.ranged_view = func(_at: Vector3) -> bool: return seen[0]
+	var held := false
+	for i in 240:
+		_tick(enemy)
+		held = held or _director.has_token(enemy)
+	_check(enemy.attacks_started == 0 and not held, "off screen it neither attacks nor holds a turn (%d attacks)" % enemy.attacks_started)
+	seen[0] = true
+	_check(_until(enemy, AshGrunt.State.WINDUP), "on screen it winds up")
+	seen[0] = false
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.CIRCLE and not _director.has_token(enemy) and not enemy.telegraph.visible,
+		"off screen before the cue drops the attack and the turn")
+	seen[0] = true
+	_until(enemy, AshGrunt.State.WINDUP)
+	while not enemy.get_threat()["in_cue"]:
+		_tick(enemy)
+	seen[0] = false
+	_tick(enemy)
+	_check(enemy.state == AshGrunt.State.WINDUP or enemy.state == AshGrunt.State.ACTIVE, "once the cue is lit the blow goes through")
+	enemy.free()
+	# A view smaller than its flank circle: it walks in until it is visible instead of waiting outside for ever.
+	enemy = _fresh()
+	_director.ranged_view = func(at: Vector3) -> bool: return _flat(at, _hero.motor.position) <= 2.0
+	_check(_until(enemy, AshGrunt.State.WINDUP) and _flat(enemy.global_position, _hero.motor.position) <= 2.0,
+		"it closes into view and attacks from there (%.1f m)" % _flat(enemy.global_position, _hero.motor.position))
+	enemy.free()
+	enemy = _fresh()
+	enemy.set_meta(&"veyr_ground", 0.0)
+	_director.ranged_view = func(_at: Vector3) -> bool: return false
+	_check(enemy._on_screen(), "Veyr never asks the screen")
+	enemy.free()
+	_director.ranged_view = Callable()
 
 # ---- walkable ground --------------------------------------------------------
 
