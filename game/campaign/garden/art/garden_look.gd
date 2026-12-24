@@ -32,6 +32,9 @@ extends Resource
 @export var petal := Color("7c2a4c")
 @export var lantern := Color("cfd8ff")
 @export var droplet := Color(0.72, 0.85, 0.98, 0.72)
+## The winch, the one worked thing on the terraces, and the little light it gives of its own.
+@export var winch := Color("74bcae")
+@export var winch_glow := Color("153936")
 
 @export_group("Light")
 @export var background := Color("12131f")

@@ -14,6 +14,8 @@ const NAMES := {
 	"winch": "Turn the winch  /  open the middle way", "map_exit": "Climb to the terraces",
 	"T05": "Ledge reliquary", "T06": "Channel reliquary",
 }
+## What the words over a thing become once the top line offers its action, so no sentence shows twice.
+const SHORT_NAMES := {"winch": "Winch", "map_exit": "Stairs", "T05": "Reliquary", "T06": "Reliquary"}
 ## The lasting bars of map 4: marker -> drawn height. Widths are the layout's.
 const BAR_MARKS := {"winch_gate": 1.8, "winch_gate_fork": 1.8, "U_exit": 1.8, "D_exit": 1.8}
 ## Each branch's exit is barred while the other branch is done and this one is not.
@@ -126,7 +128,6 @@ func start() -> void:
 	if run.chapter_complete:
 		_end_left = 1.0
 		return
-	_arena.hud.center_label.add_theme_font_size_override("font_size", 27)
 	var fresh: bool = _checkpoint.ends_with("_ENTRY")
 	var title := "THE GARDEN  /  THE ASH ROAD" if _stage == Run.FIRST_MAP else "THE GARDEN  /  THE TERRACES"
 	_arena.hud.flash(title if fresh else _checkpoint_line(), 2.5)
@@ -151,6 +152,8 @@ func advance(delta: float) -> void:
 	_observe_group()
 	_tell_story()
 	var nearest := _nearby(foot)
+	for id: String in _labels:
+		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() and _pending.is_empty() else NAMES[id]
 	if not _pending.is_empty():
 		_hint.text = "SAVE FAILED   /   trying again   (%s to retry now)" % _prompt
 		_retry_left -= AshGardenClock.ticks(delta)

@@ -1,6 +1,8 @@
 extends "res://tests/playtest/garden_save_base.gd"
-## What the Campaign puts on screen: checkpoints and watches by name (never an internal id), winch words over Kane's
-## head, the 08a still zone on floor the camera can see, and Kagari's line clear of her, her bar and Kane.
+## What the Campaign puts on screen: checkpoints and watches by name (never an internal id), a HUD without wave, state
+## or build words, a flash right under the objective, winch words over Kane's head that never repeat the top line, a
+## winch that shows on the dark floor, the 08a still zone on floor the camera can see, and Kagari's line clear of her,
+## her bar and Kane. Outside the Campaign the HUD is as it was.
 
 const Tuning := preload("res://game/campaign/garden/route/garden_route_tuning.gd")
 const Presence := preload("res://game/campaign/garden/boss/kagari_presence.gd")
@@ -22,6 +24,8 @@ func _run() -> void:
 	_setup("campaign_screen")
 	VeyrChapter.save_path = _veyr_path
 	GardenChapter.save_path = _save_path
+	for mode: int in [PlaytestSession.Mode.PLAY, PlaytestSession.Mode.LAB, PlaytestSession.Mode.TRAINING]:
+		await _other_hud(mode)
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
 	_names()
 	await _garden()
@@ -35,6 +39,75 @@ func _run() -> void:
 	_wipe()
 	IsolatedUserConfig.end()
 	_finish("CAMPAIGN_SCREEN_SMOKE")
+
+func _stamp(hud: Node) -> Label:
+	for label: Label in hud.find_children("*", "Label", true, false):
+		if label.text.begins_with("DEV PLAYTEST"):
+			return label
+	return null
+
+func _other_hud(mode: int) -> void:
+	PlaytestSession.mode = mode as PlaytestSession.Mode
+	var hud: Node = (load("res://game/ui/playtest_hud.tscn") as PackedScene).instantiate()
+	root.add_child(hud)
+	await _frames(2)
+	hud.set_stats({"wave": 2, "enemies_left": 0, "kills": 3, "state": "idle", "training": mode != PlaytestSession.Mode.PLAY})
+	var text: String = hud.info_label.text
+	_check(text.contains("FOES 0") and text.contains("SLAIN 3"), "mode %d keeps its counts: '%s'" % [mode, text])
+	_check(hud.state_label.visible and hud.state_label.text == "IDLE", "mode %d keeps the state word" % mode)
+	_check(_stamp(hud) != null and _stamp(hud).visible, "mode %d keeps the build stamp" % mode)
+	_check(is_equal_approx(hud.center_label.offset_top, 100.0) and hud.center_label.get_theme_font_size("font_size") == 48,
+		"mode %d keeps its flash" % mode)
+	hud.free()
+
+func _campaign_hud(label: String) -> void:
+	var hud: Node = _arena.hud
+	hud.set_stats({"wave": 9, "enemies_left": 2, "kills": 5, "time": 61.0, "state": "idle"})
+	_check(hud.info_label.text == "FOES 2     01:01", "%s fight line: '%s'" % [label, hud.info_label.text])
+	hud.set_stats({"wave": 9, "enemies_left": 0, "kills": 5, "time": 61.0, "state": "idle"})
+	_check(hud.info_label.text == "01:01", "%s quiet line: '%s'" % [label, hud.info_label.text])
+	_check(not hud.state_label.visible, label + " hides the state word")
+	_check(_stamp(hud) != null and not _stamp(hud).visible, label + " hides the build stamp")
+	var objective: Label = _route._hint
+	var flash: Label = hud.center_label
+	var under := flash.get_global_rect().position.y - objective.get_global_rect().end.y
+	_check(under >= 0.0 and under <= 12.0, "%s: the flash sits right under the objective (%.1f px)" % [label, under])
+	_check(flash.get_global_rect().end.y <= root.get_visible_rect().size.y * 0.14, label + ": the flash stays off the fight")
+
+func _stand(at: Vector3) -> void:
+	var motor: CharacterBody3D = _arena.player.motor
+	motor.global_position = at + Vector3.UP * (AshPlayerAerial.STAND_HEIGHT + 0.01)
+	motor.velocity = Vector3.ZERO
+	motor.reset_physics_interpolation()
+	await _frames(4)
+
+## Out of reach the words say what the thing does; in reach the top line says it and the words only name the thing.
+func _words(id: String, long: String, short: String) -> void:
+	var note: Label3D = _route._labels[id]
+	var at: Vector3 = _route.layout.point(id)
+	await _stand(at + Vector3(-4.0, 0.0, 0.0))
+	_check(note.visible and note.text == long, "%s from afar: '%s'" % [id, note.text])
+	await _stand(at + Vector3(-1.0, 0.0, 0.0))
+	var top: String = _route._hint.text
+	_check(note.visible and note.text == short, "%s in reach: '%s'" % [id, note.text])
+	_check(top.contains(long) and not top.contains(note.text + "    "), "%s: the top line has the action: '%s'" % [id, top])
+	_check(note.font_size >= 72 and note.outline_size >= 20, id + " words are large with a dark edge")
+
+func _winch_shows() -> void:
+	var meshes: Array[Node] = _route.layout.get_node("GardenArt").find_children("Winch*", "MeshInstance3D", false, false)
+	_check(meshes.size() == 1, "the Garden winch is drawn on its own")
+	if meshes.is_empty():
+		return
+	var mesh := meshes[0] as MeshInstance3D
+	var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var brightest := 0.0
+	for color: Color in colors:
+		brightest = maxf(brightest, color.get_luminance())
+		_check(color.g > color.r, "the winch is neither red nor gold")
+		if color.g <= color.r:
+			break
+	var floor_tone: Color = (load("res://game/campaign/garden/art/garden_look.tres") as Resource).get("terrace")
+	_check(brightest >= floor_tone.get_luminance() + 0.2, "the winch stands out from the floor (%.2f)" % brightest)
 
 func _names() -> void:
 	for checkpoint: Dictionary in Run.DATA.checkpoints:
@@ -102,9 +175,12 @@ func _garden() -> void:
 	_flashed("the terraces")
 	_labels_over_kane("map IV")
 	_zone_on_floor()
+	_campaign_hud("map IV")
+	_winch_shows()
 	_advance(["08a", "08b"], "M4_FORK")
 	_advance(["U1", "U2", "U3"], "M4_POOL")
 	_advance(["08c", "08d"], "M4_STEPS")
+	await _words("winch", "Turn the winch  /  open the middle way", "Winch")
 	for checkpoint: Dictionary in Run.DATA.checkpoints:
 		_results_name(checkpoint["id"])
 	await _kagari_line()
@@ -153,7 +229,9 @@ func _veyr() -> void:
 	await _load(VeyrChapter.destination())
 	_flashed("continuing Veyr")
 	_labels_over_kane("Veyr I")
+	_campaign_hud("Veyr I")
 	_veyr_advance(["A1", "A2", "A3", "A4", "04a", "04b"], "CPR")
+	await _words("court_winch", "Raise the hammer lift", "Winch")
 	_check(_route.run.operate_court_winch(), "the lift is raised")
 	_veyr_advance(["04c"], "CP1")
 	_objectives()

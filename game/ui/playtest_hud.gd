@@ -6,6 +6,10 @@ const MUTED := AshUiTheme.MUTED
 const EMBER := AshUiTheme.EMBER
 const GOLD_SOUL := Color("f3d9a0")
 const FPS_REFRESH_SECONDS := 0.25
+## Campaign flash band (1280x720 canvas): right under the objective line, clear of enemy tells and the boss bar.
+const CAMPAIGN_FLASH_TOP := 52.0
+const CAMPAIGN_FLASH_HEIGHT := 34.0
+const CAMPAIGN_FLASH_FONT := 22
 
 ## "- / =" style text for the current camera zoom bindings (read from InputSettings, so rebinding shows up).
 static func zoom_keys_text() -> String:
@@ -420,6 +424,13 @@ func _ready() -> void:
 	var stamp := _label(root, 11, Color(MUTED, 0.5))
 	stamp.text = "DEV PLAYTEST  /  Godot %s" % Engine.get_version_info().get("string", "")
 	_corner(stamp, true, 16, 10)
+	# The Campaign is the game itself: no build stamp, no debug state word, and the flash stays off the fight.
+	if PlaytestSession.is_campaign():
+		stamp.hide()
+		state_label.hide()
+		center_label.offset_top = CAMPAIGN_FLASH_TOP
+		center_label.offset_bottom = CAMPAIGN_FLASH_TOP + CAMPAIGN_FLASH_HEIGHT
+		center_label.add_theme_font_size_override("font_size", CAMPAIGN_FLASH_FONT)
 
 	weapon_slots = WeaponSlots.new()
 	weapon_slots.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -540,7 +551,13 @@ func set_stats(s: Dictionary) -> void:
 	var wave_text := "WAVE %d" % int(s.get("wave", 0))
 	if s.get("training", false):
 		wave_text = "LAB · NO REWARDS" if PlaytestSession.is_lab() else "TRAINING"
-	info_label.text = "%s     FOES %d     SLAIN %d     %02d:%02d" % [wave_text, int(s.get("enemies_left", 0)), int(s.get("kills", 0)), int(t) / 60, int(t) % 60]
+	var clock := "%02d:%02d" % [int(t) / 60, int(t) % 60]
+	var foes := int(s.get("enemies_left", 0))
+	if PlaytestSession.is_campaign():
+		# A route has no waves or score: only what is still standing, and only while something is.
+		info_label.text = "FOES %d     %s" % [foes, clock] if foes > 0 else clock
+	else:
+		info_label.text = "%s     FOES %d     SLAIN %d     %s" % [wave_text, foes, int(s.get("kills", 0)), clock]
 	state_label.text = String(s.get("state", "")).to_upper()
 	if weapon_slots != null and s.has("weapons"):
 		var names: Array[String] = ["", ""]
