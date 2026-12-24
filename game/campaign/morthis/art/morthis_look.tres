@@ -33,4 +33,4 @@ fog_density = 0.95
 hero_fill = Color(0.95, 0.93, 0.9, 1)
 hero_fill_energy = 0.9
 hero_back = Color(1, 0.88, 0.7, 1)
-hero_back_energy = 2.4
+hero_back_energy = 3.0

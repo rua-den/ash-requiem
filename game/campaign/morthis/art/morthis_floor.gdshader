@@ -6,6 +6,10 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 uniform vec3 court_center = vec3(2.0, 0.0, -100.0);
 uniform vec3 sheen : source_color = vec3(0.93, 0.86, 0.7);
 
+// Where Kane's feet are (layout space): the wet stones round him hold more of the pale sky, so his dark armour
+// stands clear of them. Far below every floor until the art names him.
+uniform vec3 hero_foot = vec3(0.0, -100.0, 0.0);
+
 varying vec3 at;
 varying vec3 normal_local;
 
@@ -108,6 +112,11 @@ void fragment() {
 	vec2 q = vec2(dot(p, vec2(0.707, -0.707)), dot(p, vec2(0.707, 0.707)));
 	float streak = smoothstep(0.66, 0.86, noise(vec2(q.x * 3.4, q.y * 0.45))) * smoothstep(0.45, 0.75, noise(p * 1.9));
 	EMISSION = sheen * (streak * 0.17 + 0.012) * wet * (1.0 - line);
+	float near = (1.0 - smoothstep(0.5, 2.7, distance(p, hero_foot.xz))) * (1.0 - smoothstep(0.6, 2.0, abs(at.y - hero_foot.y)));
+	near *= step(0.6, normal_local.y);
+	// Stone lifts more than joint, so the paving keeps its drawing inside the light.
+	color *= 1.0 + 0.5 * near;
+	EMISSION += sheen * near * 0.007 * (1.0 - line);
 	ALBEDO = color;
 	ROUGHNESS = mix(mix(0.85, 0.42, wet), 1.0, line * (1.0 - wet));
 	SPECULAR = mix(0.28, 0.5, wet);

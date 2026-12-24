@@ -123,6 +123,46 @@ func _shot(file: String) -> void:
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 
 
+## Luminance of the picture's middle of a standing body against the floor it covers: the same frame with it hidden.
+func _against_floor(body: Node3D, foot: Vector3) -> Vector3:
+	var top: Vector2 = _camera.camera.unproject_position(foot + Vector3.UP * 1.5)
+	var bottom: Vector2 = _camera.camera.unproject_position(foot + Vector3.UP * 0.15)
+	await RenderingServer.frame_post_draw
+	var with: Image = root.get_texture().get_image()
+	body.visible = false
+	for i: int in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var without: Image = root.get_texture().get_image()
+	body.visible = true
+	var own := 0.0
+	var floor_under := 0.0
+	var apart := 0.0
+	var count := 0
+	for y: int in range(int(top.y), int(bottom.y)):
+		for x: int in range(int(bottom.x) - 14, int(bottom.x) + 15):
+			var a: Color = with.get_pixel(x, y)
+			var b: Color = without.get_pixel(x, y)
+			if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) < 0.03:
+				continue
+			own += a.get_luminance()
+			floor_under += b.get_luminance()
+			apart += absf(a.get_luminance() - b.get_luminance())
+			count += 1
+	return Vector3(own, floor_under, apart) * 255.0 / maxi(count, 1)
+
+
+## body / floor under it / mean difference, for Kane and for the first enemy.
+func _contrast(file: String, kane: Vector3) -> void:
+	paused = true
+	var mine: Vector3 = await _against_floor(_player, kane)
+	var enemy := _extras.get_child(0) as Node3D
+	var theirs: Vector3 = await _against_floor(enemy, enemy.global_position)
+	paused = false
+	print("CONTRAST %s kane body=%.0f floor=%.0f apart=%.0f | enemy body=%.0f floor=%.0f apart=%.0f" % [file, mine.x,
+		mine.y, mine.z, theirs.x, theirs.y, theirs.z])
+
+
 func _run() -> void:
 	var started := Time.get_ticks_msec()
 	await _open(Layout.new(), 5, Art)
@@ -139,6 +179,8 @@ func _run() -> void:
 		await _place(kane, spec[3])
 		if _wanted(file):
 			await _shot(file)
+		if _wanted(file) and file in ["gate", "street_a", "bridge", "court"]:
+			await _contrast(file, kane)
 		if file in ["street_b", "court", "lower_a"]:
 			await _tells(kane)
 			await _shot(file + "_tells")

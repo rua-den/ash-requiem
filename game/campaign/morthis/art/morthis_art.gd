@@ -41,6 +41,7 @@ var grain: ImageTexture
 ## How solid the bridge is right now.
 var bridge_solid := 1.0
 var _bridge_material: ShaderMaterial
+var _ground_material: ShaderMaterial
 var _level := -1
 var _checked := 0.0
 
@@ -181,7 +182,8 @@ func _grain() -> ImageTexture:
 
 
 func _materials() -> Dictionary:
-	var ground := ShaderMaterial.new()
+	_ground_material = ShaderMaterial.new()
+	var ground := _ground_material
 	ground.shader = FLOOR
 	ground.set_shader_parameter("grain_map", grain)
 	var stone := ShaderMaterial.new()
@@ -230,7 +232,18 @@ func _process(delta: float) -> void:
 		_checked = 0.0
 		if _level != AshEnvQuality.level():
 			_apply_quality()
-	_thin_bridge(delta)
+	_follow_hero(delta)
+
+
+## The floor's pale patch and the bridge follow Kane.
+func _follow_hero(delta: float) -> void:
+	var player: Node3D = hero.body() if hero != null else null
+	var foot := Vector3(0, -100, 0)
+	if player != null:
+		foot = layout.to_local(player.get_global_transform_interpolated().origin) \
+			- Vector3.UP * AshPlayerAerial.STAND_HEIGHT
+	_ground_material.set_shader_parameter("hero_foot", foot)
+	_thin_bridge(delta, player != null, foot)
 
 
 ## True while the bridge stands between the camera and a body with its feet at `foot` (layout space).
@@ -247,13 +260,9 @@ func bridge_hides(foot: Vector3) -> bool:
 	return false
 
 
-func _thin_bridge(delta: float) -> void:
+func _thin_bridge(delta: float, has_hero: bool, foot: Vector3) -> void:
 	var target := 1.0
-	var player: Node3D = hero.body() if hero != null else null
-	if player != null:
-		var foot: Vector3 = layout.to_local(player.get_global_transform_interpolated().origin) \
-			- Vector3.UP * AshPlayerAerial.STAND_HEIGHT
-		if bridge_hides(foot):
-			target = BRIDGE_THIN
+	if has_hero and bridge_hides(foot):
+		target = BRIDGE_THIN
 	bridge_solid = move_toward(bridge_solid, target, delta * BRIDGE_FADE_PER_S)
 	_bridge_material.set_shader_parameter("solid", bridge_solid)
