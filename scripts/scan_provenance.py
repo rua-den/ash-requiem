@@ -26,7 +26,8 @@ ENGINE_NOTICES = "GODOT_ENGINE_NOTICES.txt"  # written by scripts/generate_engin
 NOT_ASSETS = (".gd", ".gdc", ".uid", ".tscn", ".tres", ".scn", ".gdshader", ".gdshaderinc")
 # pattern, document that records it, text that must be in that document, short basis
 RECORDS = [
-    ("game/audio/*.wav", "game/audio/tools/generate_audio.py", "no third-party audio", "project generator"),
+    ("game/audio/sfx/*.wav", "game/audio/PROVENANCE.md", "Sound effects", "provenance (CC0 + synthesis)"),
+    ("game/audio/music/*.ogg", "game/audio/PROVENANCE.md", "Music", "provenance (CC0 / CC BY 4.0)"),
     ("game/characters/models/kane_r4/*", NOTICES, "Kane R4", "notices + PROVENANCE.md"),
     ("game/characters/models/kagari_r34/*", NOTICES, "Kagari R34", "notices"),
     ("game/enemy/models/baked/*", NOTICES, "game/enemy/models/baked/", "notices (merged CC0 outfits)"),
