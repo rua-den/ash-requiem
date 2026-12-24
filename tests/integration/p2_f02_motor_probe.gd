@@ -160,6 +160,8 @@ func run_fixture(_seed: int) -> Dictionary:
 	air_motor.queue_free()
 	_check(failures, "P2-F02-T05", motor._valid_request(Vector3(8, 0, 0)) and not motor._valid_request(Vector3(8.1, 0, 0)), "request envelope")
 	assertions += 1
+	_check(failures, "P2-F02-T05", motor._valid_request(Vector3(12, 0, 0), motor.MAX_DODGE_SPEED) and not motor._valid_request(Vector3(12.1, 0, 0), motor.MAX_DODGE_SPEED) and not motor._valid_request(Vector3(INF, 0, 0), motor.MAX_DODGE_SPEED) and not motor._valid_request(Vector3(10, 1, 0), motor.MAX_DODGE_SPEED), "dodge request envelope")
+	assertions += 1
 	var accepted_request := motor.step_motor(1.0 / 60.0, 34, Vector2.ZERO, RIGHT, BACK, {"velocity": Vector3(2, 0, 0), "facing": Vector3.RIGHT})
 	_check(failures, "P2-F02-T06", accepted_request["motion_request_accepted"] and accepted_request["facing"].x > 0.99, "grounded request replaces locomotion and facing")
 	assertions += 1

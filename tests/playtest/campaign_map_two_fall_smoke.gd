@@ -35,6 +35,8 @@ const CHARGES := [
 	["approach narrowing east wall", Vector3(4.6, 8, -63.8), Vector3(2, 8, -58.4)],
 ]
 const MOVES: Array[String] = ["walk", "jump", "follow jump", "dodge", "jump+dodge", "high jump"]
+## The longest dodge any build has (Kagari's 3.0 m plus the 0.3 m skill, over 18 ticks).
+const FASTEST_DODGE_MPS := 11.0
 
 var _arena: Node
 var _motor: CharacterBody3D
@@ -54,7 +56,14 @@ func _run() -> void:
 	# Encounters, gates and waves stay asleep; the fall recovery still runs.
 	_arena.finished = true
 	for edge: Array in EDGES:
-		await _push_edge(edge)
+		await _push_edge(edge, MOVES)
+	# The campaign fighter dodges 2.2 m; the walls also have to hold the fastest dodge there is.
+	var campaign_dodge: float = _arena.player.dodge_speed
+	_arena.player.dodge_speed = FASTEST_DODGE_MPS
+	var dodges: Array[String] = ["dodge", "jump+dodge"]
+	for edge: Array in EDGES:
+		await _push_edge(edge, dodges)
+	_arena.player.dodge_speed = campaign_dodge
 	await _route_stays_open()
 	await _others_ignore_the_fence()
 	DirAccess.remove_absolute(VeyrChapter.save_path)
@@ -91,9 +100,9 @@ func _over_deck() -> bool:
 	return not _motor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 ## Every move into one edge; none may leave the deck or cost a fall.
-func _push_edge(edge: Array) -> void:
+func _push_edge(edge: Array, moves: Array[String]) -> void:
 	var direction: Vector3 = edge[2]
-	for move: String in MOVES:
+	for move: String in moves:
 		await _place(edge[1])
 		var falls: int = _arena.player_falls
 		var left_deck := Vector3.INF
@@ -120,7 +129,7 @@ func _push_edge(edge: Array) -> void:
 		await _frames(40)
 		_check(_arena.player_falls == falls and not left_deck.is_finite(),
 			"%s: %s stays on the deck (falls %d, left the deck at %s)"
-			% [edge[0], move, _arena.player_falls - falls, left_deck])
+			% [edge[0], "%s at %.1f m/s" % [move, _arena.player.dodge_speed], _arena.player_falls - falls, left_deck])
 
 ## Walks every authored path and back with the gates open; a wall across one stops the walk.
 func _route_stays_open() -> void:
