@@ -6,6 +6,16 @@ Each result's `groups[].enemies.<kind>` also carries `stops` (how a telegraphed 
 body's next state, the last hit on it, seconds into the windup, Kane's distance) and `deaths` (the killing hit and how
 long after spawning; `silent` = it never began an attack). Read only.
 
+## Weapons, souls, stance
+
+    python tests/tools/garden_bot/run_garden_bot.py --weapons katana gauntlets bow chain_whip --profiles standard weak --seeds 1 2 3 4 5
+    python tests/tools/garden_bot/run_garden_bot.py --weapons chain_whip --profiles weak --reach 1.3
+    python tests/tools/garden_bot/run_garden_bot.py --profiles weak --branches U --seeds 1 --no-soul
+
+The shipped chapter only gives katana; the other weapons are armed by the driver after each map load. The bot stands at
+a fixed distance per weapon, so compare `--reach` values before calling a weapon the cause. Per group each result also
+has `lowest_health`, `soul_heal` (health really gained) and `longest_dry_s` (longest stretch with no hit on a foe).
+
 ## Journey mode (`--journey`, `journey_bot.gd`)
 
 The whole way through the real menus: a throwaway Veyr save holding Seal I, Campaign -> Veyr CONTINUE -> outro ->

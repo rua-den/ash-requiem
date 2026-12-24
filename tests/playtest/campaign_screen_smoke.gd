@@ -260,6 +260,7 @@ func _veyr() -> void:
 	_flashed("continuing Veyr")
 	_labels_over_kane("Veyr I")
 	_campaign_hud("Veyr I")
+	await _fork_signs()
 	_veyr_advance(["A1", "A2", "A3", "A4", "04a", "04b"], "CPR")
 	await _words("court_winch", "Raise the hammer lift", "Winch")
 	_check(_route.run.operate_court_winch(), "the lift is raised")
@@ -276,6 +277,28 @@ func _veyr() -> void:
 	_veyr_advance(["05c", "05d", "05e"], "CP2")
 	for id: String in Veyr.CHECKPOINTS:
 		_results_name(id)
+
+## The fork's signs read like the other Veyr words, and an open echo stays over Kane's head.
+func _fork_signs() -> void:
+	var fork: Node = _route.layout.get_node("CausewayFork")
+	for row: Array in [["aqueduct_marker", "waystone_a", "AQUEDUCT"], ["weir_marker", "waystone_b", "NORTH WEIR"]]:
+		var sign: Label3D = fork.get_node(String(row[0]) + "/Waystone")
+		_check(sign.font_size >= 72 and sign.outline_size >= 20, "%s is large with a dark edge" % row[2])
+		var at: Vector3 = _route.layout.point(row[1])
+		for offset: Vector3 in [Vector3(0.0, 0.0, -0.9), Vector3(0.0, 0.0, 0.9)]:
+			await _stand(at + offset)
+			_arena.camera_rig.teleport_to_floor(at.y)
+			await _frames(4)
+			_check(sign.text.contains("VEYR ECHO"), "%s opens at the marker" % row[2])
+			var camera: Camera3D = root.get_camera_3d()
+			var font: Font = sign.font if sign.font != null else ThemeDB.fallback_font
+			var half := font.get_multiline_string_size(sign.text, HORIZONTAL_ALIGNMENT_CENTER, -1, sign.font_size).y \
+				* 0.5 * sign.pixel_size
+			var bottom := camera.unproject_position(sign.global_position - camera.global_basis.y * half).y
+			var head := camera.unproject_position(_arena.player.motor.global_position + Vector3.UP).y
+			_check(bottom < head, "%s echo stays over Kane (%.0f px, head %.0f px)" % [row[2], bottom, head])
+		await _stand(at + Vector3(4.0 if row[1] == "waystone_a" else -4.0, 0.0, 0.0))
+		_check(sign.text == row[2], "%s is the title again" % row[2])
 
 func _veyr_advance(groups: Array, checkpoint: String) -> void:
 	var before: String = _route.run.checkpoint
