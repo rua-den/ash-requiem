@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/art/garden_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ash_road = Color(0.45, 0.435, 0.44, 1)
+garden_paving = Color(0.46, 0.445, 0.445, 1)
+terrace = Color(0.47, 0.455, 0.45, 1)
+colonnade = Color(0.48, 0.46, 0.45, 1)
+channel = Color(0.44, 0.42, 0.42, 1)
+shortcut = Color(0.34, 0.32, 0.32, 1)
+court = Color(0.475, 0.46, 0.455, 1)
+ramp = Color(0.5, 0.48, 0.465, 1)
+wall = Color(0.52, 0.5, 0.49, 1)
+coping = Color(0.7, 0.67, 0.6, 1)
+skirt = Color(0.3, 0.28, 0.29, 1)
+iron = Color(0.26, 0.245, 0.255, 1)
+soil = Color(0.165, 0.14, 0.14, 1)
+ash_ground = Color(0.3, 0.28, 0.28, 1)
+wine = Color(0.37, 0.085, 0.11, 1)
+wine_dark = Color(0.23, 0.055, 0.08, 1)
+lantern = Color(0.95, 0.89, 0.72, 1)
+background = Color(0.45, 0.41, 0.37, 1)
+ambient = Color(0.72, 0.72, 0.74, 1)
+ambient_energy = 0.68
+moon = Color(1, 0.945, 0.84, 1)
+moon_energy = 1.15
+fog = Color(0.55, 0.5, 0.45, 1)
+fog_begin = 30.0
+fog_end = 58.0
+fog_density = 0.95
+hero_fill = Color(0.95, 0.93, 0.9, 1)
+hero_fill_energy = 0.9
+hero_back = Color(1, 0.88, 0.7, 1)
+hero_back_energy = 3.0

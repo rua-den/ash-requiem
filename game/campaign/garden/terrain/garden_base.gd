@@ -9,6 +9,8 @@ const RAIL_DEPTH := 0.95
 const DECK_DEPTH := 0.8
 const SEAM := 0.001
 
+## Spawn markers are "<prefix>.<group>.NN".
+var actor_prefix := "Garden"
 ## {name, x0, x1, z0 (south end), y0, z1 (north end), y1}
 var decks: Array[Dictionary] = []
 ## The flat deck each group fights on: position is (west x, floor y, north z), size is (width, 0, length).
@@ -31,7 +33,7 @@ func build(map: int, _unused_dressed: bool = true) -> void:
 	_anchors = Node3D.new()
 	_anchors.name = "Anchors"
 	add_child(_anchors)
-	_build_light(1 if map == 3 else 2)
+	_build_light(_light_stage(map))
 	_author(map)
 	_rails()
 
@@ -47,6 +49,11 @@ func _has_map(_map: int) -> bool:
 
 func _author(_map: int) -> void:
 	pass
+
+
+## Which of the Veyr builder's two placeholder skies a grey box wears until it is dressed.
+func _light_stage(map: int) -> int:
+	return 1 if map == 3 else 2
 
 
 func _markers(positions: Dictionary) -> void:
@@ -70,7 +77,7 @@ func _deck(label: String, x0: float, x1: float, z0: float, y0: float, z1: float,
 	_prism(label, center, center, Vector3(x1 - x0, y0, z0), Vector3(x1 - x0, y1, z1), DECK_DEPTH, color)
 
 
-## Entry line marker `id`, spawn markers Garden.<id>.NN in wave order, and the flat floor they stand on.
+## Entry line marker `id`, spawn markers <actor_prefix>.<id>.NN in wave order, and the flat floor they stand on.
 ## `entry` and `spawns` are (x, z).
 func _group(id: String, deck: String, entry: Vector2, spawns: Array[Vector2]) -> void:
 	for floor_deck: Dictionary in decks:
@@ -81,7 +88,7 @@ func _group(id: String, deck: String, entry: Vector2, spawns: Array[Vector2]) ->
 			Vector3(floor_deck.x1 - floor_deck.x0, 0.0, floor_deck.z0 - floor_deck.z1))
 		_mark(id, entry.x, y, entry.y)
 		for index: int in spawns.size():
-			_mark("Garden.%s.%02d" % [id, index + 1], spawns[index].x, y, spawns[index].y)
+			_mark("%s.%s.%02d" % [actor_prefix, id, index + 1], spawns[index].x, y, spawns[index].y)
 		return
 	push_error("Garden terrain: no deck " + deck + " for group " + id)
 

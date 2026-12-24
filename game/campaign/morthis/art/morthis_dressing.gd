@@ -1,0 +1,762 @@
+extends RefCounted
+## Everything in Morthis that is not a floor. Places things from the layout's own decks and markers: tall things only
+## where they can hide no floor from the gameplay camera (which looks from the south-east), low ones elsewhere.
+## The one exception is the great bridge, built apart so morthis_art.gd can thin it. No colliders.
+
+const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const Look := preload("res://game/campaign/garden/art/garden_look.gd")
+const GROUND := preload("res://game/campaign/garden/art/garden_ground.gdshader")
+const MIST := preload("res://game/campaign/garden/art/still_mist.gdshader")
+
+## The dead city's ground, well under the lowest floor (0 m).
+const BASE_Y := -4.0
+const DECK_DEPTH := 0.8
+## A thing may stand this far above a floor on its camera side (the rails are 0.9 m).
+const LOW_M := 1.2
+const STATUE := Color("8d877d")
+const HOLLOW := Color("161215")
+const SHOE := Color("2b211e")
+const PLATE := Color("cfc9b8")
+const BRONZE := Color("7a5c34")
+const EMBER := Color("b44d18")
+const THREAD := Color(0.93, 0.88, 0.74, 0.3)
+
+## Bounds of every tall thing placed here (layout space).
+var tall: Array[AABB] = []
+## Bounds of the great bridge's parts, for the fade.
+var bridge_boxes: Array[AABB] = []
+## Tall things left out because they would have hidden a floor.
+var left_out := 0
+
+var _art: Node3D
+var _layout: Node3D
+var _batch: Batch
+var _look: Look
+var _rng := RandomNumberGenerator.new()
+var _decks: Array[Dictionary] = []
+var _rails: Array[Dictionary] = []
+var _shafts: MeshInstance3D
+var _mist: MeshInstance3D
+## Floor metres hidden sideways (x and z alike) per metre a thing stands above the floor.
+var _shift := 0.0
+
+
+func _init(art: Node3D) -> void:
+	_art = art
+	_layout = art.layout
+	_batch = art.batch
+	_look = art.look
+	_decks = _layout.decks
+	_rng.seed = 7310
+	_shift = sin(deg_to_rad(AshCombatCamera.BASE_YAW_DEG)) / tan(deg_to_rad(AshCombatCamera.PITCH_DEG))
+
+
+func build() -> void:
+	_land()
+	_foundations()
+	_far_gate()
+	_great_bridge()
+	_viaducts()
+	_tomb_rows()
+	_north_walls()
+	_city_below()
+	_bell_and_far_stair()
+	_bridge_span()
+	_wall_growth()
+	_fallen_leaves()
+	_low_graves()
+	_shoes()
+	_finds()
+	_lamps()
+	_threads()
+	_dust()
+
+
+func apply_quality(level: int) -> void:
+	if _shafts != null:
+		_shafts.visible = level > 0
+	if _mist != null:
+		_mist.visible = level > 0
+
+
+# ---- what the grey box hands over --------------------------------------------
+
+## A pale coping flush with a rail's top marks where the floor ends.
+func rail(corners: PackedVector3Array) -> void:
+	var along_x: bool = absf(corners[1].x - corners[0].x) > absf(corners[0].z - corners[3].z)
+	var a: Vector3 = (corners[0] + corners[3 if along_x else 1]) * 0.5
+	var b: Vector3 = (corners[1 if along_x else 3] + corners[2]) * 0.5
+	var face: Vector3 = Vector3.BACK if along_x else Vector3.RIGHT
+	_rails.append({"a": a, "b": b, "face": face, "far": _floor_near((a + b) * 0.5 + face * 0.5)})
+	var side: Vector3 = face * 0.16
+	var down := Vector3.UP * 0.09
+	var from: Vector3 = a + Vector3.UP * 0.006
+	var to: Vector3 = b + Vector3.UP * 0.006
+	var top := PackedVector3Array([from + side if along_x else from - side, to + side if along_x else from + side,
+		to - side if along_x else to + side, from - side if along_x else to - side])
+	for index: int in 4:
+		top.append(top[index] - down)
+	_batch.prism(&"stone", top, _look.coping.darkened(0.12))
+
+
+## The well: a ring of worn blocks around a throat that glows a little, with a chain over its lip.
+func well(center: Vector3, size: Vector3) -> void:
+	var foot: Vector3 = center - Vector3.UP * size.y * 0.5
+	var radius: float = size.x * 0.5 - 0.2
+	for index: int in 12:
+		var turn: float = TAU * index / 12.0
+		var at: Vector3 = foot + Vector3(cos(turn) * radius, size.y * 0.5, sin(turn) * radius)
+		_batch.box(&"stone", at, Vector3(0.34, size.y, 0.56), _look.wall, -turn)
+		_batch.box(&"stone", at + Vector3.UP * (size.y * 0.5), Vector3(0.44, 0.12, 0.58), _look.coping, -turn)
+	# Held high in the throat, or the kerb would hide it from the camera.
+	_disc(&"glow", foot + Vector3.UP * (size.y - 0.24), radius - 0.14, Color("5a200c"))
+	_disc(&"glow", foot + Vector3.UP * (size.y - 0.22), radius * 0.55, EMBER)
+	for index: int in 9:
+		var t: float = index / 8.0
+		var at := foot + Vector3(radius * (1.0 - t * 0.9) + 0.1, size.y + 0.1 - t * t * 0.7, 0.45)
+		_batch.box(&"winch", at, Vector3(0.17, 0.06, 0.09) if index % 2 == 0 else Vector3(0.13, 0.12, 0.05), BRONZE.darkened(0.25))
+	_lamp(foot + Vector3.UP * 1.25, Color("ff8a3c"), 1.5, 5.0)
+
+
+# ---- the sight rule ----------------------------------------------------------
+
+## True when some part of the box would stand between the camera and a floor.
+func hides_floor(box: AABB) -> bool:
+	for deck: Dictionary in _decks:
+		var low: float = minf(deck.y0, deck.y1)
+		var high: float = box.end.y
+		if high <= maxf(deck.y0, deck.y1) + LOW_M:
+			continue
+		# A point h above Kane's chest covers the floor h * _shift to its north and west.
+		var from: float = maxf(maxf(_shift * 0.3, box.position.x - deck.x1 + 0.1), box.position.z - deck.z0 + 0.1)
+		var to: float = minf(minf(_shift * (high - low - 0.9), box.end.x - deck.x0 - 0.1), box.end.z - deck.z1 - 0.1)
+		if from < to:
+			return true
+	return false
+
+
+func _overlaps_floor(box: AABB) -> bool:
+	for deck: Dictionary in _decks:
+		if box.end.x > deck.x0 and box.position.x < deck.x1 and box.end.z > deck.z1 and box.position.z < deck.z0 \
+				and box.end.y > minf(deck.y0, deck.y1) - DECK_DEPTH:
+			return true
+	return false
+
+
+func _floor_near(at: Vector3) -> bool:
+	for deck: Dictionary in _decks:
+		if at.x > deck.x0 and at.x < deck.x1 and at.z < deck.z0 and at.z > deck.z1:
+			return true
+	return false
+
+
+## Keeps a tall thing only where it hides nothing and stands on no floor.
+func _may_stand(box: AABB) -> bool:
+	if hides_floor(box) or _overlaps_floor(box):
+		left_out += 1
+		return false
+	tall.append(box)
+	return true
+
+
+func _deck(label: String) -> Dictionary:
+	for deck: Dictionary in _decks:
+		if deck.name == label:
+			return deck
+	return {}
+
+
+func _deck_y(deck: Dictionary, z: float) -> float:
+	return lerpf(deck.y0, deck.y1, clampf((deck.z0 - z) / (deck.z0 - deck.z1), 0.0, 1.0))
+
+
+# ---- ground and foundations --------------------------------------------------
+
+func _land() -> void:
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(130.0, 190.0)
+	var earth := ShaderMaterial.new()
+	earth.shader = GROUND
+	earth.set_shader_parameter("grain_map", _art.grain)
+	earth.set_shader_parameter("ash", _look.ash_ground)
+	# The parterre half of the Garden's ground is never reached here.
+	earth.set_shader_parameter("garden_from", -900.0)
+	earth.set_shader_parameter("garden_to", -1000.0)
+	_sheet("Land", sheet, earth, Vector3(0, BASE_Y, -55))
+	var haze := ShaderMaterial.new()
+	haze.shader = MIST
+	haze.set_shader_parameter("grain_map", _art.grain)
+	haze.set_shader_parameter("mist", Color("9a8c7d"))
+	haze.set_shader_parameter("density", 0.75)
+	haze.render_priority = -2
+	_mist = _sheet("Mist", sheet, haze, Vector3(0, BASE_Y + 2.2, -55))
+
+
+func _sheet(node_name: String, mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_art.add_child(instance)
+	return instance
+
+
+## Masonry from each deck down to the dead city, with a course under the floor. The bridge stands on arches instead.
+func _foundations() -> void:
+	for deck: Dictionary in _decks:
+		if deck.name == "Bridge":
+			continue
+		var south: float = deck.y0 - DECK_DEPTH
+		var north: float = deck.y1 - DECK_DEPTH
+		var inset := 0.14
+		_batch.prism(&"base", PackedVector3Array([
+			Vector3(deck.x0 + inset, south, deck.z0 - inset), Vector3(deck.x1 - inset, south, deck.z0 - inset),
+			Vector3(deck.x1 - inset, north, deck.z1 + inset), Vector3(deck.x0 + inset, north, deck.z1 + inset),
+			Vector3(deck.x0 + inset, BASE_Y, deck.z0 - inset), Vector3(deck.x1 - inset, BASE_Y, deck.z0 - inset),
+			Vector3(deck.x1 - inset, BASE_Y, deck.z1 + inset), Vector3(deck.x0 + inset, BASE_Y, deck.z1 + inset),
+		]), _look.skirt)
+		# Buttresses and blind niches on the faces the camera sees.
+		var x: float = deck.x0 + 1.4
+		while x < deck.x1 - 0.8:
+			if not _floor_near(Vector3(x, south, deck.z0 + 0.5)):
+				_batch.box(&"base", Vector3(x, (south + BASE_Y) * 0.5, deck.z0 - 0.05), Vector3(0.55, south - BASE_Y, 0.4),
+					_look.wall.darkened(0.3))
+				_niche(Vector3(x + 1.3, south - 1.5, deck.z0 - 0.13), 0.0)
+			x += 3.4
+		var z: float = deck.z0 - 1.4
+		while z > deck.z1 + 0.8:
+			var y: float = _deck_y(deck, z) - DECK_DEPTH
+			if not _floor_near(Vector3(deck.x1 + 0.5, y, z)):
+				_batch.box(&"base", Vector3(deck.x1 - 0.05, (y + BASE_Y) * 0.5, z), Vector3(0.4, y - BASE_Y, 0.55),
+					_look.wall.darkened(0.3))
+				_niche(Vector3(deck.x1 - 0.13, y - 1.5, z - 1.3), PI * 0.5)
+			z -= 3.4
+
+
+## A small pointed hollow in a wall that looks along +Z turned by `yaw`.
+func _niche(at: Vector3, yaw: float) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
+	_batch.box(&"base", xf * Vector3(0, 0.0, 0), Vector3(0.62, 0.9, 0.04), HOLLOW, yaw)
+	for side: float in [-1.0, 1.0]:
+		_cone(_batch, &"stone", xf * Vector3(side * 0.37, 0.38, 0.04), xf * Vector3(0, 0.82, 0.04), 0.07, 0.06, _look.wall, 4)
+
+
+# ---- masonry kit -------------------------------------------------------------
+
+## One flat triangle of stone facing away from `inside`.
+func _tri(a: Vector3, b: Vector3, c: Vector3, inside: Vector3, color: Color) -> void:
+	var normal: Vector3 = (c - a).cross(b - a).normalized()
+	if normal.dot((a + b + c) / 3.0 - inside) < 0.0:
+		var swap := b
+		b = c
+		c = swap
+		normal = -normal
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([a, b, c])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([normal, normal, normal])
+	_batch.add(&"stone", arrays, Transform3D.IDENTITY, color)
+
+
+func _disc(bin: StringName, at: Vector3, radius: float, color: Color) -> void:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for index: int in 14:
+		for corner: Vector3 in [Vector3.ZERO, Vector3.RIGHT.rotated(Vector3.UP, TAU * (index + 1) / 14.0),
+				Vector3.RIGHT.rotated(Vector3.UP, TAU * index / 14.0)]:
+			vertices.append(at + corner * radius)
+			normals.append(Vector3.UP)
+	_faces(_batch, bin, vertices, normals, color)
+
+
+## A tapered round limb facing outward. (The shared batch's `limb` winds its sides inward, which only twigs forgive.)
+func _cone(batch: Batch, bin: StringName, from: Vector3, to: Vector3, radius_from: float, radius_to: float, color: Color,
+		sides := 6) -> void:
+	var along := (to - from).normalized()
+	var side := along.cross(Vector3.FORWARD if absf(along.y) > 0.9 else Vector3.UP).normalized()
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for index: int in sides:
+		var a := side.rotated(along, TAU * index / sides)
+		var b := side.rotated(along, TAU * (index + 1) / sides)
+		var corners: Array[Vector3] = [from + a * radius_from, to + a * radius_to, to + b * radius_to, from + b * radius_from]
+		var normal := (a + b).normalized()
+		for corner: int in [0, 1, 2, 0, 2, 3]:
+			vertices.append(corners[corner])
+			normals.append(normal)
+	_faces(batch, bin, vertices, normals, color)
+
+
+func _faces(batch: Batch, bin: StringName, vertices: PackedVector3Array, normals: PackedVector3Array, color: Color) -> void:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	batch.add(bin, arrays, Transform3D.IDENTITY, color)
+
+
+## A robed, hooded mourner, about `height` tall.
+func _statue(at: Vector3, height: float) -> void:
+	_cone(_batch, &"stone", at, at + Vector3.UP * height * 0.58, height * 0.17, height * 0.09, STATUE, 7)
+	_cone(_batch, &"stone", at + Vector3.UP * height * 0.56, at + Vector3.UP * height * 0.76, height * 0.13, height * 0.1, STATUE, 7)
+	_batch.clump(&"stone", at + Vector3.UP * height * 0.86, Vector3.ONE * height * 0.105, STATUE, _rng)
+
+
+## A house of the dead: a plinth, walls, a steep gable with a pale edge, a pointed door with someone in it, and a
+## finial. Its front looks along +Z turned by `yaw`. `at` is the middle of its foot.
+func _tomb(at: Vector3, yaw: float, width: float, wall: float, depth: float, statue: bool) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
+	var rise: float = width * 0.5
+	_batch.box(&"stone", xf * Vector3(0, 0.12, 0), Vector3(width + 0.24, 0.24, depth + 0.24), _look.skirt, yaw)
+	_batch.box(&"stone", xf * Vector3(0, wall * 0.5 + 0.2, 0), Vector3(width, wall, depth), _look.wall, yaw)
+	var top: float = wall + 0.2
+	var half: float = width * 0.5 + 0.1
+	var inside: Vector3 = xf * Vector3(0, top + rise * 0.3, 0)
+	for end: float in [depth * 0.5, -depth * 0.5]:
+		_tri(xf * Vector3(-half, top, end), xf * Vector3(half, top, end), xf * Vector3(0, top + rise, end), inside, _look.wall)
+		for side: float in [-1.0, 1.0]:
+			_cone(_batch, &"stone", xf * Vector3(side * (half + 0.06), top - 0.02, end + signf(end) * 0.05),
+				xf * Vector3(0, top + rise + 0.06, end + signf(end) * 0.05), 0.09, 0.08, _look.coping.darkened(0.1), 4)
+	for side: float in [-1.0, 1.0]:
+		var eave := Vector3(side * half, top, depth * 0.5)
+		var back := Vector3(side * half, top, -depth * 0.5)
+		var ridge := Vector3(0, top + rise, depth * 0.5)
+		var ridge_back := Vector3(0, top + rise, -depth * 0.5)
+		var slate: Color = _look.iron.lerp(_look.wall, 0.35)
+		_tri(xf * eave, xf * back, xf * ridge_back, inside, slate)
+		_tri(xf * eave, xf * ridge_back, xf * ridge, inside, slate)
+	var face: float = depth * 0.5 + 0.02
+	var door: float = width * 0.46
+	var door_top: float = wall * 0.72
+	_batch.box(&"stone", xf * Vector3(0, 0.24 + door_top * 0.5, face), Vector3(door, door_top, 0.04), HOLLOW, yaw)
+	for side: float in [-1.0, 1.0]:
+		var post: float = side * (door * 0.5 + 0.09)
+		_batch.box(&"stone", xf * Vector3(post, 0.24 + door_top * 0.5, face + 0.05), Vector3(0.16, door_top, 0.18), _look.coping.darkened(0.2), yaw)
+		_cone(_batch, &"stone", xf * Vector3(post, 0.22 + door_top, face + 0.08), xf * Vector3(0, 0.3 + door_top + door * 0.55, face + 0.08),
+			0.09, 0.08, _look.coping.darkened(0.15), 4)
+	_tri(xf * Vector3(-door * 0.5, 0.24 + door_top, face), xf * Vector3(door * 0.5, 0.24 + door_top, face),
+		xf * Vector3(0, 0.24 + door_top + door * 0.5, face), xf * Vector3.ZERO, HOLLOW)
+	if statue:
+		_statue(xf * Vector3(0, 0.26, face + 0.16), wall * 0.82)
+	var peak: Vector3 = xf * Vector3(0, top + rise, depth * 0.5)
+	_batch.box(&"stone", peak + Vector3.UP * 0.3, Vector3(0.09, 0.56, 0.09), _look.coping, yaw)
+	_batch.box(&"stone", peak + Vector3.UP * 0.4, Vector3(0.34, 0.09, 0.09), _look.coping, yaw)
+	for side: float in [-1.0, 1.0]:
+		var pin: Vector3 = xf * Vector3(side * width * 0.5, 0.2, depth * 0.5)
+		_batch.box(&"stone", pin + Vector3.UP * (wall + 0.1) * 0.5, Vector3(0.2, wall + 0.1, 0.2), _look.wall.lightened(0.08), yaw)
+		_cone(_batch, &"stone", pin + Vector3.UP * (wall + 0.1), pin + Vector3.UP * (wall + 0.62), 0.13, 0.01, _look.coping.darkened(0.1), 4)
+
+
+## A pointed arch between two piers standing at `a` and `b` (their feet), flat on top at `top`.
+func _arch(batch: Batch, a: Vector3, b: Vector3, spring: float, top: float, depth: float, color: Color, trim := 0.18) -> void:
+	var along: Vector3 = Vector3(b.x - a.x, 0, b.z - a.z)
+	var span: float = along.length()
+	var u: Vector3 = along / span
+	var xf := Transform3D(Basis(u, Vector3.UP, u.cross(Vector3.UP)), Vector3(a.x, 0, a.z))
+	var pier: float = minf(0.9, span * 0.14)
+	for end: float in [0.0, span]:
+		batch.box(&"stone", xf * Vector3(end, (spring + a.y) * 0.5, 0), Vector3(pier, spring - a.y, depth + 0.16), color,
+			atan2(-u.z, u.x))
+		batch.box(&"stone", xf * Vector3(end, spring - 0.1, 0), Vector3(pier + 0.24, 0.2, depth + 0.36), _look.coping.darkened(trim),
+			atan2(-u.z, u.x))
+	var rise: float = minf(span * 0.5, top - spring - 0.35)
+	var previous := Vector2(pier * 0.5, spring)
+	for index: int in range(1, 11):
+		var t: float = index / 10.0
+		var next := Vector2(lerpf(pier * 0.5, span - pier * 0.5, t), spring + rise * (1.0 - pow(absf(t * 2.0 - 1.0), 1.7)))
+		var corners := PackedVector3Array()
+		for high: bool in [true, false]:
+			for corner: Vector2 in [Vector2(previous.x, depth), Vector2(next.x, depth), Vector2(next.x, -depth), Vector2(previous.x, -depth)]:
+				var edge: Vector2 = previous if is_equal_approx(corner.x, previous.x) else next
+				corners.append(xf * Vector3(corner.x, top if high else edge.y, corner.y * 0.5))
+		batch.prism(&"stone", corners, color)
+		# The pale ring of voussoirs that draws the arch against the dark.
+		_cone(batch, &"stone", xf * Vector3(previous.x, previous.y, depth * 0.5 + 0.03), xf * Vector3(next.x, next.y, depth * 0.5 + 0.03),
+			0.09, 0.09, _look.coping.darkened(trim), 4)
+		previous = next
+	batch.box(&"stone", xf * Vector3(span * 0.5, top + 0.08, 0), Vector3(span, 0.16, depth + 0.3), _look.coping.darkened(trim),
+		atan2(-u.z, u.x))
+
+
+## Red creeper hanging from `head` over a face that looks along `face`.
+func _creeper(batch: Batch, head: Vector3, face: Vector3, drop: float, strands: int, spread := 0.5) -> void:
+	var across: Vector3 = face.cross(Vector3.UP).normalized()
+	for strand: int in strands:
+		var from: Vector3 = head + across * _rng.randf_range(-spread, spread)
+		var length: float = drop * _rng.randf_range(0.4, 1.0)
+		var steps: int = maxi(2, ceili(length / 0.24))
+		for step: int in steps:
+			var to: Vector3 = from + Vector3.DOWN * (length / steps) + across * _rng.randf_range(-0.1, 0.1)
+			_cone(batch, &"foliage", from, to, 0.018, 0.014, _look.wine_dark, 3)
+			for side: float in [-1.0, 1.0]:
+				batch.leaf(&"foliage", to + across * side * 0.09 + face * 0.03,
+					face + across * _rng.randf_range(-0.5, 0.5) + Vector3.UP * _rng.randf_range(0.2, 0.9),
+					Vector3.DOWN + across * side * 0.8, _rng.randf_range(0.16, 0.27),
+					_look.wine if _rng.randf() < 0.6 else _look.wine_dark)
+			from = to
+	for index: int in strands * 3:
+		batch.leaf(&"foliage", head + across * _rng.randf_range(-spread, spread) + face * _rng.randf_range(0.02, 0.14)
+			+ Vector3.UP * _rng.randf_range(-0.25, 0.1), face + Vector3.UP * 0.6, across.rotated(face, _rng.randf_range(-1.4, 1.4)),
+			_rng.randf_range(0.18, 0.28), _look.wine)
+
+
+# ---- set pieces --------------------------------------------------------------
+
+## The way in stands open: two broken gate towers past the yard's north wall, clear of the stair between them.
+func _far_gate() -> void:
+	for spec: Array in [[-5.4, 4.6, true], [6.4, 3.4, false]]:
+		var x: float = spec[0]
+		var height: float = spec[1]
+		var at := Vector3(x, 6.0, -7.9)
+		var box := AABB(Vector3(x - 0.8, BASE_Y, -8.6), Vector3(1.6, 6.0 - BASE_Y + height + 1.0, 1.4))
+		if not _may_stand(box):
+			continue
+		_batch.box(&"stone", Vector3(x, (BASE_Y + 6.0 + height) * 0.5, -7.9), Vector3(1.4, 6.0 + height - BASE_Y, 1.2), _look.wall)
+		_batch.box(&"stone", at + Vector3.UP * height, Vector3(1.75, 0.28, 1.5), _look.coping)
+		_batch.box(&"stone", at + Vector3.UP * 0.2, Vector3(1.65, 0.4, 1.45), _look.coping.darkened(0.2))
+		_niche(at + Vector3(0, 1.5, 0.61), 0.0)
+		if spec[2]:
+			_cone(_batch, &"stone", at + Vector3.UP * height, at + Vector3.UP * (height + 1.0), 0.45, 0.02, _look.iron, 4)
+			# The stump of the arch that once closed it.
+			_cone(_batch, &"stone", at + Vector3(0.6, height - 0.3, 0), at + Vector3(2.0, height + 0.55, 0), 0.32, 0.18, _look.wall, 4)
+		_creeper(_batch, at + Vector3(0, height - 0.1, 0.66), Vector3.BACK, 2.6, 6)
+
+
+## The great bridge over the stair: one high arch, its piers beside the steps, running off to the west on more.
+func _great_bridge() -> void:
+	const Z := -10.4
+	var bridge: Batch = _art.bridge_batch
+	_arch(bridge, Vector3(-6.4, BASE_Y, Z), Vector3(6.4, BASE_Y, Z), 7.4, 11.4, 2.2, _look.wall.darkened(0.42), 0.45)
+	for side: float in [-1.0, 1.0]:
+		bridge.box(&"stone", Vector3(0, 11.85, Z + side * 1.1), Vector3(12.8, 0.6, 0.22), _look.wall.darkened(0.38))
+		var x: float = -6.0
+		while x <= 6.0:
+			bridge.box(&"stone", Vector3(x, 12.3, Z + side * 1.1), Vector3(0.3, 0.45, 0.3), _look.coping.darkened(0.4))
+			x += 1.5
+	for x: float in [-3.6, -2.4, 0.6, 3.1]:
+		_creeper(bridge, Vector3(x, 10.9 - absf(x) * 0.14, Z + 1.2), Vector3.BACK, 1.7, 3, 0.35)
+	bridge_boxes.append(AABB(Vector3(-5.6, 8.6, Z - 1.3), Vector3(11.2, 4.0, 2.6)))
+	bridge_boxes.append(AABB(Vector3(-7.0, BASE_Y, Z - 1.2), Vector3(1.4, 16.0, 2.4)))
+	bridge_boxes.append(AABB(Vector3(5.8, BASE_Y, Z - 1.2), Vector3(1.4, 16.0, 2.4)))
+	for index: int in 2:
+		var from: float = -6.4 - index * 9.0
+		if _may_stand(AABB(Vector3(from - 9.5, BASE_Y, Z - 1.3), Vector3(9.5, 12.6 - BASE_Y, 2.6))):
+			_arch(_batch, Vector3(from - 9.0, BASE_Y, Z), Vector3(from, BASE_Y, Z), 7.4, 11.4, 2.2, _look.wall.darkened(0.45), 0.45)
+
+
+## Arcades along the west, behind the tombs: the old aqueduct city. Only things west of the floors can stand this high.
+func _viaducts() -> void:
+	for run: Array in [[-13.8, 4.0, -41.0, 8.6], [-25.0, -36.0, -60.0, 7.4], [-14.6, -56.0, -87.0, 6.2],
+			[-17.5, -88.0, -113.0, 5.6]]:
+		var x: float = run[0]
+		var z: float = run[1]
+		var index := 0
+		while z - 4.6 >= float(run[2]) - 0.1:
+			var top: float = run[3] - (0.9 if index % 3 == 2 else 0.0)
+			if _may_stand(AABB(Vector3(x - 0.9, BASE_Y, z - 5.2), Vector3(1.8, top + 0.4 - BASE_Y, 5.8))):
+				_arch(_batch, Vector3(x, BASE_Y, z), Vector3(x, BASE_Y, z - 4.6), top - 2.7, top, 1.2, _look.wall.darkened(0.16))
+				if index % 2 == 0:
+					_creeper(_batch, Vector3(x + 0.72, top - 0.1, z - 0.3), Vector3.RIGHT, 3.0, 5, 0.8)
+				if index % 4 == 1:
+					_banner(Vector3(x + 0.75, top - 0.6, z - 4.6))
+			z -= 4.6
+			index += 1
+
+
+func _banner(head: Vector3) -> void:
+	_batch.box(&"stone", head, Vector3(0.1, 0.1, 1.0), _look.iron)
+	_batch.box(&"foliage", head + Vector3(0.02, -1.15, 0), Vector3(0.03, 2.2, 0.82), _look.wine_dark)
+	for side: float in [-0.2, 0.2]:
+		_batch.leaf(&"foliage", head + Vector3(0.03, -2.4, side), Vector3.RIGHT, Vector3.UP, 0.6, _look.wine_dark)
+
+
+## Rows of tombs on the banks west of the floors, their doors to the street.
+func _tomb_rows() -> void:
+	for spec: Array in [["FarGate", 0.9], ["StreetA", 1.0], ["StreetB", 1.0], ["WellYard", 0.2], ["LowerA", 0.9],
+			["LowerB", 0.9], ["BellCourt", 0.2]]:
+		var deck := _deck(spec[0])
+		var floor_y: float = deck.y0
+		var bank: float = floor_y + float(spec[1])
+		var length: float = deck.z0 - deck.z1
+		_batch.box(&"base", Vector3(deck.x0 - 1.75, (BASE_Y + bank) * 0.5, deck.z0 - length * 0.5),
+			Vector3(2.9, bank - BASE_Y, length), _look.skirt.lightened(0.05))
+		var z: float = deck.z0 - 1.5
+		var index := 0
+		while z > deck.z1 + 1.0:
+			var width: float = _rng.randf_range(2.0, 2.4)
+			var wall: float = _rng.randf_range(1.9, 2.5) if index % 3 != 1 else 2.9
+			var at := Vector3(deck.x0 - 1.65, bank, z)
+			if _may_stand(AABB(at - Vector3(1.0, 0, width * 0.5 + 0.2), Vector3(2.2, wall + width * 0.5 + 0.9, width + 0.4))):
+				_tomb(at, PI * 0.5, width, wall, 1.6, index % 3 != 2)
+				if index % 2 == 0:
+					_creeper(_batch, at + Vector3(0.9, wall + 0.5, -width * 0.45), Vector3.RIGHT, wall + 0.2, 4, 0.3)
+			# A second, taller row behind, lost in the dust.
+			var far := Vector3(deck.x0 - 5.2, BASE_Y, z - 1.4)
+			var high: float = floor_y - BASE_Y + _rng.randf_range(1.0, 3.0)
+			if _may_stand(AABB(far - Vector3(1.2, 0, 1.4), Vector3(2.4, high + 2.2, 2.8))):
+				_tomb(far, PI * 0.5, 2.3, high, 1.8, false)
+			z -= 3.1
+			index += 1
+
+
+## Where a floor ends to the north with nothing beyond it, tombs close the view and face the camera.
+func _north_walls() -> void:
+	for spec: Array in [["Landing", -5.0, 3.0], ["WellYard", -19.0, -5.0], ["LowerA", 11.0, 16.0], ["BellCourt", -8.0, -2.5],
+			["BellCourt", 6.5, 12.0]]:
+		var deck := _deck(spec[0])
+		var x: float = float(spec[1]) + 1.4
+		var index := 0
+		while x < float(spec[2]) - 0.9:
+			var at := Vector3(x, deck.y1, deck.z1 - 1.5)
+			var wall: float = 2.6 if index % 2 == 0 else 2.0
+			if _may_stand(AABB(at - Vector3(1.25, 0, 0.9), Vector3(2.5, wall + 2.0, 1.9))):
+				_batch.box(&"base", Vector3(x, (BASE_Y + at.y) * 0.5, at.z), Vector3(2.7, at.y - BASE_Y, 2.2), _look.skirt)
+				_tomb(at, 0.0, 2.1, wall, 1.6, true)
+				_creeper(_batch, at + Vector3(-0.9, wall + 0.4, 0.86), Vector3.BACK, wall, 3, 0.3)
+			x += 2.7
+			index += 1
+
+
+## The city of the dead all round and below: roofs that never reach the lowest floor, then spires far off.
+func _city_below() -> void:
+	var z: float = 14.0
+	while z > -132.0:
+		var x: float = -40.0
+		while x < 34.0:
+			var at := Vector3(x + _rng.randf_range(-1.0, 1.0), BASE_Y, z + _rng.randf_range(-1.0, 1.0))
+			x += 4.4
+			var wall: float = _rng.randf_range(0.9, 2.2)
+			if _overlaps_floor(AABB(at - Vector3(3.4, -5.0, 2.6), Vector3(6.8, 20.0, 5.2))):
+				continue
+			var turn: float = 0.0 if _rng.randf() < 0.5 else PI * 0.5
+			_tomb(at, turn, _rng.randf_range(1.8, 2.4), wall, _rng.randf_range(1.6, 2.6), false)
+		z -= 4.4
+	var spires: Array[Vector3] = []
+	var at_z: float = -10.0
+	while at_z > -128.0:
+		spires.append(Vector3(-31.0 - _rng.randf_range(0.0, 7.0), BASE_Y, at_z))
+		at_z -= 6.5
+	var at_x: float = -26.0
+	while at_x < 26.0:
+		spires.append(Vector3(at_x, BASE_Y, -128.0 - _rng.randf_range(0.0, 7.0)))
+		at_x += 5.5
+	for at: Vector3 in spires:
+		var height: float = _rng.randf_range(7.0, 13.0)
+		if not _may_stand(AABB(at - Vector3(1.6, 0, 1.6), Vector3(3.2, height + 4.0, 3.2))):
+			continue
+		var shade: Color = _look.skirt.lerp(_look.fog, 0.25)
+		_batch.box(&"base", at + Vector3.UP * height * 0.5, Vector3(2.4, height, 2.4), shade)
+		_cone(_batch, &"base", at + Vector3.UP * height, at + Vector3.UP * (height + 3.6), 1.5, 0.02, shade, 4)
+		for side: Vector3 in [Vector3(1.1, 0, 1.1), Vector3(-1.1, 0, 1.1), Vector3(1.1, 0, -1.1)]:
+			_cone(_batch, &"base", at + side + Vector3.UP * height, at + side + Vector3.UP * (height + 1.6), 0.3, 0.02, shade, 4)
+		_batch.box(&"glow", at + Vector3(0, height - 1.4, 1.22), Vector3(0.24, 0.8, 0.04), Color("6b4526"))
+
+
+## North of the court: the great bell in its frame, and a long stair going on up out of the city.
+func _bell_and_far_stair() -> void:
+	var at := Vector3(0.0, 0.0, -111.6)
+	# Hung low: the camera sees little that is high up.
+	var hang := Vector3.DOWN * 1.3
+	for side: float in [-1.0, 1.0]:
+		var x: float = at.x + side * 2.7
+		_batch.box(&"stone", Vector3(x, (BASE_Y + 6.2) * 0.5, at.z), Vector3(0.9, 6.2 - BASE_Y, 0.9), _look.wall)
+		_batch.box(&"stone", Vector3(x, 0.25, at.z), Vector3(1.3, 0.5, 1.3), _look.coping.darkened(0.2))
+		_cone(_batch, &"stone", Vector3(x, 6.2, at.z), Vector3(x, 7.8, at.z), 0.6, 0.02, _look.coping, 4)
+		_creeper(_batch, Vector3(x, 5.6, at.z + 0.5), Vector3.BACK, 3.4, 5, 0.35)
+	_batch.box(&"stone", Vector3(at.x, 5.6, at.z) + hang, Vector3(6.0, 0.5, 0.7), _look.wall)
+	_batch.box(&"winch", Vector3(at.x, 5.2, at.z) + hang, Vector3(0.5, 0.42, 0.4), BRONZE.darkened(0.3))
+	_cone(_batch, &"winch", Vector3(at.x, 5.05, at.z) + hang, Vector3(at.x, 4.4, at.z) + hang, 0.5, 0.78, BRONZE, 16)
+	_cone(_batch, &"winch", Vector3(at.x, 4.4, at.z) + hang, Vector3(at.x, 3.0, at.z) + hang, 0.78, 0.98, BRONZE, 16)
+	_cone(_batch, &"winch", Vector3(at.x, 3.0, at.z) + hang, Vector3(at.x, 2.55, at.z) + hang, 0.98, 1.42, BRONZE, 16)
+	_cone(_batch, &"winch", Vector3(at.x, 2.58, at.z) + hang, Vector3(at.x, 2.4, at.z) + hang, 1.48, 1.48, BRONZE.lightened(0.15), 16)
+	_disc(&"glow", Vector3(at.x, 2.41, at.z) + hang, 1.25, HOLLOW)
+	_lamp(Vector3(at.x, 3.4, at.z + 2.4) + hang, _look.lantern, 1.3, 7.0)
+	tall.append(AABB(at - Vector3(3.4, -BASE_Y, 0.8), Vector3(6.8, 8.0 - BASE_Y, 1.6)))
+	for step: int in 22:
+		var y: float = -2.6 + step * 0.42
+		var z: float = -116.0 - step * 0.62
+		_batch.box(&"stone", Vector3(2.0, (BASE_Y + y) * 0.5, z), Vector3(5.6, y - BASE_Y, 0.64), _look.wall.darkened(0.08))
+		_batch.box(&"stone", Vector3(2.0, y + 0.03, z + 0.26), Vector3(5.6, 0.07, 0.14), _look.coping)
+		if step % 5 == 0:
+			for side: float in [-1.0, 1.0]:
+				_batch.box(&"stone", Vector3(2.0 + side * 3.2, y + 0.9, z), Vector3(0.5, 1.8, 0.5), _look.wall)
+				_cone(_batch, &"stone", Vector3(2.0 + side * 3.2, y + 1.8, z), Vector3(2.0 + side * 3.2, y + 2.7, z), 0.3, 0.02, _look.coping, 4)
+	# The well at the head of that stair, the one the ending speaks of.
+	var head := Vector3(2.0, -2.6 + 22 * 0.42, -131.0)
+	_cone(_batch, &"stone", head, head + Vector3.UP * 0.9, 1.4, 1.4, _look.wall, 12)
+	_disc(&"glow", head + Vector3.UP * 0.91, 1.1, EMBER.darkened(0.2))
+
+
+## The bridge stands on two tall arches over the drowned dark, with pale posts along its parapets.
+func _bridge_span() -> void:
+	var deck := _deck("Bridge")
+	var under: float = deck.y0 - DECK_DEPTH
+	var middle: float = (deck.z0 + deck.z1) * 0.5
+	var ends: Array[float] = [deck.z0, middle, deck.z1]
+	for x: float in [deck.x1 - 0.3, deck.x0 + 0.3]:
+		for index: int in 2:
+			_arch(_batch, Vector3(x, BASE_Y, ends[index]), Vector3(x, BASE_Y, ends[index + 1]), under - 2.6, under, 0.6,
+				_look.wall.darkened(0.1))
+	_batch.box(&"base", Vector3((deck.x0 + deck.x1) * 0.5, deck.y0 - DECK_DEPTH * 0.5 - 0.02, middle),
+		Vector3(deck.x1 - deck.x0 - 0.3, DECK_DEPTH - 0.04, deck.z0 - deck.z1), _look.skirt)
+	var z: float = deck.z0 - 0.4
+	while z > deck.z1:
+		for x: float in [deck.x0 - 0.1, deck.x1 + 0.1]:
+			_batch.box(&"stone", Vector3(x, deck.y0 + 0.5, z), Vector3(0.34, 1.0, 0.34), _look.wall)
+			_batch.box(&"stone", Vector3(x, deck.y0 + 1.05, z), Vector3(0.44, 0.12, 0.44), _look.coping)
+		z -= 2.6
+	# West of the bridge the drop holds drowned arches with a little fire far down.
+	_lamp(Vector3(deck.x0 - 3.0, -1.6, middle), Color("ff8a3c"), 1.6, 8.0)
+
+
+func _wall_growth() -> void:
+	for rail_data: Dictionary in _rails:
+		var a: Vector3 = rail_data.a
+		var b: Vector3 = rail_data.b
+		var face: Vector3 = rail_data.face
+		var length: float = a.distance_to(b)
+		var at: float = _rng.randf_range(0.3, 1.8)
+		while at < length - 0.3:
+			var spot: Vector3 = a.lerp(b, at / length)
+			if _rng.randf() < 0.42:
+				_creeper(_batch, spot + face * 0.17, face, 0.66 if rail_data.far else _rng.randf_range(1.0, 2.4), 3, 0.35)
+			at += _rng.randf_range(1.5, 3.6)
+
+
+## Leaves lie along the walls and hardly anywhere else: the middle of every floor stays clean for warnings.
+func _fallen_leaves() -> void:
+	for deck: Dictionary in _decks:
+		var z: float = deck.z0 - 0.3
+		while z > deck.z1 + 0.3:
+			for west: bool in [true, false]:
+				for index: int in (4 if west else 2):
+					var x: float = deck.x0 + 0.2 + _rng.randf() * _rng.randf() * 1.6 if west else deck.x1 - 0.2 - _rng.randf() * _rng.randf()
+					var at := Vector3(x, _deck_y(deck, z) + 0.016, z + _rng.randf_range(-0.4, 0.4))
+					_batch.leaf(&"foliage", at, Vector3.UP, Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU),
+						_rng.randf_range(0.14, 0.24), _look.wine if _rng.randf() < 0.4 else _look.wine_dark)
+			z -= 0.8
+
+
+## On the camera's side only low stones: leaning grave slabs outside the east parapets.
+func _low_graves() -> void:
+	for label: String in ["FarGate", "StreetA", "StreetB", "LowerA", "LowerB", "BellCourt", "Landing"]:
+		var deck := _deck(label)
+		var z: float = deck.z0 - 0.9
+		while z > deck.z1 + 0.4:
+			var at := Vector3(deck.x1 + 0.95 + _rng.randf_range(-0.2, 0.3), deck.y0 - 0.35, z)
+			if not _overlaps_floor(AABB(at - Vector3(0.4, 0, 0.4), Vector3(0.8, 1.2, 0.8))):
+				_batch.box(&"base", Vector3(at.x, (BASE_Y + at.y) * 0.5, z), Vector3(1.3, at.y - BASE_Y, 1.3), _look.skirt)
+				var yaw: float = _rng.randf_range(-0.2, 0.2)
+				var height: float = _rng.randf_range(0.7, 1.15)
+				_batch.box(&"stone", at + Vector3.UP * height * 0.5, Vector3(0.18, height, 0.66), _look.wall, yaw)
+				_batch.box(&"stone", at + Vector3.UP * (height + 0.06), Vector3(0.24, 0.14, 0.5), _look.coping.darkened(0.15), yaw)
+			z -= 1.9
+
+
+## Shoes taken off the dead and set in rows by size, along the foot of the walls.
+func _shoes() -> void:
+	for spec: Array in [["StreetB", 1, -28.2, 14], ["StreetA", 0, -19.0, 12], ["LowerB", 0, -77.4, 16],
+			["BellCourt", 0, -91.6, 22], ["BellCourt", 1, -103.0, 12]]:
+		var deck := _deck(spec[0])
+		var east: bool = spec[1] == 1
+		for index: int in spec[3]:
+			var size: float = 1.15 - 0.5 * index / float(spec[3])
+			var z: float = float(spec[2]) - index * 0.55
+			var x: float = (deck.x1 - 0.45 if east else deck.x0 + 0.45) + _rng.randf_range(-0.04, 0.04)
+			var leather: Color = SHOE.lerp(Color("8a6f55"), _rng.randf())
+			for side: float in [-0.085, 0.085]:
+				var at := Vector3(x, deck.y0, z + side * size)
+				var yaw: float = _rng.randf_range(-0.14, 0.14)
+				# Sole and upper, the toe to the street.
+				_batch.box(&"stone", at + Vector3(0, 0.035 * size, 0), Vector3(0.36 * size, 0.07 * size, 0.13 * size), leather, yaw)
+				_batch.box(&"stone", at + Vector3((0.09 if east else -0.09) * size, 0.12 * size, 0), Vector3(0.16 * size, 0.12 * size, 0.12 * size),
+					leather.darkened(0.3), yaw)
+
+
+## The two plates and the small bell, bright enough to be found.
+func _finds() -> void:
+	for id: String in ["plate_688", "plate_702"]:
+		var at: Vector3 = _layout.point(id)
+		_disc(&"stone", at + Vector3.UP * 0.005, 0.42, _look.skirt)
+		_batch.box(&"glow", at + Vector3.UP * 0.05, Vector3(0.36, 0.03, 0.22), PLATE, 0.5)
+		for side: float in [-0.12, 0.12]:
+			_batch.box(&"stone", at + Vector3(side, 0.07, -side * 0.55), Vector3(0.04, 0.02, 0.04), HOLLOW, 0.5)
+		_batch.box(&"winch", at + Vector3(0.28, 0.03, -0.14), Vector3(0.3, 0.02, 0.025), BRONZE, -0.4)
+	var bell: Vector3 = _layout.point("small_bell")
+	_batch.box(&"stone", bell + Vector3(0.22, 0.5, 0), Vector3(0.09, 1.0, 0.09), _look.iron)
+	_batch.box(&"stone", bell + Vector3(0.05, 1.0, 0), Vector3(0.44, 0.08, 0.08), _look.iron)
+	_cone(_batch, &"winch", bell + Vector3(-0.1, 0.94, 0), bell + Vector3(-0.1, 0.72, 0), 0.07, 0.11, BRONZE.lightened(0.2), 10)
+	_cone(_batch, &"winch", bell + Vector3(-0.1, 0.72, 0), bell + Vector3(-0.1, 0.66, 0), 0.11, 0.17, BRONZE.lightened(0.2), 10)
+	_lamp(bell + Vector3(-0.4, 1.2, 0.4), _look.lantern, 0.7, 2.6)
+
+
+## Grave candles mark the way on: a pair at every mouth, the only warm points along the road.
+func _lamps() -> void:
+	for spec: Array in [[-3.3, 6.0, -6.6, true], [3.3, 6.0, -6.6, false], [-3.3, 3.5, -15.4, true], [-4.1, 2.5, -41.6, false],
+			[2.5, 2.5, -52.4, true], [13.5, 2.5, -52.4, false], [4.0, 1.0, -64.9, true], [12.0, 1.0, -64.9, false],
+			[0.5, 0.0, -89.6, true], [9.5, 0.0, -89.6, false]]:
+		var at := Vector3(spec[0], spec[1], spec[2])
+		_batch.box(&"stone", at + Vector3.UP * 0.4, Vector3(0.26, 0.8, 0.26), _look.wall)
+		_batch.box(&"stone", at + Vector3.UP * 0.82, Vector3(0.42, 0.1, 0.42), _look.coping)
+		for index: int in 3:
+			var wick: Vector3 = at + Vector3(_rng.randf_range(-0.12, 0.12), 0.84, _rng.randf_range(-0.12, 0.12))
+			_cone(_batch, &"stone", wick, wick + Vector3.UP * (0.12 + index * 0.05), 0.035, 0.03, _look.coping.lightened(0.3), 5)
+			_cone(_batch, &"glow", wick + Vector3.UP * (0.14 + index * 0.05), wick + Vector3.UP * (0.24 + index * 0.05), 0.03, 0.005,
+				Color("ffd9a0"), 4)
+		if spec[3]:
+			_lamp(at + Vector3.UP * 1.7, Color("ffd6a0"), 0.9, 4.6)
+
+
+func _lamp(at: Vector3, color: Color, energy: float, reach: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.position = at
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.light_specular = 0.3
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 48.0
+	lamp.distance_fade_length = 8.0
+	_art.add_child(lamp, true)
+
+
+## Somebody is holding them all up: fine threads gathering to knots far overhead, off the edges of the floors.
+func _threads() -> void:
+	for knot: Array in [[Vector3(-12.0, 13.0, -24.0), 9], [Vector3(-9.0, 11.0, -82.0), 9], [Vector3(2.0, 12.0, -114.0), 26],
+			[Vector3(-22.0, 11.0, -52.0), 8]]:
+		var at: Vector3 = knot[0]
+		_batch.clump(&"stone", at, Vector3.ONE * 0.22, _look.wine, _rng)
+		for index: int in knot[1]:
+			var turn: float = TAU * index / float(knot[1])
+			var end := at + Vector3(cos(turn) * _rng.randf_range(3.0, 8.0), -_rng.randf_range(4.5, 8.0),
+				sin(turn) * _rng.randf_range(2.0, 5.0))
+			_cone(_batch, &"glass", at, end, 0.014, 0.01, THREAD, 3)
+
+
+## Broad pale shafts falling from the north, which is up and to the right on the screen.
+func _dust() -> void:
+	var vertices := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var across := Vector3(1, 0, -1).normalized()
+	for spec: Array in [[Vector3(-4, 3.5, -30), 1.7], [Vector3(6, 2.5, -55), 2.2], [Vector3(-13, 2.5, -48), 1.6],
+			[Vector3(12, 1, -70), 2.0], [Vector3(-2, 1, -86), 1.8], [Vector3(7, 0, -101), 2.8], [Vector3(-5, 0, -106), 2.0],
+			[Vector3(4, 0, -111), 3.4], [Vector3(-10, 6, -6), 2.2], [Vector3(10, 0, -118), 3.0]]:
+		var foot: Vector3 = spec[0]
+		var half: Vector3 = across * float(spec[1])
+		var head: Vector3 = foot + Vector3(2.0, 11.0, -7.0)
+		var corners: Array[Vector3] = [head - half * 0.6, head + half * 0.6, foot + half, foot - half]
+		var coords: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for index: int in [0, 1, 2, 0, 2, 3]:
+			vertices.append(corners[index])
+			uvs.append(coords[index])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var light := ShaderMaterial.new()
+	light.shader = _art.SHAFT
+	_shafts = _sheet("Shafts", mesh, light, Vector3.ZERO)
