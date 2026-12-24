@@ -13,6 +13,13 @@ const NAMES := {
 	"map_return": "Return to the Causeway", "T01": "Vesper shard", "T02": "Cracked bell",
 	"T03": "Vault Soul", "T04": "Memory  /  Requires Kagari",
 }
+## What the words over a thing become once the top line offers its action, so no sentence shows twice.
+const SHORT_NAMES := {
+	"bridge_winch": "Winch", "bridge_winch_forward": "Winch", "court_winch": "Winch", "shortcut_winch": "Winch",
+	"wheel": "Wheel", "machine_stop": "Lever", "vault_winch": "Winch", "red_door": "Red door",
+	"map_exit": "North arch", "map_return": "Return arch", "T01": "Shard", "T02": "Bell", "T03": "Soul",
+	"T04": "Memory",
+}
 ## Where each watch without its own objective line stands.
 const GROUP_NAMES: Dictionary[String, String] = {
 	"01a": "Ash Field", "01b": "Ash Field", "02a": "Causeway", "02b": "Causeway Gate",
@@ -99,7 +106,6 @@ func start() -> void:
 	_hint.offset_top = 27
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_checkpoint = run.checkpoint
-	_arena.hud.center_label.add_theme_font_size_override("font_size", 27)
 	_refresh()
 	if run.chapter_complete:
 		_begin_outro()
@@ -180,6 +186,8 @@ func advance(delta: float) -> void:
 	_observe_group()
 	passages.show_nearby(foot)
 	var nearest := _nearby(foot)
+	for id: String in _labels:
+		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() else NAMES[id]
 	if not nearest.is_empty() and run.active_group.is_empty():
 		_hint.text = _prompt + "    ·    " + NAMES[nearest]
 		if pressed:

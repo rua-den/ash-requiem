@@ -205,7 +205,14 @@ func _materials() -> Dictionary:
 	glass.vertex_color_is_srgb = true
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return {&"floor": ground, &"stone": stone, &"base": stone, &"hedge": foliage, &"foliage": foliage, &"glow": glow,
+	var winch := StandardMaterial3D.new()
+	winch.vertex_color_use_as_albedo = true
+	winch.vertex_color_is_srgb = true
+	winch.roughness = 0.55
+	winch.metallic = 0.25
+	winch.emission_enabled = true
+	winch.emission = look.winch_glow
+	return {&"winch": winch, &"floor": ground, &"stone": stone, &"base": stone, &"hedge": foliage, &"foliage": foliage, &"glow": glow,
 		&"glass": glass}
 
 
