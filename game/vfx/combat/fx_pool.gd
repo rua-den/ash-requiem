@@ -11,9 +11,9 @@ const CROWN := preload("res://game/vfx/combat/fx_crown.gdshader")
 
 ## kind -> live cap.
 const CAPS := {&"stroke": 24, &"arc": 8, &"ring": 10, &"crack": 6, &"crown": 6,
-	&"needles": 8, &"ash": 6, &"petals": 4, &"debris": 4, &"motes": 6}
+	&"lash": 6, &"needles": 8, &"ash": 6, &"petals": 4, &"debris": 4, &"motes": 6, &"frozen": 6}
 ## particle kind -> [base amount at Normal effects, lifetime].
-const BURSTS := {&"needles": [18, 0.3], &"ash": [26, 0.55], &"petals": [34, 1.4], &"debris": [12, 0.6], &"motes": [18, 0.9]}
+const BURSTS := {&"needles": [18, 0.3], &"ash": [26, 0.55], &"petals": [34, 1.4], &"debris": [12, 0.6], &"motes": [18, 0.9], &"frozen": [9, 0.8]}
 
 static var _meshes: Dictionary = {}
 
@@ -40,6 +40,7 @@ func _make(kind: StringName) -> Node3D:
 		&"ring": return AshFxStroke.new(RING, _shape(&"flat"))
 		&"crack": return AshFxStroke.new(CRACK, _shape(&"flat"))
 		&"crown": return AshFxStroke.new(CROWN, _shape(&"quad"))
+		&"lash": return AshFxStroke.new(STROKE, _shape(&"arc"))
 	return AshFxStroke.new(STROKE, _shape(&"quad"))
 
 ## Next idle node of `kind`, or the oldest one when all are busy.
@@ -85,6 +86,16 @@ func arc(at: Vector3, toward: Vector3, radius: float, seconds: float, params := 
 	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, mirror * 0.22)
 	s.global_transform = Transform3D(basis * Basis.from_scale(Vector3(radius, radius, radius * mirror)), at)
 	_dress(s, {&"ink": Color(0.03, 0.015, 0.02), &"edge": Color(1.0, 0.95, 0.82), &"bleed": Color(0.62, 0.03, 0.05), &"ink_width": 1.25, &"boost": 1.4, &"lean": 0.42, &"weight": 1.7, &"opacity": 1.0}, params)
+	s.play(seconds)
+
+## A band of `degrees` between two radii on a level plane, drawn from one end to the other (mirrored: from the other).
+func lash(at: Vector3, toward: Vector3, inner: float, outer: float, degrees: float, mirrored: bool, seconds: float, params := {}) -> void:
+	var s := _take(&"lash") as AshFxStroke
+	s.mesh = _band(degrees, inner / maxf(outer, 0.01))
+	var mirror := -1.0 if mirrored else 1.0
+	var basis := Basis(Vector3.UP, atan2(-toward.z, toward.x))
+	s.global_transform = Transform3D(basis * Basis.from_scale(Vector3(outer, outer, outer * mirror)), at)
+	_dress(s, {&"ink": Color(0.03, 0.015, 0.02), &"edge": Color(1.0, 0.95, 0.82), &"bleed": Color(0.62, 0.03, 0.05), &"ink_width": 1.0, &"boost": 1.35, &"lean": 0.35, &"weight": 1.0, &"opacity": 1.0}, params)
 	s.play(seconds)
 
 ## A shock ring of `radius` metres: flat on the floor, or facing the camera.
@@ -186,6 +197,13 @@ func _make_burst(kind: StringName) -> CPUParticles3D:
 			p.damping_max = 3.0
 			p.emission_sphere_radius = 0.6
 			p.explosiveness = 0.6
+		&"frozen": # thrown, then stopped dead in the air
+			p.angle_min = 0.0
+			p.angle_max = 360.0
+			p.gravity = Vector3.ZERO
+			p.damping_min = 14.0
+			p.damping_max = 22.0
+			p.explosiveness = 1.0
 	return p
 
 static func _ramp() -> Gradient:
@@ -220,6 +238,7 @@ static func _shape(key: StringName) -> Mesh:
 			b.material = _unshaded(false, false)
 			m = b
 		&"motes": m = AshCinderFxLib.ember_mesh(0.16)
+		&"frozen": m = _sliver(0.13, 0.26, true, true)
 	_meshes[key] = m
 	return m
 
@@ -258,20 +277,29 @@ static func _sliver(width: float, length: float, additive: bool, flake := false)
 
 ## A 160 degree crescent of radius 1 on XZ around +X; UV.x runs along it, UV.y across.
 static func _arc_mesh() -> ArrayMesh:
+	return _band(160.0, 0.52, 1.12)
+
+## A band of `degrees` around +X between `inner` and `outer` (outer is 1 for a plain band), cached by its shape.
+static func _band(degrees: float, inner: float, outer := 1.0) -> ArrayMesh:
+	var key := "band%.0f_%.2f_%.2f" % [degrees, inner, outer]
+	var mesh: ArrayMesh = _meshes.get(key)
+	if mesh != null:
+		return mesh
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
-	for i in 25:
-		var k := float(i) / 24.0
-		var a := lerpf(-1.4, 1.4, k)
+	for i in 33:
+		var k := float(i) / 32.0
+		var a := deg_to_rad(degrees) * (k - 0.5)
 		var ray := Vector3(cos(a), 0.0, sin(a))
-		verts.append(ray * 1.12)
+		verts.append(ray * outer)
 		uvs.append(Vector2(k, 0.0))
-		verts.append(ray * 0.58)
+		verts.append(ray * inner)
 		uvs.append(Vector2(k, 1.0))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	var mesh := ArrayMesh.new()
+	mesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+	_meshes[key] = mesh
 	return mesh

@@ -199,6 +199,7 @@ func _start_burst() -> void:
 	burst = AshGardenLowArc.spawn(get_parent(), tuning.burst, global_position, _aim, _player, self)
 	burst.auto_step = false
 	presence.mark_burst(burst, tuning.burst)
+	burst.struck.connect(_on_burst_struck.bind(burst))
 
 func _burst_windup() -> void:
 	_pose = &"burst"
@@ -349,6 +350,7 @@ func _start_sweep(warn_ticks: float) -> void:
 	_ticks = 0.0
 	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_ticks)
 	arc.auto_step = false
+	arc.struck.connect(_on_arc_struck.bind(arc, _sweeping_back))
 	if _sweeping_back:
 		presence.mark_return(arc, tuning.low_arc)
 
@@ -491,6 +493,9 @@ func _subdue() -> void:
 	_bar.set_dead()
 	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
 	subdued.emit(self)
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		fx.subdual(global_position)
 
 # ---- clock -------------------------------------------------------------------
 
@@ -718,6 +723,18 @@ func _present() -> void:
 func _land() -> void:
 	($Body as Node3D).position.y = 0.0
 
+# ---- what a landed blow looks like (presentation, after the strike has resolved) --
+
+func _on_arc_struck(_outcome: String, struck: AshGardenLowArc, mirrored: bool) -> void:
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		AshBossFx.lash(fx.pool, struck.global_position, struck.facing, struck.def.inner_radius_m, struck.def.outer_radius_m, struck.def.angle_degrees, mirrored)
+
+func _on_burst_struck(_outcome: String, struck: AshGardenLowArc) -> void:
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		AshBossFx.point_blank(fx.pool, struck.global_position, struck.def.outer_radius_m)
+
 # ---- the volleys -------------------------------------------------------------
 
 ## The nock ahead of her, `aside` metres to her right of her line of fire.
@@ -747,6 +764,9 @@ func _loose(index: int) -> AshGardenArrow:
 	var lane: Array = _lanes[index]
 	var arrow := AshGardenArrow.spawn(get_parent(), tuning.arrow, lane[0], lane[1], _player, self)
 	arrows.append(arrow)
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		AshBossFx.loose(fx.pool, lane[0], lane[1])
 	return arrow
 
 ## The circle goes over Kane, pushed out so that she stands outside it; the way out is beside her line of fire, on the
