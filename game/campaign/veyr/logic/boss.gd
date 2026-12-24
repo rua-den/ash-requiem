@@ -94,6 +94,9 @@ func _begin_active(target: Variant, dist: float, dir: Vector3) -> void:
 	last_attack_result = "miss"
 	if target is Vector3 and _arc.can_strike(target):
 		_strike_at(target, dist, TUNING.boss_slam_damage, TUNING.boss_slam_reach, -2.0, true)
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		AshBossFx.slam(fx.pool, global_position, -global_transform.basis.z, TUNING.boss_slam_reach)
 
 func _finish_active() -> void:
 	super._finish_active()

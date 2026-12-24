@@ -54,6 +54,8 @@ var _pad_test: Label
 var _rumble_test_button: Button
 var _reset_button: Button
 var _back_button: Button
+var credits_button: Button
+var credits: AshCreditsPage
 var _listening_action := ""
 var _listening_pad := false
 
@@ -150,9 +152,17 @@ func _ready() -> void:
 	outer.add_child(bottom)
 	_reset_button = _add_button(bottom, "Reset to defaults", _on_reset, &"gear")
 	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	credits_button = _add_button(bottom, "Credits", _open_credits, &"scroll")
+	credits_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back_button = _add_button(bottom, "Back", close, &"back")
 	_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	credits = AshCreditsPage.new()
+	credits.closed.connect(func() -> void: credits_button.grab_focus())
+	add_child(credits)
 	refresh()
+
+func _open_credits() -> void:
+	credits.open()
 
 ## Stock theme plus ember sliders (filled track, round grabber).
 func _make_theme() -> Theme:
@@ -636,6 +646,7 @@ func _focus_first() -> void:
 
 func close() -> void:
 	_listening_action = ""
+	credits.visible = false
 	visible = false
 	closed.emit()
 
@@ -887,6 +898,9 @@ func apply_pad_rebind(button: int) -> void:
 	(_rows[action]["pad_button"] as Button).grab_focus()
 
 func _input(event: InputEvent) -> void:
+	if visible and credits.visible:
+		credits.handle_input(event)
+		return
 	if visible and is_listening() and _listening_pad and event is InputEventJoypadButton and event.pressed:
 		apply_pad_rebind((event as InputEventJoypadButton).button_index)
 		get_viewport().set_input_as_handled()

@@ -127,6 +127,9 @@ func rise() -> void:
 	else:
 		body.state = AshGrunt.State.AIRBORNE
 	body.rose.emit(body)
+	var fx := AshCombatFx.find(body)
+	if fx != null:
+		fx.puppet_rise(body.global_position)
 	Sound.play("thread_rise")
 
 ## One tick of a slack body: it only falls (if it was in the air) and counts down.

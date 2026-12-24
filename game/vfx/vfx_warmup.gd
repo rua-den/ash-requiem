@@ -61,6 +61,7 @@ func _ready() -> void:
 	_warm_weapon_assets()
 	_warm_character_vfx()
 	_warm_env_fx()
+	_warm_combat_fx()
 
 ## Warm labels are drawn without depth test, so under the floor they would still show through it (the player saw
 ## "0123456789" and "STAGGER BREAK" at tutorial start). Near-zero alpha keeps the glyph atlas and pipeline warm and shows nothing.
@@ -154,6 +155,26 @@ func _warm_env_fx() -> void:
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)
 	AshArenaEnvironment.grade_curve()
+
+## Cuts, rings, cracks, crowns and every particle shape of AshCombatFx, drawn once under the floor.
+func _warm_combat_fx() -> void:
+	var pool := AshFxPool.new()
+	add_child(pool)
+	var at := global_position
+	pool.stroke(at, 0.0, 1.0, 0.3, 1.0)
+	pool.arc(at, Vector3.RIGHT, 1.0, 1.0)
+	pool.ring(at, 1.0, 1.0)
+	pool.crack(at, 1.0, 1.0)
+	pool.crown(at, 1.0, 1.0, Color.WHITE)
+	pool.lash(at, Vector3.RIGHT, 0.5, 1.0, 120.0, false, 1.0)
+	var clock := MeshInstance3D.new()
+	clock.mesh = PlaneMesh.new()
+	var clock_material := ShaderMaterial.new()
+	clock_material.shader = AshZoneFx.CLOCK
+	clock.material_override = clock_material
+	add_child(clock)
+	for kind: StringName in AshFxPool.BURSTS:
+		pool.burst(kind, at, Vector3.UP, 30.0, 1.0, Color.WHITE)
 
 func _exit_tree() -> void:
 	Engine.max_physics_steps_per_frame = _default_max_steps

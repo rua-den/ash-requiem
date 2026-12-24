@@ -65,6 +65,7 @@ func _ready() -> void:
 	process_physics_priority = -10  # ahead of the projectiles it stops
 	_build_look()
 	_refresh_look()
+	AshZoneFx.dress(self, def.radius_m)
 
 func contains(point: Vector3) -> bool:
 	return AshGardenShape.flat(point - global_position).length() <= def.radius_m

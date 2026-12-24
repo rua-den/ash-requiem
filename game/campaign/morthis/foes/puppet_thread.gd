@@ -66,6 +66,9 @@ func snap(_was_slack: bool) -> void:
 	if body.get_parent() == null:
 		return
 	AshHitSpark.spawn(body.get_parent(), _snap_from + Vector3(0, 0.25, 0), Vector3.UP, KNOT, 18, 5.0, 0.1)
+	var fx := AshCombatFx.find(self)
+	if fx != null:
+		fx.string_snap(_snap_from.lerp(_snap_to, 0.25), _snap_to)
 	_drop_weapon(body)
 
 func reset() -> void:
@@ -149,10 +152,21 @@ func _draw_snap(eye: Vector3) -> void:
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var fade := 1.0 - _snap
 	var cut := _snap_from.lerp(_snap_to, 0.25)
-	# The top half whips back up; the stub falls to the floor.
-	_ribbon(eye, cut.lerp(_snap_to, _snap) + Vector3(sin(_snap * 14.0) * 0.25 * fade, 0, 0), _snap_to, 0.045, Color(CORE, fade))
-	_ribbon(eye, _snap_from + Vector3(0, -_snap * 1.4, 0), cut + Vector3(_snap * 0.6, -_snap * 2.0, 0), 0.045, Color(CORE, fade))
+	# The top half whips back up and the stub falls, both lashing as they go.
+	var whip := 0.55 * fade + 0.1
+	_lash(eye, cut.lerp(_snap_to, _snap), _snap_to, whip, _snap * 19.0, Color(CORE, fade))
+	_lash(eye, cut + Vector3(_snap * 0.6, -_snap * 2.0, 0), _snap_from + Vector3(0, -_snap * 1.4, 0), whip, -_snap * 23.0, Color(CORE, fade))
 	_mesh.surface_end()
+
+## A loose end: a wave that is widest at the free point `a` and dies toward `b`.
+func _lash(eye: Vector3, a: Vector3, b: Vector3, swing: float, phase: float, color: Color) -> void:
+	var side := (b - a).cross(eye - a).normalized()
+	var previous := a + side * sin(phase) * swing
+	for i in range(1, 9):
+		var t := i / 8.0
+		var next := a.lerp(b, t) + side * sin(phase - t * 9.0) * swing * (1.0 - t)
+		_ribbon(eye, previous, next, 0.045, color)
+		previous = next
 
 ## One segment: a dark ribbon under a bright core.
 func _ribbon(eye: Vector3, a: Vector3, b: Vector3, width: float, color: Color) -> void:

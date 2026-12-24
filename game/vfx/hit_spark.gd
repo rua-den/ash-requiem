@@ -8,7 +8,7 @@ extends CPUParticles3D
 const BASE_RADIUS := 0.14
 
 static var _pool: Dictionary = {} # amount -> Array[AshHitSpark] (outside the tree, ready to reuse)
-static var _mesh: SphereMesh
+static var _mesh: ArrayMesh
 static var _ramp: Gradient
 ## Acquires that found the pool empty and built a node mid-fight (the hitch the pool exists to avoid).
 static var pool_misses := 0
@@ -17,17 +17,29 @@ static var pool_misses := 0
 var emit_origin := Vector3(INF, INF, INF)
 var _pooled := false
 
-static func _shared_mesh() -> SphereMesh:
+## A thin pointed splinter: it flies along its velocity, so a burst reads as struck sparks and not as balls.
+static func _shared_mesh() -> ArrayMesh:
 	if _mesh == null:
-		_mesh = SphereMesh.new()
-		_mesh.radius = BASE_RADIUS
-		_mesh.height = BASE_RADIUS * 2.0
-		_mesh.radial_segments = 6
-		_mesh.rings = 3
+		var w := BASE_RADIUS * 0.4
+		var h := BASE_RADIUS * 2.4
+		var verts := PackedVector3Array()
+		var colors := PackedColorArray()
+		for side: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+			for v: Vector3 in [Vector3(0, h, 0), side * w, -side * w, side * w, Vector3(0, -h, 0), -side * w]:
+				verts.append(v)
+				colors.append(Color.WHITE)
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_COLOR] = colors
+		_mesh = ArrayMesh.new()
+		_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.vertex_color_use_as_albedo = true
-		_mesh.material = mat
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_mesh.surface_set_material(0, mat)
 		_ramp = Gradient.new()
 		_ramp.set_color(0, Color(1, 1, 1, 1))
 		_ramp.set_color(1, Color(1, 1, 1, 0.0))
@@ -42,6 +54,9 @@ static func _make(amount: int) -> AshHitSpark:
 	s.explosiveness = 1.0
 	s.local_coords = false
 	s.spread = 55.0
+	s.particle_flag_align_y = true
+	s.damping_min = 4.0
+	s.damping_max = 10.0
 	s.gravity = Vector3(0, -9.0, 0)
 	s.mesh = _shared_mesh()
 	s.color_ramp = _ramp
@@ -79,8 +94,8 @@ static func spawn(parent: Node, pos: Vector3, direction: Vector3, color := Color
 	dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector3.UP
 	dir.y = 0.5
 	s.direction = dir.normalized()
-	s.initial_velocity_min = speed * 0.5
-	s.initial_velocity_max = speed
+	s.initial_velocity_min = speed * 0.8
+	s.initial_velocity_max = speed * 1.6
 	s.scale_amount_min = 0.6 * size / BASE_RADIUS
 	s.scale_amount_max = 1.2 * size / BASE_RADIUS
 	s.color = color
