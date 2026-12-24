@@ -688,6 +688,7 @@ func _defend() -> bool:
 			if not is_instance_valid(ring) or not ring.contains(kane):
 				continue
 			limit = 6.0
+		limit = _threat_limit(enemy, limit)
 		if _flat(enemy.global_position).length() > limit:
 			continue
 		var key := "e%d" % int(enemy.get("stable_id"))
@@ -727,6 +728,11 @@ func _defend() -> bool:
 		if not seen.has(key):
 			_threats.erase(key)
 	return false
+
+
+## How near a threatening enemy must be before it is answered (journeys with other enemies widen it).
+func _threat_limit(_enemy: Node3D, limit: float) -> float:
+	return limit
 
 
 ## True on the tick the bot acts.
