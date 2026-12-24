@@ -8,7 +8,33 @@ Cập nhật 2026-12-24, phiên cloud. Phiên mới đọc file này trước, r
 3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
 4. Làm theo mục ngay dưới đây.
 
-## Phiên cloud 24/12: làm tiếp từ đây
+## Phiên cloud 24/12, phần hai: chương III Morthis, làm tiếp từ đây
+Chủ dự án yêu cầu: tăng chiều sâu cốt truyện và combat, rồi làm chương sau Kagari. Quyết định: [ADR-0029](adr/0029-morthis-chapter-and-companion.md), hợp đồng: [kế hoạch Morthis R01](campaign/morthis-r01/PLAN.md). **Chương đã mở** (`CampaignBook.MORTHIS_OPEN = true`); người chơi thấy nó khi save Vườn đã có cảnh hồi sinh. Chưa ai chơi tay.
+
+**Có gì mới:** Kagari đi cùng và nhận lệnh (U, tay cầm Y): dừng thời gian một vùng, rồi kéo một con vào. Xác bị giật dây chỉ chết khi dây bị cắt (đòn nặng, hất, kết liễu trên không, Slam, Issen); con giữ dây còn sống thì đòn nặng chỉ làm xác ngã. Giữ nút hút hồn lâu hơn thì dâng hồn cho Kagari. Boss Morthis bị khuất phục, không chết; nút thắt cuối do Kagari cắt.
+
+**Kiểm tra (Linux, code `30b55dc4`):** 200/200 test, validator OK, 8 trận Lab cùng seed bốn vũ khí y hệt `48c93957`, build Windows được. Một review chỉ đọc tới `eedf8fc2`, tìm hai lỗi, đã sửa trong `30b55dc4`; phần sau đó điều phối tự đọc. Chưa chạy exe trên Windows, chưa thử tay cầm, chưa đo GPU.
+
+**Số của bot, seed 1-3, từ menu tới cảnh kết, không dịch chuyển:**
+
+| Cách chơi | Qua | Chết | Tổng giây |
+|---|---|---|---|
+| Có lệnh Kagari | 3/3 | 2 | 169, 181, 240 |
+| Không lệnh | 3/3 | 10 | 236, 479, 297 |
+| Có lệnh, đánh con giữ dây trước | 3/3 | 3 | 168, 218, 293 |
+
+Boss 720 máu cộng ba hồn thoát ra ở nửa máu: 6 seed chết 6 lần có lệnh, 15 lần không; trận thắng trung vị 71 giây, dưới mức 75 của plan, giữ nguyên vì 810 máu chỉ làm chết nhiều hơn.
+
+**Việc còn lại:**
+1. Chủ dự án chơi thử chương III và duyệt bốn đề xuất truyện: vòm đổ giết hai người của Kagari; tên Kane từ lô K-ANE; xác 0730 là đồng đội cũ; Morthis sống.
+2. Trận 10a và 10b rất ngắn (1 tới 8 giây với bot). Nếu người chơi cũng thấy vậy thì thêm quái hoặc gộp.
+3. Người chỉ bấm đòn nhẹ không cắt được dây; sau ba lần ngã màn hình chỉ phím đòn nặng. Chưa rõ người chơi có hiểu không.
+4. Hình: dấu "!" đè chữ ARMOR; ba vệt ngón tay của boss vẽ tràn mép sân; tên Kagari trên huy hiệu mờ khi nền sáng.
+5. Results đếm cả xác nằm xuống theo con giữ dây là quái đã hạ. HUD trong trận đếm đúng.
+6. Chưa có âm thanh riêng cho Morthis, dây và xác.
+7. Công cụ bot: `python3 tests/tools/morthis_bot/run_morthis_bot.py --configs base nocmd holder jjj --seeds 1 2 3`.
+
+## Phiên cloud 24/12, phần một
 Phần chính đã vào `main` qua PR #93 (`50411e07`). Phần đo Vườn và biển ở Veyr (`d7697551`) đi PR kế tiếp. Push thẳng lên `main` từ cloud bị hook của môi trường chặn, nên đi qua PR rồi merge khi CI xanh; chủ dự án đã cho toàn quyền làm vậy.
 
 **Kiểm tra (Linux):** 192/192 test đạt, validator OK, review không có lỗi chặn (chỉ đọc tới `4e430120`; phần K6 sau đó do điều phối tự đọc diff), soak 120 giây sạch, build Windows được, gói mở headless 600 frame không lỗi script. Chưa chạy exe trên Windows, chưa ai chơi tay.

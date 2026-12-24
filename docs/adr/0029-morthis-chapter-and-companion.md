@@ -1,6 +1,6 @@
 # ADR-0029: Chapter III (Morthis), Kagari as companion, and deeper campaign combat
 
-**Status:** ACCEPTED (2026-12-24, by direct owner instruction, quoted below). `CampaignBook.MORTHIS_OPEN` stays off until the chapter's final gate passes.
+**Status:** ACCEPTED (2026-12-24, by direct owner instruction, quoted below). `CampaignBook.MORTHIS_OPEN` was turned on the same day, after the bot gate passed at `30b55dc4` (no human play yet).
 **Related:** [Morthis R01 plan](../campaign/morthis-r01/PLAN.md), [ADR-0028](0028-campaign-to-the-kagari-stage.md), [story](../story/README.md).
 
 ## Context
