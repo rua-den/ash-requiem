@@ -176,6 +176,12 @@ func _sight_clear(target: Vector3) -> bool:
 	var to := Vector3(target.x, from.y, target.z)
 	return from.is_equal_approx(to) or get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty()
 
+## Where the arena tests the screen (Endless), no lunge starts off it. Invalid in the Campaign and ENTER LAB.
+func _on_screen() -> bool:
+	if has_meta(&"veyr_ground") or _director == null or not _director.ranged_view.is_valid():
+		return true
+	return bool(_director.ranged_view.call(global_position + Vector3.UP * CHEST))
+
 # ---- brain ------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
@@ -202,6 +208,12 @@ func _physics_process(delta: float) -> void:
 				_face(dir, delta)
 				move = _locomotion(delta, dir, dist) * speed_mult
 		State.WINDUP:
+			# Dashed off screen: drop the lunge and the turn, but never once the cue can have lit.
+			if _windup_len - _timer > tuning.cue_seconds and not _on_screen():
+				_end_attack()
+				state = State.CIRCLE
+				_apply_visuals()
+				return
 			if not _locked:
 				_face(dir, delta)
 			_timer += delta
@@ -258,6 +270,8 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 		state = State.APPROACH
 		_side_picked = false
 		return Vector3.ZERO
+	if not _on_screen():
+		return _steer(dir) * t.approach_speed # it may not attack from here, so it walks into view
 	return _flank(delta, dir, dist)
 
 ## Orbit toward a point beside the player; ask for the attack token once there (or after flank_timeout).
@@ -304,7 +318,7 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	_close_time += delta
 	var target: Variant = _player_position()
 	if dist <= t.lunge_start_range and _sight_clear(target as Vector3) \
-			and _walk_length(dir, dist - t.lunge_reach) >= dist - t.lunge_reach - 0.01:
+			and _walk_length(dir, dist - t.lunge_reach) >= dist - t.lunge_reach - 0.01 and _on_screen():
 		_begin_windup()
 		return Vector3.ZERO
 	if _close_time > t.close_timeout:

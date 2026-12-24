@@ -17,8 +17,8 @@ groups = {
 	"08b": {"map": 4, "after": ["08a"], "zone": true, "waves": [["C", "G"], ["G"]]},
 	"U1": {"map": 4, "after": ["08b"], "waves": [["C", "R"]]},
 	"U2": {"map": 4, "after": ["U1"], "zone": true, "waves": [["P", "C"], ["G"]]},
-	"U3": {"map": 4, "after": ["U2"], "zone": true, "waves": [["A", "C"], ["G"]]},
-	"D1": {"map": 4, "after": ["08b"], "waves": [["R", "G"]]},
+	"U3": {"map": 4, "after": ["U2"], "zone": true, "waves": [["A", "G"], ["C"]]},
+	"D1": {"map": 4, "after": ["08b"], "waves": [["G"], ["R"]]},
 	"D2": {"map": 4, "after": ["D1"], "zone": true, "waves": [["X", "G"], ["G"]]},
 	"D3": {"map": 4, "after": ["D2"], "waves": [["R", "A"], ["G"]]},
 	"08c": {"map": 4, "after_any": ["U3", "D3"], "zone": true, "waves": [["R", "C"], ["G"]]},
@@ -33,13 +33,13 @@ chests = {
 	"T06": {"map": 4, "after": ["D3"], "reward": "Garden.Chest.T06"},
 }
 checkpoints = Array[Dictionary]([
-	{"id": "M3_ENTRY", "map": 3},
-	{"id": "M3_07C", "map": 3, "after_any": ["07c"]},
-	{"id": "M3_07G", "map": 3, "after_any": ["07g"]},
-	{"id": "M4_ENTRY", "map": 4},
-	{"id": "M4_FORK", "map": 4, "after_any": ["08b"]},
-	{"id": "M4_POOL", "map": 4, "after_any": ["U3", "D3"]},
-	{"id": "M4_STEPS", "map": 4, "after_any": ["08d"]},
+	{"id": "M3_ENTRY", "name": "Ash Road", "map": 3},
+	{"id": "M3_07C", "name": "Sunken Road", "map": 3, "after_any": ["07c"]},
+	{"id": "M3_07G", "name": "Garden Gate", "map": 3, "after_any": ["07g"]},
+	{"id": "M4_ENTRY", "name": "Terrace Gate", "map": 4},
+	{"id": "M4_FORK", "name": "Terrace Fork", "map": 4, "after_any": ["08b"]},
+	{"id": "M4_POOL", "name": "Pool Court", "map": 4, "after_any": ["U3", "D3"]},
+	{"id": "M4_STEPS", "name": "Fountain Steps", "map": 4, "after_any": ["08d"]},
 ])
 map_entry = {
 	4: "07g",

@@ -50,9 +50,10 @@ static func label_at(parent: Node3D, caption: String, at: Vector3) -> Label3D:
 	note.text = caption
 	note.modulate = Color("#ffe3ad")
 	note.outline_modulate = Color("#1a1218")
-	note.outline_size = 9
+	# Large with a heavy dark edge: the words must read at 1280x720 on Veyr's pale stone.
+	note.outline_size = 24
 	note.pixel_size = 0.006
-	note.font_size = 48
+	note.font_size = 72
 	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	note.position = at
 	parent.add_child(note)

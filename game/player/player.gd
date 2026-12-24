@@ -186,6 +186,8 @@ var _dash_lock_until := 0
 var _lunge_instance := -1
 var _lunge_dir := Vector3.ZERO
 var _lunge_speed := 0.0
+## Distance a lunge faster than a plain motion request still owes: it stops there instead of at a whole tick.
+var _lunge_left := 0.0
 var _reach_hold_instance := -1  # grapple whose target started inside the arc start: no steering toward it
 var _issen_left := 0
 var _issen_total := 0
@@ -530,6 +532,7 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 		if grapple:
 			var room := maxf(aim.target_distance - action.arc_min_distance, 0.0)
 			_lunge_speed = minf(_lunge_speed, room / maxf(action.startup_seconds, 0.02))
+		_lunge_left = lunge if _lunge_speed > AshPlayerMotor.MAX_REQUEST_SPEED else INF
 	return aim.facing
 
 ## Flat direction to the hard-locked target, or ZERO without one. While locked, attacks and shots face it.
@@ -967,7 +970,7 @@ func _action_request(dir: Vector3) -> Dictionary:
 	var span := action.startup_seconds + action.active_seconds
 	if action.movement_distance_m > 0.0 and span > 0.0:
 		if elapsed < span - 1e-6:
-			return {"velocity": _dash_dir * (action.movement_distance_m / span), "facing": _dash_dir}
+			return {"velocity": _dash_dir * (action.movement_distance_m / span), "facing": _dash_dir, "attack": true}
 		return {}
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
 	if phase == "startup":
@@ -977,7 +980,9 @@ func _action_request(dir: Vector3) -> Dictionary:
 				return {"velocity": Vector3.ZERO, "facing": charge_lock}
 			return {"velocity": Vector3.ZERO, "facing": dir.normalized()} if dir != Vector3.ZERO else {"velocity": Vector3.ZERO}
 		if _lunge_speed > 0.0 and action_runner.instance_id == _lunge_instance:
-			return {"velocity": _lunge_dir * _lunge_speed}
+			var speed := minf(_lunge_speed, _lunge_left * ActionRunner.TICKS_PER_SECOND)
+			_lunge_left -= speed / ActionRunner.TICKS_PER_SECOND
+			return {"velocity": _lunge_dir * speed, "attack": true}
 		if dir == Vector3.ZERO:
 			return {"velocity": Vector3.ZERO}
 		var steer_lock := _lock_facing()

@@ -125,7 +125,8 @@ func prop(center: Vector3, size: Vector3) -> void:
 		# The colonnade's broken stubs.
 		_art.batch.module(&"stone", PILLAR, _at(foot, 0.0, Vector3(size.x / 1.35, size.y / 2.3, size.z / 1.35)), _tint)
 	elif size.x < 1.0:
-		_art.batch.module(&"stone", DRUM, _at(foot, 0.0, Vector3(size.x / 1.53, size.y / 1.33, size.z / 0.8)), _tint)
+		# The winch has its own material: a thing Kane works must not sink into the dark floor.
+		_art.batch.module(&"winch", DRUM, _at(foot, 0.0, Vector3(size.x / 1.53, size.y / 1.33, size.z / 0.8)), _winch_tint)
 	else:
 		_art.batch.box(&"stone", center, size - Vector3(0.04, 0.0, 0.04), _look.wall)
 		_art.batch.box(&"stone", center + Vector3.UP * (size.y * 0.5 - 0.06), Vector3(size.x, 0.12, size.z), _look.coping)
@@ -698,6 +699,12 @@ func _tint(material: Material) -> Color:
 		"Hammered iron":
 			return _look.iron
 	return _look.coping.darkened(0.2)
+
+
+## Verdigris bronze, darker on the iron: neither the red of harm nor the pale gold of the bars.
+func _winch_tint(material: Material) -> Color:
+	var iron: bool = material != null and material.resource_name == "Hammered iron"
+	return _look.winch.darkened(0.45) if iron else _look.winch
 
 
 func _multimesh(node_name: String, instances: Array, mesh: Mesh, material: Material) -> void:

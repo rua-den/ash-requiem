@@ -7,6 +7,15 @@ extends Node3D
 const PETAL := Color(0.9, 0.55, 0.64)
 const DROP := Color(0.62, 0.78, 0.84, 0.75)
 const SPEAKER := "KAGARI"
+## The subtitle's two bands, as shares of the screen height: the usual one, and the one right under the Campaign
+## flash for when she stands where the usual one would lie over her.
+const LINE_TOP := 0.77
+const LINE_BOTTOM := 0.84
+const UPPER_TOP := 0.125
+const UPPER_BOTTOM := 0.19
+## Her on screen, in metres from the floor under her: a metre under her feet (her shadow and a little air) to the top of her health bar.
+const BODY_LOW_M := -1.0
+const BODY_HIGH_M := 2.3
 const DUST := Color(0.74, 0.62, 0.52, 0.6)
 const DUST_TICKS := 18.0
 const RETURN_MARK := &"ReturnMark"
@@ -135,6 +144,19 @@ func say(text: String, ticks: float) -> void:
 	_label.text = "%s: \"%s\"" % [SPEAKER, text]
 	_line_left = ticks
 	_layer.visible = true
+	_place_line()  # once per line: it never hops while it is read
+
+## Takes the upper band when she and her bar reach into the lower one as the line starts.
+func _place_line() -> void:
+	var upper := false
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		var height := get_viewport().get_visible_rect().size.y
+		upper = camera.unproject_position(global_position + Vector3.UP * BODY_LOW_M).y > LINE_TOP * height \
+			and camera.unproject_position(global_position + Vector3.UP * BODY_HIGH_M).y < LINE_BOTTOM * height
+	# The bottom first, pushing the top along: an anchor cannot pass the opposite one.
+	_label.set_anchor(SIDE_BOTTOM, UPPER_BOTTOM if upper else LINE_BOTTOM, true, true)
+	_label.set_anchor(SIDE_TOP, UPPER_TOP if upper else LINE_TOP, true)
 
 ## The line on screen, "" if none.
 func line() -> String:
@@ -147,14 +169,13 @@ func _build_label() -> void:
 	add_child(_layer)
 	_label = Label.new()
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# Above the still zone's circle (which lies over Kane, mid-screen) and below the HUD's centre message.
-	_label.anchor_top = 0.165
-	_label.anchor_bottom = 0.25
+	# A subtitle: below Kane (always mid-screen), the still zone around Kane and the absorb prompt, above the
+	# controls hint. Higher up it lay over her and her health bar; _place_line() moves it when she is down there.
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_override("font", AshUiTheme.serif())
-	_label.add_theme_font_size_override("font_size", 34)
+	_label.add_theme_font_size_override("font_size", 28)
 	_label.add_theme_color_override("font_color", AshUiTheme.INK)
 	_label.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.03, 0.95))
 	_label.add_theme_constant_override("outline_size", 10)

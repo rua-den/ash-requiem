@@ -2,6 +2,10 @@
 
 BOT NUMBERS, NOT HUMAN PLAY. `run_garden_bot.py` alone plays map III to Results from a new run (see its docstring).
 
+Each result's `groups[].enemies.<kind>` also carries `stops` (how a telegraphed attack that never landed ended: the
+body's next state, the last hit on it, seconds into the windup, Kane's distance) and `deaths` (the killing hit and how
+long after spawning; `silent` = it never began an attack). Read only.
+
 ## Journey mode (`--journey`, `journey_bot.gd`)
 
 The whole way through the real menus: a throwaway Veyr save holding Seal I, Campaign -> Veyr CONTINUE -> outro ->

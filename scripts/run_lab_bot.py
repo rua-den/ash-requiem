@@ -12,6 +12,7 @@ Endless (BOT NUMBERS too), separate from the scored run and its table:
     python3 scripts/run_lab_bot.py --endless --weapons bow --seeds 1 --variety on --limit 300 --jobs 4
     python3 scripts/run_lab_bot.py --endless --character kagari   # another fighter (default ronin, Kane)
     python3 scripts/run_lab_bot.py --endless --start-wave 12      # begins at wave 12, fresh; not a natural run
+    python3 scripts/run_lab_bot.py --endless --start-wave 17 --zoom 5   # camera held at the closest zoom
     python3 scripts/run_lab_bot.py --escape                       # can Kane / Kagari leave the lancer's and burster's
                                                                   # strike, by reaction delay (tests/tools/lab_bot/escape_probe.gd)
 Tables across several --endless output folders: python3 tests/tools/lab_bot/endless_report.py <folder>...
@@ -177,15 +178,24 @@ def endless_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def assassin_line(rows: list[dict]) -> str:
+    """How many assassin wind-ups started, and struck, with the assassin's chest off the screen."""
+    attacks = [a for r in rows for a in r.get("assassin_attacks", [])]
+    struck = [a for a in attacks if "strike_on" in a]
+    return (f"Assassin wind-ups: {len(attacks)}, off screen at the start {sum(not a['start_on'] for a in attacks)}; "
+            f"strikes: {len(struck)}, off screen at the strike {sum(not a['strike_on'] for a in struck)}")
+
+
 def run_endless(args: argparse.Namespace, godot: str) -> int:
     weapons = [w for w in args.weapons.split(",") if w] if args.weapons else ["katana", "gauntlets", "bow"]
     switches = ["on", "off"] if args.variety == "both" else [args.variety]
     queue = [((w, "varied", int(s)), ("mode=endless", f"variety={v}", f"limit_s={args.limit}",
-                                      f"character={args.character}", f"start_wave={args.start_wave}"))
+                                      f"character={args.character}", f"start_wave={args.start_wave}",
+                                      f"zoom={args.zoom}"))
              for s in args.seeds.split(",") for w in weapons for v in switches]
     out = Path(args.out or ROOT / ".agent-work" / "lab-bot-endless").resolve()
     rows, problems = run_jobs(queue, godot, out, args.jobs)
-    text = endless_table(rows) if rows else "no runs"
+    text = endless_table(rows) + "\n\n" + assassin_line(rows) if rows else "no runs"
     (out / "endless-summary.json").write_text(json.dumps({"source": "BOT, not human play", "problems": problems, "runs": rows}, indent=1), encoding="utf-8")
     (out / "endless-table.txt").write_text(text + "\n", encoding="utf-8")
     print("\n" + text)
@@ -254,6 +264,7 @@ def main() -> int:
     parser.add_argument("--variety", choices=("on", "off", "both"), default="both", help="--endless: newer enemy kinds")
     parser.add_argument("--character", default="ronin", help="--endless: fighter id (ronin, kagari)")
     parser.add_argument("--start-wave", type=int, default=1, help="--endless: first wave played (1 = a natural run)")
+    parser.add_argument("--zoom", type=float, default=0.0, help="--endless: camera ortho size held, 5-24 (0 = default)")
     parser.add_argument("--escape", action="store_true", help="the escape-by-reaction-delay probe")
     parser.add_argument("--limit", type=float, default=600.0, help="--endless: simulated seconds per run at most")
     parser.add_argument("--extra", default="katana+gauntlets:varied,twin_blades,chain_whip,bow",

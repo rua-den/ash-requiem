@@ -56,8 +56,8 @@ Sau 08b rẽ hai: hàng cột trên (+4 m, tầm nhìn) hoặc kênh cạn (−3
 |---|---|---|---|
 | 08a | sân cổng | C | xem vùng tĩnh trước, rồi đánh; 1 lượt đánh |
 | 08b | sân rẽ | C G / G | đánh ngoài đường đạn |
-| U1, U2, U3 | hàng cột | C R · P C / G · A C / G | áp sát có che; làn giáo và tên treo; canh sườn khi có vùng |
-| D1, D2, D3 | kênh 9 m | R G · X G / G · R A / G | cung chỗ hẹp; dụ quái vào vùng; cung và sườn |
+| U1, U2, U3 | hàng cột | C R · P C / G · A G / C | áp sát có che; làn giáo và tên treo; canh sườn khi có vùng |
+| D1, D2, D3 | kênh 9 m | G / R · X G / G · R A / G | cung chỗ hẹp; dụ quái vào vùng; cung và sườn |
 | 08c | bể nước 18 m | R C / G | cả ba luật |
 | 08d | trước đài phun | P R / C G | bài cuối |
 | 09 | đài phun, khoảng 24 m | Kagari | boss |
@@ -125,6 +125,10 @@ G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../.
 **Từ G1, cho lane sau:** điều phối tạm chọn Kagari quỷ cỡ 1,25. Sàn sáng làm nhạt vệt cung và làn tên, nên G8 giữ sàn tối vừa. G5 phải đặt `zone.enemy_provider` thì vùng mới làm chậm quái, và trừ tên treo bằng `AshGardenStillZone.is_held()`. Chưa làm: giáo của lính giáo khi gặp vùng. Smoke của Vườn đang dùng khoảng 77 trên 120 giây.
 
 **Từ G4, cho lane sau:** chưa có cổng chắn; G5 phải chặn lối tắt tới khi dùng tời và chặn đầu ra của nhánh không chọn. Kích hoạt nhóm theo vùng chứ không chỉ theo z, vì gờ N1 trùng z với 07e và 07f, U1 trùng D1. Mọi quái cần meta `veyr_ground` bằng độ cao chỗ xuất hiện, kể cả Kagari (5,0). Smoke của Vườn hiện khoảng 105-110 trên 120 giây; G10 đo lại và cắt bớt, không tự nâng trần.
+
+**Sửa U3 và D1 (24/12, số bot, chưa phải người chơi):** trước đó sát thủ U3 và Chainbearer D1 chết trước khi ra đòn ở cả 10/10 lượt đo. Chỉ đổi đợt và chỗ đứng: U3 là sát thủ (góc trong cùng phía tây) và lính (gần vạch vào, phía đông) cách nhau hơn 8 m, pháp sư ra đợt sau; D1 là lính trước, Chainbearer một mình đợt sau, chỗ đứng lùi sâu hơn. Đo lại: cả hai ra đòn 10/10. 07c giữ nguyên: bot hạ quái nổ khi ngòi mới cháy khoảng một nửa (0,62 trên 1,2 giây), đó là một cách trả lời đúng.
+
+**Kiểm đòn dạy (24/12, `garden_teach_smoke`, không phải người chơi):** trong phòng thật, Kane đứng yên bị trúng ở cả 07a, 07c, U3, D1; lùi lại cũng trúng ở 07a và D1; bước ngang (07a) và bước vào trong (D1) thì thoát. Smoke Vườn cộng lại khoảng 50 giây trên Linux.
 
 **Từ G6a:** Chainbearer báo trước 36 tick, vì ở 48 tick đi lùi cũng thoát. Bot ở 250-350 ms: bước vào, nhảy, đỡ đều thoát; đi lùi và bước ngang trúng; né lùi thoát, né ngang trúng. G5 phải nối loại `R`, tạo sẵn trong pool và đưa nó vào `enemy_provider` của vùng.
 
