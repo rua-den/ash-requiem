@@ -129,6 +129,8 @@ func _light(geometry: Node3D) -> void:
 	sun.light_color = look.moon
 	sun.light_energy = look.moon_energy
 	sun.shadow_enabled = true
+	# One cascade: the camera is orthographic and near, and four would redraw the dead city four times.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 49.0
 	add_child(sun)
 
