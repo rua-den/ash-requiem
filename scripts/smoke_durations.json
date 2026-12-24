@@ -1,4 +1,6 @@
 {
+ "companion_offer_smoke": 5,
+ "companion_smoke": 10,
  "aerial_framing_smoke": 14,
  "aerial_heavy_dive_smoke": 7,
  "aerial_juggle_exploit_smoke": 86,

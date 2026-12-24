@@ -13,6 +13,8 @@ signal soul_dropped(soul_id: int, value: int, enemy_id: int, live: int)
 signal soul_expired(soul_id: int, cause: String, live: int)
 ## A fresh absorb press that started nothing: "absorbing", "busy" or "no_soul".
 signal absorb_refused(reason: String)
+## Offered souls reached their taker (Morthis).
+signal offered(souls: int, value: int)
 
 const TUNING_PATH := "res://game/souls/soul_tuning.tres"
 const EDGE_WINDOW_TICKS := 8
@@ -21,6 +23,7 @@ var rules: AshSoulRules
 var player: Node
 var tick := 0
 var _pickups: Dictionary = {}
+var _taker: Node3D
 
 func _init() -> void:
 	rules = AshSoulRules.new(SkillRuntime.soul_tuning(load(TUNING_PATH) as AshSoulTuning))
@@ -33,6 +36,13 @@ func bind_player(p_player: Node) -> void:
 	player = p_player
 	if player != null and player.has_signal("damaged"):
 		player.connect("damaged", _on_player_damaged)
+
+## Switches offering on for this run: holding absorb past the wind-up sends the souls to `taker` (a Node3D with
+## offer_ticks(), can_take_offer() and offer(value)). Works on a copy of the tuning; null switches it off again.
+func offer_to(taker: Node3D) -> void:
+	_taker = taker
+	rules.tuning = rules.tuning.duplicate() as AshSoulTuning
+	rules.tuning.offer_ticks = int(taker.call("offer_ticks")) if taker != null else 0
 
 ## Call from the arena's enemy-death listener.
 func on_enemy_died(enemy: Node3D) -> void:
@@ -66,6 +76,7 @@ func _physics_process(_delta: float) -> void:
 	var was_absorbing := rules.absorbing
 	var can_act := _can_act(was_absorbing)
 	var grounded := _grounded_ids()
+	rules.can_offer = is_instance_valid(_taker) and bool(_taker.call("can_take_offer"))
 	var result := rules.step(tick, motor.global_position, pressed, held, can_act)
 	_report_gone(grounded, result["ids"], "timeout")
 	if pressed and String(result["event"]) != "started":
@@ -78,6 +89,10 @@ func _physics_process(_delta: float) -> void:
 	if int(result["souls"]) > 0:
 		_apply_reward(float(result["heal"]))
 		absorbed.emit(int(result["souls"]), float(result["heal"]))
+	if int(result["offered"]) > 0:
+		if is_instance_valid(_taker):
+			_taker.call("offer", int(result["offered_value"]))
+		offered.emit(int(result["offered"]), int(result["offered_value"]))
 	_set_rooted(rules.absorbing)
 	_sync_pickups(motor.global_position)
 
@@ -137,7 +152,8 @@ func _sync_pickups(target: Vector3 = Vector3.INF) -> void:
 		var left := float(int(soul["expire_tick"]) - tick) / float(maxi(rules.tuning.lifetime_ticks, 1))
 		var flight := rules.flight_progress(soul, tick)
 		if flight >= 0.0 and target != Vector3.INF:
-			pickup.fly(soul["pos"], target, flight, rules.tuning.flight_curve)
+			var goal := _taker.global_position if soul.get("offer", false) and is_instance_valid(_taker) else target
+			pickup.fly(soul["pos"], goal, flight, rules.tuning.flight_curve)
 		else:
 			pickup.present(left, progress, tick)
 	for id in _pickups.keys():
