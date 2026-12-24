@@ -27,6 +27,10 @@ var _swings_over_tell := 0
 var _boss_swings := 0
 var _boss_tells := 0
 var _was_tell := false
+## Ticks he waited for his turn, swings puppets began during that wait, ticks a puppet swung while his warning was up.
+var _turn_wait_ticks := 0
+var _swings_in_wait := 0
+var _overlap_ticks := 0
 var _was_winding: Dictionary = {}
 ## One row per attempt at 10z: ticks, and the tick each turn of the fight came.
 var _boss_fights: Array[Dictionary] = []
@@ -34,6 +38,13 @@ var _boss_body: Node
 var _ending_seen := false
 var _ending_beats := 0
 var _group_log: Array[Dictionary] = []
+## Kagari beside Kane, and every body on its floor. Metres.
+var _her := {"max_distance": 0.0, "far_ticks": 0, "jumps": 0, "max_floor_error": 0.0, "off_floor_ticks": 0, "worst_at": ""}
+var _her_last := Vector3.INF
+var _sunk: Dictionary = {}
+var _zone_held := 0
+var _pulls_done := 0
+var _pull_was := false
 
 
 func _initialize() -> void:
@@ -157,6 +168,7 @@ func _target() -> Node3D:
 
 
 func _think() -> void:
+	_watch_floors()
 	_kagari()
 	super()
 
@@ -219,12 +231,50 @@ func _threat_limit(enemy: Node3D, limit: float) -> float:
 
 # ---------------------------------------------------------------- what is measured
 
+## Height of the floor under `at`, or INF.
+func _floor_below(at: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.0, at + Vector3.DOWN * 4.0, 1)
+	var hit: Dictionary = _player.motor.get_world_3d().direct_space_state.intersect_ray(ray)
+	return (hit.position as Vector3).y if not hit.is_empty() else INF
+
+
+func _watch_floors() -> void:
+	var her: Variant = _route.companion
+	if not is_instance_valid(her):
+		return
+	var at: Vector3 = her.global_position
+	var away := _flat(at).length()
+	_her.max_distance = maxf(_her.max_distance, away)
+	_her.far_ticks += int(away > 6.0)
+	_her.jumps += int(_her_last.is_finite() and at.distance_to(_her_last) > 1.5)
+	_her_last = at
+	var floor_y := _floor_below(at)
+	var error := absf(at.y - floor_y) if is_finite(floor_y) else 9.0
+	if error > _her.max_floor_error:
+		_her.max_floor_error = error
+		_her.worst_at = str(at)
+	_her.off_floor_ticks += int(error > 0.35)
+	for enemy: Node3D in _arena.get("grunts"):
+		if enemy.is_dead() or (enemy.has_method("air_height") and enemy.call("air_height") > 0.01) \
+				or String(enemy.call("get_state_label")) in ["airborne", "getup"]:
+			continue
+		var under := _floor_below(enemy.global_position)
+		if is_finite(under) and absf(enemy.global_position.y - under) > 0.35:
+			var key := "%s %s" % [_route.run.active_group, _kind(enemy)]
+			_sunk[key] = int(_sunk.get(key, 0)) + 1
+	_zone_held = maxi(_zone_held, (her.get("_held") as Dictionary).size())
+	var used := bool(her.get("_pull_used"))
+	_pulls_done += int(used and not _pull_was)
+	_pull_was = used
+
 func _watch_foes() -> void:
 	var boss: Node = _route.field.boss
 	var telling: bool = is_instance_valid(boss) and boss.state == AshMorthis.State.TELL
 	if telling and not _was_tell:
 		_boss_tells += 1
 	_was_tell = telling
+	var waiting: bool = is_instance_valid(boss) and boss.state == AshMorthis.State.IDLE and bool(boss.get("_reserved"))
+	_turn_wait_ticks += int(waiting)
 	_watch_boss(boss)
 	for enemy: Node3D in _arena.get("grunts"):
 		var key := "%d/%d" % [enemy.get_instance_id(), int(enemy.get("stable_id"))]
@@ -248,6 +298,10 @@ func _watch_foes() -> void:
 				_boss_swings += 1
 				if telling:
 					_swings_over_tell += 1
+				if waiting:
+					_swings_in_wait += 1
+		if telling and (state.begins_with("windup") or state.begins_with("active")):
+			_overlap_ticks += 1
 		_was_winding[row.id] = winding
 		var active := state.begins_with("active")
 		if active and not bool(row.was_active):
@@ -357,9 +411,13 @@ func _after_run(result: Dictionary) -> void:
 		for mark: String in ["phase_two", "knot", "closing"]:
 			fight[mark + "_at_s"] = snappedf((row[mark] - row.start) / 60.0, 0.1) if row[mark] >= 0 else -1.0
 		fights.append(fight)
+	if not fights.is_empty() and saved.chapter_complete:
+		fights.back().won = true
 	result.merge({"pattern": _combo, "priority": _priority, "commands": _commands, "well": _well, "stills": _stills,
-		"pulls": _pulls, "outcomes": _outcomes, "boss_fights": fights, "boss_tells": _boss_tells,
-		"boss_room_swings": _boss_swings, "swings_over_tell": _swings_over_tell, "ending_seen": _ending_seen,
+		"pulls": _pulls, "pulls_done": _pulls_done, "most_held": _zone_held, "her": _her, "off_floor": _sunk,
+		"outcomes": _outcomes, "boss_fights": fights, "boss_tells": _boss_tells,
+		"boss_room_swings": _boss_swings, "swings_over_tell": _swings_over_tell, "turn_wait_s": snappedf(_turn_wait_ticks / 60.0, 0.1),
+		"swings_in_wait": _swings_in_wait, "overlap_ticks": _overlap_ticks, "ending_seen": _ending_seen,
 		"ending_beats": _ending_beats, "group_log": _group_log, "journey": _steps, "journey_failures": _failures,
 		"seal_iii": saved.has_entitlement(MorthisRun.SEAL_III), "chapter_complete": saved.chapter_complete,
 		"ending_pending": saved.ending_pending,

@@ -451,13 +451,15 @@ func _open_doors() -> void:
 func doors() -> Array[Node3D]:
 	return _doors
 
-## A bolt in flight is an attack turn, and so is Morthis's own attack.
+## A bolt in flight is an attack turn, and so is Morthis's own attack, from before its warning: a puppet that
+## saw the turn free while he waited for it would start a swing and keep him waiting.
 func _count_bolts() -> void:
 	var bolts := 0
 	for child: Node in _arena.get_children():
 		if child is AshCasterBolt and not child.is_queued_for_deletion() and not AshGardenStillZone.is_held(child):
 			bolts += 1
-	if is_instance_valid(boss) and String(boss.call(&"get_state_label")).begins_with("tell"):
+	if is_instance_valid(boss) and (String(boss.call(&"get_state_label")).begins_with("tell")
+			or (boss.has_method(&"holds_turn") and bool(boss.call(&"holds_turn")))):
 		bolts += 1
 	_arena.director.reserved_threats = bolts
 

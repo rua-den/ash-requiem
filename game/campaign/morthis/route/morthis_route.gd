@@ -303,10 +303,12 @@ func _on_boss_woken(boss: Node) -> void:
 	if not run.cleared_groups.has("W"):
 		_say("those_two")
 
-## No line starts while his warning is up.
+## No line starts while his warning is up, wherever Kane stands (his threat only speaks for a Kane inside the mark).
 func _boss_telling() -> bool:
 	var boss: Node = field.boss if field != null else null
-	return is_instance_valid(boss) and boss.has_method(&"get_threat") and bool(boss.call(&"get_threat").get("threatening", false))
+	if not is_instance_valid(boss) or not boss.has_method(&"get_threat"):
+		return false
+	return String(boss.call(&"get_state_label")).begins_with("tell") or bool(boss.call(&"get_threat").get("threatening", false))
 
 func _on_last_knot(at: Vector3) -> void:
 	_knot = Knot.ASKED

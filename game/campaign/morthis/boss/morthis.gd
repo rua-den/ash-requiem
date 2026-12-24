@@ -464,6 +464,10 @@ func _hold_turn() -> void:
 	else:
 		_director.reserved_threats = maxi(_director.reserved_threats, 1)
 
+## True from the moment he wants to strike until the blow has landed or is called off.
+func holds_turn() -> bool:
+	return _reserved
+
 ## Starts `name` now if he is idle.
 func perform(p_name: StringName) -> bool:
 	var foot: Variant = _player_position()
