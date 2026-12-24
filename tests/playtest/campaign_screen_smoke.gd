@@ -2,7 +2,7 @@ extends "res://tests/playtest/garden_save_base.gd"
 ## What the Campaign puts on screen: checkpoints and watches by name (never an internal id), a HUD without wave, state
 ## or build words, a flash right under the objective, winch words over Kane's head that never repeat the top line, a
 ## winch that shows on the dark floor, the 08a still zone on floor the camera can see, and Kagari's line clear of her,
-## her bar and Kane. Outside the Campaign the HUD is as it was.
+## her bar and Kane, wherever she stands. Outside the Campaign the HUD is as it was.
 
 const Tuning := preload("res://game/campaign/garden/route/garden_route_tuning.gd")
 const Presence := preload("res://game/campaign/garden/boss/kagari_presence.gd")
@@ -215,6 +215,36 @@ func _kagari_line() -> void:
 	_check(camera.unproject_position(boss.global_position + Vector3.DOWN).y < top, "the line starts below her and her bar")
 	_check(camera.unproject_position(motor.global_position + Vector3.DOWN).y < top, "and below Kane")
 	_check(Presence.LINE_BOTTOM * height <= height - 110.0, "and above the controls hint")
+	await _kagari_line_south(boss, camera, height)
+
+## South of Kane she stands where the subtitle lies: that line takes the band under the flash and stays there.
+func _kagari_line_south(boss: AshGardenKagari, camera: Camera3D, height: float) -> void:
+	boss.auto_attack = false
+	boss.set_physics_process(false)
+	var kane: Vector3 = _arena.player.motor.global_position
+	var home := boss.global_position
+	var label: Label = boss.presence._label
+	for south: float in [6.0, 8.0]:
+		boss.global_position = Vector3(kane.x, home.y, kane.z + south)
+		boss.reset_physics_interpolation()
+		await _frames(2)
+		boss.presence.say("Then read the arrow.", 200.0)
+		await _frames(2)
+		var rect := label.get_global_rect()
+		var feet := camera.unproject_position(boss.global_position).y
+		var bar := camera.unproject_position((boss.get_node("HealthBar") as Node3D).global_position).y
+		_check(rect.position.y >= _arena.hud.center_label.get_global_rect().end.y, "%.0f m south: under the flash" % south)
+		_check(rect.end.y < bar - 8.0 or rect.position.y > feet, "%.0f m south: clear of her and her bar (%s, %.0f..%.0f)" \
+			% [south, rect, bar, feet])
+		_check(rect.end.y < camera.unproject_position(kane + Vector3.UP).y, "%.0f m south: clear of Kane" % south)
+	var upper := label.get_global_rect()
+	boss.global_position = home
+	boss.reset_physics_interpolation()
+	await _frames(4)
+	_check(label.get_global_rect() == upper, "a line never hops while it is read")
+	boss.presence.say("Stay. Nothing falls here.", 200.0)
+	await _frames(2)
+	_check(is_equal_approx(label.get_global_rect().position.y, Presence.LINE_TOP * height), "the next line is low again")
 
 func _veyr() -> void:
 	CampaignBook.chapter = VeyrChapter.ID
