@@ -2,8 +2,8 @@ class_name AshMorthisTuning
 extends Resource
 ## Morthis' numbers (plan section 4). Ticks are 60 per second of simulation time.
 
-@export var max_health := 540.0
-@export var gate_health := 270.0
+@export var max_health := 810.0
+@export var gate_health := 405.0
 @export var kneel_ticks := 240.0
 @export var gate_ticks := 90.0
 ## After a kneel, before new strings go up.

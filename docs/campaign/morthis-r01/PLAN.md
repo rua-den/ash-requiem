@@ -56,7 +56,7 @@ Markers (`point(id)`), all on the floor: `map_entry`, `M5_ENTRY`, `M5_WELL`, `M5
 
 ## 4. Morthis
 
-Human elite rig stretched tall, bell mask, long hands with threads. Subdued, never killed. Health 540, one gate at 270.
+Human elite rig stretched tall, bell mask, long hands with threads. Subdued, never killed. Health 810, one gate at 405.
 
 - **Strings protect him:** while any puppet he raised still stands or is slack, hits on him do nothing and say so. When the last is cut he drops to his knees for 240 ticks and can be hurt.
 - Attacks: **finger lines** (54-tick tell, three lanes on the floor, 14), **toll** (60-tick tell, ring of 4 m, 18; every slack puppet rises), and from phase 2 **tug** (45-tick tell, one string goes taut and its puppet is flung along a drawn lane, 16; a True Issen on it cuts it).
