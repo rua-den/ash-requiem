@@ -43,6 +43,11 @@ func _tag() -> String:
 	return ""
 
 
+## True where one seed may end a cell without a cue: the cell then needs one cue per seed over all its seeds together.
+func _pools_cues() -> bool:
+	return false
+
+
 ## Per-file limits on the aggregated "weapon pattern" totals.
 func _check_totals(_rates: Dictionary) -> void:
 	pass
@@ -154,7 +159,8 @@ func _run() -> void:
 			for seed_value: int in spec[1]:
 				var row := await _sample(weapon, pattern, seed_value)
 				print("ISSEN_MASH weapon=%s pattern=%s seed=%d %s" % [weapon, pattern, seed_value, JSON.stringify(row)])
-				_check(int(row["cues"]) > 0, "%s/%s/%d: enemies offered at least one cue" % [weapon, pattern, seed_value])
+				if not _pools_cues():
+					_check(int(row["cues"]) > 0, "%s/%s/%d: enemies offered at least one cue" % [weapon, pattern, seed_value])
 				if pattern in ["passive", "attack_mash"]:
 					_check(int(row["true"]) + int(row["deflect"]) + int(row["counter"]) + int(row["chain"]) == 0,
 						"%s/%s/%d: no Issen or counter without a defensive input" % [weapon, pattern, seed_value])
@@ -163,6 +169,10 @@ func _run() -> void:
 				for field in ["cues", "true", "deflect", "counter", "chain", "perfect_guard"]:
 					total[field] = int(total.get(field, 0)) + int(row[field])
 				_totals[key] = total
+			var seeds: Array = spec[1]
+			if _pools_cues():
+				var offered := int(_totals["%s %s" % [weapon, pattern]]["cues"])
+				_check(offered >= seeds.size(), "%s/%s: enemies offered at least %d cues over seeds %s (got %d)" % [weapon, pattern, seeds.size(), seeds, offered])
 	# The battery is only evidence if a cell replays identically.
 	if args.is_empty() and _checks_replay():
 		var weapon: StringName = _weapons()[0]
