@@ -37,7 +37,7 @@ func _ready() -> void:
 	_band = CenterContainer.new()
 	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_band)
-	_band.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_band.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_band.anchor_top = LINE_TOP
 	_band.anchor_bottom = LINE_BOTTOM
 	var panel := PanelContainer.new()

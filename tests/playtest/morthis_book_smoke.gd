@@ -53,6 +53,10 @@ func _subtitles() -> void:
 	lines.say("KANE", "One.", 0.2)
 	lines.say("KAGARI", "Two.", 0.2)
 	_check(lines.line() == "One." and lines.speaker() == "KANE" and lines.pending() == 1, "one line at a time")
+	await process_frame
+	var box := lines.box()
+	_check(absf(box.get_center().x - root.get_visible_rect().size.x * 0.5) < 2.0
+		and box.get_center().y > root.get_visible_rect().size.y * 0.7, "the line sits low and centred " + str(box))
 	paused = true
 	await _frames(30)
 	_check(lines.line() == "One.", "pause stops its clock")
