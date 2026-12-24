@@ -166,6 +166,7 @@ func _warm_combat_fx() -> void:
 	pool.ring(at, 1.0, 1.0)
 	pool.crack(at, 1.0, 1.0)
 	pool.crown(at, 1.0, 1.0, Color.WHITE)
+	pool.lash(at, Vector3.RIGHT, 0.5, 1.0, 120.0, false, 1.0)
 	var clock := MeshInstance3D.new()
 	clock.mesh = PlaneMesh.new()
 	var clock_material := ShaderMaterial.new()
