@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/playtest/support/morthis_stubs/morthis.gd" id="1"]
+[ext_resource type="Script" path="res://game/combat/hurtbox.gd" id="2"]
+[ext_resource type="Script" path="res://game/combat/hit_receiver.gd" id="3"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.6
+
+[node name="Morthis" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2")
+receiver_path = NodePath("../HitReceiver")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("shape")
+
+[node name="HitReceiver" type="Node" parent="."]
+script = ExtResource("3")
+team_id = 2
+max_health = 540.0

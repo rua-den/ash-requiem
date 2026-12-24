@@ -10,12 +10,17 @@ const REVISION := "Garden R01"
 const SECTION := "garden"
 
 var _path: String
+var _section: String
+var _revision: String
 var _staging_path: String
 ## Used when the newest whole copy already sits at _staging_path.
 var _spare_path: String
 
-func _init(path: String) -> void:
+## Another chapter passes its own section and revision; the defaults are the Garden's.
+func _init(path: String, section: String = SECTION, revision: String = REVISION) -> void:
 	_path = path
+	_section = section
+	_revision = revision
 	if not path.is_empty():
 		var stem: String = "%s.%d.%d" % [path, OS.get_process_id(), get_instance_id()]
 		_staging_path = stem + ".pending"
@@ -55,14 +60,14 @@ func _read_file(source: String) -> Dictionary:
 	if error != OK:
 		return {"error": error, "source": source}
 	# Types first: comparing a String with an int is a script error.
-	var schema: Variant = cfg.get_value(SECTION, "schema", 0)
-	var revision: Variant = cfg.get_value(SECTION, "revision", "")
-	if typeof(schema) != TYPE_INT or typeof(revision) != TYPE_STRING or schema != SCHEMA or revision != REVISION:
+	var schema: Variant = cfg.get_value(_section, "schema", 0)
+	var revision: Variant = cfg.get_value(_section, "revision", "")
+	if typeof(schema) != TYPE_INT or typeof(revision) != TYPE_STRING or schema != SCHEMA or revision != _revision:
 		return {"error": ERR_FILE_UNRECOGNIZED, "source": source}
-	var state: Variant = cfg.get_value(SECTION, "state", {})
+	var state: Variant = cfg.get_value(_section, "state", {})
 	if typeof(state) != TYPE_DICTIONARY or (state as Dictionary).is_empty():
 		return {"error": ERR_FILE_CORRUPT, "source": source}
-	var serial: Variant = cfg.get_value(SECTION, "serial", 0)
+	var serial: Variant = cfg.get_value(_section, "serial", 0)
 	return {"error": OK, "state": state, "source": source, "serial": serial if typeof(serial) == TYPE_INT else 0}
 
 func write(state: Dictionary) -> Error:
@@ -72,10 +77,10 @@ func write(state: Dictionary) -> Error:
 	var newest: Dictionary = _newest(older)
 	var target: String = _spare_path if newest.get("source", "") == _staging_path else _staging_path
 	var cfg: ConfigFile = ConfigFile.new()
-	cfg.set_value(SECTION, "schema", SCHEMA)
-	cfg.set_value(SECTION, "revision", REVISION)
-	cfg.set_value(SECTION, "serial", newest.get("serial", 0) + 1)
-	cfg.set_value(SECTION, "state", state)
+	cfg.set_value(_section, "schema", SCHEMA)
+	cfg.set_value(_section, "revision", _revision)
+	cfg.set_value(_section, "serial", newest.get("serial", 0) + 1)
+	cfg.set_value(_section, "state", state)
 	var text: String = cfg.encode_to_text()
 	var file: FileAccess = FileAccess.open(target, FileAccess.WRITE)
 	if file == null:

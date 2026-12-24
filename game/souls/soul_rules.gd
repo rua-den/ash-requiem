@@ -9,6 +9,10 @@ var souls: Array[Dictionary] = []
 ## True only during the short wind-up (the player is rooted then).
 var absorbing := false
 var absorb_start_tick := 0
+## Set by the caller each tick: someone is there to take an offering (only read when tuning.offer_ticks > 0).
+var can_offer := false
+## True while the wind-up is past and holding on would offer the souls.
+var offering := false
 var _next_id := 1
 var _ledger_used := false
 
@@ -18,6 +22,7 @@ func _init(p_tuning: AshSoulTuning = null) -> void:
 func reset() -> void:
 	souls.clear()
 	absorbing = false
+	offering = false
 	_next_id = 1
 	_ledger_used = false
 
@@ -80,6 +85,12 @@ func absorb_progress(tick: int) -> float:
 		return 0.0
 	return clampf(float(tick - absorb_start_tick) / float(maxi(tuning.absorb_startup_ticks, 1)), 0.0, 1.0)
 
+## 0..1 through the extra hold that turns the absorb into an offering, or -1 when it is not one.
+func offer_progress(tick: int) -> float:
+	if not offering:
+		return -1.0
+	return clampf(float(tick - absorb_start_tick - tuning.absorb_startup_ticks) / float(maxi(tuning.offer_ticks, 1)), 0.0, 1.0)
+
 ## Flight progress 0..1 of a pulled soul, or -1 when it is not in flight.
 func flight_progress(soul: Dictionary, tick: int) -> float:
 	if int(soul["arrive_tick"]) < 0:
@@ -102,28 +113,37 @@ func interrupt() -> bool:
 	if not absorbing:
 		return false
 	absorbing = false
+	offering = false
 	return true
 
-## One sim tick. Returns {event, heal, souls, ids}. event is none|started|launched|lost. souls/heal/ids describe
-## the souls that ARRIVED this tick (credited on arrival), independent of event.
-func step(tick: int, pos: Vector3, pressed: bool, _held: bool, can_act: bool) -> Dictionary:
-	var out := {"event": "none", "heal": 0.0, "souls": 0, "ids": []}
+## One sim tick. Returns {event, heal, souls, ids, offered, offered_value}. event is none|started|launched|lost.
+## souls/heal describe the souls that ARRIVED this tick to heal (credited on arrival), offered/offered_value the
+## offered ones that reached their taker; ids lists both. All independent of event.
+func step(tick: int, pos: Vector3, pressed: bool, held: bool, can_act: bool) -> Dictionary:
+	var out := {"event": "none", "heal": 0.0, "souls": 0, "ids": [], "offered": 0, "offered_value": 0}
 	expire(tick)
 	if absorbing:
 		if not can_act:
 			interrupt()
 			out["event"] = "lost"
 		elif tick - absorb_start_tick >= tuning.absorb_startup_ticks:
-			_launch(tick, pos)
-			out["event"] = "launched"
+			# Offering: still held at the end of the wind-up, the hold goes on. Letting go on the way (or the taker
+			# no longer wanting it) is an ordinary absorb; holding through sends the souls to the taker.
+			var takes := tuning.offer_ticks > 0 and can_offer and held
+			if takes and tick - absorb_start_tick < tuning.absorb_startup_ticks + tuning.offer_ticks:
+				offering = true
+			else:
+				_launch(tick, pos, takes and offering)
+				out["event"] = "launched"
 	elif begin_absorb(pos, tick, pressed, can_act):
 		out["event"] = "started"
 	_collect_arrivals(tick, out)
 	return out
 
 ## The souls `souls_in_range` picks start their flight; arrival tick comes from distance and flight speed.
-func _launch(tick: int, pos: Vector3) -> void:
+func _launch(tick: int, pos: Vector3, offer := false) -> void:
 	absorbing = false
+	offering = false
 	# Dictionaries are reference types: only souls from this press share this budget.
 	# The last arrival (or reset) releases it along with the soul records.
 	var budget: Dictionary[String, float] = {"healed": 0.0}
@@ -134,6 +154,8 @@ func _launch(tick: int, pos: Vector3) -> void:
 		var flight := ceili(_flat_distance(pos, soul["pos"]) / maxf(tuning.soul_flight_speed, 0.01) * 60.0)
 		soul["heal_budget"] = budget
 		soul["launch_tick"] = tick
+		if offer:
+			soul["offer"] = true
 		soul["arrive_tick"] = tick + maxi(flight, tuning.min_flight_ticks)
 
 func _collect_arrivals(tick: int, out: Dictionary) -> void:
@@ -144,6 +166,11 @@ func _collect_arrivals(tick: int, out: Dictionary) -> void:
 	for soul in souls:
 		if int(soul["arrive_tick"]) >= 0 and tick >= int(soul["arrive_tick"]):
 			ids.append(int(soul["id"]))
+			if soul.get("offer", false):
+				# Nothing is healed, and the once-per-wave Issen-kill heal stays armed.
+				out["offered"] += 1
+				out["offered_value"] += int(soul["value"])
+				continue
 			var budget: Dictionary[String, float] = soul["heal_budget"]
 			var credit := minf(float(soul["value"]) * tuning.heal_per_value, maxf(tuning.max_heal_per_absorb - budget["healed"], 0.0))
 			budget["healed"] += credit
@@ -159,7 +186,7 @@ func _collect_arrivals(tick: int, out: Dictionary) -> void:
 	if from_issen_kill and not _ledger_used and tuning.issen_kill_soul_heal > 0.0:
 		_ledger_used = true
 		bonus = tuning.issen_kill_soul_heal
-	out["souls"] = ids.size()
+	out["souls"] = ids.size() - int(out["offered"])
 	out["ids"] = ids
 	out["heal"] = heal + bonus
 

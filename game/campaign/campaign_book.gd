@@ -6,9 +6,13 @@ extends RefCounted
 const GARDEN_OPEN := true
 const VEYR_ROUTE := "res://game/campaign/maps/campaign_map_route.gd"
 
+## Chapter III is in the game. A player sees it once the Garden save holds Kagari's rebirth.
+const MORTHIS_OPEN := true
+
 static var chapter := VeyrChapter.ID
 ## Test override for a closed flag. Exported builds lack the "editor" feature, so it does nothing there.
 static var test_garden_open := false
+static var test_morthis_open := false
 
 static func garden_open() -> bool:
 	return GARDEN_OPEN or (test_garden_open and OS.has_feature("editor"))
@@ -20,28 +24,45 @@ static func garden_available() -> bool:
 static func in_garden() -> bool:
 	return chapter == GardenChapter.ID
 
+static func morthis_open() -> bool:
+	return MORTHIS_OPEN or (test_morthis_open and OS.has_feature("editor"))
+
+static func morthis_available() -> bool:
+	return morthis_open() and MorthisChapter.unlocked()
+
+static func in_morthis() -> bool:
+	return chapter == MorthisChapter.ID
+
 ## The arena scene's campaign_stage decides the chapter, so a reload (Retry) stays in it.
 static func chapter_for_stage(stage: int) -> StringName:
+	if stage >= MorthisChapter.Run.FIRST_MAP:
+		return MorthisChapter.ID
 	return GardenChapter.ID if stage >= GardenChapter.Run.FIRST_MAP else VeyrChapter.ID
 
 static func new_route(arena: Node3D, stage: int) -> RefCounted:
 	chapter = chapter_for_stage(stage)
+	if in_morthis():
+		return MorthisChapter.new_route(arena, stage)
 	if in_garden():
 		return GardenChapter.new_route(arena, stage)
 	return (load(VEYR_ROUTE) as GDScript).new(arena, stage)
 
 static func destination() -> String:
+	if in_morthis():
+		return MorthisChapter.destination()
 	return GardenChapter.destination() if in_garden() else VeyrChapter.destination()
 
 ## Into the loaded chapter: Veyr's opening films first when its run has not seen them.
 static func start(tree: SceneTree) -> void:
-	if not in_garden() and VeyrChapter.run != null and not VeyrChapter.run.opening_complete:
+	if chapter == VeyrChapter.ID and VeyrChapter.run != null and not VeyrChapter.run.opening_complete:
 		tree.change_scene_to_file(PlaytestSession.CAMPAIGN_INTRO_SCENE)
 	else:
 		AshLoadingScreen.enter_arena(tree)
 
-## A new run of the chapter being played; the other chapter's save is not touched.
+## A new run of the chapter being played; the other chapters' saves are not touched.
 static func replay() -> bool:
+	if in_morthis():
+		return MorthisChapter.replay() == OK
 	return GardenChapter.replay() == OK if in_garden() else VeyrChapter.replay()
 
 ## Veyr Replay from a menu: the save is loaded first, so its rewards survive the new run.
@@ -57,3 +78,4 @@ static func reset() -> void:
 	chapter = VeyrChapter.ID
 	VeyrChapter.reset_opening()
 	GardenChapter.reset()
+	MorthisChapter.reset()

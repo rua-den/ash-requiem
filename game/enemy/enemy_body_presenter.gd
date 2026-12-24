@@ -5,6 +5,8 @@ extends RefCounted
 ## timers and squash, the STAGGER/ARMOR labels, the health bar handle, and the death dissolve and sag.
 ## It never reads or writes combat state: the enemy decides the look from its state and passes it to `apply`.
 
+const HELD_TINT := Color(0.86, 0.7, 0.4)
+const HELD_GLOW := Color(1.0, 0.72, 0.25)
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
 const IMPACT_FLASH_SECONDS: float = 0.08
@@ -40,6 +42,8 @@ var punch_amount := 0.0
 var armor_flash := 0.0
 var bar: AshEnemyBar
 var stagger_label: Label3D
+## Held in time by Kagari (Morthis only): a stagger then looks still and golden, not stunned.
+var held := false
 var armor_label: Label3D
 ## The node that is squashed on a hit (and sags on death). Rest scale is restored on reset.
 var body: Node3D
@@ -167,6 +171,12 @@ func decay(delta: float) -> void:
 ## only written when the look changed or a status tint is being blended on top. `stagger_on` and `armor_hint` drive
 ## the labels; `status` blends its burn/chill tint last.
 func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: EnemyStatus, stagger_on: bool, armor_hint: bool) -> void:
+	if held and stagger_on:
+		tint = HELD_TINT
+		tint_w = 0.45
+		glow = HELD_GLOW
+		energy = 0.18
+		stagger_on = false
 	if armor_flash > 0.0:
 		tint = ARMOR_COLOR
 		tint_w = 0.4
@@ -227,6 +237,7 @@ func death_tick(k: float, sag: bool) -> void:
 
 ## Back to the freshly built look for a pooled enemy that is about to be reused.
 func reset() -> void:
+	held = false
 	flash = 0.0
 	_impact_flash = false
 	_launch_flash = false

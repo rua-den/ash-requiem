@@ -23,6 +23,11 @@ func follow(body: Node3D) -> void:
 	_target = body
 
 
+## The body being lit, or null.
+func body() -> Node3D:
+	return _target if is_instance_valid(_target) and _target.is_inside_tree() else null
+
+
 func _lamp(node_name: String, color: Color, energy: float, reach: float) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
 	lamp.name = node_name

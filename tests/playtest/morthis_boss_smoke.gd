@@ -1,0 +1,304 @@
+extends SmokeBase
+## Morthis with the real Kane: every attack is answered by walking, dodging and guarding; the strings protect him; the
+## gate holds against any blow; plate 0730 survives a cut; the last knot always resolves; he is subdued exactly once;
+## and nothing can leave the fight stuck.
+
+const ROOM := preload("res://game/campaign/morthis/boss/test_room.tscn")
+const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const State := AshMorthis.State
+
+var _room: Node3D
+var _player: Node3D
+var _boss: AshMorthis
+var _bot: RefCounted
+var _outcomes: Array[String] = []
+
+func _run() -> void:
+	_room = ROOM.instantiate() as Node3D
+	_room.with_boss = false
+	root.add_child(_room)
+	current_scene = _room
+	_player = _room.player
+	input_target = _player
+	_player.damaged.connect(func(r: Dictionary) -> void: _outcomes.append(String(r.outcome)))
+	_bot = Bot.new(_room, _key)
+	await _frames(5)
+	for attack: StringName in [AshMorthis.FINGER, AshMorthis.TOLL, AshMorthis.TUG]:
+		await _answers(attack)
+	await _tug_issen()
+	await _tug_launched()
+	await _strings_protect()
+	await _fight_through()
+	await _bounds()
+	await _turns()
+	var route: Resource = load("res://game/campaign/morthis/route/morthis_route_tuning.tres")
+	_check(AshMorthisTuning.new().knot_timeout_ticks > route.knot_auto_mark_ticks + route.knot_hesitate_ticks
+		+ route.knot_shot_ticks + route.knot_arrow_ticks, "he never cuts the last knot before her arrow can")
+	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
+	_finish("MORTHIS_BOSS")
+
+# ---- staging -----------------------------------------------------------------
+
+## A fresh fight with his strings up; the strung bodies stand aside and never start a swing.
+func _stage(extra := 0, quiet := true) -> void:
+	_bot.release()
+	_room.remove_boss()
+	_room.clear()
+	await _frames(2)
+	_boss = _room.add_boss(extra)
+	_boss.auto_attack = false
+	_room.place_player(Vector3(0, 0, -1))
+	_boss.begin()
+	await _frames(3)
+	if quiet:
+		var i := 0
+		for held: Node3D in _boss.strung_bodies():
+			held.practice_dummy = true
+			held.global_position = Vector3(-8.0 + 16.0 * (i % 2), 0, -6.0 + 4.0 * floorf(i / 2.0))
+			i += 1
+	await _frames(20)
+	_outcomes.clear()
+
+func _until(condition: Callable, limit := 600) -> int:
+	var frames := 0
+	while not condition.call() and frames < limit:
+		await physics_frame
+		frames += 1
+	return frames
+
+func _cut_all() -> void:
+	for held: Node in _boss.strung_bodies():
+		held.receiver.apply_damage({"damage": 999.0, "style_event": "heavy_neutral_hit"})
+
+func _blow(damage: float) -> void:
+	_boss.receiver.apply_damage({"damage": damage, "style_event": "heavy_neutral_hit"})
+	await _frames(2)
+
+# ---- answers -----------------------------------------------------------------
+
+## The frames left before `attack` lands, as far as the test can tell.
+func _left(attack: StringName, puppet: Node3D) -> float:
+	if attack == AshMorthis.TUG:
+		var seconds: float = puppet._strings.fling_seconds_to_strike()
+		return seconds * 60.0 if seconds >= 0.0 else INF
+	return _boss._tell_length() - _boss._ticks
+
+func _answers(attack: StringName) -> void:
+	for answer: String in ["none", "walk", "dodge", "guard"]:
+		await _stage()
+		_boss.phase = 2 if attack == AshMorthis.TUG else 1
+		var puppet: Node3D = _boss.strung_bodies()[0]
+		if attack == AshMorthis.TUG:
+			puppet.global_position = Vector3(0, 0, -4)
+			for other: Node3D in _boss.strung_bodies().slice(1):
+				other.drop(9999.0)
+			_room.place_player(Vector3(0, 0, 1))
+		else:
+			# Toll: as close as a swing leaves him. Lines: square in the middle one.
+			_room.place_player(Vector3(0, 0, -3.2) if attack == AshMorthis.TOLL else Vector3(0, 0, 0))
+		await _frames(2)
+		var health: float = _player.health
+		_check(_boss.perform(attack), "%s starts (%s)" % [attack, _boss.get_state_label()])
+		if answer == "walk":
+			var away := Vector3(1, 0, 0) if attack != AshMorthis.TOLL else Vector3(0.3, 0, 1)
+			await _frames(12) # time to read it
+			while _boss.state == State.TELL:
+				var safe: bool = not _boss.tells.contains(_player.motor.global_position + away * -0.15) if attack != AshMorthis.TUG \
+					else puppet._strings.fling_seconds_to_strike() < 0.0
+				if safe:
+					_bot.release()
+				else:
+					_bot.steer(away)
+				await physics_frame
+			_bot.release()
+		elif answer == "dodge":
+			await _until(func() -> bool: return _left(attack, puppet) <= 9.0, 200)
+			_tap(KEY_F)
+		elif answer == "guard":
+			await _until(func() -> bool: return _left(attack, puppet) <= 30.0, 200)
+			var at: Vector3 = puppet.global_position if attack == AshMorthis.TUG else _boss.global_position
+			_player.motor.facing = AshGardenShape.flat_dir(at - _player.motor.global_position)
+			_key(KEY_L, true)
+		await _until(func() -> bool: return _boss.state != State.TELL, 300)
+		await _frames(20)
+		_key(KEY_L, false)
+		if answer == "none":
+			var damage: float = {AshMorthis.FINGER: 14.0, AshMorthis.TOLL: 18.0, AshMorthis.TUG: 16.0}[attack]
+			_check(is_equal_approx(health - _player.health, damage), "%s unanswered deals %.0f (%.0f)" % [attack, damage, health - _player.health])
+		elif answer == "guard":
+			_check(_outcomes.any(func(o: String) -> bool: return o == "guard" or o == "perfect_guard") and not _outcomes.has("hit"),
+				"%s is answered by guarding %s" % [attack, _outcomes])
+		else:
+			_check(_player.health == health, "%s is answered by %s %s" % [attack, answer, _outcomes])
+
+func _tug_issen() -> void:
+	await _stage()
+	var puppet: Node3D = _boss.strung_bodies()[0]
+	puppet.global_position = Vector3(0, 0, -4)
+	_room.place_player(Vector3(0, 0, 1))
+	_boss.strung_bodies()[1].drop(9999.0)
+	_boss.phase = 2
+	await _frames(2)
+	_check(_boss.perform(AshMorthis.TUG) and not _boss.perform(AshMorthis.FINGER), "one order at a time")
+	_check(not bool(_boss.get_threat().threatening), "the threat is the flung body's")
+	await _until(func() -> bool: return bool(puppet.get_threat().in_cue), 120)
+	_player.motor.facing = Vector3.FORWARD
+	_tap(KEY_F)
+	await _frames(45)
+	_check(puppet.is_dead() and not puppet.has_meta(AshBurster.SELF_BURST), "a True Issen on the tug cuts it")
+
+## A launcher on the flung body lifts it off its lane, and Morthis goes on to his next blow.
+func _tug_launched() -> void:
+	await _stage()
+	var puppet: Node3D = _boss.strung_bodies()[0]
+	puppet.global_position = Vector3(0, 0, -4)
+	_room.place_player(Vector3(0, 0, 1))
+	_boss.strung_bodies()[1].drop(9999.0)
+	_boss.phase = 2
+	await _frames(2)
+	_check(_boss.perform(AshMorthis.TUG) and puppet.is_flung(), "the tug takes hold")
+	await _frames(5)
+	puppet.receiver.apply_damage({"damage": 5.0, "style_event": "launcher_hit", "launch_velocity_mps": Vector3(0, 9, 0)})
+	var peak := 0.0
+	for i in 40:
+		await _frames(1)
+		peak = maxf(peak, puppet.air_height())
+	_check(peak > 0.5 and not puppet.is_flung(), "a launcher lifts it off its lane (%.1f m)" % peak)
+	await _until(func() -> bool: return not puppet.air.airborne, 240)
+	_check(not puppet.air.airborne and _boss.state != State.TELL, "it lands, and the tug is over")
+	_player.health = _player.max_health
+
+# ---- strings, gate, knot -----------------------------------------------------
+
+func _strings_protect() -> void:
+	await _stage()
+	_check(_boss.strung_bodies().size() == 2 and _boss.is_protected(), "two strings protect him")
+	_room.place_player(_boss.global_position + Vector3(0, 0, 1.6))
+	await _frames(2)
+	_player.motor.facing = Vector3.FORWARD
+	_tap(KEY_K)
+	await _frames(60)
+	await _blow(9999.0)
+	_check(_boss.receiver.health == 720.0 and _boss._refused_instance != -1, "no hit lands, and it is said (%.0f)" % _boss.receiver.health)
+	_check(not _boss.receive_issen("true", {"damage": 60.0}).killed and _boss.receiver.health == 720.0, "nor an Issen")
+	var puppets := _boss.strung_bodies()
+	puppets[0].receiver.apply_damage({"damage": 999.0, "style_event": "light_finish_hit"})
+	puppets[1].receiver.apply_damage({"damage": 999.0, "style_event": "heavy_neutral_hit"})
+	await _frames(3)
+	_check(_boss.is_protected(), "a fallen one still holds him up")
+	puppets[0].receiver.apply_damage({"damage": 1.0, "style_event": "slam_hit"})
+	await _frames(4)
+	_check(_boss.state == State.KNEEL and not _boss.is_protected(), "the last string cut, he kneels")
+	await _blow(20.0)
+	_check(_boss.receiver.health == 700.0, "and can be hurt")
+	var knelt: int = await _until(func() -> bool: return _boss.state != State.KNEEL, 400)
+	await _frames(40)
+	_check(knelt > 225 and knelt <= 242 and _boss.strung_bodies().size() == 2, "240 ticks, then two more strings (%d)" % knelt)
+	await _stage(2)
+	_check(_boss.strung_bodies().size() == 4, "four first strings when the two at the well were left")
+	_cut_all()
+	await _until(func() -> bool: return _boss.state == State.KNEEL, 30)
+	await _until(func() -> bool: return _boss.state != State.KNEEL, 400)
+	await _frames(40)
+	_check(_boss.strung_bodies().size() == 2, "only the first time")
+
+func _fight_through() -> void:
+	for marked: bool in [true, false]:
+		await _stage()
+		_boss.tuning = _boss.tuning.duplicate()
+		_boss.tuning.knot_timeout_ticks = 120.0 if not marked else 900.0
+		_cut_all()
+		await _until(func() -> bool: return _boss.state == State.KNEEL, 30)
+		await _blow(9999.0)
+		_check(_boss.receiver.health == 360.0 and _boss.phase == 2 and _boss.state == State.GATE, "the gate holds against 9999")
+		await _blow(9999.0)
+		_check(_boss.receiver.health == 360.0, "and against the next")
+		await _until(func() -> bool: return _boss.strung_bodies().size() == 3, 200)
+		var fixed: Node3D = _boss._fixed()
+		_check(fixed != null and fixed.uncuttable and _boss.knot_point().y > 3.0, "phase two has plate 0730")
+		for held: Node3D in _boss.strung_bodies():
+			held.practice_dummy = true
+		await _frames(2)
+		fixed.receiver.apply_damage({"damage": 999.0, "style_event": "slam_hit"})
+		fixed.receive_issen("true", {"damage": 999.0})
+		await _frames(3)
+		_check(not fixed.is_dead() and fixed.is_slack(), "0730 cannot be cut from below")
+		_cut_all()
+		await _until(func() -> bool: return _boss.state == State.KNEEL, 30)
+		_check(_boss.state == State.KNEEL and not fixed.is_dead() and fixed.is_slack(), "it does not keep him up, and sags with him")
+		_boss.knot_cut()
+		_check(_boss.state == State.KNEEL, "no knot to cut yet")
+		await _blow(9999.0)
+		_check(_room.knots == 1 and _boss.state == State.LAST_KNOT and not _boss.is_dead(), "no health: the last knot holds")
+		await _blow(9999.0)
+		var health: float = _player.health
+		if marked:
+			await _frames(60)
+			_check(_boss.state == State.LAST_KNOT and _player.health == health, "it waits")
+			_room.mark_knot()
+		var waited: int = await _until(func() -> bool: return _boss.state == State.CLOSING, 1000)
+		_check(_boss.state == State.CLOSING and fixed.is_dead() and _player.health == health,
+			"the knot resolves %s (%d)" % ["on the mark" if marked else "by itself", waited])
+		_check(_room.subdued_count == 0, "not subdued yet")
+		_room.place_player(_boss.global_position + Vector3(0, 0, 1.4))
+		await _frames(3)
+		_player.motor.facing = Vector3.FORWARD
+		_tap(KEY_J) # the closing blow: any real hit
+		await _until(func() -> bool: return _boss.is_dead(), 90)
+		await _blow(50.0)
+		_boss.receive_issen("true", {"damage": 60.0})
+		_boss.knot_cut()
+		await _frames(10)
+		_check(_boss.is_dead() and _room.subdued_count == 1, "subdued exactly once (%d)" % _room.subdued_count)
+		_room.knots = 0
+		_room.subdued_count = 0
+
+# ---- nothing can stick -------------------------------------------------------
+
+func _bounds() -> void:
+	await _stage()
+	_boss.strung_bodies()[0].set_physics_process(false) # or its own clamp would walk it back
+	_boss.strung_bodies()[0].global_position = Vector3(40, 0, 0)
+	await _frames(3)
+	_check(_boss.strung_bodies().size() == 1, "a string that left the floor is let go")
+	_boss.tuning = _boss.tuning.duplicate()
+	_boss.tuning.string_timeout_ticks = 60.0
+	await _frames(70)
+	_check(_boss.strung_bodies().is_empty() and _boss.state == State.KNEEL, "a string nobody cuts is let go in time")
+	# A route that never answers: the request is forgotten.
+	await _stage()
+	_boss.wants_string.disconnect(_room._on_wants_string)
+	_cut_all()
+	await _until(func() -> bool: return _boss.state == State.KNEEL, 30)
+	await _until(func() -> bool: return _boss.state != State.KNEEL, 400)
+	_boss.tuning = _boss.tuning.duplicate()
+	_boss.tuning.pending_timeout_ticks = 30.0
+	await _until(func() -> bool: return _boss.state == State.KNEEL, 200)
+	_check(_boss.state == State.KNEEL, "strings that never come do not protect him")
+	# Nobody lands the closing blow.
+	_boss.tuning.closing_timeout_ticks = 30.0
+	_boss.phase = 2
+	_boss.receiver.floor_health = 0.0
+	await _blow(9999.0)
+	_boss.knot_cut()
+	await _frames(40)
+	_check(_boss.is_dead() and _room.subdued_count == 1, "the fight still ends")
+
+## Left to himself with swinging puppets: his tell never overlaps theirs.
+func _turns() -> void:
+	await _stage(2, false)
+	_boss.auto_attack = true
+	_room.place_player(Vector3(0, 0, 2))
+	var overlap := 0
+	var tells := 0
+	var swings := 0
+	for i in 900:
+		_player.health = _player.max_health
+		var telling := _boss.state == State.TELL
+		tells += int(telling)
+		for held: Node in _boss.strung_bodies():
+			var swinging: bool = held.state == AshGrunt.State.WINDUP
+			swings += int(swinging)
+			overlap += int(telling and swinging)
+		await physics_frame
+	_check(tells > 60 and swings > 60 and overlap == 0, "one attack at a time (%d tell, %d swing, %d both)" % [tells, swings, overlap])

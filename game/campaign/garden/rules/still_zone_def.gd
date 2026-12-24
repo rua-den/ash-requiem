@@ -16,3 +16,7 @@ extends Resource
 ## The way out slides this far round the rim from the first warning to the crack, 0 for a fixed one. Positive is
 ## clockwise seen from above; the spawner may mirror it.
 @export var gap_sweep_degrees := 0.0
+## On: held shots are removed when the crack starts and never fly on (a companion's zone). Off for the Garden.
+@export var drop_held_at_crack := false
+## The rim's colours and widths; null wears the Garden's warning look.
+@export var look: AshGardenTellLook

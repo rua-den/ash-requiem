@@ -11,6 +11,9 @@ extends Resource
 @export var max_live_souls := 12
 ## Short wind-up after the press. The player is rooted only for this long; a hit during it cancels the absorb.
 @export var absorb_startup_ticks := 18
+## Offering (Morthis): keep holding this much longer past the wind-up and the souls go to the companion instead of
+## healing. 0 = no offering, and everything behaves as if this did not exist.
+@export var offer_ticks := 0
 ## Speed of a soul pulled toward the player, in m/s. Farther souls take proportionally longer to arrive.
 @export var soul_flight_speed := 11.0
 ## Shortest flight so even a soul at the player's feet visibly travels (ticks).

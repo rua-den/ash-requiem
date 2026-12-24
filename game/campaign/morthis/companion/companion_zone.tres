@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AshGardenZoneDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/campaign/garden/rules/still_zone_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://game/campaign/morthis/companion/companion_look.tres" id="2_look"]
+
+[resource]
+script = ExtResource("1_def")
+radius_m = 5.0
+warn_ticks = 24.0
+active_ticks = 180.0
+crack_ticks = 24.0
+enemy_speed_scale = 0.2
+max_held = 32
+drop_held_at_crack = true
+look = ExtResource("2_look")

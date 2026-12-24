@@ -149,10 +149,21 @@ func _enter(next: Phase) -> void:
 	phase = next
 	if next == Phase.CRACK:
 		_prune()
-		for arrow in _arrows:
-			arrow.release_after(def.crack_ticks)
+		if def.drop_held_at_crack:
+			_drop_held()
+		else:
+			for arrow in _arrows:
+				arrow.release_after(def.crack_ticks)
 	phase_changed.emit(next)
 	_refresh_look()
+
+func _drop_held() -> void:
+	for arrow in _arrows:
+		arrow.clear()
+	for bolt in _bolts:
+		bolt.queue_free()
+	_arrows.clear()
+	_bolts.clear()
 
 func _finish() -> void:
 	if phase == Phase.DONE:
@@ -234,7 +245,7 @@ func _unslow(enemy: Variant) -> void:
 # ---- presentation ------------------------------------------------------------
 
 func _build_look() -> void:
-	var look := AshGardenShape.LOOK
+	var look: AshGardenTellLook = def.look if def.look != null else AshGardenShape.LOOK
 	var rim := def.radius_m - look.rim_red_width_m
 	var inner := rim - look.rim_bright_width_m
 	var half := def.gap_degrees * 0.5
@@ -258,7 +269,7 @@ func _build_look() -> void:
 func _build_forming(bands: Array, from: float, span: float) -> void:
 	_forming = Node3D.new()
 	_spin.add_child(_forming)
-	var ghost: Color = AshGardenShape.LOOK.rim_red
+	var ghost: Color = (def.look if def.look != null else AshGardenShape.LOOK).rim_red
 	_forming.add_child(_part(AshGardenShape.band_mesh(def.radius_m - 0.05, def.radius_m, from, from + span), Color(ghost, 0.55), 0.04, 3))
 	var dashes := int(span / 12.0)
 	var step := span / float(dashes)
@@ -303,7 +314,7 @@ func _build_shards(bands: Array, from: float, span: float) -> void:
 				fissures.add_vertex(v)
 			at = next_at
 			turn = bend
-	_shards.add_child(_part(fissures.commit(), AshGardenShape.LOOK.rim_bright, 0.047, 5))
+	_shards.add_child(_part(fissures.commit(), (def.look if def.look != null else AshGardenShape.LOOK).rim_bright, 0.047, 5))
 
 func _part(mesh: Mesh, color: Color, height: float, priority: int) -> MeshInstance3D:
 	var mat := AshGardenShape.material(color, priority)

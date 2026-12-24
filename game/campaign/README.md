@@ -30,6 +30,17 @@ in shadow (a shader, the file is unchanged). The art shows Kane with a plumed he
 | R03 | [`AR1_R03_r02.webp`](../../image/frames/rebirth/AR1_R03_r02.webp) | `887adf686a1ee08de568a7ce895b38542b89e0650ae2a9e4a14b21f68fcb3636` |
 | R04 | [`AR1_R04_r01.webp`](../../image/frames/rebirth/AR1_R04_r01.webp) | `a3e2f8b59334fc13583477d134241f45655346b3601e58ed2e619ea03ec4f248` |
 
+## Morthis ending plates
+
+Exact byte copies of B03A (active revision r02) and B03C from `image/frames/b03`, shown by
+[`morthis/ending`](morthis/ending/ending.gd) after Morthis yields. B03B is not used. As with the rebirth plates,
+the art shows Kane with a plumed helm, unlike in game.
+
+| ID | Canon source | SHA-256 |
+|---|---|---|
+| B03A | [`AR1_B03A_r02.webp`](../../image/frames/b03/AR1_B03A_r02.webp) | `89f969ee969aa9479483f38adda4c2d3b53212fce34d927216ead54b1f0c6956` |
+| B03C | [`AR1_B03C_r01.webp`](../../image/frames/b03/AR1_B03C_r01.webp) | `e3d27447783fc915e60da800be016cb032a3d383b4f3c13b1247cf429e26ebc5` |
+
 ## Kane Awakening fallback
 
 If a movie is missing or cannot play, Awakening reuses three public illustrations as
