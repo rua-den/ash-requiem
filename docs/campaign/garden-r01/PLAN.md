@@ -128,6 +128,8 @@ G3 chạy trước "Endless theo hồi" (lane 5a trong [ENEMY_VARIETY_PLAN](../.
 
 **Sửa U3 và D1 (24/12, số bot, chưa phải người chơi):** trước đó sát thủ U3 và Chainbearer D1 chết trước khi ra đòn ở cả 10/10 lượt đo. Chỉ đổi đợt và chỗ đứng: U3 là sát thủ (góc trong cùng phía tây) và lính (gần vạch vào, phía đông) cách nhau hơn 8 m, pháp sư ra đợt sau; D1 là lính trước, Chainbearer một mình đợt sau, chỗ đứng lùi sâu hơn. Đo lại: cả hai ra đòn 10/10. 07c giữ nguyên: bot hạ quái nổ khi ngòi mới cháy khoảng một nửa (0,62 trên 1,2 giây), đó là một cách trả lời đúng.
 
+**Kiểm đòn dạy (24/12, `garden_teach_smoke`, không phải người chơi):** trong phòng thật, Kane đứng yên bị trúng ở cả 07a, 07c, U3, D1; lùi lại cũng trúng ở 07a và D1; bước ngang (07a) và bước vào trong (D1) thì thoát. Smoke Vườn cộng lại khoảng 50 giây trên Linux.
+
 **Từ G6a:** Chainbearer báo trước 36 tick, vì ở 48 tick đi lùi cũng thoát. Bot ở 250-350 ms: bước vào, nhảy, đỡ đều thoát; đi lùi và bước ngang trúng; né lùi thoát, né ngang trúng. G5 phải nối loại `R`, tạo sẵn trong pool và đưa nó vào `enemy_provider` của vùng.
 
 **Từ G3:** route của Vườn là `garden/route/garden_route.gd`, kế thừa `campaign_route.gd`; map là `map_three.tscn`, `map_four.tscn` cùng thư mục. G9 đặt `GardenChapter.rebirth_scene` và gọi `run.finish_rebirth()`. Smoke mở cờ bằng `CampaignBook.test_garden_open`, bản phát hành không dùng được cờ này.

@@ -53,7 +53,7 @@ Mỗi lane là một Sonnet trong một worktree tách từ `main` local. Lane x
 | 4 | 4a | Công bằng của hai quái mới: tín hiệu lính giáo chỉ báo khi True Issen với tới; quái nổ không đi mãi dưới người đang ở trên không. Tái hiện trước, chỉ sửa cái tái hiện được | chỉ `.gd` và `.tres` số trong `lancer/`, `burster/`, smoke của chúng | mỗi lỗi một smoke đỏ trước, xanh sau | xong, `89909e4` |
 | 4 | 4b | Hình: (1) bỏ khiên ở dáng lính thường 1, 2, 5 vì không đỡ được gì; (2) màu nghỉ không trùng màu trạng thái: lính giáo hết xanh ngọc, pháp sư 7 hết đỏ hồng và hết đầu trọc, quái nổ thân cháy đen và chỉ bom có màu cam; (3) ảnh thử đầu xương 1,0 / 0,72 / 0,62 | `looks/`, `enemy_model.gd`, `enemy_mesh_merge.gd`, `lancer.tscn`, `burster.tscn`, `spear.tscn`, `enemy_model_smoke` | bảng ảnh ở camera thật, có bản đen trắng, có cháy, lạnh, choáng, tín hiệu đòn; mũ, mắt, đầu khớp nhau; bot tính điểm y hệt | xong, `0b6a243`; còn chờ chủ dự án chọn cỡ đầu |
 | 5 | 5a | **Endless theo hồi.** Wave 1-6 y như cũ. 7-11 "Khoảng cách": quái nổ, lính giáo. 12-16 "Tầm nhìn": pháp sư với lính giáo hoặc lính thường. 17-21 "Sườn": sát thủ với pháp sư hoặc quái nổ. Rồi xoay vòng đội hình. Mỗi hồi mở bằng một wave nhẹ | `arena_waves.gd`, `playtest_arena.gd`, `endless_variety.*`, smoke của nó | không đội hình nào lặp trong 10 wave liền (7 đến 30); tối đa 5 quái, 2 lượt đánh; pháp sư và lính giáo không đánh từ ngoài màn hình; không tạo quái mới giữa trận; soak sạch; ảnh thật wave 7, 12, 17 | xong, `d946f345` |
-| 5 | 5b | Đo lại bằng bot sau 5a | báo cáo | bảng ghép cặp như mục "Cách đọc số" | xong phần trận tự nhiên; chưa chạy trận bắt đầu ở wave 7, 12, 17 (xem "Số của 5b") |
+| 5 | 5b | Đo lại bằng bot sau 5a | báo cáo | bảng ghép cặp như mục "Cách đọc số" | xong (xem "Số của 5b" và "Phần bổ sung của 5b") |
 | 6 | 6a | Thêm 2 dáng lính thường bằng kiếm và mũ có sẵn trong repo, không khiên; dáng 5 hết giống dáng 2 | `looks/` | phân biệt được 7 dáng ở camera thật, cả đen trắng | xong; nâng số lính tạo sẵn lên 7 |
 | 6 | 6b | Ảnh thử quái bay: đầu lâu có cánh xương, dựng từ đồ có sẵn, có bóng dưới đất. **Chỉ ảnh, chưa có gameplay** | thư mục tạm | ảnh gửi chủ dự án | lane rảnh |
 | 6 | 6c | Ảnh và mô tả "kẻ cướp hồn": xương đi tới hút hồn rơi, đánh trúng thì ngắt. **Chỉ ảnh và mô tả** | thư mục tạm | gửi chủ dự án | sau 5b |
@@ -93,6 +93,20 @@ Mỗi lane là một Sonnet trong một worktree tách từ `main` local. Lane x
 - **Sát thủ:** mẫu nhỏ, chỉ katana tới được. Các trận không ghi sát thủ có đánh từ ngoài màn hình hay không.
 - **Kagari so Kane** (5-6 cặp mỗi ô): không ô nào đạt ngưỡng; katana 12 / 12, găng 6 / 7, cung 6 / 6 (bật). Cung của Kagari kém hơn khi bật quái mới ở cả 5 cặp (79 / 115 giây), nhưng mẫu chưa đủ 10.
 - So với số cũ 3 seed: katana vẫn cùng chiều (bật đi xa hơn). Găng và cung vẫn không khác rõ.
+
+**Phần bổ sung của 5b** (bot, Linux, 24/12). 10 seed mỗi ô, ghép cặp bật / tắt quái mới; không lỗi script, không kẹt. Không ô nào đạt ngưỡng 20% và 8/10.
+
+| Trung vị wave đạt được, Kane | katana | găng | cung |
+|---|---|---|---|
+| bắt đầu ở wave 7 | 18 / 17 | 11,5 / 11 | 9 / 9 |
+| bắt đầu ở wave 12 | 19 / 19,5 | 15 / 15 | 14,5 / 14 |
+| bắt đầu ở wave 17 | 30,5 / 26,5 | 20 / 21 | 20 / 19,5 |
+
+- Kagari, trận tự nhiên: katana 10,5 / 10 và cung 6,5 / 5,5 (seed 7-10, bổ sung cho seed 1-6 ở trên), găng 4 / 4 (seed 1-10).
+- Găng đo **sau** khi sửa `BL-speedcap`, katana và cung đo trước đó; đối chứng katana, cung, roi trong Lab y hệt trước và sau.
+- Găng trước / sau `BL-speedcap`, trận tự nhiên, cùng 10 seed: Kane bật 7,5 / 6, tắt 7 / 6; Kagari bật 6 / 4, tắt 5,5 / 4. Kém hơn 27 cặp, hơn 9, bằng 4.
+- Cung vẫn chịu lính giáo nặng nhất: mỗi con 13 đến 19 sát thương khi bắt đầu ở wave 7 và 12, lính thường 2 đến 7.
+- Quái nổ vẫn hiền: ở wave 17 trúng 4 trên 63 con bị giết (katana và cung).
 
 Đo lại đường né (`--escape`, một lần mỗi ô, trễ 0-700 ms tính từ lúc quái bắt đầu vung):
 
