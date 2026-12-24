@@ -32,6 +32,17 @@ Boss 720 máu cộng ba hồn thoát ra ở nửa máu: 6 seed chết 6 lần c�
 4. Đã sửa sau đó: 10a và 10b thêm quái (hết 10a là 3 xác, 10b là 4); âm thanh riêng cho dây, Morthis và vùng của Kagari; dấu "!" không đè chữ ARMOR; vệt ngón tay dừng ở mép sân; tên Kagari có viền tối.
 5. Công cụ bot: `python3 tests/tools/morthis_bot/run_morthis_bot.py --configs base nocmd holder jjj --seeds 1 2 3`.
 
+## Phiên cloud 24/12, phần ba: nhạc, SFX và VFX
+- **Nhạc và SFX** (PR #97): bài dàn nhạc riêng cho menu, lúc yên, đánh, elite, Varkhan, Kagari, Morthis; tiếng thu thật trộn với tiếng tổng hợp; cung và roi có tiếng riêng. Nguồn và quyền: `game/audio/PROVENANCE.md`. Chọn theo mô tả và số đo, chưa ai nghe trong game.
+- **VFX** (`game/vfx/combat/`): Issen vệt mực và ánh sáng, đòn nặng và Slam nứt đất, đỡ hoàn hảo tóe tia, chết tan thành tro, dây đứt, chuông Morthis, vùng dừng thời gian. `AshCombatFx` chỉ nghe tín hiệu, không ghi trạng thái combat; 8 trận Lab cùng seed y hệt trước.
+- **Kiểm tra (Linux):** 27 test liên quan đạt, validator OK; bộ đầy đủ để CI chạy. Ảnh chụp bằng OpenGL phần mềm, chưa xem trên GPU thật và chưa đo FPS.
+
+**Việc còn lại:**
+1. Hiệu ứng đòn đánh riêng cho Varkhan và Kagari (boss Vườn).
+2. Màn Credits trong game: nhạc CC BY của Kevin MacLeod và Scott Buckley bắt buộc ghi tên, hiện chỉ có trong `THIRD_PARTY_NOTICES.md`. Phải có trước khi phát hành.
+3. Bài Varkhan của Scott Buckley có thể làm người stream bị báo Content ID. Chủ dự án thấy phiền thì đổi bài.
+4. Chủ dự án nghe nhạc và xem hiệu ứng trong game: to nhỏ, lóa, che nhân vật, FPS.
+
 ## Phiên cloud 24/12, phần một
 Phần chính đã vào `main` qua PR #93 (`50411e07`). Phần đo Vườn và biển ở Veyr (`d7697551`) đi PR kế tiếp. Push thẳng lên `main` từ cloud bị hook của môi trường chặn, nên đi qua PR rồi merge khi CI xanh; chủ dự án đã cho toàn quyền làm vậy.
 
