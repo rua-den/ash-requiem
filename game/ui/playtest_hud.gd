@@ -155,16 +155,23 @@ const ABSORB_FLASH_SECONDS := 1.6
 ## Radial progress for a soul absorb commit.
 class AbsorbRing extends Control:
 	var progress := 0.0
+	## The hold has become an offering (Morthis): the ring turns ivory-gold and fills again.
+	var offering := false
 	func _init() -> void:
 		custom_minimum_size = Vector2(72, 72)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func set_progress(p: float) -> void:
-		if not is_equal_approx(p, progress):
+	func set_progress(p: float, offer := false) -> void:
+		if not is_equal_approx(p, progress) or offer != offering:
 			progress = p
+			offering = offer
 			queue_redraw()
 	func _draw() -> void:
 		var c := size * 0.5
 		draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.05, 0.03, 0.04, 0.8), 8.0, true)
+		if offering:
+			draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.78, 0.55, 0.14), 8.0, true)
+			draw_arc(c, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color(1.0, 0.98, 0.9), 11.0, true)
+			return
 		draw_arc(c, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color(0.95, 0.75, 0.4), 6.0, true)
 
 ## Dodge charges as small diamonds; shakes red when a dodge is refused.
@@ -659,6 +666,8 @@ func bind_souls(director: Node, player: Node) -> void:
 	if _souls != null:
 		_souls.connect("absorbed", _on_soul_absorbed)
 		_souls.connect("absorb_lost", _on_soul_absorb_lost)
+	if _souls != null and _souls.has_signal("offered") and not _souls.is_connected("offered", _on_soul_offered):
+		_souls.connect("offered", _on_soul_offered)
 
 func show_controls_hint() -> void:
 	if get_tree().paused:
@@ -675,6 +684,9 @@ func dismiss_controls_hint() -> void:
 
 func _on_soul_absorbed(_souls_taken: int, heal: float) -> void:
 	_show_absorb_result("Absorbed +%d HP" % int(round(heal)))
+
+func _on_soul_offered(_souls_given: int, _value: int) -> void:
+	_show_absorb_result("Given to Kagari")
 
 func _on_soul_absorb_lost(_reason: String) -> void:
 	_show_absorb_result("Absorb broken")
@@ -694,6 +706,7 @@ func _update_soul_hints(delta: float) -> void:
 	var near := false
 	var absorbing := false
 	var progress := 0.0
+	var offering := false
 	if _souls != null and is_instance_valid(_souls):
 		var rules = _souls.get("rules")
 		var anchor := _soul_player.get_node_or_null("Motor") as Node3D if _soul_player != null and is_instance_valid(_soul_player) else null
@@ -702,9 +715,12 @@ func _update_soul_hints(delta: float) -> void:
 		if rules != null and anchor != null:
 			absorbing = bool(rules.absorbing)
 			progress = float(rules.absorb_progress(int(_souls.get("tick"))))
+			offering = bool(rules.offering)
+			if offering:
+				progress = float(rules.offer_progress(int(_souls.get("tick"))))
 			near = not absorbing and not rules.souls_in_range(anchor.global_position).is_empty()
 	absorb_prompt.visible = near
 	if near:
 		absorb_prompt.text = absorb_prompt_text()
 	absorb_ring.visible = absorbing
-	absorb_ring.set_progress(progress)
+	absorb_ring.set_progress(progress, offering)
