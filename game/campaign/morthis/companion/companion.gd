@@ -1,0 +1,602 @@
+class_name AshCompanionKagari
+extends Node3D
+## Kagari at Kane's side in Morthis (plan 2.2, 2.3 and 5). She holds, pulls and shoots knots; she never deals damage
+## and earns Kane nothing. She is not in `arena.grunts`, has no body, hurtbox or collider and no physics of her own:
+## the route steps her with step(delta). Time is the Garden clock (logical ticks), so pause stops her and True Issen
+## slows her. No RNG. `arena` is anything with `player` and `grunts`.
+##
+## The route calls: spawn(), step() every physics tick, take_press() -> command() for the button, holds() for the
+## puppets, shoot_at() for knots, clear() on retry, and souls.offer_to(self) for offering.
+
+signal arrow_landed(at: Vector3)
+
+const SCENE_PATH := "res://game/campaign/morthis/companion/companion.tscn"
+const BODY := preload("res://game/campaign/garden/boss/kagari_body.tscn")
+const TUNING := preload("res://game/campaign/morthis/companion/companion_tuning.tres")
+const ACTION := &"character_ability"
+const EDGE_WINDOW_TICKS := 8
+## A body in one of these states is left as it is: already helpless, in the air, or gone.
+const LEAVE_STATES: Array[String] = ["stagger", "hitstun", "airborne", "getup", "dead"]
+const WORLD_MASK := 1
+const CAST_TICKS := 24.0
+const WHIP_WINDUP_TICKS := 7.0
+const WHIP_TICKS := 22.0
+const DRAW_TICKS := 10.0
+const LOOSE_TICKS := 14.0
+const SIGN_TICKS := 40.0
+const THREAD_TICKS := 20.0
+const GOLD := Color(1.0, 0.76, 0.24)
+const IVORY := Color(1.0, 0.95, 0.78)
+const UMBER := Color(0.16, 0.1, 0.02)
+
+## No command while true (the last knot: the route reads the button itself).
+var hushed := false
+
+var _arena: Node3D
+var _zone: AshGardenStillZone
+var _pull_used := false
+var _recharge_left := 0.0
+var _recharge_started := false
+## Ordinary bodies she is holding: body -> its stable_id when she took it.
+var _held: Dictionary = {}
+
+var _body: AshGardenKagariBody
+var _fx: Node3D
+var _pose := &"idle"
+var _pose_age := 0.0
+var _trail: Array[Vector3] = []
+var _arrows: Array[Dictionary] = []
+var _ring_track: MeshInstance3D
+var _ring_fill: MeshInstance3D
+var _ring_step := -1
+var _ring_flash := 0.0
+var _countdown: MeshInstance3D
+var _countdown_step := -1
+var _marks: Array[MeshInstance3D] = []
+var _mark_mesh: ArrayMesh
+var _thread: MeshInstance3D
+var _thread_left := 0.0
+var _thread_to: Node3D
+var _signs: Array[Label3D] = []
+var _sign_left := 0.0
+var _sign_at: Array[Vector3] = []
+
+static func spawn(arena: Node3D, at: Vector3) -> AshCompanionKagari:
+	var companion := (load(SCENE_PATH) as PackedScene).instantiate() as AshCompanionKagari
+	companion._arena = arena
+	arena.add_child(companion)
+	companion.global_position = at
+	companion.reset_physics_interpolation()
+	return companion
+
+func _ready() -> void:
+	CharacterKit.ensure_action()
+	_body = BODY.instantiate() as AshGardenKagariBody
+	add_child(_body)
+	_body.set_demon(false)
+	_build_look()
+
+func _exit_tree() -> void:
+	_drop_zone()
+
+# ---- the command -------------------------------------------------------------
+
+## True once for each press of the command button, read from the input collector.
+func take_press() -> bool:
+	var player: Node = _player()
+	var collector: Node = player.get("collector") if player != null else null
+	if collector == null:
+		return false
+	var now := int(collector.get("collector_tick"))
+	var pressed := false
+	while not (collector.consume_edge(ACTION, "pressed", now - EDGE_WINDOW_TICKS, now) as Dictionary).is_empty():
+		pressed = true
+	return pressed
+
+## `still`, `pull`, `not_ready` or `refused`. Refused and not ready show a small sign; nothing is spent by either.
+func command() -> String:
+	var player: Node = _player()
+	if hushed or player == null or bool(player.call("is_dead")):
+		return "refused"
+	if is_instance_valid(_zone) and _zone.phase != AshGardenStillZone.Phase.DONE and _zone.phase != AshGardenStillZone.Phase.CRACK:
+		if _zone.phase == AshGardenStillZone.Phase.WARN or _pull_used:
+			_show_sign([])
+			return "not_ready"
+		return _pull()
+	if _recharge_left > 0.0 or is_instance_valid(_zone):
+		_show_sign([])
+		return "not_ready"
+	_still()
+	return "still"
+
+## Puppets ask: is this point inside the active zone?
+func holds(at: Vector3) -> bool:
+	return is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.ACTIVE and _inside(at)
+
+## 0 just cracked (or in the zone), 1 ready.
+func recharge_ratio() -> float:
+	if is_instance_valid(_zone) and _zone.phase != AshGardenStillZone.Phase.CRACK:
+		return 0.0
+	return clampf(1.0 - _recharge_left / maxf(TUNING.recharge_ticks, 1.0), 0.0, 1.0)
+
+## Ticks to hold absorb past the wind-up (the souls ask).
+func offer_ticks() -> int:
+	return TUNING.offer_ticks
+
+## True while souls would help her: recharging, and listening. Otherwise holding absorb heals as usual.
+func can_take_offer() -> bool:
+	return not hushed and _recharge_left > 0.0
+
+## Souls of `value` have reached her.
+func offer(value: int) -> void:
+	_recharge_left = maxf(_recharge_left - float(value) * TUNING.offer_value_ticks, 0.0)
+	_ring_flash = 20.0
+
+## A visible arrow that always lands. `arrow_landed(at)` is emitted when it does.
+func shoot_at(at: Vector3) -> void:
+	_face_at(at, 1.0)
+	_set_pose(&"draw")
+	_arrows.append({"at": at, "age": -DRAW_TICKS, "flight": 0.0, "from": Vector3.ZERO, "node": null})
+
+## Retry: the zone and what hangs in it go, everyone she holds is let go, she is ready and back beside Kane.
+func clear() -> void:
+	_drop_zone()
+	_recharge_left = 0.0
+	_recharge_started = false
+	_pull_used = false
+	for shot: Dictionary in _arrows:
+		if is_instance_valid(shot.node):
+			(shot.node as Node).queue_free()
+	_arrows.clear()
+	_sign_left = 0.0
+	_thread_left = 0.0
+	_ring_flash = 0.0
+	_trail.clear()
+	_set_pose(&"idle")
+	_return_to_kane()
+	_present(0.0)
+
+# ---- the tick ----------------------------------------------------------------
+
+func step(delta: float) -> void:
+	var ticks := AshGardenClock.ticks(delta)
+	var motor := AshGardenTarget.motor_of(_player())
+	if motor == null:
+		return
+	if bool(_player().call("is_dead")):
+		_drop_zone()
+	if is_instance_valid(_zone):
+		_zone.step(delta)
+	if is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.ACTIVE:
+		_hold_foes()
+	elif not _held.is_empty():
+		_release()
+	if _zone_spent():
+		if not _recharge_started:
+			_recharge_started = true
+			_recharge_left = TUNING.recharge_ticks
+		else:
+			_recharge_left = maxf(_recharge_left - ticks, 0.0)
+	_pose_age += ticks
+	_follow(motor, delta)
+	_advance_arrows(ticks)
+	_present(ticks)
+
+## True from the crack on (or once a zone has been taken away), while a recharge is owed or running.
+func _zone_spent() -> bool:
+	if is_instance_valid(_zone):
+		return _zone.phase == AshGardenStillZone.Phase.CRACK or _zone.phase == AshGardenStillZone.Phase.DONE
+	return _recharge_left > 0.0
+
+# ---- still -------------------------------------------------------------------
+
+func _still() -> void:
+	var motor := AshGardenTarget.motor_of(_player())
+	var at := motor.global_position + Vector3.DOWN * AshPlayerAerial.STAND_HEIGHT
+	var foe := _selected()
+	if foe != null and not _ignores(foe) and _flat(foe.global_position - at) <= TUNING.select_range_m:
+		at = Vector3(foe.global_position.x, _floor_of(foe), foe.global_position.z)
+	else:
+		var facing: Vector3 = AshGardenShape.flat_dir(motor.facing)
+		var ahead := at + facing * TUNING.ahead_m
+		var ground := _floor_under(ahead, at.y, 1.0)
+		if is_finite(ground):
+			at = Vector3(ahead.x, ground, ahead.z)
+	_zone = AshGardenStillZone.spawn(get_parent(), TUNING.zone, at)
+	_zone.auto_step = false
+	_zone.enemy_provider = _slowable
+	_pull_used = false
+	_recharge_started = false
+	_face_at(at, 1.0)
+	_set_pose(&"cast")
+
+## Elites she slows: the zone applies and lifts the slow itself. Nothing is slowed outside the active time.
+func _slowable() -> Array:
+	if not is_instance_valid(_zone) or _zone.phase != AshGardenStillZone.Phase.ACTIVE:
+		return []
+	return _foes().filter(func(e: Node3D) -> bool:
+		return e is AshElite and not _ignores(e) and _inside(e.global_position) and not _is_airborne(e))
+
+func _hold_foes() -> void:
+	var left: float = (_zone.def.warn_ticks + _zone.def.active_ticks - _zone.age_ticks) / AshGardenClock.PER_SECOND
+	for body: Variant in _held.keys():
+		if not _same_life(body, _held[body]):
+			_held.erase(body)
+	for foe: Node3D in _foes():
+		if foe is AshElite or _ignores(foe) or not _inside(foe.global_position) or _is_slack(foe) or _is_airborne(foe):
+			continue
+		if String(foe.call("get_state_label")) in LEAVE_STATES:
+			continue
+		foe.call("stagger", maxf(left, 0.0))
+		_held[foe] = int(foe.get("stable_id"))
+
+## The crack: whoever she is still holding stirs at once. A body since recycled is not touched.
+func _release() -> void:
+	for body: Variant in _held.keys():
+		if _same_life(body, _held[body]) and String((body as Node).call("get_state_label")) == "stagger":
+			(body as Node).call("stagger", 0.0)
+	_held.clear()
+
+func _same_life(body: Variant, id: int) -> bool:
+	return is_instance_valid(body) and int((body as Node).get("stable_id")) == id and not bool((body as Node).call("is_dead"))
+
+func _drop_zone() -> void:
+	if is_instance_valid(_zone):
+		_zone.clear()
+	_zone = null
+	_release()
+
+# ---- pull --------------------------------------------------------------------
+
+func _pull() -> String:
+	var foe := _selected()
+	if foe == null:
+		_show_sign([])
+		return "refused"
+	var centre := _zone.global_position
+	var from := Vector3(foe.global_position.x, _floor_of(foe), foe.global_position.z)
+	var blocked := _ignores(foe) or foe is AshElite or _is_airborne(foe) or _is_slack(foe) \
+		or _flat(foe.global_position - global_position) > TUNING.pull_range_m or absf(from.y - centre.y) > 0.6 \
+		or _wall_between(from, centre)
+	if not blocked and foe.has_method("get_threat"):
+		blocked = bool((foe.call("get_threat") as Dictionary).get("in_cue", false))
+	if blocked or StringName(foe.call("grapple_response", _zone, {"status": {"grapple": {"pull_m": TUNING.pull_stop_m}}})) != &"yank":
+		_show_sign([foe.global_position + Vector3.UP * 2.5])
+		return "refused"
+	# The caster sets its world height from its height above the ground, which drops it to y 0 on a raised floor until
+	# its next tick. Put it back on its own floor here.
+	if foe.has_meta(&"veyr_ground"):
+		foe.global_position.y = float(foe.get_meta(&"veyr_ground")) + (foe.call("air_height") if foe.has_method("air_height") else 0.0)
+		foe.reset_physics_interpolation()
+	_pull_used = true
+	_thread_to = foe
+	_thread_left = THREAD_TICKS
+	_face_at(foe.global_position, 1.0)
+	_set_pose(&"whip")
+	return "pull"
+
+# ---- who is who --------------------------------------------------------------
+
+func _player() -> Node:
+	return _arena.get("player") if is_instance_valid(_arena) else null
+
+## Living enemies in the order of their stable ids.
+func _foes() -> Array:
+	var out: Array = (_arena.get("grunts") as Array).filter(func(e: Variant) -> bool:
+		return is_instance_valid(e) and e is Node3D and (e as Node).has_method("stagger") and not bool((e as Node).call("is_dead")))
+	out.sort_custom(func(a: Node, b: Node) -> bool: return int(a.get("stable_id")) < int(b.get("stable_id")))
+	return out
+
+## Kane's locked enemy, else the one his aim has picked.
+func _selected() -> Node3D:
+	var targeting: Variant = _player().get("_targeting")
+	if targeting == null:
+		return null
+	var snapshot: Dictionary = targeting.snapshot
+	var id := int(snapshot.get("locked_id", 0))
+	if id <= 0:
+		id = int(snapshot.get("selected_id", 0))
+	for foe: Node3D in _foes():
+		if int(foe.get("stable_id")) == id:
+			return foe
+	return null
+
+## Morthis keeps his own time.
+func _ignores(foe: Node) -> bool:
+	return foe.has_method("knot_cut")
+
+static func _is_slack(foe: Node) -> bool:
+	return foe.has_method("is_slack") and bool(foe.call("is_slack"))
+
+static func _is_airborne(foe: Node) -> bool:
+	return String(foe.call("get_state_label")) in ["airborne", "getup"]
+
+static func _floor_of(foe: Node3D) -> float:
+	var height: float = foe.call("air_height") if foe.has_method("air_height") else 0.0
+	return float(foe.get_meta(&"veyr_ground", foe.global_position.y - height))
+
+func _inside(at: Vector3) -> bool:
+	return _zone.contains(at) and absf(at.y - _zone.global_position.y) <= TUNING.height_band_m
+
+static func _flat(v: Vector3) -> float:
+	return Vector2(v.x, v.z).length()
+
+# ---- ground ------------------------------------------------------------------
+
+## Floor height under `at` within `reach` of `near_y`, or INF.
+func _floor_under(at: Vector3, near_y: float, reach: float) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, near_y + reach, at.z), Vector3(at.x, near_y - reach, at.z), WORLD_MASK)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return (hit.position as Vector3).y if not hit.is_empty() and (hit.normal as Vector3).y >= 0.7 else INF
+
+func _wall_between(from: Vector3, to: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.9, to + Vector3.UP * 0.9, WORLD_MASK)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+# ---- following ---------------------------------------------------------------
+
+## Kane's own path is the way that is certainly walkable; a free spot beside him is taken when she can see it.
+func _follow(motor: Node3D, delta: float) -> void:
+	var feet := motor.global_position + Vector3.DOWN * AshPlayerAerial.STAND_HEIGHT
+	if (motor as CharacterBody3D).is_on_floor() and (_trail.is_empty() or _trail[-1].distance_to(feet) > 0.6):
+		_trail.append(feet)
+		if _trail.size() > 24:
+			_trail.pop_front()
+	if global_position.distance_to(feet) > TUNING.leash_m:
+		_return_to_kane()
+		return
+	if _busy():
+		return
+	var goal := _stand_spot(motor, feet)
+	var to := goal - global_position
+	var distance := _flat(to)
+	# Set off only when clearly out of place, so she does not shuffle with every step he takes.
+	if distance < (0.25 if _pose == &"walk" or _pose == &"run" else 1.0):
+		if _pose == &"walk" or _pose == &"run":
+			_set_pose(&"idle")
+		_face_at(motor.global_position, delta * 6.0)
+		return
+	var fast := distance > 1.8
+	var speed: float = TUNING.run_speed_mps if fast else TUNING.walk_speed_mps
+	var next := global_position + Vector3(to.x, 0.0, to.z).normalized() * minf(speed * delta, distance)
+	var ground := _floor_under(next, global_position.y, 0.6)
+	if not is_finite(ground):
+		# Off the straight way (a gap, a drop, a stair): go where Kane went.
+		var via := _trail_point(feet)
+		next = global_position.move_toward(via, speed * delta)
+		ground = next.y
+	_face_at(next, delta * 14.0)
+	global_position = Vector3(next.x, ground, next.z)
+	_set_pose(&"run" if fast else &"walk")
+
+## The newest point of his path that is a follow distance behind him, or the next one toward it.
+func _trail_point(feet: Vector3) -> Vector3:
+	while _trail.size() > 1 and _trail[0].distance_to(global_position) < 0.25:
+		_trail.pop_front()
+	return _trail[0] if not _trail.is_empty() else feet
+
+## Behind or beside him, never between him and the camera, not in front of his face and not on an enemy.
+func _stand_spot(motor: Node3D, feet: Vector3) -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	var toward := AshGardenShape.flat_dir(camera.global_basis.z) if camera != null else Vector3(1, 0, 1).normalized()
+	var facing: Vector3 = AshGardenShape.flat_dir(motor.facing)
+	var best := Vector3.INF
+	var best_cost := INF
+	for degrees: float in [105.0, -105.0, 140.0, -140.0, 175.0]:
+		var spot := feet + toward.rotated(Vector3.UP, deg_to_rad(degrees)) * TUNING.follow_distance_m
+		var ground := _floor_under(spot, feet.y, 0.6)
+		if not is_finite(ground) or _wall_between(feet, spot):
+			continue
+		spot.y = ground
+		var cost := _flat(spot - global_position)
+		if AshGardenShape.flat_dir(spot - feet).dot(facing) > 0.7:
+			cost += 4.0
+		for foe: Node3D in _foes():
+			if _flat(foe.global_position - spot) < TUNING.enemy_clearance_m:
+				cost += 6.0
+		if cost < best_cost:
+			best = spot
+			best_cost = cost
+	return best if best.is_finite() else _trail_point(feet)
+
+func _return_to_kane() -> void:
+	var motor := AshGardenTarget.motor_of(_player())
+	if motor == null:
+		return
+	var feet := motor.global_position + Vector3.DOWN * AshPlayerAerial.STAND_HEIGHT
+	global_position = feet
+	global_position = _stand_spot(motor, feet)
+	reset_physics_interpolation()
+
+func _face_at(at: Vector3, weight: float) -> void:
+	var to := at - global_position
+	if _flat(to) > 0.05:
+		rotation.y = lerp_angle(rotation.y, AshGardenShape.yaw_of(to), clampf(weight, 0.0, 1.0))
+
+# ---- poses -------------------------------------------------------------------
+
+func _busy() -> bool:
+	return _pose == &"cast" or _pose == &"whip" or _pose == &"draw" or _pose == &"loose"
+
+func _set_pose(pose: StringName) -> void:
+	if pose != _pose:
+		_pose = pose
+		_pose_age = 0.0
+
+func _present_body() -> void:
+	match _pose:
+		&"cast":
+			_body.present(&"cast", _pose_age / CAST_TICKS)
+			if _pose_age >= CAST_TICKS:
+				_set_pose(&"idle")
+		&"whip":
+			if _pose_age < WHIP_WINDUP_TICKS:
+				_body.present(&"arc_windup", _pose_age / WHIP_WINDUP_TICKS)
+			else:
+				_body.present(&"arc_swing", (_pose_age - WHIP_WINDUP_TICKS) / (WHIP_TICKS - WHIP_WINDUP_TICKS))
+			if _pose_age >= WHIP_TICKS:
+				_set_pose(&"idle")
+		&"draw":
+			_body.present(&"draw", _pose_age / DRAW_TICKS)
+			if _pose_age >= DRAW_TICKS:
+				_set_pose(&"loose")
+		&"loose":
+			_body.present(&"loose", _pose_age / LOOSE_TICKS)
+			if _pose_age >= LOOSE_TICKS:
+				_set_pose(&"idle")
+		&"run":
+			_body.present(&"walk", 0.0)
+			if _body.animation_player.current_animation != "Jog_Fwd":
+				_body.animation_player.play("Jog_Fwd", 0.15)
+		&"walk":
+			if _body.animation_player.current_animation == "Jog_Fwd":
+				_body.animation_player.play("Walk", 0.15)
+			_body.present(&"walk", 0.0)
+		_:
+			_body.present(&"idle", 0.0)
+
+# ---- arrows ------------------------------------------------------------------
+
+func _advance_arrows(ticks: float) -> void:
+	var landed: Array[Vector3] = []
+	for shot: Dictionary in _arrows:
+		shot.age += ticks
+		if shot.age < 0.0:
+			continue
+		var at: Vector3 = shot.at
+		if shot.node == null:
+			shot.from = global_position + Vector3.UP * 1.35
+			shot.flight = maxf((shot.from as Vector3).distance_to(at) / TUNING.arrow_speed_mps * 60.0, TUNING.arrow_min_ticks)
+			shot.node = _arrow_node()
+		var t := clampf(shot.age / shot.flight, 0.0, 1.0)
+		var from: Vector3 = shot.from
+		var rise := Vector3.UP * minf(from.distance_to(at) * 0.06, 0.8)
+		var here := from.lerp(at, t) + rise * sin(PI * t)
+		var ahead := (at - from) + rise * PI * cos(PI * t)
+		var node: Node3D = shot.node
+		node.global_position = here
+		if not ahead.is_zero_approx():
+			node.global_basis = Basis.looking_at(ahead.normalized(), Vector3.RIGHT if absf(ahead.normalized().y) > 0.99 else Vector3.UP)
+		if t >= 1.0:
+			node.queue_free()
+			shot.done = true
+			landed.append(at)
+	_arrows = _arrows.filter(func(s: Dictionary) -> bool: return not s.has("done"))
+	for at: Vector3 in landed:
+		arrow_landed.emit(at)
+
+func _arrow_node() -> Node3D:
+	var node := Node3D.new()
+	var model := AshArrowVisual.model_node()
+	model.scale = Vector3(3.5, 3.5, 1.5)
+	node.add_child(model)
+	var tail := BoxMesh.new()
+	tail.size = Vector3(0.07, 0.07, 1.6)
+	var streak := AshGardenShape.instance(tail, AshGardenShape.material(Color(GOLD, 0.8), 6))
+	streak.position.z = 0.9
+	node.add_child(streak)
+	_fx.add_child(node)
+	return node
+
+# ---- presentation ------------------------------------------------------------
+
+func _build_look() -> void:
+	_fx = Node3D.new()
+	_fx.name = "Fx"
+	_fx.top_level = true
+	_fx.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_fx)
+	_ring_track = _flat_part(AshGardenShape.band_mesh(0.52, 0.72, 0.0, 360.0), Color(UMBER, 0.75), 2)
+	_ring_fill = _flat_part(AshGardenShape.band_mesh(0.56, 0.68, 0.0, 360.0), GOLD, 3)
+	_countdown = _flat_part(AshGardenShape.band_mesh(4.3, 4.4, 0.0, 360.0), IVORY, 4)
+	_mark_mesh = AshGardenShape.band_mesh(0.55, 0.68, 0.0, 360.0)
+	var strip := BoxMesh.new()
+	strip.size = Vector3(0.09, 0.09, 1.0)
+	var thread_mat := AshGardenShape.material(IVORY, 7)
+	thread_mat.no_depth_test = true
+	_thread = AshGardenShape.instance(strip, thread_mat)
+	_fx.add_child(_thread)
+	for i in 2:
+		var cross := Label3D.new()
+		cross.text = "✕"
+		cross.font_size = 96
+		cross.outline_size = 34
+		cross.pixel_size = 0.0075
+		cross.modulate = IVORY
+		cross.outline_modulate = UMBER
+		cross.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		cross.no_depth_test = true
+		cross.render_priority = 12
+		cross.outline_render_priority = 11
+		cross.visible = false
+		_fx.add_child(cross)
+		_signs.append(cross)
+	_thread.visible = false
+	_countdown.visible = false
+
+func _flat_part(mesh: Mesh, color: Color, priority: int) -> MeshInstance3D:
+	var part := AshGardenShape.instance(mesh, AshGardenShape.material(color, priority))
+	_fx.add_child(part)
+	return part
+
+## The sign for "no": a cross over her, and over whom she would not take.
+func _show_sign(extra: Array) -> void:
+	_sign_at = [Vector3.INF]
+	for at: Vector3 in extra:
+		_sign_at.append(at)
+	_sign_left = SIGN_TICKS
+
+func _present(ticks: float) -> void:
+	_present_body()
+	_ring_flash = maxf(_ring_flash - ticks, 0.0)
+	var ratio := recharge_ratio()
+	var step_now := int(ratio * 72.0)
+	if step_now != _ring_step:
+		_ring_step = step_now
+		_ring_fill.mesh = AshGardenShape.band_mesh(0.56, 0.68, 0.0, 360.0 * step_now / 72.0) if step_now > 0 else null
+	for part: MeshInstance3D in [_ring_track, _ring_fill]:
+		part.global_position = global_position + Vector3.UP * (0.035 if part == _ring_track else 0.04)
+		part.scale = Vector3.ONE * (1.0 + 0.5 * _ring_flash / 20.0)
+	(_ring_fill.material_override as StandardMaterial3D).albedo_color = IVORY if ratio >= 1.0 or _ring_flash > 0.0 else GOLD
+	_present_zone()
+	_thread_left = maxf(_thread_left - ticks, 0.0)
+	_thread.visible = _thread_left > 0.0 and is_instance_valid(_thread_to)
+	if _thread.visible:
+		var hand := global_position + Vector3.UP * 1.3
+		var to := _thread_to.global_position + Vector3.UP * 1.1
+		var span := to - hand
+		if span.length() > 0.05:
+			_thread.global_transform = Transform3D(Basis.looking_at(span.normalized()).scaled_local(Vector3(1.0, 1.0, span.length())), hand + span * 0.5)
+	_sign_left = maxf(_sign_left - ticks, 0.0)
+	for i in _signs.size():
+		var shown := _sign_left > 0.0 and i < _sign_at.size()
+		_signs[i].visible = shown
+		if shown:
+			var at: Vector3 = global_position + Vector3.UP * 2.35 if _sign_at[i] == Vector3.INF else _sign_at[i]
+			var shake := sin(_sign_left * 1.2) * 0.12 * maxf(_sign_left - SIGN_TICKS * 0.5, 0.0) / (SIGN_TICKS * 0.5)
+			var camera := get_viewport().get_camera_3d()
+			var right := camera.global_basis.x if camera != null else Vector3.RIGHT
+			_signs[i].global_position = at + right * shake
+
+## The ivory arc inside the rim runs down with the active time; each body she holds stands in a gold ring.
+func _present_zone() -> void:
+	var active := is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.ACTIVE
+	_countdown.visible = active
+	if active:
+		var left: float = clampf((_zone.def.warn_ticks + _zone.def.active_ticks - _zone.age_ticks) / _zone.def.active_ticks, 0.0, 1.0)
+		var step_now := ceili(left * 90.0)
+		if step_now != _countdown_step:
+			_countdown_step = step_now
+			_countdown.mesh = AshGardenShape.band_mesh(4.3, 4.4, 0.0, 360.0 * step_now / 90.0) if step_now > 0 else null
+		_countdown.global_position = _zone.global_position + Vector3.UP * 0.05
+	var at: Array[Vector3] = []
+	if active:
+		for foe: Node3D in _foes():
+			if _held.has(foe) or (foe is AshElite and not _ignores(foe) and _inside(foe.global_position)):
+				at.append(Vector3(foe.global_position.x, _floor_of(foe) + 0.06, foe.global_position.z))
+	while _marks.size() < at.size():
+		_marks.append(_flat_part(_mark_mesh, IVORY, 5))
+	for i in _marks.size():
+		_marks[i].visible = i < at.size()
+		if i < at.size():
+			_marks[i].global_position = at[i]
