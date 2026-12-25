@@ -1,0 +1,43 @@
+name: R02 camera proof
+on:
+  push:
+    branches: [qa/r02-issen-proof]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare Godot and local virtual display
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          which xvfb-run
+          "$RUNNER_TEMP/godot" --headless --import > "$RUNNER_TEMP/import.log" 2>&1
+      - name: Capture chapter and arena
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p proof "$RUNNER_TEMP/saves"
+          capture() {
+            xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 --path . --script "$@"
+          }
+          capture res://tests/tools/morthis_bot/pictures.gd -- only=zone out="$PWD/proof" scratch="$RUNNER_TEMP/saves"
+          for mode in true deflect; do
+            capture res://tests/tools/capture/issen_r02_capture.gd -- "$PWD/proof/$mode" "$mode" 16.5 1 0
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r02-camera
+          path: proof/
+          retention-days: 3
