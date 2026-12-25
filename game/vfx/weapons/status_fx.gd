@@ -183,6 +183,7 @@ static func shatter_burst(parent: Node, pos: Vector3, scale_factor := 1.0) -> vo
 	steam.emitting = true
 
 static var _steam_pool: Array = [] # pooled steam puffs (outside the tree), one build per puff ever
+static var _steam_pool_closed: bool = false
 
 static func _acquire_steam(amount: int) -> CPUParticles3D:
 	while not _steam_pool.is_empty():
@@ -222,22 +223,41 @@ static func _acquire_steam(amount: int) -> CPUParticles3D:
 	steam.finished.connect(_recycle_steam.bind(steam), CONNECT_DEFERRED)
 	return steam
 
-static func _recycle_steam(steam: CPUParticles3D) -> void:
-	if not is_instance_valid(steam) or _steam_pool.has(steam):
+static func _recycle_steam(steam: Variant) -> void:
+	if _steam_pool_closed or not is_instance_valid(steam):
 		return
-	steam.emitting = false
-	var p := steam.get_parent()
+	var puff: CPUParticles3D = steam
+	if puff.is_queued_for_deletion() or _steam_pool.has(puff):
+		return
+	_watch_steam_pool()
+	puff.emitting = false
+	var p: Node = puff.get_parent()
 	if p != null:
-		p.remove_child(steam)
-	_steam_pool.append(steam)
+		p.remove_child(puff)
+	_steam_pool.append(puff)
 
 ## Pre-builds `count` steam puffs so the first shatter does not allocate.
 static func prewarm_steam(count: int) -> void:
+	if _steam_pool_closed:
+		return
+	_watch_steam_pool()
 	# Take them all before returning any, or each acquire hands back the puff just pooled.
 	var puffs: Array = []
 	for i in count:
 		puffs.append(_acquire_steam(22))
 	_steam_pool.append_array(puffs)
+
+static func _watch_steam_pool() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null and not tree.root.tree_exiting.is_connected(_close_steam_pool):
+		tree.root.tree_exiting.connect(_close_steam_pool)
+
+static func _close_steam_pool() -> void:
+	_steam_pool_closed = true
+	for puff: Variant in _steam_pool:
+		if is_instance_valid(puff):
+			puff.free()
+	_steam_pool.clear()
 
 ## Returns every steam puff still under `node` to the pool (used when the hidden warmup holder goes away).
 static func reclaim_under(node: Node) -> void:

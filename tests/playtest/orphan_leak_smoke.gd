@@ -1,7 +1,7 @@
 extends SceneTree
 ## Arena entries must not leak non-pooled Nodes: the bow rig used to build (and drop) a spare Node3D every time
 ## AshBowMesh was created, so the orphan count rose by one per entry. Pooled VFX nodes are parentless by design and
-## reach their steady size in the first cycle, so the check compares later cycles.
+## reach their steady size in the first cycle, then must be freed when the root exits.
 ##   godot --headless --path . --script res://tests/playtest/orphan_leak_smoke.gd
 
 var _failures: Array[String] = []
@@ -35,6 +35,29 @@ func _cycle(make: Callable, self_freeing := false) -> int:
 	for i in 3:
 		await process_frame
 	return _orphans()
+
+func _deferred_returns() -> void:
+	var host: Node3D = Node3D.new()
+	root.add_child(host)
+	var spark: AshHitSpark = AshHitSpark.spawn(host, Vector3.ZERO, Vector3.UP)
+	var burst: AshBurst = AshBurst.spawn(host, Vector3.ZERO)
+	AshStatusFx.shatter_burst(host, Vector3.ZERO)
+	var steam: CPUParticles3D = host.get_child(-1) as CPUParticles3D
+	spark.finished.emit()
+	burst.recycle.call_deferred()
+	steam.finished.emit()
+	for i in 2:
+		await process_frame
+	_check(AshHitSpark._pool[spark.amount].has(spark) and AshBurst._pool.has(burst) and AshStatusFx._steam_pool.has(steam),
+		"deferred returns keep each effect available to reuse")
+	host.free()
+
+func _verify_pool_shutdown(parked: Array[WeakRef]) -> void:
+	# Runs after the pools' root handlers during quit. The smoke runner catches assertion errors at shutdown.
+	var freed: bool = parked.all(func(effect: WeakRef) -> bool: return effect.get_ref() == null)
+	assert(freed and AshHitSpark._pool.is_empty() and AshBurst._pool.is_empty() and AshStatusFx._steam_pool.is_empty(),
+		"root exit must free every parked VFX node")
+	print("PASS root exit frees the idle VFX pools")
 
 func _run() -> void:
 	IsolatedUserConfig.begin("orphan_leak")
@@ -79,6 +102,23 @@ func _run() -> void:
 	_check(AshHitSpark.pool_misses == misses, "landing and guard-ring sparks come from the warmed pool (%d misses)" % (AshHitSpark.pool_misses - misses))
 	AshHitSpark.reclaim_under(spark_host)
 	spark_host.free()
+	# The inherited puppet scene replaces the base lancer script before _ready().
+	var puppet: PackedScene = load("res://game/campaign/morthis/foes/puppet_lancer.tscn") as PackedScene
+	var original_count: int = _orphans()
+	for i in 4:
+		var actor: Node = puppet.instantiate()
+		actor.free()
+	_check(_orphans() == original_count, "discarding puppet lancers leaves no detached warning strips")
+	await _deferred_returns()
+	var parked: Array[WeakRef] = []
+	for sparks: Array in AshHitSpark._pool.values():
+		for spark: Node in sparks:
+			parked.append(weakref(spark))
+	for burst: Node in AshBurst._pool:
+		parked.append(weakref(burst))
+	for steam: Node in AshStatusFx._steam_pool:
+		parked.append(weakref(steam))
+	root.tree_exiting.connect(_verify_pool_shutdown.bind(parked))
 	IsolatedUserConfig.end()
 	print("ORPHAN_LEAK_SMOKE failures=%d %s" % [_failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
