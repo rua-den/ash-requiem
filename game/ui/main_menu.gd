@@ -193,7 +193,7 @@ func _build_menu() -> void:
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
 	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")
-	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window mode, camera shake and effects.", _on_controls, &"gear")
+	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window, shake, effects and credits.", _on_controls, &"gear")
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit, &"exit")
 	description_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
 	description_line.clip_text = true # a long text must never widen the column
