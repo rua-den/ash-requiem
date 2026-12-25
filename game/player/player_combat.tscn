@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3]
+[gd_scene load_steps=72 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://game/combat/combat_action.gd" id="2_action"]
@@ -15,6 +15,8 @@
 [ext_resource type="Shader" path="res://game/vfx/shaders/character_rim.gdshader" id="rim_shader"]
 [ext_resource type="Script" path="res://game/animation/procedural_locomotion.gd" id="loco_script"]
 [ext_resource type="Script" path="res://game/animation/guard_presenter.gd" id="guard_presenter"]
+
+[ext_resource type="Script" path="res://game/vfx/issen/issen_stroke.gd" id="issen_stroke"]
 
 [sub_resource type="BoxMesh" id="ArmUpperMesh"]
 size = Vector3(0.38, 0.15, 0.15)
@@ -314,6 +316,9 @@ script = ExtResource("loco_script")
 
 [node name="SwordTrail" type="MeshInstance3D" parent="." index="5"]
 script = ExtResource("12_trail")
+
+[node name="IssenStroke" type="MeshInstance3D" parent="."]
+script = ExtResource("issen_stroke")
 
 [node name="MeshInstance3D" parent="Motor" index="1"]
 visible = false
