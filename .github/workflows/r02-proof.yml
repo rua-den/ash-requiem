@@ -1,0 +1,37 @@
+name: Retry verification
+on:
+  push:
+    branches: [qa/084-regression]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare Godot and local virtual display
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          which xvfb-run
+          "$RUNNER_TEMP/godot" --headless --import > "$RUNNER_TEMP/import.log" 2>&1
+      - name: Verify shutdown and retry
+        env:
+          GODOT_BIN: ${{ runner.temp }}/godot
+        run: |
+          set -eo pipefail
+          python3 scripts/run_smokes.py --no-import orphan_leak morthis_route menu_description --jobs 2
+          python3 tests/tools/morthis_bot/run_morthis_bot.py --seeds 1 2 3 --configs base nocmd holder --jobs 2
+          python3 tests/tools/garden_bot/run_garden_bot.py --journey --jobs 2
+      - name: Check logs
+        if: always()
+        run: |
+          grep -R -nE 'ERROR:|FAIL |crashed|leaked at exit' .agent-work/{garden_bot,morthis_bot} --include='*.log' && exit 1
+          exit 0
