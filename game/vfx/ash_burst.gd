@@ -8,6 +8,7 @@ const MARK_SIZE := 1.9
 const ASH_SHADER := preload("res://game/vfx/shaders/ash_mark.gdshader")
 
 static var _pool: Array = []
+static var _pool_closed: bool = false
 static var _ash_mesh: QuadMesh
 static var _ember_mesh: QuadMesh
 static var _mark_mesh: QuadMesh
@@ -116,6 +117,9 @@ static func _make() -> AshBurst:
 	return b
 
 static func prewarm(count: int) -> void:
+	if _pool_closed:
+		return
+	_watch_pool()
 	for i in count:
 		_pool.append(_make())
 
@@ -155,8 +159,9 @@ func _process(delta: float) -> void:
 		recycle()
 
 func recycle() -> void:
-	if _pooled:
+	if _pooled or _pool_closed or is_queued_for_deletion():
 		return
+	_watch_pool()
 	_pooled = true
 	set_process(false)
 	_ash.emitting = false
@@ -166,6 +171,23 @@ func recycle() -> void:
 	if p != null:
 		p.remove_child(self)
 	_pool.append(self)
+
+static func _watch_pool() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null and not tree.root.tree_exiting.is_connected(_close_pool):
+		tree.root.tree_exiting.connect(_close_pool)
+
+static func _close_pool() -> void:
+	_pool_closed = true
+	for burst: Variant in _pool:
+		if is_instance_valid(burst):
+			burst.free()
+	_pool.clear()
+	_ash_mesh = null
+	_ember_mesh = null
+	_mark_mesh = null
+	_ash_ramp = null
+	_ember_ramp = null
 
 static func reclaim_under(node: Node) -> void:
 	for c in node.get_children():
