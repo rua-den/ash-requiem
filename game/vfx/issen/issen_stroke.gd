@@ -5,11 +5,11 @@ extends MeshInstance3D
 const PEAK_SECONDS: float = 1.0 / 60.0
 const STROKE_SECONDS: float = 8.0 / 60.0
 const SPARK_SECONDS: float = 12.0 / 60.0
-const WIDTH_PIXELS: float = 3.5
+const WIDTH_PIXELS: float = 4.5
 const CONTACT_HEIGHT: float = 1.05
-const DEPTH_BIAS: float = 0.48
-const TRUE_REACH: float = 1.25
-const DEFLECT_REACH: float = 0.98
+const DEPTH_BIAS: float = 0.9
+const TRUE_REACH: float = 1.55
+const DEFLECT_REACH: float = 1.20
 const IVORY: Color = Color(0.97, 0.93, 0.84)
 
 var _ribbon: ImmediateMesh = ImmediateMesh.new()
@@ -31,10 +31,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh = _ribbon
+	# The mesh is rebuilt per frame. Keep its culling bound centred on the captured hit.
+	custom_aabb = AABB(Vector3.ONE * -3.0, Vector3.ONE * 6.0)
 	_surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_surface.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_surface.vertex_color_use_as_albedo = true
+	_surface.render_priority = 1
 	var player: Node = get_parent()
 	_motor = player.get_node("Motor") as Node3D
 	player.connect("issen_performed", _on_impact)
@@ -50,6 +53,7 @@ func _on_impact(kind: String, target: Node) -> void:
 		return
 	_deflect = kind == "deflect"
 	_contact = position_at_hit + Vector3.UP * CONTACT_HEIGHT
+	global_position = _contact
 	var facing: Vector3 = _motor.get("facing")
 	facing.y = 0.0
 	# At True impact, the motor has already turned to face back along the travel path.
@@ -96,17 +100,18 @@ func _process(delta: float) -> void:
 		return
 	var pixel_size: float = camera.size / pixels
 	var camera_axis: Vector3 = camera.global_basis.z.normalized()
-	var perpendicular: Vector3 = camera_axis.cross(_direction).normalized()
-	var centre: Vector3 = _contact + camera_axis * DEPTH_BIAS
+	# The projected travel axis stays intact. Removing its depth component keeps
+	# the stroke length readable along movement angled towards the camera.
+	var travel: Vector3 = _direction.slide(camera_axis).normalized()
+	var perpendicular: Vector3 = camera_axis.cross(travel).normalized()
+	var centre: Vector3 = camera_axis * DEPTH_BIAS
 	_ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _surface)
 	if _age < STROKE_SECONDS:
 		var fade: float = 1.0 - smoothstep(PEAK_SECONDS, STROKE_SECONDS, _age)
 		var reach: float = DEFLECT_REACH if _deflect else TRUE_REACH
-		var exit_reach: float = 0.06 if _deflect else TRUE_REACH
-		# The Deflect taper stays on the entry side, widening just before impact.
-		var widest: Vector3 = centre - _direction * (0.18 if _deflect else 0.0)
-		_diamond(centre - _direction * reach, widest, centre + _direction * exit_reach,
-			perpendicular * pixel_size * WIDTH_PIXELS * 0.5, Color(IVORY, fade * 0.92))
+		var exit_reach: float = 0.08 if _deflect else TRUE_REACH
+		_tapered_stroke(centre - travel * reach, centre + travel * exit_reach,
+			perpendicular * pixel_size * WIDTH_PIXELS * 0.5, Color(IVORY, fade))
 	for i in _spark_count:
 		var angle: float = -0.9 + float(i) * 0.34
 		var direction: Vector3 = (-_direction + camera.global_basis.y * 0.65).rotated(camera_axis, angle).normalized()
@@ -116,14 +121,25 @@ func _process(delta: float) -> void:
 			camera_axis.cross(direction).normalized() * pixel_size * 0.65, Color(IVORY, alpha))
 	_ribbon.surface_end()
 
+func _tapered_stroke(start: Vector3, end: Vector3, width: Vector3, ink: Color) -> void:
+	var left: Vector3 = start.lerp(end, 0.22)
+	var right: Vector3 = start.lerp(end, 0.82)
+	var narrow: Vector3 = width * (0.58 if _deflect else 0.82)
+	var tip: Color = Color(ink, ink.a * 0.22)
+	_triangle(start, left + narrow, left - narrow, tip, ink, ink)
+	_triangle(left + narrow, right + width, left - narrow, ink, ink, ink)
+	_triangle(left - narrow, right + width, right - width, ink, ink, ink)
+	_triangle(end, right - width, right + width, tip, ink, ink)
+
+func _triangle(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> void:
+	_vertex(a, ca)
+	_vertex(b, cb)
+	_vertex(c, cc)
+
 func _diamond(start: Vector3, middle: Vector3, end: Vector3, width: Vector3, ink: Color) -> void:
 	var tip: Color = Color(ink, 0.0)
-	_vertex(start, tip)
-	_vertex(middle + width, ink)
-	_vertex(middle - width, ink)
-	_vertex(end, tip)
-	_vertex(middle - width, ink)
-	_vertex(middle + width, ink)
+	_triangle(start, middle + width, middle - width, tip, ink, ink)
+	_triangle(end, middle - width, middle + width, tip, ink, ink)
 
 func _vertex(at: Vector3, ink: Color) -> void:
 	_ribbon.surface_set_color(ink)

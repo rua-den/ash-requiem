@@ -231,7 +231,8 @@ func _on_hit(event: Dictionary) -> void:
 			gain = posture_for_style(style)
 		add_posture(gain)
 	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
-	_look.play_hit_flash(impact)
+	if not issen:
+		_look.play_hit_flash(impact)
 	var strong_fx: bool = big or impact
 	_look.punch = PUNCH_SECONDS
 	_look.punch_amount = 0.2 if big else 0.1
@@ -245,16 +246,15 @@ func _on_hit(event: Dictionary) -> void:
 	away = away.normalized()
 	var fx_parent := get_parent()
 	var hit_pos := global_position + Vector3(0, 1.4, 0)
-	if issen:
-		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
-	var gold := was_broken or impact
-	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.7, 0.2) if gold else Color(1.0, 0.9, 0.5), 36 if strong_fx else 18, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
+	if not issen:
+		var gold := was_broken or impact
+		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.7, 0.2) if gold else Color(1.0, 0.9, 0.5), 36 if strong_fx else 18, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
 	var num_color := Color(0, 0, 0, 0)
 	if issen:
 		num_color = Color(1, 1, 1, 1)
 	elif was_broken:
 		num_color = Color(1.0, 0.75, 0.15, 1)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, strong_fx or was_broken, num_color, issen)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, strong_fx or was_broken, num_color)
 	_update_hp_bar()
 	_update_bar()
 	hit_taken.emit(self, event)
