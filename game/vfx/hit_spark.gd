@@ -8,6 +8,7 @@ extends CPUParticles3D
 const BASE_RADIUS := 0.14
 
 static var _pool: Dictionary = {} # amount -> Array[AshHitSpark] (outside the tree, ready to reuse)
+static var _pool_closed: bool = false
 static var _mesh: SphereMesh
 static var _ramp: Gradient
 ## Acquires that found the pool empty and built a node mid-fight (the hitch the pool exists to avoid).
@@ -60,6 +61,9 @@ static func _acquire(amount: int) -> AshHitSpark:
 
 ## Pre-builds `count` nodes for `amount` so the first fight hit does not allocate.
 static func prewarm(amount: int, count: int) -> void:
+	if _pool_closed:
+		return
+	_watch_pool()
 	var arr: Array = _pool.get(amount, [])
 	for i in count:
 		var s := _make(amount)
@@ -93,8 +97,9 @@ static func spawn(parent: Node, pos: Vector3, direction: Vector3, color := Color
 
 ## Stops, detaches and returns the node to the pool.
 func recycle() -> void:
-	if _pooled:
+	if _pooled or _pool_closed or is_queued_for_deletion():
 		return
+	_watch_pool()
 	_pooled = true
 	emitting = false
 	var p := get_parent()
@@ -103,6 +108,22 @@ func recycle() -> void:
 	var arr: Array = _pool.get(amount, [])
 	arr.append(self)
 	_pool[amount] = arr
+
+static func _watch_pool() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null and not tree.root.tree_exiting.is_connected(_close_pool):
+		tree.root.tree_exiting.connect(_close_pool)
+
+## Idle nodes have no parent to free them. Close first so a late recycle leaves live nodes with their owner.
+static func _close_pool() -> void:
+	_pool_closed = true
+	for sparks: Array in _pool.values():
+		for spark: Variant in sparks:
+			if is_instance_valid(spark):
+				spark.free()
+	_pool.clear()
+	_mesh = null
+	_ramp = null
 
 ## Recycles every pooled VFX node under `node` (used when a hidden warmup holder goes away).
 static func reclaim_under(node: Node) -> void:

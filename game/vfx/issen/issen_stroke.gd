@@ -5,12 +5,15 @@ extends MeshInstance3D
 const PEAK_SECONDS: float = 1.0 / 60.0
 const STROKE_SECONDS: float = 8.0 / 60.0
 const SPARK_SECONDS: float = 12.0 / 60.0
-const WIDTH_PIXELS: float = 4.5
+const EDGE_WIDTH_PIXELS: float = 5.0
+const CORE_WIDTH_PIXELS: float = 3.3
+const MIN_DIAGONAL_RATIO: float = 0.65
 const CONTACT_HEIGHT: float = 1.05
-const DEPTH_BIAS: float = 0.9
-const TRUE_REACH: float = 1.55
-const DEFLECT_REACH: float = 1.20
+const DEPTH_BIAS: float = 1.35
+const TRUE_REACH: float = 2.15
+const DEFLECT_REACH: float = 1.95
 const IVORY: Color = Color(0.97, 0.93, 0.84)
+const EDGE: Color = Color(0.14, 0.10, 0.09)
 
 var _ribbon: ImmediateMesh = ImmediateMesh.new()
 var _surface: StandardMaterial3D = StandardMaterial3D.new()
@@ -100,18 +103,22 @@ func _process(delta: float) -> void:
 		return
 	var pixel_size: float = camera.size / pixels
 	var camera_axis: Vector3 = camera.global_basis.z.normalized()
-	# The projected travel axis stays intact. Removing its depth component keeps
-	# the stroke length readable along movement angled towards the camera.
-	var travel: Vector3 = _direction.slide(camera_axis).normalized()
+	var travel: Vector3 = _stroke_axis(camera)
 	var perpendicular: Vector3 = camera_axis.cross(travel).normalized()
 	var centre: Vector3 = camera_axis * DEPTH_BIAS
 	_ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _surface)
 	if _age < STROKE_SECONDS:
 		var fade: float = 1.0 - smoothstep(PEAK_SECONDS, STROKE_SECONDS, _age)
 		var reach: float = DEFLECT_REACH if _deflect else TRUE_REACH
-		var exit_reach: float = 0.08 if _deflect else TRUE_REACH
-		_tapered_stroke(centre - travel * reach, centre + travel * exit_reach,
-			perpendicular * pixel_size * WIDTH_PIXELS * 0.5, Color(IVORY, fade))
+		var exit_reach: float = 0.29 if _deflect else TRUE_REACH
+		var start: Vector3 = centre - travel * reach
+		var end: Vector3 = centre + travel * exit_reach
+		# A single bordered cut: the slim dark edge separates ivory from a lit
+		# enemy and disappears into the floor where the ivory is already visible.
+		_tapered_stroke(start, end,
+			perpendicular * pixel_size * EDGE_WIDTH_PIXELS * 0.5, Color(EDGE, fade))
+		_tapered_stroke(start.lerp(end, 0.035), end.lerp(start, 0.035),
+			perpendicular * pixel_size * CORE_WIDTH_PIXELS * 0.5, Color(IVORY, fade))
 	for i in _spark_count:
 		var angle: float = -0.9 + float(i) * 0.34
 		var direction: Vector3 = (-_direction + camera.global_basis.y * 0.65).rotated(camera_axis, angle).normalized()
@@ -120,6 +127,17 @@ func _process(delta: float) -> void:
 		_diamond(tip - direction * 0.07, tip, tip + direction * 0.035,
 			camera_axis.cross(direction).normalized() * pixel_size * 0.65, Color(IVORY, alpha))
 	_ribbon.surface_end()
+
+func _stroke_axis(camera: Camera3D) -> Vector3:
+	var right: Vector3 = camera.global_basis.x.normalized()
+	var up: Vector3 = camera.global_basis.y.normalized()
+	var across: float = _direction.dot(right)
+	var rise: float = _direction.dot(up)
+	# The near-vertical view of an approach can hide the cut inside the two
+	# silhouettes. Cant that projected angle enough to expose the tips.
+	var side: float = signf(across) if not is_zero_approx(across) else 1.0
+	across = side * maxf(absf(across), absf(rise) * MIN_DIAGONAL_RATIO)
+	return (right * across + up * rise).normalized()
 
 func _tapered_stroke(start: Vector3, end: Vector3, width: Vector3, ink: Color) -> void:
 	var left: Vector3 = start.lerp(end, 0.22)

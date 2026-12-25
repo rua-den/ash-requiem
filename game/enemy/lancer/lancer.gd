@@ -19,7 +19,9 @@ const PROBE_STEP := 0.25
 ## Headings tried (degrees off the wanted one) when the way is blocked.
 const STEER_ANGLES: Array[float] = [0.0, 40.0, -40.0, 80.0, -80.0, 120.0, -120.0]
 
-var lane := Lane.new()
+## Inherited puppet scenes replace the base script before entering the tree.
+## Construct the five warning strips only for the final, live script.
+@onready var lane: Lane = Lane.new()
 var _locked := false
 var _lane_dir := Vector3.FORWARD
 var _hit_done := false
@@ -59,7 +61,8 @@ func _clear_attack() -> void:
 	_hit_done = false
 	_retreat_left = 0.0
 	_cue_in_reach = -1
-	lane.visible = false
+	if is_instance_valid(lane):  # pooled actors can reset before first tree entry
+		lane.visible = false
 
 ## Every interruption (hit, stagger, launch, grapple, death, park, timeout) comes through here and frees the token.
 func _end_attack() -> void:
