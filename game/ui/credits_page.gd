@@ -99,8 +99,6 @@ func handle_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo():
 		if esc or event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept") or (event is InputEventKey and event.is_action_pressed("attack")):
 			close()
-		elif event.is_action_pressed("ui_down"):
-			_scroll.scroll_vertical += SCROLL_STEP
-		elif event.is_action_pressed("ui_up"):
-			_scroll.scroll_vertical -= SCROLL_STEP
+		else:
+			_scroll.scroll_vertical += InputSettings.nav_direction(event) * SCROLL_STEP
 	get_viewport().set_input_as_handled()

@@ -98,6 +98,14 @@ func _check_credits(menu: Node) -> void:
 			await _key(KEY_ENTER)
 		await _frames(2)
 		_check(controls.credits.visible and _focused() == controls.credits.back_button, "credits open with BACK focused (pad %s)" % by_pad)
+		var scroll: ScrollContainer = controls.credits._scroll
+		_check(scroll.scroll_vertical == 0, "credits start at the top")
+		if scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page:
+			if by_pad:
+				await _pad(JOY_BUTTON_DPAD_DOWN)
+			else:
+				await _key(KEY_DOWN)
+			_check(scroll.scroll_vertical > 0 and controls.credits.visible, "credits scroll without leaving the page")
 		var words := PackedStringArray()
 		for label: Node in controls.credits.find_children("*", "Label", true, false):
 			words.append((label as Label).text)

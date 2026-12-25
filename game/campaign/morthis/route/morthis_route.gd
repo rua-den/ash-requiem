@@ -587,7 +587,9 @@ func _observe_group() -> void:
 func _objective() -> String:
 	if not run.active_group.is_empty():
 		if _falls >= UNCUT_FALLS:
-			return "Light hits leave the string intact   ·   Use Heavy [%s] to cut it" % Hud.action_label("heavy_attack")
+			var key: String = InputSettings.get_binding_text("heavy_attack")
+			var pad: String = InputSettings.get_pad_text("heavy_attack")
+			return "Light hits leave the string intact   ·   Use Heavy [%s / %s] to cut it" % [key, pad]
 		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	var clear := run.cleared_groups
 	if not clear.has("10b"):

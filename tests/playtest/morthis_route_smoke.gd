@@ -198,6 +198,11 @@ func _street() -> void:
 	_check(_route._hint.text.contains("Light hits leave the string intact")
 		and _route._hint.text.contains("Use Heavy [%s / %s] to cut it" % [keyboard, pad]),
 		"three falls uncut explain the light hits and show the bound Heavy controls")
+	var original: String = InputSettings.current_pad("heavy_attack")
+	_check(InputSettings.set_pad_binding("heavy_attack", JOY_BUTTON_PADDLE1) == "", "bind Heavy to an extra button")
+	await _wait(2)
+	_check(_route._hint.text.contains(InputSettings.get_pad_text("heavy_attack")), "Heavy matches the Controls label after a rebind")
+	InputSettings.set_pad_binding("heavy_attack", int(original.substr(1)))
 	puppet.cut.emit(puppet)
 	_check(not _route._objective().contains("Use Heavy"), "a cut takes the hint away")
 	await _win("10a")
