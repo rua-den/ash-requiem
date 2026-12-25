@@ -102,6 +102,13 @@ func _run() -> void:
 	_check(AshHitSpark.pool_misses == misses, "landing and guard-ring sparks come from the warmed pool (%d misses)" % (AshHitSpark.pool_misses - misses))
 	AshHitSpark.reclaim_under(spark_host)
 	spark_host.free()
+	# The inherited puppet scene replaces the base lancer script before _ready().
+	var puppet: PackedScene = load("res://game/campaign/morthis/foes/puppet_lancer.tscn") as PackedScene
+	var original_count: int = _orphans()
+	for i in 4:
+		var actor: Node = puppet.instantiate()
+		actor.free()
+	_check(_orphans() == original_count, "discarding puppet lancers leaves no detached warning strips")
 	await _deferred_returns()
 	var parked: Array[WeakRef] = []
 	for sparks: Array in AshHitSpark._pool.values():
