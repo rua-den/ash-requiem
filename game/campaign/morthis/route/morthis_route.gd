@@ -211,11 +211,15 @@ func recover_fall(enemy: Node3D) -> void:
 func cleared() -> bool:
 	return run.chapter_complete
 
+## Count authored foes Kane defeated across retries. Released puppets have no soul credit.
 func unique_kills() -> int:
-	var total := 0
-	for id: String in run.cleared_groups:
-		if not Run.DATA.is_boss(id):  # Morthis is subdued, never a kill
-			total += run.actors(id).size()
+	var total: int = 0
+	for id: String in Run.DATA.groups:
+		if Run.DATA.is_boss(id):  # Morthis is subdued, never a kill
+			continue
+		for actor: Dictionary in run.actors(id):
+			if run.has_soul_credit(actor["id"]):
+				total += 1
 	return total
 
 func local_checkpoint() -> String:
@@ -583,7 +587,7 @@ func _observe_group() -> void:
 func _objective() -> String:
 	if not run.active_group.is_empty():
 		if _falls >= UNCUT_FALLS:
-			return "%s    ·    A heavy blow cuts the string" % InputSettings.get_binding_text("heavy_attack")
+			return "Light hits leave the string intact   ·   Use Heavy [%s] to cut it" % Hud.action_label("heavy_attack")
 		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	var clear := run.cleared_groups
 	if not clear.has("10b"):

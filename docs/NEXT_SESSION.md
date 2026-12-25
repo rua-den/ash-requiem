@@ -1,12 +1,14 @@
 # Tiếp quản phiên sau
 
-Cập nhật 2026-12-24, phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+## S1 · 0.8.4 · 25/12/2026
 
-## Bắt đầu phiên mới
-1. Trên máy chủ dự án: làm tiếp từ `main` **local**, đang hơn GitHub. Trên cloud: làm tiếp từ nhánh `handoff/...` mới nhất. Lane tách từ đó.
-2. Nếu `docs/playtests/` có log mới hơn 2026-12-23 16:48 thì đọc trước khi hỏi.
-3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
-4. Làm theo mục ngay dưới đây.
+- Mốc gốc trên GitHub là `main` tại `310db25e`. Khi tiếp quản, lấy HEAD đã tích hợp mới nhất. Nhánh handoff ngày 24/12 đã nằm trong lịch sử này.
+- Results chương III đếm mỗi kẻ địch có ghi nhận hạ trong save một lần, kể cả qua Retry. Xác đổ theo kẻ giữ dây, lính triệu hồi và Morthis không cộng điểm. Không đổi định dạng save.
+- Sau ba lần ngã mà chưa cắt dây khi không có kẻ giữ dây, mục tiêu giải thích đòn nhẹ và hiện phím Heavy. Credits trong Controls tách từ #98, giữ nguyên VFX của main.
+- Xem kết quả CI trên PR 0.8.4 và chạy lại bot với `base nocmd holder jjj` trên seed 1–3 khi đổi gameplay. Không suy diễn từ bot sang trải nghiệm người chơi.
+- Tiếp theo thử hình Issen và vùng thời gian Kagari trong cảnh thật, duyệt trước khi mở rộng. Vẫn cần nghe bản phối, kiểm tra tay cầm vật lý và GPU thật.
+
+## Lịch sử 24/12
 
 ## Phiên cloud 24/12, phần hai: chương III Morthis, làm tiếp từ đây
 Chủ dự án yêu cầu: tăng chiều sâu cốt truyện và combat, rồi làm chương sau Kagari. Quyết định: [ADR-0029](adr/0029-morthis-chapter-and-companion.md), hợp đồng: [kế hoạch Morthis R01](campaign/morthis-r01/PLAN.md). **Chương đã mở** (`CampaignBook.MORTHIS_OPEN = true`); người chơi thấy nó khi save Vườn đã có cảnh hồi sinh. Chưa ai chơi tay.

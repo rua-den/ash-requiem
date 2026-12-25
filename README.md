@@ -4,7 +4,11 @@ ASH REQUIEM Combat Lab is a Godot 4 playtest for a dark-fantasy 2.5D stylish act
 
 ## Current build
 
-The project starts at the main menu. **Enter the Lab**, **Training**, and **Endless** open fighter selection before loading the arena. **Armory** shows weapons and fighters, and **Controls & Settings** manages input and display options. See the [main menu scene](game/ui/main_menu.tscn) and [project settings](project.godot).
+Version **0.8.4** starts at the main menu. **Campaign** opens Veyr. Seal I unlocks the Garden, and Kagari’s rebirth unlocks Morthis. Chapter III counts unique authored enemies defeated across retries. Released bodies, temporary boss summons and Morthis himself do not add kills. After three uncut falls without a holder, the objective shows the Heavy controls.
+
+Music credits are available in **Controls & Settings → Credits**. See [campaign handoff](docs/NEXT_SESSION.md) for test coverage and open checks.
+
+**Enter the Lab**, **Training**, and **Endless** open fighter selection before loading the arena. **Armory** shows weapons and fighters, and **Controls & Settings** manages input and display options. See the [main menu scene](game/ui/main_menu.tscn) and [project settings](project.godot).
 
 Phase and feature status are tracked in [PROJECT_STATUS.json](docs/PROJECT_STATUS.json) for bookkeeping. The [project charter](docs/PROJECT_CHARTER.md) defines the Combat Lab v1 goal, and the [gameplay contract](docs/GAMEPLAY_CONTRACT.md) defines the combat behavior.
 
