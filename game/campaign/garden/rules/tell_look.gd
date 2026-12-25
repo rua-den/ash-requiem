@@ -18,6 +18,8 @@ extends Resource
 @export var rim_bright := Color(1.0, 0.95, 0.86)
 @export var rim_bright_width_m := 0.14
 @export var zone_tint := Color(0.72, 0.8, 0.95, 0.07)
+## Form the zone as dashes, then let its broken edge fade without flickering.
+@export var zone_quiet_rim: bool = false
 @export var exit_gap := Color(1.0, 0.8, 0.05)
 @export var lane_alpha := 0.34
 @export var lane_alpha_live := 0.6

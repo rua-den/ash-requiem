@@ -16,6 +16,7 @@ uniform vec3 base_emission : source_color = vec3(0.0);
 uniform float base_energy = 0.0;
 uniform vec3 hit_glow : source_color = vec3(0.0);
 uniform float hit_energy = 0.0;
+uniform float still_edge = 0.0;
 uniform float roughness : hint_range(0.0, 1.0) = 0.85;
 uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.45, 0.2);
@@ -71,6 +72,10 @@ void fragment() {
 	// strong flashes (hit, telegraph cue) go flat on purpose.
 	vec3 glow_shape = mix(vec3(1.0), clamp(tex * 1.8, 0.0, 1.0), 1.0 - clamp(hit_energy * 0.5, 0.0, 1.0));
 	vec3 emit = base_emission * base_energy + hit_glow * hit_energy * glow_shape + col * (fill + self_lit) + rim_color * rim * rim_strength;
+	if (still_edge > 0.0) {
+		float edge = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));
+		emit += vec3(1.0, 0.78, 0.40) * smoothstep(0.72, 0.97, edge) * still_edge;
+	}
 	if (dissolve > 0.0) {
 		vec3 q = wpos * noise_scale + vec3(seed);
 		float n = vnoise(q) * 0.65 + vnoise(q * 2.3) * 0.35;

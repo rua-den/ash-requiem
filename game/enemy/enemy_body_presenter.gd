@@ -5,8 +5,7 @@ extends RefCounted
 ## timers and squash, the STAGGER/ARMOR labels, the health bar handle, and the death dissolve and sag.
 ## It never reads or writes combat state: the enemy decides the look from its state and passes it to `apply`.
 
-const HELD_TINT := Color(0.86, 0.7, 0.4)
-const HELD_GLOW := Color(1.0, 0.72, 0.25)
+const HELD_EDGE_ENERGY: float = 0.45
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
 const IMPACT_FLASH_SECONDS: float = 0.08
@@ -42,14 +41,19 @@ var punch_amount := 0.0
 var armor_flash := 0.0
 var bar: AshEnemyBar
 var stagger_label: Label3D
-## Held in time by Kagari (Morthis only): a stagger then looks still and golden, not stunned.
-var held := false
+## Held in time by Kagari (Morthis only): the edge replaces the regular Stagger label.
+var held: bool = false:
+	set(value):
+		held = value
+		if not value:
+			_set_held_edge(false)
 var armor_label: Label3D
 ## The node that is squashed on a hit (and sags on death). Rest scale is restored on reset.
 var body: Node3D
 var body_rest_scale := Vector3.ONE
 var _vis_key: Array = []
 var _vis_status_prev := false
+var _held_edge_on: bool = false
 
 # ---- build ------------------------------------------------------------------
 
@@ -171,11 +175,11 @@ func decay(delta: float) -> void:
 ## only written when the look changed or a status tint is being blended on top. `stagger_on` and `armor_hint` drive
 ## the labels; `status` blends its burn/chill tint last.
 func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: EnemyStatus, stagger_on: bool, armor_hint: bool) -> void:
-	if held and stagger_on:
-		tint = HELD_TINT
-		tint_w = 0.45
-		glow = HELD_GLOW
-		energy = 0.18
+	var held_now: bool = held and stagger_on
+	_set_held_edge(held_now)
+	if held_now:
+		tint_w = 0.0
+		energy = 0.0
 		stagger_on = false
 	if armor_flash > 0.0:
 		tint = ARMOR_COLOR
@@ -218,12 +222,22 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 	if body != null:
 		body.scale = body_rest_scale * squash
 
+func _set_held_edge(on: bool) -> void:
+	if on == _held_edge_on:
+		return
+	_held_edge_on = on
+	var edge_energy: float = HELD_EDGE_ENERGY if on else 0.0
+	for entry: Dictionary in mats:
+		var material: ShaderMaterial = entry["mat"]
+		material.set_shader_parameter(&"still_edge", edge_energy)
+
 func update_health(receiver: HitReceiver) -> void:
 	if bar != null and receiver != null:
 		bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
 
 ## Death dissolve at progress k (0..1): labels off, every material dissolves; a primitive (model-less) body also sags.
 func death_tick(k: float, sag: bool) -> void:
+	_set_held_edge(false)
 	if stagger_label != null:
 		stagger_label.visible = false
 	if armor_label != null:

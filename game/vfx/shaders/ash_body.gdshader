@@ -9,6 +9,7 @@ uniform vec3 base_emission : source_color = vec3(0.0);
 uniform float base_energy = 0.0;
 uniform vec3 hit_glow : source_color = vec3(0.0);
 uniform float hit_energy = 0.0;
+uniform float still_edge = 0.0;
 uniform float roughness : hint_range(0.0, 1.0) = 0.8;
 uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
@@ -41,6 +42,10 @@ void vertex() {
 void fragment() {
 	vec3 col = albedo.rgb;
 	vec3 emit = base_emission * base_energy + hit_glow * hit_energy;
+	if (still_edge > 0.0) {
+		float edge = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));
+		emit += vec3(1.0, 0.78, 0.40) * smoothstep(0.72, 0.97, edge) * still_edge;
+	}
 	if (dissolve > 0.0) {
 		vec3 q = wpos * noise_scale + vec3(seed);
 		float n = vnoise(q) * 0.65 + vnoise(q * 2.3) * 0.35;

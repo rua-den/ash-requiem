@@ -38,6 +38,8 @@ var _solid: Node3D
 var _forming: Node3D
 var _drawn: Array[Node3D] = []
 var _shards: Node3D
+var _tint: MeshInstance3D
+var _quiet_rim: bool = false
 var _mats: Array[StandardMaterial3D] = []
 var _alphas: Array[float] = []
 
@@ -64,6 +66,8 @@ func _ready() -> void:
 	_source = StringName("garden_zone_%d" % get_instance_id())
 	process_physics_priority = -10  # ahead of the projectiles it stops
 	_build_look()
+	phase_changed.connect(_show_rim_phase)
+	_show_rim_phase(phase)
 	_refresh_look()
 
 func contains(point: Vector3) -> bool:
@@ -153,7 +157,7 @@ func _enter(next: Phase) -> void:
 			_drop_held()
 		else:
 			for arrow in _arrows:
-				arrow.release_after(def.crack_ticks)
+				arrow.release_after(def.crack_ticks, _quiet_rim)
 	phase_changed.emit(next)
 	_refresh_look()
 
@@ -246,6 +250,7 @@ func _unslow(enemy: Variant) -> void:
 
 func _build_look() -> void:
 	var look: AshGardenTellLook = def.look if def.look != null else AshGardenShape.LOOK
+	_quiet_rim = look.zone_quiet_rim
 	var rim := def.radius_m - look.rim_red_width_m
 	var inner := rim - look.rim_bright_width_m
 	var half := def.gap_degrees * 0.5
@@ -253,7 +258,8 @@ func _build_look() -> void:
 	var from := gap + half
 	var span := 360.0 - def.gap_degrees
 	var bands := [[inner, rim, look.rim_bright, 4], [rim, def.radius_m, look.rim_red, 5]]
-	add_child(_part(AshGardenShape.band_mesh(0.0, inner, 0.0, 360.0), look.zone_tint, 0.015, 0))
+	_tint = _part(AshGardenShape.band_mesh(0.0, inner, 0.0, 360.0), look.zone_tint, 0.015, 0)
+	add_child(_tint)
 	_spin = Node3D.new()
 	add_child(_spin)
 	_solid = Node3D.new()
@@ -265,12 +271,13 @@ func _build_look() -> void:
 	if def.gap_degrees > 0.0:
 		_spin.add_child(_part(AshGardenShape.band_mesh(inner - 0.3, def.radius_m + 0.3, gap - half, gap + half), look.exit_gap, 0.05, 6))
 
-## Forming: a faint whole rim says where it will be, and the bright one is drawn round it dash by dash.
+## Draw dashes in order around the boundary. The original Garden encounter also has a faint guide.
 func _build_forming(bands: Array, from: float, span: float) -> void:
 	_forming = Node3D.new()
 	_spin.add_child(_forming)
-	var ghost: Color = (def.look if def.look != null else AshGardenShape.LOOK).rim_red
-	_forming.add_child(_part(AshGardenShape.band_mesh(def.radius_m - 0.05, def.radius_m, from, from + span), Color(ghost, 0.55), 0.04, 3))
+	if not _quiet_rim:
+		var ghost: Color = (def.look if def.look != null else AshGardenShape.LOOK).rim_red
+		_forming.add_child(_part(AshGardenShape.band_mesh(def.radius_m - 0.05, def.radius_m, from, from + span), Color(ghost, 0.55), 0.04, 3))
 	var dashes := int(span / 12.0)
 	var step := span / float(dashes)
 	var per_group := 2
@@ -285,19 +292,22 @@ func _build_forming(bands: Array, from: float, span: float) -> void:
 				AshGardenShape.add_band(st, spec[0], spec[1], from + step * i, from + step * i + step * 0.6)
 			group.add_child(_part(st.commit(), spec[2], 0.045, spec[3]))
 
-## Cracking: the rim is broken into pieces knocked in and out of line, with fissures running inward from the breaks.
+## Cracking: static pieces knocked slightly in and out of line.
 func _build_shards(bands: Array, from: float, span: float) -> void:
 	_shards = Node3D.new()
 	_spin.add_child(_shards)
 	var pieces := maxi(int(span / 24.0), 1)
 	var step := span / float(pieces)
+	var offsets: Array = [0.05, -0.05, 0.08, -0.08] if _quiet_rim else [0.24, -0.2, 0.06, -0.3]
 	for spec: Array in bands:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in pieces:
-			var push: float = [0.24, -0.2, 0.06, -0.3][i % 4]
+			var push: float = offsets[i % offsets.size()]
 			AshGardenShape.add_band(st, spec[0] + push, spec[1] + push, from + step * i + 2.5, from + step * (i + 1) - 2.5)
 		_shards.add_child(_part(st.commit(), spec[2], 0.045, spec[3]))
+	if _quiet_rim:
+		return
 	var fissures := SurfaceTool.new()
 	fissures.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(1, pieces):
@@ -322,14 +332,17 @@ func _part(mesh: Mesh, color: Color, height: float, priority: int) -> MeshInstan
 	_alphas.append(color.a)
 	return AshGardenShape.instance(mesh, mat, height)
 
-## Drawn round while it forms, a solid rim while it holds, flickering broken pieces while it cracks. The way out
-## slides round with the zone's age and stops at the crack.
+func _show_rim_phase(next: Phase) -> void:
+	_solid.visible = next == Phase.ACTIVE
+	_forming.visible = next == Phase.WARN
+	_shards.visible = next == Phase.CRACK
+
+## Keep the way out aligned with the swept gameplay gap and stop it at the crack.
 func _refresh_look() -> void:
-	if _solid == null:
+	if _spin == null:
 		return
-	_solid.visible = phase == Phase.ACTIVE
-	_forming.visible = phase == Phase.WARN
-	_shards.visible = phase == Phase.CRACK
+	if _quiet_rim:
+		_tint.visible = phase == Phase.ACTIVE and GameSettings.effects_level() > 0
 	var turn := deg_to_rad(def.gap_sweep_degrees * sweep_sign) * clampf(age_ticks / maxf(def.warn_ticks + def.active_ticks, 1.0), 0.0, 1.0)
 	_spin.rotation.y = -turn
 	gap_direction = _gap_from.rotated(Vector3.UP, -turn)
@@ -337,10 +350,17 @@ func _refresh_look() -> void:
 	if phase == Phase.WARN:
 		var progress := clampf(age_ticks / maxf(def.warn_ticks, 1.0), 0.0, 1.0)
 		strength = lerpf(0.6, 1.0, progress)
+		var shown: int = ceili(progress * _drawn.size())
+		if _quiet_rim:
+			shown = maxi(shown, 1)
 		for i in _drawn.size():
-			_drawn[i].visible = i < ceili(progress * _drawn.size())
-	elif phase == Phase.CRACK and fmod(age_ticks, 8.0) >= 4.0:
-		strength = 0.45
+			_drawn[i].visible = i < shown
+	elif phase == Phase.CRACK:
+		if _quiet_rim:
+			var crack_age: float = age_ticks - def.warn_ticks - def.active_ticks
+			strength = 1.0 - clampf(crack_age / maxf(def.crack_ticks, 1.0), 0.0, 1.0)
+		elif fmod(age_ticks, 8.0) >= 4.0:
+			strength = 0.45
 	for i in _mats.size():
 		_mats[i].albedo_color.a = _alphas[i] * strength
 	for bolt in _bolts:
