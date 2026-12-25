@@ -7,6 +7,7 @@ func _run() -> void:
 	IsolatedUserConfig.begin("issen_stroke")
 	GameSettings.set_effects_level(2)
 	var camera: Camera3D = Camera3D.new()
+	camera.rotation_degrees.x = -52.0
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 16.5
 	root.add_child(camera)
@@ -28,8 +29,12 @@ func _run() -> void:
 	target.position.x = 5.0
 	await process_frame
 	await process_frame
-	_check(presenter.get("_contact") == snapshot, "moving the reused target does not move the stroke")
+	_check(presenter.get("_contact") == snapshot and presenter.global_position.is_equal_approx(snapshot),
+		"moving the reused target does not move the mesh anchor")
 	_check(presenter.mesh.get_surface_count() == 1, "the presenter draws one batched surface")
+	var bounds: AABB = presenter.mesh.get_aabb()
+	_check(bounds.position.x < -0.8 and bounds.end.x > 0.8,
+		"the local stroke projects beyond both sides of the impact")
 
 	player.emit_signal("issen_performed", "deflect", target)
 	var sparks: int = presenter.get("_spark_count")
