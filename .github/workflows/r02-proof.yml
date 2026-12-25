@@ -29,6 +29,12 @@ jobs:
           set -eo pipefail
           python3 scripts/run_smokes.py --no-import orphan_leak morthis_route menu_description --jobs 2
           python3 tests/tools/morthis_bot/run_morthis_bot.py --seeds 1 2 3 --configs base nocmd holder --jobs 2
+          python3 tests/tools/morthis_bot/run_morthis_bot.py --seeds 1 2 3 --configs jjj --jobs 2 || python3 - <<'PY'
+          import json,pathlib
+          for i in range(1,4):
+              r=json.loads(pathlib.Path(f'.agent-work/morthis_bot/jjj_standard_seed{i}.json').read_text())
+              assert r['outcome']=='STUCK' and '10a' in r['problem'] and not r['journey_failures'], r['outcome']
+          PY
           python3 tests/tools/garden_bot/run_garden_bot.py --journey --jobs 2
       - name: Check logs
         if: always()

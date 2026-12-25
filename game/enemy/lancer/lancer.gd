@@ -61,7 +61,8 @@ func _clear_attack() -> void:
 	_hit_done = false
 	_retreat_left = 0.0
 	_cue_in_reach = -1
-	lane.visible = false
+	if is_instance_valid(lane):  # pooled actors can reset before first tree entry
+		lane.visible = false
 
 ## Every interruption (hit, stagger, launch, grapple, death, park, timeout) comes through here and frees the token.
 func _end_attack() -> void:
