@@ -1,0 +1,74 @@
+class_name AshLateChapters
+extends RefCounted
+## A catalogue of the post-Morthis routes actually shipped. Every region owns its own mechanics and
+## persistence; only map lookup, menu labels and the common chapter API are shared.
+class Entry:
+	var id: StringName
+	var previous: StringName
+	var stage: int
+	var heading: String
+	var place: String
+	var mode_title: String
+	var start_point: String
+	var loading_hint: String
+	var arrival_plate: String
+	var adapter: GDScript
+
+	func _init(script: GDScript, prior: StringName, number: int, title: String, area: String, first: String, hint: String) -> void:
+		adapter = script
+		id = script.get_script_constant_map()["ID"]
+		previous = prior
+		stage = number
+		heading = title
+		place = area
+		start_point = first
+		loading_hint = hint
+		arrival_plate = script.resource_path.get_base_dir().path_join("art/arrival.webp")
+		mode_title = "CAMPAIGN · " + area.to_upper()
+
+	func available() -> bool:
+		return adapter.call("unlocked")
+
+	func peek() -> RefCounted:
+		return adapter.call("peek")
+
+	func enter(restart: bool) -> Error:
+		if not available():
+			return ERR_UNAUTHORIZED
+		return adapter.call("replay" if restart else "resume")
+
+	func checkpoint(key: String) -> String:
+		var script: GDScript = adapter.get_script_constant_map()["Run"]
+		return script.call("checkpoint_name", key)
+
+static var entries: Array[Entry] = [
+	Entry.new(BragorChapter, MorthisChapter.ID, 6, "IV  ·  THE FOUNDRY", "the foundry", "the foundry entrance",
+		"Watch the riveter. He can close a loose seam, but not replace a broken plate."),
+	Entry.new(NerissaChapter, BragorChapter.ID, 7, "V  ·  THE FORGETTING SEA", "the Forgetting Sea", "the black shore",
+		"A reflection repeats what you just did. When the ring opens, move toward Kagari’s hand."),
+]
+
+static func by_id(id: StringName) -> Entry:
+	for entry: Entry in entries:
+		if entry.id == id:
+			return entry
+	return null
+
+static func by_stage(stage: int) -> Entry:
+	for entry: Entry in entries:
+		if entry.stage == stage:
+			return entry
+	return null
+
+static func after(previous: StringName) -> Entry:
+	for entry: Entry in entries:
+		if entry.previous == previous:
+			return entry
+	return null
+
+static func unlocked_entries() -> Array[Entry]:
+	var found: Array[Entry] = []
+	for entry: Entry in entries:
+		if entry.available():
+			found.append(entry)
+	return found

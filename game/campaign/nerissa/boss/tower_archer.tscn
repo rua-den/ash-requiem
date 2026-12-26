@@ -1,0 +1,11 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://game/enemy/grunt.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/nerissa/boss/tower_archer.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/campaign/nerissa/boss/archer_bow.tscn" id="3"]
+[node name="DrownedArcher" instance=ExtResource("1")]
+script = ExtResource("2")
+[node name="Model" parent="Body" index="0"]
+looks = null
+main_hand = ExtResource("3")
+[node name="HitReceiver" parent="." index="2"]
+max_health = 55.0

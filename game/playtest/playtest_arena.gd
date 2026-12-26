@@ -42,8 +42,8 @@ const BOUNDARY_THICKNESS := 1.0
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 ## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
-## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis, 6 the Foundry.
-@export_range(0, 6) var campaign_stage := 0
+## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis, 6 the Foundry, 7 Mirror Lake.
+@export_range(0, 7) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 
 var player: Node3D
@@ -119,6 +119,10 @@ func _ready() -> void:
 	if PlaytestSession.is_campaign():
 		campaign_stage = maxi(1, campaign_stage)
 		_campaign_route = CampaignBook.new_route(self, campaign_stage)
+		if _campaign_route == null:
+			# Never dispatch an unknown map into Morthis or the scored Lab.
+			get_tree().change_scene_to_file.call_deferred(PlaytestSession.MENU_SCENE)
+			return
 	training = PlaytestSession.is_training()
 	if PlaytestSession.fixed_seed >= 0:
 		_rng.seed = PlaytestSession.fixed_seed
@@ -252,7 +256,8 @@ func _ready() -> void:
 	results.retry_requested.connect(restart)
 	results.garden_requested.connect(_continue_to_garden)
 	results.morthis_requested.connect(_continue_to_morthis)
-	results.bragor_requested.connect(_continue_to_foundry)
+	results.bragor_requested.connect(_continue_to_region.bind(BragorChapter.ID))
+	results.next_region_requested.connect(_continue_to_region)
 	add_child(results)
 	if encounter != null and _campaign_route == null:
 		runner = AshEncounterRunner.new(encounter)
@@ -576,7 +581,7 @@ func _replay_or_restart() -> void:
 			CampaignBook.start(get_tree())
 		else:
 			hud.flash("SAVE FAILED  /  TRY REPLAY AGAIN", 3.0)
-			if CampaignBook.in_garden() or CampaignBook.in_morthis() or CampaignBook.in_bragor():
+			if CampaignBook.in_garden() or CampaignBook.in_morthis() or AshLateChapters.by_id(CampaignBook.chapter) != null:
 				results.show_notice("SAVE FAILED  /  TRY REPLAY AGAIN")
 	else:
 		restart()
@@ -604,16 +609,17 @@ func _continue_to_morthis() -> void:
 	CampaignBook.start(get_tree())
 
 ## Results never create a chapter save unless its predecessor's ending actually released it.
-func _continue_to_foundry() -> void:
-	if not CampaignBook.bragor_available():
+func _continue_to_region(id: StringName) -> void:
+	var entry := AshLateChapters.by_id(id)
+	if entry == null or not entry.available():
 		return
-	var error := BragorChapter.resume()
+	var error := entry.enter(false)
 	if error != OK:
-		results.show_notice("FOUNDRY SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
+		results.show_notice("SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
 		return
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	CampaignBook.chapter = BragorChapter.ID
+	CampaignBook.chapter = entry.id
 	CampaignBook.start(get_tree())
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
