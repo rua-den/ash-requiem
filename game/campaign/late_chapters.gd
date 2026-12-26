@@ -46,6 +46,8 @@ static var entries: Array[Entry] = [
 		"Watch the riveter. He can close a loose seam, but not replace a broken plate."),
 	Entry.new(NerissaChapter, BragorChapter.ID, 7, "V  ·  THE FORGETTING SEA", "the Forgetting Sea", "the black shore",
 		"A reflection repeats what you just did. When the ring opens, move toward Kagari’s hand."),
+	Entry.new(GharothChapter, NerissaChapter.ID, 8, "VI  ·  THE FLESH FOREST", "the Flesh Forest", "the forked roots",
+		"Watch where each root feeds. The sacks on the cart are food, not targets."),
 ]
 
 static func by_id(id: StringName) -> Entry:
