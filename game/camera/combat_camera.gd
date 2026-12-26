@@ -1,6 +1,9 @@
 class_name AshCombatCamera
 extends Node3D
 
+const ViewCover := preload("res://game/camera/view_cover.gd")
+const VIEW_COVER_REACH := 8.0
+
 const ORTHO_SIZE := 14.0  # legacy framing, kept for reference
 ## Zoom is the ortho size (bigger = farther). Combat reads it only through is_in_logical_viewport (Lab: ranged shots
 ## and follow-up targets must be on screen).
@@ -49,6 +52,7 @@ var _last_occlusion_hit := false
 var _last_delta := 0.0
 ## Invisible arena boundary colliders must not count as camera occluders (they are 10 m tall and froze the rig near the S/E walls).
 var occlusion_excludes: Array[RID] = []
+var _view_covers: Array[ViewCover] = []
 var _shake := 0.0
 var _shake_time := 0.0
 var _zoom_target := ZOOM_DEFAULT
@@ -100,6 +104,7 @@ func step_zoom(delta: float) -> void:
 			GameSettings.set_camera_zoom(_zoom_target)
 
 func _exit_tree() -> void:
+	_restore_view_covers()
 	if _zoom_dirty_for >= 0.0:
 		_zoom_dirty_for = -1.0
 		GameSettings.set_camera_zoom(_zoom_target)  # flush a pending debounced save
@@ -108,6 +113,7 @@ func bind_anchors(player_anchor: Node3D, relevant_subject: Node3D = null, arena_
 	_player_anchor = player_anchor
 	_subject_anchor = relevant_subject
 	_arena_floor_y = arena_floor_y
+	_collect_view_covers()
 	reset_pose()
 
 func follow_floor(y: float) -> void:
@@ -129,6 +135,7 @@ func teleport_to_floor(y: float) -> void:
 	reset_pose()
 
 func reset_pose() -> void:
+	_restore_view_covers()
 	var preserve_display := _has_verified_display_ever
 	var focus := _desired_focus()
 	_requested_focus = focus
@@ -197,7 +204,21 @@ func _step_pose(delta: float) -> void:
 	ray.exclude = occlusion_excludes
 	ray.collide_with_areas = false
 	ray.collide_with_bodies = true
-	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(ray)
+	var obstructing: Array[ViewCover] = []
+	# A marked solid cover is close to the fighter, often much closer than the
+	# wide orthographic lens can safely retract. Skip only its RID on this
+	# camera query, then check every further ordinary world obstruction as before.
+	if follow_terrain and not _view_covers.is_empty():
+		while not hit.is_empty():
+			var cover := _cover_for(hit.rid)
+			if cover == null: break
+			obstructing.append(cover)
+			var exclusions := ray.exclude
+			exclusions.append(cover.body.get_rid())
+			ray.exclude = exclusions
+			hit = space.intersect_ray(ray)
 	_last_occlusion_hit = not hit.is_empty()
 	_last_hit_distance = NOMINAL_BOOM
 	_last_clearance = NOMINAL_BOOM
@@ -225,9 +246,61 @@ func _step_pose(delta: float) -> void:
 	_camera_position = _focus_current + direction * _boom_distance
 	global_position = _camera_position
 	_set_fixed_basis()
+	_update_view_covers(space, direction, obstructing, delta)
 	_verified_pose = true
 	_has_verified_display_ever = true
 	return
+
+## Explicitly paired visuals only, within our own arena. Lab has no such opt-ins.
+func _collect_view_covers() -> void:
+	_restore_view_covers()
+	_view_covers.clear()
+	if not follow_terrain: return
+	var arena := get_parent()
+	for node: Node in get_tree().get_nodes_in_group(ViewCover.GROUP):
+		if node is StaticBody3D and arena.is_ancestor_of(node):
+			var cover := ViewCover.new()
+			if cover.prepare(node):
+				_view_covers.append(cover)
+
+func _restore_view_covers() -> void:
+	for cover: ViewCover in _view_covers:
+		cover.restore()
+
+func _cover_for(rid: RID) -> ViewCover:
+	for cover: ViewCover in _view_covers:
+		if cover.valid() and cover.body.get_rid() == rid: return cover
+	return null
+
+func _update_view_covers(space: PhysicsDirectSpaceState3D, direction: Vector3, obstruction: Array[ViewCover], delta: float) -> void:
+	if _view_covers.is_empty(): return
+	if not follow_terrain:
+		_restore_view_covers()
+		return
+	# The focus is not necessarily the actual hero or locked enemy (lerp).
+	# Check two parallel orthographic rays at each real silhouette as well.
+	var protected: Array[Vector3] = [_player_anchor.global_position - Vector3.UP * 0.35,
+		_player_anchor.global_position + Vector3.UP * 0.60]
+	if is_instance_valid(_subject_anchor) and _subject_anchor.is_inside_tree() and _subject_anchor.global_position.is_finite():
+		protected.append(_subject_anchor.global_position + Vector3.UP * 0.35)
+		protected.append(_subject_anchor.global_position + Vector3.UP * 1.05)
+	for point: Vector3 in protected:
+		var nearby := false
+		for cover: ViewCover in _view_covers:
+			if cover.valid() and point.distance_to(cover.body.global_position) < VIEW_COVER_REACH:
+				nearby = true
+				break
+		if not nearby: continue
+		# End on the actual lens plane, rather than searching behind the camera.
+		var length := (_camera_position - point).dot(direction)
+		if length <= 0.0: continue
+		var ray := PhysicsRayQueryParameters3D.create(point, point + direction * length, WORLD_MASK, occlusion_excludes)
+		var hit := space.intersect_ray(ray)
+		if not hit.is_empty():
+			var cover := _cover_for(hit.rid)
+			if cover != null and not obstruction.has(cover): obstruction.append(cover)
+	for cover: ViewCover in _view_covers:
+		cover.update(obstruction.has(cover), delta)
 
 func get_camera_snapshot() -> Dictionary:
 	return {"position": _camera_position, "focus": _focus_current, "requested_focus": _requested_focus, "requested_boom": NOMINAL_BOOM, "actual_boom": _boom_distance, "first_hit_distance": _last_hit_distance, "clearance": _focus_current.distance_to(_camera_position) if not _last_occlusion_hit else _last_hit_distance - _boom_distance, "occlusion_hit": _last_occlusion_hit, "unsupported_reason": _unsupported_reason, "pose_valid": _verified_pose and _unsupported_reason.is_empty(), "display_verified_ever": _has_verified_display_ever, "yaw_deg": BASE_YAW_DEG, "pitch_deg": PITCH_DEG, "ortho_size": camera.size, "last_delta": _last_delta}

@@ -2,6 +2,7 @@ extends Node3D
 ## Authored metre-space geometry for the two Veyr maps. Positions are layout-local.
 ## The parent map owns encounter activation, interaction and gate state.
 
+const ViewCover := preload("res://game/camera/view_cover.gd")
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const RITUAL_INLAY := preload("res://game/campaign/veyr/terrain/ritual_inlay.gdshader")
 const BRIDGE_CHAIN := preload("res://game/campaign/veyr/terrain/modules/bridge_chain.glb")
@@ -338,7 +339,8 @@ func _dress_causeway() -> void:
 	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("A1Cover", PILLAR, point("pillar_a"))
-	_replace("A4Cover", PILLAR, point("pillar_a_reverse"))
+	var a4_art := _replace("A4Cover", PILLAR, point("pillar_a_reverse"))
+	ViewCover.mark(_geometry.get_node("A4Cover") as StaticBody3D, a4_art)
 	_replace("CanalBaffle", PILLAR, Vector3(-13.5, -2, -64.5), 0, Vector3(1, 0.78, 1))
 	_replace("LeftBridgePier", PILLAR, Vector3(13.4, 8, -58), 0, Vector3(0.93, 0.7, 0.93))
 	_replace("RightBridgePier", PILLAR, Vector3(18.7, 8, -64.5), 0, Vector3(0.93, 0.7, 0.93))
@@ -452,19 +454,20 @@ func _glow(at: Vector3, color: Color, energy: float) -> void:
 
 
 func _replace(block: String, scene: PackedScene, at: Vector3, yaw: float = 0.0,
-		size: Vector3 = Vector3.ONE) -> void:
+		size: Vector3 = Vector3.ONE) -> Node3D:
 	var body: StaticBody3D = _geometry.get_node(block)
 	var old_mesh: MeshInstance3D = body.get_child(0)
 	old_mesh.hide()
-	_module(scene, at, yaw, size)
+	return _module(scene, at, yaw, size)
 
 
-func _module(scene: PackedScene, at: Vector3, yaw: float = 0.0, size: Vector3 = Vector3.ONE) -> void:
+func _module(scene: PackedScene, at: Vector3, yaw: float = 0.0, size: Vector3 = Vector3.ONE) -> Node3D:
 	var visual: Node3D = scene.instantiate()
 	visual.position = at
 	visual.rotation_degrees.y = yaw
 	visual.scale = size
 	_geometry.add_child(visual, true)
+	return visual
 
 
 func _route_signal(x: float, y: float, z: float, bars: int, color: Color) -> void:
