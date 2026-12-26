@@ -41,16 +41,22 @@ static func in_morthis() -> bool:
 
 ## The arena scene's campaign_stage decides the chapter, so a reload (Retry) stays in it.
 static func chapter_for_stage(stage: int) -> StringName:
-	if stage == BragorChapter.Run.FIRST_MAP:
-		return BragorChapter.ID
-	if stage >= MorthisChapter.Run.FIRST_MAP:
-		return MorthisChapter.ID
-	return GardenChapter.ID if stage >= GardenChapter.Run.FIRST_MAP else VeyrChapter.ID
+	var region := AshLateChapters.by_stage(stage)
+	if region != null:
+		return region.id
+	match stage:
+		1, 2: return VeyrChapter.ID
+		3, 4: return GardenChapter.ID
+		5: return MorthisChapter.ID
+	return &""
 
 static func new_route(arena: Node3D, stage: int) -> RefCounted:
 	chapter = chapter_for_stage(stage)
-	if in_bragor():
-		return BragorChapter.new_route(arena, stage)
+	if chapter == &"":
+		return null
+	var region := AshLateChapters.by_id(chapter)
+	if region != null:
+		return region.adapter.call("new_route", arena, stage)
 	if in_morthis():
 		return MorthisChapter.new_route(arena, stage)
 	if in_garden():
@@ -58,8 +64,9 @@ static func new_route(arena: Node3D, stage: int) -> RefCounted:
 	return (load(VEYR_ROUTE) as GDScript).new(arena, stage)
 
 static func destination() -> String:
-	if in_bragor():
-		return BragorChapter.destination()
+	var region := AshLateChapters.by_id(chapter)
+	if region != null:
+		return region.adapter.call("destination")
 	if in_morthis():
 		return MorthisChapter.destination()
 	return GardenChapter.destination() if in_garden() else VeyrChapter.destination()
@@ -73,8 +80,9 @@ static func start(tree: SceneTree) -> void:
 
 ## A new run of the chapter being played; the other chapters' saves are not touched.
 static func replay() -> bool:
-	if in_bragor():
-		return BragorChapter.replay() == OK
+	var region := AshLateChapters.by_id(chapter)
+	if region != null:
+		return region.enter(true) == OK
 	if in_morthis():
 		return MorthisChapter.replay() == OK
 	return GardenChapter.replay() == OK if in_garden() else VeyrChapter.replay()
@@ -93,4 +101,5 @@ static func reset() -> void:
 	VeyrChapter.reset_opening()
 	GardenChapter.reset()
 	MorthisChapter.reset()
-	BragorChapter.reset()
+	for region: AshLateChapters.Entry in AshLateChapters.entries:
+		region.adapter.call("reset")

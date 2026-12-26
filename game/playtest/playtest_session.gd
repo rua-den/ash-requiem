@@ -41,8 +41,9 @@ static func mode_title(p_mode: int) -> String:
 		Mode.LAB:
 			return "COMBAT LAB"
 		Mode.CAMPAIGN:
-			if CampaignBook.in_bragor():
-				return "CAMPAIGN · THE FOUNDRY"
+			var region := AshLateChapters.by_id(CampaignBook.chapter)
+			if region != null:
+				return region.mode_title
 			if CampaignBook.in_morthis():
 				return "CAMPAIGN · THE DEAD CITY"
 			return "CAMPAIGN · GARDEN" if CampaignBook.in_garden() else "CAMPAIGN · VEYR"

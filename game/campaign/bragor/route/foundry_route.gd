@@ -132,7 +132,7 @@ func _update_objective(foot: Vector3) -> void:
 		else:
 			_objective.text = "Stop the riveter before he closes the seam"
 	elif not run.mark_seen:
-		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "ACCEPT   ·   Inspect the mark"
+		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "%s   ·   Inspect the mark" % AshTutorialKeys.both("ui_accept")
 	elif not is_instance_valid(boss):
 		_objective.text = "Pass the grate   ·   Meet the smith"
 	elif boss.plates_left == 0:

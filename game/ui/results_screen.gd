@@ -9,6 +9,7 @@ signal retry_requested
 signal garden_requested
 signal morthis_requested
 signal bragor_requested
+signal next_region_requested(id: StringName)
 
 const ICON := preload("res://game/ui/icons/ash_icon.gd")
 
@@ -21,6 +22,7 @@ var garden_button: Button
 ## Garden victory with chapter III available; hidden otherwise.
 var morthis_button: Button
 var bragor_button: Button
+var _next_region: AshLateChapters.Entry
 var title_label: Label
 ## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
@@ -121,7 +123,8 @@ func show_results(stats: Dictionary) -> void:
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	var heading := String(stats.get("outcome", "RESULTS"))
 	var chapter_id := StringName(stats.get("chapter", &""))
-	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID, MorthisChapter.ID, BragorChapter.ID]
+	var current_region := AshLateChapters.by_id(chapter_id)
+	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID, MorthisChapter.ID] or current_region != null
 	var offer_garden := not defeat and chapter_id == VeyrChapter.ID and CampaignBook.garden_available()
 	# A finished Garden has nothing to continue: resume() would start it over, so no one-press button for that.
 	var garden_done := offer_garden and _garden_finished()
@@ -130,12 +133,14 @@ func show_results(stats: Dictionary) -> void:
 	var offer_morthis := not defeat and chapter_id == GardenChapter.ID and CampaignBook.morthis_available()
 	var morthis_done := offer_morthis and _morthis_finished()
 	offer_morthis = offer_morthis and not morthis_done
-	var offer_bragor := not defeat and chapter_id == MorthisChapter.ID and CampaignBook.bragor_available()
+	_next_region = AshLateChapters.after(chapter_id) if not defeat else null
+	var offer_bragor := _next_region != null and _next_region.available()
 	var bragor_done := false
 	if offer_bragor:
-		var foundry := BragorChapter.peek()
-		bragor_done = foundry.save_error == OK and foundry.chapter_complete and not foundry.ending_pending
+		var next_save: Variant = _next_region.peek()
+		bragor_done = next_save.save_error == OK and next_save.chapter_complete and not next_save.ending_pending
 		offer_bragor = not bragor_done
+		bragor_button.text = "CONTINUE TO " + _next_region.place.to_upper()
 	if chapter and not defeat:
 		heading = "CHAPTER COMPLETE"
 	title_label.text = AshUiTheme.spaced(heading)
@@ -190,10 +195,12 @@ func show_results(stats: Dictionary) -> void:
 				3: map_name = "Map III: Ash Road"
 				4: map_name = "Map IV: Fountain Stairs"
 				5: map_name = "Map V: Morthis"
-				6: map_name = "Map VI: the Foundry"
+				_:
+					if current_region != null:
+						map_name = current_region.place
 			_chapter_action_hint.text = "Retry at %s in %s with full health." % [_checkpoint_name(String(stats.get("checkpoint", ""))), map_name]
-		elif chapter_id == BragorChapter.ID:
-			_chapter_action_hint.text = "Replay starts at the entrance to the foundry."
+		elif current_region != null:
+			_chapter_action_hint.text = "Replay starts at %s." % current_region.start_point
 		elif chapter_id == MorthisChapter.ID:
 			_chapter_action_hint.text = "Replay starts Morthis again from the Far Gate."
 		elif chapter_id == GardenChapter.ID:
@@ -212,8 +219,9 @@ func _checkpoint_name(id: String) -> String:
 	var name_of: String = VeyrChapter.Run.CHECKPOINT_NAMES.get(id, GardenChapter.Run.DATA.checkpoint_name(id))
 	if name_of.is_empty():
 		name_of = MorthisChapter.Run.DATA.checkpoint_name(id)
-	if name_of.is_empty():
-		name_of = BragorChapter.Run.checkpoint_name(id)
+	for region: AshLateChapters.Entry in AshLateChapters.entries:
+		if name_of.is_empty():
+			name_of = region.checkpoint(id)
 	return "entry" if name_of.is_empty() else name_of
 
 ## Complete with no rebirth waiting. A missing or unreadable save is not finished: Continue handles both.
@@ -224,6 +232,14 @@ func _garden_finished() -> bool:
 func _morthis_finished() -> bool:
 	var morthis := MorthisChapter.peek()
 	return morthis.save_error == OK and morthis.chapter_complete and not morthis.ending_pending
+
+func _continue_region() -> void:
+	if _next_region == null or not _next_region.available():
+		return
+	if _next_region.id == BragorChapter.ID:
+		bragor_requested.emit()
+	else:
+		next_region_requested.emit(_next_region.id)
 
 ## Shows or hides the next chapter's button and closes the vertical focus ring around the visible buttons.
 func _offer_next(garden: bool, morthis: bool, bragor: bool = false) -> void:
@@ -624,7 +640,7 @@ func _build_once() -> void:
 	morthis_button = _button(box, "CONTINUE TO THE DEAD CITY", func() -> void: morthis_requested.emit())
 	morthis_button.visible = false
 	_button_icon(morthis_button, &"chevron_right")
-	bragor_button = _button(box, "CONTINUE TO THE FOUNDRY", func() -> void: bragor_requested.emit())
+	bragor_button = _button(box, "CONTINUE TO THE FOUNDRY", _continue_region)
 	bragor_button.visible = false
 	_button_icon(bragor_button, &"chevron_right")
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
