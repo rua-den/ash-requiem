@@ -48,6 +48,16 @@ func _run() -> void:
 	# soul hints
 	var hud := load("res://game/ui/playtest_hud.gd").new() as CanvasLayer
 	root.add_child(hud)
+	var previous_mode := PlaytestSession.mode
+	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+	hud.set_stats({"weapons": ["Vesper", ""]})
+	checks["one story weapon hides the empty slot and switch key"] = hud.weapon_slots.single_story_weapon and hud.weapon_slots.key_text.is_empty()
+	hud.set_stats({"weapons": ["Vesper", "Moon"]})
+	checks["two story weapons restore switch"] = not hud.weapon_slots.single_story_weapon and not hud.weapon_slots.key_text.is_empty()
+	PlaytestSession.mode = PlaytestSession.Mode.LAB
+	hud.set_stats({"weapons": ["Vesper", ""]})
+	checks["Lab keeps the slot and key"] = not hud.weapon_slots.single_story_weapon and not hud.weapon_slots.key_text.is_empty()
+	PlaytestSession.mode = previous_mode
 	await process_frame
 	var player := Node3D.new()
 	var motor := Node3D.new()

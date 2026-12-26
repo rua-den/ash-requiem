@@ -272,6 +272,7 @@ class AbilityBadge extends Control:
 class WeaponSlots extends Control:
 	var names: Array[String] = ["", ""]
 	var active := 0
+	var single_story_weapon := false
 	var ready_to_switch := true
 	var key_text := ""
 	var _flash := 0.0
@@ -284,9 +285,13 @@ class WeaponSlots extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func set_weapons(new_names: Array[String], new_active: int, can_switch: bool, key: String) -> void:
-		if new_names != names or new_active != active or can_switch != ready_to_switch or key != key_text:
+		var single := PlaytestSession.is_campaign() and new_names.count("") == 1
+		if single:
+			key = ""
+		if single != single_story_weapon or new_names != names or new_active != active or can_switch != ready_to_switch or key != key_text:
 			if new_active != active:
 				_pulse[new_active] = 0.35
+			single_story_weapon = single
 			names = new_names
 			active = new_active
 			ready_to_switch = can_switch
@@ -319,6 +324,8 @@ class WeaponSlots extends Control:
 	func _draw() -> void:
 		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
 		for i in 2:
+			if single_story_weapon and names[i].is_empty():
+				continue
 			var is_active := i == active
 			var x := 6.0 + i * 156.0 + (shake if not is_active else 0.0)
 			var w := 146.0
