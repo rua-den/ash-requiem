@@ -235,6 +235,14 @@ func update_health(receiver: HitReceiver) -> void:
 	if bar != null and receiver != null:
 		bar.set_health(receiver.health / maxf(receiver.max_health, 0.001))
 
+## A lethal Issen skips live look ticks, so clear the outgoing attack cue
+## synchronously. The regular death dissolve and any held edge remain independent.
+func clear_defeated_issen_cue() -> void:
+	for row: Dictionary in mats:
+		var material: ShaderMaterial = row["mat"] as ShaderMaterial
+		material.set_shader_parameter(&"albedo", row["base"])
+		material.set_shader_parameter(&"hit_energy", 0.0)
+
 ## Death dissolve at progress k (0..1): labels off, every material dissolves; a primitive (model-less) body also sags.
 func death_tick(k: float, sag: bool) -> void:
 	_set_held_edge(false)

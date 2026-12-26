@@ -187,7 +187,7 @@ func _on_damaged(result: Dictionary) -> void:
 		return
 	if outcome == "perfect_guard":
 		perfect_flashes += 1
-		AshHitSpark.spawn(host, pos, facing, RING_COLOR, 40, 9.0, 0.12)
+		AshHitSpark.spawn(host, pos, facing, RING_COLOR, 27, 9.0, 0.12)
 		_ring_flash(host, pos, facing)
 	else:
 		guard_sparks += 1

@@ -460,6 +460,8 @@ func _on_hit(event: Dictionary) -> void:
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:
+		if issen:
+			_look.clear_defeated_issen_cue()
 		_die()
 		return
 	if status != null:

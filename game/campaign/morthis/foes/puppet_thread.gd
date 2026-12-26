@@ -11,6 +11,7 @@ const KNOT := Color(1.0, 0.86, 0.35)
 const SHOULDER := 1.85
 const RISE := 3.2
 const SNAP_SECONDS := 0.4
+const BOSS_SNAP_SECONDS := 0.2
 const DROP_SECONDS := 2.2
 
 var strings: RefCounted
@@ -58,14 +59,18 @@ func sag_point(t: float) -> Vector3:
 	out.x += belly * 0.55
 	return out
 
-func snap(_was_slack: bool) -> void:
+func snap(was_slack: bool) -> void:
+	var body: Node3D = strings.body
 	_snap = 0.0
 	_snap_from = body_point()
 	_snap_to = top_point()
-	var body: Node3D = strings.body
+	if was_slack and body.has_meta(&"morthis_summon"):
+		_snap_from = body.global_position + Vector3.UP * 0.35
 	if body.get_parent() == null:
 		return
-	AshHitSpark.spawn(body.get_parent(), _snap_from + Vector3(0, 0.25, 0), Vector3.UP, KNOT, 18, 5.0, 0.1)
+	# Morthis' strings already split and recoil. Give that motion the cut beat.
+	if not body.has_meta(&"morthis_summon"):
+		AshHitSpark.spawn(body.get_parent(), _snap_from + Vector3(0, 0.25, 0), Vector3.UP, KNOT, 18, 5.0, 0.1)
 	_drop_weapon(body)
 
 func reset() -> void:
@@ -108,9 +113,10 @@ func _process(delta: float) -> void:
 		return
 	var eye := camera.global_position
 	if _snap >= 0.0:
-		_snap += delta / SNAP_SECONDS
 		if _snap < 1.0:
-			_draw_snap(eye)
+			_snap = minf(_snap + delta / (BOSS_SNAP_SECONDS if body.has_meta(&"morthis_summon") else SNAP_SECONDS), 1.0)
+			if _snap < 1.0:
+				_draw_snap(eye)
 		return
 	if body.state == AshGrunt.State.DEAD:
 		return

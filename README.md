@@ -4,7 +4,7 @@ ASH REQUIEM Combat Lab is a Godot 4 playtest for a dark-fantasy 2.5D stylish act
 
 ## Current build
 
-Version **0.8.4** starts at the main menu. **Campaign** opens Veyr. Seal I unlocks the Garden, and Kagari’s rebirth unlocks Morthis. Chapter III counts unique authored enemies defeated across retries. Released bodies, temporary boss summons and Morthis himself do not add kills. After three uncut falls without a holder, the objective shows the Heavy controls.
+Version **0.8.5** starts at the main menu. **Campaign** opens Veyr. Seal I unlocks the Garden, and Kagari’s rebirth unlocks Morthis. Chapter III counts unique authored enemies defeated across retries. Released bodies, temporary boss summons and Morthis himself do not add kills. After three uncut falls without a holder, the objective shows the Heavy controls.
 
 Music credits are available in **Controls & Settings → Credits**. See [campaign handoff](docs/NEXT_SESSION.md) for test coverage and open checks.
 

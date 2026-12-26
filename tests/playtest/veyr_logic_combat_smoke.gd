@@ -126,13 +126,21 @@ func _test_boss() -> void:
 	boss._pick_kind(1.9)
 	boss._close(TEST_TICK, Vector3.FORWARD, 1.9)
 	var arc: MeshInstance3D = boss.get_node("BladeFan")
+	var embers: MeshInstance3D = arc.get_node("ForgeEmbers")
 	_check(boss.get_state_label() == "blade_slam" and arc.visible, "Varkhan's first close attack is the directed slam")
+	_check(not embers.visible, "the forge contact has no embers during the tell")
 	var left: Vector3 = Vector3(-1.0, 0.9, -1.9)
 	var right: Vector3 = Vector3(1.0, 0.9, -1.9)
 	_check(not bool(arc.call("contains", left)) and bool(arc.call("contains", right)), "first Varkhan fan leaves the camera-left gap")
 	_hero.motor.position = left
-	_step(boss, 80)
+	var impact_ticks: int = ceili(Tuning.boss_windup / TEST_TICK) + 1
+	_step(boss, impact_ticks)
+	_check(embers.is_visible_in_tree() and embers.mesh.get_surface_count() == 1
+		and (embers.global_position - arc.global_position).is_equal_approx(Vector3.FORWARD * 1.35),
+		"the committed blade slam draws one local ember spray at the locked floor contact")
+	_step(boss, 80 - impact_ticks)
 	_check(_hero.attacks.is_empty() and boss.state == AshGrunt.State.RECOVERY, "Varkhan's blade pins after a missed slam")
+	_check(not embers.is_visible_in_tree(), "the forge embers do not linger into the punish window")
 	var hit: Dictionary = boss.receiver.apply_damage(HIT)
 	_check(is_equal_approx(hit["damage"], 14.0), "Varkhan's pin exposes the chest")
 	_hero.motor.position = Vector3(0, 0.9, -1.9)

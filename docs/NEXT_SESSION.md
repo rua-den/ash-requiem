@@ -1,5 +1,12 @@
 # Tiếp quản phiên sau
 
+## S2 · 0.8.5 · 26/12/2026
+
+- PR #100 đã tích hợp vào main tại `35fa97d6`. Giữ nét Issen và vùng tĩnh của Kagari theo [ảnh duyệt R02](https://github.com/rua-den/ash-requiem/tree/e0f50501d21ba99a443cc550a3d58a18a615adc1/docs/reviews/vfx-r02).
+- Ưu tiên đọc hướng đánh Heavy, điểm chạm đất của Slam và báo đòn boss. Hiệu ứng tiếp xúc không được thay đổi sát thương, thời gian hay hình học vùng nguy hiểm.
+- Sau khi import Godot 4.8, chạy `GODOT_BIN=godot python3 scripts/check_fx_parity.py` để so Low và High cùng seed qua bốn vũ khí và hai cách đánh. Chạy `python3 scripts/run_soak.py --seconds 60 --jobs lab:0` với cùng GODOT_BIN để kiểm tra vòng đời qua chuyển cảnh.
+- Đối chiếu CI và ảnh ở PR trước khi phát hành. Linux headless và ảnh dựng bằng phần mềm không đo được thời gian dựng hình trên GPU thật. Còn cần kiểm tra tay cầm vật lý và nghe bản phối trong game.
+
 ## S1 · 0.8.4 · 25/12/2026
 
 - Mốc gốc trên GitHub là `main` tại `310db25e`. Khi tiếp quản, lấy HEAD đã tích hợp mới nhất. Nhánh handoff ngày 24/12 đã nằm trong lịch sử này.
