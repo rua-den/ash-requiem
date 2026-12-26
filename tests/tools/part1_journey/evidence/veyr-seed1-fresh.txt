@@ -1,0 +1,42 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+VEYR_UI CAMPAIGN
+VEYR_UI SKIP
+VEYR_UI SKIP
+PLAYTEST_LOG user://playtest_logs/session_2026-12-26_12-34-47.jsonl
+VEYR_MAP 1 cp=CP0 task=0 groups=[]
+VEYR_FIGHT 01a t=86 hp=120.0 at=(0.0, 0.901, 1.874994)
+VEYR_FIGHT 01b t=447 hp=120.0 at=(-0.13877, 0.901, -9.110481)
+VEYR_FIGHT 02a t=670 hp=120.0 at=(-0.133888, 2.563228, -16.09948)
+VEYR_FIGHT 02b t=1191 hp=115.0 at=(0.357958, 3.901, -27.09365)
+VEYR_TRACE 1800 pos=(-15.55171, 3.901, -34.78479) group= task=8 hp=120.0 hits=28
+VEYR_FIGHT A1 t=1968 hp=120.0 at=(-15.76356, -1.099, -46.12413)
+VEYR_FIGHT A2 t=2336 hp=120.0 at=(-16.14403, -1.099, -56.07689)
+VEYR_FIGHT A3 t=2915 hp=120.0 at=(-15.88011, -1.099, -67.11813)
+VEYR_FIGHT A4 t=3359 hp=120.0 at=(-16.2874, -1.099, -79.13464)
+VEYR_TRACE 3600 pos=(-18.65567, -1.099, -85.98069) group=A4 task=11 hp=120.0 hits=55
+VEYR_FIGHT 04a t=4429 hp=120.0 at=(-0.119084, 5.901, -107.1217)
+VEYR_FIGHT 04b t=4948 hp=115.0 at=(-0.18807, 5.901, -118.1265)
+VEYR_TRACE 5400 pos=(4.168062, 5.901, -123.3403) group= task=17 hp=120.0 hits=83
+VEYR_USE court_winch (5.645527, 5.901, -126.2551)
+VEYR_FIGHT 04c t=5512 hp=120.0 at=(2.127351, 5.901, -129.0491)
+VEYR_USE map_exit (-0.121241, 5.901, -143.6806)
+PLAYTEST_LOG user://playtest_logs/session_2026-12-26_12-35-04_2.jsonl
+VEYR_MAP 2 cp=CP1 task=0 groups=["01a", "01b", "02a", "02b", "A1", "A2", "A3", "A4", "04a", "04b", "04c"]
+VEYR_FIGHT 05a t=6079 hp=120.0 at=(0.0, 8.901, 2.866105)
+VEYR_FIGHT 05b t=6540 hp=120.0 at=(0.07742, 8.901, -12.12131)
+VEYR_USE machine_stop (5.124562, 8.901, -18.77738)
+VEYR_TRACE 7200 pos=(0.921582, 8.901, -25.91706) group= task=4 hp=114.0 hits=103
+VEYR_FIGHT 05c t=7218 hp=114.0 at=(0.369219, 8.901, -27.06826)
+VEYR_FIGHT 05d t=8038 hp=102.0 at=(0.100471, 8.901, -42.11986)
+VEYR_FIGHT 05e t=8907 hp=61.0 at=(0.346848, 8.901, -57.07322)
+VEYR_TRACE 9000 pos=(0.541008, 8.901, -59.41934) group=05e task=6 hp=61.0 hits=130
+VEYR_USE red_door (0.138553, 8.900994, -63.64832)
+VEYR_FIGHT 06 t=9882 hp=68.0 at=(0.138553, 12.901, -87.14012)
+VEYR_DEFEAT group=06 cp=CP2 deaths=1
+VEYR_UI RETRY
+PLAYTEST_LOG user://playtest_logs/session_2026-12-26_12-35-20_3.jsonl
+VEYR_MAP 2 cp=CP2 task=7 groups=["01a", "01b", "02a", "02b", "A1", "A2", "A3", "A4", "04a", "04b", "04c", "05a", "05b", "05c", "05d", "05e"]
+VEYR_TRACE 10800 pos=(-0.0, 12.901, -84.44962) group= task=11 hp=120.0 hits=160
+VEYR_FIGHT 06 t=10835 hp=120.0 at=(-0.0, 12.901, -87.133)
+VEYR_FRESH_PASS mode=fresh seed=1 maps=[1, 2] films=[0, 1] fights=["01a", "01b", "02a", "02b", "A1", "A2", "A3", "A4", "04a", "04b", "04c", "05a", "05b", "05c", "05d", "05e", "06", "06"] actors_seen=34 hit_receipts=185 boss_hits=46 travel_m=530.9 deaths=1 ticks=12134 input={ 4194309: 4, 68: 77, 87: 66, 74: 239, 65: 76, 75: 19, 83: 51, 76: 8, 67: 12, 70: 7, 71: 4 } Garden=CONTINUE TO THE GARDEN

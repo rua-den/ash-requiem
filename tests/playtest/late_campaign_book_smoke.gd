@@ -40,6 +40,22 @@ func _run() -> void:
 	_check(rows.has(lake.id) and rows[lake.id].resume.visible and not rows[lake.id].resume.disabled, "title's chooser exposes real V")
 	_check(not FileAccess.file_exists(NerissaChapter.save_path) and FileAccess.get_sha256(BragorChapter.save_path) == digest,
 		"browsing never mints a save or changes IV")
+	# A later folder or visiting the lake does not open Gharoth's cart.
+	var grove := AshLateChapters.after(lake.id)
+	_check(grove != null and grove.id == GharothChapter.ID and grove.stage == 8 and not grove.available(),
+		"only acknowledged Seal V can open the forest")
+	var lake_slot := NerissaChapter.Run.new(NerissaChapter.save_path)
+	_check(lake_slot.start_new() and lake_slot.reach_tower() and lake_slot.clear_archer() and lake_slot.subdue(),
+		"isolated completed V fixture")
+	_check(not grove.available(), "a first pending V ending cannot open VI")
+	_check(lake_slot.finish_ending() and grove.available(), "an acknowledged real V slot opens VI")
+	var lake_digest := FileAccess.get_sha256(NerissaChapter.save_path)
+	results.show_results({"outcome":"VICTORY","chapter":lake.id})
+	await process_frame
+	_check(results.bragor_button.visible and results.bragor_button.text == "CONTINUE TO THE FLESH FOREST",
+		"completed lake Results offer the forest instead of returning to Morthis")
+	_check(FileAccess.get_sha256(NerissaChapter.save_path) == lake_digest, "results leave V byte-identical")
+	_check(lake_slot.start_new() and grove.available(), "replaying the lake cannot revoke the forest")
 	menu.free()
 	results.free()
 	BragorChapter.save_path = old_path
