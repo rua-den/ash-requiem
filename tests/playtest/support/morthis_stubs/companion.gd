@@ -31,6 +31,10 @@ func command() -> String:
 func holds(at: Vector3) -> bool:
 	return zone.has_point(at)
 
+func command_state() -> Dictionary:
+	return {"phase": "still" if ready_share >= 1.0 else "recharge", "seconds_left": 25.0 * (1.0 - ready_share),
+		"ratio": 1.0 - ready_share, "reason": ""}
+
 func recharge_ratio() -> float:
 	return ready_share
 

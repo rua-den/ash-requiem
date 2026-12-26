@@ -165,6 +165,26 @@ func _empty_defeat_and_retry() -> void:
 	_arena.results.retry_requested.emit()
 	await _arrive(old)
 
+func _command_bindings() -> void:
+	var key_hint: Label = _route._badge.get_node("KeyHint")
+	var original: int = InputSettings.current_key("character_ability")
+	_check(InputSettings.set_binding("character_ability", KEY_F10).is_empty(), "rebind the command")
+	await _wait(2)
+	_check(key_hint.text == "F10", "the command badge reads a changed binding")
+	var pad_event: InputEventJoypadButton = InputEventJoypadButton.new()
+	pad_event.pressed = true
+	pad_event.button_index = JOY_BUTTON_A
+	_route._badge._input(pad_event)
+	await _wait(2)
+	_check(key_hint.text == AshTutorialKeys.pad_text("character_ability"), "the route switches to the pad prompt")
+	InputSettings.set_binding("character_ability", original)
+	var keyboard_event: InputEventKey = InputEventKey.new()
+	keyboard_event.pressed = true
+	keyboard_event.physical_keycode = KEY_U
+	_route._badge._input(keyboard_event)
+	await _wait(2)
+	_check(key_hint.text == "U", "the keyboard command returns")
+
 func _street() -> void:
 	var arrow: AshGardenArrow = _route.field.kept[0] if not _route.field.kept.is_empty() else null
 	_check(arrow != null and _arena.grunts.is_empty(), "an arrow flies at Kane before anything stands up")
@@ -175,6 +195,7 @@ func _street() -> void:
 	_check(await _hear("KAGARI: You can still move"), "she speaks of it")
 	_check(is_instance_valid(_route.companion) and _route.companion.steps > 0, "she is stepped")
 
+	await _command_bindings()
 	await _enter("10a")
 	_check(_route.field.doors().size() == 1 and _arena.director.max_attackers == 1, "a door shuts, one may attack")
 	var puppet: Node = _kind("g")[0]
@@ -373,14 +394,18 @@ func _knot(boss: Node) -> void:
 	t.knot_arrow_ticks = 30.0
 	var kane: Node = _route.companion
 	var commands: int = kane.commands
+	kane.ready_share = 0.25
 	boss.last_knot.emit(boss.global_position + Vector3.UP * 4.0)
 	await _wait(5)
+	_check(_route._badge.phase == "knot", "last knot overrides an unfinished cooldown")
 	_check(kane.hushed and kane.shots.is_empty() and _route._hint.text.contains("Mark the last knot"), "she does not shoot")
 	_key(KEY_U, true)
 	await _wait(2)
 	_key(KEY_U, false)
+	_check(_route._badge.phase == "arrow", "marking hands control to the automatic arrow")
 	_check(kane.commands == commands and boss.knots_cut == 0, "the press marks, it is not a command")
 	await _wait(130)
+	_check(_route._badge.phase == "recharge", "the cooldown returns after the knot")
 	_check(kane.shots.size() == 1 and boss.knots_cut == 1 and not kane.hushed, "then she shoots by herself")
 	_check(await _hear("KAGARI: Then let them fall."), "after her line")
 	kane.lands = false

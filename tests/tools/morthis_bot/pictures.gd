@@ -39,6 +39,8 @@ func _run() -> void:
 	PlaytestSession.fixed_seed = 1
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.size = Vector2i(1280, 720)
+	if _only.has("commands"):
+		await _shot_commands()
 	for shot: String in ["arrival", "strung", "holder", "zone", "well", "boss"]:
 		if _only.is_empty() or _only.has(shot):
 			await call("_shot_" + shot)
@@ -117,6 +119,57 @@ func _shot_zone() -> void:
 	_route.companion.command()
 	await _wait(70)
 	await _save("04_zone_holds_foes")
+
+
+## only=commands stages the second press in 10e. Lock the target for the photograph, then
+## let the actual zone, pull and cooldown run. No changes to the campaign save outside scratch.
+func _shot_commands() -> void:
+	await _fight("10e", 2.0, 40)
+	var she: AshCompanionKagari = _route.companion
+	var target: Node3D
+	var anchor: Node3D
+	for foe: Node3D in _arena.grunts:
+		if foe is AshPuppetHolder:
+			anchor = foe
+			foe.set_physics_process(false)
+		elif foe is AshGrunt:
+			foe.practice_dummy = true
+		if foe is AshPuppetGrunt or foe is AshPuppetLancer:
+			target = foe
+	if target == null or anchor == null:
+		push_error("10e puppet or holder not found")
+		return
+	_player.set_physics_process(false)
+	_player._targeting.snapshot["locked_id"] = anchor.stable_id
+	var feet: Vector3 = _point("10e")
+	target.global_position = feet + Vector3(3.0, 0.0, -2.5)
+	await _wait(4)
+	await _command_frame("01_ready", "still")
+	she.command()
+	await _wait(8)
+	await _command_frame("02_forming", "warn")
+	_player._targeting.snapshot["locked_id"] = target.stable_id
+	await _wait(28)
+	await _command_frame("03_pull", "pull")
+	if she.command() != "pull":
+		push_error("Expected a legal Pull in 10e")
+		return
+	await _wait(6)
+	await _command_frame("04_spent", "spent")
+	await _wait(175)
+	await _command_frame("05_recharge", "recharge")
+	she.offer(1)
+	await _wait(2)
+	await _command_frame("06_offer", "recharge")
+
+
+func _command_frame(filename: String, expected: String) -> void:
+	var state: Dictionary = _route.companion.command_state()
+	print("COMMAND ", filename, " ", state)
+	if _route._badge.phase != expected:
+		push_error("Unexpected badge phase for " + filename)
+	if DisplayServer.get_name() != "headless":
+		await _save(filename)
 
 
 func _shot_well() -> void:

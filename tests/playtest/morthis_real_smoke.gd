@@ -92,7 +92,10 @@ func _holder() -> void:
 	var other: Node3D = puppets[1]
 	_go(Vector3(other.global_position.x, other.global_position.y, other.global_position.z + 2.0))
 	_check(_route.companion.command() == "still", "she sets her zone")
-	await _wait(40)
+	await _wait(5)
+	_check(_route._badge.phase == "warn", "the opening zone is forming, not on cooldown")
+	await _wait(35)
+	_check(_route._badge.phase == "pull", "the second press is visible during Still")
 	var zone: Vector3 = _route.companion._zone.global_position
 	other.global_position = Vector3(zone.x, other.global_position.y, zone.z)
 	await _wait(2)

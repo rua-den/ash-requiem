@@ -64,6 +64,8 @@ func _spot(body: Node3D) -> Vector3:
 
 func _hold_and_credit() -> Array:
 	await _reset()
+	_check(_she.command_state() == {"phase": "still", "seconds_left": 0.0, "ratio": 0.0, "reason": ""},
+		"reset restores an immediately available STILL")
 	var a: Node3D = _room.spawn(Room.GRUNT, Vector3(0.5, 0.0, -3.0), true)
 	var b: Node3D = _room.spawn(Room.GRUNT, Vector3(-1.5, 0.0, -4.0), true)
 	var up: Node3D = _room.spawn(Room.GRUNT, Vector3(2.5, 0.0, -3.0), true)
@@ -76,10 +78,19 @@ func _hold_and_credit() -> Array:
 	_check(await _press() == "still", "first press is STILL")
 	_check(_she.recharge_ratio() == 0.0 and _she.command() == "not_ready", "during the warning a second press waits")
 	var zone: AshGardenStillZone = _zone()
+	var warning: Dictionary = _she.command_state()
+	var warning_left: float = zone.def.warn_ticks - zone.age_ticks
+	_check(warning.phase == "warn" and warning.reason == "STILL FORMING"
+		and is_equal_approx(warning.seconds_left, warning_left / AshGardenClock.PER_SECOND)
+		and is_equal_approx(warning.ratio, warning_left / zone.def.warn_ticks), "WARN reports the actual zone countdown")
 	_check(zone._forming.visible and not zone._solid.visible and not zone._tint.visible,
 		"the warning uses the forming dashes")
 	await _until_phase(AshGardenStillZone.Phase.ACTIVE)
 	await _frames(2)
+	var active: Dictionary = _she.command_state()
+	var active_left: float = zone.def.warn_ticks + zone.def.active_ticks - zone.age_ticks
+	_check(active.phase == "pull" and is_equal_approx(active.seconds_left, active_left / AshGardenClock.PER_SECOND)
+		and is_equal_approx(active.ratio, active_left / zone.def.active_ticks), "PULL reports the active time left")
 	var outer_edge: MeshInstance3D = zone._solid.get_child(1) as MeshInstance3D
 	_check(zone._solid.visible and not zone._forming.visible and is_equal_approx(outer_edge.get_aabb().end.x, zone.def.radius_m),
 		"the active ring ends at the gameplay radius")
@@ -107,6 +118,9 @@ func _hold_and_credit() -> Array:
 	_check(not is_instance_valid(zone), "the zone's phase meshes are freed after the crack")
 	var ratio: float = _she.recharge_ratio()
 	_check(ratio > 0.0 and ratio < 0.1 and _she.command() == "not_ready", "recharging from the crack (%.3f)" % ratio)
+	var recharge: Dictionary = _she.command_state()
+	_check(recharge.phase == "recharge" and is_equal_approx(recharge.ratio, 1.0 - ratio),
+		"RECHARGE reports the fraction left from the same timer")
 	return out
 
 func _held_edge(body: Node) -> bool:
@@ -127,8 +141,20 @@ func _pulls() -> void:
 	_room.place(Vector3(3.5, 0.0, -0.5), Vector3(1.0, 0.0, -1.0))
 	_key(KEY_Q, true)
 	await _frames(8)
+	_she.global_position = victim.global_position + Vector3.RIGHT * (AshCompanionKagari.TUNING.pull_range_m + 1.0)
+	var refusal: Dictionary = _she.command_state()
+	_check(refusal.phase == "pull" and refusal.reason == "TOO FAR" and _she.command() == "refused",
+		"the range refusal agrees with a real press")
 	_she.global_position = Vector3(2.0, 0.0, 0.0)
+	var before_pull: Array = [victim.global_position, victim.receiver.health, victim.get_state_label(), _she._sign_left]
+	var available: Dictionary = _she.command_state()
+	_check(available.phase == "pull" and available.reason == "" and available == _she.command_state()
+		and before_pull == [victim.global_position, victim.receiver.health, victim.get_state_label(), _she._sign_left],
+		"reading a valid PULL neither yanks the body nor shows a refusal sign")
 	_check(await _press() == "pull", "second press is PULL")
+	var spent: Dictionary = _she.command_state()
+	_check(spent.phase == "spent" and spent.reason == "PULL SPENT" and spent.seconds_left > 0.0
+		and spent.seconds_left < available.seconds_left, "SPENT counts down what is left of the active zone")
 	await _frames(20)
 	_check(victim.global_position.distance_to(centre) < 1.0, "the pulled body lands at the centre (%.2f m)" % victim.global_position.distance_to(centre))
 	_check(victim.receiver.health == victim.receiver.max_health and _she.command() == "not_ready", "unhurt, and one pull a zone")
@@ -140,6 +166,7 @@ func _pulls() -> void:
 	await _press()
 	await _until_phase(AshGardenStillZone.Phase.ACTIVE)
 	var at := elite.global_position
+	_check(_she.command_state().reason == "TOO HEAVY", "the HUD names the elite's refusal")
 	_check(await _press() == "refused" and elite.global_position.distance_to(at) < 0.1 and elite.get_state_label() != "broken", "an elite is refused and never staggered")
 	_check(absf(elite.status.speed_scale() - _zone_def.enemy_speed_scale) < 0.001, "the elite is slowed instead (%.2f)" % elite.status.speed_scale())
 	_check(not _held_edge(elite), "the slowed elite has no held edge")
@@ -175,6 +202,8 @@ func _shots_and_elite() -> void:
 	await _reset(Vector3(0.0, 0.0, 0.0))
 	await _press()
 	await _until_phase(AshGardenStillZone.Phase.ACTIVE)
+	_check(_she.command_state().phase == "pull" and _she.command_state().reason == "AIM AT FOE",
+		"an active zone still needs a selected foe")
 	var centre := _zone().global_position
 	var caster: Node3D = _room.spawn(Room.CASTER, Vector3(-10.0, 0.0, -10.0))
 	caster.set_physics_process(false)
@@ -217,6 +246,12 @@ func _pause_death_reuse() -> void:
 	_she.clear()
 	await _frames(2)
 	_check(not is_instance_valid(_zone()) and _she.recharge_ratio() == 1.0 and b.get_state_label() != "stagger", "clear() mid-zone: gone, let go, ready")
+	_she.hushed = true
+	var hushed: Dictionary = _she.command_state()
+	_check(hushed.phase == "hushed" and hushed.reason == "MARK THE KNOT" and hushed.seconds_left == 0.0
+		and _she.command() == "refused", "the last knot takes priority over a ready STILL")
+	_she.hushed = false
+	_check(_she.command_state().phase == "still" and _she.command_state().reason == "", "unhushing reveals the same ready state")
 	# Recharge does not run while paused.
 	await _press()
 	await _until_phase(AshGardenStillZone.Phase.CRACK)
@@ -241,6 +276,8 @@ func _pause_death_reuse() -> void:
 	await _frames(20)
 	_check(_player.is_dead() and not is_instance_valid(_zone()) and victim.get_state_label() != "stagger" and _she.command() == "refused",
 		"Kane dying mid-pull ends the zone and her command")
+	_check(_she.command_state().phase == "hushed" and _she.command_state().reason == "KANE DOWN",
+		"the HUD cannot offer a command after Kane falls")
 	_arena.dead = false
 
 ## The elite's cue inside the zone: the True Issen still answers it, and the zone still lasts its 180 logical ticks.
