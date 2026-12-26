@@ -2,7 +2,7 @@ class_name InputSettings
 extends RefCounted
 ## Keyboard and gamepad-button rebinding on top of the project InputMap. Only the keyboard
 ## (or the joypad button) event of an action is replaced. A key or pad input can belong to one
-## action only: conflicting assignments are rejected, never swapped.
+## action only. Campaign Interact moves to a free input when another tracked action claims its binding.
 
 static var config_path := "user://input_settings.cfg"
 ## Bumped whenever bindings change so UI can refresh live key names.
@@ -182,7 +182,11 @@ static func _set_pad_event(action: String, id: String) -> void:
 static func key_conflict(action: String, keycode: int) -> String:
 	if keycode == QUICK_HELP_KEY:
 		return QUICK_HELP_KEY_OWNER
-	for other in tracked_actions():
+	var actions: Array[String] = tracked_actions()
+	var can_move_interact: bool = action != CAMPAIGN_INTERACT_ACTION and actions.has(action)
+	for other: String in actions:
+		if other == CAMPAIGN_INTERACT_ACTION and can_move_interact:
+			continue
 		if other != action and current_key(other) == keycode:
 			return other
 	if action == CAMPAIGN_INTERACT_ACTION and keycode != 0:
@@ -193,7 +197,11 @@ static func key_conflict(action: String, keycode: int) -> String:
 	return ""
 
 static func pad_conflict(action: String, id: String) -> String:
-	for other in tracked_actions():
+	var actions: Array[String] = tracked_actions()
+	var can_move_interact: bool = action != CAMPAIGN_INTERACT_ACTION and actions.has(action)
+	for other: String in actions:
+		if other == CAMPAIGN_INTERACT_ACTION and can_move_interact:
+			continue
 		if other != action and current_pad(other) == id:
 			return other
 	if action == CAMPAIGN_INTERACT_ACTION and id.begins_with("b"):
@@ -368,6 +376,9 @@ static func set_binding(action: String, keycode: int) -> String:
 	if owner != "":
 		return owner
 	_set_event(action, keycode)
+	if (action != CAMPAIGN_INTERACT_ACTION and keycode != 0
+		and keycode == current_key(CAMPAIGN_INTERACT_ACTION) and keycode == current_key(action)):
+		_apply_interact(keycode, current_pad(CAMPAIGN_INTERACT_ACTION))
 	save()
 	revision += 1
 	return ""
@@ -382,6 +393,9 @@ static func set_pad_binding(action: String, button: int) -> String:
 	if owner != "":
 		return owner
 	_set_pad_event(action, id)
+	if (action != CAMPAIGN_INTERACT_ACTION and id == current_pad(CAMPAIGN_INTERACT_ACTION)
+		and id == current_pad(action)):
+		_apply_interact(current_key(CAMPAIGN_INTERACT_ACTION), id)
 	save()
 	revision += 1
 	return ""

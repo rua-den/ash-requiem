@@ -15,6 +15,17 @@ func _run() -> void:
 	_check(final_entry != null and final_entry.stage == 11 and final_entry.id == ThroneChapter.ID, "VIII leads to a finale, not Seal IX")
 	var row: Dictionary = menu._late_rows[ThroneChapter.ID]
 	_check(menu._default_chapter_button() == row.resume and not row.resume.disabled, "normal title offers the eight-seal finale without scrolling down eight replay rows")
+	var early := InputEventKey.new()
+	early.keycode = KEY_ENTER
+	early.physical_keycode = KEY_ENTER
+	early.pressed = true
+	Input.parse_input_event(early)
+	Input.flush_buffered_events()
+	early = early.duplicate()
+	early.pressed = false
+	Input.parse_input_event(early)
+	Input.flush_buffered_events()
+	_check(not FileAccess.file_exists(ThroneChapter.save_path), "Enter before first layout cannot start a hidden row")
 	await _check_ring(menu, row.resume)
 	var results := AshResultsScreen.new()
 	root.add_child(results)
@@ -38,6 +49,12 @@ func _run() -> void:
 	await _check_ring(menu, menu._default_chapter_button())
 	menu.free()
 	results.free()
+	menu = Menu.instantiate()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	_check(menu.campaign_button.has_focus(), "finished Part I lands on Campaign even with tutorial unfinished")
+	menu.free()
 	var damaged := FileAccess.open(home.paths[5], FileAccess.WRITE)
 	damaged.store_string("this is not a valid chapter save")
 	damaged.close()

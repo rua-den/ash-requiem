@@ -54,6 +54,7 @@ func _bindings() -> void:
 	InputSettings.reset_to_defaults()
 	_check(InputSettings.current_key(ACTION) == KEY_G and InputSettings.current_pad(ACTION) == "b%d" % JOY_BUTTON_DPAD_DOWN,
 		"default world interaction is G or D-Pad Down")
+	_rebind_combat()
 	_check(InputSettings.set_binding(ACTION, KEY_SPACE) == "jump"
 		and InputSettings.set_binding(ACTION, KEY_ENTER) == "Menu Confirm"
 		and InputSettings.set_pad_binding(ACTION, JOY_BUTTON_LEFT_STICK) == "jump"
@@ -66,6 +67,27 @@ func _bindings() -> void:
 	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_PAD
 	_check(AshCampaignInteract.label().contains("D-Pad Down"), "gamepad help names the active button")
 	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_KEYBOARD
+
+func _rebind_combat() -> void:
+	var down_id: String = "b%d" % JOY_BUTTON_DPAD_DOWN
+	_check(InputSettings.set_binding("heavy_attack", KEY_G).is_empty(), "Heavy can take the default Interact key")
+	var relocated_key: int = InputSettings.current_key(ACTION)
+	_check(InputSettings.current_key("heavy_attack") == KEY_G and relocated_key != KEY_G and relocated_key != 0
+		and InputSettings.current_pad(ACTION) == down_id, "relocating the key leaves Interact's pad binding in place")
+	_check(InputSettings.set_pad_binding("heavy_attack", JOY_BUTTON_DPAD_DOWN).is_empty(),
+		"Heavy can take the default Interact pad button")
+	var relocated_pad: String = InputSettings.current_pad(ACTION)
+	_check(InputSettings.current_pad("heavy_attack") == down_id and relocated_pad != down_id and not relocated_pad.is_empty()
+		and InputSettings.current_key(ACTION) == relocated_key, "relocating the pad button leaves Interact's key in place")
+	_check(InputSettings.set_binding(ACTION, KEY_G) == "heavy_attack"
+		and InputSettings.set_pad_binding(ACTION, JOY_BUTTON_DPAD_DOWN) == "heavy_attack",
+		"Interact cannot take Heavy's key or pad button")
+	var saved: ConfigFile = ConfigFile.new()
+	_check(saved.load(InputSettings.config_path) == OK and saved.get_value("keys", ACTION, 0) == relocated_key
+		and saved.get_value("pad", ACTION, "") == relocated_pad
+		and saved.get_value("keys", "heavy_attack", 0) == KEY_G and saved.get_value("pad", "heavy_attack", "") == down_id,
+		"each successful rebind saves the combat and relocated Interact bindings together")
+	InputSettings.reset_to_defaults()
 
 func _exercise(stage: int, at: Vector3, path: String, flag: String, label: String) -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN

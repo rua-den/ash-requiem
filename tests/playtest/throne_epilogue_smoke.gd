@@ -20,6 +20,9 @@ func _run() -> void:
 			_check(not view.band.visible and view.label.text.is_empty(), "evacuation and apples aren't covered by dialogue")
 		if i < 4:
 			view._process(view.SECONDS[i])
+	_check(not view.skip_button.visible and not view.skip_button.has_focus(), "last still has no invisible Skip target")
+	view._skip()
+	_check(exits == 0, "late button release cannot dismiss the quiet frame")
 	view._process(3.90)
 	_check(exits == 0 and view.fade.color.a == 0.0, "the last picture holds in silence before fade")
 	view._process(0.35)

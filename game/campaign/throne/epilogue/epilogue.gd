@@ -42,7 +42,7 @@ func _show_frame() -> void:
 	label.text = "" if lines.is_empty() else "%s   ·   %s" % [lines[0].speaker, lines[0].text]
 	band.visible = not lines.is_empty()
 	# No lettering over the last still. A new mouse/focus event brings Skip back.
-	skip_button.modulate.a = 0.0 if index == PLATES.size() - 1 else 1.0
+	skip_button.visible = index != PLATES.size() - 1
 
 func _process(delta: float) -> void:
 	if _done:
@@ -64,14 +64,17 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if _done:
 		return
-	if event is InputEventMouseMotion and index == PLATES.size() - 1:
-		skip_button.modulate.a = 1.0
+	if not skip_button.visible and (event is InputEventMouseMotion or event.is_action_pressed("ui_accept")):
+		skip_button.show()
+		skip_button.grab_focus()
+		get_viewport().set_input_as_handled()
+		return
 	if _armed and not event.is_echo() and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_finish()
 
 func _skip() -> void:
-	if _armed:
+	if _armed and skip_button.visible:
 		_finish()
 
 func _finish() -> void:

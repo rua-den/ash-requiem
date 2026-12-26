@@ -55,7 +55,8 @@ func _run() -> void:
 	var btn: Button = menu.get("campaign_button") as Button
 	if btn == null or btn.disabled or not btn.is_visible_in_tree():
 		_fail("Campaign action missing"); return
-	btn.grab_focus()
+	if not btn.has_focus():
+		_fail("completed title must offer Campaign first"); return
 	await process_frame
 	if btn.get_viewport().gui_get_focus_owner() != btn:
 		_fail("actual Campaign control cannot take focus"); return

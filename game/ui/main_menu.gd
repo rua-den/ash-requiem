@@ -34,6 +34,7 @@ var _armory_button: Button
 var _skill_button: Button
 var _endless_button: Button
 var campaign_button: Button
+var _part_i_complete := false
 ## The scored three-wave run; ENTER LAB above it is the unscored practice.
 var challenge_button: Button
 var tutorial_button: Button
@@ -104,7 +105,12 @@ func _ready() -> void:
 	if PlaytestSession.consume_challenge_setup():
 		_on_play()
 	else:
-		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
+		_title_choice().grab_focus.call_deferred()
+
+func _title_choice() -> Button:
+	if _part_i_complete:
+		return campaign_button
+	return tutorial_button if not GameSettings.tutorial_completed() else play_button
 
 func _prepare_skill_tree() -> void:
 	if skill_tree != null:
@@ -200,6 +206,11 @@ func _build_menu() -> void:
 	var unlocked := AshLateChapters.unlocked_entries()
 	if not unlocked.is_empty():
 		story = "Kane's story. The road now reaches " + unlocked.back().place + "."
+	if not unlocked.is_empty() and unlocked.back().id == ThroneChapter.ID:
+		var ending := ThroneChapter.peek()
+		_part_i_complete = ending.save_error == OK and ending.part_i_complete
+		if _part_i_complete:
+			story = "Part I complete. Choose a chapter or replay the final duel."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -321,7 +332,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _chapters_open():
 			_default_chapter_button().grab_focus()
 		else:
-			(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus()
+			_title_choice().grab_focus()
 		return
 	var idx := list.find(focused)
 	var dir := InputSettings.nav_direction(event)
