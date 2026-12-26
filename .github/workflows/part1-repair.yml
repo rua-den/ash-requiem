@@ -1,0 +1,59 @@
+name: Part I isolated QA
+on:
+  push:
+    branches: [qa/part1-repair-checks]
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 88032e459c4007ade0992424c5f78958b7ce76b6
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Status check
+        run: python scripts/validate_project.py
+      - name: Install Godot
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$GODOT_ARCHIVE"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Fresh HOME through the credits
+        run: python -u tests/tools/part1_journey/run_frozen.py --revision "$(git rev-parse HEAD)" --godot "$GODOT_BIN"
+      - name: Capture cold title at two sizes
+        run: |
+          set -euo pipefail
+          root=$(realpath .agent-work/part1-frozen/run-*)
+          cd "$root/project"
+          sed -i '/print("PART1_COLD_COMPLETE/i\\tawait RenderingServer.frame_post_draw\\n\\tif root.get_texture().get_image().save_png(OS.get_environment("SHOT")) != OK: quit(1)\\; return' tests/tools/part1_journey/part1_complete_cold.gd
+          for size in 1280x720 1920x1080; do
+            HOME="$root/home" ASH_PART1_TEST_HOME="$root/home" XDG_DATA_HOME="$root/home" XDG_CONFIG_HOME="$root/home/config" SHOT="$root/$size.png" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --audio-driver Dummy --rendering-method gl_compatibility --resolution "$size" --script tests/tools/part1_journey/part1_complete_cold.gd
+          done
+      - name: Retain test results only
+        if: always()
+        run: |
+          mkdir -p proof
+          find .agent-work/part1-frozen/run-* -maxdepth 1 -type f \( -name '*.log' -o -name 'receipt.json' -o -name '*.png' \) -exec cp {} proof/ \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part1-qa
+          path: proof
+          retention-days: 5
+      - name: Lab Low and High
+        if: always()
+        run: |
+          "$GODOT_BIN" --headless --import
+          python scripts/check_fx_parity.py
