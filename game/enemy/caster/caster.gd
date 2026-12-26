@@ -466,7 +466,8 @@ func _on_hit(event: Dictionary) -> void:
 		return
 	_end_attack()
 	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
-	_look.play_hit_flash(impact)
+	if not issen:
+		_look.play_hit_flash(impact)
 	var strong_fx: bool = big or impact
 	var away := Vector3.ZERO
 	var target: Variant = _player_position()
@@ -481,10 +482,9 @@ func _on_hit(event: Dictionary) -> void:
 	var fx_parent := get_parent()
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
 	var dead := receiver.reaction_is_fatal()
-	if issen:
-		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
-	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
+	if not issen:
+		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0))
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:

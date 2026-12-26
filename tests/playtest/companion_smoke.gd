@@ -75,8 +75,16 @@ func _hold_and_credit() -> Array:
 		a.receiver.health, b.receiver.health]
 	_check(await _press() == "still", "first press is STILL")
 	_check(_she.recharge_ratio() == 0.0 and _she.command() == "not_ready", "during the warning a second press waits")
+	var zone: AshGardenStillZone = _zone()
+	_check(zone._forming.visible and not zone._solid.visible and not zone._tint.visible,
+		"the warning uses the forming dashes")
 	await _until_phase(AshGardenStillZone.Phase.ACTIVE)
 	await _frames(2)
+	var outer_edge: MeshInstance3D = zone._solid.get_child(1) as MeshInstance3D
+	_check(zone._solid.visible and not zone._forming.visible and is_equal_approx(outer_edge.get_aabb().end.x, zone.def.radius_m),
+		"the active ring ends at the gameplay radius")
+	_check(_held_edge(a) and _held_edge(b) and not _held_edge(up) and not _held_edge(far),
+		"only the actual held bodies get an edge")
 	var air_state: String = up.get_state_label()
 	_check(a.get_state_label() == "stagger" and b.get_state_label() == "stagger", "ordinary bodies inside are held (%s %s)" % [a.get_state_label(), b.get_state_label()])
 	_check(air_state == "airborne" and up.air.airborne, "an airborne body is left in the air (%s)" % air_state)
@@ -90,13 +98,20 @@ func _hold_and_credit() -> Array:
 	_check(a.get_state_label() == "stagger", "one that stirs inside is held again")
 	await _until_phase(AshGardenStillZone.Phase.CRACK)
 	await _frames(2)
+	_check(zone._shards.visible and not zone._solid.visible and not zone._tint.visible and not _held_edge(a) and not _held_edge(b),
+		"the broken edge appears as both held body edges clear")
 	_check(a.get_state_label() != "stagger" and b.get_state_label() != "stagger", "the crack lets them go (%s)" % a.get_state_label())
 	_check(before == [_arena.style_meter.points, _arena.kills, _arena.souls.rules.souls.size(), _player.health,
 		a.receiver.health, b.receiver.health], "no damage, style, soul or kill comes of it")
 	await _frames(40)
+	_check(not is_instance_valid(zone), "the zone's phase meshes are freed after the crack")
 	var ratio: float = _she.recharge_ratio()
 	_check(ratio > 0.0 and ratio < 0.1 and _she.command() == "not_ready", "recharging from the crack (%.3f)" % ratio)
 	return out
+
+func _held_edge(body: Node) -> bool:
+	var look: AshEnemyBodyPresenter = body.get("_look")
+	return look._held_edge_on
 
 func _pulls() -> void:
 	# Toward an ordinary body outside the zone.
@@ -127,6 +142,7 @@ func _pulls() -> void:
 	var at := elite.global_position
 	_check(await _press() == "refused" and elite.global_position.distance_to(at) < 0.1 and elite.get_state_label() != "broken", "an elite is refused and never staggered")
 	_check(absf(elite.status.speed_scale() - _zone_def.enemy_speed_scale) < 0.001, "the elite is slowed instead (%.2f)" % elite.status.speed_scale())
+	_check(not _held_edge(elite), "the slowed elite has no held edge")
 	elite.status.set_external_slow(&"other", 0.5)
 	_check(absf(elite.status.speed_scale() - _zone_def.enemy_speed_scale) < 0.001, "two slows: the stronger wins")
 	await _until_phase(AshGardenStillZone.Phase.CRACK)
@@ -193,6 +209,7 @@ func _pause_death_reuse() -> void:
 	var back: Node3D = _room.spawn(Room.GRUNT, Vector3(-9.0, 0.0, 9.0), true)
 	await _frames(3)
 	_check(back.stable_id != id and back.get_state_label() != "stagger" and back.status.speed_scale() == 1.0, "a reused body comes back clean (%s)" % back.get_state_label())
+	_check(not _held_edge(back), "the pooled body has no held edge after reuse")
 	# Retry mid-zone.
 	var b: Node3D = _room.spawn(Room.GRUNT, Vector3(-0.5, 0.0, -3.0))
 	await _frames(3)

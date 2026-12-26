@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_look")
 rim_red = Color(0.66, 0.44, 0.02, 1)
-rim_red_width_m = 0.2
+rim_red_width_m = 0.1
 rim_bright = Color(1, 0.93, 0.62, 1)
-rim_bright_width_m = 0.14
-zone_tint = Color(1, 0.82, 0.3, 0.12)
+rim_bright_width_m = 0.12
+zone_tint = Color(1, 0.82, 0.3, 0.035)
+zone_quiet_rim = true

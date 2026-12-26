@@ -29,6 +29,7 @@ var _attacker_id := 0
 var _lane: Node3D
 var _lane_mat: StandardMaterial3D
 var _tip_mat: StandardMaterial3D
+var _steady_release_tell: bool = false
 
 ## `from` is the world position of the nock, at arrow height above the floor it flies over.
 static func spawn(parent: Node, p_def: AshGardenArrowDef, from: Vector3, dir: Vector3, player: Node, attacker: Node = null) -> AshGardenArrow:
@@ -86,13 +87,15 @@ func hold(ticks := -1.0) -> void:
 		return
 	state = State.HELD
 	hold_left = INF if ticks < 0.0 else ticks
+	_steady_release_tell = false
 	_refresh_look()
 
 ## Fly on after `ticks` (default: the full blink warning).
-func release_after(ticks := -1.0) -> void:
+func release_after(ticks := -1.0, steady_tell: bool = false) -> void:
 	if state != State.HELD:
 		return
 	hold_left = def.blink_ticks if ticks < 0.0 else ticks
+	_steady_release_tell = steady_tell
 	_refresh_look()
 
 ## Removed without harm (a Deflect, a gate, a reset).
@@ -174,13 +177,14 @@ func _resolve(reason: String) -> void:
 	resolved.emit(reason)
 	queue_free()
 
-## Steady red lane while hanging, flashing pale through the blink, strong while flying. Presentation only.
+## The quiet zone signals release on the arrowhead so its red lane stays readable.
 func _refresh_look() -> void:
 	if _lane == null:
 		return
 	var look := AshGardenShape.LOOK
 	AshGardenShape.set_lane_length(_lane, remaining_m())
-	var flash := is_blinking() and fmod(hold_left, def.blink_period_ticks) >= def.blink_period_ticks * 0.5
+	var flash := not _steady_release_tell and is_blinking() and fmod(hold_left, def.blink_period_ticks) >= def.blink_period_ticks * 0.5
 	var color := look.rim_bright if flash else look.damage
 	_lane_mat.albedo_color = Color(color, look.lane_alpha if state == State.HELD else look.lane_alpha_live)
-	_tip_mat.albedo_color = color
+	var steady_warning: bool = _steady_release_tell and state == State.HELD
+	_tip_mat.albedo_color = look.rim_bright if steady_warning else color

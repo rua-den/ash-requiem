@@ -28,7 +28,7 @@ const LOOSE_TICKS := 14.0
 const SIGN_TICKS := 40.0
 const THREAD_TICKS := 20.0
 const GOLD := Color(1.0, 0.76, 0.24)
-## Reads on a pale floor where ivory does not.
+## Distinguishes the active timer from the recharge and ready ring.
 const AMBER := Color(0.95, 0.68, 0.08)
 const IVORY := Color(1.0, 0.95, 0.78)
 const UMBER := Color(0.16, 0.1, 0.02)
@@ -54,10 +54,6 @@ var _ring_track: MeshInstance3D
 var _ring_fill: MeshInstance3D
 var _ring_step := -1
 var _ring_flash := 0.0
-var _countdown: MeshInstance3D
-var _countdown_step := -1
-var _marks: Array[MeshInstance3D] = []
-var _mark_mesh: ArrayMesh
 var _thread: MeshInstance3D
 var _thread_left := 0.0
 var _thread_to: Node3D
@@ -247,7 +243,7 @@ func _release() -> void:
 			(body as Node).call("stagger", 0.0)
 	_held.clear()
 
-## Still and golden instead of the blue STAGGER; a body's own reset clears it too.
+## A thin edge distinguishes a held body from a regular stagger; the body's reset clears it too.
 func _show_held(body: Node, on: bool) -> void:
 	var look: AshEnemyBodyPresenter = body.get("_look")
 	if look != null:
@@ -537,8 +533,6 @@ func _build_look() -> void:
 	_ring_track.add_child(AshGardenShape.instance(AshGardenShape.band_mesh(0.72, 0.76, 0.0, 360.0),
 		AshGardenShape.material(Color(GOLD, 0.8), 3)))
 	_ring_fill = _flat_part(AshGardenShape.band_mesh(0.56, 0.68, 0.0, 360.0), GOLD, 3)
-	_countdown = _flat_part(AshGardenShape.band_mesh(4.3, 4.4, 0.0, 360.0), AMBER, 4)
-	_mark_mesh = AshGardenShape.band_mesh(0.55, 0.68, 0.0, 360.0)
 	var strip := BoxMesh.new()
 	strip.size = Vector3(0.09, 0.09, 1.0)
 	var thread_mat := AshGardenShape.material(IVORY, 7)
@@ -561,7 +555,6 @@ func _build_look() -> void:
 		_fx.add_child(cross)
 		_signs.append(cross)
 	_thread.visible = false
-	_countdown.visible = false
 
 func _flat_part(mesh: Mesh, color: Color, priority: int) -> MeshInstance3D:
 	var part := AshGardenShape.instance(mesh, AshGardenShape.material(color, priority))
@@ -579,6 +572,10 @@ func _present(ticks: float) -> void:
 	_present_body()
 	_ring_flash = maxf(_ring_flash - ticks, 0.0)
 	var ratio := recharge_ratio()
+	var active: bool = is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.ACTIVE
+	if active:
+		var remaining: float = _zone.def.warn_ticks + _zone.def.active_ticks - _zone.age_ticks
+		ratio = clampf(remaining / _zone.def.active_ticks, 0.0, 1.0)
 	var step_now := int(ratio * 72.0)
 	if step_now != _ring_step:
 		_ring_step = step_now
@@ -586,8 +583,8 @@ func _present(ticks: float) -> void:
 	for part: MeshInstance3D in [_ring_track, _ring_fill]:
 		part.global_position = global_position + Vector3.UP * (0.035 if part == _ring_track else 0.04)
 		part.scale = Vector3.ONE * (1.0 + 0.5 * _ring_flash / 20.0)
-	(_ring_fill.material_override as StandardMaterial3D).albedo_color = IVORY if ratio >= 1.0 or _ring_flash > 0.0 else GOLD
-	_present_zone()
+	var ring_color: Color = IVORY if ratio >= 1.0 or _ring_flash > 0.0 else GOLD
+	(_ring_fill.material_override as StandardMaterial3D).albedo_color = AMBER if active else ring_color
 	_thread_left = maxf(_thread_left - ticks, 0.0)
 	_thread.visible = _thread_left > 0.0 and is_instance_valid(_thread_to)
 	if _thread.visible:
@@ -606,26 +603,3 @@ func _present(ticks: float) -> void:
 			var camera := get_viewport().get_camera_3d()
 			var right := camera.global_basis.x if camera != null else Vector3.RIGHT
 			_signs[i].global_position = at + right * shake
-
-## The ivory arc inside the rim runs down with the active time; each body she holds stands in a gold ring.
-func _present_zone() -> void:
-	var active := is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.ACTIVE
-	_countdown.visible = active
-	if active:
-		var left: float = clampf((_zone.def.warn_ticks + _zone.def.active_ticks - _zone.age_ticks) / _zone.def.active_ticks, 0.0, 1.0)
-		var step_now := ceili(left * 90.0)
-		if step_now != _countdown_step:
-			_countdown_step = step_now
-			_countdown.mesh = AshGardenShape.band_mesh(4.3, 4.4, 0.0, 360.0 * step_now / 90.0) if step_now > 0 else null
-		_countdown.global_position = _zone.global_position + Vector3.UP * 0.05
-	var at: Array[Vector3] = []
-	if active:
-		for foe: Node3D in _foes():
-			if _held.has(foe) or (foe is AshElite and not _ignores(foe) and _inside(foe.global_position)):
-				at.append(Vector3(foe.global_position.x, _floor_of(foe) + 0.06, foe.global_position.z))
-	while _marks.size() < at.size():
-		_marks.append(_flat_part(_mark_mesh, AMBER, 5))
-	for i in _marks.size():
-		_marks[i].visible = i < at.size()
-		if i < at.size():
-			_marks[i].global_position = at[i]
