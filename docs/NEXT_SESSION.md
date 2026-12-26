@@ -1,5 +1,12 @@
 # Tiếp quản phiên sau
 
+## S3 · 0.8.6 · 26/12/2026
+
+- Nền là `main` tại `c78a3541`. Chương III dùng trạng thái lệnh thực của Kagari. Tại 10e, bấm lệnh lần đầu để tạo vùng rồi chọn địch và bấm lại khi Pull sáng. Mục tiêu bị chặn không làm mất lượt.
+- Nút thắt cuối ưu tiên hơn hồi chiêu. Dâng hồn rút thời gian hồi. Giữ nguyên save, sát thương, thời lượng và điều kiện kết thúc chương.
+- Kiểm tra bằng `python scripts/run_smokes.py command_badge companion morthis_route morthis_real` và `python tests/tools/morthis_bot/run_morthis_bot.py --configs base nocmd --seeds 1 --jobs 2` với GODOT_BIN trỏ tới Godot 4.8. Ảnh dựng từ `tests/tools/morthis_bot/pictures.gd` với `only=commands` có đặt sẵn mục tiêu, không dùng làm số liệu chơi.
+- Đối chiếu CI và ảnh với PR 0.8.6. Còn cần kiểm tra tay cầm vật lý, phần cứng Windows và độ dễ hiểu với người chơi mới.
+
 ## S2 · 0.8.5 · 26/12/2026
 
 - PR #100 đã tích hợp vào main tại `35fa97d6`. Giữ nét Issen và vùng tĩnh của Kagari theo [ảnh duyệt R02](https://github.com/rua-den/ash-requiem/tree/e0f50501d21ba99a443cc550a3d58a18a615adc1/docs/reviews/vfx-r02).

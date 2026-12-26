@@ -69,6 +69,7 @@ func _run() -> void:
 	_room.place(Vector3.ZERO)
 	await _frames(3)
 	ratio = _she.recharge_ratio()
+	var before_offer: Dictionary = _she.command_state()
 	var health: float = _player.health
 	_key(_key_code, true)
 	await _frames(startup + _she.offer_ticks() + 3)
@@ -83,9 +84,31 @@ func _run() -> void:
 	var waited := startup + _she.offer_ticks() + 69
 	_check(_given == 2 and _player.health == health, "the offer completes and heals nothing (%d, hp %.0f)" % [_given, _player.health])
 	_check(absf(gained - (2.0 * 300.0 + waited)) <= 6.0, "each value takes 300 ticks off (%.0f over %d)" % [gained, waited])
+	var after_offer: Dictionary = _she.command_state()
+	var ticks_gained: float = (before_offer.seconds_left - after_offer.seconds_left) * AshGardenClock.PER_SECOND
+	_check(before_offer.phase == "recharge" and after_offer.phase == "recharge"
+		and absf(ticks_gained - gained) <= 0.001 and after_offer.ratio < before_offer.ratio,
+		"an offered soul reduces the displayed seconds and remaining ratio immediately")
 	_souls.offer_to(null)
 	_check(_souls.rules.tuning.offer_ticks == 0, "offering switches off again")
+	await _offer_during_crack()
 	_finish("COMPANION_OFFER")
+
+func _offer_during_crack() -> void:
+	_she.clear()
+	_tap(KEY_U)
+	for i in 400:
+		if _she._zone_spent():
+			break
+		await physics_frame
+	var tuning: AshCompanionTuning = AshCompanionKagari.TUNING
+	_she.offer(ceili(tuning.recharge_ticks / tuning.offer_value_ticks))
+	var waiting: Dictionary = _she.command_state()
+	_check(waiting.phase == "spent" and waiting.reason == "WAIT FOR ZONE" and waiting.seconds_left > 0.0
+		and _she.command() == "not_ready", "a full recharge during the crack still waits for the zone")
+	await _frames(ceili(tuning.zone.crack_ticks) + 2)
+	_check(_she.command_state().phase == "still" and _she.command_state().ratio == 0.0,
+		"the next STILL is ready when the cracked zone goes away")
 
 ## STILL, then wait out the zone: she is now recharging.
 func _spend_her() -> void:

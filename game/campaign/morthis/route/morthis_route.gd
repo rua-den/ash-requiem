@@ -9,7 +9,7 @@ const Field := preload("res://game/campaign/morthis/route/morthis_field.gd")
 const Lines := preload("res://game/campaign/morthis/route/morthis_lines.gd")
 const Passage := preload("res://game/campaign/veyr/passage.gd")
 const ARROW := preload("res://game/campaign/garden/rules/held_arrow.tres")
-const Hud := preload("res://game/ui/playtest_hud.gd")
+const CommandBadge := preload("res://game/campaign/morthis/route/command_badge.gd")
 
 static var layout_path := "res://game/campaign/morthis/terrain/layout.gd"
 static var art_path := "res://game/campaign/morthis/art/morthis_art.gd"
@@ -53,7 +53,9 @@ var _arena: Node3D
 var _stage: int
 var _labels: Dictionary[String, Label3D] = {}
 var _hint: Label
-var _badge: Control
+var _badge: CommandBadge
+var _command_key: String
+var _pad_mode: bool
 var _two: Array[Node3D] = []
 var _pending: Array[Node] = []
 var _retry_left := 0.0
@@ -148,7 +150,7 @@ func start() -> void:
 		_loose_the_arrow()
 
 func advance(delta: float) -> void:
-	if _input_revision != InputSettings.revision:
+	if _input_revision != InputSettings.revision or _pad_mode != AshTutorialKeys.pad_mode():
 		_refresh_inputs()
 	var pressed := _interact_pressed()
 	if not field.error.is_empty():
@@ -167,6 +169,7 @@ func advance(delta: float) -> void:
 	_step_knot(delta)
 	field.tick(foot, delta)
 	_observe_group()
+	_show_badge()
 	_watch_story(foot)
 	var nearest := _nearby(foot)
 	if not _pending.is_empty() or field.save_failed:
@@ -176,7 +179,7 @@ func advance(delta: float) -> void:
 			_retry_deaths()
 		return
 	if _knot == Knot.ASKED:
-		_hint.text = "%s    ·    Mark the last knot" % CharacterKit.ability_key_text()
+		_hint.text = "%s    ·    Mark the last knot" % _command_key
 	elif not nearest.is_empty() and run.active_group.is_empty():
 		_hint.text = _prompt + "    ·    " + NAMES[nearest]
 		if pressed:
@@ -200,6 +203,8 @@ func note_death(enemy: Node) -> Dictionary:
 		if result.boss_subdued:
 			_end_left = Field.TUNING.end_delay_ticks
 			_hint.text = ""
+			if _badge != null:
+				_badge.hide()
 	return result
 
 func recover_fall(enemy: Node3D) -> void:
@@ -274,15 +279,16 @@ func _step_companion(delta: float) -> void:
 			elif outcome == "not_ready":
 				_arena.hud.flash("KAGARI IS NOT READY", 0.8)
 			elif outcome == "refused":
-				_arena.hud.flash("SHE CANNOT PULL THAT", 0.8)
+				var state: Dictionary = companion.call(&"command_state")
+				var reason: String = state.get("reason", "")
+				_arena.hud.flash(reason if not reason.is_empty() else "SHE CANNOT PULL THAT", 0.8)
 	companion.call(&"step", delta)
-	_show_badge()
 
 func _build_badge() -> void:
 	var overlay := CanvasLayer.new()
 	overlay.name = "CompanionBadge"
 	_arena.add_child(overlay)
-	_badge = Hud.AbilityBadge.new()
+	_badge = CommandBadge.new()
 	overlay.add_child(_badge)
 	# Where the HUD shows a fighter's ability; Kane has none.
 	_badge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -292,13 +298,20 @@ func _build_badge() -> void:
 	_badge.offset_top = -74
 	_badge.offset_bottom = -12
 
-## recharge_ratio() is read as how much of the recharge is done: 1 is ready.
+## The last knot owns the command button even if Still was already recharging.
 func _show_badge() -> void:
-	if _badge == null:
+	if _badge == null or not is_instance_valid(companion) or _end_left >= 0.0:
 		return
-	var done := clampf(float(companion.call(&"recharge_ratio")), 0.0, 1.0)
-	_badge.call(&"set_data", {"has_ability": true, "ready": done >= 1.0, "cooldown_ratio": 1.0 - done,
-		"cooldown_left": (1.0 - done) * 25.0, "key_hint": CharacterKit.ability_key_text(), "ability_name": "Kagari"})
+	var state: Dictionary
+	match _knot:
+		Knot.ASKED:
+			state = {"phase": "knot", "seconds_left": _knot_left / AshGardenClock.PER_SECOND,
+				"ratio": _knot_left / maxf(1.0, _tuning.knot_auto_mark_ticks), "reason": ""}
+		Knot.MARKED, Knot.AIMING, Knot.SHOT:
+			state = {"phase": "arrow", "seconds_left": 0.0, "ratio": 0.0, "reason": ""}
+		_:
+			state = companion.call(&"command_state")
+	_badge.set_command(state, _command_key)
 
 # ---- the boss and the last knot ------------------------------------------------
 
@@ -520,6 +533,11 @@ func _log_interaction(id: String, outcome: String) -> void:
 # display its actual name after rebinding.
 func _refresh_inputs() -> void:
 	_input_revision = InputSettings.revision
+	_pad_mode = AshTutorialKeys.pad_mode()
+	var bindings: Array[String] = AshTutorialKeys.shown(COMMAND)
+	_command_key = bindings[0] + bindings[1]
+	if _command_key.is_empty():
+		_command_key = "?"
 	for key: int in [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]:
 		if InputSettings.key_conflict("", key).is_empty():
 			_key = key as Key
@@ -590,6 +608,16 @@ func _objective() -> String:
 			var key: String = InputSettings.get_binding_text("heavy_attack")
 			var pad: String = InputSettings.get_pad_text("heavy_attack")
 			return "Light hits leave the string intact   ·   Use Heavy [%s / %s] to cut it" % [key, pad]
+		if run.active_group == "10e" and _badge != null:
+			match _badge.phase:
+				"still":
+					return "[%s]   Still time around your target" % _command_key
+				"pull":
+					if _badge.pull_available():
+						return "[%s]   Pull one enemy into the circle" % _command_key
+					return "Aim at a nearby enemy to pull them in"
+				"recharge":
+					return "Tap [%s] to heal   ·   Hold to recharge Kagari" % AshTutorialKeys.both("absorb_souls")
 		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	var clear := run.cleared_groups
 	if not clear.has("10b"):

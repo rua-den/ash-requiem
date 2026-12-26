@@ -1,4 +1,4 @@
-name: Impact VFX validation
+name: Kagari command validation
 on:
   push:
     branches: [qa/r02-issen-proof]
@@ -31,12 +31,12 @@ jobs:
           capture() {
             timeout 420s xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 --path . --script "$@"
           }
-          capture res://tests/tools/capture/boss_impact_capture.gd -- "$PWD/proof/boss" 1 16.5
-          rm -rf proof/boss/scratch
-          test "$(find proof/boss -name '*.png' | wc -l)" -ge 10
+          capture res://tests/tools/morthis_bot/pictures.gd -- "out=$PWD/proof" "scratch=$RUNNER_TEMP/saves" only=commands 2>&1 | tee "$RUNNER_TEMP/capture"
+          ! grep -E 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/capture" || exit 1
+          test "$(find proof -name '*.png' | wc -l)" -ge 6
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: impact-camera
+          name: kagari-commands
           path: proof/
           retention-days: 5
