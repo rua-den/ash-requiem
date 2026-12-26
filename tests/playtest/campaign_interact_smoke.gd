@@ -136,7 +136,15 @@ func _exercise(stage: int, at: Vector3, path: String, flag: String, label: Strin
 	if stage == 8:
 		await _tap_pad(JOY_BUTTON_DPAD_DOWN)
 	else:
-		await _tap_physical(REBOUND)
+		# Match the fresh Veyr driver, flushing physical edges before route advance.
+		await physics_frame
+		_physical(REBOUND, true)
+		Input.flush_buffered_events()
+		await physics_frame
+		await physics_frame
+		_physical(REBOUND, false)
+		Input.flush_buffered_events()
+		await _frames(3)
 	var updated: String = FileAccess.get_sha256(path)
 	_check(run.get(flag) and updated != original, label + " fresh bound Interact commits the actual prop")
 	await _tap_physical(REBOUND)

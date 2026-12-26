@@ -18,7 +18,8 @@ func pressed() -> bool:
 	var down: bool = held()
 	# A press inherited across a rebind or pause cannot record a world interaction.
 	var uninterrupted: bool = _revision == InputSettings.revision and (_frame < 0 or frame == _frame + 1)
-	var fresh: bool = uninterrupted and not _down and Input.is_action_just_pressed(ACTION)
+	# A physical press flushed inside physics_frame can precede Godot’s just-pressed tick.
+	var fresh: bool = uninterrupted and not _down and (down or Input.is_action_just_pressed(ACTION))
 	_revision = InputSettings.revision
 	_frame = frame
 	_down = down
