@@ -1,0 +1,14 @@
+# Chapter IV · native camera evidence
+
+Godot 4.8.0 (official 6b1d9928d), Linux OpenGL Compatibility, Mesa 25 llvmpipe software rendering. **Source captured:** `ef721e1e8edaa02d273eb824a38701d7eb4d27c8`, containing the companion fix at `0cd8edd`. Frames retain their native resolution, default 16.5 orthographic zoom and full HUD. Compressed from the game's actual viewport PNGs to WebP for sharing; not concept illustrations or mock HUDs. The final image shows an existing approved illustration displayed by the live ending scene.
+
+| Native frame | What it proves |
+|---|---|
+| [01 · Scarred anvil (1280×720)](01-scarred-anvil.webp) | Tick 857. Both watches were cleared by the input bot. Kane approaches the actual inspect point. The unequal bites on the anvil and smaller sample remain visible below the label. Kagari stands *outside* the quench bank. The raised clue and the separate flush brass hammer target have different silhouettes. |
+| [02 · Hammer warning (1280×720)](02-hammer-warning.webp) | Tick 1643. Bragor's square hammer is raised, the warning fan occupies the actual floor, and the warning mark is visible. The bright brass panel to the side is an anvil target, not an attack footprint. |
+| [03 · Two plates, next joint open (1280×720)](03-two-plates.webp) | Tick 1358 of the same run, after the first physical plate broke. The shoulder shell is gone, the remaining shell lifts and paired pale clasps show the open edge. The square head has come down. The furnace and hammer machinery stay outside the fight floor. |
+| [04 · Earned ending reopened (1920×1080)](04-earned-ending.webp) | Separate fresh process: F5 title → Campaign → Continue IV with an independent QA bot's legitimately earned pending Seal IV save from source `b6f1e3a`. This is an authentic cold-reopened ending, **not** a frame captured live immediately after the kill. The anvil seal, sword marks, arch reflection, speaker line and skip control are visible. |
+
+**Player path for frames 01–03:** independently earned prior chapter saves; **no IV save or staged pose** at start. F5 → Campaign → Continue IV; seed 3; the bot uses real movement, strike, companion and retry inputs. Room completions at ticks 287 and 758; plates 3→2→1→0 on each of two attempts. The first attempt ended in a real defeat; the second earned Seal IV at tick 2904 (71.43 m traveled). The chain was caught with U at ticks 1654 and 2573. This run did not pin the hammer to a floor plate.
+
+**After the correction:** 0 companion-center intersections against either press bank over 2,905 sampled ticks; smallest planar center-to-bank distance 1.397 m on this route. The plate presenter smoke separately checks geometry count/visibility and no health/state mutation. Human readability/taste, Windows, physical controller, hardware FPS and all possible off-route companion paths were not tested here.
