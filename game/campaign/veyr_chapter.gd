@@ -16,9 +16,17 @@ static var _opening_totals: Dictionary = {}
 static func destination() -> String:
 	return MAP_TWO_SCENE if run != null and run.current_map == 2 else MAP_ONE_SCENE
 
+## T04 is a return visit with Kagari. Read the validated, committed Garden slot only.
+## A scene preview and a pending rebirth cannot grant the companion.
+static func saved_run() -> Run:
+	var garden: GardenChapter.Run = GardenChapter.peek()
+	var available: bool = garden.save_error == OK and garden.kagari_reborn and not garden.rebirth_pending \
+		and garden.has_entitlement(GardenChapter.Run.SEAL_II)
+	return Run.new(save_path, available)
+
 static func resume() -> bool:
 	reset_opening()
-	run = Run.new(save_path)
+	run = saved_run()
 	var error := run.load_save()
 	if error != OK and error != ERR_FILE_NOT_FOUND:
 		run = null
@@ -29,7 +37,7 @@ static func resume() -> bool:
 
 static func replay() -> bool:
 	if run == null:
-		run = Run.new(save_path)
+		run = saved_run()
 	if not run.start_new():
 		return false
 	_opening_totals.clear()
