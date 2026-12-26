@@ -1,6 +1,6 @@
 extends SmokeBase
 ## Run on both checkouts with the same configuration, a real renderer, and a distinct output path:
-## godot --fixed-fps 60 --path . --script res://tests/tools/capture/issen_r02_capture.gd -- <output_dir> [true|deflect|guard] [zoom] [effects] [shake]
+## godot --fixed-fps 60 --path . --script res://tests/tools/capture/issen_r02_capture.gd -- <output_dir> [true|deflect|guard|heavy|slam] [zoom] [effects] [shake]
 ## post_00.png is the first rendered frame after the cue is resolved. pre_*.png precede it.
 ## The guard case omits the attack input and uses Perfect Guard as its timing reference.
 
@@ -25,8 +25,8 @@ func _run() -> void:
 		return
 	_out = ProjectSettings.globalize_path(args[0]) if args[0].begins_with("res://") else args[0]
 	_mode = args[1] if args.size() > 1 else "true"
-	if _mode not in ["true", "deflect", "guard"]:
-		printerr("Choose true, deflect, or guard.")
+	if _mode not in ["true", "deflect", "guard", "heavy", "slam"]:
+		printerr("Choose true, deflect, guard, heavy, or slam.")
 		quit(1)
 		return
 	if DirAccess.make_dir_recursive_absolute(_out) != OK:
@@ -62,7 +62,10 @@ func _run() -> void:
 	_player.connect("issen_performed", _on_confirmed)
 	_player.connect("damaged", _on_damaged)
 	RenderingServer.frame_post_draw.connect(_capture_frame)
-	var pressed: bool = false
+	var ground_case: bool = _mode in ["heavy", "slam"]
+	if ground_case:
+		await _drive_ground_case(grunts, grunt)
+	var pressed: bool = ground_case
 	for i: int in 900:
 		await physics_frame
 		if not pressed and is_instance_valid(grunt):
@@ -99,6 +102,35 @@ func _run() -> void:
 		output.store_string(JSON.stringify(manifest, "\t") + "\n")
 	IsolatedUserConfig.end()
 	_finish("ISSEN_R02_CAPTURE")
+
+func _drive_ground_case(grunts: Array, target: AshGrunt) -> void:
+	# Use a passive stock attacker at the same distance on both builds.
+	for enemy: Node in grunts:
+		if enemy is AshGrunt:
+			(enemy as AshGrunt).practice_dummy = true
+	var motor: AshPlayerMotor = _player.get_node("Motor") as AshPlayerMotor
+	motor.facing = Vector3.FORWARD
+	var at: Vector3 = motor.global_position + Vector3.FORWARD * 1.25
+	at.y = 0.0
+	target.global_position = at
+	target.reset_physics_interpolation()
+	target.hit_taken.connect(_on_ground_hit)
+	_player.connect("aerial_event", _on_slam)
+	await _frames(8)
+	if _mode == "heavy":
+		_tap(KEY_K)
+	else:
+		_tap(KEY_SPACE)
+		await _frames(12)
+		_tap(KEY_I)
+
+func _on_ground_hit(_enemy: Node, event: Dictionary) -> void:
+	if _mode == "heavy" and String(event.get("style_event", "")).contains("heavy"):
+		_event = {"kind": "heavy", "tick": _player.get("physics_tick"), "hp_after": event.get("health_after")}
+
+func _on_slam(event: StringName, details: Dictionary) -> void:
+	if _mode == "slam" and event == &"slam_land" and int(details.get("hits", 0)) > 0:
+		_event = {"kind": "slam", "tick": _player.get("physics_tick"), "hits": details["hits"]}
 
 func _capture_frame() -> void:
 	if _after.size() >= AFTER:

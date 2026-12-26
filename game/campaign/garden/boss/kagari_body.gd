@@ -27,6 +27,7 @@ var _glints: Array[MeshInstance3D] = []
 var _swaps: Array = []  # [mesh instance, surface, demon material]
 var _whip: WhipRig
 var _bow: AshBowMesh
+var _whip_wake: WhipWake
 var _pose := &"idle"
 var _progress := 0.0
 var _clip := ""
@@ -52,6 +53,17 @@ func _ready() -> void:
 ## Demon: horns, red eyes, dark cloth at `size`. Human: her own look at 1.0.
 func set_demon(on: bool, size := 1.0) -> void:
 	demon = on
+	var sparks := _whip.get_node_or_null("Sparks") as Node3D
+	if sparks != null:
+		sparks.visible = not on
+	if on and _whip_wake == null:
+		_whip_wake = WhipWake.new()
+		_whip_wake.name = "WhipWake"
+		_whip_wake.base_path = ^"Whip/TrailBase"
+		_whip_wake.tip_path = ^"Whip/TrailTip"
+		add_child(_whip_wake)
+	elif not on and _whip_wake != null:
+		_whip_wake._clear_samples()
 	model_scale = size if on else 1.0
 	visual.scale = Vector3.ONE * model_scale
 	_horns.visible = on
@@ -256,3 +268,23 @@ func _place_weapons() -> void:
 		_whip.curl = 0.5
 	var out := front.rotated(Vector3.UP, -deg_to_rad(swing))
 	_whip.global_transform = Transform3D(Basis(out, Vector3.UP, out.cross(Vector3.UP)), palm_position(false))
+
+## Reuse the blade ribbon sampler on the solved outer whip links. Only the boss's two release poses feed it.
+class WhipWake extends SwordTrail:
+	const GOLD := Color("#D39D55")
+
+	func _ready() -> void:
+		super._ready()
+		_default_material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		_default_material.albedo_color.a = 0.65
+		_inner = 0.93
+		_fade_out = 0.075
+
+	func _read_state() -> Dictionary:
+		var pose: StringName = _player.get("_pose")
+		var striking: bool = bool(_player.get("demon")) and pose in [&"arc_swing", &"arc_swing_back"]
+		if striking:
+			var alpha: float = 0.48 if GameSettings.effects_level() == 0 else 0.65
+			if not is_equal_approx(_default_material.albedo_color.a, alpha):
+				_default_material.albedo_color.a = alpha
+		return {"emitting": striking, "instance": int(pose == &"arc_swing_back"), "color": GOLD}

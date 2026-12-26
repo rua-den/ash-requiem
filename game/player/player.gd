@@ -3,6 +3,8 @@ extends Node3D
 signal damaged(result: Dictionary)
 signal died
 signal issen_performed(kind: String, target: Node)
+## Accepted hits from the player’s melee windows. Read by presentation.
+signal melee_hits_confirmed(action: CombatAction, events: Array[Dictionary])
 ## A follow-up Issen landed inside the chain window; count >= 2 (chain length so far), kind is the link's Issen kind.
 signal issen_chain(count: int, kind: String, target: Node)
 ## Emitted when a dodge press is refused; reason is "no_charge" (economy spent / lockout).
@@ -1106,6 +1108,7 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 # --- hit follow-ups: rig hooks and grapple
 
 func _after_hit_events(action: CombatAction, snapshot: Dictionary, events: Array[Dictionary]) -> void:
+	melee_hits_confirmed.emit(action, events)
 	for event in events:
 		_weapons.rigs_call("on_hit", [event])
 	var def := _def()

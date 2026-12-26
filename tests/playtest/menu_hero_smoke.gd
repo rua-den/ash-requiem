@@ -103,6 +103,7 @@ func _run() -> void:
 		results.show_results({"outcome": outcome})
 		await _frames(AshHeroPreview.BUILD_DELAY_FRAMES + 3)
 		_check(results.hero != null and results.hero.built, "%s: results hero built" % outcome)
+		_check(not results.hero.player.has_node("GroundImpact"), "%s: results omit combat impact meshes" % outcome)
 		var clip := _clip(results.hero)
 		var low := clip.to_lower()
 		_check(not clip.is_empty() and low.contains("idle") and not low.contains("crouch") and not low.contains("sword"), "%s: results plays the standing idle clip (%s)" % [outcome, clip])

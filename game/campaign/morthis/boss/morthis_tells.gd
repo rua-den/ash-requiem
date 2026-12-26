@@ -3,6 +3,9 @@ extends Node3D
 ## (`contains`), so what is drawn is what hurts. Presentation apart from that.
 
 const LINGER := 0.18
+const TOLL_CONTACT_SECONDS := 0.035
+const TOLL_RIPPLE_WIDTH_M := 0.11
+const TOLL_RIPPLE_COLOR := Color("#AB875D")
 
 var _lanes: Array = [] # [from, direction, length]
 var _half := 0.0
@@ -12,6 +15,8 @@ var _root: Node3D
 var _fills: Array[Node3D] = []
 var _fill_mats: Array[StandardMaterial3D] = []
 var _linger := 0.0
+var _ripple: MeshInstance3D
+var _ripple_mat: StandardMaterial3D
 
 func _ready() -> void:
 	top_level = true
@@ -29,6 +34,10 @@ func _drop() -> void:
 	if _root != null:
 		_root.queue_free()
 		_root = null
+	if _ripple != null:
+		_ripple.hide()
+		_ripple.queue_free()
+		_ripple = null
 
 func _fresh() -> void:
 	clear()
@@ -89,6 +98,17 @@ func show_ring(center: Vector3, radius: float) -> void:
 	fill.scale = Vector3(0.001, 1.0, 0.001)
 	_fills.append(fill)
 	_fill_mats.append(fill_mat)
+	var surface: SurfaceTool = SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in 4:
+		var start: float = float(i) * 90.0 + 10.0
+		AshGardenShape.add_band(surface, maxf(radius - TOLL_RIPPLE_WIDTH_M, 0.0), radius, start, start + 68.0)
+	_ripple_mat = _mat(Color(TOLL_RIPPLE_COLOR, 0.0), 2)
+	_ripple = AshGardenShape.instance(surface.commit(), _ripple_mat)
+	_ripple.name = "BellRipple"
+	_ripple.position = center + Vector3.UP * 0.055
+	_ripple.hide()
+	add_child(_ripple)
 
 ## The fill runs out from his end: full means now.
 func fill(progress: float) -> void:
@@ -122,3 +142,11 @@ func _process(delta: float) -> void:
 		_linger -= delta
 		if _linger <= 0.0:
 			_drop()
+		elif _ripple != null and LINGER - _linger >= TOLL_CONTACT_SECONDS:
+			# The red hit frame reads first. This spaced, dim edge is the sound's aftermath.
+			_root.hide()
+			var progress: float = 1.0 - _linger / (LINGER - TOLL_CONTACT_SECONDS)
+			var scale_m: float = lerpf(0.42, 1.0, clampf(progress, 0.0, 1.0))
+			_ripple.scale = Vector3(scale_m, 1.0, scale_m)
+			_ripple_mat.albedo_color.a = (0.43 if GameSettings.effects_level() == 0 else 0.54) * (1.0 - progress)
+			_ripple.show()

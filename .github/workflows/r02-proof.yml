@@ -1,4 +1,4 @@
-name: R02 camera proof
+name: Impact VFX validation
 on:
   push:
     branches: [qa/r02-issen-proof]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,26 +22,57 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           which xvfb-run
           "$RUNNER_TEMP/godot" --headless --import > "$RUNNER_TEMP/import.log" 2>&1
-      - name: Capture chapter and arena
+      - name: Capture arena and campaigns
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           set -euo pipefail
           mkdir -p proof "$RUNNER_TEMP/saves"
           capture() {
-            xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 --path . --script "$@"
+            timeout 270s xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 --path . --script "$@"
           }
-          capture res://tests/tools/morthis_bot/pictures.gd -- only=zone out="$PWD/proof" scratch="$RUNNER_TEMP/saves"
-          for mode in true deflect; do
+          for mode in heavy slam true guard; do
             capture res://tests/tools/capture/issen_r02_capture.gd -- "$PWD/proof/$mode" "$mode" 16.5 1 0
+            cat "proof/$mode/event.json"
+            find "proof/$mode" -name '*.png' ! -name 'post_01.png' ! -name 'post_05.png' ! -name 'post_09.png' ! -name 'pre_05.png' -delete
           done
-      - name: Repeat combat sample
-        env:
-          GODOT_BIN: ${{ runner.temp }}/godot
-        run: python3 scripts/run_lab_bot.py --weapons katana,gauntlets,chain_whip,bow --habits varied,repeat --seeds 1 --budget 0
+          capture res://tests/tools/capture/boss_impact_capture.gd -- "$PWD/proof/boss" 1 16.5
+          rm -rf proof/boss/scratch
+          test "$(find proof/boss -name '*.png' | wc -l)" -ge 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r02-camera
+          name: impact-camera
           path: proof/
-          retention-days: 3
+          retention-days: 5
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare Godot and local virtual display
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          which xvfb-run
+          "$RUNNER_TEMP/godot" --headless --import > "$RUNNER_TEMP/import.log" 2>&1
+      - name: Check settings and resource lifetime
+        env:
+          GODOT_BIN: ${{ runner.temp }}/godot
+        run: |
+          set -euo pipefail
+          godot --headless --fixed-fps 60 --script res://tests/tools/diagnostics/impact_budget.gd 2>&1 | tee "$RUNNER_TEMP/profile"
+          ! grep -Eq 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/profile" || exit 1
+          python3 scripts/check_fx_parity.py &
+          parity=$!
+          python3 scripts/run_soak.py --seconds 60 --jobs lab:0
+          python3 tests/tools/morthis_bot/run_morthis_bot.py --configs base holder --seeds 1 3 --jobs 2
+          python3 tests/tools/garden_bot/run_garden_bot.py --journey --jobs 2
+          if grep -RE 'SCRIPT ERROR:|^ERROR:|crashed' .agent-work/{garden_bot,morthis_bot} --include='*.log'; then exit 1; fi
+          wait "$parity"

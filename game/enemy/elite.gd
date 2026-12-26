@@ -259,6 +259,8 @@ func _on_hit(event: Dictionary) -> void:
 	_update_bar()
 	hit_taken.emit(self, event)
 	if receiver.reaction_is_fatal():
+		if issen:
+			_look.clear_defeated_issen_cue()
 		_die()
 		return
 	if status != null and not execution:

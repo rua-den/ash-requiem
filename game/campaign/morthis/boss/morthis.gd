@@ -280,7 +280,7 @@ func knot_cut() -> void:
 	if state != State.LAST_KNOT:
 		return
 	Sound.play("thread_cut", {"pitch": 0.8})
-	AshHitSpark.spawn(get_parent(), knot_point(), Vector3.UP, Color(1.0, 0.8, 0.35), 40, 7.0, 0.16)
+	# The cut string recoils through the puppet's existing death presentation.
 	_release_strings(false)
 	enabled = true
 	_gates().immune = false

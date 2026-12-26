@@ -107,6 +107,8 @@ func _build() -> void:
 	world.add_child(_pivot)
 	player = (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
+	# A display-only fighter never strikes. Skip the impact pool before it enters the tree.
+	player.get_node("GroundImpact").free()
 	_pivot.add_child(player)
 	CharacterRegistry.apply_visual(player, def, _skin(def))
 	_pose_rest(player)
