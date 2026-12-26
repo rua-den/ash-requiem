@@ -3,6 +3,7 @@ const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Socket := preload("res://game/campaign/gharoth/route/root_socket.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Cart := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
+const CartFamily := preload("res://game/campaign/gharoth/art/cart_family.gd")
 const Terrain := preload("res://game/campaign/gharoth/art/grove_look.gd")
 const CP := [Vector3(0,0,0),Vector3(0,0,-13),Vector3(0,0,-29),Vector3(0,0,-46)]
 const STATION := Vector3(-3.9,0,-34)
@@ -14,7 +15,7 @@ var repair_gate: StaticBody3D
 var roots: Dictionary = {}
 var roots_mat: Dictionary = {}
 var cart: Node3D
-var family: Node3D
+var family: CartFamily
 var tow: MeshInstance3D
 var tracks: Dictionary = {}
 var pulses: Dictionary = {}
@@ -48,13 +49,9 @@ func build() -> void:
 	cart.hide()
 	for i in 4: _orb(cart,Vector3(-0.29+i%2*0.58,0.75,-0.48+floori(i/2.0)*0.72),Vector3(0.58,0.43,0.66),Color("c0a477"))
 	_link(cart,Vector3(-0.98,0.77,-0.55),Vector3(-0.90,0.87,0.85),0.07,Color("d5c5a7"))
-	family = Node3D.new()
+	family = CartFamily.new()
 	cart.add_child(family)
-	for i in 2:
-		var at := Vector3(1.05 if i == 0 else -0.9,0,0.58)
-		var h := 1.0 if i == 0 else 0.66
-		_orb(family,at+Vector3.UP*(1.26*h),Vector3(0.44,0.47,0.44)*h,Color("76695a"))
-		_orb(family,at+Vector3.UP*(0.76*h),Vector3(0.59,0.94,0.5)*h,Color("877b65"))
+	family.dress()
 	tow = _link(self,Vector3.ZERO,Vector3.FORWARD,0.13,Color("bb9671"))
 	tow.hide()
 	for i in 4: _orb(self,S.COMMAND_LEDGE+Vector3(-0.42+0.28*i,0.06,0),Vector3(0.19,0.09,0.55),Color("d1c39e"))
@@ -124,9 +121,10 @@ func tick(delta: float) -> void:
 			var row: Array = tracks[key]
 			pulses[key].position = (row[1] as Vector3).lerp(row[2],flow_phase())
 
-func show_cart(at: Vector3, attached: Variant = null) -> void:
+func show_cart(at: Vector3, attached: Variant = null, bowl_returned := false) -> void:
 	cart.show()
 	cart.position = at
+	family.present(attached is Vector3,bowl_returned)
 	tow.visible = attached is Vector3
 	if attached is Vector3:
 		_stretch(tow,at+Vector3(0.42,0.53,0),attached,0.13)

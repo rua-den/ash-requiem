@@ -73,7 +73,7 @@ func start() -> void:
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.offset_top = 74
 	if run.rooms >= 3:
-		layout.show_cart(S.CART_START+Vector3(5,0,0))
+		layout.show_cart(S.CART_START+Vector3(5,0,0),null,true)
 	if run.chapter_complete: _end = 0.5
 
 func _sync() -> void:
@@ -264,7 +264,7 @@ func _tick_meadow(ticks: float,at: Vector3) -> void:
 	_cart_pause = maxf(0,_cart_pause-ticks)
 	if cuts.has(S.WHEEL):
 		_escape = minf(68,_escape+ticks)
-		layout.show_cart(_wheel_at.lerp(_wheel_at+Vector3(4.6,0,1.6),_escape/68.0))
+		layout.show_cart(_wheel_at.lerp(_wheel_at+Vector3(4.6,0,1.6),_escape/68.0),null,_escape >= 68)
 		rescued = _escape >= 68
 	else:
 		if _cart_pause <= 0: cart_age += ticks

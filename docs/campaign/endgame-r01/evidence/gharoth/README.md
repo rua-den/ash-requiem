@@ -1,5 +1,21 @@
 # Flesh Forest · what the player actually saw
 
+## Corrected family and returned bowl · Linux capture
+
+Runtime **`1171b71d96cbea1f51cadb936d4152789ad81533`**, based on the archived VI review. These are full, normally framed Linux Godot 4.8 Compatibility viewports, not zoomed crops, painted silhouettes or the ending illustration. Use the two 720p links as a like-for-like comparison:
+
+| Native frame | What to look for |
+|---|---|
+| [Before · t471, 720p](01-ration-cart.webp) → [After · t471, 720p](06-actual-family-720.webp) | Same physical input, cart position `(0,0,−19.195)`, camera, two guards and caption. Two spheres per person became clothed, unarmed people with moving limbs: the shorter red-hooded child on the left and the carter in a blue-green wrap on the right. The hollow dish rests on the cart while the child pushes. |
+| [Wheel cut, cart safe · t1288, 720p](07-bowl-restored-720.webp) | The wheel root alone has been cut. The cart escaped to `(2.60,0,−34.37)`; the child turns and supports that **same** dish outside the near-left rim. Kane is still moving towards the other roots. The cart is at the bottom left, not enlarged or moved for this shot. |
+| [Walk back to the family · t1343, 1080p](08-bowl-family-visit-1080.webp) | An additional playthrough made the same legal rescue, then **walked Kane back beside the vehicle** before cutting any other root. This is normal camera framing, not a cutscene, close-up or claim of completing this optional detour. The smaller figure and the rimmed dish can be distinguished from the full-size carter. |
+
+**Causality and limits.** Two separate F5 → Campaign → VI clears at 1280×720 and 1920×1080 reproduced the original room ticks (0, 349, 617, 1469), two paid guards, one arrow release/landing, zero voluntary retries, 74.690 m and clear at t1894. A fresh 1080p title reopened the earned ending; physical Skip persisted the acknowledgement. Both extra return visits stopped at t1343 with only the wheel severed; they were not counted as clears. The separate art contract passed 8/8 checks: two weapon-free 65-bone figures on the original cart, zero added colliders, one bowl, correct attachment and restored riding position. A read-only observer after the real arm modifier measured each wrist at 0.220 m from the 0.260 m outer-radius bowl's center at both 720p and 1080p. Outside-modifier distances are not valid pose evidence. No new assets were downloaded: body, motion and textured peasant clothing were already licensed within the project (Quaternius); the turned-wood bowl mesh is original. No cargo, terrain, guards, collision, combat, save, balance or movement authority was changed. Save provenance below remains the same.
+
+**Targeted result:** the two people and live bowl/return now exist and read in the normal views. The notch is modeled into the rim; its exact shape is too fine for reliable recognition at default 720p. **Overall scene art HOLD:** the black-on-brown ground, flat pale sacks and bright guards still dominate composition; the child remains small. This does not override the owner's rejection of the earlier image. Whole-scene taste, uncoached recognition, Windows, controller and device performance are not certified.
+
+## Historical evidence · original 3D continuity gap
+
 **Exact preview tested:** `7c5f414a6070274688502e4c58dbfe97b1bd8663`; Godot 4.8 stable, Linux X11 Compatibility / Mesa llvmpipe, fixed 60 simulation ticks/s. The five WebPs are only compressed native single frames, not edited compositions. Viewport dimensions are not a GPU performance claim. **Real F5 route: PASS on the sampled history. Child/bowl narrative continuity in the live 3D cart: HOLD.** No physical Windows, controller, colour-blind player or human art/taste approval.
 
 **Save provenance:** I–II were inherited fixtures. III was cleared in an earlier independent run. The QA IV-watch snapshot provided a real, acknowledged IV victory; we then entered V at the normal title, earned V, cold-reopened its ending and pressed Skip. The resulting V entitlement was the sole starting profile for these F5 → Campaign → VI captures, without any VI save. This is not evidence of a single no-save I→VI journey. The F5 run did not set player transforms, health, damage, entitlements, route state or camera.
