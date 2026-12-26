@@ -79,6 +79,7 @@ func start() -> void:
 		_arena.hud.flash("CHECKPOINT   /   " + Run.checkpoint_name(run.local_checkpoint()).to_upper(), 1.6)
 
 func advance(delta: float) -> void:
+	var inspect: bool = _interaction.pressed()
 	if _ending_up:
 		return
 	companion.step(delta)
@@ -111,7 +112,7 @@ func advance(delta: float) -> void:
 		_enter_room(run.rooms)
 	if _active < 0 and run.rooms == 2 and not run.mark_seen and foot.distance_to(Floor.ANVIL) < REACH:
 		_anvil_label.show()
-		if Input.is_action_just_pressed("ui_accept"):
+		if inspect:
 			if run.inspect_mark():
 				_say(&"anvil")
 				layout.refresh(run.rooms, true)
@@ -132,7 +133,7 @@ func _update_objective(foot: Vector3) -> void:
 		else:
 			_objective.text = "Stop the riveter before he closes the seam"
 	elif not run.mark_seen:
-		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "%s   ·   Inspect the mark" % AshTutorialKeys.both("ui_accept")
+		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "%s   ·   Inspect the mark" % AshCampaignInteract.label()
 	elif not is_instance_valid(boss):
 		_objective.text = "Pass the grate   ·   Meet the smith"
 	elif boss.plates_left == 0:

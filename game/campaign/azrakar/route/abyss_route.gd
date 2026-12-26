@@ -66,6 +66,7 @@ func start()->void:
 	if run.chapter_complete: _end=0.4
 
 func advance(delta:float)->void:
+	var pressed: bool = _interaction.pressed()
 	if _ending: return
 	if _end>=0:
 		_end-=delta
@@ -79,10 +80,12 @@ func advance(delta:float)->void:
 		return
 	if companion.take_press() and run.rooms<3: companion.command()
 	var at:Vector3=_arena.player.motor.global_position
-	var use:=Input.is_action_just_pressed("ui_accept") and bool(_arena.player.motor.is_on_floor())
+	var use:=pressed and bool(_arena.player.motor.is_on_floor())
 	if run.rooms in [1,2] and not run.ladder and _flat(at,S.RETURN_LADDER)<=1.85:
-		if use: _settle(&"ladder")
-		_hint.text="Lower the return ladder   /   Interact"
+		if use:
+			_settle(&"ladder")
+			use = false
+		_hint.text="%s   ·   Lower the return ladder" % AshCampaignInteract.label()
 	else: _hint.text=""
 	hands.advance(delta)
 	match run.rooms:
@@ -95,7 +98,7 @@ func advance(delta:float)->void:
 			if at.z<= -11.5 and hands.strikes>0: _settle(&"pillars")
 		1:
 			layout.slab_faces.visible=hands.slab_open
-			if _hint.text=="": _hint.text="Read the memory slab when the palms part   /   Interact"
+			if _hint.text=="": _hint.text="%s   ·   Read the memory slab when the palms part" % AshCampaignInteract.label()
 			if use and hands.slab_open and _flat(at,S.SLAB)<=2.35: _settle(&"slab")
 		2:
 			if _hint.text=="": _hint.text="Reach the eight-socket gate" if not is_instance_valid(boss) else "Subdue Azrakar between the falls"
@@ -105,7 +108,7 @@ func advance(delta:float)->void:
 				hands.zone(Hands.Kind.FIGHT,S.YIELDING_BOSS,boss)
 				boss.bind_stave(hands.hands[2].model)
 		3:
-			_hint.text="Step beneath the palm and raise Guard   /   hold until the soldier is clear"
+			_hint.text="Step beneath the palm   /   Hold Guard [%s] until the soldier is clear" % AshTutorialKeys.both("guard")
 			mercy.advance(delta)
 
 func _body()->void:

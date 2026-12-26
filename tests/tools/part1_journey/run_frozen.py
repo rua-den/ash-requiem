@@ -84,6 +84,11 @@ def manifest(rev, through):
                         need(z.namelist().count(member)==1 and z.getinfo(member).file_size<200000, "missing/ambiguous/oversize GDScript "+name)
                         data = z.read(member)  # Never extract any archive save, log, ZIP or Python program.
                     need(sha(data) == pin, "independent script changed: "+name)
+                    # OC-02. Adapt only reviewed world gestures after authenticating the archive.
+                    if name in spec["world_interact_sha256"]:
+                        data = data.replace(b"tap(KEY_ENTER)", b"tap(KEY_G)").replace(
+                            b"input_edge(KEY_ENTER,", b"input_edge(KEY_G,")
+                        need(sha(data) == spec["world_interact_sha256"][name], "input adapter drift: "+name)
                     files[name] = data
                 need(script[3:] in files, "missing independent entry: "+script)
             else:

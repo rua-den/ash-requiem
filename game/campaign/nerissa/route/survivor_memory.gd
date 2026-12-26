@@ -51,14 +51,14 @@ func _box(at: Vector3, size: Vector3, material: Material) -> void:
 
 ## Only an intentional new press while nearby, after the tower fight, can read the sill.
 ## The route passes physical input. Merely holding a strike/confirm while passing is inert.
-func observe(at: Vector3, safe: bool, accept_down: bool) -> bool:
+func observe(at: Vector3, safe: bool, accept_down: bool, fresh: bool = true) -> bool:
 	var near := safe and not read and Vector2(at.x-AT.x, at.z-AT.z).length() <= INSPECT_RANGE and absf(at.y-AT.y)<2.1
-	var inspect := near and _near and accept_down and not _was_down
+	var inspect := near and _near and accept_down and not _was_down and fresh
 	_near = near
 	_was_down = accept_down
 	if inspect:
 		read = true
 	prompt.visible = near and not read
 	if prompt.visible:
-		prompt.text = "%s   ·   Read the windowsill" % AshTutorialKeys.both("ui_accept")
+		prompt.text = "%s   ·   Read the windowsill" % AshCampaignInteract.label()
 	return inspect

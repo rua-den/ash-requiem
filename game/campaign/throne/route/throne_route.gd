@@ -72,6 +72,7 @@ func start()->void:
 	elif run.chapter_complete: _home()
 
 func advance(delta:float)->void:
+	var pressed: bool = _interaction.pressed()
 	if _leaving or _arena.player.is_dead(): return
 	if _end>=0:
 		if run.withdrawal_ordered: layout.withdraw(delta)
@@ -81,8 +82,8 @@ func advance(delta:float)->void:
 	companion.step(delta)
 	_retry=maxf(0,_retry-delta)
 	if _blocked:
-		_hint.text="The eight grooves are not ready.   /   "+_missing()
-		if Input.is_action_just_pressed("ui_accept") and _retry<=0:
+		_hint.text="The eight grooves are not ready.   /   "+_missing()+ "   /   %s Recheck" % AshCampaignInteract.label()
+		if pressed and _retry<=0:
 			_retry=0.5
 			if _read_gate():
 				_sync()
@@ -117,9 +118,9 @@ func advance(delta:float)->void:
 					ward.start()
 					_say(&"ward")
 				ward.advance(delta)
-		3: _offer_order(delta,foot)
+		3: _offer_order(delta,foot,pressed)
 
-func _offer_order(delta:float,foot:Vector3)->void:
+func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 	_order_delay=maxf(0,_order_delay-delta)
 	var near:bool=_flat(foot,S.ORDER_POINT)<=1.65 and _arena.player.motor.is_on_floor()
 	# The command station faces back to the returning ranks, not at the throne.
@@ -134,14 +135,14 @@ func _offer_order(delta:float,foot:Vector3)->void:
 		order_armed=false
 		_hint.text="Face the waiting ranks"
 		return
-	_hint.text=Story.ORDER_ACTION_LABEL+"   /   Interact"
+	_hint.text="%s   ·   %s" % [AshCampaignInteract.label(), Story.ORDER_ACTION_LABEL]
 	if Input.is_action_pressed("ui_cancel"):
 		order_armed=false
 		return
-	if not Input.is_action_pressed("ui_accept") and _order_delay<=0:
+	if not AshCampaignInteract.held() and not pressed and _order_delay<=0:
 		order_armed=true
 		return
-	if not order_armed or _order_delay>0 or not Input.is_action_just_pressed("ui_accept"): return
+	if not order_armed or _order_delay>0 or not pressed: return
 	order_armed=false
 	# Revalidate the eight real owners at the actual order; a click, held button,
 	# load or retry never silently records the decision on a later frame.

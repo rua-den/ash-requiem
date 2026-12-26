@@ -74,11 +74,6 @@ var _story: AshGardenArrow
 var subtitles: AshCampaignSubtitles
 var _arrow_noted := false
 var _water_noted := false
-var _input_revision := -1
-var _key := KEY_G
-var _pad := JOY_BUTTON_DPAD_DOWN
-var _prompt := ""
-var _pressed := false
 
 func _init(arena: Node3D, stage: int) -> void:
 	_arena = arena
@@ -122,7 +117,6 @@ func fence_mask() -> int:
 	return Layout.PLAYER_FENCE_LAYER
 
 func start() -> void:
-	_refresh_inputs()
 	for bars: StaticBody3D in _bars.values():
 		_arena.camera_rig.occlusion_excludes.append(bars.get_rid())
 	field = Field.new(_arena, layout, run)
@@ -144,9 +138,7 @@ func start() -> void:
 func advance(delta: float) -> void:
 	if _crossing:
 		return
-	if _input_revision != InputSettings.revision:
-		_refresh_inputs()
-	var pressed := _interact_pressed()
+	var pressed: bool = _interaction.pressed()
 	if not field.error.is_empty():
 		_hint.text = field.error
 		return
@@ -165,13 +157,13 @@ func advance(delta: float) -> void:
 	for id: String in _labels:
 		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() and _pending.is_empty() else NAMES[id]
 	if not _pending.is_empty():
-		_hint.text = "SAVE FAILED   /   trying again   (%s to retry now)" % _prompt
+		_hint.text = "SAVE FAILED   /   trying again   (%s to retry now)" % AshCampaignInteract.label()
 		_retry_left -= AshGardenClock.ticks(delta)
 		if pressed or _retry_left <= 0.0:
 			_retry_deaths()
 		return
 	if not nearest.is_empty() and run.active_group.is_empty():
-		_hint.text = _prompt + "    ·    " + NAMES[nearest]
+		_hint.text = AshCampaignInteract.label() + "    ·    " + NAMES[nearest]
 		if pressed:
 			interact(nearest)
 	else:
@@ -298,32 +290,6 @@ func _nearby(foot: Vector3) -> String:
 func _log_interaction(id: String, outcome: String) -> void:
 	if _arena.logger != null:
 		_arena.logger.log_interaction(id, outcome, _arena.player.motor.global_position)
-
-# Campaign-only interaction. Preserve existing Lab bindings, including legacy
-# custom controls. Pick a free input and display its actual name after rebinding.
-func _refresh_inputs() -> void:
-	_input_revision = InputSettings.revision
-	for key: int in [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]:
-		if InputSettings.key_conflict("", key).is_empty():
-			_key = key as Key
-			break
-	_pad = JOY_BUTTON_INVALID
-	_prompt = OS.get_keycode_string(_key)
-	for button: int in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]:
-		var id := "b%d" % button
-		if InputSettings.pad_conflict("", id).is_empty():
-			_pad = button as JoyButton
-			_prompt += " / " + InputSettings.pad_text(id)
-			break
-
-func _interact_pressed() -> bool:
-	var down := Input.is_physical_key_pressed(_key)
-	if _pad != JOY_BUTTON_INVALID:
-		for device in Input.get_connected_joypads():
-			down = down or Input.is_joy_button_pressed(device, _pad)
-	var pressed := down and not _pressed
-	_pressed = down
-	return pressed
 
 # ---- state on screen ---------------------------------------------------------
 

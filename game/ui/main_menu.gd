@@ -66,6 +66,7 @@ var bragor_status: Label
 var bragor_continue_button: Button
 var bragor_replay_button: Button
 var bragor_set_aside_button: Button
+var _chapter_scroll: ScrollContainer
 var _chapter_ring: Array[Button] = []
 var _accept_latched := false
 var _run_loadout_confirmed := false
@@ -402,6 +403,29 @@ func _open_chapters() -> void:
 	chapter_box.visible = true
 	_refresh_chapters()
 	_default_chapter_button().grab_focus()
+	_reveal_chapter_focus.call_deferred()
+
+## During first layout a focused row can still be at the origin. Use the live
+## focus after sorting so early navigation never snaps back to the default.
+func _reveal_chapter_focus() -> void:
+	if not _chapters_open() or _chapter_scroll == null:
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused != null and _chapter_scroll.is_ancestor_of(focused):
+		_chapter_scroll.ensure_control_visible(focused)
+
+func _chapter_visible(button: Button) -> bool:
+	if not button.is_visible_in_tree() or button.size.y <= 0.0:
+		return false
+	if _chapter_scroll == null or not _chapter_scroll.is_ancestor_of(button):
+		return true
+	return _chapter_scroll.get_global_rect().grow(0.5).encloses(button.get_global_rect())
+
+func _activate_chapter(button: Button, callback: Callable) -> void:
+	if not _chapter_visible(button):
+		_reveal_chapter_focus()
+		return
+	callback.call()
 
 func _close_chapters() -> void:
 	chapter_box.visible = false
@@ -433,12 +457,15 @@ func _build_chapters() -> void:
 		var scroll := ScrollContainer.new()
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.follow_focus = true
+		_chapter_scroll = scroll
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		frame.add_child(scroll)
 		column = VBoxContainer.new()
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", COLUMN_SEPARATION)
 		scroll.add_child(column)
+		column.sort_children.connect(_reveal_chapter_focus, CONNECT_DEFERRED)
+		scroll.resized.connect(_reveal_chapter_focus, CONNECT_DEFERRED)
 	_label(column, "I  ·  VEYR", 18, EMBER)
 	veyr_status = _status_label(column)
 	var row := _chapter_row(column, three or four)
@@ -505,7 +532,8 @@ func _chapter_button(parent: Node, text: String, icon_kind: StringName, callback
 	var b := MenuKit.make_button(text, "", icon_kind)
 	b.add_theme_color_override("font_disabled_color", MUTED)
 	b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("normal"))
-	b.pressed.connect(callback)
+	b.pressed.connect(_activate_chapter.bind(b, callback))
+	b.focus_entered.connect(_reveal_chapter_focus, CONNECT_DEFERRED)
 	var describe := func() -> void: chapter_line.text = b.get_meta(DESCRIPTION_META, " ")
 	b.focus_entered.connect(describe)
 	b.mouse_entered.connect(describe)

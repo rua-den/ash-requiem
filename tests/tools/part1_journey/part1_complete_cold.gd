@@ -79,6 +79,9 @@ func _run() -> void:
 		_fail("complete status not visible"); return
 	if replay == null or replay.text != "REPLAY THE DUEL" or replay.disabled or not replay.is_visible_in_tree() or resume == null or not resume.disabled:
 		_fail("expected deliberate duel Replay only; no implicit continuation"); return
+	var scroll := menu.get("_chapter_scroll") as ScrollContainer
+	if scroll == null or not replay.has_focus() or not scroll.get_global_rect().grow(0.5).encloses(replay.get_global_rect()):
+		_fail("duel replay must be focused and fully visible after reopening"); return
 	var gate: GDScript = load(GATE)
 	var controller: GDScript = load(THRONE)
 	var proof: Variant = gate.call("inspect")

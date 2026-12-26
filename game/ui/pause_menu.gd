@@ -220,6 +220,8 @@ func _input(event: InputEvent) -> void:
 	AshTutorialKeys.note_event(event)
 	if AshTutorialKeys.pad_mode() != _pad_hints:
 		_fill_hints()
+		if quick_help.visible and PlaytestSession.is_campaign():
+			quick_help_label.text = Hud.controls_text()
 	if is_open() and (event is InputEventKey or event is InputEventJoypadButton) and not event.is_pressed():
 		if is_instance_valid(player) and player.has_method("observe_pause_input"):
 			player.call("observe_pause_input", event)

@@ -3,6 +3,8 @@ extends RefCounted
 ## CampaignBook.new_route with (arena, campaign_stage). Veyr: maps/campaign_map_route.gd. The Garden's
 ## route extends this too and keeps its own typed `run` and `layout`; the arena reads neither.
 
+var _interaction: AshCampaignInteract = AshCampaignInteract.new()
+
 ## A campaign arena runs no wave runner: this only replaces the Lab encounter.
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	return AshEncounterDef.new()

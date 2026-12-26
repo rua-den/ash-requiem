@@ -6,6 +6,9 @@ signal struck(slot: int,loss: float)
 signal gallery_cleared
 signal yielded
 signal lamps(value: float)
+signal hit_taken(boss: Node, accepted: Dictionary)
+const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
+const RECEIVER_ID: int = 92900
 const Form := preload("res://game/campaign/nocthar/boss/shade_form.gd")
 const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
 const LIGHT := 272.0
@@ -15,6 +18,9 @@ const RANGE := 4.9
 const HALF_WIDTH := 0.66
 var forms: Array[Form] = []
 var pool := HitReceiver.new()
+var stable_id: int = RECEIVER_ID
+var _health_panel: Control
+var _health_meter: ProgressBar
 var count := 0
 var cycle := -1
 var real_slot := -1
@@ -41,9 +47,15 @@ func setup(player: Node,seed_value: int) -> void:
 	_player = player
 	_seed = seed_value
 	pool.max_health = 145.0
-	pool.receiver_id = 92900
+	pool.receiver_id = RECEIVER_ID
 	pool.team_id = 2
 	add_child(pool)
+	_build_health_panel()
+	if player.has_signal(&"died"):
+		player.connect(&"died", _health_panel.hide)
+	var host: Node = get_parent()
+	if host.has_method(&"bind_campaign_hit_source"):
+		host.call(&"bind_campaign_hit_source", self)
 	add_child(lesson)
 	lesson.configure(-1,Callable())
 	lesson.position = Plan.LAMP_HALL+Vector3(-0.9,0,-1.5)
@@ -55,6 +67,43 @@ func setup(player: Node,seed_value: int) -> void:
 		form.dark()
 		forms.append(form)
 		_aim.append(Vector3.FORWARD)
+
+## One fixed encounter meter for the shared ledger. It never follows a form or
+## changes on relight. The tutorial gallery deliberately has no paid health.
+func _build_health_panel() -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	add_child(layer)
+	var panel: VBoxContainer = VBoxContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	panel.offset_left = -148.0
+	panel.offset_right = 148.0
+	panel.offset_top = 19.0
+	panel.offset_bottom = 55.0
+	panel.add_theme_constant_override("separation", 3)
+	var title: Label = Label.new()
+	title.text = "N O C T H A R"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", AshUiTheme.serif())
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", AshUiTheme.INK)
+	title.add_theme_color_override("font_outline_color", Color("261c1d"))
+	title.add_theme_constant_override("outline_size", 4)
+	panel.add_child(title)
+	_health_meter = ProgressBar.new()
+	_health_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_health_meter.show_percentage = false
+	_health_meter.max_value = pool.max_health
+	_health_meter.step = 0.0
+	_health_meter.custom_minimum_size.y = 7.0
+	_health_meter.add_theme_stylebox_override("background", AshUiTheme.style(Color("271c1d"), Color("796051"), 1, 1))
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Color("a54641")
+	_health_meter.add_theme_stylebox_override("fill", fill)
+	panel.add_child(_health_meter)
+	_health_panel = panel
+	_health_panel.hide()
 
 func lamp_step(delta: float) -> void:
 	if lesson_t >= 1: return
@@ -77,6 +126,8 @@ func begin(gallery: bool) -> void:
 	_last_paid = -1
 	read_cycle = -1
 	pool.reset_health()
+	_health_meter.value = pool.health
+	_health_panel.visible = not gallery
 	_clear_lanes()
 	for i in 3:
 		forms[i].dark()
@@ -190,6 +241,8 @@ func _contact(slot: int,payload: Dictionary) -> Dictionary:
 	paid.make_read_only()
 	var result := pool.apply_damage(paid)
 	if result.is_empty(): return {}
+	_health_meter.value = pool.health
+	BossContact.present(self, forms[slot].global_position + Vector3.UP * 1.02, pool, result)
 	struck.emit(slot,float(result.damage))
 	if pool.health <= 0:
 		stop()
@@ -200,6 +253,7 @@ func stop() -> void:
 	active = false
 	finished = true
 	attacking = false
+	_health_panel.hide()
 	_clear_lanes()
 	for form in forms: form.dark()
 	lamps.emit(1.0)

@@ -84,6 +84,7 @@ func _sync() -> void:
 	for id: StringName in S.ROOTS: layout.active(id,run.rooms == 2 and not cuts.has(id))
 
 func advance(delta: float) -> void:
+	var repair: bool = _interaction.pressed()
 	if _ending: return
 	if _end >= 0:
 		_end -= delta
@@ -145,8 +146,8 @@ func advance(delta: float) -> void:
 					if cart_age >= 660: _local_retry(false)
 		2:
 			if run.road == false and _distance(at,Floor.REPAIR) < 2.35:
-				_hint.text = "Repair the west shoulder   /   Interact"
-				if Input.is_action_just_pressed(&"ui_accept") and run.repair_road(): _checkpoint()
+				_hint.text = "%s   ·   Repair the west shoulder" % AshCampaignInteract.label()
+				if repair and run.repair_road(): _checkpoint()
 			elif not cart_running: _hint.text = "Follow the torn supply road to the hollow grove"
 			if at.z <= -32.0 and not cart_running:
 				_begin(true)
@@ -259,7 +260,7 @@ func _landed(at: Vector3) -> void:
 	_sever(S.HIGH)
 
 func _tick_meadow(ticks: float,at: Vector3) -> void:
-	_hint.text = "Sever the wheel and flank roots   /   call Kagari from the notched ledge"
+	_hint.text = "Sever the wheel and flank roots   /   %s Call Kagari from the notched ledge" % AshTutorialKeys.both("character_ability")
 	if _distance(at,S.COMMAND_LEDGE) <= 2.5 and not cuts.has(S.HIGH): _say(&"far_knot")
 	_cart_pause = maxf(0,_cart_pause-ticks)
 	if cuts.has(S.WHEEL):

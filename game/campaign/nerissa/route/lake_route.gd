@@ -77,6 +77,7 @@ func start() -> void:
 		_end = 0.5
 
 func advance(delta: float) -> void:
+	var inspect: bool = _interaction.pressed()
 	if _ending:
 		return
 	if _end >= 0:
@@ -97,7 +98,7 @@ func advance(delta: float) -> void:
 	if companion.take_press() and trial.phase not in [Trial.Phase.RING,Trial.Phase.RESETTING,Trial.Phase.HAND]:
 		companion.command()
 	var at: Vector3 = _arena.player.motor.global_position
-	if memory.observe(at, run.rooms == 2 and trial.phase == Trial.Phase.WAITING, Input.is_action_pressed("ui_accept")):
+	if memory.observe(at, run.rooms == 2 and trial.phase == Trial.Phase.WAITING, AshCampaignInteract.held(), inspect):
 		# A deliberate safe inspection should answer now, not after stale tower combat chatter.
 		subs.clear()
 		_say(&"survivor")

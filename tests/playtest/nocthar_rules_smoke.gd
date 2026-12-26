@@ -130,8 +130,8 @@ func _walk(at:Vector3,reach:float,budget:int)->void:
 	bot.release()
 func _interact()->void:
 	var key := InputEventKey.new()
-	key.physical_keycode = KEY_ENTER
-	key.keycode = KEY_ENTER
+	key.physical_keycode = (InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
+	key.keycode = (InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 	key.pressed = true
 	Input.parse_input_event(key)
 	await _frames(3)

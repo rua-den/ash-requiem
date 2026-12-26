@@ -654,6 +654,14 @@ func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 	_refresh_candidates()
 	return grunt
 
+## A campaign encounter can expose a paid hit ledger without entering the
+## ordinary enemy roster or acquiring targeting, death, and settlement hooks.
+func bind_campaign_hit_source(source: Node) -> void:
+	_style_wiring.bind_hit_source(source)
+	get_node("/root/AudioDirector").bind_hit_source(source)
+	if logger != null:
+		logger.bind_hit_source(source)
+
 ## Tutorial hooks: a pooled enemy of `kind` (grunt / elite / caster) at `at`, and the early removal of one.
 func spawn_enemy(kind: StringName, at: Vector3 = Vector3.INF) -> Node:
 	return _spawn_grunt(_waves.scene_for(kind), at)

@@ -1,4 +1,15 @@
 {
+  "world_interact_sha256": {
+    "bragor_journey.gd": "64bb27930796c925aed328d6e705a34c24c3ab1b99b38d09f1fb03d7a21e3d12",
+    "iv_v_handoff.gd": "d638dc8692da42e60b5b1255d2cd1855d5fe3e341b9d415ccaeedcb445089d3b",
+    "v_vi_handoff.gd": "33d0e891ab6e9401abf052b669cefbad977ec1f2add51a451e852f5836320a62",
+    "vi_vii_handoff.gd": "3a100fe1123f65afaec370e916024c624768dc5fb324f781f8cf3259c7b462b2",
+    "vii_viii_handoff.gd": "881edc830454309080836578260864d546e3c0c9bfce2a3650bd9ad500e89596",
+    "azrakar_journey.gd": "28282dc95f39805fe5f91be9f710cfd956cb16a78be9c5f92c2bf137ef693ef6",
+    "viii_throne_handoff.gd": "b17282f161dad88fee5a47c0d6c13b87f1a9c9418d88e1ab3354ba49994e8d70",
+    "throne_journey.gd": "473318583a386e37c5f6eb7d42da51ec63cb66c1770c46c63d28e43c0e5b6e7b",
+    "throne_strict_journey.gd": "8592fb1be036f2540700e1fb830c2ade452df8f521e46e42b9cd183d9cb67aed"
+  },
   "bundle_provenance": {
     "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip": {
       "sha256": "e21ac94fc169bd98f43f371ce34bc618a88caa70c51e41ecea9853780ab17192",

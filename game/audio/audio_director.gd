@@ -14,6 +14,7 @@ extends Node
 ##   AudioDirector.play_counts / play_log          what was triggered (used by tests)
 
 const SFX_DIR := "res://game/audio/sfx/"
+const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
 const MUSIC_DIR := "res://game/audio/music/"
 const POOL_SIZE := 20
 const FOOTSTEP_STRIDE := 1.25
@@ -184,7 +185,7 @@ func play(sfx_name: String, opts: Dictionary = {}) -> AudioStreamPlayer:
 	if def == null:
 		return null
 	var now := Time.get_ticks_msec()
-	if now - int(_last_play.get(sfx_name, -100000)) < int(def["gap"]):
+	if not opts.get("skip_gap", false) and now - int(_last_play.get(sfx_name, -100000)) < int(def["gap"]):
 		return null
 	var bank: Array = def["bank"]
 	var pick := String(bank[randi() % bank.size()])
@@ -589,12 +590,15 @@ func _poll_enemies(enemies: Array) -> void:
 func _bind_enemy(e: Node) -> void:
 	if e.has_signal("died") and not e.is_connected("died", _on_enemy_died):
 		e.connect("died", _on_enemy_died)
-	if e.has_signal("hit_taken") and not e.is_connected("hit_taken", _on_enemy_hit):
-		e.connect("hit_taken", _on_enemy_hit)
+	bind_hit_source(e)
 	if e.has_signal("attack_telegraphed") and not e.is_connected("attack_telegraphed", _on_enemy_telegraph):
 		e.connect("attack_telegraphed", _on_enemy_telegraph)
 	if e.has_method("is_broken"):
 		play("elite_arrival")
+
+func bind_hit_source(source: Node) -> void:
+	if source.has_signal("hit_taken") and not source.is_connected("hit_taken", _on_enemy_hit):
+		source.connect("hit_taken", _on_enemy_hit)
 
 func _poll_enemy_state(e: Node, st: Dictionary) -> void:
 	if not e.has_method("get_state_label"):
@@ -627,12 +631,17 @@ func _on_enemy_hit(enemy: Variant = null, event: Variant = null) -> void:
 	var style := ""
 	if event is Dictionary:
 		style = String(event.get("style_event", ""))
+	var heavy := style.contains("heavy") or style.contains("dash") or style.contains("issen") or style.contains("finish")
+	if event is Dictionary and event.get(BossContact.MARKER, false):
+		# Each marked receipt already represents one paid contact. Voice caps
+		# still apply when several accepted hits are drained in the same frame.
+		play("hit_armor_heavy" if heavy or style.contains("slam") else "hit_armor", {"skip_gap": true})
+		return
 	var elite := enemy is Node and (enemy as Node).has_method("is_broken")
 	var armor_flash := 0.0
 	if enemy is Object:
 		var raw: Variant = (enemy as Object).get("_armor_flash")
 		armor_flash = float(raw) if raw != null else 0.0
-	var heavy := style.contains("heavy") or style.contains("dash") or style.contains("issen") or style.contains("finish")
 	if armor_flash > 0.2:
 		play("hit_armored_clank")
 		return

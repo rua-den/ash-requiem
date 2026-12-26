@@ -4,12 +4,14 @@ signal submitted_crown(body:Node3D)
 const S:=preload("res://game/campaign/throne/logic/throne_plan.gd")
 const Guarded:=preload("res://game/campaign/throne/boss/crown_receiver.gd")
 const Look:=preload("res://game/campaign/throne/art/malachar_look.gd")
+const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
 var winged:=false
 var open:=false
 var submitted:=false
 var transferring:=false
 func _ready()->void:
 	super._ready()
+	get_node("/root/AudioDirector").bind_hit_source(self)
 	Look.dress(self)
 	_phase(0)
 func _phase(kind:int)->void:
@@ -61,11 +63,14 @@ func set_window(value:bool)->void:
 	if submitted: return
 	open=value
 	state=State.RECOVERY
-func _wing_contact(_hit:Dictionary)->void:
+func _wing_contact(hit: Dictionary) -> void:
 	# Only accepted queued damage reaches this hook; refused hits cannot move the readout.
-	if submitted: return
+	if submitted:
+		return
 	_update_hp_bar()
-	if winged and receiver.health<=0: _die()
+	BossContact.present(self, global_position + Vector3.UP * 1.4, receiver, hit)
+	if winged and receiver.reaction_is_fatal():
+		_die()
 func _die()->void:
 	if not winged or not open or submitted: return
 	give_crown()

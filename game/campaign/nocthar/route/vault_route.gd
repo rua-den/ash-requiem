@@ -54,6 +54,7 @@ func start() -> void:
 	if run.chapter_complete: _end = 0.4
 
 func advance(delta: float) -> void:
+	var pressed: bool = _interaction.pressed()
 	if _ending: return
 	if _end >= 0:
 		_end -= delta
@@ -66,7 +67,7 @@ func advance(delta: float) -> void:
 		if _retry <= 0: _settle(_deferred)
 		return
 	var at: Vector3 = _arena.player.motor.global_position
-	var use := Input.is_action_just_pressed("ui_accept") and bool(_arena.player.motor.is_on_floor())
+	var use := pressed and bool(_arena.player.motor.is_on_floor())
 	var by_note := run.rooms in [1,2,3] and not run.balcony and _flat(at,Plan.BALCONY)<=2.0
 	if by_note and use:
 		_settle(&"balcony")
@@ -80,13 +81,13 @@ func advance(delta: float) -> void:
 		else: companion.command()
 	match run.rooms:
 		0:
-			_hint.text = "Inspect the shadows beneath the first lamp"
+			_hint.text = "%s   ·   Inspect the shadows beneath the first lamp" % AshCampaignInteract.label()
 			if at.z < -3.5:
 				_say(&"lamp")
 				watch.lamp_step(delta)
 			if use and _flat(at,Plan.LAMP_HALL) <= 2.5: _settle(&"lamp")
 		1:
-			_hint.text = "Read the heel in the column gallery"
+			_hint.text = "%s   ·   Read the heel in the column gallery" % AshCampaignInteract.label()
 			if use and watch.active: watch.observe()
 			if at.z < -15 and not watch.active and not watch.finished:
 				watch.begin(true)
@@ -100,11 +101,11 @@ func advance(delta: float) -> void:
 			if watch.active:
 				if use: watch.observe()
 				watch.advance(delta)
-				_hint.text = "Read the dust   /   Reach the planted body"
+				_hint.text = "%s   ·   Read the dust, then reach the planted body" % AshCampaignInteract.label()
 		3:
-			_hint.text = "Inspect the courier's pinned case"
+			_hint.text = "%s   ·   Inspect the courier's pinned case" % AshCampaignInteract.label()
 			if use and _flat(at,Plan.CASE_POINT) <= 2.5: _settle(&"case")
-	if by_note: _hint.text = "Inspect the folded note   /   Interact"
+	if by_note: _hint.text = "%s   ·   Inspect the folded note" % AshCampaignInteract.label()
 
 func _settle(event: StringName) -> void:
 	var success := false

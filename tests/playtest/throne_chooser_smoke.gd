@@ -15,6 +15,7 @@ func _run() -> void:
 	_check(final_entry != null and final_entry.stage == 11 and final_entry.id == ThroneChapter.ID, "VIII leads to a finale, not Seal IX")
 	var row: Dictionary = menu._late_rows[ThroneChapter.ID]
 	_check(menu._default_chapter_button() == row.resume and not row.resume.disabled, "normal title offers the eight-seal finale without scrolling down eight replay rows")
+	await _check_ring(menu, row.resume)
 	var results := AshResultsScreen.new()
 	root.add_child(results)
 	results.show_results({"outcome":"VICTORY","chapter":AzrakarChapter.ID})
@@ -32,6 +33,9 @@ func _run() -> void:
 	_check(current.finish_ending(), "acknowledged finale fixture")
 	menu._refresh_chapters()
 	_check("Part I complete" in row.status.text and row.resume.disabled and not row.replay.disabled, "clear finite finish and only deliberate replay")
+	menu._close_chapters()
+	menu._on_campaign()
+	await _check_ring(menu, menu._default_chapter_button())
 	menu.free()
 	results.free()
 	var damaged := FileAccess.open(home.paths[5], FileAccess.WRITE)
@@ -51,3 +55,20 @@ func _run() -> void:
 	home.close()
 	CampaignBook.reset()
 	_finish("THRONE_CHOOSER_SMOKE")
+
+func _check_ring(menu: Variant, first: Button) -> void:
+	for frame: int in 4:
+		await process_frame
+	var scroll: ScrollContainer = menu._chapter_scroll
+	_check(first.has_focus() and scroll.get_global_rect().encloses(first.get_global_rect()), "initial focus %s inside %s at %s, current %s" % [first.text, scroll.get_global_rect(), first.get_global_rect(), root.gui_get_focus_owner()])
+	var original: Vector2i = root.size
+	for resolution: Vector2i in [Vector2i(1024, 576), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = resolution
+		for button: Button in menu._chapter_ring:
+			button.grab_focus()
+			await process_frame
+			await process_frame
+			if scroll.is_ancestor_of(button):
+				_check(scroll.get_global_rect().grow(0.5).encloses(button.get_global_rect()),
+					"%s visible at %s" % [button.text, resolution])
+	root.size = original

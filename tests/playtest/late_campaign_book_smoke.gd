@@ -4,8 +4,8 @@ extends SmokeBase
 func _run() -> void:
 	var active_device := AshTutorialKeys.last_device
 	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_KEYBOARD
-	var cap := AshTutorialKeys.both("ui_accept")
-	_check(cap == AshTutorialKeys.key_text("ui_accept") and not cap.is_empty(), "inspection uses a real bound key")
+	var cap := AshCampaignInteract.label()
+	_check(cap == AshTutorialKeys.key_text(AshCampaignInteract.ACTION) and not cap.is_empty(), "inspection uses a real bound key")
 	AshTutorialKeys.last_device = active_device
 	var old_path := BragorChapter.save_path
 	var old_lake := NerissaChapter.save_path

@@ -418,6 +418,11 @@ func _check_skip_quit_rebind() -> void:
 	InputSettings.set_binding("weapon_switch", KEY_N)
 	_check(director.skip_key() != KEY_N, "skip key steps aside when N is rebound to an action")
 	InputSettings.reset_to_defaults()
+	for i: int in director.steps.size():
+		director.skip_step()
+	var recap := overlay.find_child("Recap", true, false) as Label
+	_check(director.complete and recap != null and "0 lessons completed" in recap.text and "skipped" in recap.text,
+		"skipping lessons finishes without claiming mastery")
 	director.arena.queue_free()
 	await _ticks(3)
 
