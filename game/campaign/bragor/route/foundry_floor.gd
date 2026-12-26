@@ -3,6 +3,7 @@ extends Node3D
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const LOOK := "res://game/campaign/bragor/art/foundry_look.gd"
 const CHECKPOINTS := [Vector3(0,0,0), Vector3(-2,0,-16), Vector3(0,0,-31)]
+const STRIKE_ANVILS := [Vector3(0,0,-10),Vector3(0,0,-24),Vector3(3.6,0,-44.5)]
 const ANVIL := Vector3(0,0,-32)
 const TRIGGERS := [-5.0, -19.0, -39.0]
 const SPAWNS := [[Vector3(-2,0,-9), Vector3(2,0,-11)], [Vector3(-2,0,-24), Vector3(2,0,-26)]]
@@ -17,6 +18,12 @@ func build() -> void:
 	_block("RearRail", Vector3(0,0.7,-54.1), Vector3(16.5,1.4,0.4), Color("#362f32"))
 	_block("StampBank", Vector3(5.3,0.65,-13.8), Vector3(5.4,1.3,3.4), Color("#605159"))
 	_block("QuenchBank", Vector3(-5.3,0.65,-28.5), Vector3(5.4,1.3,3.4), Color("#48525b"))
+	# Flush iron strike-plates: Kane can bait the hammer across one without a raised
+	# collider masking the projected fan, or use the whip instead.
+	for at: Vector3 in STRIKE_ANVILS:
+		_block("TemperAnvil", at + Vector3.DOWN * 0.035, Vector3(2.4,0.1,1.5), Color("#a38768"))
+		for side: float in [-0.8,0.8]:
+			_block("AnvilEdge", at + Vector3(side,-0.022,0), Vector3(0.09,0.1,1.5), Color("#ead1a0"))
 	for z: float in [-15.5,-29.8,-38.0]:
 		doors.append(Bars.make(self, "Grate%d" % doors.size(), Vector3(0,0,z), 16, 1.15))
 	if ResourceLoader.exists(LOOK):

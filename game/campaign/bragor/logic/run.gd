@@ -4,6 +4,7 @@ extends RefCounted
 const Store := preload("res://game/campaign/garden/logic/run_store.gd")
 const DEFAULT_SAVE_PATH := "user://bragor_r01.cfg"
 const SEAL_IV := "Bragor.Seal.IV"
+const ENDING_ACK := "Bragor.Ending.Acknowledged"
 const FIRST_MAP := 6
 const ACTORS := [["sentry", "smith"], ["shield", "winder"]]
 const CPS := ["M6_ENTRY", "M6_PRESS", "M6_ANVIL"]
@@ -13,6 +14,7 @@ var rooms := 0
 var mark_seen := false
 var seal := false
 var ending_pending := false
+var ending_ack := false
 var chapter_complete := false
 var save_error: Error = OK
 var credited: Dictionary = {}
@@ -25,7 +27,7 @@ func _init(path: String = "") -> void:
 	_read = path.is_empty()
 
 func _snapshot() -> Dictionary:
-	return {"rooms": rooms, "mark_seen": mark_seen, "seal": seal, "ending_pending": ending_pending,
+	return {"rooms": rooms, "mark_seen": mark_seen, "seal": seal, "ending_pending": ending_pending, "ending_ack": ending_ack,
 		"chapter_complete": chapter_complete, "credited": credited.duplicate()}
 
 func _valid(s: Dictionary) -> bool:
@@ -34,6 +36,8 @@ func _valid(s: Dictionary) -> bool:
 	for key: String in ["mark_seen", "seal", "ending_pending", "chapter_complete"]:
 		if typeof(s.get(key)) != TYPE_BOOL:
 			return false
+	if typeof(s.get("ending_ack", false)) != TYPE_BOOL or (s.get("ending_ack", false) and not s.seal):
+		return false
 	if (s.mark_seen and s.rooms != 2) or (s.chapter_complete and not (s.mark_seen and s.seal)) or (s.ending_pending and not s.chapter_complete):
 		return false
 	for id: Variant in s.credited:
@@ -53,6 +57,7 @@ func _restore(s: Dictionary) -> void:
 	seal = s.seal
 	chapter_complete = s.chapter_complete
 	ending_pending = s.ending_pending
+	ending_ack = s.get("ending_ack", false) or (s.chapter_complete and not s.ending_pending)
 	credited = s.credited.duplicate()
 
 func load_save() -> Error:
@@ -78,7 +83,7 @@ func start_new() -> bool:
 	if not _read:
 		load_save()
 	return _write({"rooms": 0, "mark_seen": false, "seal": seal, "chapter_complete": false,
-		"ending_pending": false, "credited": {}})
+		"ending_pending": false, "ending_ack": ending_ack, "credited": {}})
 
 ## Room clear and the last credit commit together. Earlier partial credits survive a wipe,
 ## but enemies in a partial room all respawn and must all fall again for the door to open.
@@ -119,6 +124,7 @@ func finish_ending() -> bool:
 		return true
 	var s := _snapshot()
 	s.ending_pending = false
+	s.ending_ack = true
 	return _write(s)
 
 func local_checkpoint() -> String:
@@ -129,7 +135,7 @@ static func checkpoint_name(id: String) -> String:
 	return NAMES[i] if i >= 0 else ""
 
 func has_entitlement(id: String) -> bool:
-	return id == SEAL_IV and seal
+	return (id == SEAL_IV and seal) or (id == ENDING_ACK and ending_ack)
 
 func set_aside_unreadable_save() -> bool:
 	if _blocked == OK:

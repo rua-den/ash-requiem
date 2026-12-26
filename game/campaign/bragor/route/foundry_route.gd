@@ -7,9 +7,10 @@ const Run := preload("res://game/campaign/bragor/logic/run.gd")
 const Boss := preload("res://game/campaign/bragor/boss/bragor.gd")
 const BOSS := preload("res://game/campaign/bragor/boss/bragor.tscn")
 const GRUNT := preload("res://game/enemy/grunt.tscn")
-const CASTER := preload("res://game/enemy/caster/caster.tscn")
-const SHIELD := preload("res://game/campaign/veyr/logic/shield.tscn")
-const FOES := [[GRUNT, GRUNT], [SHIELD, CASTER]]
+const HAMMER := preload("res://game/campaign/bragor/boss/hammer_hand.tscn")
+const RIVETER_SCRIPT := preload("res://game/campaign/bragor/boss/riveter.gd")
+const RIVETER := preload("res://game/campaign/bragor/boss/riveter.tscn")
+const FOES := [[GRUNT, HAMMER], [HAMMER, RIVETER]]
 const STORY := "res://game/campaign/bragor/story/bragor_story.gd"
 const REACH := 3.2
 const CHAIN_REACH := 8.0
@@ -19,6 +20,7 @@ var run: Run
 var layout := Floor.new()
 var companion := Companion.new()
 var boss: Boss
+var hammer_hand: Boss
 var subs := AshCampaignSubtitles.new()
 var _arena: Node3D
 var _active := -1
@@ -100,9 +102,12 @@ func advance(delta: float) -> void:
 		_objective.text = "SAVE FAILED   /   RETRYING"
 		return
 	if companion.take_press() and not _arena.player.is_dead():
-		if is_instance_valid(boss) and foot.distance_to(boss.global_position) < CHAIN_REACH and boss.catch_chain():
-			companion.tug_pinned_chain(boss.chain)
+		var chain_owner := boss if is_instance_valid(boss) else hammer_hand
+		if is_instance_valid(chain_owner) and not chain_owner.is_dead() and foot.distance_to(chain_owner.global_position) < CHAIN_REACH and chain_owner.catch_chain():
+			companion.tug_pinned_chain(chain_owner.chain)
 			_arena.hud.flash("HAMMER CHAIN HELD   /   STRIKE THE SEAM", 1.0)
+		elif is_instance_valid(chain_owner) and not chain_owner.is_dead() and chain_owner.state == AshGrunt.State.WINDUP and foot.distance_to(chain_owner.global_position) < CHAIN_REACH:
+			_arena.hud.flash("NO LOOSE CHAIN   /   WAIT FOR THE HAMMER FAN", 0.75)
 		else:
 			companion.command()
 	if _active < 0 and run.rooms < 2 and foot.z <= Floor.TRIGGERS[run.rooms]:
@@ -124,13 +129,19 @@ func advance(delta: float) -> void:
 
 func _update_objective(foot: Vector3) -> void:
 	if run.rooms < 2:
-		_objective.text = "Clear the stamping floor" if run.rooms == 0 else "Flank the shield at the quench press"
+		if run.rooms == 0:
+			var keys: Array[String] = AshTutorialKeys.shown(&"character_ability")
+			_objective.text = "Bait the hammer onto brass; step out, or %s tug the chain" % (keys[0] + keys[1])
+		else:
+			_objective.text = "Stop the riveter before he closes the seam"
 	elif not run.mark_seen:
 		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "ACCEPT   ·   Inspect the mark"
 	elif not is_instance_valid(boss):
 		_objective.text = "Pass the grate   ·   Meet the smith"
 	elif boss.plates_left == 0:
 		_objective.text = "The shell is gone   ·   Subdue Bragor"
+	elif boss.chain_available():
+		_objective.text = "CHAIN LOOSE   ·   Kagari can catch the hammer now"
 	elif boss.seam_open():
 		_objective.text = "OPEN SEAM   ·   Heavy, or three quick hits"
 	else:
@@ -151,13 +162,23 @@ func _enter_room(room: int) -> void:
 			body.set_meta(&"veyr_ground", at.y)
 			body.set_meta(&"forge_home", at)
 			_living[body] = Run.ACTORS[room][i]
+			if body is Boss:
+				hammer_hand = body
+				_wire_anvil(hammer_hand, room)
+			elif body.get_script() == RIVETER_SCRIPT:
+				body.set("smith", hammer_hand)
 	else:
 		boss = _arena._spawn_grunt(BOSS, Floor.BOSS_HOME) as Boss
 		boss.set_meta(&"veyr_ground", 0.0)
 		boss.set_meta(&"forge_home", Floor.BOSS_HOME)
+		_wire_anvil(boss, room)
 		boss.subdued.connect(_accept_yield)
 		boss.plate_broken.connect(_on_plate)
 		subs.avoid(boss)
+
+func _wire_anvil(smith: Boss, room: int) -> void:
+	smith.anvil_point = Floor.STRIKE_ANVILS[room]
+	smith.hammer_pinned.connect(func() -> void: _arena.hud.flash("ANVIL CAUGHT THE HAMMER   /   PUNISH", 1.1))
 
 func _on_plate(remaining: int) -> void:
 	_arena.hud.flash("PLATE SHED   /   %d REMAIN" % remaining, 1.0)
@@ -182,6 +203,7 @@ func note_death(body: Node) -> Dictionary:
 	_pending.erase(body)
 	body.set_physics_process(true)
 	if last:
+		hammer_hand = null
 		_active = -1
 		layout.refresh(run.rooms, run.mark_seen)
 		_arena.hud.flash("CHECKPOINT   /   " + Run.checkpoint_name(run.local_checkpoint()).to_upper(), 1.6)
@@ -194,6 +216,7 @@ func _accept_yield(body: Node3D) -> void:
 		return
 	if not run.subdue():
 		return
+	_arena.selector.note_target_defeated(boss.stable_id)
 	_arena.grunts.erase(boss)
 	_arena._refresh_candidates()
 	_objective.hide()

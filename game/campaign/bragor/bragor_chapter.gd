@@ -13,9 +13,9 @@ static func unlocked() -> bool:
 	var previous := MorthisChapter.peek()
 	if previous.save_error != OK or not previous.has_entitlement(MorthisChapter.Run.SEAL_III):
 		return false
-	# While replaying III, a second pending ending cannot revoke a legitimate IV run.
-	# A missing or unvalidated IV file is not proof that the first III ending was seen.
-	return not previous.ending_pending or peek().save_error == OK
+	# Only III can prove its first ending; a file for a later stage cannot grant access.
+	return previous.has_entitlement(MorthisChapter.Run.ENDING_ACK) \
+		or (previous.chapter_complete and not previous.ending_pending)
 
 static func peek() -> Run:
 	var saved := Run.new(save_path)

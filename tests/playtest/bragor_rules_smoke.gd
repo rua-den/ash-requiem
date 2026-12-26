@@ -6,6 +6,7 @@ const BOSS := preload("res://game/campaign/bragor/boss/bragor.tscn")
 const Boss := preload("res://game/campaign/bragor/boss/bragor.gd")
 
 func _run() -> void:
+	_check_ack_gate()
 	var path := "user://bragor-smoke-%d.cfg" % Time.get_ticks_usec()
 	var run := Run.new(path)
 	_check(run.load_save() == ERR_FILE_NOT_FOUND and run.start_new(), "fresh isolated save")
@@ -21,7 +22,7 @@ func _run() -> void:
 	var pending := Run.new(path)
 	_check(pending.load_save() == OK and pending.ending_pending and pending.has_entitlement(Run.SEAL_IV), "pending ending and seal cold load")
 	_check(not pending.subdue() and pending.finish_ending() and pending.finish_ending(), "seal not re-awarded on acknowledgement")
-	_check(pending.start_new() and pending.seal and pending.rooms == 0 and not pending.chapter_complete, "replay retains seal, resets run")
+	_check(pending.start_new() and pending.seal and pending.has_entitlement(Run.ENDING_ACK) and pending.rooms == 0 and not pending.chapter_complete, "replay retains seal, resets run")
 	var broken_path := path + "-broken"
 	var file := FileAccess.open(broken_path, FileAccess.WRITE)
 	file.store_string("[wrong]\na=1\n")
@@ -34,18 +35,35 @@ func _run() -> void:
 	current_scene = arena
 	await _frames(8)
 	_check(arena.ready_ok and CampaignBook.in_bragor() and BragorChapter.run != null, "real foundry arena entry")
+	await _check_workshop(arena)
 	var boss := arena._spawn_grunt(BOSS, Vector3(0,0,-5)) as Boss
 	boss.set_physics_process(false)
 	var full := boss.receiver.health
+	boss.state = AshGrunt.State.RECOVERY
+	_hit(boss, "light", 8.0)
+	_check(boss.dents == 1 and boss.re_rivet() and boss.dents == 0 and boss.plates_left == 3 and not boss.seam_open(),
+		"riveting closes only current seam, clears one partial dent, never adds a plate")
+	boss._begin_windup("combo")
+	boss.state = AshGrunt.State.APPROACH
 	_hit(boss, "heavy", 9999.0)
 	_check(boss.plates_left == 3 and boss.receiver.health == full, "closed plate refuses raw HP damage")
-	boss.state = AshGrunt.State.WINDUP
+	boss._begin_windup("combo")
+	_check(not boss.catch_chain(), "combo has no chain offer; refusal spends nothing")
+	boss._begin_windup("sweep")
+	_check(not boss.catch_chain(), "before the hammer cue there is no chain to catch")
+	boss._timer = boss._windup_len * 0.5
 	var origin := boss.global_position
 	_check(boss.catch_chain() and not boss.catch_chain() and boss.global_position == origin, "one chain pull opens, never moves boss")
 	_hit(boss, "heavy", 9999.0)
 	_hit(boss, "heavy", 9999.0)
 	_check(boss.plates_left == 2 and boss.receiver.health == full, "one plate, no damage overflow in one opening")
+	boss._begin_windup("sweep")
+	boss._timer = boss._windup_len * 0.5
+	_check(not boss.catch_chain(), "second spin inside recharge cannot be cancelled")
+	boss.state = AshGrunt.State.RECOVERY
+	_hit(boss, "light", 8.0)
 	boss._begin_windup("combo")
+	_check(boss.dents == 0 and boss.plates_left == 2, "natural shell closure clears partial dents only")
 	boss.state = AshGrunt.State.RECOVERY
 	for i in 3:
 		_hit(boss, "light", 8.0)
@@ -53,6 +71,7 @@ func _run() -> void:
 	boss._begin_windup("combo")
 	_hit(boss, "issen_true", 9999.0)
 	_check(boss.plates_left == 0 and boss.receiver.health == full and not boss.yielded, "third plate does not auto-yield")
+	_check(not boss.re_rivet(), "lost plate cannot be repaired")
 	var yields: Array[Node] = []
 	var deaths: Array[Node] = []
 	boss.subdued.connect(func(node: Node) -> void: yields.append(node))
@@ -62,6 +81,57 @@ func _run() -> void:
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(broken_path)
 	_finish("bragor_rules_smoke")
+
+## Component instrument: two live pooled enemies; the hammer is held in recovery to
+## isolate the riveter's actual timed approach/stamp and damage-interrupt callback.
+func _check_workshop(arena: Node3D) -> void:
+	var hand := arena._spawn_grunt(preload("res://game/campaign/bragor/boss/hammer_hand.tscn"), Vector3(2,0,1)) as Boss
+	var smith: Node = arena._spawn_grunt(preload("res://game/campaign/bragor/boss/riveter.tscn"),Vector3(2,0,2.5))
+	smith.smith = hand
+	hand.set_physics_process(false)
+	hand.state = AshGrunt.State.RECOVERY
+	_hit(hand, "light", 7.0)
+	await _frames(50)
+	_check(smith.repairs == 1 and hand.dents == 0 and hand.plates_left == 1 and not hand.seam_open(), "live riveter strokes only the unfinished plate closed")
+	hand._begin_windup("combo")
+	hand.state = AshGrunt.State.RECOVERY
+	await _frames(10)
+	smith.receiver.apply_damage({"style_event":"light", "damage":2})
+	await _frames(45)
+	_check(smith.repairs == 1 and hand.seam_open(), "actual hit interrupts second rivet")
+	# The same fan drives both the ordinary strike and a longer pin if brass is in its area.
+	hand._begin_windup("sweep")
+	hand.anvil_point = hand.global_position
+	hand._begin_active(null, INF, Vector3.FORWARD)
+	_check(hand.state == AshGrunt.State.RECOVERY and hand._recovery_len() == hand.RULES.pinned_seconds, "physical fan striking anvil pins hammer")
+	arena.director.unregister(hand)
+	arena.director.unregister(smith)
+	arena.despawn_enemy(smith)
+	arena.despawn_enemy(hand)
+
+## Contract fixture through the III run API; not campaign traversal evidence.
+func _check_ack_gate() -> void:
+	var old3 := MorthisChapter.save_path
+	var old4 := BragorChapter.save_path
+	var path := "user://iii-gate-%d.cfg" % Time.get_ticks_usec()
+	MorthisChapter.save_path = path
+	BragorChapter.save_path = path + "-iv"
+	var third := MorthisChapter.Run.new(path)
+	third.start_new()
+	for lap in 2:
+		for group: String in ["10a","10b","10c","10d","10e","10f","10z"]:
+			third.activate(group)
+			for actor: Dictionary in third.actors(group):
+				third.register_spawn(actor.id, third.active_attempt)
+				third.record_death(actor.id, third.active_attempt)
+		_check(BragorChapter.unlocked() == (lap == 1), "first III ending required; repeated III ending cannot revoke IV")
+		third.finish_ending()
+		_check(third.has_entitlement(MorthisChapter.Run.ENDING_ACK) and BragorChapter.unlocked(), "acknowledged III unlocks IV")
+		third.start_new()
+		_check(BragorChapter.unlocked(), "III replay retains IV even before entering IV")
+	MorthisChapter.save_path = old3
+	BragorChapter.save_path = old4
+	DirAccess.remove_absolute(path)
 
 func _hit(boss: Boss, style: String, damage: float) -> void:
 	boss.receiver.apply_damage({"style_event": style, "damage": damage})
