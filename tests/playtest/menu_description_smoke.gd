@@ -11,7 +11,7 @@ const EXPECTED := {
 	"ENDLESS": "Endless waves with no end.",
 	"ARMORY": "Inspect weapons and fighters with their stats.",
 	"SKILL TREE": "Spend earned Cinders on Edge, Vigil and Pyre.",
-	"CONTROLS & SETTINGS": "Key bindings, window mode, camera shake and effects.",
+	"CONTROLS & SETTINGS": "Key bindings, window, shake, effects and credits.",
 	"EXIT": "Close ASH REQUIEM.",
 }
 ## 16:9 twice, an odd height and 16:10.
@@ -86,6 +86,40 @@ func _check_layout(menu: Node, size: Vector2i) -> void:
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		_check(width <= line.size.x, "%s: '%s' is not clipped (%.0f of %.0f)" % [size, text, width, line.size.x])
 
+## CREDITS opens from Controls by pad and by key, B and Esc close only it, and the CC BY music is attributed.
+func _check_credits(menu: Node) -> void:
+	var controls: ControlsMenu = menu.controls_menu
+	for by_pad in [true, false]:
+		controls.credits_button.grab_focus()
+		await _frames(2)
+		if by_pad:
+			await _pad(JOY_BUTTON_A)
+		else:
+			await _key(KEY_ENTER)
+		await _frames(2)
+		_check(controls.credits.visible and _focused() == controls.credits.back_button, "credits open with BACK focused (pad %s)" % by_pad)
+		var scroll: ScrollContainer = controls.credits._scroll
+		_check(scroll.scroll_vertical == 0, "credits start at the top")
+		if scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page:
+			if by_pad:
+				await _pad(JOY_BUTTON_DPAD_DOWN)
+			else:
+				await _key(KEY_DOWN)
+			_check(scroll.scroll_vertical > 0 and controls.credits.visible, "credits scroll without leaving the page")
+		var words := PackedStringArray()
+		for label: Node in controls.credits.find_children("*", "Label", true, false):
+			words.append((label as Label).text)
+		var text := " ".join(words)
+		for needed: String in ["Lightless Dawn", "Five Armies", "Mountain Emperor", "Halls of the Undead", "Song Of The Forge", "Kevin MacLeod", "Scott Buckley",
+				"https://creativecommons.org/licenses/by/4.0/", "incompetech.com", "scottbuckley.com.au", "Edited"]:
+			_check(text.contains(needed), "credits name %s" % needed)
+		_check(root.get_visible_rect().encloses(controls.credits.back_button.get_global_rect()), "credits BACK is on screen")
+		if by_pad:
+			await _pad(JOY_BUTTON_B)
+		else:
+			await _key(KEY_ESCAPE)
+		_check(not controls.credits.visible and controls.visible and _focused() == controls.credits_button, "back from credits lands on its button (pad %s)" % by_pad)
+
 func _run() -> void:
 	IsolatedUserConfig.begin("menu_description")
 	change_scene_to_file(PlaytestSession.MENU_SCENE)
@@ -129,6 +163,7 @@ func _run() -> void:
 	menu._controls_button.grab_focus()
 	await _key(KEY_ENTER)
 	_check(menu.controls_menu.visible and not menu.description_line.is_visible_in_tree(), "the line hides with the column on a sub-screen")
+	await _check_credits(menu)
 	await _pad(JOY_BUTTON_B)
 	_check(menu.description_line.is_visible_in_tree(), "and returns with it")
 	_check_current(menu, menu._controls_button, menu._box.get_global_rect(), "back from Controls")

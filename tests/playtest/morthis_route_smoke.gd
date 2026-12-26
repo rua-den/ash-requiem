@@ -13,6 +13,7 @@ var _mrun: MRun
 var _morthis_path: String
 var _garden_sha: String
 var _said: Array[String] = []
+var _kills_before_retry: int = 0
 
 func _run() -> void:
 	PlaytestSession.intro_seen = true
@@ -33,6 +34,7 @@ func _run() -> void:
 	_check(MorthisChapter.resume() == OK, "a fresh Morthis run starts")
 	await _load(MorthisChapter.MAP_FIVE_SCENE)
 	if _ready_route():
+		await _empty_defeat_and_retry()
 		await _street()
 		await _strings_and_well()
 		await _lower_street()
@@ -155,6 +157,14 @@ func _saved_as_live(label: String) -> void:
 
 # ---- far gate and street of tombs ---------------------------------------------
 
+func _empty_defeat_and_retry() -> void:
+	_arena._finish("DEFEAT")
+	await _wait(4, false)
+	_check(_arena.results.visible and _arena.results.rows["kills"].text == "0", "defeat with no kills shows zero")
+	var old: Node = _arena
+	_arena.results.retry_requested.emit()
+	await _arrive(old)
+
 func _street() -> void:
 	var arrow: AshGardenArrow = _route.field.kept[0] if not _route.field.kept.is_empty() else null
 	_check(arrow != null and _arena.grunts.is_empty(), "an arrow flies at Kane before anything stands up")
@@ -179,12 +189,22 @@ func _street() -> void:
 	puppet.went_slack.emit(puppet)
 	_check(await _hear("KAGARI: Someone is holding him up."), "the first fall is spoken of")
 	_flush_lines()
-	_check(not _route._objective().contains("cuts the string"), "one fall says nothing yet")
+	_check(not _route._objective().contains("Use Heavy"), "one fall says nothing yet")
 	puppet.went_slack.emit(puppet)
 	puppet.went_slack.emit(puppet)
-	_check(_route._objective().contains("A heavy blow cuts the string"), "three falls uncut name the blow that cuts")
+	await _wait(1)
+	var keyboard: String = InputSettings.get_binding_text("heavy_attack")
+	var pad: String = InputSettings.get_pad_text("heavy_attack")
+	_check(_route._hint.text.contains("Light hits leave the string intact")
+		and _route._hint.text.contains("Use Heavy [%s / %s] to cut it" % [keyboard, pad]),
+		"three falls uncut explain the light hits and show the bound Heavy controls")
+	var original: String = InputSettings.current_pad("heavy_attack")
+	_check(InputSettings.set_pad_binding("heavy_attack", JOY_BUTTON_PADDLE1) == "", "bind Heavy to an extra button")
+	await _wait(2)
+	_check(_route._hint.text.contains(InputSettings.get_pad_text("heavy_attack")), "Heavy matches the Controls label after a rebind")
+	InputSettings.set_pad_binding("heavy_attack", int(original.substr(1)))
 	puppet.cut.emit(puppet)
-	_check(not _route._objective().contains("cuts the string"), "a cut takes the hint away")
+	_check(not _route._objective().contains("Use Heavy"), "a cut takes the hint away")
 	await _win("10a")
 	_check(not is_instance_valid(arrow) or arrow.is_queued_for_deletion(), "the arrow is gone after the gate")
 	_check(await _hear("KAGARI: When the water fell"), "the stair")
@@ -242,6 +262,7 @@ func _strings_and_well() -> void:
 		"its fall lays the puppets down")
 	_check(_arena.kills == kills + 1 and _arena.souls.rules.souls.size() == souls + 1
 		and not _mrun.has_soul_credit("Morthis.10c.02"), "they give no kill and no soul")
+	_check(_route.unique_kills() == kills + 1, "the chapter total counts the holder alone")
 	_saved_as_live("10c")
 	_check(_mrun.local_checkpoint() == "M5_WELL", "checkpoint at the well bridge")
 
@@ -273,6 +294,8 @@ func _lower_street() -> void:
 	_saved_as_live("10f")
 
 	# Close the game and come back, then Retry.
+	_kills_before_retry = _arena.kills
+	_check(_route.unique_kills() == _kills_before_retry, "the chapter total matches direct kills before Retry")
 	var state: Dictionary = _mrun._snapshot()
 	MorthisChapter.reset()
 	CampaignBook.chapter = MorthisChapter.ID
@@ -283,6 +306,7 @@ func _lower_street() -> void:
 	_arena.restart()
 	await _arrive(old)
 	_check(_arena.player.motor.global_position.distance_to(_point("M5_COURT")) < 1.5, "Retry starts at the bell court")
+	_check(_arena.kills == 0 and _route.unique_kills() == _kills_before_retry, "Retry preserves the chapter total from the save")
 	await _nothing_left("retry")
 
 # ---- Morthis ---------------------------------------------------------------------
@@ -301,10 +325,12 @@ func _boss() -> void:
 	_check(await _hear("MORTHIS: Softly") and await _hear("KAGARI: Those two again."), "the bell court and phase one")
 	var bytes := FileAccess.get_sha256(_morthis_path)
 	var souls: int = _arena.souls.rules.souls.size()
+	var chapter_kills: int = _route.unique_kills()
 	_strike(boss.raised[1])
 	await _wait(8)
 	_check(_arena.grunts.size() == 4 and FileAccess.get_sha256(_morthis_path) == bytes
 		and _arena.souls.rules.souls.size() == souls, "a cut string: no save, no soul")
+	_check(_arena.kills == 1 and _route.unique_kills() == chapter_kills, "a cut summon stays outside the chapter total")
 	_go(_point("10f"))
 	_route.field.retreat()
 	await _nothing_left("boss retreat")
@@ -398,6 +424,7 @@ func _yield(boss: Node) -> void:
 	await _wait(4, false)
 	_check(not paused and not _mrun.ending_pending and _arena.finished and _arena.results.visible, "Results follows")
 	var summary: Dictionary = _arena._last_summary
-	_check(summary.get("chapter") == MorthisChapter.ID and summary.kills == _route.unique_kills() and summary.kills > 0,
-		"Results shows this run")
+	var expected_kills: int = _kills_before_retry + _mrun.actors("W").size()
+	_check(summary.get("chapter") == MorthisChapter.ID and summary.kills == expected_kills
+		and _arena.results.rows["kills"].text == str(expected_kills), "Results counts direct authored kills and excludes Morthis")
 	_saved_as_live("the ending watched")
