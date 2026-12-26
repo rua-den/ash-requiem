@@ -165,6 +165,26 @@ func _empty_defeat_and_retry() -> void:
 	_arena.results.retry_requested.emit()
 	await _arrive(old)
 
+func _command_bindings() -> void:
+	var key_hint: Label = _route._badge.get_node("KeyHint")
+	var original: int = InputSettings.current_key("character_ability")
+	_check(InputSettings.set_binding("character_ability", KEY_F10).is_empty(), "rebind the command")
+	await _wait(2)
+	_check(key_hint.text == "F10", "the command badge reads a changed binding")
+	var pad_event: InputEventJoypadButton = InputEventJoypadButton.new()
+	pad_event.pressed = true
+	pad_event.button_index = JOY_BUTTON_A
+	_route._badge._input(pad_event)
+	await _wait(2)
+	_check(key_hint.text == AshTutorialKeys.pad_text("character_ability"), "the route switches to the pad prompt")
+	InputSettings.set_binding("character_ability", original)
+	var keyboard_event: InputEventKey = InputEventKey.new()
+	keyboard_event.pressed = true
+	keyboard_event.physical_keycode = KEY_U
+	_route._badge._input(keyboard_event)
+	await _wait(2)
+	_check(key_hint.text == "U", "the keyboard command returns")
+
 func _street() -> void:
 	var arrow: AshGardenArrow = _route.field.kept[0] if not _route.field.kept.is_empty() else null
 	_check(arrow != null and _arena.grunts.is_empty(), "an arrow flies at Kane before anything stands up")
@@ -175,24 +195,7 @@ func _street() -> void:
 	_check(await _hear("KAGARI: You can still move"), "she speaks of it")
 	_check(is_instance_valid(_route.companion) and _route.companion.steps > 0, "she is stepped")
 
-	var key_hint: Label = _route._badge.get_node("KeyHint")
-	var original: int = InputSettings.current_key("character_ability")
-	_check(InputSettings.set_binding("character_ability", KEY_F10).is_empty(), "rebind the command")
-	await _wait(2)
-	_check(key_hint.text == "F10", "the command badge reads a changed binding")
-	var pad: InputEventJoypadButton = InputEventJoypadButton.new()
-	pad.pressed = true
-	pad.button_index = JOY_BUTTON_A
-	_route._badge._input(pad)
-	await _wait(2)
-	_check(key_hint.text == AshTutorialKeys.pad_text("character_ability"), "the route switches to the pad prompt")
-	InputSettings.set_binding("character_ability", original)
-	var key: InputEventKey = InputEventKey.new()
-	key.pressed = true
-	key.physical_keycode = KEY_U
-	_route._badge._input(key)
-	await _wait(2)
-	_check(key_hint.text == "U", "the keyboard command returns")
+	await _command_bindings()
 	await _enter("10a")
 	_check(_route.field.doors().size() == 1 and _arena.director.max_attackers == 1, "a door shuts, one may attack")
 	var puppet: Node = _kind("g")[0]
