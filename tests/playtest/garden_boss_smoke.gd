@@ -257,10 +257,10 @@ func _sweep() -> void:
 	_check(arc.outcome == "hit" and is_equal_approx(health - _player.health, 16.0), "standing in it costs 16 (%s)" % arc.outcome)
 	var release_seen: Array[bool] = [false]
 	var recovery: int = await _until(func() -> bool:
-		release_seen[0] = release_seen[0] or bool(wake._read_state().emitting)
+		release_seen[0] = release_seen[0] or wake.is_trail_visible() and wake.mesh.get_surface_count() > 0
 		return _boss.state == State.IDLE, 200)
 	_check(absi(recovery - 60) <= 2 and _finished == [&"low_arc"] and _leftovers() == 0, "one sweep the first time, open 60 ticks (%d)" % recovery)
-	_check(release_seen[0] and not wake.is_trail_visible(), "the release feeds the wake and it clears before the next attack")
+	_check(release_seen[0] and not wake.is_trail_visible(), "the release draws a ribbon and it clears before the next attack")
 
 
 func _sweep_answers() -> void:
