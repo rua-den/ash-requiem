@@ -38,3 +38,5 @@ Integration: `dot/part1-iv-bragor`. OC: shared title/menu, Results, arena glue a
 - Increment A remote: `3f04a9d43a2924134d6ce73c2f37ee56579e0f91`. Initial forge including anvil and 3→2→1→0 plate break, real cold restart and defeat/retry observed on its matching local gameplay tree. Increment B (`a086cedc4f9332f3e3633e1e367c6a3519a53a64`) adds true tutorial foes and a physical anvil lure, plus a monotonic saved ending acknowledgement. B must be validated independently; no A result is promoted to B.
 
 - [Linux journey evidence and exact release checkpoints](LINUX_JOURNEY.md); counts here are durable per-stage records rather than a percentage inferred from artwork.
+
+Kết quả chơi đầy đủ và trạng thái phát hành (bản ghi có ngày): [DOT_DELIVERY.md](DOT_DELIVERY.md).

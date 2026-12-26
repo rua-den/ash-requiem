@@ -1,0 +1,218 @@
+[
+  {
+    "file": "title.jpg",
+    "raw_sha256": "f7ced765a6919173fa05ec2fbd3f624a2448f677ae6f5ac3c6025e460d98dd53",
+    "capture": "I-fresh/000002.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "intro-voiced-frame.jpg",
+    "raw_sha256": "3cd247fe2198ac2380d57cd3c431f5e860daaaaa9b7d66085b1bfdca34fde4c6",
+    "capture": "I-fresh/000567.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "ashfield-first-fight.jpg",
+    "raw_sha256": "bc047f5ff6128305abe4fa3a641f75f36495f2443c88dc169873efac4fb619fd",
+    "capture": "I-fresh/005684.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "veyra-camera-clip.jpg",
+    "raw_sha256": "16c0bd9200002f97584e1b9de1b1169afe6a90f1c338f3f1c509636d5ccba51b",
+    "capture": "I-fresh/003797.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "veyra-camera-before.jpg",
+    "raw_sha256": "6ad3ed05a9d5d4928f69cbdd90194869f1ce56797bc14b37625a700fd3d9f726",
+    "capture": "I-fresh/003677.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "veyra-camera-after.jpg",
+    "raw_sha256": "81ec228c34113d526855e741d76e97d3442c709617b14692235e687334979459",
+    "capture": "I-fresh/003917.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "veyra-defeat.jpg",
+    "raw_sha256": "32763f981d141c8aba6f2f37083046fdf3019913dcfda1767fc06a5ada03d094",
+    "capture": "I-fresh/010582.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "garden-dark-bodies.jpg",
+    "raw_sha256": "b1370276b20fdbdfeabb2dc52987f983ac18872bcafa777893e38ecc051dd579",
+    "capture": "II/005572.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "morthis-light-contrast.jpg",
+    "raw_sha256": "a07f8859c7f9fc41596fa58a89e0e2520cd4cabce803ddae1f6f7ae6e68e04af",
+    "capture": "III/001972.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "morthis-real-tells.jpg",
+    "raw_sha256": "031f58fc23c1fb39259595560fa574a69cdc6bb10eac0788b7c86d0ba5ef5d20",
+    "capture": "III/008452.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "bragor-combat.jpg",
+    "raw_sha256": "4fc5a9c77867c0227d8b3917beca2f40317930c6682c1a5ced4160c0e7a701a6",
+    "capture": "IV/000652.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "bragor-open-seam.jpg",
+    "raw_sha256": "6978be480bf472d6dc41da0c95fd195b021e9670a50a93904f975d0aabbc351b",
+    "capture": "IV/002375.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "bragor-jump-trigger.jpg",
+    "raw_sha256": "14c05a83a4b6985c64b0668d65856268cf9b160e482a37ef054336388ed3cb0a",
+    "capture": "edge-anvil/000892.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "nerissa-cloak.jpg",
+    "raw_sha256": "dc1a571dde6fb044bb419eeabe90a04d36441cbffea05ff68c4dfa44404d9639",
+    "capture": "V/001637.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "gharoth-cart.jpg",
+    "raw_sha256": "2eb793738f3ff0d8893cc280b073bf723a2c34e45572ee48836d4849051cfcac",
+    "capture": "VI/000437.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "gharoth-three-feeds.jpg",
+    "raw_sha256": "6cb216e0bd0f9bab4decd88e08a80bdd4f5b2628d345a5610b014810ed1ccf5c",
+    "capture": "VI/001157.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "nocthar-real-window.jpg",
+    "raw_sha256": "1d37122fb8c6c3178949c3fa3ba5ebfac7cfc356a57132b6754e2f57cfe5f573",
+    "capture": "VII/001397.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "nocthar-results.jpg",
+    "raw_sha256": "fe23d4b091db32c840754a5e1563f2e4db664dcb957d75a6da55a5a7f7393dd0",
+    "capture": "VII/002833.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "azrakar-fight.jpg",
+    "raw_sha256": "c5d8d6438a2e5e6e65647151730ba44cac53702a7d4f65eb2f6898237e728eca",
+    "capture": "VIII-surrender/001157.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "azrakar-rescue.jpg",
+    "raw_sha256": "61e219e4c3ac621c871e2306882c7f84c0bbd21a03cbe515caafc3128ccb8ba9",
+    "capture": "VIII-rescue-to-throne/000917.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "throne-human.jpg",
+    "raw_sha256": "5b6df1babe39d9b9835e9a076932c4e954a1a4ae2274113d46355a73d65a2c5a",
+    "capture": "Throne-live-wings/000677.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "throne-wing.jpg",
+    "raw_sha256": "1b793911c41d2b331a707aa1ac25e7f7d567342b84804b6505b07467cdf7fa08",
+    "capture": "Throne-crown-cold/000557.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "throne-order.jpg",
+    "raw_sha256": "b96e8aca240b911695b8178bb94e596823333ed414141f83ba1dc55e9a6062f4",
+    "capture": "Throne-order/000317.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "throne-quiet-apples.jpg",
+    "raw_sha256": "1efcdb8a7252020b4c922b2f9198dd44931784be490decb3416719fc351b0d67",
+    "capture": "Throne-epilogue/001157.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "throne-title-after-ending.jpg",
+    "raw_sha256": "f7ced765a6919173fa05ec2fbd3f624a2448f677ae6f5ac3c6025e460d98dd53",
+    "capture": "Throne-epilogue/001321.jpg",
+    "run": "fresh single-profile native camera sampling"
+  },
+  {
+    "file": "hidden-chooser-focus.jpg",
+    "raw_sha256": "dd0efeac7b08782e44cf9dea09f460c8d15ba38f57cbb913199d03ae3938d84f",
+    "capture": "explore-v2/menu/01-initial-chooser.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "campaign-quick-help.jpg",
+    "raw_sha256": "25de2579c6d37b79d93b5fb944916239293d59f9d2a44df52f88fd77dcb33e01",
+    "capture": "explore-v2/6/campaign-help.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "gharoth-max-zoom.jpg",
+    "raw_sha256": "50bad5900963001c1e15a3fd2460f441cd6438f201eceedea926f612877febd5",
+    "capture": "explore-v2/8/zoom-wide.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "memory-locked-after-rebirth.jpg",
+    "raw_sha256": "e7aac9d3a701608cc699e1261dd98907566bb1ab92e5eb115964dcbd9bee853a",
+    "capture": "memory-return-v2/screens/memory-after-G.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "tutorial-complete-after-skips.png",
+    "raw_sha256": "bc98f5b42251ade0ab9c5e4c3a43d10811bf0b0d67ceb11bb3919416103d721a",
+    "capture": "ui-sampled/12-tutorial-completion.png",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "tutorial-dodge-occlusion.png",
+    "raw_sha256": "fe7ab9758a6fa023d2c8840dffbcd8b333753b45e883a3bb90f4807ec0124930",
+    "capture": "ui-sampled/step-10-dodge.png",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "rebind-enter.png",
+    "raw_sha256": "5ce92eb8994538455f87715bedcedf000ded0b34b94c4f6102b7e8657ca72a19",
+    "capture": "ui-sampled/05-enter-rebind.png",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "settings-reset.jpg",
+    "raw_sha256": "925e7b791e99a8ce660d6648d01e0e376657fed324d0543f03d80edf472b0dbc",
+    "capture": "modes-v2/settings/reset-defaults.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "lab-j-impact.jpg",
+    "raw_sha256": "c234bff87fc7be150ecdf62e036b37492f365843fd49fabf57535f39d4b482c2",
+    "capture": "modes-v2/lab/weapon-0-key-J-14.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "lab-k-impact.jpg",
+    "raw_sha256": "da7089a1ea570038dd74da824ef9f3badd3113ad3c36b3a458b39877493e1124",
+    "capture": "modes-v2/lab/weapon-0-key-K-28.jpg",
+    "run": "edge/UI and alternate profiles"
+  },
+  {
+    "file": "moon-k-impact.jpg",
+    "raw_sha256": "a2eba96aca8222058828af35f314e51e401299a85a84b425d6839fe7ed1ef4d8",
+    "capture": "modes-v2/lab/weapon-1-key-K-28.jpg",
+    "run": "edge/UI and alternate profiles"
+  }
+]

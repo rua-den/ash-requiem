@@ -1,0 +1,325 @@
+{
+  "runtime": "da837a8b38687982dbbdcd8a943c73fd8dfeca4e",
+  "before_runtime": "13db9ff74a86d5a822387ef40ab9fa1df65b6bd4",
+  "engine": "Godot 4.8 6b1d9928d / Linux X11 Compatibility / Mesa 25.0.7 llvmpipe",
+  "input": "Eight real independently earned campaign receipts copied from a fresh I\u2192VIII lineage. No throne state or global user settings copied. Native/physical key events, fixed seed 19 on throne, normal camera.",
+  "panes_method": "Unproject each actual emissive pane center through the current camera; convert logical to actual framebuffer pixels. Sample lossless, post-draw PNG center; compare standard sRGB relative luminance against median of six horizontal neighbors at \u00b16, \u00b17, \u00b18 native 720p pixels (scale by resolution ratio). Count centers with expected color #e9c997. Not a whole-screen accessibility score.",
+  "input_receipt_sha256": {
+    "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+    "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+    "garden_r01.cfg": "ceb8abbd93270e9d136a824a3d29d1d67f6aa570006d45ec02d430e4a1b69563",
+    "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+    "morthis_r01.cfg": "1e6ac31ddc60bc2b30df055cf655d00e51f2c21fd0c35372a201e69a455d09bf",
+    "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+    "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+    "veyr_r03.cfg": "98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b"
+  },
+  "captures": {
+    "720": {
+      "windows": {
+        "human-hit": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1048,
+            297,
+            1121,
+            318
+          ]
+        },
+        "human": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1038,
+            306,
+            1111,
+            327
+          ]
+        },
+        "stone": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            975,
+            356,
+            1048,
+            376
+          ]
+        },
+        "ward": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            891,
+            324,
+            964,
+            344
+          ]
+        },
+        "wing-hit": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1015,
+            419,
+            1088,
+            440
+          ]
+        },
+        "transferred": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            928,
+            417,
+            1002,
+            438
+          ]
+        },
+        "officer": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            892,
+            326,
+            965,
+            347
+          ]
+        },
+        "manual-order": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            853,
+            261,
+            927,
+            281
+          ]
+        },
+        "ranks": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            876,
+            243,
+            949,
+            263
+          ]
+        },
+        "departing": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            876,
+            243,
+            949,
+            263
+          ]
+        }
+      },
+      "epilogue_lossless_shas": [
+        "00fe842788083a22fd9b41aa3dff891a9ce1c24f8ec96a9d7798b2632bca393f",
+        "8d9119393eebcc1ace783483a6ff9ef2238d30767e09d90b126e83614ea03e03",
+        "fe44e192c0601930ed3400d0d423a7f256ae16e6b037f63cea2d76d87fad2ba8",
+        "2162890154c4aaa1bb31312b8937e09b9f6fb329d15ae233c113fbd2d06e1dbb",
+        "ec13558cf6c93ddcd06515a6492893d15cf1912fb8a858c4a27fbcae1033f4f9"
+      ],
+      "final_throne_cfg_sha256": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b",
+      "input_crown_tick": 1336,
+      "accepted_local_windows": [
+        1,
+        2
+      ],
+      "order_first_fresh_tick": 275,
+      "bearer_displacement_in_36_ticks_m": 0.93,
+      "epilogue_frames_observed": 1265
+    },
+    "1080": {
+      "windows": {
+        "human-hit": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1572,
+            446,
+            1682,
+            477
+          ]
+        },
+        "human": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1557,
+            459,
+            1667,
+            490
+          ]
+        },
+        "stone": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1462,
+            534,
+            1572,
+            564
+          ]
+        },
+        "ward": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1337,
+            486,
+            1447,
+            517
+          ]
+        },
+        "wing-hit": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1523,
+            629,
+            1633,
+            660
+          ]
+        },
+        "transferred": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1393,
+            626,
+            1503,
+            657
+          ]
+        },
+        "officer": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1338,
+            490,
+            1447,
+            521
+          ]
+        },
+        "manual-order": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1280,
+            391,
+            1390,
+            422
+          ]
+        },
+        "ranks": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1314,
+            365,
+            1424,
+            395
+          ]
+        },
+        "departing": {
+          "real_centers": 10,
+          "expected_rgb_centers": 10,
+          "min_contrast": 4.791,
+          "max_contrast": 4.791,
+          "bounds_px": [
+            1314,
+            364,
+            1424,
+            395
+          ]
+        }
+      },
+      "epilogue_lossless_shas": [
+        "c47998f901558a0a326be1d8583ab9b769c57f679804d354c298d296ba3da192",
+        "01afb6b0f65b5522f7a1c483948659cff1dcd736508699223f6b6d355863e92d",
+        "68096b4f5e503018922f6e8f6662426558a8031b311a326fa5af17e442191985",
+        "042bb5230cd08c8b8e02712303029aafaf64bae8cf2eb7ba18eb7cda93ee8080",
+        "c4c82b0c5580679c98464d7e7c36c5004459e5a8814e7b78ceb14f13231a5c06"
+      ],
+      "final_throne_cfg_sha256": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b",
+      "input_crown_tick": 1336,
+      "accepted_local_windows": [
+        1,
+        2
+      ],
+      "order_first_fresh_tick": 275,
+      "bearer_displacement_in_36_ticks_m": 0.93,
+      "epilogue_frames_observed": 1265
+    }
+  },
+  "original_png_sha256": {
+    "00-no-windows-before-720.webp": "21c1b81fdb34ca3e44d77fd653fb319db80c76b96713b85fc0ffac65288cd2bb",
+    "01-occupied-quarter-720.webp": "553f4bba676606bd204830d30c16af9af7a236d90334fe322b7ea57efcab028d",
+    "02-local-pocket-1080.webp": "5e7a7ac9e894e5126d803f2ecae7b04b3399fa14f18b5c2147f28178f52f2b7d",
+    "03-crown-transferred-720.webp": "dfc82a2c68fcfa3f4eea615cfa8e46682a2506e271ac0be1601d5c14520f3984",
+    "04-cold-order-720.webp": "2fcb2b15a4e398f17bbf4342cd2a4ea2ca2e266cf363d196abdfa29bed583902",
+    "05-bearers-leave-1080.webp": "0b7569aee214b32369797d67e0fc50fdd46e2e5031feb659465ec65433ed9015",
+    "ending/E01-720.webp": "00fe842788083a22fd9b41aa3dff891a9ce1c24f8ec96a9d7798b2632bca393f",
+    "ending/E02-720.webp": "8d9119393eebcc1ace783483a6ff9ef2238d30767e09d90b126e83614ea03e03",
+    "ending/E03-720.webp": "fe44e192c0601930ed3400d0d423a7f256ae16e6b037f63cea2d76d87fad2ba8",
+    "ending/E04-720.webp": "2162890154c4aaa1bb31312b8937e09b9f6fb329d15ae233c113fbd2d06e1dbb",
+    "ending/E05-1080.webp": "c4c82b0c5580679c98464d7e7c36c5004459e5a8814e7b78ceb14f13231a5c06"
+  },
+  "webp_sha256": {
+    "00-no-windows-before-720.webp": "811759a9646489f54e937ddeb7b0c4cf14a79a3731714647582531a3378e6fb9",
+    "01-occupied-quarter-720.webp": "d869c69cf7c7e9f8a6b539eab79f219814d2286a9981291b7919c7d9aa84a20d",
+    "02-local-pocket-1080.webp": "92465f8eec3b6036937efdb1a8ba16a8dc09bee2862a736c253886896f66209a",
+    "03-crown-transferred-720.webp": "8f66644d1f86c03a2bd38bc3124b33e788a14f6b82faa45de0646b4740c6d20f",
+    "04-cold-order-720.webp": "ad7f1844ce27cc5ba07f5058e16ed72e5f8b6a4a7ac07c1f2d3824edf4304c18",
+    "05-bearers-leave-1080.webp": "8306182fceb70a097926718536c69d870bb108e1c3e40bc985d5cd063945ab1c",
+    "ending/E01-720.webp": "30a339f717eb120416549118928cbf6a878686e867e61dc595c34e7e97dc3763",
+    "ending/E02-720.webp": "d01d8474946fca8b3f5b9dc88b1606312818439bf694ce6e738514c8ca5d969c",
+    "ending/E03-720.webp": "2c40a948183e15059b1db075871135268bb22b8f21133857f49e0fa34be891e2",
+    "ending/E04-720.webp": "b9dbe74559f50beb0db02d2f0a5303a5debeda5ae495e2e3b35b5cee627a7620",
+    "ending/E05-1080.webp": "a0aa34a60952ee498eab936710359a14c0a27b3bfa251207b7b8b65e6e6aef74"
+  }
+}

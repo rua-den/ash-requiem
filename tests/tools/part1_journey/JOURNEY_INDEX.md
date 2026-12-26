@@ -2,7 +2,7 @@
 
 **Carried save: finished through the cold completed title.** A genuinely empty profile earned Veyr, then byte-identical copies of the earned chapter files advanced through the following normally entered chapters. Each row must have a receipt and immutable predecessor hashes. This is a series of cold Godot processes on the **listed chapter snapshots**, not one live session, and not a from-zero clear on one final build.
 
-**Frozen final-build from zero:** **Not run.** Repeat from another empty, uniquely marked HOME on one exact, fully imported all-chapters revision; never preload these saves. Isolated component/visual gate runs and fixtures must not fill either ledger.
+**Frozen final-build from zero: PASS on `b0627d161400df6bf6d115f18e50a4742c6ac797` (Godot 4.8 Linux).** A different genuinely blank profile reached all eight seals, the separately ordered withdrawal, the five-plate ending and the cold completed title on this one immutable revision. All **15/15** native processes passed. [Frozen-run milestones, exact receipt and complete logs](evidence/FROZEN_LINUX.md). The historical rows below remain a separate cross-snapshot lineage, not the source of this result.
 
 | Earned transition | What actually ran | Carried output | Status |
 |---|---|---|---|
@@ -30,7 +30,7 @@
 | VIII / `azrakar_r01.cfg` | `61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4` |
 | Ending / `throne_r01.cfg` (not a ninth seal) | `f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b` |
 
-The historical throne build in the carried ledger had an independent **phase-balance defect**: the first Stone Wings cycle started at 40 HP live, against the intended/cold 64. Completing it proves the crown, withdrawal, epilogue and durable outcome, **not** the later fix. An [independent corrected run](evidence/throne-strict-64.txt) on `148d90c` measured **64 live and 64 cold**, rejected a strike outside the real ward, then lowered HP only in two real windows. It began with eight already earned slots. The final-build from-zero run must repeat both stops on its one profile.
+The historical throne build in the carried ledger had an independent **phase-balance defect**: the first Stone Wings cycle started at 40 HP live, against the intended/cold 64. Completing it proves the crown, withdrawal, epilogue and durable outcome, **not** the later fix. An [independent corrected run](evidence/throne-strict-64.txt) on `148d90c` measured **64 live and 64 cold**, rejected a strike outside the real ward, then lowered HP only in two real windows. It began with eight already earned slots. The separate [single-revision from-zero run](evidence/FROZEN_LINUX.md) subsequently repeated both stops on its own one profile.
 
 The first Garden attempt on a different copy earned a **pending** seal, but its worktree was missing ending-image import sidecars; that attempt stopped and is **not counted as rebirth**. The recorded Garden clear started again from I alone after an actual Godot editor import. No campaign save was reconstructed.
 

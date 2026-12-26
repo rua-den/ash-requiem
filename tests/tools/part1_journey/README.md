@@ -65,7 +65,7 @@ From a **local frozen checkout** that contains the complete input manifest, run 
 python3 tests/tools/part1_journey/run_frozen.py --revision "$(git rev-parse HEAD)"
 ```
 
-This is a **recipe**, not a completed final-build result. `--plan` validates the chosen commit, whole independent QA archives and extracted script bytes **without** starting the engine or creating a home. For a deliberate diagnostic use `--through IV` (or another prefix); a prefix can never report finished Part I. An incomplete recipe fails before any native process. Existing [carried-save](JOURNEY_INDEX.md) and isolated milestone results are not substituted.
+This command is the **recipe**. The [completed single-revision run and full receipts](evidence/FROZEN_LINUX.md) are for exact `b0627d161400df6bf6d115f18e50a4742c6ac797`; they are not automatic evidence for a different revision. `--plan` validates the chosen commit, whole independent QA archives and extracted script bytes **without** starting the engine or creating a home. For a deliberate diagnostic use `--through IV` (or another prefix); a prefix can never report finished Part I. An incomplete recipe fails before any native process. Existing [carried-save](JOURNEY_INDEX.md) and isolated milestone results are not substituted.
 
 | Primary history | Required stops on the frozen product |
 |---|---|
