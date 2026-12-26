@@ -8,6 +8,7 @@ signal menu_requested
 signal retry_requested
 signal garden_requested
 signal morthis_requested
+signal bragor_requested
 
 const ICON := preload("res://game/ui/icons/ash_icon.gd")
 
@@ -19,6 +20,7 @@ var retry_button: Button
 var garden_button: Button
 ## Garden victory with chapter III available; hidden otherwise.
 var morthis_button: Button
+var bragor_button: Button
 var title_label: Label
 ## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
@@ -119,7 +121,7 @@ func show_results(stats: Dictionary) -> void:
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	var heading := String(stats.get("outcome", "RESULTS"))
 	var chapter_id := StringName(stats.get("chapter", &""))
-	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID, MorthisChapter.ID]
+	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID, MorthisChapter.ID, BragorChapter.ID]
 	var offer_garden := not defeat and chapter_id == VeyrChapter.ID and CampaignBook.garden_available()
 	# A finished Garden has nothing to continue: resume() would start it over, so no one-press button for that.
 	var garden_done := offer_garden and _garden_finished()
@@ -128,6 +130,12 @@ func show_results(stats: Dictionary) -> void:
 	var offer_morthis := not defeat and chapter_id == GardenChapter.ID and CampaignBook.morthis_available()
 	var morthis_done := offer_morthis and _morthis_finished()
 	offer_morthis = offer_morthis and not morthis_done
+	var offer_bragor := not defeat and chapter_id == MorthisChapter.ID and CampaignBook.bragor_available()
+	var bragor_done := false
+	if offer_bragor:
+		var foundry := BragorChapter.peek()
+		bragor_done = foundry.save_error == OK and foundry.chapter_complete and not foundry.ending_pending
+		offer_bragor = not bragor_done
 	if chapter and not defeat:
 		heading = "CHAPTER COMPLETE"
 	title_label.text = AshUiTheme.spaced(heading)
@@ -182,7 +190,10 @@ func show_results(stats: Dictionary) -> void:
 				3: map_name = "Map III: Ash Road"
 				4: map_name = "Map IV: Fountain Stairs"
 				5: map_name = "Map V: Morthis"
+				6: map_name = "Map VI: the Foundry"
 			_chapter_action_hint.text = "Retry at %s in %s with full health." % [_checkpoint_name(String(stats.get("checkpoint", ""))), map_name]
+		elif chapter_id == BragorChapter.ID:
+			_chapter_action_hint.text = "Replay starts at the entrance to the foundry."
 		elif chapter_id == MorthisChapter.ID:
 			_chapter_action_hint.text = "Replay starts Morthis again from the Far Gate."
 		elif chapter_id == GardenChapter.ID:
@@ -191,9 +202,9 @@ func show_results(stats: Dictionary) -> void:
 			_chapter_action_hint.text = "Replay restarts both films. Skip each, then try the other Causeway route."
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
-	_offer_next(offer_garden, offer_morthis)
+	_offer_next(offer_garden, offer_morthis, offer_bragor)
 	var first := garden_button if offer_garden else (morthis_button if offer_morthis \
-		else (menu_button if garden_done or morthis_done else restart_button))
+		else (bragor_button if offer_bragor else (menu_button if garden_done or morthis_done or bragor_done else restart_button)))
 	first.grab_focus.call_deferred()
 
 ## The place a Retry starts at, by name: the summary carries the checkpoint's id.
@@ -201,6 +212,8 @@ func _checkpoint_name(id: String) -> String:
 	var name_of: String = VeyrChapter.Run.CHECKPOINT_NAMES.get(id, GardenChapter.Run.DATA.checkpoint_name(id))
 	if name_of.is_empty():
 		name_of = MorthisChapter.Run.DATA.checkpoint_name(id)
+	if name_of.is_empty():
+		name_of = BragorChapter.Run.checkpoint_name(id)
 	return "entry" if name_of.is_empty() else name_of
 
 ## Complete with no rebirth waiting. A missing or unreadable save is not finished: Continue handles both.
@@ -213,14 +226,17 @@ func _morthis_finished() -> bool:
 	return morthis.save_error == OK and morthis.chapter_complete and not morthis.ending_pending
 
 ## Shows or hides the next chapter's button and closes the vertical focus ring around the visible buttons.
-func _offer_next(garden: bool, morthis: bool) -> void:
+func _offer_next(garden: bool, morthis: bool, bragor: bool = false) -> void:
 	garden_button.visible = garden
 	morthis_button.visible = morthis
+	bragor_button.visible = bragor
 	var ring: Array[Button] = [restart_button, menu_button]
 	if garden:
 		ring.push_front(garden_button)
 	if morthis:
 		ring.push_front(morthis_button)
+	if bragor:
+		ring.push_front(bragor_button)
 	for i in ring.size():
 		ring[i].focus_neighbor_top = ring[i].get_path_to(ring[i - 1])
 		ring[i].focus_neighbor_bottom = ring[i].get_path_to(ring[(i + 1) % ring.size()])
@@ -323,7 +339,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner() as Button
-	if focused == null or focused not in [garden_button, morthis_button, restart_button, menu_button]:
+	if focused == null or focused not in [garden_button, morthis_button, bragor_button, restart_button, menu_button]:
 		return
 	# Navigation, like the native arrows, is available during grace. Only confirming is blocked.
 	var direction := InputSettings.nav_direction(event)
@@ -331,7 +347,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 			return
 		var neighbor := focused.find_valid_focus_neighbor(SIDE_TOP if direction < 0 else SIDE_BOTTOM)
-		if neighbor in [garden_button, morthis_button, restart_button, menu_button]:
+		if neighbor in [garden_button, morthis_button, bragor_button, restart_button, menu_button]:
 			neighbor.grab_focus()
 			viewport.set_input_as_handled()
 		return
@@ -608,6 +624,9 @@ func _build_once() -> void:
 	morthis_button = _button(box, "CONTINUE TO THE DEAD CITY", func() -> void: morthis_requested.emit())
 	morthis_button.visible = false
 	_button_icon(morthis_button, &"chevron_right")
+	bragor_button = _button(box, "CONTINUE TO THE FOUNDRY", func() -> void: bragor_requested.emit())
+	bragor_button.visible = false
+	_button_icon(bragor_button, &"chevron_right")
 	restart_button = _button(box, "RESTART", _on_primary_pressed)
 	menu_button = _button(box, "MAIN MENU", _on_secondary_pressed)
 	retry_button = menu_button

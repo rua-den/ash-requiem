@@ -30,17 +30,27 @@ static func morthis_open() -> bool:
 static func morthis_available() -> bool:
 	return morthis_open() and MorthisChapter.unlocked()
 
+static func bragor_available() -> bool:
+	return BragorChapter.unlocked()
+
+static func in_bragor() -> bool:
+	return chapter == BragorChapter.ID
+
 static func in_morthis() -> bool:
 	return chapter == MorthisChapter.ID
 
 ## The arena scene's campaign_stage decides the chapter, so a reload (Retry) stays in it.
 static func chapter_for_stage(stage: int) -> StringName:
+	if stage == BragorChapter.Run.FIRST_MAP:
+		return BragorChapter.ID
 	if stage >= MorthisChapter.Run.FIRST_MAP:
 		return MorthisChapter.ID
 	return GardenChapter.ID if stage >= GardenChapter.Run.FIRST_MAP else VeyrChapter.ID
 
 static func new_route(arena: Node3D, stage: int) -> RefCounted:
 	chapter = chapter_for_stage(stage)
+	if in_bragor():
+		return BragorChapter.new_route(arena, stage)
 	if in_morthis():
 		return MorthisChapter.new_route(arena, stage)
 	if in_garden():
@@ -48,6 +58,8 @@ static func new_route(arena: Node3D, stage: int) -> RefCounted:
 	return (load(VEYR_ROUTE) as GDScript).new(arena, stage)
 
 static func destination() -> String:
+	if in_bragor():
+		return BragorChapter.destination()
 	if in_morthis():
 		return MorthisChapter.destination()
 	return GardenChapter.destination() if in_garden() else VeyrChapter.destination()
@@ -61,6 +73,8 @@ static func start(tree: SceneTree) -> void:
 
 ## A new run of the chapter being played; the other chapters' saves are not touched.
 static func replay() -> bool:
+	if in_bragor():
+		return BragorChapter.replay() == OK
 	if in_morthis():
 		return MorthisChapter.replay() == OK
 	return GardenChapter.replay() == OK if in_garden() else VeyrChapter.replay()
@@ -79,3 +93,4 @@ static func reset() -> void:
 	VeyrChapter.reset_opening()
 	GardenChapter.reset()
 	MorthisChapter.reset()
+	BragorChapter.reset()

@@ -59,6 +59,10 @@ var morthis_set_aside_button: Button
 var veyr_status: Label
 var garden_status: Label
 var morthis_status: Label
+var bragor_status: Label
+var bragor_continue_button: Button
+var bragor_replay_button: Button
+var bragor_set_aside_button: Button
 var _chapter_ring: Array[Button] = []
 var _accept_latched := false
 var _run_loadout_confirmed := false
@@ -189,6 +193,8 @@ func _build_menu() -> void:
 		else "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan."
 	if CampaignBook.morthis_available():
 		story = "Kane's story. Veyr, the Garden, or Chapter III: Morthis."
+	if CampaignBook.bragor_available():
+		story = "Kane’s story. Chapter IV: the forge below the Dead City."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -355,7 +361,7 @@ func _on_lab() -> void:
 	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_campaign() -> void:
-	if CampaignBook.garden_available() or CampaignBook.morthis_available():
+	if CampaignBook.garden_available() or CampaignBook.morthis_available() or CampaignBook.bragor_available():
 		_open_chapters()
 	else:
 		_resume_veyr(campaign_button)
@@ -399,6 +405,7 @@ func _close_chapters() -> void:
 	campaign_button.grab_focus()
 
 func _build_chapters() -> void:
+	var four := CampaignBook.bragor_available()
 	var three := CampaignBook.morthis_available()
 	var gap := 4.0 if three else 14.0
 	var column := _new_column()
@@ -411,15 +418,27 @@ func _build_chapters() -> void:
 	_label(kicker, "C A M P A I G N", 15, EMBER)
 	_label(column, "Choose a chapter", 34, INK).add_theme_font_override("font", AshUiTheme.serif())
 	_spacer(column, gap)
+	# Completed territories remain replayable without making the fourth row fall off the screen.
+	var frame := column
+	if four:
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.follow_focus = true
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		frame.add_child(scroll)
+		column = VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_theme_constant_override("separation", COLUMN_SEPARATION)
+		scroll.add_child(column)
 	_label(column, "I  ·  VEYR", 18, EMBER)
 	veyr_status = _status_label(column)
-	var row := _chapter_row(column, three)
+	var row := _chapter_row(column, three or four)
 	veyr_continue_button = _chapter_button(row, "CONTINUE", &"play", func() -> void: _resume_veyr(veyr_continue_button))
 	veyr_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_veyr_replay)
 	_spacer(column, gap)
 	_label(column, "II  ·  THE GARDEN", 18, EMBER)
 	garden_status = _status_label(column)
-	row = _chapter_row(column, three)
+	row = _chapter_row(column, three or four)
 	garden_continue_button = _chapter_button(row, "CONTINUE", &"play", _on_garden_continue)
 	garden_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_garden_replay)
 	garden_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _on_garden_set_aside)
@@ -431,6 +450,15 @@ func _build_chapters() -> void:
 		morthis_continue_button = _chapter_button(row, "CONTINUE", &"play", _on_morthis_continue)
 		morthis_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_morthis_replay)
 		morthis_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _on_morthis_set_aside)
+	if four:
+		_spacer(column, gap)
+		_label(column, "IV  ·  THE FOUNDRY", 18, EMBER)
+		bragor_status = _status_label(column)
+		row = _chapter_row(column, true)
+		bragor_continue_button = _chapter_button(row, "CONTINUE", &"play", func() -> void: _open_foundry(false))
+		bragor_replay_button = _chapter_button(row, "REPLAY", &"flame", func() -> void: _open_foundry(true))
+		bragor_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _set_aside_foundry)
+	column = frame
 	_spacer(column, gap)
 	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
 	chapter_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
@@ -516,10 +544,13 @@ func _refresh_chapters() -> void:
 	garden_set_aside_button.visible = unreadable
 	if morthis_status != null:
 		_refresh_morthis()
+	if bragor_status != null:
+		_refresh_foundry()
 	_offer(chapter_back_button, "BACK", "Return to the title menu.")
 	_chapter_ring.clear()
 	for button: Button in [veyr_continue_button, veyr_replay_button, garden_continue_button, garden_replay_button, garden_set_aside_button,
-			morthis_continue_button, morthis_replay_button, morthis_set_aside_button, chapter_back_button]:
+			morthis_continue_button, morthis_replay_button, morthis_set_aside_button,
+			bragor_continue_button, bragor_replay_button, bragor_set_aside_button, chapter_back_button]:
 		if button != null and button.visible and not button.disabled:
 			_chapter_ring.append(button)
 	_link_ring(_chapter_ring)
@@ -555,9 +586,11 @@ func _refresh_morthis() -> void:
 
 ## The next thing to play: an unfinished Veyr, else the Garden, else Morthis.
 func _default_chapter_button() -> Button:
-	for button: Button in [veyr_continue_button, garden_continue_button, morthis_continue_button]:
+	for button: Button in [veyr_continue_button, garden_continue_button, morthis_continue_button, bragor_continue_button]:
 		if button != null and not button.disabled:
 			return button
+	if bragor_replay_button != null and not bragor_replay_button.disabled:
+		return bragor_replay_button
 	return garden_replay_button if morthis_replay_button == null or morthis_replay_button.disabled else morthis_replay_button
 
 func _on_veyr_replay() -> void:
@@ -613,6 +646,45 @@ func _on_morthis_set_aside() -> void:
 		return
 	_refresh_chapters()
 	morthis_continue_button.grab_focus()
+
+## Like the earlier chapters, an unreadable save is never overwritten by Continue.
+func _refresh_foundry() -> void:
+	var foundry := BragorChapter.peek()
+	var bad := foundry.save_error not in [OK, ERR_FILE_NOT_FOUND]
+	var done := not bad and foundry.chapter_complete and not foundry.ending_pending
+	var waiting := not bad and foundry.ending_pending
+	var state := "In progress"
+	if bad:
+		state = "Save error: %s" % error_string(foundry.save_error)
+	elif foundry.save_error == ERR_FILE_NOT_FOUND:
+		state = "Not started"
+	elif waiting:
+		state = "The ending is waiting"
+	elif done:
+		state = "Complete"
+	_set_status(bragor_status, state, bad)
+	_offer(bragor_continue_button, "CONTINUE", "See the ending." if waiting else "Enter the foundry from the last checkpoint.", not done)
+	_offer(bragor_replay_button, "REPLAY", "Continue first to see the ending." if waiting else "Start the foundry again. Earned seals are kept.", not waiting and not bad)
+	_offer(bragor_set_aside_button, "SET THE SAVE ASIDE", "Keep the unreadable file under a new name and start fresh.")
+	bragor_set_aside_button.visible = bad
+
+func _open_foundry(restart: bool) -> void:
+	if not CampaignBook.bragor_available():
+		return
+	_prepare_campaign()
+	var error := BragorChapter.replay() if restart else BragorChapter.resume()
+	if error == OK:
+		_start_chapter(BragorChapter.ID)
+	else:
+		_refresh_chapters()
+		_set_status(bragor_status, "Save error: %s  /  choose again to retry" % error_string(error), true)
+
+func _set_aside_foundry() -> void:
+	if not BragorChapter.set_aside_unreadable_save():
+		_set_status(bragor_status, "The save could not be renamed", true)
+		return
+	_refresh_chapters()
+	bragor_continue_button.grab_focus()
 
 func _on_endless() -> void:
 	PlaytestSession.endless = true
