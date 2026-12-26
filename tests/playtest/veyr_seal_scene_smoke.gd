@@ -61,10 +61,10 @@ func _live_play() -> void:
 	await _frames(5)
 	_check(route._subdual == null and not route._pending.is_empty() and not route.run.chapter_complete,
 		"A death that cannot be saved starts no scene")
-	await _tap(route._key) # still blocked
+	await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key) # still blocked
 	_check(route._subdual == null and not map.results.visible, "A failed retry changes nothing")
 	_block_writes(route, false)
-	await _tap(route._key)
+	await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 	for i in 60: # the stock death reaction is delayed
 		if route._subdual != null:
 			break
@@ -174,10 +174,10 @@ func _skip_after_reload(moment: float) -> void:
 				break
 			await physics_frame
 		_check(not scene.finished, label + ": still playing when the key is pressed")
-		_key_event(route._key, true)
+		_key_event(InputSettings.current_key(AshCampaignInteract.ACTION) as Key, true)
 		await process_frame
 		await _frames(3)
-		_key_event(route._key, false)
+		_key_event(InputSettings.current_key(AshCampaignInteract.ACTION) as Key, false)
 	await _frames(8)
 	_check(scene.finished and scene.clock < Subdual.LENGTH and map.results.visible, label + ": ends early in Results")
 	var rig: Node = map.camera_rig
@@ -214,7 +214,7 @@ func _cover_holds_the_clock() -> void:
 	cover.get_child(0).set_process(false) # a still picture: it must not load or leave by itself
 	var clock := scene.clock
 	var left: float = route._outro_left
-	await _tap(route._key)
+	await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 	await _frames(40)
 	_check(not scene.finished and is_equal_approx(scene.clock, clock) and is_equal_approx(route._outro_left, left),
 		"A covered view holds the scene (%.2f -> %.2f)" % [clock, scene.clock])
@@ -283,7 +283,7 @@ func _pause_and_focus_loss() -> void:
 	_check(paused and map.pause_menu.is_open(), "Pause opens in the middle of the scene")
 	var clock := scene.clock
 	var left: float = route._outro_left
-	await _tap(route._key)
+	await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 	await _frames(40)
 	_check(not scene.finished and is_equal_approx(scene.clock, clock) and is_equal_approx(route._outro_left, left),
 		"Pause holds the scene and ignores the skip key")
@@ -325,7 +325,7 @@ func _outro_write_fails() -> void:
 		_block_writes(route, true)
 		if moment < Subdual.LENGTH:
 			await _frames(int(moment * 60))
-			await _tap(route._key)
+			await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 		else:
 			for i in 700:
 				if route._blocked:
@@ -335,11 +335,11 @@ func _outro_write_fails() -> void:
 		_check(route._blocked and not scene.finished and not map.finished and route._hint.is_visible_in_tree()
 			and route._hint.text.begins_with("SAVE FAILED"), label + ": the failure is shown and nothing finishes")
 		_check(not scene.captions.visible, label + ": the captions make room for the warning")
-		await _tap(route._key)
+		await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 		await _frames(5)
 		_check(route._blocked and not scene.finished and not map.finished, label + ": a failed retry is safe")
 		_block_writes(route, false)
-		await _tap(route._key)
+		await _tap(InputSettings.current_key(AshCampaignInteract.ACTION) as Key)
 		await _frames(10)
 		_check(scene.finished and map.finished and map.results.visible and not route._blocked, label + ": the retry finishes")
 		_check(map.player.process_mode == Node.PROCESS_MODE_INHERIT and map.camera_rig.process_mode == Node.PROCESS_MODE_INHERIT

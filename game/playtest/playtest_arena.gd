@@ -266,6 +266,7 @@ func _ready() -> void:
 	ready_ok = true
 	_wave_timer = 0.5
 	if _campaign_route != null:
+		_campaign_route.arm_interaction()
 		_campaign_route.start()
 	elif training and PlaytestSession.tutorial:
 		tutorial = AshTutorialDirector.new()

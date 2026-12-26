@@ -5,6 +5,11 @@ extends RefCounted
 
 var _interaction: AshCampaignInteract = AshCampaignInteract.new()
 
+## HUD and Pause both reapply saved controls during arena setup. Sample the final
+## binding before the first live tick so a fresh scene_changed press is accepted.
+func arm_interaction() -> void:
+	_interaction = AshCampaignInteract.new()
+
 ## A campaign arena runs no wave runner: this only replaces the Lab encounter.
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	return AshEncounterDef.new()

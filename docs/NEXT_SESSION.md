@@ -1,5 +1,25 @@
 # Tiếp quản phiên sau
 
+## Part I · PR #106 · 26/12/2026
+
+**HOLD** trên [codex/part1-repair](https://github.com/rua-den/ash-requiem/pull/106). Đọc [DOT_PROMPT.md](../DOT_PROMPT.md) để nhận việc và [19 ticket](campaign/endgame-r01/OC_CRITICAL_PLAYTEST.md) để đối chiếu cách tái hiện. Các mục S3 trở xuống là lịch sử. Nguồn đủ Part I từ c4e85fb, main ở 1a4c18a khi tiếp nhận. Không ghép chồng PR #105 hoặc đổi nền VI. Không tự nhận duyệt mỹ thuật.
+
+| Người phụ trách lượt Codex | Phạm vi đã sửa | Bằng chứng cần kiểm lại trên HEAD |
+|---|---|---|
+| OC | 01, 04, 10, 16 · giữ focus trong màn hình, đọc hồi sinh Kagari, ưu tiên bánh xe, về Campaign, ẩn Skip cuối phim | throne_chooser, throne_epilogue, veyr_memory, cold complete và ảnh Replay |
+| Gameplay | 02 · G / D-pad xuống cho thế giới, không dùng Jump, giữ phím combat khi đổi cấu hình | campaign_interact, input_conflict, veyr_seal_scene và hành trình sạch |
+| Visual | 03 · hiệu ứng, sát thương thực, Style, âm thanh theo từng đòn hợp lệ và thanh HP chung Nocthar | campaign_boss_contact, nocthar_rules, azrakar_rules, throne_course |
+| OC | 08, 09, 18 · đếm bài bỏ qua, Reset key bindings, ẩn ô vũ khí thừa trong truyện | tutorial, hud_hints, kiểm tra lưu cấu hình và ảnh |
+| QA | Phát hiện xung đột phím với Lab, Gameplay đã sửa. Advisor hỗ trợ ưu tiên. | Chạy lại khi tích hợp, không lấy số pass cũ để đóng ticket |
+
+Đợt tiếp theo ưu tiên xác nhận 01–04, sau đó 05 camera A4, 07 trạng thái Kagari, 13 mục tiêu cũ và 14 tư thế. 06 vẫn chờ chủ dự án duyệt. Đợt C còn 11, 12, 15, 17, 19 cùng các chứng cứ còn thiếu ở bảng trên. Chưa thử tay cầm vật lý, Windows, âm thanh nghe thật hoặc FPS phần cứng. Chưa xác minh quota 5h. Dot chỉ nhận lượt khi chủ dự án chuyển giao và không còn người ghi trùng file.
+
+### Bằng chứng và cách nhận lượt
+
+- 20 smoke riêng biệt đã qua trong các lượt sửa trên Linux Godot 4.8. Lỗi giữ phím sau F1, phím tấn công trùng G hoặc D-pad xuống, bấm Enter trước layout và chuyển cảnh nhận ấn ở giây 0 đều có regression. Đọc kết quả CI trên đúng HEAD của PR #106 trước khi đóng.
+- [Lượt chơi c5c09645](https://github.com/rua-den/ash-requiem/actions/runs/51960595071) đạt FINAL_VERIFIED từ HOME trống, đủ tám ấn, rút quân thủ công, xem đủ năm cảnh, mở lại đúng nút Replay và giữ nguyên 9 file. Hai ảnh 720p và 1080p đều thấy nút. Sau đó đã sửa đọc phím ở frame đầu khi tải lại Veyr. Kiểm tra lại SHA mới trong receipt.json trên nhánh qa/part1-repair-checks, không merge nhánh QA. Sáu lỗi import texture phụ cũ của Quaternius vẫn còn.
+- Khi nhận lượt, chạy git fetch và xác nhận nhánh, SHA, người giữ việc, PR cùng kết quả mới nhất. Chạy các lệnh trong DOT_PROMPT.md. Nếu CI lỗi thì sửa lỗi trước Wave B. Ghi rõ bằng chứng của từng SHA. Đừng dùng save thật.
+
 ## S3 · 0.8.6 · 26/12/2026
 
 - Nền là `main` tại `c78a3541`. Chương III dùng trạng thái lệnh thực của Kagari. Tại 10e, bấm lệnh lần đầu để tạo vùng rồi chọn địch và bấm lại khi Pull sáng. Mục tiêu bị chặn không làm mất lượt.

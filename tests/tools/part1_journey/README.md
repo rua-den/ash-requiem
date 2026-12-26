@@ -1,5 +1,8 @@
 # Part I from an empty save
 
+**Campaign interaction update.** World inspections and the King's order use G on a fresh profile. Enter still activates menu controls. The runner verifies each original QA archive and member before adapting only the listed world gestures in memory. The independent archive remains intact. The derived scripts must match the separate hashes in `world_interact_sha256`. At the final cold launch Campaign must already have focus, then the chooser must reveal and focus the duel Replay without modifying any save.
+
+
 [What has actually cleared, with immutable traces](JOURNEY_INDEX.md) · [single-build acceptance command](#single-revision-final-acceptance). A clear across compatible stages is kept separate from a fresh run on one frozen Git revision.
 
 ## Veyr: title to a retained first seal
