@@ -53,6 +53,15 @@ func _run() -> void:
 	_check(_active_count() == 0 and not _presenter.is_processing(), "bursts fade and stop processing")
 
 	_player.emit_signal("aerial_event", &"slam_land", {"hits": 1, "position": _player.motor.global_position})
+	_check(_active_count() == 1, "one burst is active before pause")
+	paused = true
+	await process_frame
+	await process_frame
+	paused = false
+	_check(_active_count() == 0 and not _presenter.is_processing(), "pause clears effects before resume")
+	await physics_frame
+	_player.emit_signal("aerial_event", &"slam_land", {"hits": 1, "position": _player.motor.global_position})
+	_check(_active_count() == 1, "the pool can be reused after resume")
 	_player.emit_signal("died")
 	_check(_active_count() == 0 and not _presenter.is_processing(), "death clears all visible slots")
 	await _close_arena()

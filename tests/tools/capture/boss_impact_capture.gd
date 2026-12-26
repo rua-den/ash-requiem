@@ -134,10 +134,19 @@ func _morthis_impact() -> void:
 	await _shot("08_morthis_ripple")
 	await _wait(16)
 	await _shot("09_morthis_fade")
-	var held: Node3D = boss.strung_bodies()[0]
+	var targets: Array = boss.strung_bodies().filter(func(body: Node) -> bool: return not body.uncuttable)
+	if targets.is_empty():
+		push_error("No cuttable string in view")
+		_failed = true
+		return
+	var held: Node3D = targets[0]
 	_go(held.global_position + Vector3.BACK * 2.25)
 	_arena.camera_rig.reset_pose()
 	await _wait(15)
 	held.receiver.apply_damage({"damage": 999.0, "style_event": "issen_true"})
 	await _wait(3)
+	if not held.is_dead() or float(held.get_node("Thread").get("_snap")) < 0.0:
+		push_error("Expected cut string recoil")
+		_failed = true
+		return
 	await _shot("10_morthis_thread_cut")
