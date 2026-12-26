@@ -272,6 +272,15 @@ func _place_weapons() -> void:
 ## Reuse the blade ribbon sampler on the solved outer whip links. Only the boss's two release poses feed it.
 class WhipWake extends SwordTrail:
 	const GOLD := Color("#D39D55")
+	var _pose_seconds: float = 0.0
+
+	# Keep history in the same time domain as the boss pose, including slow motion and fixed-fps capture.
+	func _process(delta: float) -> void:
+		_pose_seconds += delta
+		super._process(delta)
+
+	func _sample_seconds() -> float:
+		return _pose_seconds
 
 	func _ready() -> void:
 		super._ready()

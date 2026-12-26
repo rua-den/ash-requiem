@@ -200,15 +200,18 @@ func _push_sample(bases: Array[Vector3], tips: Array[Vector3], times: Array[floa
 		return
 	bases.push_front(base_pos)
 	tips.push_front(tip_pos)
-	times.push_front(Time.get_ticks_usec() / 1000000.0)
+	times.push_front(_sample_seconds())
 	if bases.size() > MAX_SAMPLES:
 		bases.pop_back()
 		tips.pop_back()
 		times.pop_back()
 
+func _sample_seconds() -> float:
+	return Time.get_ticks_usec() / 1000000.0
+
 ## Drops samples older than MAX_SAMPLE_AGE (oldest are at the back).
 func _expire(bases: Array[Vector3], tips: Array[Vector3], times: Array[float]) -> void:
-	var now := Time.get_ticks_usec() / 1000000.0
+	var now := _sample_seconds()
 	while not times.is_empty() and now - times[times.size() - 1] > MAX_SAMPLE_AGE:
 		bases.pop_back()
 		tips.pop_back()

@@ -130,9 +130,11 @@ func _answers(attack: StringName) -> void:
 			_check(_boss.tells._ripple != null and _boss.tells._ripple.visible and not _boss.tells._root.visible,
 				"the brief bell aftermath follows the strike fill")
 		await _frames(16)
-		if attack == AshMorthis.TOLL:
-			_check(_boss.tells._ripple == null, "the bell ripple has expired")
 		_key(KEY_L, false)
+		if attack == AshMorthis.TOLL:
+			# Dodge slow motion stretches the 0.18 s game-time fade across more physics frames.
+			await _until(func() -> bool: return _boss.tells._ripple == null, 30)
+			_check(_boss.tells._ripple == null, "the bell ripple has expired (%s)" % answer)
 		if answer == "none":
 			var damage: float = {AshMorthis.FINGER: 14.0, AshMorthis.TOLL: 18.0, AshMorthis.TUG: 16.0}[attack]
 			_check(is_equal_approx(health - _player.health, damage), "%s unanswered deals %.0f (%.0f)" % [attack, damage, health - _player.health])
