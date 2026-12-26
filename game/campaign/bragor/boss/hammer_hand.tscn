@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/elite.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/bragor/boss/bragor.gd" id="2"]
+[ext_resource type="Script" path="res://game/campaign/veyr/logic/armored_receiver.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/baked/hammer.scn" id="4"]
+
+[node name="HammerHand" instance=ExtResource("1")]
+script = ExtResource("2")
+smith_name = "HAMMER HAND"
+starting_plates = 1
+is_lord = false
+
+[node name="Model" parent="Body" index="0"]
+model = ExtResource("4")
+model_scale = 1.35
+tint = Color(0.86, 0.63, 0.5, 1)
+rim_color = Color(1, 0.45, 0.16, 1)
+rim_strength = 0.85
+eye_color = Color(1, 0.45, 0.1, 1)
+
+[node name="HitReceiver" parent="." index="2"]
+script = ExtResource("3")
+max_health = 45.0

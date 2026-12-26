@@ -1,0 +1,262 @@
+extends "res://game/campaign/campaign_route.gd"
+## Physical forge gates and bodies are transient. Only genuine accepted deaths commit room
+## progress, and only Bragor's dedicated subdued signal may enter the Seal IV transaction.
+const Floor := preload("res://game/campaign/bragor/route/foundry_floor.gd")
+const Companion := preload("res://game/campaign/bragor/route/forge_companion.gd")
+const Run := preload("res://game/campaign/bragor/logic/run.gd")
+const Boss := preload("res://game/campaign/bragor/boss/bragor.gd")
+const BOSS := preload("res://game/campaign/bragor/boss/bragor.tscn")
+const GRUNT := preload("res://game/enemy/grunt.tscn")
+const HAMMER := preload("res://game/campaign/bragor/boss/hammer_hand.tscn")
+const RIVETER_SCRIPT := preload("res://game/campaign/bragor/boss/riveter.gd")
+const RIVETER := preload("res://game/campaign/bragor/boss/riveter.tscn")
+const FOES := [[GRUNT, HAMMER], [HAMMER, RIVETER]]
+const Story := preload("res://game/campaign/bragor/story/bragor_story.gd")
+const REACH := 3.2
+const CHAIN_REACH := 8.0
+const Passage := preload("res://game/campaign/veyr/passage.gd")
+
+var run: Run
+var layout := Floor.new()
+var companion := Companion.new()
+var boss: Boss
+var hammer_hand: Boss
+var subs := AshCampaignSubtitles.new()
+var _arena: Node3D
+var _active := -1
+var _living: Dictionary = {}
+var _pending: Array[Node] = []
+var _retry := 0.0
+var _end := -1.0
+var _ending_up := false
+var _anvil_label: Label3D
+var _objective: Label
+
+func _init(arena: Node3D, _stage: int) -> void:
+	_arena = arena
+	run = BragorChapter.for_map()
+
+func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
+	var enc := AshEncounterDef.new()
+	enc.id = BragorChapter.ID
+	return enc
+
+func build_art() -> void:
+	layout.name = "ColdFoundry"
+	_arena.add_child(layout)
+	layout.build()
+	layout.refresh(run.rooms, run.mark_seen)
+	_anvil_label = Passage.label_at(layout, "SCARRED ANVIL", Floor.ANVIL_PROP + Vector3(-0.4,1.75,-0.15))
+	_anvil_label.hide()
+
+func place_player(motor: CharacterBody3D) -> Vector3:
+	motor.global_position = Floor.CHECKPOINTS[run.rooms] + Vector3.UP * (AshPlayerAerial.STAND_HEIGHT + 0.01)
+	motor.reset_physics_interpolation()
+	return motor.global_position
+
+func start() -> void:
+	_arena.add_child(subs)
+	subs.avoid(_arena.player.motor)
+	subs.hold = func() -> bool: return is_instance_valid(boss) and boss.state in [AshGrunt.State.WINDUP, AshGrunt.State.ACTIVE]
+	var foot: Vector3 = _arena.player.motor.global_position
+	companion.bind_forge(_arena, foot + Vector3(1.2,-AshPlayerAerial.STAND_HEIGHT,1.0))
+	_arena.souls.offer_to(companion)
+	_objective = Label.new()
+	_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective.add_theme_font_size_override("font_size", 18)
+	_objective.add_theme_constant_override("outline_size", 7)
+	_arena.hud.add_child(_objective)
+	_objective.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_objective.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_objective.offset_top = 74
+	if run.chapter_complete:
+		_end = 0.4
+	elif run.rooms == 0:
+		_say(&"entry")
+		_arena.hud.flash("IV   /   THE COLD FOUNDRY", 1.8)
+	else:
+		_arena.hud.flash("CHECKPOINT   /   " + Run.checkpoint_name(run.local_checkpoint()).to_upper(), 1.6)
+
+func advance(delta: float) -> void:
+	if _ending_up:
+		return
+	companion.step(delta)
+	if _end >= 0:
+		_end -= delta
+		if _end <= 0:
+			_show_ending()
+		return
+	var foot: Vector3 = _arena.player.motor.global_position
+	if not _pending.is_empty() or (is_instance_valid(boss) and boss.yielded):
+		_retry -= delta
+		if _retry <= 0.0:
+			_retry = 1.0
+			for body: Node in _pending.duplicate():
+				_arena._on_grunt_died(body)
+			if is_instance_valid(boss) and boss.yielded:
+				_accept_yield(boss)
+		_objective.text = "SAVE FAILED   /   RETRYING"
+		return
+	if companion.take_press() and not _arena.player.is_dead():
+		var chain_owner := boss if is_instance_valid(boss) else hammer_hand
+		if is_instance_valid(chain_owner) and not chain_owner.is_dead() and foot.distance_to(chain_owner.global_position) < CHAIN_REACH and chain_owner.catch_chain():
+			companion.tug_pinned_chain(chain_owner.chain)
+			_arena.hud.flash("HAMMER CHAIN HELD   /   STRIKE THE SEAM", 1.0)
+		elif is_instance_valid(chain_owner) and not chain_owner.is_dead() and chain_owner.state == AshGrunt.State.WINDUP and foot.distance_to(chain_owner.global_position) < CHAIN_REACH:
+			_arena.hud.flash("NO LOOSE CHAIN   /   WAIT FOR THE HAMMER FAN", 0.75)
+		else:
+			companion.command()
+	if _active < 0 and run.rooms < 2 and foot.z <= Floor.TRIGGERS[run.rooms]:
+		_enter_room(run.rooms)
+	if _active < 0 and run.rooms == 2 and not run.mark_seen and foot.distance_to(Floor.ANVIL) < REACH:
+		_anvil_label.show()
+		if Input.is_action_just_pressed("ui_accept"):
+			if run.inspect_mark():
+				_say(&"anvil")
+				layout.refresh(run.rooms, true)
+				_anvil_label.hide()
+			else:
+				_arena.hud.flash("COULD NOT SAVE THE MARK   /   INSPECT AGAIN", 1.5)
+	else:
+		_anvil_label.hide()
+	if _active < 0 and run.mark_seen and foot.z <= Floor.TRIGGERS[2]:
+		_enter_room(2)
+	_update_objective(foot)
+
+func _update_objective(foot: Vector3) -> void:
+	if run.rooms < 2:
+		if run.rooms == 0:
+			var keys: Array[String] = AshTutorialKeys.shown(&"character_ability")
+			_objective.text = "Bait the hammer onto brass; step out, or %s tug the chain" % (keys[0] + keys[1])
+		else:
+			_objective.text = "Stop the riveter before he closes the seam"
+	elif not run.mark_seen:
+		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "ACCEPT   ·   Inspect the mark"
+	elif not is_instance_valid(boss):
+		_objective.text = "Pass the grate   ·   Meet the smith"
+	elif boss.plates_left == 0:
+		_objective.text = "The shell is gone   ·   Subdue Bragor"
+	elif boss.chain_available():
+		_objective.text = "CHAIN LOOSE   ·   Kagari can catch the hammer now"
+	elif boss.seam_open():
+		_objective.text = "OPEN SEAM   ·   Heavy, or three quick hits"
+	else:
+		var keys: Array[String] = AshTutorialKeys.shown(&"character_ability")
+		_objective.text = "Read the hammer   ·   %s tug chain on wind-up" % (keys[0] + keys[1])
+
+func _enter_room(room: int) -> void:
+	_active = room
+	_arena.wave = room + 1
+	_arena.player.begin_wave()
+	_arena.souls.begin_wave()
+	_arena.director.reset()
+	_arena.director.max_attackers = 1 if room != 1 else 2
+	if room < 2:
+		for i: int in Run.ACTORS[room].size():
+			var at: Vector3 = Floor.SPAWNS[room][i]
+			var body: Node = _arena._spawn_grunt(FOES[room][i], at)
+			body.set_meta(&"veyr_ground", at.y)
+			body.set_meta(&"forge_home", at)
+			_living[body] = Run.ACTORS[room][i]
+			if body is Boss:
+				hammer_hand = body
+				_wire_anvil(hammer_hand, room)
+			elif body.get_script() == RIVETER_SCRIPT:
+				body.set("smith", hammer_hand)
+	else:
+		boss = _arena._spawn_grunt(BOSS, Floor.BOSS_HOME) as Boss
+		boss.set_meta(&"veyr_ground", 0.0)
+		boss.set_meta(&"forge_home", Floor.BOSS_HOME)
+		_wire_anvil(boss, room)
+		boss.subdued.connect(_accept_yield)
+		boss.plate_broken.connect(_on_plate)
+		subs.avoid(boss)
+
+func _wire_anvil(smith: Boss, room: int) -> void:
+	smith.anvil_point = Floor.STRIKE_ANVILS[room]
+	smith.hammer_pinned.connect(func() -> void: _arena.hud.flash("ANVIL CAUGHT THE HAMMER   /   PUNISH", 1.1))
+
+func _on_plate(remaining: int) -> void:
+	_arena.hud.flash("PLATE SHED   /   %d REMAIN" % remaining, 1.0)
+	if remaining == 2:
+		_say(&"first_plate")
+	elif remaining == 0:
+		_say(&"last_plate")
+
+func note_death(body: Node) -> Dictionary:
+	var refused := {"accepted": false, "soul_awarded": false}
+	if not _living.has(body) or not body.is_dead() or _active not in [0,1]:
+		return refused
+	var id: String = _living[body]
+	var credit := not run.credited.has(id)
+	var last := _living.size() == 1
+	if not run.accept_actor(_active, id, last):
+		body.set_physics_process(false)
+		if not _pending.has(body):
+			_pending.append(body)
+		return refused
+	_living.erase(body)
+	_pending.erase(body)
+	body.set_physics_process(true)
+	if last:
+		hammer_hand = null
+		_active = -1
+		layout.refresh(run.rooms, run.mark_seen)
+		_arena.hud.flash("CHECKPOINT   /   " + Run.checkpoint_name(run.local_checkpoint()).to_upper(), 1.6)
+		if _arena.logger != null:
+			_arena.logger.log_checkpoint(run.local_checkpoint())
+	return {"accepted": true, "soul_awarded": credit}
+
+func _accept_yield(body: Node3D) -> void:
+	if body != boss or not boss.yielded or run.chapter_complete:
+		return
+	if not run.subdue():
+		return
+	_arena.selector.note_target_defeated(boss.stable_id)
+	_arena.grunts.erase(boss)
+	_arena._refresh_candidates()
+	_objective.hide()
+	subs.clear()
+	_end = 0.9
+
+func _say(beat: StringName) -> void:
+	for line: Dictionary in Story.lines(beat):
+		subs.say(line.speaker, line.text, 2.2)
+
+func _show_ending() -> void:
+	_ending_up = true
+	if not run.ending_pending:
+		_arena._on_encounter_completed()
+		return
+	subs.clear()
+	var layer := CanvasLayer.new()
+	layer.name = "Ending"
+	layer.layer = 90
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	_arena.add_child(layer)
+	var scene := (load(BragorChapter.ENDING) as PackedScene).instantiate()
+	_arena.get_tree().paused = true
+	layer.add_child(scene)
+	scene.connect("finished", func() -> void:
+		_arena.get_tree().paused = false
+		layer.queue_free()
+		_arena._on_encounter_completed())
+
+func cleared() -> bool:
+	return run.chapter_complete
+
+func unique_kills() -> int:
+	return run.credited.size()
+
+func local_checkpoint() -> String:
+	return run.local_checkpoint()
+
+func recover_fall(body: Node3D) -> void:
+	body.global_position = body.get_meta(&"forge_home", Floor.BOSS_HOME)
+	body.set_meta(&"veyr_ground", 0.0)
+	body.reset_physics_interpolation()
+
+func include_earlier_maps(summary: Dictionary) -> void:
+	if summary.get("outcome") == "DEFEAT":
+		summary["defeat_tip"] = "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."

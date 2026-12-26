@@ -42,8 +42,8 @@ const BOUNDARY_THICKNESS := 1.0
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 ## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
-## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis's.
-@export_range(0, 5) var campaign_stage := 0
+## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis, 6 the Foundry.
+@export_range(0, 6) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 
 var player: Node3D
@@ -252,6 +252,7 @@ func _ready() -> void:
 	results.retry_requested.connect(restart)
 	results.garden_requested.connect(_continue_to_garden)
 	results.morthis_requested.connect(_continue_to_morthis)
+	results.bragor_requested.connect(_continue_to_foundry)
 	add_child(results)
 	if encounter != null and _campaign_route == null:
 		runner = AshEncounterRunner.new(encounter)
@@ -575,7 +576,7 @@ func _replay_or_restart() -> void:
 			CampaignBook.start(get_tree())
 		else:
 			hud.flash("SAVE FAILED  /  TRY REPLAY AGAIN", 3.0)
-			if CampaignBook.in_garden() or CampaignBook.in_morthis():
+			if CampaignBook.in_garden() or CampaignBook.in_morthis() or CampaignBook.in_bragor():
 				results.show_notice("SAVE FAILED  /  TRY REPLAY AGAIN")
 	else:
 		restart()
@@ -600,6 +601,19 @@ func _continue_to_morthis() -> void:
 		results.show_notice("MORTHIS SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
 		return
 	CampaignBook.chapter = MorthisChapter.ID
+	CampaignBook.start(get_tree())
+
+## Results never create a chapter save unless its predecessor's ending actually released it.
+func _continue_to_foundry() -> void:
+	if not CampaignBook.bragor_available():
+		return
+	var error := BragorChapter.resume()
+	if error != OK:
+		results.show_notice("FOUNDRY SAVE ERROR (%s)  /  TRY AGAIN OR RETURN TO THE MENU" % error_string(error))
+		return
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	CampaignBook.chapter = BragorChapter.ID
 	CampaignBook.start(get_tree())
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.

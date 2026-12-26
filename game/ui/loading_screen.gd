@@ -88,6 +88,17 @@ func _build() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var foundry := PlaytestSession.is_campaign() and CampaignBook.in_bragor()
+	if foundry:
+		var plate := TextureRect.new()
+		plate.name = "FoundryArrival"
+		plate.texture = load("res://game/campaign/bragor/art/arrival.webp") as Texture2D
+		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		plate.modulate = Color(0.38, 0.38, 0.40)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		backdrop.add_child(plate)
+		plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.anchor_left = 0.3
@@ -103,7 +114,7 @@ func _build() -> void:
 	column.add_child(head)
 	head.add_child(AshIcon.make(&"flame", 18.0, AshUiTheme.EMBER))
 	var title := Label.new()
-	title.text = "L O A D I N G"
+	title.text = "IV   /   THE COLD FOUNDRY" if foundry else "L O A D I N G"
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", AshUiTheme.EMBER)
 	head.add_child(title)
@@ -115,7 +126,9 @@ func _build() -> void:
 	_bar.add_theme_stylebox_override("fill", AshUiTheme.style(AshUiTheme.EMBER, AshUiTheme.EMBER, 0, 0))
 	column.add_child(_bar)
 	var hint := Label.new()
-	hint.text = HINTS[randi() % HINTS.size()]
+	hint.text = "Watch the riveter. He can close a loose seam, but not replace a broken plate." if foundry else HINTS[randi() % HINTS.size()]
+	if foundry:
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.add_theme_color_override("font_color", AshUiTheme.MUTED)
 	column.add_child(hint)
