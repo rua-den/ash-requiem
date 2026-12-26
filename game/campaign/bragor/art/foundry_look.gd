@@ -1,6 +1,7 @@
 extends RefCounted
 ## The cold approach, the working ovens, and the cooling steel. The route owns every floor, collision and prompt.
 ## Geometry is batched once, with tall silhouettes beyond the far rail (the combat camera looks from +X,+Z).
+const Surface := preload("res://game/campaign/bragor/art/forge_surface.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MODULE := "res://game/campaign/veyr/terrain/modules/"
 const STACK := preload(MODULE + "furnace_stack.glb")
@@ -31,6 +32,7 @@ static func dress(layout: Node3D) -> void:
 			if child is MeshInstance3D:
 				var paving := ShaderMaterial.new()
 				paving.shader = FLOOR
+				paving.set_shader_parameter("grain_map", Surface.grain())
 				(child as MeshInstance3D).material_override = paving
 	var batch := Batch.new()
 	batch.box(&"stone", Vector3(0, -1.49, -24.5), Vector3(53, 0.65, 86), SLAG)
@@ -65,10 +67,8 @@ static func dress(layout: Node3D) -> void:
 			batch.box(&"stone", Vector3(x, 0.013, z), Vector3(0.30, 0.012, 0.82), BANDING)
 			batch.box(&"stone", Vector3(x, 0.023, z + 0.22), Vector3(0.33, 0.009, 0.065), ASH)
 	_anvil(batch, Vector3(-1.6, 0, -32.4))
-	var surface := StandardMaterial3D.new()
-	surface.vertex_color_use_as_albedo = true
-	surface.vertex_color_is_srgb = true
-	surface.roughness = 0.82
+	_workbenches(batch)
+	var surface := Surface.hammered()
 	var coals := StandardMaterial3D.new()
 	coals.vertex_color_use_as_albedo = true
 	coals.vertex_color_is_srgb = true
@@ -133,7 +133,7 @@ static func _light(art: Node3D) -> void:
 	environment.background_color = Color("292732")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("c5c8d7")
-	environment.ambient_light_energy = 0.76
+	environment.ambient_light_energy = 0.61
 	var world := WorldEnvironment.new()
 	world.name = "FoundryAir"
 	world.environment = environment
@@ -142,8 +142,29 @@ static func _light(art: Node3D) -> void:
 	key.name = "LightFromVents"
 	key.rotation_degrees = Vector3(-53, 27, 0)
 	key.light_color = Color("ffe2bf")
-	key.light_energy = 1.05
+	key.light_energy = 0.95
 	key.shadow_enabled = AshEnvQuality.level() != AshEnvQuality.LOW
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 46.0
 	art.add_child(key)
+
+## The offset blocking solids are workbenches, not plain grey walls. All details stay within their footprints.
+static func _workbenches(batch: Batch) -> void:
+	for spec: Vector3 in [Vector3(5.3, 1.30, -13.8), Vector3(-5.3, 1.30, -28.5)]:
+		var quench := spec.x < 0.0
+		batch.box(&"stone", spec + Vector3.UP * 0.022, Vector3(5.39, 0.045, 3.39), IRON)
+		for z: float in [-1.62, 1.62]:
+			batch.box(&"stone", spec + Vector3(0, 0.03, z), Vector3(5.39, 0.13, 0.15), BANDING)
+			batch.box(&"stone", spec + Vector3(0, -0.62, z * 1.05), Vector3(5.39, 0.11, 0.10), IRON)
+		for x: float in [-2.58, 2.58]:
+			batch.box(&"stone", spec + Vector3(x, 0.045, 0), Vector3(0.19, 0.13, 3.36), STONE)
+			for z: float in [-1.55, 0.0, 1.55]:
+				batch.limb(&"stone", spec + Vector3(x,0.10,z), spec + Vector3(x,0.14,z), 0.085, 0.074, COLD, 6)
+		for i: int in 8:
+			batch.box(&"stone", spec + Vector3(-2.05 + i * 0.57, 0.065, 0), Vector3(0.15,0.09,2.68),
+				BANDING.darkened(0.28) if quench else COLD.darkened(0.34))
+		if quench:
+			batch.box(&"stone", spec + Vector3(0.22, 0.137, 0.46), Vector3(3.2,0.08,0.30), COLD, -0.12)
+		else:
+			for z: float in [-0.60, 0.60]:
+				batch.box(&"stone", spec + Vector3(-0.20, 0.18, z), Vector3(3.12,0.21,0.49), BANDING.darkened(0.22), -0.06)

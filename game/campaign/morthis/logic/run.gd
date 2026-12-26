@@ -11,6 +11,7 @@ const REVISION := "Morthis R01"
 const SECTION := "morthis"
 const SEAL_III := "Morthis.Seal.III"
 const ENDING_ACK := "Morthis.Ending.Acknowledged"
+const ENDING_DEFERRED := "Morthis.Ending.Deferred"
 const FIRST_MAP := 5
 
 var run_id: String = ""
@@ -83,10 +84,10 @@ func start_new() -> bool:
 	if _blocked == ERR_UNCONFIGURED:
 		load_save()
 	var before: Dictionary = _snapshot()
-	# Legacy saves lack this optional entitlement. Their completed, nonpending
-	# ending is equivalent proof; preserve it before replay clears local progress.
-	if chapter_complete and not ending_pending and has_entitlement(SEAL_III):
-		_entitlements[ENDING_ACK] = true
+	# Explicit Replay during an unacknowledged first ending is not a skip/watch.
+	# Remember that distinction before Replay resets its pending flag.
+	if ending_pending and not has_entitlement(ENDING_ACK):
+		_entitlements[ENDING_DEFERRED] = true
 	run_id = _new_run_id()
 	current_map = FIRST_MAP
 	chapter_complete = false
@@ -250,6 +251,7 @@ func finish_ending() -> bool:
 	var before: Dictionary = _snapshot()
 	ending_pending = false
 	_entitlements[ENDING_ACK] = true
+	_entitlements.erase(ENDING_DEFERRED)
 	return _commit(before)
 
 func has_entitlement(id: String) -> bool:
@@ -292,6 +294,11 @@ func _restore(state: Dictionary) -> void:
 	_entitlements.assign(state["entitlements"])
 
 func _commit(before: Dictionary) -> bool:
+	# 0.8.6 retained the exact seal but had no separate acknowledgement flag.
+	# A valid, nonpending old record may be mid-replay. Promote only alongside
+	# this *already requested* write, never during a peek used by the next chapter.
+	if before.entitlements.has(SEAL_III) and not before.ending_pending and not before.entitlements.has(ENDING_DEFERRED):
+		_entitlements[ENDING_ACK] = true
 	save_error = _blocked if _blocked != OK else _store.write(_snapshot())
 	if save_error != OK:
 		_restore(before)
@@ -312,7 +319,7 @@ func _valid_snapshot(state: Dictionary) -> bool:
 			return false
 	if state["run_id"].is_empty() or state["map"] not in EncounterData.MAPS:
 		return false
-	var rewards: Array = [SEAL_III, ENDING_ACK]
+	var rewards: Array = [SEAL_III, ENDING_ACK, ENDING_DEFERRED]
 	for chest: Dictionary in DATA.chests.values():
 		rewards.append(chest["reward"])
 	var gates: Dictionary = state["gates"]
@@ -347,6 +354,8 @@ func _valid_progress(state: Dictionary) -> bool:
 	for id: String in state["opened_chests"]:
 		if not DATA.met(DATA.chests[id], cleared) or not entitlements.has(DATA.chests[id]["reward"]):
 			return false
+	if entitlements.has(ENDING_DEFERRED) and (entitlements.has(ENDING_ACK) or not entitlements.has(SEAL_III)):
+		return false
 	if entitlements.has(ENDING_ACK) and not entitlements.has(SEAL_III):
 		return false
 	var complete: bool = state["chapter_complete"]

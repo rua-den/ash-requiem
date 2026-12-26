@@ -1,6 +1,7 @@
 extends RefCounted
 ## Three detachable riveted bell skirts over the *live* hammer rig; the existing hands, hammer, gait, hit cues
 ## and bar stay attached. Simulation calls plates/opening with outcomes. The costume has no timer or hit logic.
+const Surface := preload("res://game/campaign/bragor/art/forge_surface.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const CACHE := &"bragor_costume"
 const IRON := Color("494955")
@@ -14,9 +15,9 @@ const SLICES := 24
 # Bottom to top: the presentation loses the shoulder shell first, then ribs, then the long lower skirt.
 # Bone, top/hem relative to the bone, crown/hem radii, fore-aft compression.
 const TIERS: Array[Array] = [
-	[&"pelvis", 0.19, -0.35, 0.32, 0.51, 0.79],
-	[&"spine_02", 0.18, -0.16, 0.33, 0.48, 0.81],
-	[&"spine_03", 0.21, -0.10, 0.20, 0.53, 0.78],
+	[&"pelvis", 0.19, -0.34, 0.23, 0.38, 0.71],
+	[&"spine_02", 0.20, -0.16, 0.22, 0.35, 0.75],
+	[&"spine_03", 0.23, -0.11, 0.14, 0.40, 0.70],
 ]
 
 static func dress(body: Node3D) -> void:
@@ -27,11 +28,7 @@ static func dress(body: Node3D) -> void:
 		push_error("Bragor needs his rigged native hammer model before dress().")
 		return
 	var skeleton := model.skeleton
-	var surface := StandardMaterial3D.new()
-	surface.vertex_color_use_as_albedo = true
-	surface.vertex_color_is_srgb = true
-	surface.metallic = 0.30
-	surface.roughness = 0.68
+	var surface := Surface.hammered(2.4)
 	var hot := StandardMaterial3D.new()
 	hot.vertex_color_use_as_albedo = true
 	hot.vertex_color_is_srgb = true
@@ -59,9 +56,14 @@ static func dress(body: Node3D) -> void:
 		for pin: int in 6:
 			var a := pin * TAU / 6.0
 			var dir := Vector3(sin(a), 0, cos(a) * depth)
-			accents.limb(&"glow", dir * (radius - 0.020) + Vector3.UP * (hem - 0.043),
-				dir * (radius + 0.045) + Vector3.UP * (hem + 0.068), 0.029, 0.017, LIGHT, 5)
-			accents.box(&"glow", dir * radius + Vector3.UP * (hem - 0.020), Vector3(0.090, 0.046, 0.040), JOINT, a)
+			var lip := dir * (radius + 0.045)
+			var side := Vector3(cos(a), 0, -sin(a)) * 0.060
+			var tip := lip + dir * 0.054 + Vector3.UP * (hem - 0.035)
+			# A broken double clasp, not a tinted outline: from either side the two pale jaws point inward.
+			for sign_value: float in [-1.0,1.0]:
+				accents.limb(&"glow", lip + side * sign_value + Vector3.UP * (hem + 0.084),
+					tip + side * sign_value * 0.28, 0.030, 0.018, LIGHT, 6)
+			accents.box(&"glow", lip + Vector3.UP * (hem + 0.035), Vector3(0.17,0.053,0.047), JOINT, a)
 		accents.commit(joint, {&"glow": hot})
 		joint.hide()
 		layers.append(layer)
@@ -94,7 +96,7 @@ static func opening(body: Node3D, open: bool) -> void:
 	for i: int in TIERS.size():
 		var expose: bool = costume.open and i == int(costume.remaining) - 1
 		var layer := costume.layers[i] as Node3D
-		layer.position.y = 0.095 if expose else 0.0
+		layer.position.y = 0.13 if expose else 0.0
 		layer.scale = Vector3(1.075, 1.0, 1.075) if expose else Vector3.ONE
 		(costume.joints[i] as Node3D).visible = expose
 
@@ -117,8 +119,8 @@ static func _layer(root: Node3D, metal: Material, top: float, hem: float, r0: fl
 		var b: float = TAU * (i + 1) / SLICES
 		var da := Vector3(sin(a), 0, cos(a) * depth)
 		var db := Vector3(sin(b), 0, cos(b) * depth)
-		var scallop_a := 0.034 * cos(4 * a + tier * 0.3)
-		var scallop_b := 0.034 * cos(4 * b + tier * 0.3)
+		var scallop_a := 0.054 * cos(4 * a + tier * 0.3)
+		var scallop_b := 0.054 * cos(4 * b + tier * 0.3)
 		var t0 := da * r0 + Vector3.UP * top
 		var t1 := db * r0 + Vector3.UP * top
 		var m0 := da * lerpf(r0, r1, 0.73) + Vector3.UP * lerpf(top, hem, 0.56)
@@ -129,6 +131,10 @@ static func _layer(root: Node3D, metal: Material, top: float, hem: float, r0: fl
 		_quad(tool, t0, t1, m1, m0, tint)
 		_quad(tool, m0, m1, b1, b0, tint.lightened(0.075))
 		_quad(tool, b0, b1, b1 + Vector3.DOWN * 0.023, b0 + Vector3.DOWN * 0.023, EDGE)
+		if i % 4 == 0:
+			# Proud overlapping vertical panel joints give the bell a front and sides rather than a flat disk from overhead.
+			studs.limb(&"stone", t0 + da * 0.003, m0 + da * 0.006, 0.014, 0.019, EDGE.darkened(0.17), 5)
+			studs.limb(&"stone", m0 + da * 0.006, b0 + da * 0.005, 0.019, 0.013, EDGE.darkened(0.17), 5)
 		if i % 3 == 1:
 			var stub := b0.lerp(m0, 0.20)
 			studs.limb(&"stone", stub - da * 0.006, stub + da * 0.030, 0.030, 0.020, RIVET, 6)

@@ -15,7 +15,7 @@ static func unlocked() -> bool:
 		return false
 	# Only III can prove its first ending; a file for a later stage cannot grant access.
 	return previous.has_entitlement(MorthisChapter.Run.ENDING_ACK) \
-		or (previous.chapter_complete and not previous.ending_pending)
+		or (not previous.ending_pending and not previous.has_entitlement(MorthisChapter.Run.ENDING_DEFERRED))
 
 static func peek() -> Run:
 	var saved := Run.new(save_path)

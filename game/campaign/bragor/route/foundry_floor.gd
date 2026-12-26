@@ -5,6 +5,9 @@ const Look := preload("res://game/campaign/bragor/art/foundry_look.gd")
 const CHECKPOINTS := [Vector3(0,0,0), Vector3(-2,0,-16), Vector3(0,0,-31)]
 const STRIKE_ANVILS := [Vector3(0,0,-10),Vector3(0,0,-24),Vector3(3.6,0,-44.5)]
 const ANVIL := Vector3(0,0,-32)
+const ANVIL_PROP := Vector3(-1.6,0,-32.4)
+const BANK_CENTERS := [Vector3(5.3,0.65,-13.8),Vector3(-5.3,0.65,-28.5)]
+const BANK_SIZE := Vector3(5.4,1.3,3.4)
 const TRIGGERS := [-5.0, -19.0, -39.0]
 const SPAWNS := [[Vector3(-2,0,-9), Vector3(2,0,-11)], [Vector3(-2,0,-24), Vector3(2,0,-26)]]
 const BOSS_HOME := Vector3(0,0,-46)
@@ -16,8 +19,8 @@ func build() -> void:
 		_block("Rail", Vector3(8.15*side,0.7,-24.5), Vector3(0.3,1.4,59.3), Color("#362f32"))
 	_block("EntryRail", Vector3(0,0.7,5.2), Vector3(16.5,1.4,0.4), Color("#362f32"))
 	_block("RearRail", Vector3(0,0.7,-54.1), Vector3(16.5,1.4,0.4), Color("#362f32"))
-	_block("StampBank", Vector3(5.3,0.65,-13.8), Vector3(5.4,1.3,3.4), Color("#605159"))
-	_block("QuenchBank", Vector3(-5.3,0.65,-28.5), Vector3(5.4,1.3,3.4), Color("#48525b"))
+	_block("StampBank", BANK_CENTERS[0], BANK_SIZE, Color("#605159"))
+	_block("QuenchBank", BANK_CENTERS[1], BANK_SIZE, Color("#48525b"))
 	# Flush iron strike-plates: Kane can bait the hammer across one without a raised
 	# collider masking the projected fan, or use the whip instead.
 	for at: Vector3 in STRIKE_ANVILS:

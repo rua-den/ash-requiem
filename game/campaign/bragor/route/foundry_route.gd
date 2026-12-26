@@ -46,7 +46,7 @@ func build_art() -> void:
 	_arena.add_child(layout)
 	layout.build()
 	layout.refresh(run.rooms, run.mark_seen)
-	_anvil_label = Passage.label_at(layout, "SCARRED ANVIL", Floor.ANVIL + Vector3.UP * 2.1)
+	_anvil_label = Passage.label_at(layout, "SCARRED ANVIL", Floor.ANVIL_PROP + Vector3(-0.4,1.75,-0.15))
 	_anvil_label.hide()
 
 func place_player(motor: CharacterBody3D) -> Vector3:

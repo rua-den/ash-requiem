@@ -7,6 +7,11 @@ const Boss := preload("res://game/campaign/bragor/boss/bragor.gd")
 
 func _run() -> void:
 	_check_ack_gate()
+	const Her := preload("res://game/campaign/bragor/route/forge_companion.gd")
+	var corner := Her.safe_leg(Vector3(-4,0,-25),Vector3(-5.8,0,-31))
+	_check(corner.x > -2.1 and is_equal_approx(corner.z,-25), "Kagari skirts quench press via free aisle before moving down")
+	var bypass := Her.safe_leg(Vector3(0,0,-25),Vector3(0,0,-32))
+	_check(bypass == Vector3(0,0,-32), "open aisle keeps natural follow path")
 	var path := "user://bragor-smoke-%d.cfg" % Time.get_ticks_usec()
 	var run := Run.new(path)
 	_check(run.load_save() == ERR_FILE_NOT_FOUND and run.start_new(), "fresh isolated save")
@@ -129,6 +134,34 @@ func _check_ack_gate() -> void:
 		_check(third.has_entitlement(MorthisChapter.Run.ENDING_ACK) and BragorChapter.unlocked(), "acknowledged III unlocks IV")
 		third.start_new()
 		_check(BragorChapter.unlocked(), "III replay retains IV even before entering IV")
+	# Recreate the exact 0.8.6 mid-replay representation from the completed/replayed
+	# run above by dropping only fields that did not exist in that release.
+	var store := MorthisChapter.Run.Store.new(path,MorthisChapter.Run.SECTION,MorthisChapter.Run.REVISION)
+	var record := store.read()
+	record.state.entitlements.erase(MorthisChapter.Run.ENDING_ACK)
+	_check(store.write(record.state) == OK and not record.state.chapter_complete and not record.state.ending_pending, "0.8.6 mid-replay record")
+	var disk_before := FileAccess.get_sha256(path)
+	_check(BragorChapter.unlocked() and disk_before == FileAccess.get_sha256(path), "legacy seal reopens IV read-only")
+	var legacy := MorthisChapter.Run.new(path)
+	legacy.load_save()
+	legacy.activate("10a")
+	var actor: Dictionary = legacy.actors("10a")[0]
+	legacy.register_spawn(actor.id,legacy.active_attempt)
+	legacy.record_death(actor.id,legacy.active_attempt)
+	_check(legacy.has_entitlement(MorthisChapter.Run.ENDING_ACK), "next ordinary III write promotes legacy ACK")
+	# New first-ending replay is explicitly ineligible, distinguishable from old files.
+	var blocked := MorthisChapter.Run.new(path)
+	blocked.load_save()
+	for group: String in ["10a","10b","10c","10d","10e","10f","10z"]:
+		blocked.activate(group)
+		for foe: Dictionary in blocked.actors(group):
+			blocked.register_spawn(foe.id,blocked.active_attempt)
+			blocked.record_death(foe.id,blocked.active_attempt)
+	record = store.read()
+	record.state.entitlements.erase(MorthisChapter.Run.ENDING_ACK)
+	store.write(record.state)
+	blocked.load_save()
+	_check(not BragorChapter.unlocked() and blocked.start_new() and not BragorChapter.unlocked(), "replaying first pending ending cannot bypass IV")
 	MorthisChapter.save_path = old3
 	BragorChapter.save_path = old4
 	DirAccess.remove_absolute(path)
