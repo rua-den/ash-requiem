@@ -6,7 +6,7 @@ signal plate_broken(remaining: int)
 signal hammer_pinned
 
 const RULES := preload("res://game/campaign/bragor/boss/forge_rules.tres")
-const LOOK_PATH := "res://game/campaign/bragor/art/bragor_look.gd"
+const Look := preload("res://game/campaign/bragor/art/bragor_look.gd")
 const Arc := preload("res://game/campaign/veyr/logic/slam_arc.gd")
 @export var smith_name := "BRAGOR"
 @export var starting_plates := 3
@@ -22,7 +22,6 @@ var _chain_wait := 0.0
 var anvil_point := Vector3.INF
 var _pinned := false
 var chain: Node3D
-var _view: GDScript
 var _caption: Label3D
 
 func _ready() -> void:
@@ -37,9 +36,8 @@ func _ready() -> void:
 	chain.position = Vector3(0.75, 1.5, 0.2)
 	add_child(chain)
 	_caption = _look.make_label(self, "", 70, 18, Color("#ffd9a4"), Color("#201822"), 4.3)
-	if is_lord and ResourceLoader.exists(LOOK_PATH):
-		_view = load(LOOK_PATH) as GDScript
-		_view.call("dress", self)
+	if is_lord:
+		Look.dress(self)
 	_show_plates()
 
 func reset_for_reuse() -> void:
@@ -58,9 +56,9 @@ func reset_for_reuse() -> void:
 	_show_plates()
 
 func _show_plates() -> void:
-	if _view != null:
-		_view.call("plates", self, plates_left)
-		_view.call("opening", self, seam_open())
+	if is_lord and _caption != null:
+		Look.plates(self, plates_left)
+		Look.opening(self, seam_open())
 	if _caption != null:
 		_caption.text = "%s   ·   %d / %d" % [smith_name, plates_left, starting_plates] if plates_left > 0 else smith_name + "   ·   EXPOSED"
 
@@ -151,8 +149,8 @@ func _apply_visuals() -> void:
 	var open := seam_open()
 	if open != _was_open:
 		_was_open = open
-		if _view != null:
-			_view.call("opening", self, open)
+		if is_lord and _caption != null:
+			Look.opening(self, open)
 
 func adjust_campaign_hit(payload: Dictionary) -> Dictionary:
 	var style := String(payload.get("style_event", ""))

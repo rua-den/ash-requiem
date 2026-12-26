@@ -26,6 +26,7 @@ To build the Windows playtest package, install the matching Godot export templat
 ## Work on the project
 
 - Repository instructions and development workflow are in [AGENTS.md](AGENTS.md).
+- For Dot’s Part I campaign team, active milestone, acceptance gates and lane ownership, use the [Dot campaign handoff](docs/campaign/endgame-r01/DOT_HANDOFF.md). The Codex team has a separate configuration.
 - Code ownership, entry points, and focused smoke commands are in the [game code map](game/README.md).
 - Feature scope and acceptance criteria are in the [feature catalog](docs/FEATURE_CATALOG.md) and [roadmap](docs/ROADMAP.md).
 - Asset provenance and licensing are tracked in the [third-party policy](docs/THIRD_PARTY_POLICY.md) and [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -2,8 +2,8 @@ extends Control
 ## Paused over the foundry, or loaded as its own scene after an interrupted ending.
 ## Both watch and skip acknowledge the already-earned seal; neither can mint one.
 signal finished
-const STORY := "res://game/campaign/bragor/story/bragor_story.gd"
-const ART := "res://game/campaign/bragor/art/ending.webp"
+const Story := preload("res://game/campaign/bragor/story/bragor_story.gd")
+const ART := preload("res://game/campaign/bragor/art/ending.webp")
 const SECONDS := 3.25
 var _lines: Array[Dictionary] = []
 var _line: Label
@@ -22,12 +22,11 @@ func _ready() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color("#131016")
 	_fill(bg)
-	if ResourceLoader.exists(ART):
-		var image := TextureRect.new()
-		image.texture = load(ART) as Texture2D
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_fill(image)
+	var image := TextureRect.new()
+	image.texture = ART
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_fill(image)
 	var shade := ColorRect.new()
 	shade.color = Color(0.04,0.03,0.045,0.88)
 	_fill(shade)
@@ -58,10 +57,8 @@ func _ready() -> void:
 	skip_button.offset_bottom = 66
 	skip_button.pressed.connect(finish)
 	skip_button.grab_focus()
-	if ResourceLoader.exists(STORY):
-		var script := load(STORY) as GDScript
-		for key: StringName in [&"yield", &"ending", &"nerissa_hook"]:
-			_lines.append_array(script.call("lines", key))
+	for key: StringName in [&"yield", &"ending", &"nerissa_hook"]:
+		_lines.append_array(Story.lines(key))
 	if not _lines.is_empty():
 		_show_line()
 

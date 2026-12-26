@@ -29,3 +29,10 @@ Gate every milestone: direct F5/title and prior Results paths, real input naviga
 
 ## Current lane lease · IV
 Integration: `dot/part1-iv-bragor`. OC: shared title/menu, Results, arena glue and this handoff. Advisor: independent read-only arc audit. Design: `game/campaign/bragor/story/`, independent story smoke and story/encounter ledger. Visual: `game/campaign/bragor/art/`, renderer review. Dev: remaining `game/campaign/bragor/`, CampaignBook and dev smoke. QA: independent IV-specific audit/smokes, isolated profiles and baseline comparison. Repo smokes auto-discover playtest scripts. No chapter marked complete from a scripted fixture. See [the existing narrative source index](../../story/README.md) for canonical names, reference plates, unresolved taste questions, and ending sequence.
+
+
+## Where the work lives
+- [Encounter design, canonical and newly authored beats, source-plate ledger](STORY_AND_ENCOUNTERS.md). A black box or artwork in this document is not a playable feature.
+- In the Godot 4.8 project, **F5 → Campaign**. A fresh profile begins in Veyr; finishing Morthis’s ending opens **IV · The Foundry** in the chooser (or **Continue to the Foundry** from his first victory). In the foundry the player reads a physical anvil mark and breaks the smith's armor. F6 map-only is for inspection and must not mint player progress.
+- Starting evidence: native Linux bot completed III at original main in 176.6 simulated seconds, zero deaths; its I–II preconditions were fixtures. The independently saved III record then powered a separate regular-title run in IV increment A. That tested plumbing, not the later hammer-hand, riveter, balancing, final art, Windows, controller or human readability.
+- Increment A remote: `3f04a9d43a2924134d6ce73c2f37ee56579e0f91`. Initial forge including anvil and 3→2→1→0 plate break, real cold restart and defeat/retry observed on its matching local gameplay tree. Increment B (`a086cedc4f9332f3e3633e1e367c6a3519a53a64`) adds true tutorial foes and a physical anvil lure, plus a monotonic saved ending acknowledgement. B must be validated independently; no A result is promoted to B.

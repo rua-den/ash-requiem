@@ -11,7 +11,7 @@ const HAMMER := preload("res://game/campaign/bragor/boss/hammer_hand.tscn")
 const RIVETER_SCRIPT := preload("res://game/campaign/bragor/boss/riveter.gd")
 const RIVETER := preload("res://game/campaign/bragor/boss/riveter.tscn")
 const FOES := [[GRUNT, HAMMER], [HAMMER, RIVETER]]
-const STORY := "res://game/campaign/bragor/story/bragor_story.gd"
+const Story := preload("res://game/campaign/bragor/story/bragor_story.gd")
 const REACH := 3.2
 const CHAIN_REACH := 8.0
 const Passage := preload("res://game/campaign/veyr/passage.gd")
@@ -31,7 +31,6 @@ var _end := -1.0
 var _ending_up := false
 var _anvil_label: Label3D
 var _objective: Label
-var _story: GDScript
 
 func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
@@ -56,8 +55,6 @@ func place_player(motor: CharacterBody3D) -> Vector3:
 	return motor.global_position
 
 func start() -> void:
-	if ResourceLoader.exists(STORY):
-		_story = load(STORY) as GDScript
 	_arena.add_child(subs)
 	subs.avoid(_arena.player.motor)
 	subs.hold = func() -> bool: return is_instance_valid(boss) and boss.state in [AshGrunt.State.WINDUP, AshGrunt.State.ACTIVE]
@@ -224,9 +221,8 @@ func _accept_yield(body: Node3D) -> void:
 	_end = 0.9
 
 func _say(beat: StringName) -> void:
-	if _story != null:
-		for line: Dictionary in _story.call("lines", beat):
-			subs.say(line.speaker, line.text, 2.2)
+	for line: Dictionary in Story.lines(beat):
+		subs.say(line.speaker, line.text, 2.2)
 
 func _show_ending() -> void:
 	_ending_up = true

@@ -1,7 +1,7 @@
 extends Node3D
 ## Two offset press banks squeeze the approaches. Visible walls and physical rails share dimensions.
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
-const LOOK := "res://game/campaign/bragor/art/foundry_look.gd"
+const Look := preload("res://game/campaign/bragor/art/foundry_look.gd")
 const CHECKPOINTS := [Vector3(0,0,0), Vector3(-2,0,-16), Vector3(0,0,-31)]
 const STRIKE_ANVILS := [Vector3(0,0,-10),Vector3(0,0,-24),Vector3(3.6,0,-44.5)]
 const ANVIL := Vector3(0,0,-32)
@@ -26,12 +26,7 @@ func build() -> void:
 			_block("AnvilEdge", at + Vector3(side,-0.022,0), Vector3(0.09,0.1,1.5), Color("#ead1a0"))
 	for z: float in [-15.5,-29.8,-38.0]:
 		doors.append(Bars.make(self, "Grate%d" % doors.size(), Vector3(0,0,z), 16, 1.15))
-	if ResourceLoader.exists(LOOK):
-		(load(LOOK) as GDScript).call("dress", self)
-	else:
-		var light := DirectionalLight3D.new()
-		light.rotation_degrees = Vector3(-53,-42,0)
-		add_child(light)
+	Look.dress(self)
 
 func refresh(rooms: int, mark: bool) -> void:
 	for i: int in doors.size():
