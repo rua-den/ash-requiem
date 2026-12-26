@@ -1,0 +1,14 @@
+# Shadow Vault · the planted heel and the courier
+Exact runtime `82e5a07268d659312e713320f91572335926949a`, Godot 4.8 Linux X11 Compatibility / Mesa llvmpipe. These are unretouched native gameplay viewports, compressed to WebP. Viewports were 1280×720 and 1920×1080; automatic internal render scale remained enabled. No GPU/FPS, Windows, gamepad or human taste/legibility verdict.
+
+We copied our actual ending-acknowledged VI save into each private profile (I–II inherited fixtures, III previously independently cleared; IV → V → VI → VII verified segment). There was no existing VII save. Ordinary F5 → Campaign → VII, keyboard controls, physical targets and normal camera. The driver reads the current actor slot and shutter state to time its inputs; its success does not by itself demonstrate an uncoached player would identify the right body.
+
+| Actual state | Visible evidence and limitations |
+| --- | --- |
+| [Three sword lanes](01-paired-lanes.webp) · 720p, t670 | All three same-clothed figures raise their swords. Translucent ground lanes overlap near Kane. The bright, broken heel trace is behind the middle boot. No separate boss bars or color-coded impostors. |
+| [Shutters down](02-shutters.webp) · 720p, t833 | All three actors and heel traces are gone; the lamp apertures narrow. The room itself remains visible rather than going fully black. The bare pale lamp blocks still read as simple fixtures. The driver attempted actual attacks here; the shared HP did not change. |
+| [Re-lit, other station](03-shifted-heel.webp) · 720p, t901 | The same broken impressions and displaced chips now sit at the screen-right figure, not the middle. This still follows a physical Inspect input, which emphasizes the trace: not a claim about unassisted or colour-blind discovery. |
+| [Opened case](04-open-case.webp) · 1080p, t1685 | The real pinned box opened only when Kane reached it and used Interact. Its lid, sheets and wax are world geometry. At the normal camera the closed blade is considerably less distinct than the opened papers. The illustrations are not substituted for this moment. |
+| [Earned ending](05-earned-ending.webp) · 1080p, cold title | A fresh process reopened the actual pending Seal VII ending and the approved B07C still. Physical Skip returned to title and persisted the acknowledgement. |
+
+Both resolutions finished t1685 after 78.60 m, 3 wrong contacts, 4 true-damage cycles (body slots 1→2→1→2, zero-based); zero illusion/keeper kill credit. We physically visited the optional balcony. Boss subdual at t1578 left Seal VII false; approaching the pinned case at t1656 still did not grant it. Inspect at t1685 granted VII. No position, camera, HP, save-state, target or reward writes in this playthrough. PASS: sampled Linux route/transition/readable heel relocation; the little closed sword, very simple lamp forms and tiny mask detail remain limited at combat distance.

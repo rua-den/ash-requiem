@@ -1,0 +1,97 @@
+Ash throne — finite ending on the carried first-clear profile, Linux Godot 4.8
+Product: 0fc3ef8c81ae229e36f2b5e69a4ecb4a6fe8e40d; seed: 1; normal input across the retained profiles
+Actual deliberately failed order write in the isolated QA copy; success required a separate fresh confirmation.
+No game data, direct damage, grants, crown, order or flags were injected by these input drivers.
+Nine-slot hash summary SHA-256: 794d1fb72a6ce71d143d4013e3840e6a33cb2cc3aafae8c2df39a296d11b649a
+All eight ordinary prior campaign SHA-256 values at each of the following four stops match the ledger.
+Independent input scripts (SHA-256):
+menu_probe.gd 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088
+bragor_journey.gd bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9
+throne_journey.gd df709d9f087eea627422a93fc379cd1d8df909a00e482ed7da2aaf33bdd33d58
+throne_flow.gd 365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93
+part1_complete_cold.gd 3d634f6d762d8cd1867bd5a9e60b23c4e376f70b5c423ae0abb7f69337c6e947 (reader commit 53dd570b0eb25991ae1b38786f91616eed1b4288)
+
+crown: ordinary final slot SHA-256 0c86f88167fb259fa186b7ec59ce59b7b20433ff462957593e6ccfa640d6f6e6
+crown raw stdout/stderr SHA-256: faea250a36cfe0c2b2c8c91db9c3673f1884f8b52b0b70eb3624c76b52b1e73a
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK all eight real acknowledged owners unlock throne
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-56-55.jsonl
+OK real throne route from title
+THRONE_ENTRY rooms=0 pos=(0.0, 0.9, 1.0) proof=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"]
+OK eight real distinct grooves and no ninth
+THRONE_ROOM 0 0 pos=(0.0, 0.9, 1.0) hp=120.0 ordered=false
+THRONE_PROGRESS 0 room=0 pos=(0.0, 0.9, 1.0) hp=120.0 cycle=0
+THRONE_ROOM 98 1 pos=(0.0, 0.901, -6.088336) hp=120.0 ordered=false
+THRONE_ROOM 695 2 pos=(0.0, 0.901, -31.35818) hp=98.0 ordered=false
+WARD_CYCLE 721 cycle=0 center=(0.0, 0.0, -31.3) hp=40.0 playerHP=98.0
+WARD_FROZEN 758 count=1
+WARD_OUTSIDE 782 count=1
+WARD_CYCLE 984 cycle=1 center=(3.1, 0.0, -32.6) hp=40.0 playerHP=80.0
+OK sealed wing strikes and bypass do not reduce shared HP or settle crown
+WARD_FROZEN 1022 count=2
+WARD_OUTSIDE 1046 count=2
+WARD_OPEN 1048 walked=1.67062242794782 suspended=2
+OK one local physically walked pocket opens window, no global stop
+WARD_OUTSIDE 1063 count=3
+WARD_REAL_HP 1069 cycle=1 hp=12.0
+WARD_CYCLE 1186 cycle=2 center=(-3.1, 0.0, -32.6) hp=12.0 playerHP=80.0
+WARD_FROZEN 1224 count=3
+WARD_OUTSIDE 1248 count=4
+WARD_OPEN 1259 walked=1.64552894793451 suspended=3
+OK one local physically walked pocket opens window, no global stop
+WARD_OUTSIDE 1265 count=5
+WARD_FINAL_REAL_HP 1280 cycle=2 hp=0.0
+THRONE_ROOM 1280 3 pos=(-1.127114, 0.901, -34.1674) hp=80.0 ordered=false
+OK actual final hit gives crown only, no automatic order/ending
+OK real local pocket vs live outside impacts, more than one physical opened damage window
+THRONE_CROWN_CP 1280 distance=48.3268468938768 openings=[1048, 1259] damage_windows=[1, 2]
+
+order: ordinary final slot SHA-256 0e650ad2c2c8dc4f85fabec00d4faf76847849d7e8fee7bb21bf0f76a43f9c97
+order raw stdout/stderr SHA-256: 0e887e9a22fcd0aff6c40bb0606160655b5c9ba07ba62d560d6f3528db1aa57a
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK all eight real acknowledged owners unlock throne
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-57-06.jsonl
+OK real throne route from title
+THRONE_ENTRY rooms=3 pos=(0.0, 0.9, -35.2) proof=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"]
+OK eight real distinct grooves and no ninth
+OK cold crown but separate order still undone
+THRONE_ROOM 0 3 pos=(0.0, 0.9, -35.2) hp=120.0 ordered=false
+THRONE_PROGRESS 0 room=3 pos=(0.0, 0.9, -35.2) hp=120.0 cycle=0
+OK wrong facing plus held confirm did not order
+OK correct facing still-held confirm did not order
+OK private order write fault installed
+OK private order write fault installed
+OK failed order could not persist or release Cradle
+OK private order write fault cleared
+OK private order write fault cleared
+THRONE_ROOM 319 4 pos=(3.794069, 0.901, -31.87565) hp=120.0 ordered=true
+OK only one physical new order creates pending ending; no IX
+OK wrong facing and held confirm could not order
+OK failed save required actual re-confirm
+THRONE_ORDER_DONE ticks=319 distance=11.8812387473881 commands=1 errors=0
+
+gold-watch: ordinary final slot SHA-256 f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b
+gold-watch raw stdout/stderr SHA-256: 43aad5ea536cc8fae055e0dffc24f87538322a886ea463f92f712c246139d681
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK pending epilogue is separate, Replay disabled
+OK focusable CONTINUE
+OK authorized pending aftermath real epilogue
+OK durable finite Part I complete after authorized finale, no extra seal
+OK all five epilogue plates and four full seconds of silent two apples
+OK focusable CAMPAIGN
+OK cold title shows actual completed campaign
+THRONE_EPILOGUE_DONE watch plates=[0, 1, 2, 3, 4] apple_hold=4.49999999999999 errors=0
+
+fresh-title: ordinary final slot SHA-256 f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b
+fresh-title raw stdout/stderr SHA-256: 8071e7a8c9a8ac6a33062bde2d3991e57f1dfd7b72cb4ed58b475140ffae9315
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PART1_COLD_COMPLETE owners=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"] rooms=5 withdraw=true cradle=true part_i=true no_ninth=true unchanged=9 status=Part I complete · the Cradle is open replay=REPLAY THE DUEL final_sha256=f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b

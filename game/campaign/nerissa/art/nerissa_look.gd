@@ -9,11 +9,11 @@ const PEARL := Color("d6d4c8")
 const SHADE := Color("afb8c3")
 const CRACK := Color("383343")
 const SEAM := Color("bca58f")
-const SILVER := Color("778c95")
+const SILVER := Color("97a9b0")
 const INK := Color("353541")
-const VEIL := Color("60566c")
-const UNDER := Color("363848")
-const MAIL := Color("69666b")
+const VEIL := Color("796e87")
+const UNDER := Color("555867")
+const MAIL := Color("777580")
 
 static func dress(body: Node3D) -> void:
 	if body.has_meta(FACE):

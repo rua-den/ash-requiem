@@ -56,6 +56,41 @@ func _run() -> void:
 		"completed lake Results offer the forest instead of returning to Morthis")
 	_check(FileAccess.get_sha256(NerissaChapter.save_path) == lake_digest, "results leave V byte-identical")
 	_check(lake_slot.start_new() and grove.available(), "replaying the lake cannot revoke the forest")
+	var old_grove := GharothChapter.save_path
+	GharothChapter.save_path = "user://catalog_grove.cfg"
+	var night := AshLateChapters.after(grove.id)
+	_check(night != null and night.stage == 9 and night.id == NoctharChapter.ID and not night.available(),
+		"offering the Night Kingdom never substitutes for rescuing the forest cart")
+	var grove_slot := GharothChapter.Run.new(GharothChapter.save_path)
+	var roots := {}
+	for key: StringName in grove_slot.Source.ROOTS:
+		roots[key] = true
+	_check(grove_slot.start_new() and grove_slot.clear_demo() and grove_slot.claim_guard(0) and grove_slot.claim_guard(1)
+		and grove_slot.free_first_cart() and grove_slot.rescue_food(roots,true) and grove_slot.subdue(),
+		"isolated rescued forest fixture")
+	_check(not night.available() and grove_slot.finish_ending() and night.available(), "VII requires acknowledged VI")
+	results.show_results({"outcome":"VICTORY", "chapter":grove.id})
+	await process_frame
+	_check(results.bragor_button.visible and results.bragor_button.text == "CONTINUE TO THE NIGHT KINGDOM",
+		"ordinary forest Results point at the Night Kingdom")
+	_check(grove_slot.start_new() and night.available(), "the road to Nocthar survives Gharoth Replay")
+	GharothChapter.save_path = old_grove
+	var old_night := NoctharChapter.save_path
+	NoctharChapter.save_path = "user://catalog_night.cfg"
+	var abyss := AshLateChapters.after(night.id)
+	_check(abyss != null and abyss.stage == 10 and abyss.id == AzrakarChapter.ID and not abyss.available(),
+		"only the proven night receipt admits the First Abyss")
+	var night_slot := NoctharChapter.Run.new(NoctharChapter.save_path)
+	_check(night_slot.start_new() and night_slot.read_lamp() and night_slot.clear_columns() and night_slot.subdue()
+		and not abyss.available(), "merely subduing Nocthar cannot open VIII")
+	_check(night_slot.open_case() and not abyss.available() and night_slot.finish_ending() and abyss.available(),
+		"the opened courier case and acknowledged VII are required")
+	results.show_results({"outcome":"VICTORY","chapter":night.id})
+	await process_frame
+	_check(results.bragor_button.visible and results.bragor_button.text == "CONTINUE TO THE FIRST ABYSS",
+		"ordinary courier case Results point at the First Abyss")
+	_check(night_slot.start_new() and abyss.available(), "the road to Azrakar survives Nocthar Replay")
+	NoctharChapter.save_path = old_night
 	menu.free()
 	results.free()
 	BragorChapter.save_path = old_path

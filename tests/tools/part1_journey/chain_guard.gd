@@ -16,3 +16,23 @@ static func expected(name: String, actual: String) -> bool:
 
 static func native_paths() -> bool:
 	return VeyrChapter.save_path == VeyrChapter.Run.DEFAULT_SAVE_PATH and GardenChapter.save_path == GardenChapter.Run.DEFAULT_SAVE_PATH and MorthisChapter.save_path == MorthisChapter.Run.DEFAULT_SAVE_PATH
+
+## Check the actual imported presentation before spending a full fight on a clone with an incomplete cache.
+## This node is never attached: no _ready, presentation timeline or chapter transaction can run.
+static func presentation_ready(path: String, timeline: StringName, count: int) -> bool:
+	if not ResourceLoader.exists(path, "PackedScene"): return false
+	var packed := ResourceLoader.load(path, "PackedScene") as PackedScene
+	if packed == null: return false
+	var card := packed.instantiate()
+	if card == null: return false
+	var source := card.get_script() as GDScript
+	var ok := source != null and source.can_instantiate() and card.has_signal("finished")
+	var beats: Variant = source.get_script_constant_map().get(timeline) if ok else null
+	ok = ok and beats is Array and beats.size() == count
+	if ok:
+		for row: Variant in beats:
+			var texture: Variant = row.get("plate") if row is Dictionary else row
+			if not texture is Texture2D or texture.get_width() < 1 or texture.get_height() < 1:
+				ok = false; break
+	card.free()
+	return ok

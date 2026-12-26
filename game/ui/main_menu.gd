@@ -59,6 +59,8 @@ var morthis_set_aside_button: Button
 var veyr_status: Label
 var garden_status: Label
 var morthis_status: Label
+const GateStatus := preload("res://game/campaign/throne/ui/gate_status.gd")
+var _locked_throne_hint: Label
 var _late_rows: Dictionary[StringName, Dictionary] = {}
 var bragor_status: Label
 var bragor_continue_button: Button
@@ -363,7 +365,7 @@ func _on_lab() -> void:
 	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_campaign() -> void:
-	if CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty():
+	if CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty() or GateStatus.reached_last_region():
 		_open_chapters()
 	else:
 		_resume_veyr(campaign_button)
@@ -408,7 +410,11 @@ func _close_chapters() -> void:
 
 func _build_chapters() -> void:
 	var unlocked := AshLateChapters.unlocked_entries()
-	var four := not unlocked.is_empty()
+	var blocked_throne := ""
+	var throne := AshLateChapters.by_id(ThroneChapter.ID)
+	if not unlocked.has(throne):
+		blocked_throne = GateStatus.explanation()
+	var four := not unlocked.is_empty() or not blocked_throne.is_empty()
 	var three := CampaignBook.morthis_available()
 	var gap := 4.0 if three else 14.0
 	var column := _new_column()
@@ -467,6 +473,13 @@ func _build_chapters() -> void:
 			bragor_continue_button = resume
 			bragor_replay_button = replay
 			bragor_set_aside_button = aside
+	if not blocked_throne.is_empty():
+		_spacer(column, gap)
+		_label(column, "FINALE  ·  THE EIGHT GROOVES", 18, EMBER)
+		_locked_throne_hint = _label(column, blocked_throne, 16, INK)
+		_locked_throne_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_locked_throne_hint.clip_text = false
+		_locked_throne_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column = frame
 	_spacer(column, gap)
 	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
@@ -599,6 +612,9 @@ func _refresh_morthis() -> void:
 
 ## The next thing to play: an unfinished Veyr, else the Garden, else Morthis.
 func _default_chapter_button() -> Button:
+	var last: Dictionary = _late_rows.get(ThroneChapter.ID, {})
+	if not last.is_empty() and not last.resume.disabled:
+		return last.resume
 	for button: Button in [veyr_continue_button, garden_continue_button, morthis_continue_button]:
 		if button != null and not button.disabled:
 			return button
@@ -686,6 +702,17 @@ func _refresh_region(card: Dictionary) -> void:
 	_offer(card.resume, "CONTINUE", "See the ending." if waiting else "Enter %s from the last checkpoint." % entry.place, not done)
 	_offer(card.replay, "REPLAY", "Continue first to see the ending." if waiting else "Start %s again. Earned seals are kept." % entry.place, not waiting and not bad)
 	_offer(card.aside, "SET THE SAVE ASIDE", "Keep the unreadable file under a new name and start fresh.")
+	if entry.id == ThroneChapter.ID and not bad:
+		if done:
+			_set_status(card.status, "Part I complete · the Cradle is open", false)
+			_offer(card.replay, "REPLAY THE DUEL", "Play this chapter again. The withdrawal and the opened Cradle stay on record.")
+		elif waiting:
+			_set_status(card.status, "The withdrawal has begun", false)
+			_offer(card.resume, "CONTINUE", "See the evacuation, the Cradle and the quiet steps.")
+		elif foundry.rooms == 3:
+			_set_status(card.status, "The crown is yours · your order is still awaited", false)
+			_offer(card.resume, "CONTINUE", "Return to the waiting soldier. Only you can give the order.")
+			_offer(card.replay, "REPLAY", "Finish this choice before starting another duel.", false)
 	card.aside.visible = bad
 
 func _open_region(entry: AshLateChapters.Entry, restart: bool) -> void:

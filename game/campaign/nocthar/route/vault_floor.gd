@@ -1,0 +1,101 @@
+extends Node3D
+## Fixtures, case, balcony, separate column lanes; no hidden passage through an optional letter.
+const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
+const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
+const Look := preload("res://game/campaign/nocthar/art/vault_look.gd")
+const Archive := preload("res://game/campaign/nocthar/art/archive_kit.gd")
+const CP := [Vector3(0,0,0),Vector3(0,0,-12.8),Plan.LAST_LIFT,Plan.CASE_POINT+Vector3(0,0,2.6),Plan.CASE_POINT]
+var gates: Array[StaticBody3D] = []
+var case_node: Node3D
+var lid: Node3D
+var sword: Node3D
+var papers: Node3D
+var shutters: Array[MeshInstance3D] = []
+var demo_trace: Node3D
+var optional_note: Node3D
+
+func build() -> void:
+	_solid("Slate",Vector3(0,-0.25,-24.6),Vector3(16,0.5,59.2))
+	for x: int in [-1,1]: _solid("Side"+str(x),Vector3(x*8.2,1,-24.5),Vector3(0.4,2,59.0))
+	_solid("Rear",Vector3(0,1,5),Vector3(16,2,0.3))
+	_solid("Apse",Vector3(0,1,-54),Vector3(16,2,0.3))
+	for x: int in [-1,1]:
+		for z: float in [-11.8,-18.0,-25.5,-34.0,-46.8]:
+			_solid("Pier",Vector3(x*5.8,1.4,z),Vector3(0.7,2.8,0.85))
+	var amber := Archive.amber()
+	for spot: Vector3 in [Plan.LAMP_HALL+Vector3(-1.2,0,0),Plan.COLUMNS+Vector3(-4.6,0,1),Plan.LAST_LIFT+Vector3(4.5,0,-1),Plan.STATION_CENTER+Vector3(-4.9,0,-3),Plan.STATION_CENTER+Vector3(4.9,0,-3)]:
+		shutters.append(Archive.moving_glass(self,spot,amber))
+	for row: Array in [[-12.1,"HallGrate"],[-28.0,"LiftGrate"]]:
+		gates.append(Bars.make(self,row[1],Vector3(0,0,row[0]),16,1.1))
+	# Slab, wax, broken blade and lid are all physical world-space shapes; the
+	# case exists as evidence, not something sword damage or a skip can reward.
+	case_node = Node3D.new()
+	case_node.name = "PinnedCourierCase"
+	add_child(case_node)
+	case_node.position = Plan.CASE_POINT
+	lid = Node3D.new()
+	lid.name = "DispatchLid"
+	case_node.add_child(lid)
+	lid.position = Vector3(0,0.62,-0.4)
+	sword = Node3D.new()
+	sword.name = "PinnedDagger"
+	lid.add_child(sword)
+	sword.position = Vector3(-0.38,0.085,0.67)
+	sword.rotation = Vector3(0.11,0.25,-0.39)
+	papers = Node3D.new()
+	papers.name = "SealedPetitions"
+	case_node.add_child(papers)
+	Archive.courier(case_node,lid,sword,papers)
+	papers.hide()
+	optional_note = Node3D.new()
+	add_child(optional_note)
+	optional_note.position = Plan.BALCONY
+	box(optional_note,Vector3(0,0.53,0),Vector3(1,1,0.70),Color("57504b"))
+	box(optional_note,Vector3(0,1.07,0),Vector3(0.45,0.052,0.23),Color("d0bea0"))
+	# Three lamp shadows deceivingly point the same way, but just one pushes a tail of dust.
+	demo_trace = Node3D.new()
+	add_child(demo_trace)
+	demo_trace.position = Plan.LAMP_HALL+Vector3(0.7,0,-1.5)
+	for i in 3: box(self,Plan.LAMP_HALL+Vector3(i-1,0.033,-0.7),Vector3(0.22,0.026,1.3),Color("34323b")).rotation.y=0.22
+	heel_marks(demo_trace)
+	demo_trace.hide()
+	Look.dress(self)
+	Archive.dress(self,shutters)
+
+func _solid(id: String,at: Vector3,size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = id
+	add_child(body,true)
+	body.position = at
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	body.add_child(col)
+	box(body,Vector3.ZERO,size,Color("484554"))
+
+static func box(parent: Node3D,at: Vector3,size: Vector3,tint: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var view := AshGardenShape.instance(mesh,AshGardenShape.material(tint))
+	parent.add_child(view)
+	view.position = at
+	return view
+
+static func heel_marks(root: Node3D) -> void:
+	# Raised hand-chipped dust lips around three low, empty soles. Their *geometry*,
+	# especially the broken right rim and displaced stones, survives gray/Low modes.
+	for i in 3:
+		var p := Vector3(0.16 if i%2 == 0 else -0.14,0.045,0.19+i*0.36)
+		box(root,p,Vector3(0.19,0.047,0.36),Color("28282d"))
+		box(root,p+Vector3(0.14,0.05,0.07),Vector3(0.075,0.12,0.26),Color("cab99c")).rotation.y = -0.19
+		box(root,p+Vector3(-0.14,0.04,0.14),Vector3(0.065,0.083,0.16),Color("a69685")).rotation.y = 0.26
+		box(root,p+Vector3(0.03,0.05,0.22),Vector3(0.25,0.11,0.063),Color("ccbd9f"))
+
+func light(fraction: float) -> void:
+	Look.light(self,fraction)
+	for pane in shutters: pane.scale = Vector3(1,clampf(fraction,0.08,1.0),1)
+func open_case() -> void:
+	lid.rotation.x = -1.42
+	# The real pin remains in the existing hinged lid as it rises away from the treaties.
+	papers.show()

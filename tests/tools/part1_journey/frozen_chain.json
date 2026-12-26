@@ -1,0 +1,449 @@
+{
+  "bundle_provenance": {
+    "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip": {
+      "sha256": "e21ac94fc169bd98f43f371ce34bc618a88caa70c51e41ecea9853780ab17192",
+      "reviewed_product": "f5ac0fd911ffae2aff50a19715c0fdcd5ca2ee66",
+      "scope": "Nerissa final gate; full initial regional input matrix on 8986824. Supplies real foundry-to-sea driver and shared input."
+    },
+    "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip": {
+      "sha256": "e6a142a3a36c1dcf1a7da9230e45819b7f01989deb0e724427ed973d4be1d0ac",
+      "reviewed_product": "7c5f414a6070274688502e4c58dbfe97b1bd8663",
+      "scope": "Gharoth core; supplies independent sea-to-forest input. Not its later live-art acceptance."
+    },
+    "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip": {
+      "sha256": "2e033338e749c00b7795d3cdcd04127b2c51daa719b481fd1b8f426d0190845c",
+      "reviewed_product": "82e5a07268d659312e713320f91572335926949a",
+      "scope": "Nocthar; independent full region and actual VI Results handoff from earned shell checkpoint."
+    },
+    "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip": {
+      "sha256": "1fd2828de113e3186ed73adfda4cfd74d0d4a849c10e5dfde884b3d2335e153a",
+      "reviewed_product": "b490fab6e8ddc3afc2b32d1a59fd7c1433583ee8",
+      "scope": "Azrakar; genuine VII+VIII, no-seal surrender versus actual rescue."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip": {
+      "sha256": "8ecec70d194888517de99ba5190dc4b6eefc1e6d522e590bf4f08da37884ab51",
+      "reviewed_product": "0fc3ef8c81ae229e36f2b5e69a4ecb4a6fe8e40d",
+      "scope": "Finale core; genuine order, epilogue and VIII Results. Original live ward starting HP was 40, not the required 64. Not a final phase-balance or art pass."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip": {
+      "sha256": "9e5a34a91947d84bd513b1001e69419020312c3a2549071d70f6c8924d9cc469",
+      "reviewed_product": "148d90c4ba1408b103d12022db4a9cbba52d2739",
+      "scope": "Qualified corrected Stone Wings observer: genuine live 64 \u2192 same native HOME, cold z=-22/64 \u2192 closed-wing rejection and real local damage windows. Three reusable input scripts only."
+    }
+  },
+  "bundle_members": {
+    "menu_probe.gd": [
+      "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088"
+    ],
+    "bragor_journey.gd": [
+      "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9"
+    ],
+    "iv_v_handoff.gd": [
+      "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "f1783199f2aef6ba3bab6932bf993280fd995fd6d6a44d896001bd71fbea4b14"
+    ],
+    "v_vi_handoff.gd": [
+      "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip",
+      "c918b420abfcdf30e07e15e945862dbaa6618d3972eabc5f4e11a76a536c0232"
+    ],
+    "vi_vii_handoff.gd": [
+      "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip",
+      "88e60331af62ef4e6f2bbd252494888c17d97482288674e3d6e0589ed5fb7c92"
+    ],
+    "vii_viii_handoff.gd": [
+      "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "fb44813d3e8409797f6652fc42d121712960001415df89e0ec0accfd41fe6c19"
+    ],
+    "azrakar_journey.gd": [
+      "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "b711303cf2794b9ff62df4d40da51518f41dd1930f39d6c8c0fea365879e4762"
+    ],
+    "viii_throne_handoff.gd": [
+      "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "36c31f6faf8084e49dfc251daf9dbd4f5c8ce7ee4e9815034e773915986bd30c"
+    ],
+    "throne_journey.gd": [
+      "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "df709d9f087eea627422a93fc379cd1d8df909a00e482ed7da2aaf33bdd33d58"
+    ],
+    "throne_flow.gd": [
+      "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93"
+    ],
+    "throne_strict_journey.gd": [
+      "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip",
+      "f3e9bc94b54923183f25ca4854c195a4a4cb4d3e39d56bddd7b4b41ec46114b1"
+    ]
+  },
+  "steps": {
+    "I": [
+      {
+        "label": "I-fresh",
+        "script": "tests/tools/part1_journey/veyr_from_zero.gd",
+        "args": [
+          "mode=fresh",
+          "seed=1"
+        ],
+        "must": [
+          "VEYR_FRESH_PASS mode=fresh",
+          "Garden=CONTINUE TO THE GARDEN"
+        ]
+      },
+      {
+        "label": "I-cold",
+        "script": "tests/tools/part1_journey/veyr_from_zero.gd",
+        "args": [
+          "mode=cold"
+        ],
+        "must": [
+          "VEYR_COLD_PASS seal_id=Veyr.Seal.I",
+          "outro_seen=true"
+        ],
+        "unchanged": true
+      }
+    ],
+    "II": [
+      {
+        "label": "II",
+        "script": "tests/tools/part1_journey/garden_after_veyr.gd",
+        "args": [
+          "profile=standard",
+          "weapon=katana",
+          "seed=1",
+          "branch=U",
+          "scratch={scratch}",
+          "expected_i={i}",
+          "out={scratch}/garden.json",
+          "rebirth=watch"
+        ],
+        "must": [
+          "GARDEN_CHAIN_RESULT ok=true",
+          "beats=[0, 1, 2, 3]"
+        ],
+        "json": "garden.json"
+      }
+    ],
+    "III": [
+      {
+        "label": "III",
+        "script": "tests/tools/part1_journey/morthis_after_garden.gd",
+        "args": [
+          "profile=standard",
+          "weapon=katana",
+          "seed=1",
+          "branch=U",
+          "scratch={scratch}",
+          "expected_i={i}",
+          "out={scratch}/morthis.json",
+          "expected_ii={ii}",
+          "pattern=JJK",
+          "priority=nearest",
+          "commands=1",
+          "well=1"
+        ],
+        "must": [
+          "MORTHIS_CHAIN_RESULT ok=true",
+          "entered_iv=true"
+        ],
+        "json": "morthis.json"
+      }
+    ],
+    "IV": [
+      {
+        "label": "IV",
+        "script": "qa/iv_v_handoff.gd",
+        "args": [
+          "mode=play",
+          "seed=3"
+        ],
+        "must": [
+          "JOURNEY_DONE",
+          "actual Bragor Results enters V",
+          "beats=[0, 1, 2, 3, 4, 5, 6] errors=0",
+          "IV_V_HANDOFF"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "iv_v_handoff.gd"
+        ],
+        "flags": {
+          "seal": true,
+          "chapter_complete": true,
+          "ending_pending": false,
+          "ending_ack": true
+        }
+      }
+    ],
+    "V": [
+      {
+        "label": "V",
+        "script": "qa/v_vi_handoff.gd",
+        "args": [
+          "mode=play",
+          "seed=3"
+        ],
+        "must": [
+          "NERISSA_DONE",
+          "actual Nerissa Results enters VI",
+          "beats=[0, 1, 2, 3, 4, 5, 6] errors=0",
+          "V_VI_HANDOFF"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "v_vi_handoff.gd"
+        ],
+        "flags": {
+          "seal": true,
+          "chapter_complete": true,
+          "ending_pending": false,
+          "ending_ack": true
+        }
+      }
+    ],
+    "VI": [
+      {
+        "label": "VI",
+        "script": "qa/vi_vii_handoff.gd",
+        "args": [
+          "mode=play",
+          "seed=1"
+        ],
+        "must": [
+          "VI_LANDING",
+          "high root cut only on real arrow landing",
+          "VI_DONE",
+          "actual Gharoth Results enters VII",
+          "VI_VII_HANDOFF",
+          "beats=[0, 1, 2, 3, 4, 5] errors=0"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "vi_vii_handoff.gd"
+        ],
+        "flags": {
+          "seal": true,
+          "chapter_complete": true,
+          "ending_pending": false,
+          "ending_ack": true
+        }
+      }
+    ],
+    "VII": [
+      {
+        "label": "VII",
+        "script": "qa/vii_viii_handoff.gd",
+        "args": [
+          "mode=play",
+          "balcony=no",
+          "seed=2"
+        ],
+        "must": [
+          "real VII stage entry",
+          "VII_FALSE",
+          "read + visible guidance arrow cannot directly damage",
+          "no dark damage, ledger survives relight",
+          "windows=[0, 1, 2",
+          "note=false errors=0",
+          "durable Seal VII only after case",
+          "actual Nocthar Results enters VIII",
+          "VII_VIII_HANDOFF",
+          "beats=[0, 1, 2, 3] errors=0"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "vii_viii_handoff.gd"
+        ],
+        "flags": {
+          "seal": true,
+          "chapter_complete": true,
+          "ending_pending": false,
+          "ending_ack": true
+        }
+      }
+    ],
+    "VIII": [
+      {
+        "label": "VIII-surrender",
+        "script": "qa/azrakar_journey.gd",
+        "args": [
+          "mode=surrender",
+          "seed=1"
+        ],
+        "must": [
+          "real subdual drops weapon but no seal",
+          "VIII_SURRENDER_CP"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "azrakar_journey.gd"
+        ],
+        "flags": {
+          "rooms": 3,
+          "ladder": true,
+          "seal": false,
+          "chapter_complete": false,
+          "ending_pending": false,
+          "ending_ack": false
+        }
+      },
+      {
+        "label": "VIII-rescue-to-throne",
+        "script": "qa/viii_throne_handoff.gd",
+        "args": [
+          "mode=mercy",
+          "seed=1"
+        ],
+        "must": [
+          "cold yielded keeper, unearned seal",
+          "actual fresh uninterrupted guard through soldier walk",
+          "wrong side, stale guard, early release produce local retries",
+          "VIII_DONE",
+          "actual VIII Results enters throne with eight genuine owners",
+          "VIII_THRONE_HANDOFF",
+          "beats=[0, 1, 2, 3] errors=0"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "viii_throne_handoff.gd"
+        ],
+        "flags": {
+          "seal": true,
+          "chapter_complete": true,
+          "ending_pending": false,
+          "ending_ack": true
+        }
+      }
+    ],
+    "Throne": [
+      {
+        "label": "Throne-live-wings",
+        "script": "qa/throne_strict_journey.gd",
+        "args": [
+          "mode=live-wings-stop",
+          "seed=1"
+        ],
+        "must": [
+          "real throne route from title",
+          "eight real distinct grooves and no ninth",
+          "strict live/cold Stone Wings entry exactly64",
+          "actual live phase transition durably earned before crown",
+          "THRONE_LIVE_WINGS_CP",
+          "hp=64.0"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "throne_strict_journey.gd"
+        ],
+        "flags": {
+          "rooms": 2,
+          "withdrawal_ordered": false,
+          "cradle_released": false,
+          "part_i_complete": false
+        }
+      },
+      {
+        "label": "Throne-crown-cold",
+        "script": "qa/throne_strict_journey.gd",
+        "args": [
+          "mode=crown-cold",
+          "seed=1"
+        ],
+        "must": [
+          "eight real distinct grooves and no ninth",
+          "WARD_OUTSIDE",
+          "WARD_FINAL_REAL_HP",
+          "actual final hit gives crown only",
+          "THRONE_CROWN_CP",
+          "genuine cold Wings checkpoint",
+          "strict live/cold Stone Wings entry exactly64",
+          "sealed wing strikes and bypass do not reduce shared HP",
+          "WARD_REAL_HP"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "throne_strict_journey.gd"
+        ],
+        "flags": {
+          "rooms": 3,
+          "withdrawal_ordered": false,
+          "cradle_released": false,
+          "part_i_complete": false
+        }
+      },
+      {
+        "label": "Throne-order",
+        "script": "qa/throne_journey.gd",
+        "args": [
+          "mode=order",
+          "seed=1"
+        ],
+        "must": [
+          "cold crown but separate order still undone",
+          "wrong facing plus held confirm did not order",
+          "correct facing still-held confirm did not order",
+          "only one physical new order creates pending ending",
+          "THRONE_ORDER_DONE"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "bragor_journey.gd",
+          "throne_journey.gd"
+        ],
+        "flags": {
+          "rooms": 4,
+          "withdrawal_ordered": true,
+          "cradle_released": true,
+          "part_i_complete": false
+        }
+      },
+      {
+        "label": "Throne-epilogue",
+        "script": "qa/throne_flow.gd",
+        "args": [
+          "mode=watch"
+        ],
+        "must": [
+          "all five epilogue plates and four full seconds of silent two apples",
+          "durable finite Part I complete",
+          "THRONE_EPILOGUE_DONE watch plates=[0, 1, 2, 3, 4]"
+        ],
+        "harness": [
+          "menu_probe.gd",
+          "throne_flow.gd"
+        ],
+        "flags": {
+          "rooms": 5,
+          "withdrawal_ordered": true,
+          "cradle_released": true,
+          "part_i_complete": true
+        }
+      },
+      {
+        "label": "Throne-complete-cold",
+        "script": "tests/tools/part1_journey/part1_complete_cold.gd",
+        "args": [],
+        "must": [
+          "PART1_COLD_COMPLETE owners=",
+          "no_ninth=true unchanged=9",
+          "status=Part I complete \u00b7 the Cradle is open replay=REPLAY THE DUEL"
+        ],
+        "flags": {
+          "rooms": 5,
+          "withdrawal_ordered": true,
+          "cradle_released": true,
+          "part_i_complete": true
+        },
+        "unchanged": true
+      }
+    ]
+  }
+}

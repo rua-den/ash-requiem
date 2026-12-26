@@ -1,0 +1,167 @@
+extends "res://game/campaign/campaign_route.gd"
+const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
+const Floor := preload("res://game/campaign/nocthar/route/vault_floor.gd")
+const Watch := preload("res://game/campaign/nocthar/boss/watch.gd")
+const Story := preload("res://game/campaign/nocthar/story/nocthar_story.gd")
+var layout := Floor.new()
+var watch := Watch.new()
+var run: NoctharChapter.Run
+var companion: AshCompanionKagari
+var subs := AshCampaignSubtitles.new()
+var _arena: Node3D
+var _hint: Label
+var _said: Dictionary = {}
+var _deferred := &""
+var _retry := 0.0
+var _end := -1.0
+var _ending := false
+func _init(arena: Node3D,_stage: int) -> void:
+	_arena = arena
+	run = NoctharChapter.for_map()
+func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
+	var enc := AshEncounterDef.new()
+	enc.id = NoctharChapter.ID
+	return enc
+func build_art() -> void:
+	_arena.add_child(layout)
+	layout.build()
+	_sync()
+func place_player(motor: CharacterBody3D) -> Vector3:
+	motor.global_position = Floor.CP[run.rooms]+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
+	motor.reset_physics_interpolation()
+	return motor.global_position
+func start() -> void:
+	_arena.add_child(subs)
+	subs.avoid(_arena.player.motor)
+	subs.hold = func() -> bool: return watch.attacking
+	companion = AshCompanionKagari.spawn(_arena,_arena.player.motor.global_position+Vector3.RIGHT)
+	_arena.souls.offer_to(companion)
+	_arena.add_child(watch)
+	watch.setup(_arena.player,maxi(0,PlaytestSession.fixed_seed) if PlaytestSession.fixed_seed>=0 else _arena._rng.randi_range(0,80000))
+	if run.rooms > 0: watch.finish_lamp()
+	watch.wrong.connect(func(_slot:int)->void: _say(&"false_body"))
+	watch.struck.connect(func(_slot:int,_loss:float)->void: _say(&"true_body"))
+	watch.gallery_cleared.connect(func()->void: _settle(&"columns"))
+	watch.yielded.connect(func()->void: _settle(&"subdue"))
+	watch.lamps.connect(layout.light)
+	_hint = Label.new()
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_constant_override("outline_size",7)
+	_arena.hud.add_child(_hint)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.offset_top = 74
+	if run.chapter_complete: _end = 0.4
+
+func advance(delta: float) -> void:
+	if _ending: return
+	if _end >= 0:
+		_end -= delta
+		if _end <= 0: _show_ending()
+		return
+	if _arena.player.is_dead(): return
+	companion.step(delta)
+	if _deferred != &"":
+		_retry -= delta
+		if _retry <= 0: _settle(_deferred)
+		return
+	var at: Vector3 = _arena.player.motor.global_position
+	var use := Input.is_action_just_pressed("ui_accept") and bool(_arena.player.motor.is_on_floor())
+	var by_note := run.rooms in [1,2,3] and not run.balcony and _flat(at,Plan.BALCONY)<=2.0
+	if by_note and use:
+		_settle(&"balcony")
+		use = false
+	if companion.take_press():
+		if watch.active and not watch.darkened and watch.read_cycle==watch.cycle and _flat(at,watch.forms[watch.real_slot].global_position)<9.0:
+			# A real guidance arrow points to the read floor trace only. It cannot choose a target or deal damage.
+			if not companion.has_meta(&"pointed_cycle") or companion.get_meta(&"pointed_cycle") != [run.rooms,watch.cycle]:
+				companion.set_meta(&"pointed_cycle",[run.rooms,watch.cycle])
+				companion.shoot_at(watch.forms[watch.real_slot].global_position + Vector3.UP*0.15)
+		else: companion.command()
+	match run.rooms:
+		0:
+			_hint.text = "Inspect the shadows beneath the first lamp"
+			if at.z < -3.5:
+				_say(&"lamp")
+				watch.lamp_step(delta)
+			if use and _flat(at,Plan.LAMP_HALL) <= 2.5: _settle(&"lamp")
+		1:
+			_hint.text = "Read the heel in the column gallery"
+			if use and watch.active: watch.observe()
+			if at.z < -15 and not watch.active and not watch.finished:
+				watch.begin(true)
+				_say(&"columns")
+			watch.advance(delta)
+		2:
+			_hint.text = "Find the planted heel at the last lift"
+			if at.z < -35 and not watch.active:
+				_arena.wave = 2
+				watch.begin(false)
+			if watch.active:
+				if use: watch.observe()
+				watch.advance(delta)
+				_hint.text = "Read the dust   /   Reach the planted body"
+		3:
+			_hint.text = "Inspect the courier's pinned case"
+			if use and _flat(at,Plan.CASE_POINT) <= 2.5: _settle(&"case")
+	if by_note: _hint.text = "Inspect the folded note   /   Interact"
+
+func _settle(event: StringName) -> void:
+	var success := false
+	match event:
+		&"lamp": success = run.read_lamp()
+		&"balcony": success = run.read_balcony()
+		&"columns": success = run.clear_columns()
+		&"subdue": success = run.subdue()
+		&"case": success = run.open_case()
+	if not success:
+		_deferred = event
+		_retry = 1.0
+		_hint.text = "SAVE FAILED   /   RETRYING"
+		return
+	_deferred = &""
+	_sync()
+	if event == &"lamp":
+		watch.finish_lamp()
+		_say(&"heel")
+	elif event == &"balcony": _say(&"balcony")
+	elif event == &"case":
+		subs.clear()
+		_say(&"case")
+		_end = 5.45
+	if event != &"balcony":
+		_arena.hud.flash("CHECKPOINT   /   "+run.checkpoint_name(run.local_checkpoint()).to_upper(),1.2)
+		if _arena.logger != null: _arena.logger.log_checkpoint(run.local_checkpoint())
+
+func _sync() -> void:
+	layout.gates[0].call("set_closed",run.rooms < 1)
+	layout.gates[1].call("set_closed",run.rooms < 2)
+	layout.demo_trace.visible = run.rooms > 0
+	layout.case_node.visible = run.rooms>=3
+	if run.rooms >= 4: layout.open_case()
+func _flat(a:Vector3,b:Vector3) -> float: return Vector2(a.x-b.x,a.z-b.z).length()
+func _say(beat: StringName) -> void:
+	if _said.has(beat): return
+	_said[beat] = true
+	for row: Dictionary in Story.lines(beat): subs.say(row.speaker,row.text,1.55)
+func _show_ending() -> void:
+	_ending = true
+	if not run.ending_pending:
+		_arena._on_encounter_completed()
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "Ending"
+	layer.layer = 90
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	_arena.add_child(layer)
+	var scene := (load(NoctharChapter.ENDING) as PackedScene).instantiate()
+	_arena.get_tree().paused = true
+	layer.add_child(scene)
+	scene.connect("finished",func()->void:
+		_arena.get_tree().paused = false
+		layer.queue_free()
+		_arena._on_encounter_completed())
+
+func cleared() -> bool: return run.chapter_complete
+func unique_kills() -> int: return 0
+func local_checkpoint() -> String: return run.local_checkpoint()

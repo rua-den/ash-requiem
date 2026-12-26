@@ -1,0 +1,2 @@
+01-before-brace.webp: source PNG SHA256 eb572863e498c6d09f924e4c4f8d399b87e99984e68f02de0d8267bc5bbd952b; archival WebP SHA256 f178f0ecc6596af43ad9582453e239701be32e9d4c82255450b6fa2bc8b34361
+02-after-brace.webp: source PNG SHA256 2bda8574b2fe42d79d30fe0af8f65889aceab816cb054be1ef4ebdea57a9caca; archival WebP SHA256 cf2d45ef0bbb244e225e00f0d181bc124e0aa66b63b407da2a605fa839cf9dc9

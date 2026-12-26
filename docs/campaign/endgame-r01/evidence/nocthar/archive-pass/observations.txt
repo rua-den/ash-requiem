@@ -1,0 +1,40 @@
+Native Godot 4.8 stable · Linux/X11 Compatibility · Mesa llvmpipe · seed 19
+Runtime: 339a790fdaffa32a8b36035f39ba53de111f5c2b; comparison: 82e5a07268d659312e713320f91572335926949a.
+Unmodified selected log lines from independent 1280×720 and 1920×1080 runs; only the lines relevant to play/props are included.
+
+720p new art
+VII_ENTRY 0 pos=(0.0, 0.903333, 0.0) note=false seal=false
+VII_ROOM 68 1 pos=(0.0, 0.901, -4.750556) balcony=false seal=false
+VII_ROOM 304 2 pos=(0.50301, 0.901, -20.05888) balcony=false seal=false
+VII_PIC all-lanes t=670 pos=(0.43226, 0.901, -42.27556) room=2 lit=true cycle=0 true=1 read=0 ray=[2, 0] note=true seal=false ok=true
+VII_PIC dark t=833 pos=(-0.386802, 0.901, -43.08803) room=2 lit=false cycle=0 true=1 read=0 ray=[2, 0] note=true seal=false ok=true
+VII_PIC shifted-heel t=901 pos=(2.106483, 0.901, -41.8391) room=2 lit=true cycle=1 true=2 read=1 ray=[2, 0] note=true seal=false ok=true
+VII_ROOM 1578 3 pos=(3.357905, 0.901, -42.41468) balcony=true seal=false
+VII_PIC pinned-case t=1656 pos=(-0.05153, 0.901, -45.82406) room=3 lit=true cycle=3 true=2 read=3 ray=[2, 0] note=true seal=false ok=true
+VII_ROOM 1685 4 pos=(-0.838048, 0.901, -47.64492) balcony=true seal=true
+VII_PIC opened-case t=1685 pos=(-0.876861, 0.901, -47.70551) room=4 lit=true cycle=3 true=2 read=3 ray=[2, 0] note=true seal=true ok=true
+OK durable Seal VII only after case, no illusion or keeper kill credit
+VII_DONE ticks=1685 distance=78.5977623150684 mistakes=3 cycles=[0, 1, 2, 3] windows=[0, 1, 2, 3] real_slots=[1, 2, 1, 2] note=true errors=0
+All six predecessor chapter files match their pre-play SHA-256.
+
+1080p new art
+VII_ENTRY 0 pos=(0.0, 0.903333, 0.0) note=false seal=false
+VII_ROOM 68 1 pos=(0.0, 0.901, -4.750556) balcony=false seal=false
+VII_ROOM 304 2 pos=(0.50301, 0.901, -20.05888) balcony=false seal=false
+VII_PIC all-lanes t=670 pos=(0.43226, 0.901, -42.27556) room=2 lit=true cycle=0 true=1 read=0 ray=[2, 0] note=true seal=false ok=true
+VII_PIC dark t=833 pos=(-0.386802, 0.901, -43.08803) room=2 lit=false cycle=0 true=1 read=0 ray=[2, 0] note=true seal=false ok=true
+VII_PIC shifted-heel t=901 pos=(2.106483, 0.901, -41.8391) room=2 lit=true cycle=1 true=2 read=1 ray=[2, 0] note=true seal=false ok=true
+VII_ROOM 1578 3 pos=(3.357905, 0.901, -42.41468) balcony=true seal=false
+VII_PIC pinned-case t=1656 pos=(-0.05153, 0.901, -45.82406) room=3 lit=true cycle=3 true=2 read=3 ray=[2, 0] note=true seal=false ok=true
+VII_ROOM 1685 4 pos=(-0.838048, 0.901, -47.64492) balcony=true seal=true
+VII_PIC opened-case t=1685 pos=(-0.876861, 0.901, -47.70551) room=4 lit=true cycle=3 true=2 read=3 ray=[2, 0] note=true seal=true ok=true
+OK durable Seal VII only after case, no illusion or keeper kill credit
+VII_DONE ticks=1685 distance=78.5977623150684 mistakes=3 cycles=[0, 1, 2, 3] windows=[0, 1, 2, 3] real_slots=[1, 2, 1, 2] note=true errors=0
+All six predecessor chapter files match their pre-play SHA-256.
+
+PNG (native capture), then WebP (published); no crop, resizing, composites or overlays:
+before-opened 0f5d4c5f8d507d487a94b9ef1be180a9072acbd0c596e2752867bdb4b481aef8 d8b89f1717ce8f68b31720df480a160d0a97e3ca388ee5e6603c68e08839fd15
+01-lamps-raised 46b8ed2450a918669cc1357ad1d59ddda72fe16f16bd7dc58f2627647fac3ceb 47687166a65f2dbc9f954f31a0b83a24bc17cb06d21575463ca7cb9ac0f163dc
+02-shutters-closed a1038b646a1a5966822c0dfaacd3b1cefa3ad3cd744fac0ec7e315ad8c0a8550 4c5e1bd85b27ebeadc76b92d25844cc5b2346fb49e847d0337dea59f2aa8d7a4
+03-closed-dispatch 1de179209ade4795ad8545b70ce8aa0c9b953b23b8c2414f12fba232d59c8125 399d85d8c1376dd5bddf251938debdd804ec09880ae66dd7ea53fbb44b29803f
+04-three-petitions 229f9742385bffe6ca137a99f7f29b27d50c5a29f7b1ccb2eb81dbb4d3a1cd43 31f849517917d7f80a56ebfba002ba9b522c7f2eda940223ef233a6f782abdd3

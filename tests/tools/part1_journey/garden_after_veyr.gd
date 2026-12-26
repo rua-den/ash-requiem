@@ -27,6 +27,7 @@ func _enter_chapter() -> bool:
 	if not _check(prior.load_save() == OK and prior.chapter_complete and prior.outro_seen and prior.has_entitlement(VeyrRun.SEAL_I) and not FileAccess.file_exists(GardenChapter.save_path), "completed natural Seal I; no Garden file"): return await _abort()
 	_veyr_sha = FileAccess.get_sha256(VeyrChapter.save_path)
 	if not _check(Guard.expected("expected_i", _veyr_sha), "I digest matches supplied handoff"): return await _abort()
+	if not _check(Guard.presentation_ready(GardenChapter.rebirth_scene, &"PLATES", 4), "R01–04 rebirth scene and all four imported textures can load; use normal editor --import on this worktree"): return await _abort()
 	if change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene"))) != OK: return await _abort()
 	var m := await _chooser()
 	var b: Button = m.get("garden_continue_button") if m != null else null

@@ -36,6 +36,7 @@ func _enter_chapter() -> bool:
 	_veyr_sha = FileAccess.get_sha256(VeyrChapter.save_path)
 	_morthis_sha = FileAccess.get_sha256(GardenChapter.save_path)
 	if not _check(Guard.expected("expected_i", _veyr_sha) and Guard.expected("expected_ii", _morthis_sha), "I and II match supplied hashes"): return await _abort()
+	if not _check(Guard.presentation_ready(MorthisChapter.ending_scene, &"BEATS", 14), "all fourteen imported Morthis ending beats can load before combat"): return await _abort()
 	if change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene"))) != OK: return await _abort()
 	var m := await _chooser()
 	var b: Button = m.get("morthis_continue_button") if m != null else null

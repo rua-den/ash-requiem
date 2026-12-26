@@ -1,0 +1,44 @@
+Product source: 3525cdfe06b44d6e128c1736054fd179bece76f7 (UIDs only after b4234cc); Godot 4.8 Linux native
+
+PASS  azrakar_anatomy_smoke      exit=0    script_errors=0     1.7s
+PASS  azrakar_first_cover_smoke  exit=0    script_errors=0     8.6s
+PASS  azrakar_mercy_visual_smoke exit=0    script_errors=0     1.5s
+PASS  azrakar_rules_smoke        exit=0    script_errors=0    10.7s
+
+4/4 passed  (jobs=1, wall 22s)
+
+Native 720 actual title journey
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false
+VIII_METER true-pair-0 hp=55.0/155.0 bar=0.35483870967742 visible=true
+VIII_METER surrender hp=0.0/155.0 bar=0.0 visible=false
+VIII_METER hold hp=0.0/155.0 bar=0.0 visible=false
+VIII_PIC hold t=2260 pos=(2.978418, 0.901, -41.56953) room=3 kind=4 pair=1 pulse=0.0 open=false m=3 retry=4 held=235.0 soldier=(5.082954, 0.0, -39.2375) seal=false ok=true
+VIII_METER safe hp=0.0/155.0 bar=0.0 visible=false
+VIII_PIC safe t=2288 pos=(2.978418, 0.901, -41.56953) room=4 kind=4 pair=1 pulse=0.0 open=false m=4 retry=4 held=235.0 soldier=(5.85, 0.0, -37.55) seal=true ok=true
+OK only protected civilian grants Seal VIII, no kill or IX
+OK actual fresh uninterrupted guard through soldier walk
+VIII_DONE ticks=2288 distance=74.0547241605818 pair=[1, 2, 0] mercy_attempts=4 misses=3 side=1 ladder=true errors=0
+
+Native 1080 actual title journey
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false
+VIII_METER true-pair-0 hp=57.0/155.0 bar=0.36774193548387 visible=true
+VIII_METER surrender hp=0.0/155.0 bar=0.0 visible=false
+VIII_METER hold hp=0.0/155.0 bar=0.0 visible=false
+VIII_PIC hold t=1268 pos=(3.258742, 0.901, -42.28373) room=3 kind=4 pair=1 pulse=0.0 open=false m=3 retry=1 held=143.0 soldier=(5.082954, 0.0, -39.2375) seal=false ok=true
+VIII_METER safe hp=0.0/155.0 bar=0.0 visible=false
+VIII_PIC safe t=1296 pos=(3.258742, 0.901, -42.28373) room=4 kind=4 pair=1 pulse=0.0 open=false m=4 retry=1 held=143.0 soldier=(5.85, 0.0, -37.55) seal=true ok=true
+OK only protected civilian grants Seal VIII, no kill or IX
+OK actual fresh uninterrupted guard through soldier walk
+VIII_DONE ticks=1296 distance=60.8996863299981 pair=[1, 2, 0] mercy_attempts=1 misses=0 side=1 ladder=false errors=0
+
+1080 actual earned ending cold entry
+OK normal F5 title
+OK focusable CAMPAIGN
+OK focusable CONTINUE
+OK actual prior earned Seal VIII persisted
+ENDING_PROOF beat=0 line=SOLDIER    ·    You had a way out.
+OK ending rendered
+OK focusable Skip
+OK physically acknowledged earned VIII and returned to title

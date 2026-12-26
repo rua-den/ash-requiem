@@ -48,6 +48,12 @@ static var entries: Array[Entry] = [
 		"A reflection repeats what you just did. When the ring opens, move toward Kagari’s hand."),
 	Entry.new(GharothChapter, NerissaChapter.ID, 8, "VI  ·  THE FLESH FOREST", "the Flesh Forest", "the forked roots",
 		"Watch where each root feeds. The sacks on the cart are food, not targets."),
+	Entry.new(NoctharChapter, GharothChapter.ID, 9, "VII  ·  THE NIGHT KINGDOM", "the Night Kingdom", "the lamp hall",
+		"Trace the light down to the heel. A shadow can wear a crown but cannot plant its foot."),
+	Entry.new(AzrakarChapter, NoctharChapter.ID, 10, "VIII  ·  THE FIRST ABYSS", "the First Abyss", "the fallen slabs",
+		"A hand that can crush the fallen can also be held up for one more person."),
+	Entry.new(ThroneChapter, AzrakarChapter.ID, 11, "FINALE  ·  THE ASH THRONE", "the Ash Throne", "the eight grooves",
+		"Beyond the throne are lit windows. Watch the hand that never leaves them."),
 ]
 
 static func by_id(id: StringName) -> Entry:

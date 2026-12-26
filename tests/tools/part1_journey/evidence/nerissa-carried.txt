@@ -1,0 +1,46 @@
+Nerissa V — first-clear carried-profile receipt, Linux Godot 4.8
+Product: c4114ade7af0bb9fc37b4c4e4630d25f475f1e06; seed: 3
+Post-ack slot SHA-256: 9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9
+Earlier 4 earned slots remained byte-identical across these processes. Six-slot summary SHA-256: e3da84eb59d1cd32484ec033e4e33edd8c22c6372da62375f6867924c02187cf
+Independent input driver files (SHA-256):
+  menu_probe.gd 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088
+  bragor_journey.gd bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9
+  v_vi_handoff.gd c918b420abfcdf30e07e15e945862dbaa6618d3972eabc5f4e11a76a536c0232
+
+V raw stdout/stderr SHA-256: b6e5c073df34dd41a1aa04f509a8d83564d2acb7ffe56d24a465a3c7d1ae3602
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK project title
+OK focusable CAMPAIGN
+OK earned prior unlock shows real V row
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-46-05.jsonl
+OK normal route enters stage 7
+V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false
+V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false
+OK first actual committed stroke physically echoes without HP loss
+V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false
+V_ROOM 467 2 (-1.863799, 0.901, -22.4262) seal=false
+V_ATTEMPT 723 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]
+V_ATTEMPT 755 2 side=-1 pHP=99.0 bossHP=105.0 passes=0 bad=["reflection"]
+OK local miss preserves HP, boss HP and save
+V_ATTEMPT 955 3 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=["reflection", "waited"]
+OK local miss preserves HP, boss HP and save
+V_PROGRESS 1000 room=2 phase=1 pos=(-3.135, 0.901, -41.0) hp=99.0
+V_ATTEMPT 1032 4 side=-1 pHP=99.0 bossHP=105.0 passes=0 bad=["reflection", "waited", "closed_edge"]
+OK local miss preserves HP, boss HP and save
+V_ATTEMPT 1327 5 side=1 pHP=99.0 bossHP=77.0 passes=1 bad=["reflection", "waited", "closed_edge"]
+V_ATTEMPT 1622 6 side=-1 pHP=99.0 bossHP=65.0 passes=2 bad=["reflection", "waited", "closed_edge"]
+OK Seal V only after real subdual
+OK archer only credited
+OK three actual hand crossings and three distinct windows taking real damage
+OK mask subdued after EXPOSED
+OK wrong strike/idle/wrong gap all reset
+OK no simultaneously hurtful echo + arrow
+NERISSA_DONE ticks=1811 distance=91.2304813340306 failures=["reflection", "waited", "closed_edge"] sides=[1, -1, 1, -1, 1, -1] openings=[1092, 1387, 1682] windows_landed=[1, 2, 3] hits=[1113, 1397, 1703, 1757] shots=1 echo_count=3 echo_hits=1 errs=0
+OK actual V ending fully watched before Results
+OK real V Results offer VI
+OK focusable CONTINUE TO THE FLESH FOREST
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-46-12_2.jsonl
+OK actual Nerissa Results enters VI
+V_VI_HANDOFF ticks=1811 beats=[0, 1, 2, 3, 4, 5, 6] errors=0

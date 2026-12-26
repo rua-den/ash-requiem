@@ -1,4 +1,8 @@
-# Part I: a retained, naturally earned Seal I
+# Part I from an empty save
+
+[What has actually cleared, with immutable traces](JOURNEY_INDEX.md) · [single-build acceptance command](#single-revision-final-acceptance). A clear across compatible stages is kept separate from a fresh run on one frozen Git revision.
+
+## Veyr: title to a retained first seal
 
 `veyr_from_zero.gd` is a bot playthrough, not a human readability/performance test. It starts through the project’s actual main scene, presses Campaign, plays/skips **both** opening beats using their own buttons, walks the Aqueduct path with stock Kane and Vesper, operates the lift and forge, opens the red door, and fights Varkhan. It watches the earned ending through real Results. A separate process on the same test profile checks the durable seal and the Garden button. The test focuses the real, visible button and sends Enter; it does not claim to test keyboard tab order. Optional chests and the north weir are **not** covered. No runtime code or production save path is patched, no player/actor is placed by the test, and no damage, credit or encounter transition is injected.
 
@@ -50,4 +54,28 @@ godot --headless --fixed-fps 60 --single-threaded-scene --audio-driver Dummy --p
   scratch="$scratch" out="$scratch/morthis.json" seed=1 expected_i="$i" expected_ii="$ii"
 ```
 
-Garden watches R01–R04, checks the actual Complete chooser and preserves I. Morthis verifies I+II at entry and after its own Results, observes **each** ending beat `0..13`, then presses the real **Continue to the Foundry** and verifies a loaded IV arena. This final check requires a build containing playable IV and the durable Morthis ending acknowledgement. Both retain the existing Garden/Morthis pilot's movement and fight keys through the live player input collector (not direct damage/teleports); menus use real `InputEventKey` events with Enter. These are separate processes with a shared file history, not an unbroken live game session. A positive combat outcome alone is not enough: JSON `chain_verified` and `journey_failures` are authoritative. See [JOURNEY_INDEX.md](JOURNEY_INDEX.md) for which links have actually run.
+Garden watches R01–R04, checks the actual Complete chooser and preserves I. Morthis verifies I+II at entry and after its own Results, observes **each** ending beat `0..13`, then presses the real **Continue to the Foundry** and verifies a loaded IV arena. This final check requires a build containing playable IV and the durable Morthis ending acknowledgement. Both retain the existing Garden/Morthis pilot's movement and fight keys through the live player input collector (not direct damage/teleports); menus use real `InputEventKey` events with Enter. These are separate processes with a shared file history, not an unbroken live game session. Before combat the adapters also load the real ending scene **off-tree** and check its actual imported textures (four Garden plates or 14 Morthis beats). Run a normal `godot --headless --editor --path . --import` in the chosen worktree: copying `.godot/` alone can leave ignored `.webp.import` sidecars missing. A positive combat outcome alone is not enough: JSON `chain_verified` and `journey_failures` are authoritative. See [JOURNEY_INDEX.md](JOURNEY_INDEX.md) for which links have actually run.
+
+
+## Single-revision final acceptance
+
+From a **local frozen checkout** that contains the complete input manifest, run once on Linux with Git, Python 3.12+ and Godot `4.8.stable.official.6b1d9928d`:
+
+```sh
+python3 tests/tools/part1_journey/run_frozen.py --revision "$(git rev-parse HEAD)"
+```
+
+This is a **recipe**, not a completed final-build result. `--plan` validates the chosen commit, whole independent QA archives and extracted script bytes **without** starting the engine or creating a home. For a deliberate diagnostic use `--through IV` (or another prefix); a prefix can never report finished Part I. An incomplete recipe fails before any native process. Existing [carried-save](JOURNEY_INDEX.md) and isolated milestone results are not substituted.
+
+| Primary history | Required stops on the frozen product |
+|---|---|
+| I–III | Clean F5, both openings, Veyr fights/Results and separate cold Garden button; Garden watched rebirth; Morthis watched all 14 beats and the Results button loaded the Foundry. |
+| IV–VII | Physical first entries and full fights, watched endings and real consecutive Results handoffs into V, VI, VII, VIII. VI must include the high-arrow landing, VII the actual case and real light cycles. These entrance→handoff combinations are new qualifications where an older gate exercised the button from a checkpoint. |
+| VIII | All three hand pairs and a legitimate surrender checkpoint with **no seal**. Fresh process on that checkpoint, three failed attempts, genuine shelter of the separate soldier, ending and real Results → throne. |
+| Throne | All eight named authorities. An actual live Stone Wings threshold of **64**, then a new process on that same natural checkpoint reads **64**, lands hits in multiple real wards and earns the crown without ordering retreat. Separate normal withdrawal, full five-plate epilogue, then an extra cold read of the real completed chooser. No ninth seal. |
+
+The public command does not request write faults, alter the save, preload sample profiles or rewind an intact primary slot. The deliberately failed order write in the older carried history is distinct. The normal plan has **14 progression/ending processes + one extra read-only completed-title process**; the editor import is separate. Each uses the same real campaign files in the one new test home. The frozen run uses `--headless --fixed-fps 60 --single-threaded-scene --audio-driver Dummy`; some earlier regional runs used the default scene threading. The receipt records the actual arguments, separately measured wall time and trace for each process.
+
+The runner retains a new uniquely named directory in the checkout’s ignored `.agent-work/part1-frozen/`; it does not read an owner's Godot saves, import cache or existing campaign worktree, and does not need the network. It exports the tracked revision, checks the complete bundle SHA-256 and originating reviewed product listed in [the manifest](frozen_chain.json), then copies **only allowlisted, separately hashed GDScripts** (never the archived example saves), performs a real editor import in a separate home and verifies the actual campaign textures. Six pre-existing optional third-party normal/roughness image import messages, when present, are enumerated in the receipt; runtime errors still fail. The game begins in a different, blank home. Do not prefill it.
+
+Real visible title/Results controls and physical gameplay inputs are required. Cold checks run in new processes; independent key drivers can focus visible buttons or observe game state and are not humans/controllers. Each step checks its native success marker, relevant durable state, and unchanged predecessor SHA-256. The runner writes `receipt.json`, the exact revision/tree, engine, harness digests and all raw logs, and stops on any missing gate without deleting the failed run. A green `--plan`, game process exit 0, or partial receipt is **not** an ending.

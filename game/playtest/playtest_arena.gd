@@ -43,7 +43,7 @@ const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 ## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
 ## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis, 6 the Foundry, 7 Mirror Lake.
-@export_range(0, 8) var campaign_stage := 0
+@export_range(0, 11) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 
 var player: Node3D
