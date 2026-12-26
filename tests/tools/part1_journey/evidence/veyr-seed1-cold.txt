@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+VEYR_UI CAMPAIGN
+VEYR_COLD_PASS seal_id=Veyr.Seal.I groups=17 garden_button=CONTINUE outro_seen=true

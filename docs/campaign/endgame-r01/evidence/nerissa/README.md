@@ -2,7 +2,7 @@
 
 Tested product: `8986824f6941f5d87b22acffd27d074d10657f4b`. Godot **4.8 stable**, Linux/X11, Compatibility on Mesa llvmpipe. The WebPs are single native viewport frames, compressed without cropping, retouching or compositing. Dimensions describe the viewport; the project’s normal adaptive 3D scale was not disabled. No Windows, GPU-performance, physical controller, human-readability or audio approval is implied.
 
-At both 1280×720 and 1920×1080, an input-driven player entered the **real project title → Campaign → Continue** with only a copied, previously earned I–IV profile (IV ending acknowledged); there was no V save. The probe observed positions/phases and pressed physical keyboard controls. It did not write health, transforms, seal, room, attack state or camera. Seed 1.
+At both 1280×720 and 1920×1080, an input-driven player entered the **real project title → Campaign → Continue** with inherited I–III prerequisite files (I–II were fixtures) and a separately input-earned IV save whose ending had been acknowledged; there was no V save. III had been earned in an earlier independent run, but these V captures do not establish a continuous I–III lineage. The probe observed positions/phases and pressed physical keyboard controls. It did not write health, transforms, seal, room, attack state or camera. Seed 1.
 
 | Native frame | What happened in play |
 |---|---|
