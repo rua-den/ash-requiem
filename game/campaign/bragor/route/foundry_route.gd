@@ -70,6 +70,7 @@ func start() -> void:
 	_objective.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_objective.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_objective.offset_top = 74
+	_mount_late_badge(_arena)
 	if run.chapter_complete:
 		_end = 0.4
 	elif run.rooms == 0:
@@ -97,7 +98,8 @@ func advance(delta: float) -> void:
 				_arena._on_grunt_died(body)
 			if is_instance_valid(boss) and boss.yielded:
 				_accept_yield(boss)
-		_objective.text = "SAVE FAILED   /   RETRYING"
+		if _end < 0 and (not _pending.is_empty() or (is_instance_valid(boss) and boss.yielded and not run.chapter_complete)):
+			_end_late_badge(_objective,"SAVE FAILED   /   RETRYING")
 		return
 	if companion.take_press() and not _arena.player.is_dead():
 		var chain_owner := boss if is_instance_valid(boss) else hammer_hand
@@ -124,6 +126,7 @@ func advance(delta: float) -> void:
 	if _active < 0 and run.mark_seen and foot.z <= Floor.TRIGGERS[2]:
 		_enter_room(2)
 	_update_objective(foot)
+	_companion_status(foot)
 
 func _update_objective(foot: Vector3) -> void:
 	if run.rooms < 2:
@@ -217,6 +220,7 @@ func _accept_yield(body: Node3D) -> void:
 	_arena.selector.note_target_defeated(boss.stable_id)
 	_arena.grunts.erase(boss)
 	_arena._refresh_candidates()
+	_end_late_badge(_objective)
 	_objective.hide()
 	subs.clear()
 	_end = 0.9
@@ -260,4 +264,31 @@ func recover_fall(body: Node3D) -> void:
 
 func include_earlier_maps(summary: Dictionary) -> void:
 	if summary.get("outcome") == "DEFEAT":
-		summary["defeat_tip"] = "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
+		summary["defeat_tip"] = "The shell is gone. Read the hammer fan and dodge before striking Bragor." if is_instance_valid(boss) and boss.plates_left == 0 else "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
+
+
+func _companion_status(foot: Vector3) -> void:
+	if _end >= 0 or run.chapter_complete or _arena.player.is_dead():
+		_end_late_badge(_objective)
+		return
+	var owner := boss if is_instance_valid(boss) else hammer_hand
+	if not is_instance_valid(owner) or owner.is_dead():
+		_show_late_badge(companion.command_state())
+		return
+	var title := "%s · plates %d/%d" % [owner.smith_name,owner.plates_left,owner.starting_plates]
+	if owner.plates_left <= 0:
+		_late_progress(title,companion.command_state())
+		return
+	if owner.chain_available() and foot.distance_to(owner.global_position) < CHAIN_REACH:
+		_late_context(title,"Chain ready · hold the hammer",true)
+	elif owner.chain_available():
+		_late_context(title,"Move within chain reach")
+	elif owner._chain_wait > 0.0:
+		_late_context(title,"Chain recharging",false,&"character_ability",owner._chain_wait)
+	elif owner.seam_open():
+		_late_context(title,"Seam open · strike now",false,&"")
+	else:
+		_late_context(title,"Wait for loose hammer chain")
+
+func music_boss_id() -> String:
+	return "bragor" if is_instance_valid(boss) and not boss.yielded else ""

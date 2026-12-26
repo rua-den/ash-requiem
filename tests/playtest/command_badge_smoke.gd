@@ -60,6 +60,12 @@ func _run() -> void:
 	_show_phase(badge, "")
 	_check(not badge.visible and not cap.is_visible_in_tree(), "an empty phase removes the badge and key")
 
+	badge.call("set_command",{"phase":"context","title":"Hammer chain","reason":"Need position","ready":false},"U")
+	_check(title.text=="Hammer chain" and detail.text=="Need position" and not cap.visible,"context wrong range refuses visible command")
+	badge.call("set_command",{"phase":"context","title":"Hammer chain","reason":"Ready · tug","ready":true},"Pad Up")
+	_check(cap.visible and cap.text=="Pad Up" and detail.text=="Ready · tug","same context updates legal action and current mapped device")
+	badge.call("set_command",{"phase":"context","title":"Hammer chain","reason":"Recharging","seconds_left":2.1,"ratio":0.4},"U")
+	_check(not cap.visible and time.text=="2.1 s" and detail.text=="Recharging","actual timed recharge cannot advertise a command")
 	var pad: InputEventJoypadButton = InputEventJoypadButton.new()
 	pad.button_index = JOY_BUTTON_A
 	pad.pressed = true

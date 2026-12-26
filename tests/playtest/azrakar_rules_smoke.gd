@@ -107,11 +107,26 @@ func _run()->void:
 		duration+=1
 		await physics_frame
 	bot.steer(Vector3.ZERO)
+	var healthy = route.run._store
+	var failed := Run.Store.new(path+".cover-fault","azrakar","Azrakar R01")
+	var blocked := ProjectSettings.globalize_path(failed._staging_path)
+	if first_escape():
+		DirAccess.make_dir_absolute(blocked)
+		route.run._store=failed
 	_key(KEY_L,true)
+	var saw_support:=false
 	for i in 400:
-		if route.run.rooms==4: break
+		if route.run.rooms==4 or (first_escape() and route.mercy.state==route.mercy.State.SAFE): break
+		saw_support=saw_support or (route.mercy.state==route.mercy.State.SUPPORTING and route._late_badge._reason.begins_with("Hold Guard"))
 		await physics_frame
 	_key(KEY_L,false)
+	_check(saw_support,"actual supporting state shows hold-through-soldier guidance")
+	if first_escape():
+		_check(not route.run.seal and route._event==&"rescue" and route._hint.text.begins_with("SAVE FAILED") and not route._late_badge.visible,"successful physical shelter with failed IO must not claim durable receipt")
+		route.run._store=healthy
+		DirAccess.remove_absolute(blocked)
+		await _frames(70)
+	_check(route._hint.text=="Soldier sheltered" and not route._late_badge.visible,"only accepted rescue clears imperative hold and shows receipt")
 	print("AZRAKAR_COVER side=",side," walk_ticks=",duration," available_ticks=",available," start=",start," hit_time=",route.mercy.elapsed," guard_ticks=",route.mercy.hold," soldier=",route.mercy.soldier.position," state=",route.mercy.state," rooms=",route.run.rooms)
 	_check(route.run.rooms==4 and route.mercy.state==route.mercy.State.SAFE and route.mercy.soldier.position.distance_to(S.soldier_point(side))>2.7 and route.run.has_entitlement(Run.SEAL_VIII) and route.run.ending_pending,"fresh normal guard in real support lane and actual evacuation grant unique VIII")
 	var after:=Run.new(path)

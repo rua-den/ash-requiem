@@ -69,6 +69,7 @@ func start() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.offset_top = 74
+	_mount_late_badge(_arena)
 	if run.rooms == 0:
 		_say(&"shore")
 	if run.rooms == 2:
@@ -109,7 +110,7 @@ func advance(delta: float) -> void:
 		_hint.text = "Cross the black shore   ·   watch the soldier's sword"
 		if at.z <= -11.0:
 			if not run.reach_tower():
-				_hint.text = "SAVE FAILED   /   TRYING AGAIN"
+				_end_late_badge(_hint,"SAVE FAILED   /   TRYING AGAIN")
 				return
 			_checkpoint()
 	if run.rooms == 1:
@@ -131,6 +132,8 @@ func advance(delta: float) -> void:
 			trial.begin()
 		else:
 			trial.advance(delta)
+
+	if _pending == null and _end < 0: _companion_status()
 
 func _shelter() -> void:
 	boss.shelter()
@@ -154,13 +157,14 @@ func _subdue(body: Node3D) -> void:
 	trial.stop()
 	if not run.subdue():
 		_pending = body
-		_hint.text = "SAVE FAILED   /   RETRYING"
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return
 	_pending = null
 	_arena.selector.note_target_defeated(boss.stable_id)
 	_arena.grunts.erase(boss)
 	_arena._refresh_candidates()
 	_end = 1.0
+	_end_late_badge(_hint)
 	_hint.hide()
 	subs.clear()
 
@@ -170,6 +174,7 @@ func note_death(body: Node) -> Dictionary:
 	if not run.clear_archer():
 		archer.set_physics_process(false)
 		_pending = archer
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return {"accepted":false,"soul_awarded":false}
 	archer.set_physics_process(true)
 	_pending = null
@@ -221,3 +226,15 @@ func recover_fall(body: Node3D) -> void:
 	body.global_position = Vector3(-2,0,-21) if body == archer else trial.mask_spot()
 	body.set_meta(&"veyr_ground",0.0)
 	body.reset_physics_interpolation()
+
+
+func _companion_status() -> void:
+	match trial.phase:
+		Trial.Phase.RING: _late_context("Whip · memory","Cross the real broken gap",false,&"")
+		Trial.Phase.HAND: _late_context("Take her hand","Reach Kagari on foot",false,&"")
+		Trial.Phase.RESETTING: _late_context("Memory reforming","Wait for the real shore",false,&"")
+		Trial.Phase.FINISHED: _end_late_badge(_hint)
+		_: _show_late_badge(companion.command_state())
+
+func music_boss_id() -> String:
+	return "nerissa" if is_instance_valid(boss) and not boss.subdued else ""

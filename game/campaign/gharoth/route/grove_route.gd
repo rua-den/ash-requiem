@@ -4,7 +4,7 @@ const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Story := preload("res://game/campaign/gharoth/story/gharoth_story.gd")
 const Boss := preload("res://game/campaign/gharoth/boss/gharoth.gd")
 const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
-const GUARD := preload("res://game/enemy/grunt.tscn")
+const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
 const GUARDS := [Vector3(-3,0,-21.4),Vector3(2,0,-23.4)]
 var layout := Floor.new()
 var run: GharothChapter.Run
@@ -72,6 +72,7 @@ func start() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.offset_top = 74
+	_mount_late_badge(_arena)
 	if run.rooms >= 3:
 		layout.show_cart(S.CART_START+Vector3(5,0,0),null,true)
 	if run.chapter_complete: _end = 0.5
@@ -147,7 +148,10 @@ func advance(delta: float) -> void:
 		2:
 			if run.road == false and _distance(at,Floor.REPAIR) < 2.35:
 				_hint.text = "%s   ·   Repair the west shoulder" % AshCampaignInteract.label()
-				if repair and run.repair_road(): _checkpoint()
+				if repair and run.repair_road():
+					_checkpoint()
+					_hint.text = "West shoulder repaired"
+					if not cart_running: _say(&"road_repaired")
 			elif not cart_running: _hint.text = "Follow the torn supply road to the hollow grove"
 			if at.z <= -32.0 and not cart_running:
 				_begin(true)
@@ -158,6 +162,8 @@ func advance(delta: float) -> void:
 		3:
 			_hint.text = "Subdue the keeper beyond the freed cart"
 			if not is_instance_valid(boss) and at.z < -44: _body()
+
+	if _end < 0: _companion_status(at)
 
 func _lit() -> StringName:
 	if _demo_hit.has(&"demo_a"): return &"demo_b"
@@ -243,16 +249,23 @@ func _sever(id: StringName) -> void:
 	_cart_pause = 80
 	_shell()
 
-func _command(at: Vector3) -> void:
-	if _flight >= 0 or _arena.player.is_dead() or not _pending_guards.is_empty(): return
+func _shot_reason(at: Vector3) -> String:
+	if _flight >= 0: return "Arrow in flight"
+	if _arena.player.is_dead(): return "Kane down"
+	if not _pending_guards.is_empty(): return "Saving guard receipt"
 	var from := companion.global_position + Vector3.UP*1.35
 	var to: Vector3 = S.ROOTS[S.HIGH]
-	if _distance(at,S.COMMAND_LEDGE) > 2.5 or from.distance_to(to) > 11.0: return
+	if _distance(at,S.COMMAND_LEDGE) > 2.5: return "Stand on the command ledge"
+	if from.distance_to(to) > 11.0: return "Kagari out of arrow range"
 	var query := PhysicsRayQueryParameters3D.create(from,to,1)
-	if not _arena.get_world_3d().direct_space_state.intersect_ray(query).is_empty(): return
+	if not _arena.get_world_3d().direct_space_state.intersect_ray(query).is_empty(): return "Arrow path blocked"
+	return ""
+
+func _command(at: Vector3) -> void:
+	if not _shot_reason(at).is_empty(): return
 	_flight = attempt
 	flights += 1
-	companion.shoot_at(to)
+	companion.shoot_at(S.ROOTS[S.HIGH])
 func _landed(at: Vector3) -> void:
 	if _flight != attempt or run.rooms != 2 or not cart_running or _arena.player.is_dead() or not at.is_equal_approx(S.ROOTS[S.HIGH]): return
 	_flight = -1
@@ -298,16 +311,18 @@ func note_death(body: Node) -> Dictionary:
 func _yielded(body: Node3D) -> void:
 	if body != boss or not boss.subdued or _arena.player.is_dead() or run.rooms != 3: return
 	if not run.subdue():
-		_hint.text = "SAVE FAILED   /   RETRYING"
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return
 	_arena.grunts.erase(boss)
 	_arena.selector.note_target_defeated(boss.stable_id)
 	_arena._refresh_candidates()
+	_end_late_badge(_hint)
 	_hint.hide()
 	subs.clear()
 	_end = 1.0
 
 func _save_failed() -> void:
+	_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 	_retry = 1
 	_arena.hud.flash("SAVE FAILED   /   RETRYING",1)
 
@@ -345,3 +360,31 @@ func recover_fall(body: Node3D) -> void:
 	body.global_position = S.BOSS_HOME if body == boss else GUARDS[_guards.get(body,0)]
 	body.set_meta(&"veyr_ground",0.0)
 	body.reset_physics_interpolation()
+
+
+func _companion_status(at: Vector3) -> void:
+	if run.save_error != OK and run.save_error != ERR_FILE_NOT_FOUND:
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
+		return
+	if run.rooms == 1 and cart_running:
+		var wheel_cut := cuts.has(&"first")
+		var left := maxf(0.0,660.0-cart_age) if not wheel_cut else 0.0
+		_late_context("First supply cart","Wheel free · let it escape" if wheel_cut else "Sever the wheel root",false,&"",left/AshGardenClock.PER_SECOND,left/660.0)
+		return
+	if run.rooms == 3:
+		_late_progress("Roots W✓ F✓ H✓",companion.command_state())
+		return
+	if run.rooms != 2 or not cart_running:
+		_show_late_badge(companion.command_state())
+		return
+	var marks: Array[String] = []
+	for id: StringName in [S.WHEEL,S.FLANK,S.HIGH]:
+		marks.append("✓" if cuts.has(id) else "–")
+	var title := "Roots W%s F%s H%s" % marks
+	var detail := "High root severed" if cuts.has(S.HIGH) else _shot_reason(at)
+	var ready := detail.is_empty() and not cuts.has(S.HIGH)
+	var left := maxf(0.0,S.CART_TICKS-cart_age) if not cuts.has(S.WHEEL) else 0.0
+	_late_context(title,"Shoot high root" if ready else detail,ready,&"character_ability",left/AshGardenClock.PER_SECOND,left/S.CART_TICKS)
+
+func music_boss_id() -> String:
+	return "gharoth" if is_instance_valid(boss) and not boss.subdued else ""

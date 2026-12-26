@@ -51,6 +51,7 @@ func start() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.offset_top = 74
+	_mount_late_badge(_arena)
 	if run.chapter_complete: _end = 0.4
 
 func advance(delta: float) -> void:
@@ -105,7 +106,12 @@ func advance(delta: float) -> void:
 		3:
 			_hint.text = "%s   ·   Inspect the courier's pinned case" % AshCampaignInteract.label()
 			if use and _flat(at,Plan.CASE_POINT) <= 2.5: _settle(&"case")
+	if _deferred != &"":
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
+		return
 	if by_note: _hint.text = "%s   ·   Inspect the folded note" % AshCampaignInteract.label()
+	if _end >= 0: _end_late_badge(_hint,"Courier case secured")
+	else: _companion_status(at)
 
 func _settle(event: StringName) -> void:
 	var success := false
@@ -118,7 +124,7 @@ func _settle(event: StringName) -> void:
 	if not success:
 		_deferred = event
 		_retry = 1.0
-		_hint.text = "SAVE FAILED   /   RETRYING"
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return
 	_deferred = &""
 	_sync()
@@ -128,7 +134,8 @@ func _settle(event: StringName) -> void:
 	elif event == &"balcony": _say(&"balcony")
 	elif event == &"case":
 		subs.clear()
-		_say(&"case")
+		_say(&"case_with_note" if run.balcony else &"case")
+		_end_late_badge(_hint,"Courier case secured")
 		_end = 5.45
 	if event != &"balcony":
 		_arena.hud.flash("CHECKPOINT   /   "+run.checkpoint_name(run.local_checkpoint()).to_upper(),1.2)
@@ -166,3 +173,22 @@ func _show_ending() -> void:
 func cleared() -> bool: return run.chapter_complete
 func unique_kills() -> int: return 0
 func local_checkpoint() -> String: return run.local_checkpoint()
+
+
+func _companion_status(at: Vector3) -> void:
+	if not watch.active:
+		_show_late_badge(companion.command_state())
+		return
+	if watch.darkened:
+		_late_context("Guidance arrow","Wait for relight")
+	elif watch.read_cycle != watch.cycle:
+		_late_context("Guidance arrow","Read the dust first")
+	elif _flat(at,watch.forms[watch.real_slot].global_position)>=9.0:
+		_late_context("Guidance arrow","Move closer to read trace")
+	elif companion.has_meta(&"pointed_cycle") and companion.get_meta(&"pointed_cycle")==[run.rooms,watch.cycle]:
+		_late_context("Guidance arrow","Trace marked this cycle")
+	else:
+		_late_context("Guidance arrow","Mark the observed trace",true)
+
+func music_boss_id() -> String:
+	return "nocthar" if run.rooms == 2 and watch.active and not watch.finished else ""

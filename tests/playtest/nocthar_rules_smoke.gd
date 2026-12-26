@@ -50,6 +50,7 @@ func _run() -> void:
 		_check(false,"gallery began")
 		_finish("nocthar_rules_smoke")
 		return
+	_check(route._late_badge._reason=="Read the dust first" and not route._late_badge._context_ready,"unread heel has no guessed target guidance")
 	var full := route.watch.pool.health
 	var false_slot := (route.watch.real_slot+1)%2
 	var wrong0 := route.watch.mistaken
@@ -90,8 +91,17 @@ func _run() -> void:
 	await _interact()
 	_check(not route.run.seal,"case cannot be claimed across the room")
 	await _walk(S.CASE_POINT,0.62,200)
+	var healthy = route.run._store
+	var failed := Run.Store.new("user://nocthar-case-status-fault.cfg","nocthar","Nocthar R01")
+	var blocked := ProjectSettings.globalize_path(failed._staging_path)
+	DirAccess.make_dir_absolute(blocked)
+	route.run._store=failed
 	await _interact()
-	_check(route.run.seal and route.run.ending_pending and route.layout.papers.visible,"separate local inspection opens lid and earns exact VII; no optional records required")
+	_check(not route.run.seal and route._deferred==&"case" and route._hint.text.begins_with("SAVE FAILED") and not route._late_badge.visible,"case IO failure keeps truthful retry and no success badge in same frame")
+	route.run._store=healthy
+	DirAccess.remove_absolute(blocked)
+	await _frames(70)
+	_check(route.run.seal and route.run.ending_pending and route.layout.papers.visible and route._hint.text=="Courier case secured" and not route._late_badge.visible,"separate local inspection retry commits VII and clears imperative text")
 	NoctharChapter.reset()
 	_finish("nocthar_rules_smoke")
 

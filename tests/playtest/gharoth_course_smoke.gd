@@ -26,12 +26,24 @@ func _run() -> void:
 	var starting_room := route.run.rooms
 	var flank_first := OS.has_environment("GHAROTH_FLANK_FIRST")
 	var first_guards := false
+	var saw_cart_clock := false
+	var saw_ledge := false
+	var saw_ready := false
+	var saw_flight := false
+	var saw_severed := false
 	for i in 4700:
 		t = i
 		if i%950 == 0 or route.run.rooms != last:
 			print("COURSE tick=",i," room=",route.run.rooms," foot=",arena.player.motor.global_position," hp=",arena.player.health," demo=",route._demo_hit," cuts=",route.cuts," misses=",route.misses," guards=",route.unique_kills())
 			last = route.run.rooms
 		if arena.player.is_dead() or route.run.chapter_complete: break
+		if route._late_badge.phase == "context":
+			var detail: String = route._late_badge._reason
+			saw_cart_clock = saw_cart_clock or (route.run.rooms==1 and route.cart_running and route._late_badge._seconds>0 and is_equal_approx(route._late_badge._seconds,ceilf(maxf(0.0,660.0-route.cart_age)/6.0)/10.0))
+			saw_ledge = saw_ledge or (detail=="Stand on the command ledge" and not route._late_badge._context_ready)
+			saw_ready = saw_ready or (detail=="Shoot high root" and route._late_badge._context_ready)
+			saw_flight = saw_flight or (detail=="Arrow in flight" and not route._late_badge._context_ready)
+			saw_severed = saw_severed or (route.run.rooms==3 and route._late_badge._context_title=="Roots W✓ F✓ H✓")
 		match route.run.rooms:
 			0:
 				var id: StringName = &"demo_b" if route._demo_hit.has(&"demo_a") else &"demo_a"
@@ -63,6 +75,7 @@ func _run() -> void:
 	bot.release()
 	print("GHAROTH_COURSE_FINAL seed=",PlaytestSession.fixed_seed," flank=",flank_first," t=",t," hp=",arena.player.health," seal=",route.run.seal," pending=",route.run.ending_pending," kills=",arena.kills," rooms=",route.run.rooms," shots=",shots," landings=",route.landings," misses=",route.misses," retries_guard=",route.run.guard_bits)
 	_check(starting_room==0 and route.run.seal and route.run.ending_pending and route.unique_kills() == 2 and route.landings == 1,"fresh in-memory region route, both guards, physical cart, arrow and real boss yield")
+	_check(saw_cart_clock and saw_ledge and saw_ready and saw_flight and saw_severed,"actual cart deadline, wrong ledge, legal high shot and one in-flight state were shown on the physical journey")
 	_finish("gharoth_course_smoke")
 func _guard() -> void:
 	var pick: Node3D

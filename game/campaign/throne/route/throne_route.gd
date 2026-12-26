@@ -66,6 +66,7 @@ func start()->void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_hint.grow_horizontal=Control.GROW_DIRECTION_BOTH
 	_hint.offset_top=74
+	_mount_late_badge(_arena)
 	if _blocked: return
 	if run.rooms==3: _restore_crown()
 	elif run.ending_pending: _end=0.1
@@ -119,6 +120,9 @@ func advance(delta:float)->void:
 					_say(&"ward")
 				ward.advance(delta)
 		3: _offer_order(delta,foot,pressed)
+	if _pending!=&"":
+		_end_late_badge(_hint,"CHECKPOINT NOT SAVED   /   RETRYING")
+	elif _end<0: _companion_status()
 
 func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 	_order_delay=maxf(0,_order_delay-delta)
@@ -154,6 +158,7 @@ func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 	_sync()
 	subs.clear()
 	# The authorized E01 presenter voices the one order; do not repeat it over the first plate.
+	_end_late_badge(_hint,"Withdrawal ordered")
 	_end=1.9
 
 func _body()->void:
@@ -237,3 +242,17 @@ func local_checkpoint()->String: return run.local_checkpoint()
 func recover_fall(body:Node3D)->void:
 	body.global_position=S.THRONE_CENTER
 	body.reset_physics_interpolation()
+
+
+func _companion_status() -> void:
+	if run.rooms < 2:
+		_show_late_badge(companion.command_state())
+	elif run.rooms == 2:
+		if ward.window: _late_context("Shelter held","Path open · strike the king",false,&"")
+		elif ward.running and ward._visited: _late_context("Shelter reached","Walk toward the king",false,&"")
+		else: _late_context("Kagari's ward","Cross the actual still pocket",false,&"")
+	else:
+		_end_late_badge()
+
+func music_boss_id() -> String:
+	return "malachar" if is_instance_valid(boss) and not boss.submitted else ""

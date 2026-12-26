@@ -12,6 +12,9 @@ const BEATS := {
 	&"cart_free": [
 		{"speaker": "CARTER", "text": "The little one put down his bowl to push."},
 	],
+	&"road_repaired": [
+		{"speaker": "KAGARI", "text": "Another wagon will be able to take this way home."},
+	],
 	&"grove": [
 		{"speaker": "KAGARI", "text": "Follow the pulse. It runs from the wagon to his ribs."},
 	],

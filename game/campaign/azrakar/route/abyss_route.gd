@@ -61,6 +61,7 @@ func start()->void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_hint.grow_horizontal=Control.GROW_DIRECTION_BOTH
 	_hint.offset_top=74
+	_mount_late_badge(_arena)
 	if run.rooms==1: hands.zone(Hands.Kind.SLAB,S.SLAB)
 	if run.rooms==3: _mercy()
 	if run.chapter_complete: _end=0.4
@@ -110,6 +111,9 @@ func advance(delta:float)->void:
 		3:
 			_hint.text="Step beneath the palm   /   Hold Guard [%s] until the soldier is clear" % AshTutorialKeys.both("guard")
 			mercy.advance(delta)
+	if _event!=&"":
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
+	elif _end<0: _companion_status()
 
 func _body()->void:
 	if is_instance_valid(boss): return
@@ -141,7 +145,7 @@ func _settle(event:StringName)->void:
 	if not ok:
 		_event=event
 		_retry=1.0
-		_hint.text="SAVE FAILED   /   RETRYING"
+		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return
 	_event=&""
 	_sync()
@@ -157,6 +161,7 @@ func _settle(event:StringName)->void:
 			_mercy()
 		&"rescue":
 			_arena.selector.note_target_defeated(boss.stable_id)
+			_end_late_badge(_hint,"Soldier sheltered")
 			_end=1.25
 	if event!=&"ladder":
 		_arena.hud.flash("CHECKPOINT   /   "+run.checkpoint_name(run.local_checkpoint()).to_upper(),1.2)
@@ -195,3 +200,26 @@ func local_checkpoint()->String: return run.local_checkpoint()
 func recover_fall(body:Node3D)->void:
 	body.global_position=S.YIELDING_BOSS
 	body.reset_physics_interpolation()
+
+
+func _companion_status() -> void:
+	if run.rooms != 3:
+		_show_late_badge(companion.command_state())
+		return
+	match mercy.state:
+		Mercy.State.FALLING:
+			var left := maxf(0.0,Mercy.WARNING_TICKS-mercy.elapsed)
+			var inside := mercy._inside()
+			var raw: bool = _arena.player.collector.get_held(&"guard")
+			var guarding: bool = _arena.player.is_guarding()
+			var detail := "Step beneath the palm" if not inside else ("Guard active · stay!" if mercy._fresh and raw and guarding else ("Release, then raise Guard" if raw else "Raise Guard now"))
+			_late_context("Shield the soldier",detail,inside and not raw,&"guard",left/AshGardenClock.PER_SECOND,left/Mercy.WARNING_TICKS)
+		Mercy.State.SUPPORTING:
+			var left := maxf(0.0,Mercy.SHELTER_TICKS-mercy.elapsed)
+			_late_context("Soldier moving","Hold Guard; stay beneath palm",false,&"",left/AshGardenClock.PER_SECOND,left/Mercy.SHELTER_TICKS)
+		Mercy.State.MISSED: _late_context("Brace missed","Release · prepare to retry",false,&"")
+		Mercy.State.SAFE: _end_late_badge(_hint,"Soldier sheltered")
+		_: _late_context("Shield the soldier","Wait for the palm",false,&"")
+
+func music_boss_id() -> String:
+	return "azrakar" if run.rooms == 2 and is_instance_valid(boss) and not boss.yielded else ""

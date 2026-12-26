@@ -186,6 +186,7 @@ func _run()->void:
 	await _frames(3)
 	_button(interact,false)
 	await _frames(3)
+	_check(route._hint.text=="Withdrawal ordered" and not route._late_badge.visible,"successful order shows durable receipt rather than a fresh imperative prompt")
 	print("THRONE_ORDER foot=",hero.motor.global_position," face=",hero.motor.facing," armed=",route.order_armed," room=",route.run.rooms)
 	_check(route.commands==1 and route.run.ending_pending and route.run.cradle_released and route.run.withdrawal_ordered and not route.run.part_i_complete,"fresh physical order turns back reinforcements and releases the Cradle before credits")
 	if not route.run.ending_pending:

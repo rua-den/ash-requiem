@@ -2,7 +2,7 @@ extends "res://tests/playtest/support/smoke_base.gd"
 ## VI subtitles and who receives the bowl. Separate full-route tests must prove saves, the real cart and all roots.
 
 const Story := preload("res://game/campaign/gharoth/story/gharoth_story.gd")
-const EVENTS: Array[StringName] = [&"cart", &"wrong_root", &"cart_free", &"grove", &"far_knot", &"shell", &"yield", &"ending", &"tunnel_hook"]
+const EVENTS: Array[StringName] = [&"cart", &"wrong_root", &"cart_free", &"road_repaired", &"grove", &"far_knot", &"shell", &"yield", &"ending", &"tunnel_hook"]
 
 func _run() -> void:
 	var subs := AshCampaignSubtitles.new()
@@ -22,6 +22,8 @@ func _run() -> void:
 				"visible line: %s" % words)
 			replay_line_count += 1
 			subs.clear()
+	_check(Story.lines(&"road_repaired")[0].text.contains("Another wagon"),
+		"optional road repair pays off future civilian passage, not loot")
 	var end: Array[Dictionary] = Story.lines(&"ending")
 	_check(end.size() == 2 and end[0].speaker == "CHILD" and end[1].speaker == "CARTER",
 		"the child recognizes the bowl and the carter returns it, not a pickup reward")

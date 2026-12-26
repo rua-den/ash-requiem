@@ -11,7 +11,7 @@ const BEATS := {
 		{"speaker": "KAGARI", "text": "There. His heel pushed the dust aside."},
 	],
 	&"balcony": [
-		{"speaker": "KANE", "text": "Someone folded this small enough to hide in a cuff."},
+		{"speaker": "KANE", "text": "A date for a truce. Folded small enough for a cuff."},
 	],
 	&"columns": [
 		{"speaker": "NOCTHAR", "text": "You keep watching the knives."},
@@ -25,6 +25,13 @@ const BEATS := {
 	],
 	&"case": [
 		{"speaker": "KAGARI", "text": "They asked for a truce. More than once."},
+		{"speaker": "KANE", "text": "Which letter got through?"},
+		{"speaker": "NOCTHAR", "text": "Look at the wax."},
+	],
+	# Same three lines and beat duration as the ordinary case. An optional detail gains
+	# meaning here without rewarding a detour or changing the required petition evidence.
+	&"case_with_note": [
+		{"speaker": "KAGARI", "text": "The cuff-note wasn't the only truce petition."},
 		{"speaker": "KANE", "text": "Which letter got through?"},
 		{"speaker": "NOCTHAR", "text": "Look at the wax."},
 	],
