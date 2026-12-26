@@ -67,6 +67,7 @@ var _limit_s := 600.0
 var _character := &"ronin"
 var _start_wave := 1
 var _zoom := 0.0
+var _effects: int = -1
 var _assassin_state: Dictionary = {}
 var _assassin_open: Dictionary = {}
 var _assassin_attacks: Array[Dictionary] = []
@@ -98,6 +99,7 @@ func _initialize() -> void:
 			"character": _character = StringName(pair[1])
 			"start_wave": _start_wave = maxi(int(pair[1]), 1)
 			"zoom": _zoom = float(pair[1])
+			"effects": _effects = int(pair[1])
 	call_deferred("_run")
 
 
@@ -124,6 +126,8 @@ func _run() -> void:
 		_fail("need out=, scratch= and habit in %s" % str(HABITS))
 		return
 	_isolate()
+	if _effects >= 0:
+		GameSettings.set_effects_level(_effects)
 	if not CharacterRegistry.select(_character) or CharacterRegistry.resolve_id(_character) != _character:
 		_fail("cannot play %s" % _character)
 		return
@@ -208,6 +212,7 @@ func _play() -> void:
 		"source": "BOT (tests/tools/lab_bot), not human play",
 		"seed": _seed, "weapons": _weapons.map(func(id: StringName) -> String: return String(id)), "habit": _habit,
 		"outcome": String(summary.get("outcome", "TIMEOUT")) if finished else "TIMEOUT",
+		"ticks": _tick, "effects": GameSettings.effects_level(),
 		"sim_s": snappedf(_tick / 60.0, 0.1), "wave_s": waves, "waves_reached": wave_starts.size(),
 		"kills": int(_arena.get("kills")), "hits_taken": stats.hits_taken, "damage_taken": stats.damage_taken,
 		"damage_by_attack": _taken_by_attack, "defence": _defence, "attack_outcomes": _outcomes,

@@ -246,14 +246,21 @@ func _sweep() -> void:
 	_check(arc.warn_ticks == 48.0 and arc.def == _tuning.low_arc, "her sweep warns 48 ticks")
 	await _frames(10)
 	_check(_boss.telegraph.visible and bool(_boss.get_threat().threatening) and not bool(_boss.get_threat().in_cue), "warned, not yet in the cue")
+	var wake: SwordTrail = _boss.body.get_node("WhipWake")
+	_check(wake._tip == _boss.body.get_node("Whip/TrailTip") and not wake.is_trail_visible(),
+		"the wake follows the solved whip tip and stays off during the windup")
 	_room.place_player(_at(-2.0, 1.5))
 	await _frames(2)
 	_check(arc.facing == facing and AshGardenShape.flat_dir(-_boss.global_basis.z).dot(facing) > 0.999, "the swing does not follow Kane")
 	_room.place_player(_at(-2.0, 0.0), Vector3.LEFT)
 	await _struck(arc)
 	_check(arc.outcome == "hit" and is_equal_approx(health - _player.health, 16.0), "standing in it costs 16 (%s)" % arc.outcome)
-	var recovery: int = await _until(func() -> bool: return _boss.state == State.IDLE, 200)
+	var release_seen: Array[bool] = [false]
+	var recovery: int = await _until(func() -> bool:
+		release_seen[0] = release_seen[0] or bool(wake._read_state().emitting)
+		return _boss.state == State.IDLE, 200)
 	_check(absi(recovery - 60) <= 2 and _finished == [&"low_arc"] and _leftovers() == 0, "one sweep the first time, open 60 ticks (%d)" % recovery)
+	_check(release_seen[0] and not wake.is_trail_visible(), "the release feeds the wake and it clears before the next attack")
 
 
 func _sweep_answers() -> void:

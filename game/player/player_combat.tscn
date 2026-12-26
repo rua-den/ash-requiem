@@ -1,4 +1,4 @@
-[gd_scene load_steps=72 format=3]
+[gd_scene load_steps=73 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://game/combat/combat_action.gd" id="2_action"]
@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://game/animation/guard_presenter.gd" id="guard_presenter"]
 
 [ext_resource type="Script" path="res://game/vfx/issen/issen_stroke.gd" id="issen_stroke"]
+
+[ext_resource type="Script" path="res://game/vfx/impact/ground_impact.gd" id="ground_impact"]
 
 [sub_resource type="BoxMesh" id="ArmUpperMesh"]
 size = Vector3(0.38, 0.15, 0.15)
@@ -319,6 +321,9 @@ script = ExtResource("12_trail")
 
 [node name="IssenStroke" type="MeshInstance3D" parent="."]
 script = ExtResource("issen_stroke")
+
+[node name="GroundImpact" type="Node3D" parent="."]
+script = ExtResource("ground_impact")
 
 [node name="MeshInstance3D" parent="Motor" index="1"]
 visible = false

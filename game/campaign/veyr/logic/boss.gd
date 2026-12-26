@@ -13,6 +13,7 @@ var _close_attacks_started: int = 0
 func _ready() -> void:
 	_arc = SlamArc.new()
 	_arc.name = "BladeFan"
+	_arc.forge_embers = true
 	add_child(_arc)
 	super._ready()
 	_exposure = _look.make_label(self, "CHEST LOCK OPEN", 70, 15, Color("#FFDF8E"), Color("#321C18"), 3.0)

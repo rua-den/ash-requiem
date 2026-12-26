@@ -102,6 +102,8 @@ func _answers(attack: StringName) -> void:
 		await _frames(2)
 		var health: float = _player.health
 		_check(_boss.perform(attack), "%s starts (%s)" % [attack, _boss.get_state_label()])
+		if attack == AshMorthis.TOLL:
+			_check(not _boss.tells._ripple.visible, "the toll warning has no aftermath ripple")
 		if answer == "walk":
 			var away := Vector3(1, 0, 0) if attack != AshMorthis.TOLL else Vector3(0.3, 0, 1)
 			await _frames(12) # time to read it
@@ -123,7 +125,13 @@ func _answers(attack: StringName) -> void:
 			_player.motor.facing = AshGardenShape.flat_dir(at - _player.motor.global_position)
 			_key(KEY_L, true)
 		await _until(func() -> bool: return _boss.state != State.TELL, 300)
-		await _frames(20)
+		await _frames(4)
+		if attack == AshMorthis.TOLL:
+			_check(_boss.tells._ripple != null and _boss.tells._ripple.visible and not _boss.tells._root.visible,
+				"the brief bell aftermath follows the strike fill")
+		await _frames(16)
+		if attack == AshMorthis.TOLL:
+			_check(_boss.tells._ripple == null, "the bell ripple has expired")
 		_key(KEY_L, false)
 		if answer == "none":
 			var damage: float = {AshMorthis.FINGER: 14.0, AshMorthis.TOLL: 18.0, AshMorthis.TUG: 16.0}[attack]
@@ -249,6 +257,8 @@ func _fight_through() -> void:
 		var waited: int = await _until(func() -> bool: return _boss.state == State.CLOSING, 1000)
 		_check(_boss.state == State.CLOSING and fixed.is_dead() and _player.health == health,
 			"the knot resolves %s (%d)" % ["on the mark" if marked else "by itself", waited])
+		var thread: Node = fixed.get_node("Thread")
+		_check(float(thread.get("_snap")) >= 0.0, "the cut starts the existing thread recoil")
 		_check(_room.subdued_count == 0, "not subdued yet")
 		_room.place_player(_boss.global_position + Vector3(0, 0, 1.4))
 		await _frames(3)
