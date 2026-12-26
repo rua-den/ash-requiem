@@ -97,8 +97,7 @@ func take_press() -> bool:
 
 ## `still`, `pull`, `not_ready` or `refused`. Refused and not ready show a small sign; nothing is spent by either.
 func command() -> String:
-	var player: Node = _player()
-	if hushed or player == null or bool(player.call("is_dead")):
+	if not _command_block_reason().is_empty():
 		return "refused"
 	if is_instance_valid(_zone) and _zone.phase != AshGardenStillZone.Phase.DONE and _zone.phase != AshGardenStillZone.Phase.CRACK:
 		if _zone.phase == AshGardenStillZone.Phase.WARN or _pull_used:
@@ -110,6 +109,39 @@ func command() -> String:
 		return "not_ready"
 	_still()
 	return "still"
+
+## Read-only HUD snapshot. Seconds and ratio describe the remaining time in the shown phase.
+func command_state() -> Dictionary:
+	var blocked: String = _command_block_reason()
+	if not blocked.is_empty():
+		return _command_view("hushed", 0.0, 0.0, blocked)
+	if is_instance_valid(_zone):
+		var def: AshGardenZoneDef = _zone.def
+		if _zone.phase == AshGardenStillZone.Phase.WARN:
+			return _command_view("warn", def.warn_ticks - _zone.age_ticks, def.warn_ticks, "STILL FORMING")
+		if _zone.phase == AshGardenStillZone.Phase.ACTIVE:
+			var left: float = def.warn_ticks + def.active_ticks - _zone.age_ticks
+			if _pull_used:
+				return _command_view("spent", left, def.active_ticks, "PULL SPENT")
+			return _command_view("pull", left, def.active_ticks, _pull_block_reason(_selected()))
+		if _recharge_left <= 0.0:
+			var left: float = def.warn_ticks + def.active_ticks + def.crack_ticks - _zone.age_ticks
+			return _command_view("spent", left, def.crack_ticks, "WAIT FOR ZONE")
+	if _recharge_left > 0.0:
+		return _command_view("recharge", _recharge_left, TUNING.recharge_ticks, "RECHARGING")
+	return _command_view("still", 0.0, 0.0, "")
+
+static func _command_view(phase: String, ticks_left: float, phase_ticks: float, reason: String) -> Dictionary:
+	return {"phase": phase, "seconds_left": maxf(ticks_left, 0.0) / AshGardenClock.PER_SECOND,
+		"ratio": clampf(ticks_left / phase_ticks, 0.0, 1.0) if phase_ticks > 0.0 else 0.0, "reason": reason}
+
+func _command_block_reason() -> String:
+	if hushed:
+		return "MARK THE KNOT"
+	var player: Node = _player()
+	if player == null:
+		return "UNAVAILABLE"
+	return "KANE DOWN" if bool(player.call("is_dead")) else ""
 
 ## Puppets ask: is this point inside the active zone?
 func holds(at: Vector3) -> bool:
@@ -260,20 +292,35 @@ func _drop_zone() -> void:
 
 # ---- pull --------------------------------------------------------------------
 
+## Check the current target without calling grapple_response, which changes the target on success.
+func _pull_block_reason(foe: Node3D) -> String:
+	if foe == null:
+		return "AIM AT FOE"
+	if _ignores(foe) or foe is AshElite:
+		return "TOO HEAVY"
+	if _is_airborne(foe):
+		return "WAIT FOR LANDING"
+	if _is_slack(foe):
+		return "WAIT FOR RISE"
+	if _flat(foe.global_position - global_position) > TUNING.pull_range_m:
+		return "TOO FAR"
+	var centre: Vector3 = _zone.global_position
+	var from := Vector3(foe.global_position.x, _floor_of(foe), foe.global_position.z)
+	if absf(from.y - centre.y) > 0.6:
+		return "OTHER LEVEL"
+	if _wall_between(from, centre):
+		return "PATH BLOCKED"
+	if foe.has_method("get_threat") and bool((foe.call("get_threat") as Dictionary).get("in_cue", false)):
+		return "WAIT FOR ATTACK"
+	if foe.has_method("is_flung") and bool(foe.call("is_flung")):
+		return "WAIT FOR LANDING"
+	return ""
+
 func _pull() -> String:
 	var foe := _selected()
-	if foe == null:
-		_show_sign([])
-		return "refused"
-	var centre := _zone.global_position
-	var from := Vector3(foe.global_position.x, _floor_of(foe), foe.global_position.z)
-	var blocked := _ignores(foe) or foe is AshElite or _is_airborne(foe) or _is_slack(foe) \
-		or _flat(foe.global_position - global_position) > TUNING.pull_range_m or absf(from.y - centre.y) > 0.6 \
-		or _wall_between(from, centre)
-	if not blocked and foe.has_method("get_threat"):
-		blocked = bool((foe.call("get_threat") as Dictionary).get("in_cue", false))
-	if blocked or StringName(foe.call("grapple_response", _zone, {"status": {"grapple": {"pull_m": TUNING.pull_stop_m}}})) != &"yank":
-		_show_sign([foe.global_position + Vector3.UP * 2.5])
+	if not _pull_block_reason(foe).is_empty() \
+			or StringName(foe.call("grapple_response", _zone, {"status": {"grapple": {"pull_m": TUNING.pull_stop_m}}})) != &"yank":
+		_show_sign([] if foe == null else [foe.global_position + Vector3.UP * 2.5])
 		return "refused"
 	# The caster sets its world height from its height above the ground, which drops it to y 0 on a raised floor until
 	# its next tick. Put it back on its own floor here.
@@ -302,15 +349,22 @@ func _foes() -> Array:
 
 ## Kane's locked enemy, else the one his aim has picked.
 func _selected() -> Node3D:
-	var targeting: Variant = _player().get("_targeting")
+	var player: Node = _player()
+	var targeting: Variant = player.get("_targeting") if player != null else null
 	if targeting == null:
 		return null
 	var snapshot: Dictionary = targeting.snapshot
 	var id := int(snapshot.get("locked_id", 0))
 	if id <= 0:
 		id = int(snapshot.get("selected_id", 0))
-	for foe: Node3D in _foes():
-		if int(foe.get("stable_id")) == id:
+	if id <= 0:
+		return null
+	# Stable IDs are unique. A read of one selected body needs neither a roster copy nor its sorted order.
+	for entry: Variant in _arena.get("grunts"):
+		if not is_instance_valid(entry) or not entry is Node3D:
+			continue
+		var foe: Node3D = entry
+		if foe.has_method("stagger") and int(foe.get("stable_id")) == id and not bool(foe.call("is_dead")):
 			return foe
 	return null
 
@@ -322,7 +376,8 @@ static func _is_slack(foe: Node) -> bool:
 	return foe.has_method("is_slack") and bool(foe.call("is_slack"))
 
 static func _is_airborne(foe: Node) -> bool:
-	return String(foe.call("get_state_label")) in ["airborne", "getup"]
+	var pose: String = String(foe.call("get_state_label"))
+	return pose == "airborne" or pose == "getup"
 
 static func _floor_of(foe: Node3D) -> float:
 	var height: float = foe.call("air_height") if foe.has_method("air_height") else 0.0

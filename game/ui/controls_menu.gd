@@ -729,6 +729,8 @@ static func how_to_text() -> String:
 		"WEAPONS: you carry 2 (pick them in Pause > Loadout). %s switches instantly; switching right after a hit keeps the combo going." % InputSettings.get_binding_text("weapon_switch"),
 		"MOON: hold %s to charge (3 levels). Ember & Rime: fire burns, ice chills, mixing them shatters. Mars: neutral %s grapples (pulls grunts in, pulls you to elites)." % [k, k],
 		"CHARACTERS: %s uses Kagari's Sigil Ward to slow enemies. Her perfect guards heal. Kane has no active ability; his execution slow-motion lasts longer." % InputSettings.get_binding_text("character_ability"),
+		"In Morthis, press %s to stop time in a circle. Press again while it holds to pull one target inside." % InputSettings.get_binding_text("character_ability"),
+		"Tap %s to heal with souls. Hold during Kagari’s recharge to give her the souls instead." % InputSettings.get_binding_text("absorb_souls"),
 		"Esc pauses.",
 	])
 
