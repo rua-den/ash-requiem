@@ -1,0 +1,263 @@
+# Selected exact lines from GitHub Actions job 160654391974 (PR test).
+
+2026-12-26T14:27:43.2731240Z HEAD is now at 36e5bac Merge 290608833815236874ba224b086101b11f2123ac into 1a4c18a390583b29147fab239ac117cbf885052f
+2026-12-26T14:27:43.2869138Z 36e5bacf0221b8adbd9db70e989a295ec84398b7
+2026-12-26T14:49:41.4915817Z PASS  test_runner                exit=0    script_errors=0     3.9s
+2026-12-26T14:49:41.4917058Z PASS  aerial_framing_smoke       exit=0    script_errors=0     3.0s
+2026-12-26T14:49:41.4917966Z PASS  aerial_heavy_dive_smoke    exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4918915Z PASS  aerial_juggle_exploit_smoke exit=0    script_errors=0    14.7s
+2026-12-26T14:49:41.4919767Z PASS  aerial_route_20_smoke      exit=0    script_errors=0     5.5s
+2026-12-26T14:49:41.4920596Z PASS  aerial_route_matrix_smoke  exit=0    script_errors=0    17.0s
+2026-12-26T14:49:41.4921397Z PASS  aerial_smoke               exit=0    script_errors=0     4.5s
+2026-12-26T14:49:41.4922180Z PASS  anim_polish_smoke          exit=0    script_errors=0     4.6s
+2026-12-26T14:49:41.4923401Z PASS  anim_smoke                 exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4924163Z PASS  arena_bounds_smoke         exit=0    script_errors=0     4.6s
+2026-12-26T14:49:41.4924838Z PASS  arena_integration_smoke    exit=0    script_errors=0     3.3s
+2026-12-26T14:49:41.4925603Z PASS  arena_look_smoke           exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4926402Z PASS  arena_restart_soak_smoke   exit=0    script_errors=0    17.9s
+2026-12-26T14:49:41.4927352Z PASS  arena_roster_smoke         exit=0    script_errors=0     2.7s
+2026-12-26T14:49:41.4928145Z PASS  armor_cloth_smoke          exit=0    script_errors=0     2.7s
+2026-12-26T14:49:41.4928920Z PASS  armor_kit_smoke            exit=0    script_errors=0     1.5s
+2026-12-26T14:49:41.4929677Z PASS  armor_readability_smoke    exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.4930403Z PASS  armory_smoke               exit=0    script_errors=0     3.3s
+2026-12-26T14:49:41.4931114Z PASS  assassin_smoke             exit=0    script_errors=0     5.5s
+2026-12-26T14:49:41.4931808Z PASS  audio_smoke                exit=0    script_errors=0     5.6s
+2026-12-26T14:49:41.4932508Z PASS  auto_scale_smoke           exit=0    script_errors=0     3.2s
+2026-12-26T14:49:41.4933238Z PASS  azrakar_anatomy_smoke      exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4933967Z PASS  azrakar_art_smoke          exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4934714Z PASS  azrakar_first_cover_smoke  exit=0    script_errors=0     4.9s
+2026-12-26T14:49:41.4935469Z PASS  azrakar_mercy_visual_smoke exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4936224Z PASS  azrakar_rules_smoke        exit=0    script_errors=0     5.8s
+2026-12-26T14:49:41.4937105Z PASS  azrakar_story_smoke        exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4937813Z PASS  bow_grip_smoke             exit=0    script_errors=0     3.1s
+2026-12-26T14:49:41.4938510Z PASS  bow_lock_smoke             exit=0    script_errors=0     5.3s
+2026-12-26T14:49:41.4939258Z PASS  bow_pose_smoke             exit=0    script_errors=0     3.5s
+2026-12-26T14:49:41.4939933Z PASS  bow_smoke                  exit=0    script_errors=0     3.5s
+2026-12-26T14:49:41.4940921Z PASS  bow_teardown_smoke         exit=0    script_errors=0     5.6s
+2026-12-26T14:49:41.4941654Z PASS  bragor_art_smoke           exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4942380Z PASS  bragor_install_smoke       exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4943000Z PASS  bragor_rules_smoke         exit=0    script_errors=0     3.4s
+2026-12-26T14:49:41.4943409Z PASS  bragor_story_smoke         exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.4943812Z PASS  burster_smoke              exit=0    script_errors=0     6.0s
+2026-12-26T14:49:41.4944222Z PASS  camera_wall_smoke          exit=0    script_errors=0     3.3s
+2026-12-26T14:49:41.4944622Z PASS  camera_zoom_smoke          exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4945123Z PASS  campaign_boss_contact_smoke exit=0    script_errors=0     2.9s
+2026-12-26T14:49:41.4945959Z PASS  campaign_fall_smoke        exit=0    script_errors=0     8.8s
+2026-12-26T14:49:41.4946487Z PASS  campaign_interact_smoke    exit=0    script_errors=0     4.2s
+2026-12-26T14:49:41.4947166Z PASS  campaign_map_two_fall_smoke exit=0    script_errors=0    25.7s
+2026-12-26T14:49:41.4947596Z PASS  campaign_screen_smoke      exit=0    script_errors=0     5.6s
+2026-12-26T14:49:41.4948009Z PASS  campaign_varkhan_smoke     exit=0    script_errors=0     2.5s
+2026-12-26T14:49:41.4948433Z PASS  caster_mixed_pressure_smoke exit=0    script_errors=0    11.1s
+2026-12-26T14:49:41.4948853Z PASS  caster_smoke               exit=0    script_errors=0     2.2s
+2026-12-26T14:49:41.4949257Z PASS  causeway_fork_smoke        exit=0    script_errors=0     5.6s
+2026-12-26T14:49:41.4949655Z PASS  chain_issen_smoke          exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4950060Z PASS  chain_issen_targeting_smoke exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4950653Z PASS  chainbearer_smoke          exit=0    script_errors=0     3.1s
+2026-12-26T14:49:41.4951058Z PASS  character_model_smoke      exit=0    script_errors=0     2.4s
+2026-12-26T14:49:41.4951461Z PASS  character_smoke            exit=0    script_errors=0     4.4s
+2026-12-26T14:49:41.4951859Z PASS  character_stats_smoke      exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.4952274Z PASS  cinder_vfx_smoke           exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.4952686Z PASS  command_badge_smoke        exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4953091Z PASS  companion_offer_smoke      exit=0    script_errors=0     4.0s
+2026-12-26T14:49:41.4953493Z PASS  companion_smoke            exit=0    script_errors=0     6.3s
+2026-12-26T14:49:41.4953896Z PASS  defense_timing_smoke       exit=0    script_errors=0     3.7s
+2026-12-26T14:49:41.4954321Z PASS  deflect_owner_lifecycle_smoke exit=0    script_errors=0    14.6s
+2026-12-26T14:49:41.4954751Z PASS  display_smoke              exit=0    script_errors=0     1.3s
+2026-12-26T14:49:41.4955152Z PASS  dodge_distance_smoke       exit=0    script_errors=0     4.6s
+2026-12-26T14:49:41.4955581Z PASS  editor_skill_tree_smoke    exit=0    script_errors=0     2.0s
+2026-12-26T14:49:41.4956051Z PASS  elite_smoke                exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4956454Z PASS  encounter_clear_bow_smoke  exit=0    script_errors=0    18.9s
+2026-12-26T14:49:41.4957172Z PASS  encounter_clear_chain_whip_smoke exit=0    script_errors=0    29.8s
+2026-12-26T14:49:41.4957701Z PASS  encounter_clear_gauntlets_smoke exit=0    script_errors=0    25.8s
+2026-12-26T14:49:41.4958163Z PASS  encounter_clear_katana_smoke exit=0    script_errors=0    27.5s
+2026-12-26T14:49:41.4958628Z PASS  encounter_clear_twin_blades_smoke exit=0    script_errors=0    19.5s
+2026-12-26T14:49:41.4959075Z PASS  encounter_smoke            exit=0    script_errors=0    15.9s
+2026-12-26T14:49:41.4959498Z PASS  endless_variety_smoke      exit=0    script_errors=0    13.4s
+2026-12-26T14:49:41.4959915Z PASS  enemy_fx_smoke             exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4960316Z PASS  enemy_grunt_smoke          exit=0    script_errors=0     2.7s
+2026-12-26T14:49:41.4960877Z PASS  enemy_model_smoke          exit=0    script_errors=0     2.8s
+2026-12-26T14:49:41.4961288Z PASS  enemy_token_park_smoke     exit=0    script_errors=0     2.8s
+2026-12-26T14:49:41.4961700Z PASS  enemy_wall_launch_smoke    exit=0    script_errors=0     3.5s
+2026-12-26T14:49:41.4962103Z PASS  env_refresh_smoke          exit=0    script_errors=0     6.1s
+2026-12-26T14:49:41.4962497Z PASS  env_style_smoke            exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4962900Z PASS  feedback_smoke             exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4963300Z PASS  flow_sweep_smoke           exit=0    script_errors=0    59.1s
+2026-12-26T14:49:41.4963726Z PASS  garden_art_smoke           exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4964131Z PASS  garden_book_smoke          exit=0    script_errors=0     5.2s
+2026-12-26T14:49:41.4964534Z PASS  garden_boss_smoke          exit=0    script_errors=0     8.4s
+2026-12-26T14:49:41.4964944Z PASS  garden_rebirth_smoke       exit=0    script_errors=0     2.2s
+2026-12-26T14:49:41.4965349Z PASS  garden_route_smoke         exit=0    script_errors=0     8.0s
+2026-12-26T14:49:41.4965750Z PASS  garden_rules_smoke         exit=0    script_errors=0     5.9s
+2026-12-26T14:49:41.4966152Z PASS  garden_save_smoke          exit=0    script_errors=0     1.4s
+2026-12-26T14:49:41.4966557Z PASS  garden_teach_smoke         exit=0    script_errors=0     6.9s
+2026-12-26T14:49:41.4967176Z PASS  garden_terrain_smoke       exit=0    script_errors=0     7.4s
+2026-12-26T14:49:41.4967589Z PASS  gauntlet_body_smoke        exit=0    script_errors=0     2.0s
+2026-12-26T14:49:41.4967992Z PASS  gauntlet_chain_smoke       exit=0    script_errors=0     1.6s
+2026-12-26T14:49:41.4968389Z PASS  gear_fit_smoke             exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4968939Z PASS  gharoth_art_smoke          exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4969350Z PASS  gharoth_cart_family_smoke  exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4969763Z PASS  gharoth_course_smoke       exit=0    script_errors=0     5.8s
+2026-12-26T14:49:41.4970167Z PASS  gharoth_rules_smoke        exit=0    script_errors=0     5.1s
+2026-12-26T14:49:41.4970584Z PASS  gharoth_story_smoke        exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.4970998Z PASS  ground_buffer_window_smoke exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4971425Z PASS  ground_combo_recovery_smoke exit=0    script_errors=0     4.0s
+2026-12-26T14:49:41.4971844Z PASS  ground_impact_smoke        exit=0    script_errors=0     3.0s
+2026-12-26T14:49:41.4972252Z PASS  ground_layout_smoke        exit=0    script_errors=0    14.3s
+2026-12-26T14:49:41.4972657Z PASS  guard_idle_skip_smoke      exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4973070Z PASS  guard_pose_smoke           exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4973460Z PASS  hair_smoke                 exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4973865Z PASS  held_sword_ready_smoke     exit=0    script_errors=0     2.3s
+2026-12-26T14:49:41.4974269Z PASS  hitstop_pause_smoke        exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.4974669Z PASS  hud_hints_smoke            exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4975058Z PASS  hud_pause_smoke            exit=0    script_errors=0     3.5s
+2026-12-26T14:49:41.4975448Z PASS  hud_redraw_smoke           exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4975844Z PASS  input_chord_smoke          exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4976256Z PASS  input_conflict_smoke       exit=0    script_errors=0     1.3s
+2026-12-26T14:49:41.4976773Z PASS  input_modifier_smoke       exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.4977184Z PASS  intro_gate_smoke           exit=0    script_errors=0     7.2s
+2026-12-26T14:49:41.4977591Z PASS  issen_chain_arena_smoke    exit=0    script_errors=0    10.3s
+2026-12-26T14:49:41.4978018Z PASS  issen_deflect_sequence_smoke exit=0    script_errors=0     7.8s
+2026-12-26T14:49:41.4978568Z PASS  issen_mash_bow_smoke       exit=0    script_errors=0    25.6s
+2026-12-26T14:49:41.4978983Z PASS  issen_mash_cadence_smoke   exit=0    script_errors=0    23.4s
+2026-12-26T14:49:41.4979393Z PASS  issen_mash_matrix_smoke    exit=0    script_errors=0    30.3s
+2026-12-26T14:49:41.4979807Z PASS  issen_mash_reach_smoke     exit=0    script_errors=0    26.5s
+2026-12-26T14:49:41.4980213Z PASS  issen_mash_roster_smoke    exit=0    script_errors=0    25.9s
+2026-12-26T14:49:41.4980620Z PASS  issen_mash_twin_smoke      exit=0    script_errors=0    38.5s
+2026-12-26T14:49:41.4981023Z PASS  issen_real_smoke           exit=0    script_errors=0     3.0s
+2026-12-26T14:49:41.4981446Z PASS  issen_simulation_clock_smoke exit=0    script_errors=0     3.5s
+2026-12-26T14:49:41.4981870Z PASS  issen_smoke                exit=0    script_errors=0     4.8s
+2026-12-26T14:49:41.4982271Z PASS  issen_stroke_smoke         exit=0    script_errors=0     1.4s
+2026-12-26T14:49:41.4982670Z PASS  jump_smoke                 exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4983062Z PASS  kagari_r34_smoke           exit=0    script_errors=0     2.3s
+2026-12-26T14:49:41.4983486Z PASS  kagari_vesper_lab_motion_smoke exit=0    script_errors=0     2.4s
+2026-12-26T14:49:41.4983928Z PASS  kane_blade_native_hit_smoke exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4984347Z PASS  kane_blade_native_smoke    exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.4984756Z PASS  kane_character_smoke       exit=0    script_errors=0     2.3s
+2026-12-26T14:49:41.4985180Z PASS  kane_graphite_equipped_smoke exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.4985617Z PASS  katana_finisher_visual_smoke exit=0    script_errors=0     3.9s
+2026-12-26T14:49:41.4986055Z PASS  katana_ground_endings_smoke exit=0    script_errors=0     3.9s
+2026-12-26T14:49:41.4986606Z PASS  lab_r34_motion_smoke       exit=0    script_errors=0     2.1s
+2026-12-26T14:49:41.4987271Z PASS  lab_range_smoke            exit=0    script_errors=0     9.0s
+2026-12-26T14:49:41.4987678Z PASS  lab_ranged_fit_smoke       exit=0    script_errors=0     3.7s
+2026-12-26T14:49:41.4988077Z PASS  lancer_smoke               exit=0    script_errors=0     4.9s
+2026-12-26T14:49:41.4988482Z PASS  late_campaign_book_smoke   exit=0    script_errors=0     2.1s
+2026-12-26T14:49:41.4988895Z PASS  launcher_pose_smoke        exit=0    script_errors=0     5.8s
+2026-12-26T14:49:41.4989291Z PASS  leg_drive_smoke            exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.4989692Z PASS  light_combo_anim_smoke     exit=0    script_errors=0     2.3s
+2026-12-26T14:49:41.4990104Z PASS  loading_screen_smoke       exit=0    script_errors=0     3.1s
+2026-12-26T14:49:41.4990510Z PASS  loadout_smoke              exit=0    script_errors=0     4.1s
+2026-12-26T14:49:41.4990910Z PASS  menu_description_smoke     exit=0    script_errors=0     2.0s
+2026-12-26T14:49:41.4991317Z PASS  menu_hero_smoke            exit=0    script_errors=0     2.5s
+2026-12-26T14:49:41.4991709Z PASS  moon_mounts_smoke          exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.4992109Z PASS  morthis_book_smoke         exit=0    script_errors=0     3.8s
+2026-12-26T14:49:41.4992510Z PASS  morthis_boss_smoke         exit=0    script_errors=0     7.1s
+2026-12-26T14:49:41.4992907Z PASS  morthis_foes_smoke         exit=0    script_errors=0     9.9s
+2026-12-26T14:49:41.4993316Z PASS  morthis_place_smoke        exit=0    script_errors=0     2.6s
+2026-12-26T14:49:41.4993723Z PASS  morthis_real_smoke         exit=0    script_errors=0     7.5s
+2026-12-26T14:49:41.4994122Z PASS  morthis_route_smoke        exit=0    script_errors=0     9.4s
+2026-12-26T14:49:41.4994520Z PASS  move_blocked_smoke         exit=0    script_errors=0     3.2s
+2026-12-26T14:49:41.4994927Z PASS  nerissa_art_smoke          exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4995337Z PASS  nerissa_rules_smoke        exit=0    script_errors=0     4.8s
+2026-12-26T14:49:41.4995742Z PASS  nerissa_story_smoke        exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4996284Z PASS  nocthar_art_smoke          exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.4997261Z PASS  nocthar_rules_smoke        exit=0    script_errors=0     5.7s
+2026-12-26T14:49:41.4997717Z PASS  nocthar_story_smoke        exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.4998130Z PASS  options_smoke              exit=0    script_errors=0     4.3s
+2026-12-26T14:49:41.4998532Z PASS  orphan_leak_smoke          exit=0    script_errors=0     2.0s
+2026-12-26T14:49:41.4998952Z PASS  p5_precision_balance_smoke exit=0    script_errors=0    14.8s
+2026-12-26T14:49:41.4999374Z PASS  pad_armory_smoke           exit=0    script_errors=0     2.5s
+2026-12-26T14:49:41.4999772Z PASS  pad_menu_smoke             exit=0    script_errors=0     5.6s
+2026-12-26T14:49:41.5000166Z PASS  pad_pause_smoke            exit=0    script_errors=0     3.6s
+2026-12-26T14:49:41.5000592Z PASS  pause_input_regression_smoke exit=0    script_errors=0     3.2s
+2026-12-26T14:49:41.5001030Z PASS  perf_enemy_pool_smoke      exit=0    script_errors=0     4.3s
+2026-12-26T14:49:41.5001452Z PASS  player_mechanics_smoke     exit=0    script_errors=0     2.0s
+2026-12-26T14:49:41.5001868Z PASS  player_weapons_smoke       exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.5002285Z PASS  playtest_auto_log_smoke    exit=0    script_errors=0     5.9s
+2026-12-26T14:49:41.5002712Z PASS  playtest_log_evidence_smoke exit=0    script_errors=0     1.6s
+2026-12-26T14:49:41.5003135Z PASS  playtest_ux_flow_smoke     exit=0    script_errors=0     6.0s
+2026-12-26T14:49:41.5003544Z PASS  readability_smoke          exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.5003941Z PASS  run_end_smoke              exit=0    script_errors=0     4.7s
+2026-12-26T14:49:41.5004333Z PASS  run_records_smoke          exit=0    script_errors=0     1.5s
+2026-12-26T14:49:41.5004883Z PASS  select_lazy_preview_smoke  exit=0    script_errors=0     2.6s
+2026-12-26T14:49:41.5005286Z PASS  shell_smoke                exit=0    script_errors=0     3.1s
+2026-12-26T14:49:41.5005681Z PASS  show_fps_smoke             exit=0    script_errors=0     8.4s
+2026-12-26T14:49:41.5006083Z PASS  skill_tree_economy_smoke   exit=0    script_errors=0     6.6s
+2026-12-26T14:49:41.5006492Z PASS  skill_tree_edge_smoke      exit=0    script_errors=0    42.3s
+2026-12-26T14:49:41.5007024Z PASS  skill_tree_pyre_smoke      exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5007426Z PASS  skill_tree_smoke           exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.5007835Z PASS  skill_tree_ui_smoke        exit=0    script_errors=0     2.5s
+2026-12-26T14:49:41.5008249Z PASS  skill_tree_vigil_smoke     exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.5008657Z PASS  skill_tree_vow_smoke       exit=0    script_errors=0     5.8s
+2026-12-26T14:49:41.5009054Z PASS  skin_smoke                 exit=0    script_errors=0     2.8s
+2026-12-26T14:49:41.5009477Z PASS  souls_smoke                exit=0    script_errors=0     1.4s
+2026-12-26T14:49:41.5009865Z PASS  stats_smoke                exit=0    script_errors=0     1.6s
+2026-12-26T14:49:41.5010270Z PASS  status_effects_smoke       exit=0    script_errors=0     1.9s
+2026-12-26T14:49:41.5010687Z PASS  status_process_gate_smoke  exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.5011102Z PASS  style_farming_smoke        exit=0    script_errors=0    26.6s
+2026-12-26T14:49:41.5011507Z PASS  style_smoke                exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.5011922Z PASS  sword_grip_motion_smoke    exit=0    script_errors=0     3.0s
+2026-12-26T14:49:41.5012329Z PASS  target_lock_smoke          exit=0    script_errors=0     3.4s
+2026-12-26T14:49:41.5012729Z PASS  target_tie_smoke           exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5013144Z PASS  throne_chooser_smoke       exit=0    script_errors=0     2.2s
+2026-12-26T14:49:41.5013564Z PASS  throne_city_windows_smoke  exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5013977Z PASS  throne_course_smoke        exit=0    script_errors=0     6.6s
+2026-12-26T14:49:41.5014513Z PASS  throne_epilogue_smoke      exit=0    script_errors=0     1.3s
+2026-12-26T14:49:41.5014936Z PASS  throne_seal_gate_smoke     exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5015345Z PASS  throne_story_smoke         exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.5015750Z PASS  trail_order_smoke          exit=0    script_errors=0     2.7s
+2026-12-26T14:49:41.5016173Z PASS  tutorial_elite_layout_smoke exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.5016602Z PASS  tutorial_exit_smoke        exit=0    script_errors=0     4.8s
+2026-12-26T14:49:41.5017166Z PASS  tutorial_smoke             exit=0    script_errors=0     4.5s
+2026-12-26T14:49:41.5017583Z PASS  user_config_isolation_smoke exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5018011Z PASS  veyr_assassin_smoke        exit=0    script_errors=0     3.5s
+2026-12-26T14:49:41.5018423Z PASS  veyr_campaign_smoke        exit=0    script_errors=0     9.2s
+2026-12-26T14:49:41.5018827Z PASS  veyr_gate_entry_smoke      exit=0    script_errors=0     6.5s
+2026-12-26T14:49:41.5019233Z PASS  veyr_ground_smoke          exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.5019636Z PASS  veyr_logic_combat_smoke    exit=0    script_errors=0     1.4s
+2026-12-26T14:49:41.5020051Z PASS  veyr_logic_routes_smoke    exit=0    script_errors=0     1.0s
+2026-12-26T14:49:41.5020456Z PASS  veyr_logic_save_smoke      exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5020855Z PASS  veyr_memory_smoke          exit=0    script_errors=0     1.3s
+2026-12-26T14:49:41.5021255Z PASS  veyr_motion_smoke          exit=0    script_errors=0     4.4s
+2026-12-26T14:49:41.5021687Z PASS  veyr_orders_direct_smoke   exit=0    script_errors=0     7.3s
+2026-12-26T14:49:41.5022095Z PASS  veyr_orders_vault_smoke    exit=0    script_errors=0     7.5s
+2026-12-26T14:49:41.5022635Z PASS  veyr_playtest_log_smoke    exit=0    script_errors=0     4.0s
+2026-12-26T14:49:41.5023038Z PASS  veyr_retry_smoke           exit=0    script_errors=0     6.9s
+2026-12-26T14:49:41.5023450Z PASS  veyr_save_recovery_smoke   exit=0    script_errors=0     1.1s
+2026-12-26T14:49:41.5023858Z PASS  veyr_seal_scene_smoke      exit=0    script_errors=0    13.0s
+2026-12-26T14:49:41.5024303Z PASS  veyr_terrain_smoke         exit=0    script_errors=0     3.4s
+2026-12-26T14:49:41.5024905Z PASS  visual_smoke               exit=0    script_errors=0     1.2s
+2026-12-26T14:49:41.5025673Z PASS  weapon_containment_smoke   exit=0    script_errors=0     1.6s
+2026-12-26T14:49:41.5026414Z PASS  weapon_content_smoke       exit=0    script_errors=0     2.3s
+2026-12-26T14:49:41.5027363Z PASS  weapon_motion_smoke        exit=0    script_errors=0     3.0s
+2026-12-26T14:49:41.5027865Z PASS  weapon_preview_smoke       exit=0    script_errors=0    15.4s
+2026-12-26T14:49:41.5028269Z PASS  weapon_smoke               exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.5028678Z PASS  weapon_switch_smoke        exit=0    script_errors=0     1.7s
+2026-12-26T14:49:41.5029095Z PASS  weapon_visual_smoke        exit=0    script_errors=0     2.2s
+2026-12-26T14:49:41.5029516Z PASS  whip_air_grapple_smoke     exit=0    script_errors=0     3.7s
+2026-12-26T14:49:41.5029930Z PASS  whip_grapple_step_smoke    exit=0    script_errors=0     3.2s
+2026-12-26T14:49:41.5030336Z PASS  wind_trail_smoke           exit=0    script_errors=0     1.8s
+2026-12-26T14:49:41.5030701Z 234/234 passed  (jobs=1, wall 1287s)
+
+# Selected exact lines from GitHub Actions job 160654290891 (QA workflow).
+
+2026-12-26T14:27:24.1565342Z HEAD is now at 2906088 fix(campaign): accept fresh first-frame interactions after reload and record test handoff
+2026-12-26T14:28:10.8760078Z VERIFIED I 177c0613472e19939793392c2b583fe877849aba602ab5dbab59a03b93cee7a4
+2026-12-26T14:28:28.4827255Z VERIFIED II 096d50049f9a07f44e5210ede49c05ae338294a372572a27b0aa70b1eb1febc6
+2026-12-26T14:28:48.1498838Z VERIFIED III 77ca8b5ba7b530cf0cd6337e05013df62b279b81603bf112655dcdb13f373320
+2026-12-26T14:28:55.8860833Z VERIFIED IV ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9
+2026-12-26T14:29:01.6172890Z VERIFIED V 9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9
+2026-12-26T14:29:07.8997239Z VERIFIED VI 5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc
+2026-12-26T14:29:13.7314391Z VERIFIED VII 1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2
+2026-12-26T14:29:23.0383135Z VERIFIED VIII 61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4
+2026-12-26T14:29:36.9062001Z VERIFIED Throne f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b
+2026-12-26T14:29:36.9068706Z FINAL_VERIFIED /home/runner/work/ash-requiem/ash-requiem/.agent-work/part1-frozen/run-ok8rmbud/receipt.json
+2026-12-26T14:29:49.6351373Z SHA256 digest of uploaded artifact zip is c544a3b1f6dd99c45dc86f62a1f57ae894bc60d5ac92dad96e9e31c3beab33dc
+2026-12-26T14:29:49.9665373Z Artifact part1-qa has been successfully uploaded! Final size is 2290260 bytes. Artifact ID is 17917058348
+2026-12-26T14:32:15.3938735Z MATCH ('katana', 'varied', 1) VICTORY ticks=9122 kills=40
+2026-12-26T14:32:15.3939248Z MATCH ('katana', 'repeat', 1) VICTORY ticks=8818 kills=40
+2026-12-26T14:32:15.3939775Z MATCH ('gauntlets', 'varied', 1) VICTORY ticks=11188 kills=40
+2026-12-26T14:32:15.3940108Z MATCH ('gauntlets', 'repeat', 1) VICTORY ticks=10194 kills=40
+2026-12-26T14:32:15.3940416Z MATCH ('chain_whip', 'varied', 1) VICTORY ticks=10331 kills=40
+2026-12-26T14:32:15.3940727Z MATCH ('chain_whip', 'repeat', 1) DEFEAT ticks=9453 kills=36
+2026-12-26T14:32:15.3941015Z MATCH ('bow', 'varied', 1) VICTORY ticks=12075 kills=40
+2026-12-26T14:32:15.3941316Z MATCH ('bow', 'repeat', 1) DEFEAT ticks=8196 kills=34
