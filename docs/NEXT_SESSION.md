@@ -1,10 +1,11 @@
 # Tiếp quản phiên sau
 
-## Sprint 1 · Codex đang làm trên main
+## Sprint 1 · Bàn giao từ Codex trên main
 
 - Mốc bắt đầu `4f77993c` đã gồm Part I và R06 qua `a9069ec4`. Hai bản sửa Veyr và nền Gharoth từng lưu trong gói bàn giao bên dưới đã được áp dụng. Đừng áp lại, ghép lại #105 hoặc lấy hiệu ứng cũ từ #98. Các mục R06 và R05 phía dưới là lịch sử.
 - `8fea2344` đã tích hợp sửa nhãn Memory tại A3. Bài `veyr_memory` qua cả chiều thuận và ngược, có kiểm tra khóa Kagari, bánh xe và thưởng khi chơi lại. Validator đạt. Kết quả 248/248 trước Sprint 1 chỉ thuộc bản nền.
-- Đang kiểm chứng chuyển động A3, cột chắn ở A4 chiều ngược và hai phiên bản mặt đất VI. Giữ OC06 chờ duyệt ảnh, OC15 mới hoàn thành một phần. Không đổi AI, sát thương, thời điểm đòn đánh hoặc luật lưu.
+- Mốc tích hợp gameplay `a838eaa1` gồm công cụ quan sát Veyr `2c00036b`, đối chiếu nền VI `3a569a75`, hướng dẫn theo từng rễ `6dcc0564`, mặt đường `4a9ba7c6` và chuyển mục tiêu ngay lúc xe đầu thoát. Không đổi AI, sát thương, thời điểm đòn đánh hoặc luật lưu.
+- [Bằng chứng và cách chạy Sprint 1](campaign/endgame-r01/SPRINT_1.md). OC06 còn chờ Huy duyệt ảnh, OC15 mới hoàn thành một phần. Giữ zoom mặc định 16,5. Lúc zoom sát 5, một số địch hoặc rễ ở xa nằm ngoài khung hình.
 - Khi chuyển máy, kiểm tra SHA thật của `main` và các commit còn ở máy cũ trước khi nhận việc. Chỉ một OC ghi tích hợp. Dùng [đội theo nơi khởi chạy](../AGENTS.md#team-routing). Ảnh và log chưa đưa vào Git nằm ở `.agent-work/previews/s1-veyr`, `.agent-work/previews/s1-gharoth` và `.agent-work/s1-i-v` trên máy chạy.
 
 ## Codex tiếp quản R06 · dừng Dot 27/12/2026 14:05:14 ICT
