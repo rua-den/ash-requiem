@@ -187,6 +187,8 @@ func _note_bolt(bolt: AshCasterBolt) -> void:
 	_colliders[id] = String(collider.name)
 	if _reverse and _bolts[id] == A4_CASTER and collider.name == &"A4Cover" and bolt.last_result.is_empty():
 		_picture_once("A4_reverse_bolt_at_pillar", bolt)
+	elif _bolts[id] == "Veyr.A1.01" and collider.name == &"A1Cover" and bolt.last_result.is_empty():
+		_picture_once("A1_bolt_at_pillar", bolt)
 
 func _bolt_exit(bolt: AshCasterBolt, actor: String) -> void:
 	var collider: String = _colliders.get(bolt.get_instance_id(), "")
