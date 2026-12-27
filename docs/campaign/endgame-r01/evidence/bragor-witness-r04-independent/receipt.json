@@ -1,0 +1,223 @@
+{
+  "runtime_revision": "d23f6ad1bfbfd7966a37a2733e7cd031cdb45168",
+  "tree": "3720419005d8af870a1b8beb9b27b95885ad67ff",
+  "engine": "Godot 4.8.stable official 6b1d9928d Linux",
+  "scope": "3 independent scoped actual F5 physical-input paths from authentic test I\u2013III; cold copies real premark checkpoint, not fabricated. OpenGL llvmpipe sampled only at actual picture frames; others headless. Windows/controller/FPS/human acceptance NOT_RUN.",
+  "prior": {
+    "source_receipt_sha256": "ee86fe0d278bc4975ebf9ca3124984e934b1577089e3cb6bd876752e58b11c93",
+    "source_revision": "10d35b25860891bb70f196114aa2722e429666d8",
+    "predecessor_sha256": {
+      "veyr_r03.cfg": "b8f47f968ef9a050b25f996e79e436eb077bdab14a71347d297e3ce6b51b65be",
+      "garden_r01.cfg": "c4d5643715b0c709590f039d6c8bf861a74a0484549ed17c2d478ffc3c94a0b1",
+      "morthis_r01.cfg": "1419ce32bd4cc27f1d79b78954a92bb511506bcd8ce0069494d5935e99c44158"
+    }
+  },
+  "actual_premark_checkpoint_sha256": "65e2c111ecd1439ceb54e479907a90cc3c91f83e3c1bae9a6e8f6af0422d7875",
+  "actual_mark_sha256": "6d0ad190247ce05e2f37faa087c1cb594badd68fcda6640d43fea864fbfeaa58",
+  "lines": [
+    {
+      "physics_frame": 1153,
+      "speaker": "KANE",
+      "text": "They kept the pieces that failed."
+    },
+    {
+      "physics_frame": 1296,
+      "speaker": "KAGARI",
+      "text": "So the next batch would fit."
+    }
+  ],
+  "observer_sha256": "aa6d2bbedbc7c20f5dff7ef167316d78f960dd925c17656c41ae08cebd9aaaaa",
+  "cold_corrected_observer_sha256": "6eba8335e957c7b08f8b49d905605ec4e78dd4de09d48e3daafc5f1fe614c398",
+  "loam_sha256": "61c011cbd690a98879a9141f79b01eb8a1d9d392363110826bee2bbe403853b1",
+  "modes": {
+    "optional": {
+      "exit": 0,
+      "checks": 45,
+      "script_errors": 0,
+      "prior_sha256_after": {
+        "veyr_r03.cfg": "b8f47f968ef9a050b25f996e79e436eb077bdab14a71347d297e3ce6b51b65be",
+        "garden_r01.cfg": "c4d5643715b0c709590f039d6c8bf861a74a0484549ed17c2d478ffc3c94a0b1",
+        "morthis_r01.cfg": "1419ce32bd4cc27f1d79b78954a92bb511506bcd8ce0069494d5935e99c44158"
+      },
+      "final_iv_sha256": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "next_v_sha256": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd",
+      "log_sha256": "30a3febd4ee2a860af3dfabb71a9e5ba479a5567f262d4da2f81f1d292c43df9",
+      "iv_done": "JOURNEY_DONE 1549 travel_m=55.2134691579267 tells={ \"lunge\": 1, \"combo\": 3, \"sweep\": 1 } rooms=[[0, 0], [284, 1], [768, 2]] chain_edges=1 catches=[1387] floor_pins=[] retry=false errors=0",
+      "handoff": "IV_V_HANDOFF ticks=1549 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    },
+    "direct": {
+      "exit": 0,
+      "checks": 13,
+      "script_errors": 0,
+      "prior_sha256_after": {
+        "veyr_r03.cfg": "b8f47f968ef9a050b25f996e79e436eb077bdab14a71347d297e3ce6b51b65be",
+        "garden_r01.cfg": "c4d5643715b0c709590f039d6c8bf861a74a0484549ed17c2d478ffc3c94a0b1",
+        "morthis_r01.cfg": "1419ce32bd4cc27f1d79b78954a92bb511506bcd8ce0069494d5935e99c44158"
+      },
+      "final_iv_sha256": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "next_v_sha256": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd",
+      "log_sha256": "a4692748ad1f01dea8db9c702ddabfec9febf8ce47ec915b804a8e55bb83078e",
+      "iv_done": "JOURNEY_DONE 2846 travel_m=71.19624117692 tells={ \"lunge\": 2, \"combo\": 10, \"sweep\": 2 } rooms=[[0, 0], [297, 1], [747, 2]] chain_edges=2 catches=[1596, 2515] floor_pins=[] retry=true errors=0",
+      "handoff": "IV_V_HANDOFF ticks=2846 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    },
+    "cold": {
+      "exit": 0,
+      "checks": 31,
+      "script_errors": 0,
+      "prior_sha256_after": {
+        "veyr_r03.cfg": "b8f47f968ef9a050b25f996e79e436eb077bdab14a71347d297e3ce6b51b65be",
+        "garden_r01.cfg": "c4d5643715b0c709590f039d6c8bf861a74a0484549ed17c2d478ffc3c94a0b1",
+        "morthis_r01.cfg": "1419ce32bd4cc27f1d79b78954a92bb511506bcd8ce0069494d5935e99c44158"
+      },
+      "final_iv_sha256": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "next_v_sha256": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd",
+      "log_sha256": "50bede7fa3042e2a90512b8f0f981c493fd15c36c4f9ff9332a6a777ce5dcc7a",
+      "iv_done": "JOURNEY_DONE 765 travel_m=25.6524291727692 tells={ \"lunge\": 1, \"sweep\": 2, \"combo\": 2 } rooms=[[0, 2]] chain_edges=1 catches=[372] floor_pins=[] retry=false errors=0",
+      "handoff": "IV_V_HANDOFF ticks=765 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    }
+  },
+  "images": {
+    "hammer-windup-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "4ff8675cb8dbdfd6f939e3fb56fa6a77a4588831088360af7e58c2defcf08b08",
+      "webp_sha256": "c93b98e11e154c58e85799cabcf257b143dc9ef6b9ef9b3c169ed04d65d0b883",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "hammer-windup-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "bca42e331497807e7f8db110985ed2bc488335b4cccea34fcad35b6a3d96dd6c",
+      "webp_sha256": "0351e8ff888f2ab888385bbdaa710cc098b4459cba6c2645b7bad83b8ea455dd",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "mandatory-anvil-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "bd3964cd44a6c67d364bc327cdfed795c101ed4c974d84b4c949cef2a622faeb",
+      "webp_sha256": "3f9750252e7eeceee81a49f42d0a4bbabfdb69bdf109396c7b8ebaf62a66e3d7",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "mandatory-anvil-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "d663b500d89d1eae51ec4d77d9930cf0beade5d2cd866f09fc56d13404686b81",
+      "webp_sha256": "b46e472ff3a764b71bf4646640b0d5b8e1c5e37449ce12d748d65daaa2fb8d10",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "tray-line1-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "4b2149188edce2f6efc3550e26422648d74535258d39c3c1a928aaad382848e5",
+      "webp_sha256": "ef5d73a75c7c4289b6b1b162e172b3026fcfd3aaa50e02cfa7316ce93a851946",
+      "format_note": "Original authentic PNG retained and hashed in audit; encoded representative omitted from compact public evidence (not a missing native capture).",
+      "included_in_repository": false
+    },
+    "tray-line1-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "be64acac40fd63514b5ec64ebcb26a37d231b9769e3615800db9f0a6bb070787",
+      "webp_sha256": "6d0df0dbf09e324b5636cce652fed857fb389418707655f53525baa6a2b2df17",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "tray-line2-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "69d40ef6389ac703fec442c24cc94cf12533f72017f90a392b8f6fee5bb6a5aa",
+      "webp_sha256": "00ae5f155ab43b37ef940fe5829ea21a0bceb5d8287c6bc7a887f2141f1a9f80",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "tray-line2-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "6ca3f53d5f6aed6e2622bf00468f81b9926e67b134ada016579fa865007acfc9",
+      "webp_sha256": "8cb82e2019faea1ea0929971b0ac601f4084a447f0c96717848e6f02c2ec18f5",
+      "format_note": "Original authentic PNG retained and hashed in audit; encoded representative omitted from compact public evidence (not a missing native capture).",
+      "included_in_repository": false
+    },
+    "tray-prompt-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "f6936c382b57acb3169bd614517858e075c709d600ad4cba1c6b96b5e1391ae0",
+      "webp_sha256": "38769cfa5708dbdf6ef759c8546d95e73129e050db36dbc9575fe62a1ba06158",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "tray-prompt-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "469b601b324b450de55185bbfe1a498c0621a28773ec4dbbb8e4a22a608f3b59",
+      "webp_sha256": "907214c704ded9fa02aa1942dc7143f5ebf8b7b62fa191685f24edc1a38a90f1",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "two-plates-open-seam-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "45722c67159f86bc938ccabff753d63d894949e3ae8fa9e05c68cf640c7198cf",
+      "webp_sha256": "d36baa8be32f81f85fd39b0aa878af49d0e5c89993fe33c0b770ef055c0f0e88",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    },
+    "two-plates-open-seam-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "0b5c2643b93ec7734161228a01695fca116fe2f13ea10e9785a05aaa77bc6064",
+      "webp_sha256": "b5b1428b19750b4148120bf770d4ad8f3c9af73b003688eb4008cba3f5ccee92",
+      "format_note": "Full actual framebuffer compressed to WebP only; no crop/resize/composition.",
+      "included_in_repository": true
+    }
+  },
+  "visual_review": {
+    "old_native_source": "ef721e1e8edaa02d273eb824a38701d7eb4d27c8",
+    "old_paths": [
+      "docs/campaign/endgame-r01/evidence/bragor/01-scarred-anvil.webp",
+      "docs/campaign/endgame-r01/evidence/bragor/02-hammer-warning.webp",
+      "docs/campaign/endgame-r01/evidence/bragor/03-two-plates.webp"
+    ],
+    "comparison": "matched actual gameplay state, not same position/time/pixels. New tray distinct and does not block mandatory gray/gold marked anvil. Open seam 2/3 at frames1999/2002, actual hammer sweep warning frames2146/2149. 720 logical root-camera projected Kane(630.7,373.6), boss upper(682.5,326.6), approx 70 logical pixels apart in seam. Correct visible objective. Kane dark but readable; normal close combat partly overlaps boss; mandatory label overlaps Kagari ring in one frame, remains readable. Existing bright rails and broad art quality not addressed."
+  },
+  "first_cold_observer_failure": {
+    "exit": 1,
+    "reason": "driver declared decline then pressed fresh G while still within tray; real first line frame151 proves valid read. Later marked boss refused but old driver expected no historical reading. Corrected cold only walks OUTSIDE reach before holding G, no product change. Original trace preserved.",
+    "log_sha256": "e960571088d953ef98612ed151e59f257fd5b484fd68ecb5c06f0a6ae5a795a4",
+    "observer_sha256": "aa6d2bbedbc7c20f5dff7ef167316d78f960dd925c17656c41ae08cebd9aaaaa"
+  },
+  "raw_archive": {
+    "name": "independent-native-witness.zip",
+    "sha256": "7190ffebd000744768c012da6d75c39f72bcfd85479c02c97be7a09746cc1e68",
+    "members": 24,
+    "bytes": 56770,
+    "contains_saves": false
+  }
+}

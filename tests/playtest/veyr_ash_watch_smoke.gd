@@ -8,19 +8,42 @@ const Knight := preload("res://game/characters/models/third_party/kaykit_adventu
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
 
 func _run() -> void:
-	var selected: Array[String] = []
+	# Explicit authored IDs by map: fail closed if the route's roster later grows.
+	var expected_ids: Dictionary = {
+		1: ["Veyr.01a.01", "Veyr.01b.01", "Veyr.02a.01", "Veyr.02a.02",
+			"Veyr.02b.01", "Veyr.02b.02", "Veyr.A2.01", "Veyr.A2.02",
+			"Veyr.A3.01", "Veyr.A4.01", "Veyr.B2.02", "Veyr.B2.03", "Veyr.B3.01",
+			"Veyr.B4.01", "Veyr.04a.01", "Veyr.04a.02", "Veyr.04a.03",
+			"Veyr.04b.01", "Veyr.04b.02", "Veyr.04b.03"],
+		2: ["Veyr.05b.01", "Veyr.05b.02", "Veyr.05c.01", "Veyr.05d.02",
+			"Veyr.05d.03", "Veyr.05e.01", "Veyr.K.01", "Veyr.K.02"],
+	}
 	var scoped := true
-	for map_id: int in [1,2]:
+	var unchanged_non_g := 0
+	for map_id: int in [1, 2]:
+		var selected: Array[String] = []
+		var authored_g: Array[String] = []
 		for id: String in Run.DATA.groups_on_map(map_id):
 			for actor: Dictionary in Run.DATA.actor_list(id):
 				var key: String = Field.scene_key(id, actor.kind)
-				if key == Field.WATCH:
-					selected.append(actor.id)
-					scoped = scoped and actor.kind == "G"
+				if actor.kind == "G":
+					authored_g.append(actor.id)
+					scoped = scoped and key == Field.WATCH
 				else:
 					scoped = scoped and key == actor.kind
-	_check(scoped and selected == ["Veyr.01a.01", "Veyr.01b.01"], "only the two ordinary opening watch IDs switch scene; every other campaign kind is untouched")
-	_check(Field.scene_key("01a","S") == "S" and Field.scene_key("01b","A") == "A" and Field.SCENES.G == Stock.resource_path and Field.PREWARM == ["A", "S", "H"] and not Field.PREWARM.has(Field.WATCH) and not Field.PREWARM.has("G"), "original G scene and lazy policy, including Ash Watch; other prewarm kinds and shield role unchanged")
+					unchanged_non_g += int(key == actor.kind)
+				if key == Field.WATCH:
+					selected.append(actor.id)
+		_check(selected == expected_ids[map_id] and authored_g == expected_ids[map_id],
+			"map %d exact authored watch IDs (%d), no non-G replacement" % [map_id, selected.size()])
+	_check(scoped and unchanged_non_g > 0, "all authored non-G scene keys unchanged")
+	_check(Field.scene_key("future_group", "G") == "G"
+		and Field.scene_key("B2", "S") == "S" and Field.scene_key("K", "C") == "C"
+		and Field.scene_key("05c", "A") == "A" and Field.scene_key("04c", "H") == "H"
+		and Field.scene_key("06", "V") == "V", "future and non-G actors stay stock, including mixed roles")
+	_check(Field.SCENES.G == Stock.resource_path and Field.PREWARM == ["A", "S", "H"]
+		and not Field.PREWARM.has(Field.WATCH) and not Field.PREWARM.has("G"),
+		"shared stock G scene, Veyr field prewarm list and watch lazy policy unchanged")
 	var a := Watch.instantiate() as AshGrunt
 	var b := Stock.instantiate() as AshGrunt
 	root.add_child(a); a.set_physics_process(false)
@@ -106,13 +129,21 @@ func _run() -> void:
 	donor.free(); knight.free()
 	_check(expected > 0 and removed == expected and not mixed, "all and only the real source buckler triangles removed (%d indices == %d authored Knight indices); no mixed hands" % [removed, expected])
 	_check(preserved and normal_delta < 0.001 and colored > 0 and sword_faces > 0 and left_near > 0, "exact retained vertex/UV/skin/index and sword colors (%d sword faces), left-palm-adjacent indexed geometry (%d corners), bounded normal repack; iron dyed" % [sword_faces,left_near])
-	# Pool keeps the separately keyed watch body and never returns it for ordinary G.
+	# Three G actors spawn simultaneously in 04a/04b. The local pool must
+	# deliver three different live bodies, then return exactly the recycled one.
 	var pool := AshEnemyPool.new(root)
-	pool.prewarm(Watch, 1)
 	pool.prewarm(Stock, 1)
 	var w := pool.acquire(Watch) as AshGrunt
+	var w2 := pool.acquire(Watch) as AshGrunt
+	var w3 := pool.acquire(Watch) as AshGrunt
 	var g := pool.acquire(Stock) as AshGrunt
-	_check(w.scene_file_path == Watch.resource_path and g.scene_file_path == Stock.resource_path and w.get_script() == g.get_script(), "pool isolation uses exact PackedScene keys")
-	w.recycler.call(w)
-	_check(pool.acquire(Watch) == w and pool.free_count(Stock) == 0, "watch can recycle without entering stock G pool")
+	_check(w != w2 and w2 != w3 and w != w3 and pool.free_count(Watch) == 0,
+		"three simultaneous watch acquires have distinct instances")
+	_check(w.scene_file_path == Watch.resource_path and w2.scene_file_path == Watch.resource_path
+		and w3.scene_file_path == Watch.resource_path and g.scene_file_path == Stock.resource_path
+		and w.get_script() == g.get_script(), "pool isolation uses exact PackedScene keys")
+	w2.recycler.call(w2)
+	var again := pool.acquire(Watch) as AshGrunt
+	_check(again == w2 and again != w and again != w3 and pool.free_count(Stock) == 0,
+		"watch recycles only the released instance, not a current watch or stock G")
 	_finish("VEYR_ASH_WATCH")

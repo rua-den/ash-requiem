@@ -2,6 +2,12 @@ extends RefCounted
 ## Runtime boundary between durable campaign IDs and transient pooled enemies.
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
 const WATCH := "watch_G"
+## Authored ordinary G groups only, across Ash Field/Causeway and Bellfoundry.
+## Deliberately explicit: new encounters keep stock until their role is reviewed.
+const WATCH_GROUPS: Array[String] = [
+	"01a", "01b", "02a", "02b", "A2", "A3", "A4", "B2", "B3", "B4", "04a", "04b",
+	"05b", "05c", "05d", "05e", "K",
+]
 const SCENES := {
 	WATCH: "res://game/campaign/veyr/art/ash_watch.tscn",
 	"G": "res://game/enemy/grunt.tscn",
@@ -61,11 +67,11 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 	if not error.is_empty():
 		push_error(error)
 
-## Only the two opening ordinary G guards wear the Ash Watch. Scene keys split
-## their pooled bodies from ordinary G elsewhere; the campaign actor kind is unchanged.
-## Keep ordinary G's lazy pool policy too: a pre-created body changes physics traversal order.
+## One local presentation for the 28 reviewed ordinary G guards. The kind and
+## every non-G scene stay unchanged; the separate watch pool uses the same
+## field prewarm policy as the pilot (A/S/H only, not watch).
 static func scene_key(group: String, kind: String) -> String:
-	return WATCH if group in ["01a", "01b"] and kind == "G" else kind
+	return WATCH if kind == "G" and group in WATCH_GROUPS else kind
 
 ## Parks as many of each PREWARM kind as the largest group on this map fields (one group is live at a time).
 func _prewarm() -> void:

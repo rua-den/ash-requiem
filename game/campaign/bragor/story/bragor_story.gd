@@ -8,6 +8,10 @@ const BEATS := {
 		{"speaker": "KANE", "text": "His number?"},
 		{"speaker": "KAGARI", "text": "No. The nick in the edge."},
 	],
+	&"witness": [
+		{"speaker": "KANE", "text": "They kept the pieces that failed."},
+		{"speaker": "KAGARI", "text": "So the next batch would fit."},
+	],
 	&"anvil": [
 		{"speaker": "KAGARI", "text": "Two teeth on this clamp. One is short."},
 		{"speaker": "KANE", "text": "The clamps at the Cradle bit our plates like that."},

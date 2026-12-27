@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Cập nhật Dot R04 · 27/12/2026 13:11 ICT
+
+[Ledger R04](campaign/endgame-r01/DOT_QUALITY_R04.md): hoàn chỉnh visual Watch sword đúng 28/28 G thật thuộc 17 nhóm, A720+B/K1080 actual union45/45 actors, real Retry+reopen; IV optional quench reject tray trước mandatory scarred anvil với 3/3 actual optional/direct/cold, prior saves và final IV bytes không đổi. [Final exact independent runtime d23 15/15 + Lab20/20](campaign/endgame-r01/evidence/quality-final-d23f6ad/README.md), [R03 official 244/244](campaign/endgame-r01/evidence/ci-87c7f44-r03/README.md); R04 official gate riêng. Original17/19, no owner visual acceptance. R05 chỉ đề xuất read-only caster native role pilot, không thay combat/shared Lab/loam. Không merge trước visual decision và exact required check.
+
 ## Cập nhật Dot R03 · 27/12/2026 12:46 ICT
 
 Owner giao OC+Advisor tự chọn hai cải tiến bounded. [R03 quality ledger](campaign/endgame-r01/DOT_QUALITY_R03.md): Veyr 01a/01b G giờ humanoid ash-iron một kiếm không shield, actual native 720/1080/min/max; VI actual optional ration shelf trên đường đã sửa, direct/cold/read đều xác minh không đổi save/credit/gate. [Exact new independent 15/15 và Lab20](campaign/endgame-r01/evidence/quality-final-10d35b2/README.md) trên source freeze `10d35b25860891bb70f196114aa2722e429666d8`; official canonical R03 vẫn gate riêng tại checkpoint này. Giữ 17/19 broad; hai pilot scoped GO, OC06 visual HOLD và OC15 broader pacing partial. Không sửa loam/không lách giới hạn, không merge khi chưa duyệt art và exact gate. Chi tiết source/commit/QA có trong ledger.
