@@ -1,0 +1,184 @@
+extends RefCounted
+## The springing and culvert faces look east from the inaccessible water bank.
+const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const STONE := Color("414b48")
+const DRESSED := Color("565f55")
+const FOOTING := Color("363f3d")
+const RECESS := Color("303b3b")
+const OXIDE := Color("765540")
+const VERDIGRIS := Color("46625a")
+const ARCH_SILT := Color("47564a")
+const ARCH_STONES := 11
+
+static func dress(parent: Node3D) -> void:
+	var bank := Node3D.new()
+	bank.name = "AqueductWaterworks"
+	parent.add_child(bank)
+	_intake(bank)
+	_retaining_gallery(bank)
+	_tailrace(bank)
+
+static func _intake(bank: Node3D) -> void:
+	var batch := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 891
+	_footing(batch, rng, 0.0, 9.2)
+	_arch(batch, rng, -2.21, 1.53, 2.08, Vector2i(0, 11))
+	_arch(batch, rng, 1.80, 1.66, 2.17, Vector2i(0, 7))
+	_buttress(batch, rng, -4.20, 4)
+	_buttress(batch, rng, -0.16, 5)
+	_buttress(batch, rng, 4.05, 3)
+	_spandrel(batch, rng, -2.21, 1.53, 2.08)
+	_header(batch, rng, -2.2, 3.8, 4.34)
+	_drain(batch, -2.17, 2.64)
+	_rubble(batch, rng, 3.2)
+	_finish(bank, batch, "IntakeArcade", Vector3(-24.8, -4.38, -44.0))
+
+static func _retaining_gallery(bank: Node3D) -> void:
+	var batch := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1939
+	_footing(batch, rng, -0.14, 8.8)
+	_arch(batch, rng, -0.49, 1.74, 2.16, Vector2i(0, 11))
+	_buttress(batch, rng, -3.55, 3)
+	_buttress(batch, rng, 2.05, 5)
+	_spandrel(batch, rng, -0.49, 1.74, 2.16)
+	_header(batch, rng, -0.77, 4.50, 4.52)
+	_drain(batch, -0.62, 2.76)
+	for i: int in 4:
+		_block(batch, rng, Vector3(-0.32 + i * 0.13, 1.66 + i * 0.32, 3.12 - i * 0.09),
+			Vector3(1.80 - i * 0.26, 0.31, 2.20 - i * 0.48), FOOTING, -0.12)
+	_rubble(batch, rng, 2.95)
+	_finish(bank, batch, "RetainingGallery", Vector3(-26.2, -4.28, -53.0))
+
+static func _tailrace(bank: Node3D) -> void:
+	var batch := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1129
+	_footing(batch, rng, 0.22, 7.7)
+	_arch(batch, rng, 1.36, 1.02, 1.99, Vector2i(0, 11))
+	_arch(batch, rng, -1.64, 1.38, 2.14, Vector2i(4, 11))
+	_buttress(batch, rng, -3.28, 3)
+	_buttress(batch, rng, -0.17, 4)
+	_buttress(batch, rng, 3.12, 2)
+	_drain(batch, 1.36, 2.42)
+	_rubble(batch, rng, -2.74)
+	_finish(bank, batch, "SluiceTailrace", Vector3(-27.5, -4.45, -77.0))
+
+static func _footing(batch: Batch, rng: RandomNumberGenerator, z: float, length: float) -> void:
+	for course: int in 3:
+		var span: float = length - course * 0.34
+		var segments: int = 7 - course % 2
+		for i: int in segments:
+			var seam: float = span / segments
+			var at := Vector3(-0.52 - course * 0.22, 0.30 + course * 0.47, z + (i + 0.5) * seam - span * 0.5)
+			_block(batch, rng, at, Vector3(3.0 - course * 0.32, 0.46, seam - 0.045), FOOTING)
+	# Mineral-stained cap stones straddle the reservoir surface.
+	var cap_size: float = (length - 0.54) / 6.0
+	for i: int in 6:
+		_block(batch, rng, Vector3(-0.57, 1.63 + rng.randf_range(-0.07, 0.10), z + (i - 2.5) * cap_size),
+			Vector3(2.82, 0.45, cap_size - 0.037), ARCH_SILT)
+
+static func _arch(batch: Batch, rng: RandomNumberGenerator, z: float, radius: float, spring: float, stones: Vector2i) -> void:
+	# The back wall is set behind the voussoirs, with shallow stone courses
+	# visible through the opening. Missing crown stones expose the broken lip.
+	for i: int in 5:
+		var height: float = 1.40 + float(i) * 0.43
+		var width: float = radius * (2.0 if height < spring else 1.65 - float(i - 2) * 0.31)
+		_block(batch, rng, Vector3(-1.14, height, z), Vector3(0.36, 0.415, width), RECESS)
+	for side: int in [-1, 1]:
+		for course: int in 3:
+			var y: float = lerpf(1.17, spring, (course + 0.5) / 3.0)
+			_block(batch, rng, Vector3(0.08, y, z + side * (radius + 0.26)),
+				Vector3(1.42, (spring - 1.17) / 3.0 - 0.022, 0.55), STONE)
+		_block(batch, rng, Vector3(0.20, spring, z + side * (radius + 0.24)),
+			Vector3(1.66, 0.18, 0.64), DRESSED)
+	for i: int in range(stones.x, stones.y):
+		var start: float = PI * i / ARCH_STONES + 0.007
+		var end: float = PI * (i + 1) / ARCH_STONES - 0.007
+		var outer: float = radius + (0.49 if i == 5 else 0.36) + rng.randf_range(-0.05, 0.055)
+		_voussoir(batch, z, spring, start, end, radius, outer, 0.82 if i == 5 else 0.66,
+			_tint(DRESSED if i == 5 else STONE, rng))
+
+static func _voussoir(batch: Batch, z: float, spring: float, start: float, end: float,
+		inner: float, outer: float, front: float, color: Color) -> void:
+	var corners := PackedVector3Array()
+	for x: float in [front, -0.93]:
+		corners.append(_arc_point(x, z, spring, outer, start))
+		corners.append(_arc_point(x, z, spring, inner, start))
+		corners.append(_arc_point(x, z, spring, inner, end))
+		corners.append(_arc_point(x, z, spring, outer, end))
+	batch.prism(&"stone", corners, color)
+
+static func _arc_point(x: float, z: float, spring: float, radius: float, angle: float) -> Vector3:
+	return Vector3(x, spring + sin(angle) * radius, z + cos(angle) * radius)
+
+static func _buttress(batch: Batch, rng: RandomNumberGenerator, z: float, courses: int) -> void:
+	for i: int in courses:
+		var depth: float = 2.28 - i * 0.21
+		_block(batch, rng, Vector3(0.28 - i * 0.11, 1.40 + i * 0.52, z + 0.026 * i),
+			Vector3(depth, 0.49, 0.98 - i * 0.075), FOOTING if i == 0 else STONE)
+	_block(batch, rng, Vector3(-0.17, 1.4 + courses * 0.52, z + 0.10),
+		Vector3(1.57, 0.36, 0.82), DRESSED, 0.065)
+
+static func _spandrel(batch: Batch, rng: RandomNumberGenerator, z: float, radius: float, spring: float) -> void:
+	var wall_top: float = spring + radius + 0.49
+	for row: int in 4:
+		var y: float = wall_top - (row + 0.34) * 0.29
+		for i: int in 8:
+			var offset: float = (i - 3.5 + 0.47 * (row % 2)) * 0.49
+			if offset * offset + (y - spring - 0.13) ** 2 <= (radius + 0.05) ** 2:
+				continue
+			_block(batch, rng, Vector3(-0.42, y, z + offset), Vector3(1.40, 0.275, 0.47), STONE)
+
+static func _header(batch: Batch, rng: RandomNumberGenerator, z: float, span: float, y: float) -> void:
+	for i: int in 4:
+		var length: float = span / 4.0
+		_block(batch, rng, Vector3(-0.40 + i * 0.039, y + rng.randf_range(-0.06, 0.09), z + length * (i - 1.5)),
+			Vector3(1.85, 0.27, length - 0.04), DRESSED, rng.randf_range(-0.05, 0.05))
+
+static func _drain(batch: Batch, z: float, y: float) -> void:
+	# The mouth is built as an open ring, with a dark backstop and a lower trough.
+	var center := Vector3(-0.70, y, z)
+	for i: int in 9:
+		var from: Vector3 = center + Vector3(0.0, cos(TAU * i / 9.0), sin(TAU * i / 9.0)) * 0.33
+		var to: Vector3 = center + Vector3(0.0, cos(TAU * (i + 1) / 9.0), sin(TAU * (i + 1) / 9.0)) * 0.33
+		batch.limb(&"winch", from, to, 0.072, 0.072, OXIDE if i % 3 else VERDIGRIS, 5)
+	batch.limb(&"winch", center + Vector3(0.02, 0.19, 0.02), center + Vector3(0.02, -0.22, 0.02),
+		0.025, 0.041, OXIDE, 5)
+	batch.box(&"stone", Vector3(-0.07, y - 0.78, z + 0.02), Vector3(2.1, 0.17, 0.76), FOOTING)
+
+static func _rubble(batch: Batch, rng: RandomNumberGenerator, z: float) -> void:
+	for i: int in 7:
+		var at := Vector3(rng.randf_range(-0.66, 1.28), rng.randf_range(1.49, 1.76), z + rng.randf_range(-1.24, 1.46))
+		var size := Vector3(rng.randf_range(0.38, 0.79), rng.randf_range(0.2, 0.39), rng.randf_range(0.32, 0.67))
+		_block(batch, rng, at, size, FOOTING, rng.randf_range(-0.58, 0.52))
+
+static func _block(batch: Batch, rng: RandomNumberGenerator, at: Vector3, size: Vector3, color: Color,
+		yaw: float = 0.0) -> void:
+	var half: Vector3 = size * 0.5
+	var corners := PackedVector3Array()
+	# Tapered faces catch light along the worn stone edges.
+	for side: float in [1.0, -1.0]:
+		var taper: float = 0.86 if side > 0.0 else 1.0
+		for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			corners.append(Vector3(corner.x * half.x * taper, side * half.y, corner.y * half.z * taper)
+				.rotated(Vector3.UP, yaw) + at)
+	batch.prism(&"stone", corners, _tint(color, rng))
+
+static func _tint(color: Color, rng: RandomNumberGenerator) -> Color:
+	return color.lerp(Color("a69a81"), rng.randf_range(0.0, 0.17)).darkened(rng.randf_range(0.0, 0.11))
+
+static func _finish(bank: Node3D, batch: Batch, label: String, at: Vector3) -> void:
+	var group := Node3D.new()
+	group.name = label
+	group.position = at
+	bank.add_child(group)
+	var stone := StandardMaterial3D.new()
+	stone.vertex_color_use_as_albedo = true
+	stone.vertex_color_is_srgb = true
+	stone.roughness = 0.96
+	var metal := stone.duplicate() as StandardMaterial3D
+	metal.roughness = 0.8
+	metal.metallic = 0.23
+	batch.commit(group, {&"stone": stone, &"winch": metal})
