@@ -44,7 +44,7 @@ For Codex or the former CODEX_LEAN alias, use [CODEX_PROMPT.md](CODEX_PROMPT.md)
 
 ## Spawn instructions · default OpenAI Dot profile only
 
-The owner-selected team for this assignment replaces the Sonnet preference. Keep the running OC. Only on a confirmed new assignment with no OC, use Dot as OC with the configuration below. Never create two teams. Count every active child against the effective platform and repository limits.
+For every new dispatch, follow [AGENTS.md team routing](../../../AGENTS.md#team-routing). Dot uses the Dot team, including Advisor. Codex uses the Codex team. The table below records historical Veyr assignments only. Map its tasks to the current roles and take all model IDs, efforts and concurrency limits from AGENTS.md. Keep the running OC.
 
 **Only for new agents cleared by sections 0 and 0A, use actual agent creation calls.** Assign the literal model ID and reasoning effort on every spawn. Give each developer a fresh coding session with repository write access in its own worktree, an exact base SHA, files, acceptance test and a concrete first change. Use fresh context for model overrides. Do not just describe the team, use simulated roles or send plan-only tasks. Verify actual model, effort, agent ID and worktree from runtime records where visible. Report unavailable fields as unverified. If an exact configuration is unavailable, report the limitation, continue the other lanes and request approval before substituting models. Do not infer capabilities from a benchmark.
 

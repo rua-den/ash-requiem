@@ -10,9 +10,12 @@ Inspect actual roster, worktrees, branch heads, unpushed work, previous handoff,
 
 ## Approved staffing profile · dispatch only after §0A confirmation
 
+Use the [Codex column in AGENTS.md](../../../AGENTS.md#team-routing) for all Codex dispatches. Consult Advisor before assigning implementation work.
+
 | Role | Model | Effort | Task |
 |---|---|---|---|
 | Codex OC | `gpt-6.3-astra` | `medium` | Existing main session, Standard speed where available. Own decisions, shared hooks, integration, targeted reviews, Linux validation, quota and transfer. No second OC. |
+| Advisor | `gpt-6.2-sol` | `high` | Read-only review of plan, canon and risks with OC. Release the slot before parallel production. Consult again in a free slot when needed. Independent QA remains separate. |
 | Designer · D1 | `gpt-6.2-sol` | `medium` | Own level design, blockout, child scenes, terrain, collision, marker placement, camera checks and modular Blender assets. Hand off traversal evidence and anchor IDs before final art. |
 | Developer · D2–D4 | `gpt-6.2-sol` | `high` | Own encounter state, gates, enemy behavior, hazards, checkpoints, saves and rewards. Implement in tested slices using the agreed IDs. |
 | Independent QA · rotating | `gpt-6.2-sol` | `medium` | Review and test the integrated SHA read-only at testable milestones and M6. Report reproducible defects and evidence to OC. Do not review your own implementation. |

@@ -11,7 +11,7 @@
 
 ## Team và phạm vi
 
-Đây là cấu hình điều phối, không phải xác nhận model đang chạy. Đối chiếu ID, model, effort và nhánh thực khi nhận việc. Codex dùng OC và Advisor chốt quyết định, hai Dev song song, Designer và QA luân phiên. Trong đợt A, OC nhận 01/04 và tích hợp, gameplay nhận 02, visual nhận 03. Mỗi người dùng worktree riêng, trả commit nhỏ cùng test. Giới hạn hai tiến trình Godot nặng trên một máy.
+Chọn đội theo [AGENTS.md](AGENTS.md#team-routing). Dot dùng cột Dot. Khi Codex tiếp nhận công việc, Codex dùng cột Codex kể cả khi đang đọc prompt này. Đối chiếu ID, model, effort và nhánh thực khi nhận việc. Mỗi người triển khai dùng worktree riêng, trả commit nhỏ cùng test. Giới hạn hai tiến trình Godot nặng trên một máy.
 
 Cấu hình Dot từ [sổ phân công Dot](docs/campaign/endgame-r01/DOT_HANDOFF.md), dùng gpt-6.2-astra nếu runtime hỗ trợ. gauMilo phụ trách báo cáo. Chỉ mở vai trò có việc, tối đa bốn agent con đồng thời và tuân thủ giới hạn thấp hơn của runtime.
 

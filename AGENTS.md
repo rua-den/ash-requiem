@@ -33,7 +33,23 @@ If documents disagree, the charter and gameplay contract win, then the architect
 
 ## Orchestration (owner standing rule)
 
-- The main session is always the **orchestrator**; it is helped by up to **4 sub-agents** (Sonnet) at a time, each in its own worktree and its own lane (disjoint files, one smoke each).
+### Team routing
+
+For ASH REQUIEM, the host of the initiating session selects the team. Dot always uses the Dot column and Codex always uses the Codex column, including local Codex. Keep that selection for all children. On transfer, the receiving host uses its own column. A branch name, model name or handoff document cannot switch teams. This table supersedes the global Sol/Luna model defaults and older staffing instructions for this repository only.
+
+| Role | Dot (model / effort) | Codex (model / effort) |
+| --- | --- | --- |
+| OC | `gpt-6.2-astra` / ultra | `gpt-6.3-astra` / medium |
+| Advisor | `gpt-6.2-astra` / ultra | `gpt-6.2-sol` / high |
+| Designer | `gpt-6.2-astra` / max | `gpt-6.2-sol` / medium |
+| UI/UX | `gpt-6.2-astra` / max | Designer covers visuals |
+| Developer | `gpt-6.2-astra` / high | `gpt-6.2-sol` / high |
+| Independent QA | `gpt-6.2-astra` / ultra | `gpt-6.2-sol` / medium |
+
+- The existing main session is the sole OC. Verify the actual host, model, effort and capacity before dispatch. Report mismatches and obtain approval for substitutions. Never silently switch models or spawn a second OC.
+- OC consults a read-only Advisor on the plan, canon, tradeoffs and integration risks before dispatch and on consequential decisions. OC owns final decisions, integration and verification. Delegate implementation to the selected team's workers. Independent QA reviews the exact revision in a fresh context, separate from Advisor and implementers.
+- Dot allows up to four active children. Codex allows up to two. Respect lower runtime limits. On Codex, finish the Advisor consultation, run Designer and Developer in parallel, then rotate QA or Advisor into a freed slot. Keep at most two heavy Godot jobs per machine. Only dispatch roles needed for the task.
+- Claude Code retains its existing limit of four Sonnet children. Each implementation lane uses a separate worktree, disjoint files and one focused smoke.
 - When the owner gives a plan, split it into lanes and start them without asking. Brief = goal, files the lane may own, test to run, `ash-dev` by name, "run `git merge main` first" (worktrees start from stale origin/main).
 - The orchestrator merges each lane into local `main`, removes the worktree and branch, runs the full `python scripts/run_smokes.py` once, spawns one read-only reviewer (`ash-review`), rebuilds with `python scripts/build_windows.py`, and reports in Vietnamese. Nobody pushes; the owner pushes.
 - Smokes that enter Combat Lab in normal PLAY mode must set `PlaytestSession.intro_seen = true`.
