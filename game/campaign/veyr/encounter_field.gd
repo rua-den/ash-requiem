@@ -1,7 +1,9 @@
 extends RefCounted
 ## Runtime boundary between durable campaign IDs and transient pooled enemies.
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
+const WATCH := "watch_G"
 const SCENES := {
+	WATCH: "res://game/campaign/veyr/art/ash_watch.tscn",
 	"G": "res://game/enemy/grunt.tscn",
 	"A": "res://game/enemy/assassin/assassin.tscn",
 	"C": "res://game/enemy/caster/caster.tscn",
@@ -44,7 +46,7 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 		for actor in state.actors(id):
 			if not terrain.point(actor.id).is_finite():
 				error = "Missing spawn marker " + actor.id
-			var kind: String = actor.kind
+			var kind: String = scene_key(id, actor.kind)
 			if not _scene.has(kind) and ResourceLoader.exists(SCENES[kind]):
 				_scene[kind] = load(SCENES[kind]) as PackedScene
 	_prewarm()
@@ -58,6 +60,12 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 			error = "Missing foundry hazard"
 	if not error.is_empty():
 		push_error(error)
+
+## Only the two opening ordinary G guards wear the Ash Watch. Scene keys split
+## their pooled bodies from ordinary G elsewhere; the campaign actor kind is unchanged.
+## Keep ordinary G's lazy pool policy too: a pre-created body changes physics traversal order.
+static func scene_key(group: String, kind: String) -> String:
+	return WATCH if group in ["01a", "01b"] and kind == "G" else kind
 
 ## Parks as many of each PREWARM kind as the largest group on this map fields (one group is live at a time).
 func _prewarm() -> void:
@@ -108,7 +116,7 @@ func _check_entry(foot: Vector3) -> void:
 			_refused[id] = backwards
 			continue
 		for actor in _run.actors(id):
-			if _scene.get(actor.kind) == null:
+			if _scene.get(scene_key(id, actor.kind)) == null:
 				error = "Missing campaign scene " + actor.kind
 				push_error(error)
 				return
@@ -212,7 +220,7 @@ func _advance_batch() -> void:
 	if _reverse:
 		# Reflect the authored order so the back line does not ambush Kane on entry.
 		at.z = _layout.point(group).z + _layout.point(group + "_reverse").z - at.z
-	var body: Node3D = _arena._spawn_grunt(_scene[actor.kind], at)
+	var body: Node3D = _arena._spawn_grunt(_scene[scene_key(group, actor.kind)], at)
 	if body == null or not _run.register_spawn(actor.id, _run.active_attempt):
 		error = "Unregistered campaign spawn " + actor.id
 		push_error(error)

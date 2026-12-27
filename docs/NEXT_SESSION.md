@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Cập nhật Dot R03 · 27/12/2026 12:46 ICT
+
+Owner giao OC+Advisor tự chọn hai cải tiến bounded. [R03 quality ledger](campaign/endgame-r01/DOT_QUALITY_R03.md): Veyr 01a/01b G giờ humanoid ash-iron một kiếm không shield, actual native 720/1080/min/max; VI actual optional ration shelf trên đường đã sửa, direct/cold/read đều xác minh không đổi save/credit/gate. [Exact new independent 15/15 và Lab20](campaign/endgame-r01/evidence/quality-final-10d35b2/README.md) trên source freeze `10d35b25860891bb70f196114aa2722e429666d8`; official canonical R03 vẫn gate riêng tại checkpoint này. Giữ 17/19 broad; hai pilot scoped GO, OC06 visual HOLD và OC15 broader pacing partial. Không sửa loam/không lách giới hạn, không merge khi chưa duyệt art và exact gate. Chi tiết source/commit/QA có trong ledger.
+
 ## Cập nhật Dot · 27/12/2026
 
 Huy đã duyệt Dot tiếp tục đủ sáu lane trên đúng PR #106. Sổ tiến độ và đường dẫn bằng chứng mới: [DOT_REPAIR_EXECUTION.md](campaign/endgame-r01/DOT_REPAIR_EXECUTION.md). Các bảng Codex bên dưới là mốc lịch sử, không phải danh sách việc đang chạy. Sau sửa có 17/19 ticket được xử lý trong phạm vi xác minh riêng; OC06 hình ảnh tổng thể vẫn HOLD, OC15 nhịp/độ đa dạng còn partial. Runtime `4c34d190902aca1420fa7f49d2baa033a1dec66d` độc lập 15/15 FINAL_VERIFIED + Lab20/20. [Canonical final](campaign/endgame-r01/evidence/ci-7628a6f-final/README.md) **241/241 PASS** trên chính tree `831f72830aba2b1e8247248616539aedc8b8abd7` của PR source `7628a6f676daae49dca66dbd4b37c91b1be2c5f3` (synthetic merge được fetch đối chiếu); chỉ test smoke Veyr navigation và docs khác runtime freeze. Evidence-only docs về sau không tự coi là CI trên SHA mới; kiểm green khi merge gate yêu cầu. Không tự nhận owner đã duyệt art, không sửa Gharoth loam hoặc lách phạm vi, không merge main khi còn HOLD. Giữ nguyên roster Codex; Dot riêng.

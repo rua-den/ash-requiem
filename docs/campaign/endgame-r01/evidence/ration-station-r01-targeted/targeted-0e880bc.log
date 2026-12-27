@@ -1,0 +1,8 @@
+PASS  campaign_interact_smoke    exit=0    script_errors=0     6.9s
+PASS  gharoth_course_smoke       exit=0    script_errors=0     8.8s
+PASS  gharoth_ration_route_smoke exit=0    script_errors=0     6.5s
+FAIL  gharoth_ration_station_smoke exit=1    script_errors=0     1.4s
+      FAIL visual geometry stays at west edge and clear of bridge: WaitingRationBowl
+PASS  gharoth_story_smoke        exit=0    script_errors=0     1.3s
+
+4/5 passed  (jobs=1, wall 25s)

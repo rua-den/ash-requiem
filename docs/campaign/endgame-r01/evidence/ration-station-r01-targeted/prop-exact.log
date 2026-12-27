@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+RATION_PROP_BOUNDS LastRationSack vertices=104 min=(-7.925428, 1.050704, -29.8571) max=(-7.470572, 1.489296, -29.2429)
+RATION_PROP_BOUNDS WaitingRationBowl vertices=1944 min=(-7.94065, 1.06592, -28.95109) max=(-7.44335, 1.21568, -28.46135)
+RATION_PROP_BOUNDS Stone-1 vertices=56 min=(-7.945, 0.47, -29.885) max=(-7.497076, 1.05, -29.695)
+RATION_PROP_BOUNDS Stone0 vertices=128 min=(-7.95, 0.47, -29.98) max=(-7.407, 1.095, -28.32)
+RATION_PROP_BOUNDS Base-1 vertices=248 min=(-7.938, 0.669915, -29.945) max=(-7.407546, 1.53, -28.9691)
+RATION_PROP_BOUNDS Base0 vertices=104 min=(-7.938, 0.623901, -29.395) max=(-7.423051, 1.058, -28.355)
+GHAROTH_RATION_STATION_SMOKE checks=19 failures=0 []

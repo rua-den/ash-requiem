@@ -1,0 +1,344 @@
+{
+  "revision": "10d35b25860891bb70f196114aa2722e429666d8",
+  "git_tree": "38c18fefb34cafb53c1ac7f615eade5c92e0376f",
+  "raw_receipt_sha256": "ee86fe0d278bc4975ebf9ca3124984e934b1577089e3cb6bd876752e58b11c93",
+  "result": "FINAL_VERIFIED",
+  "native_game_steps": 15,
+  "all_15_logs_verified": true,
+  "predecessor_comparisons": 75,
+  "all_6_capsule_and_11_original_derived_inputs_verified": true,
+  "manifest_sha256": "2257a133d8ef61e36a7ead5538ac6e33e1c8dae029a939d4784e5074789a07d0",
+  "bundle_pins": {
+    "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip": {
+      "sha256": "e21ac94fc169bd98f43f371ce34bc618a88caa70c51e41ecea9853780ab17192",
+      "reviewed_product": "f5ac0fd911ffae2aff50a19715c0fdcd5ca2ee66",
+      "scope": "Nerissa final gate; full initial regional input matrix on 8986824. Supplies real foundry-to-sea driver and shared input."
+    },
+    "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip": {
+      "sha256": "e6a142a3a36c1dcf1a7da9230e45819b7f01989deb0e724427ed973d4be1d0ac",
+      "reviewed_product": "7c5f414a6070274688502e4c58dbfe97b1bd8663",
+      "scope": "Gharoth core; supplies independent sea-to-forest input. Not its later live-art acceptance."
+    },
+    "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip": {
+      "sha256": "2e033338e749c00b7795d3cdcd04127b2c51daa719b481fd1b8f426d0190845c",
+      "reviewed_product": "82e5a07268d659312e713320f91572335926949a",
+      "scope": "Nocthar; independent full region and actual VI Results handoff from earned shell checkpoint."
+    },
+    "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip": {
+      "sha256": "1fd2828de113e3186ed73adfda4cfd74d0d4a849c10e5dfde884b3d2335e153a",
+      "reviewed_product": "b490fab6e8ddc3afc2b32d1a59fd7c1433583ee8",
+      "scope": "Azrakar; genuine VII+VIII, no-seal surrender versus actual rescue."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip": {
+      "sha256": "8ecec70d194888517de99ba5190dc4b6eefc1e6d522e590bf4f08da37884ab51",
+      "reviewed_product": "0fc3ef8c81ae229e36f2b5e69a4ecb4a6fe8e40d",
+      "scope": "Finale core; genuine order, epilogue and VIII Results. Original live ward starting HP was 40, not the required 64. Not a final phase-balance or art pass."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip": {
+      "sha256": "9e5a34a91947d84bd513b1001e69419020312c3a2549071d70f6c8924d9cc469",
+      "reviewed_product": "148d90c4ba1408b103d12022db4a9cbba52d2739",
+      "scope": "Qualified corrected Stone Wings observer: genuine live 64 \u2192 same native HOME, cold z=-22/64 \u2192 closed-wing rejection and real local damage windows. Three reusable input scripts only."
+    }
+  },
+  "original_and_derived_driver_pins": {
+    "menu_probe.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088",
+      "actual_derived_sha256": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088"
+    },
+    "iv_v_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "f1783199f2aef6ba3bab6932bf993280fd995fd6d6a44d896001bd71fbea4b14",
+      "actual_derived_sha256": "d638dc8692da42e60b5b1255d2cd1855d5fe3e341b9d415ccaeedcb445089d3b"
+    },
+    "bragor_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9",
+      "actual_derived_sha256": "64bb27930796c925aed328d6e705a34c24c3ab1b99b38d09f1fb03d7a21e3d12"
+    },
+    "v_vi_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip",
+      "original_sha256": "c918b420abfcdf30e07e15e945862dbaa6618d3972eabc5f4e11a76a536c0232",
+      "actual_derived_sha256": "33d0e891ab6e9401abf052b669cefbad977ec1f2add51a451e852f5836320a62"
+    },
+    "vi_vii_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip",
+      "original_sha256": "88e60331af62ef4e6f2bbd252494888c17d97482288674e3d6e0589ed5fb7c92",
+      "actual_derived_sha256": "805ce06597c541949bcbe4ce7883d2c03cf2ac26804cc4520485be66e3e1a58f"
+    },
+    "vii_viii_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "original_sha256": "fb44813d3e8409797f6652fc42d121712960001415df89e0ec0accfd41fe6c19",
+      "actual_derived_sha256": "881edc830454309080836578260864d546e3c0c9bfce2a3650bd9ad500e89596"
+    },
+    "azrakar_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "original_sha256": "b711303cf2794b9ff62df4d40da51518f41dd1930f39d6c8c0fea365879e4762",
+      "actual_derived_sha256": "28282dc95f39805fe5f91be9f710cfd956cb16a78be9c5f92c2bf137ef693ef6"
+    },
+    "viii_throne_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "36c31f6faf8084e49dfc251daf9dbd4f5c8ce7ee4e9815034e773915986bd30c",
+      "actual_derived_sha256": "b17282f161dad88fee5a47c0d6c13b87f1a9c9418d88e1ab3354ba49994e8d70"
+    },
+    "throne_strict_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip",
+      "original_sha256": "f3e9bc94b54923183f25ca4854c195a4a4cb4d3e39d56bddd7b4b41ec46114b1",
+      "actual_derived_sha256": "8592fb1be036f2540700e1fb830c2ade452df8f521e46e42b9cd183d9cb67aed"
+    },
+    "throne_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "df709d9f087eea627422a93fc379cd1d8df909a00e482ed7da2aaf33bdd33d58",
+      "actual_derived_sha256": "473318583a386e37c5f6eb7d42da51ec63cb66c1770c46c63d28e43c0e5b6e7b"
+    },
+    "throne_flow.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93",
+      "actual_derived_sha256": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93"
+    }
+  },
+  "tracked_driver_sha256": {
+    "run_frozen.py": "b52feee639db77ba3cd96b942a2dea8ef749f6405a494af6cc3c6d6bc97d5963",
+    "frozen_chain.json": "2257a133d8ef61e36a7ead5538ac6e33e1c8dae029a939d4784e5074789a07d0",
+    "veyr_from_zero.gd": "1fe6a36db47655aa5e70bfd892b161274400e0ac8eeda942474ebc3c1db9d952",
+    "chain_guard.gd": "27e981ff808aec9faa29e26030a5932ccc2fa99460b731a4bb7672c16e9b96c1",
+    "garden_after_veyr.gd": "1625a887ae77ea74ef33d2b1eccb38dc066bc841007fe9d51b91ca4d2647fbf2",
+    "morthis_after_garden.gd": "75abfb327b0cc3cbeb79cc6de8d4e0f6ed79d5bef08f6201f93b46166fbaf86e",
+    "part1_complete_cold.gd": "6c57b5e6f72c156353211b9377cd2349728e36b27b46c727be5b7bd638d56ac3"
+  },
+  "tracked_files": 3035,
+  "tracked_bytes": 317896442,
+  "regenerated_import_metadata": [
+    "game/characters/models/third_party/kaykit_adventurers/Knight.glb.import",
+    "game/characters/models/third_party/kaykit_adventurers/Knight_knight_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Axe.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Blade.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Large_A.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Small_A.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/skeleton_texture.png.import",
+    "game/characters/models/third_party/quaternius_superhero/Superhero_Male_FullBody.gltf.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Eye_Brown.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Hair_1_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Dark.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Normal.png.import",
+    "game/characters/models/third_party/quaternius_superhero/UAL1_Standard.glb.import",
+    "game/characters/models/third_party/quaternius_superhero_female/Superhero_Female_FullBody.gltf.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Eye_Brown.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Dark_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Normal.png.import",
+    "game/ui/art/ash_menu_background.webp.import",
+    "game/ui/branding/ash_requiem_icon.png.import",
+    "game/ui/skill_tree/art/edge.png.import",
+    "game/ui/skill_tree/art/pyre.png.import",
+    "game/ui/skill_tree/art/vigil.png.import"
+  ],
+  "final_slot_sha256": {
+    "veyr_r03.cfg": "b8f47f968ef9a050b25f996e79e436eb077bdab14a71347d297e3ce6b51b65be",
+    "garden_r01.cfg": "c4d5643715b0c709590f039d6c8bf861a74a0484549ed17c2d478ffc3c94a0b1",
+    "morthis_r01.cfg": "1419ce32bd4cc27f1d79b78954a92bb511506bcd8ce0069494d5935e99c44158",
+    "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+    "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+    "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+    "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+    "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+    "throne_r01.cfg": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+  },
+  "cold_slots_unchanged": true,
+  "wall_game_s": 279.874,
+  "import_s": 30.481,
+  "campaign_plate_imports": 34,
+  "optional_source_notices": [
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Hair_1_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Eye_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Roughness.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_Normal.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Eye_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Roughness.png'."
+  ],
+  "logs": [
+    {
+      "region": "I",
+      "log": "I-fresh.log",
+      "sha256": "3ebfcb6672a777b5f215457a46f04dc662b397efdb7b7e6fd1c0f49d76ba26f7",
+      "wall_s": 49.726
+    },
+    {
+      "region": "I",
+      "log": "I-cold.log",
+      "sha256": "3167388e5d6d3b2d263edd77aa12603e4cfe02ec8df62fe2f586a2440d0c6bfa",
+      "wall_s": 4.754
+    },
+    {
+      "region": "II",
+      "log": "II.log",
+      "sha256": "d228bb1a2f1bbd3fa138fe9daad8c5095ba33f46fad0fe8b2a4acbe30f3cc44a",
+      "wall_s": 56.731
+    },
+    {
+      "region": "III",
+      "log": "III.log",
+      "sha256": "fa3d3aa4bbbb441e1fe68bdb9f5054b3d496bcab658e7c2a9fa7bdd172319ff4",
+      "wall_s": 61.011
+    },
+    {
+      "region": "IV",
+      "log": "IV.log",
+      "sha256": "34790d3f0bb054d8683e77c92ab6712d2efa9741cc607d71685e3efb7808440c",
+      "wall_s": 18.399
+    },
+    {
+      "region": "V",
+      "log": "V.log",
+      "sha256": "e9625f0940711e1ddf02387f16c73ecf7e3ef7dd287451a5932f0ebc49431185",
+      "wall_s": 13.984
+    },
+    {
+      "region": "VI",
+      "log": "VI.log",
+      "sha256": "7bae3f9e5455a9a185aae976b77b40b25bc78639e8ae8259f0e0ff386732a0c9",
+      "wall_s": 15.481
+    },
+    {
+      "region": "VII",
+      "log": "VII.log",
+      "sha256": "cedddb0d5a0fdef8f24bdd72057a4f4ea50ba0d94752445b5bfa22523f202dc3",
+      "wall_s": 13.378
+    },
+    {
+      "region": "VIII",
+      "log": "VIII-surrender.log",
+      "sha256": "ec5327908ebc846010dfbd50f976956d44b5f26b8f6bda3728f78e8c399a5230",
+      "wall_s": 8.202
+    },
+    {
+      "region": "VIII",
+      "log": "VIII-rescue-to-throne.log",
+      "sha256": "fb8b6ec2b4c665253a05825e6c5a87d3e6f973a546827d74a234987363d6aa52",
+      "wall_s": 10.422
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-live-wings.log",
+      "sha256": "0dad81b3e12cfac0826c8c872b7cdc1cfecc56f5bcc5ca3c48d340d0d9c7d54f",
+      "wall_s": 7.665
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-crown-cold.log",
+      "sha256": "2c24cb883c6ea2e83c1b370eb19ce953ee5f9a6e372bc2c6ede08c3828342350",
+      "wall_s": 8.224
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-order.log",
+      "sha256": "4ab4e7b648f4edfa2ee6ccc4c99de38ee1887a29e92a77c493d2374ea4e7761f",
+      "wall_s": 5.537
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-epilogue.log",
+      "sha256": "43aad5ea536cc8fae055e0dffc24f87538322a886ea463f92f712c246139d681",
+      "wall_s": 3.48
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-complete-cold.log",
+      "sha256": "8071e7a8c9a8ac6a33062bde2d3991e57f1dfd7b72cb4ed58b475140ffae9315",
+      "wall_s": 2.88
+    }
+  ],
+  "early_native_report_sha256_only": {
+    "garden.json": "319e8836c78d0d5fe72c377a8af8f5b5cc04172ef4e4ff2973273684a219ec47",
+    "morthis.json": "652e93596b58d2403368cd8ef8385364ab91fc1e08fcca85473cbc2f8121d7b2"
+  },
+  "telemetry_session_files": 22,
+  "telemetry_events": {
+    "session_start": 22,
+    "player_state": 1308,
+    "aerial": 22,
+    "key": 3724,
+    "sample": 1025,
+    "grunt_spawn": 131,
+    "group_start": 42,
+    "wave_start": 53,
+    "grunt_state": 1125,
+    "input_decision": 871,
+    "hit_dealt": 669,
+    "group_clear": 41,
+    "grunt_killed": 114,
+    "soul_dropped": 105,
+    "style_rank": 77,
+    "soul_expired": 45,
+    "player_damaged": 76,
+    "absorb_start": 34,
+    "soul_absorbed": 42,
+    "checkpoint": 30,
+    "interact": 8,
+    "run_end": 22,
+    "session_end": 22,
+    "issen": 10,
+    "absorb_lost": 1,
+    "player_died": 2,
+    "model_load": 11,
+    "pause": 7,
+    "resume": 7,
+    "grunt_self_burst": 1
+  },
+  "lab": {
+    "revision": "10d35b25860891bb70f196114aa2722e429666d8",
+    "tree": "38c18fefb34cafb53c1ac7f615eade5c92e0376f",
+    "baseline": "486cc3d3004e2c3cf380a8ef5c2995e8b00ef0e3",
+    "baseline_record_sha256": "f39d0d6b75fda3316254dccc317c8ec6920824c3727d576972af288a84bd9c3d",
+    "candidate_sha256": "cba7ff812239f7698edabc2689d6af8912853cb3fc6cd23f4709bcf27a9139da",
+    "fields": 20,
+    "field_names": [
+      "outcome",
+      "ticks",
+      "wave_s",
+      "kills",
+      "hits_taken",
+      "damage_taken",
+      "damage_by_attack",
+      "defence",
+      "attack_outcomes",
+      "issen",
+      "player_falls",
+      "health_end",
+      "max_combo",
+      "points_final",
+      "scoring_events",
+      "gained_by_move",
+      "cinders",
+      "souls_absorbed",
+      "actions",
+      "presses"
+    ],
+    "matches": 20,
+    "differences": {},
+    "outcome": "VICTORY",
+    "ticks": 9122,
+    "wave_s": [
+      35.4,
+      63.3,
+      52.8
+    ],
+    "kills": 40,
+    "score": 1147.2,
+    "cinders": 51,
+    "souls": 39,
+    "health": 117.0,
+    "script_errors": 0,
+    "shutdown_error_lines": 0
+  },
+  "scope": "Linux native normal physical-input bot and one scored Lab regression; whole VI art HOLD, not human acceptance / Windows / actual controller / target hardware FPS / audible mix. No actual saved game config data in archive."
+}

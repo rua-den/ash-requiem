@@ -1,0 +1,173 @@
+{
+  "runtime_revision": "028d62b458a2a50c2ed1ac5101a80cd8a9ecfd39",
+  "tree": "99600680b06159b55a8c9e01ce15f6f33cef7936",
+  "engine": "Godot 4.8.stable official 6b1d9928d Linux",
+  "scope": "3 independent scoped physical-input journeys from authentic test predecessor files (not zero-fixture full campaign). Native GL llvmpipe sampled only on actual picture frames, other modes headless. Windows/controller/target FPS/human visual/audio NOT_RUN.",
+  "prior": {
+    "source_receipt_sha256": "186c167dff96848ff9ef9c9cb57b9ed391aeb8b6c73edf4302c28b52f749883c",
+    "source_revision": "4c34d190902aca1420fa7f49d2baa033a1dec66d",
+    "predecessor_sha256": {
+      "veyr_r03.cfg": "069af81bbe2c4c094d185714b78ccc8922bf0016c580892afc276c3f7e2537ef",
+      "garden_r01.cfg": "bffd9c78e217b9827f121c4a2855b3e9a92a1f609568bb38bddba6deee8a4976",
+      "morthis_r01.cfg": "18d90ab9483173278062bc0a61f029191976b900486fb69358783e8e68dd58a1",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+    }
+  },
+  "repair_checkpoint_sha256": "8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6",
+  "lines": [
+    {
+      "physics_frame": 1005,
+      "speaker": "KANE",
+      "text": "A torn strap, an empty bowl. One sack left."
+    },
+    {
+      "physics_frame": 1154,
+      "speaker": "KAGARI",
+      "text": "Leave it. The next wagon can bring food by this road."
+    }
+  ],
+  "observer_sha256": "0495298f0bcd2aabdac358df7cfc59a67b1ec2e3435cd4c4fdd2784ef5c886b1",
+  "previous_no_read_final_vi_sha256": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+  "loam_sha256": "61c011cbd690a98879a9141f79b01eb8a1d9d392363110826bee2bbe403853b1",
+  "modes": {
+    "optional": {
+      "exit": 0,
+      "checks": 40,
+      "script_errors": 0,
+      "prior_sha256_after": {
+        "veyr_r03.cfg": "069af81bbe2c4c094d185714b78ccc8922bf0016c580892afc276c3f7e2537ef",
+        "garden_r01.cfg": "bffd9c78e217b9827f121c4a2855b3e9a92a1f609568bb38bddba6deee8a4976",
+        "morthis_r01.cfg": "18d90ab9483173278062bc0a61f029191976b900486fb69358783e8e68dd58a1",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+      },
+      "final_vi_sha256": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "next_vii_sha256": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1",
+      "log_sha256": "b87bcb822ed7d473a114637b17f469d73e76f073d025891ff050d50886839188",
+      "vi_done": "VI_DONE ticks=2122 travel_m=104.329443797003 attempts=3 misses=1 flights=[1737] landings=[1761] guards=3 road=true errors=0",
+      "handoff": "VI_VII_HANDOFF ticks=2122 beats=[0, 1, 2, 3, 4, 5] errors=0"
+    },
+    "direct": {
+      "exit": 0,
+      "checks": 14,
+      "script_errors": 0,
+      "prior_sha256_after": {
+        "veyr_r03.cfg": "069af81bbe2c4c094d185714b78ccc8922bf0016c580892afc276c3f7e2537ef",
+        "garden_r01.cfg": "bffd9c78e217b9827f121c4a2855b3e9a92a1f609568bb38bddba6deee8a4976",
+        "morthis_r01.cfg": "18d90ab9483173278062bc0a61f029191976b900486fb69358783e8e68dd58a1",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+      },
+      "final_vi_sha256": "680295330679ef6b48050855ffd084e67b5635b91e324806437bb2f0cef8c9de",
+      "next_vii_sha256": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1",
+      "log_sha256": "9f1d6f4b8ed2d3f06b704eb2f18d0fd9fd8d8ea54856f8d29cf099f3f52033b7",
+      "vi_done": "VI_DONE ticks=1429 travel_m=70.1209306917153 attempts=2 misses=0 flights=[1032] landings=[1056] guards=3 road=false errors=0",
+      "handoff": "VI_VII_HANDOFF ticks=1429 beats=[0, 1, 2, 3, 4, 5] errors=0"
+    },
+    "cold": {
+      "exit": 0,
+      "checks": 21,
+      "script_errors": 0,
+      "prior_sha256_after": {
+        "veyr_r03.cfg": "069af81bbe2c4c094d185714b78ccc8922bf0016c580892afc276c3f7e2537ef",
+        "garden_r01.cfg": "bffd9c78e217b9827f121c4a2855b3e9a92a1f609568bb38bddba6deee8a4976",
+        "morthis_r01.cfg": "18d90ab9483173278062bc0a61f029191976b900486fb69358783e8e68dd58a1",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+      },
+      "final_vi_sha256": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "next_vii_sha256": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1",
+      "log_sha256": "67ed520640e451a1696fb5a02422ea42a7c06e5b03c33c6f58f9d09f358e2a3a",
+      "vi_done": "VI_DONE ticks=1327 travel_m=72.0504707051441 attempts=2 misses=1 flights=[968] landings=[992] guards=3 road=true errors=0",
+      "handoff": "VI_VII_HANDOFF ticks=1327 beats=[0, 1, 2, 3, 4, 5] errors=0"
+    }
+  },
+  "images": {
+    "before-repair-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "590387a02c705458fe65e63878141d6df119677885126b756070c1b9c85b7f7e",
+      "webp_sha256": "d3143a7eaba14310d6f22604989e85f2d63d3b350ce47d2a1eb10fb6532ada48",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "before-repair-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "b37b27a112b981a9239c4f9ae8dfbb2f21fc874aff9f787959473073dc1a73a5",
+      "webp_sha256": "3cdb509da6d1743be71f155875f1f171b658ee823e3d49f36449da754b711f56",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "line1-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "f96b90ddc92c28f9b45f0aa7f56a7e98ac1e6627e60c3cd4fb0eae9392d3d6ef",
+      "webp_sha256": "a0117ca0c09ff0f5787d0db4a60b09e49f467aa7d7e5d297f04fcb26fb8188b1",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "line1-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "0f50f59677393a4ca271f7b2b91f969d4f02e2855ed43396e2aee743703e01e3",
+      "webp_sha256": "84b7089e92703241618b42b3f9ecce3ac9f0b0282ab64661d9aabcc43a68e297",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "line2-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "b32aa1b9a5bee48cafa6b077e7195bb7d4fe22bcc63e06cb59523567541f912f",
+      "webp_sha256": "aca28985b528ee5255dc979c9151a1f9b5b96be4fc7c4f41b044d8382a985820",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "line2-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "755bf3734537792d79c9a16835f4aadc35c6fb7888ae6df6d996b82c493895e6",
+      "webp_sha256": "061273f9a4c60d04802ca8951157c3bece502cf5e4e15973bacc691c47c0ca2f",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "prompt-1080.webp": {
+      "native_resolution": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "cef50d9614e16f3d3d5f82e59c69828e94dd02139d349f93247cd7703c329908",
+      "webp_sha256": "0f0c38c73ae33f5f95c750cbf0cc3c7af0ad4b1eb928928d5e02bdcfee5a3309",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    },
+    "prompt-720.webp": {
+      "native_resolution": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "f518c398388c1336b916779aba088dc81f02f7b2b26a7b1a56aba7aff62671e1",
+      "webp_sha256": "2595e67dd9fcd8b134376b081f65895b519b7dc9306e3f312bd4ec492edfe2e5",
+      "format_note": "Full framebuffer, lossily encoded for repository size; no resize/crop/composition; original PNG retained in QA scratch."
+    }
+  },
+  "stopped_continuous_native": {
+    "reason": "QA intentionally stopped continuous llvmpipe at observed t280/4 fps to avoid spending the shared slot on invisible frames. Not a gameplay or test failure.",
+    "exit": 130,
+    "log_sha256": "dee8e813138285f56587c1cee521737499d043f85605e68fb7faf7c4639a8a87",
+    "observer_sha256": "b1681d41a3b845526d4ac25a418cdcbad4fe686a029b96a910387a27fea1df6c"
+  },
+  "raw_archive": {
+    "name": "independent-native-ration.zip",
+    "sha256": "320f39e4bef46a36e0f6103044265ceb38ce431781fcefb1ffdb696d04e5e625",
+    "members": 23,
+    "bytes": 47569,
+    "contains_saves": false
+  }
+}

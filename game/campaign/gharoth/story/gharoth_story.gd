@@ -15,6 +15,10 @@ const BEATS := {
 	&"road_repaired": [
 		{"speaker": "KAGARI", "text": "Another wagon will be able to take this way home."},
 	],
+	&"ration_station": [
+		{"speaker": "KANE", "text": "A torn strap, an empty bowl. One sack left."},
+		{"speaker": "KAGARI", "text": "Leave it. The next wagon can bring food by this road."},
+	],
 	&"grove": [
 		{"speaker": "KAGARI", "text": "Follow the pulse. It runs from the wagon to his ribs."},
 	],

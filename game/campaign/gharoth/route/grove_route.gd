@@ -2,6 +2,7 @@ extends "res://game/campaign/campaign_route.gd"
 const Floor := preload("res://game/campaign/gharoth/route/grove_floor.gd")
 const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Story := preload("res://game/campaign/gharoth/story/gharoth_story.gd")
+const Ration := preload("res://game/campaign/gharoth/art/ration_station.gd")
 const Boss := preload("res://game/campaign/gharoth/boss/gharoth.gd")
 const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
 const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
@@ -23,6 +24,8 @@ var cart_age := 0.0
 var _arena: Node3D
 var _hint: Label
 var _said: Dictionary = {}
+var ration_station: Node3D
+var _ration_dialogue := false
 var _guards: Dictionary = {}
 var _demo_phase := 0.0
 var _demo_hit: Dictionary = {}
@@ -46,6 +49,7 @@ func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 func build_art() -> void:
 	_arena.add_child(layout)
 	layout.build()
+	ration_station = Ration.make(layout)
 	_sync()
 func place_player(motor: CharacterBody3D) -> Vector3:
 	var spawn: Vector3 = Floor.STATION if run.rooms == 2 and run.road else Floor.CP[run.rooms]
@@ -78,6 +82,7 @@ func start() -> void:
 	if run.chapter_complete: _end = 0.5
 
 func _sync() -> void:
+	if is_instance_valid(ration_station): ration_station.visible = run.road
 	for i in 2: layout.stage_gates[i].call("set_closed",run.rooms <= i)
 	layout.repair_gate.call("set_closed",not run.road)
 	for id: StringName in Floor.DEMOS: layout.active(id,run.rooms == 0 and not _demo_hit.has(id))
@@ -152,8 +157,21 @@ func advance(delta: float) -> void:
 					_checkpoint()
 					_hint.text = "West shoulder repaired"
 					if not cart_running: _say(&"road_repaired")
+			elif _ration_offered(at):
+				_hint.text = "%s   ·   Inspect the ration station" % AshCampaignInteract.label()
+				if repair:
+					# Repair and reading own distinct physical edges. This branch has
+					# no store call, reward or encounter/timer mutation.
+					subs.clear()
+					_say(&"ration_station")
+					_ration_dialogue = true
+					_hint.text = "Ration station inspected"
 			elif not cart_running: _hint.text = "Follow the torn supply road to the hollow grove"
 			if at.z <= -32.0 and not cart_running:
+				# The optional quiet words never queue through live cart hazard.
+				if _ration_dialogue:
+					if not subs.line().is_empty() or subs.pending() > 0: subs.clear()
+					_ration_dialogue = false
 				_begin(true)
 				_say(&"grove")
 				_body()
@@ -164,6 +182,12 @@ func advance(delta: float) -> void:
 			if not is_instance_valid(boss) and at.z < -44: _body()
 
 	if _end < 0: _companion_status(at)
+
+## This is deliberately a presentation offer, not a progression predicate.
+## A cold repaired checkpoint starts beyond the cart threshold as before.
+func _ration_offered(at: Vector3) -> bool:
+	var hazard := cart_running or run.guard_bits != 3 or not _guards.is_empty() or not _pending_guards.is_empty() or is_instance_valid(boss) or run.save_error != OK
+	return _arena.player.motor.is_on_floor() and Ration.offered(run.rooms, run.road, hazard, _said.has(&"ration_station"), at)
 
 func _lit() -> StringName:
 	if _demo_hit.has(&"demo_a"): return &"demo_b"
