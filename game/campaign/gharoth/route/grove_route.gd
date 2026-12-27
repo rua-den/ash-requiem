@@ -4,6 +4,7 @@ const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Story := preload("res://game/campaign/gharoth/story/gharoth_story.gd")
 const Ration := preload("res://game/campaign/gharoth/art/ration_station.gd")
 const KEEPER_OBJECTIVE := "Subdue the keeper beyond the freed cart"
+const HOLLOW_OBJECTIVE := "Follow the torn supply road to the hollow grove"
 const Boss := preload("res://game/campaign/gharoth/boss/gharoth.gd")
 const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
 const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
@@ -127,7 +128,7 @@ func advance(delta: float) -> void:
 				if run.clear_demo(): _checkpoint()
 				else: _save_failed()
 		1:
-			_hint.text = "Free the wheel from its root before it reaches the furrow"
+			_hint.text = "Let the cart escape" if cuts.has(&"first") else "Free the wheel from its root before it reaches the furrow"
 			if not cart_running and at.z < -14.0:
 				_begin(false)
 				_spawn_guards()
@@ -140,6 +141,7 @@ func advance(delta: float) -> void:
 						if run.free_first_cart():
 							cart_running = false
 							cuts.clear()
+							_hint.text = HOLLOW_OBJECTIVE
 							_say(&"cart_free")
 							_checkpoint()
 						else: _save_failed()
@@ -167,7 +169,7 @@ func advance(delta: float) -> void:
 					_say(&"ration_station")
 					_ration_dialogue = true
 					_hint.text = "Ration station inspected"
-			elif not cart_running: _hint.text = "Follow the torn supply road to the hollow grove"
+			elif not cart_running: _hint.text = HOLLOW_OBJECTIVE
 			if at.z <= -32.0 and not cart_running:
 				# The optional quiet words never queue through live cart hazard.
 				if _ration_dialogue:
@@ -393,8 +395,6 @@ func _companion_status(at: Vector3) -> void:
 		return
 	if run.rooms == 1 and cart_running:
 		var wheel_cut := cuts.has(&"first")
-		if wheel_cut:
-			_hint.text = "Let the cart escape"
 		var left := maxf(0.0,660.0-cart_age) if not wheel_cut else 0.0
 		_late_context("First supply cart","Wheel free · let it escape" if wheel_cut else "Sever the wheel root",false,&"",left/AshGardenClock.PER_SECOND,left/660.0)
 		return

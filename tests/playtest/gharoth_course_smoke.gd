@@ -32,12 +32,15 @@ func _run() -> void:
 	var saw_flight := false
 	var saw_severed := false
 	var saw_first_escape := false
+	var saw_hollow_hint := false
 	var saw_keeper_hint := false
 	var retry_cart := OS.has_environment("GHAROTH_CART_RETRY")
 	var meadow_hints: Dictionary[int, String] = {}
 	for i in 4700:
 		t = i
 		if i%950 == 0 or route.run.rooms != last:
+			if last == 1 and route.run.rooms == 2:
+				saw_hollow_hint = route._hint.text == "Follow the torn supply road to the hollow grove"
 			print("COURSE tick=",i," room=",route.run.rooms," foot=",arena.player.motor.global_position," hp=",arena.player.health," demo=",route._demo_hit," cuts=",route.cuts," misses=",route.misses," guards=",route.unique_kills())
 			last = route.run.rooms
 		if arena.player.is_dead() or route.run.chapter_complete: break
@@ -103,7 +106,7 @@ func _run() -> void:
 	_check(saw_cart_clock and saw_ledge and saw_ready and saw_flight and saw_severed,"actual cart deadline, wrong ledge, legal high shot and one in-flight state were shown on the physical journey")
 	print("GHAROTH_MEADOW_HINTS ", meadow_hints)
 	_check(meadow_hints.has(0) and meadow_hints.has(1) and meadow_hints.has(2) and meadow_hints.has(3), "cart objective follows real cuts, ledge and arrow state")
-	_check(saw_first_escape and saw_keeper_hint, "first cart escape and keeper handoff replace the old objectives")
+	_check(saw_first_escape and saw_hollow_hint and saw_keeper_hint, "first cart escape and both room handoffs replace the previous objectives")
 	if flank_first:
 		_check(meadow_hints.has(4), "last cut starts the actual cart escape")
 	if retry_cart:
