@@ -1,5 +1,12 @@
 # Tiếp quản phiên sau
 
+## Sprint 2 · Mẫu Aqueduct trên main local
+
+- Bắt đầu ở `fef2d15b`. Mốc tích hợp `3001c84d` gồm đá lát riêng cho nhánh kênh, mặt nước và ba cụm kiến trúc ở bờ ngoài thay đá hồng. Cơ chế đánh, camera, vị trí vật cản và save giữ nguyên. Chưa áp dụng sang vùng khác.
+- Chủ dự án đang chơi LoL và yêu cầu không bật cửa sổ đè lên game. Trên máy dùng chung chỉ chạy nền không cửa sổ. Không tự mở editor, game, trình xem ảnh hoặc bản build để kiểm tra. Khi có máy render riêng, dùng [script ghi hình Veyr](../tests/tools/capture/veyr_sprint1_capture.gd) trên bản tích hợp.
+- Validator và bốn smoke `veyr_aqueduct_art`, `veyr_ashfield_art`, `veyr_camera_cover`, `veyr_terrain` đã đạt. Tệp `.agent-work/previews/s2-aqueduct/baseline-720` và `baseline-1080` là mốc trước khi thay hình. Hai bộ ảnh `s2-masonry/pilot` và `s2-canal/dev-pilot` thử từng phần riêng trước khi chỉnh lần cuối. Chưa có ảnh ghép đủ các thay đổi trên `3001c84d`.
+- Việc còn lại là so ảnh vào A1, cảnh báo, phóng đạn và đạn chạm cột ở các tick 2003, 2117, 2129 và 2145, kiểm tra cột A4 ở chiều ngược và xem bờ kênh ở zoom 24. Giữ OC06 chờ duyệt hình. Dùng [đội theo nơi khởi chạy](../AGENTS.md#team-routing) khi tiếp quản.
+
 ## Sprint 1 · Đã kiểm tra và tích hợp trên main local
 
 - Validator đạt. Trên mã game `a838eaa1`, bộ kiểm thử hoàn chỉnh đạt 248/248 trong 1.202 giây với hai tiến trình, tất cả exit 0 và không có lỗi script. QA độc lập không phát hiện lỗi chặn. Các commit sau mốc này trong Sprint 1 chỉ cập nhật tài liệu.
