@@ -1,7 +1,7 @@
 class_name AshResultsScreen
 extends CanvasLayer
-## End-of-run overlay (VICTORY or DEFEAT). Built in code with the shared ink/ember theme: a big rank seal, a grid of
-## icon stat tiles, the records line and the skill tree income. Mostly pictures, very little prose.
+## End-of-run overlay. Campaign shows the story outcome and attempt context; scored modes retain
+## their rank seal, stat tiles, records and skill income.
 
 signal restart_requested
 signal menu_requested
@@ -41,6 +41,13 @@ var _shown_msec := 0
 var _panel: PanelContainer
 var _stats_grid: GridContainer
 var _seal: PanelContainer
+var _seal_col: VBoxContainer
+var _chapter_name: Label
+var _chapter_receipt: Label
+var _chapter_time_note: Label
+var _chapter_combat_note: Label
+var _chapter := false
+var _wait_for_release := false
 var _defeat := false
 var _rank_tween: Tween
 var _rank_embers: CPUParticles2D
@@ -89,6 +96,23 @@ const GRID_COLUMNS := 3
 const TILE_FILL := Color(0.07, 0.05, 0.06, 0.88)
 const CHIP_FILL := Color(0.1, 0.07, 0.08, 0.92)
 ## key, icon, caption, icon colour. Order is the grid order on victory.
+# These are consequences, not scores. The owning route awards and acknowledges the seal before
+# reporting VICTORY; the copy neither checks a count nor creates any entitlement.
+const CHAPTER_NAMES := {
+	VeyrChapter.ID: "I  ·  VEYR", GardenChapter.ID: "II  ·  THE GARDEN",
+	MorthisChapter.ID: "III  ·  THE DEAD CITY",
+}
+const CHAPTER_RECEIPTS := {
+	VeyrChapter.ID: "Seal I  ·  Varkhan lowered his standard.",
+	GardenChapter.ID: "Seal II  ·  Kagari has a human life again.",
+	MorthisChapter.ID: "Seal III  ·  The dead are free of their strings.",
+	BragorChapter.ID: "Seal IV  ·  The clasp’s maker laid down his hammer.",
+	NerissaChapter.ID: "Seal V  ·  Kane left the old line behind.",
+	GharothChapter.ID: "Seal VI  ·  The household and its food are safe.",
+	NoctharChapter.ID: "Seal VII  ·  The courier’s peace petitions were found.",
+	AzrakarChapter.ID: "Seal VIII  ·  The surrendered soldier was sheltered.",
+	ThroneChapter.ID: "Part I  ·  The armies withdrew. The Cradle is open.",
+}
 const STATS: Array = [
 	["combo", &"combo", "COMBO", AshUiTheme.EMBER],
 	["true", &"slash", "TRUE ISSEN", AshUiTheme.GOLD],
@@ -125,6 +149,7 @@ func show_results(stats: Dictionary) -> void:
 	var chapter_id := StringName(stats.get("chapter", &""))
 	var current_region := AshLateChapters.by_id(chapter_id)
 	var chapter := chapter_id in [VeyrChapter.ID, GardenChapter.ID, MorthisChapter.ID] or current_region != null
+	_chapter = chapter
 	var offer_garden := not defeat and chapter_id == VeyrChapter.ID and CampaignBook.garden_available()
 	# A finished Garden has nothing to continue: resume() would start it over, so no one-press button for that.
 	var garden_done := offer_garden and _garden_finished()
@@ -149,16 +174,37 @@ func show_results(stats: Dictionary) -> void:
 	var t := float(stats.get("time", 0.0))
 	var rank := String(stats.get("rank", "D"))
 	_put("rank", rank)
-	_style_rank(rank)
+	_seal_col.visible = not chapter
+	if not chapter:
+		_style_rank(rank)
+	else:
+		if _rank_tween != null and _rank_tween.is_valid():
+			_rank_tween.kill()
+		_rank_embers.emitting = false
+	_chapter_name.visible = chapter
+	_chapter_name.text = String(CHAPTER_NAMES.get(chapter_id, current_region.heading if current_region != null else ""))
+	_chapter_receipt.visible = chapter and not defeat
+	_chapter_receipt.text = String(CHAPTER_RECEIPTS.get(chapter_id, ""))
 	_put("combo", str(int(stats.get("max_combo", 0))))
 	_put("true", str(int(stats.get("issen_true", 0))))
 	_put("deflect", str(int(stats.get("issen_deflect", 0))))
 	_put("chain", str(int(stats.get("issen_chain", 0))))
-	_put("damage", str(int(round(float(stats.get("damage_taken", 0.0))))))
-	_put("time", "%02d:%02d" % [int(t) / 60, int(t) % 60])
-	_time_name_label.text = "SURVIVED" if defeat else "CLEAR TIME"
+	var damage := float(stats.get("damage_taken", 0.0))
+	var last_attempt := float(stats.get("attempt_time", t))
+	var attempt_damage := float(stats.get("attempt_damage", damage))
+	var has_attempt := chapter and stats.has("attempt_time")
+	_put("damage", str(int(round(attempt_damage if has_attempt else damage))))
+	_put("time", _format_time(last_attempt if has_attempt else t))
+	_time_name_label.text = ("LAST ATTEMPT" if has_attempt else "COUNTED TIME") if chapter else ("SURVIVED" if defeat else "CLEAR TIME")
+	_chapter_time_note.visible = chapter
+	_chapter_time_note.text = "Earlier retried attempts are not included." if not has_attempt 		else ("Counted map time: %s (earlier cleared maps + this attempt)." % _format_time(t) if t > last_attempt + 0.5 			else "Time and damage for this attempt only; earlier retries are not included.")
 	_put("kills", str(int(stats.get("kills", 0))))
 	_put("wave", str(int(stats.get("wave", 0))))
+	# Stylish-action feedback still matters. An actual Style/Combo observation is a quiet
+	# secondary note, not a reward or a score gate. The count can include an earlier cleared map.
+	var combo := int(stats.get("max_combo", 0))
+	_chapter_combat_note.visible = chapter and (combo > 0 or rank != "D")
+	_chapter_combat_note.text = "Counted combat:  Style %s   ·   Best combo %d" % [rank, combo]
 	_defeat_reason_row.visible = defeat
 	_defeat_tip_row.visible = defeat
 	_defeat_reason_label.visible = defeat
@@ -167,21 +213,27 @@ func show_results(stats: Dictionary) -> void:
 	var tip := String(stats.get("defeat_tip", "Read the attack cue, then dodge or guard."))
 	_defeat_tip_label.text = tip
 	_defeat_tip_label.tooltip_text = tip
-	for key in ["true", "deflect", "chain"]:
-		var value := int(stats.get("issen_%s" % key, 0))
-		tile_of(key).visible = not defeat or value > 0
+	_defeat_tip_label.clip_text = not chapter
+	_defeat_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if chapter else TextServer.AUTOWRAP_OFF
+	_defeat_tip_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if chapter else TextServer.OVERRUN_TRIM_ELLIPSIS
+	_defeat_tip_label.add_theme_font_size_override("font_size", 18 if chapter else 15)
+	for entry: Array in STATS:
+		var key: String = entry[0]
+		var style_tile := key in ["true", "deflect", "chain"]
+		tile_of(key).visible = key in ["time", "damage"] if chapter else 			(not style_tile or not defeat or int(stats.get("issen_%s" % key, 0)) > 0)
 	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array, bool(stats.get("progression_save_failed", false)))
 	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
+	_wait_for_release = chapter and _confirm_down()
 	visible = true
-	# Defeat deliberately defaults to Main Menu; Retry is available but never the
-	# accidental accept target. Victory keeps the established restart/menu ordering.
+	# Story defeat prioritizes the real recovery point; scored modes keep Main Menu first.
+	# Both retain the existing grace; Campaign also rejects a held confirmation until release.
 	_defeat = defeat
 	# Defeat prioritizes the run context (wave reached) first; victory keeps the established tile order.
 	_stats_grid.move_child(tile_of("wave"), 0 if defeat else _stats_grid.get_child_count() - 1)
 	# 5 or 6 tiles sit best in three columns; 4, 7 and 8 fill four columns without a lonely tile.
-	_stats_grid.columns = GRID_COLUMNS if visible_tile_count() in [5, 6] else WIDE_GRID_COLUMNS
+	_stats_grid.columns = 2 if chapter else (GRID_COLUMNS if visible_tile_count() in [5, 6] else WIDE_GRID_COLUMNS)
 	restart_button.text = "MAIN MENU" if defeat else ("REPLAY CHAPTER" if chapter else "RESTART")
 	menu_button.text = "RETRY" if defeat else "MAIN MENU"
 	_chapter_action_hint.visible = chapter
@@ -209,10 +261,14 @@ func show_results(stats: Dictionary) -> void:
 			_chapter_action_hint.text = "Replay restarts both films. Skip each, then try the other Causeway route."
 	_restart_icon.set("kind", &"exit" if defeat else &"play")
 	_menu_icon.set("kind", &"play" if defeat else &"exit")
+	var actions := restart_button.get_parent()
+	actions.move_child(menu_button, restart_button.get_index() if chapter and defeat else actions.get_child_count() - 1)
 	_offer_next(offer_garden, offer_morthis, offer_bragor)
-	var first := garden_button if offer_garden else (morthis_button if offer_morthis \
-		else (bragor_button if offer_bragor else (menu_button if garden_done or morthis_done or bragor_done else restart_button)))
+	var first := garden_button if offer_garden else (morthis_button if offer_morthis 		else (bragor_button if offer_bragor else (menu_button if garden_done or morthis_done or bragor_done or (chapter and defeat) else restart_button)))
 	first.grab_focus.call_deferred()
+
+static func _format_time(seconds: float) -> String:
+	return "%02d:%02d" % [int(seconds) / 60, int(seconds) % 60]
 
 ## The place a Retry starts at, by name: the summary carries the checkpoint's id.
 func _checkpoint_name(id: String) -> String:
@@ -337,9 +393,21 @@ func _show_economy(economy: Dictionary, vows: Array, save_failed: bool) -> void:
 			line.add_child(up)
 
 func accepting_input() -> bool:
-	return visible and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
+	return visible and not _wait_for_release and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
+
+func _confirm_down() -> bool:
+	return Input.is_action_pressed("ui_accept") or Input.is_action_pressed("attack") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func _process(_delta: float) -> void:
+	if visible and _wait_for_release and not _confirm_down():
+		_wait_for_release = false
 
 func _input(event: InputEvent) -> void:
+	if visible and _chapter and not accepting_input() and (event.is_action("ui_accept") or event.is_action("attack") or event is InputEventMouseButton):
+		if _confirm_down():
+			_wait_for_release = true
+		get_viewport().set_input_as_handled()
+		return
 	if visible and not accepting_input() and (event.is_action_pressed("ui_accept") or event.is_action_pressed("attack") or event is InputEventMouseButton):
 		get_viewport().set_input_as_handled()
 	# Pad B is also Dodge, so it never leaves this screen: it only selects MAIN MENU, and A confirms.
@@ -546,12 +614,12 @@ func _build_once() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 22)
 	box.add_child(header)
-	var seal_col := VBoxContainer.new()
-	seal_col.add_theme_constant_override("separation", 4)
-	header.add_child(seal_col)
+	_seal_col = VBoxContainer.new()
+	_seal_col.add_theme_constant_override("separation", 4)
+	header.add_child(_seal_col)
 	_seal = PanelContainer.new()
 	_seal.custom_minimum_size = Vector2(SEAL_SIZE, SEAL_SIZE)
-	seal_col.add_child(_seal)
+	_seal_col.add_child(_seal)
 	var rank_label := _label("D", SEAL_FONT, AshUiTheme.GOLD, true)
 	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rank_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -562,14 +630,21 @@ func _build_once() -> void:
 	rows["rank"] = rank_label
 	var seal_caption := _label("STYLE", 11, AshUiTheme.MUTED)
 	seal_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	seal_col.add_child(seal_caption)
+	_seal_col.add_child(seal_caption)
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titles.add_theme_constant_override("separation", 8)
 	header.add_child(titles)
+	_chapter_name = _label("", 18, AshUiTheme.EMBER)
+	_chapter_name.visible = false
+	titles.add_child(_chapter_name)
 	title_label = _label("", 48, AshUiTheme.GOLD, true)
 	titles.add_child(title_label)
+	_chapter_receipt = _label("", 22, AshUiTheme.INK)
+	_chapter_receipt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_chapter_receipt.visible = false
+	titles.add_child(_chapter_receipt)
 	_defeat_reason_row = HBoxContainer.new()
 	_defeat_reason_row.add_theme_constant_override("separation", 8)
 	_defeat_reason_row.visible = false
@@ -608,6 +683,14 @@ func _build_once() -> void:
 		if entry[0] == "time":
 			_time_name_label = caption_out[0]
 
+	_chapter_time_note = _label("", 16, AshUiTheme.MUTED)
+	_chapter_time_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_chapter_time_note.visible = false
+	box.add_child(_chapter_time_note)
+	_chapter_combat_note = _label("", 18, AshUiTheme.GOLD)
+	_chapter_combat_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_chapter_combat_note.visible = false
+	box.add_child(_chapter_combat_note)
 	# Defeat tip: one short line behind an icon, the full text on hover.
 	_defeat_tip_row = HBoxContainer.new()
 	_defeat_tip_row.visible = false

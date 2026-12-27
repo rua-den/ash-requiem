@@ -45,6 +45,8 @@ func _run() -> void:
 		await process_frame
 		var back: Rect2 = overlay._top_panel.get_global_rect()
 		_check(absf(back.position.x - (centre - 172.0)) < 1.0, "%s: other steps keep the default placement" % size)
+		_check(back.position.y >= 40.0 and back.end.x <= view.x + 0.5,
+			"%s: ordinary instruction clears the top-right help strip and stays inside" % size)
 	IsolatedUserConfig.end()
 	print("TUTORIAL_ELITE_LAYOUT_SMOKE failures=%d %s" % [_failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)

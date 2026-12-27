@@ -14,7 +14,7 @@ const GOLD := AshUiTheme.GOLD
 const GREEN := Color(0.55, 0.85, 0.5)
 ## Left edge (screen fraction) of the instruction panel when a step keeps the screen centre clear.
 const CLEAR_LEFT := 0.58
-const WRAP_WIDTH := 636.0
+const WRAP_WIDTH := 584.0
 
 var step_label: Label
 var title_label: Label
@@ -77,7 +77,7 @@ func _build() -> void:
 	_top_panel.anchor_right = 0.5
 	_top_panel.offset_left = -172.0
 	_top_panel.offset_right = 448.0
-	_top_panel.offset_top = 14.0
+	_top_panel.offset_top = 42.0
 	var top := VBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 4)
@@ -177,7 +177,7 @@ func _build() -> void:
 	_footer_panel.add_theme_stylebox_override("panel", fs)
 	_footer_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bottom.add_child(_footer_panel)
-	_footer = _label("", 14, Color("d8c8b0"))
+	_footer = _label("", 16, Color("d8c8b0"))
 	_footer_panel.add_child(_footer)
 	_refresh_footer()
 
@@ -244,7 +244,7 @@ func _place_top_panel(clear_centre: bool) -> void:
 		_top_panel.anchor_right = 0.5
 		_top_panel.offset_left = -172.0
 		_top_panel.offset_right = 448.0
-		_top_panel.offset_top = 14.0
+		_top_panel.offset_top = 42.0
 
 ## Redraws everything that shows a binding (text, note, hint, caps) from the InputMap as it is right now.
 func _render() -> void:
@@ -414,7 +414,7 @@ func _build_card() -> void:
 	box.add_theme_constant_override("separation", 14)
 	box.custom_minimum_size = Vector2(520, 0)
 	panel.add_child(box)
-	var title := _label(AshUiTheme.spaced("tutorial complete"), 30, INK)
+	var title := _label("TUTORIAL FINISHED", 30, INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var recap := _label("", 19, MUTED)
@@ -422,7 +422,7 @@ func _build_card() -> void:
 	recap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	recap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(recap)
-	retry_button = _card_button(box, "RETRY", func() -> void: retry_requested.emit())
+	retry_button = _card_button(box, "REPLAY LESSONS", func() -> void: retry_requested.emit())
 	menu_button = _card_button(box, "BACK TO MENU", func() -> void: menu_requested.emit())
 	retry_button.focus_neighbor_top = retry_button.get_path_to(menu_button)
 	retry_button.focus_neighbor_bottom = retry_button.get_path_to(menu_button)

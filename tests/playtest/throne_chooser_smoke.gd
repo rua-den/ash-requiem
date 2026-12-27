@@ -54,6 +54,8 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(menu.campaign_button.has_focus(), "finished Part I lands on Campaign even with tutorial unfinished")
+	_check(menu._part_i_heading.text == "PART I COMPLETE" and not menu.new_tag.visible,
+		"completed title acknowledges the achievement rather than advertising a new tutorial")
 	menu.free()
 	var damaged := FileAccess.open(home.paths[5], FileAccess.WRITE)
 	damaged.store_string("this is not a valid chapter save")

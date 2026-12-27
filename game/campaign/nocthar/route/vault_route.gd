@@ -3,6 +3,7 @@ const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
 const Floor := preload("res://game/campaign/nocthar/route/vault_floor.gd")
 const Watch := preload("res://game/campaign/nocthar/boss/watch.gd")
 const Story := preload("res://game/campaign/nocthar/story/nocthar_story.gd")
+const Counter := preload("res://game/campaign/nocthar/art/petition_counter.gd")
 var layout := Floor.new()
 var watch := Watch.new()
 var run: NoctharChapter.Run
@@ -15,6 +16,8 @@ var _deferred := &""
 var _retry := 0.0
 var _end := -1.0
 var _ending := false
+# Reading the optional docket is local presentation. It never changes the chapter slot.
+var _docket_read := false
 func _init(arena: Node3D,_stage: int) -> void:
 	_arena = arena
 	run = NoctharChapter.for_map()
@@ -25,6 +28,7 @@ func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 func build_art() -> void:
 	_arena.add_child(layout)
 	layout.build()
+	Counter.make(layout)
 	_sync()
 func place_player(motor: CharacterBody3D) -> Vector3:
 	motor.global_position = Floor.CP[run.rooms]+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
@@ -96,7 +100,22 @@ func advance(delta: float) -> void:
 			watch.advance(delta)
 		2:
 			_hint.text = "Find the planted heel at the last lift"
+			if Counter.offered(run.rooms,watch.active or watch.attacking,_docket_read,at):
+				_hint.text = "%s   ·   Read the courier's route docket" % AshCampaignInteract.label()
+				if use:
+					_docket_read = true
+					use = false
+					# The player chose to read this object after the gallery lesson. Old
+					# lamp/gallery barks no longer compete for this line; with_note repeats
+					# the optional note's fact. The mandatory pinned case has not begun.
+					subs.clear()
+					_say(&"docket_with_note" if run.balcony else &"docket")
+					_hint.text = "Two roads, one meeting place"
+			elif _docket_read and not watch.active and Counter.near(at):
+				_hint.text = "Two roads, one meeting place"
 			if at.z < -35 and not watch.active:
+				# No optional queued line follows Kane into the live dueling station.
+				if _docket_read: subs.clear()
 				_arena.wave = 2
 				watch.begin(false)
 			if watch.active:

@@ -12,7 +12,7 @@ const MARK_SIZE := 18.0
 ## Centred a little above the middle so the nine rows and the description line end above the footer hints.
 const COLUMN_TOP := -297.0
 const COLUMN_BOTTOM := 273.0
-const DESCRIPTION_FONT_SIZE := 12
+const DESCRIPTION_FONT_SIZE := 14
 const DESCRIPTION_META := &"menu_description"
 
 var play_button: Button
@@ -35,6 +35,7 @@ var _skill_button: Button
 var _endless_button: Button
 var campaign_button: Button
 var _part_i_complete := false
+var _part_i_heading: Label
 ## The scored three-wave run; ENTER LAB above it is the unscored practice.
 var challenge_button: Button
 var tutorial_button: Button
@@ -173,19 +174,25 @@ func _new_column() -> VBoxContainer:
 
 func _build_menu() -> void:
 	var column := _new_column()
+	# A little more width for readable mode descriptions, without taking over the illustration.
+	column.anchor_right = 0.445
 	_box = column
+	var unlocked := AshLateChapters.unlocked_entries()
+	if not unlocked.is_empty() and unlocked.back().id == ThroneChapter.ID:
+		var ending := ThroneChapter.peek()
+		_part_i_complete = ending.save_error == OK and ending.part_i_complete
 	var serif: Font = AshUiTheme.serif()
 	var kicker := HBoxContainer.new()
 	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kicker.add_theme_constant_override("separation", 8)
 	column.add_child(kicker)
 	kicker.add_child(AshIcon.make(&"flame", MARK_SIZE, EMBER))
-	_label(kicker, "C O M B A T   L A B", 15, EMBER)
-	var ash := _label(column, "ASH", 88, INK)
+	_part_i_heading = _label(kicker, "PART I COMPLETE" if _part_i_complete else "PART I  ·  CAMPAIGN", 16, EMBER)
+	var ash := _label(column, "ASH", 74, INK)
 	ash.add_theme_font_override("font", serif)
 	ash.add_theme_constant_override("outline_size", 2)
 	ash.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.07, 0.8))
-	var requiem := _label(column, "R E Q U I E M", 32, INK)
+	var requiem := _label(column, "R E Q U I E M", 30, INK)
 	requiem.add_theme_font_override("font", serif)
 	var rule := ColorRect.new()
 	rule.color = Color(0.66, 0.39, 0.29, 0.7)
@@ -193,7 +200,7 @@ func _build_menu() -> void:
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(rule)
-	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
+	_label(column, "THE ASHES REMEMBER", 14, MUTED)
 	_spacer(column, 8)
 	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
@@ -203,14 +210,10 @@ func _build_menu() -> void:
 		else "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan."
 	if CampaignBook.morthis_available():
 		story = "Kane's story. Veyr, the Garden, or Chapter III: Morthis."
-	var unlocked := AshLateChapters.unlocked_entries()
 	if not unlocked.is_empty():
 		story = "Kane's story. The road now reaches " + unlocked.back().place + "."
-	if not unlocked.is_empty() and unlocked.back().id == ThroneChapter.ID:
-		var ending := ThroneChapter.peek()
-		_part_i_complete = ending.save_error == OK and ending.part_i_complete
-		if _part_i_complete:
-			story = "Part I complete. Choose a chapter or replay the final duel."
+	if _part_i_complete:
+		story = "Part I complete. Choose a chapter or replay the final duel."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -218,7 +221,8 @@ func _build_menu() -> void:
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window, shake, effects and credits.", _on_controls, &"gear")
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit, &"exit")
 	description_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
-	description_line.clip_text = true # a long text must never widen the column
+	description_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_line.custom_minimum_size.y = 36.0 # reserve two lines; focus changes never move the menu
 	_build_footer()
 	_link_ring(buttons)
 
@@ -289,8 +293,8 @@ func _build_footer() -> void:
 	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spring)
-	var version := _label(footer, "v%s  DEV" % str(ProjectSettings.get_setting("application/config/version", "")), 12, MUTED)
-	version.modulate.a = FOOTER_FADE
+	var version := _label(footer, "v%s  ·  DEVELOPMENT BUILD" % str(ProjectSettings.get_setting("application/config/version", "")), 14, MUTED)
+	version.modulate.a = 1.0
 	version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 func _add_new_tag(button: Button) -> void:
@@ -306,7 +310,7 @@ func _add_new_tag(button: Button) -> void:
 	plate.content_margin_top = 1.0
 	plate.content_margin_bottom = 1.0
 	new_tag.add_theme_stylebox_override("normal", plate)
-	new_tag.visible = not GameSettings.tutorial_completed()
+	new_tag.visible = not GameSettings.tutorial_completed() and not _part_i_complete
 	button.add_child(new_tag)
 	new_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	new_tag.offset_left = -92.0
@@ -453,6 +457,7 @@ func _build_chapters() -> void:
 	var three := CampaignBook.morthis_available()
 	var gap := 4.0 if three else 14.0
 	var column := _new_column()
+	column.anchor_right = 0.445
 	chapter_box = column
 	var kicker := HBoxContainer.new()
 	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -522,7 +527,8 @@ func _build_chapters() -> void:
 	_spacer(column, gap)
 	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
 	chapter_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
-	chapter_line.clip_text = true
+	chapter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chapter_line.custom_minimum_size.y = 48.0 # two full 14px lines; focus does not resize the scroll viewport
 
 ## Three chapters do not fit one under the other: each then has its two buttons side by side.
 func _chapter_row(column: VBoxContainer, side_by_side: bool) -> Container:
@@ -535,8 +541,8 @@ func _chapter_row(column: VBoxContainer, side_by_side: bool) -> Container:
 	return row
 
 func _status_label(parent: Node) -> Label:
-	var status := _label(parent, " ", 13, MUTED)
-	status.clip_text = true
+	var status := _label(parent, " ", 14, MUTED)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return status
 
 func _chapter_button(parent: Node, text: String, icon_kind: StringName, callback: Callable) -> Button:

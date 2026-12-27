@@ -2,7 +2,7 @@ extends "res://tests/playtest/support/campaign_story_probe.gd"
 ## The case explains failed approaches, not a claim that Heaven as a whole saw or rejected the letters.
 
 const Story := preload("res://game/campaign/nocthar/story/nocthar_story.gd")
-const EVENTS: Array[StringName] = [&"lamp", &"heel", &"balcony", &"columns", &"false_body", &"true_body", &"case", &"case_with_note", &"ending", &"rift_hook"]
+const EVENTS: Array[StringName] = [&"lamp", &"heel", &"balcony", &"docket", &"docket_with_note", &"columns", &"false_body", &"true_body", &"case", &"case_with_note", &"ending", &"rift_hook"]
 const SPEAKERS: Array[String] = ["KANE", "KAGARI", "NOCTHAR", "TUR"]
 
 func _run() -> void:

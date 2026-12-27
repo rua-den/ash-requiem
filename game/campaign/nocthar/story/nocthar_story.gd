@@ -13,6 +13,14 @@ const BEATS := {
 	&"balcony": [
 		{"speaker": "KANE", "text": "A date for a truce. Folded small enough for a cuff."},
 	],
+	&"docket": [
+		{"speaker": "KANE", "text": "Two roads. They end at the same place."},
+		{"speaker": "KAGARI", "text": "If one road closed, the courier had another."},
+	],
+	&"docket_with_note": [
+		{"speaker": "KANE", "text": "The note named a truce date. Two roads are marked here."},
+		{"speaker": "KAGARI", "text": "They meet in the same place."},
+	],
 	&"columns": [
 		{"speaker": "NOCTHAR", "text": "You keep watching the knives."},
 		{"speaker": "KANE", "text": "I'd rather see who's carrying them."},

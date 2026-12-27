@@ -554,6 +554,9 @@ func _finish(outcome: String) -> void:
 	if PlaytestSession.is_campaign():
 		_last_summary["chapter"] = CampaignBook.chapter
 		_last_summary["campaign_stage"] = campaign_stage
+		# Results distinguish this attempt from the previously counted cleared maps.
+		_last_summary["attempt_time"] = elapsed
+		_last_summary["attempt_damage"] = _last_summary.get("damage_taken", 0.0)
 		_campaign_route.include_earlier_maps(_last_summary)
 		_last_summary["checkpoint"] = _campaign_route.local_checkpoint()
 		_last_summary["kills"] = _campaign_route.unique_kills()

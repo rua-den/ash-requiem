@@ -15,7 +15,7 @@ const EXPECTED := {
 	"EXIT": "Close ASH REQUIEM.",
 }
 ## 16:9 twice, an odd height and 16:10.
-const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1366, 767), Vector2i(1280, 800)]
+const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1366, 767), Vector2i(1280, 800), Vector2i(1024, 576)]
 
 var checks := 0
 var failures: Array[String] = []
@@ -65,6 +65,8 @@ func _focused() -> Button:
 func _check_current(menu: Node, button: Button, column: Rect2, how: String) -> void:
 	var line: Label = menu.description_line
 	_check(line.text == EXPECTED.get(button.text, ""), "%s %s: line reads '%s'" % [how, button.text, line.text])
+	_check(line.get_line_count() <= 2 and line.get_line_height() * line.get_line_count() <= line.size.y + 1,
+		"%s %s: readable description fits reserved lines" % [how, button.text])
 	_check(menu._box.get_global_rect() == column, "%s %s: column does not move or resize" % [how, button.text])
 
 func _check_layout(menu: Node, size: Vector2i) -> void:
@@ -80,11 +82,8 @@ func _check_layout(menu: Node, size: Vector2i) -> void:
 			_check(rect.position.y >= parts[i - 1].get_global_rect().end.y, "%s: column row %d does not overlap the one above" % [size, i])
 	_check(not menu._box.get_global_rect().intersects(menu._footer.get_global_rect()), "%s: column clears the footer (%.1f / %.1f)" % [size, menu._box.get_global_rect().end.y, menu._footer.get_global_rect().position.y])
 	_check(view.encloses(menu._footer.get_global_rect()), "%s: footer is on screen" % size)
-	var font := line.get_theme_font("font")
-	var font_size := line.get_theme_font_size("font_size")
-	for text: String in EXPECTED.values():
-		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		_check(width <= line.size.x, "%s: '%s' is not clipped (%.0f of %.0f)" % [size, text, width, line.size.x])
+	_check(line.get_theme_font_size("font_size") >= 14 and line.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART,
+		"%s: title descriptions use legible wrapped text" % size)
 
 ## CREDITS opens from Controls by pad and by key, B and Esc close only it, and the CC BY music is attributed.
 func _check_credits(menu: Node) -> void:
@@ -131,6 +130,9 @@ func _run() -> void:
 	var menu := current_scene
 	var buttons: Array[Button] = menu.buttons
 	_check(buttons.size() == EXPECTED.size(), "nine buttons (%d)" % buttons.size())
+	_check(menu._part_i_heading.text == "PART I  ·  CAMPAIGN", "fresh title names the campaign, not just Lab")
+	_check(menu._footer.get_children().back().text == "v%s  ·  DEVELOPMENT BUILD" % str(ProjectSettings.get_setting("application/config/version")),
+		"branding reads the actual development version, not a new release")
 	for button in buttons:
 		_check(button.tooltip_text == "", "%s has no floating tooltip" % button.text)
 

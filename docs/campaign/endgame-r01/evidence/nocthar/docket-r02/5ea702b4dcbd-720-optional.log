@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK focusable CAMPAIGN
+OK genuine VI acknowledgement opens VII
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-44-50.jsonl
+OK real VII stage entry
+VII_ENTRY 0 pos=(0.0, 0.903333, 0.0) note=false seal=false
+VII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) balcony=false seal=false
+VII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 watch=-1 slot=-1 wrong=0
+VII_ROOM 67 1 pos=(0.0, 0.901, -4.673889) balcony=false seal=false
+OK real false shade contact no HP or kill/Seal
+VII_FALSE 264 count=1 hp=145.0
+VII_ROOM 304 2 pos=(-0.50301, 0.901, -20.05888) balcony=false seal=false
+DOCKET_APPROACH 539 pos=(-5.794093, 0.901, -26.45405) receipt=aedcb705e30bb92c20430033e58ad1c07872513477659f9acf7ed101a5a7b90e
+OK native screenshot docket-unread
+OK actual optional counter consumes no reward or durable state
+OK native screenshot docket-read
+FAIL optional dialogue did not start
