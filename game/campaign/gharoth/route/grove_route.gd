@@ -3,6 +3,7 @@ const Floor := preload("res://game/campaign/gharoth/route/grove_floor.gd")
 const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Story := preload("res://game/campaign/gharoth/story/gharoth_story.gd")
 const Ration := preload("res://game/campaign/gharoth/art/ration_station.gd")
+const KEEPER_OBJECTIVE := "Subdue the keeper beyond the freed cart"
 const Boss := preload("res://game/campaign/gharoth/boss/gharoth.gd")
 const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
 const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
@@ -178,7 +179,7 @@ func advance(delta: float) -> void:
 			if cart_running:
 				_tick_meadow(ticks,at)
 		3:
-			_hint.text = "Subdue the keeper beyond the freed cart"
+			_hint.text = KEEPER_OBJECTIVE
 			if not is_instance_valid(boss) and at.z < -44: _body()
 
 	if _end < 0: _companion_status(at)
@@ -297,7 +298,6 @@ func _landed(at: Vector3) -> void:
 	_sever(S.HIGH)
 
 func _tick_meadow(ticks: float,at: Vector3) -> void:
-	_hint.text = "Sever the wheel and flank roots   /   %s Call Kagari from the notched ledge" % AshTutorialKeys.both("character_ability")
 	if _distance(at,S.COMMAND_LEDGE) <= 2.5 and not cuts.has(S.HIGH): _say(&"far_knot")
 	_cart_pause = maxf(0,_cart_pause-ticks)
 	if cuts.has(S.WHEEL):
@@ -313,6 +313,7 @@ func _tick_meadow(ticks: float,at: Vector3) -> void:
 	if rescued and cuts.size() == 3 and _retry <= 0:
 		if run.rescue_food(cuts,rescued):
 			cart_running = false
+			_hint.text = KEEPER_OBJECTIVE
 			_shell()
 			_say(&"shell")
 			_checkpoint()
@@ -392,6 +393,8 @@ func _companion_status(at: Vector3) -> void:
 		return
 	if run.rooms == 1 and cart_running:
 		var wheel_cut := cuts.has(&"first")
+		if wheel_cut:
+			_hint.text = "Let the cart escape"
 		var left := maxf(0.0,660.0-cart_age) if not wheel_cut else 0.0
 		_late_context("First supply cart","Wheel free · let it escape" if wheel_cut else "Sever the wheel root",false,&"",left/AshGardenClock.PER_SECOND,left/660.0)
 		return
@@ -407,8 +410,25 @@ func _companion_status(at: Vector3) -> void:
 	var title := "Roots W%s F%s H%s" % marks
 	var detail := "High root severed" if cuts.has(S.HIGH) else _shot_reason(at)
 	var ready := detail.is_empty() and not cuts.has(S.HIGH)
+	_hint.text = _meadow_objective(detail, ready)
 	var left := maxf(0.0,S.CART_TICKS-cart_age) if not cuts.has(S.WHEEL) else 0.0
 	_late_context(title,"Shoot high root" if ready else detail,ready,&"character_ability",left/AshGardenClock.PER_SECOND,left/S.CART_TICKS)
+
+func _meadow_objective(high_detail: String, high_ready: bool) -> String:
+	var instructions := PackedStringArray()
+	var wheel_left := not cuts.has(S.WHEEL)
+	var flank_left := not cuts.has(S.FLANK)
+	if wheel_left and flank_left:
+		instructions.append("Sever the wheel and flank roots")
+	elif wheel_left:
+		instructions.append("Sever the wheel root")
+	elif flank_left:
+		instructions.append("Sever the flank root")
+	if high_ready:
+		instructions.append("%s Call Kagari to shoot the high root" % AshTutorialKeys.both("character_ability"))
+	elif not cuts.has(S.HIGH):
+		instructions.append(high_detail)
+	return "Let the cart escape" if instructions.is_empty() else "   /   ".join(instructions)
 
 func music_boss_id() -> String:
 	return "gharoth" if is_instance_valid(boss) and not boss.subdued else ""
