@@ -89,6 +89,17 @@ def manifest(rev, through):
                         data = data.replace(b"tap(KEY_ENTER)", b"tap(KEY_G)").replace(
                             b"input_edge(KEY_ENTER,", b"input_edge(KEY_G,")
                         need(sha(data) == spec["world_interact_sha256"][name], "input adapter drift: "+name)
+                    # The newer native guard poses change the player's approach to the old trunk corner.
+                    # After authenticating the original capsule AND G adapter, correct only the QA bot's
+                    # physical west-gap route. No collider, entitlement, input dispatch or save changes.
+                    if name == "vi_vii_handoff.gd":
+                        old = b"\t\t\t\telif rr.run.road and pos.z>-31:moving_to(Vector3(-6.1,0,-33),0.5)"
+                        new = (b"\t\t\t\telif rr.run.road and pos.z>-31.5:\n"
+                               b"\t\t\t\t\tif pos.x> -5.7: moving_to(Vector3(-6.25,0,-28.8),0.3)\n"
+                               b"\t\t\t\t\telse: moving_to(Vector3(-6.15,0,-33),0.4)")
+                        need(data.count(old) == 1, "west-gap waypoint source drift")
+                        data = data.replace(old, new)
+                        need(sha(data) == spec["west_gap_route_sha256"], "west-gap input adapter drift")
                     files[name] = data
                 need(script[3:] in files, "missing independent entry: "+script)
             else:

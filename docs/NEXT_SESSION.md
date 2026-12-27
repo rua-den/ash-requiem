@@ -1,5 +1,10 @@
 # Tiếp quản phiên sau
 
+## Cập nhật Dot · 27/12/2026
+
+Huy đã duyệt Dot tiếp tục đủ sáu lane trên đúng PR #106. Sổ tiến độ và đường dẫn bằng chứng mới: [DOT_REPAIR_EXECUTION.md](campaign/endgame-r01/DOT_REPAIR_EXECUTION.md). Các bảng Codex bên dưới là mốc lịch sử, không phải danh sách việc đang chạy. Sau sửa có 17/19 ticket được xử lý trong phạm vi xác minh riêng; OC06 hình ảnh tổng thể vẫn HOLD, OC15 nhịp/độ đa dạng còn partial. Candidate runtime/test đóng băng local `4c34d190902aca1420fa7f49d2baa033a1dec66d` có bài hành trình sạch và Lab độc lập; luôn đối chiếu chứng cứ chính xác trong ledger và CI của HEAD hiện tại trước khi báo GO. Không tự nhận owner đã duyệt art, không sửa Gharoth loam hoặc lách phạm vi, không merge main khi còn HOLD. Giữ nguyên roster Codex; Dot riêng.
+
+
 ## Part I · PR #106 · 26/12/2026
 
 **HOLD** trên [codex/part1-repair](https://github.com/rua-den/ash-requiem/pull/106). Đọc [DOT_PROMPT.md](../DOT_PROMPT.md) để nhận việc và [19 ticket](campaign/endgame-r01/OC_CRITICAL_PLAYTEST.md) để đối chiếu cách tái hiện. Các mục S3 trở xuống là lịch sử. Nguồn đủ Part I từ c4e85fb, main ở 1a4c18a khi tiếp nhận. Không ghép chồng PR #105 hoặc đổi nền VI. Không tự nhận duyệt mỹ thuật.

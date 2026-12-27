@@ -2,6 +2,8 @@
 
 **Campaign interaction update.** World inspections and the King's order use G on a fresh profile. Enter still activates menu controls. The runner verifies each original QA archive and member before adapting only the listed world gestures in memory. The independent archive remains intact. The derived scripts must match the separate hashes in `world_interact_sha256`. At the final cold launch Campaign must already have focus, then the chooser must reveal and focus the duel Replay without modifying any save.
 
+**Chapter VI physical waypoint update (test only).** On 2d3fc14, the legacy QA bot successfully persisted the repaired road, then drove diagonally into the existing SplitTrunk corner. Native telemetry and the corrected actual path are preserved in the independent repair evidence. The runner now verifies the capsule and original member, applies and verifies the existing G transform, then replaces just one west-gap waypoint in the authenticated VI driver: first move laterally outside the trunk, then walk through the genuinely opened west lane. The final derived bytes are pinned by west_gap_route_sha256. No route/terrain, collision, AI, save, award or combat behavior is changed. The source archive is preserved; the clean run still enters with an empty HOME and physical key events.
+
 
 [What has actually cleared, with immutable traces](JOURNEY_INDEX.md) · [single-build acceptance command](#single-revision-final-acceptance). A clear across compatible stages is kept separate from a fresh run on one frozen Git revision.
 

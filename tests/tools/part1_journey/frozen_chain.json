@@ -1,4 +1,5 @@
 {
+  "west_gap_route_sha256": "805ce06597c541949bcbe4ce7883d2c03cf2ac26804cc4520485be66e3e1a58f",
   "world_interact_sha256": {
     "bragor_journey.gd": "64bb27930796c925aed328d6e705a34c24c3ab1b99b38d09f1fb03d7a21e3d12",
     "iv_v_handoff.gd": "d638dc8692da42e60b5b1255d2cd1855d5fe3e341b9d415ccaeedcb445089d3b",
