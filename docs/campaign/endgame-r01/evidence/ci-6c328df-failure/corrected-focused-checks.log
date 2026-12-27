@@ -1,0 +1,5 @@
+PASS  campaign_results_smoke     exit=0    script_errors=0     4.5s
+PASS  run_end_smoke              exit=0    script_errors=0     5.9s
+PASS  veyr_campaign_smoke        exit=0    script_errors=0    11.7s
+
+3/3 passed  (jobs=1, wall 22s)

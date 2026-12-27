@@ -280,7 +280,10 @@ func _run() -> void:
 		return
 	var defeated_id := arena.get_instance_id()
 	OS.delay_msec(650)
-	await _gui_key(KEY_S)
+	# Campaign defeat now prioritizes recovery, unlike scored Lab defeat. A fresh
+	# Enter on the default Retry should load the same authored checkpoint.
+	_check(arena.results.accepting_input() and root.gui_get_focus_owner() == arena.results.retry_button,
+		"Map II defeat focuses Retry after the real accept grace")
 	await _gui_key(KEY_ENTER)
 	arena = await _scene(second_path, defeated_id)
 	_check(arena != null and _entry_snapshot(arena) == second_entry, "Map II defeat retries the Map II entry with fresh health and zero stage kills")
@@ -291,6 +294,11 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 	OS.delay_msec(650)
+	_check(arena.results.accepting_input() and root.gui_get_focus_owner() == arena.results.retry_button,
+		"Repeated Map II defeat still focuses Retry")
+	await _gui_key(KEY_S)
+	_check(root.gui_get_focus_owner() == arena.results.restart_button and arena.results.restart_button.text == "MAIN MENU",
+		"Mapped Down explicitly selects Main Menu on Campaign defeat")
 	await _gui_key(KEY_ENTER)
 	menu = await _scene(PlaytestSession.MENU_SCENE)
 	_check(menu != null and menu.play_button.text == "ENTER LAB" and not menu.character_select.visible,
@@ -353,6 +361,11 @@ func _run() -> void:
 		and _chapter_hint_fits(arena.results, "Retry at Ash Field in Map I: Veyr Causeway with full health."),
 		"Map I defeat explains this map's Retry without marking a win")
 	OS.delay_msec(650)
+	_check(arena.results.accepting_input() and root.gui_get_focus_owner() == arena.results.retry_button,
+		"Map I defeat also defaults to Retry after the accept grace")
+	await _gui_key(KEY_S)
+	_check(root.gui_get_focus_owner() == arena.results.restart_button and arena.results.restart_button.text == "MAIN MENU",
+		"Map I defeat can deliberately select Main Menu before returning to Lab")
 	await _gui_key(KEY_ENTER)
 	menu = await _scene(PlaytestSession.MENU_SCENE)
 	if menu == null:
