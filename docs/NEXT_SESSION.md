@@ -1,5 +1,10 @@
 # Tiếp quản phiên sau
 
+## Codex tiếp quản R06 · dừng Dot 27/12/2026 14:05:14 ICT
+
+Owner yêu cầu “update plan đi tao cho codex làm”; **Dot đã dừng**, không tự bật lại. [Prompt Codex R06](campaign/endgame-r01/CODEX_PROMPT.md) · [handoff chính xác, 2 patch NOT_RUN và cách kiểm tra](campaign/endgame-r01/handoff-r06/HANDOFF.md). PR106 vẫn cùng nhánh codex/part1-repair, R05 public97299b34f723973cf6462b4f1dcf2e3d396f84f0 [official247/247](campaign/endgame-r01/evidence/ci-97299b3-r05/README.md), independent15/15 + Lab20/20 exact; handoff docs-only. R06 owner đã cho phép cụ thể 5 C còn lại, một A3.02 stock skeleton pilot, VI đúng một shader. C/A và VI WIP chính xác được giữ qua patch, **chưa import/test/visual, chưa áp runtime public**. Tiếp tục Codex bằng kiểm tra fixture/hash/source rồi review thật. 17/19 broad; OC06/OC15 chưa tự động PASS. Main vẫn I–V, không merge #105 trước. Giữ roster Codex đã duyệt, tối đa hai Godot nặng, quota 3% handoff; không lách tool denial mới nào.
+
+
 ## Cập nhật Dot R05 · 27/12/2026 13:40 ICT
 
 [Ledger R05](campaign/endgame-r01/DOT_QUALITY_R05.md): hai caster xương gốc Veyr A1.01/A2.03 thu nhỏ đầu riêng .62, giữ rig/gậy/phân vai và hai look cũ, không đổi màu/human/combat. Native 720/1080 before/after thực tế cùng cover/dodge/hit; [hình và raw](campaign/endgame-r01/evidence/oc06-ash-caster-r05/README.md) và [independent exact a4d4111b 15/15 + Lab20/20](campaign/endgame-r01/evidence/quality-final-a4d4111b/README.md). [Official R04 246/246](campaign/endgame-r01/evidence/ci-179b93f-r04/README.md) đã kiểm chứng đúng cây nguồn; official R05 247-case gate riêng pending tại mốc này. Main vẫn 1a4c18a, PR106 draft. Original17/19 broad; OC06 HOLD và OC15 PARTIAL, không suy diễn owner visual acceptance, không sửa/lách loam hoặc merge. Chỉ sau mốc public R05 mới đề xuất batch nhỏ năm caster còn lại dùng đúng .62 và cân nhắc một pilot A xương theo review Advisor; không mở rộng hệ thống.
