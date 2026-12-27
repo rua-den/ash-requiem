@@ -68,6 +68,8 @@ def measure_frame(image: Image.Image, boxes: dict, points: dict) -> dict:
 
 def report(directory: Path, regions: dict) -> dict:
     frames = json.loads((directory / "frames.json").read_text())
+    receipt = json.loads((directory / "capture-receipt.json").read_text())
+    label = receipt.get("candidate_label", "r06")
     output = {}
     for tag, scene in frames.items():
         for key, points in scene["frames"].items():
@@ -75,16 +77,16 @@ def report(directory: Path, regions: dict) -> dict:
                 continue
             with (
                 Image.open(directory / f"{key}-r05.png") as original,
-                Image.open(directory / f"{key}-r06.png") as candidate,
+                Image.open(directory / f"{key}-{label}.png") as candidate,
             ):
                 r05, r06 = original.convert("RGB"), candidate.convert("RGB")
             boxes = regions[tag]
-            pair = {"r05": measure_frame(r05, boxes, points), "r06": measure_frame(r06, boxes, points)}
+            pair = {"r05": measure_frame(r05, boxes, points), label: measure_frame(r06, boxes, points)}
             if "bank" in boxes:
                 box = tuple(round(edge * r05.height / 720) for edge in boxes["bank"])
                 bank_difference = ImageChops.difference(r05.crop(box), r06.crop(box))
                 pair["bank_changed_pixels"] = sum(any(pixel) for pixel in bank_difference.get_flattened_data())
-            before, after = pair["r05"], pair["r06"]
+            before, after = pair["r05"], pair[label]
             pair["floor_spread_reduction"] = {
                 name: 1 - after[name]["p90_p10"] / value["p90_p10"]
                 for name, value in before.items() if name.startswith("floor") and value["p90_p10"] > 0

@@ -51,7 +51,7 @@ func observe(tree: SceneTree, arena: Node, route: Variant, tick: int, args: Dict
 			camera.size = zoom
 			var key: String = "%s-%d-z%s" % [tag, size.y, str(zoom)]
 			scene.frames[key] = _screen_points(camera, hero, route.layout, size)
-			_render(tree, str(args.pics), key + "-r06", size)
+			_render(tree, str(args.pics), key + "-" + str(args.candidate_label), size)
 			_set_shader(materials, params, reference)
 			_render(tree, str(args.pics), key + "-r05", size)
 			_set_shader(materials, params, LIVE)

@@ -23,8 +23,8 @@ void fragment(){
 	} else {
 		float broad=texture(grain,q*vec2(0.041,0.031)).r;
 		float worn=smoothstep(0.26,0.80,broad+0.035*shoulder);
-		vec3 road=mix(vec3(0.178,0.145,0.113),vec3(0.224,0.184,0.145),worn);
-		float fine=(grit-0.5)*0.025+(leaf-0.5)*0.012;
+		vec3 road=mix(vec3(0.191,0.156,0.122),vec3(0.214,0.176,0.139),worn);
+		float fine=(grit-0.5)*0.017+(leaf-0.5)*0.008;
 		float soft_tracks=1.0-smoothstep(0.06,0.38,abs(abs(p.x+0.67+0.64*sin(p.z*0.075))-1.06));
 		ALBEDO=road*(0.97+fine+0.04*soft_tracks)*(1.0-shoulder*0.10);
 	}
