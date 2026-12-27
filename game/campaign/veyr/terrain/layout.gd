@@ -2,6 +2,8 @@ extends Node3D
 ## Authored metre-space geometry for the two Veyr maps. Positions are layout-local.
 ## The parent map owns encounter activation, interaction and gate state.
 
+const ViewCover := preload("res://game/camera/view_cover.gd")
+const ASHFIELD_GROUND := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const RITUAL_INLAY := preload("res://game/campaign/veyr/terrain/ritual_inlay.gdshader")
 const BRIDGE_CHAIN := preload("res://game/campaign/veyr/terrain/modules/bridge_chain.glb")
@@ -330,6 +332,7 @@ func _dress(stage: int) -> void:
 
 
 func _dress_causeway() -> void:
+	_dress_ashfield()
 	for step: int in range(5):
 		var left: bool = step % 2 == 0
 		var print_center := Vector3(-0.8 - (0.17 if left else -0.17), 0.013, 4.48 - step * 0.43)
@@ -338,7 +341,8 @@ func _dress_causeway() -> void:
 	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("A1Cover", PILLAR, point("pillar_a"))
-	_replace("A4Cover", PILLAR, point("pillar_a_reverse"))
+	var a4_art := _replace("A4Cover", PILLAR, point("pillar_a_reverse"))
+	ViewCover.mark(_geometry.get_node("A4Cover") as StaticBody3D, a4_art)
 	_replace("CanalBaffle", PILLAR, Vector3(-13.5, -2, -64.5), 0, Vector3(1, 0.78, 1))
 	_replace("LeftBridgePier", PILLAR, Vector3(13.4, 8, -58), 0, Vector3(0.93, 0.7, 0.93))
 	_replace("RightBridgePier", PILLAR, Vector3(18.7, 8, -64.5), 0, Vector3(0.93, 0.7, 0.93))
@@ -370,11 +374,71 @@ func _dress_causeway() -> void:
 		_module(PILLAR, Vector3(0, -6.2, z), 0, Vector3(1.24, support_y, 1.24))
 	_module(PILLAR, point("waystone_a") + Vector3(0, 0, -1.3), 25, Vector3(0.54, 0.42, 0.54))
 	_module(PILLAR, point("waystone_b") + Vector3(0, 0, -1.3), -25, Vector3(0.54, 0.42, 0.54))
-	_scree([Vector3(-11, -1.1, -3), Vector3(11, -1.1, -6), Vector3(-12, -1.1, -12),
-		Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27),
+	_scree([Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27),
 		Vector3(-23.8, -2.7, -43), Vector3(-26, -2.76, -53), Vector3(-26, -2.8, -77),
 		Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
-		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)])
+		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)], 3)
+
+
+## The first field is an ash-buried approach, not another tiled combat hall.
+## Everything here is decorative and outside the authored 14 m walk span.
+func _dress_ashfield() -> void:
+	_ash_ruin_bank("AshFieldRuinBankWest", PackedVector2Array([
+		Vector2(-7.55,5.0), Vector2(-11.4,5.9), Vector2(-15.4,3.5), Vector2(-15.35,-8.4),
+		Vector2(-13.2,-12.65), Vector2(-9.45,-12.2), Vector2(-7.55,-8.8)]))
+	_ash_ruin_bank("AshFieldRuinBankEast", PackedVector2Array([
+		Vector2(7.85,2.0), Vector2(11.5,3.4), Vector2(15.9,1.8), Vector2(17.1,-7.5),
+		Vector2(15.5,-17.0), Vector2(9.1,-16.3), Vector2(7.85,-11.5)]))
+	var ruins := Node3D.new()
+	ruins.name = "AshFieldRuins"
+	_geometry.add_child(ruins)
+	# Side-on broken arcade, remnant pillars and small fallen material tell of
+	# the old road. Use only the project's existing Veyr stone modules.
+	_module(BROKEN_ARCH, Vector3(-10.8, -1.4, 1.2), 86, Vector3(0.75, 0.74, 0.75), ruins)
+	_module(BROKEN_ARCH, Vector3(13.0, -1.4, -8.8), -12, Vector3(0.65, 0.58, 0.68), ruins)
+	_module(PILLAR, Vector3(-9.1, -1.4, -2.4), 15, Vector3(0.80, 0.74, 0.80), ruins)
+	_module(PILLAR, Vector3(10.1, -1.4, -4.9), 72, Vector3(0.75, 0.68, 0.75), ruins)
+	_module(OUTCROP, Vector3(-12.5, -1.4, -7.8), 22, Vector3.ONE * 0.55, ruins)
+	_module(OUTCROP, Vector3(-9.7, -1.4, -10.3), 105, Vector3.ONE * 0.45, ruins)
+	_module(OUTCROP, Vector3(12.0, -1.4, -3.4), 43, Vector3.ONE * 0.58, ruins)
+	_module(OUTCROP, Vector3(13.0, -1.4, -12.3), 117, Vector3.ONE * 0.48, ruins)
+
+
+## Off-road eroded shoulders meet the existing valley, not a floating box.
+## Visual mesh only: the innermost toe stays beyond the authored deck and rails.
+func _ash_ruin_bank(label: String, outline: PackedVector2Array) -> void:
+	var centre := Vector2.ZERO
+	for p: Vector2 in outline: centre += p
+	centre /= float(outline.size())
+	var top := PackedVector3Array()
+	var foot := PackedVector3Array()
+	for p: Vector2 in outline:
+		top.append(Vector3(p.x, -1.4, p.y))
+		var toe := p + (p-centre).normalized()*3.7
+		toe.x = minf(toe.x,-7.22) if centre.x < 0.0 else maxf(toe.x,7.22)
+		foot.append(Vector3(toe.x, -7.49, toe.y))
+	var summit := Vector3(centre.x,-1.4,centre.y)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in top.size():
+		var j := (i+1)%top.size()
+		_ash_bank_face(surface,summit,top[i],top[j],Vector3.UP)
+		var outward := (top[i]+top[j])*0.5-summit
+		_ash_bank_face(surface,top[i],foot[i],foot[j],outward)
+		_ash_bank_face(surface,top[i],foot[j],top[j],outward)
+	surface.generate_normals()
+	_piece(label, Vector3.ZERO, surface.commit(), null, ASH)
+
+
+func _ash_bank_face(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, outward: Vector3) -> void:
+	# Front faces in Godot are clockwise; orient top and slope consistently.
+	surface.add_vertex(a)
+	if (b-a).cross(c-a).dot(outward) > 0.0:
+		surface.add_vertex(c)
+		surface.add_vertex(b)
+	else:
+		surface.add_vertex(b)
+		surface.add_vertex(c)
 
 
 func _dress_foundry() -> void:
@@ -436,10 +500,11 @@ func _ritual_floor(at: Vector3) -> void:
 	_geometry.add_child(mark)
 
 
-func _scree(positions: Array[Vector3]) -> void:
+func _scree(positions: Array[Vector3], first_index: int = 0) -> void:
 	for index: int in range(positions.size()):
-		var scale_factor: float = 1.5 + (index % 4) * 0.18
-		_module(OUTCROP, positions[index], index * 47.0, Vector3.ONE * scale_factor)
+		var original_index := index + first_index
+		var scale_factor: float = 1.5 + (original_index % 4) * 0.18
+		_module(OUTCROP, positions[index], original_index * 47.0, Vector3.ONE * scale_factor)
 
 
 func _glow(at: Vector3, color: Color, energy: float) -> void:
@@ -452,19 +517,21 @@ func _glow(at: Vector3, color: Color, energy: float) -> void:
 
 
 func _replace(block: String, scene: PackedScene, at: Vector3, yaw: float = 0.0,
-		size: Vector3 = Vector3.ONE) -> void:
+		size: Vector3 = Vector3.ONE) -> Node3D:
 	var body: StaticBody3D = _geometry.get_node(block)
 	var old_mesh: MeshInstance3D = body.get_child(0)
 	old_mesh.hide()
-	_module(scene, at, yaw, size)
+	return _module(scene, at, yaw, size)
 
 
-func _module(scene: PackedScene, at: Vector3, yaw: float = 0.0, size: Vector3 = Vector3.ONE) -> void:
+func _module(scene: PackedScene, at: Vector3, yaw: float = 0.0, size: Vector3 = Vector3.ONE, parent: Node3D = null) -> Node3D:
 	var visual: Node3D = scene.instantiate()
 	visual.position = at
 	visual.rotation_degrees.y = yaw
 	visual.scale = size
-	_geometry.add_child(visual, true)
+	var host := _geometry if parent == null else parent
+	host.add_child(visual, true)
+	return visual
 
 
 func _route_signal(x: float, y: float, z: float, bars: int, color: Color) -> void:
@@ -603,7 +670,14 @@ func _piece(label: String, center: Vector3, mesh: Mesh, shape: Shape3D, color: C
 
 func _material(color: Color) -> Material:
 	if not _materials.has(color):
-		if color == WATER:
+		if color == ASH and _dressed:
+			var ashfield := ShaderMaterial.new()
+			ashfield.shader = ASHFIELD_GROUND
+			ashfield.set_shader_parameter("lane_color", Color("57524d"))
+			ashfield.set_shader_parameter("shoulder_color", Color("42403e"))
+			ashfield.set_shader_parameter("buried_stone", Color("6c6459"))
+			_materials[color] = ashfield
+		elif color == WATER:
 			var water := ShaderMaterial.new()
 			water.shader = RESERVOIR
 			_materials[color] = water

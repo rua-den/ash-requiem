@@ -43,7 +43,7 @@ const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 ## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
 ## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis, 6 the Foundry, 7 Mirror Lake.
-@export_range(0, 7) var campaign_stage := 0
+@export_range(0, 11) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 
 var player: Node3D
@@ -266,6 +266,7 @@ func _ready() -> void:
 	ready_ok = true
 	_wave_timer = 0.5
 	if _campaign_route != null:
+		_campaign_route.arm_interaction()
 		_campaign_route.start()
 	elif training and PlaytestSession.tutorial:
 		tutorial = AshTutorialDirector.new()
@@ -553,6 +554,9 @@ func _finish(outcome: String) -> void:
 	if PlaytestSession.is_campaign():
 		_last_summary["chapter"] = CampaignBook.chapter
 		_last_summary["campaign_stage"] = campaign_stage
+		# Results distinguish this attempt from the previously counted cleared maps.
+		_last_summary["attempt_time"] = elapsed
+		_last_summary["attempt_damage"] = _last_summary.get("damage_taken", 0.0)
 		_campaign_route.include_earlier_maps(_last_summary)
 		_last_summary["checkpoint"] = _campaign_route.local_checkpoint()
 		_last_summary["kills"] = _campaign_route.unique_kills()
@@ -653,6 +657,14 @@ func _spawn_grunt(scene: PackedScene = null, at: Vector3 = Vector3.INF) -> Node:
 		wave_one_coach.observe_enemy(grunt)
 	_refresh_candidates()
 	return grunt
+
+## A campaign encounter can expose a paid hit ledger without entering the
+## ordinary enemy roster or acquiring targeting, death, and settlement hooks.
+func bind_campaign_hit_source(source: Node) -> void:
+	_style_wiring.bind_hit_source(source)
+	get_node("/root/AudioDirector").bind_hit_source(source)
+	if logger != null:
+		logger.bind_hit_source(source)
 
 ## Tutorial hooks: a pooled enemy of `kind` (grunt / elite / caster) at `at`, and the early removal of one.
 func spawn_enemy(kind: StringName, at: Vector3 = Vector3.INF) -> Node:

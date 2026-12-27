@@ -1,0 +1,56 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK focusable CAMPAIGN
+OK genuine VI acknowledgement opens VII
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-48-08.jsonl
+OK real VII stage entry
+VII_ENTRY 0 pos=(0.0, 0.903333, 0.0) note=false seal=false
+VII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) balcony=false seal=false
+VII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 watch=-1 slot=-1 wrong=0
+VII_ROOM 67 1 pos=(0.0, 0.901, -4.673889) balcony=false seal=false
+OK real false shade contact no HP or kill/Seal
+VII_FALSE 264 count=1 hp=145.0
+VII_ROOM 304 2 pos=(-0.50301, 0.901, -20.05888) balcony=false seal=false
+DOCKET_APPROACH 399 pos=(-5.803491, 0.901, -23.15995) receipt=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d
+OK native screenshot docket-unread
+OK actual optional counter consumes no reward or durable state
+OK native screenshot docket-read
+DOCKET_READ 512 choice=false words=["Two roads. They end at the same place.", "If one road closed, the courier had another."] distance=28.7371211759746
+OK native screenshot docket-second
+VII_CYCLE 692 0 true=2 hp=145.0
+OK read + visible guidance arrow cannot directly damage
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1056)
+     GDScript backtrace (most recent call first):
+         [0] apply_scale (res://game/settings/game_settings.gd:401)
+         [1] _process (res://game/settings/auto_render_scale.gd:63)
+VII_SHARED_HP 792 cycle=0 hp=133.0
+VII_PROGRESS 1000 room=2 pos=(2.93297, 0.901, -42.58581) hp=120.0 watch=0 slot=2 wrong=1
+VII_CYCLE 1003 1 true=1 hp=133.0
+OK no dark damage, ledger survives relight
+VII_SHARED_HP 1013 cycle=1 hp=113.0
+VII_CYCLE 1315 2 true=2 hp=113.0
+OK no dark damage, ledger survives relight
+VII_SHARED_HP 1325 cycle=2 hp=93.0
+VII_SHARED_HP 1350 cycle=2 hp=65.0
+VII_SHARED_HP 1404 cycle=2 hp=37.0
+VII_CYCLE 1627 3 true=0 hp=37.0
+OK no dark damage, ledger survives relight
+VII_SHARED_HP 1702 cycle=3 hp=25.0
+VII_SHARED_HP 1718 cycle=3 hp=11.0
+VII_ROOM 1739 3 pos=(-3.082187, 0.901, -41.80627) balcony=false seal=false
+VII_ROOM 1838 4 pos=(-1.979053, 0.901, -47.93438) balcony=false seal=true
+OK durable Seal VII only after case, no illusion or keeper kill credit
+OK optional docket vs direct route distinguished by real input
+VII_DONE ticks=1838 distance=81.6265742974356 mistakes=3 cycles=[0, 1, 2, 3] windows=[0, 1, 2, 3] real_slots=[2, 1, 2, 0] note=false errors=0
+OK actual VII 4 ending beats watched before Results
+OK native screenshot nocthar-complete
+OK real VII Results offers VIII
+OK focusable CONTINUE TO THE FIRST ABYSS
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-48-28_2.jsonl
+OK actual Nocthar Results enters VIII
+VII_VIII_HANDOFF ticks=1838 beats=[0, 1, 2, 3] errors=0

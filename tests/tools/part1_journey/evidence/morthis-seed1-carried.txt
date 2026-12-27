@@ -1,0 +1,33 @@
+Morthis III — first-clear carried-profile receipt, Linux Godot 4.8
+Product and imported resources: c4114ade7af0bb9fc37b4c4e4630d25f475f1e06
+Adapter: 19970c02cb8485f6b51b8c515abf7f7845e979f8 (script Git blob e85865771aa530d74abe912de75c490019c8d8b0)
+QA raw stdout/stderr SHA-256: f3f0add672a8b6419ec8aad45782f9f5b872a19218a9c8c4e3c5bcd7d3519535
+QA raw JSON SHA-256: ea73d9716891e1e3d418778669aed5f6b48b04077db6e08afa43fb37ecd6c0f7
+JSON excerpt: {"chain_verified": true, "deaths": 0, "ending_ack": true, "ending_beats_observed": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "entered_iv": true, "groups_seen": 8, "i_digest": "98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b", "ii_digest": "ceb8abbd93270e9d136a824a3d29d1d67f6aa570006d45ec02d430e4a1b69563", "iii_digest": "1e6ac31ddc60bc2b30df055cf655d00e51f2c21fd0c35372a201e69a455d09bf", "journey_failures": [], "reach": 0.0, "seal_iii": true, "seed": 1, "sim_s": 176.6, "weapon": "katana"}
+
+Native stdout/stderr (only the two machine-local playtest directory prefixes anonymized):
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+STEP ok   ordinary chapter filenames in a marked test HOME
+STEP ok   ordinary earned I+II, rebirth watched, no Morthis slot
+STEP ok   I and II match supplied hashes
+STEP ok   real Chapter III Continue is available, not Replay
+PLAYTEST_LOG <retained-test-home>/part1-harness/playtest_logs/session_2026-12-26_12-44-16.jsonl
+STEP ok   normal title entered Morthis
+GROUP 10a try 1 at 1.1 s hp=120
+GROUP 10b try 1 at 12.1 s hp=120
+GROUP 10c try 1 at 26.0 s hp=95
+USE two_at_well at 43.3 s
+GROUP W try 1 at 43.3 s hp=99
+GROUP 10d try 1 at 55.2 s hp=91
+GROUP 10e try 1 at 68.7 s hp=109
+GROUP 10f try 1 at 86.0 s hp=110
+GROUP 10z try 1 at 107.0 s hp=120
+STEP ok   Morthis victory Results shown
+STEP ok   all 14 distinct beats watched, Seal III and durable ending acknowledgement
+STEP ok   real Results offers the foundry
+PLAYTEST_LOG <retained-test-home>/part1-harness/playtest_logs/session_2026-12-26_12-45-04_2.jsonl
+STEP ok   actual III Results → IV stage, not just a CTA label
+STEP ok   I and II bytes unchanged
+MORTHIS_CHAIN_RESULT ok=true i=98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b ii=ceb8abbd93270e9d136a824a3d29d1d67f6aa570006d45ec02d430e4a1b69563 iii=1e6ac31ddc60bc2b30df055cf655d00e51f2c21fd0c35372a201e69a455d09bf beats=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] entered_iv=true
+GARDEN_BOT_DONE profile=standard branch=U n1=true seed=1 VICTORY sim=176.6 deaths=0 

@@ -1,5 +1,47 @@
 # Tiếp quản phiên sau
 
+## Codex tiếp quản R06 · dừng Dot 27/12/2026 14:05:14 ICT
+
+Owner yêu cầu “update plan đi tao cho codex làm”; **Dot đã dừng**, không tự bật lại. [Prompt Codex R06](campaign/endgame-r01/CODEX_PROMPT.md) · [handoff chính xác, 2 patch NOT_RUN và cách kiểm tra](campaign/endgame-r01/handoff-r06/HANDOFF.md). PR106 vẫn cùng nhánh codex/part1-repair, R05 public97299b34f723973cf6462b4f1dcf2e3d396f84f0 [official247/247](campaign/endgame-r01/evidence/ci-97299b3-r05/README.md), independent15/15 + Lab20/20 exact; handoff docs-only. R06 owner đã cho phép cụ thể 5 C còn lại, một A3.02 stock skeleton pilot, VI đúng một shader. C/A và VI WIP chính xác được giữ qua patch, **chưa import/test/visual, chưa áp runtime public**. Tiếp tục Codex bằng kiểm tra fixture/hash/source rồi review thật. 17/19 broad; OC06/OC15 chưa tự động PASS. Main vẫn I–V, không merge #105 trước. Giữ roster Codex đã duyệt, tối đa hai Godot nặng, quota 3% handoff; không lách tool denial mới nào.
+
+
+## Cập nhật Dot R05 · 27/12/2026 13:40 ICT
+
+[Ledger R05](campaign/endgame-r01/DOT_QUALITY_R05.md): hai caster xương gốc Veyr A1.01/A2.03 thu nhỏ đầu riêng .62, giữ rig/gậy/phân vai và hai look cũ, không đổi màu/human/combat. Native 720/1080 before/after thực tế cùng cover/dodge/hit; [hình và raw](campaign/endgame-r01/evidence/oc06-ash-caster-r05/README.md) và [independent exact a4d4111b 15/15 + Lab20/20](campaign/endgame-r01/evidence/quality-final-a4d4111b/README.md). [Official R04 246/246](campaign/endgame-r01/evidence/ci-179b93f-r04/README.md) đã kiểm chứng đúng cây nguồn; official R05 247-case gate riêng pending tại mốc này. Main vẫn 1a4c18a, PR106 draft. Original17/19 broad; OC06 HOLD và OC15 PARTIAL, không suy diễn owner visual acceptance, không sửa/lách loam hoặc merge. Chỉ sau mốc public R05 mới đề xuất batch nhỏ năm caster còn lại dùng đúng .62 và cân nhắc một pilot A xương theo review Advisor; không mở rộng hệ thống.
+
+## Cập nhật Dot R04 · 27/12/2026 13:11 ICT
+
+[Ledger R04](campaign/endgame-r01/DOT_QUALITY_R04.md): hoàn chỉnh visual Watch sword đúng 28/28 G thật thuộc 17 nhóm, A720+B/K1080 actual union45/45 actors, real Retry+reopen; IV optional quench reject tray trước mandatory scarred anvil với 3/3 actual optional/direct/cold, prior saves và final IV bytes không đổi. [Final exact independent runtime d23 15/15 + Lab20/20](campaign/endgame-r01/evidence/quality-final-d23f6ad/README.md), [R03 official 244/244](campaign/endgame-r01/evidence/ci-87c7f44-r03/README.md); R04 official gate riêng. Original17/19, no owner visual acceptance. R05 chỉ đề xuất read-only caster native role pilot, không thay combat/shared Lab/loam. Không merge trước visual decision và exact required check.
+
+## Cập nhật Dot R03 · 27/12/2026 12:46 ICT
+
+Owner giao OC+Advisor tự chọn hai cải tiến bounded. [R03 quality ledger](campaign/endgame-r01/DOT_QUALITY_R03.md): Veyr 01a/01b G giờ humanoid ash-iron một kiếm không shield, actual native 720/1080/min/max; VI actual optional ration shelf trên đường đã sửa, direct/cold/read đều xác minh không đổi save/credit/gate. [Exact new independent 15/15 và Lab20](campaign/endgame-r01/evidence/quality-final-10d35b2/README.md) trên source freeze `10d35b25860891bb70f196114aa2722e429666d8`; official canonical R03 vẫn gate riêng tại checkpoint này. Giữ 17/19 broad; hai pilot scoped GO, OC06 visual HOLD và OC15 broader pacing partial. Không sửa loam/không lách giới hạn, không merge khi chưa duyệt art và exact gate. Chi tiết source/commit/QA có trong ledger.
+
+## Cập nhật Dot · 27/12/2026
+
+Huy đã duyệt Dot tiếp tục đủ sáu lane trên đúng PR #106. Sổ tiến độ và đường dẫn bằng chứng mới: [DOT_REPAIR_EXECUTION.md](campaign/endgame-r01/DOT_REPAIR_EXECUTION.md). Các bảng Codex bên dưới là mốc lịch sử, không phải danh sách việc đang chạy. Sau sửa có 17/19 ticket được xử lý trong phạm vi xác minh riêng; OC06 hình ảnh tổng thể vẫn HOLD, OC15 nhịp/độ đa dạng còn partial. Runtime `4c34d190902aca1420fa7f49d2baa033a1dec66d` độc lập 15/15 FINAL_VERIFIED + Lab20/20. [Canonical final](campaign/endgame-r01/evidence/ci-7628a6f-final/README.md) **241/241 PASS** trên chính tree `831f72830aba2b1e8247248616539aedc8b8abd7` của PR source `7628a6f676daae49dca66dbd4b37c91b1be2c5f3` (synthetic merge được fetch đối chiếu); chỉ test smoke Veyr navigation và docs khác runtime freeze. Evidence-only docs về sau không tự coi là CI trên SHA mới; kiểm green khi merge gate yêu cầu. Không tự nhận owner đã duyệt art, không sửa Gharoth loam hoặc lách phạm vi, không merge main khi còn HOLD. Giữ nguyên roster Codex; Dot riêng.
+
+
+## Part I · PR #106 · 26/12/2026
+
+**HOLD** trên [codex/part1-repair](https://github.com/rua-den/ash-requiem/pull/106). Đọc [DOT_PROMPT.md](../DOT_PROMPT.md) để nhận việc và [19 ticket](campaign/endgame-r01/OC_CRITICAL_PLAYTEST.md) để đối chiếu cách tái hiện. Các mục S3 trở xuống là lịch sử. Nguồn đủ Part I từ c4e85fb, main ở 1a4c18a khi tiếp nhận. Không ghép chồng PR #105 hoặc đổi nền VI. Không tự nhận duyệt mỹ thuật.
+
+| Người phụ trách lượt Codex | Phạm vi đã sửa | Bằng chứng cần kiểm lại trên HEAD |
+|---|---|---|
+| OC | 01, 04, 10, 16 · giữ focus trong màn hình, đọc hồi sinh Kagari, ưu tiên bánh xe, về Campaign, ẩn Skip cuối phim | throne_chooser, throne_epilogue, veyr_memory, cold complete và ảnh Replay |
+| Gameplay | 02 · G / D-pad xuống cho thế giới, không dùng Jump, giữ phím combat khi đổi cấu hình | campaign_interact, input_conflict, veyr_seal_scene và hành trình sạch |
+| Visual | 03 · hiệu ứng, sát thương thực, Style, âm thanh theo từng đòn hợp lệ và thanh HP chung Nocthar | campaign_boss_contact, nocthar_rules, azrakar_rules, throne_course |
+| OC | 08, 09, 18 · đếm bài bỏ qua, Reset key bindings, ẩn ô vũ khí thừa trong truyện | tutorial, hud_hints, kiểm tra lưu cấu hình và ảnh |
+| QA | Phát hiện xung đột phím với Lab, Gameplay đã sửa. Advisor hỗ trợ ưu tiên. | Chạy lại khi tích hợp, không lấy số pass cũ để đóng ticket |
+
+Đợt tiếp theo ưu tiên xác nhận 01–04, sau đó 05 camera A4, 07 trạng thái Kagari, 13 mục tiêu cũ và 14 tư thế. 06 vẫn chờ chủ dự án duyệt. Đợt C còn 11, 12, 15, 17, 19 cùng các chứng cứ còn thiếu ở bảng trên. Chưa thử tay cầm vật lý, Windows, âm thanh nghe thật hoặc FPS phần cứng. Chưa xác minh quota 5h. Dot chỉ nhận lượt khi chủ dự án chuyển giao và không còn người ghi trùng file.
+
+### Bằng chứng và cách nhận lượt
+
+- 20 smoke riêng biệt đã qua trong các lượt sửa trên Linux Godot 4.8. Lỗi giữ phím sau F1, phím tấn công trùng G hoặc D-pad xuống, bấm Enter trước layout và chuyển cảnh nhận ấn ở giây 0 đều có regression. Đọc kết quả CI trên đúng HEAD của PR #106 trước khi đóng.
+- [Lượt chơi c5c09645](https://github.com/rua-den/ash-requiem/actions/runs/51960595071) đạt FINAL_VERIFIED từ HOME trống, đủ tám ấn, rút quân thủ công, xem đủ năm cảnh, mở lại đúng nút Replay và giữ nguyên 9 file. Hai ảnh 720p và 1080p đều thấy nút. Sau đó đã sửa đọc phím ở frame đầu khi tải lại Veyr. Kiểm tra lại SHA mới trong receipt.json trên nhánh qa/part1-repair-checks, không merge nhánh QA. Sáu lỗi import texture phụ cũ của Quaternius vẫn còn.
+- Khi nhận lượt, chạy git fetch và xác nhận nhánh, SHA, người giữ việc, PR cùng kết quả mới nhất. Chạy các lệnh trong DOT_PROMPT.md. Nếu CI lỗi thì sửa lỗi trước Wave B. Ghi rõ bằng chứng của từng SHA. Đừng dùng save thật.
+
 ## S3 · 0.8.6 · 26/12/2026
 
 - Nền là `main` tại `c78a3541`. Chương III dùng trạng thái lệnh thực của Kagari. Tại 10e, bấm lệnh lần đầu để tạo vùng rồi chọn địch và bấm lại khi Pull sáng. Mục tiêu bị chặn không làm mất lượt.

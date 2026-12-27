@@ -1,0 +1,192 @@
+{
+  "runtime": "820aab250641f0cc7dc220f7e5a0a6cb7b16837c",
+  "failed_runtime": "5ea702b4dcbdb1ca2add48016b81f10e619be59c",
+  "start": "authentic prior six only; independent private home each run",
+  "godot": "4.8.stable.official.6b1d9928d",
+  "capture": "native Linux X11 GL Compatibility / llvmpipe, sparse render events, fixed 60 simulation frames per second",
+  "frames": [
+    {
+      "product_prefix": "820aab250641",
+      "run": "720-optional",
+      "source_frame": "docket-unread",
+      "image": "01-approach-720.webp",
+      "source_png_sha256": "189fa1f48731aaeaf5fea863fe55403e16ee4db83a2563b46b1016d7bf5765b9",
+      "webp_sha256": "5da832c0831659df89f46cdc2ca02ca3c758023261163c1d08d624393f425a55",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "720-optional",
+      "source_frame": "docket-read",
+      "image": "02-with-cuff-720.webp",
+      "source_png_sha256": "e624685fd931557f00903e6f291fe948eedddfb09c39d2b9be3da6ebb6e12e5c",
+      "webp_sha256": "2dee8759cb168100e44430eb19c4b95862b76bb577635a229770d97a803b0a7c",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "720-optional",
+      "source_frame": "docket-second",
+      "image": "03-with-cuff-response-720.webp",
+      "source_png_sha256": "dcd02e827561c695e70fc36e7cca2875acbd5c3eacbea26337a87d8804c0d4fe",
+      "webp_sha256": "4f43297332f61592e37178328f11a45cdfb46aa4d767115261ccd2b6978d63b1",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "1080-no-note",
+      "source_frame": "docket-read",
+      "image": "04-without-cuff-1080.webp",
+      "source_png_sha256": "b0ad2b1c15f94035c7720a65c0797c914461165eb7025c86295ea2554d8a4184",
+      "webp_sha256": "74ba1594e7711c81ea411399976481f015579bfdca5eeb09ee9c9de8bcd0dbc8",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "1080-no-note",
+      "source_frame": "docket-second",
+      "image": "05-without-cuff-response-1080.webp",
+      "source_png_sha256": "b9a4c1112cfbf2943afa5343e72877dcd40da9737aef618c43b8c3f875b72768",
+      "webp_sha256": "5766b6fb1b2d22508df8939915fe4f946f4c3067b772cec1386354cf17d8ff52",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "1080-no-note",
+      "source_frame": "nocthar-complete",
+      "image": "06-read-clear-1080.webp",
+      "source_png_sha256": "af1b3f22a37faf3f00cbd6f05674f7edf216286d3bb299b256eff9a6991c30da",
+      "webp_sha256": "66fc8ee7fd842519eec78cb51cde24f59aad62426293df98195e6ef8c4163f31",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "720-direct",
+      "source_frame": "nocthar-complete",
+      "image": "07-decline-clear-720.webp",
+      "source_png_sha256": "2d4be60ca45ad39f15f2d75ba5b73d1ec8cd9f72ae35d2192249faed7c1e2380",
+      "webp_sha256": "cb787f5dc8e5256236a5dd6e0d11ac1cdf77ba1e4e290840cd56a5d24fb2316b",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "product_prefix": "5ea702b4dcbd",
+      "run": "720-optional",
+      "source_frame": "docket-read",
+      "image": "failed-first-read-720.webp",
+      "source_png_sha256": "1780ecb2d332b7461662abd0c81a2ef14951bbea5ce55233e06bfd0c7e4d4ee7",
+      "webp_sha256": "5d3bcfd06842648e1d165864abac182b6d7771cd32ef9b9c89cc7d3bebe05c12",
+      "dimensions": [
+        1280,
+        720
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "product_prefix": "820aab250641",
+      "run": "720-optional",
+      "status": "PASS",
+      "raw_log": "820aab250641-720-optional.log",
+      "raw_log_sha256": "596e7c14b00e263c49bab7ae86619687f3139c1d69c24fe0ccaf8d99d5aea80f",
+      "seal_vii_sha256": "2355718d165f843267f2ad597cf69b8b99c179a4bdeab4c9fe8334787c4f23b1",
+      "predecessor_sha256": {
+        "veyr_r03.cfg": "d5779a47623e29ad2af83514950117f08ef6b64dc1df2c78d076e1a7b85f6f14",
+        "garden_r01.cfg": "a8f029a262b024979b42c2aa4b58d94f68bf55296ba922efbfb1c477b4c100a0",
+        "morthis_r01.cfg": "4f20fcf09c64242125ce95733f6bd087acd7404af7ff400e43009537f6e40106",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+      },
+      "required_lines": [
+        "DOCKET_APPROACH 523 pos=(-5.785846, 0.901, -23.11219) receipt=aedcb705e30bb92c20430033e58ad1c07872513477659f9acf7ed101a5a7b90e",
+        "DOCKET_READ 633 choice=true words=[\"The note named a truce date. Two roads are marked here.\", \"They meet in the same place.\"] distance=37.3368116156198",
+        "VII_DONE ticks=1816 distance=91.4193303387146 mistakes=2 cycles=[0, 1, 2] windows=[0, 1, 2] real_slots=[2, 1, 2] note=true errors=0",
+        "VII_VIII_HANDOFF ticks=1816 beats=[0, 1, 2, 3] errors=0"
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "1080-no-note",
+      "status": "PASS",
+      "raw_log": "820aab250641-1080-no-note.log",
+      "raw_log_sha256": "d6be3e1bcef83fde32f8381d6c58cc347ff2cc86020786d93810ac7a9618e3c3",
+      "seal_vii_sha256": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "predecessor_sha256": {
+        "veyr_r03.cfg": "d5779a47623e29ad2af83514950117f08ef6b64dc1df2c78d076e1a7b85f6f14",
+        "garden_r01.cfg": "a8f029a262b024979b42c2aa4b58d94f68bf55296ba922efbfb1c477b4c100a0",
+        "morthis_r01.cfg": "4f20fcf09c64242125ce95733f6bd087acd7404af7ff400e43009537f6e40106",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+      },
+      "required_lines": [
+        "DOCKET_APPROACH 399 pos=(-5.803491, 0.901, -23.15995) receipt=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d",
+        "DOCKET_READ 512 choice=false words=[\"Two roads. They end at the same place.\", \"If one road closed, the courier had another.\"] distance=28.7371211759746",
+        "VII_DONE ticks=1838 distance=81.6265742974356 mistakes=3 cycles=[0, 1, 2, 3] windows=[0, 1, 2, 3] real_slots=[2, 1, 2, 0] note=false errors=0",
+        "VII_VIII_HANDOFF ticks=1838 beats=[0, 1, 2, 3] errors=0"
+      ]
+    },
+    {
+      "product_prefix": "820aab250641",
+      "run": "720-direct",
+      "status": "PASS",
+      "raw_log": "820aab250641-720-direct.log",
+      "raw_log_sha256": "1cb442767538e0e24ffe9757ae1c3e9f82c25faddb4b6e1dec648c5cde15bfd7",
+      "seal_vii_sha256": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "predecessor_sha256": {
+        "veyr_r03.cfg": "d5779a47623e29ad2af83514950117f08ef6b64dc1df2c78d076e1a7b85f6f14",
+        "garden_r01.cfg": "a8f029a262b024979b42c2aa4b58d94f68bf55296ba922efbfb1c477b4c100a0",
+        "morthis_r01.cfg": "4f20fcf09c64242125ce95733f6bd087acd7404af7ff400e43009537f6e40106",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+      },
+      "required_lines": [
+        "VII_DONE ticks=1640 distance=79.9698270142544 mistakes=1 cycles=[0, 1, 2, 3] windows=[0, 1, 2] real_slots=[2, 1, 2, 0] note=false errors=0",
+        "VII_VIII_HANDOFF ticks=1640 beats=[0, 1, 2, 3] errors=0"
+      ]
+    },
+    {
+      "product_prefix": "5ea702b4dcbd",
+      "run": "720-optional",
+      "status": "STOPPED_RETAINED",
+      "raw_log": "5ea702b4dcbd-720-optional.log",
+      "raw_log_sha256": "328ccc8d503ecdae009a5e520ebb688b64a973ee958148f26b066f01a0424443",
+      "seal_vii_sha256": "aedcb705e30bb92c20430033e58ad1c07872513477659f9acf7ed101a5a7b90e",
+      "predecessor_sha256": {
+        "veyr_r03.cfg": "d5779a47623e29ad2af83514950117f08ef6b64dc1df2c78d076e1a7b85f6f14",
+        "garden_r01.cfg": "a8f029a262b024979b42c2aa4b58d94f68bf55296ba922efbfb1c477b4c100a0",
+        "morthis_r01.cfg": "4f20fcf09c64242125ce95733f6bd087acd7404af7ff400e43009537f6e40106",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+      },
+      "required_lines": [
+        "DOCKET_APPROACH 539 pos=(-5.794093, 0.901, -26.45405) receipt=aedcb705e30bb92c20430033e58ad1c07872513477659f9acf7ed101a5a7b90e",
+        "FAIL optional dialogue did not start"
+      ]
+    }
+  ],
+  "harness_sha256": "083c81d984a8e63c393db47005b3f148f542f4a6357cd018820b5c686fcf611c"
+}

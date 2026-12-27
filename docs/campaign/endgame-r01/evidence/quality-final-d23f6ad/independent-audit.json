@@ -1,0 +1,1324 @@
+{
+  "revision": "d23f6ad1bfbfd7966a37a2733e7cd031cdb45168",
+  "git_tree": "3720419005d8af870a1b8beb9b27b95885ad67ff",
+  "raw_receipt_sha256": "df1b3db6671cad6acb1a848d40d168b1e30e09226ffbf7e72a0aa01301ce5c8a",
+  "result": "FINAL_VERIFIED",
+  "native_game_steps": 15,
+  "all_15_logs_verified": true,
+  "predecessor_comparisons": 75,
+  "all_6_capsule_and_11_original_derived_inputs_verified": true,
+  "manifest_sha256": "2257a133d8ef61e36a7ead5538ac6e33e1c8dae029a939d4784e5074789a07d0",
+  "bundle_pins": {
+    "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip": {
+      "sha256": "e21ac94fc169bd98f43f371ce34bc618a88caa70c51e41ecea9853780ab17192",
+      "reviewed_product": "f5ac0fd911ffae2aff50a19715c0fdcd5ca2ee66",
+      "scope": "Nerissa final gate; full initial regional input matrix on 8986824. Supplies real foundry-to-sea driver and shared input."
+    },
+    "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip": {
+      "sha256": "e6a142a3a36c1dcf1a7da9230e45819b7f01989deb0e724427ed973d4be1d0ac",
+      "reviewed_product": "7c5f414a6070274688502e4c58dbfe97b1bd8663",
+      "scope": "Gharoth core; supplies independent sea-to-forest input. Not its later live-art acceptance."
+    },
+    "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip": {
+      "sha256": "2e033338e749c00b7795d3cdcd04127b2c51daa719b481fd1b8f426d0190845c",
+      "reviewed_product": "82e5a07268d659312e713320f91572335926949a",
+      "scope": "Nocthar; independent full region and actual VI Results handoff from earned shell checkpoint."
+    },
+    "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip": {
+      "sha256": "1fd2828de113e3186ed73adfda4cfd74d0d4a849c10e5dfde884b3d2335e153a",
+      "reviewed_product": "b490fab6e8ddc3afc2b32d1a59fd7c1433583ee8",
+      "scope": "Azrakar; genuine VII+VIII, no-seal surrender versus actual rescue."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip": {
+      "sha256": "8ecec70d194888517de99ba5190dc4b6eefc1e6d522e590bf4f08da37884ab51",
+      "reviewed_product": "0fc3ef8c81ae229e36f2b5e69a4ecb4a6fe8e40d",
+      "scope": "Finale core; genuine order, epilogue and VIII Results. Original live ward starting HP was 40, not the required 64. Not a final phase-balance or art pass."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip": {
+      "sha256": "9e5a34a91947d84bd513b1001e69419020312c3a2549071d70f6c8924d9cc469",
+      "reviewed_product": "148d90c4ba1408b103d12022db4a9cbba52d2739",
+      "scope": "Qualified corrected Stone Wings observer: genuine live 64 \u2192 same native HOME, cold z=-22/64 \u2192 closed-wing rejection and real local damage windows. Three reusable input scripts only."
+    }
+  },
+  "original_and_derived_driver_pins": {
+    "menu_probe.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088",
+      "actual_derived_sha256": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088"
+    },
+    "iv_v_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "f1783199f2aef6ba3bab6932bf993280fd995fd6d6a44d896001bd71fbea4b14",
+      "actual_derived_sha256": "d638dc8692da42e60b5b1255d2cd1855d5fe3e341b9d415ccaeedcb445089d3b"
+    },
+    "bragor_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9",
+      "actual_derived_sha256": "64bb27930796c925aed328d6e705a34c24c3ab1b99b38d09f1fb03d7a21e3d12"
+    },
+    "v_vi_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip",
+      "original_sha256": "c918b420abfcdf30e07e15e945862dbaa6618d3972eabc5f4e11a76a536c0232",
+      "actual_derived_sha256": "33d0e891ab6e9401abf052b669cefbad977ec1f2add51a451e852f5836320a62"
+    },
+    "vi_vii_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip",
+      "original_sha256": "88e60331af62ef4e6f2bbd252494888c17d97482288674e3d6e0589ed5fb7c92",
+      "actual_derived_sha256": "805ce06597c541949bcbe4ce7883d2c03cf2ac26804cc4520485be66e3e1a58f"
+    },
+    "vii_viii_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "original_sha256": "fb44813d3e8409797f6652fc42d121712960001415df89e0ec0accfd41fe6c19",
+      "actual_derived_sha256": "881edc830454309080836578260864d546e3c0c9bfce2a3650bd9ad500e89596"
+    },
+    "azrakar_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "original_sha256": "b711303cf2794b9ff62df4d40da51518f41dd1930f39d6c8c0fea365879e4762",
+      "actual_derived_sha256": "28282dc95f39805fe5f91be9f710cfd956cb16a78be9c5f92c2bf137ef693ef6"
+    },
+    "viii_throne_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "36c31f6faf8084e49dfc251daf9dbd4f5c8ce7ee4e9815034e773915986bd30c",
+      "actual_derived_sha256": "b17282f161dad88fee5a47c0d6c13b87f1a9c9418d88e1ab3354ba49994e8d70"
+    },
+    "throne_strict_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip",
+      "original_sha256": "f3e9bc94b54923183f25ca4854c195a4a4cb4d3e39d56bddd7b4b41ec46114b1",
+      "actual_derived_sha256": "8592fb1be036f2540700e1fb830c2ade452df8f521e46e42b9cd183d9cb67aed"
+    },
+    "throne_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "df709d9f087eea627422a93fc379cd1d8df909a00e482ed7da2aaf33bdd33d58",
+      "actual_derived_sha256": "473318583a386e37c5f6eb7d42da51ec63cb66c1770c46c63d28e43c0e5b6e7b"
+    },
+    "throne_flow.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93",
+      "actual_derived_sha256": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93"
+    }
+  },
+  "tracked_driver_sha256": {
+    "run_frozen.py": "b52feee639db77ba3cd96b942a2dea8ef749f6405a494af6cc3c6d6bc97d5963",
+    "frozen_chain.json": "2257a133d8ef61e36a7ead5538ac6e33e1c8dae029a939d4784e5074789a07d0",
+    "veyr_from_zero.gd": "1fe6a36db47655aa5e70bfd892b161274400e0ac8eeda942474ebc3c1db9d952",
+    "chain_guard.gd": "27e981ff808aec9faa29e26030a5932ccc2fa99460b731a4bb7672c16e9b96c1",
+    "garden_after_veyr.gd": "1625a887ae77ea74ef33d2b1eccb38dc066bc841007fe9d51b91ca4d2647fbf2",
+    "morthis_after_garden.gd": "75abfb327b0cc3cbeb79cc6de8d4e0f6ed79d5bef08f6201f93b46166fbaf86e",
+    "part1_complete_cold.gd": "6c57b5e6f72c156353211b9377cd2349728e36b27b46c727be5b7bd638d56ac3"
+  },
+  "tracked_files": 3064,
+  "tracked_bytes": 319493102,
+  "regenerated_import_metadata": [
+    "game/characters/models/third_party/kaykit_adventurers/Knight.glb.import",
+    "game/characters/models/third_party/kaykit_adventurers/Knight_knight_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Axe.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Blade.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Large_A.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Small_A.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/skeleton_texture.png.import",
+    "game/characters/models/third_party/quaternius_superhero/Superhero_Male_FullBody.gltf.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Eye_Brown.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Hair_1_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Dark.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Normal.png.import",
+    "game/characters/models/third_party/quaternius_superhero/UAL1_Standard.glb.import",
+    "game/characters/models/third_party/quaternius_superhero_female/Superhero_Female_FullBody.gltf.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Eye_Brown.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Dark_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Normal.png.import",
+    "game/ui/art/ash_menu_background.webp.import",
+    "game/ui/branding/ash_requiem_icon.png.import",
+    "game/ui/skill_tree/art/edge.png.import",
+    "game/ui/skill_tree/art/pyre.png.import",
+    "game/ui/skill_tree/art/vigil.png.import"
+  ],
+  "final_slot_sha256": {
+    "veyr_r03.cfg": "fb66d6e05d2b0fb57fe77457658a2a2f7427d9875ff25109dc70b07f879c3f8f",
+    "garden_r01.cfg": "227ef3dbffd055f2c6d523032b71cd7f21eec0f628af976e378f849dc1f5a96d",
+    "morthis_r01.cfg": "a5f514b8ce4881a708a29b8f841a9bbcfe6e952dcf0dbf89b28e5e0f3b1831a7",
+    "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+    "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+    "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+    "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+    "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+    "throne_r01.cfg": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+  },
+  "cold_slots_unchanged": true,
+  "wall_game_s": 200.667,
+  "import_s": 25.804,
+  "campaign_plate_imports": 34,
+  "optional_source_notices": [
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Hair_1_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Eye_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Roughness.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_Normal.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Eye_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Roughness.png'."
+  ],
+  "logs": [
+    {
+      "region": "I",
+      "log": "I-fresh.log",
+      "sha256": "50c7634db44a1c5eca3b184502146df75fb8967d6b18b1c8c21ef14402d4be68",
+      "wall_s": 31.78
+    },
+    {
+      "region": "I",
+      "log": "I-cold.log",
+      "sha256": "3167388e5d6d3b2d263edd77aa12603e4cfe02ec8df62fe2f586a2440d0c6bfa",
+      "wall_s": 3.025
+    },
+    {
+      "region": "II",
+      "log": "II.log",
+      "sha256": "505fdc9ece625477905349483c5c5886fa238d470269cbd6e3d9c150b913dee3",
+      "wall_s": 39.747
+    },
+    {
+      "region": "III",
+      "log": "III.log",
+      "sha256": "b56c7d640df20f3d86d40e646080ce345edb050ba0cbf88a19408467f042d4ec",
+      "wall_s": 39.625
+    },
+    {
+      "region": "IV",
+      "log": "IV.log",
+      "sha256": "66a3a8dd14df12a49eab0608ed79dfea1c0d4b8d80b0aea3dd5fecf5c8728269",
+      "wall_s": 14.39
+    },
+    {
+      "region": "V",
+      "log": "V.log",
+      "sha256": "aeee023b34a1c669ec040e8a75e10f6edf5c3cd2845ea1aa5cb23341602f6aa6",
+      "wall_s": 10.698
+    },
+    {
+      "region": "VI",
+      "log": "VI.log",
+      "sha256": "febb18b87b13d20661acf29e48f5e92e54fff5e2313f76359af241f45c3e5e70",
+      "wall_s": 12.672
+    },
+    {
+      "region": "VII",
+      "log": "VII.log",
+      "sha256": "55bcf84c4b9c37fc2d93189a34b9d89836be74c91541b5de91efb0c0a73cf9d5",
+      "wall_s": 11.231
+    },
+    {
+      "region": "VIII",
+      "log": "VIII-surrender.log",
+      "sha256": "78ca1da7f04692fec1127a0083ea6004790426fef06705869c6170ca72c508e2",
+      "wall_s": 7.748
+    },
+    {
+      "region": "VIII",
+      "log": "VIII-rescue-to-throne.log",
+      "sha256": "4568420cdf89865b077ce15666e80eac19805d7df0f638bcc9aed16692ff16b2",
+      "wall_s": 8.902
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-live-wings.log",
+      "sha256": "182cdffb358a3ddc8170688942304088a7723a1f49f057c6ebb8b20bee651df0",
+      "wall_s": 5.791
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-crown-cold.log",
+      "sha256": "51f115fa8c5889458a667b5a42cc1e5cb86b1f82e847f32e902f363ec3b68c34",
+      "wall_s": 5.533
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-order.log",
+      "sha256": "f477cad8b130c4c162a25724428dac025063545e8fc903ff3b1d2eafafc9ef7d",
+      "wall_s": 4.428
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-epilogue.log",
+      "sha256": "43aad5ea536cc8fae055e0dffc24f87538322a886ea463f92f712c246139d681",
+      "wall_s": 2.926
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-complete-cold.log",
+      "sha256": "8071e7a8c9a8ac6a33062bde2d3991e57f1dfd7b72cb4ed58b475140ffae9315",
+      "wall_s": 2.171
+    }
+  ],
+  "early_native_report_sha256_only": {
+    "garden.json": "841c43c77bef9b7403610bd530daea7615058bd7e74328ddb61efcb35ba383d6",
+    "morthis.json": "d8e6de0f6fd98da5fad4b3845e33a3d4d69b0dba37b0642cb42b5f12b7346e64"
+  },
+  "telemetry_session_files": 21,
+  "telemetry_events": {
+    "session_start": 21,
+    "player_state": 1284,
+    "aerial": 21,
+    "key": 3640,
+    "sample": 1022,
+    "grunt_spawn": 130,
+    "group_start": 41,
+    "wave_start": 52,
+    "grunt_state": 1111,
+    "input_decision": 846,
+    "hit_dealt": 644,
+    "group_clear": 41,
+    "grunt_killed": 114,
+    "soul_dropped": 105,
+    "style_rank": 87,
+    "soul_expired": 40,
+    "player_damaged": 69,
+    "absorb_start": 38,
+    "soul_absorbed": 49,
+    "checkpoint": 30,
+    "issen": 8,
+    "move_blocked": 1,
+    "interact": 8,
+    "run_end": 21,
+    "session_end": 21,
+    "model_load": 11,
+    "player_died": 1,
+    "pause": 7,
+    "resume": 7,
+    "grunt_self_burst": 1
+  },
+  "lab": {
+    "revision": "d23f6ad1bfbfd7966a37a2733e7cd031cdb45168",
+    "tree": "3720419005d8af870a1b8beb9b27b95885ad67ff",
+    "baseline": "486cc3d3004e2c3cf380a8ef5c2995e8b00ef0e3",
+    "baseline_record_sha256": "f39d0d6b75fda3316254dccc317c8ec6920824c3727d576972af288a84bd9c3d",
+    "candidate_sha256": "c8d8fa92a5fca676695d13dff0b4939e6ab3793ea6c609054f6504dc99f4bd7e",
+    "fields": 20,
+    "field_names": [
+      "outcome",
+      "ticks",
+      "wave_s",
+      "kills",
+      "hits_taken",
+      "damage_taken",
+      "damage_by_attack",
+      "defence",
+      "attack_outcomes",
+      "issen",
+      "player_falls",
+      "health_end",
+      "max_combo",
+      "points_final",
+      "scoring_events",
+      "gained_by_move",
+      "cinders",
+      "souls_absorbed",
+      "actions",
+      "presses"
+    ],
+    "matches": 20,
+    "differences": {},
+    "outcome": "VICTORY",
+    "ticks": 9122,
+    "wave_s": [
+      35.4,
+      63.3,
+      52.8
+    ],
+    "kills": 40,
+    "score": 1147.2,
+    "cinders": 51,
+    "souls": 39,
+    "health": 117.0,
+    "script_errors": 0,
+    "shutdown_error_lines": 0
+  },
+  "independent_veyr_role_review": {
+    "source": "ec3b00af1662c408303caec0fcbbfbbee892fea4",
+    "veyr_enemy_maps_source_byte_identical_final": true,
+    "shared_rules_and_encounter_floor_loam_unchanged": true,
+    "authored_actor_count": 45,
+    "actual_union_count": 45,
+    "actual_watch_union_count": 28,
+    "actual_spawn_rows": 72,
+    "role_map_scene_health_mismatches": 0,
+    "native_route_frame_count": 101,
+    "all_route_frame_resolutions_verified": true,
+    "role_health_expected": {
+      "G": 60,
+      "A": 40,
+      "C": 30,
+      "S": 78,
+      "H": 135,
+      "V": 560
+    },
+    "T03_new_fresh_claim": "NOT_RUN; existing optional reward separate canonical contract",
+    "B_cold_actual_digest_verified": "4026f3618abc28d47d3627f35581dd670a521b7ce9388411637706c377940fed",
+    "routes": {
+      "A720-corrected": {
+        "log_sha256": "02309f6e696fdc47cccbb7b0343a06a3c29815d5af1a2431a207c61213f70dc0",
+        "unique_actors": [
+          "Veyr.01a.01",
+          "Veyr.01b.01",
+          "Veyr.02a.01",
+          "Veyr.02a.02",
+          "Veyr.02b.01",
+          "Veyr.02b.02",
+          "Veyr.04a.01",
+          "Veyr.04a.02",
+          "Veyr.04a.03",
+          "Veyr.04b.01",
+          "Veyr.04b.02",
+          "Veyr.04b.03",
+          "Veyr.04c.01",
+          "Veyr.05a.01",
+          "Veyr.05b.01",
+          "Veyr.05b.02",
+          "Veyr.05c.01",
+          "Veyr.05c.02",
+          "Veyr.05c.03",
+          "Veyr.05d.01",
+          "Veyr.05d.02",
+          "Veyr.05d.03",
+          "Veyr.05e.01",
+          "Veyr.05e.02",
+          "Veyr.05e.03",
+          "Veyr.06.01",
+          "Veyr.A1.01",
+          "Veyr.A2.01",
+          "Veyr.A2.02",
+          "Veyr.A2.03",
+          "Veyr.A3.01",
+          "Veyr.A3.02",
+          "Veyr.A4.01",
+          "Veyr.A4.02"
+        ],
+        "watch_ids": [
+          "Veyr.01a.01",
+          "Veyr.01b.01",
+          "Veyr.02a.01",
+          "Veyr.02a.02",
+          "Veyr.02b.01",
+          "Veyr.02b.02",
+          "Veyr.04a.01",
+          "Veyr.04a.02",
+          "Veyr.04a.03",
+          "Veyr.04b.01",
+          "Veyr.04b.02",
+          "Veyr.04b.03",
+          "Veyr.05b.01",
+          "Veyr.05b.02",
+          "Veyr.05c.01",
+          "Veyr.05d.02",
+          "Veyr.05d.03",
+          "Veyr.05e.01",
+          "Veyr.A2.01",
+          "Veyr.A2.02",
+          "Veyr.A3.01",
+          "Veyr.A4.01"
+        ],
+        "spawn_row_count": 34,
+        "matched_role_hp_scene_map": true,
+        "repeated_across_distinct_attempts": {},
+        "native_frame_hashes": {
+          "00131-perf_cold_after.png": {
+            "native_png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 131
+          },
+          "00131-1_01a_all.png": {
+            "native_png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 131
+          },
+          "00131-1_01a_hit.png": {
+            "native_png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 131
+          },
+          "00199-1_01a_windup.png": {
+            "native_png_sha256": "492536f857bbf0dd4a7379489ef2b9fb132aed1d8b9824bdb2622fa6ea70e54d",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 199
+          },
+          "00448-1_01b_all.png": {
+            "native_png_sha256": "45e342eb0f86cd73a2a1ccc92f94204a81555bd6a4ff6354b37048ccd7194c95",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 448
+          },
+          "00465-1_01b_windup.png": {
+            "native_png_sha256": "787aacb1ecbf0b9d366487c587e7945ac1b39641e7c3c3074e98ac24f31a40c8",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 465
+          },
+          "00472-1_01b_hit.png": {
+            "native_png_sha256": "7eb2f406bc5af9dc712100881818e260d7261520ce83bccdbdbcd499d147be4d",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 472
+          },
+          "00718-perf_warm_after.png": {
+            "native_png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 718
+          },
+          "00718-1_02a_all.png": {
+            "native_png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 718
+          },
+          "00718-1_02a_hit.png": {
+            "native_png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 718
+          },
+          "00762-1_02a_windup.png": {
+            "native_png_sha256": "7fbac75c2fb89c564a41301c1aad6798047a8c2a6a812094968f91cf9e2dc59e",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 762
+          },
+          "01202-1_02b_all.png": {
+            "native_png_sha256": "c3a861c89d11ad2d331408e54bd535a0b66a914fdb20f4e9272f0bda4514177e",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 1202
+          },
+          "01232-1_02b_windup.png": {
+            "native_png_sha256": "21e60e2e13473ba51939e19622e06d0a25e5c982948bb3b44d1ef04f9d5024f4",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 1232
+          },
+          "01239-1_02b_hit.png": {
+            "native_png_sha256": "beb8b5cb7e99d0215e6cb20a51ce2704f3c4755514c31f22d015b24934eedd34",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 1239
+          },
+          "02393-1_A2_all.png": {
+            "native_png_sha256": "1a29e7d2b28f599e424781a6542d7455889a387fe425db1d7906a8b77e4d6782",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 2393
+          },
+          "02393-1_A2_mixed.png": {
+            "native_png_sha256": "1a29e7d2b28f599e424781a6542d7455889a387fe425db1d7906a8b77e4d6782",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 2393
+          },
+          "02426-1_A2_windup.png": {
+            "native_png_sha256": "81399116cbe398700773c77f085b05a71118d11b8bdb6d84ad7561b5766b1038",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 2426
+          },
+          "02433-1_A2_hit.png": {
+            "native_png_sha256": "c510268f78885af99c4bf5a9822fc9fd30ef741ee039a750abba622fad129ad0",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 2433
+          },
+          "02989-1_A3_all.png": {
+            "native_png_sha256": "b47cf54d78e494265f29965c8fa0b954c8c951cd3ffacbb0fb4f34304a39a93e",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 2989
+          },
+          "02989-1_A3_mixed.png": {
+            "native_png_sha256": "b47cf54d78e494265f29965c8fa0b954c8c951cd3ffacbb0fb4f34304a39a93e",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 2989
+          },
+          "03023-1_A3_windup.png": {
+            "native_png_sha256": "ea754a9cdf51af076fe4cebf55dee1960a3aa017978e71fc89b8fb81865d8e24",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 3023
+          },
+          "03030-1_A3_hit.png": {
+            "native_png_sha256": "e5fefba630da0ee271244e428783e503ab08fdf039610bb275410ef58062c62e",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 3030
+          },
+          "03490-1_A4_all.png": {
+            "native_png_sha256": "10a41f4a5f4852256d278d2af57e3c7c87f9eef42b878234a0654932cf1d2b02",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 3490
+          },
+          "03490-1_A4_mixed.png": {
+            "native_png_sha256": "10a41f4a5f4852256d278d2af57e3c7c87f9eef42b878234a0654932cf1d2b02",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 3490
+          },
+          "03516-1_A4_windup.png": {
+            "native_png_sha256": "91d6d47775d26a51a8f395a284c3d582589ecbb92774b42fdcaef2eec0bc68c2",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 3516
+          },
+          "03522-1_A4_hit.png": {
+            "native_png_sha256": "44001fbe8e2bd1c8aae51e3335c435caa1917040046bdb80b86d65c3b15082d8",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 3522
+          },
+          "04557-1_04a_all.png": {
+            "native_png_sha256": "76da4ee2dc562cd85c21e449b25f92c0dd183e072b2e5d76ce599b08fb7334d4",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 4557
+          },
+          "04585-1_04a_windup.png": {
+            "native_png_sha256": "ba2d8817c0b2b311453ea9391ee6d32826aabd646e7e5ac48b513ee707a086e0",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 4585
+          },
+          "04592-1_04a_hit.png": {
+            "native_png_sha256": "5120b278289c7f613684514cb7d85326b0663d5e30556e64202734c250c198b8",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 4592
+          },
+          "05093-1_04b_all.png": {
+            "native_png_sha256": "b3a794ad1505f062582e9bfb82971a3c01a1b1740efeda7fd337305891284f5f",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 5093
+          },
+          "05128-1_04b_windup.png": {
+            "native_png_sha256": "93514bea9a91bb632eb1d4bc6ff0f2b14bcd0d939925662eb5cba2897c236d54",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 5128
+          },
+          "05135-1_04b_hit.png": {
+            "native_png_sha256": "70c10b8f768d5fd02773e672bd7f28c07cc9e119f1ec886835dea81b5c01b5ee",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 5135
+          },
+          "06702-2_05b_all.png": {
+            "native_png_sha256": "79a955b158909d39692e97585fd780ff57bc2c01abeb90bcd1a3e6c16cb8e3b7",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 6702
+          },
+          "06749-2_05b_windup.png": {
+            "native_png_sha256": "c57226bdee6e769ab5f3460f2fd33d09d623877c126337d5640355f0a39ee985",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 6749
+          },
+          "06755-2_05b_hit.png": {
+            "native_png_sha256": "4adf56a6295fec7d1d3ac0daa5325f1f7ce22f23e4626fe68b7595045fa9bcfb",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 6755
+          },
+          "07363-2_05c_mixed.png": {
+            "native_png_sha256": "8bff49732d76f393766195c5df58aadcd2f3ac96c6733d3d690d7372b19fcc24",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 7363
+          },
+          "07364-2_05c_all.png": {
+            "native_png_sha256": "553536ab96dce774760ef047dea916225c3bfddfd9857a6f8594ba80581f335e",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 7364
+          },
+          "07400-2_05c_windup.png": {
+            "native_png_sha256": "560fb6f131d19228e3a8c597bc6e0bac0e87368d6143d051de330b5df55de78f",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 7400
+          },
+          "07406-2_05c_hit.png": {
+            "native_png_sha256": "d7fb85595e4353edb61f966739272247dca602d738a08e1216a12110c365d2c7",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 7406
+          },
+          "08140-2_05d_mixed.png": {
+            "native_png_sha256": "514b2d4647f895ed097944f4efba10354c9eb76994c5a38a3fb1c0d256737d4a",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8140
+          },
+          "08160-2_05d_all.png": {
+            "native_png_sha256": "77ff786a67f417c880cc37c8c5ed44744a7de33491fcd81151556fd32bf84771",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8160
+          },
+          "08173-2_05d_hit.png": {
+            "native_png_sha256": "d13676b0a6720216c284be98317bf63602628df2e5be9a688239a86c91acc4d2",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8173
+          },
+          "08491-2_05d_windup.png": {
+            "native_png_sha256": "2996f2ca55deb94037ad4bae62fc861ea7636e3bfbca988b824e098d472088c7",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8491
+          },
+          "08774-2_05e_mixed.png": {
+            "native_png_sha256": "b60c38375b1c19aaccf4ff2a1b205a7eb6376fb4b5fb63c1c87f08b532022234",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8774
+          },
+          "08775-2_05e_all.png": {
+            "native_png_sha256": "a0c136a9d0a193f53be2906b7cf55bf665ec2c7e4eb1e335cd9b31d2894e2995",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8775
+          },
+          "08851-2_05e_windup.png": {
+            "native_png_sha256": "25b95b6a42c74a16d566fcaedc5711a0cdad627c3b06f3a33f7d9e2338778fb3",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8851
+          },
+          "08863-2_05e_hit.png": {
+            "native_png_sha256": "9d13d72bdceff60875be9e29938e52f8eae869a6c6ebb39fe704a0f84d101138",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 8863
+          },
+          "11224-seal_results.png": {
+            "native_png_sha256": "b1727aa84fa52a3d19a3e3d8cf5aa160382b6fcddd1da0d5da97b8f0af2d43c0",
+            "resolution": [
+              1280,
+              720
+            ],
+            "tick": 11224
+          }
+        },
+        "native_result": "VEYR_FRESH_PASS mode=fresh seed=1 maps=[1, 2] films=[0, 1] fights=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"05e\", \"06\"] actors_seen=34 hit_receipts=165 boss_hits=25 travel_m=493.9 deaths=0 ticks=11224 input={ 4194309: 3, 68: 80, 87: 53, 74: 205, 65: 78, 75: 18, 83: 51, 76: 6, 67: 16, 70: 5, 71: 4 } Garden=CONTINUE TO THE GARDEN",
+        "rollout_result": "WATCH_ROLLOUT_DONE source=ec3b00af1662c408303caec0fcbbfbbee892fea4 route=A unique=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.A1.01\", \"Veyr.A2.01\", \"Veyr.A2.02\", \"Veyr.A2.03\", \"Veyr.A3.01\", \"Veyr.A3.02\", \"Veyr.A4.01\", \"Veyr.A4.02\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.04c.01\", \"Veyr.05a.01\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05c.02\", \"Veyr.05c.03\", \"Veyr.05d.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.05e.01\", \"Veyr.05e.02\", \"Veyr.05e.03\", \"Veyr.06.01\"] watch_ids=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.A2.01\", \"Veyr.A2.02\", \"Veyr.A3.01\", \"Veyr.A4.01\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.05e.01\"] damage_dealt=2745.6 damage_taken=246.0 live_unique_conflicts=0 roles_bad=0 cp2_retries=0 max_same_watch=3 reused=22 render={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1280, 720], \"scale\": 1.0, \"render\": [1280, 720], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }"
+      },
+      "B1080-vault-retry": {
+        "log_sha256": "a933d042c7971ec3a6e74d0deb73ce0b2358fde9cdaa199cf0490e2953296bbd",
+        "unique_actors": [
+          "Veyr.01a.01",
+          "Veyr.01b.01",
+          "Veyr.02a.01",
+          "Veyr.02a.02",
+          "Veyr.02b.01",
+          "Veyr.02b.02",
+          "Veyr.04a.01",
+          "Veyr.04a.02",
+          "Veyr.04a.03",
+          "Veyr.04b.01",
+          "Veyr.04b.02",
+          "Veyr.04b.03",
+          "Veyr.04c.01",
+          "Veyr.05a.01",
+          "Veyr.05b.01",
+          "Veyr.05b.02",
+          "Veyr.05c.01",
+          "Veyr.05c.02",
+          "Veyr.05c.03",
+          "Veyr.05d.01",
+          "Veyr.05d.02",
+          "Veyr.05d.03",
+          "Veyr.05e.01",
+          "Veyr.05e.02",
+          "Veyr.05e.03",
+          "Veyr.06.01",
+          "Veyr.B1.01",
+          "Veyr.B2.01",
+          "Veyr.B2.02",
+          "Veyr.B2.03",
+          "Veyr.B3.01",
+          "Veyr.B3.02",
+          "Veyr.B4.01",
+          "Veyr.B4.02",
+          "Veyr.K.01",
+          "Veyr.K.02",
+          "Veyr.K.03"
+        ],
+        "watch_ids": [
+          "Veyr.01a.01",
+          "Veyr.01b.01",
+          "Veyr.02a.01",
+          "Veyr.02a.02",
+          "Veyr.02b.01",
+          "Veyr.02b.02",
+          "Veyr.04a.01",
+          "Veyr.04a.02",
+          "Veyr.04a.03",
+          "Veyr.04b.01",
+          "Veyr.04b.02",
+          "Veyr.04b.03",
+          "Veyr.05b.01",
+          "Veyr.05b.02",
+          "Veyr.05c.01",
+          "Veyr.05d.02",
+          "Veyr.05d.03",
+          "Veyr.05e.01",
+          "Veyr.B2.02",
+          "Veyr.B2.03",
+          "Veyr.B3.01",
+          "Veyr.B4.01",
+          "Veyr.K.01",
+          "Veyr.K.02"
+        ],
+        "spawn_row_count": 38,
+        "matched_role_hp_scene_map": true,
+        "repeated_across_distinct_attempts": {
+          "Veyr.06.01": 2
+        },
+        "native_frame_hashes": {
+          "00086-1_01a_all.png": {
+            "native_png_sha256": "a15aa1d6bc27366ae203bda57a98cdd5442f6025006df2313a26047dd0497cf0",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 86
+          },
+          "00120-1_01a_windup.png": {
+            "native_png_sha256": "97a444e0f58ef1cb69a8e02a39336aef4ced50a10c1a85a35415365f79fd5546",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 120
+          },
+          "00127-1_01a_hit.png": {
+            "native_png_sha256": "c7b58629c455f5d2a22125be5e23f711120f3d96cc295da0adf233e4fb678df7",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 127
+          },
+          "00448-1_01b_all.png": {
+            "native_png_sha256": "b0ead9ae3fb0ed3bf3e48a2be84fa28ef93882e56b11ff9f510816590614d688",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 448
+          },
+          "00465-1_01b_windup.png": {
+            "native_png_sha256": "894e5927530acae41ab93147cf88a788bb6361b3661bc270377d6a58284a362e",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 465
+          },
+          "00472-1_01b_hit.png": {
+            "native_png_sha256": "7a84a7faebc597fb167eb50cd87a09a88f83e5b0c2cf3a8b6d3c6cc9b8a2c5af",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 472
+          },
+          "00674-1_02a_all.png": {
+            "native_png_sha256": "af4109f98e36e1b47a466a07cda5d1a36e14405df4834a2fb8ebbde3bacc9fb4",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 674
+          },
+          "00701-1_02a_windup.png": {
+            "native_png_sha256": "772a027060525c93035fe0924bcc3401ee4ceff53b48440917e52904550510b9",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 701
+          },
+          "00707-1_02a_hit.png": {
+            "native_png_sha256": "7a3a8a7b267cb2659955088e7c74bc47756fe18fb25302cb12f63d7ee63cb41d",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 707
+          },
+          "01202-1_02b_all.png": {
+            "native_png_sha256": "8dcac24022f5484b21c8e33a34e18c897822a0a53dc28ec12e6d3c38e0c268ee",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 1202
+          },
+          "01232-1_02b_windup.png": {
+            "native_png_sha256": "4284d228c2527a56bf5cbd1003406748650a0cce9aea57bf9cd86c996515b0ec",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 1232
+          },
+          "01239-1_02b_hit.png": {
+            "native_png_sha256": "c3f4d1cf9f9f0fb840137db7982d558e38c1155ed9fe698e406ee46080712f8a",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 1239
+          },
+          "02644-1_B2_mixed.png": {
+            "native_png_sha256": "cb9109191e5791e3b442b85546626d11a83471370b29997e9dcbb7eb8a7480cb",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 2644
+          },
+          "02651-1_B2_lens.png": {
+            "native_png_sha256": "8c92aa0ddd31d96794bc524bb7cc2016555c5f9a9820172798bdc447beb39a5f",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 2651
+          },
+          "02668-1_B2_all.png": {
+            "native_png_sha256": "762ca595c010b0bac36d13eca6253c83a144fedd46cfa5548af276e85a574167",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 2668
+          },
+          "02683-1_B2_hit.png": {
+            "native_png_sha256": "820db820b53bb9e8310a112171a8c95a3e84a16316af125cb88d9387d3ac5335",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 2683
+          },
+          "02801-1_B2_windup.png": {
+            "native_png_sha256": "5ae51e360554af16093cce1c23593918c738409b89486929e0ec0333ab9937f5",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 2801
+          },
+          "03345-1_B3_all.png": {
+            "native_png_sha256": "c3978f387f1fe869666ee277b2a05b80c29347c408ef1648f7aba6202149192b",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3345
+          },
+          "03345-1_B3_mixed.png": {
+            "native_png_sha256": "c3978f387f1fe869666ee277b2a05b80c29347c408ef1648f7aba6202149192b",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3345
+          },
+          "03372-1_B3_hit.png": {
+            "native_png_sha256": "4b808f95d2be3c2ab0bd6bac770c4c7d4af814f32a5f99cdb43bb285342ff655",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3372
+          },
+          "03411-1_B3_windup.png": {
+            "native_png_sha256": "d98c381d936c4960b438c98b1d9a1b17100997a3a182cf3a4519170b846b454b",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3411
+          },
+          "03742-1_B4_all.png": {
+            "native_png_sha256": "061af7ecb88547f59705e79d1c7bb90344d75a7b73deebe886044af12c7863ad",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3742
+          },
+          "03742-1_B4_mixed.png": {
+            "native_png_sha256": "061af7ecb88547f59705e79d1c7bb90344d75a7b73deebe886044af12c7863ad",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3742
+          },
+          "03778-1_B4_windup.png": {
+            "native_png_sha256": "68ca58ca9fafe66f17f093153819c34c6b4e99189158b937719dc4d59674d574",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3778
+          },
+          "03785-1_B4_hit.png": {
+            "native_png_sha256": "173409422ac2ba147ab6642f6ba298f482b884de29eb2e60259491a28c76207a",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 3785
+          },
+          "04776-1_04a_all.png": {
+            "native_png_sha256": "b10356c5538b3e87705e18f8904e15fd7b1b9fa2f151122080044515e7cd7cfc",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 4776
+          },
+          "04804-1_04a_windup.png": {
+            "native_png_sha256": "ec1682309e472446e4e5040185a6ba1e07c55dc64fb4d3fd933fae8796112131",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 4804
+          },
+          "04810-1_04a_hit.png": {
+            "native_png_sha256": "088bf5cae1d032c5bf1b4d0d9807a17b5ad4059115c4653f06f613ab78e7d91c",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 4810
+          },
+          "05232-1_04b_all.png": {
+            "native_png_sha256": "f1a1971caf6cdea6f8657cc20e38cdde0405e420765251536005506e12f83597",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 5232
+          },
+          "05269-1_04b_windup.png": {
+            "native_png_sha256": "ffe6cd155b662a740b9ca22b71c3263f3c863632383d8266ca517ec69c2c4239",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 5269
+          },
+          "05275-1_04b_hit.png": {
+            "native_png_sha256": "920ed28b20afd44c6c05d1a53d1050e620867ec35853b0a8acb0e24b9d5549ac",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 5275
+          },
+          "06773-2_05b_all.png": {
+            "native_png_sha256": "4fbcd67c2938dcac93e8d0d6d695f2af58ae8ff429b17dedf57014f0aaad415e",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 6773
+          },
+          "06820-2_05b_windup.png": {
+            "native_png_sha256": "1e89e5b8a5906422967e3911fced6bde0d5d3d69f90b99898456d4ec08af5c03",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 6820
+          },
+          "06826-2_05b_hit.png": {
+            "native_png_sha256": "5de8122860cfacb049d3bfaa71639ec26aa6f357844d65b60320508775280c26",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 6826
+          },
+          "07372-2_05c_mixed.png": {
+            "native_png_sha256": "4695e81cf1d08221ad4e2470edb2e2bd7f45dad9faa49d51e9fb6efaf55833ff",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 7372
+          },
+          "07373-2_05c_all.png": {
+            "native_png_sha256": "38b7a8253a081e76418de0e953c9663f02d9097b5d3d48ed600afd5f5b866987",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 7373
+          },
+          "07409-2_05c_windup.png": {
+            "native_png_sha256": "6c9c935c93b1c36062f94d70dc4107f26dcae14646378e58561bf851a8782ce3",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 7409
+          },
+          "07416-2_05c_hit.png": {
+            "native_png_sha256": "2e62d88cf49e97aa4cc47522c749e4babeabc2c504bc15cd43e144f360fab75c",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 7416
+          },
+          "08316-2_05d_mixed.png": {
+            "native_png_sha256": "14b6c52453b59dc53d8656c680599cd3d6363f5a829a80453bf81eeef1ca4caa",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 8316
+          },
+          "08316-2_05d_lens.png": {
+            "native_png_sha256": "14b6c52453b59dc53d8656c680599cd3d6363f5a829a80453bf81eeef1ca4caa",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 8316
+          },
+          "08324-2_05d_hit.png": {
+            "native_png_sha256": "b8030cfc2ad0ca273be5ccb983ecb797ca6aea52e183e23cce5d980c7c013bea",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 8324
+          },
+          "08336-2_05d_all.png": {
+            "native_png_sha256": "8a48720572771ef5d2b25c6a67198ac3fe54697f41c7dab1f30031e001207314",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 8336
+          },
+          "08477-2_05d_windup.png": {
+            "native_png_sha256": "a160fb81823102347b62b964a714f38d30448ccd24cc7650a7f2e39715f898e5",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 8477
+          },
+          "09233-2_K_all.png": {
+            "native_png_sha256": "9e2ea3a1ba7818bd645afe75a3c7115a5a17c179adadfed9f3e0771d78661775",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 9233
+          },
+          "09233-2_K_mixed.png": {
+            "native_png_sha256": "9e2ea3a1ba7818bd645afe75a3c7115a5a17c179adadfed9f3e0771d78661775",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 9233
+          },
+          "09258-2_K_windup.png": {
+            "native_png_sha256": "f66912d868fa45e27da0be0d11c7015325c09bef8f2210d5c0fdbe62d4be7d91",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 9258
+          },
+          "09265-2_K_hit.png": {
+            "native_png_sha256": "31885bedf56476009272d0318137a0f8ecbe25436cca07d003bbda40f9c6ca27",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 9265
+          },
+          "10405-2_05e_mixed.png": {
+            "native_png_sha256": "171686cfabb5f1fdc12eae28e475e02df2c976cc0a7ac834d3b0c8209018b495",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 10405
+          },
+          "10406-2_05e_all.png": {
+            "native_png_sha256": "b4940328ffab9245907ed1338e117d3ce57e6c7119be0f5058c09f370aaf49c4",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 10406
+          },
+          "10490-2_05e_hit.png": {
+            "native_png_sha256": "d696b650c25dddecd0ca564b70902f6faf1bbaf5addea3a576dbcf74b1e09e87",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 10490
+          },
+          "10496-2_05e_windup.png": {
+            "native_png_sha256": "5e752e2f842ee0623902ce68c9e7cd577ae82120411b3d9db637839fa932ea2e",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 10496
+          },
+          "12009-retry_cp_CP2_1.png": {
+            "native_png_sha256": "488376cc8522217c0046c4d3544f51e26e283332fa148339338783d1b0d24f81",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 12009
+          },
+          "13690-seal_results.png": {
+            "native_png_sha256": "ccd57d02d56815b1f5da194d6076ebea244954168407b60a425ad357aba5f528",
+            "resolution": [
+              1920,
+              1080
+            ],
+            "tick": 13690
+          }
+        },
+        "native_result": "VEYR_FRESH_PASS mode=fresh seed=1 maps=[1, 2] films=[0, 1] fights=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\", \"05e\", \"06\", \"06\"] actors_seen=37 hit_receipts=185 boss_hits=25 travel_m=571.8 deaths=1 ticks=13690 input={ 4194309: 4, 68: 84, 87: 83, 74: 263, 65: 82, 75: 22, 83: 82, 76: 11, 67: 17, 70: 10, 71: 6 } Garden=CONTINUE TO THE GARDEN",
+        "rollout_result": "WATCH_ROLLOUT_DONE source=ec3b00af1662c408303caec0fcbbfbbee892fea4 route=B unique=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.B1.01\", \"Veyr.B2.01\", \"Veyr.B2.02\", \"Veyr.B2.03\", \"Veyr.B3.01\", \"Veyr.B3.02\", \"Veyr.B4.01\", \"Veyr.B4.02\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.04c.01\", \"Veyr.05a.01\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05c.02\", \"Veyr.05c.03\", \"Veyr.05d.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.K.01\", \"Veyr.K.02\", \"Veyr.K.03\", \"Veyr.05e.01\", \"Veyr.05e.02\", \"Veyr.05e.03\", \"Veyr.06.01\"] watch_ids=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.B2.02\", \"Veyr.B2.03\", \"Veyr.B3.01\", \"Veyr.B4.01\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.K.01\", \"Veyr.K.02\", \"Veyr.05e.01\"] damage_dealt=3006.8 damage_taken=405.0 live_unique_conflicts=0 roles_bad=0 cp2_retries=1 max_same_watch=3 reused=25 render={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1920, 1080], \"scale\": 1.0, \"render\": [1920, 1080], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }"
+      }
+    },
+    "visual_review": "actual 720 A2 and 1080 B2/K mixed groups legible Watch swords vs stock caster/shield; max zoom B2 t2668 all three visible, min 05d t8477 one Watch cropped but other and shield distinguishable. Old green huge caster style contrast remains; no broad global visual GO. Actual B isolated test-mode zoom config write refusal warning, live zoom observed; not a product save error."
+  },
+  "scope": "Linux normal physical-input native bot and one scored Lab; existing visual HOLD, human/Windows/controller/hardware FPS/audio NOT_RUN; no actual config/save files or duplicated images."
+}

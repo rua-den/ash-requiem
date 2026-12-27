@@ -56,6 +56,21 @@ func _ready() -> void:
 	# World-placed every frame from the hand bone, so the weapon mount moving after this node's update never drags it.
 	bow.root.top_level = true
 
+	# The visible bow rides the left palm independently of the default right-hand rig.
+	# Move the *existing* ribbon anchors under that exact rendered model, before the
+	# player resolves WeaponRig's marker paths. Every later skeletal/guard/display
+	# transform then moves the ribbon endpoints with the actual bow.
+	trail_base = _attach_trail_anchor(trail_base, AshBowMesh.BOTTOM)
+	trail_tip = _attach_trail_anchor(trail_tip, AshBowMesh.TOP)
+
+func _attach_trail_anchor(path: NodePath, at: Vector3) -> NodePath:
+	var anchor := get_node_or_null(path) as Marker3D
+	if anchor == null:
+		return path
+	anchor.reparent(bow.root, false)
+	anchor.position = at
+	return get_path_to(anchor)
+
 ## A turntable has no character hand. Let the stage center/rotate the complete imported bow.
 func prepare_for_display() -> void:
 	super.prepare_for_display()

@@ -12,6 +12,7 @@ const RIVETER_SCRIPT := preload("res://game/campaign/bragor/boss/riveter.gd")
 const RIVETER := preload("res://game/campaign/bragor/boss/riveter.tscn")
 const FOES := [[GRUNT, HAMMER], [HAMMER, RIVETER]]
 const Story := preload("res://game/campaign/bragor/story/bragor_story.gd")
+const Witness := preload("res://game/campaign/bragor/art/forge_witness.gd")
 const REACH := 3.2
 const CHAIN_REACH := 8.0
 const Passage := preload("res://game/campaign/veyr/passage.gd")
@@ -31,6 +32,8 @@ var _end := -1.0
 var _ending_up := false
 var _anvil_label: Label3D
 var _objective: Label
+var _witness_read: bool = false
+var _witness_dialogue: bool = false
 
 func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
@@ -45,6 +48,7 @@ func build_art() -> void:
 	layout.name = "ColdFoundry"
 	_arena.add_child(layout)
 	layout.build()
+	Witness.make(layout)
 	layout.refresh(run.rooms, run.mark_seen)
 	_anvil_label = Passage.label_at(layout, "SCARRED ANVIL", Floor.ANVIL_PROP + Vector3(-0.4,1.75,-0.15))
 	_anvil_label.hide()
@@ -70,6 +74,7 @@ func start() -> void:
 	_objective.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_objective.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_objective.offset_top = 74
+	_mount_late_badge(_arena)
 	if run.chapter_complete:
 		_end = 0.4
 	elif run.rooms == 0:
@@ -79,6 +84,7 @@ func start() -> void:
 		_arena.hud.flash("CHECKPOINT   /   " + Run.checkpoint_name(run.local_checkpoint()).to_upper(), 1.6)
 
 func advance(delta: float) -> void:
+	var inspect: bool = _interaction.pressed()
 	if _ending_up:
 		return
 	companion.step(delta)
@@ -96,7 +102,8 @@ func advance(delta: float) -> void:
 				_arena._on_grunt_died(body)
 			if is_instance_valid(boss) and boss.yielded:
 				_accept_yield(boss)
-		_objective.text = "SAVE FAILED   /   RETRYING"
+		if _end < 0 and (not _pending.is_empty() or (is_instance_valid(boss) and boss.yielded and not run.chapter_complete)):
+			_end_late_badge(_objective,"SAVE FAILED   /   RETRYING")
 		return
 	if companion.take_press() and not _arena.player.is_dead():
 		var chain_owner := boss if is_instance_valid(boss) else hammer_hand
@@ -111,8 +118,9 @@ func advance(delta: float) -> void:
 		_enter_room(run.rooms)
 	if _active < 0 and run.rooms == 2 and not run.mark_seen and foot.distance_to(Floor.ANVIL) < REACH:
 		_anvil_label.show()
-		if Input.is_action_just_pressed("ui_accept"):
+		if inspect:
 			if run.inspect_mark():
+				_clear_witness_dialogue()
 				_say(&"anvil")
 				layout.refresh(run.rooms, true)
 				_anvil_label.hide()
@@ -120,9 +128,30 @@ func advance(delta: float) -> void:
 				_arena.hud.flash("COULD NOT SAVE THE MARK   /   INSPECT AGAIN", 1.5)
 	else:
 		_anvil_label.hide()
+		if inspect and _witness_offered(foot):
+			# A separate fresh edge in the quiet room, never the mandatory mark.
+			# The read owns no save, credit, gate or combat state.
+			subs.clear()
+			_witness_read = true
+			_witness_dialogue = true
+			_say(&"witness")
 	if _active < 0 and run.mark_seen and foot.z <= Floor.TRIGGERS[2]:
+		_clear_witness_dialogue()
 		_enter_room(2)
 	_update_objective(foot)
+	_companion_status(foot)
+
+## Read-only eligibility; the completed-room checkpoint and original anvil still
+## belong exclusively to Run. The witness can be missed without changing them.
+func _witness_offered(foot: Vector3) -> bool:
+	var quiet: bool = _active < 0 and _living.is_empty() and _pending.is_empty() and not is_instance_valid(boss) and run.credited.size() == 4 and run.save_error == OK and not _arena.player.is_dead() and _arena.player.motor.is_on_floor() and foot.z > Floor.TRIGGERS[2]
+	return Witness.offered(run.rooms, run.mark_seen, quiet, _witness_read, foot)
+
+func _clear_witness_dialogue() -> void:
+	if _witness_dialogue:
+		if not subs.line().is_empty() or subs.pending() > 0:
+			subs.clear()
+		_witness_dialogue = false
 
 func _update_objective(foot: Vector3) -> void:
 	if run.rooms < 2:
@@ -131,8 +160,10 @@ func _update_objective(foot: Vector3) -> void:
 			_objective.text = "Bait the hammer onto brass; step out, or %s tug the chain" % (keys[0] + keys[1])
 		else:
 			_objective.text = "Stop the riveter before he closes the seam"
+	elif _witness_offered(foot):
+		_objective.text = "%s   ·   Inspect the quench tray" % AshCampaignInteract.label()
 	elif not run.mark_seen:
-		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "%s   ·   Inspect the mark" % AshTutorialKeys.both("ui_accept")
+		_objective.text = "Read the mark at the anvil" if foot.distance_to(Floor.ANVIL) >= REACH else "%s   ·   Inspect the mark" % AshCampaignInteract.label()
 	elif not is_instance_valid(boss):
 		_objective.text = "Pass the grate   ·   Meet the smith"
 	elif boss.plates_left == 0:
@@ -216,6 +247,7 @@ func _accept_yield(body: Node3D) -> void:
 	_arena.selector.note_target_defeated(boss.stable_id)
 	_arena.grunts.erase(boss)
 	_arena._refresh_candidates()
+	_end_late_badge(_objective)
 	_objective.hide()
 	subs.clear()
 	_end = 0.9
@@ -259,4 +291,31 @@ func recover_fall(body: Node3D) -> void:
 
 func include_earlier_maps(summary: Dictionary) -> void:
 	if summary.get("outcome") == "DEFEAT":
-		summary["defeat_tip"] = "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
+		summary["defeat_tip"] = "The shell is gone. Read the hammer fan and dodge before striking Bragor." if is_instance_valid(boss) and boss.plates_left == 0 else "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
+
+
+func _companion_status(foot: Vector3) -> void:
+	if _end >= 0 or run.chapter_complete or _arena.player.is_dead():
+		_end_late_badge(_objective)
+		return
+	var owner := boss if is_instance_valid(boss) else hammer_hand
+	if not is_instance_valid(owner) or owner.is_dead():
+		_show_late_badge(companion.command_state())
+		return
+	var title := "%s · plates %d/%d" % [owner.smith_name,owner.plates_left,owner.starting_plates]
+	if owner.plates_left <= 0:
+		_late_progress(title,companion.command_state())
+		return
+	if owner.chain_available() and foot.distance_to(owner.global_position) < CHAIN_REACH:
+		_late_context(title,"Chain ready · hold the hammer",true)
+	elif owner.chain_available():
+		_late_context(title,"Move within chain reach")
+	elif owner._chain_wait > 0.0:
+		_late_context(title,"Chain recharging",false,&"character_ability",owner._chain_wait)
+	elif owner.seam_open():
+		_late_context(title,"Seam open · strike now",false,&"")
+	else:
+		_late_context(title,"Wait for loose hammer chain")
+
+func music_boss_id() -> String:
+	return "bragor" if is_instance_valid(boss) and not boss.yielded else ""

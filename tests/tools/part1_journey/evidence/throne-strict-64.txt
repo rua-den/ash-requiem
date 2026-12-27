@@ -1,0 +1,63 @@
+Corrected Stone Wings threshold — independent qualification, 148d90c4ba1408b103d12022db4a9cbba52d2739, Godot 4.8 Linux
+Full observer archive SHA-256: 9e5a34a91947d84bd513b1001e69419020312c3a2549071d70f6c8924d9cc469
+throne_strict_journey.gd SHA-256: f3e9bc94b54923183f25ca4854c195a4a4cb4d3e39d56bddd7b4b41ec46114b1
+Not the frozen all-chapters-from-zero trial. This separate native qualification started with eight already legitimately earned chapter files.
+
+Throne-live-wings stdout/stderr SHA-256: c083eea2be366cb5e7e20dae1b0296e21931575528eade82e4967ca4348a9523
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK all eight real acknowledged owners unlock throne
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_13-05-16.jsonl
+OK real throne route from title
+THRONE_ENTRY rooms=0 pos=(0.0, 0.9, 1.0) proof=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"]
+OK eight real distinct grooves and no ninth
+THRONE_ROOM 0 0 pos=(0.0, 0.9, 1.0) hp=120.0 ordered=false
+THRONE_PROGRESS 0 room=0 pos=(0.0, 0.9, 1.0) hp=120.0 cycle=0
+THRONE_ROOM 98 1 pos=(0.0, 0.901, -6.088336) hp=120.0 ordered=false
+THRONE_ROOM 695 2 pos=(0.0, 0.901, -31.35818) hp=98.0 ordered=false
+WARD_CYCLE 721 cycle=0 center=(0.0, 0.0, -31.3) hp=64.0 playerHP=98.0
+OK strict live/cold Stone Wings entry exactly64
+OK actual live phase transition durably earned before crown
+THRONE_LIVE_WINGS_CP ticks=721 hp=64.0 distance=33.4248561859131 errors=0
+
+Throne-crown-cold stdout/stderr SHA-256: 3177e06d8c257c06d83c20eb285a17591ce705ac0f97324f331416f10400a8c5
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK all eight real acknowledged owners unlock throne
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_13-05-25.jsonl
+OK real throne route from title
+THRONE_ENTRY rooms=2 pos=(0.0, 0.9, -22.0) proof=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"]
+OK eight real distinct grooves and no ninth
+OK genuine cold Wings checkpoint
+THRONE_ROOM 0 2 pos=(0.0, 0.9, -22.0) hp=120.0 ordered=false
+THRONE_PROGRESS 0 room=2 pos=(0.0, 0.9, -22.0) hp=120.0 cycle=0
+WARD_CYCLE 103 cycle=0 center=(0.0, 0.0, -31.3) hp=64.0 playerHP=120.0
+OK strict live/cold Stone Wings entry exactly64
+WARD_FROZEN 140 count=1
+WARD_OUTSIDE 164 count=1
+WARD_OUTSIDE 181 count=2
+OK actual physical K against still-closed wing
+WARD_CYCLE 366 cycle=1 center=(3.1, 0.0, -32.6) hp=64.0 playerHP=114.0
+OK sealed wing strikes and bypass do not reduce shared HP or settle crown
+WARD_FROZEN 404 count=2
+WARD_OUTSIDE 428 count=3
+WARD_OPEN 438 walked=3.2816492045531 suspended=2
+OK one local physically walked pocket opens window, no global stop
+WARD_OUTSIDE 445 count=4
+WARD_REAL_HP 459 cycle=1 hp=36.0
+WARD_CYCLE 576 cycle=2 center=(-3.1, 0.0, -32.6) hp=36.0 playerHP=114.0
+WARD_FROZEN 614 count=3
+WARD_OUTSIDE 638 count=5
+WARD_OPEN 650 walked=1.61514989100397 suspended=3
+OK one local physically walked pocket opens window, no global stop
+WARD_OUTSIDE 655 count=6
+WARD_REAL_HP 671 cycle=2 hp=8.0
+WARD_FINAL_REAL_HP 725 cycle=2 hp=0.0
+THRONE_ROOM 725 3 pos=(-0.412358, 0.901, -34.7041) hp=114.0 ordered=false
+OK actual final hit gives crown only, no automatic order/ending
+OK real local pocket vs live outside impacts, more than one physical opened damage window
+THRONE_CROWN_CP 725 distance=29.579068213352 openings=[438, 650] damage_windows=[1, 2]

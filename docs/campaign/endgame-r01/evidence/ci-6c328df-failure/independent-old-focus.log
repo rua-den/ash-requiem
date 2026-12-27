@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-27_09-51-42.jsonl
+PLAYTEST_LOG user://playtest_logs/session_2026-12-27_09-51-43_2.jsonl
+PLAYTEST_LOG user://playtest_logs/session_2026-12-27_09-51-45_3.jsonl
+PLAYTEST_LOG user://playtest_logs/session_2026-12-27_09-51-45_4.jsonl
+DIAG before S focus=RETRY expected_entry=[&"veyr_02", 0, 120.0, 0, &"ronin", [&"katana"], false, []] cp=CP1 sealI=false bytes=27fc8d93ec9a571517eac55f0b7bf7e815b40f6b2aeb2d4b682784ca78f8b44a
+DIAG after S focus=MAIN MENU
+FAIL Map II defeat retries the Map II entry with fresh health and zero stage kills
+DIAG old Enter actual scene=res://game/ui/main_menu.tscn focus=TUTORIAL bytes=27fc8d93ec9a571517eac55f0b7bf7e815b40f6b2aeb2d4b682784ca78f8b44a
+DIAG return focus=CAMPAIGN
+DIAG chooser focus=CONTINUE
+PLAYTEST_LOG user://playtest_logs/session_2026-12-27_09-51-46_5.jsonl
+DIAG reopened snapshot=[&"veyr_02", 0, 120.0, 0, &"ronin", [&"katana"], false, []] cp=CP1 profile_unchanged=true
+DIAG fresh Enter focus=RETRY
+PLAYTEST_LOG user://playtest_logs/session_2026-12-27_09-51-47_6.jsonl
+DIAG corrected Retry snapshot=[&"veyr_02", 0, 120.0, 0, &"ronin", [&"katana"], false, []] cp=CP1 profile_unchanged=true
+VEYR_CAMPAIGN_SMOKE checks=149 failures=1 ["Map II defeat retries the Map II entry with fresh health and zero stage kills"]

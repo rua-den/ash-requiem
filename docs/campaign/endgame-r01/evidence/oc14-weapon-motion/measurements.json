@@ -1,0 +1,1770 @@
+{
+  "base_runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+  "bow_repair_runtime": "ec908f642805d7bb88a930cbf762df8f661bcad8",
+  "engine": "Godot 4.8 official, Linux X11 Compatibility llvmpipe, fixed 60 simulation ticks/s with sparse real frame draws; not real-time video or performance benchmark",
+  "entry": "actual ordinary F5/Enter Lab/Kane/loadout in fresh isolated test config, physical keys, no damage/position/target injection",
+  "runs": {
+    "weapons-native-2d3/bow": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Jupiter",
+      "native_raw_count": 31,
+      "native_png_sha256": {
+        "actual-foe-active.png": "38adbd10f0b61a8eef08b3af60b01ecd4ea2b3e8b37f16a77c38b5697048d596",
+        "actual-foe-contact.png": "44f3e839d95adb2f62a481a47f3590d40d92dcd005990cd9d5f013a351816480",
+        "actual-foe-startup.png": "2a90bba73e6bf55876c3e153681bfb93fccbd117e7518d162e7df63c13be286c",
+        "actual-foe-visible-ribbon.png": "72cf6b326e7b6d2c7d341109ca7b94577895265148e0fc14ac419b1b9ab74cfa",
+        "actual-launcher-active.png": "2a60081c43a06ba61794618cabbf28bbd74bb0a42f7ab3e26ef0d38cf684b3ee",
+        "actual-launcher-contact.png": "4cc366eb441c8aa4158aef4c1ed9c38327e7587df3ca7aa749a75c18c2f679ae",
+        "actual-launcher-startup.png": "cc4a2322613dad22a493c8cfd78669a62df115a70e416d462443db4350dee8ad",
+        "air-active.png": "e94fc4e47afec3628ec5d45ddeb80ea76e70019028cf38f821c33710c9e38555",
+        "air-contact.png": "e583b3be5a1dfa9a788991b78abc27db52083f878f8723655709aa1e2373f251",
+        "air-startup.png": "67672bf314c2678be0d745f44efd3b1086a44d9bead9c129a19ed75a0997b4e1",
+        "dash-follow-active.png": "d9ddcac755f74d035983012476d65e066194286498d80ca4e22c2740c5c2a740",
+        "dash-follow-contact.png": "442b36a82ab70d37a9b2297d1e95acc1d63d38a6942c364f07f7b31e6771c519",
+        "dash-follow-startup.png": "efe82a3a28b4a3946d4774e1f793a6b8fcb65299f27bac16eea0b22828f389e0",
+        "dodge.png": "25094fa9e6284209461abfd99c72b80996012273f71e8cb159a50b6bbd3a5b3f",
+        "heavy-active.png": "1f547e9e2bad668ba512ddf18c14d5f3e5757325ae79660d5f357a753a285435",
+        "heavy-contact.png": "62680c90b3a2ae83cff564535ca1eac96444891ae312d1d72aaf22d808803d95",
+        "heavy-startup.png": "11111c1cc6b20d050d5a7b627b7f4c1622ff883a1bc29ce08fe93d1d6916a5ed",
+        "idle.png": "d1f21d41cf7f5a8271fe67c93022ddc41e88bfb242efdea0628b776d5209ea9b",
+        "left-camera-active.png": "58d8af0a8307f5d3592e3e560e4f0f9f2c206f41039179d33d45fcf4af21d287",
+        "left-camera-contact.png": "3384155454725d2963c78718669cda1cf66d9d504b556e974c2874776bbaf4dc",
+        "left-camera-startup.png": "0a89bf15ac113811d3d6c517d042a29e827301ef39d27ea96bce9a6b263f1485",
+        "north-camera-active.png": "2ef022de5b4d8e0f00226cf715045f1d99495b26bde303d719000897bf8e84d9",
+        "north-camera-contact.png": "4fdd0f356dc3732fdbd2ec8a5beec9fc5124445e3d79e9fd564554bb79818ed5",
+        "north-camera-startup.png": "e31797d1183c2dcd69c85062f82a5f19fbe135cbe61d2315816dd6237b57b123",
+        "north-camera-visible-ribbon.png": "0c6689436a6cb3cd92766dcd38afe6da218d3e3ffc2079d8cec2bb0015012c06",
+        "right-camera-active.png": "b0bb596b770accc90c753416b44355c7cf58005419827db708b8853e4467bc55",
+        "right-camera-contact.png": "3361659920033f261d45657bca3237145df18fca87da4620145a8f2df6b83727",
+        "right-camera-startup.png": "45893ad88fbccb8c9e9aeee703fb8da0e838a35ca031cb920d83e6e83645819c",
+        "south-camera-active.png": "509f58f0258d2b4d49c267e661bd3c843f91126d7690ab333c91d1d3abc0e7a5",
+        "south-camera-contact.png": "76bff028047a05f0fe9b87a316b8424d6b10b17e8a39448a0a4412015b5228c2",
+        "south-camera-startup.png": "aa9af07ccc3c1c6158f0dc3419976b6618fc338ce38e1e0e4046de758fc22a67"
+      },
+      "observed_contact_signal": 5,
+      "positive_hit_dealt_count": 5,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 20,
+          "min": 0.15415541827679,
+          "median": 0.420004263520245,
+          "max": 0.93443703651428
+        },
+        "newest_tip_gap": {
+          "n": 20,
+          "min": 7.45058e-09,
+          "median": 0.012229457031934999,
+          "max": 0.11543246358633
+        },
+        "palm_gap": {
+          "n": 20,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "bow_tip_gap": {
+          "n": 20,
+          "min": 0.18957111239433,
+          "median": 0.44366057217121,
+          "max": 0.98375427722931
+        },
+        "bow_base_gap": {
+          "n": 20,
+          "min": 0.29680141806602,
+          "median": 0.32371896505356,
+          "max": 1.24112665653229
+        },
+        "ribbon_samples": {
+          "n": 20,
+          "min": 1.0,
+          "median": 1.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 20,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 15.0
+        },
+        "firing": {
+          "n": 20,
+          "min": 1.0,
+          "median": 5.0,
+          "max": 10.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "north-camera",
+          "instances": [
+            [
+              "bow_light",
+              1
+            ]
+          ],
+          "active_samples": 2,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "right-camera",
+          "instances": [
+            [
+              "bow_light",
+              2
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "south-camera",
+          "instances": [
+            [
+              "bow_light",
+              3
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "left-camera",
+          "instances": [
+            [
+              "bow_light",
+              4
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "heavy",
+          "instances": [
+            [
+              "bow_heavy_draw",
+              5
+            ],
+            [
+              "bow_heavy_2",
+              6
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "dash-follow",
+          "instances": [
+            [
+              "bow_dash_attack",
+              7
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "air",
+          "instances": [
+            [
+              "air_light_1",
+              8
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "actual-foe",
+          "instances": [
+            [
+              "bow_light",
+              9
+            ]
+          ],
+          "active_samples": 2,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "actual-launcher",
+          "instances": [
+            [
+              "launcher",
+              10
+            ]
+          ],
+          "active_samples": 11,
+          "contacts": 1,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-cardinal-2d3/katana": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Vesper",
+      "native_raw_count": 26,
+      "native_png_sha256": {
+        "actual-foe-active.png": "75fcf400c7fe793439181ba3e57fd424ebc7463405d4d6c255fc4ea7cd3f5b67",
+        "actual-foe-contact.png": "c844c8431144cb21f1d530b2bb2d52211fc60917a6a2d7bb8e82a5a79e4e6f46",
+        "actual-foe-startup.png": "de3d841d0bbb59a2dde810ab1344a9c52234d8d28f930fa4d55c414b7acda9f6",
+        "actual-launcher-active.png": "478dd9205be4c49b4c0e1ad0e327cdb15c4af1ab9db41b125496a2ba82280010",
+        "actual-launcher-contact.png": "6c4a3b9cf98ec10d1eaa2f470f95d41d40fe901bb06ebf70f85a6066b5ee11d6",
+        "actual-launcher-startup.png": "04e991bef3bd2c5cf184be86104baa6e1a3a9b091f8ffa6efed1d446422a8047",
+        "air-active.png": "03a22c1a960b7c252267bb8fe9e677eacedaf887d9a8cf9d33c1c3714f6a1f91",
+        "air-contact.png": "c8fb84286f31468a3a0fd56ba411dd3dcfe4b0bbec440bd2d293f27e9b83b26f",
+        "air-startup.png": "2dab625896fce21ab5c71e4dc84518b9a995a7cf45e38445e3b348a501114ba9",
+        "dash-follow-active.png": "6f8a6df6ed9aef76d76415896d36dc5eea67bc15df0d377d162b8f9cbad52060",
+        "dash-follow-contact.png": "e68db68d1adf5f4ec3917e31b05876ed5886249739b8150a467b4e345837e3b5",
+        "dash-follow-startup.png": "73b403235a303afa885cb39f1047cdf5363939310006dfce70a52fbabdf7587b",
+        "dodge.png": "a740dc3c0684164a95e1b79b27f1d02184a0d2128d86bdd95c6a801d0b562a4c",
+        "heavy-active.png": "baa4cd131506931497bee3ed3f0cc3701559ed2d1349da5ea986cbc1fa4c4a38",
+        "heavy-contact.png": "309e1d3941a9fbea301a078a703b2c1db5054ce8e217cb437f6fb33b97e12bf3",
+        "heavy-startup.png": "9c8c48a9ab0f049a29cf9825828ceef94881eef45a3b50fc7727ecbb409ab24c",
+        "idle.png": "0daceb4b9c35b440bdf6219963837760a92b52c464ffd92d783986c334a0e332",
+        "left-camera-active.png": "a5e00039646b6123392b1dcc415140c899a57c0b715db1b306f1dba7692d6a5e",
+        "left-camera-contact.png": "75b87851ee7751f7937903e9bbdd1b5301b73ba54fcb292cf301da09d09f62a4",
+        "left-camera-startup.png": "9844b707e0929eff041ff76b68f5385f3aa160736a192b9a1c6069f911100a0b",
+        "north-camera-active.png": "98e4f59c646845ec6ceb3705e87cd030e0f97ab26ba215aeaeaa9dd785be03f6",
+        "north-camera-contact.png": "f2fe39c225b5c1a21ea3c3625d37de954868907397e2d30e6aa9fd2728b16ece",
+        "north-camera-startup.png": "e841cc887b187dad3af23c4ea33ca5c783cdea1511c2ed6952f0640f6a7a7bf9",
+        "south-camera-active.png": "ab77b30a8a96445efbfa1a4c0494e7aa335c003a3f4d8bd9797568797bdd6db2",
+        "south-camera-contact.png": "475fdaf27e747b5a86380fc504a6067cb4dcc3384f9611aafe2fea8f8f38973f",
+        "south-camera-startup.png": "5b6928638a1485ee8fb73fedfb1e119761a36d45209bb8d7dafe281f847ae559"
+      },
+      "observed_contact_signal": 2,
+      "positive_hit_dealt_count": 2,
+      "observer_errors": 1,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 16,
+          "min": 4.7683716e-07,
+          "median": 4.86030245e-07,
+          "max": 6.7697863e-07
+        },
+        "newest_tip_gap": {
+          "n": 16,
+          "min": 1.1920929e-07,
+          "median": 0.556879967451095,
+          "max": 1.16899442672729
+        },
+        "palm_gap": {
+          "n": 16,
+          "min": 2.980232e-08,
+          "median": 1.6858739e-07,
+          "max": 9.6294252e-07
+        },
+        "ribbon_samples": {
+          "n": 16,
+          "min": 1.0,
+          "median": 2.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 16,
+          "min": 0.0,
+          "median": 15.0,
+          "max": 30.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "north-camera",
+          "instances": [
+            [
+              "light_opener",
+              1
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "right-camera",
+          "instances": [],
+          "active_samples": 0,
+          "contacts": 0,
+          "native": 0
+        },
+        {
+          "name": "south-camera",
+          "instances": [
+            [
+              "light_opener",
+              2
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "left-camera",
+          "instances": [
+            [
+              "light_opener",
+              3
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "heavy",
+          "instances": [
+            [
+              "heavy_neutral",
+              4
+            ]
+          ],
+          "active_samples": 6,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "dash-follow",
+          "instances": [
+            [
+              "dash_attack",
+              5
+            ]
+          ],
+          "active_samples": 18,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "air",
+          "instances": [
+            [
+              "air_light_1",
+              6
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "actual-foe",
+          "instances": [
+            [
+              "light_opener",
+              7
+            ]
+          ],
+          "active_samples": 8,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "actual-launcher",
+          "instances": [
+            [
+              "launcher",
+              8
+            ]
+          ],
+          "active_samples": 11,
+          "contacts": 1,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-cardinal-2d3/gauntlets": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Moon",
+      "native_raw_count": 29,
+      "native_png_sha256": {
+        "actual-foe-active.png": "0230858040477d7d5dd355039b439957c8502473e56b7f1ac3b3b08e5c8596ee",
+        "actual-foe-contact.png": "5f094af9e0a77046b56cb58a18ae1cd3beecf94338781b4eb762714ca32d4e14",
+        "actual-foe-startup.png": "912984a74ca44eafb6b65461fc0aa314bb51cdb32993dd967dfde3dca0100649",
+        "actual-launcher-active.png": "61d30c130a33c0bdb0892c88598f478ca8ab431000f0a118ef7d11de9ca22644",
+        "actual-launcher-contact.png": "22ad5809db0700d7479b136a5db0ce22f84cf30aa8386c10ca221bcf0508c423",
+        "actual-launcher-startup.png": "37505e83b042e4b619d26aaf8a09ad009ce1c4c160de6fe65f2c79213a9c1884",
+        "air-active.png": "aaa26dc93fe085cbe1aae20523cc69f6ff039e47014a059ff46da6a1d3d9c65f",
+        "air-contact.png": "353fe88d95fecca8dcb02e8d3e995944134a61a8eeb85e6d19baeb2f4ad441ad",
+        "air-startup.png": "ea85e81d44719c90c2a9b887268e9ae35f0c0c0c7f920e444d317f29a155b354",
+        "dash-follow-active.png": "269ddcda2674f540b1f9321c803d4855577908c25814ee820f887f15ea2faef3",
+        "dash-follow-contact.png": "c6daa2deacb399967bce034b4c6d065fc68bf7dc937e8e24780e5b7bc577cebf",
+        "dash-follow-startup.png": "ac300867fcbcd955a8dff0250ea3114f0a1aef1754c9bd1c1aa5d3d4b4b1bdb6",
+        "dodge.png": "f289423a8529ffe83a30bf9a355b5db3a15c87bccff5edaa787281995370e76d",
+        "heavy-active.png": "901fb097a7f55443c187cabb4c6b814193bf5ec048d0d271f66a81cce02975cb",
+        "heavy-contact.png": "51516d32d5d600febaebb58fa8eb123200cd71867a29e0473bb4ba5ad817027b",
+        "heavy-startup.png": "b2c17d60bb4e727df53388fe82239f16932c116d0d14e7533497c07f418817fe",
+        "idle.png": "9444362633eee771300e4edbda80b173cbf806518f712339f67cb259c2c0f5a0",
+        "left-camera-active.png": "3ff817719394eacda26e18214f6b42fb5d93e6af1ad23fcc9c39d80de97b4076",
+        "left-camera-contact.png": "ae062163cb47a2c16048b83b51d64105098c5e24b63b064773cb46c07c9525e4",
+        "left-camera-startup.png": "850b371d5d3d6c625e34a32fe08b11cbb664b75b5964f009a92a2cbd24b5a521",
+        "north-camera-active.png": "b387dd8598a6a10f4591ed8ea5b17e3bd57e1d57ba2345ea7540c2a2ad6220e3",
+        "north-camera-contact.png": "d09b8a5f76c7867a61eb3d21d177d1d642290851f680cc8ffb51a1e794ac6b8c",
+        "north-camera-startup.png": "a16b5c9c6a3e12ec704ad4473b0fd4d5a9329a3b0f9277f60184a642c9083820",
+        "right-camera-active.png": "bbe70a769d318a22d64c51ad2042ae255a7b39ac52be2e30748b72df39e6afa3",
+        "right-camera-contact.png": "aca45d9b99ed448122eb8939b2caedf614f218dc93c50cc57207c75f153ede45",
+        "right-camera-startup.png": "ab354be1d1247732f8262a3fec40b79bcf76ac248f1abaf470b21d44433a5245",
+        "south-camera-active.png": "7ff85fed3f751584794adc94eac524b420b8525faba97a0669e4be99618234a7",
+        "south-camera-contact.png": "c84c0281fb3705fec4ca4512d269cbfb8bd9cc55429b1671783a9b87872c5472",
+        "south-camera-startup.png": "104e18b40aea473de852f03f63c64b83ddf0f957e2d47d5a77a7324433ee43ee"
+      },
+      "observed_contact_signal": 2,
+      "positive_hit_dealt_count": 2,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 18,
+          "min": 0.02159998379648,
+          "median": 0.021600634790955,
+          "max": 0.02160081081092
+        },
+        "newest_tip_gap": {
+          "n": 18,
+          "min": 0.0,
+          "median": 0.02628522273153,
+          "max": 1.29809141159058
+        },
+        "palm_gap": {
+          "n": 18,
+          "min": 0.03955431655049,
+          "median": 0.039554957300425006,
+          "max": 0.03955530747771
+        },
+        "ribbon_samples": {
+          "n": 18,
+          "min": 1.0,
+          "median": 2.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 18,
+          "min": 0.0,
+          "median": 9.0,
+          "max": 30.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "north-camera",
+          "instances": [
+            [
+              "gauntlets_light_1",
+              1
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "right-camera",
+          "instances": [
+            [
+              "gauntlets_light_1",
+              2
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "south-camera",
+          "instances": [
+            [
+              "gauntlets_light_1",
+              3
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "left-camera",
+          "instances": [
+            [
+              "gauntlets_light_1",
+              4
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "heavy",
+          "instances": [
+            [
+              "gauntlets_heavy_charge",
+              5
+            ],
+            [
+              "gauntlets_heavy_rise_2",
+              6
+            ]
+          ],
+          "active_samples": 9,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "dash-follow",
+          "instances": [
+            [
+              "gauntlets_dash_attack",
+              7
+            ]
+          ],
+          "active_samples": 13,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "air",
+          "instances": [
+            [
+              "air_light_1",
+              8
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "actual-foe",
+          "instances": [
+            [
+              "gauntlets_light_1",
+              9
+            ]
+          ],
+          "active_samples": 7,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "actual-launcher",
+          "instances": [
+            [
+              "launcher",
+              10
+            ]
+          ],
+          "active_samples": 11,
+          "contacts": 1,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-cardinal-2d3/twin_blades": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Ember & Rime",
+      "native_raw_count": 26,
+      "native_png_sha256": {
+        "actual-foe-active.png": "6356aae2608280498701b5b53b34b77ba705ee272bee6159101946063285759b",
+        "actual-foe-contact.png": "8ce81896214a0f4e451a7d56c764dca361f09570fabba8e387f1621f3e08d213",
+        "actual-foe-startup.png": "a567a2a644ccd235c1e354432b7ab2178a04251757d0dd555f8c579f5f738f13",
+        "actual-launcher-active.png": "882a44380d136b3c6caed150054c2a0263508c94b6d28939b25ebedb3f2d5e09",
+        "actual-launcher-contact.png": "34d9011ebedd245cb6746020cee8cafe39f23817c9367029159e1c72d22f8cb3",
+        "actual-launcher-startup.png": "8403018c93f96e93d30993d8d9a781c8948392b0269f9da8ff70f60df209ec3b",
+        "air-active.png": "10b2347f40e295a96cc94fc65159804c33b113e4eacf991d70b679e502787987",
+        "air-contact.png": "ff2023e5323ecbfec3c1b4b0c1603a6fa84632452ba5c92379f0e4dbb554d3d5",
+        "air-startup.png": "ec55f6315c582de299c099a5bb6b6adf33efbb8e7b28258af3ed229b73450e16",
+        "dash-follow-active.png": "5c9e91c99574203fa6e77e15ca329c1ff30d2c5777cbbfbfc6a95761dc14d3f1",
+        "dash-follow-contact.png": "35f719dee96ae4356538f1a41f0d886b4336079659e8ce36fb7d3b661e93b181",
+        "dash-follow-startup.png": "88027baa44f3ab20fe971bb0ff0563ba85162e382260592d6fec8fc980265732",
+        "dodge.png": "01c33cc78f0e6406f661f9b4da3ec14d8b646bbd3977ee3990f6ddd0b6035132",
+        "heavy-active.png": "fd248ec54347e7b840afa0cf6b195f412f05e37e26c2b4433534e9e8fddbe95e",
+        "heavy-contact.png": "10af32bd087067f630f77b6a96f1ae9aeb778d08bda2d56f23adcdaf70fdcfbf",
+        "heavy-startup.png": "81b4da156fe6d6d92851cfb00eddaa1283cdb68cfc0f3107d407688db7bb49a0",
+        "idle.png": "edbb6bbef24bc9b11198c9bb3ffdaab06b28f444ae51c0efdc8689d2b6e9d0f0",
+        "left-camera-active.png": "b87c51fe52b4574baa9306e2444137fdb599ee8a270bf4ae2d739e06334c20d3",
+        "left-camera-contact.png": "48a3dd78fff4b17c4d51e43043fcd1af7f016aa850010693f03fc4fdb514faef",
+        "left-camera-startup.png": "e2ffabaf7406e7dd63d1c1579e6f07d51d7641eda81ae562bfad7c62f257f1e0",
+        "north-camera-active.png": "cb471b0760bb17bb00e712423e47e100e20fbab1bafde23620f6970bc271722f",
+        "north-camera-contact.png": "04e45f8b2d1caa1fadfb291aa044e290a86139373250f068c52cbe236fe919a3",
+        "north-camera-startup.png": "6ee7c4ed0a583e65760bdea6c6de159fb23b1de589b9d40bcbcd178d33cdd94a",
+        "south-camera-active.png": "2b0877ab465abc3cd2f587aa8859c50c58bbddc1f09751b56b43c267eefd3d31",
+        "south-camera-contact.png": "c1cdf38f9173d5293104393e0266e93a84c3ab80851dfdae14b3c9a109d30dd1",
+        "south-camera-startup.png": "42ca25d138890b12280c7d81fd7dd2bfde8f8b606130776e37f59e050c260ed4"
+      },
+      "observed_contact_signal": 3,
+      "positive_hit_dealt_count": 13,
+      "observer_errors": 1,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 16,
+          "min": 0.000152196415,
+          "median": 0.00015231104044,
+          "max": 0.00015243679809
+        },
+        "newest_tip_gap": {
+          "n": 16,
+          "min": 0.00116852542851,
+          "median": 0.6226907670497901,
+          "max": 1.33270645141602
+        },
+        "palm_gap": {
+          "n": 16,
+          "min": 0.03955459222198,
+          "median": 0.03955482318997,
+          "max": 0.03955524414778
+        },
+        "ribbon_samples": {
+          "n": 16,
+          "min": 1.0,
+          "median": 2.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 16,
+          "min": 0.0,
+          "median": 15.0,
+          "max": 45.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "north-camera",
+          "instances": [
+            [
+              "twin_blades_light_1",
+              1
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "right-camera",
+          "instances": [],
+          "active_samples": 0,
+          "contacts": 0,
+          "native": 0
+        },
+        {
+          "name": "south-camera",
+          "instances": [
+            [
+              "twin_blades_light_1",
+              3
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "left-camera",
+          "instances": [
+            [
+              "twin_blades_light_1",
+              4
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "heavy",
+          "instances": [
+            [
+              "twin_blades_heavy_orbit",
+              5
+            ]
+          ],
+          "active_samples": 42,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "dash-follow",
+          "instances": [
+            [
+              "twin_blades_dash_attack",
+              6
+            ]
+          ],
+          "active_samples": 15,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "air",
+          "instances": [
+            [
+              "air_light_1",
+              7
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "actual-foe",
+          "instances": [
+            [
+              "twin_blades_light_1",
+              8
+            ]
+          ],
+          "active_samples": 7,
+          "contacts": 2,
+          "native": 3
+        },
+        {
+          "name": "actual-launcher",
+          "instances": [
+            [
+              "launcher",
+              9
+            ]
+          ],
+          "active_samples": 11,
+          "contacts": 1,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-cardinal-2d3/chain_whip": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Mars",
+      "native_raw_count": 23,
+      "native_png_sha256": {
+        "actual-foe-active.png": "a028089c738c80fdc9d18d68bfeda7d6fdaf06aea727793749c33989a9545095",
+        "actual-foe-contact.png": "fe98a3cd97c80619d10e784b55a3744308f7d17e1fca7baf39ab6aff7e60b335",
+        "actual-foe-startup.png": "3ec29abe676000f712d0159d65acaaacaa667586b519ad46a4b0d41a77eaedd3",
+        "actual-launcher-active.png": "8b8cf83dbd3c0a3b58fb30dd33aaf921382a3cbbef083a920d096ed27d632959",
+        "actual-launcher-contact.png": "c2230cb05e3a0c8bbe08099ebc26679e3cc6633be7b432b625b0d2aa098995fd",
+        "actual-launcher-startup.png": "874628be69c57067ed7add6a3c13cf412ccb230a724ec5304c47fa42b5a0edf3",
+        "air-active.png": "007ca56eddd5c88bc6c402beb778bab5a8af2186fdb4e2dc307ca34ae783a24b",
+        "air-contact.png": "8c9c699f18354dd17f3b6e351bfe5ac80f9e41f0238aa29582df6d29d81caf59",
+        "air-startup.png": "ac42cf17ee6395b4371952037ebde361a8ca46eabdf436100cb3f2ebc088d5bb",
+        "dash-follow-active.png": "7eaec02d1f95f60abb13ef5115c93ccca138616874523d828489d06bc27589e2",
+        "dash-follow-contact.png": "31ca0c35a57533af77ddf38be1b5c76e6182405eb3e9d59f292acf925c43bb3f",
+        "dash-follow-startup.png": "33a5ddba44d013b2f26fb0c713e75cecb30ced7f8d4187829c3a93b73b017ac9",
+        "dodge.png": "010c2a980717346330231cb5bfb277a221f2193188826da60a1f5333724b91cb",
+        "heavy-active.png": "5fb06764e0ee5d303c8beb0d053a10ae0ed7ea18f294f1995f8858f508955917",
+        "heavy-contact.png": "50d8d97700fee613c1177aae745e404f0e53dcefee707e218c39ff98c9c4e85e",
+        "heavy-startup.png": "d29d077207e16a733887d71f19b02f3988f1fac498ffbce777a88292142b431b",
+        "idle.png": "83ae28d261ca7a8180879806d467501e9f14cfe64d654681561b7189cd93f6ad",
+        "north-camera-active.png": "e075b64a6fb069d7b834e2611d8b190358356dae05583cf53022d011ed487662",
+        "north-camera-contact.png": "c30d98f5d78822feab4055cea92ed8138084a398f28af114e9e886d1bca709e2",
+        "north-camera-startup.png": "6bcdba59d2ab004de698abb273ff296b03a7f3b7566608091d43d9c60d27d858",
+        "south-camera-active.png": "54662b64aaab91ccd71ff14128db08a47389f09b704d6a32d88ea017469b227e",
+        "south-camera-contact.png": "4893fb6479c6e0aed92f245bba41c987438017c16811a0ab3020190a78629466",
+        "south-camera-startup.png": "cfd6d0c8719e00380929fbd4ef5508402b501d2dedd3513a12c86ad446840fe4"
+      },
+      "observed_contact_signal": 2,
+      "positive_hit_dealt_count": 2,
+      "observer_errors": 2,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 14,
+          "min": 0.01062241848558,
+          "median": 0.018129364587370002,
+          "max": 0.10909190773964
+        },
+        "newest_tip_gap": {
+          "n": 14,
+          "min": 0.0,
+          "median": 0.247344590723515,
+          "max": 1.12972664833069
+        },
+        "palm_gap": {
+          "n": 14,
+          "min": 0.0,
+          "median": 1.4901161e-07,
+          "max": 6.1076588e-07
+        },
+        "ribbon_samples": {
+          "n": 14,
+          "min": 1.0,
+          "median": 2.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 14,
+          "min": 0.0,
+          "median": 30.0,
+          "max": 35.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "north-camera",
+          "instances": [
+            [
+              "chain_whip_light_1",
+              1
+            ]
+          ],
+          "active_samples": 6,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "right-camera",
+          "instances": [],
+          "active_samples": 0,
+          "contacts": 0,
+          "native": 0
+        },
+        {
+          "name": "south-camera",
+          "instances": [
+            [
+              "chain_whip_light_1",
+              3
+            ]
+          ],
+          "active_samples": 6,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "left-camera",
+          "instances": [],
+          "active_samples": 0,
+          "contacts": 0,
+          "native": 0
+        },
+        {
+          "name": "heavy",
+          "instances": [
+            [
+              "chain_whip_grapple",
+              4
+            ]
+          ],
+          "active_samples": 9,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "dash-follow",
+          "instances": [
+            [
+              "chain_whip_dash_attack",
+              5
+            ]
+          ],
+          "active_samples": 15,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "air",
+          "instances": [
+            [
+              "air_light_1",
+              6
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "actual-foe",
+          "instances": [
+            [
+              "chain_whip_light_1",
+              7
+            ]
+          ],
+          "active_samples": 9,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "actual-launcher",
+          "instances": [
+            [
+              "launcher",
+              8
+            ]
+          ],
+          "active_samples": 11,
+          "contacts": 1,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-missing-right-2d3/katana": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Vesper",
+      "native_raw_count": 4,
+      "native_png_sha256": {
+        "idle.png": "226a6e39508ed62008abd7f40e856a3fc92fd96ab33eaed4fe2965197b78d94b",
+        "right-fresh-active.png": "53f9d78c69685e31a8a9e3a371930bf055ca173afe5cc546738a2c8bbb95e74b",
+        "right-fresh-contact.png": "5e1dd7acc6909e6fd3749c39fbf38634ebe5570d67effadbb97ef65fcbbf6921",
+        "right-fresh-startup.png": "a56056eb3e1054e1669912c9f44e866ea5b8b37cbb3b5acd150eaee00162dcae"
+      },
+      "observed_contact_signal": 0,
+      "positive_hit_dealt_count": 0,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 2,
+          "min": 4.9151248e-07,
+          "median": 5.1397714e-07,
+          "max": 5.364418e-07
+        },
+        "newest_tip_gap": {
+          "n": 2,
+          "min": 0.5568842291832,
+          "median": 0.8629394471645351,
+          "max": 1.16899466514587
+        },
+        "palm_gap": {
+          "n": 2,
+          "min": 1.6858739e-07,
+          "median": 1.6858739e-07,
+          "max": 1.6858739e-07
+        },
+        "ribbon_samples": {
+          "n": 2,
+          "min": 1.0,
+          "median": 1.5,
+          "max": 2.0
+        },
+        "real_hit_samples": {
+          "n": 2,
+          "min": 15.0,
+          "median": 15.0,
+          "max": 15.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "right-fresh",
+          "instances": [
+            [
+              "light_opener",
+              1
+            ]
+          ],
+          "active_samples": 5,
+          "contacts": 0,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-missing-right-2d3/twin_blades": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Ember & Rime",
+      "native_raw_count": 4,
+      "native_png_sha256": {
+        "idle.png": "8bd168fa8f046a277d0e88df58cc311e738deab78bb54f2f2f5c0f5be7c0d12b",
+        "right-fresh-active.png": "3de87baf2397fe70f93a06ff5d138c5fef2bde125a4d86a80f12a40aa12f0d41",
+        "right-fresh-contact.png": "18307c0af27f55470cc7e22db7555e75dd78e4be9564d86c5671cea08d7837d8",
+        "right-fresh-startup.png": "e48bf83d07cb2fc4dd3e2755c8f06d0d527099d936540438d7cb1b7f43e7fed1"
+      },
+      "observed_contact_signal": 0,
+      "positive_hit_dealt_count": 0,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 2,
+          "min": 0.00015236066247,
+          "median": 0.000152405256815,
+          "max": 0.00015244985116
+        },
+        "newest_tip_gap": {
+          "n": 2,
+          "min": 0.62269121408463,
+          "median": 0.9776985943317451,
+          "max": 1.33270597457886
+        },
+        "palm_gap": {
+          "n": 2,
+          "min": 0.03955455869436,
+          "median": 0.03955485112965,
+          "max": 0.03955514356494
+        },
+        "ribbon_samples": {
+          "n": 2,
+          "min": 1.0,
+          "median": 1.5,
+          "max": 2.0
+        },
+        "real_hit_samples": {
+          "n": 2,
+          "min": 15.0,
+          "median": 15.0,
+          "max": 15.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "right-fresh",
+          "instances": [
+            [
+              "twin_blades_light_1",
+              1
+            ]
+          ],
+          "active_samples": 4,
+          "contacts": 0,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-missing-right-2d3/chain_whip": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Mars",
+      "native_raw_count": 4,
+      "native_png_sha256": {
+        "idle.png": "46d329259570275edb92727a771ed71252ab6cb8f5c378b43e3e0da97fdf8eb9",
+        "right-fresh-active.png": "547137aedcd374d2b91ea0804b79c160ed27257067dbdf7ead396a9e963c0c35",
+        "right-fresh-contact.png": "24342b2b165fa158079ccc835a77467c9e8351225f3bc4406a0d267e28860fb5",
+        "right-fresh-startup.png": "ae4313993743cdc100a554c1cec6eddc760b944171e7f106e640ac1a02128f28"
+      },
+      "observed_contact_signal": 0,
+      "positive_hit_dealt_count": 0,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 2,
+          "min": 0.01133543998003,
+          "median": 0.014732492156325,
+          "max": 0.01812954433262
+        },
+        "newest_tip_gap": {
+          "n": 2,
+          "min": 0.25189250707626,
+          "median": 0.267933413386345,
+          "max": 0.28397431969643
+        },
+        "palm_gap": {
+          "n": 2,
+          "min": 2.3841858e-07,
+          "median": 3.59483295e-07,
+          "max": 4.8054801e-07
+        },
+        "ribbon_samples": {
+          "n": 2,
+          "min": 1.0,
+          "median": 1.5,
+          "max": 2.0
+        },
+        "real_hit_samples": {
+          "n": 2,
+          "min": 35.0,
+          "median": 35.0,
+          "max": 35.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "right-fresh",
+          "instances": [
+            [
+              "chain_whip_light_1",
+              1
+            ]
+          ],
+          "active_samples": 6,
+          "contacts": 0,
+          "native": 3
+        }
+      ]
+    },
+    "weapons-missing-left-2d3/chain_whip": {
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "weapon": "Mars",
+      "native_raw_count": 4,
+      "native_png_sha256": {
+        "idle.png": "e3579f8ed6b8c1f1edeef8c9f9463314a386434dd2f5ddf4e211c405eb975385",
+        "left-fresh-active.png": "78bb8103c3f54a9b2321ac2a87b8932c0ca7c8cde8a74606008eb30ff44cf56c",
+        "left-fresh-contact.png": "f8c367b4ee8aa407d0b8a6f22df0f00ab6f2fbe452f89fd0a4d1033c6d5d6383",
+        "left-fresh-startup.png": "4d1274fa3e4c9ca4567fcd94ff53009e0b31d1b63242e093f053f5ce0c646cb6"
+      },
+      "observed_contact_signal": 0,
+      "positive_hit_dealt_count": 0,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 2,
+          "min": 0.0118174655363,
+          "median": 0.014973357785495,
+          "max": 0.01812925003469
+        },
+        "newest_tip_gap": {
+          "n": 2,
+          "min": 0.2518906891346,
+          "median": 0.26793260872364,
+          "max": 0.28397452831268
+        },
+        "palm_gap": {
+          "n": 2,
+          "min": 4.7683716e-07,
+          "median": 4.905302000000001e-07,
+          "max": 5.0422324e-07
+        },
+        "ribbon_samples": {
+          "n": 2,
+          "min": 1.0,
+          "median": 1.5,
+          "max": 2.0
+        },
+        "real_hit_samples": {
+          "n": 2,
+          "min": 35.0,
+          "median": 35.0,
+          "max": 35.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "left-fresh",
+          "instances": [
+            [
+              "chain_whip_light_1",
+              1
+            ]
+          ],
+          "active_samples": 6,
+          "contacts": 0,
+          "native": 3
+        }
+      ]
+    },
+    "bow-fixed-ec908-720/bow": {
+      "runtime": "ec908f642805d7bb88a930cbf762df8f661bcad8",
+      "weapon": "Jupiter",
+      "native_raw_count": 31,
+      "native_png_sha256": {
+        "actual-foe-active.png": "2efd27aab06e1f799e9faf33889ff4eeba5da9ff6e5b39f3514e8c04dbe190d5",
+        "actual-foe-contact.png": "d07e71d01c949819a3f28883f0fd86e07f5de4d3de96f6f98c812986bbcae2a9",
+        "actual-foe-startup.png": "00f6fa29aeab66b9f34069bcb78fe1cd6cb8d2fdff6a99ce6dc9e6417ceaafa6",
+        "actual-foe-visible-ribbon.png": "8056ac3ed72d2a351e4626e9ef0e7e5d91571730d64abbbb3c209e96e32ee279",
+        "actual-launcher-active.png": "c87379067417fc6dbe7899b53a1a6f803b1755c9b44cae1d7c9eb39cae697b75",
+        "actual-launcher-contact.png": "58c7427c55e6541b56c2ab79691160daa91062727b603228419fd813a3e3bfaf",
+        "actual-launcher-startup.png": "49f30bc1214565dcbd930f68d5dddf4c4774df7395ee0a937313385073368848",
+        "air-active.png": "52e45b5f17c717b6dd636c91f7ca4c88ed460cd5b1624fe4d0a81588c71e88c0",
+        "air-contact.png": "e47a5f49bed2fdf218d1e935579e9f3c9f96f9dac55e0e1ef7a5f70986455bb3",
+        "air-startup.png": "a2c4ba3030de9099344ae4cc2f3e0957db8b2474eec1667c1a3d6b5de12e79a2",
+        "dash-follow-active.png": "5bff0b3cdef3c166cacb428a8ef60c30f016c0ae5620c4c0852a60e218e7d26e",
+        "dash-follow-contact.png": "21db2aec6368898fec18ad6bc3085f71cc05b7eb9e2b1c1f2e15ec73f7d05378",
+        "dash-follow-startup.png": "1e8e1fa1f55228cd4b1a1a002b35602796855f26e7929d789209d8196479fa67",
+        "dodge.png": "d9db70ffa820d0f80d0db6a730396bb7538a3e9a9d450c7f55d39b921ecac85f",
+        "heavy-active.png": "55c2e8756d00202931daaf150e8a394811734f81aa3555ae3f61fc21e951757b",
+        "heavy-contact.png": "036e9aeeeb0f2cef87ef1377a8aa1bc8351f3338713070c447bff6031042b69f",
+        "heavy-startup.png": "df1a8d673fc5992c02e96fdf3510e992611590ed0b0adcd6365db1f79abc7253",
+        "idle.png": "58724cc05fe8959161ed96b5b41d482b57b900ba8c20da869772b5eb783d36f0",
+        "left-camera-active.png": "8316b85a8e9e0d1c33c6cd32729ebd128492cf78735a8772b3c060a852ff9da6",
+        "left-camera-contact.png": "6595bff3c149bdb354883c906f3c25103cb10fdd20e6dce2a9bd6e79019ec86d",
+        "left-camera-startup.png": "abf6b23aaf0a5433485f024d7caf3bf7e04343f44db477410d265bc4a4b09bf2",
+        "north-camera-active.png": "ab3451e73f4dbd703c2d8b75db9401872eef824b5ca1351cc4ba054f5b8074cd",
+        "north-camera-contact.png": "8080f9f037a5cdc70a0ff338575f7d288d4401acbc4ef526a899aa280d91d980",
+        "north-camera-startup.png": "f2284a96f730a31e21f1fd37949c11827e83a65971f40b6761864446920326d3",
+        "north-camera-visible-ribbon.png": "f48c137e00efd2cf2ff058b241c53ba5288d984e055553ad140f587cec8f49aa",
+        "right-camera-active.png": "ef994a694f7eb46a9298b90d919e82a9411d6b6e64775062ac1006f3090b969d",
+        "right-camera-contact.png": "ad4cbadc2a34ee14cac96eeb85074fc8f1b8b66f6f93ad54324f7886536879de",
+        "right-camera-startup.png": "b6641f05d1e531d53587aa54767ff50c1cf086411d460c39fb4120cf51d96eb2",
+        "south-camera-active.png": "2574d984ecd94b517cc6cf096be8a3951522a22306c4050bbaf563d93ebfc2bc",
+        "south-camera-contact.png": "60355ce2d678824762f72145556710d74bbaf00fd7de2d24886b8c5c3b3836b5",
+        "south-camera-startup.png": "450c4d6534eda87217147b4b5ea737ca8ab1d1de29d648a754b372d8ea2451d0"
+      },
+      "observed_contact_signal": 4,
+      "positive_hit_dealt_count": 4,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 20,
+          "min": 0.0083369622007,
+          "median": 0.008337173610925,
+          "max": 0.00833730679005
+        },
+        "newest_tip_gap": {
+          "n": 20,
+          "min": 0.00034037459409,
+          "median": 0.00873834174126,
+          "max": 0.07230789214373
+        },
+        "palm_gap": {
+          "n": 20,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "bow_tip_gap": {
+          "n": 20,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "bow_base_gap": {
+          "n": 20,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "ribbon_samples": {
+          "n": 20,
+          "min": 1.0,
+          "median": 1.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 20,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 15.0
+        },
+        "firing": {
+          "n": 20,
+          "min": 1.0,
+          "median": 5.0,
+          "max": 10.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "north-camera",
+          "instances": [
+            [
+              "bow_light",
+              1
+            ]
+          ],
+          "active_samples": 2,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "right-camera",
+          "instances": [
+            [
+              "bow_light",
+              2
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "south-camera",
+          "instances": [
+            [
+              "bow_light",
+              3
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "left-camera",
+          "instances": [
+            [
+              "bow_light",
+              4
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "heavy",
+          "instances": [
+            [
+              "bow_heavy_draw",
+              5
+            ],
+            [
+              "bow_heavy_2",
+              6
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "dash-follow",
+          "instances": [
+            [
+              "bow_dash_attack",
+              7
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "air",
+          "instances": [
+            [
+              "air_light_1",
+              8
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        },
+        {
+          "name": "actual-foe",
+          "instances": [
+            [
+              "bow_light",
+              9
+            ]
+          ],
+          "active_samples": 2,
+          "contacts": 1,
+          "native": 3
+        },
+        {
+          "name": "actual-launcher",
+          "instances": [
+            [
+              "launcher",
+              10
+            ]
+          ],
+          "active_samples": 11,
+          "contacts": 2,
+          "native": 3
+        }
+      ],
+      "observed_engine_exit": "engine_exit=0"
+    },
+    "bow-fixed-ec908-1080/bow": {
+      "runtime": "ec908f642805d7bb88a930cbf762df8f661bcad8",
+      "weapon": "Jupiter",
+      "native_raw_count": 4,
+      "native_png_sha256": {
+        "idle.png": "492e8b0e4cc55d9a5830c69daae03f9f0b83a6676f25b2fa0430fa0b0a92faad",
+        "right-fresh-active.png": "7fa2d8e70795d6e2e31da80adb3cf155842ea88ed923f88daa4fdddae51d81d5",
+        "right-fresh-contact.png": "ca4a5edbf91a54c2f90c9933cd69b11b0112c3e7caf96e204dc4053059e006b5",
+        "right-fresh-startup.png": "4339cb897af48fb596be0442c59ceaae16cb9aac7099a6487e8132074b80bd77"
+      },
+      "observed_contact_signal": 0,
+      "positive_hit_dealt_count": 0,
+      "observer_errors": 0,
+      "teardown_GL_texture_leak_lines": 4,
+      "script_errors": 0,
+      "active_pose_diagnostics": {
+        "vertex_to_tip": {
+          "n": 2,
+          "min": 0.00833692867309,
+          "median": 0.008337128907445,
+          "max": 0.0083373291418
+        },
+        "newest_tip_gap": {
+          "n": 2,
+          "min": 0.00516355363652,
+          "median": 0.030340686207634998,
+          "max": 0.05551781877875
+        },
+        "palm_gap": {
+          "n": 2,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "bow_tip_gap": {
+          "n": 2,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "bow_base_gap": {
+          "n": 2,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "ribbon_samples": {
+          "n": 2,
+          "min": 1.0,
+          "median": 2.0,
+          "max": 3.0
+        },
+        "real_hit_samples": {
+          "n": 2,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "firing": {
+          "n": 2,
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        }
+      },
+      "attempts": [
+        {
+          "name": "right-fresh",
+          "instances": [
+            [
+              "bow_light",
+              1
+            ]
+          ],
+          "active_samples": 3,
+          "contacts": 0,
+          "native": 3
+        }
+      ],
+      "observed_engine_exit": "engine_exit=0"
+    }
+  },
+  "cardinal_active_coverage": {
+    "katana": {
+      "north": {
+        "source": "weapons-cardinal-2d3/katana",
+        "attempt": "north-camera",
+        "samples": 5,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "south": {
+        "source": "weapons-cardinal-2d3/katana",
+        "attempt": "south-camera",
+        "samples": 5,
+        "min_dot": 0.9945216444394801,
+        "max_dot": 0.9945216444394801
+      },
+      "left": {
+        "source": "weapons-cardinal-2d3/katana",
+        "attempt": "left-camera",
+        "samples": 5,
+        "min_dot": 0.9945216444394801,
+        "max_dot": 0.9945216444394801
+      },
+      "right": {
+        "source": "weapons-missing-right-2d3/katana",
+        "attempt": "right-fresh",
+        "samples": 5,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      }
+    },
+    "gauntlets": {
+      "north": {
+        "source": "weapons-cardinal-2d3/gauntlets",
+        "attempt": "north-camera",
+        "samples": 4,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "right": {
+        "source": "weapons-cardinal-2d3/gauntlets",
+        "attempt": "right-camera",
+        "samples": 4,
+        "min_dot": 1.00000030777092,
+        "max_dot": 1.00000030777092
+      },
+      "south": {
+        "source": "weapons-cardinal-2d3/gauntlets",
+        "attempt": "south-camera",
+        "samples": 4,
+        "min_dot": 0.9945216444394801,
+        "max_dot": 0.9945216444394801
+      },
+      "left": {
+        "source": "weapons-cardinal-2d3/gauntlets",
+        "attempt": "left-camera",
+        "samples": 4,
+        "min_dot": 1.00000030777092,
+        "max_dot": 1.00000030777092
+      }
+    },
+    "twin_blades": {
+      "north": {
+        "source": "weapons-cardinal-2d3/twin_blades",
+        "attempt": "north-camera",
+        "samples": 4,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "south": {
+        "source": "weapons-cardinal-2d3/twin_blades",
+        "attempt": "south-camera",
+        "samples": 4,
+        "min_dot": 0.9945216444394801,
+        "max_dot": 0.9945216444394801
+      },
+      "left": {
+        "source": "weapons-cardinal-2d3/twin_blades",
+        "attempt": "left-camera",
+        "samples": 4,
+        "min_dot": 1.00000030777092,
+        "max_dot": 1.00000030777092
+      },
+      "right": {
+        "source": "weapons-missing-right-2d3/twin_blades",
+        "attempt": "right-fresh",
+        "samples": 4,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      }
+    },
+    "chain_whip": {
+      "north": {
+        "source": "weapons-cardinal-2d3/chain_whip",
+        "attempt": "north-camera",
+        "samples": 6,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "south": {
+        "source": "weapons-cardinal-2d3/chain_whip",
+        "attempt": "south-camera",
+        "samples": 6,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "right": {
+        "source": "weapons-missing-right-2d3/chain_whip",
+        "attempt": "right-fresh",
+        "samples": 6,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "left": {
+        "source": "weapons-missing-left-2d3/chain_whip",
+        "attempt": "left-fresh",
+        "samples": 6,
+        "min_dot": 1.00000030777092,
+        "max_dot": 1.00000030777092
+      }
+    },
+    "bow": {
+      "north": {
+        "source": "bow-fixed-ec908-720/bow",
+        "attempt": "north-camera",
+        "samples": 2,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "right": {
+        "source": "bow-fixed-ec908-720/bow",
+        "attempt": "right-camera",
+        "samples": 3,
+        "min_dot": 0.9986299348312799,
+        "max_dot": 0.9986299348312799
+      },
+      "south": {
+        "source": "bow-fixed-ec908-720/bow",
+        "attempt": "south-camera",
+        "samples": 3,
+        "min_dot": 1.00000030777092,
+        "max_dot": 1.00000030777092
+      },
+      "left": {
+        "source": "bow-fixed-ec908-720/bow",
+        "attempt": "left-camera",
+        "samples": 3,
+        "min_dot": 1.00000030777092,
+        "max_dot": 1.00000030777092
+      }
+    }
+  },
+  "selected_native": [
+    {
+      "file": "01-jupiter-before-720.webp",
+      "source": "weapons-native-2d3/bow/north-camera-visible-ribbon.png",
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "size": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "0c6689436a6cb3cd92766dcd38afe6da218d3e3ffc2079d8cec2bb0015012c06",
+      "webp_sha256": "4639d1eaa4cfc8b4226a062243e4e6e8291bbe0a61a4ef9705b1b20506199a2b"
+    },
+    {
+      "file": "02-jupiter-fixed-720.webp",
+      "source": "bow-fixed-ec908-720/bow/north-camera-visible-ribbon.png",
+      "runtime": "ec908f642805d7bb88a930cbf762df8f661bcad8",
+      "size": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "f48c137e00efd2cf2ff058b241c53ba5288d984e055553ad140f587cec8f49aa",
+      "webp_sha256": "2d1742221b61c848338e6bee00aee0d222c8bfa99af8775dd623fa50097a251c"
+    },
+    {
+      "file": "03-jupiter-fixed-1080.webp",
+      "source": "bow-fixed-ec908-1080/bow/right-fresh-active.png",
+      "runtime": "ec908f642805d7bb88a930cbf762df8f661bcad8",
+      "size": [
+        1920,
+        1080
+      ],
+      "original_png_sha256": "7fa2d8e70795d6e2e31da80adb3cf155842ea88ed923f88daa4fdddae51d81d5",
+      "webp_sha256": "e93c88e4570c3655687b113d9012ef4574f9b6598244fa99ed5fcc5c14f6ab2d"
+    },
+    {
+      "file": "04-vesper-dash-720.webp",
+      "source": "weapons-cardinal-2d3/katana/dash-follow-active.png",
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "size": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "6f8a6df6ed9aef76d76415896d36dc5eea67bc15df0d377d162b8f9cbad52060",
+      "webp_sha256": "5d6c9d19c0787f3fcab399ff2aafb1169a0d55ebad554d929982d0a5bbf20ef6"
+    },
+    {
+      "file": "05-moon-contact-720.webp",
+      "source": "weapons-cardinal-2d3/gauntlets/actual-foe-active.png",
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "size": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "0230858040477d7d5dd355039b439957c8502473e56b7f1ac3b3b08e5c8596ee",
+      "webp_sha256": "a235384c2bc96bbf423ece5136f8eda4fc6bd87551e2f8e351891d76d5bcf3b2"
+    },
+    {
+      "file": "06-ember-and-rime-orbit-720.webp",
+      "source": "weapons-cardinal-2d3/twin_blades/heavy-active.png",
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "size": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "fd248ec54347e7b840afa0cf6b195f412f05e37e26c2b4433534e9e8fddbe95e",
+      "webp_sha256": "536eb4355687a7c3d33ea339472a43ed87d41b7dee1894acba940a869f847072"
+    },
+    {
+      "file": "07-mars-grapple-720.webp",
+      "source": "weapons-cardinal-2d3/chain_whip/heavy-active.png",
+      "runtime": "2d3fc1470b91cb597a0202e7b802e439f99f6273",
+      "size": [
+        1280,
+        720
+      ],
+      "original_png_sha256": "5fb06764e0ee5d303c8beb0d053a10ae0ed7ea18f294f1995f8858f508955917",
+      "webp_sha256": "88f6bdca94123099544a6e2120a01f7be9cb53ad0651c9373f5c68b0e33500f2"
+    }
+  ],
+  "bow_active_anchor_summary": {
+    "weapons-native-2d3": {
+      "bow_tip_gap": {
+        "n": 20,
+        "min": 0.18957111239433,
+        "median": 0.44366057217121,
+        "max": 0.98375427722931
+      },
+      "bow_base_gap": {
+        "n": 20,
+        "min": 0.29680141806602,
+        "median": 0.32371896505356,
+        "max": 1.24112665653229
+      },
+      "newest_tip_gap": {
+        "n": 20,
+        "min": 7.45058e-09,
+        "median": 0.012229457031934999,
+        "max": 0.11543246358633
+      },
+      "palm_gap": {
+        "n": 20,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      }
+    },
+    "bow-fixed-ec908-720": {
+      "bow_tip_gap": {
+        "n": 20,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "bow_base_gap": {
+        "n": 20,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "newest_tip_gap": {
+        "n": 20,
+        "min": 0.00034037459409,
+        "median": 0.00873834174126,
+        "max": 0.07230789214373
+      },
+      "palm_gap": {
+        "n": 20,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      }
+    },
+    "bow-fixed-ec908-1080": {
+      "bow_tip_gap": {
+        "n": 2,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "bow_base_gap": {
+        "n": 2,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "newest_tip_gap": {
+        "n": 2,
+        "min": 0.00516355363652,
+        "median": 0.030340686207634998,
+        "max": 0.05551781877875
+      },
+      "palm_gap": {
+        "n": 2,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "diagnostic_definition": "Native current marker/current bow endpoint distances in world metres read after frame draw. Tip-to-nearest visible unskinned rig vertex is a diagnostic, not an entire hit region. Newest historical ribbon position can differ from current drawn tip. Real hit_dealt events and current melee samples separately observed.",
+  "diagnostic_crop_sha256": "3472dc909203231c5d79f669e4e516819c5a0153bde19db3fe4eb8a61c5d490f",
+  "total_native_png_count": 186
+}

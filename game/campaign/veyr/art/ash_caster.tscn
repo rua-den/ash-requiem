@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/caster/caster.tscn" id="1_body"]
+[ext_resource type="Script" path="res://game/campaign/veyr/art/ash_caster.gd" id="2_look"]
+
+[node name="AshCasterPilot" instance=ExtResource("1_body")]
+script = ExtResource("2_look")

@@ -53,11 +53,20 @@ func _run() -> void:
 	_hit(boss, "heavy", 9999.0)
 	_check(boss.plates_left == 3 and boss.receiver.health == full, "closed plate refuses raw HP damage")
 	boss._begin_windup("combo")
+	var route: Variant = arena._campaign_route
+	var previous: Variant = route.boss
+	route.boss = boss
+	route._companion_status(boss.global_position)
+	_check(route._late_badge._reason=="Wait for loose hammer chain" and not route._late_badge._context_ready,"wrong chain window has no ready key")
 	_check(not boss.catch_chain(), "combo has no chain offer; refusal spends nothing")
 	boss._begin_windup("sweep")
 	_check(not boss.catch_chain(), "before the hammer cue there is no chain to catch")
 	boss._timer = boss._windup_len * 0.5
 	var origin := boss.global_position
+	route._companion_status(origin+Vector3(10,0,0))
+	_check(route._late_badge._reason=="Move within chain reach" and not route._late_badge._context_ready,"real loose chain outside range refuses readiness")
+	route._companion_status(origin)
+	_check(route._late_badge._context_ready and route._late_badge._reason.begins_with("Chain ready"),"real loose chain within reach advertises legal key")
 	_check(boss.catch_chain() and not boss.catch_chain() and boss.global_position == origin, "one chain pull opens, never moves boss")
 	_hit(boss, "heavy", 9999.0)
 	_hit(boss, "heavy", 9999.0)
@@ -65,6 +74,9 @@ func _run() -> void:
 	boss._begin_windup("sweep")
 	boss._timer = boss._windup_len * 0.5
 	_check(not boss.catch_chain(), "second spin inside recharge cannot be cancelled")
+	route._companion_status(origin)
+	_check(route._late_badge._reason=="Chain recharging" and route._late_badge._seconds>0 and not route._late_badge._context_ready,"actual chain recharge reflected, no false key")
+	route.boss = previous
 	boss.state = AshGrunt.State.RECOVERY
 	_hit(boss, "light", 8.0)
 	boss._begin_windup("combo")
@@ -77,6 +89,10 @@ func _run() -> void:
 	_hit(boss, "issen_true", 9999.0)
 	_check(boss.plates_left == 0 and boss.receiver.health == full and not boss.yielded, "third plate does not auto-yield")
 	_check(not boss.re_rivet(), "lost plate cannot be repaired")
+	route.boss=boss
+	route._companion_status(origin)
+	_check(route._late_badge._context_title.ends_with("plates 0/3") and not route._late_badge._reason.begins_with("Chain"),"real completed plates remain visible with ordinary companion command only")
+	route.boss=previous
 	var yields: Array[Node] = []
 	var deaths: Array[Node] = []
 	boss.subdued.connect(func(node: Node) -> void: yields.append(node))

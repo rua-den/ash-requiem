@@ -3,6 +3,8 @@ extends RefCounted
 ## and the skill tree mastery tracker. Nothing here writes combat state. The arena binds the player once and every
 ## enemy it spawns (pooled enemies keep their connections, hence the is_connected guards).
 
+const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
+
 var _style: StyleMeter
 var _stats: AshRunStats
 var _mastery: MasteryTracker
@@ -23,10 +25,13 @@ func bind_player(player: Node) -> void:
 		player.connect("weapon_switched", _on_weapon_switched)
 
 func bind_enemy(enemy: Node) -> void:
-	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _on_hit):
-		enemy.connect("hit_taken", _on_hit)
+	bind_hit_source(enemy)
 	if enemy.has_signal("died") and not enemy.is_connected("died", _on_died):
 		enemy.connect("died", _on_died)
+
+func bind_hit_source(source: Node) -> void:
+	if source.has_signal("hit_taken") and not source.is_connected("hit_taken", _on_hit):
+		source.connect("hit_taken", _on_hit)
 
 func _on_damaged(result: Dictionary) -> void:
 	match String(result.get("outcome", "")):
@@ -67,7 +72,8 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 		var life: Variant = (enemy as Object).get("stable_id")
 		target = StringName(str(life if life != null else (enemy as Object).get_instance_id()))
 	_style.record(&"hit", StringName(move), target, int(event.get("attack_instance", 0)))
-	_mastery.on_hit(move)
+	if not event.get(BossContact.MARKER, false):
+		_mastery.on_hit(move)
 	_stats.observe_style(_style.snapshot())
 
 func _on_died(enemy: Node = null) -> void:

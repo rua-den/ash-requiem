@@ -47,7 +47,6 @@ var _last_group := ""
 var _last_attempt := 0
 var _last_reverse := false
 var _checkpoint := ""
-var _pressed := false
 var _blocked := false
 ## Spoken story lines (text only; they read the run and change nothing).
 var subtitles: AshCampaignSubtitles
@@ -94,7 +93,6 @@ func place_player(motor: CharacterBody3D) -> Vector3:
 	return motor.global_position
 
 func start() -> void:
-	_refresh_inputs()
 	field = Field.new(_arena, layout, run)
 	var overlay := CanvasLayer.new()
 	overlay.name = "ChapterObjective"
@@ -144,44 +142,15 @@ func _refresh() -> void:
 		if _arena.logger != null:
 			_arena.logger.log_checkpoint(_checkpoint)
 
-# Campaign-only interaction. Preserve existing Lab bindings, including legacy
-# custom controls. Pick a free input and display its actual name after rebinding.
-var _input_revision := -1
-var _key := KEY_G
-var _pad := JOY_BUTTON_DPAD_DOWN
-var _prompt := ""
-
-func _refresh_inputs() -> void:
-	_input_revision = InputSettings.revision
-	for key: int in [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]:
-		if InputSettings.key_conflict("", key).is_empty():
-			_key = key as Key
-			break
-	_pad = JOY_BUTTON_INVALID
-	_prompt = OS.get_keycode_string(_key)
-	for button: int in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]:
-		var id := "b%d" % button
-		if InputSettings.pad_conflict("", id).is_empty():
-			_pad = button as JoyButton
-			_prompt += " / " + InputSettings.pad_text(id)
-			break
-
 func advance(delta: float) -> void:
 	if _crossing:
 		return
-	if _input_revision != InputSettings.revision:
-		_refresh_inputs()
-	var down := Input.is_physical_key_pressed(_key)
-	if _pad != JOY_BUTTON_INVALID:
-		for device in Input.get_connected_joypads():
-			down = down or Input.is_joy_button_pressed(device, _pad)
-	var pressed := down and not _pressed
-	_pressed = down
+	var pressed: bool = _interaction.pressed()
 	if not field.error.is_empty():
 		_hint.text = field.error
 		return
 	if not _pending.is_empty() or _blocked:
-		_hint.text = "SAVE FAILED   /   %s to retry" % _prompt
+		_hint.text = "SAVE FAILED   /   %s to retry" % AshCampaignInteract.label()
 		if pressed:
 			_retry_write()
 		return
@@ -198,9 +167,9 @@ func advance(delta: float) -> void:
 	passages.show_nearby(foot)
 	var nearest := _nearby(foot)
 	for id: String in _labels:
-		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() else NAMES[id]
+		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() else _interaction_name(id)
 	if not nearest.is_empty() and run.active_group.is_empty():
-		_hint.text = _prompt + "    ·    " + NAMES[nearest]
+		_hint.text = AshCampaignInteract.label() + "    ·    " + _interaction_name(nearest)
 		if pressed:
 			interact(nearest)
 	else:
@@ -230,15 +199,25 @@ func _ask_at_gate() -> void:
 		_gate_asked = true
 		subtitles.say("VARKHAN", "That armour was ordered to hold. Why do you walk?")
 
+func _interaction_name(id: String) -> String:
+	if id != "T04" or not run._r05_ally_available:
+		return NAMES[id]
+	return "Open Memory" if run.wheel_latched else "Memory  /  Latch the wheel first"
+
 func _nearby(foot: Vector3) -> String:
 	var nearest := ""
-	var best := 2.45 * 2.45
+	var best := INF
+	var ready := false
 	for id in _labels:
 		var distance := foot.distance_squared_to(layout.point(id))
 		_labels[id].visible = distance < 64 and _show(id)
-		if _labels[id].visible and distance <= best:
+		if not _labels[id].visible or distance > 2.45 * 2.45:
+			continue
+		var usable: bool = not id.begins_with("T") or run.can_open_chest(id)
+		if (usable and not ready) or (usable == ready and distance < best):
 			best = distance
 			nearest = id
+			ready = usable
 	return nearest
 
 func _show(id: String) -> bool:
@@ -281,14 +260,14 @@ func interact(id: String) -> bool:
 				return true
 		_:
 			if not run.can_open_chest(id):
-				_arena.hud.flash("LOCKED  /  " + NAMES[id], 1.5)
+				_arena.hud.flash("LOCKED  /  " + _interaction_name(id), 1.5)
 				_log_interaction(id, "refused")
 				return false
 			var reward := run.open_chest(id)
 			changed = run.opened_chests.has(id)
 			if changed:
 				var message := "ALREADY CLAIMED" if reward.is_empty() else "CLAIMED"
-				_arena.hud.flash(message + "  /  " + NAMES[id], 1.5)
+				_arena.hud.flash(message + "  /  " + SHORT_NAMES[id], 1.5)
 	_log_interaction(id, "ok" if changed else ("save_failed" if run.save_error != OK else "refused"))
 	if changed:
 		_refresh()
@@ -401,7 +380,7 @@ func _retry_write() -> void:
 func _begin_outro() -> void:
 	_subdual = preload("res://game/campaign/veyr/subdual.gd").new()
 	_arena.add_child(_subdual)
-	_subdual.play(_arena, layout, field.boss, _prompt)
+	_subdual.play(_arena, layout, field.boss, AshCampaignInteract.label())
 	_outro_left = _subdual.LENGTH
 	subtitles.clear()
 	subtitles.say("VARKHAN", "Seven more will ask what you want. Have an answer.", 4.0)

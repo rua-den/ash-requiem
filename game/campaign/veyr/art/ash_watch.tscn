@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/grunt.tscn" id="1_pack"]
+[ext_resource type="PackedScene" path="res://game/enemy/models/baked/guard.scn" id="2_donor"]
+[ext_resource type="Script" path="res://game/campaign/veyr/art/ash_watch_look.gd" id="3_look"]
+
+[node name="AshWatch" instance=ExtResource("1_pack")]
+
+[node name="Model" parent="Body" index="0"]
+script = ExtResource("3_look")
+model = ExtResource("2_donor")
+main_hand = null
+off_hand = null
+looks = null
+model_scale = 1.05
+tint = Color(0.54, 0.58, 0.62, 1)
+rim_color = Color(0.94, 0.74, 0.50, 1)
+rim_strength = 0.47
+rim_power = 2.9
+desaturation = 0.56
+eye_energy = 1.5

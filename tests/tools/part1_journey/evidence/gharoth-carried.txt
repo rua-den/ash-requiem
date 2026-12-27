@@ -1,0 +1,64 @@
+Gharoth VI — first-clear carried-profile receipt, Linux Godot 4.8
+Product: c4114ade7af0bb9fc37b4c4e4630d25f475f1e06; seed: 1
+Post-ack slot SHA-256: 5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc
+Earlier 5 earned slots remained byte-identical across these processes. Six-slot summary SHA-256: e3da84eb59d1cd32484ec033e4e33edd8c22c6372da62375f6867924c02187cf
+Independent input driver files (SHA-256):
+  menu_probe.gd 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088
+  bragor_journey.gd bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9
+  gharoth_journey.gd 29e8108853c69bd17237d2302408f9e90cd97da5ea746e810b7de903f8e0c537
+  gharoth_flow.gd ec29a8a37d6b3da47f40b0bc6aaf580a818862ddc135eb61b504bdd71828d222
+
+VI raw stdout/stderr SHA-256: 14b56361c1c54bd25b5827febbdd266904391a1be96a245f0f6e038e90faf383
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK genuine ack V opens F5 VI chooser
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-46-16.jsonl
+OK normal VI route
+VI_ENTRY rooms=0 guard=0 road=false pos=(0.0, 0.9, 0.0)
+VI_ROOM 0 0 pos=(0.0, 0.9, 0.0) guards=0 road=false hp=120.0
+VI_ATTEMPT 0 0 misses=0 cuts={  } hp=120.0
+VI_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) HP=120.0 cuts={  } attempts=0 guard=0
+VI_ROOM 179 1 pos=(0.330216, 0.901, -7.27799) guards=0 road=false hp=120.0
+VI_ATTEMPT 276 1 misses=0 cuts={  } hp=120.0
+VI_CUTS 334 [&"first"] pos=(-0.136232, 0.901, -18.23981) guards=0
+VI_ROOM 389 2 pos=(-1.159595, 0.901, -19.11025) guards=0 road=false hp=120.0
+VI_CUTS 389 [] pos=(-1.159595, 0.901, -19.11025) guards=0
+VI_GUARD 455 1 credits=1
+VI_GUARD 563 3 credits=2
+VI_ATTEMPT 759 2 misses=0 cuts={  } hp=100.0
+VI_MASK_STRIKE 990 pos=(-0.796179, 0.901, -48.21815) hp=150.0
+VI_PROGRESS 1200 room=2 pos=(-0.517725, 0.901, -48.83746) HP=100.0 cuts={  } attempts=2 guard=3
+VI_ATTEMPT 1598 3 misses=1 cuts={  } hp=100.0
+OK local cart timeout resets attempt, not HP/guards/boss
+VI_CUTS 1681 [&"wheel"] pos=(-0.592965, 0.901, -38.75999) guards=3
+VI_CUTS 1773 [&"wheel", &"flank"] pos=(2.475872, 0.901, -43.81177) guards=3
+OK physical U starts arrow flight, no instant cut
+VI_FLIGHT 1846 count=1 pos=(-2.067029, 0.901, -42.95369)
+VI_ROOM 1870 3 pos=(-3.381349, 0.901, -42.26915) guards=3 road=true hp=100.0
+VI_CUTS 1870 [&"wheel", &"flank", &"high"] pos=(-3.381349, 0.901, -42.26915) guards=3
+OK high root cut only on real arrow landing
+VI_LANDING 1870 landed=1
+VI_BOSS_HP 1870 150.0
+VI_BOSS_HP 1975 122.0
+VI_BOSS_HP 2037 62.0
+VI_BOSS_HP 2068 50.0
+VI_BOSS_HP 2101 32.0
+VI_BOSS_HP 2146 20.0
+VI_BOSS_HP 2179 2.0
+OK durable Seal VI after physical subdual
+OK only two actual credited guards
+VI_DONE ticks=2224 travel_m=103.210401829798 attempts=3 misses=1 flights=[1846] landings=[1870] guards=3 road=true errors=0
+
+VI-ENDING raw stdout/stderr SHA-256: df68ba3e12844f3315c50eb41b589181bb747ec0e568a4a088e32b586e226e51
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK pending ending cannot be discarded with Replay
+OK focusable CONTINUE
+OK acknowledged ending returns to title
+OK focusable CAMPAIGN
+OK cold completed chapter row
+OK watched vs skipped distinct
+VI_ENDING watch beats=[0, 1, 2, 3, 4, 5] errors=0

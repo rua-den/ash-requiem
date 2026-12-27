@@ -1,0 +1,5375 @@
+{
+  "scope": {
+    "actual_union_g": [
+      "Veyr.01a.01",
+      "Veyr.01b.01",
+      "Veyr.02a.01",
+      "Veyr.02a.02",
+      "Veyr.02b.01",
+      "Veyr.02b.02",
+      "Veyr.04a.01",
+      "Veyr.04a.02",
+      "Veyr.04a.03",
+      "Veyr.04b.01",
+      "Veyr.04b.02",
+      "Veyr.04b.03",
+      "Veyr.05b.01",
+      "Veyr.05b.02",
+      "Veyr.05c.01",
+      "Veyr.05d.02",
+      "Veyr.05d.03",
+      "Veyr.05e.01",
+      "Veyr.A2.01",
+      "Veyr.A2.02",
+      "Veyr.A3.01",
+      "Veyr.A4.01",
+      "Veyr.B2.02",
+      "Veyr.B2.03",
+      "Veyr.B3.01",
+      "Veyr.B4.01",
+      "Veyr.K.01",
+      "Veyr.K.02"
+    ],
+    "actual_union_all": {
+      "Veyr.01a.01": "G",
+      "Veyr.01b.01": "G",
+      "Veyr.02a.01": "G",
+      "Veyr.02a.02": "G",
+      "Veyr.02b.01": "G",
+      "Veyr.02b.02": "G",
+      "Veyr.A1.01": "C",
+      "Veyr.A2.01": "G",
+      "Veyr.A2.02": "G",
+      "Veyr.A2.03": "C",
+      "Veyr.A3.01": "G",
+      "Veyr.A3.02": "A",
+      "Veyr.A4.01": "G",
+      "Veyr.A4.02": "C",
+      "Veyr.04a.01": "G",
+      "Veyr.04a.02": "G",
+      "Veyr.04a.03": "G",
+      "Veyr.04b.01": "G",
+      "Veyr.04b.02": "G",
+      "Veyr.04b.03": "G",
+      "Veyr.04c.01": "H",
+      "Veyr.05a.01": "C",
+      "Veyr.05b.01": "G",
+      "Veyr.05b.02": "G",
+      "Veyr.05c.01": "G",
+      "Veyr.05c.02": "A",
+      "Veyr.05c.03": "C",
+      "Veyr.05d.01": "S",
+      "Veyr.05d.02": "G",
+      "Veyr.05d.03": "G",
+      "Veyr.05e.01": "G",
+      "Veyr.05e.02": "C",
+      "Veyr.05e.03": "S",
+      "Veyr.06.01": "V",
+      "Veyr.B1.01": "S",
+      "Veyr.B2.01": "S",
+      "Veyr.B2.02": "G",
+      "Veyr.B2.03": "G",
+      "Veyr.B3.01": "G",
+      "Veyr.B3.02": "A",
+      "Veyr.B4.01": "G",
+      "Veyr.B4.02": "S",
+      "Veyr.K.01": "G",
+      "Veyr.K.02": "G",
+      "Veyr.K.03": "C"
+    },
+    "reviewed_g_count": 28,
+    "explicit_native_source": "ec3b00af1662c408303caec0fcbbfbbee892fea4",
+    "prior_runtime": "87c7f449c632c9cf0b3bf2624fd06b8eeafaa66b"
+  },
+  "runs": {
+    "R03-perf": {
+      "source_line": "WATCH_SOURCE 87c7f449c632c9cf0b3bf2624fd06b8eeafaa66b branch=A rollout=false perf=true perf_only=true zoom=false forced_cp2=false",
+      "success": "WATCH_PERF_ONLY_DONE t=718 group=02a hp=120.0 hits=10 scene_count=4 window={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1280, 720], \"scale\": 1.0, \"render\": [1280, 720], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }",
+      "rollout_done": null,
+      "actual_spawns": [
+        {
+          "actor": "Veyr.01a.01",
+          "attempt": 1,
+          "group": "01a",
+          "hp": 60.0,
+          "instance": 411276678809,
+          "kind": "G",
+          "map": 1,
+          "pos": "(2.0, 0.0, -3.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 201,
+          "t": 86
+        },
+        {
+          "actor": "Veyr.01b.01",
+          "attempt": 2,
+          "group": "01b",
+          "hp": 60.0,
+          "instance": 411276678809,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-1.977455, -0.0, -11.96299)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 202,
+          "t": 448
+        },
+        {
+          "actor": "Veyr.02a.01",
+          "attempt": 3,
+          "group": "02a",
+          "hp": 60.0,
+          "instance": 366850612756,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-3.467293, 3.0, -18.97157)",
+          "reverse": false,
+          "scene": "res://game/enemy/grunt.tscn",
+          "stable": 203,
+          "t": 673
+        },
+        {
+          "actor": "Veyr.02a.02",
+          "attempt": 3,
+          "group": "02a",
+          "hp": 60.0,
+          "instance": 365089005010,
+          "kind": "G",
+          "map": 1,
+          "pos": "(3.466102, 3.0, -18.97301)",
+          "reverse": false,
+          "scene": "res://game/enemy/grunt.tscn",
+          "stable": 204,
+          "t": 674
+        }
+      ],
+      "unique_actor_count": 4,
+      "unique_watch_count": 2,
+      "group_transitions": [
+        "WATCH_GROUP 86 map=1 id=01a attempt=1 reverse=false cleared=[] hp=120.0 hits=0",
+        "WATCH_GROUP 219 map=1 id= attempt=1 reverse=false cleared=[\"01a\"] hp=120.0 hits=5",
+        "WATCH_GROUP 448 map=1 id=01b attempt=2 reverse=false cleared=[\"01a\"] hp=120.0 hits=5",
+        "WATCH_GROUP 540 map=1 id= attempt=2 reverse=false cleared=[\"01a\", \"01b\"] hp=120.0 hits=9",
+        "WATCH_GROUP 673 map=1 id=02a attempt=3 reverse=false cleared=[\"01a\", \"01b\"] hp=120.0 hits=9"
+      ],
+      "deaths": [],
+      "entries": [
+        "WATCH_ENTRY 1 map=1 cp=CP0 hp=120.0 scale={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1280, 720], \"scale\": 1.0, \"render\": [1280, 720], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }"
+      ],
+      "actual_shots": [
+        {
+          "file": "00131-perf_cold_after.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 131,
+          "png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00131-1_01a_all.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 131,
+          "png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00131-1_01a_hit.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 131,
+          "png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00199-1_01a_windup.png",
+          "group": "01a",
+          "hits": 3,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.204293, 0.901, -1.067657)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 199,
+          "png_sha256": "492536f857bbf0dd4a7379489ef2b9fb132aed1d8b9824bdb2622fa6ea70e54d",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00448-1_01b_all.png",
+          "group": "01b",
+          "hits": 5,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.224369, 0.901, -9.085454)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 448,
+          "png_sha256": "45e342eb0f86cd73a2a1ccc92f94204a81555bd6a4ff6354b37048ccd7194c95",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00465-1_01b_windup.png",
+          "group": "01b",
+          "hits": 5,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.915945, 0.901, -10.06094)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 465,
+          "png_sha256": "787aacb1ecbf0b9d366487c587e7945ac1b39641e7c3c3074e98ac24f31a40c8",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00472-1_01b_hit.png",
+          "group": "01b",
+          "hits": 6,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.146535, 0.901, -10.47389)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 472,
+          "png_sha256": "ec544b8299b562c6cee103e1ae83ed45c52f6b37bae924f9515f67fecbe501d2",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00718-perf_warm_after.png",
+          "group": "02a",
+          "hits": 10,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.613763, 3.718577, -17.63993)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 718,
+          "png_sha256": "a88651afea3103f1bbc1caa789720f7c009a7134043709b9603f03e4c5e1fdb9",
+          "native_size": [
+            1280,
+            720
+          ]
+        }
+      ],
+      "native_log_sha256": "95d603d9a8d040e0c6dd79977cc122237d9f3aea93e94f1e2339ca2257d62cdc",
+      "perf": {
+        "cold": {
+          "name": "cold",
+          "source": "87c7f449c632c9cf0b3bf2624fd06b8eeafaa66b",
+          "spawn_t": 86,
+          "end_t": 131,
+          "elapsed_ms": 31632.013,
+          "settings": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "near_spawn": {
+            "draw": {
+              "intervals": 31,
+              "p50_ms": 173.906,
+              "p95_ms_nearest_rank": 251.642,
+              "max_ms": 2353.546,
+              "max_start_tick": 84,
+              "max_end_tick": 85,
+              "all_samples": 86,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "physics": {
+              "intervals": 31,
+              "p50_ms": 174.113,
+              "p95_ms_nearest_rank": 258.406,
+              "max_ms": 2357.667,
+              "max_start_tick": 85,
+              "max_end_tick": 86,
+              "all_samples": 87,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "process": {
+              "intervals": 31,
+              "p50_ms": 175.742,
+              "p95_ms_nearest_rank": 272.913,
+              "max_ms": 2332.819,
+              "max_start_tick": 85,
+              "max_end_tick": 86,
+              "all_samples": 86,
+              "scale_values": [
+                1.0
+              ]
+            }
+          },
+          "raw_sha256": "ea47f5a6756deb9956f2bbadf82f4c571e9231aa66176362f4aac89a95948865"
+        },
+        "warm": {
+          "name": "warm",
+          "source": "87c7f449c632c9cf0b3bf2624fd06b8eeafaa66b",
+          "spawn_t": 673,
+          "end_t": 718,
+          "elapsed_ms": 22032.91,
+          "settings": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "near_spawn": {
+            "draw": {
+              "intervals": 31,
+              "p50_ms": 189.384,
+              "p95_ms_nearest_rank": 614.337,
+              "max_ms": 972.711,
+              "max_start_tick": 680,
+              "max_end_tick": 681,
+              "all_samples": 106,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "physics": {
+              "intervals": 31,
+              "p50_ms": 189.334,
+              "p95_ms_nearest_rank": 622.552,
+              "max_ms": 972.698,
+              "max_start_tick": 681,
+              "max_end_tick": 682,
+              "all_samples": 107,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "process": {
+              "intervals": 31,
+              "p50_ms": 189.332,
+              "p95_ms_nearest_rank": 631.001,
+              "max_ms": 969.664,
+              "max_start_tick": 681,
+              "max_end_tick": 682,
+              "all_samples": 106,
+              "scale_values": [
+                1.0
+              ]
+            }
+          },
+          "raw_sha256": "a6cb203e81ea55a08f71e5d1f8be80e385401edb72f85f209e82dd1c6cf77767"
+        }
+      },
+      "warnings": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer."
+      ]
+    },
+    "R04-A720": {
+      "source_line": "WATCH_SOURCE ec3b00af1662c408303caec0fcbbfbbee892fea4 branch=A rollout=true perf=true perf_only=false zoom=false forced_cp2=false",
+      "success": "VEYR_FRESH_PASS mode=fresh seed=1 maps=[1, 2] films=[0, 1] fights=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"05e\", \"06\"] actors_seen=34 hit_receipts=165 boss_hits=25 travel_m=493.9 deaths=0 ticks=11224 input={ 4194309: 3, 68: 80, 87: 53, 74: 205, 65: 78, 75: 18, 83: 51, 76: 6, 67: 16, 70: 5, 71: 4 } Garden=CONTINUE TO THE GARDEN",
+      "rollout_done": "WATCH_ROLLOUT_DONE source=ec3b00af1662c408303caec0fcbbfbbee892fea4 route=A unique=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.A1.01\", \"Veyr.A2.01\", \"Veyr.A2.02\", \"Veyr.A2.03\", \"Veyr.A3.01\", \"Veyr.A3.02\", \"Veyr.A4.01\", \"Veyr.A4.02\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.04c.01\", \"Veyr.05a.01\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05c.02\", \"Veyr.05c.03\", \"Veyr.05d.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.05e.01\", \"Veyr.05e.02\", \"Veyr.05e.03\", \"Veyr.06.01\"] watch_ids=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.A2.01\", \"Veyr.A2.02\", \"Veyr.A3.01\", \"Veyr.A4.01\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.05e.01\"] damage_dealt=2745.6 damage_taken=246.0 live_unique_conflicts=0 roles_bad=0 cp2_retries=0 max_same_watch=3 reused=22 render={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1280, 720], \"scale\": 1.0, \"render\": [1280, 720], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }",
+      "actual_spawns": [
+        {
+          "actor": "Veyr.01a.01",
+          "attempt": 1,
+          "group": "01a",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(2.0, 0.0, -3.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 201,
+          "t": 86
+        },
+        {
+          "actor": "Veyr.01b.01",
+          "attempt": 2,
+          "group": "01b",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-1.977455, -0.0, -11.96299)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 202,
+          "t": 448
+        },
+        {
+          "actor": "Veyr.02a.01",
+          "attempt": 3,
+          "group": "02a",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-3.466999, 3.0, -18.97192)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 203,
+          "t": 673
+        },
+        {
+          "actor": "Veyr.02a.02",
+          "attempt": 3,
+          "group": "02a",
+          "hp": 60.0,
+          "instance": 561382430019,
+          "kind": "G",
+          "map": 1,
+          "pos": "(3.5, 3.0, -19.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 204,
+          "t": 674
+        },
+        {
+          "actor": "Veyr.02b.01",
+          "attempt": 4,
+          "group": "02b",
+          "hp": 60.0,
+          "instance": 561382430019,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-3.964603, 3.0, -29.975)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 205,
+          "t": 1201
+        },
+        {
+          "actor": "Veyr.02b.02",
+          "attempt": 4,
+          "group": "02b",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(3.96457, 3.0, -29.97505)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 206,
+          "t": 1202
+        },
+        {
+          "actor": "Veyr.A1.01",
+          "attempt": 5,
+          "group": "A1",
+          "hp": 30.0,
+          "instance": 370927476446,
+          "kind": "C",
+          "map": 1,
+          "pos": "(-17.98147, -2.0, -52.00753)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 207,
+          "t": 2003
+        },
+        {
+          "actor": "Veyr.A2.01",
+          "attempt": 6,
+          "group": "A2",
+          "hp": 60.0,
+          "instance": 561382430019,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-18.48009, -2.0, -60.96151)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 208,
+          "t": 2391
+        },
+        {
+          "actor": "Veyr.A2.02",
+          "attempt": 6,
+          "group": "A2",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-13.52001, -2.0, -60.96156)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 209,
+          "t": 2392
+        },
+        {
+          "actor": "Veyr.A2.03",
+          "attempt": 6,
+          "group": "A2",
+          "hp": 30.0,
+          "instance": 370927476446,
+          "kind": "C",
+          "map": 1,
+          "pos": "(-17.51964, -2.0, -63.9962)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 210,
+          "t": 2393
+        },
+        {
+          "actor": "Veyr.A3.01",
+          "attempt": 7,
+          "group": "A3",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-18.47938, -2.0, -71.96188)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 211,
+          "t": 2988
+        },
+        {
+          "actor": "Veyr.A3.02",
+          "attempt": 7,
+          "group": "A3",
+          "hp": 40.0,
+          "instance": 387117490228,
+          "kind": "A",
+          "map": 1,
+          "pos": "(-13.52914, -2.0, -72.92909)",
+          "reverse": false,
+          "scene": "res://game/enemy/assassin/assassin.tscn",
+          "stable": 212,
+          "t": 2989
+        },
+        {
+          "actor": "Veyr.A4.01",
+          "attempt": 8,
+          "group": "A4",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-13.82207, -2.0, -82.96271)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 213,
+          "t": 3489
+        },
+        {
+          "actor": "Veyr.A4.02",
+          "attempt": 8,
+          "group": "A4",
+          "hp": 30.0,
+          "instance": 370927476446,
+          "kind": "C",
+          "map": 1,
+          "pos": "(-18.01929, -2.0, -85.99471)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 214,
+          "t": 3490
+        },
+        {
+          "actor": "Veyr.04a.01",
+          "attempt": 9,
+          "group": "04a",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-4.962568, 5.0, -109.9782)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 215,
+          "t": 4555
+        },
+        {
+          "actor": "Veyr.04a.02",
+          "attempt": 9,
+          "group": "04a",
+          "hp": 60.0,
+          "instance": 561382430019,
+          "kind": "G",
+          "map": 1,
+          "pos": "(4.96197, 5.0, -109.9792)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 216,
+          "t": 4556
+        },
+        {
+          "actor": "Veyr.04a.03",
+          "attempt": 9,
+          "group": "04a",
+          "hp": 60.0,
+          "instance": 1586151560561,
+          "kind": "G",
+          "map": 1,
+          "pos": "(0.0, 5.0, -112.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 217,
+          "t": 4557
+        },
+        {
+          "actor": "Veyr.04b.01",
+          "attempt": 10,
+          "group": "04b",
+          "hp": 60.0,
+          "instance": 561382430019,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-4.962794, 5.0, -120.9778)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 218,
+          "t": 5091
+        },
+        {
+          "actor": "Veyr.04b.02",
+          "attempt": 10,
+          "group": "04b",
+          "hp": 60.0,
+          "instance": 411259901593,
+          "kind": "G",
+          "map": 1,
+          "pos": "(4.96188, 5.0, -120.9794)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 219,
+          "t": 5092
+        },
+        {
+          "actor": "Veyr.04b.03",
+          "attempt": 10,
+          "group": "04b",
+          "hp": 60.0,
+          "instance": 1586151560561,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-0.001534, 5.0, -123.9567)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 220,
+          "t": 5093
+        },
+        {
+          "actor": "Veyr.04c.01",
+          "attempt": 11,
+          "group": "04c",
+          "hp": 135.0,
+          "instance": 390087057607,
+          "kind": "H",
+          "map": 1,
+          "pos": "(0.015938, 5.0, -133.9633)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/heavy.tscn",
+          "stable": 221,
+          "t": 5634
+        },
+        {
+          "actor": "Veyr.05a.01",
+          "attempt": 12,
+          "group": "05a",
+          "hp": 30.0,
+          "instance": 2077120011924,
+          "kind": "C",
+          "map": 2,
+          "pos": "(-1.99127, 8.0, -5.960964)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 201,
+          "t": 6155
+        },
+        {
+          "actor": "Veyr.05b.01",
+          "attempt": 13,
+          "group": "05b",
+          "hp": 60.0,
+          "instance": 2225833251647,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-5.5, 8.0, -16.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 202,
+          "t": 6701
+        },
+        {
+          "actor": "Veyr.05b.02",
+          "attempt": 13,
+          "group": "05b",
+          "hp": 60.0,
+          "instance": 2227158651702,
+          "kind": "G",
+          "map": 2,
+          "pos": "(5.5, 8.0, -17.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 203,
+          "t": 6702
+        },
+        {
+          "actor": "Veyr.05c.01",
+          "attempt": 14,
+          "group": "05c",
+          "hp": 60.0,
+          "instance": 2227158651702,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-3.963829, 8.0, -29.97614)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 204,
+          "t": 7362
+        },
+        {
+          "actor": "Veyr.05c.02",
+          "attempt": 14,
+          "group": "05c",
+          "hp": 40.0,
+          "instance": 2086045491051,
+          "kind": "A",
+          "map": 2,
+          "pos": "(3.95417, 8.0, -31.93854)",
+          "reverse": false,
+          "scene": "res://game/enemy/assassin/assassin.tscn",
+          "stable": 205,
+          "t": 7363
+        },
+        {
+          "actor": "Veyr.05c.03",
+          "attempt": 14,
+          "group": "05c",
+          "hp": 30.0,
+          "instance": 2077120011924,
+          "kind": "C",
+          "map": 2,
+          "pos": "(-2.018893, 8.0, -33.99344)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 206,
+          "t": 7364
+        },
+        {
+          "actor": "Veyr.05d.01",
+          "attempt": 15,
+          "group": "05d",
+          "hp": 78.0,
+          "instance": 2087354114046,
+          "kind": "S",
+          "map": 2,
+          "pos": "(-0.001299, 8.0, -45.96002)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 207,
+          "t": 8061
+        },
+        {
+          "actor": "Veyr.05d.02",
+          "attempt": 15,
+          "group": "05d",
+          "hp": 60.0,
+          "instance": 2227158651702,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-3.96375, 8.0, -46.97626)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 208,
+          "t": 8140
+        },
+        {
+          "actor": "Veyr.05d.03",
+          "attempt": 15,
+          "group": "05d",
+          "hp": 60.0,
+          "instance": 2225833251647,
+          "kind": "G",
+          "map": 2,
+          "pos": "(3.966155, 8.0, -47.97294)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 209,
+          "t": 8160
+        },
+        {
+          "actor": "Veyr.05e.01",
+          "attempt": 16,
+          "group": "05e",
+          "hp": 60.0,
+          "instance": 2225833251647,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-3.969625, 8.0, -60.96909)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 210,
+          "t": 8773
+        },
+        {
+          "actor": "Veyr.05e.02",
+          "attempt": 16,
+          "group": "05e",
+          "hp": 30.0,
+          "instance": 2077120011924,
+          "kind": "C",
+          "map": 2,
+          "pos": "(3.017602, 8.0, -62.99051)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 211,
+          "t": 8774
+        },
+        {
+          "actor": "Veyr.05e.03",
+          "attempt": 16,
+          "group": "05e",
+          "hp": 78.0,
+          "instance": 2087354114046,
+          "kind": "S",
+          "map": 2,
+          "pos": "(1.0, 8.0, -60.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 212,
+          "t": 8775
+        },
+        {
+          "actor": "Veyr.06.01",
+          "attempt": 17,
+          "group": "06",
+          "hp": 560.0,
+          "instance": 3144922698341,
+          "kind": "V",
+          "map": 2,
+          "pos": "(0.0, 12.0, -96.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/boss.tscn",
+          "stable": 213,
+          "t": 9949
+        }
+      ],
+      "unique_actor_count": 34,
+      "unique_watch_count": 22,
+      "group_transitions": [
+        "WATCH_GROUP 86 map=1 id=01a attempt=1 reverse=false cleared=[] hp=120.0 hits=0",
+        "WATCH_GROUP 219 map=1 id= attempt=1 reverse=false cleared=[\"01a\"] hp=120.0 hits=5",
+        "WATCH_GROUP 448 map=1 id=01b attempt=2 reverse=false cleared=[\"01a\"] hp=120.0 hits=5",
+        "WATCH_GROUP 540 map=1 id= attempt=2 reverse=false cleared=[\"01a\", \"01b\"] hp=120.0 hits=9",
+        "WATCH_GROUP 673 map=1 id=02a attempt=3 reverse=false cleared=[\"01a\", \"01b\"] hp=120.0 hits=9",
+        "WATCH_GROUP 940 map=1 id= attempt=3 reverse=false cleared=[\"01a\", \"01b\", \"02a\"] hp=80.0 hits=19",
+        "WATCH_GROUP 1201 map=1 id=02b attempt=4 reverse=false cleared=[\"01a\", \"01b\", \"02a\"] hp=92.0 hits=19",
+        "WATCH_GROUP 1476 map=1 id= attempt=4 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\"] hp=92.0 hits=29",
+        "WATCH_GROUP 2003 map=1 id=A1 attempt=5 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\"] hp=104.0 hits=29",
+        "WATCH_GROUP 2125 map=1 id= attempt=5 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\"] hp=104.0 hits=32",
+        "WATCH_GROUP 2391 map=1 id=A2 attempt=6 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\"] hp=110.0 hits=32",
+        "WATCH_GROUP 2729 map=1 id= attempt=6 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\"] hp=120.0 hits=43",
+        "WATCH_GROUP 2988 map=1 id=A3 attempt=7 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\"] hp=120.0 hits=43",
+        "WATCH_GROUP 3258 map=1 id= attempt=7 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\"] hp=116.0 hits=50",
+        "WATCH_GROUP 3489 map=1 id=A4 attempt=8 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\"] hp=120.0 hits=50",
+        "WATCH_GROUP 3772 map=1 id= attempt=8 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hp=120.0 hits=57",
+        "WATCH_GROUP 4555 map=1 id=04a attempt=9 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hp=120.0 hits=57",
+        "WATCH_GROUP 4885 map=1 id= attempt=9 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\"] hp=100.0 hits=70",
+        "WATCH_GROUP 5091 map=1 id=04b attempt=10 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\"] hp=115.0 hits=70",
+        "WATCH_GROUP 5382 map=1 id= attempt=10 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\"] hp=115.0 hits=83",
+        "WATCH_GROUP 5634 map=1 id=04c attempt=11 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\"] hp=120.0 hits=83",
+        "WATCH_GROUP 5831 map=1 id= attempt=11 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\"] hp=97.0 hits=90",
+        "WATCH_GROUP 6155 map=2 id=05a attempt=12 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\"] hp=120.0 hits=90",
+        "WATCH_GROUP 6308 map=2 id= attempt=12 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\"] hp=120.0 hits=93",
+        "WATCH_GROUP 6616 map=2 id=05b attempt=13 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\"] hp=120.0 hits=93",
+        "WATCH_GROUP 7021 map=2 id= attempt=13 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\"] hp=100.0 hits=103",
+        "WATCH_GROUP 7362 map=2 id=05c attempt=14 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\"] hp=112.0 hits=103",
+        "WATCH_GROUP 7759 map=2 id= attempt=14 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\"] hp=110.0 hits=112",
+        "WATCH_GROUP 8061 map=2 id=05d attempt=15 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\"] hp=116.0 hits=112",
+        "WATCH_GROUP 8541 map=2 id= attempt=15 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\"] hp=84.0 hits=126",
+        "WATCH_GROUP 8773 map=2 id=05e attempt=16 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\"] hp=99.0 hits=126",
+        "WATCH_GROUP 9364 map=2 id= attempt=16 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"05e\"] hp=68.0 hits=140",
+        "WATCH_GROUP 9949 map=2 id=06 attempt=17 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"05e\"] hp=74.0 hits=140"
+      ],
+      "deaths": [],
+      "entries": [
+        "WATCH_ENTRY 1 map=1 cp=CP0 hp=120.0 scale={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1280, 720], \"scale\": 1.0, \"render\": [1280, 720], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }",
+        "WATCH_ENTRY 6082 map=2 cp=CP1 hp=120.0 scale={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1280, 720], \"scale\": 1.0, \"render\": [1280, 720], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }"
+      ],
+      "actual_shots": [
+        {
+          "file": "00131-perf_cold_after.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 131,
+          "png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00131-1_01a_all.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 131,
+          "png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00131-1_01a_hit.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 131,
+          "png_sha256": "cbe587ff8157410043577ec080d7031755decfc2f9af05f34a9d19eed34babea",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00199-1_01a_windup.png",
+          "group": "01a",
+          "hits": 3,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.204293, 0.901, -1.067657)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 199,
+          "png_sha256": "492536f857bbf0dd4a7379489ef2b9fb132aed1d8b9824bdb2622fa6ea70e54d",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00448-1_01b_all.png",
+          "group": "01b",
+          "hits": 5,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.224369, 0.901, -9.085454)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 448,
+          "png_sha256": "45e342eb0f86cd73a2a1ccc92f94204a81555bd6a4ff6354b37048ccd7194c95",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00465-1_01b_windup.png",
+          "group": "01b",
+          "hits": 5,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.915945, 0.901, -10.06094)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 465,
+          "png_sha256": "787aacb1ecbf0b9d366487c587e7945ac1b39641e7c3c3074e98ac24f31a40c8",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00472-1_01b_hit.png",
+          "group": "01b",
+          "hits": 6,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.146535, 0.901, -10.47389)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 472,
+          "png_sha256": "7eb2f406bc5af9dc712100881818e260d7261520ce83bccdbdbcd499d147be4d",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00718-perf_warm_after.png",
+          "group": "02a",
+          "hits": 10,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.612953, 3.719145, -17.64069)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 718,
+          "png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00718-1_02a_all.png",
+          "group": "02a",
+          "hits": 10,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.612953, 3.719145, -17.64069)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 718,
+          "png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00718-1_02a_hit.png",
+          "group": "02a",
+          "hits": 10,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.612953, 3.719145, -17.64069)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 718,
+          "png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "00762-1_02a_windup.png",
+          "group": "02a",
+          "hits": 12,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.587953, 3.718771, -17.64021)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 762,
+          "png_sha256": "7fbac75c2fb89c564a41301c1aad6798047a8c2a6a812094968f91cf9e2dc59e",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "01202-1_02b_all.png",
+          "group": "02b",
+          "hits": 19,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(0.042679, 3.901, -27.21329)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 1202,
+          "png_sha256": "c3a861c89d11ad2d331408e54bd535a0b66a914fdb20f4e9272f0bda4514177e",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "01232-1_02b_windup.png",
+          "group": "02b",
+          "hits": 19,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(1.451452, 3.901, -28.8245)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 1232,
+          "png_sha256": "21e60e2e13473ba51939e19622e06d0a25e5c982948bb3b44d1ef04f9d5024f4",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "01239-1_02b_hit.png",
+          "group": "02b",
+          "hits": 20,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(1.888955, 3.901, -29.00421)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 1239,
+          "png_sha256": "beb8b5cb7e99d0215e6cb20a51ce2704f3c4755514c31f22d015b24934eedd34",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "02393-1_A2_all.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "map": 1,
+          "pos": "(-16.00826, -1.099, -56.28072)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 2393,
+          "png_sha256": "1a29e7d2b28f599e424781a6542d7455889a387fe425db1d7906a8b77e4d6782",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "02393-1_A2_mixed.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "map": 1,
+          "pos": "(-16.00826, -1.099, -56.28072)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 2393,
+          "png_sha256": "1a29e7d2b28f599e424781a6542d7455889a387fe425db1d7906a8b77e4d6782",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "02426-1_A2_windup.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "map": 1,
+          "pos": "(-17.346, -1.099, -58.2149)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 2426,
+          "png_sha256": "81399116cbe398700773c77f085b05a71118d11b8bdb6d84ad7561b5766b1038",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "02433-1_A2_hit.png",
+          "group": "A2",
+          "hits": 33,
+          "hp": 110.0,
+          "map": 1,
+          "pos": "(-17.51869, -1.099, -58.65524)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 2433,
+          "png_sha256": "c510268f78885af99c4bf5a9822fc9fd30ef741ee039a750abba622fad129ad0",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "02989-1_A3_all.png",
+          "group": "A3",
+          "hits": 43,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-15.87847, -1.099, -67.21291)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 2989,
+          "png_sha256": "b47cf54d78e494265f29965c8fa0b954c8c951cd3ffacbb0fb4f34304a39a93e",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "02989-1_A3_mixed.png",
+          "group": "A3",
+          "hits": 43,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-15.87847, -1.099, -67.21291)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 2989,
+          "png_sha256": "b47cf54d78e494265f29965c8fa0b954c8c951cd3ffacbb0fb4f34304a39a93e",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "03023-1_A3_windup.png",
+          "group": "A3",
+          "hits": 43,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-17.17441, -1.099, -69.24232)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 3023,
+          "png_sha256": "ea754a9cdf51af076fe4cebf55dee1960a3aa017978e71fc89b8fb81865d8e24",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "03030-1_A3_hit.png",
+          "group": "A3",
+          "hits": 44,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-17.3732, -1.099, -69.67149)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 3030,
+          "png_sha256": "e5fefba630da0ee271244e428783e503ab08fdf039610bb275410ef58062c62e",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "03490-1_A4_all.png",
+          "group": "A4",
+          "hits": 50,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-16.09873, -1.099, -79.17506)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 3490,
+          "png_sha256": "10a41f4a5f4852256d278d2af57e3c7c87f9eef42b878234a0654932cf1d2b02",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "03490-1_A4_mixed.png",
+          "group": "A4",
+          "hits": 50,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-16.09873, -1.099, -79.17506)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 3490,
+          "png_sha256": "10a41f4a5f4852256d278d2af57e3c7c87f9eef42b878234a0654932cf1d2b02",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "03516-1_A4_windup.png",
+          "group": "A4",
+          "hits": 50,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-14.91166, -1.099036, -80.63262)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 3516,
+          "png_sha256": "91d6d47775d26a51a8f395a284c3d582589ecbb92774b42fdcaef2eec0bc68c2",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "03522-1_A4_hit.png",
+          "group": "A4",
+          "hits": 51,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-14.74925, -1.099, -81.00405)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 3522,
+          "png_sha256": "44001fbe8e2bd1c8aae51e3335c435caa1917040046bdb80b86d65c3b15082d8",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "04557-1_04a_all.png",
+          "group": "04a",
+          "hits": 57,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.118265, 5.901, -107.2831)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 4557,
+          "png_sha256": "76da4ee2dc562cd85c21e449b25f92c0dd183e072b2e5d76ce599b08fb7334d4",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "04585-1_04a_windup.png",
+          "group": "04a",
+          "hits": 57,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.117252, 5.901, -109.3748)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 4585,
+          "png_sha256": "ba2d8817c0b2b311453ea9391ee6d32826aabd646e7e5ac48b513ee707a086e0",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "04592-1_04a_hit.png",
+          "group": "04a",
+          "hits": 58,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.086762, 5.901, -109.8468)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 4592,
+          "png_sha256": "5120b278289c7f613684514cb7d85326b0663d5e30556e64202734c250c198b8",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "05093-1_04b_all.png",
+          "group": "04b",
+          "hits": 70,
+          "hp": 115.0,
+          "map": 1,
+          "pos": "(-0.203121, 5.901, -118.2658)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 5093,
+          "png_sha256": "b3a794ad1505f062582e9bfb82971a3c01a1b1740efeda7fd337305891284f5f",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "05128-1_04b_windup.png",
+          "group": "04b",
+          "hits": 70,
+          "hp": 115.0,
+          "map": 1,
+          "pos": "(-2.17601, 5.901, -119.721)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 5128,
+          "png_sha256": "93514bea9a91bb632eb1d4bc6ff0f2b14bcd0d939925662eb5cba2897c236d54",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "05135-1_04b_hit.png",
+          "group": "04b",
+          "hits": 71,
+          "hp": 115.0,
+          "map": 1,
+          "pos": "(-2.612567, 5.901, -119.903)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 5135,
+          "png_sha256": "70c10b8f768d5fd02773e672bd7f28c07cc9e119f1ec886835dea81b5c01b5ee",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "06702-2_05b_all.png",
+          "group": "05b",
+          "hits": 93,
+          "hp": 120.0,
+          "map": 2,
+          "pos": "(0.071527, 8.901, -12.35387)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 6702,
+          "png_sha256": "79a955b158909d39692e97585fd780ff57bc2c01abeb90bcd1a3e6c16cb8e3b7",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "06749-2_05b_windup.png",
+          "group": "05b",
+          "hits": 93,
+          "hp": 120.0,
+          "map": 2,
+          "pos": "(-2.354192, 8.901, -14.4887)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 6749,
+          "png_sha256": "c57226bdee6e769ab5f3460f2fd33d09d623877c126337d5640355f0a39ee985",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "06755-2_05b_hit.png",
+          "group": "05b",
+          "hits": 94,
+          "hp": 120.0,
+          "map": 2,
+          "pos": "(-2.731983, 8.901, -14.63577)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 6755,
+          "png_sha256": "4adf56a6295fec7d1d3ac0daa5325f1f7ce22f23e4626fe68b7595045fa9bcfb",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "07363-2_05c_mixed.png",
+          "group": "05c",
+          "hits": 103,
+          "hp": 112.0,
+          "map": 2,
+          "pos": "(0.380065, 8.901, -27.14543)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 7363,
+          "png_sha256": "8bff49732d76f393766195c5df58aadcd2f3ac96c6733d3d690d7372b19fcc24",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "07364-2_05c_all.png",
+          "group": "05c",
+          "hits": 103,
+          "hp": 112.0,
+          "map": 2,
+          "pos": "(0.333553, 8.901, -27.20283)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 7364,
+          "png_sha256": "553536ab96dce774760ef047dea916225c3bfddfd9857a6f8594ba80581f335e",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "07400-2_05c_windup.png",
+          "group": "05c",
+          "hits": 103,
+          "hp": 112.0,
+          "map": 2,
+          "pos": "(-1.157767, 8.901, -28.76359)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 7400,
+          "png_sha256": "560fb6f131d19228e3a8c597bc6e0bac0e87368d6143d051de330b5df55de78f",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "07406-2_05c_hit.png",
+          "group": "05c",
+          "hits": 104,
+          "hp": 112.0,
+          "map": 2,
+          "pos": "(-1.532934, 8.901, -28.91722)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 7406,
+          "png_sha256": "d7fb85595e4353edb61f966739272247dca602d738a08e1216a12110c365d2c7",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08140-2_05d_mixed.png",
+          "group": "05d",
+          "hits": 112,
+          "hp": 100.0,
+          "map": 2,
+          "pos": "(-0.341832, 8.900997, -44.604)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8140,
+          "png_sha256": "514b2d4647f895ed097944f4efba10354c9eb76994c5a38a3fb1c0d256737d4a",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08160-2_05d_all.png",
+          "group": "05d",
+          "hits": 112,
+          "hp": 100.0,
+          "map": 2,
+          "pos": "(-0.718955, 8.901, -44.22688)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8160,
+          "png_sha256": "77ff786a67f417c880cc37c8c5ed44744a7de33491fcd81151556fd32bf84771",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08173-2_05d_hit.png",
+          "group": "05d",
+          "hits": 113,
+          "hp": 100.0,
+          "map": 2,
+          "pos": "(-0.944385, 8.901, -43.66211)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8173,
+          "png_sha256": "d13676b0a6720216c284be98317bf63602628df2e5be9a688239a86c91acc4d2",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08491-2_05d_windup.png",
+          "group": "05d",
+          "hits": 122,
+          "hp": 84.0,
+          "map": 2,
+          "pos": "(-0.356544, 8.901, -45.40043)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8491,
+          "png_sha256": "2996f2ca55deb94037ad4bae62fc861ea7636e3bfbca988b824e098d472088c7",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08774-2_05e_mixed.png",
+          "group": "05e",
+          "hits": 126,
+          "hp": 99.0,
+          "map": 2,
+          "pos": "(-0.184741, 8.901, -57.1838)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8774,
+          "png_sha256": "b60c38375b1c19aaccf4ff2a1b205a7eb6376fb4b5fb63c1c87f08b532022234",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08775-2_05e_all.png",
+          "group": "05e",
+          "hits": 126,
+          "hp": 99.0,
+          "map": 2,
+          "pos": "(-0.184483, 8.901, -57.25481)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8775,
+          "png_sha256": "a0c136a9d0a193f53be2906b7cf55bf665ec2c7e4eb1e335cd9b31d2894e2995",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08851-2_05e_windup.png",
+          "group": "05e",
+          "hits": 126,
+          "hp": 83.0,
+          "map": 2,
+          "pos": "(0.458177, 8.901, -58.93904)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8851,
+          "png_sha256": "25b95b6a42c74a16d566fcaedc5711a0cdad627c3b06f3a33f7d9e2338778fb3",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "08863-2_05e_hit.png",
+          "group": "05e",
+          "hits": 128,
+          "hp": 83.0,
+          "map": 2,
+          "pos": "(-0.088325, 8.901, -59.20573)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 8863,
+          "png_sha256": "9d13d72bdceff60875be9e29938e52f8eae869a6c6ebb39fe704a0f84d101138",
+          "native_size": [
+            1280,
+            720
+          ]
+        },
+        {
+          "file": "11224-seal_results.png",
+          "group": "",
+          "hits": 165,
+          "hp": 39.0,
+          "map": 2,
+          "pos": "(-0.387011, 12.90063, -101.0443)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "t": 11224,
+          "png_sha256": "b1727aa84fa52a3d19a3e3d8cf5aa160382b6fcddd1da0d5da97b8f0af2d43c0",
+          "native_size": [
+            1280,
+            720
+          ]
+        }
+      ],
+      "native_log_sha256": "02309f6e696fdc47cccbb7b0343a06a3c29815d5af1a2431a207c61213f70dc0",
+      "perf": {
+        "cold": {
+          "name": "cold",
+          "source": "ec3b00af1662c408303caec0fcbbfbbee892fea4",
+          "spawn_t": 86,
+          "end_t": 131,
+          "elapsed_ms": 30366.329,
+          "settings": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "near_spawn": {
+            "draw": {
+              "intervals": 31,
+              "p50_ms": 187.114,
+              "p95_ms_nearest_rank": 210.142,
+              "max_ms": 3218.763,
+              "max_start_tick": 84,
+              "max_end_tick": 85,
+              "all_samples": 86,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "physics": {
+              "intervals": 31,
+              "p50_ms": 185.103,
+              "p95_ms_nearest_rank": 211.394,
+              "max_ms": 3218.823,
+              "max_start_tick": 85,
+              "max_end_tick": 86,
+              "all_samples": 87,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "process": {
+              "intervals": 31,
+              "p50_ms": 186.068,
+              "p95_ms_nearest_rank": 211.285,
+              "max_ms": 3191.114,
+              "max_start_tick": 85,
+              "max_end_tick": 86,
+              "all_samples": 86,
+              "scale_values": [
+                1.0
+              ]
+            }
+          },
+          "raw_sha256": "9961d35b9f5c6ac5821af6bde941a31c8348f0e652abdd89b1d0f330825499de"
+        },
+        "warm": {
+          "name": "warm",
+          "source": "ec3b00af1662c408303caec0fcbbfbbee892fea4",
+          "spawn_t": 673,
+          "end_t": 718,
+          "elapsed_ms": 21896.854,
+          "settings": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "near_spawn": {
+            "draw": {
+              "intervals": 31,
+              "p50_ms": 204.856,
+              "p95_ms_nearest_rank": 309.807,
+              "max_ms": 1482.814,
+              "max_start_tick": 680,
+              "max_end_tick": 681,
+              "all_samples": 106,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "physics": {
+              "intervals": 31,
+              "p50_ms": 204.929,
+              "p95_ms_nearest_rank": 313.976,
+              "max_ms": 1484.895,
+              "max_start_tick": 681,
+              "max_end_tick": 682,
+              "all_samples": 107,
+              "scale_values": [
+                1.0
+              ]
+            },
+            "process": {
+              "intervals": 31,
+              "p50_ms": 204.779,
+              "p95_ms_nearest_rank": 313.804,
+              "max_ms": 1488.277,
+              "max_start_tick": 681,
+              "max_end_tick": 682,
+              "all_samples": 106,
+              "scale_values": [
+                1.0
+              ]
+            }
+          },
+          "raw_sha256": "225aa23a1993f7e690dcea58ac7e8cd1ee4bc72d56c0289241db20b41219807d"
+        }
+      },
+      "warnings": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer."
+      ],
+      "earned_seal_save_sha256": "c834b7816593db22de5fee21f5cc646195b0c2bf9418b45aade53c21c515b90e"
+    },
+    "R04-B1080": {
+      "source_line": "WATCH_SOURCE ec3b00af1662c408303caec0fcbbfbbee892fea4 branch=B rollout=true perf=false perf_only=false zoom=true forced_cp2=true",
+      "success": "VEYR_FRESH_PASS mode=fresh seed=1 maps=[1, 2] films=[0, 1] fights=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\", \"05e\", \"06\", \"06\"] actors_seen=37 hit_receipts=185 boss_hits=25 travel_m=571.8 deaths=1 ticks=13690 input={ 4194309: 4, 68: 84, 87: 83, 74: 263, 65: 82, 75: 22, 83: 82, 76: 11, 67: 17, 70: 10, 71: 6 } Garden=CONTINUE TO THE GARDEN",
+      "rollout_done": "WATCH_ROLLOUT_DONE source=ec3b00af1662c408303caec0fcbbfbbee892fea4 route=B unique=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.B1.01\", \"Veyr.B2.01\", \"Veyr.B2.02\", \"Veyr.B2.03\", \"Veyr.B3.01\", \"Veyr.B3.02\", \"Veyr.B4.01\", \"Veyr.B4.02\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.04c.01\", \"Veyr.05a.01\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05c.02\", \"Veyr.05c.03\", \"Veyr.05d.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.K.01\", \"Veyr.K.02\", \"Veyr.K.03\", \"Veyr.05e.01\", \"Veyr.05e.02\", \"Veyr.05e.03\", \"Veyr.06.01\"] watch_ids=[\"Veyr.01a.01\", \"Veyr.01b.01\", \"Veyr.02a.01\", \"Veyr.02a.02\", \"Veyr.02b.01\", \"Veyr.02b.02\", \"Veyr.B2.02\", \"Veyr.B2.03\", \"Veyr.B3.01\", \"Veyr.B4.01\", \"Veyr.04a.01\", \"Veyr.04a.02\", \"Veyr.04a.03\", \"Veyr.04b.01\", \"Veyr.04b.02\", \"Veyr.04b.03\", \"Veyr.05b.01\", \"Veyr.05b.02\", \"Veyr.05c.01\", \"Veyr.05d.02\", \"Veyr.05d.03\", \"Veyr.K.01\", \"Veyr.K.02\", \"Veyr.05e.01\"] damage_dealt=3006.8 damage_taken=405.0 live_unique_conflicts=0 roles_bad=0 cp2_retries=1 max_same_watch=3 reused=25 render={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1920, 1080], \"scale\": 1.0, \"render\": [1920, 1080], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }",
+      "actual_spawns": [
+        {
+          "actor": "Veyr.01a.01",
+          "attempt": 1,
+          "group": "01a",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(2.0, 0.0, -3.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 201,
+          "t": 86
+        },
+        {
+          "actor": "Veyr.01b.01",
+          "attempt": 2,
+          "group": "01b",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-1.977455, -0.0, -11.96299)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 202,
+          "t": 448
+        },
+        {
+          "actor": "Veyr.02a.01",
+          "attempt": 3,
+          "group": "02a",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-3.466999, 3.0, -18.97192)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 203,
+          "t": 673
+        },
+        {
+          "actor": "Veyr.02a.02",
+          "attempt": 3,
+          "group": "02a",
+          "hp": 60.0,
+          "instance": 561181103330,
+          "kind": "G",
+          "map": 1,
+          "pos": "(3.5, 3.0, -19.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 204,
+          "t": 674
+        },
+        {
+          "actor": "Veyr.02b.01",
+          "attempt": 4,
+          "group": "02b",
+          "hp": 60.0,
+          "instance": 561181103330,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-3.964603, 3.0, -29.975)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 205,
+          "t": 1201
+        },
+        {
+          "actor": "Veyr.02b.02",
+          "attempt": 4,
+          "group": "02b",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(3.96457, 3.0, -29.97505)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 206,
+          "t": 1202
+        },
+        {
+          "actor": "Veyr.B1.01",
+          "attempt": 5,
+          "group": "B1",
+          "hp": 78.0,
+          "instance": 388560330921,
+          "kind": "S",
+          "map": 1,
+          "pos": "(15.99699, 8.0, -50.96011)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 207,
+          "t": 2000
+        },
+        {
+          "actor": "Veyr.B2.01",
+          "attempt": 6,
+          "group": "B2",
+          "hp": 78.0,
+          "instance": 388560330921,
+          "kind": "S",
+          "map": 1,
+          "pos": "(16.00063, 8.0, -59.96001)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 208,
+          "t": 2596
+        },
+        {
+          "actor": "Veyr.B2.02",
+          "attempt": 6,
+          "group": "B2",
+          "hp": 60.0,
+          "instance": 561181103330,
+          "kind": "G",
+          "map": 1,
+          "pos": "(13.53253, 8.0, -60.97137)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 209,
+          "t": 2644
+        },
+        {
+          "actor": "Veyr.B2.03",
+          "attempt": 6,
+          "group": "B2",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(18.48003, 8.0, -62.96154)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 210,
+          "t": 2668
+        },
+        {
+          "actor": "Veyr.B3.01",
+          "attempt": 7,
+          "group": "B3",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(14.0333, 8.0, -68.97227)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 211,
+          "t": 3344
+        },
+        {
+          "actor": "Veyr.B3.02",
+          "attempt": 7,
+          "group": "B3",
+          "hp": 40.0,
+          "instance": 387234930746,
+          "kind": "A",
+          "map": 1,
+          "pos": "(17.948, 8.0, -68.94366)",
+          "reverse": false,
+          "scene": "res://game/enemy/assassin/assassin.tscn",
+          "stable": 212,
+          "t": 3345
+        },
+        {
+          "actor": "Veyr.B4.01",
+          "attempt": 8,
+          "group": "B4",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(13.52228, 8.0, -83.96284)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 213,
+          "t": 3741
+        },
+        {
+          "actor": "Veyr.B4.02",
+          "attempt": 8,
+          "group": "B4",
+          "hp": 78.0,
+          "instance": 388560330921,
+          "kind": "S",
+          "map": 1,
+          "pos": "(17.79207, 8.0, -85.96079)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 214,
+          "t": 3742
+        },
+        {
+          "actor": "Veyr.04a.01",
+          "attempt": 9,
+          "group": "04a",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-4.962148, 5.0, -109.9789)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 215,
+          "t": 4774
+        },
+        {
+          "actor": "Veyr.04a.02",
+          "attempt": 9,
+          "group": "04a",
+          "hp": 60.0,
+          "instance": 561181103330,
+          "kind": "G",
+          "map": 1,
+          "pos": "(4.962299, 5.0, -109.9786)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 216,
+          "t": 4775
+        },
+        {
+          "actor": "Veyr.04a.03",
+          "attempt": 9,
+          "group": "04a",
+          "hp": 60.0,
+          "instance": 1678023595428,
+          "kind": "G",
+          "map": 1,
+          "pos": "(0.0, 5.0, -112.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 217,
+          "t": 4776
+        },
+        {
+          "actor": "Veyr.04b.01",
+          "attempt": 10,
+          "group": "04b",
+          "hp": 60.0,
+          "instance": 561181103330,
+          "kind": "G",
+          "map": 1,
+          "pos": "(-4.962171, 5.0, -120.9789)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 218,
+          "t": 5230
+        },
+        {
+          "actor": "Veyr.04b.02",
+          "attempt": 10,
+          "group": "04b",
+          "hp": 60.0,
+          "instance": 410689476256,
+          "kind": "G",
+          "map": 1,
+          "pos": "(4.96231, 5.0, -120.9786)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 219,
+          "t": 5231
+        },
+        {
+          "actor": "Veyr.04b.03",
+          "attempt": 10,
+          "group": "04b",
+          "hp": 60.0,
+          "instance": 1678023595428,
+          "kind": "G",
+          "map": 1,
+          "pos": "(0.00076, 5.0, -123.9567)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 220,
+          "t": 5232
+        },
+        {
+          "actor": "Veyr.04c.01",
+          "attempt": 11,
+          "group": "04c",
+          "hp": 135.0,
+          "instance": 390204498125,
+          "kind": "H",
+          "map": 1,
+          "pos": "(0.017082, 5.0, -133.9638)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/heavy.tscn",
+          "stable": 221,
+          "t": 5696
+        },
+        {
+          "actor": "Veyr.05a.01",
+          "attempt": 12,
+          "group": "05a",
+          "hp": 30.0,
+          "instance": 2117100117661,
+          "kind": "C",
+          "map": 2,
+          "pos": "(-1.99127, 8.0, -5.960964)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 201,
+          "t": 6226
+        },
+        {
+          "actor": "Veyr.05b.01",
+          "attempt": 13,
+          "group": "05b",
+          "hp": 60.0,
+          "instance": 2265695916864,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-5.5, 8.0, -16.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 202,
+          "t": 6772
+        },
+        {
+          "actor": "Veyr.05b.02",
+          "attempt": 13,
+          "group": "05b",
+          "hp": 60.0,
+          "instance": 2267021317557,
+          "kind": "G",
+          "map": 2,
+          "pos": "(5.5, 8.0, -17.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 203,
+          "t": 6773
+        },
+        {
+          "actor": "Veyr.05c.01",
+          "attempt": 14,
+          "group": "05c",
+          "hp": 60.0,
+          "instance": 2267021317557,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-3.963791, 8.0, -29.9762)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 204,
+          "t": 7371
+        },
+        {
+          "actor": "Veyr.05c.02",
+          "attempt": 14,
+          "group": "05c",
+          "hp": 40.0,
+          "instance": 2126025596895,
+          "kind": "A",
+          "map": 2,
+          "pos": "(3.954277, 8.0, -31.93846)",
+          "reverse": false,
+          "scene": "res://game/enemy/assassin/assassin.tscn",
+          "stable": 205,
+          "t": 7372
+        },
+        {
+          "actor": "Veyr.05c.03",
+          "attempt": 14,
+          "group": "05c",
+          "hp": 30.0,
+          "instance": 2117100117661,
+          "kind": "C",
+          "map": 2,
+          "pos": "(-2.018881, 8.0, -33.9934)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 206,
+          "t": 7373
+        },
+        {
+          "actor": "Veyr.05d.01",
+          "attempt": 15,
+          "group": "05d",
+          "hp": 78.0,
+          "instance": 2127334219781,
+          "kind": "S",
+          "map": 2,
+          "pos": "(0.002465, 8.0, -45.96008)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 207,
+          "t": 8237
+        },
+        {
+          "actor": "Veyr.05d.02",
+          "attempt": 15,
+          "group": "05d",
+          "hp": 60.0,
+          "instance": 2267021317557,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-3.961806, 8.0, -46.97953)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 208,
+          "t": 8316
+        },
+        {
+          "actor": "Veyr.05d.03",
+          "attempt": 15,
+          "group": "05d",
+          "hp": 60.0,
+          "instance": 2265695916864,
+          "kind": "G",
+          "map": 2,
+          "pos": "(3.972746, 8.0, -47.96631)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 209,
+          "t": 8336
+        },
+        {
+          "actor": "Veyr.K.01",
+          "attempt": 16,
+          "group": "K",
+          "hp": 60.0,
+          "instance": 2265695916864,
+          "kind": "G",
+          "map": 2,
+          "pos": "(16.96293, 8.0, -44.47755)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 210,
+          "t": 9231
+        },
+        {
+          "actor": "Veyr.K.02",
+          "attempt": 16,
+          "group": "K",
+          "hp": 60.0,
+          "instance": 2267021317557,
+          "kind": "G",
+          "map": 2,
+          "pos": "(18.96325, 8.0, -38.52296)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 211,
+          "t": 9232
+        },
+        {
+          "actor": "Veyr.K.03",
+          "attempt": 16,
+          "group": "K",
+          "hp": 30.0,
+          "instance": 2117100117661,
+          "kind": "C",
+          "map": 2,
+          "pos": "(22.96, 8.0, -42.00058)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 212,
+          "t": 9233
+        },
+        {
+          "actor": "Veyr.05e.01",
+          "attempt": 17,
+          "group": "05e",
+          "hp": 60.0,
+          "instance": 2267021317557,
+          "kind": "G",
+          "map": 2,
+          "pos": "(-3.967767, 8.0, -60.97104)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/art/ash_watch.tscn",
+          "stable": 213,
+          "t": 10404
+        },
+        {
+          "actor": "Veyr.05e.02",
+          "attempt": 17,
+          "group": "05e",
+          "hp": 30.0,
+          "instance": 2117100117661,
+          "kind": "C",
+          "map": 2,
+          "pos": "(2.981729, 8.0, -63.00813)",
+          "reverse": false,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 214,
+          "t": 10405
+        },
+        {
+          "actor": "Veyr.05e.03",
+          "attempt": 17,
+          "group": "05e",
+          "hp": 78.0,
+          "instance": 2127334219781,
+          "kind": "S",
+          "map": 2,
+          "pos": "(1.0, 8.0, -60.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/shield.tscn",
+          "stable": 215,
+          "t": 10406
+        },
+        {
+          "actor": "Veyr.06.01",
+          "attempt": 18,
+          "group": "06",
+          "hp": 560.0,
+          "instance": 3559236047692,
+          "kind": "V",
+          "map": 2,
+          "pos": "(0.0, 12.0, -96.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/boss.tscn",
+          "stable": 216,
+          "t": 11465
+        },
+        {
+          "actor": "Veyr.06.01",
+          "attempt": 19,
+          "group": "06",
+          "hp": 560.0,
+          "instance": 3889763980003,
+          "kind": "V",
+          "map": 2,
+          "pos": "(0.0, 12.0, -96.0)",
+          "reverse": false,
+          "scene": "res://game/campaign/veyr/logic/boss.tscn",
+          "stable": 201,
+          "t": 12355
+        }
+      ],
+      "unique_actor_count": 37,
+      "unique_watch_count": 24,
+      "group_transitions": [
+        "WATCH_GROUP 86 map=1 id=01a attempt=1 reverse=false cleared=[] hp=120.0 hits=0",
+        "WATCH_GROUP 219 map=1 id= attempt=1 reverse=false cleared=[\"01a\"] hp=120.0 hits=5",
+        "WATCH_GROUP 448 map=1 id=01b attempt=2 reverse=false cleared=[\"01a\"] hp=120.0 hits=5",
+        "WATCH_GROUP 540 map=1 id= attempt=2 reverse=false cleared=[\"01a\", \"01b\"] hp=120.0 hits=9",
+        "WATCH_GROUP 673 map=1 id=02a attempt=3 reverse=false cleared=[\"01a\", \"01b\"] hp=120.0 hits=9",
+        "WATCH_GROUP 940 map=1 id= attempt=3 reverse=false cleared=[\"01a\", \"01b\", \"02a\"] hp=80.0 hits=19",
+        "WATCH_GROUP 1201 map=1 id=02b attempt=4 reverse=false cleared=[\"01a\", \"01b\", \"02a\"] hp=92.0 hits=19",
+        "WATCH_GROUP 1476 map=1 id= attempt=4 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\"] hp=92.0 hits=29",
+        "WATCH_GROUP 2000 map=1 id=B1 attempt=5 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\"] hp=104.0 hits=29",
+        "WATCH_GROUP 2388 map=1 id= attempt=5 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\"] hp=72.0 hits=36",
+        "WATCH_GROUP 2596 map=1 id=B2 attempt=6 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\"] hp=87.0 hits=36",
+        "WATCH_GROUP 3132 map=1 id= attempt=6 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\"] hp=35.0 hits=50",
+        "WATCH_GROUP 3344 map=1 id=B3 attempt=7 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\"] hp=50.0 hits=50",
+        "WATCH_GROUP 3518 map=1 id= attempt=7 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\"] hp=50.0 hits=57",
+        "WATCH_GROUP 3741 map=1 id=B4 attempt=8 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\"] hp=62.0 hits=57",
+        "WATCH_GROUP 4094 map=1 id= attempt=8 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\"] hp=62.0 hits=65",
+        "WATCH_GROUP 4774 map=1 id=04a attempt=9 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\"] hp=77.0 hits=65",
+        "WATCH_GROUP 4995 map=1 id= attempt=9 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\"] hp=77.0 hits=76",
+        "WATCH_GROUP 5230 map=1 id=04b attempt=10 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\"] hp=92.0 hits=76",
+        "WATCH_GROUP 5448 map=1 id= attempt=10 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\"] hp=92.0 hits=88",
+        "WATCH_GROUP 5696 map=1 id=04c attempt=11 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\"] hp=107.0 hits=88",
+        "WATCH_GROUP 5905 map=1 id= attempt=11 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\"] hp=84.0 hits=96",
+        "WATCH_GROUP 6226 map=2 id=05a attempt=12 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\"] hp=120.0 hits=96",
+        "WATCH_GROUP 6379 map=2 id= attempt=12 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\"] hp=120.0 hits=99",
+        "WATCH_GROUP 6687 map=2 id=05b attempt=13 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\"] hp=120.0 hits=99",
+        "WATCH_GROUP 7047 map=2 id= attempt=13 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\"] hp=102.0 hits=108",
+        "WATCH_GROUP 7371 map=2 id=05c attempt=14 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\"] hp=114.0 hits=108",
+        "WATCH_GROUP 7855 map=2 id= attempt=14 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\"] hp=82.0 hits=120",
+        "WATCH_GROUP 8237 map=2 id=05d attempt=15 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\"] hp=88.0 hits=120",
+        "WATCH_GROUP 8900 map=2 id= attempt=15 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\"] hp=36.0 hits=133",
+        "WATCH_GROUP 9231 map=2 id=K attempt=16 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\"] hp=51.0 hits=133",
+        "WATCH_GROUP 9794 map=2 id= attempt=16 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\"] hp=35.0 hits=146",
+        "WATCH_GROUP 10404 map=2 id=05e attempt=17 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\"] hp=41.0 hits=146",
+        "WATCH_GROUP 10920 map=2 id= attempt=17 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\", \"05e\"] hp=40.0 hits=160",
+        "WATCH_GROUP 11465 map=2 id=06 attempt=18 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\", \"05e\"] hp=46.0 hits=160",
+        "WATCH_GROUP 12010 map=2 id= attempt=18 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\", \"05e\"] hp=120.0 hits=160",
+        "WATCH_GROUP 12355 map=2 id=06 attempt=19 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\", \"05e\"] hp=120.0 hits=160"
+      ],
+      "deaths": [
+        "VEYR_DEFEAT group=06 cp=CP2 deaths=1"
+      ],
+      "entries": [
+        "WATCH_ENTRY 1 map=1 cp=CP0 hp=120.0 scale={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1920, 1080], \"scale\": 1.0, \"render\": [1920, 1080], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }",
+        "WATCH_ENTRY 6153 map=2 cp=CP1 hp=120.0 scale={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1920, 1080], \"scale\": 1.0, \"render\": [1920, 1080], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }",
+        "WATCH_ENTRY 12010 map=2 cp=CP2 hp=120.0 scale={ \"method\": \"gl_compatibility\", \"driver\": \"opengl3\", \"window\": [1920, 1080], \"scale\": 1.0, \"render\": [1920, 1080], \"mode\": 0, \"fps_cap\": 60, \"vsync\": 0, \"zoom\": 16.5 }"
+      ],
+      "actual_shots": [
+        {
+          "file": "00086-1_01a_all.png",
+          "group": "01a",
+          "hits": 0,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(0.0, 0.901, 1.874994)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 86,
+          "png_sha256": "a15aa1d6bc27366ae203bda57a98cdd5442f6025006df2313a26047dd0497cf0",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00120-1_01a_windup.png",
+          "group": "01a",
+          "hits": 0,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(0.878635, 0.901, -0.325119)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 120,
+          "png_sha256": "97a444e0f58ef1cb69a8e02a39336aef4ced50a10c1a85a35415365f79fd5546",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00127-1_01a_hit.png",
+          "group": "01a",
+          "hits": 1,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(1.068602, 0.901, -0.758266)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 127,
+          "png_sha256": "c7b58629c455f5d2a22125be5e23f711120f3d96cc295da0adf233e4fb678df7",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00448-1_01b_all.png",
+          "group": "01b",
+          "hits": 5,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.224369, 0.901, -9.085454)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 448,
+          "png_sha256": "b0ead9ae3fb0ed3bf3e48a2be84fa28ef93882e56b11ff9f510816590614d688",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00465-1_01b_windup.png",
+          "group": "01b",
+          "hits": 5,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.915945, 0.901, -10.06094)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 465,
+          "png_sha256": "894e5927530acae41ab93147cf88a788bb6361b3661bc270377d6a58284a362e",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00472-1_01b_hit.png",
+          "group": "01b",
+          "hits": 6,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.146535, 0.901, -10.47389)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 472,
+          "png_sha256": "7a84a7faebc597fb167eb50cd87a09a88f83e5b0c2cf3a8b6d3c6cc9b8a2c5af",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00674-1_02a_all.png",
+          "group": "02a",
+          "hits": 9,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-0.122409, 2.623026, -16.1792)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 674,
+          "png_sha256": "af4109f98e36e1b47a466a07cda5d1a36e14405df4834a2fb8ebbde3bacc9fb4",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00701-1_02a_windup.png",
+          "group": "02a",
+          "hits": 9,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.305818, 3.560794, -17.42955)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 701,
+          "png_sha256": "772a027060525c93035fe0924bcc3401ee4ceff53b48440917e52904550510b9",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "00707-1_02a_hit.png",
+          "group": "02a",
+          "hits": 10,
+          "hp": 120.0,
+          "map": 1,
+          "pos": "(-1.612953, 3.719145, -17.64069)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 707,
+          "png_sha256": "7a3a8a7b267cb2659955088e7c74bc47756fe18fb25302cb12f63d7ee63cb41d",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "01202-1_02b_all.png",
+          "group": "02b",
+          "hits": 19,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(0.042679, 3.901, -27.21329)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 1202,
+          "png_sha256": "8dcac24022f5484b21c8e33a34e18c897822a0a53dc28ec12e6d3c38e0c268ee",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "01232-1_02b_windup.png",
+          "group": "02b",
+          "hits": 19,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(1.451452, 3.901, -28.8245)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 1232,
+          "png_sha256": "4284d228c2527a56bf5cbd1003406748650a0cce9aea57bf9cd86c996515b0ec",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "01239-1_02b_hit.png",
+          "group": "02b",
+          "hits": 20,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(1.888955, 3.901, -29.00421)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 1239,
+          "png_sha256": "c3f4d1cf9f9f0fb840137db7982d558e38c1155ed9fe698e406ee46080712f8a",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "02644-1_B2_mixed.png",
+          "group": "B2",
+          "hits": 36,
+          "hp": 87.0,
+          "map": 1,
+          "pos": "(16.01778, 8.901, -58.78415)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 23.9974842071533
+          },
+          "t": 2644,
+          "png_sha256": "cb9109191e5791e3b442b85546626d11a83471370b29997e9dcbb7eb8a7480cb",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "02651-1_B2_lens.png",
+          "group": "B2",
+          "hits": 36,
+          "hp": 87.0,
+          "map": 1,
+          "pos": "(16.01778, 8.901, -58.78415)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "t": 2651,
+          "png_sha256": "8c92aa0ddd31d96794bc524bb7cc2016555c5f9a9820172798bdc447beb39a5f",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "02668-1_B2_all.png",
+          "group": "B2",
+          "hits": 36,
+          "hp": 71.0,
+          "map": 1,
+          "pos": "(16.03145, 8.901, -58.24499)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "t": 2668,
+          "png_sha256": "762ca595c010b0bac36d13eca6253c83a144fedd46cfa5548af276e85a574167",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "02683-1_B2_hit.png",
+          "group": "B2",
+          "hits": 37,
+          "hp": 71.0,
+          "map": 1,
+          "pos": "(16.79533, 8.901, -58.14944)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "t": 2683,
+          "png_sha256": "820db820b53bb9e8310a112171a8c95a3e84a16316af125cb88d9387d3ac5335",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "02801-1_B2_windup.png",
+          "group": "B2",
+          "hits": 39,
+          "hp": 71.0,
+          "map": 1,
+          "pos": "(17.87182, 8.901, -57.34026)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "t": 2801,
+          "png_sha256": "5ae51e360554af16093cce1c23593918c738409b89486929e0ec0333ab9937f5",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03345-1_B3_all.png",
+          "group": "B3",
+          "hits": 50,
+          "hp": 50.0,
+          "map": 1,
+          "pos": "(16.29706, 8.901, -67.15479)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3345,
+          "png_sha256": "c3978f387f1fe869666ee277b2a05b80c29347c408ef1648f7aba6202149192b",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03345-1_B3_mixed.png",
+          "group": "B3",
+          "hits": 50,
+          "hp": 50.0,
+          "map": 1,
+          "pos": "(16.29706, 8.901, -67.15479)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3345,
+          "png_sha256": "c3978f387f1fe869666ee277b2a05b80c29347c408ef1648f7aba6202149192b",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03372-1_B3_hit.png",
+          "group": "B3",
+          "hits": 51,
+          "hp": 50.0,
+          "map": 1,
+          "pos": "(17.70569, 8.901, -68.116)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3372,
+          "png_sha256": "4b808f95d2be3c2ab0bd6bac770c4c7d4af814f32a5f99cdb43bb285342ff655",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03411-1_B3_windup.png",
+          "group": "B3",
+          "hits": 53,
+          "hp": 50.0,
+          "map": 1,
+          "pos": "(18.34808, 8.901, -68.05631)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3411,
+          "png_sha256": "d98c381d936c4960b438c98b1d9a1b17100997a3a182cf3a4519170b846b454b",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03742-1_B4_all.png",
+          "group": "B4",
+          "hits": 57,
+          "hp": 62.0,
+          "map": 1,
+          "pos": "(16.4149, 8.901, -79.15135)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3742,
+          "png_sha256": "061af7ecb88547f59705e79d1c7bb90344d75a7b73deebe886044af12c7863ad",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03742-1_B4_mixed.png",
+          "group": "B4",
+          "hits": 57,
+          "hp": 62.0,
+          "map": 1,
+          "pos": "(16.4149, 8.901, -79.15135)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3742,
+          "png_sha256": "061af7ecb88547f59705e79d1c7bb90344d75a7b73deebe886044af12c7863ad",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03778-1_B4_windup.png",
+          "group": "B4",
+          "hits": 57,
+          "hp": 62.0,
+          "map": 1,
+          "pos": "(14.86274, 8.901, -81.22796)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3778,
+          "png_sha256": "68ca58ca9fafe66f17f093153819c34c6b4e99189158b937719dc4d59674d574",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "03785-1_B4_hit.png",
+          "group": "B4",
+          "hits": 58,
+          "hp": 62.0,
+          "map": 1,
+          "pos": "(14.66495, 8.901, -81.65761)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 3785,
+          "png_sha256": "173409422ac2ba147ab6642f6ba298f482b884de29eb2e60259491a28c76207a",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "04776-1_04a_all.png",
+          "group": "04a",
+          "hits": 65,
+          "hp": 77.0,
+          "map": 1,
+          "pos": "(0.103324, 5.901, -107.2961)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 4776,
+          "png_sha256": "b10356c5538b3e87705e18f8904e15fd7b1b9fa2f151122080044515e7cd7cfc",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "04804-1_04a_windup.png",
+          "group": "04a",
+          "hits": 65,
+          "hp": 77.0,
+          "map": 1,
+          "pos": "(0.097603, 5.901, -109.3818)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 4804,
+          "png_sha256": "ec1682309e472446e4e5040185a6ba1e07c55dc64fb4d3fd933fae8796112131",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "04810-1_04a_hit.png",
+          "group": "04a",
+          "hits": 66,
+          "hp": 77.0,
+          "map": 1,
+          "pos": "(0.086161, 5.901, -109.787)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 4810,
+          "png_sha256": "088bf5cae1d032c5bf1b4d0d9807a17b5ad4059115c4653f06f613ab78e7d91c",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "05232-1_04b_all.png",
+          "group": "04b",
+          "hits": 76,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(0.100092, 5.900994, -118.2908)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 5232,
+          "png_sha256": "f1a1971caf6cdea6f8657cc20e38cdde0405e420765251536005506e12f83597",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "05269-1_04b_windup.png",
+          "group": "04b",
+          "hits": 76,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(2.152948, 5.900994, -119.7411)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 5269,
+          "png_sha256": "ffe6cd155b662a740b9ca22b71c3263f3c863632383d8266ca517ec69c2c4239",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "05275-1_04b_hit.png",
+          "group": "04b",
+          "hits": 77,
+          "hp": 92.0,
+          "map": 1,
+          "pos": "(2.527506, 5.900994, -119.8962)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "t": 5275,
+          "png_sha256": "920ed28b20afd44c6c05d1a53d1050e620867ec35853b0a8acb0e24b9d5549ac",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "06773-2_05b_all.png",
+          "group": "05b",
+          "hits": 99,
+          "hp": 120.0,
+          "map": 2,
+          "pos": "(0.071527, 8.901, -12.35387)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 6773,
+          "png_sha256": "4fbcd67c2938dcac93e8d0d6d695f2af58ae8ff429b17dedf57014f0aaad415e",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "06820-2_05b_windup.png",
+          "group": "05b",
+          "hits": 99,
+          "hp": 120.0,
+          "map": 2,
+          "pos": "(-2.354192, 8.901, -14.4887)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 6820,
+          "png_sha256": "1e89e5b8a5906422967e3911fced6bde0d5d3d69f90b99898456d4ec08af5c03",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "06826-2_05b_hit.png",
+          "group": "05b",
+          "hits": 100,
+          "hp": 120.0,
+          "map": 2,
+          "pos": "(-2.731983, 8.901, -14.63577)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 6826,
+          "png_sha256": "5de8122860cfacb049d3bfaa71639ec26aa6f357844d65b60320508775280c26",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "07372-2_05c_mixed.png",
+          "group": "05c",
+          "hits": 108,
+          "hp": 114.0,
+          "map": 2,
+          "pos": "(0.393876, 8.901, -27.14648)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 7372,
+          "png_sha256": "4695e81cf1d08221ad4e2470edb2e2bd7f45dad9faa49d51e9fb6efaf55833ff",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "07373-2_05c_all.png",
+          "group": "05c",
+          "hits": 108,
+          "hp": 114.0,
+          "map": 2,
+          "pos": "(0.347363, 8.901, -27.20388)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 7373,
+          "png_sha256": "38b7a8253a081e76418de0e953c9663f02d9097b5d3d48ed600afd5f5b866987",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "07409-2_05c_windup.png",
+          "group": "05c",
+          "hits": 108,
+          "hp": 114.0,
+          "map": 2,
+          "pos": "(-1.157349, 8.901, -28.74082)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 7409,
+          "png_sha256": "6c9c935c93b1c36062f94d70dc4107f26dcae14646378e58561bf851a8782ce3",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "07416-2_05c_hit.png",
+          "group": "05c",
+          "hits": 109,
+          "hp": 114.0,
+          "map": 2,
+          "pos": "(-1.59243, 8.901, -28.92631)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 7416,
+          "png_sha256": "2e62d88cf49e97aa4cc47522c749e4babeabc2c504bc15cd43e144f360fab75c",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "08316-2_05d_mixed.png",
+          "group": "05d",
+          "hits": 120,
+          "hp": 72.0,
+          "map": 2,
+          "pos": "(0.427242, 8.900999, -44.62739)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "t": 8316,
+          "png_sha256": "14b6c52453b59dc53d8656c680599cd3d6363f5a829a80453bf81eeef1ca4caa",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "08316-2_05d_lens.png",
+          "group": "05d",
+          "hits": 120,
+          "hp": 72.0,
+          "map": 2,
+          "pos": "(0.427242, 8.900999, -44.62739)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "t": 8316,
+          "png_sha256": "14b6c52453b59dc53d8656c680599cd3d6363f5a829a80453bf81eeef1ca4caa",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "08324-2_05d_hit.png",
+          "group": "05d",
+          "hits": 121,
+          "hp": 72.0,
+          "map": 2,
+          "pos": "(0.967597, 8.901, -44.64158)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "t": 8324,
+          "png_sha256": "b8030cfc2ad0ca273be5ccb983ecb797ca6aea52e183e23cce5d980c7c013bea",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "08336-2_05d_all.png",
+          "group": "05d",
+          "hits": 121,
+          "hp": 72.0,
+          "map": 2,
+          "pos": "(1.290066, 8.901, -44.65005)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "t": 8336,
+          "png_sha256": "8a48720572771ef5d2b25c6a67198ac3fe54697f41c7dab1f30031e001207314",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "08477-2_05d_windup.png",
+          "group": "05d",
+          "hits": 125,
+          "hp": 72.0,
+          "map": 2,
+          "pos": "(2.081302, 8.901, -43.54942)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "t": 8477,
+          "png_sha256": "a160fb81823102347b62b964a714f38d30448ccd24cc7650a7f2e39715f898e5",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "09233-2_K_all.png",
+          "group": "K",
+          "hits": 133,
+          "hp": 51.0,
+          "map": 2,
+          "pos": "(13.2398, 8.901, -42.15884)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 9233,
+          "png_sha256": "9e2ea3a1ba7818bd645afe75a3c7115a5a17c179adadfed9f3e0771d78661775",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "09233-2_K_mixed.png",
+          "group": "K",
+          "hits": 133,
+          "hp": 51.0,
+          "map": 2,
+          "pos": "(13.2398, 8.901, -42.15884)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 9233,
+          "png_sha256": "9e2ea3a1ba7818bd645afe75a3c7115a5a17c179adadfed9f3e0771d78661775",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "09258-2_K_windup.png",
+          "group": "K",
+          "hits": 133,
+          "hp": 51.0,
+          "map": 2,
+          "pos": "(14.61919, 8.901, -43.3583)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 9258,
+          "png_sha256": "f66912d868fa45e27da0be0d11c7015325c09bef8f2210d5c0fdbe62d4be7d91",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "09265-2_K_hit.png",
+          "group": "K",
+          "hits": 134,
+          "hp": 51.0,
+          "map": 2,
+          "pos": "(15.05159, 8.901, -43.54994)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 9265,
+          "png_sha256": "31885bedf56476009272d0318137a0f8ecbe25436cca07d003bbda40f9c6ca27",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "10405-2_05e_mixed.png",
+          "group": "05e",
+          "hits": 146,
+          "hp": 41.0,
+          "map": 2,
+          "pos": "(0.356516, 8.901, -57.15226)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 10405,
+          "png_sha256": "171686cfabb5f1fdc12eae28e475e02df2c976cc0a7ac834d3b0c8209018b495",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "10406-2_05e_all.png",
+          "group": "05e",
+          "hits": 146,
+          "hp": 41.0,
+          "map": 2,
+          "pos": "(0.356774, 8.901, -57.22326)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 10406,
+          "png_sha256": "b4940328ffab9245907ed1338e117d3ce57e6c7119be0f5058c09f370aaf49c4",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "10490-2_05e_hit.png",
+          "group": "05e",
+          "hits": 147,
+          "hp": 25.0,
+          "map": 2,
+          "pos": "(0.720871, 8.901, -58.27081)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 10490,
+          "png_sha256": "d696b650c25dddecd0ca564b70902f6faf1bbaf5addea3a576dbcf74b1e09e87",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "10496-2_05e_windup.png",
+          "group": "05e",
+          "hits": 147,
+          "hp": 25.0,
+          "map": 2,
+          "pos": "(0.720871, 8.901, -58.27081)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 10496,
+          "png_sha256": "5e752e2f842ee0623902ce68c9e7cd577ae82120411b3d9db637839fa932ea2e",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "12009-retry_cp_CP2_1.png",
+          "group": "06",
+          "hits": 160,
+          "hp": 0.0,
+          "map": 2,
+          "pos": "(0.055722, 12.90099, -86.80621)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 17.0
+          },
+          "t": 12009,
+          "png_sha256": "488376cc8522217c0046c4d3544f51e26e283332fa148339338783d1b0d24f81",
+          "native_size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "file": "13690-seal_results.png",
+          "group": "",
+          "hits": 185,
+          "hp": 85.0,
+          "map": 2,
+          "pos": "(-0.387011, 12.90063, -101.0443)",
+          "render": {
+            "driver": "opengl3",
+            "fps_cap": 60,
+            "method": "gl_compatibility",
+            "mode": 0,
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "vsync": 0,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "t": 13690,
+          "png_sha256": "ccd57d02d56815b1f5da194d6076ebea244954168407b60a425ad357aba5f528",
+          "native_size": [
+            1920,
+            1080
+          ]
+        }
+      ],
+      "native_log_sha256": "a933d042c7971ec3a6e74d0deb73ce0b2358fde9cdaa199cf0490e2953296bbd",
+      "perf": {},
+      "warnings": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.",
+        "WARNING: UserConfig: refused to write real user config 'user://input_settings.cfg' in test mode (redirect config_path, see IsolatedUserConfig)"
+      ],
+      "earned_seal_save_sha256": "4026f3618abc28d47d3627f35581dd670a521b7ce9388411637706c377940fed",
+      "cold_title": "VEYR_COLD_PASS seal_id=Veyr.Seal.I groups=18 garden_button=CONTINUE outro_seen=true",
+      "cold_save_receipt": "earned_B_seal_before=4026f3618abc28d47d3627f35581dd670a521b7ce9388411637706c377940fed\nearned_B_seal_after=4026f3618abc28d47d3627f35581dd670a521b7ce9388411637706c377940fed\nbyte_identical=true\n",
+      "actual_K_checkpoint_sha256": "9e7ba07895e2544093fbc7aa131c216dd2799b4c6ea24f87b32bd3c5c6309ef1",
+      "actual_K_clear_observed": "WATCH_GROUP 9794 map=2 id= attempt=16 reverse=false cleared=[\"01a\", \"01b\", \"02a\", \"02b\", \"B1\", \"B2\", \"B3\", \"B4\", \"04a\", \"04b\", \"04c\", \"05a\", \"05b\", \"05c\", \"05d\", \"K\"] hp=35.0 hits=146"
+    }
+  },
+  "selected_images": {
+    "01-r03-02a-before-t718.webp": {
+      "run": "R03-perf",
+      "file": "00718-perf_warm_after.png",
+      "group": "02a",
+      "hits": 10,
+      "hp": 120.0,
+      "map": 1,
+      "pos": "(-1.613763, 3.718577, -17.63993)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 718,
+      "png_sha256": "a88651afea3103f1bbc1caa789720f7c009a7134043709b9603f03e4c5e1fdb9",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "263df5b0c168be336b5e1f86243e4a0eb08f46d362ecf3d3023192e90c7e382f"
+    },
+    "02-r04-02a-after-t718.webp": {
+      "run": "R04-A720",
+      "file": "00718-perf_warm_after.png",
+      "group": "02a",
+      "hits": 10,
+      "hp": 120.0,
+      "map": 1,
+      "pos": "(-1.612953, 3.719145, -17.64069)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 718,
+      "png_sha256": "fe5350e212d74dd6c08e8aff2c39e90481d3945aaec08f17c087350bb893ae52",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "334b24d3f0b866db141ee2e0d938596a81610f7ea723909eb7580b05f117ac77"
+    },
+    "03-720-A2-mixed.webp": {
+      "run": "R04-A720",
+      "file": "02393-1_A2_mixed.png",
+      "group": "A2",
+      "hits": 32,
+      "hp": 110.0,
+      "map": 1,
+      "pos": "(-16.00826, -1.099, -56.28072)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 2393,
+      "png_sha256": "1a29e7d2b28f599e424781a6542d7455889a387fe425db1d7906a8b77e4d6782",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "28d27c83b0ef0cb72aaaf018d42a2ee2b660da959966ddef9bbb95dbd707a394"
+    },
+    "04-720-04a-three-watch.webp": {
+      "run": "R04-A720",
+      "file": "04557-1_04a_all.png",
+      "group": "04a",
+      "hits": 57,
+      "hp": 120.0,
+      "map": 1,
+      "pos": "(-0.118265, 5.901, -107.2831)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 4557,
+      "png_sha256": "76da4ee2dc562cd85c21e449b25f92c0dd183e072b2e5d76ce599b08fb7334d4",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "e031ce8f9f6248e47b0e6099a7e71c0eaac93fb66fa97fd36268024015a9cce0"
+    },
+    "05-720-05b-hammer-lane.webp": {
+      "run": "R04-A720",
+      "file": "06702-2_05b_all.png",
+      "group": "05b",
+      "hits": 93,
+      "hp": 120.0,
+      "map": 2,
+      "pos": "(0.071527, 8.901, -12.35387)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 6702,
+      "png_sha256": "79a955b158909d39692e97585fd780ff57bc2c01abeb90bcd1a3e6c16cb8e3b7",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "ae832b0665d1de14a4c936fd0e96e0d4cb0846e16b239360480120e042823159"
+    },
+    "06-720-05d-shield-order.webp": {
+      "run": "R04-A720",
+      "file": "08160-2_05d_all.png",
+      "group": "05d",
+      "hits": 112,
+      "hp": 100.0,
+      "map": 2,
+      "pos": "(-0.718955, 8.901, -44.22688)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 8160,
+      "png_sha256": "77ff786a67f417c880cc37c8c5ed44744a7de33491fcd81151556fd32bf84771",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "b9aec9110d7d725cd1bdf675df6760b3002185c40605baa37f08f7b26bb66b69"
+    },
+    "07-720-05e-mixed.webp": {
+      "run": "R04-A720",
+      "file": "08775-2_05e_all.png",
+      "group": "05e",
+      "hits": 126,
+      "hp": 99.0,
+      "map": 2,
+      "pos": "(-0.184483, 8.901, -57.25481)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 16.5
+      },
+      "t": 8775,
+      "png_sha256": "a0c136a9d0a193f53be2906b7cf55bf665ec2c7e4eb1e335cd9b31d2894e2995",
+      "native_size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "b3fd5da91cb2599bc4bab61010f4b566b3b4fac750434c3e5a90789f6717c5d3"
+    },
+    "08-1080-B2-max-mixed.webp": {
+      "run": "R04-B1080",
+      "file": "02668-1_B2_all.png",
+      "group": "B2",
+      "hits": 36,
+      "hp": 71.0,
+      "map": 1,
+      "pos": "(16.03145, 8.901, -58.24499)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1920,
+          1080
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 24.0
+      },
+      "t": 2668,
+      "png_sha256": "762ca595c010b0bac36d13eca6253c83a144fedd46cfa5548af276e85a574167",
+      "native_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "43fa669d503c34c85ba5dd04176d531a764b1aa4a1354b18590e942b3d87db3e"
+    },
+    "09-1080-B3-mixed.webp": {
+      "run": "R04-B1080",
+      "file": "03345-1_B3_all.png",
+      "group": "B3",
+      "hits": 50,
+      "hp": 50.0,
+      "map": 1,
+      "pos": "(16.29706, 8.901, -67.15479)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1920,
+          1080
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 16.7999992370605
+      },
+      "t": 3345,
+      "png_sha256": "c3978f387f1fe869666ee277b2a05b80c29347c408ef1648f7aba6202149192b",
+      "native_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "18c4f02f24d8d9177076a227812c383d2b766ed8fd58210b0e2259ef62822e74"
+    },
+    "10-1080-05d-min-mixed.webp": {
+      "run": "R04-B1080",
+      "file": "08477-2_05d_windup.png",
+      "group": "05d",
+      "hits": 125,
+      "hp": 72.0,
+      "map": 2,
+      "pos": "(2.081302, 8.901, -43.54942)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1920,
+          1080
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 5.0
+      },
+      "t": 8477,
+      "png_sha256": "a160fb81823102347b62b964a714f38d30448ccd24cc7650a7f2e39715f898e5",
+      "native_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "db2de5bb638dde0afa0dea00abc10bb4f7a1a37b26236f09a00729ca3996b04f"
+    },
+    "11-1080-K-vault-mixed.webp": {
+      "run": "R04-B1080",
+      "file": "09233-2_K_all.png",
+      "group": "K",
+      "hits": 133,
+      "hp": 51.0,
+      "map": 2,
+      "pos": "(13.2398, 8.901, -42.15884)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1920,
+          1080
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 17.0
+      },
+      "t": 9233,
+      "png_sha256": "9e2ea3a1ba7818bd645afe75a3c7115a5a17c179adadfed9f3e0771d78661775",
+      "native_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "886dd7413dec131d293761f499e7e3b4312ab07661d663fffe7de029517c9ddf"
+    },
+    "12-1080-CP2-retry.webp": {
+      "run": "R04-B1080",
+      "file": "12009-retry_cp_CP2_1.png",
+      "group": "06",
+      "hits": 160,
+      "hp": 0.0,
+      "map": 2,
+      "pos": "(0.055722, 12.90099, -86.80621)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1920,
+          1080
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 17.0
+      },
+      "t": 12009,
+      "png_sha256": "488376cc8522217c0046c4d3544f51e26e283332fa148339338783d1b0d24f81",
+      "native_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "bd8f0d442748609a16dadb245a0633572a75e109f3895e46dd8a112e8330af03"
+    },
+    "13-1080-seal-I-results.webp": {
+      "run": "R04-B1080",
+      "file": "13690-seal_results.png",
+      "group": "",
+      "hits": 185,
+      "hp": 85.0,
+      "map": 2,
+      "pos": "(-0.387011, 12.90063, -101.0443)",
+      "render": {
+        "driver": "opengl3",
+        "fps_cap": 60,
+        "method": "gl_compatibility",
+        "mode": 0,
+        "render": [
+          1920,
+          1080
+        ],
+        "scale": 1.0,
+        "vsync": 0,
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 16.5
+      },
+      "t": 13690,
+      "png_sha256": "ccd57d02d56815b1f5da194d6076ebea244954168407b60a425ad357aba5f528",
+      "native_size": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "920650d95532be7a576c87488627425f8ccc1ee7505fdd27d82f8e9bc05140a5"
+    }
+  },
+  "notes": [
+    "Boundary screenshots are native full framebuffer, converted to WebP without crop/retouch. Sparse snapshots, not animation film or hardware/FPS benchmark.",
+    "Wall timings use Time.get_ticks_usec monotonic deltas with continuous renderer enabled only in measured intervals, ±15 around real group spawn observer tick, nearest-rank p95 per stream. Fixed simulation 60; actual software draw/physics/process intervals include host scheduling and asset/shader/feedback work. One sample each, no isolation of cause.",
+    "Both branches begin blank campaign profiles with only explicit display settings in fresh marked test HOME; no save fixture/hit/camera pose injection. B deliberately waits at legitimate CP2 through actual loss and uses visible Retry. Source no gameplay implementation changes."
+  ]
+}

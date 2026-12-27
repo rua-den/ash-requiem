@@ -19,6 +19,8 @@ var controls_menu: ControlsMenu
 var _box: Control
 var quick_help: CenterContainer
 var quick_help_label: Label
+var _story_help_rows: VBoxContainer
+var _story_help_text := ""
 var _quick_resume: Button
 var loadout_picker: LoadoutPicker
 ## The arena player; a saved loadout is applied to it at once when it is idle, otherwise on Resume.
@@ -170,9 +172,63 @@ func _build_quick_help() -> void:
 	quick_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quick_help_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(quick_help_label)
+	_story_help_rows = VBoxContainer.new()
+	_story_help_rows.add_theme_constant_override("separation", 5)
+	_story_help_rows.visible = false
+	box.add_child(_story_help_rows)
 	_quick_resume = MenuKit.make_button("RESUME", "", &"play")
 	_quick_resume.pressed.connect(resume)
 	box.add_child(_quick_resume)
+
+## The existing binding-aware campaign guide remains the single source of truth. Only draw its
+## concise action groups as rows with local icons; no new input path or duplicated mappings.
+func _refresh_quick_help() -> void:
+	var campaign := PlaytestSession.is_campaign()
+	var words := Hud.controls_text()
+	quick_help_label.visible = not campaign
+	_story_help_rows.visible = campaign
+	if not campaign:
+		quick_help_label.text = words
+		return
+	if words == _story_help_text:
+		return
+	_story_help_text = words
+	for child: Node in _story_help_rows.get_children():
+		_story_help_rows.remove_child(child)
+		child.queue_free()
+	for line: String in words.split("\n"):
+		var kind := &"book"
+		if "Move" in line:
+			kind = &"sword"
+		elif "Issen" in line:
+			kind = &"star"
+		elif "Guard" in line:
+			kind = &"shield"
+		elif "Launch" in line:
+			kind = &"combo"
+		elif "Interact" in line:
+			kind = &"target"
+		elif "Kagari" in line:
+			kind = &"fighter"
+		elif "Camera" in line:
+			kind = &"focus"
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", AshUiTheme.style(Color(0.12, 0.08, 0.09, 0.52), AshUiTheme.PANEL_EDGE, 1, 1))
+		_story_help_rows.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+		var icon := MenuKit.tile(kind, 28.0, AshUiTheme.EMBER)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		var copy := Label.new()
+		copy.text = line
+		copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.add_theme_font_size_override("font_size", HELP_FONT_SIZE)
+		copy.add_theme_color_override("font_color", AshUiTheme.INK)
+		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(copy)
 
 ## Do not cover any existing modal, or intercept Results during its deferred presentation.
 func _can_open() -> bool:
@@ -202,7 +258,7 @@ func _open_quick_help() -> void:
 		hud.dismiss_controls_hint()
 	open()
 	_box.hide()
-	quick_help_label.text = Hud.controls_text()
+	_refresh_quick_help()
 	quick_help.show()
 	_quick_resume.grab_focus()
 
@@ -220,6 +276,8 @@ func _input(event: InputEvent) -> void:
 	AshTutorialKeys.note_event(event)
 	if AshTutorialKeys.pad_mode() != _pad_hints:
 		_fill_hints()
+		if quick_help.visible and PlaytestSession.is_campaign():
+			_refresh_quick_help()
 	if is_open() and (event is InputEventKey or event is InputEventJoypadButton) and not event.is_pressed():
 		if is_instance_valid(player) and player.has_method("observe_pause_input"):
 			player.call("observe_pause_input", event)

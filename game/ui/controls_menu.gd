@@ -150,7 +150,7 @@ func _ready() -> void:
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	outer.add_child(bottom)
-	_reset_button = _add_button(bottom, "Reset to defaults", _on_reset, &"gear")
+	_reset_button = _add_button(bottom, "Reset key bindings", _on_reset, &"gear")
 	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	credits_button = _add_button(bottom, "Credits", _open_credits, &"scroll")
 	credits_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -23,9 +23,27 @@ static func help_keys_text() -> String:
 	return "F1/H"
 
 static func controls_text() -> String:
+	if PlaytestSession.is_campaign():
+		return _campaign_controls_text()
 	var t := InputSettings.get_binding_text
 	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
 	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll out before the overhead ! flashes   |   %s during/after dodge = dash attack\n%s guard (tap when ! flashes = perfect guard)\nISSEN: %s when the ! flashes = True Issen   |   perfect guard then %s = Deflect Issen\nOverhead !! = unblockable: dodge or Issen it\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
+
+static func _campaign_controls_text() -> String:
+	var key: Callable = AshTutorialKeys.both
+	var lines: PackedStringArray = [
+		"%s Move   ·   %s Light   ·   %s Heavy" % [key.call("move"), key.call("attack"), key.call("heavy_attack")],
+		"%s Guard   ·   %s Dodge   ·   %s Jump" % [key.call("guard"), key.call("dodge"), key.call("jump")],
+		"On !, dodge for True Issen or tap Guard, then use %s to Deflect. Dodge or Issen !!." % key.call("attack"),
+		"%s Launch   ·   %s Slam   ·   %s Absorb Souls" % [key.call("launcher"), key.call("slam"), key.call("absorb_souls")],
+		"%s Interact   ·   %s Lock Target   ·   %s Switch Target" % [AshCampaignInteract.label(), key.call("target_lock"), key.call("target_switch")],
+	]
+	if CampaignBook.chapter not in [VeyrChapter.ID, GardenChapter.ID]:
+		lines.append("%s Call Kagari" % key.call("character_ability"))
+	if CampaignBook.chapter == AzrakarChapter.ID:
+		lines.append("Hold Guard [%s] beneath the palm until the soldier clears it." % key.call("guard"))
+	lines.append("%s / %s Camera Zoom" % [key.call("camera_zoom_in"), key.call("camera_zoom_out")])
+	return "\n".join(lines)
 
 ## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
 class HpBar extends Control:
@@ -254,6 +272,7 @@ class AbilityBadge extends Control:
 class WeaponSlots extends Control:
 	var names: Array[String] = ["", ""]
 	var active := 0
+	var single_story_weapon := false
 	var ready_to_switch := true
 	var key_text := ""
 	var _flash := 0.0
@@ -266,9 +285,13 @@ class WeaponSlots extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func set_weapons(new_names: Array[String], new_active: int, can_switch: bool, key: String) -> void:
-		if new_names != names or new_active != active or can_switch != ready_to_switch or key != key_text:
+		var single := PlaytestSession.is_campaign() and new_names.count("") == 1
+		if single:
+			key = ""
+		if single != single_story_weapon or new_names != names or new_active != active or can_switch != ready_to_switch or key != key_text:
 			if new_active != active:
 				_pulse[new_active] = 0.35
+			single_story_weapon = single
 			names = new_names
 			active = new_active
 			ready_to_switch = can_switch
@@ -301,6 +324,8 @@ class WeaponSlots extends Control:
 	func _draw() -> void:
 		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
 		for i in 2:
+			if single_story_weapon and names[i].is_empty():
+				continue
 			var is_active := i == active
 			var x := 6.0 + i * 156.0 + (shake if not is_active else 0.0)
 			var w := 146.0

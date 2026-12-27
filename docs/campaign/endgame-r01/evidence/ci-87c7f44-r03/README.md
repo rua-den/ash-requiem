@@ -1,0 +1,7 @@
+# R03 official Linux canonical GO · exact 87c7f44
+
+[Workflow 52065254818](https://github.com/rua-den/ash-requiem/actions/runs/52065254818) / [job 160987270185](https://github.com/rua-den/ash-requiem/actions/runs/52065254818/job/160987270185) completed success. Raw **244/244 distinct PASS**, all exit0 and script_errors0, zero FAIL, wall1035s. New targeted `gharoth_ration_route_smoke`3.3s, `gharoth_ration_station_smoke`1.0s, `veyr_ash_watch_smoke`1.2s all pass. [Actual raw selected runner checkout/result rows](selected-native-ci-results.log) SHA256 `8e3ad42f0e21fe25fb01b2eb6bc0c5e1263ae768766fe971f0fa3b626f3952c4` (all 244 result rows, no unrelated cleanup).
+
+Runner checkout synthetic merge `7e975d5f9697f7511a95e059a8196f4ac53ad76c` parents main `1a4c18a390583b29147fab239ac117cbf885052f` and PR head `87c7f449c632c9cf0b3bf2624fd06b8eeafaa66b`. OC fetched exact merge object, verified shared tree `8569ac92418141cdf702c93717533dcb86d49327` and direct empty diff. Source/fixtures/independent frozen runner match runtime freeze10d35b2; actual 15/15 from-empty and scored Lab20/20 proved separately in [R03 exact independent evidence](../quality-final-10d35b2/README.md). No inferred full human visual acceptance or hardware test.
+
+This canonical clearance closes R03 technical gate while R04 is staged locally, not R04 canonical test. Visual HOLD and broad original 17/19 addressed remain, main not merged; no altered VI loam.

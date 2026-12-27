@@ -1,0 +1,149 @@
+Native viewport evidence only; PNG source digest, then WebP digest. No crops, image substitutions or UI overlays.
+01-title-720 aeb735e12693d949d478b1b0dc2546e7d0ac350ba2a3d0d4f8260248b4b0106f 5de12d01cb870f654d36be3dd8d5ac3c408dea696d30be51017f90753d34f860
+02-controls-720 558e517c4a2b66c522a2621627e4b47cfdb197c1463c0b4a1c53690d4b17801b c151f19224a47b68de076e79f782bc024d7f86f0c29598ca675f82a38bef69cc
+03-defeat-720 d5c21a3474a9b1edebc6bdda9c47205cff500774e6d51fbb38edcd0fcc771ba4 98d8378f3ab2b2975668730f10918bbb1e4c0b485abb8ffc018b9265246ffcef
+04-clear-720 9055e701aebe2a3e5dae69c37cded5ae656bcded2e34dfd2fcd2d582819d1cee a5f08abb932a39dfc4eb4b2e1775e203556a8cfbebca2858bd8c556c29078bfd
+05-defeat-1080 f2979d49abb6c5cca36c6438156ac6081a4edba81c0e51a2c595e6f646682b03 503794d2449e073de0f3125738af1f55fda952b894c3c66698dd2740fcd37591
+06-clear-1080 6dce8c4f94aeb6cedd2fac257aaf04799faed508335d3ac22364c125b3440263 0bfbd563452700698b509492c3dc4d0e3f664fad6ade7b4492a76bd8a34d9e53
+07-complete-chooser-720 2d314b4c8b2201d755a9ea587e10cee09dce64f99299ec8950529f1c588ab832 7d83d0d6ff9ba589679335571507f17b9e7b459baf8a8c72baf4a53746833708
+08-completed-title-1080 b01e6963712d8f88d31de3d4bcf79fbb0c1d997579e0c9efe9069c4ceb7cfc47 bf9c8d6725c92407e62db846c45d6db2524864e351184115debc4a55a81b1725
+09-complete-chooser-1080 5455a27b951ffda60353ca67a08aedbe3afa817ffd03d141269ccb9b1db730c4 1efe76621451d119f46053cf1047ce8a091d927d9f9d95a843c2568b6e9307a8
+
+82990502b0fe/sparse-720: raw log SHA-256 0d33ddf4fd7964a578fe34ec3506596a5690faa4e605a8c6c5d9ccd762be13bb; all preceding/test owner files unchanged.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK real title from project entry
+OK native screenshot title
+OK focusable CAMPAIGN
+IV_BUTTON CONTINUE
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-43-18.jsonl
+OK ordinary F1 opened campaign icon rows
+OK native screenshot campaign-help
+OK normal F1 resumed
+ENTRY (0.0, 0.9, 0.0) rooms=0 mark=false seal=false complete=false pending=false credits={  }
+ROOMS 0 rooms=0 mark=false seal=false complete=false pending=false credits={  }
+RUN 0 pos=(0.0, 0.9, 0.0) hp=120.0 foe=<null> rooms=0 mark=false seal=false complete=false pending=false credits={  }
+ROOMS 297 rooms=1 mark=false seal=false complete=false pending=false credits={ "sentry": true, "smith": true }
+ROOMS 747 rooms=2 mark=false seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+RUN 900 pos=(0.419523, 0.901, -36.82553) hp=76.0 foe=<null> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+PLATES 930 3 hp=115.0
+PLATES 1023 2 hp=115.0
+PLATES 1348 1 hp=115.0
+CAUGHT 1596 pos=(0.100849, 0.0, -44.84315) hp=115.0
+PLATES 1623 0 hp=115.0
+DEFEAT 1738 (0.232275, 0.901, -44.00421) rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+OK native screenshot bragor-defeat
+CAMPAIGN_RESULT_DEF 29.1999999999996 counted=29.1999999999996 receipt=false focus=true
+OK focusable RETRY
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-43-30_2.jsonl
+RETRY 1738 (0.0, 0.9, -31.0) rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+RUN 1800 pos=(0.0, 0.901, -35.36171) hp=120.0 foe=<null> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+PLATES 1849 3 hp=115.0
+PLATES 1942 2 hp=115.0
+PLATES 2267 1 hp=115.0
+CAUGHT 2515 pos=(0.0, 0.0, -44.83993) hp=115.0
+PLATES 2542 0 hp=115.0
+RUN 2700 pos=(0.0, 0.901, -43.61028) hp=44.0 foe=Bragor:<Node3D#1316222932147> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+SUBDUAL 2846 rooms=2 mark=true seal=true complete=true pending=true credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+OK subdued: durable Seal IV and complete
+OK physical U caught a hammer chain [1596, 2515]
+OK no duplicate or reversed plate in prior attempt [3, 2, 1, 0]
+OK all three breaks in order: [3, 2, 1, 0]
+JOURNEY_DONE 2846 travel_m=71.19624117692 tells={ "lunge": 2, "combo": 10, "sweep": 2 } rooms=[[0, 0], [297, 1], [747, 2]] chain_edges=2 catches=[1596, 2515] floor_pins=[] retry=true errors=0
+OK actual IV ending fully watched before Results
+OK native screenshot bragor-complete
+CAMPAIGN_RESULT_WIN 19.4000000000002 counted=19.4000000000002 receipt=Seal IV  ·  The clasp’s maker laid down his hammer.
+OK real Results offer Chapter V
+OK focusable CONTINUE TO THE FORGETTING SEA
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-43-38_3.jsonl
+OK actual Bragor Results enters V
+IV_V_HANDOFF ticks=2846 beats=[0, 1, 2, 3, 4, 5, 6] errors=0
+
+82990502b0fe/sparse-1080: raw log SHA-256 e1f8e1627db808d90566815c0dad426683a8fc845b44125769fe7d948e9a59da; all preceding/test owner files unchanged.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK real title from project entry
+OK native screenshot title
+OK focusable CAMPAIGN
+IV_BUTTON CONTINUE
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-43-45.jsonl
+OK ordinary F1 opened campaign icon rows
+OK native screenshot campaign-help
+OK normal F1 resumed
+ENTRY (0.0, 0.9, 0.0) rooms=0 mark=false seal=false complete=false pending=false credits={  }
+ROOMS 0 rooms=0 mark=false seal=false complete=false pending=false credits={  }
+RUN 0 pos=(0.0, 0.9, 0.0) hp=120.0 foe=<null> rooms=0 mark=false seal=false complete=false pending=false credits={  }
+ROOMS 297 rooms=1 mark=false seal=false complete=false pending=false credits={ "sentry": true, "smith": true }
+ROOMS 747 rooms=2 mark=false seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+RUN 900 pos=(0.419523, 0.901, -36.82553) hp=76.0 foe=<null> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+PLATES 930 3 hp=115.0
+PLATES 1023 2 hp=115.0
+PLATES 1348 1 hp=115.0
+CAUGHT 1596 pos=(0.100849, 0.0, -44.84315) hp=115.0
+PLATES 1623 0 hp=115.0
+DEFEAT 1738 (0.232275, 0.901, -44.00421) rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+OK native screenshot bragor-defeat
+CAMPAIGN_RESULT_DEF 29.1999999999996 counted=29.1999999999996 receipt=false focus=true
+OK focusable RETRY
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-43-57_2.jsonl
+RETRY 1738 (0.0, 0.9, -31.0) rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+RUN 1800 pos=(0.0, 0.901, -35.36171) hp=120.0 foe=<null> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+PLATES 1849 3 hp=115.0
+PLATES 1942 2 hp=115.0
+PLATES 2267 1 hp=115.0
+CAUGHT 2515 pos=(0.0, 0.0, -44.83993) hp=115.0
+PLATES 2542 0 hp=115.0
+RUN 2700 pos=(0.0, 0.901, -43.61028) hp=44.0 foe=Bragor:<Node3D#1312397726908> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+SUBDUAL 2846 rooms=2 mark=true seal=true complete=true pending=true credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+OK subdued: durable Seal IV and complete
+OK physical U caught a hammer chain [1596, 2515]
+OK no duplicate or reversed plate in prior attempt [3, 2, 1, 0]
+OK all three breaks in order: [3, 2, 1, 0]
+JOURNEY_DONE 2846 travel_m=71.19624117692 tells={ "lunge": 2, "combo": 10, "sweep": 2 } rooms=[[0, 0], [297, 1], [747, 2]] chain_edges=2 catches=[1596, 2515] floor_pins=[] retry=true errors=0
+OK actual IV ending fully watched before Results
+OK native screenshot bragor-complete
+CAMPAIGN_RESULT_WIN 19.4000000000002 counted=19.4000000000002 receipt=Seal IV  ·  The clasp’s maker laid down his hammer.
+OK real Results offer Chapter V
+OK focusable CONTINUE TO THE FORGETTING SEA
+PLAYTEST_LOG user://qa_playtests/session_2026-12-27_01-44-06_3.jsonl
+OK actual Bragor Results enters V
+IV_V_HANDOFF ticks=2846 beats=[0, 1, 2, 3, 4, 5, 6] errors=0
+
+d57bb9f8e79e/sparse-complete-720: raw log SHA-256 ead4cb9fb0bd218cfdba58e16fae4757e0b817b69d947c76d9aeaf00fd3a06c4; all preceding/test owner files unchanged.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK F5 entry
+OK completed title visible with campaign focus
+OK native screenshot completed-title
+OK focusable CAMPAIGN
+OK cold complete Replay is visible and requires deliberate press
+OK native screenshot completed-chooser
+COMPLETE_TITLE_DONE errors=0
+
+d57bb9f8e79e/sparse-complete-1080: raw log SHA-256 ead4cb9fb0bd218cfdba58e16fae4757e0b817b69d947c76d9aeaf00fd3a06c4; all preceding/test owner files unchanged.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK F5 entry
+OK completed title visible with campaign focus
+OK native screenshot completed-title
+OK focusable CAMPAIGN
+OK cold complete Replay is visible and requires deliberate press
+OK native screenshot completed-chooser
+COMPLETE_TITLE_DONE errors=0
+capture script ui_bragor_capture.gd SHA-256 293e707ebd1b516f42295be12a0cb917d22750f00bc0d03c68e33ede53e416c4
+capture script ui_complete_capture.gd SHA-256 a4099e637e78c1bea8830f86e11437dec340f28065f21d3baab0689b65ded6ff
+capture script menu_probe.gd SHA-256 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088

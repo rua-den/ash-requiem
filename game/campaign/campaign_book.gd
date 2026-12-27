@@ -90,7 +90,7 @@ static func replay() -> bool:
 ## Veyr Replay from a menu: the save is loaded first, so its rewards survive the new run.
 static func replay_saved_veyr() -> bool:
 	VeyrChapter.reset_opening()
-	var saved := VeyrChapter.Run.new(VeyrChapter.save_path)
+	var saved := VeyrChapter.saved_run()
 	if saved.load_save() not in [OK, ERR_FILE_NOT_FOUND]:
 		return false
 	VeyrChapter.run = saved

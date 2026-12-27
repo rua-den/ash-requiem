@@ -1,0 +1,47 @@
+Garden II — first-clear carried-profile receipt, Linux Godot 4.8
+Product and imported resources: c4114ade7af0bb9fc37b4c4e4630d25f475f1e06
+Adapter: 19970c02cb8485f6b51b8c515abf7f7845e979f8 (script Git blob 50a0e0d871bba2ad5134408a88e9f607a8496fb1)
+QA raw stdout/stderr SHA-256: de9c4d013438736735ea65966d1da308ce821c9a4da633773c0c159ab9c92742
+QA raw JSON SHA-256: 5ba97057d0ccbdaeb73804a44047dc5b4d4ffa124f6b17af2138cfc235738ec7
+JSON excerpt: {"chain_verified": true, "deaths": 0, "groups_seen": 16, "i_digest": "98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b", "ii_digest": "ceb8abbd93270e9d136a824a3d29d1d67f6aa570006d45ec02d430e4a1b69563", "journey_failures": [], "reach": 0.0, "rebirth_beats": [0, 1, 2, 3], "seal": true, "seed": 1, "sim_s": 259.8, "veyr_same": true, "weapon": "katana"}
+
+Native stdout/stderr (only the two machine-local playtest directory prefixes anonymized):
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+STEP ok   ordinary chapter filenames in a marked test HOME
+STEP ok   completed natural Seal I; no Garden file
+STEP ok   I digest matches supplied handoff
+STEP ok   actual Campaign chooser offers Garden Continue
+PLAYTEST_LOG <retained-test-home>/part1-harness/playtest_logs/session_2026-12-26_12-43-30.jsonl
+STEP ok   normal title entered Garden map III
+GROUP 07a try 1 at 1.3 s hp=120
+GROUP 07b try 1 at 7.5 s hp=120
+GROUP 07c try 1 at 21.1 s hp=120
+GROUP 07d try 1 at 30.9 s hp=120
+GROUP N1 try 1 at 45.5 s hp=102
+USE T05 at 58.3 s
+GROUP 07e try 1 at 74.2 s hp=114
+GROUP 07f try 1 at 81.5 s hp=120
+GROUP 07g try 1 at 91.7 s hp=120
+USE map_exit at 104.2 s
+PLAYTEST_LOG <retained-test-home>/part1-harness/playtest_logs/session_2026-12-26_12-43-46_2.jsonl
+GROUP 08a try 1 at 105.3 s hp=120
+GROUP 08b try 1 at 113.8 s hp=112
+GROUP U1 try 1 at 131.8 s hp=110
+GROUP U2 try 1 at 141.3 s hp=120
+GROUP U3 try 1 at 154.6 s hp=120
+GROUP 08c try 1 at 170.9 s hp=120
+USE winch at 184.1 s
+GROUP 08d try 1 at 189.2 s hp=120
+GROUP 09 try 1 at 207.1 s hp=115
+STEP ok   the rebirth starts with the boss write holding it
+STEP ok   the rebirth ends (watch, beats [0, 1, 2, 3])
+STEP ok   Results shows after the rebirth
+STEP ok   final Results is up
+STEP ok   after Results: chooser shows the Garden Complete (Complete)
+STEP ok   after Results: Garden CONTINUE is not offered
+STEP ok   after Results: Garden REPLAY is offered
+STEP ok   earned Seal II and completed rebirth
+STEP ok   all four rebirth beats observed and I bytes unchanged
+GARDEN_CHAIN_RESULT ok=true i=98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b ii=ceb8abbd93270e9d136a824a3d29d1d67f6aa570006d45ec02d430e4a1b69563 beats=[0, 1, 2, 3]
+GARDEN_BOT_DONE profile=standard branch=U n1=true seed=1 VICTORY sim=259.8 deaths=0 

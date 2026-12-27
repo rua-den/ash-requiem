@@ -759,8 +759,7 @@ static func _enemy_kind(enemy: Node) -> String:
 
 ## Call when an enemy enters play, before it can be hit: its hits and killing blow are then logged as they happen.
 func bind_enemy(enemy: Node) -> void:
-	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _on_enemy_hit):
-		enemy.connect("hit_taken", _on_enemy_hit)
+	bind_hit_source(enemy)
 	if enemy.has_signal("died") and not enemy.is_connected("died", _on_enemy_died):
 		enemy.connect("died", _on_enemy_died)
 	var id := int(enemy.get("stable_id"))
@@ -771,6 +770,10 @@ func bind_enemy(enemy: Node) -> void:
 	var receiver: Node = enemy.get_node_or_null("HitReceiver")
 	if receiver != null:
 		_grunt_hp[id] = float(receiver.health)
+
+func bind_hit_source(source: Node) -> void:
+	if source.has_signal("hit_taken") and not source.is_connected("hit_taken", _on_enemy_hit):
+		source.connect("hit_taken", _on_enemy_hit)
 
 func _on_enemy_hit(enemy: Node, event: Dictionary) -> void:
 	if not event.has("health_before") or not event.has("health_after"):

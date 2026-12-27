@@ -1,0 +1,14 @@
+PASS  audio_smoke                exit=0    script_errors=0     7.0s
+PASS  azrakar_first_cover_smoke  exit=0    script_errors=0     7.7s
+PASS  azrakar_rules_smoke        exit=0    script_errors=0     9.1s
+PASS  bragor_rules_smoke         exit=0    script_errors=0     4.3s
+PASS  command_badge_smoke        exit=0    script_errors=0     1.3s
+PASS  gharoth_course_smoke       exit=0    script_errors=0     8.1s
+PASS  gharoth_story_smoke        exit=0    script_errors=0     1.3s
+PASS  late_campaign_audio_smoke  exit=0    script_errors=0     2.4s
+PASS  nocthar_rules_smoke        exit=0    script_errors=0     7.5s
+PASS  nocthar_story_smoke        exit=0    script_errors=0     1.4s
+PASS  throne_course_smoke        exit=0    script_errors=0     9.6s
+PASS  throne_epilogue_smoke      exit=0    script_errors=0     1.5s
+
+12/12 passed  (jobs=1, wall 61s)

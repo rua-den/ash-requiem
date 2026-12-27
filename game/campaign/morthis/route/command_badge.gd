@@ -11,6 +11,7 @@ const PHASES: Dictionary = {
 	"hushed": ["Hushed", ""],
 	"knot": ["Mark the knot", "Kagari takes the shot"],
 	"arrow": ["Knot marked", ""],
+	"context": ["", ""],
 }
 const TIMED: Array[String] = ["warn", "pull", "spent", "recharge", "knot"]
 const ACTIONS: Array[String] = ["still", "pull", "knot"]
@@ -28,6 +29,8 @@ var _seconds: float = 0.0
 var _ratio: float = 0.0
 var _reason: String = ""
 var _hint: String = ""
+var _context_title: String = ""
+var _context_ready: bool = false
 var _eyebrow: Label
 var _title: Label
 var _sub: Label
@@ -75,12 +78,16 @@ func set_command(state: Dictionary, key_hint: String) -> void:
 	ratio = clampf(ratio, 0.0, 1.0) if is_finite(ratio) else 0.0
 	var reason: String = String(state.get("reason", "")).strip_edges()
 	var hint: String = key_hint.strip_edges()
-	if phase == next_phase and _seconds == seconds and _ratio == ratio and _reason == reason and _hint == hint:
+	var title: String = String(state.get("title", ""))
+	var ready: bool = bool(state.get("ready", false))
+	if phase == next_phase and _seconds == seconds and _ratio == ratio and _reason == reason and _hint == hint and _context_title == title and _context_ready == ready:
 		return
-	if phase == next_phase and _seconds == seconds and _reason == reason and _hint == hint:
+	if phase == next_phase and _seconds == seconds and _reason == reason and _hint == hint and _context_title == title and _context_ready == ready:
 		_ratio = ratio
 		queue_redraw()
 		return
+	_context_title = title
+	_context_ready = ready
 	phase = next_phase
 	_seconds = seconds
 	_ratio = ratio
@@ -106,14 +113,14 @@ func _refresh() -> void:
 	if not visible:
 		return
 	var copy: Array = PHASES[phase]
-	var blocked: bool = phase in ["still", "pull"] and not _reason.is_empty()
+	var blocked: bool = (phase in ["still", "pull"] and not _reason.is_empty()) or (phase == "context" and not _context_ready)
 	var show_reason: bool = blocked or (_reason == "WAIT FOR ZONE" and phase in ["warn", "spent", "recharge"])
 	var closing: bool = phase == "spent" and _reason == "WAIT FOR ZONE"
-	_title.text = "Closing" if closing else copy[0]
-	_sub.text = _reason if show_reason else copy[1]
+	_title.text = _context_title if phase == "context" else ("Closing" if closing else copy[0])
+	_sub.text = _reason if show_reason or phase == "context" else copy[1]
 	_sub.add_theme_color_override("font_color", AshUiTheme.GOLD if show_reason else DIM)
-	_time.text = "%.1f s" % _seconds if phase in TIMED and _seconds > 0.0 else ""
-	_key.text = _hint if phase in ACTIONS and not blocked else ""
+	_time.text = "%.1f s" % _seconds if (phase in TIMED or phase == "context") and _seconds > 0.0 else ""
+	_key.text = _hint if (phase in ACTIONS or phase == "context") and not blocked else ""
 	_key.visible = not _key.text.is_empty()
 	_layout()
 
@@ -141,7 +148,7 @@ func _draw() -> void:
 	if not PHASES.has(phase):
 		return
 	draw_style_box(_panel, Rect2(Vector2.ZERO, size))
-	var ready: bool = phase in ACTIONS and (phase == "knot" or _reason.is_empty())
+	var ready: bool = (phase in ACTIONS and (phase == "knot" or _reason.is_empty())) or (phase == "context" and _context_ready)
 	var ink: Color = AshUiTheme.GOLD if ready or phase in TIMED else DISABLED
 	var centre: Vector2 = Vector2(24.0, 29.0)
 	draw_circle(centre, 14.0, Color(0.22, 0.15, 0.11, 0.9))
@@ -149,7 +156,7 @@ func _draw() -> void:
 	_draw_glyph(centre, ink)
 	if _key.visible:
 		draw_style_box(_cap, _key.get_rect().grow_individual(5.0, 0.0, 5.0, 0.0))
-	if phase in TIMED:
+	if phase in TIMED or (phase == "context" and _seconds > 0.0):
 		var track: Rect2 = Rect2(TEXT_X, size.y - 5.0, maxf(size.x - TEXT_X - PAD, 0.0), 2.0)
 		draw_rect(track, Color(0.36, 0.28, 0.21, 0.74))
 		if _ratio > 0.0:
@@ -181,6 +188,9 @@ func _draw_glyph(c: Vector2, ink: Color) -> void:
 		"arrow":
 			_trace(c, [Vector2(-7, 6), Vector2(6, -6), Vector2(1, -6)], ink)
 			_trace(c, [Vector2(6, -6), Vector2(6, -1)], ink)
+		"context":
+			_trace(c, [Vector2(-6, 5), Vector2(0, -6), Vector2(6, 5)], ink)
+			if _context_ready: draw_circle(c, 2.0, ink)
 		"hushed":
 			_trace(c, [Vector2(-6, 0), Vector2(6, 0)], ink)
 

@@ -1,0 +1,62 @@
+Nocthar VII — first-clear carried-profile receipt, Linux Godot 4.8
+Product: 82e5a07268d659312e713320f91572335926949a; seed: 2, no optional balcony letter
+Starting with exactly a byte-for-byte copy of the six earned slots; no VII slot existed.
+Post-ack slot SHA-256: 1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2
+Seven-slot summary SHA-256: efb183cd61b9ee7f0b15ea454dd1d248fb4864228bbb6ea75970247574812d8c
+Independent input scripts (SHA-256):
+menu_probe.gd 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088
+bragor_journey.gd bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9
+nocthar_gold_journey.gd 9151b9550fec046ef00ed7942b37d1a24bd43803c75bfba570dec0218da76417
+nocthar_flow.gd 405aa8fb5bdc9d60feea242d24ffbb9abdfb6eb72d7cdc5c4567a1c79905678b
+
+VII raw stdout/stderr SHA-256: 9b93f30bc994173fb94166d833fc6cbd5cbdf4d0a2dce5043e082f4defebc993
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK genuine VI acknowledgement opens VII
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-51-20.jsonl
+OK real VII stage entry
+VII_ENTRY 0 pos=(0.0, 0.9, 0.0) note=false seal=false
+VII_ROOM 0 0 pos=(0.0, 0.9, 0.0) balcony=false seal=false
+VII_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) hp=120.0 watch=-1 slot=-1 wrong=0
+VII_ROOM 68 1 pos=(0.0, 0.901, -4.821667) balcony=false seal=false
+OK real false shade contact no HP or kill/Seal
+VII_FALSE 274 count=1 hp=145.0
+VII_ROOM 314 2 pos=(-0.581829, 0.901, -19.84468) balcony=false seal=false
+VII_CYCLE 522 0 true=2 hp=145.0
+OK read + visible guidance arrow cannot directly damage
+VII_SHARED_HP 612 cycle=0 hp=133.0
+VII_CYCLE 833 1 true=1 hp=133.0
+OK no dark damage, ledger survives relight
+VII_SHARED_HP 900 cycle=1 hp=121.0
+VII_PROGRESS 1000 room=2 pos=(-0.401536, 0.901004, -43.44915) hp=120.0 watch=1 slot=1 wrong=1
+VII_CYCLE 1145 2 true=2 hp=121.0
+OK no dark damage, ledger survives relight
+VII_SHARED_HP 1157 cycle=2 hp=101.0
+VII_SHARED_HP 1194 cycle=2 hp=89.0
+VII_SHARED_HP 1210 cycle=2 hp=75.0
+VII_SHARED_HP 1332 cycle=2 hp=55.0
+VII_SHARED_HP 1380 cycle=2 hp=43.0
+VII_SHARED_HP 1396 cycle=2 hp=29.0
+VII_CYCLE 1457 3 true=0 hp=29.0
+OK no dark damage, ledger survives relight
+VII_SHARED_HP 1560 cycle=3 hp=17.0
+VII_SHARED_HP 1576 cycle=3 hp=3.0
+VII_ROOM 1597 3 pos=(-3.037958, 0.901004, -41.86246) balcony=false seal=false
+VII_ROOM 1685 4 pos=(-2.037087, 0.901004, -47.82962) balcony=false seal=true
+OK durable Seal VII only after case, no illusion or keeper kill credit
+OK full genuine route includes false contact, read/guidance, dark relight, 3 real HP windows and optional choice
+VII_DONE ticks=1685 distance=86.526014150586 mistakes=2 cycles=[0, 1, 2, 3] windows=[0, 1, 2, 3] real_slots=[2, 1, 2, 0] note=false errors=0
+
+VII-ending raw stdout/stderr SHA-256: 279649c2ff3b8710ef4028fc5f05ec74ed39db60dc1d1f755c5f1eb1786cb9af
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK pending ending cannot be discarded with Replay
+OK focusable CONTINUE
+OK acknowledged ending returns to title
+OK focusable CAMPAIGN
+OK cold completed chapter row
+OK watched vs skipped distinct
+VII_ENDING watch beats=[0, 1, 2, 3] errors=0

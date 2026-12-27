@@ -1,7 +1,18 @@
 extends RefCounted
 ## Runtime boundary between durable campaign IDs and transient pooled enemies.
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
+const WATCH := "watch_G"
+const CASTER_PILOT := "pilot_C"
+const CASTER_GROUPS: Array[String] = ["A1", "A2", "A4", "05a", "05c", "05e", "K"]
+## Authored ordinary G groups only, across Ash Field/Causeway and Bellfoundry.
+## Deliberately explicit: new encounters keep stock until their role is reviewed.
+const WATCH_GROUPS: Array[String] = [
+	"01a", "01b", "02a", "02b", "A2", "A3", "A4", "B2", "B3", "B4", "04a", "04b",
+	"05b", "05c", "05d", "05e", "K",
+]
 const SCENES := {
+	CASTER_PILOT: "res://game/campaign/veyr/art/ash_caster.tscn",
+	WATCH: "res://game/campaign/veyr/art/ash_watch.tscn",
 	"G": "res://game/enemy/grunt.tscn",
 	"A": "res://game/enemy/assassin/assassin.tscn",
 	"C": "res://game/enemy/caster/caster.tscn",
@@ -44,7 +55,7 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 		for actor in state.actors(id):
 			if not terrain.point(actor.id).is_finite():
 				error = "Missing spawn marker " + actor.id
-			var kind: String = actor.kind
+			var kind: String = scene_key(id, actor.kind)
 			if not _scene.has(kind) and ResourceLoader.exists(SCENES[kind]):
 				_scene[kind] = load(SCENES[kind]) as PackedScene
 	_prewarm()
@@ -58,6 +69,15 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 			error = "Missing foundry hazard"
 	if not error.is_empty():
 		push_error(error)
+
+## One local presentation for the 28 reviewed ordinary G guards. The kind and
+## all other reviewed actor kinds stay unchanged except the seven reviewed local
+## skeleton C bodies. Each presentation uses its own scene/pool key; keep the
+## original field prewarm policy (A/S/H only).
+static func scene_key(group: String, kind: String) -> String:
+	if kind == "C" and group in CASTER_GROUPS:
+		return CASTER_PILOT
+	return WATCH if kind == "G" and group in WATCH_GROUPS else kind
 
 ## Parks as many of each PREWARM kind as the largest group on this map fields (one group is live at a time).
 func _prewarm() -> void:
@@ -108,7 +128,7 @@ func _check_entry(foot: Vector3) -> void:
 			_refused[id] = backwards
 			continue
 		for actor in _run.actors(id):
-			if _scene.get(actor.kind) == null:
+			if _scene.get(scene_key(id, actor.kind)) == null:
 				error = "Missing campaign scene " + actor.kind
 				push_error(error)
 				return
@@ -212,7 +232,7 @@ func _advance_batch() -> void:
 	if _reverse:
 		# Reflect the authored order so the back line does not ambush Kane on entry.
 		at.z = _layout.point(group).z + _layout.point(group + "_reverse").z - at.z
-	var body: Node3D = _arena._spawn_grunt(_scene[actor.kind], at)
+	var body: Node3D = _arena._spawn_grunt(_scene[scene_key(group, actor.kind)], at)
 	if body == null or not _run.register_spawn(actor.id, _run.active_attempt):
 		error = "Unregistered campaign spawn " + actor.id
 		push_error(error)
@@ -221,6 +241,10 @@ func _advance_batch() -> void:
 	body.set_meta(&"veyr_attempt", _run.active_attempt)
 	body.set_meta(&"veyr_spawn", at)
 	body.set_meta(&"veyr_ground", at.y)
+	# Local A3.02 presentation trial. The original stock scene/pool is shared
+	# with other authored A actors, so restore 1.0 on every other registered A.
+	if actor.kind == "A" and body is AshAssassin:
+		(body as AshAssassin).model.head_scale = 0.62 if actor.id == "Veyr.A3.02" else 1.0
 	if body.has_meta(&"teaching_cover"):
 		body.remove_meta(&"teaching_cover")
 	if group in ["A1", "05a"]:

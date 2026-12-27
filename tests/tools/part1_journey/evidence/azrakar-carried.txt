@@ -1,0 +1,103 @@
+Azrakar VIII — first-clear carried-profile receipt, Linux Godot 4.8
+Product: b490fab6e8ddc3afc2b32d1a59fd7c1433583ee8; seed: 1; optional ladder taken
+Three cold processes. Only ordinary chapter files from the preceding real checkpoint were copied.
+The same seven earlier slots remained byte-identical at every stop.
+Eight-slot summary SHA-256: 50ae2685bd4be87d32f9fce2a8dd8c228fe7c068531dfdf119263416cf786889
+Input driver SHA-256:
+menu_probe.gd 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088
+bragor_journey.gd bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9
+azrakar_journey.gd b711303cf2794b9ff62df4d40da51518f41dd1930f39d6c8c0fea365879e4762
+azrakar_flow.gd fd626c1637a25993934c57b21fdeddd020da2233ca581cc32e96c2e4262b0976
+
+surrender: ordinary VIII slot SHA-256 52e3daabea36b3b1dfeb9d86d0d0186ff983800939b957e3f2a45e0bc73dc509
+surrender raw stdout/stderr SHA-256: a6172819be74a98a7c35f155228975283dad0fee4db31a7382a139a3c854a4e8
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK genuine VII acknowledgement opens VIII
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-53-20.jsonl
+OK ordinary stage VIII
+VIII_ENTRY room=0 ladder=false pos=(0.0, 0.9, 0.0) seal=false
+VIII_ROOM 0 0 pos=(0.0, 0.9, 0.0) HP=120.0 seal=false ladder=false
+VIII_STRIKE 0 count=0 hp=120.0
+VIII_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) hp=120.0 pair=[] m=0
+VIII_PAIR 62 pair=1 kind=1
+VIII_STRIKE 134 count=1 hp=120.0
+VIII_ROOM 191 1 pos=(2.168875, 0.901, -11.56857) HP=120.0 seal=false ladder=false
+OK closed slab press cannot advance
+VIII_ROOM 422 2 pos=(0.082172, 0.901, -18.65547) HP=120.0 seal=false ladder=false
+VIII_BOSS_HP 762 155.0
+VIII_STRIKE 859 count=2 hp=120.0
+VIII_BOSS_HP 898 143.0
+VIII_BOSS_HP 925 125.0
+VIII_PAIR 937 pair=2 kind=3
+VIII_BOSS_HP 968 113.0
+VIII_BOSS_HP 993 95.0
+VIII_STRIKE 1009 count=3 hp=107.0
+VIII_BOSS_HP 1049 67.0
+VIII_PAIR 1087 pair=0 kind=3
+VIII_BOSS_HP 1092 55.0
+VIII_BOSS_HP 1117 37.0
+VIII_STRIKE 1159 count=4 hp=94.0
+VIII_BOSS_HP 1198 25.0
+VIII_PROGRESS 1200 room=2 pos=(-0.260458, 0.901, -47.69694) hp=94.0 pair=[1, 2, 0] m=0
+VIII_BOSS_HP 1225 7.0
+VIII_ROOM 1268 3 pos=(-0.260458, 0.901, -47.69694) HP=94.0 seal=false ladder=true
+OK real subdual drops weapon but no seal; slab and optional ladder persisted
+VIII_SURRENDER_CP 1268 distance=60.9857044629753 side=1
+
+mercy: ordinary VIII slot SHA-256 bd6a85b0aa17cc1b14fd3d72b810f5a86477c48898e9f66aadf7133805fb0bb4
+mercy raw stdout/stderr SHA-256: 02e23f89a13b594e773b731e70d99dba7d684523def5398da3307fa31088949f
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK genuine VII acknowledgement opens VIII
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-53-27.jsonl
+OK ordinary stage VIII
+VIII_ENTRY room=3 ladder=true pos=(0.0, 0.9, -42.0) seal=false
+OK cold yielded keeper, unearned seal
+VIII_ROOM 0 3 pos=(0.0, 0.9, -42.0) HP=120.0 seal=false ladder=true
+VIII_STRIKE 0 count=0 hp=120.0
+VIII_MERCY_ATTEMPT 0 count=1 side=1 misses=0 player=(0.0, 0.9, -42.0)
+OK each mercy reset retains surrender, HP and no seal
+VIII_MERCY_STATE 0 state=1 hold=0.0 elapsed=5.0 pos=(0.0, 0.9, -42.0)
+VIII_PROGRESS 0 room=3 pos=(0.0, 0.9, -42.0) hp=120.0 pair=[] m=1
+VIII_MERCY_MISS 232 misses=1 attempt=1
+VIII_MERCY_STATE 232 state=2 hold=0.0 elapsed=0.0 pos=(-3.186244, 0.901, -41.06871)
+VIII_MERCY_ATTEMPT 287 count=2 side=1 misses=1 player=(-3.186244, 0.901, -41.06871)
+OK each mercy reset retains surrender, HP and no seal
+VIII_MERCY_STATE 287 state=1 hold=0.0 elapsed=0.0 pos=(-3.186244, 0.901, -41.06871)
+VIII_MERCY_MISS 523 misses=2 attempt=2
+VIII_MERCY_STATE 523 state=2 hold=0.0 elapsed=0.0 pos=(2.942077, 0.901, -41.56204)
+VIII_MERCY_ATTEMPT 578 count=3 side=1 misses=2 player=(2.942077, 0.901, -41.56204)
+OK each mercy reset retains surrender, HP and no seal
+VIII_MERCY_STATE 578 state=1 hold=0.0 elapsed=0.0 pos=(2.942077, 0.901, -41.56204)
+VIII_MERCY_STATE 814 state=3 hold=235.0 elapsed=0.0 pos=(2.987885, 0.901, -41.58101)
+OK brace alone grants no seal
+VIII_MERCY_MISS 825 misses=3 attempt=3
+VIII_MERCY_STATE 825 state=2 hold=235.0 elapsed=0.0 pos=(2.987885, 0.901, -41.58101)
+VIII_MERCY_ATTEMPT 880 count=4 side=1 misses=3 player=(2.987885, 0.901, -41.58101)
+OK each mercy reset retains surrender, HP and no seal
+VIII_MERCY_STATE 880 state=1 hold=0.0 elapsed=0.0 pos=(2.987885, 0.901, -41.58101)
+VIII_MERCY_STATE 1116 state=3 hold=235.0 elapsed=0.0 pos=(2.987885, 0.901, -41.58101)
+OK brace alone grants no seal
+VIII_ROOM 1160 4 pos=(2.987885, 0.901, -41.58101) HP=120.0 seal=true ladder=true
+OK only protected civilian grants Seal VIII, no kill or IX
+OK actual fresh uninterrupted guard through soldier walk
+OK wrong side, stale guard, early release produce local retries
+VIII_DONE ticks=1160 distance=9.84396318439394 pair=[] mercy_attempts=4 misses=3 side=1 ladder=true errors=0
+
+gold-watch: ordinary VIII slot SHA-256 61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4
+gold-watch raw stdout/stderr SHA-256: 69f5dfec9c76eb6c9103e0f5ac483266dcd527de856182115bf1c451f101fb33
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK focusable CAMPAIGN
+OK pending ending cannot be discarded with Replay
+OK focusable CONTINUE
+OK acknowledged ending returns to title
+OK focusable CAMPAIGN
+OK cold completed chapter row
+OK watched vs skipped distinct
+VIII_ENDING watch beats=[0, 1, 2, 3] errors=0

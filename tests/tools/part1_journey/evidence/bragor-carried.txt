@@ -1,0 +1,50 @@
+Bragor IV — first-clear carried-profile receipt, Linux Godot 4.8
+Product: c4114ade7af0bb9fc37b4c4e4630d25f475f1e06; seed: 3
+Post-ack slot SHA-256: ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9
+Earlier 3 earned slots remained byte-identical across these processes. Six-slot summary SHA-256: e3da84eb59d1cd32484ec033e4e33edd8c22c6372da62375f6867924c02187cf
+Independent input driver files (SHA-256):
+  menu_probe.gd 0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088
+  iv_v_handoff.gd f1783199f2aef6ba3bab6932bf993280fd995fd6d6a44d896001bd71fbea4b14
+
+IV raw stdout/stderr SHA-256: 33b10a6ea59206da3036a323e1eab126f8cc5db6db2b80410f6d075fdc002ad0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK real title from project entry
+OK focusable CAMPAIGN
+IV_BUTTON CONTINUE
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-45-51.jsonl
+ENTRY (0.0, 0.9, 0.0) rooms=0 mark=false seal=false complete=false pending=false credits={  }
+ROOMS 0 rooms=0 mark=false seal=false complete=false pending=false credits={  }
+RUN 0 pos=(0.0, 0.9, 0.0) hp=120.0 foe=<null> rooms=0 mark=false seal=false complete=false pending=false credits={  }
+ROOMS 297 rooms=1 mark=false seal=false complete=false pending=false credits={ "sentry": true, "smith": true }
+ROOMS 747 rooms=2 mark=false seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+RUN 900 pos=(0.419523, 0.901, -36.82553) hp=76.0 foe=<null> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+PLATES 930 3 hp=115.0
+PLATES 1023 2 hp=115.0
+PLATES 1348 1 hp=115.0
+CAUGHT 1596 pos=(0.100849, 0.0, -44.84315) hp=115.0
+PLATES 1623 0 hp=115.0
+DEFEAT 1738 (0.232275, 0.901, -44.00421) rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+OK focusable RETRY
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-45-56_2.jsonl
+RETRY 1738 (0.0, 0.9, -31.0) rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+RUN 1800 pos=(0.0, 0.901, -35.36171) hp=120.0 foe=<null> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+PLATES 1849 3 hp=115.0
+PLATES 1942 2 hp=115.0
+PLATES 2267 1 hp=115.0
+CAUGHT 2515 pos=(0.0, 0.0, -44.83993) hp=115.0
+PLATES 2542 0 hp=115.0
+RUN 2700 pos=(0.0, 0.901, -43.61028) hp=44.0 foe=Bragor:<Node3D#1267283791639> rooms=2 mark=true seal=false complete=false pending=false credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+SUBDUAL 2846 rooms=2 mark=true seal=true complete=true pending=true credits={ "sentry": true, "smith": true, "winder": true, "shield": true }
+OK subdued: durable Seal IV and complete
+OK physical U caught a hammer chain [1596, 2515]
+OK no duplicate or reversed plate in prior attempt [3, 2, 1, 0]
+OK all three breaks in order: [3, 2, 1, 0]
+JOURNEY_DONE 2846 travel_m=71.19624117692 tells={ "lunge": 2, "combo": 10, "sweep": 2 } rooms=[[0, 0], [297, 1], [747, 2]] chain_edges=2 catches=[1596, 2515] floor_pins=[] retry=true errors=0
+OK actual IV ending fully watched before Results
+OK real Results offer Chapter V
+OK focusable CONTINUE TO THE FORGETTING SEA
+PLAYTEST_LOG user://qa_playtests/session_2026-12-26_12-46-01_3.jsonl
+OK actual Bragor Results enters V
+IV_V_HANDOFF ticks=2846 beats=[0, 1, 2, 3, 4, 5, 6] errors=0

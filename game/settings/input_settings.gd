@@ -2,7 +2,7 @@ class_name InputSettings
 extends RefCounted
 ## Keyboard and gamepad-button rebinding on top of the project InputMap. Only the keyboard
 ## (or the joypad button) event of an action is replaced. A key or pad input can belong to one
-## action only: conflicting assignments are rejected, never swapped.
+## action only. Campaign Interact moves to a free input when another tracked action claims its binding.
 
 static var config_path := "user://input_settings.cfg"
 ## Bumped whenever bindings change so UI can refresh live key names.
@@ -35,14 +35,19 @@ const ACTIONS: Array = [
 	["restart", "Restart"],
 	["camera_zoom_in", "Camera Zoom In"],
 	["camera_zoom_out", "Camera Zoom Out"],
+	["ui_campaign_interact", "Campaign Interact"],
 ]
 
 const ZOOM_IN_ACTION := "camera_zoom_in"
 const ZOOM_OUT_ACTION := "camera_zoom_out"
+const CAMPAIGN_INTERACT_ACTION := "ui_campaign_interact"
+const INTERACT_KEYS: Array[int] = [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]
+const INTERACT_BUTTONS: Array[int] = [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]
 ## Actions registered at runtime (kept out of project.godot): action -> [key, pad button].
 const RUNTIME_ACTIONS := {
 	"camera_zoom_in": [KEY_MINUS, JOY_BUTTON_DPAD_LEFT],
 	"camera_zoom_out": [KEY_EQUAL, JOY_BUTTON_BACK],
+	CAMPAIGN_INTERACT_ACTION: [KEY_G, JOY_BUTTON_DPAD_DOWN],
 }
 
 static var _defaults: Dictionary = {}
@@ -108,6 +113,8 @@ static func get_binding_text(action: String) -> String:
 static func _set_event(action: String, keycode: int) -> void:
 	if not InputMap.has_action(action):
 		return
+	if action == CAMPAIGN_INTERACT_ACTION and current_key(action) != keycode:
+		Input.action_release(action)
 	for ev in InputMap.action_get_events(action).duplicate():
 		if ev is InputEventKey:
 			InputMap.action_erase_event(action, ev)
@@ -158,11 +165,15 @@ static func get_pad_text(action: String) -> String:
 	return pad_text(current_pad(action))
 
 static func _set_pad_event(action: String, id: String) -> void:
-	if not InputMap.has_action(action) or not id.begins_with("b"):
+	if not InputMap.has_action(action) or (not id.begins_with("b") and action != CAMPAIGN_INTERACT_ACTION):
 		return
+	if action == CAMPAIGN_INTERACT_ACTION and current_pad(action) != id:
+		Input.action_release(action)
 	for ev in InputMap.action_get_events(action).duplicate():
 		if ev is InputEventJoypadButton:
 			InputMap.action_erase_event(action, ev)
+	if id.is_empty():
+		return
 	var nb := InputEventJoypadButton.new()
 	nb.button_index = int(id.substr(1)) as JoyButton
 	InputMap.action_add_event(action, nb)
@@ -171,15 +182,41 @@ static func _set_pad_event(action: String, id: String) -> void:
 static func key_conflict(action: String, keycode: int) -> String:
 	if keycode == QUICK_HELP_KEY:
 		return QUICK_HELP_KEY_OWNER
-	for other in tracked_actions():
+	var actions: Array[String] = tracked_actions()
+	var can_move_interact: bool = action != CAMPAIGN_INTERACT_ACTION and actions.has(action)
+	for other: String in actions:
+		if other == CAMPAIGN_INTERACT_ACTION and can_move_interact:
+			continue
 		if other != action and current_key(other) == keycode:
 			return other
+	if action == CAMPAIGN_INTERACT_ACTION and keycode != 0:
+		var key := InputEventKey.new()
+		key.physical_keycode = keycode as Key
+		key.keycode = keycode as Key
+		return _interact_menu_conflict(key)
 	return ""
 
 static func pad_conflict(action: String, id: String) -> String:
-	for other in tracked_actions():
+	var actions: Array[String] = tracked_actions()
+	var can_move_interact: bool = action != CAMPAIGN_INTERACT_ACTION and actions.has(action)
+	for other: String in actions:
+		if other == CAMPAIGN_INTERACT_ACTION and can_move_interact:
+			continue
 		if other != action and current_pad(other) == id:
 			return other
+	if action == CAMPAIGN_INTERACT_ACTION and id.begins_with("b"):
+		var button := InputEventJoypadButton.new()
+		button.button_index = int(id.substr(1)) as JoyButton
+		if button.button_index == JOY_BUTTON_START:
+			return "Pause"
+		return _interact_menu_conflict(button)
+	return ""
+
+static func _interact_menu_conflict(event: InputEvent) -> String:
+	if InputMap.event_is_action(event, &"ui_accept"):
+		return "Menu Confirm"
+	if InputMap.event_is_action(event, &"ui_cancel"):
+		return "Menu Cancel"
 	return ""
 
 ## Saved key code, or -1 when the hand-editable value is not a whole non-negative number.
@@ -259,19 +296,60 @@ static func apply_saved() -> void:
 					saved_pads[action] = String(_pad_defaults[action])
 					last_load_conflicts.append(action)
 					push_warning("InputSettings: saved gamepad binding for '%s' is not a button; using the default" % action)
-	var keys := _resolve_saved(saved_keys, _defaults, last_load_conflicts, "key", migrated_keys)
-	var pads := _resolve_saved(saved_pads, _pad_defaults, last_load_conflicts, "gamepad")
+	var interact_key: int = saved_keys.get(CAMPAIGN_INTERACT_ACTION, default_key(CAMPAIGN_INTERACT_ACTION))
+	var interact_pad: String = saved_pads.get(CAMPAIGN_INTERACT_ACTION, default_pad(CAMPAIGN_INTERACT_ACTION))
+	saved_keys.erase(CAMPAIGN_INTERACT_ACTION)
+	saved_pads.erase(CAMPAIGN_INTERACT_ACTION)
+	var keys := _resolve_saved(saved_keys, _without_interact(_defaults), last_load_conflicts, "key", migrated_keys)
+	var pads := _resolve_saved(saved_pads, _without_interact(_pad_defaults), last_load_conflicts, "gamepad")
 	for action in tracked_actions():
 		if saved_keys.has(action):
 			_set_event(action, int(keys[action]))
 		if saved_pads.has(action):
 			_set_pad_event(action, String(pads[action]))
+	_apply_interact(interact_key, interact_pad)
 	if not migrated_keys.is_empty():
 		for action in migrated_keys:
 			cfg.erase_section_key(SECTION, action)
 		UserConfig.save(cfg, config_path)
 	GameSettings.apply()
 	revision += 1
+
+## World interaction gets the remaining free inputs after restoring all existing combat/menu bindings.
+static func _without_interact(defaults: Dictionary) -> Dictionary:
+	var existing: Dictionary = defaults.duplicate()
+	existing.erase(CAMPAIGN_INTERACT_ACTION)
+	return existing
+
+static func _apply_interact(key: int, pad: String) -> void:
+	if key != 0 and not key_conflict(CAMPAIGN_INTERACT_ACTION, key).is_empty():
+		key = 0
+		for candidate: int in INTERACT_KEYS:
+			if key_conflict(CAMPAIGN_INTERACT_ACTION, candidate).is_empty():
+				key = candidate
+				break
+		if key == 0:
+			for candidate: int in range(KEY_A, KEY_Z + 1):
+				if key_conflict(CAMPAIGN_INTERACT_ACTION, candidate).is_empty():
+					key = candidate
+					break
+	if not pad.is_empty() and not pad_conflict(CAMPAIGN_INTERACT_ACTION, pad).is_empty():
+		pad = ""
+		for button: int in INTERACT_BUTTONS:
+			var candidate: String = "b%d" % button
+			if pad_conflict(CAMPAIGN_INTERACT_ACTION, candidate).is_empty():
+				pad = candidate
+				break
+		if pad.is_empty():
+			for button: int in JOY_BUTTON_MAX:
+				var candidate: String = "b%d" % button
+				if pad_conflict(CAMPAIGN_INTERACT_ACTION, candidate).is_empty():
+					pad = candidate
+					break
+	if current_key(CAMPAIGN_INTERACT_ACTION) != key:
+		_set_event(CAMPAIGN_INTERACT_ACTION, key)
+	if current_pad(CAMPAIGN_INTERACT_ACTION) != pad:
+		_set_pad_event(CAMPAIGN_INTERACT_ACTION, pad)
 
 static func save() -> void:
 	_ensure_defaults()
@@ -298,6 +376,9 @@ static func set_binding(action: String, keycode: int) -> String:
 	if owner != "":
 		return owner
 	_set_event(action, keycode)
+	if (action != CAMPAIGN_INTERACT_ACTION and keycode != 0
+		and keycode == current_key(CAMPAIGN_INTERACT_ACTION) and keycode == current_key(action)):
+		_apply_interact(keycode, current_pad(CAMPAIGN_INTERACT_ACTION))
 	save()
 	revision += 1
 	return ""
@@ -312,6 +393,9 @@ static func set_pad_binding(action: String, button: int) -> String:
 	if owner != "":
 		return owner
 	_set_pad_event(action, id)
+	if (action != CAMPAIGN_INTERACT_ACTION and id == current_pad(CAMPAIGN_INTERACT_ACTION)
+		and id == current_pad(action)):
+		_apply_interact(current_key(CAMPAIGN_INTERACT_ACTION), id)
 	save()
 	revision += 1
 	return ""

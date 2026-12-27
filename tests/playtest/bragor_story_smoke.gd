@@ -3,7 +3,7 @@ extends "res://tests/playtest/support/smoke_base.gd"
 
 const Story := preload("res://game/campaign/bragor/story/bragor_story.gd")
 const Subtitles := preload("res://game/campaign/subtitles.gd")
-const EVENTS: Array[StringName] = [&"entry", &"anvil", &"first_plate", &"last_plate", &"yield", &"ending", &"nerissa_hook"]
+const EVENTS: Array[StringName] = [&"entry", &"witness", &"anvil", &"first_plate", &"last_plate", &"yield", &"ending", &"nerissa_hook"]
 
 func _run() -> void:
 	var subs: AshCampaignSubtitles = Subtitles.new()

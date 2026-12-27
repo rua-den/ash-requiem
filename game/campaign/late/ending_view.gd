@@ -1,4 +1,5 @@
 extends Control
+const Sound := preload("res://game/campaign/morthis/sound.gd")
 ## Shared presentation only. Each chapter supplies its own already-earned-save
 ## acknowledgement; neither a video beat nor a skip is a progression authority.
 signal finished
@@ -27,6 +28,7 @@ var _mouse: Input.MouseMode
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Sound.begin_ending()
 	_mouse = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var bg := ColorRect.new()

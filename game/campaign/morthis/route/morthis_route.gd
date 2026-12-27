@@ -73,11 +73,7 @@ var _knot_left := 0.0
 ## A variable, so the knot's waits are read from the resource when used (a const's members are fixed at compile time).
 var _tuning: Field.Tuning = Field.TUNING
 var _input_revision := -1
-var _key := KEY_G
-var _pad := JOY_BUTTON_DPAD_DOWN
-var _prompt := ""
 var _falls := 0
-var _pressed := false
 
 func _init(arena: Node3D, stage: int) -> void:
 	_arena = arena
@@ -152,7 +148,7 @@ func start() -> void:
 func advance(delta: float) -> void:
 	if _input_revision != InputSettings.revision or _pad_mode != AshTutorialKeys.pad_mode():
 		_refresh_inputs()
-	var pressed := _interact_pressed()
+	var pressed: bool = _interaction.pressed()
 	if not field.error.is_empty():
 		_hint.text = field.error
 		return
@@ -173,7 +169,7 @@ func advance(delta: float) -> void:
 	_watch_story(foot)
 	var nearest := _nearby(foot)
 	if not _pending.is_empty() or field.save_failed:
-		_hint.text = "SAVE FAILED   /   trying again   (%s to retry now)" % _prompt
+		_hint.text = "SAVE FAILED   /   trying again   (%s to retry now)" % AshCampaignInteract.label()
 		_retry_left -= AshGardenClock.ticks(delta)
 		if not _pending.is_empty() and (pressed or _retry_left <= 0.0):
 			_retry_deaths()
@@ -181,7 +177,7 @@ func advance(delta: float) -> void:
 	if _knot == Knot.ASKED:
 		_hint.text = "%s    ·    Mark the last knot" % _command_key
 	elif not nearest.is_empty() and run.active_group.is_empty():
-		_hint.text = _prompt + "    ·    " + NAMES[nearest]
+		_hint.text = AshCampaignInteract.label() + "    ·    " + NAMES[nearest]
 		if pressed:
 			interact(nearest)
 	else:
@@ -529,8 +525,6 @@ func _log_interaction(id: String, outcome: String) -> void:
 	if _arena.logger != null:
 		_arena.logger.log_interaction(id, outcome, _arena.player.motor.global_position)
 
-# Campaign-only interaction. Preserve existing Lab bindings, including legacy custom controls. Pick a free input and
-# display its actual name after rebinding.
 func _refresh_inputs() -> void:
 	_input_revision = InputSettings.revision
 	_pad_mode = AshTutorialKeys.pad_mode()
@@ -538,27 +532,6 @@ func _refresh_inputs() -> void:
 	_command_key = bindings[0] + bindings[1]
 	if _command_key.is_empty():
 		_command_key = "?"
-	for key: int in [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]:
-		if InputSettings.key_conflict("", key).is_empty():
-			_key = key as Key
-			break
-	_pad = JOY_BUTTON_INVALID
-	_prompt = OS.get_keycode_string(_key)
-	for button: int in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]:
-		var id := "b%d" % button
-		if InputSettings.pad_conflict("", id).is_empty():
-			_pad = button as JoyButton
-			_prompt += " / " + InputSettings.pad_text(id)
-			break
-
-func _interact_pressed() -> bool:
-	var down := Input.is_physical_key_pressed(_key)
-	if _pad != JOY_BUTTON_INVALID:
-		for device in Input.get_connected_joypads():
-			down = down or Input.is_joy_button_pressed(device, _pad)
-	var pressed := down and not _pressed
-	_pressed = down
-	return pressed
 
 # ---- state on screen ---------------------------------------------------------
 

@@ -8,6 +8,8 @@ const ARCH := preload("res://game/campaign/veyr/terrain/modules/broken_arch.glb"
 const PIER := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
 const TOWER := preload("res://game/campaign/veyr/terrain/modules/weir_tower.glb")
 const MASONRY := preload("res://game/campaign/morthis/art/morthis_stone.gdshader")
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
+const HeroLook := preload("res://game/campaign/garden/art/garden_look.gd")
 const BASALT := Color("5f6876")
 const PALE := Color("acb7bc")
 const SILL := Color("6b7680")
@@ -50,6 +52,7 @@ static func dress(layout: Node3D) -> void:
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	art.add_child(water)
 	_lighting(art)
+	_follow_light(art)
 	var batch := Batch.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed=5250
@@ -135,3 +138,17 @@ static func _lighting(art: Node3D) -> void:
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 44
 	art.add_child(key)
+
+## The existing Garden/Morthis camera-relative, non-shadow fill/rim rig.
+## Own it under this lake's art only. It follows the live player visually;
+## neither the invisible mask nor the true gap is lit or selected by a new rule.
+static func _follow_light(art: Node3D) -> void:
+	var look := HeroLook.new()
+	look.hero_fill = Color("c7d9e9")
+	look.hero_fill_energy = 0.78
+	look.hero_back = Color("e3d3bd")
+	look.hero_back_energy = 1.36
+	var hero := HeroLight.new()
+	hero.name = "LakeHeroLight"
+	art.add_child(hero)
+	hero.setup(look)

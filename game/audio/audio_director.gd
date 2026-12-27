@@ -14,6 +14,7 @@ extends Node
 ##   AudioDirector.play_counts / play_log          what was triggered (used by tests)
 
 const SFX_DIR := "res://game/audio/sfx/"
+const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
 const MUSIC_DIR := "res://game/audio/music/"
 const POOL_SIZE := 20
 const FOOTSTEP_STRIDE := 1.25
@@ -71,6 +72,7 @@ const TRACKS := {
 const THEMES := {
 	"menu": ["menu"],
 	"combat": ["calm", "battle", "elite", "boss_varkhan", "boss_kagari", "boss_morthis"],
+	"ending": ["calm"],
 }
 ## Combat modes from quiet to loud. A louder one takes over at once, a quieter one only after it has held.
 const LAYERS := ["calm", "battle", "elite", "boss"]
@@ -80,13 +82,20 @@ const RISE_FADE := 1.6
 const FALL_FADE := 4.0
 ## Boss scripts that carry no campaign_boss_id meta -> the boss's track.
 const BOSS_SCRIPTS := {"kagari_demon.gd": "kagari", "morthis.gd": "morthis"}
+# Intentional aliases of existing credited game tracks, never new licensed music.
+# A semantic late-region ID is not the claim of a separately composed soundtrack.
+const BOSS_TRACKS := {
+	"varkhan":"boss_varkhan","kagari":"boss_kagari","morthis":"boss_morthis",
+	"bragor":"boss_varkhan","nerissa":"boss_kagari","gharoth":"boss_morthis",
+	"nocthar":"boss_morthis","azrakar":"boss_varkhan","malachar":"boss_kagari",
+}
 
 var play_counts: Dictionary = {}
 var play_log: Array[String] = []
 const PLAY_LOG_LIMIT := 96
 var theme := ""
 var layer_mode := ""
-## Which boss the "boss" mode plays for: varkhan, kagari or morthis.
+## Semantic identity of the current authored enemy, not necessarily a unique asset.
 var boss_id := "varkhan"
 var bound_player: Node = null
 var arena: Node = null
@@ -108,6 +117,7 @@ var current_track := ""
 var _sting: AudioStreamPlayer
 var _duck_tween: Tween
 var _scene: Node
+var _campaign_ending := false
 var _pending_mode := ""
 var _pending_since := 0
 var _lowpass := AshAudioMixer.LOWPASS_OPEN
@@ -184,7 +194,7 @@ func play(sfx_name: String, opts: Dictionary = {}) -> AudioStreamPlayer:
 	if def == null:
 		return null
 	var now := Time.get_ticks_msec()
-	if now - int(_last_play.get(sfx_name, -100000)) < int(def["gap"]):
+	if not opts.get("skip_gap", false) and now - int(_last_play.get(sfx_name, -100000)) < int(def["gap"]):
 		return null
 	var bank: Array = def["bank"]
 	var pick := String(bank[randi() % bank.size()])
@@ -252,6 +262,7 @@ func playing_voices() -> int:
 # ------------------------------------------------------------------ mix
 
 func duck(amount_db: float, hold: float, release: float) -> void:
+	if _campaign_ending: return
 	var fx := AshAudioMixer.duck_effect()
 	if fx == null:
 		return
@@ -292,9 +303,46 @@ func set_theme(new_theme: String, fade: float = 1.6) -> void:
 	if THEMES.has(new_theme):
 		request_layers("menu" if new_theme == "menu" else "calm", true, fade)
 
+## The shared earned-ending presentation enters the SAME music state on
+## live combat completion and on cold resume from title. Reuse only game assets.
+func begin_campaign_ending() -> void:
+	if theme == "ending" and _campaign_ending: return
+	_campaign_ending = true
+	if _sting != null: _sting.stop()
+	for voice: AudioStreamPlayer in _pool: voice.stop()
+	if _duck_tween != null and _duck_tween.is_valid(): _duck_tween.kill()
+	var effect := AshAudioMixer.duck_effect()
+	if effect != null: effect.volume_db = 0.0
+	_lowpass = AshAudioMixer.LOWPASS_OPEN
+	AshAudioMixer.set_music_lowpass(_lowpass)
+	_delayed.clear()
+	set_theme("ending",0.65)
+	var player: AudioStreamPlayer = _tracks.get("calm")
+	if player != null:
+		# Both paths begin at the same cue origin, not a menu/arena playhead.
+		_set_track_level(0.0,"calm")
+		player.play(0.0)
+		_fade_track("calm",1.0,0.65)
+
+## Quiet final apple plate: force silence even if a previous crossfade still
+## has a fading track. This affects the ending only, never combat or Lab audio.
+func quiet_campaign_ending(fade: float = 0.5) -> void:
+	_campaign_ending = true
+	if fade <= 0.0:
+		for voice: AudioStreamPlayer in _pool: voice.stop()
+	if _sting != null: _sting.stop()
+	_delayed.clear()
+	set_theme("",fade)
+	if fade <= 0.0:
+		for id: String in _tracks:
+			var tween: Tween = _track_tween.get(id)
+			if tween != null and tween.is_valid(): tween.kill()
+			_set_track_level(0.0,id)
+			(_tracks[id] as AudioStreamPlayer).stop()
+
 ## Combat intensity of the running theme. The same request every frame is fine.
 func request_layers(mode: String, immediate: bool = false, fade: float = -1.0) -> void:
-	if not THEMES.has(theme) or not (mode == "menu" or LAYERS.has(mode)):
+	if not THEMES.has(theme) or not (mode == "menu" or LAYERS.has(mode)) or (theme == "ending" and mode != "calm"):
 		return
 	if mode == layer_mode and not immediate:
 		_pending_mode = ""
@@ -308,7 +356,7 @@ func request_layers(mode: String, immediate: bool = false, fade: float = -1.0) -
 		_pending_since = Time.get_ticks_msec()
 
 func _track_of(mode: String) -> String:
-	return "boss_" + boss_id if mode == "boss" else mode
+	return String(BOSS_TRACKS.get(boss_id,"boss_varkhan")) if mode == "boss" else mode
 
 func _apply_layers(mode: String, fade: float = -1.0) -> void:
 	var rising := LAYERS.find(mode) > LAYERS.find(layer_mode)
@@ -388,7 +436,7 @@ func _log_play(entry: String) -> void:
 # ------------------------------------------------------------------ frame loop
 
 func _process(delta: float) -> void:
-	_update_slowmo_filter(delta)
+	if not _campaign_ending: _update_slowmo_filter(delta)
 	_tick_music()
 	if not _delayed.is_empty():
 		var now := Time.get_ticks_msec()
@@ -403,7 +451,7 @@ func _process(delta: float) -> void:
 	if scene == null:
 		return
 	_scene_time += delta
-	if arena_kind == "arena":
+	if arena_kind == "arena" and not _campaign_ending:
 		_poll_arena(delta)
 
 func _on_scene_changed(scene: Node) -> void:
@@ -416,6 +464,7 @@ func _on_scene_changed(scene: Node) -> void:
 		return
 	var script := scene.get_script() as Script
 	if scene.get("grunts") is Array and scene.has_method("_start_next_wave"):
+		_campaign_ending = false
 		arena = scene
 		arena_kind = "arena"
 		_last_wave = 0
@@ -424,6 +473,7 @@ func _on_scene_changed(scene: Node) -> void:
 			request_layers("calm", true)
 		set_theme("combat")
 	elif script != null and script.resource_path.ends_with("main_menu.gd"):
+		_campaign_ending = false
 		arena_kind = "menu"
 		set_theme("menu")
 
@@ -456,7 +506,14 @@ func _update_music_mode(enemies: Array, dead: bool) -> void:
 	if dead:
 		return
 	var mode := "calm"
-	if not enemies.is_empty():
+	var route: Variant = arena.get("_campaign_route")
+	var campaign_boss := ""
+	if route != null and route.has_method("music_boss_id"):
+		campaign_boss = String(route.music_boss_id())
+	if not campaign_boss.is_empty() and BOSS_TRACKS.has(campaign_boss):
+		boss_id = campaign_boss
+		mode = "boss"
+	elif not enemies.is_empty():
 		mode = "battle"
 		for e in enemies:
 			if not is_instance_valid(e) or not (e as Object).has_method("is_dead") or bool(e.is_dead()):
@@ -468,7 +525,7 @@ func _update_music_mode(enemies: Array, dead: bool) -> void:
 				break
 			if (e as Object).has_method("is_broken"):
 				mode = "elite"
-	if enemies.is_empty() and _prev_enemy_count > 0 and not bool(arena.get("training")) and _scene_time > 1.0:
+	if mode != "boss" and enemies.is_empty() and _prev_enemy_count > 0 and not bool(arena.get("training")) and _scene_time > 1.0:
 		play_sting("sting_clear")
 		duck(5.0, 2.5, 1.5)
 	_prev_enemy_count = enemies.size()
@@ -589,12 +646,15 @@ func _poll_enemies(enemies: Array) -> void:
 func _bind_enemy(e: Node) -> void:
 	if e.has_signal("died") and not e.is_connected("died", _on_enemy_died):
 		e.connect("died", _on_enemy_died)
-	if e.has_signal("hit_taken") and not e.is_connected("hit_taken", _on_enemy_hit):
-		e.connect("hit_taken", _on_enemy_hit)
+	bind_hit_source(e)
 	if e.has_signal("attack_telegraphed") and not e.is_connected("attack_telegraphed", _on_enemy_telegraph):
 		e.connect("attack_telegraphed", _on_enemy_telegraph)
 	if e.has_method("is_broken"):
 		play("elite_arrival")
+
+func bind_hit_source(source: Node) -> void:
+	if source.has_signal("hit_taken") and not source.is_connected("hit_taken", _on_enemy_hit):
+		source.connect("hit_taken", _on_enemy_hit)
 
 func _poll_enemy_state(e: Node, st: Dictionary) -> void:
 	if not e.has_method("get_state_label"):
@@ -627,12 +687,17 @@ func _on_enemy_hit(enemy: Variant = null, event: Variant = null) -> void:
 	var style := ""
 	if event is Dictionary:
 		style = String(event.get("style_event", ""))
+	var heavy := style.contains("heavy") or style.contains("dash") or style.contains("issen") or style.contains("finish")
+	if event is Dictionary and event.get(BossContact.MARKER, false):
+		# Each marked receipt already represents one paid contact. Voice caps
+		# still apply when several accepted hits are drained in the same frame.
+		play("hit_armor_heavy" if heavy or style.contains("slam") else "hit_armor", {"skip_gap": true})
+		return
 	var elite := enemy is Node and (enemy as Node).has_method("is_broken")
 	var armor_flash := 0.0
 	if enemy is Object:
 		var raw: Variant = (enemy as Object).get("_armor_flash")
 		armor_flash = float(raw) if raw != null else 0.0
-	var heavy := style.contains("heavy") or style.contains("dash") or style.contains("issen") or style.contains("finish")
 	if armor_flash > 0.2:
 		play("hit_armored_clank")
 		return

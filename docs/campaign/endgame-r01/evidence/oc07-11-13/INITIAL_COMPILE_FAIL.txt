@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: AudioDirector
+   at: GDScript::reload (res://game/campaign/throne/epilogue/epilogue.gd:31)
+ERROR: Failed to load script "res://game/campaign/throne/epilogue/epilogue.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+SCRIPT ERROR: Invalid access to property or key 'finished' on a base object of type 'Control'.
+   at: _run (res://tests/playtest/throne_epilogue_smoke.gd:10)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/playtest/throne_epilogue_smoke.gd:10)

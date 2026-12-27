@@ -45,6 +45,7 @@ var _dummy_killed := false
 var _lock_prev := 0
 var _pad_hold := -1.0
 var _skip_count := 0
+var _completed_count := 0
 ## Scheduled calm failure: {"due": tick, "msg": String}, cleared when the step completes.
 var _pending_fail: Dictionary = {}
 var retries := 0
@@ -124,6 +125,7 @@ func _complete_step() -> void:
 	_pending_fail = {}
 	overlay.hide_hint()
 	overlay.show_done(String(current().get("see", "")))
+	_completed_count += 1
 	step_completed.emit(index, id)
 	if step_delay_ticks <= 0:
 		_start_step(index + 1)
@@ -158,8 +160,9 @@ func retry_step(message: String) -> void:
 func skip_step() -> void:
 	if complete or index < 0:
 		return
-	_skip_count += 1
-	step_skipped.emit(index, current_id())
+	if _transition < 0:
+		_skip_count += 1
+		step_skipped.emit(index, current_id())
 	_start_step(index + 1)
 
 func quit() -> void:
@@ -175,7 +178,10 @@ func _finish() -> void:
 	var collector: Node = player.get("collector") if player != null else null
 	if collector != null and collector.has_method("set_input_gated"):
 		collector.call("set_input_gated", true)
-	overlay.show_completion(AshTutorialSteps.COMPLETION_RECAP)
+	var recap := AshTutorialSteps.COMPLETION_RECAP
+	if _skip_count > 0 or _completed_count < steps.size():
+		recap = "%d lessons completed · %d skipped. Replay the tutorial from the main menu to practice." % [_completed_count, _skip_count]
+	overlay.show_completion(recap)
 	finished.emit()
 
 # ------------------------------------------------------------------ completion events

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://game/enemy/elite.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/gharoth/boss/gharoth.gd" id="2"]
+[ext_resource type="Script" path="res://game/campaign/gharoth/boss/shell_receiver.gd" id="3"]
+[node name="Gharoth" instance=ExtResource("1")]
+script = ExtResource("2")
+[node name="HitReceiver" parent="." index="2"]
+script = ExtResource("3")
+max_health = 150.0

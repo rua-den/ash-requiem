@@ -12,7 +12,7 @@ const MARK_SIZE := 18.0
 ## Centred a little above the middle so the nine rows and the description line end above the footer hints.
 const COLUMN_TOP := -297.0
 const COLUMN_BOTTOM := 273.0
-const DESCRIPTION_FONT_SIZE := 12
+const DESCRIPTION_FONT_SIZE := 14
 const DESCRIPTION_META := &"menu_description"
 
 var play_button: Button
@@ -34,6 +34,8 @@ var _armory_button: Button
 var _skill_button: Button
 var _endless_button: Button
 var campaign_button: Button
+var _part_i_complete := false
+var _part_i_heading: Label
 ## The scored three-wave run; ENTER LAB above it is the unscored practice.
 var challenge_button: Button
 var tutorial_button: Button
@@ -59,11 +61,14 @@ var morthis_set_aside_button: Button
 var veyr_status: Label
 var garden_status: Label
 var morthis_status: Label
+const GateStatus := preload("res://game/campaign/throne/ui/gate_status.gd")
+var _locked_throne_hint: Label
 var _late_rows: Dictionary[StringName, Dictionary] = {}
 var bragor_status: Label
 var bragor_continue_button: Button
 var bragor_replay_button: Button
 var bragor_set_aside_button: Button
+var _chapter_scroll: ScrollContainer
 var _chapter_ring: Array[Button] = []
 var _accept_latched := false
 var _run_loadout_confirmed := false
@@ -101,7 +106,12 @@ func _ready() -> void:
 	if PlaytestSession.consume_challenge_setup():
 		_on_play()
 	else:
-		(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus.call_deferred()
+		_title_choice().grab_focus.call_deferred()
+
+func _title_choice() -> Button:
+	if _part_i_complete:
+		return campaign_button
+	return tutorial_button if not GameSettings.tutorial_completed() else play_button
 
 func _prepare_skill_tree() -> void:
 	if skill_tree != null:
@@ -164,19 +174,25 @@ func _new_column() -> VBoxContainer:
 
 func _build_menu() -> void:
 	var column := _new_column()
+	# A little more width for readable mode descriptions, without taking over the illustration.
+	column.anchor_right = 0.445
 	_box = column
+	var unlocked := AshLateChapters.unlocked_entries()
+	if not unlocked.is_empty() and unlocked.back().id == ThroneChapter.ID:
+		var ending := ThroneChapter.peek()
+		_part_i_complete = ending.save_error == OK and ending.part_i_complete
 	var serif: Font = AshUiTheme.serif()
 	var kicker := HBoxContainer.new()
 	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kicker.add_theme_constant_override("separation", 8)
 	column.add_child(kicker)
 	kicker.add_child(AshIcon.make(&"flame", MARK_SIZE, EMBER))
-	_label(kicker, "C O M B A T   L A B", 15, EMBER)
-	var ash := _label(column, "ASH", 88, INK)
+	_part_i_heading = _label(kicker, "PART I COMPLETE" if _part_i_complete else "PART I  ·  CAMPAIGN", 16, EMBER)
+	var ash := _label(column, "ASH", 74, INK)
 	ash.add_theme_font_override("font", serif)
 	ash.add_theme_constant_override("outline_size", 2)
 	ash.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.07, 0.8))
-	var requiem := _label(column, "R E Q U I E M", 32, INK)
+	var requiem := _label(column, "R E Q U I E M", 30, INK)
 	requiem.add_theme_font_override("font", serif)
 	var rule := ColorRect.new()
 	rule.color = Color(0.66, 0.39, 0.29, 0.7)
@@ -184,7 +200,7 @@ func _build_menu() -> void:
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(rule)
-	_label(column, "T H E   A S H E S   R E M E M B E R", 12, MUTED)
+	_label(column, "THE ASHES REMEMBER", 14, MUTED)
 	_spacer(column, 8)
 	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
@@ -194,9 +210,10 @@ func _build_menu() -> void:
 		else "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan."
 	if CampaignBook.morthis_available():
 		story = "Kane's story. Veyr, the Garden, or Chapter III: Morthis."
-	var unlocked := AshLateChapters.unlocked_entries()
 	if not unlocked.is_empty():
 		story = "Kane's story. The road now reaches " + unlocked.back().place + "."
+	if _part_i_complete:
+		story = "Part I complete. Choose a chapter or replay the final duel."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -204,7 +221,8 @@ func _build_menu() -> void:
 	_controls_button = _add_button(column, "CONTROLS & SETTINGS", "Key bindings, window, shake, effects and credits.", _on_controls, &"gear")
 	_add_button(column, "EXIT", "Close ASH REQUIEM.", _on_quit, &"exit")
 	description_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
-	description_line.clip_text = true # a long text must never widen the column
+	description_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_line.custom_minimum_size.y = 36.0 # reserve two lines; focus changes never move the menu
 	_build_footer()
 	_link_ring(buttons)
 
@@ -275,8 +293,8 @@ func _build_footer() -> void:
 	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spring)
-	var version := _label(footer, "v%s  DEV" % str(ProjectSettings.get_setting("application/config/version", "")), 12, MUTED)
-	version.modulate.a = FOOTER_FADE
+	var version := _label(footer, "v%s  ·  DEVELOPMENT BUILD" % str(ProjectSettings.get_setting("application/config/version", "")), 14, MUTED)
+	version.modulate.a = 1.0
 	version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 func _add_new_tag(button: Button) -> void:
@@ -292,7 +310,7 @@ func _add_new_tag(button: Button) -> void:
 	plate.content_margin_top = 1.0
 	plate.content_margin_bottom = 1.0
 	new_tag.add_theme_stylebox_override("normal", plate)
-	new_tag.visible = not GameSettings.tutorial_completed()
+	new_tag.visible = not GameSettings.tutorial_completed() and not _part_i_complete
 	button.add_child(new_tag)
 	new_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	new_tag.offset_left = -92.0
@@ -318,7 +336,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _chapters_open():
 			_default_chapter_button().grab_focus()
 		else:
-			(tutorial_button if not GameSettings.tutorial_completed() else play_button).grab_focus()
+			_title_choice().grab_focus()
 		return
 	var idx := list.find(focused)
 	var dir := InputSettings.nav_direction(event)
@@ -363,7 +381,7 @@ func _on_lab() -> void:
 	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_campaign() -> void:
-	if CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty():
+	if CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty() or GateStatus.reached_last_region():
 		_open_chapters()
 	else:
 		_resume_veyr(campaign_button)
@@ -400,6 +418,29 @@ func _open_chapters() -> void:
 	chapter_box.visible = true
 	_refresh_chapters()
 	_default_chapter_button().grab_focus()
+	_reveal_chapter_focus.call_deferred()
+
+## During first layout a focused row can still be at the origin. Use the live
+## focus after sorting so early navigation never snaps back to the default.
+func _reveal_chapter_focus() -> void:
+	if not _chapters_open() or _chapter_scroll == null:
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused != null and _chapter_scroll.is_ancestor_of(focused):
+		_chapter_scroll.ensure_control_visible(focused)
+
+func _chapter_visible(button: Button) -> bool:
+	if not button.is_visible_in_tree() or button.size.y <= 0.0:
+		return false
+	if _chapter_scroll == null or not _chapter_scroll.is_ancestor_of(button):
+		return true
+	return _chapter_scroll.get_global_rect().grow(0.5).encloses(button.get_global_rect())
+
+func _activate_chapter(button: Button, callback: Callable) -> void:
+	if not _chapter_visible(button):
+		_reveal_chapter_focus()
+		return
+	callback.call()
 
 func _close_chapters() -> void:
 	chapter_box.visible = false
@@ -408,10 +449,15 @@ func _close_chapters() -> void:
 
 func _build_chapters() -> void:
 	var unlocked := AshLateChapters.unlocked_entries()
-	var four := not unlocked.is_empty()
+	var blocked_throne := ""
+	var throne := AshLateChapters.by_id(ThroneChapter.ID)
+	if not unlocked.has(throne):
+		blocked_throne = GateStatus.explanation()
+	var four := not unlocked.is_empty() or not blocked_throne.is_empty()
 	var three := CampaignBook.morthis_available()
 	var gap := 4.0 if three else 14.0
 	var column := _new_column()
+	column.anchor_right = 0.445
 	chapter_box = column
 	var kicker := HBoxContainer.new()
 	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -427,12 +473,15 @@ func _build_chapters() -> void:
 		var scroll := ScrollContainer.new()
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.follow_focus = true
+		_chapter_scroll = scroll
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		frame.add_child(scroll)
 		column = VBoxContainer.new()
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", COLUMN_SEPARATION)
 		scroll.add_child(column)
+		column.sort_children.connect(_reveal_chapter_focus, CONNECT_DEFERRED)
+		scroll.resized.connect(_reveal_chapter_focus, CONNECT_DEFERRED)
 	_label(column, "I  ·  VEYR", 18, EMBER)
 	veyr_status = _status_label(column)
 	var row := _chapter_row(column, three or four)
@@ -467,11 +516,19 @@ func _build_chapters() -> void:
 			bragor_continue_button = resume
 			bragor_replay_button = replay
 			bragor_set_aside_button = aside
+	if not blocked_throne.is_empty():
+		_spacer(column, gap)
+		_label(column, "FINALE  ·  THE EIGHT GROOVES", 18, EMBER)
+		_locked_throne_hint = _label(column, blocked_throne, 16, INK)
+		_locked_throne_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_locked_throne_hint.clip_text = false
+		_locked_throne_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column = frame
 	_spacer(column, gap)
 	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
 	chapter_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
-	chapter_line.clip_text = true
+	chapter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chapter_line.custom_minimum_size.y = 48.0 # two full 14px lines; focus does not resize the scroll viewport
 
 ## Three chapters do not fit one under the other: each then has its two buttons side by side.
 func _chapter_row(column: VBoxContainer, side_by_side: bool) -> Container:
@@ -484,15 +541,16 @@ func _chapter_row(column: VBoxContainer, side_by_side: bool) -> Container:
 	return row
 
 func _status_label(parent: Node) -> Label:
-	var status := _label(parent, " ", 13, MUTED)
-	status.clip_text = true
+	var status := _label(parent, " ", 14, MUTED)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return status
 
 func _chapter_button(parent: Node, text: String, icon_kind: StringName, callback: Callable) -> Button:
 	var b := MenuKit.make_button(text, "", icon_kind)
 	b.add_theme_color_override("font_disabled_color", MUTED)
 	b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("normal"))
-	b.pressed.connect(callback)
+	b.pressed.connect(_activate_chapter.bind(b, callback))
+	b.focus_entered.connect(_reveal_chapter_focus, CONNECT_DEFERRED)
 	var describe := func() -> void: chapter_line.text = b.get_meta(DESCRIPTION_META, " ")
 	b.focus_entered.connect(describe)
 	b.mouse_entered.connect(describe)
@@ -599,6 +657,9 @@ func _refresh_morthis() -> void:
 
 ## The next thing to play: an unfinished Veyr, else the Garden, else Morthis.
 func _default_chapter_button() -> Button:
+	var last: Dictionary = _late_rows.get(ThroneChapter.ID, {})
+	if not last.is_empty() and not last.resume.disabled:
+		return last.resume
 	for button: Button in [veyr_continue_button, garden_continue_button, morthis_continue_button]:
 		if button != null and not button.disabled:
 			return button
@@ -686,6 +747,17 @@ func _refresh_region(card: Dictionary) -> void:
 	_offer(card.resume, "CONTINUE", "See the ending." if waiting else "Enter %s from the last checkpoint." % entry.place, not done)
 	_offer(card.replay, "REPLAY", "Continue first to see the ending." if waiting else "Start %s again. Earned seals are kept." % entry.place, not waiting and not bad)
 	_offer(card.aside, "SET THE SAVE ASIDE", "Keep the unreadable file under a new name and start fresh.")
+	if entry.id == ThroneChapter.ID and not bad:
+		if done:
+			_set_status(card.status, "Part I complete · the Cradle is open", false)
+			_offer(card.replay, "REPLAY THE DUEL", "Play this chapter again. The withdrawal and the opened Cradle stay on record.")
+		elif waiting:
+			_set_status(card.status, "The withdrawal has begun", false)
+			_offer(card.resume, "CONTINUE", "See the evacuation, the Cradle and the quiet steps.")
+		elif foundry.rooms == 3:
+			_set_status(card.status, "The crown is yours · your order is still awaited", false)
+			_offer(card.resume, "CONTINUE", "Return to the waiting soldier. Only you can give the order.")
+			_offer(card.replay, "REPLAY", "Finish this choice before starting another duel.", false)
 	card.aside.visible = bad
 
 func _open_region(entry: AshLateChapters.Entry, restart: bool) -> void:
