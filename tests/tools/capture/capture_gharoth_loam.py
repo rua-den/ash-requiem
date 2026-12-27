@@ -1,4 +1,4 @@
-"""Compare R05 and R06 loam in matching real Gharoth frames.
+"""Compare R05 with an explicitly selected loam revision in real Gharoth frames.
 
 Supply a test-only profile with five previously earned, acknowledged I–V saves
 and its journey receipt. The runner copies only those five saves into a new
@@ -12,15 +12,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
+from uuid import uuid4
 from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[3]
 SHADER = "game/campaign/gharoth/art/loam.gdshader"
 R05 = "97299b34f723973cf6462b4f1dcf2e3d396f84f0"
-R06 = "c89a2d7256d37c128e40e722448bc77ba5920a74"
 BUNDLE = ROOT / "docs/campaign/endgame-r01/evidence/gharoth-ration-r03-independent/independent-native-ration.zip"
 DRIVER_HASHES = {
     "menu_probe.gd": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088",
@@ -83,6 +84,19 @@ def add_capture_hooks(source: str) -> str:
         "\t\tvar room:int=rr.run.rooms",
         "\t\tawait frames.observe(self, ar, rr, t, args)\n\t\tvar room:int=rr.run.rooms",
     )
+    source = replace_once(
+        source,
+        "var miss_count := 0",
+        'var miss_count := 0\nvar last_objective := ""',
+    )
+    source = replace_once(
+        source,
+        "\t\tif rr.flights!=last_flights:",
+        '\t\tif rr._hint.text != last_objective:\n'
+        '\t\t\tlast_objective = rr._hint.text\n'
+        '\t\t\tprint("VI_OBJECTIVE tick=", t, " cuts=", rr.cuts.keys(), " hint=", last_objective)\n'
+        "\t\tif rr.flights!=last_flights:",
+    )
     return replace_once(
         source,
         "\t\t\tawait handoff_to_vii()",
@@ -99,11 +113,14 @@ def isolated_environment(home: Path) -> dict:
     return env
 
 
-def run_godot(argv: list, env: dict, log: Path) -> None:
+def run_godot(argv: list, env: dict, log: Path, *, editor: bool = False) -> str:
     with log.open("w", encoding="utf-8") as out:
         result = subprocess.run(argv, env=env, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=480)
-    if result.returncode or "SCRIPT ERROR:" in log.read_text(encoding="utf-8", errors="replace"):
+    output = log.read_text(encoding="utf-8", errors="replace")
+    error_pattern = r"^SCRIPT ERROR:" if editor else r"^(?:SCRIPT )?ERROR:"
+    if result.returncode or re.search(error_pattern, output, re.MULTILINE):
         raise RuntimeError(f"Godot failed ({result.returncode}), see {log}")
+    return output
 
 
 def capture(args: argparse.Namespace) -> None:
@@ -118,10 +135,12 @@ def capture(args: argparse.Namespace) -> None:
         raise ValueError("The donor saves do not match the earned journey manifest")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    before, current = load_shader(R05), load_shader(R06)
+    candidate = subprocess.check_output(["git", "rev-parse", "--verify", args.candidate + "^{commit}"], cwd=ROOT, text=True).strip()
+    before, current = load_shader(R05), load_shader(candidate)
+    candidate_label = digest(current)[:12]
     live = (ROOT / SHADER).read_bytes()
     if live.replace(b"\r\n", b"\n") != current:
-        raise ValueError("Worktree loam does not match the exact R06 Git blob")
+        raise ValueError("Worktree loam does not match the exact candidate Git blob")
     before_path = output / "r05.gdshader"
     before_path.write_bytes(before)
     home = output / "profile"
@@ -133,7 +152,9 @@ def capture(args: argparse.Namespace) -> None:
     manifest = {
         "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "r05_sha256": digest(before),
-        "r06_sha256": digest(current),
+        "candidate_revision": candidate,
+        "candidate_sha256": digest(current),
+        "candidate_label": candidate_label,
         "engine": subprocess.check_output([args.godot, "--version"], text=True).strip(),
         "donor": str(donor),
         "lineage": str(lineage),
@@ -143,17 +164,20 @@ def capture(args: argparse.Namespace) -> None:
     }
     receipt = output / "capture-receipt.json"
     receipt.write_text(json.dumps(manifest, indent=2))
-    driver = install_driver(ROOT / ".agent-work" / ("gharoth-loam-" + output.name))
+    driver = install_driver(ROOT / ".agent-work" / ("gharoth-loam-" + uuid4().hex))
     argv = [args.godot, "--path", str(ROOT), "--audio-driver", "Dummy"]
-    run_godot(argv + ["--headless", "--editor", "--import"], isolated_environment(output / "editor"), output / "import.log")
-    run_godot(
+    run_godot(argv + ["--headless", "--editor", "--import"], isolated_environment(output / "editor"), output / "import.log", editor=True)
+    route = run_godot(
         argv + [
             "--rendering-method", "gl_compatibility", "--fixed-fps", "60", "--single-threaded-scene",
             "--resolution", "1280x720", "--position", "0,0", "--script", driver, "--",
             "mode=direct", "seed=1", f"pics={output.as_posix()}", f"baseline_loam={before_path.as_posix()}",
+            f"candidate_label={candidate_label}",
         ],
         isolated_environment(home), output / "route.log",
     )
+    if not re.search(r"^VI_VII_HANDOFF .* errors=0$", route, re.MULTILINE):
+        raise RuntimeError("The real VI Results never confirmed the VII handoff")
     if {name: digest((data / name).read_bytes()) for name in SAVES} != hashes:
         raise RuntimeError("Capture modified a predecessor save")
     frames = sorted(output.glob("*.png"))
@@ -169,6 +193,7 @@ def capture(args: argparse.Namespace) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", required=True, help="Godot 4.8 console executable")
+    parser.add_argument("--candidate", required=True, help="Git revision of the live candidate shader")
     parser.add_argument("--saves", required=True, type=Path, help="Test-only directory containing earned I–V saves")
     parser.add_argument("--receipt", required=True, type=Path, help="Native journey SHA-256 CSV (Path,Hash)")
     parser.add_argument("--output", required=True, type=Path, help="New scratch output directory")
