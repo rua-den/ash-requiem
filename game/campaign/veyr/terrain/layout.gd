@@ -5,12 +5,14 @@ extends Node3D
 const ViewCover := preload("res://game/camera/view_cover.gd")
 const ASHFIELD_GROUND := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
+const AQUEDUCT_STONE := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
 const RITUAL_INLAY := preload("res://game/campaign/veyr/terrain/ritual_inlay.gdshader")
 const BRIDGE_CHAIN := preload("res://game/campaign/veyr/terrain/modules/bridge_chain.glb")
 const FURNACE_STACK := preload("res://game/campaign/veyr/terrain/modules/furnace_stack.glb")
 const TRIP_HAMMER := preload("res://game/campaign/veyr/terrain/modules/trip_hammer.glb")
 const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader")
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
+const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
 const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const PILLAR := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
@@ -374,10 +376,11 @@ func _dress_causeway() -> void:
 		_module(PILLAR, Vector3(0, -6.2, z), 0, Vector3(1.24, support_y, 1.24))
 	_module(PILLAR, point("waystone_a") + Vector3(0, 0, -1.3), 25, Vector3(0.54, 0.42, 0.54))
 	_module(PILLAR, point("waystone_b") + Vector3(0, 0, -1.3), -25, Vector3(0.54, 0.42, 0.54))
-	_scree([Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27),
-		Vector3(-23.8, -2.7, -43), Vector3(-26, -2.76, -53), Vector3(-26, -2.8, -77),
-		Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
-		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)], 3)
+	_scree([Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27)], 3)
+	AqueductMasonry.dress(_geometry)
+	# Preserve original spin and scale on all other outcrops.
+	_scree([Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
+		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)], 9)
 
 
 ## The first field is an ash-buried approach, not another tiled combat hall.
@@ -683,7 +686,7 @@ func _material(color: Color) -> Material:
 			_materials[color] = water
 		elif color in [ROCK, CANAL, WEIR, COURT, FOUNDRY, BANNER, WALL]:
 			var stone := ShaderMaterial.new()
-			stone.shader = STONEWORK
+			stone.shader = AQUEDUCT_STONE if color == CANAL else STONEWORK
 			stone.set_shader_parameter("stone_color", color)
 			stone.set_shader_parameter("deposit_color", STONE_DEPOSITS.get(color, Color("3c3841")))
 			_materials[color] = stone
