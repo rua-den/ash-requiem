@@ -30,8 +30,8 @@ func _run() -> void:
 				if actor.kind == "G":
 					authored_g.append(actor.id)
 					scoped = scoped and key == Field.WATCH
-				elif actor.id in ["Veyr.A1.01", "Veyr.A2.03"]:
-					# R05 narrowly approved C pilot, independently covered in its own smoke.
+				elif actor.id in ["Veyr.A1.01", "Veyr.A2.03", "Veyr.A4.02", "Veyr.05a.01", "Veyr.05c.03", "Veyr.05e.02", "Veyr.K.03"]:
+					# R06 approved same skeleton C rollout, independently covered in caster smoke.
 					scoped = scoped and actor.kind == "C" and key == Field.CASTER_PILOT
 					caster_exception.append(actor.id)
 				else:
@@ -41,9 +41,9 @@ func _run() -> void:
 					selected.append(actor.id)
 		_check(selected == expected_ids[map_id] and authored_g == expected_ids[map_id],
 			"map %d exact authored watch IDs (%d), no non-G replacement" % [map_id, selected.size()])
-	_check(scoped and unchanged_non_g > 0 and caster_exception == ["Veyr.A1.01", "Veyr.A2.03"], "every authored non-G scene unchanged except exactly two approved C pilot IDs")
+	_check(scoped and unchanged_non_g > 0 and caster_exception == ["Veyr.A1.01", "Veyr.A2.03", "Veyr.A4.02", "Veyr.05a.01", "Veyr.05c.03", "Veyr.05e.02", "Veyr.K.03"], "every authored non-G scene unchanged except exactly seven approved C IDs")
 	_check(Field.scene_key("future_group", "G") == "G"
-		and Field.scene_key("B2", "S") == "S" and Field.scene_key("K", "C") == "C"
+		and Field.scene_key("B2", "S") == "S" and Field.scene_key("future_group", "C") == "C" and Field.scene_key("K", "C") == Field.CASTER_PILOT
 		and Field.scene_key("05c", "A") == "A" and Field.scene_key("04c", "H") == "H"
 		and Field.scene_key("06", "V") == "V", "future and non-G actors stay stock, including mixed roles")
 	_check(Field.SCENES.G == Stock.resource_path and Field.PREWARM == ["A", "S", "H"]

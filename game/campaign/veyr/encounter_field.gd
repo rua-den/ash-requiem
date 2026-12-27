@@ -3,7 +3,7 @@ extends RefCounted
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
 const WATCH := "watch_G"
 const CASTER_PILOT := "pilot_C"
-const CASTER_GROUPS: Array[String] = ["A1", "A2"]
+const CASTER_GROUPS: Array[String] = ["A1", "A2", "A4", "05a", "05c", "05e", "K"]
 ## Authored ordinary G groups only, across Ash Field/Causeway and Bellfoundry.
 ## Deliberately explicit: new encounters keep stock until their role is reviewed.
 const WATCH_GROUPS: Array[String] = [
@@ -71,8 +71,8 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 		push_error(error)
 
 ## One local presentation for the 28 reviewed ordinary G guards. The kind and
-## all other reviewed actor kinds stay unchanged except the two local skeleton
-## C bodies in A1/A2. Each presentation uses its own scene/pool key; keep the
+## all other reviewed actor kinds stay unchanged except the seven reviewed local
+## skeleton C bodies. Each presentation uses its own scene/pool key; keep the
 ## original field prewarm policy (A/S/H only).
 static func scene_key(group: String, kind: String) -> String:
 	if kind == "C" and group in CASTER_GROUPS:
@@ -241,6 +241,10 @@ func _advance_batch() -> void:
 	body.set_meta(&"veyr_attempt", _run.active_attempt)
 	body.set_meta(&"veyr_spawn", at)
 	body.set_meta(&"veyr_ground", at.y)
+	# Local A3.02 presentation trial. The original stock scene/pool is shared
+	# with other authored A actors, so restore 1.0 on every other registered A.
+	if actor.kind == "A" and body is AshAssassin:
+		(body as AshAssassin).model.head_scale = 0.62 if actor.id == "Veyr.A3.02" else 1.0
 	if body.has_meta(&"teaching_cover"):
 		body.remove_meta(&"teaching_cover")
 	if group in ["A1", "05a"]:

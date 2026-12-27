@@ -23,9 +23,9 @@ func _run() -> void:
 					scoped = scoped and key == Field.WATCH
 				else:
 					scoped = scoped and key == actor.kind
-	_check(scoped and selected == ["Veyr.A1.01","Veyr.A2.03"]
-		and stock_c == ["Veyr.A4.02","Veyr.05a.01","Veyr.05c.03","Veyr.05e.02","Veyr.K.03"],
-		"only two exact authored C IDs use the local pilot; other 5 C, all 28 G and non-C unchanged")
+	_check(scoped and selected == ["Veyr.A1.01","Veyr.A2.03","Veyr.A4.02","Veyr.05a.01","Veyr.05c.03","Veyr.05e.02","Veyr.K.03"]
+		and stock_c.is_empty(),
+		"all seven exact authored C IDs use the reviewed local skeleton, all 28 G and non-C unchanged")
 	_check(Field.scene_key("future","C")=="C" and Field.scene_key("A1","G")=="G"
 		and Field.SCENES.C==Stock.resource_path and Field.PREWARM==["A","S","H"]
 		and not Field.PREWARM.has(Field.CASTER_PILOT), "no future, other-kind, stock scene or field pool policy change")
