@@ -1,5 +1,12 @@
 # Tiếp quản phiên sau
 
+## Sprint 1 · Codex đang làm trên main
+
+- Mốc bắt đầu `4f77993c` đã gồm Part I và R06 qua `a9069ec4`. Hai bản sửa Veyr và nền Gharoth từng lưu trong gói bàn giao bên dưới đã được áp dụng. Đừng áp lại, ghép lại #105 hoặc lấy hiệu ứng cũ từ #98. Các mục R06 và R05 phía dưới là lịch sử.
+- `8fea2344` đã tích hợp sửa nhãn Memory tại A3. Bài `veyr_memory` qua cả chiều thuận và ngược, có kiểm tra khóa Kagari, bánh xe và thưởng khi chơi lại. Validator đạt. Kết quả 248/248 trước Sprint 1 chỉ thuộc bản nền.
+- Đang kiểm chứng chuyển động A3, cột chắn ở A4 chiều ngược và hai phiên bản mặt đất VI. Giữ OC06 chờ duyệt ảnh, OC15 mới hoàn thành một phần. Không đổi AI, sát thương, thời điểm đòn đánh hoặc luật lưu.
+- Khi chuyển máy, kiểm tra SHA thật của `main` và các commit còn ở máy cũ trước khi nhận việc. Chỉ một OC ghi tích hợp. Dùng [đội theo nơi khởi chạy](../AGENTS.md#team-routing). Ảnh và log chưa đưa vào Git nằm ở `.agent-work/previews/s1-veyr`, `.agent-work/previews/s1-gharoth` và `.agent-work/s1-i-v` trên máy chạy.
+
 ## Codex tiếp quản R06 · dừng Dot 27/12/2026 14:05:14 ICT
 
 Owner yêu cầu “update plan đi tao cho codex làm”; **Dot đã dừng**, không tự bật lại. [Prompt Codex R06](campaign/endgame-r01/CODEX_PROMPT.md) · [handoff chính xác, 2 patch NOT_RUN và cách kiểm tra](campaign/endgame-r01/handoff-r06/HANDOFF.md). PR106 vẫn cùng nhánh codex/part1-repair, R05 public97299b34f723973cf6462b4f1dcf2e3d396f84f0 [official247/247](campaign/endgame-r01/evidence/ci-97299b3-r05/README.md), independent15/15 + Lab20/20 exact; handoff docs-only. R06 owner đã cho phép cụ thể 5 C còn lại, một A3.02 stock skeleton pilot, VI đúng một shader. C/A và VI WIP chính xác được giữ qua patch, **chưa import/test/visual, chưa áp runtime public**. Tiếp tục Codex bằng kiểm tra fixture/hash/source rồi review thật. 17/19 broad; OC06/OC15 chưa tự động PASS. Main vẫn I–V, không merge #105 trước. Giữ roster Codex đã duyệt, tối đa hai Godot nặng, quota 3% handoff; không lách tool denial mới nào.
