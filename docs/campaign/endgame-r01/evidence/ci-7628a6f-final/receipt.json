@@ -1,0 +1,27 @@
+{
+  "outcome": "PASS",
+  "run_id": 52047160457,
+  "job_id": 160929383830,
+  "branch_head": "7628a6f676daae49dca66dbd4b37c91b1be2c5f3",
+  "synthetic_checkout": "f78c7390e5f9f330eef1d717c5cce57455f88755",
+  "base": "1a4c18a390583b29147fab239ac117cbf885052f",
+  "tree": "831f72830aba2b1e8247248616539aedc8b8abd7",
+  "parents": [
+    "1a4c18a390583b29147fab239ac117cbf885052f",
+    "7628a6f676daae49dca66dbd4b37c91b1be2c5f3"
+  ],
+  "canonical_pass": 241,
+  "canonical_expected": 241,
+  "failed": 0,
+  "nonzero_exit": 0,
+  "script_errors": 0,
+  "wall_s": 1160,
+  "selected_log_sha256": "578b3caa0ee6349582b13fc509f72fa8f25165e280ebabeb6b9007f9a5333904",
+  "corrected_veyr_campaign_smoke": "PASS exit0 script_errors0 8.7s",
+  "native_journey_source": "4c34d190902aca1420fa7f49d2baa033a1dec66d",
+  "native_journey_scope": "15/15 runtime + frozen driver identical; only corrected canonical fixture changed",
+  "fresh_receipt_sha256": "186c167dff96848ff9ef9c9cb57b9ed391aeb8b6c73edf4302c28b52f749883c",
+  "lab_parity": "20/20 exact source4c34d19 runtime-equivalent",
+  "visual": "HOLD",
+  "merge": "NOT_DONE"
+}
