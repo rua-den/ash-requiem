@@ -210,7 +210,8 @@ func _nearby(foot: Vector3) -> String:
 	var ready := false
 	for id in _labels:
 		var distance := foot.distance_squared_to(layout.point(id))
-		_labels[id].visible = distance < 64 and _show(id)
+		var clear_of_a3: bool = id != "T04" or run.active_group != "A3"
+		_labels[id].visible = distance < 64 and clear_of_a3 and _show(id)
 		if not _labels[id].visible or distance > 2.45 * 2.45:
 			continue
 		var usable: bool = not id.begins_with("T") or run.can_open_chest(id)
