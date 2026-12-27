@@ -1,0 +1,4902 @@
+{
+  "baseline_source": "179b93fefa884c62cfad928554fde886a99de72e",
+  "candidate_source": "5c4201b3778b0d95e73c755f7eaf0e159baed89c",
+  "native_runs": {
+    "baseline-720": {
+      "done": "CASTER_DONE t=4334 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=59 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=179.717315289658 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 369954397922, \"Veyr.A2.03_6\": 369954397922, \"Veyr.A4.02_8\": 369954397922 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":932662219997,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69789, -0.9, -49.74484)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2144},{\"age\":2.61666666666666,\"bolt_id\":1111238907118,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.13407, -1.099, -57.84439)\",\"pos\":\"(-6.840286, -0.9, -43.72726)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2928},{\"age\":0.566666666666667,\"bolt_id\":1223277155569,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.41286, -1.099, -58.60548)\",\"pos\":\"(-16.6961, -0.9, -59.03833)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0166666666666667,\"bolt_id\":1530300205663,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.37006, -1.099, -81.63161)\",\"pos\":\"(-18.67862, -0.9, -84.7371)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4133}] keys={ 4194309: 3, 68: 25, 87: 30, 74: 80, 65: 37, 75: 6, 83: 19, 76: 7, 67: 7, 70: 2 }",
+      "source_line": "CASTER_SOURCE 179b93fefa884c62cfad928554fde886a99de72e pilot=false lens_demo=false",
+      "spawns": [
+        {
+          "attempt": 5,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A1",
+          "hp": 30.0,
+          "id": "Veyr.A1.01",
+          "instance": 369954397922,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-17.98147, -2.0, -52.00753)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 207,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2003,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 6,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A2",
+          "hp": 30.0,
+          "id": "Veyr.A2.03",
+          "instance": 369954397922,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-17.51968, -2.0, -63.99644)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 210,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2524,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 8,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A4",
+          "hp": 30.0,
+          "id": "Veyr.A4.02",
+          "instance": 369954397922,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-18.0189, -2.0, -85.99347)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 214,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 4008,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        }
+      ],
+      "casts": [
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 932662219997,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(-0.375872, 0.0, 0.926672)",
+            "ground": -2.0,
+            "id": "Veyr.A1.01",
+            "muzzle": "(-16.8459, -0.9, -51.84531)",
+            "observed": "(-16.8459, -0.9, -51.84531)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-16.8459, -0.9, -51.84531)",
+            "speed": 8.5,
+            "t": 2128
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2116,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1111238907118,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.571065, 0.0, 0.820905)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.54173, -0.9, -61.98556)",
+            "observed": "(-19.54173, -0.9, -61.98556)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.54173, -0.9, -61.98556)",
+            "speed": 8.5,
+            "t": 2772
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2760,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1223277155569,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 2,
+            "damage": 14.0,
+            "dir": "(0.601775, 0.0, 0.798665)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.59463, -0.9, -62.88522)",
+            "observed": "(-19.59463, -0.9, -62.88522)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.59463, -0.9, -62.88522)",
+            "speed": 8.5,
+            "t": 3084
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 3072,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1530300205663,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.750809, 0.0, 0.66052)",
+            "ground": -2.0,
+            "id": "Veyr.A4.02",
+            "muzzle": "(-18.67862, -0.9, -84.7371)",
+            "observed": "(-18.67862, -0.9, -84.7371)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-18.67862, -0.9, -84.7371)",
+            "speed": 8.5,
+            "t": 4133
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 4121,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        }
+      ],
+      "bolt_results": [
+        {
+          "age": 0.283333333333333,
+          "bolt_id": 932662219997,
+          "hp": 104.0,
+          "id": "Veyr.A1.01",
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "pos": "(-17.69789, -0.9, -49.74484)",
+          "ray_collider": "A1Cover",
+          "result": "cover",
+          "t": 2144
+        },
+        {
+          "age": 2.61666666666666,
+          "bolt_id": 1111238907118,
+          "hp": 110.0,
+          "id": "Veyr.A2.03",
+          "player": "(-17.13407, -1.099, -57.84439)",
+          "pos": "(-6.840286, -0.9, -43.72726)",
+          "ray_collider": "",
+          "result": "dodge",
+          "t": 2928
+        },
+        {
+          "age": 0.566666666666667,
+          "bolt_id": 1223277155569,
+          "hp": 76.0,
+          "id": "Veyr.A2.03",
+          "player": "(-16.41286, -1.099, -58.60548)",
+          "pos": "(-16.6961, -0.9, -59.03833)",
+          "ray_collider": "",
+          "result": "hit",
+          "t": 3117
+        },
+        {
+          "age": 0.0166666666666667,
+          "bolt_id": 1530300205663,
+          "hp": 106.0,
+          "id": "Veyr.A4.02",
+          "player": "(-14.37006, -1.099, -81.63161)",
+          "pos": "(-18.67862, -0.9, -84.7371)",
+          "ray_collider": "A4Cover",
+          "result": "cover",
+          "t": 4133
+        }
+      ],
+      "staff_samples": [
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.39652, -1.230932, -51.86087)",
+          "hand_px": "(777.3475, 175.4396)",
+          "hand_to_tip_m": 1.56731951236725,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317526221275,
+          "t": 2003,
+          "tip": "(-16.1929, -1.112263, -52.85773)",
+          "tip_px": "(845.2442, 177.2787)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-17.17624, -1.230764, -52.16755)",
+          "hand_px": "(771.6271, 191.7926)",
+          "hand_to_tip_m": 1.5673201084137,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734322667121887,
+          "t": 2074,
+          "tip": "(-17.54025, -1.111548, -50.64775)",
+          "tip_px": "(713.5012, 216.6921)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-17.31805, -1.068847, -51.86747)",
+          "hand_px": "(757.9908, 191.2919)",
+          "hand_to_tip_m": 1.56731784343719,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734316036105156,
+          "t": 2116,
+          "tip": "(-18.23541, -0.669739, -50.66097)",
+          "tip_px": "(692.4578, 187.6)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-17.28787, -1.07814, -51.93557)",
+          "hand_px": "(761.0231, 190.6195)",
+          "hand_to_tip_m": 1.56731796264648,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734320431947708,
+          "t": 2128,
+          "tip": "(-18.04401, -0.843958, -50.58283)",
+          "tip_px": "(695.9525, 198.8344)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.670868692795435,
+          "hand": "(-17.19405, -1.102629, -52.25388)",
+          "hand_px": "(773.7396, 185.8191)",
+          "hand_to_tip_m": 1.56731605529785,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_near_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734321027994156,
+          "t": 2144,
+          "tip": "(-17.96895, -0.812275, -50.92282)",
+          "tip_px": "(708.7592, 191.5413)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.687272733449935,
+          "hand": "(-17.19462, -1.113415, -52.27681)",
+          "hand_px": "(774.4293, 185.5375)",
+          "hand_to_tip_m": 1.56731677055359,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_end_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734320878982544,
+          "t": 2145,
+          "tip": "(-17.99759, -0.83119, -50.96072)",
+          "tip_px": "(709.0449, 190.4316)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-18.24616, -1.293715, -52.19072)",
+          "hand_px": "(626.4512, 308.9268)",
+          "hand_to_tip_m": 1.72611486911774,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696257501840591,
+          "t": 2225,
+          "tip": "(-18.08831, -1.184255, -50.47533)",
+          "tip_px": "(578.3925, 351.5333)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.94014, -1.230932, -63.82967)",
+          "hand_px": "(862.7061, 154.6417)",
+          "hand_to_tip_m": 1.56731379032135,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734321102499962,
+          "t": 2524,
+          "tip": "(-15.70283, -1.112263, -64.78437)",
+          "tip_px": "(930.3419, 158.325)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.94014, -1.230932, -63.82967)",
+          "hand_px": "(862.7061, 154.6417)",
+          "hand_to_tip_m": 1.56731379032135,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "A2_all_roles",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734321102499962,
+          "t": 2524,
+          "tip": "(-15.70283, -1.112263, -64.78437)",
+          "tip_px": "(930.3419, 158.325)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.32254, -1.230764, -62.06385)",
+          "hand_px": "(688.1148, 128.6753)",
+          "hand_to_tip_m": 1.56731736660004,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734331086277962,
+          "t": 2718,
+          "tip": "(-20.12904, -1.111548, -60.5131)",
+          "tip_px": "(646.2362, 167.8832)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.81854, -1.068847, -61.6021)",
+          "hand_px": "(673.3775, 135.1667)",
+          "hand_to_tip_m": 1.56731402873993,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317898750305,
+          "t": 2760,
+          "tip": "(-19.30946, -0.669739, -60.17451)",
+          "tip_px": "(645.0363, 171.5339)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.8587, -1.07814, -61.6646)",
+          "hand_px": "(673.8587, 132.7563)",
+          "hand_to_tip_m": 1.56731176376343,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734316185116768,
+          "t": 2772,
+          "tip": "(-19.13839, -0.843958, -60.29245)",
+          "tip_px": "(653.7457, 177.342)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0666666110356659,
+          "hand": "(-20.33047, -1.231256, -62.19837)",
+          "hand_px": "(675.7178, 188.0283)",
+          "hand_to_tip_m": 1.5673131942749,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_dodge",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.073432095348835,
+          "t": 2929,
+          "tip": "(-20.16843, -1.113083, -60.64394)",
+          "tip_px": "(632.7551, 226.5888)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.33387, -1.230764, -62.89476)",
+          "hand_px": "(636.7418, 210.4191)",
+          "hand_to_tip_m": 1.5673121213913,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_2",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734323486685753,
+          "t": 3030,
+          "tip": "(-19.9326, -1.111548, -61.38439)",
+          "tip_px": "(602.5198, 253.6971)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.85638, -1.068847, -62.49158)",
+          "hand_px": "(648.0898, 211.1239)",
+          "hand_to_tip_m": 1.56730878353119,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_2",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734315887093544,
+          "t": 3072,
+          "tip": "(-19.29303, -0.669739, -61.08453)",
+          "tip_px": "(622.0569, 248.3113)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.8992, -1.07814, -62.55248)",
+          "hand_px": "(648.7872, 208.5992)",
+          "hand_to_tip_m": 1.56731128692627,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_2",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734323039650917,
+          "t": 3084,
+          "tip": "(-19.1274, -0.843958, -61.20863)",
+          "tip_px": "(631.1364, 253.7491)"
+        },
+        {
+          "clip": "",
+          "clip_s": 0.933333337306976,
+          "hand": "(-20.34935, -1.230764, -62.90765)",
+          "hand_px": "(648.0208, 177.7761)",
+          "hand_to_tip_m": 1.56731283664703,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734324753284454,
+          "t": 3118,
+          "tip": "(-19.99873, -1.111548, -61.38472)",
+          "tip_px": "(611.8481, 220.1277)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.60252, -1.293715, -63.80721)",
+          "hand_px": "(639.2307, 315.1579)",
+          "hand_to_tip_m": 1.72610688209534,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696263909339905,
+          "t": 3308,
+          "tip": "(-20.6815, -1.184255, -62.08639)",
+          "tip_px": "(583.6969, 352.1379)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.43528, -1.230932, -85.84159)",
+          "hand_px": "(805.9816, 152.3637)",
+          "hand_to_tip_m": 1.56730878353119,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734319910407066,
+          "t": 4008,
+          "tip": "(-16.22282, -1.112263, -86.82765)",
+          "tip_px": "(873.8182, 154.6804)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-19.4381, -1.230764, -84.6156)",
+          "hand_px": "(600.4675, 168.1217)",
+          "hand_to_tip_m": 1.56730973720551,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.073431633412838,
+          "t": 4079,
+          "tip": "(-18.83013, -1.111548, -83.17594)",
+          "tip_px": "(574.8052, 214.706)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-18.85613, -1.068847, -84.29843)",
+          "hand_px": "(589.8934, 191.432)",
+          "hand_to_tip_m": 1.56730556488037,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734328180551529,
+          "t": 4121,
+          "tip": "(-18.02107, -0.669739, -83.03358)",
+          "tip_px": "(576.632, 231.7681)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-18.90965, -1.07814, -84.34965)",
+          "hand_px": "(582.7961, 192.33)",
+          "hand_to_tip_m": 1.56730592250824,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734307318925858,
+          "t": 4133,
+          "tip": "(-17.8821, -0.843958, -83.18958)",
+          "tip_px": "(578.7067, 239.2294)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-18.90965, -1.07814, -84.34965)",
+          "hand_px": "(582.7961, 192.33)",
+          "hand_to_tip_m": 1.56730592250824,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_bolt_near_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734307318925858,
+          "t": 4133,
+          "tip": "(-17.8821, -0.843958, -83.18958)",
+          "tip_px": "(578.7067, 239.2294)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.35761, -1.293715, -86.27859)",
+          "hand_px": "(587.9438, 334.1254)",
+          "hand_to_tip_m": 1.72609984874725,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696245208382607,
+          "t": 4297,
+          "tip": "(-19.15567, -1.184255, -85.04458)",
+          "tip_px": "(586.9539, 390.4137)"
+        }
+      ],
+      "first_A2_aim": {
+        "samples": 54,
+        "early_motion_m": 0.5283300000000004,
+        "early_tracking_deg": 3.428993233157319,
+        "post_half_second_aim_max_xyz_delta": 0.0,
+        "post_half_second_player_motion_m": 0.0,
+        "late_lock_test_limit": "target is stationary late in this native input so lock under late movement not established by this trace"
+      },
+      "raw_frame_hashes": [
+        {
+          "frame": {
+            "file": "02003-Veyr.A1.01_spawn.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.58979, -1.099, -46.12833)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2003,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "87cd6c46cfc15c781ca0db93a684d09ecfac038f981169414503c34910b948a5"
+        },
+        {
+          "frame": {
+            "file": "02074-Veyr.A1.01_windup_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2074,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "3eadecf97abb6784a91b7573feec930311b92d3aae272445a8d9dd7b9cd5fd1f"
+        },
+        {
+          "frame": {
+            "file": "02116-Veyr.A1.01_cue_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2116,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "aec00c10095a9f76f5bef10685efaade85340b428ac850860aae33922ceb7741"
+        },
+        {
+          "frame": {
+            "file": "02128-Veyr.A1.01_release_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2128,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "db128567b7c7a5934b7ae082a866b619f28160b21633e728fc74f01fcaaf69b7"
+        },
+        {
+          "frame": {
+            "file": "02144-Veyr.A1.01_bolt_near_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2144,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "b89a5405e05ee8451c8a47b01273acbaa0d362d6663cbe8cde4605d540825525"
+        },
+        {
+          "frame": {
+            "file": "02145-Veyr.A1.01_bolt_end_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2145,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "57adb2091f35c2480156c716065a568fa33b02bc61e8f84ced4ba9394ca7a48e"
+        },
+        {
+          "frame": {
+            "file": "02225-Veyr.A1.01_accepted_hit.png",
+            "group": "A1",
+            "hits": 30,
+            "hp": 104.0,
+            "player": "(-16.93225, -1.099, -51.46584)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2225,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "515b507594b2c8f65fb1ef3557719bba72536fdb12179a7036ed0f0acded02b9"
+        },
+        {
+          "frame": {
+            "file": "02524-Veyr.A2.03_spawn.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2524,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "4e88b623c091c0ff9584d0c46c67689e9f9867f43940a6dd7d1dae5fb29c47d2"
+        },
+        {
+          "frame": {
+            "file": "02524-A2_all_roles.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2524,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "4e88b623c091c0ff9584d0c46c67689e9f9867f43940a6dd7d1dae5fb29c47d2"
+        },
+        {
+          "frame": {
+            "file": "02718-Veyr.A2.03_windup_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2718,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "f1d9db66cfd3ac8a628d273bd01c7dd9d5fda1819a07bd5125bd8467605851e7"
+        },
+        {
+          "frame": {
+            "file": "02760-Veyr.A2.03_cue_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.57844, -1.099, -56.28873)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2760,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "2e82fd55d4b0f84ab54055bed5efb0ab7867d418a1bca76d7f4670bd66853ab3"
+        },
+        {
+          "frame": {
+            "file": "02772-Veyr.A2.03_release_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.57844, -1.099, -56.28873)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2772,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "05ff3ada1274a48e69efe7ecb3fed7b17b58ce73930d289b91615401f8d97694"
+        },
+        {
+          "frame": {
+            "file": "02929-Veyr.A2.03_bolt_end_dodge.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-17.13407, -1.099, -57.84439)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2929,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "0f76df900284e03a2fbad071ae366c3bb10e734fe9cffee39244d5c19528f245"
+        },
+        {
+          "frame": {
+            "file": "03030-Veyr.A2.03_windup_2.png",
+            "group": "A2",
+            "hits": 33,
+            "hp": 90.0,
+            "player": "(-16.99553, -1.099, -59.70664)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3030,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "1abbd6cd62a6adc775d51bc16848df55a05d871842dab978724b0daf442f513c"
+        },
+        {
+          "frame": {
+            "file": "03072-Veyr.A2.03_cue_2.png",
+            "group": "A2",
+            "hits": 37,
+            "hp": 90.0,
+            "player": "(-16.77326, -1.099, -59.1406)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3072,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "e3f14f79cdeb1d07b9b10c8481112faea88e74762c46b46a6a15132ec0cb63fa"
+        },
+        {
+          "frame": {
+            "file": "03084-Veyr.A2.03_release_2.png",
+            "group": "A2",
+            "hits": 37,
+            "hp": 90.0,
+            "player": "(-16.77326, -1.099, -59.1406)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3084,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "bcc5195f8ad39bc753041b06c35d7b202ebbc34870500ba745df2fda955b003a"
+        },
+        {
+          "frame": {
+            "file": "03118-Veyr.A2.03_bolt_end_hit.png",
+            "group": "A2",
+            "hits": 41,
+            "hp": 76.0,
+            "player": "(-16.41286, -1.099, -58.60548)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3118,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "06312fca520a7980a26e2a8c188557affdb09f016393f138762042d1b7750496"
+        },
+        {
+          "frame": {
+            "file": "03308-Veyr.A2.03_accepted_hit.png",
+            "group": "A2",
+            "hits": 43,
+            "hp": 88.0,
+            "player": "(-19.53371, -1.099, -63.02356)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3308,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "7dae5e86fc1082ccd7f26bfb2e87736fde8cdfd8418c295a11cabeb9a5734260"
+        },
+        {
+          "frame": {
+            "file": "04008-Veyr.A4.02_spawn.png",
+            "group": "A4",
+            "hits": 51,
+            "hp": 106.0,
+            "player": "(-15.60978, -1.099, -79.17823)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4008,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "5fc2e07c5e62a614fc1f17431d1a97189b955491449e65d8c80772c36ec3bfd9"
+        },
+        {
+          "frame": {
+            "file": "04079-Veyr.A4.02_windup_1.png",
+            "group": "A4",
+            "hits": 54,
+            "hp": 106.0,
+            "player": "(-14.60974, -1.099, -81.07275)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4079,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "b529ecb2251eb061a26e793c7705f86f9f6cec12fc253eceb65a278d6dd7d1df"
+        },
+        {
+          "frame": {
+            "file": "04121-Veyr.A4.02_cue_1.png",
+            "group": "A4",
+            "hits": 55,
+            "hp": 106.0,
+            "player": "(-14.37006, -1.099, -81.63161)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4121,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "ca4b0a13492847ca2342ee301faaef0f15cf7ae75b6240bb0c20fe032affb29b"
+        },
+        {
+          "frame": {
+            "file": "04133-Veyr.A4.02_release_1.png",
+            "group": "A4",
+            "hits": 56,
+            "hp": 106.0,
+            "player": "(-14.37006, -1.099, -81.63161)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4133,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "7c3a0cdc781d275b20bfd5a48441892e4fa420dff7f3061f8705bb8792973b71"
+        },
+        {
+          "frame": {
+            "file": "04133-Veyr.A4.02_bolt_near_cover.png",
+            "group": "A4",
+            "hits": 56,
+            "hp": 106.0,
+            "player": "(-14.37006, -1.099, -81.63161)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4133,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "7c3a0cdc781d275b20bfd5a48441892e4fa420dff7f3061f8705bb8792973b71"
+        },
+        {
+          "frame": {
+            "file": "04297-Veyr.A4.02_accepted_hit.png",
+            "group": "A4",
+            "hits": 57,
+            "hp": 112.0,
+            "player": "(-19.08469, -1.099, -86.48104)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4297,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "aecc5c1ce1f2c806f80073b352c9e790622a302a2325cdfa67a49265e8ab02b7"
+        },
+        {
+          "frame": {
+            "file": "04334-A4_clear.png",
+            "group": "",
+            "hits": 59,
+            "hp": 112.0,
+            "player": "(-19.68711, -1.099, -86.59652)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4334,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "a24981a5b75f6ce2d753ece740f5693eeb3e98ffbc7d076a81d44f3cb5ef6ade"
+        }
+      ],
+      "warnings_errors": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer."
+      ],
+      "input_sha256": "5c30a66ec912bdec03cafcee64b0757a6847353562ad371af504eb882ef06b67"
+    },
+    "candidate-720": {
+      "done": "CASTER_DONE t=4302 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=60 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=181.017591780517 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 903855740143, \"Veyr.A2.03_6\": 903855740143, \"Veyr.A4.02_8\": 369937620705 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":936403539180,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69783, -0.9, -49.74518)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2145},{\"age\":2.61666666666666,\"bolt_id\":1115550651771,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.03238, -1.099, -57.82953)\",\"pos\":\"(-6.572874, -0.9, -43.86818)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2931},{\"age\":0.516666666666667,\"bolt_id\":1227018474935,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.88498, -1.099, -59.05804)\",\"pos\":\"(-17.12041, -0.9, -59.40479)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0333333333333333,\"bolt_id\":1535400482184,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.49492, -1.099, -81.57425)\",\"pos\":\"(-18.60532, -0.9, -84.67876)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4120}] keys={ 4194309: 3, 68: 22, 87: 29, 74: 76, 65: 39, 75: 5, 83: 20, 76: 7, 67: 7, 70: 3 }",
+      "source_line": "CASTER_SOURCE 5c4201b3778b0d95e73c755f7eaf0e159baed89c pilot=true lens_demo=false",
+      "spawns": [
+        {
+          "attempt": 5,
+          "eye": "(0.8, 0.65, 1.0, 1.0)",
+          "g": "A1",
+          "hp": 30.0,
+          "id": "Veyr.A1.01",
+          "instance": 903855740143,
+          "look": 0,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-18.0, -2.0, -52.0)",
+          "rig": "kaykit",
+          "scale": 0.62,
+          "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+          "stable": 207,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2003,
+          "tint": "(0.5, 0.45, 0.65, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 6,
+          "eye": "(0.8, 0.65, 1.0, 1.0)",
+          "g": "A2",
+          "hp": 30.0,
+          "id": "Veyr.A2.03",
+          "instance": 903855740143,
+          "look": 0,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-17.51964, -2.0, -63.9962)",
+          "rig": "kaykit",
+          "scale": 0.62,
+          "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+          "stable": 210,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2526,
+          "tint": "(0.5, 0.45, 0.65, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 8,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A4",
+          "hp": 30.0,
+          "id": "Veyr.A4.02",
+          "instance": 369937620705,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-18.01927, -2.0, -85.99466)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 214,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 3994,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        }
+      ],
+      "casts": [
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 936403539180,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(-0.375793, 0.0, 0.926704)",
+            "ground": -2.0,
+            "id": "Veyr.A1.01",
+            "muzzle": "(-16.84602, -0.9, -51.84571)",
+            "observed": "(-16.84602, -0.9, -51.84571)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-16.84602, -0.9, -51.84571)",
+            "speed": 8.5,
+            "t": 2129
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2117,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1115550651771,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.583088, 0.0, 0.812409)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.54172, -0.9, -61.93722)",
+            "observed": "(-19.54172, -0.9, -61.93722)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.54172, -0.9, -61.93722)",
+            "speed": 8.5,
+            "t": 2775
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2763,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1227018474935,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 2,
+            "damage": 14.0,
+            "dir": "(0.569843, 0.0, 0.821754)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.623, -0.9, -63.01372)",
+            "observed": "(-19.623, -0.9, -63.01372)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.623, -0.9, -63.01372)",
+            "speed": 8.5,
+            "t": 3087
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 3075,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1535400482184,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.742387, 0.0, 0.669972)",
+            "ground": -2.0,
+            "id": "Veyr.A4.02",
+            "muzzle": "(-18.71049, -0.9, -84.77367)",
+            "observed": "(-18.71049, -0.9, -84.77367)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-18.71049, -0.9, -84.77367)",
+            "speed": 8.5,
+            "t": 4119
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 4107,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        }
+      ],
+      "bolt_results": [
+        {
+          "age": 0.283333333333333,
+          "bolt_id": 936403539180,
+          "hp": 104.0,
+          "id": "Veyr.A1.01",
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "pos": "(-17.69783, -0.9, -49.74518)",
+          "ray_collider": "A1Cover",
+          "result": "cover",
+          "t": 2145
+        },
+        {
+          "age": 2.61666666666666,
+          "bolt_id": 1115550651771,
+          "hp": 110.0,
+          "id": "Veyr.A2.03",
+          "player": "(-17.03238, -1.099, -57.82953)",
+          "pos": "(-6.572874, -0.9, -43.86818)",
+          "ray_collider": "",
+          "result": "dodge",
+          "t": 2931
+        },
+        {
+          "age": 0.516666666666667,
+          "bolt_id": 1227018474935,
+          "hp": 76.0,
+          "id": "Veyr.A2.03",
+          "player": "(-16.88498, -1.099, -59.05804)",
+          "pos": "(-17.12041, -0.9, -59.40479)",
+          "ray_collider": "",
+          "result": "hit",
+          "t": 3117
+        },
+        {
+          "age": 0.0333333333333333,
+          "bolt_id": 1535400482184,
+          "hp": 106.0,
+          "id": "Veyr.A4.02",
+          "player": "(-14.49492, -1.099, -81.57425)",
+          "pos": "(-18.60532, -0.9, -84.67876)",
+          "ray_collider": "A4Cover",
+          "result": "cover",
+          "t": 4120
+        }
+      ],
+      "staff_samples": [
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.41064, -1.230932, -52.12781)",
+          "hand_px": "(785.1484, 168.6057)",
+          "hand_to_tip_m": 1.56732046604156,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_spawn",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321102499962,
+          "t": 2003,
+          "tip": "(-16.77357, -1.112263, -53.55489)",
+          "tip_px": "(848.8387, 146.2087)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-17.1764, -1.230764, -52.16796)",
+          "hand_px": "(771.6345, 191.7788)",
+          "hand_to_tip_m": 1.5673189163208,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_windup_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322667121887,
+          "t": 2075,
+          "tip": "(-17.54039, -1.111548, -50.64816)",
+          "tip_px": "(713.5092, 216.6789)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-17.31817, -1.068847, -51.86783)",
+          "hand_px": "(757.9981, 191.2802)",
+          "hand_to_tip_m": 1.56731629371643,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_cue_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322443604469,
+          "t": 2117,
+          "tip": "(-18.23543, -0.669739, -50.66125)",
+          "tip_px": "(692.4659, 187.5927)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-17.288, -1.07814, -51.93593)",
+          "hand_px": "(761.0303, 190.6076)",
+          "hand_to_tip_m": 1.56731784343719,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_release_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734320431947708,
+          "t": 2129,
+          "tip": "(-18.04402, -0.843958, -50.58313)",
+          "tip_px": "(695.9614, 198.8269)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.670868692795435,
+          "hand": "(-17.19421, -1.102629, -52.25425)",
+          "hand_px": "(773.7463, 185.8062)",
+          "hand_to_tip_m": 1.56731867790222,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_near_cover",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322965145111,
+          "t": 2145,
+          "tip": "(-17.96899, -0.812275, -50.92313)",
+          "tip_px": "(708.7673, 191.5329)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.687272733449935,
+          "hand": "(-17.19478, -1.113415, -52.27718)",
+          "hand_px": "(774.436, 185.5247)",
+          "hand_to_tip_m": 1.56731772422791,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_end_cover",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734325498342514,
+          "t": 2146,
+          "tip": "(-17.99764, -0.83119, -50.96103)",
+          "tip_px": "(709.0527, 190.4232)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-18.22398, -1.293715, -52.20585)",
+          "hand_px": "(628.103, 307.0732)",
+          "hand_to_tip_m": 1.7261176109314,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_accepted_hit",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0696271806955338,
+          "t": 2225,
+          "tip": "(-18.08865, -1.184255, -50.48853)",
+          "tip_px": "(579.2898, 349.1788)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.93976, -1.230932, -63.83059)",
+          "hand_px": "(860.0674, 151.7946)",
+          "hand_to_tip_m": 1.56731557846069,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_spawn",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321549534798,
+          "t": 2526,
+          "tip": "(-15.70437, -1.112263, -64.78778)",
+          "tip_px": "(927.7206, 155.3709)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.93976, -1.230932, -63.83059)",
+          "hand_px": "(860.0674, 151.7946)",
+          "hand_to_tip_m": 1.56731557846069,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "A2_all_roles",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321549534798,
+          "t": 2526,
+          "tip": "(-15.70437, -1.112263, -64.78778)",
+          "tip_px": "(927.7206, 155.3709)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.32382, -1.230764, -62.00423)",
+          "hand_px": "(683.5569, 127.26)",
+          "hand_to_tip_m": 1.5673154592514,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322369098663,
+          "t": 2721,
+          "tip": "(-20.10831, -1.111548, -60.45639)",
+          "tip_px": "(642.447, 166.9323)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.81282, -1.068847, -61.54974)",
+          "hand_px": "(669.2593, 133.7451)",
+          "hand_to_tip_m": 1.56731271743774,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734319612383842,
+          "t": 2763,
+          "tip": "(-19.28273, -0.669739, -60.12981)",
+          "tip_px": "(641.8033, 170.4368)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.85393, -1.07814, -61.61163)",
+          "hand_px": "(669.6924, 131.3264)",
+          "hand_to_tip_m": 1.5673143863678,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734316110610962,
+          "t": 2775,
+          "tip": "(-19.1135, -0.843958, -60.25023)",
+          "tip_px": "(650.5322, 176.1399)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.116666611035666,
+          "hand": "(-20.32813, -1.232234, -62.10458)",
+          "hand_px": "(670.2172, 187.5582)",
+          "hand_to_tip_m": 1.56731152534485,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_dodge",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321773052216,
+          "t": 2932,
+          "tip": "(-20.13142, -1.114843, -60.5541)",
+          "tip_px": "(628.446, 226.8867)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.3713, -1.230764, -63.0613)",
+          "hand_px": "(650.4709, 204.9775)",
+          "hand_to_tip_m": 1.56730997562408,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_2",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734317153692245,
+          "t": 3033,
+          "tip": "(-20.06384, -1.111548, -61.52908)",
+          "tip_px": "(612.6799, 246.5058)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.90013, -1.068847, -62.6307)",
+          "hand_px": "(657.0344, 206.7777)",
+          "hand_to_tip_m": 1.56731057167053,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_2",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734325274825096,
+          "t": 3075,
+          "tip": "(-19.39276, -0.669739, -61.2025)",
+          "tip_px": "(628.6215, 243.1179)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.94044, -1.07814, -62.69323)",
+          "hand_px": "(657.8539, 204.1288)",
+          "hand_to_tip_m": 1.56731224060059,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_2",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321027994156,
+          "t": 3087,
+          "tip": "(-19.22219, -0.843958, -61.32001)",
+          "tip_px": "(637.6448, 248.6908)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.91692930261294,
+          "hand": "(-20.37346, -1.229463, -63.06446)",
+          "hand_px": "(652.1658, 192.6529)",
+          "hand_to_tip_m": 1.5673131942749,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_hit",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734325051307678,
+          "t": 3118,
+          "tip": "(-20.07731, -1.107263, -61.53024)",
+          "tip_px": "(613.9643, 233.8745)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.83901, -1.293715, -64.55577)",
+          "hand_px": "(641.6801, 315.8099)",
+          "hand_to_tip_m": 1.72610878944397,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_accepted_hit",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0696265250444412,
+          "t": 3246,
+          "tip": "(-20.92008, -1.184255, -62.83504)",
+          "tip_px": "(586.0847, 352.7367)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.43726, -1.230932, -85.83672)",
+          "hand_px": "(820.1516, 164.1434)",
+          "hand_to_tip_m": 1.56731677055359,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734322145581245,
+          "t": 3994,
+          "tip": "(-16.21461, -1.112263, -86.81013)",
+          "tip_px": "(887.9122, 167.0155)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-19.47682, -1.230764, -84.66513)",
+          "hand_px": "(606.0789, 167.3537)",
+          "hand_to_tip_m": 1.56732225418091,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317898750305,
+          "t": 4065,
+          "tip": "(-18.90232, -1.111548, -83.21178)",
+          "tip_px": "(578.9614, 213.4572)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-18.89405, -1.068847, -84.33712)",
+          "hand_px": "(594.7941, 191.4601)",
+          "hand_to_tip_m": 1.56731927394867,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317153692245,
+          "t": 4107,
+          "tip": "(-18.07584, -0.669739, -83.06129)",
+          "tip_px": "(580.6741, 231.6536)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-18.9464, -1.07814, -84.38918)",
+          "hand_px": "(589.1729, 190.826)",
+          "hand_to_tip_m": 1.56732308864594,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734337121248245,
+          "t": 4119,
+          "tip": "(-17.93362, -0.843958, -83.21617)",
+          "tip_px": "(584.2289, 237.6808)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.424808082977931,
+          "hand": "(-18.95857, -1.076813, -84.40082)",
+          "hand_px": "(590.4203, 190.85)",
+          "hand_to_tip_m": 1.5673166513443,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_bolt_near_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734325274825096,
+          "t": 4120,
+          "tip": "(-17.92964, -0.851129, -83.24027)",
+          "tip_px": "(586.3591, 238.0228)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.05266, -1.293715, -86.01377)",
+          "hand_px": "(593.5924, 324.13)",
+          "hand_to_tip_m": 1.72611653804779,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696245059370995,
+          "t": 4265,
+          "tip": "(-18.96338, -1.184255, -84.67924)",
+          "tip_px": "(586.0247, 380.1231)"
+        }
+      ],
+      "first_A2_aim": {
+        "samples": 54,
+        "early_motion_m": 0.5283299999999986,
+        "early_tracking_deg": 3.3819463083334904,
+        "post_half_second_aim_max_xyz_delta": 0.0,
+        "post_half_second_player_motion_m": 0.0,
+        "late_lock_test_limit": "target is stationary late in this native input so lock under late movement not established by this trace"
+      },
+      "raw_frame_hashes": [
+        {
+          "frame": {
+            "file": "02003-Veyr.A1.01_spawn.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.58979, -1.099, -46.12833)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2003,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "de20a579430642f7f360119ae00cc60fd8030cbab8d9b515330815b8edf2fda0"
+        },
+        {
+          "frame": {
+            "file": "02075-Veyr.A1.01_windup_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2075,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "e4ca8d9ea07beb3a9ec1a4944a539c1a313a24a94c7a1d246ef0b84ca6a40778"
+        },
+        {
+          "frame": {
+            "file": "02117-Veyr.A1.01_cue_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2117,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "e6c8d5cd2ba431eefb7decca0856f6a1af550f43c3439571533f848fa579eb04"
+        },
+        {
+          "frame": {
+            "file": "02129-Veyr.A1.01_release_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2129,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "c9c1a8c6efbe0deeccc20f9fbfae4e307201e19cf132022a190bd91849d13fd7"
+        },
+        {
+          "frame": {
+            "file": "02145-Veyr.A1.01_bolt_near_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2145,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "dffd5f18fbb7f8c783488042766aa0d227d7ad9703cb9c4ac9ae35c0791ef86b"
+        },
+        {
+          "frame": {
+            "file": "02146-Veyr.A1.01_bolt_end_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2146,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "2ddce2176294f4da6d5b285b7112101af91c415eee5acdcfef1d08a133f97f75"
+        },
+        {
+          "frame": {
+            "file": "02225-Veyr.A1.01_accepted_hit.png",
+            "group": "A1",
+            "hits": 30,
+            "hp": 104.0,
+            "player": "(-16.92507, -1.099, -51.46921)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2225,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "7c98ea5d2a9faa221018a8c50042d2f5843515501a967dde74275efb2ac1bdeb"
+        },
+        {
+          "frame": {
+            "file": "02526-Veyr.A2.03_spawn.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2526,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "e8ec82922a1393b444ce9113310bfd66ceee4fb3f53b26afc3f07a1708d6a115"
+        },
+        {
+          "frame": {
+            "file": "02526-A2_all_roles.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2526,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "e8ec82922a1393b444ce9113310bfd66ceee4fb3f53b26afc3f07a1708d6a115"
+        },
+        {
+          "frame": {
+            "file": "02721-Veyr.A2.03_windup_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2721,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "6b8a9168891bc50c802622fc9999313a59f19d5aa53e0cc187bc6e8caf59e882"
+        },
+        {
+          "frame": {
+            "file": "02763-Veyr.A2.03_cue_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.47676, -1.099, -56.27387)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2763,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "451ea9e25da7c121a8a6208dd873da4f4f0fb5f296a92dd861b41c64e59a9e32"
+        },
+        {
+          "frame": {
+            "file": "02775-Veyr.A2.03_release_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.47676, -1.099, -56.27387)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2775,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "628b303206ceb79abbb245fbd7281080c04e6beba42bb37c6980575937e42a48"
+        },
+        {
+          "frame": {
+            "file": "02932-Veyr.A2.03_bolt_end_dodge.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-17.03238, -1.099, -57.82953)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 2932,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "6fbbc3b53a5e935a0a5297d3d812a05d3b4dff51df00bddf2f0c72b45f91b3a9"
+        },
+        {
+          "frame": {
+            "file": "03033-Veyr.A2.03_windup_2.png",
+            "group": "A2",
+            "hits": 34,
+            "hp": 90.0,
+            "player": "(-17.17431, -1.099, -59.56751)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3033,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "8f6172b0a85b8eb6cd70d6f7eb1e8615f666097f6e413d3e293cbd7b33661f7b"
+        },
+        {
+          "frame": {
+            "file": "03075-Veyr.A2.03_cue_2.png",
+            "group": "A2",
+            "hits": 38,
+            "hp": 90.0,
+            "player": "(-16.86872, -1.099, -59.04178)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3075,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "f0c2cb0ceeabf9a90700d2d632b8f89d3f5fbf453736b7cd2019d4ece984e855"
+        },
+        {
+          "frame": {
+            "file": "03087-Veyr.A2.03_release_2.png",
+            "group": "A2",
+            "hits": 38,
+            "hp": 90.0,
+            "player": "(-16.86872, -1.099, -59.04178)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3087,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "031ffe9b274c59848e68c96c3614dd73cc8dbfd63e4857026dd2e7629aebec4f"
+        },
+        {
+          "frame": {
+            "file": "03118-Veyr.A2.03_bolt_end_hit.png",
+            "group": "A2",
+            "hits": 42,
+            "hp": 76.0,
+            "player": "(-16.88498, -1.099, -59.05804)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3118,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "a01a1fe8918704e1a86ed3afa15c8f2547f77e2334a5d36ba9f241e3010fb5da"
+        },
+        {
+          "frame": {
+            "file": "03246-Veyr.A2.03_accepted_hit.png",
+            "group": "A2",
+            "hits": 43,
+            "hp": 88.0,
+            "player": "(-19.82901, -1.099, -63.78485)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3246,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "4e8162ee852a78651edad77683211afd790157f2e4155eb041ccc36f25865810"
+        },
+        {
+          "frame": {
+            "file": "03994-Veyr.A4.02_spawn.png",
+            "group": "A4",
+            "hits": 52,
+            "hp": 106.0,
+            "player": "(-16.0836, -1.099, -79.18598)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 3994,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "36e6fbaeae385ef2fd9c47297bf47e4c5859699e4f630fb344a004a8bd42cec7"
+        },
+        {
+          "frame": {
+            "file": "04065-Veyr.A4.02_windup_1.png",
+            "group": "A4",
+            "hits": 55,
+            "hp": 106.0,
+            "player": "(-14.73631, -1.099, -81.01608)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4065,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "16265602363b5ec6a34ff663da2c51409a52f251d637bc88b78681669dcec60a"
+        },
+        {
+          "frame": {
+            "file": "04107-Veyr.A4.02_cue_1.png",
+            "group": "A4",
+            "hits": 56,
+            "hp": 106.0,
+            "player": "(-14.49492, -1.099, -81.57425)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4107,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "76564bc67b0ad1750dfa5b04c460689d2a4c08836f128c6bdc914ca3f230b3ea"
+        },
+        {
+          "frame": {
+            "file": "04119-Veyr.A4.02_release_1.png",
+            "group": "A4",
+            "hits": 57,
+            "hp": 106.0,
+            "player": "(-14.49492, -1.099, -81.57425)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4119,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "71b320f12c69061cea0f6bd08af498e240297ef1631d0c061bdb9a11c8408b1d"
+        },
+        {
+          "frame": {
+            "file": "04120-Veyr.A4.02_bolt_near_cover.png",
+            "group": "A4",
+            "hits": 57,
+            "hp": 106.0,
+            "player": "(-14.49492, -1.099, -81.57425)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4120,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "b0412b026892d67d627b31db2af61145cd4d5f6e155ad084b216df183fece4ff"
+        },
+        {
+          "frame": {
+            "file": "04265-Veyr.A4.02_accepted_hit.png",
+            "group": "A4",
+            "hits": 58,
+            "hp": 112.0,
+            "player": "(-18.64637, -1.099, -85.9113)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4265,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "142c01d83e18833d54ff6d7271aca782caf67e3ec6244354041ac6838f59363f"
+        },
+        {
+          "frame": {
+            "file": "04302-A4_clear.png",
+            "group": "",
+            "hits": 60,
+            "hp": 112.0,
+            "player": "(-19.19715, -1.099, -86.24724)",
+            "render": [
+              1280,
+              720
+            ],
+            "scale": 1.0,
+            "t": 4302,
+            "window": [
+              1280,
+              720
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "904d27bae457f50254e2f18c0d7e6c7f9436e3032708f727acd548bb00210c91"
+        }
+      ],
+      "warnings_errors": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer."
+      ],
+      "input_sha256": "69d1496616e03c2c34ae43af300f27ab2aebd6463c192dd33c206044182e64ce"
+    },
+    "baseline-1080": {
+      "done": "CASTER_DONE t=4334 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=59 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=179.717315289658 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 370055061223, \"Veyr.A2.03_6\": 370055061223, \"Veyr.A4.02_8\": 370055061223 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":932997764340,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69789, -0.9, -49.74484)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2144},{\"age\":2.61666666666666,\"bolt_id\":1114258805995,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.13407, -1.099, -57.84439)\",\"pos\":\"(-6.840286, -0.9, -43.72726)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2928},{\"age\":0.566666666666667,\"bolt_id\":1226397717892,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.41286, -1.099, -58.60548)\",\"pos\":\"(-16.6961, -0.9, -59.03833)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0166666666666667,\"bolt_id\":1533890532780,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.37006, -1.099, -81.63161)\",\"pos\":\"(-18.67862, -0.9, -84.7371)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4133}] keys={ 4194309: 3, 68: 25, 87: 30, 74: 80, 65: 37, 75: 6, 83: 19, 76: 7, 67: 7, 70: 2 }",
+      "source_line": "CASTER_SOURCE 179b93fefa884c62cfad928554fde886a99de72e pilot=false lens_demo=true",
+      "spawns": [
+        {
+          "attempt": 5,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A1",
+          "hp": 30.0,
+          "id": "Veyr.A1.01",
+          "instance": 370055061223,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-17.98147, -2.0, -52.00753)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 207,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2003,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 6,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A2",
+          "hp": 30.0,
+          "id": "Veyr.A2.03",
+          "instance": 370055061223,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-17.51968, -2.0, -63.99644)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 210,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2524,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 8,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A4",
+          "hp": 30.0,
+          "id": "Veyr.A4.02",
+          "instance": 370055061223,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-18.0189, -2.0, -85.99347)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 214,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 4008,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        }
+      ],
+      "casts": [
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 932997764340,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(-0.375872, 0.0, 0.926672)",
+            "ground": -2.0,
+            "id": "Veyr.A1.01",
+            "muzzle": "(-16.8459, -0.9, -51.84531)",
+            "observed": "(-16.8459, -0.9, -51.84531)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-16.8459, -0.9, -51.84531)",
+            "speed": 8.5,
+            "t": 2128
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2116,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1114258805995,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.571065, 0.0, 0.820905)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.54173, -0.9, -61.98556)",
+            "observed": "(-19.54173, -0.9, -61.98556)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.54173, -0.9, -61.98556)",
+            "speed": 8.5,
+            "t": 2772
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2760,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1226397717892,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 2,
+            "damage": 14.0,
+            "dir": "(0.601775, 0.0, 0.798665)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.59463, -0.9, -62.88522)",
+            "observed": "(-19.59463, -0.9, -62.88522)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.59463, -0.9, -62.88522)",
+            "speed": 8.5,
+            "t": 3084
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 3072,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1533890532780,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.750809, 0.0, 0.66052)",
+            "ground": -2.0,
+            "id": "Veyr.A4.02",
+            "muzzle": "(-18.67862, -0.9, -84.7371)",
+            "observed": "(-18.67862, -0.9, -84.7371)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-18.67862, -0.9, -84.7371)",
+            "speed": 8.5,
+            "t": 4133
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 4121,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        }
+      ],
+      "bolt_results": [
+        {
+          "age": 0.283333333333333,
+          "bolt_id": 932997764340,
+          "hp": 104.0,
+          "id": "Veyr.A1.01",
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "pos": "(-17.69789, -0.9, -49.74484)",
+          "ray_collider": "A1Cover",
+          "result": "cover",
+          "t": 2144
+        },
+        {
+          "age": 2.61666666666666,
+          "bolt_id": 1114258805995,
+          "hp": 110.0,
+          "id": "Veyr.A2.03",
+          "player": "(-17.13407, -1.099, -57.84439)",
+          "pos": "(-6.840286, -0.9, -43.72726)",
+          "ray_collider": "",
+          "result": "dodge",
+          "t": 2928
+        },
+        {
+          "age": 0.566666666666667,
+          "bolt_id": 1226397717892,
+          "hp": 76.0,
+          "id": "Veyr.A2.03",
+          "player": "(-16.41286, -1.099, -58.60548)",
+          "pos": "(-16.6961, -0.9, -59.03833)",
+          "ray_collider": "",
+          "result": "hit",
+          "t": 3117
+        },
+        {
+          "age": 0.0166666666666667,
+          "bolt_id": 1533890532780,
+          "hp": 106.0,
+          "id": "Veyr.A4.02",
+          "player": "(-14.37006, -1.099, -81.63161)",
+          "pos": "(-18.67862, -0.9, -84.7371)",
+          "ray_collider": "A4Cover",
+          "result": "cover",
+          "t": 4133
+        }
+      ],
+      "staff_samples": [
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.39652, -1.230932, -51.86087)",
+          "hand_px": "(777.3475, 175.4396)",
+          "hand_to_tip_m": 1.56731951236725,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317526221275,
+          "t": 2003,
+          "tip": "(-16.1929, -1.112263, -52.85773)",
+          "tip_px": "(845.2442, 177.2787)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-17.17624, -1.230764, -52.16755)",
+          "hand_px": "(771.6271, 191.7926)",
+          "hand_to_tip_m": 1.5673201084137,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734322667121887,
+          "t": 2074,
+          "tip": "(-17.54025, -1.111548, -50.64775)",
+          "tip_px": "(713.5012, 216.6921)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-17.31805, -1.068847, -51.86747)",
+          "hand_px": "(757.9908, 191.2919)",
+          "hand_to_tip_m": 1.56731784343719,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734316036105156,
+          "t": 2116,
+          "tip": "(-18.23541, -0.669739, -50.66097)",
+          "tip_px": "(692.4578, 187.6)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-17.28787, -1.07814, -51.93557)",
+          "hand_px": "(761.0231, 190.6195)",
+          "hand_to_tip_m": 1.56731796264648,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734320431947708,
+          "t": 2128,
+          "tip": "(-18.04401, -0.843958, -50.58283)",
+          "tip_px": "(695.9525, 198.8344)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.670868692795435,
+          "hand": "(-17.19405, -1.102629, -52.25388)",
+          "hand_px": "(773.7396, 185.8191)",
+          "hand_to_tip_m": 1.56731605529785,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_near_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734321027994156,
+          "t": 2144,
+          "tip": "(-17.96895, -0.812275, -50.92282)",
+          "tip_px": "(708.7592, 191.5413)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.687272733449935,
+          "hand": "(-17.19462, -1.113415, -52.27681)",
+          "hand_px": "(774.4293, 185.5375)",
+          "hand_to_tip_m": 1.56731677055359,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_end_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734320878982544,
+          "t": 2145,
+          "tip": "(-17.99759, -0.83119, -50.96072)",
+          "tip_px": "(709.0449, 190.4316)"
+        },
+        {
+          "clip": "Running_Strafe_Right",
+          "clip_s": 0.0299999992052714,
+          "hand": "(-17.80635, -1.013182, -52.24116)",
+          "hand_px": "(702.7484, -17.87849)",
+          "hand_to_tip_m": 1.56731605529785,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "A1_min_close",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.073433056473732,
+          "t": 2197,
+          "tip": "(-18.47688, -0.20901, -51.0749)",
+          "tip_px": "(515.7195, -49.39625)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-18.24616, -1.293715, -52.19072)",
+          "hand_px": "(626.7618, 310.0977)",
+          "hand_to_tip_m": 1.72611486911774,
+          "head_scale": 1.0,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696257501840591,
+          "t": 2225,
+          "tip": "(-18.08831, -1.184255, -50.47533)",
+          "tip_px": "(579.8049, 351.7274)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.94014, -1.230932, -63.82967)",
+          "hand_px": "(833.5628, 181.5149)",
+          "hand_to_tip_m": 1.56731379032135,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734321102499962,
+          "t": 2524,
+          "tip": "(-15.70283, -1.112263, -64.78437)",
+          "tip_px": "(892.3477, 184.7162)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.94014, -1.230932, -63.82967)",
+          "hand_px": "(833.5628, 181.5149)",
+          "hand_to_tip_m": 1.56731379032135,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "A2_all_roles",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734321102499962,
+          "t": 2524,
+          "tip": "(-15.70283, -1.112263, -64.78437)",
+          "tip_px": "(892.3477, 184.7162)"
+        },
+        {
+          "clip": "Running_Strafe_Right",
+          "clip_s": 0.232499993840853,
+          "hand": "(-19.1028, -1.079151, -63.54192)",
+          "hand_px": "(730.4099, 193.7266)",
+          "hand_to_tip_m": 1.56731486320496,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "A2_max_all",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734326466917992,
+          "t": 2562,
+          "tip": "(-19.86896, -0.299153, -62.41895)",
+          "tip_px": "(690.3204, 185.2815)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.32254, -1.230764, -62.06385)",
+          "hand_px": "(673.0789, 200.9643)",
+          "hand_to_tip_m": 1.56731736660004,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734331086277962,
+          "t": 2718,
+          "tip": "(-20.12904, -1.111548, -60.5131)",
+          "tip_px": "(644.2874, 227.9197)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.81854, -1.068847, -61.6021)",
+          "hand_px": "(662.947, 205.4271)",
+          "hand_to_tip_m": 1.56731402873993,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317898750305,
+          "t": 2760,
+          "tip": "(-19.30946, -0.669739, -60.17451)",
+          "tip_px": "(643.4625, 230.4295)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.8587, -1.07814, -61.6646)",
+          "hand_px": "(663.2778, 203.77)",
+          "hand_to_tip_m": 1.56731176376343,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734316185116768,
+          "t": 2772,
+          "tip": "(-19.13839, -0.843958, -60.29245)",
+          "tip_px": "(649.4502, 234.4226)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0666666110356659,
+          "hand": "(-20.33047, -1.231256, -62.19837)",
+          "hand_px": "(664.556, 241.7695)",
+          "hand_to_tip_m": 1.5673131942749,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_dodge",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.073432095348835,
+          "t": 2929,
+          "tip": "(-20.16843, -1.113083, -60.64394)",
+          "tip_px": "(635.0191, 268.2798)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.33387, -1.230764, -62.89476)",
+          "hand_px": "(637.76, 257.1631)",
+          "hand_to_tip_m": 1.5673121213913,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_2",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734323486685753,
+          "t": 3030,
+          "tip": "(-19.9326, -1.111548, -61.38439)",
+          "tip_px": "(614.2324, 286.9168)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.85638, -1.068847, -62.49158)",
+          "hand_px": "(645.5618, 257.6477)",
+          "hand_to_tip_m": 1.56730878353119,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_2",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734315887093544,
+          "t": 3072,
+          "tip": "(-19.29303, -0.669739, -61.08453)",
+          "tip_px": "(627.6641, 283.214)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.8992, -1.07814, -62.55248)",
+          "hand_px": "(646.0412, 255.9119)",
+          "hand_to_tip_m": 1.56731128692627,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_2",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734323039650917,
+          "t": 3084,
+          "tip": "(-19.1274, -0.843958, -61.20863)",
+          "tip_px": "(633.9062, 286.9525)"
+        },
+        {
+          "clip": "",
+          "clip_s": 0.933333337306976,
+          "hand": "(-20.34935, -1.230764, -62.90765)",
+          "hand_px": "(645.5143, 234.7211)",
+          "hand_to_tip_m": 1.56731283664703,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734324753284454,
+          "t": 3118,
+          "tip": "(-19.99873, -1.111548, -61.38472)",
+          "tip_px": "(620.6456, 263.8378)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.60252, -1.293715, -63.80721)",
+          "hand_px": "(639.4711, 329.1711)",
+          "hand_to_tip_m": 1.72610688209534,
+          "head_scale": 1.0,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696263909339905,
+          "t": 3308,
+          "tip": "(-20.6815, -1.184255, -62.08639)",
+          "tip_px": "(601.2916, 354.5948)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.43528, -1.230932, -85.84159)",
+          "hand_px": "(803.0176, 156.0715)",
+          "hand_to_tip_m": 1.56730878353119,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734319910407066,
+          "t": 4008,
+          "tip": "(-16.22282, -1.112263, -86.82765)",
+          "tip_px": "(869.6428, 158.3468)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-19.4381, -1.230764, -84.6156)",
+          "hand_px": "(601.1734, 171.548)",
+          "hand_to_tip_m": 1.56730973720551,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.073431633412838,
+          "t": 4079,
+          "tip": "(-18.83013, -1.111548, -83.17594)",
+          "tip_px": "(575.9694, 217.3005)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-18.85613, -1.068847, -84.29843)",
+          "hand_px": "(590.7881, 194.4421)",
+          "hand_to_tip_m": 1.56730556488037,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734328180551529,
+          "t": 4121,
+          "tip": "(-18.02107, -0.669739, -83.03358)",
+          "tip_px": "(577.7635, 234.0579)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-18.90965, -1.07814, -84.34965)",
+          "hand_px": "(583.8176, 195.3241)",
+          "hand_to_tip_m": 1.56730592250824,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734307318925858,
+          "t": 4133,
+          "tip": "(-17.8821, -0.843958, -83.18958)",
+          "tip_px": "(579.8012, 241.386)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-18.90965, -1.07814, -84.34965)",
+          "hand_px": "(583.8176, 195.3241)",
+          "hand_to_tip_m": 1.56730592250824,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_bolt_near_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734307318925858,
+          "t": 4133,
+          "tip": "(-17.8821, -0.843958, -83.18958)",
+          "tip_px": "(579.8012, 241.386)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.35761, -1.293715, -86.27859)",
+          "hand_px": "(588.8734, 334.5875)",
+          "hand_to_tip_m": 1.72609984874725,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696245208382607,
+          "t": 4297,
+          "tip": "(-19.15567, -1.184255, -85.04458)",
+          "tip_px": "(587.9012, 389.8706)"
+        }
+      ],
+      "first_A2_aim": {
+        "samples": 54,
+        "early_motion_m": 0.5283300000000004,
+        "early_tracking_deg": 3.428993233157319,
+        "post_half_second_aim_max_xyz_delta": 0.0,
+        "post_half_second_player_motion_m": 0.0,
+        "late_lock_test_limit": "target is stationary late in this native input so lock under late movement not established by this trace"
+      },
+      "raw_frame_hashes": [
+        {
+          "frame": {
+            "file": "02003-Veyr.A1.01_spawn.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.58979, -1.099, -46.12833)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2003,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "94f96864a7665a898c80e14d880017b80bb29c8b53cec4a521fb70fdae231bc9"
+        },
+        {
+          "frame": {
+            "file": "02074-Veyr.A1.01_windup_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2074,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "aba22ad40175903b9a385212cc6dae1f104ff60146e94986b785376f05368e86"
+        },
+        {
+          "frame": {
+            "file": "02116-Veyr.A1.01_cue_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2116,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "3707f91b473c2774725fa7292bd83d27c4335afdd2fd02dc1c6e5ab5046baab1"
+        },
+        {
+          "frame": {
+            "file": "02128-Veyr.A1.01_release_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2128,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "246cacd658946b845663f272f3a0d29d10731ee4b0bbd6f19262f0705486c829"
+        },
+        {
+          "frame": {
+            "file": "02144-Veyr.A1.01_bolt_near_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2144,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "64c8b6b00a1115496eda2d2a4d6bcb49b40dc11c379e85621b49d9f049e55cfc"
+        },
+        {
+          "frame": {
+            "file": "02145-Veyr.A1.01_bolt_end_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2145,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "32b8d3e3ac79915566dc3172a6c8e995197fce9c242eb172ec26a2754731bb7a"
+        },
+        {
+          "frame": {
+            "file": "02197-A1_min_close.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.72716, -1.099, -49.96102)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2197,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "sha256": "0837446bab596c057e748852a1b5b3e3635a67f95f5952ee06f29422f5723966"
+        },
+        {
+          "frame": {
+            "file": "02225-Veyr.A1.01_accepted_hit.png",
+            "group": "A1",
+            "hits": 30,
+            "hp": 104.0,
+            "player": "(-16.93225, -1.099, -51.46584)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2225,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.8871574401855
+          },
+          "sha256": "164fc0a5173a181dd5c6f176462dbc1e997a215d55890a5ceb9ad6a3917cd48f"
+        },
+        {
+          "frame": {
+            "file": "02524-Veyr.A2.03_spawn.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2524,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 18.984281539917
+          },
+          "sha256": "96ec96753417f2a9386058fa3dbab8e06c58657568ba06b728f4effb519ba4fd"
+        },
+        {
+          "frame": {
+            "file": "02524-A2_all_roles.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2524,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 18.984281539917
+          },
+          "sha256": "96ec96753417f2a9386058fa3dbab8e06c58657568ba06b728f4effb519ba4fd"
+        },
+        {
+          "frame": {
+            "file": "02562-A2_max_all.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2562,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 23.9910926818848
+          },
+          "sha256": "25f13be96c3f801cbb67096cc9d3f87b941d82779a7a466006a1dd32ea2938cb"
+        },
+        {
+          "frame": {
+            "file": "02718-Veyr.A2.03_windup_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.10677, -1.099, -56.28873)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2718,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "b11b152cf89e7098dbe12844d118371981c4e32a057ada99e20be624beca98e8"
+        },
+        {
+          "frame": {
+            "file": "02760-Veyr.A2.03_cue_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.57844, -1.099, -56.28873)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2760,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "b0786c959ad9d3153cfe80da51a6f49826f50e926cf9be68306786adfdbe5c58"
+        },
+        {
+          "frame": {
+            "file": "02772-Veyr.A2.03_release_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.57844, -1.099, -56.28873)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2772,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "9475bfe8769809ad150c34a10872c6ff0e07b78960a7de80beb89bdae0dff120"
+        },
+        {
+          "frame": {
+            "file": "02929-Veyr.A2.03_bolt_end_dodge.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-17.13407, -1.099, -57.84439)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2929,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "df3c34944b018fd49b286d703c61260fca859e61f3793fc1d3bfbe08461d5fe3"
+        },
+        {
+          "frame": {
+            "file": "03030-Veyr.A2.03_windup_2.png",
+            "group": "A2",
+            "hits": 33,
+            "hp": 90.0,
+            "player": "(-16.99553, -1.099, -59.70664)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3030,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "4cd2341fc91388fe039ea6928c622404ee300e34fe838c7d55d5c37234b516fc"
+        },
+        {
+          "frame": {
+            "file": "03072-Veyr.A2.03_cue_2.png",
+            "group": "A2",
+            "hits": 37,
+            "hp": 90.0,
+            "player": "(-16.77326, -1.099, -59.1406)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3072,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "bd2196d16b1d667bdf9d631dd48fe99bd3d66efd1be95009250851cbbdc2cb14"
+        },
+        {
+          "frame": {
+            "file": "03084-Veyr.A2.03_release_2.png",
+            "group": "A2",
+            "hits": 37,
+            "hp": 90.0,
+            "player": "(-16.77326, -1.099, -59.1406)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3084,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "6b9e6568807be7cb45fab79c376e5ca9f572a65fef547ec6baf58894695cd928"
+        },
+        {
+          "frame": {
+            "file": "03118-Veyr.A2.03_bolt_end_hit.png",
+            "group": "A2",
+            "hits": 41,
+            "hp": 76.0,
+            "player": "(-16.41286, -1.099, -58.60548)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3118,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "b2c1c4f55fee6b04c411236238b5abf9d99ae904304a7c0121751df47fd4ee4e"
+        },
+        {
+          "frame": {
+            "file": "03308-Veyr.A2.03_accepted_hit.png",
+            "group": "A2",
+            "hits": 43,
+            "hp": 88.0,
+            "player": "(-19.53371, -1.099, -63.02356)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3308,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "a73519be3bafc7725bd0248c8f97288999bf60cbb43fbf578dd94bf65a5e083f"
+        },
+        {
+          "frame": {
+            "file": "04008-Veyr.A4.02_spawn.png",
+            "group": "A4",
+            "hits": 51,
+            "hp": 106.0,
+            "player": "(-15.60978, -1.099, -79.17823)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4008,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "075cdd0f0181290285eeec5d9a36128b09949f9b948d5fd10f5629013f7a04d9"
+        },
+        {
+          "frame": {
+            "file": "04079-Veyr.A4.02_windup_1.png",
+            "group": "A4",
+            "hits": 54,
+            "hp": 106.0,
+            "player": "(-14.60974, -1.099, -81.07275)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4079,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "693bcbcbdd40447537d21d06cdd00355e7dcacb49014c2c3d4ff43b73e64d157"
+        },
+        {
+          "frame": {
+            "file": "04121-Veyr.A4.02_cue_1.png",
+            "group": "A4",
+            "hits": 55,
+            "hp": 106.0,
+            "player": "(-14.37006, -1.099, -81.63161)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4121,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "07dd9de9fcd67900c27723a90ece6b4301edbedce419b0b988e3e42ad20dfdc7"
+        },
+        {
+          "frame": {
+            "file": "04133-Veyr.A4.02_release_1.png",
+            "group": "A4",
+            "hits": 56,
+            "hp": 106.0,
+            "player": "(-14.37006, -1.099, -81.63161)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4133,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "aa58cd654b504a1925c23972dad9099676b927e0d6ce6086f60108541cb1821e"
+        },
+        {
+          "frame": {
+            "file": "04133-Veyr.A4.02_bolt_near_cover.png",
+            "group": "A4",
+            "hits": 56,
+            "hp": 106.0,
+            "player": "(-14.37006, -1.099, -81.63161)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4133,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "aa58cd654b504a1925c23972dad9099676b927e0d6ce6086f60108541cb1821e"
+        },
+        {
+          "frame": {
+            "file": "04297-Veyr.A4.02_accepted_hit.png",
+            "group": "A4",
+            "hits": 57,
+            "hp": 112.0,
+            "player": "(-19.08469, -1.099, -86.48104)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4297,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "22f776256b81843994e3b1b5ec461831af0f152721451f1b46c15c1e4fad49ae"
+        },
+        {
+          "frame": {
+            "file": "04334-A4_clear.png",
+            "group": "",
+            "hits": 59,
+            "hp": 112.0,
+            "player": "(-19.68711, -1.099, -86.59652)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4334,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "210cd1c71916aab7a3effd7d2180878d9b2703f26bed9a8781036b84d585e83e"
+        }
+      ],
+      "warnings_errors": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.",
+        "WARNING: UserConfig: refused to write real user config 'user://input_settings.cfg' in test mode (redirect config_path, see IsolatedUserConfig)"
+      ],
+      "input_sha256": "5c30a66ec912bdec03cafcee64b0757a6847353562ad371af504eb882ef06b67"
+    },
+    "candidate-1080": {
+      "done": "CASTER_DONE t=4302 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=60 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=181.017591780517 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 904090621277, \"Veyr.A2.03_6\": 904090621277, \"Veyr.A4.02_8\": 370055061224 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":936638420438,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69783, -0.9, -49.74518)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2145},{\"age\":2.61666666666666,\"bolt_id\":1118469887468,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.03238, -1.099, -57.82953)\",\"pos\":\"(-6.572874, -0.9, -43.86818)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2931},{\"age\":0.516666666666667,\"bolt_id\":1230038373861,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.88498, -1.099, -59.05804)\",\"pos\":\"(-17.12041, -0.9, -59.40479)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0333333333333333,\"bolt_id\":1538906920434,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.49492, -1.099, -81.57425)\",\"pos\":\"(-18.60532, -0.9, -84.67876)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4120}] keys={ 4194309: 3, 68: 22, 87: 29, 74: 76, 65: 39, 75: 5, 83: 20, 76: 7, 67: 7, 70: 3 }",
+      "source_line": "CASTER_SOURCE 5c4201b3778b0d95e73c755f7eaf0e159baed89c pilot=true lens_demo=true",
+      "spawns": [
+        {
+          "attempt": 5,
+          "eye": "(0.8, 0.65, 1.0, 1.0)",
+          "g": "A1",
+          "hp": 30.0,
+          "id": "Veyr.A1.01",
+          "instance": 904090621277,
+          "look": 0,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-18.0, -2.0, -52.0)",
+          "rig": "kaykit",
+          "scale": 0.62,
+          "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+          "stable": 207,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2003,
+          "tint": "(0.5, 0.45, 0.65, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 6,
+          "eye": "(0.8, 0.65, 1.0, 1.0)",
+          "g": "A2",
+          "hp": 30.0,
+          "id": "Veyr.A2.03",
+          "instance": 904090621277,
+          "look": 0,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-17.51964, -2.0, -63.9962)",
+          "rig": "kaykit",
+          "scale": 0.62,
+          "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+          "stable": 210,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 2526,
+          "tint": "(0.5, 0.45, 0.65, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        },
+        {
+          "attempt": 8,
+          "eye": "(0.9, 1.0, 0.55, 1.0)",
+          "g": "A4",
+          "hp": 30.0,
+          "id": "Veyr.A4.02",
+          "instance": 370055061224,
+          "look": 1,
+          "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+          "pos": "(-18.01927, -2.0, -85.99466)",
+          "rig": "kaykit",
+          "scale": 1.0,
+          "scene": "res://game/enemy/caster/caster.tscn",
+          "stable": 214,
+          "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+          "t": 3994,
+          "tint": "(0.78, 1.05, 0.66, 1.0)",
+          "tuning": "res://game/enemy/caster/caster_tuning.tres"
+        }
+      ],
+      "casts": [
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 936638420438,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(-0.375793, 0.0, 0.926704)",
+            "ground": -2.0,
+            "id": "Veyr.A1.01",
+            "muzzle": "(-16.84602, -0.9, -51.84571)",
+            "observed": "(-16.84602, -0.9, -51.84571)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-16.84602, -0.9, -51.84571)",
+            "speed": 8.5,
+            "t": 2129
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2117,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1118469887468,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.583088, 0.0, 0.812409)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.54172, -0.9, -61.93722)",
+            "observed": "(-19.54172, -0.9, -61.93722)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.54172, -0.9, -61.93722)",
+            "speed": 8.5,
+            "t": 2775
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 2763,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1230038373861,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 2,
+            "damage": 14.0,
+            "dir": "(0.569843, 0.0, 0.821754)",
+            "ground": -2.0,
+            "id": "Veyr.A2.03",
+            "muzzle": "(-19.623, -0.9, -63.01372)",
+            "observed": "(-19.623, -0.9, -63.01372)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-19.623, -0.9, -63.01372)",
+            "speed": 8.5,
+            "t": 3087
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 3075,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        },
+        {
+          "release": {
+            "age": 0.0,
+            "bolt_id": 1538906920434,
+            "cast_clip": "Spellcast_Shoot",
+            "clip_s": 0.40840404232343,
+            "count": 1,
+            "damage": 14.0,
+            "dir": "(0.742387, 0.0, 0.669972)",
+            "ground": -2.0,
+            "id": "Veyr.A4.02",
+            "muzzle": "(-18.71049, -0.9, -84.77367)",
+            "observed": "(-18.71049, -0.9, -84.77367)",
+            "origin_error_m": 0.0,
+            "radius": 0.55,
+            "reconstructed": "(-18.71049, -0.9, -84.77367)",
+            "speed": 8.5,
+            "t": 4119
+          },
+          "windup_ticks": 54,
+          "first_cue_tick": 4107,
+          "cue_lead_ticks": 12,
+          "aim_samples": 54
+        }
+      ],
+      "bolt_results": [
+        {
+          "age": 0.283333333333333,
+          "bolt_id": 936638420438,
+          "hp": 104.0,
+          "id": "Veyr.A1.01",
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "pos": "(-17.69783, -0.9, -49.74518)",
+          "ray_collider": "A1Cover",
+          "result": "cover",
+          "t": 2145
+        },
+        {
+          "age": 2.61666666666666,
+          "bolt_id": 1118469887468,
+          "hp": 110.0,
+          "id": "Veyr.A2.03",
+          "player": "(-17.03238, -1.099, -57.82953)",
+          "pos": "(-6.572874, -0.9, -43.86818)",
+          "ray_collider": "",
+          "result": "dodge",
+          "t": 2931
+        },
+        {
+          "age": 0.516666666666667,
+          "bolt_id": 1230038373861,
+          "hp": 76.0,
+          "id": "Veyr.A2.03",
+          "player": "(-16.88498, -1.099, -59.05804)",
+          "pos": "(-17.12041, -0.9, -59.40479)",
+          "ray_collider": "",
+          "result": "hit",
+          "t": 3117
+        },
+        {
+          "age": 0.0333333333333333,
+          "bolt_id": 1538906920434,
+          "hp": 106.0,
+          "id": "Veyr.A4.02",
+          "player": "(-14.49492, -1.099, -81.57425)",
+          "pos": "(-18.60532, -0.9, -84.67876)",
+          "ray_collider": "A4Cover",
+          "result": "cover",
+          "t": 4120
+        }
+      ],
+      "staff_samples": [
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.41064, -1.230932, -52.12781)",
+          "hand_px": "(785.1484, 168.6057)",
+          "hand_to_tip_m": 1.56732046604156,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_spawn",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321102499962,
+          "t": 2003,
+          "tip": "(-16.77357, -1.112263, -53.55489)",
+          "tip_px": "(848.8387, 146.2087)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-17.1764, -1.230764, -52.16796)",
+          "hand_px": "(771.6345, 191.7788)",
+          "hand_to_tip_m": 1.5673189163208,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_windup_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322667121887,
+          "t": 2075,
+          "tip": "(-17.54039, -1.111548, -50.64816)",
+          "tip_px": "(713.5092, 216.6789)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-17.31817, -1.068847, -51.86783)",
+          "hand_px": "(757.9981, 191.2802)",
+          "hand_to_tip_m": 1.56731629371643,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_cue_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322443604469,
+          "t": 2117,
+          "tip": "(-18.23543, -0.669739, -50.66125)",
+          "tip_px": "(692.4659, 187.5927)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-17.288, -1.07814, -51.93593)",
+          "hand_px": "(761.0303, 190.6076)",
+          "hand_to_tip_m": 1.56731784343719,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_release_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734320431947708,
+          "t": 2129,
+          "tip": "(-18.04402, -0.843958, -50.58313)",
+          "tip_px": "(695.9614, 198.8269)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.670868692795435,
+          "hand": "(-17.19421, -1.102629, -52.25425)",
+          "hand_px": "(773.7463, 185.8062)",
+          "hand_to_tip_m": 1.56731867790222,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_near_cover",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322965145111,
+          "t": 2145,
+          "tip": "(-17.96899, -0.812275, -50.92313)",
+          "tip_px": "(708.7673, 191.5329)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.687272733449935,
+          "hand": "(-17.19478, -1.113415, -52.27718)",
+          "hand_px": "(774.436, 185.5247)",
+          "hand_to_tip_m": 1.56731772422791,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_bolt_end_cover",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734325498342514,
+          "t": 2146,
+          "tip": "(-17.99764, -0.83119, -50.96103)",
+          "tip_px": "(709.0527, 190.4232)"
+        },
+        {
+          "clip": "Running_Strafe_Right",
+          "clip_s": 0.0374999990065893,
+          "hand": "(-17.81156, -1.014074, -52.23771)",
+          "hand_px": "(701.867, -17.94042)",
+          "hand_to_tip_m": 1.56731498241425,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "A1_min_close",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.073431983590126,
+          "t": 2198,
+          "tip": "(-18.47638, -0.209978, -51.06813)",
+          "tip_px": "(515.0822, -48.72655)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-18.22398, -1.293715, -52.20585)",
+          "hand_px": "(628.3616, 308.2238)",
+          "hand_to_tip_m": 1.7261176109314,
+          "head_scale": 0.62,
+          "id": "Veyr.A1.01",
+          "key": "Veyr.A1.01_accepted_hit",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0696271806955338,
+          "t": 2225,
+          "tip": "(-18.08865, -1.184255, -50.48853)",
+          "tip_px": "(580.6097, 349.4141)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.93976, -1.230932, -63.83059)",
+          "hand_px": "(831.2694, 179.0404)",
+          "hand_to_tip_m": 1.56731557846069,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_spawn",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321549534798,
+          "t": 2526,
+          "tip": "(-15.70437, -1.112263, -64.78778)",
+          "tip_px": "(890.0695, 182.1487)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-16.93976, -1.230932, -63.83059)",
+          "hand_px": "(831.2694, 179.0404)",
+          "hand_to_tip_m": 1.56731557846069,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "A2_all_roles",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321549534798,
+          "t": 2526,
+          "tip": "(-15.70437, -1.112263, -64.78778)",
+          "tip_px": "(890.0695, 182.1487)"
+        },
+        {
+          "clip": "Running_Strafe_Right",
+          "clip_s": 0.232499993840853,
+          "hand": "(-19.09715, -1.079151, -63.5226)",
+          "hand_px": "(728.2773, 192.1951)",
+          "hand_to_tip_m": 1.56731677055359,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "A2_max_all",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.073432669043541,
+          "t": 2564,
+          "tip": "(-19.84977, -0.299153, -62.3905)",
+          "tip_px": "(688.2814, 184.1292)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.32382, -1.230764, -62.00423)",
+          "hand_px": "(669.9454, 199.9913)",
+          "hand_to_tip_m": 1.5673154592514,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734322369098663,
+          "t": 2721,
+          "tip": "(-20.10831, -1.111548, -60.45639)",
+          "tip_px": "(641.6823, 227.266)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.81282, -1.068847, -61.54974)",
+          "hand_px": "(660.1157, 204.4498)",
+          "hand_to_tip_m": 1.56731271743774,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734319612383842,
+          "t": 2763,
+          "tip": "(-19.28273, -0.669739, -60.12981)",
+          "tip_px": "(641.2397, 229.6753)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.85393, -1.07814, -61.61163)",
+          "hand_px": "(660.4136, 202.7869)",
+          "hand_to_tip_m": 1.5673143863678,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_1",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734316110610962,
+          "t": 2775,
+          "tip": "(-19.1135, -0.843958, -60.25023)",
+          "tip_px": "(647.2408, 233.5962)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.116666611035666,
+          "hand": "(-20.32813, -1.232234, -62.10458)",
+          "hand_px": "(660.7744, 241.4462)",
+          "hand_to_tip_m": 1.56731152534485,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_dodge",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321773052216,
+          "t": 2932,
+          "tip": "(-20.13142, -1.114843, -60.5541)",
+          "tip_px": "(632.0566, 268.4846)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-20.3713, -1.230764, -63.0613)",
+          "hand_px": "(647.1988, 253.4221)",
+          "hand_to_tip_m": 1.56730997562408,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_windup_2",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734317153692245,
+          "t": 3033,
+          "tip": "(-20.06384, -1.111548, -61.52908)",
+          "tip_px": "(621.2175, 281.9727)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-19.90013, -1.068847, -62.6307)",
+          "hand_px": "(651.7111, 254.6597)",
+          "hand_to_tip_m": 1.56731057167053,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_cue_2",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734325274825096,
+          "t": 3075,
+          "tip": "(-19.39276, -0.669739, -61.2025)",
+          "tip_px": "(632.1772, 279.6436)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-19.94044, -1.07814, -62.69323)",
+          "hand_px": "(652.2745, 252.8386)",
+          "hand_to_tip_m": 1.56731224060059,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_release_2",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734321027994156,
+          "t": 3087,
+          "tip": "(-19.22219, -0.843958, -61.32001)",
+          "tip_px": "(638.3808, 283.4749)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.91692930261294,
+          "hand": "(-20.37346, -1.229463, -63.06446)",
+          "hand_px": "(648.364, 244.9489)",
+          "hand_to_tip_m": 1.5673131942749,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_bolt_end_hit",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0734325051307678,
+          "t": 3118,
+          "tip": "(-20.07731, -1.107263, -61.53024)",
+          "tip_px": "(622.1005, 273.2887)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.83901, -1.293715, -64.55577)",
+          "hand_px": "(641.155, 329.6193)",
+          "hand_to_tip_m": 1.72610878944397,
+          "head_scale": 0.62,
+          "id": "Veyr.A2.03",
+          "key": "Veyr.A2.03_accepted_hit",
+          "look": 0,
+          "nearest_rigid_vertex_m": 0.0696265250444412,
+          "t": 3246,
+          "tip": "(-20.92008, -1.184255, -62.83504)",
+          "tip_px": "(602.9332, 355.0065)"
+        },
+        {
+          "clip": "Idle",
+          "clip_s": 0.0166666666666667,
+          "hand": "(-17.43726, -1.230932, -85.83672)",
+          "hand_px": "(816.9346, 167.6409)",
+          "hand_to_tip_m": 1.56731677055359,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_spawn",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734322145581245,
+          "t": 3994,
+          "tip": "(-16.21461, -1.112263, -86.81013)",
+          "tip_px": "(883.4852, 170.4616)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.0,
+          "hand": "(-19.47682, -1.230764, -84.66513)",
+          "hand_px": "(606.6846, 170.7938)",
+          "hand_to_tip_m": 1.56732225418091,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_windup_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317898750305,
+          "t": 4065,
+          "tip": "(-18.90232, -1.111548, -83.21178)",
+          "tip_px": "(580.0513, 216.0741)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.304888890186946,
+          "hand": "(-18.89405, -1.068847, -84.33712)",
+          "hand_px": "(595.6013, 194.4698)",
+          "hand_to_tip_m": 1.56731927394867,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_cue_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734317153692245,
+          "t": 4107,
+          "tip": "(-18.07584, -0.669739, -83.06129)",
+          "tip_px": "(581.7335, 233.9455)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.40840404232343,
+          "hand": "(-18.9464, -1.07814, -84.38918)",
+          "hand_px": "(590.0804, 193.8469)",
+          "hand_to_tip_m": 1.56732308864594,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_release_1",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734337121248245,
+          "t": 4119,
+          "tip": "(-17.93362, -0.843958, -83.21617)",
+          "tip_px": "(585.2249, 239.8651)"
+        },
+        {
+          "clip": "Spellcast_Shoot",
+          "clip_s": 0.424808082977931,
+          "hand": "(-18.95857, -1.076813, -84.40082)",
+          "hand_px": "(591.3057, 193.8705)",
+          "hand_to_tip_m": 1.5673166513443,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_bolt_near_cover",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0734325274825096,
+          "t": 4120,
+          "tip": "(-17.92964, -0.851129, -83.24027)",
+          "tip_px": "(587.317, 240.201)"
+        },
+        {
+          "clip": "Hit_A",
+          "clip_s": 0.0,
+          "hand": "(-20.05266, -1.293715, -86.01377)",
+          "hand_px": "(594.4211, 324.7705)",
+          "hand_to_tip_m": 1.72611653804779,
+          "head_scale": 1.0,
+          "id": "Veyr.A4.02",
+          "key": "Veyr.A4.02_accepted_hit",
+          "look": 1,
+          "nearest_rigid_vertex_m": 0.0696245059370995,
+          "t": 4265,
+          "tip": "(-18.96338, -1.184255, -84.67924)",
+          "tip_px": "(586.9886, 379.7637)"
+        }
+      ],
+      "first_A2_aim": {
+        "samples": 54,
+        "early_motion_m": 0.5283299999999986,
+        "early_tracking_deg": 3.3819463083334904,
+        "post_half_second_aim_max_xyz_delta": 0.0,
+        "post_half_second_player_motion_m": 0.0,
+        "late_lock_test_limit": "target is stationary late in this native input so lock under late movement not established by this trace"
+      },
+      "raw_frame_hashes": [
+        {
+          "frame": {
+            "file": "02003-Veyr.A1.01_spawn.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.58979, -1.099, -46.12833)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2003,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "a387ce707f99f1bf4e3acf66dd48621cc7cca5e421ceeadeb4afb09025ff54d8"
+        },
+        {
+          "frame": {
+            "file": "02075-Veyr.A1.01_windup_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2075,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "b6036b4bdbd81d57ec229eaa2ac3a8e267d001fe50a3d71f4f34cc4b2cbff80e"
+        },
+        {
+          "frame": {
+            "file": "02117-Veyr.A1.01_cue_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2117,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "12e9cdf455382559784975c7e669015d8b355c94a57865ed18c4cf0840ff46cc"
+        },
+        {
+          "frame": {
+            "file": "02129-Veyr.A1.01_release_1.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2129,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "ea545f2dde79246e77820aa9cc2e7a2cedfd98ce73cccf678cab62011f804979"
+        },
+        {
+          "frame": {
+            "file": "02145-Veyr.A1.01_bolt_near_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2145,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "f9a31e34cca21f48374abf39eceda26c40919d2b6da39e0038bc71ffe3d837cf"
+        },
+        {
+          "frame": {
+            "file": "02146-Veyr.A1.01_bolt_end_cover.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.61167, -1.099, -46.33714)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2146,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.5
+          },
+          "sha256": "62350786f692fa918b899a4fb703a13b603e38ec3b7571e124b2998e17203165"
+        },
+        {
+          "frame": {
+            "file": "02198-A1_min_close.png",
+            "group": "A1",
+            "hits": 29,
+            "hp": 104.0,
+            "player": "(-15.72716, -1.099, -49.96102)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2198,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 5.0
+          },
+          "sha256": "042f9c047a6a1c9f4ece76cdcfe645c36ac9cf27d50173a06a956f4bb4378af5"
+        },
+        {
+          "frame": {
+            "file": "02225-Veyr.A1.01_accepted_hit.png",
+            "group": "A1",
+            "hits": 30,
+            "hp": 104.0,
+            "player": "(-16.92507, -1.099, -51.46921)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2225,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.8666915893555
+          },
+          "sha256": "6872597724e4867500965bf6dc697bfb2897e38b9f233f90f93face708880b3a"
+        },
+        {
+          "frame": {
+            "file": "02526-Veyr.A2.03_spawn.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2526,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 18.984281539917
+          },
+          "sha256": "6071203c2e63724fb4582f703498f563335967bfa59f1acbff15392a8caa429c"
+        },
+        {
+          "frame": {
+            "file": "02526-A2_all_roles.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2526,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 18.984281539917
+          },
+          "sha256": "6071203c2e63724fb4582f703498f563335967bfa59f1acbff15392a8caa429c"
+        },
+        {
+          "frame": {
+            "file": "02564-A2_max_all.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2564,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 23.9910926818848
+          },
+          "sha256": "18fc803b8edc3c375a0c40b31527d74f4588867c2cd95753dda418bf736d7b60"
+        },
+        {
+          "frame": {
+            "file": "02721-Veyr.A2.03_windup_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-16.00509, -1.099, -56.27387)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2721,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "1a602036c54c5d97ef8f937ab74e08e2f3df372dfe62d0df38c542ea6454d1ca"
+        },
+        {
+          "frame": {
+            "file": "02763-Veyr.A2.03_cue_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.47676, -1.099, -56.27387)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2763,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "57680cb4f0b80467092abec303840896cc1e9ce3fc9a4102480fd6cdf377431e"
+        },
+        {
+          "frame": {
+            "file": "02775-Veyr.A2.03_release_1.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-15.47676, -1.099, -56.27387)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2775,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "18f105f6a1478361197304c1ab4e56966a3e560b18557fae47dedd85159206f5"
+        },
+        {
+          "frame": {
+            "file": "02932-Veyr.A2.03_bolt_end_dodge.png",
+            "group": "A2",
+            "hits": 32,
+            "hp": 110.0,
+            "player": "(-17.03238, -1.099, -57.82953)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 2932,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "55f855af05043c22d4198b03c149daccdaac3de3e6bc591c1ec592595972f370"
+        },
+        {
+          "frame": {
+            "file": "03033-Veyr.A2.03_windup_2.png",
+            "group": "A2",
+            "hits": 34,
+            "hp": 90.0,
+            "player": "(-17.17431, -1.099, -59.56751)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3033,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "e1668ade38ccce737255a30f05ed7b5ef28ea35438488b957e995e02e9ed7ce7"
+        },
+        {
+          "frame": {
+            "file": "03075-Veyr.A2.03_cue_2.png",
+            "group": "A2",
+            "hits": 38,
+            "hp": 90.0,
+            "player": "(-16.86872, -1.099, -59.04178)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3075,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "cd9c9893012f0a073afcb6e00cca560f40c18eb6da77c74f9a7d22f9d2f0d8a3"
+        },
+        {
+          "frame": {
+            "file": "03087-Veyr.A2.03_release_2.png",
+            "group": "A2",
+            "hits": 38,
+            "hp": 90.0,
+            "player": "(-16.86872, -1.099, -59.04178)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3087,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "a0652933ab62fd17ec674ab17d9e6c444794bfe83a3a79db01da92bb3aea8a56"
+        },
+        {
+          "frame": {
+            "file": "03118-Veyr.A2.03_bolt_end_hit.png",
+            "group": "A2",
+            "hits": 42,
+            "hp": 76.0,
+            "player": "(-16.88498, -1.099, -59.05804)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3118,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "f0a23b9a94c0ba79163849b2d95cc52e63ed736d99151d77813519de1375c1a8"
+        },
+        {
+          "frame": {
+            "file": "03246-Veyr.A2.03_accepted_hit.png",
+            "group": "A2",
+            "hits": 43,
+            "hp": 88.0,
+            "player": "(-19.82901, -1.099, -63.78485)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3246,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 24.0
+          },
+          "sha256": "24f660600207a2105b2aea5cbcd24fe43ddaa0e6d1dddfed5b170a8d424e03d7"
+        },
+        {
+          "frame": {
+            "file": "03994-Veyr.A4.02_spawn.png",
+            "group": "A4",
+            "hits": 52,
+            "hp": 106.0,
+            "player": "(-16.0836, -1.099, -79.18598)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 3994,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "031191f9107f009103820542943515a2a26bbf2abf6669912e98cd5e75a58994"
+        },
+        {
+          "frame": {
+            "file": "04065-Veyr.A4.02_windup_1.png",
+            "group": "A4",
+            "hits": 55,
+            "hp": 106.0,
+            "player": "(-14.73631, -1.099, -81.01608)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4065,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "ca68a22f16a87f079b6f88b59d48fd225f122f4061b4bfe1ef5836eea3d7c5b7"
+        },
+        {
+          "frame": {
+            "file": "04107-Veyr.A4.02_cue_1.png",
+            "group": "A4",
+            "hits": 56,
+            "hp": 106.0,
+            "player": "(-14.49492, -1.099, -81.57425)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4107,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "f837fe2b88827e339af392fe1023e2928df8fa134ee5d4f3d487a790e32fa54b"
+        },
+        {
+          "frame": {
+            "file": "04119-Veyr.A4.02_release_1.png",
+            "group": "A4",
+            "hits": 57,
+            "hp": 106.0,
+            "player": "(-14.49492, -1.099, -81.57425)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4119,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "ab4541bf8cc29ecbd37051b5a953c26ed7749d78a433a45203a76427af3004a1"
+        },
+        {
+          "frame": {
+            "file": "04120-Veyr.A4.02_bolt_near_cover.png",
+            "group": "A4",
+            "hits": 57,
+            "hp": 106.0,
+            "player": "(-14.49492, -1.099, -81.57425)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4120,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "6f0eb96b488f4a33f7c08abb4a6d1a4b05b192b18bc401b5fbcb26a74e7cba30"
+        },
+        {
+          "frame": {
+            "file": "04265-Veyr.A4.02_accepted_hit.png",
+            "group": "A4",
+            "hits": 58,
+            "hp": 112.0,
+            "player": "(-18.64637, -1.099, -85.9113)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4265,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "aeaac2c15279a26533575249509e88f5c0e9dbf1b108ff9a1e80124951c22aed"
+        },
+        {
+          "frame": {
+            "file": "04302-A4_clear.png",
+            "group": "",
+            "hits": 60,
+            "hp": 112.0,
+            "player": "(-19.19715, -1.099, -86.24724)",
+            "render": [
+              1920,
+              1080
+            ],
+            "scale": 1.0,
+            "t": 4302,
+            "window": [
+              1920,
+              1080
+            ],
+            "zoom": 16.7999992370605
+          },
+          "sha256": "4da64419920a50f16d3380375b78ef6096e088f4259d555bde0591abae76a171"
+        }
+      ],
+      "warnings_errors": [
+        "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+        "WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.",
+        "WARNING: UserConfig: refused to write real user config 'user://input_settings.cfg' in test mode (redirect config_path, see IsolatedUserConfig)"
+      ],
+      "input_sha256": "69d1496616e03c2c34ae43af300f27ab2aebd6463c192dd33c206044182e64ce"
+    }
+  },
+  "published_frames": [
+    {
+      "file": "01-r04-720-A1-release.webp",
+      "run": "baseline-720",
+      "original": {
+        "frame": {
+          "file": "02128-Veyr.A1.01_release_1.png",
+          "group": "A1",
+          "hits": 29,
+          "hp": 104.0,
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "render": [
+            1280,
+            720
+          ],
+          "scale": 1.0,
+          "t": 2128,
+          "window": [
+            1280,
+            720
+          ],
+          "zoom": 16.5
+        },
+        "sha256": "db128567b7c7a5934b7ae082a866b619f28160b21633e728fc74f01fcaaf69b7"
+      },
+      "webp_sha256": "b04370d19b026cf93f41183ac0aaed81f4e0c0b5f757fd2e19b1877185c191bb"
+    },
+    {
+      "file": "02-r05-720-A1-release.webp",
+      "run": "candidate-720",
+      "original": {
+        "frame": {
+          "file": "02129-Veyr.A1.01_release_1.png",
+          "group": "A1",
+          "hits": 29,
+          "hp": 104.0,
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "render": [
+            1280,
+            720
+          ],
+          "scale": 1.0,
+          "t": 2129,
+          "window": [
+            1280,
+            720
+          ],
+          "zoom": 16.5
+        },
+        "sha256": "c9c1a8c6efbe0deeccc20f9fbfae4e307201e19cf132022a190bd91849d13fd7"
+      },
+      "webp_sha256": "a1f696fbc1800db6a8eae504828dca9eecc07ecb9231a5b676f7d15f3c0f469f"
+    },
+    {
+      "file": "03-r04-720-A2-mixed.webp",
+      "run": "baseline-720",
+      "original": {
+        "frame": {
+          "file": "02524-A2_all_roles.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "player": "(-16.10677, -1.099, -56.28873)",
+          "render": [
+            1280,
+            720
+          ],
+          "scale": 1.0,
+          "t": 2524,
+          "window": [
+            1280,
+            720
+          ],
+          "zoom": 16.5
+        },
+        "sha256": "4e88b623c091c0ff9584d0c46c67689e9f9867f43940a6dd7d1dae5fb29c47d2"
+      },
+      "webp_sha256": "b20005da655a1b1f7e8f87d5825f0ee81edb959335a38e3fcaa60049cf1bb6df"
+    },
+    {
+      "file": "04-r05-720-A2-mixed.webp",
+      "run": "candidate-720",
+      "original": {
+        "frame": {
+          "file": "02526-A2_all_roles.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "player": "(-16.00509, -1.099, -56.27387)",
+          "render": [
+            1280,
+            720
+          ],
+          "scale": 1.0,
+          "t": 2526,
+          "window": [
+            1280,
+            720
+          ],
+          "zoom": 16.5
+        },
+        "sha256": "e8ec82922a1393b444ce9113310bfd66ceee4fb3f53b26afc3f07a1708d6a115"
+      },
+      "webp_sha256": "0f4b900018aa4e28d27deee63998f7514137d32ed73c8e6abb3b6996950e0364"
+    },
+    {
+      "file": "05-r04-1080-A1-min.webp",
+      "run": "baseline-1080",
+      "original": {
+        "frame": {
+          "file": "02197-A1_min_close.png",
+          "group": "A1",
+          "hits": 29,
+          "hp": 104.0,
+          "player": "(-15.72716, -1.099, -49.96102)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 2197,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 5.0
+        },
+        "sha256": "0837446bab596c057e748852a1b5b3e3635a67f95f5952ee06f29422f5723966"
+      },
+      "webp_sha256": "52211e1bd9341dd31b9bd5565103490f9c3259914cefa88c2f89d09a82934165"
+    },
+    {
+      "file": "06-r05-1080-A1-min.webp",
+      "run": "candidate-1080",
+      "original": {
+        "frame": {
+          "file": "02198-A1_min_close.png",
+          "group": "A1",
+          "hits": 29,
+          "hp": 104.0,
+          "player": "(-15.72716, -1.099, -49.96102)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 2198,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 5.0
+        },
+        "sha256": "042f9c047a6a1c9f4ece76cdcfe645c36ac9cf27d50173a06a956f4bb4378af5"
+      },
+      "webp_sha256": "d3e8a804c7d43da40182fd4533a6375aa37e4193e7b73183c22b4ff34e784477"
+    },
+    {
+      "file": "07-r04-1080-A2-max.webp",
+      "run": "baseline-1080",
+      "original": {
+        "frame": {
+          "file": "02562-A2_max_all.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "player": "(-16.10677, -1.099, -56.28873)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 2562,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 23.9910926818848
+        },
+        "sha256": "25f13be96c3f801cbb67096cc9d3f87b941d82779a7a466006a1dd32ea2938cb"
+      },
+      "webp_sha256": "247313ae34a07780704d8eff38da0742a08db60ed98763c7e11b18daea921183"
+    },
+    {
+      "file": "08-r05-1080-A2-max.webp",
+      "run": "candidate-1080",
+      "original": {
+        "frame": {
+          "file": "02564-A2_max_all.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "player": "(-16.00509, -1.099, -56.27387)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 2564,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 23.9910926818848
+        },
+        "sha256": "18fc803b8edc3c375a0c40b31527d74f4588867c2cd95753dda418bf736d7b60"
+      },
+      "webp_sha256": "f9b1256b388a8b9e5c36d0f87658fd899916b728a4cea0a6707d6ca290efd344"
+    },
+    {
+      "file": "09-r05-1080-A1-cover.webp",
+      "run": "candidate-1080",
+      "original": {
+        "frame": {
+          "file": "02145-Veyr.A1.01_bolt_near_cover.png",
+          "group": "A1",
+          "hits": 29,
+          "hp": 104.0,
+          "player": "(-15.61167, -1.099, -46.33714)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 2145,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 16.5
+        },
+        "sha256": "f9a31e34cca21f48374abf39eceda26c40919d2b6da39e0038bc71ffe3d837cf"
+      },
+      "webp_sha256": "02ed97cf3c9bfb45fa4680dba8a14e62af3682e86c01a3a3811a0edef7667608"
+    },
+    {
+      "file": "10-r05-1080-A2-release.webp",
+      "run": "candidate-1080",
+      "original": {
+        "frame": {
+          "file": "02775-Veyr.A2.03_release_1.png",
+          "group": "A2",
+          "hits": 32,
+          "hp": 110.0,
+          "player": "(-15.47676, -1.099, -56.27387)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 2775,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 24.0
+        },
+        "sha256": "18f105f6a1478361197304c1ab4e56966a3e560b18557fae47dedd85159206f5"
+      },
+      "webp_sha256": "9f92f187c4c1c2d227436dd601ef8c8e65b0bd4924f4bcfbcc7932578d18a307"
+    },
+    {
+      "file": "11-r05-1080-A2-hit.webp",
+      "run": "candidate-1080",
+      "original": {
+        "frame": {
+          "file": "03118-Veyr.A2.03_bolt_end_hit.png",
+          "group": "A2",
+          "hits": 42,
+          "hp": 76.0,
+          "player": "(-16.88498, -1.099, -59.05804)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 3118,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 24.0
+        },
+        "sha256": "f0a23b9a94c0ba79163849b2d95cc52e63ed736d99151d77813519de1375c1a8"
+      },
+      "webp_sha256": "f8a44ab8ebeb746956a77047b0137c5f51e116d5616c4c62956db4d5e00f9acb"
+    },
+    {
+      "file": "12-r05-1080-A4-stock.webp",
+      "run": "candidate-1080",
+      "original": {
+        "frame": {
+          "file": "03994-Veyr.A4.02_spawn.png",
+          "group": "A4",
+          "hits": 52,
+          "hp": 106.0,
+          "player": "(-16.0836, -1.099, -79.18598)",
+          "render": [
+            1920,
+            1080
+          ],
+          "scale": 1.0,
+          "t": 3994,
+          "window": [
+            1920,
+            1080
+          ],
+          "zoom": 16.7999992370605
+        },
+        "sha256": "031191f9107f009103820542943515a2a26bbf2abf6669912e98cd5e75a58994"
+      },
+      "webp_sha256": "b0c20a18b3266130b63da8365992fbb76711c760a51972951237d39df8d22c1a"
+    }
+  ]
+}

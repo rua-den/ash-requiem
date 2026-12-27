@@ -20,6 +20,7 @@ func _run() -> void:
 	}
 	var scoped := true
 	var unchanged_non_g := 0
+	var caster_exception: Array[String] = []
 	for map_id: int in [1, 2]:
 		var selected: Array[String] = []
 		var authored_g: Array[String] = []
@@ -29,6 +30,10 @@ func _run() -> void:
 				if actor.kind == "G":
 					authored_g.append(actor.id)
 					scoped = scoped and key == Field.WATCH
+				elif actor.id in ["Veyr.A1.01", "Veyr.A2.03"]:
+					# R05 narrowly approved C pilot, independently covered in its own smoke.
+					scoped = scoped and actor.kind == "C" and key == Field.CASTER_PILOT
+					caster_exception.append(actor.id)
 				else:
 					scoped = scoped and key == actor.kind
 					unchanged_non_g += int(key == actor.kind)
@@ -36,7 +41,7 @@ func _run() -> void:
 					selected.append(actor.id)
 		_check(selected == expected_ids[map_id] and authored_g == expected_ids[map_id],
 			"map %d exact authored watch IDs (%d), no non-G replacement" % [map_id, selected.size()])
-	_check(scoped and unchanged_non_g > 0, "all authored non-G scene keys unchanged")
+	_check(scoped and unchanged_non_g > 0 and caster_exception == ["Veyr.A1.01", "Veyr.A2.03"], "every authored non-G scene unchanged except exactly two approved C pilot IDs")
 	_check(Field.scene_key("future_group", "G") == "G"
 		and Field.scene_key("B2", "S") == "S" and Field.scene_key("K", "C") == "C"
 		and Field.scene_key("05c", "A") == "A" and Field.scene_key("04c", "H") == "H"

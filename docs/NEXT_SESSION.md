@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Cập nhật Dot R05 · 27/12/2026 13:40 ICT
+
+[Ledger R05](campaign/endgame-r01/DOT_QUALITY_R05.md): hai caster xương gốc Veyr A1.01/A2.03 thu nhỏ đầu riêng .62, giữ rig/gậy/phân vai và hai look cũ, không đổi màu/human/combat. Native 720/1080 before/after thực tế cùng cover/dodge/hit; [hình và raw](campaign/endgame-r01/evidence/oc06-ash-caster-r05/README.md) và [independent exact a4d4111b 15/15 + Lab20/20](campaign/endgame-r01/evidence/quality-final-a4d4111b/README.md). [Official R04 246/246](campaign/endgame-r01/evidence/ci-179b93f-r04/README.md) đã kiểm chứng đúng cây nguồn; official R05 247-case gate riêng pending tại mốc này. Main vẫn 1a4c18a, PR106 draft. Original17/19 broad; OC06 HOLD và OC15 PARTIAL, không suy diễn owner visual acceptance, không sửa/lách loam hoặc merge. Chỉ sau mốc public R05 mới đề xuất batch nhỏ năm caster còn lại dùng đúng .62 và cân nhắc một pilot A xương theo review Advisor; không mở rộng hệ thống.
+
 ## Cập nhật Dot R04 · 27/12/2026 13:11 ICT
 
 [Ledger R04](campaign/endgame-r01/DOT_QUALITY_R04.md): hoàn chỉnh visual Watch sword đúng 28/28 G thật thuộc 17 nhóm, A720+B/K1080 actual union45/45 actors, real Retry+reopen; IV optional quench reject tray trước mandatory scarred anvil với 3/3 actual optional/direct/cold, prior saves và final IV bytes không đổi. [Final exact independent runtime d23 15/15 + Lab20/20](campaign/endgame-r01/evidence/quality-final-d23f6ad/README.md), [R03 official 244/244](campaign/endgame-r01/evidence/ci-87c7f44-r03/README.md); R04 official gate riêng. Original17/19, no owner visual acceptance. R05 chỉ đề xuất read-only caster native role pilot, không thay combat/shared Lab/loam. Không merge trước visual decision và exact required check.

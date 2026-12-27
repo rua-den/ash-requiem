@@ -1,0 +1,2244 @@
+{
+  "revision": "a4d4111b32dc4cfdfb4ad605e4b021cecca06874",
+  "git_tree": "0bae1a8c742c7d2f629d322dfc63899f3ec1b131",
+  "reviewed_visual_source": "5c4201b3778b0d95e73c755f7eaf0e159baed89c",
+  "R04_baseline": "179b93fefa884c62cfad928554fde886a99de72e",
+  "raw_receipt_sha256": "ec22653d11a704d313101eb3199da76e5079a548ed219f7c16bbdb3638aa1871",
+  "result": "FINAL_VERIFIED",
+  "native_game_steps": 15,
+  "all_15_logs_verified": true,
+  "predecessor_comparisons": 75,
+  "all_6_capsule_and_11_original_derived_inputs_verified": true,
+  "manifest_sha256": "2257a133d8ef61e36a7ead5538ac6e33e1c8dae029a939d4784e5074789a07d0",
+  "bundle_pins": {
+    "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip": "e21ac94fc169bd98f43f371ce34bc618a88caa70c51e41ecea9853780ab17192",
+    "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip": "e6a142a3a36c1dcf1a7da9230e45819b7f01989deb0e724427ed973d4be1d0ac",
+    "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip": "2e033338e749c00b7795d3cdcd04127b2c51daa719b481fd1b8f426d0190845c",
+    "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip": "1fd2828de113e3186ed73adfda4cfd74d0d4a849c10e5dfde884b3d2335e153a",
+    "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip": "8ecec70d194888517de99ba5190dc4b6eefc1e6d522e590bf4f08da37884ab51",
+    "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip": "9e5a34a91947d84bd513b1001e69419020312c3a2549071d70f6c8924d9cc469"
+  },
+  "original_and_derived_driver_pins": {
+    "menu_probe.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088",
+      "actual_derived_sha256": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088"
+    },
+    "iv_v_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "f1783199f2aef6ba3bab6932bf993280fd995fd6d6a44d896001bd71fbea4b14",
+      "actual_derived_sha256": "d638dc8692da42e60b5b1255d2cd1855d5fe3e341b9d415ccaeedcb445089d3b"
+    },
+    "bragor_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip",
+      "original_sha256": "bf73055f687a26cd14830b22321b40675c3e1c44736daa96f7f06c28a1343be9",
+      "actual_derived_sha256": "64bb27930796c925aed328d6e705a34c24c3ab1b99b38d09f1fb03d7a21e3d12"
+    },
+    "v_vi_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip",
+      "original_sha256": "c918b420abfcdf30e07e15e945862dbaa6618d3972eabc5f4e11a76a536c0232",
+      "actual_derived_sha256": "33d0e891ab6e9401abf052b669cefbad977ec1f2add51a451e852f5836320a62"
+    },
+    "vi_vii_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip",
+      "original_sha256": "88e60331af62ef4e6f2bbd252494888c17d97482288674e3d6e0589ed5fb7c92",
+      "actual_derived_sha256": "805ce06597c541949bcbe4ce7883d2c03cf2ac26804cc4520485be66e3e1a58f"
+    },
+    "vii_viii_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "original_sha256": "fb44813d3e8409797f6652fc42d121712960001415df89e0ec0accfd41fe6c19",
+      "actual_derived_sha256": "881edc830454309080836578260864d546e3c0c9bfce2a3650bd9ad500e89596"
+    },
+    "azrakar_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip",
+      "original_sha256": "b711303cf2794b9ff62df4d40da51518f41dd1930f39d6c8c0fea365879e4762",
+      "actual_derived_sha256": "28282dc95f39805fe5f91be9f710cfd956cb16a78be9c5f92c2bf137ef693ef6"
+    },
+    "viii_throne_handoff.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "36c31f6faf8084e49dfc251daf9dbd4f5c8ce7ee4e9815034e773915986bd30c",
+      "actual_derived_sha256": "b17282f161dad88fee5a47c0d6c13b87f1a9c9418d88e1ab3354ba49994e8d70"
+    },
+    "throne_strict_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip",
+      "original_sha256": "f3e9bc94b54923183f25ca4854c195a4a4cb4d3e39d56bddd7b4b41ec46114b1",
+      "actual_derived_sha256": "8592fb1be036f2540700e1fb830c2ade452df8f521e46e42b9cd183d9cb67aed"
+    },
+    "throne_journey.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "df709d9f087eea627422a93fc379cd1d8df909a00e482ed7da2aaf33bdd33d58",
+      "actual_derived_sha256": "473318583a386e37c5f6eb7d42da51ec63cb66c1770c46c63d28e43c0e5b6e7b"
+    },
+    "throne_flow.gd": {
+      "capsule": "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip",
+      "original_sha256": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93",
+      "actual_derived_sha256": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93"
+    }
+  },
+  "tracked_driver_sha256": {
+    "run_frozen.py": "b52feee639db77ba3cd96b942a2dea8ef749f6405a494af6cc3c6d6bc97d5963",
+    "frozen_chain.json": "2257a133d8ef61e36a7ead5538ac6e33e1c8dae029a939d4784e5074789a07d0",
+    "veyr_from_zero.gd": "1fe6a36db47655aa5e70bfd892b161274400e0ac8eeda942474ebc3c1db9d952",
+    "chain_guard.gd": "27e981ff808aec9faa29e26030a5932ccc2fa99460b731a4bb7672c16e9b96c1",
+    "garden_after_veyr.gd": "1625a887ae77ea74ef33d2b1eccb38dc066bc841007fe9d51b91ca4d2647fbf2",
+    "morthis_after_garden.gd": "75abfb327b0cc3cbeb79cc6de8d4e0f6ed79d5bef08f6201f93b46166fbaf86e",
+    "part1_complete_cold.gd": "6c57b5e6f72c156353211b9377cd2349728e36b27b46c727be5b7bd638d56ac3"
+  },
+  "tracked_files": 3108,
+  "regenerated_import_metadata": [
+    "game/characters/models/third_party/kaykit_adventurers/Knight.glb.import",
+    "game/characters/models/third_party/kaykit_adventurers/Knight_knight_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb.import",
+    "game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior_skeleton_texture.png.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Axe.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Blade.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Large_A.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Small_A.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf.import",
+    "game/characters/models/third_party/kaykit_skeletons/props/skeleton_texture.png.import",
+    "game/characters/models/third_party/quaternius_superhero/Superhero_Male_FullBody.gltf.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Eye_Brown.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Hair_1_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Dark.png.import",
+    "game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Normal.png.import",
+    "game/characters/models/third_party/quaternius_superhero/UAL1_Standard.glb.import",
+    "game/characters/models/third_party/quaternius_superhero_female/Superhero_Female_FullBody.gltf.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Eye_Brown.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Dark_BaseColor.png.import",
+    "game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Normal.png.import",
+    "game/ui/art/ash_menu_background.webp.import",
+    "game/ui/branding/ash_requiem_icon.png.import",
+    "game/ui/skill_tree/art/edge.png.import",
+    "game/ui/skill_tree/art/pyre.png.import",
+    "game/ui/skill_tree/art/vigil.png.import"
+  ],
+  "final_slot_sha256": {
+    "veyr_r03.cfg": "82e7c9a2e8992f491962e269234d6687230a7ccdb16dcdb93ecc3f9880c47956",
+    "garden_r01.cfg": "f623c55a1ebe369912270a78f1eccaf85878eabcb402a05df95f77b3fab339c9",
+    "morthis_r01.cfg": "a2f640f989fef258ab731834c476d59802d5c37caad28eb308fd42e6738784f7",
+    "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+    "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+    "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+    "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+    "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+    "throne_r01.cfg": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+  },
+  "cold_slots_unchanged": 9,
+  "wall_game_s": 255.345,
+  "import_s": 28.921,
+  "campaign_plate_imports": 34,
+  "optional_source_notices": [
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Hair_1_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Eye_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Roughness.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_Normal.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Eye_Normal_png.png'.",
+    "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Roughness.png'."
+  ],
+  "logs": [
+    {
+      "region": "I",
+      "log": "I-fresh.log",
+      "sha256": "afd48253671be6341d2cb1b875d5afe71ebf39c4e765989c9edd8d994f56e119",
+      "wall_s": 39.848
+    },
+    {
+      "region": "I",
+      "log": "I-cold.log",
+      "sha256": "3167388e5d6d3b2d263edd77aa12603e4cfe02ec8df62fe2f586a2440d0c6bfa",
+      "wall_s": 3.324
+    },
+    {
+      "region": "II",
+      "log": "II.log",
+      "sha256": "9bcb50ba2684aa5f1cd52a4f5dd911e44b1532c31b8a3d5dc25f745e5ac0f439",
+      "wall_s": 53.511
+    },
+    {
+      "region": "III",
+      "log": "III.log",
+      "sha256": "85c8e8a329e6e3e2c35c0409a7f30cf41762123c1e457518dc6f0e6fed3be245",
+      "wall_s": 51.546
+    },
+    {
+      "region": "IV",
+      "log": "IV.log",
+      "sha256": "51253fc631a91a816102413287b45e0a12fa5ec689d8c6adc45e243056cd44f8",
+      "wall_s": 18.709
+    },
+    {
+      "region": "V",
+      "log": "V.log",
+      "sha256": "8af3ffa4e579666be4557e592fc363b9331dbe30035d1cf4abb2c65dabed4923",
+      "wall_s": 12.624
+    },
+    {
+      "region": "VI",
+      "log": "VI.log",
+      "sha256": "e09191bfd5cea3835cfac5fc53dddf4ab2404fa163b1356f1f26455d2ca88ea2",
+      "wall_s": 16.134
+    },
+    {
+      "region": "VII",
+      "log": "VII.log",
+      "sha256": "080126db6dfc1f501eb70bdebed17f7c974fe6e25bb0d70573c59ec608baa6fc",
+      "wall_s": 12.976
+    },
+    {
+      "region": "VIII",
+      "log": "VIII-surrender.log",
+      "sha256": "f3e002a53e4452e25943c5f81f3cf359b5682180a5d1bfa322930976485783db",
+      "wall_s": 10.064
+    },
+    {
+      "region": "VIII",
+      "log": "VIII-rescue-to-throne.log",
+      "sha256": "7d31af1556e5aa7e33ed29ca2a42f1545f3d7699b13c9d2d600c88ce114513d6",
+      "wall_s": 10.684
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-live-wings.log",
+      "sha256": "3c43cbf5c4352a0c65d5f83f8112b1c0c7a2bd31a5a5620d910f52bc97285d45",
+      "wall_s": 6.893
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-crown-cold.log",
+      "sha256": "2a777e89b844d1f594c245b2dd5114b79369e1a2c7e18baf030e4ad248557f90",
+      "wall_s": 7.536
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-order.log",
+      "sha256": "96b8dceec401b379dcf3859bc7d2efeada303b5fa6fd1d7c0307d1b688d002f2",
+      "wall_s": 5.085
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-epilogue.log",
+      "sha256": "43aad5ea536cc8fae055e0dffc24f87538322a886ea463f92f712c246139d681",
+      "wall_s": 3.581
+    },
+    {
+      "region": "Throne",
+      "log": "Throne-complete-cold.log",
+      "sha256": "8071e7a8c9a8ac6a33062bde2d3991e57f1dfd7b72cb4ed58b475140ffae9315",
+      "wall_s": 2.83
+    }
+  ],
+  "early_native_report_sha256_only": {
+    "garden.json": "219b3da4d6c9f8a113655c023b6ef4f9a1dbb6e55026de1b01bc952bea086f75",
+    "morthis.json": "7a8e867833fba849d13ce8e32bfbb34f74af23b7139e012d08ba62c4cc5d3117"
+  },
+  "telemetry_session_files": 21,
+  "telemetry_files": {
+    "godot/app_userdata/ASH REQUIEM/playtest_logs/session_2026-12-27_13-30-56.jsonl": {
+      "sha256": "e866002affce5d2c1daa452bc0272a86380652093200ebc8975408771cfca27e",
+      "events": 1400
+    },
+    "godot/app_userdata/ASH REQUIEM/playtest_logs/session_2026-12-27_13-31-17_2.jsonl": {
+      "sha256": "004a9d675c7c6a2ccd1fea9ae216f04a9ea005f75c1be6f06d471e0bb63a94d6",
+      "events": 1091
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-33-25.jsonl": {
+      "sha256": "e732e9217a9c1c455df9cb6f219d20fd8fa8317d39f55c35c7f033797d7e2635",
+      "events": 342
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-33-33_2.jsonl": {
+      "sha256": "2a32e0e04735217b78b214eb4cb467a038b4dd8f5c53fb80eefa763c3e351594",
+      "events": 217
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-33-39_3.jsonl": {
+      "sha256": "a07de50c13f50e29d5619e9359a8a6a12a1f2f9bbe5b82405f98a9308aa11da7",
+      "events": 6
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-33-44.jsonl": {
+      "sha256": "e7064a1cee440c12b3fe90af4cc871b6f5560a10f54c443f0a438ee46d1801d5",
+      "events": 1697
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-33-52_2.jsonl": {
+      "sha256": "15400a81ebdad3685f6ffdbde6aedd437dd5bf09cbce55dab56004c1f1729df4",
+      "events": 6
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-33-56.jsonl": {
+      "sha256": "81dae3437211e5a65687e4b1f999afd5839f0066192bab3a28aa5345cc3337f1",
+      "events": 499
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-08_2.jsonl": {
+      "sha256": "c531f5b3d620d47072b3bc325f20f5e7fe54665c19d2dfd26f716f18dc5e7727",
+      "events": 6
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-13.jsonl": {
+      "sha256": "0f9017109ad2a46a818a20aa8d615290c29eb41b5a9c3d7d91745e0da25ad2cc",
+      "events": 342
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-21_2.jsonl": {
+      "sha256": "d194b7a6881ac1a475d08cc45df1a5dab8fb7623069936eaf77397588bebae50",
+      "events": 6
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-26.jsonl": {
+      "sha256": "77c939d92ed041181be86079c4debc085a6b1f4c4fe19eb4b1f58edf1a32d3f0",
+      "events": 263
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-35.jsonl": {
+      "sha256": "88cb77a7fe70502f214e1981b562ff72521e012c5d77378b3c8f90329f05a587",
+      "events": 127
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-42_2.jsonl": {
+      "sha256": "a640f52c4ec673f2cce92fc7654b4ad5ad13b3ac2b27cb6dbcf20d7b79ab4c9d",
+      "events": 6
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-46.jsonl": {
+      "sha256": "41ea7ab23ed35d7025c6cd24e4c9c54956f6137f2c2cbfb478b41a0a5fae8479",
+      "events": 92
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-34-53.jsonl": {
+      "sha256": "d2e0a1953d10e928a1299f6b6bfeea07c7ed7954826d1a224c2b737fd03ef1a8",
+      "events": 100
+    },
+    "godot/app_userdata/ASH REQUIEM/qa_playtests/session_2026-12-27_13-35-00.jsonl": {
+      "sha256": "38f3fc6994fcd0f42dfab7bf08d37dd8dae6e738486e9bc872c0ed797bbffd50",
+      "events": 44
+    },
+    "part1-harness/playtest_logs/session_2026-12-27_13-31-42.jsonl": {
+      "sha256": "e4eecf7d51099ea3c1286ad30ab4cd54cae2f979a92872b347a5f69ee3059a41",
+      "events": 661
+    },
+    "part1-harness/playtest_logs/session_2026-12-27_13-32-03_2.jsonl": {
+      "sha256": "b06a09dac164172363a6c84efd539c955cf7a35cc0b815272d91d83c5579a9ba",
+      "events": 935
+    },
+    "part1-harness/playtest_logs/session_2026-12-27_13-32-34.jsonl": {
+      "sha256": "56b373f927e15fd8712f14d83869853d641c6a5c46cb185d098196b54323f0ae",
+      "events": 1671
+    },
+    "part1-harness/playtest_logs/session_2026-12-27_13-33-20_2.jsonl": {
+      "sha256": "bf00a509e154ec9414319ee894abdd7bb5272f9527ea73af36e79a3fc0ab285a",
+      "events": 6
+    }
+  },
+  "telemetry_events": {
+    "session_start": 21,
+    "player_state": 1291,
+    "aerial": 21,
+    "key": 3690,
+    "sample": 1012,
+    "grunt_spawn": 130,
+    "group_start": 41,
+    "wave_start": 52,
+    "grunt_state": 1111,
+    "input_decision": 846,
+    "hit_dealt": 644,
+    "group_clear": 41,
+    "grunt_killed": 114,
+    "soul_dropped": 105,
+    "style_rank": 87,
+    "soul_expired": 40,
+    "player_damaged": 69,
+    "absorb_start": 38,
+    "soul_absorbed": 49,
+    "checkpoint": 30,
+    "issen": 8,
+    "interact": 8,
+    "run_end": 21,
+    "session_end": 21,
+    "model_load": 11,
+    "player_died": 1,
+    "pause": 7,
+    "resume": 7,
+    "grunt_self_burst": 1
+  },
+  "lab": {
+    "revision": "a4d4111b32dc4cfdfb4ad605e4b021cecca06874",
+    "tree": "0bae1a8c742c7d2f629d322dfc63899f3ec1b131",
+    "baseline": "486cc3d3004e2c3cf380a8ef5c2995e8b00ef0e3",
+    "baseline_record_sha256": "f39d0d6b75fda3316254dccc317c8ec6920824c3727d576972af288a84bd9c3d",
+    "candidate_sha256": "c7d75187266911707d557a5915f6b1261d519f847da595ee584256849af9adaa",
+    "field_names": [
+      "outcome",
+      "ticks",
+      "wave_s",
+      "kills",
+      "hits_taken",
+      "damage_taken",
+      "damage_by_attack",
+      "defence",
+      "attack_outcomes",
+      "issen",
+      "player_falls",
+      "health_end",
+      "max_combo",
+      "points_final",
+      "scoring_events",
+      "gained_by_move",
+      "cinders",
+      "souls_absorbed",
+      "actions",
+      "presses"
+    ],
+    "fields": 20,
+    "matches": 20,
+    "differences": {},
+    "outcome": "VICTORY",
+    "ticks": 9122,
+    "wave_s": [
+      35.4,
+      63.3,
+      52.8
+    ],
+    "kills": 40,
+    "hits_taken": 4,
+    "health_end": 117.0,
+    "points_final": 1147.2,
+    "cinders": 51,
+    "souls_absorbed": 39,
+    "script_errors": 0,
+    "shutdown_error_lines": 0,
+    "isolation": {
+      "blocked_real_writes": 0,
+      "real_records_exists": false,
+      "real_skills_exists": false,
+      "repo_log": "",
+      "user_data_dir": "/tmp/ash_lab_bot_dl1dpelh/katana_varied_1/godot/app_userdata/ASH REQUIEM",
+      "wrote_records": true,
+      "wrote_skills": true
+    }
+  },
+  "independent_caster_source_review": {
+    "changed_paths": [
+      "docs/campaign/endgame-r01/DOT_QUALITY_R05.md",
+      "game/campaign/veyr/art/ash_caster.gd",
+      "game/campaign/veyr/art/ash_caster.gd.uid",
+      "game/campaign/veyr/art/ash_caster.tscn",
+      "game/campaign/veyr/encounter_field.gd",
+      "tests/playtest/veyr_ash_caster_smoke.gd",
+      "tests/playtest/veyr_ash_caster_smoke.gd.uid",
+      "tests/playtest/veyr_ash_watch_smoke.gd"
+    ],
+    "selected_ids": [
+      "Veyr.A1.01",
+      "Veyr.A2.03"
+    ],
+    "stock_ids": [
+      "Veyr.A4.02",
+      "Veyr.05a.01",
+      "Veyr.05c.03",
+      "Veyr.05e.02",
+      "Veyr.K.03"
+    ],
+    "source_blob_sha256": {
+      "game/campaign/veyr/art/ash_caster.gd": "7f5cecaa9b4969c869efcee34fe7d148d7a0081824c159182cdaa9546655d8ec",
+      "game/campaign/veyr/art/ash_caster.gd.uid": "5d1aa2b76d6d28f204e935cbc5a7b50070abbf8b9df9f4fd061f15ecfb3d8a18",
+      "game/campaign/veyr/art/ash_caster.tscn": "e5dde0f7dd24ddf44558d8b958796d03bc075985fa2751ad2bb07aa79c7cc07e",
+      "game/campaign/veyr/encounter_field.gd": "82eb595db30bb8fd285f896e927f3c293e599e2be79b74e9e00cef1986ea8d87",
+      "tests/playtest/veyr_ash_caster_smoke.gd": "5185c1a0c23a5510e834d5675a2d0dc7ca8a7ef603c607e9a2cd40097fbb6181",
+      "tests/playtest/veyr_ash_caster_smoke.gd.uid": "e6c1fe34b3244697a5b255a515d47472ba787b2d0b3ab7ccf8a7f427df456d7c",
+      "tests/playtest/veyr_ash_watch_smoke.gd": "0fa9bbd8c8cf01dc562e4ab8d55541c52e4dd4cb0d3139d84ffe4210a2a43584"
+    },
+    "game_and_tests_exact_equal_visual_candidate": true,
+    "observer_sha256": "feab0155c89149199620125c1da94c529169f96d4d3a3a7715808adb34b8f4dd",
+    "focused_smokes": {
+      "veyr_ash_caster_smoke.log": "2ed125ab28b9098a5600c4488e079fb7099284e93e2113102c71caa0074332fb",
+      "veyr_ash_watch_smoke.log": "5092a399bd92bf488deb3abef3c96bfbff81d0bf270a8140f880ec16cb51a5de"
+    },
+    "raw_native_reviews": {
+      "baseline-720": {
+        "log_sha256": "936830d18273dc57f5e8750953041b4d723928998eda0ba00ca2c38d5f684f94",
+        "keys_sha256": "5c30a66ec912bdec03cafcee64b0757a6847353562ad371af504eb882ef06b67",
+        "key_edges": 432,
+        "spawn": [
+          {
+            "attempt": 5,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A1",
+            "hp": 30.0,
+            "id": "Veyr.A1.01",
+            "instance": 369954397922,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-17.98147, -2.0, -52.00753)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 207,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2003,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 6,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A2",
+            "hp": 30.0,
+            "id": "Veyr.A2.03",
+            "instance": 369954397922,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-17.51968, -2.0, -63.99644)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 210,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2524,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 8,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A4",
+            "hp": 30.0,
+            "id": "Veyr.A4.02",
+            "instance": 369954397922,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-18.0189, -2.0, -85.99347)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 214,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 4008,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          }
+        ],
+        "casts": [
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 932662219997,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(-0.375872, 0.0, 0.926672)",
+              "ground": -2.0,
+              "id": "Veyr.A1.01",
+              "muzzle": "(-16.8459, -0.9, -51.84531)",
+              "observed": "(-16.8459, -0.9, -51.84531)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-16.8459, -0.9, -51.84531)",
+              "speed": 8.5,
+              "t": 2128
+            },
+            "first_windup_tick": 2074,
+            "first_cue_tick": 2116,
+            "end": {
+              "age": 0.283333333333333,
+              "bolt_id": 932662219997,
+              "hp": 104.0,
+              "id": "Veyr.A1.01",
+              "player": "(-15.61167, -1.099, -46.33714)",
+              "pos": "(-17.69789, -0.9, -49.74484)",
+              "ray_collider": "A1Cover",
+              "result": "cover",
+              "t": 2144
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-17.28787, -1.07814, -51.93557)",
+              "hand_px": "(761.0231, 190.6195)",
+              "hand_to_tip_m": 1.56731796264648,
+              "head_scale": 1.0,
+              "id": "Veyr.A1.01",
+              "key": "Veyr.A1.01_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734320431947708,
+              "t": 2128,
+              "tip": "(-18.04401, -0.843958, -50.58283)",
+              "tip_px": "(695.9525, 198.8344)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1111238907118,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.571065, 0.0, 0.820905)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.54173, -0.9, -61.98556)",
+              "observed": "(-19.54173, -0.9, -61.98556)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.54173, -0.9, -61.98556)",
+              "speed": 8.5,
+              "t": 2772
+            },
+            "first_windup_tick": 2718,
+            "first_cue_tick": 2760,
+            "end": {
+              "age": 2.61666666666666,
+              "bolt_id": 1111238907118,
+              "hp": 110.0,
+              "id": "Veyr.A2.03",
+              "player": "(-17.13407, -1.099, -57.84439)",
+              "pos": "(-6.840286, -0.9, -43.72726)",
+              "ray_collider": "",
+              "result": "dodge",
+              "t": 2928
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.8587, -1.07814, -61.6646)",
+              "hand_px": "(673.8587, 132.7563)",
+              "hand_to_tip_m": 1.56731176376343,
+              "head_scale": 1.0,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734316185116768,
+              "t": 2772,
+              "tip": "(-19.13839, -0.843958, -60.29245)",
+              "tip_px": "(653.7457, 177.342)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1223277155569,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 2,
+              "damage": 14.0,
+              "dir": "(0.601775, 0.0, 0.798665)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.59463, -0.9, -62.88522)",
+              "observed": "(-19.59463, -0.9, -62.88522)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.59463, -0.9, -62.88522)",
+              "speed": 8.5,
+              "t": 3084
+            },
+            "first_windup_tick": 3030,
+            "first_cue_tick": 3072,
+            "end": {
+              "age": 0.566666666666667,
+              "bolt_id": 1223277155569,
+              "hp": 76.0,
+              "id": "Veyr.A2.03",
+              "player": "(-16.41286, -1.099, -58.60548)",
+              "pos": "(-16.6961, -0.9, -59.03833)",
+              "ray_collider": "",
+              "result": "hit",
+              "t": 3117
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.8992, -1.07814, -62.55248)",
+              "hand_px": "(648.7872, 208.5992)",
+              "hand_to_tip_m": 1.56731128692627,
+              "head_scale": 1.0,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_2",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734323039650917,
+              "t": 3084,
+              "tip": "(-19.1274, -0.843958, -61.20863)",
+              "tip_px": "(631.1364, 253.7491)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1530300205663,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.750809, 0.0, 0.66052)",
+              "ground": -2.0,
+              "id": "Veyr.A4.02",
+              "muzzle": "(-18.67862, -0.9, -84.7371)",
+              "observed": "(-18.67862, -0.9, -84.7371)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-18.67862, -0.9, -84.7371)",
+              "speed": 8.5,
+              "t": 4133
+            },
+            "first_windup_tick": 4079,
+            "first_cue_tick": 4121,
+            "end": {
+              "age": 0.0166666666666667,
+              "bolt_id": 1530300205663,
+              "hp": 106.0,
+              "id": "Veyr.A4.02",
+              "player": "(-14.37006, -1.099, -81.63161)",
+              "pos": "(-18.67862, -0.9, -84.7371)",
+              "ray_collider": "A4Cover",
+              "result": "cover",
+              "t": 4133
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-18.90965, -1.07814, -84.34965)",
+              "hand_px": "(582.7961, 192.33)",
+              "hand_to_tip_m": 1.56730592250824,
+              "head_scale": 1.0,
+              "id": "Veyr.A4.02",
+              "key": "Veyr.A4.02_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734307318925858,
+              "t": 4133,
+              "tip": "(-17.8821, -0.843958, -83.18958)",
+              "tip_px": "(578.7067, 239.2294)"
+            }
+          }
+        ],
+        "physical_dodge": [
+          "CASTER_PHYSICAL_DODGE 2808 bolt=1111238907118 ahead=1.83986079692841 aside=0.00024210021365"
+        ],
+        "native_frame_hashes": {
+          "02003-Veyr.A1.01_spawn.png": {
+            "sha256": "87cd6c46cfc15c781ca0db93a684d09ecfac038f981169414503c34910b948a5",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2003
+          },
+          "02074-Veyr.A1.01_windup_1.png": {
+            "sha256": "3eadecf97abb6784a91b7573feec930311b92d3aae272445a8d9dd7b9cd5fd1f",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2074
+          },
+          "02116-Veyr.A1.01_cue_1.png": {
+            "sha256": "aec00c10095a9f76f5bef10685efaade85340b428ac850860aae33922ceb7741",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2116
+          },
+          "02128-Veyr.A1.01_release_1.png": {
+            "sha256": "db128567b7c7a5934b7ae082a866b619f28160b21633e728fc74f01fcaaf69b7",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2128
+          },
+          "02144-Veyr.A1.01_bolt_near_cover.png": {
+            "sha256": "b89a5405e05ee8451c8a47b01273acbaa0d362d6663cbe8cde4605d540825525",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2144
+          },
+          "02145-Veyr.A1.01_bolt_end_cover.png": {
+            "sha256": "57adb2091f35c2480156c716065a568fa33b02bc61e8f84ced4ba9394ca7a48e",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2145
+          },
+          "02225-Veyr.A1.01_accepted_hit.png": {
+            "sha256": "515b507594b2c8f65fb1ef3557719bba72536fdb12179a7036ed0f0acded02b9",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2225
+          },
+          "02524-Veyr.A2.03_spawn.png": {
+            "sha256": "4e88b623c091c0ff9584d0c46c67689e9f9867f43940a6dd7d1dae5fb29c47d2",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2524
+          },
+          "02524-A2_all_roles.png": {
+            "sha256": "4e88b623c091c0ff9584d0c46c67689e9f9867f43940a6dd7d1dae5fb29c47d2",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2524
+          },
+          "02718-Veyr.A2.03_windup_1.png": {
+            "sha256": "f1d9db66cfd3ac8a628d273bd01c7dd9d5fda1819a07bd5125bd8467605851e7",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2718
+          },
+          "02760-Veyr.A2.03_cue_1.png": {
+            "sha256": "2e82fd55d4b0f84ab54055bed5efb0ab7867d418a1bca76d7f4670bd66853ab3",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2760
+          },
+          "02772-Veyr.A2.03_release_1.png": {
+            "sha256": "05ff3ada1274a48e69efe7ecb3fed7b17b58ce73930d289b91615401f8d97694",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2772
+          },
+          "02929-Veyr.A2.03_bolt_end_dodge.png": {
+            "sha256": "0f76df900284e03a2fbad071ae366c3bb10e734fe9cffee39244d5c19528f245",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2929
+          },
+          "03030-Veyr.A2.03_windup_2.png": {
+            "sha256": "1abbd6cd62a6adc775d51bc16848df55a05d871842dab978724b0daf442f513c",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3030
+          },
+          "03072-Veyr.A2.03_cue_2.png": {
+            "sha256": "e3f14f79cdeb1d07b9b10c8481112faea88e74762c46b46a6a15132ec0cb63fa",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3072
+          },
+          "03084-Veyr.A2.03_release_2.png": {
+            "sha256": "bcc5195f8ad39bc753041b06c35d7b202ebbc34870500ba745df2fda955b003a",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3084
+          },
+          "03118-Veyr.A2.03_bolt_end_hit.png": {
+            "sha256": "06312fca520a7980a26e2a8c188557affdb09f016393f138762042d1b7750496",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3118
+          },
+          "03308-Veyr.A2.03_accepted_hit.png": {
+            "sha256": "7dae5e86fc1082ccd7f26bfb2e87736fde8cdfd8418c295a11cabeb9a5734260",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3308
+          },
+          "04008-Veyr.A4.02_spawn.png": {
+            "sha256": "5fc2e07c5e62a614fc1f17431d1a97189b955491449e65d8c80772c36ec3bfd9",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4008
+          },
+          "04079-Veyr.A4.02_windup_1.png": {
+            "sha256": "b529ecb2251eb061a26e793c7705f86f9f6cec12fc253eceb65a278d6dd7d1df",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4079
+          },
+          "04121-Veyr.A4.02_cue_1.png": {
+            "sha256": "ca4b0a13492847ca2342ee301faaef0f15cf7ae75b6240bb0c20fe032affb29b",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4121
+          },
+          "04133-Veyr.A4.02_release_1.png": {
+            "sha256": "7c3a0cdc781d275b20bfd5a48441892e4fa420dff7f3061f8705bb8792973b71",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4133
+          },
+          "04133-Veyr.A4.02_bolt_near_cover.png": {
+            "sha256": "7c3a0cdc781d275b20bfd5a48441892e4fa420dff7f3061f8705bb8792973b71",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4133
+          },
+          "04297-Veyr.A4.02_accepted_hit.png": {
+            "sha256": "aecc5c1ce1f2c806f80073b352c9e790622a302a2325cdfa67a49265e8ab02b7",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4297
+          },
+          "04334-A4_clear.png": {
+            "sha256": "a24981a5b75f6ce2d753ece740f5693eeb3e98ffbc7d076a81d44f3cb5ef6ade",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4334
+          }
+        },
+        "completion": "CASTER_DONE t=4334 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=59 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=179.717315289658 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 369954397922, \"Veyr.A2.03_6\": 369954397922, \"Veyr.A4.02_8\": 369954397922 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":932662219997,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69789, -0.9, -49.74484)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2144},{\"age\":2.61666666666666,\"bolt_id\":1111238907118,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.13407, -1.099, -57.84439)\",\"pos\":\"(-6.840286, -0.9, -43.72726)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2928},{\"age\":0.566666666666667,\"bolt_id\":1223277155569,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.41286, -1.099, -58.60548)\",\"pos\":\"(-16.6961, -0.9, -59.03833)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0166666666666667,\"bolt_id\":1530300205663,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.37006, -1.099, -81.63161)\",\"pos\":\"(-18.67862, -0.9, -84.7371)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4133}] keys={ 4194309: 3, 68: 25, 87: 30, 74: 80, 65: 37, 75: 6, 83: 19, 76: 7, 67: 7, 70: 2 }"
+      },
+      "candidate-720": {
+        "log_sha256": "7dd1ed6e1f9c8958a674a1891b4e8934f8205e42c58da2aca649a76a99401e05",
+        "keys_sha256": "69d1496616e03c2c34ae43af300f27ab2aebd6463c192dd33c206044182e64ce",
+        "key_edges": 422,
+        "spawn": [
+          {
+            "attempt": 5,
+            "eye": "(0.8, 0.65, 1.0, 1.0)",
+            "g": "A1",
+            "hp": 30.0,
+            "id": "Veyr.A1.01",
+            "instance": 903855740143,
+            "look": 0,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-18.0, -2.0, -52.0)",
+            "rig": "kaykit",
+            "scale": 0.62,
+            "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+            "stable": 207,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2003,
+            "tint": "(0.5, 0.45, 0.65, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 6,
+            "eye": "(0.8, 0.65, 1.0, 1.0)",
+            "g": "A2",
+            "hp": 30.0,
+            "id": "Veyr.A2.03",
+            "instance": 903855740143,
+            "look": 0,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-17.51964, -2.0, -63.9962)",
+            "rig": "kaykit",
+            "scale": 0.62,
+            "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+            "stable": 210,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2526,
+            "tint": "(0.5, 0.45, 0.65, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 8,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A4",
+            "hp": 30.0,
+            "id": "Veyr.A4.02",
+            "instance": 369937620705,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-18.01927, -2.0, -85.99466)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 214,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 3994,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          }
+        ],
+        "casts": [
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 936403539180,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(-0.375793, 0.0, 0.926704)",
+              "ground": -2.0,
+              "id": "Veyr.A1.01",
+              "muzzle": "(-16.84602, -0.9, -51.84571)",
+              "observed": "(-16.84602, -0.9, -51.84571)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-16.84602, -0.9, -51.84571)",
+              "speed": 8.5,
+              "t": 2129
+            },
+            "first_windup_tick": 2075,
+            "first_cue_tick": 2117,
+            "end": {
+              "age": 0.283333333333333,
+              "bolt_id": 936403539180,
+              "hp": 104.0,
+              "id": "Veyr.A1.01",
+              "player": "(-15.61167, -1.099, -46.33714)",
+              "pos": "(-17.69783, -0.9, -49.74518)",
+              "ray_collider": "A1Cover",
+              "result": "cover",
+              "t": 2145
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-17.288, -1.07814, -51.93593)",
+              "hand_px": "(761.0303, 190.6076)",
+              "hand_to_tip_m": 1.56731784343719,
+              "head_scale": 0.62,
+              "id": "Veyr.A1.01",
+              "key": "Veyr.A1.01_release_1",
+              "look": 0,
+              "nearest_rigid_vertex_m": 0.0734320431947708,
+              "t": 2129,
+              "tip": "(-18.04402, -0.843958, -50.58313)",
+              "tip_px": "(695.9614, 198.8269)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1115550651771,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.583088, 0.0, 0.812409)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.54172, -0.9, -61.93722)",
+              "observed": "(-19.54172, -0.9, -61.93722)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.54172, -0.9, -61.93722)",
+              "speed": 8.5,
+              "t": 2775
+            },
+            "first_windup_tick": 2721,
+            "first_cue_tick": 2763,
+            "end": {
+              "age": 2.61666666666666,
+              "bolt_id": 1115550651771,
+              "hp": 110.0,
+              "id": "Veyr.A2.03",
+              "player": "(-17.03238, -1.099, -57.82953)",
+              "pos": "(-6.572874, -0.9, -43.86818)",
+              "ray_collider": "",
+              "result": "dodge",
+              "t": 2931
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.85393, -1.07814, -61.61163)",
+              "hand_px": "(669.6924, 131.3264)",
+              "hand_to_tip_m": 1.5673143863678,
+              "head_scale": 0.62,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_1",
+              "look": 0,
+              "nearest_rigid_vertex_m": 0.0734316110610962,
+              "t": 2775,
+              "tip": "(-19.1135, -0.843958, -60.25023)",
+              "tip_px": "(650.5322, 176.1399)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1227018474935,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 2,
+              "damage": 14.0,
+              "dir": "(0.569843, 0.0, 0.821754)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.623, -0.9, -63.01372)",
+              "observed": "(-19.623, -0.9, -63.01372)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.623, -0.9, -63.01372)",
+              "speed": 8.5,
+              "t": 3087
+            },
+            "first_windup_tick": 3033,
+            "first_cue_tick": 3075,
+            "end": {
+              "age": 0.516666666666667,
+              "bolt_id": 1227018474935,
+              "hp": 76.0,
+              "id": "Veyr.A2.03",
+              "player": "(-16.88498, -1.099, -59.05804)",
+              "pos": "(-17.12041, -0.9, -59.40479)",
+              "ray_collider": "",
+              "result": "hit",
+              "t": 3117
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.94044, -1.07814, -62.69323)",
+              "hand_px": "(657.8539, 204.1288)",
+              "hand_to_tip_m": 1.56731224060059,
+              "head_scale": 0.62,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_2",
+              "look": 0,
+              "nearest_rigid_vertex_m": 0.0734321027994156,
+              "t": 3087,
+              "tip": "(-19.22219, -0.843958, -61.32001)",
+              "tip_px": "(637.6448, 248.6908)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1535400482184,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.742387, 0.0, 0.669972)",
+              "ground": -2.0,
+              "id": "Veyr.A4.02",
+              "muzzle": "(-18.71049, -0.9, -84.77367)",
+              "observed": "(-18.71049, -0.9, -84.77367)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-18.71049, -0.9, -84.77367)",
+              "speed": 8.5,
+              "t": 4119
+            },
+            "first_windup_tick": 4065,
+            "first_cue_tick": 4107,
+            "end": {
+              "age": 0.0333333333333333,
+              "bolt_id": 1535400482184,
+              "hp": 106.0,
+              "id": "Veyr.A4.02",
+              "player": "(-14.49492, -1.099, -81.57425)",
+              "pos": "(-18.60532, -0.9, -84.67876)",
+              "ray_collider": "A4Cover",
+              "result": "cover",
+              "t": 4120
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-18.9464, -1.07814, -84.38918)",
+              "hand_px": "(589.1729, 190.826)",
+              "hand_to_tip_m": 1.56732308864594,
+              "head_scale": 1.0,
+              "id": "Veyr.A4.02",
+              "key": "Veyr.A4.02_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734337121248245,
+              "t": 4119,
+              "tip": "(-17.93362, -0.843958, -83.21617)",
+              "tip_px": "(584.2289, 237.6808)"
+            }
+          }
+        ],
+        "physical_dodge": [
+          "CASTER_PHYSICAL_DODGE 2811 bolt=1115550651771 ahead=1.87125825881958 aside=0.00016001622134"
+        ],
+        "native_frame_hashes": {
+          "02003-Veyr.A1.01_spawn.png": {
+            "sha256": "de20a579430642f7f360119ae00cc60fd8030cbab8d9b515330815b8edf2fda0",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2003
+          },
+          "02075-Veyr.A1.01_windup_1.png": {
+            "sha256": "e4ca8d9ea07beb3a9ec1a4944a539c1a313a24a94c7a1d246ef0b84ca6a40778",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2075
+          },
+          "02117-Veyr.A1.01_cue_1.png": {
+            "sha256": "e6c8d5cd2ba431eefb7decca0856f6a1af550f43c3439571533f848fa579eb04",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2117
+          },
+          "02129-Veyr.A1.01_release_1.png": {
+            "sha256": "c9c1a8c6efbe0deeccc20f9fbfae4e307201e19cf132022a190bd91849d13fd7",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2129
+          },
+          "02145-Veyr.A1.01_bolt_near_cover.png": {
+            "sha256": "dffd5f18fbb7f8c783488042766aa0d227d7ad9703cb9c4ac9ae35c0791ef86b",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2145
+          },
+          "02146-Veyr.A1.01_bolt_end_cover.png": {
+            "sha256": "2ddce2176294f4da6d5b285b7112101af91c415eee5acdcfef1d08a133f97f75",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2146
+          },
+          "02225-Veyr.A1.01_accepted_hit.png": {
+            "sha256": "7c98ea5d2a9faa221018a8c50042d2f5843515501a967dde74275efb2ac1bdeb",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2225
+          },
+          "02526-Veyr.A2.03_spawn.png": {
+            "sha256": "e8ec82922a1393b444ce9113310bfd66ceee4fb3f53b26afc3f07a1708d6a115",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2526
+          },
+          "02526-A2_all_roles.png": {
+            "sha256": "e8ec82922a1393b444ce9113310bfd66ceee4fb3f53b26afc3f07a1708d6a115",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2526
+          },
+          "02721-Veyr.A2.03_windup_1.png": {
+            "sha256": "6b8a9168891bc50c802622fc9999313a59f19d5aa53e0cc187bc6e8caf59e882",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2721
+          },
+          "02763-Veyr.A2.03_cue_1.png": {
+            "sha256": "451ea9e25da7c121a8a6208dd873da4f4f0fb5f296a92dd861b41c64e59a9e32",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2763
+          },
+          "02775-Veyr.A2.03_release_1.png": {
+            "sha256": "628b303206ceb79abbb245fbd7281080c04e6beba42bb37c6980575937e42a48",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2775
+          },
+          "02932-Veyr.A2.03_bolt_end_dodge.png": {
+            "sha256": "6fbbc3b53a5e935a0a5297d3d812a05d3b4dff51df00bddf2f0c72b45f91b3a9",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 2932
+          },
+          "03033-Veyr.A2.03_windup_2.png": {
+            "sha256": "8f6172b0a85b8eb6cd70d6f7eb1e8615f666097f6e413d3e293cbd7b33661f7b",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3033
+          },
+          "03075-Veyr.A2.03_cue_2.png": {
+            "sha256": "f0c2cb0ceeabf9a90700d2d632b8f89d3f5fbf453736b7cd2019d4ece984e855",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3075
+          },
+          "03087-Veyr.A2.03_release_2.png": {
+            "sha256": "031ffe9b274c59848e68c96c3614dd73cc8dbfd63e4857026dd2e7629aebec4f",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3087
+          },
+          "03118-Veyr.A2.03_bolt_end_hit.png": {
+            "sha256": "a01a1fe8918704e1a86ed3afa15c8f2547f77e2334a5d36ba9f241e3010fb5da",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3118
+          },
+          "03246-Veyr.A2.03_accepted_hit.png": {
+            "sha256": "4e8162ee852a78651edad77683211afd790157f2e4155eb041ccc36f25865810",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3246
+          },
+          "03994-Veyr.A4.02_spawn.png": {
+            "sha256": "36e6fbaeae385ef2fd9c47297bf47e4c5859699e4f630fb344a004a8bd42cec7",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 3994
+          },
+          "04065-Veyr.A4.02_windup_1.png": {
+            "sha256": "16265602363b5ec6a34ff663da2c51409a52f251d637bc88b78681669dcec60a",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4065
+          },
+          "04107-Veyr.A4.02_cue_1.png": {
+            "sha256": "76564bc67b0ad1750dfa5b04c460689d2a4c08836f128c6bdc914ca3f230b3ea",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4107
+          },
+          "04119-Veyr.A4.02_release_1.png": {
+            "sha256": "71b320f12c69061cea0f6bd08af498e240297ef1631d0c061bdb9a11c8408b1d",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4119
+          },
+          "04120-Veyr.A4.02_bolt_near_cover.png": {
+            "sha256": "b0412b026892d67d627b31db2af61145cd4d5f6e155ad084b216df183fece4ff",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4120
+          },
+          "04265-Veyr.A4.02_accepted_hit.png": {
+            "sha256": "142c01d83e18833d54ff6d7271aca782caf67e3ec6244354041ac6838f59363f",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4265
+          },
+          "04302-A4_clear.png": {
+            "sha256": "904d27bae457f50254e2f18c0d7e6c7f9436e3032708f727acd548bb00210c91",
+            "width": 1280,
+            "height": 720,
+            "zoom": 16.5,
+            "tick": 4302
+          }
+        },
+        "completion": "CASTER_DONE t=4302 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=60 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=181.017591780517 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 903855740143, \"Veyr.A2.03_6\": 903855740143, \"Veyr.A4.02_8\": 369937620705 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":936403539180,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69783, -0.9, -49.74518)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2145},{\"age\":2.61666666666666,\"bolt_id\":1115550651771,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.03238, -1.099, -57.82953)\",\"pos\":\"(-6.572874, -0.9, -43.86818)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2931},{\"age\":0.516666666666667,\"bolt_id\":1227018474935,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.88498, -1.099, -59.05804)\",\"pos\":\"(-17.12041, -0.9, -59.40479)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0333333333333333,\"bolt_id\":1535400482184,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.49492, -1.099, -81.57425)\",\"pos\":\"(-18.60532, -0.9, -84.67876)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4120}] keys={ 4194309: 3, 68: 22, 87: 29, 74: 76, 65: 39, 75: 5, 83: 20, 76: 7, 67: 7, 70: 3 }"
+      },
+      "baseline-1080": {
+        "log_sha256": "b82ab774e03a8c0c1b9130492bed86fc81ddeff0b8ca33f66a69a21d80c69adf",
+        "keys_sha256": "5c30a66ec912bdec03cafcee64b0757a6847353562ad371af504eb882ef06b67",
+        "key_edges": 432,
+        "spawn": [
+          {
+            "attempt": 5,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A1",
+            "hp": 30.0,
+            "id": "Veyr.A1.01",
+            "instance": 370055061223,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-17.98147, -2.0, -52.00753)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 207,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2003,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 6,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A2",
+            "hp": 30.0,
+            "id": "Veyr.A2.03",
+            "instance": 370055061223,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-17.51968, -2.0, -63.99644)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 210,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2524,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 8,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A4",
+            "hp": 30.0,
+            "id": "Veyr.A4.02",
+            "instance": 370055061223,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-18.0189, -2.0, -85.99347)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 214,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 4008,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          }
+        ],
+        "casts": [
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 932997764340,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(-0.375872, 0.0, 0.926672)",
+              "ground": -2.0,
+              "id": "Veyr.A1.01",
+              "muzzle": "(-16.8459, -0.9, -51.84531)",
+              "observed": "(-16.8459, -0.9, -51.84531)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-16.8459, -0.9, -51.84531)",
+              "speed": 8.5,
+              "t": 2128
+            },
+            "first_windup_tick": 2074,
+            "first_cue_tick": 2116,
+            "end": {
+              "age": 0.283333333333333,
+              "bolt_id": 932997764340,
+              "hp": 104.0,
+              "id": "Veyr.A1.01",
+              "player": "(-15.61167, -1.099, -46.33714)",
+              "pos": "(-17.69789, -0.9, -49.74484)",
+              "ray_collider": "A1Cover",
+              "result": "cover",
+              "t": 2144
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-17.28787, -1.07814, -51.93557)",
+              "hand_px": "(761.0231, 190.6195)",
+              "hand_to_tip_m": 1.56731796264648,
+              "head_scale": 1.0,
+              "id": "Veyr.A1.01",
+              "key": "Veyr.A1.01_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734320431947708,
+              "t": 2128,
+              "tip": "(-18.04401, -0.843958, -50.58283)",
+              "tip_px": "(695.9525, 198.8344)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1114258805995,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.571065, 0.0, 0.820905)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.54173, -0.9, -61.98556)",
+              "observed": "(-19.54173, -0.9, -61.98556)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.54173, -0.9, -61.98556)",
+              "speed": 8.5,
+              "t": 2772
+            },
+            "first_windup_tick": 2718,
+            "first_cue_tick": 2760,
+            "end": {
+              "age": 2.61666666666666,
+              "bolt_id": 1114258805995,
+              "hp": 110.0,
+              "id": "Veyr.A2.03",
+              "player": "(-17.13407, -1.099, -57.84439)",
+              "pos": "(-6.840286, -0.9, -43.72726)",
+              "ray_collider": "",
+              "result": "dodge",
+              "t": 2928
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.8587, -1.07814, -61.6646)",
+              "hand_px": "(663.2778, 203.77)",
+              "hand_to_tip_m": 1.56731176376343,
+              "head_scale": 1.0,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734316185116768,
+              "t": 2772,
+              "tip": "(-19.13839, -0.843958, -60.29245)",
+              "tip_px": "(649.4502, 234.4226)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1226397717892,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 2,
+              "damage": 14.0,
+              "dir": "(0.601775, 0.0, 0.798665)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.59463, -0.9, -62.88522)",
+              "observed": "(-19.59463, -0.9, -62.88522)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.59463, -0.9, -62.88522)",
+              "speed": 8.5,
+              "t": 3084
+            },
+            "first_windup_tick": 3030,
+            "first_cue_tick": 3072,
+            "end": {
+              "age": 0.566666666666667,
+              "bolt_id": 1226397717892,
+              "hp": 76.0,
+              "id": "Veyr.A2.03",
+              "player": "(-16.41286, -1.099, -58.60548)",
+              "pos": "(-16.6961, -0.9, -59.03833)",
+              "ray_collider": "",
+              "result": "hit",
+              "t": 3117
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.8992, -1.07814, -62.55248)",
+              "hand_px": "(646.0412, 255.9119)",
+              "hand_to_tip_m": 1.56731128692627,
+              "head_scale": 1.0,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_2",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734323039650917,
+              "t": 3084,
+              "tip": "(-19.1274, -0.843958, -61.20863)",
+              "tip_px": "(633.9062, 286.9525)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1533890532780,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.750809, 0.0, 0.66052)",
+              "ground": -2.0,
+              "id": "Veyr.A4.02",
+              "muzzle": "(-18.67862, -0.9, -84.7371)",
+              "observed": "(-18.67862, -0.9, -84.7371)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-18.67862, -0.9, -84.7371)",
+              "speed": 8.5,
+              "t": 4133
+            },
+            "first_windup_tick": 4079,
+            "first_cue_tick": 4121,
+            "end": {
+              "age": 0.0166666666666667,
+              "bolt_id": 1533890532780,
+              "hp": 106.0,
+              "id": "Veyr.A4.02",
+              "player": "(-14.37006, -1.099, -81.63161)",
+              "pos": "(-18.67862, -0.9, -84.7371)",
+              "ray_collider": "A4Cover",
+              "result": "cover",
+              "t": 4133
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-18.90965, -1.07814, -84.34965)",
+              "hand_px": "(583.8176, 195.3241)",
+              "hand_to_tip_m": 1.56730592250824,
+              "head_scale": 1.0,
+              "id": "Veyr.A4.02",
+              "key": "Veyr.A4.02_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734307318925858,
+              "t": 4133,
+              "tip": "(-17.8821, -0.843958, -83.18958)",
+              "tip_px": "(579.8012, 241.386)"
+            }
+          }
+        ],
+        "physical_dodge": [
+          "CASTER_PHYSICAL_DODGE 2808 bolt=1114258805995 ahead=1.83986079692841 aside=0.00024210021365"
+        ],
+        "native_frame_hashes": {
+          "02003-Veyr.A1.01_spawn.png": {
+            "sha256": "94f96864a7665a898c80e14d880017b80bb29c8b53cec4a521fb70fdae231bc9",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2003
+          },
+          "02074-Veyr.A1.01_windup_1.png": {
+            "sha256": "aba22ad40175903b9a385212cc6dae1f104ff60146e94986b785376f05368e86",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2074
+          },
+          "02116-Veyr.A1.01_cue_1.png": {
+            "sha256": "3707f91b473c2774725fa7292bd83d27c4335afdd2fd02dc1c6e5ab5046baab1",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2116
+          },
+          "02128-Veyr.A1.01_release_1.png": {
+            "sha256": "246cacd658946b845663f272f3a0d29d10731ee4b0bbd6f19262f0705486c829",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2128
+          },
+          "02144-Veyr.A1.01_bolt_near_cover.png": {
+            "sha256": "64c8b6b00a1115496eda2d2a4d6bcb49b40dc11c379e85621b49d9f049e55cfc",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2144
+          },
+          "02145-Veyr.A1.01_bolt_end_cover.png": {
+            "sha256": "32b8d3e3ac79915566dc3172a6c8e995197fce9c242eb172ec26a2754731bb7a",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2145
+          },
+          "02197-A1_min_close.png": {
+            "sha256": "0837446bab596c057e748852a1b5b3e3635a67f95f5952ee06f29422f5723966",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 5.0,
+            "tick": 2197
+          },
+          "02225-Veyr.A1.01_accepted_hit.png": {
+            "sha256": "164fc0a5173a181dd5c6f176462dbc1e997a215d55890a5ceb9ad6a3917cd48f",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.8871574401855,
+            "tick": 2225
+          },
+          "02524-Veyr.A2.03_spawn.png": {
+            "sha256": "96ec96753417f2a9386058fa3dbab8e06c58657568ba06b728f4effb519ba4fd",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 18.984281539917,
+            "tick": 2524
+          },
+          "02524-A2_all_roles.png": {
+            "sha256": "96ec96753417f2a9386058fa3dbab8e06c58657568ba06b728f4effb519ba4fd",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 18.984281539917,
+            "tick": 2524
+          },
+          "02562-A2_max_all.png": {
+            "sha256": "25f13be96c3f801cbb67096cc9d3f87b941d82779a7a466006a1dd32ea2938cb",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 23.9910926818848,
+            "tick": 2562
+          },
+          "02718-Veyr.A2.03_windup_1.png": {
+            "sha256": "b11b152cf89e7098dbe12844d118371981c4e32a057ada99e20be624beca98e8",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2718
+          },
+          "02760-Veyr.A2.03_cue_1.png": {
+            "sha256": "b0786c959ad9d3153cfe80da51a6f49826f50e926cf9be68306786adfdbe5c58",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2760
+          },
+          "02772-Veyr.A2.03_release_1.png": {
+            "sha256": "9475bfe8769809ad150c34a10872c6ff0e07b78960a7de80beb89bdae0dff120",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2772
+          },
+          "02929-Veyr.A2.03_bolt_end_dodge.png": {
+            "sha256": "df3c34944b018fd49b286d703c61260fca859e61f3793fc1d3bfbe08461d5fe3",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2929
+          },
+          "03030-Veyr.A2.03_windup_2.png": {
+            "sha256": "4cd2341fc91388fe039ea6928c622404ee300e34fe838c7d55d5c37234b516fc",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3030
+          },
+          "03072-Veyr.A2.03_cue_2.png": {
+            "sha256": "bd2196d16b1d667bdf9d631dd48fe99bd3d66efd1be95009250851cbbdc2cb14",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3072
+          },
+          "03084-Veyr.A2.03_release_2.png": {
+            "sha256": "6b9e6568807be7cb45fab79c376e5ca9f572a65fef547ec6baf58894695cd928",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3084
+          },
+          "03118-Veyr.A2.03_bolt_end_hit.png": {
+            "sha256": "b2c1c4f55fee6b04c411236238b5abf9d99ae904304a7c0121751df47fd4ee4e",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3118
+          },
+          "03308-Veyr.A2.03_accepted_hit.png": {
+            "sha256": "a73519be3bafc7725bd0248c8f97288999bf60cbb43fbf578dd94bf65a5e083f",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3308
+          },
+          "04008-Veyr.A4.02_spawn.png": {
+            "sha256": "075cdd0f0181290285eeec5d9a36128b09949f9b948d5fd10f5629013f7a04d9",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4008
+          },
+          "04079-Veyr.A4.02_windup_1.png": {
+            "sha256": "693bcbcbdd40447537d21d06cdd00355e7dcacb49014c2c3d4ff43b73e64d157",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4079
+          },
+          "04121-Veyr.A4.02_cue_1.png": {
+            "sha256": "07dd9de9fcd67900c27723a90ece6b4301edbedce419b0b988e3e42ad20dfdc7",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4121
+          },
+          "04133-Veyr.A4.02_release_1.png": {
+            "sha256": "aa58cd654b504a1925c23972dad9099676b927e0d6ce6086f60108541cb1821e",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4133
+          },
+          "04133-Veyr.A4.02_bolt_near_cover.png": {
+            "sha256": "aa58cd654b504a1925c23972dad9099676b927e0d6ce6086f60108541cb1821e",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4133
+          },
+          "04297-Veyr.A4.02_accepted_hit.png": {
+            "sha256": "22f776256b81843994e3b1b5ec461831af0f152721451f1b46c15c1e4fad49ae",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4297
+          },
+          "04334-A4_clear.png": {
+            "sha256": "210cd1c71916aab7a3effd7d2180878d9b2703f26bed9a8781036b84d585e83e",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4334
+          }
+        },
+        "completion": "CASTER_DONE t=4334 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=59 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=179.717315289658 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 370055061223, \"Veyr.A2.03_6\": 370055061223, \"Veyr.A4.02_8\": 370055061223 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":932997764340,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69789, -0.9, -49.74484)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2144},{\"age\":2.61666666666666,\"bolt_id\":1114258805995,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.13407, -1.099, -57.84439)\",\"pos\":\"(-6.840286, -0.9, -43.72726)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2928},{\"age\":0.566666666666667,\"bolt_id\":1226397717892,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.41286, -1.099, -58.60548)\",\"pos\":\"(-16.6961, -0.9, -59.03833)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0166666666666667,\"bolt_id\":1533890532780,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.37006, -1.099, -81.63161)\",\"pos\":\"(-18.67862, -0.9, -84.7371)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4133}] keys={ 4194309: 3, 68: 25, 87: 30, 74: 80, 65: 37, 75: 6, 83: 19, 76: 7, 67: 7, 70: 2 }"
+      },
+      "candidate-1080": {
+        "log_sha256": "b4300d61cc8db9b6e2bdb4b85d483ee7d1cd59282628e21e20fa0622ab1f7015",
+        "keys_sha256": "69d1496616e03c2c34ae43af300f27ab2aebd6463c192dd33c206044182e64ce",
+        "key_edges": 422,
+        "spawn": [
+          {
+            "attempt": 5,
+            "eye": "(0.8, 0.65, 1.0, 1.0)",
+            "g": "A1",
+            "hp": 30.0,
+            "id": "Veyr.A1.01",
+            "instance": 904090621277,
+            "look": 0,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-18.0, -2.0, -52.0)",
+            "rig": "kaykit",
+            "scale": 0.62,
+            "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+            "stable": 207,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2003,
+            "tint": "(0.5, 0.45, 0.65, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 6,
+            "eye": "(0.8, 0.65, 1.0, 1.0)",
+            "g": "A2",
+            "hp": 30.0,
+            "id": "Veyr.A2.03",
+            "instance": 904090621277,
+            "look": 0,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-17.51964, -2.0, -63.9962)",
+            "rig": "kaykit",
+            "scale": 0.62,
+            "scene": "res://game/campaign/veyr/art/ash_caster.tscn",
+            "stable": 210,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 2526,
+            "tint": "(0.5, 0.45, 0.65, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          },
+          {
+            "attempt": 8,
+            "eye": "(0.9, 1.0, 0.55, 1.0)",
+            "g": "A4",
+            "hp": 30.0,
+            "id": "Veyr.A4.02",
+            "instance": 370055061224,
+            "look": 1,
+            "model": "res://game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb",
+            "pos": "(-18.01927, -2.0, -85.99466)",
+            "rig": "kaykit",
+            "scale": 1.0,
+            "scene": "res://game/enemy/caster/caster.tscn",
+            "stable": 214,
+            "staff": "res://game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf",
+            "t": 3994,
+            "tint": "(0.78, 1.05, 0.66, 1.0)",
+            "tuning": "res://game/enemy/caster/caster_tuning.tres"
+          }
+        ],
+        "casts": [
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 936638420438,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(-0.375793, 0.0, 0.926704)",
+              "ground": -2.0,
+              "id": "Veyr.A1.01",
+              "muzzle": "(-16.84602, -0.9, -51.84571)",
+              "observed": "(-16.84602, -0.9, -51.84571)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-16.84602, -0.9, -51.84571)",
+              "speed": 8.5,
+              "t": 2129
+            },
+            "first_windup_tick": 2075,
+            "first_cue_tick": 2117,
+            "end": {
+              "age": 0.283333333333333,
+              "bolt_id": 936638420438,
+              "hp": 104.0,
+              "id": "Veyr.A1.01",
+              "player": "(-15.61167, -1.099, -46.33714)",
+              "pos": "(-17.69783, -0.9, -49.74518)",
+              "ray_collider": "A1Cover",
+              "result": "cover",
+              "t": 2145
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-17.288, -1.07814, -51.93593)",
+              "hand_px": "(761.0303, 190.6076)",
+              "hand_to_tip_m": 1.56731784343719,
+              "head_scale": 0.62,
+              "id": "Veyr.A1.01",
+              "key": "Veyr.A1.01_release_1",
+              "look": 0,
+              "nearest_rigid_vertex_m": 0.0734320431947708,
+              "t": 2129,
+              "tip": "(-18.04402, -0.843958, -50.58313)",
+              "tip_px": "(695.9614, 198.8269)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1118469887468,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.583088, 0.0, 0.812409)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.54172, -0.9, -61.93722)",
+              "observed": "(-19.54172, -0.9, -61.93722)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.54172, -0.9, -61.93722)",
+              "speed": 8.5,
+              "t": 2775
+            },
+            "first_windup_tick": 2721,
+            "first_cue_tick": 2763,
+            "end": {
+              "age": 2.61666666666666,
+              "bolt_id": 1118469887468,
+              "hp": 110.0,
+              "id": "Veyr.A2.03",
+              "player": "(-17.03238, -1.099, -57.82953)",
+              "pos": "(-6.572874, -0.9, -43.86818)",
+              "ray_collider": "",
+              "result": "dodge",
+              "t": 2931
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.85393, -1.07814, -61.61163)",
+              "hand_px": "(660.4136, 202.7869)",
+              "hand_to_tip_m": 1.5673143863678,
+              "head_scale": 0.62,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_1",
+              "look": 0,
+              "nearest_rigid_vertex_m": 0.0734316110610962,
+              "t": 2775,
+              "tip": "(-19.1135, -0.843958, -60.25023)",
+              "tip_px": "(647.2408, 233.5962)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1230038373861,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 2,
+              "damage": 14.0,
+              "dir": "(0.569843, 0.0, 0.821754)",
+              "ground": -2.0,
+              "id": "Veyr.A2.03",
+              "muzzle": "(-19.623, -0.9, -63.01372)",
+              "observed": "(-19.623, -0.9, -63.01372)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-19.623, -0.9, -63.01372)",
+              "speed": 8.5,
+              "t": 3087
+            },
+            "first_windup_tick": 3033,
+            "first_cue_tick": 3075,
+            "end": {
+              "age": 0.516666666666667,
+              "bolt_id": 1230038373861,
+              "hp": 76.0,
+              "id": "Veyr.A2.03",
+              "player": "(-16.88498, -1.099, -59.05804)",
+              "pos": "(-17.12041, -0.9, -59.40479)",
+              "ray_collider": "",
+              "result": "hit",
+              "t": 3117
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-19.94044, -1.07814, -62.69323)",
+              "hand_px": "(652.2745, 252.8386)",
+              "hand_to_tip_m": 1.56731224060059,
+              "head_scale": 0.62,
+              "id": "Veyr.A2.03",
+              "key": "Veyr.A2.03_release_2",
+              "look": 0,
+              "nearest_rigid_vertex_m": 0.0734321027994156,
+              "t": 3087,
+              "tip": "(-19.22219, -0.843958, -61.32001)",
+              "tip_px": "(638.3808, 283.4749)"
+            }
+          },
+          {
+            "release": {
+              "age": 0.0,
+              "bolt_id": 1538906920434,
+              "cast_clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "count": 1,
+              "damage": 14.0,
+              "dir": "(0.742387, 0.0, 0.669972)",
+              "ground": -2.0,
+              "id": "Veyr.A4.02",
+              "muzzle": "(-18.71049, -0.9, -84.77367)",
+              "observed": "(-18.71049, -0.9, -84.77367)",
+              "origin_error_m": 0.0,
+              "radius": 0.55,
+              "reconstructed": "(-18.71049, -0.9, -84.77367)",
+              "speed": 8.5,
+              "t": 4119
+            },
+            "first_windup_tick": 4065,
+            "first_cue_tick": 4107,
+            "end": {
+              "age": 0.0333333333333333,
+              "bolt_id": 1538906920434,
+              "hp": 106.0,
+              "id": "Veyr.A4.02",
+              "player": "(-14.49492, -1.099, -81.57425)",
+              "pos": "(-18.60532, -0.9, -84.67876)",
+              "ray_collider": "A4Cover",
+              "result": "cover",
+              "t": 4120
+            },
+            "staff": {
+              "clip": "Spellcast_Shoot",
+              "clip_s": 0.40840404232343,
+              "hand": "(-18.9464, -1.07814, -84.38918)",
+              "hand_px": "(590.0804, 193.8469)",
+              "hand_to_tip_m": 1.56732308864594,
+              "head_scale": 1.0,
+              "id": "Veyr.A4.02",
+              "key": "Veyr.A4.02_release_1",
+              "look": 1,
+              "nearest_rigid_vertex_m": 0.0734337121248245,
+              "t": 4119,
+              "tip": "(-17.93362, -0.843958, -83.21617)",
+              "tip_px": "(585.2249, 239.8651)"
+            }
+          }
+        ],
+        "physical_dodge": [
+          "CASTER_PHYSICAL_DODGE 2811 bolt=1118469887468 ahead=1.87125825881958 aside=0.00016001622134"
+        ],
+        "native_frame_hashes": {
+          "02003-Veyr.A1.01_spawn.png": {
+            "sha256": "a387ce707f99f1bf4e3acf66dd48621cc7cca5e421ceeadeb4afb09025ff54d8",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2003
+          },
+          "02075-Veyr.A1.01_windup_1.png": {
+            "sha256": "b6036b4bdbd81d57ec229eaa2ac3a8e267d001fe50a3d71f4f34cc4b2cbff80e",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2075
+          },
+          "02117-Veyr.A1.01_cue_1.png": {
+            "sha256": "12e9cdf455382559784975c7e669015d8b355c94a57865ed18c4cf0840ff46cc",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2117
+          },
+          "02129-Veyr.A1.01_release_1.png": {
+            "sha256": "ea545f2dde79246e77820aa9cc2e7a2cedfd98ce73cccf678cab62011f804979",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2129
+          },
+          "02145-Veyr.A1.01_bolt_near_cover.png": {
+            "sha256": "f9a31e34cca21f48374abf39eceda26c40919d2b6da39e0038bc71ffe3d837cf",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2145
+          },
+          "02146-Veyr.A1.01_bolt_end_cover.png": {
+            "sha256": "62350786f692fa918b899a4fb703a13b603e38ec3b7571e124b2998e17203165",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.5,
+            "tick": 2146
+          },
+          "02198-A1_min_close.png": {
+            "sha256": "042f9c047a6a1c9f4ece76cdcfe645c36ac9cf27d50173a06a956f4bb4378af5",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 5.0,
+            "tick": 2198
+          },
+          "02225-Veyr.A1.01_accepted_hit.png": {
+            "sha256": "6872597724e4867500965bf6dc697bfb2897e38b9f233f90f93face708880b3a",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.8666915893555,
+            "tick": 2225
+          },
+          "02526-Veyr.A2.03_spawn.png": {
+            "sha256": "6071203c2e63724fb4582f703498f563335967bfa59f1acbff15392a8caa429c",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 18.984281539917,
+            "tick": 2526
+          },
+          "02526-A2_all_roles.png": {
+            "sha256": "6071203c2e63724fb4582f703498f563335967bfa59f1acbff15392a8caa429c",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 18.984281539917,
+            "tick": 2526
+          },
+          "02564-A2_max_all.png": {
+            "sha256": "18fc803b8edc3c375a0c40b31527d74f4588867c2cd95753dda418bf736d7b60",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 23.9910926818848,
+            "tick": 2564
+          },
+          "02721-Veyr.A2.03_windup_1.png": {
+            "sha256": "1a602036c54c5d97ef8f937ab74e08e2f3df372dfe62d0df38c542ea6454d1ca",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2721
+          },
+          "02763-Veyr.A2.03_cue_1.png": {
+            "sha256": "57680cb4f0b80467092abec303840896cc1e9ce3fc9a4102480fd6cdf377431e",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2763
+          },
+          "02775-Veyr.A2.03_release_1.png": {
+            "sha256": "18f105f6a1478361197304c1ab4e56966a3e560b18557fae47dedd85159206f5",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2775
+          },
+          "02932-Veyr.A2.03_bolt_end_dodge.png": {
+            "sha256": "55f855af05043c22d4198b03c149daccdaac3de3e6bc591c1ec592595972f370",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 2932
+          },
+          "03033-Veyr.A2.03_windup_2.png": {
+            "sha256": "e1668ade38ccce737255a30f05ed7b5ef28ea35438488b957e995e02e9ed7ce7",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3033
+          },
+          "03075-Veyr.A2.03_cue_2.png": {
+            "sha256": "cd9c9893012f0a073afcb6e00cca560f40c18eb6da77c74f9a7d22f9d2f0d8a3",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3075
+          },
+          "03087-Veyr.A2.03_release_2.png": {
+            "sha256": "a0652933ab62fd17ec674ab17d9e6c444794bfe83a3a79db01da92bb3aea8a56",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3087
+          },
+          "03118-Veyr.A2.03_bolt_end_hit.png": {
+            "sha256": "f0a23b9a94c0ba79163849b2d95cc52e63ed736d99151d77813519de1375c1a8",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3118
+          },
+          "03246-Veyr.A2.03_accepted_hit.png": {
+            "sha256": "24f660600207a2105b2aea5cbcd24fe43ddaa0e6d1dddfed5b170a8d424e03d7",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 24.0,
+            "tick": 3246
+          },
+          "03994-Veyr.A4.02_spawn.png": {
+            "sha256": "031191f9107f009103820542943515a2a26bbf2abf6669912e98cd5e75a58994",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 3994
+          },
+          "04065-Veyr.A4.02_windup_1.png": {
+            "sha256": "ca68a22f16a87f079b6f88b59d48fd225f122f4061b4bfe1ef5836eea3d7c5b7",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4065
+          },
+          "04107-Veyr.A4.02_cue_1.png": {
+            "sha256": "f837fe2b88827e339af392fe1023e2928df8fa134ee5d4f3d487a790e32fa54b",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4107
+          },
+          "04119-Veyr.A4.02_release_1.png": {
+            "sha256": "ab4541bf8cc29ecbd37051b5a953c26ed7749d78a433a45203a76427af3004a1",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4119
+          },
+          "04120-Veyr.A4.02_bolt_near_cover.png": {
+            "sha256": "6f0eb96b488f4a33f7c08abb4a6d1a4b05b192b18bc401b5fbcb26a74e7cba30",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4120
+          },
+          "04265-Veyr.A4.02_accepted_hit.png": {
+            "sha256": "aeaac2c15279a26533575249509e88f5c0e9dbf1b108ff9a1e80124951c22aed",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4265
+          },
+          "04302-A4_clear.png": {
+            "sha256": "4da64419920a50f16d3380375b78ef6096e088f4259d555bde0591abae76a171",
+            "width": 1920,
+            "height": 1080,
+            "zoom": 16.7999992370605,
+            "tick": 4302
+          }
+        },
+        "completion": "CASTER_DONE t=4302 groups=[\"01a\", \"01b\", \"02a\", \"02b\", \"A1\", \"A2\", \"A3\", \"A4\"] hits=60 hp=112.0 damage_taken=74.0 caster_damage=138.0 travel=181.017591780517 deaths=0 roles_bad=0 cover=true A2_result=true spawns={ \"Veyr.A1.01_5\": 904090621277, \"Veyr.A2.03_6\": 904090621277, \"Veyr.A4.02_8\": 370055061224 } bolt_ends=[{\"age\":0.283333333333333,\"bolt_id\":936638420438,\"hp\":104.0,\"id\":\"Veyr.A1.01\",\"player\":\"(-15.61167, -1.099, -46.33714)\",\"pos\":\"(-17.69783, -0.9, -49.74518)\",\"ray_collider\":\"A1Cover\",\"result\":\"cover\",\"t\":2145},{\"age\":2.61666666666666,\"bolt_id\":1118469887468,\"hp\":110.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-17.03238, -1.099, -57.82953)\",\"pos\":\"(-6.572874, -0.9, -43.86818)\",\"ray_collider\":\"\",\"result\":\"dodge\",\"t\":2931},{\"age\":0.516666666666667,\"bolt_id\":1230038373861,\"hp\":76.0,\"id\":\"Veyr.A2.03\",\"player\":\"(-16.88498, -1.099, -59.05804)\",\"pos\":\"(-17.12041, -0.9, -59.40479)\",\"ray_collider\":\"\",\"result\":\"hit\",\"t\":3117},{\"age\":0.0333333333333333,\"bolt_id\":1538906920434,\"hp\":106.0,\"id\":\"Veyr.A4.02\",\"player\":\"(-14.49492, -1.099, -81.57425)\",\"pos\":\"(-18.60532, -0.9, -84.67876)\",\"ray_collider\":\"A4Cover\",\"result\":\"cover\",\"t\":4120}] keys={ 4194309: 3, 68: 22, 87: 29, 74: 76, 65: 39, 75: 5, 83: 20, 76: 7, 67: 7, 70: 3 }"
+      }
+    },
+    "native_png_count": 104,
+    "scope": "Local skeleton proportion only. Late aim static while player stationary, not independent moving-late lock exercise. Default 720 and 1080; extreme zoom 1080. A2 north cue overlaps objective both old and new; min top crop both old and new. Existing look0 vs1, no claim palette-matched or full visual quality. Scope not all seven C."
+  },
+  "scope": "Linux native normal physical-input headless campaign and one scored Lab; independent sampled actual graphics versus R04. Whole VI graphics HOLD; human, Windows, controller, target FPS, audio audition NOT_RUN. No actual config or save files, no duplicate images.",
+  "tracked_post_import_bytes": 323239160,
+  "tracked_git_blob_bytes": 323236489
+}

@@ -2,6 +2,8 @@ extends RefCounted
 ## Runtime boundary between durable campaign IDs and transient pooled enemies.
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
 const WATCH := "watch_G"
+const CASTER_PILOT := "pilot_C"
+const CASTER_GROUPS: Array[String] = ["A1", "A2"]
 ## Authored ordinary G groups only, across Ash Field/Causeway and Bellfoundry.
 ## Deliberately explicit: new encounters keep stock until their role is reviewed.
 const WATCH_GROUPS: Array[String] = [
@@ -9,6 +11,7 @@ const WATCH_GROUPS: Array[String] = [
 	"05b", "05c", "05d", "05e", "K",
 ]
 const SCENES := {
+	CASTER_PILOT: "res://game/campaign/veyr/art/ash_caster.tscn",
 	WATCH: "res://game/campaign/veyr/art/ash_watch.tscn",
 	"G": "res://game/enemy/grunt.tscn",
 	"A": "res://game/enemy/assassin/assassin.tscn",
@@ -68,9 +71,12 @@ func _init(arena: Node3D, terrain: Node3D, state: Run) -> void:
 		push_error(error)
 
 ## One local presentation for the 28 reviewed ordinary G guards. The kind and
-## every non-G scene stay unchanged; the separate watch pool uses the same
-## field prewarm policy as the pilot (A/S/H only, not watch).
+## all other reviewed actor kinds stay unchanged except the two local skeleton
+## C bodies in A1/A2. Each presentation uses its own scene/pool key; keep the
+## original field prewarm policy (A/S/H only).
 static func scene_key(group: String, kind: String) -> String:
+	if kind == "C" and group in CASTER_GROUPS:
+		return CASTER_PILOT
 	return WATCH if kind == "G" and group in WATCH_GROUPS else kind
 
 ## Parks as many of each PREWARM kind as the largest group on this map fields (one group is live at a time).
