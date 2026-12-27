@@ -1,6 +1,9 @@
 # Tiếp quản phiên sau
 
-## Sprint 1 · Bàn giao từ Codex trên main
+## Sprint 1 · Đã kiểm tra và tích hợp trên main local
+
+- Validator đạt. Trên mã game `a838eaa1`, bộ kiểm thử hoàn chỉnh đạt 248/248 trong 1.202 giây với hai tiến trình, tất cả exit 0 và không có lỗi script. QA độc lập không phát hiện lỗi chặn. Các commit sau mốc này trong Sprint 1 chỉ cập nhật tài liệu.
+- Đã xuất và kiểm tra tính toàn vẹn của `build/AshRequiem-0.8.6-win64.zip`, SHA-256 `ad093e02274727fcb3cd025449a58b8b8ca98d15a9bf740e6e6e5b224edd6c06`. Số phiên bản vẫn là 0.8.6. Bot Combat Lab với katana, seed 1 thắng ba đợt, hạng S, 152 giây mô phỏng trên `4a9ba7c6`. Sau lượt bot chỉ sửa hướng dẫn xe đầu ở VI và tài liệu.
 
 - Mốc bắt đầu `4f77993c` đã gồm Part I và R06 qua `a9069ec4`. Hai bản sửa Veyr và nền Gharoth từng lưu trong gói bàn giao bên dưới đã được áp dụng. Đừng áp lại, ghép lại #105 hoặc lấy hiệu ứng cũ từ #98. Các mục R06 và R05 phía dưới là lịch sử.
 - `8fea2344` đã tích hợp sửa nhãn Memory tại A3. Bài `veyr_memory` qua cả chiều thuận và ngược, có kiểm tra khóa Kagari, bánh xe và thưởng khi chơi lại. Validator đạt. Kết quả 248/248 trước Sprint 1 chỉ thuộc bản nền.
