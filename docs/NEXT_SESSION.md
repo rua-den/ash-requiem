@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Sprint 5–8 · Đang triển khai đồ họa
+
+Đọc [kế hoạch và bằng chứng](campaign/endgame-r01/SPRINT_5_8.md). Bắt đầu từ `32e0a730`. OC và Advisor tự duyệt theo yêu cầu của Huy. Kiểm tra `git worktree list`, trạng thái từng nhánh và tiến trình trước khi tiếp quản. Codex chạy tối đa hai lane, chỉ OC tích hợp vào main local. Không push. Sprint 1–4 bên dưới là lịch sử.
+
 ## Sprint 2–4 · Đã hoàn tất kiểm tra nội bộ trên main local
 
 - Xem [bằng chứng, cấu hình đo và giới hạn](campaign/endgame-r01/SPRINT_2_4.md). Đã tích hợp mẫu Aqueduct, nhánh sửa đường Gharoth và bổ sung 22 hồ sơ ảnh. OC cùng Advisor đã duyệt hai mẫu. QA độc lập không thấy lỗi chặn. Yêu cầu tạm tránh cửa sổ khi chủ dự án chơi LoL đã kết thúc.
