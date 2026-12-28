@@ -15,6 +15,7 @@ const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader"
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
 const AshfieldRuins := preload("res://game/campaign/veyr/terrain/ashfield_ruins.gd")
 const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
+const FoundryWorks := preload("res://game/campaign/veyr/terrain/foundry_works.gd")
 const AqueductBanks := preload("res://game/campaign/veyr/terrain/aqueduct_banks.gd")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
 const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
@@ -409,6 +410,7 @@ func _dress_ashfield() -> void:
 
 
 func _dress_foundry() -> void:
+	FoundryWorks.dress(_geometry)
 	_replace("ForgeCover", PILLAR, point("pillar_forge"))
 	_replace("ForgeSidePier", PILLAR, Vector3(5.6, 8, -6), 0, Vector3(0.8, 0.6, 0.8))
 	_replace("Furnace", MOLD, Vector3(5.9, 8, -28), 90, Vector3(1.0, 1.16, 1.0))
@@ -436,9 +438,8 @@ func _dress_foundry() -> void:
 	_module(BROKEN_ARCH, Vector3(15.8, 9, -99), -24)
 	_module(STANDARD, Vector3(-12.6, 11.25, -105), -5, Vector3(0.7, 0.7, 0.7))
 	_module(STANDARD, Vector3(12.6, 11.25, -105), 12, Vector3(0.7, 0.7, 0.7))
-	_scree([Vector3(-12, 4.9, 2), Vector3(13, 4.4, -12), Vector3(-12, 5.2, -24),
-		Vector3(14, 5.5, -28), Vector3(-13, 5.4, -46), Vector3(25, 5.9, -52),
-		Vector3(11, 5.15, -64), Vector3(11.5, 7.3, -81), Vector3(-11, 7.0, -84)])
+	_scree([Vector3(-13, 5.4, -46), Vector3(25, 5.9, -52),
+		Vector3(11, 5.15, -64), Vector3(11.5, 7.3, -81), Vector3(-11, 7.0, -84)], 4)
 	for flowers: Vector3 in [Vector3(-2, 12, -105.5), Vector3(1.6, 12, -105.7),
 			Vector3(2.3, 12, -104.7), Vector3(-1.7, 12, -103.4)]:
 		_module(FLOWERS, flowers, flowers.x * 51)
