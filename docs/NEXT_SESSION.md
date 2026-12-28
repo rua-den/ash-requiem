@@ -1,8 +1,12 @@
 # Tiếp quản phiên sau
 
-## Sprint 13 trở đi · Đang làm Đường về
+## Sprint 17–20 · OC và Advisor đã duyệt
 
-Đọc [kế hoạch Veyr đến Throne](campaign/endgame-r01/SPRINT_13_16.md). Main bắt đầu ở `05e83376`. Huy giao OC và Advisor tự duyệt. Kiểm tra worktree, tiến trình và log trước khi tiếp quản. Tối đa hai lane Codex. Chưa push hay phát hành. Các mốc bên dưới là lịch sử.
+Bắt đầu tại [Gharoth](campaign/endgame-r01/SPRINT_17_20.md). Kiểm tra tiến trình, worktree, git status và HEAD trước khi làm. Dùng đội theo host hiện tại, giữ tối đa hai tác vụ Godot. Mỗi sprint kiểm cả UI/UX và lỗi hình ảnh. Owner tự push.
+
+## Sprint 13–16 · Hoàn tất trên main local
+
+[Xem kết quả và giới hạn](campaign/endgame-r01/SPRINT_13_16.md). Mã game `13829d9e`, preset Windows `222ee80e`. Đã đóng gói 0.8.7, 252/252 smoke, bot đi hết Phần I. Video ở `.agent-work/previews/s13-16/{Veyr,Home}.mp4`. Gói `.agent-work/Sprint13-16-Dot.bundle` cần nền `05e83376`. Chưa push hay phát hành. Bên dưới là lịch sử.
 
 ## Sprint 9–12 · Đã hoàn tất trên main local
 
