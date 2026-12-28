@@ -8,6 +8,7 @@ uniform vec3 hedge : source_color = vec3(0.14, 0.2, 0.23);
 uniform vec3 bloom : source_color = vec3(0.3, 0.09, 0.19);
 uniform float garden_from = -30.0;
 uniform float garden_to = -105.0;
+uniform bool dry_entrance = false;
 
 varying vec3 at;
 
@@ -56,6 +57,12 @@ void fragment() {
 	bed = mix(bed, earth * 1.55, step(2.95, square) * 0.6);
 	bed = mix(bed, bloom * (0.55 + 0.9 * fine), beds * smoothstep(0.45, 0.62, noise(p * 2.2 + 3.0)) * 0.7);
 	bed = mix(bed, hedge * (0.75 + 0.6 * noise(p * 5.0)), border);
+	if (dry_entrance) {
+		// Quiet the old parterre just below the dry entrance terraces.
+		float dry = smoothstep(-28.0, -3.0, p.y);
+		vec3 silt = earth * (0.61 + 0.48 * broad) * (0.91 + 0.18 * fine);
+		bed = mix(bed, silt, dry * 0.7);
+	}
 
 	ALBEDO = mix(waste, bed, step(noise(p * 0.3 + 21.0) * 0.6 + 0.2, garden));
 	ROUGHNESS = 0.97;
