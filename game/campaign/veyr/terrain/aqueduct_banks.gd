@@ -21,12 +21,13 @@ static func dress(parent: Node3D, water: MeshInstance3D) -> void:
 	for layer: int in STRATA.size():
 		for i: int in rims[layer].size():
 			var next: int = (i + 1) % rims[layer].size()
-			var tint: Color = STRATA[layer].lerp(Color("747265"), rng.randf_range(0.0, 0.24))
+			var tint: Color = STRATA[layer].lerp(Color("6a655a"), rng.randf_range(0.0, 0.15))
 			_face(surface, rims[layer][i], rims[layer][next], rims[layer + 1][i], tint)
-			_face(surface, rims[layer][next], rims[layer + 1][next], rims[layer + 1][i], tint.darkened(0.07))
+			_face(surface, rims[layer][next], rims[layer + 1][next], rims[layer + 1][i], tint.darkened(0.025))
 	var shade := StandardMaterial3D.new()
 	shade.vertex_color_use_as_albedo = true
 	shade.vertex_color_is_srgb = true
+	shade.albedo_color = Color("89918f")
 	shade.roughness = 0.96
 	shade.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 	var bank := MeshInstance3D.new()
