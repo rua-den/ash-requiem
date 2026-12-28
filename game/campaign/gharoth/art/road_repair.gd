@@ -1,6 +1,7 @@
 extends RefCounted
 ## Dressing for the existing west shoulder gate. World art never owns traversability.
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const Bearers := preload("res://game/campaign/gharoth/art/road_bearers.gd")
 const OLD_OAK := Color("665043")
 const SPLINTER := Color("97765b")
 const OAK := Color("806347")
@@ -27,13 +28,18 @@ static func make(parent: Node3D, at: Vector3) -> Node3D:
 	_closed(repair, mats)
 	_open(repair, mats)
 	_ruts(repair, mats)
-	sync(repair, false, false)
+	(repair.get_node("LaidPlanks") as Node3D).hide()
+	(repair.get_node("RescueWheelRuts") as Node3D).hide()
+	var bearers: Bearers = Bearers.new()
+	repair.add_child(bearers)
+	bearers.build()
 	return repair
 
 static func sync(repair: Node3D, repaired: bool, rescued: bool) -> void:
 	(repair.get_node("BrokenTimbers") as Node3D).visible = not repaired
 	(repair.get_node("LaidPlanks") as Node3D).visible = repaired
 	(repair.get_node("RescueWheelRuts") as Node3D).visible = repaired and rescued
+	(repair.get_node("RoadBearers") as Bearers).sync(repaired)
 
 static func _closed(repair: Node3D, mats: Dictionary) -> void:
 	var b := Batch.new()
