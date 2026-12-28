@@ -1,8 +1,8 @@
 # Tiếp quản phiên sau
 
-## Sprint 9–12 · Đang triển khai
+## Sprint 9–12 · Đã hoàn tất trên main local
 
-[Kế hoạch kiểm tra](campaign/endgame-r01/SPRINT_9_12.md) từ `583cdd64`. Đội Codex tự duyệt trong phạm vi đã giao. Đã tích hợp 0e4383b0. Xem tiến trình, log s12 và worktree s11-profile trước khi tiếp quản. Không chạy trùng Godot, không push. Sprint 5–8 bên dưới là lịch sử.
+[Bằng chứng và giới hạn](campaign/endgame-r01/SPRINT_9_12.md). Mã game `0e4383b0`, 252/252 smoke. Đã sửa gợi ý Armory Characters và công cụ chụp menu, kiểm tra 12 màn hình ở hai kích thước. Mỗi sprint tiếp tục kiểm UI/UX theo AGENTS.md. Gói Dot `.agent-work/Sprint1-12-Dot.bundle` cần nền `4f77993c`. Không push. Ưu tiên tiếp theo là kiểm tra HUD khi chiến đấu và thông báo chồng nhau khi đổi thiết bị. Bên dưới là lịch sử.
 
 ## Sprint 5–8 · Đã tích hợp và kiểm tra trên main local
 

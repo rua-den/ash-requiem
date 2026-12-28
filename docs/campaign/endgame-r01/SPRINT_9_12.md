@@ -20,6 +20,16 @@ Theo yêu cầu bổ sung của Huy, từ Sprint 12 sẽ kiểm tra giao diện 
 - Armory Characters từng gợi ý V hoặc X để đổi chế độ xem dù chỉ tab Weapons hỗ trợ. Đã tái hiện trước khi sửa và đạt hai smoke sau khi sửa ở `2fe6fa95`. Tệp red.log và green.log trong `.agent-work/previews/s12-hints/`. Ảnh mới ở `.agent-work/previews/s9-12/menus-720` và `menus-1080`. Kiểm UI/UX là yêu cầu trong AGENTS.md cho các sprint sau.
 - Gallery đã kiểm riêng ba ca từ chối khi thiếu tệp đánh dấu, sai thư mục hoặc đo với FPS cố định. Dùng `--profile` khi đo, không dùng `--fixed-fps`. Đặt APPDATA, XDG_DATA_HOME và ASH_GALLERY_PROFILE cùng trỏ đến một thư mục thử mới có `.ash-gallery-test`.
 
-## Kiểm tra đang chạy
+## Kết quả trên 0e4383b0
 
-Trước khi tiếp quản, kiểm tra tiến trình và log. Lượt OC chạy tuần tự ba cặp cũ/mới hai độ phân giải ở `.agent-work/previews/s9-12/pairs/`, chụp gallery integrated-720 và integrated-1080, baseline-1080, rồi chạy hành trình `.agent-work/s12-chain/`, Lab, build, soak và smoke. Giữ `../ash-s11-profile` tại `8c543ba9` để đo bản cũ đến khi xong baseline. Xem `.agent-work/s12-{bot,build,pack,exe,smokes}.log`. Khi xong, kiểm tra hash và save, thu worktree, dời 15 sidecar import tự sinh, ghi bàn giao và tạo bundle từ nền `4f77993c`. Không push.
+Đã loại lượt đầu có lỗi nạp ảnh arrival của Nerissa và đo lại sau import. Không còn lỗi trong log đo mới. RTX A1000 Laptop GPU, Godot 4.8 Compatibility, Normal, 2× MSAA, scale 100%, tắt VSync và giới hạn FPS. Mỗi cảnh giữ nguyên camera và tạm dừng mô phỏng. Mỗi ô là trung vị của ba lượt, mỗi lượt 600 khung sau làm nóng. Đơn vị ms, so với mã game Sprint 8. Đây là chi phí hiển thị cảnh dựng, chưa đo FPS của trận thật.
+
+| Cảnh | p95 thời gian khung 720p cũ → mới | p95 1080p cũ → mới | GPU trung vị 1080p cũ → mới |
+| --- | --- | --- | --- |
+| Garden Road | 1,684 → 1,698 | 2,552 → 2,527 | 2,124 → 2,108 |
+| Garden Terraces | 1,712 → 1,711 | 2,548 → 2,517 | 2,360 → 2,285 |
+| Nerissa | 1,899 → 1,902 | 2,179 → 2,139 | 1,853 → 1,738 |
+
+Bản mới không có khung vượt 16,67 ms trong 10.800 mẫu. Bản cũ có ba khung vượt ngưỡng ở Road 720p, cao nhất 513,99 ms, chưa xác định nguyên nhân. Không suy ra tăng FPS từ chênh lệch nhỏ này. Dữ liệu trong `.agent-work/previews/s9-12/verified/`. Gói `.agent-work/Sprint9-12-Previews.zip` gồm 24 ảnh menu sau sửa, 9 ảnh Campaign và 12 báo cáo JSON.
+
+QA độc lập duyệt mã. Validator và 252/252 smoke đạt trong 931 giây. Bot đi qua 15 bước Part I, đủ tám ấn, mở lại không đổi chín save. Lab katana seed 1 thắng sau 152 giây mô phỏng. Chạy tài nguyên đóng gói Lab và Endless đều đạt, EXE headless khởi động 20/20. ZIP Windows 0.8.6 có 217/217 hồ sơ, SHA-256 `876aa903561ff6ae9bb4b806e04116a5cd05ebbb3c66e37bd3bdeb8ab353f557`. Chưa kiểm tay cầm vật lý, máy sạch hoặc xác nhận của chủ dự án. Không phát hành.
