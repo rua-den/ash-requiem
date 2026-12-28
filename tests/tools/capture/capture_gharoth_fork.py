@@ -79,7 +79,26 @@ def add_observations(source: str, width: int, height: int) -> str:
         '\tchk(rr._hint.text == rr.REPAIR_PROMPT % AshCampaignInteract.label(), "the quiet repair shows the actual binding")\n'
         '\tawait ration_pair("repair-prompt")',
     )
-    source = replace_once(source, "\troot.size=expected\n", "")
+    source = replace_once(
+        source,
+        "\troot.size=expected\n",
+        "\tfor frame: int in 30:\n"
+        "\t\tif not _loading_cover(): break\n"
+        "\t\tawait process_frame\n"
+        '\tchk(not _loading_cover(), "native view is clear of the arena warmup screen")\n',
+    )
+    source = replace_once(
+        source,
+        "func ration_frame(tag:String, expected:Vector2i) -> void:",
+        "func _loading_cover() -> bool:\n"
+        "\tfor layer: Node in ar.get_children():\n"
+        "\t\tif layer is CanvasLayer:\n"
+        "\t\t\tfor child: Node in layer.get_children():\n"
+        "\t\t\t\tif child is AshLoadingScreen and not child.done: return true\n"
+        "\treturn false\n\n"
+        "func ration_frame(tag:String, expected:Vector2i) -> void:",
+    )
+    source = replace_once(source, '\tprint("RATION_COLD_DENIED ', '\tawait ration_pair("cold-return")\n\tprint("RATION_COLD_DENIED ')
     source = replace_once(
         source,
         'img!=null and img.get_size()==expected and img.save_png',
@@ -133,6 +152,8 @@ def capture(args: argparse.Namespace) -> None:
         expected = ["cart-entry", "keeper"]
         if mode != "cold-active":
             expected.append("fork")
+        else:
+            expected.append("cold-return")
         if mode == "optional":
             expected += ["repair-prompt", "prompt", "line1", "line2"]
             checkpoint = profile / "earned-road.cfg"
