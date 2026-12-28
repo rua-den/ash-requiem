@@ -50,3 +50,5 @@ extends Resource
 @export var hero_fill_energy := 0.9
 @export var hero_back := Color("f5d5bd")
 @export var hero_back_energy := 2.6
+## A value of 1 leaves the imported plate untouched.
+@export_range(0.0, 1.0) var hero_plate_metallic_cap: float = 1.0

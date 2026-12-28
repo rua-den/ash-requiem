@@ -1,21 +1,23 @@
 extends Node3D
-## Kane is small and dark: a fill from the camera's side and a rim from behind travel with him, so his shape separates
-## from the floor without touching his model. Presentation only; it reads the player's position and writes nothing.
+## Camera-side fill and a rear rim follow the player. A region can also make Kane's local plate more responsive to fill.
 
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
 ## Metres from the player, along the camera's flat forward (negative is toward the camera) and up.
 const FILL_AT := Vector2(-1.7, 2.3)
 const BACK_AT := Vector2(1.3, 1.8)
+const DARK_PLATE_SURFACES: Array[String] = ["Kane_Iron", "Kane_Obsidian", "Kane_Blue_steel"]
 
 var _fill: OmniLight3D
 var _back: OmniLight3D
 var _target: Node3D
 var _optional := false
+var _plate_metallic_cap: float = 1.0
 
 
 func setup(look: Look) -> void:
 	_fill = _lamp("Fill", look.hero_fill, look.hero_fill_energy, 4.6)
 	_back = _lamp("Rim", look.hero_back, look.hero_back_energy, 4.2)
+	_plate_metallic_cap = look.hero_plate_metallic_cap
 	visible = false
 
 
@@ -35,6 +37,24 @@ static func mount(parent: Node3D, fill: Color, rim: Color, energy: Vector2) -> v
 ## Name the body to light. Unset, the nearest ancestor with a `player` is used (the arena).
 func follow(body: Node3D) -> void:
 	_target = body
+	if _target != null and _plate_metallic_cap < 1.0:
+		_apply_plate_readability(_target)
+
+
+func _apply_plate_readability(motor: Node3D) -> void:
+	var model: KaneR4GraphiteModel = motor.get_node_or_null("Body/CharModel") as KaneR4GraphiteModel
+	if model == null:
+		return
+	var plate: MeshInstance3D = model.find_child("Kane_Blackened_Plate", true, false) as MeshInstance3D
+	if plate == null or plate.mesh == null:
+		return
+	for surface: int in plate.mesh.get_surface_count():
+		var source: StandardMaterial3D = plate.get_active_material(surface) as StandardMaterial3D
+		if source == null or source.resource_name not in DARK_PLATE_SURFACES or source.metallic <= _plate_metallic_cap:
+			continue
+		var local: StandardMaterial3D = source.duplicate() as StandardMaterial3D
+		local.metallic = _plate_metallic_cap
+		plate.set_surface_override_material(surface, local)
 
 
 ## The body being lit, or null.
@@ -60,7 +80,7 @@ func _process(_delta: float) -> void:
 		hide()
 		return
 	if not is_instance_valid(_target):
-		_target = _find_player()
+		follow(_find_player())
 	visible = _target != null and _target.is_inside_tree()
 	if not visible:
 		return

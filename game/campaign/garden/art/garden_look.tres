@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_look")
+hero_fill_energy = 1.36
+hero_back_energy = 2.1
+hero_plate_metallic_cap = 0.42
