@@ -302,6 +302,7 @@ func _load_scene(path: String) -> PackedScene:
 
 func _build_world() -> void:
 	if _campaign_route != null:
+		AshEnvQuality.apply_aa(get_viewport())
 		_campaign_route.build_art()
 		return
 	_add_box("Floor", Vector3(0, -0.1, 0), Vector3(FLOOR_SIZE, 0.2, FLOOR_SIZE), Color(0.08, 0.1, 0.15))

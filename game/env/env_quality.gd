@@ -39,6 +39,12 @@ static func scaled(amount: int) -> int:
 static func apply_aa(vp: Viewport) -> void:
 	if vp == null:
 		return
-	var p := preset()
+	var effects: int = level()
+	var p: Dictionary = PRESETS[effects]
+	# Compatibility uses geometry AA. Keep Low at zero samples and High at 4x.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		vp.msaa_3d = Viewport.MSAA_2X if effects == NORMAL else p["msaa"]
+		return
 	vp.msaa_3d = p["msaa"]
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(p["fxaa"]) else Viewport.SCREEN_SPACE_AA_DISABLED

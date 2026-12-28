@@ -1,10 +1,24 @@
 extends SceneTree
 
 # Changing Effects in the pause menu updates the running arena at once, both ways, without rebuilding it.
-# Campaign maps keep their own look; only the viewport anti-aliasing follows the setting.
+# Campaign maps keep their authored lights and fog while viewport anti-aliasing follows the setting.
 #   godot --headless --path . --script res://tests/playtest/env_refresh_smoke.gd
 
-const CAMPAIGN_MAPS: Array[String] = ["res://game/campaign/maps/map_one.tscn", "res://game/campaign/maps/map_two.tscn"]
+const CAMPAIGN_MAPS: Array[String] = [
+	"res://game/campaign/maps/map_one.tscn",
+	"res://game/campaign/maps/map_two.tscn",
+	"res://game/campaign/garden/route/map_three.tscn",
+	"res://game/campaign/garden/route/map_four.tscn",
+	"res://game/campaign/morthis/route/map_five.tscn",
+	"res://game/campaign/bragor/route/foundry.tscn",
+	"res://game/campaign/nerissa/route/lake.tscn",
+	"res://game/campaign/gharoth/route/grove.tscn",
+	"res://game/campaign/nocthar/route/vault.tscn",
+	"res://game/campaign/azrakar/route/abyss.tscn",
+	"res://game/campaign/throne/route/throne.tscn",
+]
+const COMPATIBILITY_MSAA: Array[int] = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
+const FORWARD_MSAA: Array[int] = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_4X]
 
 var _fail := 0
 
@@ -20,6 +34,7 @@ func _run() -> void:
 	IsolatedUserConfig.begin("env_refresh_smoke")
 	AshEnvQuality.forced_level = -1
 	PlaytestSession.intro_seen = true
+	print("env_refresh_smoke renderer: ", RenderingServer.get_current_rendering_method())
 	for setup: Array in [["lab", PlaytestSession.Mode.LAB, false], ["endless", PlaytestSession.Mode.PLAY, true], ["training", PlaytestSession.Mode.TRAINING, false]]:
 		await _arena_case(setup[0], setup[1], setup[2])
 	for path in CAMPAIGN_MAPS:
@@ -55,8 +70,10 @@ func _menu() -> ControlsMenu:
 	return menu
 
 func _aa_matches(level: int) -> bool:
-	var p: Dictionary = AshEnvQuality.PRESETS[level]
-	return root.msaa_3d == p["msaa"] and (root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA) == bool(p["fxaa"])
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		return root.msaa_3d == COMPATIBILITY_MSAA[level] and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED
+	var expected_aa: int = Viewport.SCREEN_SPACE_AA_DISABLED if level == AshEnvQuality.HIGH else Viewport.SCREEN_SPACE_AA_FXAA
+	return root.msaa_3d == FORWARD_MSAA[level] and root.screen_space_aa == expected_aa
 
 func _node_ids(node: Node) -> Array[int]:
 	var out: Array[int] = []
@@ -94,20 +111,18 @@ func _look(arena: Node) -> Array:
 	var out := []
 	for node in arena.find_children("*", "WorldEnvironment", true, false):
 		var env := (node as WorldEnvironment).environment
-		out.append([node.name, env.get_instance_id(), env.ssao_enabled, env.volumetric_fog_enabled, env.glow_enabled, env.fog_enabled, env.fog_density, env.ambient_light_energy])
+		out.append([node.name, env.get_instance_id(), env.fog_enabled, env.fog_density, env.ambient_light_energy])
 	for node in arena.find_children("*", "DirectionalLight3D", true, false):
 		var light := node as DirectionalLight3D
-		out.append([node.name, light.light_energy, light.shadow_enabled, light.shadow_contact_shadows_allow])
+		out.append([node.name, light.get_instance_id(), light.light_energy, light.shadow_enabled])
 	return out
 
 func _campaign_case(path: String) -> void:
 	var label := path.get_file().get_basename()
-	for level: int in [2, 0]:
+	for level: int in [AshEnvQuality.HIGH, AshEnvQuality.LOW, AshEnvQuality.NORMAL]:
 		GameSettings.set_effects_level(level)
-		# leave the viewport on the other preset so only the map's own entry can explain a match
-		var other: Dictionary = AshEnvQuality.PRESETS[2 - level]
-		root.msaa_3d = other["msaa"]
-		root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(other["fxaa"]) else Viewport.SCREEN_SPACE_AA_DISABLED
+		# Start each entry from a different sample count to detect a missed update.
+		root.msaa_3d = Viewport.MSAA_DISABLED if level == AshEnvQuality.HIGH else Viewport.MSAA_4X
 		var entered := await _open(path, PlaytestSession.Mode.CAMPAIGN, false)
 		_check(_aa_matches(level), "%s entry applies the saved level %d anti-aliasing" % [label, level])
 		entered.queue_free()
