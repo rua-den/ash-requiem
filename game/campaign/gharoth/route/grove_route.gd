@@ -4,7 +4,9 @@ const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Story := preload("res://game/campaign/gharoth/story/gharoth_story.gd")
 const Ration := preload("res://game/campaign/gharoth/art/ration_station.gd")
 const KEEPER_OBJECTIVE := "Subdue the keeper beyond the freed cart"
-const HOLLOW_OBJECTIVE := "Follow the torn supply road to the hollow grove"
+const ROAD_CHOICE := "Repair west for a return checkpoint   /   Bypass east"
+const REPAIRED_ROUTE := "Take the repaired west shoulder to the grove"
+const REPAIR_PROMPT := "%s   ·   Repair west for the Rescue station checkpoint"
 const Boss := preload("res://game/campaign/gharoth/boss/gharoth.gd")
 const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
 const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
@@ -25,6 +27,7 @@ var cart_running := false
 var cart_age := 0.0
 var _arena: Node3D
 var _hint: Label
+var _repair_hint: Label
 var _said: Dictionary = {}
 var ration_station: Node3D
 var _ration_dialogue := false
@@ -71,22 +74,30 @@ func start() -> void:
 	_arena.souls.offer_to(companion)
 	companion.arrow_landed.connect(_landed)
 	layout.struck.connect(_cut)
-	_hint = Label.new()
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_constant_override("outline_size",7)
-	_arena.hud.add_child(_hint)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hint.offset_top = 74
+	_hint = _make_hint(74.0)
+	_repair_hint = _make_hint(100.0)
+	_repair_hint.hide()
+	_arena.player.died.connect(_repair_hint.hide)
 	_mount_late_badge(_arena)
 	if run.rooms >= 3:
 		layout.show_cart(S.CART_START+Vector3(5,0,0),null,true)
 	if run.chapter_complete: _end = 0.5
 
+func _make_hint(top: float) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_constant_override("outline_size",7)
+	_arena.hud.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	label.offset_top = top
+	return label
+
 func _sync() -> void:
 	if is_instance_valid(ration_station): ration_station.visible = run.road
 	for i in 2: layout.stage_gates[i].call("set_closed",run.rooms <= i)
 	layout.repair_gate.call("set_closed",not run.road)
+	layout.sync_road(run.road, run.rooms >= 3)
 	for id: StringName in Floor.DEMOS: layout.active(id,run.rooms == 0 and not _demo_hit.has(id))
 	layout.active(&"first",run.rooms == 1)
 	for id: StringName in S.ROOTS: layout.active(id,run.rooms == 2 and not cuts.has(id))
@@ -141,7 +152,7 @@ func advance(delta: float) -> void:
 						if run.free_first_cart():
 							cart_running = false
 							cuts.clear()
-							_hint.text = HOLLOW_OBJECTIVE
+							_hint.text = ROAD_CHOICE
 							_say(&"cart_free")
 							_checkpoint()
 						else: _save_failed()
@@ -154,12 +165,13 @@ func advance(delta: float) -> void:
 					layout.show_cart(S.FIRST_CART+Vector3(0,0,-4.6*minf(1,cart_age/660.0)),layout.roots[&"first"].global_position)
 					if cart_age >= 660: _local_retry(false)
 		2:
-			if run.road == false and _distance(at,Floor.REPAIR) < 2.35:
-				_hint.text = "%s   ·   Repair the west shoulder" % AshCampaignInteract.label()
+			if _repair_in_reach(at):
+				if not cart_running: _hint.text = REPAIR_PROMPT % AshCampaignInteract.label()
 				if repair and run.repair_road():
 					_checkpoint()
-					_hint.text = "West shoulder repaired"
-					if not cart_running: _say(&"road_repaired")
+					if not cart_running:
+						_hint.text = REPAIRED_ROUTE
+						_say(&"road_repaired")
 			elif _ration_offered(at):
 				_hint.text = "%s   ·   Inspect the ration station" % AshCampaignInteract.label()
 				if repair:
@@ -169,7 +181,7 @@ func advance(delta: float) -> void:
 					_say(&"ration_station")
 					_ration_dialogue = true
 					_hint.text = "Ration station inspected"
-			elif not cart_running: _hint.text = HOLLOW_OBJECTIVE
+			elif not cart_running: _hint.text = REPAIRED_ROUTE if run.road else ROAD_CHOICE
 			if at.z <= -32.0 and not cart_running:
 				# The optional quiet words never queue through live cart hazard.
 				if _ration_dialogue:
@@ -185,6 +197,9 @@ func advance(delta: float) -> void:
 			if not is_instance_valid(boss) and at.z < -44: _body()
 
 	if _end < 0: _companion_status(at)
+
+func _repair_in_reach(at: Vector3) -> bool:
+	return not run.road and _distance(at,Floor.REPAIR) < 2.35
 
 ## This is deliberately a presentation offer, not a progression predicate.
 ## A cold repaired checkpoint starts beyond the cart threshold as before.
@@ -390,7 +405,11 @@ func recover_fall(body: Node3D) -> void:
 
 
 func _companion_status(at: Vector3) -> void:
-	if run.save_error != OK and run.save_error != ERR_FILE_NOT_FOUND:
+	var save_ok := run.save_error in [OK, ERR_FILE_NOT_FOUND]
+	_repair_hint.visible = save_ok and run.rooms == 2 and cart_running and _repair_in_reach(at)
+	if _repair_hint.visible:
+		_repair_hint.text = REPAIR_PROMPT % AshCampaignInteract.label()
+	if not save_ok:
 		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return
 	if run.rooms == 1 and cart_running:

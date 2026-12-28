@@ -5,6 +5,7 @@ const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Cart := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const CartFamily := preload("res://game/campaign/gharoth/art/cart_family.gd")
 const Terrain := preload("res://game/campaign/gharoth/art/grove_look.gd")
+const RoadRepair := preload("res://game/campaign/gharoth/art/road_repair.gd")
 const CP := [Vector3(0,0,0),Vector3(0,0,-13),Vector3(0,0,-29),Vector3(0,0,-46)]
 const STATION := Vector3(-3.9,0,-34)
 const REPAIR := Vector3(-5,0,-28.2)
@@ -20,6 +21,7 @@ var tow: MeshInstance3D
 var tracks: Dictionary = {}
 var pulses: Dictionary = {}
 var _t := 0.0
+var _repair_art: Node3D
 
 func build() -> void:
 	_block("Loam",Vector3(0,-0.28,-25.5),Vector3(16,0.56,61))
@@ -30,6 +32,10 @@ func build() -> void:
 	# its west shoulder opens the short gap; the east end is always passable.
 	_block("SplitTrunk",Vector3(-1.7,0.75,-30.3),Vector3(5.6,1.5,1.3))
 	repair_gate = Bars.make(self,"BrokenBridge",Vector3(-6.15,0,-30.3),3.3,0.9)
+	for child: Node in repair_gate.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).hide()
+	_repair_art = RoadRepair.make(self, repair_gate.position)
 	for row: Array in [[-12.0,"Fork"],[-26.0,"Wheel"]]:
 		stage_gates.append(Bars.make(self,row[1],Vector3(0,0,row[0]),16,1.05))
 	for key: StringName in DEMOS:
@@ -107,6 +113,10 @@ func active(id: StringName,on: bool) -> void:
 	if socket != null: socket.enabled = on
 	tracks[id][0].visible = on
 	pulses[id].visible = on
+
+## Called alongside authored gate state, so a cold entry and a live repair agree.
+func sync_road(repaired: bool, rescued: bool) -> void:
+	RoadRepair.sync(_repair_art, repaired, rescued)
 
 func demo_pulse(id: StringName, lit: bool) -> void:
 	roots_mat[id].scale = Vector3(0.96,1.21,0.88) if lit else Vector3(0.50,0.56,0.49)
