@@ -145,9 +145,10 @@ static func _lighting(art: Node3D) -> void:
 static func _follow_light(art: Node3D) -> void:
 	var look := HeroLook.new()
 	look.hero_fill = Color("c7d9e9")
-	look.hero_fill_energy = 0.78
+	look.hero_fill_energy = 1.24
 	look.hero_back = Color("d6ddbf")
-	look.hero_back_energy = 1.36
+	look.hero_back_energy = 1.66
+	look.hero_plate_metallic_cap = 0.42
 	var hero := HeroLight.new()
 	hero.name = "LakeHeroLight"
 	art.add_child(hero)
