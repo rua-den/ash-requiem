@@ -224,8 +224,6 @@ func _restore_crown()->void:
 	order_armed=false
 	_order_delay=0.75
 	_order_report = _read_order_report()
-	if run.part_i_complete:
-		layout.finish_withdrawal()
 
 func _read_order_report() -> String:
 	var previous: GharothChapter.Run = GharothChapter.peek()
@@ -237,7 +235,9 @@ func _sync()->void:
 	layout.duel_door.call("set_closed",false)
 	layout.post.visible=not _blocked and run.rooms>=3
 	layout.procession.visible=not _blocked and run.rooms>=3
-	layout.shutter.visible=not run.withdrawal_ordered
+	# The world flags persist across intentional replay. The visible ranks and shutter
+	# follow this run's checkpoint, so its fresh order still has a visible consequence.
+	layout.shutter.visible = run.rooms < 4
 func _missing()->String:
 	var failures:Array=proof.missing.duplicate()
 	failures.append_array(proof.pending)
