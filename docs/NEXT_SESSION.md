@@ -1,16 +1,12 @@
 # Tiếp quản phiên sau
 
-## Sprint 17 · Đang kiểm tra tích hợp
+## Sprint 21–24 · OC và Advisor đã duyệt
 
-Nền `f88ceb1a`. Cảnh đường xe Gharoth đã vào main `0dbb3288`, ảnh 720/1080 tại `.agent-work/previews/s17-20/s17-{720,1080}/08-gharoth.png`. Đã giảm nhiễu mặt đường sau lần chụp đầu. Hình so hai nhánh `.agent-work/previews/s17-20/road-compare.png` dùng nền trước lần giảm nhiễu. Cần chụp lại trên nền tích hợp. 0.8.7 vẫn là bản Windows Sprint 16. Giữ nguyên gói cũ cho tới S20.
+Bắt đầu ở [xưởng chuông Veyr](campaign/endgame-r01/SPRINT_21_24.md). Trước khi làm, kiểm tra tiến trình, worktree, git status và HEAD. Dùng đội theo host hiện tại, tối đa hai tác vụ Godot. Mỗi sprint kiểm cả UI/UX và lỗi hình ảnh. Owner tự push.
 
-Cáng qua cầu sau G đã vào main `dfe2ce43`. Ảnh thử riêng phím G, đi vòng và mở lại từ `.agent-work/s17-20/s17_road_frames.gd`. Lượt đầu 13/14 qua, gharoth_venue_presentation phát hiện bờ lấn đường. Đã merge 35e09d8a, chạy lại 14/14 đạt (.agent-work/s17-retest.log), bot VI vào VII 2364 tick 0 lỗi (.agent-work/s17-chain/VI.log). 15 tệp webp.import sinh khi test, không commit.
+## Sprint 17–20 · Hoàn tất trên main local
 
-Sau khi đủ hạn mức, kiểm QA độc lập S17 nếu cần rồi tiếp tục S18 Nocthar, S19 Azrakar và S20 theo kế hoạch bên dưới. Đừng chạy lại việc đang thực hiện. Kiểm tra tiến trình và worktree. Tất cả ảnh nằm ngoài Git.
-
-## Sprint 17–20 · OC và Advisor đã duyệt
-
-Bắt đầu tại [Gharoth](campaign/endgame-r01/SPRINT_17_20.md). Kiểm tra tiến trình, worktree, git status và HEAD trước khi làm. Dùng đội theo host hiện tại, giữ tối đa hai tác vụ Godot. Mỗi sprint kiểm cả UI/UX và lỗi hình ảnh. Owner tự push.
+[Mã game và kết quả](campaign/endgame-r01/SPRINT_17_20.md). Bản Windows 0.8.8 tại `11711a14`, 252/252 smoke, 15 mốc hành trình Phần I. Gói bàn giao `.agent-work/Sprint17-20-Dot.bundle` cần nền `f88ceb1a`. Video ở `.agent-work/previews/s17-20/{Gharoth-Nocthar,Azrakar}.mp4`. Chưa push hay phát hành. Các mốc dưới đây là lịch sử.
 
 ## Sprint 13–16 · Hoàn tất trên main local
 
