@@ -16,4 +16,15 @@ func _run()->void:
 	for p:Vector3 in Plan.WARDS:
 		_check(Vector2(real.position.x,real.position.z).distance_to(Vector2(p.x,p.z))>4.0,"gallery never overlaps a mechanical ward footprint")
 	_check(room.find_child("EastCityGallery",true,false).find_children("*","CollisionObject3D",true,false).is_empty(),"frame carries no collision or game objective")
+	var terraces := room.find_child("AshCityTerraces", true, false) as Node3D
+	_check(terraces != null and terraces.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"roof terraces and civic hall are visual-only")
+	var silhouettes := terraces.find_children("*", "MeshInstance3D", true, false)
+	_check(silhouettes.size() >= 3, "batched city extends through multiple street sections")
+	for silhouette: MeshInstance3D in silhouettes:
+		var rows: Array = silhouette.mesh.surface_get_arrays(0)
+		for vertex: Vector3 in rows[Mesh.ARRAY_VERTEX]:
+			if absf(vertex.x) < 8.0 and vertex.y > -0.5:
+				_check(false, "city silhouettes leave the combat deck and ward clear")
+				break
 	_finish("THRONE_CITY_WINDOWS")

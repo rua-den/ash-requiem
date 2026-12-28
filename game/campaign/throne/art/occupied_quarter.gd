@@ -3,9 +3,9 @@ extends RefCounted
 ## The city-facing cutaway is a single, collision-free relief built away from the combat lane.
 const Batch:=preload("res://game/campaign/garden/art/garden_batch.gd")
 const OLD_STONE:=preload("res://game/campaign/throne/art/quarter_masonry.gdshader")
-const WALL:=Color("706661")
-const PLINTH:=Color("534d53")
-const LIMESTONE:=Color("948881")
+const WALL:=Color("817269")
+const PLINTH:=Color("625864")
+const LIMESTONE:=Color("a39182")
 const SLATE:=Color("42505c")
 const PATINA:=Color("59736f")
 const LEDGE:=Color("9a8775")
@@ -43,6 +43,12 @@ static func build(frame:Node3D)->void:
 		var x:float=0.94+j*0.98
 		b.box(&"stone",Vector3(x,-2.85,-0.38),Vector3(0.99,4.14,1.07),PLINTH.lerp(WALL,(j%3)*0.15))
 		b.box(&"stone",Vector3(x,-0.81,-0.36),Vector3(1.01,0.12,1.12),LEDGE.darkened(0.22))
+	# The inhabited facade is retained by a masonry pier which drops into the lower terraces.
+	b.box(&"stone", Vector3(1.72, -5.6, -1.62), Vector3(7.05, 4.68, 3.96), PLINTH)
+	b.box(&"stone", Vector3(1.72, -4.62, 0.34), Vector3(7.29, 0.17, 0.20), LEDGE.darkened(0.25))
+	for x: float in [-1.2, 0.7, 2.7, 4.7]:
+		b.box(&"stone", Vector3(x, -5.57, 0.25), Vector3(0.44, 4.28, 0.44), LIMESTONE.darkened(0.27))
+		b.box(&"stone", Vector3(x, -3.41, 0.22), Vector3(0.62, 0.22, 0.56), LEDGE)
 	# Two independent silhouettes: clustered chimneys, then the square watch bell and gutter.
 	_flue(b,-0.98,1.23,-0.90)
 	_flue(b,-0.69,1.08,-0.95)
@@ -76,4 +82,10 @@ static func _belfry(b:RefCounted,a:Vector3)->void:
 	for x:float in [-0.40,0.40]:
 		for z:float in [-0.38,0.38]:
 			b.box(&"stone",a+Vector3(x,3.58,z),Vector3(0.17,0.93,0.17),WALL)
-	b.limb(&"stone",a+Vector3.UP*3.95,a+Vector3.UP*5.06,0.87,0.035,SLATE,4)
+	var roof: Vector3 = a + Vector3.UP * 3.95
+	var corners := PackedVector3Array()
+	for level: Vector2 in [Vector2(0.04, 1.92), Vector2(0.68, 0.0)]:
+		for p: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			corners.append(roof + Vector3(p.x * level.x, level.y, p.y * level.x))
+	b.prism(&"stone", corners, PATINA.darkened(0.14))
+	b.box(&"stone", roof + Vector3.UP * 1.94, Vector3(0.06, 0.22, 0.06), LEDGE)
