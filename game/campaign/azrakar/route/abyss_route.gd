@@ -49,6 +49,8 @@ func start()->void:
 	hands.build(_arena.player,_seed)
 	_arena.add_child(mercy)
 	mercy.setup(_arena.player,hands,companion,_seed)
+	# Keep the rescue line clear of the walk the soldier makes while it is on screen.
+	subs.avoid(mercy.soldier,-4.55,1.1)
 	mercy.escaped.connect(func()->void: _say(&"missed"))
 	mercy.braced.connect(func()->void:
 		companion.cover(S.soldier_point(mercy.side)+Vector3(0,0,1.15),S.impact_point(mercy.side))

@@ -2,12 +2,13 @@ extends Node3D
 ## One physically placed hand with one footprint. The palm heel and finger direction
 ## parameterize BOTH its long floor shadow and its eventual occupied span.
 const AbyssLook:=preload("res://game/campaign/azrakar/art/abyss_look.gd")
-const Floor := preload("res://game/campaign/azrakar/route/abyss_floor.gd")
+const Form := preload("res://game/campaign/azrakar/art/stone_hands.gd")
 var heel := Vector3.ZERO
 var tip := Vector3.ZERO
 var width := 0.9
 var model := Node3D.new()
 var shadow := Node3D.new()
+var border := MeshInstance3D.new()
 var rest := Vector3.ZERO
 var pieces: Array[MeshInstance3D]=[]
 var ready_pose := false
@@ -16,9 +17,11 @@ func build(side:int=-1)->void:
 	add_child(model)
 	add_child(shadow)
 	AbyssLook.dress_palm(model,side)
-	# A visibly long palm with discrete fingertips; not a small circle at impact.
-	Floor.box(shadow,Vector3(0,0.045,-0.52),Vector3(1.15,0.025,0.99),Color("3e3838"))
-	for i in 4: Floor.box(shadow,Vector3(-0.50+i*0.335,0.063,-0.89),Vector3(0.18,0.033,0.27),Color("bb9d7a"))
+	Form.footprint(shadow,side)
+	border.name = "PressureOutline"
+	border.material_override = AshGardenShape.material(Color("907969"))
+	border.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shadow.add_child(border)
 	shadow.hide()
 	ready_pose=true
 func aim(a:Vector3,b:Vector3,half:float)->void:
@@ -30,6 +33,7 @@ func aim(a:Vector3,b:Vector3,half:float)->void:
 	for node: Node3D in [model,shadow]:
 		node.rotation.y=angle
 		node.scale=Vector3(half*1.45,1.0,span/1.06)
+	Form.pressure_outline(border,span,half)
 	shadow.position=heel
 	shadow.show()
 func rise(origin:Vector3)->void:

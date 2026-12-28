@@ -121,6 +121,12 @@ func _run()->void:
 		await physics_frame
 	_key(KEY_L,false)
 	_check(saw_support,"actual supporting state shows hold-through-soldier guidance")
+	var camera: Camera3D = root.get_camera_3d()
+	var ward: Vector3 = route.mercy.soldier.global_position
+	var foot: Vector2 = camera.unproject_position(ward)
+	var head: Vector2 = camera.unproject_position(ward + Vector3.UP * 1.60)
+	var figure := Rect2(head - Vector2(10, 0), Vector2(20, foot.y - head.y))
+	_check(not route.subs.box().intersects(figure), "rescue subtitle leaves the evacuee visible")
 	if first_escape():
 		_check(not route.run.seal and route._event==&"rescue" and route._hint.text.begins_with("SAVE FAILED") and not route._late_badge.visible,"successful physical shelter with failed IO must not claim durable receipt")
 		route.run._store=healthy

@@ -8,10 +8,12 @@ const S:=preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const Field:=preload("res://game/campaign/azrakar/boss/pairs.gd")
 const AbyssLook:=preload("res://game/campaign/azrakar/art/abyss_look.gd")
 const Floor:=preload("res://game/campaign/azrakar/route/abyss_floor.gd")
+const Figures := preload("res://game/campaign/azrakar/art/mercy_figures.gd")
 const SOLDIER:=preload("res://game/enemy/models/baked/guard.scn")
 const WARNING_TICKS:=236.0
 const BRACE_TICKS:=18.0
 const SHELTER_TICKS:=44.0
+const COVER_RADIUS := 1.09
 enum State { IDLE, FALLING, MISSED, SUPPORTING, SAFE }
 var state:=State.IDLE
 var soldier:Node3D
@@ -54,10 +56,9 @@ func setup(player:Node,field:Field,her:AshCompanionKagari,seed_value:int)->void:
 	add_child(trail)
 	for i in 4: Floor.box(trail,Vector3(0,0.038,i*0.45),Vector3(0.36,0.04,0.28),Color("9c937e"))
 	guard=Node3D.new()
+	guard.name = "PalmBraceFootprint"
 	add_child(guard)
-	for i in 4:
-		var p:=Vector3((i-1.5)*0.42,0.10,0)
-		Floor.box(guard,p,Vector3(0.075,0.20,0.52),Color("d2b88b"))
+	Figures.brace_marks(guard, COVER_RADIUS)
 	hide()
 
 func begin()->void:
@@ -83,7 +84,7 @@ func begin()->void:
 func _inside()->bool:
 	var foot:Vector3=_player.motor.global_position
 	var centre:=S.cover_point(side)
-	return Vector2(foot.x-centre.x,foot.z-centre.z).length()<=1.09 and _player.motor.is_on_floor() and not _player.is_dodging() and not _player.is_dead()
+	return Vector2(foot.x-centre.x,foot.z-centre.z).length()<=COVER_RADIUS and _player.motor.is_on_floor() and not _player.is_dodging() and not _player.is_dead()
 func advance(delta:float)->void:
 	if state in [State.IDLE,State.SAFE]: return
 	var ticks:=AshGardenClock.ticks(delta)
