@@ -21,7 +21,9 @@ static func dress(layout: Node3D) -> void:
 	noise.seed = 609
 	noise.frequency = 0.208
 	noise.fractal_octaves = 3
-	var grain := ImageTexture.create_from_image(noise.get_seamless_image(128,128))
+	var soil_grain := noise.get_seamless_image(128, 128)
+	soil_grain.generate_mipmaps()
+	var grain := ImageTexture.create_from_image(soil_grain)
 	var loam := ShaderMaterial.new()
 	loam.shader = SOIL
 	loam.set_shader_parameter("grain",grain)
@@ -40,7 +42,9 @@ static func dress(layout: Node3D) -> void:
 						mesh.hide()
 					else:
 						mesh.material_override = loam if id == "Loam" else bank
-	Bank.dress(root)
+	var shelf := loam.duplicate() as ShaderMaterial
+	shelf.set_shader_parameter("shale_shelf", true)
+	Bank.dress(root, shelf)
 	Fibers.dress(layout)
 	var stat := Batch.new()
 	# Stretched rings and flush cuts on the real bridge obstruction. No visual branch crosses its walkable gap.

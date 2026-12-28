@@ -5,45 +5,44 @@ const BARK := Color("5a5047")
 const CREST := Color("928471")
 const SPLIT := Color("37323a")
 const LICHEN := Color("77745a")
-const STONE := Color("887c70")
-const SHALE := Color("8d7b69")
+const STONE := Color("757d7e")
+const SHALE := Color("595e62")
 const DEEP := Color("4e5154")
 const EDGE := 7.98
 
-static func dress(art: Node3D) -> void:
+static func dress(art: Node3D, shelf: ShaderMaterial) -> void:
 	var root := Node3D.new()
 	root.name = "OuterGorge"
 	art.add_child(root)
 	var b := Batch.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 62342
-	# The road edge falls away in three irregular shelves. Keep the positive-X side
-	# low in the foreground and give the distant side room for overlapping crowns.
+	# Adjacent banks share their cross section, so a continuous broken ledge
+	# replaces the row of individual rectangular slabs.
 	for side: int in [-1, 1]:
 		var leading_z := 5.0
+		var leading := _profile(side, leading_z, rng)
 		for station: int in 21:
-			var span := rng.randf_range(2.9, 3.6)
+			var span := rng.randf_range(2.4, 3.9)
 			var z := leading_z - span * 0.5
 			leading_z -= span
-			var y := rng.randf_range(0.16, 0.51) if side < 0 else rng.randf_range(0.02, 0.20)
-			for tier: int in 3:
-				var setback := 0.0 if tier == 0 else rng.randf_range(-0.34, 0.40)
-				var start := EDGE + tier * 1.61 + setback
-				var width := rng.randf_range(2.01, 2.64)
-				var top := y - tier * 0.68 - setback * 0.4
-				var depth := rng.randf_range(0.97, 1.39)
-				var color := SHALE.lerp(DEEP, tier * 0.37).darkened(rng.randf_range(0.04, 0.22))
-				_stratum(b, side, start, width, top, depth, z, span + 0.46, color)
-			var near_at := Vector3(side * (EDGE + 0.76), y - 0.12, z + 0.36)
-			_outcrop(b, near_at, rng, side)
+			var trailing := _profile(side, leading_z, rng)
+			_stratum(b, leading, trailing, rng)
+			var crest := leading[1].lerp(trailing[1], 0.5)
+			var bench := leading[4].lerp(trailing[4], 0.5)
+			if station % 4 != 1:
+				_outcrop(b, crest, rng, side)
+			if station % 3 != 0:
+				_outcrop(b, bench, rng, side)
+			leading = trailing
 			if side < 0:
-				var threshold := Vector3(-EDGE - rng.randf_range(1.45, 2.85), y - 0.44, z + rng.randf_range(-0.7, 0.7))
+				var threshold := bench + Vector3(-0.21, -0.18, rng.randf_range(-0.7, 0.7))
 				_deadwood(b, threshold, rng, rng.randf_range(0.85, 1.39), station % 4 != 2)
 				if station % 3 != 1:
-					var far_at := Vector3(-EDGE - rng.randf_range(4.1, 5.7), y - 1.47, z - 1.18)
+					var far_at := Vector3(-EDGE - rng.randf_range(4.1, 5.7), -1.72, z - 1.18)
 					_deadwood(b, far_at, rng, rng.randf_range(1.15, 1.67), true, 0.33)
 			elif station % 3 == 0:
-				_deadwood(b, Vector3(EDGE + 2.28, y - 0.64, z + 0.65), rng, 0.77, false)
+				_deadwood(b, bench + Vector3(0.12, -0.15, 0.65), rng, 0.77, false)
 	# Broken branches framing the far tunnel: placed beyond the wall, not inside
 	# the legal movement lane, and never used as actual live root sockets.
 	for side: int in [-1, 1]:
@@ -60,41 +59,45 @@ static func dress(art: Node3D) -> void:
 	mat.albedo_color = Color("d2c6b8")
 	mat.roughness = 0.97
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	b.commit(root, {&"stone":mat})
+	b.commit(root, {&"stone": mat, &"floor": shelf})
 
-static func _stratum(b: RefCounted,side: int,start: float,width: float,top: float,depth: float,z: float,span: float,color: Color) -> void:
-	var lo := side * start
-	var hi := side * (start + width)
-	var x0 := minf(lo,hi)
-	var x1 := maxf(lo,hi)
-	var half := span * 0.5
-	# Sheared corners and overlapping edges give the strata a broken, solid profile.
-	var outer0 := x0 + (0.12 if side < 0 else 0.02)
-	var outer1 := x1 - (0.02 if side < 0 else 0.17)
-	var nose := 0.19 * sin(z * 0.9 + x0 * 1.8)
-	b.prism(&"stone",PackedVector3Array([
-		Vector3(outer0,top,z+half-0.08),Vector3(outer1,top-0.085,z+half-0.20),
-		Vector3(x1-0.08,top-0.05+nose,z-half+0.15),Vector3(x0+0.065,top+0.025,z-half+0.06),
-		Vector3(x0+0.025,top-depth,z+half-0.07),Vector3(x1-0.02,top-depth+0.05,z+half-0.07),
-		Vector3(x1-0.02,top-depth+0.05,z-half+0.06),Vector3(x0+0.025,top-depth,z-half+0.06)]),color)
-	# Exposed flakes catch light at the break in each shelf.
-	for j in 3:
-		var zz:=z-0.82+j*0.75+0.105*sin(z+j)
-		var face_x:=side*(start+width-0.22)
-		var at:=Vector3(face_x,top-depth*0.74,zz)
-		var cap:=at+Vector3(-side*(0.10+0.10*j),depth*0.74,0.25*(j-1))
-		b.limb(&"stone",at,cap,0.35,0.07,color.lightened(0.07+0.024*j),5)
-	for k in 2:
-		var at:=Vector3((x0+x1)*0.5+0.03+k*0.24,top+0.012,z+0.66-0.31*k)
-		b.limb(&"stone",at,at+Vector3(side*0.31,0.06,-0.22),0.072,0.009,color.darkened(0.16),6)
+static func _profile(side: int, z: float, rng: RandomNumberGenerator) -> PackedVector3Array:
+	var lift := 0.12 if side < 0 else 0.0
+	var fold := rng.randf_range(-0.27, 0.46)
+	var profile := PackedVector3Array([Vector3(side * EDGE, 0.018, z)])
+	for point: Vector2 in [Vector2(0.77, 0.17), Vector2(1.33, 0.02), Vector2(1.81, -0.65),
+			Vector2(2.55, -0.81), Vector2(3.06, -1.36), Vector2(4.71, -1.55), Vector2(6.21, -2.45)]:
+		var x := side * (EDGE + point.x + fold + rng.randf_range(-0.2, 0.2))
+		var y := point.y + lift + rng.randf_range(-0.14, 0.16)
+		profile.append(Vector3(x, y, z + rng.randf_range(-0.42, 0.42)))
+	return profile
 
-static func _outcrop(b: RefCounted,at:Vector3,rng:RandomNumberGenerator,side:int)->void:
-	var scale:=rng.randf_range(0.76,1.17)
-	for j in 3:
-		var foot := at + Vector3(side*(0.28*j),-j*0.11,0.27*j)
-		var cap := foot + Vector3(side*0.14, (0.56+0.10*(j%2))*scale, 0.13)
-		b.limb(&"stone",foot,cap,0.48*scale,0.27*scale,STONE.lightened(j*0.065),7)
-		b.limb(&"stone",cap,cap+Vector3(side*0.11,0.04,0.07),0.29*scale,0.22*scale,SHALE.darkened(j*0.07),7)
+static func _stratum(b: RefCounted, leading: PackedVector3Array, trailing: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	for i: int in leading.size() - 1:
+		var a := leading[i]
+		var c := trailing[i + 1]
+		for triangle: PackedVector3Array in [PackedVector3Array([a, leading[i + 1], c]), PackedVector3Array([a, c, trailing[i]])]:
+			var normal := (triangle[2] - triangle[0]).cross(triangle[1] - triangle[0]).normalized()
+			if normal.y < 0.0:
+				var swap := triangle[1]
+				triangle[1] = triangle[2]
+				triangle[2] = swap
+				normal = -normal
+			var arrays: Array = []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = triangle
+			arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([normal, normal, normal])
+			var tone := rng.randf_range(0.38, 0.66)
+			b.add(&"floor", arrays, Transform3D.IDENTITY, Color(tone, tone, tone))
+
+static func _outcrop(b: RefCounted, at: Vector3, rng: RandomNumberGenerator, side: int) -> void:
+	var size := rng.randf_range(0.45, 1.10)
+	for j: int in rng.randi_range(2, 5):
+		var radius := size * rng.randf_range(0.26, 0.64) / (1.0 + 0.22 * j)
+		var center := at + Vector3(side * (0.19 + 0.18 * j), -0.035, rng.randf_range(-0.86, 0.86))
+		center.x = side * maxf(absf(center.x), EDGE + radius * 1.3)
+		var shape := Vector3(radius, radius * rng.randf_range(0.27, 0.62), radius * rng.randf_range(0.78, 1.53))
+		b.clump(&"stone", center, shape, SHALE.lerp(STONE, rng.randf_range(0.16, 0.85)), rng)
 
 static func _deadwood(b: RefCounted,base:Vector3,rng:RandomNumberGenerator,size:float,tall:bool,depth_tint := 0.0)->void:
 	var lean := Vector3(rng.randf_range(-0.90,0.42),0,rng.randf_range(-0.64,0.64))
