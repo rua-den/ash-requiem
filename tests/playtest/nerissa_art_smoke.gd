@@ -8,10 +8,24 @@ const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd"
 func _run() -> void:
 	var shore := Node3D.new()
 	root.add_child(shore)
+	var placeholders: Array[MeshInstance3D] = []
+	for label: String in ["Shale", "DryFooting"]:
+		var slab := Node3D.new()
+		slab.name = label
+		shore.add_child(slab)
+		var preview := MeshInstance3D.new()
+		preview.mesh = BoxMesh.new()
+		slab.add_child(preview)
+		placeholders.append(preview)
 	Lake.dress(shore)
 	Lake.dress(shore)
 	var scenery := shore.get_node("DrownedShoreArt") as Node3D
-	_check(shore.get_child_count()==1 and scenery.find_children("*","CollisionObject3D",true,false).is_empty(), "one lake, no cosmetic collision")
+	_check(shore.get_child_count()==3 and scenery.find_children("*","CollisionObject3D",true,false).is_empty(), "one lake, no cosmetic collision")
+	var shoreline := placeholders[0].material_override as ShaderMaterial
+	var footing := placeholders[1].material_override as ShaderMaterial
+	_check(shoreline.shader == footing.shader and shoreline != footing
+		and shoreline.get_shader_parameter("dry_stone") == false and footing.get_shader_parameter("dry_stone") == true,
+		"shoreline keeps its wet transition while the authored footing remains dry")
 	# Here the same local light travels with a player as in Garden/Morthis,
 	# never the arena camera, any receiver, or the hidden keeper.
 	var hero_light := scenery.get_node_or_null("LakeHeroLight") as HeroLight

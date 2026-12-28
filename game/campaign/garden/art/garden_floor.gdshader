@@ -78,7 +78,7 @@ void fragment() {
 	int kind = int(round(COLOR.a * 8.0));
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	vec2 p = at.xz;
-	float grain = fbm(p * 3.1);
+	float grain = noise(p * vec2(1.35, 1.8));
 	float patch_tone = fbm(p * 0.22 + 3.7);
 	float garden = smoothstep(0.0, 1.0, clamp((at.z - garden_from) / (garden_to - garden_from), 0.0, 1.0));
 	float line = 0.0;
@@ -148,16 +148,27 @@ void fragment() {
 		line = (1.0 - smoothstep(0.02, 0.09, f)) * 0.6;
 		tone = 0.95 + 0.1 * smoothstep(0.55, 1.0, f) + 0.06 * hash(vec2(floor(at.x * 0.8), floor(step_at)));
 	}
-	color *= tone * (0.86 + 0.3 * grain) * (0.9 + 0.2 * patch_tone);
+	// Broad worn faces and a shallow stone edge. The ash is brushed into
+	// joints in patches rather than tracing every cobble at full contrast.
+	bool face_up = normal_local.y >= 0.6;
+	float dressed_edge = line * (1.0 - line) * 4.0;
+	float wear = smoothstep(0.39, 0.69, noise(p * vec2(0.30, 0.18) + 13.0));
+	if (face_up) {
+		float cut_variation = noise(p * vec2(0.86, 0.35) + 9.0);
+		color *= 0.99 + 0.12 * wear + 0.06 * cut_variation;
+		color += color * dressed_edge * 0.12 * cut_variation;
+	}
+	color *= tone * (0.95 + 0.12 * grain) * (0.91 + 0.18 * patch_tone);
 	float mossy = smoothstep(0.46, 0.68, fbm(p * 0.75 + 57.0));
 	if (kind == 0) {
 		mossy *= garden;
 	} else if (kind == 4 || kind == 6) {
 		mossy *= 0.35;
 	}
-	color = mix(color, moss, mossy * (0.2 + 0.55 * line));
-	color = mix(color, base * 0.36, line * (kind == 0 ? 0.72 : 0.85));
-	rough = mix(rough, 1.0, line);
+	color = mix(color, moss, mossy * (0.13 + 0.48 * line));
+	float joint_depth = face_up ? mix(0.52, 0.32, wear) : 0.78;
+	color = mix(color, base * 0.42, line * joint_depth);
+	rough = mix(rough - 0.055 * wear, 1.0, line);
 	ALBEDO = color;
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
