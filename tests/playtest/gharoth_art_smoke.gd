@@ -14,8 +14,12 @@ func _run()->void:
 	Grove.dress(layout);Grove.dress(layout)
 	var landscape:=layout.get_node("PetrifiedGorge")
 	_check(layout.get_child_count()==3 and landscape.find_children("*","CollisionObject3D",true,false).is_empty(),"one scenery, no decorative blockers")
-	_check(landscape.get_node("OuterGorge").get_child_count()>0 and not wall_mesh.visible and not collision.disabled,
+	var shelf:=landscape.get_node("OuterGorge").find_child("Floor*",false,false) as MeshInstance3D
+	_check(shelf!=null and shelf.mesh.get_surface_count()==1 and not wall_mesh.visible and not collision.disabled,
 		"eroded shoulders replace wall render mesh and retain boundary collision")
+	if shelf!=null:
+		_check((shelf.material_override as ShaderMaterial).get_shader_parameter("shale_shelf"),
+			"rock ledges use the shale treatment")
 	var soil:=road_mesh.material_override as ShaderMaterial
 	_check(soil.get_shader_parameter("first_cart")==Vector2(Route.FIRST_CART.x,Route.FIRST_CART.z)
 		and soil.get_shader_parameter("food_cart")==Vector3(Route.CART_START.x,Route.CART_START.z,Route.CART_END.z),
