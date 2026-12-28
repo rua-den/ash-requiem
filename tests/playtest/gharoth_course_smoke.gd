@@ -40,7 +40,7 @@ func _run() -> void:
 		t = i
 		if i%950 == 0 or route.run.rooms != last:
 			if last == 1 and route.run.rooms == 2:
-				saw_hollow_hint = route._hint.text == "Follow the torn supply road to the hollow grove"
+				saw_hollow_hint = route._hint.text == Route.ROAD_CHOICE
 			print("COURSE tick=",i," room=",route.run.rooms," foot=",arena.player.motor.global_position," hp=",arena.player.health," demo=",route._demo_hit," cuts=",route.cuts," misses=",route.misses," guards=",route.unique_kills())
 			last = route.run.rooms
 		if arena.player.is_dead() or route.run.chapter_complete: break
