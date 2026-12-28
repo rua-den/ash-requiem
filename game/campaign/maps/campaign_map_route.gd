@@ -111,10 +111,11 @@ func start() -> void:
 	subtitles.avoid(_arena.player.motor)
 	_checkpoint = run.checkpoint
 	if _stage == 1 and run.cleared_groups.is_empty():
-		subtitles.say("KANE", "K-ANE-0731. Only the letters are worth keeping.")
-		subtitles.say("TUR", "Eight hold the seals. Behind them stands a throne.")
-		subtitles.say("KANE", "I only want the war to stop.")
-		subtitles.say("TUR", "Then someone must sit there and say so.")
+		subtitles.say("COMMAND", "Hold your position. Do not retreat.", 2.4)
+		subtitles.say("KANE", "We held. No one came for the wounded.", 2.5)
+		subtitles.say("KANE", "K-ANE-0731. Only the letters are worth keeping.", 2.8)
+		subtitles.say("KANE", "I only want the war to stop.", 2.2)
+		subtitles.say("TUR", "Eight seals to reach the throne. From there, call them home.", 3.1)
 	_refresh()
 	if run.chapter_complete:
 		_begin_outro()

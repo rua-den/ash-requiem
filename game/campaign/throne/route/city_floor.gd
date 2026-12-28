@@ -5,6 +5,7 @@ const Bars:=preload("res://game/campaign/garden/route/garden_bars.gd")
 const Native:=preload("res://game/enemy/models/baked/guard.scn")
 const Look:=preload("res://game/campaign/throne/art/throne_look.gd")
 const Kit:=preload("res://game/campaign/throne/art/king_regalia.gd")
+const Procession := preload("res://game/campaign/throne/art/withdrawal_procession.gd")
 const CP:=[Vector3(0,0,1),S.PRE_THRONE_CP,S.PRE_THRONE_CP,S.CROWN_POINT+Vector3(0,0,1.5),S.QUIET_STEPS,S.QUIET_STEPS]
 var entrance:StaticBody3D
 var duel_door:StaticBody3D
@@ -14,8 +15,7 @@ var post:=Node3D.new()
 var soldier:Node3D
 var crown:Node3D
 var shutter:Node3D
-var exit_bearers:=Node3D.new()
-var retreat_time:=0.0
+var procession: Procession = Procession.new()
 func build()->void:
 	_solid("CinderMarble",Vector3(0,-0.25,-24.7),Vector3(16,0.5,59.6))
 	for sign_x:int in [-1,1]: _solid("Outer"+str(sign_x),Vector3(sign_x*8.16,1,-24.7),Vector3(0.31,2,59.6))
@@ -77,24 +77,17 @@ func build()->void:
 	add_child(shutter)
 	shutter.position=S.ORDER_POINT+Vector3(0,0,-3)
 	for i in 5: box(shutter,Vector3((i-2)*0.4,0.55,0),Vector3(0.13,1.1,0.12),Color("8b7963"))
-	exit_bearers.name="LeavingWithTheirWounded"
-	add_child(exit_bearers)
-	exit_bearers.position=S.ORDER_POINT+Vector3(-1.15,0,-2.6)
-	for j in 2:
-		var bearer:=Native.instantiate() as Node3D
-		exit_bearers.add_child(bearer)
-		bearer.position=Vector3(0,0,(j-0.5)*1.35)
-		var walk:=bearer.find_child("AnimationPlayer",true,false) as AnimationPlayer
-		walk.play("Walk")
-		walk.seek(j*0.25,true)
-	box(exit_bearers,Vector3(0.45,0.76,0),Vector3(0.7,0.13,1.62),Color("9d917d"))
-	box(exit_bearers,Vector3(0.45,0.91,-0.1),Vector3(0.54,0.23,1.04),Color("77717a"))
-	exit_bearers.hide()
+	add_child(procession)
+	# Leave the king and the companions at the order post clear of the visual lane.
+	procession.position = S.ORDER_POINT + Vector3(-3.75, 0, 1.7)
+	procession.build()
+	procession.hide()
 	Look.dress(self)
 func withdraw(delta:float)->void:
-	exit_bearers.show()
-	retreat_time=minf(1.8,retreat_time+delta)
-	exit_bearers.position=S.ORDER_POINT+Vector3(-1.15,0,-2.6+retreat_time*1.55)
+	procession.advance(delta)
+
+func finish_withdrawal() -> void:
+	procession.finish()
 
 func show_proof(proof:Gate.Verdict)->void:
 	for i in 8: inlays[i].visible=proof.earned.has(Gate.IDS[i])

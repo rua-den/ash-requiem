@@ -10,7 +10,7 @@ const BEATS := {
 		{"speaker": "KAGARI", "text": "Two hands at a time. See the dust between them?"},
 	],
 	&"slab": [
-		{"speaker": "KANE", "text": "I know that dent. Our shields had it."},
+		{"speaker": "KANE", "text": "That split in the rim. We carried those at Veyr."},
 		{"speaker": "KAGARI", "text": "Your horns weren't broken then, Tur."},
 	],
 	&"tur_truth": [
