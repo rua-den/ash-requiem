@@ -1,11 +1,10 @@
 # Tiếp quản phiên sau
 
-## Sprint 2 · Mẫu Aqueduct trên main local
+## Sprint 2–4 · Mốc kỹ thuật 23bf4384 trên main local
 
-- Bắt đầu ở `fef2d15b`. Mốc tích hợp `3001c84d` gồm đá lát riêng cho nhánh kênh, mặt nước và ba cụm kiến trúc ở bờ ngoài thay đá hồng. Cơ chế đánh, camera, vị trí vật cản và save giữ nguyên. Chưa áp dụng sang vùng khác.
-- Chủ dự án đang chơi LoL và yêu cầu không bật cửa sổ đè lên game. Trên máy dùng chung chỉ chạy nền không cửa sổ. Không tự mở editor, game, trình xem ảnh hoặc bản build để kiểm tra. Khi có máy render riêng, dùng [script ghi hình Veyr](../tests/tools/capture/veyr_sprint1_capture.gd) trên bản tích hợp.
-- Validator và bốn smoke `veyr_aqueduct_art`, `veyr_ashfield_art`, `veyr_camera_cover`, `veyr_terrain` đã đạt. Tệp `.agent-work/previews/s2-aqueduct/baseline-720` và `baseline-1080` là mốc trước khi thay hình. Hai bộ ảnh `s2-masonry/pilot` và `s2-canal/dev-pilot` thử từng phần riêng trước khi chỉnh lần cuối. Chưa có ảnh ghép đủ các thay đổi trên `3001c84d`.
-- Việc còn lại là so ảnh vào A1, cảnh báo, phóng đạn và đạn chạm cột ở các tick 2003, 2117, 2129 và 2145, kiểm tra cột A4 ở chiều ngược và xem bờ kênh ở zoom 24. Giữ OC06 chờ duyệt hình. Dùng [đội theo nơi khởi chạy](../AGENTS.md#team-routing) khi tiếp quản.
+- Xem [bằng chứng, cấu hình đo và giới hạn](campaign/endgame-r01/SPRINT_2_4.md). Đã tích hợp mẫu Aqueduct, nhánh sửa đường Gharoth và bổ sung 22 hồ sơ ảnh. OC cùng Advisor đã duyệt hai mẫu. QA độc lập không thấy lỗi chặn. Yêu cầu tạm tránh cửa sổ khi chủ dự án chơi LoL đã kết thúc.
+- Part I chạy từ hồ sơ trắng đến khi tải lại sau kết thúc, đủ tám ấn và chín tệp không đổi. Combat Lab hạng S, bản ZIP Windows 0.8.6 đã kiểm và thử khởi động. Không đẩy main hoặc phát hành. Khi chuyển sang Dot, dùng [đội Dot](../AGENTS.md#team-routing) và lấy đúng main local.
+- Đang chạy bộ smoke cuối bằng hai tiến trình. Nếu bị ngắt, kiểm tra tiến trình và `.agent-work/s4-smokes.log` trước khi chạy tiếp. Không khởi động hai bộ cùng lúc.
 
 ## Sprint 1 · Đã kiểm tra và tích hợp trên main local
 
