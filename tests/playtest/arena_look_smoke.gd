@@ -61,6 +61,15 @@ func _run() -> void:
 	_check(absf(_lum(a) - _lum(b)) < 0.12, "floor tile variance stays mild (no checkerboard)")
 	_check(a.r > a.b and b.r > b.b, "floor stone is warm")
 	_check(float(floor_mat.get_shader_parameter("glyph_emit")) > float(floor_mat.get_shader_parameter("seam_glow")) * 0.5, "ritual circle out-glows the seams")
+	var wall_mat := AshArenaEnvironment.make_stone("wall")
+	var prop_mat := AshArenaEnvironment.make_stone("prop")
+	var wear := float(floor_mat.get_shader_parameter("polished_wear"))
+	_check(wear > 0.85 and float(wall_mat.get_shader_parameter("polished_wear")) < wear
+		and float(prop_mat.get_shader_parameter("polished_wear")) < wear,
+		"play floor suppresses small marks more strongly than the surrounding masonry")
+	_check(float(floor_mat.get_shader_parameter("puddle_amount")) < 0.2
+		and float(floor_mat.get_shader_parameter("grid_strength")) < 0.65,
+		"wet shine and tile seams remain subordinate to the actors")
 	for lv in 3:
 		AshEnvQuality.forced_level = lv
 		var arena := Node3D.new()

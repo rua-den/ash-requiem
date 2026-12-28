@@ -26,6 +26,8 @@ uniform float dust_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 dust_color : source_color = vec4(0.5, 0.49, 0.5, 1.0);
 // pulls the whole floor toward its mean tone (0 = off) so props, enemies and telegraphs read against it
 uniform float flatten : hint_range(0.0, 1.0) = 0.0;
+// Broad wear underfoot, with more of the original detail on the rim.
+uniform float polished_wear : hint_range(0.0, 1.0) = 0.0;
 // micro relief: perturbs the normal from a cheap height field (0 = off, used on the low tier)
 uniform float relief : hint_range(0.0, 1.0) = 0.0;
 // emissive weight of the engraved ritual marks and of the glowing tile seams
@@ -117,23 +119,24 @@ void fragment() {
 	vec2 id = floor(g);
 	vec2 f = fract(g);
 	float tile_rand = hash(id);
+	float r = length(wpos.xz);
+	float wear = polished_wear * mix(1.0, 0.63, smoothstep(8.5, 13.0, r));
 	vec3 col = mix(stone_a.rgb, stone_b.rgb, tile_rand);
-	float n = fbm(p * 3.0);
+	float n = mix(fbm(p * 3.0), vnoise(p * 0.47), wear);
 	col *= 0.75 + 0.5 * n;
 	vec2 e = min(f, 1.0 - f);
 	float edge = min(e.x, e.y) * tile_size;
 	float line = 1.0 - smoothstep(0.02, 0.07, edge);
 	line *= grid_strength;
-	float chip = smoothstep(0.1, 0.0, edge) * step(0.55, fbm(p * 5.0)) * grid_strength;
+	float chip = (1.0 - smoothstep(0.0, 0.1, edge)) * step(0.55, fbm(p * 5.0)) * grid_strength * (1.0 - wear);
 	col = mix(col, grout.rgb, clamp(line + chip * 0.4, 0.0, 1.0));
 	float crack = 1.0 - smoothstep(0.0, 0.04, abs(fbm(p * 1.3 + tile_rand * 9.0) - 0.5));
-	col = mix(col, grout.rgb, crack * 0.5 * grid_strength);
+	col = mix(col, grout.rgb, crack * 0.5 * grid_strength * (1.0 - wear));
 	float m = smoothstep(0.55, 0.8, fbm(p * 0.6 + 40.0)) * moss_amount;
 	col = mix(col, moss.rgb, m);
 	float pn = fbm(p * 0.35 + 7.0);
 	float pud = smoothstep(0.58, 0.66, pn) * puddle_amount;
 	col = mix(col, puddle_tint.rgb, pud * 0.85);
-	float r = length(wpos.xz);
 	float ring = (1.0 - smoothstep(0.03, 0.14, abs(r - ring_radius))) * ring_strength;
 	ring *= 0.55 + 0.45 * fbm(p * 6.0);
 	col = mix(col, ring_color.rgb, ring * 0.5);
@@ -178,12 +181,12 @@ void fragment() {
 		float live = smoothstep(0.55, 0.85, fbm(p * 0.45 + 31.0 + TIME * 0.05));
 		float breathe = 0.75 + 0.25 * sin(TIME * 1.3 + fbm(p * 0.8) * 6.0);
 		ember = line_m * live * rim_w * breathe * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0)) * crack_glow;
-		col = mix(col, grout.rgb * 0.6, line_m * 0.5 * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0)));
+		col = mix(col, grout.rgb * 0.6, line_m * 0.5 * (1.0 - wear) * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0)));
 	}
 	if (dust_amount > 0.0) {
 		float dn = fbm(p * 1.1 + 70.0);
 		float drift = smoothstep(0.5, 0.78, dn) * dust_amount;
-		float speck = step(0.93, hash(floor(p * 38.0))) * 0.18 * dust_amount;
+		float speck = step(0.93, hash(floor(p * 38.0))) * 0.18 * dust_amount * (1.0 - wear);
 		col = mix(col, dust_color.rgb * (0.8 + 0.4 * n), clamp((drift * 0.5 + speck) * (1.0 - clamp(mark_v * 1.5, 0.0, 1.0)), 0.0, 0.7));
 	}
 	col = mix(col, vec3(0.17, 0.165, 0.18), flatten);
@@ -195,14 +198,15 @@ void fragment() {
 		seam = line * live_s * rim_s * seam_glow * (0.7 + 0.3 * sin(TIME * 1.1 + tile_rand * 6.0)) * (1.0 - clamp(mark_v * 2.0, 0.0, 1.0));
 	}
 	ALBEDO = col;
-	float rough_v = mix(mix(0.88, 0.7, n), 0.12, pud);
+	float rough_v = mix(mix(0.88, 0.7, n), mix(0.12, 0.48, wear), pud);
 	if (relief > 0.0 && abs(wn.y) > 0.5) {
 		vec2 q = p * 5.0;
 		float e0 = 0.12;
 		float h0 = vnoise(q) * 0.65 + vnoise(q * 2.7) * 0.35;
 		float hx = vnoise(q + vec2(e0, 0.0)) * 0.65 + vnoise((q + vec2(e0, 0.0)) * 2.7) * 0.35;
 		float hz = vnoise(q + vec2(0.0, e0)) * 0.65 + vnoise((q + vec2(0.0, e0)) * 2.7) * 0.35;
-		vec3 pn = normalize(vec3(-(hx - h0) / e0 * relief * 0.35, 1.0, -(hz - h0) / e0 * relief * 0.35));
+		float micro = relief * 0.35 * (1.0 - wear);
+		vec3 pn = normalize(vec3(-(hx - h0) / e0 * micro, 1.0, -(hz - h0) / e0 * micro));
 		NORMAL = normalize((VIEW_MATRIX * vec4(pn, 0.0)).xyz);
 		rough_v = clamp(rough_v + (h0 - 0.5) * 0.25 * relief, 0.1, 1.0);
 	}
