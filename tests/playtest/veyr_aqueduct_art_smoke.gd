@@ -28,6 +28,21 @@ func _run() -> void:
 					"bank masonry stays outside the Aqueduct and its side-step corridor")
 	_check(bare.get_node_or_null("Geometry/AqueductWaterworks") == null, "undressed layout skips scenery")
 	_check(foundry.get_node_or_null("Geometry/AqueductWaterworks") == null, "foundry has no Aqueduct scenery")
+	var cliffs := dressed.get_node_or_null("Geometry/AqueductFarBanks") as MeshInstance3D
+	_check(cliffs != null, "reservoir has one surrounding bedrock mesh")
+	if cliffs:
+		var basin := dressed.get_node("Geometry/Water") as MeshInstance3D
+		var bounds: AABB = cliffs.get_aabb()
+		var water_bounds: AABB = basin.transform * basin.get_aabb()
+		_check(bounds.position.x < water_bounds.position.x - 20.0 and bounds.end.x > water_bounds.end.x + 20.0
+			and bounds.position.z < water_bounds.position.z - 20.0 and bounds.end.z > water_bounds.end.z + 20.0,
+			"banks cover all four exposed edges of the reservoir")
+		_check(bounds.position.y < water_bounds.end.y and bounds.end.y > water_bounds.end.y and bounds.end.y < -2.0,
+			"banks meet the water and remain below the Aqueduct deck")
+		_check(cliffs.find_children("*", "CollisionObject3D", true, false).is_empty()
+			and cliffs.find_children("*", "Light3D", true, false).is_empty(), "shore introduces no collider or light")
+	_check(bare.get_node_or_null("Geometry/AqueductFarBanks") == null
+		and foundry.get_node_or_null("Geometry/AqueductFarBanks") == null, "shore stays in the dressed reservoir")
 	_check(_colliders(dressed) == _colliders(bare), "all collider shapes, transforms and layers are identical")
 	_check(dressed.points == bare.points and dressed.path("A") == bare.path("A"), "route markers and walk path are identical")
 	_check(dressed.get_node("Geometry/A4Cover").is_in_group(ViewCover.GROUP), "A4 optical cover pair is intact")

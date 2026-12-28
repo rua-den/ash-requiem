@@ -13,6 +13,7 @@ const TRIP_HAMMER := preload("res://game/campaign/veyr/terrain/modules/trip_hamm
 const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader")
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
 const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
+const AqueductBanks := preload("res://game/campaign/veyr/terrain/aqueduct_banks.gd")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
 const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const PILLAR := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
@@ -378,6 +379,7 @@ func _dress_causeway() -> void:
 	_module(PILLAR, point("waystone_b") + Vector3(0, 0, -1.3), -25, Vector3(0.54, 0.42, 0.54))
 	_scree([Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27)], 3)
 	AqueductMasonry.dress(_geometry)
+	AqueductBanks.dress(_geometry, _geometry.get_node("Water") as MeshInstance3D)
 	# Preserve original spin and scale on all other outcrops.
 	_scree([Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
 		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)], 9)
