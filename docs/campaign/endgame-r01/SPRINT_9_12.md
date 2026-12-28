@@ -10,3 +10,5 @@ OC và Advisor tiếp tục từ `583cdd64`. Mục tiêu là giúp người chơ
 | 12 | Chốt revision | QA độc lập, bot Campaign và Lab, bộ smoke, gói Windows và gói chuyển cho Dot. |
 
 Ảnh đối chiếu ban đầu ở `.agent-work/previews/s5-8/chapters-after/`. Thử nghiệm mới lưu trong `.agent-work/previews/s9-12/`. Các lượt đo có dựng cảnh và các lượt bot từ hồ sơ trắng là hai phép kiểm riêng.
+
+Theo yêu cầu bổ sung của Huy, từ Sprint 12 sẽ kiểm tra giao diện mỗi sprint. Lượt đầu bao gồm ảnh menu ở 720p và 1080p, đổi cỡ cửa sổ, chuột, bàn phím và tay cầm mô phỏng. Kiểm tra focus, chồng lớp, chữ bị cắt, điều hướng quay lại và input lọt vào trận.
