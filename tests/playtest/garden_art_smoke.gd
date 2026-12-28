@@ -5,6 +5,7 @@ extends SmokeBase
 const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
 const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
 const Art := preload("res://game/campaign/garden/art/garden_art.gd")
+const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const BUILDS := {"map 3": [Layout, 3], "map 4": [Layout, 4], "fountain alone": [Fountain, 4]}
 
 
@@ -13,6 +14,7 @@ func _run() -> void:
 	# court cover both kinds of layout and keep the run short.
 	for label: String in BUILDS:
 		await _build(label, true)
+	_check_ash_gate()
 	await _frames(3)
 	var baseline: Array[int] = _counts()
 	for label: String in ["map 3", "fountain alone"]:
@@ -22,6 +24,26 @@ func _run() -> void:
 	_check(left == baseline, "freeing the dressed maps leaks nothing (objects, resources, nodes, orphans %s -> %s)" % [
 		baseline, left])
 	_finish("garden_art_smoke")
+
+
+func _check_ash_gate() -> void:
+	var fixture := Node3D.new()
+	root.add_child(fixture)
+	var road: StaticBody3D = Bars.make(fixture, "FightDoor_07a", Vector3.ZERO, 10.0, 1.4)
+	var terrace: StaticBody3D = Bars.make(fixture, "FightDoor_08a", Vector3.ZERO, 10.0, 1.4)
+	var first: StandardMaterial3D = (road.get_child(-1) as MeshInstance3D).material_override
+	var later: StandardMaterial3D = (terrace.get_child(-1) as MeshInstance3D).material_override
+	_check(first.emission.get_luminance() * first.emission_energy_multiplier < later.emission.get_luminance() * later.emission_energy_multiplier,
+		"07a's crossbars emit less light than the terrace's crossbars")
+	var road_shape := road.get_child(0) as CollisionShape3D
+	var terrace_shape := terrace.get_child(0) as CollisionShape3D
+	_check(road_shape.transform == terrace_shape.transform and (road_shape.shape as BoxShape3D).size == (terrace_shape.shape as BoxShape3D).size,
+		"the ash road treatment leaves the gate collider in place")
+	road.set_closed(true)
+	_check(road.visible and road.collision_layer == 1, "a closed ash road gate is visible and blocks the world layer")
+	road.set_closed(false)
+	_check(not road.visible and road.collision_layer == 0, "opening the ash road gate removes its mesh and collision together")
+	fixture.free()
 
 
 func _counts() -> Array[int]:
