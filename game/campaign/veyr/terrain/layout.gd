@@ -13,6 +13,7 @@ const FURNACE_STACK := preload("res://game/campaign/veyr/terrain/modules/furnace
 const TRIP_HAMMER := preload("res://game/campaign/veyr/terrain/modules/trip_hammer.glb")
 const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader")
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
+const AshfieldRuins := preload("res://game/campaign/veyr/terrain/ashfield_ruins.gd")
 const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
 const AqueductBanks := preload("res://game/campaign/veyr/terrain/aqueduct_banks.gd")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
@@ -214,7 +215,7 @@ func _markers(positions: Dictionary) -> void:
 func _build_ash_field() -> void:
 	_strip("AshField", 0, [Vector3(14, 0, 13), Vector3(14, 0, -14)], ASH)
 	_strip("GateApproach", 0, [Vector3(14, 0, -14), Vector3(14, 3, -18),
-		Vector3(14, 3, -31)], ROCK)
+		Vector3(14, 3, -31)], ASH)
 	_parapet("SouthEmbankment", Vector3(0, 0.6, 13), Vector3(14, 1.2, 0.4))
 	_box("BrokenCart", Vector3(4.8, 0.45, -8), Vector3(2.4, 0.9, 2.2), WALL)
 	_box("GatePierWest", Vector3(-5.6, 4.4, -23.7), Vector3(1.3, 2.8, 2.1), WALL)
@@ -344,7 +345,16 @@ func _dress_causeway() -> void:
 		var left: bool = step % 2 == 0
 		var print_center := Vector3(-0.8 - (0.17 if left else -0.17), 0.013, 4.48 - step * 0.43)
 		_box("AshTrack", print_center, Vector3(0.12, 0.024, 0.24), Color("3e373d"), false)
-	_replace("BrokenCart", ASH_CART, Vector3(4.8, 0, -8), 18)
+	var cart: Node3D = _replace("BrokenCart", ASH_CART, Vector3(4.8, 0, -8), 18)
+	for child: Node in cart.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		for surface: int in mesh.mesh.get_surface_count():
+			var wood := mesh.get_active_material(surface) as StandardMaterial3D
+			if wood != null:
+				var charred := wood.duplicate() as StandardMaterial3D
+				charred.albedo_color = wood.albedo_color.darkened(0.39)
+				charred.roughness = 0.92
+				mesh.set_surface_override_material(surface, charred)
 	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("A1Cover", PILLAR, point("pillar_a"))
@@ -392,62 +402,10 @@ func _dress_causeway() -> void:
 ## The first field is an ash-buried approach, not another tiled combat hall.
 ## Everything here is decorative and outside the authored 14 m walk span.
 func _dress_ashfield() -> void:
-	_ash_ruin_bank("AshFieldRuinBankWest", PackedVector2Array([
-		Vector2(-7.55,5.0), Vector2(-11.4,5.9), Vector2(-15.4,3.5), Vector2(-15.35,-8.4),
-		Vector2(-13.2,-12.65), Vector2(-9.45,-12.2), Vector2(-7.55,-8.8)]))
-	_ash_ruin_bank("AshFieldRuinBankEast", PackedVector2Array([
-		Vector2(7.85,2.0), Vector2(11.5,3.4), Vector2(15.9,1.8), Vector2(17.1,-7.5),
-		Vector2(15.5,-17.0), Vector2(9.1,-16.3), Vector2(7.85,-11.5)]))
-	var ruins := Node3D.new()
+	var ruins := AshfieldRuins.new()
 	ruins.name = "AshFieldRuins"
 	_geometry.add_child(ruins)
-	# Side-on broken arcade, remnant pillars and small fallen material tell of
-	# the old road. Use only the project's existing Veyr stone modules.
-	_module(BROKEN_ARCH, Vector3(-10.8, -1.4, 1.2), 86, Vector3(0.75, 0.74, 0.75), ruins)
-	_module(BROKEN_ARCH, Vector3(13.0, -1.4, -8.8), -12, Vector3(0.65, 0.58, 0.68), ruins)
-	_module(PILLAR, Vector3(-9.1, -1.4, -2.4), 15, Vector3(0.80, 0.74, 0.80), ruins)
-	_module(PILLAR, Vector3(10.1, -1.4, -4.9), 72, Vector3(0.75, 0.68, 0.75), ruins)
-	_module(OUTCROP, Vector3(-12.5, -1.4, -7.8), 22, Vector3.ONE * 0.55, ruins)
-	_module(OUTCROP, Vector3(-9.7, -1.4, -10.3), 105, Vector3.ONE * 0.45, ruins)
-	_module(OUTCROP, Vector3(12.0, -1.4, -3.4), 43, Vector3.ONE * 0.58, ruins)
-	_module(OUTCROP, Vector3(13.0, -1.4, -12.3), 117, Vector3.ONE * 0.48, ruins)
-
-
-## Off-road eroded shoulders meet the existing valley, not a floating box.
-## Visual mesh only: the innermost toe stays beyond the authored deck and rails.
-func _ash_ruin_bank(label: String, outline: PackedVector2Array) -> void:
-	var centre := Vector2.ZERO
-	for p: Vector2 in outline: centre += p
-	centre /= float(outline.size())
-	var top := PackedVector3Array()
-	var foot := PackedVector3Array()
-	for p: Vector2 in outline:
-		top.append(Vector3(p.x, -1.4, p.y))
-		var toe := p + (p-centre).normalized()*3.7
-		toe.x = minf(toe.x,-7.22) if centre.x < 0.0 else maxf(toe.x,7.22)
-		foot.append(Vector3(toe.x, -7.49, toe.y))
-	var summit := Vector3(centre.x,-1.4,centre.y)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in top.size():
-		var j := (i+1)%top.size()
-		_ash_bank_face(surface,summit,top[i],top[j],Vector3.UP)
-		var outward := (top[i]+top[j])*0.5-summit
-		_ash_bank_face(surface,top[i],foot[i],foot[j],outward)
-		_ash_bank_face(surface,top[i],foot[j],top[j],outward)
-	surface.generate_normals()
-	_piece(label, Vector3.ZERO, surface.commit(), null, ASH)
-
-
-func _ash_bank_face(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, outward: Vector3) -> void:
-	# Front faces in Godot are clockwise; orient top and slope consistently.
-	surface.add_vertex(a)
-	if (b-a).cross(c-a).dot(outward) > 0.0:
-		surface.add_vertex(c)
-		surface.add_vertex(b)
-	else:
-		surface.add_vertex(b)
-		surface.add_vertex(c)
+	ruins.build()
 
 
 func _dress_foundry() -> void:
@@ -682,9 +640,9 @@ func _material(color: Color) -> Material:
 		if color == ASH and _dressed:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
-			ashfield.set_shader_parameter("lane_color", Color("57524d"))
-			ashfield.set_shader_parameter("shoulder_color", Color("42403e"))
-			ashfield.set_shader_parameter("buried_stone", Color("6c6459"))
+			ashfield.set_shader_parameter("lane_color", Color("5f5351"))
+			ashfield.set_shader_parameter("shoulder_color", Color("46404a"))
+			ashfield.set_shader_parameter("buried_stone", Color("7a6a61"))
 			_materials[color] = ashfield
 		elif color == WATER:
 			var water := ShaderMaterial.new()

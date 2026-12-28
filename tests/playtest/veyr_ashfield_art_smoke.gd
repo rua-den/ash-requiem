@@ -11,25 +11,30 @@ func _run() -> void:
 	root.add_child(bare)
 	bare.build(1, false)
 	var deck := dressed.get_node("Geometry/AshField").get_child(0) as MeshInstance3D
-	var bank_w := dressed.get_node("Geometry/AshFieldRuinBankWest") as MeshInstance3D
-	var bank_e := dressed.get_node("Geometry/AshFieldRuinBankEast") as MeshInstance3D
+	var gate_deck := dressed.get_node("Geometry/GateApproach").get_child(0) as MeshInstance3D
 	var ruins := dressed.get_node("Geometry/AshFieldRuins") as Node3D
-	_check(deck.material_override is ShaderMaterial and (deck.material_override as ShaderMaterial).shader == Ground,
-		"only the dressed Ash Field uses its local worn ash shader")
+	for surface: MeshInstance3D in [deck, gate_deck]:
+		_check(surface.material_override is ShaderMaterial and (surface.material_override as ShaderMaterial).shader == Ground,
+			"dressed Ash Field and Gate Approach share the local worn ash material")
 	var canal := dressed.get_node("Geometry/Aqueduct").get_child(0) as MeshInstance3D
-	_check(canal.material_override is ShaderMaterial and (canal.material_override as ShaderMaterial).shader != Ground, "other route surfaces retain their stonework shader")
-	_check(bank_w != null and bank_e != null and ruins != null and ruins.get_child_count() == 8,
-		"two non-solid ruin banks and eight existing stone modules give the old approach a silhouette")
-	for bank: MeshInstance3D in [bank_w,bank_e]:
-		var bounds := bank.get_aabb()
-		_check(bank.mesh is ArrayMesh and (bounds.end.x < -7.0 or bounds.position.x > 7.0)
-			and absf(bounds.position.y+7.49)<0.02 and absf(bounds.end.y+1.4)<0.02,
-			"irregular non-solid shoulder slope meets valley outside combat span")
-	_check(ruins.find_children("*","CollisionObject3D",true,false).is_empty(), "local art has no collision objects")
-	for n: Node in ruins.find_children("*","MeshInstance3D",true,false):
-		var mi := n as MeshInstance3D
-		var bounds: AABB = mi.global_transform * mi.get_aabb()
-		_check(bounds.end.x < -7.0 or bounds.position.x > 7.0, "decorative ruin stays outside 14 m combat span")
+	_check(canal.material_override is ShaderMaterial and (canal.material_override as ShaderMaterial).shader != Ground,
+		"other route surfaces retain their stonework shader")
+	_check(ruins.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"burned district and equipment have no collision objects")
+	_check(not bare.has_node("Geometry/AshFieldRuins"), "bare geometry skips visual dressing")
+	var masonry := ruins.get_node("BurnedQuarters/StreetMasonry") as MeshInstance3D
+	var surface: Array = masonry.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var outside_lane: bool = true
+	for vertex: Vector3 in vertices:
+		outside_lane = outside_lane and (absf(vertex.x) > 7.0 or vertex.z > 13.0)
+	_check(outside_lane, "ruined architecture stays outside the combat span")
+	var line := ruins.get_node("AbandonedShieldLine")
+	_check(line.find_children("DentedShield*", "MeshInstance3D", true, false).size() == 4,
+		"the abandoned watch leaves a readable line of four shields")
+	_check(line.has_node("TornStandardAndStretcher"), "the formation includes empty stretcher and torn standard")
+	_check(ruins.get_node("AshAndEmbers").get_child(0) is MultiMeshInstance3D,
+		"ash and cinders use one batched mote mesh")
 	_check(_colliders(dressed) == _colliders(bare), "dressed and authored bare layout have exactly identical collider shapes/transforms/layers")
 	_check(dressed.points == bare.points and dressed.path("approach") == bare.path("approach"), "same markers and approach walk route")
 	_check(dressed.get_node("Geometry/A4Cover").is_in_group(ViewCover.GROUP), "A4 camera optical pair retained")
