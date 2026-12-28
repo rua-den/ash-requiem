@@ -10,12 +10,26 @@ const BACK_AT := Vector2(1.3, 1.8)
 var _fill: OmniLight3D
 var _back: OmniLight3D
 var _target: Node3D
+var _optional := false
 
 
 func setup(look: Look) -> void:
 	_fill = _lamp("Fill", look.hero_fill, look.hero_fill_energy, 4.6)
 	_back = _lamp("Rim", look.hero_back, look.hero_back_energy, 4.2)
 	visible = false
+
+
+static func mount(parent: Node3D, fill: Color, rim: Color, energy: Vector2) -> void:
+	var look := Look.new()
+	look.hero_fill = fill
+	look.hero_back = rim
+	look.hero_fill_energy = energy.x
+	look.hero_back_energy = energy.y
+	var rig := (load("res://game/campaign/garden/art/garden_hero_light.gd") as GDScript).new() as Node3D
+	rig.name = "CampaignHeroLight"
+	rig.set("_optional", true)
+	parent.add_child(rig)
+	rig.call("setup", look)
 
 
 ## Name the body to light. Unset, the nearest ancestor with a `player` is used (the arena).
@@ -42,6 +56,9 @@ func _lamp(node_name: String, color: Color, energy: float, reach: float) -> Omni
 
 
 func _process(_delta: float) -> void:
+	if _optional and AshEnvQuality.level() == AshEnvQuality.LOW:
+		hide()
+		return
 	if not is_instance_valid(_target):
 		_target = _find_player()
 	visible = _target != null and _target.is_inside_tree()

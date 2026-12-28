@@ -1,5 +1,6 @@
 extends RefCounted
 ## Tilted fossil colonnades and rising ash; no decorative hands, falling shadows, historical slab or additional seal slots.
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const MercyFigures:=preload("res://game/campaign/azrakar/art/mercy_figures.gd")
 const Batch:=preload("res://game/campaign/garden/art/garden_batch.gd")
 const SOIL:=preload("res://game/campaign/azrakar/art/abyss_floor.gdshader")
@@ -41,11 +42,12 @@ static func dress(layout:Node3D)->void:
 	var flake:=BoxMesh.new();flake.size=Vector3(0.047,0.081,0.042)
 	var mote:=StandardMaterial3D.new();mote.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;mote.albedo_color=Color("a79a89");flake.material=mote
 	dust.mesh=flake;dust.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;art.add_child(dust)
-	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("30282e");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("c8b6bd");env.ambient_light_energy=0.67
+	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("30252a");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color=Color("c9abba");env.ambient_light_energy=0.67
 	var air:=WorldEnvironment.new();air.environment=env;art.add_child(air)
-	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-50,29,0);sun.light_color=Color("e8c7af");sun.light_energy=1.05
+	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-50,29,0);sun.light_color=Color("eeb294");sun.light_energy=1.05
 	sun.shadow_enabled=AshEnvQuality.level()!=AshEnvQuality.LOW;sun.directional_shadow_max_distance=44;sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;art.add_child(sun)
+	HeroLight.mount(art, Color("d6c2d9"), Color("f4a17e"), Vector2(0.44, 0.90))
 
 static func _pylon(b:RefCounted,base:Vector3,h:float,r:float,lean:float,rng:RandomNumberGenerator)->void:
 	var last:=base;var prev:=r*1.08

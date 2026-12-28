@@ -38,15 +38,15 @@ extends Resource
 
 @export_group("Light")
 @export var background := Color("12131f")
-@export var ambient := Color("a3a2ba")
+@export var ambient := Color("9da8c7")
 @export var ambient_energy := 0.62
-@export var moon := Color("dde2f6")
+@export var moon := Color("d0dff9")
 @export var moon_energy := 1.2
-@export var fog := Color("2a2c45")
+@export var fog := Color("252f45")
 @export var fog_begin := 31.0
 @export var fog_end := 70.0
 @export var fog_density := 0.85
 @export var hero_fill := Color("e6ebff")
 @export var hero_fill_energy := 0.9
-@export var hero_back := Color("ffe9d6")
+@export var hero_back := Color("f5d5bd")
 @export var hero_back_energy := 2.6

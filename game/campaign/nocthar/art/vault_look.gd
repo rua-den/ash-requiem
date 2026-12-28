@@ -1,6 +1,7 @@
 extends RefCounted
 ## Parallel pillars, low lamp housings, and quiet slate beneath the trial. No imitation footprints,
 ## extra attack marks, or independent blackouts. The five fixed lamps respond only to the actual shutter fraction.
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Batch:=preload("res://game/campaign/garden/art/garden_batch.gd")
 const SURFACE:=preload("res://game/campaign/nocthar/art/vault_slate.gdshader")
 const COLUMN:=preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
@@ -44,11 +45,12 @@ static func dress(layout:Node3D)->void:
 		b.limb(&"stone",balcony+Vector3(0,0,zz),balcony+Vector3(0,0.61,zz),0.085,0.06,PUMICE,6)
 	var standard:=StandardMaterial3D.new();standard.vertex_color_use_as_albedo=true;standard.vertex_color_is_srgb=true;standard.roughness=0.89
 	b.commit(art,{&"stone":standard})
-	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("231f29")
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("c2b5c1");env.ambient_light_energy=0.64
+	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("212332")
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("acb7d0");env.ambient_light_energy=0.64
 	var air:=WorldEnvironment.new();air.environment=env;art.add_child(air)
-	var sky:=DirectionalLight3D.new();sky.rotation_degrees=Vector3(-55,-22,0);sky.light_color=Color("d1c3c4");sky.light_energy=0.78
+	var sky:=DirectionalLight3D.new();sky.rotation_degrees=Vector3(-55,-22,0);sky.light_color=Color("c4cee4");sky.light_energy=0.78
 	sky.shadow_enabled=AshEnvQuality.level()!=AshEnvQuality.LOW;sky.directional_shadow_max_distance=36;sky.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;art.add_child(sky)
+	HeroLight.mount(art, Color("c6d6f1"), Color("c3a9d8"), Vector2(0.40, 0.79))
 	# Use the exact live shutter pane transforms; a stale center/endroom hardcode would leak the wrong light during a blackout.
 	var sources:Array[OmniLight3D]=[]
 	if "shutters" in layout:
