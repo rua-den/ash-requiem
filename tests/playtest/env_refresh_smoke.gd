@@ -112,9 +112,13 @@ func _look(arena: Node) -> Array:
 	for node in arena.find_children("*", "WorldEnvironment", true, false):
 		var env := (node as WorldEnvironment).environment
 		out.append([node.name, env.get_instance_id(), env.fog_enabled, env.fog_density, env.ambient_light_energy])
+		if not node.get_parent().is_in_group(AshArenaEnvironment.LIVE_GROUP):
+			out.append([env.ssao_enabled, env.volumetric_fog_enabled, env.glow_enabled])
 	for node in arena.find_children("*", "DirectionalLight3D", true, false):
 		var light := node as DirectionalLight3D
 		out.append([node.name, light.get_instance_id(), light.light_energy, light.shadow_enabled])
+		if not node.get_parent().is_in_group(AshArenaEnvironment.LIVE_GROUP):
+			out.append(light.shadow_contact_shadows_allow)
 	return out
 
 func _campaign_case(path: String) -> void:
