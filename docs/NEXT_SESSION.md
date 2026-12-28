@@ -1,8 +1,11 @@
 # Tiếp quản phiên sau
 
-## Sprint 5–8 · Đang triển khai đồ họa
+## Sprint 5–8 · Đã tích hợp và kiểm tra trên main local
 
-Đọc [kế hoạch và bằng chứng](campaign/endgame-r01/SPRINT_5_8.md). Bắt đầu từ `32e0a730`. OC và Advisor tự duyệt theo yêu cầu của Huy. Kiểm tra `git worktree list`, trạng thái từng nhánh và tiến trình trước khi tiếp quản. Codex chạy tối đa hai lane, chỉ OC tích hợp vào main local. Không push. Sprint 1–4 bên dưới là lịch sử.
+- [Báo cáo đồ họa và kiểm thử](campaign/endgame-r01/SPRINT_5_8.md). Mã game `e3d9507c`, các commit sau chỉ cập nhật tài liệu. AA theo renderer, bờ xa Veyr, ánh sáng cả chín vùng, nền Combat Lab, Results, chọn nhân vật và Armory đã vào main. Không cần áp lại các nhánh cũ.
+- Validator và 251/251 smoke đạt. QA độc lập duyệt kỹ thuật, có lưu ý nhỏ về thư mục thử gallery. Bot đã đi từ hồ sơ trắng qua Part I và tải lại, Lab hạng S. Bản ZIP 0.8.6 mới thay thế gói Sprint 4 trùng tên. SHA-256 mới nằm trong báo cáo.
+- Trên máy này, `.agent-work/Sprint5-8-Previews.zip` có 53 ảnh. `.agent-work/Sprint1-8-Dot.bundle` chứa main từ nền `4f77993c`. Dot tiếp quản theo đội Dot. Chỉ chủ dự án push.
+- Ưu tiên tiếp theo là độ rõ giáp tối ở Garden và Nerissa, vật liệu từng địa hình và đo frame time trên thiết bị thực. Chưa có xác nhận của người chơi P7-F06. Các mục Sprint 1–4 dưới đây là lịch sử.
 
 ## Sprint 2–4 · Đã hoàn tất kiểm tra nội bộ trên main local
 

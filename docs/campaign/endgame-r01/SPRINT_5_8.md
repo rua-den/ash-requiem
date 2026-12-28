@@ -39,4 +39,6 @@ Trên bản tích hợp, chạy lại 15 bước Part I từ hồ sơ trắng th
 
 Bản Windows 0.8.6 tại `build/AshRequiem-0.8.6-win64.zip`, SHA-256 `20e5cbee28ae09d4f39e97bb6ea4320a8c9bf5a0f6810864cd54a1ef7696efce`. ZIP hợp lệ, đủ 217/217 hồ sơ và hai tệp thông báo giấy phép trùng checkout. `.agent-work/Sprint5-8-Previews.zip` có 26 cặp ảnh trước và sau cùng một ảnh Lab Forward+.
 
-Đang chạy kiểm thử gói và bộ smoke cuối. Kiểm tra `.agent-work/s8-pack.log`, `.agent-work/s8-exe.log`, `.agent-work/s8-smokes.log` trước khi tiếp quản.
+Validator đạt. Bộ `python scripts/run_smokes.py --jobs 2` đạt 251/251 trong 1.166 giây, toàn bộ exit 0 và không lỗi script. Chạy tài nguyên đóng gói với `scripts/run_soak.py --pack` trong 120 giây cho mỗi chế độ. Lab qua 4 lượt, 12 lần khởi động lại và 2 lần về menu. Endless đạt 1.161 giây mô phỏng. Cả hai không có dòng lỗi. Chạy trực tiếp EXE ở chế độ headless thành công 20/20 lần. Phiên đứng yên sống sau 122 giây, bộ nhớ thường trú từ 386,9 đến 387,0 MB sau giây 30. Log tại `.agent-work/s8-pack.log`, `.agent-work/s8-exe.log`, `.agent-work/s8-smokes.log`.
+
+Chưa đo tốc độ khung hình trên một lượt chơi thật, chưa thử máy sạch hoặc tay cầm vật lý. Đây là vòng nâng cấp đồ họa đầu tiên trên toàn game. Chưa nghiệm thu toàn bộ mỹ thuật, chưa thay toàn bộ vật liệu và mô hình, chưa phát hành.
