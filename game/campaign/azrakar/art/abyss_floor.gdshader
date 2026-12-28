@@ -7,16 +7,18 @@ void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;face=abs(NORMAL);}
 void fragment(){
 	vec2 q=p.xz;
 	if(face.y<0.57){q=vec2(face.x>face.z?p.z:p.x,p.y);}
-	float bed=texture(scree,q*vec2(0.10,0.065)).r;
-	float shale=texture(scree,q*vec2(0.21,0.31)+0.608).r;
-	float grain=texture(scree,q*0.83).r;
-	float fault=sin(q.x*0.83+q.y*0.66+bed*2.2+shale*0.79);
-	float crack=(1.0-smoothstep(0.015,0.115,abs(fault+0.27)))*smoothstep(0.24,0.70,shale);
-	float wear=smoothstep(0.31,0.73,bed*0.86+shale*0.14);
-	vec3 compact=mix(vec3(0.152,0.140,0.145),vec3(0.205,0.191,0.176),wear);
-	float shoulder=smoothstep(6.40,7.99,abs(p.x)+0.58*(shale-0.5))*step(0.57,face.y);
-	vec3 edge=mix(vec3(0.118,0.108,0.116),vec3(0.199,0.172,0.150),bed);
-	ALBEDO=mix(compact,edge,shoulder)*(0.97+grain*0.06-crack*0.105);
+	vec2 beds=vec2(q.x-0.39*q.y,q.y+0.23*q.x);
+	float mineral=texture(scree,beds*vec2(0.0047,0.0068)+0.17).r;
+	float fracture=texture(scree,beds*vec2(0.021,0.029)+0.61).r;
+	float grain=texture(scree,q*0.37).r;
+	float fault=sin(q.x*0.49+q.y*0.29+mineral*1.72+fracture*0.29);
+	float split=1.0-smoothstep(0.015,0.083,abs(fault+0.19));
+	float crack=split*smoothstep(0.35,0.66,fracture);
+	float wash=smoothstep(0.24,0.80,mineral);
+	vec3 compact=mix(vec3(0.212,0.219,0.246),vec3(0.248,0.261,0.279),wash);
+	float shoulder=smoothstep(6.68,8.00,abs(p.x)+0.24*(fracture-0.5))*step(0.57,face.y);
+	vec3 edge=mix(vec3(0.147,0.148,0.170),vec3(0.187,0.184,0.189),mineral);
+	ALBEDO=mix(compact,edge,shoulder)*(0.97+grain*0.052+(fracture-0.5)*0.058-crack*0.12);
 	ROUGHNESS=0.91;
 	SPECULAR=0.19;
 }
