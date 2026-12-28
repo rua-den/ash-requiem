@@ -4,6 +4,7 @@ extends RefCounted
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Quarter := preload("res://game/campaign/throne/art/occupied_quarter.gd")
+const Depth := preload("res://game/campaign/throne/art/city_depth.gd")
 const Marble := preload("res://game/campaign/throne/art/throne_marble.gdshader")
 const Pillar := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
 const DARK := Color("554c54")
@@ -35,12 +36,7 @@ static func dress(layout: Node3D) -> void:
 		b.box(&"stone",Vector3(8.48,0.16,z-2.6),Vector3(0.37,0.34,6.4),ROCK)
 		for zz: float in [-2.9,-1.9,0.1]:
 			b.box(&"stone",Vector3(8.48,0.34,z+zz),Vector3(0.41,0.05,0.07),BRONZE)
-	# Buttressed, unlit rooflines beyond the western edge. The ten game-owned living panes are the sole bright city pattern.
-	for i: int in 16:
-		var p := Vector3(-13.8-0.55*(i%3),-1.3,-48.4+float(i)*1.7)
-		var h := 1.75 + 0.52*((i*3)%5)
-		b.box(&"stone",p+Vector3.UP*h*0.5,Vector3(1.55,h,1.30),DARK)
-		b.limb(&"stone",p+Vector3.UP*h,p+Vector3.UP*(h+0.9+0.28*(i%3)),0.96,0.02,ROCK,4)
+	Depth.build(art)
 	var live := layout.get_node_or_null("SameLitWindows") as Node3D
 	if live: _city_window(art,live)
 	# The king leaves a *vacant* high-backed bronze chair. Keep it over the back wall, never a prop the player walks through.
@@ -48,11 +44,17 @@ static func dress(layout: Node3D) -> void:
 	var mass := StandardMaterial3D.new()
 	mass.vertex_color_use_as_albedo=true;mass.vertex_color_is_srgb=true;mass.roughness=0.84
 	b.commit(art,{&"stone":mass})
-	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("292730")
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("b4bed0");env.ambient_light_energy=0.67
+	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("33384a")
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("9bacc9");env.ambient_light_energy=0.64
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color("71758c")
+	env.fog_density = 0.72
+	env.fog_depth_begin = 29.0
+	env.fog_depth_end = 72.0
 	var air:=WorldEnvironment.new();air.environment=env;art.add_child(air)
 	var rim:=DirectionalLight3D.new();rim.rotation_degrees=Vector3(-57,-24,0)
-	rim.light_color=Color("e1d2bd");rim.light_energy=0.84;rim.shadow_enabled=AshEnvQuality.level()!=AshEnvQuality.LOW
+	rim.light_color=Color("f0d1ad");rim.light_energy=1.06;rim.shadow_enabled=AshEnvQuality.level()!=AshEnvQuality.LOW
 	rim.directional_shadow_max_distance=37.0;rim.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;art.add_child(rim)
 	HeroLight.mount(art, Color("cad6e8"), Color("edd9a6"), Vector2(0.52, 0.95))
 
