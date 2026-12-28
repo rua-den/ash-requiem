@@ -2,6 +2,7 @@ extends Node3D
 const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Look := preload("res://game/campaign/azrakar/art/abyss_look.gd")
+const Memory := preload("res://game/campaign/azrakar/art/memory_relief.gd")
 const CP := [Vector3(0,0,0),Vector3(0,0,-13.5),Plan.GATE_POST,Plan.SURRENDER_ORIGIN,Plan.SURRENDER_ORIGIN]
 var gates: Array[StaticBody3D] = []
 var ladder_gate: StaticBody3D
@@ -23,16 +24,11 @@ func build() -> void:
 	ladder_gate = Bars.make(self,"LadderBars",Vector3(6.0,0,-21.4),3.7,0.85)
 	for i in 8: box(self,Vector3(5.65,0.055,-17.0-i*0.48),Vector3(1.58,0.10,0.10),Color("a59477"))
 	var relief := Node3D.new()
+	relief.name = "MemorySlab"
 	add_child(relief)
 	relief.position = Plan.SLAB+Vector3(0,0,-1.9)
-	box(relief,Vector3(0,0.68,0),Vector3(4.2,1.35,0.36),Color("625951"))
-	relief.add_child(slab_faces)
-	for i in 4:
-		var x := -1.22+i*0.81
-		box(slab_faces,Vector3(x,0.57,0.23),Vector3(0.53,0.70,0.11),Color("9c9681"))
-		box(slab_faces,Vector3(x+0.17,0.60,0.30),Vector3(0.10,0.14,0.04),Color("48413c")).rotation.z = 0.45
-	var face := box(slab_faces,Vector3(0,1.39,0.18),Vector3(0.48,0.52,0.18),Color("827062"))
-	for s: int in [-1,1]: box(face,Vector3(s*0.28,0.29,0.01),Vector3(0.12,0.46,0.14),Color("c7b799")).rotation.z=-s*0.45
+	relief.rotation = Vector3(-0.27, 0.18, 0)
+	Memory.make(relief, slab_faces)
 	slots.position = Plan.SOCKET_GATE
 	add_child(slots)
 	for i in 8:

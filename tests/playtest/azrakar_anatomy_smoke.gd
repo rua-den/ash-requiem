@@ -3,6 +3,7 @@ extends SmokeBase
 ## independently by azrakar_rules_smoke and azrakar_first_cover_smoke.
 const Pairs:=preload("res://game/campaign/azrakar/boss/pairs.gd")
 const Plan:=preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
+const Floor := preload("res://game/campaign/azrakar/route/abyss_floor.gd")
 func _run()->void:
 	var field:=Pairs.new()
 	root.add_child(field)
@@ -36,6 +37,26 @@ func _run()->void:
 		var expected_tip:=Plan.soldier_point(sign_x)
 		var mid:Vector3=expected_heel.lerp(expected_tip,0.50)
 		_check(active.heel==expected_heel and active.tip==expected_tip and active.width==1.18 and active.contains(mid) and not active.contains(mid+Vector3(0,0,5.0)) and active.shadow.visible and active.shadow.position==expected_heel,"mercy footprint, real heel, fingertip, scripted rescue shadow remain unchanged for side %d"%sign_x)
+		_check(active.shadow.has_node("PairedHandShadow") and field.hands[9 - i].shadow.visible == false,
+			"only the selected shadow is visible during mercy")
+		var bounds: AABB = active.border.mesh.get_aabb()
+		_check(is_equal_approx(bounds.size.x, 2.0 * active.width)
+			and is_equal_approx(bounds.size.z, expected_heel.distance_to(expected_tip) + 2.0 * active.width),
+			"subtle outline encloses the same heel and tip caps as the live contact test")
 		field.mercy_height(sign_x,0.52)
 		_check(active.model.position==expected_heel+Vector3.UP*0.52 and not active.model.has_node("CollisionShape3D"),"same real descent height, visual mesh owns no new colliders")
+	var floor := Floor.new()
+	root.add_child(floor)
+	floor.build()
+	var shields := floor.slab_faces.find_children("SplitVeyrShield*", "MeshInstance3D", false, false)
+	_check(shields.size() == 4 and floor.slab_faces.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"the memory reveals four relief shields without placing any gameplay blockers")
+	for shield: MeshInstance3D in shields:
+		var vertices: PackedVector3Array = shield.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var split_clear := true
+		for vertex: Vector3 in vertices:
+			var point := Vector2(vertex.x, vertex.y)
+			if point.length() > 0.32 and point.angle() > deg_to_rad(32) and point.angle() < deg_to_rad(50):
+				split_clear = false
+		_check(split_clear, "each round shield has the Veyr fracture through cloth and brass")
 	_finish("azrakar_anatomy_smoke")
