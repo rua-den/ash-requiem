@@ -32,20 +32,20 @@ const BEATS := {
 		{"speaker": "NOCTHAR", "text": "So you do look down."},
 	],
 	&"case": [
-		{"speaker": "KAGARI", "text": "They asked for a truce. More than once."},
-		{"speaker": "KANE", "text": "Which letter got through?"},
+		{"speaker": "KAGARI", "text": "On the fold: 'Truce. Bring my sister home.'"},
+		{"speaker": "KANE", "text": "Which one got through?"},
 		{"speaker": "NOCTHAR", "text": "Look at the wax."},
 	],
 	# Same three lines and beat duration as the ordinary case. An optional detail gains
 	# meaning here without rewarding a detour or changing the required petition evidence.
 	&"case_with_note": [
-		{"speaker": "KAGARI", "text": "The cuff-note wasn't the only truce petition."},
-		{"speaker": "KANE", "text": "Which letter got through?"},
+		{"speaker": "KAGARI", "text": "A date on the cuff. Here: 'Bring my sister home.'"},
+		{"speaker": "KANE", "text": "Which one got through?"},
 		{"speaker": "NOCTHAR", "text": "Look at the wax."},
 	],
 	&"ending": [
 		{"speaker": "KAGARI", "text": "Not one seal on these letters is broken."},
-		{"speaker": "KANE", "text": "Someone waited for an answer to each one."},
+		{"speaker": "KANE", "text": "Someone waited for her to come home."},
 	],
 	&"rift_hook": [
 		{"speaker": "KANE", "text": "You've gone quiet, Tur."},

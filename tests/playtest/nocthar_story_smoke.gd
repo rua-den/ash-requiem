@@ -10,12 +10,13 @@ func _run() -> void:
 	_check(Story.lines(&"false_body")[0].speaker == "KANE" and Story.lines(&"true_body")[0].speaker == "NOCTHAR",
 		"empty imprint and living hit have different voices")
 	var case_text := str(Story.lines(&"case")).to_lower()
-	_check("truce" in case_text and "wax" in case_text and not "heaven" in case_text, "the evidence is a petition and a seal, not a verdict")
+	_check("truce" in case_text and "on the fold" in case_text and "bring my sister home" in case_text and "wax" in case_text
+		and not "heaven" in case_text, "the petition shows a personal stake without attributing responsibility")
 	_check(Story.lines(&"balcony")[0].text.contains("truce") and Story.lines(&"balcony")[0].text.contains("cuff"),
 		"optional note establishes a detail the player can remember")
 	var found := Story.lines(&"case_with_note")
 	var ordinary := Story.lines(&"case")
-	_check(found.size() == ordinary.size() and "cuff-note" in found[0].text and "truce" in found[0].text
+	_check(found.size() == ordinary.size() and "cuff" in found[0].text and "sister" in found[0].text
 		and found[1] == ordinary[1] and found[2] == ordinary[2],
 		"optional route callback preserves the same required story and contact window")
 	_check(Story.lines(&"ending")[0].text.to_lower().contains("letters"), "letter seals are physically distinguished from the seventh leader seal")

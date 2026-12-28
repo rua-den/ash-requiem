@@ -39,23 +39,29 @@ static func make(parent: Node3D) -> Node3D:
 		b.box(&"winch",Vector3(0.02,1.09,z),Vector3(0.20,0.12,0.22),Archive.BRONZE)
 	b.box(&"base",Vector3(0.0,1.17,0.0),Vector3(0.30,0.14,1.88),Archive.HIDE)
 	b.box(&"winch",Vector3(0.12,1.25,0.0),Vector3(0.08,0.12,1.88),Archive.OXIDE)
-	b.box(&"base",Vector3(-0.04,1.65,0.0),Vector3(0.18,0.82,1.80),Archive.OAK)
-	b.box(&"winch",Vector3(0.055,2.04,0.0),Vector3(0.14,0.095,1.80),Archive.BRONZE)
-	b.box(&"base",Vector3(0.081,1.65,0.0),Vector3(0.045,0.70,1.50),Archive.VELLUM)
-	for z: float in [-0.67,0.67]:
-		b.box(&"winch",Vector3(0.11,1.93,z),Vector3(0.07,0.12,0.11),Archive.BRONZE)
-	# Two ink routes round a dark closure and meet at the stamp; map drawings are
-	# document evidence, not glowing instructions to enter the live boss hazard.
+	b.box(&"base",Vector3(-0.04,1.72,0.0),Vector3(0.18,0.97,2.10),Archive.OAK)
+	b.box(&"winch",Vector3(0.055,2.20,0.0),Vector3(0.14,0.095,2.10),Archive.BRONZE)
+	b.box(&"base",Vector3(0.081,1.72,0.0),Vector3(0.045,0.87,1.90),Archive.VELLUM)
+	for z: float in [-0.83,0.83]:
+		b.box(&"winch",Vector3(0.11,2.06,z),Vector3(0.07,0.12,0.11),Archive.BRONZE)
+	# The ink diverges around the shaded obstruction and meets at the same stamp.
+	# Bend each route at different points so the paths remain distinct in silhouette.
 	var routes: Array[PackedVector2Array] = [
-		PackedVector2Array([Vector2(0.0,0.55),Vector2(-0.20,0.28),Vector2(-0.17,-0.30),Vector2(0.0,-0.55)]),
-		PackedVector2Array([Vector2(0.0,0.55),Vector2(0.20,0.13),Vector2(0.12,-0.25),Vector2(0.0,-0.55)]),
+		PackedVector2Array([Vector2(0.0,0.75),Vector2(-0.26,0.36),Vector2(-0.23,-0.36),Vector2(0.0,-0.74)]),
+		PackedVector2Array([Vector2(0.0,0.75),Vector2(0.25,0.50),Vector2(0.31,-0.14),Vector2(0.14,-0.52),Vector2(0.0,-0.74)]),
 	]
 	for route: PackedVector2Array in routes:
 		for i: int in range(route.size()-1):
 			var first: Vector2 = route[i]
 			var last: Vector2 = route[i+1]
-			b.limb(&"base",Vector3(0.113,1.65+first.x,first.y),Vector3(0.113,1.65+last.x,last.y),0.026,0.026,Archive.INK,5)
-	b.box(&"base",Vector3(0.119,1.65,-0.55),Vector3(0.04,0.16,0.16),Archive.WAX)
-	b.box(&"base",Vector3(0.119,1.65,0.0),Vector3(0.04,0.12,0.18),Archive.SHALE)
+			b.limb(&"base",Vector3(0.113,1.72+first.x,first.y),Vector3(0.113,1.72+last.x,last.y),0.041,0.041,Archive.INK,6)
+	var stamp := CylinderMesh.new()
+	stamp.top_radius = 0.095
+	stamp.bottom_radius = 0.105
+	stamp.height = 0.045
+	stamp.radial_segments = 10
+	b.add(&"base", stamp.surface_get_arrays(0), Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(0.14,1.72,-0.74)), Archive.WAX)
+	b.box(&"base",Vector3(0.119,1.72,0.75),Vector3(0.04,0.10,0.10),Archive.INK, PI * 0.25)
+	b.box(&"base",Vector3(0.119,1.72,0.0),Vector3(0.04,0.17,0.36),Archive.SHALE)
 	_finish(b,docket)
 	return docket

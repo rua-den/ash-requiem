@@ -154,15 +154,25 @@ static func dress(owner: Node3D, panes: Array[MeshInstance3D]) -> void:
 		b.box(&"stone",Vector3(x,height-2.11,-62.8),Vector3(2.92,0.38,2.84),SHALE)
 	b.commit(decor,_palette())
 
-static func _letter(b: RefCounted, at: Vector3, yaw: float, paper: Color) -> void:
-	var t := Transform3D(Basis(Vector3.UP,yaw),at)
-	# A folded, stepped packet: visible ivory planes, a charcoal fold, burgundy ribbon
-	# and a capped wax stamp (not a hollow ring liable to disappear at the normal camera).
-	_bay_box(b,t,yaw,&"base",Vector3.ZERO,Vector3(0.86,0.095,0.52),paper.darkened(0.12))
-	_bay_box(b,t,yaw,&"base",Vector3(0.0,0.071,-0.065),Vector3(0.84,0.055,0.345),paper)
-	_bay_box(b,t,yaw,&"base",Vector3(-0.17,0.108,-0.059),Vector3(0.105,0.024,0.48),HIDE)
-	_disc(b,&"glass",t*Vector3(-0.12,0.137,0.064),0.115,0.131,0.055,WAX,9)
-	_disc(b,&"glass",t*Vector3(-0.12,0.17,0.064),0.067,0.060,0.016,Color("9e4a50"),8)
+static func _letter(parent: Node3D, at: Vector3, roll: float, paper: Color, materials: Dictionary) -> void:
+	var packet := Node3D.new()
+	packet.name = "IntactPetition"
+	parent.add_child(packet, true)
+	packet.position = at
+	packet.rotation = Vector3(0.23, 0.31, roll)
+	var b := Batch.new()
+	b.box(&"base", Vector3.ZERO, Vector3(0.60, 0.058, 0.76), paper.darkened(0.18))
+	b.box(&"base", Vector3(0, 0.037, 0), Vector3(0.58, 0.024, 0.74), paper)
+	# The two edges of the closed flap disappear beneath the same unbroken disc.
+	for side: float in [-1.0, 1.0]:
+		b.limb(&"base", Vector3(0.264 * side, 0.056, -0.305), Vector3(0, 0.056, 0.035), 0.016, 0.016, HIDE, 5)
+	# Address marks are on the outside; the petition does not need to be opened.
+	b.box(&"base", Vector3(0.025, 0.052, 0.251), Vector3(0.24, 0.005, 0.018), INK)
+	b.box(&"base", Vector3(0.051, 0.052, 0.286), Vector3(0.15, 0.005, 0.015), INK)
+	_disc(b, &"glass", Vector3(0, 0.064, 0.02), 0.139, 0.152, 0.040, Color("682d3b"), 12)
+	_disc(b, &"glass", Vector3(0, 0.091, 0.02), 0.141, 0.129, 0.030, Color("a44c58"), 12)
+	_disc(b, &"glass", Vector3(0, 0.112, 0.02), 0.077, 0.069, 0.013, Color("bd6d72"), 10)
+	b.commit(packet, materials)
 
 static func courier(body: Node3D, cover: Node3D, pin: Node3D, letters: Node3D) -> void:
 	var m := _palette()
@@ -195,8 +205,8 @@ static func courier(body: Node3D, cover: Node3D, pin: Node3D, letters: Node3D) -
 	for n in 3: _disc(b,&"winch",Vector3.UP*(0.94+0.092*n),0.082,0.083,0.025,BRONZE)
 	_disc(b,&"winch",Vector3.UP*1.28,0.133,0.071,0.14,RIM,6)
 	b.commit(pin,m)
-	b = Batch.new()
-	_letter(b,Vector3(-0.45,0.71,0.20),-0.13,VELLUM)
-	_letter(b,Vector3(0.32,0.76,0.27),0.15,Color("e6d3a2"))
-	_letter(b,Vector3(-0.22,0.84,-0.12),0.08,Color("efdfbc"))
-	b.commit(letters,m)
+	# The packets lie in a stepped tray. Camera-near packets sit lowest so each
+	# closure has its own pale silhouette when the lid lifts during inspection.
+	_letter(letters, Vector3(-0.64, 0.78, 0.01), -0.08, VELLUM, m)
+	_letter(letters, Vector3(0.0, 0.75, 0.11), 0.02, Color("f2e2c2"), m)
+	_letter(letters, Vector3(0.63, 0.72, 0.19), 0.10, Color("ead8ad"), m)
