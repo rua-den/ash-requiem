@@ -47,8 +47,20 @@ func _run() -> void:
 	hero_light._process(0.0)
 	_check(hero_light.body()==test_hero and fill.global_position.distance_to(start_fill)>1.0 and hero_light.visible,
 		"camera-relative fill follows actual test target")
+	var facade := scenery.get_node("HalfSunkenFacade").get_child(0) as MeshInstance3D
+	var facade_bounds: AABB = facade.global_transform * facade.get_aabb()
+	_check(facade_bounds.end.x < -8.0 and facade_bounds.position.y < -0.51 and facade_bounds.end.y > 2.8,
+		"the façade rises out of the water behind the bank")
+	var shelves := scenery.get_node("RecededTideShelves")
+	for ledge: Node in shelves.get_children():
+		var slab := ledge as MeshInstance3D
+		var positions: PackedVector3Array = slab.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var clear: bool = true
+		for at: Vector3 in positions:
+			clear = clear and at.y < 0.0 and absf(at.x) > 7.45
+		_check(clear, "exposed tide shelves stay below and outside the fight")
 	var count := scenery.find_children("*","MeshInstance3D",true,false).size()
-	_check(count>=2 and count<=12, "%d meshes cover the whole mirrored lake" % count)
+	_check(count>=2 and count<=16, "%d meshes cover the whole mirrored lake" % count)
 	var body := ELITE.instantiate() as AshElite
 	root.add_child(body)
 	body.set_physics_process(false)

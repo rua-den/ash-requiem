@@ -1,6 +1,7 @@
 extends RefCounted
 ## Dry shale under Kane, dark water round it. Fixed scenery never marks an exit, paints an active tell or casts a collision.
 ## The challenge (not this shader) owns the interruption of Kane's wrong reflection and every actionable whip/loop/mask.
+const Facade := preload("res://game/campaign/nerissa/art/drowned_facade.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const SHALE := preload("res://game/campaign/nerissa/art/lake_shale.gdshader")
 const WATER := preload("res://game/campaign/nerissa/art/lake_mirror.gdshader")
@@ -69,7 +70,7 @@ static func dress(layout: Node3D) -> void:
 		for z:float in [5.11,-53.05]:
 			batch.clump(&"base",Vector3(-7.91+i*1.75,-0.04,z),Vector3(0.92,0.45,0.50),SILL,rng)
 	# All tall forms are on the far bank. Each main landmark is reflected under its own foot.
-	for spec: Array in [[Vector3(-11.6,-2.6,-19.8),1.06,-0.05],[Vector3(-12.3,-3.1,-36.0),1.34,0.09],[Vector3(0.9,-3.3,-57.2),1.39,-0.075]]:
+	for spec: Array in [[Vector3(-12.3,-3.1,-36.0),1.34,0.09],[Vector3(0.9,-3.3,-57.2),1.39,-0.075]]:
 		var foot: Vector3 = spec[0]
 		var big: float = spec[1]
 		var transform := Transform3D(Basis(Vector3.BACK,spec[2]).scaled_local(Vector3(big,big,big)),foot)
@@ -101,6 +102,7 @@ static func dress(layout: Node3D) -> void:
 	bankstone.set_shader_parameter("grain",tex)
 	bankstone.set_shader_parameter("dry_stone",true)
 	batch.commit(art,{&"stone":stone,&"base":bankstone})
+	Facade.dress(art, stone, bankstone)
 
 ## Dress the route's single existing puddle; harmless/committed ripples and the ghost stay in the challenge.
 static func water_imprint(pool: MeshInstance3D) -> void:
