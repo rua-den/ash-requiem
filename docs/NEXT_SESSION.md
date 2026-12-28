@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Sprint 9–12 · Đang triển khai
+
+[Kế hoạch kiểm tra](campaign/endgame-r01/SPRINT_9_12.md) từ `583cdd64`. Đội Codex tự duyệt trong phạm vi đã giao. Xem trạng thái worktree s9-kane, s10-terrain và s11-profile trước khi tiếp quản. Không chạy trùng Godot, không push. Sprint 5–8 bên dưới là lịch sử.
+
 ## Sprint 5–8 · Đã tích hợp và kiểm tra trên main local
 
 - [Báo cáo đồ họa và kiểm thử](campaign/endgame-r01/SPRINT_5_8.md). Mã game `e3d9507c`, các commit sau chỉ cập nhật tài liệu. AA theo renderer, bờ xa Veyr, ánh sáng cả chín vùng, nền Combat Lab, Results, chọn nhân vật và Armory đã vào main. Không cần áp lại các nhánh cũ.
