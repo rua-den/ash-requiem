@@ -69,7 +69,6 @@ func open(p_tab: int = Tab.WEAPONS) -> void:
 	_pages.clear()  # the comparison follows the loadout saved now
 	sheet = null
 	preview.sync_view()
-	_fill_hints()
 	set_tab(p_tab)
 
 func close() -> void:
@@ -178,7 +177,6 @@ func _build_hint_bar() -> HBoxContainer:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_constant_override("separation", 22)
 	_hint_bar = bar
-	_fill_hints()
 	return bar
 
 ## Key hints follow the device in use.
@@ -188,6 +186,8 @@ func _fill_hints() -> void:
 		child.queue_free()
 	_pad_hints = AshTutorialKeys.pad_mode()
 	for hint in PAD_HINTS if _pad_hints else HINTS:
+		if hint[1] == "View" and tab != Tab.WEAPONS:
+			continue
 		var item := HBoxContainer.new()
 		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		item.add_theme_constant_override("separation", 5)
@@ -202,6 +202,7 @@ func _fill_hints() -> void:
 
 func set_tab(p_tab: int) -> void:
 	tab = p_tab
+	_fill_hints()
 	for i in tab_buttons.size():
 		tab_buttons[i].set_pressed_no_signal(i == tab)
 	for b in entry_buttons:
@@ -557,8 +558,6 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	AshTutorialKeys.note_event(event)
-	if AshTutorialKeys.pad_mode() != _pad_hints:
-		_fill_hints()
 	var handled := true
 	if event.is_action_pressed("ui_cancel"):
 		close()
@@ -574,5 +573,7 @@ func _input(event: InputEvent) -> void:
 		_sheet_scroll.scroll_vertical -= 160
 	else:
 		handled = false
+	if visible and AshTutorialKeys.pad_mode() != _pad_hints:
+		_fill_hints()
 	if handled and is_inside_tree():
 		get_viewport().set_input_as_handled()
