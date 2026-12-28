@@ -11,8 +11,18 @@ OC và Advisor chốt phạm vi từ `32e0a730`. Ưu tiên đọc được nhân
 
 Ảnh kiểm chứng lưu trong `.agent-work/previews/s5-8/`. Các lượt chụp dựng cảnh để so sánh mỹ thuật được tách riêng khỏi lượt bot tự đi qua Campaign. Đo thời gian mô phỏng riêng với tốc độ hiển thị thật.
 
-## Mốc 750a6518
+## Sprint 5 · Bờ đá và khử răng cưa
 
-- Đã merge bờ đá Veyr `5f4ae174` và cấu hình AA `750a6518`. Compatibility Low tắt, Normal MSAA 2x, High 4x. Giữ cấu hình Forward+. Đã xem ảnh A4 ở `.agent-work/previews/s5-bank/polished/reverse-max-1080/`. Ảnh lane có va chạm ở tick 7170 so với 7141 ở Sprint 2. Phải chạy lại trên main với đúng `--single-threaded-scene --fixed-fps 60` và so với `.agent-work/previews/s2-aqueduct/after/` trước khi kết luận. Kiểm tra `.agent-work/s5-focus.log`.
-- Sprint 6 đang làm. Designer tại `../ash-s6-light` có `f5e874aa`, chờ kiểm tra và tối ưu truy cập settings. Developer tại `../ash-s5-display` đã giao AA, còn bổ sung lại kiểm tra các cờ hiệu ứng Veyr cũ và tạo công cụ ảnh 9 chương trên nhánh này. Giữ bản trước khi merge ánh sáng để so sánh. Xem log và git status từng nhánh trước khi tiếp tục.
-- Sprint 7 đã tạo worktree trống `../ash-s7-lab` để chỉnh độ tương phản nền đá Combat Lab ở `game/env/arena_environment.gd` và `game/vfx/shaders/stone_floor.gdshader`. Lane thứ hai phụ trách màn Results, chọn nhân vật và Armory, cần worktree riêng. Ảnh trước ở `.agent-work/previews/s5-8/`. Sprint 8 kiểm tra như bảng trên, ghi SHA và gói Dot từ nền `4f77993c`. Heartbeat 30 phút trong thread đang bật.
+Đã tích hợp bờ đá Veyr ở `5f4ae174` và cấu hình AA ở `750a6518`, bổ sung kiểm tra cờ hiệu ứng ở `5e6d173b`. Với Compatibility, Low tắt AA, Normal dùng MSAA 2×, High 4×. Forward+ giữ cấu hình cũ. Tất cả chương áp dụng cấu hình khi mở bản đồ, kể cả vào thẳng từ chương muộn. Smoke kiểm cả ba mức và thay đổi trực tiếp.
+
+Đối chiếu bốn lượt bot tại `.agent-work/previews/s5-8/veyr/` trên `5e6d173b` với mốc Sprint 2. Lệnh bắt buộc để tái lập có `--fixed-fps 60 --single-threaded-scene`, seed 1, Compatibility. Ở 720p và 1080p, hai chiều, toàn bộ 89 dòng log ảnh, bắn, va chạm và kết quả đều khớp. Lượt riêng của Designer từng lệch mốc va chạm A4. Khi chạy lại trên main với cùng tham số, cột chắn ở tick 2145 và 7141, ra khỏi chỗ nấp vẫn trúng ở 7397. Mép tím sau guồng nước đã được che bằng bờ đá, không thêm vật cản.
+
+## Sprint 6 · Ánh sáng từng vùng
+
+Tích hợp `206bdc31` và công cụ ảnh `8576ab7a`, main `c5f2fc81`. Điều chỉnh màu nguồn sáng riêng cho I–VIII và Throne. Đèn bổ sung quanh nhân vật không đổ bóng và tắt ở Low. Giữ bộ đèn sẵn có của Garden, Morthis và Nerissa. Ba smoke ánh sáng, chuyển cấu hình và bờ kênh đều đạt.
+
+Hai thư mục `.agent-work/previews/s5-8/chapters-before/` và `chapters-after/` dùng `tests/tools/capture/campaign_gallery.gd` để dựng cùng 11 cảnh với camera game, 1280×720, Normal, Compatibility. Các dòng ghi vị trí nhân vật trên màn hình, số địch trong danh sách theo dõi và AA đều khớp. Cả 11 ảnh thay đổi màu. Đây là các tình huống dựng sẵn, tách riêng khỏi lượt đi thật của bot. Nền tối ở Nerissa và Garden vẫn cần chú ý đến độ rõ của giáp đen.
+
+## Đang tích hợp
+
+Sprint 7 tại `../ash-s7-lab` và `../ash-s7-preview`. Ảnh trước nằm ở `.agent-work/previews/s5-8/`. Sprint 8 kiểm tra như bảng trên, ghi SHA và gói Dot từ nền `4f77993c`. Heartbeat 30 phút trong thread đang bật.
