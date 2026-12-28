@@ -251,7 +251,52 @@ func _run()->void:
 	_check(cold.chapter_complete and cold.part_i_complete and not cold.ending_pending and current_scene!=null and current_scene.scene_file_path==PlaytestSession.MENU_SCENE,"fresh retry acknowledges the earned epilogue and goes straight to title without rank stinger")
 	_check(ThroneChapter.resume()==OK and ThroneChapter.destination()==PlaytestSession.MENU_SCENE and ThroneChapter.peek().part_i_complete,"Continue does not silently replay or overwrite a finished Part I")
 	_check(ThroneChapter.replay()==OK and ThroneChapter.peek().rooms==0 and ThroneChapter.peek().withdrawal_ordered and ThroneChapter.peek().cradle_released and ThroneChapter.peek().part_i_complete,"only intentional replay reopens the duel, never restarts the real war")
+	await _check_replay_procession()
 	_close()
+
+func _check_replay_procession() -> void:
+	# The original duel and order above were physical. Stage only the replay crown
+	# checkpoint here to exercise its actual cold load and independent order.
+	var replay: Run = ThroneChapter.run
+	var staged: bool = replay.pass_gate() and replay.break_stone() and replay.take_crown()
+	_check(staged, "stage the replay's saved crown without changing its completed world flags")
+	if not staged:
+		return
+	ThroneChapter.reset()
+	var restored: bool = ThroneChapter.resume() == OK
+	_check(restored and ThroneChapter.run.rooms == 3, "cold replay restores the pending dramatic order")
+	if not restored:
+		return
+	if is_instance_valid(current_scene):
+		current_scene.queue_free()
+		await _frames(2)
+	await _open_arena()
+	var waiting: Vector3 = route.layout.procession.stretcher.position
+	var spear: float = route.layout.procession.spears[0].rotation.z
+	_check(route.layout.shutter.visible and route.layout.procession.visible and route.layout.procession._elapsed == 0.0
+		and route.run.withdrawal_ordered and route.run.cradle_released and route.run.part_i_complete,
+		"the cold replay shows waiting ranks and a closed shutter with the real world already released")
+	var interact: Key = InputSettings.current_key(AshCampaignInteract.ACTION) as Key
+	_button(interact, true)
+	await _walk(S.ORDER_POINT + Vector3(0, 0, -1.30), 0.55, 210)
+	await _walk(S.ORDER_POINT + Vector3(0, 0, 0.20), 0.17, 100)
+	await _frames(55)
+	_check(route.run.rooms == 3 and route.commands == 0 and route.layout.shutter.visible
+		and route.layout.procession.stretcher.position == waiting and route.layout.procession.spears[0].rotation.z == spear,
+		"the replay crown and a held confirm keep the ranks waiting")
+	_button(interact, false)
+	await _frames(5)
+	_button(interact, true)
+	await _frames(3)
+	_button(interact, false)
+	await _frames(27)
+	var cold: Run = ThroneChapter.peek()
+	_check(route.commands == 1 and cold.ending_pending and cold.withdrawal_ordered and cold.cradle_released and cold.part_i_complete,
+		"one fresh replay order advances its checkpoint and preserves the one real release")
+	_check(not route.layout.shutter.visible and route.layout.procession.stretcher.position.z > waiting.z
+		and absf(route.layout.procession.spears[0].rotation.z) > absf(spear),
+		"only that new physical order opens the replay shutter and moves the procession")
+
 func _open_arena()->void:
 	arena=(load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	route=Route.new(arena,11)
