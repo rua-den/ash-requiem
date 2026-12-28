@@ -1,13 +1,25 @@
 extends SmokeBase
 ## Cosmetic contracts only; release takes actual player-camera/normal-route verification separately.
 const Grove:=preload("res://game/campaign/gharoth/art/grove_look.gd")
+const Route:=preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Look:=preload("res://game/campaign/gharoth/art/gharoth_look.gd")
 const ELITE:=preload("res://game/enemy/elite.tscn")
 func _run()->void:
 	var layout:=Node3D.new();root.add_child(layout)
+	var loam:=StaticBody3D.new();loam.name="Loam";layout.add_child(loam)
+	var road_mesh:=MeshInstance3D.new();road_mesh.mesh=BoxMesh.new();loam.add_child(road_mesh)
+	var boundary:=StaticBody3D.new();boundary.name="Ravine1";layout.add_child(boundary)
+	var collision:=CollisionShape3D.new();collision.shape=BoxShape3D.new();boundary.add_child(collision)
+	var wall_mesh:=MeshInstance3D.new();wall_mesh.mesh=BoxMesh.new();boundary.add_child(wall_mesh)
 	Grove.dress(layout);Grove.dress(layout)
 	var landscape:=layout.get_node("PetrifiedGorge")
-	_check(layout.get_child_count()==1 and landscape.find_children("*","CollisionObject3D",true,false).is_empty(),"one scenery, no decorative blockers")
+	_check(layout.get_child_count()==3 and landscape.find_children("*","CollisionObject3D",true,false).is_empty(),"one scenery, no decorative blockers")
+	_check(landscape.get_node("OuterGorge").get_child_count()>0 and not wall_mesh.visible and not collision.disabled,
+		"eroded shoulders replace wall render mesh and retain boundary collision")
+	var soil:=road_mesh.material_override as ShaderMaterial
+	_check(soil.get_shader_parameter("first_cart")==Vector2(Route.FIRST_CART.x,Route.FIRST_CART.z)
+		and soil.get_shader_parameter("food_cart")==Vector3(Route.CART_START.x,Route.CART_START.z,Route.CART_END.z),
+		"cart ruts follow both route anchors")
 	var body:=ELITE.instantiate() as AshElite;root.add_child(body);body.set_physics_process(false)
 	var health:=body.receiver.health
 	var state:=body.state

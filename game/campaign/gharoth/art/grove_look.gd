@@ -5,6 +5,7 @@ const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd"
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Fibers := preload("res://game/campaign/gharoth/art/feeding_wood.gd")
 const Bank := preload("res://game/campaign/gharoth/art/gorge_banks.gd")
+const Route := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const SOIL := preload("res://game/campaign/gharoth/art/loam.gdshader")
 const BARK := Color("61574b")
 const SHALE := Color("756c5d")
@@ -24,6 +25,8 @@ static func dress(layout: Node3D) -> void:
 	var loam := ShaderMaterial.new()
 	loam.shader = SOIL
 	loam.set_shader_parameter("grain",grain)
+	loam.set_shader_parameter("first_cart", Vector2(Route.FIRST_CART.x, Route.FIRST_CART.z))
+	loam.set_shader_parameter("food_cart", Vector3(Route.CART_START.x, Route.CART_START.z, Route.CART_END.z))
 	var bank := loam.duplicate() as ShaderMaterial
 	bank.set_shader_parameter("upright",true)
 	for id: String in ["Loam","SplitTrunk","Ravine-1","Ravine1","Hollow","Tangle"]:
@@ -31,7 +34,12 @@ static func dress(layout: Node3D) -> void:
 		if original != null:
 			for child: Node in original.get_children():
 				if child is MeshInstance3D:
-					(child as MeshInstance3D).material_override = loam if id=="Loam" else bank
+					var mesh := child as MeshInstance3D
+					if id.begins_with("Ravine"):
+						# Replace the box wall's silhouette with the banks. Its body still owns the boundary.
+						mesh.hide()
+					else:
+						mesh.material_override = loam if id == "Loam" else bank
 	Bank.dress(root)
 	Fibers.dress(layout)
 	var stat := Batch.new()
