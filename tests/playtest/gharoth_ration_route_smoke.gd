@@ -80,8 +80,8 @@ func _run() -> void:
 	await _tap_world()
 	_check(not route._said.has(&"ration_station") and _spoken()==0 and FileAccess.get_sha256(path)==cold_hash,"active cart in actual reach refuses fresh G without writing or inventing a reading")
 	await _close()
-	await _measure_fork(false)
-	await _measure_fork(true)
+	var fork_start := await _measure_fork(false)
+	await _measure_fork(true, fork_start)
 	GharothChapter.save_path = old_path
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	IsolatedUserConfig.end()
@@ -100,11 +100,13 @@ func _close() -> void:
 
 ## Both legs use the real movement controller from the same stationary supply
 ## checkpoint. Read every tick through the trigger, including repair input.
-func _measure_fork(repair: bool) -> void:
+func _measure_fork(repair: bool, expected_start := Vector3.INF) -> Vector3:
 	await _open_supply_road()
 	var start: Vector3 = arena.player.motor.global_position
-	_check(start.distance_to(Route.Floor.CP[2] + Vector3.UP * 0.90) < 0.08 and not route.cart_running,
-		"branch measurement starts at the same quiet Supply Road spawn")
+	_check(start.distance_to(Route.Floor.CP[2] + Vector3.UP * 0.90) < 0.6 and not route.cart_running,
+		"branch measurement starts near the quiet Supply Road checkpoint after the motor settles")
+	if expected_start.is_finite():
+		_check(start.is_equal_approx(expected_start), "east and west measurements start at the same settled foot position")
 	var sample := {"previous": start, "metres": 0.0, "ticks": 0, "triggered": false}
 	var record := func() -> void:
 		if sample.triggered: return
@@ -130,6 +132,7 @@ func _measure_fork(repair: bool) -> void:
 	if not repair:
 		await _return_and_repair_live()
 	await _close()
+	return start
 
 func _return_and_repair_live() -> void:
 	await _walk(Vector3(2.9,0,-28.65), 0.28, 180)
