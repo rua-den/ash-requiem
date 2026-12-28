@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Sprint 13 trở đi · Đang làm Đường về
+
+Đọc [kế hoạch Veyr đến Throne](campaign/endgame-r01/SPRINT_13_16.md). Main bắt đầu ở `05e83376`. Huy giao OC và Advisor tự duyệt. Kiểm tra worktree, tiến trình và log trước khi tiếp quản. Tối đa hai lane Codex. Chưa push hay phát hành. Các mốc bên dưới là lịch sử.
+
 ## Sprint 9–12 · Đã hoàn tất trên main local
 
 [Bằng chứng và giới hạn](campaign/endgame-r01/SPRINT_9_12.md). Mã game `0e4383b0`, 252/252 smoke. Đã sửa gợi ý Armory Characters và công cụ chụp menu, kiểm tra 12 màn hình ở hai kích thước. Mỗi sprint tiếp tục kiểm UI/UX theo AGENTS.md. Gói Dot `.agent-work/Sprint1-12-Dot.bundle` cần nền `4f77993c`. Không push. Ưu tiên tiếp theo là kiểm tra HUD khi chiến đấu và thông báo chồng nhau khi đổi thiết bị. Bên dưới là lịch sử.
