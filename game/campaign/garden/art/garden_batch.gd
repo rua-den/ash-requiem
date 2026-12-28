@@ -3,7 +3,7 @@ extends RefCounted
 ## costs a handful of draw calls instead of one per stone. Positions are layout-local metres. No colliders.
 
 const CHUNK_M := 32.0
-const BINS: Array[StringName] = [&"floor", &"stone", &"base", &"hedge", &"foliage", &"glow", &"glass", &"winch"]
+const BINS: Array[StringName] = [&"floor", &"stone", &"base", &"hedge", &"foliage", &"glow", &"glass", &"winch", &"bank"]
 ## Bins that throw a moon shadow.
 const CASTERS: Array[StringName] = [&"stone", &"hedge", &"winch"]
 

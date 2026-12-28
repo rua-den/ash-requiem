@@ -213,7 +213,7 @@ func _materials() -> Dictionary:
 	winch.emission_enabled = true
 	winch.emission = look.winch_glow
 	return {&"winch": winch, &"floor": ground, &"stone": stone, &"base": stone, &"hedge": foliage, &"foliage": foliage, &"glow": glow,
-		&"glass": glass}
+		&"glass": glass, &"bank": scenery.earth}
 
 
 ## Environment, moon and anti-aliasing are applied by AshArenaEnvironment.refresh_live; the rest is here.

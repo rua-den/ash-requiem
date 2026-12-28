@@ -4,6 +4,7 @@ extends StaticBody3D
 
 const WALL_M := 9.0
 const BAR_GAP_M := 0.5
+const ASH_ROAD_BRONZE := preload("res://game/campaign/garden/art/ash_road_crossbar.tres")
 
 var closed: bool:
 	get:
@@ -45,8 +46,9 @@ func _build(width: float, height: float) -> void:
 	for i in count + 1:
 		var x := lerpf(-width * 0.5, width * 0.5, float(i) / count)
 		_beam(Vector3(x, height * 0.5, 0.0), Vector3(0.07, height, 0.09), _iron)
+	var crossbar: Material = ASH_ROAD_BRONZE if name == &"FightDoor_07a" else _bronze
 	for level: float in [0.28, height]:
-		_beam(Vector3(0.0, level, 0.0), Vector3(width, 0.09, 0.13), _bronze)
+		_beam(Vector3(0.0, level, 0.0), Vector3(width, 0.09, 0.13), crossbar)
 
 func _beam(at: Vector3, size: Vector3, material: Material) -> void:
 	var mesh := BoxMesh.new()

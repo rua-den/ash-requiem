@@ -102,6 +102,24 @@ void fragment() {
 		float drift = smoothstep(0.52, 0.76, fbm(p * vec2(0.62, 0.95) + 31.0)) * (1.0 - garden);
 		color = mix(color, base * 1.28, drift * 0.55);
 		line *= 1.0 - drift * 0.7;
+		if (p.y > garden_from) {
+			// Ash piles up along the garden banks. Two broken furrows pass through the deposits toward the cart.
+			float entrance = smoothstep(garden_from, garden_from + 4.5, p.y);
+			float flurry = fbm(p * vec2(1.0, 0.45) + 22.5);
+			float shoulder = smoothstep(3.52, 4.58, abs(p.x) + (flurry - 0.5) * 2.5);
+			float deposit = shoulder * entrance * mix(0.32, 0.98, flurry);
+			color = mix(color, base * vec3(1.94, 1.72, 1.55), deposit);
+			line *= 1.0 - deposit * 0.94;
+			float pull = mix(-1.5, -3.65, smoothstep(-2.0, 25.0, -p.y)) + 0.13 * sin(p.y * 0.55);
+			float cross_pull = p.x - pull + (noise(vec2(7.0, p.y * 2.8)) - 0.5) * 0.16;
+			float furrows = min(abs(cross_pull - 0.22), abs(cross_pull + 0.31 + 0.09 * sin(p.y * 1.1)));
+			float broken = smoothstep(0.23, 0.55, noise(vec2(9.3 + step(pull, p.x) * 3.0, p.y * 1.1)));
+			float scrape = (1.0 - smoothstep(0.045, 0.15, furrows)) * broken * entrance;
+			float smear = (1.0 - smoothstep(0.13, 0.69, abs(cross_pull))) * smoothstep(0.23, 0.68, flurry) * entrance;
+			color = mix(color, base * 1.5, smear * 0.60);
+			color = mix(color, base * 0.46, scrape * 0.65);
+			line *= 1.0 - max(scrape, smear) * 0.58;
+		}
 	} else if (kind == 1) {
 		// Garden flags: the gate yard and the paths under the arch.
 		vec2 s = slabs(p, vec2(1.6, 1.6));

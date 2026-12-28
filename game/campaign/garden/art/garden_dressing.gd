@@ -25,6 +25,7 @@ const SHARE: Array[float] = [0.45, 0.75, 1.0]
 var tall: Array[AABB] = []
 ## [Transform3D, Color] of every hanging petal.
 var petals: Array = []
+var earth: ShaderMaterial
 
 var _art: Node3D
 var _layout: Node3D
@@ -167,7 +168,7 @@ func _ground() -> void:
 	var bounds := _bounds().grow(34.0)
 	var sheet := PlaneMesh.new()
 	sheet.size = bounds.size
-	var earth := ShaderMaterial.new()
+	earth = ShaderMaterial.new()
 	earth.shader = GROUND
 	earth.set_shader_parameter("grain_map", _art.grain)
 	earth.set_shader_parameter("ash", _look.ash_ground)
@@ -311,6 +312,12 @@ func _planters(rail_data: Dictionary) -> void:
 # ---- landmarks ---------------------------------------------------------------
 
 func _road_landmarks() -> void:
+	var bank_rng := RandomNumberGenerator.new()
+	bank_rng.seed = 22307
+	for deck: Dictionary in _decks:
+		if deck.name in ["Road07a", "Road07b"]:
+			_road_bank(deck, true, bank_rng)
+			_road_bank(deck, false, bank_rng)
 	for spec: Array in [[Vector3(-8.8, 4, -9), 84.0, 0.9], [Vector3(-9.6, 4, -26), 101.0, 1.0],
 			[Vector3(-8.6, 2, -47), 90.0, 0.85], [Vector3(-9.4, 2, -61), 80.0, 1.05],
 			[Vector3(-6.7, 0, -98.4), 90.0, 0.86], [Vector3(-7.6, 0, -84), 94.0, 0.82]]:
@@ -329,6 +336,35 @@ func _road_landmarks() -> void:
 			[Vector3(14, BASE_Y, -99), 0.7]]:
 		_art.batch.module(&"stone", OUTCROP, _at(spec[0], _rng.randf_range(0.0, 360.0), Vector3.ONE * spec[1]),
 			func(_material: Material) -> Color: return _look.skirt)
+
+
+## Broken banks meet the retaining walls from below. The camera-side bank stays low along the wall's foot.
+func _road_bank(deck: Dictionary, west: bool, rng: RandomNumberGenerator) -> void:
+	var edge: float = deck.x0 if west else deck.x1
+	var out: float = -1.0 if west else 1.0
+	var rows: Array[PackedVector3Array] = []
+	for step: int in 9:
+		var t: float = step / 8.0
+		var shoulder: float = pow(maxf(0.0, sin(t * PI)), 0.6) * rng.randf_range(0.75, 1.0)
+		var z: float = lerpf(deck.z0 - 0.22, deck.z1 + 0.22, t)
+		var height: float = shoulder * (4.65 if west else 1.35)
+		var spread: float = lerpf(0.65, 5.15 if west else 3.2, shoulder)
+		var crest := Vector3(edge + out * 0.12, BASE_Y + height, z)
+		var toe := Vector3(edge + out * spread, BASE_Y - 0.11, z + rng.randf_range(-0.3, 0.3))
+		var apron: Vector3 = crest.lerp(toe, rng.randf_range(0.45, 0.64)) - Vector3.UP * height * 0.12
+		rows.append(PackedVector3Array([toe, apron, crest] if west else [crest, apron, toe]))
+		if shoulder > 0.4:
+			# Broken border stones are low and partially buried in the drift.
+			var rubble: Vector3 = apron.lerp(toe, rng.randf_range(0.08, 0.5))
+			_art.batch.clump(&"stone", rubble, Vector3(0.44, 0.18, 0.75) * rng.randf_range(0.72, 1.25),
+				_look.coping.darkened(rng.randf_range(0.34, 0.49)), rng)
+	for row: int in range(rows.size() - 1):
+		for strip: int in 2:
+			var shell := PackedVector3Array([rows[row][strip], rows[row][strip + 1],
+				rows[row + 1][strip + 1], rows[row + 1][strip]])
+			for corner: int in 4:
+				shell.append(Vector3(shell[corner].x, BASE_Y - 0.16, shell[corner].z))
+			_art.batch.prism(&"bank", shell, Color.WHITE)
 
 
 func _terrace_landmarks() -> void:
