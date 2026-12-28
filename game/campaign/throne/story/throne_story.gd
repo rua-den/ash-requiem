@@ -4,6 +4,7 @@ extends RefCounted
 
 const APPLE_HOLD_SECONDS := 4.0
 const ORDER_ACTION_LABEL := "Order the withdrawal"
+enum Road { UNKNOWN, WASHOUT, REPAIRED }
 const BEATS := {
 	&"grooves": [
 		{"speaker": "KAGARI", "text": "That's all eight. There's no one between us now."},
@@ -41,3 +42,9 @@ static func lines(beat: StringName) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	result.assign(BEATS.get(beat, []).duplicate(true))
 	return result
+
+static func order_report(road: Road) -> String:
+	match road:
+		Road.REPAIRED: return "The road you mended still holds. We can carry them."
+		Road.WASHOUT: return "We can carry them round the washout."
+		_: return BEATS[&"await_order"][0].text

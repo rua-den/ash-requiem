@@ -22,6 +22,9 @@ var _said:Dictionary={}
 var _retry:=0.0
 var _pending:=&""
 var _order_delay:=0.0
+var _order_report: String = ""
+var _report_started: bool = false
+var _report_queued: bool = false
 var _end:=-1.0
 var _leaving:=false
 var _blocked:=false
@@ -50,6 +53,8 @@ func place_player(motor:CharacterBody3D)->Vector3:
 func start()->void:
 	_arena.add_child(subs)
 	subs.avoid(_arena.player.motor)
+	subs.line_started.connect(func(speaker: String, line: String) -> void:
+		if speaker == "SOLDIER" and line == _order_report: _report_started = true)
 	subs.hold=func()->bool: return is_instance_valid(boss) and not boss.winged and not boss.submitted and boss.state==AshGrunt.State.WINDUP
 	companion.bind_throne(_arena,_arena.player.motor.global_position+Vector3.RIGHT)
 	_arena.souls.offer_to(companion)
@@ -69,7 +74,9 @@ func start()->void:
 	_mount_late_badge(_arena)
 	if _blocked: return
 	if run.rooms==3: _restore_crown()
-	elif run.ending_pending: _end=0.1
+	elif run.ending_pending:
+		layout.finish_withdrawal()
+		_end=0.1
 	elif run.chapter_complete: _home()
 
 func advance(delta:float)->void:
@@ -89,7 +96,9 @@ func advance(delta:float)->void:
 			if _read_gate():
 				_sync()
 				if run.rooms==3 and not is_instance_valid(boss): _restore_crown()
-				if run.ending_pending: _end=0.1
+				if run.ending_pending:
+					layout.finish_withdrawal()
+					_end=0.1
 		return
 	if _pending!=&"":
 		if _retry<=0: _settle(_pending)
@@ -126,7 +135,11 @@ func advance(delta:float)->void:
 
 func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 	_order_delay=maxf(0,_order_delay-delta)
-	var near:bool=_flat(foot,S.ORDER_POINT)<=1.65 and _arena.player.motor.is_on_floor()
+	var distance: float = _flat(foot, S.ORDER_POINT)
+	if distance <= 3.1 and not _report_queued:
+		_report_queued = true
+		subs.say("SOLDIER", _order_report, 1.8)
+	var near:bool=distance<=1.65 and _arena.player.motor.is_on_floor()
 	# The command station faces back to the returning ranks, not at the throne.
 	var facing:Vector3=_arena.player.motor.facing
 	var toward:=facing.dot(S.ORDER_FACING)>0.20
@@ -134,7 +147,6 @@ func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 		order_armed=false
 		_hint.text="The officer waits on the road back"
 		return
-	_say(&"await_order")
 	if not toward:
 		order_armed=false
 		_hint.text="Face the waiting ranks"
@@ -156,7 +168,11 @@ func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 		return
 	commands+=1
 	_sync()
-	subs.clear()
+	if not _report_started:
+		subs.clear()
+		subs.say("SOLDIER", _order_report, 1.8)
+	elif subs.line() != _order_report:
+		subs.clear()
 	# The authorized E01 presenter voices the one order; do not repeat it over the first plate.
 	_end_late_badge(_hint,"Withdrawal ordered")
 	_end=1.9
@@ -207,10 +223,20 @@ func _restore_crown()->void:
 	layout.duel_door.call("set_closed",false)
 	order_armed=false
 	_order_delay=0.75
+	_order_report = _read_order_report()
+	if run.part_i_complete:
+		layout.finish_withdrawal()
+
+func _read_order_report() -> String:
+	var previous: GharothChapter.Run = GharothChapter.peek()
+	if previous.save_error != OK or not previous.chapter_complete or not previous.has_entitlement(GharothChapter.Run.ENDING_ACK):
+		return Story.order_report(Story.Road.UNKNOWN)
+	return Story.order_report(Story.Road.REPAIRED if previous.road else Story.Road.WASHOUT)
 func _sync()->void:
 	layout.entrance.call("set_closed",_blocked or run.rooms==0)
 	layout.duel_door.call("set_closed",false)
 	layout.post.visible=not _blocked and run.rooms>=3
+	layout.procession.visible=not _blocked and run.rooms>=3
 	layout.shutter.visible=not run.withdrawal_ordered
 func _missing()->String:
 	var failures:Array=proof.missing.duplicate()

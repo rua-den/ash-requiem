@@ -9,6 +9,7 @@ const CrownReceiver:=preload("res://game/campaign/throne/boss/crown_receiver.gd"
 const Store:=preload("res://game/campaign/garden/logic/run_store.gd")
 const Gate:=preload("res://game/campaign/throne/logic/seal_gate.gd")
 const Bot:=preload("res://tests/playtest/support/morthis_bot.gd")
+const Story := preload("res://game/campaign/throne/story/throne_story.gd")
 var home:=Home.new()
 var arena:Node3D
 var route:Route
@@ -30,6 +31,13 @@ func _run()->void:
 		_close()
 		return
 	_check(ThroneChapter.resume()==OK and ThroneChapter.run.rooms==0,"eight exact real owner records authorize fresh throne run")
+	var sixth: GharothChapter.Run = GharothChapter.peek()
+	var sixth_state: Dictionary = sixth._snapshot()
+	sixth_state.rooms = 3
+	sixth_state.chapter_complete = true
+	sixth_state.road = false
+	_check(sixth._store.write(sixth_state) == OK, "fixture VI with the washout left in place")
+	var unrepaired_digest: String = FileAccess.get_sha256(GharothChapter.save_path)
 	var spare:=Run.new()
 	_check(spare.start_new() and not spare.take_crown() and not spare.order_withdrawal() and not spare.finish_ending(),"skip, title and isolated save cannot order retreat or acknowledge an unearned end")
 	spare.pass_gate()
@@ -148,6 +156,11 @@ func _run()->void:
 		return
 	var cold:=ThroneChapter.peek()
 	_check(cold.rooms==3 and cold.crown_held and not cold.withdrawal_ordered and not cold.ending_pending and not cold.cradle_released and not cold.has_entitlement("Malachar.Seal.IX"),"cold awaiting-order checkpoint; victory alone neither commands nor issues a ninth seal")
+	_check(route._order_report == Story.order_report(Story.Road.WASHOUT) and FileAccess.get_sha256(GharothChapter.save_path) == unrepaired_digest,
+		"the live crown transfer reads the unrepaired VI report without writing VI")
+	var procession_at_rest: Vector3 = route.layout.procession.stretcher.position
+	var spear_at_rest: float = route.layout.procession.spears[0].rotation.z
+	_check(route.layout.procession.visible and route.layout.procession.stretcher.has_node("WoundedPassenger/SplitBrassShield"), "the occupied stretcher and familiar shield wait behind both ranks")
 	_check(route.layout.city.get_instance_id()==landmark_id and route.layout.city.visible and is_instance_valid(route.layout.crown),"same lit city, physically held crown and relaxed keeper")
 	_check(costume.current==2 and not costume.crown.visible and not costume.wings[0].visible and is_instance_valid(route.layout.crown.get_node_or_null("BrokenSixPointCrown")),"the exact regalia crown appears only on the recipient while king's wings relax")
 	await _frames(20)
@@ -155,17 +168,31 @@ func _run()->void:
 	bot.release()
 	arena.queue_free()
 	await _frames(4)
+	sixth_state.road = true
+	_check(sixth._store.write(sixth_state) == OK, "fixture VI with the repaired road on cold reopen")
+	var repaired_digest: String = FileAccess.get_sha256(GharothChapter.save_path)
 	ThroneChapter.reset()
 	_check(ThroneChapter.resume()==OK,"cold re-read of awaiting-order record succeeds without replay")
 	await _open_arena()
 	_check(route.run.rooms==3 and route.boss.submitted and not route.boss.receiver.enabled and not route.ward.running and route.layout.post.visible and not route.order_armed and route.commands==0 and not route.boss.get_node("PostureBar").visible and route.boss.get_node("PostureBar")._dead,"fresh arena restores only the surrendered king, crown and officer; no duel or automatic order")
+	_check(route._order_report == Story.order_report(Story.Road.REPAIRED) and FileAccess.get_sha256(GharothChapter.save_path) == repaired_digest,
+		"cold crown restoration reads the other route without changing VI")
+	sixth_state.rooms = 0
+	sixth_state.chapter_complete = false
+	_check(sixth._store.write(sixth_state) == OK and route._read_order_report() == Story.order_report(Story.Road.UNKNOWN),
+		"a replayed VI keeps its seal but falls back to the neutral officer prompt")
+	_check(route._order_report == Story.order_report(Story.Road.REPAIRED), "the officer keeps his cached briefing while the player approaches")
+	sixth_state.rooms = 3
+	sixth_state.chapter_complete = true
+	_check(sixth._store.write(sixth_state) == OK, "restore completed VI fixture before the real order")
 	var interact: Key = InputSettings.current_key(AshCampaignInteract.ACTION) as Key
 	# Hold interact before entering the separate outward-facing post, then wait.
 	_button(interact,true)
 	await _walk(S.ORDER_POINT+Vector3(0,0,-1.30),0.55,210)
 	await _walk(S.ORDER_POINT+Vector3(0,0,0.20),0.17,100)
 	await _frames(55)
-	_check(route.run.rooms==3 and route.commands==0,"held interact across approach cannot issue the order")
+	route.subs.clear()
+	_check(route.run.rooms==3 and route.commands==0,"held interact across approach and dismissing the briefing cannot issue the order")
 	_button(interact,false)
 	await _frames(5)
 	var order_store:=ThroneChapter.run._store
@@ -176,6 +203,8 @@ func _run()->void:
 	_button(interact,true)
 	await _frames(4)
 	_check(route.run.rooms==3 and route.commands==0 and route.run.save_error!=OK and not ThroneChapter.peek().withdrawal_ordered,"an actual qualified order press hits failed save and issues no order")
+	_check(route.layout.procession.stretcher.position == procession_at_rest and route.layout.procession.spears[0].rotation.z == spear_at_rest,
+		"failed write leaves both ranks and the wounded waiting")
 	ThroneChapter.run._store=order_store
 	DirAccess.remove_absolute(order_blocked)
 	await _frames(60)
@@ -192,6 +221,9 @@ func _run()->void:
 	if not route.run.ending_pending:
 		_close()
 		return
+	await _frames(27)
+	_check(route.layout.procession.stretcher.position.z > procession_at_rest.z and absf(route.layout.procession.spears[0].rotation.z) > absf(spear_at_rest)
+		and absf(route.layout.procession.spears[2].rotation.z) > absf(spear_at_rest), "only the saved order parts both ranks, lowers their spears and moves the stretcher")
 	for i in 230:
 		await physics_frame
 		if current_scene!=null and current_scene.name=="QuietAftermath": break
