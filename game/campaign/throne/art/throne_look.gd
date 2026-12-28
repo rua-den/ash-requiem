@@ -1,6 +1,7 @@
 extends RefCounted
 ## The court around the stored seal, ward, transfer, order and withdrawal. No second lit window, glowing station,
 ## wall-sized barrier or interactive prop. The vacant chair beyond the far boundary is not a ninth checkpoint.
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Quarter := preload("res://game/campaign/throne/art/occupied_quarter.gd")
 const Marble := preload("res://game/campaign/throne/art/throne_marble.gdshader")
@@ -47,12 +48,13 @@ static func dress(layout: Node3D) -> void:
 	var mass := StandardMaterial3D.new()
 	mass.vertex_color_use_as_albedo=true;mass.vertex_color_is_srgb=true;mass.roughness=0.84
 	b.commit(art,{&"stone":mass})
-	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("28232c")
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("c8b9bf");env.ambient_light_energy=0.67
+	var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("292730")
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("b4bed0");env.ambient_light_energy=0.67
 	var air:=WorldEnvironment.new();air.environment=env;art.add_child(air)
 	var rim:=DirectionalLight3D.new();rim.rotation_degrees=Vector3(-57,-24,0)
-	rim.light_color=Color("dec9bb");rim.light_energy=0.84;rim.shadow_enabled=AshEnvQuality.level()!=AshEnvQuality.LOW
+	rim.light_color=Color("e1d2bd");rim.light_energy=0.84;rim.shadow_enabled=AshEnvQuality.level()!=AshEnvQuality.LOW
 	rim.directional_shadow_max_distance=37.0;rim.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;art.add_child(rim)
+	HeroLight.mount(art, Color("cad6e8"), Color("edd9a6"), Vector2(0.52, 0.95))
 
 static func _city_window(art:Node3D,city:Node3D)->void:
 	# One real landmark and the same ten lights for the entire fight and the order. The elevated east gallery

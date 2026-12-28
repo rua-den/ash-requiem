@@ -1,6 +1,7 @@
 extends RefCounted
 ## A petrified grove, not another stone room. Every branch here is cold dead scenery.
 ## Carts, household bowls, rope, live knots, transport pulses and their colliders belong solely to the route.
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Fibers := preload("res://game/campaign/gharoth/art/feeding_wood.gd")
 const Bank := preload("res://game/campaign/gharoth/art/gorge_banks.gd")
@@ -52,18 +53,19 @@ static func dress(layout: Node3D) -> void:
 	stat.commit(root,{&"stone":mat})
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("332c2b")
+	env.background_color = Color("302e29")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c9bdad")
+	env.ambient_light_color = Color("c3c4ac")
 	env.ambient_light_energy = 0.67
 	var air := WorldEnvironment.new()
 	air.environment=env
 	root.add_child(air)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-51,29,0)
-	sun.light_color = Color("eedcca")
+	sun.light_color = Color("e7d5b1")
 	sun.light_energy = 0.98
 	sun.shadow_enabled = AshEnvQuality.level()!=AshEnvQuality.LOW
 	sun.directional_shadow_max_distance = 44
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	root.add_child(sun)
+	HeroLight.mount(root, Color("d2dcc8"), Color("cca778"), Vector2(0.40, 0.72))

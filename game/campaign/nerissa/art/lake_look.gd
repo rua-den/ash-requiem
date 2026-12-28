@@ -123,16 +123,16 @@ static func _tint(m: Material) -> Color:
 static func _lighting(art: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("262e38")
+	env.background_color = Color("21343c")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c2d1db")
+	env.ambient_light_color = Color("bbd4da")
 	env.ambient_light_energy = 0.68
 	var air := WorldEnvironment.new()
 	air.environment = env
 	art.add_child(air)
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-51,24,0)
-	key.light_color = Color("e6e2de")
+	key.light_color = Color("d4e7e9")
 	key.light_energy = 0.95
 	key.shadow_enabled = AshEnvQuality.level() != AshEnvQuality.LOW
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -146,7 +146,7 @@ static func _follow_light(art: Node3D) -> void:
 	var look := HeroLook.new()
 	look.hero_fill = Color("c7d9e9")
 	look.hero_fill_energy = 0.78
-	look.hero_back = Color("e3d3bd")
+	look.hero_back = Color("d6ddbf")
 	look.hero_back_energy = 1.36
 	var hero := HeroLight.new()
 	hero.name = "LakeHeroLight"

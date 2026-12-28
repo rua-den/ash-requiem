@@ -1,6 +1,7 @@
 extends RefCounted
 ## The cold approach, the working ovens, and the cooling steel. The route owns every floor, collision and prompt.
 ## Geometry is batched once, with tall silhouettes beyond the far rail (the combat camera looks from +X,+Z).
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Surface := preload("res://game/campaign/bragor/art/forge_surface.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MODULE := "res://game/campaign/veyr/terrain/modules/"
@@ -130,7 +131,7 @@ static func _anvil(batch: Batch, at: Vector3) -> void:
 static func _light(art: Node3D) -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("292732")
+	environment.background_color = Color("252b30")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("c5c8d7")
 	environment.ambient_light_energy = 0.61
@@ -141,12 +142,13 @@ static func _light(art: Node3D) -> void:
 	var key := DirectionalLight3D.new()
 	key.name = "LightFromVents"
 	key.rotation_degrees = Vector3(-53, 27, 0)
-	key.light_color = Color("ffe2bf")
+	key.light_color = Color("ffd6a9")
 	key.light_energy = 0.95
 	key.shadow_enabled = AshEnvQuality.level() != AshEnvQuality.LOW
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 46.0
 	art.add_child(key)
+	HeroLight.mount(art, Color("c5d9e4"), Color("f0aa66"), Vector2(0.55, 1.08))
 
 ## The offset blocking solids are workbenches, not plain grey walls. All details stay within their footprints.
 static func _workbenches(batch: Batch) -> void:

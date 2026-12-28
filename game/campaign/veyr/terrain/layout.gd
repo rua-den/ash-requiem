@@ -2,6 +2,7 @@ extends Node3D
 ## Authored metre-space geometry for the two Veyr maps. Positions are layout-local.
 ## The parent map owns encounter activation, interaction and gate state.
 
+const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const ViewCover := preload("res://game/camera/view_cover.gd")
 const ASHFIELD_GROUND := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
@@ -305,8 +306,8 @@ func _build_light(stage: int) -> void:
 	atmosphere.background_mode = Environment.BG_COLOR
 	atmosphere.background_color = Color("282831") if stage == 1 else Color("29232e")
 	atmosphere.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	atmosphere.ambient_light_color = Color("c3c2d7") if stage == 1 else Color("d0b8cf")
-	atmosphere.ambient_light_energy = 0.72
+	atmosphere.ambient_light_color = Color("afc2c7") if stage == 1 else Color("c5a9bb")
+	atmosphere.ambient_light_energy = 0.69 if stage == 1 else 0.65
 	atmosphere.fog_enabled = true
 	atmosphere.fog_mode = Environment.FOG_MODE_DEPTH
 	atmosphere.fog_light_color = Color("655965") if stage == 1 else Color("6e5051")
@@ -318,11 +319,14 @@ func _build_light(stage: int) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "AshLight"
 	sun.rotation_degrees = Vector3(-53, -29, 11)
-	sun.light_color = Color("ffe4cd") if stage == 1 else Color("ffcfaa")
+	sun.light_color = Color("f0e4d2") if stage == 1 else Color("ffd09f")
 	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 49.0
 	_geometry.add_child(sun)
+	if _dressed:
+		HeroLight.mount(_geometry, Color("d4e7ed") if stage == 1 else Color("e4c5cd"),
+			Color("deb589") if stage == 1 else Color("ffc27b"), Vector2(0.44, 0.93))
 
 
 func _dress(stage: int) -> void:
