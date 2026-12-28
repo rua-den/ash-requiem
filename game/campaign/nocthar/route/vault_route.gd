@@ -42,7 +42,8 @@ func start() -> void:
 	_arena.souls.offer_to(companion)
 	_arena.add_child(watch)
 	watch.setup(_arena.player,maxi(0,PlaytestSession.fixed_seed) if PlaytestSession.fixed_seed>=0 else _arena._rng.randi_range(0,80000))
-	if run.rooms > 0: watch.finish_lamp()
+	if run.rooms == 1: watch.finish_lamp()
+	elif run.rooms >= 2: watch.lesson.hide()
 	watch.wrong.connect(func(_slot:int)->void: _say(&"false_body"))
 	watch.struck.connect(func(_slot:int,_loss:float)->void: _say(&"true_body"))
 	watch.gallery_cleared.connect(func()->void: _settle(&"columns"))
@@ -96,6 +97,9 @@ func advance(delta: float) -> void:
 			if use and watch.active: watch.observe()
 			if at.z < -15 and not watch.active and not watch.finished:
 				watch.begin(true)
+				# Retire the static example when the real gallery heel enters the view.
+				watch.lesson.hide()
+				layout.demo_trace.hide()
 				_say(&"columns")
 			watch.advance(delta)
 		2:
@@ -163,7 +167,7 @@ func _settle(event: StringName) -> void:
 func _sync() -> void:
 	layout.gates[0].call("set_closed",run.rooms < 1)
 	layout.gates[1].call("set_closed",run.rooms < 2)
-	layout.demo_trace.visible = run.rooms > 0
+	layout.demo_trace.visible = run.rooms == 1 and not watch.active
 	layout.case_node.visible = run.rooms>=3
 	if run.rooms >= 4: layout.open_case()
 func _flat(a:Vector3,b:Vector3) -> float: return Vector2(a.x-b.x,a.z-b.z).length()

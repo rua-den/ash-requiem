@@ -3,6 +3,7 @@ extends SmokeBase
 ## proves reaching and inspecting the actual prop with and without the existing note.
 const Counter := preload("res://game/campaign/nocthar/art/petition_counter.gd")
 const Story := preload("res://game/campaign/nocthar/story/nocthar_story.gd")
+const Floor := preload("res://game/campaign/nocthar/route/vault_floor.gd")
 
 func _run() -> void:
 	var hall := Node3D.new()
@@ -20,5 +21,14 @@ func _run() -> void:
 		"active hazard, duplicate reading, and central route do not offer it")
 	_check(Story.lines(&"docket").size() == 2 and Story.lines(&"docket_with_note").size() == 2
 		and "truce date" in Story.lines(&"docket_with_note")[0].text, "both optional copies convey the marked routes")
+	var floor := Floor.new()
+	hall.add_child(floor)
+	floor.build()
+	_check(not floor.papers.visible and floor.lid.rotation.x == 0.0, "closed case conceals the packets")
+	floor.open_case()
+	_check(floor.papers.visible and floor.lid.rotation.x < -1.0 and floor.papers.get_child_count() == 3,
+		"opening the existing lid exposes three separate sealed packets")
+	_check(floor.papers.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"the displayed letters cannot become interaction targets")
 	hall.free()
 	_finish("NOCTHAR_PETITION_COUNTER_SMOKE")

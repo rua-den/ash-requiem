@@ -4,6 +4,7 @@ const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Look := preload("res://game/campaign/nocthar/art/vault_look.gd")
 const Archive := preload("res://game/campaign/nocthar/art/archive_kit.gd")
+const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const CP := [Vector3(0,0,0),Vector3(0,0,-12.8),Plan.LAST_LIFT,Plan.CASE_POINT+Vector3(0,0,2.6),Plan.CASE_POINT]
 var gates: Array[StaticBody3D] = []
 var case_node: Node3D
@@ -83,14 +84,22 @@ static func box(parent: Node3D,at: Vector3,size: Vector3,tint: Color) -> MeshIns
 	return view
 
 static func heel_marks(root: Node3D) -> void:
-	# Raised hand-chipped dust lips around three low, empty soles. Their *geometry*,
-	# especially the broken right rim and displaced stones, survives gray/Low modes.
+	# Broken horseshoe lips and a dark heel bed survive both the oblique camera
+	# and Low effects. The projections still have only their shared silhouettes.
+	var b := Batch.new()
+	var ash := Color("b9a989")
 	for i in 3:
-		var p := Vector3(0.16 if i%2 == 0 else -0.14,0.045,0.19+i*0.36)
-		box(root,p,Vector3(0.19,0.047,0.36),Color("28282d"))
-		box(root,p+Vector3(0.14,0.05,0.07),Vector3(0.075,0.12,0.26),Color("cab99c")).rotation.y = -0.19
-		box(root,p+Vector3(-0.14,0.04,0.14),Vector3(0.065,0.083,0.16),Color("a69685")).rotation.y = 0.26
-		box(root,p+Vector3(0.03,0.05,0.22),Vector3(0.25,0.11,0.063),Color("ccbd9f"))
+		var p := Vector3(0.18 if i % 2 == 0 else -0.18, 0.035, 0.19 + i * 0.37)
+		b.box(&"base", p, Vector3(0.30, 0.049, 0.34), Color("2b252a"))
+		b.limb(&"base", p + Vector3(0.14, 0.05, -0.15), p + Vector3(0.17, 0.057, 0.08), 0.052, 0.078, ash, 5)
+		b.limb(&"base", p + Vector3(0.17, 0.057, 0.08), p + Vector3(0.07, 0.052, 0.21), 0.078, 0.068, ash, 5)
+		b.limb(&"base", p + Vector3(0.07, 0.052, 0.21), p + Vector3(-0.12, 0.036, 0.17), 0.068, 0.035, ash, 5)
+		b.box(&"base", p + Vector3(-0.17, 0.028, 0.027), Vector3(0.071, 0.045, 0.13), ash.darkened(0.17), 0.35)
+	var surface := StandardMaterial3D.new()
+	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	surface.vertex_color_use_as_albedo = true
+	surface.vertex_color_is_srgb = true
+	b.commit(root, {&"base": surface})
 
 func light(fraction: float) -> void:
 	Look.light(self,fraction)
