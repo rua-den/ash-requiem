@@ -1,10 +1,11 @@
 # Tiếp quản phiên sau
 
-## Sprint 2–4 · Mốc kỹ thuật 23bf4384 trên main local
+## Sprint 2–4 · Đã hoàn tất kiểm tra nội bộ trên main local
 
 - Xem [bằng chứng, cấu hình đo và giới hạn](campaign/endgame-r01/SPRINT_2_4.md). Đã tích hợp mẫu Aqueduct, nhánh sửa đường Gharoth và bổ sung 22 hồ sơ ảnh. OC cùng Advisor đã duyệt hai mẫu. QA độc lập không thấy lỗi chặn. Yêu cầu tạm tránh cửa sổ khi chủ dự án chơi LoL đã kết thúc.
 - Part I chạy từ hồ sơ trắng đến khi tải lại sau kết thúc, đủ tám ấn và chín tệp không đổi. Combat Lab hạng S, bản ZIP Windows 0.8.6 đã kiểm và thử khởi động. Không đẩy main hoặc phát hành. Khi chuyển sang Dot, dùng [đội Dot](../AGENTS.md#team-routing) và lấy đúng main local.
-- Đang chạy bộ smoke cuối bằng hai tiến trình. Nếu bị ngắt, kiểm tra tiến trình và `.agent-work/s4-smokes.log` trước khi chạy tiếp. Không khởi động hai bộ cùng lúc.
+- Mã game `23bf4384` đã qua validator và 250/250 smoke trong 1.143 giây, hai tiến trình, không lỗi script. Các commit sau chỉ cập nhật tài liệu. Gói `.agent-work/Sprint1-4-Dot.bundle` cần nền `4f77993c`. Ảnh ở `.agent-work/Sprint2-4-Previews.zip` trên máy này, không nằm trong Git.
+- Tiếp theo, ưu tiên nối bờ xa Aqueduct ở zoom 24 và đánh giá nhịp khám phá ở vùng khác trước khi nhân rộng. Chưa có kết quả chơi thật, tay cầm, FPS trên thiết bị hoặc phê duyệt P7-F06. Không cần làm lại Sprint 1–4.
 
 ## Sprint 1 · Đã kiểm tra và tích hợp trên main local
 

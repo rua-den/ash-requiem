@@ -49,3 +49,7 @@ Giữ phiên bản 0.8.6. Xuất bằng `python scripts/build_windows.py`. SHA-2
 | `--exe build/windows/AshRequiem.exe --seconds 120` | Chạy trực tiếp EXE, 20/20 lần khởi động thành công. Phiên đứng yên vẫn chạy sau 122 giây. Bộ nhớ thường trú 386,7 MB từ giây 30 đến giây 122. |
 
 Chưa kiểm máy sạch, FPS thực khi chơi, tay cầm vật lý, âm thanh theo cảm nhận hoặc lượt người chơi chấm điểm. P7-F04 và xác nhận của chủ dự án P7-F06 vẫn mở. Chưa phát hành.
+
+## Hồi quy
+
+Validator đạt. Lượt Sprint 2 kéo dài qua thời gian máy ngủ có ba bài hết thời gian và một sai lệch số đếm FPS. Cả bốn đạt khi chạy lại tuần tự. Lượt cuối trên cùng mã game `23bf4384` đạt 250/250 bằng `python scripts/run_smokes.py --jobs 2` trong 1.143 giây. Tất cả exit 0, không lỗi script. Log ở `.agent-work/s4-smokes.log`. Gói 23 ảnh so sánh ở `.agent-work/Sprint2-4-Previews.zip`.
