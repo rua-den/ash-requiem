@@ -1,5 +1,13 @@
 # Tiếp quản phiên sau
 
+## Sprint 17 · Đang kiểm tra tích hợp
+
+Nền `f88ceb1a`. Cảnh đường xe Gharoth đã vào main `0dbb3288`, ảnh 720/1080 tại `.agent-work/previews/s17-20/s17-{720,1080}/08-gharoth.png`. Đã giảm nhiễu mặt đường sau lần chụp đầu. Hình so hai nhánh `.agent-work/previews/s17-20/road-compare.png` dùng nền trước lần giảm nhiễu. Cần chụp lại trên nền tích hợp. 0.8.7 vẫn là bản Windows Sprint 16. Giữ nguyên gói cũ cho tới S20.
+
+Cáng qua cầu sau G đã vào main `dfe2ce43`. Ảnh thử riêng phím G, đi vòng và mở lại từ `.agent-work/s17-20/s17_road_frames.gd`. Lượt đầu 13/14 qua, gharoth_venue_presentation phát hiện bờ lấn đường. Kiểm tra nhánh codex/s17-boundary và merge sau khi sửa. Chạy lại nhóm gharoth_ throne_course menu_resize_focus pause_input_regression pad_pause campaign_help_layout và bot VI.
+
+Sau khi đủ hạn mức, kiểm QA độc lập S17 nếu cần rồi tiếp tục S18 Nocthar, S19 Azrakar và S20 theo kế hoạch bên dưới. Đừng chạy lại việc đang thực hiện. Kiểm tra tiến trình và worktree. Tất cả ảnh nằm ngoài Git.
+
 ## Sprint 17–20 · OC và Advisor đã duyệt
 
 Bắt đầu tại [Gharoth](campaign/endgame-r01/SPRINT_17_20.md). Kiểm tra tiến trình, worktree, git status và HEAD trước khi làm. Dùng đội theo host hiện tại, giữ tối đa hai tác vụ Godot. Mỗi sprint kiểm cả UI/UX và lỗi hình ảnh. Owner tự push.
