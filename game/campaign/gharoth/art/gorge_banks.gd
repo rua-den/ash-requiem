@@ -8,7 +8,7 @@ const LICHEN := Color("77745a")
 const STONE := Color("757d7e")
 const SHALE := Color("595e62")
 const DEEP := Color("4e5154")
-const EDGE := 7.98
+const EDGE := 8.0
 
 static func dress(art: Node3D, shelf: ShaderMaterial) -> void:
 	var root := Node3D.new()
@@ -46,7 +46,7 @@ static func dress(art: Node3D, shelf: ShaderMaterial) -> void:
 	# Broken branches framing the far tunnel: placed beyond the wall, not inside
 	# the legal movement lane, and never used as actual live root sockets.
 	for side: int in [-1, 1]:
-		var foot := Vector3(side*4.4,-0.4,-59.5)
+		var foot := Vector3(side * (EDGE + 4.5), -0.4, -59.5)
 		var knee := foot + Vector3(-side*0.46,3.6,0.10)
 		var end := knee + Vector3(-side*3.5,1.07,0.42)
 		b.limb(&"stone",foot,knee,1.08,0.68,BARK,10)
