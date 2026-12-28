@@ -11,6 +11,9 @@ const PILLAR_RING := 9.0
 ## Pillars stand only behind the default view, so none ever stands between the camera and the weapon.
 const PILLAR_ARC := PI * 1.15
 const EMBERS := 26
+const KEY_COLOR := Color(0.98, 0.98, 1.0)
+const FILL_COLOR := Color(0.64, 0.77, 1.0)
+const RIM_COLOR := Color(1.0, 0.74, 0.55)
 
 const STONE_SHADER := """
 shader_type spatial;
@@ -55,7 +58,7 @@ void sky() {
 	vec3 high = vec3(0.008, 0.006, 0.013);
 	vec3 base = mix(low, high, smoothstep(0.0, 0.5, height));
 	float horizon = exp(-abs(height - 0.02) * 7.0);
-	COLOR = base + glow * horizon * 0.11;
+	COLOR = base + glow * horizon * 0.08;
 }
 """
 
@@ -81,8 +84,8 @@ func _init() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.36, 0.38, 0.54)
-	environment.ambient_light_energy = 0.7
+	environment.ambient_light_color = Color(0.36, 0.39, 0.49)
+	environment.ambient_light_energy = 0.74
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
 	environment.fog_light_color = Color(0.022, 0.015, 0.024)
@@ -96,6 +99,37 @@ func _init() -> void:
 	_build_lights()
 	_build_embers()
 	set_accent(AshUiTheme.EMBER)
+
+## Results and portrait cards share a clear backdrop and a camera on -Z.
+static func light_transparent_figure(world: Node3D) -> void:
+	var env: Environment = Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.41, 0.45, 0.52)
+	env.ambient_light_energy = 0.88
+	var we: WorldEnvironment = WorldEnvironment.new()
+	we.environment = env
+	world.add_child(we)
+	var key: DirectionalLight3D = DirectionalLight3D.new()
+	key.name = "KeyLight"
+	key.rotation_degrees = Vector3(-35, 153, 0)
+	key.light_color = KEY_COLOR
+	key.light_energy = 1.16
+	key.light_specular = 0.28
+	world.add_child(key)
+	var fill: DirectionalLight3D = DirectionalLight3D.new()
+	fill.name = "FillLight"
+	fill.rotation_degrees = Vector3(-12, 222, 0)
+	fill.light_color = FILL_COLOR
+	fill.light_energy = 0.68
+	fill.light_specular = 0.14
+	world.add_child(fill)
+	var rim: DirectionalLight3D = DirectionalLight3D.new()
+	rim.name = "RimLight"
+	rim.rotation_degrees = Vector3(-22, -23, 0)
+	rim.light_color = RIM_COLOR
+	rim.light_energy = 1.06
+	world.add_child(rim)
 
 func _stone(tone: Color, fade_from := 100.0, fade_to := 200.0) -> ShaderMaterial:
 	var shader := Shader.new()
@@ -158,31 +192,35 @@ func _build_lights() -> void:
 	var key := DirectionalLight3D.new()
 	key.name = "KeyLight"
 	key.rotation_degrees = Vector3(-38.0, -32.0, 0.0)
-	key.light_energy = 1.1
-	key.light_color = Color(1.0, 0.92, 0.82)
+	key.light_energy = 1.0
+	key.light_color = KEY_COLOR
+	key.light_specular = 0.35
 	key.shadow_enabled = true
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 14.0
 	_lights.add_child(key)
 	var fill := DirectionalLight3D.new()
-	fill.rotation_degrees = Vector3(-8.0, 62.0, 0.0)
-	fill.light_energy = 0.45
-	fill.light_color = Color(0.55, 0.65, 1.0)
+	fill.name = "FillLight"
+	fill.rotation_degrees = Vector3(-14.0, 49.0, 0.0)
+	fill.light_energy = 0.60
+	fill.light_color = FILL_COLOR
+	fill.light_specular = 0.25
 	_lights.add_child(fill)
 	_rim.name = "RimLight"
 	_rim.rotation_degrees = Vector3(-18.0, 150.0, 0.0)
-	_rim.light_energy = 1.4
+	_rim.light_energy = 1.04
 	_lights.add_child(_rim)
 	# Only for a weapon shown alone: dark plate and black steel need light from the viewer's side.
 	_front.name = "FrontLight"
 	_front.rotation_degrees = Vector3(-14.0, 16.0, 0.0)
-	_front.light_energy = 1.3
-	_front.light_color = Color(0.92, 0.93, 1.0)
+	_front.light_energy = 0.72
+	_front.light_color = KEY_COLOR
+	_front.light_specular = 0.32
 	_front.visible = false
 	_lights.add_child(_front)
 	_pool.position = Vector3(0.0, 0.45, 0.35)
 	_pool.omni_range = 2.4
-	_pool.light_energy = 0.4
+	_pool.light_energy = 0.22
 	add_child(_pool)
 
 func _build_embers() -> void:
@@ -224,8 +262,8 @@ func set_showcase(on: bool) -> void:
 	_front.visible = on
 
 func set_accent(accent: Color) -> void:
-	_rim.light_color = accent.lerp(Color(1.0, 0.55, 0.34), 0.25)
+	_rim.light_color = RIM_COLOR.lerp(accent, 0.24)
 	_pool.light_color = accent
 	_inlay.emission = accent
-	_inlay.emission_energy_multiplier = 0.8
+	_inlay.emission_energy_multiplier = 0.5
 	_sky.set_shader_parameter("glow", accent.lerp(Color(0.55, 0.2, 0.14), 0.45))

@@ -83,25 +83,7 @@ func _build() -> void:
 		return
 	var world := Node3D.new()
 	viewport.add_child(world)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.30, 0.30, 0.42)
-	env.ambient_light_energy = 0.8
-	var we := WorldEnvironment.new()
-	we.environment = env
-	world.add_child(we)
-	# Cold key from the upper left-front, hot ember rim from behind right: the silhouette reads against the dark art.
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-35, 150, 0)
-	key.light_energy = 0.95
-	key.light_color = Color(0.85, 0.88, 1.0)
-	world.add_child(key)
-	var rim := DirectionalLight3D.new()
-	rim.rotation_degrees = Vector3(-15, 20, 0)
-	rim.light_energy = 1.5
-	rim.light_color = Color(1.0, 0.55, 0.32)
-	world.add_child(rim)
+	AshPreviewSet.light_transparent_figure(world)
 	_pivot = Node3D.new()
 	_pivot.rotation_degrees.y = yaw_degrees
 	world.add_child(_pivot)

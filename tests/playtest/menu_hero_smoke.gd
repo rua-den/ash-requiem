@@ -1,6 +1,5 @@
 extends SceneTree
-## Static main-menu backdrop with a live Results hero: no 3D menu preview is constructed, while Results keeps its
-## standing Idle clip and defeat dimming.
+## Static main-menu backdrop, transparent fighter portraits and a live Results hero in a standing Idle clip.
 ##   godot --headless --path . --script res://tests/playtest/menu_hero_smoke.gd
 
 var _failures: Array[String] = []
@@ -23,6 +22,21 @@ func _clip(hero: AshHeroPreview) -> String:
 		if anim.is_playing():
 			return String(anim.current_animation)
 	return ""
+
+func _check_studio(viewport: SubViewport, label: String) -> void:
+	_check(viewport != null and viewport.transparent_bg and viewport.own_world_3d, label + " composites its own transparent world")
+	if viewport == null:
+		return
+	var world: Node = viewport.get_child(0)
+	var fill: DirectionalLight3D = world.get_node_or_null("FillLight")
+	var rim: DirectionalLight3D = world.get_node_or_null("RimLight")
+	var camera: Camera3D = viewport.get_camera_3d()
+	_check(fill != null and rim != null and camera != null, label + " has camera, fill and rim")
+	if fill == null or rim == null or camera == null:
+		return
+	var toward_camera: Vector3 = camera.global_basis.z
+	_check(fill.global_basis.z.dot(toward_camera) > 0.0 and fill.light_color.b > fill.light_color.r, label + " has cool fill from the camera side")
+	_check(rim.global_basis.z.dot(toward_camera) < 0.0 and rim.light_color.r > rim.light_color.b, label + " has warm rim from behind")
 
 func _run() -> void:
 	IsolatedUserConfig.begin("menu_hero_smoke")
@@ -47,6 +61,8 @@ func _run() -> void:
 	await _frames(2)
 	var character_select := menu.get("character_select") as CharacterSelect
 	_check(character_select.visible and not box.visible, "ENTER THE LAB still routes to character select")
+	await _frames(CharacterSelect.PORTRAIT_DELAY_FRAMES + 1)
+	_check_studio(character_select._portrait_views[0], "fighter card")
 	character_select._close()
 	await _frames(2)
 	_check(box.visible and menu.get_viewport().gui_get_focus_owner() == menu.get("play_button"), "closing character select restores ENTER THE LAB focus")
@@ -103,6 +119,7 @@ func _run() -> void:
 		results.show_results({"outcome": outcome})
 		await _frames(AshHeroPreview.BUILD_DELAY_FRAMES + 3)
 		_check(results.hero != null and results.hero.built, "%s: results hero built" % outcome)
+		_check_studio(results.hero.viewport, outcome + " figure")
 		_check(not results.hero.player.has_node("GroundImpact"), "%s: results omit combat impact meshes" % outcome)
 		var clip := _clip(results.hero)
 		var low := clip.to_lower()

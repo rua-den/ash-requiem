@@ -864,7 +864,7 @@ func _build_figure(vp: SubViewport, def: CharacterDef, skin: SkinDef, portrait: 
 	var world := Node3D.new()
 	vp.add_child(world)
 	if portrait:
-		_light_portrait(world)
+		AshPreviewSet.light_transparent_figure(world)
 	else:
 		var stage_set := AshPreviewSet.new()
 		world.add_child(stage_set)
@@ -903,25 +903,6 @@ func _build_figure(vp: SubViewport, def: CharacterDef, skin: SkinDef, portrait: 
 	pivot.set_meta("camera", cam)
 	_frame_camera(cam, player)
 	return {"pivot": pivot, "player": player}
-
-func _light_portrait(world: Node3D) -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.45, 0.5, 0.7)
-	env.ambient_light_energy = 0.9
-	var we := WorldEnvironment.new()
-	we.environment = env
-	world.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-42, 35, 0)
-	sun.light_energy = 1.1
-	world.add_child(sun)
-	var rim := DirectionalLight3D.new()
-	rim.rotation_degrees = Vector3(-20, 200, 0)
-	rim.light_energy = 0.6
-	rim.light_color = Color(1.0, 0.7, 0.5)
-	world.add_child(rim)
 
 func _hide_for_portrait(player: Node) -> void:
 	var arm := player.get_node_or_null("Motor/ArmRig") as Node3D
