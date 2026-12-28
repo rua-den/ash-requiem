@@ -2,7 +2,7 @@
 
 ## Sprint 9–12 · Đang triển khai
 
-[Kế hoạch kiểm tra](campaign/endgame-r01/SPRINT_9_12.md) từ `583cdd64`. Đội Codex tự duyệt trong phạm vi đã giao. Xem trạng thái worktree s9-kane, s10-terrain và s11-profile trước khi tiếp quản. Không chạy trùng Godot, không push. Sprint 5–8 bên dưới là lịch sử.
+[Kế hoạch kiểm tra](campaign/endgame-r01/SPRINT_9_12.md) từ `583cdd64`. Đội Codex tự duyệt trong phạm vi đã giao. Đã tích hợp 0e4383b0. Xem tiến trình, log s12 và worktree s11-profile trước khi tiếp quản. Không chạy trùng Godot, không push. Sprint 5–8 bên dưới là lịch sử.
 
 ## Sprint 5–8 · Đã tích hợp và kiểm tra trên main local
 
