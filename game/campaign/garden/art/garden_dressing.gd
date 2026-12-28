@@ -23,6 +23,8 @@ const SHARE: Array[float] = [0.45, 0.75, 1.0]
 
 ## Bounds of every tall thing placed here (layout space), for the sight check.
 var tall: Array[AABB] = []
+## Footprints of the ornamental dry basins, for the scenery smoke.
+var dry_basins: Array[AABB] = []
 ## [Transform3D, Color] of every hanging petal.
 var petals: Array = []
 var earth: ShaderMaterial
@@ -178,6 +180,7 @@ func _ground() -> void:
 	if _map == 4:
 		earth.set_shader_parameter("garden_from", 200.0)
 		earth.set_shader_parameter("garden_to", 100.0)
+		earth.set_shader_parameter("dry_entrance", true)
 	_sheet("Land", sheet, earth, Vector3(bounds.get_center().x, BASE_Y - 0.1, bounds.get_center().y))
 	var haze := ShaderMaterial.new()
 	haze.shader = MIST
@@ -318,6 +321,8 @@ func _road_landmarks() -> void:
 		if deck.name in ["Road07a", "Road07b"]:
 			_road_bank(deck, true, bank_rng)
 			_road_bank(deck, false, bank_rng)
+	_dry_basin(Vector3(-10.8, 0.38, -0.7), Vector2(3.45, 2.75), true)
+	_road_retaining_wall()
 	for spec: Array in [[Vector3(-8.8, 4, -9), 84.0, 0.9], [Vector3(-9.6, 4, -26), 101.0, 1.0],
 			[Vector3(-8.6, 2, -47), 90.0, 0.85], [Vector3(-9.4, 2, -61), 80.0, 1.05],
 			[Vector3(-6.7, 0, -98.4), 90.0, 0.86], [Vector3(-7.6, 0, -84), 94.0, 0.82]]:
@@ -367,7 +372,24 @@ func _road_bank(deck: Dictionary, west: bool, rng: RandomNumberGenerator) -> voi
 			_art.batch.prism(&"bank", shell, Color.WHITE)
 
 
+func _road_retaining_wall() -> void:
+	# The remaining two courses of a garden wall sink into the ash at different points down the bank.
+	for step: int in 2:
+		var head := Vector3(-7.9 + step * 0.78, 0.07 + step * 0.86, -3.9 - step * 0.83)
+		for block: int in 5 - step:
+			var top: Vector3 = head + Vector3.FORWARD * block * 1.16 + Vector3.UP * 0.22 * sin(block * 1.3)
+			var height: float = top.y - BASE_Y
+			_art.batch.box(&"stone", top - Vector3.UP * height * 0.5, Vector3(0.65, height, 1.12),
+				_look.wall.darkened(0.22), -0.05)
+			if block < 3:
+				_art.batch.box(&"stone", top, Vector3(0.72, 0.10, 1.15),
+					_look.coping.darkened(0.23), -0.05)
+
+
 func _terrace_landmarks() -> void:
+	_dry_basin(Vector3(-11.8, 0.27, 0.2), Vector2(4.15, 3.0), false)
+	_dry_basin(Vector3(10.15, -0.60, -5.2), Vector2(3.55, 2.8), false)
+	_dry_basin(Vector3(10.0, -0.27, 2.2), Vector2(2.7, 2.15), true)
 	for spec: Array in [[Vector3(-9.2, 3, -5), 90.0, 0.95], [Vector3(-19.6, 3, -19), 90.0, 1.05],
 			[Vector3(-12.4, 4, -96), 90.0, 1.0], [Vector3(-12.4, 4, -104), 86.0, 0.8]]:
 		_arch(spec[0], spec[1], spec[2])
@@ -377,6 +399,65 @@ func _terrace_landmarks() -> void:
 	# Water stopped in the air between the shortcut and the dry channel.
 	for z: float in [-43.0, -55.5, -68.0]:
 		_cascade(z)
+
+
+## Concentric stone steps around a dry drain, repeated at different elevations outside the road.
+func _dry_basin(at: Vector3, radius: Vector2, broken: bool) -> void:
+	var bounds := AABB(Vector3(at.x - radius.x, BASE_Y, at.z - radius.y),
+		Vector3(radius.x * 2.0, at.y - BASE_Y + 0.85, radius.y * 2.0))
+	if _overlaps_floor(bounds, 0.1) or not clear_of_sight(bounds):
+		return
+	dry_basins.append(bounds)
+	var sediment: Color = _look.soil.lerp(_look.ash_road, 0.4)
+	var bed := CylinderMesh.new()
+	bed.radial_segments = 12
+	bed.rings = 0
+	bed.top_radius = 0.96
+	bed.bottom_radius = 0.96
+	bed.height = bounds.size.y - 0.85
+	var floor_center := Vector3(at.x, lerpf(BASE_Y, at.y, 0.5), at.z)
+	_art.batch.add(&"stone", bed.surface_get_arrays(0), _at(floor_center, 0.0, Vector3(radius.x, 1.0, radius.y)), sediment)
+	var stone: Color = _look.wall.lerp(_look.moss, 0.19).darkened(0.15)
+	var pale: Color = _look.coping.lerp(_look.garden_paving, 0.32)
+	for tier: int in 3:
+		var inner: float = 0.36 + tier * 0.21
+		var outer: float = inner + 0.22
+		var top: float = at.y + 0.22 + tier * 0.24
+		for block: int in 12:
+			if broken and tier > 0 and block in [1, 2, 5 + tier]:
+				continue
+			var from: float = TAU * block / 12.0 + 0.012
+			var to: float = TAU * (block + 1) / 12.0 - 0.012
+			var first := Vector3(cos(from) * radius.x, 0.0, sin(from) * radius.y)
+			var last := Vector3(cos(to) * radius.x, 0.0, sin(to) * radius.y)
+			var center := Vector3(at.x, top, at.z)
+			var corners := PackedVector3Array([center + last * inner, center + last * outer,
+				center + first * outer, center + first * inner])
+			for corner: int in 4:
+				corners.append(Vector3(corners[corner].x, at.y - 0.04, corners[corner].z))
+			var worn: Color = stone.lerp(pale, 0.26 + 0.12 * sin((block + tier * 3) * 3.1))
+			_art.batch.prism(&"stone", corners, worn)
+	var drain := Vector3(at.x, at.y + 0.026, at.z)
+	_art.batch.box(&"stone", drain, Vector3(0.79, 0.07, 0.79), _look.iron.darkened(0.45), PI * 0.25)
+	for slot: int in 4:
+		var cover: Vector3 = drain + Vector3(0.0, 0.047, (slot - 1.5) * 0.17).rotated(Vector3.UP, PI * 0.25)
+		_art.batch.box(&"stone", cover, Vector3(0.68, 0.035, 0.065), _look.coping.darkened(0.35), PI * 0.25)
+	if not broken:
+		_basin_petals(at, radius)
+
+
+func _basin_petals(at: Vector3, radius: Vector2) -> void:
+	var before: int = _rng.state
+	var faded: Color = _look.petal.lerp(_look.coping, 0.58).lightened(0.08)
+	for index: int in 21:
+		var t: float = index / 20.0
+		var angle: float = lerpf(0.48, 2.84, t)
+		var sweep: float = lerpf(0.48, 0.92, t)
+		var lift: float = 0.45 + 1.05 * sin(t * PI)
+		var loose := Vector3(_rng.randf_range(-0.18, 0.18), _rng.randf_range(-0.13, 0.13), _rng.randf_range(-0.18, 0.18))
+		_petal(at + Vector3(cos(angle) * radius.x * sweep, lift, sin(angle) * radius.y * sweep) + loose,
+			faded.darkened(_rng.randf_range(0.0, 0.22)))
+	_rng.state = before
 
 
 func _court_landmarks() -> void:

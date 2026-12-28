@@ -71,6 +71,7 @@ func _build(label: String, checked: bool) -> void:
 			func(mesh: MeshInstance3D) -> bool: return not mesh.visible or String(mesh.name).ends_with("Water")),
 			label + ": no grey box is left showing")
 		_check_sight(label, layout, art)
+		_check_dry_basins(label, layout, art)
 		_check_quality(label, art)
 		if label == "fountain alone":
 			var again: Node3D = Art.dress(layout, map)
@@ -79,6 +80,17 @@ func _build(label: String, checked: bool) -> void:
 	root.remove_child(layout)
 	layout.queue_free()
 	await _frames(2)
+
+
+func _check_dry_basins(label: String, layout: Node3D, art: Node3D) -> void:
+	var expected: int = {"map 3": 1, "map 4": 3}.get(label, 0)
+	var basins: Array[AABB] = art.scenery.dry_basins
+	_check(basins.size() == expected, "%s: %d dry basins dress the approach" % [label, expected])
+	for box: AABB in basins:
+		var footprint := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		for deck: Dictionary in layout.decks:
+			var lane := Rect2(deck.x0, deck.z1, deck.x1 - deck.x0, deck.z0 - deck.z1)
+			_check(not lane.intersects(footprint), "%s: dry basin stands clear of %s" % [label, deck.name])
 
 
 func _colliders(from: Node) -> Array[String]:
