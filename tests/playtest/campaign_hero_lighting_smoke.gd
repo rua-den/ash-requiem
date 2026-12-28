@@ -34,6 +34,12 @@ func _run() -> void:
 	await process_frame
 	_check(fill.global_position.is_equal_approx(old_fill + offset) and actor.position == offset,
 		"light follows without changing the body")
+	var previous_override: int = AshEnvQuality.forced_level
+	AshEnvQuality.forced_level = AshEnvQuality.LOW
+	await process_frame
+	await process_frame
+	_check(not rig.is_visible_in_tree(), "forced Low also suppresses the new lights")
+	AshEnvQuality.forced_level = previous_override
 	GameSettings.set_effects_level(AshEnvQuality.LOW)
 	await process_frame
 	await process_frame

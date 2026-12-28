@@ -56,7 +56,7 @@ func _lamp(node_name: String, color: Color, energy: float, reach: float) -> Omni
 
 
 func _process(_delta: float) -> void:
-	if _optional and AshEnvQuality.level() == AshEnvQuality.LOW:
+	if _optional and _low_effects():
 		hide()
 		return
 	if not is_instance_valid(_target):
@@ -70,6 +70,11 @@ func _process(_delta: float) -> void:
 	var at := _target.get_global_transform_interpolated().origin
 	_fill.global_position = at + forward * FILL_AT.x + Vector3.UP * (FILL_AT.y - 0.9)
 	_back.global_position = at + forward * BACK_AT.x + Vector3.UP * (BACK_AT.y - 0.9)
+
+
+func _low_effects() -> bool:
+	var forced: int = AshEnvQuality.forced_level
+	return (forced if forced >= 0 else GameSettings.effects_level()) == AshEnvQuality.LOW
 
 
 func _find_player() -> Node3D:
