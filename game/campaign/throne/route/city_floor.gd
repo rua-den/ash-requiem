@@ -78,8 +78,8 @@ func build()->void:
 	shutter.position=S.ORDER_POINT+Vector3(0,0,-3)
 	for i in 5: box(shutter,Vector3((i-2)*0.4,0.55,0),Vector3(0.13,1.1,0.12),Color("8b7963"))
 	add_child(procession)
-	# Leave the king and the companions at the order post clear of the visual lane.
-	procession.position = S.ORDER_POINT + Vector3(-3.75, 0, 1.7)
+	# Use the west half of the hall so the stretcher and ranks clear the king and order post on camera.
+	procession.position = S.ORDER_POINT + Vector3(-5.75, 0, 3.6)
 	procession.build()
 	procession.hide()
 	Look.dress(self)
