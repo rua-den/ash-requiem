@@ -9,6 +9,10 @@ func _run()->void:
 	var dust:=stage.get_node("AshRising") as CPUParticles3D
 	_check(dust!=null and dust.direction.y>0.9 and dust.initial_velocity_min>0 and dust.gravity.y>0,"dust rises against gravity")
 	_check(stage.find_children("*","CollisionObject3D",true,false).is_empty(),"dressing cannot award a collision")
+	var geology:=stage.get_node("ChasmStrata")
+	var basin:=stage.get_node("LowMistBasin") as MeshInstance3D
+	_check(geology.get_child_count()>2 and basin.position.y < -10.0,"dressed cliff and mist extend below the actual road")
+	_check(stage.find_children("Palm*","Node3D",true,false).is_empty(),"no counterfeit palm in the chasm")
 	var body:=ELITE.instantiate() as AshElite;root.add_child(body);body.set_physics_process(false);body.position=Vector3(0,0,-47);body.rotation.y=PI
 	var hp:=body.receiver.health
 	Statue.dress(body);Statue.dress(body)
