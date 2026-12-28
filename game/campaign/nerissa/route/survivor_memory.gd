@@ -13,7 +13,7 @@ func build() -> void:
 	var slate := StandardMaterial3D.new()
 	slate.albedo_color = Color("41494c")
 	var worn := StandardMaterial3D.new()
-	worn.albedo_color = Color("928874")
+	worn.albedo_color = Color("b0a28b")
 	var bronze := StandardMaterial3D.new()
 	bronze.albedo_color = Color("9b754a")
 	bronze.metallic = 0.52
@@ -25,8 +25,8 @@ func build() -> void:
 	_box(Vector3(-0.55,0.54,-0.72),Vector3(0.27,1.08,0.27),slate)
 	_box(Vector3(-0.55,0.65,0.72),Vector3(0.27,1.30,0.27),slate)
 	_box(Vector3(-0.55,0.52,0),Vector3(0.48,0.16,1.68),worn)
-	for j: int in 3:
-		_box(Vector3(-0.405,0.74+0.10*j,0.72),Vector3(0.025,0.032,0.12+0.045*j),worn)
+	for j: int in 4:
+		_box(Vector3(-0.405,0.63+0.16*j,0.72),Vector3(0.025,0.036,0.12+0.045*j),worn)
 	_box(Vector3(-0.49,0.66,0.20),Vector3(0.22,0.09,0.22),bronze)
 	_box(Vector3(-0.49,0.83,0.20),Vector3(0.11,0.27,0.11),wick)
 	_box(Vector3(-0.49,0.99,0.20),Vector3(0.21,0.045,0.21),bronze)
