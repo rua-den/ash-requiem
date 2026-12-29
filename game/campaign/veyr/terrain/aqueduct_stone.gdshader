@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://game/campaign/veyr/terrain/fractured_basalt.gdshaderinc"
+
 uniform vec4 stone_color : source_color = vec4(0.38, 0.46, 0.43, 1.0);
 uniform vec4 deposit_color : source_color = vec4(0.25, 0.28, 0.22, 1.0);
 
@@ -68,17 +70,23 @@ void fragment() {
 
 	float height = (joint * 0.002 + bevel * 0.003) + (strata - 0.5) * 0.001;
 	if (deck) {
-		// Rain-polished bedrock and fractured shelves take over from the cut courses.
+		// Cold, nearly black basalt under broken rainwater streaks.
 		float folded = weather(metres * vec2(1.17, 0.83) + vec2(strata * 0.70, -broad));
-		float chips = weather(metres * vec2(5.7, 3.7) + vec2(folded, 0.0));
-		float shelf = smoothstep(0.32, 0.75, broad * 0.42 + folded * 0.36 + chips * 0.22);
-		float pool = smoothstep(0.62, 0.87, folded * 0.47 + patina * 0.24 + 0.41 * wet);
-		vec3 slate = limestone * mix(vec3(0.29, 0.36, 0.43), vec3(0.50, 0.56, 0.62), shelf);
-		slate *= 0.73 + 0.18 * strata + 0.31 * chips;
-		ALBEDO = mix(mix(slate, vec3(0.036, 0.075, 0.077), pool * 0.44), aged_bronze, inlay * 0.34);
-		ROUGHNESS = mix(0.96, 0.72, pool);
-		SPECULAR = 0.19;
-		height = chips * 0.0013 + folded * 0.0014;
+		float grain = weather(metres * vec2(7.7, 5.7) + vec2(folded, 0.0));
+		vec2 warped = metres + vec2(folded, strata) * 0.21 + vec2(grain, folded) * 0.12;
+		vec2 plate = basalt_fracture(vec2(dot(warped, vec2(0.76, 0.34)),
+			dot(warped, vec2(-0.22, 0.72))));
+		vec2 fractures = basalt_chips(plate);
+		float pool = smoothstep(0.52, 0.76, folded * 0.37 + broad * 0.36 + 0.23 * wet + 0.22 * plate.y);
+		vec3 basalt = vec3(0.115, 0.120, 0.127) * (0.76 + 0.38 * plate.y + 0.20 * grain);
+		basalt *= 1.0 - 0.53 * fractures.x + 0.36 * fractures.y;
+		basalt = mix(basalt, vec3(0.019, 0.041, 0.043), pool * 0.43);
+		ALBEDO = mix(basalt, aged_bronze, inlay * 0.23);
+		float glint = smoothstep(0.49, 0.84, weather(metres * vec2(4.8, 1.1) + folded * 0.8));
+		EMISSION = vec3(0.017, 0.022, 0.025) + vec3(0.079, 0.100, 0.114) * pool * glint * (0.37 + 0.63 * fractures.y);
+		ROUGHNESS = mix(0.89, 0.51, pool);
+		SPECULAR = mix(0.21, 0.42, pool);
+		height = grain * 0.0017 + folded * 0.0023 - fractures.x * 0.004;
 	}
 	vec3 gradient_u = cross(dFdy(VERTEX), NORMAL);
 	vec3 gradient_v = cross(NORMAL, dFdx(VERTEX));

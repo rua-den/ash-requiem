@@ -54,6 +54,19 @@ void fragment() {
 	// Rain streaks down the walls.
 	float streak = noise(vec2(metres.x * 3.0, metres.y * 0.25));
 	color *= 1.0 - 0.3 * smoothstep(0.55, 0.8, streak) * step(face.y, 0.62);
+	// Uncut stone shares shifts of mineral tone and hairline faults across
+	// the joins between the fragments of the effigies and the broken rims.
+	if (COLOR.a < 0.01) {
+		vec3 weighted = max(face - 0.14, vec3(0.0));
+		weighted /= max(weighted.x + weighted.y + weighted.z, 0.001);
+		float veins = noise(at.zy * 0.92) * weighted.x + noise(at.xz * 0.92) * weighted.y
+			+ noise(at.xy * 0.92) * weighted.z;
+		float fleck = noise(metres * 16.0);
+		float cleave = abs(fract(at.y * 0.37 + at.z * 0.11 - at.x * 0.23 + veins * 0.76) - 0.5);
+		float weathering = smoothstep(0.44, 0.76, veins);
+		color *= (0.86 + 0.32 * veins + fleck * 0.10)
+			* (1.0 - (1.0 - smoothstep(0.002, 0.031, cleave)) * weathering * 0.42);
+	}
 	ALBEDO = color;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;

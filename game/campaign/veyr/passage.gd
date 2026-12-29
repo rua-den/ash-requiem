@@ -6,6 +6,7 @@ var _notes: Dictionary[String, Label3D] = {}
 var _layout: Node3D
 var _iron := StandardMaterial3D.new()
 var _bronze := StandardMaterial3D.new()
+var _rusted_stay := StandardMaterial3D.new()
 
 func build(layout: Node3D, stage: int) -> void:
 	_layout = layout
@@ -14,6 +15,9 @@ func build(layout: Node3D, stage: int) -> void:
 	_bronze.albedo_color = Color("#da9456")
 	_bronze.emission_enabled = true
 	_bronze.emission = Color("#844225")
+	_rusted_stay.albedo_color = Color("#896144")
+	_rusted_stay.roughness = 0.83
+	_rusted_stay.metallic = 0.25
 	if stage == 1:
 		for id in ["court_a", "court_b"]:
 			_gate(id, 6.4, "COURT  /  Clear either route")
@@ -41,8 +45,9 @@ func _gate(id: String, width: float, caption: String, across_x := false) -> void
 	for i in range(ceili(width / 0.48) + 1):
 		var x := lerpf(-width / 2.0, width / 2.0, float(i) / ceilf(width / 0.48))
 		_beam(gate, Vector3(x, 0.75, 0), Vector3(0.085, 3.5, 0.1), _iron)
-	for height in [0.35, 2.2]:
-		_beam(gate, Vector3(0, height, 0), Vector3(width, 0.11, 0.16), _bronze)
+	var band: Material = _rusted_stay if id == "bridge_gate" else _bronze
+	for height: float in [0.35, 2.2]:
+		_beam(gate, Vector3(0, height, 0), Vector3(width, 0.11, 0.16), band)
 	_notes[id] = label_at(gate, caption, Vector3.UP * 2.8)
 
 static func label_at(parent: Node3D, caption: String, at: Vector3) -> Label3D:

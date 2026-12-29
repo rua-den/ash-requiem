@@ -1,6 +1,7 @@
 extends RefCounted
 ## Continuous exposed bedrock around the existing reservoir mesh. The wet
 ## edge tucks under water and rises outside the traversable decks.
+const MATERIAL := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const DISTANCES: Array[float] = [-2.4, -0.85, 1.25, 3.9, 8.2, 17.0, 34.0]
 const HEIGHTS: Array[float] = [-0.37, 0.05, 0.28, 0.53, 0.40, -0.34, -2.9]
@@ -24,12 +25,9 @@ static func dress(parent: Node3D, water: MeshInstance3D) -> void:
 			var tint: Color = STRATA[layer].lerp(Color("6a655a"), rng.randf_range(0.0, 0.15))
 			_face(surface, rims[layer][i], rims[layer][next], rims[layer + 1][i], tint)
 			_face(surface, rims[layer][next], rims[layer + 1][next], rims[layer + 1][i], tint.darkened(0.025))
-	var shade := StandardMaterial3D.new()
-	shade.vertex_color_use_as_albedo = true
-	shade.vertex_color_is_srgb = true
-	shade.albedo_color = Color("89918f")
-	shade.roughness = 0.96
-	shade.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
+	var shade := ShaderMaterial.new()
+	shade.shader = MATERIAL
+	shade.set_shader_parameter("damp", 0.71)
 	var bank := MeshInstance3D.new()
 	bank.name = "AqueductFarBanks"
 	bank.mesh = surface.commit()

@@ -18,7 +18,7 @@ const STATUE := Color("8d877d")
 const HOLLOW := Color("161215")
 const SHOE := Color("2b211e")
 const PLATE := Color("cfc9b8")
-const BRONZE := Color("7a5c34")
+const BRONZE := Color("5a4b3d")
 const EMBER := Color("b44d18")
 const THREAD := Color(0.93, 0.88, 0.74, 0.3)
 
@@ -35,6 +35,7 @@ var _layout: Node3D
 var _batch: Batch
 var _look: Look
 var _rng := RandomNumberGenerator.new()
+var _stone_rng := RandomNumberGenerator.new()
 var _decks: Array[Dictionary] = []
 var _rails: Array[Dictionary] = []
 var _shafts: MeshInstance3D
@@ -50,6 +51,7 @@ func _init(art: Node3D) -> void:
 	_look = art.look
 	_decks = _layout.decks
 	_rng.seed = 7310
+	_stone_rng.seed = 7311
 	_shift = sin(deg_to_rad(AshCombatCamera.BASE_YAW_DEG)) / tan(deg_to_rad(AshCombatCamera.PITCH_DEG))
 
 
@@ -60,6 +62,7 @@ func build() -> void:
 	_great_bridge()
 	_viaducts()
 	_memorials()
+	_ruined_galleries()
 	_tomb_rows()
 	_north_walls()
 	_city_below()
@@ -84,7 +87,7 @@ func apply_quality(level: int) -> void:
 
 # ---- what the grey box hands over --------------------------------------------
 
-## A pale coping flush with a rail's top marks where the floor ends.
+## The ruins keep a raised broken rim where the invisible fence begins.
 func rail(corners: PackedVector3Array) -> void:
 	var cap_axis: Vector3 = (corners[1] - corners[0] + corners[2] - corners[3]) * 0.5
 	var rail_axis: Vector3 = (corners[3] - corners[0] + corners[2] - corners[1]) * 0.5
@@ -93,13 +96,44 @@ func rail(corners: PackedVector3Array) -> void:
 	var b: Vector3 = (corners[1 if cap else 3] + corners[2]) * 0.5
 	var face := Vector3(-(b.z - a.z), 0, b.x - a.x).normalized()
 	var far: bool = _floor_near((a + b) * 0.5 + face * 0.55)
-	_rails.append({"a": a, "b": b, "face": face, "far": far})
-	var side: Vector3 = face * 0.16
-	var up := Vector3.UP * 0.006
-	var top := PackedVector3Array([a + side + up, b + side + up, b - side + up, a - side + up])
-	for i: int in 4:
-		top.append(top[i] - Vector3.UP * 0.09)
-	_batch.prism(&"stone", top, _look.coping.darkened(0.12))
+	var outside: Vector3 = -face if far else face
+	var floor_a: Vector3 = a - Vector3.UP * 0.9
+	var floor_b: Vector3 = b - Vector3.UP * 0.9
+	var growth_height := Vector3.UP * 0.47
+	_rails.append({"a": floor_a + growth_height, "b": floor_b + growth_height, "face": face, "far": far})
+	var count: int = maxi(1, roundi(a.distance_to(b) / 0.68))
+	for i: int in count:
+		var start: Vector3 = floor_a.lerp(floor_b, (i + 0.035) / count)
+		var finish: Vector3 = floor_a.lerp(floor_b, (i + 0.965) / count)
+		var height: float = _stone_rng.randf_range(0.13, 0.56) + (0.19 if i % 5 == 0 else 0.0)
+		var depth: float = _stone_rng.randf_range(0.24, 0.78)
+		var bite: float = _stone_rng.randf_range(0.14, 0.43)
+		var ledge: Vector3 = outside * depth
+		var reach: Vector3 = outside * bite
+		var top := PackedVector3Array([
+			start - outside * 0.12 + Vector3.UP * height,
+			start + reach + Vector3.UP * (height * 0.67),
+			finish + reach * 0.64 + Vector3.UP * (height * 0.88),
+			finish - outside * 0.12 + Vector3.UP * (height * 0.8),
+		])
+		var bottom := PackedVector3Array([
+			start - outside * 0.09 - Vector3.UP * 0.48,
+			start + ledge - Vector3.UP * 0.54,
+			finish + ledge * 0.69 - Vector3.UP * 0.72,
+			finish - outside * 0.09 - Vector3.UP * 0.48,
+		])
+		if outside.dot(face) < 0.0:
+			top.reverse()
+			bottom.reverse()
+		top.append_array(bottom)
+		var slate: Color = _look.skirt.lerp(_look.coping, _stone_rng.randf_range(0.21, 0.60))
+		_batch.prism(&"base", top, Color(slate, 0.0))
+		if i % 2 == 0:
+			var drop: float = _stone_rng.randf_range(0.73, 2.12)
+			var mid: Vector3 = (start + finish) * 0.5 + outside * (depth * 0.52) - Vector3.UP * (drop + 0.51)
+			var slab_size := Vector3(0.42, drop, _stone_rng.randf_range(0.28, 0.76)) + outside.abs() * depth * 0.55
+			if not hides_floor(AABB(mid - slab_size, slab_size * 2.0)):
+				_batch.clump(&"base", mid, slab_size, Color(slate.darkened(0.24), 0.0), _stone_rng)
 
 
 ## The well: a ring of worn blocks around a throat that glows a little, with a chain over its lip.
@@ -118,7 +152,7 @@ func well(center: Vector3, size: Vector3) -> void:
 		var t: float = index / 8.0
 		var at := foot + Vector3(radius * (1.0 - t * 0.9) + 0.1, size.y + 0.1 - t * t * 0.7, 0.45)
 		_batch.box(&"winch", at, Vector3(0.17, 0.06, 0.09) if index % 2 == 0 else Vector3(0.13, 0.12, 0.05), BRONZE.darkened(0.25))
-	_lamp(foot + Vector3.UP * 1.25, Color("ff8a3c"), 1.5, 5.0)
+	_lamp(foot + Vector3.UP * 1.25, Color("dc8b47"), 0.72, 4.1)
 
 
 # ---- the sight rule ----------------------------------------------------------
@@ -195,7 +229,7 @@ func _land() -> void:
 	var haze := ShaderMaterial.new()
 	haze.shader = MIST
 	haze.set_shader_parameter("grain_map", _art.grain)
-	haze.set_shader_parameter("mist", Color("9a8c7d"))
+	haze.set_shader_parameter("mist", Color("a4a3a7"))
 	haze.set_shader_parameter("density", 0.75)
 	haze.render_priority = -2
 	_mist = _sheet("Mist", sheet, haze, Vector3(0, BASE_Y + 2.2, -55))
@@ -526,6 +560,48 @@ func _memorials() -> void:
 		rim.end = Vector3(rim.end.x, maxf(a.y, b.y) + 0.3, rim.end.z)
 		if is_equal_approx(a.y, b.y) and not hides_floor(rim):
 			relics.rubble(a, b, outside)
+
+
+## Surviving ribs and hanging relics give the terraces a larger structure
+## without competing with the combat silhouettes on the shelves.
+func _ruined_galleries() -> void:
+	var relics := Relics.new(_batch)
+	var well_rim := Vector3(-10.55, 0.34, -56.2)
+	relics.chain(well_rim, well_rim + Vector3(5.55, -7.05, 1.25), 0.89)
+	var well_bank := Vector3(-25.6, 0, -58.4)
+	if _may_stand(AABB(well_bank - Vector3(1.5, 0.1, 1.3), Vector3(3.0, 3.1, 2.6))):
+		relics.sentinel(well_bank)
+		relics.bank(well_bank + Vector3(1.3, -0.15, 2.6), 5.5)
+	for z: float in [-53.2, -57.3, -61.3]:
+		_arch(_batch, Vector3(-5.15, BASE_Y - 1.45, z + 1.7),
+			Vector3(-5.15, BASE_Y - 1.45, z - 1.7), -4.1, -1.75, 0.72,
+			_look.wall.darkened(0.15), 0.38)
+		_niche(Vector3(-4.77, -4.55, z), PI * 0.5)
+	# North of the bell court, the open arcade breaks into piers towards the abyss.
+	var gallery_z := -112.8
+	var bases: Array[float] = [-12.4, -7.7, -3.4, 2.4, 8.1, 13.5]
+	for i: int in bases.size():
+		var x: float = bases[i]
+		var high: float = [8.8, 7.4, 8.45, 7.8, 8.82, 6.5][i]
+		var pier := AABB(Vector3(x - 0.5, BASE_Y, gallery_z - 0.5), Vector3(1.0, high - BASE_Y, 1.0))
+		if not _may_stand(pier):
+			continue
+		_batch.box(&"stone", pier.get_center(), pier.size, _look.wall.darkened(0.08))
+		for y: float in [2.8, 5.3, high - 0.21]:
+			_batch.box(&"stone", Vector3(x, y, gallery_z + 0.08), Vector3(1.37, 0.24, 1.18), _look.coping.darkened(0.22))
+		if i % 2 == 0:
+			_cone(_batch, &"stone", Vector3(x, high, gallery_z), Vector3(x - 0.16, high + 0.95, gallery_z),
+				0.54, 0.07, Color(_look.wall, 0.0), 4)
+		if i in [1, 4]:
+			var next: float = bases[i + 1]
+			var arch := AABB(Vector3(x, BASE_Y, gallery_z - 0.45), Vector3(next - x, 8.7 - BASE_Y, 0.9))
+			if _may_stand(arch):
+				_arch(_batch, Vector3(x, BASE_Y, gallery_z), Vector3(next, BASE_Y, gallery_z), 4.05, 8.7, 0.82,
+					_look.wall, 0.29)
+		for flame: int in 3:
+			var wax := Vector3(x + (flame - 1) * 0.26, 3.41 + 0.07 * (flame % 2), gallery_z + 0.62)
+			_cone(_batch, &"stone", wax - Vector3.UP * 0.16, wax, 0.044, 0.035, PLATE.darkened(0.17), 5)
+			_cone(_batch, &"glow", wax, wax + Vector3.UP * 0.13, 0.025, 0.003, Color("faaf64"), 5)
 
 
 ## Rows of tombs on the banks west of the floors, their doors to the street.

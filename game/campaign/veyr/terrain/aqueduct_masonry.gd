@@ -1,6 +1,7 @@
 extends RefCounted
 ## The springing and culvert faces look east from the inaccessible water bank.
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const MATERIAL := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const STONE := Color("414b48")
 const DRESSED := Color("565f55")
 const FOOTING := Color("363f3d")
@@ -182,11 +183,9 @@ static func _finish(bank: Node3D, batch: Batch, label: String, at: Vector3) -> v
 	group.name = label
 	group.position = at
 	bank.add_child(group)
-	var stone := StandardMaterial3D.new()
-	stone.vertex_color_use_as_albedo = true
-	stone.vertex_color_is_srgb = true
-	stone.roughness = 0.96
-	var metal := stone.duplicate() as StandardMaterial3D
-	metal.roughness = 0.8
-	metal.metallic = 0.23
+	var stone := ShaderMaterial.new()
+	stone.shader = MATERIAL
+	stone.set_shader_parameter("damp", 0.88)
+	var metal := stone.duplicate() as ShaderMaterial
+	metal.set_shader_parameter("oxide", 0.47)
 	batch.commit(group, {&"stone": stone, &"winch": metal})

@@ -1,6 +1,8 @@
 extends SmokeBase
 const Layout := preload("res://game/campaign/veyr/terrain/layout.gd")
 const Ground := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
+const WetBasalt := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
+const WEATHERED_WORKS := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const ViewCover := preload("res://game/camera/view_cover.gd")
 
 func _run() -> void:
@@ -17,8 +19,18 @@ func _run() -> void:
 		_check(surface.material_override is ShaderMaterial and (surface.material_override as ShaderMaterial).shader == Ground,
 			"dressed Ash Field and Gate Approach share the local worn ash material")
 	var canal := dressed.get_node("Geometry/Aqueduct").get_child(0) as MeshInstance3D
-	_check(canal.material_override is ShaderMaterial and (canal.material_override as ShaderMaterial).shader != Ground,
-		"other route surfaces retain their stonework shader")
+	_check(canal.material_override is ShaderMaterial and (canal.material_override as ShaderMaterial).shader == WetBasalt,
+		"the canal has the dedicated wet basalt finish")
+	var old_rail := dressed.get_node("Geometry/AqueductParapet").get_child(0) as MeshInstance3D
+	var bridge := dressed.get_node("Geometry/NorthWeirDeck").get_child(0) as MeshInstance3D
+	_check(not old_rail.visible and not bridge.visible,
+		"the old solid coping and bridge prism are covered by the fractured rim and repaired bridge")
+	_check_setpiece(dressed, bare, "Geometry/FracturedRetainingStone", 6)
+	var fractured: Node = dressed.get_node("Geometry/FracturedRetainingStone")
+	for mesh: MeshInstance3D in fractured.find_children("*", "MeshInstance3D", true, false):
+		var material := mesh.material_override as ShaderMaterial
+		_check(material != null and material.shader == WEATHERED_WORKS,
+			"fractured rims use the weathered works material")
 	_check(ruins.find_children("*", "CollisionObject3D", true, false).is_empty(),
 		"burned district and equipment have no collision objects")
 	_check(not bare.has_node("Geometry/AshFieldRuins"), "bare geometry skips visual dressing")
@@ -53,6 +65,7 @@ func _run() -> void:
 	var foundry_bare := Layout.new()
 	root.add_child(foundry_bare)
 	foundry_bare.build(2, false)
+	_check_setpiece(foundry, foundry_bare, "Geometry/FracturedRetainingStone", 6)
 	_check_setpiece(foundry, foundry_bare, "Geometry/FoundryPowerAndSlag", 4)
 	_check_setpiece(foundry, foundry_bare, "Geometry/BannerCourtSiegeWorks", 4)
 	var clear_boss_deck: bool = true

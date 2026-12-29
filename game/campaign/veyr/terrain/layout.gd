@@ -2,10 +2,12 @@ extends Node3D
 ## Authored metre-space geometry for the two Veyr maps. Positions are layout-local.
 ## The parent map owns encounter activation, interaction and gate state.
 
+const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const ViewCover := preload("res://game/camera/view_cover.gd")
 const ASHFIELD_GROUND := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
+const RETAINING_STONE := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const AQUEDUCT_STONE := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
 const RITUAL_INLAY := preload("res://game/campaign/veyr/terrain/ritual_inlay.gdshader")
@@ -13,7 +15,6 @@ const BRIDGE_CHAIN := preload("res://game/campaign/veyr/terrain/modules/bridge_c
 const FURNACE_STACK := preload("res://game/campaign/veyr/terrain/modules/furnace_stack.glb")
 const TRIP_HAMMER := preload("res://game/campaign/veyr/terrain/modules/trip_hammer.glb")
 const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader")
-const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
 const AshfieldRuins := preload("res://game/campaign/veyr/terrain/ashfield_ruins.gd")
 const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
 const FoundryWorks := preload("res://game/campaign/veyr/terrain/foundry_works.gd")
@@ -23,7 +24,6 @@ const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.g
 const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const PILLAR := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
 const MOLD := preload("res://game/campaign/veyr/terrain/modules/bell_mold.glb")
-const BRIDGE := preload("res://game/campaign/veyr/terrain/modules/bridge_deck.glb")
 const BROKEN_ARCH := preload("res://game/campaign/veyr/terrain/modules/broken_arch.glb")
 const STANDARD := preload("res://game/campaign/veyr/terrain/modules/crimson_standard.glb")
 const ARCH := preload("res://game/campaign/veyr/terrain/modules/gate_arch.glb")
@@ -35,10 +35,10 @@ const WINCH := preload("res://game/campaign/veyr/terrain/modules/winding_drum.gl
 const ASH := Color("5c5356")
 const ROCK := Color("6a6059")
 const CANAL := Color("547773")
-const WEIR := Color("8a775c")
-const COURT := Color("786960")
+const WEIR := Color("71695f")
+const COURT := Color("77706f")
 const FOUNDRY := Color("715f58")
-const BANNER := Color("786054")
+const BANNER := Color("796961")
 const WALL := Color("4b4645")
 const WATER := Color("364f54")
 const TEAL := Color("69b5ac")
@@ -49,11 +49,11 @@ const PLAYER_FENCE_LAYER := 1 << 5
 ## Above the parapet top; jumps and follow-jumps peak under 2 m.
 const FENCE_HEIGHT := 6.0
 const STONE_DEPOSITS := {
-	ROCK: Color("403d47"), CANAL: Color("314e4d"), WEIR: Color("514438"),
+	ROCK: Color("403d47"), CANAL: Color("314e4d"), WEIR: Color("545052"),
 	COURT: Color("50414a"), FOUNDRY: Color("443a42"), BANNER: Color("573a40"),
 }
 const STONE_INLAYS := {
-	CANAL: Color("395753"), WEIR: Color("6f513b"), COURT: Color("65504e"),
+	CANAL: Color("39484a"), WEIR: Color("584845"), COURT: Color("65504e"),
 	FOUNDRY: Color("4f4448"),
 }
 
@@ -142,6 +142,8 @@ var _anchors: Node3D
 var _materials: Dictionary[Color, Material] = {}
 var _dressed: bool
 var _veyr_stage: int = 0
+var _broken_rims: Batch
+var _rim_rng := RandomNumberGenerator.new()
 
 
 func build(stage: int, dressed: bool = true) -> void:
@@ -153,6 +155,9 @@ func build(stage: int, dressed: bool = true) -> void:
 			root.queue_free()
 	points.clear()
 	_dressed = dressed
+	_materials.clear()
+	_broken_rims = Batch.new() if dressed else null
+	_rim_rng.seed = 6832 + stage
 	_geometry = Node3D.new()
 	_geometry.name = "Geometry"
 	add_child(_geometry)
@@ -170,6 +175,7 @@ func build(stage: int, dressed: bool = true) -> void:
 		_build_foundry()
 	if dressed:
 		_dress(stage)
+		_commit_rims()
 
 
 func point(id: String) -> Vector3:
@@ -329,11 +335,11 @@ func _build_light(stage: int) -> void:
 	atmosphere.background_mode = Environment.BG_COLOR
 	atmosphere.background_color = Color("282831") if stage == 1 else Color("29232e")
 	atmosphere.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	atmosphere.ambient_light_color = Color("afc2c7") if stage == 1 else Color("c5a9bb")
+	atmosphere.ambient_light_color = Color("afc2c7") if stage == 1 else Color("b9b2bd")
 	atmosphere.ambient_light_energy = 0.69 if stage == 1 else 0.65
 	atmosphere.fog_enabled = true
 	atmosphere.fog_mode = Environment.FOG_MODE_DEPTH
-	atmosphere.fog_light_color = Color("655965") if stage == 1 else Color("6e5051")
+	atmosphere.fog_light_color = Color("655965") if stage == 1 else Color("514650")
 	atmosphere.fog_density = 0.64
 	atmosphere.fog_depth_begin = 36.0
 	atmosphere.fog_depth_end = 88.0
@@ -342,14 +348,14 @@ func _build_light(stage: int) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "AshLight"
 	sun.rotation_degrees = Vector3(-53, -29, 11)
-	sun.light_color = Color("f0e4d2") if stage == 1 else Color("ffd09f")
+	sun.light_color = Color("f0e4d2") if stage == 1 else Color("e3c6ad")
 	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 49.0
 	_geometry.add_child(sun)
 	if _dressed:
-		HeroLight.mount(_geometry, Color("d4e7ed") if stage == 1 else Color("e4c5cd"),
-			Color("deb589") if stage == 1 else Color("ffc27b"), Vector2(0.44, 0.93))
+		HeroLight.mount(_geometry, Color("d4e7ed") if stage == 1 else Color("e4d6cc"),
+			Color("deb589") if stage == 1 else Color("ffc27b"), Vector2(0.73, 1.47))
 
 
 func _dress(stage: int) -> void:
@@ -385,12 +391,12 @@ func _dress_causeway() -> void:
 	_replace("CanalBaffle", PILLAR, locate(Vector3(-13.5, -2, -64.5)), 0, Vector3(1, 0.78, 1))
 	_replace("LeftBridgePier", PILLAR, locate(Vector3(13.4, 8, -58)), 0, Vector3(0.93, 0.7, 0.93))
 	_replace("RightBridgePier", PILLAR, locate(Vector3(18.7, 8, -64.5)), 0, Vector3(0.93, 0.7, 0.93))
-	_replace("NorthWeirDeck", BRIDGE, Vector3(16, 8, -72.5))
+	(_geometry.get_node("NorthWeirDeck").get_child(0) as MeshInstance3D).hide()
 	_module(BROKEN_ARCH, Vector3(-10.9, -0.2, -24.8), -12)
 	_module(TOWER, Vector3(10.7, -1.2, -29.6), 22)
 	_module(WHEEL, point("wheel"), 90)
-	_module(WINCH, point("bridge_winch") + Vector3(0.82, 0, 0.15), -80)
-	_module(WINCH, point("bridge_winch_forward") + Vector3(0.83, 0, 0.28), -82)
+	_module(WINCH, point("bridge_winch") + Vector3(0.82, 0, 0.15), -80, Vector3(1.25, 1.18, 1.22))
+	_module(WINCH, point("bridge_winch_forward") + Vector3(0.83, 0, 0.28), -82, Vector3(1.20, 1.12, 1.14))
 	_module(BRIDGE_CHAIN, Vector3(13.53, 8, -72.5))
 	_module(BRIDGE_CHAIN, Vector3(18.47, 8, -72.5))
 	_module(WINCH, point("shortcut_winch") + Vector3(0.65, 0, 0.4), 18)
@@ -419,7 +425,7 @@ func _dress_causeway() -> void:
 	SiegeWorks.sluice_falls(_geometry)
 	SiegeWorks.weir(_geometry)
 	SiegeWorks.courtyard(_geometry)
-	# Preserve original spin and scale on all other outcrops.
+	# Basalt outside the flood channel and its raised route.
 	_scree([Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
 		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)], 9)
 
@@ -493,10 +499,22 @@ func _ritual_floor(at: Vector3) -> void:
 
 
 func _scree(positions: Array[Vector3], first_index: int = 0) -> void:
-	for index: int in range(positions.size()):
-		var original_index := index + first_index
-		var scale_factor: float = 1.5 + (original_index % 4) * 0.18
-		_module(OUTCROP, positions[index], original_index * 47.0, Vector3.ONE * scale_factor)
+	var batch := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3740 + first_index
+	for center: Vector3 in positions:
+		for plate: int in 9:
+			var spread := Vector3(rng.randf_range(-1.84, 1.84), rng.randf_range(-0.44, 0.36), rng.randf_range(-1.66, 1.66))
+			var slab := Vector3(rng.randf_range(0.52, 1.68), rng.randf_range(0.42, 1.39), rng.randf_range(0.43, 1.53))
+			var shade: Color = Color("3b3b41").lerp(Color("706863"), rng.randf_range(0.16, 0.82))
+			batch.clump(&"base", center + spread, slab, shade, rng)
+	var outcrops := Node3D.new()
+	outcrops.name = "BasaltOutcrops"
+	_geometry.add_child(outcrops, true)
+	var pigment := ShaderMaterial.new()
+	pigment.shader = RETAINING_STONE
+	pigment.set_shader_parameter("damp", 0.56 if _veyr_stage == 1 else 0.0)
+	batch.commit(outcrops, {&"base": pigment})
 
 
 func _glow(at: Vector3, color: Color, energy: float) -> void:
@@ -557,11 +575,67 @@ func _strip_span(label: String, start_x: float, finish_x: float, start: Vector3,
 			var finish_rail := Vector3(0.24, finish.y + 0.9, finish.z)
 			_prism(label + "Parapet", start_x + side * start.x * 0.5, finish_x + side * finish.x * 0.5,
 				start_rail, finish_rail, 0.95, WALL)
+			if _broken_rims != null and color in [ASH, CANAL, WEIR, FOUNDRY, BANNER]:
+				var rail := _geometry.get_child(-1).get_child(0) as MeshInstance3D
+				rail.hide()
+				_fractured_rim(Vector3(start_x + side * start.x * 0.5, start.y, start.z),
+					Vector3(finish_x + side * finish.x * 0.5, finish.y, finish.z), side, color)
 			var rise: Vector3 = Vector3.UP * FENCE_HEIGHT
 			_fence(_prism_points(start_x + side * start.x * 0.5, finish_x + side * finish.x * 0.5,
 					start_rail + rise, finish_rail + rise, FENCE_HEIGHT))
 	if _dressed and STONE_INLAYS.has(color) and deck_name != "NorthWeirDeck":
 		_lane_inlay(label, start_x, start, finish, STONE_INLAYS[color], finish_x)
+
+
+## Split retaining stones stay on the authored rail line. Beneath it, the
+## broken strata overlap the deck's straight underside and shorten into talus.
+func _fractured_rim(a: Vector3, b: Vector3, side: float, color: Color) -> void:
+	var along: Vector3 = b - a
+	var normal := Vector3(-along.z, 0, along.x).normalized() * side
+	var wet: bool = color == CANAL
+	var crown: Color = Color("4d585b") if wet else Color("655b59")
+	var cliff: Color = Color("323a42") if wet else Color("403940")
+	var count: int = maxi(1, roundi(along.length() / (0.85 if wet else 1.04)))
+	for i: int in count:
+		var lead: Vector3 = a.lerp(b, (i + 0.014) / count)
+		var tail: Vector3 = a.lerp(b, (i + 0.986) / count)
+		var high: float = _rim_rng.randf_range(0.18, 0.64) + (0.12 if i % 6 == 0 else 0.0)
+		var chip: float = _rim_rng.randf_range(0.12, 0.42)
+		var spur: float = _rim_rng.randf_range(0.41, 0.93)
+		var block := PackedVector3Array([
+			lead - normal * 0.12 + Vector3.UP * high,
+			lead + normal * chip + Vector3.UP * high * 0.84,
+			tail + normal * chip * 0.71 + Vector3.UP * high * _rim_rng.randf_range(0.41, 1.02),
+			tail - normal * 0.12 + Vector3.UP * high * 0.76,
+		])
+		var foot := PackedVector3Array([
+			lead - normal * 0.10 - Vector3.UP * 0.68,
+			lead + normal * spur - Vector3.UP * _rim_rng.randf_range(0.55, 0.91),
+			tail + normal * spur * 0.79 - Vector3.UP * 0.95,
+			tail - normal * 0.10 - Vector3.UP * 0.68,
+		])
+		if side < 0.0:
+			block.reverse()
+			foot.reverse()
+		block.append_array(foot)
+		var shade: Color = cliff.lerp(crown, _rim_rng.randf_range(0.45, 0.94))
+		_broken_rims.prism(&"base", block, shade)
+		if i % 2 == 0:
+			var reach: float = _rim_rng.randf_range(0.40, 0.94)
+			var drop: float = _rim_rng.randf_range(0.65, 1.62) if not wet else _rim_rng.randf_range(0.41, 1.03)
+			var at: Vector3 = (lead + tail) * 0.5 + normal * (spur * 0.62) - Vector3.UP * (drop + 0.32)
+			_broken_rims.clump(&"base", at, Vector3(reach, drop, 0.57), cliff, _rim_rng)
+
+
+func _commit_rims() -> void:
+	var rim := Node3D.new()
+	rim.name = "FracturedRetainingStone"
+	_geometry.add_child(rim)
+	var pigment := ShaderMaterial.new()
+	pigment.shader = RETAINING_STONE
+	pigment.set_shader_parameter("damp", 0.44 if _veyr_stage == 1 else 0.07)
+	_broken_rims.commit(rim, {&"base": pigment})
+	_broken_rims = null
 
 
 func _lane_inlay(label: String, x: float, start: Vector3, finish: Vector3, color: Color, end_x: float = INF) -> void:
@@ -677,9 +751,9 @@ func _material(color: Color) -> Material:
 		if color == ASH and _dressed:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
-			ashfield.set_shader_parameter("lane_color", Color("785d4b"))
-			ashfield.set_shader_parameter("shoulder_color", Color("46404a"))
-			ashfield.set_shader_parameter("buried_stone", Color("7a6a61"))
+			ashfield.set_shader_parameter("lane_color", Color("5a514a"))
+			ashfield.set_shader_parameter("shoulder_color", Color("454149"))
+			ashfield.set_shader_parameter("buried_stone", Color("605b5a"))
 			_materials[color] = ashfield
 		elif color == WATER:
 			var water := ShaderMaterial.new()
@@ -693,7 +767,8 @@ func _material(color: Color) -> Material:
 			stone.set_shader_parameter("deposit_color", STONE_DEPOSITS.get(color, Color("3c3841")))
 			if _dressed and color in [COURT, WEIR, ROCK, FOUNDRY, BANNER]:
 				stone.set_shader_parameter("weathered_deck", true)
-				stone.set_shader_parameter("exposed_rock", 0.78 if color == WEIR or color == ROCK else 0.19)
+				stone.set_shader_parameter("exposed_rock", 0.71 if color == WEIR or color == ROCK else 0.24)
+				stone.set_shader_parameter("iron_oxide", 0.38 if color == WEIR else 0.17)
 			_materials[color] = stone
 		else:
 			var material := StandardMaterial3D.new()

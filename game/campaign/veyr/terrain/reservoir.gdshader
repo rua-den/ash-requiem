@@ -12,6 +12,16 @@ void vertex() {
 	position_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
+// Ripples propagate from each outlet and stretch down the race.
+float tailwater(vec2 position, vec2 outlet, float phase) {
+	vec2 delta = position - outlet;
+	float reach = length(delta * vec2(0.48, 0.77));
+	float wave = sin(reach * 13.4 - TIME * 5.5 + sin(delta.y * 4.3 + phase) * 1.1);
+	float shred = sin(delta.x * 11.6 + delta.y * 5.1 + sin(delta.y * 8.7 - TIME * 4.8));
+	float ripple = smoothstep(0.38, 0.85, wave * 0.74 + shred * 0.28);
+	return ripple * (1.0 - smoothstep(0.20, 2.45, reach)) * smoothstep(-0.86, 0.38, delta.x);
+}
+
 void fragment() {
 	vec2 water = position_xz;
 	// Slow bent fronts run over larger reflected changes in the current.
@@ -39,18 +49,23 @@ void fragment() {
 	float bank_shadow = near_aqueduct * exp(-bank_distance * (0.92 + 0.14 * bend));
 	float broken_lap = smoothstep(0.22, 0.67, stream * 0.52 + ruffle * 0.27 + drift * 0.21);
 	float wavelet = 1.0 - smoothstep(0.028, 0.18, abs(bank_distance - 0.20 - stream * 0.06));
-	float lap = near_aqueduct * wavelet * broken_lap;
+	float outer_lap = 1.0 - smoothstep(0.043, 0.15, abs(bank_distance - 1.16 - stream * 0.16 - ruffle * 0.07));
+	float lap = near_aqueduct * max(wavelet * broken_lap * 0.57, outer_lap * broken_lap * 0.74);
 
 	vec3 color = mix(deep_water * vec3(0.61, 1.07, 1.09), reflected_sky * vec3(0.75, 1.08, 1.04), 0.10 + 0.22 * ripple + 0.12 * sheen);
 	color *= (0.93 + drift * 0.065) * (1.0 - 0.48 * bank_shadow);
 	// Local counter-current and broken foam sit directly below the three spill mouths.
-	vec2 first = water - vec2(-22.48, -46.08);
-	vec2 second = water - vec2(-23.89, -53.52);
-	vec2 third = water - vec2(-25.19, -75.53);
-	float dist = min(length(first), min(length(second), length(third)));
-	float current = sin(dist * 8.9 - TIME * 4.5 + ruffle * 1.26);
-	float boil = (1.0 - smoothstep(0.15, 1.78, dist)) * smoothstep(0.01, 0.85, current * 0.72 + stream * 0.44);
-	ALBEDO = mix(mix(color, lap_tint, lap * 0.31), vec3(0.36, 0.52, 0.50), boil * 0.74);
+	vec2 first = vec2(-22.48, -46.08);
+	vec2 second = vec2(-23.89, -53.52);
+	vec2 third = vec2(-25.19, -75.53);
+	float boil = max(tailwater(water, first, 1.1),
+		max(tailwater(water, second, 2.2), tailwater(water, third, 3.3)));
+	// Long broken caps converge on the downstream shoulder.
+	float entrained = smoothstep(0.70, 0.94, ruffle * 0.59 + drift * 0.24 + stream * 0.24);
+	float foam = clamp(boil * 0.85 + lap * 0.43 +
+		near_aqueduct * entrained * (0.05 + bank_shadow * 0.32), 0.0, 1.0);
+	ALBEDO = mix(mix(color, lap_tint, lap * 0.54), vec3(0.50, 0.65, 0.63), foam);
+	EMISSION = vec3(0.14, 0.19, 0.19) * foam;
 	ROUGHNESS = 0.39 + bank_shadow * 0.09 - ripple * 0.065;
 	SPECULAR = 0.40;
 
