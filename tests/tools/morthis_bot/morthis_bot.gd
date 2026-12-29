@@ -14,7 +14,7 @@ const ZONE_RANGE_M := 9.0
 const PULL_AFTER_TICKS := 40
 const PERF_WARMUP_TICKS: int = 30
 const QUICK_COMBAT_TICKS: int = 120
-const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,viewport_render_cpu_ms,render_scale,last_physics_peak_ms,last_process_peak_incl_draw_ms,draws,player_x,player_y,player_z,camera_x,camera_y,camera_z,camera_size,pipelines_total"
+const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,viewport_render_cpu_ms,render_scale,last_physics_peak_ms,last_process_peak_incl_draw_ms,draws,player_x,player_y,player_z,camera_x,camera_y,camera_z,camera_size,pipelines_total,render_primitives,physics_ticks_since_previous_draw"
 
 var _combo := "JJK"
 var _priority := "nearest"
@@ -60,6 +60,7 @@ var _perf_warm_until: int = 0
 var _perf_warmup: AshVfxWarmup
 var _perf_lines: PackedStringArray = []
 var _perf_previous_usec: int = 0
+var _perf_previous_physics_frame: int = 0
 var _perf_previous_group: String = ""
 var _perf_previous_attempt: int = -1
 var _perf_origin_usec: int = 0
@@ -161,6 +162,7 @@ func _perf_frame() -> void:
 			or bool(_route.run.ending_pending):
 		_perf_previous_usec = 0
 		return
+	var physics_frame_index: int = Engine.get_physics_frames()
 	var group: String = _route.run.active_group
 	var attempt: int = _route.run.active_attempt if not group.is_empty() else 0
 	if group.is_empty():
@@ -185,6 +187,9 @@ func _perf_frame() -> void:
 		var phys_ms: float = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 		var proc_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		# The integer renderer counter includes all reported render passes.
+		var primitives: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		var ticks: int = physics_frame_index - _perf_previous_physics_frame
 		var camera := root.get_camera_3d()
 		var camera_fields := ",,,"
 		if camera != null:
@@ -193,10 +198,11 @@ func _perf_frame() -> void:
 		var pipelines := 0
 		for monitor: int in PlaytestLogger.PIPELINE_MONITORS.values():
 			pipelines += int(Performance.get_monitor(monitor))
-		_perf_lines.append("%.6f,%d,%s,%d,%.3f,%s,%s,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f,%s,%d" % [
+		_perf_lines.append("%.6f,%d,%s,%d,%.3f,%s,%s,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f,%s,%d,%d,%d" % [
 			(now - _perf_origin_usec) / 1000000.0, _tick, group, attempt, (now - _perf_previous_usec) / 1000.0,
-			gpu_cell, cpu_cell, root.scaling_3d_scale, phys_ms, proc_ms, draws, pos.x, pos.y, pos.z, camera_fields, pipelines])
+			gpu_cell, cpu_cell, root.scaling_3d_scale, phys_ms, proc_ms, draws, pos.x, pos.y, pos.z, camera_fields, pipelines, primitives, ticks])
 	_perf_previous_usec = now
+	_perf_previous_physics_frame = physics_frame_index
 	_perf_previous_group = group
 	_perf_previous_attempt = attempt
 

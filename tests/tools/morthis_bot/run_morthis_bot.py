@@ -125,6 +125,12 @@ def stats(values: list[float]) -> dict:
             "p99_ms": values[math.ceil(n * 0.99) - 1] if n else None}
 
 
+def count_stats(values: list[int]) -> dict:
+    ordered = sorted(values)
+    return {"sample_frames": len(ordered), "min": ordered[0], "p50": statistics.median(ordered),
+            "p95": ordered[math.ceil(len(ordered) * 0.95) - 1], "max": ordered[-1]}
+
+
 def summarize_frames(path: Path) -> dict:
     groups: dict[str, list[dict]] = defaultdict(list)
     with path.open(encoding="utf-8", newline="") as handle:
@@ -143,6 +149,16 @@ def summarize_frames(path: Path) -> dict:
                           "highest_reported_physics_peak_ms": max(float(row["last_physics_peak_ms"]) for row in rows),
                           "highest_reported_process_peak_incl_draw_ms": max(
                               float(row["last_process_peak_incl_draw_ms"]) for row in rows)}
+        primitives = [int(row["render_primitives"]) for row in rows if row.get("render_primitives")]
+        if primitives:
+            summary[group]["render_primitives"] = count_stats(primitives)
+        tick_gaps = [int(row["physics_ticks_since_previous_draw"]) for row in rows
+                     if row.get("physics_ticks_since_previous_draw")]
+        if tick_gaps:
+            summary[group]["physics_ticks_since_previous_draw"] = {
+                **count_stats(tick_gaps), "zero_tick_frames": tick_gaps.count(0),
+                "one_tick_frames": tick_gaps.count(1), "multi_tick_frames": sum(gap > 1 for gap in tick_gaps),
+            }
         for label, threshold in FRAME_THRESHOLDS_MS.items():
             over_budget = sum(ms > threshold for ms in frame)
             summary[group][f"over_{label}_ms_frames"] = over_budget
@@ -190,7 +206,9 @@ def assess_performance(result: dict, frames: Path, options: argparse.Namespace, 
                 screenshot=frames.with_suffix(".png").name if options.quick and frames.with_suffix(".png").exists() else None,
                 frame_clock="wall time between consecutive completed draws within a group attempt",
                 monitor_clock="Periodic Godot peaks may span group boundaries. Process includes draw. Not per-frame CPU times.",
-                gpu_clock="Godot viewport GPU time as reported at draw completion, blank when unavailable")
+                gpu_clock="Godot viewport GPU time as reported at draw completion, blank when unavailable",
+                render_primitives_scope="Global RenderingServer primitive count reported at draw completion, including render passes. Workload count, not GPU time.",
+                physics_tick_gap_clock="Engine physics frames elapsed between the same draws used for frame_ms. Tick count, not physics time or evidence of a CPU bottleneck. Unavailable in legacy CSVs.")
     return origin
 
 
@@ -327,9 +345,16 @@ def main() -> int:
         for result in results:
             perf = result["performance"]
             for group, row in perf["groups"].items():
+                diagnostics = ""
+                if primitives := row.get("render_primitives"):
+                    diagnostics += f", render primitives p50/p95 {primitives['p50']}/{primitives['p95']}"
+                if gaps := row.get("physics_ticks_since_previous_draw"):
+                    diagnostics += (f", 0/1/2+ physics ticks across {gaps['zero_tick_frames']}/"
+                                    f"{gaps['one_tick_frames']}/{gaps['multi_tick_frames']} draw intervals"
+                                    f" (max {gaps['max']})")
                 print(f"{result['name']} {group}: {row['sample_frames']} frames, "
                       f"p50/p95/p99 {row['p50_ms']}/{row['p95_ms']}/{row['p99_ms']} ms, "
-                      f"{row['over_16_67_ms_frames']} >16.67 ms")
+                      f"{row['over_16_67_ms_frames']} >16.67 ms{diagnostics}")
             for problem in perf["problems"]:
                 print(f"{result['name']}: {problem}", file=sys.stderr)
         summary = {"source": "BOT, not human play", "runs": results}
