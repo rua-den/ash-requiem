@@ -8,6 +8,8 @@ uniform vec4 deposit_color : source_color = vec4(0.21, 0.22, 0.20, 1.0);
 uniform bool weathered_deck = false;
 uniform float exposed_rock = 0.4;
 uniform float iron_oxide = 0.0;
+uniform bool weir_deck = false;
+uniform bool oxidized_soil = false;
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -48,22 +50,59 @@ void fragment() {
 	ALBEDO = worn_color * (0.83 + 0.20 * mottling + 0.05 * speckle) * mix(0.58, 1.0, seam);
 	ROUGHNESS = mix(0.80, 0.95, deposit);
 	if (weathered_deck && face.y > 0.62) {
-		float slate = weather(metres * vec2(3.7, 2.6) + vec2(drift * 0.72, 0.0));
-		vec2 warped = metres + vec2(slate, deposit) * 0.19 + vec2(speckle, slate) * 0.06;
-		vec2 plate = basalt_fracture(vec2(dot(warped, vec2(0.63, 0.29)),
-			dot(warped, vec2(-0.23, 0.74))));
-		vec2 fractures = basalt_chips(plate);
-		float shelf = smoothstep(0.32, 0.70, deposit * 0.46 + slate * 0.23 + exposed_rock * 0.34);
-		float soot = smoothstep(0.48, 0.74, weather(metres * 1.37) * 0.63 + slate * 0.37);
-		float rust = smoothstep(0.38, 0.82, deposit * 0.64 + slate * 0.37);
-		vec3 road = worn_color * vec3(0.73, 0.68, 0.66);
-		vec3 rock = worn_color * vec3(0.64, 0.64, 0.65);
-		road = mix(road, vec3(0.137, 0.064, 0.035), rust * iron_oxide);
-		vec3 color = mix(road, rock, shelf);
-		color *= 0.82 + 0.15 * slate + 0.17 * plate.y + 0.07 * speckle - 0.14 * soot;
-		color *= 1.0 - fractures.x * (0.085 + 0.23 * shelf) + fractures.y * 0.14;
-		ALBEDO = color;
-		ROUGHNESS = mix(0.93, 0.72, soot * shelf);
-		SPECULAR = 0.23;
+		vec2 bands = basalt_strata(metres);
+		float streak = basalt_weather(bands * vec2(0.46, 0.96));
+		float shale = basalt_weather(bands * vec2(2.54, 3.78));
+		float grains = basalt_weather(metres * vec2(16.4, 22.3));
+		vec2 warped = bands + vec2(streak - 0.5, shale - 0.5) * 0.34;
+		vec2 plate = basalt_fracture(warped * vec2(0.67, 0.94));
+		vec2 cracks = basalt_chips(plate);
+		vec3 gravel = basalt_gravel(bands * vec2(4.1, 5.7));
+		float edge = UV.y > 1.0 ? UV.y - abs(UV.x) : 3.0;
+		float broken_edge = edge + (streak - 0.5) * 1.43 + (shale - 0.5) * 0.53;
+		float shelf = smoothstep(0.38, 0.72, plate.y * 0.33 + streak * 0.33
+			+ shale * 0.15 + exposed_rock * 0.23);
+		float oxide = smoothstep(0.41, 0.73, shale * 0.36 + streak * 0.37 + grains * 0.27);
+		vec3 road = worn_color * vec3(0.81, 0.72, 0.67);
+		vec3 rock = worn_color * vec3(0.72, 0.73, 0.77);
+		float split = cracks.x * (0.19 + 0.81 * smoothstep(0.23, 0.78, shale * 0.57 + streak * 0.43));
+		float lip = cracks.y * (0.48 + 0.52 * streak);
+		float crust = shelf;
+		if (weir_deck) {
+			// Pale bedding stones fracture under rough iron repairs and mineral wash.
+			float apron = 1.0 - smoothstep(0.19, 1.08, broken_edge);
+			float flake = smoothstep(0.43, 0.68, shale * 0.62 + grains * 0.38);
+			float iron = smoothstep(0.49, 0.79, oxide * 0.51 + apron * 0.58 + streak * 0.22);
+			road = mix(vec3(0.343, 0.300, 0.273), vec3(0.443, 0.393, 0.352), plate.y);
+			rock = mix(vec3(0.222, 0.145, 0.120), vec3(0.371, 0.235, 0.166), flake);
+			crust = clamp(iron * 0.89 + oxide * 0.19, 0.0, 1.0);
+			road *= 0.89 + shale * 0.19 + grains * 0.14;
+			rock *= 0.79 + shale * 0.27 + grains * 0.18;
+			split *= 1.10;
+			lip *= 1.18;
+		} else if (oxidized_soil) {
+			// The court is packed red earth rather than exposed paving. Under
+			// the crust only a few isolated plates and charcoal seams show.
+			float shore = 1.0 - smoothstep(-0.14, 2.6, broken_edge);
+			vec2 wear = (metres - vec2(-3.8, -93.0)) * vec2(0.83, 0.58);
+			float scar = abs(length(wear) - 5.62 + (streak - 0.5) * 0.61);
+			float cut = (1.0 - smoothstep(0.23, 0.74, scar)) * (0.38 + 0.62 * shale);
+			crust = clamp((0.64 * shore + 0.64 * cut + 0.54 * shelf) * (0.34 + 0.66 * shelf), 0.0, 0.86);
+			road = mix(vec3(0.331, 0.196, 0.143), vec3(0.441, 0.286, 0.221),
+				0.31 + oxide * 0.41 + shale * 0.12);
+			rock = mix(vec3(0.179, 0.153, 0.153), vec3(0.341, 0.294, 0.257), plate.y);
+			split *= 0.09 + 0.84 * crust;
+			lip *= 0.17 + 0.88 * crust;
+		} else {
+			road = mix(road, vec3(0.137, 0.064, 0.035), oxide * iron_oxide);
+		}
+		vec3 color = mix(road, rock, crust);
+		color *= 0.81 + 0.17 * shale + 0.18 * grains - 0.49 * split + 0.31 * lip;
+		vec3 flakes = mix(rock * 0.65, mix(road, rock, 0.37) * 1.38, gravel.y);
+		ALBEDO = mix(color, flakes, gravel.x * (0.37 + 0.43 * crust));
+		ROUGHNESS = mix(0.94, 0.69, (1.0 - oxide) * crust);
+		SPECULAR = 0.24;
+		float height = grains * 0.0016 + gravel.x * 0.0028 - split * 0.008 + lip * 0.0014;
+		NORMAL = basalt_relief(VERTEX, NORMAL, height);
 	}
 }

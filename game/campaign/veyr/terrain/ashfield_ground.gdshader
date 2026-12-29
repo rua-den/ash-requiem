@@ -1,66 +1,60 @@
-
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://game/campaign/veyr/terrain/fractured_basalt.gdshaderinc"
 
-uniform vec4 lane_color : source_color = vec4(0.40, 0.37, 0.33, 1.0);
-uniform vec4 shoulder_color : source_color = vec4(0.30, 0.29, 0.28, 1.0);
-uniform vec4 buried_stone : source_color = vec4(0.42, 0.39, 0.35, 1.0);
-varying vec3 at;
+uniform vec4 lane_color : source_color = vec4(0.40, 0.32, 0.25, 1.0);
+uniform vec4 shoulder_color : source_color = vec4(0.21, 0.19, 0.19, 1.0);
+uniform vec4 buried_stone : source_color = vec4(0.24, 0.23, 0.23, 1.0);
+varying vec3 world_at;
 varying vec3 normal_world;
 
-float hash_cell(vec2 cell) {
-	return fract(sin(dot(cell, vec2(53.193, 127.111))) * 3129.238);
-}
-
-float drift(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
-	return mix(mix(hash_cell(cell), hash_cell(cell + vec2(1.0, 0.0)), f.x),
-		mix(hash_cell(cell + vec2(0.0, 1.0)), hash_cell(cell + vec2(1.0, 1.0)), f.x), f.y);
-}
-
 void vertex() {
-	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	normal_world = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
-	vec2 p = at.xz;
-	float cloud = drift(p * 0.38);
-	float ash_ripple = drift(p * vec2(2.2, 0.73));
-	float grain = hash_cell(floor(p * 34.0));
-	float lane = 1.0 - smoothstep(3.6, 7.0, abs(p.x + 0.65 * (cloud - 0.5)));
-	vec3 ash = mix(shoulder_color.rgb, lane_color.rgb, lane);
-	ash *= 0.72 + 0.40 * cloud + 0.14 * ash_ripple + 0.055 * grain;
-	// Wind and cart traffic expose irregular seams of bedrock under the roadbed.
-	float chipped = drift(p * 1.21 + vec2(2.0, ash_ripple * 0.6));
-	float cut = smoothstep(0.40, 0.61, 0.56 * cloud + 0.44 * chipped);
-	float shoulder_rock = (1.0 - lane * 0.67) * cut;
-	float grit = drift(p * vec2(5.4, 3.7) + vec2(ash_ripple, 0.0));
-	vec2 plate = basalt_fracture(p * vec2(0.77, 0.56) + vec2(chipped, ash_ripple) * 0.17 + vec2(grit, chipped) * 0.08);
-	vec2 fractures = basalt_chips(plate);
-	vec3 stone_color = buried_stone.rgb * (0.61 + 0.33 * plate.y + 0.21 * grit
-		- 0.38 * fractures.x + 0.23 * fractures.y);
-	ash = mix(ash, stone_color, shoulder_rock * 0.96);
-	ash *= 0.88 + 0.19 * grit;
-	// Two interrupted cart ruts sit under the loose ash. Worn edges feather into the road.
-	float rut_center = sin(p.y * 0.14) * 0.37 + (cloud - 0.5) * 0.46 + 1.72;
-	float rut_dist = abs(abs(p.x - rut_center) - 0.83);
-	float rut = smoothstep(0.22, 0.70, drift(vec2(18.7, p.y * 0.32)));
-	ash *= 1.0 - (1.0 - smoothstep(0.054, 0.24, rut_dist)) * rut * 0.15;
-	ash += shoulder_color.rgb * (1.0 - smoothstep(0.06, 0.13, abs(rut_dist - 0.27))) * rut * 0.083;
-	// Edge soot and pale flakes keep the live lane visually quiet.
-	float scorch = smoothstep(0.47, 0.86, cloud + ash_ripple * 0.19) * (1.0 - lane * 0.79);
-	ash *= 1.0 - 0.66 * scorch;
-	float ash_patch = smoothstep(0.51, 0.79, drift(p * 0.83) * 0.67 + cloud * 0.33);
-	ash = mix(ash, ash * vec3(1.22, 1.07, 0.99), ash_patch * (0.95 - 0.71 * lane));
-	float fleck = smoothstep(0.974, 1.0, grain) * smoothstep(0.38, 0.85, ash_ripple);
-	ash += vec3(0.091, 0.067, 0.049) * fleck * (1.0 - lane * 0.44);
-	float pool = 1.0 - smoothstep(1.5, 7.5, abs(p.x - 0.7 - 0.45 * sin(p.y * 0.23)));
-	ash *= mix(vec3(0.79, 0.83, 0.94), vec3(1.08, 1.02, 0.96), pool);
-	ALBEDO = ash * mix(0.45, 1.0, smoothstep(0.10, 0.75, abs(normal_world.y)));
+	vec2 p = world_at.xz;
+	float drift = basalt_weather(p * vec2(0.57, 0.39));
+	float scatter = basalt_weather(p * vec2(2.53, 1.87));
+	float fines = basalt_weather(p * vec2(22.1, 16.9));
+	float wander = 0.43 * sin(p.y * 0.32) - 0.27 * sin(p.y * 0.71);
+	float track_x = UV.x - wander;
+	float lane_width = 3.05 + (drift - 0.5) * 1.89 + (scatter - 0.5) * 0.74;
+	float lane = 1.0 - smoothstep(lane_width - 0.67, lane_width + 0.82, abs(track_x));
+	float silt = smoothstep(0.29, 0.76, scatter * 0.58 + drift * 0.42);
+
+	vec2 seams = basalt_strata(p + vec2(drift, scatter) * 0.27);
+	vec2 plate = basalt_fracture(seams * vec2(1.12, 0.69));
+	vec2 broken = basalt_chips(plate);
+	vec3 stone = buried_stone.rgb * (0.63 + plate.y * 0.27 + scatter * 0.19);
+	stone *= 1.0 - broken.x * 0.35 + broken.y * 0.20;
+	vec3 dirt = mix(shoulder_color.rgb, lane_color.rgb, lane);
+	dirt *= 0.70 + 0.39 * silt + 0.17 * fines;
+	float scoured = smoothstep(0.59, 0.81, 0.48 * plate.y + drift * 0.39 + scatter * 0.22);
+	float ledges = clamp((1.0 - lane) * (0.30 + 0.62 * silt) + 0.54 * scoured, 0.0, 1.0);
+	vec3 color = mix(dirt, stone, ledges);
+
+	// Cart traffic follows the camber. Thin parallel scratches open into
+	// shoulder fans as the ash thins, with the lighter side on the rut berm.
+	float swept = basalt_weather(vec2(12.4, p.y * 0.59));
+	float furrow = abs(abs(track_x + 0.48) - (0.95 + 0.13 * drift));
+	float rut = (1.0 - smoothstep(0.042, 0.24, furrow)) * (0.24 + 0.76 * smoothstep(0.30, 0.69, swept + (scatter - 0.5) * 0.43));
+	float berm = (1.0 - smoothstep(0.041, 0.105, abs(furrow - 0.23))) * swept;
+	float scrape = basalt_weather(vec2(track_x * 16.8, p.y * 1.58));
+	color *= 1.0 - rut * (0.22 + 0.16 * scrape) + berm * 0.082;
+
+	vec3 gravel = basalt_gravel(seams * vec2(3.7, 5.2));
+	vec3 chips = basalt_gravel(p * vec2(10.1, 8.9) + 0.37);
+	float gravel_cover = gravel.x * mix(0.72, 0.28, lane) * (0.41 + 0.59 * scatter);
+	vec3 chip_color = buried_stone.rgb * (0.72 + gravel.z * 0.43 + gravel.y * 0.38);
+	color = mix(color, chip_color, gravel_cover);
+	color = mix(color, dirt * (0.74 + chips.y * 0.58), chips.x * 0.29);
+	ALBEDO = color * mix(0.40, 1.0, smoothstep(0.1, 0.75, abs(normal_world.y)));
 	ROUGHNESS = 0.95;
-	SPECULAR = 0.12;
+	SPECULAR = 0.14;
+	float height = fines * 0.0007 + gravel_cover * 0.004 + chips.x * 0.0008
+		- rut * 0.006 - ledges * broken.x * 0.004;
+	NORMAL = basalt_relief(VERTEX, NORMAL, height);
 }
