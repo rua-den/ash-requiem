@@ -68,6 +68,8 @@ void fragment() {
 		float split = cracks.x * (0.19 + 0.81 * smoothstep(0.23, 0.78, shale * 0.57 + streak * 0.43));
 		float lip = cracks.y * (0.48 + 0.52 * streak);
 		float crust = shelf;
+		float clinker = 0.0;
+		float clinker_face = 0.0;
 		if (weir_deck) {
 			// Pale bedding stones fracture under rough iron repairs and mineral wash.
 			float apron = 1.0 - smoothstep(0.19, 1.08, broken_edge);
@@ -93,16 +95,23 @@ void fragment() {
 			rock = mix(vec3(0.179, 0.153, 0.153), vec3(0.341, 0.294, 0.257), plate.y);
 			split *= 0.09 + 0.84 * crust;
 			lip *= 0.17 + 0.88 * crust;
+			// Loose slag and charcoal collect in pockets against the court's outer bank.
+			vec3 fragments = basalt_gravel(bands * vec2(2.3, 3.3) + 27.6);
+			float pockets = smoothstep(0.34, 0.69, streak * 0.52 + shale * 0.48 + shore * 0.16);
+			clinker = fragments.x * (shore * pockets) * smoothstep(0.17, 0.66, fragments.z);
+			clinker_face = fragments.y;
 		} else {
 			road = mix(road, vec3(0.137, 0.064, 0.035), oxide * iron_oxide);
 		}
 		vec3 color = mix(road, rock, crust);
 		color *= 0.81 + 0.17 * shale + 0.18 * grains - 0.49 * split + 0.31 * lip;
 		vec3 flakes = mix(rock * 0.73, mix(road, rock, 0.37) * 1.27, gravel.y);
-		ALBEDO = mix(color, flakes, gravel.x * (0.37 + 0.43 * crust));
+		color = mix(color, flakes, gravel.x * (0.37 + 0.43 * crust));
+		vec3 charcoal = mix(vec3(0.085, 0.069, 0.066), vec3(0.158, 0.129, 0.112), clinker_face);
+		ALBEDO = mix(color, charcoal, clinker * 0.92);
 		ROUGHNESS = mix(0.94, 0.69, (1.0 - oxide) * crust);
 		SPECULAR = 0.24;
-		float height = grains * 0.0016 + gravel.x * 0.0024 - split * 0.008 + lip * 0.0014;
+		float height = grains * 0.0016 + gravel.x * 0.0024 + clinker * 0.008 - split * 0.008 + lip * 0.0014;
 		NORMAL = basalt_relief(VERTEX, NORMAL, height);
 	}
 }

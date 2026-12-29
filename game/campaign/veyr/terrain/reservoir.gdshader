@@ -22,7 +22,18 @@ float tailwater(vec2 position, vec2 outlet, float phase) {
 	float wave = sin(reach * 16.4 + turn * 2.0 - TIME * 5.5 + sin(delta.y * 4.3 + phase) * 1.1);
 	float shred = basalt_weather(position * vec2(6.7, 4.8) + vec2(-TIME * 0.59, 0.0));
 	float ripple = smoothstep(0.52, 0.88, wave * 0.68 + shred * 0.41);
-	return ripple * (1.0 - smoothstep(0.24, 2.40, reach)) * smoothstep(-0.64, 0.31, delta.x);
+	float impact = ripple * (1.0 - smoothstep(0.24, 1.43, reach)) * smoothstep(-0.64, 0.31, delta.x);
+
+	// Return flow curls into the race along the upstream edge of the falling sheet.
+	vec2 return_flow = (delta - vec2(0.22, 0.87)) * vec2(0.72, 0.55);
+	float radius = length(return_flow);
+	float angle = atan(return_flow.y, return_flow.x + 0.00001);
+	float twist = angle + radius * 4.1 + phase;
+	float crest = abs(sin(radius * 9.4 - twist + TIME * 1.23 + (shred - 0.5) * 0.44));
+	float arc = (1.0 - smoothstep(0.12, 0.30, crest)) * smoothstep(-0.28, 0.78, sin(twist + TIME * 0.67));
+	float froth = arc * smoothstep(0.13, 0.39, radius) * (1.0 - smoothstep(0.92, 1.86, radius));
+	froth *= (0.46 + 0.54 * shred) * smoothstep(-1.42, -0.43, delta.x);
+	return max(impact, froth * 0.83);
 }
 
 void fragment() {
