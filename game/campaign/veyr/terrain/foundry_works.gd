@@ -1,5 +1,6 @@
 extends RefCounted
 ## Casting station and retaining works around the two foundry fights.
+const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MASONRY := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const FLOOR := preload("res://game/campaign/veyr/terrain/foundry_floor.gdshader")
@@ -36,14 +37,24 @@ static func dress(geometry: Node3D) -> void:
 
 
 static func _deck(parent: Node3D) -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(16.0, 51.2)
+	var plane := SurfaceTool.new()
+	plane.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(1, Sections.FORGE.size()):
+		var a: Vector4 = Sections.FORGE[i - 1]
+		var b: Vector4 = Sections.FORGE[i]
+		var al := Vector3(a.x - a.w * 0.5, a.y, a.z)
+		var ar := Vector3(a.x + a.w * 0.5, a.y, a.z)
+		var bl := Vector3(b.x - b.w * 0.5, b.y, b.z)
+		var br := Vector3(b.x + b.w * 0.5, b.y, b.z)
+		for v: Vector3 in [al, bl, br, al, br, ar]:
+			plane.add_vertex(v + Vector3.UP * 0.007)
+	plane.generate_normals()
 	var material := ShaderMaterial.new()
 	material.shader = FLOOR
+	material.set_shader_parameter("hammer_center_x", Sections.sample(Sections.FORGE, -16).x)
 	var surface := MeshInstance3D.new()
 	surface.name = "FoundryDeckFinish"
-	surface.position = Vector3(0, 8.007, -13.6)
-	surface.mesh = plane
+	surface.mesh = plane.commit()
 	surface.material_override = material
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(surface)

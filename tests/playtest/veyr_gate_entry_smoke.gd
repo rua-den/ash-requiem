@@ -11,6 +11,7 @@ func _run() -> void:
 	VeyrChapter.save_path = "user://veyr_gate_entry_%d.cfg" % OS.get_process_id()
 	_check(VeyrChapter.replay() and VeyrChapter.run.complete_opening(), "Fresh run")
 	await _arrive()
+	await _look_through_closed_grille()
 	await j.approach()
 	await j.branch("A")
 	await j.section(["04a", "04b"])
@@ -24,6 +25,21 @@ func _run() -> void:
 	DirAccess.remove_absolute(VeyrChapter.save_path)
 	IsolatedUserConfig.end()
 	_finish("VEYR_GATE_ENTRY_SMOKE")
+
+## Fixed V3 viewpoint, just north of the locked bridge. Keep the invisible
+## blocking box out of the optical query, not out of the physics world.
+func _look_through_closed_grille() -> void:
+	await j.at("bridge_gate", Vector3.FORWARD * 0.5)
+	var rig: AshCombatCamera = j.arena.camera_rig
+	var snap: Dictionary = rig.get_camera_snapshot()
+	var raw := PhysicsRayQueryParameters3D.create(snap.focus, snap.position, AshCombatCamera.WORLD_MASK)
+	var hit: Dictionary = rig.get_world_3d().direct_space_state.intersect_ray(raw)
+	var grille: StaticBody3D = j.route.passages.get_node("bridge_gate")
+	_check(snap.pose_valid and is_equal_approx(snap.actual_boom, AshCombatCamera.NOMINAL_BOOM), "V3 camera retains the entire deck")
+	_check(grille.visible and grille.collision_layer == 1 and hit.get("collider") == grille, "closed V3 grille remains physically blocking")
+	print("V3 closed grille boom=", snap.actual_boom, " raw_ray_hits_grille=", hit.get("collider") == grille)
+	await j.at("CP0")
+
 
 func _arrive() -> void:
 	change_scene_to_file(VeyrChapter.MAP_ONE_SCENE)

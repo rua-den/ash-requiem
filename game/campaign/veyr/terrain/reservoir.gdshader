@@ -5,6 +5,7 @@ uniform vec3 deep_water : source_color = vec3(0.086, 0.147, 0.174);
 uniform vec3 reflected_sky : source_color = vec3(0.22, 0.31, 0.32);
 uniform vec3 lap_tint : source_color = vec3(0.32, 0.42, 0.41);
 
+uniform vec4 canal_stations[10]; // centre x, height, station z and width from section_paths.gd
 varying vec2 position_xz;
 
 void vertex() {
@@ -22,7 +23,18 @@ void fragment() {
 	float sheen = smoothstep(0.45, 0.97, ruffle) * smoothstep(0.03, 0.78, drift + stream * 0.36);
 
 	// The aqueduct deck's submerged margin and broken reflection soften into deep water.
-	float bank_distance = abs(abs(water.x + 16.0) - 4.3);
+	vec2 cross_section = vec2(-16.0, 8.6);
+	if (water.x < -8.0 && water.y > -77.0 && water.y < -36.0) {
+		for (int i = 1; i < 10; i++) {
+			vec4 north = canal_stations[i];
+			if (water.y >= north.z) {
+				vec4 south = canal_stations[i - 1];
+				cross_section = mix(south.xw, north.xw, (water.y - south.z) / (north.z - south.z));
+				break;
+			}
+		}
+	}
+	float bank_distance = abs(abs(water.x - cross_section.x) - 0.5 * cross_section.y);
 	float near_aqueduct = smoothstep(-89.5, -87.0, water.y) * (1.0 - smoothstep(-44.0, -41.0, water.y));
 	float bank_shadow = near_aqueduct * exp(-bank_distance * (0.92 + 0.14 * bend));
 	float broken_lap = smoothstep(0.22, 0.67, stream * 0.52 + ruffle * 0.27 + drift * 0.21);

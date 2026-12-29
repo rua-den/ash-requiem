@@ -14,14 +14,14 @@ const ENEMIES: Array[PackedScene] = [preload("res://game/enemy/grunt.tscn"), pre
 ## name: [Kane x, Kane z, deck, enemy offsets from Kane]
 const SHOTS := {
 	"gate": [0.0, 1.5, "FarGate", [Vector2(1.0, -5.0)]],
-	"stair": [0.0, -10.5, "Stair", [Vector2(0.5, -3.0)]],
-	"street_a": [0.0, -20.5, "StreetA", [Vector2(-2.5, -2.0), Vector2(2.5, -2.5), Vector2(0.5, -5.0)]],
-	"street_b": [0.5, -32.0, "StreetB", [Vector2(-0.5, -4.5), Vector2(-3.5, -1.0), Vector2(2.8, -1.5)]],
-	"landing": [1.0, -46.0, "Landing", [Vector2(4.0, -3.0)]],
-	"well": [-10.5, -46.5, "WellYard", [Vector2(-1.5, -2.5), Vector2(-3.0, 2.0)]],
+	"stair": [1.3, -10.5, "Stair", [Vector2(0.5, -3.0)]],
+	"street_a": [6.5, -20.0, "StreetA", [Vector2(-2.5, -2.0), Vector2(2.5, -2.5), Vector2(0.5, -5.0)]],
+	"street_b": [-4.5, -34.5, "StreetB", [Vector2(-0.5, -4.5), Vector2(-3.5, -1.0), Vector2(2.8, -1.5)]],
+	"landing": [1.0, -45.7, "Landing", [Vector2(4.0, -3.0)]],
+	"well": [-14.5, -55.5, "WellYard", [Vector2(-1.5, -2.5), Vector2(-3.0, 2.0)]],
 	"bridge": [8.0, -57.0, "Bridge", [Vector2(-2.5, -2.0), Vector2(2.5, -3.0), Vector2(0.0, -4.5)]],
-	"lower_a": [9.0, -70.0, "LowerA", [Vector2(-2.5, -1.5), Vector2(0.0, -3.5), Vector2(3.5, -2.0)]],
-	"lower_b": [4.0, -81.5, "LowerB", [Vector2(-3.5, -1.0), Vector2(0.0, -3.5), Vector2(3.5, -1.0)]],
+	"lower_a": [11.5, -71.5, "LowerA", [Vector2(-2.5, -1.5), Vector2(0.0, -3.5), Vector2(3.5, -2.0)]],
+	"lower_b": [6.2, -81.5, "LowerB", [Vector2(-3.5, -1.0), Vector2(0.0, -3.5), Vector2(3.5, -1.0)]],
 	"court": [2.0, -96.5, "BellCourt", [Vector2(0.0, -4.0), Vector2(-5.0, -1.0), Vector2(5.0, -2.0)]],
 	"court_north": [1.0, -105.0, "BellCourt", [Vector2(2.0, -3.0), Vector2(-3.0, -1.0)]],
 }
@@ -178,7 +178,7 @@ func _run() -> void:
 		var spec: Array = SHOTS[file]
 		var y := 0.0
 		for deck: Dictionary in _layout.decks:
-			if deck.name == spec[2]:
+			if deck.site == spec[2] and spec[1] <= deck.z0 and spec[1] >= deck.z1:
 				y = lerpf(deck.y0, deck.y1, (deck.z0 - spec[1]) / (deck.z0 - deck.z1))
 		var kane := Vector3(spec[0], y, spec[1])
 		await _place(kane, spec[3])

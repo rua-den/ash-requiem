@@ -49,6 +49,8 @@ var _fx: Node3D
 var _pose := &"idle"
 var _pose_age := 0.0
 var _trail: Array[Vector3] = []
+var _detour := Vector3.INF
+var _trail_scan := -1
 var _arrows: Array[Dictionary] = []
 var _ring_track: MeshInstance3D
 var _ring_fill: MeshInstance3D
@@ -186,6 +188,8 @@ func clear() -> void:
 	_thread_left = 0.0
 	_ring_flash = 0.0
 	_trail.clear()
+	_detour = Vector3.INF
+	_trail_scan = -1
 	_set_pose(&"idle")
 	_return_to_kane()
 	_present(0.0)
@@ -426,16 +430,66 @@ func _follow(motor: Node3D, delta: float) -> void:
 		return
 	var fast := distance > 1.8
 	var speed: float = TUNING.run_speed_mps if fast else TUNING.walk_speed_mps
-	var next := global_position + Vector3(to.x, 0.0, to.z).normalized() * minf(speed * delta, distance)
-	var ground := _floor_under(next, global_position.y, 0.6)
-	if not is_finite(ground):
-		# Off the straight way (a gap, a drop, a stair): go where Kane went.
-		var via := _trail_point(feet)
-		next = global_position.move_toward(via, speed * delta)
-		ground = next.y
+	var step := speed * delta
+	if _detour.is_finite() and _flat(_detour - global_position) < 0.18:
+		_detour = Vector3.INF
+	var next := _ground_step(_detour if _detour.is_finite() else goal, step)
+	if not next.is_finite():
+		# A safe destination is not enough: its chord across a turn can cut the
+		# abyss. Remember a reachable breadcrumb; bound fallback to three probes
+		# of at most 6 m apiece per tick and continue the scan next tick if needed.
+		_detour = Vector3.INF
+		if _trail_scan < 0 or _trail_scan >= _trail.size():
+			_trail_scan = _trail.size() - 1
+		var checks := 0
+		while _trail_scan >= 0 and checks < 3:
+			var via: Vector3 = _trail[_trail_scan]
+			_trail_scan -= 1
+			var gap := _flat(via - global_position)
+			if gap < 0.25 or gap > 6.0:
+				continue
+			checks += 1
+			if not _clear_ground_to(via, gap):
+				continue
+			next = _ground_step(via, step)
+			if next.is_finite():
+				_detour = via
+				_trail_scan = -1
+				break
+	if not next.is_finite():
+		_set_pose(&"idle")
+		return
 	_face_at(next, delta * 14.0)
-	global_position = Vector3(next.x, ground, next.z)
+	global_position = next
 	_set_pose(&"run" if fast else &"walk")
+
+## Probe from above the 0.9 m parapets/well; starting inside one can hit the
+## floor below and place a follower through a solid even when Y looks correct.
+func _walking_floor(at: Vector3, near_y: float) -> float:
+	var y := _floor_under(at, near_y, 1.05)
+	return y if is_finite(y) and absf(y - near_y) <= 0.6 else INF
+
+## A step owns a measured floor height, never the interpolated Y between endpoints.
+func _ground_step(goal: Vector3, limit: float) -> Vector3:
+	var flat := Vector3(goal.x, global_position.y, goal.z)
+	var next := global_position.move_toward(flat, limit)
+	var floor_y := _walking_floor(next, global_position.y)
+	if not is_finite(floor_y):
+		return Vector3.INF
+	next.y = floor_y
+	return Vector3.INF if _wall_between(global_position, next) else next
+
+func _clear_ground_to(goal: Vector3, distance: float) -> bool:
+	if _wall_between(global_position, goal):
+		return false
+	var y := global_position.y
+	var count := ceili(distance / 0.4)
+	for i: int in range(1, count + 1):
+		var at := global_position.lerp(goal, float(i) / count)
+		y = _walking_floor(at, y)
+		if not is_finite(y):
+			return false
+	return absf(y - goal.y) < 0.4
 
 ## The newest point of his path that is a follow distance behind him, or the next one toward it.
 func _trail_point(feet: Vector3) -> Vector3:
@@ -452,7 +506,7 @@ func _stand_spot(motor: Node3D, feet: Vector3) -> Vector3:
 	var best_cost := INF
 	for degrees: float in [105.0, -105.0, 140.0, -140.0, 175.0]:
 		var spot := feet + toward.rotated(Vector3.UP, deg_to_rad(degrees)) * TUNING.follow_distance_m
-		var ground := _floor_under(spot, feet.y, 0.6)
+		var ground := _walking_floor(spot, feet.y)
 		if not is_finite(ground) or _wall_between(feet, spot):
 			continue
 		spot.y = ground
@@ -472,8 +526,13 @@ func _return_to_kane() -> void:
 	if motor == null:
 		return
 	var feet := motor.global_position + Vector3.DOWN * AshPlayerAerial.STAND_HEIGHT
-	global_position = feet
-	global_position = _stand_spot(motor, feet)
+	var landing := _stand_spot(motor, feet)
+	var ground := _walking_floor(landing, feet.y)
+	if not is_finite(ground):
+		return
+	global_position = Vector3(landing.x, ground, landing.z)
+	_detour = Vector3.INF
+	_trail_scan = -1
 	reset_physics_interpolation()
 
 func _face_at(at: Vector3, weight: float) -> void:

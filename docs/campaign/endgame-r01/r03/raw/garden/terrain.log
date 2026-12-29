@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+map 3 edge samples=322 moves=5152
+map 3 took 8.628 s
+map 4 edge samples=928 moves=14848
+map 4 took 67.666 s
+fountain alone edge samples=125 moves=2000
+fountain alone took 3.097 s
+garden_terrain_smoke checks=859 failures=0 []

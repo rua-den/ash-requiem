@@ -87,6 +87,16 @@ func _enter(id: String) -> void:
 	_go(_point(id) + Vector3(0.0, 0.0, -1.0))
 	await _wait(4)
 	_check(_run_now.active_group == id, id + " starts on entry (active '%s')" % _run_now.active_group)
+	# The fight core is an inscribed AABB, not necessarily as wide as its exit.
+	# A closed fight bar must instead cover the whole actual mouth at both flanks.
+	for door: StaticBody3D in _route.field.doors():
+		var span: Vector3 = _route.layout.fight_section(id, door.position.z)
+		var space: PhysicsDirectSpaceState3D = door.get_world_3d().direct_space_state
+		for x: float in [span.x + 0.55, (span.x + span.y) * 0.5, span.y - 0.55]:
+			var cross := Vector3(x, span.z + 2.0, door.position.z)
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(
+				cross + Vector3.BACK * 0.28, cross + Vector3.FORWARD * 0.28, 1))
+			_check(hit.get("collider") == door, "%s fight bar closes actual mouth at x=%.2f" % [id, x])
 
 func _strike(enemy: Node) -> void:
 	enemy.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})

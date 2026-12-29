@@ -149,7 +149,10 @@ func _in_lane(id: String, backwards: bool, foot: Vector3) -> bool:
 		return false
 	if id == "K":
 		return absf(offset.z) <= 5.0
-	var width := 5.0 if id.left(1) in ["A", "B"] else 11.0
+	if id.left(1) in ["A", "B"]:
+		var section: Vector4 = _layout.branch_section(id, foot.z)
+		return absf(foot.x - section.x) <= 0.5 * section.w and absf(foot.y - section.y) <= 3.2
+	var width := 11.0
 	if id == "04a":
 		width = 20.0
 	return absf(offset.x) <= width
@@ -188,7 +191,12 @@ func _guard_far_edge(id: String, backwards: bool) -> void:
 	if id in ["K", "06"]:
 		return
 	var at: Vector3 = _layout.point(id if backwards else id + "_reverse")
-	var width := 9.0 if id.left(1) in ["A", "B"] else 18.0
+	var width := 18.0
+	if id.left(1) in ["A", "B"]:
+		var section: Vector4 = _layout.branch_section(id, at.z)
+		width = section.w
+		at.x = section.x
+		at.y = section.y
 	if id in ["02b", "04a"]:
 		width = 42.0
 	if id == "02b":
@@ -231,7 +239,8 @@ func _advance_batch() -> void:
 	var at: Vector3 = _layout.point(actor.id)
 	if _reverse:
 		# Reflect the authored order so the back line does not ambush Kane on entry.
-		at.z = _layout.point(group).z + _layout.point(group + "_reverse").z - at.z
+		var reflected_z: float = _layout.point(group).z + _layout.point(group + "_reverse").z - at.z
+		at = _layout.encounter_spawn(actor.id, reflected_z)
 	var body: Node3D = _arena._spawn_grunt(_scene[scene_key(group, actor.kind)], at)
 	if body == null or not _run.register_spawn(actor.id, _run.active_attempt):
 		error = "Unregistered campaign spawn " + actor.id

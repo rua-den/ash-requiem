@@ -1,0 +1,5 @@
+PASS  garden_art_smoke           exit=0    script_errors=0     6.4s
+PASS  garden_route_smoke         exit=0    script_errors=0    16.2s
+PASS  garden_teach_smoke         exit=0    script_errors=0    14.6s
+
+3/3 passed  (jobs=1, wall 37s)

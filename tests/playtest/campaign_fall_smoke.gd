@@ -3,11 +3,9 @@ extends SmokeBase
 ## dodges and walks into every logged edge with real input, then forces falls to
 ## prove one fall costs one recovery and the safe spot stays on real deck.
 
-const DECK_Y := {"weir": 8.0, "aqueduct": -2.0, "court": 5.0}
+const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 ## [label, start (deck height) , outward direction, deck edge coordinate]
 const EDGES := [
-	["weir east, z=-58", Vector3(19.3, 8, -58), Vector3.RIGHT, 20.3],
-	["aqueduct east, z=-48", Vector3(-12.7, -2, -48), Vector3.RIGHT, -11.7],
 	["court west, z=-136.5", Vector3(-8, 5, -136.5), Vector3.LEFT, -9.0],
 	["court east, z=-124.7", Vector3(8, 5, -124.7), Vector3.RIGHT, 9.0],
 	["court south, x=5", Vector3(5, 5, -103), Vector3.BACK, -102.0],
@@ -31,6 +29,13 @@ func _run() -> void:
 	_motor = _arena.player.get_node("Motor")
 	# Encounters, gates and waves stay asleep; the fall recovery still runs.
 	_arena.finished = true
+	# R03 moved these two edges: prove the retired aqueduct stand and edge
+	# are gaps in the real collider, then exercise the corresponding new rails.
+	for old_x: float in [-12.7, -11.7]:
+		var old := Vector3(old_x, -1.5, -48)
+		_check(_deck_ray(old, 1.5, 2.5).is_empty(), "Retired aqueduct x=%.1f is real void" % old_x)
+	await _push_branch_edge("weir east, z=-58", Sections.WEIR, -58.0)
+	await _push_branch_edge("aqueduct east, z=-48", Sections.CANAL, -48.0)
 	for edge: Array in EDGES:
 		await _push_edge(edge)
 	await _forced_fall(Vector3(-8, 5, -136.5), Vector3.LEFT, Vector3(-10.5, 3.2, -136.5), "deck beside the rail")
@@ -69,15 +74,34 @@ func _place(feet: Vector3) -> void:
 func _outward(edge: Vector3) -> float:
 	return _motor.global_position.dot(edge)
 
+func _deck_ray(at: Vector3, above: float, below: float) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * above, at - Vector3.UP * below, 1, [_motor.get_rid()])
+	return _motor.get_world_3d().direct_space_state.intersect_ray(query)
+
+
+func _push_branch_edge(label: String, profile: Array[Vector4], z: float) -> void:
+	var row: Vector4 = Sections.sample(profile, z)
+	var limit: float = row.x + row.w * 0.5
+	var start := Vector3(limit - 1.0, row.y, z)
+	var hit: Dictionary = _deck_ray(start, 0.35, 0.35)
+	_check(not hit.is_empty() and absf((hit.get("position", Vector3.INF) as Vector3).y - start.y) < 0.05,
+		label + " one-metre inset is on the actual deck")
+	await _push_edge([label, start, Vector3.RIGHT, limit], profile)
+
+
 ## Walk, jump, dodge and a high follow-jump into one edge; none may cross it or fall.
-func _push_edge(edge: Array) -> void:
+## For curved rails measure the boundary at the motor's own z on every tick.
+func _push_edge(edge: Array, profile: Array[Vector4] = []) -> void:
 	var label: String = edge[0]
 	var direction: Vector3 = edge[2]
 	var limit: float = edge[3] * (direction.x + direction.z)
 	for move: String in ["walk", "jump", "dodge", "jump+dodge", "high jump"]:
 		await _place(edge[1])
+		if not profile.is_empty():
+			_check(_motor.is_on_floor(), label + ": " + move + " starts grounded on curved deck")
 		var falls: int = _arena.player_falls
 		var furthest := -INF
+		var within_profile: bool = true
 		_hold(direction, true)
 		for frame: int in range(120):
 			if move.begins_with("jump") and frame % 50 == 5:
@@ -94,12 +118,18 @@ func _push_edge(edge: Array) -> void:
 			# The camera is turned, so a held key can slide along the south wall into a route mouth.
 			var in_mouth: bool = direction == Vector3.BACK and absf(_motor.global_position.x) < 2.3
 			if _arena.player_falls == falls and not in_mouth:
-				furthest = maxf(furthest, _outward(direction))
+				var at: Vector3 = _motor.global_position
+				var boundary: float = limit
+				if not profile.is_empty():
+					within_profile = within_profile and at.z <= profile[0].z and at.z >= profile[-1].z
+					var row: Vector4 = Sections.sample(profile, at.z)
+					boundary = row.x + row.w * 0.5
+				furthest = maxf(furthest, _outward(direction) - boundary)
 		_hold(direction, false)
 		await _frames(40)
-		_check(_arena.player_falls == falls and furthest <= limit,
-			"%s: %s stays on the deck (falls %d, furthest %.2f, edge %.2f)"
-			% [label, move, _arena.player_falls - falls, furthest, limit])
+		_check(_arena.player_falls == falls and within_profile and furthest <= 0.0,
+			"%s: %s stays on the deck (falls %d, max signed edge offset %.2f, in profile %s)"
+			% [label, move, _arena.player_falls - falls, furthest, within_profile])
 
 func _forced_fall(stand: Vector3, direction: Vector3, outside: Vector3, label: String) -> void:
 	await _place(Vector3(-8, 5, -136.5))
@@ -156,7 +186,9 @@ func _rail_is_never_saved() -> void:
 
 ## A long descent close to a parapet must not read as a fall.
 func _ramp_along_the_rail() -> void:
-	await _place(Vector3(-19.7, 2.1, -37.5))
+	var start: Vector4 = Sections.sample(Sections.CANAL, -37.5)
+	await _place(Vector3(start.x - start.w * 0.5 + 0.6, start.y, start.z))
+	_check(_motor.is_on_floor(), "Aqueduct descent starts on its actual upper deck")
 	var falls: int = _arena.player_falls
 	_hold(Vector3.FORWARD, true)
 	for frame: int in range(200):
@@ -167,8 +199,14 @@ func _ramp_along_the_rail() -> void:
 		await physics_frame
 	_hold(Vector3.FORWARD, false)
 	await _frames(40)
-	_check(_arena.player_falls == falls and _motor.global_position.y < -0.9,
-		"Aqueduct ramp along the rail descends without a false recovery, at " + str(_motor.global_position))
+	var at: Vector3 = _motor.global_position
+	var end: Vector4 = Sections.sample(Sections.CANAL, at.z)
+	var feet: Vector3 = at - Vector3.UP * 0.9
+	var hit: Dictionary = _deck_ray(feet, 0.35, 0.35)
+	_check(_arena.player_falls == falls and _motor.is_on_floor()
+		and at.z <= -44.0 and at.z >= Sections.CANAL[-1].z
+		and start.y - end.y >= 3.5 and absf(feet.y - end.y) < 0.15
+		and not hit.is_empty(), "Aqueduct ramp along the rail descends without a false recovery, at " + str(at))
 
 func _sight_ignores_the_fence() -> void:
 	await _place(Vector3(-8, 5, -136.5))

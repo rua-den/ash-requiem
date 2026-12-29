@@ -106,7 +106,8 @@ func tick(foot: Vector3, delta: float) -> void:
 func holds(id: String, foot: Vector3) -> bool:
 	var floor_box: AABB = _layout.area(id)
 	var up: float = foot.y - AshPlayerAerial.STAND_HEIGHT - floor_box.position.y
-	return foot.x >= floor_box.position.x and foot.x <= floor_box.end.x and foot.z <= _layout.point(id).z \
+	var cross_section: Vector3 = _layout.fight_section(id, foot.z)
+	return foot.x >= cross_section.x and foot.x <= cross_section.y and foot.z <= _layout.point(id).z \
 		and foot.z >= floor_box.position.z and up > -HEIGHT_BELOW_M and up < HEIGHT_ABOVE_M
 
 func _check_entry(foot: Vector3) -> void:
@@ -273,15 +274,16 @@ func _drop_boss() -> void:
 ## Shut the way on, so a fight cannot be run past; the way back stays open, except into the boss room.
 func _close_doors(id: String) -> void:
 	var floor_box: AABB = _layout.area(id)
-	var center := floor_box.get_center()
+	var door_z := floor_box.end.z if Run.DATA.is_boss(id) else floor_box.position.z
+	var span: Vector3 = _layout.fight_section(id, door_z)
+	var center := Vector3((span.x + span.y) * 0.5, span.z, door_z)
 	if Run.DATA.is_boss(id):
-		var south := Vector3(center.x, floor_box.position.y, floor_box.end.z)
-		_add_door(id, south, floor_box.size.x, BOSS_DOOR_HEIGHT_M)
+		_add_door(id, center, span.y - span.x, BOSS_DOOR_HEIGHT_M)
 		return
 	if Run.DATA.groups[id].get("optional", false):
 		return  # a dead end: nothing lies beyond it
 	var east: float = TUNING.door_extra_east.get(id, 0.0)
-	_add_door(id, Vector3(center.x + east * 0.5, floor_box.position.y, floor_box.position.z), floor_box.size.x + east, DOOR_HEIGHT_M)
+	_add_door(id, Vector3(center.x + east * 0.5, floor_box.position.y, floor_box.position.z), span.y - span.x + east, DOOR_HEIGHT_M)
 
 func _add_door(id: String, at: Vector3, width: float, height: float) -> void:
 	var door: StaticBody3D = Bars.make(_layout, "FightDoor_" + id, at, width, height)

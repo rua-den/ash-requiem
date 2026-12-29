@@ -1,4 +1,4 @@
-extends "res://game/campaign/garden/terrain/garden_base.gd"
+extends "res://game/campaign/garden/terrain/terrace_strips.gd"
 ## The fountain court, the last room of map 4 and Kagari's arena. It builds alone (the court with a
 ## closed south side) or inside map 4, at the same positions either way.
 ##
@@ -29,7 +29,12 @@ func path(id: String) -> PackedVector3Array:
 
 
 func _court() -> void:
-	_deck("FountainCourt", -12, 12, COURT_SOUTH, COURT_FLOOR, -150, COURT_FLOOR, ROCK)
+	_terrace_strip("FountainCourt", [
+		Vector4(-126, -9.65, 9.55, 5), Vector4(-127.7, -9.85, 9.85, 5), Vector4(-130, -11.65, 10.3, 5),
+		Vector4(-132.7, -12.15, 10.9, 5), Vector4(-135.1, -10.85, 9.15, 5), Vector4(-137.1, -10.75, 10.25, 5),
+		Vector4(-140.1, -12.25, 12.25, 5), Vector4(-142.9, -12.05, 12.05, 5), Vector4(-145.4, -10, 9.5, 5),
+		Vector4(-147, -9.65, 9.8, 5), Vector4(-148.8, -10.6, 10.5, 5), Vector4(-150, -9.7, 8.9, 5),
+	], ROCK)
 	_group("09", "FountainCourt", Vector2(0, -130), [Vector2(0, -139.5)])
 	_mark("09_center", COURT_CENTER.x, COURT_CENTER.y, COURT_CENTER.z)
 	_mark("map_exit", 0, COURT_FLOOR, -146.5)

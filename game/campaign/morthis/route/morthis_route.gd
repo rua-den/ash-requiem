@@ -129,6 +129,7 @@ func start() -> void:
 	_spawn_companion(_point("kagari_start") if _has("kagari_start") else _arena.player.motor.global_position)
 	field = Field.new(_arena, layout, run)
 	field.still_query = _still_holds
+	field.gate_follower = companion
 	field.boss_down.connect(_on_boss_down)
 	field.boss_woken.connect(_on_boss_woken)
 	field.boss_dropped.connect(_end_knot)

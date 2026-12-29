@@ -27,7 +27,12 @@ func _run() -> void:
 	var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 	var outside_lane: bool = true
 	for vertex: Vector3 in vertices:
-		outside_lane = outside_lane and (absf(vertex.x) > 7.0 or vertex.z > 13.0)
+		if vertex.z >= -14.0 and vertex.z <= 13.0:
+			var section: Vector4 = Layout.Sections.sample(Layout.Sections.FIELD, vertex.z)
+			# The slumped rubble can undercut a lip; only rocks ABOVE deck could obstruct the player.
+			outside_lane = outside_lane and (absf(vertex.x - section.x) > section.w * 0.5 - 0.12 or vertex.y < section.y)
+		else:
+			outside_lane = outside_lane and (absf(vertex.x) > 7.0 or vertex.z > 13.0)
 	_check(outside_lane, "ruined architecture stays outside the combat span")
 	var line := ruins.get_node("AbandonedShieldLine")
 	_check(line.find_children("DentedShield*", "MeshInstance3D", true, false).size() == 4,

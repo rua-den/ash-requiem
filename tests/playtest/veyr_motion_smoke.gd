@@ -34,7 +34,7 @@ func _run() -> void:
 	_send_action(&"jump", false)
 	print("AQUEDUCT floor_origin=", y0, " jump_y=", jump_y, " local_separation=", jump_y-y0, " reported=", reported, " slams=", aerial.slams)
 	_check(jump_y-y0 > 0.35 and is_equal_approx(reported, jump_y-y0) and aerial.slams == 1, "Local-height Aqueduct slam")
-	var origin := Vector3(-16.0, -1.1, -56.0)
+	var origin: Vector3 = j.route.layout.point("A2") + Vector3.UP * 0.9
 	print("AQUEDUCT TRUE ISSEN origin=", origin, " destination=", arena.player._issen_destination("true", origin, 2.0, Vector3.FORWARD))
 	_check(arena.player._issen_destination("true", origin, 2.0, Vector3.FORWARD).z < -58.0, "True Issen passes the target")
 	await j.at("B2")

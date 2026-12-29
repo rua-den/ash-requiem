@@ -7,6 +7,7 @@ const StandIns := preload("res://tests/playtest/support/morthis_stubs/stand_ins.
 const Field := preload("res://game/campaign/morthis/route/morthis_field.gd")
 const MRun := preload("res://game/campaign/morthis/logic/run.gd")
 
+var _checked_boss_regroup := false
 var _arena: Node
 var _route: Variant
 var _mrun: MRun
@@ -108,6 +109,15 @@ func _kind(letter: String) -> Array:
 
 func _enter(id: String) -> void:
 	_go(_point(id) + Vector3(0.0, 0.0, -1.0))
+	if id == "10z":
+		_route.companion.global_position = _point(id) + Vector3.BACK * 2.0
+		await _wait(5)
+		_check(_mrun.active_group.is_empty() and _route.field.doors().is_empty(), "no premature boss/door while she is outside")
+		if not _checked_boss_regroup:
+			_checked_boss_regroup = true
+			_route.companion.global_position = _point(id) + Vector3.FORWARD
+		else:
+			await _wait(150) # frozen stand-in: the open-gate regroup cannot deadlock a retry
 	await _wait(8)
 	_check(_mrun.active_group == id, id + " starts on entry (active '%s')" % _mrun.active_group)
 

@@ -47,7 +47,8 @@ func _fresh() -> void:
 func _mat(color: Color, priority: int) -> StandardMaterial3D:
 	return AshGardenShape.material(color, priority)
 
-func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, longest: float, floor_area: Rect2) -> void:
+func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, longest: float, floor_area: Rect2,
+		rim := PackedVector2Array()) -> void:
 	_fresh()
 	_half = half
 	var look := AshGardenShape.LOOK
@@ -55,6 +56,12 @@ func show_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, long
 	for offset in [-spacing, 0.0, spacing]:
 		var from: Vector3 = origin + side * offset
 		var length := minf(longest, _to_edge(from, aim, floor_area))
+		if not rim.is_empty():
+			# Both outer rails of the damage strip stop at the same physical cliff as the lane mesh.
+			length = minf(_inside_length(from + side * half, aim, longest, rim),
+				_inside_length(from - side * half, aim, longest, rim))
+			if length < 0.01:
+				continue
 		_lanes.append([from, aim, length])
 		var fill_mat := _mat(Color(look.damage, look.warn_fill_alpha_from), 2)
 		var lane := AshGardenShape.lane(length, half, _mat(Color(look.damage, look.warn_fill_alpha_from), 1))
@@ -78,6 +85,18 @@ func _to_edge(from: Vector3, aim: Vector3, area: Rect2) -> float:
 		if absf(aim[axis]) > 0.001:
 			out = minf(out, ((area.end[flat] if aim[axis] > 0.0 else area.position[flat]) - from[axis]) / aim[axis])
 	return maxf(out, 0.5)
+
+func _inside_length(from: Vector3, aim: Vector3, distance_m: float, rim: PackedVector2Array) -> float:
+	var a := Vector2(from.x, from.z)
+	if not Geometry2D.is_point_in_polygon(a, rim):
+		return 0.0
+	var b := a + Vector2(aim.x, aim.z) * distance_m
+	var length := distance_m
+	for i: int in rim.size():
+		var hit: Variant = Geometry2D.segment_intersects_segment(a, b, rim[i], rim[(i + 1) % rim.size()])
+		if hit != null:
+			length = minf(length, a.distance_to(hit))
+	return length
 
 func show_ring(center: Vector3, radius: float) -> void:
 	_fresh()

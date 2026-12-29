@@ -1,8 +1,8 @@
-# Tiếp quản phiên sau
+# ASH REQUIEM · tình trạng bàn giao
 
-## Dot · R03 địa hình và hiệu năng
+## R03 · chuyển lại Codex
 
-[Đọc bàn giao R03](campaign/endgame-r01/DOT_R03_HANDOFF.md). Nền R02 tại 2e91e88. Chưa triển khai R03. Cập nhật main, đo nền, giữ camera và đối chiếu 15 góc concept.
+Đọc [CODEX_HANDOFF.md](campaign/endgame-r01/r03/CODEX_HANDOFF.md). Ba vùng đã tích hợp; Linux Godot 4.8 validator + 253/253 tại 473bc72. Visual owner HOLD, Morthis performance HOLD; chưa chạy bản Windows trên Windows. Không merge main trước khi chủ dự án duyệt.
 
 ## S27 · Veyr, Garden và Morthis R02 · 2e91e88
 

@@ -1,0 +1,54 @@
+[
+  {
+    "boss_tell": false,
+    "camera_zoom": 16.5,
+    "file": "0002751-well-fight.png",
+    "group": "W",
+    "id": "well-fight",
+    "player_xyz": [
+      -15.7042894363403,
+      0.901000380516052,
+      -56.8187484741211
+    ],
+    "tick": 2751
+  },
+  {
+    "boss_tell": false,
+    "camera_zoom": 16.5,
+    "file": "0004230-tower-ascent-124.png",
+    "group": "",
+    "id": "tower-ascent-124",
+    "player_xyz": [
+      7.3248987197876,
+      3.47731447219849,
+      -62.1461181640625
+    ],
+    "tick": 4230
+  },
+  {
+    "boss_tell": false,
+    "camera_zoom": 16.5,
+    "file": "0005299-lower-fight.png",
+    "group": "10f",
+    "id": "lower-fight",
+    "player_xyz": [
+      8.43630027770996,
+      5.10099506378174,
+      -81.6473159790039
+    ],
+    "tick": 5299
+  },
+  {
+    "boss_tell": true,
+    "camera_zoom": 16.5,
+    "file": "0006142-boss-telegraph.png",
+    "group": "10z",
+    "id": "boss-telegraph",
+    "player_xyz": [
+      5.55840873718262,
+      3.90099310874939,
+      -96.0826110839844
+    ],
+    "tick": 6142
+  }
+]

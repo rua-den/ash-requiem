@@ -5,6 +5,7 @@ extends SmokeBase
 const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
 const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
 const Base := preload("res://game/campaign/garden/terrain/garden_base.gd")
+const Garden := preload("res://game/campaign/garden/terrain/terrace_strips.gd")
 const Data := preload("res://game/campaign/garden/logic/encounter_data.tres")
 const PLAYER_SCENE := preload("res://game/player/player.tscn")
 const STEP := 1.0 / 60.0
@@ -19,6 +20,32 @@ const DODGE_TICKS := 18
 ## The higher of the two player jumps (the air follow-jump), taken from the ground with a running start.
 const JUMP_SPEED := 9.5
 const RUN_START := 8.0
+## 42 former edge samples retired when the inner shoulder of two slopes straightened.
+## Keep their exact locations from f70d736, including all six failing downhill slides.
+## Testing both footprints prevents a moved rail from making a failed trajectory disappear.
+const FORMER_SLOPE_EDGES: Array[Vector3] = [
+	Vector3(-15.982025, 3.182925, -26.457314), Vector3(-16.001013, 3.260649, -26.651623),
+	Vector3(-16.147232, 3.616199, -27.540497), Vector3(-16.186157, 3.684032, -27.710079),
+	Vector3(-16.3978, 4.025623, -28.564058), Vector3(-16.440268, 4.089502, -28.723757),
+	Vector3(-16.630085, 4.410341, -29.525852), Vector3(-16.666306, 4.480394, -29.700985),
+	Vector3(-16.789665, 4.7467, -30.366751), Vector3(-16.837349, 4.871161, -30.677904),
+	Vector3(-16.921801, 5.095394, -31.238485), Vector3(-16.968004, 5.220219, -31.550547),
+	Vector3(-17.038225, 5.436348, -32.09087), Vector3(-17.073696, 5.563381, -32.408451),
+	Vector3(-17.114079, 5.770116, -32.925289), Vector3(-17.128378, 5.899648, -33.249119),
+	Vector3(-17.120403, 6.073555, -33.683887), Vector3(-17.086666, 6.218146, -34.045364),
+	Vector3(-17.028477, 6.391936, -34.479839), Vector3(-16.967978, 6.53155, -34.828876),
+	Vector3(-16.89818, 6.740222, -35.350555), Vector3(-16.864443, 6.884813, -35.712032),
+	Vector3(6.267942, 0.127747, -75.319366), Vector3(6.297424, 0.20177, -75.504425),
+	Vector3(6.489072, 0.499686, -76.249214), Vector3(6.535475, 0.552994, -76.382484),
+	Vector3(6.835388, 0.900369, -77.250923), Vector3(6.881714, 0.954477, -77.386192),
+	Vector3(7.173607, 1.30195, -78.254875), Vector3(7.219647, 1.35784, -78.3946),
+	Vector3(7.50136, 1.702628, -79.256569), Vector3(7.547235, 1.759238, -79.398094),
+	Vector3(7.767211, 2.130093, -80.325233), Vector3(7.794631, 2.205032, -80.512581),
+	Vector3(7.720282, 2.629611, -81.574028), Vector3(7.676637, 2.691684, -81.72921),
+	Vector3(7.191915, 3.113773, -82.784431), Vector3(7.179259, 3.121951, -82.804878),
+	Vector3(6.573165, 3.513772, -83.784431), Vector3(6.560509, 3.521951, -83.804878),
+	Vector3(6.201532, 3.829611, -84.574028), Vector3(6.157887, 3.891684, -84.72921),
+]
 const BUILDS := {
 	"map 3": {"script": Layout, "map": 3, "paths": ["road", "ledge"]},
 	"map 4": {"script": Layout, "map": 4, "paths": ["approach", "U", "D", "shortcut", "court"]},
@@ -48,6 +75,7 @@ func _run() -> void:
 		await _frames(3)
 		_check_markers(label, build)
 		_check_gates(label)
+		_check_hollows(label)
 		for group: String in build.get("groups", Data.groups_on_map(build.map)):
 			_check(_layout.area(group).has_surface(), label + " has a fight floor for " + group)
 		_check_floors(label)
@@ -60,6 +88,27 @@ func _run() -> void:
 		_layout.queue_free()
 		await _frames(2)
 	_finish("garden_terrain_smoke")
+
+
+## A point just inside each new cut receives a ground hit; a point across the rim does
+## not. These are world-layer rays, not predicates which simply repeat the author data.
+func _check_hollows(label: String) -> void:
+	var cuts: Array = []
+	match label:
+		"map 3":
+			cuts = [["Gate07g", -117.0, 1]]
+		"map 4":
+			cuts = [["RootWestNeck", -49.0, 1], ["ChannelD2", -55.0, -1], ["Pool08c", -98.5, 1],
+				["FountainCourt", -135.1, 1]]
+	for cut: Array in cuts:
+		var sec: Vector3 = (_layout as Garden).section(cut[0], cut[1])
+		var side: float = cut[2]
+		var lip := Vector3(sec.x if side < 0 else sec.y, sec.z, cut[1])
+		var inside: Vector3 = lip - Vector3.RIGHT * side * 0.85
+		var outside: Vector3 = lip + Vector3.RIGHT * side * 0.85
+		_check(not _ray(inside + Vector3.UP * 0.3, inside - Vector3.UP * 0.3).is_empty()
+			and _ray(outside + Vector3.UP * 0.35, outside - Vector3.UP * 0.35).is_empty(),
+			label + " playable lip over real void: " + str(cut))
 
 
 func _required(map: int) -> Array[String]:
@@ -239,6 +288,8 @@ func _walk_to(target: Vector3, faults: Dictionary) -> bool:
 ## Samples every deck edge with nothing walkable beyond it, then jumps and dodges eight ways from each.
 func _check_edges(label: String, least: int) -> void:
 	var spots: Array[Vector3] = _edge_spots()
+	if label == "map 4":
+		spots.append_array(FORMER_SLOPE_EDGES)
 	_check(spots.size() > least, "%s has edge samples (%d)" % [label, spots.size()])
 	var escapes: Array[String] = []
 	var moves := 0
@@ -273,7 +324,11 @@ func _check_edges(label: String, least: int) -> void:
 ## Proves the test can see a fall: without the player wall the same jump leaves the deck.
 func _control(label: String) -> void:
 	var deck: Dictionary = _layout.decks[0]
-	var spot := Vector3(deck.x1 - 0.6, deck.y0, (deck.z0 + deck.z1) * 0.5)
+	var z: float = (deck.z0 + deck.z1) * 0.5
+	var sec := Vector3(deck.x0, deck.x1, deck.y0)
+	if _layout.has_method("section"):
+		sec = (_layout as Garden).section(deck.name, z)
+	var spot := Vector3(sec.y - 0.6, sec.z, z)
 	_motor.collision_mask &= ~Layout.PLAYER_FENCE_LAYER
 	await _place(spot)
 	_motor.velocity = Vector3.RIGHT * RUN_START
@@ -288,13 +343,17 @@ func _control(label: String) -> void:
 func _edge_spots() -> Array[Vector3]:
 	var spots: Array[Vector3] = []
 	for deck: Dictionary in _layout.decks:
-		# Corner to corner along each side, 0.5 m in from the edge.
-		var x0: float = deck.x0 + 0.5
-		var x1: float = deck.x1 - 0.5
-		var z0: float = deck.z0 - 0.5
-		var z1: float = deck.z1 + 0.5
-		for side: Array in [[Vector2(x0, z0), Vector2(x1, z0), Vector2(0, 1)], [Vector2(x0, z1), Vector2(x1, z1), Vector2(0, -1)],
-				[Vector2(x0, z0), Vector2(x0, z1), Vector2(-1, 0)], [Vector2(x1, z0), Vector2(x1, z1), Vector2(1, 0)]]:
+		# Sample the real ruled polygon, rather than the box around a concave route.
+		var sw := Vector2(deck.s.y, deck.z0)
+		var se := Vector2(deck.s.z, deck.z0)
+		var nw := Vector2(deck.n.y, deck.z1)
+		var ne := Vector2(deck.n.z, deck.z1)
+		for pair: Array in [[sw, se], [se, ne], [ne, nw], [nw, sw]]:
+			var a: Vector2 = pair[0]
+			var b: Vector2 = pair[1]
+			var axis: Vector2 = (b - a).normalized()
+			var outward := Vector2(-axis.y, axis.x)
+			var side: Array = [a + axis * 0.6 - outward * 0.56, b - axis * 0.6 - outward * 0.56, outward]
 			var count: int = ceili((side[0] as Vector2).distance_to(side[1]) / 2.0)
 			for part: int in count + 1:
 				var at: Vector2 = (side[0] as Vector2).lerp(side[1], float(part) / maxf(count, 1))
@@ -304,7 +363,7 @@ func _edge_spots() -> Array[Vector3]:
 				if not _ray(past + Vector3.UP * 0.6, past - Vector3.UP * 0.6).is_empty():
 					continue
 				var spot := Vector3(at.x, y, at.y)
-				if not _blocked(spot):
+				if not _ray(spot + Vector3.UP * 0.3, spot - Vector3.UP * 0.3).is_empty() and not _blocked(spot):
 					spots.append(spot)
 	return spots
 
@@ -314,11 +373,15 @@ func _check_props_low(label: String) -> void:
 	var tall: Array[Vector3] = []
 	for deck: Dictionary in _layout.decks:
 		for south: bool in [true, false]:
-			var a: Vector2 = Vector2(deck.x0, deck.z0) if south else Vector2(deck.x1, deck.z0)
-			var b: Vector2 = Vector2(deck.x1, deck.z0) if south else Vector2(deck.x1, deck.z1)
+			var a: Vector2 = Vector2(deck.s.y, deck.z0) if south else Vector2(deck.s.z, deck.z0)
+			var b: Vector2 = Vector2(deck.s.z, deck.z0) if south else Vector2(deck.n.z, deck.z1)
 			var inward: Vector2 = Vector2(0, -1) if south else Vector2(-1, 0)
 			for part: int in ceili(a.distance_to(b) * 2.0) + 1:
 				var edge: Vector2 = a.lerp(b, float(part) / maxf(ceilf(a.distance_to(b) * 2.0), 1.0))
+				var outside: Vector2 = edge - inward * 0.45
+				var edge_y := _deck_height(deck, edge.y)
+				if not _ray(Vector3(outside.x, edge_y + 0.25, outside.y), Vector3(outside.x, edge_y - 0.25, outside.y)).is_empty():
+					continue  # adjoining strip, not a cliff
 				for inset: float in [0.0, 0.6]:
 					var at: Vector2 = edge + inward * inset
 					var y: float = _deck_height(deck, at.y)
@@ -335,7 +398,8 @@ func _deck_height(deck: Dictionary, z: float) -> float:
 
 func _on_deck(body: Vector3) -> bool:
 	for deck: Dictionary in _layout.decks:
-		if body.x >= deck.x0 and body.x <= deck.x1 and body.z <= deck.z0 and body.z >= deck.z1 \
+		var sec: Vector3 = (_layout as Garden).section(deck.name, body.z)
+		if body.x >= sec.x and body.x <= sec.y and body.z <= deck.z0 and body.z >= deck.z1 \
 				and absf(body.y - CENTER - _deck_height(deck, body.z)) < 0.2:
 			return true
 	return false

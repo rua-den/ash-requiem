@@ -161,7 +161,10 @@ func _check_sight(label: String, layout: Node3D, art: Node3D) -> void:
 				continue
 			# Where the camera ray through this point meets Kane's chest height over the deck.
 			var spot: Vector3 = point - to_camera * ((point.y - floor_y - 0.9) / to_camera.y)
-			if spot.x > deck.x0 + 0.1 and spot.x < deck.x1 - 0.1 and spot.z < deck.z0 - 0.1 and spot.z > deck.z1 + 0.1:
+			if spot.z >= deck.z0 - 0.1 or spot.z <= deck.z1 + 0.1:
+				continue
+			var row: Vector4 = (deck.s as Vector4).lerp(deck.n, inverse_lerp(deck.z0, deck.z1, spot.z))
+			if spot.x > row.y + 0.1 and spot.x < row.z - 0.1:
 				hidden += 1
 				if not first.is_finite():
 					first = point

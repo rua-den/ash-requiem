@@ -1,0 +1,113 @@
+{
+  "base_game": "de1e37d5a4ed56300f35075bf35485e8d0a0bd7b (runtime-identical 2e91e88 baseline tree)",
+  "candidate": "a556322a0e5413f938cbd45eecaaee77ab997cf7",
+  "mesh_count_original": 37,
+  "mesh_count_candidate": 37,
+  "all_visible_hashes_identical": true,
+  "eligible": [
+    {
+      "eligible": true,
+      "node": "Stone-2",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 69987,
+      "triangles": 24345,
+      "welded": 17634
+    },
+    {
+      "eligible": true,
+      "node": "Winch-2",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 870,
+      "triangles": 760,
+      "welded": 410
+    },
+    {
+      "eligible": true,
+      "node": "Stone0",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 33879,
+      "triangles": 11297,
+      "welded": 8749
+    },
+    {
+      "eligible": true,
+      "node": "Stone-1",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 67027,
+      "triangles": 26635,
+      "welded": 18271
+    },
+    {
+      "eligible": true,
+      "node": "Stone-3",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 62413,
+      "triangles": 21643,
+      "welded": 16009
+    },
+    {
+      "eligible": true,
+      "node": "Stone-4",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 70575,
+      "triangles": 23889,
+      "welded": 18097
+    },
+    {
+      "eligible": true,
+      "node": "Winch-3",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 2834,
+      "triangles": 3748,
+      "welded": 2176
+    },
+    {
+      "eligible": true,
+      "node": "Winch-4",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 4234,
+      "triangles": 5596,
+      "welded": 2940
+    },
+    {
+      "eligible": true,
+      "node": "Stone-5",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 10212,
+      "triangles": 3404,
+      "welded": 2690
+    },
+    {
+      "eligible": true,
+      "node": "Winch-1",
+      "position_only": true,
+      "position_stream_exact": true,
+      "same_aabb": true,
+      "src": 36,
+      "triangles": 12,
+      "welded": 8
+    }
+  ],
+  "src_vertices": 322067,
+  "welded_vertices": 86984,
+  "triangles_preserved": 121329,
+  "errors": 0
+}

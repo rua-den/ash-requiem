@@ -1,0 +1,5 @@
+run,group,N,fps_total,1%_low,p50_ms,p95_ms,p99_ms,median_draws,median_cpu_ms,median_software_viewport_gpu_ms,render_scales,outcome,seal_iii,all_checks_ok
+A-live,10d,65,2.257,,434.795,539.765,577.641,760.0,405.201,394.657,1.000,VICTORY,True,True
+A-live,10e,98,1.894,,509.119,630.111,1694.936,770.0,474.678,461.239,1.000,VICTORY,True,True
+A-live,10f,73,2.127,,451.666,596.22,1291.63,779.0,414.301,402.107,1.000,VICTORY,True,True
+A-live,10z,916,2.067,1.371,475.327,582.661,669.77,873.5,444.618,432.202,1.000,VICTORY,True,True

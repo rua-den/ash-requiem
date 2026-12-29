@@ -1,0 +1,120 @@
+{
+  "runtime_sha": "31559f9c777bf8db4d8f4011854471b7655c5a83",
+  "surface_dependency": "017f568e47e37d90c27ed7d2a5192f5b4ba3eea8",
+  "engine": "Godot Linux 4.8-stable 6b1d9928d",
+  "observations": [
+    {
+      "seed": 1,
+      "well": true,
+      "result": "VICTORY",
+      "seal_iii": true,
+      "ending_beats": 14,
+      "deaths": 0,
+      "sim_s": 176.4,
+      "off_floor_foes": {},
+      "companion": {
+        "far_ticks": 59,
+        "jumps": 0,
+        "max_distance": 8.81817054748535,
+        "max_floor_error": 4.76837158203125e-07,
+        "off_floor_ticks": 0,
+        "worst_at": "(-1.615469, 5.929304, -7.309286)"
+      },
+      "boss": [
+        {
+          "attempt": 1,
+          "ticks": 4328,
+          "far_ticks": 0,
+          "max_gap": 4.31079053878784
+        }
+      ],
+      "pulls_done": 5,
+      "stills": 6,
+      "most_held": 3,
+      "journey_failures": [],
+      "gate_probes": []
+    },
+    {
+      "seed": 2,
+      "well": false,
+      "result": "VICTORY",
+      "seal_iii": true,
+      "ending_beats": 14,
+      "deaths": 2,
+      "sim_s": 252.1,
+      "off_floor_foes": {},
+      "companion": {
+        "far_ticks": 0,
+        "jumps": 2,
+        "max_distance": 5.94191360473633,
+        "max_floor_error": 4.76837158203125e-07,
+        "off_floor_ticks": 0,
+        "worst_at": "(-1.615469, 5.929304, -7.309286)"
+      },
+      "boss": [
+        {
+          "attempt": 1,
+          "ticks": 1705,
+          "far_ticks": 0,
+          "max_gap": 4.11782932281494
+        },
+        {
+          "attempt": 2,
+          "ticks": 2848,
+          "far_ticks": 0,
+          "max_gap": 5.94191360473633
+        },
+        {
+          "attempt": 3,
+          "ticks": 4192,
+          "far_ticks": 0,
+          "max_gap": 5.81108808517456
+        }
+      ],
+      "pulls_done": 9,
+      "stills": 10,
+      "most_held": 3,
+      "journey_failures": [],
+      "gate_probes": [
+        "GATECROSS 10z/0 waited max=0.0 at=(1.925081, 2.999999, -92.5493) reset_slot=(0.85, 3.0, -95.5) previous=(1.932183, 2.999999, -92.51333) displacement=0.03666705265641",
+        "LAGJUMP /1 (-3.281538, 2.999999, -99.57481) -> (1.748334, 3.120001, -89.7) Kane (4.0, 3.9, -91.0)",
+        "GATECROSS 10z/1 waited max=0.0 at=(1.743156, 2.999999, -92.52328) reset_slot=(0.85, 3.0, -95.5) previous=(1.744671, 2.999999, -92.48664) displacement=0.03666766360402",
+        "LAGJUMP /2 (6.447165, 2.999999, -98.94189) -> (1.748334, 3.120001, -89.7) Kane (4.0, 3.9, -91.0)",
+        "GATECROSS 10z/2 waited max=0.0 at=(1.743156, 2.999999, -92.52328) reset_slot=(0.85, 3.0, -95.5) previous=(1.744671, 2.999999, -92.48664) displacement=0.03666766360402"
+      ]
+    },
+    {
+      "seed": 3,
+      "well": true,
+      "result": "VICTORY",
+      "seal_iii": true,
+      "ending_beats": 14,
+      "deaths": 0,
+      "sim_s": 170.4,
+      "off_floor_foes": {},
+      "companion": {
+        "far_ticks": 195,
+        "jumps": 0,
+        "max_distance": 8.82160663604736,
+        "max_floor_error": 4.76837158203125e-07,
+        "off_floor_ticks": 0,
+        "worst_at": "(-1.615469, 5.929304, -7.309286)"
+      },
+      "boss": [
+        {
+          "attempt": 1,
+          "ticks": 3749,
+          "far_ticks": 0,
+          "max_gap": 4.43797731399536
+        }
+      ],
+      "pulls_done": 6,
+      "stills": 6,
+      "most_held": 3,
+      "journey_failures": [],
+      "gate_probes": [
+        "GATECROSS 10z/0 waited max=0.0 at=(1.910576, 2.999999, -92.54162) reset_slot=(0.85, 3.0, -95.5) previous=(1.917681, 2.999999, -92.50565) displacement=0.03666744753718"
+      ]
+    }
+  ]
+}

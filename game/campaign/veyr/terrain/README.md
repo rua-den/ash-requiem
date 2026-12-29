@@ -13,6 +13,10 @@
 
 `path(id)` supplies waypoints through junctions. `A` and `B` run from CPR to CP1. `shortcut` runs from CP1 to CPR. `wheel_access` branches from A3 to T04. `approach`, `forge`, `vault` and `boss` cover the other playable connections. The terrain smoke runs the production motor along each route in both directions, checks floor and marker placement, tests jump and dodge clearance, and casts layer-one projectile rays against the teaching pillars.
 
+## Physical cross-sections (R03 map revision)
+
+`section_paths.gd` authors each changing deck as descending Z stations: centre X, floor Y, Z, full width. The ashfield slumps west around a fallen drum; the west canal loses its east bank while the opposing weir climbs two offset shoulders and crosses the reservoir. The forge apron rises to a flat hammer station at 9.3 m; the banner court stays flat with chamfered corners. Collision, parapets, jump fences, engravings, spawn and retry anchors use these stations. Reflected A/B spawns sample the **destination** section. The vault, T04 side landing and gate mouths retain their original axes. No Blender module was regenerated: this revision edits runtime assembly, not generated glTFs.
+
 ## Art source
 
 All sixteen glTF modules are original Veyr assets made with Blender. [The Blender generator](authoring/build_modules.py) is the editable source for their geometry, materials, pivots and export. It uses Blender primitives and authored meshes without external assets. Regenerate with Blender 4.3 or later.

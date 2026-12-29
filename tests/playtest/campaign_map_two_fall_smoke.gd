@@ -4,7 +4,7 @@ extends SmokeBase
 ## the unseen player walls: a real grunt, a caster bolt and Varkhan's charge.
 
 const Layout := preload("res://game/campaign/veyr/terrain/layout.gd")
-## [label, start (deck height), outward direction]
+## [label, start (deck height), outward direction]. Banner samples start inside the R03 chamfers.
 const EDGES := [
 	["forge west", Vector3(-7, 8, -30), Vector3.LEFT],
 	["forge east", Vector3(7, 8, -34), Vector3.RIGHT],
@@ -14,8 +14,8 @@ const EDGES := [
 	["approach narrowing west", Vector3(-4.5, 8, -63.8), Vector3.LEFT],
 	["approach narrowing east", Vector3(4.5, 8, -63.8), Vector3.RIGHT],
 	["red ramp east", Vector3(2, 10, -70), Vector3.RIGHT],
-	["banner widening east", Vector3(6, 12, -81.5), Vector3.RIGHT],
-	["banner court west", Vector3(-11, 12, -95), Vector3.LEFT],
+	["banner widening east", Vector3(3.2, 12, -81.5), Vector3.RIGHT],
+	["banner court west", Vector3(-9.4, 12, -95), Vector3.LEFT],
 	["banner end", Vector3(5, 12, -107), Vector3.FORWARD],
 	["vault passage south", Vector3(10, 8, -40), Vector3.BACK],
 	["vault passage north", Vector3(10, 8, -44), Vector3.FORWARD],
@@ -31,7 +31,7 @@ const CHARGES := [
 	["forge west wall, along it", Vector3(-7.4, 8, -30), Vector3(-5, 8, -24.5)],
 	["forge south wall", Vector3(4, 8, 11.3), Vector3(4, 8, 5.3)],
 	["vault north corner", Vector3(25.9, 8, -47.4), Vector3(21, 8, -43.9)],
-	["banner court west wall", Vector3(-11.4, 12, -95), Vector3(-5.4, 12, -95)],
+	["banner court west wall", Vector3(-9.65, 12, -95), Vector3(-3.65, 12, -95)],
 	["approach narrowing east wall", Vector3(4.6, 8, -63.8), Vector3(2, 8, -58.4)],
 ]
 const MOVES: Array[String] = ["walk", "jump", "follow jump", "dodge", "jump+dodge", "high jump"]
@@ -218,7 +218,7 @@ func _grunt_against_the_fence() -> void:
 
 ## A real caster bolt flies out across the rail and through the player wall above it.
 func _bolt_crosses_the_fence() -> void:
-	await _place(Vector3(0, 8, -20))
+	await _place(_arena._campaign_route.layout.locate(Vector3(0, 8, -20)))
 	var caster: AshCaster = _spawn_enemy("res://game/enemy/caster/caster.tscn", Vector3(-6, 8, -30))
 	caster.set_physics_process(false)
 	var bolt := AshCasterBolt.spawn(caster.get_parent(), caster, _arena.player, caster.global_position,
@@ -239,8 +239,14 @@ func _bolt_crosses_the_fence() -> void:
 ## on the floor the whole time, and afterwards he can still walk back out.
 func _varkhan_charges(charge: Array) -> void:
 	var label: String = charge[0]
-	await _place(charge[1])
-	var boss: AshElite = _spawn_enemy("res://game/campaign/veyr/logic/boss.tscn", charge[2])
+	# These pairs define the horizontal attack distance to the wall. Resolve
+	# height at each endpoint separately: the south apron now has a grade.
+	var target_feet: Vector3 = charge[1]
+	var boss_feet: Vector3 = charge[2]
+	target_feet.y = _arena._campaign_route.layout.locate(target_feet).y
+	boss_feet.y = _arena._campaign_route.layout.locate(boss_feet).y
+	await _place(target_feet)
+	var boss: AshElite = _spawn_enemy("res://game/campaign/veyr/logic/boss.tscn", boss_feet)
 	var charged := false
 	var struck := false
 	var nearest := INF
@@ -260,7 +266,7 @@ func _varkhan_charges(charge: Array) -> void:
 		% [label, charged, boss.last_attack_result, nearest])
 	_check(on_deck, "%s: Varkhan stays over the floor (at %s)" % [label, boss.global_position])
 	# Walk the player back to where he started: a stuck boss could not follow.
-	_motor.global_position = (charge[2] as Vector3) + Vector3.UP * 0.91
+	_motor.global_position = boss_feet + Vector3.UP * 0.91
 	var closest := INF
 	for frame: int in range(360):
 		_arena.player.health = _arena.player.max_health

@@ -1,0 +1,129 @@
+{
+  "dash_probe": {
+    "samples": [
+      {
+        "start": "(-16.63008, 4.410341, -29.52585)",
+        "octant": "4",
+        "end": "(-15.97385, 4.172218, -25.45261)",
+        "grounded": "false",
+        "on_deck": "false",
+        "support_point": "(-15.97385, 3.000002, -25.45261)",
+        "support_normal": "(0.0, 1.0, 0.0)"
+      },
+      {
+        "start": "(7.720282, 2.629611, -81.57403)",
+        "octant": "4",
+        "end": "(7.783047, 2.264353, -78.15558)",
+        "grounded": "false",
+        "on_deck": "true",
+        "support_point": "(7.783047, 1.262243, -78.15558)",
+        "support_normal": "(0.0, 0.928477, 0.371391)"
+      },
+      {
+        "start": "(7.676637, 2.691684, -81.72921)",
+        "octant": "4",
+        "end": "(7.791597, 2.372119, -78.22516)",
+        "grounded": "false",
+        "on_deck": "true",
+        "support_point": "(7.791597, 1.290075, -78.22516)",
+        "support_normal": "(0.0, 0.928477, 0.371391)"
+      },
+      {
+        "start": "(7.191915, 3.113773, -82.78443)",
+        "octant": "4",
+        "end": "(7.767658, 2.986154, -79.02695)",
+        "grounded": "false",
+        "on_deck": "false",
+        "support_point": "(7.767658, 1.61079, -79.02695)",
+        "support_normal": "(0.0, 0.928478, 0.371387)"
+      },
+      {
+        "start": "(7.179259, 3.121951, -82.80488)",
+        "octant": "4",
+        "end": "(7.788394, 2.997318, -79.00011)",
+        "grounded": "false",
+        "on_deck": "false",
+        "support_point": "(7.788394, 1.600054, -79.00011)",
+        "support_normal": "(0.0, 0.928478, 0.371387)"
+      },
+      {
+        "start": "(6.573165, 3.513772, -83.78443)",
+        "octant": "4",
+        "end": "(7.773132, 3.351701, -80.09637)",
+        "grounded": "false",
+        "on_deck": "false",
+        "support_point": "(7.773132, 2.038556, -80.09637)",
+        "support_normal": "(0.0, 0.928479, 0.371385)"
+      }
+    ],
+    "description": "f70d736 original curved inside of the slopes. All eight dodge directions at real ramp rim candidates; recorded failed endpoints."
+  },
+  "extended": {
+    "samples": [
+      {
+        "start": "(-16.63008, 4.410341, -29.52585)",
+        "octant": "4",
+        "end": "(-15.97385, 4.172219, -25.45261)",
+        "grounded": "false",
+        "on_deck": "false",
+        "support_point": "(-15.97385, 3.000002, -25.45261)",
+        "support_normal": "(0.0, 1.0, 0.0)"
+      },
+      {
+        "start": "(7.720282, 2.629611, -81.57403)",
+        "octant": "4",
+        "end": "(7.783047, 2.264353, -78.15558)",
+        "grounded": "false",
+        "on_deck": "true",
+        "support_point": "(7.783047, 1.262243, -78.15558)",
+        "support_normal": "(0.0, 0.928477, 0.371391)"
+      },
+      {
+        "start": "(7.676637, 2.691684, -81.72921)",
+        "octant": "4",
+        "end": "(7.791597, 2.372118, -78.22516)",
+        "grounded": "false",
+        "on_deck": "true",
+        "support_point": "(7.791597, 1.290075, -78.22516)",
+        "support_normal": "(0.0, 0.928477, 0.371391)"
+      }
+    ],
+    "description": "Runtime control: extend the existing convex player fences down 1.25m. Three known examples; all still airborne after four settle ticks."
+  },
+  "continuous": {
+    "samples": [
+      {
+        "start": "(-16.63008, 4.410341, -29.52585)",
+        "octant": "4",
+        "end": "(-16.01167, 4.006719, -26.19797)",
+        "grounded": "true",
+        "on_deck": "true",
+        "support_point": "(-16.01167, 3.079194, -26.19797)",
+        "support_normal": "(0.0, 0.928478, 0.371387)"
+      },
+      {
+        "start": "(7.720282, 2.629611, -81.57403)",
+        "octant": "4",
+        "end": "(7.815465, 2.267965, -78.16467)",
+        "grounded": "false",
+        "on_deck": "true",
+        "support_point": "(7.815465, 1.265877, -78.16467)",
+        "support_normal": "(0.0, 0.928477, 0.371391)"
+      },
+      {
+        "start": "(7.676637, 2.691684, -81.72921)",
+        "octant": "4",
+        "end": "(7.824023, 2.375747, -78.23425)",
+        "grounded": "false",
+        "on_deck": "true",
+        "support_point": "(7.824023, 1.293709, -78.23425)",
+        "support_normal": "(0.0, 0.928477, 0.371391)"
+      }
+    ],
+    "description": "Runtime control: add a stitched player curtain 3.5cm inside the old coping. Three known examples; one recovered, two remained airborne."
+  },
+  "shoulder": {
+    "samples": [],
+    "description": "Inside edge only straightened: all generated ramp samples and the six original failing spots; all eight dash directions; no failing endpoints."
+  }
+}

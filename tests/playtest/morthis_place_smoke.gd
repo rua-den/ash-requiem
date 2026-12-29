@@ -3,6 +3,8 @@ extends "res://tests/playtest/garden_terrain_smoke.gd"
 ## dodges at the edges, and the dressing: no collider, nothing solid between the camera and a floor except the great
 ## bridge, which thins; few meshes; dressing twice is safe. The walking and edge checks are the Garden's.
 
+const Ground := preload("res://game/campaign/veyr/ground.gd")
+const Field := preload("res://game/campaign/morthis/route/morthis_field.gd")
 const Morthis := preload("res://game/campaign/morthis/terrain/layout.gd")
 const Art := preload("res://game/campaign/morthis/art/morthis_art.gd")
 const Table := preload("res://game/campaign/morthis/logic/encounter_data.tres")
@@ -27,6 +29,8 @@ func _run() -> void:
 	_layout.build(5)
 	await _frames(3)
 	_check_plan()
+	_check_joints()
+	_check_caster_coping()
 	_check_floors("morthis")
 	_check_sight("morthis", ["road", "well"])
 	for id: String in ["road", "well"]:
@@ -70,13 +74,113 @@ func _check_plan() -> void:
 		highest = maxf(highest, maxf(deck.y0, deck.y1))
 	_check(south - north <= 115.0 and lowest == 0.0 and highest == 6.0, "115 m at most, from +6 m down to 0 m")
 
+	_check(_layout.point("M5_WELL").y - _layout.point("two_at_well").y >= 2.4, "well spur descends")
+	_check(_layout.point("10e").y - _layout.point("10d").y >= 2.4, "belfry road climbs")
+	# A formerly straight route is void. A new projected court wing is real ground.
+	for at: Vector3 in [Vector3(0, 3.5, -20), Vector3(0, 2.5, -55), Vector3(4, 4, -65)]:
+		_check(_ray(at + Vector3.UP * 8, at - Vector3.UP * 12).is_empty(), "nothing walkable at " + str(at))
+	var wing: Dictionary = _ray(Vector3(15, 4, -100), Vector3(15, 1, -100))
+	_check(not wing.is_empty() and absf(wing.position.y - 3.0) < 0.01, "east bay projects over the abyss")
 
+
+## Query precisely on every internal stitch, not just near the join or at a
+## waypoint. A convex end wall can report floor height but a horizontal normal.
+func _check_joints() -> void:
+	var samples := 0
+	var misses := 0
+	var worst := ""
+	for south: Dictionary in _layout.decks:
+		for north: Dictionary in _layout.decks:
+			if not is_equal_approx(south.z1, north.z0) or not is_equal_approx(south.y1, north.y0):
+				continue
+			var west := maxf(south.north.x, north.south.x) + 0.65
+			var east := minf(south.north.y, north.south.y) - 0.65
+			for i: int in maxi(0, floori((east - west) / 0.21) + 1):
+				var at := Vector3(west + i * 0.21, south.y1, south.z1)
+				var hit := _ray(at + Vector3.UP * 0.35, at - Vector3.UP * 0.35)
+				samples += 1
+				if hit.is_empty() or hit.normal.y < 0.7 or absf(hit.position.y - at.y) > 0.025:
+					misses += 1
+					worst = "%s → %s at %s" % [south.name, north.name, at]
+	_check(samples > 500 and misses == 0, "exact joint normals and heights: %d/%d valid %s" % [samples - misses, samples, worst])
+
+
+## The well caster's recorded retreat under the north-west coping. Tangent
+## motion from inside the wall's side must not accept the lower surface.
+func _check_caster_coping() -> void:
+	var actor := Node3D.new()
+	root.add_child(actor)
+	actor.set_meta(&"veyr_ground", 0.0)
+	actor.global_position = Vector3(-22.285, 0, -61.855)
+	var from := actor.global_position
+	var step := Vector3(0.06, 0, 0)
+	var overhead: Dictionary = _ray(from + Vector3.UP * 1.05, from - Vector3.UP * 0.5)
+	_check(not overhead.is_empty() and absf(overhead.position.y - 0.9) < 0.01, "caster corner reproduces the oblique 0.9 m coping")
+	var ordinary: Vector3 = Ground.step(actor, step, 0)
+	_check(ordinary.distance_to(from + step) < 0.001, "unconfigured planar actors keep their existing probe behavior")
+	actor.set_meta(Ground.PROBE_HEIGHT, Field.COPING_PROBE_M)
+	_check(Ground.step(actor, step, 0).distance_to(from) < 0.001, "Morthis caster cannot move underneath the coping")
+	actor.global_position = Vector3(-17, 0, -59)
+	_check(Ground.step(actor, step, 0).distance_to(actor.global_position + step) < 0.001, "Morthis caster still retreats on open well ground")
+	actor.free()
+
+
+## Sample the actual oblique edges, not the old rectangle enclosing them.
 func _edge_spots() -> Array[Vector3]:
-	var spots: Array[Vector3] = super()
-	var some: Array[Vector3] = []
-	for index: int in range(0, spots.size(), EDGE_STRIDE):
-		some.append(spots[index])
-	return some
+	var spots: Array[Vector3] = []
+	var index := 0
+	for deck: Dictionary in _layout.decks:
+		var sw := Vector3(deck.south.x, deck.y0, deck.z0)
+		var se := Vector3(deck.south.y, deck.y0, deck.z0)
+		var nw := Vector3(deck.north.x, deck.y1, deck.z1)
+		var ne := Vector3(deck.north.y, deck.y1, deck.z1)
+		var inside := (sw + se + nw + ne) * 0.25
+		for ends: Array in [[sw, se], [se, ne], [ne, nw], [nw, sw]]:
+			var a: Vector3 = ends[0]
+			var b: Vector3 = ends[1]
+			var outward := Vector3(-(b.z - a.z), 0, b.x - a.x).normalized()
+			if outward.dot(inside - a) > 0.0:
+				outward = -outward
+			var count: int = ceili(a.distance_to(b) / 1.8)
+			for i: int in count:
+				var edge: Vector3 = a.lerp(b, (i + 0.5) / count)
+				var past: Vector3 = edge + outward * 0.8
+				if not _ray(past + Vector3.UP * 0.5, past - Vector3.UP * 0.5).is_empty():
+					continue
+				var spot: Vector3 = edge - outward * 0.58
+				spot.y = _deck_height(deck, spot.z)
+				if not _blocked(spot):
+					if index % EDGE_STRIDE == 0:
+						spots.append(spot)
+					index += 1
+	return spots
+
+
+func _on_deck(body: Vector3) -> bool:
+	for deck: Dictionary in _layout.decks:
+		if body.z > deck.z0 or body.z < deck.z1:
+			continue
+		var span: Vector2 = Morthis.span_at(deck, body.z)
+		if body.x >= span.x and body.x <= span.y and absf(body.y - CENTER - _deck_height(deck, body.z)) < 0.2:
+			return true
+	return false
+
+
+func _check_props_low(label: String) -> void:
+	var high: Array[Vector3] = []
+	for deck: Dictionary in _layout.decks:
+		for n: int in 16:
+			var t: float = n / 15.0
+			var z: float = lerpf(deck.z0, deck.z1, t)
+			var span: Vector2 = Morthis.span_at(deck, z)
+			for probe: Vector3 in [Vector3(span.y, _deck_height(deck, z), z),
+					Vector3(lerpf(deck.south.x, deck.south.y, t), deck.y0, deck.z0)]:
+				for inset: Vector3 in [Vector3.ZERO, Vector3(-0.3, 0, -0.3)]:
+					var at: Vector3 = probe + inset
+					var hit: Dictionary = _ray(at + Vector3.UP * 7, at - Vector3.UP * 0.3)
+					if not hit.is_empty() and (hit.position as Vector3).y - at.y >= 1.2:
+						high.append(hit.position)
+	_check(high.is_empty(), "%s: near-side rails stay low, first %s" % [label, high.slice(0, 3)])
 
 
 func _check_dressing() -> void:
@@ -168,8 +272,14 @@ func _check_hiding(art: Node3D) -> void:
 			for deck: Dictionary in _layout.decks:
 				if point.y <= maxf(deck.y0, deck.y1) + 1.2:
 					continue
-				var spot: Vector3 = point - to_camera * ((point.y - minf(deck.y0, deck.y1) - 0.9) / to_camera.y)
-				if spot.x > deck.x0 + 0.1 and spot.x < deck.x1 - 0.1 and spot.z < deck.z0 - 0.1 and spot.z > deck.z1 + 0.1:
+				# Intersect the camera ray with the *sloping* chest-height plane, then
+				# with the actual tapered edges, rather than the R02 rectangle.
+				var slope: float = (deck.y1 - deck.y0) / (deck.z1 - deck.z0)
+				var plane_y: float = deck.y0 + (point.z - deck.z0) * slope
+				var t: float = (point.y - plane_y - 0.9) / (to_camera.y - to_camera.z * slope)
+				var spot: Vector3 = point - to_camera * t
+				var span: Vector2 = Morthis.span_at(deck, spot.z)
+				if t > 0 and spot.x > span.x + 0.1 and spot.x < span.y - 0.1 and spot.z < deck.z0 - 0.1 and spot.z > deck.z1 + 0.1:
 					hidden.append(point)
 					break
 	_check(tested > 2000, "there is scenery to test (%d points)" % tested)

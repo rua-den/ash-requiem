@@ -32,7 +32,7 @@ func _run() -> void:
 		_check(station_bounds.end.x < -8.0 and station_bounds.size.y >= 2.5,
 			"full size mould stands beyond the parapet")
 		var finish := works.get_node("FoundryDeckFinish") as MeshInstance3D
-		_check((finish.material_override as ShaderMaterial).shader == FloorFinish and finish.global_position.y < 8.025,
+		_check((finish.material_override as ShaderMaterial).shader == FloorFinish and _finish_on_deck(finish),
 			"deck finish remains below the warning and hot channel meshes")
 		var hazard := AABB(dressed.point("05b") + Vector3(-1.75, 0.01, -7.0), Vector3(3.5, 3.0, 6.0))
 		var cover_space := AABB(dressed.point("pillar_forge") + Vector3(-1.8, 0.01, -1.0), Vector3(3.6, 3.0, 3.6))
@@ -43,6 +43,16 @@ func _run() -> void:
 			_check(_clear(mesh, hazard) and _clear(mesh, cover_space),
 				"new meshes do not obscure the hammer rectangle or first cover")
 	_finish("VEYR_FOUNDRY_ART")
+
+
+func _finish_on_deck(finish: MeshInstance3D) -> bool:
+	var vertices: PackedVector3Array = finish.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for local: Vector3 in vertices:
+		var at: Vector3 = finish.to_global(local)
+		var section: Vector4 = Layout.Sections.sample(Layout.Sections.FORGE, at.z)
+		if not is_equal_approx(at.y, section.y + 0.007) or absf(at.x - section.x) > section.w * 0.5 + 0.01:
+			return false
+	return not vertices.is_empty()
 
 
 func _clear(instance: MeshInstance3D, space: AABB) -> bool:

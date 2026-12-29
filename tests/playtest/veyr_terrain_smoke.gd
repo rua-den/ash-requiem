@@ -24,7 +24,17 @@ func _run() -> void:
 	_layout.build(1)
 	await _place("CP0")
 	_check_anchors(plan, true)
-	_check_cover(_layout.point("Veyr.A1.01"), "pillar_a", Vector3(-18, -0.8, -46))
+	_check_void(Vector3(4.8, 0.1, -5), "slumped field shoulder")
+	_check_void(Vector3(-13.0, -1.5, -51), "missing east aqueduct bank")
+	_check_void(Vector3(13.3, 9.25, -51), "weir below the raised switchback")
+	_check_ledge(Vector3(-18.6, -1.5, -51), Vector3.RIGHT, 4.0, "curved canal retaining wall")
+	_check_ledge(Vector3(19.0, 9.25, -51), Vector3.LEFT, 4.35, "raised weir wall")
+	for group: String in ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4"]:
+		for actor: Dictionary in plan.groups[group].actors:
+			var z: float = _layout.point(group).z + _layout.point(group + "_reverse").z - _layout.point(actor.id).z
+			var mirrored: Vector3 = _layout.encounter_spawn(actor.id, z)
+			_check(not _ray(mirrored + Vector3.UP * 0.2, mirrored - Vector3.UP * 0.2).is_empty(), actor.id + " reflected spawn is on deck")
+	_check_cover(_layout.point("Veyr.A1.01"), "pillar_a", _layout.locate(Vector3(-18, -0.8, -46)))
 	_check_cover(Vector3(-18, -2, -80), "pillar_a_reverse", Vector3(-18, -0.8, -87))
 	for id: String in ["bridge_gate", "bridge_winch", "bridge_winch_forward", "court_a", "court_b",
 			"court_winch", "wheel", "shortcut_gate", "shortcut_gate_court", "shortcut_winch", "map_exit"]:
@@ -38,7 +48,10 @@ func _run() -> void:
 	_layout.build(2)
 	await _place("map_entry")
 	_check_anchors(plan, false)
-	_check_cover(_layout.point("Veyr.05a.01"), "pillar_forge", Vector3(-2, 9.2, 3))
+	_check_void(Vector3(6.4, 9.3, -15), "recessed forge apron")
+	_check_void(Vector3(-11, 12, -104), "cut-away boss court corner")
+	await _dodge_at("Veyr.06.01")
+	_check_cover(_layout.point("Veyr.05a.01"), "pillar_forge", _layout.locate(Vector3(-2, 9.2, 3)))
 	for id: String in ["map_entry", "map_return", "machine_stop", "vault_gate", "vault_winch", "red_door", "boss_entry", "banner"]:
 		_check_floor(id)
 	for id: String in ["forge", "vault", "boss"]:
@@ -82,6 +95,19 @@ func _check_cover(actor_feet: Vector3, cover_id: String, target: Vector3) -> voi
 		cover_id + " blocks the layer-one projectile line")
 	var offset: Vector3 = Vector3.RIGHT * 2.2
 	_check(_ray(actor + offset, target + offset).is_empty(), cover_id + " leaves a clear side lane")
+
+
+func _check_void(at: Vector3, label: String) -> void:
+	_check(_ray(at + Vector3.UP * 1.5, at - Vector3.UP * 2.5).is_empty(), label + " is a real gap")
+
+
+func _check_ledge(at: Vector3, towards: Vector3, half_width: float, label: String) -> void:
+	var start: Vector3 = at + Vector3.UP * 0.5
+	var wall: Dictionary = _ray(start, start + towards * (half_width + 0.7))
+	_check(not wall.is_empty() and absf((wall.get("position", Vector3.INF) as Vector3).distance_to(start) - half_width) < 0.25, label + " matches section width")
+	start += Vector3.UP * 2
+	var above := PhysicsRayQueryParameters3D.create(start, start + towards * (half_width + 0.7), Layout.PLAYER_FENCE_LAYER)
+	_check(not _motor.get_world_3d().direct_space_state.intersect_ray(above).is_empty(), label + " catches jumps")
 
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary:

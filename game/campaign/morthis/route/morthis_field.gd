@@ -3,6 +3,9 @@ extends RefCounted
 ## hold a fight, holders and their puppets, the strings Morthis raises, and everything a reset has to sweep away.
 ## The run decides what is allowed; this only asks it. One per arena. Nothing here is saved.
 
+const Ground := preload("res://game/campaign/veyr/ground.gd")
+## Query above the 0.9 m oblique copings; enemies still cannot step up more than 0.46 m.
+const COPING_PROBE_M := 1.05
 const Sound := preload("res://game/campaign/morthis/sound.gd")
 const Run := preload("res://game/campaign/morthis/logic/run.gd")
 const Tuning := preload("res://game/campaign/morthis/route/morthis_route_tuning.gd")
@@ -19,6 +22,7 @@ const HEIGHT_BELOW_M := 0.6
 const HEIGHT_ABOVE_M := 3.0
 const DOOR_HEIGHT_M := 1.8
 const BOSS_DOOR_HEIGHT_M := 1.0
+const GATHER_TICKS := 150.0
 
 ## Variables so a smoke can stand in for the foes and the boss.
 static var scene_paths: Dictionary[String, String] = {
@@ -46,6 +50,9 @@ var boss: Node3D
 var save_failed := false
 ## (Vector3) -> bool: whether Kagari's zone holds that spot.
 var still_query: Callable
+## The rear bar closes behind both travellers. During assembly no boss or hostile puppet exists.
+var gate_follower: Node3D
+var _gather_ticks := 0.0
 ## Nodes a reset leaves alone (map dressing that happens to be a hazard class).
 var kept: Array[Node] = []
 
@@ -120,7 +127,7 @@ func tick(foot: Vector3, delta: float) -> void:
 		return
 	var ticks := AshGardenClock.ticks(delta)
 	if _run.active_group.is_empty():
-		_check_entry(foot)
+		_check_entry(foot, ticks)
 	else:
 		_check_retreat(foot)
 	if _run.active_group.is_empty():
@@ -135,16 +142,47 @@ func tick(foot: Vector3, delta: float) -> void:
 func holds(id: String, foot: Vector3) -> bool:
 	var floor_box: AABB = _layout.area(id)
 	var up: float = foot.y - AshPlayerAerial.STAND_HEIGHT - floor_box.position.y
-	return foot.x >= floor_box.position.x and foot.x <= floor_box.end.x and foot.z <= _layout.point(id).z \
+	var span: Vector2 = _layout.fight_span(id, foot.z)
+	return span.is_finite() and foot.x >= span.x and foot.x <= span.y and foot.z <= _layout.point(id).z \
 		and foot.z >= floor_box.position.z and up > -HEIGHT_BELOW_M and up < HEIGHT_ABOVE_M
 
 ## Optional groups are started by the route's interaction, never by walking in.
-func _check_entry(foot: Vector3) -> void:
+func _check_entry(foot: Vector3, ticks: float) -> void:
 	for id: String in _groups:
-		if not Run.DATA.groups[id].get("optional", false) and _run.group_state(id) == "ready" and holds(id, foot) \
-				and _run.activate(id):
+		if Run.DATA.groups[id].get("optional", false) or _run.group_state(id) != "ready" or not holds(id, foot):
+			continue
+		if Run.DATA.is_boss(id) and not _party_in_court(id, ticks):
+			return
+		if _run.activate(id):
 			_begin(id)
 			return
+	_gather_ticks = 0.0
+
+## Let Kagari walk through the still-open threshold. If a prior command or a
+## blocked approach holds her back, regroup at a checked interior floor marker
+## BEFORE creating either the door or the fight; it can never pin her outside.
+func _party_in_court(id: String, ticks: float) -> bool:
+	if not is_instance_valid(gate_follower):
+		return true
+	var box: AABB = _layout.area(id)
+	var at := gate_follower.global_position
+	var span: Vector2 = _layout.fight_span(id, at.z)
+	if span.is_finite() and at.x > span.x and at.x < span.y and at.z < box.end.z - 0.55 and absf(at.y - box.position.y) < 0.6:
+		_gather_ticks = 0.0
+		return true
+	_gather_ticks += ticks
+	if _gather_ticks < GATHER_TICKS:
+		return false
+	var entry: Vector3 = _layout.point(id)
+	var slot := Vector3(entry.x - 1.15, box.position.y, minf(entry.z, box.end.z - 1.2))
+	var ray := PhysicsRayQueryParameters3D.create(slot + Vector3.UP * 0.6, slot - Vector3.UP * 0.6, 1)
+	var floor_hit := gate_follower.get_world_3d().direct_space_state.intersect_ray(ray)
+	if floor_hit.is_empty() or floor_hit.normal.y < 0.7:
+		return false
+	gate_follower.global_position = floor_hit.position
+	gate_follower.reset_physics_interpolation()
+	_gather_ticks = 0.0
+	return true
 
 ## Starts the optional group. False when the run does not offer it.
 func start_group(id: String) -> bool:
@@ -254,6 +292,7 @@ func _advance_spawns(ticks: float) -> void:
 	body.set_meta(&"morthis_attempt", _run.active_attempt)
 	body.set_meta(&"morthis_spawn", at)
 	body.set_meta(&"veyr_ground", at.y)
+	body.set_meta(Ground.PROBE_HEIGHT, COPING_PROBE_M)
 	body.remove_meta(&"morthis_summon")  # a pooled body keeps its metadata
 	body.remove_meta(&"morthis_holder")
 	_bodies.append(body)
@@ -379,6 +418,7 @@ func _wake_boss(at: Vector3) -> Node3D:
 		if spot.is_finite():
 			spots.append(spot)
 	boss.set(&"string_spots", spots)
+	boss.set(&"court_rim", _layout.court_rim())
 	boss.set(&"extra_strings", 0 if _run.cleared_groups.has("W") else 2)
 	boss.connect(&"subdued", func(body: Node) -> void: boss_down.emit(body))
 	boss.connect(&"wants_string", _on_wants_string)
@@ -401,6 +441,7 @@ func _on_wants_string(at: Vector3, kind: String, tag: String) -> void:
 	body.set_meta(&"morthis_kind", puppet)
 	body.set_meta(&"morthis_spawn", at)
 	body.set_meta(&"veyr_ground", at.y)
+	body.set_meta(Ground.PROBE_HEIGHT, COPING_PROBE_M)
 	_string_puppet(body, tag.contains("0730"))
 	_summons.append(body)
 	AshBurst.spawn(_arena, at)
@@ -428,13 +469,13 @@ func _drop_boss() -> void:
 ## Shut the way on, so a fight cannot be run past; the way back stays open, except into the boss room.
 func _close_doors(id: String) -> void:
 	var floor_box: AABB = _layout.area(id)
-	var center := floor_box.get_center()
-	if Run.DATA.is_boss(id):
-		_add_door(id, Vector3(center.x, floor_box.position.y, floor_box.end.z), floor_box.size.x, BOSS_DOOR_HEIGHT_M)
-		return
 	if Run.DATA.groups[id].get("optional", false):
 		return  # a dead end: nothing lies beyond it
-	_add_door(id, Vector3(center.x, floor_box.position.y, floor_box.position.z), floor_box.size.x, DOOR_HEIGHT_M)
+	var boss_gate: bool = Run.DATA.is_boss(id)
+	var lip: Vector2 = _layout.gate_span(id, not boss_gate)
+	var z: float = floor_box.end.z if boss_gate else floor_box.position.z
+	var at := Vector3((lip.x + lip.y) * 0.5, floor_box.position.y, z)
+	_add_door(id, at, lip.y - lip.x, BOSS_DOOR_HEIGHT_M if boss_gate else DOOR_HEIGHT_M)
 
 func _add_door(id: String, at: Vector3, width: float, height: float) -> void:
 	var door: StaticBody3D = Bars.make(_layout, "FightDoor_" + id, at, width, height)

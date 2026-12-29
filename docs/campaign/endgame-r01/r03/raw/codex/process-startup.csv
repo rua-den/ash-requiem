@@ -1,0 +1,13 @@
+run,first_view,seconds_process_start_to_first_sample,note
+A1,V2,3.933673,fresh profile; pre-imported project and host Mesa cache; not frame latency
+B1,V2,4.330811,fresh profile; pre-imported project and host Mesa cache; not frame latency
+B2,V2,4.651892,fresh profile; pre-imported project and host Mesa cache; not frame latency
+A2,V2,4.630686,fresh profile; pre-imported project and host Mesa cache; not frame latency
+D1,V2,3.729998,fresh profile; pre-imported project and host Mesa cache; not frame latency
+E1,V2,3.95515,fresh profile; pre-imported project and host Mesa cache; not frame latency
+E2,V2,3.636573,fresh profile; pre-imported project and host Mesa cache; not frame latency
+D2,V2,4.3984,fresh profile; pre-imported project and host Mesa cache; not frame latency
+A3,V2,4.198788,fresh profile; pre-imported project and host Mesa cache; not frame latency
+C1,V2,3.627231,fresh profile; pre-imported project and host Mesa cache; not frame latency
+C2,V2,3.804082,fresh profile; pre-imported project and host Mesa cache; not frame latency
+A4,V2,4.517523,fresh profile; pre-imported project and host Mesa cache; not frame latency

@@ -40,6 +40,8 @@ const HURT_LAYER := 1 << 4
 ## Two more in his first strings when the two at the well were left.
 var extra_strings := 0
 var string_spots: Array[Vector3] = []
+## Set by the campaign. The standalone boss room intentionally keeps its rectangular floor.
+var court_rim := PackedVector2Array()
 ## False: he only does what perform() asks.
 var auto_attack := true
 var state := State.WAITING
@@ -243,7 +245,16 @@ func _tend_strings(step: float) -> void:
 			strings.erase(entry)
 			continue
 		var at: Vector3 = (held as Node3D).global_position
-		var lost := at.y < _center.y - 3.0 or absf(at.x - _center.x) > half or absf(at.z - _center.z) > half
+		var outside: bool = absf(at.x - _center.x) > half or absf(at.z - _center.z) > half
+		if outside and not court_rim.is_empty():
+			var flat := Vector2(at.x, at.z)
+			outside = not Geometry2D.is_point_in_polygon(flat, court_rim)
+			for i: int in court_rim.size():
+				if not outside:
+					break
+				var nearest := Geometry2D.get_closest_point_to_segment(flat, court_rim[i], court_rim[(i + 1) % court_rim.size()])
+				outside = nearest.distance_squared_to(flat) > 9.0
+		var lost: bool = at.y < _center.y - 3.0 or outside
 		if entry.tag == FIXED_TAG:
 			if lost:
 				held.global_position = _center
@@ -491,7 +502,7 @@ func perform(p_name: StringName) -> bool:
 	_enter(State.TELL)
 	if p_name == FINGER:
 		tells.show_lanes(floor_at, _aim, tuning.finger_spacing_m, tuning.finger_half_width_m, tuning.finger_length_m,
-			Rect2(Vector2(_center.x, _center.z), Vector2.ZERO).grow(tuning.arena_half_m + 1.0))
+			Rect2(Vector2(_center.x, _center.z), Vector2.ZERO).grow(tuning.arena_half_m + 1.0), court_rim)
 	elif p_name == TOLL:
 		tells.show_ring(floor_at, tuning.toll_radius_m)
 	attack_started.emit(p_name)

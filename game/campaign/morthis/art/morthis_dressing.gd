@@ -10,7 +10,7 @@ const GROUND := preload("res://game/campaign/garden/art/garden_ground.gdshader")
 const MIST := preload("res://game/campaign/garden/art/still_mist.gdshader")
 
 ## The dead city's ground, well under the lowest floor (0 m).
-const BASE_Y := -4.0
+const BASE_Y := -7.8
 const DECK_DEPTH := 0.8
 ## A thing may stand this far above a floor on its camera side (the rails are 0.9 m).
 const LOW_M := 1.2
@@ -86,19 +86,19 @@ func apply_quality(level: int) -> void:
 
 ## A pale coping flush with a rail's top marks where the floor ends.
 func rail(corners: PackedVector3Array) -> void:
-	var along_x: bool = absf(corners[1].x - corners[0].x) > absf(corners[0].z - corners[3].z)
-	var a: Vector3 = (corners[0] + corners[3 if along_x else 1]) * 0.5
-	var b: Vector3 = (corners[1 if along_x else 3] + corners[2]) * 0.5
-	var face: Vector3 = Vector3.BACK if along_x else Vector3.RIGHT
-	_rails.append({"a": a, "b": b, "face": face, "far": _floor_near((a + b) * 0.5 + face * 0.5)})
+	var cap_axis: Vector3 = (corners[1] - corners[0] + corners[2] - corners[3]) * 0.5
+	var rail_axis: Vector3 = (corners[3] - corners[0] + corners[2] - corners[1]) * 0.5
+	var cap: bool = cap_axis.length_squared() > rail_axis.length_squared()
+	var a: Vector3 = (corners[0] + corners[3 if cap else 1]) * 0.5
+	var b: Vector3 = (corners[1 if cap else 3] + corners[2]) * 0.5
+	var face := Vector3(-(b.z - a.z), 0, b.x - a.x).normalized()
+	var far: bool = _floor_near((a + b) * 0.5 + face * 0.55)
+	_rails.append({"a": a, "b": b, "face": face, "far": far})
 	var side: Vector3 = face * 0.16
-	var down := Vector3.UP * 0.09
-	var from: Vector3 = a + Vector3.UP * 0.006
-	var to: Vector3 = b + Vector3.UP * 0.006
-	var top := PackedVector3Array([from + side if along_x else from - side, to + side if along_x else from + side,
-		to - side if along_x else to + side, from - side if along_x else to - side])
-	for index: int in 4:
-		top.append(top[index] - down)
+	var up := Vector3.UP * 0.006
+	var top := PackedVector3Array([a + side + up, b + side + up, b - side + up, a - side + up])
+	for i: int in 4:
+		top.append(top[i] - Vector3.UP * 0.09)
 	_batch.prism(&"stone", top, _look.coping.darkened(0.12))
 
 
@@ -148,8 +148,10 @@ func _overlaps_floor(box: AABB) -> bool:
 
 func _floor_near(at: Vector3) -> bool:
 	for deck: Dictionary in _decks:
-		if at.x > deck.x0 and at.x < deck.x1 and at.z < deck.z0 and at.z > deck.z1:
-			return true
+		if at.z < deck.z0 and at.z > deck.z1:
+			var span: Vector2 = _layout.span_at(deck, at.z)
+			if at.x > span.x and at.x < span.y:
+				return true
 	return false
 
 
@@ -163,10 +165,14 @@ func _may_stand(box: AABB) -> bool:
 
 
 func _deck(label: String) -> Dictionary:
+	return _layout.sites[label]
+
+
+func _site_edge(site: Dictionary, z: float) -> Vector2:
 	for deck: Dictionary in _decks:
-		if deck.name == label:
-			return deck
-	return {}
+		if deck.site == site.name and z <= deck.z0 and z >= deck.z1:
+			return _layout.span_at(deck, z)
+	return Vector2(site.x0, site.x1)
 
 
 func _deck_y(deck: Dictionary, z: float) -> float:
@@ -209,33 +215,33 @@ func _sheet(node_name: String, mesh: Mesh, material: Material, at: Vector3) -> M
 ## Masonry from each deck down to the dead city, with a course under the floor. The bridge stands on arches instead.
 func _foundations() -> void:
 	for deck: Dictionary in _decks:
-		if deck.name == "Bridge":
+		if deck.site == "Bridge":
 			continue
 		var south: float = deck.y0 - DECK_DEPTH
 		var north: float = deck.y1 - DECK_DEPTH
-		var inset := 0.14
+		var a: Vector2 = deck.south
+		var b: Vector2 = deck.north
+		var overhang: bool = deck.site in ["BellCourt", "TowerTurn", "HandTurn"]
+		var low: float = minf(south, north) - 2.6 if overhang else BASE_Y
+		# Undercut silhouettes: the upper ring follows the rail, the lower ring tucks
+		# back into the rock. The bell shelf has daylight beneath the east projection.
+		var foot: float = 1.9 if overhang else 0.2
 		_batch.prism(&"base", PackedVector3Array([
-			Vector3(deck.x0 + inset, south, deck.z0 - inset), Vector3(deck.x1 - inset, south, deck.z0 - inset),
-			Vector3(deck.x1 - inset, north, deck.z1 + inset), Vector3(deck.x0 + inset, north, deck.z1 + inset),
-			Vector3(deck.x0 + inset, BASE_Y, deck.z0 - inset), Vector3(deck.x1 - inset, BASE_Y, deck.z0 - inset),
-			Vector3(deck.x1 - inset, BASE_Y, deck.z1 + inset), Vector3(deck.x0 + inset, BASE_Y, deck.z1 + inset),
+			Vector3(a.x + 0.07, south, deck.z0), Vector3(a.y - 0.07, south, deck.z0),
+			Vector3(b.y - 0.07, north, deck.z1), Vector3(b.x + 0.07, north, deck.z1),
+			Vector3(a.x + foot, low, deck.z0), Vector3(a.y - foot, low, deck.z0),
+			Vector3(b.y - foot, low, deck.z1), Vector3(b.x + foot, low, deck.z1),
 		]), _look.skirt)
-		# Buttresses and blind niches on the faces the camera sees.
-		var x: float = deck.x0 + 1.4
-		while x < deck.x1 - 0.8:
-			if not _floor_near(Vector3(x, south, deck.z0 + 0.5)):
-				_batch.box(&"base", Vector3(x, (south + BASE_Y) * 0.5, deck.z0 - 0.05), Vector3(0.55, south - BASE_Y, 0.4),
-					_look.wall.darkened(0.3))
-				_niche(Vector3(x + 1.3, south - 1.5, deck.z0 - 0.13), 0.0)
-			x += 3.4
-		var z: float = deck.z0 - 1.4
-		while z > deck.z1 + 0.8:
-			var y: float = _deck_y(deck, z) - DECK_DEPTH
-			if not _floor_near(Vector3(deck.x1 + 0.5, y, z)):
-				_batch.box(&"base", Vector3(deck.x1 - 0.05, (y + BASE_Y) * 0.5, z), Vector3(0.4, y - BASE_Y, 0.55),
-					_look.wall.darkened(0.3))
-				_niche(Vector3(deck.x1 - 0.13, y - 1.5, z - 1.3), PI * 0.5)
-			z -= 3.4
+		var middle: float = (deck.z0 + deck.z1) * 0.5
+		var edge: Vector2 = _layout.span_at(deck, middle)
+		var y: float = _deck_y(deck, middle)
+		if overhang:
+			var pin := Vector3(lerpf(edge.x, edge.y, 0.35), BASE_Y, middle)
+			_cone(_batch, &"base", pin, Vector3(pin.x + 0.9, low, pin.z), 0.9, 2.2, _look.wall.darkened(0.25), 6)
+		elif not _floor_near(Vector3(edge.y + 0.5, y, middle)):
+			_batch.box(&"base", Vector3(edge.y - 0.15, (y + BASE_Y) * 0.5 - 0.5, middle),
+				Vector3(0.4, y - BASE_Y - 1.0, 0.64), _look.wall.darkened(0.28))
+			_niche(Vector3(edge.y - 0.06, y - 2.3, middle + 0.5), PI * 0.5)
 
 
 ## A small pointed hollow in a wall that looks along +Z turned by `yaw`.
@@ -479,33 +485,35 @@ func _banner(head: Vector3) -> void:
 ## ranks of tombs at these sites. The court chains drop away from the player.
 func _memorials() -> void:
 	var relics := Relics.new(_batch)
-	for label: String in ["StreetA", "StreetB", "LowerA", "BellCourt"]:
-		var deck: Dictionary = _deck(label)
-		var lip: float = 0.2 if label == "BellCourt" else 0.9
-		relics.bank(Vector3(deck.x0, deck.y0 + lip, deck.z0 - 0.5), deck.z0 - deck.z1 - 0.7)
-	if _may_stand(AABB(Vector3(-13.7, 0, -24.5), Vector3(7.6, 9, 8))):
-		relics.mourner(Vector3(-9.9, 4.8, -20.5))
-		memorials.append("Mourner")
-	if _may_stand(AABB(Vector3(-11.6, 0, -35.6), Vector3(5.3, 10, 8))):
-		relics.hand(Vector3(-9.45, 3.7, -31.5))
-		memorials.append("Hand")
-	if _may_stand(AABB(Vector3(-4.0, -1.5, -73.0), Vector3(5.9, 7.3, 6.0))):
-		relics.belfry(Vector3(-1.1, 2.7, -70.0))
-		memorials.append("FallenBell")
-	# Counterweight over the west bank, clear of the two soldiers and the interaction.
-	var hoist := Vector3(-19.7, 3.2, -45.5)
-	relics.chain(hoist, hoist + Vector3.UP * 3.35, 0.62)
-	_batch.box(&"winch", hoist + Vector3(-1.1, 3.35, 0), Vector3(2.9, 0.32, 0.38), BRONZE)
-	_batch.box(&"stone", hoist + Vector3(-2.2, 0.0, 0), Vector3(0.72, 7.1, 0.72), _look.wall)
-	for side: float in [-1.0, 1.0]:
-		for z: float in [-92.5, -106.5]:
-			var anchor := Vector3(2.0 + side * 10.18, 0.52, z)
-			relics.chain(anchor, anchor + Vector3(side * 6.0, -4.3, -2.0), 0.68)
+	# The head and hand occupy the re-entrant western bites, not the fighting floor.
+	for spec: Array in [
+		["Mourner", Vector3(-4.1, 4.9, -19.8), Vector3(3.8, 4.9, 4.0)],
+		["Hand", Vector3(-13.2, 3.8, -35.7), Vector3(2.8, 6.2, 4.0)],
+		["FallenBell", Vector3(2.1, 5.7, -72.1), Vector3(3.1, 4.8, 3.0)]]:
+		var at: Vector3 = spec[1]
+		var half: Vector3 = spec[2]
+		if not _may_stand(AABB(at - half, half * 2)):
+			continue
+		match spec[0]:
+			"Mourner": relics.mourner(at)
+			"Hand": relics.hand(at)
+			"FallenBell": relics.belfry(at)
+		memorials.append(spec[0])
+	var hoist := Vector3(-23.9, 1.1, -55.0)
+	relics.chain(hoist, hoist + Vector3.UP * 4.2, 0.62)
+	_batch.box(&"winch", hoist + Vector3(-1.1, 4.2, 0), Vector3(2.9, 0.32, 0.38), BRONZE)
+	_batch.box(&"stone", hoist + Vector3(-2.2, 0.6, 0), Vector3(0.72, 7.1, 0.72), _look.wall)
+	for side: int in 2:
+		for z: float in [-94.7, -105.3]:
+			var edge: Vector2 = _layout.fight_span("10z", z)
+			var outside: float = -1.0 if side == 0 else 1.0
+			var anchor := Vector3(edge[side], 3.32, z)
+			relics.chain(anchor, anchor + Vector3(outside * 7.1, -6.6, -2.6), 0.72)
 	for z: float in [-96.5, -104.0]:
-		var hook := Vector3(-10.0, 6.6, z)
+		var hook := Vector3(-13.6, 9.2, z)
 		if _may_stand(AABB(hook - Vector3(1.65, 6.5, 1.65), Vector3(3.3, 6.9, 3.3))):
 			_batch.box(&"stone", hook - Vector3(2.1, 4.7, 0), Vector3(0.87, 10.0, 0.87), _look.wall)
-			_batch.box(&"winch", hook - Vector3(0.98, -0.08, 0), Vector3(2.6, 0.26, 0.28), BRONZE)
+			_batch.box(&"winch", hook - Vector3(0.98, 0.08, 0), Vector3(2.6, 0.26, 0.28), BRONZE)
 			relics.chain(hook, hook + Vector3.DOWN * 2.8, 0.33)
 			relics.bell(hook + Vector3.DOWN * 3.9, Vector3.DOWN, 0.78)
 			memorials.append("CourtBell")
@@ -522,22 +530,19 @@ func _memorials() -> void:
 
 ## Rows of tombs on the banks west of the floors, their doors to the street.
 func _tomb_rows() -> void:
-	for spec: Array in [["FarGate", 0.9], ["StreetA", 1.0], ["StreetB", 1.0], ["WellYard", 0.2], ["LowerA", 0.9],
-			["LowerB", 0.9], ["BellCourt", 0.2]]:
+	for spec: Array in [["FarGate", 0.9], ["WellYard", 0.2], ["LowerB", 0.9]]:
 		var deck := _deck(spec[0])
 		var floor_y: float = deck.y0
 		var bank: float = floor_y + float(spec[1])
 		var length: float = deck.z0 - deck.z1
-		_batch.box(&"base", Vector3(deck.x0 - 1.75, (BASE_Y + bank) * 0.5, deck.z0 - length * 0.5),
+		_batch.box(&"base", Vector3(deck.x0 - 3.35, (BASE_Y + bank) * 0.5, deck.z0 - length * 0.5),
 			Vector3(2.9, bank - BASE_Y, length), _look.skirt.lightened(0.05))
 		var z: float = deck.z0 - 1.5
 		var index := 0
-		if deck.name in ["StreetA", "StreetB", "LowerA"]:
-			continue
 		while z > deck.z1 + 1.0:
 			var width: float = _rng.randf_range(2.0, 2.4)
 			var wall: float = _rng.randf_range(1.9, 2.5) if index % 3 != 1 else 2.9
-			var at := Vector3(deck.x0 - 1.65, bank, z)
+			var at := Vector3(deck.x0 - 3.4, bank, z)
 			if deck.name != "BellCourt" and _may_stand(AABB(at - Vector3(1.0, 0, width * 0.5 + 0.2), Vector3(2.2, wall + width * 0.5 + 0.9, width + 0.4))):
 				_tomb(at, PI * 0.5, width, wall, 1.6, index % 3 != 2)
 				if index % 2 == 0:
@@ -556,9 +561,9 @@ func _north_walls() -> void:
 	for spec: Array in [["Landing", -5.0, 3.0], ["WellYard", -19.0, -5.0], ["LowerA", 11.0, 16.0], ["BellCourt", -8.0, -2.5],
 			["BellCourt", 6.5, 12.0]]:
 		var deck := _deck(spec[0])
-		var x: float = float(spec[1]) + 1.4
+		var x: float = maxf(float(spec[1]), deck.x0) + 1.4
 		var index := 0
-		while x < float(spec[2]) - 0.9:
+		while x < minf(float(spec[2]), deck.x1) - 0.9:
 			var at := Vector3(x, deck.y1, deck.z1 - 1.5)
 			var wall: float = 2.6 if index % 2 == 0 else 2.0
 			if _may_stand(AABB(at - Vector3(1.25, 0, 0.9), Vector3(2.5, wall + 2.0, 1.9))):
@@ -608,11 +613,11 @@ func _city_below() -> void:
 func _bell_and_far_stair() -> void:
 	var at := Vector3(0.0, 0.0, -111.6)
 	# Hung low: the camera sees little that is high up.
-	var hang := Vector3.DOWN * 1.3
+	var hang := Vector3.UP * 1.2
 	for side: float in [-1.0, 1.0]:
 		var x: float = at.x + side * 2.7
 		_batch.box(&"stone", Vector3(x, (BASE_Y + 6.2) * 0.5, at.z), Vector3(0.9, 6.2 - BASE_Y, 0.9), _look.wall)
-		_batch.box(&"stone", Vector3(x, 0.25, at.z), Vector3(1.3, 0.5, 1.3), _look.coping.darkened(0.2))
+		_batch.box(&"stone", Vector3(x, 3.25, at.z), Vector3(1.3, 0.5, 1.3), _look.coping.darkened(0.2))
 		_cone(_batch, &"stone", Vector3(x, 6.2, at.z), Vector3(x, 7.8, at.z), 0.6, 0.02, _look.coping, 4)
 		_creeper(_batch, Vector3(x, 5.6, at.z + 0.5), Vector3.BACK, 3.4, 5, 0.35)
 	_batch.box(&"stone", Vector3(at.x, 5.6, at.z) + hang, Vector3(6.0, 0.5, 0.7), _look.wall)
@@ -653,7 +658,8 @@ func _bridge_span() -> void:
 		Vector3(deck.x1 - deck.x0 - 0.3, DECK_DEPTH - 0.04, deck.z0 - deck.z1), _look.skirt)
 	var z: float = deck.z0 - 0.4
 	while z > deck.z1:
-		for x: float in [deck.x0 - 0.1, deck.x1 + 0.1]:
+		var edge: Vector2 = _site_edge(deck, z)
+		for x: float in [edge.x - 0.1, edge.y + 0.1]:
 			_batch.box(&"stone", Vector3(x, deck.y0 + 0.5, z), Vector3(0.34, 1.0, 0.34), _look.wall)
 			_batch.box(&"stone", Vector3(x, deck.y0 + 1.05, z), Vector3(0.44, 0.12, 0.44), _look.coping)
 		z -= 2.6
@@ -682,7 +688,8 @@ func _fallen_leaves() -> void:
 		while z > deck.z1 + 0.3:
 			for west: bool in [true, false]:
 				for index: int in (4 if west else 2):
-					var x: float = deck.x0 + 0.2 + _rng.randf() * _rng.randf() * 1.6 if west else deck.x1 - 0.2 - _rng.randf() * _rng.randf()
+					var edge: Vector2 = _layout.span_at(deck, z)
+					var x: float = edge.x + 0.2 + _rng.randf() * _rng.randf() * 1.6 if west else edge.y - 0.2 - _rng.randf() * _rng.randf()
 					var at := Vector3(x, _deck_y(deck, z) + 0.016, z + _rng.randf_range(-0.4, 0.4))
 					_batch.leaf(&"foliage", at, Vector3.UP, Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU),
 						_rng.randf_range(0.14, 0.24), _look.wine if _rng.randf() < 0.4 else _look.wine_dark)
@@ -695,7 +702,8 @@ func _low_graves() -> void:
 		var deck := _deck(label)
 		var z: float = deck.z0 - 0.9
 		while z > deck.z1 + 0.4:
-			var at := Vector3(deck.x1 + 0.95 + _rng.randf_range(-0.2, 0.3), deck.y0 - 0.35, z)
+			var edge: Vector2 = _site_edge(deck, z)
+			var at := Vector3(edge.y + 0.95 + _rng.randf_range(-0.2, 0.3), deck.y0 - 0.35, z)
 			if not _overlaps_floor(AABB(at - Vector3(0.4, 0, 0.4), Vector3(0.8, 1.2, 0.8))):
 				_batch.box(&"base", Vector3(at.x, (BASE_Y + at.y) * 0.5, z), Vector3(1.3, at.y - BASE_Y, 1.3), _look.skirt)
 				var yaw: float = _rng.randf_range(-0.2, 0.2)
@@ -707,14 +715,15 @@ func _low_graves() -> void:
 
 ## Shoes taken off the dead and set in rows by size, along the foot of the walls.
 func _shoes() -> void:
-	for spec: Array in [["StreetB", 1, -28.2, 14], ["StreetA", 0, -19.0, 12], ["LowerB", 0, -77.4, 16],
+	for spec: Array in [["StreetB", 1, -31.8, 14], ["StreetA", 0, -19.0, 12], ["LowerB", 0, -79.4, 13],
 			["BellCourt", 0, -91.6, 22], ["BellCourt", 1, -103.0, 12]]:
 		var deck := _deck(spec[0])
 		var east: bool = spec[1] == 1
 		for index: int in spec[3]:
 			var size: float = 1.15 - 0.5 * index / float(spec[3])
 			var z: float = float(spec[2]) - index * 0.55
-			var x: float = (deck.x1 - 0.45 if east else deck.x0 + 0.45) + _rng.randf_range(-0.04, 0.04)
+			var span: Vector2 = _site_edge(deck, z)
+			var x: float = (span.y - 0.45 if east else span.x + 0.45) + _rng.randf_range(-0.04, 0.04)
 			var leather: Color = SHOE.lerp(Color("8a6f55"), _rng.randf())
 			for side: float in [-0.085, 0.085]:
 				var at := Vector3(x, deck.y0, z + side * size)
@@ -744,9 +753,9 @@ func _finds() -> void:
 
 ## Grave candles mark the way on: a pair at every mouth, the only warm points along the road.
 func _lamps() -> void:
-	for spec: Array in [[-3.3, 6.0, -6.6, true], [3.3, 6.0, -6.6, false], [-3.3, 3.5, -15.4, true], [-4.1, 2.5, -41.6, false],
-			[2.5, 2.5, -52.4, true], [13.5, 2.5, -52.4, false], [4.0, 1.0, -64.9, true], [12.0, 1.0, -64.9, false],
-			[0.5, 0.0, -89.6, true], [9.5, 0.0, -89.6, false]]:
+	for spec: Array in [[-3.3, 6, -6.6, true], [3.3, 6, -6.6, false], [1.7, 3.5, -15.5, true],
+			[-3.4, 2.5, -44.3, false], [-13.5, 2.5, -46.8, true], [13.4, 2.5, -52.4, false],
+			[10.5, 5, -68.4, true], [18.4, 5, -68.4, false], [-0.1, 3, -89.7, true], [8.2, 3, -89.7, false]]:
 		var at := Vector3(spec[0], spec[1], spec[2])
 		_batch.box(&"stone", at + Vector3.UP * 0.4, Vector3(0.26, 0.8, 0.26), _look.wall)
 		_batch.box(&"stone", at + Vector3.UP * 0.82, Vector3(0.42, 0.1, 0.42), _look.coping)
@@ -790,8 +799,8 @@ func _dust() -> void:
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var across := Vector3(1, 0, -1).normalized()
-	for spec: Array in [[Vector3(-4, 3.5, -30), 1.7], [Vector3(6, 2.5, -55), 2.2], [Vector3(-13, 2.5, -48), 1.6],
-			[Vector3(12, 1, -70), 2.0], [Vector3(-2, 1, -86), 1.8], [Vector3(7, 0, -101), 2.8], [Vector3(-5, 0, -106), 2.0],
+	for spec: Array in [[Vector3(-4, 3.5, -30), 1.7], [Vector3(6, 2.5, -55), 2.2], [Vector3(-17, 0, -55), 1.6],
+			[Vector3(15, 5, -72), 2.0], [Vector3(1, 4.2, -85), 1.8], [Vector3(7, 3, -101), 2.8], [Vector3(-5, 3, -106), 2.0],
 			[Vector3(4, 0, -111), 3.4], [Vector3(-10, 6, -6), 2.2], [Vector3(10, 0, -118), 3.0]]:
 		var foot: Vector3 = spec[0]
 		var half: Vector3 = across * float(spec[1])

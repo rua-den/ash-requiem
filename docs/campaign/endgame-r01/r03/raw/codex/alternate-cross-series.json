@@ -1,0 +1,58 @@
+{
+  "V2": {
+    "Aref": 332.3415,
+    "E": 321.96799999999996,
+    "C": 298.547,
+    "C_vs_E_pct_cross_series": -7.27,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "V5": {
+    "Aref": 440.31,
+    "E": 404.35850000000005,
+    "C": 398.79449999999997,
+    "C_vs_E_pct_cross_series": -1.38,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "G2": {
+    "Aref": 410.4925,
+    "E": 337.5625,
+    "C": 338.172,
+    "C_vs_E_pct_cross_series": 0.18,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "G5": {
+    "Aref": 427.791,
+    "E": 386.4435,
+    "C": 527.921,
+    "C_vs_E_pct_cross_series": 36.61,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "M1": {
+    "Aref": 399.3125,
+    "E": 436.11400000000003,
+    "C": 362.7175,
+    "C_vs_E_pct_cross_series": -16.83,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "M3": {
+    "Aref": 362.043,
+    "E": 373.8685,
+    "C": 359.2235,
+    "C_vs_E_pct_cross_series": -3.92,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "M4": {
+    "Aref": 389.784,
+    "E": 379.379,
+    "C": 378.361,
+    "C_vs_E_pct_cross_series": -0.27,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  },
+  "M5": {
+    "Aref": 399.45500000000004,
+    "E": 407.7585,
+    "C": 401.619,
+    "C_vs_E_pct_cross_series": -1.51,
+    "caution": "C vs E capped at descriptive; all A/C/B live settings must match."
+  }
+}

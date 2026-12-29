@@ -9,6 +9,7 @@ signal hit_taken(body, event: Dictionary)
 
 var extra_strings := 0
 var string_spots: Array[Vector3] = []
+var court_rim := PackedVector2Array()
 var begun := 0
 var raised: Array[Node] = []
 var knots_cut := 0

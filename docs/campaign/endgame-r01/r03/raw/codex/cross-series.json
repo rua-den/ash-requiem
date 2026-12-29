@@ -1,0 +1,58 @@
+{
+  "V2": {
+    "A": 291.848,
+    "B": 316.002,
+    "C": 298.547,
+    "C_vs_B_pct_cross_series": -5.52,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "V5": {
+    "A": 440.055,
+    "B": 439.821,
+    "C": 398.79449999999997,
+    "C_vs_B_pct_cross_series": -9.33,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "G2": {
+    "A": 363.62850000000003,
+    "B": 414.67449999999997,
+    "C": 338.172,
+    "C_vs_B_pct_cross_series": -18.45,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "G5": {
+    "A": 423.1785,
+    "B": 451.4465,
+    "C": 527.921,
+    "C_vs_B_pct_cross_series": 16.94,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "M1": {
+    "A": 423.37649999999996,
+    "B": 422.002,
+    "C": 362.7175,
+    "C_vs_B_pct_cross_series": -14.05,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "M3": {
+    "A": 380.0965,
+    "B": 406.6555,
+    "C": 359.2235,
+    "C_vs_B_pct_cross_series": -11.66,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "M4": {
+    "A": 390.9605,
+    "B": 433.6435,
+    "C": 378.361,
+    "C_vs_B_pct_cross_series": -12.75,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  },
+  "M5": {
+    "A": 394.1485,
+    "B": 424.58450000000005,
+    "C": 401.619,
+    "C_vs_B_pct_cross_series": -5.41,
+    "caution": "C vs B is cross-series descriptive, not a paired causal result."
+  }
+}

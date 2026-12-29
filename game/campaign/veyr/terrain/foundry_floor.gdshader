@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley;
 
+uniform float hammer_center_x = 0.0;
 varying vec2 metres;
 
 float hash_cell(vec2 at) {
@@ -46,7 +47,7 @@ void fragment() {
 	stone *= 1.0 - arc * 0.23;
 
 	// Low contrast burnished bed for the amber warning and the hot strike.
-	float hammer = (1.0 - smoothstep(1.68, 2.0, across)) *
+	float hammer = (1.0 - smoothstep(1.68, 2.0, abs(metres.x - hammer_center_x))) *
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
 	stone = mix(stone, vec3(0.16, 0.125, 0.114), hammer * 0.60);
 	ALBEDO = stone * (0.95 + 0.090 * grain);

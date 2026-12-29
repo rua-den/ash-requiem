@@ -27,7 +27,8 @@ const FLOORS := {
 	"Gate08a": [2, "terrace"], "Fork08b": [2, "terrace"], "PoolLanding": [2, "terrace"], "Pool08c": [5, "terrace"],
 	"Approach08d": [2, "terrace"], "ColonnadeU1": [7, "colonnade"], "ColonnadeU2": [7, "colonnade"],
 	"ColonnadeU3": [7, "colonnade"], "ChannelD1": [3, "channel"], "ChannelD2": [3, "channel"],
-	"ChannelD3": [3, "channel"], "Shortcut": [4, "shortcut"], "FountainSteps": [4, "shortcut"],
+	"RootWestNeck": [7, "colonnade"], "RootEastNeck": [7, "colonnade"],
+	"ShellDrop": [3, "channel"], "ShellRise": [3, "channel"], "ChannelD3": [3, "channel"], "Shortcut": [4, "shortcut"], "FountainSteps": [4, "shortcut"],
 	"FountainCourt": [5, "court"], "ColonnadeRise": [6, "ramp"], "ColonnadeFall": [6, "ramp"],
 	"ChannelFall": [6, "ramp"], "ChannelRise": [6, "ramp"], "ShortcutRise": [6, "ramp"],
 }
@@ -136,8 +137,9 @@ func _absorb(piece: Node) -> void:
 		scenery.water(mesh)
 		return
 	mesh.visible = false
-	if FLOORS.has(piece_name):
-		var floor_look: Array = FLOORS[piece_name]
+	var floor_id: String = piece_name.get_slice("_strip_", 0)
+	if FLOORS.has(floor_id):
+		var floor_look: Array = FLOORS[floor_id]
 		var tone: Color = look.get(floor_look[1])
 		batch.add(&"floor", mesh.mesh.surface_get_arrays(0), at, Color(tone, floor_look[0] / 8.0))
 	elif piece_name.begins_with("Rail"):

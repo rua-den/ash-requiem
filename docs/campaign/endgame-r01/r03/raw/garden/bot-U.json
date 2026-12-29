@@ -1,0 +1,784 @@
+{
+  "absorb": true,
+  "branch": "U",
+  "chapter_complete": true,
+  "checkpoint": "M4_STEPS",
+  "damage_total": 166.0,
+  "deaths": 0,
+  "fall_log": [],
+  "falls": 0,
+  "groups": [
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "P": {
+          "deaths": [
+            "heavy_finish_hit after 2.2 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "07a",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 1.1,
+      "lowest_health": 120.0,
+      "seconds": 2.2,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "G": {
+          "deaths": [
+            "light_follow_hit after 2.5 s",
+            "light_finish_hit after 1.6 s"
+          ],
+          "delivered": 0,
+          "died": 2,
+          "died_silent": 0,
+          "fielded": 2,
+          "started": 3,
+          "stops": [
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m",
+            "hitstun by light_opener_hit at 0.05 s, 1.0 m",
+            "hitstun by heavy_finish_hit at 0.03 s, 1.3 m"
+          ]
+        },
+        "P": {
+          "deaths": [
+            "light_follow_hit after 3.7 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.45 s, 2.4 m"
+          ]
+        }
+      },
+      "group": "07b",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 0.9,
+      "lowest_health": 120.0,
+      "seconds": 6.0,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "G": {
+          "deaths": [
+            "light_follow_hit after 2.2 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m",
+            "hitstun by light_opener_hit at 0.05 s, 1.0 m"
+          ]
+        },
+        "X": {
+          "deaths": [
+            "light_finish_hit after 1.5 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "dead by light_finish_hit at 0.62 s, 1.1 m"
+          ]
+        }
+      },
+      "group": "07c",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 1.3,
+      "lowest_health": 120.0,
+      "seconds": 4.3,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 36.0,
+      "damage_by": {
+        "assassin_lunge": 16.0,
+        "grunt_active": 20.0
+      },
+      "deaths": 0,
+      "enemies": {
+        "A": {
+          "deaths": [
+            "light_finish_hit after 4.0 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "G": {
+          "deaths": [
+            "light_follow_hit after 3.7 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m"
+          ]
+        },
+        "X": {
+          "deaths": [
+            "light_finish_hit after 1.5 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m"
+          ]
+        }
+      },
+      "group": "07d",
+      "hit_by": {
+        "assassin_lunge": 1,
+        "grunt_active": 1
+      },
+      "hits": 2,
+      "longest_dry_s": 1.5,
+      "lowest_health": 84.0,
+      "seconds": 6.2,
+      "soul_heal": 12.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_finish_hit after 6.7 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.60 s, 1.2 m"
+          ]
+        },
+        "P": {
+          "deaths": [
+            "light_follow_hit after 2.7 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.37 s, 1.2 m"
+          ]
+        }
+      },
+      "group": "N1",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 3.4,
+      "lowest_health": 102.0,
+      "seconds": 6.7,
+      "soul_heal": 6.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "R": {
+          "deaths": [
+            "light_follow_hit after 2.4 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "07e",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 0.9,
+      "lowest_health": 114.0,
+      "seconds": 2.4,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "G": {
+          "deaths": [
+            "light_follow_hit after 3.0 s",
+            "heavy_finish_hit after 1.7 s"
+          ],
+          "delivered": 0,
+          "died": 2,
+          "died_silent": 0,
+          "fielded": 2,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.25 s, 0.9 m",
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m"
+          ]
+        },
+        "R": {
+          "deaths": [
+            "heavy_finish_hit after 2.0 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "07f",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 1.2,
+      "lowest_health": 120.0,
+      "seconds": 5.3,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "G": {
+          "deaths": [
+            "heavy_finish_hit after 1.8 s silent"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 1,
+          "fielded": 1,
+          "started": 0,
+          "stops": []
+        },
+        "P": {
+          "deaths": [
+            "light_opener_hit after 3.8 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by heavy_finish_hit at 0.45 s, 3.0 m"
+          ]
+        },
+        "R": {
+          "deaths": [
+            "heavy_finish_hit after 2.3 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "X": {
+          "deaths": [
+            "light_opener_hit after 2.6 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by heavy_finish_hit at 0.72 s, 2.4 m"
+          ]
+        }
+      },
+      "group": "07g",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 1.4,
+      "lowest_health": 120.0,
+      "seconds": 7.0,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 14.0,
+      "damage_by": {
+        "caster_bolt": 14.0
+      },
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_opener_hit after 2.7 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "08a",
+      "hit_by": {
+        "caster_bolt": 1
+      },
+      "hits": 1,
+      "longest_dry_s": 1.6,
+      "lowest_health": 106.0,
+      "seconds": 2.7,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 20.0,
+      "damage_by": {
+        "grunt_active": 20.0
+      },
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_finish_hit after 2.8 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.68 s, 1.2 m"
+          ]
+        },
+        "G": {
+          "deaths": [
+            "light_follow_hit after 5.1 s",
+            "light_follow_hit after 2.2 s"
+          ],
+          "delivered": 1,
+          "died": 2,
+          "died_silent": 0,
+          "fielded": 2,
+          "started": 3,
+          "stops": [
+            "hitstun by light_opener_hit at 0.08 s, 1.1 m",
+            "hitstun by light_opener_hit at 0.02 s, 1.1 m"
+          ]
+        }
+      },
+      "group": "08b",
+      "hit_by": {
+        "grunt_active": 1
+      },
+      "hits": 1,
+      "longest_dry_s": 2.1,
+      "lowest_health": 92.0,
+      "seconds": 8.0,
+      "soul_heal": 12.0
+    },
+    {
+      "answered_by": {
+        "caster_bolt": 1
+      },
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_finish_hit after 4.5 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "R": {
+          "deaths": [
+            "light_follow_hit after 2.2 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "U1",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 1.7,
+      "lowest_health": 110.0,
+      "seconds": 4.5,
+      "soul_heal": 6.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_finish_hit after 2.5 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.70 s, 1.2 m"
+          ]
+        },
+        "G": {
+          "deaths": [
+            "light_follow_hit after 2.5 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m",
+            "hitstun by light_opener_hit at 0.05 s, 1.0 m"
+          ]
+        },
+        "P": {
+          "deaths": [
+            "light_follow_hit after 5.2 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "U2",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 1.9,
+      "lowest_health": 120.0,
+      "seconds": 8.4,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 16.0,
+      "damage_by": {
+        "assassin_lunge": 16.0
+      },
+      "deaths": 0,
+      "enemies": {
+        "A": {
+          "deaths": [
+            "light_finish_hit after 3.2 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "C": {
+          "deaths": [
+            "light_finish_hit after 2.6 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.75 s, 1.2 m"
+          ]
+        },
+        "G": {
+          "deaths": [
+            "light_follow_hit after 1.9 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.10 s, 1.0 m"
+          ]
+        }
+      },
+      "group": "U3",
+      "hit_by": {
+        "assassin_lunge": 1
+      },
+      "hits": 1,
+      "longest_dry_s": 2.6,
+      "lowest_health": 104.0,
+      "seconds": 6.4,
+      "soul_heal": 12.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 0.0,
+      "damage_by": {},
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_finish_hit after 5.3 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "G": {
+          "deaths": [
+            "light_follow_hit after 2.8 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.12 s, 1.0 m",
+            "hitstun by light_opener_hit at 0.02 s, 1.0 m"
+          ]
+        },
+        "R": {
+          "deaths": [
+            "heavy_finish_hit after 2.1 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        }
+      },
+      "group": "08c",
+      "hit_by": {},
+      "hits": 0,
+      "longest_dry_s": 2.6,
+      "lowest_health": 120.0,
+      "seconds": 8.7,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {
+        "lancer_thrust": 1
+      },
+      "attempts": 1,
+      "damage": 20.0,
+      "damage_by": {
+        "grunt_active": 20.0
+      },
+      "deaths": 0,
+      "enemies": {
+        "C": {
+          "deaths": [
+            "light_finish_hit after 1.8 s"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": [
+            "hitstun by light_opener_hit at 0.00 s, 1.4 m"
+          ]
+        },
+        "G": {
+          "deaths": [
+            "light_finish_hit after 4.5 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "P": {
+          "deaths": [
+            "heavy_finish_hit after 5.2 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 1,
+          "stops": []
+        },
+        "R": {
+          "deaths": [
+            "light_follow_hit after 3.2 s"
+          ],
+          "delivered": 1,
+          "died": 1,
+          "died_silent": 0,
+          "fielded": 1,
+          "started": 2,
+          "stops": [
+            "hitstun by light_opener_hit at 0.09 s, 1.3 m"
+          ]
+        }
+      },
+      "group": "08d",
+      "hit_by": {
+        "grunt_active": 1
+      },
+      "hits": 1,
+      "longest_dry_s": 1.8,
+      "lowest_health": 100.0,
+      "seconds": 10.4,
+      "soul_heal": 0.0
+    },
+    {
+      "answered_by": {},
+      "attempts": 1,
+      "damage": 60.0,
+      "damage_by": {
+        "garden_arrow": 12.0,
+        "garden_burst": 48.0
+      },
+      "deaths": 0,
+      "enemies": {
+        "K": {
+          "deaths": [
+            " after 0.0 s silent"
+          ],
+          "delivered": 0,
+          "died": 1,
+          "died_silent": 1,
+          "fielded": 1,
+          "started": 0,
+          "stops": [
+            "recovery by light_opener_hit at 0.00 s, 1.0 m",
+            "recovery by light_finish_hit at 0.00 s, 0.7 m",
+            "gate by light_finish_hit at 0.00 s, 0.6 m",
+            "firing:still_zone by light_follow_hit at 0.00 s, 1.9 m"
+          ]
+        }
+      },
+      "group": "09",
+      "hit_by": {
+        "garden_arrow": 1,
+        "garden_burst": 3
+      },
+      "hits": 4,
+      "longest_dry_s": 1.8,
+      "lowest_health": 55.0,
+      "seconds": 23.1,
+      "soul_heal": 0.0
+    }
+  ],
+  "interactions": [
+    "T05",
+    "map_exit",
+    "winch"
+  ],
+  "isolation": {
+    "blocked_real_writes": 0
+  },
+  "lowest_group": "09",
+  "lowest_health": 55.0,
+  "maps": [
+    3,
+    4
+  ],
+  "max_alive": 2,
+  "max_health": 120.0,
+  "max_tokens_over_limit": 0,
+  "n1": true,
+  "outcome": "VICTORY",
+  "problem": "",
+  "profile": "standard",
+  "reach": 0.0,
+  "seal": true,
+  "seed": 1,
+  "sim_s": 262.9,
+  "soul_heal": 101.0,
+  "souls_absorbed": 18,
+  "source": "BOT (tests/tools/garden_bot), not human play",
+  "weapon": "katana",
+  "zones_seen": 8,
+  "script_errors": 0,
+  "engine_errors": 0,
+  "warnings": 0
+}

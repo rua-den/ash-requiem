@@ -45,3 +45,17 @@ func point(id: String) -> Vector3:
 
 func area(id: String) -> AABB:
 	return _areas.get(id, AABB())
+
+# The route fixture is rectangular; expose the same cross-section interface as the real cliff.
+func gate_span(id: String, _north: bool) -> Vector2:
+	var box: AABB = area(id)
+	return Vector2(box.position.x, box.end.x)
+
+func fight_span(id: String, z: float) -> Vector2:
+	var box: AABB = area(id)
+	return gate_span(id, false) if z >= box.position.z and z <= box.end.z else Vector2(INF, INF)
+
+func court_rim() -> PackedVector2Array:
+	var b: AABB = area("10z")
+	return PackedVector2Array([Vector2(b.position.x, b.position.z), Vector2(b.end.x, b.position.z),
+		Vector2(b.end.x, b.end.z), Vector2(b.position.x, b.end.z)])

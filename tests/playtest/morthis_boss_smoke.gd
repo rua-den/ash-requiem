@@ -186,6 +186,11 @@ func _lanes_stay_on_the_floor() -> void:
 	var tells: Node3D = _boss.tells
 	tells.show_lanes(Vector3.ZERO, Vector3.BACK, 2.0, 0.6, 16.0, Rect2(-10, -10, 20, 20))
 	_check(tells.contains(Vector3(0, 0, 9.8)) and not tells.contains(Vector3(0, 0, 11.0)), "a lane ends at the floor's edge")
+	# A hexagonal bay extends beyond the old square at its centre, not at its shoulders.
+	var rim := PackedVector2Array([Vector2(-8,-8),Vector2(8,-8),Vector2(14,0),Vector2(8,8),Vector2(-8,8)])
+	tells.show_lanes(Vector3.ZERO,Vector3.RIGHT,2.0,0.4,16.0,Rect2(-8,-8,16,16),rim)
+	_check(tells.contains(Vector3(12,0,0)) and not tells.contains(Vector3(14,0,2)),
+		"finger lines reach the bay while the offset lanes end at the chamfer")
 	tells.clear()
 
 # ---- strings, gate, knot -----------------------------------------------------

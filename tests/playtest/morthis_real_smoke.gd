@@ -65,6 +65,12 @@ func _enter(id: String) -> void:
 	var floor_y: float = _route.layout.area(id).position.y
 	_check(not _arena.grunts.is_empty() and _arena.grunts.all(func(e: Node3D) -> bool:
 		return absf(e.global_position.y - floor_y) < 0.1 and e.has_meta(&"veyr_ground")), id + ": everyone stands on its floor")
+	# Irregular combat bays have an inscribed AI core but doors span the full physical lip.
+	var door: Node3D = _route.field.doors()[0]
+	var shape: BoxShape3D = (door.find_children("*", "CollisionShape3D", false, false)[0] as CollisionShape3D).shape as BoxShape3D
+	var lip: Vector2 = _route.layout.gate_span(id, id != "10z")
+	_check(is_equal_approx(door.position.x - shape.size.x * 0.5, lip.x)
+		and is_equal_approx(door.position.x + shape.size.x * 0.5, lip.y), id + ": fight door closes both shoulders")
 
 func _cut(body: Node) -> void:
 	body.receiver.apply_damage({"damage": 9999.0, "style_event": "issen_true"})

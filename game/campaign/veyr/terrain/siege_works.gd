@@ -12,12 +12,14 @@ const BRONZE := Color("785638")
 const VERDIGRIS := Color("465c57")
 const CLOTH := Color("782b34")
 const LIP := Color("8c6950")
+const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const STONE_BIN := &"stone"
 const LOW_BIN := &"base"
 
 
 static func ashfield(parent: Node3D) -> void:
 	var group: Node3D = _group(parent, "FallenWatchtower")
+	group.position = Vector3(-4.0, 0, 0) # rolled into the fault left by the collapsed east shoulder
 	var batch := Batch.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 904
@@ -65,7 +67,8 @@ static func weir(parent: Node3D) -> void:
 			batch.box(STONE_BIN, Vector3(lip, 5.62, z), Vector3(0.70, 0.28, 0.72), STONE, 0.15)
 		batch.box(STONE_BIN, Vector3(lip, 7.52, -72.5), Vector3(0.28, 0.36, 3.55), IRON)
 	for z: float in [-67.1, -69.0, -76.9, -79.0]:
-		var x: float = 20.94 if (z > -68.0 or z < -76.0) else 19.45
+		var station: Vector4 = Sections.sample(Sections.WEIR, z)
+		var x: float = station.x + station.w * 0.5 + 0.38
 		batch.box(STONE_BIN, Vector3(x, 5.11, z), Vector3(0.72, 4.92, 0.69), SHALE, 0.19)
 		batch.box(STONE_BIN, Vector3(x + 0.23, 3.11, z), Vector3(1.48, 0.38, 1.19), STONE, 0.12)
 	var rng := RandomNumberGenerator.new()
@@ -78,7 +81,11 @@ static func weir(parent: Node3D) -> void:
 	_commit(batch, group)
 	var spill := _surface()
 	for start: Vector3 in [Vector3(20.50, 7.18, -64.19), Vector3(20.51, 7.08, -65.47), Vector3(18.94, 6.75, -70.10)]:
-		_sheet(spill, start, Vector3(1.21, -11.33, -0.23), Vector3.BACK, 0.80, 0.0)
+		_sheet(spill, Sections.locate(1, start), Vector3(1.21, -11.33, -0.23), Vector3.BACK, 0.80, 0.0)
+	for z: float in [-76.35, -78.10]:
+		var lip: Vector4 = Sections.sample(Sections.WEIR, z)
+		var at := Vector3(lip.x - 0.5 * lip.w - 0.20, lip.y - 0.62, z)
+		_sheet(spill, at, Vector3(-0.72, -11.6, -0.15), Vector3.BACK, 1.25, 0.0)
 	_finish_spill(group, "BrokenDamOverflow", spill)
 
 
@@ -154,6 +161,12 @@ static func foundry(parent: Node3D) -> void:
 		slag.set_color(Color.RED)
 		slag.add_vertex(mouth * Vector3(rim.x, rim.y, 0.33))
 	_sheet(slag, mouth * Vector3(0, -0.35, -0.10), Vector3(0.09, -5.57, 2.3), Vector3.RIGHT, 1.05, 1.0)
+	# The casting apron has a lower eastern cut. Small pours below the parapet,
+	# not over the dodge surface, make its break in grade legible to the camera.
+	for z: float in [-14.6, -17.3]:
+		var station: Vector4 = Sections.sample(Sections.FORGE, z)
+		var edge := Vector3(station.x + station.w * 0.5 + 0.12, station.y - 0.26, z)
+		_sheet(slag, edge, Vector3(0.43, -4.4, 0.22), Vector3.BACK, 0.32, 1.0)
 	_finish_spill(group, "FurnaceSlag", slag)
 
 

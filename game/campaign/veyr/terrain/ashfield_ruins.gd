@@ -2,6 +2,7 @@
 extends Node3D
 ## Visual dressing for the outer avenue. The layout owns all collision and markers.
 
+const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const STONE := preload("res://game/campaign/veyr/terrain/ashfield_ruin.gdshader")
 const AIR := preload("res://game/campaign/veyr/terrain/ashfield_air.gdshader")
 const MASONRY := Color("716667")
@@ -32,25 +33,25 @@ func build() -> void:
 			var base: float = clampf((-z - 14.0) * 0.45, 0.0, 3.0) - 0.68
 			var at := Vector3(side * 9.6, base, z)
 			if side < 0:
-				_arcade(terraces, at, 3.5, _rng.randf_range(1.7, 3.0), bay % 4 != 2)
+				_arcade(terraces, _bank(at), 3.5, _rng.randf_range(1.7, 3.0), bay % 4 != 2)
 			elif bay not in [3, 4, 5]:
-				_collapsed_wall(terraces, at, _rng.randi_range(1, 3))
+				_collapsed_wall(terraces, _bank(at), _rng.randi_range(1, 3))
 			var distant := Vector3(side * _rng.randf_range(16.0, 20.0), -3.2, z + 2.0)
-			_shell(terraces, distant, _rng.randf_range(3.6, 6.5), side < 0)
+			_shell(terraces, _bank(distant), _rng.randf_range(3.6, 6.5), side < 0)
 		for index: int in 76:
 			var z: float = _rng.randf_range(-33.0, 19.0)
 			var base: float = clampf((-z - 14.0) * 0.45, 0.0, 3.0) - 0.81
 			var at := Vector3(side * _rng.randf_range(8.24, 15.0), base, z)
 			var size := Vector3(_rng.randf_range(0.23, 1.6), _rng.randf_range(0.12, 0.57),
 				_rng.randf_range(0.25, 1.12))
-			_block(terraces, at + Vector3.UP * size.y * 0.35, size,
+			_block(terraces, _bank(at) + Vector3.UP * size.y * 0.35, size,
 				MASONRY.darkened(_rng.randf_range(0.0, 0.43)), _rng.randf_range(-PI, PI), 0.24)
 		for index: int in 14:
 			var z: float = 17.0 - index * 3.69
 			var y: float = clampf((-z - 14.0) * 0.56, 0.0, 3.0) - 0.65
 			var start := Vector3(side * _rng.randf_range(7.9, 10.6), y, z)
 			var end: Vector3 = start + Vector3(side * _rng.randf_range(1.2, 3.4), _rng.randf_range(0.38, 1.35), _rng.randf_range(-1.8, 1.7))
-			_beam(terraces, start, end, _rng.randf_range(0.11, 0.25), TIMBER)
+			_beam(terraces, _bank(start), _bank(end), _rng.randf_range(0.11, 0.25), TIMBER)
 	# Return walls and slumped rubble at the southern edge are outside the start parapet.
 	for index: int in 13:
 		var x: float = -16.0 + index * 1.65
@@ -61,6 +62,14 @@ func build() -> void:
 	_build_fall()
 
 
+## Carry the outboard distance from the old shoulder to the real eroded rim.
+func _bank(at: Vector3) -> Vector3:
+	if at.z < -14.0 or at.z > 13.0:
+		return at
+	var section: Vector4 = Sections.sample(Sections.FIELD, at.z)
+	return Vector3(at.x + section.x + signf(at.x) * (section.w * 0.5 - 7.0), at.y + section.y, at.z)
+
+
 func _terrace(surface: SurfaceTool, side: float) -> void:
 	var near := PackedVector3Array()
 	var far := PackedVector3Array()
@@ -68,8 +77,8 @@ func _terrace(surface: SurfaceTool, side: float) -> void:
 	for index: int in 15:
 		var z: float = 21.0 - index * 4.15
 		var grade: float = clampf((-z - 14.0) * 0.6, 0.0, 3.0)
-		near.append(Vector3(side * ROAD_EDGE, grade - 0.64, z))
-		far.append(Vector3(side * _rng.randf_range(14.0, 17.8), grade - _rng.randf_range(0.75, 1.8), z))
+		near.append(_bank(Vector3(side * ROAD_EDGE, grade - 0.64, z)))
+		far.append(_bank(Vector3(side * _rng.randf_range(14.0, 17.8), grade - _rng.randf_range(0.75, 1.8), z)))
 		foot.append(Vector3(side * _rng.randf_range(22.0, 27.0), -7.2, z))
 	for index: int in 14:
 		var shade: Color = DARK_STONE.lightened(_rng.randf_range(0.0, 0.15))
@@ -147,15 +156,15 @@ func _build_line() -> void:
 	for index: int in 4:
 		var z: float = 6.65 - index * 2.64
 		var x: float = -5.65 + _rng.randf_range(-0.47, 0.31)
-		var shield: MeshInstance3D = _instance(line, "DentedShield", _shield(), Vector3(x, 0.59 if index == 1 else 0.33, z),
+		var shield: MeshInstance3D = _instance(line, "DentedShield", _shield(), _bank(Vector3(x + 0.6, 0.59 if index == 1 else 0.33, z)),
 			_ruin_material())
 		shield.rotation_degrees = Vector3(-26, 30, 12) if index == 1 else Vector3(
 			_rng.randf_range(-78.0, -43.0), _rng.randf_range(13.0, 46.0), _rng.randf_range(-13.0, 25.0))
 		if index % 2 == 0:
-			_helmet(line, Vector3(x + 0.57, 0.19, z + 0.58), 0.57 * index)
+			_helmet(line, _bank(Vector3(x + 1.17, 0.19, z + 0.58)), 0.57 * index)
 	# The casualty stretcher has empty, torn canvas and a snapped ashwood handle.
-	_stretcher(fittings, Vector3(-4.23, 0.13, -3.4))
-	_standard(fittings, Vector3(-6.15, 0, 0.32))
+	_stretcher(fittings, _bank(Vector3(-4.23, 0.13, -3.4)))
+	_standard(fittings, _bank(Vector3(-6.15, 0, 0.32)))
 	# A second, toppled barricade uphill points towards the gate.
 	for index: int in 3:
 		var at := Vector3(-5.8 + index * 0.16, 3.46, -20.5 - index * 2.0)

@@ -14,7 +14,7 @@ const WATER := preload("res://game/campaign/garden/art/still_water.gdshader")
 const MIST := preload("res://game/campaign/garden/art/still_mist.gdshader")
 
 ## The land under the terraces, below the lowest floor (0 m on both maps).
-const BASE_Y := -1.6
+var _land_y := -1.6
 const DECK_DEPTH := 0.8
 const ROOT_SURFACE := 7.0 / 8.0
 const RELIEF_BANDS: Array[float] = [0.0, 0.10, 0.23, 0.39, 0.61, 0.78, 1.0]
@@ -51,6 +51,7 @@ func _init(art: Node3D) -> void:
 	_layout = art.layout
 	_look = art.look
 	_map = art.map
+	_land_y = -3.4 if _map == 4 else -1.6
 	_decks = _layout.decks
 	_rng.seed = 5200 + _map
 	# Floor metres hidden sideways (x and z alike) per metre a thing stands above the floor.
@@ -60,6 +61,8 @@ func _init(art: Node3D) -> void:
 func build() -> void:
 	_ground()
 	_foundations()
+	if _has("ColonnadeU2"):
+		_root_underside()
 	for rail_data: Dictionary in _rails:
 		_vines(rail_data)
 		_planters(rail_data)
@@ -98,7 +101,8 @@ func rail(corners: PackedVector3Array) -> bool:
 	var a: Vector3 = (corners[0] + corners[3 if along_x else 1]) * 0.5
 	var b: Vector3 = (corners[1 if along_x else 3] + corners[2]) * 0.5
 	# The face the camera sees: south for a rail along X, east for a rail along Z.
-	var face: Vector3 = Vector3.BACK if along_x else Vector3.RIGHT
+	var edge: Vector3 = b - a
+	var face := Vector3(-edge.z, 0, edge.x).normalized()
 	var middle: Vector3 = (a + b) * 0.5
 	var far: bool = _floor_near(middle + face * 0.5)
 	_rails.append({"a": a, "b": b, "face": face, "far": far})
@@ -221,12 +225,12 @@ func _ground() -> void:
 	if _map == 4:
 		earth.set_shader_parameter("garden_from", 200.0)
 		earth.set_shader_parameter("garden_to", 100.0)
-	_sheet("Land", sheet, earth, Vector3(bounds.get_center().x, BASE_Y - 0.1, bounds.get_center().y))
+	_sheet("Land", sheet, earth, Vector3(bounds.get_center().x, _land_y - 0.1, bounds.get_center().y))
 	var haze := ShaderMaterial.new()
 	haze.shader = MIST
 	haze.set_shader_parameter("grain_map", _art.grain)
 	haze.render_priority = -2
-	_mist = _sheet("Mist", sheet, haze, Vector3(bounds.get_center().x, BASE_Y + 0.6, bounds.get_center().y))
+	_mist = _sheet("Mist", sheet, haze, Vector3(bounds.get_center().x, _land_y + 0.6, bounds.get_center().y))
 
 
 func _sheet(node_name: String, mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
@@ -243,20 +247,26 @@ func _sheet(node_name: String, mesh: Mesh, material: Material, at: Vector3) -> M
 ## Masonry from each deck down to the land, with a course under the floor and piers on the faces the camera sees.
 func _foundations() -> void:
 	for deck: Dictionary in _decks:
-		var south: float = deck.y0 - DECK_DEPTH
-		var north: float = deck.y1 - DECK_DEPTH
+		var s: Vector4 = deck.s
+		var n: Vector4 = deck.n
+		var south := s.w - DECK_DEPTH
+		var north := n.w - DECK_DEPTH
 		var inset := 0.14
+		var root_bridge: bool = String(deck.name).begins_with("Colonnade") or String(deck.name).begins_with("Root")
+		# The root carries itself over air; it is not a hedge on a solid wall.
+		if root_bridge:
+			continue
 		_art.batch.prism(&"base", PackedVector3Array([
-			Vector3(deck.x0 + inset, south, deck.z0 - inset), Vector3(deck.x1 - inset, south, deck.z0 - inset),
-			Vector3(deck.x1 - inset, north, deck.z1 + inset), Vector3(deck.x0 + inset, north, deck.z1 + inset),
-			Vector3(deck.x0 + inset, BASE_Y - 0.1, deck.z0 - inset), Vector3(deck.x1 - inset, BASE_Y - 0.1, deck.z0 - inset),
-			Vector3(deck.x1 - inset, BASE_Y - 0.1, deck.z1 + inset), Vector3(deck.x0 + inset, BASE_Y - 0.1, deck.z1 + inset),
+			Vector3(s.y + inset, south, s.x), Vector3(s.z - inset, south, s.x),
+			Vector3(n.z - inset, north, n.x), Vector3(n.y + inset, north, n.x),
+			Vector3(s.y + inset, _land_y - 0.1, s.x), Vector3(s.z - inset, _land_y - 0.1, s.x),
+			Vector3(n.z - inset, _land_y - 0.1, n.x), Vector3(n.y + inset, _land_y - 0.1, n.x),
 		]), _look.skirt)
 		if _garden(deck.z0) > 0.82:
-			_relief_face(Vector3(deck.x1 + 0.04, deck.y0, deck.z0), Vector3(deck.x1 + 0.04, deck.y1, deck.z1), Vector3.RIGHT)
-			_relief_face(Vector3(deck.x0, deck.y0, deck.z0 + 0.04), Vector3(deck.x1, deck.y0, deck.z0 + 0.04), Vector3.BACK)
-			if String(deck.name).begins_with("Colonnade"):
-				_root_bridge_flank(deck)
+			_relief_face(Vector3(s.z, s.w, s.x), Vector3(n.z, n.w, n.x), Vector3.RIGHT)
+			# Only the open, south-facing caps have an exposed cut. Never draw a skirt on an internal seam.
+			if not _floor_near(Vector3((s.y + s.z) * 0.5, s.w, s.x + 0.1)):
+				_relief_face(Vector3(s.y, s.w, s.x), Vector3(s.z, s.w, s.x), Vector3.BACK)
 			continue
 		var x: float = deck.x0 + 1.0
 		while x < deck.x1 - 0.5:
@@ -275,9 +285,9 @@ func _foundations() -> void:
 
 
 func _pier(head: Vector3, footprint: Vector3) -> void:
-	var height: float = head.y - BASE_Y
+	var height: float = head.y - _land_y
 	if height > 0.4:
-		_art.batch.box(&"base", Vector3(head.x, BASE_Y + height * 0.5, head.z),
+		_art.batch.box(&"base", Vector3(head.x, _land_y + height * 0.5, head.z),
 			Vector3(footprint.x, height, footprint.z), _look.wall.darkened(0.38))
 
 
@@ -293,7 +303,7 @@ func _relief_face(start: Vector3, finish: Vector3, outward: Vector3) -> void:
 			var band: float = RELIEF_BANDS[index_band]
 			var overhang: float = (0.05 + scallop * (0.28 if index_band % 2 == 0 else 0.78)) * sin(band * PI)
 			var point := edge + outward * overhang
-			point.y = lerpf(edge.y - 0.17, BASE_Y - 0.14, band)
+			point.y = lerpf(edge.y - 0.17, _land_y - 0.14, band)
 			row.append(point)
 		rows.append(row)
 	_skin(&"floor", rows, outward, _look.skirt.lerp(_look.channel, 0.36))
@@ -358,28 +368,37 @@ func _root(knots: PackedVector3Array, radius: float, flatten := 1.0) -> void:
 	_skin(&"floor", rows, rows[0][0] - points[0], tint)
 
 
-func _root_bridge_flank(deck: Dictionary) -> void:
-	var east: float = deck.x1
-	var west: float = deck.x0
-	var center: float = (deck.z0 + deck.z1) * 0.5
-	var y: float = (deck.y0 + deck.y1) * 0.5
-	_root(PackedVector3Array([Vector3(east - 0.38, deck.y0 - 0.50, deck.z0),
-		Vector3(east + 1.0, y - 1.02, center + 2.0), Vector3(east + 0.58, y - 1.9, center - 0.9),
-		Vector3(east - 0.56, deck.y1 - 0.38, deck.z1)]), 0.83, 0.74)
-	_root(PackedVector3Array([Vector3(east + 0.17, y - 1.1, center + 2.6),
-		Vector3(east + 1.45, y - 1.58, center), Vector3(east + 1.1, y - 3.0, center - 2.1),
-		Vector3(east - 0.2, y - 4.8, center - 4.0)]), 0.48)
-	if is_equal_approx(float(deck.y0), float(deck.y1)):
-		var stagger: float = sin(center * 0.3) * 1.75
-		var knots := PackedVector3Array([Vector3(west - 1.55, y - 1.8, center + 5.4),
-			Vector3(west - 0.84, y + 1.03, center + stagger + 2.8),
-			Vector3(west - 0.58, y + 1.86, center + stagger),
-			Vector3(west - 0.4, y + 0.92, center + stagger - 1.65),
-			Vector3(west + 1.18, y + 0.03, center - 4.44)])
-		_root(knots, 0.69)
-		_root(PackedVector3Array([knots[1], Vector3(west - 0.1, y + 0.48, center + 0.8),
-			Vector3(west + 0.35, y + 0.13, center - 1.2), Vector3(west + 1.82, y + 0.02, center - 3.14)]), 0.43, 0.7)
-		_gate_roots(Vector3(west - 2.4, y - 1.87, center - stagger - 2.0), 0.66)
+## One continuous fluted trunk. Its broad back is the actual walk surface, its taper hangs
+## in space below it. Sample the same stations, including the necks between fight rooms.
+func _root_underside() -> void:
+	var rows: Array[PackedVector3Array] = []
+	var points := PackedVector4Array()
+	for d: Dictionary in _decks:
+		if not (String(d.name).begins_with("Colonnade") or String(d.name).begins_with("Root")):
+			continue
+		if points.is_empty():
+			points.append(d.s)
+		points.append(d.n)
+	for i: int in range(1, points.size()):
+		var a: Vector4 = points[i - 1]
+		var b: Vector4 = points[i]
+		var steps: int = ceili(absf(a.x - b.x) / 0.8)
+		for j: int in range(0 if i == 1 else 1, steps + 1):
+			var station: Vector4 = a.lerp(b, j / float(steps))
+			var row := PackedVector3Array()
+			var hw := (station.z - station.y) * 0.5
+			var cx := station.y + hw
+			for k: int in 19:
+				var phi := k * PI / 18.0
+				var depth := hw * 0.65 + 0.52 * sin(station.x * 0.28)
+				var flute := 0.19 * sin(phi * 20.0 + station.x * 0.37)
+				row.append(Vector3(cx + cos(phi) * (hw + flute),
+					station.w - 0.20 - sin(phi) * (depth + flute), station.x))
+			rows.append(row)
+	_skin(&"floor", rows, Vector3.DOWN, Color(_look.colonnade.lerp(_look.coping, 0.40), ROOT_SURFACE))
+	for spec: Array in [["ColonnadeU1", -43.0], ["ColonnadeU2", -55.0], ["ColonnadeU3", -68.0]]:
+		var side: Vector3 = _layout.section(spec[0], spec[1])
+		_gate_roots(Vector3(side.x - 2.0, side.z - 1.9, spec[1]), 0.64)
 
 
 ## The gate's mature tree stays west of the lane, with a crown over its roots and tiny buds along the bank.
@@ -487,7 +506,7 @@ func _road_landmarks() -> void:
 	_road_retaining_wall()
 	for spec: Array in [[Vector3(-8.8, 4, -9), 84.0, 0.9], [Vector3(-9.6, 4, -26), 101.0, 1.0],
 			[Vector3(-8.6, 2, -47), 90.0, 0.85], [Vector3(-9.4, 2, -61), 80.0, 1.05],
-			[Vector3(-6.7, 0, -98.4), 90.0, 0.86], [Vector3(-7.6, 0, -84), 94.0, 0.82]]:
+			[Vector3(-8.3, 0, -98.4), 90.0, 0.86], [Vector3(-7.6, 0, -84), 94.0, 0.82]]:
 		_arch(spec[0], spec[1], spec[2])
 	# The way into the garden, past the end of the path.
 	_arch(Vector3(0, 0, -129.6), 0.0, 1.12)
@@ -498,9 +517,9 @@ func _road_landmarks() -> void:
 			_stump(at)
 		else:
 			_lantern(at)
-	for spec: Array in [[Vector3(-12.5, BASE_Y, -17), 1.0], [Vector3(-13, BASE_Y, -55), 1.15],
-			[Vector3(11, BASE_Y, -12), 0.55], [Vector3(10.5, BASE_Y, -38), 0.5], [Vector3(23, BASE_Y, -84), 0.8],
-			[Vector3(14, BASE_Y, -99), 0.7]]:
+	for spec: Array in [[Vector3(-12.5, _land_y, -17), 1.0], [Vector3(-13, _land_y, -55), 1.15],
+			[Vector3(11, _land_y, -12), 0.55], [Vector3(10.5, _land_y, -38), 0.5], [Vector3(23, _land_y, -84), 0.8],
+			[Vector3(14, _land_y, -99), 0.7]]:
 		_art.batch.module(&"stone", OUTCROP, _at(spec[0], _rng.randf_range(0.0, 360.0), Vector3.ONE * spec[1]),
 			func(_material: Material) -> Color: return _look.skirt)
 
@@ -516,8 +535,8 @@ func _road_bank(deck: Dictionary, west: bool, rng: RandomNumberGenerator) -> voi
 		var z: float = lerpf(deck.z0 - 0.22, deck.z1 + 0.22, t)
 		var height: float = shoulder * (4.65 if west else 1.35)
 		var spread: float = lerpf(0.65, 5.15 if west else 3.2, shoulder)
-		var crest := Vector3(edge + out * 0.12, BASE_Y + height, z)
-		var toe := Vector3(edge + out * spread, BASE_Y - 0.11, z + rng.randf_range(-0.3, 0.3))
+		var crest := Vector3(edge + out * 0.12, _land_y + height, z)
+		var toe := Vector3(edge + out * spread, _land_y - 0.11, z + rng.randf_range(-0.3, 0.3))
 		var apron: Vector3 = crest.lerp(toe, rng.randf_range(0.45, 0.64)) - Vector3.UP * height * 0.12
 		rows.append(PackedVector3Array([toe, apron, crest] if west else [crest, apron, toe]))
 		if shoulder > 0.4:
@@ -530,7 +549,7 @@ func _road_bank(deck: Dictionary, west: bool, rng: RandomNumberGenerator) -> voi
 			var shell := PackedVector3Array([rows[row][strip], rows[row][strip + 1],
 				rows[row + 1][strip + 1], rows[row + 1][strip]])
 			for corner: int in 4:
-				shell.append(Vector3(shell[corner].x, BASE_Y - 0.16, shell[corner].z))
+				shell.append(Vector3(shell[corner].x, _land_y - 0.16, shell[corner].z))
 			_art.batch.prism(&"bank", shell, Color.WHITE)
 
 
@@ -540,7 +559,7 @@ func _road_retaining_wall() -> void:
 		var head := Vector3(-7.9 + step * 0.78, 0.07 + step * 0.86, -3.9 - step * 0.83)
 		for block: int in 5 - step:
 			var top: Vector3 = head + Vector3.FORWARD * block * 1.16 + Vector3.UP * 0.22 * sin(block * 1.3)
-			var height: float = top.y - BASE_Y
+			var height: float = top.y - _land_y
 			_art.batch.box(&"stone", top - Vector3.UP * height * 0.5, Vector3(0.65, height, 1.12),
 				_look.wall.darkened(0.22), -0.05)
 			if block < 3:
@@ -561,18 +580,33 @@ func _terrace_landmarks() -> void:
 			Vector3(-10.4, 4, -100), Vector3(-8.6, 4, -112), Vector3(-8.6, 4, -119)]:
 		_lantern(at)
 	# Water stopped in the air between the shortcut and the dry channel.
-	for z: float in [-43.0, -55.5, -68.0]:
+	for spec: Array in [["ChannelD1", -43.0], ["ChannelD2", -55.5], ["ChannelD3", -68.0]]:
+		var z: float = spec[1]
+		var shore: Vector3 = _layout.section(spec[0], z)
 		_cascade(Vector3(2.04, 3.52, z), 1.0)
-		_petal_basin(Vector3(17.45, -0.64, z + 1.6), Vector2(2.8, 4.0), true, 0.51)
-		_petal_basin(Vector3(15.63, -1.02, z - 1.4), Vector2(1.28, 2.45), true, 1.5)
+		_petal_basin(Vector3(shore.y + 2.65, shore.z - 1.55, z + 1.6), Vector2(2.8, 4.0), true, 0.51)
+		_petal_basin(Vector3(shore.y + 1.6, shore.z - 1.75, z - 1.4), Vector2(1.28, 2.45), true, 1.5)
+	# The exposed banks are genuine absences in the walkable strip. A recessed
+	# crescent of still water catches moonlight on the river side of each fold.
+	for room: String in ["ChannelD1", "ChannelD2", "ChannelD3"]:
+		var pool_rows: Array[PackedVector3Array] = []
+		for d: Dictionary in _decks:
+			if d.name != room:
+				continue
+			for station: Vector4 in ([d.s, d.n] if pool_rows.is_empty() else [d.n]):
+				var lip := Vector3(station.y, station.w - 1.0, station.x)
+				var span := 1.35 + 0.38 * cos(station.x * 0.85)
+				pool_rows.append(PackedVector3Array([lip + Vector3.LEFT * 0.14,
+					lip + Vector3.LEFT * span, lip + Vector3.LEFT * (span + 0.35) + Vector3.DOWN * 0.23]))
+		_skin(&"glass", pool_rows, Vector3.UP, Color(0.35, 0.67, 0.70, 0.66))
 	_petal_basin(Vector3(10.10, 2.75, -99.6), Vector2(1.6, 3.8), true, 0.15)
 	_petal_basin(Vector3(11.51, 1.85, -101.2), Vector2(1.9, 3.4), true, 2.1)
 
 
 ## Concentric stone steps around a dry drain, repeated at different elevations outside the road.
 func _dry_basin(at: Vector3, radius: Vector2, broken: bool) -> void:
-	var bounds := AABB(Vector3(at.x - radius.x, BASE_Y, at.z - radius.y),
-		Vector3(radius.x * 2.0, at.y - BASE_Y + 0.85, radius.y * 2.0))
+	var bounds := AABB(Vector3(at.x - radius.x, _land_y, at.z - radius.y),
+		Vector3(radius.x * 2.0, at.y - _land_y + 0.85, radius.y * 2.0))
 	if _overlaps_floor(bounds, 0.1) or not clear_of_sight(bounds):
 		return
 	dry_basins.append(bounds)
@@ -585,7 +619,7 @@ func _dry_basin(at: Vector3, radius: Vector2, broken: bool) -> void:
 func _petal_basin(at: Vector3, radius: Vector2, wet: bool, turn: float) -> void:
 	var profile: Array[Vector2] = [Vector2(0.05, 0.04), Vector2(0.30, 0.05), Vector2(0.47, 0.07),
 		Vector2(0.52, 0.19), Vector2(0.62, 0.20), Vector2(0.66, 0.32), Vector2(0.77, 0.33),
-		Vector2(0.83, 0.48), Vector2(0.96, 0.51), Vector2(1.0, 0.42), Vector2(0.95, BASE_Y - at.y)]
+		Vector2(0.83, 0.48), Vector2(0.96, 0.51), Vector2(1.0, 0.42), Vector2(0.95, _land_y - at.y)]
 	var rows: Array[PackedVector3Array] = []
 	for index: int in 29:
 		var angle: float = TAU * index / 28.0
@@ -640,8 +674,8 @@ func _court_landmarks() -> void:
 	_arch(Vector3(8.6, 5, -152.6), -18.0, 0.9)
 	for at: Vector3 in [Vector3(-4.6, 5, -151.6), Vector3(4.6, 5, -151.6), Vector3(-13.4, 5, -150.8), Vector3(13.4, 5, -150.8)]:
 		_lantern(at)
-	for at: Vector3 in [Vector3(-6.4, BASE_Y, -155), Vector3(6.6, BASE_Y, -155.5), Vector3(-16, BASE_Y, -154),
-			Vector3(15.5, BASE_Y, -153)]:
+	for at: Vector3 in [Vector3(-6.4, _land_y, -155), Vector3(6.6, _land_y, -155.5), Vector3(-16, _land_y, -154),
+			Vector3(15.5, _land_y, -153)]:
 		_tree(at, 5.4 + _rng.randf_range(0.0, 1.2), true)
 
 
@@ -666,7 +700,7 @@ func _arch(at: Vector3, yaw: float, size: float) -> void:
 		push_warning("Garden art: an arch at %s would hide a floor" % at)
 		return
 	tall.append(box)
-	var height: float = at.y - BASE_Y
+	var height: float = at.y - _land_y
 	if height > 0.1:
 		_art.batch.box(&"base", at + Vector3.DOWN * height * 0.5, Vector3(5.9 * size, height, 1.4 * size),
 			_look.skirt, deg_to_rad(yaw))
@@ -679,7 +713,7 @@ func _arch(at: Vector3, yaw: float, size: float) -> void:
 
 ## A stone pier from the land up to `top`.
 func _stand(top: Vector3, width: float) -> void:
-	var height: float = top.y - BASE_Y
+	var height: float = top.y - _land_y
 	if height > 0.05:
 		_art.batch.box(&"base", top + Vector3.DOWN * height * 0.5, Vector3(width, height, width), _look.skirt)
 
@@ -739,7 +773,7 @@ func _basin(foot: Vector3, size: Vector3) -> void:
 			top + edge * 0.81 - Vector3.UP * 0.06]))
 	_skin(&"floor", rows, Vector3.UP, _look.coping.lerp(_look.channel, 0.35))
 	_skin(&"glass", water_rows, Vector3.UP, Color(0.37, 0.62, 0.69, 0.72))
-	_lotus(foot + Vector3(-1.32, size.y + 0.07, -2.75), 1.33, 0.34)
+	_lotus(foot + Vector3(-0.45, size.y + 0.07, -2.45), 1.07, 0.34)
 	for index: int in 3:
 		var center: Vector3 = foot + Vector3(0.28 * sin(index * 2.4), size.y - 0.027, (index - 1) * 1.45)
 		_lily_pad(center, 0.49 - 0.075 * index, index * 2.7)
@@ -858,7 +892,7 @@ func _scatter() -> void:
 	while z < bounds.end.y:
 		var x: float = bounds.position.x
 		while x < bounds.end.x:
-			var at := Vector3(x + _rng.randf_range(-1.1, 1.1), BASE_Y, z + _rng.randf_range(-1.1, 1.1))
+			var at := Vector3(x + _rng.randf_range(-1.1, 1.1), _land_y, z + _rng.randf_range(-1.1, 1.1))
 			x += 3.9
 			if _overlaps_floor(AABB(at - Vector3(1.7, 0, 1.7), Vector3(3.4, 0.1, 3.4)), 0.3):
 				continue

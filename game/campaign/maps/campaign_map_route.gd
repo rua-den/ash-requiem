@@ -93,6 +93,11 @@ func place_player(motor: CharacterBody3D) -> Vector3:
 	return motor.global_position
 
 func start() -> void:
+	if _stage == 1:
+		# The grille is mostly air, but its tall gameplay blocker is a solid box.
+		# Only the camera query ignores it; Kane, foes and projectiles still hit it.
+		var grille: StaticBody3D = passages.get_node("bridge_gate")
+		_arena.camera_rig.occlusion_excludes.append(grille.get_rid())
 	field = Field.new(_arena, layout, run)
 	var overlay := CanvasLayer.new()
 	overlay.name = "ChapterObjective"

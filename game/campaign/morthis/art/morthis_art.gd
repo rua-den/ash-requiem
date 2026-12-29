@@ -24,7 +24,8 @@ const FLOORS := {
 	"FarGate": [0, "court"], "Stair": [1, "ramp"], "StreetA": [2, "ash_road"], "StreetB": [2, "ash_road"],
 	"StreetFall": [1, "ramp"], "Landing": [0, "terrace"], "WellYard": [5, "channel"], "Bridge": [3, "colonnade"],
 	"BridgeFall": [1, "ramp"], "LowerA": [2, "garden_paving"], "LowerB": [2, "garden_paving"],
-	"CourtFall": [1, "ramp"], "BellCourt": [4, "court"],
+	"CourtFall": [1, "ramp"], "BellCourt": [4, "court"], "HandTurn": [2, "ash_road"],
+	"WellDescent": [1, "ramp"], "BridgeEntry": [3, "colonnade"], "TowerTurn": [1, "ramp"],
 }
 ## How solid the great bridge stays while it is between the camera and Kane, and how fast it changes.
 const BRIDGE_THIN := 0.16
@@ -150,8 +151,9 @@ func _absorb(piece: Node) -> void:
 	var at: Transform3D = (piece as Node3D).transform
 	var piece_name := String(piece.name)
 	mesh.visible = false
-	if FLOORS.has(piece_name):
-		var floor_look: Array = FLOORS[piece_name]
+	var site: String = piece_name.get_slice("__", 0)
+	if FLOORS.has(site):
+		var floor_look: Array = FLOORS[site]
 		var tone: Color = look.get(floor_look[1])
 		batch.add(&"floor", mesh.mesh.surface_get_arrays(0), at, Color(tone, floor_look[0] / 8.0))
 	elif piece_name.begins_with("Rail"):
