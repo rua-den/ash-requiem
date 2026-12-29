@@ -9,6 +9,7 @@ const FAST_MS := 9.0
 
 var _failures: Array[String] = []
 var _ms := 0.0
+var _fps := 60.0
 var _minimized := false
 var _ctl: AshAutoRenderScale
 
@@ -49,6 +50,7 @@ func _run() -> void:
 	await _test_controller()
 	await _test_no_file_reads()
 	await _test_minimized()
+	await _test_headroom()
 	await _test_real_arena()
 	if FileAccess.file_exists(InputSettings.config_path):
 		DirAccess.remove_absolute(cfg_abs)
@@ -231,6 +233,41 @@ func _test_minimized() -> void:
 	_check(_scale_is(1.0), "minimizing restarts the count")
 	await _one_step()
 	_check(_scale_is(0.85), "judging resumes once restored")
+	arena.free()
+
+## Controlled inputs approximate the observed Morthis plateau. They are not a frame trace.
+func _test_headroom() -> void:
+	if _ctl == null:
+		return
+	GameSettings.set_effects_level(0)
+	GameSettings.set_display({"render_scale": GameSettings.SCALE_AUTO, "max_fps": 120})
+	var arena := _stub_arena()
+	_ctl.fps_source = func() -> float: return _fps
+	_ms = 16.0
+	_fps = 60.0
+	await _frames(400)
+	_check(_scale_is(1.0), "16 ms with stable 60 FPS preserves full resolution")
+	_fps = 54.0
+	_ms = 6.0
+	await _frames(400)
+	_check(_scale_is(1.0), "low FPS without GPU pressure preserves full resolution")
+	_ms = 16.0
+	await _frames(120)
+	_check(_scale_is(1.0), "a short near-budget burst does not downscale")
+	paused = true
+	await _frames(3)
+	paused = false
+	await _frames(AshAutoRenderScale.SETTLE_FRAMES + 150)
+	_check(_scale_is(1.0), "a pause discards previous pressure")
+	await _frames(110)
+	_check(_scale_is(0.85), "sustained 54 FPS at 16 ms GPU triggers the first Auto step")
+	await _frames(480)
+	_check(_scale_is(0.85), "near-budget fallback alone never drops to 70%")
+	GameSettings.set_display({"render_scale": 1.0})
+	await _frames(480)
+	_check(_scale_is(1.0), "explicit 100% always wins over near-budget pressure")
+	_ctl.fps_source = Callable()
+	_ms = FAST_MS
 	arena.free()
 
 ## The real arena needs no wiring of its own for the controller to act on it.

@@ -2,6 +2,7 @@ class_name AshAutoRenderScale
 extends Node
 ## "Auto" render scale: while the arena runs, watches the root viewport's GPU time and steps down
 ## GameSettings.RENDER_SCALES when it stays over the frame budget. It never steps up (no oscillation);
+## Near the budget, only prolonged missed cadence can trigger the first step.
 ## GameSettings restarts from the top on a new window size, Effects level or session.
 ## Presentation only: it sets the viewport's 3D scaling and nothing else. Added once to the root by
 ## GameSettings.apply().
@@ -11,14 +12,22 @@ const SETTLE_FRAMES := 90  # skipped after loading, a pause or a step change
 const WINDOW_FRAMES := 120  # then judged in windows of this many measured frames
 const OVER_FRAMES := 90  # a window with this many over budget steps down, so spikes do not
 
+# Leave up to 10% for work outside the measured viewport when 60 FPS is missed.
+const GPU_PRESSURE_RATIO := 0.90
+const MISSED_FPS := 57.0
+const PRESSURE_WINDOWS := 2
+
 ## GPU time of the last rendered frame in ms, 0 when the renderer cannot tell. Tests inject their own.
 var gpu_ms_source := Callable()
+var fps_source := Callable()
 ## Whether the window is minimized. Tests inject their own.
 var minimized_source := Callable()
 var _key := ""
 var _settle := SETTLE_FRAMES
 var _seen := 0
 var _over := 0
+var _pressured := 0
+var _pressure_windows := 0
 
 func _init() -> void:
 	name = "AutoRenderScale"
@@ -45,24 +54,36 @@ func _process(_delta: float) -> void:
 		_restart()
 		return
 	var ms := _gpu_ms()
-	if ms <= 0.0:
+	if ms <= 0.0 or not is_finite(ms):
+		_pressure_windows = 0
+		_pressured = 0
 		return
 	if _settle > 0:
 		_settle -= 1
 		return
 	_seen += 1
-	if ms > budget_ms():
+	var budget := budget_ms()
+	if ms > budget:
 		_over += 1
+	if budget <= 1000.0 / TARGET_FPS and ms >= budget * GPU_PRESSURE_RATIO:
+		var fps: float = fps_source.call() if fps_source.is_valid() else Engine.get_frames_per_second()
+		if fps > 0.0 and fps < MISSED_FPS:
+			_pressured += 1
 	if _seen < WINDOW_FRAMES:
 		return
-	var slow := _over >= OVER_FRAMES
+	_pressure_windows = _pressure_windows + 1 if _pressured >= OVER_FRAMES else 0
+	_pressured = 0
+	var first_step := _pressure_windows >= PRESSURE_WINDOWS and is_equal_approx(GameSettings.auto_scale(), 1.0)
+	var slow := _over >= OVER_FRAMES or first_step
 	_seen = 0
 	_over = 0
 	if slow and GameSettings.step_auto_down():
-		_settle = SETTLE_FRAMES
+		_restart()
 		GameSettings.apply_scale()
 
 func _restart() -> void:
+	_pressured = 0
+	_pressure_windows = 0
 	_settle = SETTLE_FRAMES
 	_seen = 0
 	_over = 0

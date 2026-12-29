@@ -103,9 +103,9 @@ func _check_perf_config(path: String) -> void:
 			and int(initial.get("vsync_mode", -1)) == DisplayServer.window_get_vsync_mode()
 			and initial.get("render_px") == [float(client.x), float(client.y)],
 			"rendered snapshot matches actual backend, client, output texture and runtime VSync")
-		_check(initial.size() == 10, "rendered snapshot has only allowlisted performance fields")
+		_check(initial.size() == 11, "rendered snapshot has only allowlisted performance fields")
 	else:
-		_check(initial.size() == 4 and display_keys.all(
+		_check(initial.size() == 5 and display_keys.all(
 			func(k: String) -> bool: return not initial.has(k)), "headless snapshot omits all six display-only values")
 
 	GameSettings.set_display({"max_fps": 30, "vsync": false, "render_scale": 0.85}, false)
@@ -116,7 +116,7 @@ func _check_perf_config(path: String) -> void:
 	await _frames(125)
 	var changed := _perf_snapshots(path)
 	var latest: Dictionary = changed.back() if not changed.is_empty() else {}
-	_check(changed.size() == 2 and int(latest.get("max_fps", -1)) == 30 and int(latest.get("effects_level", -1)) == 2
+	_check(changed.size() == 2 and latest.get("scale_auto", true) == false and int(latest.get("max_fps", -1)) == 30 and int(latest.get("effects_level", -1)) == 2
 		and is_equal_approx(float(latest.get("viewport_scale_3d", -1.0)), 0.85)
 		and latest.get("viewport_scaling_3d_mode_requested") == "fsr1", "applied display and FX changes emit one updated sample")
 	if rendered:

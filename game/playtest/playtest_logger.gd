@@ -839,7 +839,8 @@ func _poll_grunts() -> void:
 
 ## An allowlisted runtime snapshot, not a dump of project settings, hardware or command-line flags.
 func _perf_config(viewport: Viewport) -> Dictionary:
-	var config := {"max_fps": Engine.max_fps, "effects_level": GameSettings.effects_level()}
+	var config := {"max_fps": Engine.max_fps, "effects_level": GameSettings.effects_level(),
+		"scale_auto": GameSettings.live_render_scale() == GameSettings.SCALE_AUTO}
 	if viewport != null:
 		config["viewport_scale_3d"] = snappedf(viewport.scaling_3d_scale, 0.001)
 		if PERF_SCALING_MODES.has(viewport.scaling_3d_mode):
