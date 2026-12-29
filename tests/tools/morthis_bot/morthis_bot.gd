@@ -12,6 +12,9 @@ const MorthisRun := preload("res://game/campaign/morthis/logic/run.gd")
 
 const ZONE_RANGE_M := 9.0
 const PULL_AFTER_TICKS := 40
+const PERF_WARMUP_TICKS: int = 30
+const QUICK_COMBAT_TICKS: int = 120
+const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,render_scale,phys_ms,proc_ms,draws,player_x,player_y,player_z"
 
 var _combo := "JJK"
 var _priority := "nearest"
@@ -45,6 +48,26 @@ var _sunk: Dictionary = {}
 var _zone_held := 0
 var _pulls_done := 0
 var _pull_was := false
+var _perf_csv: String = ""
+var _perf_window: Vector2i = Vector2i.ZERO
+var _perf_scale: float = 1.0
+var _perf_vsync: bool = true
+var _perf_cap: int = 120
+var _perf_effects: int = AshEnvQuality.HIGH
+var _perf_quick: bool = false
+var _perf_quick_done: bool = false
+var _perf_warm_until: int = 0
+var _perf_warmup: AshVfxWarmup
+var _perf_lines: PackedStringArray = []
+var _perf_previous_usec: int = 0
+var _perf_previous_group: String = ""
+var _perf_previous_attempt: int = -1
+var _perf_origin_usec: int = 0
+var _perf_origin_unix_s: float = 0.0
+var _perf_initial_delta: float = -1.0
+var _perf_varying_delta: bool = false
+var _perf_resized: bool = false
+var _perf_metadata: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -57,6 +80,16 @@ func _initialize() -> void:
 			"priority": _priority = pair[1]
 			"commands": _commands = pair[1] != "0"
 			"well": _well = pair[1] != "0"
+			"perf_csv": _perf_csv = pair[1]
+			"perf_window":
+				var dimensions: PackedStringArray = pair[1].split("x")
+				if dimensions.size() == 2:
+					_perf_window = Vector2i(int(dimensions[0]), int(dimensions[1]))
+			"perf_scale": _perf_scale = float(pair[1])
+			"perf_vsync": _perf_vsync = pair[1] == "1"
+			"perf_cap": _perf_cap = int(pair[1])
+			"perf_effects": _perf_effects = int(pair[1])
+			"perf_quick": _perf_quick = pair[1] == "1"
 	super()
 
 
@@ -69,6 +102,9 @@ func _isolate() -> void:
 # ---------------------------------------------------------------- the way in
 
 func _enter_chapter() -> bool:
+	if not _perf_csv.is_empty() and not _prepare_perf():
+		quit(2)
+		return false
 	_write_veyr()
 	_write_garden()
 	change_scene_to_file(PlaytestSession.MENU_SCENE)
@@ -86,7 +122,108 @@ func _enter_chapter() -> bool:
 	await _enter_map()
 	if not _check(_problem.is_empty() and int(_arena.get("campaign_stage")) == 5, "the button lands in Morthis"):
 		return await _abort()
+	if not _perf_csv.is_empty():
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+		RenderingServer.frame_post_draw.connect(_perf_frame)
 	return true
+
+
+func _enter_map() -> void:
+	await super()
+	if _perf_csv.is_empty() or not is_instance_valid(_arena):
+		return
+	_perf_warm_until = _tick + PERF_WARMUP_TICKS
+	_perf_warmup = null
+	for child: Node in _arena.get_children():
+		if child is AshVfxWarmup:
+			_perf_warmup = child
+
+
+func _prepare_perf() -> bool:
+	if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_driver_name() == "dummy":
+		printerr("MORTHIS_PERF requires a native rendered display")
+		return false
+	if _perf_window.x <= 0 or _perf_window.y <= 0:
+		printerr("MORTHIS_PERF needs perf_window=WIDTHxHEIGHT")
+		return false
+	GameSettings.set_effects_level(_perf_effects)
+	GameSettings.preview_display({"resolution": "%dx%d" % [_perf_window.x, _perf_window.y],
+		"window_mode": GameSettings.MODE_WINDOWED, "render_scale": _perf_scale,
+		"vsync": _perf_vsync, "max_fps": _perf_cap})
+	DisplayServer.window_set_size(_perf_window)
+	return true
+
+
+func _perf_frame() -> void:
+	var now: int = Time.get_ticks_usec()
+	if not is_instance_valid(_arena) or current_scene != _arena or paused or _tick < _perf_warm_until \
+			or is_instance_valid(_perf_warmup) or bool(_arena.get("finished")) \
+			or bool(_route.run.ending_pending):
+		_perf_previous_usec = 0
+		return
+	var group: String = _route.run.active_group
+	var attempt: int = _route.run.active_attempt if not group.is_empty() else 0
+	if group.is_empty():
+		group = "travel"
+	if _perf_origin_usec == 0:
+		_perf_origin_usec = now
+		_perf_origin_unix_s = Time.get_unix_time_from_system()
+		_perf_initial_delta = root.get_process_delta_time() / maxf(Engine.time_scale, 0.001)
+		_perf_metadata = _perf_display()
+		root.size_changed.connect(func() -> void: _perf_resized = true)
+	# Godot consumes --fixed-fps before exposing the remaining arguments to scripts.
+	var delta: float = root.get_process_delta_time() / maxf(Engine.time_scale, 0.001)
+	_perf_varying_delta = _perf_varying_delta or not is_equal_approx(delta, _perf_initial_delta)
+	if _perf_previous_usec > 0 and group == _perf_previous_group and attempt == _perf_previous_attempt \
+			and now > _perf_previous_usec:
+		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid())
+		var gpu_cell: String = "%.3f" % gpu if is_finite(gpu) and gpu > 0.0 else ""
+		var pos: Vector3 = _player.motor.global_position
+		var phys_ms: float = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		var proc_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		_perf_lines.append("%.6f,%d,%s,%d,%.3f,%s,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f" % [
+			(now - _perf_origin_usec) / 1000000.0, _tick, group, attempt, (now - _perf_previous_usec) / 1000.0,
+			gpu_cell, root.scaling_3d_scale, phys_ms, proc_ms, draws, pos.x, pos.y, pos.z])
+	_perf_previous_usec = now
+	_perf_previous_group = group
+	_perf_previous_attempt = attempt
+
+
+func _perf_display() -> Dictionary:
+	var window: Vector2i = DisplayServer.window_get_size()
+	var render_px: Vector2i = GameSettings.render_size(window, root.scaling_3d_scale)
+	return {"engine": Engine.get_version_info()["string"], "os": OS.get_name(), "display_server": DisplayServer.get_name(),
+		"renderer_method": RenderingServer.get_current_rendering_method(),
+		"renderer_driver": RenderingServer.get_current_rendering_driver_name(),
+		"adapter": RenderingServer.get_video_adapter_name(), "window_px": [window.x, window.y],
+		"render_px": [render_px.x, render_px.y], "render_scale": snappedf(root.scaling_3d_scale, 0.001),
+		"scale_mode_requested": root.scaling_3d_mode, "effects_level": GameSettings.effects_level(),
+		"vsync_mode": DisplayServer.window_get_vsync_mode(), "fps_cap": Engine.max_fps,
+		"msaa_3d": root.msaa_3d, "screen_space_aa": root.screen_space_aa}
+
+
+func _save_perf(result: Dictionary) -> void:
+	if RenderingServer.frame_post_draw.is_connected(_perf_frame):
+		RenderingServer.frame_post_draw.disconnect(_perf_frame)
+	var final_display: Dictionary = _perf_display()
+	result["performance"] = {"first_display": _perf_metadata, "last_display": final_display,
+		"first_frame_unix_s": _perf_origin_unix_s, "window_resized": _perf_resized,
+		"variable_process_delta": _perf_varying_delta, "warmup_physics_ticks": PERF_WARMUP_TICKS,
+		"physics_hz": Engine.physics_ticks_per_second, "sample_frames": _perf_lines.size()}
+	var file: FileAccess = FileAccess.open(_perf_csv, FileAccess.WRITE)
+	if file == null:
+		_check(false, "frame CSV opens")
+		return
+	file.store_string(PERF_CSV_HEADER + "\n" + "\n".join(_perf_lines) + "\n")
+	_check(file.get_error() == OK, "frame CSV writes")
+	file.close()
+	if _perf_quick_done:
+		# Capture after the last measured draw so readback cannot affect frame timing.
+		await RenderingServer.frame_post_draw
+		var image: Image = root.get_texture().get_image()
+		_check(image != null and not image.is_empty() and image.save_png(_perf_csv.get_basename() + ".png") == OK,
+			"quick profile captures active combat")
 
 
 ## A Garden save as chapter II leaves it: Kagari reborn.
@@ -353,6 +490,9 @@ func _observe() -> void:
 	super()
 	if _group != before and not _group.is_empty():
 		_group_log.append({"group": _group, "at_s": snappedf(_tick / 60.0, 0.1), "kane": str(_player.motor.global_position)})
+	if _perf_quick and not _perf_csv.is_empty() and _group == "10a" and _group_ticks >= QUICK_COMBAT_TICKS:
+		_perf_quick_done = true
+		_problem = "quick profile reached its active combat tick limit"
 
 
 func _foe_rows(group: String) -> Dictionary:
@@ -395,7 +535,24 @@ func _interlude() -> bool:
 	return true
 
 
+func _finish_run() -> void:
+	if not _perf_quick_done:
+		await super()
+		return
+	_release_all()
+	var result: Dictionary = {"source": "BOT (tests/tools/morthis_bot), not human play", "outcome": "PROFILED",
+		"seed": _seed, "profile": _profile, "sim_s": snappedf(_tick / 60.0, 0.1), "deaths": _deaths,
+		"damage_total": snappedf(_damage_total, 0.1), "isolation": {"user_data_dir": OS.get_user_data_dir(),
+		"blocked_real_writes": UserConfig.blocked_count}}
+	await _after_run(result)
+	_write(result)
+	print("GARDEN_BOT_DONE Morthis quick profile seed=%d" % _seed)
+	quit(0 if _failures.is_empty() else 1)
+
+
 func _after_run(result: Dictionary) -> void:
+	if not _perf_csv.is_empty():
+		await _save_perf(result)
 	if _arena != null and is_instance_valid(_arena) and bool(_arena.get("finished")) and result.outcome == "VICTORY":
 		var results: Node = _arena.get("results")
 		await _results_ready(results)
