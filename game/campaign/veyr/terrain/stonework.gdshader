@@ -66,7 +66,7 @@ void fragment() {
 			float iron = smoothstep(0.34, 0.77, apron * 0.78 + streak * 0.29);
 			tile = vec2(0.0, 1.0);
 			mean_rgb = vec3(0.585, 0.546, 0.496);
-			color = mix(vec3(0.342, 0.302, 0.263), vec3(0.235, 0.151, 0.113), iron * 0.74);
+			color = mix(vec3(0.384, 0.344, 0.309), vec3(0.259, 0.179, 0.138), iron * 0.74);
 		} else if (oxidized_soil) {
 			// Packed red earth, scoured on the route around the old bell rite.
 			float shore = 1.0 - smoothstep(-0.14, 2.6, bank);
@@ -75,7 +75,7 @@ void fragment() {
 			float cut = 1.0 - smoothstep(0.23, 0.74, scar);
 			tile = vec2(0.0, 0.0);
 			mean_rgb = vec3(0.383, 0.314, 0.262);
-			color = mix(vec3(0.360, 0.243, 0.181), vec3(0.232, 0.186, 0.157),
+			color = mix(vec3(0.356, 0.279, 0.220), vec3(0.232, 0.200, 0.175),
 				(0.64 * shore + 0.20 * cut) * (0.35 + 0.65 * streak));
 		}
 		vec3 detail = ground_detail(metres / 3.5, tile, mean_rgb);
