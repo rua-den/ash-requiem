@@ -184,6 +184,8 @@ Every production enemy must define:
 - off-screen behavior;
 - test scenario.
 
+For every enemy and boss, show the attack windup through the pose and weapon motion. Keep the timing data for combat, audio and tests. Omit overhead attack symbols, warning flashes and attack-area graphics during windup and execution. Keep actual projectiles, contact feedback, ally commands and environmental hazards visible.
+
 Enemy difficulty comes from readable combinations and decisions, not concealed timing or uncontrolled simultaneous attacks.
 
 ## 10. Game-feel contract
