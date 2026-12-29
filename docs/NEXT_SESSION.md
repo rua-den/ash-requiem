@@ -1,5 +1,9 @@
 # Tiếp quản phiên sau
 
+## Sau playtest Windows 0.8.9 · Đề xuất Sprint 25–28
+
+[Đọc kết quả bốn phiên và plan cập nhật](campaign/endgame-r01/SPRINT_25_28.md). Log `99cd04a` từ bản `4e54772a`. Bắt đầu ở Morthis 10e, giây 133–135, trước boss. Tái hiện ở 1080p Forward+ High và đo từng khung trước khi nâng ánh sáng. Tách pause Garden khỏi giao chiến. Chưa thay đổi runtime, chưa chốt nguyên nhân. Các mục dưới đây là lịch sử.
+
 ## Sprint 21–24 · Hoàn tất trên main local
 
 [Thay đổi và bằng chứng](campaign/endgame-r01/SPRINT_21_24.md). Mã game `9c7eb91e`. Bản Windows 0.8.9 đã qua 253/253 smoke, 15 mốc hành trình và QA độc lập. Gói Dot `.agent-work/Sprint21-24-Dot.bundle` cần nền `22b7f727`. Nếu máy khác mới có `05e83376`, lần lượt lấy các bundle Sprint13-16, Sprint17-20 và Sprint21-24. Ảnh và phim ở `.agent-work/previews/s21-24/`. Giữ ZIP 0.8.8. Không push hay phát hành.
