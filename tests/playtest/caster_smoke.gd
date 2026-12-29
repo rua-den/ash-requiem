@@ -94,14 +94,14 @@ func _fire_tests() -> void:
 	var released := await _wait_state(c, AshCaster.State.ACTIVE, 20)
 	_check(released and c.bolts_fired == 1, "bolt fired after windup")
 	_check(not c.telegraph.is_visible_in_tree() and is_instance_valid(c.last_bolt) and c.last_bolt.is_visible_in_tree(), "release keeps the live projectile visible")
-	var purple_parts := 0
+	var base_materials := 0
 	for entry: Dictionary in c._mats:
 		var mat: ShaderMaterial = entry["mat"]
-		var glow: Color = mat.get_shader_parameter(&"hit_glow")
+		var albedo: Color = mat.get_shader_parameter(&"albedo")
 		var power := float(mat.get_shader_parameter(&"hit_energy"))
-		if glow.b > glow.r and glow.r > glow.g and glow.g < 0.65 and is_equal_approx(power, AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY):
-			purple_parts += 1
-	_check(purple_parts > 0 and purple_parts == c._mats.size(), "caster body retains its violet role color at release, not a white silhouette")
+		if albedo.is_equal_approx(entry["base"]) and is_zero_approx(power):
+			base_materials += 1
+	_check(base_materials > 0 and base_materials == c._mats.size(), "caster releases with its base body materials")
 	var hit := false
 	for i in 120:
 		await _step(1)
