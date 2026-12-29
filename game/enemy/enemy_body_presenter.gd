@@ -172,9 +172,9 @@ func decay(delta: float) -> void:
 	armor_flash = maxf(armor_flash - delta, 0.0)
 
 ## Pushes the enemy's chosen look to the materials. Armor flash and hit flash override it (flash wins). Uniforms are
-## only written when the look changed or a status tint is being blended on top. `stagger_on` and `armor_hint` drive
-## the labels; `status` blends its burn/chill tint last.
-func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: EnemyStatus, stagger_on: bool, armor_hint: bool) -> void:
+## only written when the look changed or a status tint is being blended on top.
+## Show ARMOR only when a hit meets armor, never as an advance cue.
+func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: EnemyStatus, stagger_on: bool) -> void:
 	var held_now: bool = held and stagger_on
 	_set_held_edge(held_now)
 	if held_now:
@@ -215,7 +215,7 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 	if stagger_label != null:
 		stagger_label.visible = stagger_on
 	if armor_label != null:
-		armor_label.visible = armor_flash > 0.0 or armor_hint
+		armor_label.visible = armor_flash > 0.0
 	var k := clampf(punch / PUNCH_SECONDS, 0.0, 1.0)
 	var sq := punch_amount * sin(k * PI)
 	var squash := Vector3(1.0 + sq, 1.0 - sq * 0.8, 1.0 + sq)

@@ -143,7 +143,7 @@ func _apply_visuals(_delta: float) -> void:
 		State.GETUP:
 			tint = Color(0.8, 0.8, 0.85)
 			tint_w = 0.3
-	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER, _in_armor())
+	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER)
 
 # ---------------------------------------------------------------- public API (mirrors AshGrunt)
 

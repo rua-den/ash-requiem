@@ -148,11 +148,14 @@ func _armor_tests() -> void:
 	var g: AshGrunt = f.grunts[0]
 	var got: bool = await _wait_label(g, "windup_armor", 400)
 	_check(got, "windup_armor label reached")
+	g._apply_visuals()
+	_check(not g._look.armor_label.visible, "armored windup has no warning label")
 	var hp0: float = g.get_node("HitReceiver").health
 	g.get_node("HitReceiver").apply_damage({"damage": 5.0, "style_event": "light_1"})
 	await _step(2)
 	var hp1: float = g.get_node("HitReceiver").health
 	_check(hp1 < hp0 and g.state == AshGrunt.State.WINDUP, "light hit during armor: damage, no interrupt (%s)" % g.get_state_label())
+	_check(g._look.armor_label.visible, "armored contact still gives hit feedback")
 	f.root.queue_free()
 	var f2 := _fresh(1, 1, 101)
 	var g2: AshGrunt = f2.grunts[0]
