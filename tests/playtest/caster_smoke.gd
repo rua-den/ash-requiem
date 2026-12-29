@@ -86,14 +86,14 @@ func _fire_tests() -> void:
 	c.attack_telegraphed.connect(func(_c, w): tele.append(w))
 	var got := await _wait_state(c, AshCaster.State.WINDUP, 200)
 	_check(got and tele.size() == 1 and is_equal_approx(tele[0], c.tuning.windup_seconds), "telegraph signal emitted at windup start")
-	_check(c.get_node("Telegraph").visible and c.bolts_fired == 0, "telegraph visible, no bolt during windup")
+	_check(not c.telegraph.is_visible_in_tree() and c.bolts_fired == 0, "windup draws no warning and fires no bolt")
 	var th: Dictionary = c.get_threat()
 	_check(bool(th.threatening) and not bool(th.in_cue) and bool(th.ranged), "get_threat: threatening, not yet in cue")
 	await _step(int((c.tuning.windup_seconds - c.tuning.cue_seconds * 0.5) * 60.0))
 	_check(bool(c.get_threat().in_cue) and c.bolts_fired == 0, "in_cue just before firing")
 	var released := await _wait_state(c, AshCaster.State.ACTIVE, 20)
 	_check(released and c.bolts_fired == 1, "bolt fired after windup")
-	_check(c.telegraph.is_visible_in_tree() and is_instance_valid(c.last_bolt), "release keeps the strike mark and the live projectile")
+	_check(not c.telegraph.is_visible_in_tree() and is_instance_valid(c.last_bolt) and c.last_bolt.is_visible_in_tree(), "release keeps the live projectile visible")
 	var purple_parts := 0
 	for entry: Dictionary in c._mats:
 		var mat: ShaderMaterial = entry["mat"]

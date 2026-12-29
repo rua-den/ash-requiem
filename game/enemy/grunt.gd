@@ -680,15 +680,11 @@ func _separation() -> Vector3:
 func _move_clamped(step: Vector3) -> void:
 	AshEnemyMotion.move_clamped(self, step, air.height, _arena_radius)
 
-func _update_telegraph(progress: float) -> void:
-	if telegraph == null:
-		return
-	telegraph.visible = true
-	var armor: bool = _in_armor()
-	if telegraph.has_method("set_progress"):
-		telegraph.set_progress(progress, _cue_lit(), armor)
+## Windup hook for presentation and audio in specialized enemies.
+func _update_telegraph(_progress: float) -> void:
+	pass
 
-## The windup flash (telegraph and body) that tells the player to answer now.
+## Whether the timing window has opened.
 func _cue_lit() -> bool:
 	return maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds
 
@@ -700,28 +696,6 @@ func _apply_visuals() -> void:
 	var glow := Color(0, 0, 0)
 	var energy := 0.0
 	match state:
-		State.WINDUP:
-			var p := clampf(_timer / _windup_len, 0.0, 1.0)
-			if _cue_lit():
-				tint = Color(1.0, 0.95, 0.6)
-				tint_w = AshEnemyBodyPresenter.CUE_TINT
-				glow = Color(1.0, 0.95, 0.5)
-				energy = AshEnemyBodyPresenter.CUE_GLOW_ENERGY
-			elif _in_armor():
-				tint = ARMOR_COLOR.lerp(Color(1, 0.4, 0.3), 0.35)
-				tint_w = 0.55
-				glow = Color(0.8, 0.88, 1.0)
-				energy = 1.1
-			else:
-				tint = Color(1.0, 0.1, 0.05)
-				tint_w = p * 0.6
-				glow = Color(1.0, 0.1, 0.05)
-				energy = 0.2 + 0.75 * p
-		State.ACTIVE:
-			tint = Color(1, 1, 1)
-			tint_w = AshEnemyBodyPresenter.CUE_TINT
-			glow = Color(1, 1, 1)
-			energy = AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY
 		State.STAGGER:
 			tint = Color(0.3, 0.5, 1.0)
 			tint_w = 1.0

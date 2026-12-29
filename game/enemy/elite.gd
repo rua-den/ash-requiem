@@ -36,7 +36,6 @@ const LUNGE_DAMAGE := 22.0
 const LUNGE_HIT_RANGE := 2.0
 const ELITE_CUE_SECONDS := 0.2
 const PATIENCE_SECONDS := 1.2
-const SWEEP_COLOR := Color(1.0, 0.05, 0.05)
 const GRAPPLE_POSTURE := 10.0
 
 var posture := 0.0
@@ -67,9 +66,6 @@ func _make_tele(node_name: String, unblockable := false) -> Node3D:
 
 func _ready() -> void:
 	super._ready()
-	var mark: Variant = _sweep_tele.get("_mark")
-	if mark is Label3D:
-		(mark as Label3D).text = "!!"
 	_look.stagger_label.text = "BREAK"
 	_look.stagger_label.modulate = Color(1.0, 0.8, 0.2)
 	_look.stagger_label.outline_modulate = Color(0.3, 0.05, 0.0)
@@ -457,14 +453,6 @@ func _begin_windup(kind: String) -> void:
 	_update_telegraph(0.0)
 	attack_telegraphed.emit(self, _windup_len)
 
-func _update_telegraph(progress: float) -> void:
-	if telegraph == null:
-		return
-	telegraph.visible = true
-	var cue := maxf(_windup_len - _timer, 0.0) <= ELITE_CUE_SECONDS
-	if telegraph.has_method("set_progress"):
-		telegraph.set_progress(progress, cue, false)
-
 func _begin_active(target: Variant, dist: float, dir: Vector3) -> void:
 	state = State.ACTIVE
 	_timer = 0.0
@@ -538,16 +526,7 @@ func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot
 
 func _apply_visuals() -> void:
 	super._apply_visuals()
-	if state == State.WINDUP and _kind == "sweep":
-		var p := clampf(_timer / _windup_len, 0.0, 1.0)
-		var cue := maxf(_windup_len - _timer, 0.0) <= ELITE_CUE_SECONDS
-		for e in _look.mats:
-			var m: ShaderMaterial = e["mat"]
-			m.set_shader_parameter(&"hit_glow", SWEEP_COLOR)
-			m.set_shader_parameter(&"hit_energy", AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY if cue else 0.2 + 0.75 * p)
-			if cue:
-				m.set_shader_parameter(&"albedo", (e["base"] as Color).lerp(SWEEP_COLOR, AshEnemyBodyPresenter.CUE_TINT))
-	elif state == State.STAGGER and _look.flash <= 0.0:
+	if state == State.STAGGER and _look.flash <= 0.0:
 		for e in _look.mats:
 			var m: ShaderMaterial = e["mat"]
 			m.set_shader_parameter(&"hit_glow", Color(1.0, 0.8, 0.2))

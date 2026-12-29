@@ -142,7 +142,7 @@ func _test_keg() -> void:
 	_until(enemy, AshGrunt.State.WINDUP)
 	_burn_to(enemy, 20)
 	await _frames(2)
-	_check(keg.visible and spark.scale.x > ember * 1.2, "the fuse spark swells while the fuse burns (%.2f)" % spark.scale.x)
+	_check(keg.visible and is_equal_approx(spark.scale.x, ember), "the fuse ember stays steady (%.2f)" % spark.scale.x)
 	_burn_out(enemy)
 	_check(enemy.is_dead() and not keg.visible, "the keg is gone with the burst")
 	enemy.reset_for_reuse()
@@ -166,34 +166,26 @@ func _test_fuse_and_telegraph() -> void:
 	_check(model != null and model.main_hand == null and model.off_hand == null, "mounts no weapon")
 	var telegraphed: Array[float] = []
 	enemy.attack_telegraphed.connect(func(_e: Node, secs: float) -> void: telegraphed.append(secs))
-	var ring: Node3D = enemy.get_node("BlastRing")
-	_check(not ring.visible and not enemy.get_threat()["threatening"], "no circle and no threat while approaching")
+	_check(not enemy.has_node("BlastRing") and not enemy.get_threat()["threatening"], "no circle and no threat while approaching")
 	_check(_until(enemy, AshGrunt.State.WINDUP), "lights its fuse")
 	var at := enemy.global_position
 	_check(Vector2(at.x, at.z).length() <= Tuning.fuse_start_range + 0.01, "stops close (%.2f m)" % Vector2(at.x, at.z).length())
 	_check(_director.has_token(enemy) and telegraphed == [Tuning.windup_seconds], "one token and one telegraph")
-	var rim := (ring.get_child(0) as MeshInstance3D).mesh as TorusMesh
-	_check(ring.visible and is_equal_approx(rim.outer_radius, Tuning.blast_radius) and ring.scale.is_equal_approx(Vector3.ONE),
-		"the circle is drawn at exactly the blast radius")
+	_check(not enemy.has_node("BlastRing") and not enemy.telegraph.is_visible_in_tree(), "windup draws no blast circle or mark")
 	var ticks := 0
 	var cue_ticks := 0
-	var glow_early := -1.0
-	var glow_late := 0.0
+	var untinted := true
 	var material := enemy.model.body_materials[0]["mat"] as ShaderMaterial
 	while enemy.state == AshGrunt.State.WINDUP and ticks < 200:
 		var threat := enemy.get_threat()
 		_check(threat["threatening"] and not threat["unblockable"], "the fuse is a guardable threat")
 		cue_ticks += 1 if threat["in_cue"] else 0
-		_check(bool(ring.cue) == bool(threat["in_cue"]), "circle cue matches the threat cue")
 		_tick(enemy)
 		ticks += 1
-		if ticks == 10:
-			glow_early = float(material.get_shader_parameter(&"hit_energy"))
-		if ticks == 55:
-			glow_late = float(material.get_shader_parameter(&"hit_energy"))
+		untinted = untinted and is_zero_approx(float(material.get_shader_parameter(&"hit_energy")))
 	_check(absi(ticks - roundi(Tuning.windup_seconds / DT)) <= 1, "the fuse lasts %.2fs (%d ticks)" % [Tuning.windup_seconds, ticks])
 	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 1, "cue covers the last ticks (%d)" % cue_ticks)
-	_check(glow_early > 0.0 and glow_late > glow_early, "the body glow builds (%.2f -> %.2f)" % [glow_early, glow_late])
+	_check(untinted, "body stays unlit through the fuse and burst")
 	_check(at.is_equal_approx(enemy.global_position) or enemy.is_dead(), "holds still while the fuse burns")
 	enemy.free()
 
@@ -214,7 +206,7 @@ func _test_burst_once() -> void:
 		and blow.get("attack") == "burster_burst" and not blow.get("unblockable", false), "the blow is a normal enemy attack")
 	_check(enemy.is_dead() and not enemy.alive and deaths == [true], "its own burst kills it, reported once and marked")
 	_check(_director.attacker_count() == 0 and not enemy.get_threat()["threatening"], "token released, no threat")
-	_check(not (enemy.get_node("BlastRing") as Node3D).visible and not enemy.telegraph.visible, "circle and mark gone")
+	_check(not enemy.has_node("BlastRing") and not enemy.telegraph.visible, "circle and mark gone")
 	_check(bystander.receiver.health == health, "the burst does not hurt other enemies")
 	bystander.free()
 	enemy.free()
@@ -312,7 +304,7 @@ func _test_interruptions() -> void:
 			(exits[exit_name] as Callable).call(enemy)
 			_check(_director.attacker_count() == 0 and not enemy._has_token, "token released: " + label)
 			_check(enemy.state != AshGrunt.State.WINDUP and not enemy.get_threat()["threatening"]
-				and not (enemy.get_node("BlastRing") as Node3D).visible and not enemy.telegraph.visible,
+				and not enemy.has_node("BlastRing") and not enemy.telegraph.visible,
 				"fuse, threat and circle cancelled: " + label)
 			if exit_name != "park":
 				_tick(enemy, 30)
@@ -459,19 +451,17 @@ func _test_pool() -> void:
 	_hero.attacks.clear()
 	_director.reset()
 	_until(again, AshGrunt.State.WINDUP)
-	var ring: Node3D = again.get_node("BlastRing")
-	_check(ring.visible and not bool(ring.cue) and float(ring.progress) == 0.0, "the reused circle starts from zero")
+	_check(not again.get_threat()["in_cue"] and is_zero_approx(again._timer), "the reused fuse starts from zero")
 	_burn_out(again)
 	_check(_hero.attacks.size() == 1, "the reused body bursts again")
 	again.free()
 
 func _check_clean(enemy: AshBurster, label: String) -> void:
-	var ring: Node3D = enemy.get_node("BlastRing")
 	var material := enemy.model.body_materials[0]["mat"] as ShaderMaterial
 	_check(enemy.state == AshGrunt.State.APPROACH and enemy.alive and enemy.receiver.health == 35.0 and enemy._timer == 0.0
 		and not enemy._has_token and not enemy._cue_played and enemy.attacks_started == 0
 		and not enemy.has_meta(AshBurster.SELF_BURST), "clean state " + label)
-	_check(not ring.visible and float(ring.progress) == 0.0 and not enemy.telegraph.visible, "no circle or mark " + label)
+	_check(not enemy.has_node("BlastRing") and not enemy.telegraph.visible, "no circle or mark " + label)
 	_check(float(material.get_shader_parameter(&"hit_energy")) == 0.0
 		and float(material.get_shader_parameter(&"dissolve")) == 0.0, "no glow or dissolve " + label)
 

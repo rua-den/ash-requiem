@@ -8,16 +8,11 @@ extends AshGrunt
 ## crowded in, and a light hit does not stop it. Heavy, launch, stagger, grapple and Issen still do, and it stays owed
 ## until one blow has fallen.
 ##
-## The hit, the drawing and the sweep's clock are AshGardenLowArc's: it is spawned at the start of the windup, facing
+## The hit and the sweep's clock are AshGardenLowArc's: it is spawned at the start of the windup, facing
 ## locked, and this body steps it with its own delta, so hitstop, chill, a still zone and slow motion all reach it.
 ## Every interruption goes through _end_attack, which removes the arc.
 
-const Player := preload("res://game/player/player.gd")
 const Chain := preload("res://game/enemy/chainbearer/chainbearer_chain.gd")
-## The answer-now warning for a player beyond True Issen reach (the lancer's, for the same reason).
-const WARN_COLOR := Color(1.0, 0.08, 0.12)
-const WARN_OUTLINE := Color(1.0, 1.0, 1.0)
-const WARN_TINT := 0.9
 const CHEST := 0.82
 
 var _arc: AshGardenLowArc
@@ -28,8 +23,6 @@ var _retreat_left := 0.0
 var _retreat_rest := 0.0
 ## True until the first blow of this life has fallen.
 var _lesson_owed := true
-## Whether the player was in True Issen reach when this sweep's cue started: -1 until then.
-var _cue_in_reach := -1
 
 func _init() -> void:
 	tuning = preload("res://game/enemy/chainbearer/chainbearer_tuning.tres")
@@ -71,7 +64,7 @@ func reset_for_reuse() -> void:
 func _clear_attack() -> void:
 	_cancel_arc()
 	_retreat_left = 0.0
-	_cue_in_reach = -1
+
 
 func _cancel_arc() -> void:
 	if is_instance_valid(_arc):
@@ -138,40 +131,8 @@ func strike_contains(target_position: Vector3) -> bool:
 	return AshGardenShape.sector_contains(target_position, global_position, -global_transform.basis.z,
 		def.inner_radius_m, def.outer_radius_m, def.angle_degrees * 0.5)
 
-## The cream flash promises True Issen: only for a player the fan covers and the sword can answer from.
 func _cue_lit() -> bool:
-	return bool(get_threat()["in_cue"]) and _judge_reach() == 1
-
-## The other half of the same window: covered, but too far off to True Issen.
-func _warn_lit() -> bool:
-	return bool(get_threat()["in_cue"]) and _judge_reach() == 0
-
-## Judged once, on the first tick of the cue, so the look never changes halfway. The reach is the held weapon's.
-func _judge_reach() -> int:
-	if _cue_in_reach < 0:
-		var target: Variant = _player_position()
-		if target == null:
-			return -1
-		var weapon: WeaponDef = _player.active_weapon() if _player.has_method("active_weapon") else null
-		var reach: float = weapon.issen_range_m if weapon != null else Player.ISSEN_RANGE
-		_cue_in_reach = 1 if _flat_strike_offset(target as Vector3).length() <= reach else 0
-	return _cue_in_reach
-
-# ---- presentation -----------------------------------------------------------
-
-func _update_telegraph(progress: float) -> void:
-	super._update_telegraph(progress)
-	var mark := telegraph.get_child(0) as Label3D if telegraph != null and telegraph.get_child_count() > 0 else null
-	if mark != null and state == State.WINDUP and _warn_lit():
-		mark.modulate = WARN_COLOR
-		mark.outline_modulate = WARN_OUTLINE
-		mark.scale *= 1.0 + 0.25 * sin(Time.get_ticks_msec() * 0.04)
-
-func _apply_visuals() -> void:
-	if state != State.WINDUP or _look.mats.is_empty() or not _warn_lit():
-		super._apply_visuals()
-		return
-	_look.apply(WARN_COLOR, WARN_TINT, WARN_COLOR, AshEnemyBodyPresenter.CUE_GLOW_ENERGY, status, false, false)
+	return bool(get_threat()["in_cue"])
 
 # ---- brain ------------------------------------------------------------------
 
