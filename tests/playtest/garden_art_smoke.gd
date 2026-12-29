@@ -6,6 +6,7 @@ const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
 const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
 const Art := preload("res://game/campaign/garden/art/garden_art.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
+const Glass := preload("res://game/campaign/garden/art/still_glass.gdshader")
 const BUILDS := {"map 3": [Layout, 3], "map 4": [Layout, 4], "fountain alone": [Fountain, 4]}
 
 
@@ -107,6 +108,16 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 			relief += int(kind == 8)
 			root += int(kind == 7)
 	_check(relief > 500 and root > 200, "%s: sculpted forms are merged with the floor batches" % label)
+	var falls := 0
+	for mesh: MeshInstance3D in meshes:
+		if not mesh.name.begins_with("Glass"):
+			continue
+		var shader := mesh.material_override as ShaderMaterial
+		_check(shader != null and shader.shader == Glass, "%s: still water uses the shared painted-glass shader" % label)
+		var normals: PackedVector3Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		for normal: Vector3 in normals:
+			falls += int(absf(normal.y) < 0.64)
+	_check(falls > 24, "%s: frozen waterfall strips have steep faces (%d)" % [label, falls])
 	_check(meshes.size() <= 48, "%s: dressing stays in its batched mesh budget (%d)" % [label, meshes.size()])
 
 

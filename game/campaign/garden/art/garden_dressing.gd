@@ -63,6 +63,7 @@ func build() -> void:
 	_foundations()
 	if _has("ColonnadeU2"):
 		_root_underside()
+		_root_branches()
 	for rail_data: Dictionary in _rails:
 		_vines(rail_data)
 		_planters(rail_data)
@@ -79,6 +80,8 @@ func build() -> void:
 		_terrace_landmarks()
 	if _has("FountainCourt"):
 		_court_landmarks()
+	_rim_water()
+	_bank_groves()
 	_colonnade()
 	_scatter()
 	_drift()
@@ -107,9 +110,9 @@ func rail(corners: PackedVector3Array) -> bool:
 	var far: bool = _floor_near(middle + face * 0.5)
 	_rails.append({"a": a, "b": b, "face": face, "far": far})
 	if _garden(middle.z) > 0.86:
-		var tint: Color = _look.coping.lerp(_look.skirt, 0.22)
+		var tint := Color(_look.coping.lerp(_look.wall, 0.38), 1.0)
 		for deck: Dictionary in _decks:
-			if String(deck.name).begins_with("Colonnade") and middle.z <= deck.z0 and middle.z >= deck.z1 \
+			if _is_root(deck.name) and middle.z <= deck.z0 and middle.z >= deck.z1 \
 					and middle.x >= deck.x0 - 0.2 and middle.x <= deck.x1 + 0.2:
 				tint = Color(_look.colonnade, ROOT_SURFACE)
 				break
@@ -134,18 +137,20 @@ func rail(corners: PackedVector3Array) -> bool:
 
 func _grown_rail(a: Vector3, b: Vector3, face: Vector3, tint: Color) -> void:
 	var rows: Array[PackedVector3Array] = []
-	var steps: int = maxi(1, ceili(a.distance_to(b) / 0.62))
+	var steps: int = maxi(1, ceili(a.distance_to(b) / 0.43))
+	var root: bool = is_equal_approx(tint.a, ROOT_SURFACE)
 	for index: int in range(steps + 1):
 		var at: Vector3 = a.lerp(b, index / float(steps))
-		var wave: float = sin(at.x * 0.80 + at.z * 0.93)
-		var half: float = 0.16 + wave * 0.042
+		var wave: float = sin(at.x * 1.62 + at.z * 1.38) * 0.70 + sin(at.x * 2.3 - at.z * 3.49) * 0.30
+		var half: float = 0.23 + wave * 0.084
+		var low: float = 0.35 + wave * 0.16 + (0.12 if root else 0.0)
 		rows.append(PackedVector3Array([
-			at + face * (half + 0.025) + Vector3.DOWN * 0.94,
-			at + face * half + Vector3.DOWN * (0.27 + wave * 0.055),
-			at + face * (half * 0.56) + Vector3.DOWN * 0.04,
-			at - face * (half * 0.64) + Vector3.DOWN * (0.08 + wave * 0.035),
-			at - face * half + Vector3.DOWN * 0.38,
-			at - face * (half + 0.03) + Vector3.DOWN * 0.94,
+			at + face * (half + 0.08) + Vector3.DOWN * 0.95,
+			at + face * half + Vector3.DOWN * (0.78 + wave * 0.05),
+			at + face * (half * 0.54) + Vector3.DOWN * low,
+			at - face * (half * 0.60) + Vector3.DOWN * (low + 0.035),
+			at - face * half + Vector3.DOWN * (0.73 - wave * 0.045),
+			at - face * (half + 0.09) + Vector3.DOWN * 0.95,
 		]))
 	_skin(&"floor", rows, face, tint)
 
@@ -252,8 +257,14 @@ func _foundations() -> void:
 		var south := s.w - DECK_DEPTH
 		var north := n.w - DECK_DEPTH
 		var inset := 0.14
-		var root_bridge: bool = String(deck.name).begins_with("Colonnade") or String(deck.name).begins_with("Root")
-		# The root carries itself over air; it is not a hedge on a solid wall.
+		var root_bridge: bool = _is_root(deck.name)
+		if _garden(deck.z1) > 0.85:
+			for side: float in [-1.0, 1.0]:
+				var from := Vector3(s.y if side < 0.0 else s.z, s.w, s.x)
+				var to := Vector3(n.y if side < 0.0 else n.z, n.w, n.x)
+				if not _floor_near(from.lerp(to, 0.5) + Vector3.RIGHT * side * 0.35):
+					_bank_lip(from, to, side, root_bridge, deck.name)
+		# The root carries itself over air.
 		if root_bridge:
 			continue
 		_art.batch.prism(&"base", PackedVector3Array([
@@ -264,6 +275,7 @@ func _foundations() -> void:
 		]), _look.skirt)
 		if _garden(deck.z0) > 0.82:
 			_relief_face(Vector3(s.z, s.w, s.x), Vector3(n.z, n.w, n.x), Vector3.RIGHT)
+			_relief_face(Vector3(s.y, s.w, s.x), Vector3(n.y, n.w, n.x), Vector3.LEFT)
 			# Only the open, south-facing caps have an exposed cut. Never draw a skirt on an internal seam.
 			if not _floor_near(Vector3((s.y + s.z) * 0.5, s.w, s.x + 0.1)):
 				_relief_face(Vector3(s.y, s.w, s.x), Vector3(s.z, s.w, s.x), Vector3.BACK)
@@ -291,6 +303,60 @@ func _pier(head: Vector3, footprint: Vector3) -> void:
 			Vector3(footprint.x, height, footprint.z), _look.wall.darkened(0.38))
 
 
+## Moss and mineral lips trace both banks. The upper band overlaps the floor by millimeters;
+## the ledges outside it sit well below the walk surface and never imply a route.
+func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: String) -> void:
+	var rows: Array[PackedVector3Array] = []
+	var shelf: Array[PackedVector3Array] = []
+	var steps: int = maxi(1, ceili(start.distance_to(finish) / 0.36))
+	var wet: bool = room.begins_with("Channel") or room.begins_with("Shell") or room in ["FountainCourt", "Pool08c", "Gate07g"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2(start.x, start.z))
+	for index: int in range(steps + 1):
+		var at: Vector3 = start.lerp(finish, index / float(steps))
+		var wave: float = 0.52 + sin(at.z * 1.99 + at.x * 1.27) * 0.28 + sin(at.z * 4.23 - at.x) * 0.20
+		var lobe: float = 0.50 + sin(at.z * 1.1 - side * 0.52) * 0.31 + sin(at.z * 2.51 + at.x) * 0.19
+		var out := Vector3.RIGHT * side
+		rows.append(PackedVector3Array([
+			at - out * (0.42 + wave * 0.34) + Vector3.UP * 0.011,
+			at - out * 0.20 + Vector3.UP * (0.024 + wave * 0.028),
+			at + out * (0.06 + wave * 0.20) + Vector3.DOWN * 0.025,
+			at + out * (0.13 + wave * 0.24) + Vector3.DOWN * (0.24 + wave * 0.17),
+		]))
+		if wet:
+			shelf.append(PackedVector3Array([
+				at + out * 0.06 + Vector3.DOWN * 0.81,
+				at + out * (0.35 + lobe * 0.38) + Vector3.DOWN * (0.85 + wave * 0.07),
+				at + out * (0.59 + lobe * 0.68) + Vector3.DOWN * (0.82 + wave * 0.06),
+				at + out * (0.65 + lobe * 0.72) + Vector3.DOWN * (1.05 + wave * 0.16),
+			]))
+		if index < steps:
+			var edge_y: float = 0.05 + wave * 0.026
+			var cluster: float = smoothstep(0.19, 0.86, 0.51 + 0.49 * sin(at.z * 2.21 + at.x * 0.93))
+			if cluster > 0.60 and index % 2 == 0:
+				var crest: Vector3 = at + Vector3.UP * edge_y - out * rng.randf_range(0.28, 0.72)
+				if _floor_near(crest):
+					_art.batch.clump(&"foliage", crest, Vector3(0.29 + cluster * 0.31, 0.060, 0.33),
+						_look.moss.lerp(_look.hedge, rng.randf()), rng)
+			for leaf: int in roundi(4.0 + cluster * 24.0):
+				var distance: float = pow(rng.randf(), 2.2) * (0.68 + 1.58 * cluster)
+				var fleck := Vector3(0.0, edge_y, rng.randf_range(-0.16, 0.16)) - out * (0.11 + distance)
+				var spot: Vector3 = at + fleck
+				if not _floor_near(spot):
+					continue
+				var tint: Color = _look.moss.lerp(_look.hedge, rng.randf())
+				var length: float = rng.randf_range(0.11, 0.26)
+				if rng.randf() < 0.14 + cluster * 0.48:
+					tint = _look.wine.lerp(_look.petal, rng.randf_range(0.31, 1.0))
+					length *= 0.76
+				_art.batch.leaf(&"foliage", spot, Vector3.UP,
+					Vector3.FORWARD.rotated(Vector3.UP, rng.randf_range(0.0, TAU)), length, tint)
+	var edge_tint: Color = _look.colonnade.lerp(_look.moss, 0.76) if root else _look.coping.lerp(_look.moss, 0.72)
+	_skin(&"floor", rows, Vector3.UP, Color(edge_tint, ROOT_SURFACE if root else 1.0))
+	if wet:
+		_skin(&"floor", shelf, Vector3.UP, _look.coping.lerp(_look.channel, 0.33))
+
+
 ## Curving, continuous bands follow the true slab edge, with the relief below the walking surface.
 func _relief_face(start: Vector3, finish: Vector3, outward: Vector3) -> void:
 	var rows: Array[PackedVector3Array] = []
@@ -301,12 +367,12 @@ func _relief_face(start: Vector3, finish: Vector3, outward: Vector3) -> void:
 		var scallop := 0.56 + 0.26 * sin(edge.z * 0.78 + edge.x * 0.81) + 0.18 * sin(edge.z * 1.47 - edge.x * 0.69)
 		for index_band: int in RELIEF_BANDS.size():
 			var band: float = RELIEF_BANDS[index_band]
-			var overhang: float = (0.05 + scallop * (0.28 if index_band % 2 == 0 else 0.78)) * sin(band * PI)
+			var overhang: float = (0.10 + scallop * (0.32 if index_band % 2 == 0 else 1.26)) * sin(band * PI)
 			var point := edge + outward * overhang
 			point.y = lerpf(edge.y - 0.17, _land_y - 0.14, band)
 			row.append(point)
 		rows.append(row)
-	_skin(&"floor", rows, outward, _look.skirt.lerp(_look.channel, 0.36))
+	_skin(&"floor", rows, outward, _look.skirt.lerp(_look.wall, 0.32))
 
 
 ## Continuous indexed strips with curved normals; the material and map chunk still come from GardenBatch.
@@ -374,7 +440,7 @@ func _root_underside() -> void:
 	var rows: Array[PackedVector3Array] = []
 	var points := PackedVector4Array()
 	for d: Dictionary in _decks:
-		if not (String(d.name).begins_with("Colonnade") or String(d.name).begins_with("Root")):
+		if not _is_root(d.name):
 			continue
 		if points.is_empty():
 			points.append(d.s)
@@ -401,6 +467,24 @@ func _root_underside() -> void:
 		_gate_roots(Vector3(side.x - 2.0, side.z - 1.9, spec[1]), 0.64)
 
 
+## Exposed roots fold down into the ravine off the sides, below the walk surface.
+func _root_branches() -> void:
+	for spec: Array in [["ColonnadeU1", -42.5], ["ColonnadeU2", -53.0], ["ColonnadeU2", -57.7], ["ColonnadeU3", -67.5]]:
+		var z: float = spec[1]
+		var section: Vector3 = _layout.section(spec[0], z)
+		for side: float in [-1.0, 1.0]:
+			if side > 0.0 and section.y > -6.5:
+				continue # The elevated root here overlooks the runnable shortcut.
+			var at := Vector3(section.x if side < 0.0 else section.y, section.z, z)
+			var out := Vector3.RIGHT * side
+			var bend: float = side * 0.65 + sin(z * 0.43) * 1.9
+			_root(PackedVector3Array([at - out * 0.52 + Vector3.DOWN * 1.10,
+				at + out * 1.45 + Vector3(0.0, -0.94, bend),
+				at + out * 2.68 + Vector3(0.0, -2.83, bend + 1.34),
+				at + out * 1.95 + Vector3(0.0, -4.18, bend + 3.24),
+				at - out * 1.38 + Vector3(0.0, -5.52, bend + 4.38)]), 1.15, 0.68)
+
+
 ## The gate's mature tree stays west of the lane, with a crown over its roots and tiny buds along the bank.
 func _gate_roots(at: Vector3, size: float) -> void:
 	var trunk := PackedVector3Array([at + Vector3(-1.4, -1.4, 2.8) * size,
@@ -413,8 +497,8 @@ func _gate_roots(at: Vector3, size: float) -> void:
 		_root(PackedVector3Array([start, start.lerp(end, 0.42) + Vector3.LEFT * 0.48, end]), 0.36 * size)
 		var bloom: Vector3 = trunk[3] + Vector3(-0.41 * index, 0.42 + index * 0.23, 1.9 - index * 1.2) * size
 		_root(PackedVector3Array([trunk[2], trunk[2].lerp(bloom, 0.6) + Vector3.UP * 0.18, bloom]), 0.30 * size)
-		_bush(bloom, Vector3(1.16, 0.47, 0.77) * size, _look.wine.lightened(0.11))
-		_bloom(bloom, 0.9 * size, 10)
+		_bush(bloom, Vector3(0.85, 0.38, 0.62) * size, _look.wine_dark)
+		_bloom(bloom, 1.22 * size, 36)
 
 # ---- walls -------------------------------------------------------------------
 
@@ -603,6 +687,70 @@ func _terrace_landmarks() -> void:
 	_petal_basin(Vector3(11.51, 1.85, -101.2), Vector2(1.9, 3.4), true, 2.1)
 
 
+## Wind-shaped groves silhouette the ravine. The far crowns remain off the combat sightline.
+func _bank_groves() -> void:
+	for spec: Array in [["Gate07g", -111.0, 1.0], ["Gate07g", -118.0, 0.90],
+			["ColonnadeU2", -51.6, 1.0], ["ColonnadeU2", -56.2, 0.80], ["ChannelD2", -54.0, 0.88],
+			["ChannelD2", -59.2, 1.0], ["FountainCourt", -139.4, 1.16], ["FountainCourt", -145.0, 0.88],
+			["Pool08c", -95.7, 1.04], ["Pool08c", -100.4, 0.83]]:
+		var z: float = spec[1]
+		var section: Vector3 = _layout.section(spec[0], z)
+		if not section.is_finite():
+			continue
+		var size: float = spec[2]
+		var west := Vector3(section.x, section.z, z)
+		var east := Vector3(section.y, section.z, z)
+		var crown := AABB(west - Vector3(5.4, 1.4, 2.1) * size, Vector3(4.65, 4.85, 5.0) * size)
+		if clear_of_sight(crown):
+			tall.append(crown)
+			var base: Vector3 = west + Vector3(-0.96, -1.4, 0.24) * size
+			var trunk: Vector3 = west + Vector3(-2.32, 2.14, 0.51) * size
+			_root(PackedVector3Array([base, west + Vector3(-1.15, 0.23, -0.30) * size,
+				trunk, trunk + Vector3(-1.90, 0.45, -2.13) * size]), 0.87 * size, 0.93)
+			for branch: int in 4:
+				var reach: Vector3 = trunk + Vector3(-1.13 - branch * 0.39, 0.36 + 0.26 * cos(branch * 2.5),
+					-1.56 + 1.03 * branch) * size
+				_root(PackedVector3Array([trunk + Vector3(0.45, -0.38, 0.0) * size,
+					trunk.lerp(reach, 0.48) + Vector3.UP * 0.26 * size, reach]), 0.37 * size)
+				_bush(reach, Vector3(0.82, 0.31, 0.73) * size, _look.wine_dark)
+				_bloom(reach, 1.12 * size, 44)
+				_bloom(reach + Vector3(0.74, -0.29, 0.53) * size, 0.65 * size, 18)
+		# Low roots and blossoms can lean out and down on the near bank.
+		var feet: Vector3 = east + Vector3(0.18, -0.25, -0.21) * size
+		_root(PackedVector3Array([feet, feet + Vector3(0.54, -0.05, 0.56) * size,
+			feet + Vector3(1.35, -0.76, 1.18) * size, feet + Vector3(2.04, -1.48, 0.69) * size]), 0.59 * size)
+		for tuft: int in 4:
+			var at: Vector3 = feet + Vector3(0.32 + tuft * 0.20, 0.12 - tuft * 0.13, -0.49 + 0.41 * tuft) * size
+			_bush(at, Vector3(0.47, 0.19, 0.43) * size, _look.hedge)
+			_bloom(at + Vector3.UP * 0.14 * size, 0.62 * size, 17)
+
+
+## Recessed spillways mark the wet bands. Their threads hug the cliff instead of crossing the lane.
+func _rim_water() -> void:
+	for spec: Array in [["Gate07g", -108.7, 1.0], ["Gate07g", -110.4, 1.0], ["Gate07g", -114.6, -1.0],
+			["ColonnadeU2", -53.8, -1.0], ["ColonnadeU2", -56.0, -1.0], ["ColonnadeU2", -56.7, 1.0],
+			["ChannelD2", -52.6, 1.0], ["ChannelD2", -55.2, 1.0],
+			["ChannelD2", -57.2, -1.0], ["FountainCourt", -140.3, 1.0], ["FountainCourt", -144.7, -1.0],
+			["Pool08c", -97.2, 1.0], ["Pool08c", -98.8, -1.0], ["Pool08c", -101.2, 1.0]]:
+		var z: float = spec[1]
+		var section: Vector3 = _layout.section(spec[0], z)
+		if not section.is_finite():
+			continue
+		var side: float = spec[2]
+		var at := Vector3(section.x if side < 0.0 else section.y, section.z - 0.96, z)
+		var out := Vector3.RIGHT * side
+		var rows: Array[PackedVector3Array] = []
+		for step: int in 9:
+			var t: float = step / 8.0
+			var shoulder: Vector3 = at + out * (0.49 + t * 0.77) + Vector3.DOWN * (t * t * minf(4.8, at.y - _land_y))
+			var row := PackedVector3Array()
+			for edge: int in 6:
+				var flow: float = (edge - 2.5) * (0.30 - 0.10 * t)
+				row.append(shoulder + Vector3(side * 0.066 * sin(edge * 2.9), 0.07 * sin(edge + t * PI), flow))
+			rows.append(row)
+		_skin(&"glass", rows, out + Vector3.UP, Color(0.62, 0.76, 0.77, 0.73))
+
+
 ## Concentric stone steps around a dry drain, repeated at different elevations outside the road.
 func _dry_basin(at: Vector3, radius: Vector2, broken: bool) -> void:
 	var bounds := AABB(Vector3(at.x - radius.x, _land_y, at.z - radius.y),
@@ -666,6 +814,15 @@ func _court_landmarks() -> void:
 		_strands(Vector3(-13.5, 7.6, z), Vector3.RIGHT, 1.9, 3)
 	_gate_roots(Vector3(-14.9, 5.0, -133.8), 1.12)
 	_petal_basin(Vector3(15.2, 2.45, -141.0), Vector2(3.0, 7.1), true, 1.5)
+	for spec: Array in [[-134.0, -1.0], [-139.5, 1.0], [-147.8, -1.0]]:
+		var z: float = spec[0]
+		var side: float = spec[1]
+		var section: Vector3 = _layout.section("FountainCourt", z)
+		var x: float = section.x if side < 0.0 else section.y
+		for pad: int in 5:
+			var offset: float = sin(pad * 2.35) * 0.24
+			_lily_pad(Vector3(x - side * (0.51 + offset), section.z + 0.06, z + pad * 0.44),
+				0.26 + 0.084 * (pad % 3), pad * 1.9)
 	_petal_basin(Vector3(17.1, 1.15, -142.6), Vector2(3.8, 7.6), true, 2.4)
 	_cascade(Vector3(-15.6, 7.2, -133.0), 1.25)
 	_cascade(Vector3(-17.25, 8.35, -133.8), 1.35)
@@ -814,7 +971,7 @@ func _fountain(foot: Vector3, size: Vector3) -> void:
 		var angle: float = PI * (index + 0.5) / 7.0
 		var direction := Vector3(cos(angle), 0.0, sin(angle))
 		var from: Vector3 = foot + Vector3(0, size.y + 1.55, -1.05) + direction * 0.44
-		_stream(from, direction * 1.75 + Vector3.UP * 0.52, 0.71, 0.035, 14)
+		_stream(from, direction * 2.15 + Vector3.UP * 0.68, 0.80, 0.045, 18)
 
 
 ## Broad, cupped petals rise from the rear of the reservoir. The outer fan is low toward the fight.
@@ -837,7 +994,7 @@ func _lotus(center: Vector3, radius: float, height: float) -> void:
 					var cross: float = (fin - 2) * 0.5
 					row.append(base + side * (width * cross) + Vector3.UP * (cross * cross * width * 0.28))
 				rows.append(row)
-			_skin(&"floor", rows, Vector3.UP, Color("b7aabe").lerp(Color("77677f"), tier * 0.32))
+			_skin(&"floor", rows, Vector3.UP, Color("c9bfbd").lerp(Color("908381"), tier * 0.33))
 			for edge: int in [0, 4]:
 				for row: int in range(1, rows.size()):
 					_art.batch.limb(&"foliage", rows[row - 1][edge], rows[row][edge], 0.016, 0.012, Color("af9e78"), 3)
@@ -942,8 +1099,8 @@ func _tree(at: Vector3, height: float, blossom: bool) -> void:
 		var to: Vector3 = from + Vector3(cos(angle) * 1.05, height * _rng.randf_range(0.16, 0.38), sin(angle) * 1.05)
 		_art.batch.limb(&"stone", from, to, 0.1, 0.035, _look.bark, 5)
 		if blossom:
-			_art.batch.clump(&"hedge", to, Vector3(0.62, 0.4, 0.62), _look.wine_dark, _rng)
-			_bloom(to, 0.85, 14)
+			_art.batch.clump(&"hedge", to, Vector3(0.37, 0.28, 0.41), _look.wine_dark, _rng)
+			_bloom(to, 0.96, 32)
 		else:
 			_art.batch.limb(&"stone", to, to + Vector3(cos(angle + 0.9), 0.55, sin(angle + 0.9)) * 0.55, 0.035, 0.008, _look.bark, 4)
 	if blossom:
@@ -1036,6 +1193,10 @@ func _deck_y(deck: Dictionary, z: float) -> float:
 	return lerpf(deck.y0, deck.y1, clampf((deck.z0 - z) / (deck.z0 - deck.z1), 0.0, 1.0))
 
 
+func _is_root(deck_name: String) -> bool:
+	return deck_name.begins_with("Colonnade") or deck_name.begins_with("Root")
+
+
 func _has(deck_name: String) -> bool:
 	return _decks.any(func(deck: Dictionary) -> bool: return deck.name == deck_name)
 
@@ -1053,7 +1214,7 @@ func _at(origin: Vector3, yaw: float, size: Vector3) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(size), origin)
 
 
-## Veyr module materials, re-coloured for the Garden's cool dusk.
+## Veyr module materials, re-coloured as weathered Garden limestone.
 func _tint(material: Material) -> Color:
 	match material.resource_name if material != null else "":
 		"Volcanic tuff":

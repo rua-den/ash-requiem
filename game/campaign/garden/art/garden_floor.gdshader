@@ -1,14 +1,13 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 // Every Garden fight floor. The vertex colour is the floor's tone and its alpha picks the pattern (kind / 8).
-// Kept mid-dark, cool and low in contrast: red fans, lanes, rims and the yellow way out are read on top of it.
+// Warm stone, cool wet silt and pale roots sit underneath the brighter combat effects.
 // Object space = layout space, so the ash road greys into garden along -Z. Nothing moves.
 
 uniform float garden_from = -30.0;
 uniform float garden_to = -105.0;
 uniform vec3 garden_tint : source_color = vec3(0.33, 0.37, 0.39);
 uniform vec3 moss : source_color = vec3(0.17, 0.23, 0.22);
-uniform vec3 court_center = vec3(0.0, 5.0, -138.0);
 
 varying vec3 at;
 varying vec3 normal_local;
@@ -80,15 +79,18 @@ void fragment() {
 	vec2 p = at.xz;
 	if (kind == 7) {
 		// Sweeping grain follows the length of the pale root bridge.
-		float bend = sin(p.y * 0.23) * 0.9 + sin(p.y * 0.47 + p.x * 0.46) * 0.32;
-		vec2 flow = vec2(p.x + bend + at.y * 0.3, p.y);
+		float bend = sin(p.y * 0.21) * 1.32 + sin(p.y * 0.39 + p.x * 0.57) * 0.61;
+		float curl = noise(p * vec2(0.22, 0.16) + 33.0) * 1.05;
+		vec2 flow = vec2(p.x + bend + curl + at.y * 0.43, p.y + sin(p.x * 0.38));
 		float fibre = noise(flow * vec2(5.4, 0.19));
 		float knot = noise(flow * vec2(1.25, 0.13) + 18.0);
 		float vein = smoothstep(0.64, 0.86, fibre * 0.63 + knot * 0.37);
 		float wood_strand = noise(flow * vec2(12.9, 0.63) + knot * vec2(1.10, 0.21));
 		float split = smoothstep(0.60, 0.81, noise(flow * vec2(7.1, 0.36) + vec2(3.2, 9.3)));
-		vec3 color = base * mix(vec3(0.81, 0.77, 0.74), vec3(1.43, 1.48, 1.5), knot);
-		color *= (1.0 - 0.26 * vein - 0.17 * split) * (0.90 + 0.22 * wood_strand);
+		vec3 color = base * mix(vec3(0.87, 0.87, 0.86), vec3(1.31, 1.28, 1.25), knot);
+		color *= (1.0 - 0.29 * vein - 0.24 * split) * (0.82 + 0.28 * wood_strand);
+		float root_moss = smoothstep(0.44, 0.75, noise(flow * vec2(1.28, 0.34) + 41.0));
+		color = mix(color, moss * 0.78, root_moss * mix(0.63, 0.23, smoothstep(0.18, 0.90, normal_local.y)));
 		ALBEDO = color;
 		EMISSION = color * 0.08;
 		ROUGHNESS = 0.87;
@@ -97,11 +99,16 @@ void fragment() {
 		// Lime deposits collect along the terraced cliff and basin lips.
 		float stone = noise(p * 0.8 + at.y * 0.6);
 		float shelf = noise(vec2(p.x * 0.28 + p.y * 0.65, at.y * 5.4));
-		ALBEDO = base * (0.71 + stone * 0.38 + shelf * 0.24);
+		float strata = noise(vec2(p.x * 0.72 + p.y * 0.68, at.y * 9.2));
+		float stains = smoothstep(0.44, 0.70, noise(p * 1.55 + at.y * 0.41));
+		vec3 limestone = base * (0.64 + stone * 0.40 + shelf * 0.19 + strata * 0.34);
+		ALBEDO = mix(limestone, moss * 0.71, stains * (0.22 + 0.48 * max(normal_local.y, 0.0)));
 		ROUGHNESS = 0.82;
 		SPECULAR = 0.25;
 	} else {
 		float grain = noise(p * vec2(1.35, 1.8));
+		float grit = noise(p * 8.0 + 28.1);
+		vec2 fracture = (vec2(noise(p * 2.16), noise(p * 2.43 + 9.7)) - 0.5) * 0.10;
 		float patch_tone = fbm(p * 0.22 + 3.7);
 		float garden = smoothstep(0.0, 1.0, clamp((at.z - garden_from) / (garden_to - garden_from), 0.0, 1.0));
 		float line = 0.0;
@@ -145,18 +152,18 @@ void fragment() {
 			}
 		} else if (kind == 1) {
 			// Gate limestone: a few filled cracks bleed into a worn continuous surface.
-			vec2 c = cells(p * 0.40 + vec2(grain, patch_tone) * 0.48);
-			line = (1.0 - smoothstep(0.012, 0.051, c.x)) * 0.43;
-			tone = 0.94 + 0.14 * c.y;
-			color = mix(color, vec3(0.32, 0.27, 0.24), patch_tone * 0.22);
+			vec2 c = cells(p * 0.83 + vec2(grain, patch_tone) * 0.71 + fracture * 1.7);
+			line = (1.0 - smoothstep(0.008, 0.026, c.x)) * mix(0.24, 0.57, patch_tone);
+			tone = 0.94 + 0.11 * c.y;
+			color = mix(color, base * vec3(0.80, 0.82, 0.81), patch_tone * 0.42);
 		} else if (kind == 2 || kind == 3) {
 			// Worn flats and the dry channel take on the shape of old water deposits.
 			float flow = p.x * 0.46 + sin(p.y * 0.29 + p.x * 0.20) * 0.52 + fbm(p * 0.26) * 2.9;
 			float sheet = smoothstep(0.19, 0.75, 0.5 + 0.5 * sin(flow));
-			vec2 c = cells(p * vec2(0.46, 0.37) + vec2(grain, patch_tone) * 0.6);
-			line = (1.0 - smoothstep(0.009, 0.037, c.x)) * mix(0.23, 0.54, sheet);
+			vec2 c = cells(p * vec2(0.81, 0.68) + vec2(grain, patch_tone) * 0.52 + fracture);
+			line = (1.0 - smoothstep(0.009, 0.037, c.x)) * mix(0.39, 0.72, sheet);
 			tone = 0.9 + 0.16 * c.y;
-			color = mix(color * 1.10, base * vec3(0.78, 1.00, 1.10), sheet * 0.63);
+			color = mix(color * 1.10, base * vec3(0.70, 0.94, 1.03), sheet * 0.63);
 			rough = mix(0.9, 0.62, sheet * float(kind == 3));
 		} else if (kind == 4) {
 			// Narrow setts: the shortcut and the fountain steps.
@@ -164,15 +171,28 @@ void fragment() {
 			line = joint(s.x, 0.014);
 			tone = 0.88 + 0.22 * s.y;
 		} else if (kind == 5) {
-			// Quiet petal-shaped tide marks, well below combat effect contrast.
-			vec2 from = p - (at.z > -120.0 ? vec2(-5.7, -98.0) : court_center.xz);
-			float r = length(from);
-			float boundaries = r + sin(atan(from.y, from.x) * 5.0 + 0.5) * min(1.05, r * 0.14);
-			float contour = abs(sin(boundaries * 0.74 + patch_tone * 0.46));
-			line = (1.0 - smoothstep(0.035, 0.15, contour)) * 0.28;
-			float water = smoothstep(4.0, 10.8, boundaries);
-			color = mix(base * 1.2, base * vec3(0.78, 1.04, 1.16), water * 0.57);
-			rough = mix(0.77, 0.45, water * 0.6);
+			// Submerged limestone and silica deposits. The wet seams and glints are still, like the fountain.
+			vec2 shore_at = p * vec2(0.23, 0.15) + vec2(patch_tone, grain) * 0.25;
+			float shallow = noise(shore_at + vec2(20.9, 7.4)) * 0.58 + noise(shore_at * 1.83 + 18.0) * 0.42;
+			bool reservoir = at.z >= -120.0;
+			if (reservoir) {
+				float grade = p.x + p.y * 0.21 + 24.0 + (shallow - 0.5) * 8.4;
+				shallow = mix(shallow, 0.18 + 0.63 * smoothstep(-6.0, 9.0, grade), 0.76);
+			}
+			float water = smoothstep(0.38, 0.62, shallow);
+			float silt = (1.0 - smoothstep(0.01, 0.041, abs(shallow - 0.55))) * smoothstep(0.30, 0.62, patch_tone);
+			vec2 c = cells(p * 0.71 + fracture + vec2(grain, patch_tone) * 0.35);
+			line = (1.0 - smoothstep(0.012, 0.047, c.x)) * mix(0.75, 0.30, water);
+			color = mix(base * vec3(1.14, 1.10, 1.02), base * vec3(0.72, 0.91, 0.94), water * 0.65);
+			color += base * silt * vec3(0.32, 0.30, 0.29);
+			if (reservoir) {
+				color = mix(color, color * vec3(1.05, 0.96, 1.08), 1.0 - water);
+			}
+			float ripple = noise(p * vec2(2.8, 8.8) + grain * 2.0);
+			float glint = smoothstep(0.68, 0.94, ripple) * water * (1.0 - patch_tone);
+			color += glint * vec3(0.042, 0.065, 0.075);
+			rough = mix(0.72, 0.29, water * 0.82);
+			tone = 0.92 + 0.15 * c.y;
 		} else {
 			// Ramps: shallow steps that only look like steps.
 			float step_at = at.z / 0.62;
@@ -190,18 +210,19 @@ void fragment() {
 			color *= 0.99 + 0.12 * wear + 0.06 * cut_variation;
 			color += color * dressed_edge * 0.12 * cut_variation;
 		}
-		color *= tone * (0.95 + 0.12 * grain) * (0.91 + 0.18 * patch_tone);
+		color *= tone * (0.95 + 0.12 * grain) * (0.91 + 0.18 * patch_tone) * (0.95 + 0.10 * grit);
 		float mossy = smoothstep(0.46, 0.68, fbm(p * 0.75 + 57.0));
 		if (kind == 0) {
 			mossy *= garden;
 		} else if (kind == 4 || kind == 6) {
 			mossy *= 0.35;
 		}
-		color = mix(color, moss, mossy * (0.13 + 0.48 * line));
+		color = mix(color, moss, mossy * (0.19 + 0.48 * line));
 		float joint_depth = face_up ? mix(0.52, 0.32, wear) : 0.78;
 		color = mix(color, base * 0.42, line * joint_depth);
 		rough = mix(rough - 0.055 * wear, 1.0, line);
 		ALBEDO = color;
+		EMISSION = color * 0.05;
 		ROUGHNESS = rough;
 		SPECULAR = 0.25;
 	}
