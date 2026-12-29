@@ -1,6 +1,11 @@
 extends RefCounted
 ## Runtime boundary between durable campaign IDs and transient pooled enemies.
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
+const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
+const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const WEATHERED_IRON := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
+const LIMIT_IRON := Color("575357")
+const LIMIT_BRASS := Color("9a876c")
 const WATCH := "watch_G"
 const CASTER_PILOT := "pilot_C"
 const CASTER_GROUPS: Array[String] = ["A1", "A2", "A4", "05a", "05c", "05e", "K"]
@@ -210,18 +215,44 @@ func _guard_far_edge(id: String, backwards: bool) -> void:
 	barrier.shape = shape
 	barrier.position.y = 2.0
 	_limit.add_child(barrier)
-	var band := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(width, 0.08, 0.05)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color("#ed7856")
-	band.mesh = mesh
-	band.material_override = mat
-	band.position.y = 0.24
-	_limit.add_child(band)
+	_dress_limit(id, at.z, width)
 	_arena.add_child(_limit)
 	_arena.camera_rig.occlusion_excludes.append(_limit.get_rid())
+
+## Rusted iron set close against the walking surface. Collision can extend
+## beyond the deck at broad triggers, so use its visible cross-section here.
+func _dress_limit(id: String, z: float, width: float) -> void:
+	var visible_width: float = width
+	if id.begins_with("01"):
+		visible_width = Sections.sample(Sections.FIELD, z).w
+	elif id.begins_with("02"):
+		visible_width = 14.0
+	elif id.begins_with("04"):
+		visible_width = 18.0
+	elif id in ["05a", "05b", "05c"]:
+		visible_width = Sections.sample(Sections.FORGE, z).w
+	elif id in ["05d", "05e"]:
+		visible_width = lerpf(16.0, 6.0, clampf(inverse_lerp(-63.0, -65.0, z), 0.0, 1.0))
+	var span: float = visible_width - 0.38
+	var count: int = maxi(2, roundi(span / 0.96))
+	var spacing: float = span / count
+	var batch := Batch.new()
+	batch.box(&"base", Vector3(0, 0.027, 0.0), Vector3(span, 0.024, 0.19), LIMIT_IRON.darkened(0.42))
+	for i: int in count:
+		var x: float = (i + 0.5) * spacing - 0.5 * span
+		var scuff: float = 0.18 + 0.11 * sin(i * 2.19 + z)
+		var tint: Color = LIMIT_IRON.lerp(LIMIT_BRASS, scuff)
+		batch.box(&"base", Vector3(x, 0.042, 0.0), Vector3(spacing - 0.030, 0.018, 0.142), tint)
+		batch.box(&"base", Vector3(x - spacing * 0.34, 0.052, 0.0),
+			Vector3(0.093, 0.021, 0.19), LIMIT_BRASS.darkened(scuff))
+	var material := ShaderMaterial.new()
+	material.shader = WEATHERED_IRON
+	material.set_shader_parameter("oxide", 0.37)
+	var inlay := Node3D.new()
+	inlay.name = "IronInlay"
+	_limit.add_child(inlay)
+	batch.commit(inlay, {&"base": material})
+
 
 func _begin_live() -> void:
 	if _run.active_group == "05b":
