@@ -68,13 +68,18 @@ func _run() -> void:
 		return
 	var before := route.watch.real_slot
 	var cycle0 := route.watch.cycle
+	var encounter_nodes := route.watch.get_child_count()
+	var unmarked_windup := false
 	var saw_dark := false
 	var illegal_swap := false
 	for i in 380:
 		await physics_frame
+		if route.watch.attacking and route.watch.get_child_count() == encounter_nodes:
+			unmarked_windup = true
 		if route.watch.darkened: saw_dark = true
 		if route.watch.real_slot != before and not saw_dark: illegal_swap = true
 		if route.watch.cycle != cycle0: break
+	_check(unmarked_windup, "visible attack windup adds no floor lanes")
 	_check(saw_dark and not illegal_swap and route.watch.real_slot != before and route.watch.pool.health == full,"slot changes only across visible darkness/relight; waiting cannot injure keeper")
 	for i in 1900:
 		if route.run.rooms==3 or arena.player.is_dead(): break

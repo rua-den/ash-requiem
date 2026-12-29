@@ -3,7 +3,6 @@ extends RefCounted
 ## No extra moving hands, hitboxes, warning shadows or gameplay state; the caller's
 ## existing six model roots and twelve stretched links are the sole transforms.
 const Patina:=preload("res://game/campaign/azrakar/art/palm_patina.gdshader")
-const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const STONE:=Color("766b67")
 const BACK:=Color("9c8f80")
 const JOINT:=Color("49454a")
@@ -12,55 +11,6 @@ const COPPER:=Color("bc865d")
 const MAT_KEY:=&"azrakar_palm_stone"
 static var _hands:Dictionary={}
 static var _arms:Dictionary={}
-
-static func footprint(host: Node3D, side: int) -> void:
-	var b := Batch.new()
-	var ink := Color("292427")
-	var lip := Color("c1a188")
-	# In the same heel-to-tip frame as the palm, the narrow wrist leads into
-	# a broad palm and four separate dark fingers. The ochre lip picks out their tips.
-	b.limb(&"base", Vector3(0, 0.045, 0.01), Vector3(0, 0.045, -0.38), 0.31, 0.52, ink, 6)
-	b.limb(&"base", Vector3(0, 0.045, -0.38), Vector3(0, 0.045, -0.73), 0.52, 0.59, ink, 6)
-	for index: int in 4:
-		var x: float = -0.46 + 0.30 * index
-		var length: float = [0.87, 1.035, 1.005, 0.91][index if side < 0 else 3 - index]
-		b.box(&"base", Vector3(x, 0.058, (-0.62 - length) * 0.5), Vector3(0.23, 0.03, length - 0.62), ink)
-		b.box(&"base", Vector3(x, 0.059, -length + 0.035), Vector3(0.25, 0.036, 0.085), lip)
-	var thumb := float(side) * 0.54
-	b.box(&"base", Vector3(thumb, 0.05, -0.39), Vector3(0.19, 0.025, 0.33), ink, -float(side) * 0.36)
-	b.box(&"base", Vector3(thumb * 1.07, 0.06, -0.51), Vector3(0.16, 0.035, 0.075), lip.darkened(0.14), -float(side) * 0.36)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	var mark := Node3D.new()
-	mark.name = "PairedHandShadow"
-	host.add_child(mark)
-	b.commit(mark, {&"base": mat})
-	# Flatten the tapered body without altering the paired pose or any contact math.
-	mark.position.y = 0.054
-	mark.scale.y = 0.037
-
-static func pressure_outline(border: MeshInstance3D, span: float, radius: float) -> void:
-	# Match contains(): two end caps around the heel and tip joined by straight
-	# sides. The painted line lies inside the true area instead of extending it.
-	var outer := PackedVector3Array()
-	var inner := PackedVector3Array()
-	for cap: int in 2:
-		var center := Vector3(0, 0.042, -span * cap)
-		for step: int in 17:
-			var angle := PI * (float(cap) + float(step) / 16.0 - 0.5)
-			var rim := Vector3(sin(angle), 0, cos(angle))
-			outer.append(center + rim * radius)
-			inner.append(center + rim * (radius - 0.052))
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index: int in outer.size():
-		var next := (index + 1) % outer.size()
-		for vertex: Vector3 in [outer[index], outer[next], inner[next], outer[index], inner[next], inner[index]]:
-			surface.add_vertex(vertex)
-	border.mesh = surface.commit()
-	border.scale = Vector3(1.0 / (radius * 1.45), 1.0, 1.06 / span)
 
 static func palm(host:Node3D,side:int)->void:
 	if host.has_meta(MAT_KEY): return

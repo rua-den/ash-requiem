@@ -98,7 +98,7 @@ func _until(enemy: AshGrunt, state: int, limit: int = 600) -> bool:
 		_tick(enemy)
 	return enemy.state == state
 
-## Fans still able to hit or be seen, anywhere in the game.
+## Sweep instances still running, anywhere in the game.
 func _arcs(node: Node = root) -> int:
 	var found := 1 if node is AshGardenLowArc and not node.is_queued_for_deletion() and (node as AshGardenLowArc).phase != AshGardenLowArc.Phase.DONE else 0
 	for child in node.get_children():
@@ -124,6 +124,7 @@ func _test_sweep() -> void:
 	var arc := enemy.sweep_arc()
 	_check(arc != null and _arcs() == 1 and not arc.auto_step and arc.global_position.is_equal_approx(enemy.global_position)
 		and arc.facing.is_equal_approx(-enemy.global_transform.basis.z), "one fan at its feet, along its heading, stepped by it")
+	_check(arc.get_child_count() == 0 and not enemy.telegraph.is_visible_in_tree(), "sweep draws no ground sector or overhead mark")
 	var at := enemy.global_position
 	var yaw := enemy.rotation.y
 	_hero.motor.position += Vector3(1.0, 0, 0.3) # still covered; nothing follows the player
@@ -361,7 +362,7 @@ func _test_pool() -> void:
 		enemy.unpark(Vector3(0, 0, -2.4))
 		enemy.setup(_hero, _director, 10 + life, 11.0)
 		clean = clean and enemy == first and enemy.state == AshGrunt.State.APPROACH and enemy.alive and enemy.receiver.health == Tuning.max_health \
-			and enemy.sweep_arc() == null and enemy._lesson_owed and not enemy.is_retreating() and enemy._retreat_rest == 0.0 and enemy._cue_in_reach == -1 \
+			and enemy.sweep_arc() == null and enemy._lesson_owed and not enemy.is_retreating() and enemy._retreat_rest == 0.0 \
 			and enemy.attacks_started == 0 and not enemy._has_token and not enemy.telegraph.visible and enemy.status.speed_scale() == 1.0 and _arcs() == 0
 		if life == 1:
 			nodes = enemy.find_children("*", "", true, false).size()
@@ -422,7 +423,8 @@ func _test_start_guards() -> void:
 	wall.add_child(shape)
 	wall.position = Vector3(0, 1.5, -1.2)
 	_world.add_child(wall)
-	await _frames(2)
+	await physics_frame
+	await physics_frame
 	enemy = _fresh(Vector3(0, 0, -2.4))
 	_tick(enemy, 200)
 	_check(enemy.attacks_started == 0, "no sweep through a wall")

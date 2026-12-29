@@ -125,9 +125,15 @@ func _run()->void:
 	bar=route.boss.get_node("PostureBar")
 	_check(receiver.health==CrownReceiver.STONE_HEALTH and route.boss.winged and not route.boss.open and is_equal_approx(bar._hp_ratio,receiver.health/receiver.max_health) and bar._rows[0].visible and not bar._rows[1].visible,"cold wings enter sealed at identical exact 64 HP, one real HP row and no disabled posture row")
 	var before:float=route.boss.receiver.health
+	var unobstructed_ward := false
 	for i in 460:
 		if route.ward.failures>=1: break
 		await physics_frame
+		if not route.ward._shards.is_empty():
+			unobstructed_ward = route.ward._shown.is_visible_in_tree()
+			for shot: Dictionary in route.ward._shards:
+				unobstructed_ward = unobstructed_ward and shot.body.is_visible_in_tree() and not shot.has("shadow")
+	_check(unobstructed_ward, "the ally ward and physical shards are visible without impact markers")
 	_check(route.ward.failures>=1 and route.ward.suspended>0 and route.ward.outside_impacts>0 and route.boss.receiver.health==before and not route.run.crown_held,"missed volley: outside falls, inside hangs, no free damage or crown")
 	var blocked_hp:=receiver.health
 	var blocked_ratio:=bar._hp_ratio

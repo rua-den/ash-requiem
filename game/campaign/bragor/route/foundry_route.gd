@@ -111,7 +111,7 @@ func advance(delta: float) -> void:
 			companion.tug_pinned_chain(chain_owner.chain)
 			_arena.hud.flash("HAMMER CHAIN HELD   /   STRIKE THE SEAM", 1.0)
 		elif is_instance_valid(chain_owner) and not chain_owner.is_dead() and chain_owner.state == AshGrunt.State.WINDUP and foot.distance_to(chain_owner.global_position) < CHAIN_REACH:
-			_arena.hud.flash("NO LOOSE CHAIN   /   WAIT FOR THE HAMMER FAN", 0.75)
+			_arena.hud.flash("NO LOOSE CHAIN   /   WAIT FOR THE HAMMER WINDUP", 0.75)
 		else:
 			companion.command()
 	if _active < 0 and run.rooms < 2 and foot.z <= Floor.TRIGGERS[run.rooms]:
@@ -291,7 +291,7 @@ func recover_fall(body: Node3D) -> void:
 
 func include_earlier_maps(summary: Dictionary) -> void:
 	if summary.get("outcome") == "DEFEAT":
-		summary["defeat_tip"] = "The shell is gone. Read the hammer fan and dodge before striking Bragor." if is_instance_valid(boss) and boss.plates_left == 0 else "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
+		summary["defeat_tip"] = "The shell is gone. Watch Bragor's hammer swing. Dodge, then strike." if is_instance_valid(boss) and boss.plates_left == 0 else "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
 
 
 func _companion_status(foot: Vector3) -> void:
