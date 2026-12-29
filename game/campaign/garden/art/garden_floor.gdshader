@@ -116,7 +116,9 @@ vec3 root_wood(vec2 p, vec3 base, float y, float up) {
 	float sheen = smoothstep(0.01, 0.36, fluting) * (1.0 - smoothstep(0.44, 0.85, fluting));
 	vec3 wood = base * vec3(1.09, 1.05, 0.98);
 	wood *= 0.91 + 0.053 * fluting + 0.10 * sheen + 0.20 * whisker;
-	wood *= 1.0 - 0.16 * first - 0.27 * split - 0.25 * knot;
+	float grain_cut = smoothstep(0.60, 0.79, noise(q * vec2(15.6, 1.84) + 22.4));
+	grain_cut *= smoothstep(0.36, 0.66, noise(q * vec2(0.94, 0.49) + 8.1));
+	wood *= 1.0 - 0.16 * first - 0.27 * split - 0.20 * knot - 0.28 * grain_cut;
 	float moss_edge = noise(q * vec2(0.89, 0.43) + 41.0) * 0.72 + noise(p * 3.1 + 17.0) * 0.28;
 	float moss_mask = smoothstep(0.57 + 0.15 * up, 0.79 + 0.08 * up, moss_edge + 0.06 * first);
 	return mix(wood, moss * (0.64 + 0.68 * whisker), moss_mask * 0.83);
@@ -126,22 +128,22 @@ vec3 root_wood(vec2 p, vec3 base, float y, float up) {
 vec3 shell_layers(vec2 p, vec3 base) {
 	vec2 fold = vec2(p.x * 0.86 + p.y * 0.13, p.y * 0.82);
 	// A mineral shelf spreads outward from either bank and is wider where the water lingers.
-	float west = length((fold - vec2(-23.4, -79.0)) * vec2(0.81, 0.55));
-	float east = length((fold - vec2(-2.4, -82.1)) * vec2(0.94, 0.42));
+	float west = length((fold - vec2(-20.5, -79.3)) * vec2(0.81, 0.55));
+	float east = length((fold - vec2(-6.6, -81.2)) * vec2(0.94, 0.42));
 	float shore = min(west, east) + sin(p.y * 0.84 + p.x * 0.49) * 0.52;
 	shore += noise(p * vec2(0.71, 0.55) + 17.0) * 0.76;
 	float front = shore + noise(p * 0.18 + 22.0) * 0.8;
-	float shelf = smoothstep(1.2, 4.5, front);
-	float shell = abs(sin(front * 6.9 + 0.53 * sin(front * 2.3)));
+	float shelf = smoothstep(2.3, 5.8, front);
+	float shell = abs(sin(front * 5.6 + 0.81 * sin(front * 2.3)));
 	float deposit = (1.0 - smoothstep(0.06, 0.26 + min(fwidth(shell), 0.27), shell));
-	deposit *= (1.0 - smoothstep(2.4, 5.4, front)) * smoothstep(0.25, 0.69, noise(p * 0.88 + 13.0));
+	deposit *= (1.0 - smoothstep(2.7, 6.1, front)) * mix(0.26, 0.93, noise(p * 0.72 + 13.0));
 	float flakes = noise(p * 9.2);
 	float glaze = noise(p * vec2(0.23, 0.60) + 5.0);
-	vec3 blue = base * vec3(0.84, 1.10, 1.16);
-	vec3 pearl = base * vec3(1.23, 1.13, 1.25);
+	vec3 blue = base * vec3(0.78, 0.99, 1.00);
+	vec3 pearl = base * vec3(1.12, 1.10, 1.06);
 	vec3 stone = mix(blue, pearl, shelf * (0.64 + 0.27 * glaze));
-	stone += base * vec3(0.32, 0.37, 0.36) * deposit;
-	return stone * (0.95 + 0.13 * flakes + 0.09 * glaze);
+	stone += base * vec3(0.43, 0.42, 0.36) * deposit;
+	return stone * (0.98 + 0.07 * flakes + 0.07 * glaze);
 }
 
 vec3 fountain_shallows(vec2 p, vec3 base) {
@@ -153,8 +155,9 @@ vec3 fountain_shallows(vec2 p, vec3 base) {
 	float crown = noise(shade_at * vec2(0.58, 0.41) + 17.0);
 	float reflection = smoothstep(0.37, 0.72, trunks) * (0.32 + 0.68 * crown);
 	float depth = smoothstep(0.16, 0.92, bank);
-	vec3 water = mix(base * vec3(0.76, 0.87, 0.92), base * vec3(0.44, 0.64, 0.73), depth);
-	water *= 0.92 + 0.15 * crown - reflection * (0.12 + 0.33 * depth);
+	vec3 water = mix(base * vec3(0.92, 0.96, 0.99), base * vec3(0.50, 0.67, 0.75), depth);
+	float canopy = smoothstep(0.47, 0.66, noise(shade_at * vec2(1.8, 0.41) + 7.2));
+	water *= 0.96 + 0.12 * crown - (reflection + 0.27 * canopy) * (0.13 + 0.4 * depth);
 	float shelf = smoothstep(0.24, 0.86, bank + (noise(p * 0.64) - 0.5) * 0.32);
 	float contour = abs(sin((bank + noise(p * 0.47) * 0.24) * 14.0));
 	float mineral = (1.0 - smoothstep(0.08, 0.24, contour)) * shelf * smoothstep(0.20, 0.69, crown);
@@ -168,7 +171,7 @@ vec3 fountain_shallows(vec2 p, vec3 base) {
 	float arc = length(petal) - (0.76 + 0.20 * sin(angle * 5.0 + 0.82));
 	float petal_rim = (1.0 - smoothstep(0.024, 0.11, abs(arc))) * smoothstep(-0.52, 0.11, petal.y);
 	float petal_shade = (1.0 - smoothstep(-0.21, 0.08, arc)) * smoothstep(-0.44, 0.47, petal.y);
-	float lotus = (petal_shade * 0.25 + petal_rim * 0.79) * (0.34 + 0.66 * ripple);
+	float lotus = (petal_shade * 0.25 + petal_rim * 0.94) * (0.34 + 0.66 * ripple);
 	return water + base * (mineral * vec3(0.41, 0.37, 0.32) + glint * vec3(0.10, 0.14, 0.17)
 		+ lotus * vec3(0.58, 0.48, 0.35));
 }
@@ -246,7 +249,7 @@ void fragment() {
 			color = broken_stone(p, base, false);
 		} else if (kind == 2 || kind == 3) {
 			color = kind == 3 ? broken_stone(p, base, true) : shell_layers(p, base);
-			rough = kind == 3 ? 0.79 : 0.69;
+			rough = kind == 3 ? 0.79 : 0.66;
 		} else if (kind == 4) {
 			// Narrow setts: the shortcut and the fountain steps.
 			vec2 s = slabs(p, vec2(0.92, 0.46));
@@ -268,7 +271,7 @@ void fragment() {
 		bool face_up = normal_local.y >= 0.6;
 		float dressed_edge = line * (1.0 - line) * 4.0;
 		float wear = smoothstep(0.39, 0.69, noise(p * vec2(0.30, 0.18) + 13.0));
-		if (face_up && kind != 5) {
+		if (face_up && kind != 2 && kind != 5) {
 			float cut_variation = noise(p * vec2(0.86, 0.35) + 9.0);
 			color *= 0.99 + 0.12 * wear + 0.06 * cut_variation;
 			color += color * dressed_edge * 0.12 * cut_variation;
@@ -277,7 +280,7 @@ void fragment() {
 		float mossy = smoothstep(0.46, 0.68, fbm(p * 0.75 + 57.0));
 		if (kind == 0) {
 			mossy *= garden;
-		} else if (kind == 4 || kind == 5 || kind == 6) {
+		} else if (kind == 2 || kind == 4 || kind == 5 || kind == 6) {
 			mossy *= 0.35;
 		}
 		color = mix(color, moss, mossy * (0.19 + 0.48 * line));
