@@ -26,15 +26,15 @@ void fragment() {
 	vec3 detail = ground_detail(p / 3.5, vec2(1.0, 0.0), vec3(0.188, 0.201, 0.209));
 	float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 	float wet = smoothstep(0.61, 0.92, slide * 0.44 + (1.0 - relief) * 0.46 + wash * 0.42 + 0.35);
-	vec3 color = mix(vec3(0.105, 0.116, 0.124), vec3(0.078, 0.126, 0.116), wash * 0.65);
+	vec3 color = mix(vec3(0.137, 0.147, 0.155), vec3(0.096, 0.145, 0.134), wash * 0.65);
 	color = mix(color, vec3(0.044, 0.076, 0.086), wet * 0.38);
 	if (!deck) {
 		color = mix(color, mix(stone_color.rgb, deposit_color.rgb, 0.47) * 0.38, 0.42);
 	}
 	vec3 pigment = mix(vec3(relief), detail, 0.31);
-	ALBEDO = color * mix(vec3(1.0), pigment, 0.86);
+	ALBEDO = color * mix(vec3(1.0), pigment, 0.75);
 	EMISSION = vec3(0.013, 0.021, 0.029) * (0.63 + 0.66 * wet) * (deck ? 1.0 : 0.33);
 	ROUGHNESS = mix(0.89, 0.56, wet);
 	SPECULAR = mix(0.19, 0.34, wet);
-	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.012);
+	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.009);
 }

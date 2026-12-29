@@ -21,8 +21,8 @@ void fragment() {
 	vec3 detail = ground_detail(metres / 3.4, vec2(2.0, 0.0), vec3(0.357, 0.263, 0.225));
 	float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 	float soot = smoothstep(0.33, 0.80, tumble * 0.65 + shoulder * 0.35);
-	vec3 earth = vec3(0.274, 0.213, 0.172);
-	vec3 clinker = vec3(0.148, 0.132, 0.124);
+	vec3 earth = vec3(0.315, 0.263, 0.231);
+	vec3 clinker = vec3(0.179, 0.153, 0.145);
 	vec3 color = mix(earth, clinker, soot * 0.64);
 
 	// The cast was dragged out in an arc, leaving multiple broken scoring marks.
@@ -42,10 +42,10 @@ void fragment() {
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
 	vec3 surface = mix(color, clinker, hammer * 0.27);
 	vec3 pigment = mix(vec3(relief), detail, 0.22);
-	ALBEDO = surface * mix(vec3(1.0), pigment, mix(0.78, 0.45, hammer))
+	ALBEDO = surface * mix(vec3(1.0), pigment, mix(0.70, 0.41, hammer))
 		+ vec3(0.115, 0.043, 0.014) * heat;
 	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot) + vec3(0.69, 0.205, 0.045) * ember;
 	ROUGHNESS = mix(0.93, 0.72, smoothstep(0.62, 1.30, relief) * (1.0 - hammer));
 	SPECULAR = 0.23;
-	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.012 - drag * 0.002);
+	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.009 - drag * 0.002);
 }

@@ -67,8 +67,10 @@ void fragment() {
 			tile = vec2(1.0, 0.0);
 			mean_rgb = vec3(0.188, 0.201, 0.209);
 		}
-		vec3 detail = ground_detail(p / 3.65, tile, mean_rgb);
+		vec3 detail = ground_detail(p / (kind == 2 || kind == 6 ? 3.65 : 3.1), tile, mean_rgb);
 		relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
+		float stain_amount = 0.67;
+		float relief_height = 0.008;
 
 		if (kind == 2) {
 			// Pale ash settles in drifts along the streets.
@@ -77,13 +79,19 @@ void fragment() {
 			// Damp recesses carry water away from the well.
 			float seep = noise(p * 0.54 + 19.2);
 			wet = smoothstep(0.31, 0.83, seep * 0.57 + (1.35 - relief) * 0.46);
-			color *= vec3(1.23, 1.19, 1.13) * (1.0 - 0.18 * wet);
+			color *= vec3(1.15, 1.12, 1.09) * (1.0 - 0.18 * wet);
+			stain_amount = 0.47;
+			relief_height = 0.0035;
 		} else if (kind == 7) {
-			color *= vec3(1.03, 1.01, 0.97);
+			color *= vec3(1.03, 1.01, 0.99);
+			stain_amount = 0.51;
+			relief_height = 0.0045;
 		} else if (kind == 4) {
 			// The worn bell court still carries traces of the bronze inlay.
-			color *= vec3(1.12, 1.08, 1.10);
-			mark = court_inlay(p, smoothstep(0.62, 1.16, relief));
+			color *= vec3(1.10, 1.09, 1.12);
+			stain_amount = 0.46;
+			relief_height = 0.004;
+			mark = court_inlay(p, smoothstep(0.50, 1.20, relief));
 		} else if (kind == 6) {
 			// A slanted pool of light under the hand monument.
 			vec2 ray = p - vec2(-5.2, -35.0);
@@ -91,7 +99,7 @@ void fragment() {
 			float beam = exp(-fall * fall * 0.43) * exp(-dot(ray, ray) * 0.014);
 			wet = (1.0 - smoothstep(0.72, 1.12, relief)) * 0.45;
 			color *= vec3(0.72, 0.73, 0.78);
-			color += base * vec3(0.63, 0.55, 0.43) * beam;
+			color += base * vec3(0.44, 0.39, 0.32) * beam;
 		} else if (kind == 1) {
 			float t = fract(at.z / 0.55 + (noise(vec2(p.x * 2.7, p.y * 1.2)) - 0.5) * 0.22);
 			stair = (1.0 - smoothstep(0.025, 0.13, t)) * 0.42;
@@ -99,16 +107,16 @@ void fragment() {
 		}
 
 		vec3 pigment = mix(vec3(relief), detail, kind == 5 ? 0.22 : 0.42);
-		color *= mix(vec3(1.0), pigment, kind == 5 ? 0.67 : 0.90);
+		color *= mix(vec3(1.0), pigment, stain_amount);
 		color += vec3(0.119, 0.078, 0.038) * mark;
 
 		// A small, soft patch under Kane makes the armor readable in the darker rooms.
 		float near = (1.0 - smoothstep(0.65, 3.25, distance(p, hero_foot.xz))) *
 			(1.0 - smoothstep(0.60, 2.0, abs(at.y - hero_foot.y)));
-		color *= 1.0 + 0.29 * near;
+		color *= 1.0 + 0.22 * near;
 		EMISSION = sheen * near * 0.012;
 
-		float height = (kind == 5 ? 0.010 : 0.014) * (relief - 1.0) - 0.009 * stair;
+		float height = relief_height * (relief - 1.0) - 0.009 * stair;
 		vec3 u = cross(dFdy(VERTEX), NORMAL);
 		vec3 v = cross(NORMAL, dFdx(VERTEX));
 		float det = dot(dFdx(VERTEX), u);
@@ -117,6 +125,6 @@ void fragment() {
 	}
 	ALBEDO = mix(color, base * 0.31, stair);
 	float polished = smoothstep(0.76, 1.26, relief);
-	ROUGHNESS = mix(0.94 - 0.13 * polished, 0.52, wet);
-	SPECULAR = mix(0.19, 0.35, wet);
+	ROUGHNESS = mix(0.94 - 0.13 * polished, 0.62, wet);
+	SPECULAR = mix(0.18, 0.30, wet);
 }

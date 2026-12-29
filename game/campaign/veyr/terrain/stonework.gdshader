@@ -75,15 +75,15 @@ void fragment() {
 			float cut = 1.0 - smoothstep(0.23, 0.74, scar);
 			tile = vec2(0.0, 0.0);
 			mean_rgb = vec3(0.383, 0.314, 0.262);
-			color = mix(vec3(0.311, 0.208, 0.155), vec3(0.218, 0.164, 0.139),
+			color = mix(vec3(0.360, 0.243, 0.181), vec3(0.232, 0.186, 0.157),
 				(0.64 * shore + 0.20 * cut) * (0.35 + 0.65 * streak));
 		}
 		vec3 detail = ground_detail(metres / 3.5, tile, mean_rgb);
 		float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 		vec3 pigment = mix(vec3(relief), detail, oxidized_soil ? 0.27 : 0.45);
-	ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.85);
+	ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.73);
 		ROUGHNESS = mix(0.94, 0.69, smoothstep(0.79, 1.28, relief) * (oxidized_soil ? 0.35 : 0.78));
 		SPECULAR = 0.24;
-		NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * (weir_deck ? 0.015 : 0.012));
+		NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * (weir_deck ? 0.015 : 0.008));
 	}
 }
