@@ -2,9 +2,16 @@
 
 ## R03 · Tiếp tục sau khi gián đoạn
 
-- Đang làm trên `main` cục bộ. Đã nhập bản sàn `80ad5115` và bộ đếm render của bot `cb7c7724`. Chủ dự án yêu cầu bỏ qua Windows, tập trung hình ảnh, bỏ cảnh báo và vùng vẽ đòn của mọi quái và boss. Giữ camera, hitbox, sát thương, hoạt ảnh và đạn thật. Không push.
-- Nếu phiên dừng giữa chừng, kiểm tra `git status -sb`, `git worktree list`, log từng nhánh và thay đổi chưa commit trước khi sửa. Các worktree đang làm là `hide-enemies` (địch, UI và tutorial), `hide-campaign` (Veyr, Garden, Morthis), `hide-late` (các chương sau). Chỉ tích hợp phần chưa có trong main. Giữ các file đang sửa.
-- Godot 4.8 trên Cloud có thể nạp qua `source .agent-work/env` nếu còn máy cũ. Kiểm tra tiến trình và log trước khi chạy lại. Validator, regression đủ 253 bài và bot/render cần được xác nhận trên bản tích hợp. Không cộng dồn các lần chạy. Các số FPS và chỉ thị không merge bên dưới thuộc bàn giao cũ.
+- Chủ dự án đã yêu cầu nhập R03 vào `main` cục bộ. Đã nhập bản sàn `80ad5115`, bộ đếm render của bot `cb7c7724` và bản bỏ cảnh báo đòn địch `562f05fe`. Chỉ chủ dự án push. Bỏ qua Windows. Những yêu cầu không merge bên dưới là lịch sử.
+- Giữ yaw 45°, pitch 52°, zoom 16,5 và tracking. Quy tắc mới ở [Gameplay Contract §9](GAMEPLAY_CONTRACT.md#9-enemy-contract) áp dụng cho tất cả quái và boss. Giữ tư thế ra đòn, âm thanh, đạn thật, va chạm, phản hồi khi trúng đòn, hiệu ứng đồng minh và bẫy môi trường. Đã sửa cả hướng dẫn trong game.
+- Trên Linux với Godot 4.8, QA độc lập duyệt `f5f0821c`. Validator và toàn bộ 253/253 smoke đạt trong một lượt (2 jobs, 871 giây, exit 0). Đã kiểm tra Veyr A/B bằng fixture, Garden U/D bằng bot seed 1 và Morthis qua giếng bằng bot seed 1. Bot thắng Garden ở cả hai nhánh và Morthis, không chết. Đã kiểm tra menu, focus, resize 720p ↔ 1080p, chuột, bàn phím và tay cầm mô phỏng. Chưa kiểm tra tay cầm vật lý.
+- Ưu tiên tiếp theo là so sánh sàn ba vùng với ảnh goal ở camera hiện tại. Chưa chốt mức khớp hình ảnh. Đã loại thử nghiệm chia nhỏ hình học vì không tăng tốc ổn định. Lượt bot đo 720p High, llvmpipe 4 luồng trước khi bỏ cảnh báo đạt 2,77 / 2,59 / 2,34 FPS ở 10d / 10e / 10f. Đây là kết quả render bằng CPU trên Cloud. Chưa xác nhận tăng FPS trên GPU.
+- Nếu bị ngắt, kiểm tra `git status -sb`, `git worktree list`, `git log -5 --oneline` và các thay đổi chưa commit ở từng worktree. Kiểm tra tiến trình trước khi chạy lại. Máy cũ có thể còn `source .agent-work/env`, `.agent-work/quiet-regression.{sha,log,exit}` và ảnh `.agent-work/previews/`. Không cộng dồn kết quả từ nhiều lượt.
+- Máy mới cần có commit trên nhánh đã push hoặc bản sao Git. Với bundle, chạy `git bundle verify /path/ash-r03-main.bundle` rồi `git fetch /path/ash-r03-main.bundle refs/heads/main:refs/heads/recovered-r03` trong repo. Kiểm tra nhánh vừa khôi phục trước khi tích hợp tiếp. Bundle chỉ chứa lịch sử Git đã commit.
+
+---
+
+## Lịch sử bàn giao
 
 ## R03 Windows to Cloud
 
