@@ -216,7 +216,7 @@ func refuse(parent: Node, at: Vector3) -> void:
 	_refused = 55.0
 	AshHitSpark.spawn(parent, at + Vector3(0, 1.4, 0), Vector3.UP, THREAD, 22, 6.0, 0.1)
 
-func present(boss: Node, ticks: float) -> void:
+func present(boss: Node, _ticks: float) -> void:
 	if _player == null:
 		return
 	_time += 1.0 / 60.0
@@ -250,9 +250,6 @@ func present(boss: Node, ticks: float) -> void:
 		_knot.global_position = boss.knot_point()
 		_knot.rotation.y = _time * 0.8
 		_knot.scale = Vector3.ONE * (1.0 + 0.14 * sin(_time * 6.0))
-	_bell_mat.emission_energy_multiplier = 0.12
-	if state == AshMorthis.State.TELL and boss.attack == AshMorthis.TOLL:
-		_bell_mat.emission_energy_multiplier = 0.3 + 1.6 * clampf(ticks / 60.0, 0.0, 1.0)
 
 ## Arms and back by what he is doing: lines are drawn with both hands low and forward, the toll is called from
 ## overhead, a tug is one arm hauling.
