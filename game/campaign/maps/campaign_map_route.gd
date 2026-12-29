@@ -299,7 +299,7 @@ func _objective() -> String:
 			"B1": return "Dodge the shield rush and strike from behind"
 			"04c": return "Avoid the hammer and strike the exposed clasp"
 			"05b": return "Stay clear of the glowing hammer lane"
-			"06": return "Varkhan   /   Sidestep the rush, leave the bell ring"
+			"06": return "Varkhan   /   Sidestep the rush, back away from the sweep"
 			_: return "Clear the watch   /   " + GROUP_NAMES.get(run.active_group, "Veyr")
 	if _stage == 1:
 		if not clear.has("02b"):

@@ -42,7 +42,7 @@ func _test_route(expected: StringName, direct: bool = false) -> void:
 		var cue := west if is_west else east
 		var title := cue.text
 		var echo := "Kane: Why are they targeting their own?" if is_west else "Tur: Do you want to live?"
-		var tell := "Bell sweep: clear the ring." if is_west else "Bell rush: step aside."
+		var tell := "Bell sweep: back out of reach." if is_west else "Bell rush: step aside."
 		await journey.at("waystone_a" if is_west else "waystone_b", Vector3.BACK * 1.55)
 		_key(KEY_W, true)
 		_key(KEY_D, true)

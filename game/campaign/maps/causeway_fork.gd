@@ -54,7 +54,7 @@ func _entered(body: Node3D, id: StringName) -> void:
 	if not _is_hero(body) or _arena.get("dead") or _arena.get("finished"):
 		return
 	var echo := AQUEDUCT_ECHO if id == AQUEDUCT else WEIR_ECHO
-	var tell := "Bell sweep: clear the ring." if id == AQUEDUCT else "Bell rush: step aside."
+	var tell := "Bell sweep: back out of reach." if id == AQUEDUCT else "Bell rush: step aside."
 	_labels[id].position = ECHO_AT
 	_labels[id].text = "%s / VEYR ECHO\n%s\n%s" % [_title(id), echo, tell]
 

@@ -183,7 +183,7 @@ func _begin(id: String, backwards: bool) -> void:
 	elif id == "05d":
 		_batch.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.kind == "S" and b.kind != "S")
 	elif id == "06":
-		_arena.hud.flash("VARKHAN  /  STEP ASIDE ON THE RUSH  ·  CLEAR THE RING", 3.0)
+		_arena.hud.flash("VARKHAN  /  STEP ASIDE ON THE RUSH  ·  BACK AWAY FROM THE SWEEP", 3.0)
 
 ## Keep the next trigger ahead of the player while combat is live. The
 ## approach stays open for retreat, including the reverse route from court.

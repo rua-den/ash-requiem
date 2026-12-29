@@ -1081,7 +1081,7 @@ func _freed_mid_attack() -> void:
 		_boss.perform(spec[0])
 		await _frames(spec[1])
 		var out := _leftovers()
-		var drawing := spec[0] == &"held_arrows" and _boss.state == State.WINDUP
+		var drawing: bool = spec[0] == &"held_arrows" and _boss.state == State.WINDUP
 		_check(_boss.attack == spec[0] and (out == 0 if drawing else out > 0),
 			"expected pending combat objects for %s at tick %d: %d" % [spec[0], spec[1], out])
 		_retarget(false)

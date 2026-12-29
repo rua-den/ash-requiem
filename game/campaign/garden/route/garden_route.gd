@@ -30,7 +30,7 @@ const REBIRTH_LAYER := 90
 const OBJECTIVES := {
 	"07a": "A spear on the road   /   step aside, then cut",
 	"07b": "Step aside while the others press",
-	"07c": "The walking fuse   /   get out of the circle, or launch it",
+	"07c": "The walking fuse   /   back away or launch it before it bursts",
 	"07d": "Watch your flank and the fuse",
 	"N1": "Use the low wall against the bolts",
 	"07e": "The chain sweeps low   /   step IN, or jump",

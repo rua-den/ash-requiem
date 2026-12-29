@@ -54,13 +54,13 @@ func add_defeat_context(summary: Dictionary, wave: int) -> void:
 	var attack := String(summary.get("defeat_attack", ""))
 	if attack == "caster_bolt":
 		summary["defeat_reason"] = "DEFEATED BY CASTER BOLT"
-		summary["defeat_tip"] = "Dodge through the red bolt cue."
+		summary["defeat_tip"] = "Dodge through the incoming bolt."
 	elif not attack.is_empty():
 		summary["defeat_reason"] = "DEFEATED BY ENEMY STRIKE"
-		summary["defeat_tip"] = "Read the attack cue, then dodge or guard."
+		summary["defeat_tip"] = "Watch the enemy swing, then dodge or guard."
 	else:
 		summary["defeat_reason"] = "DEFEATED"
-		summary["defeat_tip"] = "Read the attack cue, then dodge or guard."
+		summary["defeat_tip"] = "Watch the enemy swing, then dodge or guard."
 
 ## Vows taken this run go into the summary and the loadout hash. With none or in Training nothing is added.
 func _note_vows(summary: Dictionary, player: Node) -> void:
