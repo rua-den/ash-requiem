@@ -132,6 +132,19 @@ func _arrive(scene: String) -> void:
 ## Enter, confirm the swapped actor really is an assassin, then let the journey finish the group.
 func _clear_swapped(id: String) -> void:
 	await j.enter(id)
+	var limit := j.arena.get_node_or_null("EngagementLimit") as StaticBody3D
+	_check(limit != null and limit.has_node("IronInlay"), id + " marks the active barrier with a ground inlay")
+	if limit != null and limit.has_node("IronInlay"):
+		var collider := limit.get_child(0) as CollisionShape3D
+		var shape := collider.shape as BoxShape3D
+		var meshes: Array[Node] = limit.get_node("IronInlay").find_children("*", "MeshInstance3D", true, false)
+		_check(shape.size.y == 8.0 and is_equal_approx(shape.size.z, 0.1) and collider.position.y == 2.0,
+			id + " retains its original collision dimensions")
+		_check(meshes.size() == 1, id + " batches the boundary in one draw")
+		for node: Node in meshes:
+			var bounds: AABB = (node as MeshInstance3D).get_aabb()
+			_check(bounds.size.x < shape.size.x and bounds.end.y < 0.07,
+				id + " keeps the inlay on the deck and inside the collision span")
 	var found: Node = null
 	for i in 120:
 		for enemy: Node in j.arena.grunts:

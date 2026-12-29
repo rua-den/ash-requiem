@@ -30,14 +30,14 @@ void fragment() {
 	vec3 color = mix(earth, clinker, 0.21 + 0.64 * soot);
 	float open_seam = fissure.x * (0.14 + 0.86 * smoothstep(0.31, 0.76, cinder * 0.57 + plume * 0.43));
 	color *= 0.87 + 0.12 * cinder + 0.13 * grain - 0.41 * open_seam + fissure.y * 0.19;
-	color = mix(color, mix(clinker * 0.54, earth * 1.28, chips.y), chips.x * (0.36 + 0.54 * soot));
+	color = mix(color, mix(clinker * 0.54, earth * 1.28, chips.y), chips.x * (0.21 + 0.43 * soot));
 
 	// The cast was dragged out in an arc, leaving multiple broken scoring marks.
 	float arc_distance = abs(length((metres - vec2(2.9, -11.5)) * vec2(0.93, 0.67)) - 6.5);
 	float drag = 1.0 - smoothstep(0.064, 0.23, abs(arc_distance - 0.26));
 	float gouge = 1.0 - smoothstep(0.029, 0.12, abs(arc_distance - 0.49));
 	float worn = smoothstep(0.19, 0.67, tumble + 0.18 * cinder);
-	color *= 1.0 - worn * (drag * 0.32 + gouge * 0.21);
+	color *= 1.0 - worn * (drag * 0.17 + gouge * 0.10);
 
 	// A broken crust holds a trace of heat along the chasm side. The
 	// protective layer over the trip hammer stays dark beneath its warning.
@@ -53,7 +53,7 @@ void fragment() {
 	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot) + vec3(0.69, 0.205, 0.045) * ember;
 	ROUGHNESS = mix(0.91, 0.71, glaze * soot);
 	SPECULAR = 0.23;
-	float height = grain * 0.0014 + chips.x * 0.0025 + fissure.y * 0.0013
+	float height = grain * 0.0014 + chips.x * 0.0017 + fissure.y * 0.0013
 		- open_seam * 0.009 - drag * 0.002;
 	NORMAL = basalt_relief(VERTEX, NORMAL, height);
 }

@@ -88,7 +88,7 @@ void fragment() {
 			float scar = abs(length(wear) - 5.62 + (streak - 0.5) * 0.61);
 			float cut = (1.0 - smoothstep(0.23, 0.74, scar)) * (0.38 + 0.62 * shale);
 			crust = clamp((0.64 * shore + 0.64 * cut + 0.54 * shelf) * (0.34 + 0.66 * shelf), 0.0, 0.86);
-			road = mix(vec3(0.331, 0.196, 0.143), vec3(0.441, 0.286, 0.221),
+			road = mix(vec3(0.331, 0.229, 0.179), vec3(0.444, 0.313, 0.251),
 				0.31 + oxide * 0.41 + shale * 0.12);
 			rock = mix(vec3(0.179, 0.153, 0.153), vec3(0.341, 0.294, 0.257), plate.y);
 			split *= 0.09 + 0.84 * crust;
@@ -98,11 +98,11 @@ void fragment() {
 		}
 		vec3 color = mix(road, rock, crust);
 		color *= 0.81 + 0.17 * shale + 0.18 * grains - 0.49 * split + 0.31 * lip;
-		vec3 flakes = mix(rock * 0.65, mix(road, rock, 0.37) * 1.38, gravel.y);
+		vec3 flakes = mix(rock * 0.73, mix(road, rock, 0.37) * 1.27, gravel.y);
 		ALBEDO = mix(color, flakes, gravel.x * (0.37 + 0.43 * crust));
 		ROUGHNESS = mix(0.94, 0.69, (1.0 - oxide) * crust);
 		SPECULAR = 0.24;
-		float height = grains * 0.0016 + gravel.x * 0.0028 - split * 0.008 + lip * 0.0014;
+		float height = grains * 0.0016 + gravel.x * 0.0024 - split * 0.008 + lip * 0.0014;
 		NORMAL = basalt_relief(VERTEX, NORMAL, height);
 	}
 }
