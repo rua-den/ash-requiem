@@ -1,5 +1,9 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R03 Windows to Cloud
+
+Start with [CLOUD_HANDOFF.md](campaign/endgame-r01/r03/CLOUD_HANDOFF.md). Visual HOLD. No merge to main.
+
 ## R03 · Windows RTX A1000
 
 [Phép đo Morthis](campaign/endgame-r01/r03/windows/README.md) · [Gallery chờ Huy duyệt](campaign/endgame-r01/r03/gallery/index.html). Đã đo 720p, 1080p M4/M5, A/E/C và Auto, thêm lượt đảo C/A. M5 nhanh hơn khi đứng yên. Combat 10d và 10e chậm hơn cả hai lượt. Chưa chốt tăng tốc toàn tuyến. Giữ Visual HOLD, không merge main. Phần bàn giao Linux dưới đây là lịch sử.
