@@ -21,9 +21,9 @@ const NODE_NAME := &"MorthisArt"
 
 ## Floor pattern by deck name (see morthis_floor.gdshader) and which look colour it takes.
 const FLOORS := {
-	"FarGate": [0, "court"], "Stair": [1, "ramp"], "StreetA": [2, "ash_road"], "StreetB": [2, "ash_road"],
+	"FarGate": [0, "court"], "Stair": [1, "ramp"], "StreetA": [2, "ash_road"], "StreetB": [6, "ash_road"],
 	"StreetFall": [1, "ramp"], "Landing": [0, "terrace"], "WellYard": [5, "channel"], "Bridge": [3, "colonnade"],
-	"BridgeFall": [1, "ramp"], "LowerA": [2, "garden_paving"], "LowerB": [2, "garden_paving"],
+	"BridgeFall": [1, "ramp"], "LowerA": [7, "garden_paving"], "LowerB": [2, "garden_paving"],
 	"CourtFall": [1, "ramp"], "BellCourt": [4, "court"], "HandTurn": [2, "ash_road"],
 	"WellDescent": [1, "ramp"], "BridgeEntry": [3, "colonnade"], "TowerTurn": [1, "ramp"],
 }
