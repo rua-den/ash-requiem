@@ -5,8 +5,8 @@ extends SceneTree
 ##     weapon=katana seeds=1,2,3,4,5 [style=cautious] [defence=off] [out=<results.json>]
 ## style=press (default) attacks whenever it is in reach. style=cautious waits a few metres off and goes in only during
 ## her openings. defence=off ignores every attack (the control).
-## It sees what is on screen (the arc's fan, the lanes and arrows, where she is), 250-350 ms after it appears, and
-## writes no combat state: every action is a key through the input collector.
+## It reacts to sweep geometry and projectile trajectories after a 250–350 ms delay. Every action is a key
+## through the input collector.
 
 const ROOM := preload("res://game/campaign/garden/boss/test_room.tscn")
 const LIMIT_TICKS := 60 * 60 * 6
