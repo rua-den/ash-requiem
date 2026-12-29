@@ -2,7 +2,16 @@ extends SmokeBase
 ## Presentation contract, not a real playthrough. Only the original receiver is fed test contacts here.
 const KEEPER:=preload("res://game/campaign/azrakar/boss/azrakar.tscn")
 const FIGURES:=preload("res://game/campaign/azrakar/art/mercy_figures.gd")
+const Pairs := preload("res://game/campaign/azrakar/boss/pairs.gd")
+const Mercy := preload("res://game/campaign/azrakar/boss/mercy.gd")
+const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const GUARD:=preload("res://game/enemy/models/baked/guard.scn")
+class BraceProbe extends Node3D:
+	var motor := Node3D.new()
+
+	func _ready() -> void:
+		add_child(motor)
+
 func _run()->void:
 	var boss:=KEEPER.instantiate() as AshElite
 	root.add_child(boss)
@@ -40,4 +49,37 @@ func _run()->void:
 					if name1==&"hand_r" and amounts[vi*stride+k]>0.98:
 						extent=maxf(extent,v[vi].distance_to(rig.get_bone_global_rest(rig.find_bone(&"hand_r")).origin))
 	_check(n==1 and extent>0.05 and extent<0.18,"real unarmed rigid hand vertices end within palm length (%.3f m, not stock sword's 1.051 m)"%extent)
+	_check_brace_cutaway()
 	_finish("AZRAKAR_MERCY_VISUAL")
+
+func _check_brace_cutaway() -> void:
+	var hero := BraceProbe.new()
+	root.add_child(hero)
+	var field := Pairs.new()
+	root.add_child(field)
+	field.build(hero, 14)
+	field.zone(Pairs.Kind.MERCY, Plan.SURRENDER_ORIGIN)
+	var mercy := Mercy.new()
+	root.add_child(mercy)
+	mercy.setup(hero, field, null, 14)
+	mercy.show()
+
+	var correct := true
+	var reset := true
+	for side: int in [-1, 1]:
+		mercy.side = side
+		field.mercy_aim(side)
+		mercy.braced.emit()
+		for index: int in field.hands.size():
+			var materials: Array = field.hands[index].model.get_meta(FIGURES.MAT_KEY)
+			var material := materials[0] as ShaderMaterial
+			correct = correct and bool(material.get_shader_parameter("shelter_view")) == (index == (4 if side < 0 else 5))
+		if side < 0:
+			mercy.escaped.emit()
+		else:
+			mercy.saved.emit()
+		for hand in field.hands:
+			var materials: Array = hand.model.get_meta(FIGURES.MAT_KEY)
+			var material := materials[0] as ShaderMaterial
+			reset = reset and not bool(material.get_shader_parameter("shelter_view"))
+	_check(correct and reset, "brace cuts away only the selected palm and clears on escape or rescue")

@@ -44,7 +44,7 @@ static func soldier(actor:Node3D)->void:
 			if dye!=null and dye.shader in [Armor.SHADER,Armor.BODY_SHADER]:
 				dye.set_shader_parameter("rim_strength",0.20);dye.set_shader_parameter("fill_strength",0.10);dye.set_shader_parameter("lift",0.98)
 	actor.set_meta(HUMAN_KEY,true)
-	# Use real mercy signals; the visual does not ask which pair or side gameplay chose or affect whether Guard succeeds.
+	# Use the real mercy signals and the selected palm to render the brace cutaway.
 	var encounter:=actor.get_parent()
 	if encounter!=null and encounter.has_signal("braced") and encounter.has_signal("escaped") and encounter.has_signal("saved"):
 		encounter.connect("braced",_view.bind(encounter,true));encounter.connect("escaped",_view.bind(encounter,false));encounter.connect("saved",_view.bind(encounter,false))
@@ -54,12 +54,11 @@ static func _view(encounter:Node,on:bool)->void:
 	if not is_instance_valid(field) or not is_instance_valid(player):return
 	var focus:Vector3=player.motor.global_position+Vector3.UP*0.26
 	var ward: Node3D = encounter.get("soldier")
+	var selected: Node3D = field.mercy_hand(int(encounter.get("side"))) if on else null
 	for hand:Node3D in field.hands:
 		var mesh_root:Node3D=hand.get("model")
-		var danger:Node3D=hand.get("shadow")
-		var selected:=on and danger.is_visible_in_tree()
 		var mats:Array=mesh_root.get_meta(MAT_KEY,[])
 		for mat:ShaderMaterial in mats:
 			mat.set_shader_parameter("guard_world",focus)
 			mat.set_shader_parameter("ward_world",ward.global_position + Vector3.UP * 0.62)
-			mat.set_shader_parameter("shelter_view",selected)
+			mat.set_shader_parameter("shelter_view", hand == selected)

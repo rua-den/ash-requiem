@@ -126,12 +126,15 @@ func advance(delta:float)->void:
 		warning=false
 	_link_all()
 
+func mercy_hand(side: int) -> Palm:
+	return hands[4 if side < 0 else 5]
+
 func mercy_aim(side:int)->void:
 	for i in 6: hands[i].rise(_rest(i))
-	var h:=hands[4 if side<0 else 5]
+	var h := mercy_hand(side)
 	h.aim(Plan.impact_point(side),Plan.soldier_point(side),1.18)
 	h.fall(4.85)
 	_link_all()
 func mercy_height(side:int,height:float)->void:
-	hands[4 if side<0 else 5].fall(height)
+	mercy_hand(side).fall(height)
 	_link_all()
