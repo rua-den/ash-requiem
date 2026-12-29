@@ -29,7 +29,7 @@ void fragment() {
 	vec3 detail = ground_detail(p / 3.4, vec2(0.0, 0.0), vec3(0.383, 0.314, 0.262));
 	float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 	vec3 pigment = mix(vec3(relief), detail, 0.27);
-	vec3 color = mix(dirt, buried_stone.rgb, ledges * 0.58) * mix(vec3(1.0), pigment, 0.78);
+	vec3 color = mix(dirt, buried_stone.rgb, ledges * 0.58) * mix(vec3(1.0), pigment, mix(0.76, 0.57, lane));
 	color *= 0.82 + 0.27 * drift + 0.09 * scatter;
 
 	// Cart traffic follows the camber, with the lighter side on the rut berm.
@@ -42,5 +42,5 @@ void fragment() {
 	ALBEDO = color * mix(0.40, 1.0, smoothstep(0.1, 0.75, abs(normal_world.y)));
 	ROUGHNESS = mix(0.98, 0.81, smoothstep(0.75, 1.28, relief) * (1.0 - lane * 0.5));
 	SPECULAR = 0.14;
-	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.011 - rut * 0.006);
+	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * mix(0.011, 0.007, lane) - rut * 0.006);
 }
