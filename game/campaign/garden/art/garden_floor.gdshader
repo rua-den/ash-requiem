@@ -2,7 +2,14 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 // Every Garden fight floor. The vertex colour is the floor's tone and its alpha picks the pattern (kind / 8).
 // Warm stone, cool wet silt and pale roots sit underneath the brighter combat effects.
-// Object space = layout space, so the ash road greys into garden along -Z. Nothing moves.
+// Coordinates are in layout metres, with the ash road greying into the garden along -Z.
+#include "res://game/campaign/surfaces/ground_detail.gdshaderinc"
+
+const vec3 LIMESTONE = vec3(0.585, 0.546, 0.496);
+const vec3 BARK = vec3(0.575, 0.530, 0.472);
+const vec3 MINERAL = vec3(0.519, 0.534, 0.518);
+const vec3 WATER = vec3(0.359, 0.407, 0.428);
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 uniform float garden_from = -30.0;
 uniform float garden_to = -105.0;
@@ -68,87 +75,26 @@ float joint(float distance_m, float width) {
 	return 1.0 - smoothstep(width, width + 0.03, distance_m);
 }
 
-// A fracture runs along a distorted ridge with periodic healed sections.
-float fracture_field(vec2 p) {
-	vec2 warp = vec2(noise(p * 1.6 + 18.0), noise(p * 1.8 + 37.0));
-	vec2 seam_at = p * vec2(0.99, 1.26) + (warp - 0.5) * 0.50;
-	return noise(seam_at) + (noise(p * 5.5 + 7.0) - 0.5) * 0.12;
+// The broad bends follow the length of the root bridge. Fissures and smaller
+// fibres come from the bark swatch at the scale of the walkable deck.
+vec2 bark_metres(vec2 p, float y) {
+	float bend = 0.58 * sin(p.y * 0.33 + p.x * 0.11) + 0.30 * sin(p.y * 0.63 + p.x * 0.27);
+	return vec2(p.x + bend + y * 0.31, p.y * 0.78);
 }
 
-float fracture_line(float field, float width) {
-	float aa = clamp(fwidth(field) * 0.55, 0.004, 0.042);
-	return 1.0 - smoothstep(width, width + aa, abs(field - 0.49));
-}
-
-vec3 broken_stone(vec2 p, vec3 base, bool slate) {
-	float field = fracture_field(p * (slate ? 0.92 : 0.85));
-	float fault = fracture_line(field, slate ? 0.019 : 0.015);
-	float exposed = smoothstep(0.30, 0.63, noise(p * 0.79 + 19.0));
-	float ledge = smoothstep(0.49, 0.52, field) - smoothstep(0.54, 0.59, field);
-	// Narrow fissures end into the main cracks and leave some beds undamaged.
-	float chips = fracture_line(fracture_field(vec2(p.y - p.x * 0.62, p.x + p.y * 0.35) * 1.59 + 13.0), 0.009);
-	chips *= smoothstep(0.17, 0.43, field) * (1.0 - smoothstep(0.51, 0.66, field));
-	float pits = smoothstep(0.68, 0.91, noise(p * 15.2 + 91.0));
-	float flakes = noise((p + vec2(0.17 * p.y, 0.0)) * vec2(3.5, 7.2));
-	float thin_bed = smoothstep(0.16, 0.69, noise(p * vec2(0.86, 1.45) + 13.5));
-	vec3 body = slate ? vec3(1.00, 1.01, 1.00) : vec3(1.02, 0.98, 0.93);
-	vec3 pale = slate ? vec3(1.12, 1.11, 1.13) : vec3(1.10, 1.05, 1.02);
-	vec3 stone = base * mix(body, pale, thin_bed * 0.74);
-	stone *= 0.94 + 0.12 * flakes + 0.085 * smoothstep(0.45, 0.58, field) - 0.20 * pits;
-	stone *= 1.0 - fault * (0.045 + 0.31 * exposed) - chips * 0.18;
-	return stone + base * ledge * exposed * vec3(0.15, 0.13, 0.11);
-}
-
-// Long carved strands pinch and diverge around grain knots instead of reading as brush strokes.
-vec3 root_wood(vec2 p, vec3 base, float y, float up) {
-	float sweep = sin(p.y * 0.25 + p.x * 0.12) * 1.30 + sin(p.y * 0.54 + p.x * 0.44) * 0.36;
-	vec2 q = vec2(p.x + sweep + y * 0.42, p.y);
-	vec2 knot_cell = floor(q / vec2(2.8, 5.2));
-	vec2 eye = (fract(q / vec2(2.8, 5.2)) - 0.5) * vec2(1.9, 5.1);
-	float knot = exp(-dot(eye, eye) * 3.7) * smoothstep(0.48, 0.85, hash(knot_cell + 19.0));
-	float curl = noise(q * vec2(0.55, 0.31) + 26.5) * 1.25;
-	q.x += curl + knot * (0.52 + eye.x) * 0.66;
-	float fluting = sin(q.x * 8.9 + noise(q * vec2(0.7, 0.18)) * 2.0);
-	float fibre = noise(q * vec2(6.65, 0.62) + 17.0);
-	float whisker = noise(q * vec2(18.5, 1.72) + 33.0);
-	float first = smoothstep(0.63, 0.89, fibre);
-	float split = smoothstep(0.58, 0.87, noise(q * vec2(2.2, 0.39) + 6.8)) * first;
-	float sheen = smoothstep(0.01, 0.36, fluting) * (1.0 - smoothstep(0.44, 0.85, fluting));
-	float luma = dot(base, vec3(0.2126, 0.7152, 0.0722));
-	vec3 wood = mix(base, vec3(luma), 0.38) * vec3(1.02, 1.01, 0.99);
-	wood *= 0.94 + 0.035 * fluting + 0.068 * sheen + 0.17 * whisker;
-	float grain_cut = smoothstep(0.60, 0.79, noise(q * vec2(15.6, 1.84) + 22.4));
-	grain_cut *= smoothstep(0.36, 0.66, noise(q * vec2(0.94, 0.49) + 8.1));
-	wood *= 1.0 - 0.16 * first - 0.27 * split - 0.20 * knot - 0.28 * grain_cut;
-	float strand = noise(q * vec2(0.94, 0.39) + 41.0);
-	float moss_edge = strand * 0.61 + noise(p * 2.7 + 17.0) * 0.23 + 0.16 * whisker;
+vec3 root_colour(vec2 p, vec3 base, float up, float relief) {
+	vec3 wood = mix(base, vec3(dot(base, LUMA)), 0.49);
 	float bankwood = smoothstep(0.021, 0.089, base.g - base.b);
+	vec2 bed = p * vec2(0.86, 0.34);
+	float moss_edge = noise(bed + 41.0) * 0.70 + noise(p * 1.8 + 17.0) * 0.30;
 	float moss_mask = smoothstep(0.55 + 0.16 * up - bankwood * 0.19, 0.77 + 0.065 * up,
-		moss_edge + first * 0.095 + bankwood * 0.18);
-	vec3 cover = moss * vec3(0.79, 0.81, 0.72) * (0.57 + 0.36 * whisker + 0.26 * strand);
-	return mix(wood, cover, moss_mask * 0.89);
+		moss_edge + (1.0 - relief) * 0.32 + bankwood * 0.18);
+	return mix(wood, moss * vec3(0.74, 0.77, 0.66), moss_mask * 0.82);
 }
 
-// Closely spaced mineral fronts follow the shallow terrace's contours and feather away as they dry.
-vec3 shell_layers(vec2 p, vec3 base) {
-	vec2 fold = vec2(p.x * 0.86 + p.y * 0.13, p.y * 0.82);
-	// A mineral shelf spreads outward from either bank and is wider where the water lingers.
-	float west = length((fold - vec2(-20.5, -79.3)) * vec2(0.81, 0.55));
-	float east = length((fold - vec2(-6.6, -81.2)) * vec2(0.94, 0.42));
-	float shore = min(west, east) + sin(p.y * 0.84 + p.x * 0.49) * 0.52;
-	shore += noise(p * vec2(0.71, 0.55) + 17.0) * 0.76;
-	float front = shore + noise(p * 0.18 + 22.0) * 0.8;
-	float shelf = smoothstep(2.3, 5.8, front);
-	float shell = abs(sin(front * 5.6 + 0.81 * sin(front * 2.3)));
-	float deposit = (1.0 - smoothstep(0.06, 0.26 + min(fwidth(shell), 0.27), shell));
-	deposit *= (1.0 - smoothstep(2.7, 6.1, front)) * mix(0.26, 0.93, noise(p * 0.72 + 13.0));
-	float flakes = noise(p * 9.2);
-	float glaze = noise(p * vec2(0.23, 0.60) + 5.0);
-	vec3 blue = base * vec3(0.78, 0.99, 1.00);
-	vec3 pearl = base * vec3(1.12, 1.10, 1.06);
-	vec3 stone = mix(blue, pearl, shelf * (0.64 + 0.27 * glaze));
-	stone += base * vec3(0.43, 0.42, 0.36) * deposit;
-	return stone * (0.98 + 0.07 * flakes + 0.07 * glaze);
+vec2 mineral_metres(vec2 p) {
+	float curl = (noise(p * 0.21 + 17.0) - 0.5) * 1.00;
+	return vec2(p.x + p.y * 0.17, p.y - p.x * 0.19 + curl);
 }
 
 // Leaning crowns break up the water reflections beside the real banks.
@@ -178,37 +124,21 @@ float bank_canopy(vec2 p, vec2 root, float side, float extent) {
 }
 
 vec3 fountain_shallows(vec2 p, vec3 base) {
-	float bank = abs(p.x + 1.0) * 0.087 + sin(p.y * 0.69 + p.x * 0.41) * 0.11;
-	vec2 across = vec2(p.x - p.y, p.y + p.x);
-	float ripple = noise(across * vec2(0.91, 6.4) + 22.1);
-	vec2 shade_at = vec2(p.x * 0.91 + 0.21 * p.y + (ripple - 0.5) * 0.31, p.y);
-	float trunks = noise(shade_at * vec2(1.47, 0.16) + 31.0);
-	float crown = noise(shade_at * vec2(0.58, 0.41) + 17.0);
-	float reflection = smoothstep(0.37, 0.72, trunks) * (0.32 + 0.68 * crown);
+	float bank = abs(p.x + 1.0) * 0.087;
 	float depth = smoothstep(0.16, 0.92, bank);
 	vec3 water = mix(base * vec3(0.92, 0.96, 0.99), base * vec3(0.50, 0.67, 0.75), depth);
-	float canopy = smoothstep(0.47, 0.66, noise(shade_at * vec2(1.8, 0.41) + 7.2));
-	water *= 0.99 + 0.08 * crown - (reflection + 0.22 * canopy) * (0.09 + 0.20 * depth);
 	float left_crown = bank_canopy(p, vec2(-11.7, -136.9), 1.0, 9.2);
 	float right_crown = bank_canopy(p, vec2(11.2, -144.0), -1.0, 8.9);
-	float branches = max(left_crown, right_crown);
-	water *= mix(vec3(1.0), vec3(0.45, 0.56, 0.62), branches);
-	float shelf = smoothstep(0.24, 0.86, bank + (noise(p * 0.64) - 0.5) * 0.32);
-	float contour = abs(sin((bank + noise(p * 0.47) * 0.24) * 14.0));
-	float mineral = (1.0 - smoothstep(0.08, 0.24, contour)) * shelf * smoothstep(0.20, 0.69, crown);
-	float glint = smoothstep(0.69, 0.94, ripple) * (0.25 + 0.75 * reflection);
+	water *= mix(vec3(1.0), vec3(0.45, 0.56, 0.62), max(left_crown, right_crown));
 
-	// The fountain's pale outer petals reflect into the edge of the court, broken up by still ripples.
+	// A faint reflection of the fountain's outer petals beside the real statue.
 	vec2 petal_at = p - vec2(0.84, -147.82);
 	vec2 petal = vec2(petal_at.x - petal_at.y, petal_at.x + petal_at.y) * vec2(0.39, 0.54);
-	petal.x += (ripple - 0.5) * 0.15;
+	petal.x += (noise(p * 2.5 + 22.1) - 0.5) * 0.16;
 	float angle = atan(petal.y, petal.x + 0.00001);
 	float arc = length(petal) - (0.76 + 0.20 * sin(angle * 5.0 + 0.82));
 	float petal_rim = (1.0 - smoothstep(0.024, 0.11, abs(arc))) * smoothstep(-0.52, 0.11, petal.y);
-	float petal_shade = (1.0 - smoothstep(-0.21, 0.08, arc)) * smoothstep(-0.44, 0.47, petal.y);
-	float lotus = (petal_shade * 0.25 + petal_rim * 0.94) * (0.34 + 0.66 * ripple);
-	return water + base * (mineral * vec3(0.41, 0.37, 0.32) + glint * vec3(0.10, 0.14, 0.17)
-		+ lotus * vec3(0.58, 0.48, 0.35));
+	return water + base * petal_rim * vec3(0.32, 0.28, 0.20);
 }
 
 void vertex() {
@@ -220,34 +150,40 @@ void fragment() {
 	int kind = int(round(COLOR.a * 8.0));
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	vec2 p = at.xz;
+	vec3 detail = vec3(1.0);
+	float strength = 0.64;
+	float displacement = 0.014;
+	float line = 0.0;
+	vec3 color = base;
+	float rough = 0.88;
+	float specular = 0.27;
 	if (kind == 7) {
-		vec3 color = root_wood(p, base, at.y, clamp(normal_local.y, 0.0, 1.0));
-		ALBEDO = color;
-		EMISSION = color * 0.08;
-		ROUGHNESS = 0.87;
-		SPECULAR = 0.24;
+		vec2 bark = bark_metres(p, at.y);
+		detail = ground_detail(bark / 4.0, vec2(1.0, 1.0), BARK);
+		color = root_colour(bark, base, max(normal_local.y, 0.0), dot(detail, LUMA));
+		color *= vec3(0.93, 0.89, 0.88);
+		strength = 0.92;
+		displacement = 0.032;
 	} else if (kind == 8) {
-		// Lime deposits collect along the terraced cliff and basin lips.
-		float stone = noise(p * 0.8 + at.y * 0.6);
-		float shelf = noise(vec2(p.x * 0.28 + p.y * 0.65, at.y * 5.4));
-		float strata = noise(vec2(p.x * 0.72 + p.y * 0.68, at.y * 9.2));
-		float stains = smoothstep(0.40, 0.75, noise(p * 1.55 + at.y * 0.41));
-		vec3 limestone = base * (0.64 + stone * 0.40 + shelf * 0.19 + strata * 0.34);
-		ALBEDO = mix(limestone, moss * 0.71, stains * (0.22 + 0.48 * max(normal_local.y, 0.0)));
-		ROUGHNESS = 0.82;
-		SPECULAR = 0.25;
+		// The coping wraps the raised edges. Project from the side on steep faces.
+		vec3 face = abs(normal_local);
+		vec2 metres = p;
+		if (face.y < 0.6) {
+			metres = vec2(face.x > face.z ? at.z : at.x, at.y * 1.25);
+		}
+		detail = ground_detail(metres / 3.4, vec2(2.0, 1.0), MINERAL);
+		rough = 0.74;
 	} else {
-		float grain = noise(p * vec2(1.35, 1.8));
-		float grit = noise(p * 8.0 + 28.1);
-		float patch_tone = fbm(p * 0.22 + 3.7);
 		float garden = smoothstep(0.0, 1.0, clamp((at.z - garden_from) / (garden_to - garden_from), 0.0, 1.0));
-		float line = 0.0;
 		float tone = 1.0;
-		vec3 color = base;
-		float rough = 0.92;
+		vec2 metres = p;
+		vec2 tile = vec2(0.0, 1.0);
+		vec3 mean_rgb = LIMESTONE;
+		bool mineral = false;
 		if (normal_local.y < 0.6) {
 			// Deck sides: plain masonry courses.
-			vec2 s = slabs(vec2(at.x + at.z, at.y), vec2(1.1, 0.4));
+			metres = vec2(abs(normal_local.x) > abs(normal_local.z) ? at.z : at.x, at.y);
+			vec2 s = slabs(metres, vec2(1.1, 0.4));
 			color = base * 0.55;
 			line = joint(s.x, 0.012);
 			tone = 0.88 + 0.22 * s.y;
@@ -280,11 +216,12 @@ void fragment() {
 				color = mix(color, base * 0.46, scrape * 0.65);
 				line *= 1.0 - max(scrape, smear) * 0.58;
 			}
-		} else if (kind == 1) {
-			color = broken_stone(p, base, false);
-		} else if (kind == 2 || kind == 3) {
-			color = kind == 3 ? broken_stone(p, base, true) : shell_layers(p, base);
-			rough = kind == 3 ? 0.79 : 0.66;
+		} else if (kind == 2) {
+			mineral = true;
+		} else if (kind == 3) {
+			// Blue limestone forms the broad channel floor beneath its mineral lips.
+			color *= vec3(1.08, 1.09, 1.04);
+			rough = 0.78;
 		} else if (kind == 4) {
 			// Narrow setts: the shortcut and the fountain steps.
 			vec2 s = slabs(p, vec2(0.92, 0.46));
@@ -293,47 +230,67 @@ void fragment() {
 		} else if (kind == 5) {
 			bool reservoir = at.z >= -120.0;
 			if (reservoir) {
-				color = shell_layers(p, base);
+				mineral = true;
 				float west = bank_canopy(p, vec2(-10.7, -99.3), 1.0, 8.8);
 				float east = bank_canopy(p, vec2(7.2, -101.6), -1.0, 7.0);
 				float overhang = max(west, east);
 				color *= mix(vec3(0.95, 0.96, 0.97), vec3(0.52, 0.63, 0.65), overhang);
-				rough = 0.66;
 			} else {
 				color = fountain_shallows(p, base);
-				rough = 0.28;
+				tile = vec2(2.0, 2.0);
+				mean_rgb = WATER;
+				// Stretch the reflected wavelets along the court. Keep the darkest
+				// part of the atlas soft so the nearby banks supply the tree shapes.
+				metres = mineral_metres(p) * vec2(0.60, 1.0);
+				strength = 0.52;
+				displacement = 0.004;
+				rough = 0.26;
+				specular = 0.48;
 			}
-		} else {
+		} else if (kind == 6) {
 			// Ramps: shallow steps that only look like steps.
 			float step_at = at.z / 0.62;
 			float f = fract(step_at);
 			line = (1.0 - smoothstep(0.02, 0.09, f)) * 0.6;
 			tone = 0.95 + 0.1 * smoothstep(0.55, 1.0, f) + 0.06 * hash(vec2(floor(at.x * 0.8), floor(step_at)));
 		}
-		// Broad worn faces and a shallow stone edge. The ash is brushed into
-		// joints in patches rather than tracing every cobble at full contrast.
-		bool face_up = normal_local.y >= 0.6;
-		float dressed_edge = line * (1.0 - line) * 4.0;
-		float wear = smoothstep(0.39, 0.69, noise(p * vec2(0.30, 0.18) + 13.0));
-		if (face_up && kind != 2 && kind != 5) {
-			float cut_variation = noise(p * vec2(0.86, 0.35) + 9.0);
-			color *= 0.99 + 0.12 * wear + 0.06 * cut_variation;
-			color += color * dressed_edge * 0.12 * cut_variation;
+		if (mineral) {
+			tile = vec2(2.0, 1.0);
+			mean_rgb = MINERAL;
+			metres = mineral_metres(p);
+			rough = 0.66;
+			// Exposed mineral rims stay visible while the worn centre reads as one shelf.
+			float centre = -1.1 + 1.0 * sin(p.y * 0.38);
+			float outer = smoothstep(3.1, 8.2, abs(p.x - centre));
+			strength = mix(0.45, 0.83, outer);
+			displacement = 0.012;
 		}
-		color *= tone * (0.98 + 0.08 * grain) * (0.97 + 0.06 * patch_tone) * (0.96 + 0.08 * grit);
-		float mossy = smoothstep(0.46, 0.68, fbm(p * 0.75 + 57.0));
-		if (kind == 0) {
-			mossy *= garden;
-		} else if (kind == 2 || kind == 4 || kind == 5 || kind == 6) {
-			mossy *= 0.35;
+		float spacing = mineral ? 5.8 : 3.25;
+		detail = ground_detail(metres / spacing, tile, mean_rgb);
+		if (rough < 0.30) {
+			float luminance = dot(detail, LUMA);
+			detail = mix(vec3(luminance), detail, 0.36);
+			detail = 1.0 + (detail - 1.0) * mix(0.62, 0.76, smoothstep(0.65, 1.15, luminance));
+		} else {
+			float mossy = smoothstep(0.55, 0.75, fbm(p * 0.56 + 57.0));
+			mossy *= kind == 0 ? garden : 0.40;
+			color = mix(color, moss, mossy * (0.30 + 0.48 * line));
 		}
-		color = mix(color, moss, mossy * (0.19 + 0.48 * line));
-		float joint_depth = face_up ? mix(0.52, 0.32, wear) : 0.78;
-		color = mix(color, base * 0.42, line * joint_depth);
-		rough = mix(rough - 0.055 * wear, 1.0, line);
-		ALBEDO = color;
-		EMISSION = color * 0.05;
-		ROUGHNESS = rough;
-		SPECULAR = 0.25;
+		color = mix(color * tone, base * 0.44, line * (normal_local.y >= 0.6 ? 0.46 : 0.72));
 	}
+
+	detail = mix(vec3(1.0), clamp(detail, vec3(0.36), vec3(1.73)), strength);
+	float relief = dot(detail, LUMA);
+	float height = displacement * (relief - 1.0) - 0.011 * line;
+	vec3 u = cross(dFdy(VERTEX), NORMAL);
+	vec3 v = cross(NORMAL, dFdx(VERTEX));
+	float det = dot(dFdx(VERTEX), u);
+	NORMAL = normalize(max(abs(det), 0.000001) * NORMAL -
+		sign(det) * (dFdx(height) * u + dFdy(height) * v));
+	// The lit texture supplies the chips and fissures, with highlights staying
+	// softer on mineral shelves or still water than on dry rock.
+	ALBEDO = color * detail;
+	EMISSION = ALBEDO * 0.05;
+	ROUGHNESS = clamp(mix(rough + (1.0 - relief) * 0.16, 1.0, line), 0.16, 1.0);
+	SPECULAR = specular;
 }

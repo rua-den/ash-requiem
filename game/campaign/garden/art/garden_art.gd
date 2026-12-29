@@ -14,6 +14,7 @@ const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Dressing := preload("res://game/campaign/garden/art/garden_dressing.gd")
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
+const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
 const FLOOR := preload("res://game/campaign/garden/art/garden_floor.gdshader")
 const STONE := preload("res://game/campaign/garden/art/garden_stone.gdshader")
 const GLASS := preload("res://game/campaign/garden/art/still_glass.gdshader")
@@ -185,6 +186,7 @@ func _materials() -> Dictionary:
 	var ground := ShaderMaterial.new()
 	ground.shader = FLOOR
 	ground.set_shader_parameter("grain_map", grain)
+	ground.set_shader_parameter("ground_sheet", GROUND_SHEET)
 	ground.set_shader_parameter("garden_tint", look.garden_paving)
 	ground.set_shader_parameter("moss", look.moss)
 	if map == 4:
