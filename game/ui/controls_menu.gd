@@ -724,7 +724,7 @@ static func how_to_text() -> String:
 		"Watch the enemy swing. Tap %s just before impact for a perfect guard." % l,
 		"Press %s just before the enemy strike lands for True Issen. Roll earlier to dodge." % f,
 		"After a perfect guard, press %s quickly = Deflect Issen counter." % j,
-		"Judge reach from the attacker's stance. !! means unblockable. Dodge or Issen it.",
+		"Read reach from the attacker's stance. Dodge or Issen the elite's spinning sweep.",
 		"Elites have a posture bar: fill it to BREAK them; an Issen on a broken elite executes it.",
 		"WEAPONS: you carry 2 (pick them in Pause > Loadout). %s switches instantly; switching right after a hit keeps the combo going." % InputSettings.get_binding_text("weapon_switch"),
 		"MOON: hold %s to charge (3 levels). Ember & Rime: fire burns, ice chills, mixing them shatters. Mars: neutral %s grapples (pulls grunts in, pulls you to elites)." % [k, k],

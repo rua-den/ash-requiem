@@ -34,7 +34,7 @@ static func _campaign_controls_text() -> String:
 	var lines: PackedStringArray = [
 		"%s Move   ·   %s Light   ·   %s Heavy" % [key.call("move"), key.call("attack"), key.call("heavy_attack")],
 		"%s Guard   ·   %s Dodge   ·   %s Jump" % [key.call("guard"), key.call("dodge"), key.call("jump")],
-		"On !, dodge for True Issen or tap Guard, then use %s to Deflect. Dodge or Issen !!." % key.call("attack"),
+		"Just before impact, dodge for True Issen or tap Guard, then press %s to Deflect." % key.call("attack"),
 		"%s Launch   ·   %s Slam   ·   %s Absorb Souls" % [key.call("launcher"), key.call("slam"), key.call("absorb_souls")],
 		"%s Interact   ·   %s Lock Target   ·   %s Switch Target" % [AshCampaignInteract.label(), key.call("target_lock"), key.call("target_switch")],
 	]
