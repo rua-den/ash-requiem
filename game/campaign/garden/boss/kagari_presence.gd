@@ -1,6 +1,7 @@
 class_name AshGardenKagariPresence
 extends Node3D
-## Subtitles, hop dust and the droplets and petals of the subdual.
+## Phase-gate barrier, subtitles, hop dust and subdual particles.
+
 const PETAL := Color(0.9, 0.55, 0.64)
 const DROP := Color(0.62, 0.78, 0.84, 0.75)
 const SPEAKER := "KAGARI"
@@ -132,6 +133,14 @@ func _petal_mesh(length: float, width: float) -> ArrayMesh:
 		for corner: Vector2 in [Vector2.ZERO, outline[i], outline[(i + 1) % outline.size()]]:
 			faces.append(Vector3(corner.x * length, 0.0, corner.y * width))
 	return _flat_mesh(faces)
+
+static func _flat_mesh(faces: PackedVector3Array) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = faces
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 func _emitter(node_name: String, mesh: Mesh, color: Color, amount: int, height: float, spread: float, speed: float) -> CPUParticles3D:
 	var particles := CPUParticles3D.new()
