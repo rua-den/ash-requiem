@@ -110,3 +110,7 @@ The following music is CC0 1.0; credit is not required and is given anyway: "Epi
 ## Sound effects (CC0)
 
 Sound effects mix project synthesis with CC0 1.0 recordings (https://creativecommons.org/publicdomain/zero/1.0/) by artisticdude, StarNinjas, Jan Schupke (Vehicle), rubberduck, Fantozzi / qubodup, Zane Little Music, ezduzziteh and Jordan Irwin (AntumDeluge), from OpenGameArt. Per-source records: `game/audio/PROVENANCE.md`.
+
+## Campaign ground sheet
+
+Original generated material swatches for ASH REQUIEM. See [ground sheet provenance and usage terms](game/campaign/surfaces/PROVENANCE.md).
