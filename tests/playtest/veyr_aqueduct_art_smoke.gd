@@ -1,6 +1,7 @@
 extends "res://tests/playtest/veyr_ashfield_art_smoke.gd"
 const CanalStone := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
 const SharedStone := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
+const SCREE_STONE := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 
 func _run() -> void:
 	var dressed := Layout.new()
@@ -50,29 +51,56 @@ func _run() -> void:
 		"only Aqueduct stone uses Aqueduct material routing")
 	_check(_shader(dressed, "NorthWeir") == SharedStone and _shader(foundry, "Foundry") == SharedStone,
 		"Weir and Foundry still use common stonework")
-	_check(_authored_scree(dressed), "all eight neighboring scree pieces keep their original scale and spin")
+	_check_authored_scree(dressed, bare)
 	_finish("VEYR_AQUEDUCT_ART")
 
 func _shader(layout: Node3D, label: String) -> Shader:
 	var mesh := layout.get_node("Geometry/" + label).get_child(0) as MeshInstance3D
 	return (mesh.material_override as ShaderMaterial).shader
 
-func _authored_scree(layout: Node3D) -> bool:
-	var expected: Dictionary[Vector3, int] = {
-		Vector3(12.7, -1.3, -19): 3, Vector3(-15, -2.65, -26): 4, Vector3(16, -1.6, -27): 5,
-		Vector3(23.5, 0.15, -58): 9, Vector3(25, 0.25, -76): 10, Vector3(24, 1.2, -92): 11,
-		Vector3(-22, 1.3, -106): 12, Vector3(13.9, 1.5, -145): 13,
-	}
-	for node: Node in layout.get_node("Geometry").get_children():
-		if not node.scene_file_path.ends_with("/ash_outcrop.glb"):
-			continue
-		var rock := node as Node3D
-		if not expected.has(rock.position):
-			return false
-		var index: int = expected[rock.position]
-		if not rock.scale.is_equal_approx(Vector3.ONE * (1.5 + (index % 4) * 0.18)):
-			return false
-		if absf(angle_difference(rock.rotation.y, deg_to_rad(index * 47.0))) > 0.0001:
-			return false
-		expected.erase(rock.position)
-	return expected.is_empty()
+func _check_authored_scree(dressed: Node3D, bare: Node3D) -> void:
+	var expected: Array[Vector3] = [
+		Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27),
+		Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
+		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145),
+	]
+	var groups: Array[Node] = dressed.get_node("Geometry").find_children("BasaltOutcrops*", "Node3D", false, false)
+	_check(groups.size() == 2 and bare.get_node("Geometry").find_children("BasaltOutcrops*", "Node3D", false, false).is_empty(),
+		"both outcrop groups belong to the dressed causeway")
+	# Staggered clumps share chunk meshes. Classify the actual rendered vertices
+	# in separate site envelopes instead of counting instances or using chunk AABBs.
+	var reach := Vector3(3.7, 2.2, 3.4)
+	var bounds: Dictionary[Vector3, AABB] = {}
+	var samples: Dictionary[Vector3, int] = {}
+	var unassigned := 0
+	var mesh_count := 0
+	for group: Node in groups:
+		var meshes: Array[Node] = group.find_children("*", "MeshInstance3D", true, false)
+		mesh_count += meshes.size()
+		_check(group.find_children("*", "CollisionObject3D", true, false).is_empty()
+			and group.find_children("*", "Light3D", true, false).is_empty(), "outcrops add no collider or light")
+		for node: Node in meshes:
+			var mesh := node as MeshInstance3D
+			var material := mesh.material_override as ShaderMaterial
+			_check(mesh.is_visible_in_tree() and material != null and material.shader == SCREE_STONE,
+				"%s draws the weathered rock material" % mesh.name)
+			for surface: int in mesh.mesh.get_surface_count():
+				var points: PackedVector3Array = mesh.global_transform * (mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+				for point: Vector3 in points:
+					var matched := false
+					for anchor: Vector3 in expected:
+						if AABB(anchor - reach, reach * 2.0).has_point(point):
+							bounds[anchor] = bounds[anchor].expand(point) if bounds.has(anchor) else AABB(point, Vector3.ZERO)
+							samples[anchor] = samples.get(anchor, 0) + 1
+							matched = true
+							break
+					if not matched:
+						unassigned += 1
+	_check(mesh_count > 0 and mesh_count <= 6, "outcrops are batched across the causeway")
+	_check(unassigned == 0, "all outcrop vertices lie within the eight site envelopes (%d outside)" % unassigned)
+	for anchor: Vector3 in expected:
+		var cluster: AABB = bounds.get(anchor, AABB())
+		var spans_site: bool = cluster.has_point(anchor) and cluster.size.x >= 2.0 \
+			and cluster.size.y >= 1.1 and cluster.size.z >= 2.0
+		_check(spans_site and samples.get(anchor, 0) >= 300, "scree at %s covers its site with a substantial rock mesh (%s, %d vertices)"
+			% [anchor, cluster.size, samples.get(anchor, 0)])
