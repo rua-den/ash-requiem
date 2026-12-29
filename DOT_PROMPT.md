@@ -1,4 +1,8 @@
-# ASH REQUIEM · tiếp quản Part I từ Codex
+# ASH REQUIEM · Dot tiếp quản R03
+
+Đợt địa hình Veyr, Garden và Morthis dùng [DOT_R03_HANDOFF.md](docs/campaign/endgame-r01/DOT_R03_HANDOFF.md) trên main. Đọc tài liệu này trước khi chia việc. Phần Part I bên dưới lưu lại hướng dẫn cũ.
+
+## Lưu trữ · tiếp quản Part I từ Codex
 
 > gauMilo - req, đọc DOT_PROMPT.md trên nhánh codex/part1-repair của rua-den/ash-requiem. Kiểm tra người đang giữ việc và HEAD mới nhất. Khi tao giao lượt cho Dot, nhận phần dở, gọi Advisor, tự chốt thứ tự và làm tiếp tới khi đạt điều kiện. Báo bằng tiếng Việt mỗi 30 phút và khi có chặn.
 

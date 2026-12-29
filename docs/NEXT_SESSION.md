@@ -1,5 +1,16 @@
 # Tiếp quản phiên sau
 
+## Dot · R03 địa hình và hiệu năng
+
+[Đọc bàn giao R03](campaign/endgame-r01/DOT_R03_HANDOFF.md). Nền R02 tại 2e91e88. Chưa triển khai R03. Cập nhật main, đo nền, giữ camera và đối chiếu 15 góc concept.
+
+## S27 · Veyr, Garden và Morthis R02 · 2e91e88
+
+- Đã đổi kiến trúc, bề mặt và đường viền cảnh. Camera và vùng va chạm giữ nguyên. QA đã kiểm tra chân bể 08c tại bản local 73cd40f.
+- Linux Godot 4.8 đạt 252/253, sau đó sửa tương phản tời ở bản local e90fdb6 và chạy lại 10/10 đạt. Menu 9/9, Veyr đi A/B, bot thắng Garden U/D và Morthis seed 1. Chưa có template Windows 4.8.
+- So a70d61b ở 720p High, 30 khung tĩnh mỗi điểm, llvmpipe. Sân chuông M4 tăng trung vị 991 → 1194 ms và 567 → 706 ms khi đảo thứ tự. Tải máy dao động, chưa có số GPU.
+- Chờ duyệt ảnh thực tế. Tiếp theo tách chi phí vật liệu và hình học M4/M5 trên GPU trước khi mở rộng. Chưa push.
+
 ## Sprint 25–26 · Morthis · 6877c21
 
 [Đọc kết quả bốn phiên và plan cập nhật](campaign/endgame-r01/SPRINT_25_28.md). Log `99cd04a` từ bản `4e54772a`. Đã tách shader đá, sửa Auto, thêm profiler và kiểm trên Linux. Chi phí shader giảm ở góc cố định. Khi đánh, p95 gộp giảm ở 10e nhưng tăng ở 10f và 10z. Cần đối chiếu GPU Windows tại giây 133–135 qua 10e và khi quay về cảnh nhẹ. Chưa xác định nguyên nhân bước nhảy, giữ High. Các mục dưới đây là lịch sử.
