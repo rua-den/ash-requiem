@@ -33,7 +33,7 @@ func build() -> void:
 			var at := Vector3(side * 9.6, base, z)
 			if side < 0:
 				_arcade(terraces, at, 3.5, _rng.randf_range(1.7, 3.0), bay % 4 != 2)
-			else:
+			elif bay not in [3, 4, 5]:
 				_collapsed_wall(terraces, at, _rng.randi_range(1, 3))
 			var distant := Vector3(side * _rng.randf_range(16.0, 20.0), -3.2, z + 2.0)
 			_shell(terraces, distant, _rng.randf_range(3.6, 6.5), side < 0)

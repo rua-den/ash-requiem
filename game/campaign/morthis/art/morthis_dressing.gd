@@ -3,6 +3,7 @@ extends RefCounted
 ## where they can hide no floor from the gameplay camera (which looks from the south-east), low ones elsewhere.
 ## The one exception is the great bridge, built apart so morthis_art.gd can thin it. No colliders.
 
+const Relics := preload("res://game/campaign/morthis/art/morthis_relics.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
 const GROUND := preload("res://game/campaign/garden/art/garden_ground.gdshader")
@@ -27,6 +28,7 @@ var tall: Array[AABB] = []
 var bridge_boxes: Array[AABB] = []
 ## Tall things left out because they would have hidden a floor.
 var left_out := 0
+var memorials: Array[String] = []
 
 var _art: Node3D
 var _layout: Node3D
@@ -57,6 +59,7 @@ func build() -> void:
 	_far_gate()
 	_great_bridge()
 	_viaducts()
+	_memorials()
 	_tomb_rows()
 	_north_walls()
 	_city_below()
@@ -472,6 +475,51 @@ func _banner(head: Vector3) -> void:
 		_batch.leaf(&"foliage", head + Vector3(0.03, -2.4, side), Vector3.RIGHT, Vector3.UP, 0.6, _look.wine_dark)
 
 
+## Leave the footprint and sight checks with the layout. Large silhouettes replace
+## ranks of tombs at these sites. The court chains drop away from the player.
+func _memorials() -> void:
+	var relics := Relics.new(_batch)
+	for label: String in ["StreetA", "StreetB", "LowerA", "BellCourt"]:
+		var deck: Dictionary = _deck(label)
+		var lip: float = 0.2 if label == "BellCourt" else 0.9
+		relics.bank(Vector3(deck.x0, deck.y0 + lip, deck.z0 - 0.5), deck.z0 - deck.z1 - 0.7)
+	if _may_stand(AABB(Vector3(-13.7, 0, -24.5), Vector3(7.6, 9, 8))):
+		relics.mourner(Vector3(-9.9, 4.8, -20.5))
+		memorials.append("Mourner")
+	if _may_stand(AABB(Vector3(-11.6, 0, -35.6), Vector3(5.3, 10, 8))):
+		relics.hand(Vector3(-9.45, 3.7, -31.5))
+		memorials.append("Hand")
+	if _may_stand(AABB(Vector3(-4.0, -1.5, -73.0), Vector3(5.9, 7.3, 6.0))):
+		relics.belfry(Vector3(-1.1, 2.7, -70.0))
+		memorials.append("FallenBell")
+	# Counterweight over the west bank, clear of the two soldiers and the interaction.
+	var hoist := Vector3(-19.7, 3.2, -45.5)
+	relics.chain(hoist, hoist + Vector3.UP * 3.35, 0.62)
+	_batch.box(&"winch", hoist + Vector3(-1.1, 3.35, 0), Vector3(2.9, 0.32, 0.38), BRONZE)
+	_batch.box(&"stone", hoist + Vector3(-2.2, 0.0, 0), Vector3(0.72, 7.1, 0.72), _look.wall)
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-92.5, -106.5]:
+			var anchor := Vector3(2.0 + side * 10.18, 0.52, z)
+			relics.chain(anchor, anchor + Vector3(side * 6.0, -4.3, -2.0), 0.68)
+	for z: float in [-96.5, -104.0]:
+		var hook := Vector3(-10.0, 6.6, z)
+		if _may_stand(AABB(hook - Vector3(1.65, 6.5, 1.65), Vector3(3.3, 6.9, 3.3))):
+			_batch.box(&"stone", hook - Vector3(2.1, 4.7, 0), Vector3(0.87, 10.0, 0.87), _look.wall)
+			_batch.box(&"winch", hook - Vector3(0.98, -0.08, 0), Vector3(2.6, 0.26, 0.28), BRONZE)
+			relics.chain(hook, hook + Vector3.DOWN * 2.8, 0.33)
+			relics.bell(hook + Vector3.DOWN * 3.9, Vector3.DOWN, 0.78)
+			memorials.append("CourtBell")
+	for rail_data: Dictionary in _rails:
+		var a: Vector3 = rail_data.a
+		var b: Vector3 = rail_data.b
+		var outside: Vector3 = rail_data.face * (-1.0 if rail_data.far else 1.0)
+		var rim := AABB(a, Vector3.ZERO).expand(b).grow(1.7)
+		# Keep rubble within 0.3 m of the parapet, including the clump jitter.
+		rim.end = Vector3(rim.end.x, maxf(a.y, b.y) + 0.3, rim.end.z)
+		if is_equal_approx(a.y, b.y) and not hides_floor(rim):
+			relics.rubble(a, b, outside)
+
+
 ## Rows of tombs on the banks west of the floors, their doors to the street.
 func _tomb_rows() -> void:
 	for spec: Array in [["FarGate", 0.9], ["StreetA", 1.0], ["StreetB", 1.0], ["WellYard", 0.2], ["LowerA", 0.9],
@@ -484,11 +532,13 @@ func _tomb_rows() -> void:
 			Vector3(2.9, bank - BASE_Y, length), _look.skirt.lightened(0.05))
 		var z: float = deck.z0 - 1.5
 		var index := 0
+		if deck.name in ["StreetA", "StreetB", "LowerA"]:
+			continue
 		while z > deck.z1 + 1.0:
 			var width: float = _rng.randf_range(2.0, 2.4)
 			var wall: float = _rng.randf_range(1.9, 2.5) if index % 3 != 1 else 2.9
 			var at := Vector3(deck.x0 - 1.65, bank, z)
-			if _may_stand(AABB(at - Vector3(1.0, 0, width * 0.5 + 0.2), Vector3(2.2, wall + width * 0.5 + 0.9, width + 0.4))):
+			if deck.name != "BellCourt" and _may_stand(AABB(at - Vector3(1.0, 0, width * 0.5 + 0.2), Vector3(2.2, wall + width * 0.5 + 0.9, width + 0.4))):
 				_tomb(at, PI * 0.5, width, wall, 1.6, index % 3 != 2)
 				if index % 2 == 0:
 					_creeper(_batch, at + Vector3(0.9, wall + 0.5, -width * 0.45), Vector3.RIGHT, wall + 0.2, 4, 0.3)

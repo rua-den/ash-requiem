@@ -9,13 +9,15 @@ const ARCH := preload("res://game/campaign/veyr/terrain/modules/broken_arch.glb"
 const CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
 const DRUM := preload("res://game/campaign/veyr/terrain/modules/winding_drum.glb")
-const GROUND := preload("res://game/campaign/garden/art/garden_ground.gdshader")
+const GROUND := preload("res://game/campaign/garden/art/garden_understory.gdshader")
 const WATER := preload("res://game/campaign/garden/art/still_water.gdshader")
 const MIST := preload("res://game/campaign/garden/art/still_mist.gdshader")
 
 ## The land under the terraces, below the lowest floor (0 m on both maps).
 const BASE_Y := -1.6
 const DECK_DEPTH := 0.8
+const ROOT_SURFACE := 7.0 / 8.0
+const RELIEF_BANDS: Array[float] = [0.0, 0.10, 0.23, 0.39, 0.61, 0.78, 1.0]
 ## A thing may stand this far above a floor on its camera side (the rails are 0.9 m).
 const LOW_M := 1.2
 ## Share of petals and droplets drawn at effects Low, Normal and High.
@@ -63,6 +65,13 @@ func build() -> void:
 		_planters(rail_data)
 	if _has("Road07a"):
 		_road_landmarks()
+		_gate_roots(Vector3(-9.4, 0.0, -113.0), 1.0)
+		_root(PackedVector3Array([Vector3(-9.65, 0.25, -113.2), Vector3(-8.04, 0.47, -112.0),
+			Vector3(-7.52, 0.12, -110.0), Vector3(-5.85, 0.00, -108.1)]), 0.71, 0.54)
+		_root(PackedVector3Array([Vector3(-9.16, 0.09, -112.9), Vector3(-8.13, 0.42, -114.4),
+			Vector3(-7.64, 0.06, -115.6), Vector3(-5.25, 0.00, -116.7)]), 0.61, 0.58)
+		_root(PackedVector3Array([Vector3(8.82, -0.72, -117.9), Vector3(8.26, 0.43, -117.0),
+			Vector3(7.83, 0.28, -115.0), Vector3(7.19, 0.0, -111.9)]), 0.62, 0.59)
 	if _has("Gate08a"):
 		_terrace_landmarks()
 	if _has("FountainCourt"):
@@ -83,7 +92,8 @@ func apply_quality(level: int) -> void:
 
 # ---- what the grey box hands over --------------------------------------------
 
-func rail(corners: PackedVector3Array) -> void:
+## Returns true when the grown coping supplies the full visible rail.
+func rail(corners: PackedVector3Array) -> bool:
 	var along_x: bool = absf(corners[1].x - corners[0].x) > absf(corners[0].z - corners[3].z)
 	var a: Vector3 = (corners[0] + corners[3 if along_x else 1]) * 0.5
 	var b: Vector3 = (corners[1 if along_x else 3] + corners[2]) * 0.5
@@ -92,6 +102,15 @@ func rail(corners: PackedVector3Array) -> void:
 	var middle: Vector3 = (a + b) * 0.5
 	var far: bool = _floor_near(middle + face * 0.5)
 	_rails.append({"a": a, "b": b, "face": face, "far": far})
+	if _garden(middle.z) > 0.86:
+		var tint: Color = _look.coping.lerp(_look.skirt, 0.22)
+		for deck: Dictionary in _decks:
+			if String(deck.name).begins_with("Colonnade") and middle.z <= deck.z0 and middle.z >= deck.z1 \
+					and middle.x >= deck.x0 - 0.2 and middle.x <= deck.x1 + 0.2:
+				tint = Color(_look.colonnade, ROOT_SURFACE)
+				break
+		_grown_rail(a, b, face, tint)
+		return true
 	# A coping flush with the rail's top marks where the floor ends.
 	var side: Vector3 = face * 0.16
 	var down := Vector3.UP * 0.09
@@ -106,6 +125,25 @@ func rail(corners: PackedVector3Array) -> void:
 	for index: int in 4:
 		top.append(top[index] - down)
 	_art.batch.prism(&"stone", top, _look.coping)
+	return false
+
+
+func _grown_rail(a: Vector3, b: Vector3, face: Vector3, tint: Color) -> void:
+	var rows: Array[PackedVector3Array] = []
+	var steps: int = maxi(1, ceili(a.distance_to(b) / 0.62))
+	for index: int in range(steps + 1):
+		var at: Vector3 = a.lerp(b, index / float(steps))
+		var wave: float = sin(at.x * 0.80 + at.z * 0.93)
+		var half: float = 0.16 + wave * 0.042
+		rows.append(PackedVector3Array([
+			at + face * (half + 0.025) + Vector3.DOWN * 0.94,
+			at + face * half + Vector3.DOWN * (0.27 + wave * 0.055),
+			at + face * (half * 0.56) + Vector3.DOWN * 0.04,
+			at - face * (half * 0.64) + Vector3.DOWN * (0.08 + wave * 0.035),
+			at - face * half + Vector3.DOWN * 0.38,
+			at - face * (half + 0.03) + Vector3.DOWN * 0.94,
+		]))
+	_skin(&"floor", rows, face, tint)
 
 
 func prop(center: Vector3, size: Vector3) -> void:
@@ -151,6 +189,9 @@ func bank(center: Vector3, size: Vector3) -> void:
 
 
 func water(mesh: MeshInstance3D) -> void:
+	if mesh.name == &"PoolWater":
+		mesh.hide() # the scalloped reservoir supplies its own still water
+		return
 	if _water == null:
 		_water = ShaderMaterial.new()
 		_water.shader = WATER
@@ -180,7 +221,6 @@ func _ground() -> void:
 	if _map == 4:
 		earth.set_shader_parameter("garden_from", 200.0)
 		earth.set_shader_parameter("garden_to", 100.0)
-		earth.set_shader_parameter("dry_entrance", true)
 	_sheet("Land", sheet, earth, Vector3(bounds.get_center().x, BASE_Y - 0.1, bounds.get_center().y))
 	var haze := ShaderMaterial.new()
 	haze.shader = MIST
@@ -212,6 +252,12 @@ func _foundations() -> void:
 			Vector3(deck.x0 + inset, BASE_Y - 0.1, deck.z0 - inset), Vector3(deck.x1 - inset, BASE_Y - 0.1, deck.z0 - inset),
 			Vector3(deck.x1 - inset, BASE_Y - 0.1, deck.z1 + inset), Vector3(deck.x0 + inset, BASE_Y - 0.1, deck.z1 + inset),
 		]), _look.skirt)
+		if _garden(deck.z0) > 0.82:
+			_relief_face(Vector3(deck.x1 + 0.04, deck.y0, deck.z0), Vector3(deck.x1 + 0.04, deck.y1, deck.z1), Vector3.RIGHT)
+			_relief_face(Vector3(deck.x0, deck.y0, deck.z0 + 0.04), Vector3(deck.x1, deck.y0, deck.z0 + 0.04), Vector3.BACK)
+			if String(deck.name).begins_with("Colonnade"):
+				_root_bridge_flank(deck)
+			continue
 		var x: float = deck.x0 + 1.0
 		while x < deck.x1 - 0.5:
 			if not _floor_near(Vector3(x, deck.y0, deck.z0 + 0.5)):
@@ -234,6 +280,122 @@ func _pier(head: Vector3, footprint: Vector3) -> void:
 		_art.batch.box(&"base", Vector3(head.x, BASE_Y + height * 0.5, head.z),
 			Vector3(footprint.x, height, footprint.z), _look.wall.darkened(0.38))
 
+
+## Curving, continuous bands follow the true slab edge, with the relief below the walking surface.
+func _relief_face(start: Vector3, finish: Vector3, outward: Vector3) -> void:
+	var rows: Array[PackedVector3Array] = []
+	var steps := ceili(start.distance_to(finish) / 0.8)
+	for index: int in range(steps + 1):
+		var edge: Vector3 = start.lerp(finish, index / float(steps))
+		var row := PackedVector3Array()
+		var scallop := 0.56 + 0.26 * sin(edge.z * 0.78 + edge.x * 0.81) + 0.18 * sin(edge.z * 1.47 - edge.x * 0.69)
+		for index_band: int in RELIEF_BANDS.size():
+			var band: float = RELIEF_BANDS[index_band]
+			var overhang: float = (0.05 + scallop * (0.28 if index_band % 2 == 0 else 0.78)) * sin(band * PI)
+			var point := edge + outward * overhang
+			point.y = lerpf(edge.y - 0.17, BASE_Y - 0.14, band)
+			row.append(point)
+		rows.append(row)
+	_skin(&"floor", rows, outward, _look.skirt.lerp(_look.channel, 0.36))
+
+
+## Continuous indexed strips with curved normals; the material and map chunk still come from GardenBatch.
+func _skin(bin: StringName, rows: Array[PackedVector3Array], facing: Vector3, tint: Color) -> void:
+	var width: int = rows[0].size()
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var first_normal: Vector3 = (rows[0][1] - rows[0][0]).cross(rows[1][0] - rows[0][0])
+	var reverse: bool = first_normal.dot(facing) < 0.0
+	for row: int in rows.size():
+		for column: int in width:
+			var along: Vector3 = rows[mini(row + 1, rows.size() - 1)][column] - rows[maxi(row - 1, 0)][column]
+			var across: Vector3 = rows[row][mini(column + 1, width - 1)] - rows[row][maxi(column - 1, 0)]
+			var normal: Vector3 = across.cross(along).normalized()
+			vertices.append(rows[row][column])
+			normals.append(-normal if reverse else normal)
+			if row == rows.size() - 1 or column == width - 1:
+				continue
+			var a: int = row * width + column
+			var b: int = a + width
+			if reverse:
+				indices.append_array(PackedInt32Array([a, a + 1, b, a + 1, b + 1, b]))
+			else:
+				indices.append_array(PackedInt32Array([a, b, a + 1, a + 1, b, b + 1]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	_art.batch.add(bin, arrays, Transform3D.IDENTITY, tint)
+
+
+## Thick, tapered roots twist as a single surface between their authored knots.
+func _root(knots: PackedVector3Array, radius: float, flatten := 1.0) -> void:
+	var curve := Curve3D.new()
+	curve.bake_interval = 0.36
+	for index: int in knots.size():
+		var tangent: Vector3 = (knots[mini(index + 1, knots.size() - 1)] - knots[maxi(index - 1, 0)]) / 6.0
+		curve.add_point(knots[index], -tangent, tangent)
+	var points: PackedVector3Array = curve.get_baked_points()
+	var rows: Array[PackedVector3Array] = []
+	var guide: Vector3 = Vector3.UP if absf((knots[-1] - knots[0]).normalized().y) < 0.47 else Vector3.BACK
+	for index: int in points.size():
+		var ahead: Vector3 = (points[mini(index + 1, points.size() - 1)] - points[maxi(index - 1, 0)]).normalized()
+		var side: Vector3 = guide.cross(ahead).normalized()
+		if side.is_zero_approx():
+			side = Vector3.FORWARD.cross(ahead).normalized() if absf(ahead.y) > 0.9 else Vector3.UP.cross(ahead).normalized()
+		var cross: Vector3 = side.cross(ahead).normalized()
+		var t: float = index / float(points.size() - 1)
+		var width: float = radius * lerpf(1.0, 0.035, pow(t, 1.45))
+		var row := PackedVector3Array()
+		for spoke: int in 9:
+			var angle: float = TAU * spoke / 8.0
+			var flute: float = 1.0 + 0.14 * sin(angle * 3.0 + t * 7.0)
+			row.append(points[index] + (side * cos(angle) + cross * sin(angle) * flatten) * width * flute)
+		rows.append(row)
+	var tint := Color(_look.colonnade.lerp(_look.coping, 0.64), ROOT_SURFACE)
+	_skin(&"floor", rows, rows[0][0] - points[0], tint)
+
+
+func _root_bridge_flank(deck: Dictionary) -> void:
+	var east: float = deck.x1
+	var west: float = deck.x0
+	var center: float = (deck.z0 + deck.z1) * 0.5
+	var y: float = (deck.y0 + deck.y1) * 0.5
+	_root(PackedVector3Array([Vector3(east - 0.38, deck.y0 - 0.50, deck.z0),
+		Vector3(east + 1.0, y - 1.02, center + 2.0), Vector3(east + 0.58, y - 1.9, center - 0.9),
+		Vector3(east - 0.56, deck.y1 - 0.38, deck.z1)]), 0.83, 0.74)
+	_root(PackedVector3Array([Vector3(east + 0.17, y - 1.1, center + 2.6),
+		Vector3(east + 1.45, y - 1.58, center), Vector3(east + 1.1, y - 3.0, center - 2.1),
+		Vector3(east - 0.2, y - 4.8, center - 4.0)]), 0.48)
+	if is_equal_approx(float(deck.y0), float(deck.y1)):
+		var stagger: float = sin(center * 0.3) * 1.75
+		var knots := PackedVector3Array([Vector3(west - 1.55, y - 1.8, center + 5.4),
+			Vector3(west - 0.84, y + 1.03, center + stagger + 2.8),
+			Vector3(west - 0.58, y + 1.86, center + stagger),
+			Vector3(west - 0.4, y + 0.92, center + stagger - 1.65),
+			Vector3(west + 1.18, y + 0.03, center - 4.44)])
+		_root(knots, 0.69)
+		_root(PackedVector3Array([knots[1], Vector3(west - 0.1, y + 0.48, center + 0.8),
+			Vector3(west + 0.35, y + 0.13, center - 1.2), Vector3(west + 1.82, y + 0.02, center - 3.14)]), 0.43, 0.7)
+		_gate_roots(Vector3(west - 2.4, y - 1.87, center - stagger - 2.0), 0.66)
+
+
+## The gate's mature tree stays west of the lane, with a crown over its roots and tiny buds along the bank.
+func _gate_roots(at: Vector3, size: float) -> void:
+	var trunk := PackedVector3Array([at + Vector3(-1.4, -1.4, 2.8) * size,
+		at + Vector3(0.1, 0.33, 0.4) * size, at + Vector3(-0.4, 2.0, -0.35) * size,
+		at + Vector3(-2.1, 3.4, -1.1) * size, at + Vector3(-3.2, 4.6, -3.2) * size])
+	_root(trunk, 1.07 * size)
+	for index: int in 4:
+		var start: Vector3 = trunk[1] + Vector3(-0.2 * index, 0.65, -0.23 * index) * size
+		var end: Vector3 = at + Vector3(-0.4 - 0.62 * index, -0.1, -2.5 - 1.65 * index) * size
+		_root(PackedVector3Array([start, start.lerp(end, 0.42) + Vector3.LEFT * 0.48, end]), 0.36 * size)
+		var bloom: Vector3 = trunk[3] + Vector3(-0.41 * index, 0.42 + index * 0.23, 1.9 - index * 1.2) * size
+		_root(PackedVector3Array([trunk[2], trunk[2].lerp(bloom, 0.6) + Vector3.UP * 0.18, bloom]), 0.30 * size)
+		_bush(bloom, Vector3(1.16, 0.47, 0.77) * size, _look.wine.lightened(0.11))
+		_bloom(bloom, 0.9 * size, 10)
 
 # ---- walls -------------------------------------------------------------------
 
@@ -387,6 +549,8 @@ func _road_retaining_wall() -> void:
 
 
 func _terrace_landmarks() -> void:
+	_gate_roots(Vector3(-8.6, 3.0, -4.5), 1.0)
+	_gate_roots(Vector3(-18.3, 3.0, -17.0), 0.86)
 	_dry_basin(Vector3(-11.8, 0.27, 0.2), Vector2(4.15, 3.0), false)
 	_dry_basin(Vector3(10.15, -0.60, -5.2), Vector2(3.55, 2.8), false)
 	_dry_basin(Vector3(10.0, -0.27, 2.2), Vector2(2.7, 2.15), true)
@@ -398,7 +562,11 @@ func _terrace_landmarks() -> void:
 		_lantern(at)
 	# Water stopped in the air between the shortcut and the dry channel.
 	for z: float in [-43.0, -55.5, -68.0]:
-		_cascade(z)
+		_cascade(Vector3(2.04, 3.52, z), 1.0)
+		_petal_basin(Vector3(17.45, -0.64, z + 1.6), Vector2(2.8, 4.0), true, 0.51)
+		_petal_basin(Vector3(15.63, -1.02, z - 1.4), Vector2(1.28, 2.45), true, 1.5)
+	_petal_basin(Vector3(10.10, 2.75, -99.6), Vector2(1.6, 3.8), true, 0.15)
+	_petal_basin(Vector3(11.51, 1.85, -101.2), Vector2(1.9, 3.4), true, 2.1)
 
 
 ## Concentric stone steps around a dry drain, repeated at different elevations outside the road.
@@ -408,42 +576,35 @@ func _dry_basin(at: Vector3, radius: Vector2, broken: bool) -> void:
 	if _overlaps_floor(bounds, 0.1) or not clear_of_sight(bounds):
 		return
 	dry_basins.append(bounds)
-	var sediment: Color = _look.soil.lerp(_look.ash_road, 0.4)
-	var bed := CylinderMesh.new()
-	bed.radial_segments = 12
-	bed.rings = 0
-	bed.top_radius = 0.96
-	bed.bottom_radius = 0.96
-	bed.height = bounds.size.y - 0.85
-	var floor_center := Vector3(at.x, lerpf(BASE_Y, at.y, 0.5), at.z)
-	_art.batch.add(&"stone", bed.surface_get_arrays(0), _at(floor_center, 0.0, Vector3(radius.x, 1.0, radius.y)), sediment)
-	var stone: Color = _look.wall.lerp(_look.moss, 0.19).darkened(0.15)
-	var pale: Color = _look.coping.lerp(_look.garden_paving, 0.32)
-	for tier: int in 3:
-		var inner: float = 0.36 + tier * 0.21
-		var outer: float = inner + 0.22
-		var top: float = at.y + 0.22 + tier * 0.24
-		for block: int in 12:
-			if broken and tier > 0 and block in [1, 2, 5 + tier]:
-				continue
-			var from: float = TAU * block / 12.0 + 0.012
-			var to: float = TAU * (block + 1) / 12.0 - 0.012
-			var first := Vector3(cos(from) * radius.x, 0.0, sin(from) * radius.y)
-			var last := Vector3(cos(to) * radius.x, 0.0, sin(to) * radius.y)
-			var center := Vector3(at.x, top, at.z)
-			var corners := PackedVector3Array([center + last * inner, center + last * outer,
-				center + first * outer, center + first * inner])
-			for corner: int in 4:
-				corners.append(Vector3(corners[corner].x, at.y - 0.04, corners[corner].z))
-			var worn: Color = stone.lerp(pale, 0.26 + 0.12 * sin((block + tier * 3) * 3.1))
-			_art.batch.prism(&"stone", corners, worn)
-	var drain := Vector3(at.x, at.y + 0.026, at.z)
-	_art.batch.box(&"stone", drain, Vector3(0.79, 0.07, 0.79), _look.iron.darkened(0.45), PI * 0.25)
-	for slot: int in 4:
-		var cover: Vector3 = drain + Vector3(0.0, 0.047, (slot - 1.5) * 0.17).rotated(Vector3.UP, PI * 0.25)
-		_art.batch.box(&"stone", cover, Vector3(0.68, 0.035, 0.065), _look.coping.darkened(0.35), PI * 0.25)
+	_petal_basin(at, radius, false, 0.42 if broken else 0.0)
 	if not broken:
 		_basin_petals(at, radius)
+
+
+## Scalloped terraces are connected surfaces with gently folded lips.
+func _petal_basin(at: Vector3, radius: Vector2, wet: bool, turn: float) -> void:
+	var profile: Array[Vector2] = [Vector2(0.05, 0.04), Vector2(0.30, 0.05), Vector2(0.47, 0.07),
+		Vector2(0.52, 0.19), Vector2(0.62, 0.20), Vector2(0.66, 0.32), Vector2(0.77, 0.33),
+		Vector2(0.83, 0.48), Vector2(0.96, 0.51), Vector2(1.0, 0.42), Vector2(0.95, BASE_Y - at.y)]
+	var rows: Array[PackedVector3Array] = []
+	for index: int in 29:
+		var angle: float = TAU * index / 28.0
+		var scallop: float = 0.83 + 0.15 * sin(angle * 5.0 + turn) + 0.02 * cos(angle * 3.0)
+		var direction := Vector3(cos(angle) * radius.x, 0.0, sin(angle) * radius.y)
+		var row := PackedVector3Array()
+		for point: Vector2 in profile:
+			row.append(at + direction * (scallop * point.x) + Vector3.UP * (point.y + 0.032 * sin(angle * 5.0 + turn)))
+		rows.append(row)
+	_skin(&"floor", rows, Vector3.UP, _look.wall.lerp(_look.moss, 0.24))
+	if wet:
+		var sheets: Array[PackedVector3Array] = []
+		var lips: Array[PackedVector3Array] = []
+		for row: PackedVector3Array in rows:
+			sheets.append(PackedVector3Array([at + (row[0] - at) * Vector3(1, 0, 1) + Vector3.UP * 0.17,
+				at + (row[3] - at) * Vector3(1, 0, 1) + Vector3.UP * 0.17]))
+			lips.append(PackedVector3Array([row[7] + Vector3.UP * 0.011, row[8] + Vector3.UP * 0.011]))
+		_skin(&"glass", sheets, Vector3.UP, Color(0.39, 0.67, 0.68, 0.55))
+		_skin(&"floor", lips, Vector3.UP, _look.coping.lerp(_look.channel, 0.5))
 
 
 func _basin_petals(at: Vector3, radius: Vector2) -> void:
@@ -469,6 +630,11 @@ func _court_landmarks() -> void:
 		if index == 3 or index == 0:
 			_art.batch.box(&"stone", Vector3(-14.0, 8.5, z - 2.4), Vector3(0.8, 0.32, 5.6), _look.coping)
 		_strands(Vector3(-13.5, 7.6, z), Vector3.RIGHT, 1.9, 3)
+	_gate_roots(Vector3(-14.9, 5.0, -133.8), 1.12)
+	_petal_basin(Vector3(15.2, 2.45, -141.0), Vector2(3.0, 7.1), true, 1.5)
+	_petal_basin(Vector3(17.1, 1.15, -142.6), Vector2(3.8, 7.6), true, 2.4)
+	_cascade(Vector3(-15.6, 7.2, -133.0), 1.25)
+	_cascade(Vector3(-17.25, 8.35, -133.8), 1.35)
 	_arch(Vector3(0, 5, -153.8), 0.0, 1.35)
 	_arch(Vector3(-8.6, 5, -152.6), 18.0, 0.9)
 	_arch(Vector3(8.6, 5, -152.6), -18.0, 0.9)
@@ -484,13 +650,11 @@ func _colonnade() -> void:
 	for index: int in _columns.size():
 		var foot: Vector3 = _columns[index]
 		_stand(foot, 0.95)
-		_art.batch.module(&"stone", PILLAR, _at(foot, 0.0, Vector3(0.66, 1.3, 0.66)), _tint)
-		_note(foot, 0.5, 3.0, 0.5)
-		if index % 3 != 2 and index + 1 < _columns.size():
-			var middle: Vector3 = (foot + _columns[index + 1]) * 0.5
-			_art.batch.box(&"stone", middle + Vector3.UP * 3.14, Vector3(0.62, 0.3, 5.2), _look.coping)
+		var height: float = [1.30, 0.77, 1.18, 0.48][index % 4]
+		_art.batch.module(&"stone", PILLAR, _at(foot, 0.0, Vector3(0.66, height, 0.66)), _tint)
+		_note(foot, 0.5, height * 2.3, 0.5)
 		if index % 2 == 0:
-			_strands(foot + Vector3(0.48, 2.9, 0.0), Vector3.RIGHT, 2.2, 3)
+			_strands(foot + Vector3(0.42, height * 2.1, 0.0), Vector3.RIGHT, 1.45, 3)
 
 
 func _arch(at: Vector3, yaw: float, size: float) -> void:
@@ -557,12 +721,28 @@ func _stump(at: Vector3) -> void:
 
 ## The pool's basin: a rim around still water, with three jets caught in mid-air above it.
 func _basin(foot: Vector3, size: Vector3) -> void:
-	_art.batch.box(&"stone", foot + Vector3.UP * size.y * 0.5, size - Vector3(0.1, 0.0, 0.1), _look.wall)
-	for side: float in [-1.0, 1.0]:
-		_art.batch.box(&"stone", foot + Vector3(side * (size.x * 0.5 - 0.11), size.y + 0.04, 0), Vector3(0.22, 0.12, size.z),
-			_look.coping)
-		_art.batch.box(&"stone", foot + Vector3(0, size.y + 0.04, side * (size.z * 0.5 - 0.11)), Vector3(size.x, 0.12, 0.22),
-			_look.coping)
+	# Mark the full rectangular blocker even where the scalloped rim recedes.
+	_art.batch.box(&"stone", foot + Vector3.UP * 0.15, Vector3(size.x, 0.3, size.z), _look.coping.lerp(_look.wall, 0.5))
+	var rows: Array[PackedVector3Array] = []
+	var water_rows: Array[PackedVector3Array] = []
+	for index: int in 37:
+		var angle: float = TAU * index / 36.0
+		var outward := Vector3(signf(cos(angle)) * pow(absf(cos(angle)), 0.54) * size.x * 0.5, 0,
+			signf(sin(angle)) * pow(absf(sin(angle)), 0.54) * size.z * 0.5)
+		var fold: float = 0.92 + sin(angle * 5.0) * 0.07
+		var edge: Vector3 = outward * fold
+		var top: Vector3 = foot + Vector3.UP * size.y
+		rows.append(PackedVector3Array([top + edge * 0.74 - Vector3.UP * 0.11, top + edge * 0.83 + Vector3.UP * 0.02,
+			top + edge + Vector3.UP * 0.07, top + edge * 1.04 - Vector3.UP * 0.07,
+			foot + edge * 0.92 + Vector3.UP * 0.12, foot + edge * 0.97]))
+		water_rows.append(PackedVector3Array([top + outward * 0.008 - Vector3.UP * 0.06,
+			top + edge * 0.81 - Vector3.UP * 0.06]))
+	_skin(&"floor", rows, Vector3.UP, _look.coping.lerp(_look.channel, 0.35))
+	_skin(&"glass", water_rows, Vector3.UP, Color(0.37, 0.62, 0.69, 0.72))
+	_lotus(foot + Vector3(-1.32, size.y + 0.07, -2.75), 1.33, 0.34)
+	for index: int in 3:
+		var center: Vector3 = foot + Vector3(0.28 * sin(index * 2.4), size.y - 0.027, (index - 1) * 1.45)
+		_lily_pad(center, 0.49 - 0.075 * index, index * 2.7)
 	for index: int in 3:
 		var at: Vector3 = foot + Vector3(0.0, size.y + 0.05, (index - 1) * 2.5)
 		# Kept low: the basin stands inside a fight floor.
@@ -573,6 +753,20 @@ func _basin(foot: Vector3, size: Vector3) -> void:
 			_stream(at + Vector3.UP * height, Vector3(cos(turn) * 0.95, 0.5, sin(turn) * 0.95), 0.5, 0.022, 9)
 
 
+func _lily_pad(center: Vector3, radius: float, turn: float) -> void:
+	var rows: Array[PackedVector3Array] = []
+	for index: int in 13:
+		var angle: float = turn + 0.22 + (TAU - 0.44) * index / 12.0
+		var edge := Vector3(cos(angle), 0.0, sin(angle)) * radius
+		rows.append(PackedVector3Array([center + edge * 0.018, center + edge + Vector3.UP * (0.018 + 0.02 * sin(angle * 3.0))]))
+	_skin(&"foliage", rows, Vector3.UP, _look.moss.lightened(0.23))
+	for index: int in 5:
+		var angle: float = TAU * index / 5.0
+		var stem := Vector3(cos(angle), 0.0, sin(angle))
+		_art.batch.leaf(&"foliage", center + Vector3.UP * 0.095 + stem * 0.07, stem + Vector3.UP, Vector3.UP,
+			radius * 0.7, _look.petal.lightened(0.33))
+
+
 func _fountain(foot: Vector3, size: Vector3) -> void:
 	var top: float = foot.y + size.y
 	_art.batch.box(&"stone", foot + Vector3.UP * size.y * 0.5, size - Vector3(0.12, 0.0, 0.12), _look.wall)
@@ -581,34 +775,57 @@ func _fountain(foot: Vector3, size: Vector3) -> void:
 			_look.coping)
 		_art.batch.box(&"stone", Vector3(foot.x, top + 0.06, foot.z + side * (size.z * 0.5 - 0.14)), Vector3(size.x, 0.16, 0.28),
 			_look.coping)
-	# The stele behind the basin with two bowls, and the water it stopped pouring.
-	var stele := Vector3(foot.x, foot.y, foot.z - 0.95)
-	_art.batch.module(&"stone", PILLAR, _at(stele, 0.0, Vector3(0.82, 1.5, 0.36)), _tint)
-	_note(stele, 0.65, 3.6, 0.3)
-	var high: Vector3 = stele + Vector3(0, 3.55, 0.15)
-	var low: Vector3 = stele + Vector3(0, 2.25, 0.5)
-	for bowl: Array in [[high, 0.62], [low, 1.15]]:
-		var center: Vector3 = bowl[0]
-		_art.batch.limb(&"stone", center - Vector3.UP * 0.32, center, bowl[1] * 0.3, bowl[1], _look.coping, 10)
-		_art.batch.limb(&"glass", center, center + Vector3.UP * 0.02, bowl[1] * 0.92, 0.01, Color(_look.droplet, 0.45), 10)
-		for spoke: int in 9:
-			var turn: float = PI * (spoke + 0.5) / 9.0
-			var out := Vector3(cos(turn), 0.0, sin(turn))
-			_stream(center + out * bowl[1], out * 0.75 + Vector3.UP * 0.35, sqrt(2.0 * (center.y - top) / 9.8) + 0.04, 0.024, 10)
-	_stream(high, Vector3(0, 4.2, 0), 0.43, 0.06, 7)
+	_lotus(Vector3(foot.x, top + 0.12, foot.z - 0.87), 2.35, 1.0)
+	for index: int in 7:
+		var angle: float = PI * (index + 0.5) / 7.0
+		var direction := Vector3(cos(angle), 0.0, sin(angle))
+		var from: Vector3 = foot + Vector3(0, size.y + 1.55, -1.05) + direction * 0.44
+		_stream(from, direction * 1.75 + Vector3.UP * 0.52, 0.71, 0.035, 14)
+
+
+## Broad, cupped petals rise from the rear of the reservoir. The outer fan is low toward the fight.
+func _lotus(center: Vector3, radius: float, height: float) -> void:
+	for tier: int in 2:
+		var count: int = 8 if tier == 0 else 6
+		for index: int in count:
+			var angle: float = TAU * (index + tier * 0.42) / count
+			var stem := Vector3(cos(angle), 0.0, sin(angle))
+			var side := stem.cross(Vector3.UP)
+			var span: float = radius * (0.58 if tier == 1 else 1.0)
+			var lift: float = height * (0.46 - 0.60 * maxf(stem.z, 0.0) + 0.88 * maxf(-stem.z, 0.0) + 0.72 * tier)
+			var rows: Array[PackedVector3Array] = []
+			for step: int in 9:
+				var t: float = step / 8.0
+				var base: Vector3 = center + stem * (0.13 + span * t) + Vector3.UP * (0.10 * tier + lift * t * t)
+				var width: float = (0.04 + sin(PI * t) * 0.43) * span
+				var row := PackedVector3Array()
+				for fin: int in 5:
+					var cross: float = (fin - 2) * 0.5
+					row.append(base + side * (width * cross) + Vector3.UP * (cross * cross * width * 0.28))
+				rows.append(row)
+			_skin(&"floor", rows, Vector3.UP, Color("b7aabe").lerp(Color("77677f"), tier * 0.32))
+			for edge: int in [0, 4]:
+				for row: int in range(1, rows.size()):
+					_art.batch.limb(&"foliage", rows[row - 1][edge], rows[row][edge], 0.016, 0.012, Color("af9e78"), 3)
 
 
 ## A spout on the shortcut's east side, its fall stopped halfway to the land.
-func _cascade(z: float) -> void:
-	var lip := Vector3(2.0, 3.6, z)
-	_art.batch.box(&"stone", lip + Vector3(0.12, -0.1, 0), Vector3(0.5, 0.2, 0.9), _look.coping)
-	for index: int in 5:
-		var from: Vector3 = lip + Vector3(0.34, 0.0, (index - 2) * 0.15)
-		_stream(from, Vector3(1.9 + _rng.randf_range(-0.2, 0.2), 0.3, 0.0), 1.06, 0.05 if index == 2 else 0.028, 16)
-	for index: int in 26:
-		var at := Vector3(4.3, BASE_Y + _rng.randf_range(0.05, 0.9), z) + Vector3(_rng.randf_range(-0.7, 0.7), 0,
-			_rng.randf_range(-0.8, 0.8))
-		_drop(at, Vector3.UP, _rng.randf_range(0.03, 0.06), 1.3)
+func _cascade(lip: Vector3, size: float) -> void:
+	for band: int in 3:
+		var rows: Array[PackedVector3Array] = []
+		var drop: float = 2.64 + 0.47 * sin(lip.z + band * 2.2)
+		for step: int in 9:
+			var t: float = step / 8.0
+			var base: Vector3 = lip + Vector3(0.18 + 1.58 * t, 0.18 * sin(t * PI) - drop * t * t, (band - 1) * 0.9) * size
+			var row := PackedVector3Array()
+			for edge: int in 6:
+				var slide: float = (edge - 2.5) * (0.19 - 0.065 * t)
+				row.append(base + Vector3(0.12 * sin(step * 0.61 + edge * 1.4), 0.09 * cos(edge + t * PI), slide) * size)
+			rows.append(row)
+		_skin(&"glass", rows, Vector3(1.0, 0.85, 0.0), Color(0.58, 0.80, 0.89, 0.48))
+		for strand: int in 4:
+			var from: Vector3 = lip + Vector3(0.32, 0.08, (band - 1) * 0.9 + (strand - 1.5) * 0.19)
+			_stream(from, Vector3(1.8, 0.3, 0.03), 0.84, 0.035, 12)
 
 
 ## Water on a ballistic path, frozen: a glassy thread for the first half, loose drops after it.

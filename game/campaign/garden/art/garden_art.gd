@@ -21,12 +21,12 @@ const NODE_NAME := &"GardenArt"
 ## Floor pattern by deck name (see garden_floor.gdshader) and which look colour it takes.
 const FLOORS := {
 	"Road07a": [0, "ash_road"], "Road07b": [0, "ash_road"], "Sunken07c": [0, "ash_road"],
-	"CartYard07d": [0, "ash_road"], "Vines07e": [0, "ash_road"], "Arch07f": [0, "ash_road"],
+	"CartYard07d": [0, "ash_road"], "Vines07e": [0, "ash_road"], "Arch07f": [1, "garden_paving"],
 	"LedgeMouth": [0, "ash_road"], "Ledge": [0, "ash_road"], "Gate07g": [1, "garden_paving"],
 	"GardenPath": [1, "garden_paving"], "DipRamp": [6, "ramp"], "Descent": [6, "ramp"], "LedgeRamp": [6, "ramp"],
-	"Gate08a": [2, "terrace"], "Fork08b": [2, "terrace"], "PoolLanding": [2, "terrace"], "Pool08c": [2, "terrace"],
-	"Approach08d": [2, "terrace"], "ColonnadeU1": [2, "colonnade"], "ColonnadeU2": [2, "colonnade"],
-	"ColonnadeU3": [2, "colonnade"], "ChannelD1": [3, "channel"], "ChannelD2": [3, "channel"],
+	"Gate08a": [2, "terrace"], "Fork08b": [2, "terrace"], "PoolLanding": [2, "terrace"], "Pool08c": [5, "terrace"],
+	"Approach08d": [2, "terrace"], "ColonnadeU1": [7, "colonnade"], "ColonnadeU2": [7, "colonnade"],
+	"ColonnadeU3": [7, "colonnade"], "ChannelD1": [3, "channel"], "ChannelD2": [3, "channel"],
 	"ChannelD3": [3, "channel"], "Shortcut": [4, "shortcut"], "FountainSteps": [4, "shortcut"],
 	"FountainCourt": [5, "court"], "ColonnadeRise": [6, "ramp"], "ColonnadeFall": [6, "ramp"],
 	"ChannelFall": [6, "ramp"], "ChannelRise": [6, "ramp"], "ShortcutRise": [6, "ramp"],
@@ -141,8 +141,8 @@ func _absorb(piece: Node) -> void:
 		var tone: Color = look.get(floor_look[1])
 		batch.add(&"floor", mesh.mesh.surface_get_arrays(0), at, Color(tone, floor_look[0] / 8.0))
 	elif piece_name.begins_with("Rail"):
-		batch.add(&"stone", mesh.mesh.surface_get_arrays(0), at, look.wall)
-		scenery.rail(_corners(shape, at))
+		if not scenery.rail(_corners(shape, at)):
+			batch.add(&"stone", mesh.mesh.surface_get_arrays(0), at, look.wall)
 	elif piece_name.begins_with("Prop"):
 		scenery.prop(at.origin, (mesh.mesh as BoxMesh).size)
 	elif piece_name.begins_with("Column"):

@@ -21,17 +21,12 @@ void vertex() {
 void fragment() {
 	float across = abs(metres.x);
 	float shop = smoothstep(-30.0, -25.0, metres.y);
-	vec2 unit = vec2(1.32, 1.58);
-	vec2 slabs = metres / unit;
-	slabs.x += 0.5 * mod(floor(slabs.y), 2.0);
-	vec2 rim = min(fract(slabs), 1.0 - fract(slabs)) * unit;
-	float seam = smoothstep(0.009, 0.035, min(rim.x, rim.y));
 	float worn = weather(metres * 0.64) * 0.75 + weather(metres * 3.3) * 0.25;
 	float grain = hash_cell(floor(metres * 29.0));
 
-	vec3 stone = mix(vec3(0.31, 0.29, 0.32), vec3(0.44, 0.41, 0.42), worn);
+	vec3 stone = mix(vec3(0.15, 0.105, 0.089), vec3(0.31, 0.215, 0.157), worn);
 	float workbay = shop * smoothstep(4.6, 6.3, across + (worn - 0.5) * 1.2);
-	vec3 apron = mix(vec3(0.20, 0.24, 0.29), vec3(0.32, 0.36, 0.39), worn);
+	vec3 apron = mix(vec3(0.10, 0.108, 0.123), vec3(0.24, 0.212, 0.19), worn);
 	stone = mix(stone, apron, workbay * 0.92);
 
 	// Interrupted drag marks curl from the casting bench to the nearest cover.
@@ -42,12 +37,18 @@ void fragment() {
 		(1.0 - smoothstep(0.22, 0.70, offset)) * 0.43);
 	float traced = smoothstep(-3.3, -1.9, metres.y) * (1.0 - smoothstep(4.4, 5.6, metres.y));
 	stone = mix(stone, vec3(0.34, 0.22, 0.17), traced * track * (0.29 + 0.6 * worn));
+	float oxide = weather(metres * vec2(3.29, 4.63) + vec2(worn, 0.0));
+	float single_edge = abs(fract(0.73 * metres.y + 0.33 * metres.x + 0.19 * oxide) - 0.5);
+	float split = (1.0 - smoothstep(0.008, 0.047, single_edge)) * smoothstep(0.52, 0.83, worn * 0.38 + oxide * 0.62);
+	stone *= 0.78 + 0.33 * oxide - 0.15 * split;
+	float rim = abs(length((metres - vec2(3.0, -10.0)) * vec2(1.1, 0.49)) - 5.8);
+	float arc = (1.0 - smoothstep(0.035, 0.10, abs(rim - 0.17))) * smoothstep(0.2, 0.58, worn);
+	stone *= 1.0 - arc * 0.23;
 
 	// Low contrast burnished bed for the amber warning and the hot strike.
 	float hammer = (1.0 - smoothstep(1.68, 2.0, across)) *
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
-	stone = mix(stone, vec3(0.25, 0.23, 0.26), hammer * 0.60);
-	seam = mix(seam, 0.96, hammer * 0.55);
-	ALBEDO = stone * (0.90 + 0.15 * hash_cell(floor(slabs)) + 0.060 * grain) * mix(0.51, 1.0, seam);
+	stone = mix(stone, vec3(0.16, 0.125, 0.114), hammer * 0.60);
+	ALBEDO = stone * (0.95 + 0.090 * grain);
 	ROUGHNESS = mix(0.84, 0.98, worn);
 }

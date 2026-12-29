@@ -138,15 +138,23 @@ static func _header(batch: Batch, rng: RandomNumberGenerator, z: float, span: fl
 			Vector3(1.85, 0.27, length - 0.04), DRESSED, rng.randf_range(-0.05, 0.05))
 
 static func _drain(batch: Batch, z: float, y: float) -> void:
-	# The mouth is built as an open ring, with a dark backstop and a lower trough.
-	var center := Vector3(-0.70, y, z)
-	for i: int in 9:
-		var from: Vector3 = center + Vector3(0.0, cos(TAU * i / 9.0), sin(TAU * i / 9.0)) * 0.33
-		var to: Vector3 = center + Vector3(0.0, cos(TAU * (i + 1) / 9.0), sin(TAU * (i + 1) / 9.0)) * 0.33
-		batch.limb(&"winch", from, to, 0.072, 0.072, OXIDE if i % 3 else VERDIGRIS, 5)
-	batch.limb(&"winch", center + Vector3(0.02, 0.19, 0.02), center + Vector3(0.02, -0.22, 0.02),
-		0.025, 0.041, OXIDE, 5)
-	batch.box(&"stone", Vector3(-0.07, y - 0.78, z + 0.02), Vector3(2.1, 0.17, 0.76), FOOTING)
+	var center := Vector3(0, y, z)
+	var brass := Color("ac8155")
+	batch.limb(&"winch", center + Vector3.LEFT * 0.93, center + Vector3.RIGHT * 1.19, 0.73, 0.69, OXIDE, 14)
+	batch.limb(&"winch", center + Vector3.RIGHT * 0.59, center + Vector3.RIGHT * 1.25, 0.57, 0.56, RECESS, 14)
+	batch.box(&"stone", center + Vector3(0.37, -0.79, 0), Vector3(1.74, 0.18, 1.17), FOOTING)
+	for flange: float in [-0.52, 0.29, 1.16]:
+		for i: int in 14:
+			var a: float = TAU * i / 14.0
+			var b: float = TAU * (i + 1) / 14.0
+			var corners := PackedVector3Array()
+			for depth: float in [0.09, -0.09]:
+				for rim: Vector2 in [Vector2(0.79, a), Vector2(0.79, b), Vector2(0.55, b), Vector2(0.55, a)]:
+					corners.append(center + Vector3(flange + depth, cos(rim.y) * rim.x, sin(rim.y) * rim.x))
+			batch.prism(&"winch", corners, brass.lerp(OXIDE, 0.23 + 0.2 * sin(a * 4.0)))
+			if i % 2 == 0:
+				batch.box(&"winch", center + Vector3(flange + 0.12, sin(a) * 0.69, cos(a) * 0.69),
+					Vector3(0.11, 0.11, 0.11), brass)
 
 static func _rubble(batch: Batch, rng: RandomNumberGenerator, z: float) -> void:
 	for i: int in 7:

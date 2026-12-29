@@ -66,8 +66,20 @@ void fragment() {
 	ROUGHNESS = clamp(0.84 + patina * 0.08 - 0.20 * wet - 0.11 * inlay, 0.5, 0.96);
 	SPECULAR = mix(0.23, 0.37, wet);
 
-	// Millimetres of relief keep the block faces calm at the play camera.
 	float height = (joint * 0.002 + bevel * 0.003) + (strata - 0.5) * 0.001;
+	if (deck) {
+		// Rain-polished bedrock and fractured shelves take over from the cut courses.
+		float folded = weather(metres * vec2(1.17, 0.83) + vec2(strata * 0.70, -broad));
+		float chips = weather(metres * vec2(5.7, 3.7) + vec2(folded, 0.0));
+		float shelf = smoothstep(0.32, 0.75, broad * 0.42 + folded * 0.36 + chips * 0.22);
+		float pool = smoothstep(0.62, 0.87, folded * 0.47 + patina * 0.24 + 0.41 * wet);
+		vec3 slate = limestone * mix(vec3(0.29, 0.36, 0.43), vec3(0.50, 0.56, 0.62), shelf);
+		slate *= 0.73 + 0.18 * strata + 0.31 * chips;
+		ALBEDO = mix(mix(slate, vec3(0.036, 0.075, 0.077), pool * 0.44), aged_bronze, inlay * 0.34);
+		ROUGHNESS = mix(0.96, 0.72, pool);
+		SPECULAR = 0.19;
+		height = chips * 0.0013 + folded * 0.0014;
+	}
 	vec3 gradient_u = cross(dFdy(VERTEX), NORMAL);
 	vec3 gradient_v = cross(NORMAL, dFdx(VERTEX));
 	float determinant = dot(dFdx(VERTEX), gradient_u);

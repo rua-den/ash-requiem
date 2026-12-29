@@ -72,6 +72,7 @@ func _build(label: String, checked: bool) -> void:
 			label + ": no grey box is left showing")
 		_check_sight(label, layout, art)
 		_check_dry_basins(label, layout, art)
+		_check_sculpted_surfaces(label, art)
 		_check_quality(label, art)
 		if label == "fountain alone":
 			var again: Node3D = Art.dress(layout, map)
@@ -91,6 +92,22 @@ func _check_dry_basins(label: String, layout: Node3D, art: Node3D) -> void:
 		for deck: Dictionary in layout.decks:
 			var lane := Rect2(deck.x0, deck.z1, deck.x1 - deck.x0, deck.z0 - deck.z1)
 			_check(not lane.intersects(footprint), "%s: dry basin stands clear of %s" % [label, deck.name])
+
+
+func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
+	var relief := 0
+	var root := 0
+	var meshes: Array[Node] = art.find_children("*", "MeshInstance3D", false, false)
+	for mesh: MeshInstance3D in meshes:
+		if not mesh.name.begins_with("Floor"):
+			continue
+		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		for color: Color in colors:
+			var kind := roundi(color.a * 8.0)
+			relief += int(kind == 8)
+			root += int(kind == 7)
+	_check(relief > 500 and root > 200, "%s: sculpted forms are merged with the floor batches" % label)
+	_check(meshes.size() <= 48, "%s: dressing stays in its batched mesh budget (%d)" % [label, meshes.size()])
 
 
 func _colliders(from: Node) -> Array[String]:

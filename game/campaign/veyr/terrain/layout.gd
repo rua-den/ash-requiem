@@ -17,6 +17,7 @@ const AshfieldRuins := preload("res://game/campaign/veyr/terrain/ashfield_ruins.
 const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
 const FoundryWorks := preload("res://game/campaign/veyr/terrain/foundry_works.gd")
 const AqueductBanks := preload("res://game/campaign/veyr/terrain/aqueduct_banks.gd")
+const SiegeWorks := preload("res://game/campaign/veyr/terrain/siege_works.gd")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
 const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const PILLAR := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
@@ -36,7 +37,7 @@ const CANAL := Color("547773")
 const WEIR := Color("8a775c")
 const COURT := Color("786960")
 const FOUNDRY := Color("715f58")
-const BANNER := Color("856365")
+const BANNER := Color("786054")
 const WALL := Color("4b4645")
 const WATER := Color("364f54")
 const TEAL := Color("69b5ac")
@@ -395,6 +396,9 @@ func _dress_causeway() -> void:
 	_scree([Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27)], 3)
 	AqueductMasonry.dress(_geometry)
 	AqueductBanks.dress(_geometry, _geometry.get_node("Water") as MeshInstance3D)
+	SiegeWorks.sluice_falls(_geometry)
+	SiegeWorks.weir(_geometry)
+	SiegeWorks.courtyard(_geometry)
 	# Preserve original spin and scale on all other outcrops.
 	_scree([Vector3(23.5, 0.15, -58), Vector3(25, 0.25, -76), Vector3(24, 1.2, -92),
 		Vector3(-22, 1.3, -106), Vector3(13.9, 1.5, -145)], 9)
@@ -407,10 +411,13 @@ func _dress_ashfield() -> void:
 	ruins.name = "AshFieldRuins"
 	_geometry.add_child(ruins)
 	ruins.build()
+	SiegeWorks.ashfield(ruins)
 
 
 func _dress_foundry() -> void:
 	FoundryWorks.dress(_geometry)
+	SiegeWorks.foundry(_geometry)
+	SiegeWorks.banner_court(_geometry)
 	_replace("ForgeCover", PILLAR, point("pillar_forge"))
 	_replace("ForgeSidePier", PILLAR, Vector3(5.6, 8, -6), 0, Vector3(0.8, 0.6, 0.8))
 	_replace("Furnace", MOLD, Vector3(5.9, 8, -28), 90, Vector3(1.0, 1.16, 1.0))
@@ -425,7 +432,6 @@ func _dress_foundry() -> void:
 	_terrace(Vector3(10.92, 6.84, -15.4), Vector2(6.2, 14.0), FOUNDRY)
 	_terrace(Vector3(-10.64, 6.84, -20.6), Vector2(5.82, 13.2), FOUNDRY)
 	_module(TRIP_HAMMER, Vector3(9.65, 8, -15.0), 0, Vector3(0.97, 1.0, 1.0))
-	_module(FURNACE_STACK, Vector3(10.33, 8, -22.35), 12)
 	_module(FURNACE_STACK, Vector3(-10.25, 8, -16.80), 155, Vector3(0.92, 1.0, 0.92))
 	_module(BROKEN_ARCH, Vector3(-10.3, 8, -23.2), 87, Vector3(0.9, 0.9, 0.9))
 	_ritual_floor(Vector3(0, 12, -94))
@@ -434,8 +440,6 @@ func _dress_foundry() -> void:
 	_module(PILLAR, Vector3(-12.89, 11.25, -90.3), 0, Vector3(1.0, 1.15, 1.0))
 	_module(PILLAR, Vector3(12.9, 11.28, -92.6), 0, Vector3(1.0, 1.15, 1.0))
 	_module(STANDARD, point("banner"))
-	_module(TOWER, Vector3(-14, 9, -95), -11)
-	_module(BROKEN_ARCH, Vector3(15.8, 9, -99), -24)
 	_module(STANDARD, Vector3(-12.6, 11.25, -105), -5, Vector3(0.7, 0.7, 0.7))
 	_module(STANDARD, Vector3(12.6, 11.25, -105), 12, Vector3(0.7, 0.7, 0.7))
 	_scree([Vector3(-13, 5.4, -46), Vector3(25, 5.9, -52),
@@ -641,7 +645,7 @@ func _material(color: Color) -> Material:
 		if color == ASH and _dressed:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
-			ashfield.set_shader_parameter("lane_color", Color("5f5351"))
+			ashfield.set_shader_parameter("lane_color", Color("785d4b"))
 			ashfield.set_shader_parameter("shoulder_color", Color("46404a"))
 			ashfield.set_shader_parameter("buried_stone", Color("7a6a61"))
 			_materials[color] = ashfield
@@ -654,6 +658,9 @@ func _material(color: Color) -> Material:
 			stone.shader = AQUEDUCT_STONE if color == CANAL else STONEWORK
 			stone.set_shader_parameter("stone_color", color)
 			stone.set_shader_parameter("deposit_color", STONE_DEPOSITS.get(color, Color("3c3841")))
+			if _dressed and color in [COURT, WEIR, ROCK, FOUNDRY, BANNER]:
+				stone.set_shader_parameter("weathered_deck", true)
+				stone.set_shader_parameter("exposed_rock", 0.78 if color == WEIR or color == ROCK else 0.19)
 			_materials[color] = stone
 		else:
 			var material := StandardMaterial3D.new()

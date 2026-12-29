@@ -38,7 +38,41 @@ func _run() -> void:
 	_check(_colliders(dressed) == _colliders(bare), "dressed and authored bare layout have exactly identical collider shapes/transforms/layers")
 	_check(dressed.points == bare.points and dressed.path("approach") == bare.path("approach"), "same markers and approach walk route")
 	_check(dressed.get_node("Geometry/A4Cover").is_in_group(ViewCover.GROUP), "A4 camera optical pair retained")
+	_check_setpiece(dressed, bare, "Geometry/AshFieldRuins/FallenWatchtower", 3)
+	_check_setpiece(dressed, bare, "Geometry/AqueductSluiceFalls", 1)
+	_check_setpiece(dressed, bare, "Geometry/NorthWeirRepairs", 4)
+	_check_setpiece(dressed, bare, "Geometry/CourtyardSiegeWorks", 4)
+	var foundry := Layout.new()
+	root.add_child(foundry)
+	foundry.build(2)
+	var foundry_bare := Layout.new()
+	root.add_child(foundry_bare)
+	foundry_bare.build(2, false)
+	_check_setpiece(foundry, foundry_bare, "Geometry/FoundryPowerAndSlag", 4)
+	_check_setpiece(foundry, foundry_bare, "Geometry/BannerCourtSiegeWorks", 4)
+	var clear_boss_deck: bool = true
+	var siege: Node = foundry.get_node("Geometry/BannerCourtSiegeWorks")
+	for model: MeshInstance3D in siege.find_children("*", "MeshInstance3D", true, false):
+		var vertices_world: PackedVector3Array = model.global_transform * (model.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		for vertex: Vector3 in vertices_world:
+			clear_boss_deck = clear_boss_deck and absf(vertex.x) > 12.1
+	_check(clear_boss_deck, "siege gear stays beyond the Varkhan arena parapets")
+	_check(not dressed.has_node("Geometry/FoundryPowerAndSlag"), "foundry machinery stays in map II")
+	_check(_colliders(foundry) == _colliders(foundry_bare) and foundry.points == foundry_bare.points,
+		"foundry dressing preserves its collider manifest and markers")
 	_finish("VEYR_ASHFIELD_ART")
+
+
+func _check_setpiece(dressed: Node3D, bare: Node3D, path: String, draw_budget: int) -> void:
+	var piece: Node = dressed.get_node_or_null(path)
+	_check(piece != null and not bare.has_node(path), "%s appears only in dressed terrain" % path)
+	if piece == null:
+		return
+	var mesh_count: int = 1 if piece is MeshInstance3D else piece.find_children("*", "MeshInstance3D", true, false).size()
+	_check(mesh_count > 0 and mesh_count <= draw_budget, "%s is batched within its mesh budget" % path)
+	_check(piece.find_children("*", "CollisionObject3D", true, false).is_empty()
+		and piece.find_children("*", "Light3D", true, false).is_empty(), "%s adds no collision or lights" % path)
+
 
 func _colliders(layout: Node3D) -> Array[String]:
 	var result: Array[String] = []

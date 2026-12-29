@@ -3,6 +3,8 @@ render_mode diffuse_burley;
 
 uniform vec4 stone_color : source_color = vec4(0.52, 0.47, 0.42, 1.0);
 uniform vec4 deposit_color : source_color = vec4(0.21, 0.22, 0.20, 1.0);
+uniform bool weathered_deck = false;
+uniform float exposed_rock = 0.4;
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -37,8 +39,19 @@ void fragment() {
 	float seam = smoothstep(0.009, 0.027, min(border.x, border.y));
 	float mottling = hash_cell(floor(stone));
 	float speckle = hash_cell(floor(metres * 32.0));
-	float deposit = smoothstep(0.27, 0.79, weather(metres * 0.37) * 0.74 + weather(metres * 1.74) * 0.26);
+	float drift = weather(metres * 0.37);
+	float deposit = smoothstep(0.27, 0.79, drift * 0.74 + weather(metres * 1.74) * 0.26);
 	vec3 worn_color = mix(stone_color.rgb, deposit_color.rgb, deposit * 0.48);
 	ALBEDO = worn_color * (0.83 + 0.20 * mottling + 0.05 * speckle) * mix(0.58, 1.0, seam);
 	ROUGHNESS = mix(0.80, 0.95, deposit);
+	if (weathered_deck && face.y > 0.62) {
+		float slate = weather(metres * vec2(4.6, 3.4) + vec2(drift * 0.72, 0.0));
+		float shelf = smoothstep(0.36, 0.84, deposit * 0.54 + slate * 0.29 + exposed_rock * 0.22);
+		float wheel_rut = 1.0 - smoothstep(0.09, 0.30,
+			abs(abs(metres.x - sin(metres.y * 0.31) * 0.67) - 1.22));
+		vec3 road = worn_color * mix(vec3(0.76, 0.59, 0.48), vec3(0.55, 0.55, 0.52), exposed_rock);
+		vec3 rock = worn_color * vec3(0.60, 0.63, 0.63);
+		float rut = 0.16 * wheel_rut * (1.0 - exposed_rock) * (0.39 + 0.61 * slate);
+		ALBEDO = mix(road, rock, shelf) * (0.62 + 0.15 * drift + 0.31 * slate + 0.08 * speckle - rut);
+	}
 }

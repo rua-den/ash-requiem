@@ -97,6 +97,8 @@ func _check_dressing() -> void:
 	print("morthis art meshes=", meshes, " lamps=", art.find_children("*", "OmniLight3D", true, false).size(),
 		" left out=", art.scenery.left_out)
 	_check(meshes <= MESH_BUDGET, "the art is a few merged meshes (%d)" % meshes)
+	_check(art.scenery.memorials == ["Mourner", "Hand", "FallenBell", "CourtBell", "CourtBell"],
+		"all memorials fit outside the walkable area and camera sight lines %s" % [art.scenery.memorials])
 	_check_hiding(art)
 	_check_masonry(art)
 

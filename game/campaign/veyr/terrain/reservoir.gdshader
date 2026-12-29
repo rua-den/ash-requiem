@@ -29,9 +29,16 @@ void fragment() {
 	float wavelet = 1.0 - smoothstep(0.028, 0.18, abs(bank_distance - 0.20 - stream * 0.06));
 	float lap = near_aqueduct * wavelet * broken_lap;
 
-	vec3 color = mix(deep_water, reflected_sky, 0.10 + 0.22 * ripple + 0.12 * sheen);
+	vec3 color = mix(deep_water * vec3(0.61, 1.07, 1.09), reflected_sky * vec3(0.75, 1.08, 1.04), 0.10 + 0.22 * ripple + 0.12 * sheen);
 	color *= (0.93 + drift * 0.065) * (1.0 - 0.48 * bank_shadow);
-	ALBEDO = mix(color, lap_tint, lap * 0.23);
+	// Local counter-current and broken foam sit directly below the three spill mouths.
+	vec2 first = water - vec2(-22.48, -46.08);
+	vec2 second = water - vec2(-23.89, -53.52);
+	vec2 third = water - vec2(-25.19, -75.53);
+	float dist = min(length(first), min(length(second), length(third)));
+	float current = sin(dist * 8.9 - TIME * 4.5 + ruffle * 1.26);
+	float boil = (1.0 - smoothstep(0.15, 1.78, dist)) * smoothstep(0.01, 0.85, current * 0.72 + stream * 0.44);
+	ALBEDO = mix(mix(color, lap_tint, lap * 0.31), vec3(0.36, 0.52, 0.50), boil * 0.74);
 	ROUGHNESS = 0.39 + bank_shadow * 0.09 - ripple * 0.065;
 	SPECULAR = 0.40;
 
