@@ -138,8 +138,9 @@ def summarize_frames(path: Path) -> dict:
         for row in rows:
             scales[row["render_scale"]] += 1
         summary[group] = {**stats(frame), "viewport_gpu": stats(gpu), "samples_by_render_scale": dict(scales),
-                          "physics": stats([float(row["phys_ms"]) for row in rows]),
-                          "process": stats([float(row["proc_ms"]) for row in rows])}
+                          "highest_reported_physics_peak_ms": max(float(row["last_physics_peak_ms"]) for row in rows),
+                          "highest_reported_process_peak_incl_draw_ms": max(
+                              float(row["last_process_peak_incl_draw_ms"]) for row in rows)}
         for label, threshold in FRAME_THRESHOLDS_MS.items():
             over_budget = sum(ms > threshold for ms in frame)
             summary[group][f"over_{label}_ms_frames"] = over_budget
@@ -186,6 +187,7 @@ def assess_performance(result: dict, frames: Path, options: argparse.Namespace, 
                 requested={**expected, "render_scale": preset.scale if preset.scale else "auto"},
                 screenshot=frames.with_suffix(".png").name if options.quick and frames.with_suffix(".png").exists() else None,
                 frame_clock="wall time between consecutive completed draws within a group attempt",
+                monitor_clock="Periodic Godot peaks may span group boundaries. Process includes draw. Not per-frame CPU times.",
                 gpu_clock="Godot viewport GPU time as reported at draw completion, blank when unavailable")
     return origin
 

@@ -14,7 +14,7 @@ const ZONE_RANGE_M := 9.0
 const PULL_AFTER_TICKS := 40
 const PERF_WARMUP_TICKS: int = 30
 const QUICK_COMBAT_TICKS: int = 120
-const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,render_scale,phys_ms,proc_ms,draws,player_x,player_y,player_z,camera_x,camera_y,camera_z,camera_size,pipelines_total"
+const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,render_scale,last_physics_peak_ms,last_process_peak_incl_draw_ms,draws,player_x,player_y,player_z,camera_x,camera_y,camera_z,camera_size,pipelines_total"
 
 var _combo := "JJK"
 var _priority := "nearest"
@@ -179,6 +179,7 @@ func _perf_frame() -> void:
 		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid())
 		var gpu_cell: String = "%.3f" % gpu if is_finite(gpu) and gpu > 0.0 else ""
 		var pos: Vector3 = _player.motor.global_position
+		# Godot publishes periodic peaks. These can repeat across draws and are not frame CPU timings.
 		var phys_ms: float = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 		var proc_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
