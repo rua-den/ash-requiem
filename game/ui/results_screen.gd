@@ -210,7 +210,7 @@ func show_results(stats: Dictionary) -> void:
 	_defeat_reason_label.visible = defeat
 	_defeat_tip_label.visible = defeat
 	_defeat_reason_label.text = String(stats.get("defeat_reason", "DEFEATED"))
-	var tip := String(stats.get("defeat_tip", "Read the attack cue, then dodge or guard."))
+	var tip := String(stats.get("defeat_tip", "Watch the enemy swing, then dodge or guard."))
 	_defeat_tip_label.text = tip
 	_defeat_tip_label.tooltip_text = tip
 	_defeat_tip_label.clip_text = not chapter
