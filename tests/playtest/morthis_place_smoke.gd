@@ -3,6 +3,7 @@ extends "res://tests/playtest/garden_terrain_smoke.gd"
 ## dodges at the edges, and the dressing: no collider, nothing solid between the camera and a floor except the great
 ## bridge, which thins; few meshes; dressing twice is safe. The walking and edge checks are the Garden's.
 
+const GroundSheet := preload("res://game/campaign/surfaces/ground_sheet.png")
 const Ground := preload("res://game/campaign/veyr/ground.gd")
 const Field := preload("res://game/campaign/morthis/route/morthis_field.gd")
 const Morthis := preload("res://game/campaign/morthis/terrain/layout.gd")
@@ -266,7 +267,9 @@ func _check_surface_kinds(art: Node3D) -> void:
 	var kinds: Dictionary = {}
 	for mesh: MeshInstance3D in art.find_children("Floor*", "MeshInstance3D", false, false):
 		var material := mesh.material_override as ShaderMaterial
-		_check(material != null and material.shader == Art.FLOOR, str(mesh.name) + " uses the Morthis floor shader")
+		_check(material != null and material.shader == Art.FLOOR
+			and material.get_shader_parameter("ground_sheet") == GroundSheet,
+			str(mesh.name) + " binds the ground sheet to the Morthis floor shader")
 		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		for color: Color in colors:
 			kinds[roundi(color.a * 8.0)] = true

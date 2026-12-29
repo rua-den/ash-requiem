@@ -13,6 +13,7 @@ const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Dressing := preload("res://game/campaign/morthis/art/morthis_dressing.gd")
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
+const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
 const FLOOR := preload("res://game/campaign/morthis/art/morthis_floor.gdshader")
 const STONE := preload("res://game/campaign/morthis/art/morthis_opaque_stone.gdshader")
 const BRIDGE_STONE := preload("res://game/campaign/morthis/art/morthis_stone.gdshader")
@@ -189,6 +190,7 @@ func _materials() -> Dictionary:
 	_ground_material = ShaderMaterial.new()
 	var ground := _ground_material
 	ground.shader = FLOOR
+	ground.set_shader_parameter("ground_sheet", GROUND_SHEET)
 	ground.set_shader_parameter("grain_map", grain)
 	var stone := ShaderMaterial.new()
 	stone.shader = STONE

@@ -3,6 +3,7 @@ extends RefCounted
 const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MASONRY := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
+const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
 const FLOOR := preload("res://game/campaign/veyr/terrain/foundry_floor.gdshader")
 const BASALT := Color("423a43")
 const SLATE := Color("615761")
@@ -53,6 +54,7 @@ static func _deck(parent: Node3D) -> void:
 	plane.generate_normals()
 	var material := ShaderMaterial.new()
 	material.shader = FLOOR
+	material.set_shader_parameter("ground_sheet", GROUND_SHEET)
 	material.set_shader_parameter("hammer_center_x", Sections.sample(Sections.FORGE, -16).x)
 	var surface := MeshInstance3D.new()
 	surface.name = "FoundryDeckFinish"
@@ -124,6 +126,7 @@ static func _workshop(parent: Node3D, stone: StandardMaterial3D, iron: StandardM
 	batch.limb(&"winch", Vector3(-11.33, 7.55, 5.69), Vector3(-10.72, 7.54, 6.91), 0.069, 0.059, IRON)
 	var wall := ShaderMaterial.new()
 	wall.shader = MASONRY
+	wall.set_shader_parameter("ground_sheet", GROUND_SHEET)
 	wall.set_shader_parameter("stone_color", Color("66585b"))
 	wall.set_shader_parameter("deposit_color", SOOT)
 	batch.commit(shop, {&"base": wall, &"stone": stone, &"floor": bronze, &"winch": iron})

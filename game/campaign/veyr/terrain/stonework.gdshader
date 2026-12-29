@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley;
 
 #include "res://game/campaign/veyr/terrain/fractured_basalt.gdshaderinc"
+#include "res://game/campaign/surfaces/ground_detail.gdshaderinc"
 
 uniform vec4 stone_color : source_color = vec4(0.52, 0.47, 0.42, 1.0);
 uniform vec4 deposit_color : source_color = vec4(0.21, 0.22, 0.20, 1.0);
@@ -52,66 +53,37 @@ void fragment() {
 	if (weathered_deck && face.y > 0.62) {
 		vec2 bands = basalt_strata(metres);
 		float streak = basalt_weather(bands * vec2(0.46, 0.96));
-		float shale = basalt_weather(bands * vec2(2.54, 3.78));
-		float grains = basalt_weather(metres * vec2(16.4, 22.3));
-		vec2 warped = bands + vec2(streak - 0.5, shale - 0.5) * 0.34;
-		vec2 plate = basalt_fracture(warped * vec2(0.67, 0.94));
-		vec2 cracks = basalt_chips(plate);
-		vec3 gravel = basalt_gravel(bands * vec2(4.1, 5.7));
 		float edge = UV.y > 1.0 ? UV.y - abs(UV.x) : 3.0;
-		float broken_edge = edge + (streak - 0.5) * 1.43 + (shale - 0.5) * 0.53;
-		float shelf = smoothstep(0.38, 0.72, plate.y * 0.33 + streak * 0.33
-			+ shale * 0.15 + exposed_rock * 0.23);
-		float oxide = smoothstep(0.41, 0.73, shale * 0.36 + streak * 0.37 + grains * 0.27);
-		vec3 road = worn_color * vec3(0.81, 0.72, 0.67);
-		vec3 rock = worn_color * vec3(0.72, 0.73, 0.77);
-		float split = cracks.x * (0.19 + 0.81 * smoothstep(0.23, 0.78, shale * 0.57 + streak * 0.43));
-		float lip = cracks.y * (0.48 + 0.52 * streak);
-		float crust = shelf;
-		float clinker = 0.0;
-		float clinker_face = 0.0;
+		float bank = edge + (streak - 0.5) * 1.43;
+		vec2 tile = vec2(1.0, 2.0);
+		vec3 mean_rgb = vec3(0.343, 0.341, 0.340);
+		vec3 color = worn_color * vec3(0.79, 0.74, 0.72);
+		float worn = smoothstep(0.28, 0.73, streak) * exposed_rock;
+		color = mix(color, vec3(0.137, 0.064, 0.035), worn * iron_oxide);
 		if (weir_deck) {
-			// Pale bedding stones fracture under rough iron repairs and mineral wash.
-			float apron = 1.0 - smoothstep(0.19, 1.08, broken_edge);
-			float flake = smoothstep(0.43, 0.68, shale * 0.62 + grains * 0.38);
-			float iron = smoothstep(0.49, 0.79, oxide * 0.51 + apron * 0.58 + streak * 0.22);
-			road = mix(vec3(0.343, 0.300, 0.273), vec3(0.443, 0.393, 0.352), plate.y);
-			rock = mix(vec3(0.222, 0.145, 0.120), vec3(0.371, 0.235, 0.166), flake);
-			crust = clamp(iron * 0.89 + oxide * 0.19, 0.0, 1.0);
-			road *= 0.89 + shale * 0.19 + grains * 0.14;
-			rock *= 0.79 + shale * 0.27 + grains * 0.18;
-			split *= 1.10;
-			lip *= 1.18;
+			// Pale bedding stones give way to iron repairs at the eroded shoulders.
+			float apron = 1.0 - smoothstep(0.19, 1.08, bank);
+			float iron = smoothstep(0.34, 0.77, apron * 0.78 + streak * 0.29);
+			tile = vec2(0.0, 1.0);
+			mean_rgb = vec3(0.585, 0.546, 0.496);
+			color = mix(vec3(0.342, 0.302, 0.263), vec3(0.235, 0.151, 0.113), iron * 0.74);
 		} else if (oxidized_soil) {
-			// The court is packed red earth rather than exposed paving. Under
-			// the crust only a few isolated plates and charcoal seams show.
-			float shore = 1.0 - smoothstep(-0.14, 2.6, broken_edge);
+			// Packed red earth, scoured on the route around the old bell rite.
+			float shore = 1.0 - smoothstep(-0.14, 2.6, bank);
 			vec2 wear = (metres - vec2(-3.8, -93.0)) * vec2(0.83, 0.58);
 			float scar = abs(length(wear) - 5.62 + (streak - 0.5) * 0.61);
-			float cut = (1.0 - smoothstep(0.23, 0.74, scar)) * (0.38 + 0.62 * shale);
-			crust = clamp((0.64 * shore + 0.64 * cut + 0.54 * shelf) * (0.34 + 0.66 * shelf), 0.0, 0.86);
-			road = mix(vec3(0.331, 0.229, 0.179), vec3(0.444, 0.313, 0.251),
-				0.31 + oxide * 0.41 + shale * 0.12);
-			rock = mix(vec3(0.179, 0.153, 0.153), vec3(0.341, 0.294, 0.257), plate.y);
-			split *= 0.09 + 0.84 * crust;
-			lip *= 0.17 + 0.88 * crust;
-			// Loose slag and charcoal collect in pockets against the court's outer bank.
-			vec3 fragments = basalt_gravel(bands * vec2(2.3, 3.3) + 27.6);
-			float pockets = smoothstep(0.34, 0.69, streak * 0.52 + shale * 0.48 + shore * 0.16);
-			clinker = fragments.x * (shore * pockets) * smoothstep(0.17, 0.66, fragments.z);
-			clinker_face = fragments.y;
-		} else {
-			road = mix(road, vec3(0.137, 0.064, 0.035), oxide * iron_oxide);
+			float cut = 1.0 - smoothstep(0.23, 0.74, scar);
+			tile = vec2(0.0, 0.0);
+			mean_rgb = vec3(0.383, 0.314, 0.262);
+			color = mix(vec3(0.311, 0.208, 0.155), vec3(0.218, 0.164, 0.139),
+				(0.64 * shore + 0.20 * cut) * (0.35 + 0.65 * streak));
 		}
-		vec3 color = mix(road, rock, crust);
-		color *= 0.81 + 0.17 * shale + 0.18 * grains - 0.49 * split + 0.31 * lip;
-		vec3 flakes = mix(rock * 0.73, mix(road, rock, 0.37) * 1.27, gravel.y);
-		color = mix(color, flakes, gravel.x * (0.37 + 0.43 * crust));
-		vec3 charcoal = mix(vec3(0.085, 0.069, 0.066), vec3(0.158, 0.129, 0.112), clinker_face);
-		ALBEDO = mix(color, charcoal, clinker * 0.92);
-		ROUGHNESS = mix(0.94, 0.69, (1.0 - oxide) * crust);
+		vec3 detail = ground_detail(metres / 3.5, tile, mean_rgb);
+		float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
+		vec3 pigment = mix(vec3(relief), detail, oxidized_soil ? 0.27 : 0.45);
+	ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.85);
+		ROUGHNESS = mix(0.94, 0.69, smoothstep(0.79, 1.28, relief) * (oxidized_soil ? 0.35 : 0.78));
 		SPECULAR = 0.24;
-		float height = grains * 0.0016 + gravel.x * 0.0024 + clinker * 0.008 - split * 0.008 + lip * 0.0014;
-		NORMAL = basalt_relief(VERTEX, NORMAL, height);
+		NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * (weir_deck ? 0.015 : 0.012));
 	}
 }

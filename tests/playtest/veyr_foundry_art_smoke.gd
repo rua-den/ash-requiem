@@ -32,8 +32,11 @@ func _run() -> void:
 		_check(station_bounds.end.x < -8.0 and station_bounds.size.y >= 2.5,
 			"full size mould stands beyond the parapet")
 		var finish := works.get_node("FoundryDeckFinish") as MeshInstance3D
-		_check((finish.material_override as ShaderMaterial).shader == FloorFinish and _finish_on_deck(finish),
+		var material := finish.material_override as ShaderMaterial
+		_check(material != null and material.shader == FloorFinish and _finish_on_deck(finish),
 			"deck finish remains below the warning and hot channel meshes")
+		_check(material != null and material.get_shader_parameter("ground_sheet") == GroundSheet,
+			"the visible foundry deck binds the ground sheet")
 		var hazard := AABB(dressed.point("05b") + Vector3(-1.75, 0.01, -7.0), Vector3(3.5, 3.0, 6.0))
 		var cover_space := AABB(dressed.point("pillar_forge") + Vector3(-1.8, 0.01, -1.0), Vector3(3.6, 3.0, 3.6))
 		for instance: Node in works.find_children("*", "MeshInstance3D", true, false):

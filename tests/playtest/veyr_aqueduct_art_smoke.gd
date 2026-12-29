@@ -47,16 +47,22 @@ func _run() -> void:
 	_check(_colliders(dressed) == _colliders(bare), "all collider shapes, transforms and layers are identical")
 	_check(dressed.points == bare.points and dressed.path("A") == bare.path("A"), "route markers and walk path are identical")
 	_check(dressed.get_node("Geometry/A4Cover").is_in_group(ViewCover.GROUP), "A4 optical cover pair is intact")
-	_check(_shader(dressed, "Aqueduct") == CanalStone and _shader(dressed, "WheelLedge") == CanalStone,
-		"only Aqueduct stone uses Aqueduct material routing")
-	_check(_shader(dressed, "NorthWeir") == SharedStone and _shader(foundry, "Foundry") == SharedStone,
-		"Weir and Foundry still use common stonework")
+	_check_surface_material(dressed, "Aqueduct", CanalStone)
+	_check_surface_material(dressed, "WheelLedge", CanalStone)
+	_check_surface_material(dressed, "NorthWeir", SharedStone)
+	_check_surface_material(dressed, "Court", SharedStone)
+	_check_surface_material(foundry, "BannerCourt", SharedStone)
+	_check_surface_material(foundry, "Foundry", SharedStone)
 	_check_authored_scree(dressed, bare)
 	_finish("VEYR_AQUEDUCT_ART")
 
-func _shader(layout: Node3D, label: String) -> Shader:
+func _check_surface_material(layout: Node3D, label: String, shader: Shader) -> void:
 	var mesh := layout.get_node("Geometry/" + label).get_child(0) as MeshInstance3D
-	return (mesh.material_override as ShaderMaterial).shader
+	var material := mesh.material_override as ShaderMaterial
+	_check(material != null and material.shader == shader
+		and material.get_shader_parameter("ground_sheet") == GroundSheet,
+		"%s binds the ground sheet to its floor shader" % label)
+
 
 func _check_authored_scree(dressed: Node3D, bare: Node3D) -> void:
 	var expected: Array[Vector3] = [
