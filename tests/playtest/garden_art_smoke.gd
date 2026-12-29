@@ -6,6 +6,7 @@ const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
 const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
 const Art := preload("res://game/campaign/garden/art/garden_art.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
+const Floor := preload("res://game/campaign/garden/art/garden_floor.gdshader")
 const Glass := preload("res://game/campaign/garden/art/still_glass.gdshader")
 const BUILDS := {"map 3": [Layout, 3], "map 4": [Layout, 4], "fountain alone": [Fountain, 4]}
 
@@ -98,15 +99,23 @@ func _check_dry_basins(label: String, layout: Node3D, art: Node3D) -> void:
 func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 	var relief := 0
 	var root := 0
+	var shallows := 0
+	var mineral := 0
 	var meshes: Array[Node] = art.find_children("*", "MeshInstance3D", false, false)
 	for mesh: MeshInstance3D in meshes:
 		if not mesh.name.begins_with("Floor"):
 			continue
+		var material := mesh.material_override as ShaderMaterial
+		_check(material != null and material.shader == Floor, label + ": floor batches use the dressed surface shader")
 		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		for color: Color in colors:
 			var kind := roundi(color.a * 8.0)
 			relief += int(kind == 8)
 			root += int(kind == 7)
+			shallows += int(kind == 5)
+			mineral += int(kind == 8 and color.r > 0.78 and color.g > 0.73 and color.r - color.b > 0.12)
+	_check((shallows > 0) == (label != "map 3"), label + ": shallow water is confined to the reservoir and fountain")
+	_check((mineral > 100) == (label == "map 4"), label + ": scalloped mineral coping is batched along the channel and reservoir")
 	_check(relief > 500 and root > 200, "%s: sculpted forms are merged with the floor batches" % label)
 	var falls := 0
 	for mesh: MeshInstance3D in meshes:
