@@ -49,11 +49,16 @@ void fragment() {
 	float ember = heat * max(rivulet * 0.69 + leaked * 0.32, open_seam * 0.53);
 	float hammer = (1.0 - smoothstep(1.68, 2.0, abs(metres.x - hammer_center_x))) *
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
-	ALBEDO = mix(color, clinker, hammer * 0.27) + vec3(0.115, 0.043, 0.014) * heat;
+	// Scattered matte coke rests against the sides and under the workshops.
+	vec3 fragments = basalt_gravel(p * vec2(2.1, 2.9) + 21.7);
+	float pockets = smoothstep(0.46, 0.75, tumble * 0.52 + plume * 0.31 + cinder * 0.17);
+	float coal = fragments.x * pockets * shoulder * smoothstep(0.19, 0.67, fragments.z) * (1.0 - hammer);
+	vec3 charcoal = mix(vec3(0.063, 0.053, 0.055), vec3(0.170, 0.133, 0.111), fragments.y);
+	ALBEDO = mix(mix(color, clinker, hammer * 0.27) + vec3(0.115, 0.043, 0.014) * heat, charcoal, coal * 0.91);
 	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot) + vec3(0.69, 0.205, 0.045) * ember;
 	ROUGHNESS = mix(0.91, 0.71, glaze * soot);
 	SPECULAR = 0.23;
 	float height = grain * 0.0014 + chips.x * 0.0017 + fissure.y * 0.0013
-		- open_seam * 0.009 - drag * 0.002;
+		+ coal * 0.008 - open_seam * 0.009 - drag * 0.002;
 	NORMAL = basalt_relief(VERTEX, NORMAL, height);
 }
