@@ -51,8 +51,6 @@ func _start_slam(aim: Vector3) -> void:
 	last_windup_seconds = _windup_len
 	state = State.WINDUP
 	_timer = 0.0
-	telegraph = _sweep_tele
-	_update_telegraph(0.0)
 	attack_telegraphed.emit(self, _windup_len)
 
 func _attack_tag() -> String:
@@ -61,7 +59,6 @@ func _attack_tag() -> String:
 func _begin_active(target: Variant, dist: float, _dir: Vector3) -> void:
 	state = State.ACTIVE
 	_timer = 0.0
-	_sweep_tele.set_strike()
 	_arc.strike()
 	last_attack_result = "miss"
 	if target is Vector3 and _arc.can_strike(target):

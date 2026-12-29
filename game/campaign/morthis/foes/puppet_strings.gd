@@ -40,7 +40,6 @@ var _fling_tell := 0.0
 var _fling_age := 0.0
 var _fling_damage := 0.0
 var _fling_hit := false
-var _lane: Node3D
 
 func _init(p_body: Node3D) -> void:
 	body = p_body
@@ -250,7 +249,7 @@ func reset() -> void:
 
 # ---- the tug -----------------------------------------------------------------
 
-## The string goes taut and throws this body down a lane drawn toward `to`. False when it cannot fly.
+## The string goes taut and throws this body toward `to`. False when it cannot fly.
 func fling(to: Vector3, tell_ticks: float, damage: float) -> bool:
 	if slack or flung or body.state == AshGrunt.State.DEAD or body.air.airborne:
 		return false
@@ -270,26 +269,10 @@ func fling(to: Vector3, tell_ticks: float, damage: float) -> bool:
 	_fling_damage = damage
 	_fling_hit = false
 	body.rotation.y = AshGardenShape.yaw_of(_fling_dir)
-	_lane = _build_lane()
-	body.get_parent().add_child(_lane)
-	_lane.global_position = Vector3(_fling_from.x, float(body.get_meta(&"veyr_ground", 0.0)) + 0.04, _fling_from.z)
-	_lane.rotation.y = body.rotation.y
 	return true
-
-func _build_lane() -> Node3D:
-	var look := AshGardenShape.LOOK
-	var half := TUNING.fling_half_width_m
-	var lane := AshGardenShape.lane(_fling_length, half, AshGardenShape.material(Color(look.damage, look.warn_fill_alpha_from), 2))
-	AshGardenShape.add_lane_border(lane, half, look.outline_width_m, AshGardenShape.material(look.damage, 3), "Edge", 0.005)
-	AshGardenShape.add_lane_border(lane, half, look.hazard_rim_width_m, AshGardenShape.material(look.hazard_rim, 4), "Rim", 0.01)
-	AshGardenShape.set_lane_length(lane, _fling_length)
-	return lane
 
 func _stop_fling() -> void:
 	flung = false
-	if is_instance_valid(_lane):
-		_lane.queue_free()
-	_lane = null
 
 ## Seconds until the flung body reaches Kane, or -1 when Kane is out of its lane.
 func fling_seconds_to_strike() -> float:

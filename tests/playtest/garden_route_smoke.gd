@@ -5,7 +5,6 @@ extends "res://tests/playtest/garden_save_base.gd"
 
 const Field := preload("res://game/campaign/garden/route/garden_field.gd")
 const Art := preload("res://game/campaign/garden/art/garden_art.gd")
-const HAZARDS := "garden_lane_previews"
 
 var _arena: Node
 var _route: Variant
@@ -124,7 +123,6 @@ func _hazards() -> Array:
 	var found: Array = _arena.get_children().filter(func(c: Node) -> bool:
 		return not c.is_queued_for_deletion() and not _route.field.kept.has(c) \
 			and (c is AshCasterBolt or c is AshGardenStillZone or c is AshGardenArrow or c is AshGardenLowArc))
-	found.append_array(get_nodes_in_group(HAZARDS).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()))
 	return found
 
 func _nothing_left(label: String) -> void:
@@ -168,7 +166,7 @@ func _use(id: String) -> bool:
 
 func _map_three() -> void:
 	var story: AshGardenArrow = _route.field.kept[0] if not _route.field.kept.is_empty() else null
-	_check(story != null and story.is_held() and not (story.get_node("Lane") as Node3D).visible, "an arrow hangs, without a lane")
+	_check(story != null and story.is_held() and story.get_node_or_null("Lane") == null, "an arrow hangs, without a lane")
 	for scene: PackedScene in _route.field._scene.values():
 		_check(_arena._pool.free_count(scene) > 0, "prewarmed " + scene.resource_path.get_file())
 	_checkpoint("M3_ENTRY")

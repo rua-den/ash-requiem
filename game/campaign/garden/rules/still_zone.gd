@@ -39,17 +39,19 @@ var _forming: Node3D
 var _drawn: Array[Node3D] = []
 var _shards: Node3D
 var _tint: MeshInstance3D
+var _show_allied_field := false
 var _quiet_rim: bool = false
 var _mats: Array[StandardMaterial3D] = []
 var _alphas: Array[float] = []
 
-static func spawn(parent: Node, p_def: AshGardenZoneDef, center: Vector3, gap_dir := Vector3.RIGHT, p_sweep_sign := 1.0) -> AshGardenStillZone:
+static func spawn(parent: Node, p_def: AshGardenZoneDef, center: Vector3, gap_dir := Vector3.RIGHT, p_sweep_sign := 1.0, show_allied_field := false) -> AshGardenStillZone:
 	var zone := AshGardenStillZone.new()
 	zone.name = "StillZone"
 	zone.def = p_def
 	zone.gap_direction = AshGardenShape.flat_dir(gap_dir)
 	zone._gap_from = zone.gap_direction
 	zone.sweep_sign = p_sweep_sign
+	zone._show_allied_field = show_allied_field
 	parent.add_child(zone)
 	zone.global_position = center
 	zone.reset_physics_interpolation()
@@ -65,9 +67,10 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_source = StringName("garden_zone_%d" % get_instance_id())
 	process_physics_priority = -10  # ahead of the projectiles it stops
-	_build_look()
-	phase_changed.connect(_show_rim_phase)
-	_show_rim_phase(phase)
+	if _show_allied_field:
+		_build_look()
+		phase_changed.connect(_show_rim_phase)
+		_show_rim_phase(phase)
 	_refresh_look()
 
 func contains(point: Vector3) -> bool:
@@ -157,7 +160,7 @@ func _enter(next: Phase) -> void:
 			_drop_held()
 		else:
 			for arrow in _arrows:
-				arrow.release_after(def.crack_ticks, _quiet_rim)
+				arrow.release_after(def.crack_ticks)
 	phase_changed.emit(next)
 	_refresh_look()
 
@@ -339,13 +342,13 @@ func _show_rim_phase(next: Phase) -> void:
 
 ## Keep the way out aligned with the swept gameplay gap and stop it at the crack.
 func _refresh_look() -> void:
-	if _spin == null:
+	var turn := deg_to_rad(def.gap_sweep_degrees * sweep_sign) * clampf(age_ticks / maxf(def.warn_ticks + def.active_ticks, 1.0), 0.0, 1.0)
+	gap_direction = _gap_from.rotated(Vector3.UP, -turn)
+	if not _show_allied_field:
 		return
+	_spin.rotation.y = -turn
 	if _quiet_rim:
 		_tint.visible = phase == Phase.ACTIVE and GameSettings.effects_level() > 0
-	var turn := deg_to_rad(def.gap_sweep_degrees * sweep_sign) * clampf(age_ticks / maxf(def.warn_ticks + def.active_ticks, 1.0), 0.0, 1.0)
-	_spin.rotation.y = -turn
-	gap_direction = _gap_from.rotated(Vector3.UP, -turn)
 	var strength := 1.0
 	if phase == Phase.WARN:
 		var progress := clampf(age_ticks / maxf(def.warn_ticks, 1.0), 0.0, 1.0)

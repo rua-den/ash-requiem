@@ -218,17 +218,9 @@ func _close_in(arrow: AshGardenArrow) -> bool:
 	return arrow.state == AshGardenArrow.State.FLYING and AshGardenShape.flat(arrow.global_position - _player.motor.global_position).length() < 1.5
 
 
-func _previews() -> Array[Node3D]:
-	var out: Array[Node3D] = []
-	for node in get_nodes_in_group(AshGardenKagari.PREVIEW_GROUP):
-		if not node.is_queued_for_deletion():
-			out.append(node as Node3D)
-	return out
-
-
-## Everything of hers lying about: arrows, zones, lane previews and sweeps still to strike or fading.
+## Arrows, zones and sweeps still pending or expiring.
 func _leftovers() -> int:
-	var count := get_nodes_in_group(AshGardenArrow.GROUP).size() + get_nodes_in_group(AshGardenStillZone.GROUP).size() + _previews().size()
+	var count := get_nodes_in_group(AshGardenArrow.GROUP).size() + get_nodes_in_group(AshGardenStillZone.GROUP).size()
 	for child in _room.get_children():
 		if child is AshGardenLowArc and not child.is_queued_for_deletion() and child.phase != AshGardenLowArc.Phase.DONE:
 			count += 1
@@ -245,7 +237,7 @@ func _sweep() -> void:
 	var facing := arc.facing
 	_check(arc.warn_ticks == 48.0 and arc.def == _tuning.low_arc, "her sweep warns 48 ticks")
 	await _frames(10)
-	_check(_boss.telegraph.visible and bool(_boss.get_threat().threatening) and not bool(_boss.get_threat().in_cue), "warned, not yet in the cue")
+	_check(_boss.get_node_or_null("Telegraph") == null and bool(_boss.get_threat().threatening) and not bool(_boss.get_threat().in_cue), "warned, not yet in the cue")
 	var wake: SwordTrail = _boss.body.get_node("WhipWake")
 	_check(wake._tip == _boss.body.get_node("Whip/TrailTip") and not wake.is_trail_visible(),
 		"the wake follows the solved whip tip and stays off during the windup")
@@ -325,7 +317,7 @@ func _return_sweep() -> void:
 	await _struck(first)
 	var second := _boss.arc
 	var mark := second.get_node_or_null("ReturnMark") as Node3D
-	_check(first.get_node_or_null("ReturnMark") == null and mark != null and mark.visible, "only the return sweep wears its arrowheads")
+	_check(first.get_node_or_null("ReturnMark") == null and mark == null, "neither sweep renders direction markers")
 	_check(second != first and second.warn_ticks == 30.0 and second.facing.dot(Vector3.BACK) > 0.95 and _boss.state == State.WINDUP,
 		"the second sweep returns at Kane with 30 ticks (%.0f, %s)" % [second.warn_ticks, str(second.facing)])
 	await _struck(second)
@@ -425,7 +417,7 @@ func _hop() -> void:
 	rest = await _until(func() -> bool: return _boss.state != State.HOP, 200)
 	Engine.time_scale = 1.0
 	_check(absi(20 + rest - 80) <= 4, "at time_scale 0.25 the hop takes four times the frames (%d)" % (20 + rest))
-	_check(_boss.state == State.WINDUP and _previews().size() == 3 and _started == [&"held_arrows"],
+	_check(_boss.state == State.WINDUP and _boss._lanes.size() == 3 and _started == [&"held_arrows"],
 		"and then draws where it landed, without hopping again (%s)" % _boss.get_state_label())
 
 
@@ -702,19 +694,17 @@ func _volley() -> void:
 	var health: float = _player.health
 	_boss.perform(&"held_arrows")
 	await _frames(2)
-	var lanes := _previews()
-	_check(lanes.size() == 3 and _boss.arrows.is_empty(), "three lanes are drawn before she looses")
-	var drawn: Array[Vector3] = []
-	for lane in lanes:
-		drawn.append(AshGardenShape.flat_dir(-lane.global_basis.z))
+	var lanes: Array = _boss._lanes.duplicate(true)
+	_check(lanes.size() == 3 and _boss.arrows.is_empty() and get_nodes_in_group(&"garden_lane_previews").is_empty(),
+		"the bow locks three headings without projecting them onto the floor")
 	var draw: int = await _until(func() -> bool: return _boss.arrows.size() == 3, 120)
-	_check(absi(draw + 2 - 54) <= 2 and _previews().is_empty(), "she draws 54 ticks, then the arrows carry the lanes (%d)" % (draw + 2))
+	_check(absi(draw + 2 - 54) <= 2, "she draws for 54 ticks (%d)" % (draw + 2))
 	var shots := _boss.arrows.duplicate()
 	var matching := 0
 	for i in shots.size():
-		if (shots[i] as AshGardenArrow).direction.dot(drawn[i]) > 0.9999:
+		if (shots[i] as AshGardenArrow).direction.dot(lanes[i][1]) > 0.9999:
 			matching += 1
-	_check(matching == 3 and shots.all(func(a: AshGardenArrow) -> bool: return a.is_held()), "they hang along exactly the drawn lanes")
+	_check(matching == 3 and shots.all(func(a: AshGardenArrow) -> bool: return a.is_held()), "they hang along the locked headings")
 	var apart := INF
 	for i in 2:
 		apart = minf(apart, (shots[i] as AshGardenArrow).global_position.distance_to((shots[i + 1] as AshGardenArrow).global_position))
@@ -807,12 +797,11 @@ func _still_zone() -> void:
 	_check(zone.def == BOSS_ZONE and zone.contains(_player.motor.global_position), "the circle opens over Kane")
 	_check(from_boss >= BOSS_ZONE.radius_m + _tuning.zone_clearance_m - 0.01, "she stays outside it (%.2f m)" % from_boss)
 	_check(not _boss.perform(&"still_zone") and get_nodes_in_group(AshGardenStillZone.GROUP).size() == 1, "one still zone at a time")
-	var lanes := _previews()
-	_check(lanes.size() == 5, "five lanes")
+	_check(_boss._lanes.size() == 5 and zone.get_child_count() == 0, "the zone aims five arrows without drawing a field")
 	var segments: Array = []
-	for lane in lanes:
-		var start := AshGardenShape.flat(lane.global_position)
-		segments.append([start, start + AshGardenShape.flat(-lane.global_basis.z).normalized() * _tuning.arrow.range_m])
+	for lane: Array in _boss._lanes:
+		var start := AshGardenShape.flat(lane[0])
+		segments.append([start, start + AshGardenShape.flat(lane[1]).normalized() * _tuning.arrow.range_m])
 	var first_gap := zone.gap_direction
 	var blocked := 0
 	await _until(func() -> bool: return is_instance_valid(zone) and zone.held_count() == 5, 200)
@@ -976,13 +965,13 @@ func _gate_during_attacks() -> void:
 		var health: float = _player.health
 		_boss.perform(spec[1])
 		await _frames(spec[2])
-		var out := _leftovers() + int(_boss.telegraph.visible)
+		var out := _leftovers()
 		var kept: float = _player.health
 		_boss.receiver.apply_damage({"damage": 9999.0})
 		var at_once := _leftovers()
 		await _frames(40)
-		var clean := at_once == 0 and _leftovers() == 0 and not _boss.telegraph.visible and _boss.state == State.GATE and _boss.attack == &""
-		_check(clean and _player.health == kept and (out > 0 or spec[0] == "opening"), "a gate during %s leaves nothing behind (%d, %d, %.0f)" % [spec[0],
+		var clean := at_once == 0 and _leftovers() == 0 and _boss.state == State.GATE and _boss.attack == &""
+		_check(clean and _player.health == kept and (out > 0 or spec[0] in ["opening", "draw"]), "a gate during %s leaves nothing behind (%d, %d, %.0f)" % [spec[0],
 			at_once, _leftovers(), health - _player.health])
 
 
@@ -1125,7 +1114,7 @@ func _defeat() -> void:
 		_boss.receiver.apply_damage({"damage": 9999.0})
 	await _frames(20)
 	_boss.attack_finished.disconnect(chain)
-	_check(accepted == [false] and _leftovers() == 0 and not _boss.telegraph.visible, "the killing blow refuses the chained order %s, %d left" % [str(accepted), _leftovers()])
+	_check(accepted == [false] and _leftovers() == 0, "the killing blow refuses the chained order %s, %d left" % [str(accepted), _leftovers()])
 	_check(_fallen.size() == 1 and _boss.is_dead() and _boss.get_state_label() == "subdued", "subdued once (%d)" % _fallen.size())
 	_boss.receiver.apply_damage({"damage": 9999.0})
 	_boss.receive_issen("true", {"damage": 9999.0})

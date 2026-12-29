@@ -181,8 +181,6 @@ func _end_fight() -> void:
 		elif child is AshGardenLowArc:
 			(child as AshGardenLowArc).cancel()
 	_zone = null
-	for lane: Node in _arena.get_tree().get_nodes_in_group(&"garden_lane_previews"):
-		lane.queue_free()
 	_arena.director.reset()
 	_arena.director.reserved_threats = 0
 

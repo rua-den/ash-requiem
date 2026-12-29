@@ -27,7 +27,6 @@ const ATTACKS: Array[StringName] = [&"low_arc", &"held_arrows", &"still_zone"]
 const CYCLES: Array = [[&"low_arc"], [&"held_arrows", &"low_arc"], [&"still_zone", &"low_arc", &"held_arrows"]]
 const BODY_HEIGHT := 0.9
 const HURT_RADIUS := 0.5
-const MARK_HEIGHT := 3.15
 const BAR_HEIGHT := 2.35
 const SWING_TICKS := 14.0
 ## The follow-through of the first sweep shown before she winds back for the return.
@@ -41,15 +40,12 @@ const CHEST_M := 0.82
 ## Half the width of the way a hop must find clear, and how many movable bodies a probe may pass through.
 const HOP_HALF_WIDTH_M := 0.4
 const PROBE_RETRIES := 4
-## The lanes of a volley still being drawn.
-const PREVIEW_GROUP := &"garden_lane_previews"
 
 @export var tuning: AshGardenKagariTuning = preload("res://game/campaign/garden/boss/kagari_tuning.tres")
 
 @onready var body: AshGardenKagariBody = $Body/Model
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var receiver: HitReceiver = $HitReceiver
-@onready var telegraph: AshAttackTelegraph = $Telegraph
 
 ## The gate ring, her lines and the fall of water and petals (presentation).
 var presence: AshGardenKagariPresence
@@ -82,7 +78,6 @@ var _walked := 0.0
 var _next := 0
 var _aim := Vector3.FORWARD
 var _lanes: Array = []  # [from, direction] of the volley being drawn
-var _previews: Array[Node3D] = []
 var _shots := 0
 var _pose := &"idle"
 ## Low arcs begun this fight; from the second on each comes back.
@@ -136,7 +131,6 @@ func set_demon(demon: bool, size := 0.0) -> void:
 	body.position.y = BODY_HEIGHT
 	hurtbox.position.y = BODY_HEIGHT * s
 	((hurtbox.get_child(0) as CollisionShape3D).shape as SphereShape3D).radius = HURT_RADIUS * s
-	telegraph.mark_height = MARK_HEIGHT * s
 	if _bar != null:
 		_bar.position.y = BAR_HEIGHT * s
 
@@ -198,20 +192,16 @@ func _start_burst() -> void:
 	_face_player()
 	burst = AshGardenLowArc.spawn(get_parent(), tuning.burst, global_position, _aim, _player, self)
 	burst.auto_step = false
-	presence.mark_burst(burst, tuning.burst)
 
 func _burst_windup() -> void:
 	_pose = &"burst"
 	if not is_instance_valid(burst):
 		_end_attack()
 		return
-	telegraph.visible = true
-	telegraph.set_progress(burst.age_ticks / maxf(burst.warn_ticks, 1.0), burst.seconds_to_strike() <= tuning.cue_seconds)
-	presence.fill_burst(burst, burst.age_ticks / maxf(burst.warn_ticks, 1.0))
+
 	if burst.phase != AshGardenLowArc.Phase.WARN:
 		burst.auto_step = true  # it fades by itself while she moves on
 		_burst_fired = true
-		telegraph.visible = false
 		_leave_point_blank()
 
 ## An Issen answering the burst: the attack behind it never comes, she is open as after a sweep, and that attack is
@@ -221,7 +211,6 @@ func _cut_burst() -> void:
 	if _burst_cut:
 		return
 	_burst_cut = true
-	telegraph.visible = false
 	if auto_attack:
 		_next = maxi(_next - 1, 0)
 	if state == State.BURST:
@@ -349,8 +338,6 @@ func _start_sweep(warn_ticks: float) -> void:
 	_ticks = 0.0
 	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_ticks)
 	arc.auto_step = false
-	if _sweeping_back:
-		presence.mark_return(arc, tuning.low_arc)
 
 ## Her entry: she speaks, and one arrow flies at Kane, stops short of Kane's face and hangs. She waits with it, then fights.
 func begin() -> void:
@@ -362,7 +349,6 @@ func begin() -> void:
 	_face_player()
 	_entry_arrow = AshGardenArrow.spawn(get_parent(), tuning.arrow, _nock(0.0), _aim, _player, self)
 	_entry_arrow.slipped = true  # a picture of her power: it never harms
-	(_entry_arrow.get_node("Lane") as Node3D).hide()
 	arrows.append(_entry_arrow)
 
 ## True while the entry plays out.
@@ -423,7 +409,6 @@ func clear_volley() -> void:
 		if is_instance_valid(arrow):
 			arrow.clear()
 	arrows.clear()
-	_clear_previews()
 	_lanes.clear()
 
 ## Listeners of attack_finished may order the next attack, so her state is settled before it is emitted. A gate or the
@@ -435,9 +420,7 @@ func _end_attack() -> void:
 		state = State.IDLE
 		_ticks = 0.0
 	_rest = 0.0
-	_clear_previews()
 	_land()
-	telegraph.visible = false
 	if finished != &"":
 		attack_finished.emit(finished)
 
@@ -630,12 +613,7 @@ func _windup() -> void:
 			if not is_instance_valid(arc):
 				_end_attack()
 				return
-			var cue := arc.seconds_to_strike() <= tuning.cue_seconds
-			telegraph.visible = true
-			telegraph.set_progress(arc.age_ticks / maxf(arc.warn_ticks, 1.0), cue)
 			if arc.phase != AshGardenLowArc.Phase.WARN:
-				telegraph.set_strike()
-				presence.clear_return_mark(arc)
 				if _returning and not _sweeping_back and _player_position() != null:
 					_sweeping_back = true
 					_spent_arc = arc
@@ -646,12 +624,9 @@ func _windup() -> void:
 					_enter(State.RECOVERY)
 		&"held_arrows":
 			_pose = &"draw"
-			telegraph.visible = true
-			telegraph.set_progress(_ticks / tuning.volley_draw_ticks, false)
 			if AshGardenClock.reached(_ticks, tuning.volley_draw_ticks):
 				for i in _lanes.size():
 					_loose(i).hold(tuning.arrow.hang_ticks + tuning.volley_release_interval_ticks * i)
-				_clear_previews()
 				_enter(State.RECOVERY)
 		&"still_zone":
 			_pose = &"cast"
@@ -668,7 +643,6 @@ func _firing() -> void:
 		_loose(_shots)
 		_shots += 1
 	if _shots >= _lanes.size():
-		_clear_previews()
 		_enter(State.RECOVERY)
 
 func _recovery() -> void:
@@ -682,8 +656,6 @@ func _recovery() -> void:
 	else:
 		length = tuning.volley_recovery_ticks if attack == &"held_arrows" else tuning.zone_recovery_ticks
 		_pose = &"loose" if _ticks < SWING_TICKS else &"recover"
-	if _ticks >= SWING_TICKS:
-		telegraph.visible = false
 	if AshGardenClock.reached(_ticks, length):
 		_end_attack()
 
@@ -724,24 +696,9 @@ func _land() -> void:
 func _nock(aside: float) -> Vector3:
 	return global_position + _aim * tuning.hang_offset_m + _aim.cross(Vector3.UP) * aside + Vector3.UP * tuning.arrow.height_m
 
-## Draws the lane now and shoots along exactly it later.
+## Lock the origin and heading until the arrow launches.
 func _add_lane(from: Vector3, dir: Vector3) -> void:
 	_lanes.append([from, dir])
-	var look := AshGardenShape.LOOK
-	var preview := AshGardenShape.lane(tuning.arrow.range_m, tuning.arrow.hit_radius_m,
-		AshGardenShape.material(Color(look.damage, look.lane_alpha * 0.6), 1))
-	preview.name = "LanePreview"
-	preview.add_to_group(PREVIEW_GROUP)
-	get_parent().add_child(preview)
-	preview.global_position = Vector3(from.x, global_position.y + 0.025, from.z)
-	preview.rotation.y = AshGardenShape.yaw_of(dir)
-	_previews.append(preview)
-
-func _clear_previews() -> void:
-	for preview in _previews:
-		if is_instance_valid(preview):
-			preview.queue_free()
-	_previews.clear()
 
 func _loose(index: int) -> AshGardenArrow:
 	var lane: Array = _lanes[index]
@@ -820,7 +777,6 @@ func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
 		elif attack == &"low_arc" and state == State.WINDUP:
 			if is_instance_valid(arc):
 				arc.cancel()
-			telegraph.visible = false
 			_enter(State.RECOVERY)
 		elif kind == "deflect":
 			clear_volley()

@@ -1,5 +1,5 @@
 extends "res://game/campaign/maps/varkhan.gd"
-## Retains the Varkhan scene, rush, and bell ring. Every three close attacks
+## Retains the Varkhan scene, rush, and bell sweep. Every three close attacks
 ## he pins the blade and exposes the chest after a directed slam.
 
 const SlamArc := preload("res://game/campaign/veyr/logic/slam_arc.gd")
@@ -62,8 +62,6 @@ func _begin_windup(kind: String) -> void:
 	last_was_punish = false
 	state = State.WINDUP
 	_timer = 0.0
-	telegraph = _sweep_tele
-	_update_telegraph(0.0)
 	attack_telegraphed.emit(self, _windup_len)
 
 func _attack_tag() -> String:
@@ -90,7 +88,6 @@ func _begin_active(target: Variant, dist: float, dir: Vector3) -> void:
 		return
 	state = State.ACTIVE
 	_timer = 0.0
-	_sweep_tele.set_strike()
 	_arc.strike()
 	last_attack_result = "miss"
 	if target is Vector3 and _arc.can_strike(target):
