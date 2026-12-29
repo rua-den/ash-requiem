@@ -66,9 +66,6 @@ func _make_tele(node_name: String, unblockable := false) -> Node3D:
 
 func _ready() -> void:
 	super._ready()
-	var mark: Variant = _sweep_tele.get("_mark")
-	if mark is Label3D:
-		(mark as Label3D).text = "!!"
 	_look.stagger_label.text = "BREAK"
 	_look.stagger_label.modulate = Color(1.0, 0.8, 0.2)
 	_look.stagger_label.outline_modulate = Color(0.3, 0.05, 0.0)

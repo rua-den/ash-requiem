@@ -27,14 +27,14 @@ static func controls_text() -> String:
 		return _campaign_controls_text()
 	var t := InputSettings.get_binding_text
 	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll out before the overhead ! flashes   |   %s during/after dodge = dash attack\n%s guard (tap when ! flashes = perfect guard)\nISSEN: %s when the ! flashes = True Issen   |   perfect guard then %s = Deflect Issen\nOverhead !! = unblockable: dodge or Issen it\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll as the enemy swings   |   %s during/after dodge = dash attack\n%s guard (tap just before impact for perfect guard)\nISSEN: %s just before impact for True Issen   |   perfect guard then %s = Deflect Issen\nDodge or Issen unblockable attacks such as the elite sweep\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
 
 static func _campaign_controls_text() -> String:
 	var key: Callable = AshTutorialKeys.both
 	var lines: PackedStringArray = [
 		"%s Move   ·   %s Light   ·   %s Heavy" % [key.call("move"), key.call("attack"), key.call("heavy_attack")],
 		"%s Guard   ·   %s Dodge   ·   %s Jump" % [key.call("guard"), key.call("dodge"), key.call("jump")],
-		"On !, dodge for True Issen or tap Guard, then use %s to Deflect. Dodge or Issen !!." % key.call("attack"),
+		"Just before impact, dodge for True Issen or tap Guard, then press %s to Deflect." % key.call("attack"),
 		"%s Launch   ·   %s Slam   ·   %s Absorb Souls" % [key.call("launcher"), key.call("slam"), key.call("absorb_souls")],
 		"%s Interact   ·   %s Lock Target   ·   %s Switch Target" % [AshCampaignInteract.label(), key.call("target_lock"), key.call("target_switch")],
 	]

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Tutorial step "elite": the instruction panel must not cover the screen centre, where the elite's head and its
-## "!!" telegraph cue appear above the player. Other steps keep the default top placement.
+## sweep animation appear above the player. Other steps keep the default top placement.
 ##   godot --headless --path . --script res://tests/playtest/tutorial_elite_layout_smoke.gd
 
 var _failures: Array[String] = []
