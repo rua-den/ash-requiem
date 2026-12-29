@@ -161,8 +161,8 @@ void fragment() {
 		vec2 bark = bark_metres(p, at.y);
 		detail = ground_detail(bark / 4.0, vec2(1.0, 1.0), BARK);
 		color = root_colour(bark, base, max(normal_local.y, 0.0), dot(detail, LUMA));
-		color *= vec3(0.93, 0.89, 0.88);
-		strength = 0.92;
+		color *= vec3(0.98, 0.94, 0.91);
+		strength = mix(0.74, 0.88, smoothstep(0.02, 0.09, base.g - base.b));
 		displacement = 0.032;
 	} else if (kind == 8) {
 		// The coping wraps the raised edges. Project from the side on steep faces.
@@ -216,11 +216,14 @@ void fragment() {
 				color = mix(color, base * 0.46, scrape * 0.65);
 				line *= 1.0 - max(scrape, smear) * 0.58;
 			}
+		} else if (kind == 1) {
+			color *= vec3(1.10, 1.10, 1.06);
 		} else if (kind == 2) {
 			mineral = true;
+			color *= vec3(1.10, 1.09, 1.07);
 		} else if (kind == 3) {
 			// Blue limestone forms the broad channel floor beneath its mineral lips.
-			color *= vec3(1.08, 1.09, 1.04);
+			color *= vec3(1.19, 1.20, 1.12);
 			rough = 0.78;
 		} else if (kind == 4) {
 			// Narrow setts: the shortcut and the fountain steps.
@@ -234,9 +237,9 @@ void fragment() {
 				float west = bank_canopy(p, vec2(-10.7, -99.3), 1.0, 8.8);
 				float east = bank_canopy(p, vec2(7.2, -101.6), -1.0, 7.0);
 				float overhang = max(west, east);
-				color *= mix(vec3(0.95, 0.96, 0.97), vec3(0.52, 0.63, 0.65), overhang);
+				color *= mix(vec3(1.15, 1.16, 1.12), vec3(0.63, 0.75, 0.75), overhang);
 			} else {
-				color = fountain_shallows(p, base);
+				color = fountain_shallows(p, base) * vec3(1.08, 1.10, 1.05);
 				tile = vec2(2.0, 2.0);
 				mean_rgb = WATER;
 				// Stretch the reflected wavelets along the court. Keep the darkest
