@@ -16,6 +16,7 @@ const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd"
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
 const FLOOR := preload("res://game/campaign/garden/art/garden_floor.gdshader")
 const STONE := preload("res://game/campaign/garden/art/garden_stone.gdshader")
+const GLASS := preload("res://game/campaign/garden/art/still_glass.gdshader")
 const NODE_NAME := &"GardenArt"
 
 ## Floor pattern by deck name (see garden_floor.gdshader) and which look colour it takes.
@@ -202,11 +203,9 @@ func _materials() -> Dictionary:
 	glow.vertex_color_use_as_albedo = true
 	glow.vertex_color_is_srgb = true
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var glass := StandardMaterial3D.new()
-	glass.vertex_color_use_as_albedo = true
-	glass.vertex_color_is_srgb = true
-	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var glass := ShaderMaterial.new()
+	glass.shader = GLASS
+	glass.set_shader_parameter("grain_map", grain)
 	var winch := StandardMaterial3D.new()
 	winch.vertex_color_use_as_albedo = true
 	winch.vertex_color_is_srgb = true
