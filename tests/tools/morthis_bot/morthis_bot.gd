@@ -14,7 +14,7 @@ const ZONE_RANGE_M := 9.0
 const PULL_AFTER_TICKS := 40
 const PERF_WARMUP_TICKS: int = 30
 const QUICK_COMBAT_TICKS: int = 120
-const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,render_scale,last_physics_peak_ms,last_process_peak_incl_draw_ms,draws,player_x,player_y,player_z,camera_x,camera_y,camera_z,camera_size,pipelines_total"
+const PERF_CSV_HEADER: String = "relative_s,physics_tick,group,attempt,frame_ms,viewport_gpu_ms,viewport_render_cpu_ms,render_scale,last_physics_peak_ms,last_process_peak_incl_draw_ms,draws,player_x,player_y,player_z,camera_x,camera_y,camera_z,camera_size,pipelines_total"
 
 var _combo := "JJK"
 var _priority := "nearest"
@@ -178,6 +178,8 @@ func _perf_frame() -> void:
 			and now > _perf_previous_usec:
 		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid())
 		var gpu_cell: String = "%.3f" % gpu if is_finite(gpu) and gpu > 0.0 else ""
+		var cpu := RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid())
+		var cpu_cell := "%.3f" % cpu if is_finite(cpu) and cpu > 0.0 else ""
 		var pos: Vector3 = _player.motor.global_position
 		# Godot publishes periodic peaks. These can repeat across draws and are not frame CPU timings.
 		var phys_ms: float = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
@@ -191,9 +193,9 @@ func _perf_frame() -> void:
 		var pipelines := 0
 		for monitor: int in PlaytestLogger.PIPELINE_MONITORS.values():
 			pipelines += int(Performance.get_monitor(monitor))
-		_perf_lines.append("%.6f,%d,%s,%d,%.3f,%s,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f,%s,%d" % [
+		_perf_lines.append("%.6f,%d,%s,%d,%.3f,%s,%s,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f,%s,%d" % [
 			(now - _perf_origin_usec) / 1000000.0, _tick, group, attempt, (now - _perf_previous_usec) / 1000.0,
-			gpu_cell, root.scaling_3d_scale, phys_ms, proc_ms, draws, pos.x, pos.y, pos.z, camera_fields, pipelines])
+			gpu_cell, cpu_cell, root.scaling_3d_scale, phys_ms, proc_ms, draws, pos.x, pos.y, pos.z, camera_fields, pipelines])
 	_perf_previous_usec = now
 	_perf_previous_group = group
 	_perf_previous_attempt = attempt

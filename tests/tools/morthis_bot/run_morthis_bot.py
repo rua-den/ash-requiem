@@ -134,10 +134,12 @@ def summarize_frames(path: Path) -> dict:
     for group, rows in groups.items():
         frame = [float(row["frame_ms"]) for row in rows]
         gpu = [float(row["viewport_gpu_ms"]) for row in rows if row["viewport_gpu_ms"]]
+        cpu = [float(row["viewport_render_cpu_ms"]) for row in rows if row["viewport_render_cpu_ms"]]
         scales: dict[str, int] = defaultdict(int)
         for row in rows:
             scales[row["render_scale"]] += 1
-        summary[group] = {**stats(frame), "viewport_gpu": stats(gpu), "samples_by_render_scale": dict(scales),
+        summary[group] = {**stats(frame), "viewport_gpu": stats(gpu), "viewport_render_cpu": stats(cpu),
+                          "samples_by_render_scale": dict(scales),
                           "highest_reported_physics_peak_ms": max(float(row["last_physics_peak_ms"]) for row in rows),
                           "highest_reported_process_peak_incl_draw_ms": max(
                               float(row["last_process_peak_incl_draw_ms"]) for row in rows)}
