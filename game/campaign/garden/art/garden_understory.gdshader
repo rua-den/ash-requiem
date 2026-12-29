@@ -40,9 +40,13 @@ void fragment() {
 	float channel = sin(p.x * 0.24 + broad * 3.2 + sin(p.y * 0.18) * 1.7);
 	float shallow = smoothstep(-0.69, 0.44, channel);
 	float leaves = smoothstep(0.54, 0.83, noise(p * 0.35 + 32.0)) * smoothstep(0.42, 0.75, fine);
-	vec3 bed = earth * (0.66 + 0.39 * broad + 0.20 * fine);
-	bed = mix(bed * vec3(0.72, 0.96, 1.12), hedge, shallow * 0.35);
-	bed = mix(bed, bloom, leaves * 0.42);
+	float detritus = smoothstep(0.45, 0.78, broad * 0.63 + fine * 0.37);
+	vec3 bed = earth * (0.42 + 0.86 * broad + 0.12 * fine);
+	float pool = smoothstep(0.37, 0.91, shallow - broad * 0.35);
+	float reflection = smoothstep(0.05, 0.74, noise(p * vec2(0.56, 0.21) + fine * 0.21));
+	bed = mix(bed, hedge * 0.51, detritus * 0.63);
+	bed = mix(bed * vec3(0.76, 0.98, 1.08), bed * 0.48 + vec3(0.018, 0.046, 0.054) * reflection, pool);
+	bed = mix(bed, bloom, leaves * detritus * 0.18);
 
 	ALBEDO = mix(waste, bed, step(noise(p * 0.3 + 21.0) * 0.6 + 0.2, garden));
 	ROUGHNESS = 0.97;
