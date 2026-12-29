@@ -769,8 +769,8 @@ func _material(color: Color) -> Material:
 		if color == ASH and _dressed:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
-			ashfield.set_shader_parameter("lane_color", Color("6c5548"))
-			ashfield.set_shader_parameter("shoulder_color", Color("48403e"))
+			ashfield.set_shader_parameter("lane_color", Color("685145"))
+			ashfield.set_shader_parameter("shoulder_color", Color("49413f"))
 			ashfield.set_shader_parameter("buried_stone", Color("484445"))
 			_materials[color] = ashfield
 		elif color == WATER:

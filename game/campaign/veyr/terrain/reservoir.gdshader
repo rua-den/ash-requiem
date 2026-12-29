@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://game/campaign/veyr/terrain/fractured_basalt.gdshaderinc"
+
 uniform vec3 deep_water : source_color = vec3(0.086, 0.147, 0.174);
 uniform vec3 reflected_sky : source_color = vec3(0.22, 0.31, 0.32);
 uniform vec3 lap_tint : source_color = vec3(0.32, 0.42, 0.41);
@@ -16,10 +18,11 @@ void vertex() {
 float tailwater(vec2 position, vec2 outlet, float phase) {
 	vec2 delta = position - outlet;
 	float reach = length(delta * vec2(0.48, 0.77));
-	float wave = sin(reach * 13.4 - TIME * 5.5 + sin(delta.y * 4.3 + phase) * 1.1);
-	float shred = sin(delta.x * 11.6 + delta.y * 5.1 + sin(delta.y * 8.7 - TIME * 4.8));
-	float ripple = smoothstep(0.38, 0.85, wave * 0.74 + shred * 0.28);
-	return ripple * (1.0 - smoothstep(0.20, 2.45, reach)) * smoothstep(-0.86, 0.38, delta.x);
+	float turn = atan(delta.y, delta.x + 0.001);
+	float wave = sin(reach * 16.4 + turn * 2.0 - TIME * 5.5 + sin(delta.y * 4.3 + phase) * 1.1);
+	float shred = basalt_weather(position * vec2(6.7, 4.8) + vec2(-TIME * 0.59, 0.0));
+	float ripple = smoothstep(0.52, 0.88, wave * 0.68 + shred * 0.41);
+	return ripple * (1.0 - smoothstep(0.24, 2.40, reach)) * smoothstep(-0.64, 0.31, delta.x);
 }
 
 void fragment() {
@@ -47,10 +50,14 @@ void fragment() {
 	float bank_distance = abs(abs(water.x - cross_section.x) - 0.5 * cross_section.y);
 	float near_aqueduct = smoothstep(-89.5, -87.0, water.y) * (1.0 - smoothstep(-44.0, -41.0, water.y));
 	float bank_shadow = near_aqueduct * exp(-bank_distance * (0.92 + 0.14 * bend));
-	float broken_lap = smoothstep(0.22, 0.67, stream * 0.52 + ruffle * 0.27 + drift * 0.21);
-	float wavelet = 1.0 - smoothstep(0.028, 0.18, abs(bank_distance - 0.20 - stream * 0.06));
-	float outer_lap = 1.0 - smoothstep(0.043, 0.15, abs(bank_distance - 1.16 - stream * 0.16 - ruffle * 0.07));
-	float lap = near_aqueduct * max(wavelet * broken_lap * 0.57, outer_lap * broken_lap * 0.74);
+	vec2 current = vec2(bank_distance, water.y);
+	float threads = basalt_weather(current * vec2(5.7, 1.94) + vec2(stream * 0.61, -TIME * 0.43));
+	float eddy = basalt_weather(current * vec2(2.1, 0.63) + vec2(0.0, -TIME * 0.18));
+	float washed = bank_distance + 0.29 * stream + 0.17 * ruffle + (eddy - 0.5) * 0.72;
+	float wavelet = 1.0 - smoothstep(0.023, 0.115, abs(washed - 0.42));
+	float outer_lap = 1.0 - smoothstep(0.029, 0.153, abs(washed - 0.99 - eddy * 0.44));
+	float broken_lap = smoothstep(0.31, 0.69, threads * 0.67 + eddy * 0.32);
+	float lap = near_aqueduct * max(wavelet * broken_lap, outer_lap * broken_lap * 0.71);
 
 	vec3 color = mix(deep_water * vec3(0.61, 1.07, 1.09), reflected_sky * vec3(0.75, 1.08, 1.04), 0.10 + 0.22 * ripple + 0.12 * sheen);
 	color *= (0.93 + drift * 0.065) * (1.0 - 0.48 * bank_shadow);
@@ -61,11 +68,13 @@ void fragment() {
 	float boil = max(tailwater(water, first, 1.1),
 		max(tailwater(water, second, 2.2), tailwater(water, third, 3.3)));
 	// Long broken caps converge on the downstream shoulder.
-	float entrained = smoothstep(0.70, 0.94, ruffle * 0.59 + drift * 0.24 + stream * 0.24);
-	float foam = clamp(boil * 0.85 + lap * 0.43 +
-		near_aqueduct * entrained * (0.05 + bank_shadow * 0.32), 0.0, 1.0);
-	ALBEDO = mix(mix(color, lap_tint, lap * 0.54), vec3(0.50, 0.65, 0.63), foam);
-	EMISSION = vec3(0.14, 0.19, 0.19) * foam;
+	float entrained = smoothstep(0.60, 0.83, threads * 0.55 + 0.31 * ruffle + 0.22 * eddy);
+	float foam = clamp(boil * 0.82 + lap * 0.56 +
+		near_aqueduct * entrained * exp(-bank_distance * 1.32) * 0.48, 0.0, 1.0);
+	vec3 shallow = vec3(0.059, 0.289, 0.275);
+	color = mix(color, shallow, near_aqueduct * eddy * exp(-bank_distance * 0.79));
+	ALBEDO = mix(mix(color, lap_tint, lap * 0.52), vec3(0.58, 0.75, 0.70), foam);
+	EMISSION = vec3(0.13, 0.24, 0.22) * foam;
 	ROUGHNESS = 0.39 + bank_shadow * 0.09 - ripple * 0.065;
 	SPECULAR = 0.40;
 
