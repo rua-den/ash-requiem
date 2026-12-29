@@ -1,5 +1,9 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R05 · Đã tích hợp chất liệu sàn ba khu
+
+Bản game `743a9871` đã push trực tiếp lên `main` theo yêu cầu chủ dự án. Các worktree R05 đã dọn. [Báo cáo Linux và cách tạo lại ảnh](campaign/endgame-r01/r05/README.md). Validator, 253/253 smoke, bot và QA độc lập đạt. Cả 15 góc giữ nguyên camera và vị trí nhân vật. Giữ luật ẩn cảnh báo đòn quái. Ảnh đối chiếu, HTML và ZIP ở `.agent-work/previews/r05/` trên máy chụp. Chưa khớp 100% tranh R02. Nếu tiếp tục, ưu tiên giảm lặp ở V4, chỉnh bóng nước G4 và giảm tương phản vết nứt M2.
+
 ## R04 · Sàn ba khu đã tích hợp
 
 Bản game `bf9e0962` trên `main` đã push theo yêu cầu riêng cho R04. Đã gộp và dọn các worktree. [Báo cáo và cách chụp lại 15 góc](campaign/endgame-r01/r04/README.md). Validator và 253/253 smoke đạt trên Linux, QA độc lập đã duyệt. Giữ nguyên camera và luật ẩn cảnh báo đòn quái. Các ảnh đối chiếu và bản HTML ở `.agent-work/previews/r04/` trên máy chụp. Chưa khớp hoàn toàn tranh goal, đặc biệt ở mép đá, kiến trúc và phối cảnh. Hướng tiếp theo là hoàn thiện hình khối ở bờ kênh Veyr, bậc hồ Garden và chân vách Morthis, giữ nguyên phần chơi.
