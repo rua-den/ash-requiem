@@ -7,6 +7,7 @@ const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
 const Art := preload("res://game/campaign/garden/art/garden_art.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Floor := preload("res://game/campaign/garden/art/garden_floor.gdshader")
+const GroundSheet := preload("res://game/campaign/surfaces/ground_sheet.png")
 const Glass := preload("res://game/campaign/garden/art/still_glass.gdshader")
 const BUILDS := {"map 3": [Layout, 3], "map 4": [Layout, 4], "fountain alone": [Fountain, 4]}
 
@@ -107,6 +108,9 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 			continue
 		var material := mesh.material_override as ShaderMaterial
 		_check(material != null and material.shader == Floor, label + ": floor batches use the dressed surface shader")
+		if material != null:
+			_check(material.get_shader_parameter("ground_sheet") == GroundSheet,
+				label + ": the dressed surface shader uses the shared texture atlas")
 		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		for color: Color in colors:
 			var kind := roundi(color.a * 8.0)
