@@ -1,8 +1,10 @@
 # ASH REQUIEM · tình trạng bàn giao
 
-## R04 · Đang nâng cấp sàn
+## R04 · Sàn ba khu đã tích hợp
 
-Mốc đã push trước khi sửa là `a5ba0030`. Chủ dự án yêu cầu push từng mốc của đợt này. Kiểm tra `git status -sb`, `git worktree list` và các nhánh `r04-veyr`, `r04-garden`, `r04-morthis` trước khi tiếp tục. Giữ nguyên camera, logic di chuyển, va chạm và quy tắc ẩn cảnh báo đòn địch. So sánh [15 góc chơi](campaign/endgame-r01/r04/README.md) với goal, kiểm tra bot và regression Linux. Bỏ qua Windows.
+Bản game `bf9e0962` trên `main` đã push theo yêu cầu riêng cho R04. Đã gộp và dọn các worktree. [Báo cáo và cách chụp lại 15 góc](campaign/endgame-r01/r04/README.md). Validator và 253/253 smoke đạt trên Linux, QA độc lập đã duyệt. Giữ nguyên camera và luật ẩn cảnh báo đòn quái. Các ảnh đối chiếu và bản HTML ở `.agent-work/previews/r04/` trên máy chụp. Chưa khớp hoàn toàn tranh goal, đặc biệt ở mép đá, kiến trúc và phối cảnh. Hướng tiếp theo là hoàn thiện hình khối ở bờ kênh Veyr, bậc hồ Garden và chân vách Morthis, giữ nguyên phần chơi.
+
+## Lịch sử trước R04
 
 ## R03 · Tiếp tục sau khi gián đoạn
 
