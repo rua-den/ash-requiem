@@ -134,7 +134,7 @@ func _test_telegraph() -> void:
 	var start_dist := _flat(enemy.global_position, _hero.motor.position)
 	_check(start_dist <= Tuning.thrust_start_range and start_dist > Tuning.attack_start_range + 0.8, "thrusts from longer than the grunt (%.2f m)" % start_dist)
 	_check(_director.has_token(enemy) and telegraphed == [Tuning.windup_seconds], "one token and one telegraph per attack")
-	_check(not enemy.telegraph.is_visible_in_tree() and not enemy.has_node("ThrustLane"), "windup draws no mark or ground lane")
+	_check(not enemy.telegraph.is_visible_in_tree() and not enemy.has_node("Lane"), "windup draws no mark or ground lane")
 	_check(enemy.model.body_materials.size() > 0 and enemy.model.skeleton.find_child("Spear", true, false) != null, "spear is mounted")
 	var at := enemy.global_position
 	var ticks := 0

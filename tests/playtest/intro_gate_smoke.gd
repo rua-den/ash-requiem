@@ -226,7 +226,7 @@ func _test_wave_one_coach(spatial: bool) -> void:
 					_collector_key(player, "move_down", false)
 			if coach.completed(&"dodge"):
 				break
-		_check(dodge_pressed and coach.completed(&"dodge") and dodge_row.text.contains("Strike dodged"), "dodging a resolved real telegraph passes the dodge cue")
+		_check(dodge_pressed and coach.completed(&"dodge") and dodge_row.text.contains("Strike dodged"), "dodging a resolved attack passes the lesson")
 		if spatial:
 			_check(grunt.last_attack_result == "miss" and outcomes.is_empty(), "a roll completely outside the warning counts without a hit receipt")
 		else:

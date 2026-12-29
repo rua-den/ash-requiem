@@ -228,7 +228,7 @@ func show_step(index: int, total: int, step: Dictionary) -> void:
 	hide_hint()
 	_render()
 
-## The target stands at the top of the screen centre, above the player. A step that needs its head and telegraph
+## The target stands at the top of the screen centre, above the player. A step that needs its stance and weapon
 ## cue visible ("clear_centre") moves the instruction panel to the right edge, below the F1 label, instead.
 func _place_top_panel(clear_centre: bool) -> void:
 	for wrapped in [text_label, note_label]:

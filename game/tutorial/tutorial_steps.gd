@@ -23,7 +23,7 @@ extends RefCounted
 ##   hint      shown after about 8 s without progress
 ##   prompt2   replaces `text` once the dummy has been killed (absorb step)
 ##   optional  true: can be skipped without missing a core mechanic
-##   clear_centre  true: the instruction panel sits at the right edge so the target's head and telegraph cue stay visible
+##   clear_centre  true: the instruction panel sits at the right edge so the target's stance and weapon stay visible
 ##   needs     "two_weapons": the step is skipped automatically when the loadout has one weapon
 
 const STEPS: Array[Dictionary] = [
@@ -99,12 +99,12 @@ const STEPS: Array[Dictionary] = [
 	},
 	{
 		"id": "dodge", "title": "DODGE AN ATTACK",
-		"text": "Watch the grunt wind up. Judge its reach and roll before the overhead ! flashes.",
+		"text": "Watch the grunt raise its weapon. Roll as the swing comes down.",
 		"note": "Read the attacker's stance and facing to judge where the attack will land.",
 		"see": "You rolled through its attack and took no damage. A well-timed dodge makes you untouchable.",
 		"keys": ["dodge"], "setup": "attacker", "done": {"on": "damaged", "outcomes": ["dodge"]},
-		"fail": {"hit": "It hit you. Nothing is lost here. Dodge a little later, just before the overhead ! flashes. The grunt starts over."},
-		"hint": "Watch the grunt raise its weapon. Press {dodge} before the overhead ! flashes.",
+		"fail": {"hit": "It hit you. Dodge a little later, just before the swing reaches you. The grunt starts over."},
+		"hint": "Watch the grunt raise its weapon. Press {dodge} as it swings down.",
 	},
 	{
 		"id": "guard", "title": "GUARD",
@@ -117,27 +117,27 @@ const STEPS: Array[Dictionary] = [
 	},
 	{
 		"id": "perfect", "title": "PERFECT GUARD",
-		"text": "Guard again, but this time with timing. Tap guard at the very last moment, when the ! flashes.",
+		"text": "Watch the grunt's weapon. Tap guard just before the swing reaches you.",
 		"note": "A perfect guard is a block tapped at the right instant. Do not hold the button early.",
-		"see": "The ! flashed, your block rang out and the grunt reeled. That was a perfect guard.",
+		"see": "Your block rang out and the grunt reeled. That was a perfect guard.",
 		"keys": ["guard"], "setup": "attacker", "done": {"on": "damaged", "outcomes": ["perfect_guard"]},
 		"fail": {
-			"guard": "You blocked, but too early, so it was an ordinary guard. Do not hold the button: tap it when the ! flashes.",
-			"hit": "You were hit. Wait for the ! to flash, then tap guard once. The grunt starts over.",
+			"guard": "That was an ordinary block. Let the weapon come down and tap guard just before it hits.",
+			"hit": "You were hit. Watch the weapon come down and tap guard just before impact. The grunt starts over.",
 		},
-		"hint": "Do not hold {guard}. Wait for the ! to flash, then tap {guard} once.",
+		"hint": "Tap {guard} once, just before the weapon hits.",
 	},
 	{
 		"id": "issen", "title": "ISSEN",
-		"text": "Stand close to the grunt. When the ! flashes, press dodge instead of guard. Instead of rolling away you cut straight through it.",
+		"text": "Stand close to the grunt. Press dodge just before its swing lands to cut through it.",
 		"note": "Issen means one cut: a counter that needs the same perfect timing as a perfect guard.",
 		"see": "You flashed through it, time slowed for a moment and the grunt took a heavy hit. That was an Issen.",
 		"keys": ["dodge"], "setup": "attacker", "done": {"on": "issen", "kinds": ["true"]},
 		"fail": {
-			"dodge": "You dodged, but too early for an Issen. Wait for the ! to flash and press dodge once, exactly then.",
-			"hit": "You were hit. Press dodge once, when the ! flashes. The grunt starts over.",
+			"dodge": "You dodged early. For Issen, wait until the weapon is about to hit before pressing dodge.",
+			"hit": "You were hit. Press dodge just before the weapon hits. The grunt starts over.",
 		},
-		"hint": "Stay close. Wait for the ! to flash, then press {dodge} once.",
+		"hint": "Stay close. Press {dodge} just before the weapon hits.",
 	},
 	{
 		"id": "deflect", "title": "DEFLECT",
@@ -147,24 +147,24 @@ const STEPS: Array[Dictionary] = [
 		"keys": ["guard", "then", "attack"], "setup": "attacker", "done": {"on": "issen", "kinds": ["deflect", "counter"]},
 		"fail": {
 			"perfect_guard": ["Good perfect guard. This time press attack the instant it lands. The grunt starts over.", 36],
-			"guard": "That was an ordinary block. Tap guard when the ! flashes, then press attack.",
-			"hit": "You were hit. Tap guard when the ! flashes, then press attack. The grunt starts over.",
+			"guard": "That was an ordinary block. Tap guard just before the swing lands, then press attack.",
+			"hit": "You were hit. Tap guard just before the swing lands, then press attack. The grunt starts over.",
 		},
-		"hint": "Tap {guard} when the ! flashes. As soon as it blocks, press {attack}.",
+		"hint": "Tap {guard} just before the swing lands. As soon as you block, press {attack}.",
 	},
 	{
 		"id": "chain", "title": "CHAIN ISSEN",
-		"text": "Two grunts now. Issen one when its ! flashes, then the other one right after.",
-		"note": "Each Issen needs a separate ! flash. Keep it up and the damage grows with every link.",
+		"text": "Two grunts now. Issen the first just before its swing hits, then time the second Issen to the other grunt's swing.",
+		"note": "Each Issen needs its own incoming attack. The damage grows with every link.",
 		"see": "Two Issens in a row, and the second hit harder. That is a chain.",
 		"keys": ["dodge", "then", "dodge"], "setup": "two_attackers", "done": {"on": "issen_chain"}, "optional": true,
-		"fail": {"hit": "You were hit. Press dodge at each grunt's ! flash. The grunts start over."},
-		"hint": "Press {dodge} at the first grunt's ! flash, then at the second one's. This step is optional: you can skip it.",
+		"fail": {"hit": "You were hit. Press dodge just before each grunt's swing hits. The grunts start over."},
+		"hint": "Press {dodge} just before each swing hits. You can skip this step.",
 	},
 	{
 		"id": "elite", "title": "BREAK AN ELITE",
 		"text": "An elite is a tougher enemy with a posture bar under its health bar. Attack it and block its hits until the bar is full.",
-		"note": "Posture is its balance: hits, perfect guards and Issen fill it, and a full bar breaks it. A red double mark means that attack cannot be blocked: dodge it.",
+		"note": "Posture is its balance: hits, perfect guards and Issen fill it, and a full bar breaks it. Dodge the elite's wide spinning sweep. It breaks through guard.",
 		"see": "Its posture broke and it is stunned. For a moment it takes double damage.",
 		"keys": ["attack", "or", "guard", "or", "dodge"], "setup": "elite", "done": {"on": "broken"}, "clear_centre": true,
 		"hint": "Keep hitting with {attack}. Perfect guards and Issen fill the bar faster.",

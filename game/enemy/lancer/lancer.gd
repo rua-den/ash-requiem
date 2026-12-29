@@ -29,8 +29,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
-
-
 	receiver.max_health = _t().max_health
 	receiver.reset_health()
 
@@ -49,7 +47,6 @@ func _clear_attack() -> void:
 	_lane_dir = Vector3.FORWARD
 	_hit_done = false
 	_retreat_left = 0.0
-
 
 ## Every interruption (hit, stagger, launch, grapple, death, park, timeout) comes through here and frees the token.
 func _end_attack() -> void:
@@ -197,7 +194,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				move = _locomotion(delta, dir, dist) * speed_mult
 		State.WINDUP:
-			# Dashed off screen: drop the thrust and the turn, but never once the cue has lit.
+			# Dashed off screen: drop the thrust and the turn, but never once the timing window opens.
 			if _windup_len - _timer > tuning.cue_seconds and not _on_screen():
 				_end_attack()
 				state = State.CIRCLE
@@ -208,9 +205,6 @@ func _physics_process(delta: float) -> void:
 			_timer += delta
 			if not _locked and _windup_len - _timer <= _t().lock_seconds:
 				_lock_heading(dir)
-			_update_telegraph(_timer / _windup_len)
-
-
 			if _timer >= _windup_len:
 				_begin_thrust(target)
 		State.ACTIVE:
@@ -304,8 +298,6 @@ func _begin_windup(dir: Vector3) -> void:
 	attacks_started += 1
 	if dir.length_squared() > 0.0001:
 		rotation.y = atan2(-dir.x, -dir.z)
-	_update_telegraph(0.0)
-
 	attack_telegraphed.emit(self, _windup_len)
 
 func _lock_heading(dir: Vector3) -> void:
@@ -320,8 +312,6 @@ func _begin_thrust(target: Variant) -> void:
 	_hit_done = false
 	first_attack_forced = false
 	last_attack_result = "miss"
-	telegraph.set_strike()
-
 	_tick_thrust(target)
 
 ## One blow per thrust: the first active tick on which the lane holds the player. A dodge that only just clears the
