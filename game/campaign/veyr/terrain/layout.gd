@@ -8,6 +8,7 @@ const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd"
 const ViewCover := preload("res://game/camera/view_cover.gd")
 const ASHFIELD_GROUND := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
 const RETAINING_STONE := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
+const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
 const STONEWORK := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const AQUEDUCT_STONE := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
 const RITUAL_INLAY := preload("res://game/campaign/veyr/terrain/ritual_inlay.gdshader")
@@ -769,6 +770,7 @@ func _material(color: Color) -> Material:
 		if color == ASH and _dressed:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
+			ashfield.set_shader_parameter("ground_sheet", GROUND_SHEET)
 			ashfield.set_shader_parameter("lane_color", Color("685145"))
 			ashfield.set_shader_parameter("shoulder_color", Color("49413f"))
 			ashfield.set_shader_parameter("buried_stone", Color("484445"))
@@ -781,6 +783,7 @@ func _material(color: Color) -> Material:
 		elif color in [ROCK, CANAL, WEIR, COURT, FOUNDRY, BANNER, WALL]:
 			var stone := ShaderMaterial.new()
 			stone.shader = AQUEDUCT_STONE if color == CANAL else STONEWORK
+			stone.set_shader_parameter("ground_sheet", GROUND_SHEET)
 			stone.set_shader_parameter("stone_color", color)
 			stone.set_shader_parameter("deposit_color", STONE_DEPOSITS.get(color, Color("3c3841")))
 			if _dressed and color in [COURT, WEIR, ROCK, FOUNDRY, BANNER]:

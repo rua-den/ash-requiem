@@ -1,5 +1,6 @@
 extends SmokeBase
 const Layout := preload("res://game/campaign/veyr/terrain/layout.gd")
+const GroundSheet := preload("res://game/campaign/surfaces/ground_sheet.png")
 const Ground := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshader")
 const WetBasalt := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
 const WEATHERED_WORKS := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
@@ -16,8 +17,10 @@ func _run() -> void:
 	var gate_deck := dressed.get_node("Geometry/GateApproach").get_child(0) as MeshInstance3D
 	var ruins := dressed.get_node("Geometry/AshFieldRuins") as Node3D
 	for surface: MeshInstance3D in [deck, gate_deck]:
-		_check(surface.material_override is ShaderMaterial and (surface.material_override as ShaderMaterial).shader == Ground,
-			"dressed Ash Field and Gate Approach share the local worn ash material")
+		var material := surface.material_override as ShaderMaterial
+		_check(material != null and material.shader == Ground
+			and material.get_shader_parameter("ground_sheet") == GroundSheet,
+			"dressed Ash Field and Gate Approach bind the ground sheet to the worn ash material")
 	var canal := dressed.get_node("Geometry/Aqueduct").get_child(0) as MeshInstance3D
 	_check(canal.material_override is ShaderMaterial and (canal.material_override as ShaderMaterial).shader == WetBasalt,
 		"the canal has the dedicated wet basalt finish")
