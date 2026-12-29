@@ -1,5 +1,11 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R03 · Tiếp tục sau khi gián đoạn
+
+- Đang làm trên `main` cục bộ. Đã nhập bản sàn `80ad5115` và bộ đếm render của bot `cb7c7724`. Chủ dự án yêu cầu bỏ qua Windows, tập trung hình ảnh, bỏ cảnh báo và vùng vẽ đòn của mọi quái và boss. Giữ camera, hitbox, sát thương, hoạt ảnh và đạn thật. Không push.
+- Nếu phiên dừng giữa chừng, kiểm tra `git status -sb`, `git worktree list`, log từng nhánh và thay đổi chưa commit trước khi sửa. Các worktree đang làm là `hide-enemies` (địch, UI và tutorial), `hide-campaign` (Veyr, Garden, Morthis), `hide-late` (các chương sau). Chỉ tích hợp phần chưa có trong main. Giữ các file đang sửa.
+- Godot 4.8 trên Cloud có thể nạp qua `source .agent-work/env` nếu còn máy cũ. Kiểm tra tiến trình và log trước khi chạy lại. Validator, regression đủ 253 bài và bot/render cần được xác nhận trên bản tích hợp. Không cộng dồn các lần chạy. Các số FPS và chỉ thị không merge bên dưới thuộc bàn giao cũ.
+
 ## R03 Windows to Cloud
 
 Start with [CLOUD_HANDOFF.md](campaign/endgame-r01/r03/CLOUD_HANDOFF.md). Visual HOLD. No merge to main.
