@@ -125,7 +125,7 @@ func start() -> void:
 	if run.chapter_complete:
 		_begin_outro()
 	elif _stage == 2:
-		_arena.hud.flash("BELLFOUNDRY  /  DODGE THE RUSH AND RING", 3.0)
+		_arena.hud.flash("BELLFOUNDRY  /  DODGE THE RUSH AND SWEEP", 3.0)
 	else:
 		_arena.hud.flash("VEYR  /  FOLLOW THE ASHEN FOOTPRINTS" if _checkpoint == "CP0" else "VEYR  /  " + _checkpoint_name(), 2.0)
 
