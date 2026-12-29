@@ -315,8 +315,10 @@ func _pier(head: Vector3, footprint: Vector3) -> void:
 func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: String) -> void:
 	var rows: Array[PackedVector3Array] = []
 	var shelf: Array[PackedVector3Array] = []
+	var coping: Array[PackedVector3Array] = []
 	var steps: int = maxi(1, ceili(start.distance_to(finish) / 0.36))
-	var wet: bool = room.begins_with("Channel") or room.begins_with("Shell") or room in ["FountainCourt", "Pool08c", "Gate07g"]
+	var mineral: bool = room.begins_with("Channel") or room.begins_with("Shell") or room == "Pool08c"
+	var wet: bool = mineral or room in ["FountainCourt", "Gate07g"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2(start.x, start.z))
 	for index: int in range(steps + 1):
@@ -324,6 +326,14 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 		var wave: float = 0.52 + sin(at.z * 1.99 + at.x * 1.27) * 0.28 + sin(at.z * 4.23 - at.x) * 0.20
 		var lobe: float = 0.50 + sin(at.z * 1.1 - side * 0.52) * 0.31 + sin(at.z * 2.51 + at.x) * 0.19
 		var out := Vector3.RIGHT * side
+		if mineral:
+			var crest: Vector3 = at + out * (0.04 + lobe * 0.22)
+			coping.append(PackedVector3Array([
+				crest - out * (0.17 + 0.17 * wave) + Vector3.UP * (0.036 + wave * 0.018),
+				crest - out * 0.06 + Vector3.UP * 0.075,
+				crest + out * (0.19 + lobe * 0.42) - Vector3.UP * 0.048,
+				crest + out * (0.22 + lobe * 0.43) - Vector3.UP * (0.18 + wave * 0.12),
+			]))
 		rows.append(PackedVector3Array([
 			at - out * (0.42 + wave * 0.34) + Vector3.UP * 0.011,
 			at - out * 0.20 + Vector3.UP * (0.024 + wave * 0.028),
@@ -333,17 +343,18 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 		if wet:
 			shelf.append(PackedVector3Array([
 				at + out * 0.06 + Vector3.DOWN * 0.81,
-				at + out * (0.35 + lobe * 0.38) + Vector3.DOWN * (0.85 + wave * 0.07),
-				at + out * (0.59 + lobe * 0.68) + Vector3.DOWN * (0.82 + wave * 0.06),
-				at + out * (0.65 + lobe * 0.72) + Vector3.DOWN * (1.05 + wave * 0.16),
+				at + out * (0.38 + lobe * 0.52) + Vector3.DOWN * (0.85 + wave * 0.07),
+				at + out * (0.62 + lobe * 0.86) + Vector3.DOWN * (0.82 + wave * 0.06),
+				at + out * (0.68 + lobe * 0.90) + Vector3.DOWN * (1.05 + wave * 0.16),
 			]))
 		if index < steps:
 			var edge_y: float = 0.05 + wave * 0.026
-			var cluster: float = smoothstep(0.19, 0.86, 0.51 + 0.49 * sin(at.z * 2.21 + at.x * 0.93))
-			if cluster > 0.60 and index % 2 == 0:
+			var cluster: float = smoothstep(0.15, 0.86, 0.51 + 0.33 * sin(at.z * 2.21 + at.x * 0.93)
+				+ 0.16 * sin(at.z * 0.92 - at.x * 1.35))
+			if cluster > 0.54 and index % 2 == 0:
 				var crest: Vector3 = at + Vector3.UP * edge_y - out * rng.randf_range(0.28, 0.72)
 				if _floor_near(crest):
-					_art.batch.clump(&"foliage", crest, Vector3(0.29 + cluster * 0.31, 0.060, 0.33),
+					_art.batch.clump(&"foliage", crest, Vector3(0.31 + cluster * 0.41, 0.050, 0.41),
 						_look.moss.lerp(_look.hedge, rng.randf()), rng)
 			for leaf: int in roundi(4.0 + cluster * 24.0):
 				var distance: float = pow(rng.randf(), 2.2) * (0.68 + 1.58 * cluster)
@@ -353,15 +364,17 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 					continue
 				var tint: Color = _look.moss.lerp(_look.hedge, rng.randf())
 				var length: float = rng.randf_range(0.11, 0.26)
-				if rng.randf() < 0.14 + cluster * 0.48:
+				if rng.randf() < 0.13 + cluster * 0.30:
 					tint = _look.wine.lerp(_look.petal, rng.randf_range(0.31, 1.0))
 					length *= 0.76
 				_art.batch.leaf(&"foliage", spot, Vector3.UP,
 					Vector3.FORWARD.rotated(Vector3.UP, rng.randf_range(0.0, TAU)), length, tint)
 	var edge_tint: Color = _look.colonnade.lerp(_look.moss, 0.76) if root else _look.coping.lerp(_look.moss, 0.72)
 	_skin(&"floor", rows, Vector3.UP, Color(edge_tint, ROOT_SURFACE if root else 1.0))
+	if mineral:
+		_skin(&"floor", coping, Vector3.UP, Color(_look.coping.lerp(Color("d9cca7"), 0.61), 1.0))
 	if wet:
-		_skin(&"floor", shelf, Vector3.UP, _look.coping.lerp(_look.channel, 0.33))
+		_skin(&"floor", shelf, Vector3.UP, _look.coping.lerp(_look.channel, 0.24))
 
 
 ## Curving, continuous bands follow the true slab edge, with the relief below the walking surface.
