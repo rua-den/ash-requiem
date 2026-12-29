@@ -595,18 +595,26 @@ func _fractured_rim(a: Vector3, b: Vector3, side: float, color: Color) -> void:
 	var wet: bool = color == CANAL
 	var crown: Color = Color("4d585b") if wet else Color("655b59")
 	var cliff: Color = Color("323a42") if wet else Color("403940")
-	var count: int = maxi(1, roundi(along.length() / (0.85 if wet else 1.04)))
+	if color == WEIR:
+		crown = Color("75594f")
+	var count: int = maxi(1, roundi(along.length() / (0.93 if wet else 1.12)))
+	var joint: float = 0.0
 	for i: int in count:
-		var lead: Vector3 = a.lerp(b, (i + 0.014) / count)
-		var tail: Vector3 = a.lerp(b, (i + 0.986) / count)
-		var high: float = _rim_rng.randf_range(0.18, 0.64) + (0.12 if i % 6 == 0 else 0.0)
-		var chip: float = _rim_rng.randf_range(0.12, 0.42)
-		var spur: float = _rim_rng.randf_range(0.41, 0.93)
+		var next_joint: float = 1.0 if i + 1 == count else (i + 1.0 + _rim_rng.randf_range(-0.32, 0.32)) / count
+		var gap: float = _rim_rng.randf_range(0.008, 0.032) / count
+		var lead: Vector3 = a.lerp(b, joint + gap)
+		var tail: Vector3 = a.lerp(b, next_joint - gap)
+		joint = next_joint
+		var crest: float = _rim_rng.randf()
+		var high: float = lerpf(0.02, 0.47, crest) if wet else lerpf(0.09, 0.70, crest)
+		var chip: float = _rim_rng.randf_range(0.06, 0.53)
+		var spur: float = _rim_rng.randf_range(0.35, 1.28)
+		var intrusion: float = _rim_rng.randf_range(0.08, 0.33)
 		var block := PackedVector3Array([
-			lead - normal * 0.12 + Vector3.UP * high,
+			lead - normal * intrusion + Vector3.UP * high,
 			lead + normal * chip + Vector3.UP * high * 0.84,
 			tail + normal * chip * 0.71 + Vector3.UP * high * _rim_rng.randf_range(0.41, 1.02),
-			tail - normal * 0.12 + Vector3.UP * high * 0.76,
+			tail - normal * intrusion * 0.71 + Vector3.UP * high * 0.76,
 		])
 		var foot := PackedVector3Array([
 			lead - normal * 0.10 - Vector3.UP * 0.68,
@@ -620,11 +628,17 @@ func _fractured_rim(a: Vector3, b: Vector3, side: float, color: Color) -> void:
 		block.append_array(foot)
 		var shade: Color = cliff.lerp(crown, _rim_rng.randf_range(0.45, 0.94))
 		_broken_rims.prism(&"base", block, shade)
-		if i % 2 == 0:
+		if crest < 0.63:
 			var reach: float = _rim_rng.randf_range(0.40, 0.94)
 			var drop: float = _rim_rng.randf_range(0.65, 1.62) if not wet else _rim_rng.randf_range(0.41, 1.03)
 			var at: Vector3 = (lead + tail) * 0.5 + normal * (spur * 0.62) - Vector3.UP * (drop + 0.32)
-			_broken_rims.clump(&"base", at, Vector3(reach, drop, 0.57), cliff, _rim_rng)
+			_broken_rims.clump(&"base", at, Vector3(reach, drop, lead.distance_to(tail) * 0.62), cliff, _rim_rng)
+		if crest > 0.49:
+			# Shards at the inner base disappear into the worn shoulder.
+			var at: Vector3 = (lead + tail) * 0.5 - normal * _rim_rng.randf_range(0.25, 0.58)
+			var spread: float = _rim_rng.randf_range(0.18, 0.41)
+			_broken_rims.clump(&"base", at - Vector3.UP * 0.02,
+				Vector3(spread, 0.13, spread * 0.76), shade, _rim_rng)
 
 
 func _commit_rims() -> void:
@@ -673,6 +687,10 @@ func _prism(label: String, start_x: float, finish_x: float, start: Vector3, fini
 			Vector4i(1, 2, 6, 5), Vector4i(2, 3, 7, 6), Vector4i(3, 0, 4, 7)]:
 		surface.set_smooth_group(-1)
 		for index: int in [face.x, face.y, face.z, face.x, face.z, face.w]:
+			var half_width: float = 0.5 * (start.x if index % 4 < 2 else finish.x)
+			var side: float = -1.0 if index % 4 in [0, 3] else 1.0
+			# Lateral metres and half width follow the deck through its bends.
+			surface.set_uv(Vector2(side * half_width, half_width))
 			surface.add_vertex(vertices[index])
 	surface.generate_normals()
 	var shape := ConvexPolygonShape3D.new()
@@ -751,9 +769,9 @@ func _material(color: Color) -> Material:
 		if color == ASH and _dressed:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
-			ashfield.set_shader_parameter("lane_color", Color("5a514a"))
-			ashfield.set_shader_parameter("shoulder_color", Color("454149"))
-			ashfield.set_shader_parameter("buried_stone", Color("605b5a"))
+			ashfield.set_shader_parameter("lane_color", Color("6c5548"))
+			ashfield.set_shader_parameter("shoulder_color", Color("48403e"))
+			ashfield.set_shader_parameter("buried_stone", Color("484445"))
 			_materials[color] = ashfield
 		elif color == WATER:
 			var water := ShaderMaterial.new()
@@ -767,6 +785,8 @@ func _material(color: Color) -> Material:
 			stone.set_shader_parameter("deposit_color", STONE_DEPOSITS.get(color, Color("3c3841")))
 			if _dressed and color in [COURT, WEIR, ROCK, FOUNDRY, BANNER]:
 				stone.set_shader_parameter("weathered_deck", true)
+				stone.set_shader_parameter("weir_deck", color == WEIR)
+				stone.set_shader_parameter("oxidized_soil", color == BANNER)
 				stone.set_shader_parameter("exposed_rock", 0.71 if color == WEIR or color == ROCK else 0.24)
 				stone.set_shader_parameter("iron_oxide", 0.38 if color == WEIR else 0.17)
 			_materials[color] = stone

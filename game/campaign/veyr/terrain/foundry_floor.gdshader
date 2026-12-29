@@ -6,57 +6,54 @@ render_mode diffuse_burley;
 uniform float hammer_center_x = 0.0;
 varying vec2 metres;
 
-float hash_cell(vec2 at) {
-	return fract(sin(dot(at, vec2(43.17, 117.93))) * 43571.31);
-}
-
-float weather(vec2 at) {
-	vec2 cell = floor(at);
-	vec2 t = smoothstep(0.0, 1.0, fract(at));
-	return mix(mix(hash_cell(cell), hash_cell(cell + vec2(1.0, 0.0)), t.x),
-		mix(hash_cell(cell + vec2(0.0, 1.0)), hash_cell(cell + vec2(1.0, 1.0)), t.x), t.y);
-}
-
 void vertex() {
 	metres = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
 void fragment() {
-	float across = abs(metres.x);
-	float shop = smoothstep(-30.0, -25.0, metres.y);
-	float worn = weather(metres * 0.64) * 0.75 + weather(metres * 3.3) * 0.25;
-	float grain = hash_cell(floor(metres * 29.0));
+	vec2 p = basalt_strata(metres);
+	float tumble = basalt_weather(p * vec2(0.44, 0.68));
+	float cinder = basalt_weather(p * vec2(2.55, 3.88));
+	float grain = basalt_weather(p * vec2(15.3, 18.7));
+	float edge = UV.y - abs(UV.x);
+	float shoulder = 1.0 - smoothstep(0.21, 1.79, edge + (cinder - 0.5) * 0.48);
+	vec2 plate = basalt_fracture((p + vec2(cinder, tumble) * 0.39) * vec2(0.63, 0.79));
+	vec2 fissure = basalt_chips(plate);
+	vec3 chips = basalt_gravel(p * vec2(5.1, 6.9));
 
-	vec3 stone = mix(vec3(0.133, 0.103, 0.084), vec3(0.253, 0.188, 0.149), worn);
-	float workbay = shop * smoothstep(4.6, 6.3, across + (worn - 0.5) * 1.2);
-	vec3 apron = mix(vec3(0.057, 0.062, 0.075), vec3(0.159, 0.138, 0.118), worn);
-	stone = mix(stone, apron, workbay * 0.92);
+	// Burnished slag and iron-rich fines collect in streaks around the apron.
+	float plume = basalt_weather(vec2(p.x * 2.8, p.y * 0.64) + vec2(tumble * 0.73, 0.0));
+	float soot = smoothstep(0.35, 0.71, plume * 0.47 + tumble * 0.27 + plate.y * 0.11 + shoulder * 0.36);
+	float glaze = smoothstep(0.32, 0.72, cinder * 0.47 + plume * 0.34 + grain * 0.19);
+	vec3 earth = mix(vec3(0.305, 0.259, 0.234), vec3(0.434, 0.353, 0.307), glaze);
+	vec3 clinker = mix(vec3(0.148, 0.139, 0.151), vec3(0.315, 0.261, 0.237), plate.y);
+	vec3 color = mix(earth, clinker, 0.21 + 0.64 * soot);
+	float open_seam = fissure.x * (0.14 + 0.86 * smoothstep(0.31, 0.76, cinder * 0.57 + plume * 0.43));
+	color *= 0.87 + 0.12 * cinder + 0.13 * grain - 0.41 * open_seam + fissure.y * 0.19;
+	color = mix(color, mix(clinker * 0.54, earth * 1.28, chips.y), chips.x * (0.36 + 0.54 * soot));
 
-	// Interrupted drag marks curl from the casting bench to the nearest cover.
-	float run = clamp((metres.y + 2.8) / 7.8, 0.0, 1.0);
-	float trail_x = mix(-2.0, -7.75, run * run);
-	float offset = abs(metres.x - trail_x);
-	float track = max(1.0 - smoothstep(0.034, 0.13, abs(offset - 0.26)),
-		(1.0 - smoothstep(0.22, 0.70, offset)) * 0.43);
-	float traced = smoothstep(-3.3, -1.9, metres.y) * (1.0 - smoothstep(4.4, 5.6, metres.y));
-	stone = mix(stone, vec3(0.12, 0.076, 0.052), traced * track * (0.29 + 0.6 * worn));
-	float oxide = weather(metres * vec2(3.29, 4.63) + vec2(worn, 0.0));
-	vec2 warped = metres + vec2(oxide, worn) * 0.16;
-	vec2 plate = basalt_fracture(vec2(dot(warped, vec2(0.54, 0.25)),
-		dot(warped, vec2(-0.21, 0.71))));
-	vec2 fractures = basalt_chips(plate);
-	float slag = smoothstep(0.37, 0.71, worn * 0.67 + oxide * 0.33);
-	stone *= 0.77 + 0.24 * oxide + 0.23 * plate.y - 0.35 * fractures.x + 0.21 * fractures.y;
-	stone = mix(stone, vec3(0.033, 0.030, 0.034), slag * 0.26);
-	float rim = abs(length((metres - vec2(3.0, -10.0)) * vec2(1.1, 0.49)) - 5.8);
-	float arc = (1.0 - smoothstep(0.035, 0.10, abs(rim - 0.17))) * smoothstep(0.2, 0.58, worn);
-	stone *= 1.0 - arc * 0.23;
+	// The cast was dragged out in an arc, leaving multiple broken scoring marks.
+	float arc_distance = abs(length((metres - vec2(2.9, -11.5)) * vec2(0.93, 0.67)) - 6.5);
+	float drag = 1.0 - smoothstep(0.064, 0.23, abs(arc_distance - 0.26));
+	float gouge = 1.0 - smoothstep(0.029, 0.12, abs(arc_distance - 0.49));
+	float worn = smoothstep(0.19, 0.67, tumble + 0.18 * cinder);
+	color *= 1.0 - worn * (drag * 0.32 + gouge * 0.21);
 
-	// Low contrast burnished bed for the amber warning and the hot strike.
+	// A broken crust holds a trace of heat along the chasm side. The
+	// protective layer over the trip hammer stays dark beneath its warning.
+	float hot_span = smoothstep(-29.0, -23.0, metres.y) * (1.0 - smoothstep(-9.4, -6.6, metres.y));
+	float heat_room = smoothstep(-0.43, 0.63, UV.x);
+	float rivulet = 1.0 - smoothstep(0.034, 0.14, abs(edge - 0.31 - (cinder - 0.5) * 0.48));
+	float leaked = (1.0 - smoothstep(0.034, 0.13, abs(edge - 0.67 - (plume - 0.5) * 0.75))) * grain;
+	float heat = hot_span * heat_room * shoulder * smoothstep(0.41, 0.63, tumble * 0.56 + cinder * 0.44);
+	float ember = heat * max(rivulet * 0.69 + leaked * 0.32, open_seam * 0.53);
 	float hammer = (1.0 - smoothstep(1.68, 2.0, abs(metres.x - hammer_center_x))) *
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
-	stone = mix(stone, vec3(0.100, 0.074, 0.061), hammer * 0.22);
-	ALBEDO = stone * (0.95 + 0.090 * grain);
-	EMISSION = vec3(0.012, 0.0085, 0.006) * (1.0 - 0.55 * slag);
-	ROUGHNESS = mix(0.84, 0.98, worn);
+	ALBEDO = mix(color, clinker, hammer * 0.27) + vec3(0.115, 0.043, 0.014) * heat;
+	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot) + vec3(0.69, 0.205, 0.045) * ember;
+	ROUGHNESS = mix(0.91, 0.71, glaze * soot);
+	SPECULAR = 0.23;
+	float height = grain * 0.0014 + chips.x * 0.0025 + fissure.y * 0.0013
+		- open_seam * 0.009 - drag * 0.002;
+	NORMAL = basalt_relief(VERTEX, NORMAL, height);
 }

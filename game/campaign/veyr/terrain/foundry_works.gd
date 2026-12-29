@@ -47,6 +47,8 @@ static func _deck(parent: Node3D) -> void:
 		var bl := Vector3(b.x - b.w * 0.5, b.y, b.z)
 		var br := Vector3(b.x + b.w * 0.5, b.y, b.z)
 		for v: Vector3 in [al, bl, br, al, br, ar]:
+			var station: Vector4 = a if v.z == a.z else b
+			plane.set_uv(Vector2(v.x - station.x, station.w * 0.5))
 			plane.add_vertex(v + Vector3.UP * 0.007)
 	plane.generate_normals()
 	var material := ShaderMaterial.new()
