@@ -1,0 +1,11 @@
+run,group,N,elapsed_s,fps_total,1%_low,p50_ms,p95_ms,p99_ms,median_draws,median_cpu_ms,median_viewport_gpu_ms,cpu_samples,gpu_samples,render_scales,samples_by_render_scale,device,os,renderer,outcome,seal_iii,all_checks_ok,check_failures
+A-live,all,15082,238.549799,63.224,8.893,12.921,34.083,66.215,806.0,4.855,7.748,15082,15082,1.000,1.000=15082,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+A-live,10d,635,9.031787,70.307,28.919,14.124,21.046,30.207,760.0,4.882,7.567,635,635,1.000,1.000=635,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+A-live,10e,1059,11.479179,92.254,20.020,10.474,18.979,35.007,791.0,3.877,8.584,1059,1059,1.000,1.000=1059,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+A-live,10f,1713,22.203610,77.150,12.591,12.277,19.996,30.753,809.0,4.332,7.982,1713,1713,1.000,1.000=1713,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+A-live,10z,6400,123.457484,51.840,10.255,16.079,41.250,78.112,878.0,5.537,7.591,6400,6400,1.000,1.000=6400,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+C-live,all,12902,241.692171,53.382,5.426,11.805,53.968,107.957,839.0,4.970,7.797,12902,12902,1.000,1.000=12902,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+C-live,10d,224,6.133097,36.523,5.843,23.373,46.548,94.546,785.0,7.721,7.475,224,224,1.000,1.000=224,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+C-live,10e,489,8.967217,54.532,11.909,16.219,33.547,69.384,781.0,5.542,7.232,489,489,1.000,1.000=489,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+C-live,10f,138,14.223175,9.702,1.000,80.934,176.878,387.313,815.0,13.470,7.985,138,138,1.000,1.000=138,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
+C-live,10z,8192,132.722214,61.723,7.587,11.196,48.976,101.738,868.0,4.554,8.104,8192,8192,1.000,1.000=8192,NVIDIA RTX A1000 Laptop GPU,Windows,gl_compatibility/opengl3,VICTORY,True,True,
