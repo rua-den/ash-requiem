@@ -101,39 +101,50 @@ func rail(corners: PackedVector3Array) -> void:
 	var floor_b: Vector3 = b - Vector3.UP * 0.9
 	var growth_height := Vector3.UP * 0.47
 	_rails.append({"a": floor_a + growth_height, "b": floor_b + growth_height, "face": face, "far": far})
-	var count: int = maxi(1, roundi(a.distance_to(b) / 0.68))
-	for i: int in count:
-		var start: Vector3 = floor_a.lerp(floor_b, (i + 0.035) / count)
-		var finish: Vector3 = floor_a.lerp(floor_b, (i + 0.965) / count)
-		var height: float = _stone_rng.randf_range(0.13, 0.56) + (0.19 if i % 5 == 0 else 0.0)
-		var depth: float = _stone_rng.randf_range(0.24, 0.78)
-		var bite: float = _stone_rng.randf_range(0.14, 0.43)
-		var ledge: Vector3 = outside * depth
-		var reach: Vector3 = outside * bite
-		var top := PackedVector3Array([
-			start - outside * 0.12 + Vector3.UP * height,
-			start + reach + Vector3.UP * (height * 0.67),
-			finish + reach * 0.64 + Vector3.UP * (height * 0.88),
-			finish - outside * 0.12 + Vector3.UP * (height * 0.8),
-		])
-		var bottom := PackedVector3Array([
-			start - outside * 0.09 - Vector3.UP * 0.48,
-			start + ledge - Vector3.UP * 0.54,
-			finish + ledge * 0.69 - Vector3.UP * 0.72,
-			finish - outside * 0.09 - Vector3.UP * 0.48,
-		])
-		if outside.dot(face) < 0.0:
-			top.reverse()
-			bottom.reverse()
-		top.append_array(bottom)
-		var slate: Color = _look.skirt.lerp(_look.coping, _stone_rng.randf_range(0.21, 0.60))
-		_batch.prism(&"base", top, Color(slate, 0.0))
-		if i % 2 == 0:
-			var drop: float = _stone_rng.randf_range(0.73, 2.12)
-			var mid: Vector3 = (start + finish) * 0.5 + outside * (depth * 0.52) - Vector3.UP * (drop + 0.51)
-			var slab_size := Vector3(0.42, drop, _stone_rng.randf_range(0.28, 0.76)) + outside.abs() * depth * 0.55
-			if not hides_floor(AABB(mid - slab_size, slab_size * 2.0)):
-				_batch.clump(&"base", mid, slab_size, Color(slate.darkened(0.24), 0.0), _stone_rng)
+	var length: float = a.distance_to(b)
+	var offset: float = 0.0
+	while offset < length - 0.01:
+		var end: float = minf(offset + _stone_rng.randf_range(0.54, 2.1), length)
+		var start: Vector3 = floor_a.lerp(floor_b, offset / length)
+		var finish: Vector3 = floor_a.lerp(floor_b, end / length)
+		var middle: Vector3 = (start + finish) * 0.5
+		var bedding: float = 0.5 + 0.5 * sin(middle.x * 0.73 + middle.z * 0.64)
+		var height: float = _stone_rng.randf_range(0.07, 0.26) + bedding * 0.18
+		var reach: float = _stone_rng.randf_range(0.14, 0.43) + bedding * 0.23
+		var terrace: Color = _look.skirt.lerp(_look.coping, _stone_rng.randf_range(0.19, 0.73))
+		_slate_ledge(start, finish, outside, height, reach, 0.36 + bedding * 0.29, terrace)
+		if bedding > 0.29:
+			var tier: Vector3 = outside * 0.21 - Vector3.UP * (0.51 + 0.16 * bedding)
+			_slate_ledge(start.lerp(finish, 0.12) + tier, finish + tier, outside,
+				0.07, reach * (0.73 + bedding * 0.41), 0.42 + bedding * 0.71, terrace.darkened(0.13))
+		if not far and bedding > 0.39:
+			var drop: float = _stone_rng.randf_range(0.46, 1.36)
+			var toe: Vector3 = middle + outside * (reach * 0.58) - Vector3.UP * (drop + 0.64)
+			var rubble := Vector3(0.32, drop, _stone_rng.randf_range(0.30, 0.78)) + outside.abs() * reach * 0.48
+			if not hides_floor(AABB(toe - rubble, rubble * 2.0)):
+				_batch.clump(&"base", toe, rubble, Color(terrace.darkened(0.26), 0.0), _stone_rng)
+		offset = end
+
+
+## Each weathered layer is inset into the platform and broken along its outer edge.
+func _slate_ledge(start: Vector3, finish: Vector3, outside: Vector3, rise: float, reach: float, drop: float, tint: Color) -> void:
+	var top := PackedVector3Array([
+		start - outside * 0.25 + Vector3.UP * rise * 0.66,
+		start + outside * reach + Vector3.UP * rise,
+		finish + outside * reach * 0.62 + Vector3.UP * rise * 0.33,
+		finish - outside * 0.24 + Vector3.UP * rise * 0.48,
+	])
+	var bottom := PackedVector3Array([
+		start - outside * 0.17 - Vector3.UP * drop * 0.58,
+		start + outside * reach * 0.72 - Vector3.UP * drop,
+		finish + outside * reach * 0.94 - Vector3.UP * drop * 0.79,
+		finish - outside * 0.11 - Vector3.UP * drop * 0.62,
+	])
+	if (top[1] - top[0]).cross(top[3] - top[0]).y < 0.0:
+		top.reverse()
+		bottom.reverse()
+	top.append_array(bottom)
+	_batch.prism(&"base", top, Color(tint, 0.0))
 
 
 ## The well: a ring of worn blocks around a throat that glows a little, with a chain over its lip.
