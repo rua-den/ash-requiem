@@ -74,14 +74,14 @@ void fragment() {
 
 		if (kind == 2) {
 			// Pale ash settles in drifts along the streets.
-			color *= vec3(1.08, 1.10, 1.13);
+			color *= vec3(1.41, 1.35, 1.34);
 		} else if (kind == 5) {
 			// Damp recesses carry water away from the well.
 			float seep = noise(p * 0.54 + 19.2);
 			wet = smoothstep(0.31, 0.83, seep * 0.57 + (1.35 - relief) * 0.46);
-			color *= vec3(1.15, 1.12, 1.09) * (1.0 - 0.18 * wet);
-			stain_amount = 0.47;
-			relief_height = 0.0035;
+			color *= vec3(1.53, 1.42, 1.36) * (1.0 - 0.18 * wet);
+			stain_amount = 0.28;
+			relief_height = 0.0028;
 		} else if (kind == 7) {
 			color *= vec3(1.03, 1.01, 0.99);
 			stain_amount = 0.51;

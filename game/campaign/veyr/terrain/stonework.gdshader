@@ -66,7 +66,7 @@ void fragment() {
 			float iron = smoothstep(0.34, 0.77, apron * 0.78 + streak * 0.29);
 			tile = vec2(0.0, 1.0);
 			mean_rgb = vec3(0.585, 0.546, 0.496);
-			color = mix(vec3(0.342, 0.302, 0.263), vec3(0.235, 0.151, 0.113), iron * 0.74);
+			color = mix(vec3(0.384, 0.344, 0.309), vec3(0.259, 0.179, 0.138), iron * 0.74);
 		} else if (oxidized_soil) {
 			// Packed red earth, scoured on the route around the old bell rite.
 			float shore = 1.0 - smoothstep(-0.14, 2.6, bank);
@@ -75,13 +75,13 @@ void fragment() {
 			float cut = 1.0 - smoothstep(0.23, 0.74, scar);
 			tile = vec2(0.0, 0.0);
 			mean_rgb = vec3(0.383, 0.314, 0.262);
-			color = mix(vec3(0.360, 0.243, 0.181), vec3(0.232, 0.186, 0.157),
+			color = mix(vec3(0.356, 0.279, 0.220), vec3(0.232, 0.200, 0.175),
 				(0.64 * shore + 0.20 * cut) * (0.35 + 0.65 * streak));
 		}
 		vec3 detail = ground_detail(metres / 3.5, tile, mean_rgb);
 		float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 		vec3 pigment = mix(vec3(relief), detail, oxidized_soil ? 0.27 : 0.45);
-	ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.73);
+		ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.73);
 		ROUGHNESS = mix(0.94, 0.69, smoothstep(0.79, 1.28, relief) * (oxidized_soil ? 0.35 : 0.78));
 		SPECULAR = 0.24;
 		NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * (weir_deck ? 0.015 : 0.008));
