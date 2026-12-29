@@ -1,9 +1,9 @@
 extends Node3D
-## The burster's powder keg, hugged in front of the belly, with a fuse spark that follows the fuse. Presentation only.
+## The burster's powder keg, hugged in front of the belly, with a steady ember. Presentation only.
 ## A child of the burster's Body, so the death dissolve takes it; it rides the chest bone through every clip.
 
 const ArmHold := preload("res://game/enemy/models/enemy_arm_hold.gd")
-const Ring := preload("res://game/enemy/burster/burster_ring.gd")
+const EMBER_COLOR := Color(1.0, 0.35, 0.05)
 ## Body space, over the idle pose: wide enough to show past both sides of the body from behind.
 const CENTER := Vector3(0.0, 0.93, -0.5)
 const RADIUS := 0.5
@@ -20,7 +20,6 @@ const BANDS := Color(0.3, 0.33, 0.4)
 var spark: MeshInstance3D
 var _owner: AshGrunt
 var _hold: ArmHold
-var _spark_material: StandardMaterial3D
 ## The keg's place relative to the chest bone.
 var _seat := Transform3D.IDENTITY
 
@@ -47,7 +46,7 @@ func _barrel(wood: SurfaceTool, iron: SurfaceTool, at: Vector3, size: float) -> 
 		iron.append_from(_cylinder(RADIUS * 0.99, RADIUS * 0.99, 0.12), 0, Transform3D(grow, at + Vector3(0.0, y, 0.0) * size))
 	iron.append_from(_cylinder(RADIUS * 0.6, RADIUS * 0.6, 0.04), 0, Transform3D(grow, at + Vector3(0.0, HEIGHT * 0.51, 0.0) * size))
 
-## After the grunt's setup: takes the keg out of the hit and telegraph tint (it stays dark against the hot body),
+## After the grunt's setup: takes the keg out of the hit tint,
 ## lights the spark and puts both arms round it.
 func setup(owner_enemy: AshGrunt, tinted: Array) -> void:
 	_owner = owner_enemy
@@ -67,14 +66,14 @@ func setup(owner_enemy: AshGrunt, tinted: Array) -> void:
 	core.radial_segments = 6
 	core.rings = 3
 	ember.append_from(core, 0, Transform3D.IDENTITY)
-	_spark_material = StandardMaterial3D.new()
-	_spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_spark_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_spark_material.albedo_color = Ring.FUSE_COLOR
+	var spark_material := StandardMaterial3D.new()
+	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	spark_material.albedo_color = EMBER_COLOR
 	spark = MeshInstance3D.new()
 	spark.name = "Spark"
 	spark.mesh = ember.commit()
-	spark.material_override = _spark_material
+	spark.material_override = spark_material
 	spark.position = FUSE_TIP
 	spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(spark)
@@ -99,29 +98,18 @@ func reset() -> void:
 	transform = Transform3D(Basis.IDENTITY, CENTER)
 	_hold.want = 1.0
 	_hold.weight = 1.0
-	_light(0.0, false)
+	spark.show()
 
 ## The arms let go when the body is hit, broken, launched or dying.
 func _drive(_delta: float) -> void:
 	_hold.want = 0.0 if _owner.state in [AshGrunt.State.HITSTUN, AshGrunt.State.STAGGER, AshGrunt.State.AIRBORNE,
 		AshGrunt.State.GETUP, AshGrunt.State.DEAD] else 1.0
-	var lit: bool = _owner.state == AshGrunt.State.WINDUP
-	_light(clampf(_owner._timer / _owner._windup_len, 0.0, 1.0) if lit else 0.0, lit and _owner._cue_lit())
 	spark.visible = _owner.state != AshGrunt.State.DEAD
 
 func _place() -> void:
 	transform = _hold.bone_in_frame("chest") * _seat
 	for i in 2:
 		_hold.aim(i, transform * Vector3((-1.0 if i == 0 else 1.0) * HAND_X, 0.0, 0.0))
-
-## An ember at rest; while the fuse burns it swells and flickers, and turns to the cue colour in the last ticks.
-func _light(progress: float, cue: bool) -> void:
-	var size := 1.0
-	if progress > 0.0:
-		size = (1.3 + 0.7 * progress) * (1.0 + 0.2 * sin(progress * 90.0))
-	spark.scale = Vector3.ONE * (size * (1.25 if cue else 1.0))
-	spark.rotation.z = progress * 14.0
-	_spark_material.albedo_color = Ring.CUE_COLOR if cue else Ring.FUSE_COLOR
 
 func _cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
 	var mesh := CylinderMesh.new()

@@ -5,30 +5,19 @@ extends AshGrunt
 ## the spear head. Crowded, it back-pedals one short burst and then has to stand. One director token from the close-in
 ## until the recovery ends. The body never travels with the attack. No randomness.
 ##
-## The drawn lane, the hit test, strike_contains and get_threat all go through _in_lane / _lane_far.
+## The hit test, strike_contains and get_threat share _in_lane and _lane_far.
 
-const Lane := preload("res://game/enemy/lancer/lancer_lane.gd")
-const Player := preload("res://game/player/player.gd")
-## The answer-now warning for a player beyond True Issen reach (the lane goes to Mode.WARN with it).
-const WARN_COLOR := Color(1.0, 0.08, 0.12)
-const WARN_OUTLINE := Color(1.0, 1.0, 1.0)
-const WARN_TINT := 0.9
 const CHEST := 0.82
 const STEER_PROBE := 0.7
 const PROBE_STEP := 0.25
 ## Headings tried (degrees off the wanted one) when the way is blocked.
 const STEER_ANGLES: Array[float] = [0.0, 40.0, -40.0, 80.0, -80.0, 120.0, -120.0]
 
-## Inherited puppet scenes replace the base script before entering the tree.
-## Construct the five warning strips only for the final, live script.
-@onready var lane: Lane = Lane.new()
 var _locked := false
 var _lane_dir := Vector3.FORWARD
 var _hit_done := false
 var _retreat_left := 0.0
 var _retreat_rest := 0.0
-## Whether the player was in True Issen reach when this attack's cue started: -1 until then.
-var _cue_in_reach := -1
 ## Set by whoever spawns this body to teach the attack: until one thrust has left, a light hit damages but does not stop
 ## the windup. Heavy, launch, stagger, grapple and Issen still do. Off by default; reset_for_reuse() clears it.
 var first_attack_forced := false
@@ -40,8 +29,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
-	lane.name = "Lane"
-	add_child(lane)
+
+
 	receiver.max_health = _t().max_health
 	receiver.reset_health()
 
@@ -60,9 +49,7 @@ func _clear_attack() -> void:
 	_lane_dir = Vector3.FORWARD
 	_hit_done = false
 	_retreat_left = 0.0
-	_cue_in_reach = -1
-	if is_instance_valid(lane):  # pooled actors can reset before first tree entry
-		lane.visible = false
+
 
 ## Every interruption (hit, stagger, launch, grapple, death, park, timeout) comes through here and frees the token.
 func _end_attack() -> void:
@@ -102,46 +89,14 @@ func get_threat() -> Dictionary:
 func strike_contains(target_position: Vector3) -> bool:
 	return _in_lane(target_position)
 
-## The cream flash promises True Issen: only for a player the lane covers and the sword can answer from.
 func _cue_lit() -> bool:
-	return bool(get_threat()["in_cue"]) and _judge_reach() == 1
-
-## The other half of the same window: covered by the lane, but too far off to True Issen.
-func _warn_lit() -> bool:
-	return bool(get_threat()["in_cue"]) and _judge_reach() == 0
-
-## Judged once, on the first tick of the cue, so the look never changes halfway. The reach is the held weapon's.
-func _judge_reach() -> int:
-	if _cue_in_reach < 0:
-		var target: Variant = _player_position()
-		if target == null:
-			return -1
-		var weapon: WeaponDef = _player.active_weapon() if _player.has_method("active_weapon") else null
-		var reach: float = weapon.issen_range_m if weapon != null else Player.ISSEN_RANGE
-		_cue_in_reach = 1 if _flat_strike_offset(target as Vector3).length() <= reach else 0
-	return _cue_in_reach
+	return bool(get_threat()["in_cue"])
 
 ## Where the arena tests the screen (Endless), no thrust starts off it. Invalid in the Campaign and ENTER LAB.
 func _on_screen() -> bool:
 	if has_meta(&"veyr_ground") or _director == null or not _director.ranged_view.is_valid():
 		return true
 	return bool(_director.ranged_view.call(global_position + Vector3.UP * CHEST))
-
-# ---- presentation -----------------------------------------------------------
-
-func _update_telegraph(progress: float) -> void:
-	super._update_telegraph(progress)
-	var mark := telegraph.get_child(0) as Label3D if telegraph != null and telegraph.get_child_count() > 0 else null
-	if mark != null and state == State.WINDUP and _warn_lit():
-		mark.modulate = WARN_COLOR
-		mark.outline_modulate = WARN_OUTLINE
-		mark.scale *= 1.0 + 0.25 * sin(Time.get_ticks_msec() * 0.04)
-
-func _apply_visuals() -> void:
-	if state != State.WINDUP or _look.mats.is_empty() or not _warn_lit():
-		super._apply_visuals()
-		return
-	_look.apply(WARN_COLOR, WARN_TINT, WARN_COLOR, AshEnemyBodyPresenter.CUE_GLOW_ENERGY, status, false, false)
 
 # ---- the lane ---------------------------------------------------------------
 
@@ -174,10 +129,6 @@ func _sight_clear(target: Vector3) -> bool:
 	var from := global_position + Vector3.UP * CHEST
 	var to := Vector3(target.x, from.y, target.z)
 	return from.is_equal_approx(to) or get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty()
-
-func _show_lane(progress: float, mode: Lane.Mode) -> void:
-	var t := _t()
-	lane.show_lane(t.lane_near, _lane_far(), t.lane_half_width, progress, mode)
 
 # ---- walkable ground --------------------------------------------------------
 
@@ -258,8 +209,8 @@ func _physics_process(delta: float) -> void:
 			if not _locked and _windup_len - _timer <= _t().lock_seconds:
 				_lock_heading(dir)
 			_update_telegraph(_timer / _windup_len)
-			var mode := Lane.Mode.LOCKED if _locked else Lane.Mode.TRACKING
-			_show_lane(_timer / _windup_len, Lane.Mode.WARN if _warn_lit() else mode)
+
+
 			if _timer >= _windup_len:
 				_begin_thrust(target)
 		State.ACTIVE:
@@ -269,7 +220,6 @@ func _physics_process(delta: float) -> void:
 				state = State.RECOVERY
 				_timer = 0.0
 				telegraph.visible = false
-				lane.visible = false
 		State.RECOVERY:
 			_timer += delta
 			if _timer >= tuning.recovery_seconds:
@@ -355,7 +305,7 @@ func _begin_windup(dir: Vector3) -> void:
 	if dir.length_squared() > 0.0001:
 		rotation.y = atan2(-dir.x, -dir.z)
 	_update_telegraph(0.0)
-	_show_lane(0.0, Lane.Mode.TRACKING)
+
 	attack_telegraphed.emit(self, _windup_len)
 
 func _lock_heading(dir: Vector3) -> void:
@@ -371,7 +321,7 @@ func _begin_thrust(target: Variant) -> void:
 	first_attack_forced = false
 	last_attack_result = "miss"
 	telegraph.set_strike()
-	_show_lane(1.0, Lane.Mode.STRIKE)
+
 	_tick_thrust(target)
 
 ## One blow per thrust: the first active tick on which the lane holds the player. A dodge that only just clears the

@@ -13,7 +13,6 @@ const MUZZLE_HEIGHT := 1.1
 ## Lab casters keep this far inside the screen edge, so kiting cannot flip between stepping out and walking back.
 const VIEW_MARGIN := 0.75
 ## Keep the hat and robe readable at release; the overhead strike mark and live bolt stay bright.
-const RELEASE_GLOW := Color(0.57, 0.37, 0.80)
 const MODEL_SCENE := preload("res://game/enemy/models/caster_model.tscn")
 
 enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, AIRBORNE, GETUP }
@@ -129,23 +128,6 @@ func _apply_visuals(_delta: float) -> void:
 	var glow := Color(0, 0, 0)
 	var energy := 0.0
 	match state:
-		State.WINDUP:
-			var p := clampf(_timer / tuning.windup_seconds, 0.0, 1.0)
-			if maxf(tuning.windup_seconds - _timer, 0.0) <= tuning.cue_seconds:
-				tint = Color(1.0, 0.95, 0.6)
-				tint_w = AshEnemyBodyPresenter.CUE_TINT
-				glow = Color(1.0, 0.95, 0.5)
-				energy = AshEnemyBodyPresenter.CUE_GLOW_ENERGY
-			else:
-				tint = Color(0.9, 0.55, 1.0)
-				tint_w = p * 0.6
-				glow = Color(0.8, 0.4, 1.0)
-				energy = 0.2 + 0.75 * p
-		State.ACTIVE:
-			tint = Color(1, 1, 1)
-			tint_w = AshEnemyBodyPresenter.CUE_TINT
-			glow = RELEASE_GLOW
-			energy = AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY
 		State.STAGGER:
 			tint = Color(0.3, 0.5, 1.0)
 			tint_w = 1.0
@@ -350,7 +332,6 @@ func _physics_process(delta: float) -> void:
 					_aim.y = 0.0
 					_aim = _aim.normalized()
 				_face(_aim, delta)
-				_update_telegraph()
 				if _timer >= tuning.windup_seconds:
 					state = State.ACTIVE
 					_timer = 0.0
@@ -422,16 +403,7 @@ func _begin_windup(dir: Vector3) -> void:
 	_timer = 0.0
 	attacks_started += 1
 	_aim = dir if dir.length_squared() > 0.0001 else -global_transform.basis.z
-	_update_telegraph()
 	attack_telegraphed.emit(self, tuning.windup_seconds)
-
-func _update_telegraph() -> void:
-	if telegraph == null:
-		return
-	telegraph.visible = true
-	var cue := maxf(tuning.windup_seconds - _timer, 0.0) <= tuning.cue_seconds
-	if telegraph.has_method("set_progress"):
-		telegraph.set_progress(_timer / tuning.windup_seconds, cue, false)
 
 func _fire() -> void:
 	first_attack_forced = false

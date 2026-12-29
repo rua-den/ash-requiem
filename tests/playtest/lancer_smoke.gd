@@ -1,5 +1,5 @@
 extends SmokeBase
-## Lancer behaviour, driven tick by tick: hold range, telegraph lane, locked thrust (backing away is hit, a sidestep or a
+## Lancer behaviour, driven tick by tick: hold range, timed windup, locked thrust (backing away is hit, a sidestep or a
 ## hug is not), lane / threat agreement, back-pedal and the helpless rest, token release, pooled reuse, walls and ledges,
 ## determinism. The last cases fight the real player in the Combat Lab arena.
 
@@ -54,7 +54,6 @@ func _run() -> void:
 	_test_telegraph()
 	_test_thrust()
 	_test_lane_agreement()
-	_test_cue_reach()
 	_test_crowding()
 	_test_token_exits()
 	_test_first_thrust_forced()
@@ -115,24 +114,10 @@ func _until_locked(enemy: AshLancer) -> bool:
 func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
-## Is the point on the rectangle the player sees on the ground?
-func _drawn(enemy: AshLancer, point: Vector3) -> bool:
-	var local := enemy.lane.to_local(point)
-	return enemy.lane.visible and -local.z >= enemy.lane.near and -local.z <= enemy.lane.far and absf(local.x) <= enemy.lane.half_width
-
-func _priorities(node: Node) -> Array[int]:
-	var out: Array[int] = []
-	for child in node.get_children():
-		var mesh := child as MeshInstance3D
-		var material := mesh.material_override if mesh.material_override != null else mesh.mesh.surface_get_material(0)
-		out.append(material.render_priority)
-	return out
-
-func _lowest_priority(node: Node) -> int:
-	return _priorities(node).min()
-
-func _highest_priority(node: Node) -> int:
-	return _priorities(node).max()
+## Expected shape on unobstructed, level ground.
+func _within_thrust(enemy: AshLancer, point: Vector3) -> bool:
+	var local := enemy.to_local(point)
+	return -local.z >= Tuning.lane_near and -local.z <= Tuning.lane_reach and absf(local.x) <= Tuning.lane_half_width
 
 # ---- behaviour --------------------------------------------------------------
 
@@ -149,28 +134,26 @@ func _test_telegraph() -> void:
 	var start_dist := _flat(enemy.global_position, _hero.motor.position)
 	_check(start_dist <= Tuning.thrust_start_range and start_dist > Tuning.attack_start_range + 0.8, "thrusts from longer than the grunt (%.2f m)" % start_dist)
 	_check(_director.has_token(enemy) and telegraphed == [Tuning.windup_seconds], "one token and one telegraph per attack")
-	_check(enemy.telegraph.visible and enemy.lane.visible, "cue mark and ground lane show")
-	var ring := preload("res://game/enemy/burster/burster_ring.gd").new()
-	ring.setup(1.0)
-	_check(_lowest_priority(enemy.lane) > _highest_priority(ring), "the lane draws over a burster's disc on the same ground")
-	ring.free()
-	_check(is_equal_approx(enemy.lane.near, Tuning.lane_near) and is_equal_approx(enemy.lane.far, Tuning.lane_reach)
-		and is_equal_approx(enemy.lane.half_width, Tuning.lane_half_width), "lane is the exact reach and width")
+	_check(not enemy.telegraph.is_visible_in_tree() and not enemy.has_node("ThrustLane"), "windup draws no mark or ground lane")
 	_check(enemy.model.body_materials.size() > 0 and enemy.model.skeleton.find_child("Spear", true, false) != null, "spear is mounted")
 	var at := enemy.global_position
 	var ticks := 0
 	var cue_ticks := 0
 	var tracked := 0
+	var untinted := true
+	var material := enemy.model.body_materials[0]["mat"] as ShaderMaterial
 	while enemy.state == AshGrunt.State.WINDUP and ticks < 120:
 		var threat := enemy.get_threat()
 		_check(threat["threatening"] and not threat["unblockable"], "windup reports a guardable threat")
 		cue_ticks += 1 if threat["in_cue"] else 0
-		tracked += 1 if enemy.lane.mode == AshLancer.Lane.Mode.TRACKING else 0
+		tracked += 1 if not enemy._locked else 0
+		untinted = untinted and is_zero_approx(float(material.get_shader_parameter(&"hit_energy")))
 		_tick(enemy)
 		ticks += 1
 	_check(absi(ticks - roundi(Tuning.windup_seconds / DT)) <= 1, "windup lasts %.2fs (%d ticks)" % [Tuning.windup_seconds, ticks])
 	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 1, "cue spans the last %.2fs (%d ticks)" % [Tuning.cue_seconds, cue_ticks])
-	_check(absi(tracked - roundi((Tuning.windup_seconds - Tuning.lock_seconds) / DT)) <= 1, "lane changes look when it locks (%d tracking ticks)" % tracked)
+	_check(absi(tracked - roundi((Tuning.windup_seconds - Tuning.lock_seconds) / DT)) <= 1, "aim stops tracking before the strike (%d tracking ticks)" % tracked)
+	_check(untinted and not enemy.telegraph.is_visible_in_tree(), "body and overhead space stay clear through the attack")
 	var info := enemy.presentation_info()
 	_check(info["phase"] == "active" and info["attack"] == "lunge", "animator sees a thrust")
 	_until(enemy, AshGrunt.State.RECOVERY)
@@ -181,7 +164,7 @@ func _test_telegraph() -> void:
 		_tick(enemy)
 		ticks += 1
 	_check(absi(ticks - roundi(Tuning.recovery_seconds / DT)) <= 1 and _flat(at, enemy.global_position) < 0.001, "recovery is a %.2fs punish window (%d ticks)" % [Tuning.recovery_seconds, ticks])
-	_check(_director.attacker_count() == 0 and not enemy.lane.visible, "recovery ends without token or lane")
+	_check(_director.attacker_count() == 0, "recovery releases the token")
 	enemy.free()
 
 func _test_thrust() -> void:
@@ -235,7 +218,7 @@ func _test_thrust() -> void:
 	_check(_hero.attacks.is_empty(), "and is not hit")
 	enemy.free()
 
-## Drawn lane, strike_contains, get_threat and the blow itself answer the same for every spot.
+## The thrust footprint, threat query and strike agree across the lane boundaries.
 func _test_lane_agreement() -> void:
 	var enemy := _fresh()
 	_until_locked(enemy)
@@ -245,79 +228,20 @@ func _test_lane_agreement() -> void:
 		for side: float in [-1.0, -0.6, -0.5, 0.0, 0.5, 0.6, 1.0]:
 			var point := enemy.global_position - enemy.global_transform.basis.z * ahead + enemy.global_transform.basis.x * side
 			_hero.motor.position = point
-			var drawn := _drawn(enemy, point)
-			inside += 1 if drawn else 0
-			wrong += 0 if drawn == enemy.strike_contains(point) and drawn == bool(enemy.get_threat()["threatening"]) else 1
-	_check(wrong == 0 and inside == 9, "drawn lane, strike_contains and get_threat agree (%d wrong, %d inside)" % [wrong, inside])
+			var expected := _within_thrust(enemy, point)
+			inside += 1 if expected else 0
+			wrong += 0 if expected == enemy.strike_contains(point) and expected == bool(enemy.get_threat()["threatening"]) else 1
+	_check(wrong == 0 and inside == 9, "thrust footprint, strike_contains and get_threat agree (%d wrong, %d inside)" % [wrong, inside])
 	enemy.free()
 	for spot: Vector2 in [Vector2(Tuning.lane_reach - 0.1, 0.5), Vector2(Tuning.lane_reach + 0.1, 0.0), Vector2(3.0, 0.65)]:
 		enemy = _fresh()
 		_until_locked(enemy)
 		var point := enemy.global_position - enemy.global_transform.basis.z * spot.x + enemy.global_transform.basis.x * spot.y
 		_hero.motor.position = point
-		var expected := _drawn(enemy, point)
+		var expected := _within_thrust(enemy, point)
 		_until(enemy, AshGrunt.State.RECOVERY)
-		_check(_hero.attacks.size() == (1 if expected else 0), "the blow follows the drawing at %s" % spot)
+		_check(_hero.attacks.size() == (1 if expected else 0), "the blow follows the footprint at %s" % spot)
 		enemy.free()
-
-## The cream flash promises True Issen, so it only lights for a player inside that reach when the cue starts. Further
-## out the lane still warns "answer now", in a look of its own. The choice holds for the whole cue.
-func _test_cue_reach() -> void:
-	var reach: float = preload("res://game/player/player.gd").ISSEN_RANGE
-	var wide := WeaponDef.new()
-	wide.issen_range_m = 5.0
-	var narrow := WeaponDef.new()
-	narrow.issen_range_m = 2.5
-	# [weapon, distance at the cue's first tick, distance afterwards, cream]
-	for row: Array in [[null, reach - 0.1, 5.0, true], [null, reach + 0.1, 2.5, false], [null, 5.5, 5.5, false],
-			[wide, 4.5, 4.5, true], [narrow, 3.0, 3.0, false]]:
-		var enemy := _fresh()
-		_hero.weapon = row[0]
-		_until_locked(enemy)
-		var forward := -enemy.global_transform.basis.z
-		_hero.motor.position = enemy.global_position + forward * float(row[1])
-		var label := "%.1f m, reach %.1f" % [row[1], row[0].issen_range_m if row[0] != null else reach]
-		var seen: Array = []
-		while enemy.state == AshGrunt.State.WINDUP:
-			_tick(enemy)
-			if enemy.state != AshGrunt.State.WINDUP or not enemy.get_threat()["in_cue"]:
-				continue
-			seen.append(_cue_look(enemy))
-			_hero.motor.position = enemy.global_position + forward * float(row[2])
-		var wanted := "cream" if row[3] else "far"
-		_check(seen.size() > 5 and seen.count(wanted) == seen.size(), "cue at %s is %s from start to end (%s)" % [label, wanted, seen])
-		_check(enemy.presentation_info()["phase"] == "active", "the thrust still follows (%s)" % label)
-		enemy.free()
-	# A pooled body forgets the last cue.
-	var again := _fresh()
-	_until_locked(again)
-	_hero.motor.position = again.global_position - again.global_transform.basis.z * 5.0
-	while not again.get_threat()["in_cue"]:
-		_tick(again)
-	_tick(again)
-	again.reset_for_reuse()
-	_reset_hero()
-	again.setup(_hero, _director, 9, 11.0)
-	again.global_position = Vector3(0, 0, -5)
-	_until_locked(again)
-	while not again.get_threat()["in_cue"]:
-		_tick(again)
-	_tick(again)
-	_check(_cue_look(again) == "cream", "a reused lancer judges the reach again")
-	again.free()
-
-## What the player sees: "cream" is the shared True Issen flash, "far" an answer-now warning unlike both it and the
-## ordinary windup.
-func _cue_look(enemy: AshLancer) -> String:
-	var mark := enemy.telegraph.get_child(0) as Label3D
-	var body := enemy.model.body_materials[0]["mat"] as ShaderMaterial
-	var glow: Color = body.get_shader_parameter(&"hit_glow")
-	var cream_body := glow.is_equal_approx(Color(1.0, 0.95, 0.5))
-	if mark.modulate.is_equal_approx(AshAttackTelegraph.CUE_COLOR):
-		return "cream" if cream_body else "cream mark only"
-	if cream_body or mark.modulate.is_equal_approx(AshAttackTelegraph.MARK_COLOR):
-		return "no warning"
-	return "far" if enemy.lane.mode != AshLancer.Lane.Mode.LOCKED else "lane unchanged"
 
 func _test_crowding() -> void:
 	var enemy := _fresh(Vector3(0, 0, -1.6))
@@ -374,7 +298,7 @@ func _test_token_exits() -> void:
 			if exit_name == "player down":
 				_tick(enemy, 180)
 			_check(_director.attacker_count() == 0 and not enemy._has_token, "token released: " + label)
-			_check(not enemy.get_threat()["threatening"] and not enemy.telegraph.visible and not enemy.lane.visible, "no leftover threat or lane: " + label)
+			_check(not enemy.get_threat()["threatening"] and not enemy.telegraph.visible, "no leftover threat: " + label)
 			enemy.free()
 	var stuck := _fresh()
 	_until(stuck, AshGrunt.State.CLOSE)
@@ -423,7 +347,7 @@ func _test_defense_outcomes() -> void:
 	enemy = _fresh()
 	_hero.outcome = "perfect_guard"
 	_until(enemy, AshGrunt.State.STAGGER)
-	_check(enemy.state == AshGrunt.State.STAGGER and _director.attacker_count() == 0 and not enemy.lane.visible, "Perfect Guard staggers it")
+	_check(enemy.state == AshGrunt.State.STAGGER and _director.attacker_count() == 0, "Perfect Guard staggers it")
 	_tick(enemy, roundi(Tuning.perfect_guard_stagger / DT) + 2)
 	_check(enemy.state != AshGrunt.State.STAGGER and _hero.attacks.size() == 1, "it recovers without a second blow")
 	enemy.free()
@@ -440,7 +364,7 @@ func _test_defense_outcomes() -> void:
 	while not enemy.get_threat()["in_cue"]:
 		_tick(enemy)
 	var result := enemy.receive_issen("deflect", {"damage": 10.0})
-	_check(not result["killed"] and enemy.state == AshGrunt.State.HITSTUN and _director.attacker_count() == 0 and not enemy.lane.visible, "a non-lethal Issen interrupts the cue")
+	_check(not result["killed"] and enemy.state == AshGrunt.State.HITSTUN and _director.attacker_count() == 0, "a non-lethal Issen interrupts the cue")
 	result = enemy.receive_issen("true", {"damage": 999.0})
 	_check(result["killed"] and enemy.is_dead(), "a lethal Issen kills it")
 	enemy.free()
@@ -466,7 +390,7 @@ func _test_death_and_pool() -> void:
 	again.setup(_hero, _director, 8, 11.0)
 	_check(again.state == AshGrunt.State.APPROACH and again.alive and again.receiver.health == Tuning.max_health and not again._locked
 		and not again.is_retreating() and again._retreat_rest == 0.0 and again._timer == 0.0 and not again._has_token
-		and not again.telegraph.visible and not again.lane.visible and again.attacks_started == 0, "reuse starts clean")
+		and not again.telegraph.visible and again.attacks_started == 0, "reuse starts clean")
 	_reset_hero()
 	_until(again, AshGrunt.State.RECOVERY)
 	_check(_hero.attacks.size() == 1, "the reused body attacks again")
@@ -478,7 +402,7 @@ func _trace() -> Array:
 	for i in 900:
 		_hero.motor.position = Vector3(sin(i * 0.02) * 2.0, 0, cos(i * 0.013) - 1.0)
 		_tick(enemy)
-		rows.append([enemy.state, enemy.global_position, enemy.rotation.y, enemy.lane.visible, _hero.attacks.size()])
+		rows.append([enemy.state, enemy.global_position, enemy.rotation.y, enemy._locked, _hero.attacks.size()])
 	enemy.free()
 	return rows
 
@@ -537,7 +461,7 @@ func _test_ledge_and_wall() -> void:
 	await _frames(2)
 	_tick(enemy)
 	_check(not enemy.get_threat()["threatening"] and not enemy.strike_contains(_hero.motor.position), "a wall between is no threat")
-	_check(enemy.lane.far < _flat(enemy.global_position, _hero.motor.position), "the drawn lane stops at the wall (%.2f)" % enemy.lane.far)
+	_check(enemy._lane_far() < _flat(enemy.global_position, _hero.motor.position), "the thrust stops at the wall (%.2f)" % enemy._lane_far())
 	_until(enemy, AshGrunt.State.RECOVERY)
 	_check(_hero.attacks.is_empty(), "no hit through a wall")
 	enemy.free()

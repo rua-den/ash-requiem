@@ -53,7 +53,7 @@ func _run() -> void:
 	_check(d1 < start_d - 1.0, "grunts approach (%.2f -> %.2f)" % [start_d, d1])
 	var max_att := 0
 	var seen_windup := false
-	var tele_ok := true
+	var warning_hidden := true
 	var telegraphed: Array = []
 	for g in grunts:
 		g.attack_telegraphed.connect(func(_g, _w): telegraphed.append(1))
@@ -65,13 +65,10 @@ func _run() -> void:
 				n += 1
 			if g.state == AshGrunt.State.WINDUP:
 				seen_windup = true
-			var tv: bool = g.get_node("Telegraph").visible
-			var want := g.state == AshGrunt.State.WINDUP or g.state == AshGrunt.State.ACTIVE
-			if tv != want:
-				tele_ok = false
+			warning_hidden = warning_hidden and not g.telegraph.is_visible_in_tree()
 		max_att = maxi(max_att, n)
 	_check(seen_windup, "windup observed")
-	_check(tele_ok, "telegraph visible only during windup/active")
+	_check(warning_hidden, "no visual warning during actual attacks")
 	_check(telegraphed.size() >= 2 and is_equal_approx(AshGruntTuning.new().windup_seconds, 0.7), "attack_telegraphed emitted (%d), windup 0.7" % telegraphed.size())
 	_check(max_att == 1, "max simultaneous attackers == 1 (got %d)" % max_att)
 	_check(player.calls.size() >= 2, "attacks reach player stub (%d calls)" % player.calls.size())

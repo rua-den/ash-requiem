@@ -41,10 +41,6 @@ func _ready() -> void:
 			n.text = "0123456789"
 			n.set_process(false)
 			_make_invisible(n)
-	var telegraph := AshAttackTelegraph.new()
-	add_child(telegraph)
-	telegraph.visible = true
-	telegraph.set_progress(0.5, false)
 	# Enemy body shader (alive + mid-dissolve share one pipeline) and bar shader.
 	var mat := ShaderMaterial.new()
 	mat.shader = BODY_SHADER
@@ -68,9 +64,9 @@ static func _make_invisible(label: Label3D) -> void:
 	label.modulate = Color(1.0, 1.0, 1.0, 0.003)
 	label.outline_modulate = Color(0.0, 0.0, 0.0, 0.003)
 
-## Every Label3D look the enemies use (glyph atlas + outline variants): telegraph "!", "!!", STAGGER/BREAK/ARMOR.
+## Warm the enemy status label glyphs and outlines.
 func _warm_labels() -> void:
-	for spec in [["!!", 160, 32], ["STAGGER BREAK", 96, 24], ["ARMOR", 80, 20]]:
+	for spec in [["STAGGER BREAK", 96, 24], ["ARMOR", 80, 20]]:
 		var label := Label3D.new()
 		label.text = spec[0]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

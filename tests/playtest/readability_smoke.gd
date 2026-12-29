@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Close-combat readability: the "!" telegraph, the target-lock brackets and the enemy bar sit at different
-# heights/shapes; the floor stays calm; guarding raises the weapon and softens the blue frame.
+# Close-combat readability: target-lock brackets and the enemy bar remain separated, attacks draw no warning
+# markers, the floor stays calm, and guarding raises the weapon and softens the blue frame.
 #   godot --headless --path . --script res://tests/playtest/readability_smoke.gd
 
 const GRUNT := preload("res://game/enemy/grunt.tscn")
@@ -36,12 +36,9 @@ func _run() -> void:
 		marker.bind(selector, null, func(_id: int) -> Node3D: return e)
 		for i in 4:
 			await process_frame
-		_check(tele != null and marker.is_showing(), "%s: telegraph and lock marker exist" % kind)
-		var mark := tele.mark_anchor()
+		_check(tele != null and not tele.is_visible_in_tree() and marker.is_showing(), "%s: only the target-lock marker is visible" % kind)
 		var ring := marker.ring_anchor()
 		var bar_pos := (bar as Node3D).global_position
-		_check(mark.distance_to(ring) > 2.5, "%s: '!' anchor (%s) is far from the lock ring (%s)" % [kind, str(mark), str(ring)])
-		_check(mark.y > bar_pos.y + 0.4, "%s: '!' floats above the enemy bar (%.2f vs %.2f)" % [kind, mark.y, bar_pos.y])
 		_check(ring.y < 0.3 and bar_pos.distance_to(ring) > 1.5, "%s: lock ring sits at the feet, away from the bar" % kind)
 		if kind == "grunt":
 			var grunt: AshGrunt = e as AshGrunt
@@ -54,16 +51,16 @@ func _run() -> void:
 		marker.queue_free()
 
 	_check_damage_layout(parent)
-	_check_dodge_cues(parent)
+	_check_attack_warnings(parent)
 
 	# The floor has depth (warm mid-dark stone, glowing ritual circle) but its tile-to-tile variance stays mild and
-	# its glow stays below telegraph brightness, so telegraphs and fighters still own the eye.
+	# its glow stays subdued behind the fighters.
 	var floor_mat := AshArenaEnvironment.make_stone("floor")
 	var fa: Color = floor_mat.get_shader_parameter("stone_a")
 	var fb: Color = floor_mat.get_shader_parameter("stone_b")
 	_check(absf(fa.get_luminance() - fb.get_luminance()) < 0.12 and fa.get_luminance() < 0.45, "floor tiles are mild and mid-dark")
-	_check(float(floor_mat.get_shader_parameter("grid_strength")) < 1.0, "floor seams stay subdued behind overlapping warnings")
-	_check(float(floor_mat.get_shader_parameter("glyph_emit")) <= 1.0 and float(floor_mat.get_shader_parameter("seam_glow")) <= 1.0, "floor glow stays below telegraph brightness")
+	_check(float(floor_mat.get_shader_parameter("grid_strength")) < 1.0, "floor seams stay subdued")
+	_check(float(floor_mat.get_shader_parameter("glyph_emit")) <= 1.0 and float(floor_mat.get_shader_parameter("seam_glow")) <= 1.0, "floor glow stays subdued")
 
 	# Guard: weapon raised across the body, blue frame softened, perfect guard flashes.
 	var floor_body := StaticBody3D.new()
@@ -187,26 +184,17 @@ func _check_damage_layout(parent: Node3D) -> void:
 	camera.free()
 
 
-func _check_dodge_cues(parent: Node3D) -> void:
-	var normal: AshAttackTelegraph = AshAttackTelegraph.new()
-	parent.add_child(normal)
-	normal.set_progress(0.55, false)
-	_check(normal._mark.text == "!" and normal._mark.modulate == AshAttackTelegraph.MARK_COLOR, "normal windup shows a single overhead mark")
-	normal.set_progress(0.9, true)
-	_check(normal._mark.modulate == AshAttackTelegraph.CUE_COLOR, "timing cue brightens the overhead mark")
-	normal.set_strike()
-	_check(normal._mark.modulate == Color.WHITE and normal.find_children("*", "MeshInstance3D", true, false).is_empty(), "strike flashes only the mark, without a floor sector")
-	normal.set_progress(0.0, false)
-	_check(normal._mark.modulate == AshAttackTelegraph.MARK_COLOR, "next windup clears the prior cue")
-	normal.free()
-
-	var sweep: AshAttackTelegraph = AshAttackTelegraph.new()
-	sweep.unblockable = true
-	parent.add_child(sweep)
-	sweep.set_progress(0.55, false)
-	_check(sweep._mark.text == "!!" and sweep._mark.modulate != Color.WHITE, "unblockable is identifiable before the cue")
-	sweep.set_progress(0.9, true)
-	_check(sweep._mark.text == "!!" and sweep._mark.modulate == Color.WHITE, "unblockable cue brightens the double mark")
-	sweep.set_strike()
-	_check(sweep.find_children("*", "MeshInstance3D", true, false).is_empty(), "unblockable attacks never draw a floor ring")
-	sweep.free()
+func _check_attack_warnings(parent: Node3D) -> void:
+	for unblockable: bool in [false, true]:
+		var warning := AshAttackTelegraph.new()
+		warning.unblockable = unblockable
+		parent.add_child(warning)
+		var hidden := not warning.is_visible_in_tree()
+		warning.set_progress(0.55, false)
+		hidden = hidden and not warning.is_visible_in_tree()
+		warning.set_progress(0.9, true)
+		hidden = hidden and not warning.is_visible_in_tree()
+		warning.set_strike()
+		hidden = hidden and not warning.is_visible_in_tree()
+		_check(hidden and warning.get_child_count() == 0, "no warning geometry or label at windup, cue or strike (unblockable: %s)" % unblockable)
+		warning.free()

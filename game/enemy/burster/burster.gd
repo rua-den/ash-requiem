@@ -1,6 +1,6 @@
 class_name AshBurster
 extends AshGrunt
-## Fragile unarmed rusher: walks in fast, stops close, burns a fuse with its blast circle on the ground, bursts once and
+## Fragile unarmed rusher: walks in fast, stops close, burns a fuse, bursts once and
 ## dies. One director token from the close-in until the burst or an interruption.
 ##
 ## The fuse (State.WINDUP) is interrupted like a grunt windup, through _end_attack: death, launch, stagger, grapple and
@@ -11,12 +11,10 @@ extends AshGrunt
 ## Its own burst sets the SELF_BURST meta before `died`, so the arena can end the wave and take the body back without
 ## paying a kill the player did not make. No randomness.
 
-const Ring := preload("res://game/enemy/burster/burster_ring.gd")
 const Keg := preload("res://game/enemy/burster/burster_keg.gd")
 const SELF_BURST := &"self_burst"
 const CHEST := 0.82
 
-var _ring: Ring
 var _keg: Keg
 var _cue_played := false
 ## Seconds left of a spent body that a True Issen already in flight may still cut down.
@@ -38,10 +36,6 @@ func _ready() -> void:
 	_keg.setup(self, _look.mats)
 	receiver.max_health = _t().max_health
 	receiver.reset_health()
-	_ring = Ring.new()
-	_ring.name = "BlastRing"
-	add_child(_ring)
-	_ring.setup(_t().blast_radius)
 
 func _t() -> AshBursterTuning:
 	return tuning as AshBursterTuning
@@ -64,8 +58,6 @@ func _in_armor() -> bool:
 
 func _clear_fuse() -> void:
 	_cue_played = false
-	if _ring != null:
-		_ring.clear()
 
 # ---- public contracts -------------------------------------------------------
 
@@ -80,7 +72,7 @@ func get_threat() -> Dictionary:
 	out["in_cue"] = _cue_lit()
 	return out
 
-## The blast: inside the drawn circle, at a near height, with nothing solid between.
+## The blast: within range, at a near height, with nothing solid between.
 func strike_contains(target_position: Vector3) -> bool:
 	return _blast_reaches(target_position, _t().blast_radius)
 
@@ -180,24 +172,10 @@ func _physics_process(delta: float) -> void:
 
 # ---- presentation -----------------------------------------------------------
 
-func _update_telegraph(progress: float) -> void:
-	super._update_telegraph(progress)
-	if _ring == null:
-		return
-	var cue := _cue_lit()
-	_ring.show_fuse(progress, cue)
-	if cue and not _cue_played:
+func _update_telegraph(_progress: float) -> void:
+	if not _cue_played and _cue_lit():
 		_cue_played = true
 		_play("windup_cue", _t().cue_pitch)
-
-func _apply_visuals() -> void:
-	if state != State.WINDUP or _look.mats.is_empty():
-		super._apply_visuals()
-		return
-	var p := clampf(_timer / _windup_len, 0.0, 1.0)
-	var color := Ring.CUE_COLOR if _cue_lit() else Ring.FUSE_COLOR
-	var energy := AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY * (1.6 if _cue_lit() else 0.2 + p)
-	_look.apply(color, 0.2 + 0.5 * p, color, energy, status, false, _in_armor())
 
 func _burst_effects() -> void:
 	var at := global_position + Vector3.UP * 0.9

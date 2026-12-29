@@ -44,7 +44,7 @@ func _run() -> void:
 	_world.add_child(_director)
 	await _frames(2)
 	_test_flank_and_telegraph()
-	_test_cue_look()
+	_test_attack_look()
 	_test_lunge()
 	_test_retreat_and_punish()
 	_test_token_exits()
@@ -120,7 +120,7 @@ func _test_flank_and_telegraph() -> void:
 	var off_front := rad_to_deg(Vector3.FORWARD.angle_to(bearing))
 	_check(off_front >= 60.0, "it strikes from the flank, not head on (%.0f deg)" % off_front)
 	_check(_director.has_token(enemy) and telegraphed == [Tuning.windup_seconds], "one token and one telegraph per attack")
-	_check(enemy.telegraph.visible, "telegraph shows for the windup")
+	_check(not enemy.telegraph.is_visible_in_tree(), "windup draws no warning marker")
 	var ticks := 0
 	var cue_ticks := 0
 	while enemy.state == AshGrunt.State.WINDUP and ticks < 120:
@@ -139,34 +139,22 @@ func _test_flank_and_telegraph() -> void:
 	_check(absi(cue_ticks - roundi(Tuning.cue_seconds / DT)) <= 2, "cue spans the last %.2fs before the blow (%d ticks)" % [Tuning.cue_seconds, cue_ticks])
 	enemy.free()
 
-## The lit look keeps its old moments (windup cue, then the whole strike state) without whitening the body.
-func _test_cue_look() -> void:
+func _test_attack_look() -> void:
 	var enemy := _fresh()
-	var entry: Dictionary = enemy.model.body_materials[0]
-	var material := entry["mat"] as ShaderMaterial
-	var base: Color = entry["base"]
-	var lit_ticks := 0
-	var active_ticks := 0
-	var wrong := 0
-	var tint := 0.0
-	var energy := 0.0
+	var material := enemy.model.body_materials[0]["mat"] as ShaderMaterial
+	var unchanged := true
+	var saw_cue := false
+	var saw_strike := false
 	for i in 600:
 		_tick(enemy)
-		var expected: bool = enemy.state == AshGrunt.State.ACTIVE \
-			or (enemy.state == AshGrunt.State.WINDUP and bool(enemy.get_threat()["in_cue"]))
-		var lit := is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), Tuning.cue_rim_strength)
-		wrong += 0 if lit == expected else 1
-		if lit:
-			var albedo: Color = material.get_shader_parameter(&"albedo")
-			tint = maxf(tint, maxf(albedo.r - base.r, maxf(albedo.g - base.g, albedo.b - base.b)))
-			energy = maxf(energy, float(material.get_shader_parameter(&"hit_energy")))
-			lit_ticks += 1
-			active_ticks += 1 if enemy.state == AshGrunt.State.ACTIVE else 0
+		saw_cue = saw_cue or (enemy.state == AshGrunt.State.WINDUP and bool(enemy.get_threat()["in_cue"]))
+		saw_strike = saw_strike or enemy.state == AshGrunt.State.ACTIVE
+		unchanged = unchanged and not enemy.telegraph.is_visible_in_tree() \
+			and is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength) \
+			and is_zero_approx(float(material.get_shader_parameter(&"hit_energy")))
 		if enemy.state == AshGrunt.State.RECOVERY:
 			break
-	_check(wrong == 0 and active_ticks > 0 and lit_ticks > active_ticks, "cue lights on the same ticks (%d, %d of them striking, %d wrong)" % [lit_ticks, active_ticks, wrong])
-	_check(tint <= 0.08 and energy <= 0.15 and energy > 0.0, "lit body stays dark (albedo +%.3f, glow %.2f)" % [tint, energy])
-	_check(is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "recovery restores the rim")
+	_check(saw_cue and saw_strike and unchanged, "windup and lunge keep the regular rim and body appearance")
 	enemy.free()
 	enemy = _fresh()
 	_until(enemy, AshGrunt.State.ACTIVE)
@@ -187,7 +175,7 @@ func _test_cue_look() -> void:
 	material = enemy.model.body_materials[0]["mat"]
 	enemy.receiver.apply_damage({"damage": 9999.0})
 	_tick(enemy)
-	_check(enemy.is_dead() and is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "killed while the cue is lit: the gold rim goes at once")
+	_check(enemy.is_dead() and is_equal_approx(float(material.get_shader_parameter(&"rim_strength")), enemy.model.rim_strength), "death during a lunge keeps the regular rim")
 	enemy.free()
 
 func _test_lunge() -> void:
