@@ -98,6 +98,7 @@ func _check_dressing() -> void:
 		" left out=", art.scenery.left_out)
 	_check(meshes <= MESH_BUDGET, "the art is a few merged meshes (%d)" % meshes)
 	_check_hiding(art)
+	_check_masonry(art)
 
 	var stand_in := Node3D.new()
 	root.add_child(stand_in)
@@ -111,7 +112,9 @@ func _check_dressing() -> void:
 		"the bridge is in the way on the stair and over no spawn: %s" % [covered])
 	stand_in.position = under + Vector3.UP * AshPlayerAerial.STAND_HEIGHT
 	art._process(1.0)
-	_check(is_equal_approx(art.bridge_solid, Art.BRIDGE_THIN), "the bridge thins while it covers Kane")
+	_check(is_equal_approx(art.bridge_solid, Art.BRIDGE_THIN)
+		and is_equal_approx(art._bridge_material.get_shader_parameter(&"solid"), Art.BRIDGE_THIN),
+		"the bridge material thins while it covers Kane")
 	stand_in.position = _layout.point("10z_center") + Vector3.UP * AshPlayerAerial.STAND_HEIGHT
 	art._process(1.0)
 	_check(is_equal_approx(art.bridge_solid, 1.0), "and is whole again once it does not")
@@ -122,6 +125,26 @@ func _check_dressing() -> void:
 	await _frames(3)
 	_check(again != art and _layout.find_children("MorthisArt*", "", false, false).size() == 1
 		and int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) <= nodes, "dressing again replaces the old art")
+
+
+func _check_masonry(art: Node3D) -> void:
+	var masonry := 0
+	for batch: Node in art.get_children():
+		if batch is MeshInstance3D and (batch.name.begins_with("Stone") or batch.name.begins_with("Base")):
+			masonry += 1
+			var material: ShaderMaterial = batch.material_override
+			var shadow_mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if batch.name.begins_with("Stone") \
+				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_check(material.shader == Art.STONE and batch.cast_shadow == shadow_mode,
+				"%s uses opaque stone with its customary shadow mode" % batch.name)
+	_check(masonry > 0, "permanent masonry batches are present")
+	var bridge_meshes: Array[Node] = art.bridge.find_children("*", "MeshInstance3D", true, false)
+	_check(not bridge_meshes.is_empty() and bridge_meshes.all(func(mesh: MeshInstance3D) -> bool:
+		return (mesh.material_override == art._bridge_material
+			and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	), "the bridge alone uses the non-shadow-casting fade material")
+	_check(Art.STONE != Art.BRIDGE_STONE and art._bridge_material.shader == Art.BRIDGE_STONE,
+		"the bridge fade and opaque stone have separate shaders")
 
 
 ## Every few vertices of the solid scenery: none may cover a floor from the gameplay camera. The great bridge thins

@@ -14,7 +14,8 @@ const Dressing := preload("res://game/campaign/morthis/art/morthis_dressing.gd")
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
 const FLOOR := preload("res://game/campaign/morthis/art/morthis_floor.gdshader")
-const STONE := preload("res://game/campaign/morthis/art/morthis_stone.gdshader")
+const STONE := preload("res://game/campaign/morthis/art/morthis_opaque_stone.gdshader")
+const BRIDGE_STONE := preload("res://game/campaign/morthis/art/morthis_stone.gdshader")
 const SHAFT := preload("res://game/campaign/morthis/art/morthis_shaft.gdshader")
 const NODE_NAME := &"MorthisArt"
 
@@ -77,7 +78,7 @@ func _build() -> void:
 	bridge.name = "GreatBridge"
 	add_child(bridge)
 	_bridge_material = ShaderMaterial.new()
-	_bridge_material.shader = STONE
+	_bridge_material.shader = BRIDGE_STONE
 	_bridge_material.set_shader_parameter("grain_map", grain)
 	var thinned: Dictionary = {}
 	for bin: StringName in Batch.BINS:
