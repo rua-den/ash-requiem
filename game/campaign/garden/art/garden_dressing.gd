@@ -334,8 +334,12 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 				crest + out * (0.19 + lobe * 0.42) - Vector3.UP * 0.048,
 				crest + out * (0.22 + lobe * 0.43) - Vector3.UP * (0.18 + wave * 0.12),
 			]))
+		# Moss spreads farther in beside exposed timber and gathers in bays.
+		var spread: float = 0.46 + wave * 0.30 + lobe * 0.24
+		if root:
+			spread += 0.32 + lobe * 0.49
 		rows.append(PackedVector3Array([
-			at - out * (0.42 + wave * 0.34) + Vector3.UP * 0.011,
+			at - out * spread + Vector3.UP * 0.011,
 			at - out * 0.20 + Vector3.UP * (0.024 + wave * 0.028),
 			at + out * (0.06 + wave * 0.20) + Vector3.DOWN * 0.025,
 			at + out * (0.13 + wave * 0.24) + Vector3.DOWN * (0.24 + wave * 0.17),
@@ -352,7 +356,7 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 			var cluster: float = smoothstep(0.15, 0.86, 0.51 + 0.33 * sin(at.z * 2.21 + at.x * 0.93)
 				+ 0.16 * sin(at.z * 0.92 - at.x * 1.35))
 			if cluster > 0.54 and index % 2 == 0:
-				var crest: Vector3 = at + Vector3.UP * edge_y - out * rng.randf_range(0.28, 0.72)
+				var crest: Vector3 = at + Vector3.UP * edge_y - out * rng.randf_range(0.32, spread * 0.88)
 				if _floor_near(crest):
 					_art.batch.clump(&"foliage", crest, Vector3(0.31 + cluster * 0.41, 0.050, 0.41),
 						_look.moss.lerp(_look.hedge, rng.randf()), rng)

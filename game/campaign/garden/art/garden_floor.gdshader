@@ -101,7 +101,7 @@ vec3 broken_stone(vec2 p, vec3 base, bool slate) {
 
 // Long carved strands pinch and diverge around grain knots instead of reading as brush strokes.
 vec3 root_wood(vec2 p, vec3 base, float y, float up) {
-	float sweep = sin(p.y * 0.25 + p.x * 0.12) * 1.48 + sin(p.y * 0.54 + p.x * 0.44) * 0.42;
+	float sweep = sin(p.y * 0.25 + p.x * 0.12) * 1.30 + sin(p.y * 0.54 + p.x * 0.44) * 0.36;
 	vec2 q = vec2(p.x + sweep + y * 0.42, p.y);
 	vec2 knot_cell = floor(q / vec2(2.8, 5.2));
 	vec2 eye = (fract(q / vec2(2.8, 5.2)) - 0.5) * vec2(1.9, 5.1);
@@ -114,14 +114,19 @@ vec3 root_wood(vec2 p, vec3 base, float y, float up) {
 	float first = smoothstep(0.63, 0.89, fibre);
 	float split = smoothstep(0.58, 0.87, noise(q * vec2(2.2, 0.39) + 6.8)) * first;
 	float sheen = smoothstep(0.01, 0.36, fluting) * (1.0 - smoothstep(0.44, 0.85, fluting));
-	vec3 wood = base * vec3(1.09, 1.05, 0.98);
-	wood *= 0.91 + 0.053 * fluting + 0.10 * sheen + 0.20 * whisker;
+	float luma = dot(base, vec3(0.2126, 0.7152, 0.0722));
+	vec3 wood = mix(base, vec3(luma), 0.38) * vec3(1.02, 1.01, 0.99);
+	wood *= 0.94 + 0.035 * fluting + 0.068 * sheen + 0.17 * whisker;
 	float grain_cut = smoothstep(0.60, 0.79, noise(q * vec2(15.6, 1.84) + 22.4));
 	grain_cut *= smoothstep(0.36, 0.66, noise(q * vec2(0.94, 0.49) + 8.1));
 	wood *= 1.0 - 0.16 * first - 0.27 * split - 0.20 * knot - 0.28 * grain_cut;
-	float moss_edge = noise(q * vec2(0.89, 0.43) + 41.0) * 0.72 + noise(p * 3.1 + 17.0) * 0.28;
-	float moss_mask = smoothstep(0.57 + 0.15 * up, 0.79 + 0.08 * up, moss_edge + 0.06 * first);
-	return mix(wood, moss * (0.64 + 0.68 * whisker), moss_mask * 0.83);
+	float strand = noise(q * vec2(0.94, 0.39) + 41.0);
+	float moss_edge = strand * 0.61 + noise(p * 2.7 + 17.0) * 0.23 + 0.16 * whisker;
+	float bankwood = smoothstep(0.021, 0.089, base.g - base.b);
+	float moss_mask = smoothstep(0.55 + 0.16 * up - bankwood * 0.19, 0.77 + 0.065 * up,
+		moss_edge + first * 0.095 + bankwood * 0.18);
+	vec3 cover = moss * vec3(0.79, 0.81, 0.72) * (0.57 + 0.36 * whisker + 0.26 * strand);
+	return mix(wood, cover, moss_mask * 0.89);
 }
 
 // Closely spaced mineral fronts follow the shallow terrace's contours and feather away as they dry.
@@ -146,6 +151,32 @@ vec3 shell_layers(vec2 p, vec3 base) {
 	return stone * (0.98 + 0.07 * flakes + 0.07 * glaze);
 }
 
+// Leaning crowns break up the water reflections beside the real banks.
+float branch_shadow(vec2 p, float axis, float span, float width) {
+	float bark = 1.0 - smoothstep(width, width * 2.9 + 0.035, abs(p.y - axis));
+	return bark * (1.0 - smoothstep(span * 0.52, span, p.x));
+}
+
+float bank_canopy(vec2 p, vec2 root, float side, float extent) {
+	vec2 q = (p - root) * vec2(side, 1.0);
+	float reach = q.x / extent;
+	float envelope = smoothstep(-1.9, 0.10, q.x) * (1.0 - smoothstep(0.30, 1.08, reach));
+	vec2 ripple_space = vec2(p.y * 0.44 + p.x * 0.27, p.x * 0.23 - p.y * 0.37);
+	float distort = (noise(ripple_space * 4.9 + 17.3) - 0.5) * 0.28;
+	q.y += distort + sin(q.x * 0.62) * 0.24;
+	float fork = -0.27 * q.x - 0.36;
+	float trunk = branch_shadow(q, fork, extent, mix(0.24, 0.035, clamp(reach, 0.0, 1.0)));
+	float limb = branch_shadow(q, 0.73 * q.x - 1.67, extent * 0.79, 0.085) * smoothstep(0.8, 2.3, q.x);
+	float twig = branch_shadow(q, -0.61 * q.x + 0.62, extent * 0.95, 0.052) * smoothstep(1.55, 3.1, q.x);
+	float crown = exp(-abs(q.y - fork) * 0.19) * envelope;
+	vec2 dapple = vec2(q.x * 0.68, q.y * 0.82) + vec2(q.y * 0.23, q.x * 0.24);
+	float leaves = noise(dapple + vec2(13.0, 25.0)) * 0.69 + noise(dapple * 2.7 + 31.0) * 0.31;
+	float clusters = smoothstep(0.39, 0.70, leaves) * crown;
+	float veiled = 0.31 + 0.69 * smoothstep(0.22, 0.66, leaves);
+	float twigs = max(trunk * veiled, max(limb * 0.81, twig * 0.73)) * envelope;
+	return clamp(clusters * 0.71 + twigs * 0.38, 0.0, 1.0);
+}
+
 vec3 fountain_shallows(vec2 p, vec3 base) {
 	float bank = abs(p.x + 1.0) * 0.087 + sin(p.y * 0.69 + p.x * 0.41) * 0.11;
 	vec2 across = vec2(p.x - p.y, p.y + p.x);
@@ -157,7 +188,11 @@ vec3 fountain_shallows(vec2 p, vec3 base) {
 	float depth = smoothstep(0.16, 0.92, bank);
 	vec3 water = mix(base * vec3(0.92, 0.96, 0.99), base * vec3(0.50, 0.67, 0.75), depth);
 	float canopy = smoothstep(0.47, 0.66, noise(shade_at * vec2(1.8, 0.41) + 7.2));
-	water *= 0.96 + 0.12 * crown - (reflection + 0.27 * canopy) * (0.13 + 0.4 * depth);
+	water *= 0.99 + 0.08 * crown - (reflection + 0.22 * canopy) * (0.09 + 0.20 * depth);
+	float left_crown = bank_canopy(p, vec2(-11.7, -136.9), 1.0, 9.2);
+	float right_crown = bank_canopy(p, vec2(11.2, -144.0), -1.0, 8.9);
+	float branches = max(left_crown, right_crown);
+	water *= mix(vec3(1.0), vec3(0.45, 0.56, 0.62), branches);
 	float shelf = smoothstep(0.24, 0.86, bank + (noise(p * 0.64) - 0.5) * 0.32);
 	float contour = abs(sin((bank + noise(p * 0.47) * 0.24) * 14.0));
 	float mineral = (1.0 - smoothstep(0.08, 0.24, contour)) * shelf * smoothstep(0.20, 0.69, crown);
@@ -257,8 +292,17 @@ void fragment() {
 			tone = 0.88 + 0.22 * s.y;
 		} else if (kind == 5) {
 			bool reservoir = at.z >= -120.0;
-			color = reservoir ? shell_layers(p, base) : fountain_shallows(p, base);
-			rough = reservoir ? 0.66 : 0.28;
+			if (reservoir) {
+				color = shell_layers(p, base);
+				float west = bank_canopy(p, vec2(-10.7, -99.3), 1.0, 8.8);
+				float east = bank_canopy(p, vec2(7.2, -101.6), -1.0, 7.0);
+				float overhang = max(west, east);
+				color *= mix(vec3(0.95, 0.96, 0.97), vec3(0.52, 0.63, 0.65), overhang);
+				rough = 0.66;
+			} else {
+				color = fountain_shallows(p, base);
+				rough = 0.28;
+			}
 		} else {
 			// Ramps: shallow steps that only look like steps.
 			float step_at = at.z / 0.62;
