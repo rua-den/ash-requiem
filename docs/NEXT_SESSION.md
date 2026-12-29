@@ -1,5 +1,9 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R04 · Đang nâng cấp sàn
+
+Mốc đã push trước khi sửa là `a5ba0030`. Chủ dự án yêu cầu push từng mốc của đợt này. Kiểm tra `git status -sb`, `git worktree list` và các nhánh `r04-veyr`, `r04-garden`, `r04-morthis` trước khi tiếp tục. Giữ nguyên camera, logic di chuyển, va chạm và quy tắc ẩn cảnh báo đòn địch. So sánh [15 góc chơi](campaign/endgame-r01/r04/README.md) với goal, kiểm tra bot và regression Linux. Bỏ qua Windows.
+
 ## R03 · Tiếp tục sau khi gián đoạn
 
 - Chủ dự án đã yêu cầu nhập R03 vào `main` cục bộ. Đã nhập bản sàn `80ad5115`, bộ đếm render của bot `cb7c7724` và bản bỏ cảnh báo đòn địch `562f05fe`. Chỉ chủ dự án push. Bỏ qua Windows. Những yêu cầu không merge bên dưới là lịch sử.
