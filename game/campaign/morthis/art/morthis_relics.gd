@@ -5,7 +5,7 @@ const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MARBLE := Color("aca7a5")
 const RIND := Color("827b7e")
 const IRON := Color("554641")
-const BRASS := Color("bc9258")
+const BRASS := Color("8e7155")
 const SHALE := Color("615961")
 var _batch: Batch
 var _orb: Array
@@ -79,6 +79,31 @@ func bank(start: Vector3, length: float) -> void:
 				_batch.add(&"glow", _flame, Transform3D(Basis.from_scale(Vector3(0.08, 0.19, 0.08)), wick + Vector3.UP * 0.075), Color("ffcf80"))
 
 
+## A toppled guardian folded over its knees in the ash of the well bank.
+func sentinel(at: Vector3) -> void:
+	var pose := Transform3D(Basis(Vector3.UP, 0.66), at)
+	var scale := Basis(Vector3.RIGHT, -0.36)
+	var plate := Color("7a7473")
+	var hem := Color("50373d")
+	_stone(pose * Vector3(0, 0.72, -0.07), Vector3(1.85, 1.82, 1.22), SHALE, pose.basis * scale)
+	_stone(pose * Vector3(0, 1.72, -0.33), Vector3(1.03, 1.14, 0.94), plate.darkened(0.18), pose.basis * scale)
+	_stone(pose * Vector3(0, 1.68, 0.06), Vector3(0.66, 0.74, 0.31), Color("27232b"), pose.basis * scale)
+	for side: float in [-1.0, 1.0]:
+		var shoulder := Vector3(side * 0.75, 1.17, -0.17)
+		var elbow := Vector3(side * 0.96, 0.53, 0.33)
+		var glove := Vector3(side * 0.63, 0.31, 0.84)
+		var knee := Vector3(side * 0.58, 0.35, 0.64)
+		_stone(pose * shoulder, Vector3(0.71, 0.59, 0.73), plate, pose.basis * scale)
+		_rod(pose * shoulder, pose * elbow, 0.28, SHALE)
+		_rod(pose * elbow, pose * glove, 0.25, plate)
+		_stone(pose * knee, Vector3(0.66, 0.56, 0.85), plate.darkened(0.20), pose.basis)
+		_rod(pose * knee, pose * Vector3(side * 0.77, 0.13, 1.24), 0.24, SHALE)
+		for fold: int in 4:
+			var root := Vector3(side * (0.43 + 0.12 * fold), 0.99 - 0.09 * fold, -0.53)
+			var fall := Vector3(side * (0.59 + fold * 0.22), 0.02, -1.29 + fold * 0.12)
+			_rod(pose * root, pose * fall, 0.17, hem.darkened(0.07 * fold), &"base")
+
+
 func hand(at: Vector3) -> void:
 	_stone(at + Vector3(-0.44, -3.0, 0), Vector3(3.8, 8.2, 4.9), RIND)
 	_stone(at, Vector3(3.6, 3.7, 6.0), MARBLE.darkened(0.18))
@@ -145,7 +170,7 @@ func bell(at: Vector3, axis: Vector3, scale: float) -> void:
 		shell.top_radius = (b.x if i < 8 else a.x) * scale
 		shell.bottom_radius = (a.x if i < 8 else b.x) * scale
 		shell.height = maxf(absf(b.y - a.y), 0.01) * scale
-		var color: Color = BRASS if i in [1, 5, 7] else (Color("241d21") if i >= 8 else Color("83613e"))
+		var color: Color = BRASS if i in [1, 5, 7] else (Color("241d21") if i >= 8 else Color("655449"))
 		_batch.add(&"winch", shell.get_mesh_arrays(), Transform3D(orient, at + orient.y * (a.y + b.y) * 0.5 * scale), color)
 	var clapper: Vector3 = at + orient.y * 1.1 * scale + Vector3.DOWN * 0.35 * scale
 	_rod(at - orient.y * scale, clapper, scale * 0.21, IRON, &"winch")
@@ -157,7 +182,8 @@ func rubble(a: Vector3, b: Vector3, outside: Vector3) -> void:
 	var n: int = ceili(a.distance_to(b) / 0.8)
 	for i: int in n:
 		var t: float = (i + 0.5) / n
-		var depth: float = 0.4 + 0.8 * pow(sin(t * 5.0 + a.z), 2.0)
-		var at: Vector3 = a.lerp(b, t) + outside * depth * 0.53 - Vector3.UP * _rng.randf_range(0.31, 0.54)
-		var radius := Vector3(0.72, _rng.randf_range(0.36, 0.47), 0.72) + outside.abs() * depth * 0.5
-		_batch.clump(&"base", at, radius, Color(SHALE.lightened(_rng.randf_range(0.01, 0.2)), 0), _rng)
+		var depth: float = 0.22 + 0.87 * pow(sin(t * 5.0 + a.z), 2.0)
+		var at: Vector3 = a.lerp(b, t) + outside * depth * 0.48 - Vector3.UP * _rng.randf_range(0.30, 0.63)
+		var span: float = _rng.randf_range(0.23, 0.68)
+		var radius := Vector3(span, _rng.randf_range(0.16, 0.46), span) + outside.abs() * depth * 0.47
+		_batch.clump(&"base", at, radius, Color(SHALE.lightened(_rng.randf_range(0.02, 0.17)), 0), _rng)

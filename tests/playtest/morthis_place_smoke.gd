@@ -235,6 +235,7 @@ func _check_dressing() -> void:
 
 func _check_masonry(art: Node3D) -> void:
 	var masonry := 0
+	var fracture_vertices := 0
 	for batch: Node in art.get_children():
 		if batch is MeshInstance3D and (batch.name.begins_with("Stone") or batch.name.begins_with("Base")):
 			masonry += 1
@@ -243,7 +244,13 @@ func _check_masonry(art: Node3D) -> void:
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_check(material.shader == Art.STONE and batch.cast_shadow == shadow_mode,
 				"%s uses opaque stone with its customary shadow mode" % batch.name)
+			if batch.name.begins_with("Base"):
+				var colors: PackedColorArray = batch.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+				for color: Color in colors:
+					if is_zero_approx(color.a):
+						fracture_vertices += 1
 	_check(masonry > 0, "permanent masonry batches are present")
+	_check(fracture_vertices > 1000, "the fractured rims and cliff rubble use the uncut stone profile")
 	var bridge_meshes: Array[Node] = art.bridge.find_children("*", "MeshInstance3D", true, false)
 	_check(not bridge_meshes.is_empty() and bridge_meshes.all(func(mesh: MeshInstance3D) -> bool:
 		return (mesh.material_override == art._bridge_material

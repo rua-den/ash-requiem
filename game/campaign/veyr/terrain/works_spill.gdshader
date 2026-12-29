@@ -9,8 +9,10 @@ void fragment() {
 	if (edge > 0.94) {
 		discard;
 	}
-	float aerated = smoothstep(-0.25, 0.87, streak * 0.49 + riffle * 0.36 + sweep * 0.21 + UV.y * 0.17);
-	vec3 water = mix(vec3(0.074, 0.18, 0.20), vec3(0.57, 0.68, 0.65), aerated);
+	float strand = sin(94.0 * UV.x + 3.8 * sweep + 2.0 * riffle);
+	float aerated = smoothstep(-0.31, 0.83,
+		streak * 0.43 + riffle * 0.28 + sweep * 0.22 + strand * 0.23 + UV.y * 0.35);
+	vec3 water = mix(vec3(0.093, 0.20, 0.23), vec3(0.75, 0.86, 0.84), aerated);
 	vec3 slag = mix(vec3(0.49, 0.083, 0.024), vec3(1.0, 0.51, 0.13), aerated);
 	ALBEDO = mix(water, slag, COLOR.r);
 }

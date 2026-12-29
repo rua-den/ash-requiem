@@ -116,8 +116,8 @@ func _light(geometry: Node3D) -> void:
 	sky.fog_depth_begin = look.fog_begin
 	sky.fog_depth_end = look.fog_end
 	sky.volumetric_fog_density = 0.006
-	sky.volumetric_fog_albedo = Color(0.82, 0.76, 0.68)
-	sky.volumetric_fog_emission = Color(0.03, 0.026, 0.022)
+	sky.volumetric_fog_albedo = Color(0.77, 0.79, 0.83)
+	sky.volumetric_fog_emission = Color(0.026, 0.027, 0.03)
 	sky.volumetric_fog_length = 46.0
 	sky.volumetric_fog_temporal_reprojection_enabled = true
 	sky.volumetric_fog_ambient_inject = 0.0
@@ -157,7 +157,6 @@ func _absorb(piece: Node) -> void:
 		var tone: Color = look.get(floor_look[1])
 		batch.add(&"floor", mesh.mesh.surface_get_arrays(0), at, Color(tone, floor_look[0] / 8.0))
 	elif piece_name.begins_with("Rail"):
-		batch.add(&"stone", mesh.mesh.surface_get_arrays(0), at, look.wall)
 		scenery.rail(_corners(shape, at))
 	elif piece_name.begins_with("Prop"):
 		scenery.well(at.origin, (mesh.mesh as BoxMesh).size)
@@ -213,10 +212,10 @@ func _materials() -> Dictionary:
 	var metal := StandardMaterial3D.new()
 	metal.vertex_color_use_as_albedo = true
 	metal.vertex_color_is_srgb = true
-	metal.roughness = 0.38
-	metal.metallic = 0.6
+	metal.roughness = 0.60
+	metal.metallic = 0.46
 	metal.emission_enabled = true
-	metal.emission = Color(0.05, 0.035, 0.015)
+	metal.emission = Color(0.023, 0.017, 0.011)
 	return {&"winch": metal, &"floor": ground, &"stone": stone, &"base": stone, &"hedge": foliage,
 		&"foliage": foliage, &"glow": glow, &"glass": glass}
 

@@ -1,10 +1,13 @@
 shader_type spatial;
 render_mode diffuse_burley;
 
+#include "res://game/campaign/veyr/terrain/fractured_basalt.gdshaderinc"
+
 uniform vec4 stone_color : source_color = vec4(0.52, 0.47, 0.42, 1.0);
 uniform vec4 deposit_color : source_color = vec4(0.21, 0.22, 0.20, 1.0);
 uniform bool weathered_deck = false;
 uniform float exposed_rock = 0.4;
+uniform float iron_oxide = 0.0;
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -45,13 +48,22 @@ void fragment() {
 	ALBEDO = worn_color * (0.83 + 0.20 * mottling + 0.05 * speckle) * mix(0.58, 1.0, seam);
 	ROUGHNESS = mix(0.80, 0.95, deposit);
 	if (weathered_deck && face.y > 0.62) {
-		float slate = weather(metres * vec2(4.6, 3.4) + vec2(drift * 0.72, 0.0));
-		float shelf = smoothstep(0.36, 0.84, deposit * 0.54 + slate * 0.29 + exposed_rock * 0.22);
-		float wheel_rut = 1.0 - smoothstep(0.09, 0.30,
-			abs(abs(metres.x - sin(metres.y * 0.31) * 0.67) - 1.22));
-		vec3 road = worn_color * mix(vec3(0.76, 0.59, 0.48), vec3(0.55, 0.55, 0.52), exposed_rock);
-		vec3 rock = worn_color * vec3(0.60, 0.63, 0.63);
-		float rut = 0.16 * wheel_rut * (1.0 - exposed_rock) * (0.39 + 0.61 * slate);
-		ALBEDO = mix(road, rock, shelf) * (0.62 + 0.15 * drift + 0.31 * slate + 0.08 * speckle - rut);
+		float slate = weather(metres * vec2(3.7, 2.6) + vec2(drift * 0.72, 0.0));
+		vec2 warped = metres + vec2(slate, deposit) * 0.19 + vec2(speckle, slate) * 0.06;
+		vec2 plate = basalt_fracture(vec2(dot(warped, vec2(0.63, 0.29)),
+			dot(warped, vec2(-0.23, 0.74))));
+		vec2 fractures = basalt_chips(plate);
+		float shelf = smoothstep(0.32, 0.70, deposit * 0.46 + slate * 0.23 + exposed_rock * 0.34);
+		float soot = smoothstep(0.48, 0.74, weather(metres * 1.37) * 0.63 + slate * 0.37);
+		float rust = smoothstep(0.38, 0.82, deposit * 0.64 + slate * 0.37);
+		vec3 road = worn_color * vec3(0.73, 0.68, 0.66);
+		vec3 rock = worn_color * vec3(0.64, 0.64, 0.65);
+		road = mix(road, vec3(0.137, 0.064, 0.035), rust * iron_oxide);
+		vec3 color = mix(road, rock, shelf);
+		color *= 0.82 + 0.15 * slate + 0.17 * plate.y + 0.07 * speckle - 0.14 * soot;
+		color *= 1.0 - fractures.x * (0.085 + 0.23 * shelf) + fractures.y * 0.14;
+		ALBEDO = color;
+		ROUGHNESS = mix(0.93, 0.72, soot * shelf);
+		SPECULAR = 0.23;
 	}
 }

@@ -2,16 +2,17 @@ extends RefCounted
 ## Batched silhouettes and spillways around Veyr's original combat decks.
 
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const MATERIAL := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const SPILL := preload("res://game/campaign/veyr/terrain/works_spill.gdshader")
 const STONE := Color("71645a")
 const SHALE := Color("464045")
 const TIMBER := Color("584235")
 const IRON := Color("51474a")
-const RUST := Color("684735")
+const RUST := Color("704638")
 const BRONZE := Color("785638")
-const VERDIGRIS := Color("465c57")
+const VERDIGRIS := Color("4e5957")
 const CLOTH := Color("782b34")
-const LIP := Color("8c6950")
+const LIP := Color("6e5442")
 const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const STONE_BIN := &"stone"
 const LOW_BIN := &"base"
@@ -47,16 +48,17 @@ static func sluice_falls(parent: Node3D) -> void:
 	var spill := _surface()
 	# Mouth centres match the intake and gallery fixtures. Each sheet bends before it drops.
 	for mouth: Vector3 in [Vector3(-23.55, -1.74, -46.17), Vector3(-24.95, -1.52, -53.62), Vector3(-26.25, -2.03, -75.64)]:
-		_sheet(spill, mouth, Vector3(1.08, -1.32, 0.12), Vector3.BACK, 0.81, 0.0)
+		_sheet(spill, mouth, Vector3(1.08, -1.32, 0.12), Vector3.BACK, 1.08, 0.0)
 	_finish_spill(parent, "AqueductSluiceFalls", spill)
 
 
 static func weir(parent: Node3D) -> void:
 	var group: Node3D = _group(parent, "NorthWeirRepairs")
 	var batch := Batch.new()
+	_repaired_bridge(batch)
 	# Crosswise fishplates and cut-off stays pick out the join between stone and timber.
 	for z: float in [-70.87, -71.32, -73.72, -74.16]:
-		batch.box(LOW_BIN, Vector3(16, 8.032, z), Vector3(4.54, 0.035, 0.22), RUST, 0.038 * sin(z))
+		batch.box(LOW_BIN, Vector3(16, 8.027, z), Vector3(4.54, 0.035, 0.22), RUST, 0.038 * sin(z))
 		for x: float in [13.91, 14.36, 17.64, 18.09]:
 			batch.box(LOW_BIN, Vector3(x, 8.058, z), Vector3(0.11, 0.031, 0.105), LIP.darkened(0.21), 0.38)
 	for side: float in [-1.0, 1.0]:
@@ -81,12 +83,42 @@ static func weir(parent: Node3D) -> void:
 	_commit(batch, group)
 	var spill := _surface()
 	for start: Vector3 in [Vector3(20.50, 7.18, -64.19), Vector3(20.51, 7.08, -65.47), Vector3(18.94, 6.75, -70.10)]:
-		_sheet(spill, Sections.locate(1, start), Vector3(1.21, -11.33, -0.23), Vector3.BACK, 0.80, 0.0)
+		_sheet(spill, Sections.locate(1, start), Vector3(1.21, -11.33, -0.23), Vector3.BACK, 1.37, 0.0)
 	for z: float in [-76.35, -78.10]:
 		var lip: Vector4 = Sections.sample(Sections.WEIR, z)
 		var at := Vector3(lip.x - 0.5 * lip.w - 0.20, lip.y - 0.62, z)
-		_sheet(spill, at, Vector3(-0.72, -11.6, -0.15), Vector3.BACK, 1.25, 0.0)
+		_sheet(spill, at, Vector3(-0.92, -11.6, -0.15), Vector3.BACK, 1.75, 0.0)
+	# Water escapes through the transverse break directly beneath the timber repair.
+	_sheet(spill, Vector3(18.64, 7.16, -72.68), Vector3(1.36, -10.7, -0.38), Vector3.BACK, 1.63, 0.0)
+	_sheet(spill, Vector3(18.70, 7.03, -71.63), Vector3(1.82, -10.8, 0.08), Vector3.BACK, 0.89, 0.0)
 	_finish_spill(group, "BrokenDamOverflow", spill)
+
+
+static func _repaired_bridge(batch: Batch) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 922
+	batch.box(LOW_BIN, Vector3(16, 7.68, -72.5), Vector3(4.55, 0.59, 3.0), SHALE)
+	# Narrow charcoal boards bridge the centre. Slabs and iron are still exposed at the edges.
+	for i: int in 12:
+		var z: float = -71.12 - i * 0.25
+		var split: float = rng.randf_range(-0.52, 0.44)
+		var tint: Color = TIMBER.lerp(IRON, rng.randf_range(0.26, 0.72))
+		batch.box(LOW_BIN, Vector3(15.16 + split * 0.5, 7.98, z), Vector3(1.67 + split, 0.06, 0.23), tint, rng.randf_range(-0.017, 0.025))
+		batch.box(LOW_BIN, Vector3(16.85 + split * 0.5, 7.98, z), Vector3(1.68 - split, 0.06, 0.23), tint.darkened(rng.randf_range(0.02, 0.23)))
+		for side: float in [-1.0, 1.0]:
+			var x: float = 16.0 + side * rng.randf_range(1.89, 2.05)
+			var color: Color = SHALE.lerp(STONE, rng.randf_range(0.18, 0.60))
+			batch.box(LOW_BIN, Vector3(x, 7.97, z), Vector3(rng.randf_range(0.33, 0.62), 0.08, 0.237), color, rng.randf_range(-0.16, 0.16))
+	for side: float in [-1.0, 1.0]:
+		var x: float = 16.0 + side * 1.72
+		for z: float in [-71.53, -72.40, -73.54]:
+			var plate := Vector3(x, 8.037, z)
+			batch.box(LOW_BIN, plate, Vector3(0.26, 0.047, 0.78), RUST, rng.randf_range(-0.16, 0.11))
+			for rivet: float in [-0.28, 0.28]:
+				batch.box(LOW_BIN, plate + Vector3(0, 0.027, rivet), Vector3(0.081, 0.039, 0.084), IRON, 0.39)
+		var brace := Vector3(16.0 + side * 2.27, 7.56, -72.42)
+		batch.limb(STONE_BIN, brace + Vector3(0, 0.22, 0.76), brace + Vector3(side * 0.15, -1.25, -0.53),
+			0.118, 0.126, RUST.darkened(0.29), 4)
 
 
 static func courtyard(parent: Node3D) -> void:
@@ -145,7 +177,7 @@ static func foundry(parent: Node3D) -> void:
 	_banner(batch, Vector3(10.42, 10.18, -15.79), 0.80, 1.72)
 	_commit(batch, group)
 	var water := _surface()
-	_sheet(water, Vector3(-12.97, 9.29, -11.58), Vector3(0.21, -12.40, 1.42), Vector3.RIGHT, 1.55, 0.0)
+	_sheet(water, Vector3(-12.97, 9.29, -11.58), Vector3(0.21, -12.40, 1.42), Vector3.RIGHT, 2.08, 0.0)
 	_finish_spill(group, "WheelTailwater", water)
 	var slag := _surface()
 	for lobe: int in 8:
@@ -266,9 +298,7 @@ static func _group(parent: Node3D, label: String) -> Node3D:
 
 
 static func _commit(batch: Batch, parent: Node3D) -> void:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.metallic = 0.13
-	material.roughness = 0.85
+	var material := ShaderMaterial.new()
+	material.shader = MATERIAL
+	material.set_shader_parameter("oxide", 0.39)
 	batch.commit(parent, {STONE_BIN: material, LOW_BIN: material})
