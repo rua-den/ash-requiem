@@ -1,10 +1,7 @@
-extends MeshInstance3D
-## The projected fan and the hit test use the same locked heading and sector.
+extends Node3D
+## Locked slam sector and the blade-contact embers.
 
 const TUNING := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
-const ARC_SEGMENTS := 18
-const ARM_COLOR := Color("#D07737")
-const HIT_COLOR := Color("#FFCF83")
 const FORGE_CONTACT_M := 1.35
 const EMBER_SECONDS := 0.18
 const EMBER_COLOR := Color("#D48645")
@@ -14,19 +11,12 @@ var _radius: float = 0.0
 var _from_angle: float = 0.0
 var _to_angle: float = 0.0
 var forge_embers: bool = false
-var _material: StandardMaterial3D
 var _embers: MeshInstance3D
 var _ember_mesh: ImmediateMesh
 var _ember_age: float = EMBER_SECONDS
 
 func _ready() -> void:
 	top_level = true
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_material = StandardMaterial3D.new()
-	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material_override = _material
 	if forge_embers:
 		_ember_mesh = ImmediateMesh.new()
 		var ember_material: StandardMaterial3D = AshGardenShape.material(Color.WHITE, 1)
@@ -53,20 +43,9 @@ func arm(origin: Vector3, aim: Vector3, radius: float, safe_side: int) -> void:
 	_from_angle = -TUNING.slam_fan_angle if safe_side > 0 else -TUNING.slam_gap_angle
 	_to_angle = TUNING.slam_gap_angle if safe_side > 0 else TUNING.slam_fan_angle
 	global_position = origin + Vector3.UP * 0.055
-	var surface: SurfaceTool = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in ARC_SEGMENTS:
-		var a: float = lerpf(_from_angle, _to_angle, float(i) / ARC_SEGMENTS)
-		var b: float = lerpf(_from_angle, _to_angle, float(i + 1) / ARC_SEGMENTS)
-		surface.add_vertex(Vector3.ZERO)
-		surface.add_vertex(_heading.rotated(Vector3.UP, a) * radius)
-		surface.add_vertex(_heading.rotated(Vector3.UP, b) * radius)
-	mesh = surface.commit()
-	_material.albedo_color = Color(ARM_COLOR, 0.57)
 	show()
 
 func strike() -> void:
-	_material.albedo_color = Color(HIT_COLOR, 0.88)
 	if _embers == null:
 		return
 	# The blade pins on the floor ahead of Varkhan, even when Kane is outside the fan.

@@ -475,7 +475,6 @@ func _loose_the_arrow() -> void:
 	var flight := ARROW.duplicate() as AshGardenArrowDef
 	flight.range_m = maxf(from.distance_to(to) - Field.TUNING.arrow_stop_m, 0.5) + 1.0
 	_story = AshGardenArrow.spawn(_arena, flight, from, to - from, null)
-	(_story.get_node("Lane") as Node3D).hide()  # a red lane means harm; this one is stopped
 	field.kept.append(_story)
 
 func _watch_story(foot: Vector3) -> void:
@@ -636,10 +635,9 @@ func _build_two() -> void:
 		if hurtbox != null:
 			hurtbox.collision_layer = 0
 			hurtbox.monitorable = false
-		for mark: String in ["HealthBar", "Telegraph"]:
-			var node := body.get_node_or_null(mark) as Node3D
-			if node != null:
-				node.hide()
+		var health_bar := body.get_node_or_null("HealthBar") as Node3D
+		if health_bar != null:
+			health_bar.hide()
 		_two.append(body)
 
 func _drop_two() -> void:

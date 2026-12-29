@@ -234,13 +234,9 @@ func _me() -> Vector3:
 	return _player.motor.global_position
 
 
-## Lanes the bot has had time to notice: {from, dir, length, radius, arrow (null while only drawn)}.
+## Lanes the bot has had time to notice: {from, dir, length, radius, arrow}.
 func _lanes() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for node: Node3D in get_nodes_in_group(AshGardenKagari.PREVIEW_GROUP):
-		if not node.is_queued_for_deletion():
-			found.append({"from": node.global_position, "dir": AshGardenShape.flat_dir(-node.global_basis.z),
-				"length": _boss.tuning.arrow.range_m, "arrow": null})
 	for arrow: AshGardenArrow in get_nodes_in_group(AshGardenArrow.GROUP):
 		if arrow.state != AshGardenArrow.State.GONE and not arrow.slipped:
 			found.append({"from": arrow.global_position, "dir": arrow.direction, "length": arrow.remaining_m(), "arrow": arrow})
@@ -249,7 +245,7 @@ func _lanes() -> Array[Dictionary]:
 	for lane in found:
 		var dir: Vector3 = lane.dir
 		var from: Vector3 = lane.from
-		# The line itself names the lane, so an arrow loosed along a drawn lane is not new.
+		# Use the projectile heading and line offset to track the same threat as it moves.
 		var key := "%d:%d" % [roundi(atan2(dir.x, dir.z) * 30.0), roundi((from.x * dir.z - from.z * dir.x) * 2.0)]
 		live[key] = true
 		if not _lane_seen.has(key):

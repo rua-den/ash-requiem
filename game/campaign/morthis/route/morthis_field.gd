@@ -261,8 +261,6 @@ func _end_fight() -> void:
 			child.queue_free()
 		elif child is AshGardenArrow:
 			(child as AshGardenArrow).clear()
-	for lane: Node in _arena.get_tree().get_nodes_in_group(&"garden_lane_previews"):
-		lane.queue_free()
 	_arena.director.reset()
 	_arena.director.reserved_threats = 0
 

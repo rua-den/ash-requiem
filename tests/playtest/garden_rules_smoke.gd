@@ -133,7 +133,7 @@ func _arrow_hanging() -> void:
 		await physics_frame
 		frames += 1
 	_check(absi(frames - 60) <= 1, "hangs 60 ticks (%d)" % frames)
-	_check(blink_from >= 14 and blink_from <= 16, "blinks for its last 45 (from frame %d)" % blink_from)
+	_check(blink_from >= 14 and blink_from <= 16, "enters the release window for its last 45 (from frame %d)" % blink_from)
 	await _frames(10)
 	_check(arrow.direction == heading and absf(arrow.global_position.z - at.z) < 0.001 and arrow.global_position.x > at.x + 1.0,
 		"flies on along the same line: never re-aimed at Kane")
@@ -147,17 +147,7 @@ func _arrow_lane() -> void:
 	for spec: Array in [[0.40, "hit"], [-0.40, "hit"], [0.52, "expired"], [-0.52, "expired"]]:
 		await _arrow_place(Vector3(0.0, 0.0, spec[0]))
 		var arrow := _arrow_shoot()
-		var lane := arrow.get_node("Lane") as Node3D
-		var width: float = (lane.get_node("Body") as MeshInstance3D).mesh.get_aabb().size.x
-		_check(absf(width - DEF.hit_radius_m * 2.0) < 0.001, "lane is drawn %.2f m wide" % width)
-		for part: String in ["Body", "Near", "Far"]:
-			var rim := lane.get_node_or_null(part + "/Rim") as MeshInstance3D
-			# The sides span the full width; each cap reaches the hit radius from its end of the path.
-			var reach := 0.0
-			if rim != null:
-				for v: Vector3 in rim.mesh.get_faces():
-					reach = maxf(reach, absf(v.x) if part == "Body" else Vector2(v.x, v.z).length())
-			_check(absf(reach - DEF.hit_radius_m) < 0.001, "bright rim on the lane's %s edge (%.3f m)" % [part, reach])
+		_check(arrow.get_node_or_null("Lane") == null and arrow.get_child_count() > 0, "the projectile has a model and no ground lane")
 		var result: String = await _arrow_end_of(arrow)
 		_check(result == spec[1], "Kane %.2f m off the line: %s" % [spec[0], result])
 
@@ -268,70 +258,29 @@ func _arc_spawn(def: AshGardenLowArcDef = BOSS_ARC, facing := TOWARD, warn := -1
 	return AshGardenLowArc.spawn(_room, def, Vector3.ZERO, facing, _player, null, warn)
 
 
-## The drawn fan (mesh triangles) and contains() must agree all over the floor.
+## Check both authored sectors against their configured boundaries without a projected mesh.
 func _arc_shape() -> void:
 	for def: AshGardenLowArcDef in [BOSS_ARC, CHAIN_ARC]:
-		var arc := _arc_spawn(def, Vector3(-0.3, 0.0, 1.0))
+		var facing := Vector3(-0.3, 0.0, 1.0).normalized()
+		var arc := _arc_spawn(def, facing)
 		arc.auto_step = false
-		var fill := arc.get_node("Fill") as MeshInstance3D
-		var faces := fill.mesh.get_faces()
-		var wrong := 0
-		var inside := 0
-		for ix in range(-56, 57):
-			for iz in range(-56, 57):
-				# off the lattice of the 3 degree triangle edges, where a point belongs to neither side
-				var point := Vector3(ix * 0.097 + 0.0031, 0.0, iz * 0.097 + 0.0017)
-				var local := fill.to_local(point)
-				if _arc_near_border(local, def):
-					continue
-				var drawn := _arc_in_faces(faces, Vector2(local.x, local.z))
-				inside += int(drawn)
-				wrong += int(drawn != arc.contains(point))
-		_check(inside > 500 and wrong == 0, "drawn fan and hit fan agree (%d points inside, %d differ)" % [inside, wrong])
-		_arc_rim(arc, def)
+		var middle := (def.inner_radius_m + def.outer_radius_m) * 0.5
+		var edge := deg_to_rad(def.angle_degrees * 0.5)
+		_check(arc.get_child_count() == 0 and arc.contains(facing * middle), "the low arc has a hit region and no warning mesh")
+		_check(not arc.contains(facing * (def.inner_radius_m - 0.01))
+			and not arc.contains(facing * (def.outer_radius_m + 0.01)), "both radial edges limit contact")
+		for side: float in [-1.0, 1.0]:
+			_check(arc.contains(facing.rotated(Vector3.UP, (edge - 0.01) * side) * middle)
+				and not arc.contains(facing.rotated(Vector3.UP, (edge + 0.01) * side) * middle), "the angle limits contact at each end")
 		arc.cancel()
 		await _frames(1)
-	# The point-blank burst is the same node as a full disc.
 	var disc := (preload("res://game/campaign/garden/boss/kagari_tuning.tres").burst as AshGardenLowArcDef)
 	var burst := _arc_spawn(disc)
 	burst.auto_step = false
-	_arc_rim(burst, disc)
+	_check(burst.get_child_count() == 0 and burst.contains(Vector3.ZERO)
+		and burst.contains(Vector3.LEFT * (disc.outer_radius_m - 0.01)), "the full burst still reaches its centre and both sides")
 	burst.cancel()
 	await _frames(1)
-
-
-## The bright hairline lies on the hit edge: it reaches both radii and no vertex leaves the fan.
-func _arc_rim(arc: AshGardenLowArc, def: AshGardenLowArcDef) -> void:
-	var rim := arc.get_node_or_null("Rim") as MeshInstance3D
-	_check(rim != null, "the sweep has a bright rim")
-	if rim == null:
-		return
-	var near := INF
-	var far := 0.0
-	var wide := 0.0
-	for v: Vector3 in rim.mesh.get_faces():
-		var r := Vector2(v.x, v.z).length()
-		near = minf(near, r)
-		far = maxf(far, r)
-		wide = maxf(wide, rad_to_deg(absf(atan2(v.x, -v.z))))
-	var inner := def.inner_radius_m if def.inner_radius_m > 0.0 else def.outer_radius_m - AshGardenShape.LOOK.hazard_rim_width_m
-	_check(absf(far - def.outer_radius_m) < 0.001 and absf(near - inner) < 0.001 and wide <= def.angle_degrees * 0.5 + 0.01,
-		"the rim sits on the hit edge (%.3f-%.3f m, %.1f deg)" % [near, far, wide])
-
-
-func _arc_near_border(local: Vector3, def: AshGardenLowArcDef) -> bool:
-	var r := Vector2(local.x, local.z).length()
-	var angle := rad_to_deg(absf(atan2(local.x, -local.z)))
-	return absf(r - def.inner_radius_m) < 0.03 or absf(r - def.outer_radius_m) < 0.03 \
-		or absf(angle - def.angle_degrees * 0.5) < 1.0
-
-
-func _arc_in_faces(faces: PackedVector3Array, point: Vector2) -> bool:
-	for i in range(0, faces.size(), 3):
-		if Geometry2D.point_is_inside_triangle(point, Vector2(faces[i].x, faces[i].z),
-				Vector2(faces[i + 1].x, faces[i + 1].z), Vector2(faces[i + 2].x, faces[i + 2].z)):
-			return true
-	return false
 
 
 ## Starts Kane `distance` out on the sweep's middle, facing the attacker, runs `during` at `at_tick` and returns
@@ -531,7 +480,7 @@ func _zone_arrows() -> void:
 	var health: float = _player.health
 	var early := _zone_shoot()
 	await _frames(30)  # still only the rim
-	_check(is_instance_valid(early) and not early.is_held() and _zone_from_centre(early) < 4.0, "the warning rim holds nothing")
+	_check(is_instance_valid(early) and not early.is_held() and _zone_from_centre(early) < 4.0, "the opening phase holds nothing")
 	early.clear()
 	await _zone_until_phase(zone, AshGardenStillZone.Phase.ACTIVE)
 	var nocked := _zone_shoot(ARROW, Vector3(-5.0, 1.1, 0.0))

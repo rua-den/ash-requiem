@@ -1,7 +1,7 @@
 class_name AshGardenLowArc
 extends Node3D
 ## One sweep. The node sits on the floor at the attacker, its -Z along the swing's middle; origin and facing are fixed
-## when it appears, so the drawn fan is the fan that hits. Strikes once, on the tick the warning runs out.
+## when it appears, and the sweep strikes once when its windup ends.
 ## Steps itself; an owner with hitstop or a slow sets `auto_step = false` and calls step() with its own delta.
 
 signal struck(outcome: String)
@@ -26,8 +26,6 @@ var outcome := ""
 var _player: Node
 var _attacker: Variant
 var _attacker_id := 0
-var _fill: MeshInstance3D
-var _outline: MeshInstance3D
 
 ## `warn_override` >= 0 replaces the Resource's warning (the returning sweep warns 30 ticks).
 static func spawn(parent: Node, p_def: AshGardenLowArcDef, ground: Vector3, dir: Vector3, player: Node,
@@ -45,22 +43,6 @@ static func spawn(parent: Node, p_def: AshGardenLowArcDef, ground: Vector3, dir:
 	arc.rotation.y = AshGardenShape.yaw_of(arc.facing)
 	arc.reset_physics_interpolation()
 	return arc
-
-func _ready() -> void:
-	var look := AshGardenShape.LOOK
-	var half := def.angle_degrees * 0.5
-	_fill = AshGardenShape.instance(AshGardenShape.band_mesh(def.inner_radius_m, def.outer_radius_m, -half, half),
-		AshGardenShape.material(Color(look.damage, look.warn_fill_alpha_from), 1), 0.03)
-	_fill.name = "Fill"
-	add_child(_fill)
-	_outline = AshGardenShape.instance(AshGardenShape.sector_outline_mesh(def.inner_radius_m, def.outer_radius_m, half, look.outline_width_m),
-		AshGardenShape.material(look.damage, 2), 0.035)
-	_outline.name = "Outline"
-	add_child(_outline)
-	var rim := AshGardenShape.instance(AshGardenShape.sector_outline_mesh(def.inner_radius_m, def.outer_radius_m, half, look.hazard_rim_width_m),
-		AshGardenShape.material(look.hazard_rim, 5), 0.04)
-	rim.name = "Rim"
-	add_child(rim)
 
 func contains(point: Vector3) -> bool:
 	return AshGardenShape.sector_contains(point, global_position, facing, def.inner_radius_m, def.outer_radius_m, def.angle_degrees * 0.5)
@@ -87,22 +69,11 @@ func step(delta: float) -> void:
 	if phase == Phase.WARN:
 		if AshGardenClock.reached(age_ticks, warn_ticks):
 			_strike()
-		else:
-			var look := AshGardenShape.LOOK
-			_set_fill(lerpf(look.warn_fill_alpha_from, look.warn_fill_alpha_to, age_ticks / maxf(warn_ticks, 1.0)))
 	elif AshGardenClock.reached(age_ticks, warn_ticks + def.linger_ticks):
 		cancel()
-	else:
-		var fade := 1.0 - (age_ticks - warn_ticks) / maxf(def.linger_ticks, 1.0)
-		_set_fill(AshGardenShape.LOOK.strike_fill_alpha * clampf(fade, 0.0, 1.0))
-
-func _set_fill(alpha: float) -> void:
-	var mat := _fill.material_override as StandardMaterial3D
-	mat.albedo_color.a = alpha
 
 func _strike() -> void:
 	phase = Phase.SPENT
-	_set_fill(AshGardenShape.LOOK.strike_fill_alpha)
 	outcome = "miss"
 	var motor := AshGardenTarget.motor_of(_player)
 	if motor != null and contains(motor.global_position) and _reaches(motor):

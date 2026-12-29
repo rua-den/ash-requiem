@@ -4,26 +4,18 @@ const KIT := preload("res://game/campaign/maps/map_two_boss.gd")
 const BELL_RADIUS := 4.05
 const EDGE_REACH := 3.12
 const CHARGE_REACH := 2.65
-var bell_ring: MeshInstance3D
 var nameplate: Label3D
 
 func _ready() -> void:
 	super._ready()
-	bell_ring = KIT.make_sweep_ring(self, BELL_RADIUS)
 	nameplate = KIT.make_nameplate(self)
 	_look.bar.position.y = 4.45
 	_look.stagger_label.position.y = 2.85
 	_look.armor_label.position.y = 3.05
-	for mark in [_cone_tele, _sweep_tele]:
-		# Keep attack punctuation near the shoulders in a close camera, not high off-screen.
-		mark.mark_height = 3.30
-		mark._mark.position.y = 3.30
 	KIT.configure(self)
 
 func reset_for_reuse() -> void:
 	super.reset_for_reuse()
-	if bell_ring != null:
-		bell_ring.hide()
 	if nameplate != null:
 		nameplate.show()
 
@@ -48,16 +40,6 @@ func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot
 func _recovery_len() -> float:
 	# The long recovery after the bell sweep is a deliberate single-weapon punish window.
 	return 1.65 if last_kind == "sweep" else super._recovery_len() + 0.10
-
-func _apply_visuals() -> void:
-	super._apply_visuals()
-	if bell_ring != null:
-		bell_ring.visible = _kind == "sweep" and (state == State.WINDUP or state == State.ACTIVE)
-
-func _end_attack() -> void:
-	super._end_attack()
-	if bell_ring != null:
-		bell_ring.hide()
 
 func _die() -> void:
 	if nameplate != null:

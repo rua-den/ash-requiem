@@ -52,7 +52,6 @@ var receiver: HitReceiver
 var hurtbox: Hurtbox
 var body: Body
 var tells: Tells
-var telegraph: AshAttackTelegraph
 ## {body, id, tag, age}; body is null until string_raised answers.
 var strings: Array = []
 
@@ -96,12 +95,6 @@ func _ready() -> void:
 	body.name = "Body"
 	add_child(body)
 	tells = Tells.new()
-	tells.name = "Tells"
-	add_child(tells)
-	telegraph = AshAttackTelegraph.new()
-	telegraph.name = "Telegraph"
-	telegraph.mark_height = 6.1
-	add_child(telegraph)
 	_bar = AshEnemyBar.new()
 	_bar.name = "HealthBar"
 	_bar.position.y = 5.0
@@ -501,10 +494,10 @@ func perform(p_name: StringName) -> bool:
 	attack = p_name
 	_enter(State.TELL)
 	if p_name == FINGER:
-		tells.show_lanes(floor_at, _aim, tuning.finger_spacing_m, tuning.finger_half_width_m, tuning.finger_length_m,
+		tells.lock_lanes(floor_at, _aim, tuning.finger_spacing_m, tuning.finger_half_width_m, tuning.finger_length_m,
 			Rect2(Vector2(_center.x, _center.z), Vector2.ZERO).grow(tuning.arena_half_m + 1.0), court_rim)
 	elif p_name == TOLL:
-		tells.show_ring(floor_at, tuning.toll_radius_m)
+		tells.lock_ring(floor_at, tuning.toll_radius_m)
 	attack_started.emit(p_name)
 	Sound.play("morthis_tell", {"pitch": TELL_PITCH[p_name]})
 	return true
@@ -519,15 +512,10 @@ func _tell() -> void:
 			_enter(State.RECOVERY)
 		return
 	var length := _tell_length()
-	tells.fill(_ticks / length)
-	telegraph.visible = true
-	telegraph.set_progress(_ticks / length, length - _ticks <= tuning.cue_ticks)
 	if _ticks < length:
 		return
-	tells.strike()
 	_strike()
 	attack = &""
-	telegraph.visible = false
 	_release_turn()
 	_enter(State.RECOVERY)
 
@@ -554,7 +542,6 @@ func _end_attack() -> void:
 	attack = &""
 	_rest = 0.0
 	_waited = 0.0
-	telegraph.visible = false
 	tells.clear()
 	_release_turn()
 

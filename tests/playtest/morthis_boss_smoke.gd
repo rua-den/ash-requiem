@@ -102,8 +102,8 @@ func _answers(attack: StringName) -> void:
 		await _frames(2)
 		var health: float = _player.health
 		_check(_boss.perform(attack), "%s starts (%s)" % [attack, _boss.get_state_label()])
-		if attack == AshMorthis.TOLL:
-			_check(not _boss.tells._ripple.visible, "the toll warning has no aftermath ripple")
+		_check(_boss.get_node_or_null("Tells") == null and _boss.get_node_or_null("Telegraph") == null,
+			"the attack has no warning meshes or overhead marker")
 		if answer == "walk":
 			var away := Vector3(1, 0, 0) if attack != AshMorthis.TOLL else Vector3(0.3, 0, 1)
 			await _frames(12) # time to read it
@@ -126,15 +126,8 @@ func _answers(attack: StringName) -> void:
 			_key(KEY_L, true)
 		await _until(func() -> bool: return _boss.state != State.TELL, 300)
 		await _frames(4)
-		if attack == AshMorthis.TOLL:
-			_check(_boss.tells._ripple != null and _boss.tells._ripple.visible and not _boss.tells._root.visible,
-				"the brief bell aftermath follows the strike fill")
 		await _frames(16)
 		_key(KEY_L, false)
-		if attack == AshMorthis.TOLL:
-			# Dodge slow motion stretches the 0.18 s game-time fade across more physics frames.
-			await _until(func() -> bool: return _boss.tells._ripple == null, 30)
-			_check(_boss.tells._ripple == null, "the bell ripple has expired (%s)" % answer)
 		if answer == "none":
 			var damage: float = {AshMorthis.FINGER: 14.0, AshMorthis.TOLL: 18.0, AshMorthis.TUG: 16.0}[attack]
 			_check(is_equal_approx(health - _player.health, damage), "%s unanswered deals %.0f (%.0f)" % [attack, damage, health - _player.health])
@@ -181,14 +174,14 @@ func _tug_launched() -> void:
 	_check(not puppet.air.airborne and _boss.state != State.TELL, "it lands, and the tug is over")
 	_player.health = _player.max_health
 
-## His lanes end where the floor does, drawn and dealt alike.
+## The hit regions end at the floor edge.
 func _lanes_stay_on_the_floor() -> void:
-	var tells: Node3D = _boss.tells
-	tells.show_lanes(Vector3.ZERO, Vector3.BACK, 2.0, 0.6, 16.0, Rect2(-10, -10, 20, 20))
+	var tells: AshMorthis.Tells = _boss.tells
+	tells.lock_lanes(Vector3.ZERO, Vector3.BACK, 2.0, 0.6, 16.0, Rect2(-10, -10, 20, 20))
 	_check(tells.contains(Vector3(0, 0, 9.8)) and not tells.contains(Vector3(0, 0, 11.0)), "a lane ends at the floor's edge")
 	# A hexagonal bay extends beyond the old square at its centre, not at its shoulders.
 	var rim := PackedVector2Array([Vector2(-8,-8),Vector2(8,-8),Vector2(14,0),Vector2(8,8),Vector2(-8,8)])
-	tells.show_lanes(Vector3.ZERO,Vector3.RIGHT,2.0,0.4,16.0,Rect2(-8,-8,16,16),rim)
+	tells.lock_lanes(Vector3.ZERO,Vector3.RIGHT,2.0,0.4,16.0,Rect2(-8,-8,16,16),rim)
 	_check(tells.contains(Vector3(12,0,0)) and not tells.contains(Vector3(14,0,2)),
 		"finger lines reach the bay while the offset lanes end at the chamfer")
 	tells.clear()

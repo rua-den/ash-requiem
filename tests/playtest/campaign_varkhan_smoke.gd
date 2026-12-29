@@ -131,31 +131,30 @@ func _run() -> void:
 		await physics_frame
 	await _frames(27)
 	_check(boss.receiver.health < hp_before_key and String(boss.receiver.last_event.get("style_event","")).contains("light"),"real J key / ActionRunner / default Vesper hit the boss: HP %.1f -> %.1f" %[hp_before_key,boss.receiver.health])
-	var saw_ring := false
+	var saw_windup := false
 	var saw_sweep := false
 	var saw_recovery := false
-	var ring_extent: float = (boss.bell_ring.mesh as TorusMesh).outer_radius
 	var hp_start: float = hero.health
 	for i in 235:
 		await physics_frame
 		if boss.last_kind == "sweep" and boss.state == AshGrunt.State.WINDUP:
-			saw_ring = saw_ring or (boss.bell_ring.visible and boss.telegraph.visible)
+			saw_windup = boss.get_threat().unblockable
 		saw_sweep = saw_sweep or (boss.attacks_landed>0 and boss.last_kind=="sweep")
 		if boss.state == AshGrunt.State.RECOVERY and boss.last_kind == "sweep":
 			saw_recovery = true
 		if saw_recovery and saw_sweep:
 			break
-	_check(saw_ring and is_equal_approx(ring_extent,4.05),"native AI announced unblockable bell sweep with its 4.05m floor boundary")
+	_check(saw_windup and boss.get_node_or_null("BellSweepBoundary") == null,"native AI winds up the unblockable bell sweep without a floor boundary")
 	_check(saw_sweep and hero.health<hp_start,"real stock player receives boss swing: HP %.1f -> %.1f" %[hp_start,hero.health])
-	_check(saw_recovery and is_equal_approx(boss._recovery_len(),1.65) and not boss.bell_ring.visible,"punish window 1.65s; damaging ring disappears at recovery")
+	_check(saw_recovery and is_equal_approx(boss._recovery_len(),1.65),"the punish window still lasts 1.65 s")
 	# Isolate contact at exact distances. Miss/hit route still calls the real player receiver.
 	await _frames(40)
 	var edge_hit_hp: float = hero.health
 	boss._kind = "sweep"
 	boss._strike_at(boss.global_position + Vector3.BACK*4.10,4.10,1.0,2.6,-2.0,true)
-	_check(is_equal_approx(hero.health,edge_hit_hp),"strictly outside visible ring actually misses")
+	_check(is_equal_approx(hero.health,edge_hit_hp),"strictly outside sweep reach actually misses")
 	boss._strike_at(boss.global_position + Vector3.BACK*4.00,4.00,1.0,2.6,-2.0,true)
-	_check(hero.health<edge_hit_hp,"just inside visible ring actually hits")
+	_check(hero.health<edge_hit_hp,"just inside sweep reach actually hits")
 	# Tally normal authored katana hits through the same Jolt MeleeHitbox.step_hit routine the player
 	# uses; only sample origins/timing are fixture-controlled, no receiver damage/kill injection.
 	boss.setup(null,null,723,12.0)
@@ -182,7 +181,7 @@ func _run() -> void:
 	var again = pool.acquire(BOSS)
 	again.unpark(Vector3(2,0,2))
 	again.setup(null,null,725,12.0)
-	_check(again==boss and is_equal_approx(again.receiver.health,560) and again.receiver.hit_count==0 and again.nameplate.visible and not again.bell_ring.visible,"repeat encounter restores 560 HP, visible name and clear tell")
+	_check(again==boss and is_equal_approx(again.receiver.health,560) and again.receiver.hit_count==0 and again.nameplate.visible and not again.get_threat().threatening,"repeat encounter restores 560 HP, visible name and no attack in progress")
 	KIT.configure(again)
 	_check(again.find_children("VarkhanNameplate","Label3D",true,false).size()==1 and again.model.skeleton.find_children("CrownTine0","MeshInstance3D",true,false).size()==1,"repeated configure does not duplicate regalia or HUD")
 	stage.queue_free()

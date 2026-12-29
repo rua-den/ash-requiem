@@ -26,11 +26,6 @@ var slipped := false
 var _player: Node
 var _attacker: Variant
 var _attacker_id := 0
-var _lane: Node3D
-var _lane_mat: StandardMaterial3D
-var _tip_mat: StandardMaterial3D
-var _steady_release_tell: bool = false
-
 ## `from` is the world position of the nock, at arrow height above the floor it flies over.
 static func spawn(parent: Node, p_def: AshGardenArrowDef, from: Vector3, dir: Vector3, player: Node, attacker: Node = null) -> AshGardenArrow:
 	var arrow := AshGardenArrow.new()
@@ -49,14 +44,6 @@ static func spawn(parent: Node, p_def: AshGardenArrowDef, from: Vector3, dir: Ve
 func _ready() -> void:
 	add_to_group(GROUP)
 	var look := AshGardenShape.LOOK
-	_lane_mat = AshGardenShape.material(Color(look.damage, look.lane_alpha_live), 1)
-	_lane = AshGardenShape.lane(def.range_m, def.hit_radius_m, _lane_mat)
-	_lane.name = "Lane"
-	_lane.position.y = 0.04 - def.height_m
-	# The same red border and bright hairline as a sweep: the lane reads without colour, hanging or flying.
-	AshGardenShape.add_lane_border(_lane, def.hit_radius_m, look.outline_width_m, AshGardenShape.material(look.damage, 2), "Edge", 0.003)
-	AshGardenShape.add_lane_border(_lane, def.hit_radius_m, look.hazard_rim_width_m, AshGardenShape.material(look.hazard_rim, 5), "Rim", 0.006)
-	add_child(_lane)
 	# The stock arrow is hair-thin at the combat camera: thicken it and give it a red head.
 	var model := AshArrowVisual.model_node()
 	model.scale = Vector3(3.5, 3.5, 1.5)
@@ -66,11 +53,9 @@ func _ready() -> void:
 	head.height = 0.22
 	head.radial_segments = 8
 	head.rings = 4
-	_tip_mat = AshGardenShape.material(look.damage, 3)
-	var tip := AshGardenShape.instance(head, _tip_mat)
+	var tip := AshGardenShape.instance(head, AshGardenShape.material(look.damage, 3))
 	tip.position = Vector3(0.0, 0.0, -0.62)
 	add_child(tip)
-	_refresh_look()
 
 func is_held() -> bool:
 	return state == State.HELD
@@ -87,16 +72,12 @@ func hold(ticks := -1.0) -> void:
 		return
 	state = State.HELD
 	hold_left = INF if ticks < 0.0 else ticks
-	_steady_release_tell = false
-	_refresh_look()
 
-## Fly on after `ticks` (default: the full blink warning).
-func release_after(ticks := -1.0, steady_tell: bool = false) -> void:
+## Fly on after `ticks` (default: the configured release interval).
+func release_after(ticks := -1.0) -> void:
 	if state != State.HELD:
 		return
 	hold_left = def.blink_ticks if ticks < 0.0 else ticks
-	_steady_release_tell = steady_tell
-	_refresh_look()
 
 ## Removed without harm (a Deflect, a gate, a reset).
 func clear(reason := "cleared") -> void:
@@ -113,7 +94,6 @@ func step(delta: float) -> void:
 			if hold_left <= AshGardenClock.EPSILON:
 				state = State.FLYING
 				hold_left = 0.0
-			_refresh_look()
 		State.FLYING:
 			_fly(delta)
 
@@ -145,8 +125,6 @@ func _fly(delta: float) -> void:
 		_resolve("wall")
 	elif remaining_m() <= 0.0001:
 		_resolve("expired")
-	else:
-		_refresh_look()
 
 ## True when the arrow ended on Kane.
 func _hit_test(from: Vector3, to: Vector3) -> bool:
@@ -176,15 +154,3 @@ func _resolve(reason: String) -> void:
 	hide()
 	resolved.emit(reason)
 	queue_free()
-
-## The quiet zone signals release on the arrowhead so its red lane stays readable.
-func _refresh_look() -> void:
-	if _lane == null:
-		return
-	var look := AshGardenShape.LOOK
-	AshGardenShape.set_lane_length(_lane, remaining_m())
-	var flash := not _steady_release_tell and is_blinking() and fmod(hold_left, def.blink_period_ticks) >= def.blink_period_ticks * 0.5
-	var color := look.rim_bright if flash else look.damage
-	_lane_mat.albedo_color = Color(color, look.lane_alpha if state == State.HELD else look.lane_alpha_live)
-	var steady_warning: bool = _steady_release_tell and state == State.HELD
-	_tip_mat.albedo_color = look.rim_bright if steady_warning else color

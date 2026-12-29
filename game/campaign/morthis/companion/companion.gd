@@ -240,7 +240,7 @@ func _still() -> void:
 		var ground := _floor_under(ahead, at.y, 1.0)
 		if is_finite(ground):
 			at = Vector3(ahead.x, ground, ahead.z)
-	_zone = AshGardenStillZone.spawn(get_parent(), TUNING.zone, at)
+	_zone = AshGardenStillZone.spawn(get_parent(), TUNING.zone, at, Vector3.RIGHT, 1.0, true)
 	_zone.auto_step = false
 	_zone.enemy_provider = _slowable
 	_pull_used = false

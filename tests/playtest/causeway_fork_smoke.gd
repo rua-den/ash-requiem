@@ -139,12 +139,12 @@ func _verify_unprompted_boss(arena: Node) -> void:
 	var landed_before: int = boss.attacks_landed
 	for i in 235:
 		await physics_frame
-		if boss.state == AshGrunt.State.WINDUP and boss.last_kind == "lunge" and boss.telegraph.is_visible_in_tree() \
-			and boss.attacks_landed == landed_before and _in_frame(camera, boss.telegraph.global_position):
+		if boss.state == AshGrunt.State.WINDUP and boss.last_kind == "lunge" \
+			and boss.attacks_landed == landed_before and _in_frame(camera, boss.global_position + Vector3.UP * 2.0):
 			rush_frames += 1
 			if rush_frames >= 6:
 				break
-	_check(rush_frames >= 6, "No-lore player gets the visible rush windup before contact")
+	_check(rush_frames >= 6, "No-lore player gets the framed rush windup before contact")
 	# Let the rush finish naturally so the boss leaves the north wall. Place
 	# the fixture on its flank for the next attack; never set attack state.
 	for i in 160:
@@ -154,26 +154,19 @@ func _verify_unprompted_boss(arena: Node) -> void:
 	arena.player.motor.global_position = boss.global_position + Vector3(1.65, 0.91, 0)
 	arena.player.motor.reset_physics_interpolation()
 	var sweep_frames := 0
-	var ring := boss.bell_ring.mesh as TorusMesh
-	var sweep_windup_frames := 0
 	for i in 560:
 		await physics_frame
-		if boss.state != AshGrunt.State.WINDUP or boss.last_kind != "sweep" \
-			or not boss.bell_ring.is_visible_in_tree() or not boss.telegraph.is_visible_in_tree():
+		if boss.state != AshGrunt.State.WINDUP or boss.last_kind != "sweep":
 			continue
-		sweep_windup_frames += 1
-		var in_frame := true
-		for k in 8:
-			var rim := boss.bell_ring.global_position + Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8)) * ring.outer_radius
-			in_frame = in_frame and _in_frame(camera, rim)
-		sweep_frames = sweep_frames + 1 if in_frame else 0
+		if _in_frame(camera, boss.global_position + Vector3.UP * 2.0):
+			sweep_frames += 1
 		if sweep_frames >= 6:
 			break
-	_check(sweep_frames >= 6 and is_equal_approx(ring.outer_radius, 4.05),
-		"No-lore player gets the real, fully framed sweep boundary before contact")
+	_check(sweep_frames >= 6 and boss.get_node_or_null("BellSweepBoundary") == null,
+		"No-lore player sees Varkhan wind up his sweep without a floor warning")
 	print("FORK_NO_LORE boss=Varkhan rush_windup_frames=", rush_frames,
-		" sweep_windup_frames=", sweep_windup_frames, " fully_framed_sweep_windup_frames=", sweep_frames,
-		" viewport=", root.get_visible_rect().size, " hero_hp=", arena.player.health, " boss_at=", boss.global_position)
+		" framed_sweep_windup_frames=", sweep_frames, " viewport=", root.get_visible_rect().size,
+		" hero_hp=", arena.player.health, " boss_at=", boss.global_position)
 
 func _run() -> void:
 	root.size = Vector2i(1280, 720)

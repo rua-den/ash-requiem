@@ -403,7 +403,6 @@ func _build_story() -> void:
 	flight.range_m = from.distance_to(to) - 0.4
 	_story = AshGardenArrow.spawn(_arena, flight, from, to - from, null)
 	_story.hold()
-	(_story.get_node("Lane") as Node3D).hide()  # a red lane means harm; this one only hangs
 	_story.resolved.connect(_on_story_done, CONNECT_ONE_SHOT)
 	field.kept.append(_story)
 
