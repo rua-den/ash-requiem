@@ -1,7 +1,7 @@
 extends Node3D
 ## Six palm models, arranged as three pairs. During pressure exactly one pair
 ## comes down, the others stay in their rests. Every dangerous footprint is fixed
-## before descent and checked against the same geometry that draws its shadow.
+## before descent and tested against the physical palms.
 const Palm := preload("res://game/campaign/azrakar/boss/palm.gd")
 const Floor := preload("res://game/campaign/azrakar/route/abyss_floor.gd")
 const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
@@ -118,7 +118,6 @@ func advance(delta:float)->void:
 		for k in 2:
 			var h:=hands[pair*2+k]
 			h.model.position=(h.heel+Vector3.UP*0.28).lerp(_rest(pair*2+k),clampf((time-116)/34.0,0,1))
-			h.fade()
 	else:
 		for k in 2: hands[pair*2+k].rise(_rest(pair*2+k))
 		cycle+=1

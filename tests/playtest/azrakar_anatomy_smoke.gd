@@ -20,7 +20,7 @@ func _run()->void:
 		var shown:=hand.model.get_node("CarvedAnatomicalPalm") as MeshInstance3D
 		var material:ShaderMaterial=shown.material_override
 		var array:Array=shown.mesh.surface_get_arrays(0)
-		all_art=all_art and hand.model.get_child_count()==1 and (array[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()>1200 and hand.model.get_meta(&"azrakar_palm_stone")==[material]
+		all_art=all_art and hand.get_child_count()==1 and hand.model.get_child_count()==1 and (array[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()>1200 and hand.model.get_meta(&"azrakar_palm_stone")==[material]
 		unique_materials[material.get_instance_id()]=true
 	_check(all_art and unique_materials.size()==6,"one sculpted surface per real palm; six independent real guard-cutaway materials")
 	var linked:=true
@@ -36,13 +36,10 @@ func _run()->void:
 		var expected_heel:=Plan.impact_point(sign_x)
 		var expected_tip:=Plan.soldier_point(sign_x)
 		var mid:Vector3=expected_heel.lerp(expected_tip,0.50)
-		_check(active.heel==expected_heel and active.tip==expected_tip and active.width==1.18 and active.contains(mid) and not active.contains(mid+Vector3(0,0,5.0)) and active.shadow.visible and active.shadow.position==expected_heel,"mercy footprint, real heel, fingertip, scripted rescue shadow remain unchanged for side %d"%sign_x)
-		_check(active.shadow.has_node("PairedHandShadow") and field.hands[9 - i].shadow.visible == false,
-			"only the selected shadow is visible during mercy")
-		var bounds: AABB = active.border.mesh.get_aabb()
-		_check(is_equal_approx(bounds.size.x, 2.0 * active.width)
-			and is_equal_approx(bounds.size.z, expected_heel.distance_to(expected_tip) + 2.0 * active.width),
-			"subtle outline encloses the same heel and tip caps as the live contact test")
+		_check(active.heel == expected_heel and active.tip == expected_tip and active.width == 1.18
+			and active.contains(mid) and not active.contains(mid + Vector3(0, 0, 5.0)),
+			"mercy uses the physical heel and fingertip span for side %d" % sign_x)
+		_check(active.get_child_count() == 1 and active.get_child(0) == active.model, "descent draws only the physical palm")
 		field.mercy_height(sign_x,0.52)
 		_check(active.model.position==expected_heel+Vector3.UP*0.52 and not active.model.has_node("CollisionShape3D"),"same real descent height, visual mesh owns no new colliders")
 	var floor := Floor.new()

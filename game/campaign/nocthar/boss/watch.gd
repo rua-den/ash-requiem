@@ -37,7 +37,6 @@ var _seed := 0
 var _last_paid := -1
 var _player: Node
 var _aim: Array[Vector3] = []
-var _lanes: Array[Node3D] = []
 var _answered := false
 var _gallery := false
 var lesson := Form.new()
@@ -128,7 +127,6 @@ func begin(gallery: bool) -> void:
 	pool.reset_health()
 	_health_meter.value = pool.health
 	_health_panel.visible = not gallery
-	_clear_lanes()
 	for i in 3:
 		forms[i].dark()
 		forms[i].position = Plan.COLUMNS+Vector3(-2.0 if i==0 else 2.0,0,-1.6) if gallery else Plan.heel_point(i)
@@ -171,11 +169,10 @@ func advance(delta: float) -> void:
 		return
 	var attack_at := 108.0
 	if not _gallery and time >= attack_at and not _answered:
-		if not attacking: _warn()
+		if not attacking: _begin_attack()
 		_hold += ticks
 		if _hold >= WINDUP:
 			_attack()
-			_clear_lanes()
 			attacking = false
 			_answered = true
 	for i in count:
@@ -186,13 +183,12 @@ func advance(delta: float) -> void:
 	if time > lit_ticks-40: lamps.emit(lerpf(1.0,0.13,(time-(lit_ticks-40))/40.0))
 	if time >= lit_ticks:
 		for i in count: forms[i].dark()
-		_clear_lanes()
 		lamps.emit(0.08)
 		attacking = false
 		darkened = true
 		time = 0
 
-func _warn() -> void:
+func _begin_attack() -> void:
 	attacking = true
 	for i in count:
 		var at := forms[i].global_position
@@ -200,23 +196,15 @@ func _warn() -> void:
 		if dir.length_squared() < 0.01: dir = Vector3.BACK
 		_aim[i] = dir.normalized()
 		forms[i].rotation.y = AshGardenShape.yaw_of(_aim[i])
-		var lane := AshGardenShape.lane(RANGE,HALF_WIDTH,AshGardenShape.material(Color(0.83,0.71,0.56,0.41)))
-		add_child(lane)
-		lane.global_position = at+Vector3.UP*0.10
-		lane.rotation.y = forms[i].rotation.y
-		_lanes.append(lane)
+
 func _attack() -> void:
-	# The two empty lanes cut dust, not HP. There is no invisible attack outside this same drawn strip.
+	# The strike follows the authentic body and its locked heading.
 	var at := forms[real_slot].global_position
 	var p: Vector3 = _player.motor.global_position-at
 	var dir := _aim[real_slot]
 	var along := p.dot(dir)
 	if along >= 0.0 and along <= RANGE and absf(p.dot(Vector3(-dir.z,0,dir.x))) <= HALF_WIDTH and p.y < 1.8:
 		_player.receive_enemy_attack({"damage":14.0,"attack":"nocthar_true_knife","attacker_position":at,"attacker_id":92900})
-func _clear_lanes() -> void:
-	for lane in _lanes:
-		if is_instance_valid(lane): lane.queue_free()
-	_lanes.clear()
 
 func _contact(slot: int,payload: Dictionary) -> Dictionary:
 	if not active or darkened or finished or slot < 0 or slot >= count or _player.is_dead(): return {}
@@ -254,6 +242,5 @@ func stop() -> void:
 	finished = true
 	attacking = false
 	_health_panel.hide()
-	_clear_lanes()
 	for form in forms: form.dark()
 	lamps.emit(1.0)

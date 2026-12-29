@@ -90,9 +90,12 @@ func _run() -> void:
 	arena.add_child(echo)
 	echo.setup(arena.player)
 	_tap(KEY_J)
+	var only_actor := true
 	for i in 95:
 		await physics_frame
 		echo.step(1.0/60,false)
+		only_actor = only_actor and echo.get_child_count() == 1 and echo.get_child(0) == echo.soldier
+	_check(only_actor, "the echo animates the original actor with no attack lane or ripple warning")
 	_check(echo.recorded > 0 and echo.resolved > 0 and echo.harmful_hits == 0, "real committed light leaves harmless delayed shore imprint")
 	var mask: Node = arena._spawn_grunt(MASK,center+Vector3.RIGHT*2)
 	mask.shelter()

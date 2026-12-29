@@ -100,10 +100,7 @@ func _shard(at:Vector3,wait:float)->void:
 	var shard:=Floor.box(body,Vector3.ZERO,Vector3(0.27,0.93,0.17),Color("bcaea5"))
 	shard.rotation.z=0.35
 	body.position=at+Vector3.UP*5.7
-	var mark:=AshGardenShape.instance(AshGardenShape.band_mesh(0.52,0.66,0,360),AshGardenShape.material(Color("d8c0a2")),0.06)
-	add_child(mark)
-	mark.position+=at
-	_shards.append({"body":body,"shadow":mark,"at":at,"y":5.7,"wait":wait,"frozen":false,"fallen":false})
+	_shards.append({"body":body,"at":at,"y":5.7,"wait":wait,"frozen":false,"fallen":false})
 func _advance_rocks(ticks:float)->void:
 	for shot:Dictionary in _shards:
 		if shot.fallen or shot.frozen: continue
@@ -114,11 +111,9 @@ func _advance_rocks(ticks:float)->void:
 			shot.frozen=true
 			shot.y=2.30
 			suspended+=1
-			shot.shadow.hide()
 		elif shot.y<=0.18:
 			shot.fallen=true
 			outside_impacts+=1
-			shot.shadow.hide()
 			var foot:Vector3=_hero.motor.global_position
 			if _flat(foot,shot.at)<=0.69 and foot.y<1.9:
 				_hero.receive_enemy_attack({"damage":10.0,"attacker_position":shot.at,"attacker_id":111005,"attack":"stone_feather"})
@@ -170,6 +165,5 @@ func stop()->void:
 func _clear_shards()->void:
 	for shot:Dictionary in _shards:
 		if is_instance_valid(shot.body): shot.body.queue_free()
-		if is_instance_valid(shot.shadow): shot.shadow.queue_free()
 	_shards.clear()
 func _flat(a:Vector3,b:Vector3)->float: return Vector2(a.x-b.x,a.z-b.z).length()

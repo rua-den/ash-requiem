@@ -1,6 +1,6 @@
 extends Node3D
 ## Snapshots the original grounded footprint/direction/action once. It never re-aims.
-## The player's first echo is harmless; the tower echo hits only within its drawn width.
+## The player's first echo is harmless; the tower echo strikes along the old soldier's blade.
 const RULES := preload("res://game/campaign/nerissa/logic/tide_rules.tres")
 var last_action := ""
 var recorded := 0
@@ -13,14 +13,12 @@ var _life := -1.0
 var _rest := 0.0
 var _show_damage := false
 var _player: Node
-var _line: Node3D
 const Imprint := preload("res://game/campaign/nerissa/route/imprint_actor.gd")
 var soldier := Imprint.new()
 var _after := 0.0
 var _delay := 1.0
 var _last_heading := Vector3.FORWARD
 var _heavy := false
-var _ripples: Node3D
 
 
 func setup(player: Node) -> void:
@@ -41,11 +39,6 @@ func setup(player: Node) -> void:
 	add_child(soldier)
 	soldier.make(true)
 	soldier.rotation.y = -2.6
-	_ripples = Node3D.new()
-	add_child(_ripples)
-	for r: float in [0.68,1.14,1.60]:
-		_ripples.add_child(AshGardenShape.instance(AshGardenShape.band_mesh(r-0.018,r+0.018,10.0,306.0),AshGardenShape.material(Color("8cabb2")),0.057))
-	_ripples.scale.z = 0.75
 
 func step(delta: float, danger: bool) -> void:
 	var ticks := AshGardenClock.ticks(delta)
@@ -55,7 +48,6 @@ func step(delta: float, danger: bool) -> void:
 		soldier.swing(_heavy,lerpf(_strike_fraction(),0.96,1.0-_after/23.0))
 		if _after <= 0.0: soldier.pose_idle()
 	if _life >= 0.0:
-		_ripples.scale = Vector3(1,1,0.75)*(0.5+clampf(1.0-_life/RULES.echo_delay,0,1)*0.72)
 		_life -= ticks
 		soldier.swing(_heavy,_strike_fraction()*clampf(1.0-_life/_delay,0,1))
 		if _life <= 0.0:
@@ -87,9 +79,6 @@ func step(delta: float, danger: bool) -> void:
 	_delay = _life
 	soldier.rotation.y = 0.0
 	_rest = RULES.echo_cooldown
-	_line = AshGardenShape.lane(RULES.echo_reach,RULES.echo_radius,AshGardenShape.material(Color(0.77,0.88,0.94,0.42)))
-	add_child(_line)
-	_line.position.y = 0.065
 	soldier.swing(_heavy,0.0)
 
 func _strike_fraction() -> float:
@@ -99,9 +88,6 @@ func _resolve() -> void:
 	_life = -1.0
 	resolved += 1
 	_after = 23.0
-	if is_instance_valid(_line):
-		_line.queue_free()
-		_line = null
 	if not _show_damage:
 		return
 	var p: Vector3 = _player.motor.global_position - last_origin
@@ -116,7 +102,4 @@ func _resolve() -> void:
 func clear() -> void:
 	_show_damage = false
 	_life = -1.0
-	if is_instance_valid(_line):
-		_line.queue_free()
-		_line = null
 	hide()
