@@ -97,21 +97,22 @@ void fragment() {
 		if (kind == 2) {
 			// Ash streets: scattered outcrops with pale uneven banks between the exposed beds.
 			ash = 0.92 * drift.x;
-			color *= 0.92 + 0.18 * smoothstep(0.32, 0.67, stone);
+			color *= vec3(1.08, 1.10, 1.13) * (0.92 + 0.18 * smoothstep(0.32, 0.67, stone));
 			line *= 0.56;
 			color += base * drift.y * 0.21;
 		} else if (kind == 5) {
 			// Water from the well retreats into split and polished dock slate.
 			wet = smoothstep(0.27, 0.67, stone * 0.53 + sheet * 0.19 + (1.0 - drift.x) * 0.28);
-			color *= vec3(1.25, 1.21, 1.19) * (1.0 - 0.18 * wet);
+			color *= vec3(1.52, 1.40, 1.35) * (1.0 - 0.16 * wet);
 			ash = drift.x * 0.32;
 			line *= 1.16;
 		} else if (kind == 7) {
 			// Bedding is riven diagonally across the blocks as the road climbs the belfry.
+			color *= vec3(1.0, 0.99, 0.96);
 			float grade = wind.x * 1.13 + noise(wind * vec2(0.81, 0.37)) * 1.67;
 			float layers = abs(sin(grade * 2.83 + noise(wind * vec2(2.5, 0.8)) * 0.72));
 			float broken = 1.0 - smoothstep(0.03, 0.29 + min(fwidth(layers), 0.18), layers);
-			line = max(line * 0.79, broken * erased * 0.34);
+			line = max(line * 0.71, broken * erased * 0.28);
 			color += base * lip * 0.18;
 			ash = drift.x * 0.36;
 		} else if (kind == 4) {

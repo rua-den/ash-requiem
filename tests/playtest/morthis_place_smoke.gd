@@ -205,6 +205,7 @@ func _check_dressing() -> void:
 		"all memorials fit outside the walkable area and camera sight lines %s" % [art.scenery.memorials])
 	_check_hiding(art)
 	_check_masonry(art)
+	_check_surface_kinds(art)
 
 	var stand_in := Node3D.new()
 	root.add_child(stand_in)
@@ -258,6 +259,19 @@ func _check_masonry(art: Node3D) -> void:
 	), "the bridge alone uses the non-shadow-casting fade material")
 	_check(Art.STONE != Art.BRIDGE_STONE and art._bridge_material.shader == Art.BRIDGE_STONE,
 		"the bridge fade and opaque stone have separate shaders")
+
+
+## The room-specific finish must reach the merged mesh and still share the opaque floor shader.
+func _check_surface_kinds(art: Node3D) -> void:
+	var kinds: Dictionary = {}
+	for mesh: MeshInstance3D in art.find_children("Floor*", "MeshInstance3D", false, false):
+		var material := mesh.material_override as ShaderMaterial
+		_check(material != null and material.shader == Art.FLOOR, str(mesh.name) + " uses the Morthis floor shader")
+		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		for color: Color in colors:
+			kinds[roundi(color.a * 8.0)] = true
+	for kind: int in [2, 4, 5, 6, 7]:
+		_check(kinds.has(kind), "floor batches contain surface kind %d" % kind)
 
 
 ## Every few vertices of the solid scenery: none may cover a floor from the gameplay camera. The great bridge thins
