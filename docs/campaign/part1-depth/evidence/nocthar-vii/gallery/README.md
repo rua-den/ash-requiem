@@ -37,3 +37,13 @@ Existing aperture casing tối hơn, amber và thời gian/cycle/light energy ng
 Ink hai tuyến cũ đậm rõ hơn, vẫn gặp cùng dấu niêm, ba thư/ba sáp còn nguyên, không thêm clue/quest/dialogue. Actual boss subdual chưa có Seal VII; only fresh grounded G gần case sau subdual mới mở case, phát VII một lần. [Case mở 720 trước](frames/baseline-direct-case-open-720.jpg) · [Case mở 720 sau](frames/candidate-direct-case-open-720.jpg). [Results trước](frames/baseline-direct-earned-results-720.jpg) · [Results sau](frames/candidate-direct-earned-results-720.jpg), actual VIII.
 
 **Pending:** Explicit owner visual/taste review exact candidate; independent complete canonical/controls and final technical receipt. No new Part II, R06, dialogue 3C, wider chapter or human 3–5h claims.
+
+## 4. Bổ sung Normal thực tế
+
+Cặp **Normal FX1**, mute, 100% internal scale, đúng cùng physics tick/hero XYZ và camera 45/−52/16.5 sau cold earned CP1 seed2; khác bộ Low đã gửi duyệt. Đây không phải Auto/High hay FPS test.
+
+| Baseline Normal | Candidate Normal |
+|---|---|
+| [![Normal trước](normal/baseline-normal-center-720.jpg)](normal/baseline-normal-center-720.jpg) | [![Normal sau](normal/candidate-normal-center-720.jpg)](normal/candidate-normal-center-720.jpg) |
+
+[Normal trước 1080](normal/baseline-normal-center-1080.jpg) · [Normal sau 1080](normal/candidate-normal-center-1080.jpg) · [Supplement HTML](normal/index.html) · [source receipt](normal/receipt.json). Đây là đối chiếu camera/taste, không human recognition, hardware hay release.

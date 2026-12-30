@@ -1,0 +1,50 @@
+[
+  {
+    "revision": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "original_png_sha256": "b13c0067845bd2b7a8522173d48b5d06762401be4f588600198f508f068b8ae0",
+    "jpeg_sha256": "a928a6e42ecd4dbb58fe2e797b7f975790f1907bb48777acd092348fcf1d480f",
+    "jpeg": "baseline-normal-center-720.jpg",
+    "dims": [
+      1280,
+      720
+    ],
+    "capture": "QA_CAPTURE normal-center-720 frame=113 pos=(0.0, 0.901, -16.61722) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   \u00b7   Read the heel in the column gallery",
+    "settings": "QA_RENDER normal-center-720 active_scale=1.0 viewport_scale=1.0 FX=1 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  {
+    "revision": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "original_png_sha256": "5d8a0b92a7ffd0a75342f5d6bd15443c1a5bd6a8523bea33c60f3cf5851bad28",
+    "jpeg_sha256": "b0b7f69e2cc0c59f3c131cdad846e63a9f1958ee87066e6e3cd7e5668fd961f3",
+    "jpeg": "candidate-normal-center-720.jpg",
+    "dims": [
+      1280,
+      720
+    ],
+    "capture": "QA_CAPTURE normal-center-720 frame=113 pos=(0.0, 0.901, -16.61722) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   \u00b7   Read the heel in the column gallery",
+    "settings": "QA_RENDER normal-center-720 active_scale=1.0 viewport_scale=1.0 FX=1 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  {
+    "revision": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "original_png_sha256": "a41c296a552f968bf33eadf5f45033e7c2a2b9bb7947e97c5a58e7ff3a32aa21",
+    "jpeg_sha256": "06da399fbe305d37f1c6849a5a54b9754cc1fac285eab27039a7fc867b12f406",
+    "jpeg": "baseline-normal-center-1080.jpg",
+    "dims": [
+      1920,
+      1080
+    ],
+    "capture": "QA_CAPTURE normal-center-1080 frame=116 pos=(0.0, 0.901, -16.62722) dims=(1920, 1080) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   \u00b7   Read the heel in the column gallery",
+    "settings": "QA_RENDER normal-center-1080 active_scale=1.0 viewport_scale=1.0 FX=1 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  {
+    "revision": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "original_png_sha256": "49bd7f7088b9fdd0e2f1a3ddf9c237a607277fb51aa41b90135beadeb2219506",
+    "jpeg_sha256": "2e0e99d8932df53214ab66c103cd864351768f8f0216a97260d6cef4af37afb6",
+    "jpeg": "candidate-normal-center-1080.jpg",
+    "dims": [
+      1920,
+      1080
+    ],
+    "capture": "QA_CAPTURE normal-center-1080 frame=116 pos=(0.0, 0.901, -16.62722) dims=(1920, 1080) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   \u00b7   Read the heel in the column gallery",
+    "settings": "QA_RENDER normal-center-1080 active_scale=1.0 viewport_scale=1.0 FX=1 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)"
+  }
+]
