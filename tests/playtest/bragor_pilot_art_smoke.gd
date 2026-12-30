@@ -27,6 +27,7 @@ func _run() -> void:
 
 	_tray_geometry(tray)
 	_zone_palette(layout, dressing)
+	_cradle_readability(layout, dressing)
 	layout.free()
 	_finish("BRAGOR_PILOT_ART")
 
@@ -131,3 +132,76 @@ func _zone_palette(layout: Node3D, dressing: Node3D) -> void:
 		_check(cold.z - cold.x >= 0.04 and press.x - press.z >= 0.08
 			and quench.z - quench.x >= 0.06 and _luma(quench) - _luma(cold) >= 0.12,
 			"cold raw, muted warm stamp and brighter cool finished stock distinguish existing spaces")
+
+
+## The cradle remains the exact one-piece physical divider. Added dressing is
+## matte face detail, not a second hull or a visually misleading ledge.
+func _cradle_readability(layout: Node3D, dressing: Node3D) -> void:
+	var cradle := layout.get_node_or_null("PilotBilletCradle") as StaticBody3D
+	_check(cradle != null, "actual pilot cradle present")
+	if cradle == null:
+		return
+	var meshes := cradle.find_children("*", "MeshInstance3D", false, false)
+	var shapes := cradle.find_children("*", "CollisionShape3D", false, false)
+	_check(meshes.size() == 1 and shapes.size() == 1, "no second mesh or collision child on cradle")
+	if meshes.size() != 1 or shapes.size() != 1:
+		return
+	var mesh := meshes[0] as MeshInstance3D
+	var collision := shapes[0] as CollisionShape3D
+	_check(mesh.mesh is BoxMesh and collision.shape is BoxShape3D, "actual matched box hull retained")
+	if not mesh.mesh is BoxMesh or not collision.shape is BoxShape3D:
+		return
+	var size: Vector3 = (collision.shape as BoxShape3D).size
+	_check(size.is_equal_approx(Vector3(1.8, 0.84, 4.2))
+		and (mesh.mesh as BoxMesh).size.is_equal_approx(size)
+		and cradle.position.is_equal_approx(Vector3(0.0, 0.42, -19.7)),
+		"identical approved world-space hull")
+	var material := mesh.get_active_material(0) as StandardMaterial3D
+	_check(material != null and not material.emission_enabled, "no emissive cradle cue")
+	if material != null:
+		var rgb := Vector3(material.albedo_color.r, material.albedo_color.g, material.albedo_color.b)
+		print("PILOT_CRADLE hull_luma=%.3f" % _luma(rgb))
+		_check(_luma(rgb) <= 0.29, "cradle hull reads dark iron rather than plain pale block")
+
+	var half: Vector3 = size * 0.5
+	var count: int = 0
+	var side_count: int = 0
+	var warm_top: int = 0
+	var cool_left: int = 0
+	var cool_right: int = 0
+	var low_z: float = INF
+	var high_z: float = -INF
+	var protrusion: float = 0.0
+	for part: Node in dressing.find_children("*", "MeshInstance3D", true, false):
+		var view := part as MeshInstance3D
+		for surface: int in view.mesh.get_surface_count():
+			var arrays: Array = view.mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			for i: int in points.size():
+				var q: Vector3 = cradle.to_local(view.to_global(points[i]))
+				# Existing nearby press, rails and strike plates are well outside
+				# this narrow guard band around the approved hull.
+				if absf(q.x) > half.x + 0.08 or absf(q.z) > half.z + 0.08 or absf(q.y) > half.y + 0.08:
+					continue
+				count += 1
+				protrusion = maxf(protrusion, maxf(absf(q.x) - half.x,
+					maxf(absf(q.y) - half.y, absf(q.z) - half.z)))
+				if absf(q.x) >= half.x and absf(q.y) < half.y - 0.05:
+					side_count += 1
+				if q.y < half.y + 0.0005:
+					continue
+				var c: Color = colors[i]
+				if c.r - c.b >= 0.04:
+					warm_top += 1
+				if c.b - c.r >= 0.04:
+					cool_left += int(q.x < -0.10)
+					cool_right += int(q.x > 0.10)
+					low_z = minf(low_z, q.z)
+					high_z = maxf(high_z, q.z)
+	print("PILOT_CRADLE detail_vertices=%d side=%d warm_top=%d cool_left=%d cool_right=%d protrusion=%.4f" %
+		[count, side_count, warm_top, cool_left, cool_right, protrusion])
+	_check(count > 0 and protrusion <= 0.0101, "real detail vertices stay flush to actual collision")
+	_check(warm_top >= 12 and cool_left >= 12 and cool_right >= 12 and high_z - low_z >= size.z * 0.70,
+		"muted frame and two long cold stock shapes are actual top detail")
+	_check(side_count >= 12, "visible iron edge bands remain on the solid face")

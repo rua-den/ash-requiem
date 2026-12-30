@@ -81,6 +81,7 @@ static func dress(layout: Node3D) -> void:
 			batch.box(&"stone", Vector3(x, 0.023, z + 0.22), Vector3(0.33, 0.009, 0.065), ASH)
 	_anvil(batch, Vector3(-1.6, 0, -32.4))
 	_workbenches(batch)
+	_cradle_stock(layout, batch)
 	var surface := Surface.hammered()
 	var coals := StandardMaterial3D.new()
 	coals.vertex_color_use_as_albedo = true
@@ -198,3 +199,50 @@ static func _workbenches(batch: Batch) -> void:
 		else:
 			for z: float in [-0.60, 0.60]:
 				batch.box(&"stone", spec + Vector3(-0.20, 0.18, z), Vector3(3.12,0.21,0.49), stock.darkened(0.12), -0.06)
+
+
+## Dress the existing low solid stock bed, not a second box. Thin face strips
+## are offset by millimetres only to prevent z-fighting. The original mesh
+## and collision remain the sole hull and every decorative vertex stays
+## within .01m of it. The same cold metal stock reads away from the brass.
+static func _cradle_stock(layout: Node3D, batch: Batch) -> void:
+	var cradle := layout.get_node_or_null("PilotBilletCradle") as StaticBody3D
+	if cradle == null:
+		return
+	var hull: MeshInstance3D
+	for child: Node in cradle.get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh is BoxMesh:
+			hull = child as MeshInstance3D
+			break
+	if hull == null:
+		return
+	var material := hull.get_active_material(0) as StandardMaterial3D
+	if material != null:
+		material.albedo_color = IRON
+		material.metallic = 0.24
+		material.roughness = 0.81
+	var size: Vector3 = (hull.mesh as BoxMesh).size
+	var half: Vector3 = size * 0.5
+	var at: Vector3 = layout.to_local(hull.global_position)
+	var top: float = at.y + half.y
+	var frame: Color = BANDING.darkened(0.18)
+	# The underframe and dark iron face stay solid. Two pale raw billets
+	# cross the muted frame, entirely on top of the existing footprint.
+	for side: float in [-1.0, 1.0]:
+		batch.box(&"stone", Vector3(at.x + side * (half.x - 0.12), top + 0.002, at.z),
+			Vector3(0.12, 0.002, size.z - 0.16), frame)
+		batch.box(&"stone", Vector3(at.x + side * half.x * 0.37, top + 0.006, at.z),
+			Vector3(size.x * 0.28, 0.002, size.z * 0.83),
+			COLD if side < 0.0 else FINISHED_STOCK.darkened(0.08))
+	for ratio: float in [-0.39, -0.19, 0.0, 0.19, 0.39]:
+		batch.box(&"stone", Vector3(at.x, top + 0.002, at.z + ratio * size.z),
+			Vector3(size.x - 0.16, 0.002, 0.13), frame)
+	# Inset-looking bands along the two long faces and the capped ends.
+	# A tiny depth offset avoids coplanar moire without a visible ledge.
+	for side: float in [-1.0, 1.0]:
+		for level: float in [-0.65, 0.65]:
+			var y: float = at.y + half.y * level
+			batch.box(&"stone", Vector3(at.x + side * (half.x + 0.003), y, at.z),
+				Vector3(0.002, 0.095, size.z - 0.10), frame)
+			batch.box(&"stone", Vector3(at.x, y, at.z + side * (half.z + 0.003)),
+				Vector3(size.x - 0.10, 0.095, 0.002), frame)
