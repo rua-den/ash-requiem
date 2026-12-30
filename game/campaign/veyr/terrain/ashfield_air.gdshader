@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
 uniform bool haze = false;
+uniform bool flame = false;
 varying vec4 mote;
 
 void vertex() {
@@ -19,6 +20,13 @@ void vertex() {
 		center = MODEL_MATRIX[3].xyz + vec3(life * 3.4 - 0.7, 0.1 + life * 2.65, -1.5 * life);
 		VERTEX = vec3((UV.x - 0.5) * (2.4 + life * 2.7), (UV.y - 0.5) * (1.0 + life * 1.6), 0.0);
 	}
+	if (flame) {
+		float gust = sin(TIME * 6.0 + mote.g * 76.0);
+		center = MODEL_MATRIX[3].xyz + vec3((mote.g - 0.5) * 1.30 + life * 0.14,
+			0.30 + mote.b * 0.24 + life * 0.24, (mote.b - 0.5) * 0.85);
+		VERTEX = vec3((UV.x - 0.5) * (0.20 + 0.53 * mote.b),
+			(0.5 - UV.y) * (0.47 + 0.82 * mote.g + 0.095 * gust), 0.0);
+	}
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1],
 		INV_VIEW_MATRIX[2], vec4(center, 1.0));
 }
@@ -34,6 +42,18 @@ void fragment() {
 		float cloud = length((UV * 2.0 - 1.0) * vec2(1.0, 1.12));
 		float soft = (1.0 - smoothstep(0.13, 0.93, cloud));
 		ALBEDO = mix(vec3(0.23, 0.20, 0.22), vec3(0.45, 0.31, 0.28), mote.b * 0.46);
-		ALPHA = soft * soft * mote.r * 0.28;
+		ALPHA = soft * soft * mote.r * 0.31;
+	}
+	if (flame) {
+		float y = 1.0 - UV.y;
+		float ripple = sin(y * 9.4 - TIME * 9.9 + mote.g * 29.0) * y * 0.15;
+		float tongue = abs(UV.x - 0.50 - ripple - y * (mote.g - 0.45) * 0.38);
+		float width = (0.13 + 0.27 * sin(PI * pow(y, 0.58))) * (1.0 - y * 0.75);
+		float outer = 1.0 - smoothstep(width * 0.51, width * 1.35, tongue);
+		float tip = 1.0 - smoothstep(0.68, 1.0, y + ripple);
+		float core = (1.0 - smoothstep(0.02, width * 0.62, tongue)) *
+			(1.0 - smoothstep(0.14, 0.82, y));
+		ALBEDO = mix(vec3(0.92, 0.16, 0.027), vec3(1.0, 0.74, 0.27), core);
+		ALPHA = outer * tip * smoothstep(0.0, 0.13, y) * (0.48 + 0.37 * mote.r);
 	}
 }

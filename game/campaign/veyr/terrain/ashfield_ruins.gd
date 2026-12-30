@@ -292,8 +292,8 @@ func _build_fall() -> void:
 	fall.material_override = material
 	air.add_child(fall)
 	var low_fires := _surface()
-	var hotspots: Array[Vector3] = [Vector3(-8.0, -0.2, 2.4), Vector3(8.1, -0.25, -7.1),
-		Vector3(-8.2, 2.42, -19.7), Vector3(8.8, 2.8, -27.1)]
+	var hotspots: Array[Vector3] = [_bank(Vector3(-8.48, -0.20, 0.4)),
+		_bank(Vector3(8.12, -0.45, -7.5)), Vector3(-8.2, 2.42, -19.7), Vector3(8.8, 2.8, -27.1)]
 	for spot: Vector3 in hotspots:
 		for index: int in 14:
 			var cinder: Vector3 = spot + Vector3(_rng.randf_range(-0.51, 0.51),
@@ -303,33 +303,36 @@ func _build_fall() -> void:
 		var light := OmniLight3D.new()
 		light.position = spot + Vector3.UP * 0.68
 		light.light_color = Color("f58043")
-		light.light_energy = 1.8
-		light.omni_range = 4.8
+		light.light_energy = 2.6
+		light.omni_range = 4.6
 		air.add_child(light)
 	var coal := StandardMaterial3D.new()
 	coal.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	coal.vertex_color_use_as_albedo = true
 	var coals: MeshInstance3D = _instance(air, "GlowingCinders", _finish(low_fires), Vector3.ZERO, coal)
 	coals.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_haze(air, hotspots)
+	_hot_air(air, hotspots, true)
+	_hot_air(air, hotspots, false)
 
 
-func _haze(parent: Node3D, sources: Array[Vector3]) -> void:
+func _hot_air(parent: Node3D, sources: Array[Vector3], flame: bool) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(4.9, 2.7)
 	var material := ShaderMaterial.new()
 	material.shader = AIR
-	material.set_shader_parameter("haze", true)
+	material.set_shader_parameter("haze", not flame)
+	material.set_shader_parameter("flame", flame)
 	var clouds := MultiMesh.new()
 	clouds.mesh = quad
 	clouds.transform_format = MultiMesh.TRANSFORM_3D
 	clouds.use_custom_data = true
-	clouds.instance_count = sources.size() * 5
+	clouds.instance_count = sources.size() * (7 if flame else 5)
 	for index: int in clouds.instance_count:
 		var at: Vector3 = sources[index % sources.size()]
 		clouds.set_instance_transform(index, Transform3D(Basis.IDENTITY, at))
 		clouds.set_instance_custom_data(index, Color(_rng.randf(), _rng.randf(), _rng.randf(), 0.0))
 	var bank := MultiMeshInstance3D.new()
+	bank.name = "BurningWood" if flame else "HotAshHaze"
 	bank.multimesh = clouds
 	bank.material_override = material
 	bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

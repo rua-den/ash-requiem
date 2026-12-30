@@ -45,6 +45,16 @@ func _run() -> void:
 				continue
 			_check(_clear(mesh, hazard) and _clear(mesh, cover_space),
 				"new meshes do not obscure the hammer rectangle or first cover")
+	_check_setpiece(dressed, bare, "Geometry/BrokenFoundryAprons", 5)
+	_check_setpiece(dressed, bare, "Geometry/SplinteredCourtShoulder", 4)
+	var clear_span: bool = true
+	for at: Vector3 in _vertices(dressed.get_node("Geometry/BrokenFoundryAprons")):
+		var row: Vector4 = Layout.Sections.sample(Layout.Sections.FORGE, at.z)
+		clear_span = clear_span and absf(at.x - row.x) > 3.65
+	for at: Vector3 in _vertices(dressed.get_node("Geometry/SplinteredCourtShoulder")):
+		var row: Vector4 = Layout.Sections.sample(Layout.Sections.COURT, at.z)
+		clear_span = clear_span and (absf(at.x - row.x) > 5.5 or at.y < row.y + 0.05)
+	_check(clear_span, "broken aprons and timber barricades stay outside both combat centers")
 	_finish("VEYR_FOUNDRY_ART")
 
 

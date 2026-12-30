@@ -5,6 +5,7 @@ const Ground := preload("res://game/campaign/veyr/terrain/ashfield_ground.gdshad
 const WetBasalt := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gdshader")
 const WEATHERED_WORKS := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const ViewCover := preload("res://game/camera/view_cover.gd")
+const LandEdges := preload("res://game/campaign/veyr/terrain/land_edges.gd")
 
 func _run() -> void:
 	var dressed := Layout.new()
@@ -37,6 +38,18 @@ func _run() -> void:
 	_check(ruins.find_children("*", "CollisionObject3D", true, false).is_empty(),
 		"burned district and equipment have no collision objects")
 	_check(not bare.has_node("Geometry/AshFieldRuins"), "bare geometry skips visual dressing")
+	_check_setpiece(dressed, bare, "Geometry/AshFieldRuins/BrokenRoadShoulders", 4)
+	var road := ruins.get_node("BrokenRoadShoulders") as Node3D
+	var replay := Node3D.new()
+	LandEdges.ashfield(replay)
+	_check(_vertices(road) == _vertices(replay.get_node("BrokenRoadShoulders")),
+		"broken road profile, stone scatter and wreckage are deterministic")
+	replay.free()
+	var clear_center: bool = true
+	for at: Vector3 in _vertices(road):
+		var row: Vector4 = Layout.Sections.sample(Layout.Sections.FIELD, at.z)
+		clear_center = clear_center and absf(at.x - row.x) > 2.65
+	_check(clear_center, "raised shoulder stones and wheel wreckage leave the width of the rutted lane open")
 	var masonry := ruins.get_node("BurnedQuarters/StreetMasonry") as MeshInstance3D
 	var surface: Array = masonry.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
@@ -93,6 +106,13 @@ func _check_setpiece(dressed: Node3D, bare: Node3D, path: String, draw_budget: i
 	_check(mesh_count > 0 and mesh_count <= draw_budget, "%s is batched within its mesh budget" % path)
 	_check(piece.find_children("*", "CollisionObject3D", true, false).is_empty()
 		and piece.find_children("*", "Light3D", true, false).is_empty(), "%s adds no collision or lights" % path)
+
+
+func _vertices(group: Node3D) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	for instance: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
+		result.append_array(instance.transform * (instance.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	return result
 
 
 func _colliders(layout: Node3D) -> Array[String]:
