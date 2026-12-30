@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-30  
 **Origin branch:** `design/part1-playtime-audit-handoff`  
-**Status:** High-level plan/team and docs integration approved 2026-12-30; **pilot sequence IV then VII is approved; specific chapter layouts and unresolved gameplay choices remain WORKING PROPOSALS / OPEN**.  
-**Scope:** Design planning only. No gameplay implementation is authorized by this document. Read the [Stage A audit and gated delivery plan](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md) for the current source/evidence comparison, team, approved pilot sequence and acceptance conditions. [IV Bragor paper packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) and [VII Nocthar paper packet](part1-depth/NOCTHAR_VII_PILOT_PACKET.md) are concurrently prepared PROPOSED documents for separate owner review (parallel work requested at 17:09 ICT; IV→VII rollout retained).
+**Status:** High-level plan/team and docs integration approved 2026-12-30; **IV→VII rollout approved; bounded IV pilot scope approved 17:14 ICT; VII layouts and other unresolved choices remain WORKING PROPOSALS / OPEN**.  
+**Scope:** Design planning only. No gameplay implementation is authorized by this document. Read the [Stage A audit and gated delivery plan](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md) for the current source/evidence comparison, team, approved pilot sequence and acceptance conditions. [IV Bragor packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) approved bounded scope, see [test-first plan](../superpowers/plans/2026-12-30-bragor-iv-pilot.md); [VII Nocthar paper packet](part1-depth/NOCTHAR_VII_PILOT_PACKET.md) still PROPOSED for separate owner review (parallel work requested at 17:09 ICT; IV→VII rollout retained).
 
 > This document turns the Part I length concern into a structured design/review task. It is not a replacement for the owner’s Design Lock, story canon, ADRs, gameplay contracts, or implementation evidence. Suggestions below are hypotheses for discussion. Do not silently convert them into LOCKED decisions.
 
@@ -296,7 +296,7 @@ Each chapter should eventually have a compact but actionable design packet:
 
 ### Stage A — Evidence and level audit
 
-**2026-12-30 disposition:** [OC + Advisor source/evidence audit complete](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md); no new runtime play or timing has been performed. Owner selected IV Bragor first, then VII Nocthar, 30/12 17:03 ICT. The [IV packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) and [VII packet](part1-depth/NOCTHAR_VII_PILOT_PACKET.md) detailed choices remain OPEN pending approval; concurrent paper work is not production permission. Retain the audit method for future re-pins:
+**2026-12-30 disposition:** [OC + Advisor source/evidence audit complete](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md); no new runtime play or timing has been performed. Owner selected IV Bragor first, then VII Nocthar, 30/12 17:03 ICT. [IV packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) owner choices 1A/2B/3B+C/4B/5B/6A recorded and execution gate approved after scope verification; [VII packet](part1-depth/NOCTHAR_VII_PILOT_PACKET.md) details remain OPEN. Concurrent paper work is not production permission for VII. Retain the audit method for future re-pins:
 
 - Read the current chapter source, scene/map structure, encounter scripts, ADRs, contracts, story and sprint reports before proposing additions.
 - For I–III, identify actual existing routes and content instead of assuming the old README is current.

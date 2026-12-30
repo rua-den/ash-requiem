@@ -1,7 +1,7 @@
 # ASH REQUIEM — Paper pilot IV · Bragor / Cold Foundry
 
-**Status (2026-12-30): PROPOSED / CHỜ OWNER DUYỆT.** Chỉ thứ tự đã **LOCKED**: chủ dự án chọn “IV trước rồi tới VII được chứ” lúc 17:03 ICT. IV rollout trước, VII rollout sau. Theo yêu cầu song song lúc 17:09 ICT, soạn [paper VII](NOCTHAR_VII_PILOT_PACKET.md) độc lập trong lúc chờ duyệt IV; không đồng nghĩa duyệt layout, mechanics, art, thời lượng hay code. Không sửa runtime/asset trong lượt này.  
-**Source:** `main` và design branch được kiểm tra tại `99f1426b09bfafa7ba72912d3157d60e25f58d97`, runtime R09C `f80a9a86`; chưa chạy test hoặc playtime mới.  
+**Status (2026-12-30): OWNER APPROVED — BOUNDED IV PILOT, lựa chọn khóa tại 17:14 ICT.** Chủ dự án chọn IV→VII (17:03), song song paper design (17:09), và trả lời `1A / 2B / 3B+C / 4B / 5B / 6A` (17:14). Chỉ scope IV đã xác minh dưới đây được phép Dev sau khi OC/Advisor review; [VII packet](NOCTHAR_VII_PILOT_PACKET.md) vẫn PROPOSED, không triển khai. [Implementation plan](../../superpowers/plans/2026-12-30-bragor-iv-pilot.md). Đây là duyệt scope, không phải runtime/visual PASS.  
+**Source:** audit ban đầu `99f1426b09bfafa7ba72912d3157d60e25f58d97`; trước khi ghi đáp án kiểm main/design `9ccb46b48646e0e007daab5f3df659ab7c595056`, docs-only on runtime R09C `f80a9a86`. Chưa claim test candidate hoặc human time PASS.  
 **Inputs:** [Stage A + delivery gates](../PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md), [Content Depth Plan](../PART_I_CONTENT_DEPTH_PLAN.md), [Design Lock](../../ASH_REQUIEM_DESIGN_LOCK.md), [Story & Encounters IV](../endgame-r01/STORY_AND_ENCOUNTERS.md#iv--lò-rèn-địa-ngục-ai-mở-được-cái-kẹp), [Forge Witness R01](../endgame-r01/FORGE_WITNESS_R01.md), [Gameplay Contract](../../GAMEPLAY_CONTRACT.md) §9.
 
 ## 1. Vai trò của chapter
@@ -50,17 +50,17 @@ z−46      │                      BRAGOR                           │
 z−54      └────── yield → Seal IV → ending / Results → V ────────┘
 ```
 
-**Phần đã có:** CP, grate, spawn, trigger, bank, strike anvil, tray, boss, ending. **Phần đề xuất duy nhất về route:** sự chọn vị trí W/E trong apron ngay sau CP1, trước trigger 1; nối lại trong *cùng phòng* trước press/quench exit. Chọn một trong hai biến thể ở §4. Không chuyển CP, trigger, spawn, grate, bề mặt sàn boss hay phạm vi save. Tọa độ pilot là giả thuyết để kiểm graybox, chưa phải thông số khóa.
+**Phần đã có:** CP, grate, spawn, trigger, bank, strike anvil, tray, boss, ending. **Phần đề xuất duy nhất về route:** sự chọn vị trí W/E trong apron ngay sau CP1, trước trigger 1; nối lại trong *cùng phòng* trước press/quench exit. Owner chọn A (solid bed) tại §4; B chỉ là phương án đã cân nhắc. Không chuyển CP, trigger, spawn, grate, bề mặt sàn boss hay phạm vi save. Tọa độ pilot là giả thuyết để kiểm graybox, chưa phải thông số khóa.
 
-## 4. Hai biến thể route để owner chọn
+## 4. Hai biến thể đã xem xét — owner chọn A
 
-### A · Bed vật lý tách đường (có collider)
+### A · Bed vật lý tách đường (có collider) — LOCKED
 
-Tái sử dụng silhouette vật liệu sẵn có, một giá phôi lạnh thấp, visible hull khớp collider. Bounds thử x[−0.9,+0.9], z[−21.8,−17.6], cao khoảng đầu gối/eo. Tại CP1 có thể chọn vai Tây x≈−2.8 hoặc vòng Đông x≈+2.8 trước khi vượt z−19. Cả hai kích hoạt cùng hai actor; nối vòng đầu/cuối bed bằng đường rộng, không nút khóa, không cổng mới, không đứng chờ máy. Bed dừng trước brass 2 ở z−24 và không chạm bank cũ. Tạo quyết định có chi phí vị trí qua vòng, đổi bên vẫn dễ hồi phục.
+Tái sử dụng silhouette vật liệu sẵn có, một giá phôi lạnh thấp, visible hull khớp collider. Bounds thử x[−0.9,+0.9], z[−21.8,−17.6], cao thấp khoảng eo. OC chốt initial implementation hypothesis cao 0.90m, tâm y0.45/z−19.7, kích thước 1.8×0.9×4.2m, vì ground chest probe hiện tại 0.82m và step-up 0.46m: top .75m có rủi ro lọt ray. Đây là thông số kỹ thuật provisional cần test, không phải số owner khóa. Tại CP1 có thể chọn vai Tây x≈−2.8 hoặc vòng Đông x≈+2.8 trước khi vượt z−19. Cả hai kích hoạt cùng hai actor; nối vòng đầu/cuối bed bằng đường rộng, không nút khóa, không cổng mới, không đứng chờ máy. Bed dừng trước brass 2 ở z−24 và không chạm bank cũ. Tạo quyết định có chi phí vị trí qua vòng, đổi bên vẫn dễ hồi phục.
 
-**Rủi ro cần chứng minh:** current simple direct steering/companion `safe_leg()` chỉ biết bank hiện tại; vật mới có thể gây mắc kẹt giữa actor, block camera hay cảm giác cover giả. Không tuyên bố bed chắn đòn/sweep/đạn, vì hit rule không mặc nhiên kiểm occlusion. Nếu chọn A: validate radii/agent clearance, di chuyển và tiếp cận thật mọi actor/companion, chân camera và min/max zoom; nếu không đạt trong bound, trả lại owner để quyết định biến thể B hay chỉnh geometry. Không tự refactor AI, navmesh, hit rules hoặc bật thay đổi ngoài chapter.
+**Rủi ro cần chứng minh:** current simple direct steering/companion `safe_leg()` chỉ biết bank hiện tại; vật mới có thể gây mắc kẹt giữa actor, block camera hay cảm giác cover giả. Không tuyên bố bed chắn đòn/sweep/đạn, vì hit rule không mặc nhiên kiểm occlusion. Nếu chọn A: validate radii/agent clearance, di chuyển và tiếp cận thật mọi actor/companion, chân camera và min/max zoom; nếu không đạt trong bound, HOLD và báo owner nếu cần thay scope/biến thể; không fallback B ngầm. Không tự refactor AI, navmesh, hit rules hoặc bật thay đổi ngoài chapter.
 
-### B · Hai đường đọc vị trí không collider
+### B · Hai đường đọc vị trí không collider — không được chọn
 
 Cùng hai vai W/E bằng đường phôi chìm/rail cues màu trung tính, nhỏ và phẳng, không hình dạng giống đồ báo đòn. Người chơi vẫn được tự cắt qua giữa. Nhẹ hơn về rủi ro collision, nhưng lựa chọn có thể ít khác biệt về vị trí/thời điểm, dễ trở thành trang trí. Kiểm được không qua câu hỏi dẫn đường: người chơi mới nhìn thấy hai approach, thật sự dùng và có hành động khác nhau. Nếu không tạo quyết định có giá trị thì pilot không đạt, không nhân bản đường vạch ra các chương khác.
 
@@ -75,15 +75,15 @@ Cùng hai vai W/E bằng đường phôi chìm/rail cues màu trung tính, nhỏ
 | 4 · Test: Bragor | Bước qua grate sau mark. Nhìn búa/stance, chủ động dẫn qua brass 3 lệch Đông rồi di chuyển ra khỏi chính vùng va chạm. Punish mối hở trong từng lần recovery, một plate mỗi opening. Có thể lựa chain command, nhưng normal Vesper, move/dodge và heavy/light đủ để thắng không Perfect Guard/companion. Khi hết ba plate, combat HP thật, hit cuối mới yield. | Bài kiểm tra học/ứng dụng từ room 0 và 1, không thêm mechanic mới; plate đã rơi không mọc lại trong *cùng attempt*. Miss hoặc chết retry tại CP2 với mark_seen; boss attempt mới reset plates bình thường. Không lệnh ép buộc. |
 | 5 · Aftermath | Bragor buông búa, nhân vật nhận Seal IV theo transaction cũ, xem/skip ending rồi Results sang V. | Đóng vòng câu hỏi “ai làm cái khóa”: Bragor tạo kẹp, không tạo Kane/Nôi/kiếm Tur trao. Không cấp gear, Cinders mới, minboss loot, XP hay thêm ấn. |
 
-**Scope visual đề xuất (Designer):** trong `bragor.gd` và `bragor_look.gd`, hiện lord mới có mô hình joints/plate open riêng; apprentice 1 plate phụ thuộc caption và skin. Cân nhắc tái dùng một mối giáp nhỏ neutral trên hai Hammer Hand: posture khi búa nhấc và mối thật dịch vật lý khi `seam_open()`, không dùng biểu tượng trên đầu/flash/ground attack area, không sửa attack timings/hit receipts, không dùng hình hai răng khóa trước mandatory anvil. Không làm costume mới. Có thể tái dùng SFX kim loại sẵn có **chỉ ở pin/contact được xác nhận** (đối chiếu không phát lặp); không thêm audio asset hay tín hiệu hit giả. Ánh lò thấp không hòa lẫn silhouette vũ khí. Tất cả props bát/đinh/khay thuộc xưởng, không invent hệ thống tài nguyên hay lore. Không generate asset trước khi approve packet.
+**Scope visual đã chọn 4B:** phân vùng lạnh/dập/tôi bằng existing foundry props/material/light response, làm rõ tương phản phôi tốt/hỏng trong chính tray (3B), không thêm collider vào art, Light3D/cue/label trên tray hoặc asset mới. **Không chọn 4A**, không làm apprentice seam animation, costume, audio hoặc đổi `bragor.gd`/`bragor_look.gd`. Không phát sáng báo đòn giả, giữ luật §9 và mandatory anvil là nơi đầu tiên quan sát dấu hai răng. 3C chỉ cho phép nghiên cứu tối đa một câu ngữ cảnh, **exact wording OPEN / không implement**. Giữ hai câu hiện tại trong `bragor_story.gd` và không đổi test line count. Option proposal riêng (chưa duyệt): KANE: “The blanks were cut to the same size.” Không cần chờ quyết định câu này để build IV.
 
 ## 6. Ràng buộc kỹ thuật & chi phí
 
 - Không đổi `bragor/logic/run.gd`, save keys, actor IDs, credit rules, CP, actual sealed gate, mandatory mark, trigger z, seal order, ending, Results. Không thêm coin/chest/skill requirement hoặc share unlock qua Lab. Vesper-only clear is mandatory qualification; no weapon unlocks, R06, new Kagari combat or NG+ assumptions. No Part II.
 - Camera hiện tại yaw 45°, pitch magnitude 52°, ortho 16.5/tracking; giữ hình ảnh ở đúng camera, không cinematic zoom để giấu kẹt người. Cấm warning symbols/flashes/area graphics đối với enemy/boss theo §9. Giữ pose/vũ khí/audio, đạn/hit feedback/environmental hazard.
-- Nếu được duyệt, product lease trong `game/campaign/bragor/route/foundry_floor.gd` và `game/campaign/bragor/art/foundry_look.gd`, tùy chọn visual joint ở `bragor/boss/bragor.gd` hoặc `bragor/art/bragor_look.gd`/local reusable look. Only touch `foundry_route.gd` if existing local hint/optional witness presentation needs exact approved change; no changed progression or new global system. Tests under `tests/playtest/bragor_*.gd` + actual existing journey harness. Exact file ownership and TDD plan written after final selection. Do not touch third-party assets or require generator.
-- Rough **agent-work effort**, not delivery SLA/player time: paper/approval ~0.5 Designer-day plus OC/Advisor review; one bounded graybox/visual lease after approval ~1–2 Dev-days + focused test, ~0.5–1 QA-day independent native captures/retry/route comparison. Option A may cost more due actor follow/collision; if direct steering cannot pass within lease, stop and report instead of silently expanding scope. Use Designer Astra6.2 Max + OC/Advisor Astra6.2 Ultra now; after approval Dev Astra6.2 High, independent QA Astra6.2 Ultra; no active developer in paper stage. One integration branch, exact reviewer SHA before merge. AGENTS limits apply.
-- R01-07 stays 3–5h full main story. This pilot **does not commit** Chapter IV to 20–30 min or any arbitrary gameplay duration; after test measure meaningful decisions/route distance/retries, not add HP/autowaves/waits. Estimated effort above is production, not playtime. Compare first clear with direct/core, optional separately, record bot simulation separately; exploratory 3–5 humans + ≥1 replay when feasible. Use measured results as signal for the scope of the full IV expansion and VII draft. No claim 3–5h until actual whole story study and owner-defined convention.
+- Approved product leases are disjoint: geometry `game/campaign/bragor/route/foundry_floor.gd`, `forge_companion.gd`, optionally `foundry_route.gd` room1 local objective only if verified stale; art `game/campaign/bragor/art/foundry_look.gd`, `forge_witness.gd`; new uniquely named `tests/playtest/bragor_pilot_*_smoke.gd`. No boss/joint/story/shared AI or run/ledger changes. Detailed test-first plan [here](../../superpowers/plans/2026-12-30-bragor-iv-pilot.md). No generator or third-party assets.
+- Rough **agent-work effort**, not delivery SLA/player time: one bounded graybox/visual lease ~1–2 Dev-days + focused test, ~0.5–1 QA-day independent native captures/retry/route comparison. A may cost more due actor follow/collision; if direct steering cannot pass within lease, stop/report instead of silently expanding scope. OC/Advisor Astra6.2 Ultra, geometry Dev Astra6.2 High, local visual Designer Astra6.2 Max independently, QA Astra6.2 Ultra. Parallel disjoint prep/build, max two Godot-heavy jobs; one reviewed integration branch, exact QA SHA and owner visual approval separate.
+- R01-07 stays 3–5h full main story. This pilot **does not commit** Chapter IV to 20–30 min or any arbitrary gameplay duration; after test measure meaningful decisions/route distance/retries, not add HP/autowaves/waits. Estimated effort above is production, not playtime. Owner convention 5B: natural first clear with reasonable voluntary optional exploration, log main-only separately; include story/learning/retry as elapsed eligible categories, exclude pause/menu/idle; difficulty and exact reasonable amount remain requestable measurement details. Record bot simulation separately; exploratory 3–5 humans + ≥1 replay when feasible. Use measured results as signal for the scope of the full IV expansion and VII draft. No claim 3–5h until actual whole story study and owner-defined convention.
 
 ## 7. Gate sau khi duyệt (NOT_RUN)
 
@@ -94,53 +94,53 @@ Cùng hai vai W/E bằng đường phôi chìm/rail cues màu trung tính, nhỏ
 5. **Presentation**: actual Godot gameplay frames at 720p/1080p and after resize/min/max zoom, same camera and character placement baseline/candidate. Inspect actual storyboard pairs baseline/candidate: (1) R1 windup→pin, (2) CP1→both lanes, (3) W pin vs E interrupted body hit plus completed re-seat control, (4) CP2 direct mark vs tray detour, (5) boss open→shed→ordinary HP finish + Results. Check mute/Low FX and grayscale clarity, no substitute or generated image. Mouse/keyboard/simulated pad/focus/back/modal/input leaks. Owner visual acceptance separate; no concept art replacing footage. Linux result only. Performance optimization parked, no FPS/hardware claim.
 6. **Independent QA at exact SHA:** validate `python scripts/validate_project.py`, `python scripts/run_smokes.py`, focused native mode + complete IV→V handoff, record PASS/FAIL/HOLD/NOT_RUN. If any shared core changed beyond scope, stop for approval and compare deterministic Lab traces. Report current real-human timing separately from ticks; if no meaningful route decision or clarity not better, do not scale this approach. Only reviewed owner-approved scope can be merged/pushed; VII paper can proceed concurrently; review IV findings and separately approved VII packet before VII rollout.
 
-## 8. Câu hỏi owner (không có đáp án được chọn sẵn)
+## 8. Owner decision record — LOCKED, 30/12 17:14 ICT
 
-Thứ tự IV→VII đã chốt. Các ô bên dưới là thiết kế **chưa chốt**, có thể kết hợp khi ghi rõ.
+Đáp án owner trực tiếp: 1A, 2B, 3B+C, 4B, 5B, 6A. Giữ cả hai counterplay cũ dù ưu tiên Riveter; 3C câu chữ còn OPEN; các mục không chọn không tự được triển khai.
 
 **1. Bố cục thử tại CP1**
-- [ ] A. Giá phôi lạnh phân hai vai, collider thấp (kiểm actor + Kagari thật).
+- [x] A. Giá phôi lạnh phân hai vai, collider thấp (kiểm actor + Kagari thật).
 - [ ] B. Hai dải phôi chìm, không collider (tự đổi hướng dễ hơn, cần chứng minh khác biệt hành động).
 - [ ] E. Khác.
 
-Ghi chú 1: ____________________
+Ghi chú 1: A, thấp và solid; kích thước provisional, phải chứng minh không mắc actor.
 
 **2. Trọng tâm bài học ở phòng II** (có thể chọn nhiều)
 - [ ] A. Dẫn đòn búa vào đe bằng vị trí, rồi trừng phạt.
-- [ ] B. Đọc động tác dập, ưu tiên/ngắt Riveter rồi chuyển mục tiêu.
+- [x] B. Đọc động tác dập, ưu tiên/ngắt Riveter rồi chuyển mục tiêu.
 - [ ] E. Khác.
 
-Ghi chú 2: ____________________
+Ghi chú 2: B, nhấn rõ ưu tiên/ngắt Riveter; không xóa đường dụ búa.
 
 **3. Nhánh phụ khay tôi thép** (có thể kết hợp)
 - [ ] A. Giữ nguyên tray và hai câu hiện có, chỉ làm đường tiếp cận rõ.
-- [ ] B. Làm rõ tương phản phôi tốt/phôi hỏng bằng bố trí/ánh sáng của chính tray, không thêm thùng hay thưởng.
-- [ ] C. Nghiên cứu ≤1 câu ngữ cảnh bổ sung từ Kane/Kagari, không flag, không khẳng định lore mới; duyệt câu chữ trước khi dùng.
+- [x] B. Làm rõ tương phản phôi tốt/phôi hỏng bằng bố trí/ánh sáng của chính tray, không thêm thùng hay thưởng.
+- [x] C. Nghiên cứu ≤1 câu ngữ cảnh bổ sung từ Kane/Kagari, không flag, không khẳng định lore mới; duyệt câu chữ trước khi dùng.
 - [ ] E. Khác.
 
-Ghi chú 3: ____________________
+Ghi chú 3: B+C, chỉ visual tray thực hiện ngay; exact câu chữ chưa duyệt.
 
 **4. Mối giáp của thợ và định hướng visual** (có thể chọn nhiều)
 - [ ] A. Mối giáp vật lý nhỏ dùng chung hai Hammer Hand, chỉ theo seam mở/đóng có thật.
-- [ ] B. Cải thiện sự phân vùng lạnh/dập/tôi và sightline bằng props/màu hiện có, không asset mới.
+- [x] B. Cải thiện sự phân vùng lạnh/dập/tôi và sightline bằng props/màu hiện có, không asset mới.
 - [ ] C. Giữ visual hiện tại ở mức ngoài bố cục cần cho pilot.
 - [ ] E. Khác.
 
-Ghi chú 4: ____________________
+Ghi chú 4: B, existing props/material only, không làm apprentice joint.
 
 **5. Cách đánh giá 3–5 giờ về lâu dài** (không đặt phút quota cho pilot; chọn một hoặc ghi khác)
 - [ ] A. First-clear đường chính, gồm xem nội dung chính và lần học/retry tự nhiên; tách menu/idle/nhánh phụ.
-- [ ] B. First-clear tự nhiên gồm một lượng khám phá tự chọn vừa phải; đo đường chính thuần riêng.
+- [x] B. First-clear tự nhiên gồm một lượng khám phá tự chọn vừa phải; đo đường chính thuần riêng.
 - [ ] C. Chưa chốt convention; đo pilot theo cả hai cột rồi mới quyết định.
 - [ ] E. Khác.
 
-Ghi chú 5: ____________________
+Ghi chú 5: B, first-clear tự nhiên, optional hợp lý; phân tích main-only riêng, không tính menu/idle.
 
 **6. Duyệt bước kế tiếp**
-- [ ] A. Chốt các phương án đã tick; OC cập nhật packet, xác minh không xung đột. Chỉ sau khi kiểm và xác nhận scope chi tiết mới triển khai pilot IV.
+- [x] A. Chốt các phương án đã tick; OC cập nhật packet, xác minh không xung đột. Chỉ sau khi kiểm và xác nhận scope chi tiết mới triển khai pilot IV.
 - [ ] B. Xem lại packet giấy/route sau khi chỉnh; chưa triển khai.
 - [ ] C. Tạm giữ, sửa theo ghi chú.
 
-Ghi chú 6: ____________________
+Ghi chú 6: A, owner duyệt build phần IV đã xác minh scope, không VII code.
 
-**Disposition:** draft paper-only. Người duyệt chưa trả lời các ô; không chọn thay. Chỉ owner-approved scope mới được thực hiện. VII paper đang soạn song song; rollout VII sau IV, chưa duyệt code đồng thời.
+**Disposition:** IV owner-approved bounded scope, test-first implementation after exact Advisor docs review. New dialogue wording, wider chapter expansion, visual acceptance, human time and runtime QA still OPEN/NOT_RUN. B geometry not approved. VII paper concurrently drafted only; IV→VII rollout. No runtime changed in this docs commit.
