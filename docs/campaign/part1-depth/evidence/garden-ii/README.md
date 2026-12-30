@@ -25,3 +25,5 @@ All four rendered comparisons reached T06, the 08c winch, rebirth beats 0–3, S
 ## Delegated review
 
 OC and Advisor GO on the corrective candidate after actual gameplay and images, with independent QA SHIP and Designer GO. All 28 JPEGs verified including 21 on the release candidate. Natural overlap at the moment of impact does not hide the approach. The owner delegated the review and has no recorded personal image viewing. Exact positioning and slowdown are instrumented observations. The visible cue is the objective plus the rail and open deck.
+
+The canonical Linux suite passed 261/261 in 1,926 seconds on one worker. Windows export completed on Linux. Windows execution was not tested.
