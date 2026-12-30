@@ -42,7 +42,7 @@ const OBJECTIVES := {
 	"U2": "West colonnade   /   a spear and a still rim",
 	"U3": "West colonnade   /   watch your back",
 	"D1": "East channel   /   mind the low chain",
-	"D2": "East channel   /   the fuse and the still rim",
+	"D2": "East channel   /   Watch the fuse",
 	"D3": "East channel   /   the chain ahead, the blade behind",
 	"08c": "The pool court",
 	"08d": "The fountain steps",
@@ -336,6 +336,10 @@ func _observe_group() -> void:
 
 func _objective() -> String:
 	var clear := run.cleared_groups
+	if run.active_group == "D2" and run.active_wave() == 2:
+		if is_instance_valid(field._zone) and field._zone.catches():
+			return "East channel   /   The centre slows the guard"
+		return "East channel   /   Clear the guard"
 	if not run.active_group.is_empty():
 		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	if _stage == Run.FIRST_MAP:
