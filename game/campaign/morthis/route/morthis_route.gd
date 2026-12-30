@@ -10,6 +10,7 @@ const Lines := preload("res://game/campaign/morthis/route/morthis_lines.gd")
 const Passage := preload("res://game/campaign/veyr/passage.gd")
 const ARROW := preload("res://game/campaign/garden/rules/held_arrow.tres")
 const CommandBadge := preload("res://game/campaign/morthis/route/command_badge.gd")
+const WellGarment := preload("res://game/campaign/morthis/route/morthis_well_garment.gd")
 
 static var layout_path := "res://game/campaign/morthis/terrain/layout.gd"
 static var art_path := "res://game/campaign/morthis/art/morthis_art.gd"
@@ -438,8 +439,14 @@ func _on_puppet_cut(_body: Node) -> void:
 	if run.active_group != "10a":
 		_say("first_cut")
 
-## The one with his comrade's plate: the first time Kane hits him.
 func _on_summoned(body: Node, tag: String) -> void:
+	var boss := field.boss as AshMorthis
+	if boss != null and boss.phase == 1 and not run.cleared_groups.has("W") and body is AshPuppetGrunt:
+		# The first raise alone has four bodies. The two ordinary strings come first.
+		var place := boss.strung_bodies().find(body)
+		if place in [2, 3]:
+			WellGarment.dress(body, place - 2)
+	# The one with his comrade's plate: the first time Kane hits him.
 	if not tag.contains("0730") or not body.has_signal(&"hit_taken"):
 		return
 	var heard := func(_enemy: Node, _event: Dictionary) -> void: _say("not_him")
@@ -651,6 +658,8 @@ func _build_two() -> void:
 		var health_bar := body.get_node_or_null("HealthBar") as Node3D
 		if health_bar != null:
 			health_bar.hide()
+		if body is AshPuppetGrunt:
+			WellGarment.dress(body, _two.size())
 		_two.append(body)
 
 func _drop_two() -> void:
